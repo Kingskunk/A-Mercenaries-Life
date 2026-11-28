@@ -1057,7 +1057,8 @@ window.CITY_SETTLEMENTS = {
    "ht_menu:ht_hall",
    "ht_hall_front:ht_hall_board",
    "ht_menu:ht_gp",
-   "ht_menu:ow_here"
+   "ht_menu:ow_here",
+   "ht_menu:ht_lot"
   ],
   "services": [
    {
@@ -1099,6 +1100,20 @@ window.CITY_SETTLEMENTS = {
     "done": "You take the roads out of Hartwell.",
     "steps": [
      "ht_menu:ow_here"
+    ],
+    "stepMin": [
+     0
+    ]
+   },
+   {
+    "id": "lot",
+    "name": "The wagon lot",
+    "seen": "",
+    "lock": "ht_lot_none",
+    "lockReason": "No line is making up",
+    "done": "You are at the wagon lot.",
+    "steps": [
+     "ht_menu:ht_lot"
     ],
     "stepMin": [
      0
