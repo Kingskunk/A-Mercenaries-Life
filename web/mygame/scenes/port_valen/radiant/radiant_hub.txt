@@ -33,8 +33,12 @@
   *set crs2_on false
 *if ((crs3_on) and (campaign_day > crs3_until))
   *set crs3_on false
+*if ((not(rds_stage = "none")) and (campaign_day > rds_until))
+  *set rds_stage "none"
 *set rj_has_job false
 *if ((crs1_on) or ((crs2_on) or (crs3_on)))
+  *set rj_has_job true
+*if ((not(rds_stage = "none")) and (campaign_day <= rds_until))
   *set rj_has_job true
 *if ((rj_pest_stage = "active") and (campaign_day <= rj_pest_until))
   *set rj_has_job true
@@ -68,7 +72,7 @@ You hold the insignia flat in your palm, and the terms you signed for run across
 
 *if ((rj_pest_stage = "active") and (campaign_day <= rj_pest_until))
   *temp rh_days ((rj_pest_until - campaign_day) + 1)
-  [b]Vermin in the Walls[/b]: ${rj_pest_place}. Four Silver Marks, paid at the door. Open @{(rh_days = 1) one more day|${rh_days} more days}.
+  [b]Vermin in the Walls[/b]: ${rj_pest_place}. Two Silver Marks, paid at the door. Open @{(rh_days = 1) one more day|${rh_days} more days}.
   *line_break
   *if (not(rj_pest_where = rh_here))
     *set rh_far true
@@ -105,6 +109,13 @@ You hold the insignia flat in your palm, and the terms you signed for run across
 *if (crs3_on)
   *temp rh_c3 ((crs3_until - campaign_day) + 1)
   [b]Courier[/b]: ${crs3_item} for ${crs3_who}, at ${crs3_place} in ${crs3_to_name}. ${crs3_fee_text}, paid on delivery. Open @{(rh_c3 = 1) one more day|${rh_c3} more days}.
+  *line_break
+*if ((not(rds_stage = "none")) and (campaign_day <= rds_until))
+  *temp rh_rd ((rds_until - campaign_day) + 1)
+  *if (rds_stage = "ready")
+    [b]Road Contract[/b]: ${rds_title} (completed). Turn in at ${rds_origin_name} for ${rds_fee_text}. Open @{(rh_rd = 1) one more day|${rh_rd} more days}.
+  *else
+    [b]Road Contract[/b]: ${rds_title} on ${rds_to_name}. ${rds_fee_text}. Open @{(rh_rd = 1) one more day|${rh_rd} more days}.
   *line_break
 *if ((rj_escort_stage = "active") and (campaign_day <= rj_escort_until))
   [b]Wagon Escort[/b]: ${rj_escort_place_text}, a caravan of four wagons for ${rj_escort_dest_name}. Payment is by the mile, less for every load lost on the way, with meals and a bunk on the road. The caravan rolls two hours after ${rj_escort_opens} (at 09:00) @{(campaign_day = rj_escort_until) this morning|tomorrow morning}.

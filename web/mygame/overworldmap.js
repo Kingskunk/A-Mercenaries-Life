@@ -83,7 +83,7 @@
       if (/^Travel to the tile you picked/.test(text)) travel = radio;
       else if (/^Make camp/.test(text)) camp = radio;
       else if (/^(Enter\b|Go (in|into|back)\b)/.test(text)) enter = { radio: radio, text: text };
-      else if (/^Deliver /.test(text)) deliver.push({ radio: radio, text: text });   // a courier's parcel for this tile (radiant/hall_courier.txt): one button each, none for a tile nobody wrote
+      else if (/^(Deliver |Road contract: |Turn in road contract )/.test(text)) deliver.push({ radio: radio, text: text });   // courier deliveries and road-job actions/turn-ins on this tile
       else direct.push({ radio: radio, text: text });
     }
     return travel ? { travel: travel, enter: enter, direct: direct, camp: camp, dawn: dawn, deliver: deliver } : null;
@@ -131,7 +131,7 @@
 
   function bounds() {
     var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    Object.keys(OW.nodes).filter(OW.isOpen).forEach(function (id) {
+    Object.keys(OW.nodes).forEach(function (id) {
       var n = OW.nodes[id];
       var p = P(n);
       minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
@@ -257,7 +257,7 @@
   }
 
   function svg(here, sel) {
-    var ids = Object.keys(OW.nodes).filter(OW.isOpen), onRoute = {}, defs = "";
+    var ids = Object.keys(OW.nodes), onRoute = {}, defs = "";
     if (sel && sel !== here) {
       var r = OW.route(here, sel);
       for (var i = 0; i < r.path.length - 1; i++) { onRoute[r.path[i] + ">" + r.path[i + 1]] = true; onRoute[r.path[i + 1] + ">" + r.path[i]] = true; }
@@ -315,10 +315,11 @@
     });
     function hits(r) { return taken.some(function (t) { return r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1]; }); }
     OW.edges.forEach(function (e) {
-      if (!OW.isOpen(e[0]) || !OW.isOpen(e[1])) return;
+      var lockedEdge = (!OW.isOpen(e[0]) || !OW.isOpen(e[1]));
       var a = OW.nodes[e[0]], b = OW.nodes[e[1]], hot = onRoute[e[0] + ">" + e[1]];
       var pa = P(a), pb = P(b), terrain = e[3] || "road";
-      out += "<line class=\"ow-edge" + (terrain !== "road" ? " ow-edge-" + terrain : "") + (hot ? " ow-edge-route" : "") + "\" x1=\"" + pa.x + "\" y1=\"" + pa.y + "\" x2=\"" + pb.x + "\" y2=\"" + pb.y + "\"/>";
+      out += "<line class=\"ow-edge" + (terrain !== "road" ? " ow-edge-" + terrain : "") + (lockedEdge ? " ow-edge-locked" : "") + (hot ? " ow-edge-route" : "") + "\" x1=\"" + pa.x + "\" y1=\"" + pa.y + "\" x2=\"" + pb.x + "\" y2=\"" + pb.y + "\"/>";
+      if (lockedEdge) return;
       if (!milesOn) return;
       // Try the middle of the leg first, then other spots along it, above the line and then below. A near-vertical leg can have no clear vertical position at all, so its last candidates move out to either side of the line.
       var label = String(e[2]) + " mi", w = label.length * 4.2 + 4, pick = null;
@@ -349,7 +350,7 @@
     });
     ids.forEach(function (id, k) {
       var n = OW.nodes[id], pp = P(n), x = pp.x, y = pp.y, big = n.kind === "city" ? 26 : (n.kind === "town" ? 22 : ((n.kind === "village" || n.kind === "fort") ? 18 : 15));
-      out += "<g class=\"ow-node ow-k-" + esc(n.kind) + (id === here ? " ow-here" : "") + (id === sel ? " ow-sel" : "") + "\" data-ow-tile=\"" + esc(id) + "\" tabindex=\"0\" role=\"button\" aria-label=\"" + esc(n.name) + "\">";
+      out += "<g class=\"ow-node ow-k-" + esc(n.kind) + (!OW.isOpen(id) ? " ow-locked" : "") + (id === here ? " ow-here" : "") + (id === sel ? " ow-sel" : "") + "\" data-ow-tile=\"" + esc(id) + "\" tabindex=\"0\" role=\"button\" aria-label=\"" + esc(n.name) + "\">";
       if (id === here) out += "<circle class=\"ow-ring\" cx=\"" + x + "\" cy=\"" + y + "\" r=\"" + (big + 9) + "\"/>";
       if (id === sel && id !== here) out += "<circle class=\"ow-selring\" cx=\"" + x + "\" cy=\"" + y + "\" r=\"" + (big + 7) + "\"/>";
       var isFort = n.kind === "fort";
@@ -383,7 +384,7 @@
     var show = sel || here, n = OW.nodes[show], html = "<div class=\"ow-card\">";
     html += "<div class=\"ow-card-head\"><i class=\"ow-key ow-k-" + esc(n.kind) + "\"></i><b>" + esc(n.name) + "</b></div>";
     html += "<div class=\"ow-card-sub\">" + esc((KIND_NAME[n.kind] || n.kind) + (n.also && KIND_NAME[n.also] ? " and " + KIND_NAME[n.also].toLowerCase() : "")) + " &middot; " + esc((OW.territories[n.territory] || {}).name || "") + "</div>";
-    html += "<p>" + esc(n.info) + "</p>";
+    html += "<p>" + esc((!OW.isOpen(show) && n.lockedInfo) ? n.lockedInfo : n.info) + "</p>";
     if (n.water) html += "<div class=\"ow-card-line\">Fresh water here: " + esc(n.water) + ".</div>";
     if (show === here) {
       html += "<div class=\"ow-card-line\">You are here.</div>";
@@ -396,6 +397,10 @@
       if (opts.camp) html += "<div class=\"ow-card-line\">Make camp here to sleep, rest, eat or drill.</div><button type=\"button\" class=\"ow-btn\" data-ow-act=\"camp\">Make camp</button>";
       if (opts.dawn) html += "<button type=\"button\" class=\"ow-btn\" data-ow-act=\"dawn\">" + esc(opts.dawn.text.replace(/^Make camp and /, "").replace(/\.\s*(\[~?)/, " $1").replace(/^s/, "S")) + "</button>";
     } else {
+      if (!OW.isOpen(show)) {
+        html += "<div class=\"ow-card-warn\">" + esc(n.lockedText || ("The way to " + n.name + " is not open to you yet.")) + "</div>";
+        return html + "</div>";
+      }
       var r = OW.route(here, show);
       if (r.ok) {
         var plan = travelPlan(here, show);

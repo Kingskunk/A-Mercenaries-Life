@@ -1,0 +1,48 @@
+{
+  "note": "Radiant Road Job: resolve a Road Survey on Longshade Edge (hall_road.txt rd_do) and return to overworld (refresh-safe).",
+  "scene": "port_valen/radiant/hall_road",
+  "label": "rd_do",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "rand": "high",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "campaign_day": 1,
+    "clock_hour": 12,
+    "clock_minute": 0,
+    "time_period": "Midday",
+    "ow_pos": "r3",
+    "rds_stage": "active",
+    "rds_origin": "tm",
+    "rds_origin_name": "Timbermouth",
+    "rds_to": "r3",
+    "rds_to_name": "Longshade Edge",
+    "rds_terrain": "woodroad",
+    "rds_kind": "survey",
+    "rds_subtype": "timber",
+    "rds_title": "Road Survey: Longshade Edge",
+    "rds_fee": 9,
+    "rds_fee_text": "9 Copper Bits",
+    "rds_until": 5,
+    "rds_gov": "scales"
+  },
+  "steps": [
+    { "pick": "Walk both sides slowly" },
+    { "pick": "Spend fifteen minutes staking a clear marker" }
+  ],
+  "watch": ["rds_stage", "rds_bonus_fee"],
+  "expect": {
+    "vars": {
+      "rds_stage": "ready",
+      "rds_bonus_fee": 2
+    },
+    "text": [
+      "Longshade Edge",
+      "Survey complete (hazard marked & stabilized): return to Timbermouth to collect your pay."
+    ],
+    "exit": "overworld/overworld ow_here"
+  }
+}

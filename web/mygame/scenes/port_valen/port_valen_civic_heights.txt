@@ -426,7 +426,7 @@ You work along the frames. Each sheet is ruled like a form and headed with a pos
   *gosub_scene port_valen/radiant/hall_pests rj_pest_describe
   [b]POSTING No. ${rj_no}[/b]
   *line_break
-  [i]Sealed: a household and the City. Work: vermin in the walls. Pay: 4 Silver Marks, paid at the door. Term: three days. Apply: ${rj_pest_place}, @{(rj_pest_where = "quarter") in the Patrician Quarter|in the Middle Ward}.[/i]
+  [i]Sealed: a household and the City. Work: vermin in the walls. Pay: 2 Silver Marks, paid at the door. Term: three days. Apply: ${rj_pest_place}, @{(rj_pest_where = "quarter") in the Patrician Quarter|in the Middle Ward}.[/i]
 
 *if (rj_hup)
   *gosub_scene port_valen/radiant/hall_haul rj_haul_select
@@ -477,6 +477,7 @@ You work along the frames. Each sheet is ruled like a form and headed with a pos
 *comment Courier postings (port_valen/radiant/hall_courier.txt, 2026-10-11): up to three a day, from Overworld.courierPostings; the choices below only call into that file.
 *set cr_origin "pv"
 *gosub_scene port_valen/radiant/hall_courier cr_board_print
+*gosub_scene port_valen/radiant/hall_road rd_board_print
 
 Every posting names its seals, its pay, its term, and where to apply.
 
@@ -535,6 +536,15 @@ Every posting names its seals, its pay, its term, and where to apply.
   *if (crp3_full)
     # Take the courier posting to ${crp3_to_name}.
       *goto_scene port_valen/radiant/hall_courier cr_full
+  *if ((rdp_open) and (has_hall_insignia))
+    # Press your insignia to the frame and take the road job (${rdp_title}).
+      *goto_scene port_valen/radiant/hall_road rd_sign
+  *if ((rdp_open) and (not(has_hall_insignia)))
+    # Take the road job (${rdp_title}).
+      *goto pv_ch_roll_need
+  *if (rdp_full)
+    # Take the road job (${rdp_title}).
+      *goto_scene port_valen/radiant/hall_road rd_full
   # Step back from the wall.
     *goto pv_ch_records_inside
 

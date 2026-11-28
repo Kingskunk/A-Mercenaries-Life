@@ -71,6 +71,17 @@ ${ow_here_text}
       *gosub_scene port_valen/radiant/hall_courier cr_deliver 3
       *page_break Walk on…
       *goto ow_here
+  *comment Road & wild-tile radiant jobs (radiant/hall_road.txt): active jobs open on the target road/hill/woodroad tile; finished surveys and bounties turn in at the posting settlement's map card.
+  *if ((rds_stage = "active") and ((rds_to = ow_pos) and (campaign_day <= rds_until)))
+    # Road contract: ${rds_action}.
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene port_valen/radiant/hall_road rd_do
+  *if ((rds_stage = "ready") and ((rds_origin = ow_pos) and (campaign_day <= rds_until)))
+    # Turn in road contract (${rds_title}).
+      *gosub_scene port_valen/radiant/hall_road rd_turnin
+      *page_break Walk on…
+      *goto ow_here
   *comment The Longshade Forest dungeon (longshade/longshade_forest.txt): The Longshade (lf) opens on its south mouth and West Longshade (ua) on its east mouth. Always open. "Go into" is what the map panel reads as the Enter button.
   *if ((ow_pos = "lf") or (ow_pos = "ua"))
     # Go into the Longshade forest.
@@ -273,14 +284,14 @@ ${ow_here_text}
       # The Golden Press [10m]
         *set ow_direct_entry "ht_inn"
         *goto ow_direct_entry
-  *comment Roi's Grove (rg) is hidden on the map until the visit to Tomlin is done (overworld-data.js requires). The first entry plays the wolf cold open (Langston/roi_grove.txt).
-  *if (ow_pos = "rg")
-    # Go into the grove.
+  *comment South Westwood (rg): open Western Vale forest tile; Roi's Grove appears under Known places after Chapter 2 (wol_chapter_2_complete).
+  *if ((ow_pos = "rg") and (wol_chapter_2_complete))
+    # Roi's Grove
       *set ow_on false
       *set climate_shift 0
       *goto_scene Langston/roi_grove rg_arrive
-  *comment Westwood (ww) is hidden on the map until the mayor hands over her map (wol_ch4_map_given, overworld-data.js requires). Until Chapter 4 is done the button hands the player to its woods sequence (Langston/westwood.txt ww_arrive).
-  *if (ow_pos = "ww")
+  *comment Westwood (ww): open Western Vale forest tile; the Wolves of Langston woodland paths open once the mayor hands over her map (wol_ch4_map_given).
+  *if ((ow_pos = "ww") and (wol_ch4_map_given))
     # Follow the forest paths.
       *set ow_on false
       *set climate_shift 0

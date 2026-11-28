@@ -1,0 +1,53 @@
+{
+  "note": "Radiant Road Job: turn in completed Road Survey at Timbermouth's overworld map card (overworld.txt ow_here -> hall_road.txt rd_turnin) and verify coin + Insignia credit (refresh-safe).",
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Afternoon",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "campaign_day": 1,
+    "clock_hour": 14,
+    "clock_minute": 0,
+    "time_period": "Afternoon",
+    "ow_pos": "tm",
+    "ow_on": true,
+    "has_hall_insignia": true,
+    "hall_scales_registered": true,
+    "hall_insignia_rank_scales": "listed",
+    "rds_stage": "ready",
+    "rds_origin": "tm",
+    "rds_origin_name": "Timbermouth",
+    "rds_to": "r3",
+    "rds_to_name": "Longshade Edge",
+    "rds_terrain": "woodroad",
+    "rds_kind": "survey",
+    "rds_subtype": "timber",
+    "rds_title": "Road Survey: Longshade Edge",
+    "rds_fee": 9,
+    "rds_fee_text": "9 Copper Bits",
+    "rds_bonus_fee": 2,
+    "rds_until": 5,
+    "rds_gov": "scales"
+  },
+  "steps": [
+    { "pick": "Turn in road contract (Road Survey: Longshade Edge)" }
+  ],
+  "watch": ["rds_stage", "rds_bonus_fee"],
+  "expect": {
+    "vars": {
+      "rds_stage": "none",
+      "rds_bonus_fee": 0
+    },
+    "coinDelta": 11,
+    "text": [
+      "Timbermouth",
+      "add two extra copper bits",
+      "Paid: 1 Silver Mark, 1 Copper Bit."
+    ]
+  }
+}

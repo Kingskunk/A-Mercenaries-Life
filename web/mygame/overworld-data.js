@@ -437,6 +437,8 @@
     dl: {
       name: "Deep Longshade", kind: "forest", x: -3.9, y: -2.6,
       requires: "lsf_dubhar_dead",
+      lockedInfo: "The deepest heart of the Longshade forest, where the oldest trees close overhead in an unbroken canopy.",
+      lockedText: "The deeper Longshade tracks are impassable until you know the way past the forest's inner reach.",
       territory: "scales",
       danger: 2,
       climate: -1,
@@ -452,15 +454,14 @@
     // (wol_chapter_2_complete), the same way the Deep Longshade is hidden: see requires above. Map tile and tracks only; no scene yet. Position and lengths are read off the sketch at about six miles to a grid unit. The
     // prose is invented to that sketch and says nothing about what stands in the grove.
     rg: {
-      name: "Roi's Grove", kind: "forest", x: -6.43, y: -5.57,
-      requires: "wol_chapter_2_complete",
+      name: "South Westwood", kind: "forest", x: -6.43, y: -5.57,
       territory: "gault",
       danger: 0,
       climate: -1,
       water: "a stream",
       walk: "The track is two ruts and a strip of grass, hardly more than a farm lane, and it narrows to a footpath where the trees close in.",
       camp: "A patch of level ground beside the track under old trees, with leaf litter underfoot and a stream within earshot.",
-      info: "A grove of old trees south-west of Langston, off the Western Vale's wagon road. Seldom-used dirt tracks run to it from the town and from Western Vale Road.",
+      info: "The southern reach of Westwood, south-west of Langston off the Western Vale's wagon road. Seldom-used dirt tracks wind through old timber from the town and from Western Vale Road.",
       here: "Old trees stand close around a patch of open ground, and the seldom-used track runs out between them. The air smells of leaf litter and wet bark, and the vale's fields lie out of sight behind the trunks.",
       hereNight: "The grove is dark under its trees. Leaves move overhead, a stream runs somewhere nearby, and the track is only a paler strip between the trunks.",
       hereStorm: "Rain hammers the canopy and drips through in heavy drops. The ruts of the track have filled with water, and the trunks creak in the wind."
@@ -469,14 +470,13 @@
     // mayor hands over the map (wol_ch4_map_given), like Roi's Grove. The name is a plain working title (the nymph is only a passing meeting, so nothing on the tile names her). The position (about six miles from the town) and the prose are invented.
     ww: {
       name: "Westwood", kind: "forest", x: -6.95, y: -6.45,
-      requires: "wol_ch4_map_given",
       territory: "gault",
       danger: 1,
       climate: -1,
       water: "a stream",
       walk: "The forest paths leave the farm fields as a footpath between hedgerow oaks, then wind among old trunks where the last of the farm tracks give out.",
       camp: "A level spot between two broad roots, with dry leaf litter underfoot and a stream within earshot.",
-      info: "A stretch of woodland west of Langston, past the last farm fields. Foot paths run in from the town, and the mayor has marked a patch of it on a map.",
+      info: "A stretch of woodland west of Langston, past the last farm fields. Footpaths run in from the town and wind among old oaks and ash.",
       here: "Old oaks and ash stand around a footpath that runs west from the fields. Leaves move overhead, and a stream runs somewhere off through the trunks.",
       hereNight: "The wood is dark under its crowns. Water runs somewhere nearby, small things move in the leaf litter, and the footpath is a paler line between the trunks.",
       hereStorm: "Rain hammers through the leaves and drips off every branch. The footpath has turned to mud, and the trunks creak in the wind."
@@ -1193,10 +1193,10 @@
   // count is how many postings a board shows on a given day, rolled between the two numbers from the day and the origin (so a refresh and a return visit show the same board): a city is busiest and a village is
   // sometimes empty (the user's call, 2026-10-11). A COURIER_TILES entry may give its own count: [min, max].
   var COURIER_DEFAULTS = {
-    village: { place: "the village", setting: "village", region: "marches", count: [0, 2] },
-    town: { place: "the town", setting: "town", region: "marches", count: [1, 3] },
+    village: { place: "the village", setting: "village", region: "marches", count: [0, 1] },
+    town: { place: "the town", setting: "town", region: "marches", count: [1, 2] },
     fort: { place: "the gate", setting: "town", region: "marches", count: [0, 0] },
-    city: { place: "the city", setting: "middle_ward", region: "port", count: [2, 3] }
+    city: { place: "the city", setting: "middle_ward", region: "port", count: [1, 3] }
   };
   function courierTile(id) {
     var n = NODES[id], t = COURIER_TILES[id] || {}, d = COURIER_DEFAULTS[n.kind] || COURIER_DEFAULTS.village;
@@ -1243,6 +1243,77 @@
     return out;
   }
 
+  // Road & wild-tile radiant postings (radiant/hall_road.txt): one deterministic daily posting per board targeting a nearby road, forest road, or hill road tile.
+  var ROAD_POSTING_CHANCE = { village: 40, town: 65, city: 65, fort: 0 };
+  function roadSeed(origin, day) {
+    var base = Math.floor(Number(day) || 0) * 1301 + 419;
+    for (var c = 0; c < String(origin).length; c++) base += String(origin).charCodeAt(c) * 47;
+    return base;
+  }
+  var ROAD_DUNGEON_FORESTS = { lf: 1, ua: 1, dl: 1 };
+  function roadPosting(origin, day, stats) {
+    var orgNode = NODES[origin];
+    if (!orgNode) return null;
+    var chance = ROAD_POSTING_CHANCE[orgNode.kind] || 0;
+    if (!chance) return null;
+    var seed = roadSeed(origin, day);
+    if ((hash100(seed, 17) % 100) >= chance) return null;
+    var cands = [], fallback = [];
+    Object.keys(NODES).forEach(function (id) {
+      var n = NODES[id];
+      if (!n) return;
+      var okKind = (n.kind === "road" || n.kind === "woodroad" || n.kind === "hills" || (n.kind === "forest" && !ROAD_DUNGEON_FORESTS[id]));
+      if (!okKind) return;
+      if (orgNode.territory && n.territory && n.territory !== orgNode.territory) return;
+      if (n.requires) { var st = stats || root.stats || {}; var v = st[n.requires]; if (!(v === true || v === "true")) return; }
+      var r = route(origin, id);
+      if (!r.ok || r.miles < 4) return;
+      var row = { id: id, miles: r.miles, weight: Math.max(1, 35 - r.miles) };
+      if (r.miles <= 28) cands.push(row);
+      else if (r.miles <= 42) fallback.push(row);
+    });
+    var pool = cands.length ? cands : fallback;
+    if (!pool.length) return null;
+    var sum = 0; pool.forEach(function (q) { sum += q.weight; });
+    var at = (hash100(seed, 31) / 10000) * sum, k = 0;
+    while (k < pool.length - 1 && at >= pool[k].weight) { at -= pool[k].weight; k++; }
+    var pick = pool[k], dest = NODES[pick.id];
+    var terrain = dest.kind === "forest" ? "forest" : (dest.kind === "woodroad" ? "woodroad" : ((dest.kind === "hills" || dest.also === "hills") ? "hills" : "road"));
+    var kindRoll = hash100(seed, 53) % 3;
+    var kind = kindRoll === 0 ? "survey" : (kindRoll === 1 ? "cart" : "bounty");
+    var subtype, title, action, summary, fee;
+    if (kind === "survey") {
+      subtype = terrain === "forest" ? "trail" : (terrain === "woodroad" ? "timber" : (terrain === "hills" ? "washout" : "cairn"));
+      title = (subtype === "trail" ? "Woodland Survey: " : "Road Survey: ") + dest.name;
+      action = "Survey " + dest.name;
+      summary = subtype === "trail" ? ("walk the footpaths of " + dest.name + " and report deadfall or washed-out stream crossings back to " + orgNode.name)
+        : (subtype === "timber" ? ("walk " + dest.name + " and report windfall timber or blocked verges back to " + orgNode.name)
+        : (subtype === "washout" ? ("inspect the grade and culverts along " + dest.name + " for washouts, then report back to " + orgNode.name)
+        : ("check the surface, ditches, and mile-cairns along " + dest.name + " and report back to " + orgNode.name)));
+      fee = 6 + Math.min(8, Math.floor(pick.miles / 3));
+    } else if (kind === "cart") {
+      subtype = (terrain === "forest" || terrain === "woodroad") ? "mule" : "axle";
+      title = subtype === "mule" ? ("Strayed Pack-Mule: " + dest.name) : ("Mired Cart: " + dest.name);
+      action = subtype === "mule" ? ("Search for the strayed pack-mule in " + dest.name) : ("Assist the mired cart on " + dest.name);
+      summary = subtype === "mule" ? ("locate a branded pack-mule that bolted into " + dest.name + " and hand it back to its carter (paid on the spot)")
+        : ("help a carter heave a mired wheel and splint a cracked axle on " + dest.name + " (paid on the spot)");
+      fee = 6 + Math.min(8, Math.floor(pick.miles / 3));
+    } else {
+      subtype = (terrain === "forest" || terrain === "woodroad") ? "wolves" : (terrain === "hills" ? "boar" : ((hash100(seed, 71) % 100) < 50 ? "boar" : "cutters"));
+      title = subtype === "wolves" ? ("Wolf Bounty: " + dest.name) : (subtype === "boar" ? ("Boar Bounty: " + dest.name) : ("Road-Cutters: " + dest.name));
+      action = subtype === "wolves" ? ("Track the wolves along " + dest.name) : (subtype === "boar" ? ("Track the boar along " + dest.name) : ("Confront the road-cutters on " + dest.name));
+      summary = subtype === "wolves" ? ("clear a pair of wolves stalking travelers along " + dest.name + " and bring proof back to " + orgNode.name)
+        : (subtype === "boar" ? ("clear a tusked boar charging carts along " + dest.name + " and bring proof back to " + orgNode.name)
+        : ("drive off a pair of road-cutters working " + dest.name + " and bring proof back to " + orgNode.name));
+      fee = 16 + Math.min(12, Math.floor(pick.miles / 2));
+    }
+    return {
+      origin: origin, originName: orgNode.name, to: pick.id, toName: dest.name, terrain: terrain, miles: pick.miles,
+      kind: kind, subtype: subtype, title: title, action: action, summary: summary,
+      fee: fee, feeText: coinText(fee), term: 4, seed: seed,
+      no: 8000 + (Math.floor(Number(day) || 0) * 7 + (seed % 7))
+    };
+  }
   // 10 copper bits make a silver mark, 10 silver marks a gold crown.
   function coinText(copper) {
     var f = Math.max(0, Math.floor(Number(copper) || 0)), g = Math.floor(f / 100), s = Math.floor((f % 100) / 10), c = f % 10, parts = [];
@@ -1455,5 +1526,5 @@
     stats.wx_queue = JSON.stringify(queue);
   }
 
-  root.Overworld = { weatherZones: WEATHER_ZONES, weatherProfiles: WEATHER_PROFILES, weatherFields: WEATHER_FIELDS, districtZone: DISTRICT_ZONE, defaultWeatherZone: DEFAULT_WEATHER_ZONE, weatherZoneOf: weatherZoneOf, weatherSync: weatherSync, governmentOf: governmentOf, caravanLine: caravanLine, lotShows: lotShows, caravanYard: caravanYard, caravanYards: CARAVAN_YARDS, caravanLines: CARAVAN_LINES, weatherRollBegin: weatherRollBegin, weatherRollNext: weatherRollNext, isOpen: isOpen, courierCount: courierCount, courierPostings: courierPostings, courierTile: courierTile, haleRingPlan: haleRingPlan, greybankPanPlan: greybankPanPlan, wolvesStartPlan: wolvesStartPlan, MINUTES_PER_MILE: MINUTES_PER_MILE, features: FEATURES, terrains: TERRAIN, nodes: NODES, edges: EDGES, territories: TERRITORIES, convoyPlan: convoyPlan, convoyNight: convoyNight, convoyFee: convoyFee, coinText: coinText, convoyMaxLegs: CONVOY_MAX_LEGS, dangerOf: function (id) { return dangerOf(NODES[id]); }, mountMinutesPerMile: MOUNT_MINUTES_PER_MILE, convoyPace: CONVOY_PACE, haltEvents: HALT_EVENTS, travelEventPlan: travelEventPlan, travelEvents: TRAVEL_EVENTS, campEventPlan: campEventPlan, campEvents: CAMP_EVENTS, campChance: CAMP_CHANCE, travelCooldownDays: TRAVEL_COOLDOWN_DAYS, travelChance: TRAVEL_CHANCE, route: route, duration: duration, span: span, label: label, travelPlan: travelPlan, north: NORTH };
+  root.Overworld = { weatherZones: WEATHER_ZONES, weatherProfiles: WEATHER_PROFILES, weatherFields: WEATHER_FIELDS, districtZone: DISTRICT_ZONE, defaultWeatherZone: DEFAULT_WEATHER_ZONE, weatherZoneOf: weatherZoneOf, weatherSync: weatherSync, governmentOf: governmentOf, caravanLine: caravanLine, lotShows: lotShows, caravanYard: caravanYard, caravanYards: CARAVAN_YARDS, caravanLines: CARAVAN_LINES, weatherRollBegin: weatherRollBegin, weatherRollNext: weatherRollNext, isOpen: isOpen, courierCount: courierCount, courierPostings: courierPostings, courierTile: courierTile, roadPosting: roadPosting, haleRingPlan: haleRingPlan, greybankPanPlan: greybankPanPlan, wolvesStartPlan: wolvesStartPlan, MINUTES_PER_MILE: MINUTES_PER_MILE, features: FEATURES, terrains: TERRAIN, nodes: NODES, edges: EDGES, territories: TERRITORIES, convoyPlan: convoyPlan, convoyNight: convoyNight, convoyFee: convoyFee, coinText: coinText, convoyMaxLegs: CONVOY_MAX_LEGS, dangerOf: function (id) { return dangerOf(NODES[id]); }, mountMinutesPerMile: MOUNT_MINUTES_PER_MILE, convoyPace: CONVOY_PACE, haltEvents: HALT_EVENTS, travelEventPlan: travelEventPlan, travelEvents: TRAVEL_EVENTS, campEventPlan: campEventPlan, campEvents: CAMP_EVENTS, campChance: CAMP_CHANCE, travelCooldownDays: TRAVEL_COOLDOWN_DAYS, travelChance: TRAVEL_CHANCE, route: route, duration: duration, span: span, label: label, travelPlan: travelPlan, north: NORTH };
 })(typeof window !== "undefined" ? window : global);

@@ -1,0 +1,42 @@
+{
+  "note": "Radiant Road Job: sign the Timbermouth day-1 Road Survey posting from the Notice Board (refresh-safe).",
+  "scene": "port_valen/radiant/notice_board",
+  "label": "nb_read",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "cr_origin": "tm",
+    "cr_inline": false,
+    "campaign_day": 1,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "time_period": "Morning",
+    "day_of_week": "Marketday",
+    "has_hall_insignia": true,
+    "hall_scales_registered": true,
+    "hall_insignia_rank_scales": "listed",
+    "rds_stage": "none"
+  },
+  "steps": [
+    { "pick": "Press your insignia to the posting and take the road job" },
+    { "pick": "Step back from the notices" }
+  ],
+  "watch": ["rds_stage", "rds_to", "rds_kind", "rds_subtype", "rds_origin"],
+  "expect": {
+    "vars": {
+      "rds_stage": "active",
+      "rds_to": "r3",
+      "rds_kind": "survey",
+      "rds_subtype": "timber",
+      "rds_origin": "tm"
+    },
+    "text": [
+      "Job taken: Road Survey: Longshade Edge"
+    ]
+  }
+}

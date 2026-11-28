@@ -10,6 +10,7 @@
 
 *label nb_read
 *gosub_scene port_valen/radiant/hall_courier cr_board_prepare
+*gosub_scene port_valen/radiant/hall_road rd_board_prepare
 *temp nb_peddler_open false
 *if ((((cr_origin = "tm") or (cr_origin = "fv")) and (peddler_stage = "none")))
   *set nb_peddler_open true
@@ -28,7 +29,7 @@
 *if ((((cr_origin = "lg") or (cr_origin = "ht")) or ((cr_origin = "tm") or (cr_origin = "af"))) and (cr_lot_link))
   *set cr_lot_here true
 *temp cr_any true
-*if (not((crp1_open) or ((crp2_open) or ((crp3_open) or ((crp1_full) or ((crp2_full) or (crp3_full)))))))
+*if (not((crp1_open) or ((crp2_open) or ((crp3_open) or ((crp1_full) or ((crp2_full) or ((crp3_full) or ((rdp_open) or (rdp_full)))))))))
   *set cr_any false
 *if ((not(nb_any_quest)) and ((not(cr_lot_here)) and (not(cr_any))))
   *if (cr_inline)
@@ -79,7 +80,6 @@
 *set cr_inline false
 
 *if (nb_peddler_open)
-  One notice is newer than the rest, in a careful, uneven hand:
 
   [i]"WORD WANTED. My husband Aldis Pellam went into the Longshade to gather plants, with two hired guards, and did not come out. We held his funeral without him, and I would still know what happened. Eight silver for the telling. The last cottage on the Lane, Barleycross. Merel Pellam."[/i]
 
@@ -109,6 +109,8 @@
   *gosub_scene port_valen/radiant/hall_courier cr_post_line 2
 *if ((crp3_on) and (not(crp3_taken)))
   *gosub_scene port_valen/radiant/hall_courier cr_post_line 3
+*if ((rdp_on) and (not(rdp_taken)))
+  *gosub_scene port_valen/radiant/hall_road rd_post_line
 *choice
   *if ((nb_forge_open) and (cr_can))
     # Press your insignia to Durgan's notice and take the burnt-smithy job.
@@ -164,6 +166,15 @@
   *if (crp3_full)
     # Take the courier job to ${crp3_to_name}.
       *goto nb_cr_full
+  *if ((rdp_open) and (cr_can))
+    # Press your insignia to the posting and take the road job (${rdp_title}).
+      *goto nb_rd_sign
+  *if ((rdp_open) and (not(cr_can)))
+    # Take the road job (${rdp_title}).
+      *goto nb_rd_need
+  *if (rdp_full)
+    # Take the road job (${rdp_title}).
+      *goto nb_rd_full
   *if (cr_lot_here)
     # Walk over to the wagon lot, where the line is making up.
       *goto_scene port_valen/radiant/hall_courier cr_lot_go
@@ -182,5 +193,20 @@
 
 *label nb_cr_need
 *gosub_scene port_valen/radiant/hall_courier cr_need_body
+*page_break Step back from the notices…
+*goto nb_read
+
+*label nb_rd_sign
+*gosub_scene port_valen/radiant/hall_road rd_sign_body
+*page_break Look over the remaining notices…
+*goto nb_read
+
+*label nb_rd_full
+*gosub_scene port_valen/radiant/hall_road rd_full_body
+*page_break Step back from the notices…
+*goto nb_read
+
+*label nb_rd_need
+*gosub_scene port_valen/radiant/hall_road rd_need_body
 *page_break Step back from the notices…
 *goto nb_read

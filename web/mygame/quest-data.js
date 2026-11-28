@@ -108,6 +108,25 @@
     },
     courierEntry(1), courierEntry(2), courierEntry(3),
     {
+      // Road & wild-tile radiant contracts (port_valen/radiant/hall_road.txt): one active slot (rds_stage "active" on the road/forest tile, "ready" to turn in at the posting settlement's map card).
+      id: "hall_road",
+      title: function (s) { return s.rds_title || "Road Contract"; },
+      giver: function (s) { return (s.rds_origin_name || "Local") + " Notice Board"; },
+      place: function (s) {
+        var left = Number(s.rds_until) - Number(s.campaign_day) + 1;
+        var days = left === 1 ? "last day" : left + " days left";
+        if (s.rds_stage === "ready") return s.rds_origin_name + " · turn in · " + days;
+        return s.rds_to_name + " · " + days;
+      },
+      goal: function (s) {
+        if (s.rds_stage === "ready") return "Return to " + s.rds_origin_name + " and turn in your completed contract from the map card.";
+        if (s.rds_kind === "survey") return "Travel to " + s.rds_to_name + ", complete the survey, and bring your findings back to " + s.rds_origin_name + ".";
+        if (s.rds_kind === "cart") return "Travel to " + s.rds_to_name + " and assist the driver on the spot.";
+        return "Travel to " + s.rds_to_name + ", clear the hazard, and bring proof back to " + s.rds_origin_name + ".";
+      },
+      active: function (s) { return (s.rds_stage === "active" || s.rds_stage === "ready") && Number(s.campaign_day) <= Number(s.rds_until); }
+    },
+    {
       // Ambrose's Deep-Wood Order (port_valen/port_valen_middle_ward.txt, 2026-10-19): shadefern and acorn truffle from the Old Grove, brought in at one time. Not a Hall job. Every delivered order counts toward level progress (the user), and a seasonal repeat is gone when its season ends.
       id: "ambrose_order", title: "Ambrose's Deep-Wood Order",
       giver: "Master Ambrose, the Still-Room in Herb-Pounder Close",

@@ -1,0 +1,607 @@
+*comment ====================================================================================
+*comment ROAD & WILD-TILE RADIANT JOBS (port_valen/radiant/hall_road.txt):
+*comment Three terrain-matched radiant contracts generated per board by Overworld.roadPosting(origin, day, stats):
+*comment   1. Survey (survey): trail (forest), timber (woodroad), washout (hills), cairn (road).
+*comment      Two-beat inspection with seeded hazards; optional 15-min field fix for +5 copper bonus; turn in at origin map card.
+*comment   2. Roadside Assist (cart): mule (forest/woodroad) or axle (road/hills).
+*comment      Generated driver appearance (NameGen), distinct per-skill prose, paid on the spot.
+*comment   3. Road-Hazard Bounty (bounty): wolves (forest/woodroad), boar (hills/road), cutters (road).
+*comment      Optional tracking check for enemy disadvantage, non-combat posture/voice option for road-cutters, turn in at origin map card.
+*comment One active road contract at a time (rds_stage: "none" / "active" / "ready"), 4-day term, lapses silently.
+*comment ====================================================================================
+
+*label rd_board_prepare
+*if (not(rd_p_day = campaign_day))
+  *set rd_p_day campaign_day
+  *set rd_taken_log "|"
+*if ((not(rds_stage = "none")) and (campaign_day > rds_until))
+  *set rds_stage "none"
+*script var o = window.Overworld, org = String(stats.cr_origin || ""); var p = o.roadPosting ? o.roadPosting(org, Number(stats.campaign_day), stats) : null; stats.rdp_on = !!p; if (p) { stats.rdp_key = org + ":" + Number(stats.campaign_day) + ":" + p.no; stats.rdp_taken = String(stats.rd_taken_log).indexOf("|" + stats.rdp_key + "|") >= 0; stats.rdp_origin = p.origin; stats.rdp_origin_name = p.originName; stats.rdp_to = p.to; stats.rdp_to_name = p.toName; stats.rdp_terrain = p.terrain; stats.rdp_miles = p.miles; stats.rdp_kind = p.kind; stats.rdp_subtype = p.subtype; stats.rdp_title = p.title; stats.rdp_action = p.action; stats.rdp_summary = p.summary; stats.rdp_fee = p.fee; stats.rdp_fee_text = p.feeText; stats.rdp_term = p.term; stats.rdp_seed = p.seed; stats.rdp_no = p.no; } else { stats.rdp_taken = false; }
+*set rdp_open ((rdp_on) and ((not(rdp_taken)) and (rds_stage = "none")))
+*set rdp_full ((rdp_on) and ((not(rdp_taken)) and (not(rds_stage = "none"))))
+*return
+
+*label rd_post_line
+[b]POSTING No. ${rdp_no} (${rdp_title})[/b]
+*line_break
+*if (cr_origin = "lg")
+  [i]Patron: Langston Hall, under the mayor's counterseal. Duty: ${rdp_summary}. Pay: ${rdp_fee_text}. Term: ${rdp_term} days from signing. For a House Gault page, Listed or above. Apply: this frame.[/i]
+*elseif (cr_origin = "ht")
+  [i]Patron: Hartwell Hall, under House Falwick's counterseal. Duty: ${rdp_summary}. Pay: ${rdp_fee_text}. Term: ${rdp_term} days from signing. Apply: this frame.[/i]
+*else
+  [i]Duty: ${rdp_summary}. Pay: ${rdp_fee_text}. Term: ${rdp_term} days from signing. Apply: this frame.[/i]
+
+*return
+
+*label rd_board_print
+*gosub rd_board_prepare
+*if ((rdp_on) and (not(rdp_taken)))
+  *gosub rd_post_line
+*return
+
+*label rd_sign_body
+*if (not(rd_take_locked)) or (not(locked_rd_take_page_id = page_id))
+  *if (rds_stage = "none")
+    *set rds_stage "active"
+    *set rds_origin rdp_origin
+    *set rds_origin_name rdp_origin_name
+    *set rds_to rdp_to
+    *set rds_to_name rdp_to_name
+    *set rds_terrain rdp_terrain
+    *set rds_miles rdp_miles
+    *set rds_kind rdp_kind
+    *set rds_subtype rdp_subtype
+    *set rds_title rdp_title
+    *set rds_action rdp_action
+    *set rds_fee rdp_fee
+    *set rds_fee_text rdp_fee_text
+    *set rds_bonus_fee 0
+    *set rds_until (campaign_day + rdp_term)
+    *set rds_seed rdp_seed
+    *set rds_gov cr_gov
+    *set rds_bounty_adv false
+    *set rdp_taken true
+    *set rd_taken_log ((rd_taken_log & rdp_key) & "|")
+  *set rd_take_locked true
+  *set locked_rd_take_page_id page_id
+*set minutes_to_pass 5
+*set time_advance_call_id "rd_sign_1"
+*set hours_to_pass 0
+*gosub rd_clock
+You press the brass disc to the frame. Heat prickles your palm as the terms sink into the metal, and the wax seal at the foot of the notice goes dull.
+
+[b][🏷️ Job taken: ${rdp_title} (${rdp_fee_text})][/b]
+*return
+
+*label rd_sign
+*gosub rd_sign_body
+*page_break Look over the remaining notices…
+*if (cr_origin = "pv")
+  *goto_scene port_valen/port_valen_civic_heights pv_ch_roll_display
+*goto_scene port_valen/radiant/notice_board nb_read
+
+*label rd_full_body
+You hold off before touching the frame. Your disc still carries an active posting (${rds_title}), and a second road duty will not take until that one is settled or lapses.
+*return
+
+*label rd_full
+*gosub rd_full_body
+*page_break Step back from the notices…
+*if (cr_origin = "pv")
+  *goto_scene port_valen/port_valen_civic_heights pv_ch_roll_display
+*goto_scene port_valen/radiant/notice_board nb_read
+
+*label rd_need_body
+*gosub_scene port_valen/radiant/hall_courier cr_need_body
+*return
+
+*label rd_clock
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*comment ── Sky and ground sensory layer (no people here; respects time_period, weather, ground_state) ──
+*label rd_sky
+*if (weather = "Storm")
+  Wind whips rain sideways across your face and drums hard on the ground.
+*elseif (weather = "Blizzard")
+  Driven snow stings your cheeks and buries every low hollow in pale drift.
+*elseif (weather = "Rain")
+  Steady rain beads on your shoulders and darkens the soil underfoot.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Cold sleet and wet flakes cling to the grass and numb your fingers.
+*elseif (weather = "Fog")
+  Thick mist hangs low, swallowing the far bend in pale grey.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Darkness presses close off the route, leaving only pale silhouettes and cold air.
+*elseif (time_period = "Dusk")
+  Long evening shadows stretch over the ground as the light drops behind the ridge.
+*elseif (weather = "Clear")
+  Clean air and open light show every rut and stone clearly.
+*else
+  Flat grey cloud keeps the light even and cool overhead.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Standing rainwater glosses the low ruts, and the verges give softly under your weight.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Damp earth still clings to the edges from earlier rain.
+*return
+
+*comment ====================================================================================
+*comment OVERWORLD TILE RESOLUTION (entered from overworld.txt ow_here with ow_on = false)
+*comment ====================================================================================
+
+*label rd_do
+*if (rds_kind = "survey")
+  *goto rd_survey
+*if (rds_kind = "cart")
+  *goto rd_cart
+*goto rd_bounty
+
+*comment ── 1. SURVEY (trail / timber / washout / cairn) ──
+*label rd_survey
+*temp rds_v (rds_seed modulo 3)
+[b]◈ ${rds_to_name}[/b]
+*line_break
+*gosub rd_sky
+*if (rds_subtype = "trail")
+  *if (rds_v = 0)
+    You pause where a woodcutters' footpath leaves the main track under old oaks. Mossy roots knot the leaf litter, and a shallow stream runs just beyond the next rise.
+  *elseif (rds_v = 1)
+    You step onto a narrow footpath winding between ash trunks and bracken. Old axe-blazes mark the boundary trees at shoulder height, half-grown over with pale lichen.
+  *else
+    You follow the packed earth of a forest path down toward a low creek bed. Fallen leaves fill the hollows, hiding where the bank softens near the water.
+*elseif (rds_subtype = "timber")
+  *if (rds_v = 0)
+    Deep wagon ruts score the wooded lane between tall pines. Low boughs sag over the crown, and snapped branches choke the side ditches.
+  *elseif (rds_v = 1)
+    The timber lane narrows between mossy stumps and banked ferns. Heavy hauls have chewed the outer shoulder soft where wheels swung wide around a bend.
+  *else
+    Crushed bark and pine needles blanket the shaded lane. Water seeps from the uphill bank, pooling where wheel-tracks dip toward a log culvert.
+*elseif (rds_subtype = "washout")
+  *if (rds_v = 0)
+    Limestone banks crowd the uphill grade here, and stone culverts carry runoff under the packed crown. Loose scree litters the ditch along the inner curve.
+  *elseif (rds_v = 1)
+    The hill road climbs in a long switchback cut into pale rock. Every heavy rain channels fast down the outer lip, scouring grit off the stone kerbs.
+  *else
+    Chalky rubble has spilled from the upper slope onto the narrow grade. Below the retaining wall, a dry gulch drops away toward scrubby pasture.
+*else
+  *if (rds_v = 0)
+    Cart-ruts cut twin troughs down the open road, and a weathered stone cairn leans slightly where the route dips toward low meadow.
+  *elseif (rds_v = 1)
+    The open road runs straight between clipped hedgerows and drainage trenches. A timber plank bridge spans a sluggish ditch two hundred yards ahead.
+  *else
+    Worn flagstones surface through the packed gravel at a shallow dip. Mile-markers stand at the turn, their carved faces grey with weather.
+
+You draw the folded survey paper from your pack and look over the stretch ahead.
+*choice
+  # @{(rds_subtype = "trail") Walk the paths at a slow eye-sweep, scanning limbs and crossings.|Walk both sides slowly, checking ditches and stonework by eye.}@{show_stat_hints  [Perception DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "perception" "" "" "" "" ""
+    *goto rd_survey_perc
+  # Crouch to read the soil, runoff lines, and recent tracks underfoot.@{show_stat_hints  [Survival DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "survival" "" "" "" "" ""
+    *goto rd_survey_surv
+  # @{(rds_subtype = "trail") Test the stream banks, foot-logs, and boundary blazes by hand.|Pace the worst ruts and test each culvert and cairn footing.}@{show_stat_hints  [Investigation DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "investigation" "" "" "" "" ""
+    *goto rd_survey_inv
+
+*label rd_survey_perc
+*if (check_success)
+  You slow your stride and let your eyes work from the ground up instead of rushing the mile. Halfway down the stretch, something breaks the pattern.
+  *goto rd_survey_hazard
+You walk the full length with an attentive eye, checking the banks, overhead cover, and turns as you go. Nothing major catches your sight, so you note the ordinary wear and fold the paper away.
+*goto rd_survey_plain
+
+*label rd_survey_surv
+*if (check_success)
+  You kneel beside the low ground, testing the crust with your knuckles and tracing where water and weight have moved the earth. Fifty paces on, the sign leads straight to trouble.
+  *goto rd_survey_hazard
+You read the soil and tracks along the stretch, checking where water settles and where travelers have cut wide around soft patches. The ground holds firm enough for now, and you jot the condition down cleanly.
+*goto rd_survey_plain
+
+*label rd_survey_inv
+*if (check_success)
+  You pace off the distances systematically, prodding the footings and checking every seam where weight bears down. On the second pass, your heel finds a weak spot most eyes would walk straight over.
+  *goto rd_survey_hazard
+You step off the stretch, checking the markers, banks, and wear from end to end. Everything stands within ordinary limits, and you enter the plain measurements on the page.
+*goto rd_survey_plain
+
+*label rd_survey_hazard
+*temp rdh_v (rds_seed modulo 3)
+*if (rds_subtype = "trail")
+  *if (rdh_v = 0)
+    Above the stream crossing, a storm-split oak hangs wedged in a neighbor's fork right over the footpath, creaking with every gust.
+  *elseif (rdh_v = 1)
+    The far end of the hewn foot-log has washed loose from its clay bank, leaving a slick drop into knee-deep water.
+  *else
+    A tangle of fresh blowdown chokes the narrow bend, forcing anyone on foot into boggy sedge off the marked line.
+*elseif (rds_subtype = "timber")
+  *if (rdh_v = 0)
+    A rotted ash leans out over the wagon lane on a half-lifted rootplate, ready to drop across the next loaded cart.
+  *elseif (rdh_v = 1)
+    The log culvert beneath the low bend has cracked through on the downhill side, leaving a hidden drop under pine needles.
+  *else
+    Fallen cedar limbs and wet brush have dammed the uphill ditch, sending a dark ribbon of runoff across the crown.
+*elseif (rds_subtype = "washout")
+  *if (rdh_v = 0)
+    Runoff has hollowed a wide pocket under the downhill kerbstone beside the second culvert; one heavy axle will collapse the lip.
+  *elseif (rdh_v = 1)
+    A shelf of loose shale sits poised right above the inner turn, held back by two cracked roots.
+  *else
+    Two foundation stones have slipped out of the retaining wall below the curve, bowing the outer shoulder outward.
+*else
+  *if (rdh_v = 0)
+    A timber drain beneath the gravel dip has rotted out, leaving a soft sink that gives an inch under your weight.
+  *elseif (rdh_v = 1)
+    One plank on the ditch bridge has split lengthwise and rocked loose from its peg, waiting to trap a horse's hoof.
+  *else
+    Floodwater has undercut the culvert mouth beside the leaning cairn, eating two feet under the wheel line.
+
+You can mark the exact yardage and move on, or spend a quarter-hour staking a clear warning and easing the worst of it yourself.
+*choice
+  # Spend fifteen minutes staking a clear marker and easing the hazard.
+    *set minutes_to_pass 45
+    *set time_advance_call_id "rd_survey_fix_1"
+    *set hours_to_pass 0
+    *gosub rd_clock
+    *if (not(rd_work_locked)) or (not(locked_rd_work_page_id = page_id))
+      *set rds_stage "ready"
+      *set rds_bonus_fee 2
+      *set rd_work_locked true
+      *set locked_rd_work_page_id page_id
+    You drag loose brush aside, drive a forked stake where nobody coming down the stretch can miss it, and wedge the worst loose piece tight enough to hold until a crew comes out. Dirt coats your palms by the time you finish, and you note both the fault and the temporary fix on the folded page.
+
+    [b][🏷️ Survey complete (hazard marked & stabilized): return to ${rds_origin_name} to collect your pay.][/b]
+    *page_break Return to the route…
+    *goto_scene overworld/overworld ow_here
+  # Note the exact location on the page and leave the heavy work to a crew.
+    *set minutes_to_pass 30
+    *set time_advance_call_id "rd_survey_mark_1"
+    *set hours_to_pass 0
+    *gosub rd_clock
+    *if (not(rd_work_locked)) or (not(locked_rd_work_page_id = page_id))
+      *set rds_stage "ready"
+      *set rds_bonus_fee 2
+      *set rd_work_locked true
+      *set locked_rd_work_page_id page_id
+    You pace the distance from the nearest landmark, sketch a quick line showing the trouble spot, and tuck the paper dry inside your pack. That catch will save someone an axle or a broken leg.
+
+    [b][🏷️ Survey complete (hazard logged): return to ${rds_origin_name} to collect your pay.][/b]
+    *page_break Return to the route…
+    *goto_scene overworld/overworld ow_here
+
+*label rd_survey_plain
+*set minutes_to_pass 30
+*set time_advance_call_id "rd_survey_1"
+*set hours_to_pass 0
+*gosub rd_clock
+*if (not(rd_work_locked)) or (not(locked_rd_work_page_id = page_id))
+  *set rds_stage "ready"
+  *set rds_bonus_fee 0
+  *set rd_work_locked true
+  *set locked_rd_work_page_id page_id
+[b][🏷️ Survey complete: return to ${rds_origin_name} to collect your pay.][/b]
+*page_break Return to the route…
+*goto_scene overworld/overworld ow_here
+
+*comment ── 2. ROADSIDE ASSIST (mule / axle) ──
+*label rd_cart
+*temp rdc_look ""
+*temp rdc_pron "he"
+*temp rdc_poss "his"
+*temp rdc_v (rds_seed modulo 3)
+*script var G = window.NameGen, sd = Number(stats.rds_seed) || 1; var race = G.pickRace(sd, "village"); var made = G.make(race, "any", "marches", sd); var seen = G.look(race, "any", sd, "clothes hands"); stats.rd_credit_line = seen.phrase + "|" + (made.gender === "f" ? "she" : "he") + "|" + (made.gender === "f" ? "her" : "his");
+*script var parts = String(stats.rd_credit_line || "").split("|"); stats.rd_credit_line = parts[0] || "a travel-stained driver";
+*set rdc_look rd_credit_line
+*script var G = window.NameGen, sd = Number(stats.rds_seed) || 1; var race = G.pickRace(sd, "village"); var made = G.make(race, "any", "marches", sd); stats.rd_credit_line = made.gender === "f" ? "she" : "he";
+*set rdc_pron rd_credit_line
+*if (rdc_pron = "she")
+  *set rdc_poss "her"
+[b]◈ ${rds_to_name}[/b]
+*line_break
+*gosub rd_sky
+*if (rds_subtype = "mule")
+  Off the main line by ${rds_to_name}, you spot ${rdc_look} standing twenty yards off a bramble hollow, palms raised slowly. Inside the thorns, a stocky pack-mule shifts its weight with ears pinned flat, canvas panniers tilted sideways and its lead-rope looped fast around a jagged stump. The owner catches your eye and gestures at the tangled line, keeping quiet so the animal does not bolt deeper into the brush.
+  *choice
+    # Step in calmly, speaking softly until its ears drop, then take the halter.@{show_stat_hints  [Animal Handling DC 12]|}
+      *gosub_scene dice_engine roll_skill_check 12 "animal_handling" "" "" "" "" ""
+      *if (check_success)
+        You drop your shoulders, let your voice fall into a quiet, steady murmur, and give the beast a moment to smell the knuckles of your hand. Its ears flick forward, the stiffness leaves its neck, and it lets you slip the rope free without a single kick.
+      *else
+        You speak softly and reach for the cheek-strap, only for a snapping twig to set the animal dancing sideways. Mud flies over your shins before you catch the leather, and it takes a slow quarter-hour of coaxing before it finally steps clear of the thorns.
+      *goto rd_cart_pay
+    # Slip around the far side of the hollow to close off its bolt-path first.@{show_stat_hints  [Survival DC 12]|}
+      *gosub_scene dice_engine roll_skill_check 12 "survival" "" "" "" "" ""
+      *if (check_success)
+        You circle wide through the ferns until you stand between the animal and the deeper cover. With nowhere sensible to run, it turns toward open ground, letting you walk it neatly past the stump while the owner unhooks the snagged line.
+      *else
+        The brambles are thicker on the far side than they look. You snag a sleeve climbing over a dead trunk, and the beast tries to bolt past you before the owner heads it off; between the two of you, you wrestle the halter straight and ease it onto the path.
+      *goto rd_cart_pay
+    # Ease along its flank and work the snagged knot loose from the stump.@{show_stat_hints  [Sleight of Hand DC 12]|}
+      *gosub_scene dice_engine roll_skill_check 12 "sleight_of_hand" "" "" "" "" ""
+      *if (check_success)
+        You slide one hand down the taut hemp without jerking the headstall, find the pinched loop on the bark, and flip it clean off the wood. Freed of the pull, the animal exhales sharply and follows you out of the hollow at an easy walk.
+      *else
+        The wet hemp has bitten deep into the split wood. Your fingers slip once, startling the pack-beast into a hard tug that bruises your knuckles before the knot finally gives and lets you guide it onto firm earth.
+      *goto rd_cart_pay
+    # Hold still, pour a pinch of dry oats onto your palm, and let the animal come to you.
+      *set minutes_to_pass 30
+      *set time_advance_call_id "rd_cart_slow_1"
+      *set hours_to_pass 0
+      *gosub rd_clock
+      You waste no hurry on it. Standing half-turned so you look harmless, you wait out the beast's nerves until curiosity wins over fright. Ten minutes later its muzzle finds your palm, and by the time the oats are gone it lets you untangle the line and lead it to its owner.
+      *goto rd_cart_pay
+*else
+  Just past a dip along ${rds_to_name}, a two-wheeled produce cart lists sharply to the left, its near rim sunk to the hub in wet clay with a cracked wooden axle-peg jammed crooked. Beside the shafts stands ${rdc_look}, holding the bridle of a wide-eyed draft gelding while eyeing the sunken iron band. Seeing you approach, ${rdc_pron} nods toward the mired axle and stands aside to give you room to judge the angle.
+  *choice
+    # Cut a stout pry-pole, brace it under the hub, and heave the cart clear.@{show_stat_hints  [Athletics DC 12]|}
+      *gosub_scene dice_engine roll_skill_check 12 "athletics" "" "" "" "" ""
+      *if (check_success)
+        You plant your feet on dry gravel, brace a thick branch over a flat stone, and lean your full weight into the pry. With a wet, sucking groan, the rim breaks free of the clay and drops cleanly onto solid ground while the wagoner slips a fresh peg home.
+      *else
+        Your first heave rocks the hub half a hand's breadth before the clay grabs it again. You call for the wagoner to haul off the top row of sacks; with the weight lightened and both shoulders on the pole, the cart finally climbs out onto level ground.
+      *goto rd_cart_pay
+    # Whittle a solid oak peg and lash the split axle fast to hold the pull.@{show_stat_hints  [Sleight of Hand DC 12]|}
+      *gosub_scene dice_engine roll_skill_check 12 "sleight_of_hand" "" "" "" "" ""
+      *if (check_success)
+        You shave a hard oak peg to fit the split iron collar, bind it fast with spare cord, and signal the owner to roll the gelding forward half a pace. The patched joint holds true as the rim climbs out of the rut.
+      *else
+        The wet wood splits on your first cut, forcing you to trim a second dowel slower and lash it double. It takes an extra quarter-hour of fussing in the mud, though once the cord bites fast, the cart rolls clear without wobbling.
+      *goto rd_cart_pay
+    # Take the gelding's bridle and calm him while the owner works the jack.@{show_stat_hints  [Animal Handling DC 11]|}
+      *gosub_scene dice_engine roll_skill_check 11 "animal_handling" "" "" "" "" ""
+      *if (check_success)
+        You take the leather near the bit, rub the gelding's crest, and speak evenly until his nostrils stop flaring. Standing rock-still in the shafts, he gives the owner clean room to lever the hub up and pack flat stones under the iron rim.
+      *else
+        The gelding stamps nervously at the creak of the jack, nearly dragging you sideways into the ditch before you get his head turned into your chest. Once he settles, the carter manages to lever the rim free and level the load.
+      *goto rd_cart_pay
+    # Offer to unload the heavy sacks onto the grass so you can both rock the empty cart out.
+      *set minutes_to_pass 30
+      *set time_advance_call_id "rd_cart_slow_2"
+      *set hours_to_pass 0
+      *gosub rd_clock
+      You suggest lightening the bed first rather than risking a snapped spoke. Together you stack the grain sacks onto dry grass, rock the empty frame easily out of the mud, and reload once the frame sits on firm stone.
+      *goto rd_cart_pay
+
+*label rd_cart_pay
+*set minutes_to_pass 25
+*set time_advance_call_id "rd_cart_1"
+*set hours_to_pass 0
+*gosub rd_clock
+*if (rdc_v = 0)
+  The driver checks the straps once more, wipes mud from ${rdc_poss} palms, and counts your agreed coin straight out of a worn belt pouch with a grateful nod.
+*elseif (rdc_v = 1)
+  With the trouble sorted, the driver lets out a tired breath, presses your coin into your hand, and raises two fingers in farewell as you step back onto the route.
+*else
+  The driver tests the load with one shove, looks relieved when it holds steady, and pays your fee on the spot before turning back to the road.
+
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount rds_fee
+  *gosub_scene economy currency_add
+  *set rd_dgov rds_gov
+  *script window.Insignia.credit(stats, stats.rd_dgov);
+  *set rds_stage "none"
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+
+[b][💰 Paid: ${rds_fee_text}.][/b]
+*line_break
+*set rd_dgov rds_gov
+*script stats.rd_credit_line = window.Insignia.line(stats, stats.rd_dgov);
+[b][🏷️ ${rd_credit_line}][/b]
+*page_break Return to the route…
+*goto_scene overworld/overworld ow_here
+
+*comment ── 3. PREDATOR / ROAD-HAZARD BOUNTY ──
+*label rd_bounty
+*temp rdb_v (rds_seed modulo 3)
+[b]◈ ${rds_to_name}[/b]
+*line_break
+*gosub rd_sky
+*if (rds_subtype = "wolves")
+  *if (rdb_v = 0)
+    Deep paw-prints cut across the soft shoulder of ${rds_to_name}. Fifty paces into the scrub, two lean grey wolves lift their muzzles from a half-eaten hare, hackles rising as a low rumble rolls from the nearer throat.
+  *elseif (rdb_v = 1)
+    A sharp rustle breaks the quiet off the edge of ${rds_to_name}. Through a gap in the brush, two gaunt wolves pace along a shallow ridge, yellow eyes locking onto the open stretch where travelers pass.
+  *else
+    You catch the rank musk of wet fur before you see them: two grey wolves crouched beneath an upturned root-wall beside ${rds_to_name}, ears flattened as they watch your approach.
+*elseif (rds_subtype = "boar")
+  *if (rdb_v = 0)
+    Torn turf and splintered saplings mark the side of ${rds_to_name}. Twenty yards off the gravel, a heavy, mud-caked boar with yellowed tusks roots beneath a gorse bush, grunting low as its small eyes swing toward you.
+  *elseif (rdb_v = 1)
+    The loud crack of snapping brush carries out to ${rds_to_name}. A thick-shouldered boar stands knee-deep in churned earth beside a fallen trunk, bristling as it lowers its tusked head toward the road.
+  *else
+    Deep cloven tracks scar the ditch along ${rds_to_name}. Just past the bank, a scarred old boar paws the soil and snorts a wet cloud into the air, blocking the bend.
+*else
+  *if (rdb_v = 0)
+    Where ${rds_to_name} narrows behind a screen of scrub, two armed road-cutters crouch beside a felled log, watching the empty stretch with a short knife and a loaded sling ready at hand.
+  *elseif (rdb_v = 1)
+    Thin blue smoke from a cold-banked fire drifts over the bank of ${rds_to_name}. Below the lip sit two rough-clad road-cutters splitting a heel of stale bread, their weapons laid within easy reach.
+  *else
+    Two road-cutters lean behind a thorn hedge overlooking a slow bend in ${rds_to_name}, murmuring in low voices as they watch the approaches.
+
+*choice
+  # Circle downwind and stalk closer for the first strike.@{show_stat_hints  [Survival DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "survival" "" "" "" "" ""
+    *if (check_success)
+      *set rds_bounty_adv true
+      You keep the breeze in your face, test every step before shifting weight, and close to striking range before they know you are there.
+    *else
+      *set rds_bounty_adv false
+      Loose pebbles roll under your heel; heads snap up, and they rush straight in to meet you.
+    *goto rd_bounty_fight
+  # Read the ground and pick the blind angle behind the bank first.@{show_stat_hints  [Perception DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "perception" "" "" "" "" ""
+    *if (check_success)
+      *set rds_bounty_adv true
+      You use the fold of the ditch to hide your approach and step out right on their blind side before they can form up.
+    *else
+      *set rds_bounty_adv false
+      Your silhouette shows above the lip sooner than you meant, and they close fast across the scrub.
+    *goto rd_bounty_fight
+  *if (rds_subtype = "cutters")
+    # Walk into plain sight, hold their gaze, and order them off this road.@{show_stat_hints  [Intimidation DC 13]|}
+      *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
+      *if (check_success)
+        You halt on the rise with your posture unhurried and your voice flat, letting them know the hall posted a bounty on this bend and you have no patience for a drawn-out fight. The nearer cutter glances at the other, measures your steadiness, and slowly backs toward the treeline, tossing down their knotted iron belt-token before both of them disappear into the scrub.
+        *goto rd_bounty_peace
+      You move onto the rise and order them off the stretch. The nearer cutter spits into the dirt and signals the slinger behind the log to spread out.
+      *set rds_bounty_adv false
+      *goto rd_bounty_fight
+  # Move out boldly and confront them head-on.
+    *set rds_bounty_adv false
+    You advance directly into view and give them no room to slip away.
+    *goto rd_bounty_fight
+  # Pull back quietly and leave them for later.
+    You ease away from the bank without drawing notice; the posting stays open until its term runs out.
+    *page_break Return to the route…
+    *goto_scene overworld/overworld ow_here
+
+*label rd_bounty_peace
+*set minutes_to_pass 15
+*set time_advance_call_id "rd_bounty_peace_1"
+*set hours_to_pass 0
+*gosub rd_clock
+*if (not(rd_work_locked)) or (not(locked_rd_work_page_id = page_id))
+  *set rds_stage "ready"
+  *set rds_bonus_fee 0
+  *set rd_work_locked true
+  *set locked_rd_work_page_id page_id
+You kick their cold embers apart, pocket the discarded belt-token as proof for the clerk, and leave the bend clear.
+
+[b][🏷️ Road cleared: return to ${rds_origin_name} to collect ${rds_fee_text}.][/b]
+*page_break Return to the route…
+*goto_scene overworld/overworld ow_here
+
+*label rd_bounty_fight
+*set combat_is_nonlethal false
+*if (rds_bounty_adv)
+  *set combat_enemy_disadvantage true
+*if (rds_subtype = "wolves")
+  *set combat_lib_1 "beast"
+  *set combat_enemy_name_override "Wolf"
+  *set combat_enemy_epithet_override "the nearer wolf"
+  *set combat_enemy_hp_override 7
+  *set combat_enemy_ac_override 12
+  *set combat_enemy_atk_override 3
+  *set combat_lib_2 "beast"
+  *set combat_enemy2_name_override "Wolf"
+  *set combat_enemy2_epithet_override "the second wolf"
+  *set combat_enemy2_hp_override 7
+  *set combat_enemy2_ac_override 12
+  *set combat_enemy2_atk_override 3
+  *set combat_enemy2_range 2
+*elseif (rds_subtype = "boar")
+  *set combat_lib_1 "beast"
+  *set combat_enemy_name_override "Tusked Boar"
+  *set combat_enemy_epithet_override "the boar"
+  *set combat_enemy_hp_override 11
+  *set combat_enemy_ac_override 11
+  *set combat_enemy_atk_override 4
+*else
+  *set combat_lib_1 "knifeman"
+  *set combat_enemy_name_override "Road-Cutter"
+  *set combat_enemy_epithet_override "the nearer cutter"
+  *set combat_lib_2 "slinger"
+  *set combat_enemy2_name_override "Second Road-Cutter"
+  *set combat_enemy2_epithet_override "the slinger behind"
+  *set combat_enemy2_range 2
+*if (rds_terrain = "road")
+  *set combat_terrain_layout "random_light"
+*else
+  *set combat_terrain_layout "random_standard"
+*set combat_no_morale true
+*set combat_open_sky true
+*gosub_scene combat fight_library
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_location_name rds_to_name
+  *if (rds_subtype = "wolves")
+    *set death_enemy_epithet "the wolves by the track"
+  *elseif (rds_subtype = "boar")
+    *set death_enemy_epithet "the tusked boar"
+  *else
+    *set death_enemy_epithet "the road-cutters"
+  *goto_scene death death_screen
+*if (combat_outcome = "victory")
+  *goto rd_bounty_won
+You break free of the scrub and put distance between yourself and the trouble. The posting stays active if you decide to come back before its term lapses.
+*page_break Return to the route…
+*goto_scene overworld/overworld ow_here
+
+*label rd_bounty_won
+*set minutes_to_pass 20
+*set time_advance_call_id "rd_bounty_won_1"
+*set hours_to_pass 0
+*gosub rd_clock
+*if (not(rd_work_locked)) or (not(locked_rd_work_page_id = page_id))
+  *set rds_stage "ready"
+  *set rds_bonus_fee 0
+  *set rd_work_locked true
+  *set locked_rd_work_page_id page_id
+*if (rds_subtype = "wolves")
+  Both wolves lie still in the brush. You catch your breath, wrap their ears in an oilcloth scrap as proof for the clerk, and step back onto the open stretch.
+*elseif (rds_subtype = "boar")
+  The heavy boar drops hard into the torn turf and stops kicking. You pry a tusk loose for proof, wipe your hands on the grass, and leave the bend safe for travelers.
+*else
+  Both road-cutters are down and out of the fight. You take their knotted iron belt-token as proof for the clerk and leave the narrow stretch clear.
+
+[b][🏷️ Bounty cleared: return to ${rds_origin_name} to collect ${rds_fee_text}.][/b]
+*page_break Return to the route…
+*goto_scene overworld/overworld ow_here
+
+*comment ====================================================================================
+*comment TURN-IN AT ORIGIN SETTLEMENT MAP CARD (called via *gosub_scene from overworld.txt ow_here)
+*comment ====================================================================================
+
+*label rd_turnin
+*temp rdt_total (rds_fee + rds_bonus_fee)
+*temp rdt_pay_text ""
+*temp rdt_v (rds_seed modulo 3)
+*script stats.rd_credit_line = window.Overworld.coinText(Number(stats.rds_fee) + Number(stats.rds_bonus_fee));
+*set rdt_pay_text rd_credit_line
+*set minutes_to_pass 10
+*set time_advance_call_id "rd_turnin_1"
+*set hours_to_pass 0
+*gosub rd_clock
+[b]◈ ${rds_origin_name}[/b]
+*line_break
+*if (rds_kind = "survey")
+  *if (rdt_v = 0)
+    You lay the folded survey paper on the desk. The desk officer traces your notes on ${rds_to_name} with a stained thumb, presses a damp stamp in the margin, and reaches for the cashbox.
+  *elseif (rdt_v = 1)
+    You hand in your notes on ${rds_to_name}. The clerk reads the measurements once, scratches a line through the entry on the roll, and counts your pay onto the wood.
+  *else
+    You pass the signed page over the rail. The attendant glances through the dates and landmarks for ${rds_to_name}, nods once, and unlocks the coin drawer.
+  *if (rds_bonus_fee > 0)
+    Spotting your margin note on the hazard, they add two extra copper bits to the stack before sliding it over.
+*else
+  *if (rdt_v = 0)
+    You set your proof on the oak desk and name the stretch at ${rds_to_name}. The officer inspects it without fuss, strikes the posting number off the roll, and counts your bounty out of the cashbox.
+  *elseif (rdt_v = 1)
+    You hand the proof over the rail. The clerk matches it against the posting for ${rds_to_name}, drops it into a waxed bin behind the desk, and slides your coin onto the oak.
+  *else
+    The attendant checks the posting number for ${rds_to_name}, weighs your proof briefly in one palm, and pays out the full bounty from the drawer.
+
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount rdt_total
+  *gosub_scene economy currency_add
+  *set rd_dgov rds_gov
+  *script window.Insignia.credit(stats, stats.rd_dgov);
+  *set rds_stage "none"
+  *set rds_bonus_fee 0
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+
+[b][💰 Paid: ${rdt_pay_text}.][/b]
+*line_break
+*set rd_dgov rds_gov
+*script stats.rd_credit_line = window.Insignia.line(stats, stats.rd_dgov);
+[b][🏷️ ${rd_credit_line}][/b]
+*line_break
+*return
