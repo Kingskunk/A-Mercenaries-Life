@@ -1280,6 +1280,13 @@
       placeLong: "Just outside Langston's gate, a long lot of trodden chalk has been fenced off with rails and opened onto the wagon road. Wagons stand in it nose to tail, with ox yokes and spare wheels hung from the rails and a picket line of beasts running down one end. Hemp bales and bundles of wool wait along the fence under tarps, and the ground is churned to a pale slurry wherever the carts turn. The air smells of dung, wet wool, hemp and hot iron.",
       idle: "The hand sets the bucket down and wipes his hands on his apron. \"Nothing making up today,\" he says. \"The carriers go when they have goods. The Contract Board at the Hall carries the posting when one is open, and the wagon master pays only the ones who walk with the column.\"",
       missed: "The lot is nearly empty. A few hands rake straw under the lean-to, and a long double rut leads out past the last rail and away along the chalk road. A hand tells you the caravan pulled out this morning without you, and that the wagon master pays only the ones who walk with the column."
+    },
+    ht: {
+      place: "glot", seed: 9000, setting: "town", walkMinutes: 5,
+      heading: "THE WAGON LOT", endName: "gate end", roadWord: "downs road", horizon: "the open roll of the Vale", leaveText: "Walk back through the cart gate. [~5 min]",
+      placeLong: "Just outside Hartwell's cart gate, a broad yard of trodden limestone grit has been fenced off with stout rails beside the Vale road. Long oil-and-hide wagons stand nose to tail along the fence, with ox yokes and spare iron-rimmed wheels propped against the posts and a picket line of beasts at the far end. Casks of pressed olive oil, cured hides and barley sacks wait under oiled tarps, and the air smells of olive mash, axle grease, wet hide and hot iron.",
+      idle: "The hand sets the bucket down and wipes his palms on his apron. \"Nothing making up today,\" he says. \"The carriers roll when the oil casks and hide bales are weighed. The Contract Board at Hartwell Hall carries the posting when a line is open, and the wagon master pays only the ones who walk with the column.\"",
+      missed: "The lot stands nearly empty. A few hands rake straw under the lean-to, and a fresh pair of wheel ruts leads out past the last rail and away down the downs road. A hand tells you the caravan pulled out this morning without you, and that the wagon master pays only the ones who walk with the column."
     }
   };
   var CARAVAN_LINES = [
@@ -1338,6 +1345,20 @@
       opens: "the gate opens",
       placeText: "the wagon lot outside Langston's gate",
       roadTalk: "tips a hand toward the east. \"East along the chalk road, straight across the Vale, to Fellgate and the foot of the mountain. The first night is under the fort's wall, with a trough in the yard and a gate that shuts. The second day is the timber road down through the Longshade, with the Ashrun running beside it, and Timbermouth is the clearing at the end. Carriers lose what they lose on the second day, when the wagons are tired and the forest comes down to the edge of the road.\""
+    },
+    {
+      from: "lg", to: "ht", dow: "Forgeday",
+      notice: "Sealed: an oil-and-wool carrier and Langston Hall. Work: wagon escort to Hartwell. Pay: the fee named at the lot. Term: two days out. Apply: the wagon lot, outside the gate.",
+      opens: "the gate opens",
+      placeText: "the wagon lot outside Langston's gate",
+      roadTalk: "tips a hand toward the north-west. \"Out by the Northwest Road across the open grass to Broadmead. The first night is at Broadmead, near the pasture rails, with water in the trough and wind off the downs. The second day takes the Downs Road straight into Hartwell's cart gate under the Keep. Carriers lose what they lose on the open miles between the villages, when the sky is wide and nobody hears a shout.\""
+    },
+    {
+      from: "ht", to: "lg", dow: "Tideday",
+      notice: "Sealed: a Vale oil carrier and Hartwell Hall. Work: wagon escort to Langston. Pay: the fee named at the lot. Term: two days out. Apply: the wagon lot, outside the cart gate.",
+      opens: "the cart gate opens",
+      placeText: "the wagon lot outside Hartwell's cart gate",
+      roadTalk: "tips a hand toward the south-east. \"Out by the Downs Road to Broadmead. The first night is at Broadmead, by the pasture rails, with water at hand and the downs wind on the tarps. The second day is the long pull down the Northwest Road into Langston's gate. Carriers lose what they lose on the long stretches between the villages, when the oxen slow down and the hedges thin out.\""
     }
   ];
   function caravanYard(id) { return CARAVAN_YARDS[id] || CARAVAN_YARDS.pv; }

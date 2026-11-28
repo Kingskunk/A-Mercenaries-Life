@@ -122,6 +122,8 @@ Vera stares at the engraved silver for one beat, then lets out a real, sharp lau
 *label vm_rp_talk
 *set scenery_subplace "village_inn_room"
 *set vm_rp_talk_day campaign_day
+*set rp_ate_meal false
+*set rp_had_drink false
 *set minutes_to_pass 30
 *set time_advance_call_id "vm_rp_talk"
 *gosub_scene hartwell/oxworth/oxworth ox_walk_time
@@ -143,6 +145,19 @@ Vera stares at the engraved silver for one beat, then lets out a real, sharp lau
 
 *label vm_rp_talk_after
 *set scenery_subplace "village_inn_room"
+*if (rp_had_drink)
+  *set tavern_item_cost_copper 0
+  *set tavern_item_hp_heal 0
+  *set tavern_item_temp_hp 0
+  *set tavern_item_type "drink"
+  *set tavern_item_buff_name "Hartwell Red Wine"
+  *set tavern_item_buff_desc "+1 CHA"
+  *set tavern_item_buff_stat "cha"
+  *set tavern_item_buff_bonus 1
+  *set tavern_item_buff_minutes 240
+  *gosub_scene economy buy_tavern_item
+*set rp_ate_meal false
+*set rp_had_drink false
 *if (rp_escalated)
   *set minutes_to_pass 60
   *set time_advance_call_id "vm_talk_tryst"

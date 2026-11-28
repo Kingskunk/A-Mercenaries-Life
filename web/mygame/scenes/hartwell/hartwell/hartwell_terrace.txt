@@ -221,6 +221,8 @@ Warm lamplight burns behind the blue ground-floor shutters of Marsh House, and D
 *label ht_marsh_rp_talk
 *set scenery_subplace "ht_marsh_parlor"
 *set vm_rp_talk_day campaign_day
+*set rp_ate_meal false
+*set rp_had_drink false
 *set minutes_to_pass 30
 *set time_advance_call_id "ht_marsh_rp_talk"
 *gosub_scene hartwell/hartwell/hartwell ht_walk_time
@@ -240,6 +242,19 @@ Warm lamplight burns behind the blue ground-floor shutters of Marsh House, and D
 
 *label ht_marsh_rp_talk_after
 *set scenery_subplace "ht_marsh_parlor"
+*if (rp_had_drink)
+  *set tavern_item_cost_copper 0
+  *set tavern_item_hp_heal 0
+  *set tavern_item_temp_hp 0
+  *set tavern_item_type "drink"
+  *set tavern_item_buff_name "Hartwell Red Wine"
+  *set tavern_item_buff_desc "+1 CHA"
+  *set tavern_item_buff_stat "cha"
+  *set tavern_item_buff_bonus 1
+  *set tavern_item_buff_minutes 240
+  *gosub_scene economy buy_tavern_item
+*set rp_ate_meal false
+*set rp_had_drink false
 *if (rp_escalated)
   *set minutes_to_pass 60
   *set time_advance_call_id "ht_marsh_talk_tryst"

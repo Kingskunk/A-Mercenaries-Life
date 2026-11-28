@@ -156,6 +156,7 @@
     black_sinks_gilded_scales_toll_fort: "warcamp",
     stonewatch: "warcamp",
     fellgate: "warcamp",   // the Scales' border fort at the foot of the Coldspine: the same garrison bed as Stonewatch (see OVERLAY for its wind)
+    hartwell_keep: "warcamp",   // House Falwick's hilltop stone castle above Hartwell: garrison bed + ridge wind (see OVERLAY)
     port_valen_fishmongers_slip: "harbor",
     port_valen_iron_wharves: "harbor",
     port_valen_wreck_bell_pier: "harbor",
@@ -249,6 +250,7 @@
     black_sinks_gilded_scales_toll_fort: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.18 }],
     stonewatch: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.24 }],
     fellgate: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.22 }],
+    hartwell_keep: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.22 }],
     redvein_stone_lookout: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.16 }],
     langston_true_sun_temple_rotunda: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.12 }],
     port_valen_patrician_gala_salon: [{ all: "noble_gala_party_talking_glassclinking_softlaughter_nomusic", level: 0.30 }],

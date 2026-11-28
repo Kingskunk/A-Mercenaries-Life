@@ -81,8 +81,9 @@ global.document = { body: null, addEventListener: noop, getElementById: () => nu
 global.MutationObserver = function () { this.observe = noop; this.disconnect = noop; };
 global.addEventListener = noop;
 
-// The knowledge pools first (rp.js reads window.RPKnowledge for knowledge on demand), in the page's order.
+// The knowledge pools and weekly schedules first (rp.js reads window.RPKnowledge and window.RPSchedules), in the page's order.
 require(path.join(__dirname, "rp_knowledge_load.js"))(GAME);
+require(path.join(__dirname, "rp_schedules_load.js"))(GAME);
 require(path.join(GAME, "rp-data.js"));
 require(path.join(GAME, "rp.js"));
 const RP = global.RPEngine;

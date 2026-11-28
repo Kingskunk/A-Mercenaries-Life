@@ -1,0 +1,44 @@
+{
+  "note": "Hartwell's wagon lot on Tideday (caravan_lot.txt cl_main with es_start ht): renders Hartwell's yard prose, offers the Hartwell-to-Langston escort line, and walks back through the cart gate to Hartwell (refresh-safe).",
+  "scene": "port_valen/radiant/caravan_lot",
+  "label": "cl_main",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Tideday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "has_hall_insignia": true,
+    "hall_gault_registered": true,
+    "hall_insignia_rank_gault": "listed",
+    "ow_on": false,
+    "current_district": "hartwell",
+    "wx_zone": "vale",
+    "ow_pos": "ht",
+    "es_start": "ht",
+    "es_ctx_dow": "Tideday",
+    "rj_escort_stage": "none"
+  },
+  "steps": [
+    { "pick": "Look over the wagons and the teams" },
+    { "pick": "Walk back through the cart gate" }
+  ],
+  "watch": ["es_start", "es_lot_state", "cl_heading", "current_district"],
+  "expect": {
+    "vars": {
+      "es_start": "ht",
+      "es_lot_state": "offer",
+      "cl_heading": "THE WAGON LOT",
+      "current_district": "hartwell"
+    },
+    "text": [
+      "THE WAGON LOT",
+      "Just outside Hartwell's cart gate",
+      "A caravan is being made up"
+    ],
+    "exit": "hartwell/hartwell/hartwell ht_return"
+  }
+}

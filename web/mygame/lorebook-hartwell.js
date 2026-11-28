@@ -50,6 +50,13 @@
         if (truthy(s.ht_terrace_seen)) {
           out.push("Stonehouse Lane climbs quietly beneath the outer wall of Hartwell Keep, lined with walled limestone townhouses including Ferrand House and the dark-shuttered carriage gate of Rourke House.");
         }
+        if (truthy(s.ht_keep_seen)) {
+          if (truthy(s.met_ht_captain)) {
+            out.push("Hartwell Keep crowns the upper town wall behind twin limestone drum-towers and an iron gate-grille watched by [[rowland_shaw|Captain Rowland Shaw]] and House Falwick's forest-green and gold garrison.");
+          } else {
+            out.push("Hartwell Keep crowns the upper town wall behind twin limestone drum-towers and an iron gate-grille flying House Falwick's forest-green and gold standard beside House Gault's blue banner.");
+          }
+        }
         return out;
       },
       see: ["western_vale", "oxworth", "palmcote", "millstow", "renata_dray"]
@@ -640,6 +647,29 @@
         return out;
       },
       see: ["hartwell", "tamsin_webb"]
+    },
+
+    {
+      id: "rowland_shaw", category: "people", title: "Rowland Shaw",
+      sub: "Gate Captain of Hartwell Keep",
+      role: "Gate Captain, Hartwell Keep (Hartwell)",
+      tags: ["Hartwell", "House Falwick"],
+      aliases: ["Rowland", "Shaw", "Captain Shaw", "Gate Captain"],
+      link: ["Captain Rowland Shaw", "Rowland Shaw"],
+      unlock: "met_ht_captain",
+      body: function (s) {
+        var out = [
+          "The lean, square-shouldered Gate Captain of [[hartwell|Hartwell Keep]], in his late forties with close-cropped grey-streaked brown hair, cool slate-blue eyes, a weathered jaw, and a plain steel gorget over House Falwick's forest-green and gold surcoat."
+        ];
+        if (truthy(s.ht_kp_asked_garrison)) {
+          out.push("He oversees House Falwick's forty-man household company of riders and halberdiers, keeping the Palmcote, Oxworth, and Millstow roads patrolled and the press-house tax chests guarded.");
+        }
+        if (truthy(s.ht_kp_asked_family)) {
+          out.push("He speaks with plain respect for Viscountess Odile Falwick, her merchant-connected consort Milo Falwick, and their sharp, hard-riding heir Wren Falwick.");
+        }
+        return out;
+      },
+      see: ["hartwell", "harland_kemp"]
     }
 
   ]);

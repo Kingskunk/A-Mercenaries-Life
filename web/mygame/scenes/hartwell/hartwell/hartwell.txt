@@ -28,6 +28,12 @@
 *gosub_scene calendar update_hub_condition
 *gosub ht_hours
 *gosub ht_hall_hours
+*gosub ht_lot_hours
+*return
+
+*comment Whether a Hartwell line is making up today (or a job taken here is still to ride), the same rule the Town card and Contract Board read.
+*label ht_lot_hours
+*script stats.ht_lot_show = window.Overworld.lotShows(stats, "ht"); stats.ht_lot_none = !stats.ht_lot_show;
 *return
 
 *comment Hartwell Hall hours: Morning through Afternoon, shut at dusk, at night, on the rest day and while dangerous weather has emptied the street.
@@ -147,6 +153,11 @@
     *goto_scene hartwell/hartwell/hartwell_trades_row ht_trades
   # [b]Stonehouse Lane[/b]: walled townhouses and noble gates on the rise below the keep. [~5 min]
     *goto_scene hartwell/hartwell/hartwell_terrace ht_terrace
+  # [b]Hartwell Keep[/b]: House Falwick's limestone gatehouse and outer bailey above the upper wall. [~5 min]
+    *goto_scene hartwell/hartwell/hartwell_keep ht_keep
+  *if (ht_lot_show)
+    # ⇥ [pvgo:ht_menu:ht_lot]
+      *goto ht_lot
   # [b]The roads out of town[/b]: leave Hartwell.
     *set ow_pos "ht"
     *goto_scene overworld/overworld ow_here
@@ -160,6 +171,15 @@
     *set ow_pos "ht"
     *goto_scene overworld/overworld ow_here
   *comment GEN:END place_steps ht_menu:ht_hall ht_menu:ht_gp ht_menu:ow_here
+
+*comment The wagon lot outside the cart gate: a yard of Overworld CARAVAN_YARDS using the shared lot scene (port_valen/radiant/caravan_lot.txt).
+*label ht_lot
+*set es_start "ht"
+*gosub_scene port_valen/radiant/hall_escort es_set_line
+*set minutes_to_pass 5
+*set time_advance_call_id "ht_lot_1"
+*gosub ht_walk_time
+*goto_scene port_valen/radiant/caravan_lot cl_main
 
 *comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once. Nothing here changes with the season or the hour.
 *label ht_place

@@ -148,7 +148,7 @@ RPKnowledge.pool("grey_marches", {
     {
       id: "hartwell", title: "Hartwell", aliases: ["the Viscountess", "Viscountess Odile", "Odile Falwick", "the patrol"], commonIn: ["grey_marches", "western_vale", "hartwell"],
       common: "The town where the villages under it sell their olives, oil, cattle and hides. The Viscountess Odile Falwick governs it, and her patrol rides the roads around it. Above her are the Gaults at Dunmow.",
-      learned: "The viscounty town, seat of Viscountess Odile Falwick of House Falwick, who answers to Countess Avelina Gault. The downland and hillside villages under it, Oxworth and Palmcote among them, send their goods to its storehouses and markets. Minor noble houses with estates in those villages, such as House Ferrand, live in Hartwell, not on their land."
+      learned: "The viscounty town, seat of Viscountess Odile Falwick of House Falwick, who answers to Countess Avelina Gault. The downland, hillside and lakeside villages under it, Oxworth, Palmcote and Millstow among them, send their goods to its storehouses and markets. Minor noble houses with estates in those villages, such as House Ferrand, live in Hartwell, not on their land."
     },
     {
       id: "oxworth", title: "Oxworth", aliases: ["the cattle village", "the salting yard", "Yoke & Horn"], see: "oxworth", commonIn: ["western_vale", "hartwell", "oxworth"],
@@ -159,6 +159,11 @@ RPKnowledge.pool("grey_marches", {
       id: "palmcote", title: "Palmcote", aliases: ["the olive village"], see: "palmcote", commonIn: ["western_vale", "hartwell", "palmcote"],
       common: "The olive village on a sunny slope above Hartwell: one steep lane of pale stone houses and terraces of olive trees all round. Everyone there picks, carts or presses olives.",
       learned: "A hillside olive village under Hartwell, a single steep lane with drystone terraces. Nora Greer is its village head. House Ferrand owns the estate at the crest: the terraces, the leases and the pressing house."
+    },
+    {
+      id: "millstow", title: "Millstow", aliases: ["Azure Lake", "the milling village", "the windmills", "Turning Sail", "The Turning Sail"], see: "millstow", commonIn: ["western_vale", "hartwell", "millstow"],
+      common: "The lakeside milling village on Azure Lake north-west of Hartwell: two windmills on the grassy rise, low cottages along the shore, a boat landing and an inn called The Turning Sail. It grinds grain and sends flour, barley loaves and lake perch down the Hartwell road.",
+      learned: "A lakeside milling village on the southeastern shore of Azure Lake under Hartwell. Merrit Appleby, a halfling woman, is its village head; Willem Halstead keeps The Turning Sail, and Orik the boatwright patches flat-bottomed skiffs at the Lake Landing for Millstow, Oatcroft and Reedmere."
     },
 
     /* ------------------------------------------------------------------ STENMARK AND THE SEDGE */

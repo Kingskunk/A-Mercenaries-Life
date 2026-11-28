@@ -204,25 +204,17 @@ You look around: whitewashed walls, a pot on the fire, herbs hanging from the be
 
 *goto lv_menu
 
-*comment SUPPER TALK (designer, 2026-11-26): the same free supper as lv_meal, with the talk played by the AI (rp-data.js lina_supper, a
-*comment talk scene: no grade, no boon, she keeps it a conversation). Its memory is saved to Lina's room once the next page shows no scene.
+*comment SUPPER TALK (designer, 2026-11-26): the talk played by the AI (rp-data.js lina_supper, a talk scene).
+*comment If food is on the table and the player actually eats in RP, rp.js sets rp_ate_meal via [ATE_MEAL] and
+*comment lv_supper_after grants the meal (hunger cleared + Lina's Supper +1 CON). Memory saves on exit.
 *label lv_supper
 *set scenery_subplace "palmcote_verner_cottage"
 *set lv_rp_talk_day campaign_day
+*set rp_ate_meal false
+*set rp_had_drink false
 *temp lv_supper_fed false
 *if ((not(lv_meal_day = campaign_day)) and (not(time_period = "Pre-Dawn")))
   *set lv_supper_fed true
-  *set lv_meal_day campaign_day
-  *set tavern_item_cost_copper 0
-  *set tavern_item_hp_heal 0
-  *set tavern_item_temp_hp 0
-  *set tavern_item_type "food"
-  *set tavern_item_buff_name ""
-  *set tavern_item_buff_desc ""
-  *set tavern_item_buff_stat "none"
-  *set tavern_item_buff_bonus 0
-  *set tavern_item_buff_minutes 0
-  *gosub_scene economy buy_tavern_item
 *set minutes_to_pass 60
 *set time_advance_call_id "lv_supper"
 *gosub_scene hartwell/palmcote/palmcote pc_walk_time
@@ -257,6 +249,20 @@ You look around: whitewashed walls, a pot on the fire, herbs hanging from the be
 *comment The scene is cleared here, on the page after the roleplay, never on the roleplay page itself (a Stats round trip replays that page).
 *label lv_supper_after
 *set scenery_subplace "palmcote_verner_cottage"
+*if ((rp_ate_meal) and (not(lv_meal_day = campaign_day)))
+  *set lv_meal_day campaign_day
+  *set tavern_item_cost_copper 0
+  *set tavern_item_hp_heal 0
+  *set tavern_item_temp_hp 0
+  *set tavern_item_type "food"
+  *set tavern_item_buff_name "Lina's Supper"
+  *set tavern_item_buff_desc "+1 CON"
+  *set tavern_item_buff_stat "con"
+  *set tavern_item_buff_bonus 1
+  *set tavern_item_buff_minutes 240
+  *gosub_scene economy buy_tavern_item
+*set rp_ate_meal false
+*set rp_had_drink false
 *if (rp_escalated)
   *set minutes_to_pass 60
   *set time_advance_call_id "lv_supper_tryst"

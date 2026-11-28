@@ -1,5 +1,5 @@
 {
-  "note": "The roleplay supper (lina_verner.txt lv_supper, rp-data.js lina_supper, a talk scene): the free supper is eaten once, the page carries the roleplay marker, and the next page clears the scene (which is when rp.js saves the memory) and returns to her menu with the meal used for the day.",
+  "note": "The roleplay supper (lina_verner.txt lv_supper, rp-data.js lina_supper, a talk scene): when the player leaves without eating (rp_ate_meal false), the page carries the roleplay marker, the next page clears the scene and returns to her menu without consuming lv_meal_day.",
   "scene": "hartwell/palmcote/lina_verner",
   "label": "lv_door",
   "preset": "Vanguard Line Fighter",
@@ -32,7 +32,7 @@
   ],
   "watch": ["lv_meal_day", "rp_active_scene", "hunger_stage", "time_period"],
   "expect": {
-    "vars": { "lv_meal_day": 5, "rp_active_scene": "none" },
+    "vars": { "lv_meal_day": 0, "rp_active_scene": "none", "rp_ate_meal": false },
     "text": ["A pot of lentils and garlic", "[RP_SESSION:lina_supper]", "Lina sweeps the table clean"],
     "status": "menu"
   }

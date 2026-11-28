@@ -404,7 +404,7 @@
       // and Hartwell; Palmcote and farm work she knows inside out. Two old-history lines are in her own words. Kelm is left
       // out: her notes above already tell his story as she lived it.
       knowledge: {
-        pools: { grey_marches: "common", western_vale: "common", hartwell: "common", palmcote: "learned", "trade.farming": "learned" },
+        pools: { grey_marches: "common", western_vale: "common", hartwell: "common", palmcote: "learned", millstow: "common", "trade.farming": "learned" },
         rumors: {
           meridian_empire: "the Empire's soldiers left when her mother was young",
           broken_crown_war: "the old war people still curse, from before she was born"
@@ -495,6 +495,11 @@
           } else {
             lines.push("- Outcome: " + p + " handed back the bag cleanly for Daven's six silver marks. Daven still rides out to Oxworth on market days and sits downstairs drinking and throwing dice at The Yoke & Horn, completely oblivious while Vera invites " + p + " upstairs.");
           }
+          if (truthy(s.ox_hh_daven_dead) || s.ox_hh_ending === "exposed_to_bram") {
+            lines.push("- Standing invitation: Vera explicitly invited " + p + " to come knock whenever they like, either at her blue-shuttered townhouse on Stonehouse Lane in Hartwell (any time, since she has the house to herself) or upstairs at The Yoke & Horn in Oxworth on Marketday evenings.");
+          } else {
+            lines.push("- Standing invitation: Vera explicitly invited " + p + " to come knock whenever they like, either at her blue-shuttered townhouse on Stonehouse Lane in Hartwell during the day while Daven is out at the counting-house and cattle yards, or upstairs at The Yoke & Horn in Oxworth on Marketday evenings.");
+          }
           if (truthy(s.ox_hh_flask_shown_vera)) {
             lines.push("- " + p + " kept Daven's engraved silver hip flask from that first night and showed it to Vera upstairs; she laughed and told " + p + " to keep it as a souvenir.");
           }
@@ -511,7 +516,7 @@
       // What she knows of the world (rp-knowledge/*.js): a Hartwell townswoman married to a tax collector, so learned about
       // Hartwell and the Vale's lords, common about the rest. Daven is left out: her notes above cover him.
       knowledge: {
-        pools: { grey_marches: "common", western_vale: "learned", hartwell: "learned", oxworth: "common" },
+        pools: { grey_marches: "common", western_vale: "learned", hartwell: "learned", oxworth: "common", millstow: "common" },
         skip: ["daven_marsh"],
         max: 3
       },
@@ -820,6 +825,12 @@
     lina_supper: {
       id: "lina_supper",
       kind: "talk",
+      hospitality: {
+        meal: function (s) {
+          var m = Number(s.lv_supper_menu) || 0;
+          return Number(s.lv_meal_day) !== (Number(s.campaign_day) || 1) && s.time_period !== "Pre-Dawn" && m >= 1 && m <= 4;
+        }
+      },
       // lina_verner.txt lv_supper: the exit is "Step back from the table", then she sweeps the table clean (lv_supper_after).
       sceneScope: "The whole scene happens in her one room, at the table and the hearth. When it ends, the player steps back from the table and she sweeps it clean herself, so never have her clear the table, see the player out or leave the room. Wherever the talk goes, it stays in this room.",
       character: "lina_verner",
@@ -967,6 +978,9 @@
     vera_marsh_talk: {
       id: "vera_marsh_talk",
       kind: "talk",
+      hospitality: {
+        drink: true
+      },
       character: "vera_marsh",
       // Location-aware scope: Hartwell parlor (hartwell_terrace.txt) vs Oxworth loft room (vera_marsh.txt).
       sceneScope: function (s) {
@@ -1111,6 +1125,9 @@
     ilyra_fen_talk: {
       id: "ilyra_fen_talk",
       kind: "talk",
+      hospitality: {
+        drink: true
+      },
       character: "ilyra_fen",
       // old_debt.txt rv_od_rp_talk: the exit is "Set down your mug", back to the Red Lantern's menu.
       sceneScope: "The whole scene happens in the common room, by the stove and the counter. Other drinkers can come and go, but Ilyra stays. When it ends, the player sets down the mug and she goes back to her work, so never have her see the player out, go upstairs or leave the room.",

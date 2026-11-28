@@ -25,7 +25,7 @@
   *set nb_rv_tunnel_open true
 *temp nb_any_quest ((((nb_peddler_open) or (nb_forge_open)) or (nb_mare_open)) or (nb_rv_tunnel_open))
 *temp cr_lot_here false
-*if (((cr_origin = "lg") or ((cr_origin = "tm") or (cr_origin = "af"))) and (cr_lot_link))
+*if ((((cr_origin = "lg") or (cr_origin = "ht")) or ((cr_origin = "tm") or (cr_origin = "af"))) and (cr_lot_link))
   *set cr_lot_here true
 *temp cr_any true
 *if (not((crp1_open) or ((crp2_open) or ((crp3_open) or ((crp1_full) or ((crp2_full) or (crp3_full)))))))
@@ -46,6 +46,8 @@
   *set cr_where "Beside the notice rail"
 *elseif (cr_origin = "lg")
   *set cr_where "Below the forecast"
+*elseif (cr_origin = "ht")
+  *set cr_where "Pinned beneath the House Falwick seal"
 *elseif (cr_origin = "nv")
   *set cr_where "Under the heading for House and Village work"
 *elseif (cr_origin = "bm")
@@ -64,6 +66,9 @@
 *temp cr_seal "the city's"
 *if (cr_origin = "lg")
   *set cr_head "LANGSTON HALL: THE CONTRACT BOARD"
+  *set cr_seal "the Hall's counterseal"
+*if (cr_origin = "ht")
+  *set cr_head "HARTWELL HALL: THE CONTRACT BOARD"
   *set cr_seal "the Hall's counterseal"
 *if ((((((cr_origin = "nv") or (cr_origin = "bm")) or (cr_origin = "fm")) or (cr_origin = "rn2")) or (cr_origin = "pc")) or (cr_origin = "ml"))
   *set cr_head "THE VILLAGE HEAD'S HALL: THE CONTRACT BOARD"

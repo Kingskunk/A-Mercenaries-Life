@@ -380,6 +380,8 @@ Both of you still smell of pine smoke, sweat, and dried blood. Ilyra pours two t
 *label rv_od_rp_talk
 *set scenery_subplace "village_inn_hall"
 *set if_rp_talk_day campaign_day
+*set rp_ate_meal false
+*set rp_had_drink false
 *set minutes_to_pass 30
 *set time_advance_call_id "rv_od_rp_talk"
 *gosub rv_od_advance_time
@@ -402,6 +404,19 @@ Both of you still smell of pine smoke, sweat, and dried blood. Ilyra pours two t
 *goto rv_od_rp_talk_after
 
 *label rv_od_rp_talk_after
+*if (rp_had_drink)
+  *set tavern_item_cost_copper 0
+  *set tavern_item_hp_heal 0
+  *set tavern_item_temp_hp 0
+  *set tavern_item_type "drink"
+  *set tavern_item_buff_name "Ridge Ale"
+  *set tavern_item_buff_desc "+1 WIS"
+  *set tavern_item_buff_stat "wis"
+  *set tavern_item_buff_bonus 1
+  *set tavern_item_buff_minutes 240
+  *gosub_scene economy buy_tavern_item
+*set rp_ate_meal false
+*set rp_had_drink false
 *if (rp_escalated)
   *set scenery_subplace "village_inn_room"
   *set minutes_to_pass 60

@@ -83,6 +83,8 @@
     escalated: false,
     escalatedAtTurn: 0,
     pendingEscalate: false,
+    ateMeal: false,
+    hadDrink: false,
     lockedEvalResult: null,
     sessionNonce: "",      // suffix on sticky session_id when system prompt switches phase so cache re-pins cleanly
     openingText: "",
@@ -129,6 +131,8 @@
       escalated: !!session.escalated,
       escalatedAtTurn: Number(session.escalatedAtTurn) || 0,
       pendingEscalate: !!session.pendingEscalate,
+      ateMeal: !!session.ateMeal,
+      hadDrink: !!session.hadDrink,
       lockedEvalResult: session.lockedEvalResult || null,
       sessionNonce: session.sessionNonce || "",
       turns: cleanTurns,
@@ -490,6 +494,16 @@
         var scope = evalField(cfg && cfg.sceneScope, s);
         var talkEnd = "- SCENE END: You decide when this talk is over. End a reply with the tag [ACT_COMPLETE] once the talk reaches a natural close or the player takes their leave; never earlier. That tag ends the scene: the game then offers the player the way out and writes the parting itself, so that reply leaves her where she is, without seeing the player out, tidying up or leaving the room.";
         var scopeLines = scope ? ["- SCENE SCOPE: " + scope, talkEnd] : [talkEnd];
+        var hosp = resolveHospitality(cfg, s);
+        if (hosp) {
+          if (hosp.meal && hosp.drink) {
+            scopeLines.push("- HOSPITALITY TAGS: Food and drink are available in this scene. Only when the player actually eats food served here, append [ATE_MEAL] once at the end of that reply. Only when the player actually drinks what is poured here, append [HAD_DRINK] once at the end of that reply. Never emit a tag before they actually eat or drink, and emit each tag at most once per visit.");
+          } else if (hosp.meal) {
+            scopeLines.push("- MEAL TAG: Food is on the table in this scene. Only when the player actually eats it during the conversation, append [ATE_MEAL] once at the end of that reply. Never emit it if they only talk without eating, and emit it at most once per visit.");
+          } else if (hosp.drink) {
+            scopeLines.push("- DRINK TAG: A drink is poured in this scene. Only when the player actually drinks it during the conversation, append [HAD_DRINK] once at the end of that reply. Never emit it if they only talk without drinking, and emit it at most once per visit.");
+          }
+        }
         var esc = resolveEscalation(cfg, s);
         if (esc && esc.allowed) {
           return [
@@ -511,6 +525,15 @@
       grader: null
     }
   };
+
+  function resolveHospitality(cfg, s) {
+    if (!cfg || !cfg.hospitality || typeof cfg.hospitality !== "object") return null;
+    var h = cfg.hospitality;
+    var meal = typeof h.meal === "function" ? !!h.meal(s) : !!h.meal;
+    var drink = typeof h.drink === "function" ? !!h.drink(s) : !!h.drink;
+    if (!meal && !drink) return null;
+    return { meal: meal, drink: drink };
+  }
 
   function resolveEscalation(cfg, s) {
     if (!cfg || !cfg.escalate || !cfg.escalate.target) return null;
@@ -796,6 +819,60 @@
     return "- " + title + ": " + endStop(r.text) + folk + own;
   }
 
+  function getScheduleTable(cfg) {
+    if (!cfg || !cfg.character) return null;
+    var S = typeof window !== "undefined" && window.RPSchedules;
+    return S && S.byChar && S.byChar[cfg.character] ? S.byChar[cfg.character] : null;
+  }
+  function currentWeekdayIdx(s) {
+    if (s && s.day_of_week) {
+      var idx = CAL_WEEK.indexOf(String(s.day_of_week));
+      if (idx >= 0) return idx;
+    }
+    var d = Number(s && s.campaign_day);
+    if (d > 0 && isFinite(d)) return (Math.floor(d) - 1) % CAL_WEEK.length;
+    return -1;
+  }
+  function scheduleEntryText(table, dayName, s) {
+    if (!table || !dayName || !table[dayName]) return "";
+    return String(evalField(table[dayName], s) || "").replace(/\s+/g, " ").trim();
+  }
+  // Yesterday, today, and tomorrow from the companion's weekly routine (rp-schedules/*.js).
+  // Kept to 3 lines in the system prompt so it stays compact and cacheable for the whole visit.
+  function buildScheduleBlock(cfg, s) {
+    var table = getScheduleTable(cfg);
+    var idx = currentWeekdayIdx(s);
+    if (!table || idx < 0) return "";
+    var prevName = CAL_WEEK[(idx + 6) % 7];
+    var todayName = CAL_WEEK[idx];
+    var nextName = CAL_WEEK[(idx + 1) % 7];
+    var lines = [];
+    var prevTxt = scheduleEntryText(table, prevName, s);
+    var todayTxt = scheduleEntryText(table, todayName, s);
+    var nextTxt = scheduleEntryText(table, nextName, s);
+    if (prevTxt) lines.push("- Yesterday (" + prevName + "): " + prevTxt);
+    if (todayTxt) lines.push("- Today (" + todayName + "): " + todayTxt);
+    if (nextTxt) lines.push("- Tomorrow (" + nextName + "): " + nextTxt);
+    return lines.join("\n");
+  }
+  // On-demand lookup for any other weekday explicitly named in the current turn (e.g. "What do you do on Forgeday?").
+  function buildNamedWeekdaySchedule(cfg, s, focusParts) {
+    var table = getScheduleTable(cfg);
+    var idx = currentWeekdayIdx(s);
+    if (!table || idx < 0 || !focusParts || !focusParts.length) return "";
+    var skip = [CAL_WEEK[(idx + 6) % 7], CAL_WEEK[idx], CAL_WEEK[(idx + 1) % 7]];
+    var joined = focusParts.map(function (p) { return String(p || ""); }).join(" ");
+    var lines = [];
+    CAL_WEEK.forEach(function (dayName) {
+      if (skip.indexOf(dayName) !== -1) return;
+      if (new RegExp("\\b" + dayName + "\\b", "i").test(joined)) {
+        var txt = scheduleEntryText(table, dayName, s);
+        if (txt) lines.push("- " + dayName + "s: " + txt);
+      }
+    });
+    return lines.join("\n");
+  }
+
   function buildContextBlocks(cfg, s) {
     var settingText = [evalField(cfg.setting, s), evalField(cfg._transitionNote, s)].filter(Boolean).join(" ");
     var companionText = evalField(cfg.companion, s);
@@ -841,7 +918,17 @@
       getPlayerSummary(cfg, s, !!(cfg && cfg.memory)),
       "",
       "SETTING:",
-      settingText,
+      settingText
+    );
+    var scheduleBlock = buildScheduleBlock(cfg, s);
+    if (scheduleBlock) {
+      lines.push(
+        "",
+        "HER ROUTINE AROUND TODAY (only mention naturally if talk turns to her week, chores, or plans):",
+        scheduleBlock
+      );
+    }
+    lines.push(
       "",
       "NOW: " + getCurrentDateSummary(s)
     );
@@ -867,6 +954,10 @@
     if (cal || coin) {
       out.push((cal && coin ? "CALENDAR & COIN" : cal ? "CALENDAR" : "COIN") + " (how people here count " + (cal && coin ? "time and money" : cal ? "time" : "money") + "):\n" +
         [cal ? getCalendarDetail(s) : "", coin ? COIN_LINE : ""].filter(Boolean).join("\n"));
+    }
+    var namedSched = buildNamedWeekdaySchedule(cfg, s, focusParts);
+    if (namedSched) {
+      out.push("HER USUAL ROUTINE ON THE DAY MENTIONED:\n" + namedSched);
     }
     if (memBlock) {
       out.push("WHAT " + C.toUpperCase() + " REMEMBERS ABOUT " + PU + " FROM PAST VISITS (these happened on earlier days — treat temporary logistics like travel, meals, or stabling a horse as past events unless repeated today; if the player's name or a personal detail is recorded here, " + C + " now knows it):\n" + memBlock);
@@ -1070,13 +1161,19 @@
     var s = String(rawText || "");
     var actRe = /\\?\[{1,2}\s*ACT[\s_\\-]+COMPLETE[\s.!]*\\?\]{1,2}/i;
     var escRe = /\\?\[{1,2}\s*ESCALATE[\s_\\-]+INTIMATE[\s.!]*\\?\]{1,2}/i;
+    var ateRe = /\\?\[{1,2}\s*ATE[\s_\\-]+MEAL[\s.!]*\\?\]{1,2}/i;
+    var drinkRe = /\\?\[{1,2}\s*HAD[\s_\\-]+DRINK[\s.!]*\\?\]{1,2}/i;
     var actComplete = actRe.test(s);
     var escalateIntimate = escRe.test(s);
+    var ateMeal = ateRe.test(s);
+    var hadDrink = drinkRe.test(s);
     var cleaned = s
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*ACT[\s_\\-]+COMPLETE[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[!\s]*/gi, "\n")
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*ESCALATE[\s_\\-]+INTIMATE[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[!\s]*/gi, "\n")
+      .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*ATE[\s_\\-]+MEAL[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[!\s]*/gi, "\n")
+      .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*HAD[\s_\\-]+DRINK[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[!\s]*/gi, "\n")
       .trim();
-    return { text: cleaned, actComplete: actComplete, escalateIntimate: escalateIntimate };
+    return { text: cleaned, actComplete: actComplete, escalateIntimate: escalateIntimate, ateMeal: ateMeal, hadDrink: hadDrink };
   }
 
   function shortenChipLabel(promptText) {
@@ -1460,6 +1557,8 @@
     session.escalated = false;
     session.escalatedAtTurn = 0;
     session.pendingEscalate = false;
+    session.ateMeal = false;
+    session.hadDrink = false;
     session.lockedEvalResult = null;
     session.sessionNonce = "";
     session.openingText = "";
@@ -1693,6 +1792,8 @@
     session.escalated = false;
     session.escalatedAtTurn = 0;
     session.pendingEscalate = false;
+    session.ateMeal = false;
+    session.hadDrink = false;
     session.lockedEvalResult = null;
     session.sessionNonce = "";
     session.turns = [];
@@ -2758,6 +2859,14 @@
     if (restored && typeof restored.pendingEscalate === "boolean") {
       session.pendingEscalate = restored.pendingEscalate;
     }
+    if (restored && typeof restored.ateMeal === "boolean") {
+      session.ateMeal = restored.ateMeal;
+    }
+    if (restored && typeof restored.hadDrink === "boolean") {
+      session.hadDrink = restored.hadDrink;
+    }
+    statsNow().rp_ate_meal = !!session.ateMeal;
+    statsNow().rp_had_drink = !!session.hadDrink;
     if (restored && restored.sessionNonce) {
       session.sessionNonce = restored.sessionNonce;
     }
@@ -3132,18 +3241,31 @@
           if (escCheck && escCheck.allowed) {
             session.pendingEscalate = true;
           }
+          var hospNotes = [];
+          var hospCheck = (readyInfo.ateMeal || readyInfo.hadDrink) ? resolveHospitality(baseCfg, statsNow()) : null;
+          if (readyInfo.ateMeal && hospCheck && hospCheck.meal && !session.ateMeal) {
+            session.ateMeal = true;
+            statsNow().rp_ate_meal = true;
+            hospNotes.push("Meal shared");
+          }
+          if (readyInfo.hadDrink && hospCheck && hospCheck.drink && !session.hadDrink) {
+            session.hadDrink = true;
+            statsNow().rp_had_drink = true;
+            hospNotes.push("Drink shared");
+          }
+          var hospSuffix = hospNotes.length ? (" \u00b7 " + hospNotes.join(" & ")) : "";
           saveActiveSession(inputEl.value);
           var engineTag = res.mode === "perchance" ? "Perchance AI" : settings.model.split("/").pop();
           if (escCheck && escCheck.allowed) {
-            setStatus("Ready to move further (" + engineTag + ") — confirm below to switch to the intimate scene, or keep talking.");
+            setStatus("Ready to move further (" + engineTag + ")" + hospSuffix + " — confirm below to switch to the intimate scene, or keep talking.");
           } else if (readyInfo.actComplete) {
             var isIntimatePhase = !!resolveSceneProfile(cfg, statsNow());
             if (sceneKind(cfg) === SCENE_KINDS.talk) setSettled(true);
             setStatus(isIntimatePhase
-              ? "Climax reached (" + engineTag + ") — click the Next button below when ready to review & finish."
-              : "Natural close reached (" + engineTag + ") — click the Next button below whenever you are ready to leave.");
+              ? "Climax reached (" + engineTag + ")" + hospSuffix + " — click the Next button below when ready to review & finish."
+              : "Natural close reached (" + engineTag + ")" + hospSuffix + " — click the Next button below whenever you are ready to leave.");
           } else {
-            setStatus("Turn complete (" + engineTag + ").");
+            setStatus("Turn complete (" + engineTag + ")" + hospSuffix + ".");
           }
           if (aiTurn && aiTurn.wrap && aiTurn.wrap.scrollIntoView) {
             aiTurn.wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });

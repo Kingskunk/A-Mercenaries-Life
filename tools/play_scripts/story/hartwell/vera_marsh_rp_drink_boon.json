@@ -1,0 +1,39 @@
+{
+  "note": "Vera Marsh parlor RP talk after drinking wine (rp_had_drink true): grants Hartwell Red Wine (+1 CHA, 240 min) via economy buy_tavern_item and resets rp_had_drink (refresh-safe).",
+  "scene": "hartwell/hartwell/hartwell_terrace",
+  "label": "ht_marsh_rp_talk_after",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "hartwell",
+    "wx_zone": "vale",
+    "ow_pos": "ht",
+    "campaign_day": 8,
+    "ox_hh_finished": true,
+    "ox_hh_ending": "exposed_to_bram",
+    "ox_hh_vera_close": true,
+    "rp_active_scene": "vera_marsh_talk",
+    "rp_had_drink": true,
+    "rp_escalated": false
+  },
+  "steps": [
+    { "pick": "Step back out onto Stonehouse Lane" }
+  ],
+  "watch": ["drink_buff_active", "drink_buff_name", "drink_buff_stat", "drink_buff_bonus", "rp_had_drink", "rp_active_scene"],
+  "expect": {
+    "vars": {
+      "drink_buff_active": true,
+      "drink_buff_name": "Hartwell Red Wine",
+      "drink_buff_stat": "cha",
+      "drink_buff_bonus": 1,
+      "rp_had_drink": false,
+      "rp_active_scene": "none"
+    },
+    "text": ["Vera sets her empty glass neatly beside the brass candlestick"]
+  }
+}
