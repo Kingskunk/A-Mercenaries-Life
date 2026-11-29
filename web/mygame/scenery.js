@@ -203,7 +203,7 @@
   }
 
   // the rules, tried in order; each gets the stats and returns the name of where the player is, or nothing
-  function tile(s) { var O = window.Overworld; return (s.ow_on || ((s.sceneName === "port_valen/radiant/hall_road" || s.sceneName === "port_valen/radiant/hall_writ") && s.current_district === "overworld")) && O && O.nodes ? O.nodes[s.ow_pos] : null; }
+  function tile(s) { var O = window.Overworld; return (s.ow_on || ((s.sceneName === "port_valen/radiant/hall_road" || s.sceneName === "port_valen/radiant/hall_writ" || s.sceneName === "port_valen/radiant/hall_stray") && s.current_district === "overworld")) && O && O.nodes ? O.nodes[s.ow_pos] : null; }
   function escortTile(s) { var O = window.Overworld; return s.sceneName === "port_valen/radiant/hall_escort" && (s.rj_escort_road || s.rj_escort_stage === "done") && O && O.nodes ? O.nodes[s.es_leg_to] : null; }
   var ESCORT_YARD_PLACES = { pv: "city_wagon_yard", tm: "timber_wagon_lot", af: "river_carters_lot", lg: "vale_gate_wagon_lot", ht: "vale_gate_wagon_lot" };
   var BOARD_PLACES = {
@@ -309,7 +309,7 @@
     function (s) { return s.sceneName === "timbermouth/ashrun_holt/ashrun_house" && s.scenery_subplace === "ashrun_holt_stables" ? "forrest_village_stable" : undefined; }, // the stable rails along the house's long side
     function (s) { return s.sceneName === "timbermouth/barleycross/lane" && s.scenery_subplace === "barleycross_hayloft" ? "generic_farm_hayloft" : undefined; }, // paid loft above a Barleycross farmstead
     function (s) { return s.sceneName === "port_valen/radiant/hall_writ" && s.scenery_subplace === "writ_taproom" ? "generic_tavern_inn" : undefined; }, // serving a writ inside a local taproom
-    function (s) { return (s.sceneName === "port_valen/radiant/notice_board" || ((s.sceneName === "port_valen/radiant/hall_courier" || s.sceneName === "port_valen/radiant/hall_road" || s.sceneName === "port_valen/radiant/hall_supply" || s.sceneName === "port_valen/radiant/hall_writ") && !s.ow_on && s.current_district !== "overworld")) ? BOARD_PLACES[s.cr_origin] : undefined; }, // settlement notice boards and their courier/road/supply/writ signing pages stay inside the hall that holds the board (never on overworld resolution or delivery)
+    function (s) { return (s.sceneName === "port_valen/radiant/notice_board" || ((s.sceneName === "port_valen/radiant/hall_courier" || s.sceneName === "port_valen/radiant/hall_road" || s.sceneName === "port_valen/radiant/hall_supply" || s.sceneName === "port_valen/radiant/hall_writ" || s.sceneName === "port_valen/radiant/hall_stray") && !s.ow_on && s.current_district !== "overworld")) ? BOARD_PLACES[s.cr_origin] : undefined; }, // settlement notice boards and their courier/road/supply/writ/stray signing pages stay inside the hall that holds the board (never on overworld resolution or delivery)
     function (s) { return s.sceneName === "timbermouth/ashrun_holt/burnt_smithy" && s.scenery_subplace === "ashrun_holt_longhouse" ? "ashrun_holt_longhouse" : undefined; }, // reading Durgan's notice in the Longhouse
     function (s) { return s.sceneName === "timbermouth/ashrun_holt/burnt_smithy" && s.scenery_subplace === "ashrun_holt_work_yards" ? "ashrun_holt_work_yards" : undefined; }, // following tracks along the Ashrun bridge and bank
     function (s) { return s.sceneName === "timbermouth/ashrun_holt/burnt_smithy" && s.scenery_subplace === "ashrun_holt_clearing" ? "ashrun_holt_clearing" : undefined; }, // Jory's cabin at the edge of the clearing

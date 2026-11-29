@@ -1,0 +1,60 @@
+{
+  "note": "Strayed Stock & Lost Property: recover a mired draft ox using Speak with Animals (slot spend, clean +2c bonus, refresh-safe).",
+  "scene": "port_valen/radiant/hall_stray",
+  "label": "st_do",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Rain",
+  "time": "Afternoon",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_on": false,
+    "ow_pos": "nw",
+    "current_district": "overworld",
+    "campaign_day": 2,
+    "clock_hour": 14,
+    "clock_minute": 0,
+    "time_period": "Afternoon",
+    "day_of_week": "Marketday",
+    "character_class": "ranger",
+    "known_speak_with_animals": true,
+    "spell_slots_1": 1,
+    "sts_stage": "active",
+    "sts_origin": "bm",
+    "sts_origin_name": "Broadmead",
+    "sts_to": "nw",
+    "sts_to_name": "The Northwest Road",
+    "sts_terrain": "road",
+    "sts_kind": "ox",
+    "sts_title": "Strayed Draft Ox",
+    "sts_phrase": "a brindled draft ox",
+    "sts_beast": true,
+    "sts_action": "Track the strayed draft ox",
+    "sts_comp": "mire",
+    "sts_owner": "farmer",
+    "sts_fee": 11,
+    "sts_fee_text": "1 Silver Mark, 1 Copper Bit",
+    "sts_bonus": 0,
+    "sts_outcome": "",
+    "sts_until": 6,
+    "sts_seed": 25,
+    "sts_gov": "gault"
+  },
+  "steps": [
+    { "pick": "Speak with Animals: steady the mired beast" }
+  ],
+  "watch": ["spell_slots_1", "sts_stage", "sts_outcome", "sts_bonus"],
+  "expect": {
+    "vars": {
+      "spell_slots_1": 0,
+      "sts_stage": "ready",
+      "sts_outcome": "clean",
+      "sts_bonus": 2
+    },
+    "text": [
+      "Recovered in clean shape: Strayed Draft Ox."
+    ]
+  }
+}

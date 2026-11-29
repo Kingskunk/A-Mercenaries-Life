@@ -164,6 +164,23 @@
       active: function (s) { return (s.wrs_stage === "active" || s.wrs_stage === "ready") && Number(s.campaign_day) <= Number(s.wrs_until); }
     },
     {
+      // Strayed stock & lost property (port_valen/radiant/hall_stray.txt): village-board recovery jobs ("active" on wild/road tile, "ready" to turn in at village map card).
+      id: "hall_stray",
+      title: function (s) { return "Lost & Strayed: " + (s.sts_title || "Village Search"); },
+      giver: function (s) { return (s.sts_origin_name || "Village") + " Notice Board"; },
+      place: function (s) {
+        var left = Number(s.sts_until) - Number(s.campaign_day) + 1;
+        var days = left === 1 ? "last day" : left + " days left";
+        if (s.sts_stage === "ready") return s.sts_origin_name + " · turn in · " + days;
+        return s.sts_to_name + " · " + days;
+      },
+      goal: function (s) {
+        if (s.sts_stage === "ready") return "Return " + (s.sts_phrase || "what you recovered") + " to " + s.sts_origin_name + " from the map card.";
+        return "Search " + s.sts_to_name + " for " + (s.sts_phrase || "the missing property") + " and bring it back to " + s.sts_origin_name + ".";
+      },
+      active: function (s) { return (s.sts_stage === "active" || s.sts_stage === "ready") && Number(s.campaign_day) <= Number(s.sts_until); }
+    },
+    {
       // Ambrose's Deep-Wood Order (port_valen/port_valen_middle_ward.txt, 2026-10-19): shadefern and acorn truffle from the Old Grove, brought in at one time. Not a Hall job. Every delivered order counts toward level progress (the user), and a seasonal repeat is gone when its season ends.
       id: "ambrose_order", title: "Ambrose's Deep-Wood Order",
       giver: "Master Ambrose, the Still-Room in Herb-Pounder Close",

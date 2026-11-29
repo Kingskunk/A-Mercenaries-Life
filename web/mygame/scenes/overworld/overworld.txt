@@ -100,6 +100,17 @@ ${ow_here_text}
       *gosub_scene port_valen/radiant/hall_writ wr_turnin
       *page_break Walk on…
       *goto ow_here
+  *comment Strayed stock & lost property (radiant/hall_stray.txt): searched on the target road/wild tile, then turned in at the posting village's map card.
+  *if ((sts_stage = "active") and ((sts_to = ow_pos) and (campaign_day <= sts_until)))
+    # Lost & strayed: ${sts_action}.
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene port_valen/radiant/hall_stray st_do
+  *if ((sts_stage = "ready") and ((sts_origin = ow_pos) and (campaign_day <= sts_until)))
+    # Turn in recovered ${sts_title}.
+      *gosub_scene port_valen/radiant/hall_stray st_turnin
+      *page_break Walk on…
+      *goto ow_here
   *comment The Longshade Forest dungeon (longshade/longshade_forest.txt): The Longshade (lf) opens on its south mouth and West Longshade (ua) on its east mouth. Always open. "Go into" is what the map panel reads as the Enter button.
   *if ((ow_pos = "lf") or (ow_pos = "ua"))
     # Go into the Longshade forest.

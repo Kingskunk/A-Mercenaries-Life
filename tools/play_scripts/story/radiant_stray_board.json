@@ -1,0 +1,42 @@
+{
+  "note": "Strayed Stock & Lost Property: sign Broadmead's day-2 Lost Trade Satchel search from the village Notice Board (refresh-safe).",
+  "scene": "port_valen/radiant/notice_board",
+  "label": "nb_read",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "cr_origin": "bm",
+    "cr_inline": false,
+    "campaign_day": 2,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "time_period": "Morning",
+    "day_of_week": "Marketday",
+    "has_hall_insignia": true,
+    "hall_gault_registered": true,
+    "hall_insignia_rank_gault": "listed",
+    "sts_stage": "none"
+  },
+  "steps": [
+    { "pick": "Press your insignia to the posting and take the search" },
+    { "pick": "Step back from the notices" }
+  ],
+  "watch": ["sts_stage", "sts_origin", "sts_to", "sts_kind", "sts_fee"],
+  "expect": {
+    "vars": {
+      "sts_stage": "active",
+      "sts_origin": "bm",
+      "sts_to": "nw",
+      "sts_kind": "satchel",
+      "sts_fee": 11
+    },
+    "text": [
+      "Search taken: Lost Trade Satchel near The Northwest Road"
+    ]
+  }
+}

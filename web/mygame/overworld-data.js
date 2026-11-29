@@ -1503,6 +1503,60 @@
       term: 5, seed: seed, no: 7200 + (Math.floor(Number(day) || 0) * 5 + (seed % 5))
     };
   }
+
+  // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  // STRAYED STOCK & LOST PROPERTY (port_valen/radiant/hall_stray.txt): village boards post local recovery jobs
+  // (strayed draft ox, bolted pack-pony, escaped breeding sow, lost trade satchel) on an adjacent road, hill, or
+  // open woodland tile in the same territory, with 5 hidden complications (mire, predator, finder, hollow, coldtrail).
+  // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  var STRAY_KINDS = [
+    { id: "ox", title: "Strayed Draft Ox", phrase: "a brindled draft ox", beast: true, action: "Track the strayed draft ox" },
+    { id: "pony", title: "Bolted Pack-Pony", phrase: "a shaggy pack-pony", beast: true, action: "Track the bolted pack-pony" },
+    { id: "hog", title: "Escaped Breeding Sow", phrase: "a speckled breeding sow", beast: true, action: "Track the escaped breeding sow" },
+    { id: "satchel", title: "Lost Trade Satchel", phrase: "a leather-bound trade satchel", beast: false, action: "Search for the lost trade satchel" }
+  ];
+  var STRAY_COMPS = ["mire", "predator", "finder", "hollow", "coldtrail"];
+  var STRAY_OWNERS = [
+    "farmer", "shepherd", "drover", "miller's hand", "carter", "peddler", "dairywoman", "woodcutter"
+  ];
+  function strayPosting(origin, day, stats) {
+    var orgNode = NODES[origin];
+    if (!orgNode || orgNode.kind !== "village") return null;
+    var s = stats || root.stats || {};
+    var orgHash = 0;
+    for (var i = 0; i < origin.length; i++) orgHash = ((orgHash * 31) + origin.charCodeAt(i)) >>> 0;
+    var seed = hash100((Math.floor(Number(day) || 0)) * 23 + 61, orgHash + 13);
+    if ((hash100(seed, 19) % 100) >= 55) return null;
+    var orgTerr = orgNode.territory || "valen";
+    var cands = [];
+    Object.keys(NODES).forEach(function (id) {
+      if (id === origin || id === "lf" || id === "ua" || id === "dl") return;
+      var n = NODES[id];
+      if (!n || (n.kind !== "road" && n.kind !== "woodroad" && n.kind !== "hills" && n.kind !== "forest")) return;
+      if ((n.territory || "valen") !== orgTerr) return;
+      if (n.requires && !s[n.requires]) return;
+      var r = route(origin, id);
+      if (!r || !r.ok || !r.legs || r.legs.length < 1 || r.legs.length > 2) return;
+      var hops = r.legs.length;
+      cands.push({ id: id, node: n, hops: hops, weight: hops === 1 ? 5 : 2 });
+    });
+    if (!cands.length) return null;
+    var sum = 0; cands.forEach(function (c) { sum += c.weight; });
+    var at = (hash100(seed, 31) / 10000) * sum, idx = 0;
+    while (idx < cands.length - 1 && at >= cands[idx].weight) { at -= cands[idx].weight; idx++; }
+    var target = cands[idx];
+    var kind = STRAY_KINDS[hash100(seed, 47) % STRAY_KINDS.length];
+    var comp = STRAY_COMPS[hash100(seed, 61) % STRAY_COMPS.length];
+    var ownerRole = STRAY_OWNERS[hash100(seed, 73) % STRAY_OWNERS.length];
+    var fee = Math.min(15, Math.max(10, 8 + target.hops * 3));
+    return {
+      origin: origin, originName: orgNode.name, to: target.id, toName: target.node.name,
+      terrain: target.node.kind, kind: kind.id, title: kind.title, phrase: kind.phrase,
+      beast: kind.beast, action: kind.action, comp: comp, ownerRole: ownerRole,
+      fee: fee, feeText: coinText(fee), term: 4, seed: seed,
+      no: 6400 + (Math.floor(Number(day) || 0) * 5 + (seed % 5))
+    };
+  }
   function coinText(copper) {
     var f = Math.max(0, Math.floor(Number(copper) || 0)), g = Math.floor(f / 100), s = Math.floor((f % 100) / 10), c = f % 10, parts = [];
     if (g) parts.push(g + (g === 1 ? " Gold Crown" : " Gold Crowns"));
@@ -1714,5 +1768,5 @@
     stats.wx_queue = JSON.stringify(queue);
   }
 
-  root.Overworld = { weatherZones: WEATHER_ZONES, weatherProfiles: WEATHER_PROFILES, weatherFields: WEATHER_FIELDS, districtZone: DISTRICT_ZONE, defaultWeatherZone: DEFAULT_WEATHER_ZONE, weatherZoneOf: weatherZoneOf, weatherSync: weatherSync, governmentOf: governmentOf, caravanLine: caravanLine, lotShows: lotShows, caravanYard: caravanYard, caravanYards: CARAVAN_YARDS, caravanLines: CARAVAN_LINES, weatherRollBegin: weatherRollBegin, weatherRollNext: weatherRollNext, isOpen: isOpen, courierCount: courierCount, courierPostings: courierPostings, courierTile: courierTile, roadPosting: roadPosting, supplyPosting: supplyPosting, supplyHave: supplyHave, supplyFulfill: supplyFulfill, writPosting: writPosting, haleRingPlan: haleRingPlan, greybankPanPlan: greybankPanPlan, wolvesStartPlan: wolvesStartPlan, MINUTES_PER_MILE: MINUTES_PER_MILE, features: FEATURES, terrains: TERRAIN, nodes: NODES, edges: EDGES, territories: TERRITORIES, convoyPlan: convoyPlan, convoyNight: convoyNight, convoyFee: convoyFee, coinText: coinText, convoyMaxLegs: CONVOY_MAX_LEGS, dangerOf: function (id) { return dangerOf(NODES[id]); }, mountMinutesPerMile: MOUNT_MINUTES_PER_MILE, convoyPace: CONVOY_PACE, haltEvents: HALT_EVENTS, travelEventPlan: travelEventPlan, travelEvents: TRAVEL_EVENTS, campEventPlan: campEventPlan, campEvents: CAMP_EVENTS, campChance: CAMP_CHANCE, travelCooldownDays: TRAVEL_COOLDOWN_DAYS, travelChance: TRAVEL_CHANCE, route: route, duration: duration, span: span, label: label, travelPlan: travelPlan, north: NORTH };
+  root.Overworld = { weatherZones: WEATHER_ZONES, weatherProfiles: WEATHER_PROFILES, weatherFields: WEATHER_FIELDS, districtZone: DISTRICT_ZONE, defaultWeatherZone: DEFAULT_WEATHER_ZONE, weatherZoneOf: weatherZoneOf, weatherSync: weatherSync, governmentOf: governmentOf, caravanLine: caravanLine, lotShows: lotShows, caravanYard: caravanYard, caravanYards: CARAVAN_YARDS, caravanLines: CARAVAN_LINES, weatherRollBegin: weatherRollBegin, weatherRollNext: weatherRollNext, isOpen: isOpen, courierCount: courierCount, courierPostings: courierPostings, courierTile: courierTile, roadPosting: roadPosting, supplyPosting: supplyPosting, supplyHave: supplyHave, supplyFulfill: supplyFulfill, writPosting: writPosting, strayPosting: strayPosting, haleRingPlan: haleRingPlan, greybankPanPlan: greybankPanPlan, wolvesStartPlan: wolvesStartPlan, MINUTES_PER_MILE: MINUTES_PER_MILE, features: FEATURES, terrains: TERRAIN, nodes: NODES, edges: EDGES, territories: TERRITORIES, convoyPlan: convoyPlan, convoyNight: convoyNight, convoyFee: convoyFee, coinText: coinText, convoyMaxLegs: CONVOY_MAX_LEGS, dangerOf: function (id) { return dangerOf(NODES[id]); }, mountMinutesPerMile: MOUNT_MINUTES_PER_MILE, convoyPace: CONVOY_PACE, haltEvents: HALT_EVENTS, travelEventPlan: travelEventPlan, travelEvents: TRAVEL_EVENTS, campEventPlan: campEventPlan, campEvents: CAMP_EVENTS, campChance: CAMP_CHANCE, travelCooldownDays: TRAVEL_COOLDOWN_DAYS, travelChance: TRAVEL_CHANCE, route: route, duration: duration, span: span, label: label, travelPlan: travelPlan, north: NORTH };
 })(typeof window !== "undefined" ? window : global);

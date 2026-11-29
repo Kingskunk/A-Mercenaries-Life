@@ -39,6 +39,8 @@
   *set sus_stage "none"
 *if ((not(wrs_stage = "none")) and (campaign_day > wrs_until))
   *set wrs_stage "none"
+*if ((not(sts_stage = "none")) and (campaign_day > sts_until))
+  *set sts_stage "none"
 *set rj_has_job false
 *if ((crs1_on) or ((crs2_on) or (crs3_on)))
   *set rj_has_job true
@@ -47,6 +49,8 @@
 *if ((sus_stage = "active") and (campaign_day <= sus_until))
   *set rj_has_job true
 *if ((not(wrs_stage = "none")) and (campaign_day <= wrs_until))
+  *set rj_has_job true
+*if ((not(sts_stage = "none")) and (campaign_day <= sts_until))
   *set rj_has_job true
 *if ((rj_pest_stage = "active") and (campaign_day <= rj_pest_until))
   *set rj_has_job true
@@ -135,6 +139,13 @@ You hold the insignia flat in your palm, and the terms you signed for run across
     [b]Writ Service[/b]: ${wrs_kind_title} for ${wrs_who} (served). Turn in at ${wrs_origin_name} for ${wrs_fee_text}. Open @{(rh_wr = 1) one more day|${rh_wr} more days}.
   *else
     [b]Writ Service[/b]: ${wrs_kind_title} for ${wrs_who} in ${wrs_to_name}. ${wrs_fee_text} on return. Open @{(rh_wr = 1) one more day|${rh_wr} more days}.
+  *line_break
+*if ((not(sts_stage = "none")) and (campaign_day <= sts_until))
+  *temp rh_st ((sts_until - campaign_day) + 1)
+  *if (sts_stage = "ready")
+    [b]Lost & Strayed[/b]: ${sts_title} (recovered). Turn in at ${sts_origin_name} for ${sts_fee_text}. Open @{(rh_st = 1) one more day|${rh_st} more days}.
+  *else
+    [b]Lost & Strayed[/b]: ${sts_title} near ${sts_to_name}. ${sts_fee_text} on return. Open @{(rh_st = 1) one more day|${rh_st} more days}.
   *line_break
 *if ((rj_escort_stage = "active") and (campaign_day <= rj_escort_until))
   [b]Wagon Escort[/b]: ${rj_escort_place_text}, a caravan of four wagons for ${rj_escort_dest_name}. Payment is by the mile, less for every load lost on the way, with meals and a bunk on the road. The caravan rolls two hours after ${rj_escort_opens} (at 09:00) @{(campaign_day = rj_escort_until) this morning|tomorrow morning}.
