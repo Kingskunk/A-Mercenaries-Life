@@ -1,0 +1,69 @@
+{
+  "note": "Shared Stable Stalls: brush mount, feed orchard apple, pay 2c to re-nail loose shoe, settle 4c board, check stray ox, step back (refresh-safe).",
+  "scene": "hartwell/hartwell/golden_press",
+  "label": "ht_gp_yard",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "ht",
+    "campaign_day": 3,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "time_period": "Morning",
+    "day_of_week": "Marketday",
+    "has_horse": true,
+    "horse_name": "Bramble",
+    "horse_coat": "bay",
+    "horse_sex": "mare",
+    "horse_sub": "she",
+    "horse_sub_cap": "She",
+    "horse_obj": "her",
+    "horse_pos": "her",
+    "horse_bond": 0,
+    "horse_groom_day": 0,
+    "horse_feed_day": 0,
+    "horse_miles_since_shoe": 65,
+    "horse_loose_shoe": true,
+    "horse_owed": 4,
+    "horse_unpaid_days": 2,
+    "has_orchard_apple": true,
+    "sts_stage": "ready",
+    "sts_beast": true,
+    "sts_phrase": "a brindled draft ox",
+    "sts_origin_name": "Broadmead",
+    "copper": 10,
+    "silver": 0,
+    "gold": 0
+  },
+  "steps": [
+    { "pick": "Step down to the stalls to check on Bramble" },
+    { "pick": "Brush down Bramble's coat" },
+    { "pick": "Give Bramble an orchard apple" },
+    { "pick": "Have the ostler re-nail Bramble's loose shoe" },
+    { "pick": "Settle Bramble's unpaid stable board" },
+    { "pick": "Check on a brindled draft ox" },
+    { "pick": "Step back out into the stable yard" }
+  ],
+  "watch": ["horse_bond", "horse_loose_shoe", "horse_owed", "horse_unpaid_days", "copper", "has_orchard_apple"],
+  "expect": {
+    "vars": {
+      "horse_bond": 3,
+      "horse_loose_shoe": false,
+      "horse_owed": 0,
+      "horse_unpaid_days": 0,
+      "copper": 4,
+      "has_orchard_apple": false
+    },
+    "text": [
+      "Bramble brushed and tack checked.",
+      "Fed Bramble an orchard apple.",
+      "Paid 2 Copper Bits. Bramble's fore-shoe re-nailed.",
+      "Paid 4 Copper Bits. Stable board settled."
+    ]
+  }
+}

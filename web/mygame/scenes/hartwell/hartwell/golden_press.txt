@@ -438,6 +438,10 @@ Through the deep stone arch lies a broad cobbled stable court ringed by limeston
 *elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
   Two iron lanterns burn beside the stable arch, laying warm amber rings across the cobbles and water trough.
 *choice
+  *if ((has_horse) or ((sts_stage = "ready") and (sts_beast)))
+    # Step down to the stalls to check on @{(has_horse) ${horse_name}|the recovered animal}.
+      *gosub_scene stable_yard st_stall_menu
+      *goto ht_gp_yard
   # Go back inside the common hall.
     *goto ht_gp_hall
   # Step back out onto Hartwell's main street.

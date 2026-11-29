@@ -352,6 +352,10 @@ A packed-earth yard lies behind the inn's stone wall, with a long timber hitchin
 *elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
   A small horn lantern hangs by the stable door, throwing a narrow ring of light across the hitching rail.
 *choice
+  *if ((has_horse) or ((sts_stage = "ready") and (sts_beast)))
+    # Step down to the stalls to check on @{(has_horse) ${horse_name}|the recovered animal}.
+      *gosub_scene stable_yard st_stall_menu
+      *goto ox_yh_yard
   # Go back inside.
     *goto ox_yh_hall
   # Step out into the cattle lane.

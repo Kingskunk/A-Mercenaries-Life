@@ -378,6 +378,10 @@ Behind the house, a cobbled yard runs between a long range of stalls and a lean-
 *comment Menu label (2026-11-29): answers, look-arounds and finished talks come back here, under the description, so the menu follows them on the same page.
 *label tm_inn_yard_menu
 *choice
+  *if ((has_horse) or ((sts_stage = "ready") and (sts_beast)))
+    # Step down to the stalls to check on @{(has_horse) ${horse_name}|the recovered animal}.
+      *gosub_scene stable_yard st_stall_menu
+      *goto tm_inn_yard_menu
   # Look over the stalls.
     Twelve stalls run along the range, each with a name chalked on the post. A big brown wagon horse looks out over the nearest half-door, a pair of mules works steadily at a shared hay net, and in the last stall a yoked pair of red oxen stands chewing, their horns tipped with brass knobs.
 

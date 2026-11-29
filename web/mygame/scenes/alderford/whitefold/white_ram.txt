@@ -230,6 +230,13 @@ The White Ram is a low stone inn with a broad slate roof and a carved ram's head
 *set fresh_water_page page_id
 The yard is small but dry. Fresh straw lies in the stalls, a pump fills the covered trough and hay waits on a rack beneath the lean-to roof.
 
+*if ((has_horse) or ((sts_stage = "ready") and (sts_beast)))
+  *choice
+    # Step down to the stalls to check on @{(has_horse) ${horse_name}|the recovered animal}.
+      *gosub_scene stable_yard st_stall_menu
+      *goto wf_ram_yard
+    # Go back inside.
+      *goto wf_ram_main
 *goto wf_ram_main
 
 *label wf_ram_room

@@ -323,6 +323,10 @@ The yard is packed earth under the arch and beyond it, with a hay wagon and a st
 *elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
   A lantern hangs under the arch, and an animal shifts in the dark of the stalls.
 *choice
+  *if ((has_horse) or ((sts_stage = "ready") and (sts_beast)))
+    # Step down to the stalls to check on @{(has_horse) ${horse_name}|the recovered animal}.
+      *gosub_scene stable_yard st_stall_menu
+      *goto fm_gg_yard
   # Go back inside.
     *goto fm_gg_hall
   # Step out onto the green.

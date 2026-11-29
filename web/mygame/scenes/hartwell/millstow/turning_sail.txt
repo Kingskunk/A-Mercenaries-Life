@@ -455,6 +455,10 @@ A packed-earth and cobbled yard lies behind the inn's drystone wall, with a long
 *elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
   A single horn lantern hangs by the stable post, throwing a quiet ring of light across the trough and hitching rail.
 *choice
+  *if ((has_horse) or ((sts_stage = "ready") and (sts_beast)))
+    # Step down to the stalls to check on @{(has_horse) ${horse_name}|the recovered animal}.
+      *gosub_scene stable_yard st_stall_menu
+      *goto ml_ts_yard
   # Go back inside.
     *goto ml_ts_hall
   # Step back out onto the lakeside lane.

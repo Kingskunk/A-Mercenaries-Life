@@ -305,6 +305,10 @@ The yard is trodden earth and straw, with a long hitching rail along the lane si
 *elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
   A single lantern hangs at the stable door, and an animal shifts in the dark of the stalls.
 *choice
+  *if ((has_horse) or ((sts_stage = "ready") and (sts_beast)))
+    # Step down to the stalls to check on @{(has_horse) ${horse_name}|the recovered animal}.
+      *gosub_scene stable_yard st_stall_menu
+      *goto bm_ch_yard
   # Go back inside.
     *goto bm_ch_hall
   # Step out into the lane.

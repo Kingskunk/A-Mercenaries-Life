@@ -1,0 +1,45 @@
+{
+  "note": "Shared Stable Stalls: enter from Golden Press stable yard in Hartwell, inspect stall, and step back to the yard (refresh-safe).",
+  "scene": "hartwell/hartwell/golden_press",
+  "label": "ht_gp_yard",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "ht",
+    "campaign_day": 2,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "time_period": "Morning",
+    "day_of_week": "Marketday",
+    "has_horse": true,
+    "horse_name": "Bramble",
+    "horse_coat": "bay",
+    "horse_sex": "mare",
+    "horse_sub": "she",
+    "horse_sub_cap": "She",
+    "horse_obj": "her",
+    "horse_pos": "her",
+    "copper": 10
+  },
+  "steps": [
+    { "pick": "Step down to the stalls to check on Bramble" },
+    { "pick": "Step back out into the stable yard" }
+  ],
+  "watch": ["has_horse", "horse_name"],
+  "expect": {
+    "vars": {
+      "has_horse": true,
+      "horse_name": "Bramble"
+    },
+    "text": [
+      "◈ THE STABLE STALLS",
+      "Bramble, your bay mare",
+      "◈ THE GOLDEN PRESS: STABLE YARD"
+    ]
+  }
+}

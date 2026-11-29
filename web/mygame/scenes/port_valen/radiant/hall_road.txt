@@ -295,6 +295,10 @@ You can mark the exact yardage and move on, or spend a quarter-hour staking a cl
 *temp rdc_pron "he"
 *temp rdc_poss "his"
 *temp rdc_v (rds_seed modulo 3)
+*temp rd_place rds_to_name
+*script if (window.Overworld && window.Overworld.proseName && stats.rds_to) { var pn = window.Overworld.proseName(stats.rds_to); if (pn) stats.rd_credit_line = pn; } else { stats.rd_credit_line = stats.rds_to_name; }
+*if (rd_credit_line != "")
+  *set rd_place rd_credit_line
 *script var G = window.NameGen, sd = Number(stats.rds_seed) || 1; var race = G.pickRace(sd, "village"); var made = G.make(race, "any", "marches", sd); var seen = G.look(race, "any", sd, "clothes hands"); stats.rd_credit_line = seen.phrase + "|" + (made.gender === "f" ? "she" : "he") + "|" + (made.gender === "f" ? "her" : "his");
 *script var parts = String(stats.rd_credit_line || "").split("|"); stats.rd_credit_line = parts[0] || "a travel-stained driver";
 *set rdc_look rd_credit_line
@@ -316,7 +320,7 @@ You can mark the exact yardage and move on, or spend a quarter-hour staking a cl
   *gosub_scene dungeon dg_spell_source "mage_hand" "Mage Hand" 0 "cantrip"
   *set rd_mh_can dg_ss_can
   *set rd_mh_tag dg_ss_tag
-  Off the main line by ${rds_to_name}, you spot ${rdc_look} standing twenty yards off a bramble hollow, palms raised slowly. Inside the thorns, a stocky pack-mule shifts its weight with ears pinned flat, canvas panniers tilted sideways and its lead-rope looped fast around a jagged stump. The owner catches your eye and gestures at the tangled line, keeping quiet so the animal does not bolt deeper into the brush.
+  Off the main line by ${rd_place}, you spot ${rdc_look} standing twenty yards off a bramble hollow, palms raised slowly. Inside the thorns, a stocky pack-mule shifts its weight with ears pinned flat, canvas panniers tilted sideways and its lead-rope looped fast around a jagged stump. The owner catches your eye and gestures at the tangled line, keeping quiet so the animal does not bolt deeper into the brush.
   *choice
     *if (rd_swa_can)
       # Speak with Animals: calm the spooked mule directly. [${rd_swa_tag}]
@@ -374,7 +378,7 @@ You can mark the exact yardage and move on, or spend a quarter-hour staking a cl
   *gosub_scene dungeon dg_spell_source "mending" "Mending" 0 "cantrip"
   *set rd_mend_can dg_ss_can
   *set rd_mend_tag dg_ss_tag
-  Just past a dip along ${rds_to_name}, a two-wheeled produce cart lists sharply to the left, its near rim sunk to the hub in wet clay with a cracked wooden axle-peg jammed crooked. Beside the shafts stands ${rdc_look}, holding the bridle of a wide-eyed draft gelding while eyeing the sunken iron band. Seeing you approach, ${rdc_pron} nods toward the mired axle and stands aside to give you room to judge the angle.
+  Just past a dip along ${rd_place}, a two-wheeled produce cart lists sharply to the left, its near rim sunk to the hub in wet clay with a cracked wooden axle-peg jammed crooked. Beside the shafts stands ${rdc_look}, holding the bridle of a wide-eyed draft gelding while eyeing the sunken iron band. Seeing you approach, ${rdc_pron} nods toward the mired axle and stands aside to give you room to judge the angle.
   *choice
     *if (rd_mend_can)
       # Cast Mending to fuse the cracked wooden axle-peg clean. [${rd_mend_tag}]
@@ -443,30 +447,34 @@ You can mark the exact yardage and move on, or spend a quarter-hour staking a cl
 *comment ── 3. PREDATOR / ROAD-HAZARD BOUNTY ──
 *label rd_bounty
 *temp rdb_v (rds_seed modulo 3)
+*temp rd_place rds_to_name
+*script if (window.Overworld && window.Overworld.proseName && stats.rds_to) { var pn = window.Overworld.proseName(stats.rds_to); if (pn) stats.rd_credit_line = pn; } else { stats.rd_credit_line = stats.rds_to_name; }
+*if (rd_credit_line != "")
+  *set rd_place rd_credit_line
 [b]◈ ${rds_to_name}[/b]
 *line_break
 *gosub rd_sky
 *if (rds_subtype = "wolves")
   *if (rdb_v = 0)
-    Deep paw-prints cut across the soft shoulder of ${rds_to_name}. Fifty paces into the scrub, two lean grey wolves lift their muzzles from a half-eaten hare, hackles rising as a low rumble rolls from the nearer throat.
+    Deep paw-prints cut across the soft shoulder of ${rd_place}. Fifty paces into the scrub, two lean grey wolves lift their muzzles from a half-eaten hare, hackles rising as a low rumble rolls from the nearer throat.
   *elseif (rdb_v = 1)
-    A sharp rustle breaks the quiet off the edge of ${rds_to_name}. Through a gap in the brush, two gaunt wolves pace along a shallow ridge, yellow eyes locking onto the open stretch where travelers pass.
+    A sharp rustle breaks the quiet off the edge of ${rd_place}. Through a gap in the brush, two gaunt wolves pace along a shallow ridge, yellow eyes locking onto the open stretch where travelers pass.
   *else
-    You catch the rank musk of wet fur before you see them: two grey wolves crouched beneath an upturned root-wall beside ${rds_to_name}, ears flattened as they watch your approach.
+    You catch the rank musk of wet fur before you see them: two grey wolves crouched beneath an upturned root-wall beside ${rd_place}, ears flattened as they watch your approach.
 *elseif (rds_subtype = "boar")
   *if (rdb_v = 0)
-    Torn turf and splintered saplings mark the side of ${rds_to_name}. Twenty yards off the gravel, a heavy, mud-caked boar with yellowed tusks roots beneath a gorse bush, grunting low as its small eyes swing toward you.
+    Torn turf and splintered saplings mark the side of ${rd_place}. Twenty yards off the gravel, a heavy, mud-caked boar with yellowed tusks roots beneath a gorse bush, grunting low as its small eyes swing toward you.
   *elseif (rdb_v = 1)
-    The loud crack of snapping brush carries out to ${rds_to_name}. A thick-shouldered boar stands knee-deep in churned earth beside a fallen trunk, bristling as it lowers its tusked head toward the road.
+    The loud crack of snapping brush carries out to ${rd_place}. A thick-shouldered boar stands knee-deep in churned earth beside a fallen trunk, bristling as it lowers its tusked head toward the road.
   *else
-    Deep cloven tracks scar the ditch along ${rds_to_name}. Just past the bank, a scarred old boar paws the soil and snorts a wet cloud into the air, blocking the bend.
+    Deep cloven tracks scar the ditch along ${rd_place}. Just past the bank, a scarred old boar paws the soil and snorts a wet cloud into the air, blocking the bend.
 *else
   *if (rdb_v = 0)
-    Where ${rds_to_name} narrows behind a screen of scrub, two armed road-cutters crouch beside a felled log, watching the empty stretch with a short knife and a loaded sling ready at hand.
+    Where ${rd_place} narrows behind a screen of scrub, two armed road-cutters crouch beside a felled log, watching the empty stretch with a short knife and a loaded sling ready at hand.
   *elseif (rdb_v = 1)
-    Thin blue smoke from a cold-banked fire drifts over the bank of ${rds_to_name}. Below the lip sit two rough-clad road-cutters splitting a heel of stale bread, their weapons laid within easy reach.
+    Thin blue smoke from a cold-banked fire drifts over the bank of ${rd_place}. Below the lip sit two rough-clad road-cutters splitting a heel of stale bread, their weapons laid within easy reach.
   *else
-    Two road-cutters lean behind a thorn hedge overlooking a slow bend in ${rds_to_name}, murmuring in low voices as they watch the approaches.
+    Two road-cutters lean behind a thorn hedge overlooking a slow bend in ${rd_place}, murmuring in low voices as they watch the approaches.
 
 *temp rd_mi_can false
 *temp rd_mi_tag ""
@@ -624,6 +632,10 @@ You break free of the scrub and put distance between yourself and the trouble. T
 *temp rdt_total (rds_fee + rds_bonus_fee)
 *temp rdt_pay_text ""
 *temp rdt_v (rds_seed modulo 3)
+*temp rd_place rds_to_name
+*script if (window.Overworld && window.Overworld.proseName && stats.rds_to) { var pn = window.Overworld.proseName(stats.rds_to); if (pn) stats.rd_credit_line = pn; } else { stats.rd_credit_line = stats.rds_to_name; }
+*if (rd_credit_line != "")
+  *set rd_place rd_credit_line
 *script stats.rd_credit_line = window.Overworld.coinText(Number(stats.rds_fee) + Number(stats.rds_bonus_fee));
 *set rdt_pay_text rd_credit_line
 *set minutes_to_pass 10
@@ -634,20 +646,20 @@ You break free of the scrub and put distance between yourself and the trouble. T
 *line_break
 *if (rds_kind = "survey")
   *if (rdt_v = 0)
-    You lay the folded survey paper on the desk. The desk officer traces your notes on ${rds_to_name} with a stained thumb, presses a damp stamp in the margin, and reaches for the cashbox.
+    You lay the folded survey paper on the desk. The desk officer traces your notes on ${rd_place} with a stained thumb, presses a damp stamp in the margin, and reaches for the cashbox.
   *elseif (rdt_v = 1)
-    You hand in your notes on ${rds_to_name}. The clerk reads the measurements once, scratches a line through the entry on the roll, and counts your pay onto the wood.
+    You hand in your notes on ${rd_place}. The clerk reads the measurements once, scratches a line through the entry on the roll, and counts your pay onto the wood.
   *else
-    You pass the signed page over the rail. The attendant glances through the dates and landmarks for ${rds_to_name}, nods once, and unlocks the coin drawer.
+    You pass the signed page over the rail. The attendant glances through the dates and landmarks for ${rd_place}, nods once, and unlocks the coin drawer.
   *if (rds_bonus_fee > 0)
     Spotting your margin note on the hazard, they add two extra copper bits to the stack before sliding it over.
 *else
   *if (rdt_v = 0)
-    You set your proof on the oak desk and name the stretch at ${rds_to_name}. The officer inspects it without fuss, strikes the posting number off the roll, and counts your bounty out of the cashbox.
+    You set your proof on the oak desk and name the stretch at ${rd_place}. The officer inspects it without fuss, strikes the posting number off the roll, and counts your bounty out of the cashbox.
   *elseif (rdt_v = 1)
-    You hand the proof over the rail. The clerk matches it against the posting for ${rds_to_name}, drops it into a waxed bin behind the desk, and slides your coin onto the oak.
+    You hand the proof over the rail. The clerk matches it against the posting for ${rd_place}, drops it into a waxed bin behind the desk, and slides your coin onto the oak.
   *else
-    The attendant checks the posting number for ${rds_to_name}, weighs your proof briefly in one palm, and pays out the full bounty from the drawer.
+    The attendant checks the posting number for ${rd_place}, weighs your proof briefly in one palm, and pays out the full bounty from the drawer.
 
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
   *set currency_add_amount rdt_total

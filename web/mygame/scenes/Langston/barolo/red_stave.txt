@@ -295,6 +295,10 @@ The court is paved in cobbles worn into shallow dips. Stalls run along one side 
 *elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
   A single lantern hangs over the arch, and an animal shifts in the dark of the stalls.
 *choice
+  *if ((has_horse) or ((sts_stage = "ready") and (sts_beast)))
+    # Step down to the stalls to check on @{(has_horse) ${horse_name}|the recovered animal}.
+      *gosub_scene stable_yard st_stall_menu
+      *goto ba_rs_court
   # Go back inside.
     *goto ba_rs_hall
   # Step out into the lane.

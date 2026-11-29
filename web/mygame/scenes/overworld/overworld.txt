@@ -574,6 +574,10 @@ ${ow_here_text}
   *gosub_scene calendar food_note_clear
   *if (ow_trip_ok)
     *set ow_pos ow_dest
+    *if (has_horse)
+      *set horse_miles_since_shoe (horse_miles_since_shoe + ow_miles)
+      *if (horse_miles_since_shoe >= 60)
+        *set horse_loose_shoe true
     *comment Each mile is charged at the light and weather of the moment. This is deliberately inside the trip lock: advance_time's own lock remembers only its last call on this page.
     *comment The worn gear is the same for every mile, so its cuts are worked out once here (calendar.txt exposure_gear_prime), and a mile is ONE scene call (calendar.txt travel_step): the walk used to be
     *comment about fifty scheduler hops a mile, which in the browser took a quarter of a second a mile (a forty-mile trip took ten seconds).

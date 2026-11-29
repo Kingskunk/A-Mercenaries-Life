@@ -1251,6 +1251,15 @@
     return base;
   }
   var ROAD_DUNGEON_FORESTS = { lf: 1, ua: 1, dl: 1 };
+  var PROSE_THE_TILES = { ww: true, wv: true, lc: true, rn7: true };
+  function proseName(id) {
+    var n = NODES[id];
+    if (!n || !n.name) return "";
+    var name = String(n.name);
+    if (/^The\s+/.test(name)) return "the " + name.slice(4);
+    if (PROSE_THE_TILES[id]) return "the " + name;
+    return name;
+  }
   function roadPosting(origin, day, stats) {
     var orgNode = NODES[origin];
     if (!orgNode) return null;
@@ -1277,7 +1286,7 @@
     var sum = 0; pool.forEach(function (q) { sum += q.weight; });
     var at = (hash100(seed, 31) / 10000) * sum, k = 0;
     while (k < pool.length - 1 && at >= pool[k].weight) { at -= pool[k].weight; k++; }
-    var pick = pool[k], dest = NODES[pick.id];
+    var pick = pool[k], dest = NODES[pick.id], destProse = proseName(pick.id);
     var terrain = dest.kind === "forest" ? "forest" : (dest.kind === "woodroad" ? "woodroad" : ((dest.kind === "hills" || dest.also === "hills") ? "hills" : "road"));
     var kindRoll = hash100(seed, 53) % 3;
     var kind = kindRoll === 0 ? "survey" : (kindRoll === 1 ? "cart" : "bounty");
@@ -1286,29 +1295,29 @@
       subtype = terrain === "forest" ? "trail" : (terrain === "woodroad" ? "timber" : (terrain === "hills" ? "washout" : "cairn"));
       title = (subtype === "trail" ? "Woodland Survey: " : "Road Survey: ") + dest.name;
       action = "Survey " + dest.name;
-      summary = subtype === "trail" ? ("walk the footpaths of " + dest.name + " and report deadfall or washed-out stream crossings back to " + orgNode.name)
-        : (subtype === "timber" ? ("walk " + dest.name + " and report windfall timber or blocked verges back to " + orgNode.name)
-        : (subtype === "washout" ? ("inspect the grade and culverts along " + dest.name + " for washouts, then report back to " + orgNode.name)
-        : ("check the surface, ditches, and mile-cairns along " + dest.name + " and report back to " + orgNode.name)));
+      summary = subtype === "trail" ? ("walk the footpaths of " + destProse + " and report deadfall or washed-out stream crossings back to " + orgNode.name)
+        : (subtype === "timber" ? ("walk " + destProse + " and report windfall timber or blocked verges back to " + orgNode.name)
+        : (subtype === "washout" ? ("inspect the grade and culverts along " + destProse + " for washouts, then report back to " + orgNode.name)
+        : ("check the surface, ditches, and mile-cairns along " + destProse + " and report back to " + orgNode.name)));
       fee = 6 + Math.min(8, Math.floor(pick.miles / 3));
     } else if (kind === "cart") {
       subtype = (terrain === "forest" || terrain === "woodroad") ? "mule" : "axle";
       title = subtype === "mule" ? ("Strayed Pack-Mule: " + dest.name) : ("Mired Cart: " + dest.name);
       action = subtype === "mule" ? ("Search for the strayed pack-mule in " + dest.name) : ("Assist the mired cart on " + dest.name);
-      summary = subtype === "mule" ? ("locate a branded pack-mule that bolted into " + dest.name + " and hand it back to its carter (paid on the spot)")
-        : ("help a carter heave a mired wheel and splint a cracked axle on " + dest.name + " (paid on the spot)");
+      summary = subtype === "mule" ? ("locate a branded pack-mule that bolted into " + destProse + " and hand it back to its carter (paid on the spot)")
+        : ("help a carter heave a mired wheel and splint a cracked axle on " + destProse + " (paid on the spot)");
       fee = 6 + Math.min(8, Math.floor(pick.miles / 3));
     } else {
       subtype = (terrain === "forest" || terrain === "woodroad") ? "wolves" : (terrain === "hills" ? "boar" : ((hash100(seed, 71) % 100) < 50 ? "boar" : "cutters"));
       title = subtype === "wolves" ? ("Wolf Bounty: " + dest.name) : (subtype === "boar" ? ("Boar Bounty: " + dest.name) : ("Road-Cutters: " + dest.name));
       action = subtype === "wolves" ? ("Track the wolves along " + dest.name) : (subtype === "boar" ? ("Track the boar along " + dest.name) : ("Confront the road-cutters on " + dest.name));
-      summary = subtype === "wolves" ? ("clear a pair of wolves stalking travelers along " + dest.name + " and bring proof back to " + orgNode.name)
-        : (subtype === "boar" ? ("clear a tusked boar charging carts along " + dest.name + " and bring proof back to " + orgNode.name)
-        : ("drive off a pair of road-cutters working " + dest.name + " and bring proof back to " + orgNode.name));
+      summary = subtype === "wolves" ? ("clear a pair of wolves stalking travelers along " + destProse + " and bring proof back to " + orgNode.name)
+        : (subtype === "boar" ? ("clear a tusked boar charging carts along " + destProse + " and bring proof back to " + orgNode.name)
+        : ("drive off a pair of road-cutters working " + destProse + " and bring proof back to " + orgNode.name));
       fee = 16 + Math.min(12, Math.floor(pick.miles / 2));
     }
     return {
-      origin: origin, originName: orgNode.name, to: pick.id, toName: dest.name, terrain: terrain, miles: pick.miles,
+      origin: origin, originName: orgNode.name, to: pick.id, toName: dest.name, toProse: destProse, terrain: terrain, miles: pick.miles,
       kind: kind, subtype: subtype, title: title, action: action, summary: summary,
       fee: fee, feeText: coinText(fee), term: 4, seed: seed,
       no: 8000 + (Math.floor(Number(day) || 0) * 7 + (seed % 7))
@@ -1496,7 +1505,7 @@
     var fee = Math.min(18, Math.max(11, 8 + target.hops * 3));
     var bribe = Math.min(10, Math.max(6, Math.floor(fee * 0.55)));
     return {
-      origin: origin, originName: orgNode.name, to: target.id, toName: target.node.name,
+      origin: origin, originName: orgNode.name, to: target.id, toName: target.node.name, toProse: proseName(target.id),
       kind: kind.id, kindTitle: kind.title, kindPhrase: kind.phrase,
       venue: venue, comp: comp, who: who, trade: trade,
       fee: fee, feeText: coinText(fee), bribe: bribe, bribeText: coinText(bribe),
@@ -1550,7 +1559,7 @@
     var ownerRole = STRAY_OWNERS[hash100(seed, 73) % STRAY_OWNERS.length];
     var fee = Math.min(15, Math.max(10, 8 + target.hops * 3));
     return {
-      origin: origin, originName: orgNode.name, to: target.id, toName: target.node.name,
+      origin: origin, originName: orgNode.name, to: target.id, toName: target.node.name, toProse: proseName(target.id),
       terrain: target.node.kind, kind: kind.id, title: kind.title, phrase: kind.phrase,
       beast: kind.beast, action: kind.action, comp: comp, ownerRole: ownerRole,
       fee: fee, feeText: coinText(fee), term: 4, seed: seed,
@@ -1768,5 +1777,5 @@
     stats.wx_queue = JSON.stringify(queue);
   }
 
-  root.Overworld = { weatherZones: WEATHER_ZONES, weatherProfiles: WEATHER_PROFILES, weatherFields: WEATHER_FIELDS, districtZone: DISTRICT_ZONE, defaultWeatherZone: DEFAULT_WEATHER_ZONE, weatherZoneOf: weatherZoneOf, weatherSync: weatherSync, governmentOf: governmentOf, caravanLine: caravanLine, lotShows: lotShows, caravanYard: caravanYard, caravanYards: CARAVAN_YARDS, caravanLines: CARAVAN_LINES, weatherRollBegin: weatherRollBegin, weatherRollNext: weatherRollNext, isOpen: isOpen, courierCount: courierCount, courierPostings: courierPostings, courierTile: courierTile, roadPosting: roadPosting, supplyPosting: supplyPosting, supplyHave: supplyHave, supplyFulfill: supplyFulfill, writPosting: writPosting, strayPosting: strayPosting, haleRingPlan: haleRingPlan, greybankPanPlan: greybankPanPlan, wolvesStartPlan: wolvesStartPlan, MINUTES_PER_MILE: MINUTES_PER_MILE, features: FEATURES, terrains: TERRAIN, nodes: NODES, edges: EDGES, territories: TERRITORIES, convoyPlan: convoyPlan, convoyNight: convoyNight, convoyFee: convoyFee, coinText: coinText, convoyMaxLegs: CONVOY_MAX_LEGS, dangerOf: function (id) { return dangerOf(NODES[id]); }, mountMinutesPerMile: MOUNT_MINUTES_PER_MILE, convoyPace: CONVOY_PACE, haltEvents: HALT_EVENTS, travelEventPlan: travelEventPlan, travelEvents: TRAVEL_EVENTS, campEventPlan: campEventPlan, campEvents: CAMP_EVENTS, campChance: CAMP_CHANCE, travelCooldownDays: TRAVEL_COOLDOWN_DAYS, travelChance: TRAVEL_CHANCE, route: route, duration: duration, span: span, label: label, travelPlan: travelPlan, north: NORTH };
+  root.Overworld = { weatherZones: WEATHER_ZONES, weatherProfiles: WEATHER_PROFILES, weatherFields: WEATHER_FIELDS, districtZone: DISTRICT_ZONE, defaultWeatherZone: DEFAULT_WEATHER_ZONE, weatherZoneOf: weatherZoneOf, weatherSync: weatherSync, governmentOf: governmentOf, caravanLine: caravanLine, lotShows: lotShows, caravanYard: caravanYard, caravanYards: CARAVAN_YARDS, caravanLines: CARAVAN_LINES, weatherRollBegin: weatherRollBegin, weatherRollNext: weatherRollNext, isOpen: isOpen, courierCount: courierCount, courierPostings: courierPostings, courierTile: courierTile, proseName: proseName, roadPosting: roadPosting, supplyPosting: supplyPosting, supplyHave: supplyHave, supplyFulfill: supplyFulfill, writPosting: writPosting, strayPosting: strayPosting, haleRingPlan: haleRingPlan, greybankPanPlan: greybankPanPlan, wolvesStartPlan: wolvesStartPlan, MINUTES_PER_MILE: MINUTES_PER_MILE, features: FEATURES, terrains: TERRAIN, nodes: NODES, edges: EDGES, territories: TERRITORIES, convoyPlan: convoyPlan, convoyNight: convoyNight, convoyFee: convoyFee, coinText: coinText, convoyMaxLegs: CONVOY_MAX_LEGS, dangerOf: function (id) { return dangerOf(NODES[id]); }, mountMinutesPerMile: MOUNT_MINUTES_PER_MILE, convoyPace: CONVOY_PACE, haltEvents: HALT_EVENTS, travelEventPlan: travelEventPlan, travelEvents: TRAVEL_EVENTS, campEventPlan: campEventPlan, campEvents: CAMP_EVENTS, campChance: CAMP_CHANCE, travelCooldownDays: TRAVEL_COOLDOWN_DAYS, travelChance: TRAVEL_CHANCE, route: route, duration: duration, span: span, label: label, travelPlan: travelPlan, north: NORTH };
 })(typeof window !== "undefined" ? window : global);

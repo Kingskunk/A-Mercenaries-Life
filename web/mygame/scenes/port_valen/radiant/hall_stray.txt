@@ -20,12 +20,16 @@
 *return
 
 *label st_post_line
+*temp stp_place stp_to_name
+*script if (window.Overworld && window.Overworld.proseName && stats.stp_to) { var pn = window.Overworld.proseName(stats.stp_to); if (pn) stats.st_credit_line = pn; } else { stats.st_credit_line = stats.stp_to_name; }
+*if (st_credit_line != "")
+  *set stp_place st_credit_line
 [b]POSTING No. ${stp_no} (Lost & Strayed: ${stp_title})[/b]
 *line_break
 *if (cr_gov = "gault")
-  [i]Patron: a local ${stp_owner}, under the village head's countersign. Work: recover ${stp_phrase} last seen toward ${stp_to_name} and bring it home to ${stp_origin_name}. Pay: ${stp_fee_text} on return. Term: ${stp_term} days from signing. Apply: this frame.[/i]
+  [i]Patron: a local ${stp_owner}, under the village head's countersign. Work: recover ${stp_phrase} last seen toward ${stp_place} and bring it home to ${stp_origin_name}. Pay: ${stp_fee_text} on return. Term: ${stp_term} days from signing. Apply: this frame.[/i]
 *else
-  [i]Patron: a local ${stp_owner}. Work: recover ${stp_phrase} last seen toward ${stp_to_name} and bring it home to ${stp_origin_name}. Pay: ${stp_fee_text} on return. Term: ${stp_term} days from signing. Apply: this frame.[/i]
+  [i]Patron: a local ${stp_owner}. Work: recover ${stp_phrase} last seen toward ${stp_place} and bring it home to ${stp_origin_name}. Pay: ${stp_fee_text} on return. Term: ${stp_term} days from signing. Apply: this frame.[/i]
 
 *return
 
@@ -112,6 +116,10 @@ You hold off before touching the frame. Your disc already carries an open villag
 *label st_do
 *temp st_v (sts_seed modulo 3)
 *temp st_track_edge false
+*temp st_place sts_to_name
+*script if (window.Overworld && window.Overworld.proseName && stats.sts_to) { var pn = window.Overworld.proseName(stats.sts_to); if (pn) stats.st_credit_line = pn; } else { stats.st_credit_line = stats.sts_to_name; }
+*if (st_credit_line != "")
+  *set st_place st_credit_line
 *set minutes_to_pass 20
 *set time_advance_call_id "st_find_1"
 *set hours_to_pass 0
@@ -146,9 +154,9 @@ You hold off before touching the frame. Your disc already carries an open villag
   *set st_mh_tag dg_ss_tag
 
 *if (sts_beast)
-  Off the lower margin of ${sts_to_name}, you spot ${sts_phrase} sunk past the fetlocks in a reed-choked creek bed. Each panicked lunge only drags the animal deeper into the sucking clay, though its hide bears the village brand clearly.
+  Off the lower margin of ${st_place}, you spot ${sts_phrase} sunk past the fetlocks in a reed-choked creek bed. Each panicked lunge only drags the animal deeper into the sucking clay, though its hide bears the village brand clearly.
 *else
-  Along a washed-out culvert beside ${sts_to_name}, you spot a corner of ${sts_phrase} half-buried in thick grey silt. Water eddies around the brass clasp, threatening to soak whatever trade ledgers and samples sit inside.
+  Along a washed-out culvert beside ${st_place}, you spot a corner of ${sts_phrase} half-buried in thick grey silt. Water eddies around the brass clasp, threatening to soak whatever trade ledgers and samples sit inside.
 
 *choice
   *if ((sts_beast) and (st_swa_can))
@@ -238,9 +246,9 @@ You hold off before touching the frame. Your disc already carries an open villag
 *set st_mi_tag dg_ss_tag
 *temp st_pred_wolf ((sts_terrain = "forest") or (sts_terrain = "woodroad"))
 *if (st_pred_wolf)
-  Fifty yards off ${sts_to_name}, a lean grey wolf circles low against a mossy bank, hackles raised as it hems in ${sts_phrase}. The wolf has not committed to a lunge yet, though its yellow eyes flick sharply toward you.
+  Fifty yards off ${st_place}, a lean grey wolf circles low against a mossy bank, hackles raised as it hems in ${sts_phrase}. The wolf has not committed to a lunge yet, though its yellow eyes flick sharply toward you.
 *else
-  Just past a thorn bank along ${sts_to_name}, a scarred, mud-caked boar paws the dirt beside ${sts_phrase}, tusks lowered and grunting fiercely whenever anything stirs near the verge.
+  Just past a thorn bank along ${st_place}, a scarred, mud-caked boar paws the dirt beside ${sts_phrase}, tusks lowered and grunting fiercely whenever anything stirs near the verge.
 
 *choice
   *if (st_mi_can)
@@ -334,7 +342,7 @@ You break free of the brush and put safe ground between yourself and the predato
 *set st_cp_tag dg_ss_tag
 *temp st_coin_total (((gold * 100) + (silver * 10)) + copper)
 
-Beside a milestone along ${sts_to_name}, you spot ${st_f_look} resting with ${sts_phrase} already secured close at hand. The traveler has clearly spotted the village mark, yet folds ${st_f_poss} arms and holds out an open palm for five Copper Bits as a finder's fee before letting go.
+Beside a milestone along ${st_place}, you spot ${st_f_look} resting with ${sts_phrase} already secured close at hand. The traveler has clearly spotted the village mark, yet folds ${st_f_poss} arms and holds out an open palm for five Copper Bits as a finder's fee before letting go.
 
 *choice
   *if (st_cp_can)
@@ -415,7 +423,7 @@ Beside a milestone along ${sts_to_name}, you spot ${st_f_look} resting with ${st
 *set st_hmh_can dg_ss_can
 *set st_hmh_tag dg_ss_tag
 
-A dozen paces off ${sts_to_name}, you spot ${sts_phrase} wedged deep inside a dense hawthorn hollow, snagged fast on twisted briars where a narrow game-run dips into the ditch.
+A dozen paces off ${st_place}, you spot ${sts_phrase} wedged deep inside a dense hawthorn hollow, snagged fast on twisted briars where a narrow game-run dips into the ditch.
 
 *choice
   *if ((sts_beast) and (st_hswa_can))
@@ -476,7 +484,7 @@ A dozen paces off ${sts_to_name}, you spot ${sts_phrase} wedged deep inside a de
 
 *comment ── COMPLICATION 5: COLD / WASHED-OUT TRAIL (2-BEAT SEARCH) ──
 *label st_comp_coldtrail
-You pace the stretch of ${sts_to_name} named on the posting, yet the open verge stands empty. Recent traffic and weather have blurred the obvious sign, leaving only faint hints where ${sts_phrase} might have turned off.
+You pace the stretch of ${st_place} named on the posting, yet the open verge stands empty. Recent traffic and weather have blurred the obvious sign, leaving only faint hints where ${sts_phrase} might have turned off.
 
 *choice
   # Cast wide along the ditch edges for fresh tracks or crushed grass.@{show_stat_hints  [Survival DC 11]|}

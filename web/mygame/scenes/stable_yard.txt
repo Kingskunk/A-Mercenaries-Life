@@ -1,0 +1,186 @@
+*comment ====================================================================================
+*comment SHARED INTERACTIVE STABLE STALLS (stable_yard.txt):
+*comment Entered via *gosub_scene stable_yard st_stall_menu from any inn stable yard when
+*comment the player owns a horse (has_horse) or is leading a recovered stray beast
+*comment (sts_stage = "ready" and sts_beast = true).
+*comment ====================================================================================
+
+*label st_stall_menu
+*temp sy_purse (((gold * 100) + (silver * 10)) + copper)
+*temp sy_has_stray ((sts_stage = "ready") and (sts_beast))
+*temp sy_rate 2
+*script var O = window.Overworld; var n = O && O.nodes ? O.nodes[stats.ow_pos] : null; stats.horse_rate = (n && n.kind === "village") ? 1 : 2;
+*set sy_rate horse_rate
+*temp sy_mend_can false
+*temp sy_mend_tag ""
+*if (horse_loose_shoe)
+  *gosub_scene dungeon dg_spell_source "mending" "Mending" 0 "cantrip"
+  *set sy_mend_can dg_ss_can
+  *set sy_mend_tag dg_ss_tag
+*temp sy_swa_can false
+*temp sy_swa_tag ""
+*if (sy_has_stray)
+  *gosub_scene dungeon dg_spell_source "speak_with_animals" "Speak with Animals" 1 "ritual"
+  *set sy_swa_can dg_ss_can
+  *set sy_swa_tag dg_ss_tag
+
+[b]◈ THE STABLE STALLS[/b]
+*line_break
+*if (has_horse)
+  ${horse_name}, your ${horse_coat} ${horse_sex}, stands in a dry timber stall out of the street traffic.
+  *if (horse_bond >= 6)
+    ${horse_sub_cap} steps straight to the half-door as you approach and nudges your shoulder with a warm, steady huff.
+  *elseif (horse_bond >= 3)
+    ${horse_sub_cap} lifts ${horse_pos} head with a low nicker and turns toward the latch.
+  *else
+    ${horse_sub_cap} flicks an ear at your footsteps and shifts weight across the straw.
+  *if (horse_groom_day = campaign_day)
+    ${horse_sub_cap} carries a fresh sheen from today's brushing, with buckled tack hanging clean on the peg.
+  *else
+    Road dust sits along ${horse_pos} flanks, and dried mud speckles the girth strap.
+  *if (horse_feed_day = campaign_day)
+    A measure of feed keeps ${horse_obj} occupied at the manger.
+  *else
+    ${horse_sub_cap} noses idly around an empty crib, looking for a handful of grain or sweet fruit.
+  *if (horse_loose_shoe)
+    When ${horse_sub} shifts ${horse_pos} near foreleg, a loose iron shoe clicks faintly against the cobbles.
+  *if (horse_owed > 0)
+    Chalked on the post beside the latch: board runs ${sy_rate} Copper @{(sy_rate = 1) Bit|Bits} a night, with ${horse_owed} Copper @{(horse_owed = 1) Bit|Bits} unpaid on the slate.
+  *else
+    Chalked on the post beside the latch: board runs ${sy_rate} Copper @{(sy_rate = 1) Bit|Bits} a night, all settled.
+
+*if (sy_has_stray)
+  In the neighboring pen, ${sts_phrase} chews quietly at a fork of dry hay, waiting for the walk home to ${sts_origin_name}.
+
+*if ((not(has_horse)) and (not(sy_has_stray)))
+  Only hired draft teams and passing travelers' mounts occupy the range today.
+
+*choice
+  *if ((has_horse) and (horse_groom_day < campaign_day))
+    # Brush down ${horse_name}'s coat and check ${horse_pos} tack. [~15 min]
+      *set minutes_to_pass 15
+      *set time_advance_call_id "sy_groom_1"
+      *set hours_to_pass 0
+      *gosub sy_clock
+      *if (not(horse_care_locked)) or (not(locked_horse_care_page_id = page_id))
+        *set horse_groom_day campaign_day
+        *if (horse_bond < 10)
+          *set horse_bond (horse_bond + 1)
+        *set horse_care_locked true
+        *set locked_horse_care_page_id page_id
+      You take the stiff dandy-brush from the peg, curry the dried trail grime out of ${horse_name}'s coat, and run a thumb along every buckle and billet. ${horse_sub_cap} leans lightly into the strokes and blows out a long, contented breath.
+
+      [b][🐎 ${horse_name} brushed and tack checked.][/b]
+      *page_break Step back along the stalls…
+      *goto st_stall_menu
+  *if ((has_horse) and ((has_orchard_apple) and (horse_feed_day < campaign_day)))
+    # Give ${horse_name} an orchard apple from your pack.
+      *if (not(horse_care_locked)) or (not(locked_horse_care_page_id = page_id))
+        *gosub_scene equipment spend_consumable "orchard_apple"
+        *set horse_feed_day campaign_day
+        *set horse_bond (horse_bond + 2)
+        *if (horse_bond > 10)
+          *set horse_bond 10
+        *set horse_care_locked true
+        *set locked_horse_care_page_id page_id
+      You hold a crisp orchard apple flat on your palm. ${horse_name}'s soft muzzle sweeps it up cleanly, crunching loud enough to draw a look from the next box while ${horse_pos} ears angle forward.
+
+      [b][🐎 Fed ${horse_name} an orchard apple.][/b]
+      *page_break Step back along the stalls…
+      *goto st_stall_menu
+  *if ((has_horse) and ((sy_purse >= 1) and (horse_feed_day < campaign_day)))
+    # [1 Copper Bit] Buy a measure of oats from the ostler for ${horse_name}.
+      *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+        *set currency_add_amount -1
+        *gosub_scene economy currency_add
+        *set horse_feed_day campaign_day
+        *if (horse_bond < 10)
+          *set horse_bond (horse_bond + 1)
+        *set currency_txn_locked true
+        *set locked_currency_txn_page_id page_id
+      You toss a copper to the ostler and tip a scoop of clean rolled oats into the wooden crib. ${horse_name} drops ${horse_pos} head straight into the manger and sets to work at once.
+
+      [b][🐎 Fed ${horse_name} a measure of oats.][/b]
+      *page_break Step back along the stalls…
+      *goto st_stall_menu
+  *if ((has_horse) and ((horse_loose_shoe) and (sy_mend_can)))
+    # Cast Mending to tighten ${horse_name}'s loose shoe. [${sy_mend_tag}]
+      *gosub_scene dungeon dg_spell_source "mending" "Mending" 0 "cantrip"
+      *gosub_scene dungeon dg_spell_cast "mending"
+      *set horse_loose_shoe false
+      *set horse_miles_since_shoe 0
+      You lift ${horse_name}'s near forefoot against your knee, press the shifted iron flush, and murmur a steady minute's working over the clenches. The drawn nails seat tight into the hoof wall without a hammer blow.
+
+      [b][🐎 ${horse_name}'s fore-shoe set fast.][/b]
+      *page_break Step back along the stalls…
+      *goto st_stall_menu
+  *if ((has_horse) and ((horse_loose_shoe) and (has_tool_kit)))
+    # Use your tool kit to tap ${horse_name}'s loose shoe tight. [~15 min]
+      *set minutes_to_pass 15
+      *set time_advance_call_id "sy_shoe_1"
+      *set hours_to_pass 0
+      *gosub sy_clock
+      *set horse_loose_shoe false
+      *set horse_miles_since_shoe 0
+      You cradle ${horse_name}'s hoof between your knees, pull a pair of pincers and a small hammer from your kit, and clinch the backed-out nails flush until the iron rings solid.
+
+      [b][🐎 ${horse_name}'s fore-shoe tightened.][/b]
+      *page_break Step back along the stalls…
+      *goto st_stall_menu
+  *if ((has_horse) and ((horse_loose_shoe) and (sy_purse >= 2)))
+    # [2 Copper Bits] Have the ostler re-nail ${horse_name}'s loose shoe. [~15 min]
+      *set minutes_to_pass 15
+      *set time_advance_call_id "sy_shoe_2"
+      *set hours_to_pass 0
+      *gosub sy_clock
+      *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+        *set currency_add_amount -2
+        *gosub_scene economy currency_add
+        *set horse_loose_shoe false
+        *set horse_miles_since_shoe 0
+        *set currency_txn_locked true
+        *set locked_currency_txn_page_id page_id
+      The ostler fetches a nail pouch and clinching tongs, lifts ${horse_name}'s foreleg cleanly, and drives two fresh horseshoe nails home in short order before pocketing your coin.
+
+      [b][🐎 Paid 2 Copper Bits. ${horse_name}'s fore-shoe re-nailed.][/b]
+      *page_break Step back along the stalls…
+      *goto st_stall_menu
+  *if ((has_horse) and ((horse_owed > 0) and (sy_purse >= horse_owed)))
+    # [${horse_owed} Copper Bits] Settle ${horse_name}'s unpaid stable board.
+      *temp sy_paid horse_owed
+      *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+        *set currency_add_amount (0 - horse_owed)
+        *gosub_scene economy currency_add
+        *set horse_owed 0
+        *set horse_unpaid_days 0
+        *set currency_txn_locked true
+        *set locked_currency_txn_page_id page_id
+      You count ${sy_paid} Copper @{(sy_paid = 1) Bit|Bits} into the ostler's palm and watch a wet rag wipe the overdue figures clean off the post.
+
+      [b][💰 Paid ${sy_paid} Copper @{(sy_paid = 1) Bit|Bits}. Stable board settled.][/b]
+      *page_break Step back along the stalls…
+      *goto st_stall_menu
+  *if (sy_has_stray)
+    # Check on ${sts_phrase} in the neighboring stall.
+      *set minutes_to_pass 5
+      *set time_advance_call_id "sy_stray_1"
+      *set hours_to_pass 0
+      *gosub sy_clock
+      You lean over the rail to check the recovered animal's halter knot, hooves, and water bucket. The ${sts_origin_name} mark shows clearly on the coat, and it seems calm enough in the dry bedding until you are ready to lead it home.
+      *if ((sy_swa_can) and (speak_with_animals_minutes_left > 0))
+        *line_break
+        With Speak with Animals still humming in your ears, you catch the creature's simple relief at dry bedding, full water, and being out of the ditch.
+      *page_break Step back along the stalls…
+      *goto st_stall_menu
+  # Step back out into the stable yard.
+    *return
+
+*label sy_clock
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return

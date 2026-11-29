@@ -1236,6 +1236,10 @@ Behind the inn, a cobbled yard runs between a long stable range and an open cart
     A carter checks the tilt on his wagon, and a groom works a curry-comb down the flank of a patient grey cob.
 
 *choice
+  *if ((has_horse) or ((sts_stage = "ready") and (sts_beast)))
+    # Step down to the stalls to check on @{(has_horse) ${horse_name}|the recovered animal}.
+      *gosub_scene stable_yard st_stall_menu
+      *goto mw_inn_yard
   # Look over the stalls.
     Nine stalls run along the stable range, each with a name chalked on the post. A brindled cob shifts its weight in the nearest, and a mule at the far end works steadily at a hay net.
     *page_break Step back into the yard…

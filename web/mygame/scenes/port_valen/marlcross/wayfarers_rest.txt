@@ -252,6 +252,13 @@ The Wayfarer's Rest is a broad, low inn built along the road-side edge of the cr
 *set fresh_water_page page_id
 The yard is enclosed by a low wall that breaks the wind. Fresh straw lies in the stalls, and a pump beside the trough keeps water available for passing animals. A covered rack holds hay above the reach of damp ground.
 
+*if ((has_horse) or ((sts_stage = "ready") and (sts_beast)))
+  *choice
+    # Step down to the stalls to check on @{(has_horse) ${horse_name}|the recovered animal}.
+      *gosub_scene stable_yard st_stall_menu
+      *goto mc_rest_yard
+    # Go back inside.
+      *goto mc_wayfarers_rest_main
 *goto mc_wayfarers_rest_main
 
 *label mc_rest_room
