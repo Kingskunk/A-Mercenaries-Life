@@ -573,7 +573,20 @@
 *goto timbermouth
 
 *comment ── time helper: the caller sets minutes_to_pass and a unique time_advance_call_id first (same routine as mw_walk_time and pq_walk_time) ──
+*comment tm_walk_time is for real movement through town: it passes time, then rolls for a town event.
+*comment tm_pass_time only passes time, for actions inside one room (a counter visit, reading a board).
 *label tm_walk_time
+*gosub tm_pass_time
+*comment Settlement event registration: ID 1 is permanent; do not reuse or renumber it.
+*set se_settlement_id 1
+*set se_settlement_kind "town"
+*set se_wedding_style "market"
+*set se_wedding_enabled true
+*set se_helping_elders_enabled true
+*gosub_scene settlement_events se_roll
+*return
+
+*label tm_pass_time
 *set hours_to_pass 0
 *gosub_scene calendar advance_time
 *gosub_scene calendar recalc_hp_from_neglect
@@ -582,11 +595,4 @@
   *if (neglect_damage_fatigue > neglect_damage_hunger)
     *set death_cause "exhaustion"
   *goto_scene death death_screen
-*comment Settlement event registration: ID 1 is permanent; do not reuse or renumber it.
-*set se_settlement_id 1
-*set se_settlement_kind "town"
-*set se_wedding_style "market"
-*set se_wedding_enabled true
-*set se_helping_elders_enabled true
-*gosub_scene settlement_events se_roll
 *return
