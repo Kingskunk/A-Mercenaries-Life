@@ -24,7 +24,8 @@
 *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
   *goto se_return
 
-*if (se_wedding_enabled)
+*comment The wedding is a daytime event: Morning, Midday or Afternoon (Night and Pre-Dawn are already shut out above).
+*if (se_wedding_enabled and (time_period != "Dusk"))
   *if (not({("settlement_wedding_done_" & se_settlement_id)}))
     *set se_wedding_available true
 *if (se_helping_elders_enabled)
