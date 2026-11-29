@@ -28,6 +28,8 @@
   var FAR_W = 1500;         // past this width the names of tiles you are not on or selecting are hidden
   var selected = null;      // the tile whose card is showing (null: the tile the player stands on)
   var selectedFeature = null;   // the drawn feature (a mountain range) whose card is showing, instead of a tile's; null for none
+  var cardTab = "place";    // "place" (default: geography & known places) or "contracts" (deliveries/turn-ins on current tile)
+  var expanded = false;     // full-viewport expanded map mode (toggled by the corner Expand button; Escape closes)
   var lastPos = null;       // where the player stood when the view was last placed: a move to a new tile clears the selection and recentres
   var lastSig = "";
   var pressed = false;      // Travel was pressed and the old page has not gone yet
@@ -61,6 +63,25 @@
   function travelPlan(from, to) {
     var s = statsNow(), now = num(s.clock_hour) * 60 + num(s.clock_minute);
     return OW.travelPlan(from, to, now, nightLight(s), String(s.weather_visibility) === "poor", truthy(s.has_horse));
+  }
+  // Counts active/ready radiant contracts pointing to tile `id`, for the map-node pin and remote-tile card line.
+  function tileContractCount(s, id) {
+    if (!id) return 0;
+    var day = num(s.campaign_day), count = 0;
+    for (var i = 1; i <= 3; i++) {
+      if (truthy(s["crs" + i + "_on"]) && String(s["crs" + i + "_to"]) === id && day <= num(s["crs" + i + "_until"])) count++;
+    }
+    if (s.rds_stage === "active" && String(s.rds_to) === id && day <= num(s.rds_until)) count++;
+    if (s.rds_stage === "ready" && String(s.rds_origin) === id && day <= num(s.rds_until)) count++;
+    if (s.sus_stage === "active" && String(s.sus_origin) === id && day <= num(s.sus_until)) {
+      var have = OW.supplyHave ? OW.supplyHave(s, s.sus_item) : num(s.su_have);
+      if (have >= num(s.sus_qty)) count++;
+    }
+    if (s.wrs_stage === "active" && String(s.wrs_to) === id && day <= num(s.wrs_until)) count++;
+    if (s.wrs_stage === "ready" && String(s.wrs_origin) === id && day <= num(s.wrs_until)) count++;
+    if (s.sts_stage === "active" && String(s.sts_to) === id && day <= num(s.sts_until)) count++;
+    if (s.sts_stage === "ready" && String(s.sts_origin) === id && day <= num(s.sts_until)) count++;
+    return count;
   }
 
   // Where a tile is drawn: its map position turned by the quarter turns the player chose. Only positions turn; names and numbers stay upright.
@@ -363,6 +384,11 @@
         else defs += "<clipPath id=\"ow-clip-" + k + "\"><circle cx=\"" + x + "\" cy=\"" + y + "\" r=\"" + (big - 1.5) + "\"/></clipPath>";
         out += "<image class=\"ow-img\" href=\"" + esc(n.image) + "\" x=\"" + (x - big) + "\" y=\"" + (y - big) + "\" width=\"" + big * 2 + "\" height=\"" + big * 2 + "\" preserveAspectRatio=\"xMidYMid slice\" clip-path=\"url(#ow-clip-" + k + ")\"/>";
       }
+      var cCount = tileContractCount(statsNow(), id);
+      if (cCount > 0) {
+        var px = x + big * 0.78, py = y - big * 0.78;
+        out += "<g class=\"ow-quest-pin\" aria-label=\"" + cCount + " active contract" + (cCount === 1 ? "" : "s") + "\"><polygon points=\"" + px + "," + (py - 8) + " " + (px + 8) + "," + py + " " + px + "," + (py + 8) + " " + (px - 8) + "," + py + "\"/></g>";
+      }
       out += "<text class=\"ow-name\" x=\"" + x + "\" y=\"" + (y + big + 20) + "\" text-anchor=\"middle\">" + esc(n.name) + "</text></g>";
     });
     return "<svg class=\"ow-svg\" role=\"img\" aria-label=\"Map of the road\"><defs>" + defs + "</defs>" + out + "</svg>";
@@ -382,8 +408,23 @@
 
   function card(here, sel, opts) {
     var show = sel || here, n = OW.nodes[show], html = "<div class=\"ow-card\">";
+    var delivers = (show === here && opts.deliver && opts.deliver.length) ? opts.deliver : [];
+    var tab = (delivers.length && cardTab === "contracts") ? "contracts" : "place";
     html += "<div class=\"ow-card-head\"><i class=\"ow-key ow-k-" + esc(n.kind) + "\"></i><b>" + esc(n.name) + "</b></div>";
     html += "<div class=\"ow-card-sub\">" + esc((KIND_NAME[n.kind] || n.kind) + (n.also && KIND_NAME[n.also] ? " and " + KIND_NAME[n.also].toLowerCase() : "")) + " &middot; " + esc((OW.territories[n.territory] || {}).name || "") + "</div>";
+    if (delivers.length) {
+      html += "<div class=\"ow-tabs\" role=\"tablist\">" +
+        "<button type=\"button\" role=\"tab\" class=\"ow-tab" + (tab === "place" ? " active" : "") + "\" aria-selected=\"" + (tab === "place") + "\" data-ow-act=\"tab-place\">Place</button>" +
+        "<button type=\"button\" role=\"tab\" class=\"ow-tab ow-tab-contracts" + (tab === "contracts" ? " active" : "") + "\" aria-selected=\"" + (tab === "contracts") + "\" data-ow-act=\"tab-contracts\">Contracts <span class=\"ow-tab-badge\">" + delivers.length + "</span></button>" +
+        "</div>";
+    }
+    if (show === here && tab === "contracts") {
+      html += "<div class=\"ow-card-line ow-known-title\">Active contracts here</div>";
+      delivers.forEach(function (d, i) {
+        html += "<button type=\"button\" class=\"ow-btn ow-deliver\" data-ow-act=\"deliver\" data-ow-i=\"" + i + "\">" + esc(d.text.replace(/\.$/, "")) + "</button>";
+      });
+      return html + "</div>";
+    }
     html += "<p>" + esc((!OW.isOpen(show) && n.lockedInfo) ? n.lockedInfo : n.info) + "</p>";
     if (n.water) html += "<div class=\"ow-card-line\">Fresh water here: " + esc(n.water) + ".</div>";
     if (show === here) {
@@ -393,10 +434,13 @@
         html += "<div class=\"ow-card-line ow-known-title\">Known places</div>";
         opts.direct.forEach(function (d, i) { html += "<button type=\"button\" class=\"ow-btn ow-direct\" data-ow-act=\"direct\" data-ow-i=\"" + i + "\">" + esc(d.text) + "</button>"; });
       }
-      (opts.deliver || []).forEach(function (d, i) { html += "<button type=\"button\" class=\"ow-btn ow-deliver\" data-ow-act=\"deliver\" data-ow-i=\"" + i + "\">" + esc(d.text.replace(/\.$/, "")) + "</button>"; });
       if (opts.camp) html += "<div class=\"ow-card-line\">Make camp here to sleep, rest, eat or drill.</div><button type=\"button\" class=\"ow-btn\" data-ow-act=\"camp\">Make camp</button>";
       if (opts.dawn) html += "<button type=\"button\" class=\"ow-btn\" data-ow-act=\"dawn\">" + esc(opts.dawn.text.replace(/^Make camp and /, "").replace(/\.\s*(\[~?)/, " $1").replace(/^s/, "S")) + "</button>";
     } else {
+      var remoteContracts = tileContractCount(statsNow(), show);
+      if (remoteContracts > 0) {
+        html += "<div class=\"ow-card-pending\">Active here: <b>" + remoteContracts + " contract" + (remoteContracts === 1 ? "" : "s") + "</b>.</div>";
+      }
       if (!OW.isOpen(show)) {
         html += "<div class=\"ow-card-warn\">" + esc(n.lockedText || ("The way to " + n.name + " is not open to you yet.")) + "</div>";
         return html + "</div>";
@@ -437,7 +481,8 @@
   }
 
   function controls() {
-    return "<div class=\"ow-ctl\"><button type=\"button\" data-ow-act=\"zoomin\" title=\"Zoom in\" aria-label=\"Zoom in\">+</button><button type=\"button\" data-ow-act=\"zoomout\" title=\"Zoom out\" aria-label=\"Zoom out\">&minus;</button>" +
+    return "<div class=\"ow-ctl\"><button type=\"button\" data-ow-act=\"expand\" aria-pressed=\"" + expanded + "\" title=\"" + (expanded ? "Return map to story frame (Esc)" : "Expand map to full width") + "\" aria-label=\"" + (expanded ? "Collapse map" : "Expand map") + "\">" + (expanded ? "&#x2921;" : "&#x2922;") + "</button>" +
+      "<button type=\"button\" data-ow-act=\"zoomin\" title=\"Zoom in\" aria-label=\"Zoom in\">+</button><button type=\"button\" data-ow-act=\"zoomout\" title=\"Zoom out\" aria-label=\"Zoom out\">&minus;</button>" +
       "<button type=\"button\" data-ow-act=\"rotate\" title=\"Turn the map a quarter turn\" aria-label=\"Turn the map\">&#8635;</button><button type=\"button\" data-ow-act=\"center\" title=\"Back to you (M)\" aria-label=\"Centre on you\">Me</button><button type=\"button\" data-ow-act=\"fit\" title=\"Show the whole map\" aria-label=\"Show the whole map\">All</button>" +
       "<button type=\"button\" data-ow-act=\"terrain\" aria-pressed=\"" + terrainOn + "\" title=\"Show or hide the drawn terrain and the parchment texture, for a plainer, lighter map\" aria-label=\"Art\">Art</button>" +
       "<button type=\"button\" data-ow-act=\"miles\" aria-pressed=\"" + milesOn + "\" title=\"Show or hide the mile labels along the roads\" aria-label=\"Miles\">Mi</button></div>";
@@ -489,6 +534,7 @@
     var el = document.getElementById(PANEL_ID);
     if (el && el.parentNode) el.parentNode.removeChild(el);
     document.body.classList.remove("owMapOn");
+    document.body.classList.remove("owMapExpanded");
     lastSig = "";
   }
 
@@ -497,7 +543,7 @@
     if (!opts) {
       remove();
       // Between two overworld pages the new form has not arrived yet for a moment: that is not leaving the map, so the animation stays off. Only ow_on turning false gives it back.
-      if (!truthy(s.ow_on)) { selected = null; selectedFeature = null; lastPos = null; view = null; quiet(false); }
+      if (!truthy(s.ow_on)) { selected = null; selectedFeature = null; cardTab = "place"; expanded = false; lastPos = null; view = null; quiet(false); }
       return;
     }
     var moved = s.ow_pos !== lastPos;
@@ -505,7 +551,7 @@
       // a move clears the selection; the view stays where the player had it (zoom and all) unless the new tile would be off the edge of it
       // an interrupted trip (a road event stopped it) keeps its goal picked, so continuing is one click
       var goal = String(s.ow_goal || "none");
-      selected = (goal !== "none" && goal !== s.ow_pos && OW.nodes[goal]) ? goal : null; selectedFeature = null; lastPos = s.ow_pos;
+      selected = (goal !== "none" && goal !== s.ow_pos && OW.nodes[goal]) ? goal : null; selectedFeature = null; cardTab = "place"; lastPos = s.ow_pos;
       var np = OW.nodes[s.ow_pos], bx0 = box();
       if (!view || !np || !bx0) view = null;
       else {
@@ -513,7 +559,8 @@
         if (mx < view.cx - view.w / 2 + 60 || mx > view.cx + view.w / 2 - 60 || my < view.cy - h0 / 2 + 60 || my > view.cy + h0 / 2 - 60) { view.cx = mx; view.cy = my; }
       }
     }
-    var sig = [s.ow_pos, selected, selectedFeature, opts.enter ? opts.enter.text : "", (opts.direct || []).map(function (d) { return d.text; }).join("|"), (opts.deliver || []).map(function (d) { return d.text; }).join("|"), num(s.minutes_since_meal), num(s.minutes_since_rest), rot, terrainOn, milesOn, num(s.ow_exposure_pct), truthy(s.has_trail_rations) ? 1 + num(s.spare_trail_rations) : 0, opts.camp ? "camp" : "", opts.dawn ? opts.dawn.text : "", Object.keys(OW.nodes).length].join("|");
+    if (!(opts.deliver && opts.deliver.length)) cardTab = "place";
+    var sig = [s.ow_pos, selected, selectedFeature, cardTab, expanded, opts.enter ? opts.enter.text : "", (opts.direct || []).map(function (d) { return d.text; }).join("|"), (opts.deliver || []).map(function (d) { return d.text; }).join("|"), num(s.minutes_since_meal), num(s.minutes_since_rest), rot, terrainOn, milesOn, num(s.ow_exposure_pct), truthy(s.has_trail_rations) ? 1 + num(s.spare_trail_rations) : 0, opts.camp ? "camp" : "", opts.dawn ? opts.dawn.text : "", Object.keys(OW.nodes).length, s.rds_stage, s.rds_to, s.sus_stage, s.wrs_stage, s.wrs_to, s.sts_stage, s.sts_to, s.crs1_on, s.crs2_on, s.crs3_on].join("|");
     var el = document.getElementById(PANEL_ID);
     if (el && sig === lastSig) return;
     if (sig !== lastSig) pressed = false; // a new page of options: the old press is over
@@ -527,7 +574,9 @@
       f.parentNode.insertBefore(el, f);
     }
     el.innerHTML = build(opts);
+    el.classList.toggle("ow-expanded", expanded);
     document.body.classList.add("owMapOn");
+    document.body.classList.toggle("owMapExpanded", expanded);
     lastSig = sig;
     if (!view) centerOnMe();
     applyView();
@@ -624,6 +673,9 @@
     else if (act === "direct") { var xi = Number(t.getAttribute("data-ow-i")); if (o && o.direct && o.direct[xi]) { quiet(false); press(o.direct[xi].radio); } }
     else if (act === "camp") { if (o && o.camp) { quiet(true); press(o.camp); } }
     else if (act === "deliver") { var di = Number(t.getAttribute("data-ow-i")); if (o && o.deliver && o.deliver[di]) { quiet(true); press(o.deliver[di].radio); } }
+    else if (act === "tab-place") { cardTab = "place"; scan(); }
+    else if (act === "tab-contracts") { cardTab = "contracts"; scan(); }
+    else if (act === "expand") { expanded = !expanded; scan(); applyView(); }
     else if (act === "dawn") { if (o && o.dawn) { quiet(true); press(o.dawn.radio); } }
     else if (act === "zoomin") zoomAt(1 / 1.4, 0.5, 0.5);
     else if (act === "zoomout") zoomAt(1.4, 0.5, 0.5);
@@ -649,6 +701,7 @@
     if ((ev.key === "Enter" || ev.key === " ") && !tileOf(ev.target) && featureOf(ev.target) && inPanel(ev.target)) {
       ev.preventDefault(); selectedFeature = featureOf(ev.target).getAttribute("data-ow-feature"); selected = null; scan(); return;
     }
+    if (ev.key === "Escape" && expanded && available()) { ev.preventDefault(); expanded = false; scan(); applyView(); return; }
     if ((ev.key === "m" || ev.key === "M") && available()) { ev.preventDefault(); toggle(); }
   });
   // Space is Travel while the map is up: pick a tile, tap Space. It runs in the capture phase so ui.js's own Space ("press the checked option, then Next") never sees the key; with no tile

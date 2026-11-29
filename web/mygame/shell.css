@@ -67,9 +67,11 @@ body[data-theme] .container::before {
 /* the story: the only thing that scrolls */
 body[data-theme] #main {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-  padding: 4px 22px 18px; font-size: 1.18em; line-height: 1.6;
+  padding: 10px 22px 18px; font-size: 1.18em; line-height: 1.6;
   scrollbar-width: thin; scrollbar-color: var(--pg-bar) transparent;
 }
+body[data-theme] #main #text > :first-child,
+body[data-theme] #main #text > [style*="display: none"]:first-child + * { margin-top: 0; }
 body[data-theme] #advertisement, body[data-theme] #mobileLinks { flex: none; }
 
 /* the game's own title sits cleanly in the header bar; its buttons live on the rail now (shell.js mirrors them) */
@@ -227,15 +229,10 @@ body[data-theme] .next:active { filter: brightness(0.92); }
   }
 }
 
-/* ---------------------------------------------------------------- the header docked to the top of the story (2026-10-02)
-   It was a banner with the text cut off right at its edge, which read as text sliding under a floating banner. Now it is the head of the page: a hairline under it,
-   and the text fades out as it nears it. */
-body[data-theme] #header { position: relative; z-index: 2; padding: 0 22px 12px; }
-body[data-theme] #header::after {
-  content: ""; position: absolute; left: 22px; right: 22px; bottom: 0; height: 1px;
-  background: linear-gradient(90deg, var(--pg-bar), transparent 85%);
-}
-body[data-theme] #main { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22px); mask-image: linear-gradient(to bottom, transparent 0, #000 22px); }
+/* ---------------------------------------------------------------- the header docked to the top of the story
+   The text fades out cleanly as it scrolls up toward the bordered header bar. */
+body[data-theme] #header { position: relative; z-index: 2; padding: 0 22px 2px; }
+body[data-theme] #main { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10px); mask-image: linear-gradient(to bottom, transparent 0, #000 10px); }
 
 /* ---------------------------------------------------------------- the dialogs: the same bronze frame, and brass small-caps titles */
 #inventory, #lorebook, #trade, #ampSLModal, #ttsSettingsModal {

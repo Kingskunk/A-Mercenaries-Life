@@ -16,6 +16,10 @@
 
 /* the plain list and the Next button under it are put away while the map is up (Travel presses the real option itself); the toggle brings them back */
 body.owMapOn #main form, body.owMapOn #main > button.next { display: none; }
+/* Widen the bronze story frame on desktop while the overworld map is active so the tabbed side card gets generous room without shrinking the parchment map; keep narrative prose above the map at a comfortable line measure. */
+body[data-theme].owMapOn .container { max-width: 1380px; }
+body[data-theme].owMapOn #main #text { max-width: 68ch; }
+body[data-theme].owMapExpanded .container { z-index: 1050; }
 
 #overworldMap {
   margin: 0.9em 0 0.4em; padding: 0.8em; border: 1px solid var(--ch-line-hi); border-radius: 6px;
@@ -163,6 +167,7 @@ body.owMapOn #main form, body.owMapOn #main > button.next { display: none; }
 #overworldMap .ow-edge-blocked { stroke-dasharray: 2 11; opacity: 0.35; }
 #overworldMap .ow-edge-locked { stroke-dasharray: 2 11; opacity: 0.35; }
 #overworldMap .ow-node.ow-locked { opacity: 0.58; }
+#overworldMap .ow-quest-pin polygon { fill: var(--ch-brass); stroke: #f6ead6; stroke-width: 2; }
 #overworldMap .ow-miles { fill: var(--ow-ink-mile, var(--ch-dim)); font: 600 13px var(--ch-font-ui); paint-order: stroke; stroke: var(--ch-bg); stroke-width: 3px; }
 #overworldMap .ow-node { cursor: pointer; outline: none; }
 #overworldMap .ow-dot { stroke: var(--ch-bg-deep); stroke-width: 3; }
@@ -181,9 +186,39 @@ body.owMapOn #main form, body.owMapOn #main > button.next { display: none; }
 #overworldMap .ow-k-forest .ow-dot { fill: var(--ow-forest); }
 
 /* the card beside it */
-#overworldMap .ow-card { flex: 0 1 17rem; min-width: 14rem; background: var(--ch-card); border: 1px solid var(--ch-line); border-radius: 4px; padding: 0.8em 0.9em; display: flex; flex-direction: column; gap: 0.4em; }
+#overworldMap .ow-card { flex: 0 0 clamp(17rem, 30%, 22.5rem); min-width: 15.5rem; max-height: min(32rem, 70vh); overflow-y: auto; scrollbar-width: thin; background: var(--ch-card); border: 1px solid var(--ch-line); border-radius: 4px; padding: 0.8em 0.9em; display: flex; flex-direction: column; gap: 0.4em; }
+
+/* full-viewport expanded mode (toggled by the corner Expand button; Escape closes) */
+#overworldMap.ow-expanded {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  bottom: 18px;
+  left: calc(var(--rail-w, 92px) + 8px);
+  z-index: 1200;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 44px rgba(0, 0, 0, 0.72);
+}
+#overworldMap.ow-expanded .ow-main { flex: 1 1 auto; min-height: 0; flex-wrap: nowrap; }
+#overworldMap.ow-expanded .ow-mapbox { height: auto; max-height: none; flex: 1 1 auto; }
+#overworldMap.ow-expanded .ow-card { flex: 0 0 24rem; max-height: none; height: 100%; }
+@media (max-width: 900px) {
+  #overworldMap .ow-card { flex: 1 1 100%; max-height: 22rem; }
+  #overworldMap.ow-expanded { left: 10px; right: 10px; }
+  #overworldMap.ow-expanded .ow-main { flex-wrap: wrap; }
+  #overworldMap.ow-expanded .ow-mapbox { min-height: 48vh; }
+  #overworldMap.ow-expanded .ow-card { flex: 1 1 100%; height: auto; max-height: 36vh; }
+}
 #overworldMap .ow-card-head { display: flex; align-items: center; gap: 0.5em; font: 600 16px var(--ch-font-head); color: var(--ch-brass); letter-spacing: 0.04em; }
 #overworldMap .ow-card-sub { color: var(--ch-dim); font-size: 0.85em; }
+#overworldMap .ow-tabs { display: flex; gap: 0.35em; margin-top: 0.25em; padding-bottom: 0.45em; border-bottom: 1px solid var(--ch-line); }
+#overworldMap .ow-tab { flex: 1; padding: 0.32em 0.55em; border: 1px solid var(--ch-line); border-radius: 4px; background: transparent; color: var(--ch-dim); font-size: 0.88em; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 0.35em; }
+#overworldMap .ow-tab:hover { border-color: var(--ch-brass); color: var(--ch-text); }
+#overworldMap .ow-tab.active { background: var(--ch-hover); border-color: var(--ch-brass); color: var(--ch-brass); }
+#overworldMap .ow-tab-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.35em; padding: 0.05em 0.38em; border-radius: 999px; background: var(--ch-brass); color: var(--ch-bg-deep); font-size: 0.82em; font-weight: 700; line-height: 1.25; }
+#overworldMap .ow-card-pending { padding: 0.35em 0.55em; border-left: 2px solid var(--ch-brass); background: rgba(196, 154, 72, 0.08); color: var(--ch-brass); font-size: 0.9em; border-radius: 2px; }
 #overworldMap .ow-card p { margin: 0.2em 0; }
 #overworldMap .ow-card-line { color: var(--ch-text); }
 #overworldMap .ow-known-title { margin-top: 0.45em; color: var(--ch-dim); font-size: 0.9em; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
@@ -193,6 +228,7 @@ body.owMapOn #main form, body.owMapOn #main > button.next { display: none; }
 #overworldMap .ow-go { background: var(--pg-next-bg, var(--ch-crimson)); color: var(--pg-next-text, #f6ead6); border-color: var(--ch-crimson-hi); font-weight: 600; }
 #overworldMap .ow-go:hover { background: var(--pg-next-hover, var(--ch-crimson-hi)); }
 #overworldMap .ow-direct { margin-top: 0.1em; text-align: left; }
+#overworldMap .ow-deliver { margin-top: 0.15em; text-align: left; border-left: 3px solid var(--ch-brass); }
 
 /* legend and the plain-list toggle */
 #overworldMap .ow-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em 1.1em; margin-top: 0.6em; color: var(--ch-dim); font-size: 0.85em; }
