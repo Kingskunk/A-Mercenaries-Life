@@ -936,6 +936,21 @@
 *set dg_ss_why ""
 *set dg_ss_tag ""
 *set dg_ss_word "Spell"
+*comment LASTING SPELLS (2026-11-29): a spell already running (cast from the sidebar spellbook, or by an earlier option inside its duration) is cost "active": the option shows, costs nothing and
+*comment needs no casting time, and the caller still adds the time the USE takes. It is checked before "known", because a spell that is on you works even after the book is put away.
+*comment A new lasting spell is one more line here, a timer in startup_parts/28 and calendar.txt, and its duration in dg_spell_cast below.
+*temp dss_active false
+*if ((dss_spell = "detect_magic") and (detect_magic_minutes_left > 0))
+  *set dss_active true
+*if ((dss_spell = "speak_with_animals") and (speak_with_animals_minutes_left > 0))
+  *set dss_active true
+*if (dss_active)
+  *set dg_ss_can true
+  *set dg_ss_cost "active"
+  *set dg_ss_tag (dss_name & ", already on you")
+  *if (dss_mins > 0)
+    *set dg_ss_tag (((dg_ss_tag & ", ~") & dss_mins) & " min")
+  *return
 *temp dss_known {("known_" & dss_spell)}
 *temp dss_scroll false
 *if (not(dss_kind = "cantrip"))
@@ -1002,6 +1017,16 @@
     *if (dg_ss_cost = "scroll")
       *temp dsc_item ("scroll_" & dsc_spell)
       *gosub_scene equipment spend_consumable dsc_item
+    *comment A lasting spell paid for here runs for its duration (startup_parts/28, LASTING SPELLS), so a second use inside it is free. Ten minutes from the end of the casting: a ritual's ten
+    *comment extra minutes come first (the caller adds them with the use), so its timer starts ten minutes higher. Detect Magic takes the concentration (explore_concentration_begin).
+    *temp dsc_mins 10
+    *if (dg_ss_cost = "ritual")
+      *set dsc_mins 20
+    *if ((dsc_spell = "detect_magic") and (not(dg_ss_cost = "active")))
+      *gosub explore_concentration_begin "detect_magic"
+      *set detect_magic_minutes_left dsc_mins
+    *if ((dsc_spell = "speak_with_animals") and (not(dg_ss_cost = "active")))
+      *set speak_with_animals_minutes_left dsc_mins
     *set dg_ss_paid_spell dsc_spell
     *set dg_ss_snap_can dg_ss_can
     *set dg_ss_snap_cost dg_ss_cost
@@ -1010,6 +1035,21 @@
     *set dg_ss_snap_word dg_ss_word
     *set dg_ss_locked true
     *set locked_dg_ss_page_id page_id
+*return
+
+*comment CONCENTRATION OUTSIDE A FIGHT (2026-11-29): Guidance and Detect Magic are concentration spells, so starting one ends the other, as 5e has it. *gosub_scene dungeon explore_concentration_begin
+*comment "<spell id>" before a cast sets its own timer; concentration_ended_name says what it ended ("" if nothing), for the caller's one-line answer. A new concentration spell cast outside a fight is one
+*comment more block here. A fight keeps its own concentration (combat_player_concentrating) and leaves these alone: Guidance waits out a fight unused, and Detect Magic is not cast in one.
+*label explore_concentration_begin
+*params ecb_spell
+*set concentration_ended_name ""
+*if ((not(ecb_spell = "guidance")) and (guidance_active))
+  *set guidance_active false
+  *set guidance_minutes_left 0
+  *set concentration_ended_name "Guidance"
+*if ((not(ecb_spell = "detect_magic")) and (detect_magic_minutes_left > 0))
+  *set detect_magic_minutes_left 0
+  *set concentration_ended_name "Detect Magic"
 *return
 
 *comment Speaking with a beast and Detect Magic keep their old labels and outputs (dg_swa_can / dg_swa_cost / dg_swa_why, dg_dm_can / dg_dm_cost / dg_dm_why) and add dg_swa_tag and dg_dm_tag, so every place that already calls them works as before; both now go through dg_spell_source.

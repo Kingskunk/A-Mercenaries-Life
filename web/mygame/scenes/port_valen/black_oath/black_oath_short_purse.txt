@@ -660,25 +660,18 @@ He taps his quill on the desk, his eyes mocking. "So unless you're carrying twen
 
 *temp orren_cha_hint ""
 *temp orren_int_hint ""
-*temp orren_thaum_hint ""
 *if (show_stat_hints)
   *set orren_cha_hint " [CHA DC 12]"
   *set orren_int_hint " [INT DC 12]"
-  *set orren_thaum_hint " [Thaumaturgy: Advantage, CHA DC 12]"
 
 *choice
-  *if (known_thaumaturgy)
-    # [Thaumaturgy] Magnify your voice with booming authority.${orren_thaum_hint}
-      *set advantage true
-      *gosub_scene dice_engine roll_skill_check 12 "intimidation" "" "" "" "" ""
-      *if (check_success)
-        *goto orren_confront_thaum_success
-      *else
-        *goto orren_confront_force_fail
-
   # Demand the twenty-four coppers back under Mara Vey's authority.${orren_cha_hint}
+    *comment Thaumaturgy cast ahead from the sidebar (2026-11-29) gives this demand advantage (dice_engine.txt apply_cast_ahead_boons), and roll_boon_used sends a success to the booming-voice
+    *comment page. This replaced a separate Thaumaturgy option.
     *gosub_scene dice_engine roll_skill_check 12 "intimidation" "" "" "" "" ""
-    *if (check_success)
+    *if ((check_success) and (roll_boon_used = "thaumaturgy"))
+      *goto orren_confront_thaum_success
+    *elseif (check_success)
       *goto orren_confront_force_success
     *else
       *goto orren_confront_force_fail

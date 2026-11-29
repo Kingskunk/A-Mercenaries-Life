@@ -24,6 +24,29 @@
 *comment (10 survives a short walk, 60 an hour); nothing else reads the number.
 *create guidance_minutes_left 0
 *create guidance_duration_minutes 1
+*comment CAST-AHEAD BOONS (2026-11-29, the user: give the player Guidance's agency for every spell whose whole effect is "your next check of this kind is better", instead of a scene option per spell).
+*comment A boon is cast from the sidebar spellbook (choicescript_stats.txt codex_cast_now_<id>), waits on a minutes timer the clock counts down (calendar.txt advance_time), and the next matching ability check
+*comment outside a fight uses it up (dice_engine.txt apply_cast_ahead_boons). Guidance (+1d4, any check) and Heroic Inspiration (advantage, any check) came first and keep their own variables above.
+*comment Thaumaturgy (BG3's rule, the user's house-rule source): advantage on the next Intimidation or Performance check within its minute. It is a cantrip, so it is free and takes no time.
+*comment Like Heroic Inspiration, a roll that already has advantage leaves it in place. TO ADD A BOON: a *create here, a cast label in choicescript_stats.txt, one block in apply_cast_ahead_boons,
+*comment one countdown in calendar.txt, an entry in spellbook.js CASTABLE_OUT_OF_COMBAT and a chip in index.html (the "Active spells" row).
+*create thaumaturgy_minutes_left 0
+*create thaumaturgy_duration_minutes 1
+*comment roll_boon_used: which cast-ahead boon gave the last roll its advantage ("thaumaturgy", "heroic_inspiration"), or "". Set by every roll and kept across a replay (locked_boon_used), so a scene may
+*comment add one line of flavour after a check (*if (roll_boon_used = "thaumaturgy") ... your voice booms) without offering a separate spell option. Nothing requires a scene to read it.
+*create roll_boon_used ""
+*comment boon_will_apply: the answer of dice_engine.txt boon_preview (will this boon help the coming roll?), read by a scene before it describes the action.
+*create boon_will_apply false
+*comment LASTING SPELLS (2026-11-29): a spell with a duration that a scene's own option can use while it runs. Cast from the sidebar (or paid for by a scene's option, dungeon.txt dg_spell_cast), it sets
+*comment <id>_minutes_left and the clock counts it down. While it runs, dungeon.txt dg_spell_source reports the spell as cost "active": the scene's option shows, costs nothing and takes no casting time.
+*comment Detect Magic is a concentration spell, as Guidance is: starting one ends the other (choicescript_stats.txt explore_concentration_begin).
+*create detect_magic_minutes_left 0
+*create speak_with_animals_minutes_left 0
+*comment What a new concentration cast just ended ("Detect Magic"), for the sidebar's one-line answer.
+*create concentration_ended_name ""
+*comment Which lasting spell the sidebar is casting (choicescript_stats.txt codex_cast_lasting, shared by codex_cast_now_detect_magic and codex_cast_now_speak_with_animals).
+*create lasting_cast_id ""
+*create lasting_cast_name ""
 *comment HEROIC INSPIRATION (2026-10-29, the user's design): a pool of 0 to 4 points for every class, earned only by a heroic or right choice that has no reward of its own (a house rule: 5e caps it at 1, this is a
 *comment solo game for a disadvantaged player). The sidebar's Use button arms it (choicescript_stats.txt codex_heroic_arm) with no cost and no timer; the next DC check outside a fight that would NOT already roll with
 *comment advantage takes the point and rolls with advantage (dice_engine.txt roll_d20_check), cancelling a disadvantage first. A check that already has advantage leaves it armed and keeps the point. A fight never uses it
@@ -75,5 +98,5 @@
 *create skill_lookup_ability ""
 *create skill_lookup_display ""
 *create save_vs "none"
-*comment guidance_hold (2026-10-21): true from just before an advance_time that is part of the checked action until the next d20 roll, so a Guidance cast ahead from the sidebar (one minute) is not spent by the action's own time. calendar.txt advance_time skips its Guidance countdown while it is set; dice_engine.txt roll_d20_check clears it.
-*create guidance_hold false
+*comment boon_hold (2026-10-21 as guidance_hold, renamed 2026-11-29 when Thaumaturgy joined): true from just before an advance_time that is part of the checked action until the next d20 roll, so a boon cast ahead from the sidebar (Guidance, Thaumaturgy: one minute) is not spent by the action's own time. calendar.txt advance_time skips the boon countdowns while it is set; dice_engine.txt roll_d20_check clears it.
+*create boon_hold false

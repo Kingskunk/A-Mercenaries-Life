@@ -1,0 +1,62 @@
+{
+  "note": "Writ & Summons Service: turn in a served receipt-verified writ on Hartwell's map card for fee + 3c bonus and Insignia credit (refresh-safe).",
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_on": true,
+    "ow_pos": "ht",
+    "campaign_day": 3,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "time_period": "Morning",
+    "day_of_week": "Marketday",
+    "has_hall_insignia": true,
+    "hall_gault_registered": true,
+    "hall_insignia_rank_gault": "listed",
+    "copper_bits": 10,
+    "silver_marks": 0,
+    "gold_crowns": 0,
+    "wr_served_count": 0,
+    "wrs_stage": "ready",
+    "wrs_origin": "ht",
+    "wrs_origin_name": "Hartwell",
+    "wrs_to": "bm",
+    "wrs_to_name": "Broadmead",
+    "wrs_kind": "debt",
+    "wrs_kind_title": "Debt Demand",
+    "wrs_kind_phrase": "a sealed debt demand",
+    "wrs_venue": "cottage",
+    "wrs_comp": "receipt",
+    "wrs_who": "Maren Holt",
+    "wrs_trade": "weaver",
+    "wrs_fee": 14,
+    "wrs_fee_text": "1 Silver Mark, 4 Copper Bits",
+    "wrs_bribe": 7,
+    "wrs_bribe_text": "7 Copper Bits",
+    "wrs_bonus": 3,
+    "wrs_outcome": "receipt",
+    "wrs_until": 6,
+    "wrs_seed": 42,
+    "wrs_gov": "gault"
+  },
+  "steps": [
+    { "pick": "Turn in writ (Debt Demand for Maren Holt)" }
+  ],
+  "watch": ["wrs_stage", "wr_served_count", "copper_bits", "silver_marks"],
+  "expect": {
+    "vars": {
+      "wrs_stage": "none",
+      "wr_served_count": 1
+    },
+    "text": [
+      "Paid: 1 Silver Mark, 7 Copper Bits."
+    ]
+  }
+}

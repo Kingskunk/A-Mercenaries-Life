@@ -147,6 +147,23 @@
       active: function (s) { return s.sus_stage === "active" && Number(s.campaign_day) <= Number(s.sus_until); }
     },
     {
+      // Writ & summons service (port_valen/radiant/hall_writ.txt): one active writ ("active" at target settlement, "ready" to turn in at issuing settlement).
+      id: "hall_writ",
+      title: function (s) { return "Writ: " + (s.wrs_kind_title || "Service") + " (" + (s.wrs_who || "") + ")"; },
+      giver: function (s) { return (s.wrs_origin_name || "Local") + " Notice Board"; },
+      place: function (s) {
+        var left = Number(s.wrs_until) - Number(s.campaign_day) + 1;
+        var days = left === 1 ? "last day" : left + " days left";
+        if (s.wrs_stage === "ready") return s.wrs_origin_name + " · turn in · " + days;
+        return s.wrs_to_name + " · " + days;
+      },
+      goal: function (s) {
+        if (s.wrs_stage === "ready") return "Return the countersigned slip to " + s.wrs_origin_name + " from the map card.";
+        return "Serve " + (s.wrs_kind_phrase || "the sealed writ") + " on " + s.wrs_who + " (" + s.wrs_trade + ") in " + s.wrs_to_name + ", then bring the return slip back to " + s.wrs_origin_name + ".";
+      },
+      active: function (s) { return (s.wrs_stage === "active" || s.wrs_stage === "ready") && Number(s.campaign_day) <= Number(s.wrs_until); }
+    },
+    {
       // Ambrose's Deep-Wood Order (port_valen/port_valen_middle_ward.txt, 2026-10-19): shadefern and acorn truffle from the Old Grove, brought in at one time. Not a Hall job. Every delivered order counts toward level progress (the user), and a seasonal repeat is gone when its season ends.
       id: "ambrose_order", title: "Ambrose's Deep-Wood Order",
       giver: "Master Ambrose, the Still-Room in Herb-Pounder Close",

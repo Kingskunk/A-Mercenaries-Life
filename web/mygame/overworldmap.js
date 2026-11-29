@@ -83,7 +83,7 @@
       if (/^Travel to the tile you picked/.test(text)) travel = radio;
       else if (/^Make camp/.test(text)) camp = radio;
       else if (/^(Enter\b|Go (in|into|back)\b)/.test(text)) enter = { radio: radio, text: text };
-      else if (/^(Deliver |Road contract: |Turn in road contract )/.test(text)) deliver.push({ radio: radio, text: text });   // courier deliveries and road-job actions/turn-ins on this tile
+      else if (/^(Deliver |Road contract: |Turn in road contract |Serve writ: |Turn in writ )/.test(text)) deliver.push({ radio: radio, text: text });   // courier deliveries, road-job and writ actions/turn-ins on this tile
       else direct.push({ radio: radio, text: text });
     }
     return travel ? { travel: travel, enter: enter, direct: direct, camp: camp, dawn: dawn, deliver: deliver } : null;

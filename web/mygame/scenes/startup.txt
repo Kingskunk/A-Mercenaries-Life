@@ -1516,6 +1516,59 @@
 *create sus_until 0
 *create sus_seed 0
 *create sus_gov "scales"
+*comment Writ & Summons Service (port_valen/radiant/hall_writ.txt): wrp_* hold the board's daily writ posting, wrs_* hold the player's one active writ ("none", "active", "ready"), wr_* hold bookkeeping and career counters.
+*create wr_p_day 0
+*create wr_taken_log "|"
+*create wr_take_locked false
+*create locked_wr_take_page_id 0
+*create wr_dgov "scales"
+*create wr_credit_line ""
+*create wr_served_count 0
+*create wr_bribes_taken 0
+*create wrp_on false
+*create wrp_taken false
+*create wrp_open false
+*create wrp_full false
+*create wrp_key ""
+*create wrp_origin ""
+*create wrp_origin_name ""
+*create wrp_to ""
+*create wrp_to_name ""
+*create wrp_kind "debt"
+*create wrp_kind_title ""
+*create wrp_kind_phrase ""
+*create wrp_venue "taproom"
+*create wrp_comp "stall"
+*create wrp_who ""
+*create wrp_trade ""
+*create wrp_fee 0
+*create wrp_fee_text ""
+*create wrp_bribe 0
+*create wrp_bribe_text ""
+*create wrp_term 5
+*create wrp_seed 0
+*create wrp_no 0
+*create wrs_stage "none"
+*create wrs_origin ""
+*create wrs_origin_name ""
+*create wrs_to ""
+*create wrs_to_name ""
+*create wrs_kind "debt"
+*create wrs_kind_title ""
+*create wrs_kind_phrase ""
+*create wrs_venue "taproom"
+*create wrs_comp "stall"
+*create wrs_who ""
+*create wrs_trade ""
+*create wrs_fee 0
+*create wrs_fee_text ""
+*create wrs_bribe 0
+*create wrs_bribe_text ""
+*create wrs_bonus 0
+*create wrs_outcome ""
+*create wrs_until 0
+*create wrs_seed 0
+*create wrs_gov "scales"
 *create rj_done_block 0
 *comment Vermin in the House (radiant/hall_pests.txt): rj_pest_stage is "none", "active" or "done"; where, house and creature are picked from the five-day block by rj_pest_select.
 *comment rj_has_job: a signed job is open (set by radiant_hub.txt rh_check). rh_from: where the player pressed "Your posting", "road" (Trunk Road) or "avenue" (Patrician Avenue).
@@ -2815,6 +2868,29 @@
 *comment (10 survives a short walk, 60 an hour); nothing else reads the number.
 *create guidance_minutes_left 0
 *create guidance_duration_minutes 1
+*comment CAST-AHEAD BOONS (2026-11-29, the user: give the player Guidance's agency for every spell whose whole effect is "your next check of this kind is better", instead of a scene option per spell).
+*comment A boon is cast from the sidebar spellbook (choicescript_stats.txt codex_cast_now_<id>), waits on a minutes timer the clock counts down (calendar.txt advance_time), and the next matching ability check
+*comment outside a fight uses it up (dice_engine.txt apply_cast_ahead_boons). Guidance (+1d4, any check) and Heroic Inspiration (advantage, any check) came first and keep their own variables above.
+*comment Thaumaturgy (BG3's rule, the user's house-rule source): advantage on the next Intimidation or Performance check within its minute. It is a cantrip, so it is free and takes no time.
+*comment Like Heroic Inspiration, a roll that already has advantage leaves it in place. TO ADD A BOON: a *create here, a cast label in choicescript_stats.txt, one block in apply_cast_ahead_boons,
+*comment one countdown in calendar.txt, an entry in spellbook.js CASTABLE_OUT_OF_COMBAT and a chip in index.html (the "Active spells" row).
+*create thaumaturgy_minutes_left 0
+*create thaumaturgy_duration_minutes 1
+*comment roll_boon_used: which cast-ahead boon gave the last roll its advantage ("thaumaturgy", "heroic_inspiration"), or "". Set by every roll and kept across a replay (locked_boon_used), so a scene may
+*comment add one line of flavour after a check (*if (roll_boon_used = "thaumaturgy") ... your voice booms) without offering a separate spell option. Nothing requires a scene to read it.
+*create roll_boon_used ""
+*comment boon_will_apply: the answer of dice_engine.txt boon_preview (will this boon help the coming roll?), read by a scene before it describes the action.
+*create boon_will_apply false
+*comment LASTING SPELLS (2026-11-29): a spell with a duration that a scene's own option can use while it runs. Cast from the sidebar (or paid for by a scene's option, dungeon.txt dg_spell_cast), it sets
+*comment <id>_minutes_left and the clock counts it down. While it runs, dungeon.txt dg_spell_source reports the spell as cost "active": the scene's option shows, costs nothing and takes no casting time.
+*comment Detect Magic is a concentration spell, as Guidance is: starting one ends the other (choicescript_stats.txt explore_concentration_begin).
+*create detect_magic_minutes_left 0
+*create speak_with_animals_minutes_left 0
+*comment What a new concentration cast just ended ("Detect Magic"), for the sidebar's one-line answer.
+*create concentration_ended_name ""
+*comment Which lasting spell the sidebar is casting (choicescript_stats.txt codex_cast_lasting, shared by codex_cast_now_detect_magic and codex_cast_now_speak_with_animals).
+*create lasting_cast_id ""
+*create lasting_cast_name ""
 *comment HEROIC INSPIRATION (2026-10-29, the user's design): a pool of 0 to 4 points for every class, earned only by a heroic or right choice that has no reward of its own (a house rule: 5e caps it at 1, this is a
 *comment solo game for a disadvantaged player). The sidebar's Use button arms it (choicescript_stats.txt codex_heroic_arm) with no cost and no timer; the next DC check outside a fight that would NOT already roll with
 *comment advantage takes the point and rolls with advantage (dice_engine.txt roll_d20_check), cancelling a disadvantage first. A check that already has advantage leaves it armed and keeps the point. A fight never uses it
@@ -2866,8 +2942,8 @@
 *create skill_lookup_ability ""
 *create skill_lookup_display ""
 *create save_vs "none"
-*comment guidance_hold (2026-10-21): true from just before an advance_time that is part of the checked action until the next d20 roll, so a Guidance cast ahead from the sidebar (one minute) is not spent by the action's own time. calendar.txt advance_time skips its Guidance countdown while it is set; dice_engine.txt roll_d20_check clears it.
-*create guidance_hold false
+*comment boon_hold (2026-10-21 as guidance_hold, renamed 2026-11-29 when Thaumaturgy joined): true from just before an advance_time that is part of the checked action until the next d20 roll, so a boon cast ahead from the sidebar (Guidance, Thaumaturgy: one minute) is not spent by the action's own time. calendar.txt advance_time skips the boon countdowns while it is set; dice_engine.txt roll_d20_check clears it.
+*create boon_hold false
 *comment Temporary food, drink, and unique buffs.
 *create food_buff_active false
 *create food_buff_name "none"
@@ -2909,6 +2985,7 @@
 *create locked_page_id 0
 *create locked_guidance_roll 0
 *create locked_adv_label ""
+*create locked_boon_used ""
 *create roll_had_advantage false
 *comment True when the last d20 roll had disadvantage (set beside roll_had_advantage in roll_d20_check). Sneak Attack's ally
 *comment trigger reads it, because 5e denies that trigger on a roll made with disadvantage, even when advantage cancelled it.

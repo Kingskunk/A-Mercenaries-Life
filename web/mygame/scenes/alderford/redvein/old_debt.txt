@@ -126,9 +126,6 @@ Motioning Ilyra to hold by the outer archway, you circle low along the shadowed 
 
 *label rv_od_parley
 *set scenery_subplace "redvein_stone_lookout"
-*gosub_scene dungeon dg_spell_source "thaumaturgy" "Thaumaturgy" 0 "cantrip"
-*temp od_can_thaum dg_ss_can
-*temp od_word_thaum dg_ss_word
 
 You step openly into the orange firelight through the broken archway with Ilyra right on your right shoulder. All three men snap upright, weapons lifting fast.
 
@@ -141,9 +138,6 @@ Beside you, Ilyra does not even turn her head toward you. Her knuckles go white 
 *choice
   # Call out Soren's hired hands to rattle their nerve.@{show_stat_hints  [Intimidation DC 14]|}
     *goto rv_od_parley_intimidate
-  *if (od_can_thaum)
-    # [${od_word_thaum}: Thaumaturgy] Boom across the ruins to rattle his men.@{show_stat_hints  [Intimidation DC 14, Adv]|}
-      *goto rv_od_parley_thaum
   # Tell Soren to choke on it and fight beside Ilyra. [Lethal Combat]
     "Keep your silver, Soren," you tell him coldly. "We'll pry it off your dead body."
 
@@ -155,37 +149,30 @@ Beside you, Ilyra does not even turn her head toward you. Her knuckles go white 
 
 *label rv_od_parley_intimidate
 *set scenery_subplace "redvein_stone_lookout"
-You look straight past Soren at the wiry scout on the wall and the cutthroat by the doorway, voice level and cold. "Soren sold his last two partners to Karr's riders over this exact iron box. Think he's paying you two when the digging's done? Walk down that hill now, or bleed for a traitor."
+*comment Thaumaturgy cast ahead from the sidebar (2026-11-29) gives this check advantage (dice_engine.txt apply_cast_ahead_boons); boon_preview lets the page describe it first. This replaced a separate Thaumaturgy option.
+*gosub_scene dice_engine boon_preview "thaumaturgy"
+*temp od_thaum boon_will_apply
+*if (od_thaum)
+  With the cantrip ready on your tongue, you flare the campfire embers ten feet high and boom your voice off the cold stone walls: "Soren sold his last crew to Karr's riders! Drop your bows and run, or die beside him!"
+*else
+  You look straight past Soren at the wiry scout on the wall and the cutthroat by the doorway, voice level and cold. "Soren sold his last two partners to Karr's riders over this exact iron box. Think he's paying you two when the digging's done? Walk down that hill now, or bleed for a traitor."
 *gosub_scene dice_engine roll_skill_check 14 "intimidation" "" "" "" "" ""
 *if (check_success)
   *set rv_od_scout_down true
-  The wiry scout hesitates on the wall, glances once at Soren's tight jaw, and drops his bow down the outer slope. "Not dying on a cold rock for Soren," he mutters, vaulting off the wall and bolting into the dark!
+  *if (od_thaum)
+    Blinded by the sudden pillar of sparks and rattling voice, the wiry scout scrambles backwards off the stone wall and sprints down the dark hillside without looking back! Soren curses wildly and rushes forward with his remaining cutthroat!
+  *else
+    The wiry scout hesitates on the wall, glances once at Soren's tight jaw, and drops his bow down the outer slope. "Not dying on a cold rock for Soren," he mutters, vaulting off the wall and bolting into the dark!
 
-  Soren spits a furious curse and charges with his remaining cutthroat!
+    Soren spits a furious curse and charges with his remaining cutthroat!
   *set combat_enemy_advantage false
   *page_break Meet them in the firelight…
   *goto rv_od_ruin_fight
 *else
-  Soren barks a harsh laugh. "Nice try, drifter! Cut them both down!" All three surge forward together!
-  *set combat_enemy_advantage false
-  *page_break Hold your ground…
-  *goto rv_od_ruin_fight
-
-*label rv_od_parley_thaum
-*set scenery_subplace "redvein_stone_lookout"
-*gosub_scene dungeon dg_spell_source "thaumaturgy" "Thaumaturgy" 0 "cantrip"
-*gosub_scene dungeon dg_spell_cast "thaumaturgy"
-You flare the campfire embers ten feet high with the cantrip and boom your voice rolling off the cold stone walls: "Soren sold his last crew to Karr's riders! Drop your bows and run, or die beside him!"
-*set advantage true
-*gosub_scene dice_engine roll_skill_check 14 "intimidation" "" "" "" "" ""
-*if (check_success)
-  *set rv_od_scout_down true
-  Blinded by the sudden pillar of sparks and rattling voice, the wiry scout scrambles backwards off the stone wall and sprints down the dark hillside without looking back! Soren curses wildly and rushes forward with his remaining cutthroat!
-  *set combat_enemy_advantage false
-  *page_break Meet them in the firelight…
-  *goto rv_od_ruin_fight
-*else
-  "Magic tricks won't stop steel. Kill them!" Soren roars, lunging through the falling sparks with both hired men right behind him!
+  *if (od_thaum)
+    "Magic tricks won't stop steel. Kill them!" Soren roars, lunging through the falling sparks with both hired men right behind him!
+  *else
+    Soren barks a harsh laugh. "Nice try, drifter! Cut them both down!" All three surge forward together!
   *set combat_enemy_advantage false
   *page_break Hold your ground…
   *goto rv_od_ruin_fight

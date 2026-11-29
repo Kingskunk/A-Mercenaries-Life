@@ -424,14 +424,14 @@ You work along the frames. Each sheet is ruled like a form and headed with a pos
 *if (rj_up)
   *gosub_scene port_valen/radiant/hall_pests rj_pest_select
   *gosub_scene port_valen/radiant/hall_pests rj_pest_describe
-  [b]POSTING No. ${rj_no}[/b]
+  [b]POSTING No. ${rj_no} (Vermin Clearance)[/b]
   *line_break
   [i]Sealed: a household and the City. Work: vermin in the walls. Pay: 2 Silver Marks, paid at the door. Term: three days. Apply: ${rj_pest_place}, @{(rj_pest_where = "quarter") in the Patrician Quarter|in the Middle Ward}.[/i]
 
 *if (rj_hup)
   *gosub_scene port_valen/radiant/hall_haul rj_haul_select
   *gosub_scene port_valen/radiant/hall_haul rj_haul_describe
-  [b]POSTING No. ${rj_hno}[/b]
+  [b]POSTING No. ${rj_hno} (Hauling: House Move)[/b]
   *line_break
   [i]Sealed: a household and the City. Work: hauling, a house to be moved. Pay: a copper bit an hour, a little over for each piece delivered whole, and a meal. Term: two days. Apply: ${rj_haul_place}, in the Middle Ward.[/i]
 
@@ -439,7 +439,7 @@ You work along the frames. Each sheet is ruled like a form and headed with a pos
 *if (rj_wup)
   *gosub_scene port_valen/radiant/hall_watch rj_watch_select
   *gosub_scene port_valen/radiant/hall_watch rj_watch_describe
-  [b]POSTING No. ${rj_wno}[/b]
+  [b]POSTING No. ${rj_wno} (Night Watch)[/b]
   *line_break
   [i]Sealed: a Cargo Quay warehouse and the City. Work: night watch. Pay: a copper bit an hour, a little over for each stretch held clean. Term: one night, signed for two days. Apply: ${rj_watch_place}, the warehouse door, Harbor Quayside.[/i]
 
@@ -454,11 +454,11 @@ You work along the frames. Each sheet is ruled like a form and headed with a pos
     *set rj_pdist "on the Harbor Quayside"
   *if (rj_perf_venue <= 2)
     *set rj_pkind "a house of entertainment"
-  [b]POSTING No. ${rj_pno}[/b]
+  [b]POSTING No. ${rj_pno} (Evening Performance)[/b]
   *line_break
   [i]Sealed: ${rj_pkind} and the City. Work: music for an evening, three sets. Pay: a fee, and whatever the room gives. Term: one evening, signed for two days. Apply: ${rj_perf_place}, ${rj_pdist}.[/i]
 
-[b]POSTING No. 0211[/b]
+[b]POSTING No. 0211 (Standing Watch Patrol)[/b]
 *line_break
 [i]Sealed: the Port Watch and the City. Work: night patrol. Pay: by the week. Term: standing. Apply: the Watch yard.[/i]
 
@@ -466,11 +466,11 @@ You work along the frames. Each sheet is ruled like a form and headed with a pos
 *set es_start "pv"
 *gosub_scene port_valen/radiant/hall_escort es_set_line
 *if (day_of_week = es_ctx_dow)
-  [b]POSTING No. ${es_ctx_no}[/b]
+  [b]POSTING No. ${es_ctx_no} (Wagon Escort: ${es_ctx_dest_name})[/b]
   *line_break
   [i]${es_ctx_notice}[/i]
 *elseif (day_of_week = "Ironday")
-  [b]POSTING No. 0395[/b]
+  [b]POSTING No. 0395 (Night Watch: Seasoning Yard)[/b]
   *line_break
   [i]Sealed: a seasoning yard on the Iron Wharves and the City. Work: night watch. Pay: four Copper Bits per watch. Bring your own lantern. Term: standing. Apply: the yard gate.[/i]
 
@@ -479,6 +479,7 @@ You work along the frames. Each sheet is ruled like a form and headed with a pos
 *gosub_scene port_valen/radiant/hall_courier cr_board_print
 *gosub_scene port_valen/radiant/hall_road rd_board_print
 *gosub_scene port_valen/radiant/hall_supply su_board_print
+*gosub_scene port_valen/radiant/hall_writ wr_board_print
 
 Every posting names its seals, its pay, its term, and where to apply.
 
@@ -555,6 +556,15 @@ Every posting names its seals, its pay, its term, and where to apply.
   *if (sup_full)
     # Take the supply order (${sup_qty} ${sup_item_name}).
       *goto_scene port_valen/radiant/hall_supply su_full
+  *if ((wrp_open) and (has_hall_insignia))
+    # Press your insignia to the frame and take the writ (${wrp_kind_title} in ${wrp_to_name}).
+      *goto_scene port_valen/radiant/hall_writ wr_sign
+  *if ((wrp_open) and (not(has_hall_insignia)))
+    # Take the writ (${wrp_kind_title} in ${wrp_to_name}).
+      *goto pv_ch_roll_need
+  *if (wrp_full)
+    # Take the writ (${wrp_kind_title} in ${wrp_to_name}).
+      *goto_scene port_valen/radiant/hall_writ wr_full
   # Step back from the wall.
     *goto pv_ch_records_inside
 

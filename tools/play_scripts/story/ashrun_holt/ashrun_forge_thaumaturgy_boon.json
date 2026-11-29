@@ -1,0 +1,66 @@
+{
+  "_why": "CAST-AHEAD BOONS (2026-11-29): Thaumaturgy cast ahead before the Intimidation at Jory's cabin gives it advantage and the slammed-shutters text (the roll comes first here, so roll_boon_used picks the text). This replaced the separate Thaumaturgy option.",
+  "scene": "timbermouth/ashrun_holt/burnt_smithy",
+  "label": "ahf_notice_take",
+  "time": "Morning",
+  "weather": "Clear",
+  "day": "Ironday",
+  "rand": 18,
+  "stats": {
+    "ah_speaker_seen": true,
+    "has_hall_insignia": true,
+    "hall_jobs_scales": 0,
+    "ahf_stage": 0,
+    "ahf_ending": "",
+    "ahf_met_durgan": false,
+    "ahf_clue_torch": false,
+    "ahf_clue_tracks": false,
+    "ahf_clue_boot": false,
+    "ahf_lacedon_cleared": false,
+    "ahf_lacedon_looted": false,
+    "ahf_jory_charmed": false,
+    "ahf_jory_subdued": false,
+    "ahf_reward_claimed": false,
+    "ahf_finished": false,
+    "heroic_inspiration": 0
+  },
+  "steps": [
+    {
+      "pick": "Walk over to the burnt smithy now"
+    },
+    {
+      "pick": "Inspect the collapsed rafters and the ground behind the ruin"
+    },
+    {
+      "pick": "Sift the rear eaves and ground for how the fire started"
+    },
+    {
+      "pick": "Follow the prints downhill to the Ashrun bridge"
+    },
+    {
+      "pick": "Pick up the lost shoe and follow the blood trail to the cabins"
+    },
+    {
+      "set": {
+        "thaumaturgy_minutes_left": 1
+      },
+      "pick": "Step closer and tell him he walks to Durgan"
+    }
+  ],
+  "watch": [
+    "ahf_stage",
+    "ahf_ending",
+    "thaumaturgy_minutes_left",
+    "roll_boon_used"
+  ],
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "expect": {
+    "vars": {
+      "ahf_stage": 5,
+      "ahf_ending": "returned_peaceful",
+      "thaumaturgy_minutes_left": 0,
+      "roll_boon_used": "thaumaturgy"
+    }
+  }
+}

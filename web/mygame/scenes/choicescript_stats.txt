@@ -438,9 +438,83 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *if (guidance_active)
   *set spell_cast_toast "Guidance is already on you. Your next ability check gets +1d4."
   *finish
+*comment Guidance is a concentration spell: casting it ends a Detect Magic that is running (dungeon.txt explore_concentration_begin).
+*gosub_scene dungeon explore_concentration_begin "guidance"
 *set guidance_active true
 *set guidance_minutes_left guidance_duration_minutes
 *set spell_cast_toast "Guidance: your next ability check gets +1d4, if it comes within ${guidance_duration_minutes} minute(s)."
+*if (not(concentration_ended_name = ""))
+  *set spell_cast_toast "${spell_cast_toast} ${concentration_ended_name} ends."
+*finish
+
+*comment Thaumaturgy (2026-11-29): a cast-ahead boon like Guidance (startup_parts/28, CAST-AHEAD BOONS). The next Intimidation or Performance check within its minute rolls with advantage
+*comment (dice_engine.txt apply_cast_ahead_boons). A cantrip: free, no time. dg_spell_source decides whether this character can cast it (known, a racial knack, armor that blocks spells).
+*label codex_cast_now_thaumaturgy
+*if (combat_engaged)
+  *set spell_cast_toast "You cannot work a spell like this in the middle of a fight."
+  *finish
+*gosub_scene dungeon dg_spell_source "thaumaturgy" "Thaumaturgy" 0 "cantrip"
+*if (not(dg_ss_can))
+  *set spell_cast_toast "You do not know Thaumaturgy."
+  *if (spells_blocked)
+    *set spell_cast_toast spells_blocked_why
+  *finish
+*if (thaumaturgy_minutes_left > 0)
+  *set spell_cast_toast "Thaumaturgy is already on you. Your next Intimidation or Performance check has advantage."
+  *finish
+*set thaumaturgy_minutes_left thaumaturgy_duration_minutes
+*set spell_cast_toast "Thaumaturgy: your next Intimidation or Performance check has advantage, if it comes within ${thaumaturgy_duration_minutes} minute(s)."
+*finish
+
+*comment LASTING SPELLS from the sidebar (2026-11-29): Detect Magic and Speak with Animals run for ten minutes, and while they run a scene's own option for them is free (dungeon.txt dg_spell_source,
+*comment cost "active"). The sidebar casts with a spell slot, never as a ritual: a ritual takes ten minutes, and a wizard who wants it free takes the scene's ritual option. Only a spell the character
+*comment knows today (carried, for a class that prepares); scrolls are read from the pack, not from here. Fixed-value sets plus one slot spent: the dossier's cast runs once and the page underneath
+*comment only replays its own text.
+*label codex_cast_now_detect_magic
+*set lasting_cast_id "detect_magic"
+*set lasting_cast_name "Detect Magic"
+*goto codex_cast_lasting
+
+*label codex_cast_now_speak_with_animals
+*set lasting_cast_id "speak_with_animals"
+*set lasting_cast_name "Speak with Animals"
+*goto codex_cast_lasting
+
+*label codex_cast_lasting
+*if (combat_engaged)
+  *set spell_cast_toast "You cannot work a spell like this in the middle of a fight."
+  *finish
+*temp lc_left 0
+*temp lc_known false
+*if (lasting_cast_id = "detect_magic")
+  *set lc_left detect_magic_minutes_left
+  *set lc_known known_detect_magic
+*if (lasting_cast_id = "speak_with_animals")
+  *set lc_left speak_with_animals_minutes_left
+  *set lc_known known_speak_with_animals
+*if (lc_left > 0)
+  *set spell_cast_toast "${lasting_cast_name} is already on you, for about ${lc_left} more minute(s)."
+  *finish
+*if (not(lc_known))
+  *set spell_cast_toast "You do not know ${lasting_cast_name}."
+  *if (spells_blocked)
+    *set spell_cast_toast spells_blocked_why
+  *finish
+*gosub_scene combat_spells refresh_slot_left
+*if ((slot_left_1 + slot_left_2) < 1)
+  *set spell_cast_toast "You have no spell slot left to cast it."
+  *finish
+*gosub_scene combat_spells spend_lowest_slot
+*set concentration_ended_name ""
+*if (lasting_cast_id = "detect_magic")
+  *gosub_scene dungeon explore_concentration_begin "detect_magic"
+  *set detect_magic_minutes_left 10
+  *set spell_cast_toast "Detect Magic: for the next 10 minutes you sense the magic nearby."
+*if (lasting_cast_id = "speak_with_animals")
+  *set speak_with_animals_minutes_left 10
+  *set spell_cast_toast "Speak with Animals: for the next 10 minutes beasts can understand you, and you them."
+*if (not(concentration_ended_name = ""))
+  *set spell_cast_toast "${spell_cast_toast} ${concentration_ended_name} ends."
 *finish
 
 *comment Heroic Inspiration (2026-10-29): the sidebar's Use button arms it, and pressing it again puts it away. It costs nothing and has no timer: the next DC check outside a fight that has no advantage of its own takes the point
@@ -998,7 +1072,7 @@ You change into it and settle the fit.
   A cruel, perfectly-aimed insult that rattles its target enough to genuinely throw off their next strike.
 *if (ability_id = "guidance")
   *line_break
-  • [b]Guidance — Exploration: cast from the sidebar spellbook.[/b] Your next eligible ability check within 1 minute gains +1d4, then the effect ends. It cannot be cast or used during combat.
+  • [b]Guidance — Exploration: cast from the sidebar spellbook.[/b] Your next eligible ability check within 1 minute gains +1d4, then the effect ends. It cannot be cast or used during combat. Concentration: casting Detect Magic ends it.
   A soft, murmured focusing working that steadies your hand or sharpens your mind for one task.
 *if (ability_id = "mending")
   *line_break
@@ -1034,7 +1108,7 @@ You change into it and settle the fit.
   A puff of noxious gas flung from the palm at a foe.
 *if (ability_id = "thaumaturgy")
   *line_break
-  • [b]Thaumaturgy — Social utility.[/b] Used for intimidation and supernatural displays in the prologue, Alderford and Dredge-End. It has no combat action.
+  • [b]Thaumaturgy — Social: cast from the sidebar spellbook.[/b] Your next Intimidation or Performance check within 1 minute rolls with advantage, then the effect ends. Some places also offer it for a supernatural display of their own. It cannot be cast during combat.
   Small, innate parlor tricks of infernal blood: voice booms, eyes flash, doors slam.
 *if (ability_id = "disguise_self")
   *line_break
@@ -1122,7 +1196,7 @@ You change into it and settle the fit.
   A quiet ward laid over a doorway or a campsite, silent to everyone but you the instant an uninvited step crosses it.
 *if (ability_id = "detect_magic")
   *line_break
-  • [b]Detect Magic — Exploration investigation.[/b] Used to inspect magical traces, including those found in Longshade. The examination takes about 5 minutes and spends a slot or scroll; Wizards may instead take 10 extra minutes to cast as a ritual.
+  • [b]Detect Magic — Exploration investigation.[/b] Used to inspect magical traces, including those found in Longshade. The examination takes about 5 minutes and spends a slot or scroll; Wizards may instead take 10 extra minutes to cast as a ritual. Once cast, from a place or from the sidebar spellbook (with a slot), it lasts 10 minutes, and every examination inside that time is free. Concentration: casting Guidance ends it.
   A moment's focus, and every active working nearby—wards, curses, blessings, enchanted steel—reveals itself as a faint shimmer only you can see.
 *if (ability_id = "ensnaring_strike")
   *line_break
@@ -1166,6 +1240,6 @@ You change into it and settle the fit.
   Black, cold arms of force burst out around you and lash everything close enough to touch.
 *if (ability_id = "speak_with_animals")
   *line_break
-  • [b]Speak with Animals — Exploration interaction.[/b] Used to converse with beasts during travel, in Longshade and in the Silt Conduits. The conversation takes about 5 minutes and spends a slot or scroll; Wizards may instead take 10 extra minutes to cast as a ritual.
+  • [b]Speak with Animals — Exploration interaction.[/b] Used to converse with beasts during travel, in Longshade and in the Silt Conduits. The conversation takes about 5 minutes and spends a slot or scroll; Wizards may instead take 10 extra minutes to cast as a ritual. Once cast, from a place or from the sidebar spellbook (with a slot), it lasts 10 minutes, and every conversation inside that time is free.
   For a short while, every beast's chatter, posture, and warning call resolves into something close enough to words to actually understand.
 *return

@@ -1,0 +1,60 @@
+{
+  "note": "Writ & Summons Service: accept a quiet bribe on the spot in Broadmead, verifying immediate coin gain and closure (refresh-safe).",
+  "scene": "port_valen/radiant/hall_writ",
+  "label": "wr_do",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Rain",
+  "time": "Dusk",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_on": false,
+    "ow_pos": "bm",
+    "current_district": "overworld",
+    "campaign_day": 2,
+    "clock_hour": 18,
+    "clock_minute": 0,
+    "time_period": "Dusk",
+    "day_of_week": "Marketday",
+    "copper_bits": 5,
+    "silver_marks": 0,
+    "gold_crowns": 0,
+    "wr_bribes_taken": 0,
+    "wrs_stage": "active",
+    "wrs_origin": "ht",
+    "wrs_origin_name": "Hartwell",
+    "wrs_to": "bm",
+    "wrs_to_name": "Broadmead",
+    "wrs_kind": "guild",
+    "wrs_kind_title": "Trade Citation",
+    "wrs_kind_phrase": "a sealed trade citation",
+    "wrs_venue": "taproom",
+    "wrs_comp": "bribe",
+    "wrs_who": "Gareth Loom",
+    "wrs_trade": "weaver",
+    "wrs_fee": 14,
+    "wrs_fee_text": "1 Silver Mark, 4 Copper Bits",
+    "wrs_bribe": 7,
+    "wrs_bribe_text": "7 Copper Bits",
+    "wrs_bonus": 0,
+    "wrs_outcome": "",
+    "wrs_until": 6,
+    "wrs_seed": 19,
+    "wrs_gov": "gault"
+  },
+  "steps": [
+    { "pick": "Pocket the 7 Copper Bits" }
+  ],
+  "watch": ["wrs_stage", "wr_bribes_taken", "copper_bits", "silver_marks"],
+  "expect": {
+    "vars": {
+      "wrs_stage": "none",
+      "wr_bribes_taken": 1
+    },
+    "text": [
+      "Pocketed: 7 Copper Bits. Summons dropped."
+    ]
+  }
+}

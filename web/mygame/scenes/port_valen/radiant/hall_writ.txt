@@ -1,0 +1,661 @@
+*comment ====================================================================================
+*comment WRIT & SUMMONS SERVICE (port_valen/radiant/hall_writ.txt):
+*comment Cross-settlement social and investigation radiant contracts generated per town/city board
+*comment by Overworld.writPosting(origin, day, stats).
+*comment   - 5 writ kinds: debt, witness, lease, guild, estate
+*comment   - 4 venues: taproom, yard, cottage, edge
+*comment   - 6 hidden complications: stall, alias, hunt (2-beat), bribe, rough (optional brawl), receipt
+*comment   - 12 grounded trades + NameGen appearance and pronouns
+*comment One active writ at a time (wrs_stage: "none" / "active" / "ready"), 5-day term, lapses silently.
+*comment ====================================================================================
+
+*label wr_board_prepare
+*if (not(wr_p_day = campaign_day))
+  *set wr_p_day campaign_day
+  *set wr_taken_log "|"
+*if ((not(wrs_stage = "none")) and (campaign_day > wrs_until))
+  *set wrs_stage "none"
+*script var o = window.Overworld, org = String(stats.cr_origin || ""); var p = o.writPosting ? o.writPosting(org, Number(stats.campaign_day), stats) : null; stats.wrp_on = !!p; if (p) { stats.wrp_key = org + ":" + Number(stats.campaign_day) + ":" + p.no; stats.wrp_taken = String(stats.wr_taken_log).indexOf("|" + stats.wrp_key + "|") >= 0; stats.wrp_origin = p.origin; stats.wrp_origin_name = p.originName; stats.wrp_to = p.to; stats.wrp_to_name = p.toName; stats.wrp_kind = p.kind; stats.wrp_kind_title = p.kindTitle; stats.wrp_kind_phrase = p.kindPhrase; stats.wrp_venue = p.venue; stats.wrp_comp = p.comp; stats.wrp_who = p.who; stats.wrp_trade = p.trade; stats.wrp_fee = p.fee; stats.wrp_fee_text = p.feeText; stats.wrp_bribe = p.bribe; stats.wrp_bribe_text = p.bribeText; stats.wrp_term = p.term; stats.wrp_seed = p.seed; stats.wrp_no = p.no; } else { stats.wrp_taken = false; }
+*set wrp_open ((wrp_on) and ((not(wrp_taken)) and (wrs_stage = "none")))
+*set wrp_full ((wrp_on) and ((not(wrp_taken)) and (not(wrs_stage = "none"))))
+*return
+
+*label wr_post_line
+[b]POSTING No. ${wrp_no} (Writ Service: ${wrp_kind_title} in ${wrp_to_name})[/b]
+*line_break
+*if (cr_origin = "lg")
+  [i]Patron: Langston Hall, under the mayor's counterseal. Order: serve ${wrp_kind_phrase} on ${wrp_who}, a ${wrp_trade} in ${wrp_to_name}, and bring the signed voucher to ${wrp_origin_name}. Pay: ${wrp_fee_text} on filing. Term: ${wrp_term} days from signing. For a House Gault page, Listed or above. Apply: this frame.[/i]
+*elseif (cr_origin = "ht")
+  [i]Patron: Hartwell Hall, under House Falwick's counterseal. Order: serve ${wrp_kind_phrase} on ${wrp_who}, a ${wrp_trade} in ${wrp_to_name}, and bring the signed voucher to ${wrp_origin_name}. Pay: ${wrp_fee_text} on filing. Term: ${wrp_term} days from signing. Apply: this frame.[/i]
+*else
+  [i]Order: serve ${wrp_kind_phrase} on ${wrp_who}, a ${wrp_trade} in ${wrp_to_name}, and bring the signed voucher to ${wrp_origin_name}. Pay: ${wrp_fee_text} on filing. Term: ${wrp_term} days from signing. Apply: this frame.[/i]
+
+*return
+
+*label wr_board_print
+*gosub wr_board_prepare
+*if ((wrp_on) and (not(wrp_taken)))
+  *gosub wr_post_line
+*return
+
+*label wr_sign_body
+*if (not(wr_take_locked)) or (not(locked_wr_take_page_id = page_id))
+  *if (wrs_stage = "none")
+    *set wrs_stage "active"
+    *set wrs_origin wrp_origin
+    *set wrs_origin_name wrp_origin_name
+    *set wrs_to wrp_to
+    *set wrs_to_name wrp_to_name
+    *set wrs_kind wrp_kind
+    *set wrs_kind_title wrp_kind_title
+    *set wrs_kind_phrase wrp_kind_phrase
+    *set wrs_venue wrp_venue
+    *set wrs_comp wrp_comp
+    *set wrs_who wrp_who
+    *set wrs_trade wrp_trade
+    *set wrs_fee wrp_fee
+    *set wrs_fee_text wrp_fee_text
+    *set wrs_bribe wrp_bribe
+    *set wrs_bribe_text wrp_bribe_text
+    *set wrs_bonus 0
+    *set wrs_outcome ""
+    *set wrs_until (campaign_day + wrp_term)
+    *set wrs_seed wrp_seed
+    *set wrs_gov cr_gov
+    *set wrp_taken true
+    *set wr_taken_log ((wr_taken_log & wrp_key) & "|")
+  *set wr_take_locked true
+  *set locked_wr_take_page_id page_id
+*set minutes_to_pass 5
+*set time_advance_call_id "wr_sign_1"
+*set hours_to_pass 0
+*gosub wr_clock
+You press your brass disc against the frame. Warmth runs through the metal as the recipient's name and settlement settle into its face, and you tuck the wax-stamped packet and its blank docket into your pouch.
+
+[b][🏷️ Notice taken: ${wrp_kind_title} for ${wrp_who} in ${wrp_to_name} (${wrp_fee_text})][/b]
+*return
+
+*label wr_sign
+*gosub wr_sign_body
+*page_break Look over the remaining notices…
+*if (cr_origin = "pv")
+  *goto_scene port_valen/port_valen_civic_heights pv_ch_roll_display
+*goto_scene port_valen/radiant/notice_board nb_read
+
+*label wr_full_body
+You hold off before touching the frame. Your disc already carries an open summons (${wrs_kind_title} for ${wrs_who} in ${wrs_to_name}); finish it or let its term lapse before taking another.
+*return
+
+*label wr_full
+*gosub wr_full_body
+*page_break Step back from the notices…
+*if (cr_origin = "pv")
+  *goto_scene port_valen/port_valen_civic_heights pv_ch_roll_display
+*goto_scene port_valen/radiant/notice_board nb_read
+
+*label wr_need_body
+*gosub_scene port_valen/radiant/hall_courier cr_need_body
+*return
+
+*label wr_clock
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*comment ── Sky and atmosphere sensory layer (respects time_period, weather, ground_state) ──
+*label wr_sky
+*if (wrs_venue = "taproom")
+  *if ((weather = "Storm") or (weather = "Rain"))
+    Rain drums against the shuttered panes while hearth-smoke, damp wool, and stale ale hang thick under the low beams.
+  *elseif ((weather = "Snow") or (weather = "Blizzard"))
+    Drafts whistle under the sill and melt-water pools near the threshold, driving everyone closer to the hearth.
+  *elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    Tallow candles gutter along the scarred tables, and only a handful of late drinkers linger over half-empty mugs.
+  *else
+    Sunlight cuts through the room in dusty bars, catching the smell of woodsmoke, spilled beer, and roasting onions.
+  *return
+*if (weather = "Storm")
+  Wind drives hard rain past the eaves and turns the roadway into slick brown channels.
+*elseif (weather = "Blizzard")
+  Blowing snow scours the gables and drifts deep against every shuttered doorway.
+*elseif (weather = "Rain")
+  Steady rain patters off the thatch and slate, darkening the timber walls and pooling in the wheel ruts.
+*elseif (weather = "Snow")
+  Thin snow clings to the fence rails and muffles footfalls along the path.
+*elseif (weather = "Fog")
+  Cold mist sits low between the cottages, softening voices from neighboring yards.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Only a few shuttered windows leak lamplight into the dark street, and the settlement settles into quiet.
+*elseif (time_period = "Dusk")
+  Long shadows stretch between timber fronts as lanterns come lit along the porches.
+*elseif ((ground_state = "sodden") or (ground_state = "wet"))
+  Puddles still shine in the wagon tracks from earlier rain, and damp air carries chimney smoke low over the chimneys.
+*else
+  Clear daylight lies over the shingles and yards, with ordinary settlement noise carrying down the street.
+*return
+
+*comment ====================================================================================
+*comment SERVING THE WRIT AT TARGET SETTLEMENT (entered from overworld.txt ow_here)
+*comment ====================================================================================
+
+*label wr_do
+*if (wrs_venue = "taproom")
+  *set scenery_subplace "writ_taproom"
+*else
+  *set scenery_subplace ""
+*temp wr_look "a weathered local"
+*temp wr_pron "he"
+*temp wr_poss "his"
+*temp wr_obj "him"
+*temp wr_v (wrs_seed modulo 3)
+*temp wr_hunt_edge false
+*script var G = window.NameGen, O = window.Overworld, sd = Number(stats.wrs_seed) || 1; var tn = O && O.nodes ? O.nodes[stats.wrs_to] : null; var stg = (tn && tn.kind === "village") ? "village" : "town"; var race = G.pickRace(sd, stg); var made = G.make(race, "any", "marches", sd); var seen = G.look(race, "any", sd, "clothes hands"); stats.wr_credit_line = (seen.phrase || "a weathered local") + "|" + (made.gender === "f" ? "she" : "he") + "|" + (made.gender === "f" ? "her" : "his") + "|" + (made.gender === "f" ? "her" : "him");
+*script var p = String(stats.wr_credit_line || "").split("|"); stats.wr_credit_line = p[0] || "a weathered local";
+*set wr_look wr_credit_line
+*script var G = window.NameGen, O = window.Overworld, sd = Number(stats.wrs_seed) || 1; var tn = O && O.nodes ? O.nodes[stats.wrs_to] : null; var stg = (tn && tn.kind === "village") ? "village" : "town"; var race = G.pickRace(sd, stg); var made = G.make(race, "any", "marches", sd); stats.wr_credit_line = made.gender === "f" ? "she" : "he";
+*set wr_pron wr_credit_line
+*if (wr_pron = "she")
+  *set wr_poss "her"
+  *set wr_obj "her"
+*set minutes_to_pass 15
+*set time_advance_call_id "wr_find_1"
+*set hours_to_pass 0
+*gosub wr_clock
+[b]◈ ${wrs_to_name}[/b]
+*line_break
+*gosub wr_sky
+
+*if (wrs_comp = "hunt")
+  *goto wr_comp_hunt
+
+*if (wrs_venue = "taproom")
+  After two brief inquiries, you locate ${wrs_who}, the ${wrs_trade} named on the parchment, seated near the rear wall of the local taproom. The subject is ${wr_look}, nursing a chipped mug beside a half-folded account book.
+*elseif (wrs_venue = "yard")
+  Asking along the market row points you straight to a busy work yard behind the stalls. You find ${wrs_who}, ${wr_look}, bent over the ${wrs_trade}'s bench while two neighbors haul crates past the gate.
+*elseif (wrs_venue = "cottage")
+  The parish directions lead down a narrow side alley to a low cottage porch with a sagging rail. When you knock, ${wrs_who} answers the half-door, ${wr_look}, wiping ${wr_poss} fingers on a coarse apron.
+*else
+  You track ${wrs_who} out to the working edge of ${wrs_to_name}, where cart shafts and stacked timber line the stableyard fence. You spot ${wr_look} checking a strapped load beside the gate.
+
+*if (wrs_kind = "debt")
+  The red seal on your parchment stamps an overdue creditor's claim from ${wrs_origin_name}.
+*elseif (wrs_kind = "witness")
+  The blue ribbon on your packet calls for sworn testimony in a pending dispute in ${wrs_origin_name}.
+*elseif (wrs_kind = "lease")
+  The folded sheet carries a formal landlord's demand over overdue rent and boundary terms in ${wrs_origin_name}.
+*elseif (wrs_kind = "guild")
+  The embossed crest signifies a trade citation over an unfilled order reported to ${wrs_origin_name}.
+*else
+  The pale crest belongs to an estate office in ${wrs_origin_name}, though at a glance it looks like any court summons.
+
+*if (wrs_comp = "stall")
+  *goto wr_comp_stall
+*elseif (wrs_comp = "alias")
+  *goto wr_comp_alias
+*elseif (wrs_comp = "bribe")
+  *goto wr_comp_bribe
+*elseif (wrs_comp = "rough")
+  *goto wr_comp_rough
+*goto wr_comp_receipt
+
+*comment ── COMPLICATION 1: STALLING / RELUCTANT ──
+*label wr_comp_stall
+*if (wr_v = 0)
+  The moment ${wrs_who} catches sight of the ribboned wax, ${wr_poss} shoulders stiffen. ${wrs_who} glances toward the side doorway, insists the timing is impossible, and keeps ${wr_poss} hands tucked away so you cannot simply press the sheet into them.
+*elseif (wr_v = 1)
+  ${wrs_who} eyes the official seal with tight-lipped distrust, folding ${wr_poss} arms and talking in circles about bad seasons, slow buyers, and why nobody from ${wrs_origin_name} should be bothering ${wr_obj} today.
+*else
+  At the sight of the legal parchment, ${wrs_who} eases half a pace away, claiming a misunderstanding and stalling over every phrase while refusing to touch the voucher.
+
+*choice
+  # Keep your voice level and walk ${wr_obj} through what the notice actually requires.@{show_stat_hints  [Persuasion DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *set wrs_bonus 2
+      *set wrs_outcome "served"
+      *if (wrs_kind = "estate")
+        You keep your tone calm and point to the pale estate crest rather than a magistrate's stamp. The tension drains out of ${wrs_who}'s jaw as ${wr_pron} realizes you brought an inheritance notice rather than a debt demand, and ${wr_pron} signs the receipt card with a sheepish nod.
+      *else
+        You lay out the dates and terms plainly without raising your voice. Seeing that dodging the summons only brings a harsher fine later, ${wrs_who} exhales, takes the packet, and scratches a clean name on your receipt card.
+      *goto wr_served_done
+    *set wrs_bonus 0
+    *set wrs_outcome "witnessed"
+    ${wrs_who} stays stubborn and waves the parchment aside. Rather than argue all afternoon, you read the header aloud within earshot of a nearby bystander, set the ribboned sheet squarely on the wood in front of ${wr_obj}, and record the witnessed delivery on your stub.
+    *goto wr_served_done
+  # Read ${wr_poss} hesitation and address what is really making ${wr_obj} balk.@{show_stat_hints  [Insight DC 11]|}
+    *gosub_scene dice_engine roll_skill_check 11 "insight" "" "" "" "" ""
+    *if (check_success)
+      *set wrs_bonus 2
+      *set wrs_outcome "served"
+      You catch the quick glance ${wrs_who} throws toward nearby onlookers: ${wr_pron} is less afraid of the magistrate than of losing face in front of neighbors. You move a pace closer, keep the crest turned inward, and pass the sheet over quietly. Relieved, ${wrs_who} initials your counterfoil in silence.
+      *goto wr_served_done
+    *set wrs_bonus 0
+    *set wrs_outcome "witnessed"
+    You misjudge ${wr_poss} mood, and ${wrs_who} bristles harder at the quiet approach. You stop pressing, lay the ribboned sheet flat where ${wr_pron} cannot miss it, and note a witnessed delivery on the stub.
+    *goto wr_served_done
+  # Plant yourself square in front of ${wr_obj} and make clear the paper gets signed now.@{show_stat_hints  [Intimidation DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "intimidation" "" "" "" "" ""
+    *if (check_success)
+      *set wrs_bonus 2
+      *set wrs_outcome "served"
+      You hold ${wr_poss} gaze without blinking and tap the embossed seal once against your palm. ${wrs_who} measures the distance to the door, thinks better of testing you, and sets a hurried name on your receipt card.
+      *goto wr_served_done
+    *set wrs_bonus 0
+    *set wrs_outcome "witnessed"
+    ${wrs_who} digs ${wr_poss} heels in and refuses to touch the pen. You hold your temper, drop the official packet onto the table in plain view of a bystander, and enter the witnessed delivery yourself.
+    *goto wr_served_done
+  # Set the packet down in plain sight and note a witnessed delivery without arguing.
+    *set wrs_bonus 0
+    *set wrs_outcome "witnessed"
+    You waste no breath coaxing ${wr_obj}. You lay the official packet squarely in front of ${wrs_who}, confirm the date within earshot of a nearby local, and fold the witnessed counterfoil into your pouch.
+    *goto wr_served_done
+
+*comment ── COMPLICATION 2: FALSE IDENTITY / DUCKING YOU ──
+*label wr_comp_alias
+*if (wr_v = 0)
+  Before you even untie the ribbon, ${wr_look} shakes ${wr_poss} head smoothly, claiming ${wrs_who} packed up for another parish last week and that you are speaking to a visiting cousin minding the work.
+*elseif (wr_v = 1)
+  ${wr_look} barely glances at the seal before insisting you have the wrong person, offering a different given name with practiced ease while edging a half-pace away from the bench.
+*else
+  As soon as you mention ${wrs_origin_name}, ${wr_look} puts on a puzzled frown and claims ${wrs_who} left before market day, leaving only a hired helper behind to sweep up.
+
+*choice
+  # Watch ${wr_poss} eyes and hands for the tell that ${wr_pron} is lying.@{show_stat_hints  [Insight DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "insight" "" "" "" "" ""
+    *if (check_success)
+      *set wrs_bonus 2
+      *set wrs_outcome "served"
+      The smooth denial breaks the instant ${wr_poss} fingers twitch toward the tucked corner of a work apron stained with ${wrs_trade}'s grime. When you call the bluff calmly, ${wrs_who}'s shoulders drop. Caught clean, ${wr_pron} accepts the notice and signs your voucher.
+      *goto wr_served_done
+    *goto wr_alias_miss
+  # Scan the bench and tools for a brand or book bearing ${wrs_who}'s name.@{show_stat_hints  [Investigation DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "investigation" "" "" "" "" ""
+    *if (check_success)
+      *set wrs_bonus 2
+      *set wrs_outcome "served"
+      Your eye catches a notched count-stick and a stamped tool handle right beside ${wr_poss} elbow bearing ${wrs_who}'s exact initials, fresh from today's work. You tap the brand once. With the pretense punctured, ${wrs_who} grumbles, takes the packet, and signs your docket.
+      *goto wr_served_done
+    *goto wr_alias_miss
+  # Catch the quick sidelong glance of a bystander who knows ${wr_obj}.@{show_stat_hints  [Perception DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "perception" "" "" "" "" ""
+    *if (check_success)
+      *set wrs_bonus 2
+      *set wrs_outcome "served"
+      Two paces away, a local bystander freezes mid-stride and shoots a guilty look straight at ${wrs_who} before hurrying past. You point out the silent giveaway. Realizing the whole street knows ${wr_poss} face, ${wrs_who} gives up the act and signs your stub.
+      *goto wr_served_done
+    *goto wr_alias_miss
+
+*label wr_alias_miss
+The denial holds steady, and you spot no clear tell on the first pass. Still, something about the rushed posture feels off.
+*choice
+  # Call a neighbor over and ask plainly who works this spot.@{show_stat_hints  [Persuasion DC 11]|}
+    *gosub_scene dice_engine roll_skill_check 11 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *set wrs_bonus 0
+      *set wrs_outcome "served"
+      A passing neighbor confirms ${wrs_who}'s name without a second thought before noticing the stiff silence. Cornered by the truth, ${wrs_who} takes the ribboned notice with a dark look and initials your voucher.
+      *goto wr_served_done
+    *set wrs_bonus 0
+    *set wrs_outcome "witnessed"
+    The neighbor shrugs and keeps walking, unwilling to meddle in town business. You leave the notice pinned plainly at the address and note the docket as served to the premises.
+    *goto wr_served_done
+  # Press the summons forward anyway and warn that a false name doubles the fine.@{show_stat_hints  [Intimidation DC 13]|}
+    *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
+    *if (check_success)
+      *set wrs_bonus 0
+      *set wrs_outcome "served"
+      Your flat warning about magistrate penalties hits home. ${wrs_who} hesitates, mutters under ${wr_poss} breath, and finally takes the sheet and scratches a signature on your stub.
+      *goto wr_served_done
+    *set wrs_bonus 0
+    *set wrs_outcome "witnessed"
+    The bluff holds, and ${wr_pron} refuses to touch the wax. You leave the formal notice squarely on the sill with the date recorded on your voucher so the issuing hall has proof of delivery.
+    *goto wr_served_done
+
+*comment ── COMPLICATION 3: GONE TO GROUND (2-BEAT SEARCH) ──
+*label wr_comp_hunt
+*if (wrs_venue = "taproom")
+  You reach the taproom where ${wrs_who} usually takes a midday mug, only to find an empty corner bench and a half-cold cup. Word from the counter is thin: the ${wrs_trade} slipped out by the rear alley minutes ago.
+*elseif (wrs_venue = "yard")
+  The work yard listed on your docket stands half-abandoned, tools laid down mid-task and a fresh broom leaning against the rail. ${wrs_who} is nowhere in sight.
+*elseif (wrs_venue = "cottage")
+  The cottage shutters are latched from outside, though a thin thread of peat smoke still rises from the chimney. Someone left in a hurry not long before you knocked.
+*else
+  The stableyard fence is empty save for a stray wagon-jack and fresh prints in the dirt. The ${wrs_trade} you were sent to find has already slipped away from the gate.
+
+*choice
+  # Ask the nearest locals where the ${wrs_trade} went in such a hurry.@{show_stat_hints  [Persuasion DC 11]|}
+    *gosub_scene dice_engine roll_skill_check 11 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *set wr_hunt_edge true
+      A woman hanging wash near the fence lowers her basket once she sees you are not looking for trouble and tilts her chin toward the drying sheds beyond the lane, where ${wrs_who} ducks whenever collectors come through town.
+    *else
+      The locals turn tight-lipped at the sight of parchment and offer only vague shrugs. It takes an extra quarter-hour of checking side alleys before you finally spot ${wrs_who} near the storage sheds.
+    *goto wr_hunt_beat2
+  # Check the yard and alley for fresh tracks or dropped trade scraps.@{show_stat_hints  [Investigation DC 11]|}
+    *gosub_scene dice_engine roll_skill_check 11 "investigation" "" "" "" "" ""
+    *if (check_success)
+      *set wr_hunt_edge true
+      Fresh drag-prints and a trail of shavings lead around the corner of the fence toward the outer sheds. You cut through the short alley and catch ${wrs_who} before ${wr_pron} can bolt a second time.
+    *else
+      Cart ruts and muddle along the path blur the trail. You circle twice through the side passages before finally spotting ${wrs_who} tucked beside a timber stack.
+    *goto wr_hunt_beat2
+  # Pose as a paying buyer looking to place an urgent order with ${wrs_who}.@{show_stat_hints  [Deception DC 11]|}
+    *gosub_scene dice_engine roll_skill_check 11 "deception" "" "" "" "" ""
+    *if (check_success)
+      *set wr_hunt_edge true
+      At the mention of fresh coin, a yard boy perks up and trots straight around the corner to fetch ${wrs_who} from behind the granary wall, bringing the ${wrs_trade} right to you off guard.
+    *else
+      The boy eyes the stamped ribbon peeking from your pouch and bolts without answering. You have to comb the storage sheds yourself before cornering ${wrs_who} by the stone wall.
+    *goto wr_hunt_beat2
+
+*label wr_hunt_beat2
+*set minutes_to_pass 15
+*set time_advance_call_id "wr_hunt_2"
+*set hours_to_pass 0
+*gosub wr_clock
+[b]◈ ${wrs_to_name}[/b]
+*line_break
+You round the timber stack and face ${wrs_who} (${wr_look}), caught halfway between a bolt-hole and the open street.
+*if (wr_hunt_edge)
+  Because you cut off the rear route cleanly, ${wrs_who} has no room left to run and looks thoroughly winded.
+*else
+  ${wrs_who} spots you coming down the alley and edges toward the nearest gate, looking ready to bolt again.
+
+*choice
+  *if (wr_hunt_edge)
+    # Present the notice calmly before ${wr_pron} can gather breath to argue.@{show_stat_hints  [Persuasion DC 10]|}
+      *gosub_scene dice_engine roll_skill_check 10 "persuasion" "" "" "" "" ""
+      *if (check_success)
+        *set wrs_bonus 2
+        *set wrs_outcome "served"
+        Caught flat-footed with nowhere left to duck, ${wrs_who} gives up the chase with a tired sigh, accepts the stamped sheet, and scratches ${wr_poss} initials onto your voucher.
+        *goto wr_served_done
+      *set wrs_bonus 0
+      *set wrs_outcome "witnessed"
+      ${wrs_who} refuses the pen even cornered, so you press the official packet into ${wr_poss} chest and record the direct delivery on your docket while a yard hand watches from the gate.
+      *goto wr_served_done
+  *if (not(wr_hunt_edge))
+    # Talk ${wr_obj} down before ${wr_pron} bolts through the gate.@{show_stat_hints  [Persuasion DC 13]|}
+      *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
+      *if (check_success)
+        *set wrs_bonus 2
+        *set wrs_outcome "served"
+        Your steady voice stops ${wrs_who} at the latch. Realizing running only stretches the trouble out, ${wr_pron} turns around, accepts the summons, and signs your stub cleanly.
+        *goto wr_served_done
+      *set wrs_bonus 0
+      *set wrs_outcome "witnessed"
+      ${wrs_who} slips past the latch and calls out that you can keep your paper. You tuck the stamped packet prominently inside the yard gatepost and record the evasion on your voucher.
+      *goto wr_served_done
+  # Block the narrow gap and tell ${wr_obj} the chase is over.@{show_stat_hints  [Intimidation DC 11]|}
+    *gosub_scene dice_engine roll_skill_check 11 "intimidation" "" "" "" "" ""
+    *if (check_success)
+      *set wrs_bonus 2
+      *set wrs_outcome "served"
+      You plant yourself squarely in the alley mouth. ${wrs_who} checks the fence, checks your posture, and decides not to try climbing past you. The ${wrs_trade} takes the parchment and signs the docket on a barrel head.
+      *goto wr_served_done
+    *set wrs_bonus 0
+    *set wrs_outcome "witnessed"
+    ${wrs_who} ducks sideways around the stacks, refusing to touch the paper. You pin the ribboned notice to the yard post in plain view of a witness and note the delivery.
+    *goto wr_served_done
+
+*comment ── COMPLICATION 4: QUIET BRIBE ──
+*label wr_comp_bribe
+*if (wr_v = 0)
+  ${wrs_who} glances once at the ribboned wax, checks that nobody is standing within earshot, and slides a small knotted rag holding ${wrs_bribe_text} quietly over the wood toward you. The silent offer is unmistakable: pocket the coin and write "unable to locate" on the docket.
+*elseif (wr_v = 1)
+  Rather than arguing, ${wrs_who} lowers ${wr_poss} voice and sets ${wrs_bribe_text} neatly beside your elbow, tapping your blank counterfoil with one knuckle. Take the hush-money now, skip the ride home, and let the summons die quiet.
+*else
+  ${wrs_who} studies your face for a heartbeat, then counts out ${wrs_bribe_text} onto the corner of the bench and nudges it toward you. A quick payout on the spot if you forget you ever saw ${wr_obj} in ${wrs_to_name}.
+
+*choice
+  # Refuse the coin and press the ribboned notice into ${wr_poss} hand.@{show_stat_hints  [Persuasion DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *set wrs_bonus 2
+      *set wrs_outcome "served"
+      You nudge the coins aside with one finger and lay the summons squarely in their place. Seeing that you cannot be bought off cheap, ${wrs_who} sweeps the coppers into ${wr_poss} pocket and signs your stub with a tight jaw.
+      *goto wr_served_done
+    *set wrs_bonus 0
+    *set wrs_outcome "witnessed"
+    You refuse the bribe, and ${wrs_who} snaps ${wr_poss} hand off the bench, unwilling to sign anything. You leave the wax-stamped sheet flat on the wood within sight of a witness and record the delivery yourself.
+    *goto wr_served_done
+  # Push the coins aside and warn ${wr_obj} that bribing a bearer makes things worse.@{show_stat_hints  [Intimidation DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "intimidation" "" "" "" "" ""
+    *if (check_success)
+      *set wrs_bonus 2
+      *set wrs_outcome "served"
+      Your flat reminder of what a magistrate adds for tampering with an official notice drains the color from ${wrs_who}'s cheeks. ${wrs_who} snatches the coins away and hurries to sign your docket.
+      *goto wr_served_done
+    *set wrs_bonus 0
+    *set wrs_outcome "witnessed"
+    ${wrs_who} scoops the coppers up with a bitter scowl and turns away. You set the parchment squarely in front of ${wr_obj} and note the witnessed delivery on your stub.
+    *goto wr_served_done
+  # Read ${wr_poss} nervousness to see why ${wr_pron} is so eager to buy time.@{show_stat_hints  [Insight DC 11]|}
+    *gosub_scene dice_engine roll_skill_check 11 "insight" "" "" "" "" ""
+    *if (check_success)
+      *set wrs_bonus 2
+      *set wrs_outcome "served"
+      You spot the packed travel satchel half-tucked beneath the bench: ${wrs_who} is planning to leave before market day, and only needs twenty-four hours of head start. When you glance down at the strap, ${wrs_who} realizes the game is up, pockets the bribe, and initials your counterfoil cleanly.
+      *goto wr_served_done
+    *set wrs_bonus 0
+    *set wrs_outcome "witnessed"
+    ${wrs_who} keeps a blank face and gives nothing away. You refuse the coppers, lay the stamped sheet on the bench in plain view, and note a witnessed delivery on your docket.
+    *goto wr_served_done
+  # Pocket the ${wrs_bribe_text}, note "unable to locate," and walk away.
+    *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+      *set currency_add_amount wrs_bribe
+      *gosub_scene economy currency_add
+      *set wr_bribes_taken (wr_bribes_taken + 1)
+      *set wrs_stage "none"
+      *set currency_txn_locked true
+      *set locked_currency_txn_page_id page_id
+    You sweep the ${wrs_bribe_text} into your pouch in silence, tuck the unserved packet out of sight, and walk toward the street. There will be no stipend waiting in ${wrs_origin_name}, and no need to ride home for it either.
+
+    [b][💰 Pocketed: ${wrs_bribe_text}. Summons dropped.][/b]
+    *set scenery_subplace ""
+    *page_break Walk on…
+    *goto_scene overworld/overworld ow_here
+
+*comment ── COMPLICATION 5: BACKED BY ROUGH FRIENDS ──
+*label wr_comp_rough
+*if (wr_v = 0)
+  Before you can set the parchment down, two broad-shouldered friends of ${wrs_who} move in from the next bench, resting heavy hands on a stool and an ash club. ${wrs_who} folds ${wr_poss} arms behind them, clearly counting on numbers to send you packing.
+*elseif (wr_v = 1)
+  At the sight of the wax crest, ${wrs_who} gives a short whistle. Two rough-knuckled mates drift closer, blocking the easy approach and eyeing you with open hostility while ${wrs_who} smirks from behind their shoulders.
+*else
+  ${wrs_who} does not even reach for the sheet. Two thick-necked friends rise from a nearby crate, cracking their knuckles and crowding your space while telling you through dark looks to carry your paper home to ${wrs_origin_name}.
+
+*choice
+  # Keep your hands loose and talk the room down before anyone throws a punch.@{show_stat_hints  [Persuasion DC 13]|}
+    *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *set wrs_bonus 3
+      *set wrs_outcome "served"
+      You remind the two mates quietly that bruising a licensed bearer turns one person's paperwork into three people's jail cell. They exchange a slow look and yield half a pace. Left without support, ${wrs_who} mutters and signs your docket.
+      *goto wr_served_done
+    *goto wr_rough_tense
+  # Meet the nearer friend's eyes and make clear you are not leaving unsigned.@{show_stat_hints  [Intimidation DC 13]|}
+    *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
+    *if (check_success)
+      *set wrs_bonus 3
+      *set wrs_outcome "served"
+      You hold your ground without flinching, letting the quiet stretch until the nearer mate drops his gaze to the floor. Neither friend moves to interfere, and the ${wrs_trade} reaches forward to sign the voucher in stiff silence.
+      *goto wr_served_done
+    *goto wr_rough_tense
+  # Bluff that a pair of mounted bailiffs from ${wrs_origin_name} are waiting at the gate.@{show_stat_hints  [Deception DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "deception" "" "" "" "" ""
+    *if (check_success)
+      *set wrs_bonus 2
+      *set wrs_outcome "served"
+      You glance casually over your shoulder toward the main street as if checking a watch. The two friends buy the bluff at once and melt toward the wall, leaving ${wrs_who} to take the notice and sign your stub in a hurry.
+      *goto wr_served_done
+    *goto wr_rough_tense
+  # Ease off, read the notice aloud before witnesses, and drop the packet at ${wr_poss} feet.
+    *set wrs_bonus 0
+    *set wrs_outcome "witnessed"
+    You decline to trade bruises over hall paperwork. Keeping a safe pace clear of the rough mates, you call out the header clearly before the onlookers, toss the wax-stamped sheet onto the table between them, and record a witnessed delivery on your voucher.
+    *goto wr_served_done
+
+*label wr_rough_tense
+Your words only sharpen the mood. The nearer friend crowds right into your shoulder with a clenched fist, daring you to push the issue.
+*choice
+  # Stand your ground and settle it with knuckles.
+    *goto wr_rough_brawl
+  # Ease off a pace, drop the packet in plain view of witnesses, and note the delivery.
+    *set wrs_bonus 0
+    *set wrs_outcome "witnessed"
+    You keep your balance, stay clear of the swing, and drop the ribboned notice squarely onto the wood where everyone watching can see it land. You fold your witnessed docket away and leave them scowling behind you.
+    *goto wr_served_done
+
+*label wr_rough_brawl
+*set combat_is_nonlethal true
+*set combat_lib_1 "guard"
+*set combat_enemy_name_override "Rough Friend"
+*set combat_enemy_epithet_override "the nearer friend"
+*set combat_enemy_hp_override 8
+*set combat_enemy_ac_override 11
+*set combat_enemy_atk_override 3
+*set combat_lib_2 "guard"
+*set combat_enemy2_name_override "Second Friend"
+*set combat_enemy2_epithet_override "the second friend"
+*set combat_enemy2_hp_override 7
+*set combat_enemy2_ac_override 11
+*set combat_enemy2_atk_override 3
+*set combat_enemy2_range 1
+*set combat_terrain_layout "random_light"
+*set combat_no_morale true
+*if (wrs_venue = "taproom")
+  *set combat_open_sky false
+*else
+  *set combat_open_sky true
+*gosub_scene combat fight_library
+*if (combat_outcome = "player_died")
+  *set hp_current 1
+  You take a heavy clout that drops you hard against the timber. By the time your head clears, ${wrs_who} and the rough mates have scattered, leaving you bruised and empty-handed. The posting stays active if you want to try again before its term lapses.
+  *set scenery_subplace ""
+  *page_break Catch your breath…
+  *goto_scene overworld/overworld ow_here
+*if (combat_outcome = "victory")
+  *set wrs_bonus 3
+  *set wrs_outcome "brawled"
+  With both rough mates nursing bruised ribs on the boards, the fight goes straight out of ${wrs_who}. Pale and unsteady, the ${wrs_trade} reaches for the official packet with trembling fingers and scratches a clear signature onto your voucher.
+  *goto wr_served_done
+You disengage cleanly and withdraw into the open street before the scuffle draws a crowd. The posting stays active if you decide to come around again before its term lapses.
+*set scenery_subplace ""
+*page_break Walk on…
+*goto_scene overworld/overworld ow_here
+
+*comment ── COMPLICATION 6: ALREADY PAID / CLERICAL MIX-UP ──
+*label wr_comp_receipt
+*if (wr_v = 0)
+  Instead of edging away, ${wrs_who} frowns at the crest, reaches inside a tin box, and pulls out a creased, wax-stamped quittance dated two weeks ago from ${wrs_origin_name}. ${wrs_who} insists the matter was settled in full and that the hall's scribe never updated the roll.
+*elseif (wr_v = 1)
+  ${wrs_who} reads the top line of your parchment and lets out a sharp breath, fetching a folded account ticket stamped with a counter-seal. According to the ticket, the balance was already cleared at the last market.
+*else
+  Rather than ducking you, ${wrs_who} points firmly to the middle initial on the summons and pulls out an older parish note showing a different house and a settled stamp. A plain clerical mix-up, if the paper is real.
+
+*choice
+  # Examine the ink, seal ridge, and hall counter-stamp closely.@{show_stat_hints  [Investigation DC 11]|}
+    *gosub_scene dice_engine roll_skill_check 11 "investigation" "" "" "" "" ""
+    *if (check_success)
+      *set wrs_bonus 3
+      *set wrs_outcome "receipt"
+      The seal ridge matches ${wrs_origin_name}'s press, and the ink has dried cleanly into the linen fibers without scraping or forgery. You copy the reference number onto your counterfoil and have ${wrs_who} countersign it so the hall can clear the error properly.
+      *goto wr_served_done
+    *set wrs_bonus 0
+    *set wrs_outcome "served"
+    You cannot tell for sure whether the smudged stamp is genuine or recycled from an older sheet. To stay on the safe side of your contract, you serve the summons anyway, note the disputed quittance on the reverse, and take ${wrs_who}'s reluctant initials.
+    *goto wr_served_done
+  # Watch ${wrs_who}'s reaction while you question the date and scribe's name.@{show_stat_hints  [Insight DC 11]|}
+    *gosub_scene dice_engine roll_skill_check 11 "insight" "" "" "" "" ""
+    *if (check_success)
+      *set wrs_bonus 3
+      *set wrs_outcome "receipt"
+      There is no flicker of deceit in ${wrs_who}'s voice, only tired exasperation at being chased twice for the same line in a book. You copy the reference number onto your receipt card and take ${wrs_who}'s counter-mark so the hall can strike the bad summons cleanly.
+      *goto wr_served_done
+    *set wrs_bonus 0
+    *set wrs_outcome "served"
+    Hard to read whether the frustration is real or well-rehearsed. You serve the notice by the letter of your posting, jot down the claim on the margin, and collect ${wrs_who}'s name on the stub.
+    *goto wr_served_done
+  # Ignore the claim and serve the notice strictly as written.
+    *set wrs_bonus 0
+    *set wrs_outcome "served"
+    Checking old accounts is the hall's business, not yours. You lay the ribboned packet on the wood, let ${wrs_who} sort the mistake out in ${wrs_origin_name}, and take a stiffly scrawled name on your counterfoil.
+    *goto wr_served_done
+
+*comment ── SHARED COMPLETION BEAT (MARKS WRIT READY FOR TURN-IN) ──
+*label wr_served_done
+*set wrs_stage "ready"
+*set scenery_subplace ""
+
+*if (wrs_outcome = "receipt")
+  [b][📜 Docket noted with verified proof. File at ${wrs_origin_name} for ${wrs_fee_text} + ${wrs_bonus} Copper Bits bonus.][/b]
+*elseif (wrs_bonus > 0)
+  [b][📜 Served cleanly. File at ${wrs_origin_name} for ${wrs_fee_text} + ${wrs_bonus} Copper Bits bonus.][/b]
+*else
+  [b][📜 Served. File at ${wrs_origin_name} for ${wrs_fee_text}.][/b]
+*page_break Walk on…
+*goto_scene overworld/overworld ow_here
+
+*comment ====================================================================================
+*comment TURN-IN AT ORIGIN SETTLEMENT MAP CARD (called via *gosub_scene from overworld.txt ow_here)
+*comment ====================================================================================
+
+*label wr_turnin
+*temp wrt_v (wrs_seed modulo 3)
+*temp wrt_total (wrs_fee + wrs_bonus)
+*temp wrt_total_text ""
+*script stats.wr_credit_line = window.Overworld.coinText(Number(stats.wrs_fee || 0) + Number(stats.wrs_bonus || 0));
+*set wrt_total_text wr_credit_line
+*temp wrt_origin_name wrs_origin_name
+*temp wrt_who wrs_who
+*temp wrt_to_name wrs_to_name
+*temp wrt_outcome wrs_outcome
+*temp wrt_bonus wrs_bonus
+*temp wrt_gov wrs_gov
+*set minutes_to_pass 10
+*set time_advance_call_id "wr_turnin_1"
+*set hours_to_pass 0
+*gosub wr_clock
+[b]◈ ${wrt_origin_name}[/b]
+*line_break
+*if (wrt_outcome = "receipt")
+  You lay the docket and the copied reference number on the steward's table. After checking the archive roll, the scribe winces at the hall's own mistake, strikes ${wrt_who}'s name off the overdue list, and slides your full stipend plus a small thoroughness bonus over the wood.
+*elseif (wrt_outcome = "brawled")
+  You hand the slightly crumpled, countersigned voucher to the duty scribe. One glance at the shaky signature from ${wrt_who} draws a raised eyebrow and no questions, followed by your full payout with a rough-service bonus.
+*elseif (wrt_outcome = "witnessed")
+  You deliver the witnessed stub to the receiving rail. The attendant checks the date and witness note against the posting number, enters ${wrt_who} as served in ${wrt_to_name}, and pays out your standard wages from the strongbox.
+*else
+  *if (wrt_v = 0)
+    You hand the countersigned docket to the desk attendant. After checking ${wrt_who}'s signature against the posting roll, the steward blots the line dry and counts your coin out neatly onto the blotter.
+  *elseif (wrt_v = 1)
+    At the hall rail, the receiver verifies the wax and ${wrt_who}'s initials from ${wrt_to_name}, files the stub in the wooden rack, and slides your agreed payout over the counter.
+  *else
+    The duty steward inspects the filed voucher, nods once at the clean signature from ${wrt_who}, and settles your stipend straight from the petty box.
+*if (wr_served_count >= 2)
+  The hall staff recognize your face from earlier filings and wave you past the usual waiting line with a brief nod.
+
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount wrt_total
+  *gosub_scene economy currency_add
+  *set wr_dgov wrt_gov
+  *script window.Insignia.credit(stats, stats.wr_dgov);
+  *set wr_served_count (wr_served_count + 1)
+  *set wrs_stage "none"
+  *set wrs_bonus 0
+  *set wrs_outcome ""
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+
+[b][💰 Paid: ${wrt_total_text}.][/b]
+*line_break
+*set wr_dgov wrt_gov
+*script stats.wr_credit_line = window.Insignia.line(stats, stats.wr_dgov);
+[b][🏷️ ${wr_credit_line}][/b]
+*line_break
+*return

@@ -50,7 +50,12 @@
   *set roll_is_replay true
   *set adv_label locked_adv_label
   *set guidance_roll locked_guidance_roll
+  *set roll_boon_used locked_boon_used
 *else
+  *comment Cast-ahead boons (Thaumaturgy, and any added later): apply_cast_ahead_boons, below, gives the roll its advantage and uses the boon up. It runs before Heroic Inspiration, so
+  *comment a boon that already gives advantage leaves the Inspiration point armed and kept.
+  *set roll_boon_used ""
+  *gosub apply_cast_ahead_boons
   *comment Armor the class is not trained in: disadvantage on STR and DEX rolls (attacks included).
   *comment It cancels against advantage like any other source, and the flag resets at the end of the roll.
   *if (((armor_nonprof) or (shield_nonprof)) and ((check_stat = "str") or (check_stat = "dex")))
@@ -64,6 +69,7 @@
       *set advantage true
       *set heroic_inspiration - 1
       *set heroic_inspiration_armed false
+      *set roll_boon_used "heroic_inspiration"
   *if (advantage) and (not(disadvantage))
     *set adv_label " (Advantage)"
   *if (disadvantage) and (not(advantage))
@@ -73,6 +79,11 @@
       *set adv_label " (Advantage — Heroic Inspiration)"
     *else
       *set adv_label " (Heroic Inspiration cancels the disadvantage)"
+  *if (roll_boon_used = "thaumaturgy")
+    *if ((advantage) and (not(disadvantage)))
+      *set adv_label " (Advantage — Thaumaturgy)"
+    *else
+      *set adv_label " (Thaumaturgy cancels the disadvantage)"
   *comment When the disadvantage came from shooting into melee, name the cause rather than leaving the player to
   *comment wonder what they did wrong -- the enemy-side roll prints "(Disadvantage - in reach)" for the same
   *comment reason (combat_dice.txt's cea_adv_label). combat_reach_pinned is set true by the caller right before
@@ -261,6 +272,7 @@
   *set locked_page_id page_id
   *set locked_guidance_roll guidance_roll
   *set locked_adv_label adv_label
+  *set locked_boon_used roll_boon_used
 
 *if (d20_roll = 20)
   *set is_nat_20 true
@@ -278,7 +290,7 @@
   *set check_add_prof_bonus false
   *set check_no_guidance false
   *set check_silent false
-  *set guidance_hold false
+  *set boon_hold false
   *set check_dc_label ""
   *set save_vs "none"
   *set combat_atk_blinded false
@@ -309,7 +321,7 @@
   *set check_add_prof_bonus false
   *set check_no_guidance false
   *set check_silent false
-  *set guidance_hold false
+  *set boon_hold false
   *set check_dc_label ""
   *set save_vs "none"
   *set combat_atk_blinded false
@@ -354,7 +366,7 @@
 *set check_add_prof_bonus false
 *set check_no_guidance false
 *set check_silent false
-*set guidance_hold false
+*set boon_hold false
 *set save_vs "none"
 *set combat_atk_blinded false
 *set combat_atk_restrained false
@@ -374,6 +386,41 @@
 *comment is fixed per skill by RAW, not something a caller picks -- adding a new skill only ever means adding
 *comment one *create (above) and one branch here, never touching roll_skill_check or roll_d20_check themselves.
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment CAST-AHEAD BOONS (2026-11-29): a spell cast ahead from the sidebar spellbook that waits for the next ability check of its kind, outside a fight, and is used up by it. Called by roll_d20_check
+*comment inside its own lock (never on a replay), so a refresh cannot spend a boon twice or apply it twice. A boon gives advantage and records itself in roll_boon_used; a roll that already has advantage
+*comment from somewhere else leaves the boon in place (as Heroic Inspiration does). check_skill is the banner's display name, which roll_skill_check sets to the winning skill; a direct roll_d20_check
+*comment caller names its own check ("Supernatural Interrogation"), which no boon matches. Guidance (+1d4, any check) stays in roll_d20_check itself, because it adds to the total rather than giving advantage.
+*comment TO ADD A BOON: one block here, plus the parts listed at thaumaturgy_minutes_left (startup_parts/28).
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label apply_cast_ahead_boons
+*if ((combat_engaged) or ((check_silent) or (not(save_vs = "none"))))
+  *return
+*comment Thaumaturgy (BG3's rule): advantage on an Intimidation or Performance check.
+*if (thaumaturgy_minutes_left > 0)
+  *if (((check_skill = "Intimidation") or (check_skill = "intimidation")) or ((check_skill = "Performance") or (check_skill = "performance")))
+    *if (not(advantage))
+      *set advantage true
+      *set roll_boon_used "thaumaturgy"
+      *set thaumaturgy_minutes_left 0
+*return
+
+*comment BOON PREVIEW (2026-11-29): *gosub_scene dice_engine boon_preview "<boon id>" before the text of an action whose check a cast-ahead boon will help, then read boon_will_apply, so the
+*comment page can describe the spell at work ("your voice booms off the stone") BEFORE the roll. True when the boon is waiting and no fight is on, or when this page's roll has already used it (a
+*comment replay after the dossier closes, when the timer is already spent), so a replay prints the same page. It assumes the roll has no advantage of its own (a boon never fires on one), so a caller
+*comment whose roll may already have advantage should not use it. Fixed-value sets only.
+*label boon_preview
+*params bp_id
+*set boon_will_apply false
+*if ((roll_locked) and (locked_page_id = page_id))
+  *set boon_will_apply (locked_boon_used = bp_id)
+  *return
+*if (combat_engaged)
+  *return
+*if (bp_id = "thaumaturgy")
+  *set boon_will_apply (thaumaturgy_minutes_left > 0)
+*return
+
 *label collect_save_modifiers
 *comment Shared player advantage/disadvantage sources (placed after roll_d20_check so quicktest's entry label stays first).
 *comment Called by roll_d20_check here and by combat_dice.txt resolve_save for player saving throws.

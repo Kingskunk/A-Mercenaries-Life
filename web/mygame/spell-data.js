@@ -84,7 +84,7 @@
       text: "A cruel, perfectly-aimed insult that rattles its target enough to genuinely throw off their next strike. It deals 1d4 psychic damage, and their following attack comes at disadvantage—the words have to be heard and understood to land." },
     { id: "thaumaturgy", name: "Thaumaturgy", level: 0, schools: "Transmutation",
       time: "Action", range: "Near", components: "V", duration: "Up to a minute",
-      text: "Small, innate parlor tricks of infernal blood: your voice booms, your eyes flash, doors slam and flames gutter at your word. It frightens the credulous and proves nothing to anyone else." },
+      text: "Small, innate parlor tricks of infernal blood: your voice booms, your eyes flash, doors slam and flames gutter at your word. It frightens the credulous and proves nothing to anyone else. Worked just before you threaten or perform, it gives your next Intimidation or Performance check advantage." },
     { id: "control_flames", name: "Control Flames", level: 0, schools: "Transmutation",
       time: "Action", range: "Far", components: "S", duration: "Instant, or an hour",
       text: "A gesture that takes hold of a fire you did not light. You can swell it, smother it, change its colour, or hold a shape in it. It must already be burning, and it will not take hold of anything larger than a hearth." },

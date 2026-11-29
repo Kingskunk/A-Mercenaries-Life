@@ -173,14 +173,30 @@
       *set clearhead_minutes_left - total_mins_this_call
     *else
       *set clearhead_minutes_left 0
-  *comment Guidance cast ahead from the spellbook: counted down with the clock; when the time is up it is gone unused. A timer of 0 means an old in-scene cast, which has no time limit.
-  *comment guidance_hold (the checked action's own time, set just before this call and cleared by the roll) leaves the timer alone.
-  *if ((guidance_minutes_left > 0) and (total_mins_this_call > 0)) and (not(guidance_hold))
+  *comment Guidance and the other boons cast ahead from the spellbook (Thaumaturgy): counted down with the clock; when the time is up they are gone unused. A Guidance timer of 0 means an old in-scene cast, which has no time limit.
+  *comment boon_hold (the checked action's own time, set just before this call and cleared by the roll) leaves these timers alone.
+  *if ((guidance_minutes_left > 0) and (total_mins_this_call > 0)) and (not(boon_hold))
     *if (guidance_minutes_left > total_mins_this_call)
       *set guidance_minutes_left - total_mins_this_call
     *else
       *set guidance_minutes_left 0
       *set guidance_active false
+  *if ((thaumaturgy_minutes_left > 0) and (total_mins_this_call > 0)) and (not(boon_hold))
+    *if (thaumaturgy_minutes_left > total_mins_this_call)
+      *set thaumaturgy_minutes_left - total_mins_this_call
+    *else
+      *set thaumaturgy_minutes_left 0
+  *comment Lasting spells (Detect Magic, Speak with Animals): counted down with the clock like any other duration. boon_hold does not touch them; they are not waiting for a check.
+  *if (detect_magic_minutes_left > 0) and (total_mins_this_call > 0)
+    *if (detect_magic_minutes_left > total_mins_this_call)
+      *set detect_magic_minutes_left - total_mins_this_call
+    *else
+      *set detect_magic_minutes_left 0
+  *if (speak_with_animals_minutes_left > 0) and (total_mins_this_call > 0)
+    *if (speak_with_animals_minutes_left > total_mins_this_call)
+      *set speak_with_animals_minutes_left - total_mins_this_call
+    *else
+      *set speak_with_animals_minutes_left 0
   *if (unique_buff1_active) and (total_mins_this_call > 0)
     *if (unique_buff1_minutes_left > total_mins_this_call)
       *set unique_buff1_minutes_left - total_mins_this_call

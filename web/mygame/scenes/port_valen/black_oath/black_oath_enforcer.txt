@@ -103,8 +103,6 @@ You find the cellar down a narrow flight of stone steps off the lower lane, the 
 
 The debtor spits on the flagstones and shakes their head, grumbling that bad tides and spoiled silt-catch left their pockets empty, swearing the Black Oath won't see a single copper from this table today.
 
-*gosub_scene dungeon dg_spell_source "thaumaturgy" "Thaumaturgy" 0 "cantrip"
-*temp can_thaum dg_ss_can
 *gosub_scene dungeon dg_spell_source "prestidigitation" "Prestidigitation" 0 "cantrip"
 *temp can_presti dg_ss_can
 *gosub_scene dungeon dg_spell_source "mage_hand" "Mage Hand" 0 "cantrip"
@@ -113,30 +111,25 @@ The debtor spits on the flagstones and shakes their head, grumbling that bad tid
 *choice
   # [Intimidation] Slam your hand down and demand the twenty-eight coppers.@{show_stat_hints  [CHA DC 13]|}
     *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
+    *temp eo_thaum (roll_boon_used = "thaumaturgy")
     *if (check_success)
-      You slam your palm down onto the table with a sharp crack that rattles the tin cups. Your gaze cuts straight into the debtor's eyes, cold and merciless.
-
-      The debtor blanches, terror of syndicate retribution overcoming their greed. With trembling fingers, they push twenty-eight coppers across the rough cedar planks.
-      *goto job_success
-    *else
-      You slam your hand down, but your voice falters in the cellar draft. The debtor sneers, emboldened by your hesitation, and nods to the hired tough.
-
-      "Crack their ribs," the debtor snaps. The docker lunges forward!
-      *goto job1_fight
-
-  *if (can_thaum)
-    # [Cantrip: Thaumaturgy] Magnify your voice into a supernatural roar.@{show_stat_hints  [Adv, CHA DC 13]|}
-      *gosub_scene dungeon dg_spell_cast "thaumaturgy"
-      *set advantage true
-      *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
-      *if (check_success)
+      *if (eo_thaum)
         You channel the spark in your blood. When you speak, your voice booms like thunder trapped in an iron vat. The cellar timbers groan, dust shakes loose from the rafters, and the flames in the tallow lamps flare pitch-black.
 
         The debtor shrieks, terrified that the devil itself has come for the coin, and hurls the money box straight toward you.
-        *goto job_success
       *else
+        You slam your palm down onto the table with a sharp crack that rattles the tin cups. Your gaze cuts straight into the debtor's eyes, cold and merciless.
+
+        The debtor blanches, terror of syndicate retribution overcoming their greed. With trembling fingers, they push twenty-eight coppers across the rough cedar planks.
+      *goto job_success
+    *else
+      *if (eo_thaum)
         You murmur the syllable, but the damp stone masonry muffles the resonance. The hired tough charges before the rumble can gather strength!
-        *goto job1_fight
+      *else
+        You slam your hand down, but your voice falters in the cellar draft. The debtor sneers, emboldened by your hesitation, and nods to the hired tough.
+
+        "Crack their ribs," the debtor snaps. The docker lunges forward!
+      *goto job1_fight
 
   *if (can_presti)
     # [Cantrip: Prestidigitation] Plunge the room into chilling darkness.@{show_stat_hints  [Adv, CHA DC 13]|}
@@ -222,8 +215,6 @@ Down along the district's lower mooring steps, brackish canal water laps against
 
 As your footsteps ring on the wet masonry, the skimmers look up, gruffly warning you to move along and claiming the water belongs to whoever poles it.
 
-*gosub_scene dungeon dg_spell_source "thaumaturgy" "Thaumaturgy" 0 "cantrip"
-*temp can_thaum dg_ss_can
 *gosub_scene dungeon dg_spell_source "control_flames" "Control Flames" 0 "cantrip"
 *temp can_flames dg_ss_can
 *gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
@@ -235,26 +226,21 @@ As your footsteps ring on the wet masonry, the skimmers look up, gruffly warning
 *choice
   # [Intimidation] Kick their mooring spar and demand the twenty-six coppers.@{show_stat_hints  [CHA DC 13]|}
     *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
+    *temp eo_thaum (roll_boon_used = "thaumaturgy")
     *if (check_success)
-      You kick their mooring spar hard against the stone, sending a jolt through their hull. You tower over their skiff with cold, unblinking menace.
+      *if (eo_thaum)
+        You unleash a supernatural shout that echoes across the dark basin like a cannonade. Waves ripple against the revetments, and the water-skimmers panic, dropping their purse onto the wet steps and shoving off in terror.
+      *else
+        You kick their mooring spar hard against the stone, sending a jolt through their hull. You tower over their skiff with cold, unblinking menace.
 
-      The lead skimmer curses under his breath, realizes whose colors you answer to, and flings a heavy leather purse onto the stone before poling frantically away into the mist.
+        The lead skimmer curses under his breath, realizes whose colors you answer to, and flings a heavy leather purse onto the stone before poling frantically away into the mist.
       *goto job_success
     *else
-      You kick the spar, but the skimmer braces it with an iron hook, snarling an oath. "Get wet, gutter rat!" He swings the hook at your chest!
-      *goto job2_fight
-
-  *if (can_thaum)
-    # [Cantrip: Thaumaturgy] Boom like thunder across the canal water.@{show_stat_hints  [Adv, CHA DC 13]|}
-      *gosub_scene dungeon dg_spell_cast "thaumaturgy"
-      *set advantage true
-      *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
-      *if (check_success)
-        You unleash a supernatural shout that echoes across the dark basin like a cannonade. Waves ripple against the revetments, and the water-skimmers panic, dropping their purse onto the wet steps and shoving off in terror.
-        *goto job_success
-      *else
+      *if (eo_thaum)
         The river draft disperses the sound into a hollow rumble. Recognizing it as a parlor trick, the skimmers raise their maces and leap onto the quay!
-        *goto job2_fight
+      *else
+        You kick the spar, but the skimmer braces it with an iron hook, snarling an oath. "Get wet, gutter rat!" He swings the hook at your chest!
+      *goto job2_fight
 
   *if (can_flames)
     # [Cantrip: Control Flames] Flare their pitch-torch into a roaring wall.@{show_stat_hints  [Adv, CHA DC 13]|}
@@ -355,8 +341,6 @@ As the boat enters the shadows of a bridge foundation, the sound of scraping boo
 
 *gosub_scene dungeon dg_spell_source "light" "Light" 0 "cantrip"
 *temp can_light dg_ss_can
-*gosub_scene dungeon dg_spell_source "thaumaturgy" "Thaumaturgy" 0 "cantrip"
-*temp can_thaum dg_ss_can
 *gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
 *temp can_illusion dg_ss_can
 
@@ -393,24 +377,19 @@ As the boat enters the shadows of a bridge foundation, the sound of scraping boo
 
   # [Intimidation] Step forward and roar a challenge up into the bridge arch.@{show_stat_hints  [CHA DC 13]|}
     *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
+    *temp eo_thaum (roll_boon_used = "thaumaturgy")
     *if (check_success)
-      You step forward and unleash a savage battle-cry that reverberates off the stone masonry like a thunderclap. The sheer ferocity of your challenge breaks their nerve, and they flee along the bridge parapet.
+      *if (eo_thaum)
+        You clap your hands together and channel a deafening boom of unnatural thunder that shakes loose pebbles from the bridge arch. Terrified that the masonry is collapsing, the ambushers flee in blind panic.
+      *else
+        You step forward and unleash a savage battle-cry that reverberates off the stone masonry like a thunderclap. The sheer ferocity of your challenge breaks their nerve, and they flee along the bridge parapet.
       *goto job_success
     *else
-      Your shout echoes thin in the cavernous arch. Laughing at the lone defender, the hijackers drop down swinging!
-      *goto job3_fight
-
-  *if (can_thaum)
-    # [Cantrip: Thaumaturgy] Unleash a deafening clap of thunder.@{show_stat_hints  [Adv, CHA DC 13]|}
-      *gosub_scene dungeon dg_spell_cast "thaumaturgy"
-      *set advantage true
-      *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
-      *if (check_success)
-        You clap your hands together and channel a deafening boom of unnatural thunder that shakes loose pebbles from the bridge arch. Terrified that the masonry is collapsing, the ambushers flee in blind panic.
-        *goto job_success
-      *else
+      *if (eo_thaum)
         The stone conduits dampen the reverberation, and the hijackers drop onto the deck with weapons ready!
-        *goto job3_fight
+      *else
+        Your shout echoes thin in the cavernous arch. Laughing at the lone defender, the hijackers drop down swinging!
+      *goto job3_fight
 
   *if (can_illusion)
     # [Cantrip: Minor Illusion] Conjure the sounds of an arriving second crew.@{show_stat_hints  [Adv, CHA DC 13]|}

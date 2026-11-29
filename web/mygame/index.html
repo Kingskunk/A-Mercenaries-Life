@@ -1640,6 +1640,18 @@ button#statSidebar .turnRow,
     // Poisoned (2026-10-31): a condition of its own, shown wherever the player is, with the time that is left.
     var poisonLeft = Number(s.poisoned_minutes_left) || 0;
     if (poisonLeft > 0) condChipsHtml += "<div class=\"sbConds\"><span class=\"sbCond bad\" data-tip=\"Poisoned: disadvantage on every d20 roll. About " + (poisonLeft >= 60 ? Math.ceil(poisonLeft / 60) + " hour" + (Math.ceil(poisonLeft / 60) === 1 ? "" : "s") : poisonLeft + " minutes") + " left.\">Poisoned</span></div>";
+    // Active spells (2026-11-29): the boons cast ahead (Guidance, Thaumaturgy) and the lasting spells (Detect Magic, Speak with Animals), one chip each while it runs, so the
+    // player can see what is on them before choosing a check. Outside a fight only; a new boon or lasting spell adds one line here.
+    if (!isTruthy(s.combat_engaged)) {
+      var spellChips = "";
+      function spellChip(label, tip) { spellChips += "<span class=\"sbCond good\" data-tip=\"" + esc(tip) + "\">" + esc(label) + "</span>"; }
+      function minsLeft(v) { var n = Number(v) || 0; return n > 0 ? " About " + n + (n === 1 ? " minute" : " minutes") + " left." : ""; }
+      if (isTruthy(s.guidance_active)) spellChip("Guidance", "Guidance: your next ability check gets +1d4." + minsLeft(s.guidance_minutes_left));
+      if (Number(s.thaumaturgy_minutes_left) > 0) spellChip("Thaumaturgy", "Thaumaturgy: your next Intimidation or Performance check has advantage." + minsLeft(s.thaumaturgy_minutes_left));
+      if (Number(s.detect_magic_minutes_left) > 0) spellChip("Detect Magic", "Detect Magic: you sense the magic nearby." + minsLeft(s.detect_magic_minutes_left));
+      if (Number(s.speak_with_animals_minutes_left) > 0) spellChip("Speak with Animals", "Speak with Animals: beasts can understand you, and you them." + minsLeft(s.speak_with_animals_minutes_left));
+      if (spellChips) condChipsHtml += "<div class=\"sbConds\">" + spellChips + "</div>";
+    }
     var resourceHtml = "";
     if (s.character_class === "wizard") {
       resourceHtml = slotRow("Spell Slots", s.spell_slots_1, s.spell_slots_max_1, "");
@@ -2854,7 +2866,9 @@ button#statSidebar .turnRow,
   // Spells that can be cast out of a fight, and the dossier label that does it (choicescript_stats.txt). The sidebar only writes stats, so a cast cannot run from here: the Cast
   // button opens the dossier's own Cast menu, real ChoiceScript with the slot spend and replay locks, the same route the inventory's Rest card takes. A spell is added here when
   // the dossier gains an entry for it. Not offered mid-fight (the fight has its own options) or while the dossier is already open.
-  var CASTABLE_OUT_OF_COMBAT = { mage_armor: "codex_cast_now_mage_armor", false_life: "codex_cast_now_false_life", guidance: "codex_cast_now_guidance" };
+  var CASTABLE_OUT_OF_COMBAT = { mage_armor: "codex_cast_now_mage_armor", false_life: "codex_cast_now_false_life", guidance: "codex_cast_now_guidance",
+    // Cast-ahead boons and lasting spells (2026-11-29): Thaumaturgy waits for the next Intimidation or Performance check; Detect Magic and Speak with Animals run ten minutes.
+    thaumaturgy: "codex_cast_now_thaumaturgy", detect_magic: "codex_cast_now_detect_magic", speak_with_animals: "codex_cast_now_speak_with_animals" };
   function canOpenDossier() {
     var s = window.stats || {};
     if (s.scene && s.scene.secondaryMode === "stats") return false;

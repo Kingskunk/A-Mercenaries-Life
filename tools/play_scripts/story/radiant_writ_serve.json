@@ -1,0 +1,59 @@
+{
+  "note": "Writ & Summons Service: serve a receipt-complication writ in Broadmead and verify the quittance for +3c bonus (refresh-safe).",
+  "scene": "port_valen/radiant/hall_writ",
+  "label": "wr_do",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Marketday",
+  "rand": "high",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_on": false,
+    "ow_pos": "bm",
+    "current_district": "overworld",
+    "campaign_day": 2,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "time_period": "Morning",
+    "day_of_week": "Marketday",
+    "show_stat_hints": true,
+    "int_score": 18,
+    "wrs_stage": "active",
+    "wrs_origin": "ht",
+    "wrs_origin_name": "Hartwell",
+    "wrs_to": "bm",
+    "wrs_to_name": "Broadmead",
+    "wrs_kind": "debt",
+    "wrs_kind_title": "Debt Demand",
+    "wrs_kind_phrase": "a sealed debt demand",
+    "wrs_venue": "cottage",
+    "wrs_comp": "receipt",
+    "wrs_who": "Maren Holt",
+    "wrs_trade": "weaver",
+    "wrs_fee": 14,
+    "wrs_fee_text": "1 Silver Mark, 4 Copper Bits",
+    "wrs_bribe": 7,
+    "wrs_bribe_text": "7 Copper Bits",
+    "wrs_bonus": 0,
+    "wrs_outcome": "",
+    "wrs_until": 6,
+    "wrs_seed": 42,
+    "wrs_gov": "gault"
+  },
+  "steps": [
+    { "pick": "Examine the ink, seal ridge, and hall counter-stamp closely" }
+  ],
+  "watch": ["wrs_stage", "wrs_outcome", "wrs_bonus"],
+  "expect": {
+    "vars": {
+      "wrs_stage": "ready",
+      "wrs_outcome": "receipt",
+      "wrs_bonus": 3
+    },
+    "text": [
+      "Docket noted with verified proof"
+    ]
+  }
+}

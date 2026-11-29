@@ -324,6 +324,8 @@ You crouch near the bridge post at eye level with the shaggy farm dog.
   Tracing slow circles in the dirt, you murmur the long chant until the rush of the water fades behind the clear sense of its voice.
 *elseif (dg_ss_cost = "slot")
   You speak the quiet words of the spell, feeling the magic settle between you as the hound tilts its head.
+*elseif (dg_ss_cost = "active")
+  The spell is still on you, and the dog's watchful huffing resolves into speech as it tilts its head.
 *else
   You murmur the familiar words under your breath until its watchful huffing resolves into speech.
 
@@ -422,9 +424,6 @@ The boy glances quickly at the older shepherd before bending back over his brush
 *gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
 *temp bm_mare_can_charm dg_ss_can
 *temp bm_mare_tag_charm dg_ss_tag
-*gosub_scene dungeon dg_spell_source "thaumaturgy" "Thaumaturgy" 0 "cantrip"
-*temp bm_mare_can_thaum dg_ss_can
-*temp bm_mare_word_thaum dg_ss_word
 *temp bm_mare_can_pay_pound ((((gold * 100) + (silver * 10)) + copper) >= 10)
 [b]◈ THE COMMONS POUND[/b]
 *line_break
@@ -443,9 +442,6 @@ Thistle does not move an inch from the bar. "Countess's rails down in the Home M
 *choice
   # Propose walking down together so Mardred Birchstone can rule on it at the Hall.@{show_stat_hints  [Persuasion DC 12]|}
     *goto bm_mare_pound_settle
-  *if (bm_mare_can_thaum)
-    # [${bm_mare_word_thaum}: Thaumaturgy] Wipe the mud off the brand and boom your voice.@{show_stat_hints  [Intimidation DC 13, Adv]|}
-      *goto bm_mare_pound_thaum
   # Wipe the mud off House Gault's brand and warn him against holding her.@{show_stat_hints  [Intimidation DC 13]|}
     *goto bm_mare_pound_authority
   *if (bm_mare_can_pay_pound)
@@ -503,53 +499,50 @@ Mardred looks up at you. "Take the mare over the bridge to Marren. Tell her the 
 *page_break Lead Magpie across the bridge…
 *goto bm_mare_resolve
 
-*label bm_mare_pound_thaum
-*set scenery_subplace "generic_village_pasture"
-*gosub_scene dungeon dg_spell_source "thaumaturgy" "Thaumaturgy" 0 "cantrip"
-*gosub_scene dungeon dg_spell_cast "thaumaturgy"
-You step up to the fieldstone enclosure, reach calmly over the top to wipe the caked mud off House Gault's golden horse brand, and let the cantrip swell your voice across the hilltop while the heavy wooden bar shudders audibly in its socket.
-
-"This mount carries the Countess's own mark," your booming voice rolls along the ridge. "Slide that bar aside before Langston hears who kept her."
-*set advantage true
-*gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
-*if (check_success)
-  Thistle flinches a step away from the rattling timber, his face paling under its weatherbeaten tan. Lowering the point of his staff to the dirt, he shoves the bar clear of the opening with one boot.
-
-  "Keep your magic off our hills," he mutters bitterly. "Take the Countess's animal and go. Broadmead won't forget how her people talk to us."
-  *set bm_mare_ending "returned"
-  *set bm_mare_how "law"
-  *page_break Lead Magpie out of the pound…
-  *goto bm_mare_return_trip
-*else
-  The unnatural roar echoes too sharply off the enclosure stones. Inside, Magpie throws her head high in sudden terror, wheels away from you both, and scrambles over the crumbling low corner of the masonry. Loose stones tumble down the bank as she lands hard on the steep grassy slope beyond, her rough neck cord trailing behind her hooves as she bolts toward the rocky drop.
-
-  Thistle stares at the broken corner, glares at you in disgust, and turns away along the crest. "Chase her down yourself, then!" he calls back over his shoulder.
-  *page_break Scramble after Magpie…
-  *goto bm_mare_spooked
-
 *label bm_mare_pound_authority
 *set scenery_subplace "generic_village_pasture"
-You step straight to the enclosure, reach over to rub the dried mud off the golden horse brand on Magpie's left shoulder, and hold Thistle's gaze without blinking.
-*if (bm_mare_clue_led)
-  "She didn't wander into this pen on her own," you say coldly. "I saw heavy footprints halfway down the climb where you caught her and led her up here. Down in Langston Hall, taking a Countess's branded mount by hand isn't grazing custom. It's horse theft."
-  *set advantage true
+*comment Thaumaturgy cast ahead from the sidebar (2026-11-29) gives this check advantage (dice_engine.txt apply_cast_ahead_boons) and turns the warning into the booming voice; this replaced a
+*comment separate Thaumaturgy option. With the footprint clue the warning already has advantage, so the boon would not fire and the plain warning is used.
+*temp bm_thaum false
+*if (not(bm_mare_clue_led))
+  *gosub_scene dice_engine boon_preview "thaumaturgy"
+  *set bm_thaum boon_will_apply
+*if (bm_thaum)
+  You step up to the fieldstone enclosure, reach calmly over the top to wipe the caked mud off House Gault's golden horse brand, and let the cantrip swell your voice across the hilltop while the heavy wooden bar shudders audibly in its socket.
+
+  "This mount carries the Countess's own mark," your booming voice rolls along the ridge. "Slide that bar aside before Langston hears who kept her."
 *else
-  "That is House Gault's brand under my hand," you tell him coldly. "Holding a Countess's mount for ransom will bring troopers up this path, not silver."
+  You step straight to the enclosure, reach over to rub the dried mud off the golden horse brand on Magpie's left shoulder, and hold Thistle's gaze without blinking.
+  *if (bm_mare_clue_led)
+    "She didn't wander into this pen on her own," you say coldly. "I saw heavy footprints halfway down the climb where you caught her and led her up here. Down in Langston Hall, taking a Countess's branded mount by hand isn't grazing custom. It's horse theft."
+    *set advantage true
+  *else
+    "That is House Gault's brand under my hand," you tell him coldly. "Holding a Countess's mount for ransom will bring troopers up this path, not silver."
 *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
 *if (check_success)
-  Thistle's jaw works silently for a moment, his knuckles white on the ash staff. Then he spits onto the dirt and drags the wooden bar clear of the gap.
+  *if (bm_thaum)
+    Thistle flinches a step away from the rattling timber, his face paling under its weatherbeaten tan. Lowering the point of his staff to the dirt, he shoves the bar clear of the opening with one boot.
 
-  "Always threats when Hall brass comes up the hill," he says flatly. "Take her and clear off. Folks on the common have long memories."
+    "Keep your magic off our hills," he mutters bitterly. "Take the Countess's animal and go. Broadmead won't forget how her people talk to us."
+  *else
+    Thistle's jaw works silently for a moment, his knuckles white on the ash staff. Then he spits onto the dirt and drags the wooden bar clear of the gap.
+
+    "Always threats when Hall brass comes up the hill," he says flatly. "Take her and clear off. Folks on the common have long memories."
   *set bm_mare_ending "returned"
   *set bm_mare_how "law"
   *page_break Lead Magpie out of the pound…
   *goto bm_mare_return_trip
 *else
-  Thistle's face flushes dark red, and he slams the butt of his staff hard against the stone post in anger. "Nobody calls me a horse thief on my own hill!" he shouts.
+  *if (bm_thaum)
+    The unnatural roar echoes too sharply off the enclosure stones. Inside, Magpie throws her head high in sudden terror, wheels away from you both, and scrambles over the crumbling low corner of the masonry. Loose stones tumble down the bank as she lands hard on the steep grassy slope beyond, her rough neck cord trailing behind her hooves as she bolts toward the rocky drop.
 
-  At the sharp crack of wood on rock right beside her head, Magpie rears in panic, wheels into the low broken corner of the enclosure, and vaults the tumbling stones onto the steep grassy slope beyond, her rough neck cord trailing behind her as she bolts toward the loose rock below.
+    Thistle stares at the broken corner, glares at you in disgust, and turns away along the crest. "Chase her down yourself, then!" he calls back over his shoulder.
+  *else
+    Thistle's face flushes dark red, and he slams the butt of his staff hard against the stone post in anger. "Nobody calls me a horse thief on my own hill!" he shouts.
 
-  Thistle glares at his broken wall, spits into the dirt, and turns up the ridge with his staff over his shoulder. "Fetch the Countess's beast off the drop yourself!"
+    At the sharp crack of wood on rock right beside her head, Magpie rears in panic, wheels into the low broken corner of the enclosure, and vaults the tumbling stones onto the steep grassy slope beyond, her rough neck cord trailing behind her as she bolts toward the loose rock below.
+
+    Thistle glares at his broken wall, spits into the dirt, and turns up the ridge with his staff over his shoulder. "Fetch the Countess's beast off the drop yourself!"
   *page_break Scramble after Magpie…
   *goto bm_mare_spooked
 
@@ -764,6 +757,8 @@ Fifty paces downhill, Magpie trots wild-eyed along the grass edge with her ears 
 *gosub_scene dungeon dg_spell_cast "speak_with_animals"
 *if (dg_ss_cost = "scroll")
   Drawing the scroll clear against your palm as you jog, you speak its quick syllables until the parchment crumbles and a horse's blunt panic sharpens into sense.
+*elseif (dg_ss_cost = "active")
+  The spell is still on you, and it bridges the gap between your voice and the mare's ears.
 *else
   Speaking the swift words of the spell on the slope, you let its magic bridge the gap between your voice and the mare's ears.
 

@@ -1,0 +1,37 @@
+{
+  "_why": "LASTING SPELLS (2026-11-29): Detect Magic from the sidebar spends one slot, runs ten minutes, and ends a Guidance cast ahead (both are concentration).",
+  "scene": "choicescript_stats",
+  "label": "codex_cast_now_detect_magic",
+  "preset": "Cadre Force-Weaver",
+  "refresh": false,
+  "stats": {
+    "character_level": 1,
+    "spell_slots_max_1": 2,
+    "spell_slots_1": 2,
+    "known_detect_magic": true,
+    "combat_engaged": false,
+    "guidance_active": true,
+    "guidance_minutes_left": 1,
+    "detect_magic_minutes_left": 0
+  },
+  "steps": [],
+  "watch": [
+    "detect_magic_minutes_left",
+    "guidance_active",
+    "spell_slots_1",
+    "spell_cast_toast"
+  ],
+  "expect": {
+    "vars": {
+      "detect_magic_minutes_left": 10,
+      "guidance_active": false,
+      "guidance_minutes_left": 0,
+      "spell_slots_1": 1,
+      "spell_cast_toast": "Detect Magic: for the next 10 minutes you sense the magic nearby. Guidance ends."
+    }
+  },
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "high"
+}

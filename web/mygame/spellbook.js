@@ -61,7 +61,9 @@
   ];
 
   // Spells that can be cast outside a fight, and the dossier label that does it (choicescript_stats.txt).
-  var CASTABLE_OUT_OF_COMBAT = { mage_armor: "codex_cast_now_mage_armor", false_life: "codex_cast_now_false_life", guidance: "codex_cast_now_guidance" };
+  var CASTABLE_OUT_OF_COMBAT = { mage_armor: "codex_cast_now_mage_armor", false_life: "codex_cast_now_false_life", guidance: "codex_cast_now_guidance",
+    // Cast-ahead boons and lasting spells (2026-11-29): Thaumaturgy waits for the next Intimidation or Performance check; Detect Magic and Speak with Animals run ten minutes.
+    thaumaturgy: "codex_cast_now_thaumaturgy", detect_magic: "codex_cast_now_detect_magic", speak_with_animals: "codex_cast_now_speak_with_animals" };
 
   function known() {
     var s = statsNow(), slots = window.SPELL_SLOTS || [], out = [], seen = {}, i;

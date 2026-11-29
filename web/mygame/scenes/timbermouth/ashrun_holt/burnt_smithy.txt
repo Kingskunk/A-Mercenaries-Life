@@ -307,18 +307,12 @@ He reaches into a tin box by the stove and slides a stack of coins across the bo
 *gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
 *temp ahf_can_charm dg_ss_can
 *temp ahf_word_charm dg_ss_word
-*gosub_scene dungeon dg_spell_source "thaumaturgy" "Thaumaturgy" 0 "cantrip"
-*temp ahf_can_thaum dg_ss_can
-*temp ahf_word_thaum dg_ss_word
 *choice
   *if (ahf_can_charm)
     # [${ahf_word_charm}: Charm Person] Ease his guard and urge him to confess. [Persuasion, Adv]
       *goto ahf_confront_charm
   # Urge him to face Durgan now before the whole village notices his wounds. [Persuasion]
     *goto ahf_confront_persuade
-  *if (ahf_can_thaum)
-    # [${ahf_word_thaum}: Thaumaturgy] Boom your voice and slam the shutters. [Intimidation, Adv]
-      *goto ahf_confront_thaum
   # Step closer and tell him he walks to Durgan or gets dragged there. [Intimidation]
     *goto ahf_confront_intimidate
   # Grab him before he reaches the stove poker and haul him out. [Athletics]
@@ -362,39 +356,31 @@ He reaches into a tin box by the stove and slides a stack of coins across the bo
   Jory shakes his head hard, his fingers edging toward the iron poker by the stove. "Durgan won't settle for timber, and you know it. Take the coins and walk out."
   *goto ahf_confront_fallback
 
-*label ahf_confront_thaum
-*gosub_scene dungeon dg_spell_source "thaumaturgy" "Thaumaturgy" 0 "cantrip"
-*gosub_scene dungeon dg_spell_cast "thaumaturgy"
-*set advantage true
-*gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
-*set minutes_to_pass 5
-*set time_advance_call_id "ahf_thaum_time"
-*gosub ahf_advance_time
-*if (check_success)
-  Your voice swells to a low thunder that shakes the rafters. Both shutters slam against the log walls at once, and ash puffs out of the stove grate. Jory flinches so hard his stool tips over.
-
-  "Stop, stop! I'm coming!" he gasps, scrambling for his shoe with shaking fingers. "Don't do that again. I'll tell Durgan everything."
-  *set ahf_stage 4
-  *set ahf_ending "returned_peaceful"
-  *goto ahf_walk_back
-*else
-  The shutters bang and ash blows across the floor, making Jory pale, but cornered fear stiffens his spine. He snatches the iron poker off the stove hearth. "Stay off! Take the coins or try me!"
-  *goto ahf_confront_fallback
-
 *label ahf_confront_intimidate
+*comment Thaumaturgy cast ahead from the sidebar (2026-11-29) gives this check advantage (dice_engine.txt apply_cast_ahead_boons); roll_boon_used then picks the booming-voice text. This replaced a
+*comment separate Thaumaturgy option. The roll comes before the text here, so no boon_preview is needed.
 *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
+*temp ahf_thaum (roll_boon_used = "thaumaturgy")
 *set minutes_to_pass 5
 *set time_advance_call_id "ahf_intim_time"
 *gosub ahf_advance_time
 *if (check_success)
-  You step into his reach without blinking, your gaze level and unflinching. He glances down at his own bleeding forearm, and the fight drains out of him.
+  *if (ahf_thaum)
+    Your voice swells to a low thunder that shakes the rafters. Both shutters slam against the log walls at once, and ash puffs out of the stove grate. Jory flinches so hard his stool tips over.
 
-  "Fine," he admits, voice shaking. "Keep your hands off me. I'll put the boot on and walk."
+    "Stop, stop! I'm coming!" he gasps, scrambling for his shoe with shaking fingers. "Don't do that again. I'll tell Durgan everything."
+  *else
+    You step into his reach without blinking, your gaze level and unflinching. He glances down at his own bleeding forearm, and the fight drains out of him.
+
+    "Fine," he admits, voice shaking. "Keep your hands off me. I'll put the boot on and walk."
   *set ahf_stage 4
   *set ahf_ending "returned_peaceful"
   *goto ahf_walk_back
 *else
-  Cornered fear gets the better of him. Jory grabs the iron poker by the stove and holds it across his chest. "I'm not walking into Durgan's hammer. Take the coins or come take me."
+  *if (ahf_thaum)
+    The shutters bang and ash blows across the floor, making Jory pale, but cornered fear stiffens his spine. He snatches the iron poker off the stove hearth. "Stay off! Take the coins or try me!"
+  *else
+    Cornered fear gets the better of him. Jory grabs the iron poker by the stove and holds it across his chest. "I'm not walking into Durgan's hammer. Take the coins or come take me."
   *goto ahf_confront_fallback
 
 *label ahf_confront_fallback

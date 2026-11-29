@@ -194,6 +194,8 @@ Motioning the woman down behind the well, you step calmly into the middle of the
 *gosub_scene dungeon dg_spell_cast "speak_with_animals"
 *if (dg_ss_cost = "scroll")
   You unroll the scroll and breathe the quick syllables as the hound rounds the upper terrace wall.
+*elseif (dg_ss_cost = "active")
+  The spell is still on you as the hound rounds the upper terrace wall, its breath huffing clear meaning through the night air.
 *else
   You breathe the quick words of the spell as the hound rounds the upper terrace wall, its breath huffing clear meaning through the night air.
 
@@ -587,9 +589,6 @@ Lina sits on the edge of the straw mattress, wringing out the washcloth over the
     *if (neglect_damage_fatigue > neglect_damage_hunger)
       *set death_cause "exhaustion"
     *goto_scene death death_screen
-*gosub_scene dungeon dg_spell_source "thaumaturgy" "Thaumaturgy" 0 "cantrip"
-*temp sw_hall_thaum dg_ss_can
-*temp sw_hall_thaum_word dg_ss_word
 
 [b]◈ THE GATHERING HALL[/b]
 *line_break
@@ -617,9 +616,6 @@ Two villagers standing near the benches go dead still. Nora Greer looks slowly f
   *else
     # Set the heaviest brass weight on Nora's table and inspect it for tampering.@{show_stat_hints  [Investigation DC 13]|}
       *goto pc_sw_hall_prove
-  *if (sw_hall_thaum)
-    # [${sw_hall_thaum_word}: Thaumaturgy] Boom your voice through the hall and dare Kelm.@{show_stat_hints  [Intimidation DC 13, Adv]|}
-      *goto pc_sw_hall_thaum
   # Step between Kelm and the table and warn him off the weights.@{show_stat_hints  [Intimidation DC 14]|}
     *goto pc_sw_hall_intimidate
   # Step out from behind the table and end this with Kelm right now. [Lethal Combat]
@@ -653,43 +649,42 @@ Two villagers standing near the benches go dead still. Nora Greer looks slowly f
   Before you can expose the lead core clearly, Kelm lunges across the trestle table to snatch the wooden box back into his coat, snarling at you to get out of his way!
   *goto pc_sw_hall_fight_start
 
-*label pc_sw_hall_thaum
-*set scenery_subplace "generic_village_gathering_hall"
-*gosub_scene dungeon dg_spell_source "thaumaturgy" "Thaumaturgy" 0 "cantrip"
-*gosub_scene dungeon dg_spell_cast "thaumaturgy"
-You step clear of the trestle table and let the cantrip swell your voice until the hanging brass bell trembles on its rope and the window shutters shudder in their frames.
-
-"Your rigged brass stays on this table, Kelm," your voice booms through the hall. "Touch it, and Hartwell hears what you have been stealing from House Ferrand over your dead body."
-*set advantage true
-*gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
-*if (check_success)
-  Kelm flinches back a full pace from the vibrating planks, his eyes wide and bloodshot.
-  *if (pc_sw_patrol_alive)
-    Both of his estate hands back hastily onto the porch, wanting no part of magic under the village head's roof.
-  Seeing himself alone and exposed, Kelm spits a curse, shoves past the doorway, and bolts up the slope toward the Hartwell road before the estate steward can question him. Nora reaches calmly for the wooden box and locks it in her desk drawer.
-  *set pc_sw_ending "exposed"
-  *set pc_sw_hall_way "voice"
-  *goto pc_sw_hall_resolve
-*else
-  Cornered panic overrides his fear. "Witchcraft in the Hall! Take them down!" Kelm roars, rushing around the table!
-  *goto pc_sw_hall_fight_start
-
 *label pc_sw_hall_intimidate
 *set scenery_subplace "generic_village_gathering_hall"
-You step calmly between Kelm and Nora's table, going utterly still as you hold his bloodshot stare.
-*if (not(pc_sw_patrol_alive))
-  "Your two men down by the well aren't coming up that hill, Kelm," you say flatly. "Walk out that door while you still have legs, or leave your blood on Nora's floor."
-  *set advantage true
+*comment Thaumaturgy cast ahead from the sidebar (2026-11-29) gives this check advantage (dice_engine.txt apply_cast_ahead_boons) and turns the warning into the booming voice; this replaced a
+*comment separate Thaumaturgy option. With Kelm's men dead the stare already has advantage, so the boon would not fire and the plain warning is used.
+*temp sw_thaum false
+*if (pc_sw_patrol_alive)
+  *gosub_scene dice_engine boon_preview "thaumaturgy"
+  *set sw_thaum boon_will_apply
+*if (sw_thaum)
+  You step clear of the trestle table and let the cantrip swell your voice until the hanging brass bell trembles on its rope and the window shutters shudder in their frames.
+
+  "Your rigged brass stays on this table, Kelm," your voice booms through the hall. "Touch it, and Hartwell hears what you have been stealing from House Ferrand over your dead body."
 *else
-  "Those weights are plugged with lead, and every pair of eyes in this room is about to see it," you say quietly. "Walk out now, or bleed on these planks for a bailiff's wage."
+  You step calmly between Kelm and Nora's table, going utterly still as you hold his bloodshot stare.
+  *if (not(pc_sw_patrol_alive))
+    "Your two men down by the well aren't coming up that hill, Kelm," you say flatly. "Walk out that door while you still have legs, or leave your blood on Nora's floor."
+    *set advantage true
+  *else
+    "Those weights are plugged with lead, and every pair of eyes in this room is about to see it," you say quietly. "Walk out now, or bleed on these planks for a bailiff's wage."
 *gosub_scene dice_engine roll_skill_check 14 "intimidation" "" "" "" "" ""
 *if (check_success)
-  Kelm's jaw works silently as he weighs the odds, his gaze flicking from your steady stare to Nora's waiting hand on the brass bell rope. Slowly, he backs onto the porch, mutters a venomous curse, and breaks down the lane toward the Hartwell road before the estate steward hears of the missing weights. Nora calmly closes the wooden box and slides it behind her register.
+  *if (sw_thaum)
+    Kelm flinches back a full pace from the vibrating planks, his eyes wide and bloodshot. Both of his estate hands back hastily onto the porch, wanting no part of magic under the village head's roof.
+
+    Seeing himself alone and exposed, Kelm spits a curse, shoves past the doorway, and bolts up the slope toward the Hartwell road before the estate steward can question him. Nora reaches calmly for the wooden box and locks it in her desk drawer.
+    *set pc_sw_hall_way "voice"
+  *else
+    Kelm's jaw works silently as he weighs the odds, his gaze flicking from your steady stare to Nora's waiting hand on the brass bell rope. Slowly, he backs onto the porch, mutters a venomous curse, and breaks down the lane toward the Hartwell road before the estate steward hears of the missing weights. Nora calmly closes the wooden box and slides it behind her register.
+    *set pc_sw_hall_way "stare"
   *set pc_sw_ending "exposed"
-  *set pc_sw_hall_way "stare"
   *goto pc_sw_hall_resolve
 *else
-  Kelm's pride snaps under the watching eyes. "No drifter runs me off my own hill!" he snarls, lunging forward!
+  *if (sw_thaum)
+    Cornered panic overrides his fear. "Witchcraft in the Hall! Take them down!" Kelm roars, rushing around the table!
+  *else
+    Kelm's pride snaps under the watching eyes. "No drifter runs me off my own hill!" he snarls, lunging forward!
   *goto pc_sw_hall_fight_start
 
 *label pc_sw_hall_fight_start
@@ -1260,7 +1255,10 @@ You cast the sound of a stumbling mule and a cursed whisper forty paces back up 
 *set scenery_subplace "palmcote"
 *gosub_scene dungeon dg_spell_source "speak_with_animals" "Speak with Animals" 0 "spell"
 *gosub_scene dungeon dg_spell_cast "speak_with_animals"
-Whispering the spell from the terrace wall, you catch the hound's drowsy attention and promise it quiet rest by the fire if it ignores two quiet shadows along the lower ditch. The dog gives one low grunt, drops its chin back onto its paws, and lets you slip past the dozing men onto the Hartwell road.
+*if (dg_ss_cost = "active")
+  With the spell still on you, you lean over the terrace wall, catch the hound's drowsy attention and promise it quiet rest by the fire if it ignores two quiet shadows along the lower ditch. The dog gives one low grunt, drops its chin back onto its paws, and lets you slip past the dozing men onto the Hartwell road.
+*else
+  Whispering the spell from the terrace wall, you catch the hound's drowsy attention and promise it quiet rest by the fire if it ignores two quiet shadows along the lower ditch. The dog gives one low grunt, drops its chin back onto its paws, and lets you slip past the dozing men onto the Hartwell road.
 *goto pc_sw_escort_done
 
 *label pc_sw_escort_fight_start

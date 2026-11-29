@@ -1,0 +1,42 @@
+{
+  "note": "Writ & Summons Service: sign Hartwell's day-1 Trade Citation for Broadmead from the Notice Board (refresh-safe).",
+  "scene": "port_valen/radiant/notice_board",
+  "label": "nb_read",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "cr_origin": "ht",
+    "cr_inline": false,
+    "campaign_day": 1,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "time_period": "Morning",
+    "day_of_week": "Marketday",
+    "has_hall_insignia": true,
+    "hall_gault_registered": true,
+    "hall_insignia_rank_gault": "listed",
+    "wrs_stage": "none"
+  },
+  "steps": [
+    { "pick": "Press your insignia to the posting and take the writ" },
+    { "pick": "Step back from the notices" }
+  ],
+  "watch": ["wrs_stage", "wrs_origin", "wrs_to", "wrs_kind", "wrs_fee"],
+  "expect": {
+    "vars": {
+      "wrs_stage": "active",
+      "wrs_origin": "ht",
+      "wrs_to": "bm",
+      "wrs_kind": "guild",
+      "wrs_fee": 14
+    },
+    "text": [
+      "Notice taken: Trade Citation for"
+    ]
+  }
+}

@@ -1430,6 +1430,79 @@
     };
   }
   // 10 copper bits make a silver mark, 10 silver marks a gold crown.
+  // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  // WRIT & SUMMONS SERVICE (port_valen/radiant/hall_writ.txt): town and city boards post sealed legal notices
+  // (debt demands, witness summonses, lease notices, guild citations, estate notices) to be served to a named
+  // person in a neighboring settlement within the same territory, with the countersigned return slip brought back.
+  // 5 writ kinds x 4 venues x 6 hidden complications x 12 trades.
+  // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  var WRIT_KINDS = [
+    { id: "debt", title: "Debt Demand", phrase: "a sealed debt demand" },
+    { id: "witness", title: "Witness Summons", phrase: "a sealed witness summons" },
+    { id: "lease", title: "Lease Notice", phrase: "a sealed lease notice" },
+    { id: "guild", title: "Trade Citation", phrase: "a sealed trade citation" },
+    { id: "estate", title: "Estate Notice", phrase: "a sealed estate notice" }
+  ];
+  var WRIT_VENUES = ["taproom", "yard", "cottage", "edge"];
+  var WRIT_COMPS = ["stall", "alias", "hunt", "bribe", "rough", "receipt"];
+  var WRIT_TRADES = [
+    "cooper", "drover", "chandler", "wainwright", "farrier", "tanner",
+    "weaver", "carter", "fuller", "vintner", "sawyer", "dyer"
+  ];
+  var WRIT_FALLBACK_NAMES = [
+    "Maren Holt", "Tovin Breck", "Sera Kell", "Doran Pym", "Bram Fenner", "Lina Corby",
+    "Oswin Tallow", "Nora Bracken", "Gareth Loom", "Hilda Wren", "Caleb Moss", "Edna Sallow"
+  ];
+  function writPosting(origin, day, stats) {
+    var orgNode = NODES[origin];
+    if (!orgNode || (orgNode.kind !== "town" && orgNode.kind !== "city")) return null;
+    var s = stats || root.stats || {};
+    var orgHash = 0;
+    for (var i = 0; i < origin.length; i++) orgHash = ((orgHash * 31) + origin.charCodeAt(i)) >>> 0;
+    var seed = hash100((Math.floor(Number(day) || 0)) * 19 + 41, orgHash + 7);
+    if ((hash100(seed, 17) % 100) >= 50) return null;
+    var orgTerr = orgNode.territory || "valen";
+    var cands = [];
+    Object.keys(NODES).forEach(function (id) {
+      if (id === origin) return;
+      var n = NODES[id];
+      if (!n || (n.kind !== "village" && n.kind !== "town" && n.kind !== "city")) return;
+      if ((n.territory || "valen") !== orgTerr) return;
+      if (n.requires && !s[n.requires]) return;
+      var r = route(origin, id);
+      if (!r || !r.ok || !r.legs || r.legs.length < 1 || r.legs.length > 4) return;
+      var hops = r.legs.length;
+      var w = hops <= 2 ? 4 : (hops === 3 ? 2 : 1);
+      cands.push({ id: id, node: n, hops: hops, weight: w });
+    });
+    if (!cands.length) return null;
+    var sum = 0; cands.forEach(function (c) { sum += c.weight; });
+    var at = (hash100(seed, 29) / 10000) * sum, idx = 0;
+    while (idx < cands.length - 1 && at >= cands[idx].weight) { at -= cands[idx].weight; idx++; }
+    var target = cands[idx];
+    var kind = WRIT_KINDS[hash100(seed, 43) % WRIT_KINDS.length];
+    var venue = WRIT_VENUES[hash100(seed, 53) % WRIT_VENUES.length];
+    var compPool = kind.id === "estate" ? ["stall", "alias", "hunt", "rough"] : WRIT_COMPS;
+    var comp = compPool[hash100(seed, 67) % compPool.length];
+    var trade = WRIT_TRADES[hash100(seed, 79) % WRIT_TRADES.length];
+    var who = WRIT_FALLBACK_NAMES[hash100(seed, 89) % WRIT_FALLBACK_NAMES.length];
+    if (root.NameGen && typeof root.NameGen.pickRace === "function" && typeof root.NameGen.make === "function") {
+      try {
+        var race = root.NameGen.pickRace(seed, target.node.kind === "village" ? "village" : "town");
+        var made = root.NameGen.make(race, "any", "marches", seed);
+        if (made && made.full) who = made.full;
+      } catch (e) {}
+    }
+    var fee = Math.min(18, Math.max(11, 8 + target.hops * 3));
+    var bribe = Math.min(10, Math.max(6, Math.floor(fee * 0.55)));
+    return {
+      origin: origin, originName: orgNode.name, to: target.id, toName: target.node.name,
+      kind: kind.id, kindTitle: kind.title, kindPhrase: kind.phrase,
+      venue: venue, comp: comp, who: who, trade: trade,
+      fee: fee, feeText: coinText(fee), bribe: bribe, bribeText: coinText(bribe),
+      term: 5, seed: seed, no: 7200 + (Math.floor(Number(day) || 0) * 5 + (seed % 5))
+    };
+  }
   function coinText(copper) {
     var f = Math.max(0, Math.floor(Number(copper) || 0)), g = Math.floor(f / 100), s = Math.floor((f % 100) / 10), c = f % 10, parts = [];
     if (g) parts.push(g + (g === 1 ? " Gold Crown" : " Gold Crowns"));
@@ -1641,5 +1714,5 @@
     stats.wx_queue = JSON.stringify(queue);
   }
 
-  root.Overworld = { weatherZones: WEATHER_ZONES, weatherProfiles: WEATHER_PROFILES, weatherFields: WEATHER_FIELDS, districtZone: DISTRICT_ZONE, defaultWeatherZone: DEFAULT_WEATHER_ZONE, weatherZoneOf: weatherZoneOf, weatherSync: weatherSync, governmentOf: governmentOf, caravanLine: caravanLine, lotShows: lotShows, caravanYard: caravanYard, caravanYards: CARAVAN_YARDS, caravanLines: CARAVAN_LINES, weatherRollBegin: weatherRollBegin, weatherRollNext: weatherRollNext, isOpen: isOpen, courierCount: courierCount, courierPostings: courierPostings, courierTile: courierTile, roadPosting: roadPosting, supplyPosting: supplyPosting, supplyHave: supplyHave, supplyFulfill: supplyFulfill, haleRingPlan: haleRingPlan, greybankPanPlan: greybankPanPlan, wolvesStartPlan: wolvesStartPlan, MINUTES_PER_MILE: MINUTES_PER_MILE, features: FEATURES, terrains: TERRAIN, nodes: NODES, edges: EDGES, territories: TERRITORIES, convoyPlan: convoyPlan, convoyNight: convoyNight, convoyFee: convoyFee, coinText: coinText, convoyMaxLegs: CONVOY_MAX_LEGS, dangerOf: function (id) { return dangerOf(NODES[id]); }, mountMinutesPerMile: MOUNT_MINUTES_PER_MILE, convoyPace: CONVOY_PACE, haltEvents: HALT_EVENTS, travelEventPlan: travelEventPlan, travelEvents: TRAVEL_EVENTS, campEventPlan: campEventPlan, campEvents: CAMP_EVENTS, campChance: CAMP_CHANCE, travelCooldownDays: TRAVEL_COOLDOWN_DAYS, travelChance: TRAVEL_CHANCE, route: route, duration: duration, span: span, label: label, travelPlan: travelPlan, north: NORTH };
+  root.Overworld = { weatherZones: WEATHER_ZONES, weatherProfiles: WEATHER_PROFILES, weatherFields: WEATHER_FIELDS, districtZone: DISTRICT_ZONE, defaultWeatherZone: DEFAULT_WEATHER_ZONE, weatherZoneOf: weatherZoneOf, weatherSync: weatherSync, governmentOf: governmentOf, caravanLine: caravanLine, lotShows: lotShows, caravanYard: caravanYard, caravanYards: CARAVAN_YARDS, caravanLines: CARAVAN_LINES, weatherRollBegin: weatherRollBegin, weatherRollNext: weatherRollNext, isOpen: isOpen, courierCount: courierCount, courierPostings: courierPostings, courierTile: courierTile, roadPosting: roadPosting, supplyPosting: supplyPosting, supplyHave: supplyHave, supplyFulfill: supplyFulfill, writPosting: writPosting, haleRingPlan: haleRingPlan, greybankPanPlan: greybankPanPlan, wolvesStartPlan: wolvesStartPlan, MINUTES_PER_MILE: MINUTES_PER_MILE, features: FEATURES, terrains: TERRAIN, nodes: NODES, edges: EDGES, territories: TERRITORIES, convoyPlan: convoyPlan, convoyNight: convoyNight, convoyFee: convoyFee, coinText: coinText, convoyMaxLegs: CONVOY_MAX_LEGS, dangerOf: function (id) { return dangerOf(NODES[id]); }, mountMinutesPerMile: MOUNT_MINUTES_PER_MILE, convoyPace: CONVOY_PACE, haltEvents: HALT_EVENTS, travelEventPlan: travelEventPlan, travelEvents: TRAVEL_EVENTS, campEventPlan: campEventPlan, campEvents: CAMP_EVENTS, campChance: CAMP_CHANCE, travelCooldownDays: TRAVEL_COOLDOWN_DAYS, travelChance: TRAVEL_CHANCE, route: route, duration: duration, span: span, label: label, travelPlan: travelPlan, north: NORTH };
 })(typeof window !== "undefined" ? window : global);
