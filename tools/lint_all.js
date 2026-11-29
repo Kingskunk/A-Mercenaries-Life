@@ -29,6 +29,7 @@ const LINTERS = [
   'lint_gosub_arity',
   'lint_unsafe_return',
   'lint_blank_landing',
+  'lint_back_choice',
   'lint_dead_space',
   'lint_prose_tics',
   'lint_anachronisms',

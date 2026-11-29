@@ -54,10 +54,10 @@ One file per place, in the settlement's folder under `web/mygame/scenes/`. A lat
 The file holds, in this order:
 
 1. **Entry label.** It charges the walk through the hub's own walk routine (`ox_walk_time`), sets the place's `_seen` flag, and prints exactly one `[b]◈ NAME[/b]` heading. The page banner reads that heading.
-2. **Menu label.** The choices, with one plain exit: an option whose only statements are an optional `*set shop_open ""` and a `*goto_scene` to the hub's return label (`ox_return`). The sidebar's Town card needs that plain exit.
+2. **Menu label** (`ox_hall_menu`), placed after the description, right before the `*choice`. The choices, with one plain exit: an option whose only statements are an optional `*set shop_open ""` and a `*goto_scene` to the hub's return label (`ox_return`). The sidebar's Town card needs that plain exit. **Everything that comes back to the place comes back to the menu label, never to the entry label** (see "Returning to a menu" below).
 3. **Closed label** (`ox_hall_closed`). The heading, a short description of the shut place, then straight back to the hub. It costs no time, sets no `_seen` flag and offers no choices.
 4. **Layers.** Place (fixed, printed in full once), sky, street. No people in the sky layer.
-5. **Talk labels**, if someone here speaks. A name is hidden behind a `met_` flag until it is given. A line that would repeat on a later visit is described, not quoted again. Before writing dialogue choices for a character, run a quick roleplay pass with the designer—the AI plays the NPC(s) and the designer plays the protagonist (one short pass for a brief exchange, or a few turns for a larger conversation)—to find the most natural player responses and choices.
+5. **Talk labels**, if someone here speaks. Each person gets a talk menu of their own (§4.2); the place's menu has one "Talk to <name>" option, hidden once their topics are used up. A name is hidden behind a `met_` flag until it is given. A line that would repeat on a later visit is described, not quoted again. Before writing dialogue choices for a character, run a quick roleplay pass with the designer—the AI plays the NPC(s) and the designer plays the protagonist (one short pass for a brief exchange, or a few turns for a larger conversation)—to find the most natural player responses and choices.
 
 On the menu page, from the answers in 1.1:
 
@@ -68,6 +68,30 @@ On the menu page, from the answers in 1.1:
 ```
 
 A cooking place also needs one branch in `cook_site_eval` in `web/mygame/scenes/crafting.txt`. That branch is the only place the site's rule is written: what unlocks it, and whether it has an oven.
+
+**Returning to a menu.** An answer, a look-around or a finished talk never ends in a `*choice` with one option ("Step back from the platform.") that only goes back. That is a dead click, and it usually goes back to the top of the place too, reprinting the description and charging the walk-in again. Write the text, a blank line, then `*goto` the menu label, so the menu appears under the text on the same page. `node tools/lint_back_choice.js` (part of `lint_all.js`) flags every one-option back choice as an ERROR to fix at once; a rare deliberate one carries `*comment back-choice: ok <why>` on the line above its `*choice`. A sub-place with its own `◈` title (a stable court, a stall) returns with one line of the player walking back and a `*goto` to the room's menu label, so the page never prints two titles; a shut-place notice prints no title of its own and flows into the hub.
+
+Wrong:
+
+```
+  # Ask Hessa what Whitefold sends down the road.
+    ...her answer...
+    *choice
+      # Step back from the platform.
+        *goto wf_stone_yard
+```
+
+Right (the place's menu sends the player to her talk menu, and each topic returns there):
+
+```
+  # Ask what Whitefold sends down the road.
+    *set wf_yard_asked_stone true
+    ...her answer...
+
+    *goto wf_hessa_talk_menu
+```
+
+The worked examples are `alderford/whitefold/fleecefold.txt` (`wf_fold_menu`, Nerin's and Edda's talk menus) and `alderford/whitefold/stone_yard.txt` (`wf_yard_menu`, Hessa's). Keep a `*page_break` only when the page holds something to read on its own (a notice, a board, a story beat), never for an answer that a menu can follow. When a Town card route in `tools/gen_city_settlements.js` takes a step on the place's page, the step names the menu label; `node tools/gen_city_data.js` then regenerates the hidden copies, and `node tools/check_city_settlements.js` confirms the route.
 
 ### 1.3 Wire it into the hub
 
@@ -342,7 +366,7 @@ Read first, in the narrative guidelines: "Describe NPCs on Introduction" and "Na
 2. **Appearance before name.** The first meeting describes what the player sees. The name arrives when the person gives it or someone else says it.
 3. **Hide the name everywhere until then**: in prose, on choice buttons, in the hub's street layer, and in the sidebar's `giver` text. Buttons name the person by role or look.
 4. **The player gives their name in return** when someone introduces themselves. After that the person says `${name}`.
-5. **A talk menu of its own** (`<prefix>_talk_menu`). Every topic returns to it, never to the top of the place.
+5. **A talk menu of its own** (`<prefix>_talk_menu`). Every topic returns to it, never to the top of the place: the answer, a blank line, then `*goto <prefix>_talk_menu`, with no one-option `*choice` after it. The place's menu reaches it through one "Talk to <name>" option (a short line of the player approaching, then the `*goto`). Its leave option prints one short line of the player stepping away, a blank line, then `*goto` the place's menu label (a bare `*goto` would land on a page that shows only the menu). When every topic is used up, it prints one closing line and goes to the place's menu on the same page, and the "Talk to" option is hidden (§1.2, "Returning to a menu").
 6. **A topic that is used up sets a flag and leaves the menu.**
 7. **Return visits are described, not quoted again.**
 8. **A blank line between paragraphs**, never `*line_break`.

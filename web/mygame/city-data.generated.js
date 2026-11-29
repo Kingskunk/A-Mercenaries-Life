@@ -515,7 +515,7 @@ window.CITY_SETTLEMENTS = {
   "name": "Alderford",
   "keys": [
    "af_menu:af_hall",
-   "af_hall_floor:af_hall_board",
+   "af_hall_floor_menu:af_hall_board",
    "af_menu:af_oar",
    "af_menu:ow_here",
    "af_menu:af_lot"
@@ -530,7 +530,7 @@ window.CITY_SETTLEMENTS = {
     "done": "You are at the notice board.",
     "steps": [
      "af_menu:af_hall",
-     "af_hall_floor:af_hall_board"
+     "af_hall_floor_menu:af_hall_board"
     ],
     "stepMin": [
      5,
@@ -1125,7 +1125,7 @@ window.CITY_SETTLEMENTS = {
   "name": "Brinewick",
   "keys": [
    "brinewick:bw_tide_house",
-   "bw_tide_house_main:nb_read",
+   "bw_tide_house_menu:nb_read",
    "brinewick:bw_reedhouse",
    "brinewick:ow_here"
   ],
@@ -1139,7 +1139,7 @@ window.CITY_SETTLEMENTS = {
     "done": "You are at the notice board.",
     "steps": [
      "brinewick:bw_tide_house",
-     "bw_tide_house_main:nb_read"
+     "bw_tide_house_menu:nb_read"
     ],
     "stepMin": [
      5,
@@ -1180,7 +1180,7 @@ window.CITY_SETTLEMENTS = {
   "name": "Marlcross",
   "keys": [
    "marlcross:mc_cross_hall",
-   "mc_cross_hall_main:nb_read",
+   "mc_cross_hall_menu:nb_read",
    "marlcross:mc_wayfarers_rest",
    "marlcross:ow_here"
   ],
@@ -1194,7 +1194,7 @@ window.CITY_SETTLEMENTS = {
     "done": "You are at the notice board.",
     "steps": [
      "marlcross:mc_cross_hall",
-     "mc_cross_hall_main:nb_read"
+     "mc_cross_hall_menu:nb_read"
     ],
     "stepMin": [
      5,
@@ -1235,7 +1235,7 @@ window.CITY_SETTLEMENTS = {
   "name": "Redvein",
   "keys": [
    "redvein:rv_gather_house",
-   "rv_gather_house_main:nb_read",
+   "rv_gather_house_menu:nb_read",
    "redvein:rv_red_lantern",
    "redvein:ow_here"
   ],
@@ -1249,7 +1249,7 @@ window.CITY_SETTLEMENTS = {
     "done": "You are at the notice board.",
     "steps": [
      "redvein:rv_gather_house",
-     "rv_gather_house_main:nb_read"
+     "rv_gather_house_menu:nb_read"
     ],
     "stepMin": [
      5,
@@ -1345,7 +1345,7 @@ window.CITY_SETTLEMENTS = {
   "name": "Barleycross",
   "keys": [
    "barleycross:bc_green",
-   "bc_hall:nb_read",
+   "bc_hall_menu:nb_read",
    "barleycross:bc_lane",
    "bc_lane_lane:bc_lane_barn",
    "barleycross:ow_here"
@@ -1360,7 +1360,7 @@ window.CITY_SETTLEMENTS = {
     "done": "You are at the notice post.",
     "steps": [
      "barleycross:bc_green",
-     "bc_hall:nb_read"
+     "bc_hall_menu:nb_read"
     ],
     "stepMin": [
      5,
@@ -1403,7 +1403,7 @@ window.CITY_SETTLEMENTS = {
   "name": "Ashrun Holt",
   "keys": [
    "ashrun_holt:ah_longhouse",
-   "ah_hall:nb_read",
+   "ah_hall_menu:nb_read",
    "ashrun_holt:ah_inn",
    "ashrun_holt:ow_here"
   ],
@@ -1417,7 +1417,7 @@ window.CITY_SETTLEMENTS = {
     "done": "You are at the board of cords.",
     "steps": [
      "ashrun_holt:ah_longhouse",
-     "ah_hall:nb_read"
+     "ah_hall_menu:nb_read"
     ],
     "stepMin": [
      5,

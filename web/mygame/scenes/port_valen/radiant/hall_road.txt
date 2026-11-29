@@ -306,8 +306,40 @@ You can mark the exact yardage and move on, or spend a quarter-hour staking a cl
 *line_break
 *gosub rd_sky
 *if (rds_subtype = "mule")
+  *temp rd_swa_can false
+  *temp rd_swa_tag ""
+  *temp rd_mh_can false
+  *temp rd_mh_tag ""
+  *gosub_scene dungeon dg_spell_source "speak_with_animals" "Speak with Animals" 1 "ritual"
+  *set rd_swa_can dg_ss_can
+  *set rd_swa_tag dg_ss_tag
+  *gosub_scene dungeon dg_spell_source "mage_hand" "Mage Hand" 0 "cantrip"
+  *set rd_mh_can dg_ss_can
+  *set rd_mh_tag dg_ss_tag
   Off the main line by ${rds_to_name}, you spot ${rdc_look} standing twenty yards off a bramble hollow, palms raised slowly. Inside the thorns, a stocky pack-mule shifts its weight with ears pinned flat, canvas panniers tilted sideways and its lead-rope looped fast around a jagged stump. The owner catches your eye and gestures at the tangled line, keeping quiet so the animal does not bolt deeper into the brush.
   *choice
+    *if (rd_swa_can)
+      # Speak with Animals: calm the spooked mule directly. [${rd_swa_tag}]
+        *gosub_scene dungeon dg_spell_source "speak_with_animals" "Speak with Animals" 1 "ritual"
+        *gosub_scene dungeon dg_spell_cast "speak_with_animals"
+        *if (dg_ss_cost = "ritual")
+          *set minutes_to_pass 10
+          *set time_advance_call_id "rd_cart_swa_1"
+          *set hours_to_pass 0
+          *gosub rd_clock
+        Your murmur turns the mule's frantic snorts into plain panic over the thorns nipping its hocks. Answering in slow, steady assurance, you coax the animal to drop its head and step back a pace while you lift the slack loop cleanly off the stump and lead it out unharmed.
+        *goto rd_cart_pay
+    *if (rd_mh_can)
+      # Cast Mage Hand to slip the rope free from afar. [${rd_mh_tag}]@{show_stat_hints  [Sleight of Hand DC 12]|}
+        *gosub_scene dungeon dg_spell_source "mage_hand" "Mage Hand" 0 "cantrip"
+        *gosub_scene dungeon dg_spell_cast "mage_hand"
+        *set advantage true
+        *gosub_scene dice_engine roll_skill_check 12 "sleight_of_hand" "" "" "" "" ""
+        *if (check_success)
+          Staying well clear of the thorns, you guide a spectral hand down the taut hemp and flip the pinched loop cleanly off the jagged wood. Freed of the pull, the mule snorts once and trots straight out to its owner.
+        *else
+          The spectral fingers worry the wet hemp loose only after a sharp tug that makes the mule shy sideways into the brush; still, the knot gives way and lets you and the owner guide the animal onto firm earth.
+        *goto rd_cart_pay
     # Step in calmly, speaking softly until its ears drop, then take the halter.@{show_stat_hints  [Animal Handling DC 12]|}
       *gosub_scene dice_engine roll_skill_check 12 "animal_handling" "" "" "" "" ""
       *if (check_success)
@@ -337,8 +369,19 @@ You can mark the exact yardage and move on, or spend a quarter-hour staking a cl
       You waste no hurry on it. Standing half-turned so you look harmless, you wait out the beast's nerves until curiosity wins over fright. Ten minutes later its muzzle finds your palm, and by the time the oats are gone it lets you untangle the line and lead it to its owner.
       *goto rd_cart_pay
 *else
+  *temp rd_mend_can false
+  *temp rd_mend_tag ""
+  *gosub_scene dungeon dg_spell_source "mending" "Mending" 0 "cantrip"
+  *set rd_mend_can dg_ss_can
+  *set rd_mend_tag dg_ss_tag
   Just past a dip along ${rds_to_name}, a two-wheeled produce cart lists sharply to the left, its near rim sunk to the hub in wet clay with a cracked wooden axle-peg jammed crooked. Beside the shafts stands ${rdc_look}, holding the bridle of a wide-eyed draft gelding while eyeing the sunken iron band. Seeing you approach, ${rdc_pron} nods toward the mired axle and stands aside to give you room to judge the angle.
   *choice
+    *if (rd_mend_can)
+      # Cast Mending to fuse the cracked wooden axle-peg clean. [${rd_mend_tag}]
+        *gosub_scene dungeon dg_spell_source "mending" "Mending" 0 "cantrip"
+        *gosub_scene dungeon dg_spell_cast "mending"
+        You kneel beside the hub, press the split halves of the oak peg flush, and trace the seam with a quiet minute's working. The grain knits whole under your fingers; once the restored peg seats squarely in the iron collar, you and the wagoner heave the rim easily onto solid stone.
+        *goto rd_cart_pay
     # Cut a stout pry-pole, brace it under the hub, and heave the cart clear.@{show_stat_hints  [Athletics DC 12]|}
       *gosub_scene dice_engine roll_skill_check 12 "athletics" "" "" "" "" ""
       *if (check_success)
@@ -425,6 +468,12 @@ You can mark the exact yardage and move on, or spend a quarter-hour staking a cl
   *else
     Two road-cutters lean behind a thorn hedge overlooking a slow bend in ${rds_to_name}, murmuring in low voices as they watch the approaches.
 
+*temp rd_mi_can false
+*temp rd_mi_tag ""
+*if (rds_subtype = "cutters")
+  *gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+  *set rd_mi_can dg_ss_can
+  *set rd_mi_tag dg_ss_tag
 *choice
   # Circle downwind and stalk closer for the first strike.@{show_stat_hints  [Survival DC 12]|}
     *gosub_scene dice_engine roll_skill_check 12 "survival" "" "" "" "" ""
@@ -451,6 +500,18 @@ You can mark the exact yardage and move on, or spend a quarter-hour staking a cl
         You halt on the rise with your posture unhurried and your voice flat, letting them know the hall posted a bounty on this bend and you have no patience for a drawn-out fight. The nearer cutter glances at the other, measures your steadiness, and slowly backs toward the treeline, tossing down their knotted iron belt-token before both of them disappear into the scrub.
         *goto rd_bounty_peace
       You move onto the rise and order them off the stretch. The nearer cutter spits into the dirt and signals the slinger behind the log to spread out.
+      *set rds_bounty_adv false
+      *goto rd_bounty_fight
+  *if ((rds_subtype = "cutters") and (rd_mi_can))
+    # Minor Illusion: mimic patrol hooves up the road. [${rd_mi_tag}]@{show_stat_hints  [Deception DC 13]|}
+      *gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+      *gosub_scene dungeon dg_spell_cast "minor_illusion"
+      *set advantage true
+      *gosub_scene dice_engine roll_skill_check 13 "deception" "" "" "" "" ""
+      *if (check_success)
+        From just beyond the blind bend, the sharp ring of shod hooves and clinking harness carries cleanly over the brush. Both cutters freeze, trade a panicked glance, and bolt into the trees, leaving their knotted iron belt-token behind on the log.
+        *goto rd_bounty_peace
+      The phantom hoofbeats echo a fraction too thin for the wet gravel. The nearer cutter squints down the empty lane, curses, and signals the slinger to rush you instead.
       *set rds_bounty_adv false
       *goto rd_bounty_fight
   # Move out boldly and confront them head-on.

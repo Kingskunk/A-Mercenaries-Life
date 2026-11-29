@@ -205,6 +205,11 @@ You hold off before touching the frame. Your disc already carries an open summon
 
 *comment ── COMPLICATION 1: STALLING / RELUCTANT ──
 *label wr_comp_stall
+*temp wr_cp_can false
+*temp wr_cp_tag ""
+*gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
+*set wr_cp_can dg_ss_can
+*set wr_cp_tag dg_ss_tag
 *if (wr_v = 0)
   The moment ${wrs_who} catches sight of the ribboned wax, ${wr_poss} shoulders stiffen. ${wrs_who} glances toward the side doorway, insists the timing is impossible, and keeps ${wr_poss} hands tucked away so you cannot simply press the sheet into them.
 *elseif (wr_v = 1)
@@ -213,6 +218,25 @@ You hold off before touching the frame. Your disc already carries an open summon
   At the sight of the legal parchment, ${wrs_who} eases half a pace away, claiming a misunderstanding and stalling over every phrase while refusing to touch the voucher.
 
 *choice
+  *if (wr_cp_can)
+    # Cast Charm Person to ease ${wr_poss} guard and take the signature. [${wr_cp_tag}]
+      *gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
+      *gosub_scene dungeon dg_spell_cast "charm_person"
+      *temp wr_save 0
+      *rand wr_save 1 20
+      *if (wr_save < spell_save_dc)
+        [b][🎲 Charm Person: Wisdom Save vs. DC ${spell_save_dc} | Rolled ${wr_save} (Failed)][/b]
+        *line_break
+        You weave a warm, steady cadence into your voice. The suspicion melts out of ${wrs_who}'s shoulders like frost off slate; treating you as an old friend doing ${wr_obj} a favor, ${wr_pron} accepts the packet and signs your counterfoil smoothly.
+        *set wrs_bonus 2
+        *set wrs_outcome "served"
+        *goto wr_served_done
+      [b][🎲 Charm Person: Wisdom Save vs. DC ${spell_save_dc} | Rolled ${wr_save} (Saved)][/b]
+      *line_break
+      ${wrs_who} blinks hard, shakes off the warm pull in your tone, and pulls back with fresh suspicion. Rather than argue further, you set the stamped sheet flat before a bystander and enter a witnessed delivery on your stub.
+      *set wrs_bonus 0
+      *set wrs_outcome "witnessed"
+      *goto wr_served_done
   # Keep your voice level and walk ${wr_obj} through what the notice actually requires.@{show_stat_hints  [Persuasion DC 12]|}
     *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
     *if (check_success)
@@ -318,6 +342,11 @@ The denial holds steady, and you spot no clear tell on the first pass. Still, so
 
 *comment ── COMPLICATION 3: GONE TO GROUND (2-BEAT SEARCH) ──
 *label wr_comp_hunt
+*temp wr_ds_can false
+*temp wr_ds_tag ""
+*gosub_scene dungeon dg_spell_source "disguise_self" "Disguise Self" 0 "spell"
+*set wr_ds_can dg_ss_can
+*set wr_ds_tag dg_ss_tag
 *if (wrs_venue = "taproom")
   You reach the taproom where ${wrs_who} usually takes a midday mug, only to find an empty corner bench and a half-cold cup. Word from the counter is thin: the ${wrs_trade} slipped out by the rear alley minutes ago.
 *elseif (wrs_venue = "yard")
@@ -328,6 +357,13 @@ The denial holds steady, and you spot no clear tell on the first pass. Still, so
   The stableyard fence is empty save for a stray wagon-jack and fresh prints in the dirt. The ${wrs_trade} you were sent to find has already slipped away from the gate.
 
 *choice
+  *if (wr_ds_can)
+    # Cast Disguise Self to pass as a local buyer and flush ${wr_obj} out. [${wr_ds_tag}]
+      *gosub_scene dungeon dg_spell_source "disguise_self" "Disguise Self" 0 "spell"
+      *gosub_scene dungeon dg_spell_cast "disguise_self"
+      *set wr_hunt_edge true
+      A hushed verse shifts your face and trim into that of an ordinary country factor. Nobody in the yard gives you a second look; when you ask after ${wrs_who} about a rush order, a neighbor points straight to the timber barn, letting you walk right up before ${wr_pron} suspects a thing.
+      *goto wr_hunt_beat2
   # Ask the nearest locals where the ${wrs_trade} went in such a hurry.@{show_stat_hints  [Persuasion DC 11]|}
     *gosub_scene dice_engine roll_skill_check 11 "persuasion" "" "" "" "" ""
     *if (check_success)
@@ -405,6 +441,11 @@ You round the timber stack and face ${wrs_who} (${wr_look}), caught halfway betw
 
 *comment ── COMPLICATION 4: QUIET BRIBE ──
 *label wr_comp_bribe
+*temp wr_bcp_can false
+*temp wr_bcp_tag ""
+*gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
+*set wr_bcp_can dg_ss_can
+*set wr_bcp_tag dg_ss_tag
 *if (wr_v = 0)
   ${wrs_who} glances once at the ribboned wax, checks that nobody is standing within earshot, and slides a small knotted rag holding ${wrs_bribe_text} quietly over the wood toward you. The silent offer is unmistakable: pocket the coin and write "unable to locate" on the docket.
 *elseif (wr_v = 1)
@@ -413,6 +454,25 @@ You round the timber stack and face ${wrs_who} (${wr_look}), caught halfway betw
   ${wrs_who} studies your face for a heartbeat, then counts out ${wrs_bribe_text} onto the corner of the bench and nudges it toward you. A quick payout on the spot if you forget you ever saw ${wr_obj} in ${wrs_to_name}.
 
 *choice
+  *if (wr_bcp_can)
+    # Cast Charm Person to turn aside the bribe and get a clean mark. [${wr_bcp_tag}]
+      *gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
+      *gosub_scene dungeon dg_spell_cast "charm_person"
+      *temp wr_bsave 0
+      *rand wr_bsave 1 20
+      *if (wr_bsave < spell_save_dc)
+        [b][🎲 Charm Person: Wisdom Save vs. DC ${spell_save_dc} | Rolled ${wr_bsave} (Failed)][/b]
+        *line_break
+        Your gentle, persuasive undertone settles straight over ${wrs_who}'s nerves. Looking embarrassed for ever offering coin to a friendly face, ${wr_pron} sweeps the coppers away and signs your counterfoil with an apologetic nod.
+        *set wrs_bonus 2
+        *set wrs_outcome "served"
+        *goto wr_served_done
+      [b][🎲 Charm Person: Wisdom Save vs. DC ${spell_save_dc} | Rolled ${wr_bsave} (Saved)][/b]
+      *line_break
+      ${wrs_who} catches the odd lilt in your voice and snatches the coppers back with a sharp scowl, refusing the pen. You lay the stamped sheet down within view of a bystander and record the witnessed delivery.
+      *set wrs_bonus 0
+      *set wrs_outcome "witnessed"
+      *goto wr_served_done
   # Refuse the coin and press the ribboned notice into ${wr_poss} hand.@{show_stat_hints  [Persuasion DC 12]|}
     *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
     *if (check_success)
@@ -463,6 +523,16 @@ You round the timber stack and face ${wrs_who} (${wr_look}), caught halfway betw
 
 *comment ── COMPLICATION 5: BACKED BY ROUGH FRIENDS ──
 *label wr_comp_rough
+*temp wr_rmi_can false
+*temp wr_rmi_tag ""
+*temp wr_rcp_can false
+*temp wr_rcp_tag ""
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*set wr_rmi_can dg_ss_can
+*set wr_rmi_tag dg_ss_tag
+*gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
+*set wr_rcp_can dg_ss_can
+*set wr_rcp_tag dg_ss_tag
 *if (wr_v = 0)
   Before you can set the parchment down, two broad-shouldered friends of ${wrs_who} move in from the next bench, resting heavy hands on a stool and an ash club. ${wrs_who} folds ${wr_poss} arms behind them, clearly counting on numbers to send you packing.
 *elseif (wr_v = 1)
@@ -471,6 +541,36 @@ You round the timber stack and face ${wrs_who} (${wr_look}), caught halfway betw
   ${wrs_who} does not even reach for the sheet. Two thick-necked friends rise from a nearby crate, cracking their knuckles and crowding your space while telling you through dark looks to carry your paper home to ${wrs_origin_name}.
 
 *choice
+  *if (wr_rcp_can)
+    # Cast Charm Person on the nearer mate to cool the room down. [${wr_rcp_tag}]
+      *gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
+      *gosub_scene dungeon dg_spell_cast "charm_person"
+      *temp wr_rsave 0
+      *rand wr_rsave 1 20
+      *if (wr_rsave < spell_save_dc)
+        [b][🎲 Charm Person: Wisdom Save vs. DC ${spell_save_dc} | Rolled ${wr_rsave} (Failed)][/b]
+        *line_break
+        A warm, disarming murmur catches the nearer mate mid-scowl. His heavy shoulders drop, he waves his companion off as if you were an old drinking partner, and ${wrs_who} is left with no choice but to sign your counterfoil in bewildered silence.
+        *set wrs_bonus 3
+        *set wrs_outcome "served"
+        *goto wr_served_done
+      [b][🎲 Charm Person: Wisdom Save vs. DC ${spell_save_dc} | Rolled ${wr_rsave} (Saved)][/b]
+      *line_break
+      The nearer mate shakes off the warm pull in your tone and mutters darkly about hedge-magic.
+      *goto wr_rough_tense
+  *if (wr_rmi_can)
+    # Minor Illusion: mimic watch boots outside to sell a bluff. [${wr_rmi_tag}]@{show_stat_hints  [Deception DC 12]|}
+      *gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+      *gosub_scene dungeon dg_spell_cast "minor_illusion"
+      *set advantage true
+      *gosub_scene dice_engine roll_skill_check 12 "deception" "" "" "" "" ""
+      *if (check_success)
+        A sharp watch whistle and the heavy tramp of approaching boots ring out just beyond the doorway. Both rough friends blanch and melt toward the far wall, leaving ${wrs_who} to take the notice and sign your stub in a hurry.
+        *set wrs_bonus 2
+        *set wrs_outcome "served"
+        *goto wr_served_done
+      The phantom footsteps fade a beat too soon; the nearer friend peers past the sill, sees an empty street, and turns on you with a sneer.
+      *goto wr_rough_tense
   # Keep your hands loose and talk the room down before anyone throws a punch.@{show_stat_hints  [Persuasion DC 13]|}
     *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
     *if (check_success)

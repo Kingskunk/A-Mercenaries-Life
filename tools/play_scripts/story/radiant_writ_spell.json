@@ -1,0 +1,63 @@
+{
+  "note": "Writ & Summons Service: cast Charm Person on a stalling target, verifying slot spend, Wisdom Save vs. spell_save_dc, and clean bonus (refresh-safe).",
+  "scene": "port_valen/radiant/hall_writ",
+  "label": "wr_do",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_on": false,
+    "ow_pos": "bm",
+    "current_district": "overworld",
+    "campaign_day": 2,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "time_period": "Morning",
+    "day_of_week": "Marketday",
+    "character_class": "bard",
+    "known_charm_person": true,
+    "spell_slots_1": 2,
+    "spell_save_dc": 13,
+    "wrs_stage": "active",
+    "wrs_origin": "ht",
+    "wrs_origin_name": "Hartwell",
+    "wrs_to": "bm",
+    "wrs_to_name": "Broadmead",
+    "wrs_kind": "debt",
+    "wrs_kind_title": "Debt Demand",
+    "wrs_kind_phrase": "a sealed debt demand",
+    "wrs_venue": "cottage",
+    "wrs_comp": "stall",
+    "wrs_who": "Maren Holt",
+    "wrs_trade": "weaver",
+    "wrs_fee": 14,
+    "wrs_fee_text": "1 Silver Mark, 4 Copper Bits",
+    "wrs_bribe": 7,
+    "wrs_bribe_text": "7 Copper Bits",
+    "wrs_bonus": 0,
+    "wrs_outcome": "",
+    "wrs_until": 6,
+    "wrs_seed": 42,
+    "wrs_gov": "gault"
+  },
+  "steps": [
+    { "pick": "Cast Charm Person to ease" }
+  ],
+  "watch": ["spell_slots_1", "wrs_stage", "wrs_outcome", "wrs_bonus"],
+  "expect": {
+    "vars": {
+      "spell_slots_1": 1,
+      "wrs_stage": "ready",
+      "wrs_outcome": "served",
+      "wrs_bonus": 2
+    },
+    "text": [
+      "Charm Person: Wisdom Save vs. DC 13",
+      "Served cleanly."
+    ]
+  }
+}
