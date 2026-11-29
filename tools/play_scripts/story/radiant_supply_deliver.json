@@ -1,0 +1,56 @@
+{
+  "note": "Urgent Supply Order: deliver 3 iron bars on Hartwell's map card (overworld.txt ow_here -> hall_supply.txt su_deliver), verifying inventory deduction, coin payout, and market stock update (refresh-safe).",
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Afternoon",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "campaign_day": 4,
+    "clock_hour": 14,
+    "clock_minute": 0,
+    "time_period": "Afternoon",
+    "ow_pos": "ht",
+    "ow_on": true,
+    "has_hall_insignia": true,
+    "hall_gault_registered": true,
+    "hall_insignia_rank_gault": "listed",
+    "has_horse": true,
+    "has_iron_bar": true,
+    "spare_iron_bar": 2,
+    "stow_saddlebags_iron_bar": 8,
+    "sus_stage": "active",
+    "sus_origin": "ht",
+    "sus_origin_name": "Hartwell",
+    "sus_market": "ht_market",
+    "sus_item": "iron_bar",
+    "sus_item_name": "iron bars",
+    "sus_qty": 10,
+    "sus_fee": 133,
+    "sus_fee_text": "1 Gold Crown, 3 Silver Marks, 3 Copper Bits",
+    "sus_until": 8,
+    "sus_seed": 1234,
+    "sus_gov": "gault"
+  },
+  "steps": [
+    { "pick": "Deliver supply order: 10 iron bars" }
+  ],
+  "watch": ["sus_stage", "has_iron_bar", "spare_iron_bar", "stow_saddlebags_iron_bar"],
+  "expect": {
+    "vars": {
+      "sus_stage": "none",
+      "has_iron_bar": true,
+      "spare_iron_bar": 0,
+      "stow_saddlebags_iron_bar": 0
+    },
+    "coinDelta": 133,
+    "text": [
+      "Hartwell",
+      "Paid: 1 Gold Crown, 3 Silver Marks, 3 Copper Bits."
+    ]
+  }
+}

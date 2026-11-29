@@ -90,7 +90,7 @@ A place can pass every check and still be missing one of these, because no tool 
 | Backdrop picture | `SCENE_PLACES` in `web/mygame/scenery.js`: the scene path and a picture key | Always |
 | Sound | `ALIAS` in `web/mygame/ambience.js` | When the place should sound like another kind of place |
 | Named people | `RESERVED` in `web/mygame/names-data.js`: first and last name of each | When someone is named |
-| Lorebook | An entry in the region's `web/mygame/lorebook-*.js`, unlocked by the flag set when the player learns the name or reaches the place | When the player learns a name worth looking up |
+| Lorebook | No entry of its own: a gated paragraph in its town's or village's entry (in a city, its district's entry), unlocked by the place's first-visit flag. See "Which lorebook entries to make" below. | Always |
 | Notice board | The board's tile entry in `COURIER_TILES` in `web/mygame/overworld-data.js` | When the place holds the settlement's board |
 | Water audit | The list of scenes in `tools/test_water_fill_locations.js` | When the place has water |
 
@@ -100,6 +100,14 @@ No fitting picture or icon: stop and ask the designer. Never reuse an item or ac
 1. **Check the picture before writing prose.** Open the backdrop image in `Wallpaper/` for any shared or dedicated key so the scene's fixtures (stair vs. ladder, private room vs. shared loft, shutters, tables) match what the player sees.
 2. **Making a new backdrop.** Follow `Resources & Quest/BACKDROP_ART_WORKFLOW.md` (first-person POV camera, muted palette, dry packed-earth ground with no tyre tracks, candidate review, and saving to `Wallpaper/`).
 3. **Register scenery and sound.** Add the key to `web/mygame/scenery-data.js` and `web/mygame/scenery.js` (and `scenery_subplace` rules if the scene has multiple rooms), hook up or verify its sound in `web/mygame/ambience.js` (`ALIAS`), and tell the user which ambience sound is used.
+
+**Which lorebook entries to make** (designer, 2026-11-29; it keeps the lorebook free of entries nobody needs):
+- **Town or village:** one entry. Its inn, hall, market, shops and other places of interest live inside it. Either write a gated paragraph in the town's body (`if (truthy(s.<place>_seen)) out.push(...)`, as Whitefold and Redvein do, moving the place's `link` phrases and `aliases` onto the town), or give the place its own small entry with `within: "<town id>"`. A `within` entry has no page of its own: lorebook.js shows its body inside the parent under its name in bold, and sends its links, search words and `see` references to the parent.
+- **City:** one entry for the city and one for each district. A district's places of interest are gated paragraphs inside the district's entry. The Carrion Compound counts as a district.
+- **Dungeon:** always an entry of its own, even when it lies inside a town or district (the Silt-Gates).
+- **A place with its own map tile** (Roi's Grove, the Longshade): an entry of its own, as a settlement has.
+- **Named person:** every uniquely named NPC has a people entry, unlocked by their `met_` flag.
+- **Merging an old entry into its town or district:** add `within: "<parent id>"` to it (the engine moves its text, links, search words and references), or fold it by hand: move its facts into a gated paragraph, move its `link` phrases and `aliases`, and repoint every `see` and `[[id|…]]` that names it. Portraits are keyed by people ids only, so a merged place needs nothing there.
 
 ### 1.5 Run the generators
 
@@ -222,7 +230,7 @@ Build each one with section 1.
 | A market | Search the mechanics rules for "Adding a settlement market" |
 | Notice board | A `COURIER_TILES` entry in `overworld-data.js` |
 | Wagon lines, if it has a yard | Search the mechanics rules for "To add a town" |
-| Lorebook | A place entry in the region's `lorebook-*.js` |
+| Lorebook | One place entry in the region's `lorebook-*.js`; its inn, hall, shops and other places of interest are gated paragraphs inside it, never entries of their own |
 | Water audit | `tools/test_water_fill_locations.js`, for the hub and any yard with water |
 
 ### 2.7 Run the generators
@@ -293,7 +301,7 @@ Read first, in `QUEST_DESIGN_RULES.md`: "Organic Discovery & Table-Facing Delive
 | Index | One row in `Resources & Quest/QUESTS.md`, with the same id |
 | Level-up pool | A `count_finished_<name>` label in the quest's file and one line in `refresh_quests_finished` in `character_progression.txt`. It counts a success flag that is set once and never cleared (for multi-part quests, use a dedicated boolean rather than a `stage` value that Part 2 will overwrite). Search the mechanics rules for "The Level-Up Pool Is Derived From Success Flags". |
 | Scenery | `SCENE_PLACES` in `web/mygame/scenery.js`. `scenery_subplace` on a standalone quest scene is passed directly without district aliasing. |
-| Lorebook | Every person, place and faction the player learns of, unlocked at the moment they learn it |
+| Lorebook | Every named person and faction the player learns of, unlocked at the moment they learn it. A place follows "Which lorebook entries to make" below. |
 | The scene file | A `verifyFileName("...")` line in `compile.js` |
 | Testing entry | An option in `dev_hub.txt` that sets up the state the quest needs |
 | Named people | Section 4 |

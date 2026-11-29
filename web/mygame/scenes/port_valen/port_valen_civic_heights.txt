@@ -478,6 +478,7 @@ You work along the frames. Each sheet is ruled like a form and headed with a pos
 *set cr_origin "pv"
 *gosub_scene port_valen/radiant/hall_courier cr_board_print
 *gosub_scene port_valen/radiant/hall_road rd_board_print
+*gosub_scene port_valen/radiant/hall_supply su_board_print
 
 Every posting names its seals, its pay, its term, and where to apply.
 
@@ -545,6 +546,15 @@ Every posting names its seals, its pay, its term, and where to apply.
   *if (rdp_full)
     # Take the road job (${rdp_title}).
       *goto_scene port_valen/radiant/hall_road rd_full
+  *if ((sup_open) and (has_hall_insignia))
+    # Press your insignia to the frame and take the supply order (${sup_qty} ${sup_item_name}).
+      *goto_scene port_valen/radiant/hall_supply su_sign
+  *if ((sup_open) and (not(has_hall_insignia)))
+    # Take the supply order (${sup_qty} ${sup_item_name}).
+      *goto pv_ch_roll_need
+  *if (sup_full)
+    # Take the supply order (${sup_qty} ${sup_item_name}).
+      *goto_scene port_valen/radiant/hall_supply su_full
   # Step back from the wall.
     *goto pv_ch_records_inside
 

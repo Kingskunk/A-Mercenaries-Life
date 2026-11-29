@@ -127,6 +127,26 @@
       active: function (s) { return (s.rds_stage === "active" || s.rds_stage === "ready") && Number(s.campaign_day) <= Number(s.rds_until); }
     },
     {
+      // Urgent trade-goods requisitions (port_valen/radiant/hall_supply.txt): economy-driven shortage/demand orders with live pack progress.
+      id: "hall_supply",
+      title: function (s) { return "Supply Order: " + s.sus_qty + " " + s.sus_item_name; },
+      giver: function (s) { return (s.sus_origin_name || "Local") + " Notice Board"; },
+      place: function (s) {
+        var left = Number(s.sus_until) - Number(s.campaign_day) + 1;
+        return s.sus_origin_name + " · " + (left === 1 ? "last day" : left + " days left");
+      },
+      goal: function (s) {
+        var have = window.Overworld && window.Overworld.supplyHave ? window.Overworld.supplyHave(s, s.sus_item) : 0;
+        if (have >= Number(s.sus_qty)) return "Deliver " + s.sus_qty + " " + s.sus_item_name + " at " + s.sus_origin_name + " from the map card.";
+        return "Acquire " + s.sus_qty + " " + s.sus_item_name + " and deliver them to " + s.sus_origin_name + ".";
+      },
+      progress: function (s) {
+        var have = window.Overworld && window.Overworld.supplyHave ? window.Overworld.supplyHave(s, s.sus_item) : 0;
+        return [{ label: s.sus_item_name || "Goods", have: have, need: Number(s.sus_qty) || 1 }];
+      },
+      active: function (s) { return s.sus_stage === "active" && Number(s.campaign_day) <= Number(s.sus_until); }
+    },
+    {
       // Ambrose's Deep-Wood Order (port_valen/port_valen_middle_ward.txt, 2026-10-19): shadefern and acorn truffle from the Old Grove, brought in at one time. Not a Hall job. Every delivered order counts toward level progress (the user), and a seasonal repeat is gone when its season ends.
       id: "ambrose_order", title: "Ambrose's Deep-Wood Order",
       giver: "Master Ambrose, the Still-Room in Herb-Pounder Close",

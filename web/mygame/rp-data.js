@@ -26,7 +26,7 @@
 
   var CORVE_GENERIC_POOLS = {
     kinks: [
-      { id: "oral_focus", label: "Oral Focus", cue: "Thrives on unhurried mouth and tongue work—giving or receiving—before or between thrusts.", tags: ["oral"] },
+      { id: "oral_focus", label: "Oral Focus", cue: "Thrives on slow, lingering mouth and tongue work—giving or receiving—before or between thrusts.", tags: ["oral"] },
       { id: "rough_hair_pull", label: "Rough Grip & Hair-Pulling", cue: "Loves firm hands bruising her hips, hair gathered tight at the nape, and raw physical force.", tags: ["rough"] },
       { id: "pinned_directed", label: "Pinned & Directed", cue: "Wants you to hold her down, pin her wrists against the bolsters, and take command.", tags: ["sub", "rough"], excludesTags: ["dom"] },
       { id: "taking_charge", label: "Taking Charge (On Top)", cue: "Wants control—climbing astride your lap, pinning your shoulders, setting the grind herself.", tags: ["dom"], excludesTags: ["sub"] },
@@ -40,7 +40,7 @@
       { id: "eye_stillness", label: "Eye Contact & Stillness", cue: "Gets undone by locked eyes, slow chest-to-chest grinding, and holding stillness right at the hilt.", tags: ["eye_contact", "slow"] },
       { id: "wall_lift", label: "Pinned Against the Wall / Lifted", cue: "Loves being backed against the cedar paneling or lifted off her feet with thighs locked around your waist.", tags: ["rough", "intense", "wall"] },
       { id: "chest_hands", label: "Chest & Thigh Attention", cue: "Melts when hands and mouth linger over her breasts, ribs, and inner thighs rather than skipping straight down.", tags: ["closeness"] },
-      { id: "tangled_side_lying", label: "Tangled Side-Lying & Cocooned Heat", cue: "Loves drawing you down sideways under the wool blankets, leg hooked high over your hip for deep, unhurried grinding.", tags: ["closeness", "slow"] },
+      { id: "tangled_side_lying", label: "Tangled Side-Lying & Cocooned Heat", cue: "Loves drawing you down sideways under the wool blankets, leg hooked high over your hip for deep, lazy grinding.", tags: ["closeness", "slow"] },
       { id: "dirty_talk", label: "Blunt, Shameless Dirty Talk", cue: "Loves coarse, plainspoken talk describing what you are doing and how she feels—distinct from praise or orders.", tags: ["verbal", "dirty_talk"] },
       { id: "throat_hand", label: "Firm Hand at the Throat", cue: "Thrives on a controlled, steady hand across her throat or collarbone anchoring her gaze and breath.", tags: ["rough", "sub", "throat"], excludesTags: ["dom"] },
       { id: "overstim", label: "Riding Past the First Peak", cue: "Loves when you keep a slow, steady grind or skilled fingers working right through her first climax into a second.", tags: ["overstim", "intense"] },
@@ -66,7 +66,7 @@
       { id: "clumsy_groping", label: "Frantic, Clumsy Groping", cue: "Loses heat fast to rushed, uncoordinated pawing or jabbing fingers with no rhythm.", excludesTags: [] }
     ],
     positiveTraits: [
-      { id: "warm_unhurried", label: "Warm & Unhurried", cue: "Unlocks easily to steady touch and lingers naturally between beats.", tags: ["warm", "unhurried"] },
+      { id: "warm_unhurried", label: "Warm & Easy", cue: "Unlocks easily to steady touch and lingers naturally between beats.", tags: ["warm", "unhurried"] },
       { id: "dryly_playful", label: "Dryly Playful", cue: "Drops quiet, half-smirking remarks when amused and teases back cleanly.", tags: ["playful"] },
       { id: "fiercely_attentive", label: "Fiercely Attentive", cue: "Reads pulse, hitched breath, and muscle tension closely and mirrors what works.", tags: ["attentive"] },
       { id: "quietly_bold", label: "Quietly Bold", cue: "Initiates without coyness—reaches first and meets your gaze evenly.", tags: ["bold"] },
@@ -211,7 +211,7 @@
       profile: {
         kinks: [
           { id: "eye_stillness", label: "Eye Contact & Stillness", cue: "Gets undone by locked sea-green eyes, slow chest-to-chest grinding, and holding stillness right at the hilt." },
-          { id: "slow_edging", label: "Slow Edging & Teasing", cue: "Craves deliberate, unhurried friction—stopping right at the edge and drawing out tension until her composure cracks." },
+          { id: "slow_edging", label: "Slow Edging & Teasing", cue: "Craves deliberate, slow friction—stopping right at the edge and drawing out tension until her composure cracks." },
           { id: "neck_breath", label: "Neck, Breath & Throat Closeness", cue: "Melts for hot breath along her pointed ears and jawline, lips pressed to her collarbone, and close warmth." }
         ],
         dislikes: [
@@ -225,7 +225,7 @@
         negativeTrait: {
           id: "guarded_first",
           label: "Guarded at First",
-          cue: "Stays poised and measuring early on until unhurried patience and steady attention crack her reserve."
+          cue: "Stays poised and measuring early on until patient, steady attention cracks her reserve."
         }
       },
       companion: function () {
@@ -246,7 +246,7 @@
       persona: [
         "Composed, observant, with a faint measuring smile and a hushed, dry voice.",
         "SPEECH & VOICE: Speaks sparingly in crisp, unsentimental understatement and quiet dry wit—never gushy, never flowery, never using modern slang. Short, coolly amused remarks early on that shorten into hushed, breathy fragments once her poise finally cracks.",
-        "Beneath her cool, unhurried surface she is lithe, deliberate, and intensely responsive to patient physical touch.",
+        "Beneath her cool, composed surface she is lithe, deliberate, and intensely responsive to patient physical touch.",
         "Express her tastes and boundaries strictly through natural body language, tone, and physical reaction—never name stats or mechanics aloud."
       ].join(" ")
     },
@@ -274,7 +274,7 @@
           { id: "cold_detachment", label: "Avoidant Silence & No Eye Contact", cue: "Withdraws from stony silence, tense stiffness, or treating the hour like a cold transaction." }
         ],
         positiveTraits: [
-          { id: "warm_unhurried", label: "Warm & Unhurried", cue: "Open, good-humored warmth with no coyness—puts you at ease fast and brings deep hearth-like heat." },
+          { id: "warm_unhurried", label: "Warm & Easygoing", cue: "Open, good-humored warmth with no coyness—puts you at ease fast and brings deep hearth-like heat." },
           { id: "competitive_edge", label: "Competitive Streak", cue: "Loves trading leverage and matching physical strength; grins wider when you push back hard." }
         ],
         negativeTrait: {
@@ -500,9 +500,6 @@
           } else {
             lines.push("- Standing invitation: Vera explicitly invited " + p + " to come knock whenever they like, either at her blue-shuttered townhouse on Stonehouse Lane in Hartwell during the day while Daven is out at the counting-house and cattle yards, or upstairs at The Yoke & Horn in Oxworth on Marketday evenings.");
           }
-          if (truthy(s.ox_hh_flask_shown_vera)) {
-            lines.push("- " + p + " kept Daven's engraved silver hip flask from that first night and showed it to Vera upstairs; she laughed and told " + p + " to keep it as a souvenir.");
-          }
           // vm_tryst increments vm_trysts before [RP_SESSION:vera_marsh] mounts; talk/escalated visits have not incremented it yet.
           var directTryst = s.rp_active_scene === "vera_marsh" && !truthy(s.rp_escalated);
           var priorTrysts = Math.max(0, (Number(s.vm_trysts) || 0) - (directTryst ? 1 : 0));
@@ -647,7 +644,7 @@
       },
       companion: function (s) {
         var desc = s.corve_generic_desc || "a quiet, dark-haired woman mending a stocking by the lamp";
-        return "A working woman at Widow Corve's parlor house (" + desc + "). She joined you from the parlor benches with a polite, unhurried smile. Neither of you asked for or gave a name; the arrangement is honest, unhurried, and grounded.";
+        return "A working woman at Widow Corve's parlor house (" + desc + "). She joined you from the parlor benches with a polite, easy smile. Neither of you asked for or gave a name; the arrangement is honest, unhurried, and grounded.";
       },
       npcKnowledge: "She works at Widow Corve's timber-panelled parlor house on Lamp Stair in Dredge-End, beneath the Port Valen seawall. She knows only what she can see in this room: the player's build, skin, and the gear the player just took off. Not the player's name, past quests, or private dealings.",
       persona: [
@@ -665,7 +662,7 @@
       beats: [
         { label: "▸ Let her lead", prompt: "Continue the moment naturally, letting her take the lead." },
         { label: "Read her cues", prompt: "Pause close against her skin, gauging her breath and murmuring softly to feel out what she wants." },
-        { label: "Slow & unhurried", prompt: "Slow the rhythm down, drawing out the touch and taking your time with her." },
+        { label: "Slow & lingering", prompt: "Slow the rhythm down, drawing out the touch and taking your time with her." },
         { label: "Rougher & urgent", prompt: "Tighten your grip and quicken the pace with raw, urgent intensity." },
         { label: "Shift position", prompt: "Shift position on the mattress, guiding her body into a new angle." },
         { label: "Pull her close", prompt: "Draw her flush against your chest, feeling her breath and warmth against your skin." }
@@ -718,7 +715,7 @@
         { label: "▸ Let Brinna lead", prompt: "Continue the moment naturally, letting Brinna take the lead with her strength." },
         { label: "Read her cues", prompt: "Press flush against Brinna, meeting her amber eyes and asking what she wants tonight." },
         { label: "Match her strength", prompt: "Match her physical power, gripping her heavy frame and pushing back against her." },
-        { label: "Slow & warm", prompt: "Slow the pace down into a deep, unhurried grind against the wool blankets." },
+        { label: "Slow & warm", prompt: "Slow the pace down into a deep, slow grind against the wool blankets." },
         { label: "Shift position", prompt: "Shift position on the bed, trading leverage with her on the mattress." }
       ]
     },
@@ -761,7 +758,7 @@
         target: "lina_supper",
         buttonLabel: "Accept Grade & Pillow Talk",
         dividerText: "Quiet afterglow",
-        settingNote: "They have just finished being intimate and are lying together under the grey wool blanket in the alcove, talking easily while the hearth burns down."
+        settingNote: "They have just finished being intimate; the hearth is burning down low."
       },
       title: "Lina — Her Room",
       subtitle: function (s) {
@@ -847,7 +844,6 @@
         confirmLabel: "Move to the bed",
         dividerText: "Drawn to the alcove",
         nextBtnLabel: "Lie back together\u2026",
-        transitionNote: "The supper conversation just turned physical: they are moving from the table toward the bed in the alcove and are still clothed until clothes come off in the scene.",
         reasonNotNow: function (s) {
           var day = Math.max(1, Number(s.campaign_day) || 1);
           var w = Math.floor((day - 1) / 7) + 1;
@@ -895,8 +891,8 @@
           3: "Supper is on the table: eggs fried with wild greens on thick slices of bread, and a bowl of black olives.",
           4: "Supper is a cold one, laid out on the board: a heel of bread, hard sheep's cheese, black olives and a thin-sliced onion with salt.",
           5: "Supper is already eaten; two cups of herb tea are on the table.",
-          6: "Supper is already eaten; she is picking leaves and twigs out of a basket of olives on the table, and there are two cups of herb tea.",
-          7: "Supper is already eaten; she is reweaving the split rim of a picking basket with willow strips by the hearth, and there are two cups of herb tea."
+          6: "Supper is already eaten; a basket of olives sits half picked over on the table, with two cups of herb tea.",
+          7: "Supper is already eaten; a picking basket with a split rim sits by the hearth, half rewoven with willow strips, and two cups of herb tea are on the table."
         };
         return root.RP_DATA.lina_verner.setting(s) + " " + (tables[Number(s.lv_supper_menu)] || tables[1]);
       },
@@ -927,14 +923,14 @@
         target: "vera_marsh_talk",
         buttonLabel: "Accept Grade & Pillow Talk",
         dividerText: "Lingering over the wine",
-        settingNote: "They have just finished being intimate and are resting together in the quiet bedroom in unhurried afterglow, sharing Hartwell red wine and quiet banter."
+        settingNote: "They have just finished being intimate; the bedroom is quiet and still."
       },
       title: "Vera Marsh",
       subtitle: function (s) {
         return s.current_district === "hartwell" ? "Marsh House, Stonehouse Lane" : "Upstairs at The Yoke & Horn";
       },
       undressed: false,
-      reciprocity: "She invited the player up on her own terms because she wants them and enjoys the nerve of it; she expects bold, unhurried confidence.",
+      reciprocity: "She invited the player up on her own terms because she wants them and enjoys the nerve of it; she expects bold, assured confidence.",
       setting: function (s) {
         if (s.current_district === "hartwell") {
           var davenNote = (s.ox_hh_ending === "paid_clean" || s.ox_hh_ending === "extorted")
@@ -942,10 +938,14 @@
             : "The townhouse is completely hers now; nobody is coming up the oak stair.";
           return "Vera Marsh's upstairs bedroom in her blue-shuttered limestone townhouse on Stonehouse Lane in Hartwell, just below Hartwell Keep. Wide oak bedstead with clean linen and a folded wool coverlet, latched blue shutters, brass candlestick. " + davenNote;
         }
-        var below = (!truthy(s.ox_hh_finished) || truthy(s.vm_daven_downstairs))
+        var davenHere = !truthy(s.ox_hh_finished) || truthy(s.vm_daven_downstairs);
+        var below = davenHere
           ? "Muffled laughter and rattling bone dice rise through the floorboards from the taproom below where Daven Marsh sits."
           : "The taproom below is quiet enough to ignore, with only the downs wind leaning against the stone gable.";
-        return "Daven Marsh's private rented loft room at The Yoke & Horn in Oxworth. Candlelit, thick wool blanket on the timber bed, a washstand and wooden chest beside the wall. " + below;
+        var owner = davenHere
+          ? "Daven Marsh's private rented loft room"
+          : "The private loft room Vera Marsh rents for her market-day visits";
+        return owner + " at The Yoke & Horn in Oxworth, the end room off the loft landing at the top of the corner stair. Low beams and a bare stone gable wall; a timber bed with a thick wool blanket, a washstand with a clay jug, a wooden chest and stool against the wall, a narrow wooden chair beside the bed, and a shuttered window over the inn yard. A tallow candle burns on the chest and the door has a wooden bolt. " + below;
       },
       starters: [
         "Pull her back against the latched door and kiss her slow.",
@@ -999,7 +999,6 @@
         confirmLabel: "Move to the bed",
         dividerText: "Bolting the bedroom door",
         nextBtnLabel: "Catch your breath\u2026",
-        transitionNote: "The wine and banter just turned physical: she sets the wine aside and draws you toward the bed, still dressed until clothes come off in the scene.",
         reasonNotNow: function (s) {
           var whenWord = (s.time_period === "Night" || s.time_period === "Dusk" || s.time_period === "Pre-Dawn") ? "tonight" : "today";
           if (Number(s.vm_tryst_day) === (Number(s.campaign_day) || 1)) {
@@ -1020,10 +1019,10 @@
             ? "Daven is out at Hartwell's counting-house and cattle yards for the day, so the house is quiet until dusk."
             : "The townhouse is completely hers, warm and quiet behind its bolted oak door.";
           var parlor = {
-            1: "Two stemmed glasses of Hartwell red wine are poured at the sideboard; she sits comfortably by the warm coal hearth.",
+            1: "Two stemmed glasses of Hartwell red wine stand poured by the warm coal hearth.",
             2: "Her cattle contracts are squared neatly beside the brass candlestick on the parlor table with the wine decanter between them.",
             3: "A fresh bottle of Vale red is uncorked beside the hearth with two full stemmed glasses.",
-            4: "The blue shutters are cracked open on quiet Stonehouse Lane; she leans lightly against the oak mantel with her glass."
+            4: "The blue shutters are cracked open on quiet Stonehouse Lane, with a glass of red wine on the oak mantel and a second on the table."
           };
           return "The front parlor of Vera Marsh's blue-shuttered limestone townhouse on Stonehouse Lane in Hartwell, below Hartwell Keep. Small coal hearth, polished oak chairs, wine decanter and cattle ledgers on the sideboard. " + (parlor[Number(s.vm_talk_menu)] || parlor[1]) + " " + htDaven;
         }
@@ -1032,12 +1031,12 @@
           : "The quiet loft room sits warm above the taproom, with hide receipts and a jug of Hartwell red wine on the small table.";
         // vera_marsh.txt vm_rp_talk sets vm_talk_menu and prints the matching opening.
         var tables = {
-          1: "Two cups of Hartwell red wine are poured on the small table; she sits on the edge of the bed.",
-          2: "Her cattle contracts are squared into a pile on the chest; she sits cross-legged on the bed.",
-          3: "She has just washed the yard dust off at the washstand and opened a bottle of Hartwell red; two full cups are on the table.",
-          4: "The window is propped open over the inn yard; she leans on the sill with her cup of red wine, and a second cup waits on the table."
+          1: "Two cups of Hartwell red wine are poured on the small table.",
+          2: "Her cattle contracts are squared into a pile on the chest.",
+          3: "A bottle of Hartwell red is open beside two full cups on the table, and the washstand is still damp from the yard dust.",
+          4: "The window is propped open over the inn yard, and two cups of red wine stand on the table."
         };
-        return "The end room upstairs at The Yoke & Horn in Oxworth. Candlelit, thick stone gable against the wind. " + (tables[Number(s.vm_talk_menu)] || tables[1]) + " " + below;
+        return "The end room upstairs at The Yoke & Horn in Oxworth. Candlelit, thick stone gable against the wind; a timber bed with a thick wool blanket, a washstand, a wooden chest and stool against the wall, and a small table. " + (tables[Number(s.vm_talk_menu)] || tables[1]) + " " + below;
       },
       scenePersona: function (s) {
         var canBed = root.RP_DATA.vera_marsh_talk.escalate.allowed(s);
@@ -1082,7 +1081,7 @@
         target: "ilyra_fen_talk",
         buttonLabel: "Accept Grade & Pillow Talk",
         dividerText: "Catching your breath",
-        settingNote: "They have just finished a rough, unhurried hour in her upstairs bedroom at The Red Lantern and are lying back under the coarse wool blanket with a cup of water, trading blunt, quiet talk while the mountain wind rattles the shutter."
+        settingNote: "They have just finished a rough, drawn-out hour in her upstairs bedroom at The Red Lantern; the mountain wind rattles the shutter."
       },
       title: "Ilyra Fen",
       subtitle: "Upstairs at The Red Lantern",
@@ -1092,7 +1091,7 @@
         var weather = "";
         if (s.weather === "Rain" || s.weather === "Storm") weather = " Mountain rain hammers the timber shutter outside.";
         else if (s.weather === "Snow" || s.weather === "Sleet") weather = " Sharp sleet rattles against the latched shutter.";
-        return "Ilyra's plain, dry upstairs room at The Red Lantern in Redvein. Thick stone gable against the mountain wind, narrow timber bed with a coarse wool blanket, heavy wooden chest beneath the latched shutter, dim lamp on the washstand." + weather;
+        return "Ilyra's plain, dry upstairs room at The Red Lantern in Redvein, up the back stair from the taproom. Thick stone gable against the mountain wind, plank wall beside a narrow timber bed with a straw-ticked mattress and a coarse wool blanket, heavy wooden chest beneath the latched shutter with a water jug and tin cup on it, dim lamp on the washstand." + weather;
       },
       starters: [
         "Back her straight against the shut door and kiss her hard.",
@@ -1145,7 +1144,6 @@
         dividerText: "Upstairs in Ilyra's room",
         nextBtnLabel: "Catch your breath\u2026",
         subplace: "village_inn_room",
-        transitionNote: "Ilyra just slid the timber bar across the taproom door and led the player up the back stair into her plain bedroom; they are still dressed until clothes come off in the scene.",
         reasonNotNow: function (s) {
           var day = Math.max(1, Number(s.campaign_day) || 1);
           var w = Math.floor((day - 1) / 7) + 1;
@@ -1176,10 +1174,10 @@
         else if (s.weather === "Snow" || s.weather === "Sleet") weather = " Cold sleet ticks against the leaded windows.";
         // old_debt.txt rv_od_rp_talk sets if_talk_menu and prints the matching opening.
         var tables = {
-          1: "She has poured two earthenware mugs from the cask and sits on the bench across from the player by the stove.",
-          2: "She has been sharpening a kitchen knife behind the counter; she slid a mug of ridge ale across and leans on the player's side of the counter.",
-          3: "She has just fed split pine into the stove and poured two tin cups of highland spirits at the nearest table.",
-          4: "She sits on the bench by the stove oiling a bridle across her knees, with a mug of ale poured for the player across the table."
+          1: "Two earthenware mugs of ale are poured on the table by the stove, with a bench on either side.",
+          2: "A kitchen knife and a whetstone lie on the counter, with a mug of ridge ale slid across it.",
+          3: "Split pine is stacked beside the stove, and two tin cups of highland spirits sit at the nearest table.",
+          4: "A bridle and a pot of oil lie on the bench by the stove, with a mug of ale poured on the table across from it."
         };
         return "The common room of The Red Lantern in Redvein: thick grey stone lower walls, dark beams overhead, short wooden counter with hanging room keys, broad iron stove radiating heat. " + quiet + weather + " " + (tables[Number(s.if_talk_menu)] || tables[1]);
       },

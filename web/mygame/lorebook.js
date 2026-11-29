@@ -49,9 +49,39 @@
   // A supporting detail can be folded into its parent entry without remaining in the
   // browseable index. Keep the data for its parent to reuse, but do not let it add
   // another page, search result, story link, or discovered-count slot.
-  core.isIndexed = function (entry) { return entry.index !== false; };
+  core.isIndexed = function (entry) { return entry.index !== false && !entry.within; };
+
+  // PLACES OF INTEREST (designer, 2026-11-29): an entry with `within: "<parent id>"` is a place inside a town, village or city
+  // district. It has no page of its own: once it is unlocked, its paragraphs appear in the parent's entry under its name in
+  // bold, its link phrases open the parent, its title and aliases search to the parent, and a `see` or [[id|...]] naming it
+  // goes to the parent. The parent is unlocked whenever one of its places is. The list is rebuilt when the entry count changes.
+  var kidsCache = { n: -1, map: {} };
+  core.children = function (id) {
+    var entries = core.data().entries;
+    if (kidsCache.n !== entries.length) {
+      var map = {};
+      entries.forEach(function (e) { if (e.within) (map[e.within] = map[e.within] || []).push(e); });
+      kidsCache = { n: entries.length, map: map };
+    }
+    return kidsCache.map[id] || [];
+  };
+  core.byId = function (id) {
+    var entries = core.data().entries;
+    for (var i = 0; i < entries.length; i++) if (entries[i].id === id) return entries[i];
+    return null;
+  };
+  // The id whose page shows this entry: a place of interest's parent, otherwise the id itself.
+  core.home = function (id) {
+    var e = core.byId(id);
+    return e && e.within ? e.within : id;
+  };
 
   core.isUnlocked = function (entry, s) {
+    s = s || {};
+    if (core.ownUnlocked(entry, s)) return true;
+    return core.children(entry.id).some(function (c) { return core.ownUnlocked(c, s); });
+  };
+  core.ownUnlocked = function (entry, s) {
     var u = entry.unlock;
     s = s || {};
     if (u === undefined || u === null) return true;
@@ -73,7 +103,26 @@
   core.resolve = function (entry, s) {
     s = s || {};
     var body = evalField(entry.body, s);
-    var paras = Array.isArray(body) ? body : [body];
+    var paras = (Array.isArray(body) ? body : [body]).slice();
+    var aliases = (entry.aliases || []).slice();
+    var see = (entry.see || []).slice();
+    core.children(entry.id).forEach(function (c) {
+      if (!core.ownUnlocked(c, s)) return;
+      var cb = evalField(c.body, s);
+      var cp = (Array.isArray(cb) ? cb : [cb]).filter(function (p) { return p; });
+      var ct = fill(evalField(c.title, s), s);
+      if (cp.length) cp[0] = "<b>" + ct + ".</b> " + cp[0];
+      paras = paras.concat(cp);
+      aliases = aliases.concat([ct.replace(/<[^>]*>/g, "")], c.aliases || []);
+      see = see.concat(c.see || []);
+    });
+    // A `see` naming a place of interest goes to its parent; never to this entry itself, and never twice.
+    var seeSeen = {};
+    see = see.map(core.home).filter(function (id) {
+      if (id === entry.id || seeSeen[id]) return false;
+      seeSeen[id] = true;
+      return true;
+    });
     var html = paras.filter(function (p) { return p; }).map(function (p) {
       return "<p>" + fill(p, s) + "</p>";
     }).join("");
@@ -97,10 +146,10 @@
       role: role === undefined ? sub : fill(role, s),
       portrait: portrait || "",
       tags: entry.tags || [],
-      aliases: entry.aliases || [],
+      aliases: aliases,
       html: html,
       meter: meter && meter.stat ? { label: meter.label || "", value: meterValue } : null,
-      see: entry.see || []
+      see: see
     };
   };
 
@@ -170,10 +219,12 @@
     var terms = [], map = {}, titles = {};
     s = s || {};
     core.data().entries.forEach(function (e) {
-      if (!core.isIndexed(e) || !e.link || !core.isUnlocked(e, s)) return;
-      titles[e.id] = fill(evalField(e.title, s), s).replace(/<[^>]*>/g, "");
+      // A place of interest's phrases link to its parent, once the place itself is unlocked.
+      var to = e.within || e.id;
+      if (!e.link || (e.within ? !core.ownUnlocked(e, s) : (!core.isIndexed(e) || !core.isUnlocked(e, s)))) return;
+      if (!titles[to]) titles[to] = fill(evalField((core.byId(to) || e).title, s), s).replace(/<[^>]*>/g, "");
       e.link.forEach(function (t) {
-        if (t && !map.hasOwnProperty(t)) { map[t] = e.id; terms.push(t); }
+        if (t && !map.hasOwnProperty(t)) { map[t] = to; terms.push(t); }
       });
     });
     terms.sort(function (a, b) { return b.length - a.length || (a < b ? -1 : 1); });
@@ -358,9 +409,10 @@
 
   function linkify(html, s) {
     return html.replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g, function (m, id, label) {
-      var hit = current.filter(function (r) { return r.id === id; })[0];
+      var home = core.home(id);
+      var hit = current.filter(function (r) { return r.id === home; })[0];
       if (!hit) return esc(label || "");
-      return '<a data-id="' + esc(id) + '">' + esc(label || hit.title) + '</a>';
+      return '<a data-id="' + esc(home) + '">' + esc(label || hit.title) + '</a>';
     });
   }
 

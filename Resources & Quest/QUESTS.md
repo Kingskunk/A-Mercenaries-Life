@@ -58,6 +58,7 @@ These repeat and are listed under their own heading in the sidebar.
 | Wagon Escort | `hall_escort` | `port_valen/radiant/hall_escort.txt` |
 | Courier parcels | `courier_1`, `courier_2`, `courier_3` | `port_valen/radiant/hall_courier.txt` |
 | Road & Woodland Contracts | `hall_road` | `port_valen/radiant/hall_road.txt` |
+| Urgent Supply Orders | `hall_supply` | `port_valen/radiant/hall_supply.txt` |
 
 ## Story beats and day work the sidebar does not list
 

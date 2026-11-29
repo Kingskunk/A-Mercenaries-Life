@@ -11,6 +11,7 @@
 *label nb_read
 *gosub_scene port_valen/radiant/hall_courier cr_board_prepare
 *gosub_scene port_valen/radiant/hall_road rd_board_prepare
+*gosub_scene port_valen/radiant/hall_supply su_board_prepare
 *temp nb_peddler_open false
 *if ((((cr_origin = "tm") or (cr_origin = "fv")) and (peddler_stage = "none")))
   *set nb_peddler_open true
@@ -29,7 +30,7 @@
 *if ((((cr_origin = "lg") or (cr_origin = "ht")) or ((cr_origin = "tm") or (cr_origin = "af"))) and (cr_lot_link))
   *set cr_lot_here true
 *temp cr_any true
-*if (not((crp1_open) or ((crp2_open) or ((crp3_open) or ((crp1_full) or ((crp2_full) or ((crp3_full) or ((rdp_open) or (rdp_full)))))))))
+*if (not((crp1_open) or ((crp2_open) or ((crp3_open) or ((crp1_full) or ((crp2_full) or ((crp3_full) or ((rdp_open) or ((rdp_full) or ((sup_open) or (sup_full)))))))))))
   *set cr_any false
 *if ((not(nb_any_quest)) and ((not(cr_lot_here)) and (not(cr_any))))
   *if (cr_inline)
@@ -111,6 +112,8 @@
   *gosub_scene port_valen/radiant/hall_courier cr_post_line 3
 *if ((rdp_on) and (not(rdp_taken)))
   *gosub_scene port_valen/radiant/hall_road rd_post_line
+*if ((sup_on) and (not(sup_taken)))
+  *gosub_scene port_valen/radiant/hall_supply su_post_line
 *choice
   *if ((nb_forge_open) and (cr_can))
     # Press your insignia to Durgan's notice and take the burnt-smithy job.
@@ -175,6 +178,15 @@
   *if (rdp_full)
     # Take the road job (${rdp_title}).
       *goto nb_rd_full
+  *if ((sup_open) and (cr_can))
+    # Press your insignia to the posting and take the supply order (${sup_qty} ${sup_item_name}).
+      *goto nb_su_sign
+  *if ((sup_open) and (not(cr_can)))
+    # Take the supply order (${sup_qty} ${sup_item_name}).
+      *goto nb_su_need
+  *if (sup_full)
+    # Take the supply order (${sup_qty} ${sup_item_name}).
+      *goto nb_su_full
   *if (cr_lot_here)
     # Walk over to the wagon lot, where the line is making up.
       *goto_scene port_valen/radiant/hall_courier cr_lot_go
@@ -208,5 +220,20 @@
 
 *label nb_rd_need
 *gosub_scene port_valen/radiant/hall_road rd_need_body
+*page_break Step back from the notices…
+*goto nb_read
+
+*label nb_su_sign
+*gosub_scene port_valen/radiant/hall_supply su_sign_body
+*page_break Look over the remaining notices…
+*goto nb_read
+
+*label nb_su_full
+*gosub_scene port_valen/radiant/hall_supply su_full_body
+*page_break Step back from the notices…
+*goto nb_read
+
+*label nb_su_need
+*gosub_scene port_valen/radiant/hall_supply su_need_body
 *page_break Step back from the notices…
 *goto nb_read

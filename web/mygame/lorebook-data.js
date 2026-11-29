@@ -25,6 +25,9 @@
  *   body      HTML string, array of strings (one paragraph each) or function(stats) -> either.
  *             Inline HTML allowed (<b>, <i>). {{stat_name}} inserts a game variable.
  *   see       ids of related entries; only unlocked ones are shown
+ *   within    id of the town, village or city district this place of interest is in (lorebook.js core.children). It gets
+ *             no page of its own: once unlocked, its body shows inside the parent's entry under its title in bold, its
+ *             link phrases, title and aliases lead to the parent, and a see or [[id|...]] naming it opens the parent.
  *
  * Text rules still apply: names are only revealed once the player has met them, and prose
  * follows narrative_guidelines.md. This file is loaded before lorebook.js.
@@ -470,7 +473,7 @@
             "Everything on the wharf that is weighed, sealed, taxed, or owed passes through his quill: the district parish register, the bounty board by the door, the vault floor with its rows of lead weights. The Factor signs behind the side door, but Orlov writes the wharf's business."
           ];
           if (truthy(s.asked_ch_commutation)) {
-            out.push("Asked about the chapel's taxes, he reads from the parish register: 'Saint Althea's parish labor commutation. Quarterly assessment for twenty registered refugee spinners. Four Silver Marks assessed against their wool sales, paid in full to the guild treasury.' As long as the deacon's wool silver reaches the Factor's Hall, the Scales' enforcers leave the chapel cloister alone." + (truthy(s.found_customs_vellum) ? " The Sinks toll register says the commutation was never owed. See [[sanctuary_charter|the chapel's sanctuary]]." : ""));
+            out.push("Asked about the chapel's taxes, he reads from the parish register: 'Saint Althea's parish labor commutation. Quarterly assessment for twenty registered refugee spinners. Four Silver Marks assessed against their wool sales, paid in full to the guild treasury.' As long as the deacon's wool silver reaches the Factor's Hall, the Scales' enforcers leave the chapel cloister alone." + (truthy(s.found_customs_vellum) ? " The Sinks toll register says the commutation was never owed. See the [[sanctuary_charter|chapel's sanctuary]]." : ""));
           }
           if (truthy(s.turned_in_customs_vellum)) {
             out.push("He gave the Grey Waterway Toll Register a closer look than anything else that crosses his desk. A junior clerk brought a jeweler's loupe and a black touchstone, the three-headed hawk was held to the lamplight, and the wax seal's edge was tested against the stone before Orlov rapped twice on the side door: 'Factor! The Black Sinks contract, the customs vellum's come in!' The Scales had wanted that register out of the flooded ruin for three seasons. 'Efficient work,' the Factor said, and the silver was counted onto the counter without further comment.");
@@ -501,7 +504,7 @@
             out.push("He teaches his flock to pray to Saint Althea, while the bishops in Port Valen's grand cathedral sing of her father, the Sun-Father. See [[saint_althea|Saint Althea]]. In a marches town where no one can buy a master surgeon, he says her grace is all that stands between a gangrenous wound and a shallow grave.");
           }
           if (truthy(s.discussed_chapel_sanctuary)) {
-            out.push("Displaced folk who shelter here register for parish labor: spinning wool, mending sacks, keeping up the weir road. The Scales hold the river trade, the sawmills, and the toll posts, and to them refugees from the border estates look like cheap labor for the brine sumps and barge slips. Corbel pays the commutation to keep collectors like Rennick from dragging indebted families into the debt-dredges. An uneasy compromise, he calls it, but it keeps the peace. See [[sanctuary_charter|the chapel's sanctuary]].");
+            out.push("Displaced folk who shelter here register for parish labor: spinning wool, mending sacks, keeping up the weir road. The Scales hold the river trade, the sawmills, and the toll posts, and to them refugees from the border estates look like cheap labor for the brine sumps and barge slips. Corbel pays the commutation to keep collectors like Rennick from dragging indebted families into the debt-dredges. An uneasy compromise, he calls it, but it keeps the peace. See the [[sanctuary_charter|chapel's sanctuary]].");
           }
           if (truthy(s.corbel_charter_argument)) {
             out.push("A clause from a flooded ruin then came up the ridge steps: consecrated ground owes no tolls, so the commutation was never owed. Corbel tested it slowly, with his eyes closed, and made the only practical choice an old deacon with sixty mouths to feed can make. The chapel keeps paying. The clause is copied fair into the parish charter roll and kept where the Factor's Hall cannot hear of it, a wall against the day the Scales reach for more than the commutation.");
@@ -801,7 +804,7 @@
         tags: ["Port Valen", "Valen Reach", "Trade"], aliases: ["Scales", "First Factor", "Council of Factors", "cartel", "factors", "free city", "Free City", "plutocracy"],
         unlock: "codex_gilded_scales",
         body: [
-          "A cartel of river merchants and guild-masters based in Port Valen, with its head house on Civic Heights beside the Council Hall and its merchant houses' estates in the Patrician Quarter. They hold the timber trade, the grain barges, and the river toll-gates throughout [[valen_reach|the Valen Reach]]. Through the Council, they fund Valen's war charter; their clerks book the Carrion's stores, pay, and road costs, but cannot give the company field orders.",
+          "A cartel of river merchants and guild-masters based in Port Valen, with its head house on Civic Heights beside the Council Hall and its merchant houses' estates in the Patrician Quarter. They hold the timber trade, the grain barges, and the river toll-gates throughout the [[valen_reach|Valen Reach]]. Through the Council, they fund Valen's war charter; their clerks book the Carrion's stores, pay, and road costs, but cannot give the company field orders.",
           "The cartel is led by a <b>First Factor</b>, who speaks for the Scales on war, treaty, and city policy. The First Factor answers to the Council of Factors, the ruling council of Port Valen, made up of the senior merchant houses. Below them, appointed officers run records, taxes, courts, and the Port Watch. Port Valen holds the old imperial title of a free city, and no crown rules it."
         ],
         see: ["valen_reach", "port_valen", "port_watch", "letters_of_credit", "alderford", "council", "upper_wharves", "debtor_crews"]
@@ -832,10 +835,14 @@
         tags: ["Port Valen", "Underworld", "Dredge-End"], aliases: ["Oath", "Dredge-End", "brotherhood", "oath-breakers", "smugglers", "Hask"],
         unlock: "codex_black_oath",
         body: function (s) {
+          // The base text is what anyone who unlocks this hears (Lyra in the prologue, the outlaw origin, the quay taverns, Vane):
+          // hearsay about the water-streets. What Hask says waits on his quest flags (port_valen_dredge_end.txt hask_associate_offer).
           var out = [
-            "An oath-bound group Hask works for in Dredge-End. He called them the Black Oath, but did not explain how they are organized or who gives their orders.",
-            "Hask said that accepting his backing makes you an associate, not a sworn member. It means he can put you forward for paid work; it does not mean he can answer every question about the people above him."
+            "A sworn brotherhood in Port Valen's Dredge-End. By the talk on the road and the quays, it is the Black Oath, not the Gilded Scales, that collects the coin in the water-streets: the eel-traps, the night barges and every cellar flophouse along the marsh cut."
           ];
+          if (truthy(s.hask_associate_offer_seen)) {
+            out.push("Hask named the Black Oath as the source of the parcels he paid you to carry, but did not explain how they are organized or who gives their orders.");
+          }
           if (truthy(s.pv_tavern_rumor_1)) {
             out.push("Their men work the upper walkways and the lane corners with bare knives and no Watch badge, reading the faces that come past. The advice along the quays is simple: do not flash silver past dark in that quarter, unless you mean to donate it.");
           }
@@ -911,7 +918,7 @@
         tags: ["Regional", "Trade"], aliases: ["Marches", "frontier", "borderland", "map", "regions", "economy", "trade", "goods", "powers"],
         body: function (s) {
           var out = [
-            "A frontier borderland between the coastal routes and the northern highlands. Highland valleys lie north of the Grey River, downland and farms west of it, and peat bogs and reed flats east of it. The river runs south through [[valen_reach|the Valen Reach]] to Port Valen."
+            "A frontier borderland between the coastal routes and the northern highlands. Highland valleys lie north of the Grey River, downland and farms west of it, and peat bogs and reed flats east of it. The river runs south through the [[valen_reach|Valen Reach]] to Port Valen."
           ];
           var held = [];
           if (truthy(s.codex_stenmark)) {
@@ -966,7 +973,7 @@
             truthy(s.pq_tailor_seen) || truthy(s.pq_estates_seen);
         },
         body: [
-          "A port city built where the Grey River comes down out of its limestone gorge and spreads into the estuary. The river reaches it from a fork in the north, where its two arms meet: the Grey itself, running up to Alderford, and the Ashrun, a smaller stream from the western forest. The city climbs the slope behind the harbor in terraces of slate roofs and grey stone. It calls itself a free city, and has since the Old Charter of Meridian gave it the road and the right to keep its own gate. From here, its Council and factors administer [[valen_reach|the Valen Reach]]. The doors on the plaza of the Heights all carry the same three-masted seal.",
+          "A port city built where the Grey River comes down out of its limestone gorge and spreads into the estuary. The river reaches it from a fork in the north, where its two arms meet: the Grey itself, running up to Alderford, and the Ashrun, a smaller stream from the western forest. The city climbs the slope behind the harbor in terraces of slate roofs and grey stone. It calls itself a free city, and has since the Old Charter of Meridian gave it the road and the right to keep its own gate. From here, its Council and factors administer the [[valen_reach|Valen Reach]]. The doors on the plaza of the Heights all carry the same three-masted seal.",
           "The city runs down in layers: the Heights with their council hall and bronze scale, the workshops and wagon yards of the Middle Ward, the wharves along the water, and at the canal's edge Dredge-End, a cramped warren of leaning terraces and broken lanes, older and poorer than the rest. The Greybridge crosses the river just above its tidal reach, tying the city to the west-bank road. The landward wall has two gates. The River Gate in the west opens on the Grey River road, which follows the river cuttings north to the fork. There the road to Timbermouth climbs the west arm into the uplands, forty miles from the city. The Charter Gate in the east opens on the old imperial road; its north-east branch, the High Grey Road, crosses the high ground above the Grey to the weir town, thirty miles away."
         ],
         see: ["valen_reach", "gilded_scales", "port_watch", "black_oath", "alderford", "iron_carrion", "harbor_quayside", "dredge_end", "middle_ward", "upper_wharves", "civic_heights", "council", "grey_marches"]
@@ -975,13 +982,25 @@
         id: "alderford", category: "places", title: "Alderford",
         link: ["Alderford"],
         sub: "The frontier's river weir town & barge port",
-        tags: ["Alderford", "Valen Reach", "Grey River", "Trade"], aliases: ["Alderford", "weir", "waystation", "salt lofts", "brine", "river town", "logging slips"],
-        unlock: "codex_alderford",
-        body: [
+        tags: ["Alderford", "Valen Reach", "Grey River", "Trade"], aliases: ["Alderford", "weir", "waystation", "salt lofts", "brine", "river town", "logging slips",
+          "general store", "provision shop", "road goods", "supplies", "Pell's", "carters' lot", "carters lot", "wagon lot", "carriers' lot"],
+        // Places of interest live here as gated paragraphs, not entries of their own (designer, 2026-11-29): Pell's Stores, the Carters' Lot.
+        unlock: ["codex_alderford", "af_store_seen", "af_lot_seen"],
+        body: function (s) {
+          var out = [
           "A river town built around an old imperial limestone weir, where the highland road down from the Crags reaches the head of the Grey and the river drops away toward the gorge. Sawmills crowd the bank above the falls. Below them stand warehouses, curing lofts, and muddy wharves where the barges tie up to load for the downriver run. The brine trade is the town's spine: carts bring salt up the High Grey Road from Valen, and the river catch is split, cured, dried, and packed into firkins for the run downriver.",
           "North of town, the Coldspine runs east and west across the whole of the north as a broken mountain barrier, with few passes fit for wagons or an army and a fort in each. Its southern foothills supply stone, wool and ore. In the east its last low spur comes down toward the Black Sinks, and the only practical freight way east uses the narrow ground between that spur and the marsh, which is why the old gatehouse there matters to every loaded wagon."
-        ],
-        see: ["valen_reach", "port_valen", "grey_river", "sanctuary_charter", "gilded_scales", "imperial_booms", "meridian_empire", "saint_althea", "iron_carrion", "grey_marches", "carters_lot_af", "pells_stores", "whitefold", "redvein"]
+          ];
+          if (truthy(s.af_store_seen)) {
+            out.push("Pell's Stores is a low provision shop between the grain house and the curing sheds, open to the Lower Wharf Market beneath a deep plank awning. Its shelves carry rope, light, tinder, blankets, waxed cloth, soap, basic tools and cloth-wrapped food. [[nessa_pell|Nessa Pell]] prices it by the piece, the length or the weight: the sheds around it deal in cargo lots, and her counter is for what one person can carry away.");
+          }
+          if (truthy(s.af_lot_seen)) {
+            out.push("The Carters' Lot is a trodden lot of rails and lean-tos beside the uphill gate of the Lower Wharf Market, where wagons stand nose to tail loaded with cured fish, sawn boards and grain for the city. Caravans are made up there with a wagon master, a slate and a handful of hired hands. The notice for the work is pinned on the contracts column of the board at the Factor's Hall, and the wagon master pays only those who are in the column when it rolls.");
+            out.push("The Port Valen line goes up the steep street and out by the palisade gate, then down the High Grey Road over Greybank Rise, two days to the city's carters' yards. On another day a line goes west instead, over the Crossfield Road with a night at Barleycross, to Timbermouth.");
+          }
+          return out;
+        },
+        see: ["valen_reach", "port_valen", "grey_river", "sanctuary_charter", "gilded_scales", "imperial_booms", "meridian_empire", "saint_althea", "iron_carrion", "grey_marches", "nessa_pell", "wagon_yard", "whitefold", "redvein"]
       },
       {
         id: "whitefold", category: "places", title: "Whitefold",
@@ -1046,17 +1065,6 @@
         see: ["valen_reach", "alderford", "mara_venn", "ilyra_fen", "overseer_berek"]
       },
       {
-        id: "pells_stores", category: "places", title: "Pell's Stores",
-        sub: "Road goods and barge supplies at the Lower Wharf Market",
-        tags: ["Alderford", "Trade"], aliases: ["general store", "provision shop", "road goods", "supplies", "Pell's"],
-        unlock: "af_store_seen",
-        body: [
-          "A low provision shop between Alderford's grain house and curing sheds, open to the Lower Wharf Market beneath a deep plank awning. Its shelves carry rope, light, tinder, blankets, waxed cloth, soap, basic tools, and cloth-wrapped food for travelers and river crews.",
-          "Nessa Pell keeps the small stock dry, measured, and priced by the piece, the length, or the weight. The surrounding sheds deal in cargo lots; her counter is for what one person can carry away."
-        ],
-        see: ["nessa_pell", "alderford"]
-      },
-      {
         id: "nessa_pell", category: "people", title: "Nessa Pell",
         sub: "Provisioner at Pell's Stores",
         role: "General-goods merchant, the Lower Wharf Market",
@@ -1067,18 +1075,7 @@
           "A compact, square-shouldered human woman in her late forties with a blunt steel-streaked dark braid hanging over one shoulder, a heavy square jaw, and watchful dark brown eyes behind small round wire spectacles. Wearing a durable dark canvas merchant's apron over a sturdy homespun gown, she measures rope against a notched wooden yard-stick and runs Pell's Stores from the Lower Wharf Market.",
           "Nessa deals in the ordinary things travelers, caravan hands, and barge crews tend to need too late: food for the road, light, rope, weatherproofing, bedding, and practical tools."
         ],
-        see: ["pells_stores", "alderford"]
-      },
-      {
-        id: "carters_lot_af", category: "places", title: "The Carters' Lot",
-        sub: "Where caravans for Port Valen are made up, beside the Lower Wharf Market",
-        tags: ["Alderford", "Trade"], aliases: ["carters' lot", "carters lot", "wagon lot", "carriers' lot"],
-        unlock: "af_lot_seen",
-        body: [
-          "A trodden lot of rails and lean-tos beside the uphill gate of the Lower Wharf Market, open to the lane that climbs to the palisade. Wagons stand in it nose to tail with their oxen picketed at one end, loaded with casks of cured fish, sawn boards and grain for the city.",
-          "Caravans for Port Valen are made up here, with a wagon master, a slate and a handful of hired hands. The notice for the work is pinned on the contracts column of the board at the Factor's Hall, and the wagon master pays only those who are in the column when it rolls. The line goes up the steep street and out by the palisade gate, then down the High Grey Road over Greybank Rise, two days to the city's carters' yards. On another day a line goes west instead, over the Crossfield Road with a night at Barleycross, to Timbermouth."
-        ],
-        see: ["alderford", "wagon_yard"]
+        see: ["alderford"]
       },
       {
         id: "grey_river", category: "places", title: "The Grey River",

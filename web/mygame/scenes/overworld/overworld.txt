@@ -44,6 +44,7 @@
 *set ow_exposure_pct exposure_extra_mins
 *set exposure_base_mins 0
 *set exposure_extra_mins 0
+*script stats.su_have = (window.Overworld && window.Overworld.supplyHave && stats.sus_stage === "active") ? window.Overworld.supplyHave(stats, stats.sus_item) : 0;
 [b]◈ ${ow_name}[/b]
 *line_break
 ${ow_here_text}
@@ -80,6 +81,12 @@ ${ow_here_text}
   *if ((rds_stage = "ready") and ((rds_origin = ow_pos) and (campaign_day <= rds_until)))
     # Turn in road contract (${rds_title}).
       *gosub_scene port_valen/radiant/hall_road rd_turnin
+      *page_break Walk on…
+      *goto ow_here
+  *comment Urgent trade-goods requisitions (radiant/hall_supply.txt): delivered from the posting settlement's map card once the required goods are in your pack.
+  *if ((sus_stage = "active") and ((sus_origin = ow_pos) and ((campaign_day <= sus_until) and (su_have >= sus_qty))))
+    # Deliver supply order: ${sus_qty} ${sus_item_name}.
+      *gosub_scene port_valen/radiant/hall_supply su_deliver
       *page_break Walk on…
       *goto ow_here
   *comment The Longshade Forest dungeon (longshade/longshade_forest.txt): The Longshade (lf) opens on its south mouth and West Longshade (ua) on its east mouth. Always open. "Go into" is what the map panel reads as the Enter button.

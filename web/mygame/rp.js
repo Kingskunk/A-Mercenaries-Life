@@ -45,13 +45,13 @@
       if (typeof location !== "undefined" && /^https?:/i.test(location.protocol) && location.pathname.indexOf("/game") === 0) {
         return location.origin.replace(/\/+$/, "");
       }
-    } catch (e) {}
+    } catch (e) { }
     return "http://127.0.0.1:5000";
   }
 
   function loadSettings() {
     var saved = {};
-    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) {}
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) { }
     return {
       mode: saved.mode || "auto", // "auto" (Perchance if worker connected, else OpenRouter), "perchance", "openrouter"
       model: saved.model || "baidu/ernie-5.5-flash-preview:free",
@@ -69,7 +69,7 @@
 
   var settings = loadSettings();
   function saveSettings() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch (e) { }
   }
 
   // Active session state for the current page
@@ -149,6 +149,7 @@
         dateLabel: session.memReview.dateLabel || "",
         npcName: session.memReview.npcName || "",
         location: session.memReview.location || "",
+        setting: session.memReview.setting || "",
         playerName: session.memReview.playerName || "",
         chunked: !!session.memReview.chunked,
         fromEval: !!session.memReview.fromEval
@@ -166,7 +167,7 @@
     if (!payload) return;
     try {
       localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(payload));
-    } catch (e) {}
+    } catch (e) { }
   }
 
   function loadActiveSession(sceneId) {
@@ -176,7 +177,7 @@
       pendingLoadedSession = null;
       if (staged.key === curKey || staged.id === sceneId || staged.activeId === sceneId) {
         staged.key = curKey;
-        try { localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(staged)); } catch (e) {}
+        try { localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(staged)); } catch (e) { }
         return staged;
       }
     }
@@ -193,7 +194,7 @@
 
   function clearActiveSession() {
     pendingLoadedSession = null;
-    try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
+    try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) { }
   }
 
   function exportActiveSession() {
@@ -204,7 +205,7 @@
       var box = typeof document !== "undefined" && document.getElementById("rpConsoleBox");
       var ta = box && box.querySelector("textarea");
       if (ta && typeof ta.value === "string") draft = ta.value;
-    } catch (e) {}
+    } catch (e) { }
     return buildActiveSessionPayload(draft);
   }
 
@@ -214,7 +215,7 @@
     clearActiveSession();
     if (rpSnapshot && typeof rpSnapshot === "object" && (rpSnapshot.id || rpSnapshot.activeId)) {
       pendingLoadedSession = JSON.parse(JSON.stringify(rpSnapshot));
-      try { localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(pendingLoadedSession)); } catch (e) {}
+      try { localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(pendingLoadedSession)); } catch (e) { }
     }
   }
 
@@ -366,7 +367,7 @@
   var COIN_LINE = "- Coin: copper bits; a silver mark is 10 bits; a gold crown is 10 marks.";
   var CALENDAR_WORDS = new RegExp("\\b(" + CAL_MONTHS.map(function (m) { return m[0]; }).concat(CAL_WEEK,
     ["month", "months", "week", "weeks", "weekday", "season", "seasons", "spring", "summer", "autumn", "winter", "year", "years",
-     "date", "tomorrow", "yesterday", "days", "calendar", "rest day", "how long", "when"]).join("|") + ")\\b", "i");
+      "date", "tomorrow", "yesterday", "days", "calendar", "rest day", "how long", "when"]).join("|") + ")\\b", "i");
   var COIN_WORDS = /\b(coin|coins|copper|coppers|bits?|silver|marks?|gold|crowns?|price|prices|cost|costs|pay|paid|pays|wage|wages|money|purse|buy|bought|sell|sold|cheap|dear)\b/i;
   function calendarTriggered(focusParts) {
     return (focusParts || []).some(function (p) { return CALENDAR_WORDS.test(String(p || "")); });
@@ -484,7 +485,7 @@
       rules: function (cfg, s) {
         if (cfg && cfg._pillowTalk) {
           return [
-            "- POST-INTIMACY AFTERGLOW CONVERSATION: They have just finished being intimate and are resting together in quiet, unhurried afterglow. Keep the scene to relaxed talk, small affectionate gestures, and the quiet room around them. The companion speaks like a person, never like a guidebook, and does NOT push into another sexual round.",
+            "- POST-INTIMACY AFTERGLOW CONVERSATION: They have just finished being intimate and are resting together in quiet, easy afterglow. Keep the scene to relaxed talk, small affectionate gestures, and the quiet room around them. The companion speaks like a person, never like a guidebook, and does NOT push into another sexual round.",
             "- SCENE END: End a reply with the tag [ACT_COMPLETE] once the talk reaches a natural close or the player takes their leave; never earlier."
           ];
         }
@@ -1014,7 +1015,7 @@
     }
     lines.push(
       "",
-      "OUTPUT FORMAT (STRICT — KEEP ANY INTERNAL PLANNING BRIEF, THEN OUTPUT ONLY THESE 4 LINES):",
+      "OUTPUT FORMAT ( OUTPUT EACH CHOICE ONLY IN THESE 4 LINES):",
       "Short Label || Ready-to-send first-person player reply on a single line.",
       "- Short Label: 2 to 4 words summarizing the beat for a UI button.",
       "- Reply: A vivid, strictly grounded first-person reply ready for the player to send or edit (all on one line, no line breaks inside an option, no preamble, no numbering, no extra commentary).",
@@ -1429,7 +1430,7 @@
       if (d && d.current) return d;
       return post({ version: version, entries: entries });
     }).then(function (d) { if (d) knowledgeSync.done = true; })
-      .catch(function () {})
+      .catch(function () { })
       .then(function () { knowledgeSync.busy = false; });
   }
   // A search costs the server about 4.5s (it starts the mempalace command each time), so it only runs when the player's
@@ -1502,7 +1503,8 @@
     var dayNum = Number(s.campaign_day) || 1;
     var memId = "msg_" + Math.max(1, memoryOrder(s)) + "_day" + dayNum + "_" + String(activeCfg.id || "rp").replace(/[^A-Za-z0-9_]/g, "");
     var npcName = evalField(activeCfg.npcName, s) || evalField(activeCfg.title, s).split("\u2014")[0].trim() || "the companion";
-    var locName = evalField(activeCfg.title, s) || "the scene";
+    var locName = evalField(activeCfg.subtitle, s) || evalField(activeCfg.title, s) || "the scene";
+    var settingForMemory = [evalField(activeCfg.setting, s), evalField(activeCfg._transitionNote, s)].filter(Boolean).join(" ");
     var dateLabel = formatMemoryDateLabel(s);
     var playerName = companionKnowsName(activeCfg, s) ? String(s.name || "") : "";
     var devName = (window.ampSaveLoad && typeof window.ampSaveLoad.getDeviceName === "function") ? window.ampSaveLoad.getDeviceName() : "";
@@ -1511,6 +1513,7 @@
       memId: memId,
       npcName: npcName,
       location: locName,
+      setting: settingForMemory,
       dateLabel: dateLabel,
       playerName: playerName,
       character: String(s.name || ""),
@@ -1535,6 +1538,7 @@
         distill: true,
         npc_name: meta.npcName,
         location: meta.location,
+        setting: meta.setting,
         date_label: meta.dateLabel,
         player_name: meta.playerName,
         character: meta.character,
@@ -1544,7 +1548,7 @@
         model: memoryModel(),
         timeout: 120
       })
-    }).catch(function () {});
+    }).catch(function () { });
   }
 
   function resetMemorySessionState() {
@@ -1748,7 +1752,7 @@
         if (html) modelSelect.innerHTML = html;
         if (typeof session.onModelsLoaded === "function") session.onModelsLoaded();
       })
-      .catch(function () {});
+      .catch(function () { });
 
     if (memBtn && session.cfg && session.cfg.memory !== false) {
       var threadId = resolveThreadId(session.cfg, statsNow());
@@ -1763,14 +1767,14 @@
             var count = (d && Array.isArray(d.all)) ? d.all.length : 0;
             memBtn.textContent = "Memories (" + count + ")";
           })
-          .catch(function () {});
+          .catch(function () { });
       }
     }
   }
 
   var DEFAULT_BEATS = [
     { label: "\u25B8 Let them lead", prompt: "Continue the moment naturally, letting the companion take the lead." },
-    { label: "Slow & unhurried", prompt: "Slow the pace down, savoring the touch and taking your time." },
+    { label: "Slow & lingering", prompt: "Slow the pace down, savoring the touch and taking your time." },
     { label: "More urgent", prompt: "Tighten your grip and quicken the rhythm with deeper intensity." },
     { label: "Shift position", prompt: "Shift position, guiding the companion into a new angle." }
   ];
@@ -1829,89 +1833,89 @@
 
     box.innerHTML =
       '<div class="rp-head">' +
-        '<div class="rp-title-wrap">' +
-          '<div class="rp-title">\u25C8 ' + esc(title) + '</div>' +
-          '<div class="rp-sub"' + (subtitle ? '' : ' style="display:none"') + '>' + esc(subtitle) + '</div>' +
-        '</div>' +
-        '<div class="rp-controls">' +
-          '<span class="rp-locked-boon" hidden></span>' +
-          '<span class="rp-badge" title="Connection status to MemPalace & Perchance">' +
-            '<span class="rp-dot"></span><span class="rp-badge-text">Checking...</span>' +
-          '</span>' +
-          (hasMem ? '<button type="button" class="rp-btn rp-btn-sm" data-act="memories" title="View or edit what this companion remembers about you">Memories (0)</button>' : '') +
-          '<select class="rp-select rp-mode-select" title="Choose AI Engine">' +
-            '<option value="auto"' + (settings.mode === "auto" ? " selected" : "") + '>Auto (Perchance \u2192 OpenRouter)</option>' +
-            '<option value="perchance"' + (settings.mode === "perchance" ? " selected" : "") + '>Perchance AI (Unrestricted)</option>' +
-            '<option value="openrouter"' + (settings.mode === "openrouter" ? " selected" : "") + '>OpenRouter Free Models</option>' +
-          '</select>' +
-          '<button type="button" class="rp-model-chip" data-act="models" title="Choose the OpenRouter model"' + (settings.mode === "perchance" ? ' style="display:none"' : '') + '>' + esc(settings.model.split("/").pop()) + '</button>' +
-          '<select class="rp-select rp-model-select" title="OpenRouter Model" style="display:none">' +
-            '<option value="' + esc(settings.model) + '">' + esc(settings.model.split("/").pop()) + '</option>' +
-          '</select>' +
-        '</div>' +
+      '<div class="rp-title-wrap">' +
+      '<div class="rp-title">\u25C8 ' + esc(title) + '</div>' +
+      '<div class="rp-sub"' + (subtitle ? '' : ' style="display:none"') + '>' + esc(subtitle) + '</div>' +
+      '</div>' +
+      '<div class="rp-controls">' +
+      '<span class="rp-locked-boon" hidden></span>' +
+      '<span class="rp-badge" title="Connection status to MemPalace & Perchance">' +
+      '<span class="rp-dot"></span><span class="rp-badge-text">Checking...</span>' +
+      '</span>' +
+      (hasMem ? '<button type="button" class="rp-btn rp-btn-sm" data-act="memories" title="View or edit what this companion remembers about you">Memories (0)</button>' : '') +
+      '<select class="rp-select rp-mode-select" title="Choose AI Engine">' +
+      '<option value="auto"' + (settings.mode === "auto" ? " selected" : "") + '>Auto (Perchance \u2192 OpenRouter)</option>' +
+      '<option value="perchance"' + (settings.mode === "perchance" ? " selected" : "") + '>Perchance AI (Unrestricted)</option>' +
+      '<option value="openrouter"' + (settings.mode === "openrouter" ? " selected" : "") + '>OpenRouter Free Models</option>' +
+      '</select>' +
+      '<button type="button" class="rp-model-chip" data-act="models" title="Choose the OpenRouter model"' + (settings.mode === "perchance" ? ' style="display:none"' : '') + '>' + esc(settings.model.split("/").pop()) + '</button>' +
+      '<select class="rp-select rp-model-select" title="OpenRouter Model" style="display:none">' +
+      '<option value="' + esc(settings.model) + '">' + esc(settings.model.split("/").pop()) + '</option>' +
+      '</select>' +
+      '</div>' +
       '</div>' +
       '<div class="rp-body">' +
-        '<div class="rp-drawer rp-model-drawer" hidden>' +
-          '<div class="rp-drawer-head">' +
-            '<span>Choose a model</span>' +
-            '<button type="button" class="rp-btn rp-btn-sm" data-act="close-models">\u00D7 Close</button>' +
-          '</div>' +
-          '<div class="rp-model-tools">' +
-            '<input type="search" class="rp-model-search" placeholder="Search models">' +
-            '<div class="rp-model-filters">' +
-              '<button type="button" data-mfilter="all">All</button>' +
-              '<button type="button" data-mfilter="free">Free</button>' +
-              '<button type="button" data-mfilter="paid">Paid</button>' +
-              '<button type="button" data-mfilter="starred">\u2605 Starred</button>' +
-            '</div>' +
-            '<label class="rp-mem-check"><input type="checkbox" class="rp-model-hide-banned"><span>Hide banned</span></label>' +
-            '<label class="rp-mem-check" title="OpenRouter screens these prompts and refuses ones it flags"><input type="checkbox" class="rp-model-hide-moderated"><span>Hide moderated</span></label>' +
-            '<select class="rp-select rp-model-sort" title="Sort">' +
-              '<option value="cost">Cheapest</option>' +
-              '<option value="newest">Newest</option>' +
-              '<option value="context">Largest context</option>' +
-              '<option value="used">Most used by you</option>' +
-            '</select>' +
-          '</div>' +
-          '<div class="rp-model-count"></div>' +
-          '<div class="rp-model-grid"></div>' +
-        '</div>' +
-        '<div class="rp-drawer rp-mem-drawer" hidden>' +
-          '<div class="rp-drawer-head">' +
-            '<span>Companion Memories</span>' +
-            '<button type="button" class="rp-btn rp-btn-sm" data-act="close-memories">\u00D7 Close</button>' +
-          '</div>' +
-          '<div class="rp-mem-list"></div>' +
-        '</div>' +
-        '<div class="rp-typing" hidden>' +
-          '<div class="rp-typing-dots"><span></span><span></span><span></span></div>' +
-          '<span class="rp-typing-text">Writing response...</span>' +
-        '</div>' +
-        '<div class="rp-eval-card" hidden></div>' +
-        '<div class="rp-mem-review-card" hidden></div>' +
-        '<div class="rp-escalate-bar" hidden></div>' +
-        '<div class="rp-settle-bar" hidden>' +
-          '<span class="rp-settle-text">The talk has come to a close.</span>' +
-          '<button type="button" class="rp-btn rp-btn-sm" data-act="keep-talking">Keep talking</button>' +
-        '</div>' +
-        '<div class="rp-composer">' +
-          '<div class="rp-starters"></div>' +
-          '<div class="rp-beats" style="display:none"></div>' +
-          '<textarea class="rp-input" placeholder="Write what you do or say (or click a prompt chip above)..."></textarea>' +
-          '<div class="rp-foot">' +
-            '<div class="rp-actions-left">' +
-              '<button type="button" class="rp-btn rp-btn-primary" data-act="send">Send / Continue</button>' +
-              '<button type="button" class="rp-btn rp-btn-advise" data-act="advise" title="Ask the AI to advise context-aware choices for this moment (replaces static chips)">\u2726 Advise</button>' +
-              '<button type="button" class="rp-btn rp-btn-escalate" data-act="escalate-manual" hidden title="Transition this conversation into the intimate scene (or type /intimate)"></button>' +
-              '<button type="button" class="rp-btn rp-btn-reply" data-act="reply" title="Ask for a reply to what you have posted"' + (settings.autoReply ? ' hidden' : '') + '>Get reply</button>' +
-            '</div>' +
-            '<div class="rp-actions-right">' +
-              '<label class="rp-mem-check rp-auto-reply-check" title="When unchecked, Send posts your turn without a reply, so you can have the last word"><input type="checkbox" class="rp-auto-reply-cb"' + (settings.autoReply ? ' checked' : '') + '><span>Auto reply</span></label>' +
-              (hasMem ? '<label class="rp-mem-check" title="When checked, this scene will be distilled into a memory for this companion when you leave"><input type="checkbox" class="rp-save-mem-cb" checked><span>Save as memory</span></label>' : '') +
-              '<span class="rp-status">Scene in progress. Type &quot;/end&quot; anytime to wrap up early.</span>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
+      '<div class="rp-drawer rp-model-drawer" hidden>' +
+      '<div class="rp-drawer-head">' +
+      '<span>Choose a model</span>' +
+      '<button type="button" class="rp-btn rp-btn-sm" data-act="close-models">\u00D7 Close</button>' +
+      '</div>' +
+      '<div class="rp-model-tools">' +
+      '<input type="search" class="rp-model-search" placeholder="Search models">' +
+      '<div class="rp-model-filters">' +
+      '<button type="button" data-mfilter="all">All</button>' +
+      '<button type="button" data-mfilter="free">Free</button>' +
+      '<button type="button" data-mfilter="paid">Paid</button>' +
+      '<button type="button" data-mfilter="starred">\u2605 Starred</button>' +
+      '</div>' +
+      '<label class="rp-mem-check"><input type="checkbox" class="rp-model-hide-banned"><span>Hide banned</span></label>' +
+      '<label class="rp-mem-check" title="OpenRouter screens these prompts and refuses ones it flags"><input type="checkbox" class="rp-model-hide-moderated"><span>Hide moderated</span></label>' +
+      '<select class="rp-select rp-model-sort" title="Sort">' +
+      '<option value="cost">Cheapest</option>' +
+      '<option value="newest">Newest</option>' +
+      '<option value="context">Largest context</option>' +
+      '<option value="used">Most used by you</option>' +
+      '</select>' +
+      '</div>' +
+      '<div class="rp-model-count"></div>' +
+      '<div class="rp-model-grid"></div>' +
+      '</div>' +
+      '<div class="rp-drawer rp-mem-drawer" hidden>' +
+      '<div class="rp-drawer-head">' +
+      '<span>Companion Memories</span>' +
+      '<button type="button" class="rp-btn rp-btn-sm" data-act="close-memories">\u00D7 Close</button>' +
+      '</div>' +
+      '<div class="rp-mem-list"></div>' +
+      '</div>' +
+      '<div class="rp-typing" hidden>' +
+      '<div class="rp-typing-dots"><span></span><span></span><span></span></div>' +
+      '<span class="rp-typing-text">Writing response...</span>' +
+      '</div>' +
+      '<div class="rp-eval-card" hidden></div>' +
+      '<div class="rp-mem-review-card" hidden></div>' +
+      '<div class="rp-escalate-bar" hidden></div>' +
+      '<div class="rp-settle-bar" hidden>' +
+      '<span class="rp-settle-text">The talk has come to a close.</span>' +
+      '<button type="button" class="rp-btn rp-btn-sm" data-act="keep-talking">Keep talking</button>' +
+      '</div>' +
+      '<div class="rp-composer">' +
+      '<div class="rp-starters"></div>' +
+      '<div class="rp-beats" style="display:none"></div>' +
+      '<textarea class="rp-input" placeholder="Write what you do or say (or click a prompt chip above)..."></textarea>' +
+      '<div class="rp-foot">' +
+      '<div class="rp-actions-left">' +
+      '<button type="button" class="rp-btn rp-btn-primary" data-act="send">Send / Continue</button>' +
+      '<button type="button" class="rp-btn rp-btn-advise" data-act="advise" title="Ask the AI to advise context-aware choices for this moment (replaces static chips)">\u2726 Advise</button>' +
+      '<button type="button" class="rp-btn rp-btn-escalate" data-act="escalate-manual" hidden title="Transition this conversation into the intimate scene (or type /intimate)"></button>' +
+      '<button type="button" class="rp-btn rp-btn-reply" data-act="reply" title="Ask for a reply to what you have posted"' + (settings.autoReply ? ' hidden' : '') + '>Get reply</button>' +
+      '</div>' +
+      '<div class="rp-actions-right">' +
+      '<label class="rp-mem-check rp-auto-reply-check" title="When unchecked, Send posts your turn without a reply, so you can have the last word"><input type="checkbox" class="rp-auto-reply-cb"' + (settings.autoReply ? ' checked' : '') + '><span>Auto reply</span></label>' +
+      (hasMem ? '<label class="rp-mem-check" title="When checked, this scene will be distilled into a memory for this companion when you leave"><input type="checkbox" class="rp-save-mem-cb" checked><span>Save as memory</span></label>' : '') +
+      '<span class="rp-status">Scene in progress. Type &quot;/end&quot; anytime to wrap up early.</span>' +
+      '</div>' +
+      '</div>' +
+      '</div>' +
       '</div>';
 
     textEl.replaceChild(box, markerParagraph);
@@ -2006,8 +2010,8 @@
           escalateBarEl.innerHTML =
             '<span class="rp-escalate-text">\u2726 ' + esc(promptTitle) + '</span>' +
             '<div class="rp-escalate-actions">' +
-              '<button type="button" class="rp-btn rp-btn-primary" data-act="confirm-escalate">' + esc(confirmLabel) + ' \u2192</button>' +
-              '<button type="button" class="rp-btn" data-act="dismiss-escalate">Keep talking</button>' +
+            '<button type="button" class="rp-btn rp-btn-primary" data-act="confirm-escalate">' + esc(confirmLabel) + ' \u2192</button>' +
+            '<button type="button" class="rp-btn" data-act="dismiss-escalate">Keep talking</button>' +
             '</div>';
           escalateBarEl.hidden = false;
         } else {
@@ -2025,7 +2029,7 @@
       var nextCfg = {};
       Object.keys(escInfo.targetCfg).forEach(function (k) { nextCfg[k] = escInfo.targetCfg[k]; });
       nextCfg._escalatedFromTalk = true;
-      nextCfg._transitionNote = evalField(escInfo.spec.transitionNote, st) || "The conversation just turned physical; they are moving toward the bed and are still clothed until clothes come off in the scene.";
+      nextCfg._transitionNote = evalField(escInfo.spec.transitionNote, st) || "";
       cfg = nextCfg;
       session.cfg = cfg;
       session.id = cfg.id || escInfo.spec.target;
@@ -2048,11 +2052,11 @@
       if (escInfo.spec.subplace) {
         st.scenery_subplace = escInfo.spec.subplace;
         if (window.Scenery && typeof window.Scenery.refresh === "function") {
-          try { window.Scenery.refresh(); } catch (e) {}
+          try { window.Scenery.refresh(); } catch (e) { }
         }
       }
       if (window.Ambience && typeof window.Ambience.refresh === "function") {
-        try { window.Ambience.refresh(); } catch (e) {}
+        try { window.Ambience.refresh(); } catch (e) { }
       }
       var nextBtn = document.querySelector("#main button.next");
       if (nextBtn && escInfo.spec.nextBtnLabel) {
@@ -2082,7 +2086,7 @@
       st.rp_escalated = !!session.escalated;
       st.ambience_intimacy = false;
       if (window.Ambience && typeof window.Ambience.refresh === "function") {
-        try { window.Ambience.refresh(); } catch (e) {}
+        try { window.Ambience.refresh(); } catch (e) { }
       }
       var nextCfg = {};
       Object.keys(ptInfo.targetCfg).forEach(function (k) { nextCfg[k] = ptInfo.targetCfg[k]; });
@@ -2090,7 +2094,7 @@
       nextCfg._pillowTalk = true;
       nextCfg.supportsEvaluation = false;
       nextCfg.undressed = true;
-      nextCfg._transitionNote = evalField(ptInfo.spec.settingNote, st) || "They have just finished being intimate and are resting together in warm, quiet afterglow.";
+      nextCfg._transitionNote = evalField(ptInfo.spec.settingNote, st) || "They have just finished being intimate.";
       cfg = nextCfg;
       session.cfg = cfg;
       session.id = ptInfo.spec.target;
@@ -2130,32 +2134,32 @@
         if (useAdvisedStarters) {
           starterWrap.innerHTML =
             '<div class="rp-chips-head">' +
-              '<span class="rp-beats-label rp-beats-label-adv">\u2726 Advised Moves</span>' +
-              '<button type="button" class="rp-chip rp-chip-reset" data-act="reset-chips" title="Restore the static fallback choices">\u21A9 Default</button>' +
+            '<span class="rp-beats-label rp-beats-label-adv">\u2726 Advised Moves</span>' +
+            '<button type="button" class="rp-chip rp-chip-reset" data-act="reset-chips" title="Restore the static fallback choices">\u21A9 Default</button>' +
             '</div>' +
             '<div class="rp-starters-grid">' +
-              session.advisedStarters.map(function (c) {
-                return (
-                  '<button type="button" class="rp-chip rp-chip-advised rp-chip-card" data-starter="' + esc(c.prompt) + '" title="' + esc(c.prompt) + '">' +
-                    '<span class="rp-card-title">' + esc(c.label) + '</span>' +
-                    '<span class="rp-card-desc">' + esc(c.prompt) + '</span>' +
-                  '</button>'
-                );
-              }).join("") +
+            session.advisedStarters.map(function (c) {
+              return (
+                '<button type="button" class="rp-chip rp-chip-advised rp-chip-card" data-starter="' + esc(c.prompt) + '" title="' + esc(c.prompt) + '">' +
+                '<span class="rp-card-title">' + esc(c.label) + '</span>' +
+                '<span class="rp-card-desc">' + esc(c.prompt) + '</span>' +
+                '</button>'
+              );
+            }).join("") +
             '</div>';
         } else {
           starterWrap.innerHTML =
             '<div class="rp-chips-head">' +
-              '<span class="rp-beats-label">Opening Moves</span>' +
+            '<span class="rp-beats-label">Opening Moves</span>' +
             '</div>' +
             '<div class="rp-starters-grid">' +
-              staticStarters.map(function (st) {
-                return (
-                  '<button type="button" class="rp-chip rp-chip-card" data-starter="' + esc(st) + '">' +
-                    '<span class="rp-card-desc">' + esc(st) + '</span>' +
-                  '</button>'
-                );
-              }).join("") +
+            staticStarters.map(function (st) {
+              return (
+                '<button type="button" class="rp-chip rp-chip-card" data-starter="' + esc(st) + '">' +
+                '<span class="rp-card-desc">' + esc(st) + '</span>' +
+                '</button>'
+              );
+            }).join("") +
             '</div>';
         }
       }
@@ -2166,18 +2170,18 @@
         if (useAdvisedBeats) {
           beatsWrap.innerHTML =
             '<div class="rp-chips-head">' +
-              '<span class="rp-beats-label rp-beats-label-adv">\u2726 Advised Moves</span>' +
-              '<button type="button" class="rp-chip rp-chip-reset" data-act="reset-chips" title="Restore the static fallback choices">\u21A9 Default</button>' +
+            '<span class="rp-beats-label rp-beats-label-adv">\u2726 Advised Moves</span>' +
+            '<button type="button" class="rp-chip rp-chip-reset" data-act="reset-chips" title="Restore the static fallback choices">\u21A9 Default</button>' +
             '</div>' +
             '<div class="rp-starters-grid">' +
-              session.advisedBeats.map(function (b) {
-                return (
-                  '<button type="button" class="rp-chip rp-chip-advised rp-chip-card" data-beat="' + esc(b.prompt) + '" title="Click to load this draft into the text box">' +
-                    '<span class="rp-card-title">' + esc(b.label) + '</span>' +
-                    '<span class="rp-card-desc">' + esc(b.prompt) + '</span>' +
-                  '</button>'
-                );
-              }).join("") +
+            session.advisedBeats.map(function (b) {
+              return (
+                '<button type="button" class="rp-chip rp-chip-advised rp-chip-card" data-beat="' + esc(b.prompt) + '" title="Click to load this draft into the text box">' +
+                '<span class="rp-card-title">' + esc(b.label) + '</span>' +
+                '<span class="rp-card-desc">' + esc(b.prompt) + '</span>' +
+                '</button>'
+              );
+            }).join("") +
             '</div>';
         } else {
           var chipsHtml = staticBeats.map(function (b) {
@@ -2318,15 +2322,15 @@
               : '';
             return (
               '<div class="rp-mem-item" data-mem-id="' + esc(m.source) + '">' +
-                '<div class="rp-mem-meta">' +
-                  '<span>' + esc(label) + '</span>' +
-                  '<div class="rp-actions-left">' +
-                    rdBtn +
-                    '<button type="button" class="rp-btn rp-btn-sm" data-act="save-mem" data-id="' + esc(m.source) + '">Save</button>' +
-                    '<button type="button" class="rp-btn rp-btn-sm" data-act="del-mem" data-id="' + esc(m.source) + '">Delete</button>' +
-                  '</div>' +
-                '</div>' +
-                '<textarea class="rp-mem-textarea">' + esc(m.content) + '</textarea>' +
+              '<div class="rp-mem-meta">' +
+              '<span>' + esc(label) + '</span>' +
+              '<div class="rp-actions-left">' +
+              rdBtn +
+              '<button type="button" class="rp-btn rp-btn-sm" data-act="save-mem" data-id="' + esc(m.source) + '">Save</button>' +
+              '<button type="button" class="rp-btn rp-btn-sm" data-act="del-mem" data-id="' + esc(m.source) + '">Delete</button>' +
+              '</div>' +
+              '</div>' +
+              '<textarea class="rp-mem-textarea">' + esc(m.content) + '</textarea>' +
               '</div>'
             );
           }).join("");
@@ -2358,10 +2362,10 @@
         var bd = result.breakdown;
         subscoresHtml =
           '<div class="rp-eval-subscores">' +
-            '<div class="rp-eval-sub" title="' + esc(bd.kinks.note || "") + '"><span>Kinks</span><strong>' + bd.kinks.score + '/' + bd.kinks.max + '</strong></div>' +
-            '<div class="rp-eval-sub" title="' + esc(bd.boundaries.note || "") + '"><span>Boundaries</span><strong>' + bd.boundaries.score + '/' + bd.boundaries.max + '</strong></div>' +
-            '<div class="rp-eval-sub" title="' + esc(bd.traits.note || "") + '"><span>Traits</span><strong>' + bd.traits.score + '/' + bd.traits.max + '</strong></div>' +
-            '<div class="rp-eval-sub" title="' + esc(bd.pacing.note || "") + '"><span>Pacing</span><strong>' + bd.pacing.score + '/' + bd.pacing.max + '</strong></div>' +
+          '<div class="rp-eval-sub" title="' + esc(bd.kinks.note || "") + '"><span>Kinks</span><strong>' + bd.kinks.score + '/' + bd.kinks.max + '</strong></div>' +
+          '<div class="rp-eval-sub" title="' + esc(bd.boundaries.note || "") + '"><span>Boundaries</span><strong>' + bd.boundaries.score + '/' + bd.boundaries.max + '</strong></div>' +
+          '<div class="rp-eval-sub" title="' + esc(bd.traits.note || "") + '"><span>Traits</span><strong>' + bd.traits.score + '/' + bd.traits.max + '</strong></div>' +
+          '<div class="rp-eval-sub" title="' + esc(bd.pacing.note || "") + '"><span>Pacing</span><strong>' + bd.pacing.score + '/' + bd.pacing.max + '</strong></div>' +
           '</div>';
       }
 
@@ -2382,8 +2386,8 @@
         });
         var dislikePills = trippedItems.length
           ? trippedItems.map(function (it) {
-              return '<span class="rp-eval-tag rp-eval-tag-dislike" title="' + esc(it.cue || "") + '">\u2717 ' + esc(it.label) + '</span>';
-            }).join("")
+            return '<span class="rp-eval-tag rp-eval-tag-dislike" title="' + esc(it.cue || "") + '">\u2717 ' + esc(it.label) + '</span>';
+          }).join("")
           : '<span class="rp-eval-tag rp-eval-tag-clean">\u2713 No Dislikes Tripped</span>';
 
         var traitsList = [];
@@ -2395,18 +2399,18 @@
         }
         var traitTagsHtml = traitsList.length
           ? '<div class="rp-eval-row"><span class="rp-eval-row-label">Temperament:</span><div class="rp-eval-tags">' +
-              traitsList.map(function (t) {
-                return '<span class="rp-eval-tag ' + (t.isNeg ? "rp-eval-tag-neg" : "rp-eval-tag-pos") + '" title="' + esc(t.cue || "") + '">' + esc(t.label) + '</span>';
-              }).join("") +
-            '</div></div>'
+          traitsList.map(function (t) {
+            return '<span class="rp-eval-tag ' + (t.isNeg ? "rp-eval-tag-neg" : "rp-eval-tag-pos") + '" title="' + esc(t.cue || "") + '">' + esc(t.label) + '</span>';
+          }).join("") +
+          '</div></div>'
           : "";
 
         profileHtml =
           '<div class="rp-eval-profile">' +
-            '<div class="rp-eval-profile-head">Companion Readout (' + discoveredKinks.length + '/' + (profile.kinks ? profile.kinks.length : 0) + ' Kinks Found)</div>' +
-            '<div class="rp-eval-row"><span class="rp-eval-row-label">Kinks:</span><div class="rp-eval-tags">' + kinkPills + '</div></div>' +
-            '<div class="rp-eval-row"><span class="rp-eval-row-label">Dislikes:</span><div class="rp-eval-tags">' + dislikePills + '</div></div>' +
-            traitTagsHtml +
+          '<div class="rp-eval-profile-head">Companion Readout (' + discoveredKinks.length + '/' + (profile.kinks ? profile.kinks.length : 0) + ' Kinks Found)</div>' +
+          '<div class="rp-eval-row"><span class="rp-eval-row-label">Kinks:</span><div class="rp-eval-tags">' + kinkPills + '</div></div>' +
+          '<div class="rp-eval-row"><span class="rp-eval-row-label">Dislikes:</span><div class="rp-eval-tags">' + dislikePills + '</div></div>' +
+          traitTagsHtml +
           '</div>';
       }
 
@@ -2426,23 +2430,23 @@
 
       evalCardEl.innerHTML =
         '<div class="rp-eval-head">' +
-          '<div class="rp-eval-title">\u2726 Post-Scene Review</div>' +
-          '<div class="rp-eval-badges">' +
-            '<span class="rp-eval-score">' + esc(scoreText) + '</span>' +
-            '<span class="rp-eval-boon">' + esc(boonText) + '</span>' +
-          '</div>' +
+        '<div class="rp-eval-title">\u2726 Post-Scene Review</div>' +
+        '<div class="rp-eval-badges">' +
+        '<span class="rp-eval-score">' + esc(scoreText) + '</span>' +
+        '<span class="rp-eval-boon">' + esc(boonText) + '</span>' +
+        '</div>' +
         '</div>' +
         subscoresHtml +
         '<div class="rp-eval-summary">' + esc(result.summary || "") + '</div>' +
         (feedbackLines.length ? '<div class="rp-eval-feedback">' + feedbackLines.join("") + '</div>' : '') +
         profileHtml +
         '<div class="rp-eval-foot">' +
-          '<button type="button" class="rp-btn" data-act="resume-rp" title="Return to the scene and keep roleplaying before finishing">\u2190 Continue Roleplay</button>' +
-          '<div class="rp-actions-left">' +
-            '<button type="button" class="rp-btn rp-btn-advise" data-act="retry-eval" title="Re-run the AI evaluation before continuing (works with any engine or model selected above)">\u21BB Re-evaluate</button>' +
-            pillowBtnHtml +
-            '<button type="button" class="rp-btn rp-btn-primary" data-act="finish-eval">Continue &amp; Rest \u2192</button>' +
-          '</div>' +
+        '<button type="button" class="rp-btn" data-act="resume-rp" title="Return to the scene and keep roleplaying before finishing">\u2190 Continue Roleplay</button>' +
+        '<div class="rp-actions-left">' +
+        '<button type="button" class="rp-btn rp-btn-advise" data-act="retry-eval" title="Re-run the AI evaluation before continuing (works with any engine or model selected above)">\u21BB Re-evaluate</button>' +
+        pillowBtnHtml +
+        '<button type="button" class="rp-btn rp-btn-primary" data-act="finish-eval">Continue &amp; Rest \u2192</button>' +
+        '</div>' +
         '</div>';
 
       evalCardEl.hidden = false;
@@ -2582,24 +2586,24 @@
 
       memReviewCardEl.innerHTML =
         '<div class="rp-eval-head">' +
-          '<div class="rp-eval-title">\u2726 Visit Memory Review</div>' +
-          '<div class="rp-eval-badges">' +
-            '<span class="rp-eval-boon">' + esc(metaBadge) + '</span>' +
-            statusBadge +
-          '</div>' +
+        '<div class="rp-eval-title">\u2726 Visit Memory Review</div>' +
+        '<div class="rp-eval-badges">' +
+        '<span class="rp-eval-boon">' + esc(metaBadge) + '</span>' +
+        statusBadge +
+        '</div>' +
         '</div>' +
         (isErr ? '<div class="rp-mem-review-error"><strong>Distillation error:</strong> ' + esc(review.error) + ' \u2014 pick another model above and click Re-distill, or write/edit the memory manually below.</div>' : '') +
         '<textarea class="rp-mem-textarea rp-mem-review-ta" placeholder="Write or edit what this companion should remember from this visit..."></textarea>' +
         '<div class="rp-mem-review-hint">Review or edit before saving to MemPalace. Switch models in the header above and click <strong>Re-distill</strong> to redo from this visit\u2019s transcript.</div>' +
         '<div class="rp-eval-foot">' +
-          '<div class="rp-actions-left">' +
-            '<button type="button" class="rp-btn" data-act="back-from-mem-review">' + esc(backLabel) + '</button>' +
-            '<button type="button" class="rp-btn" data-act="skip-mem-review" title="Leave this scene without saving a memory">Leave without saving</button>' +
-          '</div>' +
-          '<div class="rp-actions-left">' +
-            '<button type="button" class="rp-btn rp-btn-advise" data-act="redistill-mem-review" title="Re-distill this visit\u2019s memory using the currently selected model">\u21BB Re-distill</button>' +
-            '<button type="button" class="rp-btn rp-btn-primary" data-act="save-mem-review">Save Memory &amp; Continue \u2192</button>' +
-          '</div>' +
+        '<div class="rp-actions-left">' +
+        '<button type="button" class="rp-btn" data-act="back-from-mem-review">' + esc(backLabel) + '</button>' +
+        '<button type="button" class="rp-btn" data-act="skip-mem-review" title="Leave this scene without saving a memory">Leave without saving</button>' +
+        '</div>' +
+        '<div class="rp-actions-left">' +
+        '<button type="button" class="rp-btn rp-btn-advise" data-act="redistill-mem-review" title="Re-distill this visit\u2019s memory using the currently selected model">\u21BB Re-distill</button>' +
+        '<button type="button" class="rp-btn rp-btn-primary" data-act="save-mem-review">Save Memory &amp; Continue \u2192</button>' +
+        '</div>' +
         '</div>';
 
       var ta = memReviewCardEl.querySelector(".rp-mem-review-ta");
@@ -2665,6 +2669,7 @@
           preview: true,
           npc_name: meta.npcName,
           location: meta.location,
+          setting: meta.setting,
           date_label: meta.dateLabel,
           player_name: meta.playerName,
           character: meta.character,
@@ -2690,6 +2695,7 @@
             dateLabel: meta.dateLabel,
             npcName: meta.npcName,
             location: meta.location,
+            setting: meta.setting,
             playerName: meta.playerName,
             chunked: !!res.chunked,
             fromEval: keepFromEval
@@ -2707,6 +2713,7 @@
             dateLabel: meta.dateLabel,
             npcName: meta.npcName,
             location: meta.location,
+            setting: meta.setting,
             playerName: meta.playerName,
             chunked: false,
             fromEval: keepFromEval
@@ -2730,6 +2737,7 @@
           dateLabel: meta.dateLabel,
           npcName: meta.npcName,
           location: meta.location,
+          setting: meta.setting,
           playerName: meta.playerName,
           chunked: false,
           fromEval: keepFromEval
@@ -2783,6 +2791,7 @@
           transcript: meta ? meta.transcript : "",
           npc_name: rev.npcName || (meta && meta.npcName) || "",
           location: rev.location || (meta && meta.location) || "",
+          setting: rev.setting || (meta && meta.setting) || "",
           date_label: rev.dateLabel || (meta && meta.dateLabel) || "",
           player_name: rev.playerName !== undefined ? rev.playerName : ((meta && meta.playerName) || ""),
           character: (meta && meta.character) || String(statsNow().name || ""),
@@ -2975,7 +2984,7 @@
     // This scene's prompt as it stands, in tokens: the system message, the opening and every turn, plus the turn's context.
     function scenePromptTokens() {
       var sys = "";
-      try { sys = buildSystemPrompt(cfg, statsNow()); } catch (e) {}
+      try { sys = buildSystemPrompt(cfg, statsNow()); } catch (e) { }
       var turns = (session.turns || []).map(function (x) { return x.text; }).join("\n\n");
       return estimateTokens(sys) + estimateTokens(session.openingText || "") + estimateTokens(turns) + 400;
     }
@@ -3078,20 +3087,20 @@
           (u.refusals ? " \u00B7 refused " + u.refusals + " of " + (u.turns + (u.failures || 0)) : "")) : "Not used yet";
       return '<div class="rp-model-card' + (m.id === settings.model ? " current" : "") + (ban.banned ? " banned" : "") + '" data-model-id="' + esc(m.id) + '">' +
         '<div class="rp-mcard-top">' +
-          '<div class="rp-mcard-name"><span>' + esc(shortModelName(m)) + '</span><small>' + esc(modelMaker(m)) + '</small></div>' +
-          '<button type="button" class="rp-mstar' + (isStarred(m.id) ? " on" : "") + '" data-star="' + esc(m.id) + '" title="Star">' + (isStarred(m.id) ? "\u2605" : "\u2606") + '</button>' +
+        '<div class="rp-mcard-name"><span>' + esc(shortModelName(m)) + '</span><small>' + esc(modelMaker(m)) + '</small></div>' +
+        '<button type="button" class="rp-mstar' + (isStarred(m.id) ? " on" : "") + '" data-star="' + esc(m.id) + '" title="Star">' + (isStarred(m.id) ? "\u2605" : "\u2606") + '</button>' +
         '</div>' +
         '<div class="rp-mbadges">' + badges + '</div>' +
         '<div class="rp-mcost">' + costLine + '</div>' +
         (m.via ? '<div class="rp-mvia">via <b>' + esc(m.via) + '</b>' + priceRange(m) + '</div>' : '') +
         '<div class="rp-mstats">' +
-          (m.is_free ? '' : '<span>In <b>' + per1m(m.prompt_per_1m) + '</b></span><span>Out <b>' + per1m(m.completion_per_1m) + '</b></span><span>Cache <b>' + per1m(m.cache_read_per_1m) + '</b></span>') +
-          '<span>Context <b>' + kTokens(m.context_length) + '</b></span><span>Reply max <b>' + kTokens(m.max_output) + '</b></span><span>Released <b>' + released(m.created) + '</b></span>' +
+        (m.is_free ? '' : '<span>In <b>' + per1m(m.prompt_per_1m) + '</b></span><span>Out <b>' + per1m(m.completion_per_1m) + '</b></span><span>Cache <b>' + per1m(m.cache_read_per_1m) + '</b></span>') +
+        '<span>Context <b>' + kTokens(m.context_length) + '</b></span><span>Reply max <b>' + kTokens(m.max_output) + '</b></span><span>Released <b>' + released(m.created) + '</b></span>' +
         '</div>' +
         '<div class="rp-mrecord">' + esc(record) + '</div>' +
         providersHtml(m) +
         (m.description ? '<details class="rp-mdesc"><summary>About</summary><p>' + esc(m.description) + '</p></details>' : '') +
-      '</div>';
+        '</div>';
     }
 
     function renderModelGrid() {
@@ -3507,7 +3516,7 @@
         if (chipEl && chipEl.classList) chipEl.classList.add("rp-chip-selected");
         if (inputEl.focus) inputEl.focus();
         if (inputEl.setSelectionRange) {
-          try { inputEl.setSelectionRange(val.length, val.length); } catch (e) {}
+          try { inputEl.setSelectionRange(val.length, val.length); } catch (e) { }
         }
         saveActiveSession(inputEl.value);
         setStatus("Draft loaded into text box — edit as you like, then click Send.");
@@ -3712,8 +3721,8 @@
           '<div class="rp-inline-editor-head">Edit ' + (turn.role === "user" ? "Your Message" : "Companion Response") + '</div>' +
           '<textarea class="rp-edit-textarea"></textarea>' +
           '<div class="rp-inline-editor-foot">' +
-            '<button type="button" class="rp-btn rp-btn-sm" data-iedit="cancel">\u2715</button>' +
-            '<button type="button" class="rp-btn rp-btn-primary rp-btn-sm" data-iedit="save">Save</button>' +
+          '<button type="button" class="rp-btn rp-btn-sm" data-iedit="cancel">\u2715</button>' +
+          '<button type="button" class="rp-btn rp-btn-primary rp-btn-sm" data-iedit="save">Save</button>' +
           '</div>';
         var ta = editor.querySelector(".rp-edit-textarea");
         ta.value = turn.text;
@@ -3800,7 +3809,7 @@
     var nextBtn = ev.target && ev.target.closest ? ev.target.closest("#main button.next") : null;
     if (!nextBtn) return;
     if (!session.evalBypass && typeof session.triggerEval === "function" &&
-        resolveSceneProfile(session.cfg, statsNow()) && session.turns.length > 0) {
+      resolveSceneProfile(session.cfg, statsNow()) && session.turns.length > 0) {
       ev.preventDefault();
       ev.stopPropagation();
       ev.stopImmediatePropagation();
@@ -3808,7 +3817,7 @@
       return;
     }
     if (!session.memoryCommitted && typeof session.triggerMemReview === "function" &&
-        session.cfg && session.cfg.memory !== false && session.saveMemory !== false && session.turns.length > 0) {
+      session.cfg && session.cfg.memory !== false && session.saveMemory !== false && session.turns.length > 0) {
       ev.preventDefault();
       ev.stopPropagation();
       ev.stopImmediatePropagation();

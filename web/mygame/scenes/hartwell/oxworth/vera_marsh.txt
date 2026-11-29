@@ -56,16 +56,6 @@
 *temp vm_g (vm_visits modulo 3)
 *if (vm_visits = 1)
   Vera pulls the door open in a dark wool house dress with her hair unpinned, holding a half-full cup of red wine. Her mouth curves into a slow, pleased smile when she sees who knocked.
-
-  "${name}," she says smoothly, stepping aside to let you in and dropping the latch. "I wondered if you'd still be riding these roads."
-  *if (ox_hh_daven_dead)
-    "Widow Marsh owns the buying accounts now, so I ride out from Hartwell on market days to keep the yards honest. Much quieter without Daven shouting at the foreman."
-  *elseif (ox_hh_ending = "exposed_to_bram")
-    "Daven is still sitting in a Hartwell lockup waiting on the Viscountess's judge, so someone has to ride out on market days and settle our hide contracts. I can't say I miss him."
-  *elseif (ox_hh_ending = "extorted")
-    "Daven won't show his face in Oxworth after what you cost him, so he sends me out on market days to buy hides instead. Smartest mistake he ever made."
-  *else
-    She tilts her head toward the floorboards, where Daven's laugh carries faintly up from the taproom. "He never learns, does he? Back at the hearth cup before his boots are even dry."
   *return
 
 *if ((vm_in_mood) and (not(vm_tryst_day = campaign_day)))
@@ -88,36 +78,15 @@
 *set wait_ok_page page_id
 *choice
   *if ((vm_in_mood) and (not(vm_tryst_day = campaign_day)))
-    # Pull her toward the bed. [~1 hour]
-      *set rp_active_scene "none"
-      *goto vm_tryst
-  *if ((vm_in_mood) and (not(vm_tryst_day = campaign_day)))
     # [Roleplay] Pull her toward the bed. [~1 hour]
       *set rp_active_scene "vera_marsh"
       *goto vm_tryst
-  *if ((ox_hh_vera_flask) and ((not(ox_hh_flask_sold)) and (not(ox_hh_flask_shown_vera))))
-    # Show her Daven's silver hip flask.
-      *goto vm_show_flask
   *if (not(vm_rp_talk_day = campaign_day))
     # [Roleplay] Share a cup of wine and talk over the fire. [~30 min]
       *set rp_active_scene "vera_marsh_talk"
       *goto vm_rp_talk
   # Head back downstairs to the common room.
     *goto_scene hartwell/oxworth/yoke_and_horn ox_yh_hall
-
-*label vm_show_flask
-*set scenery_subplace "village_inn_room"
-*set ox_hh_flask_shown_vera true
-You pull Daven's polished silver hip flask out of your pack and set it gently on the chest beside her wine jug.
-
-Vera stares at the engraved silver for one beat, then lets out a real, sharp laugh, covering her mouth with two fingers.
-*if (ox_hh_daven_dead)
-  "You kept his favorite flask?" she asks, turning it over in her palm before sliding it back toward you. "Keep it, ${name}. Looks far better in your hand than it ever did in his. Bring it with you if you ever knock on my door in Hartwell."
-*elseif (vm_daven_downstairs)
-  "He spent two whole days tearing our Hartwell stable apart swearing a tavern boy lifted that," she whispers, eyes dancing as Daven's voice rumbles below the floorboards. "You really are shameless. Keep it."
-*else
-  "He swore up and down a road boy stole that off his wagon," Vera says, grinning wickedly as she taps the silver cap. "Keep it. Consider it a souvenir of Oxworth."
-*goto vm_menu
 
 *label vm_rp_talk
 *set scenery_subplace "village_inn_room"
@@ -242,9 +211,9 @@ Vera sets her empty cup beside the candle and stretches lazily.
 [b][❤️ Vera's Fire: +1 CHA for ${vm_boon_label}][/b]
 
 *if (vm_daven_downstairs)
-  Vera stretches out naked under Daven's wool blanket, flushed and smiling, listening for a moment to the steady murmur of the dice table downstairs. "Better slip down before he runs out of coppers again," she murmurs, tracing two fingers down your arm. "Unless you want another fight in the mud."
+  The dice table murmurs on below the floorboards. "Better slip down before he runs out of coppers again," Vera murmurs. "Unless you want another fight in the mud."
 *else
-  Vera curls warm along your side under the wool blanket, tracing lazy circles over your collarbone while the wind hums against the gable stone. "The bed's paid for till morning, and nobody's coming up that stair," she murmurs.
+  The wind hums against the gable stone and the candle has burned low. "The bed's paid for till morning," Vera murmurs, "and nobody's coming up that stair."
 
 *choice
   *if (not(vm_daven_downstairs))
@@ -257,7 +226,7 @@ Vera sets her empty cup beside the candle and stretches lazily.
     *set ambience_intimacy false
     *set rp_active_scene "none"
     *set rp_escalated false
-    You pull your clothes back on by the last of the candlelight. Vera watches you from the pillows with a lazy smile. "Next market night, ${name}. Or in Hartwell, if you get there first."
+    You pull your clothes back on by the last of the candlelight. Vera watches you with a lazy smile. "Next market night, ${name}. Or in Hartwell, if you get there first."
     *goto_scene hartwell/oxworth/yoke_and_horn ox_yh_hall
 
 *label vm_sleep

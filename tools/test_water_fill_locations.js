@@ -98,7 +98,7 @@ const expectedScenes = [
   { file: 'web/mygame/scenes/Langston/fallowmere/grey_gander.txt', label: 'Grey Gander yard & room' },
   // Oxworth
   { file: 'web/mygame/scenes/hartwell/oxworth/oxworth.txt', label: 'Oxworth crossroads well' },
-  { file: 'web/mygame/scenes/hartwell/oxworth/yoke_and_horn.txt', label: 'Yoke & Horn yard & room' },
+  { file: 'web/mygame/scenes/hartwell/oxworth/yoke_and_horn.txt', label: 'Yoke & Horn counter, yard & room' },
   // Palmcote
   { file: 'web/mygame/scenes/hartwell/palmcote/palmcote.txt', label: 'Palmcote village well' },
   { file: 'web/mygame/scenes/hartwell/palmcote/green_branch.txt', label: 'Green Branch counter and loft' },

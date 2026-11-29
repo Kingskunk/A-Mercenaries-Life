@@ -18,17 +18,49 @@
     {
       id: "timbermouth", category: "places", title: "Timbermouth",
       sub: "A road town at the edge of the Longshade",
-      tags: ["Timbermouth", "Valen Reach", "Gilded Scales", "Trade"], aliases: ["longshade", "longshade ash", "the longshade", "market", "sawmill", "factor's hall"],
-      link: ["Timbermouth"],
+      tags: ["Timbermouth", "Valen Reach", "Gilded Scales", "Trade"], aliases: ["longshade", "longshade ash", "the longshade", "market", "sawmill", "factor's hall",
+        "wagon lot", "carriers' lot", "wagon side", "the lot", "split pine inn", "inn", "stables", "stable yard", "room for the night",
+        "workshops", "woodworkers' workshops", "roan's wheel shop", "wheelwright", "cooper", "wainwright", "bowyer",
+        "general store", "marlow's", "general goods", "Timbermouth's Factor's Hall", "town hall", "counting house", "insignia", "notice board"],
+      // Places of interest live here as gated paragraphs, not entries of their own (designer, 2026-11-29): the Wagon Lot, the Split Pine,
+      // the Workshops' Lane, Marlow's General Store and the Timbermouth Factor's Hall.
+      link: ["Timbermouth", "Split Pine Inn and Stables", "Split Pine Inn", "Split Pine", "Woodworkers' Workshops", "Roan's Wheel Shop",
+        "Marlow's General Store", "Marlow's", "Timbermouth Factor's Hall", "Timbermouth's Factor's Hall"],
       unlock: function (s) {
         return truthy(s.timbermouth_seen) || truthy(s.tm_lot_seen) || truthy(s.tm_inn_seen) ||
           truthy(s.tm_works_seen) || truthy(s.tm_store_seen) || truthy(s.tm_hall_seen);
       },
-      body: [
-        "A road town of timber houses around a paved square, at the edge of the Longshade. Roads lead toward the river, the forest and the farm country, with only gateposts at their mouths.",
-        "The Ashrun turns the sawmill below the town, and ranks of graded ash stand beneath open sheds. Workshops, the Market, the Split Pine and the Gilded Scales' Timbermouth Factor's Hall all open from the square."
-      ],
-      see: ["valen_reach", "gilded_scales", "split_pine", "workshops_lane", "marlows_store", "factors_hall_tm", "longshade"]
+      body: function (s) {
+        var out = [
+          "A road town of timber houses around a paved square, at the edge of the Longshade. Roads lead toward the river, the forest and the farm country, with only gateposts at their mouths.",
+          "The Ashrun turns the sawmill below the town, and ranks of graded ash stand beneath open sheds. Workshops, the Market, the Split Pine and the Gilded Scales' Timbermouth Factor's Hall all open from the square."
+        ];
+        if (truthy(s.tm_hall_seen)) {
+          out.push("The Timbermouth Factor's Hall is the Gilded Scales' local office and the only stone building on the square: a long, cool hall behind broad steps, under the river-serpent banner. Two clerks in black coats keep one long counter, the senior taking deposits and letters and the younger keeping the seals. A notice board by the door carries the forecast, the road notice and the postings, and a closed door at the back is the Town Factor's.");
+          if (truthy(s.has_letter_of_credit)) {
+            out.push("The Hall's counter keeps the same Letters of Credit as the Gilded Scales' head house in Port Valen, so a balance made in one can be drawn in the other.");
+          }
+          if (truthy(s.has_hall_insignia)) {
+            out.push("The younger clerk issues the same brass insignia as Port Valen's Seals window, to anyone who has none, and reads the rank off it when it is shown.");
+          }
+        }
+        if (truthy(s.tm_inn_seen)) {
+          out.push("The Split Pine is a long two-storey house of dark timber at the road end of the square, with a split pine trunk standing by the door as its signpost. It offers beds and food, and an arch leads through to a cobbled yard with stalls and a lean-to for wagons." +
+            (truthy(s.tm_inn_talk_house) ? " Rooms are kept one guest to a key." : ""));
+        }
+        if (truthy(s.tm_works_seen)) {
+          out.push("The Workshops' Lane runs back from the square beside the sawmill: low, open-fronted shops with each bench set in the light of its doorway and its work hung in the rafters. A wheelwright's stands at the head of the lane, with a cooper's, a wainwright's and a bowyer's further down and a small forge at the far end." +
+            (truthy(s.tm_roan_seen) ? " The wheelwright's counter gathers the lane's finished work, each piece branded with the bench that made it." : ""));
+        }
+        if (truthy(s.tm_store_seen)) {
+          out.push("Marlow's General Store is a deep shop with a plank floor beside the Market's yard gate, under a board reading \"MARLOW. General goods, by weight and measure.\" Rope, lanterns and harness hang from its rafters and walls, sacks of feed and kegs of nails stand on the floor, and a beam-scale hangs over the counter.");
+        }
+        if (truthy(s.tm_lot_seen)) {
+          out.push("The Wagon Lot is a fenced lot of trodden earth on the far side of the Market, open to the forest road, where wagons stand nose to tail and a lean-to keeps the oxen out of the worst of the weather. Caravans for Port Valen are made up there, and on another day for Alderford, by the farm road to Barleycross and the Crossfield Road with a night on the upland. The notice is pinned on the Factor's Hall board, and the wagon master pays only those who are in the column when it rolls.");
+        }
+        return out;
+      },
+      see: ["valen_reach", "gilded_scales", "ressa", "edda_roan", "marlow", "letters_of_credit", "scales_head_house", "wagon_yard", "longshade"]
     },
 
     {
@@ -60,35 +92,6 @@
     },
 
     {
-      id: "wagon_lot", category: "places", title: "The Wagon Lot",
-      sub: "Where caravans for the road are made up, beside the Market",
-      tags: ["Timbermouth", "Trade"], aliases: ["wagon lot", "carriers' lot", "wagon side", "the lot"],
-      unlock: "tm_lot_seen",
-      body: [
-        "A fenced lot of trodden earth on the far side of the Market, open to the forest road. Wagons stand in it nose to tail with their oxen picketed at one end, and a lean-to keeps the beasts out of the worst of the weather.",
-        "Caravans for Port Valen are made up here, with a wagon master, a slate and a handful of hired hands, and on another day for Alderford, by the farm road to Barleycross and the Crossfield Road, with a night on the upland. The notice for the work is pinned on the board at the Factor's Hall, and the wagon master pays only those who are in the column when it rolls."
-      ],
-      see: ["factors_hall_tm", "timbermouth", "wagon_yard"]
-    },
-    {
-      id: "split_pine", category: "places", title: "The Split Pine",
-      sub: "An inn and stable yard in Timbermouth",
-      tags: ["Timbermouth"], aliases: ["split pine inn", "inn", "stables", "stable yard", "room for the night"],
-      link: ["Split Pine Inn and Stables", "Split Pine Inn", "Split Pine"],
-      unlock: "tm_inn_seen",
-      body: function (s) {
-        var out = [
-          "A long two-storey house of dark timber at the road end of Timbermouth's square, with a split pine trunk standing by the door as its signpost. It offers beds and food, and an arch leads through to a cobbled yard with stalls and a lean-to for wagons."
-        ];
-        if (truthy(s.tm_inn_talk_house)) {
-          out.push("Rooms are kept one guest to a key, with the yard and stalls behind the house.");
-        }
-        return out;
-      },
-      see: ["ressa", "timbermouth"]
-    },
-
-    {
       id: "ressa", category: "people", title: "Ressa Hale",
       sub: "Keeper of the Split Pine",
       role: "Innkeeper, the Split Pine (Timbermouth)",
@@ -117,25 +120,7 @@
         }
         return out;
       },
-      see: ["split_pine", "oswin"]
-    },
-
-    {
-      id: "workshops_lane", category: "places", title: "The Workshops' Lane",
-      sub: "Woodworkers' shops in Timbermouth",
-      tags: ["Timbermouth"], aliases: ["workshops", "woodworkers' workshops", "roan's wheel shop", "wheelwright", "cooper", "wainwright", "bowyer"],
-      link: ["Woodworkers' Workshops", "Roan's Wheel Shop"],
-      unlock: "tm_works_seen",
-      body: function (s) {
-        var out = [
-          "A lane of low, open-fronted workshops that runs back from Timbermouth's square beside the sawmill, with each bench set in the light of its doorway and its work hung in the rafters. A wheelwright's shop stands at the head of the lane, with a cooper's, a wainwright's and a bowyer's further down and a small forge at the far end."
-        ];
-        if (truthy(s.tm_roan_seen)) {
-          out.push("The wheelwright's counter at the head of the lane gathers the lane's finished work. Each piece is branded with the bench that made it.");
-        }
-        return out;
-      },
-      see: ["edda_roan", "timbermouth"]
+      see: ["timbermouth", "oswin"]
     },
 
     {
@@ -154,21 +139,7 @@
         }
         return out;
       },
-      see: ["workshops_lane", "timbermouth"]
-    },
-
-    {
-      id: "marlows_store", category: "places", title: "Marlow's General Store",
-      sub: "A general store beside Timbermouth's market gate",
-      tags: ["Timbermouth"], aliases: ["general store", "marlow's", "general goods"],
-      link: ["Marlow's General Store", "Marlow's"],
-      unlock: "tm_store_seen",
-      body: function (s) {
-        return [
-          "A deep shop with a plank floor beside the Market's yard gate, under a board reading \"MARLOW. General goods, by weight and measure.\" Coils of rope, lanterns and harness hang from its rafters and walls, sacks of feed and kegs of nails stand on the floor, and a beam-scale hangs over the counter."
-        ];
-      },
-      see: ["marlow", "timbermouth"]
+      see: ["timbermouth"]
     },
 
     {
@@ -373,27 +344,6 @@
     },
 
     {
-      id: "factors_hall_tm", category: "places", title: "Timbermouth Factor's Hall",
-      sub: "The Gilded Scales' Timbermouth office",
-      tags: ["Timbermouth", "Gilded Scales"], aliases: ["factor's hall", "Timbermouth's Factor's Hall", "town hall", "counting house", "insignia", "notice board"],
-      link: ["Timbermouth Factor's Hall", "Timbermouth's Factor's Hall"],
-      unlock: "tm_hall_seen",
-      body: function (s) {
-        var out = [
-          "Timbermouth's local office in the Gilded Scales' provincial network, and the only stone building on the square: a long, cool hall behind broad steps, under the river-serpent banner. Two clerks in black coats with river-serpent cuffs keep one long counter between them. The senior clerk takes deposits and letters, and the younger one keeps the seals. A schedule over the counter lists deeds and licences by appointment, a notice board by the door carries the forecast, the road notice and the postings, and a closed door at the back is the Town Factor's."
-        ];
-        if (truthy(s.has_letter_of_credit)) {
-          out.push("The counter keeps the same Letters of Credit as the Gilded Scales' head house in Port Valen, so a balance made in one can be drawn in the other.");
-        }
-        if (truthy(s.has_hall_insignia)) {
-          out.push("The younger clerk issues the same brass insignia as Port Valen's Seals window, to anyone who has none, and reads the rank off it when it is shown.");
-        }
-        return out;
-      },
-      see: ["letters_of_credit", "gilded_scales", "scales_head_house", "timbermouth"]
-    },
-
-    {
       id: "marlow", category: "people", title: "Marlow",
       sub: "Keeper of the general store",
       role: "Storekeeper, Marlow's General Store (Timbermouth)",
@@ -403,7 +353,7 @@
       body: [
         "A lean, slightly stooped human man in his early forties with straight mousy-brown hair parted on the side, an alert calculating gaze, and a shaved carpenter's pencil tucked behind each ear. In rolled-up shirtsleeves and a canvas apron with ink-stained fingers, he weighs everything on a hanging scale and finishes a reading before he looks up. He sells by the pound, the yard or the pint."
       ],
-      see: ["marlows_store"]
+      see: ["timbermouth"]
     }
 
   ]);

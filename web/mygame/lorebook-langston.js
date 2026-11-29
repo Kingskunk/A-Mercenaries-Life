@@ -69,7 +69,7 @@
         "Barolo", "vineyard village", "vineyards", "the hill", "Red Stave", "The Red Stave",
         "Village Head's Hall", "Barolo Market", "Vineyard Roads", "the Stave"
       ],
-      link: ["Barolo", "The Red Stave", "Red Stave", "Village Head's Hall", "Barolo Market", "Vineyard Roads"],
+      link: ["Barolo", "Red Stave", "Barolo Market", "Vineyard Roads"],
       unlock: function (s) { return truthy(s.ba_seen) || truthy(s.ba_arrival_seen); },
       body: function (s) {
         var out = [
@@ -103,7 +103,7 @@
         "Broadmead", "meadow village", "the downs", "Crooked Halter", "The Crooked Halter",
         "Village Head's Hall", "Longfold Fair", "fairground", "Remount Yard", "the Halter", "Sun Pillar", "the Pillar"
       ],
-      link: ["Broadmead", "The Crooked Halter", "Crooked Halter", "Village Head's Hall", "Longfold Fair", "Remount Yard", "Sun Pillar"],
+      link: ["Broadmead", "Crooked Halter", "Longfold Fair", "Remount Yard", "Sun Pillar"],
       unlock: function (s) { return truthy(s.bm_seen) || truthy(s.bm_arrival_seen); },
       body: function (s) {
         var out = [
@@ -153,7 +153,7 @@
         "Fallowmere", "farming village", "the strips", "village pond", "the pond", "the green",
         "Grey Gander", "The Grey Gander", "Village Head's Hall", "market on the green"
       ],
-      link: ["Fallowmere", "The Grey Gander", "Grey Gander", "Village Head's Hall", "market on the green"],
+      link: ["Fallowmere", "Grey Gander"],
       unlock: function (s) { return truthy(s.fm_seen) || truthy(s.fm_arrival_seen); },
       body: function (s) {
         var out = [
@@ -175,6 +175,7 @@
     },
     {
       id: "true_sun_temple", category: "places", title: "The Sun Temple",
+      within: "langston",
       sub: "The limestone temple on Langston's eastern edge",
       tags: ["Langston", "Faith"], aliases: ["chapel", "chapel tower", "temple", "sun temple", "spire", "rotunda", "mausoleum", "cemetery"],
       link: ["True Sun temple", "True Sun Temple"],

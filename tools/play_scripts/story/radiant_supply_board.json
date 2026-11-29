@@ -1,0 +1,42 @@
+{
+  "note": "Urgent Supply Order: sign Hartwell's day-3 iron bars requisition from the Notice Board (refresh-safe).",
+  "scene": "port_valen/radiant/notice_board",
+  "label": "nb_read",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "cr_origin": "ht",
+    "cr_inline": false,
+    "campaign_day": 3,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "time_period": "Morning",
+    "day_of_week": "Marketday",
+    "has_hall_insignia": true,
+    "hall_gault_registered": true,
+    "hall_insignia_rank_gault": "listed",
+    "sus_stage": "none"
+  },
+  "steps": [
+    { "pick": "Press your insignia to the posting and take the supply order" },
+    { "pick": "Step back from the notices" }
+  ],
+  "watch": ["sus_stage", "sus_origin", "sus_market", "sus_item", "sus_qty"],
+  "expect": {
+    "vars": {
+      "sus_stage": "active",
+      "sus_origin": "ht",
+      "sus_market": "ht_market",
+      "sus_item": "iron_bar",
+      "sus_qty": 10
+    },
+    "text": [
+      "Order taken: 10 iron bars for Hartwell"
+    ]
+  }
+}

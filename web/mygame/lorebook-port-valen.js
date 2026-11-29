@@ -633,6 +633,7 @@
     },
     {
       id: "cleaved_keel", category: "places", title: "The Cleaved Keel",
+      within: "harbor_quayside",
       sub: "Porter crews' taphouse",
       tags: ["Quayside"], aliases: ["Keel", "taphouse", "tavern", "taproom"],
       link: ["Cleaved Keel"],
@@ -645,6 +646,7 @@
     },
     {
       id: "cargo_quay", category: "places", title: "The Cargo Quay",
+      within: "harbor_quayside",
       sub: "Under the customs tower",
       tags: ["Quayside", "Law", "Trade"], aliases: ["customs", "customs tower", "registry", "toll tower", "cargo line"],
       link: ["Cargo Quay"],
@@ -657,6 +659,7 @@
     },
     {
       id: "weigh_house", category: "places", title: "The Weigh House",
+      within: "harbor_quayside",
       sub: "The city's scales on the cargo quay",
       tags: ["Quayside", "Trade"], aliases: ["weigh house", "weigh-house", "beam-scale", "scale house", "slate", "price boards"],
       link: ["Weigh House"],
@@ -686,6 +689,7 @@
     },
     {
       id: "iron_wharves", category: "places", title: "The Iron Wharves",
+      within: "harbor_quayside",
       sub: "The shipwrights' ways",
       tags: ["Iron Wharves", "Gilded Scales"], aliases: ["shipyard", "drydock", "shipwrights", "slipways", "ways"],
       link: ["Iron Wharves"],
@@ -698,6 +702,7 @@
     },
     {
       id: "pier", category: "places", title: "The Pier",
+      within: "harbor_quayside",
       sub: "The breakwater to the outer bar",
       tags: ["Pier", "Quayside"], aliases: ["pier", "breakwater", "wreck bell", "bell", "reef", "bar", "jetty"],
       link: ["Wreck-Bell", "wreck-bell"],
@@ -728,6 +733,7 @@
     },
     {
       id: "fishmongers_slip", category: "places", title: "The Fishmongers' Slip",
+      within: "harbor_quayside",
       sub: "The fish market landing",
       tags: ["Fishmongers' Slip", "Quayside", "Trade"], aliases: ["slip", "fish market", "smokehouses", "stalls"],
       link: ["Fishmongers' Slip"],
@@ -755,24 +761,6 @@
           "The city's paving stops at the drainage cut. Past it the lanes are broken stone and packed cinder, with planks laid over the low patches where the ground gives up. Dredge-End is a low, cramped district of leaning terraces, brick and timber shored together with whatever the river gave back, built close enough that you can cross a lane without raising your voice.",
           "It is Black Oath country. The Watch seldom comes into the quarter on a market day, and trade settles with sharp elbows and quick fingers."
         ];
-        if (truthy(s.cut_seen_market)) {
-          out.push("<b>Duckboard Market.</b> Along the canal, patched awnings shelter eel-sellers, punts, and a rope-and-oil house. The lane smells of frying eel, lamp oil, and wet rope.");
-        }
-        if (truthy(s.cut_seen_gangways)) {
-          out.push("<b>The upper gangways.</b> Plank-and-cord walkways join the upper storeys. Lookouts with tin whistles watch the lanes, canal, and street mouths from their platforms.");
-        }
-        if (truthy(s.cut_seen_sheds)) {
-          out.push("<b>The boat-sheds and scrap yard.</b> Open sheds face the canal beside a fenced yard of salvaged stone, chain, and plate iron. The scrap dealer buys anything useful from the river or a broken lane.");
-        }
-        if (truthy(s.cut_seen_landing)) {
-          out.push("<b>The dredge landing.</b> At low water, workers haul black spoil from the canal into drying mounds. The made ground beneath the district is laid down a basket at a time.");
-        }
-        if (truthy(s.cut_seen_lamp_stair)) {
-          out.push("<b>Lamp Stair.</b> Above the flood line beneath the seawall, a short stair reaches a row of red-shaded lamps, the Open Hand pawnshop and a hedge-doctor by day, and a dice cellar after dusk.");
-        }
-        if (truthy(s.cut_seen_lower_steps)) {
-          out.push("<b>The lower steps.</b> A seawall stair falls toward the canal and its tide-flooded cellars, some used as flophouses when the water is low.");
-        }
         return out;
       },
       see: ["black_oath", "silt_gates", "corve", "alley_shrine", "port_valen", "hask"]
@@ -786,7 +774,7 @@
       tags: ["Dredge-End"], aliases: ["market", "stalls", "rope-and-oil house", "rope shop", "eel-seller", "awnings"],
       link: ["Duckboard Market"],
       unlock: "cut_seen_market",
-      index: false,
+      within: "dredge_end",
       body: function (s) {
         var n = Number(s.cut_rumors_market) || 0;
         var out = [
@@ -817,7 +805,7 @@
       tags: ["Dredge-End"], aliases: ["gangways", "walkways", "rope bridges", "lookouts", "tin whistles"],
       link: ["Upper Gangways"],
       unlock: "cut_seen_gangways",
-      index: false,
+      within: "dredge_end",
       body: function (s) {
         var n = Number(s.cut_rumors_gangways) || 0;
         var out = [
@@ -838,7 +826,7 @@
       sub: "Oar sheds, scrap dealer and smith",
       tags: ["Dredge-End"], aliases: ["boat-sheds", "boat sheds", "scrap yard", "smith", "oars", "chain"],
       unlock: "cut_seen_sheds",
-      index: false,
+      within: "dredge_end",
       body: function (s) {
         var n = Number(s.cut_rumors_scrap) || 0;
         var out = [
@@ -882,7 +870,7 @@
           out.push("After enough honest sales, he put your name to a man he does business with, and now sends you out with a satchel of small parcels around the quarter — nothing heavy, nothing that would get you in trouble if you were stopped and asked to open one.");
         }
         if (truthy(s.hask_associate_offer_seen)) {
-          out.push("After six clean rounds he finally named the employer: the Black Oath. He said he would put word of a capable runner upstairs.");
+          out.push("After three clean rounds he finally named the employer: the Black Oath. He said he would put word of a capable runner upstairs.");
         }
         if (truthy(s.hask_associate_joined) || s.black_oath_status === "associate") {
           out.push("He has put his own name behind yours. That makes you an associate who may be trusted with named paid work, not a sworn member of the brotherhood.");
@@ -948,7 +936,7 @@
       tags: ["Dredge-End"], aliases: ["landing", "dredgers", "spoil", "barges", "foreman"],
       link: ["Dredge Landing"],
       unlock: "cut_seen_landing",
-      index: false,
+      within: "dredge_end",
       body: function (s) {
         var n = Number(s.cut_rumors_landing) || 0;
         var out = [
@@ -973,7 +961,7 @@
       tags: ["Dredge-End", "Black Oath"], aliases: ["red lamps", "red-lamp street", "blue door", "dice cellar", "pawnbroker", "open hand", "hedge-doctor"],
       link: ["Lamp Stair"],
       unlock: "cut_seen_lamp_stair",
-      index: false,
+      within: "dredge_end",
       body: [
         "A flagged street along the foot of the seawall, above the flood line, reached by a short flight of stone steps from the canal. The flags are worn into shallow bowls by a great many feet, and the doors along it are painted blue and green, each with a red-shaded lamp over it. What is open depends on the hour: the Open Hand pawnshop and a hedge-doctor's stall by day, and from dusk a dice cellar and the house with the blue door."
       ],
@@ -981,9 +969,10 @@
     },
     {
       id: "open_hand", category: "places", title: "The Open Hand",
+      within: "dredge_end",
       sub: "A pawnshop on Lamp Stair",
       tags: ["Dredge-End", "Trade"], aliases: ["open hand", "Angel's shop", "pawnshop", "pawn shop"],
-      link: ["The Open Hand", "Open Hand"],
+      link: ["Open Hand"],
       unlock: "cut_pawn_angel_met",
       body: [
         "A small, orderly pawnshop on Lamp Stair, with cedar beams, woven mats and tagged second-hand goods stacked along the walls. A felted counter holds a balance, a black touchstone and a brass handbell.",
@@ -1005,6 +994,7 @@
     },
     {
       id: "corve", category: "places", title: "Widow Corve's",
+      within: "dredge_end",
       sub: "A private house beneath the seawall",
       tags: ["Dredge-End"], aliases: ["the stews", "blue door", "house with the blue door"],
       link: ["Widow Corve's"],
@@ -1062,6 +1052,7 @@
     },
     {
       id: "alley_shrine", category: "places", title: "Alley Shrine",
+      within: "dredge_end",
       sub: "The tallow arch and the broth line",
       tags: ["Dredge-End"], aliases: ["shrine", "friar", "broth", "tallow arch"],
       link: ["Alley Shrine"],
@@ -1122,7 +1113,7 @@
       tags: ["Dredge-End"], aliases: ["lower steps", "cellars", "flophouse", "flophouses", "tide marks"],
       link: ["Flooded Lower Steps"],
       unlock: "cut_seen_lower_steps",
-      index: false,
+      within: "dredge_end",
       body: function (s) {
         var n = Number(s.cut_rumors_steps) || 0;
         var out = [
@@ -1156,15 +1147,6 @@
         if (truthy(s.mw_rumor_grain)) {
           out.push("Rumor from the baths: a Council grain officer waves unlicensed flour wagons through Conduit Square on Marketdays for a small payment slip, so the licensed drivers end up paying twice, once in fees and once in waiting.");
         }
-        if (truthy(s.mw_lantern_seen)) {
-          out.push("<b>Lantern Lane.</b> A curving shopping street under timber eaves, where counters sell everyday goods and a horn lantern hangs over every door.");
-        }
-        if (truthy(s.mw_smiths_seen)) {
-          out.push("<b>Smiths' Row.</b> Three open-shed forges share a stone water trough at the lower end of the ward, where harbor iron and coal arrive by wagon.");
-        }
-        if (truthy(s.mw_lodgings_seen)) {
-          out.push("<b>Terrace Lodgings.</b> A boarding house at the end of Locksmiths' Close lets rooms by the week behind a thick door and a locksmith's deadbolt.");
-        }
         if (s.dry_lion_resolution === "city_sealed") {
           out.push("A broken unlisted branch beneath Conduit Square was capped to restore the public fountain. The court off Locksmiths' Close lost its only standpipe, and the city crew still has to shore the washed ground.");
         } else if (s.dry_lion_resolution === "hidden_repaired") {
@@ -1184,7 +1166,7 @@
       tags: ["Middle Ward", "Trade"], aliases: ["shops", "shopping street", "general store", "counters", "stalls"],
       link: ["Lantern Lane"],
       unlock: "mw_lantern_seen",
-      index: false,
+      within: "middle_ward",
       body: function (s) {
         var out = [
           "A curving lane that climbs from Conduit Square under deep timber eaves, with an iron bracket for a horn lantern over every shop door. Small shops and open counters line it, with Hollis & Daughters General Goods holding the widest front. At the head of the lane, a gap between two workshops leads into Herb-Pounder Close, where Master Ambrose keeps his still-room."
@@ -1202,7 +1184,7 @@
       tags: ["Middle Ward", "Trade"], aliases: ["smithy", "forges", "smiths yard", "blacksmith", "cooper", "iron"],
       link: ["Smiths' Row"],
       unlock: "mw_smiths_seen",
-      index: false,
+      within: "middle_ward",
       body: function (s) {
         var out = [
           "A cobbled yard at the lower end of the Middle Ward, where the harbor road climbs in. Three forges stand under open sheds around a stone water trough, with racks of finished work along the walls. Iron bars and coal come up from the harbor by wagon. A cooper's bench at the far end still makes barrels for the ward."
@@ -1213,6 +1195,7 @@
     },
     {
       id: "conduit_baths", category: "places", title: "The Conduit Wash-House",
+      within: "middle_ward",
       sub: "Laundry yard and public baths",
       tags: ["Middle Ward"], aliases: ["baths", "bathhouse", "laundry", "washing yard", "steam", "soak"],
       link: ["Conduit Wash-House", "Conduit Baths"],
@@ -1237,7 +1220,7 @@
       tags: ["Middle Ward"], aliases: ["lodgings", "rooms", "rent", "boarding house"],
       link: ["Terrace Lodgings"],
       unlock: "mw_lodgings_seen",
-      index: false,
+      within: "middle_ward",
       body: [
         "The four-storey limestone front of a boarding house at the end of the Locksmiths' Close, its thick wooden door fitted with a teardrop-shaped knocker. Rooms let by the week, with Mistress Kess collecting the rent and a locksmith's deadbolt on every door."
       ],
@@ -1245,6 +1228,7 @@
     },
     {
       id: "wagoners_rest", category: "places", title: "The Wagoner's Rest",
+      within: "middle_ward",
       sub: "An inn on the trunk road",
       tags: ["Middle Ward"], aliases: ["inn", "wagoner's rest", "stables", "stable yard", "room for the night"],
       link: ["Wagoner's Rest"],
@@ -1286,6 +1270,7 @@
     },
     {
       id: "trunk_road", category: "places", title: "The Trunk Road",
+      within: "middle_ward",
       sub: "The city's main road, gate to gate",
       tags: ["Middle Ward"], aliases: ["trunk road", "gate road", "wagon road", "wheelwrights", "wagon yards"],
       link: ["Trunk Road"],
@@ -1298,6 +1283,7 @@
     },
     {
       id: "river_gate", category: "places", title: "The River Gate",
+      within: "middle_ward",
       sub: "The north-west gate in the landward wall",
       tags: ["Middle Ward"], aliases: ["river gate", "north-west gate", "west gate", "wicket", "toll-house", "wall levy"],
       link: ["River Gate"],
@@ -1309,6 +1295,7 @@
     },
     {
       id: "wagon_yard", category: "places", title: "The Wagon Yard",
+      within: "middle_ward",
       sub: "A carrier's yard outside the River Gate",
       tags: ["Middle Ward", "Trade"], aliases: ["wagon yard", "carters' yard", "carriers' yard", "carter's yard", "ox yard"],
       unlock: "es_yard_seen",
@@ -1316,10 +1303,11 @@
         "A broad yard of beaten earth outside the north-west wall, fenced in planks and open to the River Road. A long shed keeps the wagons dry, a lean-to forge and a stone trough serve the teams, and the yard's brand is burned into the flank of every ox.",
         "Caravans for the road are made up here: four or five wagons, oxen in pairs, a lead horse and a wagon master with a slate. They run to Timbermouth by the River Road and, on another day, to Alderford, going round under the wall to the High Grey Road. The Hiring Hall posts the work, and the wagon master pays only those who are in the column when it rolls."
       ],
-      see: ["river_gate", "trunk_road", "hiring_hall", "carters_lot_af"]
+      see: ["river_gate", "trunk_road", "hiring_hall", "alderford"]
     },
     {
       id: "charter_gate", category: "places", title: "The Charter Gate",
+      within: "middle_ward",
       sub: "The east gate in the landward wall",
       tags: ["Middle Ward"], aliases: ["charter gate", "east gate", "imperial road", "wicket", "pilgrim hospices"],
       link: ["Charter Gate"],
@@ -1332,6 +1320,7 @@
     },
     {
       id: "cathedral", category: "places", title: "The Cathedral",
+      within: "civic_heights",
       sub: "The Church of the True Sun's chief Valen seat",
       tags: ["Civic Heights", "Faith"], aliases: ["cathedral", "church", "Church of the True Sun", "True Sun", "kettles", "poor-box", "althea chapel", "side chapel"],
       link: [],
@@ -1353,6 +1342,7 @@
     },
     {
       id: "port_watch_hq", category: "places", title: "The Port Watch Headquarters",
+      within: "civic_heights",
       sub: "The Watch's gatehouse and yard beside the Council Hall",
       tags: ["Civic Heights", "Law"], aliases: ["watch yard", "watch headquarters", "watch hq", "guardhouse", "notice board", "duty desk"],
       link: ["Port Watch Headquarters"],
@@ -1397,6 +1387,7 @@
     },
     {
       id: "scales_head_house", category: "places", title: "The Gilded Scales Head House",
+      within: "civic_heights",
       sub: "The Scales' seat on Civic Heights",
       tags: ["Civic Heights", "Gilded Scales", "Trade"], aliases: ["head house", "scales head house", "counting floor", "deposits", "dispatch board", "bank"],
       link: ["Gilded Scales Head House"],
@@ -1481,9 +1472,6 @@
         if (truthy(s.pq_gate_talk_book)) {
           out.push("The gate keeps a book of two columns: names that hold a writ, and names turned away with the reason. Nothing is written against anyone for coming without a writ.");
         }
-        if (truthy(s.pq_walk_seen)) {
-          out.push("<b>The Terrace Walk.</b> A writ-holders' promenade follows the ridge above the Middle Ward, with a stone rail looking out across the harbor, gates, and river country.");
-        }
         return out;
       },
       see: ["entry_writs", "scales_head_house", "alys_threnn", "gilt_needle", "ink_and_lamp", "bright_setting", "civic_heights"]
@@ -1544,6 +1532,7 @@
     },
     {
       id: "militia_post", category: "places", title: "The Militia Post",
+      within: "middle_ward",
       sub: "Captain Trent's post on the Trunk Road",
       tags: ["Middle Ward", "Law"], aliases: ["militia post", "the post", "militia"],
       link: [],
@@ -1585,6 +1574,7 @@
     },
     {
       id: "avir_manor", category: "places", title: "Avir Manor",
+      within: "upper_wharves",
       sub: "Ulrich of Avir's walled estate",
       tags: ["Patrician Quarter"], aliases: ["Avir Manor", "Avir's house", "the green tower"],
       link: ["Avir Manor"],
@@ -1622,7 +1612,7 @@
       unlock: "met_sister_anwen",
       body: function (s) {
         var out = [
-          "A brisk, practical human woman in her late thirties with clean linen tied over her hair beneath the hood of a patched blue cloak, weathered skin, steady brown eyes, and sleeves rolled over work-roughened forearms. Stationed at the foot of [[cathedral|the Cathedral]] steps on [[civic_heights|Civic Heights]], she directs the charity soup kettles from First Bell until the pots run dry and watches that hungry children are not trampled on the stair."
+          "A brisk, practical human woman in her late thirties with clean linen tied over her hair beneath the hood of a patched blue cloak, weathered skin, steady brown eyes, and sleeves rolled over work-roughened forearms. Stationed at the foot of the [[cathedral|Cathedral]] steps on [[civic_heights|Civic Heights]], she directs the charity soup kettles from First Bell until the pots run dry and watches that hungry children are not trampled on the stair."
         ];
         if (truthy(s.cath_anwen_kettles_talk)) {
           out.push("She says the pots stay full on poor-box flour, grain shamed out of great houses when the High Prelate leans on them, and strict counting before rats or clever clerks touch the sacks, sending the wounded inside to [[deacon_vey|Deacon Harl Vey]] at the oath desk.");
@@ -1637,7 +1627,7 @@
       tags: ["Patrician Quarter"], aliases: ["terrace walk", "promenade", "the walk", "overlook", "lindens"],
       link: ["Terrace Walk"],
       unlock: "pq_walk_seen",
-      index: false,
+      within: "upper_wharves",
       body: [
         "A long promenade of pale paving along the crest of the ridge above the Middle Ward, with a waist-high stone rail on the outer side, a row of clipped lindens on the inner, and a lamp-standard every tenth pace. From the rail the city falls away in tiers to the bay, and on a clear day the whole of it can be seen: the harbor and its breakwater, the trunk road and the landward wall with its two gates, the river country beyond, and the heights above.",
         "It is open to writ-holders only, and it is where the merchant families walk to be seen."
@@ -1707,6 +1697,7 @@
     },
     {
       id: "gilt_needle", category: "places", title: "The Gilt Needle",
+      within: "upper_wharves",
       sub: "Tailor to the Quarter",
       tags: ["Patrician Quarter", "Trade"], aliases: ["tailor", "tailors shop", "fitting", "clothing"],
       link: ["Gilt Needle"],
@@ -1745,6 +1736,7 @@
     },
     {
       id: "ink_and_lamp", category: "places", title: "The Ink & Lamp",
+      within: "upper_wharves",
       sub: "Bookseller and licensed scrollwork",
       tags: ["Patrician Quarter", "Trade", "Magic"], aliases: ["bookshop", "bookseller", "scrolls", "maps", "books"],
       link: ["Ink & Lamp"],
@@ -1770,6 +1762,7 @@
     },
     {
       id: "bright_setting", category: "places", title: "The Bright Setting",
+      within: "upper_wharves",
       sub: "Jeweler and appraiser to the Quarter",
       tags: ["Patrician Quarter", "Trade"], aliases: ["jeweler", "jewellery", "jewelry", "rings", "chains", "appraiser"],
       link: ["Bright Setting"],
@@ -1807,9 +1800,6 @@
           "The road from the Middle Ward ends at a broad plaza of cut limestone, and the buildings change from timber to stone. The Council Hall stands at its head, tall-windowed and long-winged, with the tax windows and the Hiring Hall in its east wing and the Port Watch headquarters beside its west wing. Painted boards mark the public windows, where people wait beneath the eaves.",
           "The cathedral rises above the Council Hall's roofline on an older foundation, its bells carrying over every district. Charity kitchens cluster around its steps, and people in thin, mended clothes queue there."
         ];
-        if (truthy(s.ch_court_seen)) {
-          out.push("<b>The Magistrates' Court.</b> The Council Hall's west wing holds a public courtroom, where a raised oak bench faces the witness stand and a low dock beside a barred stair.");
-        }
         return out;
       },
       see: ["hiring_hall", "council", "port_watch", "middle_ward"]
@@ -1820,7 +1810,7 @@
       tags: ["Civic Heights", "Law"], aliases: ["court", "courts", "courtroom", "magistrates", "magistrate", "dock", "bench"],
       link: ["Magistrates' Court"],
       unlock: "ch_court_seen",
-      index: false,
+      within: "civic_heights",
       body: [
         "A tall limestone courtroom behind the west arch of the Council Hall, with a raised bench of dark oak under the city's three-masted seal, a clerk's table, a railed witness stand, and a low railed dock beside a barred door at the top of a narrow stair that goes down into the dark. Rows of public benches face the bar.",
         "It sits from Seventh Bell until noon, and in the afternoon the iron gate across the west arch is drawn shut. Cases are heard in the order they were filed, at the Hiring Hall or at the Watch's duty desk, and anyone may sit on the public benches and listen."
@@ -1846,6 +1836,7 @@
     },
     {
       id: "hiring_hall", category: "places", title: "The Hiring Hall",
+      within: "civic_heights",
       sub: "Public contracts in the Council Hall",
       tags: ["Civic Heights", "Law", "Trade"], aliases: ["records house", "contracts", "postings", "hiring", "claims", "wages", "job board", "work"],
       link: ["Hiring Hall"],

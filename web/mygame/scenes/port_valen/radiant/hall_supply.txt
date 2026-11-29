@@ -1,0 +1,140 @@
+*comment ====================================================================================
+*comment URGENT TRADE-GOODS REQUISITIONS (port_valen/radiant/hall_supply.txt):
+*comment Economy-driven supply orders generated per town/city board by Overworld.supplyPosting(origin, day, stats).
+*comment Reads live MARKET_DEFS & Market stock: prioritizes active shortages (<75% target), then high regional demand.
+*comment Fulfilled from the posting settlement's overworld map card when the player carries the required units;
+*comment removes the goods from the player's pack, adds them to the town's live market stock, and pays coin + Insignia credit.
+*comment ====================================================================================
+
+*label su_board_prepare
+*if (not(su_p_day = campaign_day))
+  *set su_p_day campaign_day
+  *set su_taken_log "|"
+*if ((sus_stage = "active") and (campaign_day > sus_until))
+  *set sus_stage "none"
+*script var o = window.Overworld, org = String(stats.cr_origin || ""); var p = o.supplyPosting ? o.supplyPosting(org, Number(stats.campaign_day), stats) : null; stats.sup_on = !!p; if (p) { stats.sup_key = org + ":" + Number(stats.campaign_day) + ":" + p.no; stats.sup_taken = String(stats.su_taken_log).indexOf("|" + stats.sup_key + "|") >= 0; stats.sup_origin = p.origin; stats.sup_origin_name = p.originName; stats.sup_market = p.market; stats.sup_item = p.item; stats.sup_item_name = p.itemName; stats.sup_qty = p.qty; stats.sup_reason = p.reason; stats.sup_reason_text = p.reasonText; stats.sup_fee = p.fee; stats.sup_fee_text = p.feeText; stats.sup_term = p.term; stats.sup_seed = p.seed; stats.sup_no = p.no; } else { stats.sup_taken = false; }
+*set sup_open ((sup_on) and ((not(sup_taken)) and (sus_stage = "none")))
+*set sup_full ((sup_on) and ((not(sup_taken)) and (not(sus_stage = "none"))))
+*return
+
+*label su_post_line
+[b]POSTING No. ${sup_no} (Urgent Supply: ${sup_qty} ${sup_item_name})[/b]
+*line_break
+*if (cr_origin = "lg")
+  [i]Patron: Langston Hall, under the mayor's counterseal. Order: deliver ${sup_qty} ${sup_item_name} to ${sup_origin_name}; ${sup_reason_text}. Pay: ${sup_fee_text} on handoff. Term: ${sup_term} days from signing. For a House Gault page, Listed or above. Apply: this frame.[/i]
+*elseif (cr_origin = "ht")
+  [i]Patron: Hartwell Hall, under House Falwick's counterseal. Order: deliver ${sup_qty} ${sup_item_name} to ${sup_origin_name}; ${sup_reason_text}. Pay: ${sup_fee_text} on handoff. Term: ${sup_term} days from signing. Apply: this frame.[/i]
+*else
+  [i]Order: deliver ${sup_qty} ${sup_item_name} to ${sup_origin_name}; ${sup_reason_text}. Pay: ${sup_fee_text} on handoff. Term: ${sup_term} days from signing. Apply: this frame.[/i]
+
+*return
+
+*label su_board_print
+*gosub su_board_prepare
+*if ((sup_on) and (not(sup_taken)))
+  *gosub su_post_line
+*return
+
+*label su_sign_body
+*if (not(su_take_locked)) or (not(locked_su_take_page_id = page_id))
+  *if (sus_stage = "none")
+    *set sus_stage "active"
+    *set sus_origin sup_origin
+    *set sus_origin_name sup_origin_name
+    *set sus_market sup_market
+    *set sus_item sup_item
+    *set sus_item_name sup_item_name
+    *set sus_qty sup_qty
+    *set sus_reason sup_reason
+    *set sus_fee sup_fee
+    *set sus_fee_text sup_fee_text
+    *set sus_until (campaign_day + sup_term)
+    *set sus_seed sup_seed
+    *set sus_gov cr_gov
+    *set sup_taken true
+    *set su_taken_log ((su_taken_log & sup_key) & "|")
+  *set su_take_locked true
+  *set locked_su_take_page_id page_id
+*set minutes_to_pass 5
+*set time_advance_call_id "su_sign_1"
+*set hours_to_pass 0
+*gosub su_clock
+You press your brass disc against the frame. Warmth runs through the metal as the quantity and price settle into its face, and the wax seal at the bottom dims.
+
+[b][🏷️ Order taken: ${sup_qty} ${sup_item_name} for ${sup_origin_name} (${sup_fee_text})][/b]
+*return
+
+*label su_sign
+*gosub su_sign_body
+*page_break Look over the remaining notices…
+*if (cr_origin = "pv")
+  *goto_scene port_valen/port_valen_civic_heights pv_ch_roll_display
+*goto_scene port_valen/radiant/notice_board nb_read
+
+*label su_full_body
+You hold off before touching the frame. Your disc already carries an open supply order (${sus_qty} ${sus_item_name} for ${sus_origin_name}); deliver it or let its term expire before taking another.
+*return
+
+*label su_full
+*gosub su_full_body
+*page_break Step back from the notices…
+*if (cr_origin = "pv")
+  *goto_scene port_valen/port_valen_civic_heights pv_ch_roll_display
+*goto_scene port_valen/radiant/notice_board nb_read
+
+*label su_need_body
+*gosub_scene port_valen/radiant/hall_courier cr_need_body
+*return
+
+*label su_clock
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*comment ====================================================================================
+*comment DELIVERY AT ORIGIN SETTLEMENT MAP CARD (called via *gosub_scene from overworld.txt ow_here)
+*comment ====================================================================================
+
+*label su_deliver
+*temp sud_v (sus_seed modulo 3)
+*temp sud_qty sus_qty
+*temp sud_item_name sus_item_name
+*temp sud_origin_name sus_origin_name
+*temp sud_fee sus_fee
+*temp sud_fee_text sus_fee_text
+*temp sud_gov sus_gov
+*set minutes_to_pass 15
+*set time_advance_call_id "su_deliver_1"
+*set hours_to_pass 0
+*gosub su_clock
+[b]◈ ${sud_origin_name}[/b]
+*line_break
+*if (sud_v = 0)
+  You haul the ${sud_qty} ${sud_item_name} up to the receiving bay and set them clear of the doorway. The factor's receiver checks the weight and quality, waves two yard hands over to shift the lot straight toward the market stalls, and counts your coin out on a crate lid.
+*elseif (sud_v = 1)
+  At the hall's receiving rail, you stack the ${sud_qty} ${sud_item_name} where the clerk can inspect them. After a quick check of the seams and count, the clerk ticks the urgent order off the roll, has the lot hauled to the stalls, and pays you straight from the strongbox.
+*else
+  You deliver the ${sud_qty} ${sud_item_name} to the yard weigh-bench. The attendant verifies the count, scratches a clean line through the requisition slip, and slides your agreed payout across the wood before sending the goods on to the market.
+
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *script window.Overworld.supplyFulfill(stats, stats.sus_market, stats.sus_item, stats.sus_qty);
+  *set currency_add_amount sud_fee
+  *gosub_scene economy currency_add
+  *set su_dgov sud_gov
+  *script window.Insignia.credit(stats, stats.su_dgov);
+  *set sus_stage "none"
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+
+[b][💰 Paid: ${sud_fee_text}.][/b]
+*line_break
+*set su_dgov sud_gov
+*script stats.su_credit_line = window.Insignia.line(stats, stats.su_dgov);
+[b][🏷️ ${su_credit_line}][/b]
+*line_break
+*return

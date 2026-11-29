@@ -1314,6 +1314,121 @@
       no: 8000 + (Math.floor(Number(day) || 0) * 7 + (seed % 7))
     };
   }
+  // Economy-driven urgent trade-goods requisitions (radiant/hall_supply.txt): reads live MARKET_DEFS & Market stock for towns/cities.
+  var SUPPLY_CHANCE = { town: 45, city: 45, village: 0, fort: 0 };
+  var SUPPLY_LABELS = {
+    salt: "sacks of salt", iron_bar: "iron bars", iron_ore: "iron ore", oil: "flasks of olive oil",
+    flax: "bundles of flax", linen: "bolts of linen", hemp: "bundles of hemp", beeswax: "cakes of beeswax",
+    beef: "cuts of salt beef", venison: "cuts of venison", boar_meat: "cuts of boar meat", fish: "salted fish",
+    wine: "bottles of wine", furs: "furs", leather: "dressed leather", wool: "fleeces of wool",
+    wool_cloth: "bolts of wool cloth", raw_hide: "raw hides", longshade_timber: "Longshade timber",
+    charcoal: "sacks of charcoal", limestone: "blocks of limestone", honey: "jars of honey",
+    grain: "sacks of grain", animal_fat: "jars of tallow", cheese: "wheels of cheese", butter: "crocks of butter",
+    olives: "pots of olives", grapes: "baskets of grapes", tomatoes: "baskets of tomatoes", pumpkin: "pumpkins",
+    dressed_chicken: "dressed poultry", cabbage: "heads of cabbage", onions: "sacks of onions",
+    potatoes: "sacks of potatoes", farm_eggs: "baskets of eggs", orchard_apple: "baskets of apples",
+    barley_loaf: "barley loaves", root_vegetable_bundle: "bundles of root vegetables"
+  };
+  function supplyLabel(id) { return SUPPLY_LABELS[id] || String(id || "").replace(/_/g, " "); }
+  function supplyHave(stats, id) {
+    if (!stats || !id) return 0;
+    var has = stats["has_" + id];
+    var one = (has === true || has === "true") ? 1 : 0;
+    var pack = one + Math.max(0, Math.floor(Number(stats["spare_" + id]) || 0));
+    var horse = stats.has_horse === true || stats.has_horse === "true";
+    var bags = horse ? Math.max(0, Math.floor(Number(stats["stow_saddlebags_" + id]) || 0)) : 0;
+    return pack + bags;
+  }
+  function supplyFulfill(stats, marketId, id, qty) {
+    if (!stats || !id) return false;
+    qty = Math.max(1, Math.floor(Number(qty) || 1));
+    var have = supplyHave(stats, id);
+    if (have < qty) return false;
+    var rem = qty;
+    var horse = stats.has_horse === true || stats.has_horse === "true";
+    if (horse) {
+      var bags = Math.max(0, Math.floor(Number(stats["stow_saddlebags_" + id]) || 0));
+      var fromBags = Math.min(bags, rem);
+      stats["stow_saddlebags_" + id] = bags - fromBags;
+      rem -= fromBags;
+    }
+    if (rem > 0) {
+      var has = stats["has_" + id];
+      var pack = ((has === true || has === "true") ? 1 : 0) + Math.max(0, Math.floor(Number(stats["spare_" + id]) || 0));
+      var left = Math.max(0, pack - rem);
+      stats["has_" + id] = left > 0;
+      stats["spare_" + id] = Math.max(0, left - 1);
+    }
+    var D = root.MARKET_DEFS, M = root.Market;
+    if (D && M && marketId && D[marketId]) {
+      var def = D[marketId], key = "market_" + marketId, day = Math.floor(Number(stats.campaign_day) || 1);
+      var st = stats[key] ? M.parse(stats[key]) : M.init(def, day);
+      st = M.refresh(st, def, day);
+      st.stock[id] = (Number(st.stock[id]) || 0) + qty;
+      stats[key] = M.serialize(st);
+    }
+    return true;
+  }
+  function supplySeed(origin, day) {
+    var base = Math.floor(Number(day) || 0) * 1613 + 733;
+    for (var c = 0; c < String(origin).length; c++) base += String(origin).charCodeAt(c) * 59;
+    return base;
+  }
+  function supplyPosting(origin, day, stats) {
+    var orgNode = NODES[origin], D = root.MARKET_DEFS;
+    if (!orgNode || !D) return null;
+    var chance = SUPPLY_CHANCE[orgNode.kind] || 0;
+    if (!chance) return null;
+    var seed = supplySeed(origin, day);
+    if ((hash100(seed, 19) % 100) >= chance) return null;
+    var mId = null;
+    Object.keys(D).forEach(function (k) { if (!mId && D[k] && D[k].tile === origin && D[k].commodities && D[k].goods) mId = k; });
+    if (!mId) return null;
+    var def = D[mId], M = root.Market, st = null;
+    if (M) {
+      var raw = stats ? stats["market_" + mId] : "";
+      st = M.refresh(raw ? M.parse(raw) : M.init(def, Math.floor(Number(day) || 1)), def, Math.floor(Number(day) || 1));
+    }
+    var shortPool = [], demandPool = [];
+    Object.keys(def.goods).forEach(function (id) {
+      var g = def.goods[id];
+      if (!g || (Number(g.need) || 0) < 0.3) return;
+      var stock = st && st.stock && st.stock[id] !== undefined ? Number(st.stock[id]) : Number(g.stock0 || g.target || 0);
+      var target = Math.max(1, Number(g.target) || 1);
+      var mult = Number(g.mult) || 1;
+      if (stock < target * 0.75) {
+        shortPool.push({ id: id, g: g, reason: "shortage", weight: (1 - stock / target) * 3 * mult * g.need });
+      } else if (mult >= 1.15) {
+        demandPool.push({ id: id, g: g, reason: "demand", weight: (mult - 1) * g.need });
+      }
+    });
+    var pool = shortPool.length ? shortPool : demandPool;
+    if (!pool.length) return null;
+    var sum = 0; pool.forEach(function (q) { sum += q.weight; });
+    var at = (hash100(seed, 37) / 10000) * sum, k = 0;
+    while (k < pool.length - 1 && at >= pool[k].weight) { at -= pool[k].weight; k++; }
+    var pick = pool[k], g = pick.g, base = Math.max(1, Number(g.base) || 1), mult = Number(g.mult) || 1;
+    var lo = base >= 14 ? 6 : (base >= 8 ? 10 : 15);
+    var hi = base >= 14 ? 10 : (base >= 8 ? 15 : 25);
+    var qty = lo + (hash100(seed, 59) % (hi - lo + 1));
+    if (pick.reason === "shortage") {
+      var curStock = st && st.stock && st.stock[pick.id] !== undefined ? Number(st.stock[pick.id]) : Number(g.stock0 || g.target || 0);
+      var deficit = Math.round(Math.max(0, Number(g.target || 0) - curStock));
+      if (deficit > 0) qty = Math.max(lo, Math.min(hi, deficit));
+    }
+    var unitVal = Math.round(base * Math.max(1, mult));
+    var rush = Math.max(15, Math.min(30, Math.round(qty * base * 0.14) + 12));
+    var fee = qty * unitVal + rush;
+    var itemName = supplyLabel(pick.id);
+    var reasonText = pick.reason === "shortage"
+      ? ("local shelves are running low on " + itemName + " after recent trading")
+      : ("local buyers are short of " + itemName + " and paying above the usual rate");
+    return {
+      origin: origin, originName: orgNode.name, market: mId, item: pick.id, itemName: itemName,
+      qty: qty, reason: pick.reason, reasonText: reasonText, fee: fee, feeText: coinText(fee),
+      term: 5, seed: seed, no: 8500 + (Math.floor(Number(day) || 0) * 5 + (seed % 5))
+    };
+  }
   // 10 copper bits make a silver mark, 10 silver marks a gold crown.
   function coinText(copper) {
     var f = Math.max(0, Math.floor(Number(copper) || 0)), g = Math.floor(f / 100), s = Math.floor((f % 100) / 10), c = f % 10, parts = [];
@@ -1526,5 +1641,5 @@
     stats.wx_queue = JSON.stringify(queue);
   }
 
-  root.Overworld = { weatherZones: WEATHER_ZONES, weatherProfiles: WEATHER_PROFILES, weatherFields: WEATHER_FIELDS, districtZone: DISTRICT_ZONE, defaultWeatherZone: DEFAULT_WEATHER_ZONE, weatherZoneOf: weatherZoneOf, weatherSync: weatherSync, governmentOf: governmentOf, caravanLine: caravanLine, lotShows: lotShows, caravanYard: caravanYard, caravanYards: CARAVAN_YARDS, caravanLines: CARAVAN_LINES, weatherRollBegin: weatherRollBegin, weatherRollNext: weatherRollNext, isOpen: isOpen, courierCount: courierCount, courierPostings: courierPostings, courierTile: courierTile, roadPosting: roadPosting, haleRingPlan: haleRingPlan, greybankPanPlan: greybankPanPlan, wolvesStartPlan: wolvesStartPlan, MINUTES_PER_MILE: MINUTES_PER_MILE, features: FEATURES, terrains: TERRAIN, nodes: NODES, edges: EDGES, territories: TERRITORIES, convoyPlan: convoyPlan, convoyNight: convoyNight, convoyFee: convoyFee, coinText: coinText, convoyMaxLegs: CONVOY_MAX_LEGS, dangerOf: function (id) { return dangerOf(NODES[id]); }, mountMinutesPerMile: MOUNT_MINUTES_PER_MILE, convoyPace: CONVOY_PACE, haltEvents: HALT_EVENTS, travelEventPlan: travelEventPlan, travelEvents: TRAVEL_EVENTS, campEventPlan: campEventPlan, campEvents: CAMP_EVENTS, campChance: CAMP_CHANCE, travelCooldownDays: TRAVEL_COOLDOWN_DAYS, travelChance: TRAVEL_CHANCE, route: route, duration: duration, span: span, label: label, travelPlan: travelPlan, north: NORTH };
+  root.Overworld = { weatherZones: WEATHER_ZONES, weatherProfiles: WEATHER_PROFILES, weatherFields: WEATHER_FIELDS, districtZone: DISTRICT_ZONE, defaultWeatherZone: DEFAULT_WEATHER_ZONE, weatherZoneOf: weatherZoneOf, weatherSync: weatherSync, governmentOf: governmentOf, caravanLine: caravanLine, lotShows: lotShows, caravanYard: caravanYard, caravanYards: CARAVAN_YARDS, caravanLines: CARAVAN_LINES, weatherRollBegin: weatherRollBegin, weatherRollNext: weatherRollNext, isOpen: isOpen, courierCount: courierCount, courierPostings: courierPostings, courierTile: courierTile, roadPosting: roadPosting, supplyPosting: supplyPosting, supplyHave: supplyHave, supplyFulfill: supplyFulfill, haleRingPlan: haleRingPlan, greybankPanPlan: greybankPanPlan, wolvesStartPlan: wolvesStartPlan, MINUTES_PER_MILE: MINUTES_PER_MILE, features: FEATURES, terrains: TERRAIN, nodes: NODES, edges: EDGES, territories: TERRITORIES, convoyPlan: convoyPlan, convoyNight: convoyNight, convoyFee: convoyFee, coinText: coinText, convoyMaxLegs: CONVOY_MAX_LEGS, dangerOf: function (id) { return dangerOf(NODES[id]); }, mountMinutesPerMile: MOUNT_MINUTES_PER_MILE, convoyPace: CONVOY_PACE, haltEvents: HALT_EVENTS, travelEventPlan: travelEventPlan, travelEvents: TRAVEL_EVENTS, campEventPlan: campEventPlan, campEvents: CAMP_EVENTS, campChance: CAMP_CHANCE, travelCooldownDays: TRAVEL_COOLDOWN_DAYS, travelChance: TRAVEL_CHANCE, route: route, duration: duration, span: span, label: label, travelPlan: travelPlan, north: NORTH };
 })(typeof window !== "undefined" ? window : global);

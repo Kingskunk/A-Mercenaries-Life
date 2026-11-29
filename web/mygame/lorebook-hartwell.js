@@ -23,7 +23,7 @@
       sub: "A walled castle and market town, seat of the Viscounty of Hartwell",
       tags: ["Hartwell", "Western Vale", "Trade"],
       aliases: ["Hartwell", "Hartwell Keep", "House Falwick", "Hartwell Market", "The Golden Press", "Golden Press", "Hartwell Hall"],
-      link: ["Hartwell", "Hartwell Keep", "Hartwell Market", "The Golden Press", "Golden Press", "Hartwell Hall"],
+      link: ["Hartwell", "Hartwell Keep", "Hartwell Market", "Golden Press", "Hartwell Hall"],
       unlock: function (s) { return truthy(s.ht_seen) || truthy(s.ht_arrival_seen); },
       body: function (s) {
         var out = [
@@ -72,9 +72,8 @@
         "The Salting & Cattle Yard", "Salting & Cattle Yard", "salting shed"
       ],
       link: [
-        "Oxworth", "The Village Head's Hall", "Village Head's Hall",
-        "The Yoke & Horn", "Yoke & Horn", "Oxworth Market",
-        "The Salting & Cattle Yard", "Salting & Cattle Yard"
+        "Oxworth", "Yoke & Horn", "Oxworth Market",
+        "Salting & Cattle Yard"
       ],
       unlock: function (s) { return truthy(s.ox_seen) || truthy(s.ox_arrival_seen); },
       body: function (s) {
@@ -124,7 +123,7 @@
         "Palmcote", "olive terraces", "olive groves", "Gathering Hall",
         "The Green Branch", "Green Branch", "Palmcote Market", "house on the hill", "the big house"
       ],
-      link: ["Palmcote", "The Green Branch", "Green Branch", "Palmcote Market"],
+      link: ["Palmcote", "Green Branch", "Palmcote Market"],
       unlock: function (s) { return truthy(s.pc_seen) || truthy(s.pc_arrival_seen); },
       body: function (s) {
         var out = [
@@ -166,7 +165,7 @@
       sub: "A lakeside milling village on Azure Lake under Hartwell",
       tags: ["Millstow", "Hartwell", "Western Vale", "Trade"],
       aliases: ["Millstow", "Azure Lake", "lakeside lane", "Millstow Market", "The Turning Sail", "Turning Sail", "Gathering Hall"],
-      link: ["Millstow", "Millstow Market", "The Turning Sail", "Turning Sail"],
+      link: ["Millstow", "Millstow Market", "Turning Sail"],
       unlock: function (s) { return truthy(s.ml_seen) || truthy(s.ml_arrival_seen); },
       body: function (s) {
         var out = [
@@ -249,7 +248,7 @@
       unlock: "met_sigrin",
       body: function (s) {
         var out = [
-          "The broad-shouldered, compact dwarf innkeeper of [[oxworth|The Yoke & Horn]] in her early sixties, with a hearty ruddy complexion, a cleft chin, and discerning dark brown eyes that size up strangers like steer ribs. Wearing thick dark-grey hair braided tight in twin plaits behind her ears and a heavy leather-trimmed apron over a green woollen tunic, she keeps an iron key ring and chalk tally slate at her hip, with ink stains on her thumb from counting receipts.",
+          "The broad-shouldered, compact dwarf innkeeper of The [[oxworth|Yoke & Horn]] in her early sixties, with a hearty ruddy complexion, a cleft chin, and discerning dark brown eyes that size up strangers like steer ribs. Wearing thick dark-grey hair braided tight in twin plaits behind her ears and a heavy leather-trimmed apron over a green woollen tunic, she keeps an iron key ring and chalk tally slate at her hip, with ink stains on her thumb from counting receipts.",
           "Brisk, practical, and good-humoured without idle chatter, she measures strangers the way a buyer eyes ribs in the pens, yet still sets a dish of pickled turnip slices on the house at a first proper introduction."
         ];
         if (truthy(s.ox_yh_asked_self)) {
@@ -300,7 +299,7 @@
       unlock: "met_odda",
       body: function (s) {
         var out = [
-          "The stout, broad-shouldered human innkeeper of [[palmcote|The Green Branch]] in her sixties, with a long grey braid slung over one shoulder, a sun-creased face, and a steady, unhurried gaze. Wearing a heavy linen apron tied high over a plain brown woollen kirtle with flour dried pale along her rolled sleeves and forearms, she bakes loaves in the hearthside clay oven, ladles bean-and-olive stew, and rents out the rooms upstairs."
+          "The stout, broad-shouldered human innkeeper of The [[palmcote|Green Branch]] in her sixties, with a long grey braid slung over one shoulder, a sun-creased face, and a steady, unhurried gaze. Wearing a heavy linen apron tied high over a plain brown woollen kirtle with flour dried pale along her rolled sleeves and forearms, she bakes loaves in the hearthside clay oven, ladles bean-and-olive stew, and rents out the rooms upstairs."
         ];
         if (truthy(s.pc_gb_asked_village)) {
           out.push("Warm and direct at the counter, she slides newcomers a free dish of dark olives with a warning not to spit stones on her tiles, describing Palmcote as a quiet slope of olive groves and walled beehives hauling baskets down to Hartwell.");
@@ -407,7 +406,7 @@
       unlock: "met_daven_marsh",
       body: function (s) {
         var out = [
-          "A loud, heavy-set human cattle buyer and tax collector out of Hartwell in his early forties, wearing fur-trimmed wool and traveling with two hired drovers. He hired you at [[oxworth|The Yoke & Horn]] to kill an armored beast in the south sinkholes and recover his locked leather saddlebag."
+          "A loud, heavy-set human cattle buyer and tax collector out of Hartwell in his early forties, wearing fur-trimmed wool and traveling with two hired drovers. He hired you at The [[oxworth|Yoke & Horn]] to kill an armored beast in the south sinkholes and recover his locked leather saddlebag."
         ];
         if (truthy(s.ox_hh_book_read)) {
           out.push("Inside his saddlebag sat two sets of tax books proving he charged Oxworth herders double as foreign stock and pocketed more than forty silver marks behind Hartwell's back.");
@@ -461,7 +460,7 @@
       unlock: "met_willem",
       body: function (s) {
         var out = [
-          "The tall, lean human innkeeper of [[millstow|The Turning Sail]] in his late thirties, with pale wind-chapped skin, a neat brown beard flecked with grey, tied-back dark hair, and easygoing blue-grey eyes. He wears a heavy oatmeal linen shirt with rolled sleeves, a dark wool waistcoat, and a flour-smudged apron, with a faint oven burn scar across the back of his left hand."
+          "The tall, lean human innkeeper of The [[millstow|Turning Sail]] in his late thirties, with pale wind-chapped skin, a neat brown beard flecked with grey, tied-back dark hair, and easygoing blue-grey eyes. He wears a heavy oatmeal linen shirt with rolled sleeves, a dark wool waistcoat, and a flour-smudged apron, with a faint oven burn scar across the back of his left hand."
         ];
         if (truthy(s.ml_ts_asked_self)) {
           out.push("Raised a baker's son in Hartwell, he married a Millstow miller's daughter and took over the old roadside house eight years ago. They split the work down the middle: she handles the morning baking, upstairs linen, and harvest help at her father's windmill while he tends the perch cauldron, cider cask, and common room.");
@@ -567,7 +566,7 @@
       unlock: "met_renata",
       body: function (s) {
         var out = [
-          "The composed tiefling innkeeper of [[hartwell|The Golden Press]] in her mid-thirties, with warm bronze-red skin, swept-back dark horns, sleek black hair pinned neatly behind her ears, and cool pale-grey eyes. She wears a tailored dark plum wool waistcoat over crisp cream linen."
+          "The composed tiefling innkeeper of The [[hartwell|Golden Press]] in her mid-thirties, with warm bronze-red skin, swept-back dark horns, sleek black hair pinned neatly behind her ears, and cool pale-grey eyes. She wears a tailored dark plum wool waistcoat over crisp cream linen."
         ];
         if (truthy(s.ht_gp_asked_self)) {
           out.push("After ten years keeping books for a Port Valen Middle Ward shipping house, she bought the lease on The Golden Press six years ago, preferring Hartwell's practical oil merchants to Port Valen's guild inspectors.");
