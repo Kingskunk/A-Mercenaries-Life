@@ -160,7 +160,7 @@ const SETTLEMENTS = {
     name: "Whitefold", start: "whitefold", startScene: "alderford/whitefold/whitefold", hubFile: "alderford/whitefold/whitefold.txt", hubLabels: ["whitefold"],
     files: ["alderford/whitefold/fleecefold.txt", "alderford/whitefold/stone_yard.txt", "alderford/whitefold/white_ram.txt"],
     services: {
-      board: { name: "Notice board", seen: "wf_fold_seen", steps: [S("whitefold", "wf_fleecefold", "alderford/whitefold/whitefold.txt"), S("wf_fleecefold", "nb_read", "alderford/whitefold/fleecefold.txt")], done: "You are at the notice rail." },
+      board: { name: "Notice board", seen: "wf_fold_seen", steps: [S("whitefold", "wf_fleecefold", "alderford/whitefold/whitefold.txt"), S("wf_fold_menu", "nb_read", "alderford/whitefold/fleecefold.txt")], done: "You are at the notice rail." },
       inn: { name: "The White Ram", seen: "wf_ram_seen", steps: [S("whitefold", "wf_white_ram", "alderford/whitefold/whitefold.txt")], done: "You are at the White Ram." },
       // The Weight of the Road holds the village shut: the hub's roads option is guarded by the same flag (so no hidden copy exists while it is set), and the card greys the button with this reason.
       leave: { name: "Leave Whitefold", steps: [S("whitefold", "ow_here", "alderford/whitefold/whitefold.txt")], done: "You take the road out of Whitefold.", lock: "weight_road_active", lockReason: "The roads are shut while the wall is down." }

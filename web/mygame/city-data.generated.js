@@ -1290,7 +1290,7 @@ window.CITY_SETTLEMENTS = {
   "name": "Whitefold",
   "keys": [
    "whitefold:wf_fleecefold",
-   "wf_fleecefold:nb_read",
+   "wf_fold_menu:nb_read",
    "whitefold:wf_white_ram",
    "whitefold:ow_here"
   ],
@@ -1304,7 +1304,7 @@ window.CITY_SETTLEMENTS = {
     "done": "You are at the notice rail.",
     "steps": [
      "whitefold:wf_fleecefold",
-     "wf_fleecefold:nb_read"
+     "wf_fold_menu:nb_read"
     ],
     "stepMin": [
      5,
