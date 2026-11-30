@@ -268,6 +268,45 @@
     },
 
     {
+      id: "hob_farmhand", category: "people", title: "Hob",
+      sub: "Farmhand at the Pellam farm",
+      role: "Farmhand, the Barleycross Lane",
+      link: ["Hob"],
+      tags: ["Barleycross"], aliases: ["the farmhand"],
+      unlock: "met_hob",
+      body: function (s) {
+        return ["A big, slow-moving human man, broad in the shoulder, with a weathered red face, a stubbled jaw and hands like spades. He worked harvests at the end of the Lane for Aldis Pellam before the player hired him, and knows the field leans to the left. He says little and looks a place over before he looks at the people in it."];
+      },
+      see: ["merel_pellam", "wat_farmhand"]
+    },
+
+    {
+      id: "wat_farmhand", category: "people", title: "Wat",
+      sub: "Second farmhand at the Pellam farm",
+      role: "Farmhand, the Barleycross Lane",
+      link: ["Wat"],
+      tags: ["Barleycross"], aliases: ["the second farmhand"],
+      unlock: "met_wat",
+      body: function (s) {
+        return ["A wiry young human man with a quick grin and a split lip, hired from somewhere up the Lane. He says he fell off a cart. Hob does not think much of him."];
+      },
+      see: ["hob_farmhand", "merel_pellam"]
+    },
+
+    {
+      id: "davy_shepherd", category: "people", title: "Davy",
+      sub: "Shepherd boy at the Pellam farm",
+      role: "Shepherd, the Barleycross common",
+      link: ["Davy"],
+      tags: ["Barleycross"], aliases: ["the shepherd boy"],
+      unlock: "met_davy",
+      body: function (s) {
+        return ["A gangling human boy of about twelve, with a crook taller than he is and a dog at his heels that sits when he looks at it. He has watched half the flocks on the Lane at one time or another, and says almost nothing."];
+      },
+      see: ["merel_pellam", "barleycross"]
+    },
+
+    {
       id: "ashrun_holt", category: "places", title: "Ashrun Holt",
       sub: "A forest village on the Ashrun",
       tags: ["Ashrun Holt", "Valen Reach", "Timbermouth"], aliases: ["forest village", "the holt", "longhouse", "the landing", "charcoal camp", "old ash"],

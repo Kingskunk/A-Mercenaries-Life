@@ -1369,7 +1369,7 @@
 *comment separate variable from spell_cast_toast on purpose, since this tick can land inside a Wait or Rest call that is about to set its OWN spell_cast_toast right after advance_time returns, which
 *comment would overwrite a shared one before the player ever saw it.
 *label horse_upkeep
-*script var n = window.Overworld.nodes[stats.ow_pos]; stats.horse_rate = (n && n.kind === "village") ? 1 : 2;
+*gosub horse_rate_here
 *set horse_owed (horse_owed + (horse_rate * days_to_pass))
 *temp hu_purse (((gold * 100) + (silver * 10)) + copper)
 *if (hu_purse >= horse_owed)
@@ -1582,4 +1582,10 @@
 *elseif (con_mod >= 1)
   *set intimacy_stamina_cap 2
 *set intimacy_spent (intimacy_since_rest >= intimacy_stamina_cap)
+*return
+
+*comment The stable board where the player is (copper a day), the one place it is worked out (horse_upkeep above, stable_yard.txt st_stall_menu): 1 in a village, 2 elsewhere, and
+*comment nothing at Barleycross once the player owns a half share of the Pellam farm (the horse lives in the farm's byre: quests/pellam_farm_stabling.md).
+*label horse_rate_here
+*script var O = window.Overworld; var n = O && O.nodes ? O.nodes[stats.ow_pos] : null; stats.horse_rate = (n && n.kind === "village") ? 1 : 2; if (stats.ow_pos === "fv" && (stats.pf_owned === true || stats.pf_owned === "true")) stats.horse_rate = 0;
 *return
