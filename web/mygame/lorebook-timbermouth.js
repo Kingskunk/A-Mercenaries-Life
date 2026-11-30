@@ -178,14 +178,14 @@
     },
     {
       id: "merel_pellam", category: "people", title: "Merel Pellam",
-      sub: "Aldis Pellam's wife",
-      role: "Resident, the last cottage on the Barleycross Lane",
+      sub: "Aldis Pellam's widow",
+      role: "Farmer, the end of the Barleycross Lane",
       link: ["Merel Pellam"],
-      tags: ["Barleycross", "Longshade"], aliases: ["Merel", "Pellam", "Aldis", "end cottage", "overdue peddler"],
+      tags: ["Barleycross", "Longshade"], aliases: ["Merel", "Pellam", "Aldis", "Pellam farm", "overdue peddler"],
       unlock: "peddler_met_wife",
       body: function (s) {
         var out = [
-          "Aldis Pellam's wife, a slender, weary human woman in her early thirties with pale strained skin, dull flaxen hair in a loose bun, and haunted grey-blue eyes. Wearing a faded brown homespun work dress under a heavily patched unbleached apron, she lives with her young daughter in the last cottage on the Barleycross Lane. She held herself steady while seeking word of Aldis, a gatherer who went deep into the Longshade with Marr and Joss to collect plants for Port Valen's apothecaries."
+          "Aldis Pellam's widow, a slender, weary human woman in her early thirties with pale strained skin, dull flaxen hair in a loose bun, and haunted grey-blue eyes. Wearing a faded brown homespun work dress under a heavily patched unbleached apron, she works the small farm at the end of the Barleycross Lane alone now, with her young daughter. She held herself steady while seeking word of Aldis, who farmed beside her and gathered between planting and harvest; he went deep into the Longshade with Marr and Joss to collect plants for Port Valen's apothecaries."
         ];
         if (s.peddler_stage === "active") {
           out.push("She does not expect anyone to bring them back. She wants to know where their journey ended, and whether it was quick.");

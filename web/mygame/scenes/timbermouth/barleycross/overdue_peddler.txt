@@ -3,7 +3,7 @@
 *comment in Port Valen, and went in with two hired guards (Marr and Joss) and never came out. His wife, Merel Pellam, held his funeral without him and wants to know what happened. She pays 8 silver for the telling.
 *comment   TAKEN on a job board (the user, 2026-10-19): the private "WORD WANTED" posting on the Timbermouth Factor's Hall board (factors_hall.txt) and on the Barleycross notice post (green.txt) is rendered by the neutral settlement board
 *comment   (port_valen/radiant/notice_board.txt). pd_sign and pd_need take it with the Contractor's Insignia, like the courier postings, so it needs an insignia and a finished one counts on it (hall_jobs_scales). It is listed in the sidebar's active quests (quest-data.js). The wife briefs the player and takes the
-*comment   news at her cottage, the last house on the Barleycross Lane (lane.txt); nothing is reported at the Hall.
+*comment   news at her farm, the small holding at the end of the Barleycross Lane (lane.txt; a farm since the 2026-11-30 retcon: Aldis farmed it and gathered between planting and harvest); nothing is reported at the Hall.
 *comment   peddler_stage       "none" -> "active" (taken on a board) -> "resolved" (the news given and paid). There is no term and no lapse (the user counts it as a real quest, for the level-2 pool).
 *comment   LEADS (optional): Merel's first talk (what he did and why the forest); the woman at the Ashrun House counter (people saw him go in with two guards: peddler_lead_inn, advantage on searching the Wrecked Camp);
 *comment   Odile and Bram (they heard a scream: peddler_lead_odile, advantage on reading the camp's ground, ashrun_holt.txt).
@@ -16,7 +16,7 @@
 *label pd_sign
 [b]◈ THE POSTING[/b]
 *line_break
-You press your Contractor's Insignia to the paper. The brass warms against your palm, and the terms run across its face in thin lines of light: a gatherer and two guards gone into the Longshade, and the last cottage on the Barleycross Lane.
+You press your Contractor's Insignia to the paper. The brass warms against your palm, and the terms run across its face in thin lines of light: a gatherer and two guards gone into the Longshade, and a farm at the end of the Barleycross Lane.
 *set peddler_stage "active"
 *page_break Step back from the posting…
 *goto pd_back
@@ -44,9 +44,9 @@ You reach for the paper, and a clerk's stamp at its foot shows that the Hall has
   *set peddler_met_wife true
   *set stat_bump_locked true
   *set locked_stat_bump_page_id page_id
-[b]◈ THE END COTTAGE[/b]
+[b]◈ THE PELLAM FARM[/b]
 *line_break
-A low cottage stands at the far end of the lane, with wooden drying frames leaned against its wall, hung with wisps of fern and pale root, and a bench by the door worn smooth by sitting. A slender, weary human woman in her early thirties opens the door before your second knock, her pale strained face framed by dull flaxen hair pinned in a loose bun. Dressed in a faded brown homespun dress beneath a heavily patched apron, her haunted grey-blue eyes fix on yours while a girl of about eight clings tightly to her hip.
+A small farm closes off the far end of the lane: a low farmhouse with a byre under the same roof, a strip of field running back behind it to a gapped hedge, and a yard with a handcart and a stack of hurdles. Wooden drying frames lean against the house wall, hung with wisps of fern and pale root, and a bench by the door is worn smooth by sitting. A slender, weary human woman in her early thirties opens the door before your second knock, her pale strained face framed by dull flaxen hair pinned in a loose bun. Dressed in a faded brown homespun dress beneath a heavily patched apron, her haunted grey-blue eyes fix on yours while a girl of about eight clings tightly to her hip.
 *if (pd_first)
   *if (dg_seen_lsf_r12)
     *goto pd_first_report
@@ -64,11 +64,11 @@ Merel Pellam studies your face a moment, then gives a small shake of her head. S
 
 "I've taken the posting," you say. "I'm looking for Merel Pellam."
 
-"You have found her." She shifts the girl to her other hip and studies the Contractor's Insignia. "My husband was Aldis. He gathered roots, ferns, truffles—whatever the Longshade grew that Port Valen's apothecaries would buy. Twice a season he came back with a pack that smelled like a wet cellar. This time he took two hands from the lane, Marr and Joss, because the rare things grow deep."
+"You have found her." She shifts the girl to her other hip and studies the Contractor's Insignia. "My husband was Aldis. We farm the strip behind the house, and it never quite fed us, so between planting and harvest he went gathering: roots, ferns, truffles, whatever the Longshade grew that Port Valen's apothecaries would buy. Twice a season he came back with a pack that smelled like a wet cellar. This time he took two hands from the lane, Marr and Joss, because the rare things grow deep."
 
 "When did he go in?"
 
-"Long enough ago that the Holt stopped asking, and so did I." Her hand settles in the girl's hair. "We held the funeral at the turn of the month. We buried his second-best coat, because there was nothing else."
+"Long enough ago that the Holt stopped asking, and so did I." Her hand settles in the girl's hair. "We held the funeral at the turn of the month. We buried his second-best coat, because there was nothing else. I work the field alone now, with a neighbour's plough when one can be spared."
 
 "What do you want from me?"
 
@@ -108,7 +108,7 @@ She closes the door without waiting for an answer.
 
 *label pd_report
 
-You return to the end cottage. Merel opens the door, sees your face, and does not ask why you have come.
+You return to the Pellam farm. Merel opens the door, sees your face, and does not ask why you have come.
 
 "I found where it ended," you say. "A camp deep in the Longshade, torn open by a big cat. All three of them are in a clearing near it."
 
