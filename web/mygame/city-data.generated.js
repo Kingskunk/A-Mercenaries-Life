@@ -1072,8 +1072,8 @@ window.CITY_SETTLEMENTS = {
      "eth_gh_front:eth_gh_board"
     ],
     "stepMin": [
-     0,
-     0
+     5,
+     5
     ]
    },
    {
@@ -1087,7 +1087,7 @@ window.CITY_SETTLEMENTS = {
      "eth_menu:eth_bb"
     ],
     "stepMin": [
-     0
+     5
     ]
    },
    {
@@ -1171,7 +1171,7 @@ window.CITY_SETTLEMENTS = {
      "ht_menu:ht_lot"
     ],
     "stepMin": [
-     0
+     5
     ]
    }
   ]

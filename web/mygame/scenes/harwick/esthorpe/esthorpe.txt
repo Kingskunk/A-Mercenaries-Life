@@ -3,7 +3,7 @@
 *comment Wired stops:
 *comment   - esthorpe_gathering_hall.txt (The Gathering Hall + notice board; village head Hugh Carver)
 *comment   - bent_bow.txt (The Bent Bow inn; innkeeper Petra Larkin)
-*comment   - esthorpe_market.txt (Esthorpe Market; trade hub eth_market): wired with the shops in a later piece.
+*comment   - esthorpe_market.txt (Esthorpe Market; trade hub eth_market)
 *comment   - archery_lodge.txt (The Archery Lodge + target banks + seasonal tourney; bowyer Orla Finch; shop eth_lodge)
 *comment Backdrop: esthorpe (scenery.js SCENE_PLACES); ambience: "village" (ambience.js ALIAS).
 *comment ====================================================================================
@@ -150,6 +150,12 @@
       *goto_scene harwick/esthorpe/esthorpe_gathering_hall eth_gh_closed
   # [b]The Bent Bow[/b]: meals, a room upstairs, and a word with the innkeeper. [~5 min]
     *goto_scene harwick/esthorpe/bent_bow eth_bb
+  *if (eth_ok_market)
+    # [b]Esthorpe Market[/b]: canvas-awning stalls and the beam-scale beside the green. [~5 min]
+      *goto_scene harwick/esthorpe/esthorpe_market eth_market
+  *else
+    # [b]Esthorpe Market[/b] (${eth_market_closed_reason}).
+      *goto_scene harwick/esthorpe/esthorpe_market eth_market_closed
   *if (eth_ok_lodge)
     # [b]The Archery Lodge[/b]: the target banks and @{(met_orla) Orla Finch's|the bowyer's} bench. [~5 min]
       *goto_scene harwick/esthorpe/archery_lodge eth_lg

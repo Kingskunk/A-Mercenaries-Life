@@ -1193,6 +1193,7 @@
     rn2: { place: "the Village Head's Hall", setting: "village", region: "marches" },   // Oxworth (2026-11-16): its Contract Board is in the Village Head's Hall (hartwell/oxworth/village_heads_hall.txt ox_hall_board); the village count [0, 2]
     pc: { place: "the Gathering Hall", setting: "village", region: "marches" },   // Palmcote (2026-11-17): its notice rack is in the Gathering Hall (hartwell/palmcote/palmcote_gathering_hall.txt pc_gh_board); the village count [0, 2]
     ml: { place: "the Gathering Hall", setting: "village", region: "marches" },   // Millstow: its notice rack is in the Gathering Hall (hartwell/millstow/millstow_gathering_hall.txt ml_gh_board); the village count [0, 2]
+    es: { place: "the Gathering Hall", setting: "village", region: "marches" },   // Esthorpe: its notice rack is in the Gathering Hall (harwick/esthorpe/esthorpe_gathering_hall.txt eth_gh_board)
     ht: { place: "Hartwell Hall", setting: "town", region: "marches" }   // Hartwell: its Contract Board is in Hartwell Hall (hartwell/hartwell/hartwell_hall.txt ht_hall_board); town count [1, 3]
   };
   // count is how many postings a board shows on a given day, rolled between the two numbers from the day and the origin (so a refresh and a return visit show the same board): a city is busiest and a village is

@@ -35,6 +35,7 @@ const LORE_FILES = [
   path.join(ROOT, "web", "mygame", "lorebook-langston.js"),
   path.join(ROOT, "web", "mygame", "lorebook-timbermouth.js"),
   path.join(ROOT, "web", "mygame", "lorebook-hartwell.js"),
+  path.join(ROOT, "web", "mygame", "lorebook-harwick.js"),
 ];
 const PROMPTS_PATH = path.join(__dirname, "portrait_prompts.json");
 const PORTRAITS_DIR = path.join(ROOT, "portraits");

@@ -120,6 +120,8 @@
     millstow_market: "village",           // open-air market yard beside the lake wall (see OVERLAY for softer lake water)
     millstow_lake_landing: "village",     // open-air shore landing & boatwright's shed right on Azure Lake (see OVERLAY for lake water)
     millstow_southern_cove: "village",    // secluded reed-choked southern cove boathouse on Azure Lake (see OVERLAY for lake water)
+    esthorpe_market: "village",           // open-air poultry and produce yard beside the road bend
+    esthorpe_archery_lodge: "village",    // the open target banks and the lodge's open rear bay
     palmcote_market: "village",           // the open market lane is open air
     palmcote_olive_yard: "village",       // the open olive-weighing yard
     palmcote_pressing_house: "undercroft", // the enclosed stone pressing house
@@ -162,7 +164,7 @@
     port_valen_wreck_bell_pier: "harbor",
     grey_river_barge: "boat_travel",
     port_valen_weigh_house: "civic_indoor",
-    alderford: "village", whitefold: "village", redvein: "village", marlcross: "village", brinewick: "village", barleycross: "village", oxworth: "village", oxworth_market: "village", oxworth_salting_yard: "village", village: "village",
+    alderford: "village", whitefold: "village", redvein: "village", marlcross: "village", brinewick: "village", barleycross: "village", oxworth: "village", esthorpe: "village", oxworth_market: "village", oxworth_salting_yard: "village", village: "village",
     redvein_south_tunnel: "mine_tunnel",
     redvein_stone_lookout: "open_road",
     redvein_red_lantern: "tavern",

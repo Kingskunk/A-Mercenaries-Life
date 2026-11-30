@@ -121,7 +121,7 @@ const SETTLEMENTS = {
   // Esthorpe: the Notice Board is in the Gathering Hall, the inn is The Bent Bow, and the way out is the road out of the hamlet.
   esthorpe: {
     name: "Esthorpe", start: "esthorpe", startScene: "harwick/esthorpe/esthorpe", hubFile: "harwick/esthorpe/esthorpe.txt", hubLabels: ["esthorpe", "eth_menu", "eth_return"],
-    files: ["harwick/esthorpe/bent_bow.txt", "harwick/esthorpe/esthorpe_gathering_hall.txt", "harwick/esthorpe/archery_lodge.txt"],
+    files: ["harwick/esthorpe/bent_bow.txt", "harwick/esthorpe/esthorpe_gathering_hall.txt", "harwick/esthorpe/esthorpe_market.txt", "harwick/esthorpe/archery_lodge.txt"],
     services: {
       board: { name: "Notice Board", seen: "eth_hall_seen", steps: [S("eth_menu", "eth_gh", "harwick/esthorpe/esthorpe.txt"), S("eth_gh_front", "eth_gh_board", "harwick/esthorpe/esthorpe_gathering_hall.txt")], done: "You are at the Notice Board." },
       inn: { name: "The Bent Bow", seen: "eth_bb_seen", steps: [S("eth_menu", "eth_bb", "harwick/esthorpe/esthorpe.txt")], done: "You are at the Bent Bow." },

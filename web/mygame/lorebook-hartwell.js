@@ -112,7 +112,7 @@
         }
         return out;
       },
-      see: ["western_vale", "broadmead", "palmcote", "bram_tallow", "sigrin_copperpot"]
+      see: ["western_vale", "broadmead", "palmcote", "esthorpe", "bram_tallow", "sigrin_copperpot"]
     },
 
     {
@@ -235,7 +235,7 @@
         }
         return out;
       },
-      see: ["oxworth", "sigrin_copperpot"]
+      see: ["oxworth", "esthorpe", "sigrin_copperpot"]
     },
 
     {

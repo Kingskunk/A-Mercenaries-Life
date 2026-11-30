@@ -74,7 +74,7 @@
 *line_break
 *if (cr_origin = "lg")
   [i]Patron: Langston Hall, under the mayor's counterseal. Work: courier, carrying ${cpl_item} to ${cpl_who}, ${cpl_look}, at ${cpl_place} in ${cpl_to}. Pay: ${cpl_pay}, paid on delivery. Term: ${cpl_term} days from signing. Open to: a House Gault page, Listed or above. Apply: this frame.[/i]
-*elseif (((((cr_origin = "nv") or (cr_origin = "bm")) or (cr_origin = "fm")) or (cr_origin = "rn2")) or (cr_origin = "pc"))
+*elseif ((((((cr_origin = "nv") or (cr_origin = "bm")) or (cr_origin = "fm")) or (cr_origin = "rn2")) or (cr_origin = "pc")) or (cr_origin = "es"))
   [i]Patron: the Village Head's Hall, under the village head's countersign. Work: courier, carrying ${cpl_item} to ${cpl_who}, ${cpl_look}, at ${cpl_place} in ${cpl_to}. Pay: ${cpl_pay}, paid on delivery. Term: ${cpl_term} days from signing. Credit: a House Gault page, as every third delivery. Apply: this frame.[/i]
 *else
   [i]Work: courier, carrying ${cpl_item} to ${cpl_who}, ${cpl_look}, at ${cpl_place} in ${cpl_to}. Pay: ${cpl_pay}, paid on delivery. Term: ${cpl_term} days from signing. Apply: this frame.[/i]
@@ -161,7 +161,7 @@ You reach for the posting and stop. Three parcels is what the satchel and the Ha
 [b]◈ THE COURIER POSTING[/b]
 *line_break
 *script stats.cr_need_text = window.Insignia.needText(stats.cr_gov);
-*if (((((cr_origin = "nv") or (cr_origin = "bm")) or (cr_origin = "fm")) or (cr_origin = "rn2")) or (cr_origin = "pc"))
+*if ((((((cr_origin = "nv") or (cr_origin = "bm")) or (cr_origin = "fm")) or (cr_origin = "rn2")) or (cr_origin = "pc")) or (cr_origin = "es"))
   *set cr_need_text "You reach for the posting. The village head's countersign at its foot marks House Gault's work, and it goes to a bearer of a House Gault page. The clerks at Langston Hall's counters open one on a Contractor's Insignia, or sell you the Insignia with the page already on it."
 ${cr_need_text}
 *return
@@ -215,6 +215,8 @@ ${cr_need_text}
   *goto_scene hartwell/palmcote/palmcote_gathering_hall pc_gh_front
 *if (cr_origin = "ml")
   *goto_scene hartwell/millstow/millstow_gathering_hall ml_gh_front
+*if (cr_origin = "es")
+  *goto_scene harwick/esthorpe/esthorpe_gathering_hall eth_gh_front
 *if (cr_origin = "ht")
   *goto_scene hartwell/hartwell/hartwell_hall ht_hall_front
 *goto_scene port_valen/port_valen_civic_heights pv_ch_records_inside
