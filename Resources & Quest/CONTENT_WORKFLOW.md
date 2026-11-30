@@ -122,7 +122,7 @@ No fitting picture or icon: stop and ask the designer. Never reuse an item or ac
 
 **Background scenery & ambience workflow:**
 1. **Check the picture before writing prose.** Open the backdrop image in `Wallpaper/` for any shared or dedicated key so the scene's fixtures (stair vs. ladder, private room vs. shared loft, shutters, tables) match what the player sees.
-2. **Making a new backdrop.** Follow `Resources & Quest/BACKDROP_ART_WORKFLOW.md` (first-person POV camera, muted palette, dry packed-earth ground with no tyre tracks, candidate review, and saving to `Wallpaper/`).
+2. **Making a new backdrop.** Follow `Resources & Quest/BACKDROP_ART_WORKFLOW.md` (first-person POV camera, muted palette, dry packed-earth ground with no tyre tracks, candidate review, and saving to `Wallpaper/`). To generate the pictures, use the `gen-image.ps1` tool in its section 3.1. The tool runs ChatGPT in the designer's Chrome, makes a day picture and its matching night edit in one chat, and saves both to `Wallpaper/`.
 3. **Register scenery and sound.** Add the key to `web/mygame/scenery-data.js` and `web/mygame/scenery.js` (and `scenery_subplace` rules if the scene has multiple rooms), hook up or verify its sound in `web/mygame/ambience.js` (`ALIAS`), and tell the user which ambience sound is used.
 
 **Which lorebook entries to make** (designer, 2026-11-29; it keeps the lorebook free of entries nobody needs):

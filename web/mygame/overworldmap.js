@@ -62,7 +62,12 @@
   }
   function travelPlan(from, to) {
     var s = statsNow(), now = num(s.clock_hour) * 60 + num(s.clock_minute);
-    return OW.travelPlan(from, to, now, nightLight(s), String(s.weather_visibility) === "poor", truthy(s.has_horse));
+    var leading = String(s.sts_stage) === "ready" && truthy(s.sts_beast);
+    var mounted = truthy(s.has_horse) && !leading;
+    var bonded = mounted && num(s.horse_bond) >= 6 && !truthy(s.horse_loose_shoe);
+    var plan = OW.travelPlan(from, to, now, nightLight(s), String(s.weather_visibility) === "poor", mounted, bonded);
+    plan.leadingStock = leading;
+    return plan;
   }
   // Counts active/ready radiant contracts pointing to tile `id`, for the map-node pin and remote-tile card line.
   function tileContractCount(s, id) {
@@ -448,7 +453,8 @@
       var r = OW.route(here, show);
       if (r.ok) {
         var plan = travelPlan(here, show);
-        html += "<div class=\"ow-card-line\"><b>" + r.miles + " miles</b>, " + esc(OW.duration(plan.minutes)) + " total" + (plan.mounted ? ", riding" : "") + ".</div>";
+        var modeNote = plan.mounted ? (plan.bondedMount ? ", riding (trusted stride)" : ", riding") : (plan.leadingStock ? ", leading stock (walking pace)" : "");
+        html += "<div class=\"ow-card-line\"><b>" + r.miles + " miles</b>, " + esc(OW.duration(plan.minutes)) + " total" + modeNote + ".</div>";
         // ground that is not road, by terrain: how far it runs and how much slower it is (a mile of it takes this many road miles' time)
         var rough = {};
         r.legs.forEach(function (l) { if (l.terrain && l.terrain !== "road") rough[l.terrain] = (rough[l.terrain] || 0) + l.miles; });

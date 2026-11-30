@@ -1,0 +1,2153 @@
+### What Makes Esthorpe Feel Woven Into the Whole World (Not Bolted On)
+
+Beyond dropping the 5 scene files in, these **7 wiring points** make Esthorpe behave like a native part of the Vale:
+1. **Weather Zone & Couriers (`overworld-data.js`, `overworld.txt`, `notice_board.txt`, `hall_courier.txt`):** Registering `esthorpe: "vale"` in `DISTRICT_ZONE` keeps Esthorpe's weather synced with Oxworth/Hartwell instead of snapping back to Port Valen's coast. Adding `es` to `COURIER_TILES` puts Esthorpe on every Vale notice board's courier routes—and turns Hugh Carver's notice rack into a live source of courier, road, and strayed-stock jobs.
+2. **Dynamic World Economy & Bow Shop (`gear_catalog.json`, `market_defs.json`, `trade.js`, `48_market.txt`):** Wiring `eth_market` pulls Esthorpe's eggs and poultry into `world.js` and the Trade Book rumor network. Wiring `eth_lodge` as a specialist merchant stocking **Hunting Bow, Shortbow, and Longbow** means your future elemental arrows will appear on Orla's counter automatically just by adding `"eth_lodge"` in `gear_catalog.json`.
+3. **Town Card Sidebar (`gen_city_settlements.js`):** Lets players press `T` anywhere inside Esthorpe to jump directly to the Notice Board, The Bent Bow, or the road out.
+4. **Daily/Site Hooks (`calendar.txt`, `crafting.txt`, `character_progression.txt`):** Resets `bow_dice_bankroll` daily alongside `sail_dice_bankroll` / `branch_dice_bankroll`, and registers `"bent_bow"` for inn-room training and cooking checks.
+5. **Cross-Region Lorebook (`lorebook-harwick.js` + `lorebook-hartwell.js`):** Starts Harwick's lorebook file (Esthorpe, Hugh Carver, Petra Larkin, Orla Finch) with progressive disclosure—including recording your Seasonal Archery Tourney wins—and cross-links Oxworth & Bram Tallow's entries to Esthorpe (echoing Bram's retired predecessor).
+6. **Name Reservation (`names-data.js`):** Adds `Hugh Carver`, `Petra Larkin`, and `Orla Finch` to `RESERVED` so random generated NPCs never collide with them.
+7. **Backdrops & Sound (`scenery.js`, `ambience.js`):** Maps Esthorpe's places to your village/inn/hall/stable backdrops and audio beds until custom Esthorpe wallpapers are added.
+
+---
+
+### Single Copy-Paste Implementation Bundle (`ESTHORPE_IMPLEMENTATION_BUNDLE.txt`)
+
+Save the block below as a single `.txt` file (e.g., `ESTHORPE_IMPLEMENTATION_BUNDLE.txt`) and hand it to Gemini Neon in your IDE:
+
+```text
+================================================================================
+ESTHORPE SETTLEMENT IMPLEMENTATION BUNDLE — A MERCENARY'S PATH
+================================================================================
+INSTRUCTIONS FOR IDE AGENT:
+1. Create the 6 new files below verbatim (5 ChoiceScript scenes + 1 Lorebook JS + 1 startup_parts file; adjust the startup_parts number if 65_ is already taken).
+2. Apply the targeted patches in Section B to integrate Esthorpe into the overworld, notice boards, dynamic markets, Town Card sidebar, daily dice reset, inn cooking/training registries, scenery/ambience, reserved names, Lorebook loader, and compile.js.
+   - IMPORTANT: Inspect each target file before editing to match exact surrounding structure, formatting, and conventions in the live repo (especially tools/gear_catalog.json, tools/market_defs.json, tools/gen_city_settlements.js, crafting.txt, character_progression.txt, notice_board.txt, hall_courier.txt, scenery.js, ambience.js, compile.js).
+   - Do NOT add fire_arrow or ice_arrow to eth_lodge yet (bows only for now: hunting_bow, longshade_shortbow, longbow).
+3. Run the generator, linter, and verification commands in Section C and fix any issues until quicktest, linters, and compile pass cleanly.
+
+================================================================================
+SECTION A — NEW FILES TO CREATE
+================================================================================
+
+--- FILE 1: web/mygame/scenes/startup_parts/65_esthorpe.txt ---
+(Note: Adjust numeric prefix if 65_ is already used in startup_parts/.)
+
+*comment Esthorpe's hub (harwick/esthorpe/esthorpe.txt): eth_seen is true after the first visit, eth_arrival_seen after the first walk in from overworld tile es.
+*create eth_seen false
+*create eth_arrival_seen false
+*comment Esthorpe Market (harwick/esthorpe/esthorpe_market.txt): hours flags and first-visit flag.
+*create eth_ok_market false
+*create eth_market_closed_reason ""
+*create eth_market_seen false
+*comment The Gathering Hall (harwick/esthorpe/esthorpe_gathering_hall.txt): hours, Hugh Carver's intro, talk flags.
+*create eth_ok_hall false
+*create eth_hall_closed_reason ""
+*create eth_hall_seen false
+*create met_es_head false
+*create eth_gh_gave_name false
+*create eth_gh_asked_village false
+*create eth_gh_asked_service false
+*create eth_gh_asked_post false
+*comment The Bent Bow (harwick/esthorpe/bent_bow.txt): first-visit flag, room rate/timer, Petra Larkin intro & talk topics, post-tourney free meal, dice bankroll.
+*create eth_bb_seen false
+*create eth_bb_rate_copper 2
+*create eth_bb_bunk_until 0
+*create eth_bb_bunk_active false
+*create eth_bb_free_meal false
+*create met_petra false
+*create eth_bb_gave_name false
+*create eth_bb_asked_village false
+*create eth_bb_asked_self false
+*create eth_bb_asked_cudgel false
+*create bow_dice_bankroll 40
+*comment The Archery Lodge (harwick/esthorpe/archery_lodge.txt): hours, Orla Finch intro, talk flags, and Seasonal Archery Tourney state.
+*create eth_ok_lodge false
+*create eth_lodge_closed_reason ""
+*create eth_lodge_seen false
+*create met_orla false
+*create eth_lg_gave_name false
+*create eth_lg_asked_lodge false
+*create eth_lg_asked_self false
+*create eth_lg_asked_craft false
+*create eth_tourney_last_season 0
+*create eth_tourney_entered_season 0
+*create eth_tourney_paid_season 0
+*create eth_tourney_wins 0
+*create eth_tourney_best_score 0
+*create eth_tourney_champ_name ""
+*create eth_tourney_champ_season ""
+*create eth_tourney_using_lodge_bow false
+*create eth_tourney_bow_name ""
+*create eth_tourney_longbow false
+*create eth_tourney_rival_name ""
+*create eth_tourney_rival_origin ""
+*create eth_tourney_rival_score 0
+*create eth_tourney_wind_read false
+*create eth_tourney_rattled false
+*create eth_t_r1_hit false
+*create eth_t_r2_hit false
+*create eth_t_r3_hit false
+*create eth_tourney_score 0
+
+--- FILE 2: web/mygame/scenes/harwick/esthorpe/esthorpe.txt ---
+
+*comment ====================================================================================
+*comment ESTHORPE: a small farming and archery hamlet on open grassland under the Viscounty of Harwick (overworld tile "es").
+*comment Wired stops:
+*comment   - esthorpe_gathering_hall.txt (The Gathering Hall + notice board; village head Hugh Carver)
+*comment   - bent_bow.txt (The Bent Bow inn; innkeeper Petra Larkin)
+*comment   - esthorpe_market.txt (Esthorpe Market; trade hub eth_market)
+*comment   - archery_lodge.txt (The Archery Lodge + target banks + seasonal tourney; bowyer Orla Finch; shop eth_lodge)
+*comment Backdrop: esthorpe (scenery.js SCENE_PLACES); ambience: "village" (ambience.js ALIAS).
+*comment ====================================================================================
+
+*label esthorpe
+*gosub eth_enter
+*gosub eth_header
+*gosub eth_layers
+*goto eth_menu
+
+*comment Shared setup so a direct visit and a later return land in the same state. eth_first_hub is true only on the first visit.
+*label eth_enter
+*temp eth_first_hub false
+*if (not(eth_seen))
+  *set eth_first_hub true
+*set current_district "esthorpe"
+*set scenery_subplace ""
+*set eth_seen true
+*gosub_scene calendar update_hub_condition
+*gosub eth_hours
+*gosub eth_hall_hours
+*gosub eth_lodge_hours
+*return
+
+*comment Archery Lodge hours: Morning through Dusk, shut at night, on the rest day and while dangerous weather has emptied the green.
+*label eth_lodge_hours
+*set eth_ok_lodge false
+*set eth_lodge_closed_reason "shuttered for the night"
+*if (day_of_week = "Hallowday")
+  *set eth_lodge_closed_reason "closed for the rest day"
+  *return
+*if (street_life = "empty")
+  *set eth_lodge_closed_reason "bolted against the weather"
+  *return
+*if ((((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")) or (time_period = "Dusk"))
+  *set eth_ok_lodge true
+  *set eth_lodge_closed_reason ""
+*return
+
+*comment Gathering Hall hours: Morning through Afternoon, shut at dusk, at night, on the rest day and while dangerous weather has emptied the green.
+*label eth_hall_hours
+*set eth_ok_hall false
+*set eth_hall_closed_reason "barred for the night"
+*if (day_of_week = "Hallowday")
+  *set eth_hall_closed_reason "shut for the rest day"
+  *return
+*if (street_life = "empty")
+  *set eth_hall_closed_reason "bolted against the weather"
+  *return
+*if (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))
+  *set eth_ok_hall true
+  *set eth_hall_closed_reason ""
+*elseif (time_period = "Dusk")
+  *set eth_hall_closed_reason "closed for the evening"
+*return
+
+*comment Esthorpe Market hours: Morning through Dusk, shut at night, on the rest day and while dangerous weather has emptied the green.
+*label eth_hours
+*set eth_ok_market false
+*set eth_market_closed_reason "cleared and sheeted for the night"
+*if (day_of_week = "Hallowday")
+  *set eth_market_closed_reason "closed for the rest day"
+  *return
+*if (street_life = "empty")
+  *set eth_market_closed_reason "empty in the weather"
+  *return
+*if ((((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")) or (time_period = "Dusk"))
+  *set eth_ok_market true
+  *set eth_market_closed_reason ""
+*return
+
+*comment The overworld's Esthorpe tile (es) enters here. The last stretch of road costs five minutes once per arrival.
+*label eth_arrive
+*set minutes_to_pass 5
+*set time_advance_call_id "eth_arrive_1"
+*gosub eth_walk_time
+*temp eth_first_arrival false
+*if (not(eth_arrival_seen))
+  *set eth_first_arrival true
+*set eth_arrival_seen true
+*gosub eth_enter
+*gosub eth_header
+*if (eth_first_arrival)
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    The downs road flattens across dark grass toward a low scatter of lit windows. Shadows of hedged paddocks and timber coops flank the verge, and the southern hills form a faint black line against the sky behind them.
+  *elseif (time_period = "Dusk")
+    The road runs across wide grassland as evening settles, passing hedged paddocks and fenced hen-runs into a small cluster of plain roofs with the southern hills darkening in the distance.
+  *else
+    The road runs straight across open grassland between hedged paddocks and fenced yards where hens scratch in the turf. Ahead sits a small cluster of stone roofs around an open green, with a grey line of hills rising several miles to the south.
+*else
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    You follow the quiet downs road past the dark paddocks toward Esthorpe's windows.
+  *elseif (time_period = "Dusk")
+    You come into Esthorpe as evening settles across the open grass.
+  *else
+    You follow the road past the hedged paddocks into Esthorpe.
+*gosub eth_layers
+*goto eth_menu
+
+*label eth_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label eth_header
+[b]◈ ESTHORPE[/b]
+*line_break
+*return
+
+*label eth_layers
+*gosub eth_place
+*gosub eth_sky
+*gosub eth_street
+*return
+
+*comment Places return here without repeating the full village description.
+*label eth_return
+*gosub eth_enter
+*gosub eth_header
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  You step back out onto the quiet green under the open downs sky.
+*elseif (time_period = "Dusk")
+  You step back out beside the green as evening settles over the grass.
+*else
+  You come back out onto Esthorpe's open green.
+*goto eth_menu
+
+*label eth_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. The roofed stone well on the green gives fresh water at hand.
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  *if (eth_ok_hall)
+    # [b]The Gathering Hall[/b]: @{(met_es_head) Hugh Carver's|the village head's} hall and the notice board. [~5 min]
+      *goto_scene harwick/esthorpe/esthorpe_gathering_hall eth_gh
+  *else
+    # [b]The Gathering Hall[/b] (${eth_hall_closed_reason}).
+      *goto_scene harwick/esthorpe/esthorpe_gathering_hall eth_gh_closed
+  # [b]The Bent Bow[/b]: meals, a room upstairs, and a word with the innkeeper. [~5 min]
+    *goto_scene harwick/esthorpe/bent_bow eth_bb
+  *if (eth_ok_market)
+    # [b]Esthorpe Market[/b]: canvas-awning stalls and the beam-scale beside the green. [~5 min]
+      *goto_scene harwick/esthorpe/esthorpe_market eth_market
+  *else
+    # [b]Esthorpe Market[/b] (${eth_market_closed_reason}).
+      *goto_scene harwick/esthorpe/esthorpe_market eth_market_closed
+  *if (eth_ok_lodge)
+    # [b]The Archery Lodge[/b]: the target banks and @{(met_orla) Orla Finch's|the bowyer's} bench. [~5 min]
+      *goto_scene harwick/esthorpe/archery_lodge eth_lg
+  *else
+    # [b]The Archery Lodge[/b] (${eth_lodge_closed_reason}).
+      *goto_scene harwick/esthorpe/archery_lodge eth_lg_closed
+  # [b]The road out of the hamlet[/b]: leave Esthorpe.
+    *set ow_pos "es"
+    *goto_scene overworld/overworld ow_here
+  *comment GEN:BEGIN place_steps eth_menu:eth_gh eth_menu:eth_bb eth_menu:ow_here -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  *if (eth_ok_hall)
+    # ⇥ [pvgo:eth_menu:eth_gh]
+      *goto_scene harwick/esthorpe/esthorpe_gathering_hall eth_gh
+  # ⇥ [pvgo:eth_menu:eth_bb]
+    *goto_scene harwick/esthorpe/bent_bow eth_bb
+  # ⇥ [pvgo:eth_menu:ow_here]
+    *set ow_pos "es"
+    *goto_scene overworld/overworld ow_here
+  *comment GEN:END place_steps eth_menu:eth_gh eth_menu:eth_bb eth_menu:ow_here
+
+*comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once. Nothing here changes with the season or the hour.
+*label eth_place
+*if (eth_first_hub)
+  Esthorpe sits low on open grassland where the downs road bends between Harwick and Oxworth, with no wall around it and the grey line of the southern hills visible past the paddocks. Plain cottages of fieldstone and dark timber ring a broad grass green around a roofed stone well. Behind low stone walls sit fenced hen-runs, wicker poultry coops, and timber roosts packed with laying birds and grey geese.
+
+  Along the west side of the green stands a wide timber-and-plaster gathering hall. Across from the well sits a low stone inn hung with a carved wooden bow bent into an arch, and beside the road bend stand rough market trestles and a hanging beam-scale. On the open northern edge of the green rises a long timber lodge facing a line of grass-mounded earth banks fitted with round straw targets. The air smells of damp grass, woodsmoke, chicken mash, and shaved ash wood.
+*else
+  Esthorpe rings its open grass green and roofed stone well on the flat downs: plain fieldstone cottages, fenced hen-runs and goose yards, the gathering hall, the inn with its bent-bow sign, the market trestles by the road, and the long timber lodge overlooking its grass-mounded target banks.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state. No people here.
+*label eth_sky
+*temp eth_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set eth_dark true
+*if (weather = "Rain")
+  Rain sweeps slantwise across the open grass, drips steadily from the low eaves, and darkens the straw targets along the banks.
+*elseif (weather = "Storm")
+  Gale wind flattens the grass across the green and whips rain hard against the stone cottages and timber shutters. The road ruts run like ditches, and the southern hills disappear behind grey sheets of water.
+*elseif (weather = "Fog")
+  Thick mist settles across the flat downs, hiding the distant hills and leaving only the nearest cottages, coops, and earth target banks visible in pale grey.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow coats the shingled roofs, the coop frames, and the tops of the earth target banks, while the open grassland stretches pale and still toward the hills.
+*elseif (weather = "Blizzard")
+  Driven snow sweeps unchecked across the flat downs, piling against the garden walls and blotting out the target banks and the distant road behind a wall of white.
+*elseif (weather = "Clear")
+  *if (eth_dark)
+    A wide canopy of stars stretches clear above the open grass, throwing pale light over the low stone walls and the dark shapes of the target banks.
+  *elseif (time_period = "Dusk")
+    The low sun lays long copper light across the green and throws stretched shadows from the cottages and target banks over the turf.
+  *else
+    Wide, bright daylight pours across the open downs, warming the pale fieldstone and showing the southern hills sharp on the horizon.
+*else
+  *if (eth_dark)
+    Heavy cloud hides the stars, leaving the open green pitch dark except for warm light spilling from a few shuttered cottage windows.
+  *else
+    Flat grey cloud sits wide over the downs, muting the green grass and turning the distant hills a dull slate.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Water stands in the wheel ruts by the road bend, and the turf around the well and target banks feels heavy and sodden underfoot.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Dampness lingers on the grass and darkens the packed earth around the paddock gates from recent rain.
+*return
+
+*comment ── LAYER 3: STREET ── Current hamlet activity. Daytime work follows the season; the rotating vignette follows the clock.
+*label eth_street
+*temp eth_vignette (((campaign_day * 24) + clock_hour) modulo 6) + 1
+*temp eth_night false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set eth_night true
+*if ((street_life = "empty") and (not(eth_night)))
+  The green stands empty. Poultry coops are weighted with canvas, shutters are hooked tight, and not a single figure crosses the open grass.
+  *return
+*if (eth_night)
+  *if (eth_vignette = 1)
+    A shuttered lantern moves past the hen-runs as someone checks a coop latch, then disappears indoors.
+  *elseif (eth_vignette = 2)
+    A flock of geese honks softly behind a stone wall before settling back into quiet.
+  *elseif (eth_vignette = 3)
+    Low voices and the scrape of a bench carry faintly from the inn before the door thuds shut.
+  *elseif (eth_vignette = 4)
+    A farm dog barks twice toward the southern road, answered only by wind moving through the grass.
+  *elseif (eth_vignette = 5)
+    Woodsmoke drifts low across the green from banked hearths while the target banks sit dark and silent.
+  *else
+    A loose shutter taps once against stone in a passing gust, and the hamlet settles back into stillness.
+  *return
+*if (time_period = "Dusk")
+  Villagers latch the poultry coops against night foxes, pull stray arrows from the straw targets, and latch their shutters as lamps brighten behind the panes.
+  *return
+*if (day_of_week = "Hallowday")
+  The market trestles stand bare and the straw targets sit untouched along the banks. Villagers in clean wool gather on stone walls and porch benches around the well, talking unhurriedly while children toss scraps to the geese.
+  *return
+*if (day_of_week = "Marketday")
+  Extra carts wait along the road bend while carters from Harwick and Oxworth load wicker poultry crates and straw-packed egg baskets, trading news beside the beam-scale.
+  *return
+*if (current_season = "Spring")
+  Fresh mud lines the paddock gates, newly hatched chicks cheep loud in the sunlit runs, and pale green grass pushes up thick around the target banks.
+*elseif (current_season = "Summer")
+  Warm air carries the dry scent of trampled grass and dust off the downs road, and cottage doors stay propped wide to catch the breeze.
+*elseif (current_season = "Autumn")
+  Brisk wind blows off the southern hills across yellowing grass while villagers stack firewood beside their walls and pack crates of dressed fowl for the road.
+*else
+  Thin chimney smoke rises straight into the cold air, frost dusts the paddock rails, and villagers move briskly between the coops and doors in heavy wool.
+*if (eth_vignette = 1)
+  Two villagers walk across the green carrying a wicker poultry crate slung between them on a stout pole.
+*elseif (eth_vignette = 2)
+  A pair of young archers stand near the northern banks, testing bowstrings and watching the grass bend in the breeze.
+*elseif (eth_vignette = 3)
+  A heavy limestone cart groans north past the road bend from the direction of Dennholt, its driver raising two fingers to a neighbor by the well.
+*elseif (eth_vignette = 4)
+  A woman steps out of a paddock gate with a basket of brown eggs tucked over one arm and a handful of grey goose feathers in the other.
+*elseif (eth_vignette = 5)
+  A rider in a dust-streaked wool cloak trots west out of the hamlet toward the Harwick road, an unstrung bow strapped beside his saddlebag.
+*else
+  A boy crouches beside the stone well with a pocketknife, trimming rough bark off a straight ash stick while geese wander past his boots.
+*return
+
+--- FILE 3: web/mygame/scenes/harwick/esthorpe/esthorpe_gathering_hall.txt ---
+
+*comment ====================================================================================
+*comment THE GATHERING HALL (Esthorpe): a wide timber-and-plaster hall on the west side of the green where Hugh Carver handles village business, maintains Esthorpe's Muster Roll, and tends the notice rack.
+*comment Open Morning through Afternoon; shut at dusk, at night, in dangerous weather, and on the rest day (hours helper: esthorpe.txt eth_hall_hours).
+*comment NPC: Hugh Carver (human man, early 60s, spare, straight-backed, sun-lined face, cropped iron-grey hair, pale scar across his left bow-thumb, mended dark-green wool vest over coarse linen, brass Reyner service clasp pinned at his collar). Measured, proud without boasting, stickler for proper form and clear names. Introduces himself on first contact (met_es_head).
+*comment Backdrop: generic_village_gathering_hall (scenery.js SCENE_PLACES); ambience: "lodgings" (ambience.js ALIAS).
+*comment ====================================================================================
+
+*label eth_gh
+*set minutes_to_pass 5
+*set time_advance_call_id "eth_gh_walk_1"
+*gosub_scene harwick/esthorpe/esthorpe eth_walk_time
+*gosub_scene harwick/esthorpe/esthorpe eth_hall_hours
+*if (not(eth_ok_hall))
+  *goto eth_gh_closed
+*goto eth_gh_front
+
+*label eth_gh_front
+*gosub_scene harwick/esthorpe/esthorpe eth_hall_hours
+*if (not(eth_ok_hall))
+  *goto eth_gh_closed
+*temp gh_first false
+*if (not(eth_hall_seen))
+  *set gh_first true
+*set eth_hall_seen true
+*temp gh_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+*temp gh_show false
+*if (((not(eth_gh_asked_village)) or (not(eth_gh_asked_service))) or (not(eth_gh_asked_post)))
+  *set gh_show true
+
+[b]◈ THE GATHERING HALL[/b]
+*line_break
+*gosub eth_gh_layers
+
+*comment Open-world free time: the sidebar's Wait and Rest work on this page.
+*set wait_ok_page page_id
+*choice
+  *if (gh_show)
+    # Step up to the trestle table and speak with @{(met_es_head) Hugh Carver|the village head}.
+      *goto eth_gh_talk
+  # Look over the notice rack on the back wall. [~5 min]
+    *goto eth_gh_board
+  # Step back out onto Esthorpe's green.
+    *goto_scene harwick/esthorpe/esthorpe eth_return
+  *comment GEN:BEGIN place_steps eth_gh_front:eth_gh_board home:esthorpe -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  # ⇥ [pvgo:eth_gh_front:eth_gh_board]
+    *goto eth_gh_board
+  # ⇥ [pvgo:home:esthorpe]
+    *goto_scene harwick/esthorpe/esthorpe eth_return
+  *comment GEN:END place_steps eth_gh_front:eth_gh_board home:esthorpe
+
+*label eth_gh_closed
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  The heavy timber doors of the Gathering Hall are barred for the night, and no lamplight shows behind the shutters facing the green.
+*elseif (street_life = "empty")
+  The Gathering Hall's shutters are latched tight against the downs weather, and the wide porch stands empty under the eaves.
+*elseif (day_of_week = "Hallowday")
+  The Gathering Hall's doors are fastened for the rest day, with a chalked slate hung from the iron ring: HALL CLOSED UNTIL MORNING.
+*else
+  A wooden bar drops behind the Gathering Hall doors as evening settles across the grass. A steady voice calls from inside: "Hall's closed for the evening. Come back in the morning."
+
+*goto_scene harwick/esthorpe/esthorpe eth_return
+
+*comment ── LAYERS ── Indoors: fixed geography once, muffled sky/ground layer, then daytime activity.
+*label eth_gh_layers
+*gosub eth_gh_place
+*gosub eth_gh_sky
+*gosub eth_gh_street
+*return
+
+*comment ── LAYER 1: PLACE ── Matches Generic_Village_Gathering_Hall_Day.png, plus Esthorpe's Muster Roll.
+*label eth_gh_place
+*if (gh_first)
+  A wide hall of timber and plaster sits along the west edge of the green behind a broad porch. Inside, thick oak posts rise to open rafters over wide floorboards, with a swept fieldstone hearth at the back left and a black iron stove piped through the roof on the right beneath a shelf holding three oil lanterns and folded wool blankets. Two heavy trestle tables run down the center of the floor, with long benches lined under the windows along the left wall. On the timber post behind the nearer table hangs a long sheet of yellowed parchment filled with neat rows of names, while a slatted wooden notice rack sits on the back right wall above stacked folding tables and a small brass bell hangs from a knotted rope near the door. The air smells of dry oak, iron ink, lamp oil, and woodsmoke.
+*else
+  The hall is much as you saw it: the two heavy trestle tables down the plank floor, the long window benches, the parchment roll of names pinned behind the front table, the hearth and iron stove, and the slatted notice rack on the back wall.
+*return
+
+*comment ── LAYER 2: SKY ──
+*label eth_gh_sky
+*if (weather = "Rain")
+  Rain ticks steadily on the roof shingles overhead and streaks the glass along the left windows.
+*elseif (weather = "Fog")
+  Pale mist presses against the left panes, muting the light across the floorboards.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Cold light through the windows catches a thin track of melted slush just inside the threshold.
+*elseif (weather = "Clear")
+  Clean daylight slants through the row of left windows and falls brightly across both trestle tables.
+*else
+  Flat grey daylight fills the left windows, leaving the stone hearth at the far corner in cool shadow.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Scraped mud from the green sits along the threshold plank.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Damp boot prints cross a few paces of floor from the doorway toward the nearer table.
+*return
+
+*comment ── LAYER 3: STREET ── Hugh Carver introduces himself on first contact.
+*label eth_gh_street
+*if (gh_first)
+  *set met_es_head true
+  A spare, straight-backed man in his early sixties sits behind the nearer trestle table, his sun-lined face framed by cropped iron-grey hair. He wears a mended dark-green wool vest over coarse linen, with a small brass clasp pinned neatly to his collar, and a pale scar pulls slightly across the joint of his left thumb where his hand rests flat on an open record book.
+
+  He sets his quill beside the inkpot and looks up with a measured, unhurried nod. "Hugh Carver, village head. Welcome to Esthorpe. If you're looking for road work or local errands, check the notice rack on the back wall. If you've got business with the hamlet, step up to the table."
+  *return
+*elseif (gh_vignette = 1)
+  Hugh Carver sits straight at the nearer trestle table, checking a column of household names with the blunt end of a goose quill.
+*elseif (gh_vignette = 2)
+  Hugh Carver stands by the back notice rack straightening a curled paper sheet on its wooden peg before returning to his seat.
+*elseif (gh_vignette = 3)
+  A poultry keeper in a dusted wool smock stands beside the trestle table settling a paddock boundary with Hugh Carver, then touches his brow and heads back out to the green.
+*else
+  Hugh Carver reads quietly through a folded road notice from Harwick by the light of the left windows, his scarred left thumb holding the paper flat.
+*return
+
+*comment ── TALKING WITH HUGH CARVER ── Dedicated talk menu; each one-time topic returns here.
+*label eth_gh_talk
+*if (not(eth_gh_gave_name))
+  *set eth_gh_gave_name true
+  You walk up to the nearer trestle table. "${name}," you say.
+
+  Hugh inclines his head once, taking the measure of you with quiet courtesy. "${name}. Good to have a name to a face. What can I tell you?"
+*else
+  You step up to the trestle table. Hugh sets his quill beside the inkpot and waits, hands resting on the board.
+*label eth_gh_talk_menu
+*if ((eth_gh_asked_village) and ((eth_gh_asked_service) and (eth_gh_asked_post)))
+  Hugh gives a steady nod and turns back to his papers.
+  *goto eth_gh_front
+*choice
+  *if (not(eth_gh_asked_village))
+    # "What can you tell me about Esthorpe?"
+      *set eth_gh_asked_village true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "eth_gh_talk_village"
+      *gosub_scene calendar advance_time
+      "What can you tell me about Esthorpe?" you ask.
+
+      "Small place, plain living," Hugh says, resting a palm on the timber. "We sit under Viscount Baldric Reyner out of Harwick, six miles west down the road. Six miles east takes you to Oxworth's cattle yards, six miles northeast brings you to Maple Turn on the way toward Azure Lake, and seven miles south the grass ends at Dennholt and its quarry."
+
+      He gestures toward the long parchment roll pinned behind him. "Our yards raise hens, eggs, and grey geese for Harwick and the southern garrison, and the wing feathers supply @{(met_orla) Orla Finch|the bowyer} over at the Archery Lodge. More than that, three generations of Esthorpe folk have marched as archers and scouts under the Reyner banner. That roll holds every family name. We answer when Harwick asks us by name, not like strangers dragged off a lane."
+
+      *goto eth_gh_talk_menu
+  *if (not(eth_gh_asked_service))
+    # "That brass clasp on your collar, did you march for Harwick?"
+      *set eth_gh_asked_service true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "eth_gh_talk_service"
+      *gosub_scene calendar advance_time
+      "That brass clasp on your collar," you say. "Did you march for Harwick?"
+
+      Hugh touches the dull brass piece briefly, his expression dry and unsentimental. "Twenty-two seasons as a bowman and ridge scout, first under the old Viscount and then under Baldric. Mostly wet watches, escorting freight wagons, and reading tracks along the northern ground. Not much glory in cold boots, though it teaches a man patience."
+
+      He lifts his left hand a fraction, showing the pale scar pulling across the thumb joint. "Frost morning on watch, a damp string snapped at full draw and tore the thumb half off the joint. Healed stiff enough I couldn't loose a war bow clean anymore. That was the end of the line for me."
+
+      *goto eth_gh_talk_menu
+  *if (not(eth_gh_asked_post))
+    # "How did a former scout end up behind the village table?"
+      *set eth_gh_asked_post true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "eth_gh_talk_post"
+      *gosub_scene calendar advance_time
+      "How did a former scout end up behind the village table?" you ask.
+
+      Hugh lets out a quiet breath that is almost a laugh. "By staying alive long enough to learn everyone's name. When my thumb gave out, the old village head was ready to lay down his pen. The households put me in this chair because I'd walked half these paddocks as a boy and marched beside their fathers."
+
+      "I'd still rather have open grass under my boots than ink on my knuckles," he adds plainly. "Still, somebody has to sit here and answer Harwick's muster clerks and passing Dennholt riders properly, so they treat Esthorpe's folk by their names instead of treating a small hamlet like spare hands."
+
+      *goto eth_gh_talk_menu
+  # Thank him and step back from the table.
+    "Thank you," you say, stepping back from the trestle table.
+
+    Hugh gives a crisp nod and reaches back for his goose quill.
+    *goto eth_gh_front
+
+*comment ── THE NOTICE BOARD ── Uses notice_board.txt nb_read with cr_origin "es" (overworld-data.js COURIER_TILES es).
+*label eth_gh_board
+*set minutes_to_pass 5
+*set time_advance_call_id "eth_gh_board_1"
+*gosub_scene harwick/esthorpe/esthorpe eth_walk_time
+[b]◈ THE GATHERING HALL: NOTICE BOARD[/b]
+*line_break
+On the back right wall, above the stacked folding tables, a slatted wooden notice rack holds sheets of paper pinned cleanly on wooden pegs: courier dispatches and road work out of Harwick alongside local hamlet errands. Across the room, Hugh Carver looks up from his record book. "Take whatever looks worth the walk," he says steadily. "Bring the slip back to me or the clerk named on it when it's done."
+*set cr_origin "es"
+*set cr_inline true
+*goto_scene port_valen/radiant/notice_board nb_read
+
+--- FILE 4: web/mygame/scenes/harwick/esthorpe/bent_bow.txt ---
+
+*comment ====================================================================================
+*comment THE BENT BOW (Esthorpe): the hamlet's low stone inn across from the green well, serving downs drovers, Harwick riders, scouts, and limestone carters off the Dennholt road.
+*comment Innkeeper: Petra Larkin (human woman, late 40s, sturdy build, ruddy cheeks, keen dark eyes, thick chestnut-and-grey hair braided tight under a clean kerchief, heavy linen apron, worn oak cudgel hooked neatly under the plank counter).
+*comment Always open (severe-weather shelter). Indoors: one muffled weather line only.
+*comment QoL: After buying broth or ale (eth_bb_after_meal), the player can immediately buy a room upstairs or climb straight up to an active room.
+*comment Backdrops: generic_village_inn (hall), generic_village_inn_room (upstairs room via village_inn_room), village_stable_yard (stable yard via esthorpe_bent_bow_yard).
+*comment Ambience: "tavern" (generic_village_inn), "village_room" (generic_village_inn_room), "village" (village_stable_yard) via ambience.js ALIAS.
+*comment ====================================================================================
+
+*label eth_bb
+*set minutes_to_pass 5
+*set time_advance_call_id "eth_bb_walk_1"
+*gosub_scene harwick/esthorpe/esthorpe eth_walk_time
+*goto eth_bb_hall
+
+*label eth_bb_hall
+*set scenery_subplace "village_inn_hall"
+*gosub_scene crafting cook_site_set "bent_bow"
+*temp bb_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
+*if (bb_now >= eth_bb_bunk_until)
+  *set eth_bb_bunk_active false
+*temp bb_first false
+*if (not(eth_bb_seen))
+  *set bb_first true
+*set eth_bb_seen true
+*temp bb_state "day"
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set bb_state "night"
+*elseif (time_period = "Morning")
+  *set bb_state "morning"
+*elseif (time_period = "Dusk")
+  *set bb_state "dusk"
+*temp bb_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+
+[b]◈ THE BENT BOW[/b]
+*line_break
+*gosub eth_bb_layers
+
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. The clay pitcher on the sideboard holds fresh water.
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  *if ((((gold * 100) + (silver * 10)) + copper) >= 2)
+    # [2 Copper Bits] Buy a bowl of roast chicken and barley broth. [~20 min]@{show_stat_hints  [+2 Temp HP, +1 CON for 4h]|}
+      *set tavern_item_cost_copper 2
+      *goto eth_bb_broth
+  *if ((((gold * 100) + (silver * 10)) + copper) >= 1)
+    # [1 Copper Bit] Buy a mug of downs barley ale. [~10 min]@{show_stat_hints  [+1 CHA for 4h]|}
+      *set tavern_item_cost_copper 1
+      *goto eth_bb_ale
+  *if (eth_bb_free_meal)
+    # [On the House] Take Petra's celebratory bowl of chicken broth and barley ale. [~20 min]
+      *set eth_bb_free_meal false
+      *set tavern_item_cost_copper 0
+      *goto eth_bb_broth
+  *if (((not(eth_bb_asked_village)) or (not(eth_bb_asked_self))) or (not(eth_bb_asked_cudgel)))
+    # Sit by the sideboard and talk with @{(met_petra) Petra|the innkeeper}.
+      *goto eth_bb_talk
+  *if (eth_bb_bunk_active)
+    # Climb the stair to your room.
+      *goto eth_bb_bunk
+  *elseif ((((gold * 100) + (silver * 10)) + copper) >= eth_bb_rate_copper)
+    # [${eth_bb_rate_copper} Copper Bits] Take a room upstairs for 24 hours.
+      *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+        *set currency_add_amount (0 - eth_bb_rate_copper)
+        *gosub_scene economy currency_add
+        *set currency_txn_locked true
+        *set locked_currency_txn_page_id page_id
+      *set eth_bb_bunk_active true
+      *set eth_bb_bunk_until (bb_now + 1440)
+      You set the coins on the sideboard. "A room upstairs, please."
+
+      @{(met_petra) Petra|The sturdy innkeeper} sweeps the copper into her apron pocket and slides an iron key across the plank. "Up the corner stair, first door on the left. Room's yours till this hour tomorrow."
+      *goto eth_bb_bunk
+  # Take a stool at the dice table.
+    *goto eth_bb_dice
+  # Step out to the stable yard.
+    *goto eth_bb_yard
+  # Step back out onto Esthorpe's green.
+    *goto_scene harwick/esthorpe/esthorpe eth_return
+  *comment GEN:BEGIN place_steps home:esthorpe -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  # ⇥ [pvgo:home:esthorpe]
+    *goto_scene harwick/esthorpe/esthorpe eth_return
+  *comment GEN:END place_steps home:esthorpe
+
+*comment ── LAYERS: the common room uses the same place, sky and activity contract as the hamlet.
+*label eth_bb_layers
+*gosub eth_bb_place
+*gosub eth_bb_sky
+*gosub eth_bb_street
+*return
+
+*comment ── LAYER 1: PLACE ── Permanent room geography and smell, matched to Generic_Village_Inn_Day.png.
+*label eth_bb_place
+*if (bb_first)
+  The Bent Bow opens into a broad, timbered common room floored in worn grey flagstones. On the left, a heavy stone fireplace holds a blackened iron cauldron suspended on a chain above the embers, with split firewood stacked neatly beside the jamb. Heavy plank tables and benches fill the center of the room, set with clay pitchers, wooden bowls, pewter mugs, and stubby tallow candles. Along the back wall, an open timber doorway leads toward the stable yard beside a scarred wooden sideboard holding clay jugs, a wicker bread basket, and a worn oak cudgel hooked neatly beneath the plank rim, with a narrow stair climbing in the corner to the rooms above. Leaded casements on the right hold small potted herbs on the sills beneath a hanging skillet. The room smells of roasted fowl, simmering barley broth, malt ale, and hearth smoke.
+*else
+  The Bent Bow's flagstone common room stretches from the wide stone fireplace and its hanging cauldron to the timber sideboard, the yard doorway, and the narrow corner stair, with heavy plank tables set between.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light reaching the room through the leaded casements. Indoors, so one muffled line.
+*label eth_bb_sky
+*if (weather_severity >= 3)
+  The yard door is bolted and the shutters drawn tight. Wind drives hard off the open downs, rattling the leaded panes against their frames.
+*elseif (weather = "Rain")
+  Rain ticks steadily against the leaded casements and drips past the open yard doorway.
+*elseif (weather = "Fog")
+  Pale mist presses against the leaded glass, and tallow candles burn warm along the plank tables.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow clings to the casement sills, and heat from the stone fireplace fills the whole room.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Night sits wide and dark beyond the leaded panes, leaving the hearth embers and table candles to light the flagstones.
+*elseif (time_period = "Dusk")
+  Low amber light slants through the casements and lays long bars across the flagstones and benches.
+*elseif (weather = "Clear")
+  Clean daylight pours through the leaded windows and across the stone floor from the open yard doorway.
+*else
+  Soft overcast light filters through the casements, leaving the hearth glow to warm the plaster walls.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Damp boot prints cross the flagstones from the door toward the hearth.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  A few wet tracks mark the flagstones just inside the threshold.
+*return
+
+*comment ── LAYER 3: STREET ── Petra Larkin and the room's company.
+*label eth_bb_street
+*if (bb_first)
+  *set met_petra true
+  A sturdy woman in her late forties stands beside the sideboard wiping a pewter mug, her ruddy face framed by thick chestnut-and-grey hair braided tight under a clean kerchief. Keen dark eyes take you in from boots to shoulders over a heavy linen apron dusted with flour, one hand resting comfortably near the worn oak cudgel hooked under the counter edge.
+
+  "Petra Larkin," she says with a brisk, warm nod. "Find yourself a bench. Roast chicken broth's hot in the pot and the barley ale's tapped cold."
+*else
+  Petra stands beside the sideboard checking the wicker bread basket and clay pitchers, glancing up with a brisk nod as you step inside.
+
+*if (street_life = "empty")
+  Road carters, drovers, and local hands crowd the benches near the stone fireplace, wet cloaks steaming while they wait out the weather.
+*elseif (bb_state = "morning")
+  Only a few early carters sit along the benches, sopping up warm broth with bread heels before hitching their teams for the Harwick road.
+*elseif (bb_state = "dusk")
+  Poultry hands and travelers smelling of grass and road dust drift in off the green, dropping onto the benches as candles are lit.
+*elseif (bb_state = "night")
+  A small cluster of locals and road travelers talk quietly beside the hearth, pewter mugs resting within easy reach.
+*elseif (bb_vignette = 1)
+  Two limestone carters off the Dennholt road share a pitcher of barley ale at the end of a plank table, trading dry remarks about wheel ruts.
+*elseif (bb_vignette = 2)
+  A drover from the eastern downs sits near the yard door mending a cracked leather strap across his knee while his broth cools.
+*elseif (bb_vignette = 3)
+  A pair of young local archers lean over the far bench comparing shaved ash shafts beside a saucer of beeswax.
+*else
+  An older retired cattleman from Oxworth sits on a low stool beside the fireplace, nursing a mug of barley ale and watching the room with quiet, practiced eyes.
+*return
+
+*label eth_bb_broth
+*set tavern_item_hp_heal 0
+*set tavern_item_temp_hp 2
+*set tavern_item_type "food"
+*set tavern_item_buff_name "Chicken and Barley Broth"
+*set tavern_item_buff_desc "+1 CON"
+*set tavern_item_buff_stat "con"
+*set tavern_item_buff_bonus 1
+*set tavern_item_buff_minutes 240
+*gosub_scene economy buy_tavern_item
+*set hours_to_pass 0
+*set minutes_to_pass 20
+*set time_advance_call_id "eth_bb_broth"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "exhaustion"
+  *goto_scene death death_screen
+@{(met_petra) Petra|The innkeeper} ladles hot broth thick with shredded roast chicken, soft barley, and wild leeks from the hanging cauldron into a wooden bowl and adds a crusty heel of bread. It is savory and rich, driving the chill of the downs breeze right out of your shoulders.
+
+[b][Hearty Meal Eaten: +2 Temporary HP | Chicken and Barley Broth (+1 CON for 4 Hours) | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+*goto eth_bb_after_meal
+
+*label eth_bb_ale
+*set tavern_item_hp_heal 0
+*set tavern_item_temp_hp 0
+*set tavern_item_type "drink"
+*set tavern_item_buff_name "Downs Barley Ale"
+*set tavern_item_buff_desc "+1 CHA"
+*set tavern_item_buff_stat "cha"
+*set tavern_item_buff_bonus 1
+*set tavern_item_buff_minutes 240
+*gosub_scene economy buy_tavern_item
+*set hours_to_pass 0
+*set minutes_to_pass 10
+*set time_advance_call_id "eth_bb_ale"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "exhaustion"
+  *goto_scene death death_screen
+@{(met_petra) Petra|The innkeeper} draws a cool pewter mug from the oak cask behind the sideboard. The barley ale is nutty, faintly bitter, and clean on the throat after a stretch on the open road.
+
+[b][Downs Barley Ale Drunk: +1 CHA for 4 Hours | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+*goto eth_bb_after_meal
+
+*label eth_bb_after_meal
+*temp bb_after_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
+*if (bb_after_now >= eth_bb_bunk_until)
+  *set eth_bb_bunk_active false
+*choice
+  # Order something else.
+    *goto eth_bb_hall
+  *if (eth_bb_free_meal)
+    # [On the House] Take Petra's celebratory bowl of chicken broth and barley ale. [~20 min]
+      *set eth_bb_free_meal false
+      *set tavern_item_cost_copper 0
+      *goto eth_bb_broth
+  *if (((not(eth_bb_asked_village)) or (not(eth_bb_asked_self))) or (not(eth_bb_asked_cudgel)))
+    # Sit by the sideboard and talk with @{(met_petra) Petra|the innkeeper}.
+      *goto eth_bb_talk
+  *if (eth_bb_bunk_active)
+    # Climb the stair to your room.
+      *goto eth_bb_bunk
+  *if ((not(eth_bb_bunk_active)) and ((((gold * 100) + (silver * 10)) + copper) >= eth_bb_rate_copper))
+    # [${eth_bb_rate_copper} Copper Bits] Take a room upstairs for 24 hours.
+      *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+        *set currency_add_amount (0 - eth_bb_rate_copper)
+        *gosub_scene economy currency_add
+        *set currency_txn_locked true
+        *set locked_currency_txn_page_id page_id
+      *set eth_bb_bunk_active true
+      *set eth_bb_bunk_until (bb_after_now + 1440)
+      You set the coins on the sideboard. "A room upstairs, please."
+
+      @{(met_petra) Petra|The sturdy innkeeper} sweeps the copper into her apron pocket and slides an iron key across the plank. "Up the corner stair, first door on the left. Room's yours till this hour tomorrow."
+      *goto eth_bb_bunk
+  # Take a stool at the dice table.
+    *goto eth_bb_dice
+  # Step out to the stable yard.
+    *goto eth_bb_yard
+  # Step back out onto Esthorpe's green.
+    *goto_scene harwick/esthorpe/esthorpe eth_return
+  *comment GEN:BEGIN place_steps home:esthorpe -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  # ⇥ [pvgo:home:esthorpe]
+    *goto_scene harwick/esthorpe/esthorpe eth_return
+  *comment GEN:END place_steps home:esthorpe
+
+*comment ── THE UPSTAIRS ROOM ── Plain hired room matching Generic_Village_Inn_Room_Day.png.
+*label eth_bb_bunk
+*set scenery_subplace "village_inn_room"
+*gosub_scene crafting cook_site_set "bent_bow"
+*temp bb_bunk_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
+*if (bb_bunk_now >= eth_bb_bunk_until)
+  *set eth_bb_bunk_active false
+*if (not(eth_bb_bunk_active))
+  *goto eth_bb_hall
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+
+[b]◈ YOUR ROOM: THE BENT BOW[/b]
+*line_break
+The upstairs chamber under the timbered ceiling is small and dry, with wide plank floorboards, a rope-strung wooden bed with a straw mattress and folded grey wool blanket, and an iron-bound chest at the foot. A wooden peg rail lines the plaster wall above the bed, and a low wash-table holds a clay jug, basin, and rough towel beside a three-legged stool. A single shuttered window looks out toward the open green.
+
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Night presses against the shuttered window, and the common room below has quieted to a low murmur.
+*elseif (time_period = "Dusk")
+  Low copper light slants through the open shutter, and voices drift faintly up through the floorboards.
+*else
+  Daylight slants through the open shutter across the floorboards, carrying the faint cluck of hens and wind moving over the green.
+
+*if (weather_severity >= 3)
+  Gusts off the open downs push hard against the roof beams overhead, rattling the wooden shutter against its iron catch.
+*elseif (weather = "Rain")
+  Rain patters on the roof shingles overhead and streaks the wooden sill.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Snow ticks steadily against the shutter, making the folded wool blanket welcome.
+
+*choice
+  # Train in your room. [~${training_hours} Hours]
+    *gosub_scene character_progression inn_room_training "bent_bow"
+    *page_break Back to your room…
+    *goto eth_bb_bunk
+  # Bar the door and sleep in the bed. [~8 Hours]
+    *goto eth_bb_sleep
+  # Wash at the basin. [~10 min]
+    *goto eth_bb_wash
+  # Go back down to the common room.
+    *goto eth_bb_hall
+  # Walk back out onto Esthorpe's green.
+    *goto_scene harwick/esthorpe/esthorpe eth_return
+  *comment GEN:BEGIN place_steps home:esthorpe -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  # ⇥ [pvgo:home:esthorpe]
+    *goto_scene harwick/esthorpe/esthorpe eth_return
+  *comment GEN:END place_steps home:esthorpe
+
+*label eth_bb_sleep
+*set hours_to_pass 8
+*set minutes_to_pass 0
+*set time_advance_call_id "eth_bb_sleep"
+*gosub_scene calendar advance_time
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*set sleep_location_id "esthorpe_bent_bow"
+*set sleep_is_shared false
+*set sleep_is_permanent_home false
+*set sleep_is_paid_inn true
+*set sleep_tier_name "none"
+*set sleep_tier_stat1 "none"
+*set sleep_tier_bonus1 0
+*set sleep_tier_stat2 "none"
+*set sleep_tier_bonus2 0
+*gosub_scene calendar resolve_sleep
+You drop the latch on the door, pull the wool blanket up, and settle onto the straw mattress. The murmur from the room below fades, and sleep takes you.
+*if ((time_period = "Morning") or (time_period = "Pre-Dawn"))
+  Footsteps on the stair wake you, followed by the smell of fresh bread and simmering broth rising from downstairs. You feel rested.
+*elseif (time_period = "Dusk")
+  You wake to the clink of pewter mugs below and fading light at the shutter. The road ache has lifted.
+*elseif (time_period = "Night")
+  You wake to a quiet house and the faint hush of downs wind over the shingles. Your fatigue has cleared.
+*else
+  Daylight slants across the wide floorboards when you wake, and the green outside is awake. Your mind is clear.
+*if (not(sleep_gear_note = ""))
+  *line_break
+  ${sleep_gear_note}
+The key stays yours until this hour tomorrow.
+*goto eth_bb_bunk
+
+*label eth_bb_wash
+*set hours_to_pass 0
+*set minutes_to_pass 10
+*set time_advance_call_id "eth_bb_wash"
+*gosub_scene calendar advance_time
+*set minutes_since_wash 0
+*set hygiene_stage "Clean"
+*gosub_scene calendar update_hub_condition
+You pour cold water from the clay jug into the basin and scrub the dust off your face, neck, and hands. The towel on the table is coarse but dry.
+*line_break
+[b][🧼 Washed Up: Hygiene Restored to Clean][/b]
+*goto eth_bb_bunk
+
+*comment ── TALKING WITH PETRA LARKIN ── Dedicated talk menu; each one-time topic returns here.
+*label eth_bb_talk
+*if (not(eth_bb_gave_name))
+  *set eth_bb_gave_name true
+  You pull up a stool near the sideboard. "${name}," you say.
+
+  Petra wipes her hands on her apron and leans an elbow on the plank. "${name}. Welcome to Esthorpe. What brings you across the grass?"
+*else
+  You take a stool beside the sideboard. Petra pauses from sorting pewter mugs and looks over with a brisk, warm gaze.
+*label eth_bb_talk_menu
+*if ((eth_bb_asked_village) and ((eth_bb_asked_self) and (eth_bb_asked_cudgel)))
+  Petra gives an easy nod and turns back to the cauldron over the embers.
+  *goto eth_bb_hall
+*choice
+  *if (not(eth_bb_asked_village))
+    # "What's life like out here on the downs?"
+      *set eth_bb_asked_village true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "eth_bb_talk_village"
+      *gosub_scene calendar advance_time
+      "What's life like out here on the downs?" you ask.
+
+      "Quiet enough most mornings that you can hear a hen cluck from one end of the green to the other," Petra says, gesturing toward the leaded panes. "Then the road wakes up. Cattle drovers come through from Oxworth, wool wagons roll west toward Harwick, and heavy limestone carts grind north off the Dennholt road. Even Oxworth's old retired village head moved down our lane a few years back for a quieter porch."
+
+      She nods toward the northern edge of the green. "When the weather holds from spring through autumn, the Archery Lodge draws visiting shooters from Harwick, Caldby, and Oxworth for the seasonal shoot. Those are the nights my ale barrel runs dry fastest."
+
+      *goto eth_bb_talk_menu
+  *if (not(eth_bb_asked_self))
+    # "How long have you been running The Bent Bow?"
+      *set eth_bb_asked_self true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "eth_bb_talk_self"
+      *gosub_scene calendar advance_time
+      "How long have you been running The Bent Bow?" you ask.
+
+      Petra's expression softens for a beat before settling back into steady practicality. "Twelve years this autumn, ${name}. Grew up right here in Esthorpe raising geese and laying hens. My husband rode scout under Viscount Reyner's banner."
+
+      "He didn't come home from a wet autumn watch up in the northern hills," she goes on evenly. "When Harwick sent his muster pay down, I put it together with my egg savings and bought this corner house. Drovers, scouts, and quarry carters all need a warm bowl and a dry roof before the downs wind cuts through their coats."
+
+      *goto eth_bb_talk_menu
+  *if (not(eth_bb_asked_cudgel))
+    # "That oak cudgel under your counter, do you get much trouble in here?"
+      *set eth_bb_asked_cudgel true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "eth_bb_talk_cudgel"
+      *gosub_scene calendar advance_time
+      "That oak cudgel under your counter," you say, nodding toward the hooked wood. "Do you get much trouble in here?"
+
+      Petra lets out a short, dry laugh and taps the scarred oak once with her knuckles. "Most nights it just gathers dust. Now and then, though, the benches fill up during a seasonal shoot, or Harwick levy men sit beside Dennholt quarry guards after two mugs of ale and start arguing over who owns the road and whose captain shoots straighter."
+
+      "I won't have steel pulled over my flagstones," she says briskly. "One hard rap of oak on the plank settles nine out of ten quarrels before a stool even tips. The tenth learns fast that an innkeeper has a longer reach than they thought."
+
+      *goto eth_bb_talk_menu
+  # Step back from the sideboard.
+    "Appreciate the talk," you say, pushing back your stool.
+
+    Petra raises a hand in farewell and returns to her mugs.
+    *goto eth_bb_hall
+
+*comment ── THE DICE TABLE ── Up only at night, when carters, drovers, and archers are off the road.
+*label eth_bb_dice
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  A few carters, drovers, and local hands have a game going at the far plank table, passing a scuffed wooden die-cup hand to hand over a chalked ring.
+*else
+  The far plank table stands bare. The carters and local hands who run the game are out on the road and paddocks at this hour.
+
+*label eth_bb_dice_menu
+*choice
+  *if ((((time_period = "Night") or (time_period = "Pre-Dawn")) and ((bow_dice_bankroll > 0) and ((((gold * 100) + (silver * 10)) + copper) >= 4))))
+    # Settle in for a round at the dice table. [DC 10]
+      *set wager_bankroll_var "bow_dice_bankroll"
+      *set wager_ante_copper 4
+      *set wager_win_copper 8
+      *set check_dc 10
+      *gosub_scene economy resolve_wager
+      *set hours_to_pass 0
+      *set minutes_to_pass 15
+      *set time_advance_call_id "eth_bb_dice"
+      *gosub_scene calendar advance_time
+      *gosub_scene calendar recalc_hp_from_neglect
+      *if (hp_current <= 0)
+        *set death_cause "exhaustion"
+        *goto_scene death death_screen
+      *if (check_success)
+        You trade the cup around the table for a quarter hour, reading the bounce of the bone dice until the throws fall cleanly your way. Copper slides across the plank to your hand.
+        [b][🎲 Dice Wager Won: +8 Copper Bits][/b]
+      *else
+        You hold your seat for a quarter hour, but the throws never break your way. The dice clatter short of the mark, and another player sweeps up the pot.
+      *goto eth_bb_dice_menu
+  # Go back to the common room.
+    *goto eth_bb_hall
+  *comment GEN:BEGIN place_steps home:esthorpe -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  # ⇥ [pvgo:home:esthorpe]
+    *goto eth_bb_hall
+  *comment GEN:END place_steps home:esthorpe
+
+*comment ── THE STABLE YARD ── Outdoors behind the inn, matching Village_Stable_Yard_Day.png.
+*label eth_bb_yard
+*set scenery_subplace "esthorpe_bent_bow_yard"
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+
+[b]◈ THE BENT BOW: STABLE YARD[/b]
+*line_break
+A packed-earth and cobbled yard lies behind the inn's drystone wall, with a long stone water trough and a timber hitching rail hung with iron rings in the middle. Covered timber stalls with hay and hanging bridles run along one side, while an open shed opposite shelters stacked firewood and an unhitched wooden cart. Hay, horse, and dry straw hang on the breeze.
+*if (weather_severity >= 3)
+  The horses stand pressed deep inside the stalls while wind drives harsh weather across the open yard.
+*elseif (weather = "Rain")
+  Rain patters over the cobbles around the stone trough and drips steadily from the stall eaves.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Slush gathers along the hitching rail and the stacked firewood under the shed roof.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  A single horn lantern hangs by the stable post, throwing a quiet ring of light across the trough and hitching rail.
+*choice
+  *if ((has_horse) or ((sts_stage = "ready") and (sts_beast)))
+    # Step down to the stalls to check on @{(has_horse) ${horse_name}|the recovered animal}.
+      *gosub_scene stable_yard st_stall_menu
+      *goto eth_bb_yard
+  # Go back inside.
+    *goto eth_bb_hall
+  # Step back out onto Esthorpe's green.
+    *goto_scene harwick/esthorpe/esthorpe eth_return
+  *comment GEN:BEGIN place_steps home:esthorpe -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  # ⇥ [pvgo:home:esthorpe]
+    *goto_scene harwick/esthorpe/esthorpe eth_return
+  *comment GEN:END place_steps home:esthorpe
+
+--- FILE 5: web/mygame/scenes/harwick/esthorpe/esthorpe_market.txt ---
+
+*comment ====================================================================================
+*comment ESTHORPE MARKET (Esthorpe): a small open-air market yard of canvas-awning trestles beside the hedged paddocks and road bend.
+*comment Open trade hub "eth_market" (tile "es", trade.js PILOT, market_defs.json, startup_parts/48_market.txt).
+*comment Closed on the rest day (Hallowday), at night, and while dangerous weather has emptied the green.
+*comment Backdrop: esthorpe_market (or generic village market fallback in scenery.js SCENE_PLACES); ambience: "village" (ambience.js ALIAS).
+*comment ====================================================================================
+
+*label eth_market
+*set minutes_to_pass 5
+*set time_advance_call_id "eth_market_walk_1"
+*gosub_scene harwick/esthorpe/esthorpe eth_walk_time
+*gosub_scene harwick/esthorpe/esthorpe eth_hours
+*if (not(eth_ok_market))
+  *set shop_open ""
+  *goto eth_market_closed
+*goto eth_market_ground
+
+*label eth_market_ground
+*gosub_scene harwick/esthorpe/esthorpe eth_hours
+*if (not(eth_ok_market))
+  *set shop_open ""
+  *goto eth_market_closed
+*temp mk_first false
+*if (not(eth_market_seen))
+  *set mk_first true
+*set eth_market_seen true
+*temp mk_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+
+[b]◈ ESTHORPE MARKET[/b]
+*line_break
+*gosub eth_mk_layers
+*gosub eth_market_open_panel
+
+*comment Open-world free time: the sidebar's Wait and Rest work on this page.
+*set wait_ok_page page_id
+*choice
+  # ⚖ Settle up with the sellers.
+    *goto eth_market_settle
+  # Walk back onto Esthorpe's green.
+    *set shop_open ""
+    *goto_scene harwick/esthorpe/esthorpe eth_return
+  *comment GEN:BEGIN place_steps home:esthorpe -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  # ⇥ [pvgo:home:esthorpe]
+    *set shop_open ""
+    *goto_scene harwick/esthorpe/esthorpe eth_return
+  *comment GEN:END place_steps home:esthorpe
+
+*comment The trade panel's home: one open market for the yard, every commodity bought and the shelf sold from what it holds. Settling takes the panel's agreed totals (equipment.txt shop_check).
+*label eth_market_open_panel
+*set shop_open "eth_market"
+*set shop_rows ""
+*comment GEN:BEGIN eth_market_panel_rows
+*gosub_scene equipment market_rumor_check "eth_market"
+*comment GEN:END eth_market_panel_rows
+*return
+
+*label eth_market_cart_pass
+*comment GEN:BEGIN eth_market_cart_pass
+*gosub_scene equipment shop_cart_run "market" "eth_market_sell" "eth_market"
+*comment GEN:END eth_market_cart_pass
+*return
+
+*label eth_market_settle
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *gosub_scene equipment shop_begin
+  *gosub eth_market_cart_pass
+  *gosub_scene equipment shop_check
+  *if (shop_verdict = "ok")
+    *set shop_mode "apply"
+    *gosub eth_market_cart_pass
+    *set currency_add_amount (shop_tot_credit - shop_tot_cost)
+    *gosub_scene economy currency_add
+  *else
+    *set shop_mode "clear"
+    *gosub eth_market_cart_pass
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*if (shop_verdict = "empty")
+  You stand a moment beside the trestles with nothing set aside, and the yard goes on around you.
+  *page_break Back to the market…
+  *goto eth_market_ground
+*if (shop_verdict = "short")
+  You count your coin against the sums chalked beside the beam-scale and come up short. The goods stay where they are.
+  *page_break Back to the market…
+  *goto eth_market_ground
+*if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
+  You move from trestle to trestle, setting your lots on the iron beam-scale and taking others up, while the sellers chalk each weight until the difference comes square.
+*elseif (shop_tot_bought > 0)
+  You go from stall to stall, having each lot weighed on the beam-scale and counting out the coin, while a yard hand helps carry your crates to the edge of the road.
+*else
+  At one trestle after another you set your goods on the pan, and each seller counts out coin from a worn leather purse.
+*if (not(shop_quote_line = ""))
+  *line_break
+  ${shop_quote_line}
+*if (not(shop_note_line = ""))
+  *line_break
+  ${shop_note_line}
+*if (shop_tot_sold > 0)
+  *line_break
+  [b][💰 Sold: ${shop_sold_list} for ${shop_credit_desc}][/b]
+*if (shop_tot_bought > 0)
+  *line_break
+  [b][🛒 Bought: ${shop_recv} for ${shop_cost_desc}][/b]
+*set hours_to_pass 0
+*set minutes_to_pass shop_tot_minutes
+*if (shop_tot_sold > 0)
+  *set minutes_to_pass (minutes_to_pass + 5)
+*set time_advance_call_id "eth_market_trade"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*page_break Back to the market…
+*goto eth_market_ground
+
+*label eth_market_closed
+*if (day_of_week = "Hallowday")
+  The timber trestles by the road bend stand bare under tied-down canvas awnings for the rest day. Only stacked empty poultry crates and the still iron beam-scale occupy the quiet yard beside the paddocks.
+*elseif (street_life = "empty")
+  The patched awnings are lashed tight and every crate hauled under the cottage eaves. Wind and driven weather sweep across the empty market yard off the open downs.
+*else
+  The stalls are cleared and sheeted for the night, bare trestles standing under folded canvas beside empty wicker coops and the quiet beam-scale while warm lamplight shows in the nearest cottage windows.
+
+*goto_scene harwick/esthorpe/esthorpe eth_return
+
+*comment ── LAYERS ── Open downs market yard beside the road bend and hedged paddocks.
+*label eth_mk_layers
+*gosub eth_mk_place
+*gosub eth_mk_sky
+*gosub eth_mk_street
+*return
+
+*comment ── LAYER 1: PLACE ── Fixed geography only.
+*label eth_mk_place
+*if (mk_first)
+  The market occupies a trampled gravel yard between the hedged paddocks and the bend in the downs road. A modest ring of timber stalls under patched canvas awnings faces inward around a heavy timber post hung with an iron beam-scale. Stacked wicker poultry crates sit beside the trestles, and the boards carry straw-lined baskets of brown eggs, plucked fowl wrapped in cool linen, bundles of sorted goose feathers, and sacks of grain, hides, and road provisions unloaded off passing Harwick and Oxworth carts. The air smells of dry straw, warm feathers, damp earth, and woodsmoke.
+*else
+  The market fills the gravel yard beside the hedged paddocks and the road bend, its canvas-awning stalls of eggs, poultry, and road provisions gathered around the hanging iron beam-scale.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, then ground state.
+*label eth_mk_sky
+*if (weather = "Rain")
+  Rain drums across the stretched canvas awnings and beads along the iron chains of the beam-scale, turning the packed gravel muddy-brown.
+*elseif (weather = "Fog")
+  Pale mist drifts across the hedged paddocks, softening the far side of the green and hanging damp around the awning posts.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow slides off the sloped canvas and gathers along the rims of the stacked wicker crates while the open downs lie pale beyond.
+*elseif (weather = "Clear")
+  *if (time_period = "Dusk")
+    Low copper light slants across the open downs, warming the stone walls and casting long shadows beneath the trestles.
+  *else
+    Wide daylight pours over the gravel yard, picking out the pale linen cloths and the straw packed around the egg baskets.
+*else
+  Flat overcast cloud hangs low over the downs, leaving the canvas awnings a muted cream against the dark paddock hedges.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Water pools in the wheel ruts beside the stacked crates, and the gravel feels heavy underfoot.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Damp patches cling to the packed earth around the trestle legs from the last rain.
+*return
+
+*comment ── LAYER 3: STREET ── Current market activity.
+*label eth_mk_street
+*if (time_period = "Dusk")
+  Sellers wrap leftover fowl in clean linen, stack their straw baskets into wooden crates, and lash the canvas corners down as cottage lamps brighten across the green.
+  *return
+*if (day_of_week = "Marketday")
+  The yard is lively for a hamlet this size. Harwick carters, Oxworth drovers, and local poultry hands crowd around the beam-scale, hefting egg hampers, testing tied grain sacks, and bargaining beside the crates.
+  *return
+*if (time_period = "Morning")
+  Stallholders are setting out fresh baskets of eggs and linen-wrapped poultry on the trestles while testing the balance of the hanging iron beam-scale.
+  *return
+*if (mk_vignette = 1)
+  A poultry keeper slides two linen-wrapped birds onto the scale pan and counts copper bits into a tin cup while a carter ties down his hamper.
+*elseif (mk_vignette = 2)
+  A woman checks a basket of brown eggs against the light, packs fresh straw around the rim, and hands it across to a neighbor.
+*elseif (mk_vignette = 3)
+  A Harwick wagon driver haggles briefly over a bundle of sorted grey goose feathers before tucking it behind his wagon seat.
+*else
+  A villager hefts a tied sack of oats off a passing Oxworth cart and sets it neatly beside the nearest poultry coop.
+*return
+
+--- FILE 6: web/mygame/scenes/harwick/esthorpe/archery_lodge.txt ---
+
+*comment ====================================================================================
+*comment THE ARCHERY LODGE (Esthorpe): a long timber-and-stone bowyer's lodge overlooking grass-mounded straw target banks on the northern edge of Esthorpe's green.
+*comment Open Morning through Dusk; shut at night, on the rest day, and while dangerous weather has emptied the green (hours helper: esthorpe.txt eth_lodge_hours).
+*comment NPC: Orla Finch (halfling woman, late 30s, wiry, wind-tanned skin, sharp grey-green eyes, cropped dark hair clear of a bowstring, leather shooting tab looped over her belt, fingers stained with pine resin and feather dye). Blunt, exact, practical. Introduces herself on first contact (met_orla).
+*comment Shop: "eth_lodge" (specialist bowyer merchant via trade.js PILOT, tools/gear_catalog.json, market_defs.json, startup_parts/48_market.txt). Stocks Hunting Bow, Shortbow, and Longbow for now; structured for future elemental arrow expansion via gear_catalog.json.
+*comment Event: The Seasonal Archery Tourney (once per season in Spring, Summer, and Autumn; closed in Winter; Morning through Afternoon; 10c entry -> 30c 1st + cedar board + free meal at The Bent Bow, 15c 2nd).
+*comment Backdrop: esthorpe_archery_lodge (scenery.js SCENE_PLACES); ambience: "village" (ambience.js ALIAS).
+*comment ====================================================================================
+
+*label eth_lg
+*set minutes_to_pass 5
+*set time_advance_call_id "eth_lg_walk_1"
+*gosub_scene harwick/esthorpe/esthorpe eth_walk_time
+*gosub_scene harwick/esthorpe/esthorpe eth_lodge_hours
+*if (not(eth_ok_lodge))
+  *set shop_open ""
+  *goto eth_lg_closed
+*goto eth_lg_front
+
+*label eth_lg_front
+*set shop_open ""
+*gosub_scene harwick/esthorpe/esthorpe eth_lodge_hours
+*if (not(eth_ok_lodge))
+  *goto eth_lg_closed
+*temp lg_first false
+*if (not(eth_lodge_seen))
+  *set lg_first true
+*set eth_lodge_seen true
+*temp lg_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+*temp lg_show false
+*if (((not(eth_lg_asked_lodge)) or (not(eth_lg_asked_self))) or (not(eth_lg_asked_craft)))
+  *set lg_show true
+*temp lg_season_id ((calendar_year * 4) + (((calendar_month_num - 1) - ((calendar_month_num - 1) modulo 3)) / 3))
+*temp lg_tourney_open false
+*if ((not(current_season = "Winter")) and ((eth_tourney_last_season < lg_season_id) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))))
+  *set lg_tourney_open true
+
+[b]◈ THE ARCHERY LODGE[/b]
+*line_break
+*gosub eth_lg_layers
+
+*if (lg_tourney_open)
+  Red wool pennants snap along the northern target banks today, and a fresh chalk ring marks the shooting line for the seasonal bow match.
+*elseif (current_season = "Winter")
+  Frost crusts the grass around the outdoor target banks, and the red match pennants hang rolled inside until the spring thaw.
+
+*comment Open-world free time: the sidebar's Wait and Rest work on this page.
+*set wait_ok_page page_id
+*choice
+  # Step up to the bowyer's counter to browse bows and trade.
+    *goto eth_lodge_counter
+  *if (lg_tourney_open)
+    *if ((((gold * 100) + (silver * 10)) + copper) >= 10)
+      # [1 Silver Mark] Enter the ${current_season} Archery Tourney. [~1 hour]
+        *goto eth_tourney_enter
+    *else
+      # Ask about entering the ${current_season} Archery Tourney. [Needs 1 Silver Mark]
+        "Ten copper bits to put your name on the slate," Orla says without looking up from her bowstring. "Come back with a silver mark when you're ready to shoot."
+        *goto eth_lg_front
+  *if (lg_show)
+    # Step over to the workbench and speak with @{(met_orla) Orla Finch|the bowyer}.
+      *goto eth_lg_talk
+  # Read the cedar Champions' Board beside the doorway.
+    *goto eth_lg_board
+  # Walk back out onto Esthorpe's green.
+    *goto_scene harwick/esthorpe/esthorpe eth_return
+  *comment GEN:BEGIN place_steps home:esthorpe -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  # ⇥ [pvgo:home:esthorpe]
+    *goto_scene harwick/esthorpe/esthorpe eth_return
+  *comment GEN:END place_steps home:esthorpe
+
+*label eth_lg_closed
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  The timber shutters of the Archery Lodge are latched for the night, and the straw target banks out back stand dark and empty against the open grass.
+*elseif (street_life = "empty")
+  The lodge shutters are bolted tight against the downs weather, and heavy canvas sheets lie weighted with stones over the outdoor target banks.
+*else
+  The Archery Lodge stands quiet for the rest day, its workbench cleared of tools and its straw target banks untouched along the northern turf.
+
+*goto_scene harwick/esthorpe/esthorpe eth_return
+
+*comment ── LAYERS ── Semi-open lodge facing the outdoor target banks.
+*label eth_lg_layers
+*gosub eth_lg_place
+*gosub eth_lg_sky
+*gosub eth_lg_street
+*return
+
+*comment ── LAYER 1: PLACE ── Fixed geography only.
+*label eth_lg_place
+*if (lg_first)
+  A long building of timber and grey fieldstone sits along the northern edge of Esthorpe's green, its wide rear doors propped open toward a broad stretch of clipped turf. Inside, heavy pegs along the walls hold strung and unstrung bows of ash and yew beside bundles of straight wooden shafts, shallow trays of trimmed grey goose feathers, cakes of pale beeswax, and coils of waxed linen cord. A cedar board carved with rows of names hangs beside the front door.
+
+  Through the open back bay, three low grass-mounded earth banks stand spaced out across the open down, each fitted with round bound-straw targets facing the shooting line. The air smells of shaved ash, beeswax, hide glue, and damp grass off the turf.
+*else
+  The Archery Lodge stretches from its bow-racked walls, feather trays, and cedar champions' board out through the open back bay to the three grass-mounded straw target banks on the northern turf.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light reaching the open bay and target banks.
+*label eth_lg_sky
+*if (weather = "Rain")
+  Rain patters across the lodge shingles and darkens the straw targets out along the three earth banks.
+*elseif (weather = "Fog")
+  Pale downs mist drifts past the open rear doors, turning the farthest target bank into a faint grey mound.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Cold light spills through the rear bay while wet snow collects along the tops of the earth target banks outside.
+*elseif (weather = "Clear")
+  *if (time_period = "Dusk")
+    Low copper daylight slants across the open shooting turf and throws long shadows from the three target banks.
+  *else
+    Bright open daylight fills the rear bay and lays clear shadows down the length of the shooting turf.
+*else
+  *if (time_period = "Dusk")
+    Evening settles cool and grey over the target banks, deepening the shadows under the lodge rafters.
+  *else
+    Overcast daylight spreads evenly over the shooting green, turning the straw targets dull gold against the grass.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Water sits in the low turf around the target banks, and muddy boot prints mark the chalked shooting line.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Dampness lingers across the clipped grass outside the rear bay from recent rain.
+*return
+
+*comment ── LAYER 3: STREET ── Orla Finch introduces herself on first contact.
+*label eth_lg_street
+*if (lg_first)
+  *set met_orla true
+  A wiry halfling woman in her late thirties stands on a low wooden block behind the long workbench, sighting down an unstrung ash bow stave with one sharp grey-green eye closed. Her skin is wind-tanned, her dark hair cut short well clear of a bowstring, and her fingers carry dark streaks of pine resin and feather dye. A stiff leather shooting tab hangs from a loop at her belt.
+
+  She sets the stave cleanly across two pegs and gives you a brisk, appraising look. "Orla Finch. Bowyer and fletcher here. Don't dry-fire anything off the rack unless you're buying the splinters. Looking for a bow, or just sizing up the banks?"
+  *return
+*elseif (lg_vignette = 1)
+  Orla Finch stands on her step block trimming grey goose feathers to a uniform slant with a short curved knife, flicking the scraps into a wicker basket.
+*elseif (lg_vignette = 2)
+  Orla Finch rubs a block of beeswax briskly down a length of twisted linen bowstring, testing its pull between her calloused palms.
+*elseif (lg_vignette = 3)
+  Two local villagers stand just outside the rear bay pulling stray arrows from the nearest straw target while Orla calls out a sharp correction on their stance.
+*else
+  Orla Finch checks the grain along a bundle of seasoned ash staves stacked beside the wall, setting two crooked pieces aside for firewood.
+*return
+
+*comment ── THE BOWYER'S COUNTER (DYNAMIC SHOP: eth_lodge) ──
+*label eth_lodge_counter
+*gosub_scene harwick/esthorpe/esthorpe eth_lodge_hours
+*if (not(eth_ok_lodge))
+  *set shop_open ""
+  *goto eth_lg_closed
+[b]◈ THE ARCHERY LODGE: BOWYER'S COUNTER[/b]
+*line_break
+Orla steps over behind the wide oak counter beneath the bow pegs, resting her resin-stained forearms on the wood. Plain hunting bows, shortbows, and heavier longbows hang cleanly spaced along the timber rack behind her, each strung taut and waxed against the downs damp.
+*gosub eth_lodge_open_panel
+*set wait_ok_page page_id
+*choice
+  # ⚖ Settle up with Orla.
+    *goto eth_lodge_settle
+  # Step back from the counter.
+    *set shop_open ""
+    *goto eth_lg_front
+  *comment GEN:BEGIN place_steps home:esthorpe -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  # ⇥ [pvgo:home:esthorpe]
+    *set shop_open ""
+    *goto_scene harwick/esthorpe/esthorpe eth_return
+  *comment GEN:END place_steps home:esthorpe
+
+*label eth_lodge_open_panel
+*set shop_open "eth_lodge"
+*set shop_rows ""
+*comment GEN:BEGIN eth_lodge_panel_rows
+*comment Populated by tools/gen_gear.js & tools/gen_markets.js from tools/gear_catalog.json (hunting_bow, longshade_shortbow, longbow, plus future elemental arrows).
+*comment GEN:END eth_lodge_panel_rows
+*return
+
+*label eth_lodge_cart_pass
+*comment GEN:BEGIN eth_lodge_cart_pass
+*gosub_scene equipment shop_cart_run "woodworker" "eth_lodge_sell" "eth_lodge"
+*comment GEN:END eth_lodge_cart_pass
+*return
+
+*label eth_lodge_settle
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *gosub_scene equipment shop_begin
+  *gosub eth_lodge_cart_pass
+  *gosub_scene equipment shop_check
+  *if (shop_verdict = "ok")
+    *set shop_mode "apply"
+    *gosub eth_lodge_cart_pass
+    *set currency_add_amount (shop_tot_credit - shop_tot_cost)
+    *gosub_scene economy currency_add
+  *else
+    *set shop_mode "clear"
+    *gosub eth_lodge_cart_pass
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*if (shop_verdict = "empty")
+  You stand a moment beside the bow rack with nothing set aside, and Orla goes back to waxing a length of string.
+  *page_break Back to the counter…
+  *goto eth_lodge_counter
+*if (shop_verdict = "short")
+  You count your coin against Orla's figures and come up short. "Good wood doesn't leave on credit," she says flatly, hanging the piece back on its peg.
+  *page_break Back to the counter…
+  *goto eth_lodge_counter
+*if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
+  Orla checks the wood grain and nocks of what you lay on the counter, slides your chosen gear across the plank, and squares the coin between you without waste.
+*elseif (shop_tot_bought > 0)
+  Orla lifts your purchase down from the pegs, checks the string and limb curve one last time with a practiced thumb, and counts your coin into a tin box.
+*else
+  Orla inspects the grain and straightness of what you brought in, nods once, and counts out coin from the tin box beside her bench.
+*if (not(shop_quote_line = ""))
+  *line_break
+  ${shop_quote_line}
+*if (not(shop_note_line = ""))
+  *line_break
+  ${shop_note_line}
+*if (shop_tot_sold > 0)
+  *line_break
+  [b][💰 Sold: ${shop_sold_list} for ${shop_credit_desc}][/b]
+*if (shop_tot_bought > 0)
+  *line_break
+  [b][🛒 Bought: ${shop_recv} for ${shop_cost_desc}][/b]
+*set hours_to_pass 0
+*set minutes_to_pass shop_tot_minutes
+*if (shop_tot_sold > 0)
+  *set minutes_to_pass (minutes_to_pass + 5)
+*set time_advance_call_id "eth_lodge_trade"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*page_break Back to the counter…
+*goto eth_lodge_counter
+
+*comment ── THE CEDAR CHAMPIONS' BOARD ──
+*label eth_lg_board
+[b]◈ THE CHAMPIONS' BOARD[/b]
+*line_break
+A broad plank of darkened cedar hangs beside the lodge doorway, notched with narrow carved lines recording the winners of Esthorpe's seasonal bow matches from spring through autumn.
+
+*if (not(eth_tourney_champ_name = ""))
+  At the top of the newest column stands the latest match winner: [b]${eth_tourney_champ_name}[/b] (${eth_tourney_champ_season}).
+*else
+  At the top of the newest column stands last season's winner: [b]Corby of Harwick[/b].
+*if (eth_tourney_wins > 0)
+
+  Your own name appears carved cleanly into the cedar: [b]${eth_tourney_wins}[/b] seasonal @{(eth_tourney_wins = 1) win|wins} (best round: ${eth_tourney_best_score} of 3 marks).
+
+Below the fresh cuts run older names from Harwick, Caldby, Addercombe, Oxworth, and Esthorpe itself, many of them worn smooth by fingers and years of downs dust.
+*goto eth_lg_front
+
+*comment ── TALKING WITH ORLA FINCH ── 1 topic about the Lodge/village, 2 about Orla herself.
+*label eth_lg_talk
+*if (not(eth_lg_gave_name))
+  *set eth_lg_gave_name true
+  You walk over to the long workbench. "${name}," you say.
+
+  Orla wipes a smear of pine resin off her knuckles onto her apron and nods once. "${name}. Speak plain and don't lean on the wet glue."
+*else
+  You step over beside the workbench. Orla sets her feather knife down and waits, sharp eyes alert.
+*label eth_lg_talk_menu
+*if ((eth_lg_asked_lodge) and ((eth_lg_asked_self) and (eth_lg_asked_craft)))
+  Orla gives a clipped nod and picks her bow stave back up.
+  *goto eth_lg_front
+*choice
+  *if (not(eth_lg_asked_lodge))
+    # "How did a small poultry hamlet end up with an archery lodge?"
+      *set eth_lg_asked_lodge true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "eth_lg_talk_lodge"
+      *gosub_scene calendar advance_time
+      "How did a small poultry hamlet end up with an archery lodge?" you ask.
+
+      "Goose wings and pride," Orla says bluntly, tapping a shallow tray of trimmed grey feathers. "Every yard in Esthorpe raises geese and hens. Stiff grey pinion feathers fletch the cleanest shafts in the viscounty, and straight ash staves come down six miles from Harwick and Caldby's wood-edge."
+
+      She nods out through the open back bay toward the three earth banks. "Three generations of folk here have marched as bowmen for House Reyner. They built this timber roof so they had a dry bench to wax strings, test draw weights, and hold the seasonal matches from spring through autumn without standing in the rain. Come winter, the turf freezes hard and the banks shut until the thaw."
+
+      *goto eth_lg_talk_menu
+  *if (not(eth_lg_asked_self))
+    # "Did you train here in Esthorpe, or come in from somewhere else?"
+      *set eth_lg_asked_self true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "eth_lg_talk_self"
+      *gosub_scene calendar advance_time
+      "Did you train here in Esthorpe, or come in from somewhere else?" you ask.
+
+      "Trained under a bowyer in Harwick," Orla answers, resting her elbows on the plank. "Then spent eight seasons riding scout and mending splintered bows for Viscount Reyner's companies along the hills. Paid well enough, though sleeping under wet wool gets old once you turn thirty."
+
+      "Ten years back Esthorpe's old fletcher lost his sight and asked if I wanted the bench. Here the feathers walk past the front door, the wood carts stop at the bend, and I get three hundred paces of flat shooting grass out back with nobody shouting orders over my shoulder."
+
+      *goto eth_lg_talk_menu
+  *if (not(eth_lg_asked_craft))
+    # "What separates a good bowman from a lucky one out on these downs?"
+      *set eth_lg_asked_craft true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "eth_lg_talk_craft"
+      *gosub_scene calendar advance_time
+      "What separates a good bowman from a lucky one out on these downs?" you ask.
+
+      Orla lifts her resin-stained thumb and points out toward the swaying grass beyond the back doors. "Watching the grass instead of the straw. Any fool can punch a target at twenty paces in a dead courtyard. Out here on the flat downs, wind shifts three times between the chalk line and the far bank."
+
+      "Match your wood to your shoulder, wax your string before damp ruins it, and loose when the grass lays flat instead of fighting the gust," she adds crisply. "And leave parlor magic off my shooting line. A bowman wins with eyes, wood, and nerve."
+
+      *goto eth_lg_talk_menu
+  # Leave her to her bench.
+    "I'll leave you to it," you say.
+
+    Orla gives a short nod and reaches back for her curved feather knife.
+    *goto eth_lg_front
+
+*comment ====================================================================================
+*comment THE SEASONAL ARCHERY TOURNEY (SPRING, SUMMER, AUTUMN — ONCE PER SEASON)
+*comment ====================================================================================
+
+*label eth_tourney_enter
+*temp te_season_id ((calendar_year * 4) + (((calendar_month_num - 1) - ((calendar_month_num - 1) modulo 3)) / 3))
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount (0 - 10)
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*set eth_tourney_last_season te_season_id
+*set eth_tourney_entered_season te_season_id
+*set eth_t_r1_hit false
+*set eth_t_r2_hit false
+*set eth_t_r3_hit false
+*set eth_tourney_wind_read false
+*set eth_tourney_rattled false
+*set eth_tourney_score 0
+*temp te_rival_pick (te_season_id modulo 4)
+*if (te_rival_pick = 0)
+  *set eth_tourney_rival_name "Corby"
+  *set eth_tourney_rival_origin "a quiet levy archer out of Harwick"
+  *set eth_tourney_rival_score 2
+*elseif (te_rival_pick = 1)
+  *set eth_tourney_rival_name "Tove"
+  *set eth_tourney_rival_origin "a weathered hill-shepherd from Caldby"
+  *set eth_tourney_rival_score 2
+*elseif (te_rival_pick = 2)
+  *set eth_tourney_rival_name "Halden"
+  *set eth_tourney_rival_origin "a broad-shouldered bowman from Addercombe"
+  *set eth_tourney_rival_score 2
+*else
+  *set eth_tourney_rival_name "Rina"
+  *set eth_tourney_rival_origin "an off-duty marksman up from Dennholt"
+  *set eth_tourney_rival_score 2
+*set eth_tourney_using_lodge_bow true
+*set eth_tourney_bow_name "borrowed ash bow"
+*set eth_tourney_longbow false
+*if (has_longbow)
+  *set eth_tourney_using_lodge_bow false
+  *set eth_tourney_bow_name "longbow"
+  *if (((character_class = "fighter") or (character_class = "ranger")) or (character_class = "barbarian"))
+    *set eth_tourney_longbow true
+*elseif (has_longshade_shortbow)
+  *set eth_tourney_using_lodge_bow false
+  *set eth_tourney_bow_name "shortbow"
+*elseif (has_hunting_bow)
+  *set eth_tourney_using_lodge_bow false
+  *set eth_tourney_bow_name "hunting bow"
+*elseif (equipped_weapon_id = "starting")
+  *if ((character_class = "ranger") or (character_class = "rogue"))
+    *set eth_tourney_using_lodge_bow false
+    *set eth_tourney_bow_name "shortbow"
+
+[b]◈ THE TARGET BANKS: ${current_season} TOURNEY[/b]
+*line_break
+You lay a silver mark on Orla's workbench. She sweeps the coin into the match purse, chalks "${name}" onto the slate beside half a dozen visiting names, and waves you out through the open back bay onto the grass.
+
+[b][💰 Paid: 1 Silver Mark Entry][/b]
+
+A crowd of villagers and visiting riders lines both sides of the rope fence along the shooting turf.
+*if (current_season = "Spring")
+  Fresh spring gusts ripple across the damp grass, bending the red pennants along the three earth banks.
+*elseif (current_season = "Summer")
+  Bright summer light shimmers over the dry grass, and the pennants hang lazy until a sudden warm breeze tugs them sideways.
+*else
+  Crisp autumn air cuts across the yellowing turf, snapping the red wool pennants taut against their poles.
+
+*if (eth_tourney_using_lodge_bow)
+  Orla hands you a plain lodge ash bow and a quiver of three grey-fletched arrows. "Clean wood, steady pull. No magic on my chalk line. Three marks: close ring, wind ring, and the peeled willow wand at the far bank. Best of three takes the silver."
+*else
+  Orla eyes your ${eth_tourney_bow_name} with an approving grunt and hands you three matched grey-fletched tourney arrows. "Shoot your own wood, then. No magic on my chalk line. Three marks: close ring, wind ring, and the peeled willow wand at the far bank. Best of three takes the silver."
+
+The early heats thin the field quickly until only a handful of shooters remain beside you on the chalk line—led by [b]${eth_tourney_rival_name}[/b], ${eth_tourney_rival_origin}, whose first arrow thuds solidly into the straw. Orla taps her wooden mallet once against the line post.
+
+"First mark," she calls. "Draw when you're ready."
+
+*temp r1_adv false
+*if ((fighting_style = "archery") or ((not(eth_tourney_using_lodge_bow)) and ((character_class = "ranger") or (character_class = "fighter"))))
+  *set r1_adv true
+*choice
+  # Watch ${eth_tourney_rival_name}'s arrow drift and read the breeze before loosing.@{show_stat_hints  [Perception or Survival DC 11]|}
+    *goto eth_t_r1_read
+  # Step squarely to the chalk line and loose cleanly at the center ring.@{show_stat_hints  [DEX Draw DC 11@{(r1_adv) , Adv|}]|}
+    *goto eth_t_r1_steady
+  # Draw fast and loose before the next downs gust hits the fletching.@{show_stat_hints  [Acrobatics or Sleight of Hand DC 11]|}
+    *goto eth_t_r1_quick
+
+*label eth_t_r1_read
+You hold your draw for two heartbeats, tracking how the grey goose feathers on ${eth_tourney_rival_name}'s shaft drifted half a palm right before biting the straw, then aim slightly windward and loose.
+*gosub_scene dice_engine roll_skill_check 11 "perception" "" "survival" "" "" ""
+*set minutes_to_pass 20
+*set time_advance_call_id "eth_t_r1_read"
+*gosub_scene harwick/esthorpe/esthorpe eth_walk_time
+*if (check_success)
+  *set eth_t_r1_hit true
+  *set eth_tourney_wind_read true
+  The breeze carries your shaft cleanly back onto line, burying the steel point deep inside the painted center ring! A warm murmur rises along the rope fence, and you now have a clear feel for the crosswind rolling off the grass.
+  *line_break
+  [b][🎯 Round 1: Clean Hit | Crosswind Read Gained][/b]
+*else
+  You overcorrect for a gust that dies halfway down the green, and your arrow punches into the outer straw rim just outside the scoring ring. Orla marks a flat zero beside your name on the slate.
+  *line_break
+  [b][Round 1: Missed the Ring][/b]
+*page_break Step forward for Round 2…
+*goto eth_t_r2_hub
+
+*label eth_t_r1_steady
+*if ((fighting_style = "archery") or ((not(eth_tourney_using_lodge_bow)) and ((character_class = "ranger") or (character_class = "fighter"))))
+  *set advantage true
+You plant your boots along the chalk line, bring your ${eth_tourney_bow_name} to full draw with an even breath, and release smoothly toward the close target bank.
+*gosub_scene dice_engine roll_skill_check 11 "perception" "dexterity" "athletics" "dexterity" "sleight_of_hand" ""
+*set minutes_to_pass 20
+*set time_advance_call_id "eth_t_r1_steady"
+*gosub_scene harwick/esthorpe/esthorpe eth_walk_time
+*if (check_success)
+  *set eth_t_r1_hit true
+  The string snaps clean and the shaft flies straight into the heart of the close straw ring with a solid thump. Orla chalks a firm mark beside your name.
+  *line_break
+  [b][🎯 Round 1: Clean Hit][/b]
+*else
+  Your draw catches a fraction low at release, and the arrow skims wide into the packed earth bank beside the straw.
+  *line_break
+  [b][Round 1: Missed the Ring][/b]
+*page_break Step forward for Round 2…
+*goto eth_t_r2_hub
+
+*label eth_t_r1_quick
+You nock and draw in one fluid motion before the grass shifts, loosing fast down the lane to beat the next gust.
+*gosub_scene dice_engine roll_skill_check 11 "acrobatics" "" "sleight_of_hand" "" "" ""
+*set minutes_to_pass 20
+*set time_advance_call_id "eth_t_r1_quick"
+*gosub_scene harwick/esthorpe/esthorpe eth_walk_time
+*if (check_success)
+  *set eth_t_r1_hit true
+  The arrow beats the gust cleanly, slamming dead inside the scoring circle before the red pennant even twitches. A couple of visiting archers whistle softly from the fence.
+  *line_break
+  [b][🎯 Round 1: Clean Hit][/b]
+*else
+  The quick loose clips your sleeve and wobbles wide of the painted circle, pinning harmlessly into the outer straw edge.
+  *line_break
+  [b][Round 1: Missed the Ring][/b]
+*page_break Step forward for Round 2…
+*goto eth_t_r2_hub
+
+*label eth_t_r2_hub
+Orla shifts the chalk marker ten paces back along the turf and waves the remaining shooters onto the line for the middle bank. Here the open downs wind cuts clear across the green, tugging at the red pennants.
+
+*if (weather = "Rain")
+  Light rain beads across the bow limbs and chills your fingers as you wipe the nock dry.
+*elseif (weather = "Fog")
+  Pale mist hangs across the middle bank, softening the painted ring against the straw.
+
+${eth_tourney_rival_name} draws slow and looses into the wind—a solid hit near the inner rim that draws a brief clap from the Harwick riders along the rope.
+
+"Second mark," Orla calls out. "Mind the crosswind."
+
+*temp r2_wind_adv false
+*if (eth_tourney_wind_read)
+  *set r2_wind_adv true
+*temp r2_heavy_adv false
+*if (eth_tourney_longbow)
+  *set r2_heavy_adv true
+*temp r2_steady_adv false
+*if ((fighting_style = "archery") or (eth_tourney_wind_read))
+  *set r2_steady_adv true
+*choice
+  # Time the lull in the grass and loose through the crosswind.@{show_stat_hints  [Survival or Perception (DEX) DC 13@{(r2_wind_adv) , Adv|}]|}
+    *goto eth_t_r2_wind
+  # Pull heavy and drive your arrow flat through the wind.@{show_stat_hints  [Athletics DC 13@{(r2_heavy_adv) , Adv|}]|}
+    *goto eth_t_r2_heavy
+  # Hold your breath steady and trust your aim straight down the lane.@{show_stat_hints  [Sleight of Hand or Perception (DEX) DC 13@{(r2_steady_adv) , Adv|}]|}
+    *goto eth_t_r2_steady
+
+*label eth_t_r2_wind
+*if (eth_tourney_wind_read)
+  *set advantage true
+You watch the tall blades along the earth bank bend and settle, waiting for the half-second lull between gusts before loosing your second arrow cleanly down the range.
+*gosub_scene dice_engine roll_skill_check 13 "survival" "" "perception" "dexterity" "" ""
+*set minutes_to_pass 20
+*set time_advance_call_id "eth_t_r2_wind"
+*gosub_scene harwick/esthorpe/esthorpe eth_walk_time
+*if (check_success)
+  *set eth_t_r2_hit true
+  Your timing is exact. The arrow rides the brief calm straight into the center of the middle ring, feather-tip quivering dead on the mark!
+  *line_break
+  [b][🎯 Round 2: Clean Hit][/b]
+*else
+  A sudden side-gust catches the shaft twenty paces short of the bank and pushes it just outside the painted ring.
+  *line_break
+  [b][Round 2: Missed the Ring][/b]
+*page_break Step up for the final round…
+*goto eth_t_r3_hub
+
+*label eth_t_r2_heavy
+*if (eth_tourney_longbow)
+  *set advantage true
+You square your shoulders, haul the string all the way back to your jaw to put maximum punch behind the shaft, and drive it flat through the downs breeze.
+*gosub_scene dice_engine roll_skill_check 13 "athletics" "" "athletics" "dexterity" "" ""
+*set minutes_to_pass 20
+*set time_advance_call_id "eth_t_r2_heavy"
+*gosub_scene harwick/esthorpe/esthorpe eth_walk_time
+*if (check_success)
+  *set eth_t_r2_hit true
+  The heavy draw cuts straight across the breeze without drifting, burying the shaft deep inside the middle target ring! Orla gives a rare, approving grunt from behind the slate.
+  *line_break
+  [b][🎯 Round 2: Clean Hit][/b]
+*else
+  The heavy pull strains your shoulder a shade left at release, and the shaft buries itself high in the turf bank above the straw.
+  *line_break
+  [b][Round 2: Missed the Ring][/b]
+*page_break Step up for the final round…
+*goto eth_t_r3_hub
+
+*label eth_t_r2_steady
+*if ((fighting_style = "archery") or (eth_tourney_wind_read))
+  *set advantage true
+You shut out the crowd along the rope fence, let your breath drop quiet, and loose smoothly toward the middle bank.
+*gosub_scene dice_engine roll_skill_check 13 "sleight_of_hand" "" "perception" "dexterity" "" ""
+*set minutes_to_pass 20
+*set time_advance_call_id "eth_t_r2_steady"
+*gosub_scene harwick/esthorpe/esthorpe eth_walk_time
+*if (check_success)
+  *set eth_t_r2_hit true
+  The grey fletching flashes clean down the green and punches squarely inside the scoring ring. The crowd along the fence murmurs appreciatively.
+  *line_break
+  [b][🎯 Round 2: Clean Hit][/b]
+*else
+  The wind nudges the shaft half a hand wide in the final paces, pinning it into the uncolored outer straw.
+  *line_break
+  [b][Round 2: Missed the Ring][/b]
+*page_break Step up for the final round…
+*goto eth_t_r3_hub
+
+*label eth_t_r3_hub
+For the final mark, Orla walks all the way down to the farthest earth bank and drives a freshly peeled white willow wand—barely two fingers wide—upright into the turf in front of the straw.
+
+The rope fence goes quiet as the crowd leans in. Only you and [b]${eth_tourney_rival_name}[/b] remain on the chalk line for the deciding arrow.
+
+"Final mark," Orla calls out, lifting her wooden mallet. "Split or clip the white willow. One arrow apiece."
+
+*temp r3_bow_adv false
+*if ((eth_tourney_longbow) or (fighting_style = "archery"))
+  *set r3_bow_adv true
+*temp r3_wind_adv false
+*if (eth_tourney_wind_read)
+  *set r3_wind_adv true
+*choice
+  # Trust your ${eth_tourney_bow_name} and loose straight for the white willow wand.@{show_stat_hints  [DEX Draw DC 15@{(r3_bow_adv) , Adv|}]|}
+    *goto eth_t_r3_shot
+  # Step close along the line and play the silence to rattle ${eth_tourney_rival_name}'s nerve before loosing.@{show_stat_hints  [Intimidation or Performance DC 14]|}
+    *goto eth_t_r3_rattle
+  # Wait for the last drop of wind before the bell and loose on instinct.@{show_stat_hints  [Survival or Nature or Perception DC 15@{(r3_wind_adv) , Adv|}]|}
+    *goto eth_t_r3_wind
+
+*label eth_t_r3_shot
+*if ((eth_tourney_longbow) or (fighting_style = "archery"))
+  *set advantage true
+You settle your grip on your ${eth_tourney_bow_name}, fix your eyes on that thin pale strip of peeled willow at the far bank, and draw smoothly to your anchor point before loosing cleanly down the green.
+*gosub_scene dice_engine roll_skill_check 15 "perception" "dexterity" "sleight_of_hand" "" "athletics" "dexterity"
+*set minutes_to_pass 20
+*set time_advance_call_id "eth_t_r3_shot"
+*gosub_scene harwick/esthorpe/esthorpe eth_walk_time
+*if (check_success)
+  *set eth_t_r3_hit true
+  A sharp wooden crack carries all the way back across the turf! Your arrow shears clean through the white willow wand, sending its upper half tumbling into the grass as a loud cheer erupts along the rope fence!
+  *line_break
+  [b][🎯 Round 3: Split the Willow Wand!][/b]
+*else
+  Your arrow whistles a bare inch past the white willow and thuds deep into the straw bank behind it, drawing a collective groan from the crowd.
+  *line_break
+  [b][Round 3: Missed the Wand][/b]
+*page_break Hear the final count…
+*goto eth_tourney_finish
+
+*label eth_t_r3_rattle
+You step calmly right up to the chalk beside ${eth_tourney_rival_name}, holding an unblinking, unhurried silence as you test your bowstring with one slow thumb until the crowd itself hushes—then loose cleanly right beside their shoulder.
+*gosub_scene dice_engine roll_skill_check 14 "intimidation" "" "performance" "" "" ""
+*set minutes_to_pass 20
+*set time_advance_call_id "eth_t_r3_rattle"
+*gosub_scene harwick/esthorpe/esthorpe eth_walk_time
+*if (check_success)
+  *set eth_t_r3_hit true
+  *set eth_tourney_rattled true
+  ${eth_tourney_rival_name}'s jaw tightens and their elbow twitches a fraction early—their arrow flies wide of the pale stake! A beat later your own shaft clips the willow wand with a sharp white splinter, drawing a startled roar from the spectators!
+  *line_break
+  [b][🎯 Round 3: Rival Rattled & Wand Clipped!][/b]
+*else
+  ${eth_tourney_rival_name} ignores you completely and lets fly a dead-level shot that shaves white bark off the willow wand. Your own hurried follow-up sails wide into the straw behind it.
+  *line_break
+  [b][Round 3: Missed the Wand][/b]
+*page_break Hear the final count…
+*goto eth_tourney_finish
+
+*label eth_t_r3_wind
+*if (eth_tourney_wind_read)
+  *set advantage true
+You hold your arrow nocked while the breeze rises and dies across the turf, letting your fingers loose on the exact breath the red pennant drops limp beside the far bank.
+*gosub_scene dice_engine roll_skill_check 15 "survival" "" "nature" "" "perception" ""
+*set minutes_to_pass 20
+*set time_advance_call_id "eth_t_r3_wind"
+*gosub_scene harwick/esthorpe/esthorpe eth_walk_time
+*if (check_success)
+  *set eth_t_r3_hit true
+  The grey-fletched shaft sails dead true across the sudden quiet and snaps cleanly into the white willow wand with a ringing crack! Cheers break out down both sides of the rope fence!
+  *line_break
+  [b][🎯 Round 3: Split the Willow Wand!][/b]
+*else
+  The wind shifts a fraction late at the far bank, nudging your arrow just past the pale willow stick into the packed turf behind it.
+  *line_break
+  [b][Round 3: Missed the Wand][/b]
+*page_break Hear the final count…
+*goto eth_tourney_finish
+
+*label eth_tourney_finish
+*temp tf_score 0
+*if (eth_t_r1_hit)
+  *set tf_score (tf_score + 1)
+*if (eth_t_r2_hit)
+  *set tf_score (tf_score + 1)
+*if (eth_t_r3_hit)
+  *set tf_score (tf_score + 1)
+*set eth_tourney_score tf_score
+*temp tf_place 3
+*if ((tf_score = 3) or ((tf_score = 2) and (eth_tourney_rattled)))
+  *set tf_place 1
+*elseif (tf_score = 2)
+  *set tf_place 2
+
+Orla Finch walks back from the far bank carrying the snapped shafts, checks the marks on her slate, and holds up her wooden mallet to quiet the fence.
+
+*if (tf_place = 1)
+  *if (not(eth_tourney_paid_season = eth_tourney_entered_season))
+    *set eth_tourney_paid_season eth_tourney_entered_season
+    *set eth_tourney_wins (eth_tourney_wins + 1)
+    *if (tf_score > eth_tourney_best_score)
+      *set eth_tourney_best_score tf_score
+    *set eth_tourney_champ_name name
+    *set eth_tourney_champ_season "${current_season}, ${calendar_year} IR"
+    *set eth_bb_free_meal true
+    *set currency_add_amount 30
+    *gosub_scene economy currency_add
+  "${name} takes the ${current_season} match!" Orla calls out crisply, tossing a heavy leather purse into your palm. "${tf_score} of 3 marks—clean shooting."
+
+  ${eth_tourney_rival_name} touches two fingers to their brow in grudging respect as villagers clap along the rope. Orla pulls a small carving knife from her belt and taps the cedar board by the lodge door. "I'll cut your name onto the top line before dusk. And tell @{(met_petra) Petra|the innkeeper} over at The Bent Bow you won the banks—your supper and mug are on the house."
+
+  [b][🏆 1st Place: +3 Silver Marks | Name Carved on the Champions' Board | Free Meal & Ale Waiting at The Bent Bow][/b]
+*elseif (tf_place = 2)
+  *if (not(eth_tourney_paid_season = eth_tourney_entered_season))
+    *set eth_tourney_paid_season eth_tourney_entered_season
+    *if (tf_score > eth_tourney_best_score)
+      *set eth_tourney_best_score tf_score
+    *set eth_tourney_champ_name eth_tourney_rival_name
+    *set eth_tourney_champ_season "${current_season}, ${calendar_year} IR"
+    *set currency_add_amount 15
+    *gosub_scene economy currency_add
+  "${eth_tourney_rival_name} edges out the ${current_season} match on the willow wand," Orla calls out, "and ${name} takes second place with two clean marks."
+
+  She counts fifteen copper bits cleanly into your palm. "Solid eye out there. Come back next season when the wind turns and try for the top line on the cedar."
+
+  [b][🥈 2nd Place: +1 Silver Mark, 5 Copper Bits][/b]
+*else
+  *if (not(eth_tourney_paid_season = eth_tourney_entered_season))
+    *set eth_tourney_paid_season eth_tourney_entered_season
+    *if (tf_score > eth_tourney_best_score)
+      *set eth_tourney_best_score tf_score
+    *set eth_tourney_champ_name eth_tourney_rival_name
+    *set eth_tourney_champ_season "${current_season}, ${calendar_year} IR"
+  "${eth_tourney_rival_name} takes the ${current_season} match," Orla announces, handing the winner's purse across the rope before collecting your arrows back into the quiver.
+
+  "The downs breeze makes fools of plenty of good hands," she tells you with a dry half-smile. "Stick around, keep your eye on the grass, and try again next season."
+
+  [b][Tourney Complete: ${tf_score} of 3 Marks | No Prize Purse][/b]
+*page_break Step back inside the Archery Lodge…
+*goto eth_lg_front
+
+--- FILE 7: web/mygame/lorebook-harwick.js ---
+
+/*
+ * LOREBOOK: HARWICK & ESTHORPE -- the villages and towns under the Viscounty of Harwick (House Reyner) and the people who run their halls, inns, and lodges.
+ *
+ * Same entry format as lorebook-data.js. This file appends to window.LOREBOOK, so it loads after lorebook-data.js.
+ * Every entry unlocks when the player reaches the place or learns the person's name, and reveals later facts only when their matching scene flags are set.
+ *
+ * Places: Esthorpe (incorporating The Gathering Hall, The Bent Bow, Esthorpe Market, and The Archery Lodge).
+ * People: Hugh Carver, Petra Larkin, and Orla Finch.
+ */
+(function () {
+  "use strict";
+
+  var L = window.LOREBOOK;
+  if (!L || !L.entries) return;
+  function truthy(v) { return v === true || v === "true"; }
+
+  Array.prototype.push.apply(L.entries, [
+
+    /* ------------------------------------------------------------------ PLACES */
+
+    {
+      id: "esthorpe", category: "places", title: "Esthorpe",
+      sub: "A farming and archery hamlet on open grassland under Harwick",
+      tags: ["Esthorpe", "Harwick", "Western Vale", "Trade", "Lodging"],
+      aliases: [
+        "Esthorpe", "The Gathering Hall", "Gathering Hall", "Muster Roll",
+        "The Bent Bow", "Bent Bow", "Esthorpe Market",
+        "The Archery Lodge", "Archery Lodge", "Target Banks", "Champions' Board"
+      ],
+      link: ["Esthorpe", "Bent Bow", "Esthorpe Market", "Archery Lodge"],
+      unlock: function (s) { return truthy(s.eth_seen) || truthy(s.eth_arrival_seen); },
+      body: function (s) {
+        var out = [
+          "A small, unwalled hamlet on open grassland under the Viscounty of Harwick, six miles east of Harwick and six miles west of [[oxworth|Oxworth]], with the grey hills and Dennholt lying seven miles to the south. Plain cottages of fieldstone and dark timber ring a broad grass green and a roofed stone well, backed by fenced hen-runs, wicker poultry coops, and grey geese.",
+          "Esthorpe raises laying birds, eggs, and geese for the road and neighboring garrisons, and holds a long tradition of supplying archers and scouts under House Reyner's banner."
+        ];
+        if (truthy(s.eth_hall_seen)) {
+          if (truthy(s.met_es_head)) {
+            out.push("The Gathering Hall sits on the west edge of the green behind a wide porch. Inside, village head [[hugh_carver|Hugh Carver]] handles hamlet business beneath a long parchment Muster Roll listing three generations of local bowmen, while Harwick road postings and village errands hang on the back notice rack.");
+          } else {
+            out.push("The Gathering Hall sits on the west edge of the green behind a wide porch, holding two heavy trestle tables, a weathered parchment Muster Roll of local names, and a slatted wooden notice rack.");
+          }
+        }
+        if (truthy(s.eth_bb_seen)) {
+          if (truthy(s.met_petra)) {
+            out.push("The Bent Bow is Esthorpe's low stone inn across from the well, run by [[petra_larkin|Petra Larkin]]. Its flagstone common room serves roast chicken and barley broth, downs barley ale, upstairs rooms, evening bone dice, and a cobbled stable yard behind the wall.");
+          } else {
+            out.push("The Bent Bow is Esthorpe's low stone inn across from the well, serving hot chicken broth, downs barley ale, upstairs rooms, evening bone dice, and a cobbled stable yard behind the wall.");
+          }
+        }
+        if (truthy(s.eth_market_seen)) {
+          out.push("Esthorpe Market fills a gravel yard beside the hedged paddocks and road bend under patched canvas awnings, where sellers weigh eggs, wrapped poultry, goose feathers, and passing road goods around an iron beam-scale.");
+        }
+        if (truthy(s.eth_lodge_seen)) {
+          if (truthy(s.met_orla)) {
+            out.push("The Archery Lodge sits along the northern edge of the green, opening out onto three grass-mounded straw target banks. Inside, bowyer [[orla_finch|Orla Finch]] works a bench stacked with bows, ash staves, and grey goose feathers, and oversees Esthorpe's seasonal bow matches from spring through autumn.");
+          } else {
+            out.push("The Archery Lodge sits along the northern edge of the green, opening onto three grass-mounded straw target banks where seasonal bow matches are held from spring through autumn.");
+          }
+          if (Number(s.eth_tourney_wins) > 0) {
+            out.push("Your name stands carved into the Lodge's cedar Champions' Board with " + Number(s.eth_tourney_wins) + (Number(s.eth_tourney_wins) === 1 ? " seasonal tourney win." : " seasonal tourney wins."));
+          }
+        }
+        return out;
+      },
+      see: ["western_vale", "oxworth", "hugh_carver", "petra_larkin", "orla_finch"]
+    },
+
+    /* ------------------------------------------------------------------ PEOPLE */
+
+    {
+      id: "hugh_carver", category: "people", title: "Hugh Carver",
+      sub: "Village head of Esthorpe",
+      role: "Village Head, The Gathering Hall (Esthorpe)",
+      tags: ["Esthorpe", "Harwick"],
+      aliases: ["Hugh", "Carver", "village head", "Muster Roll"],
+      link: ["Hugh Carver"],
+      unlock: "met_es_head",
+      body: function (s) {
+        var out = [
+          "The village head of [[esthorpe|Esthorpe]], a spare, straight-backed human man in his early sixties with a sun-lined face, cropped iron-grey hair, and a pale scar pulling across the joint of his left thumb. Wearing a mended dark-green wool vest with a brass Reyner service clasp pinned at his collar, he works from the front trestle table in the Gathering Hall beneath Esthorpe's parchment Muster Roll."
+        ];
+        if (truthy(s.eth_gh_asked_village)) {
+          out.push("He describes Esthorpe as a plain, proud hamlet under Viscount Baldric Reyner of Harwick: raising eggs, poultry, and goose feathers for the road while answering Harwick's summons by name off the family Muster Roll rather than like strangers.");
+        }
+        if (truthy(s.eth_gh_asked_service)) {
+          out.push("He marched twenty-two seasons as a bowman and ridge scout under Harwick's banner until a damp bowstring snapped in frost at full draw and tore his left thumb stiff, ending his years on the line.");
+        }
+        if (truthy(s.eth_gh_asked_post)) {
+          out.push("When his thumb retired him from war bows, Esthorpe's households put him in the village head's chair because he knew every family on the Muster Roll by face and voice and would hold Harwick's muster clerks and passing Dennholt riders to proper form.");
+        }
+        return out;
+      },
+      see: ["esthorpe", "petra_larkin", "orla_finch"]
+    },
+
+    {
+      id: "petra_larkin", category: "people", title: "Petra Larkin",
+      sub: "Innkeeper of The Bent Bow",
+      role: "Innkeeper, The Bent Bow (Esthorpe)",
+      tags: ["Esthorpe", "Harwick", "Lodging"],
+      aliases: ["Petra", "Larkin", "innkeeper", "Bent Bow"],
+      link: ["Petra Larkin", "Petra"],
+      unlock: "met_petra",
+      body: function (s) {
+        var out = [
+          "The sturdy, warm-mannered human innkeeper of The [[esthorpe|Bent Bow]] in her late forties, with ruddy cheeks, keen dark eyes, thick chestnut-and-grey hair braided tight under a clean kerchief, and a worn oak cudgel hooked neatly beneath her plank sideboard."
+        ];
+        if (truthy(s.eth_bb_asked_village)) {
+          out.push("She sees a steady stream of Oxworth cattle drovers, Harwick wool wagons, and Dennholt limestone carters rolling past the green—alongside visiting bowmen during the seasonal shoots and Oxworth's retired former village head who moved down the lane.");
+        }
+        if (truthy(s.eth_bb_asked_self)) {
+          out.push("Raised in Esthorpe tending geese and laying hens, she bought the corner stone house twelve years ago using her own egg savings and her late husband's muster pay after he failed to return from a wet autumn scout watch for House Reyner.");
+        }
+        if (truthy(s.eth_bb_asked_cudgel)) {
+          out.push("She refuses to allow drawn steel over her flagstones, noting that one solid rap of her oak cudgel against the counter ends most quarrels between Harwick levy men and Dennholt quarry guards before a stool even tips.");
+        }
+        return out;
+      },
+      see: ["esthorpe", "hugh_carver", "orla_finch", "bram_tallow"]
+    },
+
+    {
+      id: "orla_finch", category: "people", title: "Orla Finch",
+      sub: "Bowyer and fletcher of The Archery Lodge",
+      role: "Bowyer & Fletcher, The Archery Lodge (Esthorpe)",
+      tags: ["Esthorpe", "Harwick", "Trade"],
+      aliases: ["Orla", "Finch", "bowyer", "fletcher", "Archery Lodge"],
+      link: ["Orla Finch", "Orla"],
+      unlock: "met_orla",
+      body: function (s) {
+        var out = [
+          "The wiry, blunt-spoken halfling bowyer and fletcher running The [[esthorpe|Archery Lodge]] in her late thirties, with wind-tanned skin, sharp grey-green eyes, short-cropped dark hair clear of a bowstring, resin- and dye-stained fingers, and a stiff leather shooting tab looped at her belt. She trades hunting bows, shortbows, and longbows from her bench and presides over Esthorpe's seasonal bow matches."
+        ];
+        if (truthy(s.eth_lg_asked_lodge)) {
+          out.push("She credits Esthorpe's lodge to goose wings and local pride: stiff grey pinion feathers from the village coops, straight ash staves from Harwick and Caldby's wood-edge, and three generations of Reyner bowmen who built a dry bench beside the target banks.");
+        }
+        if (truthy(s.eth_lg_asked_self)) {
+          out.push("Trained under a bowyer in Harwick, she spent eight seasons riding scout and repairing bows for Viscount Reyner's companies before taking over Esthorpe's bench from its aging fletcher ten years ago.");
+        }
+        if (truthy(s.eth_lg_asked_craft)) {
+          out.push("She judges bowmen by whether they read the grass for downs wind instead of fighting the gust, and bars parlor magic from her chalk shooting line.");
+        }
+        if (Number(s.eth_tourney_wins) > 0) {
+          out.push("She has carved your name onto the top column of the Lodge's cedar Champions' Board after your seasonal match victory.");
+        }
+        return out;
+      },
+      see: ["esthorpe", "hugh_carver", "petra_larkin"]
+    }
+
+  ]);
+})();
+
+
+================================================================================
+SECTION B — EXISTING FILES TO PATCH & WIRE
+================================================================================
+
+1. web/mygame/scenes/startup_parts/48_market.txt
+   Add:
+     *create market_eth_market ""
+     *create market_eth_lodge ""
+
+2. web/mygame/overworld-data.js
+   a) In DISTRICT_ZONE, add:
+        esthorpe: "vale"
+   b) In COURIER_TILES, add:
+        es: { place: "the Gathering Hall", setting: "village", region: "marches" }
+
+3. web/mygame/scenes/overworld/overworld.txt
+   Find the settlement entry dispatch block (where ml -> hartwell/millstow/millstow ml_arrive, pc -> hartwell/palmcote/palmcote pc_arrive, rn2 -> hartwell/oxworth/oxworth ox_arrive).
+   Add the matching entry option for ow_pos = "es":
+     *if (ow_pos = "es")
+       # Enter Esthorpe. [~5 min]
+         *goto_scene harwick/esthorpe/esthorpe eth_arrive
+   (Match exact wording/style used by Millstow/Palmcote/Oxworth in overworld.txt.)
+
+4. web/mygame/scenes/port_valen/radiant/notice_board.txt AND hall_courier.txt (and any hall_road/hall_stray return routers that check cr_origin)
+   Inspect where cr_origin = "ml" or "pc" returns to the village hall (`hartwell/millstow/millstow_gathering_hall ml_gh_front`).
+   Add the matching branch for cr_origin = "es":
+     *elseif (cr_origin = "es")
+       *goto_scene harwick/esthorpe/esthorpe_gathering_hall eth_gh_front
+
+5. tools/gear_catalog.json
+   a) Under trades / shops, add:
+      - "eth_market": open commodity market (copy exact shape of "ml_market" / "pc_market" with commodities: true, menu: false, file: "harwick/esthorpe/esthorpe_market.txt", marker prefix "eth_market").
+      - "eth_lodge": specialist bowyer shop (copy exact shape of "tm_roan" / "ht_sm" or another menu: false specialist weapon shop, file: "harwick/esthorpe/archery_lodge.txt", marker prefix "eth_lodge", buyer matching the shop_cart_run buyer in archery_lodge.txt — update archery_lodge.txt's shop_cart_run buyer if a different buyer key is standard for bowyers/woodworkers).
+   b) On the catalog entries for `hunting_bow`, `longshade_shortbow`, and `longbow`, add `"eth_lodge"` to their shop lists so Orla stocks those 3 bows (and buys bows back if specialist weapon shops support buyback in gear_catalog.json).
+   c) DO NOT add `fire_arrow` or `ice_arrow` to `eth_lodge` yet.
+
+6. tools/market_defs.json
+   Verify `"es"` is already in settlements (pop 300). Add market definitions for:
+   - "eth_market": { tile: "es", commodities: true, purse: <match similar 300-pop village like whitefold/redvein>, depthMult: <match similar small village> }
+   - "eth_lodge": { tile: "es", commodities: false, purse: <match small specialist shop, e.g. 200-350c>, ... } (copy exact schema of existing specialist shops in market_defs.json).
+
+7. web/mygame/trade.js
+   Add `"eth_market"` and `"eth_lodge"` to `PILOT` (matching the exact config shape of `"ml_market"` and specialist shops like `"tm_roan"` / `"ht_sm"`).
+
+8. web/mygame/scenes/calendar.txt
+   Find where daily inn dice bankrolls reset (e.g., `sail_dice_bankroll`, `branch_dice_bankroll`).
+   Add:
+     *set bow_dice_bankroll 40
+
+9. web/mygame/scenes/crafting.txt AND web/mygame/scenes/character_progression.txt
+   Check how `"turning_sail"` and `"green_branch"` are handled in `cook_site_set` and `inn_room_training`.
+   Add `"bent_bow"` with matching entries (inn hearth/room in Esthorpe).
+
+10. tools/gen_city_settlements.js
+    Register `esthorpe` (copying `millstow` / `palmcote` structure: hub `harwick/esthorpe/esthorpe.txt` label `eth_menu`, hall `harwick/esthorpe/esthorpe_gathering_hall.txt` `eth_gh_front` -> `eth_gh_board`, inn `harwick/esthorpe/bent_bow.txt` `eth_bb_hall`/`eth_bb_bunk`/`eth_bb_dice`/`eth_bb_yard`, market `harwick/esthorpe/esthorpe_market.txt` `eth_market_ground`, lodge `harwick/esthorpe/archery_lodge.txt` `eth_lg_front`/`eth_lodge_counter`, way out `ow_here`).
+
+11. web/mygame/scenery.js AND web/mygame/ambience.js
+    - In scenery.js: map `esthorpe`, `esthorpe_market`, `esthorpe_archery_lodge`, `esthorpe_bent_bow_yard` (falling back cleanly to existing village/market/stable backdrops if custom Esthorpe wallpapers do not yet exist in /Wallpaper). Note `village_inn_hall`, `village_inn_room`, and `generic_village_gathering_hall` already exist.
+    - In ambience.js: map `esthorpe`, `esthorpe_market`, `esthorpe_archery_lodge`, `esthorpe_bent_bow_yard` to `"village"` (matching Palmcote/Oxworth).
+
+12. web/mygame/names-data.js
+    Add `"Hugh Carver"`, `"Petra Larkin"`, and `"Orla Finch"` to `RESERVED` (match existing array/object format).
+
+13. web/mygame/lorebook-hartwell.js
+    In `oxworth` and `bram_tallow`, add `"esthorpe"` to their `see` arrays so Oxworth cross-links to Esthorpe.
+
+14. web/mygame/index.html AND compile.js
+    - In `web/mygame/index.html`: add `<script src="lorebook-harwick.js"></script>` right after `lorebook-hartwell.js`.
+    - In `compile.js`: add `lorebook-harwick.js` to the script bundling list (beside `lorebook-hartwell.js`), and add the 5 new scene paths under `verifyFileName(...)` if library/settlement scenes are listed there:
+      - `harwick/esthorpe/esthorpe`
+      - `harwick/esthorpe/esthorpe_gathering_hall`
+      - `harwick/esthorpe/bent_bow`
+      - `harwick/esthorpe/esthorpe_market`
+      - `harwick/esthorpe/archery_lodge`
+
+================================================================================
+SECTION C — POST-WIRING GENERATORS & VERIFICATION COMMANDS
+================================================================================
+Run these in order from the repo root and fix any reported issues:
+
+1. node tools/build_startup.js
+2. node tools/gen_gear.js
+3. node tools/gen_world.js
+4. node tools/gen_markets.js
+5. node tools/gen_city_settlements.js
+6. node tools/check_city_settlements.js --write
+7. node tools/check_overworld_map.js
+8. node tools/quicktest_scene.js harwick/esthorpe/esthorpe
+   node tools/quicktest_scene.js harwick/esthorpe/esthorpe_gathering_hall
+   node tools/quicktest_scene.js harwick/esthorpe/bent_bow
+   node tools/quicktest_scene.js harwick/esthorpe/esthorpe_market
+   node tools/quicktest_scene.js harwick/esthorpe/archery_lodge
+9. node tools/lint_all.js web/mygame/scenes/harwick/esthorpe
+10. node compile.js
+================================================================================
+```

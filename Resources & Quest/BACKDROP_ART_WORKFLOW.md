@@ -50,6 +50,29 @@ Name files `<Name>_Day.png` and `<Name>_Night.png` (or a single `<Name>.png`) in
 
 If the tool cannot take an input image for the night edit, use Path B for the night picture and give the designer the exact day picture's file name to attach.
 
+### 3.1 The gen-image tool (ChatGPT in the designer's Chrome)
+
+`C:\Users\Kwesey\Tools\gen-image\gen-image.ps1` is the image tool for Path A. It sits outside the repo. It opens ChatGPT in the designer's Chrome, where they are already logged in, and types the prompts. A Tampermonkey userscript, `chatgpt-autosave.user.js` in the same folder, saves each finished image. The script then moves it to `-OutDir` as `<Name>.png` and prints `Saved: <path>` and `Chat: <url>`. Setup is in that folder's `README.md`.
+
+- **Prompts in one run go to one chat.** That is how the night edit sees the day picture (step 5). `-DayNight` makes `<Name>_Day` and then sends the 5.2 night edit as `<Name>_Night`. `-NightExtra "..."` adds the place's own night lines. The 5.2 base text is a copy inside the script. Change both together.
+- **The default `-OutDir` is `Wallpaper/`.** Send candidates elsewhere, such as `-OutDir C:\Users\Kwesey\Tools\gen-image\candidates`, so `gen_ui_art.js` never builds an unchosen picture.
+- **Each image takes about a minute.** Run the tool in the background. It waits up to 10 minutes per image. It will not overwrite a file unless given `-Force`.
+- **The designer's ChatGPT account is on the free plan.** It allows only a few images a day, so make 2 candidates, not 4, unless the designer says otherwise.
+
+Path A with the tool:
+
+1. **Candidates:** run it once per candidate. Each run is a new chat. Note the `Chat:` URL each one prints.
+   `gen-image.ps1 "<5.1 day prompt>" -Name Palmcote_Day_a -OutDir C:\Users\Kwesey\Tools\gen-image\candidates`
+2. **The designer picks one.** Copy it into `Wallpaper/` as `<Name>_Day.png`.
+3. **Night, in the chosen picture's chat:**
+   `gen-image.ps1 -Night -Name Palmcote -ChatUrl <that Chat: url> -NightExtra "<what packs up, what glows>"`
+   This saves `Wallpaper/Palmcote_Night.png`.
+4. **Check that nothing moved** (step 5's rule), then do section 4.
+
+If the designer wants one quick pair to review together, use `gen-image.ps1 "<day prompt>" -Name Palmcote -DayNight -NightExtra "..."`.
+
+If a run times out, ChatGPT has probably changed its page. The selectors are at the top of the userscript. Inspect the page with Claude in Chrome and fix them.
+
 ---
 
 ## 4. Register and build (either path)

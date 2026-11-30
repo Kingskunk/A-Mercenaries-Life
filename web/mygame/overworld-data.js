@@ -53,6 +53,10 @@
   var MOUNT_MINUTES_PER_MILE = 12;
   var MOUNT_DUSK_MINUTES_PER_MILE = 15;
   var MOUNT_DARK_MINUTES_PER_MILE = 24;
+  // Trusted mount (horse_bond >= 6 and no loose shoe): a steadier, freer stride (~15% faster).
+  var MOUNT_BOND_MINUTES_PER_MILE = 10;
+  var MOUNT_BOND_DUSK_MINUTES_PER_MILE = 13;
+  var MOUNT_BOND_DARK_MINUTES_PER_MILE = 20;
   var DAYLIGHT_START = 420; // 07:00, when calendar.txt changes Pre-Dawn to Morning
   var DUSK_START = 1080;    // 18:00
   var NIGHT_START = 1260;   // 21:00
@@ -679,9 +683,9 @@
       territory: "gault",
       danger: 2,
       climate: -1,
-      walk: "The road narrows toward a small border hamlet, a handful of plain roofs set close against open hill ground.",
-      info: "A small hamlet on the high ground near the border.",
-      here: "A handful of plain roofs stand close together on open, windswept ground near the high country."
+      walk: "The road runs on across open grassland toward a small hamlet, a cluster of plain roofs among hedged paddocks and hen-runs.",
+      info: "A small farming hamlet on open grassland, the hills rising a few miles to the south.",
+      here: "A cluster of plain roofs stands among hedged paddocks on open ground, hens scratching in the yards and the hills a grey line to the south."
     },
     ad: {
       name: "Addercombe", kind: "village", x: -11.476709999999999, y: -8.48879076923077,
@@ -939,9 +943,10 @@
   // time so a route can change pace exactly when it crosses dusk, night or dawn. Darkness needs
   // a usable light; poor visibility forces the same roadside halt. A halt waits until 07:00 and
   // then the route continues, so picking a far tile never silently ignores the night.
-  function travelPlan(from, to, startMinute, hasNightLight, poorVisibility, mounted) {
+  function travelPlan(from, to, startMinute, hasNightLight, poorVisibility, mounted, bondedMount) {
     var r = route(from, to);
     if (!r.ok) return { ok: false, miles: 0, walkMinutes: 0, haltMinutes: 0, minutes: 0, nightMiles: 0, duskMiles: 0, nightStops: 0, arrivalMinute: 0, arrivalDayOffset: 0 };
+    var fastMount = !!(mounted && bondedMount);
     var t = Math.max(0, Math.floor(Number(startMinute) || 0)) % 1440;
     var dayOffset = 0, walk = 0, halt = 0, nightMiles = 0, duskMiles = 0, stops = 0, ends = [];
     function advance(n) { t += n; while (t >= 1440) { t -= 1440; dayOffset++; } }
@@ -954,7 +959,7 @@
           halt += wait; stops++; advance(wait);
           continue;
         }
-        var pace = dark ? (mounted ? MOUNT_DARK_MINUTES_PER_MILE : DARK_MINUTES_PER_MILE) : (t >= DUSK_START ? (mounted ? MOUNT_DUSK_MINUTES_PER_MILE : DUSK_MINUTES_PER_MILE) : (mounted ? MOUNT_MINUTES_PER_MILE : MINUTES_PER_MILE));
+        var pace = dark ? (fastMount ? MOUNT_BOND_DARK_MINUTES_PER_MILE : (mounted ? MOUNT_DARK_MINUTES_PER_MILE : DARK_MINUTES_PER_MILE)) : (t >= DUSK_START ? (fastMount ? MOUNT_BOND_DUSK_MINUTES_PER_MILE : (mounted ? MOUNT_DUSK_MINUTES_PER_MILE : DUSK_MINUTES_PER_MILE)) : (fastMount ? MOUNT_BOND_MINUTES_PER_MILE : (mounted ? MOUNT_MINUTES_PER_MILE : MINUTES_PER_MILE)));
         // the terrain of this leg: a mile of pathless forest takes twice the time (calendar.txt travel_step applies the same percent, so the forecast and the trip agree)
         pace = Math.round(pace * (r.legs[i].pace || 100) / 100);
         if (dark) nightMiles++;
@@ -963,7 +968,7 @@
       }
       ends.push(t);
     }
-    return { mounted: !!mounted, ends: ends, ok: true, miles: r.miles, walkMinutes: walk, haltMinutes: halt, minutes: walk + halt, nightMiles: nightMiles, duskMiles: duskMiles, nightStops: stops, arrivalMinute: t, arrivalDayOffset: dayOffset };
+    return { mounted: !!mounted, bondedMount: fastMount, ends: ends, ok: true, miles: r.miles, walkMinutes: walk, haltMinutes: halt, minutes: walk + halt, nightMiles: nightMiles, duskMiles: duskMiles, nightStops: stops, arrivalMinute: t, arrivalDayOffset: dayOffset };
   }
 
 

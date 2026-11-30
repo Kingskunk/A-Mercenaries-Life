@@ -1587,7 +1587,15 @@
       weight: 0,
       keep: "You would never leave your horse behind.",   // a keep tag (web/mygame/discard.js): the reason it can never be thrown away
       name: function (s) { return String(s.horse_name || "Horse"); },
-      description: function (s) { return "Your " + String(s.horse_coat || "") + " " + (s.horse_sex === "gelding" ? "gelding" : "mare") + ", bridled and saddled. You ride on the road: a mile takes about 12 minutes instead of 24. A stable keeps it for 2 copper a day in a town or city and 1 in a village, and it grazes free on the road. Three days unpaid and the stable keeps it." + (Number(s.horse_unpaid_days) > 0 ? " The stable is owed " + Number(s.horse_owed) + " copper (" + Number(s.horse_unpaid_days) + " days unpaid)." : "");; },
+      description: function (s) {
+        var bond = Math.max(0, Math.min(10, Math.floor(Number(s.horse_bond) || 0)));
+        var loose = s.horse_loose_shoe === true || s.horse_loose_shoe === "true";
+        var trusted = bond >= 6 && !loose;
+        var paceLine = trusted ? "Trusted mount (Bond " + bond + "/10): a mile takes about 10 minutes instead of 24." : "You ride on the road: a mile takes about 12 minutes instead of 24 (Bond " + bond + "/10).";
+        var shoeLine = loose ? " A near fore-shoe is clicking loose and pauses any extra stride until tightened." : "";
+        var unpaidLine = Number(s.horse_unpaid_days) > 0 ? " The stable is owed " + Number(s.horse_owed) + " copper (" + Number(s.horse_unpaid_days) + " days unpaid)." : "";
+        return "Your " + String(s.horse_coat || "") + " " + (s.horse_sex === "gelding" ? "gelding" : "mare") + ", bridled and saddled. " + paceLine + shoeLine + " A stable keeps it for 2 copper a day in a town or city and 1 in a village, and it grazes free on the road. Three days unpaid and the stable keeps it." + unpaidLine;
+      },
       badge: function () { return "Ridden"; }
     },
     // ---- accessories & trinkets ----

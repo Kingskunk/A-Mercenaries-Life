@@ -49,6 +49,16 @@
 *line_break
 ${ow_here_text}
 *gosub ow_sky
+*if (ow_can_camp)
+  *if (has_horse)
+    *if (horse_loose_shoe)
+      ${horse_name} stands beside you on the verge, shifting weight off a clicking fore-shoe.
+    *elseif (weather_wet)
+      ${horse_name} stands beside you with ${horse_pos} head turned from the wet, steam lifting faintly off ${horse_pos} coat.
+    *else
+      ${horse_name} stands easy beside you on the verge, cropping at the grass along the shoulder.
+  *if ((sts_stage = "ready") and (sts_beast))
+    At the end of your lead rope, ${sts_phrase} waits on the road margin for the walk back to ${sts_origin_name}.
 *choice
   # Travel to the tile you picked on the map.
     *goto ow_travel
@@ -570,14 +580,10 @@ ${ow_here_text}
   *comment Worked out once per page: is this a real tile with a road to it, where the player stood, and what the road costs from there. ow_pos moves to the destination inside this same
   *comment lock (only for a valid trip), so a replay reads the stored values back instead of working a route from a position that has already changed.
   *comment The forecast in Overworld.travelPlan is also what the map card shows. Miles are resolved one at a time below so dusk, darkness and dawn change the pace at the same moments in the actual trip.
-  *script var o = window.Overworld; var d = String(stats.ow_dest); var ok = !!(o.nodes[d] && o.nodes[stats.ow_pos] && d !== stats.ow_pos); var day = Number(stats.campaign_day); var light = !!((stats.has_hooded_lantern && stats.has_lamp_oil) || (stats.has_pitch_torch && stats.has_tinderbox) || stats.race_darkvision || stats.inv_devils_sight || stats.feature_dread_ambusher || stats.equipped_ring1_id === "night_eye_ring" || stats.equipped_ring2_id === "night_eye_ring"); var now = Number(stats.clock_hour) * 60 + Number(stats.clock_minute); var poor = String(stats.weather_visibility) === "poor"; var seed = day * 1440 + now; var force = String(stats.ow_event_force); var hale = (ok && String(stats.hale_ring_stage) === "none") ? o.haleRingPlan(String(stats.ow_pos), d, seed, force, now, light, poor, !!stats.has_horse) : null; var pan = (ok && (String(stats.gbp_stage) === "unstarted" || String(stats.gbp_stage) === "declined")) ? o.greybankPanPlan(String(stats.ow_pos), d, seed, force, now, light, poor, !!stats.has_horse) : null; var wolves = (ok && !force && stats.wol_ch1_due === true) ? o.wolvesStartPlan(String(stats.ow_pos), d, now, light, poor, !!stats.has_horse, true) : null; var ev = wolves || hale || pan || (ok ? o.travelEventPlan(String(stats.ow_pos), d, seed, day, Number(stats.ow_event_last_day), force, now, light, poor, !!stats.has_horse) : null); stats.ow_goal = ev ? d : "none"; stats.ow_event_id = ev ? ev.id : "none"; stats.ow_event_seed = ev ? seed : 0; if (ev) { d = ev.tile; stats.ow_dest = d; stats.ow_event_last_day = day; stats.ow_event_force = ""; } var r = ok ? o.route(stats.ow_pos, d) : { ok: false, miles: 0, legs: [] }; var p = ok ? o.travelPlan(stats.ow_pos, d, now, light, String(stats.weather_visibility) === "poor", !!stats.has_horse) : { ok: false, miles: 0, minutes: 0, nightStops: 0 }; ok = ok && r.ok && p.ok; stats.ow_trip_ok = ok; stats.ow_from = stats.ow_pos; stats.ow_miles = ok ? p.miles : 0; stats.ow_minutes = ok ? p.minutes : 0; stats.ow_legs = ok ? r.legs.length : 0; stats.ow_text = ok ? o.duration(p.minutes) : ""; stats.ow_from_name = o.nodes[stats.ow_pos].name; stats.ow_dest_name = ok ? o.nodes[d].name : ""; stats.ow_has_night_light = light; stats.ow_night_stops = 0; stats.ow_night_wait_mins = 0; stats.ow_night_halt_reason = "light";
+  *script var o = window.Overworld; var d = String(stats.ow_dest); var ok = !!(o.nodes[d] && o.nodes[stats.ow_pos] && d !== stats.ow_pos); var day = Number(stats.campaign_day); var light = !!((stats.has_hooded_lantern && stats.has_lamp_oil) || (stats.has_pitch_torch && stats.has_tinderbox) || stats.race_darkvision || stats.inv_devils_sight || stats.feature_dread_ambusher || stats.equipped_ring1_id === "night_eye_ring" || stats.equipped_ring2_id === "night_eye_ring"); var now = Number(stats.clock_hour) * 60 + Number(stats.clock_minute); var poor = String(stats.weather_visibility) === "poor"; var leading = (String(stats.sts_stage) === "ready" && !!stats.sts_beast); var mounted = !!stats.has_horse && !leading; var bonded = mounted && (Number(stats.horse_bond) >= 6) && !stats.horse_loose_shoe; var seed = day * 1440 + now; var force = String(stats.ow_event_force); var hale = (ok && String(stats.hale_ring_stage) === "none") ? o.haleRingPlan(String(stats.ow_pos), d, seed, force, now, light, poor, mounted) : null; var pan = (ok && (String(stats.gbp_stage) === "unstarted" || String(stats.gbp_stage) === "declined")) ? o.greybankPanPlan(String(stats.ow_pos), d, seed, force, now, light, poor, mounted) : null; var wolves = (ok && !force && stats.wol_ch1_due === true) ? o.wolvesStartPlan(String(stats.ow_pos), d, now, light, poor, mounted, true) : null; var ev = wolves || hale || pan || (ok ? o.travelEventPlan(String(stats.ow_pos), d, seed, day, Number(stats.ow_event_last_day), force, now, light, poor, mounted) : null); stats.ow_goal = ev ? d : "none"; stats.ow_event_id = ev ? ev.id : "none"; stats.ow_event_seed = ev ? seed : 0; if (ev) { d = ev.tile; stats.ow_dest = d; stats.ow_event_last_day = day; stats.ow_event_force = ""; } var r = ok ? o.route(stats.ow_pos, d) : { ok: false, miles: 0, legs: [] }; var p = ok ? o.travelPlan(stats.ow_pos, d, now, light, String(stats.weather_visibility) === "poor", mounted, bonded) : { ok: false, miles: 0, minutes: 0, nightStops: 0 }; ok = ok && r.ok && p.ok; stats.ow_trip_ok = ok; stats.ow_from = stats.ow_pos; stats.ow_miles = ok ? p.miles : 0; stats.ow_minutes = ok ? p.minutes : 0; stats.ow_legs = ok ? r.legs.length : 0; stats.ow_text = ok ? o.duration(p.minutes) : ""; stats.ow_from_name = o.nodes[stats.ow_pos].name; stats.ow_dest_name = ok ? o.nodes[d].name : ""; stats.ow_has_night_light = light; stats.ow_night_stops = 0; stats.ow_night_wait_mins = 0; stats.ow_night_halt_reason = "light";
   *gosub_scene calendar food_note_clear
   *if (ow_trip_ok)
     *set ow_pos ow_dest
-    *if (has_horse)
-      *set horse_miles_since_shoe (horse_miles_since_shoe + ow_miles)
-      *if (horse_miles_since_shoe >= 60)
-        *set horse_loose_shoe true
     *comment Each mile is charged at the light and weather of the moment. This is deliberately inside the trip lock: advance_time's own lock remembers only its last call on this page.
     *comment The worn gear is the same for every mile, so its cuts are worked out once here (calendar.txt exposure_gear_prime), and a mile is ONE scene call (calendar.txt travel_step): the walk used to be
     *comment about fifty scheduler hops a mile, which in the browser took a quarter of a second a mile (a forty-mile trip took ten seconds).
@@ -601,6 +607,10 @@ ${ow_here_text}
       *set ow_leg_i (ow_leg_i + 1)
       *set ow_leg_mile_i 0
       *goto ow_leg_loop
+    *if (has_horse)
+      *set horse_miles_since_shoe (horse_miles_since_shoe + ow_miles)
+      *if (horse_miles_since_shoe >= 180)
+        *set horse_loose_shoe true
   *set ow_trip_active false
   *set exposure_gear_cached false
   *set ow_trip_locked true
@@ -615,8 +625,15 @@ ${ow_here_text}
   *if (neglect_damage_fatigue > neglect_damage_hunger)
     *set death_cause "exhaustion"
   *goto_scene death death_screen
-[b][🥾 ${ow_from_name} to ${ow_dest_name}: ${ow_miles} miles, ${ow_text}][/b]
+*temp ow_tr_leading ((sts_stage = "ready") and (sts_beast))
+*if ((has_horse) and (not(ow_tr_leading)))
+  [b][🐎 ${ow_from_name} to ${ow_dest_name}: ${ow_miles} miles, ${ow_text}][/b]
+*else
+  [b][🥾 ${ow_from_name} to ${ow_dest_name}: ${ow_miles} miles, ${ow_text}][/b]
 *line_break
+*if ((has_horse) and (horse_loose_shoe))
+  [b][🐎 ${horse_name}'s near fore-shoe is clicking loose.][/b]
+  *line_break
 *if (ow_night_stops > 0)
   *if (ow_night_stops = 1)
     *if (ow_night_halt_reason = "weather")
@@ -753,6 +770,10 @@ You make camp for the night.
   ${sleep_gear_note}
 *if (not(ow_kit_note = ""))
   ${ow_kit_note}
+*if (has_horse)
+  At the edge of camp, ${horse_name} lifts ${horse_pos} head from the picket line as you roll your gear.
+*if ((sts_stage = "ready") and (sts_beast))
+  Beside the staked line, ${sts_phrase} shifts upright and waits for the halter rope.
 *line_break
 *if (ow_camp_mode = "dawn")
   [b][⛺ You slept until dawn. Fatigue cleared.][/b]

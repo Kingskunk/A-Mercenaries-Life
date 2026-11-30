@@ -1,0 +1,47 @@
+{
+  "note": "Road Travel & Presence: trusted mount (bond 6+) rides 10 miles in 100 min, crosses 180-mile shoe threshold on arrival, and shows roadside mount line (refresh-safe).",
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "pv",
+    "ow_dest": "r1",
+    "ow_event_last_day": 12,
+    "campaign_day": 12,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "time_period": "Morning",
+    "day_of_week": "Marketday",
+    "has_horse": true,
+    "horse_name": "Bramble",
+    "horse_coat": "bay",
+    "horse_sex": "gelding",
+    "horse_sub": "he",
+    "horse_sub_cap": "He",
+    "horse_obj": "him",
+    "horse_pos": "his",
+    "horse_bond": 6,
+    "horse_miles_since_shoe": 175,
+    "horse_loose_shoe": false
+  },
+  "steps": [
+    { "pick": "Travel to the tile you picked on the map." }
+  ],
+  "watch": ["ow_pos", "ow_minutes", "clock_hour", "clock_minute", "horse_miles_since_shoe", "horse_loose_shoe"],
+  "expect": {
+    "vars": {
+      "ow_pos": "r1",
+      "ow_minutes": 100,
+      "clock_hour": 11,
+      "clock_minute": 40,
+      "horse_miles_since_shoe": 185,
+      "horse_loose_shoe": true
+    }
+  }
+}

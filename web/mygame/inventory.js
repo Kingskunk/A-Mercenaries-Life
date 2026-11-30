@@ -650,6 +650,7 @@
     var hasSidearm = s.equipped_sidearm_id && s.equipped_sidearm_id !== "none";
     if (hasSidearm && window.EquipmentEngine) html += '<button type="button" class="inv-swap-sidearm" data-swap-sidearm>⇄ Swap Weapon &amp; Sidearm</button>';
     html += '<div class="inv-vitals"><span>AC <b>' + esc(s.armor_class) + '</b></span><span>HP <b>' + esc(s.hp_current) + "/" + esc(s.hp_max) + '</b></span><span>Proficiency <b>+' + esc(s.prof_bonus) + "</b></span></div>";
+    if (!truthy(s.has_horse)) html += leadLineRowHtml(s, true);
     var cs = visibleContainers(s);
     if (view.left === "you") elDoll.innerHTML = leftTabsHtml(cs) + html;
     else if (view.left === "craft") elDoll.innerHTML = leftTabsHtml(cs) + craftPaneHtml(s);
@@ -1181,10 +1182,70 @@
     view.box[idx] = id; note(""); render();
   }
 
+  function mountWhereabouts(s) {
+    if (truthy(s.dg_in_run)) return "Waiting outside";
+    var O = window.Overworld, node = O && O.nodes ? O.nodes[String(s.ow_pos || "")] : null;
+    var isSettlement = !!(node && (node.kind === "city" || node.kind === "town" || node.kind === "village" || node.kind === "fort"));
+    if (truthy(s.ow_on)) {
+      if (!isSettlement) {
+        var atCamp = !!(window.scene && String(window.scene.name || "").indexOf("overworld/camp") >= 0);
+        return atCamp ? "At camp" : "On the road";
+      }
+      return "At " + node.name;
+    }
+    return node ? ("Stabled in " + node.name) : "Stabled";
+  }
+
+  function leadLineRowHtml(s, compact) {
+    if (String(s.sts_stage || "") !== "ready" || !truthy(s.sts_beast)) return "";
+    var beast = String(s.sts_phrase || "recovered stray beast");
+    var dest = String(s.sts_origin_name || "origin village");
+    if (compact) {
+      return '<div class="inv-lead-strip"><span class="inv-lead-k">Lead-Line</span>' +
+        '<span class="inv-lead-v"><b>' + esc(beast) + "</b> &rarr; " + esc(dest) + " <small>(walking pace)</small></span></div>";
+    }
+    return '<div class="inv-mount-lead"><span class="inv-mount-lead-k">Lead-Line</span>' +
+      '<span class="inv-mount-lead-v"><b>' + esc(beast) + "</b> &rarr; " + esc(dest) + " <small>(holds travel to walking pace)</small></span></div>";
+  }
+
+  function mountCardHtml(s) {
+    if (!truthy(s.has_horse)) return "";
+    var name = String(s.horse_name || "Horse");
+    var coat = String(s.horse_coat || "");
+    var sex = s.horse_sex === "gelding" ? "gelding" : "mare";
+    var desc = (coat ? coat + " " : "") + sex;
+    var where = mountWhereabouts(s);
+    var bond = Math.max(0, Math.min(10, Math.floor(Number(s.horse_bond) || 0)));
+    var loose = truthy(s.horse_loose_shoe);
+    var bondNote = bond >= 6 ? (loose ? "Trusted · stride paused by loose shoe" : "Trusted · faster stride") : (bond >= 3 ? "Steady" : "Wary");
+    var day = Number(s.campaign_day) || 0;
+    var brushed = (Number(s.horse_groom_day) || 0) === day;
+    var fed = (Number(s.horse_feed_day) || 0) === day;
+    var O = window.Overworld, node = O && O.nodes ? O.nodes[String(s.ow_pos || "")] : null;
+    var rate = (node && node.kind === "village") ? 1 : 2;
+    var owed = Math.max(0, Math.floor(Number(s.horse_owed) || 0));
+    var unpaid = Math.max(0, Math.floor(Number(s.horse_unpaid_days) || 0));
+    var boardTxt = owed > 0 ? ("Board: " + owed + "c unpaid (" + unpaid + "/3d)") : ("Board: " + rate + "c/nt · Settled");
+    return '<div class="inv-mount-card">' +
+      '<div class="inv-mount-head">' +
+        '<div class="inv-mount-id"><b>' + esc(name) + '</b> <span class="inv-mount-desc">' + esc(desc) + "</span></div>" +
+        '<span class="inv-mount-where">' + esc(where) + "</span>" +
+      "</div>" +
+      '<div class="inv-mount-bond">Bond <b>' + bond + '/10</b> <span class="inv-mount-muted">(' + esc(bondNote) + ")</span></div>" +
+      '<div class="inv-mount-chips">' +
+        '<span class="inv-mchip">Care: ' + (brushed ? "Brushed" : "Dusty") + " &middot; " + (fed ? "Fed" : "Unfed") + "</span>" +
+        '<span class="inv-mchip' + (loose ? " inv-mchip-warn" : "") + '">Shoes: ' + (loose ? "Loose fore-shoe" : "Sound") + "</span>" +
+        '<span class="inv-mchip' + (owed > 0 ? " inv-mchip-warn" : "") + '">' + esc(boardTxt) + "</span>" +
+      "</div>" +
+      leadLineRowHtml(s, false) +
+    "</div>";
+  }
+
   // The open container in place of the paper doll: its meter, its note, why it is out of reach if it is, and a grid of what is in it.
   function containerPaneHtml(c, s, bar) {
     var ratio = c.capacity > 0 ? c.total / c.capacity : 0;
-    var html = '<div class="inv-cpane">' + (bar || "") + '<div class="inv-loadbar inv-sbbar' + (ratio >= 0.9 ? " inv-load-near" : "") + '">' +
+    var mountCard = c.id === "saddlebags" ? mountCardHtml(s) : "";
+    var html = '<div class="inv-cpane">' + (bar || "") + mountCard + '<div class="inv-loadbar inv-sbbar' + (ratio >= 0.9 ? " inv-load-near" : "") + '">' +
       '<span class="inv-load-name">' + esc(c.name) + '</span><span class="inv-load-num">' + fmtLoad(c.total) + " / " + fmtLoad(c.capacity) + "</span>" +
       '<span class="inv-load-track"><i style="width:' + Math.min(100, Math.round(ratio * 100)) + '%"></i></span></div>' +
       (c.note ? '<div class="inv-cnote">' + esc(c.note) + "</div>" : "") +

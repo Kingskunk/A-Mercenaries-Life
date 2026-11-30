@@ -1384,6 +1384,11 @@
     *set has_horse false
     *set horse_owed 0
     *set horse_unpaid_days 0
+    *set horse_bond 0
+    *set horse_groom_day 0
+    *set horse_feed_day 0
+    *set horse_miles_since_shoe 0
+    *set horse_loose_shoe false
     *set horse_toast "The stable has kept ${horse_kept_name} for its unpaid board."
 *return
 
@@ -1407,9 +1412,18 @@
   *set ow_leg_minutes 30
 *else
   *set ow_leg_minutes 24
-*comment A rider covers a mile in half the time by day and at dusk, and in the dark still takes half (overworld-data.js MOUNT_*_MINUTES_PER_MILE).
-*if (has_horse)
-  *set ow_leg_minutes (ow_leg_minutes / 2)
+*comment A rider covers a mile in half the time by day and at dusk, and in the dark still takes half (overworld-data.js MOUNT_*_MINUTES_PER_MILE). Leading a recovered stray beast holds you to a walking pace; a trusted mount (horse_bond >= 6, no loose shoe) moves at 10 / 13 / 20 min a mile.
+*temp ts_leading ((sts_stage = "ready") and (sts_beast))
+*if ((has_horse) and (not(ts_leading)))
+  *if ((horse_bond >= 6) and (not(horse_loose_shoe)))
+    *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+      *set ow_leg_minutes 20
+    *elseif (time_period = "Dusk")
+      *set ow_leg_minutes 13
+    *else
+      *set ow_leg_minutes 10
+  *else
+    *set ow_leg_minutes (ow_leg_minutes / 2)
 *comment Terrain (2026-10-11): ow_leg_pace is the percent of a road mile this leg takes (100 road, 200 pathless forest; overworld-data.js TERRAIN), set by overworld.txt for the leg. Rounded to whole minutes, as travelPlan does.
 *if (not(ow_leg_pace = 100))
   *set ow_leg_minutes round((ow_leg_minutes * ow_leg_pace) / 100)

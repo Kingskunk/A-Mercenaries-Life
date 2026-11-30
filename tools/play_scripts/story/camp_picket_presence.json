@@ -1,0 +1,59 @@
+{
+  "note": "Camp Picket Line: brush mount, water at stream, tighten loose shoe with tool kit, check recovered stray beast, return to fire (refresh-safe).",
+  "scene": "overworld/camp",
+  "label": "camp_hub",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Afternoon",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "r2",
+    "ow_name": "Greybank Road",
+    "ow_water": true,
+    "ow_water_name": "the stream",
+    "campaign_day": 12,
+    "clock_hour": 14,
+    "clock_minute": 0,
+    "time_period": "Afternoon",
+    "day_of_week": "Marketday",
+    "has_horse": true,
+    "horse_name": "Bramble",
+    "horse_coat": "bay",
+    "horse_sex": "gelding",
+    "horse_sub": "he",
+    "horse_sub_cap": "He",
+    "horse_obj": "him",
+    "horse_pos": "his",
+    "horse_bond": 6,
+    "horse_groom_day": 0,
+    "horse_feed_day": 0,
+    "horse_miles_since_shoe": 185,
+    "horse_loose_shoe": true,
+    "has_tool_kit": true,
+    "sts_stage": "ready",
+    "sts_beast": true,
+    "sts_phrase": "the speckled milk cow",
+    "sts_origin_name": "Brinewick"
+  },
+  "steps": [
+    { "pick": "Check the picket line." },
+    { "pick": "Brush down Bramble's coat" },
+    { "pick": "Lead Bramble to water" },
+    { "pick": "Use your tool kit to tap Bramble's loose shoe tight." },
+    { "pick": "Check the speckled milk cow's halter" },
+    { "pick": "Return to the fire." }
+  ],
+  "watch": ["horse_bond", "horse_groom_day", "horse_feed_day", "horse_loose_shoe", "horse_miles_since_shoe"],
+  "expect": {
+    "vars": {
+      "horse_bond": 8,
+      "horse_groom_day": 12,
+      "horse_feed_day": 12,
+      "horse_loose_shoe": false,
+      "horse_miles_since_shoe": 0
+    }
+  }
+}
