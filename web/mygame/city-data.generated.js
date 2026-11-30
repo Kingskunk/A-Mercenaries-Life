@@ -1051,6 +1051,61 @@ window.CITY_SETTLEMENTS = {
    }
   ]
  },
+ "esthorpe": {
+  "name": "Esthorpe",
+  "keys": [
+   "eth_menu:eth_gh",
+   "eth_gh_front:eth_gh_board",
+   "eth_menu:eth_bb",
+   "eth_menu:ow_here"
+  ],
+  "services": [
+   {
+    "id": "board",
+    "name": "Notice Board",
+    "seen": "eth_hall_seen",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the Notice Board.",
+    "steps": [
+     "eth_menu:eth_gh",
+     "eth_gh_front:eth_gh_board"
+    ],
+    "stepMin": [
+     0,
+     0
+    ]
+   },
+   {
+    "id": "inn",
+    "name": "The Bent Bow",
+    "seen": "eth_bb_seen",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the Bent Bow.",
+    "steps": [
+     "eth_menu:eth_bb"
+    ],
+    "stepMin": [
+     0
+    ]
+   },
+   {
+    "id": "leave",
+    "name": "Leave Esthorpe",
+    "seen": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You take the road out of Esthorpe.",
+    "steps": [
+     "eth_menu:ow_here"
+    ],
+    "stepMin": [
+     0
+    ]
+   }
+  ]
+ },
  "hartwell": {
   "name": "Hartwell",
   "keys": [

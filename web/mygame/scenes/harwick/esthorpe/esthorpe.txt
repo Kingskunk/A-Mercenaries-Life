@@ -1,0 +1,269 @@
+*comment ====================================================================================
+*comment ESTHORPE: a small farming and archery hamlet on open grassland under the Viscounty of Harwick (overworld tile "es").
+*comment Wired stops:
+*comment   - esthorpe_gathering_hall.txt (The Gathering Hall + notice board; village head Hugh Carver)
+*comment   - bent_bow.txt (The Bent Bow inn; innkeeper Petra Larkin)
+*comment   - esthorpe_market.txt (Esthorpe Market; trade hub eth_market): wired with the shops in a later piece.
+*comment   - archery_lodge.txt (The Archery Lodge + target banks + seasonal tourney; bowyer Orla Finch; shop eth_lodge)
+*comment Backdrop: esthorpe (scenery.js SCENE_PLACES); ambience: "village" (ambience.js ALIAS).
+*comment ====================================================================================
+
+*label esthorpe
+*gosub eth_enter
+*gosub eth_header
+*gosub eth_layers
+*goto eth_menu
+
+*comment Shared setup so a direct visit and a later return land in the same state. eth_first_hub is true only on the first visit.
+*label eth_enter
+*temp eth_first_hub false
+*if (not(eth_seen))
+  *set eth_first_hub true
+*set current_district "esthorpe"
+*set scenery_subplace ""
+*set eth_seen true
+*gosub_scene calendar update_hub_condition
+*gosub eth_hours
+*gosub eth_hall_hours
+*gosub eth_lodge_hours
+*return
+
+*comment Archery Lodge hours: Morning through Dusk, shut at night, on the rest day and while dangerous weather has emptied the green.
+*label eth_lodge_hours
+*set eth_ok_lodge false
+*set eth_lodge_closed_reason "shuttered for the night"
+*if (day_of_week = "Hallowday")
+  *set eth_lodge_closed_reason "closed for the rest day"
+  *return
+*if (street_life = "empty")
+  *set eth_lodge_closed_reason "bolted against the weather"
+  *return
+*if ((((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")) or (time_period = "Dusk"))
+  *set eth_ok_lodge true
+  *set eth_lodge_closed_reason ""
+*return
+
+*comment Gathering Hall hours: Morning through Afternoon, shut at dusk, at night, on the rest day and while dangerous weather has emptied the green.
+*label eth_hall_hours
+*set eth_ok_hall false
+*set eth_hall_closed_reason "barred for the night"
+*if (day_of_week = "Hallowday")
+  *set eth_hall_closed_reason "shut for the rest day"
+  *return
+*if (street_life = "empty")
+  *set eth_hall_closed_reason "bolted against the weather"
+  *return
+*if (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))
+  *set eth_ok_hall true
+  *set eth_hall_closed_reason ""
+*elseif (time_period = "Dusk")
+  *set eth_hall_closed_reason "closed for the evening"
+*return
+
+*comment Esthorpe Market hours: Morning through Dusk, shut at night, on the rest day and while dangerous weather has emptied the green.
+*label eth_hours
+*set eth_ok_market false
+*set eth_market_closed_reason "cleared and sheeted for the night"
+*if (day_of_week = "Hallowday")
+  *set eth_market_closed_reason "closed for the rest day"
+  *return
+*if (street_life = "empty")
+  *set eth_market_closed_reason "empty in the weather"
+  *return
+*if ((((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")) or (time_period = "Dusk"))
+  *set eth_ok_market true
+  *set eth_market_closed_reason ""
+*return
+
+*comment The overworld's Esthorpe tile (es) enters here. The last stretch of road costs five minutes once per arrival.
+*label eth_arrive
+*set minutes_to_pass 5
+*set time_advance_call_id "eth_arrive_1"
+*gosub eth_walk_time
+*temp eth_first_arrival false
+*if (not(eth_arrival_seen))
+  *set eth_first_arrival true
+*set eth_arrival_seen true
+*gosub eth_enter
+*gosub eth_header
+*if (eth_first_arrival)
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    The downs road flattens across dark grass toward a low scatter of lit windows. Shadows of hedged paddocks and timber coops flank the verge, and the southern hills form a faint black line against the sky behind them.
+  *elseif (time_period = "Dusk")
+    The road runs across wide grassland as evening settles, passing hedged paddocks and fenced hen-runs into a small cluster of plain roofs with the southern hills darkening in the distance.
+  *else
+    The road runs straight across open grassland between hedged paddocks and fenced yards where hens scratch in the turf. Ahead sits a small cluster of stone roofs around an open green, with a grey line of hills rising several miles to the south.
+*else
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    You follow the quiet downs road past the dark paddocks toward Esthorpe's windows.
+  *elseif (time_period = "Dusk")
+    You come into Esthorpe as evening settles across the open grass.
+  *else
+    You follow the road past the hedged paddocks into Esthorpe.
+*gosub eth_layers
+*goto eth_menu
+
+*label eth_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label eth_header
+[b]◈ ESTHORPE[/b]
+*line_break
+*return
+
+*label eth_layers
+*gosub eth_place
+*gosub eth_sky
+*gosub eth_street
+*return
+
+*comment Places return here without repeating the full village description.
+*label eth_return
+*gosub eth_enter
+*gosub eth_header
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  You step back out onto the quiet green under the open downs sky.
+*elseif (time_period = "Dusk")
+  You step back out beside the green as evening settles over the grass.
+*else
+  You come back out onto Esthorpe's open green.
+*goto eth_menu
+
+*label eth_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. The roofed stone well on the green gives fresh water at hand.
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  *if (eth_ok_hall)
+    # [b]The Gathering Hall[/b]: @{(met_es_head) Hugh Carver's|the village head's} hall and the notice board. [~5 min]
+      *goto_scene harwick/esthorpe/esthorpe_gathering_hall eth_gh
+  *else
+    # [b]The Gathering Hall[/b] (${eth_hall_closed_reason}).
+      *goto_scene harwick/esthorpe/esthorpe_gathering_hall eth_gh_closed
+  # [b]The Bent Bow[/b]: meals, a room upstairs, and a word with the innkeeper. [~5 min]
+    *goto_scene harwick/esthorpe/bent_bow eth_bb
+  *if (eth_ok_lodge)
+    # [b]The Archery Lodge[/b]: the target banks and @{(met_orla) Orla Finch's|the bowyer's} bench. [~5 min]
+      *goto_scene harwick/esthorpe/archery_lodge eth_lg
+  *else
+    # [b]The Archery Lodge[/b] (${eth_lodge_closed_reason}).
+      *goto_scene harwick/esthorpe/archery_lodge eth_lg_closed
+  # [b]The road out of the hamlet[/b]: leave Esthorpe.
+    *set ow_pos "es"
+    *goto_scene overworld/overworld ow_here
+  *comment GEN:BEGIN place_steps eth_menu:eth_gh eth_menu:eth_bb eth_menu:ow_here -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  *if (eth_ok_hall)
+    # ⇥ [pvgo:eth_menu:eth_gh]
+      *goto_scene harwick/esthorpe/esthorpe_gathering_hall eth_gh
+  # ⇥ [pvgo:eth_menu:eth_bb]
+    *goto_scene harwick/esthorpe/bent_bow eth_bb
+  # ⇥ [pvgo:eth_menu:ow_here]
+    *set ow_pos "es"
+    *goto_scene overworld/overworld ow_here
+  *comment GEN:END place_steps eth_menu:eth_gh eth_menu:eth_bb eth_menu:ow_here
+
+*comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once. Nothing here changes with the season or the hour.
+*label eth_place
+*if (eth_first_hub)
+  Esthorpe sits low on open grassland where the road bends between Harwick and Oxworth, with no wall around it. Plain cottages of fieldstone and dark timber ring a broad grass green around a roofed stone well. Behind low stone walls sit fenced hen-runs, wicker poultry coops, and timber roosts packed with laying birds and grey geese.
+
+  Along the west side of the green stands a wide timber-and-plaster gathering hall. Across from the well sits a low stone inn hung with a carved wooden bow bent into an arch, and beside the road bend stand rough market trestles and a hanging beam-scale. On the open northern edge of the green rises a long timber lodge facing a line of grass-mounded earth banks fitted with round straw targets. The air smells of damp grass, woodsmoke, chicken mash, and shaved ash wood.
+*else
+  Esthorpe rings its open grass green and roofed stone well on the flat downs: plain fieldstone cottages, fenced hen-runs and goose yards, the gathering hall, the inn with its bent-bow sign, the market trestles by the road, and the long timber lodge overlooking its grass-mounded target banks.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state. No people here.
+*label eth_sky
+*temp eth_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set eth_dark true
+*if (weather = "Rain")
+  Rain sweeps slantwise across the open grass, drips steadily from the low eaves, and darkens the straw targets along the banks.
+*elseif (weather = "Storm")
+  Gale wind flattens the grass across the green and whips rain hard against the stone cottages and timber shutters. The road ruts run like ditches, and the southern hills disappear behind grey sheets of water.
+*elseif (weather = "Fog")
+  Thick mist settles across the flat downs, hiding the distant hills and leaving only the nearest cottages, coops, and earth target banks visible in pale grey.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow coats the shingled roofs, the coop frames, and the tops of the earth target banks, while the open grassland stretches pale and still toward the hills.
+*elseif (weather = "Blizzard")
+  Driven snow sweeps unchecked across the flat downs, piling against the garden walls and blotting out the target banks and the distant road behind a wall of white.
+*elseif (weather = "Clear")
+  *if (eth_dark)
+    A wide canopy of stars stretches clear above the open grass, throwing pale light over the low stone walls and the dark shapes of the target banks.
+  *elseif (time_period = "Dusk")
+    The low sun lays long copper light across the green and throws stretched shadows from the cottages and target banks over the turf.
+  *else
+    Wide, bright daylight pours across the open downs, warming the pale fieldstone and showing the southern hills sharp on the horizon.
+*else
+  *if (eth_dark)
+    Heavy cloud hides the stars, leaving the open green pitch dark except for warm light spilling from a few shuttered cottage windows.
+  *else
+    Flat grey cloud sits wide over the downs, muting the green grass and turning the distant hills a dull slate.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Water stands in the wheel ruts by the road bend, and the turf around the well and target banks feels heavy and sodden underfoot.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Dampness lingers on the grass and darkens the packed earth around the paddock gates from recent rain.
+*return
+
+*comment ── LAYER 3: STREET ── Current hamlet activity. Daytime work follows the season; the rotating vignette follows the clock.
+*label eth_street
+*temp eth_vignette (((campaign_day * 24) + clock_hour) modulo 6) + 1
+*temp eth_night false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set eth_night true
+*if ((street_life = "empty") and (not(eth_night)))
+  The green stands empty. Poultry coops are weighted with canvas, shutters are hooked tight, and not a single figure crosses the open grass.
+  *return
+*if (eth_night)
+  *if (eth_vignette = 1)
+    A shuttered lantern moves past the hen-runs as someone checks a coop latch, then disappears indoors.
+  *elseif (eth_vignette = 2)
+    A flock of geese honks softly behind a stone wall before settling back into quiet.
+  *elseif (eth_vignette = 3)
+    Low voices and the scrape of a bench carry faintly from the inn before the door thuds shut.
+  *elseif (eth_vignette = 4)
+    A farm dog barks twice toward the southern road, answered only by wind moving through the grass.
+  *elseif (eth_vignette = 5)
+    Woodsmoke drifts low across the green from banked hearths while the target banks sit dark and silent.
+  *else
+    A loose shutter taps once against stone in a passing gust, and the hamlet settles back into stillness.
+  *return
+*if (time_period = "Dusk")
+  Villagers latch the poultry coops against night foxes, pull stray arrows from the straw targets, and latch their shutters as lamps brighten behind the panes.
+  *return
+*if (day_of_week = "Hallowday")
+  The market trestles stand bare and the straw targets sit untouched along the banks. Villagers in clean wool gather on stone walls and porch benches around the well, talking unhurriedly while children toss scraps to the geese.
+  *return
+*if (day_of_week = "Marketday")
+  Extra carts wait along the road bend while carters load wicker poultry crates and straw-packed egg baskets, trading news beside the beam-scale.
+  *return
+*if (current_season = "Spring")
+  Fresh mud lines the paddock gates, newly hatched chicks cheep loud in the sunlit runs, and pale green grass pushes up thick around the target banks.
+*elseif (current_season = "Summer")
+  Warm air carries the dry scent of trampled grass and dust off the downs road, and cottage doors stay propped wide to catch the breeze.
+*elseif (current_season = "Autumn")
+  Brisk wind blows off the southern hills across yellowing grass while villagers stack firewood beside their walls and pack crates of dressed fowl for the road.
+*else
+  Thin chimney smoke rises straight into the cold air, frost dusts the paddock rails, and villagers move briskly between the coops and doors in heavy wool.
+*if (eth_vignette = 1)
+  Two villagers walk across the green carrying a wicker poultry crate slung between them on a stout pole.
+*elseif (eth_vignette = 2)
+  A pair of young archers stand near the northern banks, testing bowstrings and watching the grass bend in the breeze.
+*elseif (eth_vignette = 3)
+  A heavy limestone cart groans north past the road bend from the direction of Dennholt, its driver raising two fingers to a neighbor by the well.
+*elseif (eth_vignette = 4)
+  A woman steps out of a paddock gate with a basket of brown eggs tucked over one arm and a handful of grey goose feathers in the other.
+*elseif (eth_vignette = 5)
+  A rider in a dust-streaked wool cloak trots west out of the hamlet toward the Harwick road, an unstrung bow strapped beside his saddlebag.
+*else
+  A boy crouches beside the stone well with a pocketknife, trimming rough bark off a straight ash stick while geese wander past his boots.
+*return

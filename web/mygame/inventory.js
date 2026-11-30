@@ -1245,7 +1245,7 @@
   function containerPaneHtml(c, s, bar) {
     var ratio = c.capacity > 0 ? c.total / c.capacity : 0;
     var mountCard = c.id === "saddlebags" ? mountCardHtml(s) : "";
-    var html = '<div class="inv-cpane">' + (bar || "") + mountCard + '<div class="inv-loadbar inv-sbbar' + (ratio >= 0.9 ? " inv-load-near" : "") + '">' +
+    var html = '<div class="inv-cpane">' + (bar || "") + '<div class="inv-loadbar inv-sbbar' + (ratio >= 0.9 ? " inv-load-near" : "") + '">' +
       '<span class="inv-load-name">' + esc(c.name) + '</span><span class="inv-load-num">' + fmtLoad(c.total) + " / " + fmtLoad(c.capacity) + "</span>" +
       '<span class="inv-load-track"><i style="width:' + Math.min(100, Math.round(ratio * 100)) + '%"></i></span></div>' +
       (c.note ? '<div class="inv-cnote">' + esc(c.note) + "</div>" : "") +
@@ -1260,7 +1260,7 @@
       html += '<button type="button" class="inv-tile inv-bagitem inv-citem' + (view.csel === r.id ? " inv-sel" : "") + '" data-citem="' + esc(r.id) + '" data-ccell="' + cell + '" draggable="true" aria-label="' + esc(cn.name) + '">' + iconImg(itemIconKey(r)) +
         (cn.count > 1 ? '<span class="inv-cnt">' + cn.count + "</span>" : "") + "</button>";
     }
-    return html + "</div></div>";
+    return html + "</div>" + mountCard + "</div>";
   }
 
   // Move units between the character and the open container, then draw again with the reason when nothing moved.

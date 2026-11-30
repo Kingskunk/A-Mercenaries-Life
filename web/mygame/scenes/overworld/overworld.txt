@@ -313,6 +313,16 @@ ${ow_here_text}
       # The Turning Sail [10m]
         *set ow_direct_entry "ml_inn"
         *goto ow_direct_entry
+  *comment Esthorpe (es): farming and archery hamlet on open grassland under the Viscounty of Harwick.
+  *if (ow_pos = "es")
+    # Go into Esthorpe.
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene harwick/esthorpe/esthorpe eth_arrive
+    *if (eth_bb_seen)
+      # The Bent Bow [10m]
+        *set ow_direct_entry "es_inn"
+        *goto ow_direct_entry
   *comment Hartwell (ht): walled castle and market town, seat of the Viscounty of Hartwell under House Falwick.
   *if (ow_pos = "ht")
     # Go into Hartwell.
@@ -507,6 +517,13 @@ ${ow_here_text}
   *gosub_scene hartwell/millstow/millstow ml_walk_time
   *set current_district "millstow"
   *goto_scene hartwell/millstow/turning_sail ml_ts
+*if (ow_direct_entry = "es_inn")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_es"
+  *gosub_scene harwick/esthorpe/esthorpe eth_walk_time
+  *set current_district "esthorpe"
+  *goto_scene harwick/esthorpe/bent_bow eth_bb
 *if (ow_direct_entry = "ht_inn")
   *set ow_direct_entry ""
   *set minutes_to_pass 5
