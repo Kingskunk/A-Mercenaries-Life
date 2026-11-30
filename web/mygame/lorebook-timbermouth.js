@@ -231,6 +231,43 @@
     },
 
     {
+      id: "osmund_tredge", category: "people", title: "Osmund Tredge",
+      sub: "Sefton Marlowe's clerk",
+      role: "Clerk, Timbermouth",
+      link: ["Osmund Tredge"],
+      tags: ["Barleycross", "Timbermouth"], aliases: ["Tredge", "the clerk", "Marlowe's clerk"],
+      unlock: "met_osmund",
+      body: function (s) {
+        var out = [
+          "A thin, sallow human man in his forties, clean-shaven, with dark hair combed flat over a high forehead and ink ground into the second finger of his right hand. He wears a good coat of blue town wool and blacked boots. He clerks for Sefton Marlowe of Timbermouth, measures land with a knotted cord, and speaks in short, dry sentences, as if reading out a bill of goods."
+        ];
+        if (s.bs_stage === "won") out.push("He lost the hearing over Ruddock's strip at the Barleycross Gathering Hall, and took the news back to his master.");
+        else if (s.bs_stage === "lost") out.push("His master's paper held, and Ruddock's strip at Barleycross is Marlowe's.");
+        return out;
+      },
+      see: ["sefton_marlowe", "barleycross"]
+    },
+
+    {
+      id: "sefton_marlowe", category: "people", title: "Sefton Marlowe",
+      sub: "A Timbermouth landholder",
+      role: "Landholder, Timbermouth",
+      link: ["Sefton Marlowe"],
+      tags: ["Timbermouth", "Barleycross"], aliases: ["Marlowe", "Master Marlowe"],
+      unlock: "met_osmund",
+      body: function (s) {
+        var out = [
+          "A landholder in Timbermouth, known in Barleycross only through his clerk, Osmund Tredge. He bought Edwy Ruddock's paper claim to his uncle Abner's strip beside the Pellam farm, and means to fence it."
+        ];
+        if (s.bs_stage === "won") out.push("Wenna Hart ruled for the village custom, and the strip went to the Pellam farm.");
+        else if (s.bs_field === "leased") out.push("The strip is his, and the Pellam farm works it on a lease of a gold crown a year.");
+        else if (s.bs_stage === "lost") out.push("The strip is his, fenced, with his name burned into a board on the rail.");
+        return out;
+      },
+      see: ["osmund_tredge", "barleycross"]
+    },
+
+    {
       id: "ashrun_holt", category: "places", title: "Ashrun Holt",
       sub: "A forest village on the Ashrun",
       tags: ["Ashrun Holt", "Valen Reach", "Timbermouth"], aliases: ["forest village", "the holt", "longhouse", "the landing", "charcoal camp", "old ash"],

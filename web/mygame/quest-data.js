@@ -256,6 +256,34 @@
       active: function (s) { return s.pf_stage === "offered" || s.pf_stage === "agreed"; }
     },
     {
+      // The Boundary Stone (timbermouth/barleycross/pellam_boundary_stone.txt, 2026-11-30; plan Resources & Quest/quests/pellam_boundary_stone.md): Abner Ruddock's strip beside the Pellam farm, paper against custom, heard by Wenna Hart. Counts toward the level-up pool when won (bs_won).
+      id: "pellam_boundary_stone", title: "The Boundary Stone",
+      giver: "Merel Pellam, the farm at the end of the Barleycross Lane",
+      place: function (s) {
+        if (s.bs_stage === "told") return "Barleycross · the Pellam farm";
+        if (s.bs_stage === "won") return "Barleycross · the Gathering Hall, by day";
+        return "Barleycross · the Gathering Hall and the Pellam farm";
+      },
+      goal: function (s) {
+        if (s.bs_stage === "told") return "Ruddock's strip beside the farm has lain unsown four harvests. Merel wants to work it.";
+        if (s.bs_stage === "won") return "Wenna ruled for the custom. Pay six gold into the village chest for the strip.";
+        var left = Math.max(0, (Number(s.bs_hearing_day) || 0) - (Number(s.campaign_day) || 0));
+        return left > 0
+          ? "Wenna Hart hears the claim to Ruddock's strip in " + left + (left === 1 ? " day." : " days.")
+          : "Wenna Hart will hear the claim to Ruddock's strip at the Gathering Hall, by day.";
+      },
+      clues: function (s) {
+        var c = ["Barleycross custom: land left unsown three harvests running goes to whoever works it next."];
+        if (truthy(s.met_osmund)) c.push("Osmund Tredge, clerk to Sefton Marlowe of Timbermouth, says Abner Ruddock left the strip by paper to his nephew, who sold the claim to Marlowe.");
+        if (s.bs_stage === "disputed") c.push("Merel says nothing in the village is signed without a Hart looking over it. The old men by the pond remember who ploughed each strip.");
+        if (truthy(s.bs_years)) c.push("Nothing has been sown on the strip in four harvests: the blackthorn on it has four rings.");
+        if (truthy(s.bs_flaw)) c.push("The paper's witness, Corran Hart, died the winter before the paper was made.");
+        if (truthy(s.bs_elders)) c.push("The old men by the pond will speak for the custom at the hearing.");
+        return c;
+      },
+      active: function (s) { return s.bs_stage === "told" || s.bs_stage === "disputed" || (s.bs_stage === "won" && !s.bs_field); }
+    },
+    {
       // The Weight of the Road (alderford/whitefold/the_weight_of_the_road.txt): offered on a clear, wet morning when the Whitefold road wall collapses; the player offers their services to Edda Cale. Counts toward the level-2 pool only once a successful repair is carried through the Common's reckoning, and on the insignia.
       id: "weight_road", title: "The Weight of the Road",
       giver: "Edda Cale, Commonwarden of Whitefold",

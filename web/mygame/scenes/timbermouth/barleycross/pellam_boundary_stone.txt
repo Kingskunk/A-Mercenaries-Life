@@ -1,0 +1,373 @@
+*comment ====================================================================================
+*comment THE BOUNDARY STONE (Pellam farm, Phase 5d, story beat 5; plan: Resources & Quest/quests/pellam_boundary_stone.md, parent quests/pellam_farm_phase5.md §7).
+*comment Abner Ruddock's strip beside the farm has lain unsown four harvests since he died. Barleycross custom gives land left unsown three harvests to whoever works it next; a paper
+*comment says Abner left it to his nephew in Timbermouth, who sold the claim to Sefton Marlowe, a Timbermouth landholder. Paper against custom, as at Broadmead. Wenna Hart hears it.
+*comment   bs_stage "none" -> "told" (Merel, in the yard by day, once the farm has two fields worked and its first harvest in) -> "disputed" (Osmund Tredge, Marlowe's clerk, on the strip on a
+*comment   later day; the hearing is set three days out) -> "won" or "lost" (the hearing at the Gathering Hall). Letting the claim go at the strip lands on "lost" with no hearing.
+*comment   THE THREE ROUTES, one try each, while "disputed": the copy of the paper on the Hall board (Investigation DC 13: the witness, Wenna's father Corran Hart, was dead by the paper's
+*comment   date: bs_flaw), the old men by the pond (Persuasion DC 13: they speak for the custom: bs_elders), the strip itself (Nature or Survival DC 12: four harvests unsown: bs_years).
+*comment   THE HEARING: the dead witness wins outright; the case for the custom is Persuasion DC 14 (12 with bs_years, advantage with bs_elders); a lie (Aldis sowed it) is Deception DC 15.
+*comment   Winning: the strip is the farm's for 6 gold to the village chest (bs_field "owned"). Losing: Marlowe will let it for 1 gold a year from the takings (bs_field "leased").
+*comment   Either way the strip becomes the farm's third field (holdings.js addField). bs_won counts toward the level-up pool.
+*comment Entered from pellam_farm.txt (the hook, the clerk, the strip) and green.txt (the paper, the old men, the hearing, paying or leasing). Not in *scene_list: compile.js lists it.
+*comment ====================================================================================
+
+*comment This quest's own clock step: like the village walk but without the settlement event roll, so no wedding interrupts a hearing.
+*label bs_time
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*comment ── BEAT 1: Merel and the fallow strip (from pf_yard, by day, once) ──
+*label bs_hook
+*comment replay-ok: sets the stage and today's day; a repeat changes nothing.
+*set bs_stage "told"
+*set bs_told_day campaign_day
+*set scenery_subplace "pellam_farm"
+Merel is at the bottom of the field, leaning in the gap of the hedge and looking through it at the land beyond: a long strip as wide as the farm's own, gone to thistle and dock, with blackthorn suckers standing waist-high along its edge.
+
+She hears you on the furrows and doesn't turn round. "Abner Ruddock's," she says. "He farmed that forty years and never let a weed stand. Four harvests he's been dead, and look at it."
+
+"Shame to see good ground go to thistles. Who has it now?"
+
+"Nobody. That's the point." Now she turns. "There's a custom in Barleycross older than anybody's paper. Land left unsown three harvests running goes to whoever puts a plough in it next. Abner's has had four." She looks back through the gap. "Aldis always meant to. He never had the hands."
+
+"We've two fields worked and a harvest in. I'd say we could manage a third."
+
+"We could." She pushes off the hedge and brushes the bark from her sleeve. "Think on it. I'd not do it without you."
+
+*goto_scene timbermouth/barleycross/pellam_farm pf_menu
+
+*comment ── BEAT 2: the clerk on the strip (from pf_yard, by day, on a later day than the hook) ──
+*label bs_clerk
+*set scenery_subplace "pellam_farm"
+*comment replay-ok: met_osmund only ever turns true.
+*set met_osmund true
+*if (pf_buyer_seen)
+  Past the gap in the hedge a man is wading through the thistles on Ruddock's strip with a knotted cord, counting under his breath. It is the man in the good town coat who once walked the farm's own field for the Timbermouth buyer.
+*else
+  Past the gap in the hedge a man is wading through the thistles on Ruddock's strip with a knotted cord, counting under his breath.
+
+He is thin and somewhere in his forties, clean-shaven and sallow, with dark hair combed flat over a high forehead. His coat is good blue town wool, his boots were blacked this morning and are caked to the ankle now, and there is ink ground into the second finger of his right hand. Merel stands in the gap with her arms folded, and Linnet watches from behind her skirts.
+
+You go through the gap and wade out to him. "That's a lot of thistles to be counting."
+
+He finishes the knot before he looks up. "Forty-one rods, near enough." He winds the cord round his hand. "Osmund Tredge. I clerk for Master Sefton Marlowe of Timbermouth, who owns this strip."
+
+"${name}. I own half the farm next to it. Since when does he own it?"
+
+"Since the spring. Abner Ruddock left it by his own paper to his sister's son in Timbermouth, and the nephew had no use for land. Master Marlowe bought his claim." He says it the way a man reads out a bill of goods. "He means to fence it before the sowing."
+
+Merel has come up behind you. "It's lain four harvests. Here, that makes it whoever works it next."
+
+"So I'm told." Tredge tucks the cord into his coat. "Custom is a fine thing out here, Mistress Pellam. In Timbermouth we use paper."
+
+*choice
+  # "Then let Wenna Hart hear both. Paper or custom, the village can decide."
+    *goto bs_dispute
+  # "We won't fight Timbermouth over thistles. Would your master let it?"
+    *goto bs_let_go
+
+*label bs_dispute
+*comment replay-ok: sets the stage and a day fixed from today; a repeat changes nothing.
+*set bs_stage "disputed"
+*set bs_hearing_day (campaign_day + 3)
+"Then let Wenna Hart hear both," you say. "Paper or custom. That's how it's done out here, isn't it?"
+
+Tredge looks at you a moment longer, then inclines his head. "As you like. I'll see Mistress Hart on my way out, and she can name a day." He wades back toward the lane, holding his coat-skirts clear of the thistles.
+
+When he has gone, Merel lets out a breath. "Three days, she'll give it. She always gives three."
+
+"Then we've three days to find out what's wrong with his paper."
+
+"If Abner made a paper, I never heard of it, and he told everybody everything." She frowns after Tredge. "And nothing gets signed in this village without a Hart looking over it. Wenna will pin a copy up in the Hall by tonight. She always does."
+
+"What about the custom? Who'll say it's real, besides us?"
+
+"The old men on the bench by the pond. They remember every strip on this side of the brook and who ploughed it." She looks out over the thistles. "And the land knows how long it's lain, if anyone can read it."
+
+*goto_scene timbermouth/barleycross/pellam_farm pf_menu
+
+*label bs_let_go
+*comment replay-ok: sets the stage; a repeat changes nothing.
+*set bs_stage "lost"
+"We won't fight Timbermouth over a strip of thistles," you say. "Would your master let it? We'd work it."
+
+Tredge considers you, then the thistles. "He might. He has no use for a strip six miles from his door." He takes a stub of pencil out of his coat. "A gold crown a year, I should think. I'll leave the paper with Mistress Hart."
+
+When he has gone, Merel says nothing for a while. Then: "Aldis would have fought him." She turns back toward the yard. "But Aldis isn't paying for it."
+
+*goto_scene timbermouth/barleycross/pellam_farm pf_menu
+
+*comment ── ROUTE 1: the strip itself (from pf_menu, by day, while disputed; one try) ──
+*label bs_strip
+*set scenery_subplace "pellam_farm"
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set bs_strip_tried true
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*set hours_to_pass 1
+*set minutes_to_pass 0
+*set time_advance_call_id "bs_strip"
+*gosub bs_time
+You go through the gap and walk Ruddock's strip from the hedge to the brook and back, slowly, with a knife in your hand.
+*gosub_scene dice_engine roll_skill_check 12 "nature" "" "survival" "" "" ""
+*if (check_success)
+  *set bs_years true
+  You cut the thickest of the blackthorn suckers at the root and count the rings: four, and the oldest no thicker than your thumb. Under the thistles the old furrows have slumped into the turf, and among all the weeds there is not one stalk of self-sown barley or oats. Nothing has been sown here since Abner's last harvest, and you could say so to Wenna Hart's face.
+*else
+  You cut a few blackthorn suckers and peer at the rings, but the wood is green and the rings run together, and you can't say whether the weeds have stood three years or five. It is a field of thistles, and that is all it will tell you.
+
+*goto_scene timbermouth/barleycross/pellam_farm pf_menu
+
+*comment ── ROUTE 2: the copy of the paper on the Hall board (from bc_hall_menu, not at night, while disputed; one try) ──
+*label bs_paper
+*set scenery_subplace "bs_hall"
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set bs_paper_tried true
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*set minutes_to_pass 30
+*set time_advance_call_id "bs_paper"
+*gosub bs_time
+The copy is pinned under the slats beside the village's own papers, in Wenna's small round hand: the strip "from the brook to the stone with the cut cross" left by Abner Ruddock to his sister's son, Edwy Ruddock of Timbermouth, dated the spring before Abner died. Under it is Abner's mark, and under that the witness: "Corran Hart, his mark."
+*gosub_scene dice_engine roll_skill_check 13 "investigation" "" "" "" "" ""
+*if (check_success)
+  *set bs_flaw true
+  The village papers beside it are ruled one household to a line, and the Hart line is the first on the board. You run your finger down it. Corran Hart's name is struck through, with a note beside it in the same small round hand: died in the winter. The winter before the paper's date. The witness had been in the ground three months when he signed.
+*else
+  You read it twice. The wording is plain enough, the dates are where they should be, and Abner's mark looks like any other mark. If there is something wrong with it, you can't see it.
+
+*goto_scene timbermouth/barleycross/green bc_hall_menu
+
+*comment ── ROUTE 3: the old men by the pond (from bc_hall_menu, by day, while disputed; one try) ──
+*label bs_elders
+*set scenery_subplace "bs_common"
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set bs_elders_tried true
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*set hours_to_pass 1
+*set minutes_to_pass 0
+*set time_advance_call_id "bs_elders"
+*gosub bs_time
+Three old men sit on the bench by the pond with their pipes, one with a stick between his knees, watching the ducks as if the ducks owed them money. They look up when you stop in front of them.
+
+"You'll be the one with half of Pellam's," says the one with the stick.
+
+"I am. And I've a mind to plough Abner Ruddock's strip next spring, if Barleycross still means what it used to about land left lying."
+*gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
+*if (check_success)
+  *set bs_elders true
+  You sit down on the end of the bench and let them talk: about Abner and his father, about the dry year and the wet year, and who ploughed which strip when. By the end of the second pipe they are telling you the custom as if the whole thing had been their idea.
+
+  "Three harvests," says the one with the stick, and taps it on the ground. "My father had Gorse's strip that way, and Gorse's grandson never said a word. That's the custom." He looks at the others, and they nod. "We'll say so to Wenna. Some Timbermouth clerk with ink on his fingers won't tell us what Barleycross does."
+*else
+  They hear you out, and then the one with the stick looks at the pond for a long time.
+
+  "Timbermouth men have long arms," he says at last. "And that clerk stood the whole bench a jug at the Hall last time he came through." The others find something to look at among the ducks. "Not our business, friend."
+
+*goto_scene timbermouth/barleycross/green bc_hall_menu
+
+*comment ── BEAT 3: THE HEARING (from bc_hall_menu, by day, from bs_hearing_day while disputed) ──
+*label bs_hearing
+*set scenery_subplace "bs_hall"
+*set hours_to_pass 1
+*set minutes_to_pass 0
+*set time_advance_call_id "bs_hearing"
+*gosub bs_time
+Wenna has pulled a trestle out into the middle of the Hall and sits behind it on a stool, with her cold pipe and the village papers. Osmund Tredge stands at one end of the table in his good coat, with the paper flat under his hand. A dozen villagers have found reasons to be on the benches along the walls, and Merel stands at the back with Linnet beside her.
+*if (bs_elders)
+  The three old men from the pond have the bench nearest the table, and the one with the stick nods to you as you come in.
+
+Tredge reads the paper out in a clear, dry voice, and lays it back down. "Abner Ruddock's mark, Mistress Hart, and a witness. Edwy Ruddock sold his claim to Master Marlowe fairly. I have the bill of sale."
+
+"I don't doubt it." Wenna turns her pipe over in her fingers. "And custom says land left unsown three harvests goes to who works it next, and the Pellam farm means to." She looks at you. "Paper or custom, then. Go on."
+
+*temp bs_case_dc 14
+*if (bs_years)
+  *set bs_case_dc 12
+*temp bs_case_adv ""
+*if (bs_elders)
+  *set bs_case_adv ", with advantage"
+*choice
+  *if (bs_flaw)
+    # "Look at the witness, Wenna. Your father signed that paper three months after he died."
+      *goto bs_hearing_flaw
+  # Make the case for the custom.@{show_stat_hints  [Persuasion DC ${bs_case_dc}${bs_case_adv}]|}
+    *goto bs_hearing_case
+  # "Aldis sowed that strip the spring before he died. It was never four harvests."@{show_stat_hints  [Deception DC 15]|}
+    *goto bs_hearing_lie
+
+*label bs_hearing_flaw
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set bs_stage "won"
+  *set bs_won true
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+"Look at the witness," you say. "Corran Hart. Your own board says he died the winter before that paper was made."
+
+The Hall goes quiet. Wenna takes the paper from under Tredge's hand without asking and reads the bottom of it. Then she gets up, goes to the board, and puts her finger on the first line, where her father's name is struck through. She stands there long enough for the benches to start whispering.
+
+"I wrote that line myself," she says, without turning round. "I was there when we buried him." She comes back and lays the paper in front of Tredge. "Somebody in Timbermouth made a dead man's mark, Master Tredge. I'd not lean on it if I were your master."
+
+Tredge looks at the paper for a long moment. To his credit, he doesn't argue. "I'll tell him so."
+
+*goto bs_won_ruling
+
+*label bs_hearing_case
+*if (bs_elders)
+  *set advantage true
+*temp bs_dc 14
+*if (bs_years)
+  *set bs_dc 12
+"There's nothing wrong with his paper that I can see," you say. "But in Barleycross a paper doesn't plough a field."
+
+*if (bs_years)
+  You tell them about the blackthorn you cut on the strip, four rings and no more, and the slumped furrows, and not one stalk of self-sown grain among the thistles.
+
+*if (bs_elders)
+  The old man with the stick gets up before you have finished. "My father had Gorse's strip that way," he tells the Hall, "and nobody's paper said different. Three harvests. That's the custom." The other two say the same, and the benches murmur.
+
+*gosub_scene dice_engine roll_skill_check bs_dc "persuasion" "" "" "" "" ""
+*if (check_success)
+  *goto bs_case_won
+*goto bs_case_lost
+
+*label bs_case_won
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set bs_stage "won"
+  *set bs_won true
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+"Barleycross was here before Timbermouth had a Factor's Hall," you finish. "Abner Ruddock knew the custom, and so did his nephew. If the nephew wanted the strip, he had three harvests to put a plough in it. He never came." You look at Tredge. "Your master bought a claim to four years of thistles."
+
+Wenna lets the quiet stretch. Then she puts the pipe back in her mouth.
+
+"Custom stands," she says.
+
+*goto bs_won_ruling
+
+*label bs_case_lost
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set bs_stage "lost"
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+You say what you came to say, but you can hear it going wrong as you say it: too much about Aldis and the farm, not enough about Barleycross. Tredge waits until you have finished, then answers in four dry sentences about paper, witnesses and the Factor's Hall in Timbermouth, and sits down.
+
+Wenna is quiet for a long time.
+
+"The paper's good, as far as I can see, and it's witnessed," she says at last. "Custom's custom. But I'll not have the Factor's Hall sending men out here over a strip of thistles, and that's what comes next if I rule against a Timbermouth paper." She looks at you, not unkindly. "It's Marlowe's."
+
+*goto bs_lost_ruling
+
+*label bs_hearing_lie
+"Aldis sowed that strip the spring before he died," you say.
+
+*gosub_scene dice_engine roll_skill_check 15 "deception" "" "" "" "" ""
+*if (check_success)
+  *goto bs_lie_won
+*goto bs_lie_lost
+
+*label bs_lie_won
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set bs_stage "won"
+  *set bs_won true
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+"Oats, broadcast, no plough. It came up thin and the birds had most of it, but it was sown. So by custom it was his, and it's the farm's now."
+
+Behind you, Merel says nothing at all. Tredge opens his mouth, and you look at him until he closes it: he wasn't here that spring, and he knows it.
+
+Wenna watches you over her pipe for a long, uncomfortable moment. "Nobody told me," she says.
+
+"Nobody tells you about oats."
+
+Someone on the benches laughs. Wenna sighs through her nose. "Custom stands," she says.
+
+*goto bs_won_ruling
+
+*label bs_lie_lost
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set bs_stage "lost"
+  *set bs_lie_caught true
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+"It was never four harvests."
+
+"Did he?" Wenna turns on her stool. "Merel?"
+
+Every head in the Hall turns to the back. Merel looks at you, then at the floor. "No," she says quietly. "He meant to."
+
+Wenna turns back. She doesn't raise her voice. "I'll not have lies told in this Hall, not even for a neighbour." She lays her hand flat on Tredge's paper. "It's Marlowe's."
+
+*goto bs_lost_ruling
+
+*comment ── THE RULING: the strip is the farm's for 6 gold to the village chest, paid now or later at the Hall ──
+*label bs_won_ruling
+Tredge rolls up his paper, tucks it into his coat and goes out without another word. Through the door you watch him stop at the edge of the common and look back down the Lane toward the farm, as if he were measuring that too.
+
+Wenna knocks her pipe on the trestle. "Custom says one more thing, mind. Whoever takes up lying land pays the chest what it's worth, so nobody can say Barleycross robbed a man's heirs. Six gold for that strip." She looks at you. "Now or when you have it."
+*temp bs_purse (((gold * 100) + (silver * 10)) + copper)
+*choice
+  *selectable_if (bs_purse >= 600) # [6 Gold Crowns] Pay Wenna for the strip now.
+    *goto bs_pay
+  # "When I have it."
+    "When I have it," you say.
+
+    "It'll keep," says Wenna. "Thistles do."
+
+    *goto_scene timbermouth/barleycross/green bc_hall_menu
+
+*label bs_lost_ruling
+Tredge rolls up his paper. At the door he stops. "Master Marlowe has no use for a strip six miles from his door," he says to you. "He would let it to the farm. A gold crown a year. I'll leave the paper with Mistress Hart."
+
+When he has gone, Merel comes up beside you. She doesn't say anything, and after a moment she goes out with Linnet.
+*choice
+  # Take up the lease on Ruddock's strip. [1 Gold Crown a year, from the takings]
+    *goto bs_lease
+  # Leave the strip to Marlowe for now.
+    You leave the lease paper on the board where Wenna pins it.
+
+    *goto_scene timbermouth/barleycross/green bc_hall_menu
+
+*comment ── PAYING (won) or LEASING (lost): the strip becomes the farm's third field (holdings.js addField). Also reached from bc_hall_menu later. ──
+*label bs_pay
+*set scenery_subplace "bs_hall"
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount (0 - 600)
+  *gosub_scene economy currency_add
+  *set bs_field "owned"
+  *script if (window.Holdings) window.Holdings.addField(stats, "pellam", false);
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+You count six gold crowns onto the trestle. Wenna sweeps them into the chest under the board, then writes Ruddock's strip in under the Pellam line in her small round hand.
+
+"Mind you plough it straight," she says. "Abner always did."
+
+[b][💰 Paid: 6 Gold Crowns][/b]
+
+*goto_scene timbermouth/barleycross/green bc_hall_menu
+
+*label bs_lease
+*set scenery_subplace "bs_hall"
+*comment replay-ok: bs_field and addField each set a value; a repeat changes nothing.
+*set bs_field "leased"
+*script if (window.Holdings) window.Holdings.addField(stats, "pellam", true);
+Wenna writes the lease in under the Pellam line: Ruddock's strip, let by Sefton Marlowe of Timbermouth to the Pellam farm, one gold crown a year from the farm's takings. She blows on the ink.
+
+"Timbermouth's paper," she says, "and your plough. That's how it goes, these days."
+
+*goto_scene timbermouth/barleycross/green bc_hall_menu
+
+*comment Level-up pool: The Boundary Stone counts once it is won (bs_won is set once and never cleared).
+*comment replay-ok: refresh_quests_finished (character_progression.txt) sets quests_finished to 0 and then calls this label, so the count is rebuilt from flags on every call.
+*label count_finished_pellam_boundary_stone
+*if (bs_won)
+  *set quests_finished + 1
+*return

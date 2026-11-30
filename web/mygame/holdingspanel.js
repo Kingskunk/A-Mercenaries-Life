@@ -30,7 +30,8 @@
   }
   var NOTE = { harvest: "Harvest", good_harvest: "Heavy harvest", poor_harvest: "Thin harvest", blight: "Blight", murrain: "Poultry sickness", bumper_harvest: "Good year on the Lane",
     sowing: "Sowing", held: "Part held for winter", calf: "Calf sold", shearing: "Shearing", lambs: "Lambs sold", goslings: "Goslings sold", slaughter: "Pigs killed",
-    fodder: "Fodder bought", hard_winter: "Hard winter", lost_poultry: "Poultry lost", lost_sheep: "A sheep lost", lost_pig: "A pig lost" };
+    fodder: "Fodder bought", hard_winter: "Hard winter", lost_poultry: "Poultry lost", lost_sheep: "A sheep lost", lost_pig: "A pig lost",
+    short: "Short of hands", apples: "Apples sold", honey: "Honey and wax sold", mill: "Mill rent", tax: "Land tax paid", tax_kind: "Tax paid partly in kind", lease: "Grazing lease paid" };
 
   // What one of the Pellam farm's fields holds on a day (Phase 3: a crop per field, sown in the first week of Aries; the weedy half is weeds until cleared).
   function fieldNow(f, day) {
@@ -72,19 +73,43 @@
     return out.join(", ");
   }
 
+  // Who works the farm, against what it needs ("Needs 13 hands · Merel and a farmhand cover 12").
+  function workLine(st) {
+    var h = H(), L = h.labourCover ? h.labourCover(st) : null, Hh = st.hands || {}, who = ["Merel"];
+    if (!L) return "";
+    if (Hh.farmhand) who.push(Hh.farmhand === 1 ? "a farmhand" : Hh.farmhand + " farmhands");
+    if (Hh.shepherd) who.push("a shepherd boy");
+    var t = "Needs " + L.need + " hands · " + who.join(" and ") + " cover " + L.cover;
+    if (L.ratio < 1) t += " (short: everything yields " + Math.round(L.ratio * 100) + " percent)";
+    return t;
+  }
+  // The buildings, plantings and rights ("a barn, an orchard (bearing), three hives, a share in the mill, the grazing lease").
+  function buildLine(st, today, s) {
+    var out = [];
+    if (s && (s.pf_cottage === true || s.pf_cottage === "true")) out.push("your cottage"); else if (s && Number(s.pf_cottage_ready_day) > 0) out.push("your cottage, being built");
+    if (st.barn === 1) out.push("a barn"); else if (st.barn > 1) out.push("a barn, being built");
+    if (st.orchard && st.orchard.planted) out.push(today - st.orchard.planted >= 300 ? "an orchard (bearing)" : "a young orchard");
+    if (st.bees) out.push("three hives");
+    if (st.mill) out.push("a share in the mill");
+    if (st.lease) out.push("the grazing lease");
+    return out.join(", ");
+  }
+
   function farmTab(id, s) {
     var h = H(), def = h.HOLDINGS[id], st = h.state(s, id) || { held: 0, taxPut: 0, total: 0, hens: 0, store: { grain: 0 }, weeks: [] };
     var today = Number(s.campaign_day) || 0;
     var fields = st.fields || [];
     var out = "<div class=\"hp-grid\">" +
-      fields.map(function (f) { return "<div><span class=\"hp-label\">" + esc(f.name) + "</span>" + esc(fieldNow(f, today)) + "</div>"; }).join("") +
+      fields.map(function (f) { return "<div><span class=\"hp-label\">" + esc(f.name + (f.leased ? " (leased)" : "")) + "</span>" + esc(fieldNow(f, today)) + "</div>"; }).join("") +
       "<div><span class=\"hp-label\">Stock</span>" + esc(stockLine(st)) + "</div>" +
-      "<div><span class=\"hp-label\">In the store</span>" + esc(Math.floor(st.store && st.store.grain || 0)) + " of 40 bushels of grain" +
+      "<div><span class=\"hp-label\">Work</span>" + esc(workLine(st)) + "</div>" +
+      (buildLine(st, today, s) ? "<div><span class=\"hp-label\">Buildings and rights</span>" + esc(buildLine(st, today, s)) + "</div>" : "") +
+      "<div><span class=\"hp-label\">In the store</span>" + esc(Math.floor(st.store && st.store.grain || 0)) + " of " + (st.barn === 1 ? 120 : 40) + " bushels of grain" +
         (st.hay >= 1 ? "<br>" + esc(Math.floor(st.hay)) + " bushels' worth of hay" : "") +
         (st.holdPot > 0 ? "<br>" + esc(h.coinText(st.holdPot)) + " held for the winter market" : "") + "</div>" +
       "<div><span class=\"hp-label\">The harvest</span>" + (st.holdOn ? "Part held for the winter market" : "Sold at harvest") + "</div>" +
       "<div><span class=\"hp-label\">Waiting with Merel</span><b class=\"hp-coin\">" + esc(h.coinText(st.held)) + "</b></div>" +
-      "<div><span class=\"hp-label\">Put by for the land tax</span>" + esc(h.coinText(st.taxPut)) + "</div>" +
+      "<div><span class=\"hp-label\">Put by for the land tax</span>" + esc(h.coinText(st.taxPut)) + (st.lastTax ? "<br>Last year's due: " + esc(h.coinText(st.lastTax)) : "") + "</div>" +
       "<div><span class=\"hp-label\">Your share so far</span>" + esc(h.coinText(st.total)) + "</div>" +
       "</div>";
     out += "<p class=\"hp-sub\">The last twelve weeks</p>";

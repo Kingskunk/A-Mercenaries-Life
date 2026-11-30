@@ -57,6 +57,26 @@ The Gathering Hall is a single long room under a steep thatch, built of squared 
     # @{met_alyndra Speak with Alyndra on the hall bench.|Talk to the elven scout resting on the hall bench with an apple knife.}
       *set aly_start_loc "barleycross"
       *goto_scene overworld/valen_reach_alyndra aly_start
+  *comment THE PELLAM FARM's grazing lease (quests/pellam_farm_phase5.md §3): asked of Wenna Hart by day, once. The rent, 5 silver a year, comes out of the farm's takings.
+  *if (((pf_owned) and (not(pf_lease))) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
+    # Ask Wenna Hart about a grazing lease on the common for the Pellam farm.
+      *goto bc_hall_lease
+  *comment THE BOUNDARY STONE (pellam_boundary_stone.txt): the copy of Marlowe's paper on the board (not at night), the old men by the pond and the hearing (by day), then paying for or leasing the strip.
+  *if (((bs_stage = "disputed") and (not(bs_paper_tried))) and (not((time_period = "Night") or (time_period = "Pre-Dawn"))))
+    # Read the copy of Marlowe's paper pinned on the Hall board. [~30 min]@{show_stat_hints  [Investigation DC 13]|}
+      *goto_scene timbermouth/barleycross/pellam_boundary_stone bs_paper
+  *if (((bs_stage = "disputed") and (not(bs_elders_tried))) and (((((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))) and (weather_severity < 3)))
+    # Talk to the old men on the bench by the pond about the custom. [~1 Hour]@{show_stat_hints  [Persuasion DC 13]|}
+      *goto_scene timbermouth/barleycross/pellam_boundary_stone bs_elders
+  *if (((bs_stage = "disputed") and (campaign_day >= bs_hearing_day)) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
+    # Go in to the hearing over Ruddock's strip. [~1 Hour]
+      *goto_scene timbermouth/barleycross/pellam_boundary_stone bs_hearing
+  *if (((bs_stage = "won") and (bs_field = "")) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
+    *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 600) # [6 Gold Crowns] Pay Wenna for Ruddock's strip.
+      *goto_scene timbermouth/barleycross/pellam_boundary_stone bs_pay
+  *if (((bs_stage = "lost") and (bs_field = "")) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
+    # Take up Marlowe's lease on Ruddock's strip. [1 Gold Crown a year, from the takings]
+      *goto_scene timbermouth/barleycross/pellam_boundary_stone bs_lease
   # Look over the notice post.
     A post stands on the common with a few slats nailed across it, each carrying a scrap of something: a strayed heifer, a hurdle for sale, a name chalked up for the next cart to the town.
     *comment Settlement notice board (port_valen/radiant/notice_board.txt, nb_read): prints any local quest notices and courier postings, and returns here (cr_back) if there is nothing to take.
@@ -86,3 +106,20 @@ The Gathering Hall is a single long room under a steep thatch, built of squared 
   # ⇥ [pvgo:home:barleycross]
     *goto_scene timbermouth/barleycross/barleycross barleycross
   *comment GEN:END place_steps bc_hall_menu:nb_read home:barleycross
+
+*comment The grazing lease, once: Wenna writes it in and the farm pays 5 silver a year from its takings (holdings.js build "lease").
+*label bc_hall_lease
+*script if (window.Holdings) window.Holdings.build(stats, "pellam", "lease");
+*if (not(pf_lease_talked))
+  *set pf_lease_talked true
+  "The farm's outgrowing its corner of the common," you tell Wenna. "Merel says the grazing right covers ten sheep and a handful of geese. I'd like room for twice that."
+
+  Wenna takes the pipe out of her mouth and looks at you along it. "Twice that's a lease, not a right. Five silver a year to the village chest, out of the farm's takings, and your beasts keep to the north end where the drainage is bad." She puts the pipe back. "Nobody else wants the north end."
+
+  "Done. Bad drainage and all."
+
+  She writes it on the board under the Pellam line in her small round hand. "Twenty sheep and a dozen geese. If I count twenty-one, I'll come and eat one."
+*else
+  Wenna writes the farm's grazing lease on the board again under the Pellam line.
+
+*goto bc_hall_menu

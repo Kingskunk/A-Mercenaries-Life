@@ -29,6 +29,11 @@
 *label pf_yard
 *set scenery_subplace "pellam_farm"
 *set pf_farm_seen true
+*comment replay-ok: the cottage is finished once its day has come; repeating it changes nothing. pf_cottage_done_page remembers the page that finished it, so a refresh prints the same line.
+*if ((pf_cottage_ready_day > 0) and (campaign_day >= pf_cottage_ready_day))
+  *set pf_cottage true
+  *set pf_cottage_ready_day 0
+  *set pf_cottage_done_page page_id
 *temp pf_life 1
 *set pf_life ((((campaign_day * 24) + clock_hour) modulo 5) + 1)
 [b]◈ THE PELLAM FARM[/b]
@@ -83,6 +88,28 @@ A small farm closes off the far end of the lane: a low farmhouse with a byre und
 *else
   Merel is turning the roots on the drying frames, and Linnet hands them up to her one at a time.
 
+*comment ── YOUR COTTAGE (Phase 5c) in the corner of the plot ──
+*if (pf_cottage_done_page = page_id)
+  Your cottage is finished. It stands in the corner of the plot by the hedge, its cob walls still pale from drying and the new thatch bright gold, and the builders' ladder has gone from the gable. Merel has left the door on the latch for you.
+*elseif ((pf_cottage) and ((time_period = "Night") or (time_period = "Pre-Dawn")))
+  Your cottage is a low dark shape in the corner of the plot by the hedge.
+*elseif (pf_cottage)
+  Your cottage stands in the corner of the plot by the hedge, low and limewashed under its thatch.
+*elseif (pf_cottage_ready_day > 0)
+  In the corner of the plot by the hedge your cottage is going up: cob walls rising inside a frame of hurdles, and a heap of straw waiting for the thatcher.
+
+*comment ── RUDDOCK'S STRIP past the hedge (The Boundary Stone): ploughed once it is the farm's; fenced with Marlowe's board if it went to him. ──
+*if (bs_field = "owned")
+  Past the gap in the hedge, Ruddock's old strip has been cut back and ploughed, and the farm runs all the way to the brook.
+*elseif (bs_field = "leased")
+  Past the gap in the hedge, Ruddock's old strip has been cut back and ploughed, though the new post-and-rail fence along it still carries a board with MARLOWE burned into it.
+*elseif (bs_stage = "lost")
+  Past the gap in the hedge, a new post-and-rail fence runs along Ruddock's strip, with a board nailed to it that has MARLOWE burned into it. The thistles stand as high as ever behind it.
+
+*comment ── SOMETHING AT THE FOLD (Phase 4c): the first night at the farm with poultry or sheep worth raiding. It plays once. ──
+*if ((pf_fold_stage = "none") and ((((pf_hens > 12) or (pf_geese > 0)) or (pf_sheep > 0)) and ((time_period = "Night") or (time_period = "Pre-Dawn"))))
+  *goto pf_fold
+
 *comment ── MERELS REPORT (Phase 2, web/mygame/holdings.js): the farm is brought up to today; if a week or more has passed since the last visit, Merel goes through her account book. Described, not quoted (it repeats). ──
 *script if (window.Holdings) window.Holdings.settle(stats, "pellam");
 *if (pf_rep_weeks > 0)
@@ -128,6 +155,18 @@ A small farm closes off the far end of the lane: a low farmhouse with a byre und
     One of the ewes died on the common.
   *if (pf_rep_lost_pig)
     One of the pigs sickened and died.
+  *if (pf_rep_short)
+    There has been more work than she and the hands can get through, and some of it shows: weeds in the furrows, a hurdle still down.
+  *if (pf_rep_apples)
+    The orchard bore, and the apples went up to the Lane by the basketful.
+  *if (pf_rep_honey)
+    She took the honey from the hives, and the comb went for wax.
+  *if (pf_rep_mill)
+    The miller's rent came in, and she has kept it apart for you: that money is yours alone.
+  *if (pf_rep_tax)
+    The assessor came out from Timbermouth for the land tax. She paid him ${pf_last_tax_txt}, most of it from what she had put by.
+  *if (pf_rep_tax_kind)
+    What she had put by fell short, and he took the rest in grain and stock.
   *if (pf_rep_blight)
     A blight went through the Lane's fields while you were away, and she points out the brown patches along the strip.
   *if (pf_rep_murrain)
@@ -139,6 +178,13 @@ A small farm closes off the far end of the lane: a low farmhouse with a byre und
   *else
     She shows you the page. The hens have only just paid for their own feed, and there is nothing over to split.
   *script if (window.Holdings) window.Holdings.markSeen(stats, "pellam");
+
+*comment ── THE BOUNDARY STONE (Phase 5d, pellam_boundary_stone.txt): Merel's word about Ruddock's strip once two fields are worked and a harvest is in, then Marlowe's clerk on a later day. By day only. ──
+*temp pf_bs_day (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")) and (weather_severity < 3)
+*if (((bs_stage = "none") and (pf_bs_day)) and (((pf_first_harvest) or (pf_harvest_in)) and (pf_f2_state = "cleared")))
+  *goto_scene timbermouth/barleycross/pellam_boundary_stone bs_hook
+*if (((bs_stage = "told") and (pf_bs_day)) and (campaign_day > bs_told_day))
+  *goto_scene timbermouth/barleycross/pellam_boundary_stone bs_clerk
 
 *comment Menu label: everything that comes back to the yard comes back here.
 *label pf_menu
@@ -168,8 +214,14 @@ A small farm closes off the far end of the lane: a low farmhouse with a byre und
   *if ((pf_held > 0) and (((pf_hens > 0) or (pf_cow > 0)) or (pf_pork > 0)))
     # Take some of the farm's produce home, out of your share.
       *goto pf_produce
+  *if (((bs_stage = "disputed") and (not(bs_strip_tried))) and ((((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")) and (weather_severity < 3)))
+    # Walk Ruddock's strip and work out how long it has lain unsown. [~1 Hour]@{show_stat_hints  [Nature or Survival DC 12]|}
+      *goto_scene timbermouth/barleycross/pellam_boundary_stone bs_strip
   # Sit down with Merel over the farm's business.
     *goto pf_business
+  *if (pf_cottage)
+    # Go into your cottage.
+      *goto pf_cottage_home
   # Climb the ladder to your bed in the loft over the byre.
     *goto pf_loft
   # Walk back up the lane.
@@ -194,6 +246,10 @@ A small farm closes off the far end of the lane: a low farmhouse with a byre und
     *goto pf_sow
   # Talk over the stock.
     *goto pf_stock
+  # Talk over hiring hands.
+    *goto pf_hands
+  # Talk over building and planting.
+    *goto pf_buildings
   *if ((pf_f2_state = "weeds") and ((not(current_season = "Winter")) and (pf_can_work)))
     *if (pf_f2_half)
       # Finish clearing the weedy half of the strip yourself. [Until dusk]
@@ -223,6 +279,9 @@ A small farm closes off the far end of the lane: a low farmhouse with a byre und
       You tell Merel to sell the harvest as it comes in. She crosses out a line in her book.
 
       *goto pf_business_menu
+  *if ((not(pf_cottage)) and (pf_cottage_ready_day = 0))
+    *selectable_if (pf_purse >= 800) # [8 Gold Crowns] Have a cottage of your own built on the corner of the plot. [About three weeks]
+      *goto pf_cottage_order
   *if ((not(pf_loft_decent)) and (pf_loft_ready_day = 0))
     *selectable_if (pf_purse >= 150) # [15 Silver Marks] Ask Merel to have the loft fitted out properly.
       *goto pf_loft_order
@@ -247,6 +306,9 @@ A small farm closes off the far end of the lane: a low farmhouse with a byre und
 *temp pf_f2_now pf_f2_crop
 *if (not(pf_f2_next = ""))
   *set pf_f2_now pf_f2_next
+*temp pf_f3_now pf_f3_crop
+*if (not(pf_f3_next = ""))
+  *set pf_f3_now pf_f3_next
 *choice
   # The worked half. [Now: $!{pf_f1_now}]
     *set pf_sow_field 1
@@ -254,6 +316,10 @@ A small farm closes off the far end of the lane: a low farmhouse with a byre und
   *if (pf_f2_state = "cleared")
     # The weedy half. [Now: $!{pf_f2_now}]
       *set pf_sow_field 2
+      *goto pf_sow_crop
+  *if (pf_fields >= 3)
+    # Ruddock's strip. [Now: $!{pf_f3_now}]
+      *set pf_sow_field 3
       *goto pf_sow_crop
   # Back to the rest of the farm's business.
     *goto pf_business_menu
@@ -345,6 +411,150 @@ Merel's mouth twitches. "The oats never complained." She takes the coin all the 
 [b][💰 Paid: 15 Silver Marks][/b]
 
 *goto pf_business_menu
+
+*comment ── HIRED HANDS (Phase 5, quests/pellam_farm_phase5.md §2): a farmhand (Hob; a second, Wat) and a shepherd boy for the flock (Davy). Wages come out of the takings. A button names
+*comment only what; the page works out the new count inside its guard (refresh-safe). Each hand is named the first time he is hired; later it is described. ──
+*label pf_hands
+*if (pf_short)
+  Merel runs a finger down the work in her book: ${pf_hands_need} hands of it, and she and whoever is hired cover ${pf_hands_cover}. Some of it is going undone.
+*else
+  Merel runs a finger down the work in her book: ${pf_hands_need} hands of it, and she and whoever is hired cover ${pf_hands_cover}.
+*label pf_hands_menu
+*choice
+  *if (pf_farmhand = 0)
+    # Hire a farmhand from the Lane. [5 Copper Bits a day, from the takings]
+      *set pf_hire_kind "farmhand_up"
+      *goto pf_hire
+  *if ((pf_farmhand = 1) and (pf_short))
+    # Hire a second farmhand. [5 Copper Bits a day, from the takings]
+      *set pf_hire_kind "farmhand_up"
+      *goto pf_hire
+  *if ((pf_shepherd = 0) and ((pf_sheep > 0) or (pf_geese > 0)))
+    # Hire a shepherd boy for the flock. [2 Copper Bits a day, from the takings]
+      *set pf_hire_kind "shepherd_up"
+      *goto pf_hire
+  *if (pf_farmhand > 0)
+    # Let a farmhand go.
+      *set pf_hire_kind "farmhand_down"
+      *goto pf_hire
+  *if (pf_shepherd > 0)
+    # Let the shepherd boy go.
+      *set pf_hire_kind "shepherd_down"
+      *goto pf_hire
+  # Back to the rest of the farm's business.
+    *goto pf_business_menu
+
+*label pf_hire
+*comment Everything the text below branches on is read BEFORE the guard changes it, so a refresh takes the same branch.
+*temp pf_fh_before pf_farmhand
+*temp pf_new_hob (not(met_hob))
+*temp pf_new_wat (not(met_wat))
+*temp pf_new_davy (not(met_davy))
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *if ((pf_hire_kind = "farmhand_up") and (pf_fh_before = 0))
+    *set met_hob true
+  *if ((pf_hire_kind = "farmhand_up") and (pf_fh_before = 1))
+    *set met_wat true
+  *if (pf_hire_kind = "shepherd_up")
+    *set met_davy true
+  *if (pf_hire_kind = "farmhand_up")
+    *script if (window.Holdings) window.Holdings.setHands(stats, "pellam", "farmhand", stats.pf_farmhand + 1);
+  *elseif (pf_hire_kind = "farmhand_down")
+    *script if (window.Holdings) window.Holdings.setHands(stats, "pellam", "farmhand", stats.pf_farmhand - 1);
+  *elseif (pf_hire_kind = "shepherd_up")
+    *script if (window.Holdings) window.Holdings.setHands(stats, "pellam", "shepherd", 1);
+  *else
+    *script if (window.Holdings) window.Holdings.setHands(stats, "pellam", "shepherd", 0);
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if (pf_hire_kind = "farmhand_up")
+  *if (pf_fh_before = 0)
+    *if (pf_new_hob)
+      Merel brings a big, slow-moving man up from the Lane, broad in the shoulder, with a weathered red face and hands like spades. He looks the farm over from the gate before he looks at you.
+
+      "Hob," he says, and touches his cap. "I've worked this end of the Lane before. For Aldis, at harvests."
+
+      "Then you know the field leans to the left."
+
+      Something like a smile moves under the stubble. "Everyone knows that." He goes off to find the mattock.
+    *else
+      Hob comes back up the Lane to work the farm again, and nods to you as if he had only been gone a day.
+  *else
+    *if (pf_new_wat)
+      Merel hires a wiry young man with a quick grin and a split lip from somewhere up the Lane. "Wat," he says, "and before you ask, I fell off a cart." Hob looks at him without much love and gives him the pitchfork.
+    *else
+      Wat comes back to work the farm, grinning as if nothing had happened.
+*elseif (pf_hire_kind = "shepherd_up")
+  *if (pf_new_davy)
+    A gangling boy of about twelve comes down from the common with a crook taller than he is and a dog at his heels. "Davy," Merel says. "He's watched half the flocks on the Lane at one time or another." Davy ducks his head at you, and the dog sits the moment he looks at it.
+  *else
+    Davy comes back to the common with his crook and his dog.
+*elseif (pf_hire_kind = "farmhand_down")
+  Merel pays off a farmhand with a week's wages in hand, and he goes back up the Lane.
+*else
+  Merel pays Davy off, and he and the dog go back up to the common.
+
+*goto pf_hands_menu
+
+*comment ── BUILDING AND PLANTING (Phase 5 §4): the player pays half and Merel the other half, except the mill share, which is the player's alone. Price and effect are worked out inside
+*comment the page's guard (a button names only what). ──
+*label pf_buildings
+*if (pf_barn > 1)
+  Across the yard the barn is going up: posts, a raised frame, and a thatcher's ladder against it.
+
+*label pf_buildings_menu
+*temp pf_purse (((gold * 100) + (silver * 10)) + copper)
+*choice
+  *if (pf_barn = 0)
+    *selectable_if (pf_purse >= 300) # [3 Gold Crowns] Have a barn built. [About three weeks]
+      *set pf_build_kind "barn"
+      *goto pf_build
+  *if (pf_orchard = 0)
+    *selectable_if (pf_purse >= 150) # [1 Gold Crown, 5 Silver Marks] Plant an orchard of apple trees.
+      *set pf_build_kind "orchard"
+      *goto pf_build
+  *if (pf_bees = 0)
+    *selectable_if (pf_purse >= 50) # [5 Silver Marks] Set up three beehives.
+      *set pf_build_kind "bees"
+      *goto pf_build
+  *if (not(pf_mill))
+    *selectable_if (pf_purse >= 1500) # [15 Gold Crowns] Buy a share in the Barleycross mill.
+      *set pf_build_kind "mill"
+      *goto pf_build
+  # Back to the rest of the farm's business.
+    *goto pf_business_menu
+
+*label pf_build
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *if (pf_build_kind = "barn")
+    *set pf_build_cost 300
+    *set pf_build_txt "3 Gold Crowns"
+  *elseif (pf_build_kind = "orchard")
+    *set pf_build_cost 150
+    *set pf_build_txt "1 Gold Crown, 5 Silver Marks"
+  *elseif (pf_build_kind = "bees")
+    *set pf_build_cost 50
+    *set pf_build_txt "5 Silver Marks"
+  *else
+    *set pf_build_cost 1500
+    *set pf_build_txt "15 Gold Crowns"
+  *set currency_add_amount (0 - pf_build_cost)
+  *gosub_scene economy currency_add
+  *script if (window.Holdings) window.Holdings.build(stats, "pellam", stats.pf_build_kind);
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*if (pf_build_kind = "barn")
+  Merel sends for a carpenter and a thatcher from the Lane, and before the day is out the first posts are being set into the ground across the yard. She reckons three weeks, if the weather holds.
+*elseif (pf_build_kind = "orchard")
+  Two dozen apple saplings come down the Lane bundled on a cart, and you and Merel set them out in rows along the hedge side of the strip, each one staked and tied. They'll bear nothing for a year.
+*elseif (pf_build_kind = "bees")
+  Merel buys three straw skeps from an old woman across the common and sets them on a plank shelf against the sunny side of the byre. The bees go in and out as if they have always lived there.
+*else
+  You walk down to the mill on the brook with Merel and sit at the miller's table while he counts your coin. A share in the mill is yours now, and the rent comes to you each Scorpio, after the harvest is ground.
+
+[b][💰 Paid: ${pf_build_txt}][/b]
+
+*goto pf_buildings_menu
 
 *comment ── THE STOCK (Phase 4, quests/pellam_farm_phase4.md §2-3): Merel buys from neighbours; the player pays half and Merel puts in the other half from her share.
 *comment Selling: a neighbour pays half what it cost, and the player gets half of that. Described, not quoted (it repeats). holdings.js setStock sets the new count (refresh-safe). ──
@@ -548,6 +758,138 @@ Merel wraps it in a cloth and marks it against your share in her book.
 [b][🎒 Added: ${gear_title}][/b]
 
 *goto pf_produce
+
+*comment ── SOMETHING AT THE FOLD (story beat 4, quests/pellam_farm_phase4.md §9): a fox at the poultry, or a lone wolf when the farm keeps sheep. An approach beat first
+*comment (QUEST_DESIGN_RULES: fights are a consequence), then the fight. Winning saves the stock and adds 1 to pf_trust; losing costs a ewe, a goose or three hens. Either way the
+*comment gap at the fold is found and stopped, so it plays once (pf_fold_stage "won" or "lost"). The player cannot die here (a farm raid, not a battle). ──
+*label pf_fold_loft
+*set scenery_subplace "pellam_farm"
+You wake in the dark with your heart already going. A hen is screaming in the byre below, a thin, frantic sound, and then the whole roost takes it up.
+
+*goto pf_fold_hook
+
+*label pf_fold_cottage
+*set scenery_subplace "pellam_farm"
+You wake in the dark with your heart already going. Across the yard a hen is screaming in the byre, a thin, frantic sound, and then the whole roost takes it up.
+
+*goto pf_fold_hook
+
+*label pf_fold
+A hen screams in the dark, a thin, frantic sound from the coop behind the byre, and then the whole roost takes it up.
+
+*label pf_fold_hook
+*set pf_fold_beast "fox"
+*if (pf_sheep > 0)
+  *set pf_fold_beast "wolf"
+A shutter bangs open. Linnet's pale face is at the window, and Merel comes out of the door with her boots unlaced, a lantern in one hand and a hayfork in the other.
+*if (pf_fold_beast = "wolf")
+  Out past the hedge the ewes are bleating and running, a stampede of small hooves on the common, and something low and grey moves along the hedge line after them.
+
+  "Wolf," Merel says. Her voice is very flat.
+*else
+  Something low and russet slips along the base of the coop wall in the lantern light, and the screaming changes pitch.
+
+  "Fox," Merel says. "Bold as you like."
+*choice
+  # Circle round by the hedge to cut it off at its gap.@{show_stat_hints  [Survival DC 12, a pass takes the first strike]|}
+    *gosub_scene dice_engine roll_skill_check 12 "survival" "" "" "" "" ""
+    *if (check_success)
+      You read the trampled grass at a glance and go the long way round, low along the hedge, until you are crouched beside the gap with the wind in your face. When the animal comes back for the way out, you are already there.
+      *set advantage true
+      *set combat_player_surprise true
+
+      [b][🗡️ Waiting at the gap: it loses its first turn and you strike with advantage][/b]
+    *else
+      You misjudge where it came in and blunder along the wrong stretch of hedge. By the time you find the gap, the animal has heard you coming and turned to face you.
+      *set combat_enemy_advantage true
+
+      [b][⚠️ Heard you coming: it strikes first][/b]
+    *goto pf_fold_fight
+  # Wait in the dark beside the coop for it to come back.@{show_stat_hints  [Stealth DC 12, a pass takes the first strike]|}
+    *gosub_scene dice_engine roll_skill_check 12 "stealth" "" "" "" "" ""
+    *if (check_success)
+      You wave Merel back, put out the lantern, and wait in the black shadow of the coop with your breath held. It comes back, as they always do, nose low, and walks straight into you.
+      *set advantage true
+      *set combat_player_surprise true
+
+      [b][🗡️ Unseen in the dark: it loses its first turn and you strike with advantage][/b]
+    *else
+      You wait in the dark, but the wind shifts and carries your scent across the yard. It is on you before you are ready, and it gets in first.
+      *set combat_enemy_advantage true
+
+      [b][⚠️ It caught your scent: it strikes first][/b]
+    *goto pf_fold_fight
+  # Take Merel's lantern and go straight at it.
+    You take the lantern out of Merel's hand and go straight across the yard at the thing, shouting. It turns, eyes green in the light, and stands its ground.
+    *goto pf_fold_fight
+
+*label pf_fold_fight
+*set combat_is_nonlethal false
+*set combat_lib_1 "beast"
+*if (pf_fold_beast = "wolf")
+  *set combat_enemy_name_override "Grey Wolf"
+  *set combat_enemy_epithet_override "the wolf"
+  *set combat_enemy_hp_override 11
+  *set combat_enemy_ac_override 13
+  *set combat_enemy_atk_override 4
+*else
+  *set combat_enemy_name_override "Fox"
+  *set combat_enemy_epithet_override "the fox"
+  *set combat_enemy_hp_override 5
+  *set combat_enemy_ac_override 13
+  *set combat_enemy_atk_override 3
+*set combat_player_can_die false
+*comment MORALE OFF, as at the Longshade's beasts: the endings below read the outcome, and a beast that ran would read as a win.
+*set combat_no_morale true
+*set combat_open_sky true
+*gosub_scene combat fight_library
+*if ((combat_outcome = "fled") or (combat_outcome = "rescued"))
+  *goto pf_fold_lost
+*goto pf_fold_won
+
+*label pf_fold_won
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_fold_stage "won"
+  *set pf_trust + 1
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if (pf_fold_beast = "wolf")
+  The wolf goes down in the wet grass by the hedge and does not get up. Out on the common the ewes stand in a knot, steaming and blowing, all of them still on their feet.
+*else
+  The fox goes down against the coop wall and lies still, a hen's feather still caught in its teeth. Inside the coop the roost settles into an outraged muttering.
+In the lantern light you and Merel find where it got in: a gap low in the hedge behind the coop, where the thorn has rotted and a hurdle has slipped. Merel drives a stake into it there and then, and you pile cut thorn against it until it is solid.
+
+She stands back, breathing hard, the hayfork still in her other hand. "That's twice now," she says, "you've been where I needed someone."
+
+"Twice?"
+
+"The harvest." She looks at you a moment longer, then turns toward the house, where Linnet is still at the window. "Bed," she calls up to her. "Now." And then, more quietly, to you: "Thank you."
+*page_break Back to the yard…
+*goto pf_yard
+
+*label pf_fold_lost
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_fold_stage "lost"
+  *if (pf_fold_beast = "wolf")
+    *script if (window.Holdings) window.Holdings.setStock(stats, "pellam", "sheep", Math.max(0, stats.pf_sheep - 1));
+  *elseif (pf_geese > 0)
+    *script if (window.Holdings) window.Holdings.setStock(stats, "pellam", "geese", Math.max(0, stats.pf_geese - 1));
+  *else
+    *script if (window.Holdings) window.Holdings.setStock(stats, "pellam", "hens", Math.max(12, stats.pf_hens - 3));
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*comment The player broke off ("fled"); "rescued" would be Merel driving it off. Either way the beast gets past.
+*if (pf_fold_beast = "wolf")
+  You give ground, and the moment you do the wolf is past you and over the hedge. By the time you reach the common one of the ewes lies dead in the grass with her throat torn.
+*elseif (pf_geese > 0)
+  You give ground, and the moment you do the fox is past you with a goose in its jaws, wings beating, and through the hedge and gone.
+*else
+  You give ground, and the moment you do the fox is past you and through the hedge. In the coop three hens lie still in the straw.
+At first light Merel finds the gap low in the hedge behind the coop, where the thorn has rotted and a hurdle has slipped, and stops it with a stake and a heap of cut thorn.
+
+"It'll not come back that way," she says, and looks once more at what was lost before she goes in to Linnet.
+*page_break Back to the yard…
+*goto pf_yard
 
 *comment ── THE LIVESTOCK WORK DAYS (Phase 4 §7): lambing in Taurus, haymaking in Cancer to Leo, the slaughter in Sagittarius. Same rules as the field work days. ──
 *label pf_lambing
@@ -809,6 +1151,116 @@ She looks at you sideways, and then she laughs: a short, surprised sound, out be
 
 *goto pf_menu
 
+*comment ── ORDERING THE COTTAGE (Phase 5c, quests/pellam_farm_phase5.md §6): 8 gold, all the player's (it is the player's own house, not the partnership's); a builder and a thatcher
+*comment from the Lane; three weeks. It plays once (the option is gone while it is going up and after). ──
+*label pf_cottage_order
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount (0 - 800)
+  *gosub_scene economy currency_add
+  *set pf_cottage_ready_day (campaign_day + 21)
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+"I'd like a place of my own here," you say. "Not the loft. Four walls, a hearth and a door I can shut. That corner by the hedge, if you'll have it."
+
+Merel looks at the corner, then at you, for long enough that you wonder whether you've asked for something you shouldn't. "It's your land as much as mine," she says at last. "Half of it, anyway." She turns to a clean page. "Cob's cheapest. There's a man up the Lane who builds in it, and his cousin thatches. Three weeks, if it doesn't rain. Eight gold for the lot, and that's all yours. I'm not paying half for a house I don't sleep in."
+
+"Fair enough."
+
+"Is it?" She writes it down. "You'll want a proper hearth, then, with an oven. You can't live on my bread forever."
+
+[b][💰 Paid: 8 Gold Crowns][/b]
+
+*goto pf_business_menu
+
+*comment ── YOUR COTTAGE (Phase 5c, quests/pellam_farm_phase5.md §6): the player's own house on the corner of the plot. A private room's sleep (sleep_is_permanent_home), a hearth with an
+*comment oven (crafting.txt cook_site_eval "pellam_cottage"), a washtub, and drinking water from the yard well. It gates the Harvest Home night and every lover scene (FARM_PLAN §11). ──
+*label pf_cottage_home
+*set scenery_subplace "pellam_cottage"
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*gosub_scene crafting cook_site_set "pellam_cottage"
+[b]◈ YOUR COTTAGE: THE PELLAM FARM[/b]
+*line_break
+One room under the thatch, with cob walls limewashed white inside and a beaten-earth floor laid with rushes. The hearth takes up the gable end, with a bread oven built into its side and an iron crane over the fire. A bed frame with a wool mattress stands against the back wall with a lidded chest at its foot, and a table and two stools sit under the window. A wooden washtub leans by the door, with a pail beside it for water from the well.
+
+*if (weather_severity >= 3)
+  The wind tugs at the thatch and the shutter rattles on its pin, but the thick walls keep the weather out.
+*elseif (weather = "Rain")
+  Rain hisses on the thatch and drips past the window.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Through the shutter the farmhouse is a dark shape across the yard, with a line of firelight under its door.
+*elseif (time_period = "Dusk")
+  The last of the light comes in at the window and lies orange across the table.
+*else
+  Light comes in at the open shutter, and the hens are busy in the yard outside.
+*choice
+  # Train in the cottage. [~${training_hours} Hours]
+    *gosub_scene character_progression inn_room_training "pellam_cottage"
+    *page_break Back to the cottage…
+    *goto pf_cottage_home
+  # Heat water on the hearth and wash in the tub. [~30 min]
+    *goto pf_cottage_wash
+  # Bar the door and turn in for the night. [~8 Hours]
+    *goto pf_cottage_sleep
+  # Go back out to the yard.
+    *goto pf_yard
+
+*label pf_cottage_wash
+*set minutes_to_pass 30
+*set time_advance_call_id "pf_cottage_wash"
+*gosub_scene calendar advance_time
+*set minutes_since_wash 0
+*set hygiene_stage "Clean"
+*gosub_scene calendar update_hub_condition
+You haul two pails up from the well, heat one in the pot over the fire, and wash in the tub with the door barred, scrubbing off the road with hard soap and hot water.
+*line_break
+[b][🧼 Washed Up: Hygiene Restored to Clean][/b]
+*page_break Back to the cottage…
+*goto pf_cottage_home
+
+*label pf_cottage_sleep
+*set hours_to_pass 8
+*set minutes_to_pass 0
+*set time_advance_call_id "pf_cottage_sleep"
+*gosub_scene calendar advance_time
+
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+
+*set sleep_location_id "pellam_cottage"
+*comment Your own bed in your own house: a private room's sleep, and the permanent-home rule.
+*set sleep_is_shared false
+*set sleep_is_permanent_home true
+*set sleep_is_paid_inn false
+*set sleep_tier_name "none"
+*set sleep_tier_stat1 "none"
+*set sleep_tier_bonus1 0
+*set sleep_tier_stat2 "none"
+*set sleep_tier_bonus2 0
+*gosub_scene calendar resolve_sleep
+
+You drop the bar across the door, bank the fire, and stretch out on the mattress. The thatch ticks overhead, and the embers glow on the hearth.
+
+*if ((pf_fold_stage = "none") and ((((pf_hens > 12) or (pf_geese > 0)) or (pf_sheep > 0)) and ((time_period = "Night") or (time_period = "Pre-Dawn"))))
+  *page_break Something wakes you…
+  *goto pf_fold_cottage
+*if ((time_period = "Morning") or (time_period = "Pre-Dawn"))
+  The cock crows across the yard before the light comes, and you hear the farmhouse door and Merel's clogs on the stones. The ache of the road has eased.
+*elseif (time_period = "Dusk")
+  You wake to the clank of a pail at the well and an orange light under the door. You feel rested.
+*elseif (time_period = "Night")
+  You wake in the dark to the wind in the thatch and the last of the embers ticking on the hearth. Your fatigue has cleared.
+*else
+  Daylight shows round the edges of the shutter when you wake, and Linnet is singing to the hens somewhere in the yard. Your strength is back.
+*if (not(sleep_gear_note = ""))
+  *line_break
+  ${sleep_gear_note}
+*page_break Back to the cottage…
+*goto pf_cottage_home
+
 *comment ── THE LOFT OVER THE BYRE: the player's own straw bed (sleep_is_permanent_home: a share of the deed). ──
 *label pf_loft
 *set scenery_subplace "pellam_farm_loft"
@@ -869,6 +1321,9 @@ She looks at you sideways, and then she laughs: a short, surprised sound, out be
 *else
   You pull the blanket over you and settle into the straw. Below, the hens mutter and settle, and the thatch ticks as it cools.
 
+*if ((pf_fold_stage = "none") and ((((pf_hens > 12) or (pf_geese > 0)) or (pf_sheep > 0)) and ((time_period = "Night") or (time_period = "Pre-Dawn"))))
+  *page_break Something wakes you…
+  *goto pf_fold_loft
 *if ((time_period = "Morning") or (time_period = "Pre-Dawn"))
   The cock crows from the yard before there is light in the cracks, and you hear the house door and Merel's clogs on the stones. The ache of the road has eased.
 *elseif (time_period = "Dusk")

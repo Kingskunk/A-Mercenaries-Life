@@ -1,6 +1,6 @@
 # The Pellam Farm: plan
 
-Status: **plan only, nothing built** (drafted 2026-11-30). Numbers marked *(proposal)* are first guesses to tune.
+Status: **Phases 1 to 5 built 2026-11-30** (see §13); Phase 6 is next (drafted 2026-11-30). Numbers marked *(proposal)* are first guesses to tune.
 
 ## 1. What it is
 
@@ -164,8 +164,8 @@ Each phase is playable on its own and is agreed before it starts.
 1. **The deal:** quest 1, the partnership flags, Merel and Linnet in the lorebook, the farm as a place. **Built 2026-11-30** (`quests/pellam_farm_deal.md`).
 2. **The holdings engine and panel:** `holdings.js` with one holding, the weekly tick for one field and hens, Merel's report, collecting the share, the Holdings rail panel.
 3. **Field crops and work days:** sowing and harvest by season, the work days, barn stores, world-event effects.
-4. **Livestock.**
-5. **Land, buildings and workers.**
+4. **Livestock.** **Built 2026-11-30** (`quests/pellam_farm_phase4.md`), with Something at the Fold (quest 4). Phases 2 and 3 likewise built (`phase2.md`, `phase3.md`).
+5. **Land, buildings and workers.** **Built 2026-11-30** (`quests/pellam_farm_phase5.md`): hired hands, the barn, orchard, hives, mill share, grazing lease, the yearly tax, the player's cottage (5c), and The Boundary Stone (5d, `quests/pellam_boundary_stone.md`).
 6. **Story quests and Merel's trust gates,** slotted between phases 3 and 5 as their triggers become available.
 7. **The Port Valen house** as a second Holdings tab, then contracts and Ambrose's supplier line.
 8. **Merel's AI roleplay file.**

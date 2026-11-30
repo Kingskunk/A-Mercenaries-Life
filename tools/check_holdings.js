@@ -6,6 +6,7 @@
  *   3. 60 days away settles 8 whole weeks at once, the same as settling week by week;
  *   4. the share and the put-by never go negative, and collect() pays what was held once;
  *   5. across many world seeds, a year with a blight at Barleycross pays less than the same year's fair harvest;
+ *   Phase 5: the 8 hands Merel covers, a farmhand paying for himself past them, the full farm inside the cap, the barn, the mill rent, the orchard's wait, the yearly tax, the lease;
  *   Phase 4: each animal's yearly band, the full farm under 20 gold, the 40-bushel reserve, haymaking, pigs every year, murrain losses, room limits, produce in kind;
  *   Phase 3: two-field yearly bands, holding pays 5 to 15 percent more, roots are never held, beans feed the soil, ploughing adds a tenth, the decisions are refresh-safe.
  * Run: node tools/check_holdings.js      Exit code 1 if a rule breaks.
@@ -43,7 +44,7 @@ ok(H.state(a, "pellam").held === H.state(b, "pellam").held, "one long absence pa
 
 // 4. Never negative; collect once
 let neg = false;
-for (let seed = 1; seed <= 40; seed++) { const st = H.simulate("pellam", 1 + seed * 3, 720, seed * 7919); if (st.held < 0 || st.taxPut < 0 || st.weeks.some(w => w.share < 0)) neg = true; }
+for (let seed = 1; seed <= 40; seed++) { const st = H.simulate("pellam", 1 + seed * 3, 720, seed * 7919); if (st.held < 0 || st.taxPut < 0 || st.weeks.some(w => w.share < 0 && w.notes.indexOf("tax") < 0)) neg = true; }   // only the tax week may take from the share (Phase 5)
 ok(!neg, "no share, put-by or week goes negative over 40 seeds x 2 years");
 const c1 = H.collect(a, "pellam"), c2 = H.collect(a, "pellam");
 ok(c1 > 0 && c2 === 0 && a.pf_held === 0, "collect pays " + c1 + "c once, then nothing");
@@ -124,6 +125,35 @@ const before = f4.pf_held;
 ok(H.takeProduce(f4, "pellam", before + 1) === false && f4.pf_held === before, "produce worth more than the waiting share is refused");
 H.takeProduce(f4, "pellam", 6);
 ok(f4.pf_held === before - 6, "produce taken in kind comes off the waiting share (" + before + "c to " + f4.pf_held + "c)");
+
+// ── PHASE 5 (quests/pellam_farm_phase5.md): labour and hands, land, buildings, the mill, the tax ──
+global.World = null;
+const days5 = { plough: true, harvest: true, hay: true, lambing: true, slaughter: true };
+const p4 = { cleared: true, crops: ["barley", "barley"], hold: true, stock: { cow: 1, ox: 1, sheep: 10, pigs: 2, sty: 1, geese: 6, hens: 24 } };
+const big = { cow: 1, ox: 1, sheep: 20, pigs: 2, sty: 1, geese: 12, hens: 24 };
+const all5 = (hands) => Object.assign({}, days5, p4, { field3: true, lease: true, barn: true, orchard: true, bees: true, mill: true, stock: big, hands: hands });
+const yr5 = (o) => H.simulate("pellam", 138, 360 * 3, 0, Object.assign({}, days5, o)).total / 300;
+const L4 = H.labourCover(H.simulate("pellam", 138, 7, 0, p4));
+ok(L4.need === 8 && L4.ratio === 1, "a fully stocked Phase 4 farm needs exactly the 8 hands Merel covers (need " + L4.need + ")");
+const none5 = yr5(all5({})), one5 = yr5(all5({ farmhand: 1 }));
+ok(one5 > none5, "past 8 hands the farm is short and a farmhand pays for himself (" + none5.toFixed(2) + " without, " + one5.toFixed(2) + " with)");
+ok(one5 >= 20 && one5 <= 30, "a fully built farm with its farmhand pays " + one5.toFixed(2) + " gold a year (want 20 to 30, the cap)");
+const holdNoBarn = yr5({ cleared: true, crops: ["barley", "barley"], hold: true }), holdBarn = yr5({ cleared: true, crops: ["barley", "barley"], hold: true, barn: true });
+ok(holdBarn > holdNoBarn, "a barn stops held grain spoiling (" + holdNoBarn.toFixed(2) + " to " + holdBarn.toFixed(2) + ")");
+const millGain = yr5({ mill: true }) - yr5({});
+ok(Math.abs(millGain - 1.5) < 0.2, "the mill share's rent is the player's alone, about 1.5 gold a year (" + millGain.toFixed(2) + ")");
+const orchY1 = H.simulate("pellam", 138, 350, 0, { orchardNew: true }).total, plainY1 = H.simulate("pellam", 138, 350, 0, {}).total;
+const orchY2 = H.simulate("pellam", 138, 720, 0, { orchardNew: true }).total, plainY2 = H.simulate("pellam", 138, 720, 0, {}).total;
+ok(orchY1 <= plainY1 && orchY2 - plainY2 > 100, "an orchard bears nothing in its first year and pays from its second autumn (year 1 " + (orchY1 - plainY1) + "c, by year 2 " + (orchY2 - plainY2) + "c)");
+const taxed = H.simulate("pellam", 138, 360, 0, {});
+ok(taxed.lastTax > 0 && taxed.taxPut < 140, "the land tax is assessed and paid once a year in Scorpio, and the put-by starts again (due " + taxed.lastTax + "c, put-by now " + taxed.taxPut + "c)");
+const g = { pf_owned: true, campaign_day: 140, world_seed: 5 }; H.settle(g, "pellam");
+H.build(g, "pellam", "lease"); H.setStock(g, "pellam", "sheep", 20);
+ok(g.pf_sheep === 20, "the grazing lease lets the common take 20 sheep (" + g.pf_sheep + ")");
+H.setHands(g, "pellam", "farmhand", 1); H.build(g, "pellam", "barn"); H.build(g, "pellam", "orchard"); H.addField(g, "pellam", false);
+const snap5 = g.hold_pellam;
+H.setHands(g, "pellam", "farmhand", 1); H.build(g, "pellam", "barn"); H.build(g, "pellam", "orchard"); H.addField(g, "pellam", false);
+ok(g.hold_pellam === snap5 && g.pf_fields === 3 && g.pf_farmhand === 1 && g.pf_barn > 1, "hiring, building and the third field are refresh-safe and reach the scene (fields " + g.pf_fields + ", barn " + g.pf_barn + ")");
 
 console.log(fails ? "\ncheck_holdings: " + fails + " rule(s) broken" : "\ncheck_holdings: all rules hold");
 process.exit(fails ? 1 : 0);

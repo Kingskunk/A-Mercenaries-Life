@@ -864,6 +864,30 @@ Jump into a quest:
     *script if (window.Holdings) { window.Holdings.settle(stats, "pellam"); window.Holdings.markSeen(stats, "pellam"); }
     *set campaign_day 340
     *goto_scene timbermouth/barleycross/pellam_farm pf_yard
+  # 🌾 The Pellam farm (Barleycross) -- a year on: both fields, harvest in, 20 gold (the cottage, the Boundary Stone)
+    *comment Phase 5c/5d: owned from day 138 with the weedy half cleared, now day 400 in the morning (the first harvest came in on day 348): ordering the cottage (8 gold) and Merel's word about Ruddock's strip are both waiting in the yard.
+    *gosub dev_clock_day4_morning
+    *set peddler_stage "resolved"
+    *set peddler_met_wife true
+    *set pd_resolved_day 4
+    *set pf_stage "owned"
+    *set pf_owned true
+    *set pf_offer_day 120
+    *set pf_trust 1
+    *set pf_trust_set true
+    *set met_linnet true
+    *set bc_seen true
+    *set bc_lane_seen true
+    *set bc_hall_seen true
+    *set bc_head_seen true
+    *set current_district "barleycross"
+    *set hold_pellam ""
+    *set gold 20
+    *set campaign_day 138
+    *script if (window.Holdings) { window.Holdings.settle(stats, "pellam"); window.Holdings.clearField(stats, "pellam", 0); }
+    *set campaign_day 400
+    *script if (window.Holdings) { window.Holdings.settle(stats, "pellam"); window.Holdings.markSeen(stats, "pellam"); }
+    *goto_scene timbermouth/barleycross/pellam_farm pf_yard
   # 🌾 The Pellam farm (Barleycross) -- livestock: early spring, 12 gold, nothing bought yet
     *comment Phase 4 (quests/pellam_farm_phase4.md): owned from day 138, now day 180 in the morning with 12 gold: "Talk over the stock" buys every animal (pigs only in spring), and a cow, an ox and ten ewes are enough to open lambing (now) and haymaking (Cancer to Leo).
     *gosub dev_clock_day4_morning
