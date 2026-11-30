@@ -110,7 +110,9 @@
     var z = zoom(), h = hdr.getBoundingClientRect();
     if (!h.width) { html.classList.remove("sbStripOn"); html.style.removeProperty("--strip-h"); return; }
     var padX = 22;
-    var left = h.left / z + padX, avail = h.width / z - padX * 2;
+    // the read dock (shell.js) sits at the right end of the banner row: leave it its width
+    var dockW = parseFloat(getComputedStyle(html).getPropertyValue("--read-dock-w")) || 0;
+    var left = h.left / z + padX, avail = h.width / z - padX * 2 - dockW;
     if (avail < 200) { html.classList.remove("sbStripOn"); html.style.removeProperty("--strip-h"); return; }
     var size = avail >= 860 ? "full" : (avail >= 680 ? "mid" : (avail >= 430 ? "stack" : "tight"));
     var title = (ban.textContent || "").replace(/\s+/g, " ").trim();

@@ -22,7 +22,7 @@ Object.keys(reg.SETTLEMENTS).forEach(id => {
   reg.servicesOf(def).forEach(svc => {
     if (ONLY && svc !== ONLY) return;
     const base = { scene: def.startScene, label: def.start, preset: "Vanguard Line Fighter", weather: "Clear", time: "Morning", day: svc === "lot" ? (global.Overworld.caravanLines.find(l => l.from === def.services.lot.yard) || {}).dow || "Ironday" : "Ironday", refresh: false,
-      stats: { name: "Corin", intake_completed: true, vane_independent_operative: true, pv_re_last_day: 1, campaign_day: 1, met_ysolde: true, met_orlov: true }, watch: ["clock_time"] };
+      stats: Object.assign({ name: "Corin", intake_completed: true, vane_independent_operative: true, pv_re_last_day: 1, campaign_day: 1, met_ysolde: true, met_orlov: true }, def.services[svc].show ? { [def.services[svc].show]: true } : {}), watch: ["clock_time"] };
     // A step may leave the scene it starts in, and a script ends there, so the route is walked one step at a time: each run starts where the last one ended (the exit line names the scene and label,
     // a step inside the scene starts at the label it went to) and the minutes are the clock after the last arrival less the clock at the start. The destination's own arrival time counts.
     const run = (scene, label, picks, tag) => {

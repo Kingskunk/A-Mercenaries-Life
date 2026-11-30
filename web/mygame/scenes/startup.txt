@@ -10905,6 +10905,108 @@
 *create eth_t_r2_hit false
 *create eth_t_r3_hit false
 *create eth_tourney_score 0
+*comment THE PELLAM FARM (Resources & Quest/FARM_PLAN.md; Phase 1 quest "The End of the Lane", quests/pellam_farm_deal.md, 2026-11-30).
+*comment pd_resolved_day: the day Merel was told about Aldis (overdue_peddler.txt pd_report_news); the sale notice goes up 14 days later.
+*create pd_resolved_day 0
+*comment pf_stage: "none" -> "offered" (first visit to the farm while it is for sale) -> "agreed" (terms set, coin not yet paid) -> "owned"; or "sold" when the 30 days run out first.
+*create pf_stage "none"
+*comment pf_offer_day: the day of the first visit; the buyer comes back at pf_offer_day + 30.
+*create pf_offer_day 0
+*comment pf_owned: the success flag, set once and never cleared (level-up pool, quest log, the farm as a place).
+*create pf_owned false
+*comment pf_trust: how far Merel trusts the player in the partnership (0 to 2 at the deal); the later lover gates read it (FARM_PLAN.md section 11).
+*create pf_trust 0
+*comment pf_trust_set: the trust approach has been made (one try only).
+*create pf_trust_set false
+*comment Talk topics at the farm gate, used once each.
+*create pf_asked_notice false
+*create pf_asked_needs false
+*comment pf_buyer_seen: the Timbermouth buyer's beat at the field has played.
+*create pf_buyer_seen false
+*comment pf_farm_seen: first visit to the farm as the player's own; pf_linnet_answer: what the player told Linnet in the loft (flavour only).
+*create pf_farm_seen false
+*create met_linnet false
+*comment pf_deal_year: calendar_year when the half share was signed. Linnet is eight that year and a year older each Aries (the lorebook switches to her older portrait from eleven).
+*create pf_deal_year 0
+*create pf_linnet_answer ""
+*comment PHASE 2 (quests/pellam_farm_phase2.md): hold_pellam is the farm's state as JSON, read and written only by web/mygame/holdings.js. settle() copies the rest out for the scenes:
+*comment pf_held / pf_held_txt the player's share waiting with Merel; pf_rep_* what happened since the last visit (Merel's report), cleared by markSeen().
+*create hold_pellam ""
+*create pf_held 0
+*create pf_held_txt ""
+*create pf_rep_weeks 0
+*create pf_rep_share 0
+*create pf_rep_share_txt ""
+*create pf_rep_season ""
+*create pf_rep_harvest false
+*create pf_rep_harvest_kind ""
+*create pf_rep_blight false
+*create pf_rep_murrain false
+*create pf_rep_bumper false
+*comment PHASE 3 (quests/pellam_farm_phase3.md), copied out by holdings.js settle(): each field's crop and next spring's plan, the weedy half's state ("weeds",
+*comment "clearing", "cleared"), the hold order, and which decisions are open today (the spring sowing window, the two work days).
+*create pf_f1_crop ""
+*create pf_f2_crop ""
+*create pf_f1_next ""
+*create pf_f2_next ""
+*create pf_f2_state ""
+*create pf_hold false
+*create pf_sow_open false
+*create pf_plough_open false
+*create pf_harvest_open false
+*create pf_rep_held false
+*comment Scene-side Phase 3 state: half the weedy strip cleared by a failed work day (a second day finishes it); the times each work day has been done (the first is quoted, later
+*comment ones described); First Harvest played; the decent loft (ordered: ready on pf_loft_ready_day; done: pf_loft_decent); the crop being set on the sowing page.
+*create pf_f2_half false
+*create pf_plough_times 0
+*create pf_harvest_times 0
+*create pf_first_harvest false
+*create pf_loft_decent false
+*create pf_loft_ready_day 0
+*create pf_sow_field 0
+*comment pf_hold_talked: the hold order has been talked through once (quoted the first time, described after).
+*create pf_hold_talked false
+*comment PHASE 4 (quests/pellam_farm_phase4.md), copied out by holdings.js settle(): the stock, the grain reserve and hay, salted pork in the house, which of the three
+*comment livestock work days is open, and what happened since the last visit (the report).
+*create pf_hens 12
+*create pf_geese 0
+*create pf_pigs 0
+*create pf_sty 0
+*create pf_cow 0
+*create pf_ox 0
+*create pf_sheep 0
+*create pf_grain 0
+*create pf_hay 0
+*create pf_pork 0
+*create pf_lambing_open false
+*create pf_hay_open false
+*create pf_slaughter_open false
+*create pf_rep_calf false
+*create pf_rep_shearing false
+*create pf_rep_lambs false
+*create pf_rep_goslings false
+*create pf_rep_slaughter false
+*create pf_rep_fodder false
+*create pf_rep_hard_winter false
+*create pf_rep_lost_poultry false
+*create pf_rep_lost_sheep false
+*create pf_rep_lost_pig false
+*comment Scene-side Phase 4 state: the times each livestock work day has been done (the first is quoted, later ones described); the price and target count of a purchase
+*comment or sale on its page (kept so a refresh charges and sets the same).
+*create pf_lambing_times 0
+*create pf_hay_times 0
+*create pf_slaughter_times 0
+*create pf_buy_kind ""
+*create pf_buy_count 0
+*create pf_buy_cost 0
+*create pf_buy_txt ""
+*create pf_sell_sheep_txt ""
+*create pf_sell_hens_txt ""
+*comment pf_collect_amt / pf_collect_txt: the share being handed over on this page, kept so a refresh prints the same sum.
+*create pf_collect_amt 0
+*create pf_collect_txt ""
+*comment pf_sold_wenna_told: Wenna's one line at the Hall after the farm was sold.
+*create pf_sold_wenna_told false
 *comment --- GAME SETTINGS ---
 *comment The real first choice of the game, reached the instant the *create preamble above finishes. Everything
 *comment past this point -- the actual "Begin Campaign" vs. "Developer" fork, the 8 character presets, the combat

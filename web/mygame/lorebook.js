@@ -1066,16 +1066,17 @@
 
   /* --------------------------------------------------- story-link portrait hover */
 
-  var portraitCache = {}; // id -> resolved image url, or false if unavailable
+  var portraitCache = {}; // "id|path" -> resolved image url, or false if unavailable (keyed by path too, so an entry whose portrait changes with the story, such as Linnet growing up, loads the new picture)
   var hoverCard = null, hoverLink = null;
 
   function loadPortrait(id, portraitPath, imgEl, onReady, onFail) {
     if (!portraitPath) { if (onFail) onFail(); return; }
-    if (portraitCache[id] === false) { if (onFail) onFail(); return; }
-    if (typeof portraitCache[id] === "string") {
+    var key = id + "|" + portraitPath;
+    if (portraitCache[key] === false) { if (onFail) onFail(); return; }
+    if (typeof portraitCache[key] === "string") {
       imgEl.onload = function () { if (onReady) onReady(); };
       imgEl.onerror = function () { if (onFail) onFail(); };
-      imgEl.src = portraitCache[id];
+      imgEl.src = portraitCache[key];
       return;
     }
     var candidates = portraitPath.indexOf("portraits/") === 0
@@ -1083,7 +1084,7 @@
       : [portraitPath];
     var cIdx = 0;
     imgEl.onload = function () {
-      portraitCache[id] = imgEl.src;
+      portraitCache[key] = imgEl.src;
       if (onReady) onReady();
     };
     imgEl.onerror = function () {
@@ -1098,7 +1099,7 @@
             })
             .then(function (blob) {
               var objUrl = URL.createObjectURL(blob);
-              portraitCache[id] = objUrl;
+              portraitCache[key] = objUrl;
               imgEl.src = objUrl;
             })
             .catch(function () { imgEl.onerror(); });
@@ -1106,7 +1107,7 @@
         }
         imgEl.src = url;
       } else {
-        portraitCache[id] = false;
+        portraitCache[key] = false;
         if (onFail) onFail();
       }
     };
@@ -1153,7 +1154,7 @@
     var entry = core.data().entries.filter(function (e) { return e.id === id; })[0];
     if (!entry) return;
     var resolved = core.resolve(entry, statsNow());
-    if (!resolved.portrait || portraitCache[id] === false) return;
+    if (!resolved.portrait || portraitCache[id + "|" + resolved.portrait] === false) return;
 
     hoverLink = a;
     var card = ensureHoverCard();

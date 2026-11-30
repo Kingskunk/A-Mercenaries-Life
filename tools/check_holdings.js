@@ -1,0 +1,129 @@
+#!/usr/bin/env node
+/*
+ * check_holdings.js -- the rules of web/mygame/holdings.js (the Pellam farm, quests/pellam_farm_phase2.md):
+ *   1. a year of weeks with no events pays the player about 6 gold (5 to 8), the tax put-by about a tenth of the farm's net;
+ *   2. settling twice on the same day changes nothing (a page refresh never pays twice);
+ *   3. 60 days away settles 8 whole weeks at once, the same as settling week by week;
+ *   4. the share and the put-by never go negative, and collect() pays what was held once;
+ *   5. across many world seeds, a year with a blight at Barleycross pays less than the same year's fair harvest;
+ *   Phase 4: each animal's yearly band, the full farm under 20 gold, the 40-bushel reserve, haymaking, pigs every year, murrain losses, room limits, produce in kind;
+ *   Phase 3: two-field yearly bands, holding pays 5 to 15 percent more, roots are never held, beans feed the soil, ploughing adds a tenth, the decisions are refresh-safe.
+ * Run: node tools/check_holdings.js      Exit code 1 if a rule breaks.
+ */
+"use strict";
+const path = require("path"), fs = require("fs"), vm = require("vm");
+const ROOT = path.join(__dirname, "..", "web", "mygame");
+global.window = global;
+for (const f of ["world-data.generated.js", "world.js", "holdings.js"]) vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), "utf8"), { filename: f });
+const W = global.World, H = global.Holdings;
+if (W.setData && global.WORLD_DATA) W.setData(global.WORLD_DATA);
+
+let fails = 0;
+const ok = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg); if (!cond) fails++; };
+
+// 1. A year with events off (seed where Barleycross has nothing that year is found below; here: World events switched off by an empty world)
+const saveWorld = global.World; global.World = null;
+const yr = H.simulate("pellam", 1, 360, 0);
+global.World = saveWorld;
+const gold = yr.total / 100;
+ok(gold >= 5 && gold <= 8, "a plain year pays the player " + gold.toFixed(2) + " gold (want 5 to 8); tax put by " + yr.taxPut + "c; grain stored " + yr.store.grain + " bushels");
+
+// 2. Idempotent settle
+const stats = { pf_owned: true, campaign_day: 10, world_seed: 12345 };
+H.settle(stats, "pellam");
+stats.campaign_day = 40; H.settle(stats, "pellam");
+const once = stats.hold_pellam; H.settle(stats, "pellam");
+ok(stats.hold_pellam === once, "settling twice on the same day changes nothing");
+
+// 3. 60 days away = 8 weeks, same as week by week (spring into summer, after the sowing week: weeks that earn)
+const a = { pf_owned: true, campaign_day: 170, world_seed: 777 }; H.settle(a, "pellam"); a.campaign_day = 230; const nA = H.settle(a, "pellam");
+const b = { pf_owned: true, campaign_day: 170, world_seed: 777 }; H.settle(b, "pellam"); for (let d = 177; d <= 230; d += 7) { b.campaign_day = d; H.settle(b, "pellam"); } b.campaign_day = 230; H.settle(b, "pellam");
+ok(nA === 8, "60 days away settles " + nA + " weeks (want 8)");
+ok(H.state(a, "pellam").held === H.state(b, "pellam").held, "one long absence pays the same as week-by-week visits (" + H.state(a, "pellam").held + "c vs " + H.state(b, "pellam").held + "c)");
+
+// 4. Never negative; collect once
+let neg = false;
+for (let seed = 1; seed <= 40; seed++) { const st = H.simulate("pellam", 1 + seed * 3, 720, seed * 7919); if (st.held < 0 || st.taxPut < 0 || st.weeks.some(w => w.share < 0)) neg = true; }
+ok(!neg, "no share, put-by or week goes negative over 40 seeds x 2 years");
+const c1 = H.collect(a, "pellam"), c2 = H.collect(a, "pellam");
+ok(c1 > 0 && c2 === 0 && a.pf_held === 0, "collect pays " + c1 + "c once, then nothing");
+
+// 5. Blight years pay less at harvest
+let blightPaid = [], fairPaid = [];
+for (let seed = 1; seed <= 300; seed++) {
+  for (let y = 0; y < 2; y++) {
+    const start = 1 + y * 360, st = H.simulate("pellam", start, 360, seed * 104729);
+    // harvest is in the week that holds 1 Scorpio; campaign day 1 is 14 Scorpio, so it falls at the end of the year run
+    const harvest = (st.weeks.find(w => w.notes.some(n => /harvest/.test(n) && n !== "bumper_harvest")) || {});
+    if (!harvest.notes) continue;
+    if (harvest.notes.indexOf("poor_harvest") >= 0) blightPaid.push(harvest.sold); else if (harvest.notes.indexOf("harvest") >= 0) fairPaid.push(harvest.sold);
+  }
+}
+const avg = xs => xs.length ? Math.round(xs.reduce((p, q) => p + q, 0) / xs.length) : 0;
+ok(blightPaid.length > 0 && avg(blightPaid) < avg(fairPaid), "poor harvests (" + blightPaid.length + ", avg " + avg(blightPaid) + "c sold) pay less than fair ones (" + fairPaid.length + ", avg " + avg(fairPaid) + "c)");
+
+// ── PHASE 3 (quests/pellam_farm_phase3.md): two fields, crops, work days, holding ──
+global.World = null;   // events off: compare the rules, not the luck
+const perYear = (o) => H.simulate("pellam", 138, 360 * 3, 0, o).total / 300;   // three farm-years from the first of Aries, gold a year
+const twoBarley = perYear({ cleared: true, crops: ["barley", "barley"] });
+const twoAll = perYear({ cleared: true, crops: ["barley", "barley"], plough: true, harvest: true, hold: true });
+const twoHold = perYear({ cleared: true, crops: ["barley", "barley"], hold: true });
+ok(twoBarley >= 9 && twoBarley <= 11, "two fields of barley pay " + twoBarley.toFixed(2) + " gold a year (want 9 to 11)");
+ok(twoAll >= 11.5 && twoAll <= 13.5, "with both work days and holding, " + twoAll.toFixed(2) + " gold a year (want 11.5 to 13.5)");
+const holdGain = twoHold / twoBarley - 1;
+ok(holdGain >= 0.05 && holdGain <= 0.15, "holding the harvest pays " + (holdGain * 100).toFixed(1) + " percent more than selling it (want 5 to 15)");
+const roots = H.simulate("pellam", 138, 360, 0, { cleared: true, crops: ["roots", "roots"], hold: true });
+ok(roots.holdPot === 0 && !roots.weeks.some(w => w.notes.indexOf("held") >= 0), "roots are never held over winter");
+const beans = H.simulate("pellam", 138, 330, 0, { cleared: true, crops: ["barley", "beans"] });
+ok(beans.fields[1].size === 1 && beans.fields[1].soil === 1.2, "a bean year brings the weedy half to full size and feeds its soil for next year (size " + beans.fields[1].size + ", soil " + beans.fields[1].soil + ")");
+// 225 days from the first of Aries: past the harvest in early Scorpio, with that week still in the last twelve
+const plain = H.simulate("pellam", 138, 225, 0, { cleared: true, crops: ["barley", "barley"] }), ploughed = H.simulate("pellam", 138, 225, 0, { cleared: true, crops: ["barley", "barley"], plough: true });
+const hv = (st) => st.weeks.filter(w => w.notes.indexOf("harvest") >= 0).reduce((p, w) => p + w.sold, 0);
+ok(Math.abs(hv(ploughed) / hv(plain) - 1.1) < 0.02, "the ploughing work day adds about a tenth to the harvest (" + hv(plain) + "c to " + hv(ploughed) + "c)");
+// the decisions set values: a refreshed page that repeats the call changes nothing
+const d = { pf_owned: true, campaign_day: 140, world_seed: 5 }; H.settle(d, "pellam");
+H.clearField(d, "pellam", 0); H.setCrop(d, "pellam", 2, "oats"); H.setHold(d, "pellam", true); H.workDay(d, "pellam", "plough");
+const snap = d.hold_pellam;
+H.clearField(d, "pellam", 0); H.setCrop(d, "pellam", 2, "oats"); H.setHold(d, "pellam", true); H.workDay(d, "pellam", "plough");
+ok(d.hold_pellam === snap, "repeating the farm's decisions on a refreshed page changes nothing");
+ok(d.pf_f2_state === "cleared" && d.pf_hold === true && d.pf_plough_open === false, "the decisions reach the scene's stats (weedy half " + d.pf_f2_state + ", hold " + d.pf_hold + ", ploughing still open " + d.pf_plough_open + ")");
+
+// ── PHASE 4 (quests/pellam_farm_phase4.md): livestock, winter feed, losses ──
+global.World = null;
+const full3 = { cleared: true, crops: ["barley", "barley"], plough: true, harvest: true, hold: true };
+const y4 = (stock, extra) => perYear(Object.assign({}, full3, { stock: stock }, extra || {}));
+const b4 = y4({});
+const band = (label, v, lo, hi) => ok(v - b4 >= lo && v - b4 <= hi, label + " adds " + (v - b4).toFixed(2) + " gold a year (want " + lo + " to " + hi + ")");
+band("a milk cow", y4({ cow: 1 }), 1.5, 2.3);
+band("an ox (the harvest bonus, less its feed)", y4({ ox: 1 }), 0.4, 0.9);
+band("ten sheep", y4({ sheep: 10 }), 1.1, 1.9);
+band("two pigs and a sty", y4({ pigs: 2, sty: 1 }), 0.4, 1.0);
+band("a gaggle of geese", y4({ geese: 6 }), 0.3, 0.8);
+band("hens to two dozen (eggs at a glut price)", y4({ hens: 24 }), 0.6, 1.3);
+const all4 = y4({ cow: 1, ox: 1, sheep: 10, pigs: 2, sty: 1, geese: 6, hens: 24 }, { hay: true, lambing: true, slaughter: true });
+ok(all4 <= 20, "a fully stocked farm with every work day pays " + all4.toFixed(2) + " gold a year (want at most 20: the cap is reached with Phase 5)");
+const cattle = H.simulate("pellam", 138, 360 * 2, 0, Object.assign({}, full3, { stock: { cow: 1, ox: 1 } }));
+ok(cattle.store.grain <= 40, "the byre's grain reserve never passes 40 bushels (" + cattle.store.grain + ")");
+ok(y4({ cow: 1, ox: 1 }, { hay: true }) > y4({ cow: 1, ox: 1 }), "haymaking saves bought fodder for a cow and an ox");
+const pigs3 = H.simulate("pellam", 138, 360 * 3, 0, { stock: { pigs: 2, sty: 1 } });
+ok(pigs3.pigsYear === H.yearOf(138 + 360 * 2), "the pigs are bought and slaughtered every year, not only the first (pigsYear " + pigs3.pigsYear + ")");
+// murrain kills poultry (events on)
+global.World = W;
+let lost = 0;
+for (let sd = 1; sd <= 300 && !lost; sd++) { const st = H.simulate("pellam", 138, 720, sd * 7919, { stock: { sheep: 10, geese: 6, hens: 24 } }); if (st.hens < 24) lost = sd; }
+ok(lost > 0, "a murrain at Barleycross kills some of the poultry (first seen with seed index " + lost + ")");
+global.World = null;
+// stock limits and refresh safety; produce in kind
+const e = { pf_owned: true, campaign_day: 140, world_seed: 5 }; H.settle(e, "pellam");
+H.setStock(e, "pellam", "sheep", 15); H.setStock(e, "pellam", "pigs", 2);
+ok(e.pf_sheep === 10 && e.pf_pigs === 0, "room limits hold: 15 sheep become 10, and pigs need a sty first (sheep " + e.pf_sheep + ", pigs " + e.pf_pigs + ")");
+H.setStock(e, "pellam", "sty", 1); H.setStock(e, "pellam", "pigs", 2); const snap4 = e.hold_pellam; H.setStock(e, "pellam", "pigs", 2);
+ok(e.pf_pigs === 2 && e.hold_pellam === snap4, "with a sty the pigs come, and repeating the purchase on a refresh changes nothing");
+const f4 = { pf_owned: true, campaign_day: 170, world_seed: 0 }; H.settle(f4, "pellam"); f4.campaign_day = 230; H.settle(f4, "pellam");
+const before = f4.pf_held;
+ok(H.takeProduce(f4, "pellam", before + 1) === false && f4.pf_held === before, "produce worth more than the waiting share is refused");
+H.takeProduce(f4, "pellam", 6);
+ok(f4.pf_held === before - 6, "produce taken in kind comes off the waiting share (" + before + "c to " + f4.pf_held + "c)");
+
+console.log(fails ? "\ncheck_holdings: " + fails + " rule(s) broken" : "\ncheck_holdings: all rules hold");
+process.exit(fails ? 1 : 0);

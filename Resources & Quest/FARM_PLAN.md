@@ -77,6 +77,17 @@ Each work day carries a short scene with Merel or Linnet. This is where Merel's 
 | Buildings | A barn (more stores), a drying shed (Aldis's frames, made permanent), a dovecote, a mill share | Barn capacity is what lets a harvest glut wait for a better price. |
 | Workers | Harvest day labourers, a year-round hand, a shepherd boy, a dairymaid | Wages are the main running cost. Merel can only manage so many before an overseer is needed (a late upgrade). |
 
+### 7a. A home of your own (the designer, 2026-11-30)
+
+The straw bed in the loft over the byre is where the player starts, not where they stay. Building up a proper home on the farm is its own track, slow and paid for in stages, and it is what makes the farm feel like the player's homestead (and gives Merel a reason to visit them, not only the other way round). *(Proposal, to plan with Phase 5's buildings.)*
+
+1. **The loft, made decent:** a raised bed frame, a wool mattress, a chest, a shutter on the gable. Cheap; the first thing a player can do.
+2. **A cottage of the player's own** on the corner of the plot: a one-room cob cottage with a hearth (cooking at home), a proper bed (a better night's sleep than the loft), and a washtub.
+3. **Improvements over time,** in the spirit of the Port Valen house upgrades: a second room, a kitchen garden, a porch and bench, a cellar for stores, glazed windows.
+4. **Once built,** the cottage is the player's bed at the farm. It is also a gate: the Harvest Home night and every lover scene after it need it (§11).
+
+The loft stays as the free fallback. Costs follow the labour-and-materials rule; the cottage itself is a few weeks of a builder's and a thatcher's work, so gold, not silver.
+
 ## 8. Ties to systems that already exist
 
 - **Seasons and weather zones:** what can be sown or harvested; a hard winter costs fodder and thins the herd.
@@ -86,12 +97,13 @@ Each work day carries a short scene with Merel or Linnet. This is where Merel's 
 - **Ambrose's supplier contract:** the farm can pick up Aldis's old Longshade gathering trade for Ambrose. A hired gatherer goes in, or the player does. This ends Aldis's story well and is a separate holding line.
 - **Insignia and boards:** none needed for farm work, but farm trouble can post to the Barleycross notice post.
 
-## 9. Money *(all proposals)*
+## 9. Money (the designer's cap, 2026-11-30)
 
-- **Rule:** the farm must not outearn trading. At full expansion the player's share should be about 20 to 30 copper a day on a good year, and well under that on a bad one.
-- **Early farm** (one restored field, hens): the player's share about 3 to 6 copper a day.
-- **Mid farm** (two fields, cow, pigs, a hand): about 10 to 15 copper a day.
-- **Full farm** (land, sheep, orchard yielding, barn, workers): about 20 to 30 copper a day.
+- **Rule:** the farm must not outearn trading. Active trading makes about 2 to 3 silver a day over the ~200 days a year a player trades (40 to 60 gold). A fully built farm pays the player **at most 20 to 30 gold a year** after every expense (wages, seed, feed, tax, bad seasons): about 5.5 to 8 copper a day over the 365-day calendar year. It is passive income on top of everything else, a return on the money put in, so it sits below a labourer's day wage on purpose.
+- **Base farm** (one field, 12 hens; Phase 2, built): about 6.5 gold a year to the player (~1.8c a day).
+- **Mid farm** (two fields, cow, pigs, a hand): about 12 to 15 gold a year.
+- **Full farm** (land, sheep, cattle, orchard and bees yielding, barn, workers): 20 to 30 gold a year, the cap.
+- **Wages:** a farmhand is about 5 copper a day with board and a bed in the village (below the 8 to 10 copper of town day labour, which includes no board). A year-round hand costs about 18 gold a year, so a full farm takes in roughly 60 to 80 gold to leave the player 20 to 30.
 - **Payback:** each upgrade earns back its price over about one season. The big ones (land, orchard) take a year.
 - **Pricing** follows the game's rule: labour days and materials against the common wage, not a points system.
 - A good harvest held in the barn and sold in the lean months should beat selling at harvest. This is the farm's one real trading decision.
@@ -132,7 +144,7 @@ This is **not a romance arc**. It is what the player has to do before Merel will
 
 - **Pacing by the calendar.** Nothing for at least one full season after the deal. She is newly widowed, and she is practical about it, not sentimental.
 - **Earned by trust, not dialogue options.** A trust value moves with work days, fair shares, help in the hard winter, the Clearing, and Linnet.
-- **Two gates:** the Clearing (section 10, quest 7) and Linnet's acceptance (quest 8). After both, the Harvest Home night (quest 11) opens it.
+- **Three gates:** the Clearing (section 10, quest 7), Linnet's acceptance (quest 8), and **a proper home of the player's own on the farm** (the cottage, §7a step 2; the designer, 2026-11-30). Merel takes no man to bed in a byre loft. The earlier trust beats play without the cottage; only the Harvest Home night (quest 11) and everything after it wait for it.
 - **After that:** an occasional night at the farm, the way Lina Verner works in Palmcote (a bed, sometimes a meal, a timed benefit if wanted). Merel stays the farm's steward and partner; nothing about the business changes.
 - **The player can decline** at Harvest Home and stay partners only; the farm runs the same.
 - **Later:** an AI roleplay file for Merel (`rp.js`), using the knowledge pools and memory, like Lina Verner. Not part of the first phases.
@@ -149,7 +161,7 @@ This is **not a romance arc**. It is what the player has to do before Merel will
 
 Each phase is playable on its own and is agreed before it starts.
 
-1. **The deal:** quest 1, the partnership flags, Merel and Linnet in the lorebook, the farm as a place in `lane.txt`.
+1. **The deal:** quest 1, the partnership flags, Merel and Linnet in the lorebook, the farm as a place. **Built 2026-11-30** (`quests/pellam_farm_deal.md`).
 2. **The holdings engine and panel:** `holdings.js` with one holding, the weekly tick for one field and hens, Merel's report, collecting the share, the Holdings rail panel.
 3. **Field crops and work days:** sowing and harvest by season, the work days, barn stores, world-event effects.
 4. **Livestock.**

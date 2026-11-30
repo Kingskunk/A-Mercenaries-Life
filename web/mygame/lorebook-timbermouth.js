@@ -12,6 +12,8 @@
   var L = window.LOREBOOK;
   if (!L || !L.entries) return;
   function truthy(v) { return v === true || v === "true"; }
+  // Linnet Pellam is eight in the year of the farm deal (pf_deal_year, pellam_farm_deal.txt) and a year older each Aries, the calendar's new year.
+  function linnetAge(s) { var y0 = Number(s.pf_deal_year) || 0, y = Number(s.calendar_year) || 0; return 8 + ((y0 > 0 && y > y0) ? (y - y0) : 0); }
 
   Array.prototype.push.apply(L.entries, [
 
@@ -158,6 +160,11 @@
         if (truthy(s.bc_pasture_seen)) {
           out.push("The common pasture by the brook holds sheep and cattle, and a row of rail pens where families keep their working horses and mules.");
         }
+        if (truthy(s.pf_owned)) {
+          out.push("You own a half share in the Pellam farm at the far end of the Lane: a low farmhouse with the byre under the same roof, a strip of field behind it, and a straw bed for you in the loft. Merel Pellam runs it.");
+        } else if (s.pf_stage === "sold") {
+          out.push("The Pellam farm at the far end of the Lane was sold to a Timbermouth landholder, and its field has gone under his plough.");
+        }
         return out;
       },
       see: ["valen_reach", "wenna_hart", "timbermouth", "alyndra"]
@@ -194,9 +201,33 @@
             ? "She has the answer she sought, as well as the leaf-stitched pouch she made for Aldis before he left."
             : "She has the answer she sought about Aldis and the two hands who went with him.");
         }
+        if (s.pf_stage === "offered" || s.pf_stage === "agreed") {
+          out.push("With no one to work the field beside her, she has put the farm up for sale. A buyer for a Timbermouth landholder has offered thirty gold for all of it.");
+        } else if (truthy(s.pf_owned)) {
+          out.push("She runs the farm now as your partner: she works the land, you put in the coin, and the two of you split what is left after the hands are paid. She signed the terms beside you in Wenna Hart's book.");
+        } else if (s.pf_stage === "sold") {
+          out.push("She sold the farm to a Timbermouth landholder and went down the river to her sister's with her daughter.");
+        }
         return out;
       },
-      see: ["barleycross", "wenna_hart"]
+      see: ["barleycross", "wenna_hart", "linnet_pellam"]
+    },
+    {
+      id: "linnet_pellam", category: "people", title: "Linnet Pellam",
+      sub: "Merel Pellam's daughter",
+      role: "The Pellam farm, the end of the Barleycross Lane",
+      link: ["Linnet Pellam", "Linnet"],
+      tags: ["Barleycross"], aliases: ["Linnet", "Merel's daughter"],
+      unlock: "met_linnet",
+      // She is eight in the year of the farm deal (pf_deal_year) and a year older each Aries (the calendar's new year). From eleven the older portrait shows.
+      portrait: function (s) { return linnetAge(s) >= 11 ? "portraits/linnet_pellam_older.webp" : "portraits/linnet_pellam.webp"; },
+      body: function (s) {
+        var age = linnetAge(s);
+        return [
+          "Merel and Aldis Pellam's daughter, a girl of " + (age <= 8 ? "about eight" : age) + " with her father's grey-blue eyes. She feeds the hens, hauls water from the yard well, and watches the lane from the bench by the door. She asks blunt questions and expects straight answers."
+        ];
+      },
+      see: ["merel_pellam", "barleycross"]
     },
 
     {

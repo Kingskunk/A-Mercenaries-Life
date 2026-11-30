@@ -18,6 +18,11 @@
 *if ((((cr_origin = "tm") or (cr_origin = "fv")) and (peddler_stage = "none")))
   *set nb_peddler_open true
   *set pd_origin cr_origin
+*comment THE PELLAM FARM for sale (pellam_farm_deal.txt): on the Barleycross post from 14 days after Merel had word of Aldis, until the farm is bought or sold. A notice only: the deal is made at the farm.
+*gosub_scene timbermouth/barleycross/pellam_farm pf_check_sold
+*temp nb_farm_sale_open false
+*if ((cr_origin = "fv") and (((peddler_stage = "resolved") and (campaign_day >= (pd_resolved_day + 14))) and (((pf_stage = "none") or (pf_stage = "offered")) or (pf_stage = "agreed"))))
+  *set nb_farm_sale_open true
 *temp nb_forge_open false
 *if ((cr_origin = "fo") and (ahf_stage = 0))
   *set nb_forge_open true
@@ -27,7 +32,7 @@
 *temp nb_rv_tunnel_open false
 *if ((cr_origin = "rv") and ((rv_st_stage = 0) and ((character_level >= 2) and ((rv_hall_seen) and (rv_lantern_seen)))))
   *set nb_rv_tunnel_open true
-*temp nb_any_quest ((((nb_peddler_open) or (nb_forge_open)) or (nb_mare_open)) or (nb_rv_tunnel_open))
+*temp nb_any_quest (((((nb_peddler_open) or (nb_forge_open)) or (nb_mare_open)) or (nb_rv_tunnel_open)) or (nb_farm_sale_open))
 *temp cr_lot_here false
 *if ((((cr_origin = "lg") or (cr_origin = "ht")) or ((cr_origin = "tm") or (cr_origin = "af"))) and (cr_lot_link))
   *set cr_lot_here true
@@ -87,6 +92,11 @@
 *if (nb_peddler_open)
 
   [i]"WORD WANTED. My husband Aldis Pellam went into the Longshade to gather plants, with two hired guards, and did not come out. We held his funeral without him, and I would still know what happened. Eight silver for the telling. The farm at the end of the Lane, Barleycross. Merel Pellam."[/i]
+
+*if (nb_farm_sale_open)
+  A square of board is nailed to the post at eye height, lettered in charcoal in a careful hand:
+
+  [i]"FOR SALE. The Pellam farm at the end of the Lane: house and byre under one roof, the strip of field behind it, and grazing on the common. Ask at the house. M. Pellam."[/i]
 
 *if (nb_forge_open)
   A folded sheet is pinned beside the knotted cords with a heavy iron nail, written in thick, square ink:

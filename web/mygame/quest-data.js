@@ -235,6 +235,27 @@
       active: function (s) { return s.peddler_stage === "active"; }
     },
     {
+      // The End of the Lane (timbermouth/barleycross/pellam_farm_deal.txt, 2026-11-30; plan Resources & Quest/quests/pellam_farm_deal.md): Merel Pellam's farm is for sale after Word of Aldis Pellam; the player can buy a half share before the Timbermouth buyer returns (30 days from the first visit). Counts toward the level-up pool on pf_owned.
+      id: "pellam_farm_deal", title: "The End of the Lane",
+      giver: "Merel Pellam, the farm at the end of the Barleycross Lane",
+      place: function (s) { return s.pf_stage === "agreed" ? "Barleycross · settle it at the Gathering Hall, by day" : "Barleycross · the Pellam farm, end of the Lane"; },
+      goal: function (s) {
+        var left = Math.max(0, (Number(s.pf_offer_day) || 0) + 30 - (Number(s.campaign_day) || 0));
+        return s.pf_stage === "agreed"
+          ? "Bring " + (truthy(s.bc_wenna_goodwill) ? "20" : "25") + " gold to the Hall and sign with Merel before the buyer returns (" + left + (left === 1 ? " day" : " days") + ")."
+          : "Merel is selling the farm. A buyer returns for her answer in " + left + (left === 1 ? " day." : " days.");
+      },
+      clues: function (s) {
+        var c = [];
+        if (truthy(s.pf_buyer_seen)) c.push("A buyer for a Timbermouth landholder has offered thirty gold for the whole farm.");
+        c.push("Merel owes Wenna Hart for seed" + (truthy(s.bc_wenna_goodwill) ? ", but Wenna has let the debt go." : "."));
+        if (truthy(s.pf_asked_needs)) c.push("The farm needs hands at harvest, a plough, a mended hedge and coin to last to harvest.");
+        if (s.pf_stage === "agreed") c.push("Merel agreed to a half share: she works the land and you split the profit half each.");
+        return c;
+      },
+      active: function (s) { return s.pf_stage === "offered" || s.pf_stage === "agreed"; }
+    },
+    {
       // The Weight of the Road (alderford/whitefold/the_weight_of_the_road.txt): offered on a clear, wet morning when the Whitefold road wall collapses; the player offers their services to Edda Cale. Counts toward the level-2 pool only once a successful repair is carried through the Common's reckoning, and on the insignia.
       id: "weight_road", title: "The Weight of the Road",
       giver: "Edda Cale, Commonwarden of Whitefold",

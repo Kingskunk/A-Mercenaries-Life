@@ -1,0 +1,884 @@
+*comment ====================================================================================
+*comment THE PELLAM FARM (Barleycross): the small farm at the end of the Lane (Resources & Quest/FARM_PLAN.md). Reached from the Lane (lane.txt) by
+*comment "Walk down to the Pellam farm": while it is for sale this hands over to the deal (pellam_farm_deal.txt, quest "The End of the Lane"); once the
+*comment player owns a half share (pf_owned) it is a place of its own: the yard, and the player's straw bed in the loft over the byre (free, permanent,
+*comment shared-bunk rules: no basin, no sleep bonus). Phase 2 adds Merel's report, collecting the share and the Holdings panel.
+*comment Outdoors: full sky layer. Merel and Linnet appear only as described yard life (never quoted: it repeats). Not in *scene_list: compile.js lists it.
+*comment ====================================================================================
+
+*comment The way in from the Lane: a short walk to the far end.
+*label pf_farm
+*set minutes_to_pass 10
+*set time_advance_call_id "pf_farm_1"
+*gosub_scene timbermouth/barleycross/barleycross bc_walk_time
+*gosub pf_check_sold
+*if (pf_owned)
+  *goto pf_yard
+*if (pf_stage = "sold")
+  *goto_scene timbermouth/barleycross/lane bc_lane_lane
+*goto_scene timbermouth/barleycross/pellam_farm_deal pfd_gate
+
+*comment The buyer's deadline: 30 days from the first visit while the farm was for sale. Called from the Lane, the notice post and the farm.
+*comment replay-ok: it only moves an unpaid offer to "sold" once the day has passed; repeating it changes nothing.
+*label pf_check_sold
+*if (((pf_stage = "offered") or (pf_stage = "agreed")) and (campaign_day >= (pf_offer_day + 30)))
+  *set pf_stage "sold"
+*return
+
+*comment ── THE YARD (the player's own) ──
+*label pf_yard
+*set scenery_subplace "pellam_farm"
+*set pf_farm_seen true
+*temp pf_life 1
+*set pf_life ((((campaign_day * 24) + clock_hour) modulo 5) + 1)
+[b]◈ THE PELLAM FARM[/b]
+*line_break
+A small farm closes off the far end of the lane: a low farmhouse with a byre under the same roof, a strip of field running back behind it to a gapped hedge, and a yard with a handcart and a stack of hurdles. Wooden drying frames lean against the house wall, hung with wisps of fern and pale root, and a bench by the door is worn smooth by sitting. A well with a wooden lid stands in the corner of the yard.
+
+*if (weather = "Rain")
+  Rain runs off the thatch in a line along the front of the house and drips from the drying frames.
+*elseif (weather = "Storm")
+  Wind tears over the open strip and rattles the byre on its hinges, and the hedge thrashes along its whole length.
+*elseif (weather = "Fog")
+  Mist hides the hedge at the end of the field, and the house and byre are the only solid things in it.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow lies along the furrows and on the lid of the well, and a path has been trodden through it to the byre.
+*elseif (weather = "Blizzard")
+  Snow drives over the strip in a freezing gale and banks against the house wall, and the byre is barred shut.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  The field is a dark strip under the sky, and the thatch shows black against it.
+*elseif (time_period = "Dusk")
+  The last light lies low and orange along the furrows and catches the edge of the thatch.
+*elseif (weather = "Clear")
+  Sun lies across the furrows and warms the front of the house.
+*else
+  A flat grey light lies over the field and the yard.
+
+*comment ── WEATHER MEMORY (calendar ground_state, strictly no people) ──
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  After days of rain the yard is churned to mud, and water stands in the furrows.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The yard is still soft and dark from the last rain.
+
+*comment ── YARD LIFE (described, never quoted; a rotating pool by the hour) ──
+*if (weather_severity >= 3)
+  The house is shut up tight, with a thread of smoke from the chimney. Merel and Linnet are inside.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  The house is dark except for a line of firelight under the door, and the hens mutter on their perch in the byre.
+*elseif (time_period = "Dusk")
+  *if (pf_life <= 2)
+    Merel is shutting the hens in for the night while Linnet counts them through the hatch.
+  *elseif (pf_life <= 4)
+    Merel carries a pail in from the well, and the smell of supper drifts out across the yard.
+  *else
+    Linnet sits on the bench by the door with her chin in her hands, watching the lane.
+*elseif (pf_life = 1)
+  Merel is out in the field, bent over the furrows with a basket of seed on her hip.
+*elseif (pf_life = 2)
+  Linnet scatters grain for the hens in the yard, and the hens run at her from every corner.
+*elseif (pf_life = 3)
+  Merel is mending a hurdle in the yard, a knife in her hand and a twist of willow in her teeth.
+*elseif (pf_life = 4)
+  Linnet hauls a bucket up from the well with both hands and spills half of it on her feet.
+*else
+  Merel is turning the roots on the drying frames, and Linnet hands them up to her one at a time.
+
+*comment ── MERELS REPORT (Phase 2, web/mygame/holdings.js): the farm is brought up to today; if a week or more has passed since the last visit, Merel goes through her account book. Described, not quoted (it repeats). ──
+*script if (window.Holdings) window.Holdings.settle(stats, "pellam");
+*if (pf_rep_weeks > 0)
+
+  *if (((time_period = "Night") or (time_period = "Pre-Dawn")) or (weather_severity >= 3))
+    Merel lets you in and opens her account book on the table by the fire.
+  *else
+    Merel sees you at the gate and fetches her account book from the house.
+  *if (pf_rep_harvest)
+    *if (pf_rep_harvest_kind = "good")
+      The harvest came in heavy this year, the best the strip has given in a long while.
+    *elseif (pf_rep_harvest_kind = "poor")
+      The harvest came in thin, and the little she could sell went cheap.
+    *else
+      The harvest's in.
+    *if (pf_rep_held)
+      She sold a share of it at the Lane, kept back the seed, and stacked the rest in the byre to go up to the Lane a little at a time once the winter prices climb.
+    *else
+      She sold most of it at the Lane and stacked the rest in the byre for seed.
+  *elseif ((pf_rep_season = "Spring") or (pf_rep_season = "Summer"))
+    The hens have been laying well, and Linnet has carried the eggs up to the Lane every few days.
+  *elseif (pf_rep_season = "Autumn")
+    The hens are laying less as the days shorten.
+  *else
+    The hens have all but stopped for the winter.
+  *if (pf_rep_shearing)
+    The ewes have been shorn, and the fleeces went up to the Lane in a cart.
+  *if (pf_rep_calf)
+    The cow's calf went to a farm across the common.
+  *if (pf_rep_lambs)
+    The lambs went to the autumn sale.
+  *if (pf_rep_goslings)
+    The goslings went to market fat, and the feathers with them.
+  *if (pf_rep_slaughter)
+    The pigs have been killed and the pork sold, all but a side salted for the house.
+  *if (pf_rep_hard_winter)
+    The cold has been bitter enough to double what the animals eat.
+  *if (pf_rep_fodder)
+    The store ran short, and she had to buy fodder at the Lane.
+  *if (pf_rep_lost_poultry)
+    A sickness took a good part of the poultry; she shows you the feathers raked into a heap behind the byre.
+  *if (pf_rep_lost_sheep)
+    One of the ewes died on the common.
+  *if (pf_rep_lost_pig)
+    One of the pigs sickened and died.
+  *if (pf_rep_blight)
+    A blight went through the Lane's fields while you were away, and she points out the brown patches along the strip.
+  *if (pf_rep_murrain)
+    A sickness went round the Lane's poultry, and the laying fell off for weeks.
+  *if (pf_rep_bumper)
+    Every farm on the Lane has had a good year, and the price at the gates has dropped with it.
+  *if (pf_rep_share > 0)
+    She runs a finger down the page and turns the book toward you: your half since you were last here comes to ${pf_rep_share_txt}.
+  *else
+    She shows you the page. The hens have only just paid for their own feed, and there is nothing over to split.
+  *script if (window.Holdings) window.Holdings.markSeen(stats, "pellam");
+
+*comment Menu label: everything that comes back to the yard comes back here.
+*label pf_menu
+*comment Open-world free time and drinking water (the yard well): the sidebar's Wait, Rest and water fill work on this page.
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*temp pf_can_work ((((time_period = "Morning") or (time_period = "Pre-Dawn"))) and (weather_severity < 3))
+*choice
+  *if (pf_held > 0)
+    # Take your share from Merel. [${pf_held_txt}]
+      *goto pf_collect
+  *if ((pf_plough_open) and (pf_can_work))
+    # Spend the day ploughing and sowing with Merel. [Until dusk]@{show_stat_hints  [Athletics or Animal Handling DC 12]|}
+      *goto pf_plough
+  *if ((pf_harvest_open) and (pf_can_work))
+    # Spend the day bringing in the harvest with Merel. [Until dusk]@{show_stat_hints  [Athletics DC 12]|}
+      *goto pf_harvest
+  *if ((pf_lambing_open) and (pf_can_work))
+    # Spend the day at the lambing with Merel. [Until dusk]@{show_stat_hints  [Medicine or Animal Handling DC 12]|}
+      *goto pf_lambing
+  *if ((pf_hay_open) and (pf_can_work))
+    # Spend the day haymaking with Merel. [Until dusk]@{show_stat_hints  [Athletics DC 12]|}
+      *goto pf_haymaking
+  *if ((pf_slaughter_open) and (pf_can_work))
+    # Spend the day killing and salting the pigs with Merel. [Until dusk]@{show_stat_hints  [Survival DC 12]|}
+      *goto pf_slaughter
+  *if ((pf_held > 0) and (((pf_hens > 0) or (pf_cow > 0)) or (pf_pork > 0)))
+    # Take some of the farm's produce home, out of your share.
+      *goto pf_produce
+  # Sit down with Merel over the farm's business.
+    *goto pf_business
+  # Climb the ladder to your bed in the loft over the byre.
+    *goto pf_loft
+  # Walk back up the lane.
+    *goto_scene timbermouth/barleycross/lane bc_lane_lane
+  *comment GEN:BEGIN place_steps home:barleycross -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  # ⇥ [pvgo:home:barleycross]
+    *goto_scene timbermouth/barleycross/lane bc_lane_lane
+  *comment GEN:END place_steps home:barleycross
+
+*comment ── THE FARM'S BUSINESS (Phase 3, quests/pellam_farm_phase3.md): the crops, the weedy half, the hold order, the loft. Described, not quoted: it repeats. ──
+*label pf_business
+*if (((time_period = "Night") or (time_period = "Pre-Dawn")) or (weather_severity >= 3))
+  Merel pulls a stool up to the table by the fire and opens her account book between you.
+*else
+  Merel sits down on the bench by the door with her account book on her knee and makes room for you.
+
+*label pf_business_menu
+*temp pf_purse (((gold * 100) + (silver * 10)) + copper)
+*temp pf_can_work ((((time_period = "Morning") or (time_period = "Pre-Dawn"))) and (weather_severity < 3))
+*choice
+  # Talk over what each field should grow.
+    *goto pf_sow
+  # Talk over the stock.
+    *goto pf_stock
+  *if ((pf_f2_state = "weeds") and ((not(current_season = "Winter")) and (pf_can_work)))
+    *if (pf_f2_half)
+      # Finish clearing the weedy half of the strip yourself. [Until dusk]
+        *goto pf_clear_self
+    *else
+      # Clear the weedy half of the strip yourself. [Until dusk]@{show_stat_hints  [Athletics DC 12]|}
+        *goto pf_clear_self
+  *if ((pf_f2_state = "weeds") and (not(current_season = "Winter")))
+    *selectable_if (pf_purse >= 40) # [4 Silver Marks] Pay hands from the Lane to clear the weedy half.
+      *goto pf_clear_pay
+  *if (not(pf_hold))
+    # Tell Merel to hold part of the harvest back for the winter market.
+      *script if (window.Holdings) window.Holdings.setHold(stats, "pellam", true);
+      *comment Quoted the first time only; later it is described (repeating dialogue is described, NARRATIVE_GUIDELINES §3).
+      *if (not(pf_hold_talked))
+        *set pf_hold_talked true
+        "Don't sell it all at once when it comes in," you say. "Hold some back. The Lane pays more for grain when everyone else has run out."
+
+        Merel taps her pencil on the page. "And some of it goes musty in the byre while we wait." She writes it down anyway. "We'll try it."
+      *else
+        You tell Merel to hold part of the harvest back again. She nods and writes it in.
+
+      *goto pf_business_menu
+  *if (pf_hold)
+    # Tell Merel to sell the whole harvest when it comes in.
+      *script if (window.Holdings) window.Holdings.setHold(stats, "pellam", false);
+      You tell Merel to sell the harvest as it comes in. She crosses out a line in her book.
+
+      *goto pf_business_menu
+  *if ((not(pf_loft_decent)) and (pf_loft_ready_day = 0))
+    *selectable_if (pf_purse >= 150) # [15 Silver Marks] Ask Merel to have the loft fitted out properly.
+      *goto pf_loft_order
+  # Leave the farm's business there.
+    Merel closes her book.
+
+    *goto pf_menu
+
+*comment ── THE CROPS: each field's crop for spring (holdings.js setCrop; before this spring's sowing is in, it is this year's crop) ──
+*label pf_sow
+*if (pf_sow_open)
+  Merel turns to the page for this spring's sowing.
+*else
+  Merel turns to a clean page for next spring's sowing.
+*if (not(pf_f2_state = "cleared"))
+  The weedy half stays in weeds until it is cleared.
+
+*label pf_sow_menu
+*temp pf_f1_now pf_f1_crop
+*if (not(pf_f1_next = ""))
+  *set pf_f1_now pf_f1_next
+*temp pf_f2_now pf_f2_crop
+*if (not(pf_f2_next = ""))
+  *set pf_f2_now pf_f2_next
+*choice
+  # The worked half. [Now: $!{pf_f1_now}]
+    *set pf_sow_field 1
+    *goto pf_sow_crop
+  *if (pf_f2_state = "cleared")
+    # The weedy half. [Now: $!{pf_f2_now}]
+      *set pf_sow_field 2
+      *goto pf_sow_crop
+  # Back to the rest of the farm's business.
+    *goto pf_business_menu
+
+*label pf_sow_crop
+*choice
+  # Barley: steady, and the Lane always buys it. [Seed 8 Silver Marks a full field]
+    *script if (window.Holdings) window.Holdings.setCrop(stats, "pellam", stats.pf_sow_field, "barley");
+    You settle on barley. Merel writes it in.
+
+    *goto pf_sow_menu
+  # Oats: a blight takes them half as hard. [Seed 6 Silver Marks a full field]
+    *script if (window.Holdings) window.Holdings.setCrop(stats, "pellam", stats.pf_sow_field, "oats");
+    You settle on oats. Merel writes it in.
+
+    *goto pf_sow_menu
+  # Roots: cheap seed, up by late Virgo, but they won't keep. [Seed 4 Silver Marks a full field]
+    *script if (window.Holdings) window.Holdings.setCrop(stats, "pellam", stats.pf_sow_field, "roots");
+    You settle on roots. Merel writes it in.
+
+    *goto pf_sow_menu
+  # Beans: they feed the soil for the year after. [Seed 6 Silver Marks a full field]
+    *script if (window.Holdings) window.Holdings.setCrop(stats, "pellam", stats.pf_sow_field, "beans");
+    You settle on beans. Merel writes it in.
+
+    *goto pf_sow_menu
+
+*comment ── CLEARING THE WEEDY HALF: a work day (Athletics; a failure clears half and a second day finishes it, no check) or 4 silver to hands from the Lane (a week) ──
+*label pf_clear_self
+*comment A work day runs from the morning to dusk (18:00), at least eight hours.
+*set hours_to_pass 8
+*if (clock_hour < 10)
+  *set hours_to_pass (18 - clock_hour)
+*set minutes_to_pass 0
+*set time_advance_call_id "pf_clear_self"
+*gosub pf_time
+*if (pf_f2_half)
+  *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+    *comment pf_f2_half stays true: this page branches on it, and a refresh must take the same branch (the clearing options are hidden once the strip is cleared).
+    *script if (window.Holdings) window.Holdings.clearField(stats, "pellam", 0);
+    *set stat_bump_locked true
+    *set locked_stat_bump_page_id page_id
+  You go back to the half of the weedy strip still standing and work through it with the mattock and the fork. By evening the last of the docks and bramble roots are burning in a heap at the hedge, and the whole strip lies open, brown and bare.
+  *page_break Back to the yard…
+  *goto pf_menu
+You borrow a mattock and a fork from the byre and start at the hedge end, where the docks stand thigh-high and the bramble has crept in from the field edge.
+*gosub_scene dice_engine roll_skill_check 12 "athletics" "" "" "" "" ""
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *if (check_success)
+    *script if (window.Holdings) window.Holdings.clearField(stats, "pellam", 0);
+  *else
+    *set pf_f2_half true
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if (check_success)
+  You find a rhythm by midmorning: cut, lever, shake the earth off the roots, throw them on the heap. Linnet drags the heap's edges in with a hayfork bigger than she is. By evening the whole strip lies open and bare, and the smoke from the root fire hangs over the hedge.
+
+  Merel walks out to look at it with her arms folded. "That's been weeds since the year Linnet was born," she says.
+*else
+  The bramble roots go deeper than you thought, and every dock you lever out leaves half its root behind. By evening your hands are raw and only the near half of the strip is clear. The far half still stands green and tangled up to the hedge.
+*page_break Back to the yard…
+*goto pf_menu
+
+*label pf_clear_pay
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount -40
+  *gosub_scene economy currency_add
+  *script if (window.Holdings) window.Holdings.clearField(stats, "pellam", stats.campaign_day + 7);
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+You count four silver marks into Merel's hand. She knows two brothers up the Lane who'll take the work, and says they'll have the weedy half open within the week.
+
+[b][💰 Paid: 4 Silver Marks][/b]
+
+*goto pf_business_menu
+
+*comment ── THE DECENT LOFT (FARM_PLAN §7a step 1): a bed frame, a mattress, a chest and a shutter; ready in three days; a private bed from then on ──
+*label pf_loft_order
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount -150
+  *gosub_scene economy currency_add
+  *set pf_loft_ready_day (campaign_day + 3)
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+"That loft," you say. "I'd like to sleep up there like a person, not a sack of oats. A proper bed, something to keep my things in, a shutter for the gable."
+
+Merel's mouth twitches. "The oats never complained." She takes the coin all the same. "There's a man up the Lane makes good bed frames. Three days, if I stand over him."
+
+[b][💰 Paid: 15 Silver Marks][/b]
+
+*goto pf_business_menu
+
+*comment ── THE STOCK (Phase 4, quests/pellam_farm_phase4.md §2-3): Merel buys from neighbours; the player pays half and Merel puts in the other half from her share.
+*comment Selling: a neighbour pays half what it cost, and the player gets half of that. Described, not quoted (it repeats). holdings.js setStock sets the new count (refresh-safe). ──
+*label pf_stock
+*temp pf_purse (((gold * 100) + (silver * 10)) + copper)
+*choice
+  *if (pf_hens <= 18)
+    *selectable_if (pf_purse >= 9) # [9 Copper Bits] Buy six more laying hens.
+      *set pf_buy_kind "hens"
+      *goto pf_buy
+  *if (pf_geese = 0)
+    *selectable_if (pf_purse >= 25) # [2 Silver Marks, 5 Copper Bits] Buy a gaggle of geese for the common.
+      *set pf_buy_kind "geese"
+      *goto pf_buy
+  *if (pf_sty = 0)
+    *selectable_if (pf_purse >= 5) # [5 Copper Bits] Have a sty built against the byre for pigs.
+      *set pf_buy_kind "sty"
+      *goto pf_buy
+  *if (((pf_sty > 0) and (pf_pigs = 0)) and (pf_sow_open))
+    *selectable_if (pf_purse >= 10) # [1 Silver Mark] Buy two weaner pigs.
+      *set pf_buy_kind "pigs"
+      *goto pf_buy
+  *if (pf_cow = 0)
+    *selectable_if (pf_purse >= 200) # [2 Gold Crowns] Buy a milk cow.
+      *set pf_buy_kind "cow"
+      *goto pf_buy
+  *if (pf_ox = 0)
+    *selectable_if (pf_purse >= 250) # [2 Gold Crowns, 5 Silver Marks] Buy an ox for the plough.
+      *set pf_buy_kind "ox"
+      *goto pf_buy
+  *if (pf_sheep <= 5)
+    *selectable_if (pf_purse >= 125) # [1 Gold Crown, 2 Silver Marks, 5 Copper Bits] Buy five ewes for the common.
+      *set pf_buy_kind "sheep"
+      *goto pf_buy
+  *if ((((pf_cow > 0) or (pf_ox > 0)) or ((pf_sheep > 0) or (pf_geese > 0))) or ((pf_pigs > 0) or (pf_hens > 12)))
+    # Have Merel sell some of the stock.
+      *goto pf_sell
+  # Back to the rest of the farm's business.
+    *goto pf_business_menu
+
+*label pf_buy
+*comment The count and price are worked out here, inside the page's guard, from the stock as it stands (a button only names what is bought), so a refresh charges and sets the same.
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *if (pf_buy_kind = "hens")
+    *set pf_buy_count (pf_hens + 6)
+    *set pf_buy_cost 9
+    *set pf_buy_txt "9 Copper Bits"
+  *elseif (pf_buy_kind = "geese")
+    *set pf_buy_count 6
+    *set pf_buy_cost 25
+    *set pf_buy_txt "2 Silver Marks, 5 Copper Bits"
+  *elseif (pf_buy_kind = "sty")
+    *set pf_buy_count 1
+    *set pf_buy_cost 5
+    *set pf_buy_txt "5 Copper Bits"
+  *elseif (pf_buy_kind = "pigs")
+    *set pf_buy_count 2
+    *set pf_buy_cost 10
+    *set pf_buy_txt "1 Silver Mark"
+  *elseif (pf_buy_kind = "cow")
+    *set pf_buy_count 1
+    *set pf_buy_cost 200
+    *set pf_buy_txt "2 Gold Crowns"
+  *elseif (pf_buy_kind = "ox")
+    *set pf_buy_count 1
+    *set pf_buy_cost 250
+    *set pf_buy_txt "2 Gold Crowns, 5 Silver Marks"
+  *else
+    *set pf_buy_count (pf_sheep + 5)
+    *set pf_buy_cost 125
+    *set pf_buy_txt "1 Gold Crown, 2 Silver Marks, 5 Copper Bits"
+  *set currency_add_amount (0 - pf_buy_cost)
+  *gosub_scene economy currency_add
+  *script if (window.Holdings) window.Holdings.setStock(stats, "pellam", stats.pf_buy_kind, stats.pf_buy_count);
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*if (pf_buy_kind = "hens")
+  Merel fetches six laying hens from a neighbour's yard in a covered basket, and they go into the coop complaining.
+*elseif (pf_buy_kind = "geese")
+  Merel buys a gaggle of six from a farm up the Lane, and Linnet drives them down to the common with a stick while they hiss back at her.
+*elseif (pf_buy_kind = "sty")
+  A neighbour's boy knocks a sty together against the byre wall out of hurdles and old planks.
+*elseif (pf_buy_kind = "pigs")
+  Two weaners come down the lane in a wheelbarrow, squealing the whole way, and are tipped into the sty.
+*elseif (pf_buy_kind = "cow")
+  Merel walks a red-brown cow down from a farm across the common, with her half of the price counted out of her own tin. Linnet has named the cow before it reaches the gate.
+*elseif (pf_buy_kind = "ox")
+  A broad dun ox comes down the lane on a halter, slow and patient, and settles into the stall that stood empty.
+*else
+  Five ewes come down from a flock across the common, and Merel marks each one with a dab of red on the shoulder.
+
+[b][💰 Paid: ${pf_buy_txt}][/b]
+
+*goto pf_stock
+
+*label pf_sell
+*set pf_sell_sheep_txt ((pf_sheep * 12) & " Copper Bits")
+*set pf_sell_hens_txt (((pf_hens - 12) * 2) & " Copper Bits")
+*script if (window.Holdings) { stats.pf_sell_sheep_txt = window.Holdings.coinText(stats.pf_sheep * 12); stats.pf_sell_hens_txt = window.Holdings.coinText((stats.pf_hens - 12) * 2); }
+*choice
+  *if (pf_cow > 0)
+    # [+1 Gold Crown] Sell the milk cow.
+      *set pf_buy_kind "cow"
+      *goto pf_sold
+  *if (pf_ox > 0)
+    # [+1 Gold Crown, 2 Silver Marks, 5 Copper Bits] Sell the ox.
+      *set pf_buy_kind "ox"
+      *goto pf_sold
+  *if (pf_sheep > 0)
+    # [+${pf_sell_sheep_txt}] Sell the ewes.
+      *set pf_buy_kind "sheep"
+      *goto pf_sold
+  *if (pf_geese > 0)
+    # [+1 Silver Mark, 2 Copper Bits] Sell the geese.
+      *set pf_buy_kind "geese"
+      *goto pf_sold
+  *if (pf_pigs > 0)
+    # [+5 Copper Bits] Sell the pigs.
+      *set pf_buy_kind "pigs"
+      *goto pf_sold
+  *if (pf_hens > 12)
+    # [+${pf_sell_hens_txt}] Sell the hens past the first dozen.
+      *set pf_buy_kind "hens"
+      *goto pf_sold
+  # Keep the stock as it is.
+    *goto pf_stock
+
+*label pf_sold
+*comment As with buying, the proceeds are worked out inside the guard: a neighbour pays half what the stock cost, and the player gets half of that.
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set pf_buy_count 0
+  *if (pf_buy_kind = "cow")
+    *set pf_buy_cost 100
+  *elseif (pf_buy_kind = "ox")
+    *set pf_buy_cost 125
+  *elseif (pf_buy_kind = "sheep")
+    *set pf_buy_cost (pf_sheep * 12)
+  *elseif (pf_buy_kind = "geese")
+    *set pf_buy_cost 12
+  *elseif (pf_buy_kind = "pigs")
+    *set pf_buy_cost 5
+  *else
+    *set pf_buy_count 12
+    *set pf_buy_cost ((pf_hens - 12) * 2)
+  *set pf_buy_txt (pf_buy_cost & " Copper Bits")
+  *script if (window.Holdings) stats.pf_buy_txt = window.Holdings.coinText(stats.pf_buy_cost);
+  *set currency_add_amount pf_buy_cost
+  *gosub_scene economy currency_add
+  *script if (window.Holdings) window.Holdings.setStock(stats, "pellam", stats.pf_buy_kind, stats.pf_buy_count);
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+Merel finds a neighbour who will pay half what the stock cost, and counts your half of the money into your hand.
+
+[b][💰 Received: ${pf_buy_txt}][/b]
+
+*goto pf_stock
+
+*comment ── PRODUCE IN KIND (Phase 4 §6): one item at a time into the pack, out of the waiting share at the Lane's buying price. Described (it repeats). ──
+*label pf_produce
+*choice
+  *if (pf_hens > 0)
+    *selectable_if (pf_held >= 2) # Eggs. [2 Copper Bits from your share]
+      *set pf_buy_kind "farm_eggs"
+      *set pf_buy_cost 2
+      *goto pf_take
+  *if (pf_hens > 12)
+    *selectable_if (pf_held >= 4) # Chicken meat. [4 Copper Bits from your share]
+      *set pf_buy_kind "dressed_chicken"
+      *set pf_buy_cost 4
+      *goto pf_take
+  *if (pf_cow > 0)
+    *selectable_if (pf_held >= 2) # Cheese. [2 Copper Bits from your share]
+      *set pf_buy_kind "cheese"
+      *set pf_buy_cost 2
+      *goto pf_take
+  *if (pf_cow > 0)
+    *selectable_if (pf_held >= 3) # Butter. [3 Copper Bits from your share]
+      *set pf_buy_kind "butter"
+      *set pf_buy_cost 3
+      *goto pf_take
+  *if (pf_pork > 0)
+    *selectable_if (pf_held >= 4) # Salt pork. [4 Copper Bits from your share]
+      *set pf_buy_kind "boar_meat"
+      *set pf_buy_cost 4
+      *goto pf_take
+  # That's enough for now.
+    *goto pf_menu
+  *comment GEN:BEGIN place_steps home:barleycross -- generated by tools/gen_city_settlements.js from its registry; edit the registry, not this block
+  # ⇥ [pvgo:home:barleycross]
+    *goto pf_menu
+  *comment GEN:END place_steps home:barleycross
+
+*label pf_take
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *script if (window.Holdings) window.Holdings.takeProduce(stats, "pellam", stats.pf_buy_cost);
+  *gosub_scene equipment grant_gear pf_buy_kind 1
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+Merel wraps it in a cloth and marks it against your share in her book.
+
+[b][🎒 Added: ${gear_title}][/b]
+
+*goto pf_produce
+
+*comment ── THE LIVESTOCK WORK DAYS (Phase 4 §7): lambing in Taurus, haymaking in Cancer to Leo, the slaughter in Sagittarius. Same rules as the field work days. ──
+*label pf_lambing
+*set hours_to_pass 8
+*if (clock_hour < 10)
+  *set hours_to_pass (18 - clock_hour)
+*set minutes_to_pass 0
+*set time_advance_call_id "pf_lambing"
+*gosub pf_time
+You spend the day on the common with Merel and the ewes, kneeling in the wet grass at the hurdle pen while the lambs come.
+*gosub_scene dice_engine roll_skill_check 12 "medicine" "" "animal_handling" "" "" ""
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *script if (window.Holdings) window.Holdings.workDay(stats, "pellam", "lambing", stats.check_success === true || stats.check_success === "true");
+  *if (check_success)
+    *set pf_trust + 1
+  *set pf_lambing_times + 1
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if (check_success)
+  *if (pf_lambing_times = 1)
+    A ewe in the corner of the pen strains for an hour with nothing to show, and when you kneel and feel, a lamb is coming the wrong way round. You turn it gently and draw it out, slick and limp, and rub it with straw until it sneezes and kicks.
+
+    Merel sits back on her heels. "Aldis would have lost that one," she says. "He never had the hands for it."
+
+    "Beginner's luck."
+
+    "Then keep beginning." She hands you the next ewe's halter.
+  *else
+    You know the work now. Two lambs come awkwardly, and both live. By dusk the pen is full of small wet bodies butting at their mothers.
+*else
+  *if (pf_lambing_times = 1)
+    A ewe in the corner of the pen strains for an hour, and the lamb comes the wrong way round. You try to turn it, and Merel has to take over. It comes out dead, and she lays it in the straw by the hurdle and goes on to the next ewe.
+
+    "It happens," she says later, washing her arms at the well. "Every year, to everyone."
+
+    "It didn't feel like it happened. It felt like I did it."
+
+    "That's how you know you'll be careful next year."
+  *else
+    It's a hard day. Two lambs come wrong, and one of them is lost.
+*page_break Back to the yard…
+*goto pf_yard
+
+*label pf_haymaking
+*set hours_to_pass 8
+*if (clock_hour < 10)
+  *set hours_to_pass (18 - clock_hour)
+*set minutes_to_pass 0
+*set time_advance_call_id "pf_haymaking"
+*gosub pf_time
+You mow the strip of meadow by the hedge from early morning, Merel turning the cut grass behind you with a wooden rake and Linnet trailing after her with a smaller one.
+*gosub_scene dice_engine roll_skill_check 12 "athletics" "" "" "" "" ""
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *script if (window.Holdings) window.Holdings.workDay(stats, "pellam", "hay", stats.check_success === true || stats.check_success === "true");
+  *if (check_success)
+    *set pf_trust + 1
+  *set pf_hay_times + 1
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if (check_success)
+  *if (pf_hay_times = 1)
+    The weather holds. By late afternoon the hay is dry enough to rustle, and the three of you fork it up into a rick behind the byre, tall and sweet-smelling, with Linnet stamping down the top.
+
+    "That'll see the beasts to midwinter," Merel says, looking up at it with her hands on her hips.
+
+    "Linnet's done the most work. Look at her."
+
+    Linnet, at the top of the rick, takes a bow and nearly falls off.
+  *else
+    The hay comes in dry and quickly, and by dusk there's a good rick behind the byre, enough to carry the stock deep into winter.
+*else
+  *if (pf_hay_times = 1)
+    You mow too fast and leave it in clumps that won't dry, and a shower in the afternoon soaks what's down. What goes into the rick is thin and damp.
+
+    "Some years the rain wins," Merel says. "Better to lose a day than the whole meadow."
+  *else
+    The hay comes in thin and damp, and the rick is a poor one.
+*page_break Back to the yard…
+*goto pf_yard
+
+*label pf_slaughter
+*set hours_to_pass 8
+*if (clock_hour < 10)
+  *set hours_to_pass (18 - clock_hour)
+*set minutes_to_pass 0
+*set time_advance_call_id "pf_slaughter"
+*gosub pf_time
+The pigs are killed at first light. It is quick, ugly work, and Merel sends Linnet off to a neighbour's before it starts. After that comes the long part: the scalding, the scraping, the cutting, and the salt rubbed into every side and ham.
+*gosub_scene dice_engine roll_skill_check 12 "survival" "" "" "" "" ""
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *script if (window.Holdings) window.Holdings.workDay(stats, "pellam", "slaughter", stats.check_success === true || stats.check_success === "true");
+  *if (check_success)
+    *set pf_trust + 1
+  *set pf_slaughter_times + 1
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if (check_success)
+  *if (pf_slaughter_times = 1)
+    You know how to work salt into meat so it keeps: hard, into the bone, with the joints packed tight in the barrel. By dusk the hams hang in the smoke of the chimney and the sides lie in brine.
+
+    "You've done this before," Merel says.
+
+    "Enough times to hate it."
+
+    "Good," she says. "The ones who like it never do it well."
+  *else
+    The salting goes well. By dusk the hams hang in the chimney smoke, and the sides lie in brine to keep through the winter.
+*else
+  *if (pf_slaughter_times = 1)
+    The salt goes on too thin in places, and you find out too late. Merel goes over the worst of it herself, and some of the meat will have to be sold quickly before it turns.
+
+    "It's still pork," she says. "It just won't last until spring."
+  *else
+    The salting is rushed, and some of the meat will have to go quickly before it turns.
+*page_break Back to the yard…
+*goto pf_yard
+
+*comment ── THE WORK DAYS (Phase 3): ploughing and sowing in early spring, the harvest around 1 Scorpio. One day, one check; once a year each (holdings.js workDay marks the year either way,
+*comment the bonus only on a success). The first time is spoken; later years are described. A success adds 1 to pf_trust. ──
+*label pf_plough
+*comment A work day runs from the morning to dusk (18:00), at least eight hours.
+*set hours_to_pass 8
+*if (clock_hour < 10)
+  *set hours_to_pass (18 - clock_hour)
+*set minutes_to_pass 0
+*set time_advance_call_id "pf_plough"
+*gosub pf_time
+Merel has borrowed a neighbour's ox and plough for the day. The ox is a big, mild, dun animal that leans on the yoke as if it is doing you a favour, and Linnet walks at its head with a willow switch she never uses.
+*gosub_scene dice_engine roll_skill_check 12 "athletics" "" "animal_handling" "" "" ""
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *script if (window.Holdings) window.Holdings.workDay(stats, "pellam", "plough", stats.check_success === true || stats.check_success === "true");
+  *if (check_success)
+    *set pf_trust + 1
+  *set pf_plough_times + 1
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if (check_success)
+  *if (pf_plough_times = 1)
+    You take the handles. For the first few lengths the share skips and wanders, and then you find how to lean into it and let the ox do the pulling. The furrows come out straight and deep, and Merel follows behind you with the seed basket, casting in wide even sweeps.
+
+    At the end of the day she walks the length of the strip, looking at the rows. "Aldis ploughed like he was arguing with the field," she says. "You plough like you're asking it nicely."
+
+    "Is that good?"
+
+    "We'll know in Scorpio." But she is smiling when she says it.
+  *else
+    You take the handles again, and it comes back to you after a length or two. The furrows run straight, Merel sows behind you, and Linnet keeps the ox company. By evening the strip is turned and sown, and Merel walks the length of it looking pleased.
+*else
+  *if (pf_plough_times = 1)
+    The ox takes against you before the first length is done. The share bites too deep, then skips, and the furrow wanders like a sheep track. Merel takes the handles for the last hours of the day and finishes it herself, while you carry the seed.
+
+    "It's in the ground," she says at the end, looking at the crooked rows. "The barley won't care how straight it is."
+
+    "The barley might not. I care a bit."
+
+    "Next year, then." She claps you on the shoulder, hard, on her way past.
+  *else
+    The ox is in a bad mood, or you are, and the furrows wander. Merel finishes the last of it herself. The seed is in by evening, at least.
+*page_break Back to the yard…
+*goto pf_yard
+
+*label pf_harvest
+*comment A work day runs from the morning to dusk (18:00), at least eight hours.
+*set hours_to_pass 8
+*if (clock_hour < 10)
+  *set hours_to_pass (18 - clock_hour)
+*set minutes_to_pass 0
+*set time_advance_call_id "pf_harvest"
+*gosub pf_time
+You work the strip from first light with a borrowed scythe, Merel binding the sheaves behind you and Linnet standing them up in stooks. By midday the dust is in your hair and down your collar and your shoulders burn.
+*gosub_scene dice_engine roll_skill_check 12 "athletics" "" "" "" "" ""
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *script if (window.Holdings) window.Holdings.workDay(stats, "pellam", "harvest", stats.check_success === true || stats.check_success === "true");
+  *if (check_success)
+    *set pf_trust + 1
+  *set pf_harvest_times + 1
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if (check_success)
+  You keep the scythe low and even all afternoon. Little is trampled or left standing, and the last cartload goes into the byre clean and dry as the light turns orange.
+*else
+  You leave ragged swaths and trampled patches that Merel has to go back over by hand, and the last load goes into the byre late, as the light is going.
+*if (not(pf_first_harvest))
+  *page_break Sit down on the bench…
+  *goto pf_first_harvest_beat
+*page_break Back to the yard…
+*goto pf_yard
+
+*comment ── FIRST HARVEST (story beat 3, quests/pellam_farm_phase3.md §7): the first harvest work day. The first time Merel lets her guard down; nothing romantic. +1 pf_trust. ──
+*label pf_first_harvest_beat
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_first_harvest true
+  *set pf_trust + 1
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+Merel drops onto the bench by the door with barley dust in her hair and down the front of her apron, and after a moment you sit at the other end. Across the yard Linnet is chasing the hens in for the night, and losing.
+
+"Aldis never could cut a straight swath," Merel says, looking out at the stubble. "Every year he'd swear the field was crooked and not him. Wandered across it like a cow looking for a gate."
+
+"Mine weren't much straighter," you say. "Though in fairness, your field does lean a bit to the left."
+
+She looks at you sideways, and then she laughs: a short, surprised sound, out before she can stop it. She puts a hand over her mouth. "Don't. I've not done that since..." She lets the rest go and shakes her head. "It's a good harvest. Better than I thought we'd get, this year."
+
+"You did most of it. I carried things and got in the way."
+
+"You carried the right things." She rolls a stalk of barley between her fingers. "He'd have liked you, I think. He'd have argued with you about the furrows all winter."
+
+"Sounds like I'd have lost."
+
+"Every time," Merel says.
+*choice
+  # Stay on the bench a while longer, and let the quiet be.
+    *set hours_to_pass 1
+    *set minutes_to_pass 0
+    *set time_advance_call_id "pf_first_harvest_stay"
+    *gosub pf_time
+    You stay where you are. The light goes off the field, Linnet gives up on the speckled hen, and the two of you sit until the first star comes out over the hedge. When Merel finally gets up she stops at the door and looks back.
+
+    "Good night, ${name}."
+    *page_break Back to the yard…
+    *goto pf_yard
+  # "Go on in. Linnet's losing to the hens."
+    "Go on in," you tell her. "Linnet's losing to the hens."
+
+    Merel snorts and gets up, brushing the dust off her apron. "She always loses to that speckled one." At the door she stops. "Thank you. For today." Then she's gone in after her daughter, and you hear Linnet arguing her case through the shutter.
+    *page_break Back to the yard…
+    *goto pf_yard
+
+*comment The farm's own clock step for a work day: like the village walk but without the settlement event roll, so no wedding interrupts the day.
+*label pf_time
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*comment ── THE SHARE: what has built up with Merel, paid out once (holdings.js collect) ──
+*label pf_collect
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set pf_collect_amt pf_held
+  *set pf_collect_txt pf_held_txt
+  *script if (window.Holdings) window.Holdings.collect(stats, "pellam");
+  *set currency_add_amount pf_collect_amt
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*temp pf_hand ((campaign_day modulo 3) + 1)
+*if (pf_hand = 1)
+  Merel takes a tin box down from the shelf inside the door and counts your half out onto the bench.
+*elseif (pf_hand = 2)
+  Merel fetches the coin from the house in a knotted cloth and counts it into your palm, then writes the sum in her book.
+*else
+  Merel tips your half out of a leather purse onto the lid of the well and slides it across to you.
+
+[b][💰 Received: ${pf_collect_txt}][/b]
+
+*goto pf_menu
+
+*comment ── THE LOFT OVER THE BYRE: the player's own straw bed (sleep_is_permanent_home: a share of the deed). ──
+*label pf_loft
+*set scenery_subplace "pellam_farm_loft"
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*comment replay-ok: the fitted loft is finished once its day has come; repeating it changes nothing.
+*if ((pf_loft_ready_day > 0) and (campaign_day >= pf_loft_ready_day))
+  *set pf_loft_decent true
+  *set pf_loft_ready_day 0
+[b]◈ YOUR LOFT: THE PELLAM FARM[/b]
+*line_break
+*if (pf_loft_decent)
+  The ladder comes up through a square hole into the loft over the byre, under the low slope of the thatch. A plain bed frame stands against the gable end with a wool mattress and a blanket on it, a lidded chest at its foot, and a wooden shutter closes the gap under the eaves. The byre below is mostly empty: a roost of hens, a few tools, and a stall swept clean that once held an ox.
+*else
+  The ladder comes up through a square hole into the loft over the byre, under the low slope of the thatch. Your straw bed lies against the gable end, with a blanket folded on it. The byre below is mostly empty: a roost of hens, a few tools, and a stall swept clean that once held an ox.
+  *if (pf_loft_ready_day > 0)
+    Someone has measured the floor and chalked marks on the boards where the bed frame will go.
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  The cracks between the boards hold only a little darkness and the soft noise of the hens below.
+*else
+  Light comes in through the cracks in the boards and the gap under the eaves.
+*choice
+  # Train in the loft. [~${training_hours} Hours]
+    *gosub_scene character_progression inn_room_training "pellam_loft"
+    *page_break Back to the loft…
+    *goto pf_loft
+  # @{pf_loft_decent Turn in for the night.|Lie down on the straw and sleep.} [~8 Hours]
+    *goto pf_sleep
+  # Climb back down to the yard.
+    *goto pf_yard
+
+*label pf_sleep
+*set hours_to_pass 8
+*set minutes_to_pass 0
+*set time_advance_call_id "pf_sleep"
+*gosub_scene calendar advance_time
+
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+
+*set sleep_location_id "pellam_loft"
+*comment The straw bed sleeps like a shared bunk; the fitted loft (pf_loft_decent) like a private room.
+*set sleep_is_shared (not(pf_loft_decent))
+*set sleep_is_permanent_home true
+*set sleep_is_paid_inn false
+*set sleep_tier_name "none"
+*set sleep_tier_stat1 "none"
+*set sleep_tier_bonus1 0
+*set sleep_tier_stat2 "none"
+*set sleep_tier_bonus2 0
+*gosub_scene calendar resolve_sleep
+
+*if (pf_loft_decent)
+  You pull the blanket up and stretch out on the mattress. Below, the hens mutter and settle, and the thatch ticks as it cools.
+*else
+  You pull the blanket over you and settle into the straw. Below, the hens mutter and settle, and the thatch ticks as it cools.
+
+*if ((time_period = "Morning") or (time_period = "Pre-Dawn"))
+  The cock crows from the yard before there is light in the cracks, and you hear the house door and Merel's clogs on the stones. The ache of the road has eased.
+*elseif (time_period = "Dusk")
+  You wake to the clank of a pail in the byre and an orange light in the cracks. You feel rested.
+*elseif (time_period = "Night")
+  You wake in the dark to the wind in the thatch and a hen fussing below. Your fatigue has cleared.
+*else
+  Daylight lies in bars across the straw when you wake, and Linnet is singing to the hens somewhere in the yard. Your strength is back.
+*if (not(sleep_gear_note = ""))
+  *line_break
+  ${sleep_gear_note}
+*page_break Back to the loft…
+*goto pf_loft

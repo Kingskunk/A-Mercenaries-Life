@@ -487,11 +487,11 @@ Preset loaded successfully for [b]${name}[/b] (${race_title} ${class_title}, ${s
 *choice
   # ⚔️ Prologue and early chapters -- Dawn Trial, Bivouac, Alderford evening
     *goto dev_menu_prologue
-  # 🏙️ Cities and towns -- Port Valen, Alderford, Timbermouth, Langston
+  # 🏙️ Cities and towns 
     *goto dev_menu_places
-  # 📜 Quests -- Weight of the Road, The Mare on the Down, Short Weight, The Nine Court
+  # 📜 Quests
     *goto dev_menu_quests
-  # 🧪 Systems tests -- overworld, combat, dungeon, Heroic Inspiration
+  # 🧪 Systems tests 
     *goto dev_menu_systems
   # 🔄 Change character preset
     *goto dev_jump_menu
@@ -741,6 +741,151 @@ Jump into a quest:
     *set silver 2
     *set copper 5
     *goto_scene alderford/redvein/gather_house rv_gather_house_main
+  # 🌾 The End of the Lane (Barleycross) -- the Pellam farm for sale, 25 gold in the purse, at the Lane
+    *comment Word of Aldis Pellam finished 16 days ago (no pouch, so no goodwill: the price is 25 gold); the farm option is on the Lane. Morning, Clear.
+    *gosub dev_clock_day4_morning
+    *set campaign_day 20
+    *set peddler_stage "resolved"
+    *set peddler_met_wife true
+    *set pd_resolved_day 4
+    *set pf_stage "none"
+    *set pf_owned false
+    *set pf_trust_set false
+    *set pf_buyer_seen false
+    *set pf_asked_needs false
+    *set met_linnet false
+    *set bc_seen true
+    *set bc_lane_seen true
+    *set gold 26
+    *set silver 0
+    *set copper 0
+    *goto_scene timbermouth/barleycross/lane bc_lane_lane
+  # 🌾 The End of the Lane (Barleycross) -- pouch returned (Wenna's goodwill: 20 gold), 21 gold in the purse
+    *comment Word of Aldis Pellam finished 16 days ago with the pouch returned, so Wenna forgives the seed debt and the half share costs 20 gold. Morning, Clear, at the Lane.
+    *gosub dev_clock_day4_morning
+    *set campaign_day 20
+    *set peddler_stage "resolved"
+    *set peddler_met_wife true
+    *set pd_resolved_day 4
+    *set bc_pouch_returned true
+    *set bc_wenna_goodwill true
+    *set pf_stage "none"
+    *set pf_owned false
+    *set pf_trust_set false
+    *set pf_buyer_seen false
+    *set pf_asked_needs false
+    *set met_linnet false
+    *set bc_seen true
+    *set bc_lane_seen true
+    *set gold 21
+    *set silver 0
+    *set copper 0
+    *goto_scene timbermouth/barleycross/lane bc_lane_lane
+  # 🌾 The Pellam farm (Barleycross) -- half share already owned, at the farmyard
+    *comment The deal is done (trust 1, Linnet met): the farm as the player's own place, its loft bed and the sidebar route. Morning, Clear.
+    *gosub dev_clock_day4_morning
+    *set campaign_day 30
+    *set peddler_stage "resolved"
+    *set peddler_met_wife true
+    *set pd_resolved_day 4
+    *set pf_stage "owned"
+    *set pf_owned true
+    *set pf_offer_day 20
+    *set pf_trust 1
+    *set pf_trust_set true
+    *set met_linnet true
+    *set bc_seen true
+    *set bc_lane_seen true
+    *set bc_hall_seen true
+    *set current_district "barleycross"
+    *goto_scene timbermouth/barleycross/pellam_farm pf_yard
+  # 🌾 The Pellam farm (Barleycross) -- seven weeks since your last visit: Merel's report and your share waiting
+    *comment The farm owned from day 100 and settled then (holdings.js), then the clock moved to day 150: arriving at the yard settles seven weeks, Merel reports, and the share is offered.
+    *gosub dev_clock_day4_morning
+    *set peddler_stage "resolved"
+    *set peddler_met_wife true
+    *set pd_resolved_day 4
+    *set pf_stage "owned"
+    *set pf_owned true
+    *set pf_offer_day 80
+    *set pf_trust 1
+    *set pf_trust_set true
+    *set met_linnet true
+    *set bc_seen true
+    *set bc_lane_seen true
+    *set bc_hall_seen true
+    *set current_district "barleycross"
+    *set hold_pellam ""
+    *set campaign_day 100
+    *script if (window.Holdings) { window.Holdings.settle(stats, "pellam"); window.Holdings.markSeen(stats, "pellam"); }
+    *set campaign_day 150
+    *goto_scene timbermouth/barleycross/pellam_farm pf_yard
+  # 🌾 The Pellam farm (Barleycross) -- early spring: ploughing open, the weedy half uncleared, crops to choose
+    *comment Phase 3 (quests/pellam_farm_phase3.md): owned from the first of Aries (day 138), now day 150 in the morning: the ploughing work day, clearing the weedy half, the sowing talk, the hold order and the loft order are all offered.
+    *gosub dev_clock_day4_morning
+    *set peddler_stage "resolved"
+    *set peddler_met_wife true
+    *set pd_resolved_day 4
+    *set pf_stage "owned"
+    *set pf_owned true
+    *set pf_offer_day 120
+    *set pf_trust 1
+    *set pf_trust_set true
+    *set met_linnet true
+    *set bc_seen true
+    *set bc_lane_seen true
+    *set bc_hall_seen true
+    *set current_district "barleycross"
+    *set hold_pellam ""
+    *set gold 3
+    *set campaign_day 138
+    *script if (window.Holdings) { window.Holdings.settle(stats, "pellam"); window.Holdings.markSeen(stats, "pellam"); }
+    *set campaign_day 150
+    *goto_scene timbermouth/barleycross/pellam_farm pf_yard
+  # 🌾 The Pellam farm (Barleycross) -- just before the harvest: the harvest work day and First Harvest
+    *comment Owned from day 138, now day 340 in the morning, a week before the harvest week (1 Scorpio is day 348): the harvest work day is offered, and First Harvest follows it.
+    *gosub dev_clock_day4_morning
+    *set peddler_stage "resolved"
+    *set peddler_met_wife true
+    *set pd_resolved_day 4
+    *set pf_stage "owned"
+    *set pf_owned true
+    *set pf_offer_day 120
+    *set pf_trust 1
+    *set pf_trust_set true
+    *set met_linnet true
+    *set bc_seen true
+    *set bc_lane_seen true
+    *set bc_hall_seen true
+    *set current_district "barleycross"
+    *set hold_pellam ""
+    *set gold 3
+    *set campaign_day 138
+    *script if (window.Holdings) { window.Holdings.settle(stats, "pellam"); window.Holdings.markSeen(stats, "pellam"); }
+    *set campaign_day 340
+    *goto_scene timbermouth/barleycross/pellam_farm pf_yard
+  # 🌾 The Pellam farm (Barleycross) -- livestock: early spring, 12 gold, nothing bought yet
+    *comment Phase 4 (quests/pellam_farm_phase4.md): owned from day 138, now day 180 in the morning with 12 gold: "Talk over the stock" buys every animal (pigs only in spring), and a cow, an ox and ten ewes are enough to open lambing (now) and haymaking (Cancer to Leo).
+    *gosub dev_clock_day4_morning
+    *set peddler_stage "resolved"
+    *set peddler_met_wife true
+    *set pd_resolved_day 4
+    *set pf_stage "owned"
+    *set pf_owned true
+    *set pf_offer_day 120
+    *set pf_trust 1
+    *set pf_trust_set true
+    *set met_linnet true
+    *set bc_seen true
+    *set bc_lane_seen true
+    *set bc_hall_seen true
+    *set current_district "barleycross"
+    *set hold_pellam ""
+    *set gold 12
+    *set campaign_day 138
+    *script if (window.Holdings) { window.Holdings.settle(stats, "pellam"); window.Holdings.setStock(stats, "pellam", "sheep", 10); window.Holdings.markSeen(stats, "pellam"); }
+    *set campaign_day 180
+    *goto_scene timbermouth/barleycross/pellam_farm pf_yard
   # 🗡️ Old Debt on the Ridge (Redvein) -- Red Lantern Dusk 2 days after exposing Berek
     *comment Ready to trigger Old Debt on the Ridge: Singing Tunnel finished via exposed_to_mara, Ilyra aftermath meal completed on day 4, now day 7 at Dusk stepping into The Red Lantern.
     *gosub dev_clock_day4_dusk

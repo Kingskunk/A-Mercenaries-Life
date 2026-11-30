@@ -144,6 +144,8 @@
     "timbermouth/barleycross/green": "generic_village_gathering_hall",
     "timbermouth/barleycross/lane": "village_green",
     "timbermouth/barleycross/pasture": "generic_village_pasture",
+    "timbermouth/barleycross/pellam_farm": "pellam_farm",
+    "timbermouth/barleycross/pellam_farm_deal": "pellam_farm",
     "alderford/timber_smithy": "generic_workshop_smithy",
     "timbermouth/market": "town_market",
     "alderford/lower_wharf_market": "town_market",
@@ -314,6 +316,8 @@
     function (s) { return s.sceneName === "timbermouth/ashrun_holt/ashrun_house" && s.scenery_subplace === "ashrun_holt_inn_room" ? "generic_village_inn_room" : undefined; }, // a plain hired room above the Ashrun House
     function (s) { return s.sceneName === "timbermouth/ashrun_holt/ashrun_house" && s.scenery_subplace === "ashrun_holt_stables" ? "forrest_village_stable" : undefined; }, // the stable rails along the house's long side
     function (s) { return s.sceneName === "timbermouth/barleycross/lane" && s.scenery_subplace === "barleycross_hayloft" ? "generic_farm_hayloft" : undefined; }, // paid loft above a Barleycross farmstead
+    function (s) { return (s.sceneName === "timbermouth/barleycross/pellam_farm" || s.sceneName === "timbermouth/barleycross/pellam_farm_deal") && s.scenery_subplace === "pellam_farm_loft" ? "generic_farm_hayloft" : undefined; }, // the player's straw bed over the Pellam byre
+    function (s) { return s.sceneName === "timbermouth/barleycross/pellam_farm_deal" && s.scenery_subplace === "pellam_farm_hall" ? "generic_village_gathering_hall" : undefined; }, // signing the half share at the Barleycross Gathering Hall
     function (s) { return s.sceneName === "port_valen/radiant/hall_writ" && s.scenery_subplace === "writ_taproom" ? "generic_tavern_inn" : undefined; }, // serving a writ inside a local taproom
     function (s) { return (s.sceneName === "port_valen/radiant/notice_board" || ((s.sceneName === "port_valen/radiant/hall_courier" || s.sceneName === "port_valen/radiant/hall_road" || s.sceneName === "port_valen/radiant/hall_supply" || s.sceneName === "port_valen/radiant/hall_writ" || s.sceneName === "port_valen/radiant/hall_stray") && !s.ow_on && s.current_district !== "overworld")) ? BOARD_PLACES[s.cr_origin] : undefined; }, // settlement notice boards and their courier/road/supply/writ/stray signing pages stay inside the hall that holds the board (never on overworld resolution or delivery)
     function (s) { return s.sceneName === "timbermouth/ashrun_holt/burnt_smithy" && s.scenery_subplace === "ashrun_holt_longhouse" ? "ashrun_holt_longhouse" : undefined; }, // reading Durgan's notice in the Longhouse

@@ -370,7 +370,7 @@ Read first, in the narrative guidelines: "Describe NPCs on Introduction" and "Na
 6. **A topic that is used up sets a flag and leaves the menu.**
 7. **Return visits are described, not quoted again.**
 8. **A blank line between paragraphs**, never `*line_break`.
-9. **The player speaks or acts** in every branch before the reply.
+9. **The player speaks or acts** in every branch before the reply, and those lines have a voice: reactions and opinions between questions, never a run of bare prompts ("And him?", "And then?") that only cue the NPC's information. See the narrative guidelines, "The Player Talks Like a Person, Not a Prompt"; read the player's lines alone in order before calling a conversation done.
 
 ### 4.3 Register it
 

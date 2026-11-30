@@ -12,8 +12,8 @@
   "use strict";
 
   // [real button id, icon key, rail label]
+  // Stats moved into the Menu ("View your character sheet", ui.js) and Read moved to the banner row (the read dock below), 2026-11-30, the designer: the rail was full.
   var ITEMS = [
-    ["statsButton", "stats", "Stats"],
     ["lorebookButton", "lore", "Lore"],
     ["inventoryButton", "pack", "Pack"],
     ["tradeButton", "trade", "Trade"],
@@ -67,15 +67,9 @@
       html += "<button type=\"button\" class=\"rbtn\" data-real=\"" + it[0] + "\" data-i=\"" + it[1] + "\" title=\"" + esc(it[2]) + "\"><i></i><span class=\"rbadge\" hidden></span></button>" +
               "<div class=\"rlabel\" data-for=\"" + it[0] + "\">" + esc(it[2]) + "</div>";
     });
-    // Read aloud (the TTS reader in index.html). Its own floating launcher and control strip are hidden (shell.css); these buttons click them, like every other rail
-    // button. Read starts the reader, then becomes play / pause; Stop and Settings and a one-line status appear once it is on. Hidden if the reader is not on the page.
-    html += "<button type=\"button\" class=\"rbtn\" data-tts=\"read\" data-i=\"read\" title=\"Read this story aloud\" hidden><i></i></button>" +
-            "<div class=\"rlabel\" data-tts-label=\"read\" hidden>Read</div>" +
-            "<div class=\"rtts\" hidden>" +
-              "<button type=\"button\" class=\"rmini\" data-tts=\"stop\" title=\"Stop reading\">&#9632;</button>" +
-              "<button type=\"button\" class=\"rmini\" data-tts=\"gear\" title=\"Reader settings\">&#9881;</button>" +
-            "</div>" +
-            "<div class=\"rlabel rstatus\" data-tts-label=\"status\" hidden></div>";
+    // Holdings (holdingspanel.js): the farm and later businesses. Hidden until the player owns one.
+    html += "<button type=\"button\" class=\"rbtn\" data-open=\"holdings\" data-i=\"holdings\" title=\"Holdings\" hidden><i></i></button>" +
+            "<div class=\"rlabel\" data-for=\"holdings\" hidden>Holdings</div>";
     // The dungeon map: not a mirror of a page button, it opens dungeonmap.js. Hidden unless a dungeon run is on and something has been mapped (see sync).
     html += "<button type=\"button\" class=\"rbtn\" data-open=\"dungeonmap\" data-i=\"map\" title=\"Map (M)\" hidden><i></i></button>" +
             "<div class=\"rlabel\" data-for=\"dungeonmap\" hidden>Map</div>";
@@ -112,6 +106,9 @@
         else if (t.getAttribute("data-open") === "spellbook") {
           if (window.SpellBook && window.SpellBook.available()) window.SpellBook.toggle();
         }
+        else if (t.getAttribute("data-open") === "holdings") {
+          if (window.HoldingsPanel && window.HoldingsPanel.available()) window.HoldingsPanel.toggle();
+        }
         else realClick(t.getAttribute("data-real"));
       }
     });
@@ -135,19 +132,52 @@
     else if (what === "gear") realClick("ttsGear");
   }
   function setHidden(el, hide) { if (el && el.hidden !== hide) el.hidden = hide; }
+
+  // THE READ DOCK (2026-11-30, the designer): Read aloud moved off the rail to the right end of the banner row. It is its own element, outside the page containers like the
+  // rail, so it shows whether the sidebar is docked or folded; while the status strip is on (sidebarstrip.js), the strip leaves room for it (--read-dock-w).
+  var dock = null;
+  function buildDock() {
+    dock = document.createElement("div");
+    dock.id = "readDock";
+    dock.setAttribute("role", "group");
+    dock.setAttribute("aria-label", "Read aloud");
+    dock.innerHTML = "<span class=\"rdStatus\" data-tts-label=\"status\" hidden></span>" +
+      "<button type=\"button\" class=\"rdBtn\" data-tts=\"read\" title=\"Read this story aloud\"><i></i><span data-tts-label=\"read\">Read</span></button>" +
+      "<button type=\"button\" class=\"rdBtn rdMini\" data-tts=\"stop\" title=\"Stop reading\" hidden>&#9632;</button>" +
+      "<button type=\"button\" class=\"rdBtn rdMini\" data-tts=\"gear\" title=\"Reader settings\" hidden>&#9881;</button>";
+    document.body.appendChild(dock);
+    dock.addEventListener("click", function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest("[data-tts]") : null;
+      if (t) ttsClick(t.getAttribute("data-tts"));
+    });
+  }
+  function placeDock(present) {
+    var root = document.documentElement;
+    if (!present) { if (dock.style.display !== "none") dock.style.display = "none"; root.style.removeProperty("--read-dock-w"); return; }
+    var hdrs = document.querySelectorAll("#header"), hdr = hdrs.length ? hdrs[hdrs.length - 1] : null;
+    var r = hdr ? hdr.getBoundingClientRect() : null;
+    if (!r || !r.width) { if (dock.style.display !== "none") dock.style.display = "none"; root.style.removeProperty("--read-dock-w"); return; }
+    dock.style.display = "";
+    var z = window.UI_ZOOM || 1, w = Math.ceil(dock.getBoundingClientRect().width / z), h = Math.ceil(dock.getBoundingClientRect().height / z);
+    dock.style.left = Math.round(r.right / z - 22 - w) + "px";
+    dock.style.top = Math.round(r.top / z + Math.max(0, (r.height / z - h) / 2)) + "px";
+    root.style.setProperty("--read-dock-w", (w + 10) + "px");
+  }
   function syncTts() {
+    if (!dock) buildDock();
     var st = ttsState();
-    var btn = rail.querySelector("[data-tts=\"read\"]"), lab = rail.querySelector("[data-tts-label=\"read\"]");
-    var minis = rail.querySelector(".rtts"), stat = rail.querySelector("[data-tts-label=\"status\"]");
-    setHidden(btn, !st.present); setHidden(lab, !st.present);
-    setHidden(minis, !(st.present && st.on)); setHidden(stat, !(st.present && st.on));
+    var btn = dock.querySelector("[data-tts=\"read\"]"), lab = dock.querySelector("[data-tts-label=\"read\"]");
+    var minis = dock.querySelectorAll(".rdMini"), stat = dock.querySelector("[data-tts-label=\"status\"]");
+    for (var m = 0; m < minis.length; m++) setHidden(minis[m], !(st.present && st.on));
+    setHidden(stat, !(st.present && st.on));
+    placeDock(st.present);
     if (!st.present) return;
     btn.classList.toggle("back", st.playing);
     var word = !st.on ? "Read" : (st.playing ? "Pause" : "Play");
     if (lab.textContent !== word) lab.textContent = word;
     var tip = !st.on ? "Read this story aloud" : (st.playing ? "Pause reading" : "Play reading");
     if (btn.getAttribute("title") !== tip) btn.setAttribute("title", tip);
-    var stopBtn = rail.querySelector("[data-tts=\"stop\"]");
+    var stopBtn = dock.querySelector("[data-tts=\"stop\"]");
     var stopGlyph = st.idle ? "✕" : "■", stopTip = st.idle ? "Turn the reader off" : "Stop reading";
     if (stopBtn.textContent !== stopGlyph) stopBtn.textContent = stopGlyph;
     if (stopBtn.getAttribute("title") !== stopTip) stopBtn.setAttribute("title", stopTip);
@@ -236,6 +266,11 @@
     var haveSpells = !!(window.SpellBook && window.SpellBook.available());
     if (spBtn && spBtn.hidden === haveSpells) spBtn.hidden = !haveSpells;
     if (spLab && spLab.hidden === haveSpells) spLab.hidden = !haveSpells;
+    // the holdings button shows once the player owns a holding (holdingspanel.js)
+    var hoBtn = rail.querySelector("[data-open=\"holdings\"]"), hoLab = rail.querySelector(".rlabel[data-for=\"holdings\"]");
+    var haveHold = !!(window.HoldingsPanel && window.HoldingsPanel.available());
+    if (hoBtn && hoBtn.hidden === haveHold) hoBtn.hidden = !haveHold;
+    if (hoLab && hoLab.hidden === haveHold) hoLab.hidden = !haveHold;
     // room is reserved for the sidebar only while it is showing (it hides itself until the character exists)
     var sb = document.getElementById("statSidebar");
     var side = !!(sb && sb.style.display !== "none");

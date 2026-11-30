@@ -415,6 +415,8 @@ function compile(){
   verifyFileName("timbermouth/barleycross/lane.txt");
   verifyFileName("timbermouth/barleycross/pasture.txt");
   verifyFileName("timbermouth/barleycross/overdue_peddler.txt");
+  verifyFileName("timbermouth/barleycross/pellam_farm.txt");
+  verifyFileName("timbermouth/barleycross/pellam_farm_deal.txt");
   verifyFileName("timbermouth/ashrun_holt/ashrun_holt.txt");
   verifyFileName("timbermouth/ashrun_holt/longhouse.txt");
   verifyFileName("timbermouth/ashrun_holt/hide_yard.txt");

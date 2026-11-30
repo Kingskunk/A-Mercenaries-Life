@@ -178,12 +178,14 @@ const SETTLEMENTS = {
   },
   barleycross: {
     name: "Barleycross", start: "barleycross", startScene: "timbermouth/barleycross/barleycross", hubFile: "timbermouth/barleycross/barleycross.txt", hubLabels: ["barleycross"],
-    files: ["timbermouth/barleycross/green.txt", "timbermouth/barleycross/lane.txt", "timbermouth/barleycross/pasture.txt"],
+    files: ["timbermouth/barleycross/green.txt", "timbermouth/barleycross/lane.txt", "timbermouth/barleycross/pasture.txt", "timbermouth/barleycross/pellam_farm.txt"],
     services: {
       board: { name: "Notice board", seen: "bc_hall_seen", steps: [S("barleycross", "bc_green", "timbermouth/barleycross/barleycross.txt"), S("bc_hall_menu", "nb_read", "timbermouth/barleycross/green.txt")], done: "You are at the notice post." },
       // Barleycross has no inn: a farmer lets the loft over his barn for a few coppers, so the Lane's barn is the stand-in
       inn: { name: "The farmer's barn", seen: "bc_lane_seen", steps: [S("barleycross", "bc_lane", "timbermouth/barleycross/barleycross.txt"), S("bc_lane_lane", "bc_lane_barn", "timbermouth/barleycross/lane.txt")], done: "You are at the barn." },
-      leave: { name: "Leave Barleycross", steps: [S("barleycross", "ow_here", "timbermouth/barleycross/barleycross.txt")], done: "You take the farm road out of Barleycross." }
+      leave: { name: "Leave Barleycross", steps: [S("barleycross", "ow_here", "timbermouth/barleycross/barleycross.txt")], done: "You take the farm road out of Barleycross." },
+      // The Pellam farm (FARM_PLAN.md, 2026-11-30): the player's own holding once a half share is bought; listed on the card only then (show).
+      home: { name: "The Pellam farm", seen: "pf_owned", show: "pf_owned", steps: [S("barleycross", "bc_lane", "timbermouth/barleycross/barleycross.txt"), S("bc_lane_lane", "pf_farm", "timbermouth/barleycross/lane.txt")], done: "You are at the Pellam farm." }
     }
   },
   ashrun_holt: {
@@ -199,7 +201,8 @@ const SETTLEMENTS = {
 
 const SERVICES = ["board", "inn", "leave"];
 // A settlement may also carry a "lot" service (its wagon lot): listed on the card, greyed with its reason while nothing is making up (lock/lockReason), and its hub option is a hand-written hidden one (own steps).
-const OPTIONAL = ["lot"];
+// And a "home" service: a holding the player owns there (the Pellam farm), listed on the card only while its show flag is true.
+const OPTIONAL = ["lot", "home"];
 const servicesOf = def => SERVICES.concat(OPTIONAL.filter(s => def.services[s]));
 
 function readLines(file) { return fs.readFileSync(path.join(SCENES, file), "utf8").replace(/\r\n/g, "\n").split("\n"); }
@@ -295,7 +298,7 @@ function run(opts) {
     const services = servicesOf(def).map(s => {
       def.services[s].steps.forEach(st => keys.add(st[0] + ":" + st[1]));
       if (s !== "leave" && s !== "lot" && !def.services[s].seen) throw new Error("settlement " + id + " " + s + " has no seen flag (the Town card greys it until the player has been there)");
-      return { id: s, name: def.services[s].name, seen: def.services[s].seen || "", lock: def.services[s].lock || "", lockReason: def.services[s].lockReason || "", done: def.services[s].done, steps: def.services[s].steps.map(st => st[0] + ":" + st[1]), stepMin: (measured[id] && measured[id][s]) ? measured[id][s] : def.services[s].steps.map(() => 0) };
+      return { id: s, name: def.services[s].name, seen: def.services[s].seen || "", show: def.services[s].show || "", lock: def.services[s].lock || "", lockReason: def.services[s].lockReason || "", done: def.services[s].done, steps: def.services[s].steps.map(st => st[0] + ":" + st[1]), stepMin: (measured[id] && measured[id][s]) ? measured[id][s] : def.services[s].steps.map(() => 0) };
     });
     out[id] = { name: def.name, keys: Array.from(keys), services: services };
   });

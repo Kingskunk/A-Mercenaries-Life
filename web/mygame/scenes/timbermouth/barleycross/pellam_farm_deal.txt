@@ -1,0 +1,307 @@
+*comment ====================================================================================
+*comment THE END OF THE LANE (Pellam farm, Phase 1; plan: Resources & Quest/quests/pellam_farm_deal.md, parent Resources & Quest/FARM_PLAN.md, 2026-11-30).
+*comment After Word of Aldis Pellam, Merel puts the farm up for sale (the Barleycross notice post, 14 days after pd_resolved_day). A buyer for a Timbermouth
+*comment landholder has offered 30 gold for all of it. The player can buy a half share instead: 20 gold, plus 5 to clear Merel's seed debt to Wenna
+*comment Hart (forgiven with bc_wenna_goodwill). Merel stays and runs the farm; the profit is split half each (Phase 2).
+*comment   pf_stage "none" -> "offered" (first visit: the 30-day clock starts) -> "agreed" (terms set) -> "owned"; or "sold" (pellam_farm.txt pf_check_sold).
+*comment   THE TRUST CHECK (one try): Persuasion, Insight or Athletics DC 12, or a plain yes. It never stops the deal; it sets pf_trust (2 on a success,
+*comment   1 for the plain yes, 0 on a failure), which the later lover gates read (FARM_PLAN.md section 11).
+*comment   Entered from pellam_farm.txt pf_farm after the walk. Not in *scene_list: compile.js lists it with verifyFileName.
+*comment ====================================================================================
+
+*label pfd_gate
+*set scenery_subplace "pellam_farm"
+[b]◈ THE PELLAM FARM[/b]
+*line_break
+A small farm closes off the far end of the lane: a low farmhouse with a byre under the same roof, a strip of field running back behind it to a gapped hedge, and a yard with a handcart and a stack of hurdles. Wooden drying frames lean against the house wall, hung with wisps of fern and pale root, and a bench by the door is worn smooth by sitting.
+*if (pf_stage = "none")
+  *goto pfd_first
+
+*comment ── RETURN VISITS while the deal is open: described, never quoted ──
+*temp pfd_days_left ((pf_offer_day + 30) - campaign_day)
+
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Merel opens the door a hand's width with a candle behind her, sees who it is, and steps out onto the step with a shawl around her shoulders.
+*elseif (weather_severity >= 3)
+  Merel waves you in out of the weather and stands with her back to the fire while you shake off at the door.
+*else
+  Merel straightens up from the furrows when she sees you at the gate, wipes her hands on her apron, and walks over.
+*if ((pf_stage = "agreed") and (not(((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))))
+
+  The Hall bench will be empty until morning, so the signing will have to wait for daylight.
+*line_break
+[b][⏳ The buyer returns in ${pfd_days_left} @{(pfd_days_left = 1) day|days}][/b]
+*goto pfd_talk
+
+*comment ── BEAT 1: the first visit ──
+*label pfd_first
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_stage "offered"
+  *set pf_offer_day campaign_day
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if ((((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")) and (weather_severity < 3))
+  *set pf_buyer_seen true
+
+  A man in a good town coat is walking the edge of the field with a knotted cord, counting the knots under his breath as he goes. Merel Pellam stands at the corner of the house with her arms folded and watches him do it. At the gate he rolls up the cord, touches his hat to her, and says, "End of the month, Mistress Pellam. The offer won't go up." He nods to you as he passes and walks off up the lane.
+
+  Merel looks at you for a moment. "You again," she says, and it comes out warmer than the words.
+*else
+
+  Merel Pellam opens the door with a candle in her hand and a shawl around her shoulders. She looks at you for a moment. "You again," she says, and it comes out warmer than the words.
+
+*if (pf_buyer_seen)
+  "Looks like you've got someone interested in the place," you say, watching him go. "I saw the notice on the post. So you're really selling up?"
+*else
+  "I saw the notice on the post," you say. "I didn't take you for someone who'd let this place go."
+*if (pf_buyer_seen)
+
+  "The paper says so." She tips her head toward the strip behind the house. "Half of that's gone to weeds already. I can't plough and sow and reap on my own with a girl at my skirts."
+*else
+
+  "Neither did I." She tips her head toward the dark behind the house, where the field is. "Half of it's gone to weeds already. I can't plough and sow and reap on my own with a girl at my skirts."
+
+"That's a lot of ground for one pair of hands."
+
+"Too much. And I owe Wenna Hart for the seed, and for a coffin we never needed." She says it flatly, the way she might count sacks.
+*if (pf_buyer_seen)
+
+  "And your friend with the knotted string? He walked your field like he'd already bought it."
+
+  Merel snorts. "He buys for a man in Timbermouth who owns half the strips south of the common already. Thirty gold for the lot." Her mouth goes thin. "He'll plough the field into his own and pull the house down for the stone."
+
+  "Thirty for a house and a field? That's robbery with a smile on it."
+
+  "It's worth half again, and he knows I know it. It's still thirty more than I'll get standing here."
+*else
+
+  "Anyone sniffing around yet? A place like this won't sit for long."
+
+  "A man from Timbermouth, buying for someone who owns half the strips south of the common already. Thirty gold for the lot." Her mouth goes thin. "It's worth half again, and he knows I know it. He comes back at the end of the month for his answer."
+
+  "Thirty? That's robbery with a smile on it."
+
+  "It's still thirty more than I'll get standing here."
+
+"So where does that leave you and the girl, once it's gone?"
+
+"My sister has a bed for us, down the river. It's a roof." @{pf_buyer_seen She folds her arms tighter.|She draws the shawl closer around her shoulders.} "The girl will get used to it."
+*goto pfd_talk
+
+*comment ── THE TALK MENU (offered and agreed stages) ──
+*label pfd_talk
+*set wait_ok_page page_id
+*temp pfd_price 2500
+*if (bc_wenna_goodwill)
+  *set pfd_price 2000
+*temp pfd_gold (pfd_price / 100)
+*temp pfd_day ((((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
+*choice
+  *if (not(pf_asked_needs))
+    # Ask what the farm would need to carry on.
+      *set pf_asked_needs true
+      "Suppose you had help holding on to it," you say. "What would this place actually need? Not wishes. The real list."
+
+      Merel counts it off on her fingers. "Hands at harvest. A plough of our own, so I'm not begging a neighbour for one. That hedge mended before somebody's cow finds the gap." She lowers her hand. "And coin to see us to harvest. Aldis would have said a man and a bit of luck."
+
+      *goto pfd_talk
+  *if (pf_stage = "offered")
+    # Offer to buy half the farm, so she and her daughter can stay.
+      *goto pfd_offer
+  *if ((pf_stage = "agreed") and (pfd_day))
+    *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= pfd_price) # Walk up to the Hall with Merel and settle it. [${pfd_gold} Gold Crowns | ~30 min]
+      *goto pfd_hall
+  # Walk back up the lane.
+    *goto_scene timbermouth/barleycross/lane bc_lane_lane
+
+*comment ── BEAT 2: the offer ──
+*label pfd_offer
+"What if you didn't sell all of it?" you say. "Sell me half. You stay, you run it, and we split what it makes."
+
+Merel stares at you. Behind her, the girl has come to the doorway with a hen tucked under one arm, listening.
+
+She looks past you at the strip for a long moment, then back. "Twenty gold for a half, ${name}.
+*if (bc_wenna_goodwill)
+  Wenna came by after you brought the pouch back. She says the seed's forgotten, so twenty it is."
+*else
+  And Wenna's five on top of that for the seed, so twenty-five."
+
+"And hear this part," she says. "I don't work for you. I work the land. You put in coin and come round when you come round, and we split what's left after the hands are paid. Half each."
+*choice
+  # Tell her plainly what you want from it, and what you don't.@{show_stat_hints  [Persuasion DC 12]|}
+    *goto pfd_trust_talk
+  # Ask her what she would lose if she left.@{show_stat_hints  [Insight DC 12]|}
+    *goto pfd_trust_read
+  # Set your pack down and help her patch the worst gap in the hedge. [~1 Hour]@{show_stat_hints  [Athletics DC 12]|}
+    *goto pfd_trust_work
+  # Agree to her terms as they stand.
+    *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+      *set pf_trust 1
+      *set pf_trust_set true
+      *set pf_stage "agreed"
+      *set stat_bump_locked true
+      *set locked_stat_bump_page_id page_id
+    "Half each," you say. "Done."
+
+    Merel nods once, as if you had agreed to the price of a sack of oats.
+    *goto pfd_next
+
+*label pfd_trust_talk
+"I'm not here to run your farm," you tell her. "I'd put the coin in, take my half when there's a half to take, and leave the land to the one who knows it. If I want something changed, I'll ask you first."
+*gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_trust 0
+  *if (check_success)
+    *set pf_trust 2
+  *set pf_trust_set true
+  *set pf_stage "agreed"
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if (check_success)
+  Merel listens with her head on one side. When you finish, she wipes her palm on her apron and holds it out. Her grip is hard and dry. "Half each, then."
+*else
+  Merel hears you out, but her arms stay folded. "Words are cheap at a gate," she says. "We'll have it in Wenna's book, every word of it. Then we'll see."
+*goto pfd_next
+
+*label pfd_trust_read
+"You've put years into this place," you say. "Walking away from it can't be as simple as signing a paper."
+*gosub_scene dice_engine roll_skill_check 12 "insight" "" "" "" "" ""
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_trust 0
+  *if (check_success)
+    *set pf_trust 2
+  *set pf_trust_set true
+  *set pf_stage "agreed"
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if (check_success)
+  She is quiet for a moment, and then she points with her chin at the far end of the strip. "He cleared that end himself, the year we came. Pulled the stumps with a borrowed ox and his own back. Everything past the third furrow was brambles." She lets out a breath. "Half each, then. I'd sooner share it than see it ploughed under by a stranger."
+*else
+  Her face closes. "A house and a field," she says shortly. "Same as anyone." She looks away down the lane. "Half each. Since you're asking."
+*goto pfd_next
+
+*label pfd_trust_work
+*set minutes_to_pass 60
+*set time_advance_call_id "pfd_trust_work"
+*gosub pfd_time
+You set your pack on the bench and follow her down the field to the worst gap in the hedge, where the thorn has thinned to a few bare stems. She brings a maul and a bundle of stakes from the byre, and you work it together, you driving the stakes and her weaving the cut thorn between them.
+*gosub_scene dice_engine roll_skill_check 12 "athletics" "" "" "" "" ""
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_trust 0
+  *if (check_success)
+    *set pf_trust 2
+  *set pf_trust_set true
+  *set pf_stage "agreed"
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if (check_success)
+  You find the swing of the maul after the first stake, and each one goes in straight and deep. When the last of the thorn is woven in, Merel puts her weight against the patch and it barely gives. "That'll hold," she says. "Half each, then."
+*else
+  The maul glances off the first stake and splits it, and the next two go in crooked. Merel pulls them out and drives them again herself, quick and sure, while you hold the thorn. When she straightens up she says, "Half each. I'll do the hedging."
+*goto pfd_next
+
+*comment After any of the four: what happens next, then the talk menu (the Hall option shows by day when the player has the coin).
+*label pfd_next
+
+"Bring the coin up to the Hall when you have it," Merel says, "and Wenna will write it in the village book." She glances up the lane. "@{pf_buyer_seen The man with the cord|The Timbermouth man} comes back at the end of the month."
+*goto pfd_talk
+
+*comment ── BEAT 3: the Gathering Hall ──
+*label pfd_hall
+*comment The share is set before the walk: the walk recounts the level-up pool, and a refresh must count the same.
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_stage "owned"
+  *set pf_owned true
+  *set pf_deal_year calendar_year
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*set minutes_to_pass 30
+*set time_advance_call_id "pfd_hall"
+*gosub pfd_time
+*set scenery_subplace "pellam_farm_hall"
+*temp pfd_price 2500
+*if (bc_wenna_goodwill)
+  *set pfd_price 2000
+*temp pfd_gold (pfd_price / 100)
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount (0 - pfd_price)
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+[b]◈ BARLEYCROSS: GATHERING HALL[/b]
+*line_break
+Wenna Hart hears the two of you out on the bench with her cold pipe between her teeth, then takes you both inside to the board. She finds the Pellam line among the household papers, wets her pen, and writes beneath it in a small round hand. Merel signs her name. You sign beside it.
+*if (bc_wenna_goodwill)
+
+  "The seed's forgotten," Wenna says without looking up. "I said so and I meant it."
+
+You count the coin out onto the trestle. Wenna checks it, slides it across to Merel, and blows on the ink.
+
+"There," she says. "Half a farm. Don't let her do all the work."
+
+[b][💰 Paid: ${pfd_gold} Gold Crowns][/b]
+*line_break
+[b][🏡 Half share: the Pellam farm][/b]
+*page_break Walk back down the lane with Merel…
+*goto pfd_loft
+
+*comment ── BEAT 4: back at the farm, the loft and Linnet ──
+*label pfd_loft
+*set minutes_to_pass 10
+*set time_advance_call_id "pfd_loft"
+*gosub pfd_time
+*set scenery_subplace "pellam_farm_loft"
+*set met_linnet true
+[b]◈ YOUR LOFT: THE PELLAM FARM[/b]
+*line_break
+Merel walks you back down the lane and round the side of the house into the byre. A ladder goes up through a square hole into the loft, where the hay smells sweet and dry under the thatch and a straw bed has been made up against the gable end.
+
+"Your bed, when you're here," she says. "It's straw, but the roof's sound."
+
+The girl has followed you in. She looks you up and down with her father's grey-blue eyes. "Are you going to go in the forest and die too?"
+
+"Linnet," Merel says.
+*choice
+  # "I'll be careful. I promise."
+    *set pf_linnet_answer "promise"
+    "I'll be careful," you tell her. "I promise."
+
+    Linnet looks at you as if she has heard that before, and then nods once, solemn as a judge.
+    *goto pfd_end
+  # "Not before the harvest. Someone has to carry the sacks."
+    *set pf_linnet_answer "joke"
+    "Not before the harvest," you say. "Someone has to carry the sacks."
+
+    Linnet's mouth twitches before she can stop it. "They're heavy," she warns you.
+    *goto pfd_end
+  # "I can't promise that. Nobody can."
+    *set pf_linnet_answer "truth"
+    "I can't promise that," you say. "Nobody can."
+
+    Linnet thinks about that for a long moment, frowning. "Papa said he'd be back by the frost," she says. "So you're more honest than him."
+    *goto pfd_end
+
+*label pfd_end
+
+Merel puts a hand on her daughter's head and steers her toward the door. "Hens," she says, and Linnet goes.
+*page_break Climb down to the yard…
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard
+
+*comment The deal's own clock step: like the village walk (barleycross.txt bc_walk_time) but without the settlement event roll, so no wedding interrupts the deal.
+*label pfd_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*comment Level-up quest pool: buying into the farm counts once.
+*comment replay-ok: refresh_quests_finished (character_progression.txt) sets quests_finished to 0 and then calls this label, so the count is rebuilt from flags on every call and a replay cannot double it.
+*label count_finished_pellam_farm
+*if (pf_owned)
+  *set quests_finished + 1
+*return

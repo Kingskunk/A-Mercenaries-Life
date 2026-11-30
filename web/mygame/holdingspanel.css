@@ -1,0 +1,43 @@
+/* Holdings panel (holdingspanel.js, 2026-11-30): the quest journal's frame (questjournal.css) with tabs, one per holding and a Summary. */
+
+#holdingsPanel {
+  border: none; padding: 0; margin: auto;
+  width: min(720px, calc((100vw / var(--z, 1)) - 1.5rem));
+  max-height: min(80vh, calc(((100vh / var(--z, 1)) - 1.5rem) * 0.82));
+  border-radius: 12px; overflow: hidden;
+  color: var(--ch-text); background: var(--ch-bg);
+  box-shadow: 0 10px 50px rgba(0, 0, 0, 0.45);
+  font-family: Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.5;
+}
+#holdingsPanel::backdrop { background: rgba(0, 0, 0, 0.6); }
+#holdingsPanel[open] { display: flex; flex-direction: column; }
+#holdingsPanel * { box-sizing: border-box; }
+#holdingsPanel button { font: inherit; color: inherit; cursor: pointer; }
+#holdingsPanel button:focus-visible { outline: 2px solid var(--ch-brass); outline-offset: 1px; }
+
+#holdingsPanel .hp-head { display: flex; align-items: center; gap: 0.75em; padding: 0.8em 1em 0.8em 1.4em; background: var(--ch-head); color: var(--ch-head-text); flex: 0 0 auto; }
+#holdingsPanel .hp-head h2 { flex: 1 1 auto; margin: 0; font-size: 1.1em; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+#holdingsPanel .hp-close { background: none; border: none; font-size: 1.6em; line-height: 1; padding: 0 0.3em; color: var(--ch-head-text); opacity: 0.75; }
+#holdingsPanel .hp-close:hover { opacity: 1; }
+
+#holdingsPanel .hp-tabs { display: flex; gap: 4px; padding: 0.6em 1.4em 0; border-bottom: 1px solid var(--ch-line); flex: 0 0 auto; }
+#holdingsPanel .hp-tabs button {
+  padding: 0.45em 0.9em; border: 1px solid var(--ch-line); border-bottom: none; border-radius: 6px 6px 0 0;
+  background: var(--ch-bg-deep); color: var(--ch-dim); font-size: 0.85em; letter-spacing: 0.04em; text-transform: uppercase;
+}
+#holdingsPanel .hp-tabs button.on { background: var(--ch-bg); color: var(--ch-brass); border-color: var(--ch-line-hi, var(--ch-line)); }
+
+#holdingsPanel .hp-body { flex: 1 1 auto; overflow-y: auto; padding: 1.1em 1.4em 1.3em; scrollbar-width: thin; }
+#holdingsPanel .hp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7em 1.4em; }
+#holdingsPanel .hp-label { display: block; font-size: 0.72em; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ch-dim); }
+#holdingsPanel .hp-coin { color: var(--ch-brass); }
+#holdingsPanel .hp-sub { margin: 1.3em 0 0.5em; font-size: 0.75em; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ch-dim); }
+#holdingsPanel .hp-empty { margin: 0; color: var(--ch-dim); font-style: italic; }
+
+#holdingsPanel .hp-weeks { width: 100%; border-collapse: collapse; font-size: 0.88em; }
+#holdingsPanel .hp-weeks th { text-align: left; font-weight: 600; font-size: 0.8em; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ch-dim); padding: 0.3em 0.5em; border-bottom: 1px solid var(--ch-line); }
+#holdingsPanel .hp-weeks td { padding: 0.3em 0.5em; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+#holdingsPanel .hp-weeks tr.hp-noted td { background: rgba(217, 164, 65, 0.07); }
+#holdingsPanel .hp-weeks th, #holdingsPanel .hp-weeks td { white-space: nowrap; }
+#holdingsPanel .hp-note { color: var(--ch-brass); font-size: 0.92em; white-space: normal; }
+#holdingsPanel .hp-sum .hp-total td { font-weight: 600; border-top: 1px solid var(--ch-line); }

@@ -1,0 +1,431 @@
+/*
+ * HOLDINGS (2026-11-30; Resources & Quest/FARM_PLAN.md, quests/pellam_farm_phase2.md): businesses the player owns that earn while they are away.
+ *
+ * Like the markets, a holding's state is ONE stat string of JSON (hold_<id>) that only this module reads and writes; ChoiceScript calls settle() and
+ * then reads the plain stats it copies out (pf_held, pf_rep_*), and settles coin through economy currency_add. The rules are pure: the same stats give
+ * the same result, so a page refresh or a second call on the same day changes nothing.
+ *
+ * A holding is an entry in HOLDINGS (a new business is a new entry, not new code). Phase 2 has one: the Pellam farm, one field of barley and twelve hens.
+ * Weeks run from the day the holding started in 7-day steps; each whole week is worked out on its own (eggs by season, the harvest in the week that holds
+ * the first of Scorpio, upkeep), bad luck is read from world.js (blight, bumper harvest, murrain at Barleycross, the same events that move the prices),
+ * a tenth of a good week goes to the land-tax put-by, and the rest is split half and half: the player's half waits with Merel (held) until collected.
+ *
+ * PHASE 3 (quests/pellam_farm_phase3.md, 2026-11-30): two fields (the worked half, and the weedy half once cleared, at 60 percent until a year of beans), a crop per field
+ * chosen for spring (barley, oats, roots, beans; seed comes out of the farm's takings), two work days a year (ploughing: +10 percent on the year's harvest; the harvest:
+ * +10 percent on what it sells for), and a standing order to hold the middle third of the grain and sell it through winter at 1.4x, a tenth spoiling without a barn.
+ *
+ * PHASE 4 (quests/pellam_farm_phase4.md, 2026-11-30): livestock. More hens (eggs past the first dozen's worth sell at a glut price), a gaggle of geese (goslings and
+ * feathers in autumn), pigs in a sty (weaners bought each spring, slaughtered in Sagittarius), a milk cow (cheese and butter, a calf each autumn), an ox (+5 percent on every
+ * harvest), sheep on the common (wool at shearing, lambs in autumn). From Capricorn the stock eats hay, then the grain store, then bought fodder; spring seed also comes out
+ * of the store first, so the store is worth keeping. Murrain at Barleycross kills a quarter of the poultry and may take a sheep or a pig; a regional hard winter doubles the feed.
+ * Three more work days: lambing (+1 lamb per 3 ewes), haymaking (hay to carry the stock to midwinter), slaughter and salting (+25 percent on the pork).
+ *
+ * API: Holdings.settle(stats, id)   bring the holding up to today; copy the summary into stats. Safe to repeat.
+ *      Holdings.markSeen(stats, id) clear the "since your last visit" summary (after Merel's report is printed).
+ *      Holdings.collect(stats, id)  return the copper waiting and zero it (the scene pays it through economy currency_add).
+ *      Holdings.state(stats, id)    the parsed state, for the panel.
+ *      Holdings.setCrop(stats, id, field, crop) / clearField(stats, id, readyDay) / setHold(stats, id, on) / workDay(stats, id, kind)   the farm's decisions (Phase 3);
+ *        each is safe to repeat on a refreshed page (it sets a value, never adds to one).
+ *      Holdings.setStock(stats, id, kind, count) / takeProduce(stats, id, copper)   Phase 4: stock to an absolute count (the scene charges the price behind its own
+ *        coin guard), and produce taken home in kind, paid out of the waiting share.
+ *      Holdings.simulate(id, startDay, days, seed, opts)  a fresh holding run forward, for tools/check_holdings.js (opts: crops, cleared, hold, plough, harvest).
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.Holdings = factory();
+}(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  var YEAR = 360, START_YEARDAY = 7 * 30 + 13;   // as world.js: campaign day 1 is the 14th of Scorpio
+  var SCORPIO_1 = 7 * 30;                        // year day 210: the first of Scorpio, the grain harvest
+  var ROOTS_DAY = 170;                           // late Virgo: the roots come up
+  var WINTER = 270;                              // year day 270: the first of Capricorn
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function truthy(v) { return v === true || v === "true"; }
+  function yearDay(day) { return (((START_YEARDAY + Math.floor(num(day)) - 1) % YEAR) + YEAR) % YEAR; }
+  function yearOf(day) { return Math.floor((START_YEARDAY + Math.floor(num(day)) - 1) / YEAR); }   // a farm year runs Aries to Pisces
+  function seasonOf(day) { var yd = yearDay(day); return yd < 90 ? "Spring" : yd < 180 ? "Summer" : yd < 270 ? "Autumn" : "Winter"; }
+  function weekHolds(day, yd) { var y0 = yearDay(day); for (var k = 0; k < 7; k++) if ((y0 + k) % YEAR === yd) return true; return false; }
+  // The farm year of the day in this week that falls on year day yd (a week that holds 1 Aries can start in the old year's last days).
+  function yearAt(day, yd) { var y0 = yearDay(day); for (var k = 0; k < 7; k++) if ((y0 + k) % YEAR === yd) return yearOf(num(day) + k); return yearOf(day); }
+  function world() { var g = typeof window !== "undefined" ? window : (typeof global !== "undefined" ? global : {}); return g.World || null; }
+  function evMult(seed, tile, good, day) { var W = world(); return W && W.eventMult ? num(W.eventMult(seed, tile, good, day, "output")) || 1 : 1; }
+  function evNames(seed, tile, day) {
+    var W = world(), out = [];
+    if (!W || !W.eventsAt) return out;
+    (W.eventsAt(seed, day, tile) || []).forEach(function (e) { if (e.phase === "active" && e.tile === tile) out.push(e.kind); });
+    return out;
+  }
+
+  // The crops (quests/pellam_farm_phase3.md §3): copper worth of a full field at harvest in a fair year, seed in copper, the harvest's year day,
+  // how hard a blight hits it (1 = fully, 0.5 = half as hard), whether it can be held over winter, and what it does to the soil.
+  var CROPS = {
+    barley: { name: "Barley", worth: 1800, seed: 80, at: SCORPIO_1, blight: 1, hold: true },
+    oats:   { name: "Oats",   worth: 1600, seed: 60, at: SCORPIO_1, blight: 0.5, hold: true },
+    roots:  { name: "Roots",  worth: 1100, seed: 40, at: ROOTS_DAY, blight: 1, hold: false },
+    beans:  { name: "Beans",  worth: 900,  seed: 60, at: SCORPIO_1, blight: 1, hold: true, feeds: 1.2 }
+  };
+  var WORK = { plough: [0, 44], harvest: [196, SCORPIO_1 + 6], lambing: [30, 59], hay: [90, 149], slaughter: [240, 254] };   // the year-day windows of the work days
+  // Phase 4 livestock (quests/pellam_farm_phase4.md §3): full price in copper (the player pays half, Merel the other half), the most the farm has room for.
+  var STOCK = {
+    hens:  { name: "Hens", price: 3, max: 24, min: 12 },
+    geese: { name: "Geese", price: 0, max: 6, gaggle: 50 },   // bought as a gaggle of six for 5 silver
+    pigs:  { name: "Pigs", price: 10, max: 2, needs: "sty" },
+    sty:   { name: "A sty", price: 10, max: 1 },
+    cow:   { name: "A milk cow", price: 400, max: 1 },
+    ox:    { name: "An ox", price: 500, max: 1 },
+    sheep: { name: "Sheep", price: 50, max: 10 }
+  };
+  var SHEARING = 75, AUTUMN_SALES = 240, GOSLINGS = 225, SLAUGHTER = 255, HAY_CUT = 150;
+  var FODDER = 10;   // copper a bushel of bought fodder
+  var RESERVE = 40;  // bushels the byre keeps back at harvest (more needs the barn, Phase 5)
+  // A plain deterministic dice for losses: the same seed, day and animal always give the same answer.
+  function chance(seed, day, k) { var x = Math.sin((num(seed) + 1) * 12.9898 + num(day) * 78.233 + k * 37.719) * 43758.5453; return x - Math.floor(x); }
+  function regionalHardWinter(seed, day) {
+    var W = world(), hit = false;
+    if (!W || !W.eventsAt) return false;
+    (W.eventsAt(seed, day, "*") || []).forEach(function (e) { if (e.kind === "hard_winter" && e.phase === "active") hit = true; });
+    return hit;
+  }
+  function murrainStart(seed, tile, day) {
+    var W = world(), start = 0;
+    if (!W || !W.eventsAt) return 0;
+    (W.eventsAt(seed, day, tile) || []).forEach(function (e) { if (e.kind === "murrain" && e.phase === "active" && e.tile === tile) start = e.start; });
+    return start;
+  }
+  var WEEDY_SIZE = 0.6;
+
+  // ── The table of holdings ──
+  var HOLDINGS = {
+    pellam: {
+      name: "The Pellam farm", tile: "fv", owned: "pf_owned", prefix: "pf",
+      start: function () {
+        return { hens: 12, store: { grain: 0 }, holdPot: 0, holdOn: false, work: {}, tried: {}, harvested: {},
+          stock: { geese: 0, pigs: 0, sty: 0, cow: 0, ox: 0, sheep: 0 }, hay: 0, pork: 0, pigsYear: -1, murrains: [],
+          fields: [ { id: "worked", name: "The worked half", crop: "barley", next: "", size: 1, soil: 1 },
+                    { id: "weedy", name: "The weedy half", crop: "weeds", next: "", size: WEEDY_SIZE, soil: 1, cleared: false, readyDay: 0 } ] };
+      },
+      // Fill in what an older state lacks (a Phase 2 farm), so the farm never breaks on a field it has not heard of.
+      ensure: function (st) {
+        var f = this.start();
+        ["holdPot", "holdOn", "work", "tried", "harvested", "fields", "stock", "hay", "pork", "pigsYear", "murrains"].forEach(function (k) { if (st[k] === undefined) st[k] = f[k]; });
+        return st;
+      },
+      // One week from `day` (the first day of the week).
+      week: function (st, day, seed) {
+        var self = this, season = seasonOf(day), yd0 = yearDay(day), yr = yearOf(day);
+        var perWeek = { Spring: 50, Summer: 50, Autumn: 30, Winter: 10 }[season];
+        var em = evMult(seed, this.tile, "farm_eggs", day), K = st.stock || {};
+        var eggsMain = Math.round(perWeek * (Math.min(st.hens, 12) / 12) * em), eggsMore = Math.round(perWeek * (Math.max(0, st.hens - 12) / 12) * em);
+        var eggs = eggsMain + eggsMore;
+        // past the first dozen hens' eggs the Lane is glutted: eight to the copper, not three
+        var r = { season: season, eggs: eggs, eggCopper: Math.floor(eggsMain / 3) + Math.floor(eggsMore / 8), field: 0, held: 0, stored: 0, cost: 4, seed: 0, stockIn: 0, feed: 0, notes: [] };
+
+        // A weedy half paid for is cleared once its hands are done (clearField with a ready day).
+        st.fields.forEach(function (f) { if (f.id === "weedy" && !f.cleared && f.readyDay && day + 7 > f.readyDay) { f.cleared = true; f.readyDay = 0; } });
+
+        // Sowing: the week that holds the first of Aries. Each worked field takes its planned crop (or last year's); seed comes out of the takings.
+        if (weekHolds(day, 0)) {
+          st.fields.forEach(function (f) {
+            if (f.id === "weedy" && !f.cleared) { f.crop = "weeds"; return; }
+            var c = f.next || (f.crop === "weeds" ? "barley" : f.crop);
+            f.crop = c; f.next = "";
+            // seed comes out of the store first (10c a bushel); only what the store lacks is bought
+            var need = Math.round(CROPS[c].seed * f.size / 10), fromStore = Math.min(need, Math.floor(st.store.grain));
+            st.store.grain -= fromStore;
+            r.seed += (need - fromStore) * 10;
+          });
+          st.sownYear = yearAt(day, 0);
+          r.notes.push("sowing");
+        }
+        if (st.extraSeed) { r.seed += st.extraSeed; st.extraSeed = 0; }
+
+        // The harvests: roots in late Virgo, the grain in the week of 1 Scorpio. A field's size follows the growing season's events (mean multiplier over 26 weeks).
+        st.fields.forEach(function (f) {
+          var C = CROPS[f.crop];
+          if (!C || !weekHolds(day, C.at)) return;
+          var m = 0, k;
+          for (k = 1; k <= 26; k++) m += evMult(seed, self.tile, "grain", day - 7 * k);
+          m /= 26;
+          m = 1 - (1 - m) * C.blight;                                           // oats take a blight half as hard (a bumper year lifts them less too)
+          var bonus = (st.work.plough === yr ? 1.1 : 1) * (K.ox > 0 ? 1.05 : 1);  // the ploughing work day; the farm's own ox
+          var worth = Math.round(C.worth * f.size * f.soil * m * bonus);
+          var sellMult = (st.work.harvest === yr && C.at === SCORPIO_1 ? 1.1 : 1);   // the harvest work day: a cleaner cut sells better
+          var seedThird = Math.round(worth / 3), rest = worth - seedThird;
+          if (st.holdOn && C.hold) {
+            var now = Math.round(rest / 2);
+            r.field += Math.round(now * sellMult);
+            st.holdPot += Math.round((rest - now) * sellMult * 1.4 * 0.9);   // held into winter at 1.4x (grain is dear in the lean months), a tenth spoiling without a barn
+            r.notes.push("held");
+          } else {
+            r.field += Math.round(rest * sellMult);
+          }
+          r.stored += Math.round(seedThird / 10);                               // bushels at about 10c (the house eats what the byre's reserve cannot hold: see below)
+          if (C.at === SCORPIO_1) st.harvested[yr] = true;
+          // beans feed the soil for next year, and bring the weedy half to full size for good; any other crop uses the feeding up
+          if (C.feeds) { f.soil = C.feeds; if (f.id === "weedy") f.size = 1; } else f.soil = 1;
+          r.notes.push(m < 0.85 ? "poor_harvest" : m > 1.15 ? "good_harvest" : "harvest");
+        });
+
+        // Held grain sells off evenly through winter.
+        if (st.holdPot > 0 && yd0 >= WINTER) {
+          var weeksLeft = Math.max(1, Math.ceil((YEAR - yd0) / 7));
+          var sale = Math.round(st.holdPot / weeksLeft);
+          st.holdPot -= sale; r.held = sale; r.field += sale;
+        }
+        // ── LIVESTOCK (Phase 4) ──
+        var dairy = evMult(seed, this.tile, "cheese", day);
+        if (K.cow > 0) {
+          r.stockIn += Math.round(({ Spring: 9, Summer: 9, Autumn: 6, Winter: 2 }[season]) * K.cow * dairy);   // milk, made into cheese and butter
+          if (weekHolds(day, AUTUMN_SALES)) { r.stockIn += 100 * K.cow; r.notes.push("calf"); }         // the calf, sold
+        }
+        if (K.sheep > 0) {
+          if (weekHolds(day, SHEARING)) { r.stockIn += Math.round(10 * K.sheep * evMult(seed, this.tile, "wool", day)); r.notes.push("shearing"); }
+          if (weekHolds(day, AUTUMN_SALES)) {
+            var lambs = K.sheep + (st.work.lambing === yr ? Math.floor(K.sheep / 3) : 0);
+            r.stockIn += 21 * lambs; r.notes.push("lambs");
+          }
+        }
+        if (K.geese > 0 && weekHolds(day, GOSLINGS)) { r.stockIn += Math.round(120 * K.geese / 6); r.notes.push("goslings"); }
+        if (K.pigs > 0 && K.sty > 0) {
+          if (weekHolds(day, 0) && st.pigsYear !== yearAt(day, 0)) { r.stockIn -= 10 * K.pigs; st.pigsYear = yearAt(day, 0); }   // this spring's weaners (the first year's came with the purchase)
+          if (weekHolds(day, SLAUGHTER) && st.pigsYear === yr) {
+            var salted = st.work.slaughter === yr ? 1.25 : 1;
+            r.stockIn += Math.round(80 * K.pigs * salted); st.pork = 6 * K.pigs; r.notes.push("slaughter");
+          }
+        }
+        if (st.pork > 0 && yd0 >= WINTER) st.pork = Math.max(0, st.pork - 1);   // the salted side goes into the house's own pot over winter
+        // Merel cuts a little hay herself in high summer; the haymaking work day (workDay "hay") cuts enough to carry the stock to midwinter.
+        var grazers = (K.cow || 0) + (K.ox || 0);
+        if (weekHolds(day, HAY_CUT) && (grazers > 0 || K.sheep > 0) && st.work.hay !== yr) st.hay += grazers * 2 * 4;
+        // Winter feed: hay, then the grain store, then bought fodder. A regional hard winter doubles it.
+        if (yd0 >= WINTER) {
+          var need = grazers * 2 + (K.geese || 0) * 0.03 + Math.max(0, st.hens - 12) * 0.05;
+          var hard = regionalHardWinter(seed, day);
+          if (hard) { need = need * 2 + (K.sheep || 0) * 0.1; r.notes.push("hard_winter"); }
+          var fromHay = Math.min(need, st.hay); st.hay -= fromHay; need -= fromHay;
+          var fromGrain = Math.min(need, st.store.grain); st.store.grain -= fromGrain; need -= fromGrain;
+          if (need > 0) { r.feed = Math.round(need * FODDER); r.notes.push("fodder"); }
+          st.store.grain = Math.round(st.store.grain * 10) / 10; st.hay = Math.round(st.hay * 10) / 10;
+        }
+        // Murrain: the first week of an outbreak at Barleycross kills a quarter of the poultry and may take a sheep or a pig (one roll each).
+        var ms = murrainStart(seed, this.tile, day);
+        if (ms && st.murrains.indexOf(ms) < 0) {
+          st.murrains.push(ms); if (st.murrains.length > 8) st.murrains.shift();
+          var lostHens = Math.floor(st.hens / 4), lostGeese = Math.floor((K.geese || 0) / 4);
+          if (lostHens || lostGeese) { st.hens -= lostHens; K.geese -= lostGeese; r.notes.push("lost_poultry"); }
+          var deadSheep = 0, deadPigs = 0, k2;
+          for (k2 = 0; k2 < (K.sheep || 0); k2++) if (chance(seed, ms, k2) < 0.1) deadSheep++;
+          for (k2 = 0; k2 < (K.pigs || 0); k2++) if (chance(seed, ms, 100 + k2) < 0.1) deadPigs++;
+          if (deadSheep) { K.sheep -= deadSheep; r.notes.push("lost_sheep"); }
+          if (deadPigs) { K.pigs -= deadPigs; r.notes.push("lost_pig"); }
+        }
+        r.field += Math.max(0, r.stockIn);
+        if (r.stockIn < 0) r.cost += -r.stockIn;
+        r.cost += r.feed;
+        r.cost += r.seed;
+        evNames(seed, this.tile, day).forEach(function (n) { if (n === "blight" || n === "murrain" || n === "bumper_harvest") r.notes.push(n); });
+        return r;
+      }
+    }
+  };
+
+  function parse(stats, id) {
+    var raw = stats["hold_" + id], st = null;
+    if (raw) { try { st = JSON.parse(raw); } catch (e) { st = null; } }
+    if (st && HOLDINGS[id] && HOLDINGS[id].ensure) HOLDINGS[id].ensure(st);
+    return st;
+  }
+  function save(stats, id, st) { stats["hold_" + id] = JSON.stringify(st); }
+  function fresh(def, day) {
+    var st = def.start();
+    st.day = num(day); st.held = 0; st.taxPut = 0; st.total = 0; st.weeks = []; st.since = null;
+    return st;
+  }
+
+  // Work out every whole week from st.day up to `today`. Mutates st; returns the number of weeks settled.
+  function runWeeks(def, st, today, seed) {
+    var n = 0;
+    while (st.day + 7 <= today) {
+      var w = def.week(st, st.day, seed);
+      // A week that costs more than it takes in (seed at sowing, a lean winter) leaves a shortfall that the next good weeks pay off before anything is split.
+      var gross = w.eggCopper + w.field, net = gross - w.cost - (st.owed || 0), tax = 0, share = 0;
+      if (net > 0) { st.owed = 0; tax = Math.floor(net / 10); share = Math.floor((net - tax) / 2); } else st.owed = -net;
+      st.held += share; st.taxPut += tax; st.total += share;
+      // the byre keeps a reserve of 40 bushels (seed and winter feed); the rest of the kept third feeds Merel's house
+      if (w.stored) st.store.grain = Math.min(RESERVE, st.store.grain + w.stored);
+      st.weeks.push({ d: st.day, season: w.season, eggs: w.eggs, sold: gross, cost: w.cost, seed: w.seed || 0, held: w.held || 0, share: share, tax: tax, notes: w.notes });
+      if (st.weeks.length > 12) st.weeks.shift();
+      var s = st.since || (st.since = { weeks: 0, share: 0, eggs: 0, harvest: 0, notes: [] });
+      s.weeks++; s.share += share; s.eggs += w.eggs; s.harvest += w.field;
+      w.notes.forEach(function (x) { if (s.notes.indexOf(x) < 0) s.notes.push(x); });
+      s.season = w.season;
+      st.day += 7; n++;
+    }
+    return n;
+  }
+
+  function coinText(c) {
+    c = Math.max(0, Math.floor(num(c)));
+    var g = Math.floor(c / 100), sv = Math.floor((c % 100) / 10), cp = c % 10, parts = [];
+    if (g) parts.push(g + (g === 1 ? " Gold Crown" : " Gold Crowns"));
+    if (sv) parts.push(sv + (sv === 1 ? " Silver Mark" : " Silver Marks"));
+    if (cp || !parts.length) parts.push(cp + (cp === 1 ? " Copper Bit" : " Copper Bits"));
+    return parts.join(", ");
+  }
+
+  // Copy the plain summary the scene reads. Every holding uses its own prefix (pf_ for the Pellam farm).
+  function publish(stats, def, st) {
+    var p = def.prefix, s = st.since || { weeks: 0, share: 0, eggs: 0, harvest: 0, notes: [], season: "" };
+    stats[p + "_held"] = st.held;
+    stats[p + "_held_txt"] = coinText(st.held);
+    stats[p + "_rep_weeks"] = s.weeks;
+    stats[p + "_rep_share"] = s.share;
+    stats[p + "_rep_share_txt"] = coinText(s.share);
+    stats[p + "_rep_season"] = s.season || "";
+    stats[p + "_rep_harvest"] = s.notes.indexOf("harvest") >= 0 || s.notes.indexOf("good_harvest") >= 0 || s.notes.indexOf("poor_harvest") >= 0;
+    stats[p + "_rep_harvest_kind"] = s.notes.indexOf("poor_harvest") >= 0 ? "poor" : s.notes.indexOf("good_harvest") >= 0 ? "good" : "fair";
+    stats[p + "_rep_blight"] = s.notes.indexOf("blight") >= 0;
+    stats[p + "_rep_murrain"] = s.notes.indexOf("murrain") >= 0;
+    stats[p + "_rep_bumper"] = s.notes.indexOf("bumper_harvest") >= 0;
+    stats[p + "_rep_held"] = s.notes.indexOf("held") >= 0;
+    ["calf", "shearing", "lambs", "goslings", "slaughter", "fodder", "hard_winter", "lost_poultry", "lost_sheep", "lost_pig"].forEach(function (n) { stats[p + "_rep_" + n] = s.notes.indexOf(n) >= 0; });
+    if (st.fields) {
+      var today = num(stats.campaign_day), yd = yearDay(today), yr = yearOf(today);
+      st.fields.forEach(function (f, i) {
+        stats[p + "_f" + (i + 1) + "_crop"] = f.crop;
+        stats[p + "_f" + (i + 1) + "_next"] = f.next || "";
+      });
+      var weedy = st.fields[1];
+      stats[p + "_f2_state"] = weedy.cleared ? "cleared" : (weedy.readyDay ? "clearing" : "weeds");
+      stats[p + "_hold"] = !!st.holdOn;
+      stats[p + "_sow_open"] = yd < 90;                                                       // the crops for this year can still be set (they take next Aries otherwise)
+      stats[p + "_plough_open"] = yd >= WORK.plough[0] && yd <= WORK.plough[1] && st.tried.plough !== yr;
+      stats[p + "_harvest_open"] = yd >= WORK.harvest[0] && yd <= WORK.harvest[1] && st.tried.harvest !== yr && !st.harvested[yr];
+      var K = st.stock || {};
+      ["geese", "pigs", "sty", "cow", "ox", "sheep"].forEach(function (k) { stats[p + "_" + k] = K[k] || 0; });
+      stats[p + "_hens"] = st.hens;
+      stats[p + "_grain"] = Math.floor(st.store.grain);
+      stats[p + "_hay"] = Math.floor(st.hay);
+      stats[p + "_pork"] = st.pork || 0;
+      stats[p + "_lambing_open"] = (K.sheep || 0) > 0 && yd >= WORK.lambing[0] && yd <= WORK.lambing[1] && st.tried.lambing !== yr;
+      stats[p + "_hay_open"] = ((K.cow || 0) + (K.ox || 0) + (K.sheep || 0)) > 0 && yd >= WORK.hay[0] && yd <= WORK.hay[1] && st.tried.hay !== yr;
+      stats[p + "_slaughter_open"] = (K.pigs || 0) > 0 && (K.sty || 0) > 0 && st.pigsYear === yr && yd >= WORK.slaughter[0] && yd <= WORK.slaughter[1] && st.tried.slaughter !== yr;
+    }
+  }
+
+  function settle(stats, id) {
+    var def = HOLDINGS[id];
+    if (!def || !truthy(stats[def.owned])) return 0;
+    var today = num(stats.campaign_day), st = parse(stats, id);
+    if (!st) st = fresh(def, today);
+    var n = runWeeks(def, st, today, num(stats.world_seed));
+    save(stats, id, st);
+    publish(stats, def, st);
+    return n;
+  }
+  function markSeen(stats, id) {
+    var def = HOLDINGS[id], st = parse(stats, id);
+    if (!def || !st) return;
+    st.since = null; save(stats, id, st); publish(stats, def, st);
+  }
+  function collect(stats, id) {
+    var def = HOLDINGS[id], st = parse(stats, id);
+    if (!def || !st) return 0;
+    var c = st.held; st.held = 0; save(stats, id, st); publish(stats, def, st);
+    return c;
+  }
+  function state(stats, id) { return parse(stats, id); }
+
+  // The farm's decisions (Phase 3). Each SETS a value, so a refreshed page that repeats the call changes nothing.
+  function withState(stats, id, fn) {
+    var def = HOLDINGS[id], st = parse(stats, id);
+    if (!def || !st) return false;
+    var ok = fn(st, def);
+    save(stats, id, st); publish(stats, def, st);
+    return ok !== false;
+  }
+  // field: 1 or 2; crop: a CROPS key. Before Aries is out it is sown this year (taken at the next sowing week, or now if that week has passed); later, next Aries.
+  function setCrop(stats, id, field, crop) {
+    return withState(stats, id, function (st) {
+      var f = st.fields[num(field) - 1];
+      if (!f || !CROPS[crop] || (f.id === "weedy" && !f.cleared)) return false;
+      var today = num(stats.campaign_day), yd = yearDay(today), yr = yearOf(today);
+      if (yd < 90 && st.sownYear === yr) {
+        // this spring's sowing is already in: Merel turns the field over and sows the new crop now; the seed is charged to the next week's costs
+        if (f.crop !== crop) { f.crop = crop; st.extraSeed = (st.extraSeed || 0) + Math.round(CROPS[crop].seed * f.size); }
+        f.next = "";
+        return true;
+      }
+      f.next = crop;
+      return true;
+    });
+  }
+  // Clear the weedy half: readyDay 0 clears it at once (a work day done), a day number clears it once the hands are done (paid for).
+  function clearField(stats, id, readyDay) {
+    return withState(stats, id, function (st) {
+      var f = st.fields[1];
+      if (!f || f.cleared) return false;
+      if (num(readyDay) > 0) f.readyDay = num(readyDay); else { f.cleared = true; f.readyDay = 0; }
+    });
+  }
+  // kind: a STOCK key; count: the new number (absolute, so a refreshed page that repeats it changes nothing). Room limits are enforced here; the price is the scene's.
+  function setStock(stats, id, kind, count) {
+    return withState(stats, id, function (st) {
+      var S = STOCK[kind], n = Math.max(0, Math.floor(num(count)));
+      if (!S) return false;
+      if (S.max !== undefined) n = Math.min(n, S.max);
+      if (kind === "hens") { st.hens = Math.max(S.min || 0, n); return; }
+      if (S.needs && !(st.stock[S.needs] > 0) && n > 0) return false;
+      if (kind === "pigs" && n > (st.stock.pigs || 0)) st.pigsYear = yearOf(num(stats.campaign_day));   // weaners bought now are this year's
+      st.stock[kind] = n;
+    });
+  }
+  // Produce taken home in kind: paid out of the player's waiting share (the scene puts the items in the pack). Returns false if the share does not cover it.
+  function takeProduce(stats, id, copper) {
+    return withState(stats, id, function (st) {
+      var c = Math.max(0, Math.floor(num(copper)));
+      if (c > st.held) return false;
+      st.held -= c;
+    });
+  }
+  function setHold(stats, id, on) { return withState(stats, id, function (st) { st.holdOn = !!on; }); }
+  // kind: "plough" or "harvest"; success: the check passed (default true). Either way the year's chance is used (tried); only a success earns the bonus (work).
+  // The scene does the day, the check and the trust.
+  function workDay(stats, id, kind, success) {
+    return withState(stats, id, function (st) {
+      if (!WORK[kind]) return false;
+      var yr = yearOf(num(stats.campaign_day));
+      if (st.tried[kind] === yr) return true;   // a refreshed page: already done this year
+      st.tried[kind] = yr;
+      if (success !== false) {
+        st.work[kind] = yr;
+        // haymaking: enough hay to carry the cattle to midwinter (seven weeks at two bushels a head) and the sheep through a hard spell
+        if (kind === "hay") { var K = st.stock || {}; st.hay += ((K.cow || 0) + (K.ox || 0)) * 2 * 7 + (K.sheep || 0) * 0.7; }
+      }
+    });
+  }
+  function simulate(id, startDay, days, seed, opts) {
+    var def = HOLDINGS[id], st = fresh(def, startDay), end = startDay + days;
+    opts = opts || {};
+    if (opts.cleared) st.fields[1].cleared = true;
+    if (opts.hold) st.holdOn = true;
+    if (opts.stock) Object.keys(opts.stock).forEach(function (k) { if (k === "hens") st.hens = opts.stock[k]; else st.stock[k] = opts.stock[k]; });
+    while (st.day + 7 <= end) {
+      var yd = yearDay(st.day), yr = yearOf(st.day);
+      if (opts.crops) { st.fields[0].next = opts.crops[0] || ""; if (st.fields[1].cleared) st.fields[1].next = opts.crops[1] || ""; }
+      if (opts.plough && yd >= WORK.plough[0] && yd <= WORK.plough[1]) st.work.plough = yr;
+      if (opts.harvest && yd >= WORK.harvest[0] && yd <= WORK.harvest[1] && !st.harvested[yr]) st.work.harvest = yr;
+      ["lambing", "hay", "slaughter"].forEach(function (k) {
+        if (opts[k] && yd >= WORK[k][0] && yd <= WORK[k][1] && st.tried[k] !== yr) {
+          st.tried[k] = yr; st.work[k] = yr;
+          if (k === "hay") st.hay += ((st.stock.cow || 0) + (st.stock.ox || 0)) * 2 * 7 + (st.stock.sheep || 0) * 0.7;
+        }
+      });
+      runWeeks(def, st, st.day + 7, num(seed));
+    }
+    return st;
+  }
+
+  return { HOLDINGS: HOLDINGS, CROPS: CROPS, STOCK: STOCK, setStock: setStock, takeProduce: takeProduce, settle: settle, markSeen: markSeen, collect: collect, state: state, setCrop: setCrop, clearField: clearField, setHold: setHold, workDay: workDay,
+    simulate: simulate, coinText: coinText, seasonOf: seasonOf, yearDay: yearDay, yearOf: yearOf };
+}));

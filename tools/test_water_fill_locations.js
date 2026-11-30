@@ -67,6 +67,7 @@ const expectedScenes = [
   // Barleycross
   { file: 'web/mygame/scenes/timbermouth/barleycross/barleycross.txt', label: 'Barleycross common' },
   { file: 'web/mygame/scenes/timbermouth/barleycross/lane.txt', label: 'Barleycross hayloft' },
+  { file: 'web/mygame/scenes/timbermouth/barleycross/pellam_farm.txt', label: 'Pellam farm yard well and loft' },
   // Ashrun Holt
   { file: 'web/mygame/scenes/timbermouth/ashrun_holt/ashrun_holt.txt', label: 'Ashrun Holt clearing' },
   { file: 'web/mygame/scenes/timbermouth/ashrun_holt/ashrun_house.txt', label: 'Ashrun House stables & room' },

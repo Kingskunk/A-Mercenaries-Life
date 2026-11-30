@@ -182,24 +182,12 @@ function showMenu() {
     if (nav.achievementList.length) options.push(
       { name: "View achievements.", group: "choice", achievements: true }
     );
+    // The character sheet lives here, not on the rail (the designer, 2026-11-30); Q still opens it. The stock Choice of Games entries (more games, the
+    // support email, report a bug, share, the mailing list) are gone: they point at Choice of Games' own services and mean nothing for this game.
     options.push(
+      {name:"View your character sheet.", group:"choice", stats:true},
       {name:"Restart the game.", group:"choice", restart:true},
       {name:"Change settings.", group:"choice", settings:true},
-      {name:"Play more games like this.", group:"choice", moreGames:true}
-    );
-    if (isWebSavePossible()) {
-      if (!window.isSteamApp) {
-        options.push(
-          { name: "Email us at " + getSupportEmail() + ".", group: "choice", contactUs: true },
-        )
-      }
-      options.push(
-        { name: "Report a bug.", group: "choice", reportBug: true },
-        { name: "Share this game with friends.", group: "choice", share: true },
-      )
-    }
-    options.push(
-      {name:"Email me when new games are available.", group:"choice", subscribe:true},
       {name:"Show keyboard shortcuts.", group:"choice", shortcuts:true}
     );
     if (document.getElementById("aboutLink")) {
@@ -219,6 +207,11 @@ function showMenu() {
         require('electron').ipcRenderer.invoke('quit');
       } else if (option.achievements) {
         return showAchievements();
+      } else if (option.stats) {
+        // leave the menu as "Return to the game" would, then open the sheet through its own (hidden) page button
+        setButtonTitles();
+        var statsBtn = document.getElementById("statsButton");
+        if (statsBtn) statsBtn.click();
       } else if (option.restart) {
         if (_global.blockRestart) {
           asyncAlert("Please wait until the timer has run out.");
