@@ -1021,12 +1021,24 @@ When the crossing lamps below finally dim to embers, she climbs down the mill la
 *if ((campaign_day modulo 3) = 0)
   *set hc_away_reason "unlit; she is sitting with Old Bess tonight"
   *return
+*gosub hc_eve_now
+*if (hc_tryst_eve = hc_eve)
+  *set hc_away_reason "unlit; Hanna has gone home to Old Bess's cottage"
+  *return
 *set hc_home true
 *set hc_away_reason ""
 *return
 
 *label hc_week_now
 *set hc_week ((((campaign_day - 1) - ((campaign_day - 1) modulo 7)) / 7) + 1)
+*return
+
+*comment hc_eve: the day the current evening began on, so the small hours after midnight still count as that evening.
+*comment hc_tryst_eve holds it for the evening of the last tryst; she has gone home to Old Bess's for the rest of that night.
+*label hc_eve_now
+*set hc_eve campaign_day
+*if (clock_hour < 7)
+  *set hc_eve (campaign_day - 1)
 *return
 
 *label hc_door
@@ -1064,7 +1076,10 @@ When the crossing lamps below finally dim to embers, she climbs down the mill la
 
 *label hc_shut
 *set scenery_subplace ""
-*if (marlcross_milling_fair_today)
+*gosub hc_eve_now
+*if ((hc_tryst_eve = hc_eve) and ((time_period = "Night") or (time_period = "Dusk")))
+  The loft shutter high on the windmill has gone dark. Down past the southern fields, one lamp still burns in Old Bess's cottage window, where Hanna has gone home for the night.
+*elseif (marlcross_milling_fair_today)
   Up on the rise, the mill door stands padlocked while the whole village crowds around the Milling Fair below.
 *elseif (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))
   Up on the rise, flour dust drifts from the lower hatch while the miller works the stones. Hanna is down at the Wayfarer's Rest at this hour.
@@ -1087,7 +1102,15 @@ She hooks the shutter half open over the nighttime grainfields and nods to a clo
 
 *label hc_greeting
 *temp hc_g (hc_visits modulo 3)
-*if (hc_in_mood)
+*gosub hc_week_now
+*if (hc_tryst_week = hc_week)
+  *if (hc_g = 0)
+    Hanna grins down at you from the hatch, color rising in her cheeks before you've said a word. "Gran asked where I found rye straw in my hair. I told her the Rest's hayloft." She pats the sack beside her. "Sit."
+  *elseif (hc_g = 1)
+    "Back so soon?" Hanna teases, nudging a cup of cider your way along the floor planks. "Sit by the shutter where I can see you. Tamsin's been giving me looks all week."
+  *else
+    Hanna has the lantern turned low and her shawl around her shoulders, and she leans into your side the moment you sit. "Half the carters at the Rest have caught me smiling at nothing. Come watch the road lights."
+*elseif (hc_in_mood)
   *if (hc_g = 0)
     Hanna meets you at the top of the ladder, catches two fistfuls of your collar, and kisses you thoroughly before you have both feet on the loft boards. "Took you long enough to climb one hill."
   *elseif (hc_g = 1)
@@ -1114,7 +1137,7 @@ She hooks the shutter half open over the nighttime grainfields and nods to a clo
     # Draw her onto the folded blankets. [~1 hour]
       *set rp_active_scene "none"
       *goto hc_tryst
-  *if ((hc_in_mood) and (not(hc_tryst_week = hc_week)))
+  *if ((rp_direct_bed) and ((hc_in_mood) and (not(hc_tryst_week = hc_week))))
     # [Roleplay] Draw her onto the folded blankets. [~1 hour]
       *set rp_active_scene "hanna_windmill"
       *goto hc_tryst
@@ -1186,14 +1209,14 @@ Hanna folds the linen cloth neatly into her basket and leans her head briefly ag
 
 *label hc_tryst
 *set scenery_subplace "marlcross_windmill"
-*gosub hc_week_now
-*comment replay-ok: hc_tryst_week is stamped right after so a replay finds the week already marked.
-*if (not(hc_tryst_week = hc_week))
-  *set hc_trysts + 1
-*set hc_tryst_week hc_week
 *set minutes_to_pass 60
 *set time_advance_call_id "hc_tryst"
 *gosub mc_eb_advance_time
+*gosub hc_week_now
+*comment replay-ok: hc_tryst_week is stamped right after time advance so midnight crossings never double-count.
+*if (not(hc_tryst_week = hc_week))
+  *set hc_trysts + 1
+*set hc_tryst_week hc_week
 *set ambience_intimacy true
 *if (not(rp_active_scene = "none"))
   *set rp_encounter_rating 0
@@ -1227,6 +1250,8 @@ Hanna folds the linen cloth neatly into her basket and leans her head briefly ag
 
 *label hc_tryst_after
 *set scenery_subplace "marlcross_windmill"
+*gosub hc_eve_now
+*set hc_tryst_eve hc_eve
 *temp hc_rating 0
 *if (not(rp_active_scene = "none"))
   *set hc_rating rp_encounter_rating
@@ -1350,6 +1375,7 @@ Afterward the brass lantern burns low on the bushel measure, and the stone loft 
 *set hc_meal_day 0
 *set hc_trysts 0
 *set hc_tryst_week 0
+*set hc_tryst_eve 0
 *set hc_rp_talk_day 0
 *set hc_rp_menu 0
 *set hc_rp_page 0

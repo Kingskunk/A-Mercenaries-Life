@@ -437,9 +437,10 @@ The last drinker has gone home and the stove is banked down low. Ilyra slides th
   # Follow her upstairs. [~1 hour]
     *set rp_active_scene "none"
     *goto rv_od_tryst
-  # [Roleplay] Follow her upstairs. [~1 hour]
-    *set rp_active_scene "ilyra_fen"
-    *goto rv_od_tryst
+  *if (rp_direct_bed)
+    # [Roleplay] Follow her upstairs. [~1 hour]
+      *set rp_active_scene "ilyra_fen"
+      *goto rv_od_tryst
   # Pass tonight and stay in the common room.
     *goto_scene alderford/redvein/red_lantern rv_lantern_main
 

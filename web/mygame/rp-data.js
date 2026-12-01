@@ -787,20 +787,20 @@
         var p = s.name || "the player";
         var claraWhen = formatHowLongAgo(s.campaign_day, s.tm_ll_done_day);
         var lines = [
-          "Clara Marlow works beside her older brother Marlow at Marlow's General Store in Timbermouth, weighing parcels and keeping the back shelves. Only she and Marlow run the shop (there is no shop boy or other clerk; Marlow minds the front counter and brass scale himself).",
+          "Clara Marlow works beside her older brother Jonas Marlow at Marlow's General Store in Timbermouth, weighing parcels and keeping the back shelves. Only she and Jonas run the shop (there is no shop boy or other clerk; Jonas minds the front counter and brass scale himself).",
           "How Clara and " + p + " first met" + claraWhen + ":"
         ];
         if (truthy(s.tm_ll_exposed_both) || (!truthy(s.tm_ll_told_truth) && !truthy(s.tm_ll_has_loran_fake) && !truthy(s.tm_ll_has_callum_fake))) {
           lines.push("- Before any letters arrived, both Loran (the elf bowyer's hand in Workshops' Lane) and Callum Mercer (the lute singer at The Split Pine) had been drifting into the store three times a week to buy a single candle or wooden peg just to hover around her while she worked.");
           lines.push("- Both men tried to pay " + p + " fifteen copper bits to deliver a forged insult in the other's name: Loran's note (in thick bowyer's wood-marking ink, signed as Callum) claimed he was tired of smelling lamp oil on her sleeves and preferred tavern company; Callum's note (in looped Split Pine slate ink with crossed-out words, signed as Loran) mocked Timbermouth folk as loud mud-boots and called Clara dull as sawdust.");
           lines.push("- Instead of playing their game, " + p + " laid both forged slips side by side on the work counter beside her brass weights and told her the whole story. Clara checked the ink smudges, burst out laughing ('Two grown men sneaking letters behind a stranger's cloak like boys fighting over a wooden hoop!') while Marlow only frowned silently from his scale, and gave " + p + " ten copper bits and a twine-tied parcel of trail rations for shooting straight.");
-          lines.push("- When " + p + " asked to meet her after closing instead, she smiled and invited " + p + " up the side stair behind the store after dark once Marlow bars the front shutters.");
+          lines.push("- When " + p + " asked to meet her after closing instead, she smiled and gave " + p + " a standing invitation: whenever " + p + " is in Timbermouth after dark (or at Hallowday dusk) and she isn't downstairs balancing freight rolls with Jonas, " + p + " can slip up the side stair behind the store for bread, cider, quiet company, and whatever else the night brings behind barred shutters.");
         } else if (truthy(s.tm_ll_has_loran_fake)) {
           lines.push("- " + p + " brought Loran's forged letter straight to the store and told her honestly that Loran wrote it in thick wood-marking ink to smear Callum Mercer (claiming Callum was tired of smelling lamp oil on her sleeves).");
-          lines.push("- Clara shook her head in disgust at Loran and was ready to walk out with Callum after closing, until " + p + " talked her into skipping both suitors and meeting " + p + " up the side stair behind the store after dark once Marlow bars the front shutters.");
+          lines.push("- Clara shook her head in disgust at Loran and was ready to walk out with Callum after closing, until " + p + " talked her into skipping both suitors. She gave " + p + " a standing invitation to slip up the side stair behind the store whenever " + p + " is in town after dark (or at Hallowday dusk) for quiet company, food, and more behind barred shutters.");
         } else {
           lines.push("- " + p + " brought Callum Mercer's forged letter straight to the store and told her honestly that Callum wrote it in looped Split Pine slate ink to smear Loran (mocking Timbermouth folk as loud mud-boots and calling her dull as sawdust).");
-          lines.push("- Clara rolled her eyes at Callum and was ready to walk out with Loran after closing, until " + p + " talked her into skipping both suitors and meeting " + p + " up the side stair behind the store after dark once Marlow bars the front shutters.");
+          lines.push("- Clara rolled her eyes at Callum and was ready to walk out with Loran after closing, until " + p + " talked her into skipping both suitors. She gave " + p + " a standing invitation to slip up the side stair behind the store whenever " + p + " is in town after dark (or at Hallowday dusk) for quiet company, food, and more behind barred shutters.");
         }
         if (truthy(s.tm_claw_foreshadowed)) {
           lines.push("- Clara also quietly showed " + p + " the empty velvet-lined wooden bracket above the high ledger shelf: someone slipped their back storeroom latch two nights before and took only a heavy gilded three-taloned claw bartered by a Longshade trapper (leaving the coin tin and shelves untouched), and Marlow refuses to pay Factor's Hall guards to chase a curio into the woods.");
@@ -1617,7 +1617,7 @@
       id: "clara_talk",
       kind: "talk",
       character: "clara_marlow",
-      sceneScope: "The whole scene happens in Clara's narrow loft above Marlow's General Store beside the shuttered window. When it ends, the player steps back from the window.",
+      sceneScope: "The whole scene happens in Clara's narrow loft above Marlow's General Store beside the shuttered window. When it ends, the player steps back from the window and Clara brushes the crumbs off the sill, so never have her see the player out, walk them down the side stair, or leave the loft during the talk.",
       hospitality: {
         meal: function (s) {
           var m = Number(s.cm_rp_menu) || 0;

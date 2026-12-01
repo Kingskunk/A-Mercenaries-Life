@@ -53,6 +53,8 @@
 * **Plain Word First (Setting Lists Are Reference, Not Vocabulary):** Period and trade word lists elsewhere (`Resources & Quest/QUEST_DESIGN_RULES.md` §4 and §10) say what exists in the world, not which words to write. Use the everyday word (winch, barrel, gate, stone) unless no plain word is accurate, and use any trade term no more than once per scene. Do not reach for a word because it is period-flavored or appears on a list. Words that start to recur across scenes (flume, ledger, tally, sealed, stamped, vellum) go into `RESTRICTED_WORDS` in `tools/lint_vocab_overuse.js` — any use of `tally` / `tallies` / `tallied` must be explicitly justified to the user if no everyday modern word (*count*, *total*, *mark*, *list*, *record*) can replace it. The same applies to the Lorebook (`web/mygame/lorebook-*.js`).
 * **Cut Hyphenated Modifiers & Unnecessary Adjectives:** Don't stack hyphenated compound adjectives or filler modifiers onto nouns (*soot-seasoned skillet*, *iron-strapped planks*, *stone-and-timber cottage*, *mud-splashed riding coat*, *ash-choked grate*, *cloth-wrapped bundle*). Use the plain noun (*the skillet*, *the planks*, *the cottage*, *a muddy coat*, *the cold grate*) and only keep an adjective when it is doing real work the noun alone cannot.
 * **Name Places by What They Are.** A new town's places and its odd objects follow Plain Word First too: "the meeting hall", not "the green"; say what a thing looks like and is used for (a mound of earth that burns wood slowly into charcoal) rather than its trade name. A borrowed or technical word needs a first use that teaches it, and still no more than once per scene.
+* **No Em Dashes in Player-Facing Text.** Prose, dialogue, choice buttons, lorebook entries and quest-log lines never use an em dash (—). Use a comma, a full stop, or rephrase: "Here, two silver marks for your time." `tools/lint_no_em_dash.js` flags them (it runs in `tools/lint_all.js`). Dashes inside these design documents are notes for the writer, not a style to copy.
+* **Money in Prose Matches Money in Code.** Every sum a character names (a wage, a bribe, a debt, a price per cask) must agree with the `currency_add_amount` the page applies and with every other sum in the same quest. 10 copper bits make a silver mark, 10 silver marks a gold crown. Before finishing a quest, list each sum it mentions and check they tell one consistent story: a bribe worth more than the stolen goods, or a reward smaller than the theft it stops, needs a reason on the page.
 * **Responsive Description Over Set Dressing:** A location should answer the player's arrival and recent action. Mention the person calling for help, the cart blocking the road, the guard watching the gate, or the rain soaking the character's sleeve before adding broad city description. When a scene pauses for a choice, end on a concrete opening the player can act on.
 
 ## 5. Natural Dialogue & Distinct NPC Voice
@@ -117,3 +119,12 @@ You step back out onto the slope as the evening settles over the tree rows.
 
 Near the roofed stone well at the bend in the lane, a hound bays sharply up on the dark terraces.
 ```
+
+## 12. Choice Buttons Fit on One Line
+
+A button is measured as the player sees it: tags removed, each `@{...}` counted at its longest option, and the time tag and stat hint included. The designer's ruling (2026-11-25): **109 characters fits on one line, 110 wraps.**
+
+* **Aim for 100, never pass 109.** Over 109 the button breaks onto a second line on the game screen; that is a bug to fix. Between 101 and 109 is allowed but worth trimming.
+* **The hints count.** ` [~15 min]` and a stat hint such as ` [Perception / Sleight of Hand DC 12]` take about 50 characters together, so a button carrying both has about 55 left for its words. Write the action short ("Check the plugs and the floor around the racks.") and let the hint carry the rest.
+* **Cut, don't abbreviate.** Drop the second clause, the adjective, or a detail the page already showed. Never shorten a word to "w/" or similar.
+* **Check it:** `node tools/lint_choice_length.js <file>` (it runs in `tools/lint_all.js`). `WRAPS` lines must be fixed; `long` lines are advisory.

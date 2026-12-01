@@ -451,28 +451,28 @@
     },
 
     {
-      id: "marlow", category: "people", title: "Marlow",
+      id: "marlow", category: "people", title: "Jonas Marlow",
       sub: "Keeper of the general store",
       role: "Storekeeper, Marlow's General Store (Timbermouth)",
-      link: ["Marlow"],
-      tags: ["Timbermouth"], aliases: ["storekeeper", "shopkeeper"],
+      link: ["Jonas Marlow", "Marlow"],
+      tags: ["Timbermouth"], aliases: ["Jonas", "storekeeper", "shopkeeper"],
       unlock: "tm_marlow_seen",
       body: [
-        "A lean, slightly stooped human man in his early forties with straight mousy-brown hair parted on the side, an alert calculating gaze, and a shaved carpenter's pencil tucked behind each ear. In rolled-up shirtsleeves and a canvas apron with ink-stained fingers, he weighs everything on a hanging scale and finishes a reading before he looks up. He sells by the pound, the yard or the pint."
+        "Jonas Marlow is a lean, slightly stooped human man in his early forties with straight mousy-brown hair parted on the side, an alert calculating gaze, and a shaved carpenter's pencil tucked behind each ear. In rolled-up shirtsleeves and a canvas apron with ink-stained fingers, he weighs everything on a hanging scale and finishes a reading before he looks up. He sells by the pound, the yard or the pint."
       ],
       see: ["timbermouth", "clara_marlow"]
     },
 
     {
       id: "clara_marlow", category: "people", title: "Clara Marlow",
-      sub: "Marlow's sister at the general store",
+      sub: "Jonas Marlow's sister at the general store",
       role: "Shop hand, Marlow's General Store (Timbermouth)",
       link: ["Clara Marlow", "Clara"],
       tags: ["Timbermouth"], aliases: ["Clara", "Marlow's sister", "general store"],
       unlock: "met_tm_clara",
       body: function (s) {
         var out = [
-          "Marlow's younger sister, a bright-eyed, practical human woman in her early twenties who sorts stock, weighs parcels, and minds the back shelves at [[timbermouth|Marlow's General Store]]. Chestnut hair pinned up with a wooden peg and ink smudges on her thumb, she sees through town gossip far quicker than most people give her credit for."
+          "Jonas Marlow's younger sister, a bright-eyed, practical human woman in her early twenties who sorts stock, weighs parcels, and minds the back shelves at [[timbermouth|Marlow's General Store]]. Chestnut hair pinned up with a wooden peg and ink smudges on her thumb, she sees through town gossip far quicker than most people give her credit for."
         ];
         if (s.tm_ll_ending === "loran_wins" || s.tm_ll_ending === "loran_honest") {
           out.push("After a tangle of letters between two local suitors, she chose [[loran|Loran]]'s quiet company over [[callum_mercer|Callum Mercer]]'s verses.");
@@ -481,7 +481,7 @@
         } else if (s.tm_ll_ending === "exposed_both") {
           out.push("When you laid both forged letters on the counter, she laughed both suitors out of her mind and sent you off with road provisions for shooting straight.");
         } else if (s.tm_ll_ending === "won_clara") {
-          out.push("After you cut through both suitors' clumsy schemes, she invited you up the side stair behind Marlow's General Store after dark once the front shutters are barred.");
+          out.push("After you cut through both suitors' clumsy schemes, she gave you a standing invitation to slip up the side stair behind Marlow's General Store after dark whenever you're in Timbermouth.");
         } else if (s.tm_ll_ending === "bluff_failed") {
           out.push("She spotted the forged hand on sight and sent you packing from the counter, wanting no part of either suitor's schemes.");
         }

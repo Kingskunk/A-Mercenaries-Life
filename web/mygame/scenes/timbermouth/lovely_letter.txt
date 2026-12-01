@@ -454,7 +454,7 @@ Callum slams fifteen copper bits onto the table, waves Ressa over for a pine ale
   *set met_tm_clara true
   The young woman pauses from tying hemp twine around an oilcloth parcel and pushes a stray chestnut lock behind her ear. There is a smudge of ledger ink on her thumb, and her eyes are bright and observant.
 
-  "Careful by the nail kegs," she says with a quick smile. "I'm Clara Marlow. My brother's the one glaring at the brass scale, so I handle the folks who actually want to talk."
+  "Careful by the nail kegs," she says with a quick smile. "I'm Clara Marlow. My brother Jonas is the one glaring at the brass scale, so I handle the folks who actually want to talk."
 
   "Pleasure, Clara. I'm ${name}."
 *else
@@ -600,7 +600,7 @@ Callum slams fifteen copper bits onto the table, waves Ressa over for a pine ale
 *set tm_ll_exposed_both true
 You lay both folded slips side by side on the shelf beside her brass weights and tell her the whole story from start to finish: Loran's wood-marking ink, Callum's tavern slate quill, and both men trying to use a stranger's cloak to smear the other.
 
-Clara reads Callum's fake, then Loran's fake, holds both up to check the smudges, and bursts into loud, exasperated laughter. "Two grown men sneaking letters behind a stranger's cloak like boys fighting over a wooden hoop!"
+Clara reads Callum's fake, then Loran's fake, holds both up to check the smudges, and bursts into loud, exasperated laughter. "Two grown men sneaking letters behind a stranger's like boys fighting over a wooden hoop!"
 
 Marlow glances over from his brass scale with a flat, silent frown, then goes right back to weighing nails.
 
@@ -644,7 +644,7 @@ Clara reaches under the shelf, counts ten copper bits into your hand, and ties a
     *goto_scene timbermouth/general_store tm_store_front
 
 *label tm_ll_won_clara
-Clara studies you with bright, amused eyes and smiles. "The Split Pine's too loud and full of Callum's drinking friends. Come round to the side stair behind the store after dark once Marlow locks the front, and bring honest company, not a fake letter."
+Clara studies you with bright, amused eyes and smiles. "The Split Pine's too loud and full of Callum's drinking friends. Whenever your road brings you through Timbermouth after dark, slip up the side stair behind the store once Jonas locks the front. There's always bread and cider upstairs, and my loft's quieter than any inn room, provided you bring honest company, not a fake letter."
 *set cm_romance true
 *if (tm_ll_done_day = 0)
   *set tm_ll_done_day campaign_day
@@ -699,11 +699,23 @@ As Clara reaches behind the counter for the parcel twine, her gaze flicks up to 
 *if ((campaign_day modulo 3) = 0)
   *set cm_away_reason "lamp lit downstairs; helping Marlow with freight rolls"
   *return
+*gosub cm_eve_now
+*if (cm_tryst_eve = cm_eve)
+  *set cm_away_reason "loft window dark; Clara is asleep"
+  *return
 *set cm_home true
 *return
 
 *label cm_week_now
 *set cm_week ((((campaign_day - 1) - ((campaign_day - 1) modulo 7)) / 7) + 1)
+*return
+
+*comment cm_eve: the day the current evening began on, so the small hours after midnight still count as that evening.
+*comment cm_tryst_eve holds it for the evening of the last tryst; until the next evening she is asleep and the loft stays shut.
+*label cm_eve_now
+*set cm_eve campaign_day
+*if (clock_hour < 7)
+  *set cm_eve (campaign_day - 1)
 *return
 
 *label cm_door
@@ -743,7 +755,10 @@ As Clara reaches behind the counter for the parcel twine, her gaze flicks up to 
 *set scenery_subplace ""
 [b]◈ CLARA'S SIDE STAIR[/b]
 *line_break
-*if (time_period = "Pre-Dawn")
+*gosub cm_eve_now
+*if ((cm_tryst_eve = cm_eve) and ((time_period = "Night") or (time_period = "Dusk")))
+  The loft window above the side stair has gone dark, and the latch at the top of the stair is drawn. Clara is asleep under the eaves.
+*elseif (time_period = "Pre-Dawn")
   The side door at the top of the stair is barred fast, and the store below lies dark before the morning bell.
 *elseif ((time_period = "Night") or ((time_period = "Dusk") and (day_of_week = "Hallowday")))
   A thin line of lamplight shows under the back storeroom door below, and Marlow's low voice calls out freight weights while Clara answers with numbers from the ledger.
@@ -764,7 +779,15 @@ The narrow loft under the eaves smells of dried apples, clean wool, and beeswax,
 
 *label cm_greeting
 *temp cm_g (cm_visits modulo 3)
-*if (cm_in_mood)
+*gosub cm_week_now
+*if (cm_tryst_week = cm_week)
+  *if (cm_g = 0)
+    Clara lets you in with a slow, knowing smile and tucks a loose strand of chestnut hair behind her ear. "Marlow asked why I was humming over the nail bins all morning. I blamed the cider."
+  *elseif (cm_g = 1)
+    "You again," Clara whispers, grinning as she draws the latch behind you. "Sit by the window and behave. The floorboards are still telling tales from last time."
+  *else
+    Clara is mending a sack seam by the lamp and sets it aside the moment you duck under the eaves. "Come sit. I've been in a good mood all week, and I suspect it's your fault."
+*elseif (cm_in_mood)
   *if (cm_g = 0)
     Clara opens the latch at the first quiet tap and leans in close, her fingers catching the front of your shirt. "Took you long enough to climb those stairs."
   *elseif (cm_g = 1)
@@ -792,7 +815,7 @@ The narrow loft under the eaves smells of dried apples, clean wool, and beeswax,
     # Pull her close on the bed in the eaves. [~1 hour]
       *set rp_active_scene "none"
       *goto cm_tryst
-  *if ((cm_in_mood) and (not(cm_tryst_week = cm_week)))
+  *if ((rp_direct_bed) and ((cm_in_mood) and (not(cm_tryst_week = cm_week))))
     # [Roleplay] Pull her close on the bed in the eaves. [~1 hour]
       *set rp_active_scene "clara_loft"
       *goto cm_tryst
@@ -868,14 +891,14 @@ Clara brushes the crumbs off the sill and tucks her knees up against the draft.
 
 *label cm_tryst
 *set scenery_subplace "timbermouth_clara_loft"
-*gosub cm_week_now
-*if (not(cm_tryst_week = cm_week))
-  *comment replay-ok: cm_tryst_week is stamped right after.
-  *set cm_trysts + 1
-*set cm_tryst_week cm_week
 *set minutes_to_pass 60
 *set time_advance_call_id "cm_tryst"
 *gosub_scene timbermouth/timbermouth tm_walk_time
+*gosub cm_week_now
+*if (not(cm_tryst_week = cm_week))
+  *comment replay-ok: cm_tryst_week is stamped right after time advance so midnight crossings never double-count.
+  *set cm_trysts + 1
+*set cm_tryst_week cm_week
 *set ambience_intimacy true
 *if (not(rp_active_scene = "none"))
   *set rp_encounter_rating 0
@@ -903,6 +926,8 @@ Clara brushes the crumbs off the sill and tucks her knees up against the draft.
 
 *label cm_tryst_after
 *set scenery_subplace "timbermouth_clara_loft"
+*gosub cm_eve_now
+*set cm_tryst_eve cm_eve
 *temp cm_rating 0
 *if (not(rp_active_scene = "none"))
   *set cm_rating rp_encounter_rating
@@ -986,6 +1011,7 @@ Clara straightens her shift and presses a quick kiss to your cheek by the door. 
 *set cm_visit_page 0
 *set cm_trysts 0
 *set cm_tryst_week 0
+*set cm_tryst_eve 0
 *set cm_meal_day 0
 *set cm_rp_talk_day 0
 *set cm_rp_menu 0
