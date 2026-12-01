@@ -131,6 +131,8 @@
     timbermouth_clara_loft: "village_room", // enclosed loft above Marlow's General Store in Timbermouth (muffled village day/night)
     marlcross_cottage: "village",         // Old Bess's southern cottage porch and garden gate
     barolo_market: "village",             // the paved market yard is open air
+    barolo_durnell_yard: "village",       // the open-air wine and freight yard
+    barolo_wine_cellar: "undercroft",     // the underground chalk vault
     barolo_vineyard_roads: "open_road",   // lanes between the vines: grassland by day, night nature after dark
     barolo_village_heads_hall: "langston_hall",   // an indoor government hall, the same soft room tone as Langston Hall
     barolo_red_stave: "tavern",           // the hall: a quiet tavern by day that fills as the day ends
