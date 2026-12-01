@@ -1102,15 +1102,8 @@ She hooks the shutter half open over the nighttime grainfields and nods to a clo
 *gosub hc_week_now
 *set wait_ok_page page_id
 *choice
-  *if (not(hc_meal_day = campaign_day))
-    # Share bread, cheese, and easy talk by the loft shutter. [~30 min]
-      *goto hc_meal
-  *if ((not(hc_meal_day = campaign_day)) and (not(hc_rp_talk_day = campaign_day)))
+  *if (not(hc_rp_talk_day = campaign_day))
     # [Roleplay] Share her supper bundle and talk by the shutter. [~1 hour]
-      *set rp_active_scene "hanna_talk"
-      *goto hc_talk_rp
-  *if ((hc_meal_day = campaign_day) and (not(hc_rp_talk_day = campaign_day)))
-    # [Roleplay] Sit with her at the loft shutter and talk. [~1 hour]
       *set rp_active_scene "hanna_talk"
       *goto hc_talk_rp
   *if ((hc_in_mood) and (not(hc_tryst_week = hc_week)))
@@ -1123,32 +1116,6 @@ She hooks the shutter half open over the nighttime grainfields and nods to a clo
       *goto hc_tryst
   # Slip down the ladder and return to the crossing.
     *goto mc_eb_exit_crossing
-
-*label hc_meal
-*set scenery_subplace "marlcross_windmill"
-*set hc_meal_day campaign_day
-*set tavern_item_cost_copper 0
-*set tavern_item_hp_heal 0
-*set tavern_item_temp_hp 0
-*set tavern_item_type "food"
-*set tavern_item_buff_name ""
-*set tavern_item_buff_desc ""
-*set tavern_item_buff_stat "none"
-*set tavern_item_buff_bonus 0
-*set tavern_item_buff_minutes 0
-*gosub_scene economy buy_tavern_item
-*set minutes_to_pass 30
-*set time_advance_call_id "hc_meal"
-*gosub mc_eb_advance_time
-*temp hc_m (campaign_day modulo 3)
-*if (hc_m = 0)
-  Hanna unwraps a heel of rye bread, a thick wedge of salted farm cheese, and two tart apples pinched from Tamsin's pantry basket. You lean side by side against the grain sacks while she critiques every merchant wagon that rolled past the crossing today.
-*elseif (hc_m = 1)
-  Supper is cold roast pork wrapped in cabbage leaf and a flask of dry apple pressings. Hanna steals the crispest corner of bread when you glance out the shutter, grinning unrepentantly around the mouthful when you catch her.
-*else
-  Hanna has brought two still-warm meat pasties wrapped in clean linen from the Rest's oven. "Tamsin baked four extra by mistake," she says solemnly, though her hazel eyes give the lie away at once.
-
-*goto hc_menu
 
 *label hc_talk_rp
 *set scenery_subplace "marlcross_windmill"
