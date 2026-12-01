@@ -62,7 +62,7 @@ const SETTLEMENTS = {
   // Barolo and Broadmead (2026-11-02, the user): the Contract Board is in the Village Head's Hall, the inn is the Red Stave / the Crooked Halter, and the way out is the road out of the village / the pasture lane.
   barolo: {
     name: "Barolo", start: "barolo", startScene: "Langston/barolo/barolo", hubFile: "Langston/barolo/barolo.txt", hubLabels: ["barolo", "ba_menu", "ba_return"],
-    files: ["Langston/barolo/red_stave.txt", "Langston/barolo/village_heads_hall.txt", "Langston/barolo/market.txt", "Langston/barolo/vineyard_roads.txt"],
+    files: ["Langston/barolo/red_stave.txt", "Langston/barolo/village_heads_hall.txt", "Langston/barolo/market.txt", "Langston/barolo/vineyard_roads.txt", "Langston/barolo/durnell_yard.txt"],
     services: {
       board: { name: "Contract Board", seen: "ba_hall_seen", steps: [S("ba_menu", "ba_hall", "Langston/barolo/barolo.txt"), S("ba_hall_front", "ba_hall_board", "Langston/barolo/village_heads_hall.txt")], done: "You are at the Contract Board." },
       inn: { name: "The Red Stave", seen: "ba_rs_seen", steps: [S("ba_menu", "ba_rs", "Langston/barolo/barolo.txt")], done: "You are at the Red Stave." },

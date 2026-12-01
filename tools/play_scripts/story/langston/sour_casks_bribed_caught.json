@@ -1,0 +1,82 @@
+{
+  "_why": "Minor Illusion separates Giles from the buyer but Margot sees through the lie. Only the bribe is paid.",
+  "scene": "dev_hub",
+  "label": "dev_menu_quests",
+  "preset": "Cadre Battle-Abjurer",
+  "weather": "Clear",
+  "day": "Hearthday",
+  "rand": "high",
+  "followScenes": true,
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "gold": 0,
+    "silver": 0,
+    "copper": 0,
+    "heroic_inspiration": 0,
+    "wizard_cantrip_3": "minor_illusion",
+    "known_minor_illusion": true
+  },
+  "steps": [
+    {
+      "pick": "The Sour Casks (Barolo)"
+    },
+    {
+      "pick": "Press your insignia to the Durnell Yard cellar notice"
+    },
+    {
+      "pick": "Walk out along the broad cart lane"
+    },
+    {
+      "pick": "Draw a cup from a chalked barrel",
+      "rand": "high",
+      "set": {
+        "clock_hour": 18,
+        "clock_minute": 0,
+        "time_period": "Dusk",
+        "clock_time": "18:00"
+      }
+    },
+    {
+      "pick": "Hide behind the yard"
+    },
+    {
+      "pick": "Throw the sound of a watch whistle"
+    },
+    {
+      "pick": "Take the 3 Silver Marks",
+      "rand": "low"
+    },
+    {
+      "absent": "Durnell Yard"
+    }
+  ],
+  "watch": [
+    "scenery_subplace",
+    "clock_time",
+    "ba_sc_ending",
+    "ba_durnell_open",
+    "hall_jobs_gault",
+    "quests_finished"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "ba_sc_ending": "bribed_caught",
+      "ba_sc_stage": 4,
+      "ba_sc_finished": true,
+      "ba_sc_success": false,
+      "ba_durnell_open": false,
+      "ba_durnell_leverage": false,
+      "hall_jobs_gault": 0,
+      "quests_finished": 0,
+      "silver": 3,
+      "copper": 0,
+      "ba_sc_bribe_taken": true
+    },
+    "text": [
+      "Received: 3 Silver Marks",
+      "your brass stays unmarked"
+    ]
+  }
+}

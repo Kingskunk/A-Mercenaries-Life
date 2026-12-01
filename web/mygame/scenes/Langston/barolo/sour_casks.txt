@@ -1,0 +1,772 @@
+*comment ====================================================================================
+*comment THE SOUR CASKS (Barolo intro quest — House Durnell)
+*comment Plan: Resources & Quest/quests/barolo_sour_casks.md
+*comment Triggered from Barolo's Contract Board (port_valen/radiant/notice_board.txt nb_read,
+*comment cr_origin = "nv") under HOUSE AND VILLAGE, gated on a House Gault Insignia page.
+*comment
+*comment Stages (ba_sc_stage):
+*comment   0 = unstarted
+*comment   1 = notice taken; report to Durnell Yard along the broad cart lane
+*comment   2 = cellar inspected; gather optional leads in Barolo or watch after dusk
+*comment   3 = culprit cornered; report back to Margot Durnell
+*comment   4 = resolved (ba_sc_finished = true)
+*comment
+*comment Endings (ba_sc_ending):
+*comment   "turned_in" | "quiet_leverage" | "bribed" | "bribed_caught" | "escaped"
+*comment ====================================================================================
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 1: THE CONTRACT BOARD (Village Head's Hall)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label ba_sc_notice_take
+*set scenery_subplace "barolo_village_heads_hall"
+*set ba_know_durnell true
+*if (ba_sc_stage = 0)
+  *set ba_sc_stage 1
+You press your Contractor's Insignia to the sheet pinned under HOUSE AND VILLAGE. The brass warms against your palm, and thin lines of light settle across its face: spoiled wine casks at Durnell Yard, three silver marks for proof, four if the loss is stopped before shipment, countersigned by Hobart Thring.
+
+The clerk at the sloped desk glances over his spectacles without pausing his pen. "Out past the trough and along the broad cart lane," he says briskly. "Follow the stacked barrels. Show your brass at the gate."
+
+*choice
+  # Walk out along the broad cart lane to Durnell Yard now. [~10 min]
+    *goto ba_sc_yard
+  # Step back to the Village Head's Hall.
+    *goto_scene Langston/barolo/village_heads_hall ba_hall_front
+
+*label ba_sc_notice_need
+*set scenery_subplace "barolo_village_heads_hall"
+You reach for the sheet, and the village head's mark beside the dark blue wax shows House Gault's work. The posting goes to a bearer of a House Gault page. The clerks at Langston Hall's counters open one on your Contractor's Insignia, or sell you the Insignia with the page already on it.
+*page_break Step back from the posting…
+*set cr_origin "nv"
+*goto_scene port_valen/radiant/notice_board nb_read
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 2: DURNELL YARD & THE CELLAR INSPECTION
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label ba_sc_yard
+*set scenery_subplace "barolo_durnell_yard"
+*set ba_durnell_yard_seen true
+*set ba_know_durnell true
+*set minutes_to_pass 10
+*set time_advance_call_id "ba_sc_yard_walk"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+[b]◈ DURNELL YARD[/b]
+*line_break
+The cart lane climbs past the village trough to a walled courtyard. Oak barrels stand in rows beside the freight wagons, and spare wheels lean against a wine barn built into the hill. You smell fresh shavings and mule hay.
+*gosub ba_sc_outdoor_sky
+
+A yard hand checks the House Gault mark on your Contractor's Insignia at the open gate and jerks his thumb toward the wine barn steps.
+
+A woman in her mid-twenties is counting barrels by the loading skids. She has sun-browned skin, sharp hazel eyes and brown hair pinned up with a wooden comb. When she lowers her slate, you see a dusting of chalk on the linen beneath her russet vest.
+
+*set met_margot_durnell true
+*set ba_know_margot true
+"Margot Durnell," she says, wiping chalk dust off her fingers before offering her hand. "You took the card off Hobart's board?"
+
+"I'm ${name}," you say, showing the brass disc. "Your notice said spoiled stock and quiet work."
+
+She steers you out of earshot of the workers rolling casks across the cobbles. "My father is in Langston closing our autumn freight contract with buyers," she says, keeping her voice flat and tight. "He left this pressing and shipment in my hands. The day he signs, four wagons roll out of this gate. Over the last four mornings, we tapped four casks from our best reserve line, and every single one came out sharp as cheap vinegar."
+
+"Wine turns sour sometimes," you say, eyeing the stacked wood. "What makes you think it's someone's doing?"
+
+"Four barrels out of ten, all from the same sealed reserve rack, when the press run beside it is clean as rain?" Margot's jaw tightens, and her gaze flicks briefly up toward the stone manor roofs at the crest of the hill. "This village still calls my father a carter playing vintner. If my first solo shipment lands in Langston tasting like swill, half the hill will laugh us out of the trade. That's why I paid Hobart's fee for an outsider nobody here owns."
+
+She pulls an iron key from her belt, unlocks the low oak door in the hillside, and hands you a lit tallow lantern. "I chalked the first four barrels along the left wall. Go down alone while I keep the hands busy out here. Tell me what you find."
+
+*page_break Go down into the cellar…
+*goto ba_sc_cellar
+
+*label ba_sc_cellar
+*set scenery_subplace "barolo_wine_cellar"
+*gosub_scene dungeon dg_spell_source "speak_with_animals" "Speak with Animals" 15 "ritual"
+*temp sc_can_swa dg_ss_can
+*temp sc_tag_swa dg_ss_tag
+[b]◈ THE DURNELL CELLAR[/b]
+*line_break
+Broad stone steps drop into a cool, vaulted room carved straight into the pale chalk of the hill. Even by lantern light, the sour bite of vinegar cuts clean through the usual rich smell of oak and fermenting grapes.
+
+Ten heavy reserve barrels rest on low timber cradles along the left wall, four of them marked with wide white X's in Margot's chalk. At the far end of the cellar, a stout wooden cart door opens toward the outer vineyard lane, secured from inside by a sliding iron bolt. Near the foot of the stairs, a fat grey barn cat sits curled on a dry stone shelf, watching your lantern with half-shut yellow eyes.
+
+*choice
+  # Draw a cup from a chalked barrel and taste it. [~15 min]@{show_stat_hints  [Nature / Medicine / Investigation DC 12]|}
+    *goto ba_sc_cellar_taste
+  # Check the barrel plugs and the floor. [~15 min]@{show_stat_hints  [Perception / Sleight of Hand DC 12]|}@{has_lockpick_set  [Lockpicks: Adv]|}
+    *goto ba_sc_cellar_plugs
+  *if (sc_can_swa)
+    # Speak with the grey barn cat watching from the stone shelf. [${sc_tag_swa}]
+      *goto ba_sc_cellar_cat
+
+*label ba_sc_cellar_taste
+You pull a wooden tap on the nearest chalked barrel, catch a splash in a tin tasting cup, and hold it under the lantern before sniffing and touching a drop to your tongue.
+*gosub_scene dice_engine roll_skill_check 12 "nature" "" "medicine" "" "investigation" ""
+*if (check_success)
+  *set ba_sc_clue_swap true
+  *set ba_sc_stage 2
+  *set minutes_to_pass 15
+  *set time_advance_call_id "ba_sc_cellar_read"
+  *gosub_scene Langston/barolo/barolo ba_walk_time
+  You spit the sour mouthful into the floor drain and tilt the cup toward the flame. Wine gone bad on its own turns cloudy and bitter, and a splash of vinegar starter takes weeks to eat through a whole barrel. This liquid is pale, thin, and watered down.
+
+  You knock your knuckles across the oak staves and check the other three chalked casks. Every one of them was drained of Durnell's prime reserve wine and topped up again with cheap, watered vinegar so the barrels would still feel heavy and sound full until someone opened the tap. This isn't spite from a rival estate. Someone is stealing the good wine out from under Margot's nose.
+*else
+  *set ba_sc_stage 2
+  *set minutes_to_pass 30
+  *set time_advance_call_id "ba_sc_cellar_read"
+  *gosub_scene Langston/barolo/barolo ba_walk_time
+  The sharp vinegar stench stings your nose and coats your tongue before you can sort out the finer notes. You test all four chalked barrels and waste half an hour comparing dregs from the bottom tap. It is plain enough the souring didn't come from rotten oak or bad grapes, though whether someone poisoned the rack out of spite or swapped the wine out escapes you.
+*goto ba_sc_cellar_done
+
+*label ba_sc_cellar_plugs
+*if (has_lockpick_set)
+  *set advantage true
+*set check_task_type "repair"
+You hold the tallow lantern low along the top curves of the four chalked barrels, checking the wooden plugs and the damp stone beneath the cradles.
+*gosub_scene dice_engine roll_skill_check 12 "perception" "" "sleight_of_hand" "" "" ""
+*set check_task_type "none"
+*if (check_success)
+  *set ba_sc_clue_inside true
+  *set ba_sc_stage 2
+  *set minutes_to_pass 15
+  *set time_advance_call_id "ba_sc_cellar_read"
+  *gosub_scene Langston/barolo/barolo ba_walk_time
+  All four chalked barrels show tiny pry scars around their top wooden plugs, smeared over clumsily with pale fresh beeswax to look untouched. Lowering the lantern to the flags, you spot two faint dark rings where wet wine casks were set down on the stone, leading straight to the back cart door.
+
+  The heavy iron bolt on that door has no scratch on its outer crack, only fresh grey road chalk smudged across the inner handle. Nobody broke into Durnell's cellar from outside. Someone who already works down here unbolted the back door from within after dark.
+*else
+  *set ba_sc_stage 2
+  *set minutes_to_pass 30
+  *set time_advance_call_id "ba_sc_cellar_read"
+  *gosub_scene Langston/barolo/barolo ba_walk_time
+  You run your fingers over the soft wax on the wooden plugs, accidentally smudging one seal before spotting faint pry marks on the oak beneath. Near the back cart door the flagstones look scuffed, though thirty minutes of crouched searching turns up nothing clear enough to prove who got through it or how.
+*goto ba_sc_cellar_done
+
+*label ba_sc_cellar_cat
+*gosub_scene dungeon dg_spell_source "speak_with_animals" "Speak with Animals" 15 "ritual"
+*gosub_scene dungeon dg_spell_cast "speak_with_animals"
+*set ba_sc_clue_cat true
+*set ba_sc_clue_inside true
+*set ba_sc_clue_swap true
+*set ba_sc_stage 2
+*if (dg_ss_cost = "ritual")
+  *set minutes_to_pass 25
+*else
+  *set minutes_to_pass 15
+*set time_advance_call_id "ba_sc_cellar_read"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+You set the tallow lantern on a barrel head and crouch level with the grey barn cat on the wall shelf.
+*if (dg_ss_cost = "scroll")
+  Unrolling your scroll, you murmur its lines until the paper turns to dry ash and the cat's low purr sharpens into plain words.
+*elseif (dg_ss_cost = "ritual")
+  You take a quiet seat on an overturned crate and murmur the long chant until the cat's slow blink and rumbling purr resolve into speech.
+*elseif (dg_ss_cost = "slot")
+  You speak the quiet words of the spell, and the cat's ears swivel sharply toward your voice.
+*elseif (dg_ss_cost = "active")
+  The spell is still on you, and the cat's lazy rumble resolves cleanly into speech.
+*else
+  You let the old knack loose under your breath, and the cat's ears prick toward you.
+
+"You sleep down here after dark," you say softly. "Who's been opening those barrels?"
+
+The cat yawns, showing small white teeth. "The loud boots who drops fish heads by the stairs," it answers in a flat, unhurried purr. "Opened the big back door when the lamps were out. Let in a tall dry man who smelled of pine pitch and cart grease. They drained the sweet dark water into two little barrels, rolled them out into the cold, and poured sharp stinking water back in. Ruined my nap."
+
+You scratch once under its chin, and the cat closes its yellow eyes again. An inside hand, a cart buyer, and a swap.
+*goto ba_sc_cellar_done
+
+*label ba_sc_cellar_done
+*page_break Take your findings up to Margot…
+*set scenery_subplace "barolo_durnell_yard"
+You climb the steps to the yard and hand Margot her lantern in the doorway.
+
+*if ((ba_sc_clue_swap) and (ba_sc_clue_inside))
+  "It isn't rival sabotage," you tell her quietly. "Someone inside your own yard is unbolting the back cellar door after dark, draining your reserve into smaller casks, and refilling the barrels with watered vinegar so nobody notices the missing weight."
+*elseif (ba_sc_clue_swap)
+  "This isn't spoiled wine or vinegar starter," you tell her quietly. "Someone drained your reserve out and topped the barrels up with cheap watered vinegar so they'd still feel full."
+*elseif (ba_sc_clue_inside)
+  "Nobody broke in from outside," you tell her quietly. "The plugs were pried and re-waxed, and someone unbolted your back cellar door from the inside after dark."
+*else
+  "Someone tampered with those four barrels recently," you tell her quietly. "It wasn't bad wood or natural souring. Whoever did it will probably try for the other six before your wagons roll."
+
+Margot closes her fingers around the key. "Six reserve barrels left, and my father could send for the wagons any day. If I question every hand now, whoever did it will know to run. Odalie hears the carters talk, and the market sells vinegar by the jug. You could also look for tracks behind the cellar. If you want to go straight to catching them, watch the back door at dusk."
+
+*if ((time_period = "Dusk") or (time_period = "Night"))
+  *choice
+    # Hide behind the yard and watch the cellar door now. [~45 min]
+      *goto ba_sc_night
+    # Head out into Barolo to follow more leads.
+      *goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+*page_break Head out into Barolo to follow leads…
+*goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 3: OPTIONAL INVESTIGATION LEADS (While ba_sc_stage = 2)
+*comment Each lead is one-time and additive. Returning sends player back to that place.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label ba_sc_lead_odalie_scene
+*set scenery_subplace "barolo_red_stave"
+*set ba_sc_tried_odalie true
+You lean close over the oak counter while the tables around you talk over their cups.
+*if (ba_sc_clue_swap)
+  *set advantage true
+  "I'm looking into a cellar theft for House Durnell," you say, keeping your voice below the rattle of plates. "Someone's been draining good barrels and topping them up with cheap vinegar. Have you seen a Durnell worker spending sudden coin, or an outside carter nosing around your yard after dark?"
+*else
+  "I'm looking into spoiled barrels over at Durnell Yard," you say, leaning in. "You hear half the village from behind this bar. Has anyone from that yard been acting strange or spending more than their wage?"
+
+*gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "insight" "" "" ""
+*set minutes_to_pass 15
+*set time_advance_call_id "ba_sc_lead_odalie"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+*if (check_success)
+  *set ba_sc_lead_giles true
+  Odalie wipes the inside of a tall glass without looking up, weighing your words. At last she sets the cloth down and leans an inch closer across the oak rim.
+
+  "I pour for all three houses, so you didn't hear this from me," she murmurs. "Durnell's cellar hand, Giles Stroud, dropped better than three silver marks at my night dice table over the last two weeks. Three nights ago he walked in sweating, paid every copper off in bright coin, and hasn't thrown a die since. Same week, a lean wine-buyer off the Langston road started parking an empty two-cask cart behind my stable wall after dusk."
+
+  You nod once in thanks and leave the counter.
+*else
+  Odalie sets her glass down with a firm click and folds her arms. "I pour for all three houses, love, and I don't trade workers' names across my counter," she says evenly. "If Margot Durnell has cellar trouble, she'll have to watch her own doors."
+
+  She turns away to draw a measure from the barrel row, leaving the subject shut.
+
+*goto_scene Langston/barolo/red_stave ba_rs_hall
+
+*label ba_sc_lead_market_scene
+*set scenery_subplace "barolo_market"
+*set shop_open ""
+*temp sc_mk_can_pay ((((gold * 100) + (silver * 10)) + copper) >= 3)
+Near the iron scale, two rows of trestle tables trade blank oak plugs, clay jugs of sharp table vinegar, and beeswax cakes. A cooper's runner in a sawdust-dusted apron leans against a stack of empty casks watching the yard.
+
+*choice
+  # Ask the vinegar and plug sellers who has been buying. [~15 min]@{show_stat_hints  [Investigation / Persuasion DC 12]|}
+    *set ba_sc_tried_market true
+    "Looking for someone who bought cheap table vinegar and fresh barrel plugs this week," you tell the stall hand beside the scale. "Odd pairing for a vineyard village. Anyone stand out?"
+    *gosub_scene dice_engine roll_skill_check 12 "investigation" "" "persuasion" "" "" ""
+    *if (check_success)
+      *set ba_sc_lead_buyer true
+      *set minutes_to_pass 15
+      *set time_advance_call_id "ba_sc_lead_market"
+      *gosub_scene Langston/barolo/barolo ba_walk_time
+      The stall hand taps his chin, then grins knowingly. "Aye, two mornings ago. Thick-shouldered man wearing a Durnell yard apron bought two clay jugs of our sourest press-vinegar and four blank oak plugs, paid in copper and hurried off before the clerk looked up. Funny thing, a Langston road-buyer asked me the same afternoon where the broad vineyard lane runs past Durnell's back wall."
+
+      You thank him and step clear of the scale platform.
+    *else
+      *set minutes_to_pass 30
+      *set time_advance_call_id "ba_sc_lead_market"
+      *gosub_scene Langston/barolo/barolo ba_walk_time
+      The stall holders shrug and keep calling prices over your shoulder. Half an hour of polite questioning around the tables brings nothing more than complaints about the Langston road toll and a busy crowd moving past.
+    *goto_scene Langston/barolo/market ba_market_ground
+  *if (sc_mk_can_pay)
+    # [3 Copper Bits] Slip coin to the cooper's runner for a straight answer. [~15 min]
+      *set ba_sc_tried_market true
+      *set ba_sc_lead_buyer true
+      *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+        *set currency_add_amount (0 - 3)
+        *gosub_scene economy currency_add
+        *set currency_txn_locked true
+        *set locked_currency_txn_page_id page_id
+      *set minutes_to_pass 15
+      *set time_advance_call_id "ba_sc_lead_market"
+      *gosub_scene Langston/barolo/barolo ba_walk_time
+      You press three copper bits into the runner's palm beside the cask stack. "Who bought cheap sour vinegar and blank oak plugs here this week?"
+
+      He pockets the coppers smoothly and lowers his voice. "Thick-shouldered fellow in a Durnell yard apron took two jugs of sour press-vinegar and four plugs two mornings ago. And last evening I saw a Langston wine-buyer's cart pulled off the broad vineyard lane past dusk, waiting with its lantern shuttered."
+
+      [b][💰 Paid: 3 Copper Bits][/b]
+
+      *goto_scene Langston/barolo/market ba_market_ground
+  # Leave the stalls for now.
+    *goto_scene Langston/barolo/market ba_market_ground
+
+*label ba_sc_lead_lane_scene
+*set scenery_subplace "barolo_vineyard_roads"
+*set ba_sc_tried_lane true
+Behind Durnell Yard's hillside wall, the back cellar door opens onto a narrow grassy verge beside the broad rutted vineyard lane.
+*if ((ba_sc_clue_inside) and (not(ba_sc_clue_cat)))
+  *set advantage true
+  Remembering the pale chalk dust on the inside bolt, you crouch right below the low wooden threshold and follow the crisp narrow track of an iron-shod handcart wheel.
+*elseif (ba_sc_clue_cat)
+  *set advantage true
+  The cat placed the carter at the back door. You start at the threshold and pick out the narrow mark of an iron-shod handcart wheel.
+*else
+  You walk slowly along the grassy verge behind the cellar door, scanning the packed earth for fresh wheel marks breaking off from the regular harvest ruts.
+
+*gosub_scene dice_engine roll_skill_check 12 "survival" "" "perception" "" "" ""
+*if (check_success)
+  *set ba_sc_clue_handoff true
+  *set minutes_to_pass 15
+  *set time_advance_call_id "ba_sc_lead_lane"
+  *gosub_scene Langston/barolo/barolo ba_walk_time
+  Fifty paces down the broad lane, the narrow handcart tracks cut sharply behind a low drystone wall to an old stone tool hut tucked among the vines. Two dark wine spots stain the dirt outside the hut's doorway, beside wider mule-cart ruts backed cleanly in off the lane.
+
+  This is where the swap happens, far enough from the cellar that nobody can tip Margot's remaining barrels if trouble breaks out.
+*else
+  *set minutes_to_pass 30
+  *set time_advance_call_id "ba_sc_lead_lane"
+  *gosub_scene Langston/barolo/barolo ba_walk_time
+  Dozens of harvest wagons have churned the broad lane into overlapping ruts from end to end. Half an hour of searching shows no clear side track, so you will have to watch Durnell's cellar door yourself once night settles.
+
+*goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 4: THE NIGHT HANDOFF (Approach & Confrontation)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label ba_sc_night
+*set scenery_subplace "barolo_vineyard_roads"
+*set minutes_to_pass 45
+*set time_advance_call_id "ba_sc_night_watch"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*temp sc_can_mi dg_ss_can
+*temp sc_tag_mi dg_ss_tag
+*gosub_scene dungeon dg_spell_source "mage_hand" "Mage Hand" 0 "cantrip"
+*temp sc_can_mh dg_ss_can
+*temp sc_tag_mh dg_ss_tag
+*if (ba_sc_clue_handoff)
+  [b]◈ THE TOOL HUT[/b]
+  *line_break
+  You settle low behind the stone wall beside the tool hut fifty paces down the broad lane.
+*else
+  [b]◈ THE BROAD LANE[/b]
+  *line_break
+  You settle low in the shadow of the vineyard hedge across from Durnell's rear cellar door.
+*gosub ba_sc_outdoor_sky
+
+Three quarters of an hour crawl by before the soft crunch of wheels breaks the quiet. A broad-shouldered man in a stained wool cap and heavy canvas apron pushes a wooden handcart out through the yard's rear door, straining under two unmarked small casks of wine. Wedged between the casks sit a clay jug of sharp vinegar and four fresh wooden plugs.
+
+At the tail of a mule cart stands a lean man in a clean travel coat. A thick-necked guard rests an iron-banded club on his shoulder.
+
+"Took you long enough, Giles," the buyer murmurs, taking a purse from his sleeve. "Three marks for the pair, same as last time. Then get that jug back inside before Margot checks the bolt."
+
+*set met_giles_stroud true
+*if (ba_sc_lead_giles)
+  So this is Giles Stroud, the cellar hand Odalie told you about.
+*else
+  "Keep your voice down," the cellar hand mutters. "If Margot catches me out here, I'll have nothing left to pay you with."
+
+Their hands are busy between the handcart and the coin pouch, and the shuttered lantern leaves the vineyard edge in deep shadow.
+
+*choice
+  # Creep up and catch them with coin and casks in hand.@{show_stat_hints  [Stealth DC 12]|}
+    *goto ba_sc_night_stealth
+  *if (sc_can_mi)
+    # Throw the sound of a watch whistle and running boots up the lane. [${sc_tag_mi}]
+      *goto ba_sc_night_mi
+  *if (sc_can_mh)
+    # Snap the lantern shutter closed and pull the handcart's chock loose. [${sc_tag_mh}]
+      *goto ba_sc_night_mh
+  # Step into the lantern light and face them down.@{show_stat_hints  [Intimidation / Persuasion DC 13]|}
+    *goto ba_sc_night_confront
+  # Rush straight in while their hands are full of casks. [Combat]
+    *goto ba_sc_night_rush
+
+*label ba_sc_night_stealth
+*if ((ba_sc_clue_handoff) or (ba_sc_clue_inside))
+  *set advantage true
+Keeping low along the stone wall where the lantern throws its darkest shadow, you edge silently forward until you are two paces from the handcart.
+*gosub_scene dice_engine roll_skill_check 12 "stealth" "" "" "" "" ""
+*if (check_success)
+  *set ba_sc_buyer_present true
+  You step straight into the yellow lantern spill just as the Langston buyer counts silver into Giles Stroud's open palm. Giles freezes with his mouth open, the vinegar jug clinking softly against his shin, and the hired guard jerks half a step back before his club even clears his shoulder.
+
+  "Hands where I can see them," you say evenly. "Nobody moves a barrel."
+
+  The buyer's eyes dart from your steady stance to the open cart and the bright coins still sitting in Giles's palm. Nobody reaches for steel.
+  *goto ba_sc_decide
+*else
+  *set ba_sc_cask_broken true
+  *set ba_sc_buyer_present false
+  Loose chalk gravel grinds sharp under your ${feet_prose} three paces short of the cart.
+
+  "Someone's on us! Dump it!" the buyer snaps.
+
+  Giles lurches in panic, tipping the handcart hard sideways. One of the reserve casks rolls straight off the wood and cracks open against the stone wall, spilling dark red wine across the dirt. While the buyer whips his mule down the lane in the dark, his hired guard steps across the smashed barrel with his heavy club raised, and Giles snatches an oak barrel mallet off the cart!
+  *set combat_enemy_advantage false
+  *page_break Defend yourself in the lane…
+  *goto ba_sc_fight
+
+*label ba_sc_night_mi
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*gosub_scene dungeon dg_spell_cast "minor_illusion"
+*set ba_sc_buyer_present false
+You flick two fingers toward the bend in the broad lane. Instantly a shrill yard whistle pierces the night, followed by the heavy crunch of boots jogging down the gravel and an angry shout: "Down by the wall! Bring lanterns!"
+
+"Curse you, Stroud, you led them straight here!" the Langston buyer hisses. He grabs his mule's bridle, snaps the whip across its flank, and rattles off down the road with his hired guard sprinting at the tailgate.
+
+Giles drops the vinegar jug in sheer terror and tries to duck behind the handcart, only to run straight into you stepping cleanly out of the shadow beside both intact reserve casks.
+*goto ba_sc_decide
+
+*label ba_sc_night_mh
+*gosub_scene dungeon dg_spell_source "mage_hand" "Mage Hand" 0 "cantrip"
+*gosub_scene dungeon dg_spell_cast "mage_hand"
+*set ba_sc_buyer_present false
+You shape an unseen hand across the yard gap. In one smooth jerk it snaps the lantern shutter shut into pitch blackness and kicks the wooden wedge out from under the handcart wheel.
+
+The loaded cart rolls straight into the hired guard's shins with a loud crack, pitching him cursing into the ditch. Thinking an ambush has sprung out of the dark, the Langston buyer hauls his mule round and whips it fast down the lane, his limping guard scrambling onto the back board behind him.
+
+When you open the lantern shutter again, both reserve casks sit upright against the wall, and Giles Stroud stands blinking and trapped beside his vinegar jug.
+*goto ba_sc_decide
+
+*label ba_sc_night_confront
+*temp sc_confront_adv false
+*temp sc_thaum false
+*if ((ba_sc_lead_giles) and (ba_sc_lead_buyer))
+  *set sc_confront_adv true
+  *set advantage true
+*else
+  *gosub_scene dice_engine boon_preview "thaumaturgy"
+  *set sc_thaum boon_will_apply
+You step squarely into the pale lantern light, calm and unhurried, blocking the mule cart's turn onto the broad lane.
+*if (sc_thaum)
+  Your voice rolls across the walls and the mule lays its ears flat. "Leave the casks where they sit! Margot Durnell can bring the vinegar, the wine and this cart before Hobart Thring first thing in the morning."
+*elseif (sc_confront_adv)
+  "Evening, Giles. Odalie remembers you paying off your dice debts, and the market runner remembers those jugs of vinegar." You look at the buyer. "Margot sent me for the wine. Leave it, or you can explain the whole cartload to Hobart Thring in the morning."
+*else
+  "Hands off those barrels," you tell them evenly. "House Durnell hired me to stop the skimming, and that vinegar jug at your feet is all the proof Hobart Thring needs."
+
+*gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "persuasion" "" "" ""
+*if (check_success)
+  *set ba_sc_buyer_present false
+  The buyer looks down at the casks and then at Giles. He pockets the purse, clicks to his mule, and guides the empty cart past you. The guard walks stiffly beside the wheel.
+
+  Left alone in the lantern light beside both intact reserve casks, Giles Stroud's shoulders slump and he lets go of the handcart handles.
+  *goto ba_sc_decide
+*else
+  *set ba_sc_buyer_present false
+  The Langston buyer narrows his eyes and measures you in the thin yellow light. "One hired walker in the dark isn't taking two casks of Barolo reserve off my cart," he snaps. He jerks his chin at his hired guard, who hefts his iron-banded club, while Giles grabs a heavy oak barrel mallet off the handcart to cover his own skin!
+  *set combat_enemy_advantage true
+  *page_break Defend yourself in the lane…
+  *goto ba_sc_fight
+
+*label ba_sc_night_rush
+*set ba_sc_buyer_present false
+You close the gap fast while their arms are wrapped around the oak casks. The Langston buyer yells a curse and dives for his mule's reins, leaving his hired guard scrambling to raise his heavy club as Giles snatches an oak mallet off the handcart!
+*set combat_enemy_advantage false
+*page_break Meet them in the lane…
+*goto ba_sc_fight
+
+*label ba_sc_fight
+*set scenery_combat_place "barolo_vineyard_roads"
+*set combat_player_can_die false
+*set combat_is_nonlethal false
+*set combat_nonlethal_slot 2
+*set combat_open_sky true
+*comment Giles must remain available after a victory for the player's choice of settlement.
+*set combat_no_morale true
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_type "cover"
+*set combat_terrain1_position 0
+*set combat_terrain2_type "difficult_terrain"
+*set combat_terrain2_position 1
+*set combat_lib_1 "maceman"
+*set combat_enemy_name_override "Hired Guard"
+*set combat_enemy_epithet_override "the hired guard"
+*set combat_enemy_hp_override 12
+*set combat_enemy_ac_override 12
+*set combat_enemy_atk_override 3
+*set combat_enemy_range 1
+*set combat_lib_2 "maceman"
+*set combat_enemy2_name_override "Giles Stroud"
+*set combat_enemy2_epithet_override "Giles Stroud"
+*set combat_enemy2_hp_override 9
+*set combat_enemy2_ac_override 11
+*set combat_enemy2_atk_override 2
+*set combat_enemy2_range 2
+*gosub_scene combat fight_library
+*set scenery_combat_place ""
+*set scenery_subplace "barolo_vineyard_roads"
+*if (combat_outcome = "victory")
+  The hired guard is out of the fight, and the Langston buyer whips his mule out of sight.
+
+  Beside the handcart, Giles Stroud drops his oak mallet and sinks onto one knee, clutching his bruised ribs and gasping for breath beside the clay vinegar jug.
+  *goto ba_sc_decide
+*else
+  *if (hp_current < 1)
+    *set hp_current 1
+  *if (combat_outcome = "fled")
+    You break away through the vines. By the time you can see the road again, the mule cart is gathering speed and Giles has vanished among the rows.
+  *else
+    A blow across the ribs drives you into the hedge. By the time you push yourself upright, the mule cart is gathering speed and Giles has vanished among the rows.
+  *if (ba_sc_cask_broken)
+    The buyer took the remaining cask. The other has emptied into the ditch.
+  *else
+    Both reserve casks are aboard.
+  *set ba_sc_ending "escaped"
+  *set ba_sc_stage 3
+  *page_break Walk back to Durnell Yard…
+  *goto ba_sc_resolve_escaped
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 4B: CORNERING GILES — THE DECISION
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label ba_sc_decide
+
+Giles Stroud stares down at the clay vinegar jug between his boots, his face grey in the lantern light.
+
+"I didn't mean to ruin the house," he bursts out, voice shaking. "I got in deep at Odalie's dice table, owed three marks and more to carters who don't wait. That Langston broker found me at the Stave and offered a mark and a half a cask to siphon off the reserve and top the big barrels up with sour vinegar. Swore nobody'd taste it till the wagons were miles down the road."
+
+*if (ba_sc_buyer_present)
+  Beside him, the Langston buyer doesn't waste breath begging. He shifts his heavy leather purse onto his palm so the silver inside clinks. "Listen to sense," the buyer says smoothly. "Three silver marks in your hand right now, what I'd have paid him for the pair. Walk back to Margot Durnell, tell her the oak staves were old and soured on their own, and everybody goes home rich and quiet."
+*else
+  Giles fumbles inside his stained canvas apron and holds out the buyer's heavy leather purse, his hands trembling. "He dropped his purse when he ran. Three silver marks, the price of the pair. Take it, please. Tell Margot the barrels were bad secondhand oak. I swear on my mother I'll never touch another cask."
+
+*choice
+  # March Giles and the recovered @{(ba_sc_cask_broken) cask|casks} straight back to Margot Durnell.
+    "Pick up the handles, Giles. You're taking the wine back and telling Margot what happened."
+
+    *if (ba_sc_buyer_present)
+      The buyer puts his purse away and backs toward his mule. You let him and his guard go while you watch Giles turn the handcart uphill.
+    *else
+      Giles hangs his head and turns the handcart uphill without another word.
+    *set ba_sc_ending "turned_in"
+    *set ba_sc_stage 3
+    *page_break Return to Durnell Yard…
+    *goto ba_sc_resolve
+  *if ((ba_sc_lead_buyer) or (ba_sc_buyer_present))
+    # Make Giles confess privately to Margot and name the Langston broker instead.
+      "I'm not dragging House Durnell's name through a public theft trial so the rest of the hill can laugh," you say quietly. "Walk back with me, give Margot the Langston broker's name, cart marks, and buyers, and let her blackball him across the Vale. That buys you a chance to work off your debt instead of seeing a Langston rope."
+
+      Giles blinks up at you, relief breaking through his panic. "I know his name, his yard in Langston, every tavern he deals from. I'll write it all down for Margot tonight."
+      *if (ba_sc_buyer_present)
+        Seeing the game dead, the Langston buyer curses under his breath, leaves the casks on the ground, and slips away toward the main road with his guard before Margot's hands can hear.
+      *set ba_sc_ending "quiet_leverage"
+      *set ba_sc_stage 3
+      *page_break Return to Durnell Yard…
+      *goto ba_sc_resolve
+  # Take the 3 Silver Marks and tell Margot the barrels were bad oak.
+    *if (not(ba_sc_bribe_taken))
+      *set ba_sc_bribe_taken true
+      *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+        *set currency_add_amount 30
+        *gosub_scene economy currency_add
+        *set currency_txn_locked true
+        *set locked_currency_txn_page_id page_id
+    You weigh the heavy silver purse in your palm and tuck it cleanly out of sight. "Clear out before sunrise, and don't leave a vinegar jug sitting in the lane for Margot to trip over."
+
+    *if (ba_sc_buyer_present)
+      The Langston buyer gives a dry, approving nod, helps Giles heave the unmarked casks onto the mule cart, and rolls quietly away into the night.
+    *else
+      Giles nods frantically, rolls the handcart out of sight behind the hedge, and vanishes down the slope toward the main road.
+
+    [b][💰 Received: 3 Silver Marks][/b]
+
+    *set ba_sc_stage 3
+    *page_break Walk back to Durnell Yard…
+    *goto ba_sc_resolve_bribe
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 5: RECKONING AT DURNELL YARD
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label ba_sc_resolve
+*set scenery_subplace "barolo_durnell_yard"
+*set ba_sc_stage 4
+*set ba_sc_finished true
+*temp sc_pay 40
+*if ((ba_sc_ending = "quiet_leverage") or (ba_sc_cask_broken))
+  *set sc_pay 30
+*if (not(ba_sc_reward_claimed))
+  *set ba_sc_reward_claimed true
+  *set ba_sc_success true
+  *set ba_durnell_open true
+  *if (ba_sc_ending = "quiet_leverage")
+    *set ba_durnell_leverage true
+    *gosub_scene dice_engine heroic_award "ba_sc_leverage"
+  *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+    *set currency_add_amount sc_pay
+    *gosub_scene economy currency_add
+    *set currency_txn_locked true
+    *set locked_currency_txn_page_id page_id
+  *if (has_hall_insignia)
+    *script window.Insignia.credit(stats, "gault");
+  *gosub_scene character_progression refresh_level_up_progress
+*set minutes_to_pass 20
+*set time_advance_call_id "ba_sc_resolve_clean"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+[b]◈ DURNELL YARD[/b]
+*line_break
+A single lamp burns inside the stone barn doorway, where Margot Durnell waits beside the empty loading bay with her arms folded against the night air. She straightens sharply as you bring Giles Stroud and the handcart into the yellow light.
+
+*if (ba_sc_ending = "turned_in")
+  Giles hangs his head while you lay out the whole story: the dice losses at the Red Stave, the Langston buyer's deal, the siphoned reserve wine, and the clay jug of sour vinegar used to hide the weight.
+
+  Margot's anger drains into stunned quiet as she looks at her own barrelman. "I half expected Lady Maelin's hand," she says slowly. "And all along it was my own cellar key and a pair of bone dice."
+
+  She signals two waking yard hands to take charge of Giles until morning. "Hobart Thring's clerk can enter the spoiled casks on the village roll at first light. Giles will work every copper of that wine off hauling staves instead of swinging in Langston."
+
+  *if (ba_sc_cask_broken)
+    Margot looks at the single barrel on the handcart. "Three marks, as posted for proof. If the other cask had made it home, I'd owe you four." She counts out the silver. "At least I know who to take off the cellar keys."
+  *else
+    She counts four silver marks cleanly into your palm. "Four silver marks, as posted on the board, ${name}. You saved my whole autumn shipment."
+
+  "Glad the rest of the rack is safe," you tell her.
+
+  "The gate hands will know your face from tomorrow on," Margot says firmly. "Stop by Durnell Yard whenever you're in Barolo. When my father gets back from Langston, House Durnell won't forget who shot straight with us."
+*else
+  You step inside the stone doorway with Giles and explain the quiet offer: instead of handing the rest of the hill a public cellar scandal, Giles is ready to give up the Langston wine-broker's full name, yard, and routes so House Durnell can warn every estate on the hill and blackball him at Langston's market.
+
+  Margot studies Giles's pale face, then turns to you with a sharp, approving light in her eyes. "You think like a landowner, ${name}, not a hired sword. If I drag Giles before the public benches, the Veyres laugh all winter. If I carry that Langston broker's name up to Lady Maelin and Mistress Tressa before his carts hit the road, both houses owe Durnell a nod."
+
+  She sets a blank sheet and ink beside the lantern for Giles to write every name down, then counts three silver marks into your palm. "Three marks for keeping the loss quiet and putting real leverage in my hands. Come by Durnell Yard whenever your road brings you through Barolo. When Cellan returns from Langston, I'll have bigger work that needs someone discreet."
+
+*if (sc_pay = 40)
+  [b][💰 Received: 4 Silver Marks][/b]
+*else
+  [b][💰 Received: 3 Silver Marks][/b]
+*if (has_hall_insignia)
+  *line_break
+  [b][🏷️ Insignia: House Gault page, ${hall_jobs_gault} @{(hall_jobs_gault = 1) job|jobs} finished][/b]
+
+*page_break Walk back to the Vineyard Roads…
+*goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+
+*label ba_sc_resolve_bribe
+*set scenery_subplace "barolo_durnell_yard"
+*if (not(ba_sc_clue_inside))
+  *set advantage true
+[b]◈ DURNELL YARD[/b]
+*line_break
+A single lamp burns inside the stone barn doorway, where Margot Durnell waits with her arms folded against the cool night air. She steps out as you walk through the gate empty-handed.
+
+"Well?" she asks sharply. "Did anyone show at the back door?"
+
+"Nobody came near it," you lie smoothly. "I went over the spoiled barrels again. There's no saboteur, just four cheap secondhand oak barrels that weren't washed clean before pressing. The vinegar taste came straight out of the old wood."
+
+*gosub_scene dice_engine roll_skill_check 12 "deception" "" "" "" "" ""
+*if (check_success)
+  *comment Deliberate: Margot believes the lie and signs the job closed, so it counts as a finished job (level-up pool, Insignia).
+  *set ba_sc_ending "bribed"
+  *set ba_sc_stage 4
+  *set ba_sc_finished true
+  *if (not(ba_sc_reward_claimed))
+    *set ba_sc_reward_claimed true
+    *set ba_sc_success true
+    *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+      *set currency_add_amount 20
+      *gosub_scene economy currency_add
+      *set currency_txn_locked true
+      *set locked_currency_txn_page_id page_id
+    *if (has_hall_insignia)
+      *script window.Insignia.credit(stats, "gault");
+    *gosub_scene character_progression refresh_level_up_progress
+  *set minutes_to_pass 20
+  *set time_advance_call_id "ba_sc_resolve_bribe_ok"
+  *gosub_scene Langston/barolo/barolo ba_walk_time
+  Margot frowns, chewing the inside of her cheek as she weighs that against the pile of bought barrels stacked by the barn wall. At last she lets out a tired breath.
+
+  "My father bought a cheap lot of used barrels last spring to save coin," she mutters. "Better bad oak than a knife in the back, I suppose. Here, two silver marks for your time and a quiet answer, and I'll sign your brass closed."
+
+  She presses the coins into your palm and taps your Contractor's Insignia shut with a plain nod, already turning to her reckoning slate. You leave Durnell Yard with a heavy purse, knowing well enough she won't welcome you back once the missing reserve turns up short next week.
+
+  [b][💰 Received: 2 Silver Marks][/b]
+  *if (has_hall_insignia)
+    *line_break
+    [b][🏷️ Insignia: House Gault page, ${hall_jobs_gault} @{(hall_jobs_gault = 1) job|jobs} finished][/b]
+*else
+  *set ba_sc_ending "bribed_caught"
+  *set ba_sc_stage 4
+  *set ba_sc_finished true
+  *set ba_sc_success false
+  *set minutes_to_pass 20
+  *set time_advance_call_id "ba_sc_resolve_bribe_fail"
+  *gosub_scene Langston/barolo/barolo ba_walk_time
+  Margot stares straight into your eyes without blinking, then lifts the lantern off its hook and marches past you down the stone cellar steps. A minute later she climbs out holding a fresh flake of soft beeswax between two fingers, her face pale with fury.
+
+  "Old oak doesn't smear fresh wax over pry marks, and it doesn't leave red wine rings leading straight to my back door," she says, voice tight as wire. "Whoever's robbing me just paid you better than Hobart's board did."
+
+  She points one steady finger toward the cart-lane gate. "Not a copper from my hand, and your brass stays unmarked. Get out and don't set foot past my wall again."
+
+  You still hold the buyer's three silver marks, though House Durnell's gate slams shut behind you for good.
+
+*page_break Walk back to the Vineyard Roads…
+*goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+
+*label ba_sc_resolve_escaped
+*set scenery_subplace "barolo_durnell_yard"
+*set ba_sc_stage 4
+*set ba_sc_finished true
+*set ba_sc_success false
+*set minutes_to_pass 20
+*set time_advance_call_id "ba_sc_resolve_lost"
+*gosub_scene Langston/barolo/barolo ba_walk_time
+[b]◈ DURNELL YARD[/b]
+*line_break
+When you reach Durnell Yard, Margot is at the open cellar door with a lantern. Two more casks stand drained on their cradles.
+
+*if (ba_sc_cask_broken)
+  Margot listens while you tell her how the buyer made off with one cask and left the other running into the ditch.
+*else
+  Margot listens while you tell her how Giles and the buyer got away with two more casks of her reserve.
+
+"Six out of ten," Margot says, setting the lantern on the sill. "I can change the lock, but on your word alone I can't make either man pay for what he took."
+
+No silver changes hands, your Contractor's Insignia stays untouched, and Margot pulls the heavy oak gate shut behind you without another glance.
+
+*page_break Walk back to the Vineyard Roads…
+*goto_scene Langston/barolo/vineyard_roads ba_vr_hub
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment SHARED SKY, LEVEL-UP COUNTER & DEV RESET
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label ba_sc_outdoor_sky
+*if (weather = "Rain")
+  Rain patters against the vine leaves and gathers in the wheel ruts.
+*elseif (weather = "Storm")
+  Wind whips across the vine rows and drives cold rain sideways along the walls.
+*elseif (weather = "Fog")
+  Mist hangs low enough to hide the next terrace.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Cold slush gathers along the walls and dampens the pale stone underfoot.
+*elseif (weather = "Blizzard")
+  Blowing snow drives across the slope and hides the rows beyond the nearest wall.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Night lies deep over the hill, with starlight picking out the pale stone along the lane.
+*elseif (time_period = "Dusk")
+  Fading evening light stretches long shadows down between the vine rows.
+*elseif (weather = "Clear")
+  Bright daylight warms the pale stone walls and wooden staves.
+*else
+  Flat grey light lies over the slope and the stacked barrels.
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Water still stands dark in the wheel ruts from recent rain.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The stone and earth stay damp underfoot from earlier rain.
+*return
+
+*comment replay-ok: refresh_quests_finished resets quests_finished to 0 before calling each counter.
+*label count_finished_barolo_sour_casks
+*if (ba_sc_success)
+  *set quests_finished + 1
+*return
+
+*label dev_reset_barolo_sour_casks
+*set met_margot_durnell false
+*set met_giles_stroud false
+*set ba_durnell_yard_seen false
+*set ba_durnell_open false
+*set ba_durnell_leverage false
+*set ba_sc_stage 0
+*set ba_sc_finished false
+*set ba_sc_success false
+*set ba_sc_reward_claimed false
+*set ba_sc_bribe_taken false
+*set ba_sc_ending "none"
+*set ba_sc_clue_swap false
+*set ba_sc_clue_inside false
+*set ba_sc_clue_cat false
+*set ba_sc_tried_odalie false
+*set ba_sc_lead_giles false
+*set ba_sc_tried_market false
+*set ba_sc_lead_buyer false
+*set ba_sc_tried_lane false
+*set ba_sc_clue_handoff false
+*set ba_sc_cask_broken false
+*set ba_sc_buyer_present false
+*set ba_dy_asked_cellan false
+*set ba_dy_asked_houses false
+*set ba_dy_asked_yard false
+*return

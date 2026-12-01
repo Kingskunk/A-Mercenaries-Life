@@ -1,0 +1,85 @@
+{
+  "_why": "Losing the real nonlethal fight leaves the player at 1 HP. No pay, reputation credit or yard access.",
+  "scene": "dev_hub",
+  "label": "dev_menu_quests",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "day": "Hearthday",
+  "rand": "high",
+  "followScenes": true,
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "gold": 0,
+    "silver": 0,
+    "copper": 0,
+    "heroic_inspiration": 0
+  },
+  "steps": [
+    {
+      "pick": "The Sour Casks (Barolo)"
+    },
+    {
+      "pick": "Press your insignia to the Durnell Yard cellar notice"
+    },
+    {
+      "pick": "Walk out along the broad cart lane"
+    },
+    {
+      "pick": "Draw a cup from a chalked barrel",
+      "rand": "high",
+      "set": {
+        "clock_hour": 18,
+        "clock_minute": 0,
+        "time_period": "Dusk",
+        "clock_time": "18:00"
+      }
+    },
+    {
+      "pick": "Hide behind the yard"
+    },
+    {
+      "pick": "Rush straight in"
+    },
+    {
+      "pick": "End your turn",
+      "rand": "high",
+      "whileAvail": true,
+      "set": {
+        "hp_current": 1,
+        "temp_hp": 0,
+        "armor_class": 8
+      }
+    },
+    {
+      "absent": "Durnell Yard"
+    }
+  ],
+  "watch": [
+    "scenery_subplace",
+    "clock_time",
+    "ba_sc_ending",
+    "ba_durnell_open",
+    "hall_jobs_gault",
+    "quests_finished"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "ba_sc_ending": "escaped",
+      "ba_sc_stage": 4,
+      "ba_sc_finished": true,
+      "ba_sc_success": false,
+      "ba_durnell_open": false,
+      "ba_durnell_leverage": false,
+      "hall_jobs_gault": 0,
+      "quests_finished": 0,
+      "silver": 0,
+      "copper": 0,
+      "hp_current": 1
+    },
+    "text": [
+      "No silver changes hands"
+    ]
+  }
+}

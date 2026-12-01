@@ -19,9 +19,9 @@ RPKnowledge.pool("barolo", {
       learned: "The oldest of Barolo's three vineyard houses, at the stone manor on the crest. Lady Maelin Veyre, a proud widow, heads it; her son Lucan is heir. Lady Maelin holds strictly to her family's honour and debts, and keeps pressing the village head to uphold the house's old unwritten privileges in any dispute that touches its land."
     },
     {
-      id: "house_durnell", title: "House Durnell", aliases: ["the Durnells", "Cellan Durnell", "Master Cellan", "Ressa Durnell", "the freight yard"], see: "house_durnell",
-      common: "The house at the big yard on the cart lane. Master Cellan Durnell rose from the wagon and freight trade, pays wages on the day and remembers every favour; his daughter Ressa runs the yard and its teams.",
-      learned: "The house at the big yard on the cart lane. Master Cellan Durnell rose from the wagon and freight trade, pays wages on the day and remembers every favour; his daughter Ressa runs the yard and its teams. Cellan quietly wants the recognition to match his money: to see 'landed gentry' written beside his name in the Hall's posting book."
+      id: "house_durnell", title: "House Durnell", aliases: ["the Durnells", "Cellan Durnell", "Master Cellan", "Margot Durnell", "the freight yard"], see: "house_durnell",
+      common: "The house at the big yard on the cart lane. Master Cellan Durnell rose from the wagon and freight trade, pays wages on the day and remembers every favour; his daughter Margot runs the yard and its teams.",
+      learned: "The house at the big yard on the cart lane. Master Cellan Durnell rose from the wagon and freight trade, pays wages on the day and remembers every favour; his daughter Margot runs the yard and its teams. Cellan quietly wants the recognition to match his money: to see 'landed gentry' written beside his name in the Hall's posting book."
     },
     {
       id: "house_avenel", title: "House Avenel", aliases: ["the Avenels", "Tressa Avenel", "Mistress Tressa", "Garran Avenel", "the lower farm"], see: "house_avenel",

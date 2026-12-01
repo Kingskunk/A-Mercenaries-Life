@@ -54,6 +54,9 @@
     *else
       # Talk with Odalie a little longer.
         *goto ba_rs_talk
+  *if ((ba_sc_stage = 2) and (not(ba_sc_tried_odalie)))
+    # Ask Odalie quietly about Durnell's cellar hands and night carters. [~15 min]
+      *goto_scene Langston/barolo/sour_casks ba_sc_lead_odalie_scene
   *if (ba_rs_room_active)
     # Go up to your room.
       *goto ba_rs_room

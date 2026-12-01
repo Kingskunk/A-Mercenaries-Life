@@ -44,6 +44,10 @@
 *choice
   # ⚖ Settle up at the tables.
     *goto ba_market_settle
+  *if ((ba_sc_stage = 2) and (not(ba_sc_tried_market)))
+    # Ask the vinegar and cask sellers about recent buyers. [~15 min]
+      *set shop_open ""
+      *goto_scene Langston/barolo/sour_casks ba_sc_lead_market_scene
   # Walk back to the village lane.
     *set shop_open ""
     *goto_scene Langston/barolo/barolo ba_return

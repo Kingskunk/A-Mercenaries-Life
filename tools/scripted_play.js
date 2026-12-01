@@ -51,6 +51,7 @@
  *             containing any of those texts (a spell that must be unavailable). The next step then acts on the same menu.
  *   picks     the same steps as one string: "text@high;other text*"  (@word sets rand, a trailing * = whileAvail)
  *   gosub     true: start the label as if a *gosub_scene had called it, so a subroutine label that ends in *return finishes cleanly (see "simend" below)
+ *   followScenes  true: follow *goto_scene transitions so one route can cross multiple files
  *   watch     variable names (globals, or *temps on the active scene) whose final values are reported
  *   expect    checks that make the run fail by themselves (2026-11-23), so a script proves its rule instead of only not crashing:
  *               "vars": {"name": value}   a variable's final value (read like watch; compared as text, so 5 matches "5", and null matches a missing variable)
@@ -298,11 +299,11 @@ Scene.prototype.page_break = function (buttonName) {
   timeout = function () { self.finished = false; self.resetPage(); };
 };
 
-// A *goto_scene out of the run (another scene, the death screen) ends it there and is reported as an exit.
+// Focused runs stop at scene exits; full routes keep following the game's normal handoff.
 var origGoto = Scene.prototype.goto_scene;
 Scene.prototype.goto_scene = function (data, isGosubScene) {
-  if (!isGosubScene && D.mode === "replay") { this.finished = true; return; }
-  if (!isGosubScene && D.mode === "drive") {
+  if (!isGosubScene && !D.followScenes && D.mode === "replay") { this.finished = true; return; }
+  if (!isGosubScene && !D.followScenes && D.mode === "drive") {
     D.exits.push(data);
     flush();
     D.events.push({ type: "exit", target: data });
@@ -379,6 +380,7 @@ function runLoop(sc) {
 
 function resetRun() {
   D.steps = []; D.stepIdx = 0; D.rand = 0; D.events = []; D.log = []; D.exits = []; D.errors = []; D.stopped = null;
+  D.followScenes = false;
   D.refreshAll = false; D.sabotage = []; D.replaySet = {}; D.refreshDiffs = []; D.refreshChecks = 0; D.refreshSkipped = 0; D.deadSpace = []; D.skipOpening = false;
 }
 
@@ -465,6 +467,7 @@ function play(scn) {
   resetRun();
   TOUCHED = {};   // only what the script itself runs: the boot, the preset and the setup scenes above are not its doing
   D.mode = "drive"; D.steps = scn.steps || []; D.rand = parseRand(scn.rand0 !== undefined ? scn.rand0 : (scn.rand !== undefined ? scn.rand : "mid"));
+  D.followScenes = !!scn.followScenes;
   D.refreshAll = !!scn.refresh; D.refreshText = !!scn.refreshText; D.sabotage = scn.sabotage || []; D.replaySet = scn.replaySet || {};
   D.skipOpening = scn.scene === "combat" && scn.label === "fight_library";
   if (scn.seed !== undefined) { SEEDED.a = Number(scn.seed) >>> 0; Math.random = seededRandom; globalThis.__combatFixedRandom = false; }

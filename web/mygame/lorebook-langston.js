@@ -67,9 +67,9 @@
       tags: ["Barolo", "Western Vale", "House Gault", "Trade"],
       aliases: [
         "Barolo", "vineyard village", "vineyards", "the hill", "Red Stave", "The Red Stave",
-        "Village Head's Hall", "Barolo Market", "Vineyard Roads", "the Stave"
+        "Village Head's Hall", "Barolo Market", "Vineyard Roads", "the Stave", "Durnell Yard"
       ],
-      link: ["Barolo", "Red Stave", "Barolo Market", "Vineyard Roads"],
+      link: ["Barolo", "Red Stave", "Barolo Market", "Vineyard Roads", "Durnell Yard"],
       unlock: function (s) { return truthy(s.ba_seen) || truthy(s.ba_arrival_seen); },
       body: function (s) {
         var out = [
@@ -91,9 +91,23 @@
         if (truthy(s.ba_know_veyre) || truthy(s.ba_know_durnell) || truthy(s.ba_know_avenel)) {
           out.push("Three prominent families hold the major vineyard estates on the higher ground: [[house_veyre|House Veyre]] in the old stone house at the top, [[house_durnell|House Durnell]] on the cart lane, and [[house_avenel|House Avenel]] in the lower rows.");
         }
+        if (truthy(s.ba_durnell_yard_seen)) {
+          out.push("Durnell Yard sits along the broad cart lane behind a stone wall and double timber gate: a busy courtyard of oak barrels, freight wagons, loading skids, and a stone wine barn built into the hillside, run day to day by [[margot_durnell|Margot Durnell]].");
+        }
+        if (truthy(s.ba_sc_finished)) {
+          if (s.ba_sc_ending === "turned_in") {
+            out.push("After you caught [[giles_stroud|Giles Stroud]] skimming House Durnell's reserve barrels to pay his dice debts, Margot Durnell put him on the village roll to work off the spoiled casks and left the yard gate open to you.");
+          } else if (s.ba_sc_ending === "quiet_leverage") {
+            out.push("By handling House Durnell's cellar theft quietly and naming the Langston wine-broker poaching Barolo's reserve, you gave Margot Durnell standing with the other estates on the hill and kept the yard gate open to you.");
+          } else if (s.ba_sc_ending === "bribed") {
+            out.push("You accepted silver from the skimmers behind Durnell Yard and blamed the soured barrels on bad oak staves.");
+          } else if (s.ba_sc_ending === "bribed_caught" || s.ba_sc_ending === "escaped") {
+            out.push("House Durnell's cart-lane gate stands closed to you after the failed cellar job.");
+          }
+        }
         return out;
       },
-      see: ["western_vale", "house_gault", "broadmead", "fallowmere", "hobart_thring", "odalie_hollowell", "house_veyre", "house_durnell", "house_avenel", "langston"]
+      see: ["western_vale", "house_gault", "broadmead", "fallowmere", "hobart_thring", "odalie_hollowell", "house_veyre", "house_durnell", "house_avenel", "margot_durnell", "langston"]
     },
     {
       id: "broadmead", category: "places", title: "Broadmead",
@@ -426,6 +440,62 @@
       see: ["barolo", "house_gault", "odalie_hollowell", "house_veyre", "house_durnell", "house_avenel"]
     },
     {
+      id: "margot_durnell", category: "people", title: "Margot Durnell",
+      sub: "Heir to House Durnell, running Durnell Yard",
+      role: "Yard Manager & Heir, House Durnell (Barolo)",
+      tags: ["Barolo", "House Gault", "Trade"],
+      aliases: ["Margot", "Durnell", "Durnell Yard"],
+      link: ["Margot Durnell", "Margot"],
+      unlock: "met_margot_durnell",
+      body: function (s) {
+        var out = [
+          "Master Cellan Durnell's daughter and heir, a compact, capable human woman in her mid-twenties who runs the daily work of [[barolo|Durnell Yard]] along Barolo's broad cart lane. She has sun-browned skin, dark brown hair pinned back with a wooden comb, sharp hazel eyes, and chalk smudges on her rolled linen sleeve beneath a dark russet wool vest."
+        ];
+        if (s.ba_sc_ending === "turned_in") {
+          out.push("When you caught her barrelman [[giles_stroud|Giles Stroud]] siphoning House Durnell's reserve wine and topping the casks up with vinegar, she put Giles on Hobart Thring's roll to work off the loss and opened Durnell Yard's gate to you.");
+        } else if (s.ba_sc_ending === "quiet_leverage") {
+          out.push("When you settled her cellar theft quietly and brought her the Langston wine-broker's name and routes instead of a public scandal, she opened Durnell Yard's gate to you and promised discreet work once Cellan returns from Langston.");
+        } else if (s.ba_sc_ending === "bribed") {
+          out.push("She accepted your report blaming the spoiled reserve barrels on bad secondhand oak staves.");
+        } else if (s.ba_sc_ending === "bribed_caught") {
+          out.push("She spotted the fresh wax and wine rings in her cellar after you lied about bad oak staves, refused your pay, and barred you from Durnell Yard.");
+        } else if (s.ba_sc_ending === "escaped") {
+          out.push("After two more reserve casks were stolen in the dark and Giles Stroud escaped, she closed Durnell Yard's gate to you.");
+        }
+        if (truthy(s.ba_dy_asked_cellan)) {
+          out.push("While Cellan still hopes for a 'landed gentry' entry in Hobart Thring's book, Margot cares more for sound freight wagons and wages paid on the day.");
+        }
+        return out;
+      },
+      see: ["barolo", "house_durnell", "hobart_thring", "giles_stroud"]
+    },
+    {
+      id: "giles_stroud", category: "people", title: "Giles Stroud",
+      sub: "Cellar hand at Durnell Yard",
+      role: "Cellar hand & barrelman, House Durnell (Barolo)",
+      tags: ["Barolo"],
+      aliases: ["Giles", "Stroud", "barrelman", "cellar hand"],
+      link: ["Giles Stroud", "Giles"],
+      unlock: "met_giles_stroud",
+      body: function (s) {
+        var out = [
+          "A broad-shouldered human cellar hand in his early thirties working House Durnell's barrels in [[barolo|Barolo]], with a pale anxious face, thinning light-brown hair under a stained wool cap, wine-darkened knuckles, and a heavy canvas apron."
+        ];
+        if (truthy(s.ba_sc_lead_giles) || truthy(s.ba_sc_finished)) {
+          out.push("Deep in debt from the night dice table at The Red Stave, he agreed to siphon House Durnell's reserve wine for a Langston road-buyer and refill the estate barrels with watered cheap vinegar.");
+        }
+        if (s.ba_sc_ending === "turned_in") {
+          out.push("Entered on Hobart Thring's village roll by [[margot_durnell|Margot Durnell]], he is working off every spoiled barrel hauling staves in the yard.");
+        } else if (s.ba_sc_ending === "quiet_leverage") {
+          out.push("Spared a public trial in exchange for naming the Langston wine-broker and his routes, he remains under Margot Durnell's close eye.");
+        } else if (s.ba_sc_ending === "bribed" || s.ba_sc_ending === "bribed_caught" || s.ba_sc_ending === "escaped") {
+          out.push("He slipped out of Barolo in the dark after the night handoff.");
+        }
+        return out;
+      },
+      see: ["barolo", "house_durnell", "margot_durnell", "odalie_hollowell"]
+    },
+    {
       id: "odalie_hollowell", category: "people", title: "Odalie Hollowell",
       sub: "Innkeeper of the Red Stave",
       role: "Innkeeper, the Red Stave (Barolo)",
@@ -735,22 +805,26 @@
     {
       id: "house_durnell", category: "factions", title: "House Durnell",
       sub: "A prosperous vineyard and freight estate in Barolo",
-      tags: ["Barolo", "Estate", "Western Vale", "Trade"], aliases: ["Durnell", "Master Cellan", "Master Cellan Durnell", "Cellan Durnell", "Ressa Durnell", "cart lane yard"],
-      link: ["House Durnell", "Cellan Durnell", "Master Cellan", "Ressa Durnell"],
+      tags: ["Barolo", "Estate", "Western Vale", "Trade"],
+      aliases: ["Durnell", "Master Cellan", "Master Cellan Durnell", "Cellan Durnell", "Margot Durnell", "cart lane yard", "Durnell Yard"],
+      link: ["House Durnell", "Cellan Durnell", "Master Cellan"],
       unlock: "ba_know_durnell",
       body: function (s) {
         var out = [
           "One of the three big houses of [[barolo|Barolo]], seated at the large yard along the cart lane. It is headed by Master Cellan Durnell, who rose from the wagon and freight trade; he is known for paying wages on the day and remembering every favour."
         ];
-        if (truthy(s.ba_know_ressa)) {
-          out.push("His daughter, Ressa Durnell, oversees the daily work of the yard and its teams.");
+        if (truthy(s.ba_know_margot) || truthy(s.met_margot_durnell)) {
+          out.push("His daughter, [[margot_durnell|Margot Durnell]], oversees the daily work of the yard and its teams.");
         }
         if (truthy(s.ba_know_house_wants)) {
           out.push("Master Cellan quietly seeks social recognition to match his wealth, hoping to see 'landed gentry' written beside his name in the Hall's posting book.");
         }
+        if (truthy(s.ba_durnell_leverage)) {
+          out.push("Warning House Veyre and House Avenel about a Langston broker poaching Barolo reserve wine earned the Durnells quiet respect along the hill.");
+        }
         return out;
       },
-      see: ["barolo", "hobart_thring", "house_veyre", "house_avenel"]
+      see: ["barolo", "hobart_thring", "margot_durnell", "house_veyre", "house_avenel"]
     },
     {
       id: "house_avenel", category: "factions", title: "House Avenel",

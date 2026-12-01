@@ -455,6 +455,36 @@
       active: function (s) { var st = Number(s.ahf_stage) || 0; return st >= 1 && st < 5; }
     },
     {
+      id: "barolo_sour_casks",
+      title: "The Sour Casks",
+      place: "Barolo",
+      giver: function (s) {
+        return (truthy(s.met_margot_durnell) || truthy(s.ba_know_margot)) ? "Margot Durnell, Durnell Yard" : "House Durnell (Contract Board)";
+      },
+      goal: function (s) {
+        var st = Number(s.ba_sc_stage) || 0;
+        if (st === 1) return "Follow the broad cart lane off Barolo's Vineyard Roads to Durnell Yard.";
+        if (st === 2) return "Gather leads in Barolo or watch for the night handoff along the broad lane at dusk or night.";
+        if (st === 3) return "Report back to Margot Durnell at Durnell Yard.";
+        return "Find out why House Durnell's reserve wine casks are turning to vinegar.";
+      },
+      clues: function (s) {
+        var c = [];
+        if (Number(s.ba_sc_stage) >= 2) c.push("Four of House Durnell's ten reserve barrels have turned to sharp vinegar before the Langston freight shipment.");
+        if (truthy(s.ba_sc_clue_swap) && !truthy(s.ba_sc_clue_cat)) c.push("The spoiled liquid is thin, watered vinegar. Someone drained the good reserve wine out and topped the barrels up for weight.");
+        if (truthy(s.ba_sc_clue_cat)) c.push("The cellar cat saw a yard hand open the back door after dark for a carter. Two small barrels went out and sharp-smelling vinegar went back in.");
+        else if (truthy(s.ba_sc_clue_inside)) c.push("Fresh beeswax hides pry marks on the plugs, and chalk dust on the inside bolt shows someone opened the back cellar door from within after dark.");
+        if (truthy(s.ba_sc_lead_giles)) c.push("Odalie Hollowell says Durnell's cellar hand, Giles Stroud, paid off heavy Red Stave dice debts three nights ago, while a Langston buyer parked an empty cart behind her yard.");
+        if (truthy(s.ba_sc_lead_buyer)) c.push("A Barolo Market seller saw a Durnell yard hand buy two jugs of cheap sour vinegar and four oak plugs, while a Langston buyer's cart waited off the broad lane after dusk.");
+        if (truthy(s.ba_sc_clue_handoff)) c.push("Narrow handcart tracks lead from Durnell's back cellar door to a walled stone tool hut fifty paces down the broad vineyard lane.");
+        return c;
+      },
+      active: function (s) {
+        var st = Number(s.ba_sc_stage) || 0;
+        return st >= 1 && st < 4;
+      }
+    },
+    {
       id: "broadmead_mare",
       title: "The Mare on the Down",
       place: "Broadmead",
