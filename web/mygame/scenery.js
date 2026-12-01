@@ -42,7 +42,6 @@
     mossy_road: "western_vale_road",
     maple_turn: "western_vale_road",
     marlcross: "village_green",
-    timbermouth_clara_loft: "town_warehouse_loft", // stand-in loft view until dedicated Clara's Loft art exists
     barleycross: "village_green",
     oxworth: "village_green",
     esthorpe: "esthorpe",               // Esthorpe tile and district: its own green (Wallpaper/Esthorpe_Day.png, _Night.png)
@@ -308,6 +307,13 @@
     function (s) { return s.ow_on && s.ow_pos === "bs" ? "black_sinks_gilded_scales_toll_fort" : undefined; }, // repaired Gilded Scales toll fort, reached only after the prologue
     function (s) { return s.sceneName === "overworld/camp" && s.has_camp_kit ? "generic_camp_tent_interior" : undefined; }, // the player-owned solo tent, never a company bivouac
     function (s) { return s.sceneName === "timbermouth/workshops" && s.shop_open === "works" ? "generic_workshop_smithy" : undefined; }, // Roan's enclosed trade bench; the lane remains Timbermouth
+    function (s) {
+      if (s.sceneName !== "timbermouth/lovely_letter") return undefined;
+      if (s.scenery_subplace === "tm_works_lane") return "generic_town_street";   // Loran at the bowyer's bench, the same lane picture as workshops.txt
+      if (s.scenery_subplace === "town_inn_hall") return "generic_town_inn";     // Callum at the Split Pine's ash table
+      if (s.scenery_subplace === "tm_store") return "generic_trade_shop_open";   // Clara inside Marlow's General Store, as its counter page shows
+      return undefined;
+    }, // A Lovely Letter: each suitor's own place; the loft and the side stair fall through
     function (s) { return s.sceneName === "alderford/timber_smithy" && s.shop_open === "torvald" ? "generic_workshop_smithy" : undefined; }, // Torvald trades from the Timber Smithy's waterwheel forge, not a generic shop counter
     function (s) { return s.sceneName === "hartwell/hartwell/hartwell_trades_row" && (s.shop_open === "htsmith" || s.scenery_subplace === "ht_anvil_bit") ? "generic_workshop_smithy" : undefined; }, // Gavin Holt's Anvil & Bit forge in Hartwell's Tradesmen's Row
     function (s) { return s.sceneName === "port_valen/port_valen_middle_ward" && s.scenery_subplace === "middle_ward_halda_forge" && s.shop_open === "halda" ? "generic_workshop_smithy" : undefined; }, // Halda trades from a working forge, not a goods shop
