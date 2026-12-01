@@ -1889,7 +1889,7 @@
           out.push("A fourth window, Deeds, stands behind a permanent iron shutter. A house changes hands on the records or not at all, and the window opens when there is a sale to witness.");
         }
         if (truthy(s.ch_seals_talk)) {
-          out.push("The Seals window issues a Contractor's Insignia: a palm-sized brass disc with the wearer's name, rank and the terms of everything they sign worked into the metal. A copy of the shape reads blank. It is the same disc in every kingdom and only its pages differ: each government writes its own rank onto it, and some honor each other's.");
+          out.push("The Seals window issues a Contractor's Insignia: a palm-sized brass disc with the wearer's name, rank and the terms of everything they sign worked into the metal. A copy of the shape reads blank. The same disc can carry registrations in several lands. Each authority records the contractor's rank under its own seal. Some recognize ranks granted elsewhere.");
         }
         if (truthy(s.ch_seals_ranks_talk)) {
           out.push("The Scales keep four ranks, and the Hall only works the brass. In order: Open, Bonded, Sealed and Named.");

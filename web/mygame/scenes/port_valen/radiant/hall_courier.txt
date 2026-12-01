@@ -3,7 +3,7 @@
 *comment move the player anywhere: it is taken at the Hiring Hall board and delivered from the map card of the destination, so the player walks wherever and whenever they like inside the term.
 *comment
 *comment Design (the user agreed, 2026-10-11): delivery is on the OVERWORLD MAP CARD ("Deliver ..." beside the tile's other buttons, offered by overworld.txt ow_here), not inside each village, so a
-*comment new town, village or fort needs no edit here. Pay is about half a copper bit a mile with a floor; every third delivery (the page's creditVar counts them, Insignia.courierDelivered) adds one to the page of the board that issued the parcel (hall_jobs_scales for the Gilded Scales, hall_jobs_gault for House Gault); a late parcel simply lapses,
+*comment new town, village or fort needs no edit here. Pay is about half a copper bit a mile with a floor; Insignia.courierDelivered counts every third delivery as one job with the authority that issued the parcel (hall_jobs_scales for the Gilded Scales, hall_jobs_gault for House Gault); a late parcel simply lapses,
 *comment no penalty and no message (radiant_hub.txt rh_check). Letters, sealed contracts and small parcels only: more valuable work is for the higher Insignia ranks (not built), and a posting already carries
 *comment a grade (always 1) for that.
 *comment
@@ -73,9 +73,9 @@
 [b]POSTING No. ${cpl_no} (Courier: ${cpl_to})[/b]
 *line_break
 *if (cr_origin = "lg")
-  [i]Patron: Langston Hall, under the mayor's counterseal. Work: courier, carrying ${cpl_item} to ${cpl_who}, ${cpl_look}, at ${cpl_place} in ${cpl_to}. Pay: ${cpl_pay}, paid on delivery. Term: ${cpl_term} days from signing. Open to: a House Gault page, Listed or above. Apply: this frame.[/i]
+  [i]Patron: Langston Hall, under the mayor's counterseal. Work: courier, carrying ${cpl_item} to ${cpl_who}, ${cpl_look}, at ${cpl_place} in ${cpl_to}. Pay: ${cpl_pay}, paid on delivery. Term: ${cpl_term} days from signing. Open to: contractors registered with House Gault at Listed rank or above. Apply: this frame.[/i]
 *elseif ((((((cr_origin = "nv") or (cr_origin = "bm")) or (cr_origin = "fm")) or (cr_origin = "rn2")) or (cr_origin = "pc")) or (cr_origin = "es"))
-  [i]Patron: the Village Head's Hall, under the village head's countersign. Work: courier, carrying ${cpl_item} to ${cpl_who}, ${cpl_look}, at ${cpl_place} in ${cpl_to}. Pay: ${cpl_pay}, paid on delivery. Term: ${cpl_term} days from signing. Credit: a House Gault page, as every third delivery. Apply: this frame.[/i]
+  [i]Patron: the Village Head's Hall, under the village head's countersign. Work: courier, carrying ${cpl_item} to ${cpl_who}, ${cpl_look}, at ${cpl_place} in ${cpl_to}. Pay: ${cpl_pay}, paid on delivery. Term: ${cpl_term} days from signing. Credit: every third delivery counts as one House Gault job. Apply: this frame.[/i]
 *else
   [i]Work: courier, carrying ${cpl_item} to ${cpl_who}, ${cpl_look}, at ${cpl_place} in ${cpl_to}. Pay: ${cpl_pay}, paid on delivery. Term: ${cpl_term} days from signing. Apply: this frame.[/i]
 
@@ -162,7 +162,7 @@ You reach for the posting and stop. Three parcels is what the satchel and the Ha
 *line_break
 *script stats.cr_need_text = window.Insignia.needText(stats.cr_gov);
 *if ((((((cr_origin = "nv") or (cr_origin = "bm")) or (cr_origin = "fm")) or (cr_origin = "rn2")) or (cr_origin = "pc")) or (cr_origin = "es"))
-  *set cr_need_text "You reach for the posting. The village head's countersign at its foot marks House Gault's work, and it goes to a bearer of a House Gault page. The clerks at Langston Hall's counters open one on a Contractor's Insignia, or sell you the Insignia with the page already on it."
+  *set cr_need_text "You reach for the posting. The village head's countersign marks it as House Gault's work. This posting requires a Contractor's Insignia registered with House Gault. The clerks at Langston Hall can register a disc you carry or sell you one already registered."
 ${cr_need_text}
 *return
 

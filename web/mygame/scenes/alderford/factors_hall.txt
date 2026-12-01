@@ -260,13 +260,13 @@ She writes it into the air over the brass with a silver stylus. The disc clouds 
 
 *label af_hall_seals_show
 You hold the brass up to the grille. The junior clerk taps the rim with her chime-key; the insignia chimes once.
-*comment A disc bought elsewhere carries no Port Valen page: the grille opens one, free. Otherwise the clerk reads the rank as it stands.
-*temp af_page_new false
+*comment The clerk registers an existing disc with the Gilded Scales for free or reads its current rank.
+*temp af_registration_new false
 *if (not(hall_scales_registered))
-  *set af_page_new true
-*if (af_page_new)
+  *set af_registration_new true
+*if (af_registration_new)
   *script window.Insignia.register(stats, "scales");
-  "A Gault page," she says, "and none of ours." She presses the Hall's brass die to the disc, and a Port Valen page opens beside it. "Open. No charge, the disc's yours." She slides it back.
+  "I can put you on our roll here," she says. She presses the Hall's brass die to the disc, and the Gilded Scales seal appears on its face. "Open. You own the disc already, so there's no charge." She slides it back.
 *else
   She reads its face, nods, and slides it back. "$!{hall_insignia_rank_scales}," she says. "Still yours."
 

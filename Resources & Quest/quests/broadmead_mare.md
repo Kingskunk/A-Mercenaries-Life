@@ -13,9 +13,9 @@
 | **Scene file** | `web/mygame/scenes/Langston/broadmead/bolted_mare.txt` |
 | **Startup part** | `web/mygame/scenes/startup_parts/58_broadmead_mare.txt` |
 | **Settlement & region** | Broadmead, Western Vale (House Gault) |
-| **Hook & gate** | Pinned under `STRAYS AND BRANDS` on Broadmead's Contract Board (`port_valen/radiant/notice_board.txt nb_read`, `cr_origin = "bm"`), gated on `cr_can` (`Insignia.canTake(stats, "gault")`, requiring a Contractor's Insignia with a House Gault page) |
+| **Hook & gate** | Pinned under `STRAYS AND BRANDS` on Broadmead's Contract Board (`port_valen/radiant/notice_board.txt nb_read`, `cr_origin = "bm"`), gated on `cr_can` (`Insignia.canTake(stats, "gault")`, requiring a Contractor's Insignia registered with House Gault) |
 | **Level-up pool** | Counts as 1 completed quest on `returned` (`bm_mare_success = true`, read by `count_finished_broadmead_mare` in `bolted_mare.txt`, wired into `character_progression.txt refresh_quests_finished`) |
-| **Insignia credit** | Credits 1 job on the House Gault page (`window.Insignia.credit(stats, "gault")`) on `returned` (counts toward *Proven* at 3 jobs; does not grant *Vouched*) |
+| **Insignia credit** | Credits 1 job with House Gault (`window.Insignia.credit(stats, "gault")`) on `returned` (counts toward *Proven* at 3 jobs; does not grant *Vouched*) |
 | **Endings (`bm_mare_ending`)** | Two endings: `"returned"` and `"lost"`. Inside `"returned"`, `bm_mare_how` records `"settled"`, `"law"`, `"paid"`, `"brawled"`, or `"recovered"`. |
 
 ---
@@ -42,7 +42,7 @@
 ### Beat 1: The Notice (`notice_board.txt nb_read` -> `bm_mare_notice_take` / `bm_mare_notice_need`, 0 min to sign)
 - Appears on Broadmead's board (`cr_origin = "bm"`, `bm_mare_stage = 0`) under `STRAYS AND BRANDS`:
   > *"STRAYED: spotted black and white mare out of the Remount Yard, Countess's brand on the left shoulder, wearing shoes with our forge mark. Four silver marks for her return unharmed. Apply at the Remount Yard gate. Sgt. Dagny Marren."*
-- Gated by `cr_can`. Without a House Gault page, `bm_mare_notice_need` prints the House Gault page refusal and returns to `notice_board nb_read`.
+- Gated by `cr_can`. Without House Gault registration, `bm_mare_notice_need` explains the registration requirement and returns to `notice_board nb_read`.
 - Taking the posting sets `bm_mare_stage = 1` and offers either walking straight to the Remount Yard (`+15 min` including briefing) or stepping back to the Village Head's Hall.
 
 ### Beat 2: Inside the Remount Yard (`bm_mare_yard`, +10/+15 min briefing; optional prep +5 min each)

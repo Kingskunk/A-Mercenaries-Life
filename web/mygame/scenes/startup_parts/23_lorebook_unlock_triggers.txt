@@ -74,14 +74,14 @@
 *create name_salt 0
 *create name_n 1
 *create name_rolled 0
-*comment Radiant Hiring Hall jobs (port_valen/radiant/). hall_jobs_scales counts jobs finished on the Gilded Scales page of the insignia, one counter per government. rj_done_block is the last five-day block a job was finished in (0 = none; block 0 is the first five days of the game, when no posting is up).
+*comment Radiant Hiring Hall jobs (port_valen/radiant/). hall_jobs_scales counts jobs finished with the Gilded Scales, one counter per government. rj_done_block is the last five-day block a job was finished in (0 = none; block 0 is the first five days of the game, when no posting is up).
 *create hall_jobs_scales 0
 *comment The courier job (radiant/hall_courier.txt, 2026-10-11). crp1_* to crp3_* are the three postings on the Hiring Hall board today (worked out by cr_board_prepare from Overworld.courierPostings; crpN_taken is the
 *comment day's flag, reset when cr_p_day changes), crs1_* to crs3_* are the three parcels in the satchel (no arrays: three fixed slots, taken first-free), cr_pick is the posting being taken and cr_free the first free slot.
-*comment Courier deliveries since the last full set of three; every third adds one job to the Insignia's page (hall_courier.txt cr_deliver).
+*comment Courier deliveries since the last full set of three; every third credits a job with the authority that issued the parcel (hall_courier.txt cr_deliver).
 *create cr_credit_scales 0
-*comment Each page counts its courier deliveries toward its next finished job in its creditVar (cr_credit_scales, cr_credit_gault: Insignia PAGES); a parcel's page is the one of the board that issued it (crsN_gov).
-*comment cr_gov is the page of the board being read (Overworld.governmentOf(cr_origin)) and cr_can whether the player may take its work (Insignia.canTake). cr_need_text, cr_dgov (the page of the parcel being delivered), cr_credit_line and es_credit_line are text the scenes print from the page's fields.
+*comment Each authority has its own courier counter (cr_credit_scales and cr_credit_gault in Insignia REGISTRATIONS). crsN_gov records who issued the parcel.
+*comment cr_gov identifies the board authority and cr_can says whether the player may take its work. cr_dgov identifies the authority of the parcel being delivered.
 *create cr_credit_gault 0
 *create cr_gov "scales"
 *create cr_can false
@@ -501,7 +501,7 @@
 *comment The master's name, look and sex are stored at signing (the five-day block seed can change between signing and muster). rj_escort_pos is the place in the line ("head", "middle", "rear").
 *comment es_offer_day is the day the offer was last spoken in full, so a repeat visit describes it instead of quoting it again. es_yard_seen unlocks the Lorebook entry.
 *create rj_escort_stage "none"
-*comment rj_escort_gov is the Insignia page the job credits when it is paid: the government of the yard it was signed at (Overworld.governmentOf, set in es_accept).
+*comment rj_escort_gov is the authority the job credits when it is paid: the government of the yard it was signed at (Overworld.governmentOf, set in es_accept).
 *create rj_escort_gov "scales"
 *comment es_lot_state is what the wagon yard the player is in is doing (hall_escort.txt es_lot_state): offer, waiting, muster, gone or idle.
 *create es_lot_state "idle"
@@ -824,8 +824,8 @@
 *create ba_know_house_wants false
 *comment Langston Hall (Langston/langston_hall.txt): first-visit state for the full fixed place layer. Weather, street activity and the knowledgeable tell remain derived on every visit.
 *create lg_hall_seen false
-*comment Langston Hall's clerks' counters (langston_hall.txt lg_hall_hours): lg_hall_open and the reason they are shut. lg_hall_asked is set once the player has asked what a clerk needs for a Hall page without an Insignia.
-*comment lg_hall_next, lg_hall_jobs_left and lg_hall_flag_needed are what the clerk reads out about the next rung of the player's House Gault page (Insignia.next); they are rewritten each time the page is read.
+*comment Langston Hall's clerks' counters (langston_hall.txt lg_hall_hours): lg_hall_open and the reason they are shut. lg_hall_asked is set once the player has asked a clerk how to get an Insignia.
+*comment lg_hall_next, lg_hall_jobs_left and lg_hall_flag_needed are what the clerk reads out about the next House Gault rank (Insignia.next). They are rewritten when the clerk reads the Insignia.
 *create lg_hall_open false
 *create lg_hall_closed_reason ""
 *create lg_hall_asked false
@@ -1097,7 +1097,7 @@
 *create ow_camp_severe false
 *create ow_camp_locked false
 *create locked_ow_camp_page_id 0
-*comment The Contractor's Insignia (sold at the Seals window, port_valen_civic_heights.txt): one item with a page for each government (inventory-data.js Insignia, the user's design 2026-10-30). Each page has
+*comment The Contractor's Insignia (sold at the Seals window, port_valen_civic_heights.txt): one disc that can be registered with multiple authorities (inventory-data.js Insignia). Each registration has
 *comment its own finished-job count (hall_jobs_scales is created with the Hiring Hall counters above, hall_jobs_gault below) and a rank that Insignia.refresh DERIVES from the job count and the story flags: "none"
 *comment until the player is registered with that government. Scenes never set a rank by hand: they call Insignia.register / Insignia.credit. The flags are what a promotion scene or a ruler's grant sets.
 *create has_hall_insignia false

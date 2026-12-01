@@ -2,7 +2,7 @@
 *comment THE SOUR CASKS (Barolo intro quest — House Durnell)
 *comment Plan: Resources & Quest/quests/barolo_sour_casks.md
 *comment Triggered from Barolo's Contract Board (port_valen/radiant/notice_board.txt nb_read,
-*comment cr_origin = "nv") under HOUSE AND VILLAGE, gated on a House Gault Insignia page.
+*comment cr_origin = "nv") under HOUSE AND VILLAGE, gated on an Insignia registered with House Gault.
 *comment
 *comment Stages (ba_sc_stage):
 *comment   0 = unstarted
@@ -36,7 +36,7 @@ The clerk at the sloped desk glances over his spectacles without pausing his pen
 
 *label ba_sc_notice_need
 *set scenery_subplace "barolo_village_heads_hall"
-You reach for the sheet, and the village head's mark beside the dark blue wax shows House Gault's work. The posting goes to a bearer of a House Gault page. The clerks at Langston Hall's counters open one on your Contractor's Insignia, or sell you the Insignia with the page already on it.
+You reach for the sheet, and the village head's mark beside the dark blue wax shows House Gault's work. This posting requires a Contractor's Insignia registered with House Gault. The clerks at Langston Hall can register a disc you carry or sell you one already registered.
 *page_break Step back from the posting…
 *set cr_origin "nv"
 *goto_scene port_valen/radiant/notice_board nb_read
@@ -618,7 +618,7 @@ A single lamp burns inside the stone barn doorway, where Margot Durnell waits be
   [b][💰 Received: 3 Silver Marks][/b]
 *if (has_hall_insignia)
   *line_break
-  [b][🏷️ Insignia: House Gault page, ${hall_jobs_gault} @{(hall_jobs_gault = 1) job|jobs} finished][/b]
+  [b][🏷️ Insignia · House Gault · ${hall_jobs_gault} @{(hall_jobs_gault = 1) job|jobs} finished][/b]
 
 *page_break Walk back to the Vineyard Roads…
 *goto_scene Langston/barolo/vineyard_roads ba_vr_hub
@@ -664,7 +664,7 @@ A single lamp burns inside the stone barn doorway, where Margot Durnell waits wi
   [b][💰 Received: 2 Silver Marks][/b]
   *if (has_hall_insignia)
     *line_break
-    [b][🏷️ Insignia: House Gault page, ${hall_jobs_gault} @{(hall_jobs_gault = 1) job|jobs} finished][/b]
+    [b][🏷️ Insignia · House Gault · ${hall_jobs_gault} @{(hall_jobs_gault = 1) job|jobs} finished][/b]
 *else
   *set ba_sc_ending "bribed_caught"
   *set ba_sc_stage 4

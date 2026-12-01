@@ -91,13 +91,13 @@ ids.forEach((id) => {
   if (n.kind && !KINDS.includes(n.kind)) fail("tile " + id + " has kind \"" + n.kind + "\", which the panel has no colour for (" + KINDS.join(", ") + ")");
   if (n.kind && !new RegExp("\\.ow-k-" + n.kind + " \\.ow-dot").test(css)) fail("overworldmap.css has no colour for kind \"" + n.kind + "\"");
 });
-// governments: a territory names the Insignia page its jobs credit (inventory-data.js Insignia), and every tile resolves to a real one
+// governments: a territory names the authority its jobs credit (inventory-data.js Insignia), and every tile resolves to a real one
 {
   global.window = global;
   require(path.join(GAME, "inventory-data.js"));
   const ids = global.Insignia.ids();
-  Object.keys(O.territories).forEach((t) => { if (!ids.includes(O.territories[t].government)) fail("territory " + t + " has government \"" + O.territories[t].government + "\", which is not an Insignia page (" + ids.join(", ") + ")"); });
-  Object.keys(O.nodes).forEach((id) => { if (!ids.includes(O.governmentOf(id))) fail("tile " + id + " resolves to government \"" + O.governmentOf(id) + "\", which is not an Insignia page"); });
+  Object.keys(O.territories).forEach((t) => { if (!ids.includes(O.territories[t].government)) fail("territory " + t + " has government \"" + O.territories[t].government + "\", which is not a recognized Insignia authority (" + ids.join(", ") + ")"); });
+  Object.keys(O.nodes).forEach((id) => { if (!ids.includes(O.governmentOf(id))) fail("tile " + id + " resolves to government \"" + O.governmentOf(id) + "\", which is not a recognized Insignia authority"); });
   if (O.governmentOf("lg") !== "gault" || O.governmentOf("tm") !== "scales") fail("governmentOf does not split the Vale (gault) from the Reach (scales)");
 }
 // weather zones: every zone rolls by a profile calendar.txt knows, every territory, tile override and district names a zone that exists, and startup.txt creates the stats the swap uses

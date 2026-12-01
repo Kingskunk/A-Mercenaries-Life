@@ -1934,11 +1934,11 @@
       weight: 0.2,
       name: "Contractor's Insignia",
       description: function (s) {
-        var pages = insignia().pages(s).map(function (p) { return p.page + " page: " + p.rankName + ", " + p.jobs + (p.jobs === 1 ? " job" : " jobs") + " finished."; });
-        return "A palm-sized brass contractor's disc. Your name, rank and the terms of what you sign are set into the metal, where any reader can pass over it and tell; the signature in it is yours alone. It keeps a separate page for each government that has registered you. " + pages.join(" ");
+        var registrations = insignia().registrations(s).map(function (record) { return record.government + " · " + record.rankName + " · " + record.jobs + (record.jobs === 1 ? " job" : " jobs") + " finished."; });
+        return "A palm-sized brass contractor's disc. The metal records your name, the terms of what you sign, and your rank with each authority that has registered you. The signature in it is yours alone." + (registrations.length ? " " + registrations.join(" ") : "");
       },
       badge: function (s) {
-        return insignia().pages(s).map(function (p) { return p.rankName; }).join(" · ");
+        return insignia().registrations(s).map(function (record) { return record.rankName; }).join(" · ");
       }
     },
     {
@@ -1958,91 +1958,90 @@
 function insignia() { return (typeof window !== "undefined" ? window : global).Insignia; }
 
 /*
- * THE CONTRACTOR'S INSIGNIA, one page for each government (2026-10-30, the user's design). The Insignia is a single global item, a contractor's resume: its magical signature is unique and cannot
- * be faked, so an employer reads it at a glance. It keeps a separate page per government, each with its own job count and its own rank; a rank from one government grants no authority in another
- * (a Gilded Scales rank means nothing to House Gault). A page's rank is DERIVED, never stored by hand: Insignia.refresh walks the page's ladder and stops at the first rung not yet met. A rung asks
- * for a number of finished jobs (jobs), a story flag (flag: a promotion scene, or a grant from the ruler), or both. A page is "none" until the player is registered with it.
- * The disc and its pages are separate: any hall that sells the disc calls Insignia.issue (the three Gilded Scales sales call register, which issues and opens the Scales page; Langston Hall issues it and
- * opens the Gault page), and a hall opens its page on a disc the player already carries with Insignia.register. Scenes call Insignia.register(stats, id) when a government first registers the player, and Insignia.credit(stats, id) when a job for it is finished (from *script: the callers keep their own replay
- * guards). A new government is one entry in PAGES and its stats in startup_parts/23: <jobs>, <rank>, <creditVar> (its courier count), its registered flag and the flags its ladder names. Scenes never name a
- * government to say or decide something about its page: they ask canTake, needText, line, courierDelivered and courierLine, which read the page's fields. The numbers below are first guesses to tune.
+ * THE CONTRACTOR'S INSIGNIA. The same brass disc carries the holder's unique magical signature and separate registrations.
+ * Each authority keeps its own job count and rank. Insignia.refresh derives ranks from the applicable ladder, which can
+ * require finished jobs, a story flag, or both. A rank is "none" until the authority has registered the player.
+ * Insignia.issue issues the disc. Insignia.register adds an authority's registration, and Insignia.credit records a finished
+ * job for that authority. The callers keep their own replay guards. To add an authority, give it an entry in REGISTRATIONS
+ * and define its job count, rank, courier count, registered flag and promotion flags in startup_parts/23.
+ * Shared contract scenes get eligibility, gate copy and credit text from canTake, needText, line and courierLine.
  * The ranks are the user's: Gilded Scales Open > Bonded > Sealed > Named (commercial reliability and access to sensitive contracts); House Gault Listed > Proven > Vouched > Commissioned (service,
  * noble sponsorship and delegated authority; Commissioned is granted by the Countess and never earned by repetition, and it does not make the player noble or a retainer).
  */
 (typeof window !== "undefined" ? window : global).Insignia = (function () {
-  var PAGES = {
+  var REGISTRATIONS = {
     scales: {
-      government: "The Gilded Scales", page: "Port Valen", jobs: "hall_jobs_scales", rank: "hall_insignia_rank_scales", creditVar: "cr_credit_scales", registeredVar: "hall_scales_registered",
+      government: "The Gilded Scales", jobs: "hall_jobs_scales", rank: "hall_insignia_rank_scales", creditVar: "cr_credit_scales", registeredVar: "hall_scales_registered",
       registered: function (s) { return truthy(s.has_hall_insignia) && truthy(s.hall_scales_registered); },
-      // any Insignia may take a Gilded Scales board's work: finishing the first job opens the Port Valen page (credit)
+      // any Insignia may take a Gilded Scales board's work: finishing the first job registers it with the Scales
       canTake: function (s) { return truthy(s.has_hall_insignia); },
-      needText: "You reach for the posting, and the seal at its foot is the Hall's, not a village's. The work goes to a bearer of a Contractor's Insignia, and the Seals window in Port Valen sells one, once.",
+      needText: "The Hall's seal marks the posting as work for a bearer of a Contractor's Insignia. The Seals window in Port Valen sells the disc.",
       register: function (s) { s.has_hall_insignia = true; s.hall_scales_registered = true; },
       ladder: [{ id: "open" }, { id: "bonded", jobs: 5 }, { id: "sealed", jobs: 15, flag: "hall_scales_sealed" }, { id: "named", flag: "hall_scales_named" }]
     },
     gault: {
-      government: "House Gault", page: "House Gault", jobs: "hall_jobs_gault", rank: "hall_insignia_rank_gault", creditVar: "cr_credit_gault", registeredVar: "hall_gault_registered",
+      government: "House Gault", jobs: "hall_jobs_gault", rank: "hall_insignia_rank_gault", creditVar: "cr_credit_gault", registeredVar: "hall_gault_registered",
       registered: function (s) { return truthy(s.has_hall_insignia) && truthy(s.hall_gault_registered); },
-      // House Gault's work is open to a Gault page, Listed or above
+      // House Gault's work requires registration, Listed or above
       canTake: function (s) { return truthy(s.has_hall_insignia) && truthy(s.hall_gault_registered); },
-      needText: "You reach for the posting, and the counterseal at its foot is the mayor's. The work goes to a bearer of a House Gault page. The clerks at the Hall's counters open one on a Contractor's Insignia, or sell you the Insignia with the page already on it.",
+      needText: "You reach for the posting, and the counterseal at its foot is the mayor's. This posting requires a Contractor's Insignia registered with House Gault. The clerks at Langston Hall can register a disc you carry or sell you one already registered.",
       register: function (s) { s.hall_gault_registered = true; },
       ladder: [{ id: "listed" }, { id: "proven", jobs: 3 }, { id: "vouched", jobs: 6, flag: "hall_gault_vouched" }, { id: "commissioned", flag: "hall_gault_commissioned" }]
     }
   };
-  function jobsOf(s, id) { return Number(s[PAGES[id].jobs]) || 0; }
+  function jobsOf(s, id) { return Number(s[REGISTRATIONS[id].jobs]) || 0; }
   function rankOf(s, id) {
-    var page = PAGES[id], rank = "none";
-    if (!page.registered(s)) return rank;
-    for (var i = 0; i < page.ladder.length; i++) {
-      var rung = page.ladder[i];
+    var registration = REGISTRATIONS[id], rank = "none";
+    if (!registration.registered(s)) return rank;
+    for (var i = 0; i < registration.ladder.length; i++) {
+      var rung = registration.ladder[i];
       if (rung.jobs !== undefined && jobsOf(s, id) < rung.jobs) break;
       if (rung.flag !== undefined && !truthy(s[rung.flag])) break;
       rank = rung.id;
     }
     return rank;
   }
-  function refresh(s) { for (var id in PAGES) s[PAGES[id].rank] = rankOf(s, id); }
-  function pageOf(id) { return PAGES[id] || PAGES.scales; }   // anything unknown is a Gilded Scales job, as every job was before the Vale
-  var COURIER_SET = 3;   // courier deliveries that make one finished job on a page
+  function refresh(s) { for (var id in REGISTRATIONS) s[REGISTRATIONS[id].rank] = rankOf(s, id); }
+  function registrationOf(id) { return REGISTRATIONS[id] || REGISTRATIONS.scales; }   // anything unknown is a Gilded Scales job, as every job was before the Vale
+  var COURIER_SET = 3;   // deliveries that count as one finished job with the issuing authority
   return {
-    pages: function (s) {
+    registrations: function (s) {
       var out = [];
-      for (var id in PAGES) {
+      for (var id in REGISTRATIONS) {
         var r = rankOf(s, id);
-        if (r !== "none") out.push({ id: id, government: PAGES[id].government, page: PAGES[id].page, rank: r, rankName: r.charAt(0).toUpperCase() + r.slice(1), jobs: jobsOf(s, id) });
+        if (r !== "none") out.push({ id: id, government: REGISTRATIONS[id].government, rank: r, rankName: r.charAt(0).toUpperCase() + r.slice(1), jobs: jobsOf(s, id) });
       }
       return out;
     },
-    ids: function () { return Object.keys(PAGES); },
-    ladder: function (id) { return PAGES[id].ladder.map(function (r) { return r.id; }); },
-    // what the page's next rung still asks for, for a clerk to read out: { next: rung id ("" at the top or unregistered), jobsLeft: jobs still to finish, flagNeeded: a promotion or grant is also required }
+    ids: function () { return Object.keys(REGISTRATIONS); },
+    ladder: function (id) { return REGISTRATIONS[id].ladder.map(function (r) { return r.id; }); },
+    // what the next rank still requires, for a clerk to read out: { next: rung id ("" at the top or unregistered), jobsLeft: jobs still to finish, flagNeeded: a promotion or grant is also required }
     next: function (s, id) {
-      var page = PAGES[id], r = rankOf(s, id), at = -1;
-      for (var i = 0; i < page.ladder.length; i++) if (page.ladder[i].id === r) at = i;
-      if (r === "none" || at < 0 || at >= page.ladder.length - 1) return { next: "", jobsLeft: 0, flagNeeded: false };
-      var rung = page.ladder[at + 1];
+      var registration = REGISTRATIONS[id], r = rankOf(s, id), at = -1;
+      for (var i = 0; i < registration.ladder.length; i++) if (registration.ladder[i].id === r) at = i;
+      if (r === "none" || at < 0 || at >= registration.ladder.length - 1) return { next: "", jobsLeft: 0, flagNeeded: false };
+      var rung = registration.ladder[at + 1];
       return { next: rung.id, jobsLeft: rung.jobs !== undefined ? Math.max(0, rung.jobs - jobsOf(s, id)) : 0, flagNeeded: rung.flag !== undefined && !truthy(s[rung.flag]) };
     },
     refresh: refresh,
-    // what a scene needs to say or decide about a page, so none of them names a government: whether the player may take a board's work, the message when they may not, the "Insignia:" line after a job, and the
-    // courier's count (every COURIER_SET deliveries credit one job; courierLine says where the count stands, or the finished jobs on the delivery that completed a set)
-    canTake: function (s, id) { return !!pageOf(id).canTake(s); },
-    needText: function (id) { return pageOf(id).needText; },
-    line: function (s, id) { var p = pageOf(id), n = Number(s[p.jobs]) || 0; return "Insignia: " + p.page + " page, " + n + (n === 1 ? " job" : " jobs") + " finished"; },
+    // shared board eligibility, gate copy, credit lines and courier progress keep the wording and rules in one place.
+    // Every COURIER_SET deliveries credit one job with the authority that issued the parcel.
+    canTake: function (s, id) { return !!registrationOf(id).canTake(s); },
+    needText: function (id) { return registrationOf(id).needText; },
+    line: function (s, id) { var p = registrationOf(id), n = Number(s[p.jobs]) || 0; return "Insignia · " + p.government + " · " + n + (n === 1 ? " job" : " jobs") + " finished"; },
     courierDelivered: function (s, id) {
-      var p = pageOf(id), key = Object.keys(PAGES).filter(function (k) { return PAGES[k] === p; })[0], c = (Number(s[p.creditVar]) || 0) + 1;
+      var p = registrationOf(id), key = Object.keys(REGISTRATIONS).filter(function (k) { return REGISTRATIONS[k] === p; })[0], c = (Number(s[p.creditVar]) || 0) + 1;
       if (c >= COURIER_SET) { s[p.creditVar] = 0; this.credit(s, key); } else s[p.creditVar] = c;
     },
     courierLine: function (s, id) {
-      var p = pageOf(id), c = Number(s[p.creditVar]) || 0;
-      return c === 0 ? this.line(s, id) : "Insignia: courier work, " + c + " of " + COURIER_SET + " deliveries toward the next job on the " + p.page + " page";
+      var p = registrationOf(id), c = Number(s[p.creditVar]) || 0;
+      return c === 0 ? this.line(s, id) : "Insignia · " + p.government + " · Courier work: " + c + " of " + COURIER_SET + " deliveries toward the next job";
     },
-    // issue: a government's hall sells the blank disc. It opens no page by itself; register does.
+    // issue: a government's hall sells the blank disc. Registration is handled by register.
     issue: function (s) { s.has_hall_insignia = true; refresh(s); },
-    register: function (s, id) { PAGES[id].register(s); refresh(s); },
-    // finishing a job writes it on the employer's page, so a page that was never opened is opened first
-    credit: function (s, id) { if (!PAGES[id].registered(s)) PAGES[id].register(s); s[PAGES[id].jobs] = jobsOf(s, id) + 1; refresh(s); }
+    register: function (s, id) { REGISTRATIONS[id].register(s); refresh(s); },
+    // finishing a job registers the player with the employer if needed and records the job
+    credit: function (s, id) { if (!REGISTRATIONS[id].registered(s)) REGISTRATIONS[id].register(s); s[REGISTRATIONS[id].jobs] = jobsOf(s, id) + 1; refresh(s); }
   };
 })();
 

@@ -45,7 +45,7 @@
         if (truthy(s.lg_hall_seen)) {
           out.push("Langston Hall is a dressed-stone hall on the upper side of the market square beneath the carved arms of [[house_gault|House Gault]]. The public chamber has benches, a long table where Mayor [[anathram|Anathram]] hears petitions, and shuttered counters where town clerks work beside notices of tolls, levies and militia service. A Contract Board hangs by the doors.");
           if (truthy(s.hall_gault_registered)) {
-            out.push("The clerks opened a House Gault page on your Insignia, free of charge. The Countess likes to know who is hired in her Vale.");
+            out.push("The clerks registered your Insignia with House Gault at no charge. The Countess likes to know who is hired in her Vale.");
           }
         }
         if (truthy(s.lg_hen_seen)) {

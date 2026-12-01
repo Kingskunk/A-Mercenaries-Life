@@ -228,13 +228,13 @@ She writes it into the air above the brass with the silver stylus. The metal clo
 
 *label tm_hall_seals_show
 You hold the brass up to the grille. The young clerk taps the rim with a silver chime-key, and the insignia chimes once.
-*comment A disc bought elsewhere carries no Port Valen page: the grille opens one, free. Otherwise the clerk reads the rank as it stands.
-*temp tm_page_new false
+*comment The clerk registers an existing disc with the Gilded Scales for free or reads its current rank.
+*temp tm_registration_new false
 *if (not(hall_scales_registered))
-  *set tm_page_new true
-*if (tm_page_new)
+  *set tm_registration_new true
+*if (tm_registration_new)
   *script window.Insignia.register(stats, "scales");
-  "A page from the Vale," she says, "and none from us." She presses the Hall's brass die to the disc, and a Port Valen page opens under your name. "Open. No charge for the page." She slides it back across the rail.
+  "I can register this for the Scales," she says. She presses the Hall's brass die to the disc, and its seal appears above your name. "Open. No charge to put you on the roll." She slides it back across the rail.
 *else
   She reads the rank off its face, nods, and slides it back across the rail: $!{hall_insignia_rank_scales}.
 

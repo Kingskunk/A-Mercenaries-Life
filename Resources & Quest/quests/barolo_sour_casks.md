@@ -53,7 +53,7 @@
 *comment THE SOUR CASKS (Barolo intro quest — House Durnell)
 *comment Plan: Resources & Quest/quests/barolo_sour_casks.md
 *comment Triggered from Barolo's Contract Board (port_valen/radiant/notice_board.txt nb_read,
-*comment cr_origin = "nv") under HOUSE AND VILLAGE, gated on a House Gault Insignia page.
+*comment cr_origin = "nv") under HOUSE AND VILLAGE, gated on an Insignia registered with House Gault.
 *comment
 *comment Stages (ba_sc_stage):
 *comment   0 = unstarted
@@ -87,7 +87,7 @@ The clerk at the sloped desk glances over his spectacles without pausing his pen
 
 *label ba_sc_notice_need
 *set scenery_subplace "barolo_village_heads_hall"
-You reach for the sheet, and the village head's mark beside the dark blue wax shows House Gault's work. The posting goes to a bearer of a House Gault page. The clerks at Langston Hall's counters open one on your Contractor's Insignia, or sell you the Insignia with the page already on it.
+You reach for the sheet, and the village head's mark beside the dark blue wax shows House Gault's work. This posting requires a Contractor's Insignia registered with House Gault. The clerks at Langston Hall can register a disc you carry or sell you one already registered.
 *page_break Step back from the posting…
 *set cr_origin "nv"
 *goto_scene port_valen/radiant/notice_board nb_read
@@ -673,7 +673,7 @@ A single lamp burns inside the stone barn doorway, where Margot Durnell waits be
   [b][💰 Received: 3 Silver Marks][/b]
 *if (has_hall_insignia)
   *line_break
-  [b][🏷️ Insignia: House Gault page, ${hall_jobs_gault} @{(hall_jobs_gault = 1) job|jobs} finished][/b]
+  [b][🏷️ Insignia · House Gault · ${hall_jobs_gault} @{(hall_jobs_gault = 1) job|jobs} finished][/b]
 
 *page_break Walk back to the Vineyard Roads…
 *goto_scene Langston/barolo/vineyard_roads ba_vr_hub
@@ -719,7 +719,7 @@ A single lamp burns inside the stone barn doorway, where Margot Durnell waits wi
   [b][💰 Received: 2 Silver Marks][/b]
   *if (has_hall_insignia)
     *line_break
-    [b][🏷️ Insignia: House Gault page, ${hall_jobs_gault} @{(hall_jobs_gault = 1) job|jobs} finished][/b]
+    [b][🏷️ Insignia · House Gault · ${hall_jobs_gault} @{(hall_jobs_gault = 1) job|jobs} finished][/b]
 *else
   *set ba_sc_ending "bribed_caught"
   *set ba_sc_stage 4
@@ -1296,7 +1296,7 @@ He goes on without looking up. "Lucan Veyre is Lady Maelin's son and will have t
   Add `"Langston/barolo/durnell_yard.txt"` so sidebar travel generates the `GEN:BEGIN place_steps home:barolo` block automatically when you run `node tools/gen_city_data.js`.
 * **`Resources & Quest/QUESTS.md`** (add row):
   ```markdown
-  | The Sour Casks | `barolo_sour_casks` | `Langston/barolo/sour_casks.txt` | House Durnell posting on Barolo's Contract Board (requires a House Gault page; credits `hall_jobs_gault`) | `turned_in`, `quiet_leverage`, `bribed`, `bribed_caught`, `escaped` | `quests/barolo_sour_casks.md` |
+  | The Sour Casks | `barolo_sour_casks` | `Langston/barolo/sour_casks.txt` | House Durnell posting on Barolo's Contract Board (requires an Insignia registered with House Gault; credits `hall_jobs_gault`) | `turned_in`, `quiet_leverage`, `bribed`, `bribed_caught`, `escaped` | `quests/barolo_sour_casks.md` |
   ```
 * **`web/mygame/scenes/dev_hub.txt`**:
   Add a test entry calling `*gosub_scene Langston/barolo/sour_casks dev_reset_barolo_sour_casks`, giving a House Gault Insignia (`*script window.Insignia.issue(stats); window.Insignia.register(stats, "gault");`), setting `current_district "barolo"`, `ow_pos "nv"`, `time_period "Morning"`, and jumping to `Langston/barolo/village_heads_hall ba_hall_board`.

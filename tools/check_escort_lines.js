@@ -4,7 +4,7 @@
  *
  * Every wagon line in Overworld CARAVAN_LINES (overworld-data.js) is played through the real engine with tools/scripted_play.js, page by page: the lot in its offer state, the wagon master's offer and the
  * signing, the muster the next morning, a line that left without the player, and the road to the pay (every roll high). Each yard also plays its lot on a day with no line in five skies, and the pay is
- * played at each end of the road, including the House Gault page for a job signed in Langston. The text of every page is compared with tools/escort_snapshots.json.
+ * played at each end of the road, including House Gault credit for a job signed in Langston. The text of every page is compared with tools/escort_snapshots.json.
  *
  * The snapshot was taken from the escort BEFORE it was refactored into a table of yards and lines (2026-10-30), for the first six lines and three yards, and the refactor was kept identical to it: a change that
  * moves a word of those pages fails here. A new town's yard and lines are added to the tables below and to the snapshot with --update, once its pages have been read.
@@ -76,7 +76,7 @@ function scenarios() {
     const st = Object.assign(signed(f, t, 13, "head"), { campaign_day: 13, clock_hour: 16, clock_minute: 0, rj_escort_dest_name: NAMES[t], rj_escort_cur: 3, rj_escort_lost: 1, rj_escort_road: true, hall_scales_registered: true, has_hall_insignia: true, hall_jobs_scales: 4 });
     put("pay_at_" + t, { scene: HE, label: "es_pay", weather: "Clear", time: "Afternoon", day: "Greyday", stats: st, steps: [], watch: ["rj_escort_stage", "hall_jobs_scales", "hall_insignia_rank_scales", "ow_pos", "copper", "silver"] });
   });
-  // a job signed in Langston credits the House Gault page wherever it is paid; one signed in Timbermouth and paid in Langston still credits the Gilded Scales
+  // a job signed in Langston credits House Gault wherever it is paid; one signed in Timbermouth and paid in Langston still credits the Gilded Scales
   const g = Object.assign(signed("lg", "tm", 13, "head"), { campaign_day: 13, clock_hour: 16, clock_minute: 0, rj_escort_dest_name: "Timbermouth", rj_escort_cur: 3, rj_escort_lost: 0, rj_escort_road: true, rj_escort_gov: "gault",
     hall_scales_registered: true, has_hall_insignia: true, hall_gault_registered: true, hall_jobs_scales: 4, hall_jobs_gault: 2, hall_insignia_rank_gault: "listed" });
   put("pay_gault_lg_tm", { scene: HE, label: "es_pay", weather: "Clear", time: "Afternoon", day: "Greyday", stats: g, steps: [], watch: ["rj_escort_stage", "hall_jobs_scales", "hall_jobs_gault", "hall_insignia_rank_gault", "hall_insignia_rank_scales", "ow_pos"] });

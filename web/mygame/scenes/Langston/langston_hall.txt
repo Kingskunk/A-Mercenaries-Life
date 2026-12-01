@@ -101,7 +101,7 @@
   *comment GEN:END place_steps lg_hall_menu:lg_hall_board home:langston
 
 *comment The Contract Board hangs beside the doors. It carries the Hall's forecast slip and the courier postings of Langston (notice_board.txt nb_read, origin "lg"); the wagon line to Timbermouth joins it later. Every notice names
-*comment its patron and carries the Hall's counterseal; the work is open to a House Gault page. Reading it costs five minutes. A board with nothing to take goes back to the chamber (hall_courier.txt cr_back).
+*comment its patron and carries the Hall's counterseal. House Gault registration is required. Reading costs five minutes. An empty board returns to the chamber (hall_courier.txt cr_back).
 *label lg_hall_board
 *set minutes_to_pass 5
 *set time_advance_call_id "lg_hall_board_1"
@@ -173,12 +173,12 @@ The counters run along the wall beneath the notice boards, each behind its shutt
     # Ask a clerk what the Hall wants in a contractor.
       *goto lg_hall_no_insignia
   *if (hall_gault_registered)
-    # Ask a clerk to read your House Gault page. [~5 min]
-      *goto lg_hall_read_page
+    # Ask a clerk about your House Gault rank. [~5 min]
+      *goto lg_hall_read_rank
   # Step back into the chamber.
     *goto lg_hall_front
 
-*comment House Gault opens its page on the player's Insignia here (Insignia.register is safe to run twice). Free: the Countess wants to know who is hired in her Vale (invented 2026-10-30).
+*comment House Gault registers the player's Insignia here at no charge. Insignia.register is safe to run twice.
 *label lg_hall_present
 *set minutes_to_pass 10
 *set time_advance_call_id "lg_hall_present_1"
@@ -188,9 +188,13 @@ The counters run along the wall beneath the notice boards, each behind its shutt
 *line_break
 You lay your Contractor's Insignia on the sloped desk at the nearest open shutter. "I'm looking for work in the Vale," you tell the clerk behind it. "Can the Hall put my name down?"
 
-She turns the disc over with an ink-stained finger, then taps its rim with a short silver chime-key. The brass rings once, and a line of script gathers on its face. "Gilded Scales," she reads. "Port Valen page." She sets the key aside. "That tells me the disc is yours and nobody forged it. Past that it's worth nothing here. This is the Countess's Vale."
+She turns the disc over with an ink-stained finger and taps its rim with a short silver chime-key. The brass rings once, and a line of script gathers on its face.
+*if (hall_scales_registered)
+  "The Gilded Scales," she reads. "They've registered you in the Reach. You'll need the Countess's mark to take work from this Hall."
+*else
+  She reads your name. "That tells me the disc is yours. I'll put you on the Hall's roll."
 
-From a drawer she takes a heavy brass die cut with the arms of House Gault and presses it to the metal until the disc warms under your thumb. A new page opens on the face with your name at the head of it.
+From a drawer she takes a heavy brass die cut with the arms of House Gault and presses it to the disc. The metal warms under your thumb. When she lifts the die, your name appears beneath the horse.
 
 "Listed," she says. "There's no fee. The Countess likes to know who's hired in her Vale." She writes your name in the Hall's book and turns the disc back to you. "That's all the word means. The Hall knows you, and you can take the ordinary work posted here. Finish it well and the Hall remembers."
 
@@ -198,17 +202,17 @@ You tuck the Insignia away and ask where the work gets posted. "By the doors, wh
 
 *goto lg_hall_counters_menu
 
-*comment A clerk reads the player's House Gault page, and what the next rung of it needs, out of Insignia.next. Reading it costs a few minutes at the counter.
-*label lg_hall_read_page
+*comment A clerk reads the player's House Gault rank and the requirements for the next one from Insignia.next.
+*label lg_hall_read_rank
 *set minutes_to_pass 5
 *set time_advance_call_id "lg_hall_read_1"
 *gosub_scene Langston/langston lg_walk_time
 *script var n = window.Insignia.next(stats, "gault"); stats.lg_hall_next = n.next; stats.lg_hall_jobs_left = n.jobsLeft; stats.lg_hall_flag_needed = n.flagNeeded;
 [b]◈ LANGSTON HALL: THE COUNTERS[/b]
 *line_break
-"Would you read my page?" you ask, and set the Insignia on the desk.
+"Where do I stand with the Hall?" you ask, setting the Insignia on the desk.
 
-The clerk touches her chime-key to the brass rim. It rings once, and the House Gault page rises in script under her fingers.
+The clerk touches her chime-key to the brass rim. It rings once, and your rank appears beneath House Gault's horse.
 
 *if (hall_jobs_gault = 0)
   "${name}," she reads. "$!{hall_insignia_rank_gault}. No work closed under the Hall's seal yet."
@@ -225,15 +229,15 @@ The clerk touches her chime-key to the brass rim. It rings once, and the House G
 *elseif (lg_hall_next = "commissioned")
   "Past Vouched there's one more word, and it isn't mine to give," she says. "The Countess grants it from Dunmow, by her own hand and seal."
 *else
-  "Commissioned," she says, and her voice drops a little. "That's the Countess's seal on your page. It's no title and no post. It means the Hall acts on your word when you show it."
+  "Commissioned," she says, and her voice drops a little. "That's the Countess's own seal on your Insignia. Show it to the Hall and they'll act on your word. Titles and posts are granted separately."
 
 *if (hall_insignia_rank_scales != "none")
-  She taps the Port Valen page with a fingernail. "This one the Hall notes and leaves be. It tells me what the Gilded Scales think of you, and their opinion stops at the Reach."
+  She taps the Gilded Scales mark with a fingernail. "Their rank carries weight in the Reach. Here, the Hall goes by what you've done under our seal."
 
 *goto lg_hall_counters_menu
 
-*comment The Hall sells the same disc the Gilded Scales' halls sell, for the same Silver Mark (the user's call, 2026-10-30), and opens its own House Gault page on it. The disc comes with the Gault page only; a Gilded
-*comment Scales hall opens a Port Valen page on it later, free. The payment sits under the refresh-safe currency lock like the other three Insignia sales.
+*comment The Hall sells the disc for a Silver Mark with House Gault registration. The Gilded Scales can register it later at no charge.
+*comment The payment uses the same refresh-safe currency lock as the other three Insignia sales.
 *label lg_hall_buy
 *set minutes_to_pass 10
 *set time_advance_call_id "lg_hall_buy_1"
@@ -244,9 +248,9 @@ The clerk touches her chime-key to the brass rim. It rings once, and the House G
 
 "We do." She lifts a blank brass disc out of a dish under the counter and asks your name.
 
-You give it. She writes it into the air above the brass with a silver stylus, and the metal clouds and warms as a seal and your name work themselves into its face. She presses a brass die cut with the arms of House Gault to it, and a page opens under your name. The disc chimes once.
+You give it. She writes it into the air above the brass with a silver stylus. The metal clouds and warms as your name works itself into its face. She presses a brass die cut with the arms of House Gault to the disc, and the horse appears above your name. The disc chimes once.
 
-"Listed," she says, and slides it across the sloped desk. "One Silver Mark for the disc. The Hall's page comes with it."
+"Listed," she says, and slides it across the sloped desk. "One Silver Mark for the disc. You're on House Gault's roll from today."
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
   *set currency_add_amount (0 - 10)
   *gosub_scene economy currency_add
@@ -269,9 +273,9 @@ You give it. She writes it into the air above the brass with a silver stylus, an
 "What does the Hall want in a contractor?" you ask the nearest clerk.
 
 *if (lg_hall_ask_first)
-  She looks up from her sums. "A Contractor's Insignia. We sell the disc here, a Silver Mark, and the Hall's page comes with it." She taps the sloped desk. "The Gilded Scales sell the same disc in the Reach and put a page of their own on it. Any hall will open its page on a disc you already carry. Then you can read the notices and hope."
+  She looks up from her sums. "A Contractor's Insignia. One Silver Mark buys the disc and gets you on our roll." She taps the sloped desk. "The Gilded Scales sell the same brass in the Reach. If you already carry a disc, bring it in and we'll register it here. Then you can read the notices and hope."
 *else
-  The clerk gives you the same answer as before: the Hall sells the disc for a Silver Mark and opens its page on it, and any hall will do the same for a disc you already carry.
+  The clerk repeats the price. A Silver Mark buys a disc registered with House Gault. If you already carry one, the Hall can put its mark on it.
 
 *goto lg_hall_counters_menu
 

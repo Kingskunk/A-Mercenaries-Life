@@ -1708,7 +1708,7 @@
     };
   }
 
-  // The government whose Insignia page a job taken at this tile credits (inventory-data.js Insignia ids): the id its territory names. Anything unknown credits the Gilded Scales, as every job did before the Vale.
+  // Jobs taken at a tile credit its territory's authority (inventory-data.js Insignia ids). Anything unknown credits the Gilded Scales, as every job did before the Vale.
   function governmentOf(id) {
     var n = NODES[id], t = n && TERRITORIES[n.territory];
     return (t && t.government) || "scales";
