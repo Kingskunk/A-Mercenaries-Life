@@ -274,13 +274,13 @@ You lean close over the oak counter while the tables around you talk over their 
 
   "I pour for all three houses, so you didn't hear this from me," she murmurs. "Durnell's cellar hand, Giles Stroud, dropped better than three silver marks at my night dice table over the last two weeks. Three nights ago he walked in sweating, paid every copper off in bright coin, and hasn't thrown a die since. Same week, a lean wine-buyer off the Langston road started parking an empty two-cask cart behind my stable wall after dusk."
 
-  You nod once in thanks and leave the counter.
+  You thank her quietly.
 *else
   Odalie sets her glass down with a firm click and folds her arms. "I pour for all three houses, love, and I don't trade workers' names across my counter," she says evenly. "If Margot Durnell has cellar trouble, she'll have to watch her own doors."
 
   She turns away to draw a measure from the barrel row, leaving the subject shut.
 
-*goto_scene Langston/barolo/red_stave ba_rs_hall
+*return
 
 *label ba_sc_lead_market_scene
 *set scenery_subplace "barolo_market"
@@ -1233,12 +1233,13 @@ Place the hours subroutine and night-tag `*temp` **above** `*choice` (never insi
   *comment GEN:END place_steps home:barolo
 ```
 
-#### C. `web/mygame/scenes/Langston/barolo/red_stave.txt` (`ba_rs_hall`)
-Add inside `*choice` right after Odalie's base talk option:
+#### C. `web/mygame/scenes/Langston/barolo/red_stave.txt` (`ba_rs_talk_menu`)
+Keep the hall's conversation entry available while Odalie has a lead to give, even if the player has asked all three regular questions. In `ba_rs_talk_menu`, check for the lead before closing an exhausted conversation and add it after the regular topics.
 ```choicescript
   *if ((ba_sc_stage = 2) and (not(ba_sc_tried_odalie)))
     # Ask Odalie quietly about Durnell's cellar hands and night carters. [~15 min]
-      *goto_scene Langston/barolo/sour_casks ba_sc_lead_odalie_scene
+      *gosub_scene Langston/barolo/sour_casks ba_sc_lead_odalie_scene
+      *goto ba_rs_talk_menu
 ```
 
 #### D. `web/mygame/scenes/Langston/barolo/market.txt` (`ba_market_ground`)
