@@ -68,7 +68,13 @@
 
   window.QUESTLOG = [
     {
-      id: "hall_pests", title: "Vermin in the Walls", place: hallPlace("pest", function (s) { return s.rj_pest_where; }),
+      id: "hall_pests", title: "Vermin in the Walls",
+      place: function (s) {
+        var place = String(s.rj_pest_place || "");
+        place = place.charAt(0).toUpperCase() + place.slice(1);
+        var loc = (s.rj_pest_origin && s.rj_pest_origin !== "pv") ? String(s.rj_pest_origin_name || "") : (WARDS[s.rj_pest_where] || "Middle Ward");
+        return place + (loc ? " · " + loc : "") + " · " + daysLeft(s, s.rj_pest_until);
+      },
       active: function (s) { return s.rj_pest_stage === "active" && Number(s.campaign_day) <= Number(s.rj_pest_until); }
     },
     {
@@ -877,6 +883,37 @@
         return c;
       },
       active: function (s) { return s.aly_quest_stage === "active"; }
+    },
+    {
+      id: "marlcross_early_bird",
+      title: "No Early Bird",
+      place: "Marlcross",
+      giver: "Hanna Croft, The Wayfarer's Rest",
+      goal: function (s) {
+        var st = Number(s.mc_eb_stage) || 0;
+        if (st === 1) return "Get Hanna Croft clear of the drunken carters by the threshing yard.";
+        if (st === 2) return "Walk Hanna Croft safely home to her grandmother's cottage south of Marlcross.";
+        if (st === 3) {
+          if (truthy(s.mc_eb_has_bottle) || truthy(s.has_wine)) {
+            return "Climb up to the windmill on Marlcross's ridge at dusk or night to meet Hanna Croft.";
+          }
+          return "Find a bottle of wine (Tamsin Pike at the Wayfarer's Rest may have one) and meet Hanna Croft at the windmill on the ridge at dusk or night.";
+        }
+        return "See Hanna Croft safely home in Marlcross.";
+      },
+      clues: function (s) {
+        var c = [];
+        if (truthy(s.mc_eb_brawled_carters)) c.push("You drove three drunken road carters off Hanna beside the threshing yard.");
+        else if (Number(s.mc_eb_stage) >= 2) c.push("You got the drunken carters off Hanna by the threshing yard without a brawl.");
+        if (truthy(s.mc_eb_saw_black_dogs)) c.push("Hungry ridge wolves prowl the southern ox pasture and slope once the village lamps go out.");
+        if (Number(s.mc_eb_stage) >= 3) c.push("Hanna reached her grandmother's cottage safely and asked you to meet her at the windmill on the ridge after sundown with wine.");
+        if (truthy(s.mc_eb_has_bottle)) c.push("You bought a stoppered bottle of cellar wine from Tamsin Pike.");
+        return c;
+      },
+      active: function (s) {
+        var st = Number(s.mc_eb_stage) || 0;
+        return st >= 1 && st < 5;
+      }
     }
 
   ];

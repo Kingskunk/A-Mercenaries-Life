@@ -1,0 +1,450 @@
+Below is a single, self-contained plan document (ready to save as e.g. `Resources & Quest/TIMBERMOUTH_LOVELY_LETTER_PLAN.md`) covering **Act 1 ("A Lovely Letter")** in Timbermouth, the **"Win Clara for Yourself"** branch (with its own `+1 INT` evening buff so it doesn't overlap Lina’s `+1 CON` or Hanna’s `+1 CHA`), and clean **Act 2 Golden Claw foreshadowing** ready for a future Longshade dungeon pass.
+
+---
+
+```markdown
+# Timbermouth Quest Plan: Act 1 — "A Lovely Letter" (with Act 2 Golden Claw Foreshadowing)
+
+## Status
+
+Planning document ready for implementation. Target settlement: **Timbermouth** (`timbermouth/`).
+Model references: `timbermouth/timbermouth.txt`, `timbermouth/workshops.txt`, `timbermouth/split_pine_inn.txt`, `timbermouth/general_store.txt`, `hartwell/palmcote/lina_verner.txt`.
+Act 2 (the Longshade barrow/ruin dungeon for the stolen Golden Claw) is **deferred** to a later IDE pass; Act 1 plants clean, non-blocking foreshadowing (`tm_claw_foreshadowed`) with zero dead buttons.
+
+---
+
+## 1. Premise, Cast & Timbermouth Fit
+
+### Why Timbermouth (1:1 Riverwood Triangle)
+- **Workshops' Lane (`workshops.txt`, `tm_works_bowyer`):** Already has a bowyer's bench (currently a 1-paragraph look-in). Home to our elven bowyer's hand (**Loran**). Open `Morning`–`Afternoon`, closed `Hallowday`.
+- **The Split Pine Inn & Stables (`split_pine_inn.txt`):** Always open, busy with wagon crews and mill hands. Home to our human singer/carter's son (**Callum Finch**).
+- **Marlow's General Store (`general_store.txt`):** Marlow stays terse with no talk option (per the file header); his younger sister **Clara Marlow** sorts shelves and weighs parcels beside him. Open `Morning`–`Dusk`, closed `Hallowday`.
+
+### Cast (Zero Name Collisions Across Lorebooks)
+- **Loran** (elf man, late 20s — *"Faendal"*): Journeyman at the bowyer's bench in Workshops' Lane. Lean, neat, pale blond hair tied back with waxed hemp cord, leather archer's bracer, ash shavings on his sleeves, quiet and slightly stiff.
+- **Callum Finch** (human man, mid-20s — *"Sven"*): Wagoner's son and tavern singer who lingers at *The Split Pine*. Wavy dark hair, easy crooked grin, neat wool vest, a scratched maple lute leaned against his bench; charming, lazy, and full of himself.
+- **Clara Marlow** (human woman, early 20s — *"Camilla"*): Marlow's younger sister who handles shelving, weights, and back-room stock at *Marlow's General Store*. Bright-eyed, practical, chestnut hair pinned up with a wooden peg, ink smudge on her thumb, far sharper than either suitor realizes.
+
+### Act 2 Foreshadowing Canon (Locked Here So Future Dungeon Matches)
+- **The Stolen Relic:** A heavy **gilded three-taloned claw** (old pre-Empire / Meridian metalwork, palm-sized, with three worn beast/symbol rings etched across its inner palm and heavy talons built to press cleanly into a stone socket).
+- **How Marlow Got It:** A Longshade trapper bartered it at Marlow's counter last winter for salt, oil, and ironware; Marlow set it on a small velvet-lined wooden bracket behind the ledger shelf as a curiosity.
+- **What Happened:** Two nights ago, someone slipped the back storeroom latch and took only the gilded claw—leaving the coin tin and shelves untouched. Marlow has been snapping at everyone since and won't pay the Factor's Hall guards to chase a curio into the Longshade.
+- **Foreshadowing Flag:** `tm_claw_foreshadowed = true` (set organically when Clara mentions the empty bracket after Act 1 wraps up, or during her evening visit). No quest button or journal entry for Act 2 exists yet.
+
+### Design Rules Checked
+- **Zero combat needed:** Pure 10-minute social/comedy village quest with full archetype parity (`Investigation`, `Persuasion`, `Deception`, `Intimidation`, plus sidebar `Thaumaturgy` via `boon_preview`).
+- **Count toward level-up pool:** `tm_ll_success = true` increments `quests_finished + 1` via `count_finished_timbermouth_letter` (on any completed resolution except abandoning).
+- **Distinct Light-Lover Buff Triad:** Lina Verner (Palmcote) = `+1 CON`, Hanna Croft (Marlcross) = `+1 CHA`, **Clara Marlow (Timbermouth) = `+1 INT`**.
+
+---
+
+## 2. Startup Variables (`web/mygame/scenes/startup_parts/`)
+
+Add to the Timbermouth `startup_parts` file, then rebuild with `node tools/build_startup.js`:
+
+```choicescript
+*comment ── TIMBERMOUTH: A LOVELY LETTER (Loran, Callum Finch & Clara Marlow) ──────────────
+*create met_tm_loran false
+*create met_tm_callum false
+*create met_tm_clara false
+*create tm_ll_stage 0
+*comment   0 = unstarted, 1 = carrying letter(s), 2 = Clara answered (report back to winner),
+*comment   5 = finished
+*create tm_ll_finished false
+*create tm_ll_success false
+*create tm_ll_ending "none"
+*comment   "loran_wins" | "callum_wins" | "loran_honest" | "callum_honest" |
+*comment   "exposed_both" | "won_clara" | "extorted"
+*create tm_ll_first "none"
+*comment   "loran" | "callum" (who pitched the fake letter first)
+*create tm_ll_has_loran_fake false
+*create tm_ll_has_callum_fake false
+*create tm_ll_read_letter false
+*create tm_ll_honest_loran false
+*create tm_ll_honest_callum false
+*create tm_ll_loran_persuade_tried false
+*create tm_ll_callum_persuade_tried false
+*create tm_ll_extorted_loran false
+*create tm_ll_extorted_callum false
+*create tm_ll_winner "none"
+*comment   "loran" | "callum"
+*create tm_ll_bluff_failed false
+*create tm_ll_told_truth false
+*create tm_ll_exposed_both false
+*create tm_ll_reward_claimed false
+*create tm_claw_foreshadowed false
+
+*comment ── CLARA MARLOW: REPEATABLE EVENING VISITS (lina_verner.txt model) ────────────────
+*create cm_romance false
+*create cm_home false
+*create cm_away_reason ""
+*create cm_week 0
+*create cm_mood_week 0
+*create cm_in_mood false
+*create cm_visits 0
+*create cm_visit_page 0
+*create cm_trysts 0
+*create cm_tryst_week 0
+*create cm_rp_talk_day 0
+*create cm_rp_menu 0
+*create cm_rp_page 0
+```
+
+---
+
+## 3. Main Scene Blueprint (`web/mygame/scenes/timbermouth/lovely_letter.txt`)
+
+### Beat 1A — Loran's Pitch (`tm_ll_loran_talk`, entered from `workshops.txt` `tm_works_bowyer`)
+- **First meeting (`not(met_tm_loran)`):** Set `met_tm_loran = true`. Loran looks up from tillering an ash stave, introduces himself, and complains bitterly about **Callum Finch** lounging at the Split Pine and trying to charm **Clara Marlow** with cheap verses.
+- **If `tm_ll_stage = 0` (Loran is first):**
+  - He lowers his voice and pulls a folded slip of paper from his leather apron—a pompous, insulting letter forged in Callum's name ("telling Clara he's tired of smelling lamp oil on her sleeves and prefers tavern company"). Asks you to drop it on Clara at Marlow's General Store and say Callum sent it, promising a few coppers and a proper bowyer's lesson.
+  - **Choices:**
+    1. `# Take the forged letter. "I'll see Clara gets it."` → Sets `tm_ll_stage = 1`, `tm_ll_first = "loran"`, `tm_ll_has_loran_fake = true`. Returns to `tm_works_lane_menu`.
+    2. `*if (not(tm_ll_loran_persuade_tried))` `# "Tear that up. Send her an honest note instead."` `[Persuasion DC 13]`
+       - Sets `tm_ll_loran_persuade_tried = true`.
+       - **Success:** Loran flushes to the tips of his ears, drops the fake into the shavings brazier, and scratches three plain, genuine lines onto a clean scrap. Sets `tm_ll_stage = 1`, `tm_ll_first = "loran"`, `tm_ll_honest_loran = true`. Returns to `tm_works_lane_menu`.
+       - **Failure:** He stiffens and insists Callum plays dirty first; leaves you to take the fake or walk away.
+    3. `# "Sort your own love life out, Loran."` → Leaves `tm_ll_stage = 0`. Returns to `tm_works_lane_menu`.
+- **If `tm_ll_stage = 1` and `(tm_ll_has_callum_fake)` and `(not(tm_ll_has_loran_fake))` (Player brings Callum's fake to Loran!):**
+  - **Label `tm_ll_show_loran`:** You unfold Callum's clumsy forgery on the tillering bench. Loran's jaw tightens (*"That lazy lute-strummer thinks he can pass this off as my hand?"*). He immediately dips a quill in wood-marking ink and writes his **own** forged letter signed in Callum's name, begging you to hand *his* to Clara instead.
+  - **Choices:**
+    1. `# Take Loran's forged letter as well.` → Sets `tm_ll_has_loran_fake = true` *(now holding BOTH fakes!)*. Returns to `tm_works_lane_menu`.
+    2. `# "Drop the ink, Loran. Pay me 15 copper bits or I show Clara you were about to forge one too."` `[Intimidation DC 12]` *(runs `boon_preview "thaumaturgy"`)*
+       - **Success:** Loran curses softly and counts `15 copper` onto the bench (`currency_txn_locked`, `tm_ll_extorted_loran = true`).
+       - **Failure:** He tells you to get out of his stall before he calls Edda Roan (`tm_ll_extorted_loran = true` to prevent retries, no coin).
+    3. `# "I don't want another fake. Leave it."` → Returns to `tm_works_lane_menu`.
+- **If `tm_ll_stage = 1` and `(tm_ll_has_loran_fake)` (Returning to Loran before delivering):**
+  - Offer: `# Read the letter closely before delivering it.` (sets `tm_ll_read_letter = true`—obvious wood-marking ink & stiff phrasing), `# Shake Loran down for 15 copper to burn his fake instead of showing Clara.` (`Intimidation DC 12`, if `not(tm_ll_extorted_loran)` → on success pays `15 copper`, clears `tm_ll_has_loran_fake`, if no other letter held ends quest as `tm_ll_ending = "extorted"`, `tm_ll_stage = 5`, `tm_ll_finished = true`, `tm_ll_success = true`), or `# Leave him to his staves.`
+- **If `tm_ll_stage = 2` and `(tm_ll_winner = "loran")` (`tm_ll_loran_finish`):**
+  - Loran beams (or looks slightly sheepish if it was the fake).
+  - **Reward (guarded by `not(tm_ll_reward_claimed)`):**
+    - `currency_add_amount = 15` (15 copper bits)
+    - `*gosub_scene equipment grant_gear "fire_arrow"` (twice, for **2 Fire Arrows**)
+    - Unique buff via `economy apply_unique_buff`: **Bowyer's Eye (`+1 DEX` for 12 hours / 720 min)**
+    - If `(tm_ll_honest_loran)`: `*gosub_scene dice_engine heroic_award "tm_lovely_letter_honest"` + `tm_ll_ending = "loran_honest"`, else `tm_ll_ending = "loran_wins"`.
+    - Sets `tm_ll_stage = 5`, `tm_ll_finished = true`, `tm_ll_success = true`, `refresh_level_up_progress`.
+
+---
+
+### Beat 1B — Callum Finch's Pitch (`tm_ll_callum_talk`, entered from `split_pine_inn.txt` `tm_inn_hall_menu`)
+*Mirror of Beat 1A at The Split Pine:*
+- **First meeting (`not(met_tm_callum)`):** Set `met_tm_callum = true`. Callum lounges at the end of a pale ash table tuning a scratched maple lute, introduces himself, and complains about that *"stiff-backed elf over in the workshops"* skulking around **Clara Marlow**.
+- **If `tm_ll_stage = 0` (Callum is first):**
+  - Slips you a folded slip forged in Loran's name (mocking Timbermouth folk as loud mud-boots and calling Clara dull as sawdust). Promises coin and a song/round at the Split Pine.
+  - Same 3 choices: Take fake (`tm_ll_stage = 1`, `tm_ll_first = "callum"`, `tm_ll_has_callum_fake = true`), Persuade to write an honest note (`Persuasion DC 13` → `tm_ll_honest_callum = true`), or Decline.
+- **If `tm_ll_stage = 1` and `(tm_ll_has_loran_fake)` and `(not(tm_ll_has_callum_fake))` (`tm_ll_show_callum`):**
+  - Callum laughs bitterly at Loran's fake and scribbles his own counter-forgery right on the inn table.
+  - Same 3 choices: Take Callum's fake too (`tm_ll_has_callum_fake = true` → **now holding BOTH fakes!**), Extort `15 copper` (`Intimidation DC 12`, `boon_preview "thaumaturgy"`), or Refuse.
+- **If `tm_ll_stage = 2` and `(tm_ll_winner = "callum")` (`tm_ll_callum_finish`):**
+  - Callum grins wide, slams a coin purse on the ash table, buys you a pine ale on his tab, and launches into a loud, flattering verse about you to the wagon crews.
+  - **Reward (guarded by `not(tm_ll_reward_claimed)`):**
+    - `currency_add_amount = 15` (15 copper bits)
+    - Unique buff via `economy apply_unique_buff`: **Tavern Favor (`+1 CHA` for 12 hours / 720 min)**
+    - If `(tm_ll_honest_callum)`: `*gosub_scene dice_engine heroic_award "tm_lovely_letter_honest"` + `tm_ll_ending = "callum_honest"`, else `tm_ll_ending = "callum_wins"`.
+    - Sets `tm_ll_stage = 5`, `tm_ll_finished = true`, `tm_ll_success = true`, `refresh_level_up_progress`.
+
+---
+
+### Beat 2 — Delivery to Clara Marlow (`tm_ll_clara_talk`, entered from `general_store.txt`)
+*Always clear `*set shop_open ""` when entering from `general_store.txt`!*
+- **First meeting (`not(met_tm_clara)`):** Set `met_tm_clara = true`. Clara pauses from tying hemp twine around oilcloth parcels, pushes a stray lock back behind her ear, and introduces herself as Marlow's sister.
+- **If `tm_ll_stage = 0`:** Short warm exchange—she jokes about her brother weighing everything to the quarter-ounce and rolls her eyes lightly at Loran and Callum dropping by the shop three times a week to buy a single candle or peg. Returns to `tm_store_front`.
+- **If `tm_ll_stage = 1` (`tm_ll_clara_deliver`):**
+  - Optional quick peek if `not(tm_ll_read_letter)`: `# Slip a glance at the folded paper before handing it over.` (`Investigation DC 10` or plain read → sets `tm_ll_read_letter = true` and shows how sloppy the forgery is).
+  - **Delivery Choices:**
+    1. `*if ((tm_ll_has_loran_fake) and (tm_ll_has_callum_fake))` `# Lay BOTH forged letters side by side on the counter and tell her the whole story.`
+       - **Best Comedy Outcome (`tm_ll_clara_both`):** Clara reads Callum's fake, then Loran's fake, checks the smudges on both, and bursts into loud, exasperated laughter (*"Two grown men sneaking letters behind a stranger's cloak like boys fighting over a wooden hoop!"*). Marlow glances over from his brass scale with a silent, flat frown before going back to his nails.
+       - Sets `tm_ll_exposed_both = true`.
+       - **Reward:** `*gosub_scene dice_engine heroic_award "tm_lovely_letter_both"`, `10 copper bits` (`currency_txn_locked`), `*gosub_scene equipment grant_gear "trail_rations"`.
+       - **The "Win Clara for Yourself" Choice (`tm_ll_clara_flirt_menu`):**
+         - `# "Forget both of them. Let me meet you once your brother bars the shutters after dusk."` `[Persuasion DC 11, Adv]`
+           - **Success (`tm_ll_won_clara`):** Clara studies you with bright, amused eyes and smiles. *"The Split Pine's too loud and full of Callum's drinking friends. Come round to the side stair behind the store after dark once Marlow locks the front—and bring honest company, not a fake letter."* Sets `cm_romance = true`, `tm_ll_ending = "won_clara"`, `tm_ll_stage = 5`, `tm_ll_finished = true`, `tm_ll_success = true`, `refresh_level_up_progress`. Runs `tm_ll_claw_hint` (Act 2 foreshadowing).
+           - **Failure:** She laughs warmly and shakes her head (*"Give a girl one evening without somebody courting her—though you're miles better than those two"*). Sets `tm_ll_ending = "exposed_both"`, `tm_ll_stage = 5`, `tm_ll_finished = true`, `tm_ll_success = true`, `refresh_level_up_progress`. Runs `tm_ll_claw_hint`.
+         - `# "Figured you'd rather know what both of them were up to. I'll leave you to your shelves."`
+           - Sets `tm_ll_ending = "exposed_both"`, `tm_ll_stage = 5`, `tm_ll_finished = true`, `tm_ll_success = true`, `refresh_level_up_progress`. Runs `tm_ll_claw_hint`.
+    2. `*if (tm_ll_has_loran_fake)` `# Hand over Loran's fake letter and claim Callum Finch asked you to deliver it.` `[Deception DC 11]`
+       - **Success:** Clara crumples it angrily (*"I knew Callum was vain, I didn't think he was cruel"*), asks you to tell Loran she'd be glad of quiet company after closing. Sets `tm_ll_stage = 2`, `tm_ll_winner = "loran"`.
+       - **Fail-Forward:** She eyes the neat wood-marking ink and stiff phrasing, then looks straight at you (*"Callum doesn't write like a carpenter's tally-board. Loran put you up to this"*). Sets `tm_ll_stage = 2`, `tm_ll_winner = "callum"`, `tm_ll_bluff_failed = true`.
+    3. `*if (tm_ll_has_loran_fake)` `# Hand over Loran's fake letter and tell her Loran forged it to smear Callum.`
+       - Clara shakes her head in disgust at Loran. Sets `tm_ll_stage = 2`, `tm_ll_winner = "callum"`, `tm_ll_told_truth = true`. *(Also offers a harder `[Persuasion DC 13]` flirt check if the player wants to shoot their shot without collecting both letters—success sets `cm_romance = true`, `tm_ll_ending = "won_clara"`, `tm_ll_stage = 5`, `tm_ll_finished = true`, `tm_ll_success = true`, skipping Beat 3!)*
+    4. `*if (tm_ll_has_callum_fake)` `# Hand over Callum's fake letter and claim Loran asked you to deliver it.` `[Deception DC 11]`
+       - Mirror of Choice 2: Success → `tm_ll_winner = "callum"`; Failure → `tm_ll_winner = "loran"`, `tm_ll_bluff_failed = true`.
+    5. `*if (tm_ll_has_callum_fake)` `# Hand over Callum's fake letter and tell her Callum forged it to smear Loran.`
+       - Mirror of Choice 3: `tm_ll_winner = "loran"`, `tm_ll_told_truth = true` (plus optional `Persuasion DC 13` flirt check to win Clara directly).
+    6. `*if (tm_ll_honest_loran)` `# Hand her Loran's plain, honest note.`
+       - Clara reads it twice and softens (*"Not a single boast in it—just honest ink. Tell him I'll walk out to the square with him when we shut up"*). Sets `tm_ll_stage = 2`, `tm_ll_winner = "loran"`.
+    7. `*if (tm_ll_honest_callum)` `# Hand her Callum's honest note.`
+       - Clara smiles in surprise (*"No borrowed ballad lines for once? Tell him he can buy me a cider at the Pine"*). Sets `tm_ll_stage = 2`, `tm_ll_winner = "callum"`.
+
+### Act 2 Golden Claw Foreshadowing Beat (`tm_ll_claw_hint`)
+*Called once when `not(tm_claw_foreshadowed)` at the end of `tm_ll_clara_both` / `tm_ll_won_clara` (or on Clara's first evening visit / return chat after `tm_ll_finished`):*
+```choicescript
+*label tm_ll_claw_hint
+*if (tm_claw_foreshadowed)
+  *return
+*set tm_claw_foreshadowed true
+As Clara reaches behind the counter for the parcel twine, her gaze flicks up to a small velvet-lined wooden bracket nailed above the high ledger shelf—empty now, except for a pale three-pronged outline in the dust.
+
+"Don't mind my brother snapping at customers this week," she murmurs, lowering her voice out of Marlow's reach. "A Longshade trapper bartered an odd old relic here last winter—a heavy gilded claw. Someone slipped our back storeroom latch two nights ago and took nothing but that claw. Marlow's too stubborn to pay the Factor's Hall guards to chase a curio into the woods."
+*return
+```
+*(No quest button, no journal clutter—just a concrete physical hook for Act 2.)*
+
+---
+
+### Post-Quest Repeatable Evening Visits — Clara's Loft (`cm_*`, `lina_verner.txt` Model)
+*Active only when `cm_romance = true`. Lives in the bottom half of `lovely_letter.txt`.*
+
+- **Schedule (`cm_where`):**
+  - `cm_home = true` at **`Night`** (when Marlow's General Store shutters are barred!) AND at **`Dusk` on `Hallowday`** (the rest day, when the store is shut)—except 1 night in 3 (`(campaign_day modulo 3) = 0`), when she is downstairs balancing freight bills (`cm_away_reason = "lamp lit downstairs; helping Marlow with freight rolls"`).
+  - During `Morning`, `Midday`, `Afternoon`, and working-day `Dusk`: `cm_home = false`, `cm_away_reason = "working downstairs in Marlow's store"`.
+  - During `Pre-Dawn`: `cm_home = false`, `cm_away_reason = "asleep before opening"`.
+- **Weekly mood (`cm_week_now`):** Same formula as `lv_week_now`; 50% roll once per campaign week (`cm_mood_week`, `cm_in_mood`).
+- **Rotating greetings (`cm_visits`):** Guarded by `cm_visit_page = page_id`, 3 mood greetings + 3 casual greetings.
+- **Menu (`cm_menu`):**
+  - `# Sit by the loft window and share bread, cheese, and talk. [~30 min]` *(clears hunger once a day, reinforces `tm_ll_claw_hint` if not seen yet)*
+  - `# [Roleplay] Sit by the window and talk with her. [~1 hour]` (`rp_active_scene = "clara_talk"`)
+  - `*if ((cm_in_mood) and (not(cm_tryst_week = cm_week)))` `# Pull her close on the bed in the eaves. [~1 hour]` (written)
+  - `*if ((cm_in_mood) and (not(cm_tryst_week = cm_week)))` `# [Roleplay] Pull her close on the bed in the eaves. [~1 hour]` (`rp_active_scene = "clara_loft"`)
+  - `# Head back down the side stair to the square.` → `timbermouth`
+- **Buff (`cm_tryst_after`):**
+  - `unique_buff_input_name = "Clara's Company"`
+  - `unique_buff_input_desc = "+1 INT (An Evening Above the Store)"`
+  - `unique_buff_input_stat = "int"`
+  - `unique_buff_input_bonus = 1`
+  - `unique_buff_input_minutes = cm_boon_min` (`1440` up to `2880` via `rp_encounter_rating`)
+
+### Level-Up Counter Label (End of `lovely_letter.txt`)
+```choicescript
+*comment replay-ok: refresh_quests_finished resets quests_finished to 0 before calling each counter.
+*label count_finished_timbermouth_letter
+*if (tm_ll_success)
+  *set quests_finished + 1
+*return
+```
+
+---
+
+## 4. Exact Edits to Existing Timbermouth & Engine Files
+
+### A. `web/mygame/scenes/timbermouth/workshops.txt`
+Inside `*label tm_works_bowyer` (right before `*goto tm_works_lane_menu`), add the living bowyer hand & hook:
+```choicescript
+*if (tm_ll_stage = 0)
+  At the far end of the bench, @{(met_tm_loran) Loran|a lean elf journeyman with pale blond hair tied in hemp cord} pauses over a tillering stick, frowning down at a folded scrap of paper beside his inkpot.
+*elseif ((tm_ll_stage = 1) or ((tm_ll_stage = 2) and (tm_ll_winner = "loran")))
+  @{(met_tm_loran) Loran|The elf journeyman} glances up sharply from his bow staves as you step into the doorway.
+*elseif (tm_ll_finished)
+  *if ((tm_ll_ending = "loran_wins") or (tm_ll_ending = "loran_honest"))
+    Loran catches your eye over a seasoned ash stave and gives an easy, grateful nod.
+  *else
+    Loran keeps his eyes fixed stiffly on his spokeshave and does not look up from the bench.
+*if ((tm_ll_stage = 0) or ((tm_ll_stage = 1) or ((tm_ll_stage = 2) and (tm_ll_winner = "loran"))))
+  *choice
+    # Speak with @{(met_tm_loran) Loran|the elf at the bowyer's bench}.
+      *goto_scene timbermouth/lovely_letter tm_ll_loran_talk
+    # Step back out into the lane.
+      *goto tm_works_lane_menu
+```
+
+### B. `web/mygame/scenes/timbermouth/split_pine_inn.txt`
+1. **In `tm_inn_hall` prose (after the time-of-day crowd lines, when `not(time_period = "Pre-Dawn")`):**
+   - If `not(tm_ll_finished)`: *"@{(met_tm_callum) Callum Finch sits|A young human man in a neat wool vest sits} near the hearth with a scratched maple lute propped against the bench, watching the door between chords."*
+   - Else if `(tm_ll_ending = "callum_wins") or (tm_ll_ending = "callum_honest")`: *"Callum Finch lifts a mug toward you from the hearth bench with an easy grin."*
+   - Else: *"Callum Finch plucks sourly at his maple lute near the hearth and turns his shoulder when he spots you."*
+2. **In `tm_inn_hall_menu` `*choice`:**
+   ```choicescript
+   *if ((not(time_period = "Pre-Dawn")) and ((tm_ll_stage = 0) or ((tm_ll_stage = 1) or ((tm_ll_stage = 2) and (tm_ll_winner = "callum")))))
+     # Step over and speak with @{(met_tm_callum) Callum Finch|the young man with the maple lute}.
+       *goto_scene timbermouth/lovely_letter tm_ll_callum_talk
+   ```
+
+### C. `web/mygame/scenes/timbermouth/general_store.txt`
+1. **In `tm_store_front` prose (right after Marlow's line):**
+   - *"@{(met_tm_clara) Clara Marlow|A bright-eyed young woman with chestnut hair pinned up by a wooden peg} works beside the back shelves, tying hemp twine around waxed parcels and checking chalked weights."*
+2. **In `tm_store_front` `*choice` (remember to clear `shop_open ""`!):**
+   ```choicescript
+   *if (tm_ll_stage = 1)
+     # Speak with @{(met_tm_clara) Clara Marlow|the young woman by the shelves} about the letter@{(tm_ll_has_loran_fake and tm_ll_has_callum_fake) s|}.
+       *set shop_open ""
+       *goto_scene timbermouth/lovely_letter tm_ll_clara_deliver
+   *elseif ((tm_ll_stage = 0) and (not(met_tm_clara)))
+     # Say hello to the young woman sorting the shelves.
+       *set shop_open ""
+       *goto_scene timbermouth/lovely_letter tm_ll_clara_talk
+   *elseif ((tm_ll_finished) and (not(tm_claw_foreshadowed)))
+     # Check in with Clara Marlow beside the shelves.
+       *set shop_open ""
+       *goto_scene timbermouth/lovely_letter tm_ll_clara_after
+   ```
+
+### D. `web/mygame/scenes/timbermouth/timbermouth.txt`
+1. **In `tm_enter`:**
+   - Add `*set scenery_subplace ""` so returning from Clara's loft clears the indoor backdrop.
+   - If `(cm_romance)`, call `*gosub_scene timbermouth/lovely_letter cm_where`.
+2. **In `tm_menu` `*choice` (right after `The General Store`):**
+   ```choicescript
+   *if ((cm_romance) and (cm_home))
+     # [b]Clara's Side Stair[/b]: climb up to Clara Marlow's loft behind the store. [~5 min]
+       *goto_scene timbermouth/lovely_letter cm_door
+   *if ((cm_romance) and (not(cm_home)))
+     # [b]Clara's Side Stair[/b] (${cm_away_reason}).
+       *goto_scene timbermouth/lovely_letter cm_shut
+   ```
+
+### E. `web/mygame/scenes/character_progression.txt` & `compile.js`
+- `character_progression.txt` (`refresh_quests_finished`): add `*gosub_scene timbermouth/lovely_letter count_finished_timbermouth_letter`.
+- `compile.js` (`verifyFileName`): add `"timbermouth/lovely_letter"`.
+
+---
+
+## 5. `web/mygame/quest-data.js` Entry
+
+Add to `window.QUESTLOG`:
+
+```javascript
+    {
+      id: "timbermouth_lovely_letter",
+      title: "A Lovely Letter",
+      place: "Timbermouth",
+      giver: function (s) {
+        if (s.tm_ll_first === "loran") return "Loran, the Bowyer's Bench";
+        if (s.tm_ll_first === "callum") return "Callum Finch, The Split Pine";
+        return "Timbermouth";
+      },
+      goal: function (s) {
+        var st = Number(s.tm_ll_stage) || 0;
+        if (st === 2) {
+          if (s.tm_ll_winner === "loran") return "Tell Loran at the bowyer's bench in Workshops' Lane that Clara wants to see him.";
+          if (s.tm_ll_winner === "callum") return "Tell Callum Finch at The Split Pine that Clara wants to see him.";
+        }
+        if (truthy(s.tm_ll_has_loran_fake) && truthy(s.tm_ll_has_callum_fake)) {
+          return "Bring the two forged letters to Clara Marlow at Marlow's General Store.";
+        }
+        if (truthy(s.tm_ll_honest_loran)) return "Deliver Loran's honest note to Clara Marlow at Marlow's General Store.";
+        if (truthy(s.tm_ll_honest_callum)) return "Deliver Callum Finch's honest note to Clara Marlow at Marlow's General Store.";
+        return "Decide what to do with the forged letter meant for Clara Marlow at Marlow's General Store.";
+      },
+      clues: function (s) {
+        var c = [];
+        if (truthy(s.tm_ll_has_loran_fake)) c.push("Loran at the bowyer's bench wrote an insulting fake letter signed in Callum Finch's name.");
+        if (truthy(s.tm_ll_has_callum_fake)) c.push("Callum Finch at The Split Pine wrote an insulting fake letter signed in Loran's name.");
+        if (truthy(s.tm_ll_read_letter)) c.push("The forged letter's wording and ink are clumsy enough that Clara might spot who really wrote it.");
+        if (truthy(s.tm_ll_honest_loran)) c.push("You talked Loran out of the forgery and took a plain, honest note for Clara instead.");
+        if (truthy(s.tm_ll_honest_callum)) c.push("You talked Callum out of the forgery and took an honest note for Clara instead.");
+        if (Number(s.tm_ll_stage) === 2) {
+          c.push(s.tm_ll_winner === "loran"
+            ? "Clara Marlow told you to send Loran her way after closing."
+            : "Clara Marlow told you to send Callum Finch her way after closing.");
+        }
+        return c;
+      },
+      active: function (s) {
+        var st = Number(s.tm_ll_stage) || 0;
+        return st >= 1 && st < 5;
+      }
+    },
+```
+
+---
+
+## 6. `web/mygame/lorebook-timbermouth.js` Entries
+
+Add under `L.entries` in `web/mygame/lorebook-timbermouth.js`:
+
+```javascript
+    {
+      id: "clara_marlow", category: "people", title: "Clara Marlow",
+      sub: "Marlow's sister at the general store",
+      role: "Shop hand, Marlow's General Store (Timbermouth)",
+      link: ["Clara Marlow", "Clara"],
+      tags: ["Timbermouth"], aliases: ["Clara", "Marlow's sister", "general store"],
+      unlock: "met_tm_clara",
+      body: function (s) {
+        var out = [
+          "Marlow's younger sister, a bright-eyed, practical human woman in her early twenties who sorts stock, weighs parcels, and minds the back shelves at [[timbermouth|Marlow's General Store]]. Chestnut hair pinned up with a wooden peg and ink smudges on her thumb, she sees through town gossip far quicker than most people give her credit for."
+        ];
+        if (s.tm_ll_ending === "loran_wins" || s.tm_ll_ending === "loran_honest") {
+          out.push("After a tangle of letters between two local suitors, she chose [[loran|Loran]]'s quiet company over [[callum_finch|Callum Finch]]'s verses.");
+        } else if (s.tm_ll_ending === "callum_wins" || s.tm_ll_ending === "callum_honest") {
+          out.push("After a tangle of letters between two local suitors, she chose [[callum_finch|Callum Finch]] over [[loran|Loran]].");
+        } else if (s.tm_ll_ending === "exposed_both") {
+          out.push("When you laid both forged letters on the counter, she laughed both suitors out of her mind and sent you off with road provisions for shooting straight.");
+        } else if (s.tm_ll_ending === "won_clara") {
+          out.push("After you cut through both suitors' clumsy schemes, she invited you up the side stair behind Marlow's General Store after dark once the front shutters are barred.");
+        }
+        if (truthy(s.tm_claw_foreshadowed)) {
+          out.push("She quietly mentioned that someone slipped Marlow's back storeroom latch and took only an old gilded three-taloned claw bartered in by a Longshade trapper—a heavy relic with worn symbols on its palm.");
+        }
+        return out;
+      },
+      see: ["timbermouth", "marlow", "loran", "callum_finch"]
+    },
+    {
+      id: "loran", category: "people", title: "Loran",
+      sub: "Bowyer's journeyman in Workshops' Lane",
+      role: "Bowyer's hand, Workshops' Lane (Timbermouth)",
+      link: ["Loran"],
+      tags: ["Timbermouth"], aliases: ["Loran", "bowyer", "bowyer's hand", "elf"],
+      unlock: "met_tm_loran",
+      body: function (s) {
+        var out = [
+          "A lean elf journeyman in his late twenties working the bowyer's tillering bench down [[timbermouth|Timbermouth]]'s Workshops' Lane, with pale blond hair tied back in waxed hemp cord, a leather shooting bracer, and ash shavings dusted across his sleeves."
+        ];
+        if (s.tm_ll_ending === "loran_wins" || s.tm_ll_ending === "loran_honest") {
+          out.push("After winning [[clara_marlow|Clara Marlow]]'s favour over [[callum_finch|Callum Finch]], he repaid your help with fire arrows and a sharp pointer on draw and stance.");
+        } else if (truthy(s.tm_ll_finished)) {
+          out.push("His scheme to edge [[callum_finch|Callum Finch]] out of [[clara_marlow|Clara Marlow]]'s favour backfired, leaving him scowling quietly over his ash staves.");
+        }
+        return out;
+      },
+      see: ["timbermouth", "edda_roan", "clara_marlow", "callum_finch"]
+    },
+    {
+      id: "callum_finch", category: "people", title: "Callum Finch",
+      sub: "Wagoner's son and singer at the Split Pine",
+      role: "Regular & lute-player, The Split Pine (Timbermouth)",
+      link: ["Callum Finch", "Callum"],
+      tags: ["Timbermouth"], aliases: ["Callum", "Finch", "singer", "lute"],
+      unlock: "met_tm_callum",
+      body: function (s) {
+        var out = [
+          "A charming, slightly vain young human man in his mid-twenties who lingers near the hearth of [[timbermouth|The Split Pine]] with a scratched maple lute propped against the bench, wavy dark hair, and an easy grin."
+        ];
+        if (s.tm_ll_ending === "callum_wins" || s.tm_ll_ending === "callum_honest") {
+          out.push("After winning [[clara_marlow|Clara Marlow]]'s favour over [[loran|Loran]], he paid you out, bought a round, and sang your name loudly to the wagon crews.");
+        } else if (truthy(s.tm_ll_finished)) {
+          out.push("His scheme against [[loran|Loran]] for [[clara_marlow|Clara Marlow]]'s attention fell flat, leaving him plucking sour chords by the hearth.");
+        }
+        return out;
+      },
+      see: ["timbermouth", "ressa", "clara_marlow", "loran"]
+    },
+```
+
+- Also update `see` lists on `timbermouth`, `marlow`, `edda_roan`, and `ressa` to link `clara_marlow`, `loran`, and `callum_finch`.
+
+---
+
+## 7. Wiring & Verification Checklist (Plus Act 2 Handoff Notes)
+
+1. **Wire-In Steps:**
+   - Add `*create` vars to Timbermouth `startup_parts` → `node tools/build_startup.js`.
+   - Create `web/mygame/scenes/timbermouth/lovely_letter.txt`.
+   - Apply edits to `workshops.txt`, `split_pine_inn.txt`, `general_store.txt`, `timbermouth.txt`, `character_progression.txt`, `compile.js`, `quest-data.js`, `lorebook-timbermouth.js`.
+   - Optional: add `clara_talk` / `clara_loft` to `web/mygame/rp-data.js` (`+1 INT`, 24–48h) and `timbermouth_clara_loft` alias to `scenery.js` / `ambience.js`.
+2. **Verification Commands:**
+   - `node tools/quicktest_scene.js timbermouth/lovely_letter`
+   - `node tools/quicktest_scene.js timbermouth/timbermouth`
+   - `node tools/quicktest_scene.js timbermouth/workshops`
+   - `node tools/quicktest_scene.js timbermouth/split_pine_inn`
+   - `node tools/quicktest_scene.js timbermouth/general_store`
+   - `node tools/lint_all.js web/mygame/scenes/timbermouth/lovely_letter.txt`
+   - Play scripts in `tools/play_scripts/story/timbermouth/`:
+     1. Loran first → show Callum → hold both fakes → expose both → win Clara (`cm_romance = true`, `tm_claw_foreshadowed = true`, Heroic Inspiration).
+     2. Callum first → bluff Clara (pass & fail-forward) → collect reward & buff.
+     3. Honest rewrite path + extortion path.
+3. **Act 2 ("The Golden Claw" Dungeon) Handoff Note for Future IDE Agent:**
+   - Trigger cleanly on `tm_claw_foreshadowed` (or directly at Marlow's General Store once built).
+   - Keep the relic identical to `tm_ll_claw_hint`: a **gilded three-taloned claw with three worn symbols etched across its palm** that fits directly into a stone door socket inside a Longshade ruin/barrow dungeon (`dungeons/*.js`), with optional tie-in to whichever rival lost Act 1 (`tm_ll_ending`)!
+```

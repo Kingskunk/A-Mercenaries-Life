@@ -181,7 +181,10 @@ html.railHidden #rail > * { pointer-events: none; }
 #readDock .rdBtn.back { border-color: var(--ch-brass, #d9a441); color: var(--ch-brass, #d9a441); }
 #readDock .rdBtn:hover, #readDock .rdBtn:focus-visible { border-color: var(--ch-crimson-hi, #b53a35); outline: none; }
 #readDock .rdMini { min-width: 30px; justify-content: center; padding: 5px 6px; font-size: 13px; }
-#readDock .rdStatus { max-width: 150px; overflow: hidden; text-overflow: ellipsis; color: var(--ch-dim, #a99f90); font-size: 11px; margin-right: 2px; }
+#readDock .rdMain { width: 84px; justify-content: center; }   /* fits Read, Play and Pause alike, so the word changing never moves the banner */
+#readDock .rdMore { position: absolute; top: 100%; right: 3px; display: none; gap: 4px; margin-top: 2px; padding: 3px; border: 1px solid var(--ch-line, #4b3d31); border-radius: 7px;
+  background: var(--ch-bg-deep, #12100f); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45); }
+#readDock.open .rdMore { display: flex; }
 
 /* the reader's own floating launcher and strip stay in the page (they hold its logic) but never show: the rail's Read group clicks them (shell.js) */
 #ttsLauncher, #ttsPanel { display: none !important; }

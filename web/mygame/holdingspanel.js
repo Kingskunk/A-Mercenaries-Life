@@ -73,14 +73,17 @@
     return out.join(", ");
   }
 
-  // Who works the farm, against what it needs ("Needs 13 hands · Merel and a farmhand cover 12").
+  // Who works the farm, against what it needs ("Needs 3 hands · You have 13: Merel 8, a farmhand 4, a shepherd boy 1 · 10 to spare"). A hand is a measure of work, not a person.
   function workLine(st) {
-    var h = H(), L = h.labourCover ? h.labourCover(st) : null, Hh = st.hands || {}, who = ["Merel"];
+    var h = H(), L = h.labourCover ? h.labourCover(st) : null, Hh = st.hands || {};
     if (!L) return "";
-    if (Hh.farmhand) who.push(Hh.farmhand === 1 ? "a farmhand" : Hh.farmhand + " farmhands");
-    if (Hh.shepherd) who.push("a shepherd boy");
-    var t = "Needs " + L.need + " hands · " + who.join(" and ") + " cover " + L.cover;
-    if (L.ratio < 1) t += " (short: everything yields " + Math.round(L.ratio * 100) + " percent)";
+    var r = function (n) { return Math.round(n * 10) / 10; }, fh = Hh.farmhand || 0;
+    var who = ["Merel " + r(L.merel)];
+    if (fh) who.push((fh === 1 ? "a farmhand " : fh + " farmhands ") + r(L.farmhand));
+    if (Hh.shepherd) who.push("a shepherd boy " + r(L.shepherd));
+    var t = "Needs " + r(L.need) + " hands · You have " + r(L.cover) + ": " + who.join(", ");
+    if (L.ratio < 1) t += " · short: everything yields " + Math.round(L.ratio * 100) + " percent";
+    else if (L.cover - L.need >= 1) t += " · " + r(L.cover - L.need) + " to spare";
     return t;
   }
   // The buildings, plantings and rights ("a barn, an orchard (bearing), three hives, a share in the mill, the grazing lease").
@@ -116,7 +119,7 @@
     if (!st.weeks || !st.weeks.length) {
       out += "<p class=\"hp-empty\">No full week has passed yet.</p>";
     } else {
-      out += "<table class=\"hp-weeks\"><thead><tr><th>When</th><th>Eggs</th><th>Sold</th><th>Costs</th><th>Your half</th><th></th></tr></thead><tbody>";
+      out += "<table class=\"hp-weeks\"><thead><tr><th>When</th><th>Eggs</th><th>Sold</th><th>Costs</th><th>Your half</th><th>Notes</th></tr></thead><tbody>";
       st.weeks.slice().reverse().forEach(function (w) {
         var ago = Math.max(0, Math.round((today - (w.d + 7)) / 7));
         var when = ago === 0 ? "This week" : (ago === 1 ? "A week ago" : ago + " weeks ago");

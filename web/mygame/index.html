@@ -5322,8 +5322,10 @@ if (window.location.hostname === 'localhost') {
   }
 
   function fetchTTS(text, hash, forceEdge, signal) {
-    if (!settings.serverUrl) return Promise.reject(new Error('No server URL set — click ⚙ to configure.'));
-    var base = settings.serverUrl.replace(/\/+$/, '');
+    // the saved address, else the server the game came from when served at /game/ (server.py, any tunnel), as rp.js does
+    var base = settings.serverUrl || (/^https?:/i.test(location.protocol) && location.pathname.indexOf('/game') === 0 ? location.origin : '');
+    if (!base) return Promise.reject(new Error('No server URL set — click ⚙ to configure.'));
+    base = base.replace(/\/+$/, '');
     return fetch(base + '/tts', {
       method: 'POST',
       signal: signal,

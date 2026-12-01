@@ -1,0 +1,198 @@
+# Pellam farm, Phase 6: story quests and Merel's trust gates
+
+Status: **draft spec, written 2026-11-30, not approved, nothing built.** The designer asked for it to be written now and built later. Parent: `Resources & Quest/FARM_PLAN.md` §7a, §10, §10a, §11, §13 (Phase 6). Builds on Phases 1 to 5 (`quests/pellam_farm_deal.md`, `pellam_farm_phase2.md` to `phase5.md`, `pellam_boundary_stone.md`, `pellam_farm_stabling.md`). Numbers marked *(proposal)* are first guesses to tune. My picks for the open questions are in §12.
+
+## 1. What Phase 6 adds
+
+The farm already works as a game. Phase 6 is the story around it: the people of the Lane, the first visit from the Timbermouth tax assessor, the two beats that turn Merel's trust, the winter that tests the farm, and the Harvest Home night. After that night, Merel is the player's occasional lover, the way Lina Verner is in Palmcote.
+
+**The designer's ruling stands (FARM_PLAN §11):** this is not a romance. No courtship, no marriage, no exclusivity. Merel neither asks nor minds about other women. The player can decline at Harvest Home and stay partners; the farm runs the same.
+
+Already built from FARM_PLAN §10: The End of the Lane (1), First Harvest (3), Something at the Fold (4), The Boundary Stone (5). Phase 6 builds the rest:
+
+| Piece | Quests | Why together |
+| --- | --- | --- |
+| **6a** | The Hedge and the Byre (2); The Taxman (6) and its yearly beat | The early quests. Neither touches the trust gates; both can play on a farm that is already running. |
+| **6b** | The Clearing (7); the trust rules (§3) | Gate 1, and the trust bookkeeping every later piece reads. |
+| **6c** | Linnet Goes Missing (8); The Hard Winter (9) | Gate 2, and the winter choice. |
+| **6d** | Harvest Home (10); Harvest Home night (11); Merel's visits after it | Gate 3 (the cottage) closes here. |
+| **6e** *(optional, last)* | Cottage improvements; small repeatable farm events | Polish that can slot in anywhere. |
+
+Each piece is built and checked before the next, as in Phases 3 to 5.
+
+## 2. When things happen (the calendar)
+
+The farm year runs Aries to Pisces (`holdings.js yearDay`, 360 days; the grain harvest is 1 Scorpio, year day 210; winter from 1 Capricorn, year day 270).
+
+| | When | Where |
+| --- | --- | --- |
+| The Hedge and the Byre | The first spring or summer visit after the deal, by day | The yard |
+| The Taxman | The assessor's window, mid-Scorpio (year days 215 to 224), by day, the first year the farm has something to tax and the player is there | The yard |
+| The Clearing | Any visit from one full season after the deal, with trust 3+, not in winter or severe weather | The yard, then the Longshade |
+| Linnet Goes Missing | The first visit 7+ days after the Clearing, by day | The yard, then the road toward the Longshade |
+| The Hard Winter | The first winter visit while the world has a regional hard winter on (`holdings.js regionalHardWinter`); if none has come by the farm's second winter, that winter counts | The yard, the common |
+| Harvest Home | Late Scorpio, year days 235 to 239, Dusk and Night, every year | The common (green.txt) |
+| Harvest Home night | The same night, once every gate is met | The cottage |
+
+A new variable, `pf_deal_day` (the campaign day the half share was signed), is needed for "one full season after the deal". Old saves need no support.
+
+## 3. Trust (6b)
+
+`pf_trust` already exists. Sources so far:
+
+| Source | Trust |
+| --- | --- |
+| The deal's trust check (pass 2, plain yes 1, fail 0) | 0 to 2 |
+| A successful work day (plough, harvest, lambing, haymaking, slaughter) | +1 each success |
+| First Harvest | +1 |
+| Something at the Fold, won | +1 |
+
+Phase 6 adds:
+
+| Source | Trust |
+| --- | --- |
+| The Hedge and the Byre, settled well | +1 |
+| The Taxman, the count argued down or the bribe refused | +1 |
+| The Clearing, taken to the end | +2 (and the gate flag) |
+| Linnet Goes Missing, Linnet brought home | +1 (and the gate flag) |
+| The Hard Winter, the stores shared with the Lane | +1 |
+| Taking a large share out while the farm runs short (a week with `pf_rep_short`) | no change *(proposal: nothing negative; Merel says so in the report)* |
+
+Work days repeat, so trust keeps climbing on a worked farm. That is fine: trust is a **floor** for the two big asks, not a meter. **The rule:** the Clearing needs trust 3; Harvest Home night needs trust 6 *(proposal)* plus the three gates. No bar in the interface shows it; Merel's lines change with it.
+
+## 4. 6a. The Hedge and the Byre (quest 2)
+
+**The neighbours.** The Lane gets a family next door: **the Garrows** (the name is already burnt into a pen post at the Common Pasture). Old **Tam Garrow**, a slow, proud halfling smallholder, and his grown son. Their cow, a rangy red beast with one horn, keeps coming through the gapped hedge into the farm's strip. *(Names to check against RESERVED at build time.)*
+
+**Spine:** the cow in the barley (hook) → the gap and the Garrows → three ways to settle it → the hedge mended.
+
+- **Hook (yard, by day):** the cow is in the field, and Linnet is chasing it with a broom.
+- **Three approaches:**
+  - **Catch and lead the cow home** (Animal Handling DC 12): back to Garrow's gate, which opens the talk on good terms. A failure: she bolts through the young barley and the strip loses a little (a one-off yield note in `holdings.js`).
+  - **Go and talk to Tam Garrow** (Persuasion DC 12): he agrees to share the hedge-laying. A failure: he says the hedge is Pellam's to keep, which is the old custom, and the player mends it alone.
+  - **Lay the hedge properly yourself** (Athletics DC 12, a day's work, mornings): the gap is closed for good whatever Garrow says. A failure: it holds, but a second break comes in a month (a short repeat beat).
+- **Endings:** Garrows friendly (`pf_garrow` "friendly": a neighbour who lends an ox at ploughing and turns up at Harvest Home) or cool (`"cool"`: civil, no favours). +1 trust if the gap is closed by any route.
+- **Time:** about an hour, or a day for the hedge.
+
+## 5. 6a. The Taxman (quest 6, then yearly)
+
+The Reach has no lord; the tax is the Factor's Hall land rate (FARM_PLAN §10a). Phase 5 already collects it every Scorpio from Merel's put-by. Phase 6 makes the **first visit a quest when the player is there**, and gives later years a short beat.
+
+- **The assessor:** a clerk from the Factor's Hall in Timbermouth with a measuring rod, a donkey and a wax tablet. *(Proposal: give him a name and a lorebook entry at build. Not Osmund Tredge: a different office.)*
+- **The engine:** a new `holdings.js` call, `payTax(stats, id, discount)`, works out this year's due, takes it (put-by, then share, then in kind, as now), marks the year paid so the weekly tick skips it, and publishes what was paid. The quest calls it; years the player is away stay automatic.
+- **Hook:** the assessor at the gate, counting the hens out loud.
+- **The count (three approaches, one try):**
+  - **Check his measure** (Investigation DC 13): he has counted the weedy half as worked, or the lambs as full ewes. The bill drops a fifth *(proposal)*.
+  - **Argue the count** (Persuasion DC 13): the bad year, the blight, the stores already spoken for. The bill drops a tenth.
+  - **Read him** (Insight DC 12): he is padding the count for a coin in his hand. The player can **pay the bribe** (a few silver: the bill drops a quarter; Merel sees it) or **refuse and name it** (he backs down to the true count: +1 trust).
+  - A failure changes nothing; the true count stands.
+- **Yearly beat after the first:** described, not quoted: the assessor's donkey at the gate, the count, the coin. If the player is there, one try at the count each year (same checks, no bribe line after the first refusal).
+- **Time:** about an hour.
+
+## 6. 6b. The Clearing (quest 7, gate 1)
+
+Merel asks the player to take her to where Aldis lies. This is the turn in her trust.
+
+- **Trigger (yard):** trust 3+, a full season since the deal, the player knows the clearing (`dg_seen_lsf_r12` or `peddler_stage` "resolved"), not winter, not severe weather. Merel at the bench in the evening, a quoted ask, once. The player can say yes now, later (the option stays at the yard), or no (she does not ask again for a season).
+- **The trip:** a narrated walk, not a dungeon run: Barleycross to the Longshade's edge and in to the clearing (Room 12), with Merel, a night's camp and back. About two days each way *(to be measured from the overworld at build)*. Linnet stays with a neighbour (the Garrows if friendly, Wenna if not).
+- **The forest beat (three approaches):** the trail is hard to keep and something has been at the camp.
+  - **Lead by the old trail** (Survival DC 13): straight there; an advantage on the night watch.
+  - **Keep her quiet and careful** (Stealth DC 13, for both): past whatever is feeding in the wood.
+  - **Go straight** (no roll): a fight with a beast on the way (the Longshade's wild beasts table), with the player able to keep Merel out of it. Fights are a consequence (QUEST_DESIGN_RULES).
+  - A failure on the first two turns into the fight, at a disadvantage.
+- **The clearing:**
+  - **If the player buried the three** (`lsf_dead_buried`): three mounds. Merel kneels at Aldis's and talks to him for a while; the player can stay near or give her room.
+  - **If not:** what is left of them. Merel asks the player to help her bury him. Three to five hours (a shovel quicker); it sets `lsf_dead_buried`, so the forest room changes too.
+- **The night:** at the camp on the way back, Merel talks: Aldis, the farm, being angry with him for going. Nothing romantic. The player's lines have voice (NARRATIVE_GUIDELINES).
+- **Ending:** `pf_clearing_done`, +2 trust. Merel's report lines get one change of tone afterwards.
+- **If the player turns back** (the beast fight lost, or the player chooses to): they come home; Merel is not angry; she asks again next season.
+
+## 7. 6c. Linnet Goes Missing (quest 8, gate 2)
+
+After the Clearing, Linnet knows where her father lies. She sets off to find it.
+
+- **Trigger (yard, by day):** the first visit 7+ days after the Clearing. Merel at the gate, white: Linnet was not in her bed this morning, and her boots and a heel of bread are gone.
+- **The chase (three approaches, one try each, any order, the clock running):**
+  - **Track her** (Survival DC 12): small boot prints on the road west.
+  - **Ask along the road** (Persuasion or Insight DC 12): a carter saw a girl with a bundle at the Ashrun crossing.
+  - **Ride ahead** (needs a horse, `has_horse`, no roll): the fastest; it skips one stage of the clock.
+  - Each success saves time; each failure costs an hour.
+- **Finding her (the clock decides how):**
+  - **Quick:** at the forest edge, sitting on a stump, too frightened to go in.
+  - **Late:** inside the trees, cornered by a beast (a short fight after an approach beat; the player cannot die here), or with a twisted ankle in a stream bed.
+- **The walk home:** Linnet asks the player straight out what they are to her mother, and whether they are going to leave too. The player answers in their own voice (three answers, none wrong). This is **her acceptance**: `pf_linnet_ok`, +1 trust.
+- **If the player is too late:** the Garrows or Wenna's people find her and bring her home. No acceptance yet; she sulks; the gate can still be met later by a smaller beat (Linnet asks to be shown how to use a sling or ride the horse: a work-day-sized scene, `pf_linnet_ok`).
+
+## 8. 6c. The Hard Winter (quest 9)
+
+- **Trigger:** the first winter visit while a regional hard winter is on, or the farm's second winter if none has come (a guaranteed one, so every player meets it).
+- **The situation:** the Lane has run short of grain and hay. Wenna comes to the farm: the farm has stores (`holdings.js store.grain`, `hay`). Grain is dear at the Lane.
+- **The choice (not a roll):**
+  - **Sell dear at the Lane:** coin now (a one-off price, about double the hold price), and the Lane remembers (Wenna cool; the Garrows cool).
+  - **Sell at the fair price to the neighbours:** an ordinary price, Wenna's thanks, +1 trust.
+  - **Give the hay to the Garrows' beasts and lend seed grain against next harvest:** the farm takes a loss this winter; +1 trust, the Garrows friendly for good, and a small return next autumn.
+  - **Keep it all for the farm:** no change; Merel says nothing, which is its own answer.
+- **The engine:** the farm's store is drawn down through a new `holdings.js` call (sell or give an amount; the share or nothing comes back). Merel's report says what was done.
+- **Time:** an hour at the yard and the Hall.
+
+## 9. 6d. Harvest Home (quest 10) and the night (quest 11, gate 3)
+
+### Harvest Home, every year
+
+- **When:** late Scorpio (year days 235 to 239), Dusk and Night, on the common. The first time is a quest entry; later years are a shorter festival page.
+- **The festival:** a bonfire on the common, trestles from the Hall, a fiddler, the last sheaf hung on the Hall door, Wenna's three-sentence speech. The people the player knows are there: Merel and Linnet, Hob and Wat if hired, Davy, the Garrows, the old men from the pond. Osmund Tredge if the Boundary Stone was lost (he came for Marlowe's share of the goodwill) *(proposal)*.
+- **Things to do:** the sheaf toss (Athletics), the pie table (a meal), a drink with the old men (rumours), dancing with Linnet, and **the dance with Merel**.
+
+### The night
+
+- **Every gate must be met:** `pf_clearing_done`, `pf_linnet_ok`, `pf_cottage`, trust 6+, and a full season since the deal.
+- **If they are:** after the dance Merel walks back down the Lane with the player instead of going in. Linnet is staying at the Garrows' for the festival. At the cottage door she says plainly what she wants and what she doesn't: no promises, no "us", the farm stays the farm. The player chooses:
+  - **Take her in.** The first night. *(The same level of detail as Lina Verner's scenes.)* `pf_lover` true.
+  - **Turn her down gently.** She is not hurt, or says she is not; partners only. `pf_lover_declined` true; she asks once more at next year's Harvest Home and never again.
+- **If a gate is missing:** the dance only. Merel goes home with Linnet. The festival plays again next year.
+
+### Merel's visits afterwards (FARM_PLAN §11; modelled on Lina Verner)
+
+- **When:** at most once a week *(proposal)*, the first night the player sleeps in the cottage that week, when Merel is "in the mood" (a weekly roll, about 50 percent, like Lina's), never in harvest week, never during a quest that has Linnet away or ill.
+- **How:** a knock after Linnet is asleep. Described, not quoted after the first time (repeating dialogue rule). She leaves before light.
+- **The benefit:** a unique timed buff, like "Lina's Warmth" (+1 CON). *(Proposal: "Merel's Steadiness", +1 WIS for a day, so the two do not stack the same score.)*
+- **Nothing else changes:** she runs the farm, splits the takings and argues about the hold order the same as before.
+
+## 10. 6e. Cottage improvements and small farm events *(optional)*
+
+**Cottage improvements** (FARM_PLAN §7a step 3; Merel's builders; the player pays in full; one at a time, like the Port Valen house):
+
+| | Cost *(proposal)* | Takes | What it does |
+| --- | --- | --- | --- |
+| A kitchen garden | 1 gold | 1 week | Herbs and greens for cooking (catalog goods), gathered at the cottage |
+| A porch and bench | 1 gold | 1 week | A yard line; a short rest on it |
+| A cellar | 3 gold | 2 weeks | Stores food at home (a stash like Lantern Lane's) |
+| A second room | 5 gold | 3 weeks | A guest bed; a better sleep line |
+| Glazed windows | 4 gold | 1 week | Prose only (the backdrop already shows them) |
+
+**Small repeatable events** (no quest entries; a page when the player is there, a report line when not): stolen sheep (a trail on the common), a sick cow (Medicine or pay the cow-leech), a broken plough (a day lost or a carpenter's fee), a peddler at the gate (a few goods to buy). One at a time, rare *(proposal: about one a season)*.
+
+## 11. Checks
+
+- **`check_holdings.js`:** `payTax` (the discount, the year marked paid, the weekly tick skipping it); the hard-winter draw from stores; nothing else in the income changes.
+- **Play scripts (refresh true) for every ending:**
+  - Hedge and Byre, each route, pass and fail
+  - Taxman, each route, the bribe paid and refused, a later year's beat
+  - the Clearing with and without `lsf_dead_buried`, each forest route, turning back
+  - Linnet Goes Missing, quick and late, the horse route, the later acceptance beat
+  - the Hard Winter, each choice
+  - Harvest Home with gates met (yes and no) and with each gate missing
+  - a later visit week: in the mood, not, and the buff
+- **Quicktest, lint, and a reading pass** of every quoted conversation for the player's voice.
+- **Dev hub starts:** one per piece (a farm at the right season with the right flags).
+
+## 12. Questions for the designer (my picks in bold)
+
+1. **Trust floor for Harvest Home night:** **6**, or a different number?
+2. **Merel's buff:** **+1 WIS for a day ("Merel's Steadiness")**, or the same +1 CON as Lina's, or none?
+3. **Visits:** **at most once a week with a 50 percent mood roll, like Lina**, or more often now she lives next door?
+4. **The Clearing as a narrated trip** (my pick) rather than a real Longshade dungeon run with Merel as an ally?
+5. **The Hard Winter guaranteed** by the second winter if the world does not roll one (my pick), or only when the world does?
+6. **6e (cottage improvements and small events):** **build after 6d**, or drop for now?
+7. **The working horse** (leave it at the farm to work while you walk): still held for later (my pick)?
+8. **Build order 6a, 6b, 6c, 6d, 6e** (my pick)?

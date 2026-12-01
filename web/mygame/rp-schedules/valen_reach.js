@@ -24,4 +24,14 @@
     Greyday: "Full house on Lamp Stair with music and laughter running late; naps in the afternoon and keeps the coal brazier stoked in her chamber.",
     Hallowday: "Rest day; sleeps in, drops a few coppers near Brother Anselm's Alley Shrine on her morning walk, and spends the afternoon lounging by the fire."
   });
+
+  RPSchedules.add("hanna_croft", {
+    Ironday: "Scrubs down the weekend stew pots at The Wayfarer's Rest, airs out the upstairs straw mattresses for Tamsin, and walks south with fresh soup for Old Bess.",
+    Tideday: "Trades empty flour sacks at the Grain Green in the morning, works the midday counter rush for northbound carters, and slips up to the still windmill after dusk.",
+    Marketday: "Busiest floor day of the week as rye wagons queue at the beam scale; carries bowls and rye ale nonstop until sundown.",
+    Hearthday: "Helps Old Bess weed the cottage garden before noon, bakes dark rye loaves in the Rest's kitchen, and watches the road lamps from the mill loft at dusk.",
+    Forgeday: "Clears plates for Gilded Scales clerks and drovers coming up the High Grey Road, keeping one ear on road rumors from Port Valen.",
+    Greyday: "Late supper crowd around the inn's dice table; stacks clean wooden bowls by the hearth before walking the southern track or climbing the ridge.",
+    Hallowday: "Quieter rest day at the crossing; mends aprons by the cottage peat fire with Old Bess in the morning and takes the evening air up by the tied mill sails."
+  });
 })();

@@ -68,7 +68,7 @@ fs.copyFileSync(path.join(APP, "sw.js"), path.join(OUT, "sw.js"));
 
 // 3. the web app manifest
 const manifest = {
-  name: "Port Valen", short_name: "Port Valen", description: "An RPG in ChoiceScript",
+  name: "A Mercenary's Path", short_name: "Mercenary's Path", description: "An RPG in ChoiceScript",
   start_url: "./", scope: "./", id: "./", display: "fullscreen", display_override: ["fullscreen", "standalone"], orientation: "any",
   background_color: "#12100f", theme_color: "#12100f",
   icons: [
@@ -90,6 +90,12 @@ const files = {};
     files[r] = { h: crypto.createHash("sha1").update(buf).digest("hex").slice(0, 16), s: buf.length };
   });
 })(OUT, "");
+// a build that lost files on the way (another build clearing dist/ at the same moment, a locked file) must not ship: the tablet would take it and show a white page
+const walked = (dir) => Object.keys(files).filter((f) => f.startsWith(dir + "/")).length;
+const short = [];
+if (!files["index.html"]) short.push("index.html is missing");
+[["ambience", nSound], ["scenery", nArt], ["portraits", nPortraits]].forEach(([d, n]) => { if (walked(d) !== n) short.push(d + "/ has " + walked(d) + " of " + n + " files"); });
+if (short.length) { console.error("build_app: dist/ is incomplete (" + short.join("; ") + "). No asset-manifest.json written, so no device will take this build. Run the build again, one at a time."); process.exit(1); }
 const core = Object.keys(files).filter((f) => !f.startsWith("ambience/") && !f.startsWith("scenery/") && !f.startsWith("portraits/"));
 const build = crypto.createHash("sha1").update(Object.keys(files).map((f) => f + ":" + files[f].h).join("|")).digest("hex").slice(0, 12);
 fs.writeFileSync(path.join(OUT, "asset-manifest.json"), JSON.stringify({ build, core, files }, null, 1) + "\n");

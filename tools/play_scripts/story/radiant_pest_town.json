@@ -1,0 +1,44 @@
+{
+  "note": "Regional Vermin in the House (Town Board): sign Hartwell's vermin posting on the Notice Board and enter from the board (refresh-safe).",
+  "scene": "port_valen/radiant/notice_board",
+  "label": "nb_read",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Marketday",
+  "rand": "high",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "cr_origin": "ht",
+    "cr_inline": false,
+    "campaign_day": 3,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "time_period": "Morning",
+    "day_of_week": "Marketday",
+    "has_hall_insignia": true,
+    "hall_gault_registered": true,
+    "hall_insignia_rank_gault": "listed",
+    "hall_jobs_gault": 0,
+    "rj_pest_stage": "none"
+  },
+  "steps": [
+    { "pick": "Press your insignia to the posting and take the vermin job" },
+    { "pick": "Go to your vermin job" }
+  ],
+  "watch": ["rj_pest_stage", "rj_pest_origin", "rj_pest_where", "rj_pest_fee", "rj_pest_gov"],
+  "expect": {
+    "vars": {
+      "rj_pest_stage": "active",
+      "rj_pest_origin": "ht",
+      "rj_pest_where": "town",
+      "rj_pest_fee": 20,
+      "rj_pest_gov": "gault"
+    },
+    "text": [
+      "under the Hall's counterseal",
+      "Job taken: Vermin in the Walls"
+    ]
+  }
+}

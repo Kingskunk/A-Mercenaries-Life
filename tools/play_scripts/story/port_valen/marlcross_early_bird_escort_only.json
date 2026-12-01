@@ -1,0 +1,59 @@
+{
+  "note": "Escort-only ending: Deception bypass at Beat 1 -> Short Track Dusk quiet slip (skips Leg 2 pack) -> wave off Old Bess's gift -> decline windmill invite -> escort_only.",
+  "scene": "port_valen/marlcross/no_early_bird",
+  "label": "mc_eb_yard_hook",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Ironday",
+  "rand": "high",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "marlcross",
+    "wx_zone": "reach",
+    "ow_pos": "mc",
+    "campaign_day": 4,
+    "clock_hour": 18,
+    "clock_minute": 15,
+    "clock_time": "18:15",
+    "mc_seen": true,
+    "mc_rest_seen": true,
+    "mc_sella_met": true,
+    "met_mc_hanna": true
+  },
+  "steps": [
+    { "pick": "Call out that Sella Morren and the Grain Green guards are coming" },
+    { "pick": "Take the short southern track past the threshing yard and ox pasture" },
+    { "pick": "Slip past downwind along the hedge" },
+    { "pick": "Wave both away politely" },
+    { "pick": "Glad you're home safe, Hanna. Let's leave it at a mug at the Rest" }
+  ],
+  "watch": [
+    "mc_eb_stage",
+    "mc_eb_finished",
+    "mc_eb_success",
+    "mc_eb_ending",
+    "mc_eb_route",
+    "mc_eb_quiet_leg1",
+    "mc_eb_bess_gift",
+    "heroic_inspiration",
+    "wait_lock_reason"
+  ],
+  "expect": {
+    "vars": {
+      "mc_eb_stage": 5,
+      "mc_eb_finished": true,
+      "mc_eb_success": true,
+      "mc_eb_ending": "escort_only",
+      "mc_eb_route": "short",
+      "mc_eb_quiet_leg1": true,
+      "mc_eb_bess_gift": "refused",
+      "heroic_inspiration": 1,
+      "wait_lock_reason": ""
+    },
+    "status": "exit"
+  }
+}

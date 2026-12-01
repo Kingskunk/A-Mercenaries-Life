@@ -1,0 +1,57 @@
+{
+  "note": "Repeatable windmill rendezvous: first repeatable visit -> supper -> weekly written tryst -> 24h Hanna's Warmth +1 CHA -> return to crossing.",
+  "scene": "port_valen/marlcross/no_early_bird",
+  "label": "hc_door",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Night",
+  "day": "Tideday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "marlcross",
+    "wx_zone": "reach",
+    "ow_pos": "mc",
+    "campaign_day": 8,
+    "mc_seen": true,
+    "mc_rest_seen": true,
+    "mc_sella_met": true,
+    "met_mc_hanna": true,
+    "mc_eb_stage": 5,
+    "mc_eb_finished": true,
+    "mc_eb_success": true,
+    "mc_eb_ending": "windmill_romance",
+    "hc_romance": true
+  },
+  "steps": [
+    { "pick": "Share bread, cheese, and easy talk by the loft shutter" },
+    { "pick": "Draw her onto the folded blankets" },
+    { "pick": "Linger a few minutes while she laces up, then walk down to the crossing" }
+  ],
+  "watch": [
+    "hc_first_visit_done",
+    "hc_visits",
+    "hc_in_mood",
+    "hc_meal_day",
+    "hc_trysts",
+    "hc_tryst_week",
+    "ambience_intimacy"
+  ],
+  "expect": {
+    "text": [
+      "Hanna's Warmth: +1 CHA for 24 hours"
+    ],
+    "vars": {
+      "hc_first_visit_done": true,
+      "hc_visits": 1,
+      "hc_in_mood": true,
+      "hc_meal_day": 8,
+      "hc_trysts": 1,
+      "hc_tryst_week": 2,
+      "ambience_intimacy": false
+    },
+    "status": "exit"
+  }
+}

@@ -423,7 +423,35 @@
         "A sturdy, broad-shouldered human innkeeper in her mid-forties with coarse dark chestnut hair cut close around her ears, a square weather-beaten jaw, candid slate-blue eyes, and a pale jagged burn scar across the back of her left hand. Wearing a dark russet wool kirtle under a heavy bleached-linen apron with a heavy iron ring of keys at her belt, she keeps the Wayfarer's Rest with a plain rule: the pot is on when it is on, rooms cost three copper, and the yard has water and hay.",
         "During the annual Milling Fair, she keeps the entry book and sends contestants on to the Grain Green when the judges call the table."
       ],
-      see: ["marlcross", "sella_morren"]
+      see: ["marlcross", "sella_morren", "hanna_croft"]
+    },
+    {
+      id: "hanna_croft", category: "people", title: "Hanna Croft",
+      sub: "Server at the Wayfarer's Rest",
+      role: "Floor server and kitchen hand, The Wayfarer's Rest in Marlcross",
+      link: ["Hanna Croft"],
+      tags: ["Marlcross"], aliases: ["Hanna", "Croft", "server", "windmill"],
+      unlock: "met_mc_hanna",
+      body: function (s) {
+        var out = [
+          "A slight, lively half-elf woman in her early twenties who works the floor and kitchen at [[marlcross|Marlcross]]'s Wayfarer's Rest under [[tamsin_pike|Tamsin Pike]]. Copper-brown waves are tied up with a strip of red linen over faintly pointed ears, with a scatter of freckles across the bridge of her nose, quick hazel eyes, and an easy crooked grin above a flour-dusted apron and russet wool kirtle.",
+          "She lives with her grandmother in an outlying cottage past the southern ox pasture and walks home along the farm tracks after clearing the dusk supper bowls."
+        ];
+        if (s.mc_eb_ending === "ignored" || s.mc_eb_ending === "fled_yard" || s.mc_eb_ending === "fled_track") {
+          out.push("After she was cornered on the unlit track past the threshing yard without help, she quit taking the evening shifts at the Rest.");
+        } else if (s.mc_eb_ending === "refused_escort") {
+          out.push("She set out alone down the southern track toward her grandmother's cottage at night and never made it past the ox pasture.");
+        } else if (truthy(s.mc_eb_success)) {
+          out.push("You saw her safely past the ox pasture to her grandmother Old Bess's door after three drunken carters cornered her by the threshing yard.");
+        }
+        if (s.mc_eb_ending === "windmill_friends") {
+          out.push("You met her up at the still windmill on the ridge after sundown to share a drink and talk above the crossing lights; she slips you a mug of rye ale on the house when you stop by the Rest.");
+        } else if (s.mc_eb_ending === "windmill_romance") {
+          out.push("You met her up at the still windmill on the ridge after sundown. When she is free of her grandmother's hearth at dusk or night, the lower mill latch stays off the hook for you.");
+        }
+        return out;
+      },
+      see: ["marlcross", "tamsin_pike", "sella_morren"]
     },
     {
       id: "broadbelt_cousins", category: "people", title: "The Broadbelt Cousins",
@@ -571,11 +599,17 @@
       tags: ["Valen Reach", "Eastern Grainlands", "Trade"], aliases: ["grain green", "cross hall", "windmill", "rye", "milling fair", "eastern high ground"],
       link: ["Marlcross"],
       unlock: "mc_seen",
-      body: [
-        "A village where the High Grey Road meets three farm tracks on the eastern high ground. Its surrounding fields are known for rye: sacks come to the Grain Green to be weighed, then go on to the drying floors, windmill, or raised storehouses.",
-        "The old stone cross and the Cross Hall stand at the meeting of the roads. Its annual Milling Fair turns the Grain Green into a day of pies, prizes, and a very public contest."
-      ],
-      see: ["valen_reach", "sella_morren", "tamsin_pike", "alyndra"]
+      body: function (s) {
+        var out = [
+          "A village where the High Grey Road meets three farm tracks on the eastern high ground. Its surrounding fields are known for rye: sacks come to the Grain Green to be weighed, then go on to the drying floors, windmill, or raised storehouses.",
+          "The old stone cross and the Cross Hall stand at the meeting of the roads. Its annual Milling Fair turns the Grain Green into a day of pies, prizes, and a very public contest."
+        ];
+        if (s.mc_eb_ending === "windmill_friends" || s.mc_eb_ending === "windmill_romance") {
+          out.push("On the ridge above the storehouses, the round stone windmill stands quiet once the miller ties the sails off at sundown, its upper sack loft looking out over the crossing lamps and the High Grey Road.");
+        }
+        return out;
+      },
+      see: ["valen_reach", "sella_morren", "tamsin_pike", "hanna_croft", "alyndra"]
     },
 
     /* -------------------------------------------------------- PLACES: TIDAL FLATS */

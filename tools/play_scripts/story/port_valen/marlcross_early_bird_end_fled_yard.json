@@ -1,0 +1,48 @@
+{
+  "note": "Losing ending fled_yard: enter Beat 1 carter brawl and break off and run.",
+  "scene": "port_valen/marlcross/no_early_bird",
+  "label": "mc_eb_yard_hook",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Ironday",
+  "seed": 7,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "marlcross",
+    "wx_zone": "reach",
+    "ow_pos": "mc",
+    "campaign_day": 4,
+    "mc_seen": true,
+    "mc_rest_seen": true,
+    "mc_sella_met": true,
+    "met_mc_hanna": true
+  },
+  "steps": [
+    { "pick": "Step straight in and break them off her by force" },
+    { "pick": "Break off and run, out of the fight for good." }
+  ],
+  "watch": [
+    "mc_eb_stage",
+    "mc_eb_finished",
+    "mc_eb_success",
+    "mc_eb_ending",
+    "mc_eb_hanna_hurt",
+    "mc_eb_tamsin_cold",
+    "wait_lock_reason"
+  ],
+  "expect": {
+    "vars": {
+      "mc_eb_stage": 5,
+      "mc_eb_finished": true,
+      "mc_eb_success": false,
+      "mc_eb_ending": "fled_yard",
+      "mc_eb_hanna_hurt": true,
+      "mc_eb_tamsin_cold": true,
+      "wait_lock_reason": ""
+    },
+    "status": "exit"
+  }
+}

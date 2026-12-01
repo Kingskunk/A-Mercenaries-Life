@@ -1,0 +1,43 @@
+{
+  "note": "Live Marlcross hub Windmill button test: verify daytime shut button renders on marlcross at mc_eb_stage = 3 and routes cleanly to mc_eb_windmill_day_shut at 0 time cost.",
+  "scene": "port_valen/marlcross/marlcross",
+  "label": "marlcross",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Tideday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "marlcross",
+    "wx_zone": "reach",
+    "ow_pos": "mc",
+    "campaign_day": 5,
+    "mc_seen": true,
+    "mc_rest_seen": true,
+    "mc_sella_met": true,
+    "met_mc_hanna": true,
+    "mc_eb_stage": 3,
+    "mc_eb_success": true,
+    "mc_eb_reward_claimed": true,
+    "mc_eb_invite_day": 4
+  },
+  "steps": [
+    { "pick": "miller at the stones; Hanna said after sundown" }
+  ],
+  "watch": [
+    "mc_eb_stage",
+    "scenery_subplace",
+    "clock_time"
+  ],
+  "expect": {
+    "vars": {
+      "mc_eb_stage": 3,
+      "scenery_subplace": "",
+      "clock_time": "12:00"
+    },
+    "status": "exit"
+  }
+}

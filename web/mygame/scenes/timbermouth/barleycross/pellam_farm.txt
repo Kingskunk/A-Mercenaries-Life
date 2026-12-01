@@ -879,6 +879,9 @@ She stands back, breathing hard, the hayfork still in her other hand. "That's tw
 "Twice?"
 
 "The harvest." She looks at you a moment longer, then turns toward the house, where Linnet is still at the window. "Bed," she calls up to her. "Now." And then, more quietly, to you: "Thank you."
+*if (pf_fold_beast = "wolf")
+
+  *gosub_scene dice_engine heroic_award "pellam_fold_wolf"
 *page_break Back to the yard…
 *goto pf_yard
 
@@ -1352,3 +1355,10 @@ You drop the bar across the door, bank the fire, and stretch out on the mattress
   ${sleep_gear_note}
 *page_break Back to the loft…
 *goto pf_loft
+
+*comment Level-up quest pool: Something at the Fold counts once, and only when won (a lost fold does not).
+*comment replay-ok: refresh_quests_finished (character_progression.txt) sets quests_finished to 0 and then calls this label, so the count is rebuilt from flags on every call and a replay cannot double it.
+*label count_finished_pellam_fold
+*if (pf_fold_stage = "won")
+  *set quests_finished + 1
+*return

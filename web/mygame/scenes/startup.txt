@@ -1635,6 +1635,30 @@
 *comment rj_pest_until: the last day the signed job is open (signing day plus two). rj_pest_walkout: a finished Quarter job, so the avenue walks the player out with its own wording.
 *create rj_pest_until 0
 *create rj_pest_walkout false
+*create rj_pest_origin "pv"
+*create rj_pest_origin_name "Port Valen"
+*create rj_pest_gov "scales"
+*create rj_pest_fee 20
+*create rj_pest_fee_text "2 Silver Marks"
+*create rj_pest_credit_line ""
+*create psp_on false
+*create psp_taken false
+*create psp_open false
+*create psp_full false
+*create psp_key ""
+*create psp_origin ""
+*create psp_origin_name ""
+*create psp_where "town"
+*create psp_house 1
+*create psp_creature "rat"
+*create psp_place ""
+*create psp_fee 20
+*create psp_fee_text "2 Silver Marks"
+*create psp_no 0
+*create ps_p_day 0
+*create ps_taken_log "|"
+*create ps_take_locked false
+*create locked_ps_take_page_id 0
 *comment A House to Be Moved (radiant/hall_haul.txt): rj_haul_stage is "none", "active" or "done". The house and the three items are picked from the five-day block by rj_haul_select.
 *comment rj_haul_l1..3 say which loads are moved; rj_haul_h1..3 are the hours each took and rj_haul_b1..3 the copper bonus for a load that arrived whole, stored by assignment so a replay cannot double them.
 *comment rj_haul_load, _appr, _dc, _skill, _hours and _bonus are scratch for the shared work label.
@@ -11070,6 +11094,54 @@
 *create bs_field ""
 *comment met_osmund: Osmund Tredge, Sefton Marlowe's clerk, has given his name.
 *create met_osmund false
+*comment ── MARLCROSS: NO EARLY BIRD (Hanna Croft; port_valen/marlcross/no_early_bird.txt; plan Resources & Quest/quests/no_early_bird) ──
+*create met_mc_hanna false
+*create mc_eb_stage 0
+*comment   0 = unstarted, 1 = yard confrontation active, 2 = escorting home,
+*comment   3 = invited to windmill at dusk (awaiting evening 1), 5 = finished
+*create mc_eb_finished false
+*create mc_eb_success false
+*create mc_eb_ending "none"
+*comment   "ignored" | "refused_escort" | "fled_yard" | "fled_track" |
+*comment   "escort_only" | "windmill_friends" | "windmill_romance"
+*create mc_eb_reward_claimed false
+*create mc_eb_hanna_hurt false
+*create mc_eb_hanna_alive true
+*create mc_eb_brawled_carters false
+*create mc_eb_route "none"
+*comment   "short" | "ridge"
+*create mc_eb_quiet_leg1 false
+*create mc_eb_ridge_slipped false
+*create mc_eb_ridge_spotted false
+*create mc_eb_saw_black_dogs false
+*create mc_eb_bess_gift "none"
+*comment   "loaf" | "copper" | "refused"
+*create mc_eb_has_bottle false
+*create mc_eb_brought_cask false
+*create mc_eb_brought_ale false
+*create mc_eb_windmill_drink "none"
+*comment   "none" | "bottle" | "cask" | "empty" (latched on Beat 4 arrival for replay safety)
+*create mc_eb_free_ale_day 0
+*create mc_eb_tamsin_cold false
+*create mc_eb_tamsin_noticed false
+*create mc_eb_invite_day 0
+
+*comment ── HANNA CROFT: REPEATABLE WINDMILL RENDEZVOUS (lina_verner.txt pattern) ──────────
+*create hc_romance false
+*create hc_first_visit_done false
+*create hc_home false
+*create hc_away_reason ""
+*create hc_week 0
+*create hc_mood_week 0
+*create hc_in_mood false
+*create hc_visits 0
+*create hc_visit_page 0
+*create hc_meal_day 0
+*create hc_trysts 0
+*create hc_tryst_week 0
+*create hc_rp_talk_day 0
+*create hc_rp_menu 0
+*create hc_rp_page 0
 *comment --- GAME SETTINGS ---
 *comment The real first choice of the game, reached the instant the *create preamble above finishes. Everything
 *comment past this point -- the actual "Begin Campaign" vs. "Developer" fork, the 8 character presets, the combat

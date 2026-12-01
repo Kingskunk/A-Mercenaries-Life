@@ -71,6 +71,7 @@ function sync() {
     return r.json();
   }).then(function (M) {
     if (!M || !M.files || !M.build) throw new Error("bad manifest");
+    if (!M.files["index.html"] || (M.core || []).indexOf("index.html") < 0) throw new Error("manifest has no game page");   // a broken build: never take it (it would leave a white page)
     return Promise.all([readMeta("current"), readMeta("pending")]).then(function (st) {
       var cur = st[0], pend = st[1];
       if (!cur) {                                                       // first run

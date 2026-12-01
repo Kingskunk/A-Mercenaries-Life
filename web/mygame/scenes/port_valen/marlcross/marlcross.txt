@@ -17,8 +17,11 @@
 
 *label marlcross
 *set current_district "marlcross"
+*set scenery_subplace ""
 *gosub_scene calendar update_hub_condition
 *gosub_scene port_valen/marlcross/milling_fair festival_state
+*if (hc_romance)
+  *gosub_scene port_valen/marlcross/no_early_bird hc_where
 *set shop_open ""
 [b]◈ MARLCROSS[/b]
 *line_break
@@ -27,6 +30,9 @@
   *set mc_seen true
 *gosub mc_sky
 *gosub mc_street
+*comment NO EARLY BIRD (port_valen/marlcross/no_early_bird.txt): Dusk/Night rescue hook once Hanna is met (skipped on Milling Fair day).
+*if (((mc_eb_stage = 0) and (met_mc_hanna)) and ((not(marlcross_milling_fair_today)) and ((time_period = "Dusk") or (time_period = "Night"))))
+  *goto_scene port_valen/marlcross/no_early_bird mc_eb_yard_hook
 
 *comment Open-world free time: the sidebar's Wait and Rest work on this page (web/mygame/pagegate.js).
 *set wait_ok_page page_id
@@ -38,6 +44,18 @@
     *goto_scene port_valen/marlcross/grain_green mc_grain_green
   # [b]The Wayfarer's Rest[/b]: a meal, a bed and a stable yard off the High Grey Road. [~5 min]
     *goto_scene port_valen/marlcross/wayfarers_rest mc_wayfarers_rest
+  *if ((mc_eb_stage = 3) and ((time_period = "Dusk") or (time_period = "Night")))
+    # [b]The Windmill on the Ridge[/b]: climb the slope to meet Hanna. [~10 min]
+      *goto_scene port_valen/marlcross/no_early_bird mc_eb_windmill_first
+  *if ((mc_eb_stage = 3) and (not((time_period = "Dusk") or (time_period = "Night"))))
+    # [b]The Windmill on the Ridge[/b] (miller at the stones; Hanna said after sundown).
+      *goto_scene port_valen/marlcross/no_early_bird mc_eb_windmill_day_shut
+  *if ((hc_romance) and (hc_home))
+    # [b]The Windmill on the Ridge[/b]: climb the slope to see Hanna. [~10 min]
+      *goto_scene port_valen/marlcross/no_early_bird hc_door
+  *if ((hc_romance) and (not(hc_home)))
+    # [b]The Windmill on the Ridge[/b] (${hc_away_reason}).
+      *goto_scene port_valen/marlcross/no_early_bird hc_shut
   # [b]The High Grey Road[/b]: leave the village.
     *set ow_pos "mc"
     *goto_scene overworld/overworld ow_here

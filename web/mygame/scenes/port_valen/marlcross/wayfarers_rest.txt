@@ -50,8 +50,18 @@ The Wayfarer's Rest is a broad, low inn built along the road-side edge of the cr
 
 *if (mc_rest_first)
   A sturdy, broad-shouldered human woman in her mid-forties stands behind the rough oak counter in a dark russet wool kirtle and a bleached-linen tavern apron. Her coarse dark chestnut hair is cut short around her ears; a pale, jagged burn scar crosses the back of her left hand to the wrist, and her square, weather-beaten face fixes you with a candid slate-blue stare from above a heavy iron ring of keys at her belt. "Tamsin Pike," she says. "Pot's on when it's on, rooms are three copper, and the yard's got water and hay. What do you need?"
+*elseif (mc_eb_tamsin_cold)
+  Tamsin Pike sets a mug down hard on the oak counter and gives you a brief, flat glance before turning back to the room keys.
 *else
   Tamsin Pike works the counter, with the room keys hanging within reach behind her.
+
+*if ((((mc_eb_hanna_alive) and (not(mc_eb_hanna_hurt))) and (not(marlcross_milling_fair_today))) and (((time_period = "Morning") or (time_period = "Midday")) or ((time_period = "Afternoon") or (time_period = "Dusk"))))
+  *if (not(met_mc_hanna))
+    Near the hearth, a slight half-elf woman with copper-brown waves tied up in red linen stacks clean wooden bowls at the end of a bench.
+  *elseif (mc_eb_finished)
+    Hanna Croft wipes down the end of the nearest bench, throwing you a quick, warm grin when you step through the door.
+  *else
+    Hanna Croft moves between the hearth and the plank benches gathering empty bowls.
 
 *if (marlcross_milling_fair_today)
   *if (marlcross_milling_fair_indoors)
@@ -112,6 +122,42 @@ The Wayfarer's Rest is a broad, low inn built along the road-side edge of the cr
   *if (((marlcross_milling_fair_today and (marlcross_milling_fair_phase = "morning")) and marlcross_milling_fair_registered) and (not(marlcross_milling_fair_completed)))
     # Check that your contest entry is still on Tamsin's register.
       Tamsin taps the chalk number beside your name. "Still there. Judges call the table at midday, so don't wander far."
+
+      *goto mc_wayfarers_rest_menu
+  *if ((((mc_eb_stage = 0) and (not(met_mc_hanna))) and (not(marlcross_milling_fair_today))) and (((time_period = "Morning") or (time_period = "Midday")) or ((time_period = "Afternoon") or (time_period = "Dusk"))))
+    # Chat with the young server while she clears a bench.
+      *goto_scene port_valen/marlcross/no_early_bird mc_eb_meet_hanna
+  *if (((mc_eb_stage = 3) and (not(mc_eb_has_bottle))) and ((((gold * 100) + (silver * 10)) + copper) >= 4))
+    # [4 Copper Bits] Ask Tamsin for a stoppered bottle of cellar wine.
+      *if ((not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id)))
+        *set currency_add_amount (0 - 4)
+        *gosub_scene economy currency_add
+        *set currency_txn_locked true
+        *set locked_currency_txn_page_id page_id
+      *set mc_eb_has_bottle true
+      "Any wine put aside for passing factors?" you ask quietly at the counter.
+
+      Tamsin eyes you for one dry beat, then reaches beneath the shelf and sets a dusty, wax-corked bottle of red wine on the wood. "Four coppers. Don't break the glass."
+
+      [b][🍷 Bought: Bottle of Cellar Wine (4 Copper Bits)][/b]
+
+      *goto mc_wayfarers_rest_menu
+  *if ((((mc_eb_success) and (not(mc_eb_free_ale_day = campaign_day))) and (not(marlcross_milling_fair_today))) and (((time_period = "Morning") or (time_period = "Midday")) or ((time_period = "Afternoon") or (time_period = "Dusk"))))
+    # [On the House] Take the mug of rye ale Hanna slides across the table.@{show_stat_hints  [+1 WIS for 4h]|}
+      *set mc_eb_free_ale_day campaign_day
+      *set tavern_item_cost_copper 0
+      *set tavern_item_hp_heal 0
+      *set tavern_item_temp_hp 0
+      *set tavern_item_type "drink"
+      *set tavern_item_buff_name "Marlcross Rye Ale"
+      *set tavern_item_buff_desc "+1 WIS"
+      *set tavern_item_buff_stat "wis"
+      *set tavern_item_buff_bonus 1
+      *set tavern_item_buff_minutes 240
+      *gosub_scene economy buy_tavern_item
+      Hanna sets a fresh mug of dark rye ale beside your elbow with a quick wink. "Tamsin didn't see me pour that. Drink up."
+
+      [b][Rye Ale Consumed: Steady Mind (+1 WIS for 4 Hours)][/b]
 
       *goto mc_wayfarers_rest_menu
   *if ((((gold * 100) + (silver * 10)) + copper) >= 2)

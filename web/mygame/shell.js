@@ -141,14 +141,22 @@
     dock.id = "readDock";
     dock.setAttribute("role", "group");
     dock.setAttribute("aria-label", "Read aloud");
-    dock.innerHTML = "<span class=\"rdStatus\" data-tts-label=\"status\" hidden></span>" +
-      "<button type=\"button\" class=\"rdBtn\" data-tts=\"read\" title=\"Read this story aloud\"><i></i><span data-tts-label=\"read\">Read</span></button>" +
-      "<button type=\"button\" class=\"rdBtn rdMini\" data-tts=\"stop\" title=\"Stop reading\" hidden>&#9632;</button>" +
-      "<button type=\"button\" class=\"rdBtn rdMini\" data-tts=\"gear\" title=\"Reader settings\" hidden>&#9881;</button>";
+    // 2026-11-30, the user: the dock is only ever as wide as the Read button, so the banner never shifts. Stop and settings hang below it as an overlay while the reader is on; no status text
+    // (the paragraph highlight already shows where the reader is).
+    dock.innerHTML = "<button type=\"button\" class=\"rdBtn rdMain\" data-tts=\"read\" title=\"Read this story aloud\"><i></i><span data-tts-label=\"read\">Read</span></button>" +
+      "<span class=\"rdMore\">" +
+      "<button type=\"button\" class=\"rdBtn rdMini\" data-tts=\"stop\" title=\"Stop reading\">&#9632;</button>" +
+      "<button type=\"button\" class=\"rdBtn rdMini\" data-tts=\"gear\" title=\"Reader settings\">&#9881;</button></span>";
     document.body.appendChild(dock);
+    // The Stop / settings box opens while a mouse is over the dock, and for a moment after any tap on it (a touch screen has no hover); it retracts by itself (2026-11-30, the user).
+    var shut = null, over = false;
+    function peek(ms) { dock.classList.add("open"); clearTimeout(shut); if (ms) shut = setTimeout(function () { dock.classList.remove("open"); }, ms); }
+    dock.addEventListener("pointerenter", function (ev) { if (ev.pointerType === "mouse") { over = true; peek(0); } });
+    dock.addEventListener("pointerleave", function (ev) { if (ev.pointerType === "mouse") { over = false; peek(1200); } });
     dock.addEventListener("click", function (ev) {
       var t = ev.target && ev.target.closest ? ev.target.closest("[data-tts]") : null;
       if (t) ttsClick(t.getAttribute("data-tts"));
+      if (!over) peek(2500);
     });
   }
   function placeDock(present) {
@@ -167,9 +175,7 @@
     if (!dock) buildDock();
     var st = ttsState();
     var btn = dock.querySelector("[data-tts=\"read\"]"), lab = dock.querySelector("[data-tts-label=\"read\"]");
-    var minis = dock.querySelectorAll(".rdMini"), stat = dock.querySelector("[data-tts-label=\"status\"]");
-    for (var m = 0; m < minis.length; m++) setHidden(minis[m], !(st.present && st.on));
-    setHidden(stat, !(st.present && st.on));
+    setHidden(dock.querySelector("[data-tts=\"stop\"]"), !(st.present && st.on));
     placeDock(st.present);
     if (!st.present) return;
     btn.classList.toggle("back", st.playing);
@@ -181,8 +187,6 @@
     var stopGlyph = st.idle ? "✕" : "■", stopTip = st.idle ? "Turn the reader off" : "Stop reading";
     if (stopBtn.textContent !== stopGlyph) stopBtn.textContent = stopGlyph;
     if (stopBtn.getAttribute("title") !== stopTip) stopBtn.setAttribute("title", stopTip);
-    if (stat.textContent !== st.status) stat.textContent = st.status;
-    if (stat.getAttribute("title") !== st.status) stat.setAttribute("title", st.status);
   }
 
   // The real button is "showing" unless the page (or a panel script) has display:none'd it. Trade and Level Up start hidden.

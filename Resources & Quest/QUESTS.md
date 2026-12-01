@@ -46,6 +46,7 @@ The write-ups in `quests/` were moved here word for word from the old version of
 | Tar & Teeth | `millstow_tar_and_teeth` | `hartwell/millstow/tar_and_teeth.txt` | Orik at Millstow's Lake Landing or following the southern-cove shore track after hearing any village rumor | `smuggler_deal`, `village_clean`, `double_cross_blood`, `cove_bait`, `fled_cove` | `quests/tar_and_teeth.md` |
 | The Singing Tunnel | `redvein_singing_tunnel` | `alderford/redvein/singing_tunnel.txt` | Overseer Berek's notice on Redvein's Gather House rail (requires Contractor's Insignia) or meeting Berek at the Eastcut gate | `paid_clean`, `blackmail_greedy`, `blackmail_widows`, `exposed_to_mara`, `berek_killed`, `fled_berek` | `quests/singing_tunnel` |
 | Old Debt on the Ridge | `redvein_old_debt` | `alderford/redvein/old_debt.txt` | Entering The Red Lantern at Dusk or Night at least 2 days after exposing Berek and having Ilyra's aftermath meal | `soren_dead`, `betrayed`, `declined`, `fled_ruin` | `quests/singing_tunnel` |
+| No Early Bird | `marlcross_early_bird` | `port_valen/marlcross/no_early_bird.txt` | Meeting Hanna Croft at The Wayfarer's Rest in Marlcross, then returning to the crossing at dusk or night | `escort_only`, `windmill_friends`, `windmill_romance`; losses `ignored`, `refused_escort`, `fled_yard`, `fled_track` | `quests/no_early_bird` |
 
 ## Hiring Hall jobs and parcels the sidebar lists
 

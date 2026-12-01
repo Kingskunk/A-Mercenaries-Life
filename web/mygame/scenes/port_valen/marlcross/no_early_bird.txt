@@ -1,0 +1,1389 @@
+*comment ====================================================================================
+*comment NO EARLY BIRD (Marlcross village quest & Hanna Croft repeatable windmill rendezvous)
+*comment Plan: Resources & Quest/quests/no_early_bird
+*comment Live hub hooks: wayfarers_rest.txt, marlcross.txt, cross_hall.txt.
+*comment ====================================================================================
+
+*comment ====================================================================================
+*comment BEAT 0: MEETING HANNA AT THE WAYFARER'S REST
+*comment ====================================================================================
+
+*label mc_eb_meet_hanna
+*set scenery_subplace "village_inn_hall"
+*set met_mc_hanna true
+You step aside near the stone hearth to let a slight young woman pass with an armful of wooden bowls. She is in her early twenties, copper-brown waves tied up with a strip of red linen over faintly pointed half-elf ears, a scatter of freckles across the bridge of her nose, and quick hazel eyes above a flour-dusted apron.
+
+She sets the stack on the end of the counter with a dry clatter, wipes her palms on her apron skirt, and catches your look with an easy, crooked grin.
+
+"Careful standing near the kitchen door," she says. "Stay still too long and Tamsin puts a tray in your hands."
+
+"Looks busy enough already," you say, nodding at the scarred tables. "Do the grain carts always drink the place dry?"
+
+"Every dry evening between here and Port Valen," she laughs, leaning one hip against the counter post for a breath's rest. "I'm Hanna. Hanna Croft. Are you bound downriver for the harbor, or taking the High Grey Road north?"
+
+"Still deciding which way pays better," you tell her. "At least the crossing settles down once the carts roll on."
+
+"Up by the stone cross, sure," Hanna says, looking through the front window where the light slants over the pale road. "I clear the supper bowls at dusk, then walk south past the threshing yard and the ox pen to my grandmother's place by the rye fields. Gran won't drop the bar on her door till I'm inside, and the Scales guards over on the Green never step past their warehouse fence once the lamps come on."
+
+From behind the oak counter, Tamsin Pike raps a ladle handle once against the kettle rim. Hanna grins, gives you a quick nod, and turns to gather another tray. "Save your thirst if you're still around later, ${name}."
+
+*goto_scene port_valen/marlcross/wayfarers_rest mc_wayfarers_rest_menu
+
+*comment ====================================================================================
+*comment BEAT 1: CORNERED BY THE THRESHING YARD (DUSK / NIGHT)
+*comment Triggered from marlcross.txt after ◈ MARLCROSS, so this label prints no ◈ title.
+*comment ====================================================================================
+
+*label mc_eb_yard_hook
+*set scenery_subplace ""
+*gosub_scene calendar ensure_navigable_weather
+*set mc_eb_stage 1
+*set wait_lock_reason "Someone is cornered on the southern track."
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*temp eb_can_illusion dg_ss_can
+*temp eb_word_illusion dg_ss_word
+*gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
+*temp eb_can_charm dg_ss_can
+*temp eb_tag_charm dg_ss_tag
+*temp h_int ""
+*temp h_dec ""
+*temp h_per ""
+*temp h_stl ""
+*if (show_stat_hints)
+  *set h_int " [Intimidation DC 12]"
+  *set h_dec " [Deception DC 12]"
+  *set h_per " [Persuasion DC 10, Adv]"
+  *set h_stl " [Stealth DC 12]"
+
+Past the square of yellow light outside the Wayfarer's Rest, down where the southern farm track skirts the fenced threshing yard, a shuttered lantern swings low near the ground. Coarse laughter carries up the ruts, followed by the sharp crack of heavy shoes kicking a wooden hurdle.
+
+Three grain-wagon hands block the narrow track beside the open chaff sheds. The broadest of them, a thick-necked carter reeking of sour rye beer, holds the fringed tail of Hanna Croft's wool shawl in one fist while his two mates crowd the rails on either side.
+
+"Take your hand off the cloth and return to your wagon," Hanna snaps, her shoulders braced against the yard rail and one heel set to kick. "I'm done asking nice."
+
+"Plenty of evening left for a walk first, sweetheart," the broad carter drawls, tugging the shawl an inch closer while the shorter drover snickers behind his cup. Nobody around the crossing benches has looked down the unlit track.
+
+*choice
+  # Step into the lantern light and tell them to let go of her shawl.${h_int}
+    *goto mc_eb_yard_intimidate
+  # Call out that Sella Morren and the Grain Green guards are coming.${h_dec}
+    *goto mc_eb_yard_bluff
+  *if (eb_can_illusion)
+    # [${eb_word_illusion}: Minor Illusion] Fake patrol boots behind the storehouses.
+      *goto mc_eb_yard_illusion
+  *if (eb_can_charm)
+    # [${eb_tag_charm}] Smoothly talk the ringleader into leaving.${h_per}
+      *goto mc_eb_yard_charm
+  # Circle behind the chaff sheds and drop the ringleader unseen.${h_stl}
+    *goto mc_eb_yard_stealth
+  # Step straight in and break them off her by force. [Non-Lethal Brawl]
+    *goto mc_eb_yard_stand
+  # Walk up to the crossing and stay out of it.
+    *goto mc_eb_end_ignored
+
+*label mc_eb_yard_intimidate
+*set scenery_subplace ""
+*gosub_scene dice_engine boon_preview "thaumaturgy"
+*if (boon_will_apply)
+  You walk straight to the edge of the swinging lantern light and stop dead still. When you speak, unnatural weight rolls through your voice and makes the loose chaff screens rattle in their frames. "Drop her shawl. Now."
+*else
+  You walk straight to the edge of the swinging lantern light and stop dead still, fixing the broad carter with a flat, unblinking stare. "Drop her shawl. Get up to the road while you still have all your teeth."
+*gosub_scene dice_engine roll_skill_check 12 "intimidation" "" "" "" "" ""
+*set minutes_to_pass 5
+*set time_advance_call_id "mc_eb_yard_int"
+*gosub mc_eb_advance_time
+*if (check_success)
+  The broad carter looks you up and down through the dim wash of the lamp. Whatever easy sport he thought he had found evaporates in the stillness between you. His fingers open, letting the red-trimmed wool fall onto Hanna's shoulder.
+
+  "Easy now," he mutters into his collar, yielding half a pace. "Only having a laugh." He jerks his chin at the other two, and all three shuffle past you up to the High Grey Road without another glance.
+  *page_break Check on Hanna by the rails…
+  *goto mc_eb_post_yard
+*else
+  The broad carter squints into the lantern glare, then lets out a wet, ugly bark of laughter. He lets go of Hanna's shawl only to pull a stout oak cart stake from his hip loop.
+
+  "Big talk on an empty lane," he spits, shoving forward while his two mates spread out along the ruts. "Teach this meddler some road manners!"
+  *set combat_enemy_advantage false
+  *page_break Meet them by the yard gate…
+  *goto mc_eb_carter_fight
+
+*label mc_eb_yard_bluff
+*set scenery_subplace ""
+You cup one hand near your mouth and stride briskly down from the crossing as if sent ahead. "Clear the lane there! Sella Morren just called both Scales guards off the Green to take names by the sheds!"
+*gosub_scene dice_engine roll_skill_check 12 "deception" "" "" "" "" ""
+*set minutes_to_pass 5
+*set time_advance_call_id "mc_eb_yard_bluff"
+*gosub mc_eb_advance_time
+*if (check_success)
+  All three heads whip round at the crossing lamp at once. The shorter drover swears under his breath, tugging at the ringleader's sleeve. "Factor'll dock our haulage pay if our names hit the village book, Wat. Come on!"
+
+  The broad carter drops Hanna's shawl with a scowl, snatches up his shuttered lantern, and hurries both mates up the ditch bank to the High Grey Road before anyone can follow.
+  *page_break Step up to the yard rails…
+  *goto mc_eb_post_yard
+*else
+  The lanky wagon hand peers past your shoulder at the empty triangle around the stone cross, then snorts. "Liar. Those Scales guards wouldn't leave their locked weight box if the whole village caught fire."
+
+  The broad carter drops Hanna's shawl and swings a short cart stake off his hip, grinning crookedly as all three turn on you. "Clever mouth. Let's see how fast your feet are."
+  *set combat_enemy_advantage false
+  *page_break Hold the track…
+  *goto mc_eb_carter_fight
+
+*label mc_eb_yard_illusion
+*set scenery_subplace ""
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*gosub_scene dungeon dg_spell_cast "minor_illusion"
+You stay in shadow beside the cart ruts and flick two fingers at the corner of the raised storehouses. Instantly, the crunch of four pairs of heavy march-shoes and the sharp clink of iron mail echo down the alley between the grain barns, closing fast.
+
+The three carters freeze. The shorter one nearly drops his cup.
+
+"Patrol off the road!" the lanky hand hisses. The ringleader lets go of Hanna's shawl as if it burned him, and all three scramble over the ditch for their wagon hitch on the High Grey Road.
+*set minutes_to_pass 5
+*set time_advance_call_id "mc_eb_yard_ill"
+*gosub mc_eb_advance_time
+*page_break Step out from the ruts…
+*goto mc_eb_post_yard
+
+*label mc_eb_yard_charm
+*set scenery_subplace ""
+*gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
+*gosub_scene dungeon dg_spell_cast "charm_person"
+You weave a low word under your breath and stroll into the lantern glow with an open, easy posture, clapping a friendly hand near the broad carter's shoulder. "Rough haul up the rise today, friend. Leave the girl to her walk and steer your crew inside before Tamsin taps the last dry barrel without you."
+*set advantage true
+*gosub_scene dice_engine roll_skill_check 10 "persuasion" "" "" "" "" ""
+*set minutes_to_pass 5
+*set time_advance_call_id "mc_eb_yard_charm"
+*gosub mc_eb_advance_time
+*if (check_success)
+  The tension drains right out of the broad carter's shoulders. He blinks twice, rubs the nape of his neck with a sheepish grin, and lets go of Hanna's shawl at once.
+
+  "You're dead right about that barrel," he says warmly, tipping two fingers at Hanna's forehead. "No harm meant, lass. Safe walk home." Before his confused mates can argue, he hooks an arm around each of their necks and marches them off to the inn lights.
+  *page_break Check on Hanna…
+  *goto mc_eb_post_yard
+*else
+  His eyes haze for half a heartbeat, then narrow hard as he shakes his head clear and shoves away a pace. "Don't try sweet-talking me like some gullible farm boy," he snarls, yanking a cart stake free while his mates close in.
+  *set combat_enemy_advantage false
+  *page_break Brace for the brawl…
+  *goto mc_eb_carter_fight
+
+*label mc_eb_yard_stealth
+*set scenery_subplace ""
+*if ((weather_visibility = "poor") or (weather_wet))
+  *set advantage true
+You duck low behind the open chaff sheds, keeping the stacked winnowing screens between you and their lantern until you come up directly behind the broad ringleader's elbow.
+*gosub_scene dice_engine roll_skill_check 12 "stealth" "" "" "" "" ""
+*set minutes_to_pass 5
+*set time_advance_call_id "mc_eb_yard_stl"
+*gosub mc_eb_advance_time
+*if (check_success)
+  Neither of his mates looks past the lamp. You step out of the shed shadow and drive a clean, heavy blow behind the ringleader's ear. He folds straight into the loose chaff without a sound, leaving only his two startled mates scrambling to raise their clubs!
+  *set combat_enemy_advantage false
+  *page_break Finish off the other two…
+  *goto mc_eb_carter_fight_ambush
+*else
+  Your heel catches the rim of an overturned winnowing basket in the gloom, sending it skittering loud over the packed marl. All three carters wheel around at once with wooden stakes already swinging!
+  *set combat_enemy_advantage true
+  *page_break Defend yourself…
+  *goto mc_eb_carter_fight
+
+*label mc_eb_yard_stand
+*set scenery_subplace ""
+You stride straight between Hanna and the broad carter, shoving his forearm off her wool shawl. "Walk away now, or get carried to your cart."
+
+He bares stained teeth and pulls a stout oak stake free while his two mates fan out over the ruts. "Three to one, hero. Let's see how hard you bounce!"
+*set combat_enemy_advantage false
+*page_break Break them off her…
+*goto mc_eb_carter_fight
+
+*label mc_eb_carter_fight
+*set scenery_combat_place "village_green"
+*set combat_player_can_die false
+*set combat_is_nonlethal true
+*set combat_open_sky true
+*set combat_no_morale false
+*set combat_leader_slot 1
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_type "chokepoint"
+*set combat_terrain1_position 0
+*set combat_terrain2_type "cover"
+*set combat_terrain2_position 2
+*set combat_lib_1 "maceman"
+*set combat_enemy_name_override "Rowdy Carter"
+*set combat_enemy_epithet_override "the rowdy carter"
+*set combat_enemy_hp_override 14
+*set combat_enemy_ac_override 11
+*set combat_enemy_atk_override 3
+*set combat_enemy_range 1
+*set combat_lib_2 "maceman"
+*set combat_enemy2_name_override "Drunk Drover"
+*set combat_enemy2_epithet_override "the drunk drover"
+*set combat_enemy2_hp_override 10
+*set combat_enemy2_ac_override 11
+*set combat_enemy2_atk_override 2
+*set combat_enemy2_range 1
+*set combat_lib_3 "maceman"
+*set combat_enemy3_name_override "Wagon Hand"
+*set combat_enemy3_epithet_override "the wagon hand"
+*set combat_enemy3_hp_override 10
+*set combat_enemy3_ac_override 11
+*set combat_enemy3_atk_override 2
+*set combat_enemy3_range 2
+*gosub_scene combat fight_library
+*set scenery_combat_place ""
+*goto mc_eb_carter_fight_after
+
+*label mc_eb_carter_fight_ambush
+*set scenery_combat_place "village_green"
+*set combat_player_can_die false
+*set combat_is_nonlethal true
+*set combat_open_sky true
+*set combat_no_morale false
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_type "chokepoint"
+*set combat_terrain1_position 0
+*set combat_terrain2_type "cover"
+*set combat_terrain2_position 2
+*set combat_lib_1 "maceman"
+*set combat_enemy_name_override "Drunk Drover"
+*set combat_enemy_epithet_override "the drunk drover"
+*set combat_enemy_hp_override 10
+*set combat_enemy_ac_override 11
+*set combat_enemy_atk_override 2
+*set combat_enemy_range 1
+*set combat_lib_2 "maceman"
+*set combat_enemy2_name_override "Wagon Hand"
+*set combat_enemy2_epithet_override "the wagon hand"
+*set combat_enemy2_hp_override 10
+*set combat_enemy2_ac_override 11
+*set combat_enemy2_atk_override 2
+*set combat_enemy2_range 2
+*gosub_scene combat fight_library
+*set scenery_combat_place ""
+*goto mc_eb_carter_fight_after
+
+*label mc_eb_carter_fight_after
+*set scenery_subplace ""
+*if (combat_outcome = "victory")
+  *set mc_eb_brawled_carters true
+  *set minutes_to_pass 10
+  *set time_advance_call_id "mc_eb_carter_win"
+  *gosub mc_eb_advance_time
+  Groaning and clutching bruised ribs, the downed carters haul each other out of the chaff. None of them wants another taste. Snatching up their dented lantern, they limp fast up the bank to the High Grey Road, cursing Marlcross with every ragged breath until night swallows them.
+  *page_break Check on Hanna…
+  *goto mc_eb_post_yard
+*else
+  *set mc_eb_stage 5
+  *set mc_eb_finished true
+  *set mc_eb_ending "fled_yard"
+  *set mc_eb_hanna_hurt true
+  *set mc_eb_tamsin_cold true
+  *set wait_lock_reason ""
+  *set minutes_to_pass 10
+  *set time_advance_call_id "mc_eb_carter_flee"
+  *gosub mc_eb_advance_time
+  Heavy oak stakes drive you up the ruts to the crossing lamps. Behind the chaff sheds, a wooden hurdle crashes over as Hanna wrenches free on a torn sleeve and bolts into the unlit fields alone. By the time the carters clear off down the highway, the track lies empty, and word reaches the inn before morning that Hanna quit the late shift bruised and shaken.
+  *page_break Return to the crossing…
+  *goto mc_eb_exit_crossing
+
+*label mc_eb_end_ignored
+*set scenery_subplace ""
+*set mc_eb_stage 5
+*set mc_eb_finished true
+*set mc_eb_ending "ignored"
+*set mc_eb_hanna_hurt true
+*set mc_eb_tamsin_cold true
+*set wait_lock_reason ""
+*set minutes_to_pass 5
+*set time_advance_call_id "mc_eb_ignored"
+*gosub mc_eb_advance_time
+You turn your collar to the dim track and walk up to the stone cross, leaving the shouting behind the sheds to sort itself out.
+
+Half an hour later a splintered hurdle lies in the ruts and the carters' wagon is gone. Word around the Wayfarer's Rest is curt: Hanna fought her way loose with a split lip and a wrenched wrist, and she will not be working the evening tables anymore.
+*page_break Return to the crossing…
+*goto mc_eb_exit_crossing
+
+*comment ====================================================================================
+*comment BOTTLENECK: AFTER THE THRESHING YARD
+*comment ====================================================================================
+
+*label mc_eb_post_yard
+*set scenery_subplace ""
+*gosub mc_eb_outdoor_sky
+
+Hanna pulls her red-trimmed wool shawl tight around her shoulders, letting out a long, unsteady breath before managing a crooked grin.
+
+*if (mc_eb_brawled_carters)
+  "Remind me never to spill ale on ${feet_prose}," she says, glancing down the ruts where the carters fled. "Thank you, ${name}. Truly. Three of them at once would have gone ugly fast."
+*else
+  "You cleared them off faster than Tamsin clears a table at closing," she says, rubbing her wrist where the ringleader tugged her shawl. "Thank you, ${name}. Truly."
+
+"Why not take a spare bunk at the Rest till daylight?" you ask, looking down the unlit farm track beyond the sheds.
+
+Hanna shakes her head at once. "Gran sits up by the peat fire with the door latch off till I knock. If I'm not in before midnight, she'll march up this track herself with an iron poker, and her knees won't thank either of us."
+
+Her gaze shifts past the threshing yard to the fenced ox pen and the high fields beyond. Inside the rails, a heavy ox stamps hard in the gloom, its chain clinking sharp and nervous.
+
+"Worse than drunk carters out there tonight," she admits in a lower voice. "Drovers coming off the rise have been talking about lean, black-coated ridge wolves creeping down to the cattle rails once the village lamps go out. Would you walk me as far as Gran's gate? It's straight south past the ox pen, or we can loop wide along the storehouse fence and the windmill slope where the ground stays open."
+
+*choice
+  # "Take the short southern track past the threshing yard and ox pasture." [~15 min]
+    *goto mc_eb_route_short
+  # "Loop wide along the storehouse fence and the windmill slope for open ground." [~30 min]
+    *goto mc_eb_route_ridge
+  # "You're clear of the carters now. Head home or return to the inn."
+    *goto mc_eb_end_refused
+
+*label mc_eb_end_refused
+*set scenery_subplace ""
+*set mc_eb_stage 5
+*set mc_eb_finished true
+*set mc_eb_ending "refused_escort"
+*set mc_eb_hanna_alive false
+*set mc_eb_tamsin_cold true
+*set wait_lock_reason ""
+*set minutes_to_pass 10
+*set time_advance_call_id "mc_eb_refused"
+*gosub mc_eb_advance_time
+Hanna's smile fades, replaced by a stiff, polite nod. "Fair enough. You already did more than anyone up at the crossing."
+
+She pulls her shawl over her hair and walks south past the shadowy threshing sheds alone.
+
+Before dawn, shouting wakes the southern lane. Ox-drivers going out to the fences find a torn strip of red linen in the trampled mud where hungry ridge wolves dragged someone into the ditch. Nobody works the floor at the Wayfarer's Rest that morning, and Tamsin Pike's face is carved from stone.
+*page_break Return to Marlcross…
+*goto mc_eb_exit_crossing
+
+*comment ====================================================================================
+*comment BEAT 2A: THE SHORT SOUTHERN TRACK (OX PASTURE -> RYE-FIELD DITCH)
+*comment ====================================================================================
+
+*label mc_eb_route_short
+*set scenery_subplace ""
+*set mc_eb_stage 2
+*set mc_eb_route "short"
+*set mc_eb_saw_black_dogs true
+*set wait_lock_reason "Walking Hanna Croft home through the dark."
+*gosub_scene dungeon dg_swa_check
+*temp s1_can_swa dg_swa_can
+*temp s1_tag_swa dg_swa_tag
+*temp s1_lit false
+*if (((has_hooded_lantern) or (has_pitch_torch)) or ((known_light) or (equipped_weapon_id = "moonshard")))
+  *set s1_lit true
+*temp s1_dark_ok false
+*if (((s1_lit) or (sees_in_dark)) or (darksight_minutes_left > 0))
+  *set s1_dark_ok true
+*temp s1_can_fire false
+*if ((has_pitch_torch) or ((known_control_flames) and (has_hooded_lantern)))
+  *set s1_can_fire true
+*temp s1_fire_hint ""
+*temp s1_stl_hint ""
+*if (show_stat_hints)
+  *if (known_control_flames)
+    *set s1_fire_hint " [Control Flames]"
+  *else
+    *set s1_fire_hint " [Uses 1 Pitch Torch | Intimidation or Survival DC 11]"
+  *if (not(s1_dark_ok))
+    *set s1_stl_hint " [Stealth or Survival DC 12, Disadv in Dark]"
+  *else
+    *set s1_stl_hint " [Stealth or Survival DC 12]"
+
+You turn south past the last open threshing shed, where thick thorn hedges press close on one side and the split-rail fence of the ox pasture runs along the other.
+*gosub mc_eb_outdoor_sky
+
+*if (not(s1_dark_ok))
+  Without a lamp or night sight, the hollow between the high hedges is pitch black beyond a few paces.
+
+Thirty yards down the ruts, the penned oxen snort and strain hard against their chains. Two lean, soot-coated ridge wolves pace the far side of the lower fence rail, ribs showing sharp under coarse fur, pale eyes fixed on the gap where the farm track squeezes past the gatepost.
+
+Hanna stops right behind your shoulder, breathing shallow and steady. "Those are the ones the carters saw," she whispers.
+
+*choice
+  *if (s1_can_fire)
+    # Drive the wolves off with bright fire.${s1_fire_hint}
+      *goto mc_eb_short_fire
+  *if (s1_can_swa)
+    # [${s1_tag_swa}] Warn the pair off in beast-tongue.
+      *goto mc_eb_short_swa
+  # Slip past downwind along the hedge.${s1_stl_hint}
+    *goto mc_eb_short_stealth
+  # Step in front of Hanna and clear the track by force. [Lethal Combat]
+    *goto mc_eb_short_stand
+
+*label mc_eb_short_fire
+*set scenery_subplace ""
+*if (known_control_flames)
+  You raise your light at the dry fence post and snap a sharp gesture with your free hand. A sudden sheet of roaring orange flame leaps three feet high along the timber rail without burning the wood. Both ridge wolves yelp, tuck their tails hard against their bellies, and bolt wide over the stubble field.
+  *set mc_eb_quiet_leg1 true
+  *page_break Hurry down the track…
+  *goto mc_eb_short_leg2
+*if ((not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id)))
+  *gosub_scene equipment spend_consumable "pitch_torch"
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+You strike a pitch torch into sputtering red flame and sweep it low across the fence gap, showering resin sparks onto the ruts as you advance a hard step.
+*gosub_scene dice_engine roll_skill_check 11 "intimidation" "" "survival" "" "" ""
+*if (check_success)
+  The hot resin smoke hits their noses first. Snarling once at the glare, the lead wolf backs off the rail and lopes away into the scrub with its mate close behind.
+
+  [b][🔥 Used: 1 Pitch Torch][/b]
+  *set mc_eb_quiet_leg1 true
+  *page_break Keep moving down the lane…
+  *goto mc_eb_short_leg2
+*else
+  Wind flattens the torch flame sideways, and hunger beats out fear. Instead of yielding, the heavier wolf clears the lower rail in one lean bound while its mate scrambles under the post!
+
+  [b][🔥 Used: 1 Pitch Torch][/b]
+  *set combat_enemy_advantage false
+  *page_break Hold the narrow track…
+  *goto mc_eb_wolf_fight_1
+
+*label mc_eb_short_swa
+*set scenery_subplace ""
+*gosub_scene dungeon dg_swa_check
+*temp swa1_cost dg_swa_cost
+*gosub_scene dungeon dg_swa_cast
+*if (swa1_cost = "active")
+  With the beast-speech still humming in your ears, you drop into a crouch and let a low, territorial warning rumble from your chest: nothing penned here is easy meat tonight, and iron waits on this track.
+*else
+  You murmur the old cadence under your breath until the nervous huffing of the oxen and the low growl by the fence sharpen into plain meaning, then answer the lead wolf in its own rough voice: this lane is guarded, and hunting it means blood.
+
+The pack leader freezes with one paw raised, ears flattening as it weighs your scent and certainty. After a tense second it gives a short chuff and trots off up the open rise, drawing its mate into the shadows behind it.
+
+Hanna stares at the empty fence, then at the side of your face. "You'll have to tell me where you picked that trick up."
+*set mc_eb_quiet_leg1 true
+*page_break Continue down the southern track…
+*goto mc_eb_short_leg2
+
+*label mc_eb_short_stealth
+*set scenery_subplace ""
+*temp ss_lit false
+*if (((has_hooded_lantern) or (has_pitch_torch)) or ((known_light) or (equipped_weapon_id = "moonshard")))
+  *set ss_lit true
+*temp ss_dark_ok false
+*if (((ss_lit) or (sees_in_dark)) or (darksight_minutes_left > 0))
+  *set ss_dark_ok true
+*if (((not(ss_lit)) and ((sees_in_dark) or (darksight_minutes_left > 0))) or ((weather_visibility = "poor") or (weather_wet)))
+  *set advantage true
+*if (not(ss_dark_ok))
+  *set disadvantage true
+You touch Hanna's elbow to guide her tight against the downwind thorn hedge, timing each step to the restless stamping of the oxen across the lane.
+*gosub_scene dice_engine roll_skill_check 12 "stealth" "" "survival" "" "" ""
+*if (check_success)
+  Both wolves hold their muzzles toward the cattle scent inside the rails. Step by careful step, you ease Hanna past the gatepost and around the bend in the hedge without either beast turning its head.
+  *set mc_eb_quiet_leg1 true
+  *page_break Follow the track to the cottages…
+  *goto mc_eb_short_leg2
+*else
+  A dry reed cracks sharp under Hanna's shoe. Both sleek heads snap round at once; teeth flash pale in the gloom as the pair vaults the lower pasture rail straight at you!
+  *set combat_enemy_advantage false
+  *if (not(ss_dark_ok))
+    *set combat_enemy_advantage true
+  *page_break Meet their rush…
+  *goto mc_eb_wolf_fight_1
+
+*label mc_eb_short_stand
+*set scenery_subplace ""
+You motion Hanna two paces behind you against the hedge and step squarely into the middle of the track, bringing your ${weapon} ready as the wolves crouch to spring.
+*set combat_enemy_advantage false
+*page_break Clear the track…
+*goto mc_eb_wolf_fight_1
+
+*label mc_eb_wolf_fight_1
+*set scenery_combat_place "village_green"
+*set combat_player_can_die true
+*set combat_is_nonlethal false
+*set combat_open_sky true
+*set combat_no_morale false
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_type "chokepoint"
+*set combat_terrain1_position 0
+*set combat_terrain2_type "cover"
+*set combat_terrain2_position 2
+*set combat_lib_1 "beast"
+*set combat_enemy_name_override "Ridge Wolf"
+*set combat_enemy_epithet_override "the ridge wolf"
+*set combat_enemy_hp_override 13
+*set combat_enemy_ac_override 12
+*set combat_enemy_atk_override 4
+*set combat_enemy_range 1
+*set combat_lib_2 "beast"
+*set combat_enemy2_name_override "Gaunt Ridge Wolf"
+*set combat_enemy2_epithet_override "the gaunt ridge wolf"
+*set combat_enemy2_hp_override 11
+*set combat_enemy2_ac_override 12
+*set combat_enemy2_atk_override 3
+*set combat_enemy2_range 2
+*gosub_scene combat fight_library
+*set scenery_combat_place ""
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *goto_scene death death_screen
+*if (combat_outcome = "victory")
+  *set mc_eb_quiet_leg1 false
+  The fight ends in heavy panting and wet earth beside the pasture rails. Hanna steps out from the thorn hedge, eyes wide in the gloom as she steadies her breathing. "Come on. Gran's gate isn't far past the footbridge."
+  *page_break Push on down the track…
+  *goto mc_eb_short_leg2
+*goto mc_eb_end_fled_track
+
+*label mc_eb_short_leg2
+*set scenery_subplace ""
+*set minutes_to_pass 15
+*set exposure_base_mins 15
+*gosub_scene calendar calc_exposure
+*set time_advance_call_id "mc_eb_short_walk"
+*gosub mc_eb_advance_time
+*if ((time_period = "Dusk") and (mc_eb_quiet_leg1))
+  Beyond the ox pasture, the ruts dip over a wooden footbridge between rustling rye stubble. Because you slipped through early without raising noise, nothing else stirs along the field edge. Fifty paces ahead, a small cottage window glows warm amber behind a low timber garden gate.
+  *page_break Reach the cottage gate…
+  *goto mc_eb_cottage
+
+*temp l2_lit false
+*if (((has_hooded_lantern) or (has_pitch_torch)) or ((known_light) or (equipped_weapon_id = "moonshard")))
+  *set l2_lit true
+*temp l2_dash_hint ""
+*if (show_stat_hints)
+  *if (l2_lit)
+    *set l2_dash_hint " [Athletics or Acrobatics DC 13, Adv]"
+  *else
+    *set l2_dash_hint " [Athletics or Acrobatics DC 13]"
+
+Fifty paces short of a lit cottage window at the edge of the rye fields, a narrow wooden bridge spans the drainage cut. Before you reach the boards, two gaunt shapes slink up out of the reeds to cut you off: a broad-shouldered, grey-pelted pack leader and a lean mate prowling the late lane.
+
+"The gate's right past that bridge!" Hanna whispers tensely, pointing to the low timber wicket ahead.
+
+*choice
+  # Tell Hanna to sprint for the porch while you hold the bridge. [Lethal Combat]
+    *set combat_enemy_advantage false
+    *goto mc_eb_wolf_fight_2
+  # Break their lunge and rush Hanna through the garden gate.${l2_dash_hint}
+    *goto mc_eb_short_dash
+
+*label mc_eb_short_dash
+*set scenery_subplace ""
+*if (((has_hooded_lantern) or (has_pitch_torch)) or ((known_light) or (equipped_weapon_id = "moonshard")))
+  *set advantage true
+  You thrust your light straight into the alpha wolf's eyes as it bunches to spring, kicking gravel down the bank while catching Hanna's sleeve to sprint over the footbridge.
+*else
+  You hurl a fist-sized road stone hard into the reeds beside the alpha wolf's muzzle to spoil its leap, then catch Hanna's sleeve and sprint flat-out over the footbridge for the wicket.
+*gosub_scene dice_engine roll_skill_check 13 "athletics" "" "acrobatics" "" "" ""
+*if (check_success)
+  You clear the cut in three strides, shove Hanna through the garden wicket ahead of you, and slam the heavy oak gate shut right in the grey-pelted hound's snapping jaws. Iron latch drops into iron catch; the beast hits the timber once from outside, snarls at the sudden porch light, and slinks away into the rye stubble.
+  *page_break Catch your breath inside the gate…
+  *goto mc_eb_cottage
+*else
+  Your foot skids on the damp bridge boards, giving the grey-pelted wolf half a heartbeat to cut across your flank before you can reach the wicket!
+  *set combat_enemy_advantage true
+  *page_break Turn and fight by the bridge…
+  *goto mc_eb_wolf_fight_2
+
+*label mc_eb_wolf_fight_2
+*set scenery_combat_place "village_green"
+*set combat_player_can_die true
+*set combat_is_nonlethal false
+*set combat_open_sky true
+*set combat_no_morale false
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_type "chokepoint"
+*set combat_terrain1_position 0
+*set combat_lib_1 "beast"
+*set combat_enemy_name_override "Alpha Ridge Wolf"
+*set combat_enemy_epithet_override "the alpha ridge wolf"
+*set combat_enemy_hp_override 16
+*set combat_enemy_ac_override 13
+*set combat_enemy_atk_override 4
+*set combat_enemy_range 1
+*set combat_lib_2 "beast"
+*set combat_enemy2_name_override "Ridge Wolf"
+*set combat_enemy2_epithet_override "the ridge wolf"
+*set combat_enemy2_hp_override 11
+*set combat_enemy2_ac_override 12
+*set combat_enemy2_atk_override 3
+*set combat_enemy2_range 2
+*gosub_scene combat fight_library
+*set scenery_combat_place ""
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *goto_scene death death_screen
+*if (combat_outcome = "victory")
+  With the pack leader down in the reeds, the ditch falls still again. Hanna holds the garden gate open with trembling hands until you step through and drop the iron latch behind you.
+  *page_break Step up to the cottage door…
+  *goto mc_eb_cottage
+*goto mc_eb_end_fled_track
+
+*comment ====================================================================================
+*comment BEAT 2B: THE WIDE RIDGE ROUTE (STOREHOUSES -> WINDMILL SLOPE -> BACK HEDGE)
+*comment ====================================================================================
+
+*label mc_eb_route_ridge
+*set scenery_subplace "overworld_hilly_road"
+*set mc_eb_stage 2
+*set mc_eb_route "ridge"
+*set mc_eb_saw_black_dogs true
+*set mc_eb_ridge_slipped false
+*set mc_eb_ridge_spotted false
+*set wait_lock_reason "Walking Hanna Croft home through the dark."
+*set minutes_to_pass 20
+*set exposure_base_mins 20
+*gosub_scene calendar calc_exposure
+*set time_advance_call_id "mc_eb_ridge_climb"
+*gosub mc_eb_advance_time
+
+You steer Hanna away from the hedged hollow, skirting the stone piers of the raised grain storehouses before climbing the open chalky rise up to the round windmill.
+*gosub mc_eb_outdoor_sky
+
+Up here above the roofs, the tied sails stand motionless overhead and the ground opens wide in every direction.
+*if ((weather_wet) or (ground_state = "sodden"))
+  Rain and runoff have turned the pale marl slope slick as grease along the cart cut below the mill wall.
+  *if ((surestep_minutes_left > 0) or (equipped_feet_id = "waxed_boots"))
+    *set advantage true
+  *gosub_scene dice_engine roll_skill_check 11 "athletics" "" "acrobatics" "" "survival" ""
+  *if (check_success)
+    You plant your heels into the grassy turf along the verge and steady Hanna's elbow across the steepest dip without losing a stride.
+  *else
+    *set mc_eb_ridge_slipped true
+    Halfway down the southern shoulder your heel slides out on wet marl; you catch Hanna's arm to steady her, scraping your palm against chalk stone and sending a noisy clatter of loose gravel rolling down to the hedges below.
+
+*temp r_lit false
+*if (((has_hooded_lantern) or (has_pitch_torch)) or ((known_light) or (equipped_weapon_id = "moonshard")))
+  *set r_lit true
+*if (((r_lit) or (sees_in_dark)) or (darksight_minutes_left > 0))
+  *set advantage true
+*gosub_scene dice_engine roll_skill_check 11 "perception" "" "" "" "" ""
+*if (check_success)
+  *set mc_eb_ridge_spotted true
+*goto mc_eb_ridge_overlook
+
+*label mc_eb_ridge_overlook
+*set scenery_subplace "overworld_hilly_road"
+*gosub_scene dungeon dg_swa_check
+*temp r2_can_swa dg_swa_can
+*temp r2_tag_swa dg_swa_tag
+*temp r2_stl_hint ""
+*if (show_stat_hints)
+  *if ((mc_eb_ridge_spotted) and (not(mc_eb_ridge_slipped)))
+    *set r2_stl_hint " [Stealth DC 11, Adv]"
+  *elseif ((mc_eb_ridge_slipped) and (not(mc_eb_ridge_spotted)))
+    *set r2_stl_hint " [Stealth DC 11, Disadv]"
+  *else
+    *set r2_stl_hint " [Stealth DC 11]"
+
+*if (mc_eb_ridge_spotted)
+  From the high ground beside spare millstones stacked near the crest, you spot movement early: two black-coated wolves trotting nose-down along the lower field hedge between the hill and the lit cottage roof beyond. Neither beast has looked up the slope yet.
+*else
+  As you crest the brow beside a stack of spare millstones, a low growl rises from the field hedge thirty yards downslope. Two black-coated wolves stand near the footpath between the hillside and a lit cottage window at the edge of the rye fields.
+
+Hanna crouches beside the stone rim, touching your sleeve. "Gran's lamp is the one just past those apple trees."
+
+*choice
+  # Stay low behind the spare millstones until the pair drifts into the stubble.${r2_stl_hint}
+    *goto mc_eb_ridge_stealth
+  *if (r2_can_swa)
+    # [${r2_tag_swa}] Send a sharp beast-tongue warning down from the crest.
+      *goto mc_eb_ridge_swa
+  # Use the steep slope to charge down on them from high ground. [Lethal Combat, High Ground]
+    *set combat_enemy_advantage false
+    *goto mc_eb_wolf_fight_ridge
+
+*label mc_eb_ridge_stealth
+*set scenery_subplace "overworld_hilly_road"
+*if (mc_eb_ridge_spotted)
+  *set advantage true
+*if (mc_eb_ridge_slipped)
+  *set disadvantage true
+You draw Hanna down behind the curved stone rim, keeping the wind in your faces while the two lean shapes nose along the ditch below.
+*gosub_scene dice_engine roll_skill_check 11 "stealth" "" "" "" "" ""
+*set minutes_to_pass 10
+*set exposure_base_mins 10
+*gosub_scene calendar calc_exposure
+*set time_advance_call_id "mc_eb_ridge_stl"
+*gosub mc_eb_advance_time
+*if (check_success)
+  Finding nothing warm along the hedge, the lead wolf trots off eastward after field mice in the rye stubble, its mate loping behind. Once the lane lies clear, you walk Hanna briskly down the bank and straight through the cottage's rear garden gate.
+  *page_break Knock at the cottage door…
+  *goto mc_eb_cottage
+*else
+  A gust shifts down the hill, carrying your scent straight into the hedge. Both heads jerk upward; with a low snarl they scramble fast up the chalk bank at you, though the steep rise still leaves you holding the higher footing!
+  *set combat_enemy_advantage false
+  *page_break Hold the high ground…
+  *goto mc_eb_wolf_fight_ridge
+
+*label mc_eb_ridge_swa
+*set scenery_subplace "overworld_hilly_road"
+*gosub_scene dungeon dg_swa_check
+*temp swa2_cost dg_swa_cost
+*gosub_scene dungeon dg_swa_cast
+*set minutes_to_pass 10
+*set exposure_base_mins 10
+*gosub_scene calendar calc_exposure
+*set time_advance_call_id "mc_eb_ridge_swa"
+*gosub mc_eb_advance_time
+*if (swa2_cost = "active")
+  With the beast-speech still clear on your tongue, you stand tall on the brow and send a short, commanding bark rolling down the chalk bank, claiming the high ground above them.
+*else
+  You speak the binding phrase under your breath and call down from the millstones in the rough cadence of a larger predator holding the rise: turn east into the open fields or get driven into the dirt.
+
+Both wolves halt below the bank, staring up at your silhouette against the mill sails. Unwilling to climb into an ambush they cannot measure, the pair wheels away into the empty rye fields, leaving the path to the garden gate wide open.
+*page_break Walk down to the cottage…
+*goto mc_eb_cottage
+
+*label mc_eb_wolf_fight_ridge
+*set scenery_combat_place "overworld_hilly_road"
+*set combat_player_can_die true
+*set combat_is_nonlethal false
+*set combat_open_sky true
+*set combat_no_morale false
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_type "high_ground"
+*set combat_terrain1_position 0
+*set combat_lib_1 "beast"
+*set combat_enemy_name_override "Ridge Wolf"
+*set combat_enemy_epithet_override "the ridge wolf"
+*set combat_enemy_hp_override 13
+*set combat_enemy_ac_override 12
+*set combat_enemy_atk_override 4
+*set combat_enemy_range 1
+*set combat_lib_2 "beast"
+*set combat_enemy2_name_override "Gaunt Ridge Wolf"
+*set combat_enemy2_epithet_override "the gaunt ridge wolf"
+*set combat_enemy2_hp_override 11
+*set combat_enemy2_ac_override 12
+*set combat_enemy2_atk_override 3
+*set combat_enemy2_range 2
+*gosub_scene combat fight_library
+*set scenery_combat_place ""
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *goto_scene death death_screen
+*if (combat_outcome = "victory")
+  *set minutes_to_pass 10
+  *set exposure_base_mins 10
+  *gosub_scene calendar calc_exposure
+  *set time_advance_call_id "mc_eb_ridge_win"
+  *gosub mc_eb_advance_time
+  The chalk slope goes still again beneath the mill sails. Hanna lets out a shaky breath behind the millstones, then hurries down the bank beside you and unlatches the cottage's rear gate.
+  *page_break Step up to the cottage door…
+  *goto mc_eb_cottage
+*goto mc_eb_end_fled_track
+
+*label mc_eb_end_fled_track
+*set scenery_subplace ""
+*set mc_eb_stage 5
+*set mc_eb_finished true
+*set mc_eb_ending "fled_track"
+*set mc_eb_hanna_hurt true
+*set mc_eb_tamsin_cold true
+*set wait_lock_reason ""
+*set minutes_to_pass 15
+*set exposure_base_mins 15
+*gosub_scene calendar calc_exposure
+*set time_advance_call_id "mc_eb_fled_track"
+*gosub mc_eb_advance_time
+Snapping jaws drive you up the lane to the crossing lamps. Cut off from the cottage, Hanna scrambles up the ladder of an outlying hay shed and bars the hatch until ox-drivers haul her down at sunrise, badly scratched and shivering. She does not return to the evening floor at the Wayfarer's Rest, and Tamsin Pike barely looks at you when you approach the bar.
+*page_break Return to Marlcross…
+*goto mc_eb_exit_crossing
+
+*comment ====================================================================================
+*comment BEAT 3: OLD BESS'S COTTAGE & THE WINDMILL INVITATION
+*comment ====================================================================================
+
+*label mc_eb_cottage
+*set scenery_subplace "marlcross_cottage"
+*set wait_lock_reason ""
+*if (not(mc_eb_reward_claimed))
+  *set mc_eb_reward_claimed true
+  *set mc_eb_success true
+  *gosub_scene character_progression refresh_level_up_progress
+  *gosub_scene calendar update_hub_condition
+[b]◈ THE SOUTHERN COTTAGE[/b]
+*line_break
+Before Hanna's knuckles touch the plank door twice, it swings inward on oiled hinges. A small, wiry human woman in her seventies stands framed against a low peat fire, silver hair braided tight down her spine and a heavy iron fire-poker raised in both knotted hands.
+
+"Half an hour past supper bell, girl!" she barks, lowering the poker an inch when she sees Hanna whole, then squinting sharply past her at you. "And who's this you've dragged in off the lane?"
+
+"Easy with the iron, Gran," Hanna says, stepping in to kiss the old woman's weathered cheek. "Three drunk grain carters tried blocking the threshing yard, and the ridge wolves were out along the southern fence. ${name} got me clear of both."
+
+Old Bess goes very still, looking from Hanna's torn shawl hem to your face. Slowly she hooks the iron poker onto its hearth nail, reaches into a linen-lined basket by the chimney, and lifts out a warm, thick-crusted round of country bread, setting five tarnished copper bits beside it on the latch-table.
+
+"Old Bess," she says plainly, chin high. "Those Scales lads over on the Green wouldn't walk twenty yards down our lane to save a drowning calf. We don't swim in silver under this roof, stranger, so don't insult me by pretending we do. Take a hot loaf for your pack or take five coppers from the jar."
+
+*gosub_scene dice_engine heroic_award "mc_hanna_escort"
+
+*choice
+  # Take the warm loaf wrapped in clean linen. [+1 Bread]
+    *if ((not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id)))
+      *gosub_scene equipment grant_gear "barley_loaf" 1
+      *set stat_bump_locked true
+      *set locked_stat_bump_page_id page_id
+    *set mc_eb_bess_gift "loaf"
+    "Fresh bread beats cold coin on the road any night," you tell her, tucking the warm, rye-scented loaf into your satchel.
+
+    Old Bess gives a brisk, satisfied nod. "Sensible answer. Flour's off our own strip."
+
+    [b][🍞 Received: Bread][/b]
+    *page_break Step out to the garden gate…
+    *goto mc_eb_cottage_gate
+  # Take the five copper bits from the table. [+5 Copper Bits]
+    *if ((not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id)))
+      *set currency_add_amount 5
+      *gosub_scene economy currency_add
+      *set currency_txn_locked true
+      *set locked_currency_txn_page_id page_id
+    *set mc_eb_bess_gift "copper"
+    "Obliged, Bess," you say, sweeping the five coppers into your pouch. "Glad I happened down the lane in time."
+
+    Old Bess nods once, unapologetic and square. "Earned honest. Better in your pouch than some road bully's."
+
+    [b][💰 Received: 5 Copper Bits][/b]
+    *page_break Step out to the garden gate…
+    *goto mc_eb_cottage_gate
+  # Wave both away politely and tell her seeing Hanna home was enough.
+    *set mc_eb_bess_gift "refused"
+    "Leave the bread on your table and the coppers in the jar, Bess," you say easily. "Nobody needed to get hurt on that track tonight."
+
+    Old Bess narrows her sharp brown eyes at you for a second, then snorts softly. "Stubborn as Hanna's father, only you stuck around when the dogs showed up. Good night to you, ${name}."
+    *page_break Step out to the garden gate…
+    *goto mc_eb_cottage_gate
+
+*label mc_eb_cottage_gate
+*set scenery_subplace "marlcross_cottage"
+Old Bess turns to the peat fire to fill the kettle, leaving Hanna to walk you the ten paces out to the low garden wicket. Out here by the apple trees, Hanna leans both forearms on the top rail and looks up at you in the soft light from the window.
+
+"She likes you," Hanna murmurs, her crooked grin returning. "Last lad who walked me to the gate got threatened with the ash shovel."
+
+"You mentioned the poker," you say. "Didn't think you were joking."
+
+Hanna laughs softly under her breath, tucking a loose copper-brown curl behind her pointed ear. Her gaze lifts to the high rise north of the fields, where the round windmill stands still above the village roofs.
+
+"Listen," she says, dropping her voice so it stays between the two of you. "The miller ties the sails off at sundown and goes home to the west lane. Nobody climbs up to the mill at night. Come meet me on the hill at dusk or later when you've got an evening free. Bring something to drink if you can. Red wine, if you can talk Tamsin out of a cellar bottle."
+
+*choice
+  # "I'll find something to drink and meet you up at the mill."
+    *set mc_eb_stage 3
+    *set mc_eb_invite_day campaign_day
+    *set minutes_to_pass 10
+    *set exposure_base_mins 10
+    *gosub_scene calendar calc_exposure
+    *set time_advance_call_id "mc_eb_gate_accept"
+    *gosub mc_eb_advance_time
+    Hanna's hazel eyes brighten. She reaches over the wicket to squeeze your wrist once, warm and quick.
+
+    "Leave the lower latch off the hook when you climb up," she whispers. "And watch your footing on the crossing road."
+
+    You wait until the cottage door clicks shut and Old Bess's heavy oak bar drops home inside, then walk the empty lane to Marlcross's stone cross.
+    *page_break Return to Marlcross…
+    *goto mc_eb_exit_crossing
+  # "Glad you're home safe, Hanna. Let's leave it at a mug at the Rest."
+    *set mc_eb_stage 5
+    *set mc_eb_finished true
+    *set mc_eb_ending "escort_only"
+    *set minutes_to_pass 10
+    *set exposure_base_mins 10
+    *gosub_scene calendar calc_exposure
+    *set time_advance_call_id "mc_eb_gate_decline"
+    *gosub mc_eb_advance_time
+    Hanna takes the refusal with easy grace, tipping her chin in a warm, genuine smile. "Can't fault a straight answer. Anytime you pass through Marlcross while I'm working the floor, first mug of rye ale's on me, whether Tamsin's looking or not."
+
+    You wait until she steps inside and Old Bess's oak bar thuds into its brackets, then follow the lane up to the crossing.
+    *page_break Return to Marlcross…
+    *goto mc_eb_exit_crossing
+
+*comment ====================================================================================
+*comment BEAT 4: THE WINDMILL ON THE RIDGE (FIRST EVENING)
+*comment ====================================================================================
+
+*label mc_eb_windmill_day_shut
+*set scenery_subplace ""
+*if (time_period = "Pre-Dawn")
+  Up on the rise, the windmill stands locked in the cold hush before sunrise; Hanna asked you to come up after sundown.
+*else
+  Up on the rise, the mill sails turn steadily and flour dust drifts from the lower hatch while the miller works the stones. Hanna asked you to meet her here after sundown.
+
+*goto mc_eb_exit_crossing
+
+*label mc_eb_windmill_first
+*set scenery_subplace "marlcross_windmill"
+*set minutes_to_pass 10
+*set exposure_base_mins 10
+*gosub_scene calendar calc_exposure
+*set time_advance_call_id "mc_eb_mill_walk"
+*gosub mc_eb_advance_time
+*if (mc_eb_windmill_drink = "none")
+  *if (mc_eb_has_bottle)
+    *set mc_eb_windmill_drink "bottle"
+    *set mc_eb_has_bottle false
+  *elseif (has_wine)
+    *set mc_eb_windmill_drink "cask"
+    *set mc_eb_brought_cask true
+  *else
+    *set mc_eb_windmill_drink "empty"
+[b]◈ THE WINDMILL ON THE RIDGE[/b]
+*line_break
+The round stone base of the mill smells of clean rye flour, dry pine timber, and warm axle grease. Above the grinding stones, a short ladder leads up to the sack loft where the miller's tall loading shutter has been hooked half open over the valley. Great wooden gear teeth sit locked overhead, and a hooded brass lantern rests on an upturned bushel measure, casting soft gold over stacked grain sacks and two thick wool blankets folded into a couch by the sill.
+
+*if (weather_severity >= 3)
+  Outside the thick stone wall, wind groans against the tied sail spars and rattles the roof shingles overhead, making the sheltered loft feel twice as snug.
+*elseif (weather = "Rain")
+  Rain patters steadily on the shingled cap above the gears, leaving the dry flour-warm air inside untouched.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Cold air curls at the edge of the open shutter while frost glints on the tied sail frames outside.
+*else
+  Below the open shutter, the lamps of the Wayfarer's Rest and the crossing throw small pools of amber over the curving High Grey Road.
+
+Hanna sits curled on the blankets with her apron gone, copper-brown hair loose around her shoulders over a clean linen shift and russet kirtle. She looks round as your steps top the ladder, smiling wide.
+
+*if (campaign_day = mc_eb_invite_day)
+  "Here the very same evening?" she teases, patting the sacks next to her. "Thought you'd at least catch your breath first."
+*else
+  "You came," she says warmly, patting the sacks next to her. "Half wondered if the highway had already pulled you down to Port Valen."
+
+*if (mc_eb_windmill_drink = "bottle")
+  You reach into your satchel and hold up the dusty, wax-corked bottle from Tamsin's cellar shelf.
+
+  Hanna claps a hand over her mouth, eyes dancing. "You actually talked Tamsin Pike out of a factors' vintage? She guards that shelf harder than the room keys." Pulling a small folding knife from her apron string, she pares off the wax and pours ruby red into two tin cups.
+*elseif (mc_eb_windmill_drink = "cask")
+  You swing an entire twenty-pound, iron-hooped trade cask off your shoulder and set it down on a flour barrel with a thud that shakes dust from the rafters.
+
+  Hanna stares at the barrel, then at you, and bursts out laughing until her shoulders shake. "A whole cask? How many weeks were you planning on hiding up here, ${name}?" Still grinning, she helps you pry the wooden bung just far enough to fill two tin cups with cellar red before hammering the plug tight again so your cargo stays sound.
+*else
+  You spread your hands empty at the top of the ladder. "Came up dry, unless flour dust counts."
+
+  Hanna clicks her tongue in mock disappointment. "Nothing to pour, and I even swept the chaff off the bedding for you." Relenting with a grin, she reaches into a cloth bundle behind the lantern and brings out a jug of cool orchard cider, two crisp apples, and a wedge of hard farm cheese.
+
+You settle next to her near the open arch, looking out over the nighttime grainfields and the distant bend of the highway. Between slow sips, she tells you about growing up between two worlds in a three-lane village: river carters assuming she belongs in a city tavern, farm boys assuming she will marry into a rye strip, and her dreaming of walking Port Valen's sea wall once Old Bess no longer needs a second pair of hands.
+
+"Funny thing," she says softer, setting her tin cup aside and leaning her shoulder lightly against yours. "Down by that fence, my knees were shaking so bad I nearly dropped my own basket. Up here with you, the whole village looks small enough to cup in my palm."
+
+*choice
+  # Stay by the shutter and share an easy, unhurried evening of talk. [~1 hour]
+    *goto mc_eb_windmill_friends
+  # Turn to her and draw her close onto the folded blankets. [~1 hour]
+    *set mc_eb_stage 5
+    *set mc_eb_finished true
+    *set mc_eb_ending "windmill_romance"
+    *set hc_romance true
+    *set rp_active_scene "none"
+    *goto hc_tryst
+  # [Roleplay] Turn to her by the shuttered lantern and pull her close. [~1 hour]
+    *set mc_eb_stage 5
+    *set mc_eb_finished true
+    *set mc_eb_ending "windmill_romance"
+    *set hc_romance true
+    *set rp_active_scene "hanna_windmill"
+    *goto hc_tryst
+
+*label mc_eb_windmill_friends
+*set scenery_subplace "marlcross_windmill"
+*set mc_eb_stage 5
+*set mc_eb_finished true
+*set mc_eb_ending "windmill_friends"
+*set hc_romance false
+*set minutes_to_pass 60
+*set time_advance_call_id "mc_eb_mill_friends"
+*gosub mc_eb_advance_time
+*set unique_buff_input_name "Windmill Evening"
+*set unique_buff_input_desc "+1 WIS (Easy Hours Above the Crossing)"
+*set unique_buff_input_stat "wis"
+*set unique_buff_input_bonus 1
+*set unique_buff_input_minutes 1440
+*gosub_scene economy apply_unique_buff
+
+You drape an easy arm around her along the grain sacks without pushing for more, trading road stories and dry remarks about Tamsin's regulars while the lantern burns low in its brass frame. Hanna relaxes completely against your side, laughing without looking over her shoulder, content simply to be listened to.
+
+When the crossing lamps below finally dim to embers, she climbs down the mill ladder ahead of you and pulls you into a fierce, flour-warm hug at the door.
+
+"Best evening I've had on this hill in years, ${name}," she says. "Anytime you walk into the Rest, there's a mug of rye ale waiting on the house."
+
+[b][✨ Windmill Evening: +1 WIS for 24 Hours][/b]
+*page_break Walk down to Marlcross…
+*goto mc_eb_exit_crossing
+
+*comment ====================================================================================
+*comment HANNA CROFT: REPEATABLE WINDMILL RENDEZVOUS (AFTER WINDMILL ROMANCE)
+*comment Follows hartwell/palmcote/lina_verner.txt. Because the miller unlocks the mill at dawn,
+*comment visits happen at Dusk or Night and return down the ridge afterward (no 8h bed).
+*comment ====================================================================================
+
+*label hc_where
+*set hc_home false
+*set hc_away_reason "shut; the miller has the sails turning"
+*if (not(hc_romance))
+  *return
+*if (marlcross_milling_fair_today)
+  *set hc_away_reason "shut; she is pouring for the Milling Fair crowd"
+  *return
+*if (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))
+  *set hc_away_reason "shut; she is working at the Wayfarer's Rest"
+  *return
+*if (time_period = "Pre-Dawn")
+  *set hc_away_reason "still before the miller arrives"
+  *return
+*if ((campaign_day modulo 3) = 0)
+  *set hc_away_reason "unlit; she is sitting with Old Bess tonight"
+  *return
+*set hc_home true
+*set hc_away_reason ""
+*return
+
+*label hc_week_now
+*set hc_week ((((campaign_day - 1) - ((campaign_day - 1) modulo 7)) / 7) + 1)
+*return
+
+*label hc_door
+*set minutes_to_pass 10
+*set exposure_base_mins 10
+*gosub_scene calendar calc_exposure
+*set time_advance_call_id "hc_walk_1"
+*gosub mc_eb_advance_time
+*gosub hc_where
+*if (not(hc_home))
+  *goto hc_shut
+*set scenery_subplace "marlcross_windmill"
+*gosub hc_week_now
+*if (not(hc_mood_week = hc_week))
+  *set hc_mood_week hc_week
+  *temp hc_roll 1
+  *rand hc_roll 1 100
+  *set hc_in_mood (hc_roll <= 50)
+*if (not(hc_visit_page = page_id))
+  *set hc_visit_page page_id
+  *set hc_visits + 1
+[b]◈ THE WINDMILL ON THE RIDGE[/b]
+*line_break
+*if (not(hc_first_visit_done))
+  *goto hc_first_visit
+*if (weather_severity >= 3)
+  Wind hums hard through the tied sail spars outside while the stone tower breaks the gale.
+*elseif (weather = "Rain")
+  Rain drums steadily on the shingled cap above the locked wooden gears.
+*else
+  A narrow thread of warm lantern light shows around the loft shutter high above the crossing.
+
+*gosub hc_greeting
+*goto hc_menu
+
+*label hc_shut
+*set scenery_subplace ""
+*if (marlcross_milling_fair_today)
+  Up on the rise, the mill door stands padlocked while the whole village crowds around the Milling Fair below.
+*elseif (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))
+  Up on the rise, flour dust drifts from the lower hatch while the miller works the stones. Hanna is down at the Wayfarer's Rest at this hour.
+*elseif (time_period = "Pre-Dawn")
+  The windmill stands unlit and locked in the cold hush before the miller comes up the path with his keys.
+*else
+  No lantern shows behind the high loft shutter tonight; down past the southern fields, a warm square of light glows in Old Bess's cottage window instead.
+
+*goto mc_eb_exit_crossing
+
+*label hc_first_visit
+*set hc_first_visit_done true
+Hanna hears your steps on the lower rung before you reach the loft hatch and leans down with the brass lantern to catch your hand.
+
+"${name}." Her grin is immediate and unguarded, copper-brown hair loose around her shoulders and a faint dusting of flour on her sleeve from clearing the sacks. "I left the lower hook off just in case I saw you come up the hill."
+
+She hooks the shutter half open over the nighttime grainfields and nods to a cloth bundle near the folded blankets. "Gran thinks I'm helping Tamsin count crockery, and Tamsin thinks I walked home early. Don't waste my alibi."
+
+*goto hc_menu
+
+*label hc_greeting
+*temp hc_g (hc_visits modulo 3)
+*if (hc_in_mood)
+  *if (hc_g = 0)
+    Hanna meets you at the top of the ladder, catches two fistfuls of your collar, and kisses you thoroughly before you have both feet on the loft boards. "Took you long enough to climb one hill."
+  *elseif (hc_g = 1)
+    "Pull the hatch down," Hanna calls softly from the blankets, the ribbon already untied from her hair. "I've been pouring ale for loud carters since noon and thinking about having you to myself."
+  *else
+    Hanna laughs low when your head clears the hatch, setting her tin cup aside to pull you down next to her against the grain sacks. "Good timing. The wind just turned cold and I needed warming up."
+*elseif (hc_g = 0)
+  Hanna sits cross-legged by the open shutter paring an apple with a small knife. "Get up here and rest your feet," she says warmly, offering you a slice off the blade. "You look like the highway owes you sleep."
+*elseif (hc_g = 1)
+  Hanna lets out a long, grateful sigh when she sees you, rubbing the small of her spine. "Twenty grain wagons came through today and every driver wanted stew at once. Sit with me awhile and tell me about literally anywhere else."
+*else
+  Hanna has the brass lantern turned low near a loaf of country bread and two cups. "Peaceful night on the rise," she says with a crooked smile, nudging a folded sack out for you. "Come watch the road lights with me."
+*return
+
+*label hc_menu
+*gosub hc_week_now
+*set wait_ok_page page_id
+*choice
+  *if (not(hc_meal_day = campaign_day))
+    # Share bread, cheese, and easy talk by the loft shutter. [~30 min]
+      *goto hc_meal
+  *if ((not(hc_meal_day = campaign_day)) and (not(hc_rp_talk_day = campaign_day)))
+    # [Roleplay] Share her supper bundle and talk by the shutter. [~1 hour]
+      *set rp_active_scene "hanna_talk"
+      *goto hc_talk_rp
+  *if ((hc_meal_day = campaign_day) and (not(hc_rp_talk_day = campaign_day)))
+    # [Roleplay] Sit with her at the loft shutter and talk. [~1 hour]
+      *set rp_active_scene "hanna_talk"
+      *goto hc_talk_rp
+  *if ((hc_in_mood) and (not(hc_tryst_week = hc_week)))
+    # Draw her onto the folded blankets. [~1 hour]
+      *set rp_active_scene "none"
+      *goto hc_tryst
+  *if ((hc_in_mood) and (not(hc_tryst_week = hc_week)))
+    # [Roleplay] Draw her onto the folded blankets. [~1 hour]
+      *set rp_active_scene "hanna_windmill"
+      *goto hc_tryst
+  # Slip down the ladder and return to the crossing.
+    *goto mc_eb_exit_crossing
+
+*label hc_meal
+*set scenery_subplace "marlcross_windmill"
+*set hc_meal_day campaign_day
+*set tavern_item_cost_copper 0
+*set tavern_item_hp_heal 0
+*set tavern_item_temp_hp 0
+*set tavern_item_type "food"
+*set tavern_item_buff_name ""
+*set tavern_item_buff_desc ""
+*set tavern_item_buff_stat "none"
+*set tavern_item_buff_bonus 0
+*set tavern_item_buff_minutes 0
+*gosub_scene economy buy_tavern_item
+*set minutes_to_pass 30
+*set time_advance_call_id "hc_meal"
+*gosub mc_eb_advance_time
+*temp hc_m (campaign_day modulo 3)
+*if (hc_m = 0)
+  Hanna unwraps a heel of rye bread, a thick wedge of salted farm cheese, and two tart apples pinched from Tamsin's pantry basket. You lean side by side against the grain sacks while she critiques every merchant wagon that rolled past the crossing today.
+*elseif (hc_m = 1)
+  Supper is cold roast pork wrapped in cabbage leaf and a flask of dry apple pressings. Hanna steals the crispest corner of bread when you glance out the shutter, grinning unrepentantly around the mouthful when you catch her.
+*else
+  Hanna has brought two still-warm meat pasties wrapped in clean linen from the Rest's oven. "Tamsin baked four extra by mistake," she says solemnly, though her hazel eyes give the lie away at once.
+
+*goto hc_menu
+
+*label hc_talk_rp
+*set scenery_subplace "marlcross_windmill"
+*set hc_rp_talk_day campaign_day
+*set rp_ate_meal false
+*set rp_had_drink false
+*temp hc_talk_fed false
+*if (not(hc_meal_day = campaign_day))
+  *set hc_talk_fed true
+*set minutes_to_pass 60
+*set time_advance_call_id "hc_talk_rp"
+*gosub mc_eb_advance_time
+*if (not(hc_rp_page = page_id))
+  *set hc_rp_page page_id
+  *if (hc_talk_fed)
+    *set hc_rp_menu ((campaign_day modulo 3) + 1)
+  *else
+    *set hc_rp_menu ((campaign_day modulo 2) + 4)
+*if (hc_rp_menu = 1)
+  Hanna spreads a clean linen cloth over a flat grain sack between you, setting out rye bread, hard farm cheese, two apples, and a stoppered clay jug of orchard cider near the brass lantern.
+*elseif (hc_rp_menu = 2)
+  Two warm meat pasties wrapped in kitchen linen sit on an upturned bushel measure with a tin cup of rye ale she carried up from the Rest. Hanna tucks her feet under her on the bedding and pats the sack next to her.
+*elseif (hc_rp_menu = 3)
+  A cold supper of salted butter, thick barley bread, pickled onions, and apple drink waits by the half-open loft shutter. Hanna leans against the stacked rye sacks with her cup held in both hands.
+*elseif (hc_rp_menu = 4)
+  Hanna pours two tin cups from a small flask of spiced perry and props her chin on one knee at the open loft shutter, looking out over the crossing lights.
+*else
+  The brass lantern glows low on the bushel measure while Hanna re-ties the red linen ribbon at her wrist, setting two tin cups of orchard drink within reach on the floor planks.
+
+[RP_SESSION:${rp_active_scene}]
+*page_break Step away from the shutter…
+*goto hc_talk_after
+
+*label hc_talk_after
+*set scenery_subplace "marlcross_windmill"
+*if ((rp_ate_meal) and (not(hc_meal_day = campaign_day)))
+  *set hc_meal_day campaign_day
+  *set tavern_item_cost_copper 0
+  *set tavern_item_hp_heal 0
+  *set tavern_item_temp_hp 0
+  *set tavern_item_type "food"
+  *set tavern_item_buff_name "Loft Supper"
+  *set tavern_item_buff_desc "+1 CHA"
+  *set tavern_item_buff_stat "cha"
+  *set tavern_item_buff_bonus 1
+  *set tavern_item_buff_minutes 240
+  *gosub_scene economy buy_tavern_item
+*set rp_ate_meal false
+*set rp_had_drink false
+*if (rp_escalated)
+  *set minutes_to_pass 60
+  *set time_advance_call_id "hc_talk_tryst"
+  *gosub mc_eb_advance_time
+  *gosub hc_week_now
+  *comment replay-ok: hc_tryst_week is stamped right after time advance so midnight crossings never double-count.
+  *if (not(hc_tryst_week = hc_week))
+    *set hc_trysts + 1
+  *set hc_tryst_week hc_week
+  *goto hc_tryst_after
+*set rp_active_scene "none"
+*set rp_escalated false
+Hanna folds the linen cloth neatly into her basket and leans her head briefly against your shoulder as the night wind hums past the tied sails.
+*goto hc_menu
+
+*label hc_tryst
+*set scenery_subplace "marlcross_windmill"
+*gosub hc_week_now
+*comment replay-ok: hc_tryst_week is stamped right after so a replay finds the week already marked.
+*if (not(hc_tryst_week = hc_week))
+  *set hc_trysts + 1
+*set hc_tryst_week hc_week
+*set minutes_to_pass 60
+*set time_advance_call_id "hc_tryst"
+*gosub mc_eb_advance_time
+*set ambience_intimacy true
+*if (not(rp_active_scene = "none"))
+  *set rp_encounter_rating 0
+  *temp hc_open ((campaign_day modulo 3) + 1)
+  *if (hc_open = 1)
+    Hanna hooks the tall loft shutter down to a narrow slit, turns the brass lantern low, and sinks onto her knees on the folded bedding, reaching up for your collar with a crooked, breathless smile.
+  *elseif (hc_open = 2)
+    Hanna tugs the red linen strip free of her hair so the copper-brown waves spill over her shoulders, then presses you against the stacked grain sacks and kisses you hard.
+  *else
+    Hanna catches your wrist near the bushel measure, blows the lantern down to a dim gold ember, and pulls you down onto the thick wool throws with her.
+
+  [RP_SESSION:${rp_active_scene}]
+  *page_break Catch your breath together…
+  *goto hc_tryst_after
+*temp hc_v (hc_trysts modulo 3)
+*if (hc_v = 1)
+  Hanna meets your mouth eagerly, fingers tangling in your hair as you ease her down onto the soft pile beside the rye sacks. Flour-warm air and the scent of dry grain wrap close around you while the wind creaks softly in the locked timber gears overhead.
+
+  She is quick, warm, and unguarded once the kirtle laces give way, her breath hitching sharp against your throat when you press close. Half-laughing at first when a sack shifts under your elbow, she hooks her heels around your hips and pulls you deeper, her laughter dissolving into low, gasping heat against your shoulder.
+*elseif (hc_v = 2)
+  Hanna hooks the loft shutter nearly closed, pushes you flat onto the folded wool, and straddles your hips before you have your shirt halfway off. "Dead still down there on the road," she whispers, hazel eyes bright in the lantern glow. "Less still up here."
+
+  She sets a teasing, unhurried rhythm with her palms braced over your ribs, biting her lower lip to hold her voice inside the stone walls. When you catch her waist and roll her beneath you, you end up tangled and breathless together in the bedding.
+*else
+  Neither of you makes it three paces from the loft hatch. Hanna kisses you hard against the timber post, tugging at ${waist_prose} with impatient, nimble hands before you lift her onto the waist-high stack of flour sacks.
+
+  She wraps her legs tight around you and buries her face against your neck to muffle the sharp cry that breaks from her throat, holding on fiercely while the rush slowly ebbs into long, shivering breaths.
+
+*goto hc_tryst_after
+
+*label hc_tryst_after
+*set scenery_subplace "marlcross_windmill"
+*temp hc_rating 0
+*if (not(rp_active_scene = "none"))
+  *set hc_rating rp_encounter_rating
+*if (hc_rating < 0)
+  *set hc_rating 0
+*if (hc_rating > 20)
+  *set hc_rating 20
+*temp hc_boon_min 1440
+*if (hc_rating > 5)
+  *set hc_boon_min (1440 + ((hc_rating - 5) * 96))
+*temp hc_boon_m (hc_boon_min modulo 60)
+*temp hc_boon_h ((hc_boon_min - hc_boon_m) / 60)
+*temp hc_boon_label "${hc_boon_h} hours"
+*if (hc_boon_m > 0)
+  *set hc_boon_label "${hc_boon_h} hours ${hc_boon_m} minutes"
+Afterward the brass lantern burns low on the bushel measure, and the stone loft stays warm around you both while the crossing sleeps below.
+
+*temp hc_a (hc_trysts modulo 3)
+*if (hc_a = 1)
+  Hanna traces a lazy line along your collarbone, resting her chin on your chest. "Miller comes up with his keys before first light, else I'd keep you up here till noon."
+*elseif (hc_a = 2)
+  "Look at my hair," she murmurs, picking a stray wisp of rye straw from her curls with a sleepy laugh. "Gran's going to think I wrestled a threshing screen."
+*else
+  She pulls the blanket over both your shoulders for one unhurried minute more. "Don't be a stranger on that road, ${name}."
+*set unique_buff_input_name "Hanna's Warmth"
+*set unique_buff_input_desc "+1 CHA (An Evening at the Mill)"
+*set unique_buff_input_stat "cha"
+*set unique_buff_input_bonus 1
+*set unique_buff_input_minutes hc_boon_min
+*gosub_scene economy apply_unique_buff
+
+[b][❤️ Hanna's Warmth: +1 CHA for ${hc_boon_label}][/b]
+*choice
+  # Linger a few minutes while she laces up, then walk down to the crossing.
+    *set ambience_intimacy false
+    *set rp_active_scene "none"
+    *set rp_escalated false
+    You help her shake the flour dust from the bedding and climb down into the night air together. At the foot of the hill path she rises on her toes for one last warm kiss before slipping down the southern lane to Old Bess's lamp.
+
+    *goto mc_eb_exit_crossing
+  # Kiss her at the loft hatch and head straight down the hill.
+    *set ambience_intimacy false
+    *set rp_active_scene "none"
+    *set rp_escalated false
+    Hanna sees you to the ladder with her shawl wrapped over her bare shoulders and a crooked, satisfied smile. "Watch the ruts going down. See you at the Rest."
+
+    *goto mc_eb_exit_crossing
+
+*comment ====================================================================================
+*comment SHARED HELPERS, DEV RESET & LEVEL-UP COUNTER
+*comment ====================================================================================
+
+*label mc_eb_outdoor_sky
+*if (weather = "Rain")
+  Rain patters over the hedges and turns the pale marl ruts slick underfoot.
+*elseif (weather = "Storm")
+  Wind whips hard over the open grainfields while heavy rain lashes the fence rails.
+*elseif (weather = "Fog")
+  Thick mist hangs low over the ditches, shrinking the night lane to a few yards of pale earth.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet sleet ticks against the dry rye stubble and chills the air along the track.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Starlight touches the pale marl ruts while deep shadow pools beneath the hedges.
+*else
+  The last dusk light fades behind the western rise, leaving long shadows over the fields.
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Standing water still glints in the deeper cart ruts from the recent rain.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The marl along the ditch bank remains damp and soft from earlier rain.
+*return
+
+*label mc_eb_advance_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label mc_eb_exit_crossing
+*goto_scene port_valen/marlcross/marlcross marlcross
+
+*label dev_reset_marlcross_early_bird
+*set met_mc_hanna false
+*set mc_eb_stage 0
+*set mc_eb_finished false
+*set mc_eb_success false
+*set mc_eb_ending "none"
+*set mc_eb_reward_claimed false
+*set mc_eb_hanna_hurt false
+*set mc_eb_hanna_alive true
+*set mc_eb_brawled_carters false
+*set mc_eb_route "none"
+*set mc_eb_quiet_leg1 false
+*set mc_eb_ridge_slipped false
+*set mc_eb_ridge_spotted false
+*set mc_eb_saw_black_dogs false
+*set mc_eb_bess_gift "none"
+*set mc_eb_has_bottle false
+*set mc_eb_brought_cask false
+*set mc_eb_brought_ale false
+*set mc_eb_windmill_drink "none"
+*set mc_eb_free_ale_day 0
+*set mc_eb_tamsin_cold false
+*set mc_eb_tamsin_noticed false
+*set mc_eb_invite_day 0
+*set hc_romance false
+*set hc_first_visit_done false
+*set hc_home false
+*set hc_away_reason ""
+*set hc_week 0
+*set hc_mood_week 0
+*set hc_in_mood false
+*set hc_visits 0
+*set hc_visit_page 0
+*set hc_meal_day 0
+*set hc_trysts 0
+*set hc_tryst_week 0
+*set hc_rp_talk_day 0
+*set hc_rp_menu 0
+*set hc_rp_page 0
+*set wait_lock_reason ""
+*return
+
+*comment replay-ok: refresh_quests_finished resets quests_finished to 0 before calling each counter.
+*label count_finished_marlcross_escort
+*if (mc_eb_success)
+  *set quests_finished + 1
+*return

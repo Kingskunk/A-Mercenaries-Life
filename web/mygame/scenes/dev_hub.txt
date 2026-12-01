@@ -741,6 +741,71 @@ Jump into a quest:
     *set silver 2
     *set copper 5
     *goto_scene alderford/redvein/gather_house rv_gather_house_main
+  # 🌾 No Early Bird (Marlcross) -- Beat 0: meet Hanna Croft at The Wayfarer's Rest
+    *gosub dev_clock_day4_morning
+    *set clock_hour 15
+    *set clock_time "15:00"
+    *set time_period "Afternoon"
+    *gosub_scene port_valen/marlcross/no_early_bird dev_reset_marlcross_early_bird
+    *set current_district "marlcross"
+    *set ow_pos "mc"
+    *set mc_seen true
+    *set mc_rest_seen true
+    *set mc_sella_met true
+    *set gold 0
+    *set silver 2
+    *set copper 5
+    *goto_scene port_valen/marlcross/wayfarers_rest mc_wayfarers_rest_main
+  # 🌾 No Early Bird (Marlcross) -- Beat 1: walk in at dusk; threshing yard hook springs on arrival
+    *gosub dev_clock_day4_dusk
+    *gosub_scene port_valen/marlcross/no_early_bird dev_reset_marlcross_early_bird
+    *set current_district "marlcross"
+    *set ow_pos "mc"
+    *set mc_seen true
+    *set mc_rest_seen true
+    *set mc_sella_met true
+    *set met_mc_hanna true
+    *set gold 0
+    *set silver 2
+    *set copper 5
+    *goto_scene port_valen/marlcross/marlcross mc_arrive
+  # 🌾 No Early Bird (Marlcross) -- Beat 4: first evening at the windmill with cellar wine
+    *gosub dev_clock_day4_dusk
+    *set campaign_day 5
+    *gosub_scene port_valen/marlcross/no_early_bird dev_reset_marlcross_early_bird
+    *set current_district "marlcross"
+    *set ow_pos "mc"
+    *set mc_seen true
+    *set mc_rest_seen true
+    *set mc_sella_met true
+    *set met_mc_hanna true
+    *set mc_eb_stage 3
+    *set mc_eb_success true
+    *set mc_eb_reward_claimed true
+    *set mc_eb_invite_day 4
+    *set mc_eb_has_bottle true
+    *goto_scene port_valen/marlcross/no_early_bird mc_eb_windmill_first
+  # 🌾 Hanna's windmill (Marlcross) -- repeatable dusk visit, in the mood this week
+    *gosub dev_clock_day4_dusk
+    *set campaign_day 8
+    *gosub_scene port_valen/marlcross/no_early_bird dev_reset_marlcross_early_bird
+    *set current_district "marlcross"
+    *set ow_pos "mc"
+    *set mc_seen true
+    *set mc_rest_seen true
+    *set mc_sella_met true
+    *set met_mc_hanna true
+    *set mc_eb_stage 5
+    *set mc_eb_finished true
+    *set mc_eb_success true
+    *set mc_eb_reward_claimed true
+    *set mc_eb_ending "windmill_romance"
+    *set hc_romance true
+    *set hc_trysts 1
+    *gosub_scene port_valen/marlcross/no_early_bird hc_week_now
+    *set hc_mood_week hc_week
+    *set hc_in_mood true
+    *goto_scene port_valen/marlcross/no_early_bird hc_door
   # 🌾 The End of the Lane (Barleycross) -- the Pellam farm for sale, 25 gold in the purse, at the Lane
     *comment Word of Aldis Pellam finished 16 days ago (no pouch, so no goodwill: the price is 25 gold); the farm option is on the Lane. Morning, Clear.
     *gosub dev_clock_day4_morning

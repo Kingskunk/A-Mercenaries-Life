@@ -104,8 +104,9 @@
   }
   function labourCover(st) {
     var H = st.hands || {}, need = labourNeed(st);
-    var cover = MEREL_HANDS + (H.farmhand || 0) * HANDS.farmhand.hands + Math.min((H.shepherd || 0) * HANDS.shepherd.hands, need.flock);
-    return { need: need.all, cover: cover, ratio: need.all <= cover ? 1 : cover / need.all };
+    var fh = (H.farmhand || 0) * HANDS.farmhand.hands, sh = Math.min((H.shepherd || 0) * HANDS.shepherd.hands, need.flock);
+    var cover = MEREL_HANDS + fh + sh;
+    return { need: need.all, cover: cover, ratio: need.all <= cover ? 1 : cover / need.all, merel: MEREL_HANDS, farmhand: fh, shepherd: sh };
   }
   function taxAssessed(st) {
     // a tenth of the year's expected yield, by what the farm holds

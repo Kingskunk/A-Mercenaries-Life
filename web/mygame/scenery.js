@@ -42,6 +42,8 @@
     mossy_road: "western_vale_road",
     maple_turn: "western_vale_road",
     marlcross: "village_green",
+    marlcross_windmill: "town_warehouse_loft", // stand-in loft view until Wallpaper/Marlcross_Windmill_Day.png & _Night.png exist
+    marlcross_cottage: "greybank_cottage_outside", // Old Bess's southern cottage & garden gate
     barleycross: "village_green",
     oxworth: "village_green",
     esthorpe: "esthorpe",               // Esthorpe tile and district: its own green (Wallpaper/Esthorpe_Day.png, _Night.png)
@@ -140,6 +142,7 @@
     "timbermouth/factors_hall": "shared_factors_hall",
     "alderford/redvein/gather_house": "generic_village_gathering_hall",
     "port_valen/marlcross/cross_hall": "generic_village_gathering_hall",
+    "port_valen/marlcross/no_early_bird": "marlcross",
     "timbermouth/barleycross/barleycross": "village_green",
     "timbermouth/barleycross/green": "generic_village_gathering_hall",
     "timbermouth/barleycross/lane": "village_green",
@@ -279,9 +282,23 @@
     function (s) { if (s.sceneName !== "port_valen/radiant/radiant_hub") return undefined; if (s.rh_from === "avenue") return "patrician_avenue"; if (s.rh_from === "harbor") return "city_harbour"; return "generic_city_street"; }, // the posting hub is read standing exactly where the player already was (the Trunk Road, the Avenue or the Quayside), never a place of its own
     function (s) { return s.sceneName === "port_valen/radiant/hall_haul" ? "port_valen_middle_ward_house_move" : undefined; }, // the Middle Ward house, stairs, lane and waiting handcart
     function (s) { return s.sceneName === "port_valen/radiant/hall_watch" ? "port_valen_cargo_warehouse_watch" : undefined; }, // the Cargo Quay warehouse through all three night-watch stretches
-    function (s) { return s.sceneName === "port_valen/radiant/hall_pests" && s.rj_pest_in_cellar ? "generic_domestic_cellar" : undefined; }, // after the player commits to entering the infested cellar or back room
-    function (s) { return s.sceneName === "port_valen/radiant/hall_pests" && s.rj_pest_where === "quarter" ? "patrician_avenue" : undefined; }, // the townhouse approach before entering and after leaving
-    function (s) { return s.sceneName === "port_valen/radiant/hall_pests" && s.rj_pest_where !== "quarter" ? "middle_ward" : undefined; }, // the ordinary house approach before entering and after leaving
+    function (s) {
+      if (s.sceneName !== "port_valen/radiant/hall_pests") return undefined;
+      if (s.rj_pest_in_cellar) {
+        var h = Number(s.rj_pest_house || 1);
+        if (s.rj_pest_where === "town" && h === 1) return "generic_warehouse_undercroft";
+        if (s.rj_pest_where === "town" && h === 2) return "town_warehouse_loft";
+        if (s.rj_pest_where === "village" && h === 1) return "generic_farm_hayloft";
+        if (s.rj_pest_where === "village" && h === 2) return "generic_curing_shed";
+        if (s.rj_pest_where === "village" && h === 4) return "generic_warehouse_undercroft";
+        return "generic_domestic_cellar";
+      }
+      var org = String(s.rj_pest_origin || "pv");
+      if (org === "pv") return s.rj_pest_where === "quarter" ? "patrician_avenue" : "middle_ward";
+      var PEST_EXT = { ht: "hartwell", lg: "langston", tm: "timbermouth", af: "alderford", nv: "barolo", bm: "broadmead", fm: "fallowmere_pond_green", rn2: "oxworth_market", pc: "palmcote", ml: "millstow", es: "esthorpe", rv: "redvein", wf: "whitefold", fo: "ashrun_holt_clearing", bw: "brinewick" };
+      if (PEST_EXT[org]) return PEST_EXT[org];
+      return s.rj_pest_where === "town" ? "generic_town_street" : "village_green";
+    },
     function (s) { return s.sceneName === "port_valen/radiant/hall_escort" && ((!s.rj_escort_road && s.rj_escort_stage !== "done") || (s.rj_escort_road && Number(s.es_next_leg) === 0)) ? ESCORT_YARD_PLACES[s.es_start] : undefined; }, // each town's signing/muster yard, and the column's first pull out
     function (s) { var n = escortTile(s); return n ? n.name : undefined; }, // the current road, named camp ground or destination
     function (s) { var n = escortTile(s); return n && n.kind === "road" && n.also === "hills" ? "overworld_hilly_road" : undefined; }, // an unnamed hilly road stretch
@@ -395,6 +412,12 @@
     }, // Old Debt on the Ridge moves between the Red Lantern taproom, Stone Lookout ridge and Ilyra's upstairs room
     function (s) { return s.sceneName === "alderford/whitefold/white_ram" && s.scenery_subplace === "village_stable_yard" ? "village_stable_yard" : undefined; },
     function (s) { return s.sceneName === "port_valen/marlcross/wayfarers_rest" && s.scenery_subplace === "wayfarers_rest_stable_yard" ? "village_stable_yard" : undefined; }, // the Wayfarer's Rest stable yard (the hall keeps its own picture)
+    function (s) {
+      if (s.sceneName !== "port_valen/marlcross/no_early_bird") return undefined;
+      if (s.scenery_subplace === "village_inn_hall") return "generic_village_inn";
+      if (s.scenery_subplace === "marlcross_windmill" || s.scenery_subplace === "marlcross_cottage" || s.scenery_subplace === "overworld_hilly_road") return s.scenery_subplace;
+      return "marlcross";
+    }, // Marlcross No Early Bird & Hanna Croft windmill rendezvous subplaces
     function (s) { return (s.sceneName === "port_valen/port_valen_middle_ward" || /^port_valen\/MiddlewardQuest\//.test(s.sceneName)) && s.scenery_subplace === "middle_ward_lodgings" ? "generic_quiet_lodgings" : undefined; }, // Terrace Lodgings' ground-floor entry hall
     function (s) { return (s.sceneName === "port_valen/port_valen_middle_ward" || /^port_valen\/MiddlewardQuest\//.test(s.sceneName)) && s.scenery_subplace === "middle_ward_vael_shop" ? "generic_workshop_smithy" : undefined; }, // Vael & Son locksmith workshop
     function (s) { return (s.sceneName === "port_valen/port_valen_middle_ward" || /^port_valen\/MiddlewardQuest\//.test(s.sceneName)) && (s.scenery_subplace === "middle_ward_close" || s.scenery_subplace === "middle_ward_conduit_square") ? "middle_ward" : undefined; }, // Locksmiths' Close and Conduit Square

@@ -30,9 +30,9 @@ Model references: `hartwell/palmcote/short_weight.txt`, `hartwell/palmcote/lina_
 
 ---
 
-## 2. Startup Variables (`web/mygame/scenes/startup_parts/`)
+## 2. Startup Variables (`web/mygame/scenes/startup_parts/69_marlcross_early_bird.txt`)
 
-Add a new block (e.g., in the Marlcross / quests `startup_parts` file, then run `node tools/build_startup.js`):
+Create dedicated file `web/mygame/scenes/startup_parts/69_marlcross_early_bird.txt` (before `99_game_settings.txt`), then run `node tools/build_startup.js`:
 
 ```choicescript
 *comment ── MARLCROSS: NO EARLY BIRD (Hanna Croft) ────────────────────────────────────────
@@ -65,6 +65,7 @@ Add a new block (e.g., in the Marlcross / quests `startup_parts` file, then run 
 
 *comment ── HANNA CROFT: REPEATABLE WINDMILL RENDEZVOUS (lina_verner.txt model) ───────────
 *create hc_romance false
+*create hc_first_visit_done false
 *create hc_home false
 *create hc_away_reason ""
 *create hc_week 0
@@ -72,6 +73,7 @@ Add a new block (e.g., in the Marlcross / quests `startup_parts` file, then run 
 *create hc_in_mood false
 *create hc_visits 0
 *create hc_visit_page 0
+*create hc_meal_day 0
 *create hc_trysts 0
 *create hc_tryst_week 0
 *create hc_rp_talk_day 0
@@ -79,7 +81,7 @@ Add a new block (e.g., in the Marlcross / quests `startup_parts` file, then run 
 *create hc_rp_page 0
 ```
 
-*(Note: verify `rp_active_scene`, `rp_encounter_rating`, `rp_escalated`, `rp_ate_meal`, `rp_had_drink`, `ambience_intimacy` already exist from `lina_verner.txt`.)*
+*(Verified existing globals in `startup.txt`: `rp_active_scene`, `rp_encounter_rating`, `rp_escalated`, `rp_ate_meal`, `rp_had_drink`, `ambience_intimacy`.)*
 
 ---
 
@@ -91,14 +93,15 @@ Add a new block (e.g., in the Marlcross / quests `startup_parts` file, then run 
 - **Prose:** You catch her eye while she stacks empty wooden bowls by the hearth. Give the 3-detail visual anchor (flour-dusted apron, wavy chestnut hair tied with red linen, faint pointed ears, quick hazel eyes). She introduces herself as **Hanna Croft**.
 - **Conversation (1 short exchange, player speaks in prose):**
   - She jokes about road carters drinking Marlcross rye ale faster than Tamsin can tap it, and asks whether you're bound for Port Valen or up the High Grey Road toward Alderford.
-  - Mentions naturally that she clears the dusk supper tables before walking south past the threshing yard and ox pasture to her grandmother's cottage at the edge of the rye fields—*"Gran won't bolt the door till I'm in, and the Scales guards over on the Green don't step past the crossing once the lamps come on."*
+  - Mentions naturally that she clears the dusk supper tables before walking south past the threshing yard and ox pasture to her grandmother's cottage at the edge of the rye fields: *"Gran won't bolt the door till I'm in, and the Scales guards over on the Green don't step past the crossing once the lamps come on."*
   - Sets `met_mc_hanna = true`. Returns to `mc_wayfarers_rest_menu` (costs 0 or 5 min).
+  - *(Prose rule: zero em-dashes in all player-facing prose, choice buttons, and RP data so `lint_no_em_dash.js` and `rp_knowledge_check.js` pass cleanly.)*
 
 ---
 
 ### Beat 1 — Cornered by the Threshing Yard (`Dusk` or `Night`)
 *Triggered automatically in `marlcross.txt` on arrival/return when `((mc_eb_stage = 0) and (met_mc_hanna)) and ((not(marlcross_milling_fair_today)) and ((time_period = "Dusk") or (time_period = "Night")))`.*
-- **Label:** `mc_eb_yard_hook` (no `[b]◈` heading—follows `marlcross.txt`'s `◈ MARLCROSS` directly).
+- **Label:** `mc_eb_yard_hook` (no `[b]◈` heading: follows `marlcross.txt`'s `◈ MARLCROSS` directly; call `*gosub_scene calendar ensure_navigable_weather` if entered from standalone dev test).
 - **Setup:** Past the square of light from the Rest's yard lamp, down where the southern track passes the fenced threshing yard, a shuttered lantern swings low. Three drunken grain carters block Hanna against the yard rails; the broad one in front holds the tail of her wool shawl while his two mates laugh and crowd the track. Hanna's jaw is set, warning them to let go before she puts a knee in somebody's ribs.
 - **Set:** `mc_eb_stage = 1`, `wait_lock_reason = "Someone is cornered on the southern track."`
 - **Spell checks (via `dungeon dg_spell_source`):** `minor_illusion` (cantrip), `charm_person` (spell).
@@ -118,8 +121,8 @@ Add a new block (e.g., in the Marlcross / quests `startup_parts` file, then run 
    - Casts `charm_person` via `dg_spell_cast`.
    - **Success:** The ringleader grins sheepishly, apologizes to Hanna, and steers both confused mates back toward the road. → `mc_eb_post_yard`
    - **Failure:** He snaps out of it angry at being talked down to; brawl starts (`combat_enemy_advantage = false`). → `mc_eb_carter_fight`
-5. `# Circle behind the chaff sheds and drop the ringleader before they notice you.` `[Stealth DC 12]` *(Advantage if `weather = "Fog"` or `weather_wet`)*
-   - **Success:** You step out of the dark shed shadow and clip the ringleader clean behind the ear—he drops hard into the chaff, and only his two sobered-up mates stand to fight (or bolt if you want; simplest: fight with 2 foes only and `combat_enemy_advantage = false`). → `mc_eb_carter_fight_ambush`
+5. `# Circle behind the chaff sheds and drop the ringleader before they notice you.` `[Stealth DC 12]` *(Advantage if `(weather_visibility = "poor") or (weather_wet)` — uses derived weather flags per `lint_weather_names.js`)*
+   - **Success:** You step out of the dark shed shadow and clip the ringleader clean behind the ear; he drops hard into the chaff, and only his two sobered-up mates stand to fight (`combat_enemy_advantage = false`). → `mc_eb_carter_fight_ambush`
    - **Failure:** A winnowing basket clatters under your boot; all three wheel around with stakes raised (`combat_enemy_advantage = true`). → `mc_eb_carter_fight`
 6. `# Step straight in and break them off her by force.` `[Non-Lethal Brawl]`
    - Direct entry (`combat_enemy_advantage = false`). → `mc_eb_carter_fight`
@@ -127,6 +130,7 @@ Add a new block (e.g., in the Marlcross / quests `startup_parts` file, then run 
    - **Real Consequence (`mc_eb_end_ignored`):** Sets `mc_eb_stage = 5`, `mc_eb_finished = true`, `mc_eb_ending = "ignored"`, `mc_eb_hanna_hurt = true`, `mc_eb_tamsin_cold = true`, `wait_lock_reason = ""`. You leave her to it; later you hear from a passing villager or Tamsin that she made it home bruised and rattled, quit the evening shift at the Rest, and Tamsin gives you a cold look behind the counter.
 
 #### Beat 1 Combat Setup (`mc_eb_carter_fight`):
+- `scenery_combat_place = "village_green"` (cleared back to `""` right after `fight_library`)
 - `combat_player_can_die = false`
 - `combat_is_nonlethal = true`
 - `combat_open_sky = true`
@@ -135,9 +139,9 @@ Add a new block (e.g., in the Marlcross / quests `startup_parts` file, then run 
 - `combat_terrain_layout = "fixed"`
   - `combat_terrain1_type = "chokepoint"`, `combat_terrain1_position = 0` (the yard gate rails)
   - `combat_terrain2_type = "cover"`, `combat_terrain2_position = 2` (stacked threshing hurdles)
-- **Slot 1:** `combat_lib_1 = "maceman"`, name `"Rowdy Carter"`, epithet `"the rowdy carter"`, HP `14`, AC `11`, ATK `3`, range `1`
-- **Slot 2:** `combat_lib_2 = "maceman"`, name `"Drunk Drover"`, epithet `"the drunk drover"`, HP `10`, AC `11`, ATK `2`, range `1`
-- **Slot 3:** `combat_lib_3 = "maceman"`, name `"Wagon Hand"`, epithet `"the wagon hand"`, HP `10`, AC `11`, ATK `2`, range `2` *(omitted in `mc_eb_carter_fight_ambush` where you dropped the ringleader first)*
+- **Slot 1:** `combat_lib_1 = "maceman"`, `combat_enemy_name_override = "Rowdy Carter"`, `combat_enemy_epithet_override = "the rowdy carter"`, HP `14`, AC `11`, ATK `3`, `combat_enemy_range = 1`
+- **Slot 2:** `combat_lib_2 = "maceman"`, `combat_enemy2_name_override = "Drunk Drover"`, `combat_enemy2_epithet_override = "the drunk drover"`, HP `10`, AC `11`, ATK `2`, `combat_enemy2_range = 1`
+- **Slot 3:** `combat_lib_3 = "maceman"`, `combat_enemy3_name_override = "Wagon Hand"`, `combat_enemy3_epithet_override = "the wagon hand"`, HP `10`, AC `11`, ATK `2`, `combat_enemy3_range = 2` *(omitted in `mc_eb_carter_fight_ambush` where you dropped the ringleader first)*
 - **Victory:** Sets `mc_eb_brawled_carters = true`. The carters limp off down the High Grey Road cursing. Advance 10 min. → `mc_eb_post_yard`.
 - **Fled / Rescued:** `mc_eb_stage = 5`, `mc_eb_finished = true`, `mc_eb_ending = "fled_yard"`, `mc_eb_hanna_hurt = true`, `mc_eb_tamsin_cold = true`, `wait_lock_reason = ""`. Returns to `marlcross`.
 
@@ -145,7 +149,7 @@ Add a new block (e.g., in the Marlcross / quests `startup_parts` file, then run 
 
 ### Bottleneck — `mc_eb_post_yard`
 - Hanna pulls her shawl tight, shaking off the fright with a crooked, shaky grin. She thanks you, then glances down the dark southern track.
-- If you suggest she bunk at *The Wayfarer's Rest* until morning (built cleanly into her lines or as an option): *"Gran sits up with the latch off till I knock. If I'm not back before midnight she'll come looking down the track herself with a fire-poker."*
+- If you suggest she bunk at *The Wayfarer's Rest* until morning (built cleanly into her lines): *"Gran sits up with the latch off till I knock. If I'm not back before midnight she'll come looking down the track herself with a fire-poker."*
 - She mentions the dark-coated ridge dogs / wolves carters whisper about ("black dogs on the ridge") prowling near the ox pasture once the lanterns die down, and asks if you'll walk her to the cottage.
 
 #### Choices:
@@ -158,55 +162,54 @@ Add a new block (e.g., in the Marlcross / quests `startup_parts` file, then run 
 
 ### Beat 2 — The Walk Home (2 Routes + Light/Darkness + Slow-Healing Stakes)
 *Set `mc_eb_stage = 2`, `wait_lock_reason = "Walking Hanna Croft home through the dark."`*
-*Light check helper (`mc_eb_light_check`): sets `*temp eb_lit = true` if `(has_hooded_lantern) or ((has_pitch_torch) or ((known_light) or (equipped_weapon_id = "moonshard")))`, and `*temp eb_dark_ok = ((eb_lit) or (sees_in_dark))`.*
+*Light check helper (`mc_eb_light_check`): sets `*temp eb_lit = true` if `(has_hooded_lantern) or ((has_pitch_torch) or ((known_light) or (equipped_weapon_id = "moonshard")))`, and `*temp eb_dark_ok = (((eb_lit) or (sees_in_dark)) or (darksight_minutes_left > 0))`.*
 *If `not(eb_dark_ok)`, note the pitch dark along the hedges and apply disadvantage on Perception/Survival sight checks or `combat_enemy_advantage = true` on failed stealth.*
 
 #### Route A: `mc_eb_route_short` (The Short Southern Track — Faster, Tighter, 2 Hazards if Night/Noisy)
 - **Set:** `mc_eb_route = "short"`, `mc_eb_saw_black_dogs = true`.
 - **Leg 1 — The Ox Pasture Fence:** Past the last open shed, two lean dark-coated ridge wolves pace the far side of the ox-pasture rails, eyes catching the faint light while the penned oxen stamp nervously.
   - **Choices:**
-    1. `*if ((has_pitch_torch) or (eb_can_cf))` `# Flare fire high along the fence rails to drive the wolves back into the scrub.` *(Auto-success with `Control Flames` on a torch/lantern, or `Intimidation/Survival DC 11` with `pitch_torch`; spends 1 torch if unassisted).* → `mc_eb_short_leg2` (`mc_eb_quiet_leg1 = true`)
-    2. `*if (eb_can_swa)` `# [${eb_tag_swa}] Speak low to the pack leader and turn them back toward the scrub.` *(Handles `dg_ss_cost = "active"`, `"scroll"`, `"slot"`, `"ritual"`; `Animal Handling DC 10, Adv` or auto-success).* → `mc_eb_short_leg2` (`mc_eb_quiet_leg1 = true`)
-    3. `# Keep Hanna close to the shadowed hedge and slip past downwind.` `[Stealth or Survival DC 12]` *(Adv if `eb_lit` is false + `sees_in_dark`, or Fog/Rain).*
+    1. `*if ((has_pitch_torch) or ((known_control_flames) and (has_hooded_lantern)))` `# Flare fire high along the fence rails to drive the wolves back into the scrub.` *(Auto-success with `known_control_flames` on a torch/lantern; otherwise `Intimidation` or `Survival DC 11` with `pitch_torch`, spending 1 torch via `equipment spend_consumable "pitch_torch"` inside `stat_bump_locked`).* → `mc_eb_short_leg2` (`mc_eb_quiet_leg1 = true`)
+    2. `*if (eb_can_swa)` `# [${eb_tag_swa}] Speak low to the pack leader and turn them back toward the scrub.` *(Checked via `dungeon dg_swa_check` / `dg_spell_source "speak_with_animals" "Speak with Animals" 5 "ritual"`, handles `dg_ss_cost = "active"`, `"scroll"`, `"slot"`, `"ritual"`; auto-success).* → `mc_eb_short_leg2` (`mc_eb_quiet_leg1 = true`)
+    3. `# Keep Hanna close to the shadowed hedge and slip past downwind.` `[Stealth or Survival DC 12]` *(Adv if `(not(eb_lit) and ((sees_in_dark) or (darksight_minutes_left > 0)))` or `(weather_visibility = "poor")` or `weather_wet`).*
        - **Success:** Slip past cleanly (`mc_eb_quiet_leg1 = true`). → `mc_eb_short_leg2`
        - **Failure:** A dry reed snaps; the two wolves vault the lower rail (`combat_enemy_advantage = true` if `not(eb_dark_ok)`). → `mc_eb_wolf_fight_1`
-    4. `# Step in front of Hanna and clear the track by steel.` `[Lethal Combat]` → `mc_eb_wolf_fight_1`
+    4. `# Step in front of Hanna and clear the track by force.` `[Lethal Combat]` → `mc_eb_wolf_fight_1`
 - **Leg 1 Combat (`mc_eb_wolf_fight_1`):**
+  - `scenery_combat_place = "village_green"` (cleared after fight)
   - `combat_player_can_die = true`, `combat_is_nonlethal = false`, `combat_open_sky = true`, `combat_no_morale = false`
   - `combat_terrain_layout = "fixed"`: `chokepoint` at `0` (narrow track by the pasture rails), `cover` at `2` (hedgerow).
-  - Slot 1: `beast`, `"Ridge Wolf"`, `"the ridge wolf"`, HP `13`, AC `12`, ATK `4`, range `1`
-  - Slot 2: `beast`, `"Gaunt Ridge Wolf"`, `"the gaunt ridge wolf"`, HP `11`, AC `12`, ATK `3`, range `2`
-  - Slot 3: `""`
+  - Slot 1: `beast`, `"Ridge Wolf"`, `"the ridge wolf"`, HP `13`, AC `12`, ATK `4`, `combat_enemy_range = 1`
+  - Slot 2: `beast`, `"Gaunt Ridge Wolf"`, `"the gaunt ridge wolf"`, HP `11`, AC `12`, ATK `3`, `combat_enemy2_range = 2`
   - Victory → `mc_eb_short_leg2` (`mc_eb_quiet_leg1 = false`). Fled → `mc_eb_end_fled_track`. Died → `death_screen`.
 - **Leg 2 — The Rye-Field Ditch (`mc_eb_short_leg2`):**
-  - Advance 15 min (`mc_eb_advance_time`).
+  - Advance 15 min (`mc_eb_advance_time`, calling `calc_exposure` first).
   - **Time/Noise Branch (mirrors TW1's 20:00 vs. 21:00 escalation):**
     - If `(time_period = "Dusk") and (mc_eb_quiet_leg1)`: Warm yellow lamplight appears ahead through the rye-field hedge without another pack closing in. → `mc_eb_cottage`
     - Otherwise (`Night`/`Pre-Dawn` OR loud fight on Leg 1): A bigger grey-backed alpha hound and a mate cut across the ditch fifty paces short of Old Bess's gate!
       - Brief approach choice:
-        1. `# Tell Hanna to sprint for the lit cottage porch while you hold the ditch bridge.` `[Lethal Combat — chokepoint]` → `mc_eb_wolf_fight_2`
-        2. `# Hurl a stone or flash bright light into the ditch to break their lunge and dash for the gate.` `[Athletics or Acrobatics DC 13]` *(Adv if `eb_lit` or `Light` cantrip)*
-           - **Success:** You shove Hanna through the garden wicket and slam the timber gate across the hound's jaws—bruised knuckles, zero combat. → `mc_eb_cottage`
+        1. `# Tell Hanna to sprint for the lit cottage porch while you hold the ditch bridge.` `[Lethal Combat]` → `mc_eb_wolf_fight_2`
+        2. `# Hurl a stone or flash bright light into the ditch to break their lunge and dash for the gate.` `[Athletics or Acrobatics DC 13]` *(Adv if `eb_lit`)*
+           - **Success:** You shove Hanna through the garden wicket and slam the timber gate across the hound's jaws; bruised knuckles, zero combat. → `mc_eb_cottage`
            - **Failure:** One wolf catches your flank before you reach the gate (`combat_enemy_advantage = true`). → `mc_eb_wolf_fight_2`
 - **Leg 2 Combat (`mc_eb_wolf_fight_2`):**
-  - `combat_player_can_die = true`, `combat_is_nonlethal = false`, `combat_open_sky = true`
-  - Slot 1: `beast`, `"Alpha Ridge Wolf"`, `"the alpha ridge wolf"`, HP `16`, AC `13`, ATK `4`, range `1`
-  - Slot 2: `beast`, `"Ridge Wolf"`, `"the ridge wolf"`, HP `11`, AC `12`, ATK `3`, range `2`
-  - Slot 3: `""`
+  - `scenery_combat_place = "village_green"`, `combat_player_can_die = true`, `combat_is_nonlethal = false`, `combat_open_sky = true`
+  - Slot 1: `beast`, `"Alpha Ridge Wolf"`, `"the alpha ridge wolf"`, HP `16`, AC `13`, ATK `4`, `combat_enemy_range = 1`
+  - Slot 2: `beast`, `"Ridge Wolf"`, `"the ridge wolf"`, HP `11`, AC `12`, ATK `3`, `combat_enemy2_range = 2`
   - Victory → `mc_eb_cottage`. Fled → `mc_eb_end_fled_track`. Died → `death_screen`.
 
 #### Route B: `mc_eb_route_ridge` (The Long Ridge Path — Storehouses → Windmill Slope → Back Hedge)
 - **Set:** `mc_eb_route = "ridge"`, `mc_eb_saw_black_dogs = true`.
-- **Leg 1 — Climbing the Marl Rise:** You skirt the raised storehouses and climb the open slope beneath the still sails of the windmill. Longer walk (30 min total, with outdoor `calc_exposure`!), wide open sightlines.
-  - If `(weather_wet) or (ground_state = "sodden")`: The pale marl slope is slick. Roll `Athletics` or `Acrobatics` or `Survival` (`DC 11`; `brant_iron_heel_boots` / `surestep` cordial apply naturally via footing if used, or plain check).
+- **Leg 1 — Climbing the Marl Rise:** You skirt the raised storehouses and climb the open slope beneath the still sails of the windmill. Longer walk (30 min total, with outdoor `exposure_base_mins` + `calc_exposure`!), wide open sightlines.
+  - If `(weather_wet) or (ground_state = "sodden")`: The pale marl slope is slick. Roll `Athletics` or `Acrobatics` or `Survival` (`DC 11`; Advantage if `(surestep_minutes_left > 0) or (equipped_feet_id = "waxed_boots")`).
     - **Success:** Steady climb, keeping Hanna upright past the mill base.
-    - **Failure:** You slip grabbing her arm on the chalky drop, scraping your palms and rattling loose stone (`disadvantage` on the Leg 2 check below, no artificial HP damage per `QUEST_DESIGN_RULES.md` §2).
+    - **Failure:** You slip grabbing her arm on the chalky drop, scraping your palms and rattling loose stone (sets one-beat `disadvantage` flag for the Leg 2 check below, no artificial HP damage per `QUEST_DESIGN_RULES.md` §2).
 - **Leg 2 — The Mill Hedge Overlook:** From the high slope above the southern cottages, you spot **one** prowling pack leader and its mate sniffing the back lane below before they see you (`Perception DC 11`, Adv if `eb_dark_ok`).
   - **Choices:**
-    1. `# Stay low behind the mill stones and let them pass into the empty stubble.` `[Stealth DC 11]` *(if spotted early, Adv)* → **Success:** Clean, zero-combat arrival at `mc_eb_cottage`! **Failure:** They catch your scent and charge uphill (`combat_terrain1_type = "high_ground"` at `0`!). → `mc_eb_wolf_fight_ridge`
-    2. `*if (eb_can_swa)` `# [${eb_tag_swa}] Warn the pair off from the ridge top.` → Auto-pass to `mc_eb_cottage`.
-    3. `# Use the ridge slope to drop onto them first before they reach the cottages.` `[Lethal Combat — High Ground Advantage]` → `mc_eb_wolf_fight_ridge` (`combat_enemy_advantage = false`, player starts on `high_ground` at `0`).
-- **Ridge Combat (`mc_eb_wolf_fight_ridge`):** Same stats as `mc_eb_wolf_fight_1` (`13 HP` + `11 HP` ridge wolves), plus `combat_terrain1_type = "high_ground"` at `0`. Victory → `mc_eb_cottage`.
+    1. `# Stay low behind the mill stones and let them pass into the empty stubble.` `[Stealth DC 11]` *(if spotted early, Adv; if slipped on wet marl, Disadv)* → **Success:** Clean, zero-combat arrival at `mc_eb_cottage`! **Failure:** They catch your scent and charge uphill (`combat_terrain1_type = "high_ground"` at `0`!). → `mc_eb_wolf_fight_ridge`
+    2. `*if (eb_can_swa)` `# [${eb_tag_swa}] Warn the pair off from the ridge top.` → Casts via `dg_swa_cast`, auto-pass to `mc_eb_cottage`.
+    3. `# Use the ridge slope to drop onto them first before they reach the cottages.` `[Lethal Combat]` → `mc_eb_wolf_fight_ridge` (`combat_enemy_advantage = false`, player starts on `high_ground` at `0`).
+- **Ridge Combat (`mc_eb_wolf_fight_ridge`):** Same stats as `mc_eb_wolf_fight_1` (`13 HP` + `11 HP` ridge wolves), plus `combat_terrain1_type = "high_ground"` at `0` and `scenery_combat_place = "overworld_hilly_road"`. Victory → `mc_eb_cottage`.
 
 #### Failure Ending on Track (`mc_eb_end_fled_track`):
 - `mc_eb_stage = 5`, `mc_eb_finished = true`, `mc_eb_ending = "fled_track"`, `mc_eb_hanna_hurt = true`, `mc_eb_tamsin_cold = true`, `wait_lock_reason = ""`.
@@ -220,55 +223,55 @@ Add a new block (e.g., in the Marlcross / quests `startup_parts` file, then run 
 - Old Bess flings the door open with a heavy iron fire-poker in hand, scolds Hanna for cutting it late, then hears what happened at the threshing yard and on the dark track. Her glare melts into fierce gratitude.
 - **Unpaid Good Deed Reward:**
   - `*gosub_scene dice_engine heroic_award "mc_hanna_escort"` *(Heroic Inspiration!)*
-  - Old Bess offers a freshly baked **Barley Loaf** wrapped in linen (`grant_gear "barley_loaf"`) or **5 Copper Bits** from her crock—choice to take the loaf, take the coin, or wave both back politely.
+  - Old Bess offers a freshly baked **Barley Loaf** wrapped in linen (`*gosub_scene equipment grant_gear "barley_loaf" 1` inside `stat_bump_locked`; catalog title `"Bread"`) or **5 Copper Bits** from her crock (`currency_add` inside `currency_txn_locked`): choice to take the loaf, take the coin, or wave both back politely.
 - **Level-up credit:**
-  - If `not(mc_eb_reward_claimed)`: set `mc_eb_reward_claimed = true`, `mc_eb_success = true`, call `*gosub_scene character_progression refresh_level_up_progress`.
+  - If `not(mc_eb_reward_claimed)`: set `mc_eb_reward_claimed = true`, `mc_eb_success = true`, call `*gosub_scene character_progression refresh_level_up_progress` and `*gosub_scene calendar update_hub_condition`.
 - **Hanna's Invitation (quietly at the garden gate, out of Bess's earshot):**
-  - *"The miller ties the sails off at dusk. Nobody climbs the ridge after dark. If you're still in Marlcross tomorrow evening—come up to the windmill after sundown. Bring something to drink. Wine, if you can talk Tamsin out of a bottle."*
+  - *"The miller ties the sails off at dusk. Nobody climbs the ridge after dark. If you're still in Marlcross tomorrow evening, come up to the windmill after sundown. Bring something to drink. Wine, if you can talk Tamsin out of a bottle."*
   - **Choices:**
     1. `# "I'll find a bottle and meet you up at the mill."` → Sets `mc_eb_stage = 3`, `mc_eb_invite_day = campaign_day`. Walks back to `marlcross` (+10 min).
-    2. `# "Glad you're home safe, Hanna. I'll see you around the Rest."` → Sets `mc_eb_stage = 5`, `mc_eb_finished = true`, `mc_eb_ending = "escort_only"`. Warm, respectful parting—full quest credit + daily free mug of rye ale from Hanna at the Rest. Walks back to `marlcross` (+10 min).
+    2. `# "Glad you're home safe, Hanna. I'll see you around the Rest."` → Sets `mc_eb_stage = 5`, `mc_eb_finished = true`, `mc_eb_ending = "escort_only"`. Warm, respectful parting: full quest credit + daily free mug of rye ale from Hanna at the Rest. Walks back to `marlcross` (+10 min).
 
 ---
 
 ### Beat 4 — The Windmill on the Ridge (`mc_eb_windmill_first`)
-*Entered from `marlcross.txt` at `Dusk` or `Night` when `mc_eb_stage = 3` (any day from `campaign_day >= mc_eb_invite_day`, or specifically the next evening—allowing same-day if somehow still Dusk, or any Dusk/Night after `mc_eb_invite_day` so the player is never confused or soft-locked! Recommended: allow any Dusk/Night on `campaign_day > mc_eb_invite_day` OR immediately if they waited to the next Dusk/Night; simplest and cleanest: any `Dusk` or `Night` once `mc_eb_stage = 3`, with a soft note if `campaign_day = mc_eb_invite_day` -> *"Tonight? You don't waste time."*).*
+*Entered from `marlcross.txt` at `Dusk` or `Night` when `mc_eb_stage = 3` (allows any `Dusk` or `Night` once `mc_eb_stage = 3`, with a warm line if `campaign_day = mc_eb_invite_day` so the player is never soft-locked).*
 
-- **Backdrop:** `scenery_subplace "marlcross_windmill"` (or fallback until art exists).
+- **Backdrop:** `scenery_subplace "marlcross_windmill"` (aliased in `scenery.js` to `town_warehouse_loft` until custom `Wallpaper/Marlcross_Windmill_Day.png` & `_Night.png` exist).
 - `[b]◈ THE WINDMILL ON THE RIDGE[/b]`
-- **Place & Sky Layer:** Ground floor and loft of the round stone-and-timber mill above the crossing. Still wooden gears overhead, pale flour dust on the beams, stacked rye sacks piled into a makeshift seat beside the tall arched shutter looking out over the High Grey Road and the crossing lamps below. Weather reacts cleanly (wind humming through tied sails, rain drumming on the shingled cap).
-- **Drink Check (runs automatically on arrival):**
-  - **If `mc_eb_has_bottle`:** You pull Tamsin's stoppered red cellar bottle from your pack (`set mc_eb_has_bottle false`). Hanna laughs: *"You actually got Tamsin to unlock the factors' shelf?"*
-  - **Else if `has_wine`:** You heave a **20-lb iron-hooped Wine Cask** off your shoulder onto a flour barrel (`set mc_eb_brought_cask true`). Hanna stares at it in disbelief and bursts out laughing: *"A whole cask? How many days are you planning to stay up here?"* *(Does NOT consume the 20-lb trade cask—she just taps/jokes or you pry the bung for two cups and cork it tight!)*
-  - **Else:** You arrive empty-handed (or with a cup/flask of ale). She teases you (*"No wine, and I even swept the flour off the sacks"*), then pulls a wedge of hard cheese and two apples out of her apron anyway.
+- **Place & Sky Layer:** Ground floor and loft of the round stone-and-timber mill above the crossing. Still wooden gears overhead, pale flour dust on the beams, stacked rye sacks piled into a makeshift seat beside the tall arched shutter looking out over the High Grey Road and the crossing lamps below. Muffled indoor weather reactivity (wind humming through tied sails, rain drumming on the shingled cap).
+- **Drink Check (runs automatically on arrival, replay-safe):**
+  - **If `mc_eb_has_bottle`:** You pull Tamsin's stoppered red cellar bottle from your pack (recorded on a per-visit flag so refreshing the page still shows the bottle scene, then cleared on exit). Hanna laughs: *"You actually got Tamsin to unlock the factors' shelf?"*
+  - **Else if `has_wine`:** You heave a **20-lb Wine Cask** off your shoulder onto a flour barrel (`set mc_eb_brought_cask true`). Hanna stares at it in disbelief and bursts out laughing: *"A whole cask? How many days are you planning to stay up here?"* *(Does NOT consume the 20-lb trade cask; you pry the bung for two cups and cork it tight!)*
+  - **Else:** You arrive empty-handed. She teases you (*"No wine, and I even swept the flour off the sacks"*), then pulls a wedge of hard cheese and two apples out of her apron anyway.
 - **Conversation & Choice:**
-  - Warm, unhurried evening watching the High Grey Road lights below—she talks about growing up on the rise, wondering what Port Valen's harbor looks like, and laughing off how scared she actually was at the threshing yard.
+  - Warm, unhurried evening watching the High Grey Road lights below: she talks about growing up on the rise, wondering what Port Valen's harbor looks like, and laughing off how scared she actually was at the threshing yard.
   - **Choices:**
-    1. `# Stay and share the bottle with her, keeping it an easy evening of talk.`
+    1. `# Stay and share the evening with her, keeping it to easy talk.` `[~1 hour]`
        - Sets `mc_eb_stage = 5`, `mc_eb_finished = true`, `mc_eb_ending = "windmill_friends"`, `hc_romance = false`.
-       - Advances 60 min. Applies unique buff: **Windmill Evening (`+1 WIS` for 24 hours, 1440 min)**.
+       - Advances 60 min. Applies unique buff: **Windmill Evening (`+1 WIS` for 24 hours, 1440 min)** inside replay guard.
        - Warm hug at the mill door; she tells you there's always a mug on the house when you pass through Marlcross.
-    2. `# Pull her close on the folded wool cloak beside the flour sacks.` `[~1 hour]`
-       - Sets `mc_eb_stage = 5`, `mc_eb_finished = true`, `mc_eb_ending = "windmill_romance"`, `hc_romance = true`, `rp_active_scene = "none"`.
+    2. `# Pull her close on the folded wool blanket beside the flour sacks.` `[~1 hour]`
+       - Sets `mc_eb_stage = 5`, `mc_eb_finished = true`, `mc_eb_ending = "windmill_romance"`, `hc_romance = true`, `hc_first_visit_done = false`, `rp_active_scene = "none"`.
        - Jumps to `hc_tryst` (first romantic evening, written scene, sets `hc_trysts = 1`, `hc_tryst_week = hc_week`, grants **Hanna's Warmth (`+1 CHA` for 24 hours)**).
     3. `# [Roleplay] Pull her close beside the shuttered lantern.` `[~1 hour]`
-       - Sets `mc_eb_stage = 5`, `mc_eb_finished = true`, `mc_eb_ending = "windmill_romance"`, `hc_romance = true`, `rp_active_scene = "hanna_windmill"`.
-       - Jumps to `hc_tryst` (`[RP_SESSION:${rp_active_scene}]`, `rp_encounter_rating` 0–20 stretches **Hanna's Warmth (`+1 CHA`)** from 24h up to 48h—exact same math as `lina_verner.txt` `lv_tryst_after`!).
+       - Sets `mc_eb_stage = 5`, `mc_eb_finished = true`, `mc_eb_ending = "windmill_romance"`, `hc_romance = true`, `hc_first_visit_done = false`, `rp_active_scene = "hanna_windmill"`.
+       - Jumps to `hc_tryst` (`[RP_SESSION:${rp_active_scene}]`, `rp_encounter_rating` 0–20 stretches **Hanna's Warmth (`+1 CHA`)** from 24h up to 48h, exact same math as `lina_verner.txt` `lv_tryst_after`).
 
 ---
 
 ### Post-Quest Repeatable Windmill Rendezvous (Exact `lina_verner.txt` Pattern)
-*Active when `hc_romance = true`. Lives in the bottom half of `no_early_bird.txt` (or split into `hanna_croft.txt` if preferred).*
+*Active when `hc_romance = true`. Lives in the bottom half of `no_early_bird.txt`. Note: unlike Lina's private cottage, the village miller unlocks the windmill at dawn, so there is no 8-hour overnight sleep option here; visits and trysts step back down the ridge afterward.*
 
 - **Schedule helper (`hc_where`):**
   - `hc_home = true` during `Dusk` and `Night` (except on `marlcross_milling_fair_today`, or 1 night in 3 `(campaign_day modulo 3) = 0` when she is sitting with Old Bess: `hc_away_reason = "dark; she is at her grandmother's"`).
-  - During `Morning`, `Midday`, `Afternoon`: `hc_home = false`, `hc_away_reason = "working at the Wayfarer's Rest"`.
-  - During `Pre-Dawn`: `hc_home = false`, `hc_away_reason = "quiet before sunrise"`.
+  - During `Morning`, `Midday`, `Afternoon`: `hc_home = false`, `hc_away_reason = "shut; she is working at the Wayfarer's Rest"`.
+  - During `Pre-Dawn`: `hc_home = false`, `hc_away_reason = "quiet before the miller arrives"`.
 - **Weekly mood (`hc_week_now`):** Same formula as `lv_week_now`; 50% roll once per campaign week on first visit (`hc_mood_week`, `hc_in_mood`).
-- **Rotating greetings (`hc_visits`):** Guarded by `hc_visit_page = page_id`, rotating 3 mood greetings + 3 casual greetings.
+- **First return visit (`hc_first_visit`) & rotating greetings (`hc_visits`):** Guarded by `hc_visit_page = page_id`, rotating 3 mood greetings + 3 casual greetings.
 - **Repeatable Menu (`hc_menu`):**
-  - `# Sit by the mill shutter and share bread, cheese, and talk. [~30 min]` *(clears hunger once a day via `buy_tavern_item` cost 0, sets `hc_meal_day` if added or reuses `hc_rp_talk_day`)*
-  - `# [Roleplay] Sit by the shutter and talk with her. [~1 hour]` (`rp_active_scene = "hanna_talk"`)
+  - `*if (not(hc_meal_day = campaign_day))` `# Sit by the mill shutter and share bread, cheese, and talk. [~30 min]` *(clears hunger once a day via `buy_tavern_item` cost 0, sets `hc_meal_day = campaign_day`)*
+  - `*if (not(hc_rp_talk_day = campaign_day))` `# [Roleplay] Sit by the shutter and talk with her. [~1 hour]` (`rp_active_scene = "hanna_talk"`, supports `[ATE_MEAL]` and escalation to `hanna_windmill` when in mood)
   - `*if ((hc_in_mood) and (not(hc_tryst_week = hc_week)))` `# Draw her back onto the wool blankets. [~1 hour]` (written)
   - `*if ((hc_in_mood) and (not(hc_tryst_week = hc_week)))` `# [Roleplay] Draw her back onto the wool blankets. [~1 hour]` (`rp_active_scene = "hanna_windmill"`)
   - `# Head back down the ridge to the crossing.` → `marlcross`
@@ -426,7 +429,7 @@ Add to `window.QUESTLOG`:
       sub: "Server at the Wayfarer's Rest",
       role: "Floor server and kitchen hand, The Wayfarer's Rest (Marlcross)",
       link: ["Hanna Croft", "Hanna"],
-      tags: ["Marlcross"], aliases: ["Hanna", "Croft", "Old Bess", "server", "windmill"],
+      tags: ["Marlcross"], aliases: ["Hanna", "Croft", "server", "windmill"],
       unlock: "met_mc_hanna",
       body: function (s) {
         var out = [
@@ -438,7 +441,7 @@ Add to `window.QUESTLOG`:
         } else if (s.mc_eb_ending === "refused_escort") {
           out.push("She set out alone down the dark southern track toward her grandmother's cottage and never made it past the ox pasture.");
         } else if (truthy(s.mc_eb_success)) {
-          out.push("You saw her safely through the dark past the ox pasture to her grandmother's door after three drunken carters cornered her by the threshing yard.");
+          out.push("You saw her safely through the dark past the ox pasture to her grandmother Old Bess's door after three drunken carters cornered her by the threshing yard.");
         }
         if (s.mc_eb_ending === "windmill_friends") {
           out.push("You met her up at the still windmill on the ridge at dusk to share a drink and talk over the crossing lights; she slips you a mug of rye ale on the house when you stop by the Rest.");
@@ -457,25 +460,33 @@ Add to `window.QUESTLOG`:
 
 ---
 
-## 7. Optional Polish & Wiring Checklist
+## 7. Complete Wiring & Build Checklist (4 Small Pieces)
 
-1. **Startup & Compile:**
-   - Add `*create` vars to `startup_parts/` → run `node tools/build_startup.js`.
-   - Register `port_valen/marlcross/no_early_bird` in `compile.js` `verifyFileName`.
-   - Wire `count_finished_marlcross_escort` in `character_progression.txt`.
-2. **Scenery & Ambience (Optional):**
-   - `scenery.js`: map `"marlcross_windmill"` and `"marlcross_southern_track"` (can alias to existing mill/village-lane art until custom `Wallpaper/Marlcross_Windmill_Day.png` & `_Night.png` are dropped in).
-   - `ambience.js`: alias `"marlcross_windmill"` to `"village_room"` (or `"village"`).
-3. **AI Roleplay (Optional, if wiring `[Roleplay]`):**
-   - Add `hanna_talk` and `hanna_windmill` entries in `web/mygame/rp-data.js`, mirroring `lina_supper` and `lina_verner` (with `formatBoon` mapping rating 0–20 to `24h–48h` `+1 CHA`).
-4. **Verification Commands After Wiring:**
-   - `node tools/build_startup.js`
-   - `node tools/quicktest_scene.js port_valen/marlcross/no_early_bird`
-   - `node tools/quicktest_scene.js port_valen/marlcross/marlcross`
-   - `node tools/quicktest_scene.js port_valen/marlcross/wayfarers_rest`
-   - `node tools/lint_all.js web/mygame/scenes/port_valen/marlcross/no_early_bird.txt`
-   - Add play scripts under `tools/play_scripts/story/marlcross/` testing:
-     1. Beat 0 → Beat 1 (social bypass) → Beat 2 (ridge route stealth) → Beat 3 → Tamsin bottle → Beat 4 (romantic + platonic) with `"refresh": true, "refreshText": true`.
-     2. Beat 1 (non-lethal brawl) → Beat 2 (short track lethal wolf fight) → Beat 3 (20-lb Wine Cask gag at windmill).
-     3. Failure paths (ignore at Beat 1; refuse escort; flee fight).
+### Piece 1 — Standalone Scene, State & Dev Hub
+1. **Startup Variables:** Create `web/mygame/scenes/startup_parts/69_marlcross_early_bird.txt` → run `node tools/build_startup.js`.
+2. **Compile Registration:** Add `verifyFileName("port_valen/marlcross/no_early_bird.txt")` in `compile.js`.
+3. **Standalone Scene:** Author `web/mygame/scenes/port_valen/marlcross/no_early_bird.txt` (Beats 0–4, repeatable windmill rendezvous, helpers, `dev_reset_marlcross_early_bird`, and `count_finished_marlcross_escort`), keeping planned hub hooks noted at the top while unwired from live village hubs.
+4. **Dev Hub Testing:** Wire `dev_reset_marlcross_early_bird` and test jump options in `web/mygame/scenes/dev_hub.txt` (`dev_menu_quests`).
+5. **Checks:** Run `node tools/lint_all.js web/mygame/scenes/port_valen/marlcross/no_early_bird.txt`, `node tools/quicktest_parallel.js --changed`, and a standalone play script.
+
+### Piece 2 — Live Village, Progression & Scenery/Ambience Wiring
+1. **Village Hubs:** Wire `wayfarers_rest.txt`, `marlcross.txt`, and optional Sella Morren acknowledgment in `cross_hall.txt`.
+2. **Progression:** Wire `*gosub_scene port_valen/marlcross/no_early_bird count_finished_marlcross_escort` in `character_progression.txt` (`refresh_quests_finished`).
+3. **Scenery & Ambience:**
+   - `web/mygame/scenery.js`: add `"port_valen/marlcross/no_early_bird": "village_green"` to `SCENE_PLACES`, and add a `RULES` handler for `s.sceneName === "port_valen/marlcross/no_early_bird"` mapping `village_inn_hall` → `"generic_village_inn"`, `marlcross_windmill` → `"town_warehouse_loft"` (or `marlcross_windmill` once `Wallpaper/` art exists), `marlcross_cottage` → `"village_green"`, and `overworld_hilly_road` → `"overworld_hilly_road"`.
+   - `web/mygame/ambience.js`: alias `"marlcross_windmill"` to `"village_room"`.
+4. **Checks:** Run `lint_all.js` on `marlcross/`, `check_city_settlements.js`, `render_hub.js`, and `quicktest_parallel.js --changed`.
+
+### Piece 3 — Sidebar Quest Log, Lorebook, Names & AI Roleplay
+1. **Quest Index & Log:** Add `marlcross_early_bird` to `web/mygame/quest-data.js` and add its row to `Resources & Quest/QUESTS.md`.
+2. **Reserved Names:** Add `"Hanna"`, `"Croft"`, and `"Bess"` to `RESERVED` in `web/mygame/names-data.js`.
+3. **Lorebook:** Add `hanna_croft` and cross-links in `web/mygame/lorebook-port-valen.js` (plus optional `node tools/gen_portraits.js --sync`).
+4. **AI Roleplay:** Add `hanna_croft` to `RP_CHARACTERS` and `hanna_talk` + `hanna_windmill` to `RP_DATA` in `web/mygame/rp-data.js` (zero em-dashes, `escalate` / `pillowTalk` / `formatBoon`), plus `RPSchedules.add("hanna_croft", ...)` in `web/mygame/rp-schedules/valen_reach.js`. Verify with `node tools/rp_knowledge_check.js`.
+
+### Piece 4 — End-to-End Play Scripts & Final Verification
+1. Author play scripts under `tools/play_scripts/story/port_valen/` with `"refresh": true` covering:
+   - Beat 0 → Beat 1 (social bypass) → Beat 2 (ridge route stealth) → Beat 3 (Barley Loaf / 5c) → Tamsin 4c bottle → Beat 4 (platonic + romantic) + repeatable windmill visit.
+   - Beat 1 (non-lethal brawl) → Beat 2 (short track lethal wolf fight) → Beat 3 → Beat 4 (20-lb Wine Cask gag).
+   - Losing endings (`ignored`, `refused_escort`, `fled_yard`, `fled_track`).
+2. Run `node tools/lint_all.js web/mygame/scenes/port_valen/marlcross`, `node tools/quicktest_parallel.js --changed`, and `node tools/play_all.js marlcross_early_bird`.
 ```

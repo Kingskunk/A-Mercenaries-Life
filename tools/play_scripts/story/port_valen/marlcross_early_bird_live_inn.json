@@ -1,0 +1,51 @@
+{
+  "note": "Live Marlcross hub integration test: buy Tamsin's 4-copper cellar wine bottle and claim Hanna's free daily mug of rye ale at The Wayfarer's Rest when mc_eb_stage = 3, with refresh=true.",
+  "scene": "port_valen/marlcross/wayfarers_rest",
+  "label": "mc_wayfarers_rest_main",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Tideday",
+  "rand": "high",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "marlcross",
+    "wx_zone": "reach",
+    "ow_pos": "mc",
+    "campaign_day": 5,
+    "mc_seen": true,
+    "mc_rest_seen": true,
+    "mc_sella_met": true,
+    "met_mc_hanna": true,
+    "mc_eb_stage": 3,
+    "mc_eb_success": true,
+    "mc_eb_reward_claimed": true,
+    "mc_eb_invite_day": 4,
+    "gold": 0,
+    "silver": 0,
+    "copper": 6
+  },
+  "steps": [
+    { "pick": "[4 Copper Bits] Ask Tamsin for a stoppered bottle of cellar wine" },
+    { "pick": "[On the House] Take the mug of rye ale Hanna slides across the table" },
+    { "pick": "Walk back out to the crossing" }
+  ],
+  "watch": [
+    "mc_eb_has_bottle",
+    "mc_eb_free_ale_day",
+    "copper",
+    "drink_buff_name",
+    "clock_time"
+  ],
+  "expect": {
+    "vars": {
+      "mc_eb_has_bottle": true,
+      "mc_eb_free_ale_day": 5,
+      "copper": 2,
+      "drink_buff_name": "Marlcross Rye Ale"
+    },
+    "status": "exit"
+  }
+}

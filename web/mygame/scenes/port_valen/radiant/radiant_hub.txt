@@ -84,10 +84,14 @@ You hold the insignia flat in your palm, and the terms you signed for run across
 
 *if ((rj_pest_stage = "active") and (campaign_day <= rj_pest_until))
   *temp rh_days ((rj_pest_until - campaign_day) + 1)
-  [b]Vermin in the Walls[/b]: ${rj_pest_place}. Two Silver Marks, paid at the door. Open @{(rh_days = 1) one more day|${rh_days} more days}.
-  *line_break
-  *if (not(rj_pest_where = rh_here))
-    *set rh_far true
+  *if (rj_pest_origin = "pv")
+    [b]Vermin in the Walls[/b]: ${rj_pest_place}. Two Silver Marks, paid at the door. Open @{(rh_days = 1) one more day|${rh_days} more days}.
+    *line_break
+    *if (not(rj_pest_where = rh_here))
+      *set rh_far true
+  *else
+    [b]Vermin in the Walls[/b]: ${rj_pest_place} (${rj_pest_origin_name}). ${rj_pest_fee_text}, paid at the door. Open @{(rh_days = 1) one more day|${rh_days} more days}.
+    *line_break
 *temp rh_dusk false
 *if (time_period = "Dusk")
   *set rh_dusk true
@@ -154,7 +158,7 @@ You hold the insignia flat in your palm, and the terms you signed for run across
     *set rh_far true
 
 *choice
-  *if (((rj_pest_stage = "active") and (campaign_day <= rj_pest_until)) and (rj_pest_where = rh_here))
+  *if ((((rj_pest_stage = "active") and (campaign_day <= rj_pest_until)) and (rj_pest_origin = "pv")) and (rj_pest_where = rh_here))
     # [b]The house[/b]: ${rj_pest_place}. [~10 min]
       *goto_scene port_valen/radiant/hall_pests rj_pest_arrive
   *if (((rj_haul_stage = "active") and (campaign_day <= rj_haul_until)) and (rh_here = "middle_ward"))

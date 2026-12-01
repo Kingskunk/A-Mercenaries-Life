@@ -86,6 +86,7 @@
     if (s.wrs_stage === "ready" && String(s.wrs_origin) === id && day <= num(s.wrs_until)) count++;
     if (s.sts_stage === "active" && String(s.sts_to) === id && day <= num(s.sts_until)) count++;
     if (s.sts_stage === "ready" && String(s.sts_origin) === id && day <= num(s.sts_until)) count++;
+    if (s.rj_pest_stage === "active" && String(s.rj_pest_origin || "pv") === id && day <= num(s.rj_pest_until)) count++;
     return count;
   }
 
@@ -566,7 +567,7 @@
       }
     }
     if (!(opts.deliver && opts.deliver.length)) cardTab = "place";
-    var sig = [s.ow_pos, selected, selectedFeature, cardTab, expanded, opts.enter ? opts.enter.text : "", (opts.direct || []).map(function (d) { return d.text; }).join("|"), (opts.deliver || []).map(function (d) { return d.text; }).join("|"), num(s.minutes_since_meal), num(s.minutes_since_rest), rot, terrainOn, milesOn, num(s.ow_exposure_pct), truthy(s.has_trail_rations) ? 1 + num(s.spare_trail_rations) : 0, opts.camp ? "camp" : "", opts.dawn ? opts.dawn.text : "", Object.keys(OW.nodes).length, s.rds_stage, s.rds_to, s.sus_stage, s.wrs_stage, s.wrs_to, s.sts_stage, s.sts_to, s.crs1_on, s.crs2_on, s.crs3_on].join("|");
+    var sig = [s.ow_pos, selected, selectedFeature, cardTab, expanded, opts.enter ? opts.enter.text : "", (opts.direct || []).map(function (d) { return d.text; }).join("|"), (opts.deliver || []).map(function (d) { return d.text; }).join("|"), num(s.minutes_since_meal), num(s.minutes_since_rest), rot, terrainOn, milesOn, num(s.ow_exposure_pct), truthy(s.has_trail_rations) ? 1 + num(s.spare_trail_rations) : 0, opts.camp ? "camp" : "", opts.dawn ? opts.dawn.text : "", Object.keys(OW.nodes).length, s.rds_stage, s.rds_to, s.sus_stage, s.wrs_stage, s.wrs_to, s.sts_stage, s.sts_to, s.rj_pest_stage, s.rj_pest_origin, s.crs1_on, s.crs2_on, s.crs3_on].join("|");
     var el = document.getElementById(PANEL_ID);
     if (el && sig === lastSig) return;
     if (sig !== lastSig) pressed = false; // a new page of options: the old press is over

@@ -1,0 +1,56 @@
+{
+  "note": "Beat 4 with 20-lb Wine Cask (has_wine) and platonic ending: triggers the whole-cask gag without consuming has_wine, sets windmill_friends, and grants Windmill Evening (+1 WIS for 24h).",
+  "scene": "port_valen/marlcross/no_early_bird",
+  "label": "mc_eb_windmill_first",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Rain",
+  "time": "Night",
+  "day": "Tideday",
+  "rand": "high",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "marlcross",
+    "wx_zone": "reach",
+    "ow_pos": "mc",
+    "campaign_day": 5,
+    "mc_seen": true,
+    "mc_rest_seen": true,
+    "met_mc_hanna": true,
+    "mc_eb_stage": 3,
+    "mc_eb_success": true,
+    "mc_eb_reward_claimed": true,
+    "mc_eb_invite_day": 4,
+    "mc_eb_has_bottle": false,
+    "has_wine": true
+  },
+  "steps": [
+    { "pick": "Stay by the shutter and share an easy, unhurried evening of talk" }
+  ],
+  "watch": [
+    "mc_eb_stage",
+    "mc_eb_finished",
+    "mc_eb_ending",
+    "mc_eb_brought_cask",
+    "mc_eb_windmill_drink",
+    "has_wine",
+    "hc_romance",
+    "unique_buff1_name"
+  ],
+  "expect": {
+    "vars": {
+      "mc_eb_stage": 5,
+      "mc_eb_finished": true,
+      "mc_eb_ending": "windmill_friends",
+      "mc_eb_brought_cask": true,
+      "mc_eb_windmill_drink": "cask",
+      "has_wine": true,
+      "hc_romance": false,
+      "unique_buff1_name": "Windmill Evening"
+    },
+    "text": ["A whole cask? How many weeks were you planning on hiding up here"],
+    "status": "exit"
+  }
+}

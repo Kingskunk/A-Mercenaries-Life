@@ -1,0 +1,55 @@
+{
+  "note": "Standalone Piece 1 walkthrough: Beat 1 Intimidation bypass -> Beat 2 Ridge route stealth -> Beat 3 Old Bess 5c + Heroic Inspiration + Hanna windmill invite (with refresh=true so coin and inspiration never pay twice).",
+  "scene": "port_valen/marlcross/no_early_bird",
+  "label": "mc_eb_yard_hook",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Ironday",
+  "rand": "high",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "marlcross",
+    "wx_zone": "reach",
+    "ow_pos": "mc",
+    "campaign_day": 4,
+    "mc_seen": true,
+    "mc_rest_seen": true,
+    "mc_sella_met": true,
+    "met_mc_hanna": true,
+    "gold": 0,
+    "silver": 1,
+    "copper": 0
+  },
+  "steps": [
+    { "pick": "Step into the lantern light and tell them to let go of her shawl" },
+    { "pick": "Loop wide along the storehouse fence and the windmill slope" },
+    { "pick": "Stay low behind the spare millstones" },
+    { "pick": "Take the five copper bits from the table" },
+    { "pick": "I'll find something to drink and meet you up at the mill" }
+  ],
+  "watch": [
+    "mc_eb_stage",
+    "mc_eb_success",
+    "mc_eb_reward_claimed",
+    "mc_eb_bess_gift",
+    "copper",
+    "heroic_inspiration",
+    "wait_lock_reason",
+    "clock_time"
+  ],
+  "expect": {
+    "vars": {
+      "mc_eb_stage": 3,
+      "mc_eb_success": true,
+      "mc_eb_reward_claimed": true,
+      "mc_eb_bess_gift": "copper",
+      "copper": 5,
+      "heroic_inspiration": 1,
+      "wait_lock_reason": ""
+    },
+    "status": "exit"
+  }
+}

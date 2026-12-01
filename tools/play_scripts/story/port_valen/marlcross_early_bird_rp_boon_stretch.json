@@ -1,0 +1,46 @@
+{
+  "note": "Verify 20/20 RP encounter grade stretches Hanna's Warmth (+1 CHA) to 48 hours and resets rp_active_scene / ambience_intimacy.",
+  "scene": "port_valen/marlcross/no_early_bird",
+  "label": "hc_tryst_after",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Night",
+  "day": "Tideday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "marlcross",
+    "wx_zone": "reach",
+    "ow_pos": "mc",
+    "campaign_day": 8,
+    "mc_seen": true,
+    "met_mc_hanna": true,
+    "mc_eb_stage": 5,
+    "mc_eb_finished": true,
+    "mc_eb_success": true,
+    "mc_eb_ending": "windmill_romance",
+    "hc_romance": true,
+    "hc_trysts": 1,
+    "ambience_intimacy": true,
+    "rp_active_scene": "hanna_windmill",
+    "rp_encounter_rating": 20
+  },
+  "steps": [
+    { "pick": "Kiss her at the loft hatch and head straight down the hill" }
+  ],
+  "watch": [
+    "rp_active_scene",
+    "ambience_intimacy"
+  ],
+  "expect": {
+    "text": [
+      "Hanna's Warmth: +1 CHA for 48 hours"
+    ],
+    "vars": {
+      "rp_active_scene": "none",
+      "ambience_intimacy": false
+    },
+    "status": "exit"
+  }
+}

@@ -63,6 +63,24 @@
     The step is stained blue and red where dye-water has run, and the whole lane smells of wet wool. ${lk} stands on it with both forearms dyed to the elbow. "${pw}," ${says}. "Not so much as a mouse in this house until last week. Now I hear it every night."
   *else
     It is a tall, narrow house on a corner, its cellar door nailed shut with fresh planks. ${lk} waits on the step with a lantern held low. "${pw}," ${says}. "I nailed that cellar shut myself. It didn't help."
+*elseif (rj_pest_where = "town")
+  *if (rj_pest_house = 1)
+    The granary is built of timber over a deep stone vault, its loading chute chalked with sack counts and grain dust bright on the sill. ${lk} lingers near the trapdoor hatch with a wooden scoop in one hand. "${pw}," ${says}. "Something has been chewing through the lower sacks since market day, and my boys won't go down the steps."
+  *elseif (rj_pest_house = 2)
+    It is a stout beam-and-plaster storehouse off the market lane, its double doors wedged ajar and crates stacked dry along the wall. ${lk} pauses at the entry with a ledger tucked under one arm. "${pw}," ${says}. "We heard it moving in the loft rafters after dark. Whatever is up there needs clearing before the next shipment."
+  *elseif (rj_pest_house = 3)
+    It is a two-storey stone dwelling set off the market street, its lower grate wired shut with fresh twine that has already been chewed through. ${lk} meets you at the side entry with a shuttered lantern. "${pw}," ${says}. "We store the preserves and fuel below, and nobody has dared open the latch for three days."
+  *else
+    The workshop smells of cedar shavings and warm pitch, with finished staves stacked shoulder-high near the lower stair. ${lk} attends you at the threshold, wiping sawdust from a sleeve. "${pw}," ${says}. "I can mend a barrel in an hour, not chase whatever moved under my floorboards."
+*elseif (rj_pest_where = "village")
+  *if (rj_pest_house = 1)
+    The barn leans a little into the wind, its double doors hooked wide on iron pins and dry hay spilling from the loft above. ${lk} watches from the threshold with a pitchfork leaned against the jamb. "${pw}," ${says}. "The stock won't settle in the stalls with that thing nesting in the far bay."
+  *elseif (rj_pest_house = 2)
+    It is a low plank curing shed darkened by woodsmoke, with iron hooks hanging bare over the pit and salt-barrels shoved clear of the wall. ${lk} meets you outside the latch with a heavy apron tied high. "${pw}," ${says}. "I pulled the bacon down yesterday after finding teeth marks in the lowest side. Clear it out for me."
+  *elseif (rj_pest_house = 3)
+    The cottage sits behind a low stone wall, its root-store bulkhead weighted down with two flat fieldstones. ${lk} rests on the turf by the step with a lantern held at hip height. "${pw}," ${says}. "Our winter roots sit below, and every time I lift the hatch something scrambles behind the bins."
+  *else
+    It is a squat stone-and-timber storehouse at the rear of the yard, piled with spare harnesses, salt sacks, and stacked firewood. ${lk} meets you by the open gate with a bundle of rags in hand. "${pw}," ${says}. "Something dug in under the woodpile last week and refuses to shift."
 *else
   *comment The Quarter: the gate asked for a writ, and at the door a chime-key read off the insignia is all anyone asks. Houses one and two have someone else at the door, a second generated person.
   *if (rj_pest_house = 1)
@@ -129,7 +147,7 @@
     You go in along the wall setting each foot down softly, and stand a long moment in the dark by the stove. The snake is coiled in the warm corner with its head on its own coils, and it has not marked you.
   *set advantage true
   *set combat_player_surprise true
-  [b][🗡️ Unnoticed — Advantage on your first strike][/b]
+  [b][🗡️ Unnoticed: Advantage on your first strike][/b]
 *else
   *if (rj_pest_creature = "rat")
     A board speaks under your heel. The gnawing stops all at once, and the whole wall seems to hold its breath.
@@ -171,7 +189,10 @@
 *if (rj_pest_creature = "rat")
   You work through the house with a hammer, a sack of old stockings, and a bowl of bacon rind. By the time the light goes you have the holes blocked, the bait laid at the cellar door, and the rest of the colony nosing its way out into the lane in a long grey line. You stand on the step and watch the last of them go.
 *else
-  You lay the bowl at the mouth of the corner and sit very still beside it, and an hour later the snake comes out to it. After that it is a matter of a sack and a long stick and the patience not to hurry. You carry it, heavy and cold and writhing, down to the water-steps and let it go.
+  *if (rj_pest_origin = "pv")
+    You lay the bowl at the mouth of the corner and sit very still beside it, and an hour later the snake comes out to it. After that it is a matter of a sack and a long stick and the patience not to hurry. You carry it, heavy and cold and writhing, down to the water-steps and let it go.
+  *else
+    You set the saucer of warm milk near the corner and sit still until the serpent glides into view. With a forked stick and a heavy canvas bag, patience does the rest. You carry the writhing weight out past the far fence line and turn it loose in the brush.
 *set minutes_to_pass 25
 *goto rj_pest_pay
 
@@ -195,6 +216,16 @@
   *set combat_enemy_ac_override 12
   *set combat_enemy_atk_override 4
 *set scenery_combat_place "generic_domestic_cellar"
+*if ((rj_pest_where = "town") and (rj_pest_house = 1))
+  *set scenery_combat_place "generic_warehouse_undercroft"
+*elseif ((rj_pest_where = "town") and (rj_pest_house = 2))
+  *set scenery_combat_place "town_warehouse_loft"
+*elseif ((rj_pest_where = "village") and (rj_pest_house = 1))
+  *set scenery_combat_place "generic_farm_hayloft"
+*elseif ((rj_pest_where = "village") and (rj_pest_house = 2))
+  *set scenery_combat_place "generic_curing_shed"
+*elseif ((rj_pest_where = "village") and (rj_pest_house = 4))
+  *set scenery_combat_place "generic_warehouse_undercroft"
 *comment MORALE OFF (2026-11-03): this scene's victory text says every enemy was beaten, so none may flee or yield here. Turn it on (delete this) once the text reads combat_enemies_fled / combat_enemies_surrendered.
 *set combat_no_morale true
 *gosub_scene combat fight_library
@@ -228,23 +259,37 @@
 *gosub rj_time
 *if (rj_pest_where = "quarter")
   The ${name_last} household brings out the fee on a small silver tray, as if it were a bill for something else, and lays a silver chime-key flat across your insignia. The brass rings once, and the posting on it closes.
-*else
+*elseif (rj_pest_origin = "pv")
   ${name_first} counts the fee out of a jar on the dresser, coin by coin, and then lays a chime-key across your insignia as the Hall's clerk would. The brass rings once, and the posting on it closes.
+*else
+  ${name_first} counts out the agreed coin from a tin box by the door, then presses the local seal across your insignia. The brass rings once, and the posting closes.
 *if (rj_pest_stage = "active")
   *set rj_pest_stage "done"
-  *set rj_done_block rj_pest_block
-  *script window.Insignia.credit(stats, "scales");
-  *if (rj_pest_where = "quarter")
-    *set rj_pest_walkout true
+  *if (rj_pest_origin = "pv")
+    *set rj_done_block rj_pest_block
+    *script window.Insignia.credit(stats, "scales");
+    *if (rj_pest_where = "quarter")
+      *set rj_pest_walkout true
+  *else
+    *script window.Insignia.credit(stats, stats.rj_pest_gov);
+*temp pay_amt 20
+*temp pay_txt "2 Silver Marks"
+*if (not(rj_pest_origin = "pv"))
+  *set pay_amt rj_pest_fee
+  *set pay_txt rj_pest_fee_text
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
-  *set currency_add_amount 20
+  *set currency_add_amount pay_amt
   *gosub_scene economy currency_add
   *set currency_txn_locked true
   *set locked_currency_txn_page_id page_id
 
-[b][💰 Paid by ${name_full}: 2 Silver Marks][/b]
+[b][💰 Paid by ${name_full}: ${pay_txt}][/b]
 *line_break
-[b][🏷️ Insignia: Port Valen page, ${hall_jobs_scales} @{(hall_jobs_scales = 1) job|jobs} finished][/b]
+*if (rj_pest_origin = "pv")
+  [b][🏷️ Insignia: Port Valen page, ${hall_jobs_scales} @{(hall_jobs_scales = 1) job|jobs} finished][/b]
+*else
+  *script stats.rj_pest_credit_line = window.Insignia.line(stats, stats.rj_pest_gov);
+  [b][🏷️ ${rj_pest_credit_line}][/b]
 *page_break Take your leave…
 *goto rj_pest_exit
 
@@ -276,6 +321,9 @@ You tell ${name_first} you will be back. The look that follows you down the stai
 *set rj_pest_in_cellar false
 *comment Back to the place the house is in. A finished Quarter job ends the admission, so the avenue's writ check
 *comment walks the player out (pq_lapsed reads rj_pest_walkout for its wording).
+*if (not(rj_pest_origin = "pv"))
+  *set cr_origin rj_pest_origin
+  *goto_scene port_valen/radiant/hall_courier cr_back
 *if (rj_pest_where = "quarter")
   *goto_scene port_valen/port_valen_upper_wharves pq_avenue
 *else
@@ -318,12 +366,16 @@ You tell ${name_first} you will be back. The look that follows you down the stai
 
 *comment ── the patron: the same person every time, from the block seed (names.txt). Race from the place's mix, gender from the seed. ──
 *label rj_pest_patron
-*set name_seed rj_pest_block
+*if (rj_pest_origin = "pv")
+  *set name_seed rj_pest_block
+  *set name_region "port"
+*else
+  *script var org = String(stats.rj_pest_origin || ""), h = 0; for (var i = 0; i < org.length; i++) h = (h * 31 + org.charCodeAt(i)) % 997; stats.name_seed = Number(stats.rj_pest_block || 0) + 2000 + h;
+  *set name_region "marches"
 *set name_setting "middle_ward"
 *if (rj_pest_where = "quarter")
   *set name_setting "quarter"
 *gosub_scene names name_pick_race
-*set name_region "port"
 *set name_gender "any"
 *gosub_scene names name_make
 *comment Leave out look details the building's own paragraph already covers: the adze and the dye-stained forearms take the hands, the wiping takes the
@@ -334,6 +386,13 @@ You tell ${name_first} you will be back. The look that follows you down the stai
     *set name_look_skip "hands"
   *elseif (rj_pest_house = 4)
     *set name_look_skip "hands clothes"
+*elseif (rj_pest_where = "town")
+  *set name_look_skip "hands"
+*elseif (rj_pest_where = "village")
+  *if (rj_pest_house = 2)
+    *set name_look_skip "clothes"
+  *else
+    *set name_look_skip "hands"
 *else
   *set name_look_skip "clothes"
 *gosub_scene names name_look
@@ -369,6 +428,24 @@ You tell ${name_first} you will be back. The look that follows you down the stai
     *set rj_pest_place (name_full & ", a dyer's house")
   *else
     *set rj_pest_place (name_full & ", a corner house")
+*elseif (rj_pest_where = "town")
+  *if (rj_pest_house = 1)
+    *set rj_pest_place (name_full & ", a granary cellar")
+  *elseif (rj_pest_house = 2)
+    *set rj_pest_place (name_full & ", a factor's storehouse")
+  *elseif (rj_pest_house = 3)
+    *set rj_pest_place (name_full & ", a merchant's townhouse")
+  *else
+    *set rj_pest_place (name_full & ", a workshop cellar")
+*elseif (rj_pest_where = "village")
+  *if (rj_pest_house = 1)
+    *set rj_pest_place (name_full & ", a timber barn")
+  *elseif (rj_pest_house = 2)
+    *set rj_pest_place (name_full & ", a curing shed")
+  *elseif (rj_pest_house = 3)
+    *set rj_pest_place (name_full & ", a cottage cellar")
+  *else
+    *set rj_pest_place (name_full & ", a yard storehouse")
 *else
   *if (rj_pest_house = 1)
     *set rj_pest_place (name_full & ", a townhouse")
@@ -378,4 +455,69 @@ You tell ${name_first} you will be back. The look that follows you down the stai
     *set rj_pest_place (name_full & ", a retired harbor-master's townhouse")
   *else
     *set rj_pest_place (name_full & ", a shuttered townhouse")
+*return
+
+*comment ====================================================================================
+*comment REGIONAL NOTICE BOARD INTERFACE (called from port_valen/radiant/notice_board.txt)
+*comment Never touches rj_pest_* during prepare so an active job elsewhere is never clobbered.
+*comment ====================================================================================
+
+*label ps_board_prepare
+*temp ps_blk ((campaign_day - (campaign_day modulo 5)) / 5)
+*if (not(ps_p_day = ps_blk))
+  *set ps_p_day ps_blk
+  *set ps_taken_log "|"
+*if ((rj_pest_stage = "active") and (campaign_day > rj_pest_until))
+  *set rj_pest_stage "none"
+*script var org = String(stats.cr_origin || ""), O = window.Overworld, N = O && O.nodes ? O.nodes[org] : null; if (!org || org === "pv" || !N) { stats.psp_on = false; stats.psp_taken = false; } else { var day = Number(stats.campaign_day || 0), blk = Math.floor(day / 5), h = 0; for (var i = 0; i < org.length; i++) h = (h * 31 + org.charCodeAt(i)) % 997; var seed = blk + 2000 + h; var isTown = (N.kind === "town" || N.kind === "city"); var where = isTown ? "town" : "village"; var house = 1 + window.NameGen.roll(seed, 12, 4); var creature = window.NameGen.roll(seed, 13, 3) === 0 ? "snake" : "rat"; var race = window.NameGen.pickRace(seed, "middle_ward"); var made = window.NameGen.make(race, "any", "marches", seed); var labels = isTown ? ["a granary cellar", "a factor's storehouse", "a merchant's townhouse", "a workshop cellar"] : ["a timber barn", "a curing shed", "a cottage cellar", "a yard storehouse"]; var no = 210 + ((blk * 19 + h) % 680); var key = org + ":" + blk + ":" + no; stats.psp_on = true; stats.psp_key = key; stats.psp_taken = String(stats.ps_taken_log || "|").indexOf("|" + key + "|") >= 0; stats.psp_origin = org; stats.psp_origin_name = N.name; stats.psp_where = where; stats.psp_house = house; stats.psp_creature = creature; stats.psp_place = made.full + ", " + labels[house - 1]; stats.psp_fee = isTown ? 20 : 15; stats.psp_fee_text = isTown ? "2 Silver Marks" : "1 Silver Mark, 5 Copper Bits"; stats.psp_no = no; }
+*set psp_open ((psp_on) and ((not(psp_taken)) and (not(rj_pest_stage = "active"))))
+*set psp_full ((psp_on) and ((not(psp_taken)) and (rj_pest_stage = "active")))
+*return
+
+*label ps_post_line
+[b]POSTING No. ${psp_no} (Vermin Clearance)[/b]
+*line_break
+*if ((cr_gov = "gault") and (psp_where = "village"))
+  [i]Patron: a local household, under the village head's countersign. Work: vermin in the premises. Pay: ${psp_fee_text}, paid at the door. Term: three days. Apply: ${psp_place} (${psp_origin_name}).[/i]
+*elseif (cr_gov = "gault")
+  [i]Patron: a local household, under the Hall's counterseal. Work: vermin in the premises. Pay: ${psp_fee_text}, paid at the door. Term: three days. Apply: ${psp_place} (${psp_origin_name}).[/i]
+*else
+  [i]Patron: a local household. Work: vermin in the premises. Pay: ${psp_fee_text}, paid at the door. Term: three days. Apply: ${psp_place} (${psp_origin_name}).[/i]
+
+*return
+
+*label ps_sign_body
+*if (not(ps_take_locked)) or (not(locked_ps_take_page_id = page_id))
+  *if (not(rj_pest_stage = "active"))
+    *set rj_pest_stage "active"
+    *set rj_pest_block ((campaign_day - (campaign_day modulo 5)) / 5)
+    *set rj_pest_origin psp_origin
+    *set rj_pest_origin_name psp_origin_name
+    *set rj_pest_where psp_where
+    *set rj_pest_house psp_house
+    *set rj_pest_creature psp_creature
+    *set rj_pest_place psp_place
+    *set rj_pest_fee psp_fee
+    *set rj_pest_fee_text psp_fee_text
+    *set rj_pest_gov cr_gov
+    *set rj_pest_until (campaign_day + 2)
+    *set rj_pest_walkout false
+    *set psp_taken true
+    *set ps_taken_log ((ps_taken_log & psp_key) & "|")
+  *set ps_take_locked true
+  *set locked_ps_take_page_id page_id
+*set minutes_to_pass 5
+*set time_advance_call_id "ps_sign_1"
+*gosub rj_time
+You press your brass disc against the frame. Warmth runs through the metal as the address and terms settle into its face, and the wax seal at the bottom dims.
+
+[b][🏷️ Job taken: Vermin in the Walls, ${rj_pest_place} (${rj_pest_origin_name})][/b]
+*return
+
+*label ps_full_body
+You hold off before touching the frame. Your disc already carries an open vermin job (${rj_pest_place} in ${rj_pest_origin_name}); finish it or let its term lapse before taking another.
+*return
+
+*label ps_need_body
+*gosub_scene port_valen/radiant/hall_courier cr_need_body
 *return

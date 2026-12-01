@@ -1,0 +1,54 @@
+{
+  "note": "Regional Vermin in the House (Village Job): arrive at a Broadmead timber barn, clear a giant snake cleanly, collect 1 Silver Mark, 5 Copper Bits + Gault Insignia credit, and return via cr_back (refresh-safe).",
+  "scene": "port_valen/radiant/hall_pests",
+  "label": "rj_pest_arrive",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Marketday",
+  "rand": "high",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "campaign_day": 3,
+    "clock_hour": 10,
+    "clock_minute": 10,
+    "time_period": "Morning",
+    "day_of_week": "Marketday",
+    "has_hall_insignia": true,
+    "hall_gault_registered": true,
+    "hall_insignia_rank_gault": "listed",
+    "hall_jobs_gault": 0,
+    "rj_pest_stage": "active",
+    "rj_pest_block": 0,
+    "rj_pest_origin": "bm",
+    "rj_pest_origin_name": "Broadmead",
+    "rj_pest_where": "village",
+    "rj_pest_house": 1,
+    "rj_pest_creature": "snake",
+    "rj_pest_fee": 15,
+    "rj_pest_fee_text": "1 Silver Mark, 5 Copper Bits",
+    "rj_pest_gov": "gault",
+    "rj_pest_until": 5
+  },
+  "steps": [
+    { "pick": "Draw it out with warm milk and a sack" }
+  ],
+  "watch": ["rj_pest_stage", "rj_pest_origin", "rj_pest_where", "hall_jobs_gault", "cr_origin"],
+  "expect": {
+    "coinDelta": 15,
+    "vars": {
+      "rj_pest_stage": "done",
+      "rj_pest_origin": "bm",
+      "rj_pest_where": "village",
+      "hall_jobs_gault": 1,
+      "cr_origin": "bm"
+    },
+    "text": [
+      "The barn leans a little into the wind",
+      "out past the far fence line",
+      "1 Silver Mark, 5 Copper Bits",
+      "Insignia: House Gault page, 1 job finished"
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "note": "Losing ending 2 (refused_escort): clearing the carters at Beat 1 then sending Hanna down the dark southern track alone leads to her death by the ox pasture.",
+  "scene": "port_valen/marlcross/no_early_bird",
+  "label": "mc_eb_yard_hook",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Night",
+  "day": "Ironday",
+  "rand": "high",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "marlcross",
+    "wx_zone": "reach",
+    "ow_pos": "mc",
+    "campaign_day": 4,
+    "met_mc_hanna": true
+  },
+  "steps": [
+    { "pick": "Step into the lantern light and tell them to let go of her shawl" },
+    { "pick": "You're clear of the carters now. Head home or return to the inn" }
+  ],
+  "watch": [
+    "mc_eb_stage",
+    "mc_eb_finished",
+    "mc_eb_success",
+    "mc_eb_ending",
+    "mc_eb_hanna_alive",
+    "mc_eb_tamsin_cold",
+    "wait_lock_reason"
+  ],
+  "expect": {
+    "vars": {
+      "mc_eb_stage": 5,
+      "mc_eb_finished": true,
+      "mc_eb_success": false,
+      "mc_eb_ending": "refused_escort",
+      "mc_eb_hanna_alive": false,
+      "mc_eb_tamsin_cold": true,
+      "wait_lock_reason": ""
+    },
+    "status": "exit"
+  }
+}
