@@ -1289,7 +1289,7 @@ He goes on without looking up. "Lucan Veyre is Lady Maelin's son and will have t
   ```javascript
   function (s) { return (s.sceneName === "Langston/barolo/sour_casks" || s.sceneName === "Langston/barolo/durnell_yard") && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Sour Casks moves between the Hall, the yard, the cellar, the Red Stave, the market and the vineyard lane; Durnell Yard's closed gate shows the lane
   ```
-  Make the two new picture pairs below before compiling, since `barolo_durnell_yard` and `barolo_wine_cellar` do not exist yet.
+  Make the two new pictures below (a yard pair and a single cellar picture) before compiling, since `barolo_durnell_yard` and `barolo_wine_cellar` do not exist yet.
 * **Rename `ba_know_ressa` to `ba_know_margot`** (the character is Margot now; Ressa Hale is the Split Pine's keeper in Timbermouth). It lives in `startup_parts/23_lorebook_unlock_triggers.txt`, `Langston/barolo/village_heads_hall.txt` (line 284) and `lorebook-langston.js` (line 745, replaced by the `house_durnell` entry in section 5B, which also drops the old `"Ressa Durnell"` link). Search for `ba_know_ressa` afterwards: nothing should remain.
 * **`tools/gen_city_settlements.js`** (Barolo's `files` array):
   Add `"Langston/barolo/durnell_yard.txt"` so sidebar travel generates the `GEN:BEGIN place_steps home:barolo` block automatically when you run `node tools/gen_city_data.js`.
@@ -1320,45 +1320,75 @@ node tools/gen_portraits.js --sync
 (For portraits, after `--sync`, trim the generated prompts for `margot_durnell` and `giles_stroud` in `tools/portrait_prompts.json` to chest-up visual looks only with `"warm low-key amber lighting, dark moody background"` per `CONTENT_WORKFLOW.md` §4.3.)*
 
 
-### Recommended New Backdrop Pairs (for `Wallpaper/`)
+### New Backdrops (for `Wallpaper/`)
 
-#### 1. **Durnell Yard** *(Essential — Permanent Post-Quest Hub)*
+Checked against `BACKDROP_ART_WORKFLOW.md` and the Barolo pictures already in the game (`Barolo_Day.png`, `Barolo_Vineyard_Roads_Day.png`): pale cream limestone, terracotta roof tiles, drystone walls, cypress and vine rows, warm soft sun. Each prompt follows the 5.1 template, and each detail in it comes from the scene prose. Make one picture per place; the quota is small.
+
+#### 1. Durnell Yard (day and night pair, key `barolo_durnell_yard`)
+
 * **Files:** `Barolo_Durnell_Yard_Day.png` / `Barolo_Durnell_Yard_Night.png`
-* **Key:** `barolo_durnell_yard`
-* **Used in:**
-  * `sour_casks.txt`: `ba_sc_yard`, `ba_sc_resolve`, `ba_sc_resolve_bribe`, `ba_sc_resolve_escaped`
-  * `durnell_yard.txt`: `ba_dy_arrive`, `ba_dy_menu`, `ba_dy_closed` (plus every future House Durnell quest)
-* **Ambience (`ambience.js`):** **Outdoor** (add to `OUTDOOR`) — alias to Barolo's village/yard bed (`barolo` or `village_stable_yard`).
-* **Prompt Guide (`BACKDROP_ART_WORKFLOW.md` rules):**
-  * **Day:** *First-person eye-level view standing inside a rustic walled vineyard estate courtyard in a muted, grounded medieval fantasy style. Worn pale cobblestones and dry packed earth with no modern vehicle tracks. To the left, a sturdy stone wine barn built into a pale chalk hillside with red clay roof tiles, an open timber barn doorway, a low oak cellar door set into the slope, and wooden loading skids. Stacked ranks of oak wine barrels drying under the eaves, a plain wooden-spoked freight wagon parked beside a carved stone water trough, and low stone yard walls overlooking muted terraced grapevine rows under natural overcast/warm daylight. Empty of people.*
-  * **Night edit:** *Same exact courtyard at night under cool starlight and moonlight. Deep shadows across the stacked oak barrels and unharnessed wagon, dark vineyard terraces rising behind the stone wall, and a single warm amber tallow lantern glowing inside the open stone barn doorway. Empty of people.*
+* **Used in:** `sour_casks.txt` (`ba_sc_yard`, the three `ba_sc_resolve*` labels) and `durnell_yard.txt` (`ba_dy_arrive`, `ba_dy_menu`), plus every later House Durnell quest.
+* **Sound:** `ALIAS` in `ambience.js`: `barolo_durnell_yard: "village",` (open air, like `barolo_market`).
+* **Prose it must match:** a walled yard entered through a double timber gate; a stone wine barn built into the hillside with red roof tiles and an open doorway; a low oak cellar door set into the slope beside it; loading skids along the barn front; wagon bays; freight wagons and spare wheels leaned against the barn; a stone water trough fed by a pipe from the hillside; ranks of oak barrels drying in the air; cobbles.
 
----
+**Day prompt:**
+```
+A wide 16:9 cinematic landscape of a walled wine and freight yard on a vineyard hillside. Realistic, detailed, gritty historical-drama still, photo-real painting, no cartoon outlines, no fantasy glow.
+Setting: a pre-industrial countryside wine village of pale cream limestone and terracotta roof tiles. A cobbled yard enclosed by a pale drystone wall, seen from just inside its open double timber gate. Across the yard, a long stone wine barn built straight into a pale chalk hillside, with a red clay tile roof and a wide open timber doorway; beside it a low, heavy oak cellar door set into the slope itself. Timber loading skids slope up to the barn front. Under a tiled lean-to, two open wagon bays hold plain wooden freight wagons with no animals; spare wooden wheels lean against the barn wall. Long ranks of oak wine barrels stand drying in the air along the wall. A carved stone water trough fed by a short iron pipe coming out of the hillside.
+Camera: first-person point of view, as if the viewer is standing just inside the gate at standing eye height (about 1.6 m), looking level across the yard with a natural 28 to 35 mm lens. Not an aerial, overlook or bird's-eye view. Near objects within a few paces (the edge of the open timber gate, a stacked barrel, the cobbles underfoot), the barn and cellar door at 15 to 30 paces, and behind the barn roof the hillside rising in vine terraces with a few dark cypress trees under a soft sky. The barn roof is seen from below and the horizon is about mid-frame. The cobbles lead the eye in from the bottom of the frame.
+Light and colour: soft warm daylight, muted palette of cream stone, terracotta, oak brown and olive-green vines. Nothing saturated.
+Everything is worn and used: moss in the cobble joints, weathered gate timbers, wood shavings, a coiled rope, a mallet on a barrel head. The cobbles are dry, with no mud, no puddles, no wheel ruts, no tyre or tread tracks, no parallel tracks.
+No people, no animals. No text, no readable signs, no logo, no watermark, no border.
+```
 
-#### 2. **The Durnell Wine Cellar** *(Essential — Centerpiece Investigation + Reusable)*
-* **Files:** `Barolo_Wine_Cellar_Day.png` / `Barolo_Wine_Cellar_Night.png`
-* **Key:** `barolo_wine_cellar`
-* **Used in:**
-  * `sour_casks.txt`: `ba_sc_cellar`
-  * **Future reuse:** Works straight out of the box for Odalie's planned Red Stave cellar dealings (noted in `red_stave.txt`'s header) or any future House Veyre / House Avenel cellar scene!
-* **Ambience (`ambience.js`):** **Indoor** (NOT in `OUTDOOR`, so rain/storms muffle to 30%) — alias to a quiet indoor stone/cellar bed.
-* **Prompt Guide:**
-  * **Day:** *First-person eye-level view inside a cool, vaulted underground wine cellar carved into pale chalk and rough limestone blocks, muted earthy medieval palette. Broad worn stone steps descend on the right beside a small dry stone wall shelf. Along the left wall, ten heavy oak wine barrels rest horizontally on low timber cradles, with wooden taps and faint white chalk X marks on the front four barrels. Damp worn stone flagstones with subtle dark circular cask stains leading toward a stout wooden back cart door secured by a heavy iron sliding bolt at the far end. Warm tallow-lantern light mixed with thin pale daylight leaking beneath the far cart door and down the stair. Empty of people.*
-  * **Night edit:** *Same exact vaulted stone wine cellar at night. All daylight gone from the stair and back cart door; deeper, heavier vault shadows illuminated only by warm amber tallow-lantern light pooling across the oak barrels, timber cradles, and damp flagstones. Empty of people.*
+**Night extra** (added to the 5.2 night edit by `-NightExtra`):
+```
+Canvas covers are lashed over the wagons in the bays for the night. A single lamp burns inside the barn doorway, its warm light falling across the loading skids. The oak cellar door is shut. The rest of the yard lies in cool moonlit shadow.
+```
 
----
+**Commands** (section 3.1 of the workflow; the day picture goes to `candidates` until you accept it):
+```powershell
+& "C:\Users\Kwesey\Tools\gen-image\gen-image.ps1" -Prompt "<day prompt above>" -Name Barolo_Durnell_Yard_Day -OutDir C:\Users\Kwesey\Tools\gen-image\candidates
+```
+Accept it, copy it to `Wallpaper\Barolo_Durnell_Yard_Day.png`, then in the same chat:
+```powershell
+& "C:\Users\Kwesey\Tools\gen-image\gen-image.ps1" -Night -Name Barolo_Durnell_Yard -ChatUrl <the Chat: url it printed> -NightExtra "<night extra above>"
+```
 
-#### 3. **Vineyard Tool Hut & Broad Lane** *(Optional — Great for Night Handoff & Combat Stage)*
-* **Files:** `Barolo_Vineyard_Tool_Hut_Day.png` / `Barolo_Vineyard_Tool_Hut_Night.png`
-* **Key:** `barolo_vineyard_tool_hut`
-* **Used in:**
-  * `sour_casks.txt`: `ba_sc_lead_lane_scene`, `ba_sc_night`, and `scenery_combat_place` for `ba_sc_fight`
-  * **Future reuse:** Any Barolo `vineyard_roads.txt` ambush, night deal, or boundary dispute.
-  * *(Until this pair is made, these beats use `barolo_vineyard_roads`, the picture `vineyard_roads.txt` already shows. If you make it, change `ba_sc_night`, `ba_sc_fight`'s `scenery_combat_place` and the fight's aftermath to `barolo_vineyard_tool_hut` when `ba_sc_clue_handoff` is true.)*
-* **Ambience (`ambience.js`):** **Outdoor** (add to `OUTDOOR`) — alias to Barolo's vineyard roads / rural outdoor bed.
-* **Prompt Guide:**
-  * **Day:** *First-person eye-level view along a pale dirt cart lane curving between low drystone terrace walls and long rows of knotted grapevines tied along wires on a gentle chalk hillside, muted grounded medieval palette. Dry packed earth with faint wooden cart-wheel ruts (no modern tire tracks). Tucked against a low stone wall on the side of the lane stands a small weathered fieldstone vineyard tool hut with a red clay tile roof, wooden plank door, and a couple of empty oak casks and woven harvest baskets resting outside. Empty of people.*
-  * **Night edit:** *Same exact hillside vineyard lane and stone tool hut at night under a dark starry sky. Deep blue-black shadows along the stone terrace walls and wire-strung vine rows, with a single small shuttered tallow lantern casting a narrow warm yellow pool of light on the dirt beside the tool hut doorway. Empty of people.*
+#### 2. The Durnell Wine Cellar (single picture, key `barolo_wine_cellar`)
+
+An underground room has no daylight to change, so the workflow's interior rule applies: one picture, which the page darkens at night. That saves an image from the quota. `Generic_Domestic_Cellar.png` was checked and does not fit: it is a timber-beamed house cellar with jars and a wet floor, not a chalk vault of wine barrels.
+
+* **File:** `Barolo_Wine_Cellar.png`
+* **Used in:** `sour_casks.txt` `ba_sc_cellar` (and any later Barolo cellar scene).
+* **Sound:** `ALIAS` in `ambience.js`: `barolo_wine_cellar: "undercroft",` (the indoor bed `generic_domestic_cellar` uses, so rain is muffled).
+* **Prose it must match:** broad stone steps down into a cool vaulted room cut into pale chalk; ten heavy barrels on low timber cradles along the left wall, four with wide white chalk X's; at the far end a stout wooden cart door with a sliding iron bolt; a dry stone shelf near the foot of the stairs; lantern light.
+* **Left out on purpose:** the barn cat (no animals as the subject, and it moves), and the wine rings on the floor (a clue the player finds only on a passed check).
+
+**Prompt:**
+```
+A wide 16:9 cinematic interior of an underground wine cellar. Realistic, detailed, gritty historical-drama still, photo-real painting, no cartoon outlines, no fantasy glow.
+Setting: a pre-industrial countryside wine cellar: one long, low barrel-vaulted room cut into pale cream chalk and rough limestone blocks. Along the left wall, a row of ten heavy oak wine barrels lie on their sides on low timber cradles, each with a wooden tap; the four nearest barrel heads carry a wide white chalk X. At the far end of the room, a stout plank cart door, closed and held by a heavy sliding iron bolt. Near the viewer on the right, a dry stone shelf cut into the wall holding a tin cup and a stub of candle. Worn stone flagstones, dry and dusty.
+Camera: first-person point of view, as if the viewer has just stepped off the bottom of a broad stone stair, at standing eye height (about 1.6 m), looking level down the length of the vault with a natural 28 to 35 mm lens. The edge of the bottom stone step and the shelf within arm's reach, the barrels running away along the left wall, and the cart door at the far end about 15 paces away. The flagstones lead the eye in from the bottom of the frame.
+Light: lit only by a warm tallow lantern held just behind and above the viewer, so the light is strongest near the stair and falls away into soft shadow toward the far door. A thin line of grey light under the cart door. Muted palette of cream chalk, dark oak, iron and amber lantern light. Nothing saturated.
+Everything is worn and used: cobwebs in the vault corners, wine stains on the cradle timbers, an old broom against the wall. The floor is dry: no puddles, no wet shine, no stains or rings on the flagstones.
+No people, no animals. No text, no readable signs, no logo, no watermark, no border.
+```
+
+**Command:**
+```powershell
+& "C:\Users\Kwesey\Tools\gen-image\gen-image.ps1" -Prompt "<prompt above>" -Name Barolo_Wine_Cellar -OutDir C:\Users\Kwesey\Tools\gen-image\candidates
+```
+
+#### 3. Vineyard tool hut (optional; skip it unless you want it)
+
+The lane, night watch and fight already use `barolo_vineyard_roads`, which shows a drystone-walled lane between vines with a gated estate and a barrel shed. That fits a night ambush behind a wine yard, so this pair is not needed. If you make it anyway, follow pair 1's shape (key `barolo_vineyard_tool_hut`, sound `"open_road"`), with no wheel ruts in the prompt, and then switch `ba_sc_night`, `ba_sc_fight`'s `scenery_combat_place` and the fight's aftermath to the new key when `ba_sc_clue_handoff` is true.
+
+#### After the pictures are in `Wallpaper/`
+
+1. Add the two `ALIAS` lines in `ambience.js` above.
+2. `node tools/gen_ui_art.js --scenery` (writes `scenery/*.webp` and `scenery-data.js`).
+3. Check both keys now appear in `scenery-data.js`: a misspelt key shows nothing.
 
 ---
 
