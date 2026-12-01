@@ -258,6 +258,7 @@
     hartwell_keep: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.22 }],
     redvein_stone_lookout: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.16 }],
     langston_true_sun_temple_rotunda: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.12 }],
+    marlcross_windmill: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.18 }],   // wind on the tied sail spars round the loft
     port_valen_patrician_gala_salon: [{ all: "noble_gala_party_talking_glassclinking_softlaughter_nomusic", level: 0.30 }],
     // the coins-shuffling bed above is the primary layer; whispering and chatter ride alongside it at the same
     // indoor level (1), so all three read as one combined room tone rather than one bed plus two quiet overlays

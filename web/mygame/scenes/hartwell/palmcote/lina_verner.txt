@@ -185,6 +185,7 @@ You look around: whitewashed walls, a pot on the fire, herbs hanging from the be
 *set minutes_to_pass 30
 *set time_advance_call_id "lv_meal"
 *gosub_scene hartwell/palmcote/palmcote pc_walk_time
+*gosub_scene economy record_visit_log "lv_visit_log" "meal"
 *temp lv_m (campaign_day modulo 3)
 *if (lv_m = 0)
   Lina ladles beans and onion out of the pot, tears a loaf in half and shoves the bigger half at you, then sets a bowl of black olives between you. "Dip the bread," she orders. "The oil's the best part."
@@ -317,6 +318,7 @@ Lina sweeps the table clean with the flat of her hand and leans back toward the 
 
   It is quick, rough and laughing, then slow the second time, when she makes you wait for it until you are both shaking.
 
+*gosub_scene economy record_visit_log "lv_visit_log" "sex"
 *goto lv_tryst_after
 
 *comment rp_active_scene and ambience_intimacy are cleared on the next page, never here: reopening Stats replays this page, and a cleared
@@ -373,6 +375,7 @@ Afterward the fire burns down low and the cottage goes quiet around you.
 
 *label lv_sleep
 *set scenery_subplace "palmcote_verner_cottage"
+*gosub_scene economy record_visit_log "lv_visit_log" "sleep"
 *set hours_to_pass 8
 *set minutes_to_pass 0
 *set time_advance_call_id "lv_sleep"

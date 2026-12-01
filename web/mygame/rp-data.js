@@ -24,6 +24,32 @@
   var root = typeof window !== "undefined" ? window : globalThis;
   function truthy(v) { return v === true || v === "true"; }
 
+  function formatNonRpVisitLog(logStr, currentDay, placePhrase) {
+    var raw = String(logStr || "").trim();
+    if (!raw) return "";
+    var today = Number(currentDay) || 1;
+    var parts = raw.split("|");
+    var items = [];
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var seg = parts[i].split(":");
+      if (seg.length < 2) continue;
+      var d = Number(seg[0]) || 0;
+      var tags = seg[1].split("+");
+      var acts = [];
+      for (var j = 0; j < tags.length; j++) {
+        if (tags[j] === "meal") acts.push("shared a meal");
+        else if (tags[j] === "sex") acts.push("spent an intimate hour together");
+        else if (tags[j] === "sleep") acts.push("stayed the night");
+      }
+      if (!acts.length) continue;
+      var diff = Math.max(0, today - d);
+      var when = diff === 0 ? "earlier today" : (diff === 1 ? "yesterday" : (diff + " days ago"));
+      var actStr = acts.length === 1 ? acts[0] : (acts.length === 2 ? (acts[0] + " and " + acts[1]) : (acts.slice(0, -1).join(", ") + ", and " + acts[acts.length - 1]));
+      items.push(when + " (" + actStr + (placePhrase ? " " + placePhrase : "") + ")");
+    }
+    return items.length ? ("- Recent off-screen visits (not logged in chat, newest first): " + items.join("; ") + ".") : "";
+  }
+
   var CORVE_GENERIC_POOLS = {
     kinks: [
       { id: "oral_focus", label: "Oral Focus", cue: "Thrives on slow, lingering mouth and tongue work—giving or receiving—before or between thrusts.", tags: ["oral"] },
@@ -388,6 +414,13 @@
                 : e === "blackmail" ? "Kelm is still the bailiff, but he leaves the Verners alone."
                   : "";
         f.push("Now: " + (kelmNow ? kelmNow + " " : "") + "The debt is gone and her mother Berta is recovering in her cottage at the foot of the lane. Lina picks on the terraces by day and lives alone two doors up, in a one-room cottage her late father once used to store olives; it is her home now, with no stock and no customers.");
+        var directLinaTryst = s.rp_active_scene === "lina_verner" && !truthy(s.rp_escalated);
+        var priorLinaTrysts = Math.max(0, (Number(s.lv_trysts) || 0) - (directLinaTryst ? 1 : 0));
+        if (priorLinaTrysts > 0) {
+          f.push("- Since moving into her cottage, Lina and " + N + " have been intimate there " + priorLinaTrysts + (priorLinaTrysts === 1 ? " time" : " times") + " before.");
+        }
+        var linaLog = formatNonRpVisitLog(s.lv_visit_log, s.campaign_day, "in your cottage");
+        if (linaLog) f.push(linaLog);
         f.push("She knows nothing of " + N + "'s other travels, lovers or business beyond what " + N + " has told her.");
         return f.join("\n");
       },
@@ -506,6 +539,8 @@
           if (priorTrysts > 0) {
             lines.push("- Since the quest ended, Vera and " + p + " have been intimate on " + priorTrysts + (priorTrysts === 1 ? " occasion" : " occasions") + " across Oxworth and Hartwell.");
           }
+          var veraLog = formatNonRpVisitLog(s.vm_visit_log, s.campaign_day, "in your room at The Yoke & Horn in Oxworth");
+          if (veraLog) lines.push(veraLog);
         }
         return lines.join("\n");
       },
@@ -593,6 +628,8 @@
         } else if (directIlyraTryst || truthy(s.rp_escalated)) {
           lines.push("- Tonight is the first time Ilyra and " + p + " have gone upstairs together.");
         }
+        var ilyraLog = formatNonRpVisitLog(s.if_visit_log, s.campaign_day, "upstairs in your room at The Red Lantern");
+        if (ilyraLog) lines.push(ilyraLog);
         return lines.join("\n");
       },
       worldKnowledge: "Redvein is an iron mining village in the southern Coldspine foothills above Alderford, under the Gilded Scales' customs district. North over the mountain passes lies Baron Aldous Karr's Stenmark.",
@@ -684,6 +721,8 @@
         } else if (priorHannaTrysts > 0) {
           lines.push("- Since that first evening, Hanna and " + p + " have been intimate together up in the windmill loft " + priorHannaTrysts + (priorHannaTrysts === 1 ? " time" : " times") + " before; she leaves the lower mill hook off for " + p + " on evenings she isn't sitting with Old Bess, and slips " + p + " a mug of rye ale on the house at the Rest.");
         }
+        var hannaLog = formatNonRpVisitLog(s.hc_visit_log, s.campaign_day, "up in the windmill loft");
+        if (hannaLog) lines.push(hannaLog);
         lines.push("She knows nothing of " + p + "'s wider contracts, secrets, or travels beyond what " + p + " tells her.");
         return lines.join("\n");
       },

@@ -365,4 +365,21 @@
   *gosub_scene character_buffs recalculate_buff_stats
 *return
 
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment REUSABLE ENGINE PRIMITIVE: RECORD NON-RP COMPANION VISIT
+*comment Logs up to the last 4 campaign_days of off-screen (non-RP) visits
+*comment in "<day>:<tag>+<tag>|..." format, merging multiple activities on the
+*comment same day so rp-data.js can keep AI companion memory in the loop.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label record_visit_log
+*params rvl_var rvl_kind
+*if ((visit_log_locked) and (locked_visit_log_page_id = page_id))
+  *return
+*set visit_log_locked true
+*set locked_visit_log_page_id page_id
+*set visit_log_var rvl_var
+*set visit_log_kind rvl_kind
+*script var cur = String(stats[stats.visit_log_var] || ""); var day = String(Number(stats.campaign_day) || 1); var kind = String(stats.visit_log_kind || ""); var parts = cur ? cur.split("|") : []; var last = parts.length ? parts[parts.length - 1] : ""; if (last.indexOf(day + ":") === 0) { var tags = last.slice(day.length + 1).split("+"); if (tags.indexOf(kind) < 0) tags.push(kind); parts[parts.length - 1] = day + ":" + tags.join("+"); } else { parts.push(day + ":" + kind); } if (parts.length > 4) parts = parts.slice(parts.length - 4); stats[stats.visit_log_var] = parts.join("|");
+*return
+
 

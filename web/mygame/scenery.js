@@ -42,8 +42,6 @@
     mossy_road: "western_vale_road",
     maple_turn: "western_vale_road",
     marlcross: "village_green",
-    marlcross_windmill: "town_warehouse_loft", // stand-in loft view until Wallpaper/Marlcross_Windmill_Day.png & _Night.png exist
-    marlcross_cottage: "greybank_cottage_outside", // Old Bess's southern cottage & garden gate
     barleycross: "village_green",
     oxworth: "village_green",
     esthorpe: "esthorpe",               // Esthorpe tile and district: its own green (Wallpaper/Esthorpe_Day.png, _Night.png)

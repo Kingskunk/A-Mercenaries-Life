@@ -41,9 +41,9 @@ Name files `<Name>_Day.png` and `<Name>_Night.png` (or a single `<Name>.png`) in
 ## 3. Path A: an image tool is available
 
 1. **Write the day prompt** from the template in section 5, filled in from the place's scene prose. Quote the prose details that must appear.
-2. **Generate the day picture** at 16:9. Make 2 to 4 candidates.
-3. **Check each candidate against the style list** in section 1 before showing anything. Reject any shot from above or from a hilltop overlook, with the horizon high or low in the frame, or with rooftops seen from above, as well as any with people, text, bright saturated colour, fantasy glow, a cartoon look, wet mud, puddles or any rut or tyre-like track, single-commodity markets that omit everyday goods, or objects the prose contradicts.
-4. **Show the designer the best one or two.** Do not continue until one is picked.
+2. **Generate one day picture** at 16:9. Make only one: the image quota is small. Make another only if the designer rejects it.
+3. **Check it against the style list** in section 1 before showing it. Reject any shot from above or from a hilltop overlook, with the horizon high or low in the frame, or with rooftops seen from above, as well as any with people, text, bright saturated colour, fantasy glow, a cartoon look, wet mud, puddles or any rut or tyre-like track, single-commodity markets that omit everyday goods, or objects the prose contradicts.
+4. **Show it to the designer.** Do not continue until they accept it. If they reject it, fix the prompt from what they say and make one more.
 5. **Make the night picture by editing the chosen day image**, not by generating a new scene. Give the tool the day image and the night edit prompt from section 5, and explicitly specify anything that packs up or shuts at night (e.g., cleared market stalls with no goods left out). Reject any night picture where the buildings, trees or the lane have moved.
 6. **Save** both to `Wallpaper/` with the names above. Ask before overwriting an existing file.
 7. **Register and build** (section 4).
@@ -55,16 +55,16 @@ If the tool cannot take an input image for the night edit, use Path B for the ni
 `C:\Users\Kwesey\Tools\gen-image\gen-image.ps1` is the image tool for Path A. It sits outside the repo. It opens ChatGPT in the designer's Chrome, where they are already logged in, and types the prompts. A Tampermonkey userscript, `chatgpt-autosave.user.js` in the same folder, saves each finished image. The script then moves it to `-OutDir` as `<Name>.png` and prints `Saved: <path>` and `Chat: <url>`. Setup is in that folder's `README.md`.
 
 - **Prompts in one run go to one chat.** That is how the night edit sees the day picture (step 5). `-DayNight` makes `<Name>_Day` and then sends the 5.2 night edit as `<Name>_Night`. `-NightExtra "..."` adds the place's own night lines. The 5.2 base text is a copy inside the script. Change both together.
-- **The default `-OutDir` is `Wallpaper/`.** Send candidates elsewhere, such as `-OutDir C:\Users\Kwesey\Tools\gen-image\candidates`, so `gen_ui_art.js` never builds an unchosen picture.
+- **The default `-OutDir` is `Wallpaper/`.** Send an unapproved picture elsewhere, such as `-OutDir C:\Users\Kwesey\Tools\gen-image\candidates`, so `gen_ui_art.js` never builds it.
 - **Each image takes about a minute.** Run the tool in the background. It waits up to 10 minutes per image. It will not overwrite a file unless given `-Force`.
-- **The designer's ChatGPT account is on the free plan.** It allows only a few images a day, so make 2 candidates, not 4, unless the designer says otherwise.
+- **The designer's ChatGPT account is on the free plan.** It allows only a few images a day, so make one picture per place, never several to choose from.
 
 Path A with the tool:
 
-1. **Candidates:** run it once per candidate. Each run is a new chat. Note the `Chat:` URL each one prints.
-   `gen-image.ps1 "<5.1 day prompt>" -Name Palmcote_Day_a -OutDir C:\Users\Kwesey\Tools\gen-image\candidates`
-2. **The designer picks one.** Copy it into `Wallpaper/` as `<Name>_Day.png`.
-3. **Night, in the chosen picture's chat:**
+1. **Day:** run it once. Note the `Chat:` URL it prints. Pass the prompt as `-Prompt` by name.
+   `gen-image.ps1 -Prompt "<5.1 day prompt>" -Name Palmcote_Day -OutDir C:\Users\Kwesey\Tools\gen-image\candidates`
+2. **The designer accepts it.** Copy it into `Wallpaper/` as `<Name>_Day.png`.
+3. **Night, in that picture's chat:**
    `gen-image.ps1 -Night -Name Palmcote -ChatUrl <that Chat: url> -NightExtra "<what packs up, what glows>"`
    This saves `Wallpaper/Palmcote_Night.png`.
 4. **Check that nothing moved** (step 5's rule), then do section 4.
@@ -154,6 +154,7 @@ Attach `Palmcote_Day.png` and use the night edit prompt from 5.2. Add this line 
 
 - Palmcote reads muted and English-looking, like the other villages. The olive terraces and clay tile stay, but the colours do not.
 - The manor is in view on the hub picture, small and far away.
-- The designer approves every candidate before it is used.
+- The designer approves every picture before it is used.
+- **One picture per place (designer, 2026-12-01).** Make one day picture, not a set of candidates to choose from. The image quota is small.
 - **Rut and wet-ground ban (designer, 2026-11-16).** Existing backdrops show wet tyre-like ruts in nearly every village. New pictures must not, and the ones that do are a separate clean-up the designer has not asked for yet.
 - **First-person POV (designer, 2026-11-16).** The Palmcote hub pair was made before this rule and is a raised three-quarter view of the village. It stays for now. Every picture after it follows section 1's camera rule. Redoing the hub in first person is the designer's call.
