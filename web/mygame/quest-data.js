@@ -914,6 +914,48 @@
         var st = Number(s.mc_eb_stage) || 0;
         return st >= 1 && st < 5;
       }
+    },
+
+    {
+      id: "timbermouth_lovely_letter",
+      title: "A Lovely Letter",
+      place: "Timbermouth",
+      giver: function (s) {
+        if (s.tm_ll_first === "loran") return "Loran, the Bowyer's Bench";
+        if (s.tm_ll_first === "callum") return "Callum Mercer, The Split Pine";
+        return "Timbermouth";
+      },
+      goal: function (s) {
+        var st = Number(s.tm_ll_stage) || 0;
+        if (st === 2) {
+          if (s.tm_ll_winner === "loran") return "Tell Loran at the bowyer's bench in Workshops' Lane that Clara wants to see him.";
+          if (s.tm_ll_winner === "callum") return "Tell Callum Mercer at The Split Pine that Clara wants to see him.";
+        }
+        if (truthy(s.tm_ll_has_loran_fake) && truthy(s.tm_ll_has_callum_fake)) {
+          return "Bring the two forged letters to Clara Marlow at Marlow's General Store.";
+        }
+        if (truthy(s.tm_ll_honest_loran)) return "Deliver Loran's honest note to Clara Marlow at Marlow's General Store.";
+        if (truthy(s.tm_ll_honest_callum)) return "Deliver Callum Mercer's honest note to Clara Marlow at Marlow's General Store.";
+        return "Decide what to do with the forged letter meant for Clara Marlow at Marlow's General Store.";
+      },
+      clues: function (s) {
+        var c = [];
+        if (truthy(s.tm_ll_has_loran_fake)) c.push("Loran at the bowyer's bench wrote an insulting fake letter signed in Callum Mercer's name.");
+        if (truthy(s.tm_ll_has_callum_fake)) c.push("Callum Mercer at The Split Pine wrote an insulting fake letter signed in Loran's name.");
+        if (truthy(s.tm_ll_read_letter)) c.push("The forged letter's wording and ink are clumsy enough that Clara might spot who really wrote it.");
+        if (truthy(s.tm_ll_honest_loran)) c.push("You talked Loran out of the forgery and took a plain, honest note for Clara instead.");
+        if (truthy(s.tm_ll_honest_callum)) c.push("You talked Callum out of the forgery and took an honest note for Clara instead.");
+        if (Number(s.tm_ll_stage) === 2) {
+          c.push(s.tm_ll_winner === "loran"
+            ? "Clara Marlow told you to send Loran her way after closing."
+            : "Clara Marlow told you to send Callum Mercer her way after closing.");
+        }
+        return c;
+      },
+      active: function (s) {
+        var st = Number(s.tm_ll_stage) || 0;
+        return st >= 1 && st < 5;
+      }
     }
 
   ];

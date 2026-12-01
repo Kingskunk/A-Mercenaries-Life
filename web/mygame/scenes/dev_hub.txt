@@ -806,6 +806,28 @@ Jump into a quest:
     *set hc_mood_week hc_week
     *set hc_in_mood true
     *goto_scene port_valen/marlcross/no_early_bird hc_door
+  # ✉️ A Lovely Letter (Timbermouth) -- Workshops' Lane (Loran's bench, clear morning)
+    *gosub dev_town_morning
+    *gosub_scene timbermouth/lovely_letter dev_reset_timbermouth_letter
+    *set timbermouth_seen true
+    *set tm_works_seen true
+    *goto_scene timbermouth/workshops tm_works_bowyer
+  # ✉️ A Lovely Letter -- Clara's Loft (Timbermouth, Night, mood on)
+    *gosub dev_clock_day4_dusk
+    *set clock_hour 21
+    *set time_period "Night"
+    *gosub_scene timbermouth/lovely_letter dev_reset_timbermouth_letter
+    *set timbermouth_seen true
+    *set met_tm_clara true
+    *set tm_ll_finished true
+    *set tm_ll_success true
+    *set tm_ll_ending "won_clara"
+    *set tm_ll_stage 5
+    *set cm_romance true
+    *gosub_scene timbermouth/lovely_letter cm_week_now
+    *set cm_mood_week cm_week
+    *set cm_in_mood true
+    *goto_scene timbermouth/lovely_letter cm_door
   # 🌾 The End of the Lane (Barleycross) -- the Pellam farm for sale, 25 gold in the purse, at the Lane
     *comment Word of Aldis Pellam finished 16 days ago (no pouch, so no goodwill: the price is 25 gold); the farm option is on the Lane. Morning, Clear.
     *gosub dev_clock_day4_morning

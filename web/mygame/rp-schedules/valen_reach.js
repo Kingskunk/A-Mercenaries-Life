@@ -34,4 +34,14 @@
     Greyday: "Late supper crowd around the inn's dice table; stacks clean wooden bowls by the hearth before walking the southern track or climbing the ridge.",
     Hallowday: "Quieter rest day at the crossing; mends aprons by the cottage peat fire with Old Bess in the morning and takes the evening air up by the tied mill sails."
   });
+
+  RPSchedules.add("clara_marlow", {
+    Ironday: "Helps Marlow unpack incoming Port Valen freight crates in the morning, re-chalks shelf weights, and sorts waxed parcels along the back shelves until dusk.",
+    Tideday: "Minds the back shelves and measures lamp oil, rope, and salt while Marlow weighs nails at the counter; bars the store shutters at dusk.",
+    Marketday: "Busiest counter day as farm carts from Barleycross pack Timbermouth's square; keeps the scales honest all day.",
+    Hearthday: "Checks off tallow candles, soap twists, and twine rolls in the storeroom, then settles into her loft above the store once the front shutters close.",
+    Forgeday: "Sorts ironware and repair kits off the forge wagons, sweeps shavings from the plank floor, and balances the week's weights beside Marlow.",
+    Greyday: "Packs trail rations and oilcloth rolls for outgoing caravans, keeping one ear on road talk by the Market gate until closing.",
+    Hallowday: "Store is shut for the rest day; helps Marlow tally freight rolls downstairs in the morning, then has the loft to herself from dusk onward."
+  });
 })();

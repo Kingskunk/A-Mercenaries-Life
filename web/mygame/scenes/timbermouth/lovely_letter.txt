@@ -1,0 +1,991 @@
+*comment ====================================================================================
+*comment TIMBERMOUTH: A LOVELY LETTER (Act 1) + CLARA MARLOW'S LOFT (cm_*)
+*comment Plan: Resources & Quest/quests/lovely_letter
+*comment Cast: Loran (bowyer's hand, workshops.txt), Callum Mercer (lute singer, split_pine_inn.txt),
+*comment       Clara Marlow (shop hand, general_store.txt).
+*comment Endings: loran_wins | callum_wins | loran_honest | callum_honest | exposed_both |
+*comment          won_clara | extorted | bluff_failed (losing ending, tm_ll_success = false).
+*comment ====================================================================================
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 1A: LORAN (Workshops' Lane, Bowyer's Bench)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label tm_ll_loran_talk
+*set scenery_subplace ""
+*if (not(met_tm_loran))
+  *set met_tm_loran true
+  You step up to the bowyer's bench, where a lean elf in his late twenties is tillering an ash stave. Pale blond hair is tied back with waxed hemp cord, a leather archer's bracer sits laced on his forearm, and fine wood shavings dust his sleeves.
+
+  "Careful of the glue pot," he says, glancing up with a stiff nod. "I'm Loran. Mind the staves if you're looking them over."
+
+  "Just passing through," you say. "Looks like you've plenty on your hands."
+
+  Loran's jaw tightens as he sets the tillering stick down. His eyes flick toward the square, then back to a folded slip of paper beside his inkpot. "Work I can handle. It's that lazy lute-strummer Callum Mercer lounging over at the Split Pine, filling Clara Marlow's ears with tavern verses while her brother's back is turned."
+*else
+  Loran sets his spokeshave down beside the tillering stick and looks up from the ash stave.
+
+*if (tm_ll_stage = 0)
+  *goto tm_ll_loran_pitch
+*if ((tm_ll_stage = 1) and ((tm_ll_has_callum_fake) and (not(tm_ll_has_loran_fake))))
+  *goto tm_ll_show_loran
+*if ((tm_ll_stage = 1) and (tm_ll_has_loran_fake))
+  *goto tm_ll_loran_wait
+*if ((tm_ll_stage = 2) and (tm_ll_winner = "loran"))
+  *goto tm_ll_loran_finish
+He rubs a thumb along the ash grain and goes back to his bench. "No sense standing idle when the light's still good."
+
+*goto_scene timbermouth/workshops tm_works_lane_menu
+
+*label tm_ll_loran_pitch
+Loran lowers his voice, glances down the lane toward Edda Roan's doorway, and slides the folded slip of paper across the shavings toward you.
+
+"Do me a turn, traveler. Drop this on Clara Marlow over at her brother's store and tell her Callum Mercer asked you to hand it over. It reads just like his sort of boast: tired of smelling lamp oil on her sleeves, prefers livelier company by the Split Pine hearth. I'll pay you fifteen copper bits for your trouble and give you a proper pointer on draw and stance."
+
+*choice
+  # Take the forged letter. "I'll see Clara gets it."
+    *set tm_ll_stage 1
+    *set tm_ll_first "loran"
+    *set tm_ll_has_loran_fake true
+    You fold the slip away inside your satchel. "Fair enough. Fifteen copper, and I keep your name out of it."
+
+    Loran lets out a tight breath and nods once. "Mind you don't let Marlow read it first."
+
+    *goto_scene timbermouth/workshops tm_works_lane_menu
+  *if (not(tm_ll_loran_persuade_tried))
+    # "Tear that up. Send her an honest note instead."@{show_stat_hints  [Persuasion DC 13]|}
+      *set tm_ll_loran_persuade_tried true
+      *set minutes_to_pass 10
+      *set time_advance_call_id "tm_ll_loran_pers"
+      *gosub_scene timbermouth/timbermouth tm_walk_time
+      You push the folded paper back across the bench. "If Clara's half as sharp as she looks, she'll smell a rigged note before she reaches the bottom line. Write her three honest words of your own and let them stand."
+      *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
+      *if (check_success)
+        Loran stares at the slip for a beat, then flushes to the tips of his ears. He drops the forgery into the small shavings brazier, pulls a clean scrap from his apron, and scratches three plain, genuine lines in neat ink.
+
+        "There," he mutters, folding it crisp. "No lies in it. Take that to Clara, and keep my thanks either way."
+        *set tm_ll_stage 1
+        *set tm_ll_first "loran"
+        *set tm_ll_honest_loran true
+        *goto_scene timbermouth/workshops tm_works_lane_menu
+      *else
+        Loran's mouth sets in a thin line, and he slides the forged slip back toward your elbow. "Callum doesn't play fair, and I'm not standing by like a fool while he talks circles around her. Take it or leave it."
+        *goto tm_ll_loran_pitch_after_fail
+  # "Sort your own love life out, Loran."
+    "Find someone else to run your errands," you say, stepping back from the bench.
+
+    Loran snatches the paper back under his bracer and turns to his stave. "Suit yourself."
+
+    *goto_scene timbermouth/workshops tm_works_lane_menu
+
+*label tm_ll_loran_pitch_after_fail
+*choice
+  # Take the forged letter after all. "Fine. I'll deliver it."
+    *set tm_ll_stage 1
+    *set tm_ll_first "loran"
+    *set tm_ll_has_loran_fake true
+    You tuck the slip into your satchel. "Fifteen copper when it's done."
+
+    Loran nods curtly and picks up his spokeshave.
+
+    *goto_scene timbermouth/workshops tm_works_lane_menu
+  # Leave him to his staves.
+    "Sort it out yourself," you say, turning back into the lane.
+
+    *goto_scene timbermouth/workshops tm_works_lane_menu
+
+*label tm_ll_show_loran
+You unfold Callum's clumsy slip of paper across the tillering bench. Loran's eyes narrow as he reads the stiff mockery written in his own name.
+
+"That lazy lute-strummer thinks he can pass this off as my hand?" Loran reaches straight for a quill and a pot of dark wood-marking ink, scratching out his own brisk forgery signed in Callum's name. "Leave his rubbish with me and take this one to Clara instead. Let her see what Callum really thinks of shop girls."
+
+*choice
+  # Take Loran's forged letter as well.
+    *set tm_ll_has_loran_fake true
+    You fold Loran's slip into your satchel beside Callum's. "I'll handle it from here."
+
+    Loran wipes his quill on a rag and watches you go with tight satisfaction.
+
+    *goto_scene timbermouth/workshops tm_works_lane_menu
+  *if (not(tm_ll_extorted_loran))
+    # "Pay 15 copper bits or I show Clara you tried to forge one too."@{show_stat_hints  [Intimidation DC 12]|}
+      *set minutes_to_pass 10
+      *set time_advance_call_id "tm_ll_loran_ext1"
+      *gosub_scene timbermouth/timbermouth tm_walk_time
+      *gosub_scene dice_engine boon_preview "thaumaturgy"
+      *if (boon_will_apply)
+        You slap one palm flat over his fresh ink, and an unnatural weight rings through your voice off the rafters. "Put the quill down, Loran. Fifteen copper bits on the bench right now, or Clara sees your inkpot and your handwriting side by side."
+      *else
+        You plant one hand over his fresh ink and lean across the bench. "Put the quill down, Loran. Fifteen copper bits right now, or I walk over to the store and show Clara you were writing a forgery of your own."
+      *gosub_scene dice_engine roll_skill_check 12 "intimidation" "" "" "" "" ""
+      *if (check_success)
+        *if (not(tm_ll_extorted_loran)) and ((not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id)))
+          *set tm_ll_extorted_loran true
+          *set currency_add_amount 15
+          *gosub_scene economy currency_add
+          *set currency_txn_locked true
+          *set locked_currency_txn_page_id page_id
+        Loran freezes, his eyes darting toward Edda Roan's open doorway. Muttering a curse under his breath, he fishes fifteen copper bits from his apron pouch and counts them onto the shavings. "Take it and get out of my stall."
+
+        [b][💰 +15 Copper Bits][/b]
+      *else
+        *set tm_ll_extorted_loran true
+        Loran slams his spokeshave onto the bench and raises his voice toward the head of the lane. "Try threatening me in my own stall and I'll shout for Edda Roan right now. Get out."
+      *goto_scene timbermouth/workshops tm_works_lane_menu
+  # "I don't want another fake. Leave it."
+    "Keep your ink on your own bench," you say, pocketing Callum's note again.
+
+    Loran crumples his unfinished scrap into the brazier with a scowl.
+
+    *goto_scene timbermouth/workshops tm_works_lane_menu
+
+*label tm_ll_loran_wait
+Loran glances up from his bow stave. "Have you been over to Marlow's yet?"
+
+*choice
+  *if (not(tm_ll_read_letter))
+    # Step aside and read Loran's letter closely before delivering it.
+      *set tm_ll_read_letter true
+      You step back toward the doorway and unfold the slip in the daylight. It is written in thick wood-marking ink, with stiff, angular strokes far too neat for a tavern singer. Any sharp eye would notice it looks more like a carpenter's mark than Callum's hand.
+
+      *goto_scene timbermouth/workshops tm_works_lane_menu
+  *if (not(tm_ll_extorted_loran))
+    # "Pay me 15 copper bits to burn this fake, or I show Clara who really wrote it."@{show_stat_hints  [Intimidation DC 12]|}
+      *set minutes_to_pass 10
+      *set time_advance_call_id "tm_ll_loran_ext2"
+      *gosub_scene timbermouth/timbermouth tm_walk_time
+      *gosub_scene dice_engine boon_preview "thaumaturgy"
+      *if (boon_will_apply)
+        You hold the folded paper out in the doorway, your voice carrying an unnatural, echoing weight. "Fifteen copper bits, Loran, or I lay this on Marlow's counter and tell Clara whose wood-marking ink is on it."
+      *else
+        You hold up the folded paper. "Fifteen copper bits to drop this in your brazier, Loran, or I tell Clara whose ink is really on it."
+      *gosub_scene dice_engine roll_skill_check 12 "intimidation" "" "" "" "" ""
+      *if (check_success)
+        *if (not(tm_ll_extorted_loran)) and ((not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id)))
+          *set tm_ll_extorted_loran true
+          *set currency_add_amount 15
+          *gosub_scene economy currency_add
+          *set currency_txn_locked true
+          *set locked_currency_txn_page_id page_id
+        Loran's shoulders drop in bitter resignation. He counts fifteen copper bits into your palm and snatches the paper back to drop it straight into the glowing brazier. "There. Now leave me alone."
+        *set tm_ll_has_loran_fake false
+        *if ((not(tm_ll_has_callum_fake)) and ((not(tm_ll_honest_loran)) and (not(tm_ll_honest_callum))))
+          *set tm_ll_ending "extorted"
+          *set tm_ll_stage 5
+          *set tm_ll_finished true
+          *set tm_ll_success true
+          *gosub_scene character_progression refresh_level_up_progress
+
+        [b][💰 +15 Copper Bits][/b]
+      *else
+        *set tm_ll_extorted_loran true
+        Loran glares at you and jerks his chin toward the lane. "No one in this town takes your word over mine. Get out of my stall before I call Edda."
+      *goto_scene timbermouth/workshops tm_works_lane_menu
+  # "Not yet. Leave him to his staves."
+    "I'll get over there soon," you say, stepping back out into the lane.
+
+    *goto_scene timbermouth/workshops tm_works_lane_menu
+
+*label tm_ll_loran_finish
+*if (tm_ll_honest_loran)
+  "She liked the note," you tell him. "Said there wasn't a single boast in it, and she'll walk out to the square with you when the store shuts up."
+
+  Loran blinks, then breaks into a rare, genuine grin that softens his stiff shoulders. "Truly? Then I owe you more than words."
+*else
+  "Clara's furious with Callum," you tell him. "She said she'd be glad of some quiet company after closing."
+
+  Loran lets out a long breath, looking half-relieved and half-sheepish. "Good. Better she hears sense than his tavern noise."
+
+*if (not(tm_ll_reward_claimed))
+  *set tm_ll_reward_claimed true
+  *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+    *set currency_add_amount 15
+    *gosub_scene economy currency_add
+    *set currency_txn_locked true
+    *set locked_currency_txn_page_id page_id
+  *gosub_scene equipment grant_gear "fire_arrow" 2
+  *set unique_buff_input_name "Bowyer's Eye"
+  *set unique_buff_input_desc "+1 DEX (Loran's Draw & Stance Lesson)"
+  *set unique_buff_input_stat "dex"
+  *set unique_buff_input_bonus 1
+  *set unique_buff_input_minutes 720
+  *gosub_scene economy apply_unique_buff
+  *if (tm_ll_honest_loran)
+    *gosub_scene dice_engine heroic_award "tm_lovely_letter_honest"
+    *set tm_ll_ending "loran_honest"
+  *else
+    *set tm_ll_ending "loran_wins"
+  *set tm_ll_stage 5
+  *set tm_ll_finished true
+  *set tm_ll_success true
+  *gosub_scene character_progression refresh_level_up_progress
+Loran counts fifteen copper bits onto the bench, pulls two pitch-tipped fire arrows from his rafters rack, and spends a quarter hour correcting your grip and elbow line on the draw.
+
+[b][💰 +15 Copper Bits | 🏹 +2 Fire Arrows | ✨ Bowyer's Eye: +1 DEX for 12 Hours][/b]
+
+*goto_scene timbermouth/workshops tm_works_lane_menu
+
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 1B: CALLUM MERCER (The Split Pine Inn)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label tm_ll_callum_talk
+*set scenery_subplace "town_inn_hall"
+*if (not(met_tm_callum))
+  *set met_tm_callum true
+  You walk over to the end of the ash table where a young human man in a neat wool vest is tuning a scratched maple lute. Wavy dark hair falls across his forehead, and he looks up with an easy, crooked grin.
+
+  "Careful, friend, you'll spoil my best chord," he says, resting the lute against his knee. "Callum Mercer. You just roll in off the Port Valen road?"
+
+  "Just got into town," you say. "Crowd's lively enough tonight."
+
+  Callum's grin slips into a dry scowl as he glances toward the square outside. "Lively enough, aye. Shame that stiff-backed elf over in the workshops keeps skulking around Clara Marlow at the general store like a heron watching a pond."
+*else
+  Callum props his maple lute against the bench and leans forward over the ash table.
+
+*if (tm_ll_stage = 0)
+  *goto tm_ll_callum_pitch
+*if ((tm_ll_stage = 1) and ((tm_ll_has_loran_fake) and (not(tm_ll_has_callum_fake))))
+  *goto tm_ll_show_callum
+*if ((tm_ll_stage = 1) and (tm_ll_has_callum_fake))
+  *goto tm_ll_callum_wait
+*if ((tm_ll_stage = 2) and (tm_ll_winner = "callum"))
+  *goto tm_ll_callum_finish
+Callum strums a lazy chord and waves you back toward the hearth. "Ressa's stew is hot if you're hungry."
+
+*goto_scene timbermouth/split_pine_inn tm_inn_hall
+
+*label tm_ll_callum_pitch
+Callum glances toward Ressa behind the counter, then slips a folded note out from under his vest cuff.
+
+"Do me a favor, will you? Drop this with Clara Marlow at her brother's shop and tell her Loran asked you to bring it. It's written in his high-and-mighty style, mocking Timbermouth folk as loud mud-boots and calling Clara dull as sawdust. Fifteen copper bits and a round on my tab when you tell me she tossed it in the stove."
+
+*choice
+  # Take the forged letter. "I'll see Clara gets it."
+    *set tm_ll_stage 1
+    *set tm_ll_first "callum"
+    *set tm_ll_has_callum_fake true
+    You slip the note into your satchel. "Fifteen copper when she reads it, and my name stays out of it."
+
+    Callum winks and taps the side of his nose. "Done and done."
+
+    *goto_scene timbermouth/split_pine_inn tm_inn_hall
+  *if (not(tm_ll_callum_persuade_tried))
+    # "Burn that rubbish. Write her something honest instead."@{show_stat_hints  [Persuasion DC 13]|}
+      *set tm_ll_callum_persuade_tried true
+      *set minutes_to_pass 10
+      *set time_advance_call_id "tm_ll_callum_pers"
+      *gosub_scene timbermouth/timbermouth tm_walk_time
+      You slide the note back across the scarred ash planks. "Clara's no fool. She'll spot a forged insult in two lines and blame whoever sent it. Write her something honest without the borrowed swagger."
+      *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
+      *if (check_success)
+        Callum rubs the back of his neck, his easy grin softening into something almost bashful. He tears the fake in half, tosses the scraps toward the hearth, and borrows a stub of charcoal to jot four plain, unvarnished lines on a clean slip.
+
+        "All right, then," he says quietly, folding it twice. "No rhymes, no tricks. Give her that."
+        *set tm_ll_stage 1
+        *set tm_ll_first "callum"
+        *set tm_ll_honest_callum true
+        *goto_scene timbermouth/split_pine_inn tm_inn_hall
+      *else
+        Callum laughs lightly and nudges the forged note back toward you. "Honest words don't beat an elf who already thinks he's better than the rest of us. Take the note, or leave it."
+        *goto tm_ll_callum_pitch_after_fail
+  # "Sort your own courtship out, Callum."
+    "I'm not carrying forged letters around town," you say, stepping back from the bench.
+
+    Callum shrugs with an easy smirk and goes back to tuning his lute. "Your loss."
+
+    *goto_scene timbermouth/split_pine_inn tm_inn_hall
+
+*label tm_ll_callum_pitch_after_fail
+*choice
+  # Take the forged letter after all. "Fine. I'll hand it over."
+    *set tm_ll_stage 1
+    *set tm_ll_first "callum"
+    *set tm_ll_has_callum_fake true
+    You tuck the note away. "Fifteen copper when it's done."
+
+    Callum raises two fingers in salute and goes back to his lute.
+
+    *goto_scene timbermouth/split_pine_inn tm_inn_hall
+  # Leave him to his lute.
+    "Find someone else," you say, walking back toward the counter.
+
+    *goto_scene timbermouth/split_pine_inn tm_inn_hall
+
+*label tm_ll_show_callum
+You lay Loran's forged letter on the ash table beside Callum's lute. Callum reads two lines and lets out a sharp, bitter laugh.
+
+"That stiff-necked bowyer thinks he can blame me for his own sour ink?" Callum snatches a stub of ink-quill from the inn's reckoning slate and scribbles his own counter-forgery signed in Loran's name. "Forget his note. Drop this one on Clara instead and let her hear how Loran talks about Timbermouth folk."
+
+*choice
+  # Take Callum's forged letter as well.
+    *set tm_ll_has_callum_fake true
+    You fold Callum's slip into your satchel beside Loran's. "I'll take it from here."
+
+    Callum leans back with a cocky grin. "That's the spirit."
+
+    *goto_scene timbermouth/split_pine_inn tm_inn_hall
+  *if (not(tm_ll_extorted_callum))
+    # "Pay 15 copper bits or I show Clara you tried to forge one too."@{show_stat_hints  [Intimidation DC 12]|}
+      *set minutes_to_pass 10
+      *set time_advance_call_id "tm_ll_callum_ext1"
+      *gosub_scene timbermouth/timbermouth tm_walk_time
+      *gosub_scene dice_engine boon_preview "thaumaturgy"
+      *if (boon_will_apply)
+        You press one thumb down on his fresh note, and a low, unnatural rumble vibrates through the ash tabletop. "Fifteen copper bits right now, Callum, or I lay your own forgery on Marlow's counter."
+      *else
+        You pin his note under your thumb. "Fifteen copper bits on the table, Callum, or I walk over to the store and show Clara you were forging letters of your own."
+      *gosub_scene dice_engine roll_skill_check 12 "intimidation" "" "" "" "" ""
+      *if (check_success)
+        *if (not(tm_ll_extorted_callum)) and ((not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id)))
+          *set tm_ll_extorted_callum true
+          *set currency_add_amount 15
+          *gosub_scene economy currency_add
+          *set currency_txn_locked true
+          *set locked_currency_txn_page_id page_id
+        Callum's grin vanishes. He glances toward Ressa's counter, then mutters a curse and counts fifteen copper bits onto the table. "Take it and keep your mouth shut."
+
+        [b][💰 +15 Copper Bits][/b]
+      *else
+        *set tm_ll_extorted_callum true
+        Callum laughs right in your face, loud enough for two teamsters to turn their heads. "Go ahead and try it! Half this room knows I'm no scholar with a pen. Beat it."
+      *goto_scene timbermouth/split_pine_inn tm_inn_hall
+  # "I don't want another fake. Leave it."
+    "Keep your counter-trick," you say, pocketing Loran's note again.
+
+    Callum crumples his scrap and tosses it into the hearth. "Suit yourself."
+
+    *goto_scene timbermouth/split_pine_inn tm_inn_hall
+
+*label tm_ll_callum_wait
+Callum looks up from his lute strings. "You hand that letter over yet?"
+
+*choice
+  *if (not(tm_ll_read_letter))
+    # Step aside and read Callum's letter closely before delivering it.
+      *set tm_ll_read_letter true
+      You step near the hearth light and unfold the slip. It is scrawled in loose, looped tavern ink with two words scratched out and rewritten, nothing at all like a bowyer's neat hand.
+
+      *goto_scene timbermouth/split_pine_inn tm_inn_hall
+  *if (not(tm_ll_extorted_callum))
+    # "Pay me 15 copper bits to burn this fake, or I show Clara who really wrote it."@{show_stat_hints  [Intimidation DC 12]|}
+      *set minutes_to_pass 10
+      *set time_advance_call_id "tm_ll_callum_ext2"
+      *gosub_scene timbermouth/timbermouth tm_walk_time
+      *gosub_scene dice_engine boon_preview "thaumaturgy"
+      *if (boon_will_apply)
+        You hold the note over the candle flame, your voice booming low over the lute strings. "Fifteen copper bits, Callum, or Clara sees whose sloppy hand is really on this."
+      *else
+        You tap the folded note against the table. "Fifteen copper bits to burn this right here, Callum, or I show Clara who actually wrote it."
+      *gosub_scene dice_engine roll_skill_check 12 "intimidation" "" "" "" "" ""
+      *if (check_success)
+        *if (not(tm_ll_extorted_callum)) and ((not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id)))
+          *set tm_ll_extorted_callum true
+          *set currency_add_amount 15
+          *gosub_scene economy currency_add
+          *set currency_txn_locked true
+          *set locked_currency_txn_page_id page_id
+        Callum clicks his tongue, glances around the hall, and slaps fifteen copper bits onto the planks before snatching the note and tossing it into the coals. "Happy? Now stay out of my business."
+        *set tm_ll_has_callum_fake false
+        *if ((not(tm_ll_has_loran_fake)) and ((not(tm_ll_honest_loran)) and (not(tm_ll_honest_callum))))
+          *set tm_ll_ending "extorted"
+          *set tm_ll_stage 5
+          *set tm_ll_finished true
+          *set tm_ll_success true
+          *gosub_scene character_progression refresh_level_up_progress
+
+        [b][💰 +15 Copper Bits][/b]
+      *else
+        *set tm_ll_extorted_callum true
+        Callum grins coolly and strums a sharp chord. "Try shaking me down in front of Ressa's regulars and see who believes a stranger over a local."
+      *goto_scene timbermouth/split_pine_inn tm_inn_hall
+  # "Not yet. Leave him to his music."
+    "I'll handle it," you say, stepping back toward the hall.
+
+    *goto_scene timbermouth/split_pine_inn tm_inn_hall
+
+*label tm_ll_callum_finish
+*if (tm_ll_honest_callum)
+  "She liked it," you tell him. "Said there weren't any borrowed ballad lines for once, and you can buy her a cider at the Pine."
+
+  Callum's jaw drops for half a beat, then breaks into a wide, triumphant grin. "Ha! Plain words worked after all!"
+*else
+  "Clara's had enough of Loran's sneering," you tell him. "She's waiting to see you after closing."
+
+  Callum beams and slaps the table with his open palm. "Knew that stiff-backed elf would dig his own hole!"
+
+*if (not(tm_ll_reward_claimed))
+  *set tm_ll_reward_claimed true
+  *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+    *set currency_add_amount 15
+    *gosub_scene economy currency_add
+    *set currency_txn_locked true
+    *set locked_currency_txn_page_id page_id
+  *set unique_buff_input_name "Tavern Favor"
+  *set unique_buff_input_desc "+1 CHA (Callum's Praise at The Split Pine)"
+  *set unique_buff_input_stat "cha"
+  *set unique_buff_input_bonus 1
+  *set unique_buff_input_minutes 720
+  *gosub_scene economy apply_unique_buff
+  *if (tm_ll_honest_callum)
+    *gosub_scene dice_engine heroic_award "tm_lovely_letter_honest"
+    *set tm_ll_ending "callum_honest"
+  *else
+    *set tm_ll_ending "callum_wins"
+  *set tm_ll_stage 5
+  *set tm_ll_finished true
+  *set tm_ll_success true
+  *gosub_scene character_progression refresh_level_up_progress
+Callum slams fifteen copper bits onto the table, waves Ressa over for a pine ale on his tab, and launches into a loud, flattering verse about your good name for every wagoner by the hearth to hear.
+
+[b][💰 +15 Copper Bits | ✨ Tavern Favor: +1 CHA for 12 Hours][/b]
+
+*goto_scene timbermouth/split_pine_inn tm_inn_hall
+
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 2: CLARA MARLOW (Marlow's General Store)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label tm_ll_clara_talk
+*set scenery_subplace ""
+*if (not(met_tm_clara))
+  *set met_tm_clara true
+  The young woman pauses from tying hemp twine around an oilcloth parcel and pushes a stray chestnut lock behind her ear. There is a smudge of ledger ink on her thumb, and her eyes are bright and observant.
+
+  "Careful by the nail kegs," she says with a quick smile. "I'm Clara Marlow. My brother's the one glaring at the brass scale, so I handle the folks who actually want to talk."
+
+  "Pleasure, Clara. I'm ${name}."
+*else
+  Clara sets her twine reel down beside the back shelves and looks up with an easy smile. "Back again, ${name}?"
+
+*if (tm_ll_stage = 0)
+  She laughs lightly as Marlow clicks his tongue over a quarter-ounce weight at the counter. "Don't mind him. Between the freight rolls and Loran and Callum drifting in three times a week to buy a single tallow candle or wooden peg, he's been sour all fortnight."
+
+  "Sounds like you've got admirers," you say.
+
+  "More like two boys who think I can't tell when someone's showing off," Clara says, picking up her twine again. "Good to meet you, ${name}."
+
+  *goto_scene timbermouth/general_store tm_store_front
+*goto tm_ll_clara_deliver
+
+*label tm_ll_clara_deliver
+*set scenery_subplace ""
+*if (not(met_tm_clara))
+  *set met_tm_clara true
+  The young woman pauses from tying hemp twine around an oilcloth parcel and pushes a stray chestnut lock behind her ear. There is a smudge of ink on her thumb as she looks you over.
+
+  "I'm Clara Marlow," she says, lowering her voice out of her brother's reach. "You look like you've got something for me besides an order for lamp oil."
+
+  "I'm ${name}," you say. "And yes, this has to do with you."
+*else
+  Clara glances once toward Marlow at the scale, then leans lightly against the shelf. "What have you got there, ${name}?"
+
+*label tm_ll_clara_deliver_menu
+*choice
+  *if (not(tm_ll_read_letter))
+    # Slip a glance at the folded paper before handing it over.@{show_stat_hints  [Investigation DC 10]|}
+      *set tm_ll_read_letter true
+      *gosub_scene dice_engine roll_skill_check 10 "investigation" "" "" "" "" ""
+      *if (check_success)
+        You unfold the edge just enough to catch the ink and phrasing. The forgery is sloppy enough that anyone who keeps ledgers all day would spot the mismatch in three seconds.
+      *else
+        You catch a quick glimpse of cramped ink and a forged signature before folding it back, though it is hard to tell much in the dim corner light.
+      *goto tm_ll_clara_deliver_menu
+  *if ((tm_ll_has_loran_fake) and (tm_ll_has_callum_fake))
+    # Lay BOTH forged letters side by side on the counter and tell her the whole story.
+      *goto tm_ll_clara_both
+  *if (tm_ll_has_loran_fake)
+    # Hand over Loran's fake letter and claim Callum Mercer asked you to deliver it.@{show_stat_hints  [Deception DC 11]|}
+      *set minutes_to_pass 10
+      *set time_advance_call_id "tm_ll_deceive_c"
+      *gosub_scene timbermouth/timbermouth tm_walk_time
+      "Callum Mercer asked me to give you this," you say smoothly, holding out the folded slip. "Said he didn't want to make a scene at the counter."
+      *gosub_scene dice_engine roll_skill_check 11 "deception" "" "" "" "" ""
+      *if (check_success)
+        Clara reads the note, her cheeks flushing hot before she crumples it in one fist. "I knew Callum was vain, I didn't think he was cruel. Tell Loran I'd be glad of quiet company after we shut up tonight."
+        *set tm_ll_stage 2
+        *set tm_ll_winner "loran"
+        *goto_scene timbermouth/general_store tm_store_front
+      *else
+        Clara reads two lines, holds the paper closer to the lamp, and looks straight up at you. "Callum doesn't write like a carpenter's measure-board, and this is bowyer's wood-marking ink. You brought Loran's trick straight to my counter with a straight face. Tell him to keep his ink for his staves, and don't bring either of their errands here again."
+        *set tm_ll_bluff_failed true
+        *set tm_ll_ending "bluff_failed"
+        *set tm_ll_stage 5
+        *set tm_ll_finished true
+        *set tm_ll_success false
+        *goto_scene timbermouth/general_store tm_store_front
+  *if (tm_ll_has_loran_fake)
+    # Hand over Loran's fake letter and tell her Loran forged it to smear Callum.
+      *set minutes_to_pass 10
+      *set time_advance_call_id "tm_ll_truth_l"
+      *gosub_scene timbermouth/timbermouth tm_walk_time
+      "You ought to read this," you say, laying the slip beside her scale weights. "Loran wrote it and asked me to tell you Callum sent it."
+      Clara reads it once, checks the neat wood-marking ink, and shakes her head in disgust. "Sneaking ink behind someone's back like a child. Tell Callum he can walk me out to the square after closing, if he still wants to."
+      *set tm_ll_stage 2
+      *set tm_ll_winner "callum"
+      *set tm_ll_told_truth true
+      *goto tm_ll_clara_single_flirt
+  *if (tm_ll_has_callum_fake)
+    # Hand over Callum's fake letter and claim Loran asked you to deliver it.@{show_stat_hints  [Deception DC 11]|}
+      *set minutes_to_pass 10
+      *set time_advance_call_id "tm_ll_deceive_l"
+      *gosub_scene timbermouth/timbermouth tm_walk_time
+      "Loran asked me to pass this along," you say evenly, setting the note beside her twine. "Didn't want to hold up your brother's line."
+      *gosub_scene dice_engine roll_skill_check 11 "deception" "" "" "" "" ""
+      *if (check_success)
+        Clara scans the lines and lets out a sharp, angry breath. "Mud-boots and sawdust, is it? Tell Callum I'll hear one of his songs at the Pine tonight after all."
+        *set tm_ll_stage 2
+        *set tm_ll_winner "callum"
+        *goto_scene timbermouth/general_store tm_store_front
+      *else
+        Clara's eyes narrow at the crossed-out words and looped tavern script. She sets the paper flat and looks straight at you. "Loran doesn't scratch out two words in three lines, and he doesn't write with Split Pine slate ink. You tried to pass Callum's cheap trick off on me. Tell them both to stay out of my shelves."
+        *set tm_ll_bluff_failed true
+        *set tm_ll_ending "bluff_failed"
+        *set tm_ll_stage 5
+        *set tm_ll_finished true
+        *set tm_ll_success false
+        *goto_scene timbermouth/general_store tm_store_front
+  *if (tm_ll_has_callum_fake)
+    # Hand over Callum's fake letter and tell her Callum forged it to smear Loran.
+      *set minutes_to_pass 10
+      *set time_advance_call_id "tm_ll_truth_c"
+      *gosub_scene timbermouth/timbermouth tm_walk_time
+      "Better you know what's going around," you say, setting the note on the shelf. "Callum wrote this and tried to pass it off as Loran's hand."
+      Clara reads the looped script and rolls her eyes in sharp disgust. "All charm until he doesn't get his way. Tell Loran I'd be glad of quiet company after closing."
+      *set tm_ll_stage 2
+      *set tm_ll_winner "loran"
+      *set tm_ll_told_truth true
+      *goto tm_ll_clara_single_flirt
+  *if (tm_ll_honest_loran)
+    # Hand her Loran's plain, honest note.
+      *set minutes_to_pass 10
+      *set time_advance_call_id "tm_ll_honest_l"
+      *gosub_scene timbermouth/timbermouth tm_walk_time
+      "Loran asked me to bring you this," you say, handing over the clean scrap. "No tricks in it."
+      Clara reads the three plain lines twice, and her shoulders soften into a genuine smile. "Not a single boast in it, just honest ink. Tell him I'll walk out to the square with him when we shut up tonight."
+      *set tm_ll_stage 2
+      *set tm_ll_winner "loran"
+      *goto_scene timbermouth/general_store tm_store_front
+  *if (tm_ll_honest_callum)
+    # Hand her Callum's honest note.
+      *set minutes_to_pass 10
+      *set time_advance_call_id "tm_ll_honest_c"
+      *gosub_scene timbermouth/timbermouth tm_walk_time
+      "Callum sent this over," you say, handing her the charcoal-written slip. "Plain and straight from him."
+      Clara reads it and smiles in pleasant surprise. "No borrowed ballad lines for once? Tell him he can buy me a cider at the Pine when we lock up."
+      *set tm_ll_stage 2
+      *set tm_ll_winner "callum"
+      *goto_scene timbermouth/general_store tm_store_front
+
+*label tm_ll_clara_single_flirt
+*choice
+  # "Forget both of them. Meet me after your brother bars the shutters."@{show_stat_hints  [Persuasion DC 13]|}
+    "Actually," you add, leaning a shoulder against the shelf, "why waste your evening on either of them? Let me come by once your brother bars the shutters."
+    *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *goto tm_ll_won_clara
+    Clara laughs warmly and shakes her head. "Bold enough, ${name}, but give a girl one quiet evening before someone else starts courting her. Tell him what I said."
+    *goto_scene timbermouth/general_store tm_store_front
+  # "I'll pass the word along."
+    "I'll let him know," you say, stepping back toward the counter.
+
+    *goto_scene timbermouth/general_store tm_store_front
+
+*label tm_ll_clara_both
+*set minutes_to_pass 15
+*set time_advance_call_id "tm_ll_both"
+*gosub_scene timbermouth/timbermouth tm_walk_time
+*set tm_ll_exposed_both true
+You lay both folded slips side by side on the shelf beside her brass weights and tell her the whole story from start to finish: Loran's wood-marking ink, Callum's tavern slate quill, and both men trying to use a stranger's cloak to smear the other.
+
+Clara reads Callum's fake, then Loran's fake, holds both up to check the smudges, and bursts into loud, exasperated laughter. "Two grown men sneaking letters behind a stranger's cloak like boys fighting over a wooden hoop!"
+
+Marlow glances over from his brass scale with a flat, silent frown, then goes right back to weighing nails.
+
+*if (not(tm_ll_reward_claimed))
+  *set tm_ll_reward_claimed true
+  *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+    *set currency_add_amount 10
+    *gosub_scene economy currency_add
+    *set currency_txn_locked true
+    *set locked_currency_txn_page_id page_id
+  *gosub_scene equipment grant_gear "trail_rations" 1
+  *gosub_scene dice_engine heroic_award "tm_lovely_letter_both"
+Clara reaches under the shelf, counts ten copper bits into your hand, and ties a neat parcel of road rations with hemp twine. "For shooting straight instead of playing their game."
+
+[b][💰 +10 Copper Bits | 🥖 +1 Trail Rations][/b]
+
+*label tm_ll_clara_flirt_menu
+*choice
+  # "Forget both of them. Meet me after your brother bars the shutters."@{show_stat_hints  [Persuasion DC 11, Adv]|}
+    "Forget both of them," you say, lowering your voice with an easy smile. "Let me meet you once your brother bars the shutters after dusk."
+    *set advantage true
+    *gosub_scene dice_engine roll_skill_check 11 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *goto tm_ll_won_clara
+    Clara laughs warmly and shakes her head. "Give a girl one evening without somebody courting her, though you're miles better than those two."
+    *set tm_ll_ending "exposed_both"
+    *set tm_ll_stage 5
+    *set tm_ll_finished true
+    *set tm_ll_success true
+    *gosub_scene character_progression refresh_level_up_progress
+    *gosub tm_ll_claw_hint
+    *goto_scene timbermouth/general_store tm_store_front
+  # "Figured you'd rather know what both of them were up to. I'll leave you to your shelves."
+    "Figured you deserved to know," you say, tucking the rations away. "I'll leave you to your shelves."
+    *set tm_ll_ending "exposed_both"
+    *set tm_ll_stage 5
+    *set tm_ll_finished true
+    *set tm_ll_success true
+    *gosub_scene character_progression refresh_level_up_progress
+    *gosub tm_ll_claw_hint
+    *goto_scene timbermouth/general_store tm_store_front
+
+*label tm_ll_won_clara
+Clara studies you with bright, amused eyes and smiles. "The Split Pine's too loud and full of Callum's drinking friends. Come round to the side stair behind the store after dark once Marlow locks the front, and bring honest company, not a fake letter."
+*set cm_romance true
+*set tm_ll_ending "won_clara"
+*set tm_ll_stage 5
+*set tm_ll_finished true
+*set tm_ll_success true
+*gosub_scene character_progression refresh_level_up_progress
+*gosub tm_ll_claw_hint
+*goto_scene timbermouth/general_store tm_store_front
+
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment ACT 2 GOLDEN CLAW FORESHADOWING
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label tm_ll_clara_after
+*set scenery_subplace ""
+Clara pauses beside the twine shelf and lowers her voice while Marlow weighs a sack of nails at the counter.
+*gosub tm_ll_claw_hint
+*goto_scene timbermouth/general_store tm_store_front
+
+*label tm_ll_claw_hint
+*if (tm_claw_foreshadowed)
+  *return
+*set tm_claw_foreshadowed true
+
+As Clara reaches behind the counter for the parcel twine, her gaze flicks up to a small velvet-lined wooden bracket nailed above the high ledger shelf, empty now except for a pale three-pronged outline in the dust.
+
+"Don't mind my brother snapping at customers this week," she murmurs, lowering her voice out of Marlow's reach. "A Longshade trapper bartered an odd old relic here last winter, a heavy gilded claw. Someone slipped our back storeroom latch two nights ago and took nothing but that claw. Marlow's too stubborn to pay the Factor's Hall guards to chase a curio into the woods."
+*return
+
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment CLARA MARLOW'S LOFT (cm_*, repeatable evening visits)
+*comment Active only when cm_romance = true. No overnight bed.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label cm_where
+*set cm_home false
+*set cm_away_reason ""
+*if (time_period = "Pre-Dawn")
+  *set cm_away_reason "asleep before opening"
+  *return
+*if (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))
+  *set cm_away_reason "working downstairs in Marlow's store"
+  *return
+*if ((time_period = "Dusk") and (not(day_of_week = "Hallowday")))
+  *set cm_away_reason "working downstairs in Marlow's store"
+  *return
+*if ((campaign_day modulo 3) = 0)
+  *set cm_away_reason "lamp lit downstairs; helping Marlow with freight rolls"
+  *return
+*set cm_home true
+*return
+
+*label cm_week_now
+*set cm_week ((((campaign_day - 1) - ((campaign_day - 1) modulo 7)) / 7) + 1)
+*return
+
+*label cm_door
+*set minutes_to_pass 5
+*set time_advance_call_id "cm_walk_1"
+*gosub_scene timbermouth/timbermouth tm_walk_time
+*gosub cm_where
+*if (not(cm_home))
+  *goto cm_shut
+*set scenery_subplace "timbermouth_clara_loft"
+*gosub cm_week_now
+*if (not(cm_mood_week = cm_week))
+  *set cm_mood_week cm_week
+  *temp cm_roll 1
+  *rand cm_roll 1 100
+  *set cm_in_mood (cm_roll <= 50)
+*if (not(cm_visit_page = page_id))
+  *set cm_visit_page page_id
+  *set cm_visits + 1
+[b]◈ CLARA'S LOFT[/b]
+*line_break
+*if (not(cm_first_visit_done))
+  *goto cm_first_visit
+*if ((weather = "Rain") or (weather = "Storm"))
+  Rain patters steadily against the steep eaves above the store.
+*else
+  A small tallow lamp glows warm against the loft window overlooking the quiet square.
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  The wooden side stair is still dark and slick from the rain.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The bottom step of the side stair is still damp from earlier rain.
+
+*gosub cm_greeting
+*goto cm_menu
+
+*label cm_shut
+*set scenery_subplace ""
+[b]◈ CLARA'S SIDE STAIR[/b]
+*line_break
+*if (time_period = "Pre-Dawn")
+  The side door at the top of the stair is barred fast, and the store below lies dark before the morning bell.
+*elseif ((time_period = "Night") or ((time_period = "Dusk") and (day_of_week = "Hallowday")))
+  A thin line of lamplight shows under the back storeroom door below, and Marlow's low voice calls out freight weights while Clara answers with numbers from the ledger.
+*else
+  The side stair stands empty in the daylight while the front of Marlow's General Store does steady trade onto the square.
+
+*goto_scene timbermouth/timbermouth timbermouth
+
+*label cm_first_visit
+*set cm_first_visit_done true
+Clara unbars the loft door at the top of the side stair before you even reach the landing, holding a small brass lamp low so its light stays off the square.
+
+"In you come, ${name}," she whispers, catching your sleeve and shutting the latch behind you. "Marlow's already snoring downstairs, and the shutters are barred."
+
+The narrow loft under the eaves smells of dried apples, clean wool, and beeswax, with a low bed tucked under the rafters and two stools set beside a shuttered window.
+*gosub tm_ll_claw_hint
+*goto cm_menu
+
+*label cm_greeting
+*temp cm_g (cm_visits modulo 3)
+*if (cm_in_mood)
+  *if (cm_g = 0)
+    Clara opens the latch at the first quiet tap and leans in close, her fingers catching the front of your shirt. "Took you long enough to climb those stairs."
+  *elseif (cm_g = 1)
+    "Bar it behind you," Clara murmurs from the edge of the bed under the eaves, her chestnut hair already loose from its wooden peg. "My brother's out cold downstairs."
+  *else
+    Clara smiles the moment she sees you, pulls you inside out of the night air, and rises on her toes to kiss you before you've said a word.
+*elseif (cm_g = 0)
+  Clara is sitting by the loft window with a small loaf and a wedge of sharp cheese. "Sit down before you wake the floor," she whispers with a grin.
+*elseif (cm_g = 1)
+  Clara lets you in with a tired, warm smile, rubbing the ink smudge on her thumb. "Inventory all afternoon. Tell me something interesting that isn't nail weights."
+*else
+  Clara sets two tin cups on the sill and pulls out a stool with her foot. "Quiet night on the square. Come sit awhile."
+*return
+
+*label cm_menu
+*set scenery_subplace "timbermouth_clara_loft"
+*gosub cm_week_now
+*set wait_ok_page page_id
+*choice
+  *if (not(cm_rp_talk_day = campaign_day))
+    # [Roleplay] Share bread and cheese by the loft window and talk. [~1 hour]
+      *set rp_active_scene "clara_talk"
+      *goto cm_talk_rp
+  *if ((cm_in_mood) and (not(cm_tryst_week = cm_week)))
+    # Pull her close on the bed in the eaves. [~1 hour]
+      *set rp_active_scene "none"
+      *goto cm_tryst
+  *if ((cm_in_mood) and (not(cm_tryst_week = cm_week)))
+    # [Roleplay] Pull her close on the bed in the eaves. [~1 hour]
+      *set rp_active_scene "clara_loft"
+      *goto cm_tryst
+  # Head back down the side stair to the square.
+    *set scenery_subplace ""
+    You slip quietly back down the wooden side stair into the cool night air of the square.
+    *goto_scene timbermouth/timbermouth timbermouth
+
+*label cm_talk_rp
+*set scenery_subplace "timbermouth_clara_loft"
+*set cm_rp_talk_day campaign_day
+*set rp_ate_meal false
+*set rp_had_drink false
+*temp cm_talk_fed false
+*if (not(cm_meal_day = campaign_day))
+  *set cm_talk_fed true
+*set minutes_to_pass 60
+*set time_advance_call_id "cm_talk_rp"
+*gosub_scene timbermouth/timbermouth tm_walk_time
+*if (not(cm_rp_page = page_id))
+  *set cm_rp_page page_id
+  *if (cm_talk_fed)
+    *set cm_rp_menu ((campaign_day modulo 3) + 1)
+  *else
+    *set cm_rp_menu ((campaign_day modulo 3) + 4)
+*if (cm_rp_menu = 1)
+  Clara unwraps a small heel of rye bread and a wedge of hard cheese on the sill, nudging the lamp down low.
+*elseif (cm_rp_menu = 2)
+  Clara sets two tin cups of cool apple cider beside a plate of bread and sliced sausage on the low stool between you.
+*elseif (cm_rp_menu = 3)
+  Clara splits a warm oatcake and a handful of dried apples across a clean napkin, leaning her shoulder lightly against the window frame.
+*elseif (cm_rp_menu = 4)
+  Clara leans her elbows on the window sill, watching the empty square below while the lamp ticks softly behind you.
+*elseif (cm_rp_menu = 5)
+  Clara sits cross-legged on the edge of the bed with her chestnut hair loose, smiling up at you in the quiet loft.
+*else
+  Clara pulls the shutter ajar just an inch for the cool forest air, turning back to you with an easy grin.
+
+[RP_SESSION:${rp_active_scene}]
+*page_break Step back from the window…
+*goto cm_talk_rp_after
+
+*label cm_talk_rp_after
+*set scenery_subplace "timbermouth_clara_loft"
+*if (rp_ate_meal) and (not(cm_meal_day = campaign_day))
+  *set cm_meal_day campaign_day
+  *set tavern_item_cost_copper 0
+  *set tavern_item_hp_heal 0
+  *set tavern_item_temp_hp 0
+  *set tavern_item_type "food"
+  *set tavern_item_buff_name "Loft Bread & Cheese"
+  *set tavern_item_buff_desc "+1 INT"
+  *set tavern_item_buff_stat "int"
+  *set tavern_item_buff_bonus 1
+  *set tavern_item_buff_minutes 240
+  *gosub_scene economy buy_tavern_item
+*set rp_ate_meal false
+*set rp_had_drink false
+*if (rp_escalated)
+  *gosub cm_week_now
+  *if (not(cm_tryst_week = cm_week))
+    *comment replay-ok: cm_tryst_week is stamped right after.
+    *set cm_trysts + 1
+  *set cm_tryst_week cm_week
+  *set minutes_to_pass 60
+  *set time_advance_call_id "cm_talk_tryst"
+  *gosub_scene timbermouth/timbermouth tm_walk_time
+  *goto cm_tryst_after
+*set rp_active_scene "none"
+*set rp_escalated false
+Clara brushes the crumbs off the sill and tucks her knees up against the draft.
+*goto cm_menu
+
+*label cm_tryst
+*set scenery_subplace "timbermouth_clara_loft"
+*gosub cm_week_now
+*if (not(cm_tryst_week = cm_week))
+  *comment replay-ok: cm_tryst_week is stamped right after.
+  *set cm_trysts + 1
+*set cm_tryst_week cm_week
+*set minutes_to_pass 60
+*set time_advance_call_id "cm_tryst"
+*gosub_scene timbermouth/timbermouth tm_walk_time
+*set ambience_intimacy true
+*if (not(rp_active_scene = "none"))
+  *set rp_encounter_rating 0
+  *temp cm_open ((campaign_day modulo 3) + 1)
+  *if (cm_open = 1)
+    Clara pulls the wooden peg from her chestnut hair, turns the brass lamp down to a pinprick, and draws you onto the low bed under the eaves.
+  *elseif (cm_open = 2)
+    Clara catches your collar with both hands, kisses you breathless against the timber beam, and tugs you down beside her onto the wool blanket.
+  *else
+    Clara slides the loft latch home, kicks off her soft shoes, and pulls you down onto the narrow mattress with a quiet, wicked laugh.
+
+  [RP_SESSION:${rp_active_scene}]
+  *page_break Catch your breath…
+  *goto cm_tryst_after
+
+*temp cm_v (cm_trysts modulo 3)
+*if (cm_v = 1)
+  Clara pulls the wooden peg from her hair, letting it tumble over her shoulders as she helps you out of your clothes. She is quick-fingered and teasing at first, pressing one palm over your mouth with a quiet laugh whenever the floorboards creak above Marlow's storeroom, then sinking back into the wool blanket with her heels hooked tight around your waist.
+*elseif (cm_v = 2)
+  She draws you down onto the edge of the narrow bed and climbs into your lap in her linen shift, bracing both hands on your shoulders. Every slow roll of her hips is deliberate and sharp, her breath catching hot against your throat until you flip her onto her back and keep her quiet with your mouth.
+*else
+  Neither of you bothers with the stool or the lamp. Clara kisses you hard against the eaves post, tugging at your shirt until you lift her onto the low mattress, where she wraps her legs around you and holds on fiercely until both of you are breathless and tangled in the sheets.
+*gosub_scene economy record_visit_log "cm_visit_log" "sex"
+*goto cm_tryst_after
+
+*label cm_tryst_after
+*set scenery_subplace "timbermouth_clara_loft"
+*temp cm_rating 0
+*if (not(rp_active_scene = "none"))
+  *set cm_rating rp_encounter_rating
+*if (cm_rating < 0)
+  *set cm_rating 0
+*if (cm_rating > 20)
+  *set cm_rating 20
+*temp cm_boon_min 1440
+*set cm_boon_label "24 Hours"
+*if (cm_rating > 5)
+  *set cm_boon_min (1440 + ((cm_rating - 5) * 96))
+  *if (cm_rating >= 18)
+    *set cm_boon_label "48 Hours"
+  *elseif (cm_rating >= 15)
+    *set cm_boon_label "40 Hours"
+  *elseif (cm_rating >= 10)
+    *set cm_boon_label "32 Hours"
+  *else
+    *set cm_boon_label "28 Hours"
+*set unique_buff_input_name "Clara's Company"
+*set unique_buff_input_desc "+1 INT (An Evening Above the Store)"
+*set unique_buff_input_stat "int"
+*set unique_buff_input_bonus 1
+*set unique_buff_input_minutes cm_boon_min
+*gosub_scene economy apply_unique_buff
+
+[b][❤️ Clara's Company: +1 INT for ${cm_boon_label}][/b]
+
+Clara straightens her shift and presses a quick kiss to your cheek by the door. "Mind the bottom step, ${name}. Come back when the shutters are up."
+*set ambience_intimacy false
+*set rp_active_scene "none"
+*set rp_escalated false
+*set scenery_subplace ""
+*page_break Head back down the side stair to the square…
+*goto_scene timbermouth/timbermouth timbermouth
+
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment LEVEL-UP COUNTER & DEV RESET
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*comment replay-ok: refresh_quests_finished resets quests_finished to 0 before calling each counter.
+*label count_finished_timbermouth_letter
+*if (tm_ll_success)
+  *set quests_finished + 1
+*return
+
+*label dev_reset_timbermouth_letter
+*set met_tm_loran false
+*set met_tm_callum false
+*set met_tm_clara false
+*set tm_ll_stage 0
+*set tm_ll_finished false
+*set tm_ll_success false
+*set tm_ll_ending "none"
+*set tm_ll_first "none"
+*set tm_ll_has_loran_fake false
+*set tm_ll_has_callum_fake false
+*set tm_ll_read_letter false
+*set tm_ll_honest_loran false
+*set tm_ll_honest_callum false
+*set tm_ll_loran_persuade_tried false
+*set tm_ll_callum_persuade_tried false
+*set tm_ll_extorted_loran false
+*set tm_ll_extorted_callum false
+*set tm_ll_winner "none"
+*set tm_ll_bluff_failed false
+*set tm_ll_told_truth false
+*set tm_ll_exposed_both false
+*set tm_ll_reward_claimed false
+*set tm_claw_foreshadowed false
+*set cm_romance false
+*set cm_home false
+*set cm_away_reason ""
+*set cm_first_visit_done false
+*set cm_week 0
+*set cm_mood_week 0
+*set cm_in_mood false
+*set cm_visits 0
+*set cm_visit_page 0
+*set cm_trysts 0
+*set cm_tryst_week 0
+*set cm_meal_day 0
+*set cm_rp_talk_day 0
+*set cm_rp_menu 0
+*set cm_rp_page 0
+*set cm_visit_log ""
+*set cm_boon_label ""
+*return

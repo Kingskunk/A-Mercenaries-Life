@@ -33,9 +33,12 @@
 *if (not(timbermouth_seen))
   *set tm_first_hub true
 *set current_district "timbermouth"
+*set scenery_subplace ""
 *set timbermouth_seen true
 *gosub_scene calendar update_hub_condition
 *gosub tm_hours
+*if (cm_romance)
+  *gosub_scene timbermouth/lovely_letter cm_where
 *temp tm_night false
 *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
   *set tm_night true
@@ -84,6 +87,12 @@
   *if (not(tm_ok_store))
     # [b]The General Store[/b]: ${tm_why}.
       *goto tm_closed_store
+  *if ((cm_romance) and (cm_home))
+    # [b]Clara's Side Stair[/b]: climb up to Clara Marlow's loft behind the store. [~5 min]
+      *goto_scene timbermouth/lovely_letter cm_door
+  *if ((cm_romance) and (not(cm_home)))
+    # [b]Clara's Side Stair[/b] (${cm_away_reason}).
+      *goto_scene timbermouth/lovely_letter cm_shut
   *if (tm_ok_works)
     # [b]The Woodworkers' Workshops[/b]: the lane of open-fronted shops. [~5 min]
       *goto_scene timbermouth/workshops tm_works

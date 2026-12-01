@@ -410,6 +410,7 @@ function compile(){
   verifyFileName("timbermouth/workshops.txt");
   verifyFileName("timbermouth/factors_hall.txt");
   verifyFileName("timbermouth/split_pine_inn.txt");
+  verifyFileName("timbermouth/lovely_letter.txt");
   verifyFileName("timbermouth/barleycross/barleycross.txt");
   verifyFileName("timbermouth/barleycross/green.txt");
   verifyFileName("timbermouth/barleycross/lane.txt");

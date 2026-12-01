@@ -1,0 +1,56 @@
+{
+  "note": "Clara's Loft repeatable evening visit: first visit -> weekly written tryst -> cm_visit_log recorded -> 24h Clara's Company (+1 INT) -> return to square.",
+  "scene": "timbermouth/lovely_letter",
+  "label": "cm_door",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Night",
+  "day": "Tideday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "timbermouth",
+    "wx_zone": "reach",
+    "ow_pos": "tm",
+    "campaign_day": 8,
+    "timbermouth_seen": true,
+    "met_tm_clara": true,
+    "tm_ll_stage": 5,
+    "tm_ll_finished": true,
+    "tm_ll_success": true,
+    "tm_ll_ending": "won_clara",
+    "cm_romance": true
+  },
+  "steps": [
+    { "pick": "Pull her close on the bed in the eaves" },
+    { "pick": "Head back down the side stair to the square" }
+  ],
+  "watch": [
+    "cm_first_visit_done",
+    "cm_visits",
+    "cm_in_mood",
+    "cm_trysts",
+    "cm_tryst_week",
+    "cm_visit_log",
+    "tm_claw_foreshadowed",
+    "ambience_intimacy"
+  ],
+  "expect": {
+    "text": [
+      "Clara's Company: +1 INT for 24 Hours"
+    ],
+    "vars": {
+      "cm_first_visit_done": true,
+      "cm_visits": 1,
+      "cm_in_mood": true,
+      "cm_trysts": 1,
+      "cm_tryst_week": 2,
+      "cm_visit_log": "9:sex",
+      "tm_claw_foreshadowed": true,
+      "ambience_intimacy": false
+    },
+    "status": "exit"
+  }
+}

@@ -62,7 +62,7 @@
         }
         return out;
       },
-      see: ["valen_reach", "gilded_scales", "ressa", "edda_roan", "marlow", "letters_of_credit", "scales_head_house", "wagon_yard", "longshade"]
+      see: ["valen_reach", "gilded_scales", "ressa", "edda_roan", "marlow", "clara_marlow", "loran", "callum_mercer", "letters_of_credit", "scales_head_house", "wagon_yard", "longshade"]
     },
 
     {
@@ -122,7 +122,7 @@
         }
         return out;
       },
-      see: ["timbermouth", "oswin"]
+      see: ["timbermouth", "oswin", "callum_mercer"]
     },
 
     {
@@ -141,7 +141,7 @@
         }
         return out;
       },
-      see: ["timbermouth"]
+      see: ["timbermouth", "loran"]
     },
 
     {
@@ -460,7 +460,79 @@
       body: [
         "A lean, slightly stooped human man in his early forties with straight mousy-brown hair parted on the side, an alert calculating gaze, and a shaved carpenter's pencil tucked behind each ear. In rolled-up shirtsleeves and a canvas apron with ink-stained fingers, he weighs everything on a hanging scale and finishes a reading before he looks up. He sells by the pound, the yard or the pint."
       ],
-      see: ["timbermouth"]
+      see: ["timbermouth", "clara_marlow"]
+    },
+
+    {
+      id: "clara_marlow", category: "people", title: "Clara Marlow",
+      sub: "Marlow's sister at the general store",
+      role: "Shop hand, Marlow's General Store (Timbermouth)",
+      link: ["Clara Marlow", "Clara"],
+      tags: ["Timbermouth"], aliases: ["Clara", "Marlow's sister", "general store"],
+      unlock: "met_tm_clara",
+      body: function (s) {
+        var out = [
+          "Marlow's younger sister, a bright-eyed, practical human woman in her early twenties who sorts stock, weighs parcels, and minds the back shelves at [[timbermouth|Marlow's General Store]]. Chestnut hair pinned up with a wooden peg and ink smudges on her thumb, she sees through town gossip far quicker than most people give her credit for."
+        ];
+        if (s.tm_ll_ending === "loran_wins" || s.tm_ll_ending === "loran_honest") {
+          out.push("After a tangle of letters between two local suitors, she chose [[loran|Loran]]'s quiet company over [[callum_mercer|Callum Mercer]]'s verses.");
+        } else if (s.tm_ll_ending === "callum_wins" || s.tm_ll_ending === "callum_honest") {
+          out.push("After a tangle of letters between two local suitors, she chose [[callum_mercer|Callum Mercer]] over [[loran|Loran]].");
+        } else if (s.tm_ll_ending === "exposed_both") {
+          out.push("When you laid both forged letters on the counter, she laughed both suitors out of her mind and sent you off with road provisions for shooting straight.");
+        } else if (s.tm_ll_ending === "won_clara") {
+          out.push("After you cut through both suitors' clumsy schemes, she invited you up the side stair behind Marlow's General Store after dark once the front shutters are barred.");
+        } else if (s.tm_ll_ending === "bluff_failed") {
+          out.push("She spotted the forged hand on sight and sent you packing from the counter, wanting no part of either suitor's schemes.");
+        }
+        if (truthy(s.tm_claw_foreshadowed)) {
+          out.push("She quietly mentioned that someone slipped Marlow's back storeroom latch and took only an old gilded three-taloned claw bartered in by a Longshade trapper—a heavy relic with worn symbols on its palm.");
+        }
+        return out;
+      },
+      see: ["timbermouth", "marlow", "loran", "callum_mercer"]
+    },
+
+    {
+      id: "loran", category: "people", title: "Loran",
+      sub: "Bowyer's journeyman in Workshops' Lane",
+      role: "Bowyer's hand, Workshops' Lane (Timbermouth)",
+      link: ["Loran"],
+      tags: ["Timbermouth"], aliases: ["Loran", "bowyer", "bowyer's hand", "elf"],
+      unlock: "met_tm_loran",
+      body: function (s) {
+        var out = [
+          "A lean elf journeyman in his late twenties working the bowyer's tillering bench down [[timbermouth|Timbermouth]]'s Workshops' Lane, with pale blond hair tied back in waxed hemp cord, a leather shooting bracer, and ash shavings dusted across his sleeves."
+        ];
+        if (s.tm_ll_ending === "loran_wins" || s.tm_ll_ending === "loran_honest") {
+          out.push("After winning [[clara_marlow|Clara Marlow]]'s favour over [[callum_mercer|Callum Mercer]], he repaid your help with fire arrows and a sharp pointer on draw and stance.");
+        } else if (truthy(s.tm_ll_finished)) {
+          out.push("His scheme to edge [[callum_mercer|Callum Mercer]] out of [[clara_marlow|Clara Marlow]]'s favour backfired, leaving him scowling quietly over his ash staves.");
+        }
+        return out;
+      },
+      see: ["timbermouth", "edda_roan", "clara_marlow", "callum_mercer"]
+    },
+
+    {
+      id: "callum_mercer", category: "people", title: "Callum Mercer",
+      sub: "Wagoner's son and singer at the Split Pine",
+      role: "Regular & lute-player, The Split Pine (Timbermouth)",
+      link: ["Callum Mercer", "Callum"],
+      tags: ["Timbermouth"], aliases: ["Callum", "Mercer", "singer", "lute"],
+      unlock: "met_tm_callum",
+      body: function (s) {
+        var out = [
+          "A charming, slightly vain young human man in his mid-twenties who lingers near the hearth of [[timbermouth|The Split Pine]] with a scratched maple lute propped against the bench, wavy dark hair, and an easy grin."
+        ];
+        if (s.tm_ll_ending === "callum_wins" || s.tm_ll_ending === "callum_honest") {
+          out.push("After winning [[clara_marlow|Clara Marlow]]'s favour over [[loran|Loran]], he paid you out, bought a round, and sang your name loudly to the wagon crews.");
+        } else if (truthy(s.tm_ll_finished)) {
+          out.push("His scheme against [[loran|Loran]] for [[clara_marlow|Clara Marlow]]'s attention fell flat, leaving him plucking sour chords by the hearth.");
+        }
+        return out;
+      },
+      see: ["timbermouth", "ressa", "clara_marlow", "loran"]
     }
 
   ]);

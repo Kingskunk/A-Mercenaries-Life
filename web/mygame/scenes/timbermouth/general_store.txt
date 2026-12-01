@@ -56,6 +56,8 @@ A deep shop with a plank floor stands beside the Market's yard gate, under a boa
 *else
   Marlow is behind the counter, lifting a sack onto the scale and watching the beam settle.
 
+@{(met_tm_clara) Clara Marlow|A bright-eyed young woman with chestnut hair pinned up by a wooden peg} works beside the back shelves, tying hemp twine around waxed parcels and checking chalked weights.
+
 *comment Open-world free time: the sidebar's Wait and Rest work on this page (web/mygame/pagegate.js).
 *set wait_ok_page page_id
 *choice
@@ -64,6 +66,18 @@ A deep shop with a plank floor stands beside the Market's yard gate, under a boa
   *if (tm_store_has_sale)
     # Put something on the counter to sell.
       *goto tm_store_sell
+  *if (tm_ll_stage = 1)
+    # Speak with @{(met_tm_clara) Clara Marlow|the young woman by the shelves} about the letter@{(tm_ll_has_loran_fake and tm_ll_has_callum_fake) s|}.
+      *set shop_open ""
+      *goto_scene timbermouth/lovely_letter tm_ll_clara_deliver
+  *elseif ((tm_ll_stage = 0) and (not(met_tm_clara)))
+    # Say hello to the young woman sorting the shelves.
+      *set shop_open ""
+      *goto_scene timbermouth/lovely_letter tm_ll_clara_talk
+  *elseif ((tm_ll_finished) and (not(tm_claw_foreshadowed)))
+    # Check in with Clara Marlow beside the shelves.
+      *set shop_open ""
+      *goto_scene timbermouth/lovely_letter tm_ll_clara_after
   # Step back out onto the square.
     *set shop_open ""
     *goto_scene timbermouth/timbermouth timbermouth

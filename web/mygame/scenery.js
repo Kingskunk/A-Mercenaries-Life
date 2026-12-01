@@ -42,6 +42,7 @@
     mossy_road: "western_vale_road",
     maple_turn: "western_vale_road",
     marlcross: "village_green",
+    timbermouth_clara_loft: "town_warehouse_loft", // stand-in loft view until dedicated Clara's Loft art exists
     barleycross: "village_green",
     oxworth: "village_green",
     esthorpe: "esthorpe",               // Esthorpe tile and district: its own green (Wallpaper/Esthorpe_Day.png, _Night.png)
@@ -138,6 +139,7 @@
     "port_valen/brinewick/tide_house": "brinewick_tide_house",
     "alderford/factors_hall": "shared_factors_hall",
     "timbermouth/factors_hall": "shared_factors_hall",
+    "timbermouth/lovely_letter": "timbermouth",
     "alderford/redvein/gather_house": "generic_village_gathering_hall",
     "port_valen/marlcross/cross_hall": "generic_village_gathering_hall",
     "port_valen/marlcross/no_early_bird": "marlcross",
@@ -352,6 +354,7 @@
     function (s) { return counterShop(s) && s.shop_open !== "trapper" && s.shop_open !== "halda" ? "generic_trade_shop_open" : undefined; }, // unobstructed shop counters; Halda has a scoped forge rule above and the forest trapper stays outdoors
     function (s) { return s.sceneName === "port_valen/port_valen_middle_ward" && s.scenery_subplace === "middle_ward_inn_room" ? "generic_town_inn_room" : undefined; }, // Wagoner's Rest guest room and Kess's rented chamber
     function (s) { return s.sceneName === "timbermouth/split_pine_inn" && s.scenery_subplace === "town_inn_room" ? "generic_town_inn_room" : undefined; }, // Split Pine guest room
+    function (s) { return s.sceneName === "timbermouth/lovely_letter" && s.scenery_subplace === "timbermouth_clara_loft" ? "timbermouth_clara_loft" : undefined; }, // Clara Marlow's loft above Marlow's General Store
     function (s) { return s.sceneName === "Langston/pickled_hen" && s.scenery_subplace === "pickled_hen_room" ? "generic_town_inn_room" : undefined; }, // Pickled Hen guest room
     function (s) { return s.sceneName === "hartwell/hartwell/golden_press" && s.scenery_subplace === "golden_press_room" ? "generic_town_inn_room" : undefined; }, // Golden Press guest room
     function (s) { return s.sceneName === "hartwell/hartwell/golden_press" && s.scenery_subplace === "ht_gp_yard" ? "generic_town_stable" : undefined; }, // Golden Press stable yard

@@ -1,0 +1,61 @@
+{
+  "note": "Beat 2: hold both fakes -> expose both -> win Clara (cm_romance, tm_claw_foreshadowed, Heroic Inspiration, 10 copper, trail_rations).",
+  "scene": "timbermouth/lovely_letter",
+  "label": "tm_ll_clara_deliver",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Tideday",
+  "rand": "high",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "timbermouth",
+    "wx_zone": "reach",
+    "ow_pos": "tm",
+    "campaign_day": 5,
+    "settlement_event_last_day": 5,
+    "timbermouth_seen": true,
+    "tm_store_seen": true,
+    "met_tm_loran": true,
+    "met_tm_callum": true,
+    "tm_ll_stage": 1,
+    "tm_ll_first": "loran",
+    "tm_ll_has_loran_fake": true,
+    "tm_ll_has_callum_fake": true,
+    "cha": 16
+  },
+  "steps": [
+    { "pick": "Lay BOTH forged letters side by side" },
+    { "pick": "Forget both of them. Meet me after your brother bars the shutters" }
+  ],
+  "watch": [
+    "met_tm_clara",
+    "tm_ll_stage",
+    "tm_ll_finished",
+    "tm_ll_success",
+    "tm_ll_ending",
+    "cm_romance",
+    "tm_claw_foreshadowed",
+    "copper",
+    "has_trail_rations"
+  ],
+  "expect": {
+    "text": [
+      "10 Copper Bits",
+      "1 Trail Rations"
+    ],
+    "vars": {
+      "met_tm_clara": true,
+      "tm_ll_stage": 5,
+      "tm_ll_finished": true,
+      "tm_ll_success": true,
+      "tm_ll_ending": "won_clara",
+      "cm_romance": true,
+      "tm_claw_foreshadowed": true,
+      "has_trail_rations": true
+    },
+    "status": "exit"
+  }
+}

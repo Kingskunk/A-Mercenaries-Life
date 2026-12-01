@@ -1,0 +1,48 @@
+{
+  "note": "Beat 2 losing ending: bluff Clara with Loran's fake (fail) -> bluff_failed (tm_ll_success = false, no reward).",
+  "scene": "timbermouth/lovely_letter",
+  "label": "tm_ll_clara_deliver",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Tideday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "timbermouth",
+    "wx_zone": "reach",
+    "ow_pos": "tm",
+    "campaign_day": 5,
+    "settlement_event_last_day": 5,
+    "timbermouth_seen": true,
+    "tm_store_seen": true,
+    "met_tm_loran": true,
+    "tm_ll_stage": 1,
+    "tm_ll_first": "loran",
+    "tm_ll_has_loran_fake": true
+  },
+  "steps": [
+    { "pick": "Hand over Loran's fake letter and claim Callum Mercer asked you to deliver it" }
+  ],
+  "watch": [
+    "tm_ll_stage",
+    "tm_ll_finished",
+    "tm_ll_success",
+    "tm_ll_bluff_failed",
+    "tm_ll_ending",
+    "tm_ll_reward_claimed"
+  ],
+  "expect": {
+    "vars": {
+      "tm_ll_stage": 5,
+      "tm_ll_finished": true,
+      "tm_ll_success": false,
+      "tm_ll_bluff_failed": true,
+      "tm_ll_ending": "bluff_failed",
+      "tm_ll_reward_claimed": false
+    },
+    "status": "exit"
+  }
+}
