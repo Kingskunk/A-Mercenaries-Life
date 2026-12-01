@@ -908,7 +908,7 @@
       );
     }
     if (npcKnowledge) {
-      lines.push("", "WHAT " + C.toUpperCase() + " KNOWS ABOUT " + PU + ", AND ABOUT HER OWN LIFE:", npcKnowledge);
+      lines.push("", "HER OWN LIFE & HOW SHE FIRST MET " + PU + ":", npcKnowledge);
     }
     lines.push(
       "",

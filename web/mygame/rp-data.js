@@ -24,6 +24,29 @@
   var root = typeof window !== "undefined" ? window : globalThis;
   function truthy(v) { return v === true || v === "true"; }
 
+  function formatHowLongAgo(currentDay, pastDay) {
+    var today = Number(currentDay) || 0;
+    var done = Number(pastDay) || 0;
+    if (!done) return "";
+    var ago = today - done;
+    if (ago <= 0) return " (earlier today)";
+    if (ago === 1) return " (yesterday)";
+    if (ago < 14) return " (" + ago + " days ago)";
+    if (ago < 60) return " (about " + Math.round(ago / 7) + " weeks ago)";
+    return " (some months ago)";
+  }
+
+  function formatHowLongAgo(currentDay, pastDay) {
+    var today = Number(currentDay) || 0, done = Number(pastDay) || 0;
+    if (!done) return "";
+    var ago = today - done;
+    if (ago <= 0) return " (earlier today)";
+    if (ago === 1) return " (yesterday)";
+    if (ago < 14) return " (" + ago + " days ago)";
+    if (ago < 60) return " (about " + Math.round(ago / 7) + " weeks ago)";
+    return " (some months ago)";
+  }
+
   function formatNonRpVisitLog(logStr, currentDay, placePhrase) {
     var raw = String(logStr || "").trim();
     if (!raw) return "";
@@ -370,8 +393,7 @@
       // comes from a flag the quest sets where it happens; nothing here is guessed. The flags are in startup_parts/59_palmcote_press.txt.
       npcKnowledge: function (s) {
         var f = [];
-        var today = Number(s.campaign_day) || 0, done = Number(s.pc_sw_done_day) || 0, ago = today - done;
-        var when = !done ? "" : (ago <= 0 ? " (earlier today)" : ago === 1 ? " (yesterday)" : ago < 14 ? " (" + ago + " days ago)" : ago < 60 ? " (about " + Math.round(ago / 7) + " weeks ago)" : " (some months ago)");
+        var when = formatHowLongAgo(s.campaign_day, s.pc_sw_done_day);
         var e = s.pc_sw_ending, hallWay = s.pc_sw_hall_way, purse = s.pc_sw_purse;
         var patrolAlive = !truthy(s.pc_sw_blood_in_lane); // Kelm's two estate hands, who chased her (not the Viscountess's patrol)
         var N = s.name || "the player";
@@ -490,9 +512,10 @@
       },
       npcKnowledge: function (s) {
         var p = s.name || "the player";
+        var veraWhen = formatHowLongAgo(s.campaign_day, s.ox_hh_done_day);
         var lines = [
           "Vera married Daven Marsh, a loud, heavy-set cattle buyer and tax collector out of Hartwell, for his stone house and coin, not for love.",
-          "How Vera and " + p + " met during Horn & Hide in Oxworth:"
+          "How Vera and " + p + " first met during Horn & Hide in Oxworth" + veraWhen + ":"
         ];
         lines.push("- Daven dragged her out to Oxworth to punish her for smiling at someone in Hartwell, then left her upstairs alone at The Yoke & Horn every night while he drank and threw bone dice downstairs.");
         lines.push("- After a burrowing beast in the south sinkholes killed Daven's breeding bull and left his locked leather saddlebag in the pit, Daven hired " + p + " at The Yoke & Horn for six silver marks to kill the beast and bring back the bag unopened.");
@@ -519,14 +542,15 @@
           lines.push("- That night while Daven threw dice downstairs, " + p + " knocked on her door and they had reckless, heated sex in Daven's own bed." + exitNote);
         }
         if (truthy(s.ox_hh_finished)) {
+          var veraWhen = formatHowLongAgo(s.campaign_day, s.ox_hh_done_day);
           if (truthy(s.ox_hh_daven_dead)) {
-            lines.push("- Outcome: Daven died fighting " + p + " in the muddy cart yard behind The Yoke & Horn with his two hired drovers. Vera stepped out onto the sill without a flicker of grief, slipped his gold signet ring off his finger, inherited his Hartwell stone house and cattle-buying accounts, and now rides out to Oxworth alone on market days as Widow Marsh.");
+            lines.push("- How that Oxworth affair ended" + veraWhen + ": Daven died fighting " + p + " in the muddy cart yard behind The Yoke & Horn with his two hired drovers. Vera stepped out onto the sill without a flicker of grief, slipped his gold signet ring off his finger, inherited his Hartwell stone house and cattle-buying accounts, and now rides out to Oxworth alone on market days as Widow Marsh.");
           } else if (s.ox_hh_ending === "exposed_to_bram") {
-            lines.push("- Outcome: " + p + " handed Daven's crooked tax books to Bram Tallow. Four Oxworth cattlemen marched Daven out of The Yoke & Horn bound in hemp rope for the Hartwell road patrol while Vera watched from the porch without raising her voice and gave " + p + " a slow, appreciative nod. Daven sits in a Hartwell lockup waiting on the Viscountess's judge, so Vera rides out alone on market days to settle the hide and cattle accounts.");
+            lines.push("- How that Oxworth affair ended" + veraWhen + ": " + p + " handed Daven's crooked tax books to Bram Tallow. Four Oxworth cattlemen marched Daven out of The Yoke & Horn bound in hemp rope for the Hartwell road patrol while Vera watched from the porch without raising her voice and gave " + p + " a slow, appreciative nod. Daven sits in a Hartwell lockup waiting on the Viscountess's judge, so Vera rides out alone on market days to settle the hide and cattle accounts.");
           } else if (s.ox_hh_ending === "extorted") {
-            lines.push("- Outcome: " + p + " cornered Daven in the cart yard with his crooked tax books and bled him for heavy silver to buy his silence. Daven is too rattled to show his face in Oxworth now, so he sends Vera out alone on market days to handle the buying.");
+            lines.push("- How that Oxworth affair ended" + veraWhen + ": " + p + " cornered Daven in the cart yard with his crooked tax books and bled him for heavy silver to buy his silence. Daven is too rattled to show his face in Oxworth now, so he sends Vera out alone on market days to handle the buying.");
           } else {
-            lines.push("- Outcome: " + p + " handed back the bag cleanly for Daven's six silver marks. Daven still rides out to Oxworth on market days and sits downstairs drinking and throwing dice at The Yoke & Horn, completely oblivious while Vera invites " + p + " upstairs.");
+            lines.push("- How that Oxworth affair ended" + veraWhen + ": " + p + " handed back the bag cleanly for Daven's six silver marks. Daven still rides out to Oxworth on market days and sits downstairs drinking and throwing dice at The Yoke & Horn, completely oblivious while Vera invites " + p + " upstairs.");
           }
           if (truthy(s.ox_hh_daven_dead) || s.ox_hh_ending === "exposed_to_bram") {
             lines.push("- Standing invitation: Vera explicitly invited " + p + " to come knock whenever they like, either at her blue-shuttered townhouse on Stonehouse Lane in Hartwell (any time, since she has the house to herself) or upstairs at The Yoke & Horn in Oxworth on Marketday evenings.");
@@ -608,9 +632,10 @@
           "Ilyra runs The Red Lantern in Redvein, an iron mining village in the southern Coldspine foothills above Alderford."
         ];
         if (s.rv_od_ending === "soren_dead") {
+          var ilyraWhen = formatHowLongAgo(s.campaign_day, s.rv_od_done_day);
           lines.push(
             "Ten years ago she smuggled untaxed highland silver out of Baron Karr's mountain passes with her husband Haldor and partner Soren until Soren sold them out to Karr's riders, costing Haldor his life and Ilyra her left eye.",
-            "How Ilyra and " + p + " came to trust each other:",
+            "How Ilyra and " + p + " came to trust each other" + ilyraWhen + ":",
             "- " + p + " cleared the undead miners out of Redvein's Old South Tunnel and exposed Overseer Berek's six-year cover-up of Malkin's five-man crew to Mara Venn, earning a 1-copper room rate and kitchen access at The Red Lantern.",
             "- When Soren's scout spotted Ilyra at The Red Lantern, " + p + " climbed up to the roofless Stone Lookout on the Coldspine ridge beside her, watched her blind left flank, killed Soren and his crew, and split Haldor's buried iron box of highland silver evenly."
           );
@@ -683,10 +708,11 @@
       },
       npcKnowledge: function (s) {
         var p = s.name || "the player";
+        var hannaWhen = formatHowLongAgo(s.campaign_day, s.mc_eb_done_day);
         var lines = [
           "Hanna Croft works the floor and kitchen at The Wayfarer's Rest in Marlcross under innkeeper Tamsin Pike, and lives with her seventy-year-old human grandmother Old Bess in a cottage south of the ox pasture.",
           "Her father was a passing half-elf or elven river trader who moved on before she knew him; Old Bess raised her on their small rye strip.",
-          "How Hanna and " + p + " came to know each other in Marlcross:"
+          "How Hanna and " + p + " first met in Marlcross" + hannaWhen + ":"
         ];
         lines.push("- They met by the hearth at The Wayfarer's Rest while she stacked supper bowls; she joked about road carters drinking the rye ale dry and mentioned walking south past the threshing yard at dusk.");
         if (truthy(s.mc_eb_brawled_carters)) {
@@ -759,21 +785,27 @@
       ],
       npcKnowledge: function (s) {
         var p = s.name || "the player";
+        var claraWhen = formatHowLongAgo(s.campaign_day, s.tm_ll_done_day);
         var lines = [
           "Clara Marlow works beside her older brother Marlow at Marlow's General Store in Timbermouth, weighing parcels and keeping the back shelves. Only she and Marlow run the shop (there is no shop boy or other clerk; Marlow minds the front counter and brass scale himself).",
-          "How Clara and " + p + " came together:"
+          "How Clara and " + p + " first met" + claraWhen + ":"
         ];
-        if (truthy(s.tm_ll_exposed_both)) {
-          lines.push("- Both Loran (the elf bowyer's hand in Workshops' Lane, forging a crude letter in Callum's name complaining about lamp oil on her sleeves) and Callum Mercer (the lute singer at The Split Pine, forging a sneering letter in Loran's name calling Timbermouth folk mud-boots) tried to pay " + p + " to smear each other.");
-          lines.push("- Instead of playing their game, " + p + " laid both forged letters side by side on Clara's shelf and told her the whole story. Clara laughed both suitors out of her mind, gave " + p + " ten copper bits and road rations for shooting straight, and invited " + p + " up the side stair behind the store after dark once Marlow bars the front shutters.");
-        } else if (truthy(s.tm_ll_told_truth)) {
-          lines.push("- " + p + " brought a forged letter straight to Clara's shelf and told her honestly which suitor wrote it to smear the other (rather than trying to pass off the lie). Clara appreciated the straight dealing and invited " + p + " up the side stair behind the store after dark once Marlow bars the front shutters.");
+        if (truthy(s.tm_ll_exposed_both) || (!truthy(s.tm_ll_told_truth) && !truthy(s.tm_ll_has_loran_fake) && !truthy(s.tm_ll_has_callum_fake))) {
+          lines.push("- Before any letters arrived, both Loran (the elf bowyer's hand in Workshops' Lane) and Callum Mercer (the lute singer at The Split Pine) had been drifting into the store three times a week to buy a single candle or wooden peg just to hover around her while she worked.");
+          lines.push("- Both men tried to pay " + p + " fifteen copper bits to deliver a forged insult in the other's name: Loran's note (in thick bowyer's wood-marking ink, signed as Callum) claimed he was tired of smelling lamp oil on her sleeves and preferred tavern company; Callum's note (in looped Split Pine slate ink with crossed-out words, signed as Loran) mocked Timbermouth folk as loud mud-boots and called Clara dull as sawdust.");
+          lines.push("- Instead of playing their game, " + p + " laid both forged slips side by side on the work counter beside her brass weights and told her the whole story. Clara checked the ink smudges, burst out laughing ('Two grown men sneaking letters behind a stranger's cloak like boys fighting over a wooden hoop!') while Marlow only frowned silently from his scale, and gave " + p + " ten copper bits and a twine-tied parcel of trail rations for shooting straight.");
+          lines.push("- When " + p + " asked to meet her after closing instead, she smiled and invited " + p + " up the side stair behind the store after dark once Marlow bars the front shutters.");
+        } else if (truthy(s.tm_ll_has_loran_fake)) {
+          lines.push("- " + p + " brought Loran's forged letter straight to the store and told her honestly that Loran wrote it in thick wood-marking ink to smear Callum Mercer (claiming Callum was tired of smelling lamp oil on her sleeves).");
+          lines.push("- Clara shook her head in disgust at Loran and was ready to walk out with Callum after closing, until " + p + " talked her into skipping both suitors and meeting " + p + " up the side stair behind the store after dark once Marlow bars the front shutters.");
         } else {
-          lines.push("- " + p + " cut through Loran and Callum Mercer's clumsy rivalry honestly at Clara's shelf, and she invited " + p + " up the side stair behind the store after dark once Marlow bars the front shutters.");
+          lines.push("- " + p + " brought Callum Mercer's forged letter straight to the store and told her honestly that Callum wrote it in looped Split Pine slate ink to smear Loran (mocking Timbermouth folk as loud mud-boots and calling her dull as sawdust).");
+          lines.push("- Clara rolled her eyes at Callum and was ready to walk out with Loran after closing, until " + p + " talked her into skipping both suitors and meeting " + p + " up the side stair behind the store after dark once Marlow bars the front shutters.");
         }
         if (truthy(s.tm_claw_foreshadowed)) {
-          lines.push("- Clara quietly told " + p + " about the empty velvet bracket above the ledger shelf: someone slipped their back storeroom latch recently and took only a heavy gilded three-taloned claw bartered by a Longshade trapper.");
+          lines.push("- Clara also quietly showed " + p + " the empty velvet-lined wooden bracket above the high ledger shelf: someone slipped their back storeroom latch two nights before and took only a heavy gilded three-taloned claw bartered by a Longshade trapper (leaving the coin tin and shelves untouched), and Marlow refuses to pay Factor's Hall guards to chase a curio into the woods.");
         }
+        lines.push("- What Clara does NOT know (unless " + p + " tells her): whether " + p + " shook down either suitor for coin beforehand, or what Loran and Callum said back at the bench or the Split Pine afterward.");
         var directClaraTryst = s.rp_active_scene === "clara_loft" && !truthy(s.rp_escalated);
         var priorClaraTrysts = Math.max(0, (Number(s.cm_trysts) || 0) - (directClaraTryst ? 1 : 0));
         if (priorClaraTrysts === 0 && (directClaraTryst || truthy(s.rp_escalated))) {

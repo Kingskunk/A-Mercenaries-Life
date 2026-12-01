@@ -711,7 +711,11 @@ Daven Marsh sits at his usual hearth bench in The Yoke & Horn, his two hired dro
 *set scenery_subplace "village_inn_hall"
 *set ox_hh_stage 5
 *set ox_hh_finished true
+*if (ox_hh_done_day = 0)
+  *set ox_hh_done_day campaign_day
 *set ox_hh_ending "paid_clean"
+*if (ox_hh_done_day = 0)
+  *set ox_hh_done_day campaign_day
 *if (not(ox_hh_reward_claimed))
   *set ox_hh_reward_claimed true
   *set ox_hh_success true
@@ -759,6 +763,8 @@ Marsh goes pale around the mouth. He stands abruptly, jerks his chin once at his
   *set ox_hh_stage 5
   *set ox_hh_finished true
   *set ox_hh_ending "extorted"
+  *if (ox_hh_done_day = 0)
+    *set ox_hh_done_day campaign_day
   *if (not(ox_hh_reward_claimed))
     *set ox_hh_reward_claimed true
     *set ox_hh_success true
@@ -850,6 +856,8 @@ Marsh goes pale around the mouth. He stands abruptly, jerks his chin once at his
     *set ox_hh_stage 5
     *set ox_hh_finished true
     *set ox_hh_ending "yard_blood"
+    *if (ox_hh_done_day = 0)
+      *set ox_hh_done_day campaign_day
     *if (not(ox_hh_reward_claimed))
       *set ox_hh_reward_claimed true
       *set ox_hh_success true
@@ -890,6 +898,10 @@ Marsh goes pale around the mouth. He stands abruptly, jerks his chin once at his
 *set ox_hall_seen true
 *set ox_hh_stage 5
 *set ox_hh_finished true
+*if (ox_hh_done_day = 0)
+  *set ox_hh_done_day campaign_day
+*if (ox_hh_done_day = 0)
+  *set ox_hh_done_day campaign_day
 *set ox_hh_bram_goodwill true
 *if (not(ox_hh_daven_dead))
   *set ox_hh_ending "exposed_to_bram"
