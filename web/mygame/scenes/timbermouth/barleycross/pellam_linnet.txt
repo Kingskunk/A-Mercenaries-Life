@@ -1,0 +1,404 @@
+*comment ====================================================================================
+*comment LINNET GOES MISSING (Pellam farm, Phase 6c, story beat 8, Merel's second trust gate; plan: Resources & Quest/quests/pellam_farm_phase6.md §7).
+*comment A week or more after The Clearing, Linnet sets off alone for the clearing where her father lies, by the road she heard her mother describe: up the lane to the
+*comment Crossfield Road, on to Timbermouth, and out to where the wagon tracks turn off into the Longshade.
+*comment   THE HOOK: pf_yard on a Morning, not winter, not severe weather, pf_clearing_done and campaign_day >= pf_clearing_day + 7, pf_linnet "none".
+*comment   THE SEARCH, three stretches of road (pf_ln_leg 0 to 3); on each the player picks an approach not yet used (one try each):
+*comment     Track her (Survival DC 12), Ask along the road (Persuasion DC 12), Think like her (Insight DC 12): 1 hour on a pass, 2 on a fail (pf_ln_hours);
+*comment     Ride ahead (has_horse, no roll): the stretch in half an hour, nothing on the clock.
+*comment   FINDING HER: pf_ln_hours 4 or less, at the forest edge on a stump. More, in a stream bed inside the trees with a twisted ankle and a venomous snake on the bank:
+*comment     ease it off with a long stick (Nature or Animal Handling DC 12; a fail is the fight with the snake striking first) or kill it (the fight). The player cannot die;
+*comment     losing (fled or rescued) is too late: Tam Garrow's son and two woodcutters reach her first.
+*comment   THE WALK HOME: Linnet asks what the player is to her mother and whether they will leave too; three answers, none wrong (ln_answers): pf_linnet "ok", pf_linnet_ok, +1 trust.
+*comment   TOO LATE (the fight lost, or the player tells Merel to raise the Lane instead): pf_linnet "late"; she sulks. On a later daytime visit (2+ days on) she asks for a lesson,
+*comment     riding the player's horse or using a sling (ln_lesson), and asks her question there: the same answers and the same gate.
+*comment Entered from pellam_farm.txt (pf_yard). Not in *scene_list: compile.js lists it.
+*comment ====================================================================================
+
+*comment This quest's own clock step: like the village walk but without the settlement event roll.
+*label ln_time
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*comment ── THE HOOK (from pf_yard, a morning a week or more after The Clearing) ──
+*label ln_hook
+*set scenery_subplace "pellam_farm"
+Merel is at the gate before you reach it, white to the lips, with her shawl on crooked.
+
+"Linnet," she says. "She's not here. She wasn't in her bed this morning, and her boots are gone, and the heel of the loaf." Her hands are shaking, and she grips the gate to stop them. "She's gone after him. She asked me every night since we came back, where it was, which way, how far. And I told her. I told her the whole road."
+
+"The Longshade," you say.
+
+"I've been up the lane and back. Nobody's seen her." She looks at you. "Please."
+*choice
+  # "I'll find her. Stay here, in case she comes back."
+    "I'll find her," you say. "Stay here, in case she turns round and comes home."
+
+    Merel nods hard and lets go of the gate.
+    *page_break Up the lane…
+    *goto ln_leg
+  # "Go and raise the Lane. More eyes will find her faster than mine."
+    *goto ln_refuse
+
+*comment ── THE SEARCH: one stretch of road per page ──
+*label ln_leg
+*set scenery_subplace "pellam_road"
+*if (pf_ln_leg = 0)
+  [b]◈ THE CROSSFIELD ROAD[/b]
+  *line_break
+  At the top of the lane the Crossfield Road runs off both ways between its hedges, rutted by the timber wagons. Timbermouth lies north, six miles, and past it the trees. A child with a loaf in her pocket could be a long way up it by now.
+*elseif (pf_ln_leg = 1)
+  The road runs on north between hedges and fields, then between the first stacks of seasoned timber outside Timbermouth. Carts pass you both ways, and none of them has a girl on it.
+*else
+  Past Timbermouth the road climbs, and the wagon tracks start turning off it into the trees one by one, each the same and each going somewhere different. The Longshade stands up dark along the whole of the skyline.
+*choice
+  *if (not(pf_ln_track))
+    # Look for her small boot prints in the soft verge.@{show_stat_hints  [Survival DC 12]|}
+      *goto ln_track
+  *if (not(pf_ln_ask))
+    # Ask everyone on the road whether they've seen a girl.@{show_stat_hints  [Persuasion DC 12]|}
+      *goto ln_ask
+  *if (not(pf_ln_think))
+    # Think about which way she'd go, if you were her.@{show_stat_hints  [Insight DC 12]|}
+      *goto ln_think
+  *if ((has_horse) and (pf_ln_leg = 0))
+    # Go back for ${horse_name} and ride ahead of her.
+      *goto ln_ride
+
+*label ln_track
+You walk the edge of the road bent low, watching the soft ground under the hedge where a child would walk to keep out of the ruts.
+*gosub_scene dice_engine roll_skill_check 12 "survival" "" "" "" "" ""
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_ln_track true
+  *set pf_ln_leg + 1
+  *if (check_success)
+    *set pf_ln_hours + 1
+  *else
+    *set pf_ln_hours + 2
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*gosub ln_leg_time
+*if (check_success)
+  There: a small boot print in the mud, then another, the right heel worn down on its outer edge. Every so often she has stepped off into the grass to let a cart by. You follow them at a run.
+*else
+  Every print in the verge is a carter's boot or a cow's hoof, and the mud is churned from one end of the stretch to the other. You lose time going back over the same ground and find nothing you can be sure of.
+*goto ln_next
+
+*label ln_ask
+You stop every cart and walker you meet, and every face at a gate.
+*gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_ln_ask true
+  *set pf_ln_leg + 1
+  *if (check_success)
+    *set pf_ln_hours + 1
+  *else
+    *set pf_ln_hours + 2
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*gosub ln_leg_time
+*if (check_success)
+  A carter with a load of poles reins in to hear you out. "Little lass with a bundle? Fair hair, cross face?" He jerks his thumb up the road. "Asked me was this the way to the big wood. I told her go home. She said thank you very much and kept walking."
+*else
+  People shake their heads, or shrug, or have seen a dozen children and couldn't say which. One woman sends you back the way you came, sure of herself, and wrong.
+*goto ln_next
+
+*label ln_think
+You stop in the road and make yourself think like a small girl with her father's road in her head.
+*gosub_scene dice_engine roll_skill_check 12 "insight" "" "" "" "" ""
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_ln_think true
+  *set pf_ln_leg + 1
+  *if (check_success)
+    *set pf_ln_hours + 1
+  *else
+    *set pf_ln_hours + 2
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*gosub ln_leg_time
+*if (check_success)
+  She'd go exactly the way her mother told it, every turning, because that is the way her father went and she means to do it right. You stop looking about and walk the road as Merel would have described it, and you make good time.
+*else
+  You guess she'd cut across the fields to save the long bend, the way you would. You lose most of an hour in the wet grass before you admit she'd have stuck to the road.
+*goto ln_next
+
+*label ln_ride
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_ln_ride true
+  *set pf_ln_leg + 1
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*set hours_to_pass 0
+*set minutes_to_pass 30
+*set time_advance_call_id ("ln_ride_" & pf_ln_leg)
+*gosub ln_time
+You run back down the lane for ${horse_name} and take the road at a canter, standing in the stirrups to see over the hedges. The whole stretch goes by under you in the time it would take to walk a mile of it. At the end of it you leave ${horse_obj} tied at a farm gate by the road and go on afoot, where you can read the ground and hear a child call.
+*goto ln_next
+
+*comment The time a stretch took on foot: an hour on a pass, two on a fail.
+*label ln_leg_time
+*set minutes_to_pass 0
+*if (check_success)
+  *set hours_to_pass 1
+*else
+  *set hours_to_pass 2
+*set time_advance_call_id ("ln_leg_" & pf_ln_leg)
+*gosub ln_time
+*return
+
+*label ln_next
+*if (pf_ln_leg < 3)
+  *page_break On up the road…
+  *goto ln_leg
+*page_break Into the trees…
+*if (pf_ln_hours <= 4)
+  *goto ln_found_quick
+*goto ln_found_late
+
+*comment ── FOUND QUICKLY: at the forest edge ──
+*label ln_found_quick
+*set scenery_subplace "longshade"
+[b]◈ THE EDGE OF THE LONGSHADE[/b]
+*line_break
+Where the last wagon track runs in under the trees, a girl sits on a stump with a bundle in her lap, looking at the forest. She doesn't look round until you are almost beside her. Her face is streaked and dirty.
+
+"I was going to go in," Linnet says. "I was going to. It's very dark."
+
+"It is," you say, and sit down on the stump next to hers. "It was dark when your mum and I went in, too. And there were two of us."
+
+She looks at the trees a while longer. Then she picks up her bundle and holds out her hand for yours.
+*page_break Walk her home…
+*goto ln_walk
+
+*comment ── FOUND LATE: in a stream bed inside the trees ──
+*label ln_found_late
+*set scenery_subplace "longshade"
+[b]◈ THE LONGSHADE[/b]
+*line_break
+You hear her before you see her: a thin, steady crying a little way in from the track. You find her at the bottom of a stream bed, sitting in the water with one foot twisted under her and her bundle floating away downstream. She has stopped crying to stare at the bank beside her, where a snake as long as your arm lies coiled on a warm stone, a pace from her hand.
+
+"Don't move, Linnet," you say quietly. "Not even a bit."
+
+"I'm not," she whispers. "I'm not moving."
+*choice
+  # Ease it away from her with a long stick.@{show_stat_hints  [Nature or Animal Handling DC 12]|}
+    *goto ln_snake_ease
+  # Get between her and the snake, and kill it.
+    *set combat_enemy_advantage false
+    You go down the bank in one long step, putting yourself between the girl and the stone.
+    *goto ln_snake_fight
+
+*label ln_snake_ease
+You cut a long hazel switch and come down the bank slowly, keeping your shadow off the stone, and slide the end of the stick under the coils to lift it away from her.
+*gosub_scene dice_engine roll_skill_check 12 "nature" "" "animal_handling" "" "" ""
+*if (check_success)
+  The snake flows along the stick, heavy and unhurried, and you swing it out over the far bank and let it slide off into the bracken. It goes without a backward look. Linnet lets her breath out in a sob.
+  *page_break Lift her out…
+  *goto ln_lift
+The snake doesn't like the stick. It bunches, and strikes along it at your hand.
+
+[b][⚠️ It struck first][/b]
+*set combat_enemy_advantage true
+*goto ln_snake_fight
+
+*label ln_snake_fight
+*set combat_is_nonlethal false
+*set combat_lib_1 "beast"
+*set combat_enemy_name_override "Venomous Snake"
+*set combat_enemy_epithet_override "the venomous snake"
+*set combat_enemy_hp_override 7
+*set combat_enemy_ac_override 12
+*set combat_enemy_atk_override 3
+*set combat_enemy_size_override "small"
+*set combat_enemy_strength_override 14
+*set combat_enemy_dmg_sides_override 4
+*set combat_enemy_dmg_type_override "piercing"
+*set combat_enemy_ability_1_override "venom"
+*set combat_player_can_die false
+*comment MORALE OFF, as at the Longshade's beasts: the endings below read the outcome.
+*set combat_no_morale true
+*set combat_open_sky false
+*gosub_scene combat fight_library
+*if ((combat_outcome = "fled") or (combat_outcome = "rescued"))
+  *goto ln_snake_lost
+The snake lies still across the stone. Linnet stares at it, and then at you, with her mouth open.
+*page_break Lift her out…
+*goto ln_lift
+
+*label ln_lift
+You lift her out of the water. Her ankle is swollen and purple but it bends when you try it, and she bites her lip and doesn't cry. You fish her bundle out of the stream: a heel of bread gone to paste, and a bunch of dried flowers tied with a bootlace.
+
+"They were for him," she says. "For on top."
+
+"Keep them," you say. "Your mum will bring you, one day. On a horse, maybe. Not on your own."
+
+She puts her arms round your neck, and you carry her up out of the stream bed and back toward the road.
+*page_break Carry her home…
+*goto ln_walk
+
+*label ln_snake_lost
+You give ground, and the snake follows you, and you are still backing away from it when two woodcutters and a young halfling come crashing down the bank: Tam Garrow's son, wide in the shoulder, with an axe in his hand. One swipe sends the snake into the bracken, and the halfling scoops Linnet out of the water like a lamb.
+
+"Merel raised the whole Lane," he says. "Half of Timbermouth's out." He looks at you over Linnet's head, and then starts back for the road with her on his hip. She doesn't look at you once.
+*page_break Follow them home…
+*goto ln_late
+
+*comment ── THE WALK HOME: Linnet's question ──
+*label ln_walk
+*set scenery_subplace "pellam_road"
+*set hours_to_pass 3
+*set minutes_to_pass 0
+*set time_advance_call_id "ln_walk"
+*gosub ln_time
+*if (pf_ln_ride)
+  You collect ${horse_name} from the gate where you left ${horse_obj}, lift Linnet into the saddle, and lead them both home at a walk. For the first few miles she only points at things from up there: a heron in a ditch, a cart, a dog asleep in a gateway.
+*elseif (pf_ln_hours <= 4)
+  You walk down the road hand in hand, and when her legs give out you carry her pickaback. For the first few miles she only points at things: a heron in a ditch, a cart, a dog asleep in a gateway.
+*else
+  You carry her home pickaback, her swollen foot bound up in a strip torn from her own hem. For the first few miles the only sound from her is a hiss when you jolt the ankle.
+
+*if (pf_ln_ride)
+  Somewhere past Timbermouth she leans down over the horse's neck and speaks up: "What are you? To my mum."
+*else
+  Somewhere past Timbermouth she speaks up, into your neck: "What are you? To my mum."
+
+"What do you mean?"
+
+"You're not my dad. You're not a hand, because hands get paid. You eat with us sometimes." She thinks. "Are you going to go away too? Into the wood, or somewhere? Dad went away."
+*goto ln_answers
+
+*label ln_walk_end
+*page_break Down the lane…
+*goto ln_home
+
+*comment The three answers to Linnet's question, none wrong; each sets the gate. The walk home and the later lesson both *goto this (a *gosub around a *choice
+*comment breaks on a page refresh); pf_ln_day, set only on the late path, says which way back.
+*label ln_answers
+*choice
+  # "Your mum's partner in the farm. And her friend, I hope. And yours."
+    *set pf_ln_answer "friend"
+    "I'm your mum's partner in the farm," you say. "We share the work and we share what it makes. And I'm her friend, I hope. And yours, if you'll have me."
+
+    She thinks about that for a good while. "Partners is like Garrows and their ox," she says. "Sharing."
+
+    "Something like that."
+
+    *if (pf_ln_day > 0)
+      "All right," she says, and swings her feet.
+    *elseif (pf_ln_ride)
+      "All right," she says, and pats the horse.
+    *else
+      "All right," she says, and puts her chin back on your shoulder.
+    *goto ln_answered
+  # "I don't know yet. But I'm not going anywhere."
+    *set pf_ln_answer "staying"
+    "Honestly? I don't know yet," you say. "It's new. But I'm not going anywhere."
+
+    "Not into the wood?"
+
+    "Not into the wood. Not without telling you where, and when I'll be back."
+
+    "All right," she says, very seriously, as if she were signing something.
+    *goto ln_answered
+  # "I can't promise I'll never go away. I can promise I'll always come back."
+    *set pf_ln_answer "back"
+    "I go away a lot," you say. "You know I do. I can't promise I'll never go. But I can promise I'll always come back."
+
+    "Dad said that."
+
+    *if (pf_ln_day > 0)
+      "I know." You let that sit a moment. "I'm saying it anyway. You can hold me to it."
+    *else
+      "I know." You walk a few steps. "I'm saying it anyway. You can hold me to it."
+
+    She is quiet for a long time. "I will, then," she says.
+    *goto ln_answered
+*label ln_answered
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_linnet "ok"
+  *set pf_linnet_ok true
+  *set pf_trust + 1
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if (pf_ln_day > 0)
+  *goto ln_lesson_end
+*goto ln_walk_end
+
+*label ln_home
+*set scenery_subplace "pellam_farm"
+Merel is at the gate. She sees the two of you at the top of the lane and comes up it at a run, and takes Linnet off your back and holds her so tightly that the girl complains.
+
+"Don't you ever," Merel says into her hair. "Don't you ever, ever." Then she is crying, and so is Linnet, and you stand in the lane and look at the hedge.
+
+When she can, Merel looks at you over her daughter's head, and holds your eyes a long moment, and nods.
+*page_break Back to the yard…
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard
+
+*comment ── TOO LATE: the Lane finds her (the player told Merel to raise it, or lost to the snake) ──
+*label ln_refuse
+"Go and raise the Lane," you say. "Tam Garrow, Wenna, everybody. More eyes will find her faster than mine, and somebody has to be here if she comes home."
+
+Merel stares at you for a moment. Then she picks up her skirts and runs.
+*set hours_to_pass 8
+*if (clock_hour < 10)
+  *set hours_to_pass (18 - clock_hour)
+*set minutes_to_pass 0
+*set time_advance_call_id "ln_refuse"
+*gosub ln_time
+
+The day goes by. You stand at the gate, and walk the field, and stand at the gate again. At dusk a lantern comes down the lane: Tam Garrow's son, with Linnet on his hip and Merel holding the lantern beside him. They found her on a stump at the edge of the Longshade, too frightened to go in.
+*page_break Open the gate…
+*goto ln_late
+
+*label ln_late
+*set scenery_subplace "pellam_farm"
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_linnet "late"
+  *set pf_ln_day campaign_day
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if ((not(time_period = "Dusk")) and (not(time_period = "Night")))
+  *set hours_to_pass 3
+  *set minutes_to_pass 0
+  *set time_advance_call_id "ln_late"
+  *gosub ln_time
+Merel carries Linnet into the house and shuts the door. Through the shutter you hear her scolding and crying at once, and Linnet's voice, sullen, saying she only wanted to see.
+
+When you pass the window, Linnet turns her face to the wall.
+*page_break Back to the yard…
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard
+
+*comment ── THE LESSON (from pf_yard, by day, 2+ days after a late finding; once): her question asked over a riding or sling lesson ──
+*label ln_lesson
+*set scenery_subplace "pellam_farm"
+*set hours_to_pass 2
+*set minutes_to_pass 0
+*set time_advance_call_id "ln_lesson"
+*gosub ln_time
+*if (has_horse)
+  Linnet is standing at the byre door, watching ${horse_name} over the half-door. She has been crying, or has been sulking, or both, and when she sees you she sets her jaw.
+
+  "Mum says I'm not to go near the horse without you," she says. "So you have to show me."
+
+  You show her. You lift her up into the saddle and lead ${horse_name} round and round the yard on a short rein while she grips the mane with both fists, and then, when her back loosens, round the field. By the second circuit she is sitting up. By the fourth she wants to go faster.
+*else
+  Linnet is in the yard, swinging a sling made from a bootlace and a scrap of leather, and sending pebbles everywhere except at the fence post she is aiming for. When she sees you she sets her jaw.
+
+  "Tam's boy made it," she says. "He says I hold it wrong. You show me."
+
+  You show her: the loop over the finger, the knot in the palm, one swing and let go at the top. Her first stone goes over the hedge. Her tenth hits the post, and she shrieks so loud the hens scatter.
+
+Afterwards she sits on the bench with her chin in her hands, looking at her boots. "What are you?" she asks. "To my mum. You're not my dad. Are you going to go away too, like he did?"
+*goto ln_answers
+
+*label ln_lesson_end
+
+Linnet slides off the bench and goes to tell her mother, at the top of her voice, what she can do now.
+*page_break Back to the yard…
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard

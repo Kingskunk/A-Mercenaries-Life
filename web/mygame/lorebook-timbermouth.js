@@ -226,7 +226,8 @@
         var age = linnetAge(s);
         return [
           "Merel and Aldis Pellam's daughter, a girl of " + (age <= 8 ? "about eight" : age) + " with her father's grey-blue eyes. She feeds the hens, hauls water from the yard well, and watches the lane from the bench by the door. She asks blunt questions and expects straight answers."
-        ];
+        ].concat(s.pf_linnet === "late" ? ["She set off alone for the Longshade to find her father's grave, and the Lane brought her home from its edge. She has not forgiven you for not being the one who found her."]
+          : truthy(s.pf_linnet_ok) ? ["She once set off alone for the Longshade to find her father's grave. She asked you straight out what you are to her mother, and whether you will go away too, and took your answer."] : []);
       },
       see: ["merel_pellam", "barleycross"]
     },

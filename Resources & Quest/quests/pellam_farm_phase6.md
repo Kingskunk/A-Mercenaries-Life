@@ -1,6 +1,6 @@
 # Pellam farm, Phase 6: story quests and Merel's trust gates
 
-Status: **approved 2026-12-02 with every pick in §12 as written. 6a and 6b built 2026-12-02 (The Hedge and the Byre, The Taxman, The Clearing); 6c (Linnet Goes Missing, The Hard Winter) next.** Parent: `Resources & Quest/FARM_PLAN.md` §7a, §10, §10a, §11, §13 (Phase 6). Builds on Phases 1 to 5 (`quests/pellam_farm_deal.md`, `pellam_farm_phase2.md` to `phase5.md`, `pellam_boundary_stone.md`, `pellam_farm_stabling.md`). Numbers marked *(proposal)* are first guesses to tune. My picks for the open questions are in §12.
+Status: **approved 2026-12-02 with every pick in §12 as written. 6a and 6b built 2026-12-02 (The Hedge and the Byre, The Taxman, The Clearing); 6c Linnet Goes Missing built 2026-12-02; The Hard Winter next.** Parent: `Resources & Quest/FARM_PLAN.md` §7a, §10, §10a, §11, §13 (Phase 6). Builds on Phases 1 to 5 (`quests/pellam_farm_deal.md`, `pellam_farm_phase2.md` to `phase5.md`, `pellam_boundary_stone.md`, `pellam_farm_stabling.md`). Numbers marked *(proposal)* are first guesses to tune. My picks for the open questions are in §12.
 
 ## 1. What Phase 6 adds
 
@@ -145,6 +145,13 @@ After the Clearing, Linnet knows where her father lies. She sets off to find it.
   - **Late:** inside the trees, cornered by a beast (a short fight after an approach beat; the player cannot die here), or with a twisted ankle in a stream bed.
 - **The walk home:** Linnet asks the player straight out what they are to her mother, and whether they are going to leave too. The player answers in their own voice (three answers, none wrong). This is **her acceptance**: `pf_linnet_ok`, +1 trust.
 - **If the player is too late:** the Garrows or Wenna's people find her and bring her home. No acceptance yet; she sulks; the gate can still be met later by a smaller beat (Linnet asks to be shown how to use a sling or ride the horse: a work-day-sized scene, `pf_linnet_ok`).
+
+**Built 2026-12-02** (`timbermouth/barleycross/pellam_linnet.txt`). As specced, with these choices made at build:
+- The hook is a Morning (not winter, weather below severe) 7+ days after the Clearing (new `pf_clearing_day`). At the gate the player can also tell Merel to raise the Lane instead: that is the too-late path.
+- The road is the Crossfield Road north past Timbermouth to the wagon tracks into the Longshade (not west to an Ashrun crossing). Three stretches, one approach each: Track (Survival), Ask (Persuasion), Think like her (Insight), all DC 12, 1 hour on a pass and 2 on a fail (`pf_ln_hours`); Ride ahead (`has_horse`, first stretch only) takes half an hour and adds nothing. 4 hours or less finds her on a stump at the edge; more finds her in a stream bed with a twisted ankle and a venomous snake on the bank.
+- The snake: ease it off with a stick (Nature, or Animal Handling, DC 12; a fail means it strikes first) or kill it (fight, 7 HP, AC 12, venom; the player cannot die). Losing the fight is too late: Tam Garrow's son and two woodcutters reach her.
+- Too late sets `pf_linnet "late"` and `pf_ln_day`. The lesson fires from the yard by day 2+ days on: riding the player's horse if they have one, else a sling Tam's boy made. Both the walk home and the lesson ask her question through `ln_answers` (reached by *goto, since a *gosub around a *choice breaks on refresh); `pf_ln_answer` keeps the answer ("friend", "staying", "back").
+- Dev Hub start: "a summer morning a week after the Clearing: Linnet Goes Missing". Play scripts `ln_*` (14).
 
 ## 8. 6c. The Hard Winter (quest 9)
 

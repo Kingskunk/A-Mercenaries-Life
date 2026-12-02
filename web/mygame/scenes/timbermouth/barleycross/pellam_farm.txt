@@ -194,6 +194,11 @@ A small farm closes off the far end of the lane: a low farmhouse with a byre und
 *comment ── THE TAXMAN (Phase 6a, pellam_taxman.txt): the assessor from the Factor's Hall, by day in his mid-Scorpio window, while this year's land tax is unpaid. ──
 *if ((pf_tax_open) and (pf_bs_day))
   *goto_scene timbermouth/barleycross/pellam_taxman tx_hook
+*comment ── LINNET GOES MISSING (Phase 6c, pellam_linnet.txt): a morning a week or more after the Clearing, not in winter; then, if the Lane found her first, her lesson two days on. ──
+*if ((((pf_linnet = "none") and (pf_clearing_done)) and ((time_period = "Morning") and (weather_severity < 3))) and ((not(current_season = "Winter")) and (campaign_day >= (pf_clearing_day + 7))))
+  *goto_scene timbermouth/barleycross/pellam_linnet ln_hook
+*if (((pf_linnet = "late") and (pf_bs_day)) and (campaign_day >= (pf_ln_day + 2)))
+  *goto_scene timbermouth/barleycross/pellam_linnet ln_lesson
 *comment ── THE CLEARING (Phase 6b, pellam_clearing.txt): Merel asks at dusk to be taken to where Aldis lies; trust 3+, a season after the deal, not in winter. ──
 *if (((pf_clearing = "none") and (pf_trust >= 3)) and (((time_period = "Dusk") and (weather_severity < 3)) and ((not(current_season = "Winter")) and ((campaign_day >= (pf_deal_day + 90)) and (campaign_day >= pf_clearing_wait_day)))))
   *if ((dg_seen_lsf_r12) or (peddler_stage = "resolved"))
