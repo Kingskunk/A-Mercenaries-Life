@@ -94,7 +94,7 @@
   // a place name (from Scenery.placeNames) that plays another kind of place's sound
   var ALIAS = {
     longshade_forest: "forest", woodroad: "open_road", forest: "forest",
-    longshade_watchtower: "forest", longshade_barks_glade: "forest", longshade_root_hollow: "forest",
+    longshade_watchtower: "forest", longshade_barks_glade: "forest", longshade_root_hollow: "forest", longshade_trampled_clearing: "forest",
     longshade_burning_grove_burning: "forest", longshade_burning_grove_charred: "forest", longshade_fluralainns_grove_regrowth: "forest", longshade_fluralainns_bower: "forest",
     overworld_forest_road: "open_road",   // a wooded road tile is road, not woodland: the Longshade tiles themselves (kind forest) keep the forest bed
     western_vale_road: "open_road",
@@ -175,7 +175,7 @@
     redvein_south_tunnel: "mine_tunnel",
     redvein_stone_lookout: "open_road",
     redvein_red_lantern: "tavern",
-    village_green: "village",
+    village_green: "village", barleycross_harvest_home: "village",
     village_stable_yard: "village",
     town_market: "village",
     generic_village_pasture: "village",
