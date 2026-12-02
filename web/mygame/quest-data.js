@@ -271,6 +271,21 @@
       active: function (s) { return s.pf_clearing === "asked"; }
     },
     {
+      // Linnet Goes Missing (timbermouth/barleycross/pellam_linnet.txt, 2026-12-02; plan Resources & Quest/quests/pellam_farm_phase6.md §7): shown while the search is on the road,
+      // and while the Lane found her first and she will not look at the player (pf_linnet "late") until she asks for her lesson.
+      id: "pellam_linnet", title: "Linnet Goes Missing",
+      giver: "Merel Pellam, the farm at the end of the Barleycross Lane",
+      place: function (s) { return s.pf_linnet === "late" ? "Barleycross · the Pellam farm, by day" : "The Crossfield Road · toward the Longshade"; },
+      goal: function (s) { return s.pf_linnet === "late" ? "The Lane brought Linnet home before you found her, and she won't look at you. Call at the farm by day when she has had time to come round." : "Linnet has set off alone for her father's grave in the Longshade. Find her on the road before she reaches the trees."; },
+      clues: function (s) {
+        var c = [];
+        if (s.pf_linnet === "late") return c;
+        c.push("She took her boots and the heel of the loaf, and Merel told her the whole road: up the Crossfield Road, past Timbermouth, to where the wagon tracks turn into the trees.");
+        return c;
+      },
+      active: function (s) { return s.pf_linnet === "late" || (s.pf_linnet === "none" && Number(s.pf_ln_leg) > 0); }
+    },
+    {
       // The Boundary Stone (timbermouth/barleycross/pellam_boundary_stone.txt, 2026-11-30; plan Resources & Quest/quests/pellam_boundary_stone.md): Abner Ruddock's strip beside the Pellam farm, paper against custom, heard by Wenna Hart. Counts toward the level-up pool when won (bs_won).
       id: "pellam_boundary_stone", title: "The Boundary Stone",
       giver: "Merel Pellam, the farm at the end of the Barleycross Lane",

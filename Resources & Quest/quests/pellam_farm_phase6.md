@@ -1,6 +1,6 @@
 # Pellam farm, Phase 6: story quests and Merel's trust gates
 
-Status: **approved 2026-12-02 with every pick in §12 as written. 6a and 6b built 2026-12-02 (The Hedge and the Byre, The Taxman, The Clearing); 6c Linnet Goes Missing built 2026-12-02; The Hard Winter next.** Parent: `Resources & Quest/FARM_PLAN.md` §7a, §10, §10a, §11, §13 (Phase 6). Builds on Phases 1 to 5 (`quests/pellam_farm_deal.md`, `pellam_farm_phase2.md` to `phase5.md`, `pellam_boundary_stone.md`, `pellam_farm_stabling.md`). Numbers marked *(proposal)* are first guesses to tune. My picks for the open questions are in §12.
+Status: **approved 2026-12-02 with every pick in §12 as written. 6a and 6b built 2026-12-02 (The Hedge and the Byre, The Taxman, The Clearing); 6c built 2026-12-02 (Linnet Goes Missing, The Hard Winter); 6d (Harvest Home and the night) next.** Parent: `Resources & Quest/FARM_PLAN.md` §7a, §10, §10a, §11, §13 (Phase 6). Builds on Phases 1 to 5 (`quests/pellam_farm_deal.md`, `pellam_farm_phase2.md` to `phase5.md`, `pellam_boundary_stone.md`, `pellam_farm_stabling.md`). Numbers marked *(proposal)* are first guesses to tune. My picks for the open questions are in §12.
 
 ## 1. What Phase 6 adds
 
@@ -165,6 +165,18 @@ After the Clearing, Linnet knows where her father lies. She sets off to find it.
   - **Keep it all for the farm:** no change; Merel says nothing, which is its own answer.
 - **The engine:** the farm's store is drawn down through a new `holdings.js` call (sell or give an amount; the share or nothing comes back). Merel's report says what was done.
 - **Time:** an hour at the yard and the Hall.
+
+**Built 2026-12-02** (`timbermouth/barleycross/pellam_winter.txt`, `holdings.js` winterDeal). As specced, with these choices made at build:
+- **The trigger:** `pf_yard` by day in winter while a hard winter is on (`pf_hw_now`) and at least 2 bushels can be spared; once ever (`pf_winter`). The guaranteed one is real in the engine: the farm's second winter (`st.firstYear + 1`) doubles the feed like a regional hard winter, unless a regional one came first (`st.hardSeen`).
+- **The engine:** every choice moves half the grain store (`pf_hw_spare`). Dear sells at 20c a bushel and fair at 10c, the player's half to the waiting share. Lend gives half the hay as well and books the grain to come back at the next harvest with a quarter over (`pf_rep_loan_back` in Merel's report). Keep moves nothing. Once a farm year, refresh-safe.
+- **Dear** sets `pf_garrow "cool"` and takes the Garrows' ox away. **Fair** +1 trust. **Lend** +1 trust, `pf_garrow "friendly"` and the ox (and introduces Tam if the hedge never did). **Keep**: Merel's look.
+- Dev Hub start: "the farm's second winter, a morning: The Hard Winter". Play scripts `hw_*` (9). `check_holdings.js` checks the guaranteed winter, the prices, the once-a-year rule and the loan coming back; the ox's band dropped to 0.3 because of the hard second winter.
+
+**Level-up credit, Heroic Inspiration and the quest log for Phase 6 (2026-12-02, the user):**
+- **Level-up pool** (`count_finished_*` at the foot of each file, called from `refresh_quests_finished`): The Hedge and the Byre (`pf_hedge "done"`); The Taxman (`pf_tax_won`: the measure caught, the count argued down, or the bribe refused, never the true count or the bribe); The Clearing (`pf_clearing_done`); Linnet Goes Missing (found and walked home: `pf_linnet_ok` with no `pf_ln_day`; the lesson after a late finding earns her acceptance but not the quest); The Hard Winter (fair or lend). Hedge and Taxman refresh the pool where the flag is set, because their clock step runs first.
+- **Heroic Inspiration** (`heroic_award`, once per id): naming the assessor's bribe (`pellam_tax_refused`); burying Aldis with Merel (`longshade_bury_dead`, the same id as burying him in the forest, so paid once); getting Linnet away from the snake (`pellam_linnet_snake`); sharing the store in the hard winter (`pellam_winter_shared`, fair or lend).
+- **Quest log:** The Clearing (while asked, from 6b); Linnet Goes Missing while the search is on the road and while she sulks after a late finding. The Hedge, the Taxman and the Hard Winter play out in one visit and need no entry.
+- **Lorebook:** Wenna Hart, Merel and Tam Garrow gain a line for the hard winter's choice; Merel's Clearing line names the grave in the light and the barley.
 
 ## 9. 6d. Harvest Home (quest 10) and the night (quest 11, gate 3)
 

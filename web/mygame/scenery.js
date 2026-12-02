@@ -157,6 +157,7 @@
     "timbermouth/barleycross/pellam_taxman": "pellam_farm",
     "timbermouth/barleycross/pellam_clearing": "pellam_farm",
     "timbermouth/barleycross/pellam_linnet": "pellam_farm",
+    "timbermouth/barleycross/pellam_winter": "pellam_farm",
     "alderford/timber_smithy": "generic_workshop_smithy",
     "timbermouth/market": "town_market",
     "alderford/lower_wharf_market": "town_market",

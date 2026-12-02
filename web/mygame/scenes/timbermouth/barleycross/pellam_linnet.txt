@@ -239,6 +239,8 @@ You lift her out of the water. Her ankle is swollen and purple but it bends when
 "Keep them," you say. "Your mum will bring you, one day. On a horse, maybe. Not on your own."
 
 She puts her arms round your neck, and you carry her up out of the stream bed and back toward the road.
+
+*gosub_scene dice_engine heroic_award "pellam_linnet_snake"
 *page_break Carry her home…
 *goto ln_walk
 
@@ -402,3 +404,11 @@ Afterwards she sits on the bench with her chin in her hands, looking at her boot
 Linnet slides off the bench and goes to tell her mother, at the top of her voice, what she can do now.
 *page_break Back to the yard…
 *goto_scene timbermouth/barleycross/pellam_farm pf_yard
+
+*comment Level-up quest pool: Linnet Goes Missing counts once, when the player found her and walked her home (pf_linnet_ok with no late day); the Lane finding her first,
+*comment and the lesson after it, earn her acceptance but not the quest.
+*comment replay-ok: refresh_quests_finished (character_progression.txt) sets quests_finished to 0 and then calls this label, so the count is rebuilt from flags on every call and a replay cannot double it.
+*label count_finished_pellam_linnet
+*if ((pf_linnet_ok) and (pf_ln_day = 0))
+  *set quests_finished + 1
+*return

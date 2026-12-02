@@ -84,6 +84,8 @@
   *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
     *script if (window.Holdings) window.Holdings.payTax(stats, "pellam", 0.2);
     *set pf_trust + 1
+    *set pf_tax_won true
+    *gosub_scene character_progression refresh_level_up_progress
     *set stat_bump_locked true
     *set locked_stat_bump_page_id page_id
   *if (pf_tax_first)
@@ -117,6 +119,8 @@
   *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
     *script if (window.Holdings) window.Holdings.payTax(stats, "pellam", 0.1);
     *set pf_trust + 1
+    *set pf_tax_won true
+    *gosub_scene character_progression refresh_level_up_progress
     *set stat_bump_locked true
     *set locked_stat_bump_page_id page_id
   *if (pf_tax_first)
@@ -195,6 +199,8 @@ All you see is a tired clerk a long way from home, waiting to be paid.
 *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
   *script if (window.Holdings) window.Holdings.payTax(stats, "pellam", 0);
   *set pf_tax_refused true
+  *set pf_tax_won true
+  *gosub_scene character_progression refresh_level_up_progress
   *set pf_trust + 1
   *set stat_bump_locked true
   *set locked_stat_bump_page_id page_id
@@ -207,6 +213,7 @@ All you see is a tired clerk a long way from home, waiting to be paid.
 *else
   You let him see that you have seen it. He reddens, and writes the true figure, and leaves his boots out of it.
 *gosub tx_paid
+*gosub_scene dice_engine heroic_award_footer "pellam_tax_refused"
 *page_break Back to the yard…
 *goto_scene timbermouth/barleycross/pellam_farm pf_yard
 
@@ -234,4 +241,11 @@ All you see is a tired clerk a long way from home, waiting to be paid.
   Merel counts the put-by out on the lid of the well. Quayle tips it into a bag, scratches a line across the wax, and unties his donkey.
 
 [b][🧾 Land tax paid: ${pf_last_tax_txt}][/b]
+*return
+
+*comment Level-up quest pool: The Taxman counts once, the first year the player wins it honestly (pf_tax_won); paying the true count, or the bribe, does not.
+*comment replay-ok: refresh_quests_finished (character_progression.txt) sets quests_finished to 0 and then calls this label, so the count is rebuilt from flags on every call and a replay cannot double it.
+*label count_finished_pellam_taxman
+*if (pf_tax_won)
+  *set quests_finished + 1
 *return

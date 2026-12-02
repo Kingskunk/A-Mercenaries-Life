@@ -96,7 +96,7 @@ const y4 = (stock, extra) => perYear(Object.assign({}, full3, { stock: stock }, 
 const b4 = y4({});
 const band = (label, v, lo, hi) => ok(v - b4 >= lo && v - b4 <= hi, label + " adds " + (v - b4).toFixed(2) + " gold a year (want " + lo + " to " + hi + ")");
 band("a milk cow", y4({ cow: 1 }), 1.5, 2.3);
-band("an ox (the harvest bonus, less its feed)", y4({ ox: 1 }), 0.4, 0.9);
+band("an ox (the harvest bonus, less its feed)", y4({ ox: 1 }), 0.3, 0.9);   // 0.3: the guaranteed hard second winter (Phase 6c) doubles its feed one year in three
 band("ten sheep", y4({ sheep: 10 }), 1.1, 1.9);
 band("two pigs and a sty", y4({ pigs: 2, sty: 1 }), 0.4, 1.0);
 band("a gaggle of geese", y4({ geese: 6 }), 0.3, 0.8);
@@ -178,6 +178,24 @@ const later = H.state(tx, "pellam").weeks.some(w => w.notes.indexOf("tax") >= 0 
 ok(!later && H.state(tx, "pellam").lastTax === Math.round(full * 0.8), "the weekly tick skips a year already paid in person");
 const away = farm6(); away.campaign_day = 400; H.settle(away, "pellam");
 ok(H.state(away, "pellam").lastTax === full, "a year the player is away is paid in full by the weekly tick (" + H.state(away, "pellam").lastTax + "c)");
+
+// ── PHASE 6c (quests/pellam_farm_phase6.md §8): the guaranteed hard winter, and what the farm does with its store ──
+const w6 = () => { const f = { pf_owned: true, campaign_day: 138, world_seed: 0 }; H.settle(f, "pellam"); return f; };
+const hw1 = w6(); hw1.campaign_day = 420; H.settle(hw1, "pellam");
+const firstWinter = hw1.pf_hw_now;
+hw1.campaign_day = 780; H.settle(hw1, "pellam");
+ok(!firstWinter && hw1.pf_hw_now && !hw1.pf_hw_done, "the farm's first winter is ordinary and its second is a hard one (first " + firstWinter + ", second " + hw1.pf_hw_now + ")");
+ok(H.state(hw1, "pellam").weeks.some(w => w.notes.indexOf("hard_winter") >= 0 && w.d >= 768), "the second winter's weeks are marked hard (feed doubled)");
+const sellAt = kind => { const f = w6(); f.campaign_day = 780; H.settle(f, "pellam"); const g0 = H.state(f, "pellam").store.grain, h0 = f.pf_held, spare = f.pf_hw_spare;
+  H.winterDeal(f, "pellam", kind); const snapW = f.hold_pellam; H.winterDeal(f, "pellam", "dear");
+  return { f, g0, spare, gained: f.pf_held - h0, same: f.hold_pellam === snapW, st: H.state(f, "pellam") }; };
+const dear = sellAt("dear"), fair = sellAt("fair"), lend = sellAt("lend"), keep = sellAt("keep");
+ok(dear.spare > 0 && dear.gained === Math.floor(dear.spare * 20 / 2) && fair.gained === Math.floor(fair.spare * 10 / 2), "half the store sells dear at 20c a bushel or fair at 10c, the player's half to the waiting share (dear " + dear.gained + "c, fair " + fair.gained + "c of " + dear.spare + " bushels)");
+ok(dear.same && fair.same && lend.same && keep.same && dear.st.winterKind === "dear" && dear.f.pf_hw_done, "the winter choice is made once a year: a repeat, or a second kind, changes nothing");
+ok(keep.st.store.grain === keep.g0 && keep.gained === 0, "keeping it all moves nothing");
+ok(lend.st.seedLoan && lend.st.seedLoan.back === Math.round(lend.spare * 1.25), "lending the seed grain books a quarter more to come back (" + (lend.st.seedLoan && lend.st.seedLoan.back) + " bushels for " + lend.spare + ")");
+const gBefore = lend.st.store.grain; lend.f.campaign_day = 1110; H.settle(lend.f, "pellam");
+ok(!H.state(lend.f, "pellam").seedLoan && H.state(lend.f, "pellam").weeks.concat([]).length > 0 && lend.f.pf_rep_loan_back, "the seed comes back at the next harvest and Merel's report says so");
 
 console.log(fails ? "\ncheck_holdings: " + fails + " rule(s) broken" : "\ncheck_holdings: all rules hold");
 process.exit(fails ? 1 : 0);

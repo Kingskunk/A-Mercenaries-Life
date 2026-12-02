@@ -59,6 +59,7 @@ You fetch a halter rope from the byre door and walk out into the rows slowly, ta
 *if (check_success)
   *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
     *set pf_hedge "done"
+    *gosub_scene character_progression refresh_level_up_progress
     *set pf_hedge_day campaign_day
     *set pf_garrow "friendly"
     *set met_tam true
@@ -92,6 +93,7 @@ You fetch a halter rope from the byre door and walk out into the rows slowly, ta
 *else
   *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
     *set pf_hedge "done"
+    *gosub_scene character_progression refresh_level_up_progress
     *set pf_hedge_day campaign_day
     *set pf_garrow "cool"
     *set met_tam true
@@ -136,6 +138,7 @@ The old halfling sets the halter down and looks at you without getting up. "Tam 
 *if (check_success)
   *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
     *set pf_hedge "done"
+    *gosub_scene character_progression refresh_level_up_progress
     *set pf_hedge_day campaign_day
     *set pf_garrow "friendly"
     *set met_tam true
@@ -157,6 +160,7 @@ The old halfling sets the halter down and looks at you without getting up. "Tam 
 *else
   *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
     *set pf_hedge "done"
+    *gosub_scene character_progression refresh_level_up_progress
     *set pf_hedge_day campaign_day
     *set pf_garrow "cool"
     *set met_tam true
@@ -186,6 +190,7 @@ Merel and Linnet chase the cow back out through the gap, and Merel fetches a bil
 *if (check_success)
   *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
     *set pf_hedge "done"
+    *gosub_scene character_progression refresh_level_up_progress
     *set pf_hedge_day campaign_day
     *set pf_garrow "friendly"
     *set met_tam true
@@ -228,6 +233,7 @@ Merel and Linnet chase the cow back out through the gap, and Merel fetches a bil
 *gosub ph_time
 *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
   *set pf_hedge "done"
+  *gosub_scene character_progression refresh_level_up_progress
   *set pf_trust + 1
   *set stat_bump_locked true
   *set locked_stat_bump_page_id page_id
@@ -238,3 +244,10 @@ This time you know where it went wrong. You and Merel drive the cow back through
 Merel leans on it, hard. It holds. "Second time's the one that counts," she says.
 *page_break Back to the yard…
 *goto_scene timbermouth/barleycross/pellam_farm pf_yard
+
+*comment Level-up quest pool: The Hedge and the Byre counts once, when the gap is closed for good (pf_hedge "done"; a weak hedge counts once it is mended).
+*comment replay-ok: refresh_quests_finished (character_progression.txt) sets quests_finished to 0 and then calls this label, so the count is rebuilt from flags on every call and a replay cannot double it.
+*label count_finished_pellam_hedge
+*if (pf_hedge = "done")
+  *set quests_finished + 1
+*return

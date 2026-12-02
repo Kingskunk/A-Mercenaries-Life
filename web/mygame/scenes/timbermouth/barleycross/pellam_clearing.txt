@@ -246,6 +246,8 @@ It is dark by the time you come down the lane, and Linnet is asleep at the neigh
 Merel wraps Aldis in her own shawl before you lay him in. She does it carefully, the way you would tuck a child in. You fill the grave in together, weight it with stones against the animals, and lay his bow across it.
 
 When it is done she unties a twist of cloth from her basket: seed barley, out of the farm's own sack. She scatters it over the grave a handful at a time, the way he sowed the field. Then she stands over it with her hands hanging at her sides. "There," she says. "There, now."
+
+*gosub_scene dice_engine heroic_award "longshade_bury_dead"
 *page_break Make camp…
 *goto cl_camp
 
@@ -334,3 +336,10 @@ Linnet comes running down the lane before you reach the gate and hits her mother
 At the gate she sets her down and turns to you. "Thank you, ${name}," she says. "I can picture it now. That's all I wanted." Then, before she goes in: "Come and eat with us tonight. Don't argue."
 *page_break Back to the yard…
 *goto_scene timbermouth/barleycross/pellam_farm pf_yard
+
+*comment Level-up quest pool: The Clearing counts once, when the player has taken Merel there and home (pf_clearing_done); turning back does not.
+*comment replay-ok: refresh_quests_finished (character_progression.txt) sets quests_finished to 0 and then calls this label, so the count is rebuilt from flags on every call and a replay cannot double it.
+*label count_finished_pellam_clearing
+*if (pf_clearing_done)
+  *set quests_finished + 1
+*return

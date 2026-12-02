@@ -1,0 +1,158 @@
+*comment ====================================================================================
+*comment THE HARD WINTER (Pellam farm, Phase 6c, story beat 9; plan: Resources & Quest/quests/pellam_farm_phase6.md §8).
+*comment The cold comes early and stays. The Lane runs short of grain and hay, the Timbermouth carters are buying at double, and Wenna Hart, the village head, comes to the
+*comment farm: it has grain in the byre. The choice is not a roll; it is made once (pf_winter), through Holdings.winterDeal, which moves half the grain store:
+*comment   "dear":  sold to the carters at 20c a bushel; the player's half waits with Merel. Wenna cool, the Garrows cool (pf_garrow "cool", no more ox at ploughing).
+*comment   "fair":  sold to the Lane at 10c a bushel through the Hall; the player's half waits with Merel. Wenna's thanks, +1 trust.
+*comment   "lend":  half the hay to the Garrows' beasts, half the grain lent as seed, a quarter over coming back at the next harvest (pf_rep_loan_back).
+*comment            +1 trust, the Garrows friendly for good (their ox at ploughing).
+*comment   "keep":  nothing moves. Merel's look is its own answer.
+*comment   THE HOOK: pf_yard by day in winter while a hard winter is on (pf_hw_now: regional, or the farm's guaranteed second winter), this year's choice not made, pf_winter
+*comment     "none", and at least 2 bushels to spare (pf_hw_spare). About two hours at the yard and the Hall.
+*comment Entered from pellam_farm.txt (pf_yard). Not in *scene_list: compile.js lists it.
+*comment ====================================================================================
+
+*comment This quest's own clock step: like the village walk but without the settlement event roll.
+*label hw_time
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*comment ── WENNA AT THE BYRE (from pf_yard, by day, in a hard winter, once) ──
+*label hw_hook
+*set scenery_subplace "pellam_farm"
+*set hours_to_pass 0
+*set minutes_to_pass 30
+*set time_advance_call_id "hw_hook"
+*gosub hw_time
+Snow lies crusted in the ruts of the lane, and the yard has been swept down to the cobbles in a path from the door to the byre. Merel stands in the byre door with her arms folded against the cold, talking to a short, round halfling woman in a sheepskin waistcoat, with a shawl over her honey-brown curls and a cold pipe between her teeth.
+*if (not(bc_head_seen))
+
+  "Wenna Hart," Merel says as you come up. "She's head of the village."
+  *set bc_head_seen true
+
+"There you are," Wenna says, and takes the pipe out of her mouth. "I was hoping I'd catch you both. Saves me saying it twice."
+
+"It's never a good sign when the village head walks out in the snow," you say. "Who's in trouble?"
+
+"Half the Lane." She points the pipe stem back up toward the common. "This cold came early and it's stayed. The Coopers' cow is down to straw, @{(met_tam) Tam Garrow's|the Garrows'} beasts are on half rations, and there's three houses up there scraping the bottom of the meal bin. The Timbermouth carters are buying grain off anybody who'll sell, and the price at the gates has doubled." She looks past you into the byre. "Merel tells me there's ${pf_hw_spare} bushels in there you could spare."
+
+Merel's mouth is set in a flat line. "It's half yours," she says to you. "I'll not decide it on my own."
+*choice
+  # "Sell it to the carters. Double is double." [Your half: ${pf_hw_dear_txt}]
+    *goto hw_dear
+  # "Sell it to the Lane, at the autumn price." [Your half: ${pf_hw_fair_txt}]
+    *goto hw_fair
+  *if (pf_hw_hay > 0)
+    # "Give the Garrows our spare hay, and lend them seed against next harvest."
+      *goto hw_lend
+  *else
+    # "Lend the Garrows the seed grain, to pay back at next harvest."
+      *goto hw_lend
+  # "Keep it. We may need every bushel before spring."
+    *goto hw_keep
+
+*comment The sale and the loan take about two hours: the sacks filled, carried and paid for.
+*label hw_after_time
+*set hours_to_pass 2
+*set minutes_to_pass 0
+*set time_advance_call_id "hw_after"
+*gosub hw_time
+*return
+
+*label hw_dear
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *script if (window.Holdings) { window.Holdings.winterDeal(stats, "pellam", "dear"); window.Holdings.setNeighbourOx(stats, "pellam", false); }
+  *set pf_winter "dear"
+  *set pf_garrow "cool"
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*gosub hw_after_time
+"Sell it to the carters," you say. "I'm sorry for the Lane, I am. But this farm's had lean years enough, and if grain's fetching double, I'd be a fool to let it go for half."
+
+Wenna puts the pipe back in her mouth and looks at you round it for a long moment. "That's your right," she says. "It's your grain." She nods to Merel, and goes back up the lane through the snow without looking round.
+
+Merel watches her go. "Tam'll hear of it by dark," she says. "And the rest of the Lane by morning." Then she goes to fetch the sacks.
+
+Within a couple of hours a Timbermouth carter has been and gone, with the sacks roped down on his wagon, and Merel has put your half of the money with your share.
+
+[b][💰 Added to your share: ${pf_hw_paid_txt}][/b]
+*page_break Back to the yard…
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard
+
+*label hw_fair
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *script if (window.Holdings) { window.Holdings.winterDeal(stats, "pellam", "fair"); }
+  *set pf_winter "fair"
+  *set pf_trust + 1
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*gosub hw_after_time
+"Sell it to the Lane," you say. "At what it fetched in autumn, not the carters' price. Nobody on this lane should pay double to feed their cow because the snow came early."
+
+Wenna looks at you properly for the first time. "Well," she says. "That's handsomely said."
+
+"It's what I'd have done," Merel says, quietly. "I wasn't sure you would."
+
+"I'll send folk down with sacks," Wenna says. "They can pay at the Hall, and I'll see it reaches you." She stumps back up the lane, and before long there is a line of neighbours at the byre door with sacks and barrows. Linnet stands on an upturned bucket and counts the scoops out loud, and nobody dares argue with her.
+
+[b][💰 Added to your share: ${pf_hw_paid_txt}][/b]
+*gosub_scene dice_engine heroic_award_footer "pellam_winter_shared"
+*page_break Back to the yard…
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard
+
+*label hw_lend
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *script if (window.Holdings) { window.Holdings.winterDeal(stats, "pellam", "lend"); window.Holdings.setNeighbourOx(stats, "pellam", true); }
+  *set pf_winter "lend"
+  *set pf_garrow "friendly"
+  *set pf_trust + 1
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*gosub hw_after_time
+*if (pf_hw_hay > 0)
+  "The Garrows have beasts to feed now and a field to sow come spring," you say. "Give them our spare hay, and lend them the seed grain. They can pay it back at harvest, with a bit over for the wait."
+*else
+  "The Garrows will have a field to sow come spring, and nothing to sow it with," you say. "Lend them the seed grain. They can pay it back at harvest, with a bit over for the wait."
+
+Wenna laughs, a short bark that sends her breath up in a cloud. "Lend it to Tam Garrow? He'll pay you back to the last grain. That man's never owed anybody a day longer than he had to." She knocks her pipe out on the byre post and goes off up the lane, still chuckling.
+
+"It leaves us short, if the cold goes on," Merel says. She looks into the byre, at the sacks along the wall, for a while. "But they'd do it for us. Now they will, anyway."
+
+*if (met_tam)
+  Within the hour Tam Garrow comes down the lane himself, with his son and a handcart. He stands in the byre door while the boy loads, turning his hat round in his big knotted hands.
+*else
+  Within the hour two halflings come down the lane with a handcart: an old one, small and broad, with white whiskers along his jaw, and a younger one with the same flat nose. "Tam Garrow," says the old one. "From over the hedge." He stands in the byre door while his son loads, turning his hat round in his big knotted hands.
+*set met_tam true
+
+"At harvest," he says. "With a quarter over. You've my word." He looks at you a moment longer, then nods, once, and takes the handles of the cart.
+
+*gosub_scene dice_engine heroic_award "pellam_winter_shared"
+*page_break Back to the yard…
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard
+
+*label hw_keep
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *script if (window.Holdings) { window.Holdings.winterDeal(stats, "pellam", "keep"); }
+  *set pf_winter "keep"
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+"Keep it," you say. "I'm sorry. But it's a long way to spring, and if this cold holds, the farm will want every bushel it has."
+
+Wenna nods slowly, as though she had expected it, and puts the pipe back between her teeth. "Can't fault a farm for feeding itself," she says, and goes back up the lane.
+
+Merel watches her as far as the bend. Then she looks at you a moment longer than she needs to, and goes in to see to the fire.
+*page_break Back to the yard…
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard
+
+*comment Level-up quest pool: The Hard Winter counts once, when the farm shared its store with the Lane (sold at the autumn price, or lent to the Garrows).
+*comment replay-ok: refresh_quests_finished (character_progression.txt) sets quests_finished to 0 and then calls this label, so the count is rebuilt from flags on every call and a replay cannot double it.
+*label count_finished_pellam_winter
+*if ((pf_winter = "fair") or (pf_winter = "lend"))
+  *set quests_finished + 1
+*return

@@ -177,10 +177,15 @@
       link: ["Wenna Hart"],
       tags: ["Barleycross"], aliases: ["Wenna", "Hart", "village head"],
       unlock: "bc_head_seen",
-      body: [
+      body: function (s) {
+        return [
         "A robust, apple-cheeked halfling woman in her early fifties with curly honey-brown hair salted with silver, wearing a worn sheepskin waistcoat over an ochre skirt. She is usually found on the bench outside the Gathering Hall with a folded packet of household papers across her knee, mud-dusted clogs swinging, and a cold cherrywood pipe between her teeth. She says she is village head because nobody else would take it.",
         "Her division is plain: village business belongs in the Hall, while idling belongs by the pond. Both, she says, keep people busy."
-      ],
+        ].concat(s.pf_winter === "fair" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and you sold it to the Lane at the autumn price. She called it handsomely said."]
+          : s.pf_winter === "lend" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and laughed out loud when you lent it to Tam Garrow."]
+          : s.pf_winter === "dear" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and you sold it to the Timbermouth carters at double instead. She said it was your right."]
+          : s.pf_winter === "keep" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and you kept it for the farm."] : []);
+      },
       see: ["barleycross"]
     },
     {
@@ -208,7 +213,10 @@
         } else if (s.pf_stage === "sold") {
           out.push("She sold the farm to a Timbermouth landholder and went down the river to her sister's with her daughter.");
         }
-        if (truthy(s.pf_clearing_done)) out.push("You took her into the Longshade to the clearing where Aldis lies, and she has stood at his grave.");
+        if (truthy(s.pf_clearing_done)) out.push("You took her into the Longshade to the clearing where Aldis lies alone, and she has stood at his grave in the light and sown it with barley from the farm's own seed.");
+        if (s.pf_winter === "fair" || s.pf_winter === "lend") out.push("When the hard winter came and the Lane ran short, the two of you shared the farm's store with the neighbours." + (s.pf_winter === "fair" ? " She said it was what she would have done." : ""));
+        else if (s.pf_winter === "dear") out.push("When the hard winter came and the Lane ran short, you sold the farm's spare grain to the Timbermouth carters at double.");
+        else if (s.pf_winter === "keep") out.push("When the hard winter came and the Lane ran short, you kept the farm's store for the farm.");
         return out;
       },
       see: ["barleycross", "wenna_hart", "linnet_pellam"]
@@ -244,7 +252,9 @@
         var out = [
           "An old halfling, small and broad, with a bald brown head, a fringe of white hair over his ears, white whiskers along his jaw, and hands as big and knotted as a man's. He works the smallholding beside the Pellam farm with his grown son, a cowshed and a pen of geese, and owns a rangy red cow with one horn and a taste for other people's fields. He gets up one knee at a time and says what his father said before him: the hedge between the two farms has always been the Pellams' to mend."
         ];
-        if (s.pf_garrow === "friendly") out.push("He took to you over the hedge, and lends Merel his ox at ploughing.");
+        if (s.pf_winter === "lend") out.push("In the hard winter you lent him seed grain and fed his beasts from the farm's store, and he gave his word to pay it back at harvest with a quarter over. He lends Merel his ox at ploughing.");
+        else if (s.pf_winter === "dear") out.push("Since you sold the farm's grain to the Timbermouth carters in the hard winter, he is civil to you on the Lane, and no more.");
+        else if (s.pf_garrow === "friendly") out.push("He took to you over the hedge, and lends Merel his ox at ploughing.");
         else if (s.pf_garrow === "cool") out.push("He is civil to you on the Lane, and no more.");
         return out;
       },

@@ -177,6 +177,8 @@ A small farm closes off the far end of the lane: a low farmhouse with a byre und
     The assessor came out from Timbermouth for the land tax. She paid him ${pf_last_tax_txt}, most of it from what she had put by.
   *if (pf_rep_tax_kind)
     What she had put by fell short, and he took the rest in grain and stock.
+  *if (pf_rep_loan_back)
+    Tam Garrow brought the seed grain back at harvest, a quarter over, as he said he would.
   *if (pf_rep_blight)
     A blight went through the Lane's fields while you were away, and she points out the brown patches along the strip.
   *if (pf_rep_murrain)
@@ -194,6 +196,9 @@ A small farm closes off the far end of the lane: a low farmhouse with a byre und
 *comment ── THE TAXMAN (Phase 6a, pellam_taxman.txt): the assessor from the Factor's Hall, by day in his mid-Scorpio window, while this year's land tax is unpaid. ──
 *if ((pf_tax_open) and (pf_bs_day))
   *goto_scene timbermouth/barleycross/pellam_taxman tx_hook
+*comment ── THE HARD WINTER (Phase 6c, pellam_winter.txt): Wenna Hart at the byre, by day in a hard winter, once ever, with grain to spare. ──
+*if ((((pf_hw_now) and (not(pf_hw_done))) and ((pf_winter = "none") and (pf_bs_day))) and (pf_hw_spare >= 2))
+  *goto_scene timbermouth/barleycross/pellam_winter hw_hook
 *comment ── LINNET GOES MISSING (Phase 6c, pellam_linnet.txt): a morning a week or more after the Clearing, not in winter; then, if the Lane found her first, her lesson two days on. ──
 *if ((((pf_linnet = "none") and (pf_clearing_done)) and ((time_period = "Morning") and (weather_severity < 3))) and ((not(current_season = "Winter")) and (campaign_day >= (pf_clearing_day + 7))))
   *goto_scene timbermouth/barleycross/pellam_linnet ln_hook

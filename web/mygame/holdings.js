@@ -41,6 +41,11 @@
  *        lent at ploughing (the same +5 percent as the farm's own ox).
  *      Holdings.payTax(stats, id, discount)   Phase 6a: the land tax paid in person in the assessor's window (year days 215 to 224) at a discount of up to a quarter;
  *        the week holding TAX_DAY skips a year already paid. Publishes pf_tax_open, pf_tax_due(_txt), pf_last_tax_txt, pf_last_tax_kind.
+ *      Holdings.winterDeal(stats, id, kind)   Phase 6c, The Hard Winter (quests/pellam_farm_phase6.md §8): what the farm does with its store when the Lane runs short,
+ *        once a farm year. kind "dear" or "fair" sells half the grain store (20c or 10c a bushel, the player's half to the waiting share); "lend" gives half the hay
+ *        to the Garrows and lends half the grain as seed, a quarter more coming back at the next harvest ("loan_back"); "keep" moves nothing. Every farm's second
+ *        winter is a hard one (feed doubled) if no regional hard winter came first. Publishes pf_hw_now, pf_hw_done, pf_hw_spare, pf_hw_hay, pf_hw_dear_txt,
+ *        pf_hw_fair_txt, pf_hw_paid_txt.
  *      Holdings.simulate(id, startDay, days, seed, opts)  a fresh holding run forward, for tools/check_holdings.js (opts: crops, cleared, hold, plough, harvest).
  */
 (function (root, factory) {
@@ -90,6 +95,7 @@
   };
   var SHEARING = 75, AUTUMN_SALES = 240, GOSLINGS = 225, SLAUGHTER = 255, HAY_CUT = 150;
   var FODDER = 10;   // copper a bushel of bought fodder
+  var WINTER_DEAR = 20, WINTER_FAIR = 10, LOAN_BACK = 1.25;   // Phase 6c: copper a bushel sold dear or fair in a hard winter; seed lent comes back a quarter over
   var RESERVE = 40, BARN_RESERVE = 120;   // bushels kept back at harvest: the byre, and the barn (Phase 5)
   // Phase 5 (quests/pellam_farm_phase5.md): the work each part of the farm takes, in hands; what Merel covers; the hired hands; the buildings.
   var MEREL_HANDS = 8;
@@ -129,6 +135,10 @@
     if (!W || !W.eventsAt) return false;
     (W.eventsAt(seed, day, "*") || []).forEach(function (e) { if (e.kind === "hard_winter" && e.phase === "active") hit = true; });
     return hit;
+  }
+  function hardWinterAt(st, seed, day) {
+    var y = yearOf(day);
+    return regionalHardWinter(seed, day) || (st.firstYear !== undefined && y === st.firstYear + 1 && (st.hardSeen === undefined || st.hardSeen === y));
   }
   function murrainStart(seed, tile, day) {
     var W = world(), start = 0;
@@ -252,7 +262,9 @@
         // Winter feed: hay, then the grain store, then bought fodder. A regional hard winter doubles it.
         if (yd0 >= WINTER) {
           var need = grazers * 2 + (K.geese || 0) * 0.03 + Math.max(0, st.hens - 12) * 0.05;
-          var hard = regionalHardWinter(seed, day);
+          // Phase 6c: the farm's second winter is a hard one if no regional hard winter has come yet (every player meets one); the first hard winter is remembered.
+          var hard = hardWinterAt(st, seed, day);
+          if (hard && st.hardSeen === undefined) st.hardSeen = yearOf(day);
           if (hard) { need = need * 2 + (K.sheep || 0) * 0.1; r.notes.push("hard_winter"); }
           var fromHay = Math.min(need, st.hay); st.hay -= fromHay; need -= fromHay;
           var fromGrain = Math.min(need, st.store.grain); st.store.grain -= fromGrain; need -= fromGrain;
@@ -299,7 +311,7 @@
   function save(stats, id, st) { stats["hold_" + id] = JSON.stringify(st); }
   function fresh(def, day) {
     var st = def.start();
-    st.day = num(day); st.held = 0; st.taxPut = 0; st.total = 0; st.weeks = []; st.since = null;
+    st.day = num(day); st.held = 0; st.taxPut = 0; st.total = 0; st.weeks = []; st.since = null; st.firstYear = yearOf(day);
     return st;
   }
 
@@ -344,6 +356,8 @@
       }
       // the byre keeps a reserve of 40 bushels (seed and winter feed); the rest of the kept third feeds Merel's house
       if (w.stored) st.store.grain = Math.min(st.barn === 1 ? BARN_RESERVE : RESERVE, st.store.grain + w.stored);
+      // Phase 6c: seed grain lent to the Garrows in a hard winter comes back at the next harvest, a quarter over
+      if (st.seedLoan && weekHolds(st.day, SCORPIO_1) && yearAt(st.day, SCORPIO_1) >= st.seedLoan.due) { st.store.grain += st.seedLoan.back; st.seedLoan = null; w.notes.push("loan_back"); }
       st.weeks.push({ d: st.day, season: w.season, eggs: w.eggs, sold: gross + (w.mill || 0), cost: w.cost, seed: w.seed || 0, held: w.held || 0, wages: w.wages || 0, share: share, tax: tax, notes: w.notes });
       if (st.weeks.length > 12) st.weeks.shift();
       var s = st.since || (st.since = { weeks: 0, share: 0, eggs: 0, harvest: 0, notes: [] });
@@ -379,7 +393,7 @@
     stats[p + "_rep_murrain"] = s.notes.indexOf("murrain") >= 0;
     stats[p + "_rep_bumper"] = s.notes.indexOf("bumper_harvest") >= 0;
     stats[p + "_rep_held"] = s.notes.indexOf("held") >= 0;
-    ["calf", "shearing", "lambs", "goslings", "slaughter", "fodder", "hard_winter", "lost_poultry", "lost_sheep", "lost_pig", "short", "apples", "honey", "mill", "tax", "tax_kind"].forEach(function (n) { stats[p + "_rep_" + n] = s.notes.indexOf(n) >= 0; });
+    ["calf", "shearing", "lambs", "goslings", "slaughter", "fodder", "hard_winter", "lost_poultry", "lost_sheep", "lost_pig", "short", "apples", "honey", "mill", "tax", "tax_kind", "loan_back"].forEach(function (n) { stats[p + "_rep_" + n] = s.notes.indexOf(n) >= 0; });
     if (st.fields) {
       var today = num(stats.campaign_day), yd = yearDay(today), yr = yearOf(today);
       st.fields.forEach(function (f, i) {
@@ -420,6 +434,15 @@
       stats[p + "_tax_due"] = due;
       stats[p + "_tax_due_txt"] = coinText(due);
       stats[p + "_tax_open"] = due > 0 && yd >= TAX_WINDOW[0] && yd <= TAX_WINDOW[1] && st.taxPaid !== yr;
+      // Phase 6c: a hard winter on now (regional, or the farm's guaranteed second), what half the store would fetch, and whether this year's choice is made
+      var spare = Math.floor(st.store.grain / 2);
+      stats[p + "_hw_now"] = seasonOf(today) === "Winter" && hardWinterAt(st, num(stats.world_seed), today);
+      stats[p + "_hw_done"] = st.winterDeal === yr;
+      stats[p + "_hw_spare"] = spare;
+      stats[p + "_hw_hay"] = Math.floor(st.hay / 2);
+      stats[p + "_hw_dear_txt"] = coinText(Math.floor(spare * WINTER_DEAR / 2));
+      stats[p + "_hw_fair_txt"] = coinText(Math.floor(spare * WINTER_FAIR / 2));
+      stats[p + "_hw_paid_txt"] = coinText(st.winterPaid || 0);
       stats[p + "_slaughter_open"] = (K.pigs || 0) > 0 && (K.sty || 0) > 0 && st.pigsYear === yr && yd >= WORK.slaughter[0] && yd <= WORK.slaughter[1] && st.tried.slaughter !== yr;
     }
   }
@@ -541,6 +564,22 @@
       st.lastTax = due; st.lastTaxKind = out.kind; st.taxPaid = yr;
     });
   }
+  // Phase 6c, The Hard Winter: kind "dear", "fair", "lend" or "keep". Once a farm year; a refreshed page that repeats it changes nothing.
+  function winterDeal(stats, id, kind) {
+    return withState(stats, id, function (st) {
+      var yr = yearOf(num(stats.campaign_day));
+      if (st.winterDeal === yr) return true;
+      var spare = Math.floor(st.store.grain / 2), half = 0;
+      if (kind === "dear" || kind === "fair") {
+        half = Math.floor(spare * (kind === "dear" ? WINTER_DEAR : WINTER_FAIR) / 2);
+        st.store.grain -= spare; st.held += half; st.total += half;
+      } else if (kind === "lend") {
+        st.store.grain -= spare; st.hay -= Math.floor(st.hay / 2);
+        if (spare > 0) st.seedLoan = { back: Math.round(spare * LOAN_BACK), due: yr + 1 };
+      }
+      st.winterDeal = yr; st.winterKind = kind; st.winterPaid = half;
+    });
+  }
   function setHold(stats, id, on) { return withState(stats, id, function (st) { st.holdOn = !!on; }); }
   // kind: "plough" or "harvest"; success: the check passed (default true). Either way the year's chance is used (tried); only a success earns the bonus (work).
   // The scene does the day, the check and the trust.
@@ -587,6 +626,6 @@
     return st;
   }
 
-  return { HOLDINGS: HOLDINGS, CROPS: CROPS, STOCK: STOCK, HANDS: HANDS, setHands: setHands, build: build, addField: addField, labourCover: labourCover, setStock: setStock, takeProduce: takeProduce, settle: settle, markSeen: markSeen, collect: collect, state: state, setCrop: setCrop, clearField: clearField, setHold: setHold, workDay: workDay, trample: trample, setNeighbourOx: setNeighbourOx, payTax: payTax, taxAssessed: taxAssessed,
+  return { HOLDINGS: HOLDINGS, CROPS: CROPS, STOCK: STOCK, HANDS: HANDS, setHands: setHands, build: build, addField: addField, labourCover: labourCover, setStock: setStock, takeProduce: takeProduce, settle: settle, markSeen: markSeen, collect: collect, state: state, setCrop: setCrop, clearField: clearField, setHold: setHold, workDay: workDay, trample: trample, setNeighbourOx: setNeighbourOx, payTax: payTax, taxAssessed: taxAssessed, winterDeal: winterDeal,
     simulate: simulate, coinText: coinText, seasonOf: seasonOf, yearDay: yearDay, yearOf: yearOf };
 }));
