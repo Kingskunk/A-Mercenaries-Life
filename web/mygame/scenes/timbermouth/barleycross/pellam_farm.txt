@@ -1265,6 +1265,11 @@ You haul two pails up from the well, heat one in the pot over the fire, and wash
 *goto pf_cottage_home
 
 *label pf_cottage_sleep
+*comment MEREL'S VISITS (harvest_home.txt mv_check, mv_visit): her lover turning in at Dusk or Night, once a week on a 50% weekly roll, never in harvest week or while Linnet is lost.
+*if (pf_lover)
+  *gosub_scene timbermouth/barleycross/harvest_home mv_check
+  *if (pf_mv_tonight)
+    *goto_scene timbermouth/barleycross/harvest_home mv_visit
 *set hours_to_pass 8
 *set minutes_to_pass 0
 *set time_advance_call_id "pf_cottage_sleep"

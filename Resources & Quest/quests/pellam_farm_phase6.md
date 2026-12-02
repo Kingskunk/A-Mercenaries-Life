@@ -1,6 +1,6 @@
 # Pellam farm, Phase 6: story quests and Merel's trust gates
 
-Status: **approved 2026-12-02 with every pick in §12 as written. 6a and 6b built 2026-12-02 (The Hedge and the Byre, The Taxman, The Clearing); 6c built 2026-12-02 (Linnet Goes Missing, The Hard Winter); 6d Harvest Home and the night built 2026-12-02; Merel's visits next.** Parent: `Resources & Quest/FARM_PLAN.md` §7a, §10, §10a, §11, §13 (Phase 6). Builds on Phases 1 to 5 (`quests/pellam_farm_deal.md`, `pellam_farm_phase2.md` to `phase5.md`, `pellam_boundary_stone.md`, `pellam_farm_stabling.md`). Numbers marked *(proposal)* are first guesses to tune. My picks for the open questions are in §12.
+Status: **approved 2026-12-02 with every pick in §12 as written. 6a and 6b built 2026-12-02 (The Hedge and the Byre, The Taxman, The Clearing); 6c built 2026-12-02 (Linnet Goes Missing, The Hard Winter); 6d built 2026-12-02 (Harvest Home, the night, Merel's visits); 6e (optional) next.** Parent: `Resources & Quest/FARM_PLAN.md` §7a, §10, §10a, §11, §13 (Phase 6). Builds on Phases 1 to 5 (`quests/pellam_farm_deal.md`, `pellam_farm_phase2.md` to `phase5.md`, `pellam_boundary_stone.md`, `pellam_farm_stabling.md`). Numbers marked *(proposal)* are first guesses to tune. My picks for the open questions are in §12.
 
 ## 1. What Phase 6 adds
 
@@ -208,6 +208,8 @@ After the Clearing, Linnet knows where her father lies. She sets off to find it.
 - **How:** a knock after Linnet is asleep. Described, not quoted after the first time (repeating dialogue rule). She leaves before light.
 - **The benefit:** a unique timed buff, like "Lina's Warmth" (+1 CON). *(Proposal: "Merel's Steadiness", +1 WIS for a day, so the two do not stack the same score.)*
 - **Nothing else changes:** she runs the farm, splits the takings and argues about the hold order the same as before.
+
+**Built 2026-12-02** (`harvest_home.txt` `mv_check`/`mv_visit`/`mv_sleep`, hooked at the top of `pf_cottage_sleep`). Turning in at Dusk or Night as her lover, outside harvest week (`pf_harvest_open`) and not while Linnet is on the road (`pf_ln_leg`). Once a campaign week (`pf_mv_week`; the Harvest Home night counts), on a 50% roll made the first time that week (`pf_mv_mood_week`). Three written nights and three wakings rotate by `pf_mv_count`, none quoted. Merel's Steadiness +1 WIS for 24 hours. Every condition is read inside its own page lock (`pf_mv_page`), because a Stats round trip replays the sleep page with the clock already moved on. Play scripts `mv_*` (8).
 
 ## 10. 6e. Cottage improvements and small farm events *(optional)*
 

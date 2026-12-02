@@ -251,6 +251,7 @@ When the tune ends she lets go, a little out of breath, and pushes her hair back
 *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
   *set pf_lover true
   *set pf_lover_declined false
+  *set pf_mv_week ((((campaign_day - 1) - ((campaign_day - 1) modulo 7)) / 7) + 1)
   *set stat_bump_locked true
   *set locked_stat_bump_page_id page_id
 *set hours_to_pass 1
@@ -306,6 +307,102 @@ Afterward she lies with her head on your chest and her hair everywhere, listenin
 Merel falls asleep almost at once, curled warm against your back, and snores very faintly.
 
 When you wake, her side of the bed is cool and the hearth has been banked. Through the shutter you can hear her clogs on the cobbles and the hens complaining at the hatch, the same as every morning. On the table she has left a cup of milk and the heel of a Harvest Home loaf.
+*if (not(sleep_gear_note = ""))
+  *line_break
+  ${sleep_gear_note}
+*page_break Get up…
+*goto_scene timbermouth/barleycross/pellam_farm pf_cottage_home
+
+*comment ====================================================================================
+*comment MEREL'S VISITS (Phase 6d, plan §9 "Merel's visits afterwards"). From pf_cottage_sleep (pellam_farm.txt) when the player is her lover and turns in at Dusk or
+*comment Night, outside harvest week (pf_harvest_open) and not while Linnet is lost on the road (pf_ln_leg). At most once a campaign week: a 50% roll made the first
+*comment time that week the player turns in (pf_mv_mood_week). Described, never quoted (repeated dialogue); she leaves before light. Merel's Steadiness, +1 WIS for a day.
+*comment ====================================================================================
+
+*comment Sets pf_mv_tonight. The answer is fixed once per page (pf_mv_page), so a Stats round trip that replays the sleep page, with the clock
+*comment already moved on by the sleep, keeps it: every condition, the hour included, is read inside the lock.
+*label mv_check
+*if (not(pf_mv_page = page_id))
+  *set pf_mv_page page_id
+  *set pf_mv_tonight false
+  *if ((((time_period = "Dusk") or (time_period = "Night")) and (not(pf_harvest_open))) and (pf_ln_leg = 0))
+    *gosub mv_roll
+*return
+
+*comment replay-ok: reached only from mv_check inside its own page lock (pf_mv_page), so a replayed page never rolls or counts twice.
+*label mv_roll
+*temp mv_week ((((campaign_day - 1) - ((campaign_day - 1) modulo 7)) / 7) + 1)
+*if (not(pf_mv_mood_week = mv_week))
+  *set pf_mv_mood_week mv_week
+  *temp mv_dice 1
+  *rand mv_dice 1 100
+  *set pf_mv_mood (mv_dice <= 50)
+*set pf_mv_tonight ((pf_mv_mood) and (not(pf_mv_week = mv_week)))
+*if (pf_mv_tonight)
+  *set pf_mv_week mv_week
+  *set pf_mv_count + 1
+*return
+
+*label mv_visit
+*set scenery_subplace "pellam_cottage"
+*set hours_to_pass 1
+*set minutes_to_pass 0
+*set time_advance_call_id "mv_visit"
+*gosub hh_time
+*set ambience_intimacy true
+*temp mv_v (pf_mv_count modulo 3)
+You have only just banked the fire when there is a soft knock at the door. The farmhouse across the yard has gone dark.
+*if (mv_v = 1)
+
+  Merel comes in with her shawl over her nightgown and her feet bare and cold from the cobbles, and she drops the bar across the door behind her before she does anything else. She pushes you back onto the bed and climbs in after you, and for a while it is all laughing and cold feet and the old wool blanket tangled round both of you. Then her hands find their way under your shirt and she stops laughing. She is unhurried and thorough, the way she is with everything on the farm, and she makes you wait until you are both shaking before she lets either of you finish.
+*elseif (mv_v = 2)
+
+  Merel is already unpinning her hair as she comes through the door. She kisses you against the wall by the hearth, her mouth warm and tasting of the cider from supper, and you never quite make it to the bed. The two of you end up on the rug in front of the embers, her shift rucked up round her waist and her knees in the rushes, both of you too impatient to bother with the rest. It is quick and rough and over too soon, and the second time, on the mattress, is not quick at all.
+*else
+
+  Merel slips in and stands for a moment with her back to the door, getting her breath as if she had run across the yard. Then she pulls her nightgown off over her head and lets it drop. She lies back on the wool mattress and pulls you down over her, her heels hooked behind your knees and her fingers in your hair, and holds your eyes the whole time, wanting to see your face. Afterward she laughs quietly into your shoulder at the noise the bed frame made, and hopes aloud that the hens are sound sleepers.
+
+*set unique_buff_input_name "Merel's Steadiness"
+*set unique_buff_input_desc "+1 WIS (A Night with Merel)"
+*set unique_buff_input_stat "wis"
+*set unique_buff_input_bonus 1
+*set unique_buff_input_minutes 1440
+*gosub_scene economy apply_unique_buff
+
+[b][❤️ Merel's Steadiness: +1 WIS for 24 hours][/b]
+*page_break Sleep…
+*goto mv_sleep
+
+*label mv_sleep
+*set scenery_subplace "pellam_cottage"
+*set ambience_intimacy false
+*set hours_to_pass 8
+*set minutes_to_pass 0
+*set time_advance_call_id "mv_sleep"
+*gosub_scene calendar advance_time
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*set sleep_location_id "pellam_cottage"
+*set sleep_is_shared false
+*set sleep_is_permanent_home true
+*set sleep_is_paid_inn false
+*set sleep_tier_name "none"
+*set sleep_tier_stat1 "none"
+*set sleep_tier_bonus1 0
+*set sleep_tier_stat2 "none"
+*set sleep_tier_bonus2 0
+*gosub_scene calendar resolve_sleep
+*gosub_scene calendar update_hub_condition
+*temp mv_w (pf_mv_count modulo 3)
+*if (mv_w = 1)
+  Somewhere before dawn you feel her slide out from under the blanket. The latch lifts and drops, and by the time the cock crows she is in the yard with a pail as if she had never left it.
+*elseif (mv_w = 2)
+  When you wake, her side of the bed is cool and the fire has been built up again. Through the shutter you can hear her calling Linnet out of bed for the hens.
+*else
+  You wake once in the dark to find her dressing by the last of the embers, and she kisses your forehead and is gone. When you wake again it is light.
 *if (not(sleep_gear_note = ""))
   *line_break
   ${sleep_gear_note}
