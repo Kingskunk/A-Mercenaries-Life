@@ -13,6 +13,7 @@
 
 *comment Shared setup so a direct visit and a later return land in the same state. fm_first_hub is true only on the first visit.
 *label fm_enter
+*set scenery_subplace ""
 *temp fm_first_hub false
 *if (not(fm_seen))
   *set fm_first_hub true
@@ -138,6 +139,9 @@
   *else
     # [b]The market on the green[/b]: ${fm_market_closed_reason}.
       *goto_scene Langston/fallowmere/market fm_market_closed
+  *if (fm_bell_stage = 1)
+    # [b]The western bean strip[/b]: follow the lane to the hawthorn hedge. [~15 min]
+      *goto_scene Langston/fallowmere/bell_in_the_beans fm_bell_strip
   # [b]The roads out of the village[/b]: leave Fallowmere.
     *set ow_pos "fm"
     *goto_scene overworld/overworld ow_here

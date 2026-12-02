@@ -262,6 +262,15 @@
       active: function (s) { return s.pf_stage === "offered" || s.pf_stage === "agreed"; }
     },
     {
+      // The Clearing (timbermouth/barleycross/pellam_clearing.txt, 2026-12-02; plan Resources & Quest/quests/pellam_farm_phase6.md §6): Merel asks to be taken to Aldis's grave in the Longshade. Shown while she has asked and the trip is waiting.
+      id: "pellam_clearing", title: "The Clearing",
+      giver: "Merel Pellam, the farm at the end of the Barleycross Lane",
+      place: "Barleycross · the Pellam farm, in the morning",
+      goal: "Merel wants to stand once where Aldis lies, in the Trampled Clearing deep in the Longshade. Set out with her from the farm on a morning outside winter.",
+      clues: function (s) { return ["It is about two days there and back, with a night's camp. Linnet will stay with a neighbour."]; },
+      active: function (s) { return s.pf_clearing === "asked"; }
+    },
+    {
       // The Boundary Stone (timbermouth/barleycross/pellam_boundary_stone.txt, 2026-11-30; plan Resources & Quest/quests/pellam_boundary_stone.md): Abner Ruddock's strip beside the Pellam farm, paper against custom, heard by Wenna Hart. Counts toward the level-up pool when won (bs_won).
       id: "pellam_boundary_stone", title: "The Boundary Stone",
       giver: "Merel Pellam, the farm at the end of the Barleycross Lane",
@@ -453,6 +462,51 @@
         return c;
       },
       active: function (s) { var st = Number(s.ahf_stage) || 0; return st >= 1 && st < 5; }
+    },
+    {
+      id: "fallowmere_bell",
+      title: "The Bell in the Beans",
+      place: "Fallowmere",
+      giver: function (s) {
+        if (s.fm_bell_first === "board" || truthy(s.fm_bell_contract)) {
+          return truthy(s.fm_know_head) ? "Aubrey Fenn, the Village Head's Hall" : "The Village Head's Hall";
+        }
+        return truthy(s.met_piers_weller) ? "Piers Weller, The Grey Gander" : "A ploughman at The Grey Gander";
+      },
+      goal: function (s) {
+        var st = Number(s.fm_bell_stage) || 0;
+        var head = truthy(s.fm_know_head) ? "Aubrey Fenn" : "the village head";
+        if (st === 2) {
+          return "Report back to " + head + " at Fallowmere's Village Head's Hall.";
+        }
+        return "Go out to Fallowmere's western bean strip after sundown and deal with what rose by the hawthorn hedge (or gather leads in the village first).";
+      },
+      clues: function (s) {
+        var c = [];
+        if (truthy(s.met_piers_weller)) {
+          c.push("Piers Weller's plough hooked an old iron helmet and a cracked bronze bell beside the west thorn hedge; after dark, a figure in rusted mail stood up out of the ditch.");
+        }
+        if (truthy(s.fm_bell_clue_bell)) {
+          c.push("The cracked bronze bell carries the closed-doorway mark of Veyra the Dawn-Warden, buried to hold a hasty war grave quiet. Inside the helmet rim is a Meridian three-headed hawk and the scratched name E. Crowe, 4th.");
+        }
+        if (truthy(s.fm_bell_clue_orders)) {
+          c.push("Aubrey Fenn's thirty-year-old parish roll marks that corner as the Pikeman's Bank, where a wounded Meridian corporal held the west hedge during the Broken Crown War waiting on a relief cart that never returned.");
+        }
+        if (truthy(s.fm_bell_clue_ione)) {
+          c.push("Ione Brackett warned that old war dead do not yield to threats; a hard strike or blessed water can put them down, and the bank by the big thorn root gives firm footing.");
+        }
+        if (truthy(s.fm_bell_clue_tube)) {
+          c.push("A brass dispatch tube under the hedge roots holds a faded Meridian order: Corporal Edmon Crowe, Fourth Banner, to hold the west hedge line until properly relieved.");
+        }
+        if (truthy(s.fm_bell_prep_ground)) {
+          c.push("A dry root bank along the hawthorn hedge gives solid footing and cover clear of the muddy bean furrows.");
+        }
+        return c;
+      },
+      active: function (s) {
+        var st = Number(s.fm_bell_stage) || 0;
+        return st >= 1 && st < 5;
+      }
     },
     {
       id: "barolo_sour_casks",

@@ -124,7 +124,10 @@ A small farm closes off the far end of the lane: a low farmhouse with a byre und
   *if (((time_period = "Night") or (time_period = "Pre-Dawn")) or (weather_severity >= 3))
     Merel lets you in and opens her account book on the table by the fire.
   *else
-    Merel sees you at the gate and fetches her account book from the house.
+    *if (pf_clearing_done)
+      Merel sees you at the gate and comes down the yard to meet you, and walks you back to the house for her account book.
+    *else
+      Merel sees you at the gate and fetches her account book from the house.
   *if (pf_rep_harvest)
     *if (pf_rep_harvest_kind = "good")
       The harvest came in heavy this year, the best the strip has given in a long while.
@@ -188,6 +191,18 @@ A small farm closes off the far end of the lane: a low farmhouse with a byre und
 
 *comment ── THE BOUNDARY STONE (Phase 5d, pellam_boundary_stone.txt): Merel's word about Ruddock's strip once two fields are worked and a harvest is in, then Marlowe's clerk on a later day. By day only. ──
 *temp pf_bs_day (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")) and (weather_severity < 3)
+*comment ── THE TAXMAN (Phase 6a, pellam_taxman.txt): the assessor from the Factor's Hall, by day in his mid-Scorpio window, while this year's land tax is unpaid. ──
+*if ((pf_tax_open) and (pf_bs_day))
+  *goto_scene timbermouth/barleycross/pellam_taxman tx_hook
+*comment ── THE CLEARING (Phase 6b, pellam_clearing.txt): Merel asks at dusk to be taken to where Aldis lies; trust 3+, a season after the deal, not in winter. ──
+*if (((pf_clearing = "none") and (pf_trust >= 3)) and (((time_period = "Dusk") and (weather_severity < 3)) and ((not(current_season = "Winter")) and ((campaign_day >= (pf_deal_day + 90)) and (campaign_day >= pf_clearing_wait_day)))))
+  *if ((dg_seen_lsf_r12) or (peddler_stage = "resolved"))
+    *goto_scene timbermouth/barleycross/pellam_clearing cl_ask
+*comment ── THE HEDGE AND THE BYRE (Phase 6a, pellam_hedge.txt): the Garrows' cow in the field on a spring or summer morning after the deal day; a hedge laid badly gives again 30 days on. ──
+*if (((pf_hedge = "none") and (campaign_day > pf_deal_day)) and (((time_period = "Morning") and (weather_severity < 3)) and ((current_season = "Spring") or (current_season = "Summer"))))
+  *goto_scene timbermouth/barleycross/pellam_hedge ph_hook
+*if (((pf_hedge = "weak") and (pf_bs_day)) and (campaign_day >= (pf_hedge_day + 30)))
+  *goto_scene timbermouth/barleycross/pellam_hedge ph_rebreak
 *if (((bs_stage = "none") and (pf_bs_day)) and (((pf_first_harvest) or (pf_harvest_in)) and (pf_f2_state = "cleared")))
   *goto_scene timbermouth/barleycross/pellam_boundary_stone bs_hook
 *if (((bs_stage = "told") and (pf_bs_day)) and (campaign_day > bs_told_day))
@@ -232,6 +247,9 @@ A small farm closes off the far end of the lane: a low farmhouse with a byre und
       You latch the byre door behind you and go back out into the yard.
 
       *goto pf_menu
+  *if ((pf_clearing = "asked") and (((time_period = "Morning") and (weather_severity < 3)) and (not(current_season = "Winter"))))
+    # Set out with Merel for the clearing where Aldis lies. [~2 days]
+      *goto_scene timbermouth/barleycross/pellam_clearing cl_go
   # Sit down with Merel over the farm's business.
     *goto pf_business
   *if (pf_cottage)

@@ -37,6 +37,10 @@
  *        coin guard), and produce taken home in kind, paid out of the waiting share.
  *      Holdings.setHands(stats, id, kind, count) / build(stats, id, what) / addField(stats, id, leased)   Phase 5: hire to a count, start a building or a
  *        planting (what: "barn", "orchard", "bees", "mill", "lease"), add the fallow strip. Each sets a value, so a repeat changes nothing.
+ *      Holdings.trample(stats, id) / setNeighbourOx(stats, id, on)   Phase 6a: the cow in the young rows this year (-10 percent on the worked field's harvest); the Garrows' ox
+ *        lent at ploughing (the same +5 percent as the farm's own ox).
+ *      Holdings.payTax(stats, id, discount)   Phase 6a: the land tax paid in person in the assessor's window (year days 215 to 224) at a discount of up to a quarter;
+ *        the week holding TAX_DAY skips a year already paid. Publishes pf_tax_open, pf_tax_due(_txt), pf_last_tax_txt, pf_last_tax_kind.
  *      Holdings.simulate(id, startDay, days, seed, opts)  a fresh holding run forward, for tools/check_holdings.js (opts: crops, cleared, hold, plough, harvest).
  */
 (function (root, factory) {
@@ -91,7 +95,8 @@
   var MEREL_HANDS = 8;
   var HANDS = { farmhand: { name: "Farmhand", hands: 4, wage: 35 }, shepherd: { name: "Shepherd boy", hands: 2, wage: 14, flock: true } };   // wage: copper a week (5c and 2c a day)
   var BUILD = { barn: { weeks: 3 }, orchard: { weeks: 0 }, bees: { weeks: 0 }, mill: { weeks: 0 }, lease: { weeks: 0 } };
-  var APPLES = 195, HONEY = 165, MILL_RENT = 225, TAX_DAY = 235;   // year days: apples in Libra, honey in late Virgo, the mill's rent and the assessor in Scorpio
+  var APPLES = 195, HONEY = 165, MILL_RENT = 225, TAX_DAY = 224;   // year days: apples in Libra, honey in late Virgo, the mill's rent and the assessor in Scorpio
+  var TAX_WINDOW = [215, 224];   // Phase 6a: the assessor is at the farm mid-Scorpio; a player there by day meets him (payTax). The week holding TAX_DAY pays any year not paid in person.
   function labourNeed(st) {
     var K = st.stock || {}, n = 0, flock = 0;
     (st.fields || []).forEach(function (f) { if (f.crop !== "weeds" && !(f.id === "weedy" && !f.cleared)) n += 2; });
@@ -193,7 +198,8 @@
           for (k = 1; k <= 26; k++) m += evMult(seed, self.tile, "grain", day - 7 * k);
           m /= 26;
           m = 1 - (1 - m) * C.blight;                                           // oats take a blight half as hard (a bumper year lifts them less too)
-          var bonus = (st.work.plough === yr ? 1.1 : 1) * (K.ox > 0 ? 1.05 : 1);  // the ploughing work day; the farm's own ox
+          var bonus = (st.work.plough === yr ? 1.1 : 1) * ((K.ox > 0 || st.neighbourOx) ? 1.05 : 1);  // the ploughing work day; the farm's own ox, or the Garrows' lent at ploughing (Phase 6a)
+          if (st.trampled === yr && f.id === "worked") bonus *= 0.9;               // The Hedge and the Byre (Phase 6a): the Garrows' cow ran through the young rows this year
           var worth = Math.round(C.worth * f.size * f.soil * m * bonus * short);
           var sellMult = (st.work.harvest === yr && C.at === SCORPIO_1 ? 1.1 : 1);   // the harvest work day: a cleaner cut sells better
           var seedThird = Math.round(worth / 3), rest = worth - seedThird;
@@ -273,7 +279,7 @@
         r.wages = (Hh.farmhand || 0) * HANDS.farmhand.wage + (Hh.shepherd || 0) * HANDS.shepherd.wage;
         r.cost += r.wages;
         if (st.mill && weekHolds(day, MILL_RENT)) { r.mill = 150; r.notes.push("mill"); }       // the mill's rent: the player's alone (paid out in runWeeks, outside the split)
-        if (weekHolds(day, TAX_DAY)) r.tax = taxAssessed(st);
+        if (weekHolds(day, TAX_DAY)) { r.tax = taxAssessed(st); r.taxYear = yearAt(day, TAX_DAY); }
         r.field += Math.max(0, r.stockIn);
         if (r.stockIn < 0) r.cost += -r.stockIn;
         r.cost += r.feed;
@@ -297,6 +303,26 @@
     return st;
   }
 
+  // Pay a land-tax bill: the put-by first (a surplus goes back into the split, half to the player's waiting share); a shortfall is the player's half, from the
+  // waiting share, then in kind (grain, then hens past the first dozen, a goose, sheep). Land is never taken. Returns what moved, for the weekly report.
+  function payDue(st, due) {
+    var paid = Math.min(due, st.taxPut), over = st.taxPut - paid, owe = Math.ceil((due - paid) / 2), out = { back: 0, fromHeld: 0, kind: false };
+    st.taxPut = 0;
+    if (over > 0) { var back = Math.floor(over / 2); st.held += back; st.total += back; out.back = back; }
+    if (owe > 0) {
+      var fromHeld = Math.min(owe, st.held); st.held -= fromHeld; st.total -= fromHeld; out.fromHeld = fromHeld; owe -= fromHeld;
+      if (owe > 0) {
+        var bushels = Math.min(Math.ceil(owe / 10), Math.floor(st.store.grain)); st.store.grain -= bushels; owe -= bushels * 10;
+        var K2 = st.stock || {};
+        if (owe > 0 && st.hens > 12) { var h = Math.min(st.hens - 12, Math.ceil(owe / 3)); st.hens -= h; owe -= h * 3; }
+        if (owe > 0 && (K2.geese || 0) > 0) { K2.geese -= 1; owe -= 8; }
+        if (owe > 0 && (K2.sheep || 0) > 0) { var sh = Math.min(K2.sheep, Math.ceil(owe / 50)); K2.sheep -= sh; owe -= sh * 50; }
+        out.kind = true;
+      }
+    }
+    return out;
+  }
+
   // Work out every whole week from st.day up to `today`. Mutates st; returns the number of weeks settled.
   function runWeeks(def, st, today, seed) {
     var n = 0;
@@ -309,22 +335,12 @@
       // Phase 5: the mill's rent is the player's alone
       if (w.mill) { st.held += w.mill; st.total += w.mill; share += w.mill; }
       // Phase 5: the land tax, once a year. The put-by pays it; a surplus goes back into the split, a shortfall is the player's half from the waiting share, then in kind.
-      if (w.tax) {
-        var due = w.tax, paid = Math.min(due, st.taxPut), over = st.taxPut - paid, owe = Math.ceil((due - paid) / 2);
-        st.taxPut = 0;
-        if (over > 0) { var back = Math.floor(over / 2); st.held += back; st.total += back; share += back; }
-        if (owe > 0) {
-          var fromHeld = Math.min(owe, st.held); st.held -= fromHeld; st.total -= fromHeld; share -= fromHeld; owe -= fromHeld;
-          if (owe > 0) {
-            var bushels = Math.min(Math.ceil(owe / 10), Math.floor(st.store.grain)); st.store.grain -= bushels; owe -= bushels * 10;
-            var K2 = st.stock || {};
-            if (owe > 0 && st.hens > 12) { var h = Math.min(st.hens - 12, Math.ceil(owe / 3)); st.hens -= h; owe -= h * 3; }
-            if (owe > 0 && (K2.geese || 0) > 0) { K2.geese -= 1; owe -= 8; }
-            if (owe > 0 && (K2.sheep || 0) > 0) { var sh = Math.min(K2.sheep, Math.ceil(owe / 50)); K2.sheep -= sh; owe -= sh * 50; }
-            w.notes.push("tax_kind");
-          }
-        }
-        w.notes.push("tax"); st.lastTax = due;
+      // A year the player paid in person (payTax, Phase 6a) is skipped.
+      if (w.tax && st.taxPaid !== w.taxYear) {
+        var out = payDue(st, w.tax);
+        share += out.back - out.fromHeld;
+        if (out.kind) w.notes.push("tax_kind");
+        w.notes.push("tax"); st.lastTax = w.tax; st.lastTaxKind = out.kind; st.taxPaid = w.taxYear;
       }
       // the byre keeps a reserve of 40 bushels (seed and winter feed); the rest of the kept third feeds Merel's house
       if (w.stored) st.store.grain = Math.min(st.barn === 1 ? BARN_RESERVE : RESERVE, st.store.grain + w.stored);
@@ -398,6 +414,12 @@
       stats[p + "_mill"] = !!st.mill;
       stats[p + "_fields"] = st.fields.length;
       stats[p + "_last_tax_txt"] = coinText(st.lastTax || 0);
+      stats[p + "_last_tax_kind"] = !!st.lastTaxKind;
+      // Phase 6a: the assessor's window (by year day), this year's bill as he would count it, and whether it is still to pay
+      var due = taxAssessed(st);
+      stats[p + "_tax_due"] = due;
+      stats[p + "_tax_due_txt"] = coinText(due);
+      stats[p + "_tax_open"] = due > 0 && yd >= TAX_WINDOW[0] && yd <= TAX_WINDOW[1] && st.taxPaid !== yr;
       stats[p + "_slaughter_open"] = (K.pigs || 0) > 0 && (K.sty || 0) > 0 && st.pigsYear === yr && yd >= WORK.slaughter[0] && yd <= WORK.slaughter[1] && st.tried.slaughter !== yr;
     }
   }
@@ -504,6 +526,21 @@
       st.held -= c;
     });
   }
+  // Phase 6a (quests/pellam_farm_phase6.md §4): the Garrows' cow trampled the worked field this year (a tenth off its harvest); the Garrows lend their ox at ploughing.
+  // Each sets a value, so a refreshed page that repeats it changes nothing.
+  function trample(stats, id) { return withState(stats, id, function (st) { st.trampled = yearOf(num(stats.campaign_day)); }); }
+  function setNeighbourOx(stats, id, on) { return withState(stats, id, function (st) { st.neighbourOx = !!on; }); }
+  // Phase 6a, The Taxman: the player is at the farm when the assessor comes, and the bill is paid now at a discount (0 to 0.25: his measure caught, the count argued,
+  // a coin in his hand). The weekly tick then skips this year. Safe to repeat: a year already paid changes nothing.
+  function payTax(stats, id, discount) {
+    return withState(stats, id, function (st) {
+      var yr = yearOf(num(stats.campaign_day));
+      if (st.taxPaid === yr) return true;
+      var d = Math.max(0, Math.min(0.25, num(discount))), due = Math.round(taxAssessed(st) * (1 - d));
+      var out = payDue(st, due);
+      st.lastTax = due; st.lastTaxKind = out.kind; st.taxPaid = yr;
+    });
+  }
   function setHold(stats, id, on) { return withState(stats, id, function (st) { st.holdOn = !!on; }); }
   // kind: "plough" or "harvest"; success: the check passed (default true). Either way the year's chance is used (tried); only a success earns the bonus (work).
   // The scene does the day, the check and the trust.
@@ -550,6 +587,6 @@
     return st;
   }
 
-  return { HOLDINGS: HOLDINGS, CROPS: CROPS, STOCK: STOCK, HANDS: HANDS, setHands: setHands, build: build, addField: addField, labourCover: labourCover, setStock: setStock, takeProduce: takeProduce, settle: settle, markSeen: markSeen, collect: collect, state: state, setCrop: setCrop, clearField: clearField, setHold: setHold, workDay: workDay,
+  return { HOLDINGS: HOLDINGS, CROPS: CROPS, STOCK: STOCK, HANDS: HANDS, setHands: setHands, build: build, addField: addField, labourCover: labourCover, setStock: setStock, takeProduce: takeProduce, settle: settle, markSeen: markSeen, collect: collect, state: state, setCrop: setCrop, clearField: clearField, setHold: setHold, workDay: workDay, trample: trample, setNeighbourOx: setNeighbourOx, payTax: payTax, taxAssessed: taxAssessed,
     simulate: simulate, coinText: coinText, seasonOf: seasonOf, yearDay: yearDay, yearOf: yearOf };
 }));

@@ -895,7 +895,7 @@
           }
           return out;
         },
-        see: ["western_vale", "stenmark", "grey_marches", "meridian_empire"]
+        see: ["western_vale", "stenmark", "grey_marches", "meridian_empire", "grey_rising"]
       },
       {
         id: "iron_bull", category: "factions", title: "The Iron Bull Free Company",
@@ -912,13 +912,80 @@
       /* ------------------------------------------------------------------ PLACES */
 
       {
+        id: "caldren", category: "places", title: "Caldren",
+        link: ["Caldren"],
+        sub: "The continent and its five regions",
+        tags: ["Geography"], aliases: ["continent", "Meridian", "Brannor", "Ormere", "Serevan"],
+        body: [
+          "Caldren has five regions. The [[grey_marches|Grey Marches]] occupy its southern edge, where the Coldspine mountains cross the land above [[port_valen|Port Valen]], the continent's southernmost city.",
+          "<b>[[meridian|Meridian]]</b> lies in the center of Caldren, north of the Grey Marches. It was the heartland of the [[meridian_empire|Meridian Empire]].",
+          "<b>[[brannor|Brannor]]</b> occupies the north, a country of lake valleys and mountain passes. <b>[[ormere|Ormere]]</b> follows the western coast, where towns overlook deep bays. <b>[[serevan|Serevan]]</b> reaches the eastern coast from an interior of dry grasslands and river valleys.",
+          "<b>What still binds the regions</b>",
+          "Merchants across Caldren still date contracts by the [[imperial_reckoning|Imperial Reckoning]]. Coins vary from port to port, but familiar imperial weights and measures let traders agree on quantities of silver and cargo.",
+          "Old charters, land grants, and toll exemptions still carry weight. An imperial seal can show what rights the Crown granted, and each local court decides whether those rights still apply.",
+          "Ormere's ships carry goods along the coast, Serevan's grain moves downriver to its eastern ports, and Brannor's passes carry trade through the north. Where Meridian's bridges and roads lie broken, merchants depend on the ports and crossings that stayed open.",
+          "<b>Relations thirty years after the war</b>",
+          "<b>The [[grey_marches|Grey Marches]].</b> Port Valen ships the Vale's wool, hemp, and wine to Ormere, buys grain from Serevan in lean years, and supplies Meridian's southern counties. Valen and Ormere compete for freight and fees. The Marches remember the Grey Rising and are wary when Meridian lords invoke old imperial claims.",
+          "<b>[[ormere|Ormere]].</b> Ormere's ships carry goods for the Marches and sell Serevan grain in western markets. Some ports also trade inland with Meridian. The councils share patrols and compete with each other and Port Valen for cargo. They welcome trade with Meridian's lords and distrust talk of restoring an imperial fleet.",
+          "<b>[[brannor|Brannor]].</b> The valleys sell timber and wool to Ormere and trade through the passes with Meridian's northern counties. Meridian merchants want steady tolls and reliable crossings. The Valley Assembly guards its right to settle disputes over the passes, whose forts once answered to the Crown.",
+          "<b>[[serevan|Serevan]].</b> Serevan sells grain to Ormere, Port Valen, and parts of Meridian where canals still lie broken. In dry years, coastal merchants want to keep exports moving and inland towns want to keep grain at home. The league is wary of Meridian lords invoking old grants to claim a share of its water.",
+          "<b>[[meridian|Meridian]].</b> Surviving duchies and counties trade with whichever neighbors their roads still reach. The hardest-hit lowlands buy grain and tools from outside the region. Some lords see reopening the old roads as a way to rebuild. Others cite imperial grants to claim tolls or land, and neighboring rulers dispute those claims."
+        ],
+        see: ["grey_marches", "meridian", "brannor", "ormere", "serevan", "meridian_empire", "port_valen", "imperial_reckoning"]
+      },
+      {
+        id: "meridian", category: "places", title: "Meridian",
+        sub: "The old imperial heartland",
+        tags: ["Geography", "Empire"], aliases: ["imperial heartland", "duchies", "counties", "Crown counties"],
+        body: [
+          "Meridian lies in central [[caldren|Caldren]], north of the [[grey_marches|Grey Marches]]. Under the Empire, dukes held their duchies from the Crown, and counts governed the counties within them. In the central lowlands, some counts answered directly to the Crown.",
+          "As the provinces rose against the Crown in the [[broken_crown_war|Broken Crown War]], fighting spread into those lowlands. Armies took the grain and fought for the river crossings. Siege magic shattered bridges and river gates. Floods drowned some farms, while broken canals left others dry. Stretches of the old imperial roads still end at ruined crossings.",
+          "Thirty years on, some dukes still collect rents and call up troops across several counties. Elsewhere, counts govern on their own and dispute old boundaries. Border counties took in families fleeing the lowlands, and markets grew along the roads that stayed open. In the ruined Crown counties, returning families and new settlers still argue over who owns the land."
+        ],
+        see: ["caldren", "grey_marches", "meridian_empire", "broken_crown_war"]
+      },
+      {
+        id: "ormere", category: "places", title: "Ormere",
+        link: ["Ormere"],
+        sub: "The chartered ports of the western coast",
+        tags: ["Geography", "Trade"], aliases: ["western coast", "chartered ports", "harbor charters"],
+        body: [
+          "Ormere lies along [[caldren|Caldren]]'s western coast. Under the [[meridian_empire|Meridian Empire]], the Crown granted its major ports written charters. The port councils could run their own harbor courts and collect dock fees. In return they maintained the quays and sent the Crown a share of their customs revenue.",
+          "Ormere's councils broke with the Crown during the [[harbor_refusal|Harbor Refusal]]. They kept trade moving by sea and agreed to share the cost of patrols and admit ships driven into a neighboring harbor by storms or raiders.",
+          "The councils still keep those agreements and set their own dock fees. Some want closer trade with [[port_valen|Port Valen]], a free city with an old imperial charter of its own. Others worry their warehouses will sit empty if Valen's factors win the routes their towns depend on."
+        ],
+        see: ["caldren", "port_valen", "meridian_empire", "broken_crown_war", "harbor_refusal"]
+      },
+      {
+        id: "brannor", category: "places", title: "Brannor",
+        link: ["Brannor"],
+        sub: "The confederation of the northern valleys",
+        tags: ["Geography"], aliases: ["Valley Assembly", "northern valleys", "pass wardens"],
+        body: [
+          "Brannor occupies northern [[caldren|Caldren]], where mountain passes link lake towns and valleys. Each valley governs itself. Some answer to hereditary houses. Others elect a reeve or are governed from a lake town. Every valley sends a representative to the Valley Assembly.",
+          "The settlement that ended the [[war_of_the_passes|War of the Passes]] placed each pass under the joint control of the valleys it connects. Those valleys choose a warden together for a three-year term. Tolls pay for the road, the fort, and the crews who keep the crossing open in winter. A warden can close the pass in an emergency. If either valley contests the closure, the Valley Assembly hears the case."
+        ],
+        see: ["caldren", "war_of_the_passes", "broken_crown_war", "meridian_empire"]
+      },
+      {
+        id: "serevan", category: "places", title: "Serevan",
+        link: ["Serevan"],
+        sub: "The eastern league of river towns and coastal cities",
+        tags: ["Geography", "Trade"], aliases: ["League Council", "Water Court", "eastern river towns"],
+        body: [
+          "Serevan stretches from the dry grasslands and river valleys of eastern [[caldren|Caldren]] to the coast. After the [[canal_revolt|Canal Revolt]], the river towns and coastal cities formed a league. Each governs itself and sends representatives to the League Council. The council makes trade agreements and pays for works that serve more than one town. Coastal cities help fund the canals because their granaries depend on inland harvests.",
+          "The Water Court sets the irrigation schedule and settles disputes over water. Water rights belong to the communities that draw from the river. Local crews work the gates under the court's orders. The court can order a gate reopened and can reduce a town's share in a dry year, even when the upstream landowners object."
+        ],
+        see: ["caldren", "canal_revolt", "broken_crown_war", "meridian_empire"]
+      },
+      {
         id: "grey_marches", category: "places", title: "The Grey Marches",
         link: ["Grey Marches"],
         sub: "The frontier borderland",
         tags: ["Regional", "Trade"], aliases: ["Marches", "frontier", "borderland", "map", "regions", "economy", "trade", "goods", "powers"],
         body: function (s) {
           var out = [
-            "A frontier borderland between the coastal routes and the northern highlands. Highland valleys lie north of the Grey River, downland and farms west of it, and peat bogs and reed flats east of it. The river runs south through the [[valen_reach|Valen Reach]] to Port Valen."
+            "A frontier region on the southern edge of [[caldren|Caldren]], between the coast and the northern highlands. Highland valleys lie north of the Grey River, downland and farms west of it, and peat bogs and reed flats east of it. The river runs south through the [[valen_reach|Valen Reach]] to Port Valen."
           ];
           var held = [];
           if (truthy(s.codex_stenmark)) {
@@ -936,7 +1003,7 @@
           }
           return out;
         },
-        see: ["valen_reach", "port_valen", "alderford", "black_sinks", "broken_crags", "stenmark", "karrs_keep", "ashbrook", "house_gault", "western_vale", "skell", "great_sedge", "grey_river"]
+        see: ["valen_reach", "port_valen", "alderford", "black_sinks", "broken_crags", "stenmark", "karrs_keep", "ashbrook", "house_gault", "western_vale", "skell", "great_sedge", "grey_river", "grey_rising"]
       },
       {
         id: "valen_reach", category: "places", title: "The Valen Reach",
@@ -976,7 +1043,7 @@
           "A port city built where the Grey River comes down out of its limestone gorge and spreads into the estuary. The river reaches it from a fork in the north, where its two arms meet: the Grey itself, running up to Alderford, and the Ashrun, a smaller stream from the western forest. The city climbs the slope behind the harbor in terraces of slate roofs and grey stone. It calls itself a free city, and has since the Old Charter of Meridian gave it the road and the right to keep its own gate. From here, its Council and factors administer the [[valen_reach|Valen Reach]]. The doors on the plaza of the Heights all carry the same three-masted seal.",
           "The city runs down in layers: the Heights with their council hall and bronze scale, the workshops and wagon yards of the Middle Ward, the wharves along the water, and at the canal's edge Dredge-End, a cramped warren of leaning terraces and broken lanes, older and poorer than the rest. The Greybridge crosses the river just above its tidal reach, tying the city to the west-bank road. The landward wall has two gates. The River Gate in the west opens on the Grey River road, which follows the river cuttings north to the fork. There the road to Timbermouth climbs the west arm into the uplands, forty miles from the city. The Charter Gate in the east opens on the old imperial road; its north-east branch, the High Grey Road, crosses the high ground above the Grey to the weir town, thirty miles away."
         ],
-        see: ["valen_reach", "gilded_scales", "port_watch", "black_oath", "alderford", "iron_carrion", "harbor_quayside", "dredge_end", "middle_ward", "upper_wharves", "civic_heights", "council", "grey_marches"]
+        see: ["valen_reach", "gilded_scales", "port_watch", "black_oath", "alderford", "iron_carrion", "harbor_quayside", "dredge_end", "middle_ward", "upper_wharves", "civic_heights", "council", "grey_marches", "ormere"]
       },
       {
         id: "alderford", category: "places", title: "Alderford",
@@ -1220,33 +1287,107 @@
         unlock: "codex_meridian_empire",
         body: [
           "Long before its collapse, the Meridian Empire was already failing, worn down by centuries of bureaucratic rot, warring client kingdoms, regional rebellions, and border wars. The huge stone causeways, fortified weirs, and river booms across the Marches are what it left behind. Its legions withdrew thirty years ago, and its center went silent without ever formally giving up its frontier holdings.",
-          "Today the continent is a patchwork of ruined successor territories, and petty warlords, each carving a small kingdom out of the wreckage."
+          "The Empire took its name from [[meridian|Meridian]], its heartland on the continent of [[caldren|Caldren]]. Its former holdings are now divided among successor states, free cities, and local lords.",
+          "<b>[[meridian|Meridian]].</b> In the imperial heartland, dukes held their lands from the Crown, and counts governed the counties within them. Some lowland counties answered directly to the emperor. These lands supplied the treasury with taxes, the imperial granaries with grain, and the armies with recruits. In return, the Crown recognized titles and inheritances, settled disputes between great houses, and maintained the main roads, bridges, and canals.",
+          "<b>The [[grey_marches|Grey Marches]].</b> The Crown governed through local powers. House Gault held the Western Vale under an imperial grant, with House Karr owing fealty to Gault. The houses owed taxes and troops. Port Valen paid customs under its own charter, which gave the city control of its gate and road. Imperial garrisons guarded key crossings, and provincial charters set out who could collect tolls and which wharves and church grounds were exempt.",
+          "<b>[[ormere|Ormere]].</b> The Crown granted charters to the major western ports. Their councils ran their own harbor courts, set dock fees, and maintained the quays. They sent the Crown a share of customs revenue, and the imperial fleet protected merchant shipping. When the Crown needed money or ships, it dealt with the councils that controlled the harbors.",
+          "<b>[[brannor|Brannor]].</b> The northern valleys kept their own rulers and customs, while an imperial governor commanded the forts on the main passes. The valleys supplied recruits and provisions and helped maintain the pass roads. In return, the Crown paid the garrisons, kept the crossings guarded, and provided an authority the valleys could appeal to when one tried to close a road the others needed.",
+          "<b>[[serevan|Serevan]].</b> The Crown ruled through river lords who owed grain, taxes, and troops. Imperial grants confirmed their lands and gave some of them charge of the main irrigation gates. The Crown recognized longstanding agreements over when each community could draw water and helped maintain canals that served several towns. Local water judges heard disputes, but their rulings depended on the lords who held the gates."
         ],
-        see: ["broken_crown_war", "imperial_booms", "sanctuary_charter", "baron_karr", "house_gault", "skell", "carrion_founding", "imperial_reckoning"]
+        see: ["first_dynasty", "meridian", "broken_crown_war", "imperial_booms", "sanctuary_charter", "baron_karr", "house_gault", "skell", "carrion_founding", "imperial_reckoning"]
+      },
+      {
+        id: "first_dynasty", category: "history", title: "The First Dynasty",
+        link: ["First Dynasty", "First Imperial Dynasty"],
+        sub: "The emperors who wielded the Voice",
+        tags: ["Empire"], aliases: ["First Emperor", "the Voice", "dawn era", "First Imperial Dynasty"],
+        unlock: "codex_meridian_empire",
+        body: [
+          "Legend says the First Emperor was summoned to [[caldren|Caldren]] from another world beyond the heavens. The oldest stories say that with his voice alone he could split mountains, part seas, and command storms. His subjects worshiped him as a god walking among them.",
+          "The Voice passed down the ruling line and weakened over the generations. The family arranged marriages between close relatives in the belief that keeping the bloodline pure would preserve the gift. It continued to fade. When the last emperor who could wield the Voice died, the First Dynasty ended. No later emperor could wield it. The later court counted the year of his death as Year 1 of the [[imperial_reckoning|Imperial Reckoning]].",
+          "In the centuries that followed, the emperors gave their patronage to the [[church_true_sun|Church of the True Sun]]. They swore their oaths under the [[sun_father|Sun-Father]], and the Church crowned them in his name. The Empire endured for almost four more centuries before the [[broken_crown_war|Broken Crown War]]."
+        ],
+        see: ["imperial_reckoning", "meridian_empire", "church_true_sun", "sun_father", "broken_crown_war"]
       },
       {
         // The "IR" after every date (calendar.txt calendar_date). Open from the start: the player reads a date on the first page.
         id: "imperial_reckoning", category: "history", title: "The Imperial Reckoning",
         link: ["Imperial Reckoning"],
         sub: "How the year is counted",
-        tags: ["Empire"], aliases: ["IR", "the year", "calendar", "months", "weekdays"],
+        tags: ["Empire"], aliases: ["IR", "the year", "calendar", "months", "weekdays", "Year 1"],
         body: [
           "Years in the Marches are still counted in the Imperial Reckoning, the Meridian Empire's own count, written IR after a date: the 17th of Scorpio, 428 IR. The legions left thirty years ago, but no lord since has been strong enough to start a count of their own, and most people simply say \"this year\".",
+          "Year 1 marks the death of the last emperor who could wield the Voice and the end of the [[first_dynasty|First Dynasty]]. A later imperial court adopted the Reckoning and counted back to the year of his death.",
           "The twelve months carry the old star-sign names, three to a season: Aries, Taurus and Gemini in spring; Cancer, Leo and Virgo in summer; Libra, Scorpio and Sagittarius in autumn; Capricorn, Aquarius and Pisces in winter. Each runs about thirty days.",
           "The week has seven days: Ironday, Tideday, Marketday, Hearthday, Forgeday, Greyday and Hallowday, the rest day, when work stops and most halls and shops close."
         ],
-        see: ["meridian_empire"]
+        see: ["first_dynasty", "meridian_empire"]
       },
       {
         id: "broken_crown_war", category: "history", title: "The Broken Crown War",
         link: ["Broken Crown War"],
-        sub: "The war that finished the Empire",
-        tags: ["Empire"], aliases: ["war of succession", "Broken Crown"],
+        sub: "The revolts that ended imperial rule",
+        tags: ["Empire"], aliases: ["war of independence", "independence revolts", "provincial rebellions", "Broken Crown"],
         unlock: "codex_meridian_empire",
         body: [
-          "A war of succession fought across the western provinces thirty years ago. It drained the imperial treasury, broke the last noble dynasties, and split the realm for good. It did not start the Empire's fall. It was the last blow."
+          "The Broken Crown War (397–398 IR) was the series of overlapping wars for independence that ended the Empire. The Crown faced revolts in every territory it governed beyond its heartland. Provincial lords and chartered cities fought for control of their own lands, roads, and revenues, each under its own leaders.",
+          "<b>395–396 IR.</b> Years of unrest had left the Crown short of coin and its garrisons short of pay. The war for the throne ended when Cassivar murdered his brother, Emperor Tiberan, and took the crown. He inherited a depleted army and treasury.",
+          "<b>397 IR.</b> Cassivar raised taxes and demanded more troops. Count Renald Gault refused the imperial oath, allied with House Karr and Port Valen, and began the [[grey_rising|Grey Rising]]. Cassivar marched into the Grey Marches.",
+          "<b>Early 398 IR.</b> Cassivar died in the battle that broke his field army. Renald died of his wounds soon afterward. Scattered imperial garrisons went without pay or orders, and Cassivar's death reopened the struggle for the throne.",
+          "<b>Later in 398 IR.</b> The [[harbor_refusal|Harbor Refusal]], the [[war_of_the_passes|War of the Passes]], and the [[canal_revolt|Canal Revolt]] overlapped. Rival claimants and their backers hunted down members of the imperial dynasty. Fighting reached the lowlands of [[meridian|Meridian]], and the imperial court went silent.",
+          "<b>399 IR onward.</b> The former territories answered to their own rulers. Ormere continued its shared patrols, Brannor's valleys divided responsibility for the passes, and Serevan formed its league. House Karr gained independence from Gault, and the two houses were left with a disputed border."
         ],
-        see: ["meridian_empire", "carrion_founding", "iron_bull"]
+        see: ["grey_rising", "harbor_refusal", "war_of_the_passes", "canal_revolt", "meridian", "meridian_empire", "carrion_founding", "iron_bull"]
+      },
+      {
+        id: "grey_rising", category: "history", title: "The Grey Rising",
+        link: ["Grey Rising"],
+        sub: "How the Grey Marches broke with the Empire",
+        tags: ["Empire", "Western Vale"], aliases: ["Grey Marches rebellion", "Count Renald Gault", "Emperor Tiberan", "Emperor Cassivar"],
+        unlock: "codex_meridian_empire",
+        body: [
+          "The [[grey_marches|Grey Marches]] won their independence in the Grey Rising, an early revolt of the [[broken_crown_war|Broken Crown War]]. Cassivar took the throne after murdering his brother, Emperor Tiberan, at the end of a costly war for the crown. To rebuild his army, Emperor Cassivar raised taxes and demanded more troops from his provinces. Count Renald Gault of Dunmow, Avelina's father, refused the oath of allegiance. He asked the lords of the Marches to defend their own people and lands.",
+          "Cassivar led his field legions into the Marches to force Gault to submit. House Karr joined Renald, and [[port_valen|Port Valen]]'s Council of Factors sent coin, barges, and provisions to defend the city's charter and trade. Cassivar died in the battle that broke his field army. The survivors scattered, and isolated imperial garrisons dissolved as pay and orders stopped coming. Renald died of his wounds soon after. House Karr emerged from the war owing no fealty to Gault, and the two houses still dispute the border.",
+          "Word of the victory encouraged other territories to rise. In Meridian, Cassivar's death reopened the struggle for the throne. Rival claimants and their backers hunted down people with a claim, including children. The killings nearly wiped out the recognized branches of the imperial dynasty."
+        ],
+        see: ["broken_crown_war", "grey_marches", "house_gault", "baron_karr", "port_valen", "meridian_empire", "carrion_founding"]
+      },
+      {
+        id: "harbor_refusal", category: "history", title: "The Harbor Refusal",
+        link: ["Harbor Refusal"],
+        sub: "How Ormere's ports broke with the Empire",
+        tags: ["Empire", "Trade"], aliases: ["Ormere rebellion", "Ivara Deyne"],
+        unlock: "codex_meridian_empire",
+        body: [
+          "News of Cassivar's death in the [[grey_rising|Grey Rising]] reached [[ormere|Ormere]] while inland roads were already failing. The commander of the Crown's western fleet demanded the next customs payment in advance and ordered merchant ships turned over for naval service. The port councils chose Ivara Deyne, a harbor magistrate, to speak for them. At her urging they issued a joint refusal. They would keep their harbors open to trade, withhold the Crown's share of customs, and refuse to surrender their ships.",
+          "When imperial crews seized two grain ships off one of the harbors, neighboring councils sent grain to keep its market open. As pay and provisions ran short, some imperial crews deserted and others joined the councils. The remaining Crown ships withdrew. Ormere's councils shared the cost of sea patrols and promised shelter to each other's ships in distress. Each kept its own harbor court and dock fees after the [[broken_crown_war|Broken Crown War]]."
+        ],
+        see: ["ormere", "broken_crown_war", "grey_rising", "meridian_empire"]
+      },
+      {
+        id: "war_of_the_passes", category: "history", title: "The War of the Passes",
+        link: ["War of the Passes"],
+        sub: "How the northern valleys took the imperial forts",
+        tags: ["Empire", "Brannor"], aliases: ["Brannor rebellion", "Captain Runa Halvern", "Runa Halvern"],
+        unlock: "codex_meridian_empire",
+        body: [
+          "After Cassivar died in the [[grey_rising|Grey Rising]], the imperial governor of [[brannor|Brannor]] ordered the northern garrisons south to back a claimant. Captain Runa Halvern, a Brannor native, refused. She turned her fort over to the two valleys it connected and persuaded their leaders to offer the other garrisons pay and provisions if they stayed to serve the valleys. Several forts changed hands on those terms.",
+          "Halvern commanded the allied valleys during the [[broken_crown_war|Broken Crown War]]. The governor held one of the main crossings into winter, then surrendered the fort in exchange for safe passage south for his remaining troops. After the settlement, Halvern gave up her wartime command and the valleys took joint responsibility for their passes."
+        ],
+        see: ["brannor", "broken_crown_war", "grey_rising", "meridian_empire"]
+      },
+      {
+        id: "canal_revolt", category: "history", title: "The Canal Revolt",
+        link: ["Canal Revolt"],
+        sub: "How Serevan won control of its waters",
+        tags: ["Empire", "Serevan"], aliases: ["Serevan rebellion", "Salia Varo", "Lord Marrec Sorn", "Marrec Sorn"],
+        unlock: "codex_meridian_empire",
+        body: [
+          "After Cassivar died in the [[grey_rising|Grey Rising]], Lord Marrec Sorn promised grain to a claimant who would recognize his title. His estates held the main diversion gates in [[serevan|Serevan]]. He diverted water to his own fields to meet the promised shipments, and crops began to dry out downstream.",
+          "Salia Varo, a water judge from a downstream market town, ruled that Sorn had broken the old water agreement. When he ignored her ruling, canal crews reopened the gates and restored the agreed schedule. Sorn sent his retainers to take the gates back. The downstream towns defended the crews, and the eastern ports backed them to protect their grain supply.",
+          "When some of Sorn's upstream neighbors joined Varo, he agreed to terms. He kept his estates and surrendered control of the water schedule. The settlements that joined the revolt formed the league that governs Serevan, and the Water Court took charge of irrigation after the [[broken_crown_war|Broken Crown War]]."
+        ],
+        see: ["serevan", "broken_crown_war", "grey_rising", "meridian_empire"]
       },
       {
         id: "carrion_founding", category: "history", title: "The Founding of the Iron Carrion",

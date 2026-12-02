@@ -1,0 +1,797 @@
+*comment ====================================================================================
+*comment THE BELL IN THE BEANS (Fallowmere village quest)
+*comment Plan: Resources & Quest/quests/fallowmere_bell.md
+*comment Dual Hook:
+*comment   1. Fallowmere Contract Board (notice_board.txt, cr_origin = "fm", House Gault Insignia)
+*comment   2. Piers Weller at The Grey Gander (grey_gander.txt, open without Insignia)
+*comment
+*comment Stages (fm_bell_stage):
+*comment   0 = unstarted
+*comment   1 = active (investigate in village or go out to the western bean strip)
+*comment   2 = resolved at the strip (report back to Aubrey Fenn)
+*comment   5 = finished (fm_bell_finished = true)
+*comment
+*comment Endings (fm_bell_ending): "relieved" | "consecrated" | "slain" | "fled_field"
+*comment ====================================================================================
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 1A: CONTRACT BOARD HOOK (Village Head's Hall)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label fm_bell_notice_take
+*set scenery_subplace "generic_village_gathering_hall"
+*if (fm_bell_stage = 0)
+  *set fm_bell_contract true
+  *set fm_bell_stage 1
+  *set fm_bell_first "board"
+You hold out your Contractor's Insignia. The disc warms as Aubrey checks House Gault's mark, then he writes your name beside the offer of four silver marks.
+
+*if ((not(fm_know_head)) or (fm_bell_head_intro_page = page_id))
+  *set fm_bell_head_intro_page page_id
+  *set fm_know_head true
+  "Oh, right! Aubrey Fenn, village head. Sorry, I should have said." The lean man winds his knotted cord twice round his knuckles.
+*else
+  Aubrey reaches for the sheet and catches his knotted cord on the corner of the brass rule. He slips it free.
+
+"Piers Weller struck old iron with his plough. Now nobody goes near the west hedge after dark." He sets the sheet down beside a roll of parchment. "The old survey's here if you'd like a look. Piers has the iron over at the Grey Gander."
+
+*choice
+  # Ask what his old rolls say about that hedge. [~10 min]
+    *goto fm_bell_aubrey_talk
+  # Step back to the Hall.
+    *set scenery_subplace ""
+    *goto_scene Langston/fallowmere/village_heads_hall fm_hall_front
+
+*label fm_bell_notice_need
+*set scenery_subplace "generic_village_gathering_hall"
+You reach for the sheet, and the red wax seal beside House Gault's mark shows official Hall work. Taking this posting off the board requires a Contractor's Insignia registered with House Gault. The clerks at Langston Hall can register a disc you carry or sell you one already registered.
+
+From the counter, @{(fm_know_head) Aubrey Fenn|the village head} glances up. "Sorry, Hall rules on the board. Though if you just want to hear what happened, Piers Weller is sitting over at the Grey Gander with the iron he dug up."
+*page_break Step back from the board…
+*set scenery_subplace ""
+*set cr_origin "fm"
+*goto_scene port_valen/radiant/notice_board nb_read
+
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 1B & 2A: PIERS WELLER (The Grey Gander)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label fm_bell_piers_talk
+*temp fm_can_dm false
+*temp fm_tag_dm ""
+*set scenery_subplace "fallowmere_grey_gander"
+*if ((not(met_piers_weller)) or (fm_bell_piers_intro_page = page_id))
+  *set fm_bell_piers_intro_page page_id
+  *set met_piers_weller true
+  You pull out the opposite stool and nod at the bent iron and sacking on the planks. "Rough morning in the furrows?"
+
+  The farmer lifts pale, tired eyes under sandy brows. He is in his mid-thirties, lean and weathered, with dry mud along his cuffs and scraped knuckles. "Piers Weller," he says flatly, pushing his untouched beer half an inch away. "And it wasn't just the ploughshare. My ox pulled up sharp at the sharp bend in the hawthorn. When I dug the iron free, that helmet and that cracked little bell came up with it."
+
+  He taps the sacking once, lightly, as if afraid it might ring. "That evening, soon as the light left the sky, I heard a faint ringing out in the beans. Just one flat tap, then another, slow as a walking man. My dog crawled under the bench and wouldn't bark. When I took a lantern out there to shout whoever it was off my crop, something tall stood up out of the turned mud in rusted mail."
+
+  "And you didn't stay to ask its name," you say.
+
+  *if (fm_bell_contract)
+    "I dropped my lantern in the beans and ran all the way to the pond," Piers mutters.
+
+    "I already took @{(fm_know_head) Aubrey Fenn's|the village head's} sheet off the board," you tell him.
+
+    Piers lets out a short, relieved breath. "Good. Then take a look at this rubbish before you go out there."
+  *else
+    "I dropped my lantern in the beans and ran all the way to the pond," Piers mutters. "@{(fm_know_head) Aubrey Fenn|The village head} put four silver marks up at the Hall for anyone who puts it down or gets it gone. Take a look at this rubbish if you mean to go out there."
+*else
+  Piers glances up from his mug as you return to his bench. The bent ploughshare, rusted helmet, and sacking bundle still lie between you.
+
+*goto fm_bell_piers_menu
+
+*label fm_bell_piers_menu
+*gosub_scene dungeon dg_spell_source "detect_magic" "Detect Magic" 5 "ritual"
+*set fm_can_dm dg_ss_can
+*set fm_tag_dm dg_ss_tag
+*if ((fm_bell_stage > 0) and ((fm_bell_inspected_finds) and ((fm_bell_asked_where) and ((fm_bell_clue_bell) or (not(fm_can_dm))))))
+  Piers folds the sacking over the bronze and stares into his beer. "Good luck out there," he mutters.
+  *page_break Step back to the taproom…
+  *set scenery_subplace ""
+  *goto_scene Langston/fallowmere/grey_gander fm_gg_hall
+*choice
+  *if (fm_bell_stage = 0)
+    # Offer to deal with the western bean strip. "I'll see to it."
+      *set fm_bell_stage 1
+      *set fm_bell_first "inn"
+      "I'll go out to your strip and see to whatever is standing by the hedge," you tell him.
+
+      Piers rubs his stubbled jaw and nods once. "Thank you. @{(fm_know_head) Aubrey|The village head} holds the village chest over at the Hall. He's got the field rolls from his father's day, too."
+
+      *goto fm_bell_piers_menu
+  *if (not(fm_bell_inspected_finds))
+    # Inspect the helmet and cracked bell. [~10 min]@{show_stat_hints  [History/Religion/Inv DC 11]|}
+      *goto fm_bell_inspect_finds
+  *if ((fm_can_dm) and (not(fm_bell_clue_bell)))
+    # Study the helmet and bell with Detect Magic. [${fm_tag_dm}]
+      *goto fm_bell_inspect_dm
+  *if (not(fm_bell_asked_where))
+    # Ask how to find the western bean strip.
+      *set fm_bell_asked_where true
+      "Where does your strip lie?" you ask.
+
+      "Take the lane straight west past the pond," Piers says, pointing a scarred thumb toward the door. "Fifteen minutes past the last cottage, right up against the thick hawthorn hedge by the drainage ditch. You can't miss where my plough tore the corner open."
+
+      *goto fm_bell_piers_menu
+  # Leave Piers to his beer.
+    *set scenery_subplace ""
+    *goto_scene Langston/fallowmere/grey_gander fm_gg_hall
+
+*label fm_bell_inspect_finds
+*set fm_bell_inspected_finds true
+You unwrap the sacking and tilt the rusted helmet and small bronze bell toward the hearth fire.
+*gosub_scene dice_engine roll_skill_check 11 "history" "" "religion" "" "investigation" ""
+*set minutes_to_pass 10
+*set time_advance_call_id "fm_bell_inspect"
+*gosub_scene Langston/fallowmere/fallowmere fm_walk_time
+*if (check_success)
+  *set fm_bell_clue_bell true
+  A dent splits the bronze through a small engraving: a closed doorway beneath a rising sun, the sign of Veyra the Dawn-Warden. Thirty years ago, soldiers who buried a comrade far from a temple sometimes laid a blessed bell over the chest to keep the grave quiet until a priest arrived. The split runs right through the seal.
+
+  Turning the pitted helmet over, you rub dry clay from the inner rim. A tarnished three-headed hawk sits stamped in the iron, the mark of the old Meridian legions, with cramped letters scratched beside it by knife point: E. CROWE, 4TH.
+
+  "Meridian war iron," you tell Piers. "The plough split the grave seal."
+
+  Piers takes his hand off the bundle.
+*else
+  Both pieces are decades old, and the helmet is plainly military work. You fold the bundle shut. Clay and pitting have swallowed the maker's marks.
+
+*goto fm_bell_piers_menu
+
+*label fm_bell_inspect_dm
+*gosub_scene dungeon dg_spell_source "detect_magic" "Detect Magic" 5 "ritual"
+*gosub_scene dungeon dg_spell_cast "detect_magic"
+*set fm_bell_inspected_finds true
+*set fm_bell_clue_bell true
+*if (dg_ss_cost = "ritual")
+  *set minutes_to_pass 15
+*else
+  *set minutes_to_pass 5
+*set time_advance_call_id "fm_bell_inspect_dm"
+*gosub_scene Langston/fallowmere/fallowmere fm_walk_time
+*if (dg_ss_cost = "active")
+  The spell is still on you as you unwrap the sacking beside the hearth.
+*elseif (dg_ss_cost = "ritual")
+  You murmur the slow ritual over the wrapped bronze until thin pale lines sharpen in your sight.
+*elseif (dg_ss_cost = "scroll")
+  You read the narrow slip quietly under your breath until the parchment crumbles and pale threads come clear around the iron.
+*else
+  You focus your sight on the cracked bronze and rusted helmet as the spell settles over your eyes.
+
+Pale gold threads cling to the split lip of the bell, frayed like a snapped bowstring. It was an old abjuration ward, cut right through the closed-doorway sunburst of Veyra the Dawn-Warden when the plough hit it. Scraping dry clay off the inner rim of the helmet, you also uncover a stamped Meridian hawk and scratched letters: E. CROWE, 4TH.
+
+"A broken grave seal," you tell Piers quietly. "Your plough snapped the ward holding a Meridian soldier quiet."
+
+Piers stares at the sacking and pulls his mug two inches further away.
+
+*goto fm_bell_piers_menu
+
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 2B: AUBREY FENN'S OLD SURVEY ROLLS (Village Head's Hall)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label fm_bell_aubrey_talk
+*set scenery_subplace "generic_village_gathering_hall"
+*set fm_bell_clue_orders true
+*if ((hall_gault_registered) and (not(fm_bell_contract)))
+  *set fm_bell_contract true
+  *set fm_bell_aubrey_stamped true
+*set minutes_to_pass 10
+*set time_advance_call_id "fm_bell_aubrey"
+*gosub_scene Langston/fallowmere/fallowmere fm_walk_time
+*if ((not(fm_know_head)) or (fm_bell_head_intro_page = page_id))
+  *set fm_bell_head_intro_page page_id
+  *set fm_know_head true
+  "I heard about the trouble on the western bean strip," you say at the counter. "Show me where it happened on the survey."
+
+  The lean man jumps slightly and catches his tangled surveyor's cord on his wrist. "Aubrey Fenn, village head, sorry! Yes, right, the old rolls."
+*else
+  "Show me the western boundary on your survey," you tell Aubrey.
+
+Aubrey knocks two rolls askew as he lifts a third from the shelf. "Sorry," he tells them, unrolling a yellowed survey map under two brass weights. His inked finger follows Fallowmere's western boundary.
+
+"Right, here's the corner Piers turned." Aubrey twists his surveyor's cord round his wrist. "My father drew this a year after the Broken Crown War. Folk used to call that ditch the Pikeman's Bank. Nobody ever ploughed it. I should have told Piers." His finger stops on the inked line. "When the Meridian garrison broke up, a patrol held that bank three days against raiders off the downs. One corporal took a bolt through the leg. He stayed at his post while the others went for a cart."
+
+"The cart never came?"
+
+Aubrey nods with an unhappy wince. "The whole legion broke up that week. Whoever buried him by the boundary did it in a hurry, with no priest out from Langston. If that's him standing up in Piers's beans, he died waiting on a relief that never arrived."
+*if (fm_bell_aubrey_stamped)
+
+  He glances down at your Contractor's Insignia and presses his wax seal onto the counter sheet. "I've put your name down on the Hall posting too, so Langston's clerks count it proper when you're done."
+
+*page_break Step back to the Hall…
+*set scenery_subplace ""
+*goto_scene Langston/fallowmere/village_heads_hall fm_hall_front
+
+*label fm_bell_ione
+*set scenery_subplace "fallowmere_grey_gander"
+*set fm_bell_clue_ione true
+*set minutes_to_pass 5
+*set time_advance_call_id "fm_bell_ione"
+*gosub_scene Langston/fallowmere/fallowmere fm_walk_time
+*if (met_piers_weller)
+  "Piers says something stood up in the western bean strip after dark," you say. "What do you make of it?"
+*else
+  "Aubrey's put up four silver marks over trouble in the western bean strip," you say. "What do you make of it?"
+
+Ione sets a mug squarely on the bar. "My father reaped those strips twenty years. He left a pinch of salt on the corner stone each autumn. Never cut so much as a thorn off that hedge."
+
+"Did he ever say why?"
+
+"One time. Old war dead, he said. Don't waste your breath threatening them. Use blessed water or hit hard enough that they stay down." She turns the mug over and checks the rim. "Mind the ditch. The big thorn root has dry ground under it, even after rain. Hm."
+*set scenery_subplace "village_inn_hall"
+*return
+
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 3: THE WESTERN BEAN STRIP (Daylight Scout & Prep)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label fm_bell_strip
+*temp fm_can_swa false
+*temp fm_tag_swa ""
+*temp fm_scout_hint ""
+*gosub_scene calendar ensure_navigable_weather
+*set scenery_subplace "fallowmere_bean_strip"
+*set minutes_to_pass 15
+*set time_advance_call_id "fm_bell_strip_walk"
+*gosub_scene Langston/fallowmere/fallowmere fm_walk_time
+[b]◈ THE WESTERN BEAN STRIP[/b]
+*line_break
+*if (((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn"))
+  *goto fm_bell_watch_body
+Fifteen minutes west of Fallowmere's pond, the flat hedged strips run out against a thick line of gnarled hawthorn beside a drainage ditch.
+*gosub fm_bell_sky
+
+At the bend, the last furrow ends where Piers Weller's plough sheared off. Half-turned earth exposes a stone hollow, rotted leather straps, and a corroded buckle. Ten paces away an overturned brass lantern lies among crushed bean stalks@{(met_piers_weller)  where Piers dropped it.|, its glass cracked against a stone.} In daylight, nothing stirs among the stones.
+
+A shaggy brown farm dog sits well back by the wooden field gate, whining softly and refusing to set a paw on the ploughed strip.
+
+*goto fm_bell_strip_menu
+
+*label fm_bell_strip_menu
+*set scenery_subplace "fallowmere_bean_strip"
+*gosub_scene dungeon dg_spell_source "speak_with_animals" "Speak with Animals" 5 "ritual"
+*set fm_can_swa dg_ss_can
+*set fm_tag_swa dg_ss_tag
+*if (show_stat_hints)
+  *set fm_scout_hint " [Survival/Nature DC 12]"
+  *if (fm_bell_clue_ione)
+    *set fm_scout_hint " [Survival/Nature DC 12, Adv]"
+*choice
+  *if (not(fm_bell_searched_hollow))
+    # Search the turned stones and shallow hollow. [~20 min]@{show_stat_hints  [Investigation/Perception DC 12]|}
+      *goto fm_bell_search_hollow
+  *if (not(fm_bell_scouted_ground))
+    # Scout the hedge bank and clear firm footing. [~20 min]${fm_scout_hint}
+      *goto fm_bell_scout_ground
+  *if ((fm_can_swa) and (not(fm_bell_dog_asked)))
+    # Speak with the farm dog waiting by the gate. [${fm_tag_swa}]
+      *goto fm_bell_ask_dog
+  # Wait under the hedge until dusk settles. [Until Dusk]
+    *goto fm_bell_wait_dusk
+  # Walk back to Fallowmere first. [~15 min]
+    *set scenery_subplace ""
+    *set minutes_to_pass 15
+    *set time_advance_call_id "fm_bell_strip_back"
+    *gosub_scene Langston/fallowmere/fallowmere fm_walk_time
+    *goto_scene Langston/fallowmere/fallowmere fm_return
+
+*label fm_bell_search_hollow
+*set fm_bell_searched_hollow true
+You kneel beside the flat grey stones and sift carefully through the damp earth and tangled hawthorn roots.
+*gosub_scene dice_engine roll_skill_check 12 "investigation" "" "perception" "" "" ""
+*set minutes_to_pass 20
+*set time_advance_call_id "fm_bell_search"
+*gosub_scene Langston/fallowmere/fallowmere fm_walk_time
+*if (check_success)
+  *set fm_bell_clue_tube true
+  Wedged tight beneath a gnarled root sits a tarnished brass dispatch tube. You twist the waxed cap free and slide out a brittle slip of Meridian parchment. Most of the ink has bled into brown stains, yet two crisp lines remain: Corporal Edmon Crowe, Fourth Banner. Hold the west hedge line until properly relieved.
+*else
+  You work through the wet clay and rotted leather straps, turning up only rusted buckles and broken potsherds. If anything else lay buried beside the stones, the mud has swallowed it.
+
+*if (((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn"))
+  As you straighten up, the last daylight drains from the western sky.
+  *page_break Look toward the hedge…
+  *goto fm_bell_watch_body
+*goto fm_bell_strip_menu
+
+*label fm_bell_scout_ground
+*set fm_bell_scouted_ground true
+You follow the boundary, testing the soil underfoot and checking the gaps between the thorns.
+*if (fm_bell_clue_ione)
+  *set advantage true
+*gosub_scene dice_engine roll_skill_check 12 "survival" "" "nature" "" "" ""
+*set minutes_to_pass 20
+*set time_advance_call_id "fm_bell_scout"
+*gosub_scene Langston/fallowmere/fallowmere fm_walk_time
+*if (check_success)
+  *set fm_bell_prep_ground true
+  The turned bean furrows are ankle-deep mud that would slow anyone in a scramble. Along the dry root bank of the hawthorn, though, you find a solid shelf of packed turf with clean sightlines and stout branches to break an attack. If steel comes out tonight, you know where to plant your feet.
+*else
+  Runoff has swamped the corner. There is no sound footing on the approach.
+
+*if (((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn"))
+  As you finish pacing the bank, the evening chill drops over the field.
+  *page_break Look toward the hedge…
+  *goto fm_bell_watch_body
+*goto fm_bell_strip_menu
+
+*label fm_bell_ask_dog
+*gosub_scene dungeon dg_spell_source "speak_with_animals" "Speak with Animals" 5 "ritual"
+*gosub_scene dungeon dg_spell_cast "speak_with_animals"
+*set fm_bell_dog_asked true
+*set fm_bell_prep_ground true
+*if (dg_ss_cost = "ritual")
+  *set minutes_to_pass 15
+*else
+  *set minutes_to_pass 5
+*set time_advance_call_id "fm_bell_dog"
+*gosub_scene Langston/fallowmere/fallowmere fm_walk_time
+*if (dg_ss_cost = "active")
+  The spell is still on you as you crouch by the rail.
+*elseif (dg_ss_cost = "ritual")
+  You crouch and murmur the long chant until the hound's nervous whining resolves into blunt words.
+*elseif (dg_ss_cost = "scroll")
+  You read the brown scroll in a low voice until the parchment crumbles and the hound's whining turns clear.
+*else
+  You murmur the words of the spell as you crouch by the gate rail, and the dog's ears swivel toward you.
+
+"What comes out after sunset?" you ask gently.
+
+The dog flattens its ears, staring past you at the thorn roots. "Smells of cold iron and dry bone," it huffs quickly. "Stands up when the red light leaves the sky. Stays right there. Waits till someone steps in the water, then swings hard. Ground by the big thorn root stays hard and dry, two legs. Don't step in the wet furrow."
+
+You scratch behind its rough ear and turn toward the strip.
+
+*if (((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn"))
+  The red light is already draining from the sky behind the hedge.
+  *page_break Look toward the hedge…
+  *goto fm_bell_watch_body
+*goto fm_bell_strip_menu
+
+*label fm_bell_wait_dusk
+*temp fm_now_m ((clock_hour * 60) + clock_minute)
+*temp fm_wait_m (1080 - fm_now_m)
+*if (fm_wait_m < 15)
+  *set fm_wait_m 15
+*set hours_to_pass ((fm_wait_m - (fm_wait_m modulo 60)) / 60)
+*set minutes_to_pass (fm_wait_m modulo 60)
+*set time_advance_call_id "fm_bell_wait_dusk"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*set hours_to_pass 0
+*set minutes_to_pass 0
+You wait in the lee of the gate while the hawthorn shadows lengthen. When the last copper light slips below the fields, you rise and make for the corner.
+*page_break Approach the hawthorn hedge…
+*goto fm_bell_watch_body
+
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 4: THE WATCH AT THE HEDGE (Dusk / Night / Pre-Dawn)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label fm_bell_watch_body
+*set scenery_subplace "fallowmere_bean_strip"
+*temp fm_relief_dc 15
+*if ((fm_bell_clue_orders) or ((fm_bell_clue_tube) or (fm_bell_clue_bell)))
+  *set fm_relief_dc 12
+*temp fm_relief_adv false
+*if (((fm_bell_clue_orders) and (fm_bell_clue_tube)) or (((fm_bell_clue_orders) and (fm_bell_clue_bell)) or ((fm_bell_clue_tube) and (fm_bell_clue_bell))))
+  *set fm_relief_adv true
+*temp fm_relief_hint ""
+*if (show_stat_hints)
+  *if (fm_relief_adv)
+    *set fm_relief_hint ((" [Persuasion/History DC " & fm_relief_dc) & ", Adv]")
+  *else
+    *set fm_relief_hint ((" [Persuasion/History DC " & fm_relief_dc) & "]")
+*temp fm_rite_hint ""
+*if (show_stat_hints)
+  *if (fm_bell_clue_bell)
+    *set fm_rite_hint " [Religion DC 13, Adv]"
+  *else
+    *set fm_rite_hint " [Religion DC 13]"
+*temp fm_stealth_hint ""
+*if (show_stat_hints)
+  *if (fm_bell_prep_ground)
+    *set fm_stealth_hint " [Stealth DC 12, Adv]"
+  *else
+    *set fm_stealth_hint " [Stealth DC 12]"
+*gosub fm_bell_sky
+
+A thin, flat note rises above the wind, like cracked bronze tapped once against stone. Nothing moves above the furrows.
+
+Earth shifts at the hawthorn roots. A tall figure pulls itself upright, rusted mail hanging loose over dried sinew. Pale bone shows through a split cheek. He sets a pitted spear against his shoulder and takes his station on the far bank.
+
+Empty sockets turn toward you. He lifts the spear point an inch and holds his line.
+
+*choice
+  # Relieve the dead soldier from his watch.${fm_relief_hint}
+    *goto fm_bell_relieve
+  # Trace Veyra's doorway and speak the closing rite.${fm_rite_hint}
+    *goto fm_bell_rite
+  *if (has_althea_phial)
+    # Pour Saint Althea's Water over the grave stones. [Spends 1 Phial]
+      *goto fm_bell_use_water
+  *if ((has_silverstar) and (silverstar_charged))
+    # Touch the Silverstar to the boundary stones. [Spends Charge]
+      *goto fm_bell_use_silverstar
+  *if (has_scroll_remove_curse)
+    # Read your Remove Curse Scroll over the grave. [Spends Scroll]
+      *goto fm_bell_use_scroll
+  # Creep through the hawthorn hedge to strike first.${fm_stealth_hint}
+    *goto fm_bell_stealth
+  # Step across the furrow and face the dead soldier. [Lethal Combat]
+    *goto fm_bell_direct
+
+*label fm_bell_relieve
+*if (fm_bell_clue_tube)
+  You stop three paces short of the bank, hands open. "Corporal Edmon Crowe, Fourth Banner," you call in the voice of a muster sergeant. "The legion disbanded thirty years ago. The western line is secure. You are relieved of watch."
+*elseif (fm_bell_clue_bell)
+  You plant your feet in the last furrow. "Soldier Crowe, Fourth. The Meridian legions are gone. Farmers hold this line now. Your watch is over. Stand down."
+*elseif (fm_bell_clue_orders)
+  "Corporal at the Pikeman's Bank," you call, keeping your hands in view. "The garrison has fallen. No cart is coming, and the line is safe. You can leave your post."
+*else
+  You halt at the ditch edge, holding both hands clear, and speak with steady firmness. "Soldier, stand down. Whatever war put you in this ditch ended decades ago. Your relief is here. Lay down your spear and rest."
+*if (fm_relief_adv)
+  *set advantage true
+*gosub_scene dice_engine roll_skill_check fm_relief_dc "persuasion" "" "history" "" "" ""
+*if (check_success)
+  *set fm_bell_ending "relieved"
+  *set fm_bell_stage 2
+  *set minutes_to_pass 15
+  *set time_advance_call_id "fm_bell_relieve_ok"
+  *gosub_scene Langston/fallowmere/fallowmere fm_walk_time
+  For three long heartbeats, only the wind moves through the hawthorn leaves. The sentry holds still, sockets fixed on your face as though checking you against his roster.
+
+  Slowly, the grip on his rusted gauntlet relaxes. He drives the butt of his pitted spear upright into the firm turf, and raises two bone fingers to his brow in a crisp Meridian salute.
+
+  Then the tension leaves him all at once. The rusted mail rings hollow as the body folds into the earth, settling into dry bone and old cloth. The wind drops, and the faint chime in the air goes silent for good.
+
+  You cover the bones and leave the spear upright above the grave.
+  *goto fm_bell_after_strip
+*else
+  His jaw shifts with a dry click. He lowers his spear and strides out of the hollow toward you.
+  *set fm_bell_ambushed false
+  *set combat_enemy_advantage false
+  *page_break Meet him by the ditch…
+  *goto fm_bell_fight
+
+*label fm_bell_rite
+You kneel at the furrow's edge, trace Veyra's doorway and rising sun in the soil, and speak the closing prayer. "The threshold is shut, soldier. Night is done. Step beyond the door and lie still."
+*if (fm_bell_clue_bell)
+  *set advantage true
+*gosub_scene dice_engine roll_skill_check 13 "religion" "" "" "" "" ""
+*if (check_success)
+  *set fm_bell_ending "consecrated"
+  *set fm_bell_stage 2
+  *set minutes_to_pass 15
+  *set time_advance_call_id "fm_bell_rite_ok"
+  *gosub_scene Langston/fallowmere/fallowmere fm_walk_time
+  The words land with a quiet weight across the field. As you finish the rite, the dry metallic hum on the wind snaps off. The dead soldier pauses at the ditch edge, his gauntleted hand opening slowly until his rusted spear drops onto the grass. Without a sound, the pitted armor collapses inward onto the stones, empty and still.
+
+  You close the hollow with earth and flat slabs.
+  *goto fm_bell_after_strip
+*else
+  Halfway through the prayer, you lose the next line. Before you can rise from one knee, the sentry steps into the furrow, spear low.
+  *set fm_bell_ambushed false
+  *set combat_enemy_advantage true
+  *page_break Defend yourself…
+  *goto fm_bell_fight
+
+*label fm_bell_use_water
+*if (not(fm_bell_item_spent))
+  *set fm_bell_item_spent true
+  *gosub_scene equipment spend_consumable "althea_phial"
+*set fm_bell_ending "consecrated"
+*set fm_bell_stage 2
+*set minutes_to_pass 10
+*set time_advance_call_id "fm_bell_water_ok"
+*gosub_scene Langston/fallowmere/fallowmere fm_walk_time
+You unstopper your phial of Saint Althea's Water and splash the grave stones and the soldier's iron boots.
+
+Where the blessed water strikes, white vapor hisses softly off the damp clay. The broken ward knits shut in a single hushed pulse. He shudders once. The spear slips from his fingers, and his mail sinks into the grave.
+
+You fit the stones over the grave.
+*goto fm_bell_after_strip
+
+*label fm_bell_use_silverstar
+*if (not(fm_bell_item_spent))
+  *set fm_bell_item_spent true
+  *set silverstar_charged false
+  *set silverstar_spent_key (current_season & calendar_year)
+*set fm_bell_ending "consecrated"
+*set fm_bell_stage 2
+*set minutes_to_pass 10
+*set time_advance_call_id "fm_bell_star_ok"
+*gosub_scene Langston/fallowmere/fallowmere fm_walk_time
+You unpin the Silverstar and press the starburst brooch firmly against the flat stone at the head of the hollow.
+
+Silver light spills into the furrows, warm against your palm. The faint chime on the wind cuts off. He lowers his spear and folds into a heap of dust and rusted iron.
+
+You tuck the spent brooch safely away and draw earth over the stones.
+*goto fm_bell_after_strip
+
+*label fm_bell_use_scroll
+*if (not(fm_bell_item_spent))
+  *set fm_bell_item_spent true
+  *gosub_scene equipment spend_consumable "scroll_remove_curse"
+*set fm_bell_ending "consecrated"
+*set fm_bell_stage 2
+*set minutes_to_pass 10
+*set time_advance_call_id "fm_bell_scroll_ok"
+*gosub_scene Langston/fallowmere/fallowmere fm_walk_time
+You break the white wax seal on your Remove Curse Scroll and read the crisp lines aloud.
+
+Pale script flares bright off the paper as it crumbles to ash in the breeze. The dead soldier freezes mid-step, his rusted gauntlet opening so his spear drops softly into the grass. Without a sound, the old mail folds inward onto the stones and lies still.
+
+You close the hollow with the stones Piers turned up.
+*goto fm_bell_after_strip
+
+*label fm_bell_stealth
+Keeping low along the twisted roots, you edge around the corner of the ditch to strike before the dead sentry turns.
+*if (fm_bell_prep_ground)
+  *set advantage true
+*gosub_scene dice_engine roll_skill_check 12 "stealth" "" "" "" "" ""
+*if (check_success)
+  *set fm_bell_ambushed true
+  *set combat_enemy_advantage false
+  You slip along the bank and strike from the side, jarring his rusted shoulder plates before he can turn.
+  *page_break Press the attack…
+  *goto fm_bell_fight
+*else
+  *set fm_bell_ambushed false
+  *set combat_enemy_advantage true
+  A dry hawthorn branch snaps sharply beneath you. He turns with unnatural speed and lunges before you can clear the brush.
+  *page_break Defend yourself…
+  *goto fm_bell_fight
+
+*label fm_bell_direct
+You step onto the dark field. The sentry levels his spear and wades in to meet you.
+*set fm_bell_ambushed false
+*set combat_enemy_advantage false
+*page_break Meet him in the furrows…
+*goto fm_bell_fight
+
+*label fm_bell_fight
+His spear falls into the water. He comes on with both hands free.
+*set scenery_combat_place "fallowmere_bean_strip"
+*set combat_player_can_die true
+*set combat_is_nonlethal false
+*set combat_open_sky true
+*set combat_no_morale true
+*set combat_terrain_layout "fixed"
+*if (fm_bell_prep_ground)
+  *set combat_terrain1_type "cover"
+  *set combat_terrain1_position 0
+  *set combat_terrain2_type "difficult_terrain"
+  *set combat_terrain2_position 1
+  *set combat_terrain3_type "water"
+  *set combat_terrain3_position 3
+*else
+  *set combat_terrain1_type "difficult_terrain"
+  *set combat_terrain1_position 1
+  *set combat_terrain2_type "cover"
+  *set combat_terrain2_position 2
+  *set combat_terrain3_type "water"
+  *set combat_terrain3_position 3
+*set combat_lib_1 "zombie"
+*set combat_enemy_name_override "Risen Soldier"
+*set combat_enemy_epithet_override "the dead soldier"
+*if (fm_bell_ambushed)
+  *set combat_enemy_hp_override 13
+*else
+  *set combat_enemy_hp_override 18
+*set combat_enemy_ac_override 13
+*set combat_enemy_atk_override 3
+*set combat_enemy_range 1
+*set combat_lib_2 ""
+*set combat_lib_3 ""
+*gosub_scene combat fight_library
+*set scenery_combat_place ""
+*set scenery_subplace "fallowmere_bean_strip"
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_location_name "Fallowmere's western bean strip"
+  *set death_enemy_epithet "the dead soldier by the hedge"
+  *goto_scene death death_screen
+*if (combat_outcome = "victory")
+  *set fm_bell_ending "slain"
+  *set fm_bell_stage 2
+  *set minutes_to_pass 15
+  *set time_advance_call_id "fm_bell_fight_win"
+  *gosub_scene Langston/fallowmere/fallowmere fm_walk_time
+  Your last attack breaks whatever held the soldier upright. Rusted mail strikes the stones, and the bones slump into the mud.
+
+  You cover the remains and press earth around the stones.
+  *goto fm_bell_after_strip
+*else
+  *set fm_bell_ending "fled_field"
+  *set fm_bell_stage 2
+  You run between the bean rows, clay weighing down every step. From the gate you see the soldier stoop for his spear. He shoulders it and resumes his watch. The strip will have to wait.
+  *goto fm_bell_after_strip
+
+*label fm_bell_after_strip
+*choice
+  # Walk straight to the Village Head's Hall to tell @{(fm_know_head) Aubrey|the village head}. [~15 min]
+    *goto fm_bell_resolve_strip
+  # Head back to Fallowmere's green first. [~15 min]
+    *set scenery_subplace ""
+    *set minutes_to_pass 15
+    *set time_advance_call_id "fm_bell_back_green"
+    *gosub_scene Langston/fallowmere/fallowmere fm_walk_time
+    *goto_scene Langston/fallowmere/fallowmere fm_return
+
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 5: RECKONING AT THE VILLAGE HEAD'S HALL
+*comment Two entry points so walk time and arrival heading stay exact:
+*comment   fm_bell_resolve_strip = straight from the bean strip (+15 min, prints Hall heading)
+*comment   fm_bell_resolve_hall  = from village_heads_hall.txt (+5 min, no duplicate heading)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label fm_bell_resolve_strip
+*set minutes_to_pass 15
+*gosub fm_bell_resolve_pay
+[b]◈ THE VILLAGE HEAD'S HALL[/b]
+*line_break
+*goto fm_bell_resolve_body
+
+*label fm_bell_resolve_hall
+*set minutes_to_pass 5
+*gosub fm_bell_resolve_pay
+*goto fm_bell_resolve_body
+
+*label fm_bell_resolve_pay
+*set scenery_subplace "generic_village_gathering_hall"
+*set fm_bell_stage 5
+*set fm_bell_finished true
+*if (not(fm_bell_reward_claimed))
+  *set fm_bell_reward_claimed true
+  *if (((fm_bell_ending = "relieved") or (fm_bell_ending = "consecrated")) or (fm_bell_ending = "slain"))
+    *set fm_bell_success true
+    *set currency_add_amount 40
+    *gosub_scene economy currency_add
+    *if (hall_gault_registered)
+      *script window.Insignia.credit(stats, "gault");
+    *gosub_scene character_progression refresh_level_up_progress
+*set time_advance_call_id "fm_bell_resolve_time"
+*gosub_scene Langston/fallowmere/fallowmere fm_walk_time
+*return
+
+*label fm_bell_resolve_body
+*gosub_scene Langston/fallowmere/fallowmere fm_hall_hours
+*if ((not(fm_know_head)) or (fm_bell_head_intro_page = page_id))
+  *set fm_bell_head_intro_page page_id
+  *set fm_know_head true
+*if (not(fm_ok_hall))
+  *if (fm_bell_head_intro_page = page_id)
+    With the public room closed, a lean man in a wrinkled wool shirt opens the side door himself with a tallow candle in one hand and a knotted cord looped round his wrist. "Oh, sorry, Aubrey Fenn, village head! Wait, is this about the west strip? Thank goodness, come inside!"
+  *else
+    With the public room closed, Aubrey Fenn opens the side door himself in a wrinkled wool shirt, holding a tallow candle in one hand with his knotted surveyor's cord still looped round his wrist. "Oh, sorry, I mean, no, thank goodness you came straight here!" he says quickly, waving you inside.
+*else
+  *if (fm_bell_head_intro_page = page_id)
+    At the counter, a lean man looks up from his survey and sets down his quill. "Aubrey Fenn, village head, sorry! You've come about the western bean strip?"
+  *else
+    Aubrey Fenn looks up from his boundary rolls the instant you cross the threshold, setting his quill down beside the inkpot.
+
+*if ((fm_bell_ending = "relieved") or (fm_bell_ending = "consecrated"))
+  *if ((fm_bell_clue_orders) or (fm_bell_clue_tube))
+    You tell Aubrey that the corporal from the Meridian garrison has been laid to rest.@{fm_bell_clue_bell  You explain how Piers's ploughshare cracked the bell that held him in the grave.|}
+
+    Aubrey slumps onto his stool. "Thirty years waiting for a relief that never came," he murmurs, rubbing his freckled forehead. "Well, that's... I'll enter a proper note in the parish roll tonight, and send word to the temple in Langston so a novice can mark the grave on the next round. Thank you. Truly."
+  *elseif (fm_bell_clue_bell)
+    You explain that a Meridian soldier woke when Piers's plough cracked the grave bell. The man lies at rest now.
+
+    Aubrey takes a long breath. "My father marked a garrison grave there thirty years ago," he murmurs, rubbing his freckled forehead. "I'll enter a proper note tonight and send word to Langston's temple so a novice can mark the stone. Thank you. Truly."
+  *else
+    You tell Aubrey that whatever stood in rusted mail beside the west hedge has been laid to rest, and that the bean strip is quiet again.
+
+    Aubrey sinks onto his stool. "Quiet again. Oh, thank goodness," he says, rubbing his freckled forehead. "I'll enter a proper note in the parish roll tonight and ask Langston's temple to send a novice out to bless that corner stone properly on the next round. Thank you. Truly."
+
+  He unlocks a small tin box beneath the counter and counts four silver marks cleanly into your palm.
+
+  [b][💰 Received: 4 Silver Marks][/b]
+  *if (hall_gault_registered)
+    *line_break
+    [b][🏷️ Insignia · House Gault · ${hall_jobs_gault} @{(hall_jobs_gault = 1) job|jobs} finished][/b]
+  *gosub_scene dice_engine heroic_award_footer "fm_bell_rest"
+*elseif (fm_bell_ending = "slain")
+  You tell Aubrey the western bean strip is safe to plough again, and that the sentry will not rise a second time.
+
+  Aubrey swallows once, eyeing the clods of mud you tracked inside. "Good. Yes, good, Piers will be out with a new ploughshare by first light, though I'll still tell him to leave two paces round that thorn hedge just in case. Sorry for the mess of it."
+
+  He unlocks the village tin box beneath the counter and counts four silver marks onto the planks.
+
+  [b][💰 Received: 4 Silver Marks][/b]
+  *if (hall_gault_registered)
+    *line_break
+    [b][🏷️ Insignia · House Gault · ${hall_jobs_gault} @{(hall_jobs_gault = 1) job|jobs} finished][/b]
+*else
+  You tell Aubrey plainly that the dead soldier still holds the western hedge.
+
+  Aubrey's shoulders drop, and he winds his knotted cord tight round his knuckles. "Right. I see," he says quietly, reaching for a fresh sheet of parchment. "Sorry, I can't pay out of the village chest while the strip's still barred. I'll send a rider to Langston Hall at first light to hire four militia spears. It'll take a bite out of the bean tax, and Piers loses his sowing, though I can't blame you for wanting to come home alive."
+
+  No coin changes hands, your Insignia stays untouched, and Aubrey bends over his desk in silence.
+
+*page_break Step back out onto Fallowmere's green…
+*set scenery_subplace ""
+*goto_scene Langston/fallowmere/fallowmere fm_return
+
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment SKY HELPER, LEVEL-UP COUNTER & DEV RESET
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label fm_bell_sky
+*if (weather = "Rain")
+  Rain trickles down the bean furrows.
+*elseif (weather = "Storm")
+  The hawthorn branches lash in the driving rain.
+*elseif (weather = "Fog")
+  Mist swallows the distant field boundaries.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet flakes stick to the thorns and melt in the ploughed clay.
+*elseif (weather = "Blizzard")
+  Wind packs the ditch with snow.
+*elseif (weather = "Clear")
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    Starlight catches in the bare ends of the hawthorn branches.
+  *elseif (time_period = "Dusk")
+    The last copper light fades behind the distant hedges and stretches long shadows over the furrows.
+  *else
+    Sunlight picks out the young bean leaves.
+*else
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    A low starless sky presses down over the bean strips, hiding the far hedges.
+  *else
+    Flat grey light sits over the turned earth and dulls the hawthorn hedge.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Standing water pools in the fresh furrows from recent rain, squelching at every step.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The turned clay stays damp and slick from the last rain.
+*return
+
+*comment replay-ok: refresh_quests_finished resets quests_finished to 0 before calling each counter.
+*label count_finished_fallowmere_bell
+*if (fm_bell_success)
+  *set quests_finished + 1
+*return
+
+*label dev_reset_fallowmere_bell
+*set met_piers_weller false
+*set fm_bell_stage 0
+*set fm_bell_first "none"
+*set fm_bell_contract false
+*set fm_bell_aubrey_stamped false
+*set fm_bell_finished false
+*set fm_bell_success false
+*set fm_bell_ending "none"
+*set fm_bell_reward_claimed false
+*set fm_bell_item_spent false
+*set fm_bell_asked_where false
+*set fm_bell_inspected_finds false
+*set fm_bell_clue_bell false
+*set fm_bell_clue_orders false
+*set fm_bell_clue_ione false
+*set fm_bell_searched_hollow false
+*set fm_bell_clue_tube false
+*set fm_bell_scouted_ground false
+*set fm_bell_prep_ground false
+*set fm_bell_dog_asked false
+*set fm_bell_ambushed false
+*set fm_bell_head_intro_page ""
+*set fm_bell_piers_intro_page ""
+*script stats.heroic_awarded = String(stats.heroic_awarded || "").split(/\s+/).filter(function (id) { return id && id !== "fm_bell_rest"; }).join(" ");
+*return

@@ -18,8 +18,8 @@ RPKnowledge.pool("grey_marches", {
 
     {
       id: "grey_marches", title: "The Grey Marches", aliases: ["the Marches", "the frontier", "the borderland"], see: "grey_marches",
-      common: "The frontier country between the coast and the northern highlands, split by the Grey River, which runs south to Port Valen. Four powers hold it: the Gaults at Dunmow (grain, hemp, horses), the Scales in Port Valen (money, barges, tolls), the Baron up in the Crags (iron) and the warlord in the bog (peat). None of them can close a road without going short.",
-      learned: "The frontier country between the coastal routes and the northern highlands: highland valleys north of the Grey River, downland and farms west of it, peat bog and reed flats east of it. Countess Avelina Gault holds the Western Vale from Dunmow; the Gilded Scales' Council of Factors governs the Valen Reach from the free city of Port Valen; Baron Aldous Karr holds Stenmark under the southern Crags; Warlord Skell holds the Great Sedge from Gryke. Iron, grain and fuel tie them together: each holds something the others need. Most titles rest on imperial patents nobody has renewed since the legions left."
+      common: "The frontier country on Caldren's southern coast, split by the Grey River, which runs south to Port Valen. Four powers hold it: the Gaults at Dunmow (grain, hemp, horses), the Scales in Port Valen (money, barges, tolls), the Baron up in the Crags (iron) and the warlord in the bog (peat). None of them can close a road without going short.",
+      learned: "The frontier country on the southern edge of Caldren, between the coast and the northern highlands: highland valleys north of the Grey River, downland and farms west of it, peat bog and reed flats east of it. Countess Avelina Gault holds the Western Vale from Dunmow; the Gilded Scales' Council of Factors governs the Valen Reach from the free city of Port Valen; Baron Aldous Karr holds Stenmark under the southern Crags; Warlord Skell holds the Great Sedge from Gryke. Iron, grain and fuel tie them together: each holds something the others need. Most titles rest on imperial patents nobody has renewed since the legions left."
     },
     {
       id: "grey_river", title: "The Grey River", aliases: ["the Grey", "the river"], see: "grey_river",
@@ -29,12 +29,12 @@ RPKnowledge.pool("grey_marches", {
     {
       id: "meridian_empire", title: "The Meridian Empire", aliases: ["the Empire", "the legions", "imperial"], see: "meridian_empire",
       common: "The Empire ruled here once. Its legions left about thirty years ago and never came back. The great stone causeways, weirs and river booms are what it left.",
-      learned: "The Empire was failing for centuries before it fell: bureaucratic rot, warring client kingdoms, rebellions and border wars. Its legions withdrew thirty years ago and its center went silent without ever giving up its frontier holdings. The continent is now a patchwork of successor territories and petty warlords."
+      learned: "The Empire took its name from Meridian, its heartland on Caldren. It was failing for centuries before it fell: bureaucratic rot, warring client kingdoms, rebellions and border wars. Its legions withdrew thirty years ago and its center went silent without ever giving up its frontier holdings. Its former territories are now divided among successor states, free cities, and local lords."
     },
     {
       id: "broken_crown_war", title: "The Broken Crown War", aliases: ["the old war", "the war"], see: "broken_crown_war",
-      common: "The old war folk still curse, about thirty years back, when the Empire was coming apart.",
-      learned: "A war of succession fought across the western provinces thirty years ago. It drained the imperial treasury, broke the last noble dynasties and split the realm for good. It did not start the Empire's fall; it was the last blow."
+      common: "The old war folk still curse, about thirty years back, when the Marches and the other provinces rose against the Empire.",
+      learned: "The Broken Crown War was a series of overlapping revolts for independence across the Empire's territories thirty years ago. Local lords and cities fought under their own leaders. The Crown lacked the money and troops to put the revolts down, and fighting reached the Meridian heartland before imperial rule collapsed."
     },
 
     /* ------------------------------------------------------------------ THE FOUR REGIONS */

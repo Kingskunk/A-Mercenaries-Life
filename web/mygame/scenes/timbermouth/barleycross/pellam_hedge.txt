@@ -1,0 +1,240 @@
+*comment ====================================================================================
+*comment THE HEDGE AND THE BYRE (Pellam farm, Phase 6a, story beat 2; plan: Resources & Quest/quests/pellam_farm_phase6.md §4).
+*comment The Garrows' red cow keeps coming through the thin hedge along the side of the farm's field. Tam Garrow, an old halfling smallholder, lives the other side of it
+*comment with his grown son (unnamed). By Lane custom the Pellams mend that hedge. Merel named the problem at the deal ("That hedge mended before somebody's cow finds the gap").
+*comment   THE HOOK: pf_yard, a Morning in Spring or Summer, not in severe weather, on a day after the deal (pf_deal_day), while pf_hedge is "none". Morning only, so every route is open.
+*comment   THREE ROUTES, one try:
+*comment     Lead the cow home (Animal Handling DC 12, ~1 hour): pass, Tam is grateful and shares the hedge-laying (friendly); fail, she bolts through the young rows
+*comment       (Holdings.trample: a tenth off the worked field's harvest this year) and Tam comes for her short-tempered (cool).
+*comment     Talk to Tam (Persuasion DC 12, ~1 hour): pass, he shares the hedge-laying (friendly); fail, "Pellams always mended that side" (cool), and you stop the gap with hurdles.
+*comment     Lay the hedge yourself (Athletics DC 12, until dusk): pass, a proper laid hedge and Tam's respect (friendly); fail, it holds for now (cool, pf_hedge "weak"),
+*comment       and gives again on a daytime visit 30 days later (ph_rebreak), when you and Merel stop it for good.
+*comment   pf_hedge "done" and +1 pf_trust once the gap is closed by any route. pf_garrow "friendly" lends the Garrows' ox at ploughing (Holdings.setNeighbourOx: +5 percent, as the
+*comment   farm's own ox). The Garrows at Harvest Home come in Phase 6d.
+*comment Entered from pellam_farm.txt (pf_yard). Not in *scene_list: compile.js lists it.
+*comment ====================================================================================
+
+*comment This quest's own clock step: like the village walk but without the settlement event roll.
+*label ph_time
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*comment Tam Garrow at his gate, the first time the player sees him (the lead-home and talk routes).
+*label ph_tam_look
+An old halfling sits on an upturned bucket by the gate with a halter across his knees, working a new strap into it. He is small and broad, with a bald brown head, a fringe of white hair over his ears and white whiskers along his jaw, and his hands are as big and knotted as a man's. Behind him a younger halfling, wide in the shoulder and with the same flat nose, is forking muck out of the shed.
+*return
+
+*comment ── THE HOOK (from pf_yard, a spring or summer morning, once) ──
+*label ph_hook
+*set scenery_subplace "pellam_farm"
+A shriek goes up from the field. A rangy red cow with one horn stands in the middle of the young rows, pulling up mouthfuls of green, and Linnet is charging at her with a yard broom held over her head like a pike. The cow swings her one horn round, looks at the broom, and goes back to eating.
+
+Merel comes round the end of the byre at a run, sees what it is, and stops with her hands on her hips. "Garrows' again," she says. "That's the third time since the thaw." She points along the side of the field, where the hedge between the farm and the next paddock has thinned to a few bare stems with a hole in it you could push a handcart through. "That's where she comes in. Aldis was always going to lay that hedge."
+
+"She's eating better than we are," you say, watching the cow tear up another mouthful. "Who are the Garrows?"
+
+"Tam Garrow and his boy, the other side of that hedge." Merel raises her voice. "Linnet! Leave her be before she treads on you!" Linnet lowers the broom and scowls at the cow. "Tam's all right. But he'll tell you that side's ours to mend, because Pellams always mended it, and his cow will be back in here by the end of the week whatever anybody says."
+*choice
+  # Catch the cow and lead her back to Tam Garrow's gate. [~1 Hour]@{show_stat_hints  [Animal Handling DC 12]|}
+    *goto ph_cow
+  # Walk round to Tam Garrow's and talk to him about the hedge. [~1 Hour]@{show_stat_hints  [Persuasion DC 12]|}
+    *goto ph_talk
+  # Lay the hedge across the gap yourself. [Until dusk]@{show_stat_hints  [Athletics DC 12]|}
+    *goto ph_lay
+
+*comment ── ROUTE 1: lead the cow home ──
+*label ph_cow
+*set hours_to_pass 1
+*set minutes_to_pass 0
+*set time_advance_call_id "ph_cow"
+*gosub ph_time
+You fetch a halter rope from the byre door and walk out into the rows slowly, talking to her the whole way, the way you'd talk to anyone who might kick.
+*gosub_scene dice_engine roll_skill_check 12 "animal_handling" "" "" "" "" ""
+*if (check_success)
+  *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+    *set pf_hedge "done"
+    *set pf_hedge_day campaign_day
+    *set pf_garrow "friendly"
+    *set met_tam true
+    *set pf_trust + 1
+    *script if (window.Holdings) window.Holdings.setNeighbourOx(stats, "pellam", true);
+    *set stat_bump_locked true
+    *set locked_stat_bump_page_id page_id
+  She lets you come. You slip the rope over her one horn and round her neck and scratch the matted hair at the base of her ear, and she follows you out through the gap as meek as a dog, stopping twice to look back at the field. Linnet marches behind with the broom over her shoulder.
+
+  The Garrows' yard is a muddy square of cobbles around a cowshed, with a pen of geese and a dung heap steaming by the wall.
+
+  *gosub ph_tam_look
+
+  The old halfling looks up at the cow, then at you, and gets to his feet one knee at a time. "Found her, then."
+
+  "In our field, eating like she's paying rent," you say. "Can't say I blame her. It's good ground."
+
+  That gets a wheeze that might be a laugh. He takes the rope from you and runs a hand down the cow's neck. "Tam Garrow. You'll be the one bought into Pellam's."
+
+  "${name}. Half of it. The other half's still Merel's, and she'd like her rows back."
+
+  "She's a devil for a gap, this one. My boy would see to that hedge, but it's never been ours to see to." He jerks his chin toward the farm. "Pellams always mended that side. My father said the same to Aldis's father."
+
+  "Then let's not argue about whose it is. Your cow, our field, one hedge between them. Lend me your boy for a day and the two of us will lay it so tight she'll never get her nose through."
+
+  Tam looks at you a long moment, then at the cow, who is trying to eat his halter. "My father would turn over in his grave." He turns and calls over his shoulder, and the younger halfling leans his fork against the shed. "But he never had a cow like this one. The boy'll be over with a billhook before the day's out. And when Merel wants an ox for the ploughing, she knows where mine is."
+
+  When you get back, Merel is standing at the gap with Linnet, and she looks from you to the Garrows' yard and back. "He's coming over to help? Tam Garrow?" She shakes her head slowly. "Aldis asked him every spring for ten years."
+
+  "Maybe Aldis didn't bring the cow back first."
+*else
+  *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+    *set pf_hedge "done"
+    *set pf_hedge_day campaign_day
+    *set pf_garrow "cool"
+    *set met_tam true
+    *set pf_trust + 1
+    *script if (window.Holdings) window.Holdings.trample(stats, "pellam");
+    *set stat_bump_locked true
+    *set locked_stat_bump_page_id page_id
+  She lets you get within arm's length, then throws up her head and bolts. She goes straight down the rows with Linnet shrieking behind her, turns at the bottom hedge, and comes thundering back up the next rows, and every hoof lands on something green. It takes the three of you and the better part of the hour to pin her against the byre wall.
+
+  By then two halflings are standing at the gap: an old one, small and broad, with a bald brown head and white whiskers along his jaw, and a younger one with the same flat nose and a rope over his shoulder. The old one looks at the trampled rows, then at you.
+
+  "Tam Garrow," he says. "That's my cow you've been chasing about."
+
+  "${name}. That's your cow that's been eating our field. Merel says it's the third time since the thaw."
+
+  "Then Merel knows whose hedge that is." He nods to the younger halfling, who ropes the cow and leads her off through the gap, clicking his tongue at her. "Pellams always mended that side. Good day to you."
+
+  You and Merel spend what is left of the morning staking hurdles across the gap and stuffing the holes with cut thorn. Linnet walks up and down the trampled rows, pushing the flattened plants upright with her fingers. They mostly fall over again.
+
+  "It'll come back," Merel says, looking down the field. "Most of it."
+*page_break Back to the yard…
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard
+
+*comment ── ROUTE 2: talk to Tam Garrow ──
+*label ph_talk
+*set hours_to_pass 1
+*set minutes_to_pass 0
+*set time_advance_call_id "ph_talk"
+*gosub ph_time
+You leave Linnet guarding the gap with her broom and walk back up the lane and round to the next gate. The Garrows' yard is a muddy square of cobbles around a cowshed, with a pen of geese and a dung heap steaming by the wall.
+
+*gosub ph_tam_look
+
+"Your red cow's in our field again," you call over the gate. "Third time since the thaw, I'm told. She's got good taste, I'll give her that."
+
+The old halfling sets the halter down and looks at you without getting up. "Tam Garrow. You'll be the one bought into Pellam's."
+
+"${name}. Half of it." You lean on his gate. "I've come about the hedge."
+
+"Thought you might." He picks up the halter again. "That side's always been Pellam's to mend. My father said the same to Aldis's father, and he said it to his."
+*gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
+*if (check_success)
+  *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+    *set pf_hedge "done"
+    *set pf_hedge_day campaign_day
+    *set pf_garrow "friendly"
+    *set met_tam true
+    *set pf_trust + 1
+    *script if (window.Holdings) window.Holdings.setNeighbourOx(stats, "pellam", true);
+    *set stat_bump_locked true
+    *set locked_stat_bump_page_id page_id
+  "And there's been a hole in it for as long as they've been saying so," you say. "Look, I don't care whose grandfather said what. It's your cow and our field, and Merel's been on her own with it a year. A hedge laid properly lasts twenty years. One day of your boy's and one of mine, and neither of us thinks about it again till we're both as old as you."
+
+  Tam's mouth twitches under the whiskers. "As old as me." He looks across at the cowshed, where the younger halfling has stopped forking to listen. "Merel's had a hard year of it, right enough." He puts the halter aside. "All right. The boy'll come over with a billhook and help you lay it. And he can bring that devil home while he's there."
+
+  "I'll put the kettle on for him."
+
+  "Put the cow out first." He gets up, one knee at a time. "And when Merel wants an ox for the ploughing, she knows where mine is. Tell her that."
+
+  When you get back with the younger halfling behind you, Merel stares at him, then at you. "Tam's lending us his boy?" She shakes her head slowly. "Aldis asked him every spring for ten years."
+
+  "Maybe Aldis never offered him a day of his own back."
+*else
+  *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+    *set pf_hedge "done"
+    *set pf_hedge_day campaign_day
+    *set pf_garrow "cool"
+    *set met_tam true
+    *set pf_trust + 1
+    *set stat_bump_locked true
+    *set locked_stat_bump_page_id page_id
+  "Your father's not the one whose field's being eaten," you say. "It's your cow. Seems to me that makes it half your hedge, whatever anybody's grandfather said."
+
+  Tam's face shuts like a door. "Seems to you." He goes back to the halter. "You've been on the Lane how long? That side's Pellam's. Ask anybody." He calls to the younger halfling without looking round. "Go and fetch her back before she eats their thatch."
+
+  You walk back behind the younger halfling and his rope. He leads the cow out through the gap with a nod to Merel and none to you, and you and Merel spend the rest of the hour staking hurdles across the hole and stuffing the gaps with cut thorn.
+
+  "I told you," Merel says, but she says it mildly, and hands you another stake.
+*page_break Back to the yard…
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard
+
+*comment ── ROUTE 3: lay the hedge yourself (until dusk, at least eight hours) ──
+*label ph_lay
+*set hours_to_pass 8
+*if (clock_hour < 10)
+  *set hours_to_pass (18 - clock_hour)
+*set minutes_to_pass 0
+*set time_advance_call_id "ph_lay"
+*gosub ph_time
+Merel and Linnet chase the cow back out through the gap, and Merel fetches a billhook, a maul and a bundle of hazel stakes from the byre. She shows you once: cut each stem most of the way through near the ground, bend it over along the line without snapping it, drive a stake every stride, and weave the bent stems between the stakes so they grow on and thicken. Then she leaves you to it.
+*gosub_scene dice_engine roll_skill_check 12 "athletics" "" "" "" "" ""
+*if (check_success)
+  *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+    *set pf_hedge "done"
+    *set pf_hedge_day campaign_day
+    *set pf_garrow "friendly"
+    *set met_tam true
+    *set pf_trust + 1
+    *script if (window.Holdings) window.Holdings.setNeighbourOx(stats, "pellam", true);
+    *set stat_bump_locked true
+    *set locked_stat_bump_page_id page_id
+  The first few stems snap clean off, and then you find the angle. By midday you have a rhythm: cut, bend, stake, weave. By the time the light goes orange, a laid hedge runs along the whole side of the field, thick and even as a woven basket, with the cut stems already weeping sap.
+
+  You are sitting on the upturned maul with your hands throbbing when an old halfling comes along the far side of the hedge. He is small and broad, with a bald brown head and white whiskers along his jaw, and he walks the length of your work slowly, pushing at it here and there with a big knotted hand. It doesn't give.
+
+  "That's a laid hedge," he says at last. "Not seen one done like that on the Lane since Aldis's father." He looks at you over it. "Tam Garrow. It's my cow you built it for."
+
+  "${name}. I own half the farm. And I'd have kept her out sooner if somebody had lent me a pair of hands."
+
+  Tam wheezes something that might be a laugh. "Pellams always mended that side. But I'll not say it's not well mended." He taps the top of the hedge. "When Merel wants an ox for the ploughing, she knows where mine is."
+
+  Merel comes down the field when he has gone, and walks the hedge the same way he did. "Aldis was always going to do that," she says. "You did it in a day."
+*else
+  *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+    *set pf_hedge "weak"
+    *set pf_hedge_day campaign_day
+    *set pf_garrow "cool"
+    *set stat_bump_locked true
+    *set locked_stat_bump_page_id page_id
+  The stems fight you all day. You cut too deep and they snap, or not deep enough and they spring back up, and the stakes lean wherever the maul glances off them. By dusk the gap is closed with a tangle of broken hazel and leaning stakes, your hands are raw, and the hedge has the look of something that will hold until it doesn't.
+
+  On the far side of it, an old halfling and a younger one lead the red cow home along the paddock. The old one looks at your work as he passes, and keeps walking.
+
+  Merel comes down and pushes at it with her foot. It sways. "It'll hold a while," she says. "Better than a hole."
+*page_break Back to the yard…
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard
+
+*comment ── THE HEDGE GIVES AGAIN (from pf_yard, by day, 30 days after a failed laying; once) ──
+*label ph_rebreak
+*set scenery_subplace "pellam_farm"
+*set hours_to_pass 1
+*set minutes_to_pass 0
+*set time_advance_call_id "ph_rebreak"
+*gosub ph_time
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_hedge "done"
+  *set pf_trust + 1
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+The red cow is back in the field. Your hedge has given at the bottom, where the broken stems rotted through, and she has shouldered a hole in it and is standing in the rows with Linnet's broom bouncing off her flank.
+
+This time you know where it went wrong. You and Merel drive the cow back through and spend the next hour on it together: new stakes driven deep, every stem cut at the angle she showed you, the thin places packed with cut thorn and tied down. When you stand back it is a hedge, not a tangle.
+
+Merel leans on it, hard. It holds. "Second time's the one that counts," she says.
+*page_break Back to the yard…
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard

@@ -21,6 +21,8 @@
 *create met_linnet false
 *comment pf_deal_year: calendar_year when the half share was signed. Linnet is eight that year and a year older each Aries (the lorebook switches to her older portrait from eleven).
 *create pf_deal_year 0
+*comment pf_deal_day: the campaign day the half share was signed (Phase 6: the hedge hook waits for a later day; the Clearing waits a season).
+*create pf_deal_day 0
 *create pf_linnet_answer ""
 *comment PHASE 2 (quests/pellam_farm_phase2.md): hold_pellam is the farm's state as JSON, read and written only by web/mygame/holdings.js. settle() copies the rest out for the scenes:
 *comment pf_held / pf_held_txt the player's share waiting with Merel; pf_rep_* what happened since the last visit (Merel's report), cleared by markSeen().
@@ -144,3 +146,29 @@
 *create pf_f3_crop ""
 *create pf_f3_next ""
 *create pf_harvest_in false
+*comment ── THE HEDGE AND THE BYRE (Pellam farm, Phase 6a; timbermouth/barleycross/pellam_hedge.txt; plan Resources & Quest/quests/pellam_farm_phase6.md §4) ──
+*comment pf_hedge: "none" -> "done" (the gap to the Garrows' paddock closed), or "weak" (laid alone and badly: it gives again on a visit 30 days after pf_hedge_day) -> "done".
+*create pf_hedge "none"
+*create pf_hedge_day 0
+*comment pf_garrow: "" until the hedge is settled, then "friendly" (Tam Garrow lends his ox at ploughing) or "cool" (civil, no favours). met_tam: Tam Garrow has given his name.
+*create pf_garrow ""
+*create met_tam false
+*comment ── THE TAXMAN (Pellam farm, Phase 6a; timbermouth/barleycross/pellam_taxman.txt; plan Resources & Quest/quests/pellam_farm_phase6.md §5) ──
+*comment Published by holdings.js: pf_tax_open (the assessor's window, year days 215 to 224, with this year still unpaid), this year's bill as he counts it (pf_tax_due, _txt),
+*comment and whether the last bill was short and partly taken in kind (pf_last_tax_kind).
+*create pf_tax_open false
+*create pf_tax_due 0
+*create pf_tax_due_txt ""
+*create pf_last_tax_kind false
+*comment met_quayle: Jerrold Quayle, the assessor, has given his name (his first visit is quoted; later years are described). pf_tax_first: this visit is the first (set on the hook page).
+*comment pf_tax_refused: the bribe was refused and named (no bribe hint in later years); pf_tax_bribed: a coin went into his hand at least once.
+*create met_quayle false
+*create pf_tax_first false
+*create pf_tax_refused false
+*create pf_tax_bribed false
+*comment ── THE CLEARING (Pellam farm, Phase 6b, Merel's first trust gate; timbermouth/barleycross/pellam_clearing.txt; plan Resources & Quest/quests/pellam_farm_phase6.md §6) ──
+*comment pf_clearing: "none" -> "asked" (Merel has asked; the trip is on the yard menu in the morning) -> "done". A refusal, or turning back on the trip, puts it back to "none"
+*comment and sets pf_clearing_wait_day a season (90 days) on, before which she does not ask again. pf_clearing_done: the gate flag, set once and never cleared.
+*create pf_clearing "none"
+*create pf_clearing_wait_day 0
+*create pf_clearing_done false

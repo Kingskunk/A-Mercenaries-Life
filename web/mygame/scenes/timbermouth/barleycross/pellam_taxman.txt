@@ -1,0 +1,237 @@
+*comment ====================================================================================
+*comment THE TAXMAN (Pellam farm, Phase 6a, story beat 6, then yearly; plan: Resources & Quest/quests/pellam_farm_phase6.md §5; tax rule FARM_PLAN.md §10a).
+*comment The Reach has no lord: the land rate goes to the Factor's Hall in Timbermouth, and its assessor, Jerrold Quayle, walks out to the farm mid-Scorpio with a notched rod, a wax
+*comment tablet and a grey donkey. Years the player is away, Merel pays him from the put-by (holdings.js, the weekly tick). A player at the farm by day in his window
+*comment (pf_tax_open, year days 215 to 224) meets him here, and the bill is paid now through Holdings.payTax with any discount won.
+*comment   ONE TRY each year, then the bill is paid:
+*comment     Check his measure (Investigation DC 13, ~30 min): pass, a fifth off (he measures over the headland, which is never sown) and +1 trust.
+*comment     Argue the count (Persuasion DC 13): pass, a tenth off ("the Hall allows a tenth for a hard year") and +1 trust.
+*comment     Read him (Insight DC 12; hidden once the bribe has been refused): pass, he is fishing for a coin. Pay it (1 Silver Mark from the purse: a quarter off; Merel sees),
+*comment       or refuse and name it (the true count, +1 trust, and he never fishes again: pf_tax_refused).
+*comment     Let the count stand: the true count.
+*comment   A failed check changes nothing; the true count stands. The first visit is quoted; later years are described (pf_tax_first).
+*comment Entered from pellam_farm.txt (pf_yard). Not in *scene_list: compile.js lists it.
+*comment ====================================================================================
+
+*comment This quest's own clock step: like the village walk but without the settlement event roll.
+*label tx_time
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*comment ── THE ASSESSOR AT THE GATE (from pf_yard, by day, in his window, once a year) ──
+*label tx_hook
+*set scenery_subplace "pellam_farm"
+*comment replay-ok: pf_tax_first is worked out once, inside the guard, before met_quayle turns true; a refresh prints the same visit.
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_tax_first (not(met_quayle))
+  *set met_quayle true
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*set hours_to_pass 1
+*set minutes_to_pass 0
+*set time_advance_call_id "tx_hook"
+*gosub tx_time
+*if (pf_tax_first)
+  A grey donkey with a pair of empty baskets slung across its back is tied at the farm gate, cropping the verge. In the yard a man stands with a wax tablet propped on his forearm, pointing a stick at the hens one by one. "Eleven, twelve," he says. "Thirteen, if that one's laying." Merel stands in the doorway with her arms folded, and Linnet watches him from behind her.
+
+  He is a human somewhere past fifty, round in the middle, with a sunburnt bald crown, a fringe of grey hair and a brown coat gone shiny at the elbows. A rod as tall as he is leans against the well, cut with notches all along its length.
+
+  "The assessor," Merel says as you come up. "From the Factor's Hall. He comes every Scorpio."
+
+  He turns and gives you a small, tired bow. "Jerrold Quayle, for the Hall at Timbermouth. The land rate." He makes a mark in the wax. "And you'll be the new half. Mistress Pellam said."
+
+  "${name}. I'd hoped the first thing Timbermouth sent us would be somebody wanting to buy the harvest."
+
+  "So does everyone," Quayle says, and nothing in his face says he meant it as a joke. He picks up his rod.
+
+  You follow him round the farm for the better part of an hour. He lays the rod end over end along the field, counts every animal the farm owns, peers into the store in the byre, and scratches each figure into the wax. At the gate he adds it all up with his lips moving.
+
+  "Comes to ${pf_tax_due_txt} this year," he says. "Mistress Pellam has it put by, I expect."
+
+  Merel's mouth goes thin, and she looks at you.
+*else
+  Jerrold Quayle's grey donkey is tied at the gate again, and Quayle is going round the farm with his notched rod and his wax tablet, Merel a step behind him with her arms folded. You catch them up at the byre and go round the rest of it together. At the gate he adds it all up and names the figure: ${pf_tax_due_txt}.
+*choice
+  # Walk the field again with his rod and check his measure. [~30 min]@{show_stat_hints  [Investigation DC 13]|}
+    *goto tx_measure
+  # Argue the count with him.@{show_stat_hints  [Persuasion DC 13]|}
+    *goto tx_argue
+  *if (not(pf_tax_refused))
+    # Watch his face while he names the figure.@{show_stat_hints  [Insight DC 12]|}
+      *goto tx_read
+  # Let the count stand, and pay it.
+    *goto tx_accept
+
+*comment ── ROUTE 1: check his measure ──
+*label tx_measure
+*set minutes_to_pass 30
+*set time_advance_call_id "tx_measure"
+*gosub tx_time
+*if (pf_tax_first)
+  "Lend me that rod a moment," you say. "I'd like to see how far our field runs before I pay for it."
+
+  Quayle shrugs, hands it over, and follows you down the field.
+*else
+  You borrow the rod again and walk the field with it, Quayle trailing behind.
+*gosub_scene dice_engine roll_skill_check 13 "investigation" "" "" "" "" ""
+*if (check_success)
+  *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+    *script if (window.Holdings) window.Holdings.payTax(stats, "pellam", 0.2);
+    *set pf_trust + 1
+    *set stat_bump_locked true
+    *set locked_stat_bump_page_id page_id
+  *if (pf_tax_first)
+    You lay the rod end over end along the furrows and count, and your figure comes out a fifth short of his. It doesn't take long to see why. At each end of the field he measured right out to the hedge, over the strips of bare ground where the plough turns round and nothing is ever sown.
+
+    "Headland," you say, and plant the rod in it. "The plough turns round on this. Nothing's ever sown here."
+
+    Quayle looks at the rod, at the bare strip, and at his tablet for a long moment. Then he smooths the wax with his thumb and writes the figure again. "Headland's not rated," he says. "Quite right."
+
+    Merel lets out a long breath beside you. "Aldis paid that every year," she says, low. "Every single year."
+  *else
+    He has measured right out over the headland where the plough turns, and he corrects it before you have finished pointing.
+*else
+  *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+    *script if (window.Holdings) window.Holdings.payTax(stats, "pellam", 0);
+    *set stat_bump_locked true
+    *set locked_stat_bump_page_id page_id
+  You lay the rod along the furrows end over end and count, and come out within a hand's width of his figure. Whatever else Quayle is, his measure is honest.
+*gosub tx_paid
+*page_break Back to the yard…
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard
+
+*comment ── ROUTE 2: argue the count ──
+*label tx_argue
+*if (pf_tax_first)
+  "That's a lot of coin for one strip of field and a few hens," you say. "Seed to buy back every spring, feed for the winter, and a woman on her own with a child till this year. You've counted it like a farm twice the size."
+*else
+  You go through it with him again: what the seed cost this spring, what the winter will eat, how little the farm takes in for the work it needs.
+*gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
+*if (check_success)
+  *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+    *script if (window.Holdings) window.Holdings.payTax(stats, "pellam", 0.1);
+    *set pf_trust + 1
+    *set stat_bump_locked true
+    *set locked_stat_bump_page_id page_id
+  *if (pf_tax_first)
+    Quayle sighs through his nose. He looks at the field, then at Linnet, who is staring at him from behind her mother's skirt without blinking.
+
+    "The Hall allows a tenth off in a hard year," he says, and rubs out a line. "I'll call this a hard year."
+
+    Merel leans close while he writes. "Nobody's ever talked him down," she says, low. "Not by a copper."
+  *else
+    He sighs, rubs out a line, and allows the Hall's tenth off for a hard year.
+*else
+  *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+    *script if (window.Holdings) window.Holdings.payTax(stats, "pellam", 0);
+    *set stat_bump_locked true
+    *set locked_stat_bump_page_id page_id
+  *if (pf_tax_first)
+    "The Hall's rate is the Hall's rate," Quayle says. He doesn't raise his voice, and he doesn't change the figure. "I only count it."
+  *else
+    He hears you out, and the figure stays where it is.
+*gosub tx_paid
+*page_break Back to the yard…
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard
+
+*comment ── ROUTE 3: read him ──
+*label tx_read
+*if (pf_tax_first)
+  You watch him instead of the wax. He says the figure, and then leaves a gap after it, as if there were more to come.
+*else
+  You watch him as he names the figure.
+*gosub_scene dice_engine roll_skill_check 12 "insight" "" "" "" "" ""
+*if (check_success)
+  *if (pf_tax_first)
+    His thumb rubs at the edge of the tablet, and his eyes drop to your hands, as if counting what might be in them, and lift again.
+
+    "Of course," he says, to nobody in particular, "a count is a matter of judgement. And it's a long walk out from Timbermouth. A man's boots don't last forever."
+
+    Behind him, Merel has gone very still.
+  *else
+    He leaves a gap after the figure, and his thumb finds the edge of the tablet.
+  *choice
+    *if ((((gold * 100) + (silver * 10)) + copper) >= 10)
+      # Press a coin into his hand. [1 Silver Mark]
+        *goto tx_bribe
+    # Tell him to put his judgement in writing for the Hall.
+      *goto tx_refuse
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *script if (window.Holdings) window.Holdings.payTax(stats, "pellam", 0);
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+All you see is a tired clerk a long way from home, waiting to be paid.
+*gosub tx_paid
+*page_break Back to the yard…
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard
+
+*label tx_bribe
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount (0 - 10)
+  *gosub_scene economy currency_add
+  *script if (window.Holdings) window.Holdings.payTax(stats, "pellam", 0.25);
+  *set pf_tax_bribed true
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*if (pf_tax_first)
+  You shake his hand, and leave a silver mark in it. Quayle's fingers close over the coin as if they had been waiting for it all morning. He rubs out a line in the wax and writes a smaller figure.
+
+  When you turn round, Merel is looking at you from the doorway. She turns and goes in for the put-by, and the door bangs shut behind her.
+*else
+  A silver mark goes from your hand to his, and a line comes out of the wax.
+
+[b][💰 Paid: 1 Silver Mark][/b]
+*gosub tx_paid
+*page_break Back to the yard…
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard
+
+*label tx_refuse
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *script if (window.Holdings) window.Holdings.payTax(stats, "pellam", 0);
+  *set pf_tax_refused true
+  *set pf_trust + 1
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if (pf_tax_first)
+  "Judgement," you say. "Write that down for me. Write down that a count out here is a matter of judgement and a man's boots, and I'll walk it up to the Hall myself and see what they make of it."
+
+  Quayle's ears go red. "I'm sure I don't know what you mean." He writes the figure again, very firmly, and doesn't look at you while he does it.
+
+  Merel waits until he has bent back over the wax. "Aldis used to give him a coin," she says quietly. "Every year. He said it was cheaper than arguing." She watches Quayle's stylus move. "I never liked it."
+*else
+  You let him see that you have seen it. He reddens, and writes the true figure, and leaves his boots out of it.
+*gosub tx_paid
+*page_break Back to the yard…
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard
+
+*label tx_accept
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *script if (window.Holdings) window.Holdings.payTax(stats, "pellam", 0);
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if (pf_tax_first)
+  "That's the rate, then," you say. "Merel?"
+
+  Merel nods and goes into the house for the money.
+*else
+  You let the figure stand, and Merel goes in for the money.
+*gosub tx_paid
+*page_break Back to the yard…
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard
+
+*comment The bill paid (Holdings.payTax has run on the page that calls this). From the put-by first; any shortfall from the player's waiting share, then in kind.
+*label tx_paid
+
+*if (pf_last_tax_kind)
+  Merel counts out what she put by on the lid of the well, and it doesn't cover it. What's still owed comes out of your share, and the rest goes in grain and stock, roped onto the donkey or driven up the lane behind it.
+*else
+  Merel counts the put-by out on the lid of the well. Quayle tips it into a bag, scratches a line across the wax, and unties his donkey.
+
+[b][🧾 Land tax paid: ${pf_last_tax_txt}][/b]
+*return

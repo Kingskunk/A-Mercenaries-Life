@@ -111,6 +111,7 @@
     fallowmere_pond_green: "village",     // the village hub: a village by day, a hushed one at night
     fallowmere_market: "village",         // the open market on the green
     fallowmere_grey_gander: "tavern",     // the common room: a quiet tavern by day that fills as the day ends
+    fallowmere_bean_strip: "open_road",   // exposed fields beyond the village: grassland by day, night nature after dark
     oxworth_yoke_and_horn: "tavern",      // the common room: a quiet tavern by day that fills as the day ends
     oxworth_south_sinkholes: "open_road", // open downland pasture hollow: grassland by day, night nature after dark
     broadmead: "village",                 // the village hub and the overworld tile: a village by day, a hushed one at night

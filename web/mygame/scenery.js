@@ -47,6 +47,7 @@
     esthorpe: "esthorpe",               // Esthorpe tile and district: its own green (Wallpaper/Esthorpe_Day.png, _Night.png)
     ashrun_holt: "ashrun_holt_clearing", // match the Ashrun Holt overworld tile to its entered clearing
     fallowmere: "fallowmere_pond_green", // Fallowmere overworld tile uses the village pond green view
+    fallowmere_bean_strip: "generic_village_pasture",
     port_valen: "port_valen_river_gate", // the overworld node is the River Gate approach, not the quays
     silt_conduits: "sewer",       // the Silt-Gate channels
     compound: "carrion_compound", // the Carrion compound, where the story starts
@@ -83,6 +84,7 @@
     "Langston/fallowmere/grey_gander": "fallowmere_grey_gander",
     "Langston/fallowmere/village_heads_hall": "generic_village_gathering_hall",
     "Langston/fallowmere/market": "fallowmere_market",
+    "Langston/fallowmere/bell_in_the_beans": "fallowmere_bean_strip",
     "hartwell/oxworth/oxworth": "village_green",
     "hartwell/palmcote/palmcote": "palmcote",
     "hartwell/palmcote/palmcote_gathering_hall": "generic_village_gathering_hall",
@@ -151,6 +153,9 @@
     "timbermouth/barleycross/pellam_farm": "pellam_farm",
     "timbermouth/barleycross/pellam_farm_deal": "pellam_farm",
     "timbermouth/barleycross/pellam_boundary_stone": "pellam_farm",
+    "timbermouth/barleycross/pellam_hedge": "pellam_farm",
+    "timbermouth/barleycross/pellam_taxman": "pellam_farm",
+    "timbermouth/barleycross/pellam_clearing": "pellam_farm",
     "alderford/timber_smithy": "generic_workshop_smithy",
     "timbermouth/market": "town_market",
     "alderford/lower_wharf_market": "town_market",
@@ -245,6 +250,7 @@
     function (s) { return s.sceneName === "Langston/wolves_of_langston_chapter_1" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Chapter 1 moves between the forest road, Langston streets, the Pickled Hen funeral and the mayor's office
     function (s) { return s.sceneName === "Langston/wolves_of_langston_chapter_2" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Chapter 2 moves from Langston's streets to Tomlin's cottage and workroom
     function (s) { return (s.sceneName === "Langston/barolo/sour_casks" || s.sceneName === "Langston/barolo/durnell_yard") && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Sour Casks leads and the closed yard gate keep their own locations
+    function (s) { return s.sceneName === "Langston/fallowmere/bell_in_the_beans" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // The Bell in the Beans visits the hall, inn and western strip
     function (s) { return (s.sceneName === "Langston/wolves_of_langston_chapter_6" || s.sceneName === "Langston/wolves_of_langston_epilogue") && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Chapter 6 moves between the Hen's table, the mayor's office, the town square, the temple's crimson courtyard and rotunda, the undercroft and the werewolf's lair
     function (s) { return (s.sceneName === "Langston/wolves_of_langston_chapter_5" || s.sceneName === "Langston/true_sun_temple") && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Chapter 5 moves between the temple's exterior, rotunda, library, quarters, kitchen, cemetery and mausoleum
     function (s) { return (s.sceneName === "Langston/wolves_of_langston_chapter_4" || s.sceneName === "Langston/westwood") && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Chapter 4 moves between the mayor's office, the western woods, the nymph's clearing, the bandit camp and the mayor's house
@@ -344,6 +350,7 @@
     function (s) { return s.sceneName === "timbermouth/ashrun_holt/ashrun_house" && s.scenery_subplace === "ashrun_holt_stables" ? "forrest_village_stable" : undefined; }, // the stable rails along the house's long side
     function (s) { return s.sceneName === "timbermouth/barleycross/lane" && s.scenery_subplace === "barleycross_hayloft" ? "generic_farm_hayloft" : undefined; }, // paid loft above a Barleycross farmstead
     function (s) { return (s.sceneName === "timbermouth/barleycross/pellam_farm" || s.sceneName === "timbermouth/barleycross/pellam_farm_deal") && s.scenery_subplace === "pellam_farm_loft" ? "generic_farm_hayloft" : undefined; }, // the player's straw bed over the Pellam byre
+    function (s) { return s.sceneName === "timbermouth/barleycross/pellam_clearing" && s.scenery_subplace === "longshade" ? "longshade_forest" : undefined; }, // The Clearing: the walk in, the Trampled Clearing and the camp
     function (s) { return s.sceneName === "timbermouth/barleycross/pellam_boundary_stone" && s.scenery_subplace === "bs_hall" ? "generic_village_gathering_hall" : undefined; }, // The Boundary Stone: the Hall board and the hearing
     function (s) { return s.sceneName === "timbermouth/barleycross/pellam_boundary_stone" && s.scenery_subplace === "bs_common" ? "village_green" : undefined; }, // The Boundary Stone: the old men by the pond on the common
     function (s) { return s.sceneName === "timbermouth/barleycross/pellam_farm" && s.scenery_subplace === "pellam_cottage" ? ((window.SCENERY_ART || {}).pellam_cottage ? "pellam_cottage" : "pellam_farm") : undefined; }, // the player's own cottage on the corner of the Pellam plot (the yard until Pellam_Cottage_Day/_Night are in /Wallpaper)

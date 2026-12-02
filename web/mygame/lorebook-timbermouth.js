@@ -208,6 +208,7 @@
         } else if (s.pf_stage === "sold") {
           out.push("She sold the farm to a Timbermouth landholder and went down the river to her sister's with her daughter.");
         }
+        if (truthy(s.pf_clearing_done)) out.push("You took her into the Longshade to the clearing where Aldis lies, and she has stood at his grave.");
         return out;
       },
       see: ["barleycross", "wenna_hart", "linnet_pellam"]
@@ -226,6 +227,44 @@
         return [
           "Merel and Aldis Pellam's daughter, a girl of " + (age <= 8 ? "about eight" : age) + " with her father's grey-blue eyes. She feeds the hens, hauls water from the yard well, and watches the lane from the bench by the door. She asks blunt questions and expects straight answers."
         ];
+      },
+      see: ["merel_pellam", "barleycross"]
+    },
+
+    {
+      // Tam Garrow (Pellam farm Phase 6a, timbermouth/barleycross/pellam_hedge.txt): the Pellams' neighbour across the side hedge.
+      id: "tam_garrow", category: "people", title: "Tam Garrow",
+      sub: "The Pellams' neighbour",
+      role: "Smallholder, the Barleycross Lane",
+      link: ["Tam Garrow"],
+      tags: ["Barleycross"], aliases: ["Tam", "Garrow", "the Garrows"],
+      unlock: "met_tam",
+      body: function (s) {
+        var out = [
+          "An old halfling, small and broad, with a bald brown head, a fringe of white hair over his ears, white whiskers along his jaw, and hands as big and knotted as a man's. He works the smallholding beside the Pellam farm with his grown son, a cowshed and a pen of geese, and owns a rangy red cow with one horn and a taste for other people's fields. He gets up one knee at a time and says what his father said before him: the hedge between the two farms has always been the Pellams' to mend."
+        ];
+        if (s.pf_garrow === "friendly") out.push("He took to you over the hedge, and lends Merel his ox at ploughing.");
+        else if (s.pf_garrow === "cool") out.push("He is civil to you on the Lane, and no more.");
+        return out;
+      },
+      see: ["merel_pellam", "barleycross"]
+    },
+
+    {
+      // Jerrold Quayle (Pellam farm Phase 6a, timbermouth/barleycross/pellam_taxman.txt): the Factor's Hall assessor who comes for the land rate every Scorpio.
+      id: "jerrold_quayle", category: "people", title: "Jerrold Quayle",
+      sub: "Assessor for the Factor's Hall",
+      role: "Assessor, Timbermouth",
+      link: ["Jerrold Quayle"],
+      tags: ["Barleycross", "Timbermouth"], aliases: ["Quayle", "the assessor", "the taxman", "land rate", "land tax"],
+      unlock: "met_quayle",
+      body: function (s) {
+        var out = [
+          "A tired human man somewhere past fifty, round in the middle, with a sunburnt bald crown, a fringe of grey hair and a brown coat gone shiny at the elbows. He walks out from the Factor's Hall in Timbermouth every Scorpio with a grey donkey, a wax tablet and a notched rod as tall as he is, and counts the land rate on the Barleycross farms: the field by the rod, every animal, the store in the byre."
+        ];
+        if (truthy(s.pf_tax_refused)) out.push("He once hinted that a count is a matter of judgement and a coin in his hand. You told him to put it in writing for the Hall, and he has counted straight since.");
+        else if (truthy(s.pf_tax_bribed)) out.push("A silver mark in his hand makes his count kinder.");
+        return out;
       },
       see: ["merel_pellam", "barleycross"]
     },

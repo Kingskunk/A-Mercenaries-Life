@@ -1,6 +1,6 @@
 # Pellam farm, Phase 6: story quests and Merel's trust gates
 
-Status: **draft spec, written 2026-11-30, not approved, nothing built.** The designer asked for it to be written now and built later. Parent: `Resources & Quest/FARM_PLAN.md` §7a, §10, §10a, §11, §13 (Phase 6). Builds on Phases 1 to 5 (`quests/pellam_farm_deal.md`, `pellam_farm_phase2.md` to `phase5.md`, `pellam_boundary_stone.md`, `pellam_farm_stabling.md`). Numbers marked *(proposal)* are first guesses to tune. My picks for the open questions are in §12.
+Status: **approved 2026-12-02 with every pick in §12 as written. 6a and 6b built 2026-12-02 (The Hedge and the Byre, The Taxman, The Clearing); 6c (Linnet Goes Missing, The Hard Winter) next.** Parent: `Resources & Quest/FARM_PLAN.md` §7a, §10, §10a, §11, §13 (Phase 6). Builds on Phases 1 to 5 (`quests/pellam_farm_deal.md`, `pellam_farm_phase2.md` to `phase5.md`, `pellam_boundary_stone.md`, `pellam_farm_stabling.md`). Numbers marked *(proposal)* are first guesses to tune. My picks for the open questions are in §12.
 
 ## 1. What Phase 6 adds
 
@@ -74,6 +74,13 @@ Work days repeat, so trust keeps climbing on a worked farm. That is fine: trust 
 - **Endings:** Garrows friendly (`pf_garrow` "friendly": a neighbour who lends an ox at ploughing and turns up at Harvest Home) or cool (`"cool"`: civil, no favours). +1 trust if the gap is closed by any route.
 - **Time:** about an hour, or a day for the hedge.
 
+**Built 2026-12-02** (`timbermouth/barleycross/pellam_hedge.txt`). As specced, with these choices made at build:
+- The hook is a **Morning** in Spring or Summer (not severe weather), on a day after `pf_deal_day` (new; set at the Hall), so all three routes are open, including the day-long hedge.
+- Every route that closes the gap gives +1 trust. Leading the cow home and talking to Tam both end with the hedge closed: on a pass Tam shares the laying (friendly); on a fail you and Merel stake hurdles across it (cool). Laying it yourself: pass, Tam sees the work and is friendly; fail, `pf_hedge` `"weak"`, cool, Tam not met, and `ph_rebreak` closes it for good (+1 trust) on a daytime visit 30 or more days later.
+- Engine (`holdings.js`): `trample` (a tenth off the worked field's harvest that year; the failed cow route) and `setNeighbourOx` (friendly Garrows: the same +5 percent at harvest as the farm's own ox).
+- Tam Garrow: `met_tam`, a lorebook entry, RESERVED. His son stays unnamed.
+- Play scripts `tools/play_scripts/story/timbermouth/ph_*.json` (each route pass and fail, the rebreak, and the hook staying shut in autumn, on the deal day and in the afternoon); a Dev Hub start.
+
 ## 5. 6a. The Taxman (quest 6, then yearly)
 
 The Reach has no lord; the tax is the Factor's Hall land rate (FARM_PLAN §10a). Phase 5 already collects it every Scorpio from Merel's put-by. Phase 6 makes the **first visit a quest when the player is there**, and gives later years a short beat.
@@ -88,6 +95,13 @@ The Reach has no lord; the tax is the Factor's Hall land rate (FARM_PLAN §10a).
   - A failure changes nothing; the true count stands.
 - **Yearly beat after the first:** described, not quoted: the assessor's donkey at the gate, the count, the coin. If the player is there, one try at the count each year (same checks, no bribe line after the first refusal).
 - **Time:** about an hour.
+
+**Built 2026-12-02** (`timbermouth/barleycross/pellam_taxman.txt`). As specced, with these choices made at build:
+- **The assessor is Jerrold Quayle**, a tired human clerk past fifty (`met_quayle`, a lorebook entry, RESERVED). His first visit is quoted; later years are described (`pf_tax_first`, set on the hook page).
+- **Window and engine:** `holdings.js` `TAX_WINDOW` is year days 215 to 224, and `TAX_DAY` moved from 235 to 224, so the weekly tick pays a year the player missed at the end of the window, before Harvest Home. `payTax(stats, id, discount)` pays the bill now (the same put-by, then waiting share, then in-kind order, factored out as `payDue`) and marks the year paid; the weekly tick skips it. Published: `pf_tax_open`, `pf_tax_due(_txt)`, `pf_last_tax_kind`. The hook is `pf_tax_open` by day (`pf_bs_day`), checked before the hedge and the Boundary Stone.
+- **Discounts:** his measure caught a fifth (he measures over the headland), the count argued a tenth, the bribe a quarter. +1 trust for the measure, the argument, or refusing the bribe, every year it happens.
+- **The bribe is 1 Silver Mark** from the purse (shown only with the coin). A basic farm's bill is 1.5 gold, mostly from the put-by, so the player's own gain from a quarter off is about the same as the coin: the temptation is small on purpose. Merel sees it; no trust change. Refusing and naming it hides the Insight route in later years (`pf_tax_refused`).
+- `check_holdings.js` covers the trample, the Garrows' ox, the window, the discount, refresh safety, and the tick skipping a year paid in person. Play scripts `tools/play_scripts/story/timbermouth/tx_*.json`; a Dev Hub start (mid-Scorpio, 1 silver).
 
 ## 6. 6b. The Clearing (quest 7, gate 1)
 
@@ -106,6 +120,15 @@ Merel asks the player to take her to where Aldis lies. This is the turn in her t
 - **The night:** at the camp on the way back, Merel talks: Aldis, the farm, being angry with him for going. Nothing romantic. The player's lines have voice (NARRATIVE_GUIDELINES).
 - **Ending:** `pf_clearing_done`, +2 trust. Merel's report lines get one change of tone afterwards.
 - **If the player turns back** (the beast fight lost, or the player chooses to): they come home; Merel is not angry; she asks again next season.
+
+**Built 2026-12-02** (`timbermouth/barleycross/pellam_clearing.txt`). As specced, with these choices made at build:
+- **The trust rules (§3)** needed no new code: `pf_trust` already counts every source, and the floors are read where they apply (3 here, 6 at Harvest Home in 6d).
+- **The ask** fires at Dusk in the yard (trust 3+, 90 days after `pf_deal_day`, not winter, not severe weather, past `pf_clearing_wait_day`). "Yes" and "not yet" both set `pf_clearing` `"asked"`, and "Set out with Merel for the clearing where Aldis lies" is on the yard menu each Morning (not winter, not severe weather); a quest-log entry shows while it waits. "No" waits a season.
+- **Measured trip:** Barleycross to Timbermouth 6 miles, 6 more overland into the Longshade, 2 hours on to the clearing: about 8 hours in, a night's camp (`resolve_sleep`, unshared, not home; Merel's basket is a free meal at supper and breakfast), 8 hours home. Home the next afternoon.
+- **The forest beat** is a wild boar (the Longshade table's stats) rooting across the trail: round it by the old blazes (Survival 13), past it under the bank (Stealth 13), straight at it (the fight, Merel set behind a tree), or turn back. A failed roll is the fight with the boar striking first. The player cannot die here; fleeing or being rescued turns them home. The spec's "advantage on the night watch" was dropped: there is no night-watch fight.
+- **The clearing:** buried, Merel kneels between the three mounds ("I don't know which is him"), and the player stays near or goes off. Not buried, she finds his coat and the two of you bury all three (3 hours with a shovel, 5 by hand; sets `lsf_dead_buried`, so the forest room shows the mounds).
+- **Ending:** `pf_clearing` `"done"`, `pf_clearing_done`, +2 trust. Merel's report opener changes (she comes down the yard to meet you), and her lorebook entry gains a line.
+- Play scripts `tools/play_scripts/story/timbermouth/cl_*.json` (the ask three ways, four closed-ask cases, the trip by each route, buried and not, a fight won and lost, turning back, no trip in the afternoon, the report's new tone); a Dev Hub start (a summer dusk, trust 3).
 
 ## 7. 6c. Linnet Goes Missing (quest 8, gate 2)
 

@@ -333,6 +333,7 @@ function compile(){
   verifyFileName("Langston/fallowmere/grey_gander.txt");
   verifyFileName("Langston/fallowmere/village_heads_hall.txt");
   verifyFileName("Langston/fallowmere/market.txt");
+  verifyFileName("Langston/fallowmere/bell_in_the_beans.txt");
   verifyFileName("hartwell/oxworth/oxworth.txt");
   verifyFileName("hartwell/oxworth/oxworth_market.txt");
   verifyFileName("hartwell/oxworth/yoke_and_horn.txt");

@@ -1347,7 +1347,7 @@
       link: ["Charter Gate"],
       unlock: "mw_charter_gate_seen",
       body: [
-        "The east gate in the landward wall: newer, higher and faced in pale limestone, with a single great arch, an iron grate in the gallery above and oak leaves hung from the towers. Carved across the arch: By the Old Charter. Keep the Road Clear. Beyond it the imperial road runs east toward the Meridian country, with pilgrim hospices and salt-factors' yards outside the wall.",
+        "The east gate in the landward wall: newer, higher and faced in pale limestone, with a single great arch, an iron grate in the gallery above and oak leaves hung from the towers. Carved across the arch: By the Old Charter. Keep the Road Clear. Beyond it the old paved road passes pilgrim hospices and salt-factors' yards.",
         "Watch wardens and Council toll-clerks work the arch in shifts. At night one oak leaf is drawn inward and the traffic narrows beneath lanterns, but the gate remains in use."
       ],
       see: ["trunk_road", "river_gate", "port_watch"]

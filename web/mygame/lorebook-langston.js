@@ -183,9 +183,20 @@
         if (truthy(s.fm_market_seen)) {
           out.push("The market on the green consists of trestle tables and a heavy two-pan grain scale on a timber platform between the pond and the lane, where villagers buy and sell grain sacks, beans, vegetables, rope and farm tools under canvas awnings.");
         }
+        if (truthy(s.fm_bell_finished)) {
+          if (s.fm_bell_ending === "relieved") {
+            out.push("At the western edge of the bean strips, a rusted spear now stands upright by the hawthorn corner where an old war dead was finally relieved from watch.");
+          } else if (s.fm_bell_ending === "consecrated") {
+            out.push("A newly marked corner stone now seals the hawthorn ditch at the western edge of the bean strips where an old soldier rose after dark.");
+          } else if (s.fm_bell_ending === "slain") {
+            out.push("After a dead soldier rose beside the western hawthorn hedge, you put the body down in the furrows so the bean strips could be ploughed again.");
+          } else if (s.fm_bell_ending === "fled_field") {
+            out.push("After an unburied dead soldier drove everyone off the western bean strip, [[aubrey_fenn|Aubrey Fenn]] sent to Langston Hall for militia spears.");
+          }
+        }
         return out;
       },
-      see: ["western_vale", "house_gault", "aubrey_fenn", "ione_brackett", "langston", "barolo", "broadmead"]
+      see: ["western_vale", "house_gault", "aubrey_fenn", "ione_brackett", "piers_weller", "langston", "barolo", "broadmead"]
     },
     {
       id: "true_sun_temple", category: "places", title: "The Sun Temple",
@@ -692,6 +703,30 @@
         return out;
       },
       see: ["fallowmere", "house_gault", "ione_brackett", "langston"]
+    },
+    {
+      id: "piers_weller", category: "people", title: "Piers Weller",
+      sub: "Ploughman of Fallowmere's western strips",
+      role: "Ploughman, Fallowmere",
+      tags: ["Fallowmere"],
+      aliases: ["Piers", "Weller", "ploughman", "bean strip"],
+      link: ["Piers Weller", "Piers"],
+      unlock: "met_piers_weller",
+      body: function (s) {
+        var out = [
+          "A plainspoken human ploughman in his mid-thirties who works the western bean strips outside [[fallowmere|Fallowmere]]. He has weathered skin, short sandy hair, coarse jaw stubble, and pale, tired eyes under sandy brows, wearing a heavy coarse wool work tunic over an undyed linen shirt.",
+          "While turning the far corner by the hawthorn hedge, his ploughshare hooked a rusted Meridian helmet and a cracked bronze grave bell, waking a dead soldier in the ditch after dark."
+        ];
+        if (s.fm_bell_ending === "relieved" || s.fm_bell_ending === "consecrated") {
+          out.push("Once the dead soldier was laid back to rest, Piers went back to sowing the western bean strip, leaving two wide paces untouched beside the hawthorn corner.");
+        } else if (s.fm_bell_ending === "slain") {
+          out.push("After you put the dead soldier down in the mud, Piers hammered out a new ploughshare and returned to the western strip, steering his ox clear of the hedge stones.");
+        } else if (s.fm_bell_ending === "fled_field") {
+          out.push("With the western hedge still barred after sundown, he lost time at sowing while the village waited for help from Langston.");
+        }
+        return out;
+      },
+      see: ["fallowmere", "aubrey_fenn", "ione_brackett"]
     },
     {
       id: "ione_brackett", category: "people", title: "Ione Brackett",

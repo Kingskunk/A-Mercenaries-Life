@@ -1,0 +1,330 @@
+*comment ====================================================================================
+*comment THE CLEARING (Pellam farm, Phase 6b, story beat 7, Merel's first trust gate; plan: Resources & Quest/quests/pellam_farm_phase6.md §6).
+*comment Merel asks the player to take her to where Aldis lies: the Trampled Clearing deep in the Longshade (longshade_forest.txt Room 12), where Aldis, Marr and Joss were
+*comment killed by a big cat. The player found them for The Overdue Peddler and may have buried them (lsf_dead_buried).
+*comment   THE ASK: pf_yard at Dusk, not in winter or severe weather, trust 3+, a full season (90 days) since the deal, past pf_clearing_wait_day; quoted, once. Yes and "not yet"
+*comment     both leave pf_clearing "asked", and the trip is offered on the yard menu each morning (not winter, not severe weather). No sets pf_clearing_wait_day a season on.
+*comment   THE TRIP (narrated, not a dungeon run): Barleycross to Timbermouth (6 miles), 6 miles overland into the Longshade, and on to the clearing; a camp; home the next day.
+*comment     Linnet stays with the Garrows (pf_garrow "friendly") or with Wenna Hart.
+*comment   THE FOREST BEAT: a boar rooting across the old trail at the day's end. Survival DC 13 (round it by the old trail) or Stealth DC 13 (past it quietly); a failure
+*comment     is the fight with the boar striking first. Going straight is the fight on even terms. The player cannot die (a scripted beat); losing (fled or rescued) turns them
+*comment     home. Turning back by choice is also offered. Turning back: pf_clearing "none", asked again a season on.
+*comment   THE CLEARING: buried, three mounds and Merel kneels; not buried, she asks for help and the two of you bury the three (3 hours with a shovel, 5 by hand; lsf_dead_buried).
+*comment   THE CAMP: a night's sleep, Merel's packed food, and Merel talking about Aldis. Nothing romantic. Home the next afternoon: pf_clearing "done", pf_clearing_done, +2 trust.
+*comment Entered from pellam_farm.txt (pf_yard, pf_menu). Not in *scene_list: compile.js lists it.
+*comment ====================================================================================
+
+*comment This quest's own clock step: like the village walk but without the settlement event roll.
+*label cl_time
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*comment Merel's packed food: a free meal (as on the escort road).
+*label cl_meal
+*set tavern_item_cost_copper 0
+*set tavern_item_hp_heal 0
+*set tavern_item_temp_hp 0
+*set tavern_item_buff_bonus 0
+*set tavern_item_type "food"
+*gosub_scene economy buy_tavern_item
+*return
+
+*comment ── THE ASK (from pf_yard, at dusk, once) ──
+*label cl_ask
+*set scenery_subplace "pellam_farm"
+Merel is on the bench by the door with her hands in her lap, which is not a thing you often see. She moves along to make room, and after a moment you sit.
+
+"You found him," she says, looking out at the field. "Out there. You stood where he is." She turns the ring on her finger. "I've never seen it. I've not seen anything. I've got a man in a wood I can't walk to, and every night I try to picture it and I can't."
+
+"It's a long way in," you say. "And it's not an easy place to look at."
+
+"I know that." Her voice is steady. "I'm not asking for easy. I'm asking you to take me. Once. I'd like to stand there, and then I'd like to come home." She looks at you at last. "Linnet can stop with a neighbour. Two days, Wenna reckons, there and back."
+*choice
+  # "I'll take you. We'll go at first light, whenever you're ready."
+    *set pf_clearing "asked"
+    "I'll take you," you say. "Pick a morning, and we'll go at first light."
+
+    Merel lets out a breath, and nods, and nods again. "Thank you." She gets up and goes in, and you hear her moving about the kitchen for a long time after, putting things in a basket.
+
+    *goto_scene timbermouth/barleycross/pellam_farm pf_menu
+  # "Not yet. Give me a little time, and I'll take you."
+    *set pf_clearing "asked"
+    "Not yet," you say. "But I will. Give me a little time."
+
+    "That's fair." Merel stands and brushes down her apron. "It's waited this long."
+
+    *goto_scene timbermouth/barleycross/pellam_farm pf_menu
+  # "I can't take you there, Merel. I'm sorry."
+    *set pf_clearing "none"
+    *set pf_clearing_wait_day (campaign_day + 90)
+    "I can't take you there," you say. "I'm sorry. Not into that wood."
+
+    Merel looks at you a moment longer, then nods once. "I'll not ask you twice in one season." She goes in, and leaves the door open behind her.
+
+    *goto_scene timbermouth/barleycross/pellam_farm pf_menu
+
+*comment ── SETTING OUT (from pf_menu, in the morning, while "asked") ──
+*label cl_go
+*set scenery_subplace "longshade"
+*set hours_to_pass 6
+*set minutes_to_pass 0
+*set time_advance_call_id "cl_go"
+*gosub cl_time
+[b]◈ THE LONGSHADE[/b]
+*line_break
+*if (pf_garrow = "friendly")
+  You leave Linnet at the Garrows' gate with a bundle of clothes and a great many instructions. Tam Garrow takes her hand and tells her his geese need counting, and she goes in without looking back.
+*else
+  You leave Linnet with Wenna Hart at the Gathering Hall, who sits her on the bench with a slate and a lump of chalk, and she goes in without looking back.
+
+Merel walks fast with a covered basket on her arm. You go up the Crossfield Road to Timbermouth, past the smoke and the timber stacks, and then off the road where the wagon tracks give out and into the trees.
+
+By early afternoon the Longshade has closed over you. The light comes down green and thin, the ground is soft with the leaf of a hundred years, and the only sounds are your own feet and Merel's breathing. She keeps close behind you and says very little.
+
+The old trail runs on ahead, hard to pick out under the leaves. Then, where it dips toward a stream, you hear it: a heavy grunting and the rip of roots, and through the trunks you see a wild boar, big as a calf, rooting across the path with its back to you.
+
+Merel's hand closes on your sleeve.
+*choice
+  # Lead her off the trail and around it by the old landmarks.@{show_stat_hints  [Survival DC 13]|}
+    *goto cl_round
+  # Take her past it quietly, close under the bank.@{show_stat_hints  [Stealth DC 13]|}
+    *goto cl_creep
+  # Put Merel behind a tree and go straight at the boar.
+    *set combat_enemy_advantage false
+    You set Merel behind the broadest trunk you can find. "Stay there. Whatever happens." Then you walk out onto the path where the boar can see you.
+    *goto cl_fight
+  # Tell Merel it's no day to be in here, and turn back.
+    *goto cl_turn_back
+
+*label cl_round
+You take her off the trail and up through the trees, keeping the stream on your left and the boar downwind, picking out the old blazes cut in the trunks.
+*gosub_scene dice_engine roll_skill_check 13 "survival" "" "" "" "" ""
+*if (check_success)
+  The blazes run where you hoped they would. You come down to the trail again a long way past the boar, with its grunting fading behind you, and Merel lets go of your sleeve.
+  *page_break On into the trees…
+  *goto cl_clearing
+You lose the blazes in a thicket of holly, and when you push out of it you are right on top of the boar. It wheels round with a squeal, and you shove Merel behind the nearest trunk.
+
+[b][⚠️ It saw you first: it strikes first][/b]
+*set combat_enemy_advantage true
+*goto cl_fight
+
+*label cl_creep
+You take Merel's hand and go along under the bank, slow, setting each foot down in the soft leaf where the stream covers the sound.
+*gosub_scene dice_engine roll_skill_check 13 "stealth" "" "" "" "" ""
+*if (check_success)
+  The boar never lifts its head. You are past it and round the bend before you let your breath go, and Merel's hand is shaking in yours.
+  *page_break On into the trees…
+  *goto cl_clearing
+Halfway along, a stick cracks under Merel's foot. The boar's head comes up, and it comes for you. You shove Merel back behind a trunk and turn to meet it.
+
+[b][⚠️ It heard you: it strikes first][/b]
+*set combat_enemy_advantage true
+*goto cl_fight
+
+*label cl_fight
+*set combat_is_nonlethal false
+*set combat_lib_1 "beast"
+*set combat_enemy_name_override "Wild Boar"
+*set combat_enemy_epithet_override "the wild boar"
+*set combat_enemy_hp_override 13
+*set combat_enemy_ac_override 11
+*set combat_enemy_atk_override 3
+*set combat_enemy_size_override "medium"
+*set combat_player_can_die false
+*comment MORALE OFF, as at the Longshade's beasts: the endings below read the outcome, and a boar that ran would read as a win.
+*set combat_no_morale true
+*set combat_open_sky false
+*gosub_scene combat fight_library
+*if ((combat_outcome = "fled") or (combat_outcome = "rescued"))
+  *goto cl_fight_lost
+The boar goes down in the leaf at the edge of the stream and lies still. Merel comes out from behind the tree white to the lips, looks at it, and then at you.
+
+"Are you hurt?" She doesn't wait for an answer, and takes your arm, and the two of you go on.
+*page_break On into the trees…
+*goto cl_clearing
+
+*label cl_fight_lost
+You give ground, and keep giving it, and the boar drives you back up the trail until it loses interest and crashes off into the trees. When you find Merel again she is pressed against her tree with both hands over her mouth.
+
+"We're going home," she says, when she can. "Not like this. Another time." She looks down the trail, the way you were going, for a long moment. "Another time."
+*goto cl_home_early
+
+*label cl_turn_back
+"This is no day to be in here," you say. "Not with that between us and where we're going."
+
+Merel looks past you at the boar for a long moment. Then she nods. "Another time," she says, and turns round first.
+*goto cl_home_early
+
+*comment Turning back: home by the night, and Merel asks again a season on.
+*label cl_home_early
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_clearing "none"
+  *set pf_clearing_wait_day (campaign_day + 90)
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*set hours_to_pass 6
+*set minutes_to_pass 0
+*set time_advance_call_id "cl_home_early"
+*gosub cl_time
+
+It is dark by the time you come down the lane, and Linnet is asleep at the neighbour's. Merel goes to fetch her, and carries her home over her shoulder.
+*page_break Back to the yard…
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard
+
+*comment ── THE CLEARING (Room 12) ──
+*label cl_clearing
+*set hours_to_pass 2
+*set minutes_to_pass 0
+*set time_advance_call_id "cl_clearing"
+*gosub cl_time
+[b]◈ THE TRAMPLED CLEARING[/b]
+*line_break
+*if (lsf_dead_buried)
+  The trail opens into a wide clearing where four trails meet. In the middle of the open ground lie three long, low mounds of earth, weighted with stones, with a snapped short bow across the last. The trunks around the clearing are raked with long scars as high as your head.
+
+  Merel stops at the edge of the trees. Then she walks out between the mounds, slowly, and stops at the middle one.
+
+  "I don't know which is him," she says. "It doesn't matter. He'd not have wanted to lie on his own." She kneels down between the three, with her hands flat on the earth, and starts to talk to him, too low for you to hear.
+  *choice
+    # Stay close enough that she can see you.
+      You sit down on a fallen trunk at the edge of the clearing, where she can see you if she looks up. She does, once, and goes back to talking.
+
+      It is a long time before she stands. When she does, she brushes the earth off her knees and comes back to you dry-eyed.
+
+      "He'd have liked that you stayed," she says.
+      *page_break Make camp…
+      *goto cl_camp
+    # Give her the clearing to herself, and wait in the trees.
+      You go back down the trail until the clearing is only light between the trunks, and sit with your back against an oak, and wait.
+
+      It is a long time before she comes. Her eyes are red, but her voice is steady. "Thank you," she says. "For going off. I said things I'd not have said with you there."
+      *page_break Make camp…
+      *goto cl_camp
+*else
+  The trail opens into a wide, trampled clearing where four trails meet. The flies find you before anything else does. The three of them lie where you left them, in the open ground among the packs and a snapped short bow, and the bark on the trunks around them is raked with long scars as high as your head.
+
+  Merel stops at the edge of the trees. She looks for a long time. Then she walks out to them, and kneels by the one in the brown coat, and puts her hand on his.
+
+  "That's him," she says. Her voice has gone very quiet. "That's his coat. I mended that elbow." She looks up at you. "Help me bury them. All three. I'll not leave him like this a second night."
+
+  *if (has_shovel)
+    "I've a shovel," you say. "We'll do it properly."
+  *else
+    "We'll do it with our hands if we have to," you say.
+  *page_break Bury the dead…
+  *goto cl_bury
+
+*label cl_bury
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set lsf_dead_buried true
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if (has_shovel)
+  *set hours_to_pass 3
+*else
+  *set hours_to_pass 5
+*set minutes_to_pass 0
+*set time_advance_call_id "cl_bury"
+*gosub cl_time
+*if (has_shovel)
+  You dig under the oldest trunk, where the roots run thin, and Merel clears the stones out of the spoil with her bare hands and stacks them. It takes the better part of three hours to dig three graves.
+*else
+  You dig with a broken branch and your hands, and Merel digs beside you with the lid of her basket. The roots fight you all the way down. It is nearly dark before there are three graves deep enough.
+
+Merel wraps Aldis in her own shawl before you lay him in. She does it carefully, the way you would tuck a child in. You lay Marr and Joss beside him, and fill the graves in together, and weight them with stones against the animals.
+
+When it is done she stands over the middle mound with her hands hanging at her sides. "There," she says. "There, now."
+*page_break Make camp…
+*goto cl_camp
+
+*comment ── THE CAMP: Merel's food, the talk, a night's sleep ──
+*label cl_camp
+*set scenery_subplace "longshade"
+*gosub cl_meal
+You make camp a little way back down the trail, out of sight of the clearing, in a hollow between two roots. You get a fire going, and Merel unpacks the basket: bread, a lump of cheese, two apples and a stone bottle of small beer. You eat with your backs against the same root and watch the sparks go up.
+
+For a while she only eats, and feeds the fire twigs one at a time. Then: "He went for the money, you know. That's what he said. Port Valen pays for the roots that grow deep in, and the harvest was thin." She turns her apple over in her hands. "He said one trip and we'd have enough for a plough of our own. I told him the old one was fine."
+
+"Was it?"
+
+"No." A short laugh. "It was terrible. He was right about the plough." She takes a bite and chews and swallows. "I was so angry with him. When he didn't come back I was angry before I was frightened. I stood at that gate shouting at the lane. Linnet heard me." She stares at the fire. "I'm still angry, a bit. Is that wicked?"
+*choice
+  # "You're allowed to be angry with him. He left you to it."
+    "It's not wicked," you say. "He left you with the farm and the girl and no word. You're allowed to be angry with him for that."
+
+    "He didn't mean to."
+
+    "No. You can still be angry."
+
+    She thinks about that for a while. "I suppose I can," she says.
+  # "He went for the two of you. That's not nothing."
+    "He went for the two of you," you say. "He got it wrong, but that's why he went. That's not nothing."
+
+    "I know." Her mouth twists. "That's what makes it worse. If he'd gone for drink I could hate him and be done."
+  # Put another stick on the fire, and let her say the rest.
+    You reach out and put another stick on the fire, and settle back against the root, and wait.
+
+    "He used to sing when he ploughed," she says after a while. "Terribly. The ox hated it."
+
+"The farm's doing better now than it ever did with him," Merel says at last, quietly, as if it were something she ought not to say. "He'd never have believed it." She wraps her arms round her knees. "I think he'd be glad. I think he'd be jealous, too, the great fool."
+
+"Of the farm?"
+
+"Of you, @{(pf_hedge = "done") for getting that hedge closed|for being better at it than he was}." She almost smiles. Then she rolls herself in her blanket by the fire, with her back to the clearing and her face to you, and is asleep almost at once, like someone who has been awake a long time.
+*page_break Sleep…
+*goto cl_sleep
+
+*label cl_sleep
+*if (clock_hour >= 7)
+  *set hours_to_pass (31 - clock_hour)
+*else
+  *set hours_to_pass (7 - clock_hour)
+*set minutes_to_pass 0
+*set time_advance_call_id "cl_sleep"
+*gosub cl_time
+*set sleep_location_id "pellam_clearing_camp"
+*set sleep_is_shared false
+*set sleep_is_permanent_home false
+*set sleep_is_paid_inn false
+*set sleep_tier_name "none"
+*set sleep_tier_stat1 "none"
+*set sleep_tier_bonus1 0
+*set sleep_tier_stat2 "none"
+*set sleep_tier_bonus2 0
+*gosub_scene calendar resolve_sleep
+*gosub cl_meal
+You wake to grey light under the trees and Merel already up, rolling the blankets and kicking earth over the fire. She hands you the last of the bread and stands for a moment looking back up the trail toward the clearing. Then she shoulders the basket.
+*if (not(sleep_gear_note = ""))
+
+  ${sleep_gear_note}
+
+"Home," she says.
+*page_break Walk home…
+*goto cl_home
+
+*label cl_home
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_clearing "done"
+  *set pf_clearing_done true
+  *set pf_trust + 2
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*set scenery_subplace "pellam_farm"
+*set hours_to_pass 8
+*set minutes_to_pass 0
+*set time_advance_call_id "cl_home"
+*gosub cl_time
+The way out is easier than the way in. Merel walks beside you now instead of behind, and somewhere past Timbermouth she starts to talk about the barley, and the price of seed, and whether Linnet will have eaten anything green while she was gone.
+
+Linnet comes running down the lane before you reach the gate and hits her mother at the knees. Merel picks her up, too big as she is, and carries her the rest of the way home.
+
+At the gate she sets her down and turns to you. "Thank you, ${name}," she says. "I can picture it now. That's all I wanted." Then, before she goes in: "Come and eat with us tonight. Don't argue."
+*page_break Back to the yard…
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard

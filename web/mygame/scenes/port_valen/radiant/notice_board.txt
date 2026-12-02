@@ -36,7 +36,8 @@
 *temp nb_rv_tunnel_open false
 *if ((cr_origin = "rv") and ((rv_st_stage = 0) and ((character_level >= 2) and ((rv_hall_seen) and (rv_lantern_seen)))))
   *set nb_rv_tunnel_open true
-*temp nb_any_quest ((((((nb_peddler_open) or (nb_forge_open)) or (nb_mare_open)) or (nb_rv_tunnel_open)) or (nb_farm_sale_open)) or (nb_casks_open))
+*temp nb_bell_open ((cr_origin = "fm") and (fm_bell_stage = 0))
+*temp nb_any_quest (((((((nb_peddler_open) or (nb_forge_open)) or (nb_mare_open)) or (nb_rv_tunnel_open)) or (nb_farm_sale_open)) or (nb_casks_open)) or (nb_bell_open))
 *temp cr_lot_here false
 *if ((((cr_origin = "lg") or (cr_origin = "ht")) or ((cr_origin = "tm") or (cr_origin = "af"))) and (cr_lot_link))
   *set cr_lot_here true
@@ -120,6 +121,11 @@
 
   [i]"CELLAR LOSS. Spoiled casks at Durnell Yard. Three silver marks for proof of the cause, four if the loss is stopped before shipment. Quiet work, outside hand wanted. Apply at the cart-lane gate. M. Durnell, for House Durnell. Countersigned, H. Thring."[/i]
 
+*if (nb_bell_open)
+  Beneath FIELD AND BOUNDARY, a sheet bears the village head's countersign:
+
+  [i]"WESTERN BEAN STRIP. Old iron struck by the west thorn hedge. Trouble after dark. Four silver marks from the village chest when the strip is safe to plough. Ask at this counter. Aubrey Fenn."[/i]
+
 *if (nb_rv_tunnel_open)
   A heavy card pinned under the wooden slats bears the green wax mark of the Gilded Scales, written in bold, hurried block letters:
 
@@ -171,6 +177,12 @@
   *if ((nb_casks_open) and (not(cr_can)))
     # Take the Durnell Yard cellar notice.
       *goto_scene Langston/barolo/sour_casks ba_sc_notice_need
+  *if ((nb_bell_open) and (cr_can))
+    # Show your insignia and take Aubrey Fenn's western bean-strip job.
+      *goto_scene Langston/fallowmere/bell_in_the_beans fm_bell_notice_take
+  *if ((nb_bell_open) and (not(cr_can)))
+    # Ask about taking Aubrey Fenn's western bean-strip job.
+      *goto_scene Langston/fallowmere/bell_in_the_beans fm_bell_notice_need
   *if ((nb_rv_tunnel_open) and (cr_can))
     # Press your insignia to Overseer Berek's mine-clearance notice.
       *goto_scene alderford/redvein/singing_tunnel rv_st_notice_take

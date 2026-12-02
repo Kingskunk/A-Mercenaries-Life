@@ -155,5 +155,29 @@ const snap5 = g.hold_pellam;
 H.setHands(g, "pellam", "farmhand", 1); H.build(g, "pellam", "barn"); H.build(g, "pellam", "orchard"); H.addField(g, "pellam", false);
 ok(g.hold_pellam === snap5 && g.pf_fields === 3 && g.pf_farmhand === 1 && g.pf_barn > 1, "hiring, building and the third field are refresh-safe and reach the scene (fields " + g.pf_fields + ", barn " + g.pf_barn + ")");
 
+// ── PHASE 6a (quests/pellam_farm_phase6.md §4-5): the hedge's trampled field and the Garrows' ox; the land tax paid in person ──
+const farm6 = () => { const f = { pf_owned: true, campaign_day: 138, world_seed: 0 }; H.settle(f, "pellam"); return f; };
+const tr = farm6(), plain6 = farm6(), oxen = farm6();
+tr.campaign_day = plain6.campaign_day = oxen.campaign_day = 170;
+H.settle(tr, "pellam"); H.settle(plain6, "pellam"); H.settle(oxen, "pellam");
+H.trample(tr, "pellam"); const snapT = tr.hold_pellam; H.trample(tr, "pellam");
+ok(tr.hold_pellam === snapT, "trample is refresh-safe: a repeat changes nothing");
+H.setNeighbourOx(oxen, "pellam", true);
+[tr, plain6, oxen].forEach(f => { f.campaign_day = 362; H.settle(f, "pellam"); });
+const gT = H.state(tr, "pellam").total, gP = H.state(plain6, "pellam").total, gO = H.state(oxen, "pellam").total;
+ok(gT < gP && gO > gP, "a trampled year's harvest comes in smaller and the Garrows' ox makes it bigger (trampled " + gT + "c, plain " + gP + "c, with the ox " + gO + "c)");
+const tx = farm6(); tx.campaign_day = 340; H.settle(tx, "pellam");
+const shutEarly = tx.pf_tax_open;
+tx.campaign_day = 355; H.settle(tx, "pellam");
+const openNow = tx.pf_tax_open, full = tx.pf_tax_due;
+H.payTax(tx, "pellam", 0.2); const snapTx = tx.hold_pellam; H.payTax(tx, "pellam", 0);
+ok(!shutEarly && openNow && full > 0, "the assessor's window opens mid-Scorpio with a bill to pay (due " + full + "c)");
+ok(tx.hold_pellam === snapTx && !tx.pf_tax_open && H.state(tx, "pellam").lastTax === Math.round(full * 0.8), "paid in person at a fifth off, once: a repeat changes nothing (paid " + H.state(tx, "pellam").lastTax + "c)");
+tx.campaign_day = 400; H.settle(tx, "pellam");
+const later = H.state(tx, "pellam").weeks.some(w => w.notes.indexOf("tax") >= 0 && w.d > 355);
+ok(!later && H.state(tx, "pellam").lastTax === Math.round(full * 0.8), "the weekly tick skips a year already paid in person");
+const away = farm6(); away.campaign_day = 400; H.settle(away, "pellam");
+ok(H.state(away, "pellam").lastTax === full, "a year the player is away is paid in full by the weekly tick (" + H.state(away, "pellam").lastTax + "c)");
+
 console.log(fails ? "\ncheck_holdings: " + fails + " rule(s) broken" : "\ncheck_holdings: all rules hold");
 process.exit(fails ? 1 : 0);

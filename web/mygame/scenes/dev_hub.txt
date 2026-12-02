@@ -596,6 +596,12 @@ Start in a settlement:
     *set wol_quest_stage "unstarted"
     *set ow_pos "lg"
     *goto_scene Langston/langston lg_arrive
+  # 🏰 Hartwell -- the town hub on a clear market morning
+    *gosub dev_town_morning
+    *set ht_seen false
+    *set ht_arrival_seen false
+    *set ow_pos "ht"
+    *goto_scene hartwell/hartwell/hartwell ht_arrive
   # ← Back to the categories
     *goto dev_scene_select
 
@@ -632,6 +638,17 @@ Jump into a quest:
     *set cr_origin "bm"
     *set cr_inline false
     *goto_scene port_valen/radiant/notice_board nb_read
+  # 🔔 The Bell in the Beans (Fallowmere)
+    *gosub dev_clock_day4_morning
+    *gosub_scene Langston/fallowmere/bell_in_the_beans dev_reset_fallowmere_bell
+    *set current_district "fallowmere"
+    *set ow_pos "fm"
+    *set wx_zone "vale"
+    *set wx_profile "open_country"
+    *if (not(has_hall_insignia))
+      *script window.Insignia.issue(stats);
+    *script window.Insignia.register(stats, "gault");
+    *goto_scene Langston/fallowmere/fallowmere fm_return
   # ⚖️ Short Weight (Palmcote) -- walk in at dusk; the chase by the well springs on arrival
     *comment Open-world entry: a repeat walk in from tile pc at dusk, so palmcote.txt pc_arrive fires the quest's hook the way play would.
     *gosub dev_clock_day4_dusk
@@ -1014,6 +1031,104 @@ Jump into a quest:
     *script if (window.Holdings) { window.Holdings.settle(stats, "pellam"); window.Holdings.setStock(stats, "pellam", "sheep", 10); window.Holdings.markSeen(stats, "pellam"); }
     *set campaign_day 180
     *goto_scene timbermouth/barleycross/pellam_farm pf_yard
+  # 🌾 The Pellam farm (Barleycross) -- a summer dusk, trust 3: The Clearing (Merel asks to see Aldis's grave)
+    *comment Phase 6b (quests/pellam_farm_phase6.md §6): owned from day 138, now day 250 (summer) at dusk, trust 3, the hedge settled: Merel's ask fires in the yard. The dead are not buried, so the burial plays; set lsf_dead_buried true before the jump to see the mounds instead.
+    *gosub dev_clock_day4_dusk
+    *set peddler_stage "resolved"
+    *set peddler_met_wife true
+    *set pd_resolved_day 4
+    *set dg_seen_lsf_r12 true
+    *set pf_stage "owned"
+    *set pf_owned true
+    *set pf_offer_day 120
+    *set pf_deal_day 138
+    *set pf_trust 3
+    *set pf_trust_set true
+    *set met_linnet true
+    *set bc_seen true
+    *set bc_lane_seen true
+    *set bc_hall_seen true
+    *set current_district "barleycross"
+    *set hold_pellam ""
+    *set pf_hedge "done"
+    *set pf_garrow "friendly"
+    *set met_tam true
+    *set pf_clearing "none"
+    *set pf_clearing_wait_day 0
+    *set campaign_day 138
+    *script if (window.Holdings) { window.Holdings.settle(stats, "pellam"); window.Holdings.markSeen(stats, "pellam"); }
+    *set campaign_day 250
+    *set calendar_year 429
+    *set calendar_month "Cancer"
+    *set calendar_month_num 4
+    *set calendar_day 23
+    *set calendar_date "23rd of Cancer, 429 IR"
+    *set current_season "Summer"
+    *script if (window.Holdings) { window.Holdings.settle(stats, "pellam"); window.Holdings.markSeen(stats, "pellam"); }
+    *goto_scene timbermouth/barleycross/pellam_farm pf_yard
+  # 🌾 The Pellam farm (Barleycross) -- mid-Scorpio: The Taxman (the assessor at the gate), 1 silver in the purse
+    *comment Phase 6a (quests/pellam_farm_phase6.md §5): owned from day 138 with the hedge settled, now day 355 (8 Scorpio, year day 217) in the morning: the assessor's window is open.
+    *gosub dev_clock_day4_morning
+    *set peddler_stage "resolved"
+    *set peddler_met_wife true
+    *set pd_resolved_day 4
+    *set pf_stage "owned"
+    *set pf_owned true
+    *set pf_offer_day 120
+    *set pf_deal_day 138
+    *set pf_trust 1
+    *set pf_trust_set true
+    *set met_linnet true
+    *set bc_seen true
+    *set bc_lane_seen true
+    *set bc_hall_seen true
+    *set current_district "barleycross"
+    *set hold_pellam ""
+    *set pf_hedge "done"
+    *set gold 0
+    *set silver 1
+    *set copper 0
+    *set campaign_day 138
+    *script if (window.Holdings) { window.Holdings.settle(stats, "pellam"); window.Holdings.markSeen(stats, "pellam"); }
+    *set campaign_day 355
+    *set calendar_year 429
+    *set calendar_month "Scorpio"
+    *set calendar_month_num 8
+    *set calendar_day 8
+    *set calendar_date "8th of Scorpio, 429 IR"
+    *set current_season "Autumn"
+    *script if (window.Holdings) { window.Holdings.settle(stats, "pellam"); window.Holdings.markSeen(stats, "pellam"); }
+    *goto_scene timbermouth/barleycross/pellam_farm pf_yard
+  # 🌾 The Pellam farm (Barleycross) -- a spring morning: The Hedge and the Byre (the Garrows' cow in the field)
+    *comment Phase 6a (quests/pellam_farm_phase6.md §4): owned from day 138, now day 170 (3 Taurus) in the morning, Spring: arriving at the yard springs the hook.
+    *gosub dev_clock_day4_morning
+    *set peddler_stage "resolved"
+    *set peddler_met_wife true
+    *set pd_resolved_day 4
+    *set pf_stage "owned"
+    *set pf_owned true
+    *set pf_offer_day 120
+    *set pf_deal_day 138
+    *set pf_trust 1
+    *set pf_trust_set true
+    *set met_linnet true
+    *set bc_seen true
+    *set bc_lane_seen true
+    *set bc_hall_seen true
+    *set current_district "barleycross"
+    *set hold_pellam ""
+    *set pf_hedge "none"
+    *set campaign_day 138
+    *script if (window.Holdings) { window.Holdings.settle(stats, "pellam"); window.Holdings.markSeen(stats, "pellam"); }
+    *set campaign_day 170
+    *set calendar_year 429
+    *set calendar_month "Taurus"
+    *set calendar_month_num 2
+    *set calendar_day 3
+    *set calendar_date "3rd of Taurus, 429 IR"
+    *set current_season "Spring"
+    *script if (window.Holdings) { window.Holdings.settle(stats, "pellam"); window.Holdings.markSeen(stats, "pellam"); }
+    *goto_scene timbermouth/barleycross/pellam_farm pf_yard
   # 🗡️ Old Debt on the Ridge (Redvein) -- Red Lantern Dusk 2 days after exposing Berek
     *comment Ready to trigger Old Debt on the Ridge: Singing Tunnel finished via exposed_to_mara, Ilyra aftermath meal completed on day 4, now day 7 at Dusk stepping into The Red Lantern.
     *gosub dev_clock_day4_dusk
@@ -1153,6 +1268,8 @@ Jump to a system's test harness:
 *comment The shared clock for the jumps that start on day 4 (the day after the Captain's offer): the three times of day the jumps use. Each sets the day, the date, the clock and the period; the Morning and Dusk ones also set clear weather,
 *comment and the Midday one leaves the weather as it is. A jump that needs another day or more calls one and overrides it (Whitefold sets campaign_day 31 afterwards). The town starts have their own, dev_town_morning below.
 *label dev_clock_day4_midday
+*comment Every jump that uses this is set after Vane's offer, so the player is cut loose: the hunger, rest and wash clocks run and the sidebar shows their chips.
+*set vane_independent_operative true
 *set campaign_day 4
 *set calendar_day 17
 *set calendar_date "17th of Scorpio, 428 IR"
@@ -1163,6 +1280,7 @@ Jump to a system's test harness:
 *return
 
 *label dev_clock_day4_morning
+*set vane_independent_operative true
 *set campaign_day 4
 *set calendar_day 17
 *set calendar_date "17th of Scorpio, 428 IR"
@@ -1174,6 +1292,7 @@ Jump to a system's test harness:
 *return
 
 *label dev_clock_day4_dusk
+*set vane_independent_operative true
 *set campaign_day 4
 *set calendar_day 17
 *set calendar_date "17th of Scorpio, 428 IR"
