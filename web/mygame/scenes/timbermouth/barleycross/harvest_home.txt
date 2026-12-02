@@ -1,0 +1,320 @@
+*comment ====================================================================================
+*comment HARVEST HOME (Pellam farm, Phase 6d, quests 10 and 11; plan: Resources & Quest/quests/pellam_farm_phase6.md §9).
+*comment Every year, the last nights of Scorpio (26 to 30), at Dusk and Night, Barleycross holds its harvest feast on the common: a bonfire, the trestles out of the
+*comment Hall, a fiddler, the last sheaf hung on the Hall door and Wenna Hart's three sentences. Once per festival (pf_hh_day, the day the player came); the first
+*comment year is the full page and a quest-log entry, later years a shorter arrival. Things to do, once each per festival: the sheaf toss (Athletics), the pie table
+*comment (a free meal), a drink with the old men by the pond, a dance with Linnet, and the dance with Merel.
+*comment THE NIGHT (gate 3): after the dance, if trust is 6+, the cottage is built and a season (90 days) has passed since the deal, Merel walks back down the Lane
+*comment with the player. Linnet is staying with the neighbours. At the cottage door she says what she wants: no promises, no "us", the farm stays the farm.
+*comment   Take her in: pf_lover, the first night, "Merel's Steadiness" (+1 WIS for a day). Turn her down: pf_lover_declined; she asks once more the next year
+*comment   (pf_hh_asked 2), then never again. A missing gate is the dance only.
+*comment Merel is a casual lover, never a romance: nothing here makes her exclusive or promises anything.
+*comment Entered from green.txt (bc_hall_menu). Not in *scene_list: compile.js lists it.
+*comment ====================================================================================
+
+*comment This quest's own clock step: like the village walk but without the settlement event roll.
+*label hh_time
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*comment ── ARRIVAL (from bc_hall_menu, late Scorpio, Dusk or Night, once per festival) ──
+*label hh_hook
+*set scenery_subplace "hh_common"
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_hh_day campaign_day
+  *set pf_hh_count + 1
+  *set pf_hh_toss false
+  *set pf_hh_pie false
+  *set pf_hh_old false
+  *set pf_hh_linnet false
+  *set pf_hh_merel false
+  *gosub_scene character_progression refresh_level_up_progress
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*set hours_to_pass 0
+*set minutes_to_pass 30
+*set time_advance_call_id "hh_hook"
+*gosub hh_time
+[b]◈ BARLEYCROSS: HARVEST HOME[/b]
+*line_break
+*if (pf_hh_count = 1)
+  A bonfire is burning in the middle of the common, built higher than a man out of hedge brash and old fence rails, and the sparks go up past the Hall roof into the night. The trestles have been carried out of the Hall and set end to end along the grass, covered with cloths and crowded with pies, loaves, cheeses and jugs. A fiddler sits on an upturned barrel by the well-head, sawing away at a reel, and a ring of dancers is already stamping round the fire. Over the Hall door hangs the last sheaf of the harvest, plaited at the neck and tied with a red rag.
+
+  Merel finds you before you have gone ten steps. She has her hair down for once, combed out and tied back with a ribbon, and a clean blue dress under her shawl. "There you are. Linnet's had three pies already and she's only been here an hour." She looks round at the fire and the tables, and something in her face eases. "We've a share in this now, you know. Some of that bread is our barley."
+
+  Wenna Hart climbs up onto the Hall bench and knocks her pipe against the doorpost until the fiddler stops. "It's in," she says. "Every sheaf on the Lane, and nobody lost a finger. Eat it before the mice do." There is a cheer, and the fiddle starts up again.
+*else
+  The bonfire is burning on the common again, the trestles are out of the Hall, and the fiddle is going by the well-head. Over the Hall door hangs this year's last sheaf with its red rag. Wenna has given her speech already, in the same three sentences as last year, and somebody has started the dancing.
+
+  Merel waves to you from the end of the tables, with her hair down and the blue dress on under her shawl.
+*if (pf_farmhand >= 2)
+  Hob and Wat are at the cider barrel, arguing over whose turn it is to fill the jug.
+*elseif (pf_farmhand >= 1)
+  Hob is at the cider barrel, with a jug in each hand and no intention of sharing either.
+*if (pf_shepherd >= 1)
+  Davy sits at the edge of the firelight with his dog's head in his lap, feeding it the crusts of his pie.
+*if (met_tam)
+  *if ((pf_garrow = "cool") and (not(pf_winter = "lend")))
+    Tam Garrow and his family have the far end of the trestles. He nods to you when you catch his eye, civilly, and goes back to his cheese.
+  *else
+    Tam Garrow and his family have the far end of the trestles, and he lifts his cup to you across the fire.
+*if (bs_stage = "lost")
+  Osmund Tredge stands near the Hall steps in his good coat with a cup he has not drunk from, being pleasant to anyone who will let him. He has come out from Timbermouth with a cask of Master Marlowe's ale for the tables, and the Lane is drinking it.
+*goto hh_menu
+
+*label hh_menu
+*set scenery_subplace "hh_common"
+*choice
+  *if (not(pf_hh_toss))
+    # Strip off your coat and try your arm at the sheaf toss. [~30 min]@{show_stat_hints  [Athletics DC 13]|}
+      *goto hh_toss
+  *if (not(pf_hh_pie))
+    # "Is any of that pie spoken for?" Fill a plate at the trestles. [~30 min]
+      *goto hh_pie
+  *if (not(pf_hh_old))
+    # Take a jug over to the old men on the bench by the pond. [~30 min]
+      *goto hh_old
+  *if (not(pf_hh_linnet))
+    # Linnet is hopping from foot to foot at the edge of the dancing. Ask her to dance. [~30 min]
+      *goto hh_linnet
+  *if (not(pf_hh_merel))
+    # Ask Merel for a dance. [~30 min]
+      *goto hh_merel
+  # Leave the fire and walk back across the common.
+    *goto_scene timbermouth/barleycross/barleycross barleycross
+
+*comment ── THE SHEAF TOSS: a sheaf on a pitchfork over a pole raised on two hurdles ──
+*label hh_toss
+*set scenery_subplace "hh_common"
+*set pf_hh_toss true
+*set hours_to_pass 0
+*set minutes_to_pass 30
+*set time_advance_call_id "hh_toss"
+*gosub hh_time
+Two hurdles stand at the edge of the firelight with a bar laid across their tops, and the young men of the Lane are taking turns to pitch a bound sheaf over it with a hayfork. Each time someone clears it, the bar goes up a peg.
+
+"Here's the one who bought into Pellam's," somebody shouts, and the others make room for you. You weigh the sheaf on the fork. It is heavier than it looks.
+*gosub_scene dice_engine roll_skill_check 13 "athletics" "" "" "" "" ""
+*if (check_success)
+  You swing it low and heave it up, and the sheaf sails over the bar with a hand's width to spare and lands on the far side in a burst of chaff. The bar goes up again, and again, and when the last of the Lane lads has knocked it off his own head, you are the only one left standing by the hurdles. Linnet runs round telling everybody it was you.
+*else
+  You swing it low and heave, and the sheaf goes up beautifully, clips the bar on the way down and brings the whole thing clattering off the hurdles. There is a roar of laughter, and somebody slaps your shoulder and hands you a cup. "Same as everybody's first year," he tells you.
+*goto hh_menu
+
+*comment ── THE PIE TABLE: a free meal ──
+*label hh_pie
+*set scenery_subplace "hh_common"
+*set pf_hh_pie true
+*set tavern_item_cost_copper 0
+*set tavern_item_hp_heal 0
+*set tavern_item_temp_hp 0
+*set tavern_item_type "food"
+*set tavern_item_buff_name ""
+*set tavern_item_buff_desc ""
+*set tavern_item_buff_stat "none"
+*set tavern_item_buff_bonus 0
+*set tavern_item_buff_minutes 0
+*gosub_scene economy buy_tavern_item
+*set hours_to_pass 0
+*set minutes_to_pass 30
+*set time_advance_call_id "hh_pie"
+*gosub hh_time
+A stout woman with flour to her elbows takes one look at you and puts a slab of mutton pie on a trencher, then a wedge of cheese, then a baked apple running with honey. "Pellam's barley in that crust," she tells you. "Eat it all, or Merel will hear."
+
+You eat sitting on the end of a trestle with the heat of the blaze on one side of your face, and by the end of it you could not lift the sheaf off the ground, let alone over a pole.
+*goto hh_menu
+
+*comment ── THE OLD MEN BY THE POND: a jug and the year's talk ──
+*label hh_old
+*set scenery_subplace "hh_common"
+*set pf_hh_old true
+*set hours_to_pass 0
+*set minutes_to_pass 30
+*set time_advance_call_id "hh_old"
+*gosub hh_time
+The three old men have carried their bench nearer the fire, and they are watching the dancing with the air of judges at a fair. You hand the jug along the bench.
+
+"I'd have brought a bigger one," you say, "but I wasn't sure I'd get it past the fiddler."
+
+The one with the stick laughs and fills his cup. "Sit down, then."
+*if (bs_stage = "lost")
+  They talk about the year. The barley was fair and the beans were poor. Ruddock's strip is under Marlowe's plough now, and the one with the stick says Barleycross will be sorry for that in twenty years, when nobody remembers there was ever a custom. "That clerk's ale is good, mind," he says, and drinks it.
+*elseif (bs_stage = "won")
+  They talk about the year. The barley was fair and the beans were poor. Then the one with the stick tells the whole story of the hearing over Ruddock's strip, with you in it, and makes his own part a good deal larger than you remember.
+*else
+  They talk about the year. The barley was fair and the beans were poor. The Timbermouth carters will want more grain than the Lane has, and the price at the gates will go up before Midwinter, mark it.
+*if (pf_winter = "lend")
+  "Tam Garrow paid you back to the grain, I hear," says the second. "With a quarter over." He sounds as if he had money on it.
+*elseif (pf_winter = "dear")
+  The second one starts to say something about carters and double prices, and the one with the stick puts his elbow in his ribs.
+You stay until the jug is empty and they have told you which of the dancers is courting which, and who will be married by spring, and who ought to be.
+*goto hh_menu
+
+*comment ── A DANCE WITH LINNET ──
+*label hh_linnet
+*set scenery_subplace "hh_common"
+*set pf_hh_linnet true
+*set hours_to_pass 0
+*set minutes_to_pass 30
+*set time_advance_call_id "hh_linnet"
+*gosub hh_time
+"You've been hopping on that spot since I got here," you say, and hold out your hand. "Come on, before you wear a hole in the common."
+
+Linnet takes it with both of hers and drags you into the ring. She knows every step and you know none, so she shouts them at you over the fiddle: "Round! No, round the other way! Clap! Now stamp!" When the reel goes faster she stands on your feet and makes you carry her through the turns, shrieking with laughter.
+
+When it ends she is red in the face and hiccuping. "You're terrible," she tells you, and runs off to tell Merel so.
+*goto hh_menu
+
+*comment ── THE DANCE WITH MEREL: then the night, if every gate is met ──
+*label hh_merel
+*set scenery_subplace "hh_common"
+*set pf_hh_merel true
+*set hours_to_pass 0
+*set minutes_to_pass 30
+*set time_advance_call_id "hh_merel"
+*gosub hh_time
+"Every one of your neighbours has asked you to dance tonight, and you've said no to all of them," you say to Merel. "I thought I'd try my luck."
+
+She laughs. "Since you're asking so nicely." She puts down her cup.
+
+The fiddler has slowed to a long, swaying tune, and the couples circle the blaze hand in hand. Merel dances the way she works, steady and sure of her feet, and she does not look at the ground. Her hand is rough and warm in yours. The second time past the Hall she starts to laugh at something, and does not say what.
+
+*if (pf_lover)
+  When the tune ends she keeps hold of your hand a moment longer than the dance needs, and squeezes it. Then she goes off to find Linnet.
+  *goto hh_menu
+*if (((pf_trust >= 6) and (pf_cottage)) and (campaign_day >= (pf_deal_day + 90)))
+  *if ((pf_hh_asked = 0) or ((pf_hh_asked = 1) and (pf_lover_declined)))
+    *if (not(pf_hh_count = pf_hh_ask_count))
+      *page_break Walk back down the Lane together…
+      *goto hh_walk
+When the tune ends she lets go, a little out of breath, and pushes her hair back from her face. "I've not danced since…" She stops, and shakes her head, smiling. "Well. I'd best find Linnet before she eats the last of the honey."
+*goto hh_menu
+
+*comment ── THE WALK HOME AND THE COTTAGE DOOR ──
+*label hh_walk
+*set scenery_subplace "hh_lane"
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_hh_asked + 1
+  *set pf_hh_ask_count pf_hh_count
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*set hours_to_pass 0
+*set minutes_to_pass 30
+*set time_advance_call_id "hh_walk"
+*gosub hh_time
+*if (pf_hh_asked = 1)
+  *if (pf_garrow = "cool")
+    When the bonfire sinks to embers and the families start to drift away, Merel does not go to fetch Linnet. "She's sleeping at the Coopers' tonight," she says. "Her and their girl have been planning it for a week." She pulls her shawl round her. "Walk me home?"
+  *else
+    When the bonfire sinks to embers and the families start to drift away, Merel does not go to fetch Linnet. "She's sleeping at the Garrows' tonight," she says. "Her and Tam's granddaughter have been planning it for a week." She pulls her shawl round her. "Walk me home?"
+
+  The Lane is quiet after the fiddle, with the bonfire glowing red behind you over the hedges and the stars thick overhead. Merel walks close enough that her arm brushes yours. Neither of you talks much. At the gate she walks past the house without looking at it, across the yard to your cottage door, and turns with her back against the planks.
+
+  "I'll say this once, plain, and then you can laugh at me if you like." She keeps her eyes on yours. "I've been on my own a long time. I'm not looking for a husband, and I'm not looking for anything I'd have to explain to Linnet. No promises. No 'us'. The farm stays the farm, and we go on arguing about the seed order the same as ever." Her mouth turns up at one corner. "But I'd like to come in. If you'd like it too."
+*else
+  When the bonfire sinks low, Merel does not go to fetch Linnet. Instead she falls in beside you on the way down the Lane, as if that had been the plan all along. At the gate she crosses the yard to your cottage door, and turns with her back against the planks.
+
+  "I said I'd ask once more." Her voice is light, but she is holding the ends of her shawl tight. "It's the same as it was. No promises, nothing to explain. The farm stays the farm." She lifts her chin. "And if it's still no, then it's no, and I'll not ask again. I've my pride."
+*choice
+  # "I'd like it too." Open the door and draw her in.
+    *goto hh_night
+  # "You're a good friend, Merel, and a better partner. I'd not risk that." Kiss her cheek.
+    *goto hh_decline
+
+*label hh_decline
+*set scenery_subplace "hh_lane"
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_lover_declined true
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if (pf_hh_asked = 1)
+  Merel lets out a breath that turns to a laugh halfway. "Well. That's me told." She pats your arm. "It was the dancing. I'd forgotten what it does to a person." She steps away from the door. "I'll see you in the yard tomorrow, partner. Don't be late. The hens won't care what anybody said at Harvest Home."
+
+  She crosses the yard to the house, and its door closes behind her.
+*else
+  Merel nods, once, and smiles, and if it costs her anything she does not let it show. "Then that's settled," she says. "And I'll not ask again." She squeezes your hand and lets it go. "Goodnight, partner."
+
+  She crosses the yard to the house, and its door closes behind her.
+*page_break Go in to the cottage…
+*goto_scene timbermouth/barleycross/pellam_farm pf_cottage_home
+
+*comment ── THE FIRST NIGHT ──
+*comment ambience_intimacy is cleared on the next page, never here: reopening Stats replays this page.
+*label hh_night
+*set scenery_subplace "pellam_cottage"
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_lover true
+  *set pf_lover_declined false
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*set hours_to_pass 1
+*set minutes_to_pass 0
+*set time_advance_call_id "hh_night"
+*gosub hh_time
+*set ambience_intimacy true
+You lift the latch, and she backs into the unlit room with her hands in your coat, pulling you after her, and kicks the door to with her heel. The hearth is down to a red glow.
+
+She kisses you hard and a little clumsily at first, as if she has to remember how, and then not clumsily at all. Her fingers are quick on your buttons, quicker than yours on the long row of hooks down the back of the blue dress, and she laughs at you against your mouth and turns round so you can see what you are doing. The dress goes over the stool. Her shift comes off over her head, and she shakes her hair out and stands in the firelight with her arms at her sides and lets you look.
+
+"Well?" she says. "Don't just stand there."
+
+She pulls you down onto the wool mattress and rolls you under her, her knees either side of your hips, and takes her time. Her hands are hard from the farm and very sure. She moves slowly, watching your face, until you catch her by the waist and turn her over and she says your name in a voice you have never heard her use. After that neither of you is slow. The bed frame knocks against the wall, and she bites down on your shoulder to keep from crying out, and then forgets to.
+
+Afterward she lies with her head on your chest and her hair everywhere, listening to the embers tick.
+
+"I'd forgotten," she says at last. "I'd honestly forgotten." She laughs under her breath. "Don't let it go to your head."
+*set unique_buff_input_name "Merel's Steadiness"
+*set unique_buff_input_desc "+1 WIS (A Night with Merel)"
+*set unique_buff_input_stat "wis"
+*set unique_buff_input_bonus 1
+*set unique_buff_input_minutes 1440
+*gosub_scene economy apply_unique_buff
+
+[b][❤️ Merel's Steadiness: +1 WIS for 24 hours][/b]
+*page_break Sleep…
+*goto hh_sleep
+
+*label hh_sleep
+*set scenery_subplace "pellam_cottage"
+*set ambience_intimacy false
+*set hours_to_pass 8
+*set minutes_to_pass 0
+*set time_advance_call_id "hh_sleep"
+*gosub_scene calendar advance_time
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*set sleep_location_id "pellam_cottage"
+*set sleep_is_shared false
+*set sleep_is_permanent_home true
+*set sleep_is_paid_inn false
+*set sleep_tier_name "none"
+*set sleep_tier_stat1 "none"
+*set sleep_tier_bonus1 0
+*set sleep_tier_stat2 "none"
+*set sleep_tier_bonus2 0
+*gosub_scene calendar resolve_sleep
+*gosub_scene calendar update_hub_condition
+Merel falls asleep almost at once, curled warm against your back, and snores very faintly.
+
+When you wake, her side of the bed is cool and the hearth has been banked. Through the shutter you can hear her clogs on the cobbles and the hens complaining at the hatch, the same as every morning. On the table she has left a cup of milk and the heel of a Harvest Home loaf.
+*if (not(sleep_gear_note = ""))
+  *line_break
+  ${sleep_gear_note}
+*page_break Get up…
+*goto_scene timbermouth/barleycross/pellam_farm pf_cottage_home
+
+*comment Level-up quest pool: Harvest Home counts once, the first festival the player came to (pf_hh_count). The night is not a quest: turning Merel down costs nothing.
+*comment replay-ok: refresh_quests_finished (character_progression.txt) sets quests_finished to 0 and then calls this label, so the count is rebuilt from flags on every call and a replay cannot double it.
+*label count_finished_harvest_home
+*if (pf_hh_count > 0)
+  *set quests_finished + 1
+*return

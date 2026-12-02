@@ -1,6 +1,6 @@
 # Pellam farm, Phase 6: story quests and Merel's trust gates
 
-Status: **approved 2026-12-02 with every pick in §12 as written. 6a and 6b built 2026-12-02 (The Hedge and the Byre, The Taxman, The Clearing); 6c built 2026-12-02 (Linnet Goes Missing, The Hard Winter); 6d (Harvest Home and the night) next.** Parent: `Resources & Quest/FARM_PLAN.md` §7a, §10, §10a, §11, §13 (Phase 6). Builds on Phases 1 to 5 (`quests/pellam_farm_deal.md`, `pellam_farm_phase2.md` to `phase5.md`, `pellam_boundary_stone.md`, `pellam_farm_stabling.md`). Numbers marked *(proposal)* are first guesses to tune. My picks for the open questions are in §12.
+Status: **approved 2026-12-02 with every pick in §12 as written. 6a and 6b built 2026-12-02 (The Hedge and the Byre, The Taxman, The Clearing); 6c built 2026-12-02 (Linnet Goes Missing, The Hard Winter); 6d Harvest Home and the night built 2026-12-02; Merel's visits next.** Parent: `Resources & Quest/FARM_PLAN.md` §7a, §10, §10a, §11, §13 (Phase 6). Builds on Phases 1 to 5 (`quests/pellam_farm_deal.md`, `pellam_farm_phase2.md` to `phase5.md`, `pellam_boundary_stone.md`, `pellam_farm_stabling.md`). Numbers marked *(proposal)* are first guesses to tune. My picks for the open questions are in §12.
 
 ## 1. What Phase 6 adds
 
@@ -188,11 +188,19 @@ After the Clearing, Linnet knows where her father lies. She sets off to find it.
 
 ### The night
 
-- **Every gate must be met:** `pf_clearing_done`, `pf_linnet_ok`, `pf_cottage`, trust 6+, and a full season since the deal.
+- **The gates (loosened 2026-12-02, the user):** trust 6+, `pf_cottage`, and a full season since the deal. The Clearing and Linnet are no longer required: they stand as farm stories and raise trust toward the 6. (Was: `pf_clearing_done`, `pf_linnet_ok`, `pf_cottage`, trust 6+ and a season.)
 - **If they are:** after the dance Merel walks back down the Lane with the player instead of going in. Linnet is staying at the Garrows' for the festival. At the cottage door she says plainly what she wants and what she doesn't: no promises, no "us", the farm stays the farm. The player chooses:
   - **Take her in.** The first night. *(The same level of detail as Lina Verner's scenes.)* `pf_lover` true.
   - **Turn her down gently.** She is not hurt, or says she is not; partners only. `pf_lover_declined` true; she asks once more at next year's Harvest Home and never again.
 - **If a gate is missing:** the dance only. Merel goes home with Linnet. The festival plays again next year.
+
+**Built 2026-12-02** (`timbermouth/barleycross/harvest_home.txt`, hook in `green.txt` `bc_hall_menu`). As specced, with these choices made at build:
+- **The hook:** a partner in the farm, 26 to 30 Scorpio, Dusk or Night, once a festival (`pf_hh_day`; the next opens 30+ days later). The Hall page shows the bonfire to anyone in those nights. Quest log entry from 20 Scorpio until the first festival (`pf_hh_count`).
+- **The festival:** the first year has the full arrival and Wenna's three sentences ("It's in... Eat it before the mice do."); later years a short one. Hob (and Wat) by `pf_farmhand`, Davy by `pf_shepherd`, the Garrows warm or civil by `pf_garrow`/`pf_winter`, Osmund Tredge with Marlowe's ale when the Boundary Stone was lost. The old men's talk follows the Boundary Stone and the Hard Winter.
+- **Things to do** (once each a festival): the sheaf toss (Athletics DC 13, prose only), the pie table (a free meal through `buy_tavern_item`), the old men, Linnet's dance, Merel's dance.
+- **The night:** gates as loosened (trust 6, `pf_cottage`, `pf_deal_day` + 90). Linnet sleeps at the Garrows' (the Coopers' if the Garrows are cool). Take her in: `pf_lover`, the first night, "Merel's Steadiness" +1 WIS for 24 hours, she leaves before light and you wake in the cottage. Turn her down: `pf_lover_declined`; `pf_hh_asked` counts the asks, the second year she asks once more, then never. A lover's later dance is a held hand; the visits are the next piece. No roleplay session (Merel has no rp-data entry).
+- **Level-up pool:** Harvest Home counts once, at the first festival (`count_finished_harvest_home`). The night is not a quest. No Heroic Inspiration.
+- Dev Hub start: "Harvest Home, dusk on the common". Play scripts `hh_*` (14).
 
 ### Merel's visits afterwards (FARM_PLAN §11; modelled on Lina Verner)
 

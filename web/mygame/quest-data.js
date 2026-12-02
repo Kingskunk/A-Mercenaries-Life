@@ -271,6 +271,16 @@
       active: function (s) { return s.pf_clearing === "asked"; }
     },
     {
+      // Harvest Home (timbermouth/barleycross/harvest_home.txt, 2026-12-02; plan Resources & Quest/quests/pellam_farm_phase6.md §9): shown from 20 Scorpio of the
+      // first year the player is a partner in the farm until they have been to the festival once.
+      id: "harvest_home", title: "Harvest Home",
+      giver: "Merel Pellam, the farm at the end of the Barleycross Lane",
+      place: function (s) { return "Barleycross · the common, at dusk"; },
+      goal: function (s) { return "Barleycross holds its harvest feast on the common in the last nights of Scorpio, from the 26th. Merel says the whole Lane goes, and the farm has a share in it now."; },
+      clues: function (s) { return ["A bonfire, the trestles out of the Hall, and a fiddler. Linnet has been talking about the pies for a month."]; },
+      active: function (s) { return truthy(s.pf_owned) && Number(s.pf_hh_count) === 0 && s.calendar_month === "Scorpio" && Number(s.calendar_day) >= 20; }
+    },
+    {
       // Linnet Goes Missing (timbermouth/barleycross/pellam_linnet.txt, 2026-12-02; plan Resources & Quest/quests/pellam_farm_phase6.md §7): shown while the search is on the road,
       // and while the Lane found her first and she will not look at the player (pf_linnet "late") until she asks for her lesson.
       id: "pellam_linnet", title: "Linnet Goes Missing",

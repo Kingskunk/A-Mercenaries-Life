@@ -158,6 +158,7 @@
     "timbermouth/barleycross/pellam_clearing": "pellam_farm",
     "timbermouth/barleycross/pellam_linnet": "pellam_farm",
     "timbermouth/barleycross/pellam_winter": "pellam_farm",
+    "timbermouth/barleycross/harvest_home": "village_green",
     "alderford/timber_smithy": "generic_workshop_smithy",
     "timbermouth/market": "town_market",
     "alderford/lower_wharf_market": "town_market",
@@ -356,6 +357,7 @@
     function (s) { return s.sceneName === "timbermouth/barleycross/pellam_linnet" && s.scenery_subplace === "longshade" ? "longshade_forest" : undefined; }, // Linnet Goes Missing: the forest edge and the stream bed
     function (s) { return s.sceneName === "timbermouth/barleycross/pellam_linnet" && s.scenery_subplace === "pellam_road" ? "overworld_forest_road" : undefined; }, // Linnet Goes Missing: the Crossfield Road to Timbermouth and the wagon tracks past it
     function (s) { return s.sceneName === "timbermouth/barleycross/pellam_boundary_stone" && s.scenery_subplace === "bs_hall" ? "generic_village_gathering_hall" : undefined; }, // The Boundary Stone: the Hall board and the hearing
+    function (s) { return s.sceneName === "timbermouth/barleycross/harvest_home" && (s.scenery_subplace === "hh_lane" || s.scenery_subplace === "pellam_cottage") ? (s.scenery_subplace === "pellam_cottage" && (window.SCENERY_ART || {}).pellam_cottage ? "pellam_cottage" : "pellam_farm") : undefined; }, // Harvest Home: the walk down the Lane and the night in the player's cottage
     function (s) { return s.sceneName === "timbermouth/barleycross/pellam_boundary_stone" && s.scenery_subplace === "bs_common" ? "village_green" : undefined; }, // The Boundary Stone: the old men by the pond on the common
     function (s) { return s.sceneName === "timbermouth/barleycross/pellam_farm" && s.scenery_subplace === "pellam_cottage" ? ((window.SCENERY_ART || {}).pellam_cottage ? "pellam_cottage" : "pellam_farm") : undefined; }, // the player's own cottage on the corner of the Pellam plot (the yard until Pellam_Cottage_Day/_Night are in /Wallpaper)
     function (s) { return s.sceneName === "timbermouth/barleycross/pellam_farm_deal" && s.scenery_subplace === "pellam_farm_hall" ? "generic_village_gathering_hall" : undefined; }, // signing the half share at the Barleycross Gathering Hall

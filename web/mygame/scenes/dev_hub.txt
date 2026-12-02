@@ -1073,6 +1073,46 @@ Jump into a quest:
     *set current_season "Winter"
     *script if (window.Holdings) { window.Holdings.settle(stats, "pellam"); window.Holdings.markSeen(stats, "pellam"); }
     *goto_scene timbermouth/barleycross/pellam_farm pf_yard
+  # 🌾 The Pellam farm (Barleycross) -- Harvest Home, dusk on the common: trust 6, the cottage built (Merel's night)
+    *comment Phase 6d (quests/pellam_farm_phase6.md §9): owned from day 138 (1 Aries 429), now day 374 (27 Scorpio 429), at Dusk on the common. Trust 6 and the
+    *comment cottage built, so after the dance Merel walks the player home. Lower pf_trust below 6 for the dance only.
+    *gosub dev_clock_day4_dusk
+    *set peddler_stage "resolved"
+    *set peddler_met_wife true
+    *set pd_resolved_day 4
+    *set pf_stage "owned"
+    *set pf_owned true
+    *set pf_offer_day 120
+    *set pf_deal_day 138
+    *set pf_trust 6
+    *set pf_trust_set true
+    *set pf_cottage true
+    *set pf_farmhand 1
+    *set pf_shepherd 1
+    *set met_hob true
+    *set met_davy true
+    *set met_linnet true
+    *set bc_seen true
+    *set bc_lane_seen true
+    *set bc_hall_seen true
+    *set bc_head_seen true
+    *set current_district "barleycross"
+    *set hold_pellam ""
+    *set pf_hedge "done"
+    *set pf_garrow "friendly"
+    *set met_tam true
+    *set weather_severity 0
+    *set campaign_day 138
+    *script if (window.Holdings) { window.Holdings.settle(stats, "pellam"); window.Holdings.markSeen(stats, "pellam"); }
+    *set campaign_day 374
+    *set calendar_year 429
+    *set calendar_month "Scorpio"
+    *set calendar_month_num 8
+    *set calendar_day 27
+    *set calendar_date "27th of Scorpio, 429 IR"
+    *set current_season "Autumn"
+    *script if (window.Holdings) { window.Holdings.settle(stats, "pellam"); window.Holdings.markSeen(stats, "pellam"); }
+    *goto_scene timbermouth/barleycross/green bc_hall
   # 🌾 The Pellam farm (Barleycross) -- a summer morning a week after the Clearing: Linnet Goes Missing
     *comment Phase 6c (quests/pellam_farm_phase6.md §7): owned from day 138, the Clearing done on day 250, now day 260 in the morning (summer), trust 5: Merel is at the gate. No horse, so the ride-ahead option is hidden.
     *gosub dev_clock_day4_morning

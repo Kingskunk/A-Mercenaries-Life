@@ -41,6 +41,8 @@ The Gathering Hall is a single long room under a steep thatch, built of squared 
     *set pf_sold_wenna_told true
 
     When she sees you, Wenna takes the pipe out of her mouth. "Merel went down the river to her sister's, with the girl. The Timbermouth man has the field." She taps the pipe stem on her knee. "She asked me to tell you she was glad of @{bc_pouch_returned the pouch|the word about Aldis}."
+*elseif ((calendar_month = "Scorpio") and (calendar_day >= 26))
+  A bonfire is burning in the middle of the common for Harvest Home, and the trestles have been carried out of the Hall onto the grass. A fiddle is going by the well-head, and the last sheaf of the harvest hangs over the Hall door.
 *else
   The bench outside the Hall is empty. Wenna has gone home; whatever is on the board can wait until daylight.
 
@@ -57,6 +59,10 @@ The Gathering Hall is a single long room under a steep thatch, built of squared 
     # @{met_alyndra Speak with Alyndra on the hall bench.|Talk to the elven scout resting on the hall bench with an apple knife.}
       *set aly_start_loc "barleycross"
       *goto_scene overworld/valen_reach_alyndra aly_start
+  *comment HARVEST HOME (harvest_home.txt, Pellam farm Phase 6d): the last nights of Scorpio, Dusk and Night, once a year (pf_hh_day) for a partner in the farm.
+  *if ((((pf_owned) and (calendar_month = "Scorpio")) and ((calendar_day >= 26) and (campaign_day > (pf_hh_day + 30)))) and ((time_period = "Dusk") or (time_period = "Night")))
+    # Go down to the bonfire for Harvest Home.
+      *goto_scene timbermouth/barleycross/harvest_home hh_hook
   *comment THE PELLAM FARM's grazing lease (quests/pellam_farm_phase5.md §3): asked of Wenna Hart by day, once. The rent, 5 silver a year, comes out of the farm's takings.
   *if (((pf_owned) and (not(pf_lease))) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
     # Ask Wenna Hart about a grazing lease on the common for the Pellam farm.
