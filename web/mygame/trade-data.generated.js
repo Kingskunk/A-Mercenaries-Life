@@ -451,6 +451,381 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "morningstar": {
+   "name": "morningstar",
+   "title": "Morningstar",
+   "kind": "weapon",
+   "group": "",
+   "tier": "",
+   "retail": 40,
+   "weight": 4,
+   "minutes": 10,
+   "hint": "1d8 Piercing",
+   "slot": "Weapon",
+   "stack": true,
+   "sell": {
+    "smith": 50,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "flail": {
+   "name": "flail",
+   "title": "Flail",
+   "kind": "weapon",
+   "group": "",
+   "tier": "",
+   "retail": 50,
+   "weight": 2,
+   "minutes": 10,
+   "hint": "1d8 Bludgeoning",
+   "slot": "Weapon",
+   "stack": true,
+   "sell": {
+    "smith": 50,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "war_pick": {
+   "name": "war pick",
+   "title": "War Pick",
+   "kind": "weapon",
+   "group": "",
+   "tier": "",
+   "retail": 30,
+   "weight": 2,
+   "minutes": 10,
+   "hint": "1d8 Piercing, Versatile (1d10)",
+   "slot": "Weapon",
+   "stack": true,
+   "sell": {
+    "smith": 50,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "light_hammer": {
+   "name": "light hammer",
+   "title": "Light Hammer",
+   "kind": "weapon",
+   "group": "",
+   "tier": "",
+   "retail": 15,
+   "weight": 2,
+   "minutes": 10,
+   "hint": "1d4 Bludgeoning, Light, Thrown",
+   "slot": "Weapon",
+   "stack": true,
+   "sell": {
+    "smith": 50,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "pike": {
+   "name": "pike",
+   "title": "Pike",
+   "kind": "weapon",
+   "group": "",
+   "tier": "",
+   "retail": 30,
+   "weight": 18,
+   "minutes": 10,
+   "hint": "1d10 Piercing, Reach, Two-Handed",
+   "slot": "Weapon, two-handed",
+   "stack": true,
+   "sell": {
+    "smith": 50,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "glaive": {
+   "name": "glaive",
+   "title": "Glaive",
+   "kind": "weapon",
+   "group": "",
+   "tier": "",
+   "retail": 60,
+   "weight": 6,
+   "minutes": 10,
+   "hint": "1d10 Slashing, Reach, Two-Handed",
+   "slot": "Weapon, two-handed",
+   "stack": true,
+   "sell": {
+    "smith": 50,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "halberd": {
+   "name": "halberd",
+   "title": "Halberd",
+   "kind": "weapon",
+   "group": "",
+   "tier": "",
+   "retail": 70,
+   "weight": 6,
+   "minutes": 10,
+   "hint": "1d10 Slashing, Reach, Two-Handed",
+   "slot": "Weapon, two-handed",
+   "stack": true,
+   "sell": {
+    "smith": 50,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "heavy_crossbow": {
+   "name": "heavy crossbow",
+   "title": "Heavy Crossbow",
+   "kind": "weapon",
+   "group": "",
+   "tier": "",
+   "retail": 130,
+   "weight": 18,
+   "minutes": 10,
+   "hint": "1d10 Piercing, Ranged, Two-Handed",
+   "slot": "Weapon, two-handed",
+   "stack": true,
+   "sell": {
+    "smith": 50,
+    "pawn": 35,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "longsword_plus1": {
+   "name": "longsword +1",
+   "title": "Longsword +1",
+   "kind": "weapon",
+   "group": "",
+   "tier": "",
+   "retail": 900,
+   "weight": 3,
+   "minutes": 10,
+   "hint": "1d8 Slashing, Versatile (1d10), Magic +1, Magic +1",
+   "slot": "Weapon",
+   "stack": true,
+   "sell": {
+    "smith": 50,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "rapier_plus1": {
+   "name": "rapier +1",
+   "title": "Rapier +1",
+   "kind": "weapon",
+   "group": "",
+   "tier": "",
+   "retail": 900,
+   "weight": 2,
+   "minutes": 10,
+   "hint": "1d8 Piercing, Finesse, Magic +1, Magic +1",
+   "slot": "Weapon",
+   "stack": true,
+   "sell": {
+    "smith": 50,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "dagger_plus1": {
+   "name": "dagger +1",
+   "title": "Dagger +1",
+   "kind": "weapon",
+   "group": "",
+   "tier": "",
+   "retail": 900,
+   "weight": 1,
+   "minutes": 10,
+   "hint": "1d4 Piercing, Finesse, Thrown, Magic +1, Magic +1",
+   "slot": "Weapon",
+   "stack": true,
+   "sell": {
+    "smith": 50,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "mace_plus1": {
+   "name": "mace +1",
+   "title": "Mace +1",
+   "kind": "weapon",
+   "group": "",
+   "tier": "",
+   "retail": 900,
+   "weight": 4,
+   "minutes": 10,
+   "hint": "1d6 Bludgeoning, Magic +1, Magic +1",
+   "slot": "Weapon",
+   "stack": true,
+   "sell": {
+    "smith": 50,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "shortbow_plus1": {
+   "name": "shortbow +1",
+   "title": "Shortbow +1",
+   "kind": "weapon",
+   "group": "",
+   "tier": "",
+   "retail": 900,
+   "weight": 2,
+   "minutes": 10,
+   "hint": "1d6 Piercing, Ranged, Two-Handed, Magic +1, Magic +1",
+   "slot": "Weapon, two-handed",
+   "stack": true,
+   "sell": {
+    "smith": 50,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "ring_mail": {
+   "name": "ring mail",
+   "title": "Ring Mail",
+   "kind": "armor",
+   "group": "",
+   "tier": "heavy",
+   "retail": 140,
+   "weight": 40,
+   "minutes": 20,
+   "hint": "Heavy Armor: AC 14 (no DEX)",
+   "slot": "Body armor",
+   "stack": true,
+   "sell": {
+    "smith": 50,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "breastplate": {
+   "name": "breastplate",
+   "title": "Breastplate",
+   "kind": "armor",
+   "group": "",
+   "tier": "medium",
+   "retail": 400,
+   "weight": 20,
+   "minutes": 20,
+   "hint": "Medium Armor: AC 14 + DEX, max +2",
+   "slot": "Body armor",
+   "stack": true,
+   "sell": {
+    "smith": 50,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "shield": {
    "name": "oak shield",
    "title": "Oak Shield",
@@ -1587,6 +1962,31 @@ window.TRADE_DATA = {
    "minutes": 5,
    "hint": "",
    "slot": "",
+   "stack": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "dart": {
+   "name": "dart",
+   "title": "Dart",
+   "kind": "weapon",
+   "group": "",
+   "tier": "",
+   "retail": 2,
+   "weight": 0.25,
+   "minutes": 5,
+   "hint": "1d4 Piercing, Finesse, Thrown",
+   "slot": "Weapon",
    "stack": true,
    "sell": {
     "smith": 0,
@@ -3201,6 +3601,156 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "sickle": {
+   "name": "sickle",
+   "title": "Sickle",
+   "kind": "weapon",
+   "group": "",
+   "tier": "",
+   "retail": 12,
+   "weight": 2,
+   "minutes": 5,
+   "hint": "1d4 Slashing, Light",
+   "slot": "Weapon",
+   "stack": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 35,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "javelin": {
+   "name": "javelin",
+   "title": "Javelin",
+   "kind": "weapon",
+   "group": "",
+   "tier": "",
+   "retail": 6,
+   "weight": 2,
+   "minutes": 5,
+   "hint": "1d6 Piercing, Thrown",
+   "slot": "Weapon",
+   "stack": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 35,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "greatclub": {
+   "name": "greatclub",
+   "title": "Greatclub",
+   "kind": "weapon",
+   "group": "",
+   "tier": "",
+   "retail": 4,
+   "weight": 10,
+   "minutes": 5,
+   "hint": "1d8 Bludgeoning, Two-Handed",
+   "slot": "Weapon, two-handed",
+   "stack": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 35,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "light_crossbow": {
+   "name": "light crossbow",
+   "title": "Light Crossbow",
+   "kind": "weapon",
+   "group": "",
+   "tier": "",
+   "retail": 70,
+   "weight": 5,
+   "minutes": 10,
+   "hint": "1d8 Piercing, Ranged, Two-Handed",
+   "slot": "Weapon, two-handed",
+   "stack": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 35,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "hide_armor": {
+   "name": "hide armor",
+   "title": "Hide Armor",
+   "kind": "armor",
+   "group": "",
+   "tier": "medium",
+   "retail": 30,
+   "weight": 12,
+   "minutes": 20,
+   "hint": "Medium Armor: AC 12 + DEX, max +2",
+   "slot": "Body armor",
+   "stack": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 35,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "studded_leather": {
+   "name": "studded leather",
+   "title": "Studded Leather",
+   "kind": "armor",
+   "group": "",
+   "tier": "light",
+   "retail": 110,
+   "weight": 13,
+   "minutes": 20,
+   "hint": "Light Armor: AC 12 + DEX",
+   "slot": "Body armor",
+   "stack": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 35,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "longshade_quarterstaff": {
    "name": "ash quarterstaff",
    "title": "Ash Quarterstaff",
@@ -4394,7 +4944,9 @@ window.TRADE_DATA = {
     "longsword",
     "rapier",
     "scimitar",
-    "greatsword"
+    "greatsword",
+    "halberd",
+    "heavy_crossbow"
    ],
    "sell": [
     "brigandine",
@@ -4414,7 +4966,22 @@ window.TRADE_DATA = {
     "mace",
     "handaxe",
     "greatsword",
-    "maul"
+    "maul",
+    "morningstar",
+    "flail",
+    "war_pick",
+    "light_hammer",
+    "pike",
+    "glaive",
+    "halberd",
+    "heavy_crossbow",
+    "longsword_plus1",
+    "rapier_plus1",
+    "dagger_plus1",
+    "mace_plus1",
+    "shortbow_plus1",
+    "ring_mail",
+    "breastplate"
    ]
   },
   "ambrose": {
@@ -4479,7 +5046,8 @@ window.TRADE_DATA = {
     "lye_soap",
     "trail_rations",
     "grease_flask",
-    "water_jug"
+    "water_jug",
+    "dart"
    ],
    "sell": [
     "hemp_rope",
@@ -4497,7 +5065,8 @@ window.TRADE_DATA = {
     "lye_soap",
     "trail_rations",
     "grease_flask",
-    "water_jug"
+    "water_jug",
+    "dart"
    ]
   },
   "vael": {
@@ -4699,7 +5268,28 @@ window.TRADE_DATA = {
     "handaxe",
     "longbow",
     "greatsword",
-    "maul"
+    "maul",
+    "morningstar",
+    "flail",
+    "war_pick",
+    "sickle",
+    "light_hammer",
+    "javelin",
+    "greatclub",
+    "light_crossbow",
+    "pike",
+    "glaive",
+    "halberd",
+    "heavy_crossbow",
+    "longsword_plus1",
+    "rapier_plus1",
+    "dagger_plus1",
+    "mace_plus1",
+    "shortbow_plus1",
+    "hide_armor",
+    "studded_leather",
+    "ring_mail",
+    "breastplate"
    ]
   },
   "works": {
@@ -4711,7 +5301,10 @@ window.TRADE_DATA = {
     "longshade_spear",
     "longshade_shortbow",
     "wooden_clogs",
-    "longbow"
+    "longbow",
+    "javelin",
+    "greatclub",
+    "studded_leather"
    ],
    "sell": [
     "longshade_quarterstaff",
@@ -4722,7 +5315,12 @@ window.TRADE_DATA = {
     "rough_spear",
     "cord_sling",
     "hunting_bow",
-    "longbow"
+    "longbow",
+    "javelin",
+    "greatclub",
+    "light_crossbow",
+    "heavy_crossbow",
+    "studded_leather"
    ]
   },
   "tmstore": {
@@ -4745,7 +5343,8 @@ window.TRADE_DATA = {
     "waxed_oilcloth",
     "lye_soap",
     "trail_rations",
-    "handaxe"
+    "handaxe",
+    "sickle"
    ],
    "sell": [
     "hemp_rope",
@@ -4763,7 +5362,8 @@ window.TRADE_DATA = {
     "waxed_oilcloth",
     "lye_soap",
     "trail_rations",
-    "handaxe"
+    "handaxe",
+    "sickle"
    ]
   },
   "tomlin": {
@@ -4906,7 +5506,11 @@ window.TRADE_DATA = {
     "warhammer",
     "greataxe",
     "mace",
-    "maul"
+    "maul",
+    "morningstar",
+    "light_hammer",
+    "pike",
+    "ring_mail"
    ],
    "sell": [
     "brigandine",
@@ -4926,7 +5530,22 @@ window.TRADE_DATA = {
     "mace",
     "handaxe",
     "greatsword",
-    "maul"
+    "maul",
+    "morningstar",
+    "flail",
+    "war_pick",
+    "light_hammer",
+    "pike",
+    "glaive",
+    "halberd",
+    "heavy_crossbow",
+    "longsword_plus1",
+    "rapier_plus1",
+    "dagger_plus1",
+    "mace_plus1",
+    "shortbow_plus1",
+    "ring_mail",
+    "breastplate"
    ]
   },
   "barley_farm": {
@@ -5960,7 +6579,11 @@ window.TRADE_DATA = {
     "warhammer",
     "timber_axe",
     "stiletto",
-    "iron_crowbar"
+    "iron_crowbar",
+    "flail",
+    "war_pick",
+    "glaive",
+    "breastplate"
    ],
    "sell": [
     "brigandine",
@@ -5979,7 +6602,22 @@ window.TRADE_DATA = {
     "timber_axe",
     "stiletto",
     "iron_crowbar",
-    "scrap_steel"
+    "scrap_steel",
+    "morningstar",
+    "flail",
+    "war_pick",
+    "light_hammer",
+    "pike",
+    "glaive",
+    "halberd",
+    "heavy_crossbow",
+    "longsword_plus1",
+    "rapier_plus1",
+    "dagger_plus1",
+    "mace_plus1",
+    "shortbow_plus1",
+    "ring_mail",
+    "breastplate"
    ]
   },
   "fm_market": {
@@ -6434,12 +7072,15 @@ window.TRADE_DATA = {
    "buy": [
     "hunting_bow",
     "longshade_shortbow",
-    "longbow"
+    "longbow",
+    "light_crossbow"
    ],
    "sell": [
     "hunting_bow",
     "longshade_shortbow",
-    "longbow"
+    "longbow",
+    "light_crossbow",
+    "heavy_crossbow"
    ]
   },
   "bm_fair": {
@@ -6647,13 +7288,15 @@ window.TRADE_DATA = {
    "buyer": "game",
    "buy": [
     "boar_meat",
-    "venison"
+    "venison",
+    "hide_armor"
    ],
    "sell": [
     "raw_hide",
     "boar_meat",
     "venison",
-    "animal_fat"
+    "animal_fat",
+    "hide_armor"
    ]
   }
  }

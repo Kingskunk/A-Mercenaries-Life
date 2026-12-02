@@ -896,7 +896,7 @@ ${combat_player_dmg_roll_banner}
     *temp cea_sg_id combat_enemy_cast_spell
     *if ((cea_sg_id = "") and (not(combat_enemy_used_sidearm)))
       *set cea_sg_id {(("combat_enemy" & combat_active_target) & "_spell_base_id")}
-    *if ((cea_sg_id = "shocking_grasp") and (((armor_type = "brigandine") or (armor_type = "chain_jack")) or (armor_type = "plate_harness")))
+    *if ((cea_sg_id = "shocking_grasp") and ((((armor_type = "brigandine") or (armor_type = "chain_jack")) or ((armor_type = "plate_harness") or (armor_type = "ring_mail"))) or (armor_type = "breastplate")))
       *set combat_enemy_advantage true
       *set cea_def_metal true
     *temp cea_dis false
@@ -1002,10 +1002,9 @@ ${combat_player_dmg_roll_banner}
     *temp cea_dazed_dex 0
     *if (combat_player_dazed > 0)
       *set cea_dazed_dex dex_mod
-      *if (armor_type = "plate_harness")
-        *set cea_dazed_dex 0
-      *elseif (((armor_type = "brigandine") or (armor_type = "chain_jack")) and (cea_dazed_dex > 2))
-        *set cea_dazed_dex 2
+      *comment The armour's own DEX cap (armor_dex_cap: 0 heavy, 2 medium, 99 none), as recalculate_armor_class uses it.
+      *if (cea_dazed_dex > armor_dex_cap)
+        *set cea_dazed_dex armor_dex_cap
       *if (cea_dazed_dex < 0)
         *set cea_dazed_dex 0
       *if ((barkskin_minutes_left > 0) and ((armor_class - cea_dazed_dex) < 16))

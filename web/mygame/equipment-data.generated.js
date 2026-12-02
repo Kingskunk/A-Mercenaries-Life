@@ -1830,6 +1830,1356 @@ window.EQUIPMENT_CATALOG = {
     },
     {
       "ids": [
+        "morningstar"
+      ],
+      "fields": {
+        "weapon": {
+          "type": "literal",
+          "value": "morningstar"
+        },
+        "weapon_desc": {
+          "type": "literal",
+          "value": "Morningstar"
+        },
+        "weapon_damage": {
+          "type": "literal",
+          "value": "1d8 piercing"
+        },
+        "weapon_damage_type": {
+          "type": "literal",
+          "value": "piercing"
+        },
+        "weapon_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "weapon_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "weapon_prose": {
+          "type": "literal",
+          "value": "morningstar"
+        },
+        "weapon_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "weapon_ammo": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "flail"
+      ],
+      "fields": {
+        "weapon": {
+          "type": "literal",
+          "value": "flail"
+        },
+        "weapon_desc": {
+          "type": "literal",
+          "value": "Flail"
+        },
+        "weapon_damage": {
+          "type": "literal",
+          "value": "1d8 bludgeoning"
+        },
+        "weapon_damage_type": {
+          "type": "literal",
+          "value": "bludgeoning"
+        },
+        "weapon_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "weapon_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "weapon_prose": {
+          "type": "literal",
+          "value": "flail"
+        },
+        "weapon_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "weapon_ammo": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "war_pick"
+      ],
+      "fields": {
+        "weapon": {
+          "type": "literal",
+          "value": "war pick"
+        },
+        "weapon_desc": {
+          "type": "literal",
+          "value": "War Pick"
+        },
+        "weapon_damage": {
+          "type": "literal",
+          "value": "1d8 piercing"
+        },
+        "weapon_damage_type": {
+          "type": "literal",
+          "value": "piercing"
+        },
+        "weapon_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "weapon_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "weapon_prose": {
+          "type": "literal",
+          "value": "war pick"
+        },
+        "weapon_versatile": {
+          "type": "literal",
+          "value": "1d10"
+        },
+        "weapon_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "weapon_ammo": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "sickle"
+      ],
+      "fields": {
+        "weapon": {
+          "type": "literal",
+          "value": "sickle"
+        },
+        "weapon_desc": {
+          "type": "literal",
+          "value": "Sickle"
+        },
+        "weapon_damage": {
+          "type": "literal",
+          "value": "1d4 slashing"
+        },
+        "weapon_damage_type": {
+          "type": "literal",
+          "value": "slashing"
+        },
+        "weapon_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "weapon_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "weapon_prose": {
+          "type": "literal",
+          "value": "sickle"
+        },
+        "weapon_light": {
+          "type": "literal",
+          "value": true
+        },
+        "weapon_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "weapon_ammo": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_heavy": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "light_hammer"
+      ],
+      "fields": {
+        "weapon": {
+          "type": "literal",
+          "value": "light hammer"
+        },
+        "weapon_desc": {
+          "type": "literal",
+          "value": "Light Hammer"
+        },
+        "weapon_damage": {
+          "type": "literal",
+          "value": "1d4 bludgeoning"
+        },
+        "weapon_damage_type": {
+          "type": "literal",
+          "value": "bludgeoning"
+        },
+        "weapon_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "weapon_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "weapon_prose": {
+          "type": "literal",
+          "value": "light hammer"
+        },
+        "weapon_light": {
+          "type": "literal",
+          "value": true
+        },
+        "weapon_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "weapon_ammo": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_heavy": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "javelin"
+      ],
+      "fields": {
+        "weapon": {
+          "type": "literal",
+          "value": "javelin"
+        },
+        "weapon_desc": {
+          "type": "literal",
+          "value": "Javelin"
+        },
+        "weapon_damage": {
+          "type": "literal",
+          "value": "1d6 piercing"
+        },
+        "weapon_damage_type": {
+          "type": "literal",
+          "value": "piercing"
+        },
+        "weapon_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "weapon_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "weapon_prose": {
+          "type": "literal",
+          "value": "javelin"
+        },
+        "weapon_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "weapon_ammo": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "greatclub"
+      ],
+      "fields": {
+        "weapon": {
+          "type": "literal",
+          "value": "greatclub"
+        },
+        "weapon_desc": {
+          "type": "literal",
+          "value": "Greatclub"
+        },
+        "weapon_damage": {
+          "type": "literal",
+          "value": "1d8 bludgeoning"
+        },
+        "weapon_damage_type": {
+          "type": "literal",
+          "value": "bludgeoning"
+        },
+        "weapon_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "weapon_hands": {
+          "type": "literal",
+          "value": "two_handed"
+        },
+        "weapon_prose": {
+          "type": "literal",
+          "value": "greatclub"
+        },
+        "weapon_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "weapon_ammo": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "dart"
+      ],
+      "fields": {
+        "weapon": {
+          "type": "literal",
+          "value": "dart"
+        },
+        "weapon_desc": {
+          "type": "literal",
+          "value": "Dart"
+        },
+        "weapon_damage": {
+          "type": "literal",
+          "value": "1d4 piercing"
+        },
+        "weapon_damage_type": {
+          "type": "literal",
+          "value": "piercing"
+        },
+        "weapon_type": {
+          "type": "literal",
+          "value": "finesse"
+        },
+        "weapon_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "weapon_prose": {
+          "type": "literal",
+          "value": "dart"
+        },
+        "weapon_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "weapon_ammo": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "light_crossbow"
+      ],
+      "fields": {
+        "weapon": {
+          "type": "literal",
+          "value": "light crossbow"
+        },
+        "weapon_desc": {
+          "type": "literal",
+          "value": "Light Crossbow"
+        },
+        "weapon_damage": {
+          "type": "literal",
+          "value": "1d8 piercing"
+        },
+        "weapon_damage_type": {
+          "type": "literal",
+          "value": "piercing"
+        },
+        "weapon_type": {
+          "type": "literal",
+          "value": "ranged"
+        },
+        "weapon_hands": {
+          "type": "literal",
+          "value": "two_handed"
+        },
+        "weapon_prose": {
+          "type": "literal",
+          "value": "light crossbow"
+        },
+        "weapon_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "weapon_ammo": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "pike"
+      ],
+      "fields": {
+        "weapon": {
+          "type": "literal",
+          "value": "pike"
+        },
+        "weapon_desc": {
+          "type": "literal",
+          "value": "Pike"
+        },
+        "weapon_damage": {
+          "type": "literal",
+          "value": "1d10 piercing"
+        },
+        "weapon_damage_type": {
+          "type": "literal",
+          "value": "piercing"
+        },
+        "weapon_type": {
+          "type": "literal",
+          "value": "reach"
+        },
+        "weapon_hands": {
+          "type": "literal",
+          "value": "two_handed"
+        },
+        "weapon_prose": {
+          "type": "literal",
+          "value": "pike"
+        },
+        "weapon_heavy": {
+          "type": "literal",
+          "value": true
+        },
+        "weapon_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "weapon_ammo": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "glaive"
+      ],
+      "fields": {
+        "weapon": {
+          "type": "literal",
+          "value": "glaive"
+        },
+        "weapon_desc": {
+          "type": "literal",
+          "value": "Glaive"
+        },
+        "weapon_damage": {
+          "type": "literal",
+          "value": "1d10 slashing"
+        },
+        "weapon_damage_type": {
+          "type": "literal",
+          "value": "slashing"
+        },
+        "weapon_type": {
+          "type": "literal",
+          "value": "reach"
+        },
+        "weapon_hands": {
+          "type": "literal",
+          "value": "two_handed"
+        },
+        "weapon_prose": {
+          "type": "literal",
+          "value": "glaive"
+        },
+        "weapon_heavy": {
+          "type": "literal",
+          "value": true
+        },
+        "weapon_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "weapon_ammo": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "halberd"
+      ],
+      "fields": {
+        "weapon": {
+          "type": "literal",
+          "value": "halberd"
+        },
+        "weapon_desc": {
+          "type": "literal",
+          "value": "Halberd"
+        },
+        "weapon_damage": {
+          "type": "literal",
+          "value": "1d10 slashing"
+        },
+        "weapon_damage_type": {
+          "type": "literal",
+          "value": "slashing"
+        },
+        "weapon_type": {
+          "type": "literal",
+          "value": "reach"
+        },
+        "weapon_hands": {
+          "type": "literal",
+          "value": "two_handed"
+        },
+        "weapon_prose": {
+          "type": "literal",
+          "value": "halberd"
+        },
+        "weapon_heavy": {
+          "type": "literal",
+          "value": true
+        },
+        "weapon_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "weapon_ammo": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "heavy_crossbow"
+      ],
+      "fields": {
+        "weapon": {
+          "type": "literal",
+          "value": "heavy crossbow"
+        },
+        "weapon_desc": {
+          "type": "literal",
+          "value": "Heavy Crossbow"
+        },
+        "weapon_damage": {
+          "type": "literal",
+          "value": "1d10 piercing"
+        },
+        "weapon_damage_type": {
+          "type": "literal",
+          "value": "piercing"
+        },
+        "weapon_type": {
+          "type": "literal",
+          "value": "ranged"
+        },
+        "weapon_hands": {
+          "type": "literal",
+          "value": "two_handed"
+        },
+        "weapon_prose": {
+          "type": "literal",
+          "value": "heavy crossbow"
+        },
+        "weapon_heavy": {
+          "type": "literal",
+          "value": true
+        },
+        "weapon_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "weapon_ammo": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "longsword_plus1"
+      ],
+      "fields": {
+        "weapon": {
+          "type": "literal",
+          "value": "longsword"
+        },
+        "weapon_desc": {
+          "type": "literal",
+          "value": "Longsword +1"
+        },
+        "weapon_damage": {
+          "type": "literal",
+          "value": "1d8 slashing"
+        },
+        "weapon_damage_type": {
+          "type": "literal",
+          "value": "slashing"
+        },
+        "weapon_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "weapon_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "weapon_prose": {
+          "type": "literal",
+          "value": "longsword"
+        },
+        "weapon_versatile": {
+          "type": "literal",
+          "value": "1d10"
+        },
+        "weapon_magic": {
+          "type": "literal",
+          "value": 1
+        },
+        "weapon_magical": {
+          "type": "literal",
+          "value": true
+        },
+        "weapon_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "weapon_ammo": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "rapier_plus1"
+      ],
+      "fields": {
+        "weapon": {
+          "type": "literal",
+          "value": "rapier"
+        },
+        "weapon_desc": {
+          "type": "literal",
+          "value": "Rapier +1"
+        },
+        "weapon_damage": {
+          "type": "literal",
+          "value": "1d8 piercing"
+        },
+        "weapon_damage_type": {
+          "type": "literal",
+          "value": "piercing"
+        },
+        "weapon_type": {
+          "type": "literal",
+          "value": "finesse"
+        },
+        "weapon_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "weapon_prose": {
+          "type": "literal",
+          "value": "rapier"
+        },
+        "weapon_magic": {
+          "type": "literal",
+          "value": 1
+        },
+        "weapon_magical": {
+          "type": "literal",
+          "value": true
+        },
+        "weapon_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "weapon_ammo": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "dagger_plus1"
+      ],
+      "fields": {
+        "weapon": {
+          "type": "literal",
+          "value": "dagger"
+        },
+        "weapon_desc": {
+          "type": "literal",
+          "value": "Dagger +1"
+        },
+        "weapon_damage": {
+          "type": "literal",
+          "value": "1d4 piercing"
+        },
+        "weapon_damage_type": {
+          "type": "literal",
+          "value": "piercing"
+        },
+        "weapon_type": {
+          "type": "literal",
+          "value": "finesse"
+        },
+        "weapon_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "weapon_prose": {
+          "type": "literal",
+          "value": "dagger"
+        },
+        "weapon_light": {
+          "type": "literal",
+          "value": true
+        },
+        "weapon_magic": {
+          "type": "literal",
+          "value": 1
+        },
+        "weapon_magical": {
+          "type": "literal",
+          "value": true
+        },
+        "weapon_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "weapon_ammo": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_heavy": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "mace_plus1"
+      ],
+      "fields": {
+        "weapon": {
+          "type": "literal",
+          "value": "mace"
+        },
+        "weapon_desc": {
+          "type": "literal",
+          "value": "Mace +1"
+        },
+        "weapon_damage": {
+          "type": "literal",
+          "value": "1d6 bludgeoning"
+        },
+        "weapon_damage_type": {
+          "type": "literal",
+          "value": "bludgeoning"
+        },
+        "weapon_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "weapon_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "weapon_prose": {
+          "type": "literal",
+          "value": "mace"
+        },
+        "weapon_magic": {
+          "type": "literal",
+          "value": 1
+        },
+        "weapon_magical": {
+          "type": "literal",
+          "value": true
+        },
+        "weapon_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "weapon_ammo": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "shortbow_plus1"
+      ],
+      "fields": {
+        "weapon": {
+          "type": "literal",
+          "value": "shortbow"
+        },
+        "weapon_desc": {
+          "type": "literal",
+          "value": "Shortbow +1"
+        },
+        "weapon_damage": {
+          "type": "literal",
+          "value": "1d6 piercing"
+        },
+        "weapon_damage_type": {
+          "type": "literal",
+          "value": "piercing"
+        },
+        "weapon_type": {
+          "type": "literal",
+          "value": "ranged"
+        },
+        "weapon_hands": {
+          "type": "literal",
+          "value": "two_handed"
+        },
+        "weapon_prose": {
+          "type": "literal",
+          "value": "shortbow"
+        },
+        "weapon_ammo": {
+          "type": "literal",
+          "value": "arrow"
+        },
+        "weapon_magic": {
+          "type": "literal",
+          "value": 1
+        },
+        "weapon_magical": {
+          "type": "literal",
+          "value": true
+        },
+        "weapon_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "weapon_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
         "ash_spear"
       ],
       "fields": {
@@ -4209,6 +5559,1284 @@ window.EQUIPMENT_CATALOG = {
     },
     {
       "ids": [
+        "morningstar"
+      ],
+      "fields": {
+        "sidearm": {
+          "type": "literal",
+          "value": "morningstar"
+        },
+        "sidearm_desc": {
+          "type": "literal",
+          "value": "Slung Morningstar"
+        },
+        "sidearm_damage": {
+          "type": "literal",
+          "value": "1d8 piercing"
+        },
+        "sidearm_damage_type": {
+          "type": "literal",
+          "value": "piercing"
+        },
+        "sidearm_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "sidearm_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "sidearm_prose": {
+          "type": "literal",
+          "value": "morningstar"
+        },
+        "sidearm_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "sidearm_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "flail"
+      ],
+      "fields": {
+        "sidearm": {
+          "type": "literal",
+          "value": "flail"
+        },
+        "sidearm_desc": {
+          "type": "literal",
+          "value": "Slung Flail"
+        },
+        "sidearm_damage": {
+          "type": "literal",
+          "value": "1d8 bludgeoning"
+        },
+        "sidearm_damage_type": {
+          "type": "literal",
+          "value": "bludgeoning"
+        },
+        "sidearm_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "sidearm_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "sidearm_prose": {
+          "type": "literal",
+          "value": "flail"
+        },
+        "sidearm_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "sidearm_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "war_pick"
+      ],
+      "fields": {
+        "sidearm": {
+          "type": "literal",
+          "value": "war pick"
+        },
+        "sidearm_desc": {
+          "type": "literal",
+          "value": "Slung War Pick"
+        },
+        "sidearm_damage": {
+          "type": "literal",
+          "value": "1d8 piercing"
+        },
+        "sidearm_damage_type": {
+          "type": "literal",
+          "value": "piercing"
+        },
+        "sidearm_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "sidearm_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "sidearm_prose": {
+          "type": "literal",
+          "value": "war pick"
+        },
+        "sidearm_versatile": {
+          "type": "literal",
+          "value": "1d10"
+        },
+        "sidearm_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "sidearm_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "sickle"
+      ],
+      "fields": {
+        "sidearm": {
+          "type": "literal",
+          "value": "sickle"
+        },
+        "sidearm_desc": {
+          "type": "literal",
+          "value": "Hooked Sickle"
+        },
+        "sidearm_damage": {
+          "type": "literal",
+          "value": "1d4 slashing"
+        },
+        "sidearm_damage_type": {
+          "type": "literal",
+          "value": "slashing"
+        },
+        "sidearm_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "sidearm_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "sidearm_prose": {
+          "type": "literal",
+          "value": "sickle"
+        },
+        "sidearm_light": {
+          "type": "literal",
+          "value": true
+        },
+        "sidearm_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "sidearm_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_heavy": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "light_hammer"
+      ],
+      "fields": {
+        "sidearm": {
+          "type": "literal",
+          "value": "light hammer"
+        },
+        "sidearm_desc": {
+          "type": "literal",
+          "value": "Slung Light Hammer"
+        },
+        "sidearm_damage": {
+          "type": "literal",
+          "value": "1d4 bludgeoning"
+        },
+        "sidearm_damage_type": {
+          "type": "literal",
+          "value": "bludgeoning"
+        },
+        "sidearm_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "sidearm_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "sidearm_prose": {
+          "type": "literal",
+          "value": "light hammer"
+        },
+        "sidearm_light": {
+          "type": "literal",
+          "value": true
+        },
+        "sidearm_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "sidearm_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_heavy": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "javelin"
+      ],
+      "fields": {
+        "sidearm": {
+          "type": "literal",
+          "value": "javelin"
+        },
+        "sidearm_desc": {
+          "type": "literal",
+          "value": "Slung Javelin"
+        },
+        "sidearm_damage": {
+          "type": "literal",
+          "value": "1d6 piercing"
+        },
+        "sidearm_damage_type": {
+          "type": "literal",
+          "value": "piercing"
+        },
+        "sidearm_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "sidearm_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "sidearm_prose": {
+          "type": "literal",
+          "value": "javelin"
+        },
+        "sidearm_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "sidearm_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "greatclub"
+      ],
+      "fields": {
+        "sidearm": {
+          "type": "literal",
+          "value": "greatclub"
+        },
+        "sidearm_desc": {
+          "type": "literal",
+          "value": "Slung Greatclub"
+        },
+        "sidearm_damage": {
+          "type": "literal",
+          "value": "1d8 bludgeoning"
+        },
+        "sidearm_damage_type": {
+          "type": "literal",
+          "value": "bludgeoning"
+        },
+        "sidearm_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "sidearm_hands": {
+          "type": "literal",
+          "value": "two_handed"
+        },
+        "sidearm_prose": {
+          "type": "literal",
+          "value": "greatclub"
+        },
+        "sidearm_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "sidearm_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "dart"
+      ],
+      "fields": {
+        "sidearm": {
+          "type": "literal",
+          "value": "dart"
+        },
+        "sidearm_desc": {
+          "type": "literal",
+          "value": "Tucked Dart"
+        },
+        "sidearm_damage": {
+          "type": "literal",
+          "value": "1d4 piercing"
+        },
+        "sidearm_damage_type": {
+          "type": "literal",
+          "value": "piercing"
+        },
+        "sidearm_type": {
+          "type": "literal",
+          "value": "finesse"
+        },
+        "sidearm_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "sidearm_prose": {
+          "type": "literal",
+          "value": "dart"
+        },
+        "sidearm_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "sidearm_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "light_crossbow"
+      ],
+      "fields": {
+        "sidearm": {
+          "type": "literal",
+          "value": "light crossbow"
+        },
+        "sidearm_desc": {
+          "type": "literal",
+          "value": "Slung Light Crossbow"
+        },
+        "sidearm_damage": {
+          "type": "literal",
+          "value": "1d8 piercing"
+        },
+        "sidearm_damage_type": {
+          "type": "literal",
+          "value": "piercing"
+        },
+        "sidearm_type": {
+          "type": "literal",
+          "value": "ranged"
+        },
+        "sidearm_hands": {
+          "type": "literal",
+          "value": "two_handed"
+        },
+        "sidearm_prose": {
+          "type": "literal",
+          "value": "light crossbow"
+        },
+        "sidearm_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "sidearm_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "pike"
+      ],
+      "fields": {
+        "sidearm": {
+          "type": "literal",
+          "value": "pike"
+        },
+        "sidearm_desc": {
+          "type": "literal",
+          "value": "Slung Pike"
+        },
+        "sidearm_damage": {
+          "type": "literal",
+          "value": "1d10 piercing"
+        },
+        "sidearm_damage_type": {
+          "type": "literal",
+          "value": "piercing"
+        },
+        "sidearm_type": {
+          "type": "literal",
+          "value": "reach"
+        },
+        "sidearm_hands": {
+          "type": "literal",
+          "value": "two_handed"
+        },
+        "sidearm_prose": {
+          "type": "literal",
+          "value": "pike"
+        },
+        "sidearm_heavy": {
+          "type": "literal",
+          "value": true
+        },
+        "sidearm_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "sidearm_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "glaive"
+      ],
+      "fields": {
+        "sidearm": {
+          "type": "literal",
+          "value": "glaive"
+        },
+        "sidearm_desc": {
+          "type": "literal",
+          "value": "Slung Glaive"
+        },
+        "sidearm_damage": {
+          "type": "literal",
+          "value": "1d10 slashing"
+        },
+        "sidearm_damage_type": {
+          "type": "literal",
+          "value": "slashing"
+        },
+        "sidearm_type": {
+          "type": "literal",
+          "value": "reach"
+        },
+        "sidearm_hands": {
+          "type": "literal",
+          "value": "two_handed"
+        },
+        "sidearm_prose": {
+          "type": "literal",
+          "value": "glaive"
+        },
+        "sidearm_heavy": {
+          "type": "literal",
+          "value": true
+        },
+        "sidearm_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "sidearm_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "halberd"
+      ],
+      "fields": {
+        "sidearm": {
+          "type": "literal",
+          "value": "halberd"
+        },
+        "sidearm_desc": {
+          "type": "literal",
+          "value": "Slung Halberd"
+        },
+        "sidearm_damage": {
+          "type": "literal",
+          "value": "1d10 slashing"
+        },
+        "sidearm_damage_type": {
+          "type": "literal",
+          "value": "slashing"
+        },
+        "sidearm_type": {
+          "type": "literal",
+          "value": "reach"
+        },
+        "sidearm_hands": {
+          "type": "literal",
+          "value": "two_handed"
+        },
+        "sidearm_prose": {
+          "type": "literal",
+          "value": "halberd"
+        },
+        "sidearm_heavy": {
+          "type": "literal",
+          "value": true
+        },
+        "sidearm_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "sidearm_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "heavy_crossbow"
+      ],
+      "fields": {
+        "sidearm": {
+          "type": "literal",
+          "value": "heavy crossbow"
+        },
+        "sidearm_desc": {
+          "type": "literal",
+          "value": "Slung Heavy Crossbow"
+        },
+        "sidearm_damage": {
+          "type": "literal",
+          "value": "1d10 piercing"
+        },
+        "sidearm_damage_type": {
+          "type": "literal",
+          "value": "piercing"
+        },
+        "sidearm_type": {
+          "type": "literal",
+          "value": "ranged"
+        },
+        "sidearm_hands": {
+          "type": "literal",
+          "value": "two_handed"
+        },
+        "sidearm_prose": {
+          "type": "literal",
+          "value": "heavy crossbow"
+        },
+        "sidearm_heavy": {
+          "type": "literal",
+          "value": true
+        },
+        "sidearm_magic": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_magical": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "sidearm_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "longsword_plus1"
+      ],
+      "fields": {
+        "sidearm": {
+          "type": "literal",
+          "value": "longsword"
+        },
+        "sidearm_desc": {
+          "type": "literal",
+          "value": "Sheathed Longsword +1"
+        },
+        "sidearm_damage": {
+          "type": "literal",
+          "value": "1d8 slashing"
+        },
+        "sidearm_damage_type": {
+          "type": "literal",
+          "value": "slashing"
+        },
+        "sidearm_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "sidearm_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "sidearm_prose": {
+          "type": "literal",
+          "value": "longsword"
+        },
+        "sidearm_versatile": {
+          "type": "literal",
+          "value": "1d10"
+        },
+        "sidearm_magic": {
+          "type": "literal",
+          "value": 1
+        },
+        "sidearm_magical": {
+          "type": "literal",
+          "value": true
+        },
+        "sidearm_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "sidearm_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "rapier_plus1"
+      ],
+      "fields": {
+        "sidearm": {
+          "type": "literal",
+          "value": "rapier"
+        },
+        "sidearm_desc": {
+          "type": "literal",
+          "value": "Sheathed Rapier +1"
+        },
+        "sidearm_damage": {
+          "type": "literal",
+          "value": "1d8 piercing"
+        },
+        "sidearm_damage_type": {
+          "type": "literal",
+          "value": "piercing"
+        },
+        "sidearm_type": {
+          "type": "literal",
+          "value": "finesse"
+        },
+        "sidearm_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "sidearm_prose": {
+          "type": "literal",
+          "value": "rapier"
+        },
+        "sidearm_magic": {
+          "type": "literal",
+          "value": 1
+        },
+        "sidearm_magical": {
+          "type": "literal",
+          "value": true
+        },
+        "sidearm_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "sidearm_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "dagger_plus1"
+      ],
+      "fields": {
+        "sidearm": {
+          "type": "literal",
+          "value": "dagger"
+        },
+        "sidearm_desc": {
+          "type": "literal",
+          "value": "Sheathed Dagger +1"
+        },
+        "sidearm_damage": {
+          "type": "literal",
+          "value": "1d4 piercing"
+        },
+        "sidearm_damage_type": {
+          "type": "literal",
+          "value": "piercing"
+        },
+        "sidearm_type": {
+          "type": "literal",
+          "value": "finesse"
+        },
+        "sidearm_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "sidearm_prose": {
+          "type": "literal",
+          "value": "dagger"
+        },
+        "sidearm_light": {
+          "type": "literal",
+          "value": true
+        },
+        "sidearm_magic": {
+          "type": "literal",
+          "value": 1
+        },
+        "sidearm_magical": {
+          "type": "literal",
+          "value": true
+        },
+        "sidearm_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "sidearm_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_heavy": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "mace_plus1"
+      ],
+      "fields": {
+        "sidearm": {
+          "type": "literal",
+          "value": "mace"
+        },
+        "sidearm_desc": {
+          "type": "literal",
+          "value": "Slung Mace +1"
+        },
+        "sidearm_damage": {
+          "type": "literal",
+          "value": "1d6 bludgeoning"
+        },
+        "sidearm_damage_type": {
+          "type": "literal",
+          "value": "bludgeoning"
+        },
+        "sidearm_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "sidearm_hands": {
+          "type": "literal",
+          "value": "one_handed"
+        },
+        "sidearm_prose": {
+          "type": "literal",
+          "value": "mace"
+        },
+        "sidearm_magic": {
+          "type": "literal",
+          "value": 1
+        },
+        "sidearm_magical": {
+          "type": "literal",
+          "value": true
+        },
+        "sidearm_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "sidearm_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "shortbow_plus1"
+      ],
+      "fields": {
+        "sidearm": {
+          "type": "literal",
+          "value": "shortbow"
+        },
+        "sidearm_desc": {
+          "type": "literal",
+          "value": "Slung Shortbow +1"
+        },
+        "sidearm_damage": {
+          "type": "literal",
+          "value": "1d6 piercing"
+        },
+        "sidearm_damage_type": {
+          "type": "literal",
+          "value": "piercing"
+        },
+        "sidearm_type": {
+          "type": "literal",
+          "value": "ranged"
+        },
+        "sidearm_hands": {
+          "type": "literal",
+          "value": "two_handed"
+        },
+        "sidearm_prose": {
+          "type": "literal",
+          "value": "shortbow"
+        },
+        "sidearm_magic": {
+          "type": "literal",
+          "value": 1
+        },
+        "sidearm_magical": {
+          "type": "literal",
+          "value": true
+        },
+        "sidearm_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "sidearm_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_heavy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
         "none"
       ],
       "fields": {
@@ -4300,6 +6928,18 @@ window.EQUIPMENT_CATALOG = {
         "armor_prose": {
           "type": "statRef",
           "value": "starting_armor"
+        },
+        "armor_base_ac": {
+          "type": "statRef",
+          "value": "starting_armor_base_ac"
+        },
+        "armor_dex_cap": {
+          "type": "statRef",
+          "value": "starting_armor_dex_cap"
+        },
+        "armor_tier": {
+          "type": "statRef",
+          "value": "starting_armor_tier"
         }
       }
     },
@@ -4323,6 +6963,18 @@ window.EQUIPMENT_CATALOG = {
         "armor_prose": {
           "type": "literal",
           "value": "gambeson"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 13
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 2
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "medium"
         }
       }
     },
@@ -4346,6 +6998,18 @@ window.EQUIPMENT_CATALOG = {
         "armor_prose": {
           "type": "literal",
           "value": "chain shirt"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 13
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 2
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "medium"
         }
       }
     },
@@ -4369,6 +7033,18 @@ window.EQUIPMENT_CATALOG = {
         "armor_prose": {
           "type": "literal",
           "value": "plate harness"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 16
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 0
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "heavy"
         }
       }
     },
@@ -4392,6 +7068,18 @@ window.EQUIPMENT_CATALOG = {
         "armor_prose": {
           "type": "literal",
           "value": "envoy's court coat"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 10
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 99
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "none"
         }
       }
     },
@@ -4415,6 +7103,158 @@ window.EQUIPMENT_CATALOG = {
         "armor_prose": {
           "type": "literal",
           "value": "poisoner's robes"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 10
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 99
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "none"
+        }
+      }
+    },
+    {
+      "ids": [
+        "hide_armor"
+      ],
+      "fields": {
+        "armor": {
+          "type": "literal",
+          "value": "hide-armor"
+        },
+        "armor_desc": {
+          "type": "literal",
+          "value": "Hide Armor"
+        },
+        "armor_type": {
+          "type": "literal",
+          "value": "hide"
+        },
+        "armor_prose": {
+          "type": "literal",
+          "value": "hide armor"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 12
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 2
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "medium"
+        }
+      }
+    },
+    {
+      "ids": [
+        "studded_leather"
+      ],
+      "fields": {
+        "armor": {
+          "type": "literal",
+          "value": "studded-leather"
+        },
+        "armor_desc": {
+          "type": "literal",
+          "value": "Studded Leather"
+        },
+        "armor_type": {
+          "type": "literal",
+          "value": "studded_leather"
+        },
+        "armor_prose": {
+          "type": "literal",
+          "value": "studded leather"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 12
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 99
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "light"
+        }
+      }
+    },
+    {
+      "ids": [
+        "ring_mail"
+      ],
+      "fields": {
+        "armor": {
+          "type": "literal",
+          "value": "ring-mail"
+        },
+        "armor_desc": {
+          "type": "literal",
+          "value": "Ring Mail"
+        },
+        "armor_type": {
+          "type": "literal",
+          "value": "ring_mail"
+        },
+        "armor_prose": {
+          "type": "literal",
+          "value": "ring mail"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 14
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 0
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "heavy"
+        }
+      }
+    },
+    {
+      "ids": [
+        "breastplate"
+      ],
+      "fields": {
+        "armor": {
+          "type": "literal",
+          "value": "breastplate"
+        },
+        "armor_desc": {
+          "type": "literal",
+          "value": "Breastplate"
+        },
+        "armor_type": {
+          "type": "literal",
+          "value": "breastplate"
+        },
+        "armor_prose": {
+          "type": "literal",
+          "value": "breastplate"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 14
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 2
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "medium"
         }
       }
     },
@@ -4438,6 +7278,18 @@ window.EQUIPMENT_CATALOG = {
         "armor_prose": {
           "type": "literal",
           "value": "scaled coat"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 11
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 99
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "light"
         }
       }
     },
@@ -4462,6 +7314,18 @@ window.EQUIPMENT_CATALOG = {
         "armor_prose": {
           "type": "literal",
           "value": "leather armor"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 11
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 99
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "light"
         }
       }
     },
@@ -4485,6 +7349,18 @@ window.EQUIPMENT_CATALOG = {
         "armor_prose": {
           "type": "literal",
           "value": "leather jerkin"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 11
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 99
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "light"
         }
       }
     },
@@ -4508,6 +7384,18 @@ window.EQUIPMENT_CATALOG = {
         "armor_prose": {
           "type": "literal",
           "value": "scout wraps"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 11
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 99
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "light"
         }
       }
     },
@@ -4532,6 +7420,18 @@ window.EQUIPMENT_CATALOG = {
         "armor_prose": {
           "type": "literal",
           "value": "scholar's robe"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 10
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 99
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "none"
         }
       }
     },
@@ -4555,6 +7455,18 @@ window.EQUIPMENT_CATALOG = {
         "armor_prose": {
           "type": "literal",
           "value": "canvas jacket"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 10
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 99
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "none"
         }
       }
     },
@@ -4578,6 +7490,18 @@ window.EQUIPMENT_CATALOG = {
         "armor_prose": {
           "type": "literal",
           "value": "travel coat"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 10
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 99
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "none"
         }
       }
     },
@@ -4601,6 +7525,18 @@ window.EQUIPMENT_CATALOG = {
         "armor_prose": {
           "type": "literal",
           "value": "traveling robes"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 10
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 99
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "none"
         }
       }
     },
@@ -4624,6 +7560,18 @@ window.EQUIPMENT_CATALOG = {
         "armor_prose": {
           "type": "literal",
           "value": "linen shirt"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 10
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 99
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "none"
         }
       }
     }

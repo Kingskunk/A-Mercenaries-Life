@@ -128,7 +128,7 @@ The wainwright's shed is wide enough to take a wagon, and one stands inside it o
 *set tm_roan_seen true
 [b]◈ ROAN'S WHEEL SHOP[/b]
 *line_break
-Wheels in every stage of building stand against the walls, spokes fanned out like the ribs of a ship, and finished rims hang from the rafters in pairs. A long rack runs along the back where the whole lane's finished goods are left to be sold: ash staves in three lengths, spears with leaf-bladed heads riveted on by the smith at the lane's end, and shortbows with the bowyer's mark burnt into the grip. A row of wooden clogs hangs from pegs beside the door, and the floor is ankle-deep in curls of pale wood that smell of resin and linseed. Every piece on the rack carries a small brand for the bench it came from.
+Wheels in every stage of building stand against the walls, spokes fanned out like the ribs of a ship, and finished rims hang from the rafters in pairs. A long rack runs along the back where the whole lane's finished goods are left to be sold: ash staves in three lengths, spears with leaf-bladed heads riveted on by the smith at the lane's end, javelins bundled in fives, a few heavy greatclubs of oak root, and shortbows with the bowyer's mark burnt into the grip. A coat of studded leather and a row of wooden clogs hang from pegs beside the door, and the floor is ankle-deep in curls of pale wood that smell of resin and linseed. Every piece on the rack carries a small brand for the bench it came from.
 
 *if (shop_first)
   A square-built, muscular human woman in her mid-fifties stands at the bench in an undyed homespun smock, her coarse split-cowhide apron dusted with pale fresh ash shavings. She has leathery tanned skin, cropped bristling iron-grey hair, and two crooked breaks in her left fingers where the bones set unevenly. Squinting up with practical flint-grey eyes from the half-built wheel clamped before her, she checks your hands and your ${feet_prose}, then goes back to the spoke. "Roan. Finished work's on the rack. What's on my bench stays there." She jerks her chin toward the rack, then trims another curl from the spoke.
@@ -198,6 +198,9 @@ Edda wipes her hands on her apron and clears a space on the bench. She takes eac
 *set shop_rows (shop_rows & "longshade_shortbow~|")
 *set shop_rows (shop_rows & "wooden_clogs~|")
 *gosub_scene equipment shop_row_add "longbow"
+*set shop_rows (shop_rows & "javelin~|")
+*set shop_rows (shop_rows & "greatclub~|")
+*gosub_scene equipment shop_row_add "studded_leather"
 *comment GEN:END works_panel_rows
 *return
 
@@ -223,6 +226,16 @@ Edda wipes her hands on her apron and clears a space on the bench. She takes eac
   *gosub_scene equipment shop_cart_sell "hunting_bow"
 *if (cart_sell_longbow > 0)
   *gosub_scene equipment shop_cart_sell "longbow"
+*if (cart_sell_javelin > 0)
+  *gosub_scene equipment shop_cart_sell "javelin"
+*if (cart_sell_greatclub > 0)
+  *gosub_scene equipment shop_cart_sell "greatclub"
+*if (cart_sell_light_crossbow > 0)
+  *gosub_scene equipment shop_cart_sell "light_crossbow"
+*if (cart_sell_heavy_crossbow > 0)
+  *gosub_scene equipment shop_cart_sell "heavy_crossbow"
+*if (cart_sell_studded_leather > 0)
+  *gosub_scene equipment shop_cart_sell "studded_leather"
 *set gear_shop "works"
 *if (cart_buy_longshade_quarterstaff > 0)
   *gosub_scene equipment shop_cart_buy "longshade_quarterstaff"
@@ -234,6 +247,12 @@ Edda wipes her hands on her apron and clears a space on the bench. She takes eac
   *gosub_scene equipment shop_cart_buy "wooden_clogs"
 *if (cart_buy_longbow > 0)
   *gosub_scene equipment shop_cart_buy "longbow"
+*if (cart_buy_javelin > 0)
+  *gosub_scene equipment shop_cart_buy "javelin"
+*if (cart_buy_greatclub > 0)
+  *gosub_scene equipment shop_cart_buy "greatclub"
+*if (cart_buy_studded_leather > 0)
+  *gosub_scene equipment shop_cart_buy "studded_leather"
 *comment GEN:END works_cart_pass
 *return
 

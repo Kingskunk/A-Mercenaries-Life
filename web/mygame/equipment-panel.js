@@ -87,27 +87,20 @@
   // lockstep by tools/check_ac_formula_sync.js -- if you edit the real label, run that
   // script and fix this to match before shipping.
   EQ.recalcArmorClass = function recalcArmorClass(s) {
-    var baseAc = 11;
+    // Base AC and the DEX cap come from the worn armor (apply_armor_loadout: armor_base_ac, armor_dex_cap; 99 = no cap, 0 = heavy).
+    // Number(): a save/restore can hand these back as strings.
+    var baseAc = Number(s.armor_base_ac) || 0;
+    var dexCap = Number(s.armor_dex_cap);
     var effectiveDexMod = Number(s.dex_mod) || 0;
+    if (effectiveDexMod > dexCap) effectiveDexMod = dexCap;
     if (s.armor_type === "cloth") {
-      baseAc = 10;
       if (num(s.mage_armor_minutes_left) > 0 && !truthy(s.head_is_armor)) baseAc = 13;
       if (s.character_class === "barbarian" && !truthy(s.head_is_armor)) baseAc = 10 + (Number(s.con_mod) || 0);
-    }
-    if (s.armor_type === "leather" || s.armor_type === "buff_coat") baseAc = 11;
-    if (s.armor_type === "brigandine" || s.armor_type === "chain_jack") {
-      baseAc = 13;
-      if (effectiveDexMod > 2) effectiveDexMod = 2;
-    }
-    // Heavy armor: a flat 16 that ignores DEX (equipment.txt).
-    if (s.armor_type === "plate_harness") {
-      baseAc = 16;
-      effectiveDexMod = 0;
     }
     var ac = baseAc + effectiveDexMod;
     if (truthy(s.head_is_armor) && Number(s.head_ac) > 0) ac += Number(s.head_ac);
     if (truthy(s.shield_equipped)) {
-      ac += 2;
+      ac += 1;
       s.shield_prose = "boss shield";
     } else {
       s.shield_prose = "free off-hand";
@@ -121,11 +114,8 @@
   // equipment.txt, so the sidebar's "not proficient" warning follows a panel swap immediately.
   // Nothing is grandfathered: the class kit is trained by construction. Also mirrors the casting rule (2026-10-25): untrained armor or a shield sets spells_blocked and refreshes the known_ spell flags.
   EQ.recalcProficiency = function recalcProficiency(s) {
-    var t = s.armor_type, tier = "none";
-    if (t === "leather" || t === "buff_coat") tier = "light";
-    if (t === "brigandine" || t === "chain_jack") tier = "medium";
-    if (t === "plate_harness") tier = "heavy";
-    s.armor_tier = tier;
+    // armor_tier is set with the armor itself (apply_armor_loadout), so a panel swap already carries it.
+    var tier = s.armor_tier || "none";
     var c = s.character_class, ok = false;
     if (tier === "none" || c === "none") ok = true;
     if (c === "fighter") ok = true;

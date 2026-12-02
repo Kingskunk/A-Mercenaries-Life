@@ -1341,6 +1341,204 @@
       equip: { slot: "weapon", id: "maul" }
     },
     {
+      id: "morningstar", category: "weapons", owned: "has_morningstar", slot: "Weapon",
+      weight: 4, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_morningstar) || 0); return "Morningstar" + (n > 1 ? " ×" + n : ""); },
+      description: "Spiked iron head on a leather-bound ash haft.",
+      traits: "1d8 Piercing",
+      badge: function (s) { return s.equipped_weapon_id === "morningstar" ? "Equipped" : ""; },
+      equip: { slot: "weapon", id: "morningstar" }
+    },
+    {
+      id: "flail", category: "weapons", owned: "has_flail", slot: "Weapon",
+      weight: 2, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_flail) || 0); return "Flail" + (n > 1 ? " ×" + n : ""); },
+      description: "Ribbed iron head on a short chain.",
+      traits: "1d8 Bludgeoning",
+      badge: function (s) { return s.equipped_weapon_id === "flail" ? "Equipped" : ""; },
+      equip: { slot: "weapon", id: "flail" }
+    },
+    {
+      id: "war_pick", category: "weapons", owned: "has_war_pick", slot: "Weapon",
+      weight: 2, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_war_pick) || 0); return "War Pick" + (n > 1 ? " ×" + n : ""); },
+      description: "Curved iron spike on a short haft.",
+      traits: "1d8 Piercing, Versatile (1d10)",
+      badge: function (s) { return s.equipped_weapon_id === "war_pick" ? "Equipped" : ""; },
+      equip: { slot: "weapon", id: "war_pick" }
+    },
+    {
+      id: "sickle", category: "weapons", owned: "has_sickle", slot: "Weapon",
+      weight: 2, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_sickle) || 0); return "Sickle" + (n > 1 ? " ×" + n : ""); },
+      description: "Hooked iron blade on a short handle.",
+      traits: "1d4 Slashing, Light",
+      badge: function (s) { return s.equipped_weapon_id === "sickle" ? "Equipped" : ""; },
+      equip: { slot: "weapon", id: "sickle" }
+    },
+    {
+      id: "light_hammer", category: "weapons", owned: "has_light_hammer", slot: "Weapon",
+      weight: 2, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_light_hammer) || 0); return "Light Hammer" + (n > 1 ? " ×" + n : ""); },
+      description: "Small iron hammer, balanced for a throw.",
+      traits: "1d4 Bludgeoning, Light, Thrown",
+      badge: function (s) { return s.equipped_weapon_id === "light_hammer" ? "Equipped" : ""; },
+      equip: { slot: "weapon", id: "light_hammer" }
+    },
+    {
+      id: "javelin", category: "weapons", owned: "has_javelin", slot: "Weapon",
+      weight: 2, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_javelin) || 0); return "Javelin" + (n > 1 ? " ×" + n : ""); },
+      description: "Light ash shaft with a narrow iron head.",
+      traits: "1d6 Piercing, Thrown",
+      badge: function (s) { return s.equipped_weapon_id === "javelin" ? "Equipped" : ""; },
+      equip: { slot: "weapon", id: "javelin" }
+    },
+    {
+      id: "greatclub", category: "weapons", owned: "has_greatclub", slot: "Weapon, two-handed",
+      weight: 10, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_greatclub) || 0); return "Greatclub" + (n > 1 ? " ×" + n : ""); },
+      description: "Heavy oak root, swung with both hands.",
+      traits: "1d8 Bludgeoning, Two-Handed",
+      badge: function (s) { return s.equipped_weapon_id === "greatclub" ? "Equipped" : ""; },
+      equip: { slot: "weapon", id: "greatclub" }
+    },
+    {
+      id: "dart", category: "weapons", owned: "has_dart", slot: "Weapon",
+      weight: 0.25, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_dart) || 0); return "Dart" + (n > 1 ? " ×" + n : ""); },
+      description: "Weighted iron spike with goose-feather flights.",
+      traits: "1d4 Piercing, Finesse, Thrown",
+      badge: function (s) { return s.equipped_weapon_id === "dart" ? "Equipped" : ""; },
+      equip: { slot: "weapon", id: "dart" }
+    },
+    {
+      id: "light_crossbow", category: "weapons", owned: "has_light_crossbow", slot: "Weapon, two-handed",
+      weight: 5, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_light_crossbow) || 0); return "Light Crossbow" + (n > 1 ? " ×" + n : ""); },
+      description: "Ash stock with a horn-and-sinew bow.",
+      traits: "1d8 Piercing, Ranged, Two-Handed",
+      badge: function (s) { return s.equipped_weapon_id === "light_crossbow" ? "Equipped" : ""; },
+      equip: { slot: "weapon", id: "light_crossbow" }
+    },
+    {
+      id: "pike", category: "weapons", owned: "has_pike", slot: "Weapon, two-handed",
+      weight: 18, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_pike) || 0); return "Pike" + (n > 1 ? " ×" + n : ""); },
+      description: "Long ash shaft with a small square head.",
+      traits: "1d10 Piercing, Reach, Two-Handed",
+      badge: function (s) { return s.equipped_weapon_id === "pike" ? "Equipped" : ""; },
+      equip: { slot: "weapon", id: "pike" }
+    },
+    {
+      id: "glaive", category: "weapons", owned: "has_glaive", slot: "Weapon, two-handed",
+      weight: 6, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_glaive) || 0); return "Glaive" + (n > 1 ? " ×" + n : ""); },
+      description: "Curved blade on a seven-foot haft.",
+      traits: "1d10 Slashing, Reach, Two-Handed",
+      badge: function (s) { return s.equipped_weapon_id === "glaive" ? "Equipped" : ""; },
+      equip: { slot: "weapon", id: "glaive" }
+    },
+    {
+      id: "halberd", category: "weapons", owned: "has_halberd", slot: "Weapon, two-handed",
+      weight: 6, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_halberd) || 0); return "Halberd" + (n > 1 ? " ×" + n : ""); },
+      description: "Axe blade, hook and spike on a long haft.",
+      traits: "1d10 Slashing, Reach, Two-Handed",
+      badge: function (s) { return s.equipped_weapon_id === "halberd" ? "Equipped" : ""; },
+      equip: { slot: "weapon", id: "halberd" }
+    },
+    {
+      id: "heavy_crossbow", category: "weapons", owned: "has_heavy_crossbow", slot: "Weapon, two-handed",
+      weight: 18, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_heavy_crossbow) || 0); return "Heavy Crossbow" + (n > 1 ? " ×" + n : ""); },
+      description: "Oak stock, steel bow and a crank windlass.",
+      traits: "1d10 Piercing, Ranged, Two-Handed",
+      badge: function (s) { return s.equipped_weapon_id === "heavy_crossbow" ? "Equipped" : ""; },
+      equip: { slot: "weapon", id: "heavy_crossbow" }
+    },
+    {
+      id: "longsword_plus1", category: "weapons", owned: "has_longsword_plus1", slot: "Weapon",
+      weight: 3, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_longsword_plus1) || 0); return "Longsword +1" + (n > 1 ? " ×" + n : ""); },
+      description: "Straight blade that holds its edge past reason.",
+      traits: "1d8 Slashing, Versatile (1d10), Magic +1, Magic +1",
+      badge: function (s) { return s.equipped_weapon_id === "longsword_plus1" ? "Equipped" : ""; },
+      equip: { slot: "weapon", id: "longsword_plus1" }
+    },
+    {
+      id: "rapier_plus1", category: "weapons", owned: "has_rapier_plus1", slot: "Weapon",
+      weight: 2, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_rapier_plus1) || 0); return "Rapier +1" + (n > 1 ? " ×" + n : ""); },
+      description: "Needle-pointed blade, lighter in hand than on a scale.",
+      traits: "1d8 Piercing, Finesse, Magic +1, Magic +1",
+      badge: function (s) { return s.equipped_weapon_id === "rapier_plus1" ? "Equipped" : ""; },
+      equip: { slot: "weapon", id: "rapier_plus1" }
+    },
+    {
+      id: "dagger_plus1", category: "weapons", owned: "has_dagger_plus1", slot: "Weapon",
+      weight: 1, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_dagger_plus1) || 0); return "Dagger +1" + (n > 1 ? " ×" + n : ""); },
+      description: "Plain dagger whose edge needs no stone.",
+      traits: "1d4 Piercing, Finesse, Thrown, Magic +1, Magic +1",
+      badge: function (s) { return s.equipped_weapon_id === "dagger_plus1" ? "Equipped" : ""; },
+      equip: { slot: "weapon", id: "dagger_plus1" }
+    },
+    {
+      id: "mace_plus1", category: "weapons", owned: "has_mace_plus1", slot: "Weapon",
+      weight: 4, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_mace_plus1) || 0); return "Mace +1" + (n > 1 ? " ×" + n : ""); },
+      description: "Flanged iron head that lands heavier than the swing.",
+      traits: "1d6 Bludgeoning, Magic +1, Magic +1",
+      badge: function (s) { return s.equipped_weapon_id === "mace_plus1" ? "Equipped" : ""; },
+      equip: { slot: "weapon", id: "mace_plus1" }
+    },
+    {
+      id: "shortbow_plus1", category: "weapons", owned: "has_shortbow_plus1", slot: "Weapon, two-handed",
+      weight: 2, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_shortbow_plus1) || 0); return "Shortbow +1" + (n > 1 ? " ×" + n : ""); },
+      description: "Recurved horn bow whose string never frays.",
+      traits: "1d6 Piercing, Ranged, Two-Handed, Magic +1, Magic +1",
+      badge: function (s) { return s.equipped_weapon_id === "shortbow_plus1" ? "Equipped" : ""; },
+      equip: { slot: "weapon", id: "shortbow_plus1" }
+    },
+    {
+      id: "hide_armor", category: "apparel", owned: "has_hide_armor", slot: "Body armor",
+      weight: 12, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_hide_armor) || 0); return "Hide Armor" + (n > 1 ? " ×" + n : ""); },
+      description: "Overlapping cured hides laced into a heavy coat.",
+      traits: "Medium Armor: AC 12 + DEX, max +2",
+      badge: function (s) { return s.equipped_armor_id === "hide_armor" ? "Worn, Medium Armor" : "Stowed"; },
+      equip: { slot: "armor", id: "hide_armor" }
+    },
+    {
+      id: "studded_leather", category: "apparel", owned: "has_studded_leather", slot: "Body armor",
+      weight: 13, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_studded_leather) || 0); return "Studded Leather" + (n > 1 ? " ×" + n : ""); },
+      description: "Fitted leather coat set with rows of iron rivets.",
+      traits: "Light Armor: AC 12 + DEX",
+      badge: function (s) { return s.equipped_armor_id === "studded_leather" ? "Worn, Light Armor" : "Stowed"; },
+      equip: { slot: "armor", id: "studded_leather" }
+    },
+    {
+      id: "ring_mail", category: "apparel", owned: "has_ring_mail", slot: "Body armor",
+      weight: 40, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_ring_mail) || 0); return "Ring Mail" + (n > 1 ? " ×" + n : ""); },
+      description: "Leather coat sewn with heavy iron rings.",
+      traits: "Heavy Armor: AC 14 (no DEX)",
+      badge: function (s) { return s.equipped_armor_id === "ring_mail" ? "Worn, Heavy Armor" : "Stowed"; },
+      equip: { slot: "armor", id: "ring_mail" }
+    },
+    {
+      id: "breastplate", category: "apparel", owned: "has_breastplate", slot: "Body armor",
+      weight: 20, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_breastplate) || 0); return "Breastplate" + (n > 1 ? " ×" + n : ""); },
+      description: "Fitted steel chest and back plates.",
+      traits: "Medium Armor: AC 14 + DEX, max +2",
+      badge: function (s) { return s.equipped_armor_id === "breastplate" ? "Worn, Medium Armor" : "Stowed"; },
+      equip: { slot: "armor", id: "breastplate" }
+    },
+    {
       id: "lesser_amulet_of_the_beast", category: "apparel", owned: "has_lesser_amulet_of_the_beast", slot: "Neck",
       weight: 0.2, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_lesser_amulet_of_the_beast) || 0); return "Lesser Amulet of the Beast" + (n > 1 ? " ×" + n : ""); },

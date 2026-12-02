@@ -1220,6 +1220,10 @@
 *set combat_thrown_longshade_spear 0
 *set combat_thrown_flimsy_jeweled_dagger 0
 *set combat_thrown_handaxe 0
+*set combat_thrown_light_hammer 0
+*set combat_thrown_javelin 0
+*set combat_thrown_dart 0
+*set combat_thrown_dagger_plus1 0
 *set combat_thrown_ash_spear 0
 *set combat_thrown_matched_dagger 0
 *comment GEN:END combat_thrown_reset
@@ -4902,6 +4906,18 @@
 *temp ctw_n_handaxe 0
 *if (has_handaxe)
   *set ctw_n_handaxe (1 + spare_handaxe)
+*temp ctw_n_light_hammer 0
+*if (has_light_hammer)
+  *set ctw_n_light_hammer (1 + spare_light_hammer)
+*temp ctw_n_javelin 0
+*if (has_javelin)
+  *set ctw_n_javelin (1 + spare_javelin)
+*temp ctw_n_dart 0
+*if (has_dart)
+  *set ctw_n_dart (1 + spare_dart)
+*temp ctw_n_dagger_plus1 0
+*if (has_dagger_plus1)
+  *set ctw_n_dagger_plus1 (1 + spare_dagger_plus1)
 *temp ctw_n_ash_spear 0
 *if (equipped_weapon_id = "ash_spear")
   *set ctw_n_ash_spear + 1
@@ -6984,6 +7000,26 @@
       # [b][ACTION][/b] [b][Throw: Handaxe (${ctw_n_handaxe})][/b] Hurl it at ${combat_wthrow_epithet}.@{show_stat_hints  [Thrown: 1d6 Slashing]|}
         *set combat_throw_id "handaxe"
         *goto fight_throw_weapon
+  *if (has_light_hammer)
+    *if ((combat_can_attack) and (combat_in_throw))
+      # [b][ACTION][/b] [b][Throw: Light Hammer (${ctw_n_light_hammer})][/b] Hurl it at ${combat_wthrow_epithet}.@{show_stat_hints  [Thrown: 1d4 Bludgeoning]|}
+        *set combat_throw_id "light_hammer"
+        *goto fight_throw_weapon
+  *if (has_javelin)
+    *if ((combat_can_attack) and (combat_in_throw))
+      # [b][ACTION][/b] [b][Throw: Javelin (${ctw_n_javelin})][/b] Hurl it at ${combat_wthrow_epithet}.@{show_stat_hints  [Thrown: 1d6 Piercing]|}
+        *set combat_throw_id "javelin"
+        *goto fight_throw_weapon
+  *if (has_dart)
+    *if ((combat_can_attack) and (combat_in_throw))
+      # [b][ACTION][/b] [b][Throw: Dart (${ctw_n_dart})][/b] Hurl it at ${combat_wthrow_epithet}.@{show_stat_hints  [Thrown: 1d4 Piercing]|}
+        *set combat_throw_id "dart"
+        *goto fight_throw_weapon
+  *if (has_dagger_plus1)
+    *if ((combat_can_attack) and (combat_in_throw))
+      # [b][ACTION][/b] [b][Throw: Dagger +1 (${ctw_n_dagger_plus1})][/b] Hurl it at ${combat_wthrow_epithet}.@{show_stat_hints  [Thrown: 1d4 Piercing]|}
+        *set combat_throw_id "dagger_plus1"
+        *goto fight_throw_weapon
   *if (((equipped_weapon_id = "ash_spear") or (equipped_sidearm_id = "ash_spear")))
     *if ((combat_can_attack) and (combat_in_throw))
       # [b][ACTION][/b] [b][Throw: Spear (${ctw_n_ash_spear})][/b] Hurl it at ${combat_wthrow_epithet}.@{show_stat_hints  [Thrown: 1d6 Piercing]|}
@@ -7229,6 +7265,22 @@ You press the gnarled heart to your chest. It beats once against your palm, slow
     *set combat_throw_catalog true
     *if (has_handaxe)
       *set ftw_carried (1 + spare_handaxe)
+  *if (combat_throw_id = "light_hammer")
+    *set combat_throw_catalog true
+    *if (has_light_hammer)
+      *set ftw_carried (1 + spare_light_hammer)
+  *if (combat_throw_id = "javelin")
+    *set combat_throw_catalog true
+    *if (has_javelin)
+      *set ftw_carried (1 + spare_javelin)
+  *if (combat_throw_id = "dart")
+    *set combat_throw_catalog true
+    *if (has_dart)
+      *set ftw_carried (1 + spare_dart)
+  *if (combat_throw_id = "dagger_plus1")
+    *set combat_throw_catalog true
+    *if (has_dagger_plus1)
+      *set ftw_carried (1 + spare_dagger_plus1)
   *comment GEN:END combat_throw_carried
   *set combat_throw_main_after ftw_pre_main
   *set combat_throw_side_after ftw_pre_side
@@ -7264,6 +7316,18 @@ You press the gnarled heart to your chest. It beats once against your palm, slow
   *if (combat_throw_id = "handaxe")
     *gosub_scene equipment sell_gear "handaxe"
     *set combat_thrown_handaxe + 1
+  *if (combat_throw_id = "light_hammer")
+    *gosub_scene equipment sell_gear "light_hammer"
+    *set combat_thrown_light_hammer + 1
+  *if (combat_throw_id = "javelin")
+    *gosub_scene equipment sell_gear "javelin"
+    *set combat_thrown_javelin + 1
+  *if (combat_throw_id = "dart")
+    *gosub_scene equipment sell_gear "dart"
+    *set combat_thrown_dart + 1
+  *if (combat_throw_id = "dagger_plus1")
+    *gosub_scene equipment sell_gear "dagger_plus1"
+    *set combat_thrown_dagger_plus1 + 1
   *if (combat_throw_id = "ash_spear")
     *set combat_thrown_ash_spear + 1
   *if (combat_throw_id = "matched_dagger")
@@ -7334,6 +7398,34 @@ You press the gnarled heart to your chest. It beats once against your palm, slow
     *set combat_thrown_note ((combat_thrown_note & " ×") & combat_thrown_handaxe)
   *set ftr_sep ", "
   *set combat_thrown_handaxe 0
+*if (combat_thrown_light_hammer > 0)
+  *gosub_scene equipment grant_gear "light_hammer" combat_thrown_light_hammer
+  *set combat_thrown_note ((combat_thrown_note & ftr_sep) & "Light Hammer")
+  *if (combat_thrown_light_hammer > 1)
+    *set combat_thrown_note ((combat_thrown_note & " ×") & combat_thrown_light_hammer)
+  *set ftr_sep ", "
+  *set combat_thrown_light_hammer 0
+*if (combat_thrown_javelin > 0)
+  *gosub_scene equipment grant_gear "javelin" combat_thrown_javelin
+  *set combat_thrown_note ((combat_thrown_note & ftr_sep) & "Javelin")
+  *if (combat_thrown_javelin > 1)
+    *set combat_thrown_note ((combat_thrown_note & " ×") & combat_thrown_javelin)
+  *set ftr_sep ", "
+  *set combat_thrown_javelin 0
+*if (combat_thrown_dart > 0)
+  *gosub_scene equipment grant_gear "dart" combat_thrown_dart
+  *set combat_thrown_note ((combat_thrown_note & ftr_sep) & "Dart")
+  *if (combat_thrown_dart > 1)
+    *set combat_thrown_note ((combat_thrown_note & " ×") & combat_thrown_dart)
+  *set ftr_sep ", "
+  *set combat_thrown_dart 0
+*if (combat_thrown_dagger_plus1 > 0)
+  *gosub_scene equipment grant_gear "dagger_plus1" combat_thrown_dagger_plus1
+  *set combat_thrown_note ((combat_thrown_note & ftr_sep) & "Dagger +1")
+  *if (combat_thrown_dagger_plus1 > 1)
+    *set combat_thrown_note ((combat_thrown_note & " ×") & combat_thrown_dagger_plus1)
+  *set ftr_sep ", "
+  *set combat_thrown_dagger_plus1 0
 *if (combat_thrown_ash_spear > 0)
   *set combat_thrown_note ((combat_thrown_note & ftr_sep) & "Spear")
   *if (combat_thrown_ash_spear > 1)

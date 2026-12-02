@@ -2,7 +2,7 @@
 *comment THE ARCHERY LODGE (Esthorpe): a long timber-and-stone bowyer's lodge overlooking grass-mounded straw target banks on the northern edge of Esthorpe's green.
 *comment Open Morning through Dusk; shut at night, on the rest day, and while dangerous weather has emptied the green (hours helper: esthorpe.txt eth_lodge_hours).
 *comment NPC: Orla Finch (halfling woman, late 30s, wiry, wind-tanned skin, sharp grey-green eyes, cropped dark hair clear of a bowstring, leather shooting tab looped over her belt, fingers stained with pine resin and feather dye). Blunt, exact, practical. Introduces herself on first contact (met_orla).
-*comment Shop: Orla's bow counter, trade "eth_lodge" (tools/gear_catalog.json eth_lodge_buy / eth_lodge_sell, market_defs.json, trade.js PILOT): hunting bow, shortbow and longbow.
+*comment Shop: Orla's bow counter, trade "eth_lodge" (tools/gear_catalog.json eth_lodge_buy / eth_lodge_sell, market_defs.json, trade.js PILOT): hunting bow, shortbow, longbow and light crossbow.
 *comment Event: The Seasonal Archery Tourney (once per season in Spring, Summer, and Autumn; closed in Winter; Morning through Afternoon; 10c entry -> 30c 1st + cedar board + free meal at The Bent Bow, 15c 2nd).
 *comment Backdrop: esthorpe_archery_lodge (scenery.js SCENE_PLACES); ambience: "village" (ambience.js ALIAS).
 *comment ====================================================================================
@@ -139,7 +139,7 @@
   Orla Finch checks the grain along a bundle of seasoned ash staves stacked beside the wall, setting two crooked pieces aside for firewood.
 *return
 
-*comment ── THE BOWYER'S COUNTER ── Orla's trade panel (trade "eth_lodge"): she sells and buys back hunting bows, shortbows and longbows. Same pieces as Timbermouth's
+*comment ── THE BOWYER'S COUNTER ── Orla's trade panel (trade "eth_lodge"): she sells and buys back hunting bows, shortbows, longbows and light crossbows. Same pieces as Timbermouth's
 *comment workshops.txt (tm_works): panel rows and cart pass generated from tools/gear_catalog.json, one settle label with the currency lock. Each trade ends in the hours check.
 *label eth_lodge_counter
 *gosub_scene harwick/esthorpe/esthorpe eth_lodge_hours
@@ -148,7 +148,7 @@
   *goto eth_lg_closed
 [b]◈ THE ARCHERY LODGE: BOWYER'S COUNTER[/b]
 *line_break
-Orla steps behind the wide oak counter under the bow pegs and rests her resin-stained forearms on the wood. Plain hunting bows, shortbows, and heavier longbows hang spaced along the rack behind her, each one strung and waxed against the damp.
+Orla steps behind the wide oak counter under the bow pegs and rests her resin-stained forearms on the wood. Plain hunting bows, shortbows, and heavier longbows hang spaced along the rack behind her, each one strung and waxed against the damp. A light crossbow rests across two pegs at the end of the rack.
 *gosub eth_lodge_open_panel
 *set wait_ok_page page_id
 *choice
@@ -170,6 +170,7 @@ Orla steps behind the wide oak counter under the bow pegs and rests her resin-st
 *set shop_rows (shop_rows & "hunting_bow~|")
 *set shop_rows (shop_rows & "longshade_shortbow~|")
 *gosub_scene equipment shop_row_add "longbow"
+*set shop_rows (shop_rows & "light_crossbow~|")
 *comment GEN:END eth_lodge_panel_rows
 *return
 
@@ -183,6 +184,10 @@ Orla steps behind the wide oak counter under the bow pegs and rests her resin-st
   *gosub_scene equipment shop_cart_sell "longshade_shortbow"
 *if (cart_sell_longbow > 0)
   *gosub_scene equipment shop_cart_sell "longbow"
+*if (cart_sell_light_crossbow > 0)
+  *gosub_scene equipment shop_cart_sell "light_crossbow"
+*if (cart_sell_heavy_crossbow > 0)
+  *gosub_scene equipment shop_cart_sell "heavy_crossbow"
 *set gear_shop "eth_lodge"
 *if (cart_buy_hunting_bow > 0)
   *gosub_scene equipment shop_cart_buy "hunting_bow"
@@ -190,6 +195,8 @@ Orla steps behind the wide oak counter under the bow pegs and rests her resin-st
   *gosub_scene equipment shop_cart_buy "longshade_shortbow"
 *if (cart_buy_longbow > 0)
   *gosub_scene equipment shop_cart_buy "longbow"
+*if (cart_buy_light_crossbow > 0)
+  *gosub_scene equipment shop_cart_buy "light_crossbow"
 *comment GEN:END eth_lodge_cart_pass
 *return
 

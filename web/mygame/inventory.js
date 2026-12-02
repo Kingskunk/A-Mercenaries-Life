@@ -97,11 +97,12 @@
 
   // This describes the worn body's own AC formula, not the character's resolved AC.
   // The latter also includes DEX, shields, head armor, and class or fighting-style bonuses.
-  function armorAcMeta(armorType) {
-    if (armorType === "leather" || armorType === "buff_coat") return "AC 11 + DEX";
-    if (armorType === "brigandine" || armorType === "chain_jack") return "AC 13 + DEX (max +2)";
-    if (armorType === "plate_harness") return "AC 16 (no DEX)";
-    return "AC 10 + DEX";
+  // Read from the worn armor's armor_base_ac and armor_dex_cap (99 = no cap, 0 = heavy), which apply_armor_loadout sets (2026-12-02).
+  function armorAcMeta(s) {
+    var base = Number(s.armor_base_ac) || 10, cap = Number(s.armor_dex_cap);
+    if (cap === 0) return "AC " + base + " (no DEX)";
+    if (cap > 0 && cap < 99) return "AC " + base + " + DEX (max +" + cap + ")";
+    return "AC " + base + " + DEX";
   }
 
   function renderSlotValue(slot, s) {
@@ -112,7 +113,7 @@
       var dmg = slot.dmg ? s[slot.dmg] : "";
       if (dmg && dmg !== "none") meta = String(dmg);
     } else if (slot.shape === "armor") {
-      meta = armorAcMeta(s[slot.armorType]);
+      meta = armorAcMeta(s);
     } else if (slot.shape === "headwear") {
       if (truthy(s[slot.isArmor]) && Number(s[slot.ac]) > 0) meta = "+" + s[slot.ac] + " AC";
     } else if (slot.shape === "shield") {
@@ -134,8 +135,8 @@
   // file in ICONS/Item and writes window.ITEM_ICONS. An item with no entry here falls back by its slot or category, and a key with no art falls back to "misc",
   // so a new item always shows something. Replace a stand-in by editing MAP in that generator, not here.
   var ID_ICON = {
-    timber_axe: "w_battleaxe", stiletto: "w_dagger", longsword: "w_sword", shortsword: "w_shortsword", rapier: "w_rapier", scimitar: "w_scimitar", warhammer: "w_hammer", greataxe: "w_greataxe", longbow: "w_longbow", mace: "w_mace", handaxe: "w_axe", greatsword: "w_greatsword", maul: "w_maul", iron_crowbar: "tool", torvald_iron_sallet: "h_helm", torvald_hide_cap: "torvald_hide_cap",
-    brigandine: "a_brig", chain_jack: "a_chain", plate_harness: "a_plate", court_coat: "a_coat", poisoners_robes: "poisoners_robes", bramble_heart: "bramble_heart", shield: "shield", toll_seal_ring: "toll_seal_ring",
+    timber_axe: "w_battleaxe", stiletto: "w_dagger", longsword: "w_sword", shortsword: "w_shortsword", rapier: "w_rapier", scimitar: "w_scimitar", warhammer: "w_hammer", greataxe: "w_greataxe", longbow: "w_longbow", mace: "w_mace", handaxe: "w_axe", greatsword: "w_greatsword", maul: "w_maul", morningstar: "w_morningstar", flail: "w_flail", war_pick: "w_warpick", sickle: "w_sickle", light_hammer: "w_lighthammer", javelin: "w_javelin", greatclub: "w_greatclub", dart: "w_dart", light_crossbow: "w_lightxbow", pike: "w_pike", glaive: "w_glaive", halberd: "w_halberd", heavy_crossbow: "w_heavyxbow", longsword_plus1: "w_longsword_p1", rapier_plus1: "w_rapier_p1", dagger_plus1: "w_dagger_p1", mace_plus1: "w_mace_p1", shortbow_plus1: "w_shortbow_p1", iron_crowbar: "tool", torvald_iron_sallet: "h_helm", torvald_hide_cap: "torvald_hide_cap",
+    brigandine: "a_brig", chain_jack: "a_chain", plate_harness: "a_plate", ring_mail: "a_ringmail", hide_armor: "a_hide", studded_leather: "a_studded", breastplate: "a_breastplate", buff_coat: "a_scalecoat", court_coat: "a_coat", poisoners_robes: "poisoners_robes", bramble_heart: "bramble_heart", shield: "shield", toll_seal_ring: "toll_seal_ring",
     warming_liniment: "warming_liniment", clear_head_draught: "clear_head_draught", althea_phial: "althea_phial", grease_flask: "grease", alchemists_fire: "alch_fire", mortar_pestle: "mortar_pestle", empty_potion_vial: "empty_potion_vial", portable_burner: "portable_burner", linen_bandage: "linen_bandage", lye_soap: "soap", trail_rations: "rations", barley_loaf: "barley_loaf", grain: "grain", furs: "furs", leather: "leather", wool: "wool", wool_cloth: "wool_cloth", cheese: "cheese", orchard_apple: "orchard_apple", root_vegetable_bundle: "root_vegetable_bundle", farm_eggs: "farm_eggs", onions: "onions", potatoes: "potatoes", tomatoes: "tomatoes", dressed_chicken: "dressed_chicken", fish: "fish_whole", cabbage: "cabbage", pumpkin: "pumpkin",
     hemp_rope: "rope", pitch_torch: "torch", lamp_oil: "oil", oil: "olive_oil", olives: "olives", flax: "flax", linen: "linen", hooded_lantern: "lantern", tool_kit: "toolkit", shovel: "shovel", cooking_pot: "cooking_pot", fire_arrow: "arrow_fire", ice_arrow: "arrow_ice", lute: "lute", tinderbox: "tinder", water_jug: "water_jug", scroll_magic_missile: "scroll_magic_missile", scroll_healing_word: "scroll_healing_word", scroll_mage_armor: "scroll_mage_armor", scroll_bane: "scroll_bane", scroll_false_life: "scroll_false_life", scroll_detect_magic: "scroll_detect_magic", scroll_jump: "scroll_jump", scroll_charm_person: "scroll_charm_person", scroll_speak_with_animals: "scroll_speak_with_animals", scroll_remove_curse: "scroll_remove_curse", scroll_grease: "scroll_grease", scroll_thunderwave: "scroll_thunderwave", scroll_burning_hands: "scroll_burning_hands", chalk_sticks: "chalk",
     camp_kit: "blanket", waxed_oilcloth: "waxed_oilcloth", lockpick_set: "lockpicks", padlock: "padlock", door_bolt: "door_bolt", iron_manacles: "iron_manacles",
@@ -189,7 +190,8 @@
     if (type === "leather") return "a_leather";
     if (type === "chain_jack" || /scale|chain/.test(d)) return "a_chain";
     if (type === "plate_harness") return "a_plate";
-    if (type === "brigandine" || type === "buff_coat") return "a_brig";
+    if (type === "buff_coat") return "a_scalecoat";
+    if (type === "brigandine") return "a_brig";
     return "a_generic";
   }
   // The picture on one doll slot: the worn piece's own icon, or a dim stand-in for the kind of slot when nothing is worn.

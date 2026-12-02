@@ -27,6 +27,7 @@
     "            sets ('halda', 'halda_sell', 'pawn_sell'); values are full lines and may contain \\\" quotes.",
     "  warn      OPTIONAL [{when, text}]: a ChoiceScript condition and a warning appended to the buy option",
     "  tier      armor only: light | medium | heavy (proficiency tier); use 'shield' for shields",
+    "  loadout.ac / loadout.dexCap  armor only (2026-12-02): the base Armor Class and the most DEX it lets in (leave dexCap out for no cap, 0 for heavy armor). recalculate_armor_class reads them, with the tier, from armor_base_ac / armor_dex_cap / armor_tier; Mage Armor and Unarmored Defense still apply to armor_type cloth.",
     "  sell      { smith: percent, pawn: percent, general: percent, tailor: percent, jeweler: percent, pawnFixed: copper, smithPiece: copper each, herbalistPiece: copper each, gamePiece: copper each, countVar: variable }",
     "            (a shop's buyer is 'smith', 'pawn', 'general', 'tailor', 'jeweler' or 'herbalist', which buys counted salvage by the piece (herbalistPiece) and nothing else, or 'game', the trapper's and the hide yard's counter: game parts and meat by the piece (gamePiece), and anything else at the general rate; general is the flat 50 percent counter that Hollis and Vael both use. Each price is floor(retail * pct),",
     "            and a price of 0 means that buyer declines, so keep general-goods retail high enough that 50 percent is at least 1)",
@@ -383,7 +384,9 @@
         "armor": "brigandine",
         "desc": "Studded Gambeson",
         "type": "brigandine",
-        "prose": "gambeson"
+        "prose": "gambeson",
+        "ac": 13,
+        "dexCap": 2
       },
       "dossier": {
         "line": "Quilted wool-and-canvas coat with rows of iron studs sewn between the layers",
@@ -414,7 +417,9 @@
         "armor": "chain-jack",
         "desc": "Iron Chain Shirt",
         "type": "chain_jack",
-        "prose": "chain shirt"
+        "prose": "chain shirt",
+        "ac": 13,
+        "dexCap": 2
       },
       "dossier": {
         "line": "Hand-closed mail rings over a wool lining, with doubled seams at the neck and hips",
@@ -445,7 +450,9 @@
         "armor": "plate-harness",
         "desc": "Iron Plate Harness",
         "type": "plate_harness",
-        "prose": "plate harness"
+        "prose": "plate harness",
+        "ac": 16,
+        "dexCap": 0
       },
       "dossier": {
         "line": "Overlapping iron plates riveted over a mail coat, with hinged shoulders and lapped hip plates",
@@ -3049,7 +3056,8 @@
         "armor": "court-coat",
         "desc": "Envoy's Court Coat",
         "type": "cloth",
-        "prose": "envoy's court coat"
+        "prose": "envoy's court coat",
+        "ac": 10
       },
       "dossier": {
         "line": "Charcoal wool coat, silk-lined and cut close through the shoulder",
@@ -3101,7 +3109,8 @@
         "armor": "poisoners-robes",
         "desc": "Poisoner's Robes",
         "type": "cloth",
-        "prose": "poisoner's robes"
+        "prose": "poisoner's robes",
+        "ac": 10
       },
       "dossier": {
         "line": "Dull green-black robes, bitter-threaded at hem and cuff",
@@ -5023,6 +5032,711 @@
       }
     },
     {
+      "id": "morningstar",
+      "kind": "weapon",
+      "name": "morningstar",
+      "title": "Morningstar",
+      "retail": 40,
+      "weight": 4,
+      "minutes": 10,
+      "hint": "1d8 Piercing",
+      "blurb": "An iron ball studded with short spikes, set on a stout ash haft bound in leather at the grip.",
+      "sell": {
+        "smith": 50,
+        "pawn": 35
+      },
+      "loadout": {
+        "weapon": "morningstar",
+        "desc": "Morningstar",
+        "damage": "1d8 piercing",
+        "damageType": "piercing",
+        "type": "melee",
+        "hands": "one_handed",
+        "prose": "morningstar",
+        "martial": true
+      },
+      "sidearmDesc": "Slung Morningstar",
+      "dossier": {
+        "line": "Spiked iron head on a leather-bound ash haft",
+        "badgeOn": "Equipped",
+        "badgeOff": "",
+        "equipText": "Wield the Morningstar instead [1d8 Piercing]."
+      }
+    },
+    {
+      "id": "flail",
+      "kind": "weapon",
+      "name": "flail",
+      "title": "Flail",
+      "retail": 50,
+      "weight": 2,
+      "minutes": 10,
+      "hint": "1d8 Bludgeoning",
+      "blurb": "A ribbed iron head hung from a short chain on a wooden handle, swung so the chain carries it over a raised shield.",
+      "sell": {
+        "smith": 50,
+        "pawn": 35
+      },
+      "loadout": {
+        "weapon": "flail",
+        "desc": "Flail",
+        "damage": "1d8 bludgeoning",
+        "damageType": "bludgeoning",
+        "type": "melee",
+        "hands": "one_handed",
+        "prose": "flail",
+        "martial": true
+      },
+      "sidearmDesc": "Slung Flail",
+      "dossier": {
+        "line": "Ribbed iron head on a short chain",
+        "badgeOn": "Equipped",
+        "badgeOff": "",
+        "equipText": "Wield the Flail instead [1d8 Bludgeoning]."
+      }
+    },
+    {
+      "id": "war_pick",
+      "kind": "weapon",
+      "name": "war pick",
+      "title": "War Pick",
+      "retail": 30,
+      "weight": 2,
+      "minutes": 10,
+      "hint": "1d8 Piercing, Versatile (1d10)",
+      "blurb": "A narrow, down-curved iron spike on a hammer-length haft, made to punch through mail.",
+      "sell": {
+        "smith": 50,
+        "pawn": 35
+      },
+      "loadout": {
+        "weapon": "war pick",
+        "desc": "War Pick",
+        "damage": "1d8 piercing",
+        "damageType": "piercing",
+        "type": "melee",
+        "hands": "one_handed",
+        "prose": "war pick",
+        "versatile": "1d10",
+        "martial": true
+      },
+      "sidearmDesc": "Slung War Pick",
+      "dossier": {
+        "line": "Curved iron spike on a short haft",
+        "badgeOn": "Equipped",
+        "badgeOff": "",
+        "equipText": "Wield the War Pick instead [1d8 Piercing, Versatile (1d10)]."
+      }
+    },
+    {
+      "id": "sickle",
+      "kind": "weapon",
+      "name": "sickle",
+      "title": "Sickle",
+      "retail": 12,
+      "weight": 2,
+      "minutes": 5,
+      "hint": "1d4 Slashing, Light",
+      "blurb": "A hooked iron blade on a short wooden handle, honed along the inside of the curve for cutting grain.",
+      "sell": {
+        "general": 50,
+        "pawn": 35
+      },
+      "loadout": {
+        "weapon": "sickle",
+        "desc": "Sickle",
+        "damage": "1d4 slashing",
+        "damageType": "slashing",
+        "type": "melee",
+        "hands": "one_handed",
+        "prose": "sickle",
+        "light": true
+      },
+      "sidearmDesc": "Hooked Sickle",
+      "dossier": {
+        "line": "Hooked iron blade on a short handle",
+        "badgeOn": "Equipped",
+        "badgeOff": "",
+        "equipText": "Wield the Sickle instead [1d4 Slashing, Light]."
+      }
+    },
+    {
+      "id": "light_hammer",
+      "kind": "weapon",
+      "name": "light hammer",
+      "title": "Light Hammer",
+      "retail": 15,
+      "weight": 2,
+      "minutes": 10,
+      "hint": "1d4 Bludgeoning, Light, Thrown",
+      "blurb": "A small square-faced iron hammer on a short haft, balanced to be thrown as easily as swung.",
+      "sell": {
+        "smith": 50,
+        "pawn": 35
+      },
+      "loadout": {
+        "weapon": "light hammer",
+        "desc": "Light Hammer",
+        "damage": "1d4 bludgeoning",
+        "damageType": "bludgeoning",
+        "type": "melee",
+        "hands": "one_handed",
+        "prose": "light hammer",
+        "light": true,
+        "thrown": true
+      },
+      "sidearmDesc": "Slung Light Hammer",
+      "dossier": {
+        "line": "Small iron hammer, balanced for a throw",
+        "badgeOn": "Equipped",
+        "badgeOff": "",
+        "equipText": "Wield the Light Hammer instead [1d4 Bludgeoning, Light, Thrown]."
+      }
+    },
+    {
+      "id": "javelin",
+      "kind": "weapon",
+      "name": "javelin",
+      "title": "Javelin",
+      "retail": 6,
+      "weight": 2,
+      "minutes": 5,
+      "hint": "1d6 Piercing, Thrown",
+      "blurb": "A light ash shaft a little longer than a man is tall, with a narrow iron head made for throwing.",
+      "sell": {
+        "general": 50,
+        "pawn": 35
+      },
+      "loadout": {
+        "weapon": "javelin",
+        "desc": "Javelin",
+        "damage": "1d6 piercing",
+        "damageType": "piercing",
+        "type": "melee",
+        "hands": "one_handed",
+        "prose": "javelin",
+        "thrown": true
+      },
+      "sidearmDesc": "Slung Javelin",
+      "dossier": {
+        "line": "Light ash shaft with a narrow iron head",
+        "badgeOn": "Equipped",
+        "badgeOff": "",
+        "equipText": "Wield the Javelin instead [1d6 Piercing, Thrown]."
+      }
+    },
+    {
+      "id": "greatclub",
+      "kind": "weapon",
+      "name": "greatclub",
+      "title": "Greatclub",
+      "retail": 4,
+      "weight": 10,
+      "minutes": 5,
+      "hint": "1d8 Bludgeoning, Two-Handed",
+      "blurb": "A heavy length of oak root, thick at the striking end and shaved down to a grip at the other.",
+      "sell": {
+        "general": 50,
+        "pawn": 35
+      },
+      "loadout": {
+        "weapon": "greatclub",
+        "desc": "Greatclub",
+        "damage": "1d8 bludgeoning",
+        "damageType": "bludgeoning",
+        "type": "melee",
+        "hands": "two_handed",
+        "prose": "greatclub"
+      },
+      "sidearmDesc": "Slung Greatclub",
+      "dossier": {
+        "line": "Heavy oak root, swung with both hands",
+        "badgeOn": "Equipped",
+        "badgeOff": "",
+        "equipText": "Wield the Greatclub instead [1d8 Bludgeoning, Two-Handed]."
+      }
+    },
+    {
+      "id": "dart",
+      "kind": "weapon",
+      "name": "dart",
+      "title": "Dart",
+      "retail": 2,
+      "weight": 0.25,
+      "minutes": 5,
+      "hint": "1d4 Piercing, Finesse, Thrown",
+      "blurb": "A short iron spike weighted at the point and flighted with stiff goose feathers.",
+      "sell": {
+        "general": 50
+      },
+      "loadout": {
+        "weapon": "dart",
+        "desc": "Dart",
+        "damage": "1d4 piercing",
+        "damageType": "piercing",
+        "type": "finesse",
+        "hands": "one_handed",
+        "prose": "dart",
+        "thrown": true
+      },
+      "sidearmDesc": "Tucked Dart",
+      "dossier": {
+        "line": "Weighted iron spike with goose-feather flights",
+        "badgeOn": "Equipped",
+        "badgeOff": "",
+        "equipText": "Wield the Dart instead [1d4 Piercing, Finesse, Thrown]."
+      }
+    },
+    {
+      "id": "light_crossbow",
+      "kind": "weapon",
+      "name": "light crossbow",
+      "title": "Light Crossbow",
+      "retail": 70,
+      "weight": 5,
+      "minutes": 10,
+      "hint": "1d8 Piercing, Ranged, Two-Handed",
+      "blurb": "A short ash stock with a bow of horn and sinew across its head and an iron trigger to loose the string.",
+      "sell": {
+        "general": 50,
+        "pawn": 35
+      },
+      "loadout": {
+        "weapon": "light crossbow",
+        "desc": "Light Crossbow",
+        "damage": "1d8 piercing",
+        "damageType": "piercing",
+        "type": "ranged",
+        "hands": "two_handed",
+        "prose": "light crossbow"
+      },
+      "sidearmDesc": "Slung Light Crossbow",
+      "dossier": {
+        "line": "Ash stock with a horn-and-sinew bow",
+        "badgeOn": "Equipped",
+        "badgeOff": "",
+        "equipText": "Take up the Light Crossbow instead [1d8 Piercing, Ranged, Two-Handed]."
+      }
+    },
+    {
+      "id": "pike",
+      "kind": "weapon",
+      "name": "pike",
+      "title": "Pike",
+      "retail": 30,
+      "weight": 18,
+      "minutes": 10,
+      "hint": "1d10 Piercing, Reach, Two-Handed",
+      "blurb": "A long ash shaft, half again the height of a man, with a small four-sided iron head and iron straps nailed down the first foot of the wood.",
+      "sell": {
+        "smith": 50,
+        "pawn": 35
+      },
+      "loadout": {
+        "weapon": "pike",
+        "desc": "Pike",
+        "damage": "1d10 piercing",
+        "damageType": "piercing",
+        "type": "reach",
+        "hands": "two_handed",
+        "prose": "pike",
+        "heavy": true,
+        "martial": true
+      },
+      "sidearmDesc": "Slung Pike",
+      "dossier": {
+        "line": "Long ash shaft with a small square head",
+        "badgeOn": "Equipped",
+        "badgeOff": "",
+        "equipText": "Wield the Pike instead [1d10 Piercing, Reach, Two-Handed]."
+      }
+    },
+    {
+      "id": "glaive",
+      "kind": "weapon",
+      "name": "glaive",
+      "title": "Glaive",
+      "retail": 60,
+      "weight": 6,
+      "minutes": 10,
+      "hint": "1d10 Slashing, Reach, Two-Handed",
+      "blurb": "A long single-edged blade, curved like a cleaver, socketed onto a seven-foot haft.",
+      "sell": {
+        "smith": 50,
+        "pawn": 35
+      },
+      "loadout": {
+        "weapon": "glaive",
+        "desc": "Glaive",
+        "damage": "1d10 slashing",
+        "damageType": "slashing",
+        "type": "reach",
+        "hands": "two_handed",
+        "prose": "glaive",
+        "heavy": true,
+        "martial": true
+      },
+      "sidearmDesc": "Slung Glaive",
+      "dossier": {
+        "line": "Curved blade on a seven-foot haft",
+        "badgeOn": "Equipped",
+        "badgeOff": "",
+        "equipText": "Wield the Glaive instead [1d10 Slashing, Reach, Two-Handed]."
+      }
+    },
+    {
+      "id": "halberd",
+      "kind": "weapon",
+      "name": "halberd",
+      "title": "Halberd",
+      "retail": 70,
+      "weight": 6,
+      "minutes": 10,
+      "hint": "1d10 Slashing, Reach, Two-Handed",
+      "blurb": "An axe blade with a hook at its back and a spike at its tip, riveted to a six-foot haft with long iron cheeks.",
+      "sell": {
+        "smith": 50,
+        "pawn": 35
+      },
+      "loadout": {
+        "weapon": "halberd",
+        "desc": "Halberd",
+        "damage": "1d10 slashing",
+        "damageType": "slashing",
+        "type": "reach",
+        "hands": "two_handed",
+        "prose": "halberd",
+        "heavy": true,
+        "martial": true
+      },
+      "sidearmDesc": "Slung Halberd",
+      "dossier": {
+        "line": "Axe blade, hook and spike on a long haft",
+        "badgeOn": "Equipped",
+        "badgeOff": "",
+        "equipText": "Wield the Halberd instead [1d10 Slashing, Reach, Two-Handed]."
+      }
+    },
+    {
+      "id": "heavy_crossbow",
+      "kind": "weapon",
+      "name": "heavy crossbow",
+      "title": "Heavy Crossbow",
+      "retail": 130,
+      "weight": 18,
+      "minutes": 10,
+      "hint": "1d10 Piercing, Ranged, Two-Handed",
+      "blurb": "A thick oak stock with a steel bow across its head and a crank windlass hooked to its butt to draw the string.",
+      "sell": {
+        "smith": 50,
+        "general": 50,
+        "pawn": 35
+      },
+      "loadout": {
+        "weapon": "heavy crossbow",
+        "desc": "Heavy Crossbow",
+        "damage": "1d10 piercing",
+        "damageType": "piercing",
+        "type": "ranged",
+        "hands": "two_handed",
+        "prose": "heavy crossbow",
+        "heavy": true,
+        "martial": true
+      },
+      "sidearmDesc": "Slung Heavy Crossbow",
+      "dossier": {
+        "line": "Oak stock, steel bow and a crank windlass",
+        "badgeOn": "Equipped",
+        "badgeOff": "",
+        "equipText": "Take up the Heavy Crossbow instead [1d10 Piercing, Ranged, Two-Handed]."
+      }
+    },
+    {
+      "id": "longsword_plus1",
+      "kind": "weapon",
+      "name": "longsword +1",
+      "title": "Longsword +1",
+      "retail": 900,
+      "weight": 3,
+      "minutes": 10,
+      "hint": "1d8 Slashing, Versatile (1d10), Magic +1",
+      "blurb": "A straight double-edged blade with a plain cross guard. The steel never takes a nick, and it rings a little longer than it should when it strikes.",
+      "sell": {
+        "smith": 50,
+        "pawn": 35
+      },
+      "loadout": {
+        "weapon": "longsword",
+        "desc": "Longsword +1",
+        "damage": "1d8 slashing",
+        "damageType": "slashing",
+        "type": "melee",
+        "hands": "one_handed",
+        "prose": "longsword",
+        "versatile": "1d10",
+        "martial": true,
+        "magic": 1
+      },
+      "sidearmDesc": "Sheathed Longsword +1",
+      "dossier": {
+        "line": "Straight blade that holds its edge past reason",
+        "badgeOn": "Equipped",
+        "badgeOff": "",
+        "equipText": "Wield the Longsword +1 instead [1d8 Slashing, Versatile (1d10), Magic +1]."
+      }
+    },
+    {
+      "id": "rapier_plus1",
+      "kind": "weapon",
+      "name": "rapier +1",
+      "title": "Rapier +1",
+      "retail": 900,
+      "weight": 2,
+      "minutes": 10,
+      "hint": "1d8 Piercing, Finesse, Magic +1",
+      "blurb": "A narrow needle-pointed blade in a swept guard of bent steel. It weighs less in the hand than it does on a scale, and the point finds the gap it is aimed at.",
+      "sell": {
+        "smith": 50,
+        "pawn": 35
+      },
+      "loadout": {
+        "weapon": "rapier",
+        "desc": "Rapier +1",
+        "damage": "1d8 piercing",
+        "damageType": "piercing",
+        "type": "finesse",
+        "hands": "one_handed",
+        "prose": "rapier",
+        "martial": true,
+        "magic": 1
+      },
+      "sidearmDesc": "Sheathed Rapier +1",
+      "dossier": {
+        "line": "Needle-pointed blade, lighter in hand than on a scale",
+        "badgeOn": "Equipped",
+        "badgeOff": "",
+        "equipText": "Wield the Rapier +1 instead [1d8 Piercing, Finesse, Magic +1]."
+      }
+    },
+    {
+      "id": "dagger_plus1",
+      "kind": "weapon",
+      "name": "dagger +1",
+      "title": "Dagger +1",
+      "retail": 900,
+      "weight": 1,
+      "minutes": 10,
+      "hint": "1d4 Piercing, Finesse, Thrown, Magic +1",
+      "blurb": "A plain double-edged dagger with a bone grip. Its edge stays keen without a stone, and a throw flies truer than the arm behind it.",
+      "sell": {
+        "smith": 50,
+        "pawn": 35
+      },
+      "loadout": {
+        "weapon": "dagger",
+        "desc": "Dagger +1",
+        "damage": "1d4 piercing",
+        "damageType": "piercing",
+        "type": "finesse",
+        "hands": "one_handed",
+        "prose": "dagger",
+        "light": true,
+        "thrown": true,
+        "magic": 1
+      },
+      "sidearmDesc": "Sheathed Dagger +1",
+      "dossier": {
+        "line": "Plain dagger whose edge needs no stone",
+        "badgeOn": "Equipped",
+        "badgeOff": "",
+        "equipText": "Wield the Dagger +1 instead [1d4 Piercing, Finesse, Thrown, Magic +1]."
+      }
+    },
+    {
+      "id": "mace_plus1",
+      "kind": "weapon",
+      "name": "mace +1",
+      "title": "Mace +1",
+      "retail": 900,
+      "weight": 4,
+      "minutes": 10,
+      "hint": "1d6 Bludgeoning, Magic +1",
+      "blurb": "A flanged iron head on a short haft, dark with age. Each flange is as sharp as the day it was filed, and a blow lands heavier than the swing.",
+      "sell": {
+        "smith": 50,
+        "pawn": 35
+      },
+      "loadout": {
+        "weapon": "mace",
+        "desc": "Mace +1",
+        "damage": "1d6 bludgeoning",
+        "damageType": "bludgeoning",
+        "type": "melee",
+        "hands": "one_handed",
+        "prose": "mace",
+        "magic": 1
+      },
+      "sidearmDesc": "Slung Mace +1",
+      "dossier": {
+        "line": "Flanged iron head that lands heavier than the swing",
+        "badgeOn": "Equipped",
+        "badgeOff": "",
+        "equipText": "Wield the Mace +1 instead [1d6 Bludgeoning, Magic +1]."
+      }
+    },
+    {
+      "id": "shortbow_plus1",
+      "kind": "weapon",
+      "name": "shortbow +1",
+      "title": "Shortbow +1",
+      "retail": 900,
+      "weight": 2,
+      "minutes": 10,
+      "hint": "1d6 Piercing, Ranged, Two-Handed, Magic +1",
+      "blurb": "A short recurved bow of dark horn and wood. The string never frays, and an arrow loosed from it holds its line through a crosswind.",
+      "sell": {
+        "smith": 50,
+        "pawn": 35
+      },
+      "loadout": {
+        "weapon": "shortbow",
+        "desc": "Shortbow +1",
+        "damage": "1d6 piercing",
+        "damageType": "piercing",
+        "type": "ranged",
+        "hands": "two_handed",
+        "prose": "shortbow",
+        "ammo": "arrow",
+        "magic": 1
+      },
+      "sidearmDesc": "Slung Shortbow +1",
+      "dossier": {
+        "line": "Recurved horn bow whose string never frays",
+        "badgeOn": "Equipped",
+        "badgeOff": "",
+        "equipText": "Wield the Shortbow +1 instead [1d6 Piercing, Ranged, Two-Handed, Magic +1]."
+      }
+    },
+    {
+      "id": "hide_armor",
+      "kind": "armor",
+      "name": "hide armor",
+      "title": "Hide Armor",
+      "retail": 30,
+      "weight": 12,
+      "minutes": 20,
+      "tier": "medium",
+      "hint": "Medium Armor: AC 12 + DEX, max +2",
+      "blurb": "A heavy coat of cured hides laced in overlapping layers, with the fur left on at the shoulders.",
+      "sell": {
+        "general": 50,
+        "pawn": 35
+      },
+      "loadout": {
+        "armor": "hide-armor",
+        "desc": "Hide Armor",
+        "type": "hide",
+        "prose": "hide armor",
+        "ac": 12,
+        "dexCap": 2
+      },
+      "dossier": {
+        "line": "Overlapping cured hides laced into a heavy coat",
+        "badgeOn": "Worn, Medium Armor",
+        "badgeOff": "Stowed",
+        "equipText": "Wear the Hide Armor instead [Medium Armor: AC 12 + DEX, max +2]."
+      }
+    },
+    {
+      "id": "studded_leather",
+      "kind": "armor",
+      "name": "studded leather",
+      "title": "Studded Leather",
+      "retail": 110,
+      "weight": 13,
+      "minutes": 20,
+      "tier": "light",
+      "hint": "Light Armor: AC 12 + DEX",
+      "blurb": "A close-fitted coat of boiled leather set with rows of iron rivets, cut to move with the body.",
+      "sell": {
+        "general": 50,
+        "pawn": 35
+      },
+      "loadout": {
+        "armor": "studded-leather",
+        "desc": "Studded Leather",
+        "type": "studded_leather",
+        "prose": "studded leather",
+        "ac": 12
+      },
+      "dossier": {
+        "line": "Fitted leather coat set with rows of iron rivets",
+        "badgeOn": "Worn, Light Armor",
+        "badgeOff": "Stowed",
+        "equipText": "Wear the Studded Leather instead [Light Armor: AC 12 + DEX]."
+      }
+    },
+    {
+      "id": "ring_mail",
+      "kind": "armor",
+      "name": "ring mail",
+      "title": "Ring Mail",
+      "retail": 140,
+      "weight": 40,
+      "minutes": 20,
+      "tier": "heavy",
+      "hint": "Heavy Armor: AC 14 (no DEX)",
+      "blurb": "A long leather coat with heavy iron rings sewn flat across it, one beside the next, from collar to knee.",
+      "sell": {
+        "smith": 50,
+        "pawn": 35
+      },
+      "loadout": {
+        "armor": "ring-mail",
+        "desc": "Ring Mail",
+        "type": "ring_mail",
+        "prose": "ring mail",
+        "ac": 14,
+        "dexCap": 0
+      },
+      "dossier": {
+        "line": "Leather coat sewn with heavy iron rings",
+        "badgeOn": "Worn, Heavy Armor",
+        "badgeOff": "Stowed",
+        "equipText": "Wear the Ring Mail instead [Heavy Armor: AC 14 (no DEX)]."
+      }
+    },
+    {
+      "id": "breastplate",
+      "kind": "armor",
+      "name": "breastplate",
+      "title": "Breastplate",
+      "retail": 400,
+      "weight": 20,
+      "minutes": 20,
+      "tier": "medium",
+      "hint": "Medium Armor: AC 14 + DEX, max +2",
+      "blurb": "A fitted steel plate for the chest and back, strapped at the sides, with a skirt of leather below the waist.",
+      "sell": {
+        "smith": 50,
+        "pawn": 35
+      },
+      "loadout": {
+        "armor": "breastplate",
+        "desc": "Breastplate",
+        "type": "breastplate",
+        "prose": "breastplate",
+        "ac": 14,
+        "dexCap": 2
+      },
+      "dossier": {
+        "line": "Fitted steel chest and back plates",
+        "badgeOn": "Worn, Medium Armor",
+        "badgeOff": "Stowed",
+        "equipText": "Wear the Breastplate instead [Medium Armor: AC 14 + DEX, max +2]."
+      }
+    },
+    {
       "id": "lesser_amulet_of_the_beast",
       "kind": "neck",
       "name": "lesser amulet of the beast",
@@ -6063,6 +6777,12 @@
         },
         {
           "id": "greatsword"
+        },
+        {
+          "id": "halberd"
+        },
+        {
+          "id": "heavy_crossbow"
         }
       ],
       "menu": false
@@ -6129,6 +6849,51 @@
         },
         {
           "id": "maul"
+        },
+        {
+          "id": "morningstar"
+        },
+        {
+          "id": "flail"
+        },
+        {
+          "id": "war_pick"
+        },
+        {
+          "id": "light_hammer"
+        },
+        {
+          "id": "pike"
+        },
+        {
+          "id": "glaive"
+        },
+        {
+          "id": "halberd"
+        },
+        {
+          "id": "heavy_crossbow"
+        },
+        {
+          "id": "longsword_plus1"
+        },
+        {
+          "id": "rapier_plus1"
+        },
+        {
+          "id": "dagger_plus1"
+        },
+        {
+          "id": "mace_plus1"
+        },
+        {
+          "id": "shortbow_plus1"
+        },
+        {
+          "id": "ring_mail"
+        },
+        {
+          "id": "breastplate"
         }
       ],
       "menu": false
@@ -6324,6 +7089,9 @@
         },
         {
           "id": "water_jug"
+        },
+        {
+          "id": "dart"
         }
       ],
       "menu": false
@@ -6383,6 +7151,9 @@
         },
         {
           "id": "water_jug"
+        },
+        {
+          "id": "dart"
         }
       ],
       "menu": false
@@ -6918,6 +7689,69 @@
         },
         {
           "id": "maul"
+        },
+        {
+          "id": "morningstar"
+        },
+        {
+          "id": "flail"
+        },
+        {
+          "id": "war_pick"
+        },
+        {
+          "id": "sickle"
+        },
+        {
+          "id": "light_hammer"
+        },
+        {
+          "id": "javelin"
+        },
+        {
+          "id": "greatclub"
+        },
+        {
+          "id": "light_crossbow"
+        },
+        {
+          "id": "pike"
+        },
+        {
+          "id": "glaive"
+        },
+        {
+          "id": "halberd"
+        },
+        {
+          "id": "heavy_crossbow"
+        },
+        {
+          "id": "longsword_plus1"
+        },
+        {
+          "id": "rapier_plus1"
+        },
+        {
+          "id": "dagger_plus1"
+        },
+        {
+          "id": "mace_plus1"
+        },
+        {
+          "id": "shortbow_plus1"
+        },
+        {
+          "id": "hide_armor"
+        },
+        {
+          "id": "studded_leather"
+        },
+        {
+          "id": "ring_mail"
+        },
+        {
+          "id": "breastplate"
         }
       ],
       "menu": false
@@ -7132,6 +7966,15 @@
         },
         {
           "id": "longbow"
+        },
+        {
+          "id": "javelin"
+        },
+        {
+          "id": "greatclub"
+        },
+        {
+          "id": "studded_leather"
         }
       ],
       "menu": false
@@ -7170,6 +8013,21 @@
         },
         {
           "id": "longbow"
+        },
+        {
+          "id": "javelin"
+        },
+        {
+          "id": "greatclub"
+        },
+        {
+          "id": "light_crossbow"
+        },
+        {
+          "id": "heavy_crossbow"
+        },
+        {
+          "id": "studded_leather"
         }
       ],
       "menu": false
@@ -7228,6 +8086,9 @@
         },
         {
           "id": "handaxe"
+        },
+        {
+          "id": "sickle"
         }
       ],
       "menu": false
@@ -7287,6 +8148,9 @@
         },
         {
           "id": "handaxe"
+        },
+        {
+          "id": "sickle"
         }
       ],
       "menu": false
@@ -7708,6 +8572,18 @@
         },
         {
           "id": "maul"
+        },
+        {
+          "id": "morningstar"
+        },
+        {
+          "id": "light_hammer"
+        },
+        {
+          "id": "pike"
+        },
+        {
+          "id": "ring_mail"
         }
       ]
     },
@@ -7774,6 +8650,51 @@
         },
         {
           "id": "maul"
+        },
+        {
+          "id": "morningstar"
+        },
+        {
+          "id": "flail"
+        },
+        {
+          "id": "war_pick"
+        },
+        {
+          "id": "light_hammer"
+        },
+        {
+          "id": "pike"
+        },
+        {
+          "id": "glaive"
+        },
+        {
+          "id": "halberd"
+        },
+        {
+          "id": "heavy_crossbow"
+        },
+        {
+          "id": "longsword_plus1"
+        },
+        {
+          "id": "rapier_plus1"
+        },
+        {
+          "id": "dagger_plus1"
+        },
+        {
+          "id": "mace_plus1"
+        },
+        {
+          "id": "shortbow_plus1"
+        },
+        {
+          "id": "ring_mail"
+        },
+        {
+          "id": "breastplate"
         }
       ]
     },
@@ -8145,7 +9066,11 @@
         { "id": "warhammer" },
         { "id": "timber_axe" },
         { "id": "stiletto" },
-        { "id": "iron_crowbar" }
+        { "id": "iron_crowbar" },
+        { "id": "flail" },
+        { "id": "war_pick" },
+        { "id": "glaive" },
+        { "id": "breastplate" }
       ]
     },
     {
@@ -8173,7 +9098,22 @@
         { "id": "timber_axe" },
         { "id": "stiletto" },
         { "id": "iron_crowbar" },
-        { "id": "scrap_steel" }
+        { "id": "scrap_steel" },
+        { "id": "morningstar" },
+        { "id": "flail" },
+        { "id": "war_pick" },
+        { "id": "light_hammer" },
+        { "id": "pike" },
+        { "id": "glaive" },
+        { "id": "halberd" },
+        { "id": "heavy_crossbow" },
+        { "id": "longsword_plus1" },
+        { "id": "rapier_plus1" },
+        { "id": "dagger_plus1" },
+        { "id": "mace_plus1" },
+        { "id": "shortbow_plus1" },
+        { "id": "ring_mail" },
+        { "id": "breastplate" }
       ]
     },
     {
@@ -8287,6 +9227,9 @@
         },
         {
           "id": "longbow"
+        },
+        {
+          "id": "light_crossbow"
         }
       ]
     },
@@ -8307,6 +9250,12 @@
         },
         {
           "id": "longbow"
+        },
+        {
+          "id": "light_crossbow"
+        },
+        {
+          "id": "heavy_crossbow"
         }
       ]
     },
@@ -8418,6 +9367,9 @@
         },
         {
           "id": "venison"
+        },
+        {
+          "id": "hide_armor"
         }
       ]
     },
@@ -8441,6 +9393,9 @@
         },
         {
           "id": "animal_fat"
+        },
+        {
+          "id": "hide_armor"
         }
       ]
     }

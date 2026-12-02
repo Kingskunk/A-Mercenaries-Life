@@ -342,12 +342,17 @@ function loadoutBlock(kind) {
   items.filter(function (it) { return it.kind === kind && it.loadout; }).forEach(function (it) {
     var o = it.loadout;
     if (kind === "armor") {
-      need(o, ["armor", "desc", "type", "prose"]);
+      need(o, ["armor", "desc", "type", "prose", "ac"]);
+      // ARMOR CLASS IS DATA (2026-12-02): base AC, the DEX cap (99 = none, 0 = heavy) and the proficiency tier come from the catalog, and recalculate_armor_class reads them.
+      var tier = (it.tier === "light" || it.tier === "medium" || it.tier === "heavy") ? it.tier : "none";
       L.push('*if (equipped_armor_id = ' + q(it.id) + ')');
       L.push('  *set armor ' + q(o.armor));
       L.push('  *set armor_desc ' + q(o.desc));
       L.push('  *set armor_type ' + q(o.type));
       L.push('  *set armor_prose ' + q(o.prose));
+      L.push('  *set armor_base_ac ' + Number(o.ac));
+      L.push('  *set armor_dex_cap ' + (o.dexCap === undefined ? 99 : Number(o.dexCap)));
+      L.push('  *set armor_tier ' + q(tier));
     } else if (kind === "weapon") {
       need(o, ["weapon", "desc", "damage", "damageType", "type", "hands", "prose"]);
       L.push('*if (equipped_weapon_id = ' + q(it.id) + ')');

@@ -2148,7 +2148,7 @@ Hollis & Daughters has the widest front, a bay of small glass panes under a boar
 *label mw_hollis_store
 [b]◈ HOLLIS & DAUGHTERS: GOODS[/b]
 *line_break
-Inside, the store is deeper than the bay window suggests. Shelves run to the rafters on both walls, packed with coiled rope, tin pots, tied canvas rolls, and rows of stoneware jars. The air smells of hemp, lamp oil, cold tin, and new wool.
+Inside, the store is deeper than the bay window suggests. Shelves run to the rafters on both walls, packed with coiled rope, tin pots, tied canvas rolls, a tray of feathered darts, and rows of stoneware jars. The air smells of hemp, lamp oil, cold tin, and new wool.
 
 *if (weather = "Rain")
   Rain drums on the roof over the shelves.
@@ -2263,6 +2263,7 @@ Hollis pulls the slate toward him and clears a space on the counter. "Put it dow
 *set shop_rows (shop_rows & "trail_rations~|")
 *set shop_rows (shop_rows & "grease_flask~|")
 *set shop_rows (shop_rows & "water_jug~|")
+*set shop_rows (shop_rows & "dart~|")
 *comment GEN:END hollis_panel_rows
 *return
 
@@ -2302,6 +2303,8 @@ Hollis pulls the slate toward him and clears a space on the counter. "Put it dow
   *gosub_scene equipment shop_cart_sell "grease_flask"
 *if (cart_sell_water_jug > 0)
   *gosub_scene equipment shop_cart_sell "water_jug"
+*if (cart_sell_dart > 0)
+  *gosub_scene equipment shop_cart_sell "dart"
 *set gear_shop "hollis"
 *if (cart_buy_hemp_rope > 0)
   *gosub_scene equipment shop_cart_buy "hemp_rope"
@@ -2335,6 +2338,8 @@ Hollis pulls the slate toward him and clears a space on the counter. "Put it dow
   *gosub_scene equipment shop_cart_buy "grease_flask"
 *if (cart_buy_water_jug > 0)
   *gosub_scene equipment shop_cart_buy "water_jug"
+*if (cart_buy_dart > 0)
+  *gosub_scene equipment shop_cart_buy "dart"
 *comment GEN:END hollis_cart_pass
 *return
 
@@ -3191,6 +3196,8 @@ Halda wipes her hands on her apron and clears a corner of the bench. "Put it dow
 *gosub_scene equipment shop_row_add "rapier"
 *gosub_scene equipment shop_row_add "scimitar"
 *gosub_scene equipment shop_row_add "greatsword"
+*gosub_scene equipment shop_row_add "halberd"
+*gosub_scene equipment shop_row_add "heavy_crossbow"
 *comment GEN:END halda_panel_rows
 *return
 
@@ -3234,6 +3241,36 @@ Halda wipes her hands on her apron and clears a corner of the bench. "Put it dow
   *gosub_scene equipment shop_cart_sell "greatsword"
 *if (cart_sell_maul > 0)
   *gosub_scene equipment shop_cart_sell "maul"
+*if (cart_sell_morningstar > 0)
+  *gosub_scene equipment shop_cart_sell "morningstar"
+*if (cart_sell_flail > 0)
+  *gosub_scene equipment shop_cart_sell "flail"
+*if (cart_sell_war_pick > 0)
+  *gosub_scene equipment shop_cart_sell "war_pick"
+*if (cart_sell_light_hammer > 0)
+  *gosub_scene equipment shop_cart_sell "light_hammer"
+*if (cart_sell_pike > 0)
+  *gosub_scene equipment shop_cart_sell "pike"
+*if (cart_sell_glaive > 0)
+  *gosub_scene equipment shop_cart_sell "glaive"
+*if (cart_sell_halberd > 0)
+  *gosub_scene equipment shop_cart_sell "halberd"
+*if (cart_sell_heavy_crossbow > 0)
+  *gosub_scene equipment shop_cart_sell "heavy_crossbow"
+*if (cart_sell_longsword_plus1 > 0)
+  *gosub_scene equipment shop_cart_sell "longsword_plus1"
+*if (cart_sell_rapier_plus1 > 0)
+  *gosub_scene equipment shop_cart_sell "rapier_plus1"
+*if (cart_sell_dagger_plus1 > 0)
+  *gosub_scene equipment shop_cart_sell "dagger_plus1"
+*if (cart_sell_mace_plus1 > 0)
+  *gosub_scene equipment shop_cart_sell "mace_plus1"
+*if (cart_sell_shortbow_plus1 > 0)
+  *gosub_scene equipment shop_cart_sell "shortbow_plus1"
+*if (cart_sell_ring_mail > 0)
+  *gosub_scene equipment shop_cart_sell "ring_mail"
+*if (cart_sell_breastplate > 0)
+  *gosub_scene equipment shop_cart_sell "breastplate"
 *set gear_shop "halda"
 *if (cart_buy_brigandine > 0)
   *gosub_scene equipment shop_cart_buy "brigandine"
@@ -3259,6 +3296,10 @@ Halda wipes her hands on her apron and clears a corner of the bench. "Put it dow
   *gosub_scene equipment shop_cart_buy "scimitar"
 *if (cart_buy_greatsword > 0)
   *gosub_scene equipment shop_cart_buy "greatsword"
+*if (cart_buy_halberd > 0)
+  *gosub_scene equipment shop_cart_buy "halberd"
+*if (cart_buy_heavy_crossbow > 0)
+  *gosub_scene equipment shop_cart_buy "heavy_crossbow"
 *comment GEN:END halda_cart_pass
 *return
 

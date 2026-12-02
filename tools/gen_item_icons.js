@@ -52,6 +52,24 @@ const MAP = {
   w_longbow: "Longbow_Unfaded_Icon.png",
   w_greatsword: "Greatsword_Unfaded_Icon.png",
   w_maul: "Maul_Unfaded_Icon.png",
+  w_morningstar: "Morningstar_Unfaded_Icon.png",
+  w_flail: "Flail_Unfaded_Icon.png",
+  w_warpick: "War_Pick_Unfaded_Icon.png",
+  w_sickle: "Sickle_Unfaded_Icon.png",
+  w_lighthammer: "Light_Hammer_Unfaded_Icon.png",
+  w_javelin: "Javelin_Unfaded_Icon.png",
+  w_greatclub: "Greatclub_Unfaded_Icon.png",
+  w_dart: "Dart_Unfaded_Icon.png",
+  w_lightxbow: "Light_Crossbow_Unfaded_Icon.png",
+  w_pike: "Pike_Unfaded_Icon.png",
+  w_glaive: "Glaive_Unfaded_Icon.png",
+  w_halberd: "Halberd_Unfaded_Icon.png",
+  w_heavyxbow: "Heavy_Crossbow_Unfaded_Icon.png",
+  w_longsword_p1: "Longsword_+1_Unfaded_Icon.png",
+  w_rapier_p1: "Rapier_PlusOne_Unfaded_Icon.png",
+  w_dagger_p1: "Dagger_PlusOne_Unfaded_Icon.png",
+  w_mace_p1: "Mace_PlusOne_Unfaded_Icon.png",
+  w_shortbow_p1: "Shortbow_PlusOne_Unfaded_Icon.png",
   w_generic: "../RPGIcons/weapon_icon.png",                     // STAND-IN: unarmed and anything unrecognised
 
   // ---- body armour and clothing worn as armour
@@ -63,8 +81,13 @@ const MAP = {
   a_robe: "../Generic/Plain_Robe_Generated_Source.png",    // a plain robe (the Dread Warlock's)
   a_leather: "Hide_Armour_Unfaded_Icon.png",
   a_chain: "Chain_Shirt_Unfaded_Icon.png",
-  a_brig: "Breastplate_Unfaded_Icon.png",                       // STAND-IN: studded gambeson / brigandine
+  a_brig: "../Generic/Riveted Padded Gambeson Armor-4.png",       // Studded Gambeson (brigandine)
+  a_hide: "../Generic/Rugged Fur Hide Armor Tunic-1.png",          // Hide Armor
+  a_studded: "../Generic/Studded Leather Ranger Armor-2.png",      // Studded Leather
+  a_breastplate: "../Generic/Weathered Steel Cuirass with Leather Tassets-3.png", // Breastplate
+  a_scalecoat: "../Generic/Scout Scale Coat.png",                  // Scaled Coat (kit, buff_coat)
   a_plate: "Half_Plate_Unfaded_Icon.png",
+  a_ringmail: "Ring_Mail_Unfaded_Icon.png",
   a_generic: "../RPGIcons/armor_icon.png",                      // STAND-IN
 
   // ---- the rest of the paper doll

@@ -201,6 +201,38 @@ window.MARKET_DEFS = {
      ]
     }
    },
+   "halberd": {
+    "base": 70,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "heavy_crossbow": {
+    "base": 130,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
    "scrap_steel": {
     "base": 10,
     "target": 45,
@@ -307,6 +339,227 @@ window.MARKET_DEFS = {
       {
        "good": "iron_bar",
        "share": 0.35
+      }
+     ]
+    }
+   },
+   "morningstar": {
+    "base": 40,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "flail": {
+    "base": 50,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "war_pick": {
+    "base": 30,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "light_hammer": {
+    "base": 15,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.467,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "pike": {
+    "base": 30,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "glaive": {
+    "base": 60,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "longsword_plus1": {
+    "base": 900,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "rapier_plus1": {
+    "base": 900,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "dagger_plus1": {
+    "base": 900,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "mace_plus1": {
+    "base": 900,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "shortbow_plus1": {
+    "base": 900,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "ring_mail": {
+    "base": 140,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.45
+      }
+     ]
+    }
+   },
+   "breastplate": {
+    "base": 400,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.45
       }
      ]
     }
@@ -692,6 +945,22 @@ window.MARKET_DEFS = {
     "stock0": 23,
     "buyPct": 0.4,
     "mult": 1
+   },
+   "dart": {
+    "base": 2,
+    "target": 24,
+    "stock0": 24,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
    }
   }
  },
@@ -1614,6 +1883,174 @@ window.MARKET_DEFS = {
     "buyPct": 0.34,
     "mult": 1,
     "sells": false
+   },
+   "morningstar": {
+    "base": 40,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false
+   },
+   "flail": {
+    "base": 50,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.34,
+    "mult": 1,
+    "sells": false
+   },
+   "war_pick": {
+    "base": 30,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.333,
+    "mult": 1,
+    "sells": false
+   },
+   "sickle": {
+    "base": 12,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.333,
+    "mult": 1,
+    "sells": false
+   },
+   "light_hammer": {
+    "base": 15,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.333,
+    "mult": 1,
+    "sells": false
+   },
+   "javelin": {
+    "base": 6,
+    "target": 15,
+    "stock0": 15,
+    "buyPct": 0.333,
+    "mult": 1,
+    "sells": false
+   },
+   "greatclub": {
+    "base": 4,
+    "target": 15,
+    "stock0": 15,
+    "buyPct": 0.25,
+    "mult": 1,
+    "sells": false
+   },
+   "light_crossbow": {
+    "base": 70,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.343,
+    "mult": 1,
+    "sells": false
+   },
+   "pike": {
+    "base": 30,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.333,
+    "mult": 1,
+    "sells": false
+   },
+   "glaive": {
+    "base": 60,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false
+   },
+   "halberd": {
+    "base": 70,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.343,
+    "mult": 1,
+    "sells": false
+   },
+   "heavy_crossbow": {
+    "base": 130,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.346,
+    "mult": 1,
+    "sells": false
+   },
+   "longsword_plus1": {
+    "base": 900,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false
+   },
+   "rapier_plus1": {
+    "base": 900,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false
+   },
+   "dagger_plus1": {
+    "base": 900,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false
+   },
+   "mace_plus1": {
+    "base": 900,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false
+   },
+   "shortbow_plus1": {
+    "base": 900,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false
+   },
+   "hide_armor": {
+    "base": 30,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.333,
+    "mult": 1,
+    "sells": false
+   },
+   "studded_leather": {
+    "base": 110,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.345,
+    "mult": 1,
+    "sells": false
+   },
+   "ring_mail": {
+    "base": 140,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false
+   },
+   "breastplate": {
+    "base": 400,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false
    }
   }
  },
@@ -1689,6 +2126,54 @@ window.MARKET_DEFS = {
      ]
     }
    },
+   "javelin": {
+    "base": 6,
+    "target": 10,
+    "stock0": 10,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "tm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "greatclub": {
+    "base": 4,
+    "target": 10,
+    "stock0": 10,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "tm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "studded_leather": {
+    "base": 110,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "tm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.45
+      }
+     ]
+    }
+   },
    "road_club": {
     "base": 5,
     "target": 10,
@@ -1729,6 +2214,40 @@ window.MARKET_DEFS = {
     "buyPct": 0.467,
     "mult": 1,
     "sells": false
+   },
+   "light_crossbow": {
+    "base": 70,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "tm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "heavy_crossbow": {
+    "base": 130,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "tm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
    }
   }
  },
@@ -1861,6 +2380,22 @@ window.MARKET_DEFS = {
     "target": 7,
     "stock0": 7,
     "buyPct": 0.467,
+    "mult": 1,
+    "world": {
+     "tile": "tm",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "sickle": {
+    "base": 12,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.5,
     "mult": 1,
     "world": {
      "tile": "tm",
@@ -2187,6 +2722,70 @@ window.MARKET_DEFS = {
      ]
     }
    },
+   "morningstar": {
+    "base": 40,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "light_hammer": {
+    "base": 15,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.467,
+    "mult": 1,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "pike": {
+    "base": 30,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "ring_mail": {
+    "base": 140,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.45
+      }
+     ]
+    }
+   },
    "brigandine": {
     "base": 90,
     "target": 4,
@@ -2331,6 +2930,193 @@ window.MARKET_DEFS = {
       {
        "good": "iron_bar",
        "share": 0.35
+      }
+     ]
+    }
+   },
+   "flail": {
+    "base": 50,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "war_pick": {
+    "base": 30,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "glaive": {
+    "base": 60,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "halberd": {
+    "base": 70,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "heavy_crossbow": {
+    "base": 130,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "longsword_plus1": {
+    "base": 900,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "rapier_plus1": {
+    "base": 900,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "dagger_plus1": {
+    "base": 900,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "mace_plus1": {
+    "base": 900,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "shortbow_plus1": {
+    "base": 900,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "breastplate": {
+    "base": 400,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.45
       }
      ]
     }
@@ -3018,6 +3804,70 @@ window.MARKET_DEFS = {
     "buyPct": 0.5,
     "mult": 1
    },
+   "flail": {
+    "base": 50,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "war_pick": {
+    "base": 30,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "glaive": {
+    "base": 60,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "breastplate": {
+    "base": 400,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.45
+      }
+     ]
+    }
+   },
    "plate_harness": {
     "base": 950,
     "target": 3,
@@ -3110,6 +3960,193 @@ window.MARKET_DEFS = {
     "buyPct": 0.5,
     "mult": 1,
     "sells": false
+   },
+   "morningstar": {
+    "base": 40,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "light_hammer": {
+    "base": 15,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.467,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "pike": {
+    "base": 30,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "halberd": {
+    "base": 70,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "heavy_crossbow": {
+    "base": 130,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "longsword_plus1": {
+    "base": 900,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "rapier_plus1": {
+    "base": 900,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "dagger_plus1": {
+    "base": 900,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "mace_plus1": {
+    "base": 900,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "shortbow_plus1": {
+    "base": 900,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "ring_mail": {
+    "base": 140,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.45
+      }
+     ]
+    }
    }
   }
  },
@@ -11595,6 +12632,13 @@ window.MARKET_DEFS = {
     "buyPct": 0.429,
     "mult": 1
    },
+   "hide_armor": {
+    "base": 30,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.5,
+    "mult": 1
+   },
    "raw_hide": {
     "base": 8,
     "target": 30,
@@ -11643,6 +12687,39 @@ window.MARKET_DEFS = {
     "stock0": 3,
     "buyPct": 0.5,
     "mult": 1,
+    "world": {
+     "tile": "es",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "light_crossbow": {
+    "base": 70,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "es",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "heavy_crossbow": {
+    "base": 130,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
     "world": {
      "tile": "es",
      "inputs": [
