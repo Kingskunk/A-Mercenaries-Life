@@ -218,6 +218,7 @@
         else if (s.pf_winter === "dear") out.push("When the hard winter came and the Lane ran short, you sold the farm's spare grain to the Timbermouth carters at double.");
         else if (s.pf_winter === "keep") out.push("When the hard winter came and the Lane ran short, you kept the farm's store for the farm.");
         if (truthy(s.pf_lover)) out.push("After the dancing at Harvest Home she walked you back down the Lane and asked, plainly, to come in: no promises, no 'us', the farm stays the farm. She still argues with you about the seed order.");
+        if (truthy(s.pf_lover) && Number(s.pf_mv_count) > 0) out.push("Some nights, when Linnet is asleep, she crosses the yard and knocks at your cottage door. She is always gone before the cock crows.");
         else if (truthy(s.pf_lover_declined)) out.push(Number(s.pf_hh_asked) >= 2 ? "She has asked you twice, at Harvest Home, to let her in for the night, and you said no both times. She has said she will not ask again." : "At Harvest Home she asked to come in for the night, and you said no. She took it with a laugh, and said she would ask once more.");
         return out;
       },
