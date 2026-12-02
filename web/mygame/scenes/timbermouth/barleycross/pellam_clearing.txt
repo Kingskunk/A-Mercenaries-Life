@@ -1,7 +1,7 @@
 *comment ====================================================================================
 *comment THE CLEARING (Pellam farm, Phase 6b, story beat 7, Merel's first trust gate; plan: Resources & Quest/quests/pellam_farm_phase6.md §6).
-*comment Merel asks the player to take her to where Aldis lies: the Trampled Clearing deep in the Longshade (longshade_forest.txt Room 12), where Aldis, Marr and Joss were
-*comment killed by a big cat. The player found them for The Overdue Peddler and may have buried them (lsf_dead_buried).
+*comment Merel asks the player to take her to where Aldis lies: the Trampled Clearing deep in the Longshade (longshade_forest.txt Room 12), where Aldis was
+*comment killed by a big cat. The player found him for The Overdue Peddler and may have buried him (lsf_dead_buried).
 *comment   THE ASK: pf_yard at Dusk, not in winter or severe weather, trust 3+, a full season (90 days) since the deal, past pf_clearing_wait_day; quoted, once. Yes and "not yet"
 *comment     both leave pf_clearing "asked", and the trip is offered on the yard menu each morning (not winter, not severe weather). No sets pf_clearing_wait_day a season on.
 *comment   THE TRIP (narrated, not a dungeon run): Barleycross to Timbermouth (6 miles), 6 miles overland into the Longshade, and on to the clearing; a camp; home the next day.
@@ -9,7 +9,8 @@
 *comment   THE FOREST BEAT: a boar rooting across the old trail at the day's end. Survival DC 13 (round it by the old trail) or Stealth DC 13 (past it quietly); a failure
 *comment     is the fight with the boar striking first. Going straight is the fight on even terms. The player cannot die (a scripted beat); losing (fled or rescued) turns them
 *comment     home. Turning back by choice is also offered. Turning back: pf_clearing "none", asked again a season on.
-*comment   THE CLEARING: buried, three mounds and Merel kneels; not buried, she asks for help and the two of you bury the three (3 hours with a shovel, 5 by hand; lsf_dead_buried).
+*comment   THE CLEARING: buried, one mound in the light and Merel kneels; not buried, she asks for help and the two of you bury him (1 hour with a shovel, 2 by hand; lsf_dead_buried).
+*comment     Either way she sows a handful of the farm's seed barley over the grave, which Room 12 then shows by the season (pf_clearing_done).
 *comment   THE CAMP: a night's sleep, Merel's packed food, and Merel talking about Aldis. Nothing romantic. Home the next afternoon: pf_clearing "done", pf_clearing_done, +2 trust.
 *comment Entered from pellam_farm.txt (pf_yard, pf_menu). Not in *scene_list: compile.js lists it.
 *comment ====================================================================================
@@ -187,11 +188,11 @@ It is dark by the time you come down the lane, and Linnet is asleep at the neigh
 [b]◈ THE TRAMPLED CLEARING[/b]
 *line_break
 *if (lsf_dead_buried)
-  The trail opens into a wide clearing where four trails meet. In the middle of the open ground lie three long, low mounds of earth, weighted with stones, with a snapped short bow across the last. The trunks around the clearing are raked with long scars as high as your head.
+  The trail opens into a wide clearing where four trails meet, open to the sky where an old oak came down and took its neighbours with it. Light falls straight in on a single long, low mound under the oldest standing trunk, weighted with stones, with a snapped short bow laid across it. The trunks around the clearing are raked with long scars as high as your head.
 
-  Merel stops at the edge of the trees. Then she walks out between the mounds, slowly, and stops at the middle one.
+  Merel stops at the edge of the trees. Then she walks out to the mound, slowly, and stands over it.
 
-  "I don't know which is him," she says. "It doesn't matter. He'd not have wanted to lie on his own." She kneels down between the three, with her hands flat on the earth, and starts to talk to him, too low for you to hear.
+  "You put him in the sun," she says. "He'd have liked that. He never could abide the shade." She kneels and unties a twist of cloth from her basket: seed barley, out of the farm's own sack. She scatters it over the earth a handful at a time, the way he sowed the field. Then she sits back on her heels with her hands flat on the mound and starts to talk to him, too low for you to hear.
   *choice
     # Stay close enough that she can see you.
       You sit down on a fallen trunk at the edge of the clearing, where she can see you if she looks up. She does, once, and goes back to talking.
@@ -208,17 +209,17 @@ It is dark by the time you come down the lane, and Linnet is asleep at the neigh
       *page_break Make camp…
       *goto cl_camp
 *else
-  The trail opens into a wide, trampled clearing where four trails meet. The flies find you before anything else does. The three of them lie where you left them, in the open ground among the packs and a snapped short bow, and the bark on the trunks around them is raked with long scars as high as your head.
+  The trail opens into a wide, trampled clearing where four trails meet, open to the sky where an old oak came down and took its neighbours with it. The flies find you before anything else does. He lies where you left him, in the open ground beside a snapped short bow, and the bark on the trunks around him is raked with long scars as high as your head.
 
-  Merel stops at the edge of the trees. She looks for a long time. Then she walks out to them, and kneels by the one in the brown coat, and puts her hand on his.
+  Merel stops at the edge of the trees. She looks for a long time. Then she walks out to him and kneels at his side. Her hand goes to the sleeve of his brown coat, and then to his hand.
 
-  "That's him," she says. Her voice has gone very quiet. "That's his coat. I mended that elbow." She looks up at you. "Help me bury them. All three. I'll not leave him like this a second night."
+  "That's him," she says. Her voice has gone very quiet. "That's his coat. I mended that elbow." She looks up at you. "Help me bury him. I'll not leave him lying out like this another night."
 
   *if (has_shovel)
     "I've a shovel," you say. "We'll do it properly."
   *else
     "We'll do it with our hands if we have to," you say.
-  *page_break Bury the dead…
+  *page_break Bury him…
   *goto cl_bury
 
 *label cl_bury
@@ -227,20 +228,20 @@ It is dark by the time you come down the lane, and Linnet is asleep at the neigh
   *set stat_bump_locked true
   *set locked_stat_bump_page_id page_id
 *if (has_shovel)
-  *set hours_to_pass 3
+  *set hours_to_pass 1
 *else
-  *set hours_to_pass 5
+  *set hours_to_pass 2
 *set minutes_to_pass 0
 *set time_advance_call_id "cl_bury"
 *gosub cl_time
 *if (has_shovel)
-  You dig under the oldest trunk, where the roots run thin, and Merel clears the stones out of the spoil with her bare hands and stacks them. It takes the better part of three hours to dig three graves.
+  You dig under the oldest standing trunk, where the light falls and the roots run thin, and Merel clears the stones out of the spoil with her bare hands and stacks them. It takes the better part of an hour to dig the grave.
 *else
-  You dig with a broken branch and your hands, and Merel digs beside you with the lid of her basket. The roots fight you all the way down. It is nearly dark before there are three graves deep enough.
+  You dig with a broken branch and your hands, and Merel digs beside you with the lid of her basket. The roots fight you all the way down, and it is two hours before the grave is deep enough.
 
-Merel wraps Aldis in her own shawl before you lay him in. She does it carefully, the way you would tuck a child in. You lay Marr and Joss beside him, and fill the graves in together, and weight them with stones against the animals.
+Merel wraps Aldis in her own shawl before you lay him in. She does it carefully, the way you would tuck a child in. You fill the grave in together, weight it with stones against the animals, and lay his bow across it.
 
-When it is done she stands over the middle mound with her hands hanging at her sides. "There," she says. "There, now."
+When it is done she unties a twist of cloth from her basket: seed barley, out of the farm's own sack. She scatters it over the grave a handful at a time, the way he sowed the field. Then she stands over it with her hands hanging at her sides. "There," she says. "There, now."
 *page_break Make camp…
 *goto cl_camp
 

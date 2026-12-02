@@ -2527,7 +2527,7 @@ You wade in to your ankles and fill the jugs from the clear water, one after ano
 *gosub_scene character_buffs recalculate_buff_stats
 *return
 
-*comment THE WRECKED CAMP (Room 10, the user's plan 2026-10-18, from their Abandoned Camp idea; the tents, the cat's signs and the pouch's contents are invented here). A camp torn apart by a big cat (the panther of Room 14), with a drag trail running north to the bodies in Room 12. Reading the ground
+*comment THE WRECKED CAMP (Room 10, the user's plan 2026-10-18, from their Abandoned Camp idea; the tent, the cat's signs and the pouch's contents are invented here). Aldis Pellam's camp: he came alone (2026-12-02, the user cut the two hired guards). A camp torn apart by a big cat (the panther of Room 14), with a drag trail running north to the bodies in Room 12. Reading the ground
 *comment (Survival DC 12, ten minutes) tells what struck it and sets lsf_camp_read; a miss is one try per refill (dg_lsf_camp_tried). Searching the wreckage (Investigation DC 12, twenty minutes) finds a pouch of coin ONCE EVER (lsf_camp_pouch, 6 Silver Marks under the currency lock; the user cut it from a gold crown and two silver, as too much to find so easily);
 *comment a miss is one try per refill (dg_lsf_search_tried). Nothing here is dated, so the room is as true on any day.
 *label lsf_n_r10
@@ -2541,9 +2541,9 @@ You wade in to your ankles and fill the jugs from the clear water, one after ano
 *set lsf_camp_servant_can dg_ss_can
 *set lsf_camp_servant_tag dg_ss_tag
 *if (dg_dark)
-  Your ${feet_prose} catch in torn cloth and then in a snapped pole. Your hand finds a cold firepit full of fine ash, split crates, and packs spilled open on the ground, with wooden presses and bundles of dry stems trodden among them, and the pole beside you is scored with four deep grooves. A sour smell of old blood hangs over everything.
+  Your ${feet_prose} catch in torn cloth and then in a snapped pole. Your hand finds a cold firepit full of fine ash and a frame pack spilled open on the ground, with wooden presses and bundles of dry stems trodden around it, and the pole beside you is scored with four deep grooves. A sour smell of old blood hangs over everything.
 *else
-  A trampled clearing holds the wreck of a camp. Two canvas tents hang in ribbons from their poles, and a third lies flat with one pole snapped in two. A firepit sits cold and full of grey ash, and crates and packs lie split open across the ground, their contents strewn and trodden into the dirt: wooden plant presses, drying frames still hung with wilted fern and pale root, a spilled basket of cuttings. Four long parallel grooves score the nearest tent pole at the height of your chest.
+  A trampled clearing holds the wreck of a camp. A single canvas tent hangs in ribbons from its poles, its ridge pole snapped in two. A firepit sits cold and full of grey ash, and a frame pack lies split open beside it, its contents strewn and trodden into the dirt: wooden plant presses, drying frames still hung with wilted fern and pale root, a spilled basket of cuttings. Four long parallel grooves score the nearest tent pole at the height of your chest.
 *if (lsf_camp_read)
 
   You know what struck this camp now: a big cat, and a drag trail runs north into the trees.
@@ -2580,7 +2580,7 @@ You circle the clearing slowly, bent low, and go over the ground a hand's width 
   *set advantage true
 *gosub_scene dice_engine roll_skill_check 12 "survival" "" "" "" "" ""
 *if (check_success)
-  The ground tells it plainly. The cloth is slashed clean through, and round pad prints as wide as your palm cross the soft earth beside the tents with no claw marks beside them. The four grooves in the pole are a single stroke of long claws. A big cat came through here and took its time. A spear-butt has dug a deep hole in the dirt beside the firepit, and the grass beyond it is spattered with blood that runs off in a different line from the rest. Someone stood here and struck back. A wide drag trail leaves the clearing to the north and runs into the trees.
+  The ground tells it plainly. The cloth is slashed clean through, and round pad prints as wide as your palm cross the soft earth beside the tent with no claw marks beside them. The four grooves in the pole are a single stroke of long claws. A big cat came through here and took its time. A broken arrow lies beside the firepit, and the grass beyond it is spattered with blood that runs off in a different line from the rest. Someone stood here and shot back. A wide drag trail leaves the clearing to the north and runs into the trees.
   *set lsf_camp_read true
 *else
   The ground is churned so badly that you can't pull one clear print from it. You straighten up with a sore back and a few torn scraps in your hand, and another day may show you more.
@@ -2623,7 +2623,7 @@ You start at the firepit and work outward, turning over every crate and shaking 
 *else
   You speak the call over the broken camp, and a faint outline gathers beside the firepit.
 *line_break
-It slips between the torn tents and lifts each scrap without disturbing the rest. At a slashed bedroll it pauses, reaches into the lining, and sets a leather pouch in your open hand. A green leaf is stitched on the flap in thread gone grey. Inside is a fistful of silver marks.
+It slips through the torn tent and lifts each scrap without disturbing the rest. At a slashed bedroll it pauses, reaches into the lining, and sets a leather pouch in your open hand. A green leaf is stitched on the flap in thread gone grey. Inside is a fistful of silver marks.
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
   *set currency_add_amount 60
   *gosub_scene economy currency_add
@@ -2813,8 +2813,10 @@ It reaches through the bees, lifts one outer slab of comb from the split trunk, 
 *gosub_scene dungeon dg_time
 *goto lsf_n_r11
 
-*comment THE TRAMPLED CLEARING (Room 12, the user's plan 2026-10-18: the bodies of the travellers from the camp, mauled and fed on by the panther, with bear marks on the trees; the details are invented here). The hub where the trails to Rooms 10, 11, 13 and 14 meet. Three readings, each kept once passed and one try per refill on a miss:
-*comment Survival DC 12 (how they ran and where the cat went: northeast, toward Room 14), Medicine DC 12 (how they died), Nature DC 12 (a bear has fed here and marked the trees, its marks running northwest, toward Room 13). Nothing here is dated, so the room is as true on any day. The player can also BURY the three (lsf_dead_buried, 2026-10-19, the user): three to five hours of digging, a shovel makes it quicker, once and for good; the room then shows three weighted mounds, the Medicine reading (it needs a body) is gone, and Merel Pellam is told if the job is reported after.
+*comment THE TRAMPLED CLEARING (Room 12, the user's plan 2026-10-18: Aldis Pellam's body, dragged from the camp, mauled and fed on by the panther, with bear marks on the trees; the details are invented here. One body since 2026-12-02,
+*comment when the user cut the two hired guards. An old oak has fallen and opened the clearing to the sky. Buried, the grave is a place to come back to: a line by the season, and after The Clearing (pf_clearing_done,
+*comment timbermouth/barleycross/pellam_clearing.txt) Merel's barley growing over it). The hub where the trails to Rooms 10, 11, 13 and 14 meet. Three readings, each kept once passed and one try per refill on a miss:
+*comment Survival DC 12 (how they ran and where the cat went: northeast, toward Room 14), Medicine DC 12 (how they died), Nature DC 12 (a bear has fed here and marked the trees, its marks running northwest, toward Room 13). Nothing here is dated, so the room is as true on any day. The player can also BURY him (lsf_dead_buried, 2026-10-19, the user): one to two hours of digging, a shovel makes it quicker, once and for good; the room then shows a weighted mound, the Medicine reading (it needs a body) is gone, and Merel Pellam is told if the job is reported after.
 *label lsf_n_r12
 
 [b]◈ THE TRAMPLED CLEARING[/b]
@@ -2822,21 +2824,23 @@ It reaches through the bees, lifts one outer slab of comb from the split trunk, 
 *gosub_scene dungeon dg_dark_check
 *if (lsf_dead_buried)
   *if (dg_dark)
-    The ground in the middle of the clearing is turned and soft under your ${feet_prose}, and your hands find three long, low mounds, weighted with stones. The smell that hung here is gone. Around you the trunks are scored with long grooves at the height of your head.
+    The ground in the middle of the clearing is soft under your ${feet_prose}, and your hands find a long, low mound weighted with stones@{(pf_clearing_done) , with stiff barley stems standing in the earth between them|}. The smell that hung here is gone, and the air smells of earth and leaf. Around you the trunks are scored with long grooves at the height of your head.
   *else
-    The drag trail ends in a wide clearing where four trails meet. Three long, low mounds of turned earth lie in the open ground, each weighted with stones against the animals, and the snapped short bow lies across the last. The bark on several of the trunks around the clearing is raked in long scars as high as your head.
+    The drag trail ends in a wide clearing where four trails meet, open to the sky where an old oak came down and took its neighbours with it. Light falls straight in on a single long, low mound under the oldest standing trunk, weighted with stones against the animals, with a snapped short bow laid across it.
+    *gosub lsf_r12_grave_season
+    The bark on several of the trunks around the clearing is raked in long scars as high as your head.
 *elseif (dg_dark)
-  The drone of flies reaches you before the smell does, sweet and thick and old. Your foot meets something soft that lies still, and your hand, reaching out, finds cloth stiff with dried blood. Around you the trunks are scored with long grooves at the height of your head.
+  The drone of flies reaches you before the smell does, sweet and thick and old. Your foot meets something soft that lies still, and your hand, reaching out, finds a coat stiff with dried blood. Around you the trunks are scored with long grooves at the height of your head.
 *else
-  The drag trail ends in a wide, trampled clearing where four trails meet. Three bodies lie in the open ground, torn and partly eaten, their clothes dark and stiff with blood, and the flies hang over them in a drone. Packs and a snapped short bow lie among them. The bark on several of the trunks around the clearing is raked in long scars as high as your head.
+  The drag trail ends in a wide, trampled clearing where four trails meet, open to the sky where an old oak came down and took its neighbours with it. A man lies in the open ground where the light falls, torn and partly eaten, his brown coat dark and stiff with blood, and the flies hang over him in a drone. A snapped short bow lies beside him. The bark on several of the trunks around the clearing is raked in long scars as high as your head.
 *if (lsf_body_surv)
 
-  Three trails of footprints scatter from the middle of the clearing, each ending @{(lsf_dead_buried) at a grave|in a body}, and the cat's one steady line leaves to the northeast.
+  A line of long-strided boot prints crosses the clearing with the cat's pads beside it, and ends @{(lsf_dead_buried) at the grave|at the body}. The cat's own steady line leaves to the northeast.
   *if (lsf_stranger_tracks)
     A fourth line of long-toed prints crosses the east edge and does not stop.
 *if (lsf_body_med)
 
-  They died fast, all by the same big cat.
+  He died fast, to a big cat, limping on a bound leg.
 *if (lsf_body_nat)
 
   A bear has fed here and marked these trees, and its marks run off to the northwest.
@@ -2847,17 +2851,17 @@ It reaches through the bees, lifts one outer slab of comb from the split trunk, 
     # Follow the footprints and the drag marks across the clearing. [~15 min]@{show_stat_hints  [Survival DC 12]|}
       *goto lsf_body_survival
   *if (((not(lsf_body_med)) and (not(dg_lsf_body_med_tried))) and (not(lsf_dead_buried)))
-    # Kneel beside the nearest body and look at the wounds. [~10 min]@{show_stat_hints  [Medicine DC 12]|}
+    # Kneel beside the body and look at the wounds. [~10 min]@{show_stat_hints  [Medicine DC 12]|}
       *goto lsf_body_medicine
   *if ((not(lsf_body_nat)) and (not(dg_lsf_body_nat_tried)))
     # Study the raked trunks and the ground at their feet. [~10 min]@{show_stat_hints  [Nature DC 12]|}
       *goto lsf_body_nature
   *if (not(lsf_dead_buried))
     *if (has_shovel)
-      # Bury the dead. [~3 hours]
+      # Bury the dead man. [~1 hour]
         *goto lsf_bury_dead
     *else
-      # Bury the dead. [~5 hours by hand]
+      # Bury the dead man. [~2 hours by hand]
         *goto lsf_bury_dead
   # Go northwest.
     *set dg_dest "lsf_j25"
@@ -2882,7 +2886,7 @@ It reaches through the bees, lifts one outer slab of comb from the split trunk, 
 You walk the edge of the clearing bent low and pick the tracks out one at a time.
 *gosub_scene dice_engine roll_skill_check 12 "survival" "" "" "" "" ""
 *if (check_success)
-  Three trails of footprints leave the middle of the clearing, each running a different way, and each ends @{(lsf_dead_buried) at a grave|in a body}. Round pad prints cross them and cross them again, patient, never hurrying. The cat took them one at a time. Its own line leaves the clearing to the northeast, deep and even. Along the east edge runs a fourth line, long-toed and bare of any boot, that belongs to neither the dead nor the cat. It crosses the clearing once and does not stop.
+  A line of boot prints comes into the clearing from the south, long-strided and uneven, the left foot dragging, and ends @{(lsf_dead_buried) at the grave|at the body}. Round pad prints walk beside it the whole way, patient, never hurrying. The cat walked him down. Its own line leaves the clearing to the northeast, deep and even. Along the east edge runs a fourth line, long-toed and bare of any boot, that belongs to neither the dead nor the cat. It crosses the clearing once and does not stop.
   *set lsf_body_surv true
   *set lsf_stranger_tracks true
 *else
@@ -2893,34 +2897,55 @@ You walk the edge of the clearing bent low and pick the tracks out one at a time
 *gosub_scene dungeon dg_time
 *goto lsf_n_r12
 
-*comment BURYING THE DEAD (the user, 2026-10-19): once and for good, no roll. Three to five hours (a shovel is quicker), through dg_time like the other long jobs here, so the hours cost hunger and rest as time does. It rewards nothing.
+*comment BURYING THE DEAD (the user, 2026-10-19): once and for good, no roll. One to two hours for the one grave (a shovel is quicker), through dg_time like the other long jobs here, so the hours cost hunger and rest as time does. It rewards nothing.
 *label lsf_bury_dead
 *if (has_shovel)
-  You choose a patch of ground under the oldest trunk, where the roots run thin, and drive your shovel in. The ground gives up its stones and roots one at a time, and it takes the better part of three hours to dig three graves.
+  You choose a patch of ground under the oldest standing trunk, where the light falls and the roots run thin, and drive your shovel in. The ground gives up its stones and roots one at a time, and it takes the better part of an hour to dig a grave deep enough.
 *else
-  You choose a patch of ground under the oldest trunk, where the roots run thin, and dig with a flat stone, a split branch and your hands. The ground gives up its stones and roots one at a time, and it takes the better part of five hours to dig three graves.
+  You choose a patch of ground under the oldest standing trunk, where the light falls and the roots run thin, and dig with a flat stone, a split branch and your hands. The ground gives up its stones and roots one at a time, and it takes the better part of two hours to dig a grave deep enough.
 *line_break
 *gosub_scene dungeon dg_dark_check
 *if (dg_dark)
-  You carry each of them across the clearing by touch, slowly, and lay them down with their heads to the same side. Your hands know the work before your mind lets itself.
+  You carry him across the clearing by touch, slowly, and lay him down. Your hands know the work before your mind lets itself.
 *else
-  You carry each of them across the clearing, one at a time, and lay them down with their heads to the same side. You pull what is left of their coats straight, and turn their faces from the sky.
+  You carry him across the clearing and lay him down. You pull what is left of his coat straight, and turn his face from the sky.
 *line_break
-You fill each grave and roll stones over it from the edge of the clearing until nothing could dig it open, and lay the snapped short bow across the last. By the end your arms shake and your hands are raw.
+You fill the grave and roll stones over it from the edge of the clearing until nothing could dig it open, and lay the snapped short bow across it. By the end your arms shake and your hands are raw.
 *set lsf_dead_buried true
 *gosub_scene dice_engine heroic_award "longshade_bury_dead"
-*set dg_mins 300
+*set dg_mins 120
 *if (has_shovel)
-  *set dg_mins 180
+  *set dg_mins 60
 *set dg_time_id "lsf_bury_dead"
 *gosub_scene dungeon dg_time
 *goto lsf_n_r12
+
+*comment The buried grave, by the season; after The Clearing, Merel's barley over it, sown from the Pellam farm's seed, following the farm's year.
+*label lsf_r12_grave_season
+*if (pf_clearing_done)
+  *if (current_season = "Spring")
+    Barley has come up over the grave in a soft green fuzz, and speedwell grows blue between the stones.
+  *elseif (current_season = "Summer")
+    Barley stands gold over the grave, heads bowed, and foxgloves stand tall along the clearing's edge with bees working them.
+  *elseif (current_season = "Autumn")
+    The barley over the grave has shed its grain and the birds have been at it, and oak leaves have drifted gold against the stones.
+  *else
+    Snow lies smooth over the grave, with barley stubble pricking up through it and the stones dark beneath.
+*elseif (current_season = "Spring")
+  Speedwell has come up blue between the stones.
+*elseif (current_season = "Summer")
+  Foxgloves stand tall along the clearing's edge, and bees work them.
+*elseif (current_season = "Autumn")
+  Oak leaves have drifted gold against the stones.
+*else
+  Snow lies smooth over the mound, with the stones dark through it.
+*return
 
 *label lsf_body_medicine
 You kneel beside the nearest body and make yourself look at it closely.
 *gosub_scene dice_engine roll_skill_check 12 "medicine" "" "" "" "" ""
 *if (check_success)
-  The wounds are few and clean: torn throats, and long rakes across the shoulders where a heavy paw pinned them down. They died fast, within an hour of each other, and the flesh has gone grey and stiff. One has a leg wound bound in a strip of cloth, older than the rest. That one was limping when the cat found them.
+  The wounds are few and clean: a torn throat, and long rakes across the shoulders where a heavy paw pinned him down. He died fast, and the flesh has gone grey and stiff. His left leg is bound in a strip of cloth over a wound older than the rest. He was limping when the cat caught up with him.
   *set lsf_body_med true
 *else
   You get as far as the torn throat and have to look away, and when you look back the flies have settled so thickly that you can read nothing more from the wounds. Another day may go easier.
@@ -2934,7 +2959,7 @@ You kneel beside the nearest body and make yourself look at it closely.
 You walk the edge of the clearing and study the raked trunks and the ground at their feet.
 *gosub_scene dice_engine roll_skill_check 12 "nature" "" "" "" "" ""
 *if (check_success)
-  Brown hair clings to the rough bark at the height of your chest, and the grooves are rounder and broader than any cat's. A bear reared up on its hind legs to rake these trees. Broad round prints with a claw mark at every toe come and go from the northwest, and the scraps around the bodies have been torn by a second mouth, bigger and blunter than the cat's. The bear has fed here, and it has marked these trees as its own.
+  Brown hair clings to the rough bark at the height of your chest, and the grooves are rounder and broader than any cat's. A bear reared up on its hind legs to rake these trees. Broad round prints with a claw mark at every toe come and go from the northwest, and the scraps around the body have been torn by a second mouth, bigger and blunter than the cat's. The bear has fed here, and it has marked these trees as its own.
   *set lsf_body_nat true
 *else
   The scars on the trunks are old and new together, and the ground around them is a churn of prints. You can't tell the cat's marks from anything else's, and another day may show you more.

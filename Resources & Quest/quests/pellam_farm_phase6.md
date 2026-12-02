@@ -115,8 +115,8 @@ Merel asks the player to take her to where Aldis lies. This is the turn in her t
   - **Go straight** (no roll): a fight with a beast on the way (the Longshade's wild beasts table), with the player able to keep Merel out of it. Fights are a consequence (QUEST_DESIGN_RULES).
   - A failure on the first two turns into the fight, at a disadvantage.
 - **The clearing:**
-  - **If the player buried the three** (`lsf_dead_buried`): three mounds. Merel kneels at Aldis's and talks to him for a while; the player can stay near or give her room.
-  - **If not:** what is left of them. Merel asks the player to help her bury him. Three to five hours (a shovel quicker); it sets `lsf_dead_buried`, so the forest room changes too.
+  - **If the player buried him** (`lsf_dead_buried`): one mound. Merel kneels at it and talks to him for a while; the player can stay near or give her room.
+  - **If not:** what is left of him. Merel asks the player to help her bury him. One to two hours (a shovel quicker); it sets `lsf_dead_buried`, so the forest room changes too.
 - **The night:** at the camp on the way back, Merel talks: Aldis, the farm, being angry with him for going. Nothing romantic. The player's lines have voice (NARRATIVE_GUIDELINES).
 - **Ending:** `pf_clearing_done`, +2 trust. Merel's report lines get one change of tone afterwards.
 - **If the player turns back** (the beast fight lost, or the player chooses to): they come home; Merel is not angry; she asks again next season.
@@ -126,7 +126,8 @@ Merel asks the player to take her to where Aldis lies. This is the turn in her t
 - **The ask** fires at Dusk in the yard (trust 3+, 90 days after `pf_deal_day`, not winter, not severe weather, past `pf_clearing_wait_day`). "Yes" and "not yet" both set `pf_clearing` `"asked"`, and "Set out with Merel for the clearing where Aldis lies" is on the yard menu each Morning (not winter, not severe weather); a quest-log entry shows while it waits. "No" waits a season.
 - **Measured trip:** Barleycross to Timbermouth 6 miles, 6 more overland into the Longshade, 2 hours on to the clearing: about 8 hours in, a night's camp (`resolve_sleep`, unshared, not home; Merel's basket is a free meal at supper and breakfast), 8 hours home. Home the next afternoon.
 - **The forest beat** is a wild boar (the Longshade table's stats) rooting across the trail: round it by the old blazes (Survival 13), past it under the bank (Stealth 13), straight at it (the fight, Merel set behind a tree), or turn back. A failed roll is the fight with the boar striking first. The player cannot die here; fleeing or being rescued turns them home. The spec's "advantage on the night watch" was dropped: there is no night-watch fight.
-- **The clearing:** buried, Merel kneels between the three mounds ("I don't know which is him"), and the player stays near or goes off. Not buried, she finds his coat and the two of you bury all three (3 hours with a shovel, 5 by hand; sets `lsf_dead_buried`, so the forest room shows the mounds).
+- **The clearing:** buried, Merel kneels at the one mound in the light ("You put him in the sun"), and the player stays near or goes off. Not buried, she knows his coat and the two of you bury him (1 hour with a shovel, 2 by hand; sets `lsf_dead_buried`). Either way she sows a handful of the farm's seed barley over the grave.
+- **Changed 2026-12-02 (the user):** the two hired guards (Marr and Joss) were cut everywhere; Aldis went in alone. Room 12 of the Longshade opened to the sky (a fallen oak), and the buried grave gets a line by the season, with Merel's barley over it after this quest (`lsf_r12_grave_season`).
 - **Ending:** `pf_clearing` `"done"`, `pf_clearing_done`, +2 trust. Merel's report opener changes (she comes down the yard to meet you), and her lorebook entry gains a line.
 - Play scripts `tools/play_scripts/story/timbermouth/cl_*.json` (the ask three ways, four closed-ask cases, the trip by each route, buried and not, a fight won and lost, turning back, no trip in the afternoon, the report's new tone); a Dev Hub start (a summer dusk, trust 3).
 

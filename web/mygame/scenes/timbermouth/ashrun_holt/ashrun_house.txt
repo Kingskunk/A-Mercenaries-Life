@@ -111,9 +111,9 @@ The Ashrun House is a broad, two-storey log building with a deep porch facing th
       "Two copper for a day and a night," the innkeeper says. "Dry bed, wool blanket, door that bars."
 
       *goto ah_inn_menu
-  *comment THE OVERDUE PEDDLER (barleycross/overdue_peddler.txt): while the job is taken, the woman at the counter is a lead (people saw him go in with two guards). Spoken once; advantage on searching the Wrecked Camp.
+  *comment THE OVERDUE PEDDLER (barleycross/overdue_peddler.txt): while the job is taken, the woman at the counter is a lead (people saw him go in alone). Spoken once; advantage on searching the Wrecked Camp.
   *if ((peddler_stage = "active") and (not(peddler_lead_inn)))
-    # Ask the woman at the counter about a plant gatherer and two guards. [~10 min]
+    # Ask the woman at the counter about a plant gatherer who went into the forest. [~10 min]
       *goto ah_inn_peddler
   # Step out to look at the stable rails.
     *goto ah_inn_stables
@@ -298,9 +298,9 @@ You pour cold water into the basin and wash away road grit, fir pitch and woodsm
 *set minutes_to_pass 10
 *set time_advance_call_id "ah_inn_peddler_1"
 *gosub_scene calendar advance_time
-"A man went into the forest from here, a plant gatherer," you say to the square-shouldered woman at the counter. "He had two hired guards with him. Did you see them?"
+"A man went into the forest from here, a plant gatherer," you say to the square-shouldered woman at the counter. "Did you see him?"
 
-She sets down the pot she was scrubbing. "Aldis Pellam. I fed him the night before, and he had a pack on his back built like a ladder, all frames and straps. The guards were a woman with a spear and a lad with a short bow." She wipes her hands. "They went up the forest track at first light, toward the middle. Half the Holt watched them go. Nobody watched them come back."
+She sets down the pot she was scrubbing. "Aldis Pellam. I fed him the night before, and he had a pack on his back built like a ladder, all frames and straps, and a short bow slung across the top of it." She wipes her hands. "He went up the forest track alone at first light, toward the middle. Half the Holt watched him go. Nobody watched him come back."
 *set peddler_lead_inn true
 
 *goto ah_inn_menu

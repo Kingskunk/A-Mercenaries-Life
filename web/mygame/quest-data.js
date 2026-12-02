@@ -229,13 +229,13 @@
       goal: function (s) { return truthy(s.dg_seen_lsf_r12) ? "Tell Merel Pellam what became of her husband." : "Learn what became of Aldis Pellam in the Longshade, and tell his wife."; },
       clues: function (s) {
         var c = [];
-        if (truthy(s.peddler_met_wife)) c.push("Aldis farmed at the end of the Lane and gathered plants in the Longshade to sell in Port Valen. He went in with two hired guards.");
+        if (truthy(s.peddler_met_wife)) c.push("Aldis farmed at the end of the Lane and gathered plants in the Longshade to sell in Port Valen. He went in alone.");
         if (truthy(s.peddler_lead_inn)) c.push("The woman at the Ashrun House saw him go into the forest at first light.");
         if (truthy(s.peddler_lead_odile)) c.push("Odile and Bram heard something scream near the middle of the forest.");
         if (truthy(s.lsf_camp_read)) c.push("A big cat wrecked a camp in the forest, and someone there fought back.");
         if (truthy(s.has_pellam_pouch)) c.push("You hold a leaf-stitched pouch from the camp.");
-        if (truthy(s.dg_seen_lsf_r12)) c.push("You found the three of them in a clearing.");
-        if (truthy(s.lsf_dead_buried)) c.push("You buried them there, under stones.");
+        if (truthy(s.dg_seen_lsf_r12)) c.push("You found him in a clearing.");
+        if (truthy(s.lsf_dead_buried)) c.push("You buried him there, under stones.");
         return c;
       },
       active: function (s) { return s.peddler_stage === "active"; }
