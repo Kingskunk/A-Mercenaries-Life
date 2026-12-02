@@ -3061,6 +3061,16 @@ You glance around the benches, and ${corve_generic_desc} catches your eye, setti
   *set currency_txn_locked true
   *set locked_currency_txn_page_id page_id
 
+*comment Trust counters for Sable and Brinna (rp-data.js npcKnowledge): one visit a week at most, so a refresh or a second
+*comment visit that week adds nothing. The private backstory layer opens at 4.
+*temp corve_week ((((campaign_day - 1) - ((campaign_day - 1) modulo 7)) / 7) + 1)
+*if ((corve_approach_name = "Sable") and (not(sable_visit_week = corve_week)))
+  *set sable_visit_week corve_week
+  *set sable_visits + 1
+*if ((corve_approach_name = "Brinna") and (not(brinna_visit_week = corve_week)))
+  *set brinna_visit_week corve_week
+  *set brinna_visits + 1
+
 *if (corve_stay_overnight)
   You leave two silver marks on the side tray, and ${corve_approach_name} leads you away from the parlor tables toward the narrow timber staircase behind the tapestry.
 *else

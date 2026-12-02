@@ -1906,7 +1906,6 @@
       '<div class="rp-actions-left">' +
       '<button type="button" class="rp-btn rp-btn-primary" data-act="send">Send / Continue</button>' +
       '<button type="button" class="rp-btn rp-btn-advise" data-act="advise" title="Ask the AI to advise context-aware choices for this moment (replaces static chips)">\u2726 Advise</button>' +
-      '<button type="button" class="rp-btn rp-btn-escalate" data-act="escalate-manual" hidden title="Transition this conversation into the intimate scene (or type /intimate)"></button>' +
       '<button type="button" class="rp-btn rp-btn-reply" data-act="reply" title="Ask for a reply to what you have posted"' + (settings.autoReply ? ' hidden' : '') + '>Get reply</button>' +
       '</div>' +
       '<div class="rp-actions-right">' +
@@ -1924,7 +1923,6 @@
     var subEl = box.querySelector(".rp-sub");
     var lockedBoonEl = box.querySelector(".rp-locked-boon");
     var escalateBarEl = box.querySelector(".rp-escalate-bar");
-    var escalateManualBtn = box.querySelector('[data-act="escalate-manual"]');
     var inputEl = box.querySelector(".rp-input");
     var statusEl = box.querySelector(".rp-status");
     var sendBtn = box.querySelector('[data-act="send"]');
@@ -1994,15 +1992,7 @@
       var st = statsNow();
       var escInfo = session.phase === "base" ? resolveEscalation(baseCfg, st) : null;
       var canEsc = !!(escInfo && escInfo.allowed && !session.evalResult && !session.lockedEvalResult && !session.memReview);
-      if (escalateManualBtn) {
-        if (canEsc) {
-          escalateManualBtn.textContent = "\u2726 " + (escInfo.spec.buttonLabel || "Move to bed");
-          escalateManualBtn.hidden = false;
-          escalateManualBtn.disabled = !!session.busy;
-        } else {
-          escalateManualBtn.hidden = true;
-        }
-      }
+      // No manual "move to bed" button: only the AI's own readiness signal (pendingEscalate) offers the intimate scene.
       if (escalateBarEl) {
         if (canEsc && session.pendingEscalate) {
           var promptTitle = evalField(escInfo.spec.promptTitle, st) || "She is ready to take this further";
@@ -3426,7 +3416,7 @@
           runPostSceneEvaluation(document.querySelector("#main button.next"));
           return;
         }
-        if (act === "confirm-escalate" || act === "escalate-manual") {
+        if (act === "confirm-escalate") {
           if (session.busy || session.phase !== "base") return;
           performEscalation(false);
           return;

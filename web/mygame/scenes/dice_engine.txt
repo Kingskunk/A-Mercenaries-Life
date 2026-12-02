@@ -666,6 +666,14 @@
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *label heroic_award
 *params ha_id
+*temp ha_footer false
+*goto heroic_award_record
+
+*comment Use after another reward banner to put the Inspiration award on the next line.
+*label heroic_award_footer
+*params ha_id
+*temp ha_footer true
+*label heroic_award_record
 *set heroic_award_id ha_id
 *if (not(heroic_award_locked)) or (not(locked_heroic_award_page_id = page_id))
   *script stats.heroic_award_result = ((" " + String(stats.heroic_awarded) + " ").indexOf(" " + String(stats.heroic_award_id) + " ") >= 0) ? "repeat" : "new"; if (stats.heroic_award_result === "new") stats.heroic_awarded = (String(stats.heroic_awarded) + " " + String(stats.heroic_award_id)).trim();
@@ -678,8 +686,11 @@
   *set heroic_award_locked true
   *set locked_heroic_award_page_id page_id
 *if (heroic_award_result = "gain")
+  *if (ha_footer)
+    *line_break
   [b][🌟 Heroic Inspiration +1 | ${heroic_inspiration} / ${heroic_inspiration_max}][/b]
-  *line_break
+  *if (not(ha_footer))
+    *line_break
 *if (heroic_award_result = "full")
   *line_break
   [b][🌟 Heroic Inspiration | already full, ${heroic_inspiration} / ${heroic_inspiration_max}][/b]

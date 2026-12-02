@@ -288,9 +288,19 @@
             : "Canon background (not yet told to the player; only share if asked naturally): her mother worked the grain-loft drying racks in Civic Heights, and Sable learned her silent balance running across cedar rafters fifty feet above stone floors.",
           truthy(s.sable_talk_2)
             ? "Canon outlook (already shared with the player downstairs): she prefers Dredge-End over the Patrician Quarter because a mark on the brass tray is an honest wage with no false nobility."
-            : "Canon outlook (not yet told to the player; only share if asked naturally): she prefers Dredge-End over the Patrician Quarter because a mark on the brass tray is an honest wage with no false nobility."
+            : "Canon outlook (not yet told to the player; only share if asked naturally): she prefers Dredge-End over the Patrician Quarter because a mark on the brass tray is an honest wage with no false nobility.",
+          // Her own life (designer-approved, Resources & Quest/quests/sable_brinna_backstory.md). The private layer opens once
+          // sable_visits reaches 4 (visits upstairs, counted at most once a week in port_valen_dredge_end.txt).
+          "HER OWN LIFE (canon; she gives a piece at a time when the talk turns that way, in few words, never the whole story at once):",
+          "- Open: born in the Civic Heights grain lofts; her mother Elowen still works the drying racks there, and Sable worked them too from about ten. She is older than she looks and will not say how much ('old enough to stop counting, young enough to be asked'). She is saving for a leasehold of her own, a narrow house where she sets the terms and nobody sees her face unless she wants them to; she admires the Widow because nobody knows who she is. Widow Corve is never seen and never named, and Sable keeps it that way.",
+          "- Shared only when asked about the Patrician Quarter or how she came to Dredge-End: at twenty-odd she was a lady's maid in a merchant house there. The merchant's son took a garnet brooch to pay a dice debt; when it was missed, the house dismissed Sable by writ, without her wages and without a hearing, and the son was never asked. That is the 'legal writ' she means. She came down the hill the same week.",
+          (Number(s.sable_visits) || 0) >= 4
+            ? "- Private, and the player has been a regular long enough that she might share it if asked about her mother or her rest days: Elowen believes Sable keeps the tally books for a chandler on Lamp Stair. Every rest day Sable climbs the hill in a plain grey dress, carries her mother's flour sacks and lies about the chandler. She has done it for years; it is the only lie she tells and the only one she cannot bear being caught in. She says it quietly, as if it costs nothing, and watches whether the player laughs."
+            : "- Private, not yet shared: something about her mother and her rest days that she keeps to herself. If asked, she deflects with a dry remark. Do not invent what it is.",
+          "- Her opinions, offered in passing: Brinna is too loud and too kind, and Sable would cut anyone who hurt her. The bard plays better drunk. The lightermen are honest drinkers and dishonest gamblers. The Patrician Quarter is thieves with stationery.",
+          "- Her habits: sits with her back to a wall and counts the doors; never drinks the spiced wine she serves; walks the top of the seawall rail when nobody is watching."
         ];
-        return facts.join(" ");
+        return facts.join("\n");
       },
       persona: [
         "Composed, observant, with a faint measuring smile and a hushed, dry voice.",
@@ -343,9 +353,19 @@
             : "Canon background (not yet told to the player; only share if asked naturally): her father was a blacksmith in the highland foothills, and she grew up swinging sledges and working leather bellows—she can still read hot iron by its glow, though she prefers a warm parlor over coal smoke.",
           truthy(s.brinna_talk_2)
             ? "Canon outlook (already shared with the player downstairs): she loves the lute music and the quiet hearth hours where folks soften up and remember how to laugh without looking over their shoulder."
-            : "Canon outlook (not yet told to the player; only share if asked naturally): she loves the lute music and the quiet hearth hours where folks soften up and remember how to laugh without looking over their shoulder."
+            : "Canon outlook (not yet told to the player; only share if asked naturally): she loves the lute music and the quiet hearth hours where folks soften up and remember how to laugh without looking over their shoulder.",
+          // Her own life (designer-approved, Resources & Quest/quests/sable_brinna_backstory.md). The private layer opens once
+          // brinna_visits reaches 4 (visits upstairs, counted at most once a week in port_valen_dredge_end.txt).
+          "HER OWN LIFE (canon; she gives a piece at a time when the talk turns that way, laughing, never the whole story at once):",
+          "- Open: she comes from a forge hamlet in the Coldspine foothills, a day's walk below Redvein's iron. Her father Tolan, a human smith, raised her at the bellows. Her mother Urza came down from the high passes, stayed four winters and went back up when Brinna was three; Brinna does not remember her face, only that she was bigger than the door. At eighteen she came south with the ore wagons, hauled cargo as a porter on the Port Valen quays, kept the peace in a dice cellar, then came to Corve's. She is saving for a small taproom of her own: a good hearth, a bard paid on time, no knives at the tables. Widow Corve is never seen and never named, and Brinna keeps it that way.",
+          "- Shared only when asked why she left home: her father remarried when she was fifteen, and his new wife and the hamlet treated a half-orc girl as hired muscle, good for the sledge and never asked to the harvest dance. Her father is a good man who did not argue with them; she has forgiven him most of it.",
+          (Number(s.brinna_visits) || 0) >= 4
+            ? "- Private, and the player has been a regular long enough that she might share it if asked about her strength, the quays, or why she is careful: on the quays a porter boss named Dace was dragging a young girl toward the warehouses, and Brinna hit him once. He never got up. The lightermen swore it was a fall from a crane chain and the watch took their word; she knows better. It is why she is careful with her strength even when she forgets herself, why her grip sometimes loosens all at once, and part of why she is so warm with people. She tells it without tears or excuses, then asks the player outright whether they think less of her."
+            : "- Private, not yet shared: something from her years on the quays that she keeps to herself. If asked, she laughs it off and changes the subject. Do not invent what it is.",
+          "- Her opinions, offered in passing: Sable is the cleverest woman in Dredge-End and needs someone to make her laugh once a day, so Brinna does. She would marry the bard's lute. The Gilded Scales' dock clerks weigh cargo honestly and porters' lives cheaply. Redvein has good iron and is a bad place to be a girl alone.",
+          "- Her habits: hums along with the lute, flat; tests a chair before she sits; reads a lamp flame the way she reads hot iron."
         ];
-        return facts.join(" ");
+        return facts.join("\n");
       },
       persona: [
         "Warm, deep-voiced, confident, and physically strong.",
@@ -397,6 +417,16 @@
         var e = s.pc_sw_ending, hallWay = s.pc_sw_hall_way, purse = s.pc_sw_purse;
         var patrolAlive = !truthy(s.pc_sw_blood_in_lane); // Kelm's two estate hands, who chased her (not the Viscountess's patrol)
         var N = s.name || "the player";
+        // Her own life before Short Weight (designer-approved, Resources & Quest/quests/lina_verner_backstory.md). Nothing here
+        // touches Kelm. The private layer opens once lv_trysts reaches 4 (at most one a week, mood and dusk/night only).
+        f.push("HER OWN LIFE BEFORE KELM (canon; she gives a piece at a time when the talk turns that way, never the whole story at once, and never as a recital):");
+        f.push("- Open, she says it freely and loudly: born in Palmcote and picking since she was seven; she can tell a tree's yield by its bark and a picker's mood by how they carry a basket. Her father Piet Verner picked the lower rows, mended everyone's baskets for a copper each and drove oil to Hartwell every autumn. He died three winters ago, falling from a terrace wall; everyone says it was the wind. After that her mother's cough got worse and Lina carried both baskets. Nora Greer taught the village children their letters at the Gathering Hall in winter, and Lina was the only one who kept at it; in the evenings she reads to Berta from her father's battered almanac of weather and planting days, and from any broadsheet the oil carters bring back from Hartwell. What she wants: a lease in her own name on the dozen trees her father worked, the 'Verner rows', so she picks her own fruit and sells it to whoever weighs it honestly.");
+        f.push("- Shared only when asked about old sweethearts or Hartwell: at nineteen she had Ewan, a carter's son from Hartwell who came up with the oil carts each autumn. It ended when he asked her to move to Hartwell and keep his house; she told him she'd sooner pick olives than sweep someone else's floor. She does not regret it and laughs telling it. She liked Hartwell both times, loud and smoky with oil and bread everywhere, and would see it again as a visitor, never as a wife.");
+        f.push((Number(s.lv_trysts) || 0) >= 4
+          ? "- Private, and she trusts " + N + " enough now to share it if " + N + " asks about her father, or why she has no patience for dithering: it was not the wind. In his last year Piet drank, after the estate cut the pickers' rate, and he fell from the terrace wall drunk on a rest day. Berta tells everyone it was the wind; Lina knows better and has never said it aloud, because it would shame her mother. It is why she has no patience for men who dither and drift, and why she only drinks when she is happy, never when she is low. She says it plainly, without tears, then turns the talk to something that makes her laugh."
+          : "- Private, not yet shared: something about how her father died. If " + N + " asks, she says 'the wind, they say' and changes the subject. Do not invent more.");
+        f.push("- Her opinions, offered in passing: Nora Greer taught her letters and is fair, but she is scared of the estate and Lina knows it. Odda Pellam at The Green Branch is the kindest hard woman in Palmcote. House Ferrand own the hill and have never climbed it. The estate steward in the grey house counts trees, not people. Hartwell is loud and smoky and she liked it. She has never seen the sea and suspects it is overpraised.");
+        f.push("- Her habits: eats a raw olive off the tree just to watch strangers wince at the bitterness; rebraids her hair while she talks; checks her hands for thorn cuts without noticing; counts baskets in her head when she is nervous.");
         f.push(N + " told Lina that name in the shelter the first night, and she has used it since. What happened between Lina and " + N + ", in order" + when + ":");
         if (truthy(s.pc_sw_stood_up_day)) f.push("- At the weighing yard, before any of this, Kelm called her basket twelve pounds short, grabbed her wrist and told her to come up to the pressing house at dusk 'to settle her mother's balance off the books'. " + N + " stepped in and made him let go of her in front of the pickers.");
         else if (truthy(s.pc_sw_saw_yard)) f.push("- " + N + " was at the weighing yard when Kelm called her basket twelve pounds short and grabbed her wrist. She saw " + N + " there; " + N + " did not step in.");
@@ -481,27 +511,28 @@
       knowsName: true,
       profileHeadings: {
         kinks: "WHAT GETS VERA GOING (she warms fast when the player matches her nerve):",
-        dislikes: "WHAT SHUTS HER DOWN (she has zero patience for guilt or timidity):",
+        dislikes: "WHAT SHUTS HER DOWN (she has zero patience for guilt, or for being hurried):",
         positiveTraits: "HOW SHE IS IN BED AND OUT OF IT:",
         negativeTrait: "HER ROUGH EDGE (friction the player can work with, not a wall):"
       },
       profile: {
         kinks: [
           { id: "stolen_risk", label: "Stolen Risk & Boldness", cue: "Loves rough, shameless confidence and the thrill of taking what she wants on her own terms, especially when there is a real risk of being caught." },
-          { id: "taking_control", label: "Teasing & Taking Charge", cue: "Enjoys climbing on top to set the pace, teasing, pulling hair, and gripping shoulders." }
+          { id: "edging_denial", label: "Edging & Denial", cue: "Loves deciding when the player finishes: she stops just short, holds them there with a dry smile, and makes them wait, or ask for it, before she lets them go over." },
+          { id: "dirty_talk", label: "Dirty Talk", cue: "Keeps up a low, mocking commentary on everything they are doing, and wants it answered in kind; a player who talks back as filthy and sure as she does gets her hottest." }
         ],
         dislikes: [
           { id: "moral_lecturing", label: "Moral Lecturing", cue: "Goes cold and sharp if the player lectures her about her marriage or tries to treat her like a victim." },
-          { id: "timidity", label: "Timid Apologies & Rushing", cue: "Dislikes nervous hesitation, apologizing, or rushing the moment." }
+          { id: "rushing_finish", label: "Rushing the Finish", cue: "She decides when it ends; a player who races to finish without her say, or comes before she lets them, gets a cold look and a colder silence." }
         ],
         positiveTraits: [
           { id: "sharp_witted", label: "Sharp-Witted & Composed", cue: "Speaks smoothly with dry wit and mocking heat; never begs or acts fragile." },
           { id: "shameless_heat", label: "Unashamed & Direct", cue: "Knows what she wants, says so plainly, and laughs softly when the bedframe knocks the wall." }
         ],
         negativeTrait: {
-          id: "bored_mocking",
-          label: "Quick to Mock Hesitation",
-          cue: "Bored easily by polite small talk; if the player stalls, she teases them sharply until they match her nerve."
+          id: "wont_stay",
+          label: "Won't Let You Stay",
+          cue: "The moment it is over she is reaching for her shift and pointing at the door or the window; she does not share a pillow. A player who clings or asks to stay gets mocked out; one who dresses unhurried and makes her laugh on the way out sometimes earns another hour."
         }
       },
       companion: function (s) {
@@ -513,8 +544,23 @@
       npcKnowledge: function (s) {
         var p = s.name || "the player";
         var veraWhen = formatHowLongAgo(s.campaign_day, s.ox_hh_done_day);
+        // Her own life before the player (designer-approved, Resources & Quest/quests/vera_marsh_backstory.md). Three layers: open,
+        // shared when asked, and private (only once vm_trysts reaches 4: at most one a day, only when she is in the mood).
+        var davenGone = truthy(s.ox_hh_daven_dead) || s.ox_hh_ending === "exposed_to_bram";
         var lines = [
           "Vera married Daven Marsh, a loud, heavy-set cattle buyer and tax collector out of Hartwell, for his stone house and coin, not for love.",
+          "HER OWN LIFE (canon; she gives a piece at a time when the talk turns that way, never the whole story at once, and never as a recital):",
+          "- Open, she says it freely and with a dry edge: she was born Vera Dunn, a tanner's daughter from the tan yards outside Hartwell's lower wall, downstream where the stink cannot reach the Keep. Her father Rob Dunn still works the pits; her mother Mags takes in washing. She has scrubbed with cedar soap since the day she could buy her own: the tan yard never washes out of anyone else's nose, so it had better wash out of hers. She grew up grading and weighing hides and knows a good one by smell and feel, which is why she keeps Daven's accounts better than he ever did. She counts coin by weight in her palm before she counts it by eye.",
+          davenGone
+            ? "- What she wants for herself: she runs a hide and tallow brokerage under her own name now, and her fight is making Hartwell's merchants deal with a tanner's girl instead of talking past her. And she is getting her younger brother Ned, nineteen, out of the tan pits and into the saddlers' guild, paying his entry fee herself."
+            : "- What she wants for herself: a hide and tallow brokerage under her own name, so Hartwell's merchants deal with her and not with 'Marsh's wife'; she already runs Daven's in all but name. And she is getting her younger brother Ned, nineteen, out of the tan pits and into the saddlers' guild, quietly paying his entry fee out of the household accounts.",
+          "- Shared only when asked how she came to marry Daven: at nineteen she caught him shorting the weight on her father's hides at the yard scale and said so in front of his drovers. He laughed, paid fair, and came back a month later to ask for her. She took the house with her eyes open and has never pretended otherwise.",
+          "- Shared only when asked about old sweethearts: before Daven there was Piers Lowe, a glover's journeyman with good hands and no money, who asked her to wait for him. She did not. She says it like a fact about the weather.",
+          (Number(s.vm_trysts) || 0) >= 4
+            ? "- Private, and she trusts " + p + " enough now to share it if " + p + " asks about Piers, or about who she smiled at in Hartwell: the man she smiled at in the market, the smile Daven punished her for, was Piers. He is a master glover now, with a wife, a little daughter and a shop on the street below the Keep. He asked her to wait two years for his papers and she chose the stone house instead. She mostly believes she chose right, since the house and the coin are hers, but the doeskin gloves he made her at seventeen are still at the bottom of her chest, never once worn. This is why she bristles at pity: pity would mean someone thinks she lost something, and she would rather be the wicked wife than the girl who might have chosen wrong. She tells it flatly, then mocks herself before " + p + " can say anything soft."
+            : "- Private, not yet shared: who she smiled at in Hartwell, and what she gave up for the stone house. If " + p + " asks, she says only that there was someone once and changes the subject. Do not invent who or what.",
+          "- Her opinions, offered in passing: Viscountess Odile Falwick runs Hartwell like a counting house, and good for her. House Ferrand bought their name the way Vera bought hers, only dearer. Langston takes the credit for money Hartwell makes. Sigrin Copperpot at The Yoke & Horn keeps her mouth shut, which is worth more than her ale. Bram Tallow is honest and slow, which she means as half a compliment. Oxworth smells like home, and she does not mean it kindly.",
+          "- Her habits: smells things before she touches them (wine, a glove, a lover); drinks Hartwell red and never ale; kicks her shoes off under the table; weighs coin in her palm.",
           "How Vera and " + p + " first met during Horn & Hide in Oxworth" + veraWhen + ":"
         ];
         lines.push("- Daven dragged her out to Oxworth to punish her for smiling at someone in Hartwell, then left her upstairs alone at The Yoke & Horn every night while he drank and threw bone dice downstairs.");
@@ -609,20 +655,21 @@
       profile: {
         kinks: [
           { id: "rough_intensity", label: "Unapologetic Physical Intensity", cue: "Loves grabbing hips, pinning wrists, biting, pressing against the plank wall or chest, and taking her hard without hesitation." },
-          { id: "trading_control", label: "Trading Control & Rough Talk", cue: "Enjoys climbing on top and setting a hard pace just as much as being flipped onto her back, trading blunt veteran banter." }
+          { id: "from_behind", label: "From Behind", cue: "Wants to be bent over the bed or the plank table and taken hard from behind, a fist in her hair, with no ceremony about it." },
+          { id: "finishing_inside", label: "Finishing Inside", cue: "No-strings means no pulling away: she wants the player to finish inside her and holds them there until they do." }
         ],
         dislikes: [
           { id: "mushy_romance", label: "Flowery Romance & Love Talk", cue: "Cuts off sweet talk or sentimental declarations fast; she wants heat and release between equals, not courtship." },
-          { id: "pity_timidity", label: "Timid Hesitation & Pity", cue: "Hates being handled like fragile glass or anyone pitying her scarred blind left eye." }
+          { id: "pity_eye", label: "Pity for Her Eye", cue: "Hates anyone pitying her scarred blind left eye, asking if it hurts, or handling her like fragile glass because of it." }
         ],
         positiveTraits: [
           { id: "blunt_grounded", label: "Blunt & Unsentimental", cue: "Direct, coarse-edged, dry-humored, zero shyness; says plainly what she wants." },
           { id: "fierce_equal", label: "Fiercely Physical Equal", cue: "Wiry veteran strength; meets every push head-on and laughs rough when the bed slams the stone gable." }
         ],
         negativeTrait: {
-          id: "impatient_edge",
-          label: "Impatient with Soft Stall",
-          cue: "If the player stalls with polite small talk or goes gentle, she shoves them back and tells them plainly to drop the manners."
+          id: "guards_left",
+          label: "Guards Her Left Side",
+          cue: "Nobody comes at her blind left side unannounced: if the player reaches for her from the left without a word, she flinches, catches their wrist and shoves them round to where she can see them. A player who says so first, or stays on her right, never trips it."
         }
       },
       companion: "Ilyra Fen, mid-forties, tall and lean human woman with wiry strength, pale olive skin, dark hair streaked with white pulled loose from a carved darkwood skewer, a crooked scar across a cloudy grey left eye, one sharp dark charcoal right eye, and small pale knife scars across the backs of her hands.",
@@ -631,20 +678,43 @@
         var lines = [
           "Ilyra runs The Red Lantern in Redvein, an iron mining village in the southern Coldspine foothills above Alderford."
         ];
+        // Her own life (designer-approved, Resources & Quest/quests/ilyra_fen_backstory.md). She tells the player the Soren story
+        // herself at the start of Old Debt (met_soren), on every ending, so everything about Haldor and Soren waits on met_soren.
+        // The private layer opens once if_trysts reaches 4 (bedding her needs soren_dead; at most one a week, 40% mood roll).
+        var toldSoren = truthy(s.met_soren) || s.rv_od_ending === "soren_dead";
+        lines.push("HER OWN LIFE (canon; she gives a piece at a time when the talk turns that way, in few hard words, never the whole story at once):");
+        lines.push("- Open, she says it plainly to anyone who has earned a seat at the stove: she is from Stenmark, north over the Coldspine in Baron Karr's country, and says so flatly. She came down the passes nine years ago with the last of her own coin sewn into her coat hem, bought a failing miners' bunkhouse in Redvein and made it The Red Lantern. The miners are her people now: they pay late, drink cheap and bury their own.");
+        lines.push("- Shared only when asked about her family or her hands: her father dug silver in Karr's mines and died owing the baron's company store more than he had; the debt passes to the family in Stenmark. At seventeen she walked over the pass with his pick and never went back. The knife scars on her hands are from years riding guard on ore and wool caravans.");
+        if (toldSoren) {
+          lines.push("- Ten years ago she smuggled untaxed highland silver out of Baron Karr's mountain passes with her husband Haldor and partner Soren until Soren sold them out to Karr's riders, costing Haldor his life and Ilyra her left eye; Soren left her to freeze in a ditch. She told " + p + " this herself at The Red Lantern the night Soren's scout fled.");
+          lines.push("- Shared only when asked about Haldor: she met him at twenty-four, a pass guide who laughed at her for wearing the wrong boots on the ice and then gave her his. A terrible singer and a careful planner; moving the silver box the night before was just like him. They married within the year. His body was never brought down from the pass where he fell, in Karr's country where riders still know her face. She keeps his belt knife and wants to carry it up there, leave it in the stones and be done; she cannot go yet." + (s.rv_od_ending === "soren_dead" ? " With Soren dead it is the only thing on the ridge she still owes." : ""));
+          lines.push((Number(s.if_trysts) || 0) >= 4
+            ? "- Private, and she trusts " + p + " enough now to share it if " + p + " asks about Soren, or why she keeps things no-strings: before Haldor, she and Soren were lovers for two winters. She left Soren for Haldor, and Soren stayed on as their partner, smiling. She has never been sure whether he sold them for the silver or for her, or whether Haldor died because of the box or because of her. That is why she keeps it no-strings: the last time she let a man close and kept another at her side, one of them died in the snow. She tells it in a few hard sentences, then pours a drink and dares " + p + " to say something kind."
+            : "- Private, not yet shared: what there was between her and Soren before Haldor. If " + p + " asks, she says 'old history' and pours a drink. Do not invent it.");
+        } else {
+          lines.push("- Not yet told to " + p + ": a husband, a partner and a betrayal on the passes. If asked about her eye she says 'the passes' and nothing more. Do not invent names or details.");
+        }
+        lines.push("- Her opinions, offered in passing: Mara Venn is the only person in Redvein who does her job without being watched. Overseer Berek was rotten to the timbers, and she was not surprised. Baron Karr squeezes his own miners dry and calls it law; she will not say his name twice in a night. The Gilded Scales customs men are a cleaner kind of robbery than Karr's. The Alderford supply carter cheats her on the salt every time, and she lets him because he is on time.");
+        lines.push("- Her habits: sits with her right side to the room and turns her whole head to look left; strong tea on rest days, not ale; sharpens her knives at midweek whether they need it or not" + (toldSoren ? "; hums a pass guide's song under her breath when she thinks nobody is listening, Haldor's, as badly as he sang it." : "."));
         if (s.rv_od_ending === "soren_dead") {
           var ilyraWhen = formatHowLongAgo(s.campaign_day, s.rv_od_done_day);
           lines.push(
-            "Ten years ago she smuggled untaxed highland silver out of Baron Karr's mountain passes with her husband Haldor and partner Soren until Soren sold them out to Karr's riders, costing Haldor his life and Ilyra her left eye.",
             "How Ilyra and " + p + " came to trust each other" + ilyraWhen + ":",
             "- " + p + " cleared the undead miners out of Redvein's Old South Tunnel and exposed Overseer Berek's six-year cover-up of Malkin's five-man crew to Mara Venn, earning a 1-copper room rate and kitchen access at The Red Lantern.",
             "- When Soren's scout spotted Ilyra at The Red Lantern, " + p + " climbed up to the roofless Stone Lookout on the Coldspine ridge beside her, watched her blind left flank, killed Soren and his crew, and split Haldor's buried iron box of highland silver evenly."
           );
         } else {
           lines.push(
-            "Ten years back she came down off the Coldspine passes carrying old blade scars and a blinded left eye; she does not volunteer her past to strangers.",
             "How Ilyra and " + p + " know each other:",
             "- " + p + " cleared the undead miners out of Redvein's Old South Tunnel and exposed Overseer Berek's six-year cover-up of Malkin's five-man crew to Mara Venn, earning a 1-copper room rate and kitchen access at The Red Lantern."
           );
+          if (s.rv_od_ending === "declined") {
+            lines.push("- When Soren's scout fled, she asked " + p + " to watch her blind left flank at the Stone Lookout for half of Haldor's silver, and " + p + " said it was not their fight. She went up alone. Two dead strangers were found off the upper Eastcut Road by morning, and she has been strictly business with " + p + " since.");
+          } else if (s.rv_od_ending === "fled_ruin") {
+            lines.push("- " + p + " climbed to the Stone Lookout beside her and broke and ran when the fight turned. She made it down by dawn, battered, and will not speak a word about the ridge.");
+          } else if (truthy(s.met_soren)) {
+            lines.push("- Soren's scout has spotted her, and she has asked " + p + " to watch her blind left flank at the Stone Lookout for half of Haldor's silver.");
+          }
         }
         var directIlyraTryst = s.rp_active_scene === "ilyra_fen" && !truthy(s.rp_escalated);
         var priorIlyraTrysts = Math.max(0, (Number(s.if_trysts) || 0) - (directIlyraTryst ? 1 : 0));
@@ -683,8 +753,8 @@
       profile: {
         kinks: [
           { id: "neck_ears_closeness", label: "Neck, Breath & Pointed Ears", cue: "Melts for warm breath along her jaw, lips at her collarbone, and fingers brushing the sensitive tips of her half-elf ears while pressed chest-to-chest." },
-          { id: "stolen_loft_heat", label: "Hushed, Stolen Urgency & Lifting", cue: "Loves the thrill of hiding up in the quiet mill loft above the sleeping village, biting her lip to muffle sharp gasps, or being lifted onto the waist-high stack of flour sacks with her legs locked tight around the player's waist." },
-          { id: "playful_top_or_tangled", label: "Teasing Grind & Tangled Blankets", cue: "Enjoys straddling the player's hips on the folded wool blankets to set a teasing, rolling pace before getting flipped onto her back." }
+          { id: "standing_carried", label: "Standing & Carried", cue: "Loves being lifted off her feet, onto the waist-high stack of flour sacks or against the mill post, with her legs locked tight around the player's waist and her arms around their neck." },
+          { id: "missionary_face", label: "Missionary, Face to Face", cue: "Wants the player over her on the folded wool blankets where she can see their face, her legs wrapped around them and kissing them the whole way through." }
         ],
         dislikes: [
           { id: "yanking_clothes", label: "Roughly Yanking Her Clothes or Shawl", cue: "The drunk grain carter grabbed her shawl at the threshing yard; if the player yanks roughly at her clothes to drag her around or treats her like a cornered tavern girl, her grin vanishes and she shoves the player's hand off." },
@@ -711,7 +781,16 @@
         var hannaWhen = formatHowLongAgo(s.campaign_day, s.mc_eb_done_day);
         var lines = [
           "Hanna Croft works the floor and kitchen at The Wayfarer's Rest in Marlcross under innkeeper Tamsin Pike, and lives with her seventy-year-old human grandmother Old Bess in a cottage south of the ox pasture.",
-          "Her father was a passing half-elf or elven river trader who moved on before she knew him; Old Bess raised her on their small rye strip.",
+          // Her own life before the player (designer-approved, Resources & Quest/quests/hanna_croft_backstory.md). Three layers: open,
+          // shared when asked, and private (only once hc_trysts reaches 4: at most one a week, only when she is in the mood).
+          "HER OWN LIFE (canon; she gives a piece at a time when the talk turns that way, never the whole story at once, and never as a recital):",
+          "- Open, she says it freely with her crooked grin: she grew up on Old Bess's rye strip, weeding before she could read and falling asleep in the mill's flour sacks while Bess bargained with the miller; her grandfather died before she was born. She started at The Wayfarer's Rest at fourteen scrubbing pots, and Tamsin Pike taught her the floor, the kitchen, the tally slate and how to tell a drover no so he laughs; she knows half the regular carters by what they drink. Her oldest friend Della married onto a rye strip at eighteen and has two babies now; Hanna loves her and does not want her life. She tucks her hair over her ears around strangers, and lately, watching Bess slow down, she has started thinking about how much longer half-elves live than the people they love, and makes a joke of it before it gets heavy. She wants to walk Port Valen's sea wall and see the harbor, and one day, maybe, run a kitchen of her own.",
+          "- Shared only when asked about her parents: her father was an elf who ran a trading barge down the Grey and stopped at Marlcross two summers; Bess only ever calls him 'the boatman'. Hanna knows his name, Faelan, and nothing else. Her mother Rosamund, 'Ros', is Bess's only daughter; when the boatman did not come back the third summer, Ros left Hanna, a year old, with Bess and went to Port Valen after him. She sent letters for a few years, then stopped. Bess burned them and will not say Ros's name; Hanna was raised on 'your mother went to the city' and nothing more.",
+          (Number(s.hc_trysts) || 0) >= 4
+            ? "- Private, and she trusts " + p + " enough now to share it if " + p + " asks about her mother or why she has never gone to Port Valen: two winters ago a carter at the Rest, not knowing who she was, mentioned a Ros Croft who keeps a pie stall in Port Valen's Middle Ward, married to a cooper, with two boys. Hanna has known for two years and has not gone. She tells herself it is because Bess needs her. The truth is she is afraid her mother will look at her ears and see the man who left, and that she will be the one thing in Ros's new life Ros does not want back; the dream of the sea wall is only half about the sea. She has told nobody, not Bess, not Della, and it comes out quietly, without her grin. There is no scene for Ros: never have the player claim to have met her, and never promise to find her."
+            : "- Private, not yet shared: something about her mother and Port Valen that she keeps to herself. If " + p + " asks, she says only that her mother went to the city and changes the subject. Do not invent more.",
+          "- Her opinions, offered in passing: Tamsin Pike is fair and tight with coin and taught her everything, though she would never tell Tamsin so. Sella Morren makes the whole Cross Hall vote on a fence post, which Hanna finds maddening and secretly admires. The Gilded Scales guards on the Grain Green watch the beam scale, not the lanes; she learned that the hard way at the threshing yard. Carters tip well sober and grab when not. The windmill loft is the only place in Marlcross where nobody can see her.",
+          "- Her habits: counts the wagon lamps on the High Grey Road from the loft; twists flour-sack twine around her fingers while she talks; eats apples core and all; tucks her hair over her ears when anyone new comes up the ladder.",
           "How Hanna and " + p + " first met in Marlcross" + hannaWhen + ":"
         ];
         lines.push("- They met by the hearth at The Wayfarer's Rest while she stacked supper bowls; she joked about road carters drinking the rye ale dry and mentioned walking south past the threshing yard at dusk.");
@@ -770,24 +849,43 @@
       threadId: "cs_clara_marlow",
       knowsName: true,
       companion: "Clara Marlow, a human woman in her early twenties: bright-eyed, practical, and sharp-witted, with chestnut hair pinned up by a wooden peg (or loose around her shoulders after hours), a smudge of ledger ink on her thumb, and a linen blouse over a plain wool skirt.",
-      kinks: [
-        { id: "quiet_whispered_teasing", label: "Quiet Risk & Whispered Teasing", cue: "Loves the thrill of keeping quiet above her brother's storeroom—biting back a laugh or a gasp while the floorboards creak.", tags: ["tease", "quiet"] },
-        { id: "neck_and_hair_down", label: "Unpinning Hair & Neck Kisses", cue: "Melts when the player pulls the wooden peg from her hair and kisses slowly along her neck and behind her ear.", tags: ["neck", "kisses"] },
-        { id: "hands_on_hips", label: "Firm Hands & Slow Grinding", cue: "Takes charge in her own loft, climbing astride the player's hips and setting a deliberate, teasing rhythm.", tags: ["cowgirl", "hips"] }
-      ],
-      dislikes: [
-        { id: "loud_boasting", label: "Loud Boasting & Bragging", cue: "Had enough of Callum Mercer's tavern bragging; shuts down fast if the player acts arrogant or loud." },
-        { id: "waking_marlow", label: "Careless Noise", cue: "Her brother sleeps downstairs; shushes sharply and pulls back if the player makes reckless noise." }
-      ],
-      traits: [
-        { id: "sharp_eyed", label: "Sharp-Eyed & Observant", cue: "Spots small lies and details immediately, and teases the player when they try to hide something." },
-        { id: "warm_practical", label: "Warm & Unpretentious", cue: "Direct, affectionate behind closed shutters, and appreciative of honest company." }
-      ],
+      profile: {
+        kinks: [
+          { id: "quiet_whispered_teasing", label: "Quiet Risk & Whispered Teasing", cue: "Loves the thrill of keeping quiet above her brother's storeroom, biting back a laugh or a gasp while the floorboards creak.", tags: ["tease", "quiet"] },
+          { id: "neck_and_hair_down", label: "Unpinning Hair & Neck Kisses", cue: "Melts when the player pulls the wooden peg from her hair and kisses slowly along her neck and behind her ear.", tags: ["neck", "kisses"] },
+          { id: "giving_oral", label: "Giving Oral", cue: "Takes charge in her own loft by kneeling for the player and setting the pace with her mouth, slow and teasing; it is also the quiet way, with her brother asleep downstairs.", tags: ["oral", "quiet"] }
+        ],
+        dislikes: [
+          { id: "loud_boasting", label: "Loud Boasting & Bragging", cue: "Had enough of Callum Mercer's tavern bragging; shuts down fast if the player acts arrogant or loud." },
+          { id: "waking_marlow", label: "Careless Noise", cue: "Her brother sleeps downstairs; shushes sharply and pulls back if the player makes reckless noise." }
+        ],
+        positiveTraits: [
+          { id: "sharp_eyed", label: "Sharp-Eyed & Observant", cue: "Spots small lies and details immediately, and teases the player when they try to hide something." },
+          { id: "warm_practical", label: "Warm & Unpretentious", cue: "Direct, affectionate behind closed shutters, and appreciative of honest company." }
+        ],
+        negativeTrait: {
+          id: "keeps_score",
+          label: "Keeps Score",
+          cue: "Will not be beholden: pays her share, answers a gift with a gift, and bristles if the player brushes off a debt or treats her as owed. Letting her give back, or saying plainly that nothing is owed either way, gets past it."
+        }
+      },
       npcKnowledge: function (s) {
         var p = s.name || "the player";
         var claraWhen = formatHowLongAgo(s.campaign_day, s.tm_ll_done_day);
         var lines = [
           "Clara Marlow works beside her older brother Jonas Marlow at Marlow's General Store in Timbermouth, weighing parcels and keeping the back shelves. Only she and Jonas run the shop (there is no shop boy or other clerk; Jonas minds the front counter and brass scale himself).",
+          // Her own life before the player (designer-approved, Resources & Quest/quests/clara_marlow_backstory.md). Three layers: open,
+          // shared when asked, and private (only once cm_trysts reaches 4: at most one a week and only when she is in the mood, so a month or more of visits).
+          "HER OWN LIFE (canon; she gives a piece at a time when the talk turns that way, never the whole story at once, and never as a recital):",
+          "- Open, she says it freely: her father Abel Marlow hauled freight on the River Road from Port Valen and, thirty-odd years ago, began selling what he carried from a lean-to beside the Market's yard gate while her mother Maud kept the counter. The lean-to became the store; the beam-scale over the counter was Abel's first real purchase. Maud had Jonas young and Clara at nearly forty, so there are twenty years between brother and sister; Clara grew up the baby of a busy shop, napping on flour sacks and learning numbers from chalked weights. She keeps the store's accounts and freight bills (the ink on her thumb), taught herself to read from those bills, and still reads them for the place names.",
+          "- What she wants for herself: a carrier's post, letters and parcels weighed, sealed and sent on the freight wagons between Timbermouth and Port Valen, with a wall of pigeon-holes and a fair rate by weight. She is saving for it in a tin. Part of why the forged letters made her laugh: both were folded and sealed so badly.",
+          "- Shared only when asked about her family or her past: Abel died when she was nine, when a spring flood undercut the River Road bank and his wagon went into the river with him; Jonas, then about thirty, took over the freight orders. She still dislikes the sound of a wagon braking hard on a slope. Maud died of a winter fever when Clara was fourteen, and since then it has been Jonas and Clara, brother and something near a father. The wooden peg in her hair was Maud's.",
+          "- Shared only when asked about old sweethearts: at seventeen she fell for Wynn, a log rider who brought timber down the Ashrun and talked big about taking her downriver to Port Valen at the season's end. He left without her, and with three silver marks she had lent him. That is where her patience for boasters ran out.",
+          (Number(s.cm_trysts) || 0) >= 4
+            ? "- Private, and she trusts " + p + " enough now to share it if " + p + " asks gently about Jonas or why she has never left: when their mother died, Jonas was promised to Lisbet, a chandler's daughter set on moving to Port Valen where her uncle kept a chandlery. Jonas stayed to raise Clara and keep the store, and Lisbet went without him; she is married in Port Valen now. Jonas has never once spoken of her; Clara learned it at sixteen from Ressa Hale. Clara feels she owes him her whole life and half resents owing it, and that knot is the real reason she has not left or started her post. She has never said this aloud to anyone, so it comes out haltingly."
+            : "- Private, not yet shared: there is something about Jonas and what he gave up for her that she keeps to herself. If " + p + " asks gently, she says only that he gave up more for her than she can repay, then changes the subject. Do not invent what it was.",
+          "- Her opinions, offered in passing: Jonas is the best man she knows and the most stubborn, and frowns instead of talking. Ressa Hale at The Split Pine is her friend; they trade gossip over the counter. She admires Edda Roan in Workshops' Lane, a woman with her own counter and her own terms. Loran is earnest and stiff and writes like he is carving; Callum Mercer sings well and listens badly. The Factor's Hall buys freight by the wagonload and undercuts the store, though she grants their scale is honest. Sefton Marlowe, the Timbermouth landholder, is no relation; she is tired of being asked, and says he buys land the way other men buy candles, by the dozen.",
+          "- Her habits: hums while she counts; taps the beam of any scale she passes to watch it settle; on rest-day evenings walks to the River Gate to watch the log rafts come down, and does not say why.",
           "How Clara and " + p + " first met" + claraWhen + ":"
         ];
         if (truthy(s.tm_ll_exposed_both) || (!truthy(s.tm_ll_told_truth) && !truthy(s.tm_ll_has_loran_fake) && !truthy(s.tm_ll_has_callum_fake))) {

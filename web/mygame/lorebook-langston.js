@@ -729,7 +729,7 @@
           "He came with two novices: Wynne, who has taken on the burial register, and Tamsin, who sits with the dead. He gives a healing rite once a day for what a visitor can spare, and the temple's doors are open at any hour."
         ];
         if (truthy(s.wol_cleric_asked_temple)) {
-          out.push("He says Veyra's ward was weak but holding when he came, and that fourteen burials had never been written down. The Order could spare him two novices and no more. He covers the temple and three villages on the east road, and rides out two days in seven.");
+          out.push("He says Veyra's ward was weak but holding when he came, and that fourteen burials had never been written down. The Order could spare him two novices and no more. He covers the temple and the surrounding villages of Barolo, Broadmead, and Fallowmere, and rides out two days in seven.");
         }
         if (truthy(s.wol_cleric_solaine_told)) {
           out.push("He told you the Order's escort had taken Solaine to its closed house, and that he spoke the dawn rite over her leaving himself.");
@@ -773,7 +773,7 @@
           out.push("The Order has an enclave elsewhere, and its members make pilgrimages to it. Once the temple held a whole community of clerics and acolytes, but by Solaine's day she was the only one.");
         }
         if (truthy(s.wol_cleric_asked_temple)) {
-          out.push("The Order sent a cleric and two novices to cover the temple and three villages, with a letter asking Langston for patience. It can spare no more.");
+          out.push("The Order sent a cleric and two novices to cover the temple and the surrounding villages of Barolo, Broadmead, and Fallowmere, with a letter asking Langston for patience. It can spare no more.");
         }
         if (truthy(s.wol_cleric_solaine_told) || truthy(s.wol_solaine_notice_read)) {
           out.push("It took Solaine into its custody for a lifelong penance in a closed house of its own.");

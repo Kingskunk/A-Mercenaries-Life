@@ -574,7 +574,6 @@ Giles Stroud stares down at the clay vinegar jug between his boots, his face gre
   *set ba_durnell_open true
   *if (ba_sc_ending = "quiet_leverage")
     *set ba_durnell_leverage true
-    *gosub_scene dice_engine heroic_award "ba_sc_leverage"
   *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
     *set currency_add_amount sc_pay
     *gosub_scene economy currency_add
@@ -619,6 +618,8 @@ A single lamp burns inside the stone barn doorway, where Margot Durnell waits be
 *if (has_hall_insignia)
   *line_break
   [b][🏷️ Insignia · House Gault · ${hall_jobs_gault} @{(hall_jobs_gault = 1) job|jobs} finished][/b]
+*if (ba_sc_ending = "quiet_leverage")
+  *gosub_scene dice_engine heroic_award_footer "ba_sc_leverage"
 
 *page_break Walk back to the Vineyard Roads…
 *goto_scene Langston/barolo/vineyard_roads ba_vr_hub
