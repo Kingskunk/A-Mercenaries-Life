@@ -1,6 +1,6 @@
 # Pellam farm, Phase 6: story quests and Merel's trust gates
 
-Status: **approved 2026-12-02 with every pick in §12 as written. 6a and 6b built 2026-12-02 (The Hedge and the Byre, The Taxman, The Clearing); 6c built 2026-12-02 (Linnet Goes Missing, The Hard Winter); 6d built 2026-12-02 (Harvest Home, the night, Merel's visits); 6e (optional) next.** Parent: `Resources & Quest/FARM_PLAN.md` §7a, §10, §10a, §11, §13 (Phase 6). Builds on Phases 1 to 5 (`quests/pellam_farm_deal.md`, `pellam_farm_phase2.md` to `phase5.md`, `pellam_boundary_stone.md`, `pellam_farm_stabling.md`). Numbers marked *(proposal)* are first guesses to tune. My picks for the open questions are in §12.
+Status: **approved 2026-12-02 with every pick in §12 as written. 6a and 6b built 2026-12-02 (The Hedge and the Byre, The Taxman, The Clearing); 6c built 2026-12-02 (Linnet Goes Missing, The Hard Winter); 6d built 2026-12-02 (Harvest Home, the night, Merel's visits); 6e (optional) in progress: the rick fire built 2026-12-03.** Parent: `Resources & Quest/FARM_PLAN.md` §7a, §10, §10a, §11, §13 (Phase 6). Builds on Phases 1 to 5 (`quests/pellam_farm_deal.md`, `pellam_farm_phase2.md` to `phase5.md`, `pellam_boundary_stone.md`, `pellam_farm_stabling.md`). Numbers marked *(proposal)* are first guesses to tune. My picks for the open questions are in §12.
 
 ## 1. What Phase 6 adds
 
@@ -224,6 +224,24 @@ After the Clearing, Linnet knows where her father lies. She sets off to find it.
 | Glazed windows | 4 gold | 1 week | Prose only (the backdrop already shows them) |
 
 **Small repeatable events** (no quest entries; a page when the player is there, a report line when not): stolen sheep (a trail on the common), a sick cow (Medicine or pay the cow-leech), a broken plough (a day lost or a carpenter's fee), a peddler at the gate (a few goods to buy). One at a time, rare *(proposal: about one a season)*.
+
+**Added rare events** (picked 2026-12-03; same rules: one at a time, about one a season, a page when there and a report line when not; each uses stock `holdings.js` already tracks):
+
+| Event | When | The page | Outcome *(proposal)* |
+| --- | --- | --- | --- |
+| ~~Fox in the henhouse~~ | | Dropped: it already exists as Something at the Fold (Phase 4c, `pellam_farm.txt` `pf_fold`), a one-time fox or wolf. | |
+| **Rick fire** *(built 2026-12-03)* | See below | See below | See below |
+| **Lost ewe on the moor** | Lambing window, when sheep > 0 | Davy cannot find a ewe in labour. | Survival to find her, then Medicine (or Animal Handling) for a breech birth: a lamb saved, or the ewe and lamb lost (sheep down 1). |
+
+**The rick fire, as built (2026-12-03).** `holdings.js`: one farm year in four (`FIRE_CHANCE`, by the world seed and the year) the rick catches on a year day in Virgo (`FIRE`, 157 to 178, so its week never holds the hay cut). A player who sleeps at the farm (the loft or the cottage) and wakes at Night, Pre-Dawn or Morning while the fire's week is still open, with hay in the rick and Linnet not lost, is woken to it: the sleep page calls `meetFire` before anything settles (a night can cross into the next week) and reads `pf_fire_now`. Something at the Fold comes first if both are due. Three ways to fight it (`pellam_farm.txt` `pf_fire_*`), each a share of the hay lost through `rickFire`, set once per page in `pf_fire_out`:
+
+| Choice | Pass | Fail |
+| --- | --- | --- |
+| Run a bucket line from the well (Athletics DC 13) | a quarter lost ("top") | half lost |
+| Climb the rick and fork the burning top down (Acrobatics DC 15) | a tenth lost ("crown") | three quarters lost ("most") |
+| Drag the sound hay clear (no roll) | half lost | |
+
+Away, the week that holds the fire burns three quarters (`FIRE_AWAY`) and Merel's report says so (`pf_rep_rick_fire`). No trust (it can come again in a later year); one hour passes. Less hay means the winter feed reaches the grain store and bought fodder sooner. Checks: `check_holdings.js` (the rate, away, met on waking a week on, once a year, no hay no fire) and `tools/play_scripts/story/timbermouth/rf_*` (12, refresh on).
 
 ## 11. Checks
 

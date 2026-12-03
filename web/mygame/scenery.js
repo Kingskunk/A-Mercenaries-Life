@@ -105,6 +105,8 @@
     "harwick/esthorpe/esthorpe_market": "esthorpe_market",
     "harwick/esthorpe/archery_lodge": "esthorpe_archery_lodge",
     "harwick/addercombe/addercombe": "addercombe",
+    "harwick/addercombe/addercombe_market": "addercombe",
+    "harwick/addercombe/levy_store": "generic_trade_shop",
     "hartwell/hartwell/hartwell": "hartwell",
     "hartwell/hartwell/hartwell_market": "town_market",
     "hartwell/hartwell/golden_press": "generic_town_inn",

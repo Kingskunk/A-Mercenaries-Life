@@ -46,6 +46,10 @@
  *        to the Garrows and lends half the grain as seed, a quarter more coming back at the next harvest ("loan_back"); "keep" moves nothing. Every farm's second
  *        winter is a hard one (feed doubled) if no regional hard winter came first. Publishes pf_hw_now, pf_hw_done, pf_hw_spare, pf_hw_hay, pf_hw_dear_txt,
  *        pf_hw_fair_txt, pf_hw_paid_txt.
+ *      Holdings.rickFire(stats, id, lost)   Phase 6e, the rick fire (quests/pellam_farm_phase6.md §10): one farm year in four (by the world seed) the hay rick catches
+ *        on a day in Virgo (FIRE). A player who wakes at the farm while its week is open meets it: the sleep page calls meetFire (without settling, so a night that
+ *        crosses into the next week still finds it) and reads pf_fire_now, and the fire page passes the share of the hay lost to rickFire. A week that closes with the
+ *        fire unmet loses FIRE_AWAY of it ("rick_fire" in Merel's report). Once a farm year; a repeat changes nothing.
  *      Holdings.simulate(id, startDay, days, seed, opts)  a fresh holding run forward, for tools/check_holdings.js (opts: crops, cleared, hold, plough, harvest).
  */
 (function (root, factory) {
@@ -140,6 +144,11 @@
     var y = yearOf(day);
     return regionalHardWinter(seed, day) || (st.firstYear !== undefined && y === st.firstYear + 1 && (st.hardSeen === undefined || st.hardSeen === y));
   }
+  // Phase 6e: the rick fire. A farm year has one in four chances of a fire, on a year day in FIRE (late enough that its week never holds HAY_CUT); -1 for none.
+  var FIRE = [157, 178], FIRE_CHANCE = 0.25, FIRE_AWAY = 0.75;
+  function fireYd(seed, yr) { return chance(seed, 9000 + yr, 1) < FIRE_CHANCE ? FIRE[0] + Math.floor(chance(seed, 9000 + yr, 2) * (FIRE[1] - FIRE[0] + 1)) : -1; }
+  // The farm year whose fire falls in the week from `day`, or -1.
+  function fireInWeek(seed, day) { for (var k = 0; k < 7; k++) { var y = yearOf(num(day) + k); if (fireYd(seed, y) === yearDay(num(day) + k)) return y; } return -1; }
   function murrainStart(seed, tile, day) {
     var W = world(), start = 0;
     if (!W || !W.eventsAt) return 0;
@@ -271,6 +280,9 @@
           if (need > 0) { r.feed = Math.round(need * FODDER); r.notes.push("fodder"); }
           st.store.grain = Math.round(st.store.grain * 10) / 10; st.hay = Math.round(st.hay * 10) / 10;
         }
+        // Phase 6e: the rick fire, unmet (no one from the farm's owners there to fight it): Merel and Linnet save the byre and lose most of the hay.
+        var fyr = fireInWeek(seed, day);
+        if (fyr >= 0 && st.fire !== fyr && st.fireMet !== fyr && st.hay > 0) { st.hay = Math.round(st.hay * (1 - FIRE_AWAY) * 10) / 10; st.fire = fyr; r.notes.push("rick_fire"); }
         // Murrain: the first week of an outbreak at Barleycross kills a quarter of the poultry and may take a sheep or a pig (one roll each).
         var ms = murrainStart(seed, this.tile, day);
         if (ms && st.murrains.indexOf(ms) < 0) {
@@ -393,7 +405,7 @@
     stats[p + "_rep_murrain"] = s.notes.indexOf("murrain") >= 0;
     stats[p + "_rep_bumper"] = s.notes.indexOf("bumper_harvest") >= 0;
     stats[p + "_rep_held"] = s.notes.indexOf("held") >= 0;
-    ["calf", "shearing", "lambs", "goslings", "slaughter", "fodder", "hard_winter", "lost_poultry", "lost_sheep", "lost_pig", "short", "apples", "honey", "mill", "tax", "tax_kind", "loan_back"].forEach(function (n) { stats[p + "_rep_" + n] = s.notes.indexOf(n) >= 0; });
+    ["calf", "shearing", "lambs", "goslings", "slaughter", "fodder", "hard_winter", "lost_poultry", "lost_sheep", "lost_pig", "short", "apples", "honey", "mill", "tax", "tax_kind", "loan_back", "rick_fire"].forEach(function (n) { stats[p + "_rep_" + n] = s.notes.indexOf(n) >= 0; });
     if (st.fields) {
       var today = num(stats.campaign_day), yd = yearDay(today), yr = yearOf(today);
       st.fields.forEach(function (f, i) {
@@ -443,6 +455,8 @@
       stats[p + "_hw_dear_txt"] = coinText(Math.floor(spare * WINTER_DEAR / 2));
       stats[p + "_hw_fair_txt"] = coinText(Math.floor(spare * WINTER_FAIR / 2));
       stats[p + "_hw_paid_txt"] = coinText(st.winterPaid || 0);
+      // Phase 6e: this year's rick fire, met (meetFire) and not yet fought
+      stats[p + "_fire_now"] = st.fireMet === yr && st.fire !== yr;
       stats[p + "_slaughter_open"] = (K.pigs || 0) > 0 && (K.sty || 0) > 0 && st.pigsYear === yr && yd >= WORK.slaughter[0] && yd <= WORK.slaughter[1] && st.tried.slaughter !== yr;
     }
   }
@@ -580,6 +594,22 @@
       st.winterDeal = yr; st.winterKind = kind; st.winterPaid = half;
     });
   }
+  // Phase 6e: the rick fire met in person. lost: the share of the hay that burned (0 to 1). Once a farm year, so a refreshed page changes nothing.
+  function rickFire(stats, id, lost) {
+    return withState(stats, id, function (st) {
+      var yr = yearOf(num(stats.campaign_day));
+      if (st.fire === yr) return true;
+      st.hay = Math.round(st.hay * (1 - Math.min(1, Math.max(0, num(lost)))) * 10) / 10; st.fire = yr;
+    });
+  }
+  // Phase 6e: a player waking at the farm meets this year's fire if it has come, its week is still open and the rick holds hay. Call it before settle on the
+  // sleep page (the night may have crossed into the next week). Sets st.fireMet, so the weekly tick leaves the fire to the scene; a repeat changes nothing.
+  function meetFire(stats, id) {
+    return withState(stats, id, function (st) {
+      var today = num(stats.campaign_day), yd = yearDay(today), yr = yearOf(today), fyd = fireYd(num(stats.world_seed), yr);
+      if (fyd >= 0 && yd >= fyd && today - yd + fyd >= st.day && st.fire !== yr && st.hay > 0) st.fireMet = yr;
+    });
+  }
   function setHold(stats, id, on) { return withState(stats, id, function (st) { st.holdOn = !!on; }); }
   // kind: "plough" or "harvest"; success: the check passed (default true). Either way the year's chance is used (tried); only a success earns the bonus (work).
   // The scene does the day, the check and the trust.
@@ -626,6 +656,6 @@
     return st;
   }
 
-  return { HOLDINGS: HOLDINGS, CROPS: CROPS, STOCK: STOCK, HANDS: HANDS, setHands: setHands, build: build, addField: addField, labourCover: labourCover, setStock: setStock, takeProduce: takeProduce, settle: settle, markSeen: markSeen, collect: collect, state: state, setCrop: setCrop, clearField: clearField, setHold: setHold, workDay: workDay, trample: trample, setNeighbourOx: setNeighbourOx, payTax: payTax, taxAssessed: taxAssessed, winterDeal: winterDeal,
+  return { HOLDINGS: HOLDINGS, CROPS: CROPS, STOCK: STOCK, HANDS: HANDS, setHands: setHands, build: build, addField: addField, labourCover: labourCover, setStock: setStock, takeProduce: takeProduce, settle: settle, markSeen: markSeen, collect: collect, state: state, setCrop: setCrop, clearField: clearField, setHold: setHold, workDay: workDay, trample: trample, setNeighbourOx: setNeighbourOx, payTax: payTax, taxAssessed: taxAssessed, winterDeal: winterDeal, rickFire: rickFire, meetFire: meetFire, fireYd: fireYd,
     simulate: simulate, coinText: coinText, seasonOf: seasonOf, yearDay: yearDay, yearOf: yearOf };
 }));

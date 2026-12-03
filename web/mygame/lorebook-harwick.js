@@ -147,6 +147,61 @@
         return out;
       },
       see: ["esthorpe", "hugh_carver", "petra_larkin"]
+    },
+
+    {
+      id: "addercombe", category: "places", title: "Addercombe",
+      sub: "A manor village at the foot of the southern mountain ridge under Harwick",
+      tags: ["Addercombe", "Harwick", "Western Vale", "Trade"],
+      aliases: [
+        "Addercombe", "Addercombe Market", "The Old Levy Store", "Old Levy Store",
+        "muster yard", "Thorne Hall"
+      ],
+      link: ["Addercombe", "Addercombe Market", "Old Levy Store"],
+      unlock: function (s) { return truthy(s.adc_seen) || truthy(s.adc_arrival_seen); },
+      body: function (s) {
+        var out = [
+          "A small manor village tucked into a sheltered fold at the foot of the southern mountain ridge, six miles south of Harwick and seven miles northwest of Dennholt. Plain fieldstone cottages crowd the lower lane beside a stone-walled muster yard lined with iron cart rings, backed by terraced apple trees and straw beehives rising toward a weathered stone manor house on the rocky shoulder above."
+        ];
+        if (truthy(s.adc_market_seen)) {
+          out.push("Addercombe Market fills the cobbled muster yard behind the stone wall and roofed well, where canvas-awning trestles trade orchard apples, clay jars of honey, grain, and passing road provisions in front of the wide stone storehouse.");
+        }
+        if (truthy(s.adc_levy_seen)) {
+          if (truthy(s.met_rafe)) {
+            out.push("The Old Levy Store opens straight onto the muster yard cobbles. Inside, retired quartermaster [[rafe_sutton|Rafe Sutton]] buys back surplus kit from discharged levies, patches worn leather and mail, and sells plain arms and armor from the timber racks.");
+          } else {
+            out.push("The Old Levy Store opens straight onto the muster yard cobbles, its timber racks lined with mended gambesons, iron skullcaps, and plain levy arms.");
+          }
+        }
+        return out;
+      },
+      see: ["western_vale", "esthorpe", "rafe_sutton"]
+    },
+
+    {
+      id: "rafe_sutton", category: "people", title: "Rafe Sutton",
+      sub: "Retired quartermaster of The Old Levy Store",
+      role: "Quartermaster, The Old Levy Store (Addercombe)",
+      tags: ["Addercombe", "Harwick", "Trade"],
+      aliases: ["Rafe", "Sutton", "quartermaster", "Old Levy Store"],
+      link: ["Rafe Sutton"],
+      unlock: "met_rafe",
+      body: function (s) {
+        var out = [
+          "The thick-shouldered human quartermaster running The [[addercombe|Old Levy Store]] in his late fifties, with cropped grey hair, a stubbled jaw, hands scarred from iron rings and stitching awls, a heavy waxed leather apron over a faded wool coat, and a stiff left knee propped on a low wooden stool."
+        ];
+        if (truthy(s.adc_lv_asked_yard)) {
+          out.push("When Viscount Baldric Reyner calls the muster out of Harwick, recruits come through Addercombe's walled yard to be counted and fitted out. Between musters, Rafe buys back worn kit from discharged men, mends what holds, and sells it from his racks.");
+        }
+        if (truthy(s.adc_lv_asked_service)) {
+          out.push("He served thirty years ago as baggage and kit master under Sir Roland Thorne in the Grey Rising, taking an imperial wagon wheel across his left knee in the battle that broke Emperor Cassivar's army. He remembers that three Addercombe tenants died holding the wagon line so Sir Roland could take the torn imperial banner hanging in Thorne Hall.");
+        }
+        if (truthy(s.adc_lv_asked_books)) {
+          out.push("Because Sir Gervase Thorne refuses merchant money and counting-house credit, he lets Rafe handle Thorne Hall's accounts: selling surplus apples, honey, and old kit, and quietly squaring what the Hall owes the village against tenant dues with the reeve before open court.");
+        }
+        return out;
+      },
+      see: ["addercombe", "grey_rising"]
     }
 
   ]);

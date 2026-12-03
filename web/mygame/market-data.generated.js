@@ -11131,6 +11131,472 @@ window.MARKET_DEFS = {
   "tile": "es",
   "rumorDc": 10
  },
+ "adc_market": {
+  "id": "adc_market",
+  "title": "Addercombe Market",
+  "tier": "village market",
+  "purseTarget": 750,
+  "regen": {
+   "stock": 0.2,
+   "purse": 0.1
+  },
+  "goods": {
+   "honey": {
+    "base": 4,
+    "target": 56,
+    "stock0": 56,
+    "buyPct": 0.8,
+    "mult": 1,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.2
+   },
+   "boar_meat": {
+    "base": 6,
+    "target": 71,
+    "stock0": 71,
+    "buyPct": 0.8,
+    "mult": 1.065,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.5
+   },
+   "venison": {
+    "base": 7,
+    "target": 42,
+    "stock0": 42,
+    "buyPct": 0.8,
+    "mult": 1.185,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.4
+   },
+   "beef": {
+    "base": 7,
+    "target": 56,
+    "stock0": 56,
+    "buyPct": 0.8,
+    "mult": 0.99,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.4
+   },
+   "barley_loaf": {
+    "base": 2,
+    "target": 96,
+    "stock0": 96,
+    "buyPct": 0.8,
+    "mult": 1.025,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 1
+   },
+   "grain": {
+    "base": 2,
+    "target": 144,
+    "stock0": 144,
+    "buyPct": 0.8,
+    "mult": 0.995,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 1
+   },
+   "cheese": {
+    "base": 3,
+    "target": 96,
+    "stock0": 96,
+    "buyPct": 0.8,
+    "mult": 1.01,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.6
+   },
+   "butter": {
+    "base": 5,
+    "target": 90,
+    "stock0": 90,
+    "buyPct": 0.8,
+    "mult": 1.01,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.6
+   },
+   "animal_fat": {
+    "base": 3,
+    "target": 112,
+    "stock0": 112,
+    "buyPct": 0.8,
+    "mult": 1.09,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.5
+   },
+   "orchard_apple": {
+    "base": 1,
+    "target": 96,
+    "stock0": 96,
+    "buyPct": 0.8,
+    "mult": 1,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.4
+   },
+   "grapes": {
+    "base": 2,
+    "target": 45,
+    "stock0": 45,
+    "buyPct": 0.8,
+    "mult": 1.07,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.4
+   },
+   "wine": {
+    "base": 30,
+    "target": 25,
+    "stock0": 25,
+    "buyPct": 0.8,
+    "mult": 1.07,
+    "hi": 1.585,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.3
+   },
+   "olives": {
+    "base": 2,
+    "target": 47,
+    "stock0": 47,
+    "buyPct": 0.8,
+    "mult": 1.055,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.4
+   },
+   "oil": {
+    "base": 18,
+    "target": 30,
+    "stock0": 30,
+    "buyPct": 0.8,
+    "mult": 1.02,
+    "hi": 1.56,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.3
+   },
+   "flax": {
+    "base": 5,
+    "target": 40,
+    "stock0": 40,
+    "buyPct": 0.8,
+    "mult": 1.09,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.5
+   },
+   "linen": {
+    "base": 18,
+    "target": 24,
+    "stock0": 24,
+    "buyPct": 0.8,
+    "mult": 1.085,
+    "hi": 1.593,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.5
+   },
+   "root_vegetable_bundle": {
+    "base": 2,
+    "target": 144,
+    "stock0": 144,
+    "buyPct": 0.8,
+    "mult": 1.005,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.9
+   },
+   "farm_eggs": {
+    "base": 3,
+    "target": 144,
+    "stock0": 144,
+    "buyPct": 0.8,
+    "mult": 1.06,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.7
+   },
+   "onions": {
+    "base": 2,
+    "target": 144,
+    "stock0": 144,
+    "buyPct": 0.8,
+    "mult": 1.005,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.8
+   },
+   "potatoes": {
+    "base": 1,
+    "target": 144,
+    "stock0": 144,
+    "buyPct": 0.8,
+    "mult": 1.005,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.9
+   },
+   "tomatoes": {
+    "base": 3,
+    "target": 49,
+    "stock0": 49,
+    "buyPct": 0.8,
+    "mult": 1.275,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.3
+   },
+   "dressed_chicken": {
+    "base": 7,
+    "target": 66,
+    "stock0": 66,
+    "buyPct": 0.8,
+    "mult": 1.06,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.6
+   },
+   "fish": {
+    "base": 4,
+    "target": 90,
+    "stock0": 90,
+    "buyPct": 0.8,
+    "mult": 1.095,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.8
+   },
+   "cabbage": {
+    "base": 2,
+    "target": 144,
+    "stock0": 144,
+    "buyPct": 0.8,
+    "mult": 1.005,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.8
+   },
+   "pumpkin": {
+    "base": 3,
+    "target": 49,
+    "stock0": 49,
+    "buyPct": 0.8,
+    "mult": 1.275,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.4
+   },
+   "iron_ore": {
+    "base": 3,
+    "target": 41,
+    "stock0": 41,
+    "buyPct": 0.8,
+    "mult": 1.405,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.1
+   },
+   "limestone": {
+    "base": 2,
+    "target": 60,
+    "stock0": 60,
+    "buyPct": 0.8,
+    "mult": 1.035,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.4
+   },
+   "iron_bar": {
+    "base": 8,
+    "target": 22,
+    "stock0": 22,
+    "buyPct": 0.8,
+    "mult": 1.365,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.5
+   },
+   "longshade_timber": {
+    "base": 6,
+    "target": 72,
+    "stock0": 72,
+    "buyPct": 0.8,
+    "mult": 1.065,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.4
+   },
+   "charcoal": {
+    "base": 3,
+    "target": 122,
+    "stock0": 122,
+    "buyPct": 0.8,
+    "mult": 1.065,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.8
+   },
+   "salt": {
+    "base": 6,
+    "target": 25,
+    "stock0": 25,
+    "buyPct": 0.8,
+    "mult": 1.425,
+    "hi": 1.763,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.8
+   },
+   "beeswax": {
+    "base": 8,
+    "target": 32,
+    "stock0": 32,
+    "buyPct": 0.8,
+    "mult": 1.275,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.5
+   },
+   "furs": {
+    "base": 14,
+    "target": 45,
+    "stock0": 45,
+    "buyPct": 0.8,
+    "mult": 1.065,
+    "hi": 1.533,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.3
+   },
+   "leather": {
+    "base": 12,
+    "target": 54,
+    "stock0": 54,
+    "buyPct": 0.8,
+    "mult": 0.93,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.4
+   },
+   "wool": {
+    "base": 4,
+    "target": 90,
+    "stock0": 90,
+    "buyPct": 0.8,
+    "mult": 0.965,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.4
+   },
+   "hemp": {
+    "base": 5,
+    "target": 13,
+    "stock0": 13,
+    "buyPct": 0.8,
+    "mult": 1.105,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.5
+   },
+   "wool_cloth": {
+    "base": 15,
+    "target": 54,
+    "stock0": 54,
+    "buyPct": 0.8,
+    "mult": 0.93,
+    "hi": 1.515,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.5
+   },
+   "raw_hide": {
+    "base": 8,
+    "target": 90,
+    "stock0": 90,
+    "buyPct": 0.8,
+    "mult": 1.065,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.2
+   },
+   "boar_tusk": {
+    "base": 10,
+    "target": 42,
+    "stock0": 42,
+    "buyPct": 0.8,
+    "mult": 1.185,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.1
+   },
+   "elk_antler": {
+    "base": 7,
+    "target": 42,
+    "stock0": 42,
+    "buyPct": 0.8,
+    "mult": 1.185,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.1
+   }
+  },
+  "commodities": true,
+  "appetite": {
+   "_readme": "A commodity market spends at most this share of its purse (its target) on ONE good a day (2026-10-24, the user: a hill village would not throw all its gold at wool or timber it has lived without). stocked: a good the market holds; unstocked: a good with no maker in its reach.",
+   "stocked": 0.1,
+   "unstocked": 0.03
+  },
+  "tile": "ad",
+  "rumorDc": 10
+ },
  "ht_market": {
   "id": "ht_market",
   "title": "Hartwell Market",
@@ -12726,6 +13192,222 @@ window.MARKET_DEFS = {
       {
        "good": "iron_bar",
        "share": 0.35
+      }
+     ]
+    }
+   }
+  }
+ },
+ "adc_levy": {
+  "id": "adc_levy",
+  "title": "The Old Levy Store",
+  "tier": "village shop",
+  "purseTarget": 450,
+  "regen": {
+   "stock": 0.1,
+   "purse": 0.1
+  },
+  "goods": {
+   "brigandine": {
+    "base": 90,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.344,
+    "mult": 1,
+    "world": {
+     "tile": "ad",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.3
+      },
+      {
+       "good": "iron_bar",
+       "share": 0.2
+      }
+     ]
+    }
+   },
+   "hide_armor": {
+    "base": 30,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.333,
+    "mult": 1,
+    "world": {
+     "tile": "ad",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.45
+      }
+     ]
+    }
+   },
+   "studded_leather": {
+    "base": 110,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.345,
+    "mult": 1,
+    "world": {
+     "tile": "ad",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.45
+      }
+     ]
+    }
+   },
+   "chain_jack": {
+    "base": 260,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.35,
+    "mult": 1,
+    "world": {
+     "tile": "ad",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.55
+      }
+     ]
+    }
+   },
+   "torvald_iron_sallet": {
+    "base": 30,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.333,
+    "mult": 1,
+    "world": {
+     "tile": "ad",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "torvald_hide_cap": {
+    "base": 8,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.25,
+    "mult": 1,
+    "world": {
+     "tile": "ad",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "rough_spear": {
+    "base": 8,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.25,
+    "mult": 1,
+    "world": {
+     "tile": "ad",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "shortsword": {
+    "base": 60,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.35,
+    "mult": 1,
+    "world": {
+     "tile": "ad",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "handaxe": {
+    "base": 15,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.333,
+    "mult": 1,
+    "world": {
+     "tile": "ad",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "mace": {
+    "base": 25,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.32,
+    "mult": 1,
+    "world": {
+     "tile": "ad",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "javelin": {
+    "base": 6,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.333,
+    "mult": 1,
+    "world": {
+     "tile": "ad",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "cord_sling": {
+    "base": 4,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.25,
+    "mult": 1
+   },
+   "ring_mail": {
+    "base": 140,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ad",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.45
       }
      ]
     }

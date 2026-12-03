@@ -197,5 +197,28 @@ ok(lend.st.seedLoan && lend.st.seedLoan.back === Math.round(lend.spare * 1.25), 
 const gBefore = lend.st.store.grain; lend.f.campaign_day = 1110; H.settle(lend.f, "pellam");
 ok(!H.state(lend.f, "pellam").seedLoan && H.state(lend.f, "pellam").weeks.concat([]).length > 0 && lend.f.pf_rep_loan_back, "the seed comes back at the next harvest and Merel's report says so");
 
+// ── PHASE 6e (quests/pellam_farm_phase6.md §10): the rick fire ──
+let fires = 0; for (let s = 0; s < 400; s++) if (H.fireYd(s, 1) >= 0) fires++;
+ok(fires > 70 && fires < 130, "about one farm year in four has a rick fire (" + fires + " of 400 seeds)");
+let fs6 = 0; while (H.fireYd(fs6, 1) < 0) fs6++;
+const fireDay = 138 + H.fireYd(fs6, 1);
+const rf = () => { const f = { pf_owned: true, campaign_day: 138, world_seed: fs6 }; H.settle(f, "pellam"); H.setStock(f, "pellam", "cow", 1); return f; };
+const rfAway = rf(); rfAway.campaign_day = fireDay; H.settle(rfAway, "pellam");
+const hay0 = H.state(rfAway, "pellam").hay;
+rfAway.campaign_day = fireDay + 14; H.settle(rfAway, "pellam");
+ok(hay0 > 0 && H.state(rfAway, "pellam").hay === Math.round(hay0 * 0.25 * 10) / 10 && rfAway.pf_rep_rick_fire && !rfAway.pf_fire_now, "a fire with no one there burns three quarters of the hay and Merel's report says so (" + hay0 + " to " + H.state(rfAway, "pellam").hay + ")");
+const rfHere = rf(); rfHere.campaign_day = fireDay - 7; H.settle(rfHere, "pellam");
+H.meetFire(rfHere, "pellam"); const early = rfHere.pf_fire_now; rfHere.campaign_day = fireDay; H.settle(rfHere, "pellam");
+const hayH = H.state(rfHere, "pellam").hay;
+// the night crosses into the next week: the fire is met before the farm settles, and the weekly tick leaves it to the scene
+rfHere.campaign_day = fireDay + 7; H.meetFire(rfHere, "pellam"); H.settle(rfHere, "pellam");
+const now = rfHere.pf_fire_now && !rfHere.pf_rep_rick_fire && H.state(rfHere, "pellam").hay === hayH;
+H.rickFire(rfHere, "pellam", 0.25); const snapF = rfHere.hold_pellam; H.rickFire(rfHere, "pellam", 0.75);
+ok(!early && now && rfHere.hold_pellam === snapF && H.state(rfHere, "pellam").hay === Math.round(hayH * 0.75 * 10) / 10 && !rfHere.pf_fire_now, "met on waking (even a week on, before the farm settles), the fire burns the share the scene passes, once (" + hayH + " to " + H.state(rfHere, "pellam").hay + ")");
+rfHere.campaign_day = fireDay + 14; H.settle(rfHere, "pellam");
+ok(!rfHere.pf_rep_rick_fire && H.state(rfHere, "pellam").hay === Math.round(hayH * 0.75 * 10) / 10, "the weekly tick skips a fire already met in person");
+const bare = { pf_owned: true, campaign_day: 138, world_seed: fs6 }; H.settle(bare, "pellam"); bare.campaign_day = fireDay; H.settle(bare, "pellam"); H.meetFire(bare, "pellam");
+ok(!bare.pf_fire_now && (bare.campaign_day = fireDay + 14, H.settle(bare, "pellam"), !bare.pf_rep_rick_fire), "a farm with no hay has no rick to burn");
+
 console.log(fails ? "\ncheck_holdings: " + fails + " rule(s) broken" : "\ncheck_holdings: all rules hold");
 process.exit(fails ? 1 : 0);

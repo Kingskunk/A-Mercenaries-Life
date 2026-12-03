@@ -177,6 +177,8 @@ A small farm closes off the far end of the lane: a low farmhouse with a byre und
     The assessor came out from Timbermouth for the land tax. She paid him ${pf_last_tax_txt}, most of it from what she had put by.
   *if (pf_rep_tax_kind)
     What she had put by fell short, and he took the rest in grain and stock.
+  *if (pf_rep_rick_fire)
+    One night the hay rick behind the byre caught fire. She and Linnet kept the byre thatch wet until it burned itself out, but most of the hay went, and she points out the black ring in the grass where it stood.
   *if (pf_rep_loan_back)
     Tam Garrow brought the seed grain back at harvest, a quarter over, as he said he would.
   *if (pf_rep_blight)
@@ -937,6 +939,115 @@ At first light Merel finds the gap low in the hedge behind the coop, where the t
 *page_break Back to the yard…
 *goto pf_yard
 
+*comment ── THE RICK FIRE (Phase 6e, quests/pellam_farm_phase6.md §10): one farm year in four the hay rick behind the byre catches in Virgo (holdings.js FIRE). A player who
+*comment sleeps at the farm in that week is woken to it; how the fight goes sets the share of the hay lost (holdings.js rickFire). Away, Merel and Linnet save the byre and
+*comment lose most of it (Merel's report). No trust: it can come again in a later year. ──
+*label pf_fire_loft
+*set scenery_subplace "pellam_farm"
+You wake to fists on the byre door below and Linnet's voice cracking on one word, over and over: "Fire! Fire!"
+*if (time_period = "Morning")
+  Smoke is coming up through the cracks between the boards, and it catches at the back of your throat.
+*else
+  The cracks between the boards have gone orange, and there is smoke at the back of your throat.
+
+*goto pf_fire_hook
+
+*label pf_fire_cottage
+*set scenery_subplace "pellam_farm"
+You wake to fists on your door and Linnet's voice cracking on one word, over and over: "Fire! Fire!"
+*if (time_period = "Morning")
+  Through the gap round the shutter you can see smoke rolling across the yard.
+*else
+  Round the edges of the shutter the dark has gone orange.
+
+*label pf_fire_hook
+You are out in the yard before you are properly awake. The hay rick behind the byre is burning. Flame crawls out of the middle of it and runs along the top, and sparks go up in a column and drift down onto the byre thatch.
+*if (has_horse)
+  Inside the byre, ${horse_name} is kicking at the stall and screaming.
+
+Merel is at the well with her hair down her back, hauling on the rope. "Stacked too green," she shouts at you. "It's cooked from the inside. If it takes the byre we lose the lot!"
+*if (time_period = "Morning")
+  Linnet stands by the byre door with a pail in each hand, waiting to be told.
+*else
+  Linnet stands at the edge of the firelight with a pail in each hand, waiting to be told.
+*choice
+  # Run a bucket line from the well with Merel and Linnet.@{show_stat_hints  [Athletics DC 13]|} [~1 Hour]
+    *gosub_scene dice_engine roll_skill_check 13 "athletics" "" "" "" "" ""
+    *if (check_success)
+      *gosub pf_fire_set "top"
+    *else
+      *gosub pf_fire_set "half"
+    You take the rope from Merel and haul while she and Linnet run the pails, and you throw the first of the water high onto the byre thatch.
+    *if (pf_fire_out = "top")
+      It is slow, filthy work, the pails slopping and the heat pushing at your face, but the sparks die where they land on the wet thatch. By the time the rope has rubbed your palms raw, the fire has sunk to a sullen red glow under the burnt top.
+    *else
+      Then you turn the pails on the rick, but every one hisses into steam, and the fire eats deeper faster than the three of you can wet it. You save the byre, soaking its thatch until it drips, but by the time the well runs muddy, half the rick has burned down to black.
+    *goto pf_fire_end
+  # Climb the rick and fork the burning top down into the yard.@{show_stat_hints  [Acrobatics DC 15]|} [~1 Hour]
+    *gosub_scene dice_engine roll_skill_check 15 "acrobatics" "" "" "" "" ""
+    *if (check_success)
+      *gosub pf_fire_set "crown"
+    *else
+      *gosub pf_fire_set "most"
+    You snatch a hayfork off the byre wall, kick footholds into the side of the rick and haul yourself up into the smoke.
+    *if (pf_fire_out = "crown")
+      Up there the hay is hot under your feet. You dig the fork in under the burning crust and heave it off in smoking slabs into the yard, where Merel and Linnet beat them out with wet sacks. When you slide back down, coughing, only the crown of the rick is gone.
+    *else
+      The rick has burned hollow underneath. Halfway up, the hay gives way under you and you come down in a slide of burning straw, rolling clear onto the cobbles with your sleeve smouldering. By the time you are back on your feet, the fire has broken out lower down, and all Merel can do is keep the byre wet while most of the rick burns.
+    *goto pf_fire_end
+  # Drag the sound hay clear of the fire and save what you can. [~1 Hour]
+    *gosub pf_fire_set "half"
+    You grab a hayfork and start on the far side of the stack, tearing out the hay the fire has not reached and dragging it across the yard, while Merel and Linnet throw water on the byre thatch. The flames take the heart of it, and you let them. When it falls in on itself in a shower of sparks, half the hay lies safe in a heap by the well, stinking of smoke.
+    *goto pf_fire_end
+
+*comment Sets pf_fire_out and burns that share of the hay, once per page (the lock), so a refreshed page keeps the first answer whatever the dice say on the replay.
+*label pf_fire_set
+*params pf_fire_kind
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_fire_out pf_fire_kind
+  *if (pf_fire_out = "crown")
+    *script if (window.Holdings) window.Holdings.rickFire(stats, "pellam", 0.1);
+  *elseif (pf_fire_out = "top")
+    *script if (window.Holdings) window.Holdings.rickFire(stats, "pellam", 0.25);
+  *elseif (pf_fire_out = "half")
+    *script if (window.Holdings) window.Holdings.rickFire(stats, "pellam", 0.5);
+  *else
+    *script if (window.Holdings) window.Holdings.rickFire(stats, "pellam", 0.75);
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*return
+
+*label pf_fire_end
+*set hours_to_pass 1
+*set minutes_to_pass 0
+*set time_advance_call_id "pf_fire_end"
+*gosub_scene calendar advance_time
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Afterward you stand in the yard with Merel, black to the elbows, watching the last of it smoke under the stars.
+*else
+  Afterward you stand in the yard with Merel, black to the elbows, watching the last of it smoke in the grey light.
+*if ((pf_fire_out = "crown") or (pf_fire_out = "top"))
+  She looks at what is left of the rick, then at the byre, wet and whole. "That'll still see the beasts through to midwinter," she says, and wipes her face with the back of her wrist and makes it worse.
+*else
+  She looks at the black heap for a long time. "We'll be buying hay at the Lane come winter," she says. "Better that than the byre." She puts an arm round Linnet and walks her back to the house.
+
+*if (pf_fire_out = "crown")
+  [b][🔥 The rick fire: a little of the hay lost][/b]
+*elseif (pf_fire_out = "top")
+  [b][🔥 The rick fire: a quarter of the hay lost][/b]
+*elseif (pf_fire_out = "half")
+  [b][🔥 The rick fire: half the hay lost][/b]
+*else
+  [b][🔥 The rick fire: most of the hay lost][/b]
+*page_break Back to the yard…
+*goto pf_yard
+
 *comment ── THE LIVESTOCK WORK DAYS (Phase 4 §7): lambing in Taurus, haymaking in Cancer to Leo, the slaughter in Sagittarius. Same rules as the field work days. ──
 *label pf_lambing
 *set hours_to_pass 8
@@ -1298,6 +1409,13 @@ You drop the bar across the door, bank the fire, and stretch out on the mattress
 *if ((pf_fold_stage = "none") and ((((pf_hens > 12) or (pf_geese > 0)) or (pf_sheep > 0)) and ((time_period = "Night") or (time_period = "Pre-Dawn"))))
   *page_break Something wakes you…
   *goto pf_fold_cottage
+*comment THE RICK FIRE (Phase 6e): this year's fire, met by a player who wakes at the farm in its week (holdings.js meetFire, before any settle). Not while Linnet is lost.
+*if ((((time_period = "Night") or (time_period = "Pre-Dawn")) or (time_period = "Morning")) and (pf_ln_leg = 0))
+  *comment replay-ok: meetFire only marks this year's fire as met (st.fireMet); a repeat changes nothing.
+  *script if (window.Holdings) window.Holdings.meetFire(stats, "pellam");
+  *if (pf_fire_now)
+    *page_break Something wakes you…
+    *goto pf_fire_cottage
 *if ((time_period = "Morning") or (time_period = "Pre-Dawn"))
   The cock crows across the yard before the light comes, and you hear the farmhouse door and Merel's clogs on the stones. The ache of the road has eased.
 *elseif (time_period = "Dusk")
@@ -1375,6 +1493,13 @@ You drop the bar across the door, bank the fire, and stretch out on the mattress
 *if ((pf_fold_stage = "none") and ((((pf_hens > 12) or (pf_geese > 0)) or (pf_sheep > 0)) and ((time_period = "Night") or (time_period = "Pre-Dawn"))))
   *page_break Something wakes you…
   *goto pf_fold_loft
+*comment THE RICK FIRE (Phase 6e): this year's fire, met by a player who wakes at the farm in its week (holdings.js meetFire, before any settle). Not while Linnet is lost.
+*if ((((time_period = "Night") or (time_period = "Pre-Dawn")) or (time_period = "Morning")) and (pf_ln_leg = 0))
+  *comment replay-ok: meetFire only marks this year's fire as met (st.fireMet); a repeat changes nothing.
+  *script if (window.Holdings) window.Holdings.meetFire(stats, "pellam");
+  *if (pf_fire_now)
+    *page_break Something wakes you…
+    *goto pf_fire_loft
 *if ((time_period = "Morning") or (time_period = "Pre-Dawn"))
   The cock crows from the yard before there is light in the cracks, and you hear the house door and Merel's clogs on the stones. The ache of the road has eased.
 *elseif (time_period = "Dusk")

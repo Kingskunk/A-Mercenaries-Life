@@ -1,0 +1,186 @@
+*comment ====================================================================================
+*comment ADDERCOMBE MARKET (Addercombe): an open-air market inside the walled muster yard, beside the old levy store.
+*comment Open trade hub "adc_market" (tile "ad", trade.js PILOT, market_defs.json, startup_parts/48_market.txt).
+*comment Closed on the rest day (Hallowday), at night, and while dangerous weather has emptied the yard.
+*comment Doorway option to The Old Levy Store (harwick/addercombe/levy_store.txt; retired quartermaster Rafe Sutton).
+*comment Backdrop: addercombe (scenery.js SCENE_PLACES); ambience: "village" (ambience.js ALIAS).
+*comment ====================================================================================
+
+*label adc_market
+*set minutes_to_pass 5
+*set time_advance_call_id "adc_market_walk_1"
+*gosub_scene harwick/addercombe/addercombe adc_walk_time
+*gosub_scene harwick/addercombe/addercombe adc_market_hours
+*if (not(adc_ok_market))
+  *set shop_open ""
+  *goto adc_market_closed
+*goto adc_market_ground
+
+*label adc_market_ground
+*gosub_scene harwick/addercombe/addercombe adc_market_hours
+*if (not(adc_ok_market))
+  *set shop_open ""
+  *goto adc_market_closed
+*temp mk_first false
+*if (not(adc_market_seen))
+  *set mk_first true
+*set adc_market_seen true
+*temp mk_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+
+[b]◈ ADDERCOMBE MARKET[/b]
+*line_break
+*gosub adc_mk_layers
+
+*label adc_market_menu
+*gosub adc_market_open_panel
+
+*comment Open-world free time: the sidebar's Wait and Rest work on this page.
+*set wait_ok_page page_id
+*choice
+  # ⚖ Settle up with the sellers.
+    *goto adc_market_settle
+  # [b]The Old Levy Store[/b]: step through the wide storehouse doors at the far side of the yard.
+    *set shop_open ""
+    *goto_scene harwick/addercombe/levy_store adc_lv
+  # Walk back out onto Addercombe's lane.
+    *set shop_open ""
+    *goto_scene harwick/addercombe/addercombe adc_return
+
+*comment The trade panel's home: one open market for the yard, every commodity bought and the shelf sold from what it holds. Settling takes the panel's agreed totals (equipment.txt shop_check).
+*label adc_market_open_panel
+*set shop_open "adc_market"
+*set shop_rows ""
+*comment GEN:BEGIN adc_market_panel_rows
+*gosub_scene equipment market_rumor_check "adc_market"
+*comment GEN:END adc_market_panel_rows
+*return
+
+*label adc_market_cart_pass
+*comment GEN:BEGIN adc_market_cart_pass
+*gosub_scene equipment shop_cart_run "market" "adc_market_sell" "adc_market"
+*comment GEN:END adc_market_cart_pass
+*return
+
+*label adc_market_settle
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *gosub_scene equipment shop_begin
+  *gosub adc_market_cart_pass
+  *gosub_scene equipment shop_check
+  *if (shop_verdict = "ok")
+    *set shop_mode "apply"
+    *gosub adc_market_cart_pass
+    *set currency_add_amount (shop_tot_credit - shop_tot_cost)
+    *gosub_scene economy currency_add
+  *else
+    *set shop_mode "clear"
+    *gosub adc_market_cart_pass
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*if (shop_verdict = "empty")
+  You stand a moment beside the trestles with nothing set aside, and trade goes on around you.
+  *page_break Back to the market…
+  *goto adc_market_ground
+*if (shop_verdict = "short")
+  You count your coin against the sums chalked beside the scales and come up short. The goods stay where they are.
+  *page_break Back to the market…
+  *goto adc_market_ground
+*if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
+  You move from trestle to trestle, setting your lots on the iron scales and taking others up, while the sellers chalk each weight until the difference comes square.
+*elseif (shop_tot_bought > 0)
+  You go from stall to stall, having each lot weighed on the scales and counting out the coin, while a yard hand helps carry your crates out to the gate.
+*else
+  At one trestle after another you set your goods on the pan, and each seller counts out coin from a worn leather purse.
+*if (not(shop_quote_line = ""))
+  *line_break
+  ${shop_quote_line}
+*if (not(shop_note_line = ""))
+  *line_break
+  ${shop_note_line}
+*if (shop_tot_sold > 0)
+  *line_break
+  [b][💰 Sold: ${shop_sold_list} for ${shop_credit_desc}][/b]
+*if (shop_tot_bought > 0)
+  *line_break
+  [b][🛒 Bought: ${shop_recv} for ${shop_cost_desc}][/b]
+*set hours_to_pass 0
+*set minutes_to_pass shop_tot_minutes
+*if (shop_tot_sold > 0)
+  *set minutes_to_pass (minutes_to_pass + 5)
+*set time_advance_call_id "adc_market_trade"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*page_break Back to the market…
+*goto adc_market_ground
+
+*label adc_market_closed
+*if (day_of_week = "Hallowday")
+  The timber trestles inside the walled yard stand bare under tied canvas for the rest day. Only stacked empty crates, the quiet stone well, and the bolted doors of the old levy store face the cobbles.
+*elseif (street_life = "empty")
+  The canvas awnings are lashed tight and every basket hauled under the storehouse eaves. Wind and driven weather sweep down off the mountain ridge across the empty yard.
+*else
+  The stalls are cleared and sheeted for the night, bare trestles standing under folded canvas beside the iron cart rings while the wide storehouse doors sit bolted shut.
+
+*goto_scene harwick/addercombe/addercombe adc_return
+
+*comment ── LAYERS ── Walled muster yard market beside the old levy store and stone well.
+*label adc_mk_layers
+*gosub adc_mk_place
+*gosub adc_mk_sky
+*gosub adc_mk_street
+*return
+
+*comment ── LAYER 1: PLACE ── Fixed geography only.
+*label adc_mk_place
+*if (mk_first)
+  The market fills the cobbled muster yard behind the low stone wall, right beside the roofed well and the heavy iron cart rings. Timber trestles under stretched canvas awnings line the open space in front of the wide stone storehouse. Heaped baskets of russet apples, stoppered clay jars of honey, tied grain sacks, and ordinary road provisions crowd the boards, with stacked crates and barrels tucked against the open storehouse doors. The air smells of bruised fruit, beeswax, dry straw, and old leather oil.
+*else
+  The market occupies the walled muster yard beside the roofed well, its canvas awnings and timber trestles of orchard apples, honey jars, and road goods set out in front of the open stone storehouse.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, then ground state.
+*label adc_mk_sky
+*if (weather = "Rain")
+  Rain drums across the stretched canvas awnings, drips off the wooden eaves of the well, and darkens the worn stone wall around the stalls.
+*elseif (weather = "Fog")
+  Pale mist drifts down off the mountainside, hiding the upper slope and hanging damp around the awning poles and the storehouse roof.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow slides off the sloped canvas and gathers along the rims of the stacked crates while the rocky ridge above lies pale and still.
+*elseif (weather = "Clear")
+  *if (time_period = "Dusk")
+    Low copper light slants across the mountainside, warming the stone wall and throwing long shadows beneath the trestles.
+  *else
+    Bright daylight pours into the walled yard, picking out the pale canvas awnings, the clay honey jars, and the stacked apple baskets.
+*else
+  Flat overcast cloud snags along the ridge above, leaving the canvas awnings a muted cream against the grey stone of the storehouse.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Water stands between the worn cobbles beside the well, and the packed earth around the trestle legs feels heavy underfoot.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Damp patches cling to the cobbles and the stone wall from recent rain.
+*return
+
+*comment ── LAYER 3: STREET ── Current market activity.
+*label adc_mk_street
+*if (time_period = "Dusk")
+  Sellers pack leftover apples into lidded baskets, stopper the last clay jars, and lash the canvas corners down as lamps brighten across the lane.
+  *return
+*if (day_of_week = "Marketday")
+  The yard is busy for a mountain village. Carters from Harwick and Dennholt crowd beside the trestles, hefting apple crates, checking the weight of grain sacks, and bargaining over honey jars near the gate.
+  *return
+*if (time_period = "Morning")
+  Growers are setting out fresh baskets of apples and clay jars of honey along the trestles while testing the iron scales hanging from the awning posts.
+  *return
+*if (mk_vignette = 1)
+  A grower tilts a basket of russet apples onto the scale pan and counts copper bits into a tin cup while a driver ties down a crate.
+*elseif (mk_vignette = 2)
+  A woman checks the wax plug on a clay honey jar, taps it tight with her thumb, and sets it neatly beside a loaf of barley bread.
+*elseif (mk_vignette = 3)
+  A wagon driver haggles briefly over a tied sack of oats before heaving it onto his shoulder toward the yard gate.
+*else
+  A villager trades two baskets of dried apple slices for a coil of hemp rope and a bar of tallow at the end trestle.
+*return

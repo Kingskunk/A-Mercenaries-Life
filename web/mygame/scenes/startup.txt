@@ -9240,6 +9240,8 @@
 *create stow_lantern_lane_jewelry_diamond_gold_ring 0
 *create cart_buy_timber_axe 0
 *create cart_buy_stiletto 0
+*create cart_buy_rough_spear 0
+*create cart_buy_cord_sling 0
 *create cart_buy_hunting_bow 0
 *create cart_buy_iron_crowbar 0
 *create cart_buy_torvald_iron_sallet 0
@@ -10171,6 +10173,8 @@
 *create market_pc_market ""
 *create market_ml_market ""
 *create market_eth_market ""
+*create market_adc_market ""
+*create market_adc_levy ""
 *create market_eth_lodge ""
 *create market_ht_market ""
 *create market_htstore ""
@@ -11311,6 +11315,11 @@
 *create pf_mv_count 0
 *comment pf_mv_page: the page whose answer pf_mv_tonight holds (its own lock: the sleep page's later steps keep the shared stat_bump lock free).
 *create pf_mv_page 0
+*comment The rick fire (Phase 6e, holdings.js rickFire): pf_fire_now this year's fire has come and its week is still open (published by settle);
+*comment pf_rep_rick_fire it burned while the player was away (Merel's report); pf_fire_out how the fight went, read by the page's prose ("crown", "top", "half", "most").
+*create pf_fire_now false
+*create pf_rep_rick_fire false
+*create pf_fire_out ""
 *comment ── THE BOUNDARY STONE (Pellam farm, Phase 5d; timbermouth/barleycross/pellam_boundary_stone.txt; plan Resources & Quest/quests/pellam_boundary_stone.md) ──
 *comment bs_stage: "none" -> "told" (Merel) -> "disputed" (the clerk; the hearing is set) -> "won" or "lost". bs_told_day / bs_hearing_day: the day of each.
 *create bs_stage "none"
@@ -11506,9 +11515,17 @@
 *comment The Reeve's Hall: hours flags set by adc_hall_hours in addercombe.txt.
 *create adc_ok_hall false
 *create adc_hall_closed_reason ""
-*comment Addercombe Market: hours flags set by adc_market_hours in addercombe.txt.
+*comment Addercombe Market (harwick/addercombe/addercombe_market.txt): hours flags and first-visit flag.
 *create adc_ok_market false
 *create adc_market_closed_reason ""
+*create adc_market_seen false
+*comment The Old Levy Store (harwick/addercombe/levy_store.txt): Rafe Sutton intro and talk flags.
+*create adc_levy_seen false
+*create met_rafe false
+*create adc_lv_gave_name false
+*create adc_lv_asked_yard false
+*create adc_lv_asked_service false
+*create adc_lv_asked_books false
 *comment --- GAME SETTINGS ---
 *comment The real first choice of the game, reached the instant the *create preamble above finishes. Everything
 *comment past this point -- the actual "Begin Campaign" vs. "Developer" fork, the 8 character presets, the combat

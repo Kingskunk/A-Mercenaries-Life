@@ -1,9 +1,10 @@
 *comment ====================================================================================
 *comment ADDERCOMBE: a manor village in a narrow fold below Thorne Hall, under the Viscounty of Harwick (overworld tile "ad").
+*comment Wired stops:
+*comment   - addercombe_market.txt (Addercombe Market; trade hub adc_market; doorway to The Old Levy Store)
 *comment Planned stops (hub-only placeholders until each scene file is built):
 *comment   - The Reeve's Hall (reeve Marion Cole + notice board)
 *comment   - The Old Stirrup (inn; innkeeper Mabel Pryor)
-*comment   - Addercombe Market (orchard produce stalls + Rafe Sutton's old levy store)
 *comment Backdrop: addercombe (scenery.js SCENE_PLACES); ambience: "village" (ambience.js ALIAS).
 *comment ====================================================================================
 
@@ -133,10 +134,10 @@
     *goto adc_inn_stub
   *if (adc_ok_market)
     # [b]Addercombe Market[/b]: the yard stalls and the old levy store. [~5 min]
-      *goto adc_market_stub
+      *goto_scene harwick/addercombe/addercombe_market adc_market
   *else
     # [b]Addercombe Market[/b] (${adc_market_closed_reason}).
-      *goto adc_market_closed
+      *goto_scene harwick/addercombe/addercombe_market adc_market_closed
   # [b]The road out of the village[/b]: leave Addercombe.
     *set ow_pos "ad"
     *goto_scene overworld/overworld ow_here
@@ -154,16 +155,6 @@ The heavy timber door of the Reeve's Hall is ${adc_hall_closed_reason}, with no 
 
 *label adc_inn_stub
 You cross the lower lane beneath the painted sign of a rusted stirrup hung from an apple branch. The smell of woodsmoke and warm cider drifts through the doorway of The Old Stirrup, though the inn's interior is not open for play yet.
-
-*goto adc_menu
-
-*label adc_market_stub
-You step through the gate into the cobbled muster yard. Iron cart rings line the stone wall above a row of trestles, and the wide doors of the old levy store stand propped open at the far end, though the market and store are not open for play yet.
-
-*goto adc_menu
-
-*label adc_market_closed
-The cobbled muster yard is ${adc_market_closed_reason}, with bare trestles stacked against the stone wall and the levy store doors bolted shut.
 
 *goto adc_menu
 

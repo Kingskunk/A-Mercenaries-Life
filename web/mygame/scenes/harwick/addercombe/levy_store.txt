@@ -1,0 +1,294 @@
+*comment ====================================================================================
+*comment THE OLD LEVY STORE (Addercombe): stone-and-timber storehouse opening straight onto the cobbled muster yard (reached from addercombe_market.txt).
+*comment Open whenever Addercombe Market is open (hours helper: addercombe.txt adc_market_hours).
+*comment NPC: Rafe Sutton (human man, late 50s, thick-shouldered, cropped grey hair, stubbled jaw, weathered hands scarred from awls and iron rings, heavy waxed leather apron over a faded wool coat with old badge stitch-marks, stiff left knee propped on a low stool). Gruff, soldier-plain, practical. Introduces himself on first contact (met_rafe).
+*comment Shop: Rafe's surplus counter, trade "adc_levy" (tools/gear_catalog.json adc_levy_buy / adc_levy_sell, market_defs.json, trade.js PILOT): mended levy armor, caps, and plain arms.
+*comment Backdrop: generic_trade_shop (scenery.js SCENE_PLACES); ambience: "shop" (ambience.js ALIAS).
+*comment ====================================================================================
+
+*label adc_lv
+*gosub_scene harwick/addercombe/addercombe adc_market_hours
+*if (not(adc_ok_market))
+  *set shop_open ""
+  *goto_scene harwick/addercombe/addercombe_market adc_market_closed
+*goto adc_lv_front
+
+*label adc_lv_front
+*set shop_open ""
+*gosub_scene harwick/addercombe/addercombe adc_market_hours
+*if (not(adc_ok_market))
+  *goto_scene harwick/addercombe/addercombe_market adc_market_closed
+*temp lv_first false
+*if (not(adc_levy_seen))
+  *set lv_first true
+*set adc_levy_seen true
+*temp lv_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+*temp lv_show false
+*if (((not(adc_lv_asked_yard)) or (not(adc_lv_asked_service))) or (not(adc_lv_asked_books)))
+  *set lv_show true
+
+[b]◈ THE OLD LEVY STORE[/b]
+*line_break
+*gosub adc_lv_layers
+*goto adc_lv_menu
+
+*label adc_lv_menu
+*set shop_open ""
+*temp lv_show false
+*if (((not(adc_lv_asked_yard)) or (not(adc_lv_asked_service))) or (not(adc_lv_asked_books)))
+  *set lv_show true
+*comment Open-world free time: the sidebar's Wait and Rest work on this page.
+*set wait_ok_page page_id
+*choice
+  # Step up to the plank counter to look over the surplus kit.
+    *goto adc_levy_counter
+  *if (lv_show)
+    # Talk to @{(met_rafe) Rafe Sutton|the quartermaster}.
+      *goto adc_lv_talk
+  # Step back out into Addercombe Market.
+    *goto_scene harwick/addercombe/addercombe_market adc_market_ground
+
+*comment ── LAYERS ── Indoor stone-and-timber storehouse off the muster yard.
+*label adc_lv_layers
+*gosub adc_lv_place
+*gosub adc_lv_sky
+*gosub adc_lv_street
+*return
+
+*comment ── LAYER 1: PLACE ── Fixed geography only.
+*label adc_lv_place
+*if (lv_first)
+  Wide timber doors stand propped open onto the cobbled muster yard, letting grey daylight spill across a packed-earth floor strewn with wood shavings and leather trimmings. Heavy rafters overhead hold hanging straps, oilskin capes, and bundles of spare wooden hafts. Along the stone walls stand deep wooden racks stacked with mended gambesons, oiled hide jerkins, iron skullcaps, and plain levy spears, shortswords, and handaxes.
+
+  A broad plank counter divides the front room from a back workbench piled with awls, waxed linen thread, a box of loose iron buckles, and a chalk slate beside a tied stack of wooden account strips. The air smells of tallow grease, damp wool, cold iron, and old saddle oil.
+*else
+  The old levy store smells of tallow grease, cold iron, and leather oil: heavy rafters hung with spare straps, wall racks of mended armor and plain levy arms, and the plank counter fronting a workbench of stitching awls and chalk slates.
+*return
+
+*comment ── LAYER 2: SKY ── Indoor place: one muffled weather line.
+*label adc_lv_sky
+*if (weather = "Rain")
+  Rain patters steadily across the stone tiles overhead and drips past the wide threshold onto the yard cobbles outside.
+*elseif (weather = "Fog")
+  Pale mountain mist hangs right outside the open double doors, softening the light over the front racks.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Cold air slips through the open doorway while wet snow flecks the cobbles just beyond the sill.
+*elseif (weather = "Clear")
+  *if (time_period = "Dusk")
+    Low copper light slants across the threshold, catching the dulled edges of the iron skullcaps along the rack.
+  *else
+    Clear daylight spills through the wide doorway, lighting the scarred plank counter and the dust floating under the rafters.
+*else
+  Flat grey daylight reaches partway across the earthen floor, leaving the back racks in cool shadow.
+*return
+
+*comment ── LAYER 3: STREET ── Rafe Sutton introduces himself on first contact.
+*label adc_lv_street
+*if (lv_first)
+  *set met_rafe true
+  Behind the plank counter sits a thick-shouldered human man in his late fifties with cropped grey hair, a stubbled jaw, and broad hands scarred along the knuckles from iron rings and stitching awls. He wears a heavy waxed leather apron over a faded wool coat whose collar still shows the pale stitch-marks of an old badge, and his stiff left knee rests propped on a low wooden stool.
+
+  He sets down a brass buckle and looks you over with a soldier's practical eye. "Rafe Sutton. Former quartermaster, now I patch what comes back from the road and sell what still holds a stitch. Give me your name if you're browsing, or tell me what you're short of."
+  *if (not(adc_lv_gave_name))
+    *set adc_lv_gave_name true
+    You give him your name as you glance along the racks. Rafe gives a single nod. "Fair enough, ${name}. Look all you like, just don't drop a skullcap on my good foot."
+  *return
+*elseif (lv_vignette = 1)
+  Rafe Sutton punches a fresh hole through a mended shoulder strap with a steel awl, glancing up with a grunt of greeting as you step across the sill.
+*elseif (lv_vignette = 2)
+  Rafe Sutton works a rag of tallow grease along the cheek-guard of an iron skullcap, nodding you toward the plank counter without breaking rhythm.
+*elseif (lv_vignette = 3)
+  Rafe Sutton wipes chalk figures off his slate with a damp sleeve and shifts his stiff left knee on the stool as you come in.
+*else
+  Rafe Sutton checks the binding on a bundle of rough spear hafts beside the counter, giving you a brief nod from behind his leather apron.
+*return
+
+*comment ── THE SURPLUS COUNTER ── Rafe's trade panel (trade "adc_levy"): sells mended levy armor, caps, and plain arms, and buys back used kit at pawn rates.
+*label adc_levy_counter
+*gosub_scene harwick/addercombe/addercombe adc_market_hours
+*if (not(adc_ok_market))
+  *set shop_open ""
+  *goto_scene harwick/addercombe/addercombe_market adc_market_closed
+[b]◈ THE OLD LEVY STORE: SURPLUS COUNTER[/b]
+*line_break
+Rafe shifts his weight onto the plank counter, resting his scarred forearms beside his leather-stitching awl. Along the racks behind him hang mended studded gambesons, oiled hide and studded leather, a patched mail shirt, iron skullcaps, and plain levy arms wiped clean of rust.
+*gosub adc_levy_open_panel
+*set wait_ok_page page_id
+*choice
+  # ⚖ Settle up with Rafe.
+    *goto adc_levy_settle
+  # Step back from the counter.
+    *set shop_open ""
+    *goto adc_lv_front
+
+*label adc_levy_open_panel
+*set shop_open "adc_levy"
+*set shop_rows ""
+*comment GEN:BEGIN adc_levy_panel_rows
+*gosub_scene equipment shop_row_add "brigandine"
+*gosub_scene equipment shop_row_add "hide_armor"
+*gosub_scene equipment shop_row_add "studded_leather"
+*gosub_scene equipment shop_row_add "chain_jack"
+*gosub_scene equipment shop_row_add "torvald_iron_sallet"
+*set shop_rows (shop_rows & "torvald_hide_cap~|")
+*set shop_rows (shop_rows & "rough_spear~|")
+*gosub_scene equipment shop_row_add "shortsword"
+*set shop_rows (shop_rows & "handaxe~|")
+*set shop_rows (shop_rows & "mace~|")
+*set shop_rows (shop_rows & "javelin~|")
+*set shop_rows (shop_rows & "cord_sling~|")
+*comment GEN:END adc_levy_panel_rows
+*return
+
+*label adc_levy_cart_pass
+*comment GEN:BEGIN adc_levy_cart_pass
+*set shop_buyer "pawn"
+*set gear_shop "adc_levy_sell"
+*if (cart_sell_brigandine > 0)
+  *gosub_scene equipment shop_cart_sell "brigandine"
+*if (cart_sell_hide_armor > 0)
+  *gosub_scene equipment shop_cart_sell "hide_armor"
+*if (cart_sell_studded_leather > 0)
+  *gosub_scene equipment shop_cart_sell "studded_leather"
+*if (cart_sell_chain_jack > 0)
+  *gosub_scene equipment shop_cart_sell "chain_jack"
+*if (cart_sell_ring_mail > 0)
+  *gosub_scene equipment shop_cart_sell "ring_mail"
+*if (cart_sell_torvald_iron_sallet > 0)
+  *gosub_scene equipment shop_cart_sell "torvald_iron_sallet"
+*if (cart_sell_torvald_hide_cap > 0)
+  *gosub_scene equipment shop_cart_sell "torvald_hide_cap"
+*if (cart_sell_rough_spear > 0)
+  *gosub_scene equipment shop_cart_sell "rough_spear"
+*if (cart_sell_shortsword > 0)
+  *gosub_scene equipment shop_cart_sell "shortsword"
+*if (cart_sell_handaxe > 0)
+  *gosub_scene equipment shop_cart_sell "handaxe"
+*if (cart_sell_mace > 0)
+  *gosub_scene equipment shop_cart_sell "mace"
+*if (cart_sell_javelin > 0)
+  *gosub_scene equipment shop_cart_sell "javelin"
+*if (cart_sell_cord_sling > 0)
+  *gosub_scene equipment shop_cart_sell "cord_sling"
+*set gear_shop "adc_levy"
+*if (cart_buy_brigandine > 0)
+  *gosub_scene equipment shop_cart_buy "brigandine"
+*if (cart_buy_hide_armor > 0)
+  *gosub_scene equipment shop_cart_buy "hide_armor"
+*if (cart_buy_studded_leather > 0)
+  *gosub_scene equipment shop_cart_buy "studded_leather"
+*if (cart_buy_chain_jack > 0)
+  *gosub_scene equipment shop_cart_buy "chain_jack"
+*if (cart_buy_torvald_iron_sallet > 0)
+  *gosub_scene equipment shop_cart_buy "torvald_iron_sallet"
+*if (cart_buy_torvald_hide_cap > 0)
+  *gosub_scene equipment shop_cart_buy "torvald_hide_cap"
+*if (cart_buy_rough_spear > 0)
+  *gosub_scene equipment shop_cart_buy "rough_spear"
+*if (cart_buy_shortsword > 0)
+  *gosub_scene equipment shop_cart_buy "shortsword"
+*if (cart_buy_handaxe > 0)
+  *gosub_scene equipment shop_cart_buy "handaxe"
+*if (cart_buy_mace > 0)
+  *gosub_scene equipment shop_cart_buy "mace"
+*if (cart_buy_javelin > 0)
+  *gosub_scene equipment shop_cart_buy "javelin"
+*if (cart_buy_cord_sling > 0)
+  *gosub_scene equipment shop_cart_buy "cord_sling"
+*comment GEN:END adc_levy_cart_pass
+*return
+
+*label adc_levy_settle
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *gosub_scene equipment shop_begin
+  *gosub adc_levy_cart_pass
+  *gosub_scene equipment shop_check
+  *if (shop_verdict = "ok")
+    *set shop_mode "apply"
+    *gosub adc_levy_cart_pass
+    *set currency_add_amount (shop_tot_credit - shop_tot_cost)
+    *gosub_scene economy currency_add
+  *else
+    *set shop_mode "clear"
+    *gosub adc_levy_cart_pass
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*if (shop_verdict = "empty")
+  You stand a moment at the plank counter with nothing set aside, and Rafe goes back to waxing a length of linen thread.
+  *page_break Back to the counter…
+  *goto adc_levy_counter
+*if (shop_verdict = "short")
+  You count your coin against Rafe's chalked sum and come up short. "No tick, ${name}," he says gruffly, setting the piece back on the rack. "I've got enough unpaid tabs up the hill already."
+  *page_break Back to the counter…
+  *goto adc_levy_counter
+*if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
+  Rafe checks the seams and edges of what you lay across the planks, slides your chosen kit over, and squares the coin from a dented tin box under the counter.
+*elseif (shop_tot_bought > 0)
+  Rafe lifts your purchase off the pegs, tests every buckle and binding once with his thumb, and drops your coin into his dented tin box.
+*else
+  Rafe turns your old kit over in his scarred hands, checks for split seams and soft iron, and counts out coin from the tin box beneath the counter.
+*if (not(shop_quote_line = ""))
+  *line_break
+  ${shop_quote_line}
+*if (not(shop_note_line = ""))
+  *line_break
+  ${shop_note_line}
+*if (shop_tot_sold > 0)
+  *line_break
+  [b][💰 Sold: ${shop_sold_list} for ${shop_credit_desc}][/b]
+*if (shop_tot_bought > 0)
+  *line_break
+  [b][🛒 Bought: ${shop_recv} for ${shop_cost_desc}][/b]
+*set hours_to_pass 0
+*set minutes_to_pass shop_tot_minutes
+*if (shop_tot_sold > 0)
+  *set minutes_to_pass (minutes_to_pass + 5)
+*set time_advance_call_id "adc_levy_trade"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*page_break Back to the counter…
+*goto adc_levy_counter
+
+*comment ── TALK TO RAFE SUTTON ── 1 place topic + 2 personal topics, each grounded in a cue.
+*label adc_lv_talk
+You lean an elbow on the scarred plank counter beside Rafe's stitching tools.
+
+*label adc_lv_talk_menu
+*if ((adc_lv_asked_yard and adc_lv_asked_service) and adc_lv_asked_books)
+  Rafe lifts his awl and nods toward the racks. "That's about all the talk I've got in me before this strap sews itself, ${name}. Shout if you need kit."
+
+  *goto adc_lv_menu
+*choice
+  *if (not(adc_lv_asked_yard))
+    # Ask about the muster yard and all the mended kit on the racks.
+      *set adc_lv_asked_yard true
+      "This place looks built for fitting out a company of soldiers, not storing apples," you say, glancing back toward the iron rings bolted along the stone wall outside. "Where does all this kit come from?"
+
+      Rafe gives a dry bark of a laugh. "Sharp eyes. When Viscount Reyner calls the muster out of Harwick, recruits march through that yard to be counted, paired with carts, and kitted out. Once they march off, the yard goes back to apples and bees. When men come home off border duty, half of them want coin more than a battered skullcap or a split gambeson. I buy it back cheap, stitch what's still honest, and put it on the racks."
+
+      *goto adc_lv_talk_menu
+  *if (not(adc_lv_asked_service))
+    # Ask about his stiff knee and the old badge-marks on his wool coat.
+      *set adc_lv_asked_service true
+      "That stiff knee and the stitch-marks on your collar don't look like they came from apple-picking," you say, nodding toward the stool under his left leg. "You marched under Harwick's banner?"
+
+      "Under Sir Roland Thorne, thirty years back in the Grey Rising," Rafe says, resting a palm on the knee. "Baggage and kit master. Took an imperial wagon wheel across the joint the day Cassivar's field army broke. Up at Thorne Hall they hang the torn imperial banner Sir Roland took in that fight." His voice drops a notch. "Good man, Sir Roland. Still, three Addercombe tenants died holding the wagon line so he could cut the standard-bearer down, and you won't find their names on any wall up on that hill."
+
+      *goto adc_lv_talk_menu
+  *if (not(adc_lv_asked_books))
+    # Ask about the chalk slate and account strips beside his tools.
+      *set adc_lv_asked_books true
+      "Most quartermasters retire to a bench by the fire, not a stack of village accounts," you say, eyeing the chalk slate and tied strips behind his awl. "Looks like you're still balancing somebody's books."
+
+      Rafe lets out a slow breath through his nose. "Sir Gervase Thorne won't touch a merchant's coin or owe a copper to a Hartwell counting house. He'll trust an old soldier, though. So I sell the Hall's surplus apples, honey, and old kit, and I square what the Hall owes the village against tenant dues with the reeve before open court so neither of them has to lose face." He taps the slate with one blunt finger. "Hard work stretching orchard rents to arm six household men through winter, ${name}, and pride doesn't buy mail-rings."
+
+      *goto adc_lv_talk_menu
+  # Step back from the counter.
+    You push off the plank counter and leave Rafe to his stitching.
+
+    *goto adc_lv_menu
