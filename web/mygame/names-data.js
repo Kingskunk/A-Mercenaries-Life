@@ -5,7 +5,7 @@
  * same name, so a quest keeps ONE number (a seed) instead of a name string, and asks again whenever it needs the name:
  * on the posting, at the door, at the reward. A page refresh cannot change a name, because nothing here is random.
  *
- *   NameGen.make("human", "f", "port", 1007)  ->  { first: "Marta", last: "Weaver", full: "Marta Weaver" }
+ *   NameGen.make("human", "f", "port", 1007)  ->  { first: "Dove", last: "Salter", full: "Dove Salter", gender: "f" }
  *
  * race    "human", "dwarf", "elf", "halfling", "half_orc", "half_elf" or "tiefling". An unknown race throws, so a typo is found while
  *         writing, not by a player. Half-orcs have a single name and no surname.
@@ -41,7 +41,7 @@
       "Darion", "Alistair", "Garrett", "Bram", "Cedric", "Eric", "Felix", "Gideon", "Hugo", "Kenneth", "Lucas", "Myles", "Nolan",
       "Orin", "Quentin", "Raymond", "Silas", "Tristram", "Ulric", "Vance", "Walter", "Yorick", "Alden", "Beric", "Cassian",
       "Edmund", "Francis", "Gavin", "Hal", "Idris", "Julian", "Kellan", "Leif", "Merrick", "Nash", "Owen", "Pascal", "Roland",
-      "Tobin", "Urban", "Vaughn", "Wade"
+      "Tobin", "Urban", "Vaughn", "Wade", "Wymond", "Aylmer", "Wystan", "Humfrey"
     ],
     female: [
       "Angeline", "Dona", "Kathleen", "Maira", "Atala", "Elena", "Kaya", "Marta", "Priska", "Betha", "Esvele", "Keri", "Maura",
@@ -50,12 +50,12 @@
       "Ada", "Bianca", "Cora", "Daphne", "Evangeline", "Freya", "Greta", "Hannah", "Iona", "Katherina", "Lucinda", "Marceline",
       "Nadine", "Odette", "Phoebe", "Rae", "Ramona", "Sabrina", "Tallulah", "Ursuline", "Vivian", "Winona", "Yvotte", "Zada",
       "Amity", "Bryn", "Cassia", "Dove", "Fay", "Gemma", "Hope", "Jewell", "Lark", "Maren", "Pearl", "Raven", "Sage", "Tove",
-      "Vesper", "Winter", "Amara", "Linnea", "Corina", "Rosalind", "Saffron", "Tressa"
+      "Vesper", "Winter", "Amara", "Linnea", "Corina", "Rosalind", "Saffron", "Tressa", "Hester", "Avice", "Sybil", "Edith"
     ],
     surnames: {
       // Named for a trade. Port Valen is full of them.
       trade: ["Baker", "Carver", "Fisher", "Glover", "Joiner", "Mason", "Reeve", "Shepherd", "Tanner", "Weaver", "Fletcher",
-        "Mercer", "Hunter", "Locke", "Knight", "Palmer", "Keller", "Jager"],
+        "Mercer", "Hunter", "Locke", "Knight", "Palmer", "Keller", "Jager", "Roper", "Dyer", "Salter", "Souter", "Shipwright"],
       // Named for a place on the ground: a ford, a hill, a lake.
       place: ["Bell", "Camp", "Dell", "Edge", "Ford", "Glen", "Hill", "Isle", "Kirk", "Lake", "Moor", "Park", "Shaw", "Trent",
         "Vale", "West", "York", "Cross", "Brook", "Upton", "Underhill", "Barrow", "Caldwell", "Galloway", "Holloway", "Langdon",
@@ -64,12 +64,12 @@
       plain: ["Agosto", "Chernin", "Pashar", "Baveg", "Jenor", "Kilon", "Rhasser", "Bersk", "Dotsk", "Rodod", "Heno", "Helder",
         "Nocram", "Starag", "Rein", "Bekham", "Adler", "Castellan", "Vandermeer", "Zimmerman", "Zeiler", "Yeager", "Sinclair",
         "Lawson", "Jennings", "Ingram", "Randal", "Garret", "Naylor", "Ross", "Owen", "Quincy", "Quirk", "Albright", "Thorne",
-        "Young", "Sterling", "Ivory", "Joy", "Drake", "Vance", "Winter"],
+        "Young", "Sterling", "Ivory", "Joy", "Drake", "Vance", "Winter", "Sorel", "Varenne", "Rovet", "Bramelin"],
       // Joined words: older, harder names, the kind the Marches keep.
       compound: ["Brightman", "Eaglecut", "Lowguard", "Sagebane", "Amberfall", "Brightwood", "Evenwood", "Ashfallow", "Buckman",
         "Tallstag", "Barleymight", "Tarrenblade", "Underwitch", "Dawnridge", "Valor", "Lightspear", "Yellowbird", "Blackwood",
         "Everhart", "Foxglove", "Hawthorne", "Ironwood", "Morningstar", "Nightshade", "Ravenscroft", "Duskryn", "Caskhorn",
-        "Queller"]
+        "Queller", "Alderwick", "Brackenfold", "Reedcombe", "Kettleshaw", "Ryeacre"]
     },
     // Which surname groups each region draws from. A group listed once is one share of the pool, so lists are weighted by size.
     regions: {
@@ -83,14 +83,15 @@
   var DWARF = {
     male: ["Adrik", "Darrak", "Grammin", "Morgran", "Thoradin", "Alberich", "Delg", "Grenmar", "Orsik", "Baern", "Eberk", "Harbek",
       "Oskar", "Tordek", "Barendd", "Einkil", "Hardur", "Rangrim", "Traubon", "Brottor", "Fargrim", "Kildrak", "Regmus", "Ulfgar",
-      "Flint", "Magdar", "Rurik", "Veit", "Gardain", "Melram", "Taklinn", "Vondal"],
+      "Flint", "Magdar", "Rurik", "Veit", "Gardain", "Melram", "Taklinn", "Vondal", "Keldrik", "Hadrun"],
     female: ["Amber", "Eldeth", "Hlin", "Ketsyl", "Riswynn", "Artin", "Eldille", "Jynra", "Kristryd", "Sannl", "Audhild", "Falkrunn",
       "Ingva", "Lasros", "Torbera", "Bardryn", "Finellin", "Kathra", "Liftrasa", "Tordelle", "Bellinn", "Gunnloda", "Karra", "Lyswin",
-      "Torgga", "Dagnal", "Gurdis", "Katleen", "Mardred", "Tyssael", "Diesa", "Helja", "Ketris", "Redrielle", "Ungart"],
+      "Torgga", "Dagnal", "Gurdis", "Katleen", "Mardred", "Tyssael", "Diesa", "Helja", "Ketris", "Redrielle", "Ungart",
+      "Brenhild", "Orsva"],
     surnames: { clan: ["Axebreaker", "Frostbeard", "Junipkil", "Oathseeker", "Stormhammer", "Balderk", "Frosthammer", "Kraghammer",
       "Redjaw", "Stormreaver", "Gorunn", "Kragjaw", "Rockbreaker", "Strakeln", "Birchstone", "Gritsword", "Loderr", "Rockhammer",
       "Torunn", "Brawnanvil", "Holderhek", "Lutgehr", "Rumnaheim", "Underbane", "Dankil", "Ironfist", "Silverbeard", "Undershield",
-      "Fireforge", "Ironjaw", "Mountainhall", "Stormbreaker"] },
+      "Fireforge", "Ironjaw", "Mountainhall", "Stormbreaker", "Slatebrow", "Kilnhand", "Deepmantle"] },
     regions: { any: ["clan"] }
   };
 
@@ -98,14 +99,15 @@
   var ELF = {
     male: ["Adran", "Berrian", "Faelar", "Laucian", "Riardon", "Aelar", "Carric", "Gaelin", "Lysanthir", "Rolen", "Aien", "Delmuth",
       "Galinndan", "Mindartis", "Soveliss", "Aramil", "Elwin", "Hadarai", "Paelias", "Thamior", "Arranis", "Enialis", "Heian",
-      "Paeral", "Tharivol", "Aust", "Erdan", "Himo", "Peren", "Theren", "Beiro", "Erevan", "Immeral", "Quarion", "Varis"],
+      "Paeral", "Tharivol", "Aust", "Erdan", "Himo", "Peren", "Theren", "Beiro", "Erevan", "Immeral", "Quarion", "Varis",
+      "Lethir", "Elaren"],
     female: ["Adrie", "Birel", "Ielenia", "Meriele", "Shannairra", "Althaea", "Caelynn", "Jelenneth", "Shava", "Anastrianna",
       "Drusilia", "Kaylin", "Naivara", "Sharia", "Andraste", "Enna", "Quelenna", "Silaqui", "Antinua", "Esta", "Quillathe", "Soora",
-      "Ava", "Faylen", "Leshanna", "Saria", "Thia", "Bethrynna", "Felosial", "Lia", "Sariel", "Valanthe"],
+      "Ava", "Faylen", "Leshanna", "Saria", "Thia", "Bethrynna", "Felosial", "Lia", "Sariel", "Valanthe", "Aveniel", "Thessara"],
     surnames: { family: ["Ashgrove", "Gemblossom", "Moonbrook", "Oakstaff", "Starflower", "Gemflower", "Moonsnow", "Riverbreeze",
       "Stillhawk", "Dawnhorn", "Goldbrook", "Moonwhisper", "Runemaster", "Sunweaver", "Diamonddew", "Goldpetal", "Nightbreeze",
       "Silverfrond", "Windstar", "Echorn", "Greencloak", "Nightmeadow", "Silverhand", "Windwalker", "Eroth", "Irian", "Nightwing",
-      "Silverspear", "Yhendorn", "Everlove", "Melruth", "Oakenpetal", "Slenderbow", "Yrindae"] },
+      "Silverspear", "Yhendorn", "Everlove", "Melruth", "Oakenpetal", "Slenderbow", "Yrindae", "Aspenveil", "Alderwake"] },
     regions: { any: ["family"] }
   };
 
@@ -113,13 +115,13 @@
   var HALFLING = {
     male: ["Ander", "Arlos", "Barver", "Cade", "Corrin", "Eldon", "Erhorn", "Errich", "Faldon", "Finnan", "Garret", "Kaswan",
       "Lindal", "Linton", "Lyle", "Merric", "Milo", "Norwrick", "Orios", "Osborn", "Pankin", "Panner", "Perrin", "Reed", "Roscoe",
-      "Tegin", "Wellby"],
+      "Tegin", "Wellby", "Nim"],
     female: ["Andry", "Anwyn", "Bree", "Breelle", "Bremia", "Callie", "Chenda", "Cora", "Diana", "Euphemia", "Faymia", "Jillian",
       "Jaysica", "Kella", "Lavinia", "Ledove", "Lidda", "Merla", "Nedda", "Paela", "Portia", "Seraphina", "Shaena", "Trym", "Vani",
-      "Verna"],
+      "Verna", "Mallow", "Clover"],
     surnames: { family: ["Brushgather", "Goodbarrel", "Greenbottle", "Highhill", "Hilltopple", "Leagallow", "Tealeaf", "Thorngage",
       "Tosscobble", "Underbough", "Feathershine", "Humblesun", "Hazelstream", "Ironflow", "Palebranch", "Raindraft", "Sunvale",
-      "Turnvale", "Earthflower", "Cinderspark", "Starthorn"] },
+      "Turnvale", "Earthflower", "Cinderspark", "Starthorn", "Bramblewell", "Ruskettle", "Oatbottle"] },
     regions: { any: ["family"] }
   };
 
@@ -127,11 +129,12 @@
   var HALF_ORC = {
     male: ["Dench", "Gell", "Holg", "Krusk", "Shump", "Feng", "Henk", "Imsh", "Ront", "Thokk", "Argran", "Braak", "Brok", "Brulog",
       "Brug", "Cagak", "Drull", "Gorgrim", "Gorrdic", "Grul", "Grulnash", "Grumthak", "Karnok", "Kashek", "Khorerg", "Khormud",
-      "Krug", "Kurnok", "Mhurren", "Olof", "Orm", "Ovak", "Shlob", "Threnak", "Tushok", "Urgak", "Vrekha", "Volen", "Wraog", "Yorg"],
+      "Krug", "Kurnok", "Mhurren", "Olof", "Orm", "Ovak", "Shlob", "Threnak", "Tushok", "Urgak", "Vrekha", "Volen", "Wraog", "Yorg",
+      "Drenk", "Vorgun", "Sarnak"],
     female: ["Baggi", "Engong", "Sutha", "Emen", "Myev", "Ownka", "Vola", "Yevelda", "Aeka", "Alavara", "Amlorna", "Arha", "Ashga",
       "Bilga", "Brakka", "Fynara", "Kansif", "Kavalin", "Lurka", "Neega", "Rhorui", "Tylvanya", "Ushara", "Voranika", "Xilvara",
       "Zarkoth", "Theldra", "Grix", "Shana", "Kalla", "Drusa", "Korra", "Mazoga", "Azra", "Bolka", "Graia", "Hilda", "Mogra", "Raska",
-      "Svala", "Tula", "Vraka", "Yvaine", "Zora", "Bragga"],
+      "Svala", "Tula", "Vraka", "Yvaine", "Zora", "Bragga", "Vesha", "Korga", "Dreva"],
     surnames: null
   };
 
@@ -140,11 +143,11 @@
     male: ["Adran", "Aelin", "Aramil", "Arannis", "Aust", "Berrian", "Brewster", "Caleb", "Callion", "Danal", "Davros", "Edmond",
       "Elenion", "Erion", "Fallon", "Fenn", "Galen", "Genn", "Halvar", "Heward", "Iban", "Ilamin", "Jandar", "Kellan", "Kendal",
       "Liam", "Lorin", "Merrick", "Myastan", "Nathan", "Orvyn", "Penn", "Radley", "Rayner", "Ryalis", "Sammel", "Tam", "Taran", "Ulf",
-      "Uveth", "Vesper", "William", "Wyn", "Yorick"],
+      "Uveth", "Vesper", "William", "Wyn", "Yorick", "Rellan"],
     female: ["Adrie", "Aelestra", "Althaea", "Amaris", "Beth", "Caelynn", "Catrin", "Cora", "Delia", "Dara", "Elen", "Elenora",
       "Enna", "Erryn", "Faelael", "Farrah", "Gwyneth", "Gwendolyn", "Hanna", "Hesper", "Ilana", "Iole", "Jael", "Jane", "Kaela",
       "Katia", "Liana", "Lia", "Marissa", "Meredith", "Naivara", "Nuala", "Opal", "Orla", "Piper", "Penelope", "Quill", "Quinn",
-      "Raina", "Roslyn", "Seria", "Shana", "Tarynn", "Tessa", "Vadania", "Varda", "Willow"],
+      "Raina", "Roslyn", "Seria", "Shana", "Tarynn", "Tessa", "Vadania", "Varda", "Willow", "Mirelle"],
     surnames: { family: ["Amastacia", "Ashmere", "Autumnwood", "Balder", "Beech", "Blackwood", "Brightwood", "Brook", "Carrow",
       "Castellan", "Chase", "Clearwater", "Coldwater", "Cooper", "Copperleaf", "Correl", "Crest", "Crow", "Dale", "Darken", "Dawn",
       "Dawnsinger", "Dew", "Dewdrop", "Drake", "Dusk", "Duskwalker", "Dwyer", "Everbloom", "Everhart", "Fairwind", "Falcon", "Fern",
@@ -152,7 +155,7 @@
       "Hawthorn", "Heath", "Heron", "Hill", "Holos", "Honey", "Horn", "Hunter", "Illian", "Jewell", "Keryndal", "Lake", "Leaf",
       "Leagreen", "Lockwood", "Lyari", "Marsh", "Meadow", "Mill", "Moonbrook", "Moonleaf", "Moor", "Morely", "Morningstar", "Moss",
       "Naylor", "Needle", "Oak", "Palmer", "Parker", "Quorindel", "Rain", "River", "Rose", "Silverstrand", "Starmere", "Sunbrook",
-      "Swift", "Vaelora"] },
+      "Swift", "Vaelora", "Wrenlow"] },
     regions: { any: ["family"] }
   };
 
@@ -160,12 +163,12 @@
   var TIEFLING = {
     male: ["Akmenos", "Amnon", "Damakos", "Kairon", "Leucis", "Melech", "Pelaios", "Therai", "Cairos", "Ekemon", "Iados", "Morthos",
       "Barakas", "Damian", "Erebus", "Malakor", "Mordai", "Theron", "Zargon", "Balthazar", "Draven", "Fornax", "Kallrak", "Lucian",
-      "Malphas", "Samael", "Azazel", "Dante", "Fenris", "Magnus", "Qadir"],
+      "Malphas", "Samael", "Azazel", "Dante", "Fenris", "Magnus", "Qadir", "Nereth", "Othran"],
     female: ["Akta", "Bryseis", "Criella", "Farideh", "Iridessa", "Kallista", "Orianna", "Rieta", "Anakis", "Lerissa", "Nymessa",
       "Phelaia", "Valerei", "Zari", "Bellona", "Calliope", "Damia", "Fira", "Giselle", "Hecate", "Isolde", "Kira", "Morana", "Ophelia",
-      "Pandora", "Vespera", "Xenia", "Zephyra", "Ashara", "Corvina", "Ursa", "Yara"],
+      "Pandora", "Vespera", "Xenia", "Zephyra", "Ashara", "Corvina", "Ursa", "Yara", "Malvea", "Istraya"],
     surnames: { virtue: ["Ashen", "Cinder", "Emberfall", "Grimwood", "Hollow", "Quietude", "Sorrow", "Umbral", "Obsidian", "Pallid",
-      "Mourn", "Zeal"] },
+      "Mourn", "Zeal", "Forbearance", "Solace", "Temperance", "Vigil"] },
     regions: { any: ["virtue"] }
   };
 
