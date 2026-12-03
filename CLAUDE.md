@@ -16,6 +16,7 @@ This file only says where to look. The rules are in the files it names. Read the
 | An AI roleplay companion or scene, `rp.js`, `rp-data.js`, the memory server | `Resources & Quest/ROLEPLAY_SYSTEM.md` |
 | What already exists: gear, spells, recipes | The `*_REFERENCE.md` files in `Resources & Quest/` |
 | A quest or region that has its own plan | The matching `*_PLAN.md` in `Resources & Quest/` |
+| A future system or feature idea, not asked for right now | `Resources & Quest/MECHANIC_IDEAS.md` — log it there instead of building it; check it before starting new mechanic work in case it's already listed |
 
 ## Rules for every task
 

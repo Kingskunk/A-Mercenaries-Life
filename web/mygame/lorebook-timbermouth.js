@@ -174,17 +174,17 @@
       id: "wenna_hart", category: "people", title: "Wenna Hart",
       sub: "Village head of Barleycross",
       role: "Village head, Barleycross",
-      link: ["Wenna Hart"],
+      link: ["Wenna Hart", "Wenna"],
       tags: ["Barleycross"], aliases: ["Wenna", "Hart", "village head"],
       unlock: "bc_head_seen",
       body: function (s) {
         return [
-        "A robust, apple-cheeked halfling woman in her early fifties with curly honey-brown hair salted with silver, wearing a worn sheepskin waistcoat over an ochre skirt. She is usually found on the bench outside the Gathering Hall with a folded packet of household papers across her knee, mud-dusted clogs swinging, and a cold cherrywood pipe between her teeth. She says she is village head because nobody else would take it.",
-        "Her division is plain: village business belongs in the Hall, while idling belongs by the pond. Both, she says, keep people busy."
+          "A robust, apple-cheeked halfling woman in her early fifties with curly honey-brown hair salted with silver, wearing a worn sheepskin waistcoat over an ochre skirt. She is usually found on the bench outside the Gathering Hall with a folded packet of household papers across her knee, mud-dusted clogs swinging, and a cold cherrywood pipe between her teeth. She says she is village head because nobody else would take it.",
+          "Her division is plain: village business belongs in the Hall, while idling belongs by the pond. Both, she says, keep people busy."
         ].concat(s.pf_winter === "fair" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and you sold it to the Lane at the autumn price. She called it handsomely said."]
           : s.pf_winter === "lend" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and laughed out loud when you lent it to Tam Garrow."]
-          : s.pf_winter === "dear" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and you sold it to the Timbermouth carters at double instead. She said it was your right."]
-          : s.pf_winter === "keep" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and you kept it for the farm."] : []);
+            : s.pf_winter === "dear" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and you sold it to the Timbermouth carters at double instead. She said it was your right."]
+              : s.pf_winter === "keep" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and you kept it for the farm."] : []);
       },
       see: ["barleycross"]
     },
@@ -192,7 +192,7 @@
       id: "merel_pellam", category: "people", title: "Merel Pellam",
       sub: "Aldis Pellam's widow",
       role: "Farmer, the end of the Barleycross Lane",
-      link: ["Merel Pellam"],
+      link: ["Merel Pellam", "Merel"],
       tags: ["Barleycross", "Longshade"], aliases: ["Merel", "Pellam", "Aldis", "Pellam farm", "overdue peddler"],
       unlock: "peddler_met_wife",
       body: function (s) {

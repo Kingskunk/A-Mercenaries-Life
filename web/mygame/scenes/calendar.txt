@@ -472,6 +472,80 @@
   *set calendar_month "Pisces"
   *set current_season "Winter"
 
+*comment Player birthday: Sagittarius the 11th (this calendar's equivalent of September 15th), one year added each time it's crossed. age_birthday_year jumps to next year's value the moment it fires, so a second advance_time call the same day, or a replay, finds the guard already past.
+*if (((calendar_month_num = 9) and (calendar_day = 11)) and (calendar_year >= age_birthday_year))
+  *set age + 1
+  *set age_birthday_year (calendar_year + 1)
+  *temp aw_tens ((age - (age modulo 10)) / 10)
+  *temp aw_ones (age modulo 10)
+  *temp aw_word ""
+  *comment Word forms only cover 10-99 (every age a mercenary's birthday can plausibly reach); outside that span, spell out nothing and just show the number.
+  *if ((aw_tens < 1) or (aw_tens > 9))
+    *set aw_word ("" & age)
+  *elseif (aw_tens = 1)
+    *if (aw_ones = 0)
+      *set aw_word "Ten"
+    *elseif (aw_ones = 1)
+      *set aw_word "Eleven"
+    *elseif (aw_ones = 2)
+      *set aw_word "Twelve"
+    *elseif (aw_ones = 3)
+      *set aw_word "Thirteen"
+    *elseif (aw_ones = 4)
+      *set aw_word "Fourteen"
+    *elseif (aw_ones = 5)
+      *set aw_word "Fifteen"
+    *elseif (aw_ones = 6)
+      *set aw_word "Sixteen"
+    *elseif (aw_ones = 7)
+      *set aw_word "Seventeen"
+    *elseif (aw_ones = 8)
+      *set aw_word "Eighteen"
+    *else
+      *set aw_word "Nineteen"
+  *else
+    *temp aw_tens_word ""
+    *if (aw_tens = 2)
+      *set aw_tens_word "Twenty"
+    *elseif (aw_tens = 3)
+      *set aw_tens_word "Thirty"
+    *elseif (aw_tens = 4)
+      *set aw_tens_word "Forty"
+    *elseif (aw_tens = 5)
+      *set aw_tens_word "Fifty"
+    *elseif (aw_tens = 6)
+      *set aw_tens_word "Sixty"
+    *elseif (aw_tens = 7)
+      *set aw_tens_word "Seventy"
+    *elseif (aw_tens = 8)
+      *set aw_tens_word "Eighty"
+    *elseif (aw_tens = 9)
+      *set aw_tens_word "Ninety"
+    *if (aw_ones = 0)
+      *set aw_word aw_tens_word
+    *else
+      *temp aw_ones_word ""
+      *if (aw_ones = 1)
+        *set aw_ones_word "one"
+      *elseif (aw_ones = 2)
+        *set aw_ones_word "two"
+      *elseif (aw_ones = 3)
+        *set aw_ones_word "three"
+      *elseif (aw_ones = 4)
+        *set aw_ones_word "four"
+      *elseif (aw_ones = 5)
+        *set aw_ones_word "five"
+      *elseif (aw_ones = 6)
+        *set aw_ones_word "six"
+      *elseif (aw_ones = 7)
+        *set aw_ones_word "seven"
+      *elseif (aw_ones = 8)
+        *set aw_ones_word "eight"
+      *else
+        *set aw_ones_word "nine"
+      *set aw_word ((aw_tens_word & "-") & aw_ones_word)
+  *set age_desc aw_word
+
 *if (calendar_day = 1)
   *set day_suffix "st"
 *elseif (calendar_day = 21)
