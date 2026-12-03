@@ -123,7 +123,9 @@ Harwick's own castellan: **Lord Aldric Penn** of **Pennborough**, Baldric's cous
 
 - **Caldby** — hill-farming and wool, feeds Harwick's garrisons with mutton and conscripts. Plain tenants, no resident nobility; the Broadmead model. Its friction is grazing rights on the high pasture versus the levy's demand for carts and mules every muster season.
 - **Esthorpe** — a smaller hamlet on open grassland, Dennholt's rear village (one road, about 7 miles, behind the frontier castle rather than on the border itself), with a real tradition of supplying archers and scouts to House Reyner. A point of local pride rather than resentment; Esthorpe men have fought under the Reyner banner for generations and expect to be asked by name, not conscripted like strangers.
-- **Addercombe** — home to **House Thorne**, a minor noble line with no jurisdiction over the village (the Veyre model, martial flavor instead of agricultural). Once a name that mattered — old armor and a faded banner still hang in Thorne Hall — but the family's martial glory outlived its income generations ago, and its head, an aging and proud knight, supplies a handful of household men-at-arms to Reyner's levy rather than coin, which is all the house has left to offer.
+- **Addercombe** — Addercombe sits in a narrow fold below Thorne Hall, where the lane bends around a walled muster yard. Cottages crowd the lower road, with apple trees and straw beehives on the slope behind them. Iron rings for the levy carts still line the yard wall, and the old storehouse opens straight onto the cobbles. When Reyner calls the muster, recruits come through to be counted and fitted out. Once they’ve marched, the yard goes back to drying apples and mending harness.
+
+House Thorne still holds the village for House Reyner. Its knight sends a handful of household men-at-arms in place of coin, as his father did before him. An old suit of armour and a faded banner hang in the hall. Below it, a retired quartermaster buys back surplus kit, patches what can still be worn, and sells it from the old levy store.
 
 ### Viscounty of Hartwell — House Falwick (the mercantile, Dunmow-adjacent viscounty)
 
