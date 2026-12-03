@@ -1,15 +1,15 @@
 # Quest Index
 
-One row per quest. This file says what exists and where it is. It holds no prose, no step lists and no variable lists: those are in the scene file, and in the quest's write-up when it has one.
+One row per quest, with separate tables for repeatable jobs and selected untracked story beats. The scene files contain the full routes, conditions, and dialogue.
 
 - **Sidebar id** is the `id` in `web/mygame/quest-data.js`, spelled the same. A quest the sidebar lists must have a row here.
 - **Scene file** is under `web/mygame/scenes/`.
-- **Endings** are the values the quest's resolution variable can end on.
-- **Write-up** is a file in `quests/`, named after the sidebar id, or a plan file in this folder. "None" means nobody has written one.
+- **Endings** gives the recorded resolution values or a short description of the implemented outcomes.
+- **Write-up** points to the supporting file, folder, or plan. "None" means there is no write-up linked here.
 
 To add a quest: add its object to `quest-data.js`, add its row here, and add its people and places to the Lorebook. Write a file in `quests/` only when the quest needs more than its row.
 
-The write-ups in `quests/` were moved here word for word from the old version of this file on 2026-11-16. They have not been checked against the scenes since, so where a write-up and a scene disagree, the scene is right.
+Some write-ups describe earlier versions or planned chapters. Use the live scene and `quest-data.js` for the current entry conditions, sidebar behavior, and outcomes.
 
 ---
 
@@ -18,32 +18,30 @@ The write-ups in `quests/` were moved here word for word from the old version of
 | Quest | Sidebar id | Scene file | Starts with | Endings | Write-up |
 | --- | --- | --- | --- | --- | --- |
 | The Hale Ring | `hale_ring` | `overworld/travel_events.txt` | A ring found on the road (a rare travel event) | `returned_free`, `returned_paid`, `sold` | `quests/hale_ring.md` |
-| The Weight of the Road | `weight_road` | `alderford/whitefold/the_weight_of_the_road.txt` | The Whitefold road wall collapses; the player offers help to Edda Cale | `road_rebuilt`, `pasture_bypass`, `fund_stabilized`, `road_lost` | `quests/weight_road.md`, `THE_WEIGHT_OF_THE_ROAD_PLAN.md` |
-| The Wolves of Langston | `wolves_of_langston` | `Langston/wolves_of_langston_chapter_1.txt` to `_chapter_6.txt`, `_epilogue.txt` | Mayor Anathram, Langston Hall | Not recorded here | `quests/wolves_of_langston.md` (covers chapter 1 only; all six chapters and the epilogue now have scene files), `WOLVES_OF_LANGSTON_ADAPTATION_PLAN.md` |
+| The Weight of the Road | `weight_road` | `alderford/whitefold/the_weight_of_the_road.txt` | The Whitefold road wall collapses; the player offers help to Edda Cale | `road_rebuilt`, `pasture_bypass`, `fund_stabilized`, `road_lost` | `quests/weight_road.md`, `quests/THE_WEIGHT_OF_THE_ROAD_PLAN.md` |
+| The Wolves of Langston | `wolves_of_langston` | `Langston/wolves_of_langston_chapter_1.txt` to `Langston/wolves_of_langston_chapter_6.txt`, `Langston/wolves_of_langston_epilogue.txt` | A road encounter on the approach to Langston, followed by Mayor Anathram's contract | `complete` after chapter 6, with an epilogue on a later visit | `quests/wolves_of_langston.md` (chapter 1) |
 | Toll Register Delivery | `toll_register` | `prologue/battle_black_sinks.txt`, `prologue/alderford.txt` | Finding the toll register at the Black Sinks | Turned in, or used as leverage | `quests/toll_register.md` |
 | Silt-Gate Contraband | `silt_gate` | `port_valen/port_valen_dredge_end.txt`, `port_valen/port_valen.txt` | Kestrel in the watchtower, then Dockmaster Voss | `leverage` (one ending) | `quests/silt_gate.md` |
 | The Dry Lion | `dry_lion` | `port_valen/MiddlewardQuest/dry_lion.txt` | A fountain lion runs dry in Conduit Square | `city_sealed`, `hidden_repaired`, `line_registered`, `failed` | `quests/dry_lion.md` |
-| A Key for Every Door | `a_key_for_every_door` | `port_valen/MiddlewardQuest/a_key_for_every_door.txt` | Not recorded here | `lawful`, `pragmatic`, `strategic`, `compromised` | None |
+| A Key for Every Door | `a_key_for_every_door` | `port_valen/MiddlewardQuest/a_key_for_every_door.txt` | Hesta Rook's room is entered. Visit Locksmiths' Close by day after meeting Vael and renting at Terrace Lodgings for at least three days | `lawful`, `pragmatic`, `strategic`, `compromised` | None |
 | The Rotten Rib | `rotten_rib` | `port_valen/port_valen.txt` | Ysolde in her workroom, after Vane's summons | `blackmail`, `failed` | `quests/rotten_rib.md` |
 | The Muffled Bell | `muffled_bell` | `port_valen/port_valen.txt` | Nobody offers it: a silent wreck-bell on a foul night at the Pier | `reported`, `pocketed`, `bloodied`, `wrecked` | `quests/muffled_bell.md` |
 | The Quiet Block | `quiet_block` | `port_valen/port_valen.txt` | Nobody offers it: the dawn auction at the Fishmongers' Slip | `lawful`, `pragmatic`, `strategic`, `failed` | `quests/quiet_block.md` |
 | The Stolen Shroud | `stolen_shroud` | `port_valen/port_valen_dredge_end.txt` | Nobody offers it: the robbed friar at the Alley Shrine | `returned`, `fee`, `pocketed`, `escaped`, `cold` | `quests/stolen_shroud.md` |
 | Varren's Errand | `varren_errand` | `port_valen/varren_quests/varren_errand.txt` | Sergeant Varren in the armory shed, after Vane's summons | `arrested`, `escaped` | `quests/varren_errand.md` |
-| Five Silver | `lyra_errand` | `port_valen/lyra_quests/lyra_quest.txt` | Not recorded here | `paid`, `unpaid` | None |
+| Five Silver | `lyra_errand` | `port_valen/lyra_quests/lyra_quest.txt` | A steward is speaking with Lyra in Dredge-End at dusk, after Vane grants the player leave to operate independently | `paid`, `unpaid` | None |
+| The Silvered Thread | `lyra_nine_court` | `port_valen/lyra_quests/lyra_nine_court.txt` | Visit Lyra at the Port Valen barracks after she repays the five silver and Vane's debrief is complete | The implemented route reaches `alderford_lead`, pointing to Rennick at the River Wharf | `quests/THE_NINE_COURT_PLAN.md` |
 | The Night List | `black_oath_night_list` | `port_valen/black_oath/black_oath_night_list.txt` | The woman upstairs at the rope-and-oil house, after Hask's sponsorship | `completed`, `failed` | `quests/black_oath_night_list.md`, `BLACK_OATH_FACTION_PLAN.md` |
 | The Short Purse | `black_oath_short_purse` | `port_valen/black_oath/black_oath_short_purse.txt` | The woman upstairs | `recovered_enforced`, `covered_pocket`, `brokered_compromise`, `failed_muscle` | `BLACK_OATH_FACTION_PLAN.md` |
-| The Innocent Smile | `innocent_smile` | `overworld/valen_reach_alyndra.txt` | An elven traveler in a Valen Reach tavern at dusk or night, level 2 or higher | Not recorded here | None |
+| The Innocent Smile | `innocent_smile` | `overworld/valen_reach_alyndra.txt` | Meet Alyndra in a Valen Reach settlement at dusk or night, from level 2 | `resolved` after the vault expedition. Declining the invitation allows a later offer | None |
 | Ambrose's Deep-Wood Order | `ambrose_order` | `port_valen/port_valen_middle_ward.txt` | Master Ambrose, the Still-Room in Herb-Pounder Close | Delivered; repeats by season | `Ambrose's Deep-Wood Order.md` |
 | The Troubled Water | `bark_poisoned_water` | `longshade/longshade_forest.txt` | Bark, the old tree in the Longshade | Finished, or failed by leaving the burning grove | None |
-| Word of Aldis Pellam | `overdue_peddler` | `timbermouth/barleycross/overdue_peddler.txt` | A job board, with the Contractor's Insignia | Resolved | None |
+| Word of Aldis Pellam | `overdue_peddler` | `timbermouth/barleycross/overdue_peddler.txt` | Merel Pellam's missing-gatherer notice at Timbermouth's Factor's Hall or on Barleycross's notice post, with the Contractor's Insignia | `resolved` on reporting back to Merel | None |
 | The End of the Lane | `pellam_farm_deal` | `timbermouth/barleycross/pellam_farm_deal.txt` | The Barleycross notice post or the Lane, 14 days after Word of Aldis Pellam | `owned`, `sold` | `quests/pellam_farm_deal.md` |
 | The Boundary Stone | `pellam_boundary_stone` | `timbermouth/barleycross/pellam_boundary_stone.txt` | The Pellam farm yard, by day, once two fields are worked and a harvest is in | `won` (strip bought for 6 gold), `lost` (leased for 1 gold a year) | `quests/pellam_boundary_stone.md` |
-| The Hedge and the Byre | none (one visit) | `timbermouth/barleycross/pellam_hedge.txt` | The Pellam farm yard, a spring or summer morning after the deal day | `pf_garrow` `friendly` (Tam lends his ox) or `cool`; a badly laid hedge (`pf_hedge` `weak`) gives again 30 days on | `quests/pellam_farm_phase6.md` §4 |
-| The Taxman | none (one visit a year) | `timbermouth/barleycross/pellam_taxman.txt` | The Pellam farm yard, by day, mid-Scorpio (year days 215 to 224) while the land tax is unpaid | The bill paid in person: full, a tenth off (argued), a fifth off (measure), a quarter off (bribe); `pf_tax_refused` | `quests/pellam_farm_phase6.md` §5 |
-| The Clearing | `pellam_clearing` (while asked) | `timbermouth/barleycross/pellam_clearing.txt` | The Pellam farm yard at dusk: trust 3+, a season after the deal, not winter | `pf_clearing_done` (+2 trust, Merel's first trust gate); turning back waits a season | `quests/pellam_farm_phase6.md` §6 |
-| Harvest Home | none | `timbermouth/barleycross/harvest_home.txt` | The Barleycross common, 26 to 30 Scorpio at Dusk or Night, for a partner in the Pellam farm (yearly) | The festival; with trust 6, the cottage and a season since the deal, Merel's night (`pf_lover`, or `pf_lover_declined`: one more ask next year) | `quests/pellam_farm_phase6.md` §9 |
-| The Hard Winter | none | `timbermouth/barleycross/pellam_winter.txt` | The Pellam farm yard by day in a hard winter (regional, or the farm's guaranteed second winter) | `pf_winter`: fair or lend +1 trust; lend makes the Garrows friendly and brings the seed back a quarter over; dear sours the Lane | `quests/pellam_farm_phase6.md` §8 |
-| Linnet Goes Missing | none | `timbermouth/barleycross/pellam_linnet.txt` | The Pellam farm yard, a morning 7+ days after the Clearing, not winter | `pf_linnet_ok` (+1 trust, Merel's second trust gate) from the walk home, or from a later riding or sling lesson if the Lane found her first | `quests/pellam_farm_phase6.md` §7 |
+| The Clearing | `pellam_clearing` | `timbermouth/barleycross/pellam_clearing.txt` | Merel asks at the farm yard at dusk, with trust 3+, at least 90 days after the deal, outside winter and severe weather. Set out on a suitable morning | `pf_clearing_done` (+2 trust, Merel's first trust gate). Turning back delays a new attempt by 90 days | `quests/pellam_farm_phase6.md` §6 |
+| Harvest Home | `harvest_home` | `timbermouth/barleycross/harvest_home.txt` | Listed for Pellam farm partners from 20 Scorpio until their first visit. The yearly feast opens 26–30 Scorpio at dusk or night on the Barleycross common | Attend the feast. With trust 6+, the cottage, and 90 days since the deal, Merel can ask to spend the night (`pf_lover` or `pf_lover_declined`) | `quests/pellam_farm_phase6.md` §9 |
+| Linnet Goes Missing | `pellam_linnet` | `timbermouth/barleycross/pellam_linnet.txt` | The Pellam farm yard on a morning at least seven days after the Clearing, outside winter and severe weather. The entry stays visible during the search or until the follow-up lesson if the Lane found her | `pf_linnet_ok` (+1 trust, Merel's second trust gate), from walking her home or giving a later riding or sling lesson. Only finding her and walking her home earns quest completion credit | `quests/pellam_farm_phase6.md` §7 |
 | A Frying Pan, Spick and Span | `greybank_pan` | `overworld/greybank_frying_pan.txt` | A 10% daytime road event on Greybank Rise (`ar2`) | `returned`, `pocketed` | None |
 | Sparks in the Holt | `ashrun_forge` | `timbermouth/ashrun_holt/burnt_smithy.txt` | Durgan's notice on Ashrun Holt's board of cords (requires the Contractor's Insignia; credits `hall_jobs_scales`) | `returned_peaceful`, `returned_subdued`, `bribed` | None |
 | The Mare on the Down | `broadmead_mare` | `Langston/broadmead/bolted_mare.txt` | Remount Yard notice under STRAYS AND BRANDS on Broadmead's Contract Board (requires an Insignia registered with House Gault; credits `hall_jobs_gault`) | `returned` (`settled`, `law`, `paid`, `brawled`, `recovered`), `lost` | `quests/broadmead_mare.md` |
@@ -84,16 +82,7 @@ These repeat and are listed under their own heading in the sidebar.
 | Crane Three | `port_valen/port_valen.txt` | Repeatable dock labour for Dell Ostrey | `quests/crane_three.md` |
 | Hask's Real Money | `port_valen/port_valen_dredge_end.txt` | Repeatable courier round; leads to the Black Oath | `quests/scrap_yard_courier.md` |
 | Vane's Debrief | `port_valen/vane_debrief.txt` | Vane reviews the three commanders' quests a day after the last is turned in; says he will send for the player again | `quests/vane_debrief.md` |
-
-## Planned, not built
-
-| Name | Plan |
-| --- | --- |
-| The Bell Below (Redvein) | `THE_BELL_BELOW_PLAN.md` |
-| Later Black Oath work | `BLACK_OATH_FACTION_PLAN.md` |
-| Loose ideas | `Random Quest Ideas.md` |
-
-## Known gaps
-
-- Four plan files named inside the write-ups are not in this folder: `MUFFLED_BELL_PLAN.md`, `FISH_SLIP_PLAN.md`, `STOLEN_SHROUD_PLAN.md` and `DREDGE_SCRAP_VETTING_PLAN.md`.
-- `quests/_LEFTOVER_FROM_OLD_QUESTS_FILE.md` holds the parts of the old file that were not quest write-ups: the chapter diagram, a harbor places table, a design note on the economy and the old variables index.
+| The Hedge and the Byre | `timbermouth/barleycross/pellam_hedge.txt` | A spring or summer morning at the farm after the deal. Tam can lend his ox if the Garrows are friendly. A weak hedge gives again 30 days later | `quests/pellam_farm_phase6.md` §4 |
+| The Taxman | `timbermouth/barleycross/pellam_taxman.txt` | The assessor visits the farm by day while land tax is unpaid (year days 215–224). Pay in person at full price or with a discount. Refusing his private offer sets `pf_tax_refused` | `quests/pellam_farm_phase6.md` §5 |
+| The Hard Winter | `timbermouth/barleycross/pellam_winter.txt` | Wenna comes to the farm by day during a regional hard winter or the farm's guaranteed second winter, with at least two bushels to spare. A fair sale or loan earns trust, a loan befriends the Garrows and returns a quarter extra at harvest, and selling dear cools relations | `quests/pellam_farm_phase6.md` §8 |
+| The Unreachable Patch | `overworld/travel_events.txt` | Repeatable daytime travel encounter. A rock shelf, a wasp nest, or a viper guards something worth gathering | `quests/herb_patch.md` |

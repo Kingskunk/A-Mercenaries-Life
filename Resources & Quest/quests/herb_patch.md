@@ -1,8 +1,11 @@
+# The Unreachable Patch
+
+Implemented as `herb_patch` in `web/mygame/overworld-data.js` and `overworld/travel_events.txt`. It uses the shared road encounter cooldown and can appear during the day on a road, forest, woodroad, or hills tile.
 
 ---
 
 ### 1. `web/mygame/overworld-data.js`
-Add one row inside `TRAVEL_EVENTS` (around line 556, alongside `caught_animal` and `lost_traveller`):
+The encounter is registered in `TRAVEL_EVENTS` alongside `caught_animal` and `lost_traveller`.
 
 ```javascript
     { id: "herb_patch", kinds: ["road", "forest", "hills"], territories: [], weight: [2, 2, 2, 2], when: ["day"] },
@@ -13,7 +16,7 @@ Add one row inside `TRAVEL_EVENTS` (around line 556, alongside `caught_animal` a
 ---
 
 ### 2. `web/mygame/scenes/overworld/overworld.txt`
-Add one dispatch branch inside `*label ow_event`:
+The `ow_event` dispatcher hands off to `te_herb_patch`.
 
 ```choicescript
 *if (ow_event_id = "herb_patch")
@@ -23,8 +26,7 @@ Add one dispatch branch inside `*label ow_event`:
 ---
 
 ### 3. `web/mygame/scenes/overworld/travel_events.txt`
-Append this block to the bottom of `web/mygame/scenes/overworld/travel_events.txt`:
-
+The encounter uses the shared travel scene, time advance, and return to the map.
 
 ```choicescript
 *comment ====================================================================================
@@ -442,6 +444,7 @@ You pick up a long dead branch from the ditch, leave the viper a clear lane towa
   *goto te_hp_v2_fight
 
 *label te_hp_v2_speak
+*gosub_scene dungeon dg_swa_check
 *gosub_scene dungeon dg_swa_cast
 *if (dg_swa_cost = "ritual")
   You crouch back from the briars and speak the words slowly, the long way, and ten minutes of murmuring later the viper's dry hiss sharpens into sense.
@@ -616,13 +619,14 @@ You pin the viper's head flat against the stone with a dry twig and work careful
 
 ---
 
-### Quick Verification Checklist After Pasting
-1. **Confirm `"venom"` ability ID:** Check `tools/ability_book.json` to make sure the poison on-hit rider ID matches `"venom"` (as cited in `GAMEPLAY_MECHANICS_RULES.md` §6). If you want the viper fight to be lethal instead of matching `te_night_beasts`'s non-fatal rescue fallback, add `*set combat_player_can_die true` under `*label te_hp_v2_fight`.
-2. **Run your standard checks:**
-   ```bash
-   node tools/check_overworld_map.js
-   node tools/lint_all.js web/mygame/scenes/overworld/travel_events.txt
-   node tools/quicktest_scene.js overworld/travel_events
-   node tools/quicktest_scene.js overworld/overworld
-   ```
-3. **Force-test all 3 variants in a play script:** Set `"ow_event_force": "herb_patch"` in a scripted play JSON and vary `campaign_day` / `clock_hour` (which shifts `ow_event_seed` and `te_variant` between `0`, `1`, and `2`) with `"refresh": true` and `"requireNoDeadSpace": true`.
+### Verification
+
+The viper uses the `venom` on-hit rider and can leave the player in the shared rescue outcome. Run the map check, focused Quicktest, and the encounter's scripted-play fixtures.
+
+```bash
+node tools/check_overworld_map.js
+node tools/quicktest_scene.js overworld/travel_events overworld/overworld
+node tools/play_all.js herb_patch
+```
+
+The fixtures cover all three variants, including an unforced daylight encounter. They assert the spell slot and scroll spend, item rewards, HP, travel time, and the return to the map with refresh enabled.

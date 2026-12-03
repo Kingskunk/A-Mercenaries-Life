@@ -319,6 +319,8 @@ Read first, in `QUEST_DESIGN_RULES.md`: "Organic Discovery & Table-Facing Delive
 7. **Fights and pre-initiative spells.** Gate out-of-combat spell prep with `dungeon dg_spell_source` / `dg_spell_cast`. **Which spells get an option:** a spell option is offered only when the spell does something no skill option does (Minor Illusion's fake whistle, Mage Hand lifting the box). Never add one that only gives a check advantage or a bonus: Guidance and Thaumaturgy are cast ahead from the sidebar and reach every matching check by themselves (GAMEPLAY_MECHANICS_RULES §1, cast-ahead boons). To show Thaumaturgy at work, branch the Intimidation option's text on `roll_boon_used` (or `boon_preview` before the roll). A Detect Magic or Speak with Animals option needs an `"active"` cost line. When using `fight_library` with an ally, set `combat_ally1_range` and `combat_enemyN_range` explicitly so combatants do not stack on one tile, and set `combat_no_flee true` when fleeing does not fit.
 8. **The world remembers.** One changed line in the place's prose, or one rumour per ending, is enough for a small quest.
 
+For a menu that offers multiple spells, follow the shared spell gate in `GAMEPLAY_MECHANICS_RULES.md` §10 and recheck the selected spell immediately before casting. For options that spend a slot or scroll, use a scripted-play `expect.vars` assertion to verify the exact spend and enable `refresh: true` to catch a duplicate charge.
+
 ### 3.3 Register it
 
 | What | Where |

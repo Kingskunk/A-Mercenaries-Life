@@ -7,6 +7,7 @@
  *   node tools/build_planning_bundle.js --without items        the defaults minus that group ("core" cannot be dropped)
  *   node tools/build_planning_bundle.js --add "path/a.txt" --add "some/folder"
  *   node tools/build_planning_bundle.js --list                 show every group and its size, write nothing
+ *   node tools/build_planning_bundle.js --interactive          pick groups and remember the last successful selection
  *   node tools/build_planning_bundle.js --out dist/x.txt       choose the output file (default dist/planning_bundle.txt; dist/ is gitignored)
  *
  * The groups live in tools/planning_bundle.json. Token counts are estimates (bytes / 4); the real count in AI Studio will differ a little.
@@ -15,13 +16,15 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const readline = require('node:readline');
 
 const ROOT = path.resolve(__dirname, '..');
 const CONFIG = JSON.parse(fs.readFileSync(path.join(__dirname, 'planning_bundle.json'), 'utf8'));
+const SELECTION_FILE = path.join(__dirname, '.planning-bundle-selection.json');
 const WARN_TOKENS = 400000;
 
 function parseArgs(argv) {
-  const a = { with: [], without: [], add: [], list: false, out: 'dist/planning_bundle.txt' };
+  const a = { with: [], without: [], add: [], list: false, interactive: false, out: 'dist/planning_bundle.txt' };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     if (k === '--with') a.with.push(...argv[++i].split(',').map(s => s.trim()).filter(Boolean));
@@ -29,6 +32,7 @@ function parseArgs(argv) {
     else if (k === '--add') a.add.push(argv[++i]);
     else if (k === '--out') a.out = argv[++i];
     else if (k === '--list') a.list = true;
+    else if (k === '--interactive') a.interactive = true;
     else { console.error('Unknown argument: ' + k); process.exit(1); }
   }
   return a;
@@ -68,44 +72,145 @@ function pictureKeys() {
   return m ? Object.keys(JSON.parse(m[1])).sort() : [];
 }
 
-const args = parseArgs(process.argv.slice(2));
-
-if (args.list) {
-  for (const name of Object.keys(CONFIG.groups)) {
-    const files = groupFiles(name);
-    console.log(`${name.padEnd(12)} ~${k(tokens(sizeOf(files)))} tokens, ${files.length} files`);
+function readSavedGroups() {
+  try {
+    const groups = JSON.parse(fs.readFileSync(SELECTION_FILE, 'utf8'));
+    if (!Array.isArray(groups) || groups.some(name => typeof name !== 'string')) {
+      throw new Error('expected a list of category names');
+    }
+    return groups.filter(name => Object.hasOwn(CONFIG.groups, name));
+  } catch (error) {
+    if (error.code !== 'ENOENT') console.warn(`Could not read saved categories. Using defaults (${error.message}).`);
+    return CONFIG.default;
   }
-  process.exit(0);
 }
 
-const seen = new Set();
-const files = [];
-const groups = ['core', ...(CONFIG.default || []), ...args.with].filter((g, i, all) => all.indexOf(g) === i && (g === 'core' || !args.without.includes(g)));
-for (const f of [...groups.flatMap(groupFiles), ...args.add.flatMap(expand)]) {
-  const norm = f.split(path.sep).join('/');
-  if (!seen.has(norm)) { seen.add(norm); files.push(norm); }
+function saveGroups(groups) {
+  const pendingFile = `${SELECTION_FILE}.${process.pid}.tmp`;
+  fs.writeFileSync(pendingFile, JSON.stringify(groups.filter(name => name !== 'core'), null, 2) + '\n', 'utf8');
+  fs.renameSync(pendingFile, SELECTION_FILE);
 }
 
-const parts = [];
-parts.push('PLANNING BUNDLE: a ChoiceScript open-world fantasy life simulator with D&D 5e-style fights.');
-parts.push('Scenes live in web/mygame/scenes/. Data files (*.js) feed the interface panels. Design rules are the .md files.');
-parts.push('Built ' + new Date().toISOString().slice(0, 10) + ' by tools/build_planning_bundle.js. Each file below starts with a line "===== FILE: path =====".\n');
-parts.push('CONTENTS');
-for (const f of files) parts.push('  ' + f + '  (~' + k(tokens(fs.statSync(path.join(ROOT, f)).size)) + ' tokens)');
-parts.push('\nEVERY SCENE FILE IN THE GAME (names only; contents not included unless listed above)');
-parts.push(sceneMap().map(s => '  ' + s).join('\n'));
-parts.push('\nEVERY BACKDROP PICTURE KEY (web/mygame/scenery-data.js). A scenery_subplace, scenery_combat_place or SCENE_PLACES value must be one of these, or a new picture the plan asks the designer to make.');
-parts.push('  ' + pictureKeys().join(', '));
-for (const f of files) {
-  const text = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
-  parts.push('\n\n===== FILE: ' + f + ' =====\n' + text.trimEnd());
+async function pickGroups(initialGroups) {
+  const categories = Object.keys(CONFIG.groups).filter(name => name !== 'core').map(name => ({
+    name,
+    size: tokens(sizeOf(groupFiles(name))),
+    label: CONFIG.labels[name],
+  }));
+  const coreSize = tokens(sizeOf(groupFiles('core')));
+  let selected = new Set(initialGroups);
+  const input = readline.createInterface({ input: process.stdin });
+
+  function showMenu() {
+    const total = categories.reduce((sum, group) => sum + (selected.has(group.name) ? group.size : 0), coreSize);
+    console.log(`\nPlanning bundle groups (selected files total ~${k(total)} tokens)`);
+    console.log(`    [x] ${CONFIG.labels.core} (always included, ~${k(coreSize)})`);
+    categories.forEach(({ name, size, label }, index) => {
+      console.log(`${String(index + 1).padStart(2)}. [${selected.has(name) ? 'x' : ' '}] ${label} (~${k(size)})`);
+    });
+    console.log('Toggle groups with numbers like 1,3. Enable groups with a range like 1-6 or use all.');
+    console.log('Type default to restore the standard selection. Press Enter to build or Q to cancel.');
+  }
+
+  showMenu();
+  try {
+    for await (const line of input) {
+      const choice = line.trim();
+      if (!choice) return [...selected];
+      if (/^q$/i.test(choice)) return null;
+      if (/^default$/i.test(choice)) {
+        selected = new Set(['core', ...CONFIG.default]);
+        showMenu();
+        continue;
+      }
+      if (/^all$/i.test(choice)) {
+        for (const { name } of categories) selected.add(name);
+        showMenu();
+        continue;
+      }
+      const entries = choice.replace(/\s*-\s*/g, '-').split(/[\s,]+/).map(entry => {
+        const [, first, last] = /^(\d+)(?:-(\d+))?$/.exec(entry) ?? [];
+        return { start: Number(first), end: Number(last ?? first), enable: last !== undefined };
+      });
+      if (entries.some(({ start, end }) => !(start >= 1 && start <= end && end <= categories.length))) {
+        console.log(`Enter numbers or ascending ranges from 1 to ${categories.length}, or type all.`);
+        continue;
+      }
+      const changes = new Map();
+      for (const { start, end, enable } of entries) {
+        for (let n = start; n <= end; n++) {
+          if (enable || !changes.has(n)) changes.set(n, enable);
+        }
+      }
+      for (const [n, enable] of changes) {
+        const { name } = categories[n - 1];
+        if (enable || !selected.delete(name)) selected.add(name);
+      }
+      showMenu();
+    }
+  } finally {
+    input.close();
+  }
+  return null;
 }
-const bundle = parts.join('\n') + '\n';
 
-const outAbs = path.join(ROOT, args.out);
-fs.mkdirSync(path.dirname(outAbs), { recursive: true });
-fs.writeFileSync(outAbs, bundle);
+function writeBundle(args, groups) {
+  const seen = new Set();
+  const files = [];
+  for (const f of [...groups.flatMap(groupFiles), ...args.add.flatMap(expand)]) {
+    const norm = f.split(path.sep).join('/');
+    if (!seen.has(norm)) { seen.add(norm); files.push(norm); }
+  }
 
-const total = tokens(Buffer.byteLength(bundle));
-console.log(`Wrote ${args.out}: groups ${groups.join(', ')}; ${files.length} files, ~${k(total)} tokens.`);
-if (total > WARN_TOKENS) console.log(`  Over the ${k(WARN_TOKENS)} target; drop a group or two.`);
+  const parts = [];
+  parts.push('PLANNING BUNDLE: a ChoiceScript open-world fantasy life simulator with D&D 5e-style fights.');
+  parts.push('Scenes live in web/mygame/scenes/. Data files (*.js) feed the interface panels. Design rules are the .md files.');
+  parts.push('Built ' + new Date().toISOString().slice(0, 10) + ' by tools/build_planning_bundle.js. Each file below starts with a line "===== FILE: path =====".\n');
+  parts.push('CONTENTS');
+  for (const f of files) parts.push('  ' + f + '  (~' + k(tokens(fs.statSync(path.join(ROOT, f)).size)) + ' tokens)');
+  parts.push('\nEVERY SCENE FILE IN THE GAME (names only; contents not included unless listed above)');
+  parts.push(sceneMap().map(s => '  ' + s).join('\n'));
+  parts.push('\nEVERY BACKDROP PICTURE KEY (web/mygame/scenery-data.js). A scenery_subplace, scenery_combat_place or SCENE_PLACES value must be one of these, or a new picture the plan asks the designer to make.');
+  parts.push('  ' + pictureKeys().join(', '));
+  for (const f of files) {
+    const text = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
+    parts.push('\n\n===== FILE: ' + f + ' =====\n' + text.trimEnd());
+  }
+  const bundle = parts.join('\n') + '\n';
+
+  const outAbs = path.join(ROOT, args.out);
+  fs.mkdirSync(path.dirname(outAbs), { recursive: true });
+  fs.writeFileSync(outAbs, bundle);
+
+  const total = tokens(Buffer.byteLength(bundle));
+  console.log(`Wrote ${args.out}: groups ${groups.join(', ')}; ${files.length} files, ~${k(total)} tokens.`);
+  if (total > WARN_TOKENS) console.log(`  Over the ${k(WARN_TOKENS)} target; drop a group or two.`);
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  if (args.list) {
+    for (const name of Object.keys(CONFIG.groups)) {
+      const files = groupFiles(name);
+      console.log(`${name.padEnd(14)} ~${k(tokens(sizeOf(files)))} tokens, ${files.length} files`);
+    }
+    return;
+  }
+
+  const startingGroups = args.interactive ? readSavedGroups() : CONFIG.default;
+  const selected = new Set(['core', ...startingGroups, ...args.with]);
+  for (const name of args.without) if (name !== 'core') selected.delete(name);
+  const groups = args.interactive ? await pickGroups(selected) : [...selected];
+  if (!groups) {
+    console.log('Planning bundle cancelled.');
+    process.exitCode = 2;
+    return;
+  }
+  writeBundle(args, groups);
+  if (args.interactive) saveGroups(groups);
+}
+
+main().catch(error => {
+  console.error(error.message);
+  process.exitCode = 1;
+});
