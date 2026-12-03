@@ -205,7 +205,7 @@
       arriveVia: { cf: "The caravan comes in off the upland road to the palisade gate and rolls down the steep street into Alderford, with the weir loud below and the mill smoke drifting across the road, and the wagons turn in at the carters' lot beside the Lower Wharf Market." },
       walkVia: { cf: "The upland road dips toward the Grey, and the sound of the weir comes up to meet it. The palisade of Alderford shows ahead above the slope, with the mill smoke leaning over it." },
       info: "A river town at the old imperial limestone weir, thirty miles up the Grey from Port Valen. The High Grey Road reaches it from the south over the high ground.",
-      here: "Alderford stands ahead around the old limestone weir, with timber wharves below the falls and sawmill roofs and smoke climbing the bank above them.",
+      here: "Alderford rises up the eastern bank of the Grey. Timber wharves line the lower basin below the old limestone weir, and mill roofs stand above the rush of water.",
       hereNight: "Alderford's wharf lamps shine below the dark line of the weir, while the town's smoke and rooflines fade into the cold above the river.",
       hereStorm: "Spray rises from the weir and the road has turned slick with rain. Alderford's wharves and mill roofs show only in brief, pale intervals through the weather."
     },
@@ -226,12 +226,12 @@
       territory: "scales",
       danger: 2,
       climate: -1,
-      walk: "The Eastcut Road climbs the broken southern foot of the Coldspine, where red spoil has been tipped along the slopes. Low stone markers keep the wagons to firmer ground above the drop toward the Grey.",
+      walk: "The Eastcut Road threads between ridges of red spoil, with low stone cottages tucked into the fold below the mine sheds.",
       camp: "A shelf below an old spoil heap gives enough level ground for a small camp. The hills are open to the wind, but a low wall of waste stone breaks it on the road side.",
       depart: "The wagons pull out from Redvein's scale yard, turn onto the Eastcut Road and begin the long descent toward Alderford, their empty beds rattling over the stone.",
       arrive: "The road climbs through the last red cut in the foothills before Redvein's cottages and pit sheds come into view above the wagons.",
       info: "A mining village on the cold southern foot of the Coldspine, eight miles from Alderford. Red iron ore and lead-bearing stone go south by wagon to the town's iron yard; food, tools and timber props come back up the Eastcut Road.",
-      here: "Low stone cottages stand among red spoil heaps on the broken southern foot of the Coldspine. Beyond them, the dark mouths of the Eastcut lie under timber shelters, and a wagon road drops south toward the Grey.",
+      here: "Red spoil heaps rise above the low stone cottages on the southern foot of the Coldspine. The Eastcut's mine mouths lie under timber shelters higher up the slope, and the wagon road drops south toward the Grey.",
       hereNight: "A few lamps burn in Redvein's low windows. One steady light marks the pit yard, while the red spoil heaps are only darker shapes against the hillside.",
       hereStorm: "Rain or snow sweeps across the exposed hillside. Redvein's cottages huddle below the pit sheds, and the road has become a dark, slick cut between the heaps."
     },
@@ -241,8 +241,9 @@
       territory: "scales",
       danger: 1,
       climate: -2,
+      walk: "Dry-stone walls divide the rough pasture along the road, and the quarry's stepped white face shows above the first slate roofs.",
       info: "A limestone and sheep village on the southern foot of the Coldspine. Quarry stone, lime and upland wool travel south by cart through Limestone Cut; grain, salt and finished goods come back from Alderford.",
-      here: "Pale quarry faces rise behind a scatter of stone roofs and sheep folds. Covered stone yards and low lime kilns sit against the foothills, while carts wait on the hard ground below.",
+      here: "Low stone steadings and sheepfolds spread around a pale common at the foot of the Coldspine. Stepped quarry faces rise behind the western end, above the stone yard and its white-stained lime kilns.",
       hereNight: "A few lamps burn among Whitefold's stone roofs, and the lime kilns show as dull red points beneath the black mass of the Coldspine.",
       hereStorm: "Rain or snow has washed the quarry faces pale and turned the yards to slurry. Whitefold's roofs and sheep folds huddle at the foot of the dark range."
     },
@@ -290,8 +291,9 @@
       name: "Brinewick", kind: "village", x: -1.58, y: -0.42,
       territory: "scales",
       danger: 1,
+      walk: "The road drops from the raised fields onto an earthen bank, with reed ditches below it and a tide gate ahead.",
       info: "A low salt-working village on the western tidal flats. Peat-fired brine sheds and drying racks supply Valen's curing trade; grain comes from the raised fields inland.",
-      here: "Low sheds and chimney stacks stand among the ditches of the tidal flats. White salt crusts the pan walls, and peat smoke lies close over the reeds.",
+      here: "Low cottages hug the earthen bank, with the saltworks out on the tidal flats. Lines of shallow brine beds and straight channels run between the reed ditches and the squat chimneys of the pan sheds.",
       hereNight: "Brinewick's furnace windows burn low beyond the reed beds, with salt smoke and the tide's slow wash carrying through the dark.",
       hereStorm: "The flats have disappeared under driven rain and tidewater. Brinewick's sheds stand dark and low behind their earthen banks."
     },
@@ -299,8 +301,9 @@
       name: "Marlcross", kind: "village", x: 1.72, y: -1.18,
       territory: "scales",
       danger: 1,
+      walk: "Pale marl shows in the ruts between the high fields, and the windmill's sails rise above the grain barns ahead.",
       info: "A rye-and-milling village on the eastern high ground: the surrounding high fields feed its Grain Green, windmill, drying floors, and raised stores before the harvest goes on toward Port Valen.",
-      here: "Rye runs over the gentler slopes around a windmill, threshing sheds, and raised grain stores. Pale marl shows in the banks where the farm tracks have cut through the soil.",
+      here: "A worn stone cross stands where the farm tracks meet the High Grey Road. Raised grain stores sit below the windmill, and rye fields stripe the gentler slopes beyond.",
       hereNight: "Marlcross is a few square windows beyond the dark rye fields, with the mill's sails still against the stars and a dog barking from the grain sheds.",
       hereStorm: "Rain flattens the rye and turns the farm tracks through Marlcross to pale, clinging mud. The mill has its sails furled and every storehouse door shut."
     },
@@ -334,11 +337,11 @@
       depart: "The line pulls out from the road end past the squat stone watch post, the oxen leaning into their yokes and the wagons groaning behind them, and the clearing falls away behind the tail wagon as the road enters the trees.",
       departVia: { le: "The line pulls out from the wagon lot beside the Market, the oxen leaning into their yokes and the wagons groaning behind them, and takes the narrow northern road out of the clearing between the last stacked ranks of ash and the first thorn. The sawmill's whine falls away behind the tail wagon, and the trees close in on both sides.", fv: "The line pulls out from the wagon lot beside the Market, the oxen leaning into their yokes and the wagons groaning behind them, and turns off the main street onto the farm road, past the last stacked ranks of ash. The sawmill's whine falls away behind the tail wagon, and the hedged fields of the farm country open ahead." },
       walkVia: { le: "The narrow road runs down between close ash and thorn, and then the trees thin and the long clearing opens ahead, with smoke over it and the whine of the saw frame carrying up the road.", fv: "The farm road runs down between hedges and ditches, and then the fields give way to stacked ash and the long clearing opens ahead, with smoke over it and the whine of the saw frame carrying up the road." },
-      walk: "The road runs down out of the hills and the forest closes in on both sides, and then the trees thin and the sky opens, and the road runs straight into a long clearing with smoke over it.",
+      walk: "The road comes out of the trees into a long clearing, with shingled roofs ahead and stacks of ash under open sheds at the forest edge.",
       arrive: "The caravan comes down off the last of the hill into the clearing at the road's end, where a squat stone watch post stands beside the road and the roofs of Timbermouth rise beyond it.",
       arriveVia: { le: "The caravan comes down the narrow northern road through ash and thorn into the clearing, with the sawmill's whine rising ahead, and the wagons turn in at the wagon lot beside the Market.", fv: "The caravan comes in along the farm road from Barleycross, between the stacked ranks of ash and the first shingled roofs, with the saw frame's thin whine rising ahead, and the wagons turn in at the wagon lot beside the Market." },
       info: "A road town at the mouth of the Longshade, up from the Grey River, where three smaller roads meet the road from the river.",
-      here: "The road comes out of the trees onto cleared ground, and Timbermouth lies ahead at the mouth of the forest: grey shingled roofs, long ranks of stacked ash on the near side, and a thread of smoke over the sawmill. The thin whine of the saw frame carries up the road, and the smell of cut pine comes with it.",
+      here: "Ash gateposts mark the roads into Timbermouth's clearing. Grey shingled roofs crowd the paved square, and the smell of cut pine drifts from the open timber sheds beside the Ashrun.",
       hereNight: "Timbermouth is a low scatter of lamplight at the mouth of the forest. A single lantern burns at the road end, and the stacked ash behind it is only a darker dark. The saw frame is silent, and the smell of cut pine hangs in the cold air.",
       hereStorm: "Timbermouth stands ahead with its shutters closed and its shed roofs streaming, and the saw frame is still. A lantern swings at the road end, throwing a little yellow light across the wet paving."
     },
@@ -348,10 +351,10 @@
       name: "Barleycross", kind: "village", x: -1.36, y: -4.06,
       territory: "scales",
       danger: 1,
-      walk: "The road runs between low hedged fields of barley and oats, with a ditch on either side, and the sails of a grain mill turn slowly ahead where the farm roads meet.",
+      walk: "The road runs between hedges and drainage ditches, past farmsteads set back behind their gates. The hedges open onto a broad grassy common where the lanes meet.",
       camp: "A farmer's headland beside the road, trampled by earlier lines and ringed by hedge, with a stone trough at the gate. The mill stands dark against the sky, and the village keeps its dogs close and its gates shut.",
       info: "A farming village at a crossing of farm roads, six miles from Timbermouth. It feeds the town: barley, oats, root vegetables, hay, milk, eggs, pigs and poultry, and it raises mules and working horses.",
-      here: "Low fields of barley and oats spread out on either side of the road, divided by hedges and ditches, and a cluster of thatched and shingled roofs stands at the crossing ahead, with the sails of a grain mill turning slowly beyond them. The air smells of cut hay and manure.",
+      here: "Farmsteads spread along the lanes around a broad grassy common, with low fields of barley and oats beyond the hedges. At the southern edge, the brook runs past the low millhouse and its waterwheel.",
       hereNight: "Barleycross is a few lit windows in the dark of the fields, with a dog barking somewhere among the farms and the smell of hay on the cold air.",
       hereStorm: "Barleycross lies low under the rain, the fields flat and sodden on either side of the road and every shutter closed against the wind."
     },
@@ -360,8 +363,9 @@
       territory: "scales",
       danger: 2,
       water: "the Ashrun",
+      walk: "The track winds between close trunks until the ground opens around a great ash and the stream can be heard over the stones.",
       info: "A forest village in a clearing where the Ashrun runs out from under the trees, nine miles from Timbermouth. It lives by the Longshade: cutters, sawyers and charcoal burners.",
-      here: "The road narrows to a track between the trunks, and the village opens in a clearing where the Ashrun comes down out of the trees: low log houses with bark roofs, logs stacked in long ranks, and blue charcoal smoke hanging under the canopy. The air smells of resin and wet bark, and the sound of axes carries from somewhere deeper in.",
+      here: "Bark-roofed log houses stand apart around a great old ash, with strips of cloth and knotted cords hanging from its lower boughs. Hard paths run between the houses and the stream, and the air smells of wet bark and charcoal.",
       hereNight: "Ashrun Holt is a handful of red windows in the dark under the trees, with a charcoal burner's fire glowing low beyond the last house and the Ashrun loud in the silence.",
       hereStorm: "The forest roars over the village, and the Ashrun is brown and loud in its bed. Every house is shut, and the bark roofs steam under the rain."
     },
@@ -504,6 +508,7 @@
     lg: {
       name: "Langston", kind: "town", x: -6.0, y: -6.47,
       territory: "gault",
+      walk: "The wagon road meets a broad arch in the low stone wall. Cobbles climb beyond it between close-set timber houses.",
       danger: 0,
       climate: -1,
       depart: "The militia wave the line through the gate, and the wagons rattle out over the cobbles onto the chalk road, turning east toward the foot of the mountains.",
@@ -532,7 +537,7 @@
       territory: "gault",
       danger: 1,
       climate: -1,
-      walk: "The track climbs north out of Langston's fields onto a low pale hill, where hedged lanes run between orchards and the first rows of vines.",
+      walk: "The lane climbs between low stone walls and vine rows, with the first red-tiled roofs showing farther up the pale hillside.",
       info: "A vineyard village north of Langston, on one of the Vale's few real slopes.",
       here: "Rows of vines run down a sunny pale hillside around the village roofs, with orchards, hedges and beehives between them. The open Vale spreads away below, dotted with the roofs of country manors.",
       hereNight: "A few window lamps show among the dark rows of vines, and the air smells of crushed grapes and cool earth.",
@@ -544,7 +549,7 @@
       territory: "gault",
       danger: 1,
       climate: -1,
-      walk: "The road climbs north-west over rough grazing, then a pasture lane turns off between stone walls and drops toward a broad, damp meadow.",
+      walk: "A walled pasture lane runs down onto the broad meadow, where a low stone bridge arches over the stream beside the village.",
       info: "A village of shepherds and horse-keepers on a broad river meadow, far out on Langston's north-western road. Its wool and cheese reach Langston's market.",
       here: "A stream winds through a broad damp meadow below a long bare down. Thatched and slate roofs line a rutted lane beside the water, and fences of every age divide the grass.",
       hereNight: "A few window lamps show along the lane, and the long down is a black line against the stars. Somewhere in the dark the stream murmurs over stones.",
@@ -555,7 +560,7 @@
       territory: "gault",
       danger: 1,
       climate: -1,
-      walk: "The road runs west across level farmland, between hedged strips of wheat, barley and beans, toward a cluster of roofs round a village pond.",
+      walk: "The lane crosses level farmland between hedged field strips, then opens onto a wide green with a shallow pond at its centre.",
       info: "A farming village on the western edge of Langston's farmland. Its wheat, barley, beans and vegetables.",
       here: "Hedged strips of wheat, barley and beans run out from a cluster of thatched roofs round a village pond, where geese pick along the bank. Haystacks and kitchen gardens stand among the houses, and a cart or two waits in the lane.",
       hereNight: "A few lit windows show round the dark pond, and a dog barks from a farmyard. The fields lie quiet, and the air smells of hay and cold water.",
@@ -634,7 +639,7 @@
       territory: "gault",
       danger: 1,
       climate: -1,
-      walk: "The road rises toward a timber-and-stone town set close under the high ground, its walls plainer than fine, bales of wool and stacked hides waiting under the gate's eaves.",
+      walk: "The road rises across open ground toward Harwick's plain wall and gate, with the high ground lifting behind the roofs.",
       info: "A plain, solidly walled market town on rising ground, its yards busy with weavers and tanners working the wool and hides driven in from the hills.",
       here: "The town's walls stand plain and solid against the rising ground behind them, timber and grey stone with little ornament, the smell of a tannery on the wind.",
       hereNight: "Torches burn along the wall-walk, and the roofs behind it are a dark huddle.",
@@ -645,9 +650,9 @@
       territory: "gault",
       danger: 1,
       climate: -1,
-      walk: "The road comes down among well-kept fields to a busy market town, carts and wagons thick along its approach and the smell of pressed olives on the air near the gate.",
+      walk: "The road climbs gently between fields toward a broad cart gate in a limestone wall, with the earthy smell of crushed olives coming from the arches just inside.",
       info: "A busy market town among well-kept fields, its approach thick with carts and wagons, with an olive press running near the gate.",
-      here: "Streets and storehouses crowd close behind a modest limestone wall beneath the square stone tower of Hartwell Keep, busy with carts even at a distance as the press-house's oily smell drifts from near the gate.",
+      here: "Tiled roofs and storehouse gables climb the gentle rise behind Hartwell's limestone wall. The square tower of Hartwell Keep stands above them, with low arched press-houses by the cart gate below.",
       hereNight: "Lamps burn thick along the streets, busier at this hour than a town its size might suggest.",
       hereStorm: "Rain slicks the cobbles, and carts stand crowded under what shelter the eaves allow."
     },
@@ -656,9 +661,9 @@
       territory: "gault",
       danger: 1,
       climate: -1,
-      walk: "The road dips toward a damp meadow where reeds grow thick along slow water, with low roofs beyond.",
+      walk: "The road dips across damp meadow toward low roofs beside a reed-filled inlet of Azure Lake.",
       info: "A small village on a damp, reed-grown meadow.",
-      here: "Reed-grown water stands in the low ground around the village, with a scatter of low roofs above the damp meadow."
+      here: "Low roofs stand just above the wet meadow, with reeds thick in the shallows where Azure Lake reaches into the low ground."
     },
     oc: {
       name: "Oatcroft", kind: "village", x: -12.49005460927957, y: -10.848000929323415,
@@ -683,18 +688,18 @@
       territory: "gault",
       danger: 2,
       climate: -1,
-      walk: "The road runs on across open grassland toward a small hamlet, a cluster of plain roofs among hedged paddocks and hen-runs.",
+      walk: "The road crosses open grassland between hedged paddocks and fenced hen-runs, with low roofs ahead and the southern hills a grey line in the distance.",
       info: "A small farming hamlet on open grassland, the hills rising a few miles to the south.",
-      here: "A cluster of plain roofs stands among hedged paddocks on open ground, hens scratching in the yards and the hills a grey line to the south."
+      here: "Fieldstone and timber cottages ring an open green with a roofed well at its centre. Round straw targets stand against grassed banks along the northern edge."
     },
     ad: {
       name: "Addercombe", kind: "village", x: -11.476709999999999, y: -8.48879076923077,
       territory: "gault",
       danger: 1,
       climate: -1,
-      walk: "The road passes a weathered manor house and its outbuildings before reaching a small village beyond.",
+      walk: "The lane drops between split-rail orchard fences into a sheltered fold, where stone roofs sit low against the ridge.",
       info: "A small village beside an old, weathered manor house.",
-      here: "A handful of plain cottages stand near an old manor house, its stonework weathered and its grounds kept smaller than they once were."
+      here: "Cottages crowd the lower lane beside a walled muster yard. Terraced apple trees climb the slope toward the old stone manor on a rocky shoulder above."
     },
     ml: {
       name: "Millstow", kind: "village", x: -9.832870000000002, y: -11.214888461538463,
@@ -702,9 +707,9 @@
       danger: 1,
       climate: -1,
       water: "the lake",
-      walk: "The road runs along the southeastern shore of Azure Lake toward a lakeside milling village, two stone-and-timber windmills turning on the rise above its cottages.",
+      walk: "The road narrows to a gravel-and-earth lane between leaning fence posts and the reedy shallows of Azure Lake, with two windmills on the knoll ahead.",
       info: "A lakeside milling village on the southeastern shore of Azure Lake, its cottages strung along the water beneath two wind-driven grain mills on the rise.",
-      here: "Low stone-and-thatch cottages line the eastern shore of Azure Lake beneath two stone-and-timber windmills turning in the lake breeze.",
+      here: "Low cottages line the southeastern shore of Azure Lake, their thatch and shingles below two stone-and-timber windmills on a grassy knoll.",
       hereNight: "Warm lamps glow in Millstow's lakeside cottages beneath the dark silhouettes of the two windmills, while moonlight lies pale across Azure Lake.",
       hereStorm: "Whitecaps chop across Azure Lake and rain sweeps off the water across Millstow's lane, the windmill sails reefed bare against the gale."
     },
@@ -723,9 +728,9 @@
       territory: "gault",
       danger: 1,
       climate: -1,
-      walk: "The road climbs a sheltered, sun-facing slope past rows of silver-leaved trees toward a small manor village, laden carts waiting to carry the crop off toward Hartwell.",
+      walk: "The lane climbs between low terrace walls and rows of twisted olive trees, toward pale stone houses roofed in red tile.",
       info: "A small village on a sheltered, sun-facing slope planted with rows of silver-leaved trees, its olives picked and carted off rather than pressed on the spot.",
-      here: "Rows of silver-leaved trees cover the sheltered slope around the village, with a manor house set above them and baskets of olives stacked for the road."
+      here: "Palmcote's red roofs step up a south-facing slope between terraces of silver-leaved olives. A grey stone house stands behind a high wall at the crest."
     },
   rn5: {
     name: "Verdant Way", kind: "road", x: -9.476923076923077, y: -12.176923076923076,
@@ -912,6 +917,17 @@
       miles += m; minutes += mins;
     }
     return { ok: true, path: path, legs: legs, miles: miles, minutes: minutes };
+  }
+
+  // Tolls (2026-12-03, the user's design): a gate that charges a rider for crossing INTO a territory, once a day. Only Fellgate's western gate so far: riding in from the
+  // Western Vale Road into the Valen Reach costs 5c for a horse the player owns (ridden or led); walkers pass free, leaving is free, and an escort's caravan never comes
+  // this way (hall_escort.txt has its own road). tollOn(from, to) gives the toll on the quickest route, or null; overworld.txt ow_travel charges it (fg_toll_day) and
+  // turns a rider with no coin back at the gate, and the map card shows it before the player sets off.
+  var TOLLS = [{ from: "wv", to: "fg", fee: 5, gate: "Fellgate" }];
+  function tollOn(from, to) {
+    var r = route(from, to);
+    for (var i = 0; i < r.legs.length; i++) for (var j = 0; j < TOLLS.length; j++) if (r.legs[i].from === TOLLS[j].from && r.legs[i].to === TOLLS[j].to) return TOLLS[j];
+    return null;
   }
 
   // "about 12 hours", "about a day", "about a day and a half", "about 2 days".
@@ -1785,5 +1801,5 @@
     stats.wx_queue = JSON.stringify(queue);
   }
 
-  root.Overworld = { weatherZones: WEATHER_ZONES, weatherProfiles: WEATHER_PROFILES, weatherFields: WEATHER_FIELDS, districtZone: DISTRICT_ZONE, defaultWeatherZone: DEFAULT_WEATHER_ZONE, weatherZoneOf: weatherZoneOf, weatherSync: weatherSync, governmentOf: governmentOf, caravanLine: caravanLine, lotShows: lotShows, caravanYard: caravanYard, caravanYards: CARAVAN_YARDS, caravanLines: CARAVAN_LINES, weatherRollBegin: weatherRollBegin, weatherRollNext: weatherRollNext, isOpen: isOpen, courierCount: courierCount, courierPostings: courierPostings, courierTile: courierTile, proseName: proseName, roadPosting: roadPosting, supplyPosting: supplyPosting, supplyHave: supplyHave, supplyFulfill: supplyFulfill, writPosting: writPosting, strayPosting: strayPosting, haleRingPlan: haleRingPlan, greybankPanPlan: greybankPanPlan, wolvesStartPlan: wolvesStartPlan, MINUTES_PER_MILE: MINUTES_PER_MILE, features: FEATURES, terrains: TERRAIN, nodes: NODES, edges: EDGES, territories: TERRITORIES, convoyPlan: convoyPlan, convoyNight: convoyNight, convoyFee: convoyFee, coinText: coinText, convoyMaxLegs: CONVOY_MAX_LEGS, dangerOf: function (id) { return dangerOf(NODES[id]); }, mountMinutesPerMile: MOUNT_MINUTES_PER_MILE, convoyPace: CONVOY_PACE, haltEvents: HALT_EVENTS, travelEventPlan: travelEventPlan, travelEvents: TRAVEL_EVENTS, campEventPlan: campEventPlan, campEvents: CAMP_EVENTS, campChance: CAMP_CHANCE, travelCooldownDays: TRAVEL_COOLDOWN_DAYS, travelChance: TRAVEL_CHANCE, route: route, duration: duration, span: span, label: label, travelPlan: travelPlan, north: NORTH };
+  root.Overworld = { weatherZones: WEATHER_ZONES, weatherProfiles: WEATHER_PROFILES, weatherFields: WEATHER_FIELDS, districtZone: DISTRICT_ZONE, defaultWeatherZone: DEFAULT_WEATHER_ZONE, weatherZoneOf: weatherZoneOf, weatherSync: weatherSync, governmentOf: governmentOf, caravanLine: caravanLine, lotShows: lotShows, caravanYard: caravanYard, caravanYards: CARAVAN_YARDS, caravanLines: CARAVAN_LINES, weatherRollBegin: weatherRollBegin, weatherRollNext: weatherRollNext, isOpen: isOpen, courierCount: courierCount, courierPostings: courierPostings, courierTile: courierTile, proseName: proseName, roadPosting: roadPosting, supplyPosting: supplyPosting, supplyHave: supplyHave, supplyFulfill: supplyFulfill, writPosting: writPosting, strayPosting: strayPosting, haleRingPlan: haleRingPlan, greybankPanPlan: greybankPanPlan, wolvesStartPlan: wolvesStartPlan, MINUTES_PER_MILE: MINUTES_PER_MILE, features: FEATURES, terrains: TERRAIN, nodes: NODES, edges: EDGES, territories: TERRITORIES, convoyPlan: convoyPlan, convoyNight: convoyNight, convoyFee: convoyFee, coinText: coinText, convoyMaxLegs: CONVOY_MAX_LEGS, dangerOf: function (id) { return dangerOf(NODES[id]); }, mountMinutesPerMile: MOUNT_MINUTES_PER_MILE, convoyPace: CONVOY_PACE, haltEvents: HALT_EVENTS, travelEventPlan: travelEventPlan, travelEvents: TRAVEL_EVENTS, campEventPlan: campEventPlan, campEvents: CAMP_EVENTS, campChance: CAMP_CHANCE, travelCooldownDays: TRAVEL_COOLDOWN_DAYS, travelChance: TRAVEL_CHANCE, route: route, tollOn: tollOn, tolls: TOLLS, duration: duration, span: span, label: label, travelPlan: travelPlan, north: NORTH };
 })(typeof window !== "undefined" ? window : global);

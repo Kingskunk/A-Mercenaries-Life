@@ -1,0 +1,47 @@
+{
+  "note": "Fellgate toll: a walker with no horse crosses free.",
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "wv",
+    "ow_dest": "fg",
+    "ow_event_last_day": 40,
+    "campaign_day": 40,
+    "clock_hour": 8,
+    "clock_minute": 0,
+    "time_period": "Morning",
+    "day_of_week": "Marketday",
+    "gold": 0,
+    "silver": 2,
+    "copper": 3
+  },
+  "steps": [
+    {
+      "pick": "Travel to the tile you picked on the map."
+    }
+  ],
+  "watch": [
+    "ow_pos",
+    "ow_toll",
+    "fg_toll_day",
+    "silver",
+    "copper",
+    "clock_hour",
+    "clock_minute"
+  ],
+  "expect": {
+    "vars": {
+      "ow_pos": "fg",
+      "ow_toll": "none",
+      "silver": 2,
+      "copper": 3
+    }
+  }
+}

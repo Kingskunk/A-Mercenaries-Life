@@ -463,6 +463,13 @@
           var T = (OW.terrains || {})[t] || { name: t, pace: 100 };
           html += "<div class=\"ow-card-warn\">" + rough[t] + " mile" + (rough[t] === 1 ? "" : "s") + " of " + esc(T.name) + ": " + (T.pace === 200 ? "twice as slow as a road" : (T.pace === 100 ? "walked at road pace" : (T.pace + "% of a road mile's time"))) + ".</div>";
         });
+        // the Fellgate toll on a horse the player owns, once a day (overworld-data.js TOLLS; overworld.txt ow_travel charges it)
+        var ts = statsNow(), toll = (truthy(ts.has_horse) && num(ts.fg_toll_day) !== num(ts.campaign_day)) ? OW.tollOn(here, show) : null;
+        if (toll) {
+          var purse = num(ts.gold) * 100 + num(ts.silver) * 10 + num(ts.copper);
+          html += purse >= toll.fee ? "<div class=\"ow-card-line\">Toll at " + esc(toll.gate) + ": " + toll.fee + "c for the horse.</div>"
+            : "<div class=\"ow-card-warn\">Toll at " + esc(toll.gate) + ": " + toll.fee + "c for the horse, more than you have. The gate will turn you back.</div>";
+        }
         html += "<div class=\"ow-card-line\"><b>Estimated arrival:</b> " + esc(arrivalDate(statsNow(), plan.arrivalDayOffset) + " at " + clockText(plan.arrivalMinute)) + ".</div>";
         if (plan.duskMiles) html += "<div class=\"ow-card-warn\">" + plan.duskMiles + " mile" + (plan.duskMiles === 1 ? "" : "s") + " at dusk: slower pace.</div>";
         if (plan.nightMiles) html += "<div class=\"ow-card-warn\">" + plan.nightMiles + " mile" + (plan.nightMiles === 1 ? "" : "s") + " in darkness: slow night pace.</div>";

@@ -1,0 +1,60 @@
+{
+  "note": "Fellgate toll: paid yesterday, today's ride in pays again.",
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "wv",
+    "ow_dest": "fg",
+    "ow_event_last_day": 40,
+    "campaign_day": 40,
+    "clock_hour": 8,
+    "clock_minute": 0,
+    "time_period": "Morning",
+    "day_of_week": "Marketday",
+    "gold": 0,
+    "silver": 2,
+    "copper": 3,
+    "fg_toll_day": 39,
+    "has_horse": true,
+    "horse_name": "Bramble",
+    "horse_coat": "bay",
+    "horse_sex": "gelding",
+    "horse_sub": "he",
+    "horse_sub_cap": "He",
+    "horse_obj": "him",
+    "horse_pos": "his",
+    "horse_bond": 8,
+    "horse_miles_since_shoe": 10,
+    "horse_loose_shoe": false
+  },
+  "steps": [
+    {
+      "pick": "Travel to the tile you picked on the map."
+    }
+  ],
+  "watch": [
+    "ow_pos",
+    "ow_toll",
+    "fg_toll_day",
+    "silver",
+    "copper",
+    "clock_hour",
+    "clock_minute"
+  ],
+  "expect": {
+    "vars": {
+      "ow_pos": "fg",
+      "ow_toll": "paid",
+      "fg_toll_day": 40,
+      "silver": 1,
+      "copper": 8
+    }
+  }
+}

@@ -113,7 +113,7 @@
           out.push("Raised in Esthorpe tending geese and laying hens, she bought the corner stone house twelve years ago using her own egg savings and her late husband's muster pay after he failed to return from a wet autumn scout watch for House Reyner.");
         }
         if (truthy(s.eth_bb_asked_cudgel)) {
-          out.push("She refuses to allow drawn steel over her flagstones, noting that one solid rap of her oak cudgel against the counter ends most quarrels between Harwick levy men and Dennholt quarry guards before a stool even tips.");
+          out.push("She refuses to allow drawn steel over her flagstones, noting that one solid rap of her oak cudgel against the counter ends most quarrels between Harwick levy men and Dennholt escort riders before a stool even tips.");
         }
         return out;
       },

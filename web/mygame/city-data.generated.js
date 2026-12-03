@@ -1161,8 +1161,8 @@ window.CITY_SETTLEMENTS = {
      "adc_rh_front:adc_rh_board"
     ],
     "stepMin": [
-     0,
-     0
+     5,
+     5
     ]
    },
    {
@@ -1177,7 +1177,7 @@ window.CITY_SETTLEMENTS = {
      "adc_menu:adc_os"
     ],
     "stepMin": [
-     0
+     5
     ]
    },
    {
