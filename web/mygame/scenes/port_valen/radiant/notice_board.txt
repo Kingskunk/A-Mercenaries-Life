@@ -79,6 +79,8 @@
   *set cr_where "Pinned along the slatted notice rack on the back wall"
 *elseif (cr_origin = "es")
   *set cr_where "Pinned on the wooden pegs of the slatted rack on the back wall"
+*elseif (cr_origin = "ad")
+  *set cr_where "Pinned on the wooden pegs of the slatted rack on the back wall"
 *elseif (cr_origin = "rv")
   *set cr_where "Beside the hauling lists on the rail"
 *temp cr_head "THE NOTICE BOARD"
@@ -89,9 +91,12 @@
 *if (cr_origin = "ht")
   *set cr_head "HARTWELL HALL: THE CONTRACT BOARD"
   *set cr_seal "the Hall's counterseal"
-*if (((((((cr_origin = "nv") or (cr_origin = "bm")) or (cr_origin = "fm")) or (cr_origin = "rn2")) or (cr_origin = "pc")) or (cr_origin = "ml")) or (cr_origin = "es"))
+*if ((((((((cr_origin = "nv") or (cr_origin = "bm")) or (cr_origin = "fm")) or (cr_origin = "rn2")) or (cr_origin = "pc")) or (cr_origin = "ml")) or (cr_origin = "es")) or (cr_origin = "ad"))
   *set cr_head "THE VILLAGE HEAD'S HALL: THE CONTRACT BOARD"
   *set cr_seal "the village head's countersign"
+  *if (cr_origin = "ad")
+    *set cr_head "THE REEVE'S HALL: THE NOTICE BOARD"
+    *set cr_seal "the reeve's countersign"
 *if (not(cr_inline))
   [b]◈ ${cr_head}[/b]
   *line_break

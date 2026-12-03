@@ -155,9 +155,10 @@
       tags: ["Addercombe", "Harwick", "Western Vale", "Trade"],
       aliases: [
         "Addercombe", "Addercombe Market", "The Old Levy Store", "Old Levy Store",
+        "The Old Stirrup", "Old Stirrup", "The Reeve's Hall", "Reeve's Hall",
         "muster yard", "Thorne Hall"
       ],
-      link: ["Addercombe", "Addercombe Market", "Old Levy Store"],
+      link: ["Addercombe", "Addercombe Market", "Old Levy Store", "Old Stirrup", "Reeve's Hall"],
       unlock: function (s) { return truthy(s.adc_seen) || truthy(s.adc_arrival_seen); },
       body: function (s) {
         var out = [
@@ -173,9 +174,23 @@
             out.push("The Old Levy Store opens straight onto the muster yard cobbles, its timber racks lined with mended gambesons, iron skullcaps, and plain levy arms.");
           }
         }
+        if (truthy(s.adc_os_seen)) {
+          if (truthy(s.met_mabel)) {
+            out.push("The Old Stirrup is Addercombe's low stone inn across from the muster yard wall, run by [[mabel_pryor|Mabel Pryor]]. Its flagstone common room serves pork, barley, and apple stew, hard orchard cider, upstairs rooms, evening bone dice, and a cobbled stable yard out back.");
+          } else {
+            out.push("The Old Stirrup is Addercombe's low stone inn across from the muster yard wall, serving pork and apple stew, hard orchard cider, upstairs rooms, evening bone dice, and a cobbled stable yard out back.");
+          }
+        }
+        if (truthy(s.adc_hall_seen)) {
+          if (truthy(s.met_marion)) {
+            out.push("The Reeve's Hall sits uphill from the bend below Thorne Hall's drive. Inside, reeve [[marion_cole|Marion Cole]] handles village business, harvest records, and muster-cost accounts beside a locked oak chest, while Harwick road postings hang on the slatted notice rack.");
+          } else {
+            out.push("The Reeve's Hall sits uphill from the bend below Thorne Hall's drive, holding two heavy trestle tables, a locked oak chest, and a slatted wooden notice rack on the back wall.");
+          }
+        }
         return out;
       },
-      see: ["western_vale", "esthorpe", "rafe_sutton"]
+      see: ["western_vale", "esthorpe", "marion_cole", "rafe_sutton", "mabel_pryor"]
     },
 
     {
@@ -202,6 +217,58 @@
         return out;
       },
       see: ["addercombe", "grey_rising"]
+    },
+
+    {
+      id: "mabel_pryor", category: "people", title: "Mabel Pryor",
+      sub: "Innkeeper of The Old Stirrup",
+      role: "Innkeeper, The Old Stirrup (Addercombe)",
+      tags: ["Addercombe", "Harwick", "Lodging"],
+      aliases: ["Mabel", "Pryor", "innkeeper", "Old Stirrup"],
+      link: ["Mabel Pryor", "Mabel"],
+      unlock: "met_mabel",
+      body: function (s) {
+        var out = [
+          "The wiry, dry-humored human innkeeper of The [[addercombe|Old Stirrup]] in her early fifties, with sun-freckled cheeks, silver-streaked brown hair pinned under a plain linen cap, and a heavy flour-dusted wool apron."
+        ];
+        if (truthy(s.adc_os_asked_village)) {
+          out.push("She sees Addercombe swing between quiet orchard months and muster season, when Harwick recruits fill her benches and hayloft while the cottages feed the road. She still remembers Toby Barker, whose widowed mother down the lane received only his belt-knife and a three-line note from Carrowmark.");
+        }
+        if (truthy(s.adc_os_asked_self)) {
+          out.push("Her late husband Tom was a wheelwright who spent thirty years mending levy carts and orchard wagons across the lane. When he died six winters ago, she nailed his iron wagon-hub bracket over the hearth and ran the taproom on her own.");
+        }
+        if (truthy(s.adc_os_asked_cider)) {
+          out.push("She presses hard cider from lower-slope windfalls, settles Thorne Hall's muster tabs with the old levy store in apples, firewood, and patched silver, and notes that Elinor Thorne always pays for her own mug in coin after sparring up in the yard.");
+        }
+        return out;
+      },
+      see: ["addercombe", "rafe_sutton"]
+    },
+
+    {
+      id: "marion_cole", category: "people", title: "Marion Cole",
+      sub: "Reeve of Addercombe",
+      role: "Reeve, The Reeve's Hall (Addercombe)",
+      tags: ["Addercombe", "Harwick"],
+      aliases: ["Marion", "Cole", "reeve", "Reeve's Hall"],
+      link: ["Marion Cole"],
+      unlock: "met_marion",
+      body: function (s) {
+        var out = [
+          "The reeve of [[addercombe|Addercombe]], a composed human woman in her late forties with dark hair threaded with silver tied back in a knot, steady grey eyes, weathered hands stained with apple sap and ink, and a plain wool shawl over dark linen. She works from the nearer trestle table in The Reeve's Hall beside a locked oak chest."
+        ];
+        if (truthy(s.adc_rh_asked_manor)) {
+          out.push("She explains that Addercombe is a true manor held from Viscount Baldric Reyner by knight-service under Sir Gervase Thorne, whose court sits at Thorne Hall for rents and field disputes. Each autumn after the apple harvest, the cottage householders name a reeve by show of hands and Sir Gervase confirms the choice.");
+        }
+        if (truthy(s.adc_rh_asked_post)) {
+          out.push("In her sixth year as reeve, she records every bushel and every man muster season takes from the cottages and raises those costs at Thorne Hall's court rather than going over Sir Gervase's head to Harwick. Toby Barker, pulled into Carrowmark's garrison and never returned, sits at the top of her sheet.");
+        }
+        if (truthy(s.adc_rh_asked_son)) {
+          out.push("Her son Bennet Cole serves as one of Sir Gervase's six household men-at-arms and grew up sparring with Elinor Thorne in the manor yard, making every muster argument personal for her.");
+        }
+        return out;
+      },
+      see: ["addercombe", "rafe_sutton", "mabel_pryor"]
     }
 
   ]);

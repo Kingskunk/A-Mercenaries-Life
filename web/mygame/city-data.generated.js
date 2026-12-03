@@ -1139,6 +1139,64 @@ window.CITY_SETTLEMENTS = {
    }
   ]
  },
+ "addercombe": {
+  "name": "Addercombe",
+  "keys": [
+   "adc_menu:adc_rh",
+   "adc_rh_front:adc_rh_board",
+   "adc_menu:adc_os",
+   "adc_menu:ow_here"
+  ],
+  "services": [
+   {
+    "id": "board",
+    "name": "Notice Board",
+    "seen": "adc_hall_seen",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the Notice Board.",
+    "steps": [
+     "adc_menu:adc_rh",
+     "adc_rh_front:adc_rh_board"
+    ],
+    "stepMin": [
+     0,
+     0
+    ]
+   },
+   {
+    "id": "inn",
+    "name": "The Old Stirrup",
+    "seen": "adc_os_seen",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the Old Stirrup.",
+    "steps": [
+     "adc_menu:adc_os"
+    ],
+    "stepMin": [
+     0
+    ]
+   },
+   {
+    "id": "leave",
+    "name": "Leave Addercombe",
+    "seen": "",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You take the road out of Addercombe.",
+    "steps": [
+     "adc_menu:ow_here"
+    ],
+    "stepMin": [
+     0
+    ]
+   }
+  ]
+ },
  "hartwell": {
   "name": "Hartwell",
   "keys": [

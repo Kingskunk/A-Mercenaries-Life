@@ -1,6 +1,6 @@
 # Pellam farm, Phase 6: story quests and Merel's trust gates
 
-Status: **approved 2026-12-02 with every pick in §12 as written. 6a and 6b built 2026-12-02 (The Hedge and the Byre, The Taxman, The Clearing); 6c built 2026-12-02 (Linnet Goes Missing, The Hard Winter); 6d built 2026-12-02 (Harvest Home, the night, Merel's visits); 6e (optional) in progress: the rick fire built 2026-12-03.** Parent: `Resources & Quest/FARM_PLAN.md` §7a, §10, §10a, §11, §13 (Phase 6). Builds on Phases 1 to 5 (`quests/pellam_farm_deal.md`, `pellam_farm_phase2.md` to `phase5.md`, `pellam_boundary_stone.md`, `pellam_farm_stabling.md`). Numbers marked *(proposal)* are first guesses to tune. My picks for the open questions are in §12.
+Status: **approved 2026-12-02 with every pick in §12 as written. 6a and 6b built 2026-12-02 (The Hedge and the Byre, The Taxman, The Clearing); 6c built 2026-12-02 (Linnet Goes Missing, The Hard Winter); 6d built 2026-12-02 (Harvest Home, the night, Merel's visits); 6e (optional) in progress: the rick fire and the lost ewe built 2026-12-03.** Parent: `Resources & Quest/FARM_PLAN.md` §7a, §10, §10a, §11, §13 (Phase 6). Builds on Phases 1 to 5 (`quests/pellam_farm_deal.md`, `pellam_farm_phase2.md` to `phase5.md`, `pellam_boundary_stone.md`, `pellam_farm_stabling.md`). Numbers marked *(proposal)* are first guesses to tune. My picks for the open questions are in §12.
 
 ## 1. What Phase 6 adds
 
@@ -231,7 +231,7 @@ After the Clearing, Linnet knows where her father lies. She sets off to find it.
 | --- | --- | --- | --- |
 | ~~Fox in the henhouse~~ | | Dropped: it already exists as Something at the Fold (Phase 4c, `pellam_farm.txt` `pf_fold`), a one-time fox or wolf. | |
 | **Rick fire** *(built 2026-12-03)* | See below | See below | See below |
-| **Lost ewe on the moor** | Lambing window, when sheep > 0 | Davy cannot find a ewe in labour. | Survival to find her, then Medicine (or Animal Handling) for a breech birth: a lamb saved, or the ewe and lamb lost (sheep down 1). |
+| **Lost ewe** *(built 2026-12-03)* | See below | See below | See below |
 
 **The rick fire, as built (2026-12-03).** `holdings.js`: one farm year in four (`FIRE_CHANCE`, by the world seed and the year) the rick catches on a year day in Virgo (`FIRE`, 157 to 178, so its week never holds the hay cut). A player who sleeps at the farm (the loft or the cottage) and wakes at Night, Pre-Dawn or Morning while the fire's week is still open, with hay in the rick and Linnet not lost, is woken to it: the sleep page calls `meetFire` before anything settles (a night can cross into the next week) and reads `pf_fire_now`. Something at the Fold comes first if both are due. Three ways to fight it (`pellam_farm.txt` `pf_fire_*`), each a share of the hay lost through `rickFire`, set once per page in `pf_fire_out`:
 
@@ -242,6 +242,15 @@ After the Clearing, Linnet knows where her father lies. She sets off to find it.
 | Drag the sound hay clear (no roll) | half lost | |
 
 Away, the week that holds the fire burns three quarters (`FIRE_AWAY`) and Merel's report says so (`pf_rep_rick_fire`). No trust (it can come again in a later year); one hour passes. Less hay means the winter feed reaches the grain store and bought fodder sooner. Checks: `check_holdings.js` (the rate, away, met on waking a week on, once a year, no hay no fire) and `tools/play_scripts/story/timbermouth/rf_*` (12, refresh on).
+
+**The lost ewe, as built (2026-12-03).** `holdings.js`: one farm year in four (`EWE_CHANCE`, by the world seed and the year) a ewe due to lamb goes off alone on a year day in `EWE` (32 to 56, inside the lambing season), if the farm keeps sheep. A player at the yard by day (`pf_bs_day`) in that week, Linnet not lost, is fetched (`pf_ewe_now`, published by settle; hook after the Hard Winter's in `pf_yard`): Davy if a shepherd boy is hired, else Linnet. `pellam_ewe.txt`, about two hours:
+
+| Beat | Choices | Result |
+| --- | --- | --- |
+| The search | Pick up her trail (Survival DC 12); climb the rise and listen (Perception DC 12); walk every hedge (no roll) | A pass finds her in time; a fail or the walk finds her late (`pf_ew_late`) |
+| The birth (twins jammed together) | Sort them by feel (Medicine); talk her through it (Animal Handling): DC 12, or 15 if late; send for Merel (no roll) | Pass: ewe and both lambs ("both"). Fail: a lamb lost ("lamb"), or, if late, the ewe ("ewe", the lamb raised by hand). Merel: a lamb lost |
+
+`Holdings.lostEwe` sets it once a farm year: "lamb" is one lamb fewer at the autumn sale, "ewe" a sheep fewer. Away, the week that holds it kills the ewe (sheep down one) and Merel's report says so (`pf_rep_ewe_lost`). No trust; not a quest (no log entry, no level-up count). Checks: `check_holdings.js` (the rate, away, set once, the autumn sale, no sheep no ewe) and `tools/play_scripts/story/timbermouth/ew_*` (10, refresh on).
 
 ## 11. Checks
 

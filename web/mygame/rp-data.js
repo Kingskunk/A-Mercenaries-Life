@@ -699,13 +699,13 @@
         if (s.rv_od_ending === "soren_dead") {
           var ilyraWhen = formatHowLongAgo(s.campaign_day, s.rv_od_done_day);
           lines.push(
-            "How Ilyra and " + p + " came to trust each other" + ilyraWhen + ":",
+            "How Ilyra and " + p + " first met in Redvein" + ilyraWhen + ":",
             "- " + p + " cleared the undead miners out of Redvein's Old South Tunnel and exposed Overseer Berek's six-year cover-up of Malkin's five-man crew to Mara Venn, earning a 1-copper room rate and kitchen access at The Red Lantern.",
             "- When Soren's scout spotted Ilyra at The Red Lantern, " + p + " climbed up to the roofless Stone Lookout on the Coldspine ridge beside her, watched her blind left flank, killed Soren and his crew, and split Haldor's buried iron box of highland silver evenly."
           );
         } else {
           lines.push(
-            "How Ilyra and " + p + " know each other:",
+            "How Ilyra and " + p + " first met in Redvein:",
             "- " + p + " cleared the undead miners out of Redvein's Old South Tunnel and exposed Overseer Berek's six-year cover-up of Malkin's five-man crew to Mara Venn, earning a 1-copper room rate and kitchen access at The Red Lantern."
           );
           if (s.rv_od_ending === "declined") {

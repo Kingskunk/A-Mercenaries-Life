@@ -329,6 +329,10 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene harwick/addercombe/addercombe adc_arrive
+    *if (adc_os_seen)
+      # The Old Stirrup [10m]
+        *set ow_direct_entry "ad_inn"
+        *goto ow_direct_entry
   *comment Hartwell (ht): walled castle and market town, seat of the Viscounty of Hartwell under House Falwick.
   *if (ow_pos = "ht")
     # Go into Hartwell.
@@ -530,6 +534,13 @@ ${ow_here_text}
   *gosub_scene harwick/esthorpe/esthorpe eth_walk_time
   *set current_district "esthorpe"
   *goto_scene harwick/esthorpe/bent_bow eth_bb
+*if (ow_direct_entry = "ad_inn")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_ad"
+  *gosub_scene harwick/addercombe/addercombe adc_walk_time
+  *set current_district "addercombe"
+  *goto_scene harwick/addercombe/old_stirrup adc_os
 *if (ow_direct_entry = "ht_inn")
   *set ow_direct_entry ""
   *set minutes_to_pass 5

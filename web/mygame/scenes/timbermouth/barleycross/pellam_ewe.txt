@@ -1,0 +1,172 @@
+*comment ====================================================================================
+*comment THE LOST EWE (Pellam farm, Phase 6e, a rare event; plan: Resources & Quest/quests/pellam_farm_phase6.md §10).
+*comment One farm year in four (holdings.js EWE), a ewe due to lamb goes off from the flock on a day in the lambing season. A player at the yard by day in that week is
+*comment fetched to find her: Davy if the farm has a shepherd boy, else Linnet. Two beats, each a check:
+*comment   THE SEARCH (~1 hour): Survival or Perception DC 12, or walk every hedge with no roll. A pass finds her in time; a fail or the slow walk finds her late
+*comment     (pf_ew_late), and the birth is then DC 15 instead of 12.
+*comment   THE BIRTH: twins jammed together. Medicine or Animal Handling; a pass saves the ewe and both lambs ("both"); a fail loses a lamb ("lamb"), or, found late,
+*comment     the ewe ("ewe", one lamb saved and raised by hand). Fetching Merel needs no roll and always loses a lamb.
+*comment   Holdings.lostEwe sets the stock (a lamb fewer at the autumn sale, or a sheep fewer). No trust: it can come again in a later year.
+*comment   Unmet, the week's tick kills the ewe and Merel's report says so (pf_rep_ewe_lost).
+*comment Entered from pellam_farm.txt (pf_yard). Not in *scene_list: compile.js lists it.
+*comment ====================================================================================
+
+*label ew_time
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*comment Sets pf_ew_late once per page, so a refreshed page keeps the first answer whatever the dice say on the replay.
+*label ew_set_late
+*params ew_late_now
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_ew_late ew_late_now
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*return
+
+*comment Sets pf_ew_out and the stock once per page: "both", "lamb" or "ewe".
+*label ew_set_out
+*params ew_out_now
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set pf_ew_out ew_out_now
+  *if (pf_ew_out = "both")
+    *script if (window.Holdings) window.Holdings.lostEwe(stats, "pellam", "both");
+  *elseif (pf_ew_out = "lamb")
+    *script if (window.Holdings) window.Holdings.lostEwe(stats, "pellam", "lamb");
+  *else
+    *script if (window.Holdings) window.Holdings.lostEwe(stats, "pellam", "ewe");
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*return
+
+*comment ── THE NEWS AT THE GATE (from pf_yard, by day, in the week the ewe goes off) ──
+*label ew_hook
+*set scenery_subplace "pellam_farm"
+*set hours_to_pass 0
+*set minutes_to_pass 15
+*set time_advance_call_id "ew_hook"
+*gosub ew_time
+*if (pf_shepherd > 0)
+  Davy comes down off the common at a run, his crook in one hand and the dog streaking ahead of him, and pulls up at the gate red in the face. "One of the ewes," he gets out. "The big one with the torn ear. She was due today and she's gone off. I've been round the flock twice."
+*else
+  Linnet comes pelting down the lane from the common and grabs the gate to stop herself. "Merel says come," she gets out. "One of the ewes has gone off on her own. The big one with the torn ear. She was due today, and Merel can't leave the others."
+
+Up on the high grazing you can see Merel at the hurdle pen, bent over a ewe of her own.
+
+"She'll have gone off somewhere quiet to have it," you say. "Show me where the flock was grazing. We'll find her before the crows do."
+*choice
+  # Pick up her trail from where the flock was grazing.@{show_stat_hints  [Survival DC 12]|} [~1 Hour]
+    *gosub ew_search
+    *gosub_scene dice_engine roll_skill_check 12 "survival" "" "" "" "" ""
+    *if (check_success)
+      *gosub ew_set_late false
+    *else
+      *gosub ew_set_late true
+    *if (not(pf_ew_late))
+      You cast about at the edge of the grazing until you find it: a line of darker grass where something heavy has pushed through, and a tuft of wool caught on a bramble. It leads down off the common toward the brook, and you follow it at a jog.
+    *else
+      The flock has trampled the grass in every direction, and every line you pick out runs back into the others. You go round in circles for the best part of an hour before a shout comes up from down by the brook.
+    *goto ew_found
+  # Climb the rise and look and listen for her.@{show_stat_hints  [Perception DC 12]|} [~1 Hour]
+    *gosub ew_search
+    *gosub_scene dice_engine roll_skill_check 12 "perception" "" "" "" "" ""
+    *if (check_success)
+      *gosub ew_set_late false
+    *else
+      *gosub ew_set_late true
+    *if (not(pf_ew_late))
+      From the top of the rise you can see the whole common spread out below you. You stand still and listen, and under the noise of the flock you pick out one thin, labouring bleat from down by the brook.
+    *else
+      From the top of the rise you can see the whole common, and none of it holds a lone ewe. You stand and listen until your ears ring, and in the end the shout comes up from down by the brook before you hear a thing.
+    *goto ew_found
+  # Walk every hedge and ditch along the common until you find her. [~1 Hour]
+    *gosub ew_search
+    *gosub ew_set_late true
+    You start at one corner and work your way round, hedge by hedge and ditch by ditch, poking into every bramble. It is slow going, and the brook end is the last you reach.
+    *goto ew_found
+
+*label ew_search
+*set hours_to_pass 1
+*set minutes_to_pass 0
+*set time_advance_call_id "ew_search"
+*gosub ew_time
+*return
+
+*label ew_found
+*temp ew_who "Linnet"
+*if (pf_shepherd > 0)
+  *set ew_who "Davy"
+*temp ew_dc 12
+*if (pf_ew_late)
+  *set ew_dc 15
+
+She is lying on her side in a dry ditch under the blackthorn by the brook, straining, her eyes rolling white. When you kneel behind her there are legs showing, and they don't belong to the same lamb: two are coming at once and jammed together.
+*if (pf_ew_late)
+  She has been at it for hours. Her pushing has gone weak, and each breath comes out of her in a groan.
+
+${ew_who} slides down into the ditch beside you, breathing hard, and looks at you to know what to do.
+*choice
+  # Reach in and sort the two lambs out by feel.@{show_stat_hints  [Medicine DC ${ew_dc}]|} [~1 Hour]
+    *gosub_scene dice_engine roll_skill_check ew_dc "medicine" "" "" "" "" ""
+    *gosub ew_outcome
+    *if (pf_ew_out = "both")
+      You ease the nearer lamb back, feel past it for the other one's head, and bring that one forward with its legs. It slides out into the grass, and the first follows a moment later. Both lie in a wet heap until the ewe heaves herself round and starts licking them, and one of them sneezes.
+    *elseif (pf_ew_out = "lamb")
+      You ease one lamb back and feel for the other, but your fingers can't tell whose legs are whose. By the time the two of them come, the second is limp, and no amount of rubbing with handfuls of grass brings it round. The ewe licks the one that lives.
+    *else
+      You ease one lamb back and feel for the other, but your fingers can't tell whose legs are whose, and it takes far too long. The lambs come at last, one alive and one not, but the ewe has nothing left. She lifts her head once toward the one that bleats, and lays it down again.
+    *goto ew_end
+  # Hold her head and talk her through it while she pushes.@{show_stat_hints  [Animal Handling DC ${ew_dc}]|} [~1 Hour]
+    *gosub_scene dice_engine roll_skill_check ew_dc "animal_handling" "" "" "" "" ""
+    *gosub ew_outcome
+    *if (pf_ew_out = "both")
+      You get her head into your lap and keep your voice low and even, and once she stops fighting you, you guide each lamb along as she pushes. They come one after the other, alive and kicking, and she is up on her knees licking them before you have let go of her.
+    *elseif (pf_ew_out = "lamb")
+      She thrashes every time you touch her, and it takes all your strength to hold her still. When the lambs come at last, one of them never takes a breath.
+    *else
+      She thrashes every time you touch her, and the fight takes what strength she had left. The lambs come at last, one alive and one not, and the ewe lies still in the ditch with her eyes half open.
+    *goto ew_end
+  # Send ${ew_who} running for Merel and keep the ewe still until she comes. [~1 Hour]
+    *gosub ew_set_out "lamb"
+    ${ew_who} is gone up the common before you have finished saying it. You hold the ewe and talk to her while she strains, and it seems an age before Merel drops into the ditch beside you, sleeves already pushed up. She works with her arm in up to the elbow and her jaw set, and gets both lambs out, but only one of them breathes.
+    *goto ew_end
+
+*comment Passes "both" on a check passed; a fail loses a lamb, or the ewe when she was found late.
+*label ew_outcome
+*if (check_success)
+  *gosub ew_set_out "both"
+*elseif (pf_ew_late)
+  *gosub ew_set_out "ewe"
+*else
+  *gosub ew_set_out "lamb"
+*return
+
+*label ew_end
+*set hours_to_pass 1
+*set minutes_to_pass 0
+*set time_advance_call_id "ew_end"
+*gosub ew_time
+
+*if (pf_ew_out = "both")
+  Merel comes down from the pen in time to see the lambs on their feet. She crouches and looks them over, then looks at you. "Twins," she says. "She's never had twins before." She tucks a lamb under each arm and carries them back up the common, and the ewe follows, complaining all the way.
+*elseif (pf_ew_out = "lamb")
+  Merel looks at the lamb that didn't live, then at the one that did. "One's better than none," she says, and carries the living one back up the common with the ewe at her heels.
+*elseif (pf_shepherd > 0)
+  Merel stands over the ewe for a long moment. Then she wraps the lamb in her shawl and hands it to Davy. "Take it down to Linnet," she says. "She'll be feeding that one from a bottle."
+*else
+  Merel stands over the ewe for a long moment. Then she wraps the lamb in her shawl and puts it in Linnet's arms. "You'll be feeding that one from a bottle," she says. Linnet holds it as if it might break.
+
+*if (pf_ew_out = "both")
+  [b][🐑 The lost ewe: the ewe and both lambs saved][/b]
+*elseif (pf_ew_out = "lamb")
+  [b][🐑 The lost ewe: the ewe saved, one lamb lost][/b]
+*else
+  [b][🐑 The lost ewe: the ewe lost, one lamb saved][/b]
+*page_break Back to the farm…
+*goto_scene timbermouth/barleycross/pellam_farm pf_yard

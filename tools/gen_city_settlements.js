@@ -128,6 +128,16 @@ const SETTLEMENTS = {
       leave: { name: "Leave Esthorpe", steps: [S("eth_menu", "ow_here", "harwick/esthorpe/esthorpe.txt")], done: "You take the road out of Esthorpe." }
     }
   },
+  // Addercombe: the Notice Board is in the Reeve's Hall, the inn is The Old Stirrup, and the way out is the road out of the village.
+  addercombe: {
+    name: "Addercombe", start: "addercombe", startScene: "harwick/addercombe/addercombe", hubFile: "harwick/addercombe/addercombe.txt", hubLabels: ["addercombe", "adc_menu", "adc_return"],
+    files: ["harwick/addercombe/old_stirrup.txt", "harwick/addercombe/reeves_hall.txt", "harwick/addercombe/addercombe_market.txt", "harwick/addercombe/levy_store.txt"],
+    services: {
+      board: { name: "Notice Board", seen: "adc_hall_seen", steps: [S("adc_menu", "adc_rh", "harwick/addercombe/addercombe.txt"), S("adc_rh_front", "adc_rh_board", "harwick/addercombe/reeves_hall.txt")], done: "You are at the Notice Board." },
+      inn: { name: "The Old Stirrup", seen: "adc_os_seen", steps: [S("adc_menu", "adc_os", "harwick/addercombe/addercombe.txt")], done: "You are at the Old Stirrup." },
+      leave: { name: "Leave Addercombe", steps: [S("adc_menu", "ow_here", "harwick/addercombe/addercombe.txt")], done: "You take the road out of Addercombe." }
+    }
+  },
   // Hartwell: the Contract Board is in Hartwell Hall, the inn is The Golden Press, and the way out is the roads out of town.
   hartwell: {
     name: "Hartwell", start: "hartwell", startScene: "hartwell/hartwell/hartwell", hubFile: "hartwell/hartwell/hartwell.txt", hubLabels: ["hartwell", "ht_menu", "ht_return"],

@@ -50,6 +50,10 @@
  *        on a day in Virgo (FIRE). A player who wakes at the farm while its week is open meets it: the sleep page calls meetFire (without settling, so a night that
  *        crosses into the next week still finds it) and reads pf_fire_now, and the fire page passes the share of the hay lost to rickFire. A week that closes with the
  *        fire unmet loses FIRE_AWAY of it ("rick_fire" in Merel's report). Once a farm year; a repeat changes nothing.
+ *      Holdings.lostEwe(stats, id, kind)   Phase 6e, the lost ewe: one farm year in four (by the world seed) a ewe goes off alone to lamb on a day in the lambing
+ *        season (EWE), if the farm keeps sheep. A player at the yard by day in that week meets it (pf_ewe_now, published by settle); the scene passes what came
+ *        of it: "both" (nothing lost), "lamb" (a lamb fewer at the autumn sale) or "ewe" (the ewe dead, sheep down one). A week that closes with it unmet loses the
+ *        ewe ("ewe_lost" in Merel's report). Once a farm year; a repeat changes nothing.
  *      Holdings.simulate(id, startDay, days, seed, opts)  a fresh holding run forward, for tools/check_holdings.js (opts: crops, cleared, hold, plough, harvest).
  */
 (function (root, factory) {
@@ -149,6 +153,10 @@
   function fireYd(seed, yr) { return chance(seed, 9000 + yr, 1) < FIRE_CHANCE ? FIRE[0] + Math.floor(chance(seed, 9000 + yr, 2) * (FIRE[1] - FIRE[0] + 1)) : -1; }
   // The farm year whose fire falls in the week from `day`, or -1.
   function fireInWeek(seed, day) { for (var k = 0; k < 7; k++) { var y = yearOf(num(day) + k); if (fireYd(seed, y) === yearDay(num(day) + k)) return y; } return -1; }
+  // Phase 6e: the lost ewe. One farm year in four, on a year day in EWE (inside the lambing season); -1 for none.
+  var EWE = [32, 56], EWE_CHANCE = 0.25;
+  function eweYd(seed, yr) { return chance(seed, 9500 + yr, 1) < EWE_CHANCE ? EWE[0] + Math.floor(chance(seed, 9500 + yr, 2) * (EWE[1] - EWE[0] + 1)) : -1; }
+  function eweInWeek(seed, day) { for (var k = 0; k < 7; k++) { var y = yearOf(num(day) + k); if (eweYd(seed, y) === yearDay(num(day) + k)) return y; } return -1; }
   function murrainStart(seed, tile, day) {
     var W = world(), start = 0;
     if (!W || !W.eventsAt) return 0;
@@ -252,7 +260,7 @@
         if (K.sheep > 0) {
           if (weekHolds(day, SHEARING)) { r.stockIn += Math.round(10 * K.sheep * evMult(seed, this.tile, "wool", day)); r.notes.push("shearing"); }
           if (weekHolds(day, AUTUMN_SALES)) {
-            var lambs = K.sheep + (st.work.lambing === yr ? Math.floor(K.sheep / 3) : 0);
+            var lambs = K.sheep + (st.work.lambing === yr ? Math.floor(K.sheep / 3) : 0) - (st.lambLost === yr ? 1 : 0);   // Phase 6e: a lamb lost with the lost ewe
             r.stockIn += 21 * lambs; r.notes.push("lambs");
           }
         }
@@ -283,6 +291,9 @@
         // Phase 6e: the rick fire, unmet (no one from the farm's owners there to fight it): Merel and Linnet save the byre and lose most of the hay.
         var fyr = fireInWeek(seed, day);
         if (fyr >= 0 && st.fire !== fyr && st.fireMet !== fyr && st.hay > 0) { st.hay = Math.round(st.hay * (1 - FIRE_AWAY) * 10) / 10; st.fire = fyr; r.notes.push("rick_fire"); }
+        // Phase 6e: the lost ewe, unmet: no one finds her in time, and the ewe and her lambs die.
+        var eyr = eweInWeek(seed, day);
+        if (eyr >= 0 && st.ewe !== eyr && (K.sheep || 0) > 0) { K.sheep -= 1; st.ewe = eyr; r.notes.push("ewe_lost"); }
         // Murrain: the first week of an outbreak at Barleycross kills a quarter of the poultry and may take a sheep or a pig (one roll each).
         var ms = murrainStart(seed, this.tile, day);
         if (ms && st.murrains.indexOf(ms) < 0) {
@@ -405,7 +416,7 @@
     stats[p + "_rep_murrain"] = s.notes.indexOf("murrain") >= 0;
     stats[p + "_rep_bumper"] = s.notes.indexOf("bumper_harvest") >= 0;
     stats[p + "_rep_held"] = s.notes.indexOf("held") >= 0;
-    ["calf", "shearing", "lambs", "goslings", "slaughter", "fodder", "hard_winter", "lost_poultry", "lost_sheep", "lost_pig", "short", "apples", "honey", "mill", "tax", "tax_kind", "loan_back", "rick_fire"].forEach(function (n) { stats[p + "_rep_" + n] = s.notes.indexOf(n) >= 0; });
+    ["calf", "shearing", "lambs", "goslings", "slaughter", "fodder", "hard_winter", "lost_poultry", "lost_sheep", "lost_pig", "short", "apples", "honey", "mill", "tax", "tax_kind", "loan_back", "rick_fire", "ewe_lost"].forEach(function (n) { stats[p + "_rep_" + n] = s.notes.indexOf(n) >= 0; });
     if (st.fields) {
       var today = num(stats.campaign_day), yd = yearDay(today), yr = yearOf(today);
       st.fields.forEach(function (f, i) {
@@ -455,6 +466,9 @@
       stats[p + "_hw_dear_txt"] = coinText(Math.floor(spare * WINTER_DEAR / 2));
       stats[p + "_hw_fair_txt"] = coinText(Math.floor(spare * WINTER_FAIR / 2));
       stats[p + "_hw_paid_txt"] = coinText(st.winterPaid || 0);
+      // Phase 6e: this year's lost ewe has gone off and her week is not yet settled, so a player at the yard meets it
+      var eyd = eweYd(num(stats.world_seed), yr);
+      stats[p + "_ewe_now"] = eyd >= 0 && yd >= eyd && today - yd + eyd >= st.day && st.ewe !== yr && (K.sheep || 0) > 0;
       // Phase 6e: this year's rick fire, met (meetFire) and not yet fought
       stats[p + "_fire_now"] = st.fireMet === yr && st.fire !== yr;
       stats[p + "_slaughter_open"] = (K.pigs || 0) > 0 && (K.sty || 0) > 0 && st.pigsYear === yr && yd >= WORK.slaughter[0] && yd <= WORK.slaughter[1] && st.tried.slaughter !== yr;
@@ -610,6 +624,16 @@
       if (fyd >= 0 && yd >= fyd && today - yd + fyd >= st.day && st.fire !== yr && st.hay > 0) st.fireMet = yr;
     });
   }
+  // Phase 6e: what came of the lost ewe, met in person. kind "both" (nothing lost), "lamb" (a lamb fewer at the autumn sale) or "ewe" (the ewe dead). Once a farm year.
+  function lostEwe(stats, id, kind) {
+    return withState(stats, id, function (st) {
+      var yr = yearOf(num(stats.campaign_day)), K = st.stock || {};
+      if (st.ewe === yr) return true;
+      if (kind === "lamb") st.lambLost = yr;
+      if (kind === "ewe" && (K.sheep || 0) > 0) K.sheep -= 1;
+      st.ewe = yr;
+    });
+  }
   function setHold(stats, id, on) { return withState(stats, id, function (st) { st.holdOn = !!on; }); }
   // kind: "plough" or "harvest"; success: the check passed (default true). Either way the year's chance is used (tried); only a success earns the bonus (work).
   // The scene does the day, the check and the trust.
@@ -656,6 +680,6 @@
     return st;
   }
 
-  return { HOLDINGS: HOLDINGS, CROPS: CROPS, STOCK: STOCK, HANDS: HANDS, setHands: setHands, build: build, addField: addField, labourCover: labourCover, setStock: setStock, takeProduce: takeProduce, settle: settle, markSeen: markSeen, collect: collect, state: state, setCrop: setCrop, clearField: clearField, setHold: setHold, workDay: workDay, trample: trample, setNeighbourOx: setNeighbourOx, payTax: payTax, taxAssessed: taxAssessed, winterDeal: winterDeal, rickFire: rickFire, meetFire: meetFire, fireYd: fireYd,
+  return { HOLDINGS: HOLDINGS, CROPS: CROPS, STOCK: STOCK, HANDS: HANDS, setHands: setHands, build: build, addField: addField, labourCover: labourCover, setStock: setStock, takeProduce: takeProduce, settle: settle, markSeen: markSeen, collect: collect, state: state, setCrop: setCrop, clearField: clearField, setHold: setHold, workDay: workDay, trample: trample, setNeighbourOx: setNeighbourOx, payTax: payTax, taxAssessed: taxAssessed, winterDeal: winterDeal, rickFire: rickFire, meetFire: meetFire, fireYd: fireYd, lostEwe: lostEwe, eweYd: eweYd,
     simulate: simulate, coinText: coinText, seasonOf: seasonOf, yearDay: yearDay, yearOf: yearOf };
 }));

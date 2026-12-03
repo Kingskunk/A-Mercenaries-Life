@@ -220,5 +220,22 @@ ok(!rfHere.pf_rep_rick_fire && H.state(rfHere, "pellam").hay === Math.round(hayH
 const bare = { pf_owned: true, campaign_day: 138, world_seed: fs6 }; H.settle(bare, "pellam"); bare.campaign_day = fireDay; H.settle(bare, "pellam"); H.meetFire(bare, "pellam");
 ok(!bare.pf_fire_now && (bare.campaign_day = fireDay + 14, H.settle(bare, "pellam"), !bare.pf_rep_rick_fire), "a farm with no hay has no rick to burn");
 
+// ── PHASE 6e: the lost ewe ──
+let ewes = 0; for (let s = 0; s < 400; s++) if (H.eweYd(s, 1) >= 0) ewes++;
+ok(ewes > 70 && ewes < 130, "about one farm year in four loses a ewe at lambing (" + ewes + " of 400 seeds)");
+let es = 1; while (H.eweYd(es, 1) < 0) es++;
+const eweDay = 138 + H.eweYd(es, 1);
+const flock = () => { const f = { pf_owned: true, campaign_day: 138, world_seed: es }; H.settle(f, "pellam"); H.setStock(f, "pellam", "sheep", 10); return f; };
+const ewAway = flock(); ewAway.campaign_day = eweDay; H.settle(ewAway, "pellam");
+const ewNow = ewAway.pf_ewe_now; ewAway.campaign_day = eweDay + 14; H.settle(ewAway, "pellam");
+ok(ewNow && ewAway.pf_sheep === 9 && ewAway.pf_rep_ewe_lost && !ewAway.pf_ewe_now, "unmet, the lost ewe dies and Merel's report says so (10 to " + ewAway.pf_sheep + ")");
+const lambsAt = kind => { const f = flock(); f.campaign_day = eweDay; H.settle(f, "pellam"); H.lostEwe(f, "pellam", kind); const snap = f.hold_pellam; H.lostEwe(f, "pellam", "ewe");
+  const same = f.hold_pellam === snap; f.campaign_day = 138 + 250; H.settle(f, "pellam"); return { f, same, inc: H.state(f, "pellam").weeks.filter(w => w.notes.indexOf("lambs") >= 0).map(w => w.sold)[0] }; };
+const eBoth = lambsAt("both"), eLamb = lambsAt("lamb"), eEwe = lambsAt("ewe");
+ok(eBoth.same && eLamb.same && eEwe.same && !eBoth.f.pf_rep_ewe_lost, "met in person, what came of it is set once: a repeat changes nothing, and the weekly tick leaves it alone");
+ok(eBoth.f.pf_sheep === 10 && eLamb.f.pf_sheep === 10 && eEwe.f.pf_sheep === 9 && eLamb.inc < eBoth.inc, "saved costs nothing, a lost lamb sells one fewer in autumn, a lost ewe leaves nine (autumn week " + eBoth.inc + "c, " + eLamb.inc + "c)");
+const noFlock = { pf_owned: true, campaign_day: 138, world_seed: es }; H.settle(noFlock, "pellam"); noFlock.campaign_day = eweDay; H.settle(noFlock, "pellam");
+ok(!noFlock.pf_ewe_now, "a farm with no sheep has no ewe to lose");
+
 console.log(fails ? "\ncheck_holdings: " + fails + " rule(s) broken" : "\ncheck_holdings: all rules hold");
 process.exit(fails ? 1 : 0);
