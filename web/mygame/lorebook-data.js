@@ -942,7 +942,7 @@
           "As the provinces rose against the Crown in the [[broken_crown_war|Broken Crown War]], fighting spread into those lowlands. Armies took the grain and fought for the river crossings. Siege magic shattered bridges and river gates. Floods drowned some farms, while broken canals left others dry. Stretches of the old imperial roads still end at ruined crossings.",
           "Thirty years on, some dukes still collect rents and call up troops across several counties. Elsewhere, counts govern on their own and dispute old boundaries. Border counties took in families fleeing the lowlands, and markets grew along the roads that stayed open. In the ruined Crown counties, returning families and new settlers still argue over who owns the land."
         ],
-        see: ["caldren", "grey_marches", "meridian_empire", "broken_crown_war"]
+        see: ["caldren", "grey_marches", "meridian_empire", "broken_crown_war", "noble_blood"]
       },
       {
         id: "ormere", category: "places", title: "Ormere",
@@ -1288,13 +1288,14 @@
         body: [
           "Long before its collapse, the Meridian Empire was already failing, worn down by centuries of bureaucratic rot, warring client kingdoms, regional rebellions, and border wars. The huge stone causeways, fortified weirs, and river booms across the Marches are what it left behind. Its legions withdrew thirty years ago, and its center went silent without ever formally giving up its frontier holdings.",
           "The Empire took its name from [[meridian|Meridian]], its heartland on the continent of [[caldren|Caldren]]. Its former holdings are now divided among successor states, free cities, and local lords.",
+          "Historians divide its long span into the Ancient Empire, the Old Empire, and the final imperial age, yet all three were one continuous realm. Its laws and doctrines shifted with the centuries while its court and [[noble_blood|bloodlines]] carried on, until the [[broken_crown_war|Broken Crown War]] ended it for good. No empire exists today.",
           "<b>[[meridian|Meridian]].</b> In the imperial heartland, dukes held their lands from the Crown, and counts governed the counties within them. Some lowland counties answered directly to the emperor. These lands supplied the treasury with taxes, the imperial granaries with grain, and the armies with recruits. In return, the Crown recognized titles and inheritances, settled disputes between great houses, and maintained the main roads, bridges, and canals.",
           "<b>The [[grey_marches|Grey Marches]].</b> The Crown governed through local powers. House Gault held the Western Vale under an imperial grant, with House Karr owing fealty to Gault. The houses owed taxes and troops. Port Valen paid customs under its own charter, which gave the city control of its gate and road. Imperial garrisons guarded key crossings, and provincial charters set out who could collect tolls and which wharves and church grounds were exempt.",
           "<b>[[ormere|Ormere]].</b> The Crown granted charters to the major western ports. Their councils ran their own harbor courts, set dock fees, and maintained the quays. They sent the Crown a share of customs revenue, and the imperial fleet protected merchant shipping. When the Crown needed money or ships, it dealt with the councils that controlled the harbors.",
           "<b>[[brannor|Brannor]].</b> The northern valleys kept their own rulers and customs, while an imperial governor commanded the forts on the main passes. The valleys supplied recruits and provisions and helped maintain the pass roads. In return, the Crown paid the garrisons, kept the crossings guarded, and provided an authority the valleys could appeal to when one tried to close a road the others needed.",
           "<b>[[serevan|Serevan]].</b> The Crown ruled through river lords who owed grain, taxes, and troops. Imperial grants confirmed their lands and gave some of them charge of the main irrigation gates. The Crown recognized longstanding agreements over when each community could draw water and helped maintain canals that served several towns. Local water judges heard disputes, but their rulings depended on the lords who held the gates."
         ],
-        see: ["first_dynasty", "meridian", "broken_crown_war", "imperial_booms", "sanctuary_charter", "baron_karr", "house_gault", "skell", "carrion_founding", "imperial_reckoning"]
+        see: ["first_dynasty", "noble_blood", "meridian", "broken_crown_war", "imperial_booms", "sanctuary_charter", "baron_karr", "house_gault", "skell", "carrion_founding", "imperial_reckoning"]
       },
       {
         id: "first_dynasty", category: "history", title: "The First Dynasty",
@@ -1304,10 +1305,21 @@
         unlock: "codex_meridian_empire",
         body: [
           "Legend says the First Emperor was summoned to [[caldren|Caldren]] from another world beyond the heavens. The oldest stories say that with his voice alone he could split mountains, part seas, and command storms. His subjects worshiped him as a god walking among them.",
-          "The Voice passed down the ruling line and weakened over the generations. The family arranged marriages between close relatives in the belief that keeping the bloodline pure would preserve the gift. It continued to fade. When the last emperor who could wield the Voice died, the First Dynasty ended. No later emperor could wield it. The later court counted the year of his death as Year 1 of the [[imperial_reckoning|Imperial Reckoning]].",
+          "The Voice drew on a separate pool of power that no ordinary mage, noble or common, could ever touch. It passed down the ruling line and weakened over the generations. The family arranged marriages between close relatives in the belief that keeping the bloodline pure would preserve the gift. It continued to fade. When the last emperor who could wield the Voice died, the First Dynasty ended. No later emperor could wield it. The later court counted the year of his death as Year 1 of the [[imperial_reckoning|Imperial Reckoning]].",
           "In the centuries that followed, the emperors gave their patronage to the [[church_true_sun|Church of the True Sun]]. They swore their oaths under the [[sun_father|Sun-Father]], and the Church crowned them in his name. The Empire endured for almost four more centuries before the [[broken_crown_war|Broken Crown War]]."
         ],
-        see: ["imperial_reckoning", "meridian_empire", "church_true_sun", "sun_father", "broken_crown_war"]
+        see: ["imperial_reckoning", "meridian_empire", "noble_blood", "church_true_sun", "sun_father", "broken_crown_war"]
+      },
+      {
+        id: "noble_blood", category: "history", title: "Noble Bloodlines",
+        sub: "Magic in the blood of Caldren's ruling houses",
+        tags: ["Empire", "Magic"], aliases: ["nobility", "noble magic", "imperial blood", "bloodline", "casters"],
+        body: [
+          "Across [[caldren|Caldren]], every noble house carries magic in its blood. The [[meridian_empire|Meridian Empire]] lasted long enough for imperial blood to marry down into lesser lines again and again. Those branch families split off and became the lords, houses, and local rulers of every territory.",
+          "This inherited gift is ordinary magic, distinct from the [[first_dynasty|First Dynasty]]'s Voice, which drew on a separate power and died with the last emperor who could speak it. Common folk can still learn magic through study, craft, or pact, though noble houses treat the gift as a birthright.",
+          "Nowhere is that pride stronger than in [[meridian|Meridian]]. Its old houses guarded their pedigrees closely and treat those outside the nobility as lesser, pointing to the magic in their blood as proof that birth sets them apart."
+        ],
+        see: ["meridian_empire", "first_dynasty", "meridian", "caldren"]
       },
       {
         // The "IR" after every date (calendar.txt calendar_date). Open from the start: the player reads a date on the first page.

@@ -1,0 +1,266 @@
+*comment ====================================================================================
+*comment ADDERCOMBE: a manor village in a narrow fold below Thorne Hall, under the Viscounty of Harwick (overworld tile "ad").
+*comment Planned stops (hub-only placeholders until each scene file is built):
+*comment   - The Reeve's Hall (reeve Marion Cole + notice board)
+*comment   - The Old Stirrup (inn; innkeeper Mabel Pryor)
+*comment   - Addercombe Market (orchard produce stalls + Rafe Sutton's old levy store)
+*comment Backdrop: addercombe (scenery.js SCENE_PLACES); ambience: "village" (ambience.js ALIAS).
+*comment ====================================================================================
+
+*label addercombe
+*gosub adc_enter
+*gosub adc_header
+*gosub adc_layers
+*goto adc_menu
+
+*comment Shared setup so a direct visit and a later return land in the same state. adc_first_hub is true only on the first visit.
+*label adc_enter
+*temp adc_first_hub false
+*if (not(adc_seen))
+  *set adc_first_hub true
+*set current_district "addercombe"
+*set scenery_subplace ""
+*set adc_seen true
+*gosub_scene calendar update_hub_condition
+*gosub adc_hall_hours
+*gosub adc_market_hours
+*return
+
+*comment The Reeve's Hall hours: Morning through Afternoon, shut at dusk, at night, and on the rest day. Stays open indoors in severe weather.
+*label adc_hall_hours
+*set adc_ok_hall false
+*set adc_hall_closed_reason "barred for the night"
+*if (day_of_week = "Hallowday")
+  *set adc_hall_closed_reason "shut for the rest day"
+  *return
+*if (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))
+  *set adc_ok_hall true
+  *set adc_hall_closed_reason ""
+*elseif (time_period = "Dusk")
+  *set adc_hall_closed_reason "closed for the evening"
+*return
+
+*comment Addercombe Market hours: Morning through Dusk, shut at night, on the rest day, and while dangerous weather has emptied the yard.
+*label adc_market_hours
+*set adc_ok_market false
+*set adc_market_closed_reason "cleared and sheeted for the night"
+*if (day_of_week = "Hallowday")
+  *set adc_market_closed_reason "closed for the rest day"
+  *return
+*if (street_life = "empty")
+  *set adc_market_closed_reason "empty in the weather"
+  *return
+*if ((((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")) or (time_period = "Dusk"))
+  *set adc_ok_market true
+  *set adc_market_closed_reason ""
+*return
+
+*comment The overworld's Addercombe tile (ad) enters here. The last stretch of road costs five minutes once per arrival.
+*label adc_arrive
+*set minutes_to_pass 5
+*set time_advance_call_id "adc_arrive_1"
+*gosub adc_walk_time
+*temp adc_first_arrival false
+*if (not(adc_arrival_seen))
+  *set adc_first_arrival true
+*set adc_arrival_seen true
+*gosub adc_enter
+*gosub adc_header
+*if (adc_first_arrival)
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    The road drops off the open downs toward the dark wall of the southern mountain ridge, where lit shutters glow low in a sheltered fold at its foot.
+  *elseif (time_period = "Dusk")
+    The road drops off the downs toward the darkening mountainside as evening settles, curving past split-rail orchard fences toward the roofs tucked at its foot.
+  *else
+    The road leaves the open downs and dips between split-rail fences toward the foot of the southern mountain ridge, the wind easing as stone roofs come into view against the rocky slope.
+*else
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    You follow the quiet lane down into the mountain fold toward Addercombe's lit windows.
+  *elseif (time_period = "Dusk")
+    You come down the lane into Addercombe as evening settles under the mountain ridge.
+  *else
+    You follow the road down to the foot of the ridge and into Addercombe.
+
+*gosub adc_layers
+*goto adc_menu
+
+*label adc_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label adc_header
+[b]◈ ADDERCOMBE[/b]
+*line_break
+*return
+
+*label adc_layers
+*gosub adc_place
+*gosub adc_sky
+*gosub adc_street
+*return
+
+*comment Places return here without repeating the full village description.
+*label adc_return
+*gosub adc_enter
+*gosub adc_header
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  You step back out onto the quiet lower lane beside the shadowed yard wall.
+*elseif (time_period = "Dusk")
+  You step back out onto the cobbles as evening settles along the fold.
+*else
+  You come back out onto Addercombe's lower lane beside the walled yard.
+*goto adc_menu
+
+*label adc_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. The stone well by the yard gate gives fresh water at hand.
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  *if (adc_ok_hall)
+    # [b]The Reeve's Hall[/b]: the village hall and notice rack below the manor drive. [~5 min]
+      *goto adc_hall_stub
+  *else
+    # [b]The Reeve's Hall[/b] (${adc_hall_closed_reason}).
+      *goto adc_hall_closed
+  # [b]The Old Stirrup[/b]: meals, a bunk upstairs, and a word with the innkeeper. [~5 min]
+    *goto adc_inn_stub
+  *if (adc_ok_market)
+    # [b]Addercombe Market[/b]: the yard stalls and the old levy store. [~5 min]
+      *goto adc_market_stub
+  *else
+    # [b]Addercombe Market[/b] (${adc_market_closed_reason}).
+      *goto adc_market_closed
+  # [b]The road out of the village[/b]: leave Addercombe.
+    *set ow_pos "ad"
+    *goto_scene overworld/overworld ow_here
+
+*comment Temporary hub-only stops until each place gets its own scene file.
+*label adc_hall_stub
+You walk up to the timber porch of the Reeve's Hall below the manor drive. The shutters stand open and papers rustle on the notice rack by the door, though the hall's interior is not open for play yet.
+
+*goto adc_menu
+
+*label adc_hall_closed
+The heavy timber door of the Reeve's Hall is ${adc_hall_closed_reason}, with no light behind the tight shutters.
+
+*goto adc_menu
+
+*label adc_inn_stub
+You cross the lower lane beneath the painted sign of a rusted stirrup hung from an apple branch. The smell of woodsmoke and warm cider drifts through the doorway of The Old Stirrup, though the inn's interior is not open for play yet.
+
+*goto adc_menu
+
+*label adc_market_stub
+You step through the gate into the cobbled muster yard. Iron cart rings line the stone wall above a row of trestles, and the wide doors of the old levy store stand propped open at the far end, though the market and store are not open for play yet.
+
+*goto adc_menu
+
+*label adc_market_closed
+The cobbled muster yard is ${adc_market_closed_reason}, with bare trestles stacked against the stone wall and the levy store doors bolted shut.
+
+*goto adc_menu
+
+*comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once. Nothing here changes with the season or the hour.
+*label adc_place
+*if (adc_first_hub)
+  Addercombe sits tucked at the foot of the southern mountain ridge, where the road bends around a walled muster yard below an old stone manor house perched on a rocky shoulder above. Plain cottages crowd the lower lane, backed by terraced rows of gnarled apple trees and straw beehives set along the sheltered mountain slope. Heavy iron rings for tying levy carts still line the inside of the yard wall, beside a stone well near the gate.
+
+  A wide storehouse built of aged timber and fieldstone opens straight onto the yard cobbles, its yard space shared by rough market trestles along the south wall. Across the lower lane stands a low inn hung with a painted sign of an old stirrup on an apple branch. Just uphill from the bend, where the manor drive climbs toward the weathered hall under the crags, sits a modest timber gathering hall with a slatted notice rack beside its porch. The air carries woodsmoke, damp earth, sharp apple mash, and old leather oil.
+*else
+  Addercombe crowds its sheltered fold at the foot of the southern mountain ridge: cottages along the lower lane, apple trees and straw beehives terraced against the rocky slope below the old stone manor house, the walled muster yard with its iron cart rings and storehouse, the inn across the road, and the timber hall below the manor drive.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state. No people here.
+*label adc_sky
+*temp adc_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set adc_dark true
+*if (weather = "Rain")
+  Rain patters through the apple branches on the slope, streams down the rocky crags above the manor, and darkens the cobbles inside the muster yard.
+*elseif (weather = "Storm")
+  Gale wind funnels off the mountain ridge into the fold, bending the orchard boughs and whipping rain hard against the yard wall and the weathered stone of the manor above. Water pours down the lane ruts toward the lower bend.
+*elseif (weather = "Fog")
+  Thick mist hangs against the mountainside, hiding the crags and the manor house on the shoulder and leaving only the nearest cottages, the yard wall, and the lower orchard trunks visible in pale grey.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow coats the shingled roofs, the tops of the straw beehives, and the bare apple limbs while fresh white settles across the mountain ridge above the manor.
+*elseif (weather = "Blizzard")
+  Driven snow sweeps down off the mountainside, banking white against the muster yard wall and blotting out the manor house and the crags behind it.
+*elseif (weather = "Clear")
+  *if (adc_dark)
+    Clear starlight lies over the hollow, touching the stone rim of the yard wall and the black silhouette of the manor house against the jagged mountain ridge.
+  *elseif (time_period = "Dusk")
+    The low sun lays copper light across the upper crags and orchard slope while throwing long shadows from the yard wall over the cobbles.
+  *else
+    Bright daylight fills the fold, warming the pale stone of the yard wall and showing the weathered manor house sharp against the grey mountainside behind it.
+*else
+  *if (adc_dark)
+    Heavy cloud hides the stars and the ridge above, leaving the fold pitch black apart from warm light behind shuttered cottage panes and the inn's front windows.
+  *else
+    Flat grey cloud snags low along the mountain ridge, muting the green of the orchard slope and turning the manor's stonework a dull slate.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Water stands in the wheel ruts along the lower lane, and the packed earth around the well and orchard paths feels heavy and sodden underfoot.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Dampness lingers on the cobbles inside the muster yard and darkens the wooden rails beside the manor drive from recent rain.
+*return
+
+*comment ── LAYER 3: STREET ── Current village activity. Daytime work follows the season; the rotating vignette follows the clock.
+*label adc_street
+*temp adc_vignette (((campaign_day * 24) + clock_hour) modulo 6) + 1
+*temp adc_night false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set adc_night true
+*if ((street_life = "empty") and (not(adc_night)))
+  The lane and the muster yard stand empty. Canvas tarps are lashed down over the straw hives, shutters are hooked tight, and nobody crosses the wet cobbles.
+  *return
+*if (adc_night)
+  *if (adc_vignette = 1)
+    A shuttered lantern bobs along the lower lane as someone checks a garden gate, then vanishes indoors.
+  *elseif (adc_vignette = 2)
+    Low voices and the scrape of a bench drift faintly from the inn before the door thuds shut.
+  *elseif (adc_vignette = 3)
+    An iron ring clinks once against the yard wall in a passing breeze, leaving the cobbles silent again.
+  *elseif (adc_vignette = 4)
+    A single lamp glows high up in a tall window of the manor house above the shadowed orchard trees.
+  *elseif (adc_vignette = 5)
+    Woodsmoke hangs low in the fold from banked hearths while a dog barks twice toward the Harwick road.
+  *else
+    A loose shutter taps against stone on the lower lane, and the village settles back into quiet.
+  *return
+*if (time_period = "Dusk")
+  Villagers carry wooden baskets in from the orchard slope, bolt the storehouse doors across the yard, and latch their shutters as lamps brighten indoors.
+  *return
+*if (day_of_week = "Hallowday")
+  The market trestles stand bare against the yard wall and the storehouse doors stay shut. Villagers in clean wool sit along the low stone walls near the well, talking quietly while children chase each other around the empty cobbles.
+  *return
+*if (day_of_week = "Marketday")
+  Extra carts wait along the lower bend while growers stack crates of apples and clay jars of honey beside the yard gate, trading news with drivers from Harwick.
+  *return
+*if (current_season = "Spring")
+  Pale blossom dots the apple branches on the slope, bees hum thick around the straw hives, and fresh mud lines the verges of the lower lane.
+*elseif (current_season = "Summer")
+  Warm air carries the sweet scent of clover and ripening fruit down from the slope, and cottage doors stay propped wide to catch the breeze.
+*elseif (current_season = "Autumn")
+  Brisk air smells sharply of bruised apples and cider pressings while villagers carry heaped baskets down the slope and stack split firewood beside their walls.
+*else
+  Thin chimney smoke rises straight into the cold air, frost coats the iron rings along the yard wall, and villagers move briskly between doors in heavy wool.
+*if (adc_vignette = 1)
+  Two villagers walk down from the slope carrying a heavy basket of apples slung between them on a wooden pole.
+*elseif (adc_vignette = 2)
+  A rider in a dust-stained cloak trots up the bend from the Harwick road, slowing to let a mule cart clear the yard gate.
+*elseif (adc_vignette = 3)
+  Someone sits on an upturned crate outside the storehouse doorway, stitching a worn leather strap with waxed thread.
+*elseif (adc_vignette = 4)
+  From the yard up by the manor house comes the faint wooden clack of practice blades, followed by a brief shout.
+*elseif (adc_vignette = 5)
+  A woman pauses by the stone well with a wooden pail in each hand, trading a quick word with a neighbor from the lower cottages.
+*else
+  A carter checks the axle pin on a loaded wagon near the bend before clicking his tongue at the mule and rolling south toward Dennholt.
+*return

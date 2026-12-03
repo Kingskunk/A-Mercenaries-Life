@@ -45,6 +45,7 @@
     barleycross: "village_green",
     oxworth: "village_green",
     esthorpe: "esthorpe",               // Esthorpe tile and district: its own green (Wallpaper/Esthorpe_Day.png, _Night.png)
+    addercombe: "addercombe",           // Addercombe tile and district: its own fold (Wallpaper/Addercombe_Day.png, _Night.png)
     ashrun_holt: "ashrun_holt_clearing", // match the Ashrun Holt overworld tile to its entered clearing
     fallowmere: "fallowmere_pond_green", // Fallowmere overworld tile uses the village pond green view
     fallowmere_bean_strip: "generic_village_pasture",
@@ -103,6 +104,7 @@
     "harwick/esthorpe/bent_bow": "generic_village_inn",
     "harwick/esthorpe/esthorpe_market": "esthorpe_market",
     "harwick/esthorpe/archery_lodge": "esthorpe_archery_lodge",
+    "harwick/addercombe/addercombe": "addercombe",
     "hartwell/hartwell/hartwell": "hartwell",
     "hartwell/hartwell/hartwell_market": "town_market",
     "hartwell/hartwell/golden_press": "generic_town_inn",

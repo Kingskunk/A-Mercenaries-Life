@@ -279,91 +279,160 @@
   var LOOKS = {
     human: {
       kind: "",
-      adj: ["lean", "heavyset", "weathered", "young", "stooped", "broad-shouldered", "wiry", "grey-haired", "short", "tall",
-        "tired-looking", "round-faced"],
+      builds: ["lean", "heavyset", "stooped", "broad-shouldered", "wiry", "short", "tall", "long-legged",
+        "compact and muscular", "narrow-waisted"],
       marks: ["with a scar through one eyebrow", "with dark hair tied back with a cord", "with a gap between the front teeth",
         "with red, chapped hands", "with grey-streaked hair cut short", "with freckled forearms",
-        "with a nose that has been broken once and set badly", "with a squint that deepens when you speak",
-        "in a patched coat", "in a good wool coat gone shiny at the elbows", "with a shawl pinned at the throat"],
+        "with a nose that has been broken once and set badly", "with grey eyes under straight dark brows",
+        "in a patched coat", "in a good wool coat gone shiny at the elbows", "with a shawl pinned at the throat",
+        "with fine lines at the corners of the eyes", "with freckles across the bridge of the nose",
+        "with copper curls at the temples", "with a broad smile that shows one crooked tooth",
+        "with a long nose and a slight bump at the bridge", "with one eyebrow tilted higher than the other",
+        "with a lower lip tucked between the teeth", "with a small frown that creases the bridge of the nose"],
       male: ["with a short beard gone patchy at the jaw", "with a heavy moustache", "with stubble and a split lip"],
-      female: ["with a long braid over one shoulder", "with her hair pinned up under a scarf"]
+      female: ["with a long braid over one shoulder", "with her hair pinned up under a scarf", "with full lips and a small dimple in her chin",
+        "with dark, heavy-lidded eyes", "with high cheekbones dusted with freckles",
+        "with green eyes and long lashes pale at the tips", "with a wide grin that lifts both cheeks"]
     },
     dwarf: {
       kind: "dwarven",
-      adj: ["stocky", "broad", "heavy-browed", "short and square", "weathered", "thick-fingered", "barrel-chested"],
+      builds: ["stocky", "broad-shouldered", "short and square", "barrel-chested", "wiry", "narrow-shouldered",
+        "thick-waisted", "compact and muscular", "softly rounded", "straight-backed"],
       marks: ["with iron-grey braids pinned up", "with a scarred, soot-dark knuckle", "with a nose flattened and healed crooked",
-        "with a brass ring in one ear", "with deep-set eyes that rarely blink", "with a flat cap pulled low"],
+        "with a brass ring in one ear", "with deep-set brown eyes", "with a flat cap pulled low",
+        "with a strong jaw and a cleft chin", "with copper-brown curls", "with a dimple in one cheek",
+        "with laugh lines around the eyes", "with a pale scar under the chin", "with wide, level brows",
+        "with silver beginning at the temples", "in a dark wool coat with horn buttons", "with a broad nose dusted with freckles",
+        "with a wide nose that wrinkles at the bridge", "with a low brow and a heavy upper lip",
+        "with a tight mouth and a faint crease between the brows", "with broad cheekbones and a small notch in the lower lip"],
       male: ["with a braided beard tucked into the belt", "with a beard shot with grey and tied in two"],
-      female: ["with her braids coiled and pinned with bone pins", "with a short, thick plait down the back"]
+      female: ["with her braids coiled and pinned with bone pins", "with a short, thick plait down the back",
+        "with soft, full cheeks and a cleft chin", "with dark lashes and a straight nose", "with a wide mouth that lifts at one corner",
+        "with a wry smile set deep into one cheek", "with strong, arched brows and deep-set green eyes"]
     },
     elf: {
       kind: "elven",
-      adj: ["lean", "long-limbed", "slight", "narrow-faced", "pale", "tall and spare"],
+      builds: ["lean", "long-limbed", "slight", "tall and spare", "broad-shouldered", "short and sturdy",
+        "narrow-waisted", "softly rounded", "straight-backed", "long-legged"],
       marks: ["with pointed ears showing through straight dark hair", "with ears notched at the tips",
-        "with grey eyes that rarely settle", "with long fingers and a stillness that is a little off",
-        "with hair so pale it looks wet", "with a face that gives away nothing"],
+        "with pale grey eyes", "with long, slender fingers", "with pale hair cut blunt at the jaw",
+        "with high cheekbones and a narrow chin", "with a dimple at one corner of the mouth", "with tawny skin and dark freckles",
+        "with fine lines fanning out from the eyes", "with black curls threaded with silver", "with a silver ring in one pointed ear",
+        "in a short wool coat with a turned-up collar", "with dark brows that nearly meet", "with a small gap between the front teeth",
+        "with a thin white scar across the bridge of the nose", "with a narrow nose and a high bridge",
+        "with a level stare beneath pale brows", "with one eyebrow raised in a fine arch", "with a closed-mouth smile that creases both cheeks"],
       male: ["with hair cut to the jaw", "with a thin, clean-shaven face"],
-      female: ["with hair in one long plait", "with her hair held back by a single bone pin"]
+      female: ["with hair in one long plait", "with her hair held back by a single bone pin", "with dark, hooded eyes and high cheekbones",
+        "with fine brows and a full lower lip", "with close-cropped curls that leave both pointed ears bare",
+        "with pale lashes over dark blue eyes", "with a fine-boned face and a small, lopsided grin"]
     },
     halfling: {
       kind: "halfling",
-      adj: ["small", "round-faced", "bright-eyed", "compact", "sturdy", "ruddy"],
+      builds: ["small", "compact", "sturdy", "stout", "slight", "broad-shouldered", "narrow-waisted", "wiry",
+        "softly rounded", "straight-backed"],
       marks: ["with curly hair going to grey", "with a quick, wide smile", "in a coat cut down to fit",
-        "standing no higher than your ribs", "with big, clever hands"],
+        "with broad hands and blunt fingertips", "with a scattering of freckles high on the cheeks", "with round brown eyes",
+        "with a sharp chin and a small upturned nose", "with fine lines at the corners of the mouth", "with copper coils at the temples",
+        "with a chipped front tooth", "with dark skin and a pale scar at the jaw", "with one ear that sticks out through the curls",
+        "in a wool coat with a mended elbow", "with thick brows and a broad nose", "with a small mole above the upper lip",
+        "with a pinched little frown", "with pink cheeks and a crease across the bridge of the nose",
+        "with a grin tucked into one corner of the mouth", "with one eye squeezed nearly shut beneath a lifted brow"],
       male: ["with mutton-chop whiskers", "with a clean-shaven, dimpled chin"],
-      female: ["with a mop of dark curls", "with her sleeves rolled to the elbow"]
+      female: ["with a mop of dark curls", "with her sleeves rolled to the elbow", "with silver at her temples and laugh lines around her eyes",
+        "with full cheeks and a dimple that shows when she smiles", "with a wide mouth and a dusting of freckles across her nose",
+        "with amber eyes beneath short, dark lashes", "with a round, rosy face and a smile that shows the tips of her front teeth"]
     },
     half_orc: {
       kind: "half-orc",
-      adj: ["broad", "heavy-set", "tall", "scarred", "heavy-jawed", "thick-necked"],
+      builds: ["broad-shouldered", "heavyset", "tall", "thick-necked", "long-legged", "lean", "wiry", "softly rounded",
+        "compact and muscular", "narrow-shouldered"],
       marks: ["with lower tusks showing past the lip", "with one tusk snapped short", "with a grey-green cast to the skin",
-        "with ears notched by an old fight", "with small, watchful eyes", "with a jaw like a shovel"],
+        "with a notch in one ear", "with wide-set amber eyes", "with a square jaw and a deep cleft in the chin",
+        "with a dimple just beside one tusk", "with silver at the temples", "with a white scar through one eyebrow",
+        "with deep brown skin and copper freckles", "with dark curls cropped close", "with laugh lines around the eyes",
+        "with a brass ring in one ear", "in a wool coat with a high collar", "with broad hands and scarred knuckles",
+        "with a wide nose and pale freckles along the bridge", "with a flat stare and one tusk just visible",
+        "with a raised eyebrow and lips pressed tight over the tusks", "with a grin that bares one curved tusk"],
       male: ["with a shaved head and a ridged scalp", "with a chin beard braided in a single tail"],
-      female: ["with her hair shaved on one side", "with a thick braid wrapped around the head"]
+      female: ["with her hair shaved on one side", "with a thick braid wrapped around the head",
+        "with high cheekbones and a crooked smile", "with small polished tusks that frame a wide smile",
+        "with dark, long-lashed eyes and a pronounced brow", "with soft cheeks and a small scar just above one tusk",
+        "with green-grey eyes and a smile that pulls deeper on one side"]
     },
     half_elf: {
       kind: "half-elf",
-      adj: ["lean", "fine-boned", "tall", "tanned", "easy-looking"],
-      marks: ["with ears just pointed at the tips", "with eyes an odd shade between green and brown",
-        "with dark hair worn loose", "with a face that looks younger than the hands"],
+      builds: ["lean", "slight", "tall", "long-legged", "sturdy", "broad-shouldered", "wiry", "softly rounded",
+        "compact and muscular", "narrow-waisted"],
+      marks: ["with ears just pointed at the tips", "with hazel eyes flecked with gold", "with dark hair worn loose",
+        "with silver at the temples and smooth cheeks", "with a strong jaw and high cheekbones", "with deep-set grey eyes",
+        "with a white scar beside the mouth", "with brown skin and a sprinkling of freckles", "with one pointed ear visible through the curls",
+        "with a gap between the front teeth", "with a round chin and a crooked smile", "with long, freckled fingers",
+        "in a short coat fastened with bronze buttons", "with fine lines at the corners of the eyes", "with thick brows and a straight nose",
+        "with a long upper lip and a narrow chin", "with a slanted smile and a single raised brow",
+        "with wide-set brown eyes and faint shadows under them", "with a small crease between the brows and the mouth set straight"],
       male: ["with a day's stubble", "with hair tied back at the neck"],
-      female: ["with a single braid threaded with a green ribbon", "with her hair cropped short"]
+      female: ["with a single braid threaded with a green ribbon", "with her hair cropped short", "with softly rounded cheeks and a pointed chin",
+        "with dark eyes and a small mole beside her mouth", "with a full lower lip and a crease in one cheek when she smiles",
+        "with hazel eyes beneath thick, swept lashes", "with a soft smile and deep lines around the mouth"]
     },
     tiefling: {
       kind: "tiefling",
-      adj: ["tall", "lean", "sharp-featured", "dark-eyed", "straight-backed"],
+      builds: ["tall", "lean", "straight-backed", "long-legged", "broad-shouldered", "compact and muscular", "softly rounded",
+        "narrow-waisted", "wiry", "short and sturdy"],
       marks: ["with small horns curving back from the brow", "with skin the colour of old wine",
-        "with eyes that are solid amber", "with ridged horns filed short", "with a tail that twitches against the boot",
-        "with a collar buttoned to the chin"],
+        "with eyes that are solid amber", "with ridged horns filed short", "with a tail curled loosely behind one leg",
+        "with a collar buttoned to the chin", "with a pale chip in one horn", "with a dimple in one cheek",
+        "with copper freckles across the nose", "with silver at the temples beneath swept-back horns",
+        "with charcoal-grey skin and a pale line across the chin", "with a strong jaw and a broad mouth",
+        "with a tail that tapers to a narrow point", "with a thin brass band around one horn", "with dark, blunt nails",
+        "with silver eyes beneath a deeply creased brow", "with an uneven grin that exposes one pointed tooth",
+        "with narrow black eyes and a small notch in one brow", "with lips pursed beneath a straight, high-bridged nose"],
       male: ["with a trimmed beard and horns swept back", "with hair cropped close around the horns"],
-      female: ["with her horns wrapped in a dark cloth", "with her hair worn long over one horn"]
+      female: ["with her horns wrapped in a dark cloth", "with dark curls slipping over one horn", "with full lips and a crooked smile",
+        "with high cheekbones and a small cleft chin", "with deep-set eyes the colour of polished copper",
+        "with violet-grey skin and a dark beauty mark beneath one eye", "with a faint grin that deepens the lines beside her mouth"]
     }
   };
+
+  var WOMENS_BUILDS = ["full-figured", "wide-hipped"];
 
   // "a stocky dwarven woman" plus "with iron-grey braids pinned up". The same race, gender and seed always give the same
   // person, and the gender resolves the way make() resolves it, so a name and a look made from one seed describe one person.
   // A look can leave out the details a scene has already covered. skip is a string of words: "clothes" drops details that describe
   // what the person wears, "hands" drops details about hands, forearms and fingers (the scene has them holding something).
   var CLOTHES = /^in |\bcoat\b|\bcap\b|\bscarf\b|\bshawl\b|\bcollar\b|\bcloth\b|\bribbon\b|\bsleeves\b/;
-  var HANDS = /\bhands?\b|\bforearms?\b|\bknuckles?\b|\bfingers\b|\bsleeves\b/;
-  // When the first words of a look already describe the hair ("a grey-haired woman"), a detail about hair would say it twice ("... with grey-streaked hair cut short"), so those details are left out.
-  var HAIR_ADJ = /hair|bald|beard|whisker|shaven/;
-  var HAIR_MARK = /\bhair|haired|\bbraids?\b|\bplait|\bcurls\b|\bbeard|\bwhiskers?\b|\bstubble\b|\bscalp\b|\bshaved\b|\bbald/;
+  var HANDS = /\bhands?\b|\bforearms?\b|\bknuckles?\b|\bfingers?\b|\bfingertips?\b|\bnails\b|\bsleeves\b/;
+
+  function pickLookDetail(marks, seed, skip) {
+    var skipClothes = /clothes/.test(skip);
+    var skipHands = /hands/.test(skip);
+    var bestRank = Infinity;
+    var detail = "";
+    // Rank by the original index so a skip only changes the choice when it excludes the preferred detail.
+    for (var i = 0; i < marks.length; i++) {
+      var mark = marks[i];
+      if ((skipClothes && CLOTHES.test(mark)) || (skipHands && HANDS.test(mark))) continue;
+      var rank = mix(seed, 1000 + i);
+      if (rank < bestRank) {
+        bestRank = rank;
+        detail = mark;
+      }
+    }
+    return detail;
+  }
+
   function look(race, gender, seed, skip) {
     var data = LOOKS[race];
     if (!data) throw new Error("NameGen: no look for race \"" + race + "\". Known: " + Object.keys(LOOKS).join(", "));
     seed = Math.floor(Number(seed)) || 0;
     var g = resolveGender(gender, seed);
+    var builds = g === "m" ? data.builds : data.builds.concat(WOMENS_BUILDS);
+    var build = builds[mix(seed, 6) % builds.length];
     var marks = data.marks.concat(g === "m" ? data.male : data.female);
-    skip = String(skip || "");
-    if (/clothes/.test(skip)) marks = marks.filter(function (m) { return !CLOTHES.test(m); });
-    if (/hands/.test(skip)) marks = marks.filter(function (m) { return !HANDS.test(m); });
-    var adj = data.adj[mix(seed, 6) % data.adj.length];
-    if (HAIR_ADJ.test(adj)) { var noHair = marks.filter(function (m) { return !HAIR_MARK.test(m); }); if (noHair.length) marks = noHair; }
-    var detail = marks[mix(seed, 7) % marks.length];
+    var detail = pickLookDetail(marks, seed, String(skip || ""));
     var noun = (data.kind ? data.kind + " " : "") + (g === "m" ? "man" : "woman");
-    var article = /^[aeiou]/i.test(adj) ? "an" : "a";
-    var phrase = article + " " + adj + " " + noun;
+    var article = /^[aeiou]/i.test(build) ? "an" : "a";
+    var phrase = article + " " + build + " " + noun;
     return { phrase: phrase, detail: detail, full: phrase.charAt(0).toUpperCase() + phrase.slice(1) + " " + detail, gender: g };
   }
 

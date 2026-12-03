@@ -371,10 +371,11 @@ Read first, in the narrative guidelines: "Describe NPCs on Introduction" and "Na
 3. **Hide the name everywhere until then**: in prose, on choice buttons, in the hub's street layer, and in the sidebar's `giver` text. Buttons name the person by role or look.
 4. **The player gives their name in return** when someone introduces themselves. After that the person says `${name}`.
 5. **A talk menu of its own** (`<prefix>_talk_menu`). Every topic returns to it, never to the top of the place: the answer, a blank line, then `*goto <prefix>_talk_menu`, with no one-option `*choice` after it. The place's menu reaches it through one "Talk to <name>" option (a short line of the player approaching, then the `*goto`). Its leave option prints one short line of the player stepping away, a blank line, then `*goto` the place's menu label (a bare `*goto` would land on a page that shows only the menu). When every topic is used up, it prints one closing line and goes to the place's menu on the same page, and the "Talk to" option is hidden (§1.2, "Returning to a menu").
-6. **A topic that is used up sets a flag and leaves the menu.**
-7. **Return visits are described, not quoted again.**
-8. **A blank line between paragraphs**, never `*line_break`.
-9. **The player speaks or acts** in every branch before the reply, and those lines have a voice: reactions and opinions between questions, never a run of bare prompts ("And him?", "And then?") that only cue the NPC's information. See the narrative guidelines, "The Player Talks Like a Person, Not a Prompt"; read the player's lines alone in order before calling a conversation done.
+6. **Initial talk topics (store, inn, hall, and village NPCs).** Good practice is three initial topics: **1 topic about the place or settlement** (asking about the village, the shop, or the hall) and **2 personal questions about the NPC** (their background, their post, or a visible detail about them), each grounded in something the player can see or has just heard.
+7. **A topic that is used up sets a flag and leaves the menu.**
+8. **Return visits are described, not quoted again.**
+9. **A blank line between paragraphs**, never `*line_break`.
+10. **The player speaks or acts** in every branch before the reply, and those lines have a voice: reactions and opinions between questions, never a run of bare prompts ("And him?", "And then?") that only cue the NPC's information. See the narrative guidelines, "The Player Talks Like a Person, Not a Prompt"; read the player's lines alone in order before calling a conversation done.
 
 ### 4.3 Register it
 
