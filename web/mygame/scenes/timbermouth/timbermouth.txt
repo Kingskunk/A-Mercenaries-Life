@@ -53,6 +53,16 @@
   *set tm_why_out "closed for the weather"
 *return
 
+*comment Back from the watch post's bounty desk (forts/bounty_hold.txt bhd_back): one line, then the hub's menu, without the full description again.
+*label tm_watch_back
+*gosub tm_enter
+*gosub tm_header
+*if (tm_night)
+  You come back up the road from the watch post's lantern into the dark square.
+*else
+  You come back up the road from the watch post into the square.
+*goto tm_menu
+
 *label tm_header
 [b]◈ TIMBERMOUTH[/b]
 *line_break
@@ -70,6 +80,9 @@
 *comment Open-world free time: the sidebar's Wait and Rest work on this page (web/mygame/pagegate.js).
 *set wait_ok_page page_id
 *set fresh_water_page page_id
+*comment Bounties of the Valen Reach can be handed in at the watch post at the road end, at any hour (FORTS_AND_JAILS_PLAN.md step 7, forts/bounty_hold.txt bhd_desk).
+*set bty_origin "tm"
+*gosub_scene forts/bounty_board bb_hand_flags
 *choice
   *if (tm_ok_market)
     # [b]The Market[/b]: bays, wagons and the beam-scale at the gate. [~5 min]
@@ -107,6 +120,9 @@
       *goto tm_closed_hall
   # [b]The Split Pine Inn and Stables[/b]: a hall, beds and a wagon yard. [~5 min]
     *goto_scene timbermouth/split_pine_inn tm_inn
+  *if ((bty_in1 or bty_in2) or bty_in3)
+    # [b]The watch post[/b]: hand in a bounty to the watch.
+      *goto_scene forts/bounty_hold bhd_desk
   # [b]The roads out of town[/b]: leave Timbermouth.
     *set ow_pos "tm"
     *goto_scene overworld/overworld ow_here

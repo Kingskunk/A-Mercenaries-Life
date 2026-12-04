@@ -87,7 +87,7 @@ ${bhd_desk}
   *goto_scene death death_screen
 *return
 
-*comment ── where each jail goes on: bhd_in, out of the jail into the town (Port Valen: the Civic Heights plaza; Langston: the market square;
+*comment ── where each jail goes on: bhd_in, out of the jail into the town (Port Valen: the Civic Heights plaza; Alderford: its own arrival at the gate, where the guardroom is; Timbermouth: the square, past the watch post; Langston: the market square;
 *comment    Hartwell: the main street) (no prisoner left on the rope); bhd_back, back to the town's own page from the desk. One line each per jail. ──
 *label bhd_in
 *set ow_on false
@@ -95,6 +95,10 @@ ${bhd_desk}
 *if (bty_origin = "pv")
   *set current_district "civic_heights"
   *goto_scene port_valen/port_valen_civic_heights port_valen_civic_heights
+*if (bty_origin = "af")
+  *goto_scene alderford/alderford af_arrive
+*if (bty_origin = "tm")
+  *goto_scene timbermouth/timbermouth timbermouth
 *if (bty_origin = "lg")
   *goto_scene Langston/langston lg_return
 *if (bty_origin = "ht")
@@ -104,6 +108,10 @@ ${bhd_desk}
 *label bhd_back
 *if (bty_origin = "pv")
   *goto_scene port_valen/port_valen_civic_heights pv_ch_watch_back
+*if (bty_origin = "af")
+  *goto_scene alderford/alderford af_return
+*if (bty_origin = "tm")
+  *goto_scene timbermouth/timbermouth tm_watch_back
 *if (bty_origin = "lg")
   *goto_scene Langston/langston_hall lg_hall_watch_back
 *if (bty_origin = "ht")

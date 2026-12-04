@@ -17,9 +17,9 @@
       territory: "scales", gov: "scales", lanes: 5, salt: 11, name: "the Valen Reach",
       areas: ["sj", "lf", "ua", "bx", "hm", "rf"],   // the Reach's hunting grounds; Deep Longshade (dl) is left out because a dungeon unlocks it
       words: { roads: "the Reach roads", militia: "the Scales militia", lockup: "a Scales lockup" },
-      payAt: "Fellgate, Stonewatch, the Black Sinks Gatehouse or the Port Watch in Port Valen",
+      payAt: "Fellgate, Stonewatch, the Black Sinks Gatehouse, or the watch in Port Valen, Alderford or Timbermouth",
       boards: ["fg", "sw", "bs"],   // the tiles with this region's board (a prisoner in tow may be taken in there; PRISONER_CAMP_PLAN.md)
-      holds: ["pv"],    // the town tiles whose jail takes prisoners and proof and pays out, with no board (FORTS_AND_JAILS_PLAN.md); each also has a BOUNTY_HOLDS entry
+      holds: ["pv", "af", "tm"],    // the town tiles whose jail takes prisoners and proof and pays out, with no board (FORTS_AND_JAILS_PLAN.md); each also has a BOUNTY_HOLDS entry
       needText: "The notices are marked for bearers of a Contractor's Insignia, and you carry none. Any Hiring Hall or Factor's Hall in the Valen Reach issues the disc."
     },
     vale: {
@@ -564,7 +564,7 @@
   // ── JAILS (Resources & Quest/FORTS_AND_JAILS_PLAN.md, 2026-12-04): a town place that takes a prisoner in tow, or proof of a dead quarry, and pays the bounty like a board, but posts
   // nothing. Its tile is in its region's holds list, and its words are here, keyed by tile: place (what it is called in prose, "the Port Watch"), payer (who pays out there, a sentence
   // with no coin in it; the board's bty_payer_line), look (one line for the jail's page). The shared page is forts/bounty_hold.txt; the hand-in is bounty_board.txt bb_hand_do.
-  // More fields: town (its name, for "Go on into ..."), title (the page's ◈ title), walk (minutes from the tile to the jail's door, for a player arriving with a prisoner in tow), scenery (the backdrop key), and Day / Night
+  // More fields: town (its name, for "Go on into ..."), title (the page's ◈ title), walk (minutes from the tile to the jail's door, for a player arriving with a prisoner in tow), scenery (the backdrop key; sceneryNight, if set, after dark), and Day / Night
   // versions of look, payer, take (the prisoner led away, {short}) and desk (the line on stepping up from the town's own page); look has {who}, the prisoners on the rope. Night is Dusk to Pre-Dawn.
   var BOUNTY_HOLDS = {
     pv: {
@@ -577,6 +577,28 @@
       payerNight: "The sentry calls the night sergeant to the hatch. She holds your Insignia to the lantern, sees the notice marked done, and counts the reward out through the hatch.",
       takeDay: "Two sentries take {short} off your rope and walk them across the yard to the barred stair.",
       takeNight: "The sentry unbars the inner gate, and two night men take {short} off your rope and walk them across the dark yard to the barred stair."
+    },
+    af: {
+      title: "ALDERFORD GATEHOUSE", place: "the gatehouse guardroom", town: "Alderford", walk: 5, scenery: "generic_watch_captain_office", sceneryNight: "generic_watch_post_night",
+      deskDay: "You walk back up to the palisade gate and show your Insignia at the guardroom door beside the arch, and a gatekeeper takes you in.",
+      deskNight: "You walk up to the gate, where the gatekeeper under the lamp looks at your Insignia and unbars the guardroom door beside the arch.",
+      lookDay: "The two Scales gatekeepers stop the line of carts when they see {who} on your rope, and one of them takes you in through a side door of the gatehouse to the guardroom.",
+      lookNight: "The gate is open only at its wicket, and the gatekeeper under the lamp holds you there while he looks at {who}. Then he unbars the guardroom door beside the arch and takes you in.",
+      payerDay: "The guard serjeant lays your Insignia on the brass plate on his table until the notice shows marked done, and counts the reward out of the strongbox under it.",
+      payerNight: "The night serjeant holds your Insignia to the lantern, sees the notice marked done, and counts the reward out of the guardroom's strongbox.",
+      takeDay: "Two guards take {short} off your rope and lock them in the cell at the back of the guardroom.",
+      takeNight: "Two guards take {short} off your rope and lock them by lantern light in the cell at the back of the guardroom."
+    },
+    tm: {
+      title: "TIMBERMOUTH WATCH POST", place: "the watch post", town: "Timbermouth", walk: 5, scenery: "generic_watch_captain_office", sceneryNight: "generic_watch_post_night",
+      deskDay: "You walk back down to the watch post at the road end and show your Insignia to the grey coat at its door, and he lets you in.",
+      deskNight: "You walk back down to the lantern at the watch post, and the grey coat under it gets up to look at your Insignia, then lets you in.",
+      lookDay: "The watchman at the road end sees {who} on your rope and stops leaning on his staff. He opens the watch post's door and waves you to bring them inside.",
+      lookNight: "The watchman under the lantern at the road end gets to his feet when he sees {who} on your rope, takes the lantern off its hook, and lets you into the watch post.",
+      payerDay: "The watch serjeant inside sets your Insignia on a brass plate on the table until the notice shows marked done, and counts the reward out of an iron box chained to the wall.",
+      payerNight: "The serjeant of the night watch holds your Insignia to the lantern, sees the notice marked done, and counts the reward out of an iron box chained to the wall.",
+      takeDay: "Two of the watch take {short} off your rope and lock them in the post's one cell, behind a door of iron straps.",
+      takeNight: "Two of the night watch take {short} off your rope and lock them by lantern light in the post's one cell, behind a door of iron straps."
     },
     lg: {
       title: "LANGSTON HALL", place: "the Langston Watch", town: "Langston", walk: 10, scenery: "langston_hall",
@@ -606,7 +628,7 @@
   // The jail page's words, set on stats (forts/bounty_hold.txt bhd_load): Day or Night by the period, and which slots are prisoners in tow.
   function bountyHoldLoad(stats, tile) {
     var J = bountyHold(tile) || {}, p = String(stats.time_period), night = p === "Dusk" || p === "Night" || p === "Pre-Dawn", tow = bountyHeld(stats, "tow");
-    stats.bhd_title = J.title || ""; stats.bhd_walk = Number(J.walk) || 0; stats.scenery_subplace = J.scenery || "";
+    stats.bhd_title = J.title || ""; stats.bhd_walk = Number(J.walk) || 0; stats.scenery_subplace = (night && J.sceneryNight) || J.scenery || "";
     stats.bhd_look = String((night ? J.lookNight : J.lookDay) || "").replace(/\{who\}/g, namesOf(tow));
     stats.bty_payer_line = String((night ? J.payerNight : J.payerDay) || "");
     stats.bty_take_line = String((night ? J.takeNight : J.takeDay) || "");

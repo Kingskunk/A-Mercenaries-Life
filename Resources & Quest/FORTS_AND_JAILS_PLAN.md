@@ -116,4 +116,10 @@ Today the tile page shuts the town. With a jail in it, the entry opens straight 
      - Reach pay line: "Fellgate, Stonewatch, the Black Sinks Gatehouse or the Port Watch in Port Valen".
      - Play scripts `story/forts/black_sinks_yard_day`, `_yard_fog_night`, `_bounty_hand_in_tow`.
 7. Alderford and Timbermouth places, then their jails.
+   - **Built (2026-12-04), lighter than planned:** both towns already had a watch in their prose, so neither got a new hub place. Each jail is a hand-in point on the existing watch, reached three ways: a prisoner in tow from the tile, a hub button shown only when a Reach bounty can be handed in, and nothing else.
+     - **Alderford:** the guardroom in the palisade gatehouse, held by the Scales gatekeepers (`BOUNTY_HOLDS.af`, title "ALDERFORD GATEHOUSE"). The guard serjeant pays from a strongbox; the prisoner goes to the cell at the back. Tile: "Take your prisoner to the gatehouse guardroom." (5 minutes); after, "Go on into Alderford." runs the town's own arrival at the gate (`af_arrive`). Hub: "[b]The gatehouse guardroom[/b]: hand in a bounty to the Scales guard.", back to `af_return`.
+     - **Timbermouth:** the squat stone watch post at the road end, the grey coats with the Scales' river-serpent badge (`BOUNTY_HOLDS.tm`). The watch serjeant pays from an iron box chained to the wall; the post's one cell. Tile: "Take your prisoner to the watch post." (5 minutes); after, "Go on into Timbermouth." goes to the square (the full hub; the first-visit hours notice at the post is skipped on that path). Hub: "[b]The watch post[/b]: hand in a bounty to the watch.", back via the new `tm_watch_back`.
+     - Pictures: `generic_watch_captain_office` by day, `generic_watch_post_night` after dark (new `sceneryNight` field in `BOUNTY_HOLDS`).
+     - Reach `holds: ["pv", "af", "tm"]`. Reach pay line: "Fellgate, Stonewatch, the Black Sinks Gatehouse, or the watch in Port Valen, Alderford or Timbermouth".
+     - Play scripts `story/forts/bounty_jail_af_tow_day`, `_af_desk_night`, `_tm_tow_night`, `_tm_desk_day`.
 8. Update the pay lines in `BOUNTY_REGIONS` once each region has more than one place to be paid.

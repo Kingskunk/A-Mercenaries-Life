@@ -335,7 +335,14 @@ ${ow_here_text}
       # Wayfarer's Rest [10m]
         *set ow_direct_entry "mc_inn"
         *goto ow_direct_entry
-  *if (ow_entry_pos = "tm")
+  *comment A prisoner in tow at Timbermouth (FORTS_AND_JAILS_PLAN.md step 7): the one way in is the watch post at the road end, whose door is forts/bounty_hold.txt bhd_door.
+  *if ((bty_tow_hold) and (ow_entry_pos = "tm"))
+    # Take your prisoner to the watch post. [~5m]
+      *set ow_on false
+      *set climate_shift 0
+      *set bty_origin "tm"
+      *goto_scene forts/bounty_hold bhd_door
+  *if ((ow_entry_pos = "tm") and (not(bty_tow_hold)))
     # Go into Timbermouth.
       *set ow_on false
       *set climate_shift 0
@@ -348,7 +355,14 @@ ${ow_here_text}
       # Split Pine Inn [10m]
         *set ow_direct_entry "tm_inn"
         *goto ow_direct_entry
-  *if (ow_entry_pos = "af")
+  *comment A prisoner in tow at Alderford (step 7): the one way in is the guardroom in the palisade gatehouse, whose door is forts/bounty_hold.txt bhd_door.
+  *if ((bty_tow_hold) and (ow_entry_pos = "af"))
+    # Take your prisoner to the gatehouse guardroom. [~5m]
+      *set ow_on false
+      *set climate_shift 0
+      *set bty_origin "af"
+      *goto_scene forts/bounty_hold bhd_door
+  *if ((ow_entry_pos = "af") and (not(bty_tow_hold)))
     # Go into Alderford.
       *set ow_on false
       *set climate_shift 0

@@ -53,6 +53,9 @@
 *comment Open-world free time: the sidebar's Wait and Rest work on this page (web/mygame/pagegate.js).
 *set wait_ok_page page_id
 *set fresh_water_page page_id
+*comment Bounties of the Valen Reach can be handed in at the gatehouse guardroom, at any hour (FORTS_AND_JAILS_PLAN.md step 7, forts/bounty_hold.txt bhd_desk).
+*set bty_origin "af"
+*gosub_scene forts/bounty_board bb_hand_flags
 *choice
   # [b]The Drowned Oar Taphouse[/b]: meals, beds and the lower wharves. [~5 min]
     *goto_scene alderford/drowned_oar af_oar
@@ -88,6 +91,9 @@
     *if ((time_period = "Dusk") or (time_period = "Night"))
       # [b]Talia's Curing Loft[/b]: call on her above the lower wharves. [~5 min]
         *goto_scene alderford/talia_loft af_talia_loft
+  *if ((bty_in1 or bty_in2) or bty_in3)
+    # [b]The gatehouse guardroom[/b]: hand in a bounty to the Scales guard.
+      *goto_scene forts/bounty_hold bhd_desk
   # [b]The roads out of town[/b]: leave Alderford.
     *set ow_pos "af"
     *goto_scene overworld/overworld ow_here
