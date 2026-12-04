@@ -25,7 +25,7 @@
 
 *label te_stub
 *comment The placeholder: only the developer menu (or a scripted test setting ow_event_force "stub") ever reaches it.
-[b]◈ ON THE ROAD[/b]
+[b]◈ ${te_title}[/b]
 *line_break
 Nothing happens here yet. This stands where the first road event will go.
 *page_break Back to the map…
@@ -183,11 +183,12 @@ You find a small gold ring half-buried in the scree. The band is worn smooth on 
 *comment failure is an hour and thanks. Nothing here names what is on the cart.
 *comment ====================================================================================
 *label te_stranded_cart
+*gosub te_place_set
 *gosub te_person
-[b]◈ ON THE ROAD[/b]
+[b]◈ ${te_title}[/b]
 *line_break
 *if (te_variant = 0)
-  ${te_look} is down on one knee beside a cart that sits canted at the edge of the road, its near wheel leaning off the axle. ${te_sub_cap} looks up as you come level and does not wave you on.
+  ${te_look} is down on one knee beside a cart that sits canted at the edge of the ${te_way}, its near wheel leaning off the axle. ${te_sub_cap} looks up as you come level and does not wave you on.
 
   "The pin's sheared," ${te_sub} says. "I've a new one cut, but I can't hold the wheel up and drive it home both."
 *elseif (te_variant = 1)
@@ -207,7 +208,7 @@ You find a small gold ring half-buried in the scree. The band is worn smooth on 
 *label te_cart_walk
 "Can't stop," you tell ${te_obj}. "I've somewhere to be."
 
-${te_sub_cap} nods and turns back to the wheel. The cart is still there when the road bends and takes it out of sight.
+${te_sub_cap} nods and turns back to the wheel. The cart is still there when the ${te_way} bends and takes it out of sight.
 *set te_ok false
 *goto te_finish
 
@@ -296,21 +297,22 @@ ${te_sub_cap} nods and turns back to the wheel. The cart is still there when the
 *comment eyes that see in the dark each get their own paragraph and succeed outright; with none of those it is a check. The thanks are the same few coppers.
 *comment ====================================================================================
 *label te_lamp_out
+*gosub te_place_set
 *gosub te_person
 *gosub te_means_pick
 *temp lv (te_variant modulo 2)
-[b]◈ ON THE ROAD[/b]
+[b]◈ ${te_title}[/b]
 *line_break
 *if (time_period = "Dusk")
-  The last grey light is draining out of the road.
+  The last grey light is draining out of the ${te_way}.
 *else
-  The dark has closed in over the road.
+  The dark has closed in over the ${te_way}.
 *if (lv = 0)
   A cart stands on the verge ahead with its lantern hanging dark from the hook, and a small orange spark keeps flaring and dying beside it. ${te_look} is hunched over a flint, striking it again as you come near, and glances up with a start.
 
   "Don't suppose you've a light about you?" ${te_sub} says. "This thing was burning fine until it wasn't."
 *else
-  A cart has stopped in the road ahead, and the ox in front of it will not go on. ${te_look} stands at its head with the pieces of a smashed lantern in one hand, and turns as you come near.
+  A cart has stopped on the ${te_way} ahead, and the ox in front of it will not go on. ${te_look} stands at its head with the pieces of a smashed lantern in one hand, and turns as you come near.
 
   "Dropped it off the seat," ${te_sub} says. "Now the ox won't take a step without a light, and I can't say I blame it."
 *choice
@@ -322,7 +324,7 @@ ${te_sub_cap} nods and turns back to the wheel. The cart is still there when the
 *label te_lamp_walk
 "Good luck with it," you tell ${te_obj}, and go on.
 
-Behind you the flint is still striking, a spark and a spark and a spark, until the bend in the road takes the sound as well.
+Behind you the flint is still striking, a spark and a spark and a spark, until the bend in the ${te_way} takes the sound as well.
 *set te_ok false
 *goto te_finish
 
@@ -339,7 +341,7 @@ Behind you the flint is still striking, a spark and a spark and a spark, until t
     You take the lantern from ${te_obj} and turn it over in the failing light, feeling for what is wrong with it.
     *gosub_scene dice_engine roll_skill_check te_dc "investigation" "" "sleight_of_hand" "" "perception" ""
   *else
-    You step up to the ox's head and take the bridle, and the beast shifts its weight and eyes the road ahead.
+    You step up to the ox's head and take the bridle, and the beast shifts its weight and eyes the ${te_way} ahead.
     *gosub_scene dice_engine roll_skill_check te_dc "animal_handling" "" "survival" "" "athletics" ""
   *set te_ok check_success
   *if (te_ok)
@@ -353,7 +355,7 @@ Behind you the flint is still striking, a spark and a spark and a spark, until t
       You fumble at the lantern until your fingers are as clumsy as ${te_pos}. It is most of an hour before the wick takes.
   *else
     *if (te_ok)
-      You talk the ox down and lead it forward a step at a time along the edge of the road, where the ground is firmest. It follows, because you are not afraid.
+      You talk the ox down and lead it forward a step at a time along the edge of the ${te_way}, where the ground is firmest. It follows, because you are not afraid.
     *else
       The ox stands rooted at every step and backs when you pull. It takes most of an hour of coaxing before it will move at all.
 *else
@@ -384,7 +386,7 @@ Behind you the flint is still striking, a spark and a spark and a spark, until t
     *elseif (te_means = "glow")
       You hold up your open hand, and a soft pale glow gathers on the palm, steady enough to walk by. The ox gives it a long look and begins to walk.
     *else
-      You can see the road plainly, so you take the ox by the bridle and walk it out onto the road yourself, one step at a time, and the ox follows because you are not hesitating.
+      You can see the ${te_way} plainly, so you take the ox by the bridle and walk it on along the ${te_way} yourself, one step at a time, and the ox follows because you are not hesitating.
 *set time_advance_call_id "te_lamp_time"
 *gosub te_clock
 *if (te_ok)
@@ -400,6 +402,7 @@ Behind you the flint is still striking, a spark and a spark and a spark, until t
 *comment four ways: victory (a few coppers found), rescued (half the purse taken, hit points at 1), fled, or dead. Danger makes this likelier (the table), not tougher.
 *comment ====================================================================================
 *label te_bandits
+*gosub te_place_set
 *gosub te_person
 *script stats.te_danger = window.Overworld.dangerOf(stats.ow_pos); stats.te_kind = window.Overworld.nodes[stats.ow_pos].kind;
 *set name_salt 33
@@ -426,7 +429,7 @@ Behind you the flint is still striking, a spark and a spark and a spark, until t
 *else
   *set te_foe2 "archer"
   *set te_arm2 "a short bow with an arrow already on the string"
-[b]◈ ON THE ROAD[/b]
+[b]◈ ${te_title}[/b]
 *line_break
 *if ((te_kind = "forest") or (te_kind = "woodroad"))
   *set te_cover "from behind the birch"
@@ -434,13 +437,19 @@ Behind you the flint is still striking, a spark and a spark and a spark, until t
 *elseif (te_kind = "hills")
   *set te_cover "down off the bank"
   The road runs between two steep banks here, narrow enough that a cart would have to stop.
+*elseif (te_kind = "marsh")
+  *set te_cover "out of the reeds"
+  The causeway narrows here to a single line of planks between two tall reed beds.
+*elseif (te_kind = "plains")
+  *set te_cover "up out of the hollow"
+  The track dips here into a hollow between two low banks, out of sight of the open grass.
 *else
   *set te_cover "out of the bramble"
   The road narrows here beside a ditch, with the verge grown thick with bramble.
 
-${te_look} comes ${te_cover} and stands in the middle of the road with ${te_arm1} in one hand. Behind you a second figure has stepped onto the road, ${te_arm2}.
+${te_look} comes ${te_cover} and stands in the middle of the ${te_way} with ${te_arm1} in one hand. Behind you a second figure has stepped onto the ${te_way}, ${te_arm2}.
 
-"Far enough," ${te_sub} says. "The road costs. Half of what you're carrying, and you walk on with the rest."
+"Far enough," ${te_sub} says. "The ${te_way} costs. Half of what you're carrying, and you walk on with the rest."
 *choice
   # Hand it over.
     *goto te_bandits_pay
@@ -453,12 +462,12 @@ ${te_look} comes ${te_cover} and stands in the middle of the road with ${te_arm1
 "Take it," you say.
 
 *if ((((gold * 100) + (silver * 10)) + copper) > 1)
-  ${te_sub_cap} takes half and tips the rest back into your hand, and the one behind you steps off the road to let you by.
+  ${te_sub_cap} takes half and tips the rest back into your hand, and the one behind you steps aside to let you by.
   *gosub te_take_half
 
   [b][💰 Lost: ${te_lost_text}][/b]
 *else
-  You hold out your hands, and there is nothing in them worth the walk. ${te_sub_cap} looks at your empty hands and then at you, and jerks ${te_pos} head at the road. "Then you're no use to me. Go."
+  You hold out your hands, and there is nothing in them worth the walk. ${te_sub_cap} looks at your empty hands and then at you, and jerks ${te_pos} head at the ${te_way}. "Then you're no use to me. Go."
 *set minutes_to_pass 5
 *set time_advance_call_id "te_bandits_pay_time"
 *gosub te_clock
@@ -480,7 +489,7 @@ You look at ${te_obj}, and at the one behind you, and you start to talk.
   *elseif (check_skill = "Intimidation")
     You hold ${te_pos} eye and say exactly how this ends for the first of them who steps closer. ${te_sub_cap} looks past you at the other one, then back, and steps aside.
   *else
-    You mention, easily, that there are four more behind you on the road and not far. ${te_sub_cap} glances past your shoulder, and that is long enough for you to walk on.
+    You mention, easily, that there are four more behind you on the ${te_way} and not far. ${te_sub_cap} glances past your shoulder, and that is long enough for you to walk on.
   *set minutes_to_pass 10
   *set time_advance_call_id "te_bandits_talk_time"
   *gosub te_clock
@@ -502,7 +511,7 @@ You look at ${te_obj}, and at the one behind you, and you start to talk.
 *set combat_enemy2_range 2
 *comment Terrain: a rolled layout, once, for the fight (the generic Cover, High Ground and rough ground; never named for the place). The one behind you has a ranged weapon and takes a step toward
 *comment Cover or High Ground when that is better, so it matters here and not in the animal fights, whose melee foes ignore terrain. Forest and hills get the full pool; a plain road gets open ground or one piece of cover.
-*if (te_kind = "road")
+*if ((te_kind = "road") or (te_kind = "plains"))
   *set combat_terrain_layout "random_light"
 *else
   *set combat_terrain_layout "random_standard"
@@ -513,7 +522,7 @@ You look at ${te_obj}, and at the one behind you, and you start to talk.
 *if (combat_outcome = "player_died")
   *set death_cause "combat"
   *gosub te_death_place
-  *set death_enemy_epithet "the robbers on the road"
+  *set death_enemy_epithet "the robbers on the "&te_way
   *goto_scene death death_screen
 *if (combat_outcome = "victory")
   *goto te_bandits_won
@@ -557,7 +566,7 @@ You look at ${te_obj}, and at the one behind you, and you start to talk.
   *set stat_bump_locked true
   *set locked_stat_bump_page_id page_id
 *script stats.te_loot_text = window.Overworld.coinText(stats.te_loot);
-The fight goes out of the road, and then out of the last of them. You go through what they were carrying and find a few coins.
+The fight goes out of the ${te_way}, and then out of the last of them. You go through what they were carrying and find a few coins.
 
 [b][💰 Found: ${te_loot_text}][/b]
 
@@ -587,7 +596,7 @@ The fight goes out of the road, and then out of the last of them. You go through
 
 *label te_bandits_rescued
 *gosub te_take_half
-A blow you never see puts you on the road. The stones are cold against your cheek, and a boot rolls you onto your back. Hands go over you, quick and practiced, and then the weight is gone and the footsteps fade off the road. When you can lift your head, it is empty.
+A blow you never see puts you on the ${te_way}. The ground is cold against your cheek, and a boot rolls you onto your back. Hands go over you, quick and practiced, and then the weight is gone and the footsteps fade off the ${te_way}. When you can lift your head, it is empty.
 *if (te_lost > 0)
 
   [b][💰 Lost: ${te_lost_text}][/b]
@@ -600,7 +609,7 @@ A blow you never see puts you on the road. The stones are cold against your chee
 *set te_dc 13
 *gosub_scene dice_engine roll_skill_check te_dc "acrobatics" "" "athletics" "" "" ""
 *if (check_success)
-  You break away and run, boots slamming the stones, and the road bends and takes you out of reach before either of them closes the distance.
+  You break away and run, boots pounding, and the ${te_way} bends and takes you out of reach before either of them closes the distance.
   *set minutes_to_pass 15
 *else
   You break away and run, but one of them is quicker than you thought, and you are brought up short with a hand in your collar. It takes the half of your purse they asked for, and you are let go.
@@ -620,20 +629,25 @@ A blow you never see puts you on the road. The stones are cold against your chee
 *comment A failed attempt starts the fight with the creatures ahead. The wolves, boar and dogs are the library's beast made smaller or bigger and are not balance-simmed; the rats are the library's mire-rat.
 *comment ====================================================================================
 *label te_night_beasts
+*gosub te_place_set
 *gosub te_means_pick
 *set name_seed ow_event_seed
 *set name_salt 35
 *set name_n 2
 *gosub_scene names name_roll
-*script var n = window.Overworld.nodes[stats.ow_pos]; stats.te_danger = window.Overworld.dangerOf(stats.ow_pos); stats.te_kind = n.kind; stats.te_beast = n.water ? "rats" : (n.kind === "road" ? "dogs" : (Number(stats.name_rolled) === 0 ? "wolves" : "boar"));
-[b]◈ ON THE ROAD[/b]
+*script var n = window.Overworld.nodes[stats.ow_pos]; stats.te_danger = window.Overworld.dangerOf(stats.ow_pos); stats.te_kind = n.kind; stats.te_beast = (n.water || n.kind === "marsh") ? "rats" : ((n.kind === "road" || n.kind === "plains") ? "dogs" : (Number(stats.name_rolled) === 0 ? "wolves" : "boar"));
+[b]◈ ${te_title}[/b]
 *line_break
 *if (te_beast = "wolves")
   A low shape detaches itself from the dark at the edge of the trees, and then a second one, lean and grey, heads down, eyes catching what light there is. They come out onto the road a few paces apart and stop.
 *elseif (te_beast = "boar")
   Something heavy breaks out of the brush beside the road and stops short: a dark barrel of a body on short legs, with a pale curve of tusk on either side of its snout. It paws at the road once and lowers its head.
+*elseif ((te_beast = "dogs") and (te_kind = "plains"))
+  Two lean dogs slip out of the dark across the grass and stand on the track with their heads low, ribs showing through ragged coats. Neither of them is wagging anything.
 *elseif (te_beast = "dogs")
   Two lean dogs slip out of the dark ahead and stand in the road with their heads low, ribs showing through ragged coats. Neither of them is wagging anything.
+*elseif (te_kind = "marsh")
+  A scrabbling comes up out of the mud at the water's edge, and then a dark shape the size of a cat, and another behind it. They are black and fat from the marsh mud, and they come up onto the path and fan across it.
 *else
   A scrabbling comes up out of the mud of the bank below the road, and then a dark shape the size of a cat, and another behind it. They are black and fat from the river mud, and they come out onto the road and fan across it.
 *choice
@@ -652,10 +666,10 @@ A blow you never see puts you on the road. The stones are cold against your chee
   You swing your light in a wide arc in front of you.
 *elseif (te_means = "firebolt")
   *set te_flat 3
-  A bright thread of fire from your fingertip lands on the road at their feet and burns there.
+  A bright thread of fire from your fingertip lands on the ${te_way} at their feet and burns there.
 *elseif (te_means = "flick")
   *set te_flat 2
-  A spray of sparks jumps from your fingers and falls in a hot rain across the road.
+  A spray of sparks jumps from your fingers and falls in a hot rain across the ${te_way}.
 *elseif (te_means = "glow")
   *set te_flat 1
   Your open hand fills with a pale glow, and you hold it out in front of you.
@@ -697,7 +711,7 @@ You raise your voice and your arms and walk straight at them.
   *elseif (te_beast = "dogs")
     They do not run. The nearer one's lip curls back, and the other circles wide for your flank.
   *else
-    They do not scatter. They come on across the road in a rush.
+    They do not scatter. They come on across the ${te_way} in a rush.
   *set combat_enemy_advantage true
   *goto te_beasts_fight
 
@@ -787,7 +801,7 @@ You keep your eyes on them and take a slow step back, and another.
   *elseif (te_beast = "boar")
     *set death_enemy_epithet "the boar in the brush"
   *elseif (te_beast = "dogs")
-    *set death_enemy_epithet "the dogs on the road"
+    *set death_enemy_epithet "the dogs on the "&te_way
   *else
     *set death_enemy_epithet "the rats in the dark"
   *goto_scene death death_screen
@@ -797,12 +811,12 @@ You keep your eyes on them and take a slow step back, and another.
   *elseif (te_beast = "boar")
     The boar goes down heavily and does not rise, and the brush beside the road is still. There is nothing here worth the carrying.
   *elseif (te_beast = "dogs")
-    The last dog goes still, and the road is quiet.
+    The last dog goes still, and the ${te_way} is quiet.
   *else
     The last rat goes still, and the scrabbling stops. There is nothing on them worth the knife.
   *set minutes_to_pass 25
 *elseif (combat_outcome = "rescued")
-  You come to with your cheek on the cold road and no memory of how it ended. Whatever it was has gone back where it came from.
+  You come to with your cheek on the cold ${te_way} and no memory of how it ended. Whatever it was has gone back where it came from.
   *set minutes_to_pass 60
 *else
   You break away and run until your lungs give out, and nothing follows you.
@@ -818,14 +832,19 @@ You keep your eyes on them and take a slow step back, and another.
 *comment paid: an animal has no purse.
 *comment ====================================================================================
 *label te_caught_animal
+*gosub te_place_set
+*script stats.te_kind = (window.Overworld.nodes[stats.ow_pos] || {}).kind || "road";
 *gosub te_variety
+*comment In a marsh it is always the heron in the net (2026-12-04): a doe at the edge of the way or a fox at a bank's foot reads wrong among the reeds.
+*if (te_kind = "marsh")
+  *set te_variant 2
 *gosub te_animal_set
 *gosub_scene dungeon dg_swa_check
 *gosub te_swa_hint_set
-[b]◈ ON THE ROAD[/b]
+[b]◈ ${te_title}[/b]
 *line_break
 *if (te_variant = 0)
-  A deer stands at the edge of the road with one hind leg held out stiffly behind it, and a loop of snare wire pulled tight above the hock. It has dragged the stake it was tied to nearly out of the ground and has not the strength to finish the job. It watches you come with the whites of its eyes showing.
+  A deer stands at the edge of the ${te_way} with one hind leg held out stiffly behind it, and a loop of snare wire pulled tight above the hock. It has dragged the stake it was tied to nearly out of the ground and has not the strength to finish the job. It watches you come with the whites of its eyes showing.
 *elseif (te_variant = 1)
   A fox lies on its side at the foot of a bank with the iron jaws of a trap shut on one forepaw, its flanks heaving. It bares its teeth at you, but there is no real force behind them.
 *else
@@ -881,7 +900,7 @@ You look at ${te_creature} a long moment, and go on. Behind you ${te_hold} scrap
 *label te_animal_speak
 *gosub_scene dungeon dg_swa_cast
 *if (dg_swa_cost = "ritual")
-  You sit by the road and say the words slowly, the long way, and ten minutes of murmuring later ${te_notice}.
+  You sit by the ${te_way} and say the words slowly, the long way, and ten minutes of murmuring later ${te_notice}.
 *elseif (dg_swa_cost = "slot")
   You murmur the words and feel the spell leave you, and ${te_notice}.
 *elseif (dg_swa_cost = "scroll")
@@ -958,6 +977,13 @@ You look at ${te_creature} a long moment, and go on. Behind you ${te_hold} scrap
 *return
 
 *comment ── only the trip's variety, for an event with no person in it: te_variant 0 to 2 and te_extra 0 to 4, from the seed ──
+*comment te_place_set (2026-12-04): the ◈ title and the word for the way underfoot (te_title, te_way) for the tile the player stands on. On a road, forest or hills tile they are "ON THE ROAD"
+*comment and "road"; on a marsh they are the place's name and "causeway", on the plains its name and "track". overworld.txt ow_event sets them too; every event a marsh or plains tile can host calls this
+*comment first as well, so a page started straight at its label reads right.
+*label te_place_set
+*script var n = window.Overworld.nodes[stats.ow_pos] || {}; stats.te_way = n.kind === "marsh" ? "causeway" : (n.kind === "plains" ? "track" : "road"); stats.te_title = (n.kind === "marsh" || n.kind === "plains") ? String(n.name || "").toUpperCase() : "ON THE ROAD";
+*return
+
 *label te_variety
 *set name_seed ow_event_seed
 *set name_salt 31
@@ -977,20 +1003,27 @@ You look at ${te_creature} a long moment, and go on. Behind you ${te_hold} scrap
 *comment it, or say they cannot help. The thanks are a few coppers and a name; nothing is promised for later.
 *comment ====================================================================================
 *label te_lost_traveller
+*gosub te_place_set
+*script stats.te_kind = (window.Overworld.nodes[stats.ow_pos] || {}).kind || "road";
 *gosub te_person
 *gosub te_town_set
 *gosub_scene dungeon dg_swa_check
 *gosub te_swa_hint_set
-[b]◈ ON THE ROAD[/b]
+[b]◈ ${te_title}[/b]
 *line_break
 *if (te_variant = 0)
   ${te_look} stands where the track forks, turning a half circle one way and then back again, a bundle on one shoulder. ${te_sub_cap} lights up when ${te_sub} sees you.
 
   "Is this the way to ${te_town}?" ${te_sub} says. "I was told left at the big stone, and I've passed three big stones."
 *elseif (te_variant = 1)
-  ${te_look} sits on a stump at the edge of the track with a boot in one hand and a bundle between ${te_pos} feet, and gets up as you come near.
+  *if (te_kind = "plains")
+    ${te_look} sits on a boundary stone at the edge of the track with a boot in one hand and a bundle between ${te_pos} feet, and gets up as you come near.
 
-  "Beg pardon," ${te_sub} says. "Can you tell me if I'm still on the road to ${te_town}? I stopped to see to my foot, and now every tree looks like the one before."
+    "Beg pardon," ${te_sub} says. "Can you tell me if I'm still on the road to ${te_town}? I stopped to see to my foot, and now every rise looks like the one before."
+  *else
+    ${te_look} sits on a stump at the edge of the track with a boot in one hand and a bundle between ${te_pos} feet, and gets up as you come near.
+
+    "Beg pardon," ${te_sub} says. "Can you tell me if I'm still on the road to ${te_town}? I stopped to see to my foot, and now every tree looks like the one before."
 *else
   ${te_look} stands at the fork with a rope in one hand and a shaggy yellow dog at the other end of it. The dog is looking down one track, and ${te_pos} owner is looking down the other.
 
@@ -1091,10 +1124,17 @@ ${te_sub_cap} looks at the dog for a long moment. "It's been pulling left since 
 *comment te_company ("host", "guest" or "none") tells ow_camp which morning line to print. It ends the way every event does, with a page break, but into the sleep instead of the road.
 *comment ====================================================================================
 *label te_share_fire
+*gosub te_place_set
+*script stats.te_kind = (window.Overworld.nodes[stats.ow_pos] || {}).kind || "road";
 *set te_company "none"
 *gosub te_person
 *gosub te_town_set
 *gosub te_fire_pick
+*temp te_spot "beside the road"
+*if (te_kind = "marsh")
+  *set te_spot "on a hummock of dry ground among the reeds"
+*elseif (te_kind = "plains")
+  *set te_spot "against an old bank"
 *if (time_period = "Dusk")
   *set te_dark "dusk"
 *else
@@ -1102,7 +1142,7 @@ ${te_sub_cap} looks at the dog for a long moment. "It's been pulling left since 
 [b]◈ THE CAMP[/b]
 *line_break
 *if (te_fire)
-  You are settling in beside the road with the fire just taking when ${te_look_mid} comes up out of the ${te_dark} and stops at the edge of the light, hands held out where you can see them.
+  You are settling in ${te_spot} with the fire just taking when ${te_look_mid} comes up out of the ${te_dark} and stops at the edge of the light, hands held out where you can see them.
 
   *if (te_variant = 0)
     "Mind if I share your fire?" ${te_sub} says. "Mine won't take. Everything I own is damp."
@@ -1116,7 +1156,7 @@ ${te_sub_cap} looks at the dog for a long moment. "It's been pulling left since 
     # Tell them to keep walking.
       *goto te_fire_refuse
 *else
-  You are settling in beside the road without a fire, having no way to light one, when a small steady glow comes up the road toward you. It is a lantern, and behind it comes ${te_look_mid}, who stops a few paces off and holds it up to see you.
+  You are settling in ${te_spot} without a fire, having no way to light one, when a small steady glow comes up the ${te_way} toward you. It is a lantern, and behind it comes ${te_look_mid}, who stops a few paces off and holds it up to see you.
 
   *if (te_variant = 0)
     "You'll freeze, sitting there like that," ${te_sub} says. "I've a fire two bends back. There's room at it."
@@ -1165,7 +1205,7 @@ ${te_sub_cap} lingers a moment, then shrugs and carries the light away, and the 
 *label te_fire_guest
 "Lead on," you say.
 
-${te_sub_cap} takes you back along the road, past two bends, to a fire burning in the lee of a bank with a bedroll laid out beside it. "${te_first}," ${te_sub} says, and gestures at the best of the ground. You sit, and the warmth reaches your face like a hand.
+${te_sub_cap} takes you back along the ${te_way}, past two bends, to a fire burning in the lee of a bank with a bedroll laid out beside it. "${te_first}," ${te_sub} says, and gestures at the best of the ground. You sit, and the warmth reaches your face like a hand.
 
 You trade the small talk of a fire: where each of you has come from, where each is bound, how long the road has been. When it runs down, you lie down on the side the wind does not reach.
 *set ow_camp_fire_shared true
@@ -1195,7 +1235,7 @@ You trade the small talk of a fire: where each of you has come from, where each 
 *label te_ford
 *set te_wet false
 *gosub te_ford_level
-[b]◈ ON THE ROAD[/b]
+[b]◈ ${te_title}[/b]
 *line_break
 *if (te_level = "low")
   The road comes down to the water here, where the Ashrun spreads over its bar of grey stones, clear and shallow, to run beside the Grey. The stones show dry on top, and the crossing is a matter of picking your way.
@@ -1302,6 +1342,7 @@ You sit on the bank and watch the Ashrun. A long time later it has fallen back e
 *comment stat_bump_locked; needs no new startup variables.
 *comment ====================================================================================
 *label te_herb_patch
+*gosub te_place_set
 *set te_wet false
 *set te_pay 0
 *set te_ok false
@@ -1327,12 +1368,12 @@ You sit on the bank and watch the Ashrun. A long time later it has fallen back e
 *gosub_scene dungeon dg_spell_source "jump" "Jump" 0 "spell"
 *temp te_hp0_jump dg_ss_can
 *temp te_hp0_jump_tag dg_ss_tag
-[b]◈ ON THE ROAD[/b]
+[b]◈ ${te_title}[/b]
 *line_break
 *if (te_drop1 = "silverleaf")
   A crisp smell of crushed leaves drifts down off a steep bank beside the road. Ten feet up, where a fallen limb has opened a break in the canopy, a thick cluster of soft silver leaves clings to a narrow shelf of loose grey stone.
 *else
-  A warm, dusty smell of herbs drifts down off a steep cutting beside the road. Ten feet up, growing out of a narrow seam of pale stone, sits a full cluster of broad grey leaves you know at once: wild sage.
+  A warm, dusty smell of herbs drifts down off a steep cutting beside the ${te_way}. Ten feet up, growing out of a narrow seam of pale stone, sits a full cluster of broad grey leaves you know at once: wild sage.
 *if (te_extra = 4)
   The stems stand unusually thick and untouched, enough for more than the usual handful.
 *if (weather_wet)
@@ -1378,7 +1419,7 @@ You eye the loose stone beneath the shelf and decide it is not worth a twisted a
   *if (check_skill = "Athletics")
     You haul yourself over the lip before the loose stone can shift, pinch the stems off near the base, and drop lightly back to the verge.
   *else
-    You balance your weight on the firmer seams, steady yourself along the narrow shelf just long enough to pluck the stems whole, and slide back down to the road.
+    You balance your weight on the firmer seams, steady yourself along the narrow shelf just long enough to pluck the stems whole, and slide back down to the ${te_way}.
   *if (has_hemp_rope)
     A sharp flick brings your rope free of the root above, and you coil it as you pack the leaves away.
 
@@ -1412,7 +1453,7 @@ You leave the loose face alone and push into the brush along the shoulder, looki
   [b][🌿 Gathered: ${te_loot} ${te_drop1_name}][/b]
   *set minutes_to_pass 30
 *else
-  The brush behind the bank turns into thick thorn and deadfall with no way through to the rim. After half an hour of snagging your clothes and circling back to the same ditch, you give it up and return to the road with nothing to show for it.
+  The brush behind the bank turns into thick thorn and deadfall with no way through to the rim. After half an hour of snagging your clothes and circling back to the same ditch, you give it up and return to the ${te_way} with nothing to show for it.
   *set minutes_to_pass 35
 *set time_advance_call_id "te_hp_v0_scout_time"
 *gosub te_clock
@@ -1426,7 +1467,7 @@ You leave the loose face alone and push into the brush along the shoulder, looki
 *if (te_extra = 4)
   *set te_loot 3
 *gosub te_hp_grant_v0
-You stay squarely on the road and send a pale spectral hand drifting up to the stone shelf. Finger by finger it snaps the best stems free without shaking a pebble loose, then lowers the fresh bundle straight into your palm.
+You stay squarely on the ${te_way} and send a pale spectral hand drifting up to the stone shelf. Finger by finger it snaps the best stems free without shaking a pebble loose, then lowers the fresh bundle straight into your palm.
 
 [b][🌿 Gathered: ${te_loot} ${te_drop1_name}][/b]
 *set minutes_to_pass 10
@@ -1449,7 +1490,7 @@ You stay squarely on the road and send a pale spectral hand drifting up to the s
 *else
   You wake the old knack in your legs with a quick word.
 
-One easy spring clears the crumbling face altogether. You land steady on the narrow lip, pluck the stems free, and drop back to the road without bruising a heel.
+One easy spring clears the crumbling face altogether. You land steady on the narrow lip, pluck the stems free, and drop back to the ${te_way} without bruising a heel.
 
 [b][🌿 Gathered: ${te_loot} ${te_drop1_name}][/b]
 *set minutes_to_pass 10
@@ -1476,7 +1517,7 @@ One easy spring clears the crumbling face altogether. You land steady on the nar
 *gosub_scene dungeon dg_spell_source "control_flames" "Control Flames" 0 "cantrip"
 *temp te_hp1_cf ((te_fire) and (dg_ss_can))
 *temp te_hp1_cf_tag dg_ss_tag
-[b]◈ ON THE ROAD[/b]
+[b]◈ ${te_title}[/b]
 *line_break
 Beside the verge stands an old oak split down one side by an old storm. Thick amber clots of oakheart balsam ooze down the raw scar, filling the air with a sharp, sweet resin smell.
 *if (te_extra = 4)
@@ -1558,7 +1599,7 @@ With a slow turn of your hand you flatten the flame into a cool smoulder and gui
   *set minutes_to_pass 20
 *else
   *gosub te_hp_bruise
-  A sudden shift in the breeze whips the smoke back into your eyes and clears the mouth of the nest. A dozen furious wasps pour straight out of the paper shell, stinging your neck and knuckles as you slap at the air and bolt down the road.
+  A sudden shift in the breeze whips the smoke back into your eyes and clears the mouth of the nest. A dozen furious wasps pour straight out of the paper shell, stinging your neck and knuckles as you slap at the air and bolt down the ${te_way}.
   *if (te_hurt > 0)
 
     [b][🩸 Lost ${te_hurt} HP][/b]
@@ -1601,7 +1642,7 @@ You hold your breath, steady your shoulders, and slide your fingers slowly towar
   *set minutes_to_pass 15
 *else
   *gosub te_hp_bruise
-  A brittle flake of bark snaps loud under your thumb. The low hum turns sharp in a heartbeat, and angry wasps pour down the trunk, driving you back down the road with burning welts across your neck and wrists.
+  A brittle flake of bark snaps loud under your thumb. The low hum turns sharp in a heartbeat, and angry wasps pour down the trunk, driving you back down the ${te_way} with burning welts across your neck and wrists.
   *if (te_hurt > 0)
 
     [b][🩸 Lost ${te_hurt} HP][/b]
@@ -1624,7 +1665,7 @@ You hold your breath, steady your shoulders, and slide your fingers slowly towar
 *gosub_scene dungeon dg_spell_source "mage_hand" "Mage Hand" 0 "cantrip"
 *temp te_hp2_mh dg_ss_can
 *temp te_hp2_mh_tag dg_ss_tag
-[b]◈ ON THE ROAD[/b]
+[b]◈ ${te_title}[/b]
 *line_break
 Along the shoulder of the track, a thick arch of thorny briars hangs heavy with ripe, dark brambleberries, untouched by birds or passing hands.
 *if (te_extra = 4)
@@ -1756,7 +1797,7 @@ It shifts its coils a foot back into the shade while you strip ripe berries from
 *if (te_extra = 4)
   *set te_loot 3
 *gosub te_hp_grant_v2
-Staying well back on the road, you send a pale spectral hand into the upper briars. The giant viper tracks the rustling canes with flat yellow eyes and strikes once at empty air while your magic carries handfuls of ripe berries straight back to your satchel.
+Staying well back on the ${te_way}, you send a pale spectral hand into the upper briars. The giant viper tracks the rustling canes with flat yellow eyes and strikes once at empty air while your magic carries handfuls of ripe berries straight back to your satchel.
 
 [b][🌿 Gathered: ${te_loot} brambleberry][/b]
 *set minutes_to_pass 10
@@ -1787,17 +1828,17 @@ You step straight toward the briar bank with your ${weapon} at the ready. The gi
 *if (combat_outcome = "player_died")
   *set death_cause "combat"
   *gosub te_death_place
-  *set death_enemy_epithet "the giant viper by the road"
+  *set death_enemy_epithet "the giant viper by the "&te_way
   *goto_scene death death_screen
 *if (combat_outcome = "victory")
   *goto te_hp_v2_won
 *if (combat_outcome = "rescued")
-  You stagger back onto the road with venom burning through your veins and your vision swimming. By the time your stomach settles and you can stand straight again, the viper has slipped deep into the briars out of sight.
+  You stagger back onto the ${te_way} with venom burning through your veins and your vision swimming. By the time your stomach settles and you can stand straight again, the viper has slipped deep into the briars out of sight.
   *set minutes_to_pass 45
   *set time_advance_call_id "te_hp_v2_rescued_time"
   *gosub te_clock
   *goto te_end
-You break clear of the thorns and put twenty paces between yourself and the ditch. The viper does not follow you onto the open road.
+You break clear of the thorns and put twenty paces between yourself and the ditch. The viper does not follow you onto the open ${te_way}.
 *set minutes_to_pass 20
 *set time_advance_call_id "te_hp_v2_fled_time"
 *gosub te_clock
@@ -1820,7 +1861,7 @@ Beside the stone, the dead snake's jaws still glisten with clear venom. Herbalis
 *choice
   # Milk the dead viper for its venom. [~15 min]@{show_stat_hints  [Survival DC 12]|}
     *goto te_hp_v2_milk
-  # Leave the carcass and get back on the road.
+  # Leave the carcass and get back on the ${te_way}.
     *goto te_hp_v2_leave
 
 *label te_hp_v2_leave

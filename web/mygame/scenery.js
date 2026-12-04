@@ -132,6 +132,7 @@
     "forts/dennholt/dennholt": "village_green", // placeholder until custom Dennholt art exists
     "forts/dennholt/dennholt_market": "village_green", // placeholder until custom Dennholt art exists
     "forts/dennholt/pick_and_bridle": "generic_village_inn",
+    "forts/dennholt/dennholt_gate": "fellgate", // placeholder grey-stone fort backdrop until custom Dennholt art exists
     "forts/bounty_board": "fellgate",      // the bounty board page: Fellgate is the only fort with a board so far; a second fort needs a rule on bty_origin
     "longshade/longshade_dryad": "longshade_fluralainns_grove_regrowth",
     "port_valen/port_valen_silt_conduits": "silt_conduits",

@@ -245,7 +245,11 @@ You hold off before touching the frame. Your disc already carries an open villag
 *set st_mi_can dg_ss_can
 *set st_mi_tag dg_ss_tag
 *temp st_pred_wolf ((sts_terrain = "forest") or (sts_terrain = "woodroad"))
-*if (st_pred_wolf)
+*comment A marsh's predator is a young giant snake (2026-12-04); everywhere else that is not woodland keeps the boar.
+*temp st_pred_snake (sts_terrain = "marsh")
+*if (st_pred_snake)
+  Among the reeds off the path, a young giant snake lies coiled on a tussock close to ${sts_phrase}, its head lifting at every sound.
+*elseif (st_pred_wolf)
   Fifty yards off ${st_place}, a lean grey wolf circles low against a mossy bank, hackles raised as it hems in ${sts_phrase}. The wolf has not committed to a lunge yet, though its yellow eyes flick sharply toward you.
 *else
   Just past a thorn bank along ${st_place}, a scarred, mud-caked boar paws the dirt beside ${sts_phrase}, tusks lowered and grunting fiercely whenever anything stirs near the verge.
@@ -288,7 +292,14 @@ You hold off before touching the frame. Your disc already carries an open villag
 *label st_pred_fight
 *set combat_is_nonlethal false
 *set combat_lib_1 "beast"
-*if (st_pred_wolf)
+*temp st_pred_snake (sts_terrain = "marsh")
+*if (st_pred_snake)
+  *set combat_enemy_name_override "Young Giant Snake"
+  *set combat_enemy_epithet_override "the snake"
+  *set combat_enemy_hp_override 9
+  *set combat_enemy_ac_override 12
+  *set combat_enemy_atk_override 3
+*elseif (st_pred_wolf)
   *set combat_enemy_name_override "Gaunt Wolf"
   *set combat_enemy_epithet_override "the wolf"
   *set combat_enemy_hp_override 8
@@ -307,7 +318,9 @@ You hold off before touching the frame. Your disc already carries an open villag
 *if (combat_outcome = "player_died")
   *set death_cause "combat"
   *set death_location_name sts_to_name
-  *if (st_pred_wolf)
+  *if (st_pred_snake)
+    *set death_enemy_epithet "the young giant snake"
+  *elseif (st_pred_wolf)
     *set death_enemy_epithet "the gaunt wolf"
   *else
     *set death_enemy_epithet "the scarred boar"
@@ -315,7 +328,10 @@ You hold off before touching the frame. Your disc already carries an open villag
 *if (combat_outcome = "victory")
   *set sts_bonus 3
   *set sts_outcome "clean"
-  With the predator down on the grass, quiet settles back over the verge. You check ${sts_phrase} over, find it untouched, and get ready for the walk home to ${sts_origin_name}.
+  *if (st_pred_snake)
+    With the snake still in the reeds, quiet settles back over the water. You check ${sts_phrase} over, find it untouched, and get ready for the walk home to ${sts_origin_name}.
+  *else
+    With the predator down on the grass, quiet settles back over the verge. You check ${sts_phrase} over, find it untouched, and get ready for the walk home to ${sts_origin_name}.
   *goto st_found_done
 You break free of the brush and put safe ground between yourself and the predator. The posting stays active if you come back before its term lapses.
 *page_break Return to the route…

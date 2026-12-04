@@ -1197,6 +1197,64 @@ window.CITY_SETTLEMENTS = {
    }
   ]
  },
+ "dennholt": {
+  "name": "Dennholt",
+  "keys": [
+   "dnh_menu:dnh_gate",
+   "dnh_gate_menu:dnh_gate_board",
+   "dnh_menu:dnh_pb",
+   "dnh_menu:ow_here"
+  ],
+  "services": [
+   {
+    "id": "board",
+    "name": "Bounty Board",
+    "seen": "dnh_gate_seen",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the Bounty Board.",
+    "steps": [
+     "dnh_menu:dnh_gate",
+     "dnh_gate_menu:dnh_gate_board"
+    ],
+    "stepMin": [
+     5,
+     0
+    ]
+   },
+   {
+    "id": "inn",
+    "name": "The Pick and Bridle",
+    "seen": "dnh_pb_seen",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at The Pick and Bridle.",
+    "steps": [
+     "dnh_menu:dnh_pb"
+    ],
+    "stepMin": [
+     5
+    ]
+   },
+   {
+    "id": "leave",
+    "name": "Leave Dennholt",
+    "seen": "",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You take the road out of Dennholt.",
+    "steps": [
+     "dnh_menu:ow_here"
+    ],
+    "stepMin": [
+     0
+    ]
+   }
+  ]
+ },
  "hartwell": {
   "name": "Hartwell",
   "keys": [

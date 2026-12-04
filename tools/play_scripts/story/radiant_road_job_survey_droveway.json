@@ -1,0 +1,56 @@
+{
+  "note": "Radiant Road Job: a Drove Road Survey on the Chalk Plains (plains, 2026-12-04), hazard logged (refresh-safe).",
+  "scene": "port_valen/radiant/hall_road",
+  "label": "rd_do",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "rand": "high",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "campaign_day": 1,
+    "clock_hour": 12,
+    "clock_minute": 0,
+    "time_period": "Midday",
+    "ow_pos": "cp",
+    "rds_stage": "active",
+    "rds_origin": "bm",
+    "rds_origin_name": "Broadmead",
+    "rds_to": "cp",
+    "rds_to_name": "The Chalk Plains",
+    "rds_terrain": "plains",
+    "rds_kind": "survey",
+    "rds_subtype": "droveway",
+    "rds_title": "Drove Road Survey: The Chalk Plains",
+    "rds_fee": 9,
+    "rds_fee_text": "9 Copper Bits",
+    "rds_until": 5,
+    "rds_gov": "gault",
+    "rds_seed": 5
+  },
+  "steps": [
+    {
+      "pick": "Pace the worst ruts and test each stone and pond edge"
+    },
+    {
+      "pick": "Note the exact location on the page"
+    }
+  ],
+  "watch": [
+    "rds_stage",
+    "rds_bonus_fee",
+    "hp_current"
+  ],
+  "expect": {
+    "vars": {
+      "rds_stage": "ready",
+      "rds_bonus_fee": 2
+    },
+    "text": [
+      "Survey complete (hazard logged): return to Broadmead to collect your pay."
+    ],
+    "exit": "overworld/overworld ow_here"
+  }
+}

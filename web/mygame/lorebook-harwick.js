@@ -290,9 +290,12 @@
         if (truthy(s.dnh_pb_seen)) {
           out.push("Opposite the wagon stand sits The Pick and Bridle, a squat stone taproom run by retired dwarven stone-dresser [[otis_harrow|Otis Harrow]], serving mutton potage, dark upland ale, and dry upstairs rooms to limestone carters, off-duty escort riders, and visiting bounty hunters.");
         }
+        if (truthy(s.dnh_gate_seen)) {
+          out.push("At the top of the cobbled ramp, Dennholt Castle Gate mounts House Gault's blue golden-horse banner beside Lady Perrin Hollis's ash-grey pennant. A shingle-hooded bounty board bolted beside the guardroom window posts Western Vale warrants for contractors registered in the Vale, overseen by gatehouse watch officer [[merek_corbett|Sergeant Merek Corbett]].");
+        }
         return out;
       },
-      see: ["esthorpe", "addercombe", "house_gault", "otis_harrow"]
+      see: ["esthorpe", "addercombe", "house_gault", "otis_harrow", "merek_corbett"]
     },
 
     {
@@ -319,6 +322,32 @@
         return out;
       },
       see: ["dennholt"]
+    },
+
+    {
+      id: "merek_corbett", category: "people", title: "Sergeant Merek Corbett",
+      sub: "Gatehouse Sergeant of Dennholt Castle Gate",
+      role: "Gatehouse Sergeant, Dennholt Castle Gate",
+      tags: ["Dennholt", "Western Vale", "House Gault", "Fort"],
+      aliases: ["Merek", "Corbett", "Sergeant Corbett", "gatehouse sergeant"],
+      link: ["Sergeant Merek Corbett", "Sergeant Corbett", "Corbett"],
+      unlock: "met_corbett",
+      body: function (s) {
+        var out = [
+          "The lean, weathered gatehouse sergeant at [[dennholt|Dennholt Castle Gate]], in his forties, wearing a scuffed mail shirt under an ash-grey tabard stitched with House Gault's blue horse at the shoulder. He oversees the gate watch and pays out completed Western Vale bounties at the guardroom window."
+        ];
+        if (truthy(s.dnh_gt_asked_castle)) {
+          out.push("He notes that while Carrowmark guards Iron Gap, Dennholt watches rough goat-track and smuggler country; Countess Avelina turned the fort to double use by sending convicted hands to cut building limestone so the garrison pays for its own grain.");
+        }
+        if (truthy(s.dnh_gt_asked_hollis)) {
+          out.push("Having served under Lady Perrin Hollis for eleven years since transferring off the Dunmow road watch, he respects her for inspecting prisoner rations weekly and refusing to let border friction escalate into needless deaths.");
+        }
+        if (truthy(s.dnh_gt_asked_audience)) {
+          out.push("He keeps the inner ward closed to unannounced callers without dispatches from Dunmow or Harwick, directing independent contractors to the shingle-hooded bounty board bolted beside his window.");
+        }
+        return out;
+      },
+      see: ["dennholt", "otis_harrow"]
     }
 
   ]);

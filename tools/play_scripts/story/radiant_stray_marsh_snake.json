@@ -1,0 +1,69 @@
+{
+  "note": "Strayed Stock: a strayed ox hemmed in by a young giant snake in the Brackwater Marshes (marsh predator, 2026-12-04), fought and won (refresh-safe).",
+  "scene": "port_valen/radiant/hall_stray",
+  "label": "st_do",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Rain",
+  "time": "Afternoon",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_on": false,
+    "ow_pos": "bx",
+    "current_district": "overworld",
+    "campaign_day": 2,
+    "clock_hour": 14,
+    "clock_minute": 0,
+    "time_period": "Afternoon",
+    "day_of_week": "Marketday",
+    "sts_stage": "active",
+    "sts_origin": "bw",
+    "sts_origin_name": "Brinewick",
+    "sts_to": "bx",
+    "sts_to_name": "The Brackwater Marshes",
+    "sts_terrain": "marsh",
+    "sts_kind": "ox",
+    "sts_title": "Strayed Draft Ox",
+    "sts_phrase": "a brindled draft ox",
+    "sts_beast": true,
+    "sts_action": "Track the strayed draft ox",
+    "sts_comp": "predator",
+    "sts_owner": "farmer",
+    "sts_fee": 11,
+    "sts_fee_text": "1 Silver Mark, 1 Copper Bit",
+    "sts_bonus": 0,
+    "sts_outcome": "",
+    "sts_until": 6,
+    "sts_seed": 25,
+    "sts_gov": "scales"
+  },
+  "steps": [
+    {
+      "pick": "Step in and drive the predator off by steel.",
+      "rand": "low"
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "rand": "high"
+    }
+  ],
+  "watch": [
+    "sts_stage",
+    "sts_outcome",
+    "sts_bonus",
+    "hp_current"
+  ],
+  "expect": {
+    "vars": {
+      "sts_stage": "ready",
+      "sts_outcome": "clean"
+    },
+    "text": [
+      "young giant snake",
+      "With the snake still in the reeds"
+    ]
+  }
+}

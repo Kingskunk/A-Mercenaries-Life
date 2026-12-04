@@ -13,7 +13,7 @@
   // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   // ROAD EVENTS ON A SOLO JOURNEY (scenes/overworld/overworld.txt ow_travel, scenes/overworld/travel_events.txt). Pure functions of the route, the tile data, the day and a seed, so a refresh replays them.
   // A journey that meets an event STOPS on that tile: the walk ends there, the event plays, and the player is back on the map with the rest of the trip still picked (stats.ow_goal). At most one event
-  // every TRAVEL_COOLDOWN_DAYS days, so it stays a rare thing. A tile can host one only if its kind is road, forest or hills (never a town) and the event's own row allows its kind and territory.
+  // every TRAVEL_COOLDOWN_DAYS days, so it stays a rare thing. A tile can host one only if its kind is road, forest, hills, marsh or plains (never a town; soloEligible) and the event's own row allows its kind and territory.
   // A row: id (the label in travel_events.txt is te_<id>), kinds (tile kinds), territories (tile territories it can happen in; empty means any), weight by effective danger 0 to 3 (0 means never at that
   // danger, so a row with all zeros can only be forced), and dev:true for a row only the developer menu forces. A new event is one row here and one label there.
   // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -22,16 +22,19 @@
   // when: the light the walker meets it in, "day", "dusk" or "dark" (the time the leg ENDS at, worked out by travelPlan); leave it out for any time. A forced test event ignores it.
   var TRAVEL_EVENTS = [
     { id: "stub", kinds: ["road", "forest", "hills"], territories: [], weight: [0, 0, 0, 0], dev: true },
-    { id: "stranded_cart", kinds: ["road", "hills"], territories: [], weight: [3, 3, 3, 3], when: ["day"] },
-    { id: "lamp_out", kinds: ["road", "forest", "hills"], territories: [], weight: [3, 3, 3, 3], when: ["dusk", "dark"] },
-    { id: "caught_animal", kinds: ["road", "forest", "hills"], territories: [], weight: [2, 2, 2, 2], when: ["day", "dusk"] },
-    { id: "herb_patch", kinds: ["road", "forest", "hills"], territories: [], weight: [2, 2, 2, 2], when: ["day"] },
-    { id: "lost_traveller", kinds: ["forest", "hills"], territories: [], weight: [2, 2, 2, 2], when: ["day", "dusk"] },
+    { id: "stranded_cart", kinds: ["road", "hills", "plains"], territories: [], weight: [3, 3, 3, 3], when: ["day"] },
+    { id: "lamp_out", kinds: ["road", "forest", "hills", "plains"], territories: [], weight: [3, 3, 3, 3], when: ["dusk", "dark"] },
+    { id: "caught_animal", kinds: ["road", "forest", "hills", "marsh", "plains"], territories: [], weight: [2, 2, 2, 2], when: ["day", "dusk"] },
+    { id: "herb_patch", kinds: ["road", "forest", "hills", "plains"], territories: [], weight: [2, 2, 2, 2], when: ["day"] },
+    { id: "lost_traveller", kinds: ["forest", "hills", "plains"], territories: [], weight: [2, 2, 2, 2], when: ["day", "dusk"] },
     { id: "ford", kinds: ["road"], territories: [], weight: [3, 3, 3, 3], when: ["day", "dusk"], ford: true },
-    { id: "bandits", kinds: ["road", "forest", "hills"], territories: [], weight: [0, 1, 2, 4] },
-    { id: "night_beasts", kinds: ["road", "forest", "hills"], territories: [], weight: [1, 2, 3, 4], when: ["dark"] }
+    { id: "bandits", kinds: ["road", "forest", "hills", "marsh", "plains"], territories: [], weight: [0, 1, 2, 4] },
+    { id: "night_beasts", kinds: ["road", "forest", "hills", "marsh", "plains"], territories: [], weight: [1, 2, 3, 4], when: ["dark"] }
   ];
   // The Hale Ring is a one-time personal quest, not part of the repeatable event weights above. It gets a plain 5% roll whenever a solo journey reaches one of Ressa and Oswin's former freight-road nodes in daylight or at dusk. The caller only asks for this while its quest stage is "none".
+  // Where a solo walker can meet an event or a stranger at camp: the wagon halt tiles (overworld-data.js haltEligible) plus the open wild kinds, marsh and plains (2026-12-04). The wagon
+  // escort keeps haltEligible alone, so convoys are unchanged.
+  function soloEligible(n) { return !!n && (haltEligible(n) || n.kind === "marsh" || n.kind === "plains"); }
   var HALE_RING_TILES = ["r1", "r2", "r3"];
   function periodOf(t) { t = ((Math.floor(t) % 1440) + 1440) % 1440; return (t >= NIGHT_START || t < DAYLIGHT_START) ? "dark" : (t >= DUSK_START ? "dusk" : "day"); }
   function pickTravel(n, seed, salt, force, period) {
@@ -94,7 +97,7 @@
     if (!force && Number(lastDay) > 0 && Number(day) - Number(lastDay) < TRAVEL_COOLDOWN_DAYS) return null;   // a lastDay of 0 means no event yet
     for (var i = 0; i < legs.length; i++) {
       var n = NODES[legs[i].to];
-      if (!haltEligible(n)) continue;
+      if (!soloEligible(n)) continue;
       if (!force && (hash100(seed, 300 + i) % 100) >= TRAVEL_CHANCE[dangerOf(n)]) continue;
       var id = pickTravel(n, seed, 400 + i, force, periodOf(ends[i] === undefined ? 0 : ends[i]));
       if (id) return { id: id, tile: legs[i].to, leg: i + 1 };
@@ -105,7 +108,7 @@
   // cooldown as a road event (ow_event_last_day), and not on every camp: CAMP_CHANCE percent by the danger of the tile. A row is the same as a road event's (id, kinds, territories, weight by danger, when).
   var CAMP_CHANCE = [6, 8, 12, 16];
   var CAMP_EVENTS = [
-    { id: "share_fire", kinds: ["road", "forest", "hills"], territories: [], weight: [2, 2, 2, 2], when: ["dusk", "dark"] }
+    { id: "share_fire", kinds: ["road", "forest", "hills", "marsh", "plains"], territories: [], weight: [2, 2, 2, 2], when: ["dusk", "dark"] }
   ];
   function campEventPlan(pos, seed, day, lastDay, force, nowMinute) {
     var n = NODES[pos];
@@ -113,7 +116,7 @@
     if (!n) return null;
     if (force) { var f = CAMP_EVENTS.filter(function (e) { return e.id === force; })[0]; return f ? { id: f.id } : null; }
     if (Number(lastDay) > 0 && Number(day) - Number(lastDay) < TRAVEL_COOLDOWN_DAYS) return null;
-    if (!haltEligible(n)) return null;
+    if (!soloEligible(n)) return null;
     var d = dangerOf(n), per = periodOf(nowMinute);
     if ((hash100(seed, 500) % 100) >= CAMP_CHANCE[d]) return null;
     var rows = CAMP_EVENTS.filter(function (e) { return kindIn(e.kinds, n.kind) && (!e.territories.length || e.territories.indexOf(n.territory) >= 0) && (!e.when || e.when.indexOf(per) >= 0) && e.weight[d] > 0; });

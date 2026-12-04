@@ -18,7 +18,14 @@
       areas: ["sj", "lf", "ua", "bx", "hm", "rf"],   // the Reach's hunting grounds; Deep Longshade (dl) is left out because a dungeon unlocks it
       words: { roads: "the Reach roads", militia: "the Scales militia", lockup: "a Scales lockup" },
       payAt: "any Scales fort",
-      needText: "The notices are stamped for bearers of a Contractor's Insignia, and you carry none. The Seals window in Port Valen sells the disc."
+      needText: "The notices are marked for bearers of a Contractor's Insignia, and you carry none. Any Hiring Hall or Factor's Hall in the Valen Reach issues the disc."
+    },
+    vale: {
+      territory: "gault", gov: "gault", lanes: 5, salt: 23,
+      areas: ["cp", "sh", "tf", "gg"],   // the Western Vale's hunting grounds (The Chalk Plains, The Scar Hills, The Tangled Forest, The Gullet Gorge)
+      words: { roads: "the Vale roads", militia: "the Vale's patrols", lockup: "a Vale lockup" },
+      payAt: "any fort in the Western Vale",
+      needText: "The notices are marked for bearers of a Contractor's Insignia registered with House Gault. The clerks at any town hall in the Western Vale can register a disc you carry or issue one already registered."
     }
   };
   var BOUNTY_LIFE = [15, 30], BOUNTY_GAP = [1, 6], BOUNTY_CLAIM_PCT = 4, BOUNTY_SIGHT_MILES = 25, BOUNTY_PROTECT_DAYS = 10;

@@ -33,7 +33,8 @@ const overworldScene = fs.readFileSync(path.join(GAME, "scenes", "overworld", "o
 ((O.travelEvents || []).concat((O.campEvents || []).map((e) => Object.assign({ camp: true }, e)))).forEach((e) => {
   if (e.ford && !Object.keys(O.nodes).some((k) => O.nodes[k].ford)) fail("road event " + e.id + " needs a ford tile, and no tile has the ford flag");
   if (!/^[a-z_]+$/.test(String(e.id))) fail("a road event has an id that is not plain lowercase words");
-  (e.kinds || []).forEach((k) => { if (!["road", "forest", "hills"].includes(k)) fail("road event " + e.id + " lists a tile kind it can never happen on: " + k); });
+// the kinds a solo event can meet: travel-events-data.js soloEligible (the wagon halt kinds, plus marsh and plains since 2026-12-04)
+  (e.kinds || []).forEach((k) => { if (!["road", "forest", "hills", "marsh", "plains"].includes(k)) fail("road event " + e.id + " lists a tile kind it can never happen on: " + k); });
   (e.territories || []).forEach((t) => { if (!O.territories[t]) fail("road event " + e.id + " names a territory that does not exist: " + t); });
   (e.when || []).forEach((w) => { if (!["day", "dusk", "dark"].includes(w)) fail("road event " + e.id + " has a time of day the planner does not know: " + w); });
   if (!Array.isArray(e.weight) || e.weight.length !== 4 || e.weight.some((w) => !Number.isInteger(w) || w < 0)) fail("road event " + e.id + " needs four whole-number weights, one for each danger from 0 to 3");

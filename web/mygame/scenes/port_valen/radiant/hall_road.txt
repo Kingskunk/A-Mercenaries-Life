@@ -1,11 +1,11 @@
 *comment ====================================================================================
 *comment ROAD & WILD-TILE RADIANT JOBS (port_valen/radiant/hall_road.txt):
 *comment Three terrain-matched radiant contracts generated per board by Overworld.roadPosting(origin, day, stats):
-*comment   1. Survey (survey): trail (forest), timber (woodroad), washout (hills), cairn (road).
+*comment   1. Survey (survey): trail (forest), timber (woodroad), washout (hills), causeway (marsh), droveway (plains), cairn (road).
 *comment      Two-beat inspection with seeded hazards; optional 15-min field fix for +5 copper bonus; turn in at origin map card.
-*comment   2. Roadside Assist (cart): mule (forest/woodroad) or axle (road/hills).
+*comment   2. Roadside Assist (cart): mule (forest/woodroad) or axle (road/hills/marsh/plains).
 *comment      Generated driver appearance (NameGen), distinct per-skill prose, paid on the spot.
-*comment   3. Road-Hazard Bounty (bounty): wolves (forest/woodroad), boar (hills/road), cutters (road).
+*comment   3. Road-Hazard Bounty (bounty): wolves (forest/woodroad), boar (hills/road/plains), cutters (road), snake (marsh), dogs (plains).
 *comment      Optional tracking check for enemy disadvantage, non-combat posture/voice option for road-cutters, turn in at origin map card.
 *comment One active road contract at a time (rds_stage: "none" / "active" / "ready"), 4-day term, lapses silently.
 *comment ====================================================================================
@@ -170,6 +170,20 @@ You hold off before touching the frame. Your disc still carries an active postin
     The hill road climbs in a long switchback cut into pale rock. Every heavy rain channels fast down the outer lip, scouring grit off the stone kerbs.
   *else
     Chalky rubble has spilled from the upper slope onto the narrow grade. Below the retaining wall, a dry gulch drops away toward scrubby pasture.
+*elseif (rds_subtype = "causeway")
+  *if (rds_v = 0)
+    A causeway of split logs and planks runs out across the reeds, each length pegged to the next. Tall marker poles stand along it at intervals, tarred black at the top.
+  *elseif (rds_v = 1)
+    The path crosses the marsh on a raised bank of turf and brushwood, with open water on both sides and a line of willow stakes marking the safe edge.
+  *else
+    Duckboards lead from one firm island to the next between the reed beds. Where the water runs between them, a narrow plank bridge rests on stone piers.
+*elseif (rds_subtype = "droveway")
+  *if (rds_v = 0)
+    A broad drove road runs across the open grass between low banks, wide enough for a herd to pass. Boundary stones stand at the edges, each cut with a parish mark.
+  *elseif (rds_v = 1)
+    The track crosses the open turf in a long straight line, marked by a row of old stones. A dew pond lies in a hollow beside it, lined with puddled chalk.
+  *else
+    Wheel ruts and hoof prints wear a wide band through the grass. Here and there a stone marker leans at the edge where the track forks.
 *else
   *if (rds_v = 0)
     Cart-ruts cut twin troughs down the open road, and a weathered stone cairn leans slightly where the route dips toward low meadow.
@@ -179,14 +193,21 @@ You hold off before touching the frame. Your disc still carries an active postin
     Worn flagstones surface through the packed gravel at a shallow dip. Mile-markers stand at the turn, their carved faces grey with weather.
 
 You draw the folded survey paper from your pack and look over the stretch ahead.
+*temp rds_btn 4
+*if (rds_subtype = "trail")
+  *set rds_btn 1
+*elseif (rds_subtype = "causeway")
+  *set rds_btn 2
+*elseif (rds_subtype = "droveway")
+  *set rds_btn 3
 *choice
-  # @{(rds_subtype = "trail") Walk the paths at a slow eye-sweep, scanning limbs and crossings.|Walk both sides slowly, checking ditches and stonework by eye.}@{show_stat_hints  [Perception DC 12]|}
+  # @{rds_btn Walk the paths at a slow eye-sweep, scanning limbs and crossings.|Walk the causeway slowly, checking boards and poles by eye.|Walk the drove road slowly, checking banks and stones by eye.|Walk both sides slowly, checking ditches and stonework by eye.}@{show_stat_hints  [Perception DC 12]|}
     *gosub_scene dice_engine roll_skill_check 12 "perception" "" "" "" "" ""
     *goto rd_survey_perc
   # Crouch to read the soil, runoff lines, and recent tracks underfoot.@{show_stat_hints  [Survival DC 12]|}
     *gosub_scene dice_engine roll_skill_check 12 "survival" "" "" "" "" ""
     *goto rd_survey_surv
-  # @{(rds_subtype = "trail") Test the stream banks, foot-logs, and boundary blazes by hand.|Pace the worst ruts and test each culvert and cairn footing.}@{show_stat_hints  [Investigation DC 12]|}
+  # @{rds_btn Test the stream banks, foot-logs, and boundary blazes by hand.|Test the planks, pegs and piers by hand.|Pace the worst ruts and test each stone and pond edge.|Pace the worst ruts and test each culvert and cairn footing.}@{show_stat_hints  [Investigation DC 12]|}
     *gosub_scene dice_engine roll_skill_check 12 "investigation" "" "" "" "" ""
     *goto rd_survey_inv
 
@@ -234,6 +255,20 @@ You step off the stretch, checking the markers, banks, and wear from end to end.
     A shelf of loose shale sits poised right above the inner turn, held back by two cracked roots.
   *else
     Two foundation stones have slipped out of the retaining wall below the curve, bowing the outer shoulder outward.
+*elseif (rds_subtype = "causeway")
+  *if (rdh_v = 0)
+    Three planks of the causeway have sunk below the water line, and the pegs holding them have rotted through. Anyone who steps there will go in to the waist.
+  *elseif (rdh_v = 1)
+    Two marker poles lie flat in the reeds where the bank has slumped, and without them the safe line bends straight into deep mud.
+  *else
+    Water has scoured out one pier of the plank bridge, and the boards above it sag when you put weight on them.
+*elseif (rds_subtype = "droveway")
+  *if (rdh_v = 0)
+    The chalk lining of the dew pond has cracked, and the water has drained into the ground. The herds that drink here will find it dry.
+  *elseif (rdh_v = 1)
+    A boundary stone has been pulled up and dragged a hundred paces into the next field. Drovers who follow the stones will stray onto someone else's grazing.
+  *else
+    Rain has cut a deep gully across the track where it dips, hidden by long grass until a wheel drops into it.
 *else
   *if (rdh_v = 0)
     A timber drain beneath the gravel dip has rotted out, leaving a soft sink that gives an inch under your weight.
@@ -461,6 +496,20 @@ You can mark the exact yardage and move on, or spend a quarter-hour staking a cl
     A sharp rustle breaks the quiet off the edge of ${rd_place}. Through a gap in the brush, two gaunt wolves pace along a shallow ridge, yellow eyes locking onto the open stretch where travelers pass.
   *else
     You catch the rank musk of wet fur before you see them: two grey wolves crouched beneath an upturned root-wall beside ${rd_place}, ears flattened as they watch your approach.
+*elseif (rds_subtype = "snake")
+  *if (rdb_v = 0)
+    A wide, smooth track runs through the reeds by the causeway, flattened as if a log had been dragged there. At its end a giant snake lies half in the water, its head lifting as you come near.
+  *elseif (rdb_v = 1)
+    The reeds part with a long, slow rustle. A giant snake as thick as your thigh slides onto the bank and coils there, tongue flicking.
+  *else
+    Something heavy moves under the surface of a pool beside the path. A giant snake rises from the water, coils on the mud and turns its head toward you.
+*elseif (rds_subtype = "dogs")
+  *if (rdb_v = 0)
+    Barking carries across the open grass. Two rangy feral dogs trot out of a gorse thicket, heads low, and spread apart as they come.
+  *elseif (rdb_v = 1)
+    A torn sheep lies in the grass near the track, and two feral dogs stand over it, muzzles red. They lift their heads together and begin to growl.
+  *else
+    Two feral dogs lie in the shade of a thorn bush beside the track. One gets up and stretches, watching you, and the other follows.
 *elseif (rds_subtype = "boar")
   *if (rdb_v = 0)
     Torn turf and splintered saplings mark the side of ${rd_place}. Twenty yards off the gravel, a heavy, mud-caked boar with yellowed tusks roots beneath a gorse bush, grunting low as its small eyes swing toward you.
@@ -565,6 +614,26 @@ You kick their cold embers apart, pocket the discarded belt-token as proof for t
   *set combat_enemy2_ac_override 12
   *set combat_enemy2_atk_override 3
   *set combat_enemy2_range 2
+*elseif (rds_subtype = "snake")
+  *set combat_lib_1 "beast"
+  *set combat_enemy_name_override "Giant Snake"
+  *set combat_enemy_epithet_override "the snake"
+  *set combat_enemy_hp_override 11
+  *set combat_enemy_ac_override 12
+  *set combat_enemy_atk_override 4
+*elseif (rds_subtype = "dogs")
+  *set combat_lib_1 "beast"
+  *set combat_enemy_name_override "Feral Dog"
+  *set combat_enemy_epithet_override "the nearer dog"
+  *set combat_enemy_hp_override 6
+  *set combat_enemy_ac_override 12
+  *set combat_enemy_atk_override 3
+  *set combat_lib_2 "beast"
+  *set combat_enemy2_name_override "Feral Dog"
+  *set combat_enemy2_epithet_override "the second dog"
+  *set combat_enemy2_hp_override 6
+  *set combat_enemy2_ac_override 12
+  *set combat_enemy2_atk_override 3
 *elseif (rds_subtype = "boar")
   *set combat_lib_1 "beast"
   *set combat_enemy_name_override "Tusked Boar"
@@ -580,7 +649,7 @@ You kick their cold embers apart, pocket the discarded belt-token as proof for t
   *set combat_enemy2_name_override "Second Road-Cutter"
   *set combat_enemy2_epithet_override "the slinger behind"
   *set combat_enemy2_range 2
-*if (rds_terrain = "road")
+*if ((rds_terrain = "road") or (rds_terrain = "plains"))
   *set combat_terrain_layout "random_light"
 *else
   *set combat_terrain_layout "random_standard"
@@ -594,6 +663,10 @@ You kick their cold embers apart, pocket the discarded belt-token as proof for t
     *set death_enemy_epithet "the wolves by the track"
   *elseif (rds_subtype = "boar")
     *set death_enemy_epithet "the tusked boar"
+  *elseif (rds_subtype = "snake")
+    *set death_enemy_epithet "the giant snake"
+  *elseif (rds_subtype = "dogs")
+    *set death_enemy_epithet "the feral dogs"
   *else
     *set death_enemy_epithet "the road-cutters"
   *goto_scene death death_screen
@@ -615,6 +688,10 @@ You break free of the scrub and put distance between yourself and the trouble. T
   *set locked_rd_work_page_id page_id
 *if (rds_subtype = "wolves")
   Both wolves lie still in the brush. You catch your breath, wrap their ears in an oilcloth scrap as proof for the clerk, and step back onto the open stretch.
+*elseif (rds_subtype = "snake")
+  The snake stops thrashing and lies still in the mud. You cut off its head for proof, wrap it in an oilcloth scrap and leave the marsh path safe.
+*elseif (rds_subtype = "dogs")
+  Both dogs lie still in the grass. You cut a strip of hide from each for proof and leave the stretch safe for the herds.
 *elseif (rds_subtype = "boar")
   The heavy boar drops hard into the torn turf and stops kicking. You pry a tusk loose for proof, wipe your hands on the grass, and leave the bend safe for travelers.
 *else

@@ -933,6 +933,8 @@ You make camp for the night.
 *comment    *goto_scene to ow_event_done below, which clears the event and returns to the map with the rest of the trip still picked (the map panel selects ow_goal when the player stands somewhere else). This
 *comment    page only reads ow_event_id; it is cleared on the NEXT page, so a replay of this page sees the same event. ──
 *label ow_event
+*comment The ◈ title and the word for the way, for whichever event follows (travel_events.txt te_place_set says why).
+*script var n = window.Overworld.nodes[stats.ow_pos] || {}; stats.te_way = n.kind === "marsh" ? "causeway" : (n.kind === "plains" ? "track" : "road"); stats.te_title = (n.kind === "marsh" || n.kind === "plains") ? String(n.name || "").toUpperCase() : "ON THE ROAD";
 *if (ow_event_id = "stub")
   *goto_scene overworld/travel_events te_stub
 *if (ow_event_id = "stranded_cart")

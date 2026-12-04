@@ -1,0 +1,59 @@
+{
+  "note": "Radiant Road Job: the Snake Bounty in the Brackwater Marshes (marsh, 2026-12-04), fought and won (refresh-safe).",
+  "scene": "port_valen/radiant/hall_road",
+  "label": "rd_do",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "campaign_day": 1,
+    "clock_hour": 12,
+    "clock_minute": 0,
+    "time_period": "Midday",
+    "ow_pos": "bx",
+    "rds_stage": "active",
+    "rds_origin": "pv",
+    "rds_origin_name": "Port Valen",
+    "rds_to": "bx",
+    "rds_to_name": "The Brackwater Marshes",
+    "rds_terrain": "marsh",
+    "rds_kind": "bounty",
+    "rds_subtype": "snake",
+    "rds_title": "Snake Bounty: The Brackwater Marshes",
+    "rds_fee": 20,
+    "rds_fee_text": "2 Silver Marks",
+    "rds_until": 5,
+    "rds_gov": "scales",
+    "rds_seed": 7
+  },
+  "steps": [
+    {
+      "pick": "Move out boldly",
+      "rand": "low"
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "rand": "high"
+    }
+  ],
+  "watch": [
+    "rds_stage",
+    "rds_bonus_fee",
+    "hp_current"
+  ],
+  "expect": {
+    "vars": {
+      "rds_stage": "ready"
+    },
+    "text": [
+      "giant snake",
+      "You cut off its head for proof",
+      "Bounty cleared: return to Port Valen"
+    ]
+  }
+}

@@ -99,7 +99,8 @@
     return out;
   }
 
-  // Road & wild-tile radiant postings (radiant/hall_road.txt): one deterministic daily posting per board targeting a nearby road, forest road, or hill road tile.
+  // Road & wild-tile radiant postings (radiant/hall_road.txt): one deterministic daily posting per board targeting a nearby road, forest road, hill road, forest, marsh or plains tile
+  // (marsh and plains joined 2026-12-04: a causeway or drove road survey, the mired cart, and a giant snake or feral dogs for the hazard hunt).
   var ROAD_POSTING_CHANCE = { village: 40, town: 65, city: 65, fort: 0 };
   function roadSeed(origin, day) {
     var base = Math.floor(Number(day) || 0) * 1301 + 419;
@@ -127,7 +128,7 @@
     Object.keys(NODES).forEach(function (id) {
       var n = NODES[id];
       if (!n) return;
-      var okKind = (n.kind === "road" || n.kind === "woodroad" || n.kind === "hills" || (n.kind === "forest" && !ROAD_DUNGEON_FORESTS[id]));
+      var okKind = (n.kind === "road" || n.kind === "woodroad" || n.kind === "hills" || n.kind === "marsh" || n.kind === "plains" || (n.kind === "forest" && !ROAD_DUNGEON_FORESTS[id]));
       if (!okKind) return;
       if (orgNode.territory && n.territory && n.territory !== orgNode.territory) return;
       if (n.requires) { var st = stats || root.stats || {}; var v = st[n.requires]; if (!(v === true || v === "true")) return; }
@@ -143,18 +144,20 @@
     var at = (hash100(seed, 31) / 10000) * sum, k = 0;
     while (k < pool.length - 1 && at >= pool[k].weight) { at -= pool[k].weight; k++; }
     var pick = pool[k], dest = NODES[pick.id], destProse = proseName(pick.id);
-    var terrain = dest.kind === "forest" ? "forest" : (dest.kind === "woodroad" ? "woodroad" : ((dest.kind === "hills" || dest.also === "hills") ? "hills" : "road"));
+    var terrain = dest.kind === "forest" ? "forest" : (dest.kind === "woodroad" ? "woodroad" : (dest.kind === "marsh" ? "marsh" : (dest.kind === "plains" ? "plains" : ((dest.kind === "hills" || dest.also === "hills") ? "hills" : "road"))));
     var kindRoll = hash100(seed, 53) % 3;
     var kind = kindRoll === 0 ? "survey" : (kindRoll === 1 ? "cart" : "bounty");
     var subtype, title, action, summary, fee;
     if (kind === "survey") {
-      subtype = terrain === "forest" ? "trail" : (terrain === "woodroad" ? "timber" : (terrain === "hills" ? "washout" : "cairn"));
-      title = (subtype === "trail" ? "Woodland Survey: " : "Road Survey: ") + dest.name;
+      subtype = terrain === "forest" ? "trail" : (terrain === "woodroad" ? "timber" : (terrain === "hills" ? "washout" : (terrain === "marsh" ? "causeway" : (terrain === "plains" ? "droveway" : "cairn"))));
+      title = (subtype === "trail" ? "Woodland Survey: " : (subtype === "causeway" ? "Causeway Survey: " : (subtype === "droveway" ? "Drove Road Survey: " : "Road Survey: "))) + dest.name;
       action = "Survey " + dest.name;
       summary = subtype === "trail" ? ("walk the footpaths of " + destProse + " and report deadfall or washed-out stream crossings back to " + orgNode.name)
         : (subtype === "timber" ? ("walk " + destProse + " and report windfall timber or blocked verges back to " + orgNode.name)
         : (subtype === "washout" ? ("inspect the grade and culverts along " + destProse + " for washouts, then report back to " + orgNode.name)
-        : ("check the surface, ditches, and mile-cairns along " + destProse + " and report back to " + orgNode.name)));
+        : (subtype === "causeway" ? ("walk the causeway across " + destProse + " and report sunken planks or fallen marker poles back to " + orgNode.name)
+        : (subtype === "droveway" ? ("walk the drove road across " + destProse + " and check its boundary stones and dew ponds, then report back to " + orgNode.name)
+        : ("check the surface, ditches, and mile-cairns along " + destProse + " and report back to " + orgNode.name)))));
       fee = 6 + Math.min(8, Math.floor(pick.miles / 3));
     } else if (kind === "cart") {
       subtype = (terrain === "forest" || terrain === "woodroad") ? "mule" : "axle";
@@ -164,12 +167,14 @@
         : ("help a carter heave a mired wheel and splint a cracked axle on " + destProse + " (paid on the spot)");
       fee = 6 + Math.min(8, Math.floor(pick.miles / 3));
     } else {
-      subtype = (terrain === "forest" || terrain === "woodroad") ? "wolves" : (terrain === "hills" ? "boar" : ((hash100(seed, 71) % 100) < 50 ? "boar" : "cutters"));
-      title = subtype === "wolves" ? ("Wolf Bounty: " + dest.name) : (subtype === "boar" ? ("Boar Bounty: " + dest.name) : ("Road-Cutters: " + dest.name));
-      action = subtype === "wolves" ? ("Track the wolves along " + dest.name) : (subtype === "boar" ? ("Track the boar along " + dest.name) : ("Confront the road-cutters on " + dest.name));
+      subtype = (terrain === "forest" || terrain === "woodroad") ? "wolves" : (terrain === "hills" ? "boar" : (terrain === "marsh" ? "snake" : (terrain === "plains" ? ((hash100(seed, 71) % 100) < 50 ? "dogs" : "boar") : ((hash100(seed, 71) % 100) < 50 ? "boar" : "cutters"))));
+      title = subtype === "wolves" ? ("Wolf Bounty: " + dest.name) : (subtype === "boar" ? ("Boar Bounty: " + dest.name) : (subtype === "snake" ? ("Snake Bounty: " + dest.name) : (subtype === "dogs" ? ("Dog Bounty: " + dest.name) : ("Road-Cutters: " + dest.name))));
+      action = subtype === "wolves" ? ("Track the wolves along " + dest.name) : (subtype === "boar" ? ("Track the boar along " + dest.name) : (subtype === "snake" ? ("Hunt the snake in " + dest.name) : (subtype === "dogs" ? ("Track the feral dogs across " + dest.name) : ("Confront the road-cutters on " + dest.name))));
       summary = subtype === "wolves" ? ("clear a pair of wolves stalking travelers along " + destProse + " and bring proof back to " + orgNode.name)
         : (subtype === "boar" ? ("clear a tusked boar charging carts along " + destProse + " and bring proof back to " + orgNode.name)
-        : ("drive off a pair of road-cutters working " + destProse + " and bring proof back to " + orgNode.name));
+        : (subtype === "snake" ? ("kill a giant snake taking dogs and goats along the causeway in " + destProse + " and bring proof back to " + orgNode.name)
+        : (subtype === "dogs" ? ("clear a pair of feral dogs worrying stock and travelers across " + destProse + " and bring proof back to " + orgNode.name)
+        : ("drive off a pair of road-cutters working " + destProse + " and bring proof back to " + orgNode.name))));
       fee = 16 + Math.min(12, Math.floor(pick.miles / 2));
     }
     return {
@@ -397,7 +402,7 @@
     Object.keys(NODES).forEach(function (id) {
       if (id === origin || id === "lf" || id === "ua" || id === "dl") return;
       var n = NODES[id];
-      if (!n || (n.kind !== "road" && n.kind !== "woodroad" && n.kind !== "hills" && n.kind !== "forest")) return;
+      if (!n || (n.kind !== "road" && n.kind !== "woodroad" && n.kind !== "hills" && n.kind !== "forest" && n.kind !== "marsh" && n.kind !== "plains")) return;
       if ((n.territory || "valen") !== orgTerr) return;
       if (n.requires && !s[n.requires]) return;
       var r = route(origin, id);
@@ -412,6 +417,8 @@
     var target = cands[idx];
     var kind = STRAY_KINDS[hash100(seed, 47) % STRAY_KINDS.length];
     var comp = STRAY_COMPS[hash100(seed, 61) % STRAY_COMPS.length];
+    // A marsh has no hawthorn hollow to snag in (2026-12-04): there the stray is mired instead.
+    if (comp === "hollow" && target.node.kind === "marsh") comp = "mire";
     var ownerRole = STRAY_OWNERS[hash100(seed, 73) % STRAY_OWNERS.length];
     var fee = Math.min(15, Math.max(10, 8 + target.hops * 3));
     return {

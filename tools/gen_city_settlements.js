@@ -138,6 +138,16 @@ const SETTLEMENTS = {
       leave: { name: "Leave Addercombe", steps: [S("adc_menu", "ow_here", "harwick/addercombe/addercombe.txt")], done: "You take the road out of Addercombe." }
     }
   },
+  // Dennholt: the Bounty Board is at Dennholt Castle Gate, the inn is The Pick and Bridle, and the way out is the road out of the castle village.
+  dennholt: {
+    name: "Dennholt", start: "dennholt", startScene: "forts/dennholt/dennholt", hubFile: "forts/dennholt/dennholt.txt", hubLabels: ["dennholt", "dnh_menu", "dnh_return"],
+    files: ["forts/dennholt/pick_and_bridle.txt", "forts/dennholt/dennholt_gate.txt", "forts/dennholt/dennholt_market.txt"],
+    services: {
+      board: { name: "Bounty Board", seen: "dnh_gate_seen", steps: [S("dnh_menu", "dnh_gate", "forts/dennholt/dennholt.txt"), S("dnh_gate_menu", "dnh_gate_board", "forts/dennholt/dennholt_gate.txt")], done: "You are at the Bounty Board." },
+      inn: { name: "The Pick and Bridle", seen: "dnh_pb_seen", steps: [S("dnh_menu", "dnh_pb", "forts/dennholt/dennholt.txt")], done: "You are at The Pick and Bridle." },
+      leave: { name: "Leave Dennholt", steps: [S("dnh_menu", "ow_here", "forts/dennholt/dennholt.txt")], done: "You take the road out of Dennholt." }
+    }
+  },
   // Hartwell: the Contract Board is in Hartwell Hall, the inn is The Golden Press, and the way out is the roads out of town.
   hartwell: {
     name: "Hartwell", start: "hartwell", startScene: "hartwell/hartwell/hartwell", hubFile: "hartwell/hartwell/hartwell.txt", hubLabels: ["hartwell", "ht_menu", "ht_return"],

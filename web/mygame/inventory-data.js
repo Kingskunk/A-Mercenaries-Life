@@ -2173,7 +2173,7 @@ function insignia() { return (typeof window !== "undefined" ? window : global).I
       registered: function (s) { return truthy(s.has_hall_insignia) && truthy(s.hall_scales_registered); },
       // any Insignia may take a Gilded Scales board's work: finishing the first job registers it with the Scales
       canTake: function (s) { return truthy(s.has_hall_insignia); },
-      needText: "The Hall's seal marks the posting as work for a bearer of a Contractor's Insignia. The Seals window in Port Valen sells the disc.",
+      needText: "The Hall's seal marks the posting as work for a bearer of a Contractor's Insignia. Any Hiring Hall or Factor's Hall in the Valen Reach issues the disc.",
       register: function (s) { s.has_hall_insignia = true; s.hall_scales_registered = true; },
       ladder: [{ id: "open" }, { id: "bonded", jobs: 5 }, { id: "sealed", jobs: 15, flag: "hall_scales_sealed" }, { id: "named", flag: "hall_scales_named" }]
     },
@@ -2182,7 +2182,7 @@ function insignia() { return (typeof window !== "undefined" ? window : global).I
       registered: function (s) { return truthy(s.has_hall_insignia) && truthy(s.hall_gault_registered); },
       // House Gault's work requires registration, Listed or above
       canTake: function (s) { return truthy(s.has_hall_insignia) && truthy(s.hall_gault_registered); },
-      needText: "You reach for the posting, and the counterseal at its foot is the mayor's. This posting requires a Contractor's Insignia registered with House Gault. The clerks at Langston Hall can register a disc you carry or sell you one already registered.",
+      needText: "You reach for the posting, and the counterseal at its foot marks House Gault's work. This posting requires a Contractor's Insignia registered with House Gault. The clerks at any town hall in the Western Vale can register a disc you carry or issue one already registered.",
       register: function (s) { s.hall_gault_registered = true; },
       ladder: [{ id: "listed" }, { id: "proven", jobs: 3 }, { id: "vouched", jobs: 6, flag: "hall_gault_vouched" }, { id: "commissioned", flag: "hall_gault_commissioned" }]
     }

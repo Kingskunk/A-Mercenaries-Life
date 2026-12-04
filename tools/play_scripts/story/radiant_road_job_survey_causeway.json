@@ -1,0 +1,57 @@
+{
+  "note": "Radiant Road Job: a Causeway Survey in the Brackwater Marshes (marsh, 2026-12-04), hazard staked (refresh-safe).",
+  "scene": "port_valen/radiant/hall_road",
+  "label": "rd_do",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "rand": "high",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "campaign_day": 1,
+    "clock_hour": 12,
+    "clock_minute": 0,
+    "time_period": "Midday",
+    "ow_pos": "bx",
+    "rds_stage": "active",
+    "rds_origin": "pv",
+    "rds_origin_name": "Port Valen",
+    "rds_to": "bx",
+    "rds_to_name": "The Brackwater Marshes",
+    "rds_terrain": "marsh",
+    "rds_kind": "survey",
+    "rds_subtype": "causeway",
+    "rds_title": "Causeway Survey: The Brackwater Marshes",
+    "rds_fee": 9,
+    "rds_fee_text": "9 Copper Bits",
+    "rds_until": 5,
+    "rds_gov": "scales",
+    "rds_seed": 4
+  },
+  "steps": [
+    {
+      "pick": "Walk the causeway slowly"
+    },
+    {
+      "pick": "Spend fifteen minutes staking a clear marker"
+    }
+  ],
+  "watch": [
+    "rds_stage",
+    "rds_bonus_fee",
+    "hp_current"
+  ],
+  "expect": {
+    "vars": {
+      "rds_stage": "ready",
+      "rds_bonus_fee": 2
+    },
+    "text": [
+      "willow stakes",
+      "Survey complete (hazard marked & stabilized): return to Port Valen to collect your pay."
+    ],
+    "exit": "overworld/overworld ow_here"
+  }
+}
