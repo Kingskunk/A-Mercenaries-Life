@@ -371,6 +371,11 @@ Both of you still smell of pine smoke, sweat, and dried blood. Ilyra pours two t
 *set if_rp_talk_day campaign_day
 *set rp_ate_meal false
 *set rp_had_drink false
+*comment Her house menu (rp-data.js ilyra_fen_talk `menu`): rp.js keeps the bill in rp_tab_*, paid in rv_od_rp_talk_after.
+*set rp_tab_cost 0
+*set rp_tab_food "none"
+*set rp_tab_drink "none"
+*set rp_tab_summary ""
 *set minutes_to_pass 30
 *set time_advance_call_id "rv_od_rp_talk"
 *gosub rv_od_advance_time
@@ -404,6 +409,7 @@ Both of you still smell of pine smoke, sweat, and dried blood. Ilyra pours two t
   *set tavern_item_buff_bonus 1
   *set tavern_item_buff_minutes 240
   *gosub_scene economy buy_tavern_item
+*gosub_scene economy rp_settle_tab
 *set rp_ate_meal false
 *set rp_had_drink false
 *if (rp_escalated)

@@ -1448,6 +1448,12 @@
       hospitality: {
         drink: true
       },
+      // House menu (2026-12-04): what she can sell during the talk (rp.js HOUSE MENU). The same two items, prices and effects
+      // as the Red Lantern's menu (red_lantern.txt rv_lantern_menu); each id's effect is in economy.txt tavern_menu_item.
+      menu: [
+        { id: "ridge_stew", name: "Ridge Stew", type: "food", price: 2, desc: "a bowl of beef, turnip and barley stew, hot with onion and pepper, with a heel of dark bread" },
+        { id: "ridge_ale", name: "Ridge Ale", type: "drink", price: 1, desc: "a mug of dark red, malty ale from the barrel beside the stove" }
+      ],
       character: "ilyra_fen",
       // old_debt.txt rv_od_rp_talk: the exit is "Set down your mug", back to the Red Lantern's menu.
       sceneScope: "The whole scene happens in the common room, by the stove and the counter. Other drinkers can come and go, but Ilyra stays. When it ends, the player sets down the mug and she goes back to her work, so never have her see the player out, go upstairs or leave the room.",

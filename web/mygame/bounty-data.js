@@ -501,7 +501,7 @@
   // Arms the fight library for a bounty (forts/bounty_hunt.txt bh_fight): who is in it, their names and numbers (999 leaves a number to the type, as combat.txt reads it). p is the slot's prefix ("bty1_"); bait halves a beast's health; a lead
   // still wounded from a fight earlier the same day starts with the health it had left. A hurt start sets max_hp_override too, so the fight bar shows the true maximum (3/7, not 3/3).
   var BOUNTY_TYPE_WORDS = { knifeman: "Knife Fighter", slinger: "Slinger", archer: "Archer", axeman: "Axeman", spearman: "Spearman", maceman: "Mace Fighter", hookman: "Hook Fighter", swordsman: "Swordsman", guard: "Brawler", hedge_mage: "Hedge Mage" };
-  function bountyArm(stats, p, bait) {
+  function bountyArm(stats, p, bait, lure) {
     var f = bountyFight(stats[p + "quarry"], stats[p + "seed"], dangerOf(NODES[stats[p + "area"]]));
     if (!f) return 0;
     function slot(n, key) { return n === 1 ? "combat_enemy_" + key + "_override" : "combat_enemy" + n + "_" + key + "_override"; }
@@ -518,6 +518,8 @@
         stats[slot(b, "hp")] = hp; stats[slot(b, "max_hp")] = f.hp; stats[slot(b, "ac")] = f.ac; stats[slot(b, "atk")] = f.atk;
       }
     } else {
+      // Minor Illusion drew one mate off before the fight (forts/bounty_hunt.txt bh_close): the last of them is not there.
+      if (lure && f.mates.length) f.mates = f.mates.slice(0, -1);
       stats.combat_lib_1 = f.lead; stats[slot(1, "name")] = String(stats[p + "who"]); stats[slot(1, "epithet")] = String(stats[p + "who"]);
       stats[slot(1, "hp")] = f.hp; stats[slot(1, "max_hp")] = f.hp; stats[slot(1, "ac")] = 999; stats[slot(1, "atk")] = 999;
       f.mates.forEach(function (t, i) {

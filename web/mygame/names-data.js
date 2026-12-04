@@ -88,10 +88,12 @@
       "Ingva", "Lasros", "Torbera", "Bardryn", "Finellin", "Kathra", "Liftrasa", "Tordelle", "Bellinn", "Gunnloda", "Karra", "Lyswin",
       "Torgga", "Dagnal", "Gurdis", "Katleen", "Mardred", "Tyssael", "Diesa", "Helja", "Ketris", "Redrielle", "Ungart",
       "Brenhild", "Orsva"],
-    surnames: { clan: ["Axebreaker", "Frostbeard", "Junipkil", "Oathseeker", "Stormhammer", "Balderk", "Frosthammer", "Kraghammer",
-      "Redjaw", "Stormreaver", "Gorunn", "Kragjaw", "Rockbreaker", "Strakeln", "Birchstone", "Gritsword", "Loderr", "Rockhammer",
-      "Torunn", "Brawnanvil", "Holderhek", "Lutgehr", "Rumnaheim", "Underbane", "Dankil", "Ironfist", "Silverbeard", "Undershield",
-      "Fireforge", "Ironjaw", "Mountainhall", "Stormbreaker", "Slatebrow", "Kilnhand", "Deepmantle"] },
+    surnames: {
+      clan: ["Axebreaker", "Frostbeard", "Junipkil", "Oathseeker", "Stormhammer", "Balderk", "Frosthammer", "Kraghammer",
+        "Redjaw", "Stormreaver", "Gorunn", "Kragjaw", "Rockbreaker", "Strakeln", "Birchstone", "Gritsword", "Loderr", "Rockhammer",
+        "Torunn", "Brawnanvil", "Holderhek", "Lutgehr", "Rumnaheim", "Underbane", "Dankil", "Ironfist", "Silverbeard", "Undershield",
+        "Fireforge", "Ironjaw", "Mountainhall", "Stormbreaker", "Slatebrow", "Kilnhand", "Deepmantle"]
+    },
     regions: { any: ["clan"] }
   };
 
@@ -104,10 +106,12 @@
     female: ["Adrie", "Birel", "Ielenia", "Meriele", "Shannairra", "Althaea", "Caelynn", "Jelenneth", "Shava", "Anastrianna",
       "Drusilia", "Kaylin", "Naivara", "Sharia", "Andraste", "Enna", "Quelenna", "Silaqui", "Antinua", "Esta", "Quillathe", "Soora",
       "Ava", "Faylen", "Leshanna", "Saria", "Thia", "Bethrynna", "Felosial", "Lia", "Sariel", "Valanthe", "Aveniel", "Thessara"],
-    surnames: { family: ["Ashgrove", "Gemblossom", "Moonbrook", "Oakstaff", "Starflower", "Gemflower", "Moonsnow", "Riverbreeze",
-      "Stillhawk", "Dawnhorn", "Goldbrook", "Moonwhisper", "Runemaster", "Sunweaver", "Diamonddew", "Goldpetal", "Nightbreeze",
-      "Silverfrond", "Windstar", "Echorn", "Greencloak", "Nightmeadow", "Silverhand", "Windwalker", "Eroth", "Irian", "Nightwing",
-      "Silverspear", "Yhendorn", "Everlove", "Melruth", "Oakenpetal", "Slenderbow", "Yrindae", "Aspenveil", "Alderwake"] },
+    surnames: {
+      family: ["Ashgrove", "Gemblossom", "Moonbrook", "Oakstaff", "Starflower", "Gemflower", "Moonsnow", "Riverbreeze",
+        "Stillhawk", "Dawnhorn", "Goldbrook", "Moonwhisper", "Runemaster", "Sunweaver", "Diamonddew", "Goldpetal", "Nightbreeze",
+        "Silverfrond", "Windstar", "Echorn", "Greencloak", "Nightmeadow", "Silverhand", "Windwalker", "Eroth", "Irian", "Nightwing",
+        "Silverspear", "Yhendorn", "Everlove", "Melruth", "Oakenpetal", "Slenderbow", "Yrindae", "Aspenveil", "Alderwake"]
+    },
     regions: { any: ["family"] }
   };
 
@@ -119,9 +123,11 @@
     female: ["Andry", "Anwyn", "Bree", "Breelle", "Bremia", "Callie", "Chenda", "Cora", "Diana", "Euphemia", "Faymia", "Jillian",
       "Jaysica", "Kella", "Lavinia", "Ledove", "Lidda", "Merla", "Nedda", "Paela", "Portia", "Seraphina", "Shaena", "Trym", "Vani",
       "Verna", "Mallow", "Clover"],
-    surnames: { family: ["Brushgather", "Goodbarrel", "Greenbottle", "Highhill", "Hilltopple", "Leagallow", "Tealeaf", "Thorngage",
-      "Tosscobble", "Underbough", "Feathershine", "Humblesun", "Hazelstream", "Ironflow", "Palebranch", "Raindraft", "Sunvale",
-      "Turnvale", "Earthflower", "Cinderspark", "Starthorn", "Bramblewell", "Ruskettle", "Oatbottle"] },
+    surnames: {
+      family: ["Brushgather", "Goodbarrel", "Greenbottle", "Highhill", "Hilltopple", "Leagallow", "Tealeaf", "Thorngage",
+        "Tosscobble", "Underbough", "Feathershine", "Humblesun", "Hazelstream", "Ironflow", "Palebranch", "Raindraft", "Sunvale",
+        "Turnvale", "Earthflower", "Cinderspark", "Starthorn", "Bramblewell", "Ruskettle", "Oatbottle"]
+    },
     regions: { any: ["family"] }
   };
 
@@ -148,14 +154,16 @@
       "Enna", "Erryn", "Faelael", "Farrah", "Gwyneth", "Gwendolyn", "Hanna", "Hesper", "Ilana", "Iole", "Jael", "Jane", "Kaela",
       "Katia", "Liana", "Lia", "Marissa", "Meredith", "Naivara", "Nuala", "Opal", "Orla", "Piper", "Penelope", "Quill", "Quinn",
       "Raina", "Roslyn", "Seria", "Shana", "Tarynn", "Tessa", "Vadania", "Varda", "Willow", "Mirelle"],
-    surnames: { family: ["Amastacia", "Ashmere", "Autumnwood", "Balder", "Beech", "Blackwood", "Brightwood", "Brook", "Carrow",
-      "Castellan", "Chase", "Clearwater", "Coldwater", "Cooper", "Copperleaf", "Correl", "Crest", "Crow", "Dale", "Darken", "Dawn",
-      "Dawnsinger", "Dew", "Dewdrop", "Drake", "Dusk", "Duskwalker", "Dwyer", "Everbloom", "Everhart", "Fairwind", "Falcon", "Fern",
-      "Finch", "Forest", "Fox", "Frost", "Galanodel", "Gale", "Goldleaf", "Green", "Greenwood", "Hale", "Hall", "Hart", "Hawk",
-      "Hawthorn", "Heath", "Heron", "Hill", "Holos", "Honey", "Horn", "Hunter", "Illian", "Jewell", "Keryndal", "Lake", "Leaf",
-      "Leagreen", "Lockwood", "Lyari", "Marsh", "Meadow", "Mill", "Moonbrook", "Moonleaf", "Moor", "Morely", "Morningstar", "Moss",
-      "Naylor", "Needle", "Oak", "Palmer", "Parker", "Quorindel", "Rain", "River", "Rose", "Silverstrand", "Starmere", "Sunbrook",
-      "Swift", "Vaelora", "Wrenlow"] },
+    surnames: {
+      family: ["Amastacia", "Ashmere", "Autumnwood", "Balder", "Beech", "Blackwood", "Brightwood", "Brook", "Carrow",
+        "Castellan", "Chase", "Clearwater", "Coldwater", "Cooper", "Copperleaf", "Correl", "Crest", "Crow", "Dale", "Darken", "Dawn",
+        "Dawnsinger", "Dew", "Dewdrop", "Drake", "Dusk", "Duskwalker", "Dwyer", "Everbloom", "Everhart", "Fairwind", "Falcon", "Fern",
+        "Finch", "Forest", "Fox", "Frost", "Galanodel", "Gale", "Goldleaf", "Green", "Greenwood", "Hale", "Hall", "Hart", "Hawk",
+        "Hawthorn", "Heath", "Heron", "Hill", "Holos", "Honey", "Horn", "Hunter", "Illian", "Jewell", "Keryndal", "Lake", "Leaf",
+        "Leagreen", "Lockwood", "Lyari", "Marsh", "Meadow", "Mill", "Moonbrook", "Moonleaf", "Moor", "Morely", "Morningstar", "Moss",
+        "Naylor", "Needle", "Oak", "Palmer", "Parker", "Quorindel", "Rain", "River", "Rose", "Silverstrand", "Starmere", "Sunbrook",
+        "Swift", "Vaelora", "Wrenlow"]
+    },
     regions: { any: ["family"] }
   };
 
@@ -167,8 +175,10 @@
     female: ["Akta", "Bryseis", "Criella", "Farideh", "Iridessa", "Kallista", "Orianna", "Rieta", "Anakis", "Lerissa", "Nymessa",
       "Phelaia", "Valerei", "Zari", "Bellona", "Calliope", "Damia", "Fira", "Giselle", "Hecate", "Isolde", "Kira", "Morana", "Ophelia",
       "Pandora", "Vespera", "Xenia", "Zephyra", "Ashara", "Corvina", "Ursa", "Yara", "Malvea", "Istraya"],
-    surnames: { virtue: ["Ashen", "Cinder", "Emberfall", "Grimwood", "Hollow", "Quietude", "Sorrow", "Umbral", "Obsidian", "Pallid",
-      "Mourn", "Zeal", "Forbearance", "Solace", "Temperance", "Vigil"] },
+    surnames: {
+      virtue: ["Ashen", "Cinder", "Emberfall", "Grimwood", "Hollow", "Quietude", "Sorrow", "Umbral", "Obsidian", "Pallid",
+        "Mourn", "Zeal", "Forbearance", "Solace", "Temperance", "Vigil"]
+    },
     regions: { any: ["virtue"] }
   };
 
@@ -247,12 +257,12 @@
   // ---- Who lives where: the mix of races a place has. Weights are shares of a hundred (they need not add up to 100). ----
   var RACE_WEIGHTS = {
     middle_ward: { human: 70, halfling: 8, dwarf: 8, half_elf: 5, elf: 3, half_orc: 3, tiefling: 3 },
-    quarter:     { human: 78, elf: 6, half_elf: 5, dwarf: 4, tiefling: 4, halfling: 2, half_orc: 1 },
-    docks:       { human: 62, half_orc: 10, dwarf: 8, halfling: 6, tiefling: 6, half_elf: 5, elf: 3 },
+    quarter: { human: 78, elf: 6, half_elf: 5, dwarf: 4, tiefling: 4, halfling: 2, half_orc: 1 },
+    docks: { human: 62, half_orc: 10, dwarf: 8, halfling: 6, tiefling: 6, half_elf: 5, elf: 3 },
     // The country around Timbermouth (2026-10-07): a farming village leans halfling, a forest village leans dwarf and half-elf, a road town is mostly human with dwarf craftsmen.
-    village:        { human: 60, halfling: 20, dwarf: 8, half_elf: 5, half_orc: 3, elf: 2, tiefling: 2 },
+    village: { human: 60, halfling: 20, dwarf: 8, half_elf: 5, half_orc: 3, elf: 2, tiefling: 2 },
     forest_village: { human: 58, dwarf: 14, half_elf: 10, elf: 6, halfling: 6, half_orc: 4, tiefling: 2 },
-    town:           { human: 68, dwarf: 12, halfling: 7, half_elf: 5, half_orc: 4, elf: 2, tiefling: 2 }
+    town: { human: 68, dwarf: 12, halfling: 7, half_elf: 5, half_orc: 4, elf: 2, tiefling: 2 }
   };
 
   // The race of one person, from a place and a seed. The same place and seed always give the same race.

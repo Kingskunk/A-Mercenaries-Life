@@ -6,6 +6,7 @@
  *   1. `/search` and `/bulk_sync` (per-thread vector/keyword memories)
  *   2. `/rp_generate` with `mode: "perchance"` (unrestricted Perchance AI via open tab)
  *      or `mode: "openrouter"` (direct OpenRouter models via `/get_free_models`)
+ *      or `mode: "aistudio"` (an open Google AI Studio window, driven by tools/aistudio_bridge.user.js)
  *   3. Appends player & AI turns as real `<p>` elements in `#text` via `window.printParagraph`
  *      so the built-in Kokoro/Edge TTS Reader automatically reads new turns aloud.
  */
@@ -53,7 +54,7 @@
     var saved = {};
     try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) { }
     return {
-      mode: saved.mode || "auto", // "auto" (Perchance if worker connected, else OpenRouter), "perchance", "openrouter"
+      mode: saved.mode || "auto", // "auto" (Perchance if worker connected, else OpenRouter), "perchance", "openrouter", "aistudio"
       model: saved.model || "baidu/ernie-5.5-flash-preview:free",
       // AUTO REPLY (2026-11-26): off, Send posts the player's turn without a reply (the last word before /end);
       // "Get reply" (or Send with an empty box) asks for one. Kept per browser, like the mode and model.
@@ -85,6 +86,7 @@
     pendingEscalate: false,
     ateMeal: false,
     hadDrink: false,
+    tab: null,             // the house bill (computeTab), for a talk scene with a menu
     lockedEvalResult: null,
     sessionNonce: "",      // suffix on sticky session_id when system prompt switches phase so cache re-pins cleanly
     openingText: "",
@@ -121,7 +123,9 @@
   function buildActiveSessionPayload(draftText) {
     if (!session.active || !session.originId) return null;
     var cleanTurns = session.turns.map(function (t) {
-      return { role: t.role, text: t.text };
+      var c = { role: t.role, text: t.text };
+      if (Array.isArray(t.sold) && t.sold.length) c.sold = t.sold.slice(0);
+      return c;
     });
     return {
       key: session.pageId,
@@ -409,13 +413,19 @@
     return false;
   }
 
+  /** Perchance and AI Studio pick their own model, so the OpenRouter model chip is hidden for them. */
+  function usesOwnModel(mode) {
+    return mode === "perchance" || mode === "aistudio";
+  }
+
   /**
    * Mirror Perchance's SCALING_SLICER / PF_HARD_MAX context ceilings (0.82 safety factor).
    */
   function getTokenBudget(mode, modelId) {
     var isRemote = mode === "openrouter";
     var isFree = isRemote && isFreeOpenRouterModel(modelId);
-    var ceiling = isRemote ? (isFree ? 28000 : 18300) : 8415;
+    // AI Studio's Gemini models take far more than this; 28000 keeps the pasted prompt a sane size.
+    var ceiling = mode === "aistudio" ? 28000 : isRemote ? (isFree ? 28000 : 18300) : 8415;
     return {
       ceiling: ceiling,
       hardMax: Math.floor(ceiling * 0.82)
@@ -496,6 +506,7 @@
         var talkEnd = "- SCENE END: You decide when this talk is over. End a reply with the tag [ACT_COMPLETE] once the talk reaches a natural close or the player takes their leave; never earlier. That tag ends the scene: the game then offers the player the way out and writes the parting itself, so that reply leaves her where she is, without seeing the player out, tidying up or leaving the room.";
         var scopeLines = scope ? ["- SCENE SCOPE: " + scope, talkEnd] : [talkEnd];
         var hosp = resolveHospitality(cfg, s);
+        scopeLines = scopeLines.concat(menuPromptLines(cfg, s));
         if (hosp) {
           if (hosp.meal && hosp.drink) {
             scopeLines.push("- HOSPITALITY TAGS: Food and drink are available in this scene. Only when the player actually eats food served here, append [ATE_MEAL] once at the end of that reply. Only when the player actually drinks what is poured here, append [HAD_DRINK] once at the end of that reply. Never emit a tag before they actually eat or drink, and emit each tag at most once per visit.");
@@ -534,6 +545,96 @@
     var drink = typeof h.drink === "function" ? !!h.drink(s) : !!h.drink;
     if (!meal && !drink) return null;
     return { meal: meal, drink: drink };
+  }
+
+  /*
+   * HOUSE MENU (2026-12-04). A talk scene with `menu` (rp-data.js: [{ id, name, type "food"|"drink", price, desc }]) sells
+   * from it. The system prompt lists the menu; each turn's context gives the player's tab and what they have left to spend;
+   * a reply that serves an item ends with [SOLD: <id>]. The bill is worked out from the turns themselves (each AI turn
+   * keeps the ids it sold), so a deleted or regenerated reply takes its sales with it. An item is billed only if it fits
+   * the purse; one that does not is refused, and the next turn tells the AI. rp_tab_cost, rp_tab_food and rp_tab_drink
+   * (the last of each, by id) and rp_tab_summary go to the game, and the scene's after label pays the bill
+   * (economy.txt rp_settle_tab; each id's effect is in economy.txt tavern_menu_item).
+   */
+  function resolveMenu(cfg, s) {
+    var m = cfg && cfg.menu;
+    if (typeof m === "function") m = m(s);
+    return Array.isArray(m) && m.length ? m : null;
+  }
+
+  function purseCopper(s) {
+    return (Number(s && s.gold) || 0) * 100 + (Number(s && s.silver) || 0) * 10 + (Number(s && s.copper) || 0);
+  }
+
+  function formatCopper(n) {
+    return n === 1 ? "1 copper bit" : n + " copper bits";
+  }
+
+  function menuKey(v) {
+    return String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  }
+
+  function menuItemFor(menu, ref) {
+    var key = menuKey(ref);
+    for (var i = 0; i < menu.length; i++) {
+      if (menu[i] && (menu[i].id === key || menuKey(menu[i].name) === key)) return menu[i];
+    }
+    return null;
+  }
+
+  function computeTab(menu, turns, purse) {
+    var tab = { cost: 0, food: "", drink: "", counts: {}, order: [], lastSold: [], lastRefused: [], summary: "" };
+    var list = Array.isArray(turns) ? turns : [];
+    var lastAi = -1;
+    list.forEach(function (t, i) { if (t && t.role === "ai") lastAi = i; });
+    list.forEach(function (t, i) {
+      if (!t || t.role !== "ai" || !Array.isArray(t.sold)) return;
+      t.sold.forEach(function (ref) {
+        var item = menuItemFor(menu, ref);
+        if (!item) return;
+        var price = Math.max(0, Number(item.price) || 0);
+        if (tab.cost + price > purse) {
+          if (i === lastAi) tab.lastRefused.push(item);
+          return;
+        }
+        tab.cost += price;
+        if (!tab.counts[item.id]) { tab.counts[item.id] = 0; tab.order.push(item); }
+        tab.counts[item.id] += 1;
+        if (item.type === "food") tab.food = item.id; else tab.drink = item.id;
+        if (i === lastAi) tab.lastSold.push(item);
+      });
+    });
+    tab.summary = tab.order.map(function (it) {
+      return it.name + (tab.counts[it.id] > 1 ? " \u00d7" + tab.counts[it.id] : "");
+    }).join(", ");
+    return tab;
+  }
+
+  // Works the tab out again from the turns and hands it to the game. Call after any change to the turns.
+  function syncTab(cfg) {
+    var s = statsNow();
+    var menu = resolveMenu(cfg, s);
+    if (!menu) { session.tab = null; return null; }
+    var tab = computeTab(menu, session.turns, purseCopper(s));
+    session.tab = tab;
+    s.rp_tab_cost = tab.cost;
+    s.rp_tab_food = tab.food || "none";
+    s.rp_tab_drink = tab.drink || "none";
+    s.rp_tab_summary = tab.summary;
+    return tab;
+  }
+
+  function menuPromptLines(cfg, s) {
+    var menu = resolveMenu(cfg, s);
+    if (!menu) return [];
+    var hosp = resolveHospitality(cfg, s);
+    var listed = menu.map(function (it) {
+      return it.name + " [id " + it.id + "] (" + it.type + ", " + formatCopper(Number(it.price) || 0) + "): " + it.desc;
+    }).join("; ");
+    return [
+      "- HOUSE MENU (prices in copper bits; 10 bits make a silver mark): " + listed + ". Nothing else is sold here, and nothing on it is given away" + (hosp && hosp.drink ? ", apart from the drink already poured for the player when the scene began, which is on the house" : "") + ".",
+      "- SALE TAG: Only when the player orders something on the menu and can pay for it (this turn's context says what they have left to spend), she takes the coin and serves it, and that reply ends with [SOLD: <id>] once for each item served (two mugs: [SOLD: ridge_ale] [SOLD: ridge_ale]). Never tag what the player did not order or she did not serve. If the player cannot pay, she does not serve it and says so."
+    ];
   }
 
   function resolveEscalation(cfg, s) {
@@ -956,6 +1057,19 @@
       out.push((cal && coin ? "CALENDAR & COIN" : cal ? "CALENDAR" : "COIN") + " (how people here count " + (cal && coin ? "time and money" : cal ? "time" : "money") + "):\n" +
         [cal ? getCalendarDetail(s) : "", coin ? COIN_LINE : ""].filter(Boolean).join("\n"));
     }
+    var menu = resolveMenu(cfg, s);
+    if (menu) {
+      var tab = computeTab(menu, session.turns, purseCopper(s));
+      var left = purseCopper(s) - tab.cost;
+      var tabLines = [
+        tab.order.length ? "Bought this visit: " + tab.summary + " (" + formatCopper(tab.cost) + " in all)." : "Nothing bought from the menu yet this visit.",
+        left > 0 ? "The player has " + formatCopper(left) + " left to spend." : "The player has no coin left to spend, so nothing more can be sold to them."
+      ];
+      if (tab.lastRefused.length) {
+        tabLines.push("In her last reply the player could not pay for " + tab.lastRefused.map(function (it) { return it.name; }).join(" and ") + ", so it was not sold: she has not served it, and takes it back or asks for the coin.");
+      }
+      out.push("THE PLAYER'S PURSE AND TAB:\n" + tabLines.map(function (l) { return "- " + l; }).join("\n"));
+    }
     var namedSched = buildNamedWeekdaySchedule(cfg, s, focusParts);
     if (namedSched) {
       out.push("HER USUAL ROUTINE ON THE DAY MENTIONED:\n" + namedSched);
@@ -1168,13 +1282,24 @@
     var escalateIntimate = escRe.test(s);
     var ateMeal = ateRe.test(s);
     var hadDrink = drinkRe.test(s);
+    var sold = [];
+    var soldRe = /\\?\[{1,2}\s*SOLD\s*[:=\-]\s*([^\[\]]+?)\s*\\?\]{1,2}/gi;
+    var sm;
+    while ((sm = soldRe.exec(s))) {
+      var ref = sm[1].replace(/[*`]/g, "").trim();
+      var times = 1;
+      var mult = ref.match(/^(.*?)\s*(?:x|\u00d7)\s*(\d+)$/i);
+      if (mult) { ref = mult[1].trim(); times = Math.min(5, Math.max(1, Number(mult[2]) || 1)); }
+      for (var n = 0; n < times; n++) sold.push(ref);
+    }
     var cleaned = s
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*ACT[\s_\\-]+COMPLETE[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[!\s]*/gi, "\n")
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*ESCALATE[\s_\\-]+INTIMATE[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[!\s]*/gi, "\n")
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*ATE[\s_\\-]+MEAL[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[!\s]*/gi, "\n")
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*HAD[\s_\\-]+DRINK[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[!\s]*/gi, "\n")
+      .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*SOLD\s*[:=\-][^\[\]]*\\?\]{1,2}(?:\*{1,2}|`)?/gi, "\n")
       .trim();
-    return { text: cleaned, actComplete: actComplete, escalateIntimate: escalateIntimate, ateMeal: ateMeal, hadDrink: hadDrink };
+    return { text: cleaned, actComplete: actComplete, escalateIntimate: escalateIntimate, ateMeal: ateMeal, hadDrink: hadDrink, sold: sold };
   }
 
   function shortenChipLabel(promptText) {
@@ -1369,10 +1494,15 @@
     return Math.max(0, Number(s && s.page_id) || 0);
   }
 
-  // Memories are always written through OpenRouter, never Perchance (its context is too short and its summaries too loose),
-  // by the OpenRouter model picked in the console's model list, even while the scene itself runs on Perchance.
+  // Memories are written through OpenRouter, never Perchance (its context is too short and its summaries too loose), by the
+  // OpenRouter model picked in the console's model list. With AI Studio selected (2026-12-04) they go to the AI Studio window
+  // instead; the server falls back to OpenRouter if that window is closed or fails.
   function memoryModel() {
     return settings.model;
+  }
+
+  function memoryMode() {
+    return settings.mode === "aistudio" ? "aistudio" : "openrouter";
   }
 
   // What the knowledge lookup reads: the player's latest words, then the turns before them, newest first (the opening prose last).
@@ -1544,7 +1674,7 @@
         character: meta.character,
         class_name: meta.class_name,
         device: meta.device,
-        mode: "openrouter",
+        mode: memoryMode(),
         model: memoryModel(),
         timeout: 120
       })
@@ -1563,6 +1693,7 @@
     session.pendingEscalate = false;
     session.ateMeal = false;
     session.hadDrink = false;
+    session.tab = null;
     session.lockedEvalResult = null;
     session.sessionNonce = "";
     session.openingText = "";
@@ -1630,6 +1761,9 @@
   RP.buildEvaluationSystemPrompt = buildEvaluationSystemPrompt;
   RP.resolveSceneProfile = resolveSceneProfile;
   RP.parseSceneReadyResponse = parseSceneReadyResponse;
+  RP.resolveMenu = resolveMenu;
+  RP.computeTab = computeTab;
+  RP.purseCopper = purseCopper;
 
   if (typeof document === "undefined") return; // node tests stop here
 
@@ -1725,6 +1859,15 @@
       .then(function (st) {
         if (!st) throw new Error("Unreachable");
         session.workerConnected = !!st.worker_connected;
+        if (settings.mode === "aistudio") {
+          return fetch(baseUrl + "/aistudio_bridge/status", { headers: { "ngrok-skip-browser-warning": "true" } })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (as) {
+              var up = !!(as && as.worker_connected);
+              dot.className = up ? "rp-dot ok" : "rp-dot warn";
+              badgeText.textContent = up ? "AI Studio Ready" : "AI Studio window closed";
+            });
+        }
         if (session.workerConnected) {
           dot.className = "rp-dot ok";
           badgeText.textContent = "Perchance AI Ready";
@@ -1798,6 +1941,7 @@
     session.pendingEscalate = false;
     session.ateMeal = false;
     session.hadDrink = false;
+    session.tab = null;
     session.lockedEvalResult = null;
     session.sessionNonce = "";
     session.turns = [];
@@ -1847,8 +1991,9 @@
       '<option value="auto"' + (settings.mode === "auto" ? " selected" : "") + '>Auto (Perchance \u2192 OpenRouter)</option>' +
       '<option value="perchance"' + (settings.mode === "perchance" ? " selected" : "") + '>Perchance AI (Unrestricted)</option>' +
       '<option value="openrouter"' + (settings.mode === "openrouter" ? " selected" : "") + '>OpenRouter Free Models</option>' +
+      '<option value="aistudio"' + (settings.mode === "aistudio" ? " selected" : "") + '>Google AI Studio (browser)</option>' +
       '</select>' +
-      '<button type="button" class="rp-model-chip" data-act="models" title="Choose the OpenRouter model"' + (settings.mode === "perchance" ? ' style="display:none"' : '') + '>' + esc(settings.model.split("/").pop()) + '</button>' +
+      '<button type="button" class="rp-model-chip" data-act="models" title="Choose the OpenRouter model"' + (usesOwnModel(settings.mode) ? ' style="display:none"' : '') + '>' + esc(settings.model.split("/").pop()) + '</button>' +
       '<select class="rp-select rp-model-select" title="OpenRouter Model" style="display:none">' +
       '<option value="' + esc(settings.model) + '">' + esc(settings.model.split("/").pop()) + '</option>' +
       '</select>' +
@@ -2221,6 +2366,10 @@
       if (statusEl) statusEl.textContent = msg;
     }
 
+    function engineName(m) {
+      return m === "perchance" ? "Perchance AI" : m === "aistudio" ? "AI Studio" : "OpenRouter";
+    }
+
     function resolveActiveMode() {
       if (settings.mode === "auto") {
         return session.workerConnected ? "perchance" : "openrouter";
@@ -2475,7 +2624,7 @@
       updateButtons();
 
       var chosenMode = resolveActiveMode();
-      var waitMsg = "Reviewing encounter (" + (chosenMode === "perchance" ? "Perchance AI" : "OpenRouter") + ")...";
+      var waitMsg = "Reviewing encounter (" + engineName(chosenMode) + ")...";
       setStatus(waitMsg);
       if (typingTextEl) typingTextEl.textContent = waitMsg;
 
@@ -2665,7 +2814,7 @@
           character: meta.character,
           class_name: meta.class_name,
           device: meta.device,
-          mode: "openrouter",
+          mode: memoryMode(),
           model: chosenModel,
           timeout: 120
         })
@@ -2838,7 +2987,10 @@
           insertPhaseDivider(escInfoRestore.spec.dividerText || "Moving to the bed");
         }
         var turnObj = createTurnBlock(t.role, t.text, box);
-        if (turnObj) session.turns.push(turnObj);
+        if (turnObj) {
+          if (Array.isArray(t.sold)) turnObj.sold = t.sold.slice(0);
+          session.turns.push(turnObj);
+        }
       });
       if (escIdxRestore === restored.turns.length && escInfoRestore) {
         insertPhaseDivider(escInfoRestore.spec.dividerText || "Moving to the bed");
@@ -2866,6 +3018,7 @@
     }
     statsNow().rp_ate_meal = !!session.ateMeal;
     statsNow().rp_had_drink = !!session.hadDrink;
+    syncTab(baseCfg);
     if (restored && restored.sessionNonce) {
       session.sessionNonce = restored.sessionNonce;
     }
@@ -3205,7 +3358,7 @@
       }
 
       var chosenMode = resolveActiveMode();
-      var waitMsg = chosenMode === "perchance" ? "Generating via Perchance AI..." : "Generating via OpenRouter...";
+      var waitMsg = "Generating via " + engineName(chosenMode) + "...";
       setStatus(waitMsg);
       if (typingTextEl) typingTextEl.textContent = waitMsg;
 
@@ -3231,7 +3384,11 @@
           var readyInfo = parseSceneReadyResponse(res.text);
           var aiTextClean = readyInfo.text || res.text;
           var aiTurn = createTurnBlock("ai", aiTextClean, box);
-          if (aiTurn) session.turns.push(aiTurn);
+          if (aiTurn) {
+            if (readyInfo.sold && readyInfo.sold.length) aiTurn.sold = readyInfo.sold;
+            session.turns.push(aiTurn);
+          }
+          var tabNow = syncTab(baseCfg);
           if (readyInfo.actComplete) {
             session.sceneReady = true;
             session.naturalComplete = true;
@@ -3252,9 +3409,14 @@
             statsNow().rp_had_drink = true;
             hospNotes.push("Drink shared");
           }
+          if (tabNow) {
+            tabNow.lastSold.forEach(function (it) { hospNotes.push(it.name + " " + formatCopper(Number(it.price) || 0)); });
+            tabNow.lastRefused.forEach(function (it) { hospNotes.push("can't afford " + it.name + " (" + formatCopper(Number(it.price) || 0) + "), not sold"); });
+            if (tabNow.lastSold.length) hospNotes.push("bill " + formatCopper(tabNow.cost));
+          }
           var hospSuffix = hospNotes.length ? (" \u00b7 " + hospNotes.join(" & ")) : "";
           saveActiveSession(inputEl.value);
-          var engineTag = res.mode === "perchance" ? "Perchance AI" : settings.model.split("/").pop();
+          var engineTag = usesOwnModel(res.mode) ? engineName(res.mode) : settings.model.split("/").pop();
           if (escCheck && escCheck.allowed) {
             setStatus("Ready to move further (" + engineTag + ")" + hospSuffix + " — confirm below to switch to the intimate scene, or keep talking.");
           } else if (readyInfo.actComplete) {
@@ -3292,7 +3454,7 @@
       updateButtons();
 
       var chosenMode = resolveActiveMode();
-      var waitMsg = chosenMode === "perchance" ? "Advising choices via Perchance AI..." : "Advising choices via OpenRouter...";
+      var waitMsg = "Advising choices via " + engineName(chosenMode) + "...";
       setStatus(waitMsg);
       if (typingTextEl) typingTextEl.textContent = waitMsg;
 
@@ -3325,7 +3487,7 @@
             else session.advisedBeats = choices;
             renderChips();
             saveActiveSession(inputEl.value);
-            var engineLabel = res.mode === "perchance" ? "Perchance AI" : settings.model.split("/").pop();
+            var engineLabel = usesOwnModel(res.mode) ? engineName(res.mode) : settings.model.split("/").pop();
             setStatus("Advised " + choices.length + " drafts (" + engineLabel + "). Click one to fill the text box, or press \u21A9 Default.");
           } else {
             setStatus("Could not parse advised choices — keeping static fallback.");
@@ -3345,9 +3507,10 @@
 
     modeSel.addEventListener("change", function () {
       settings.mode = modeSel.value;
-      if (modelChip) modelChip.style.display = settings.mode === "perchance" ? "none" : "";
-      if (settings.mode === "perchance" && modelDrawer) modelDrawer.hidden = true;
+      if (modelChip) modelChip.style.display = usesOwnModel(settings.mode) ? "none" : "";
+      if (usesOwnModel(settings.mode) && modelDrawer) modelDrawer.hidden = true;
       saveSettings();
+      checkServerAndModels(box);
     });
 
     modelSel.addEventListener("change", function () {
@@ -3603,7 +3766,7 @@
             thread_id: rdThreadId,
             id: rdId,
             model: memoryModel(),
-            mode: "openrouter",
+            mode: memoryMode(),
             preview: true,
             timeout: 120
           })
@@ -3681,6 +3844,7 @@
         var idx = session.turns.indexOf(turn);
         if (idx !== -1) session.turns.splice(idx, 1);
         if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+        syncTab(baseCfg);
         saveActiveSession(inputEl.value);
         updateButtons();
         setStatus("Message deleted.");
@@ -3695,6 +3859,7 @@
         }
         session.sceneReady = false;
         session.naturalComplete = false; setSettled(false);
+        syncTab(baseCfg);
         saveActiveSession(inputEl.value);
         var promptTurn = session.turns.length ? session.turns[session.turns.length - 1] : null;
         var promptText = (promptTurn && promptTurn.role === "user") ? promptTurn.text : "Continue the moment naturally.";

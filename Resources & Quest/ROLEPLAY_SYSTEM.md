@@ -35,6 +35,7 @@ How an AI roleplay session works in this game, and the rules for adding or chang
 - **Talk ↔ Intimate bridge (`escalate` & `pillowTalk`):**
   - A `talk` scene may declare `escalate: { target, allowed(s), buttonLabel, promptTitle, confirmLabel, dividerText, nextBtnLabel, transitionNote, subplace, reasonNotNow(s) }`. When `allowed(s)` is true, the narrator may emit `[ESCALATE_INTIMATE]` (showing a 1-click inline confirmation bar) and the player also gets a subtle console button and `/intimate` command. Confirming switches the live console to `target` in the same transcript, sets `rp_escalated = true`, keeps clothing until undressed in prose, starts a fresh cache `session_id`, and grades only the intimate portion (`escalatedAtTurn` onward). On exit, the scene's `*_after` label checks `*if (rp_escalated)`, stamps the same cooldown/time as a direct tryst, and jumps into `*_tryst_after` so there is no double-dipping.
   - An `intimate` scene may declare `pillowTalk: { target, buttonLabel, dividerText, settingNote }`. On the post-scene evaluation card, clicking `Accept Grade & Pillow Talk` locks `rp_encounter_rating` permanently (no re-grading), switches the live console to an afterglow `talk` session, and preserves the locked rating on exit (and across Stats round-trips).
+- **House menu (2026-12-04):** a talk scene with `menu` lists it in the system prompt, and each turn's context gives the player's tab and what they have left to spend. A reply that serves an item ends with `[SOLD: <id>]`; rp.js takes the tag out and works the bill out from the turns (each AI turn keeps what it sold, so deleting or regenerating a reply takes its sales with it). A sale the purse cannot cover is not billed, the status line says so, and the next turn tells the AI. The bill goes to the game as `rp_tab_cost`, `rp_tab_food` and `rp_tab_drink` (the last of each, by id) and `rp_tab_summary`. Reset them on the roleplay page, and on the page after it call `*gosub_scene economy rp_settle_tab`: it checks the purse again, takes the coin, applies each item's effect by id (`economy tavern_menu_item`, which must match the place's own menu) and prints the receipt. Ilyra (`ilyra_fen_talk`, `old_debt.txt rv_od_rp_talk`) is the first; the drink she pours at the start stays free.
 - The game variables are `rp_active_scene`, `rp_encounter_rating`, `rp_escalated` and `rp_world_id`, in `startup_parts/41_gear_shop_and_companion_state.txt`. `rp_world_id` is set once per playthrough and keeps each save's memories apart.
 
 ## 2. Characters and scenes (rp-data.js)
@@ -58,6 +59,7 @@ A **character** (`RP_CHARACTERS`) is who the companion is in every scene. A **sc
 | `title`, `subtitle`, `setting` | Console header, and the room right now |
 | `scenePersona`, `sceneKnowledge` | Lines for this scene only, added after the character's (for example, which supper talks she has already told) |
 | `sceneScope` | Talk scenes: where the scene happens and how the game closes it, sent as `SCENE SCOPE` |
+| `menu` | Talk scenes at an inn: `[{ id, name, type: "food"\|"drink", price, desc }]`, what she can sell (rp.js `HOUSE MENU`; see section 1) |
 | `undressed` | Overrides the kind's default for what the player wears in the prompt |
 | `starters`, `beats` | One-tap opening actions, and the moments the scene can move through |
 | `reciprocity`, `formatBoon`, `supportsEvaluation` | Grading, for graded kinds only |
@@ -149,7 +151,9 @@ knowledge: {
 | `/append_memory`, `/get_npc_memories`, `/delete_npc_memory` | Save, load and delete memories |
 | `/sync_knowledge`, `/search_knowledge` | The knowledge room `thread_cs_knowledge`, with its version in `data/cs_knowledge_version.txt`. The old lore room (`cs_lore`) is no longer used. |
 | `/get_free_models`, `/perchance_bridge/status` | The console's model list and Perchance status |
+| `/aistudio_bridge/poll`, `/result`, `/status` | The Google AI Studio bridge (below) |
 
+- **AI Studio bridge (2026-12-04):** the console's "Google AI Studio (browser)" mode sends `/rp_generate` and memory jobs with `mode: "aistudio"`. The Tampermonkey script `tools/aistudio_bridge.user.js` runs in one saved chat only, chosen by clicking its badge in that chat (other AI Studio tabs and new chats never take jobs). It takes each job, deletes the chat's old turns, pastes the job, clicks Run and posts the reply back, so one chat is reused and history does not pile up. Its own queue (3 waiting), 240 s for a turn, 200 s for a memory. A memory gets the whole transcript (up to 120,000 characters, no part-by-part notes) and falls back to OpenRouter if the tab is closed or fails. The tab must be on the Google account with the model's plan (`/u/1/`). A hidden page stalls AI Studio, so: keep the bridge chat in its own Chrome window (not minimized; a tab behind the game is always hidden), start Chrome with `--disable-backgrounding-occluded-windows` on the shortcut actually used (the taskbar one; check `chrome://version`), and set the policy `IntensiveWakeUpThrottlingEnabled` to 0 (`HKLM\SOFTWARE\Policies\Google\Chrome`, admin; check `chrome://policy`). The page selectors in the script date from 2026-12-04; when Google changes the page, fix its `SEL` block.
 - **Perchance bridge limits:** at most 3 jobs queued (beyond that it returns 429 `PERCHANCE_BUSY`), one job at a time with a 2 second gap, and a job left waiting 120 seconds expires. Perchance is never used to write memories.
 - **Provider routing** (server.py `CHEAPEST INPUT, THEN OUTPUT, THEN CACHE`, 2026-11-27), for paid models only:
   - Every turn, roleplay and memory calls alike, sends the model's providers ranked by input price, then output price, then cache-read price, with any provider down over the last 30 minutes last. Fallbacks are on, so a provider that fails passes the turn to the next one.
@@ -162,14 +166,15 @@ knowledge: {
 ## 8. Checks
 
 1. **Offline first, always:** `node tools/rp_prompt_preview.js <scene id> --script <play script>`, with `--say "<line>"` to see the knowledge pulled, `--kind`, `--memory`, `--hits`, `--advisor` or `--eval` as needed. Read the system message and the turn's context as the AI will. Look for "undefined", empty sections, "you" for the player, and knowledge that doesn't match the ending.
-2. **Knowledge:**
+2. **House menu:** `node tools/rp_tab_check.js` checks the sale tags, the bill, refusals and the menu lines of the prompt offline. The paying step has play scripts (`redvein_ilyra_talk_tab_paid`, `redvein_ilyra_talk_tab_unpaid`).
+3. **Knowledge:**
    - `node tools/rp_knowledge_check.js` checks every pool and character.
    - `node tools/rp_knowledge_check.js <character> [--set flag=value] [--say "<line>"]` lists what that character can reach and what a line would send.
    - `node tools/rp_knowledge_search.js "<line>" --scene <id>` tests search by meaning. It runs locally and calls no model, but run one query at a time.
    - Test that a character receives the right knowledge offline only. Whether a model then uses it is the model's business, not something to test live.
-3. **Live memory:** `node tools/rp_memory_test.js tools/rp_memory_samples/<character>.json --model <OpenRouter id>`. **Run one live test, read it, then decide whether to run another.** Several runs back to back get a free model rate-limited and banned. `lina_verner_long_talk.json` is a long talk full of small topics followed by a visit that settles two of its threads. Add `--chunk-over 4000` to send it through the long-scene path.
-4. The scene file has the usual checks (`lint_all`, `quicktest_parallel --changed`, `play_all`), plus a play script for each roleplay entry point and its written twin.
-5. Say plainly which live checks were not run (caching, stickiness, the in-browser knowledge sync, a full session). They are the designer's to do in the browser.
+4. **Live memory:** `node tools/rp_memory_test.js tools/rp_memory_samples/<character>.json --model <OpenRouter id>`. **Run one live test, read it, then decide whether to run another.** Several runs back to back get a free model rate-limited and banned. `lina_verner_long_talk.json` is a long talk full of small topics followed by a visit that settles two of its threads. Add `--chunk-over 4000` to send it through the long-scene path.
+5. The scene file has the usual checks (`lint_all`, `quicktest_parallel --changed`, `play_all`), plus a play script for each roleplay entry point and its written twin.
+6. Say plainly which live checks were not run (caching, stickiness, the in-browser knowledge sync, a full session). They are the designer's to do in the browser.
 
 ## 9. Adding a roleplay companion or scene
 

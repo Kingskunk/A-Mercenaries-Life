@@ -37,11 +37,32 @@
 *gosub bh_clock
 *gosub bh_lines
 *temp bh_coin_total (((gold * 100) + (silver * 10)) + copper)
+*comment Charm Person on one witness (second spell batch): the witness makes a Wisdom save, seeded by the quarry and the day (asking is once a day), so a refresh rolls the same. Charmed, they tell what
+*comment they know (a lead, no skill roll); saved, they shrug the player off, as a failed asking does.
+*gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
+*temp bh_cp_can dg_ss_can
+*temp bh_cp_tag dg_ss_tag
 [b]◈ ${bh_seen_name}[/b]
 *line_break
 ${bh_intro}
 
 *choice
+  *if (bh_cp_can)
+    # Cast Charm Person on someone who looks as if they know more than they say. [${bh_cp_tag}]
+      *gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
+      *gosub_scene dungeon dg_spell_cast "charm_person"
+      *script stats.bh_cp_save = 1 + (Number(stats.bh_seed) * 31 + Number(stats.campaign_day) * 7 + 17) % 20;
+      *if (bh_cp_save < spell_save_dc)
+        [b][🎲 Charm Person: Wisdom Save vs. DC ${spell_save_dc} | Rolled ${bh_cp_save} (Failed)][/b]
+        *line_break
+        You pick out someone who went quiet when the name came up, and work the charm into your greeting. By the second sentence they are leaning in as if you were an old friend, and they tell you all they have heard.
+
+        *goto bh_ask_found
+      [b][🎲 Charm Person: Wisdom Save vs. DC ${spell_save_dc} | Rolled ${bh_cp_save} (Saved)][/b]
+      *line_break
+      You pick out someone who went quiet when the name came up, and work the charm into your greeting. It slides off them. They give you a hard look and walk away, and after that nobody else is in a hurry to talk to you.
+
+      *goto bh_ask_failed
   # Ask carefully, and listen for what people leave out.@{show_stat_hints  [Investigation DC 12]|}
     *gosub_scene dice_engine roll_skill_check 12 "investigation" "" "" "" "" ""
     *if (check_success)
@@ -187,6 +208,11 @@ ${bh_trail_line}
 *gosub bh_lines
 *script var O = window.Overworld, n = O.nodes[stats.ow_pos], f = O.bountyFight(String(stats.bh_quarry), stats.bh_seed, O.dangerOf(String(stats.ow_pos))), t = { short: stats.bh_short }, sd = Number(stats.bh_seed) + Number(stats.campaign_day) * 7; stats.bh_mates = f && !f.beast ? f.mates.length : 0; stats.bh_close_line = O.bountyLine(stats.bh_beast ? "closeBeast" : "closeOutlaw_" + (n ? n.kind : "hills"), sd, 131, t); stats.bh_mates_line = stats.bh_mates ? O.bountyLine(stats.bh_mates > 1 ? "closeMates2" : "closeMates1", sd, 133, t) : ""; stats.bh_here_slug = String(n ? n.name : "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
 *set bh_bait false
+*set bh_lure false
+*comment Minor Illusion (second spell batch): a beast is baited by the sound of a hurt animal, with no Survival roll; an outlaw's camp loses one mate to a noise in the brush.
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*temp bh_mi_can dg_ss_can
+*temp bh_mi_tag dg_ss_tag
 [b]◈ ${bh_here_name}[/b]
 *line_break
 ${bh_close_line}
@@ -212,6 +238,13 @@ ${bh_close_line}
 
       *set combat_enemy_advantage true
       *goto bh_fight
+    *if (bh_mi_can)
+      # Minor Illusion: make the crying of a hurt animal out in the open, and wait. [${bh_mi_tag}]
+        *gosub_scene dungeon dg_spell_cast "minor_illusion"
+        You find a place downwind with a clear view and set the sound out in the open ground ahead: the thin, broken crying of a hurt animal, rising and falling. It goes on for a long while before ${bh_short} comes to it, slow at first and then fast, and it is looking for an easy meal when you step out.
+
+        *set bh_bait true
+        *goto bh_fight
   *if (not(bh_beast))
     # Creep up on the camp unseen.@{show_stat_hints  [Stealth DC 13]|}
       *goto bh_sneak
@@ -231,6 +264,13 @@ ${bh_close_line}
 
       *set combat_enemy_advantage true
       *goto bh_fight
+    *if ((bh_mi_can) and (bh_mates > 0))
+      # Minor Illusion: draw one of them off with a noise in the brush. [${bh_mi_tag}]
+        *gosub_scene dungeon dg_spell_cast "minor_illusion"
+        From cover you set a sound off in the brush well away from the camp: something heavy moving, then a snapped branch. One of them gets up, takes a weapon and goes off to look. You give them time to get well clear before you go in.
+
+        *set bh_lure true
+        *goto bh_fight
     # Call on ${bh_short} to give up.@{show_stat_hints  [Intimidation DC 15]|}
       *gosub_scene dice_engine roll_skill_check 15 "intimidation" "" "" "" "" ""
       *if (check_success)
@@ -266,8 +306,9 @@ ${bh_say}
 
 *comment ── the fight: bountyArm fills the library slots, then the outcome ──
 *label bh_fight
-*script stats.bh_count = window.Overworld.bountyArm(stats, String(stats.bh_slot), !!stats.bh_bait);
+*script stats.bh_count = window.Overworld.bountyArm(stats, String(stats.bh_slot), !!stats.bh_bait, !!stats.bh_lure);
 *set bh_bait false
+*set bh_lure false
 *set combat_is_nonlethal false
 *set combat_no_morale true
 *set combat_open_sky true
@@ -482,9 +523,23 @@ The purse is there, as promised. The notice for ${bh_short} fades from your disc
   A shape comes to the edge of the camp and stops there: the one who ran when ${bh_short} gave up, back for their friend.
 
   "I'll take my mate," they say, "and you can go back to sleep."
+*comment Minor Illusion (second spell batch): a sound, since the cantrip's image can only be an object: a crossbow spanned in the dark behind them and a second voice. They count again and go.
+*comment No roll: they leave without stopping to look closer.
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*temp bh_mi_can dg_ss_can
+*temp bh_mi_tag dg_ss_tag
 *choice
   # Fight for your prisoner.
     *goto bh_night_mates_fight
+  *if (bh_mi_can)
+    # Minor Illusion: put a second voice and a crossbow in the dark behind them. [${bh_mi_tag}]
+      *gosub_scene dungeon dg_spell_cast "minor_illusion"
+      You turn your hand a little at your side. Out in the dark behind them comes the creak and click of a crossbow being spanned, and then a low voice, close: "Say when."
+
+      @{(bh_count > 1) They look at it, and at each other, and back away into the dark the way they came.|They look at it for a long moment, then back away into the dark the way they came.} ${bh_short} watches them go and spits into the dark after them.
+
+      *page_break Settle down for the night…
+      *goto_scene overworld/overworld ow_camp
   # Let them take ${bh_short}.
     *goto bh_night_mates_give
 

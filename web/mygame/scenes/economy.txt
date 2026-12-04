@@ -167,41 +167,122 @@
 *if (not(tavern_purchase_locked)) or (not(locked_tavern_purchase_page_id = page_id))
   *set currency_add_amount 0 - tavern_item_cost_copper
   *gosub currency_add
-  *if (tavern_item_hp_heal > 0)
-    *set hp_current + tavern_item_hp_heal
-    *if (hp_current > hp_max)
-      *set hp_current hp_max
-  *if (tavern_item_temp_hp > 0)
-    *if (tavern_item_temp_hp > temp_hp)
-      *set temp_hp tavern_item_temp_hp
-  *if (tavern_item_type = "food")
-    *set minutes_since_meal 0
-    *set neglect_damage_hunger 0
-    *set hunger_stage "Fed"
-    *comment Reconcile hp_debt_applied against the just-lowered debt immediately, matching
-    *comment resolve_sleep's own clear-then-recalc pattern (calendar.txt) -- otherwise hp_debt_applied
-    *comment stays stale until whatever page happens to call recalc_hp_from_neglect next, showing an
-    *comment unexplained "free" HP jump there instead. Already inside this label's own tavern_purchase_locked
-    *comment guard, so this only ever runs once per page regardless.
-    *gosub_scene calendar recalc_hp_from_neglect
-  *if (tavern_item_buff_bonus > 0)
-    *if (tavern_item_type = "food")
-      *set food_buff_active true
-      *set food_buff_name tavern_item_buff_name
-      *set food_buff_desc tavern_item_buff_desc
-      *set food_buff_stat tavern_item_buff_stat
-      *set food_buff_bonus tavern_item_buff_bonus
-      *set food_buff_minutes_left tavern_item_buff_minutes
-    *if (tavern_item_type = "drink")
-      *set drink_buff_active true
-      *set drink_buff_name tavern_item_buff_name
-      *set drink_buff_desc tavern_item_buff_desc
-      *set drink_buff_stat tavern_item_buff_stat
-      *set drink_buff_bonus tavern_item_buff_bonus
-      *set drink_buff_minutes_left tavern_item_buff_minutes
+  *gosub apply_tavern_item_effects
   *set tavern_purchase_locked true
   *set locked_tavern_purchase_page_id page_id
 *gosub_scene character_buffs recalculate_buff_stats
+*return
+
+*comment The effects of one tavern item (the tavern_item_* inputs above), with no charge and no page lock: buy_tavern_item
+*comment calls it inside its lock, and rp_settle_tab calls it for each item of a roleplay bill.
+*label apply_tavern_item_effects
+*if (tavern_item_hp_heal > 0)
+  *set hp_current + tavern_item_hp_heal
+  *if (hp_current > hp_max)
+    *set hp_current hp_max
+*if (tavern_item_temp_hp > 0)
+  *if (tavern_item_temp_hp > temp_hp)
+    *set temp_hp tavern_item_temp_hp
+*if (tavern_item_type = "food")
+  *set minutes_since_meal 0
+  *set neglect_damage_hunger 0
+  *set hunger_stage "Fed"
+  *comment Reconcile hp_debt_applied against the just-lowered debt immediately, matching
+  *comment resolve_sleep's own clear-then-recalc pattern (calendar.txt) -- otherwise hp_debt_applied
+  *comment stays stale until whatever page happens to call recalc_hp_from_neglect next, showing an
+  *comment unexplained "free" HP jump there instead. buy_tavern_item calls this inside its tavern_purchase_locked
+  *comment guard, and rp_settle_tab once per item of a bill, so it never runs twice for one purchase.
+  *gosub_scene calendar recalc_hp_from_neglect
+*if (tavern_item_buff_bonus > 0)
+  *if (tavern_item_type = "food")
+    *set food_buff_active true
+    *set food_buff_name tavern_item_buff_name
+    *set food_buff_desc tavern_item_buff_desc
+    *set food_buff_stat tavern_item_buff_stat
+    *set food_buff_bonus tavern_item_buff_bonus
+    *set food_buff_minutes_left tavern_item_buff_minutes
+  *if (tavern_item_type = "drink")
+    *set drink_buff_active true
+    *set drink_buff_name tavern_item_buff_name
+    *set drink_buff_desc tavern_item_buff_desc
+    *set drink_buff_stat tavern_item_buff_stat
+    *set drink_buff_bonus tavern_item_buff_bonus
+    *set drink_buff_minutes_left tavern_item_buff_minutes
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment TAVERN MENU ITEMS BY ID (2026-12-04)
+*comment Input: tavern_menu_id. Output: the tavern_item_* inputs for that item; an unknown id gives an item with no effect.
+*comment The ids are the ones in rp-data.js scene `menu` lists (rp.js HOUSE MENU). Keep each price and effect the same as the
+*comment place's own menu (Ridge Stew and Ridge Ale: red_lantern.txt rv_lantern_menu).
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label tavern_menu_item
+*set tavern_item_hp_heal 0
+*set tavern_item_temp_hp 0
+*set tavern_item_buff_minutes 240
+*if (tavern_menu_id = "ridge_stew")
+  *set tavern_item_cost_copper 2
+  *set tavern_item_temp_hp 2
+  *set tavern_item_type "food"
+  *set tavern_item_buff_name "Ridge Stew"
+  *set tavern_item_buff_desc "+1 CON"
+  *set tavern_item_buff_stat "con"
+  *set tavern_item_buff_bonus 1
+  *return
+*if (tavern_menu_id = "ridge_ale")
+  *set tavern_item_cost_copper 1
+  *set tavern_item_type "drink"
+  *set tavern_item_buff_name "Ridge Ale"
+  *set tavern_item_buff_desc "+1 WIS"
+  *set tavern_item_buff_stat "wis"
+  *set tavern_item_buff_bonus 1
+  *return
+*set tavern_item_cost_copper 0
+*set tavern_item_type "none"
+*set tavern_item_buff_name ""
+*set tavern_item_buff_desc ""
+*set tavern_item_buff_stat ""
+*set tavern_item_buff_bonus 0
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment REUSABLE ENGINE PRIMITIVE: PAY A ROLEPLAY HOUSE BILL (2026-12-04)
+*comment Inputs: rp_tab_cost, rp_tab_food, rp_tab_drink (ids or "none"), rp_tab_summary, written by rp.js during a roleplay talk
+*comment with a menu. Call it on the page after the talk. It checks the purse again: a bill the purse no longer covers is not
+*comment paid and nothing is applied. Otherwise it takes the coin and applies the last food and the last drink served (one
+*comment slot each), then clears the bill, so a replayed page pays nothing twice.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label rp_settle_tab
+*if (rp_tab_cost > 0)
+  *temp rst_purse (((gold * 100) + (silver * 10)) + copper)
+  *if (rp_tab_cost > rst_purse)
+    [b][Bill Not Paid: ${rp_tab_summary} came to ${rp_tab_cost} copper bits, more than your purse holds][/b]
+
+  *else
+    *set currency_add_amount 0 - rp_tab_cost
+    *gosub currency_add
+    *temp rst_fx ""
+    *if (rp_tab_food != "none")
+      *set tavern_menu_id rp_tab_food
+      *gosub tavern_menu_item
+      *gosub apply_tavern_item_effects
+      *if (tavern_item_temp_hp > 0)
+        *set rst_fx ((rst_fx & " | +") & tavern_item_temp_hp) & " Temporary HP"
+      *if (tavern_item_buff_bonus > 0)
+        *set rst_fx (((((rst_fx & " | ") & tavern_item_buff_name) & " (") & tavern_item_buff_desc) & " for 4 Hours)")
+    *if (rp_tab_drink != "none")
+      *set tavern_menu_id rp_tab_drink
+      *gosub tavern_menu_item
+      *gosub apply_tavern_item_effects
+      *if (tavern_item_buff_bonus > 0)
+        *set rst_fx (((((rst_fx & " | ") & tavern_item_buff_name) & " (") & tavern_item_buff_desc) & " for 4 Hours)")
+    *gosub_scene character_buffs recalculate_buff_stats
+    [b][Paid ${rp_tab_cost} Copper @{(rp_tab_cost = 1) Bit|Bits}: ${rp_tab_summary}${rst_fx}][/b]
+
+*set rp_tab_cost 0
+*set rp_tab_food "none"
+*set rp_tab_drink "none"
+*set rp_tab_summary ""
 *return
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
