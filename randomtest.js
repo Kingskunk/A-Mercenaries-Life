@@ -326,6 +326,7 @@ if (typeof importScripts != "undefined") {
     if (fs.existsSync("web/" + gameName + "/overworld-data.js")) load("web/" + gameName + "/overworld-data.js");
     if (fs.existsSync("web/" + gameName + "/contracts-data.js")) load("web/" + gameName + "/contracts-data.js");
     if (fs.existsSync("web/" + gameName + "/caravan-data.js")) load("web/" + gameName + "/caravan-data.js");
+    if (fs.existsSync("web/" + gameName + "/travel-events-data.js")) load("web/" + gameName + "/travel-events-data.js");
     if (fs.existsSync("web/" + gameName + "/bounty-data.js")) load("web/" + gameName + "/bounty-data.js");
     if (fs.existsSync("web/" + gameName + "/inventory-data.js")) load("web/" + gameName + "/inventory-data.js");
     if (fs.existsSync("web/" + gameName + "/inventory.js")) load("web/" + gameName + "/inventory.js");

@@ -284,9 +284,41 @@
           "A small grey stone fortress and castle village perched where the open downs give way to bare highland rock, seven miles south of [[esthorpe|Esthorpe]] and seven miles southeast of [[addercombe|Addercombe]]. Low slate-roofed cottages for carters, quarry hands, and off-duty guards huddle below the ramparts beside a white-dusted wagon stand and a thick-walled stone inn, while a wide pale limestone quarry cuts into the stepped ridge above."
         ];
         out.push("Unlike the villages of Harwick and Hartwell, Dennholt is a Crown marcher castle held directly for Countess Avelina Gault by castellan Lady Perrin Hollis. Prisoners sent from across the realm work its limestone benches under armed warders, supplying cut building stone to the downs while garrison escort riders patrol the rough highland border beyond.");
+        if (truthy(s.dnh_market_seen)) {
+          out.push("Dennholt Market gathers on the white-dusted cobbled bend below the castle ramp, where stone carters load dressed limestone pallets for Esthorpe and Addercombe while supply wagons unload coarse grain, barley loaves, roots, and salt for the garrison and penal quarry.");
+        }
+        if (truthy(s.dnh_pb_seen)) {
+          out.push("Opposite the wagon stand sits The Pick and Bridle, a squat stone taproom run by retired dwarven stone-dresser [[otis_harrow|Otis Harrow]], serving mutton potage, dark upland ale, and dry upstairs rooms to limestone carters, off-duty escort riders, and visiting bounty hunters.");
+        }
         return out;
       },
-      see: ["esthorpe", "addercombe", "house_gault"]
+      see: ["esthorpe", "addercombe", "house_gault", "otis_harrow"]
+    },
+
+    {
+      id: "otis_harrow", category: "people", title: "Otis Harrow",
+      sub: "Innkeeper of The Pick and Bridle",
+      role: "Innkeeper, The Pick and Bridle (Dennholt)",
+      tags: ["Dennholt", "Western Vale", "Lodging"],
+      aliases: ["Otis", "Harrow", "innkeeper", "Pick and Bridle"],
+      link: ["Otis Harrow", "Otis"],
+      unlock: "met_otis",
+      body: function (s) {
+        var out = [
+          "The broad-shouldered dwarven innkeeper of The [[dennholt|Pick and Bridle]], with a neatly cropped grey beard, a chalk-pale scar across his left forearm, rolled wool sleeves, and a stiff right knee. Two worn iron stone-wedges and a coiled leather halter hang on a peg behind his sideboard."
+        ];
+        if (truthy(s.dnh_pb_asked_village)) {
+          out.push("He describes Dennholt as a plain working hamlet under Lady Perrin Hollis's banner, too small for a village head, living on cut limestone rolling out and staple rations rolling in. He respects Lady Hollis for running a disciplined castle with honest rations and no appetite for border skirmishes.");
+        }
+        if (truthy(s.dnh_pb_asked_wedges)) {
+          out.push("He worked twenty years as a free master stone-dresser on Dennholt's limestone benches until a wet-winter block slip shattered his right knee. Lady Hollis paid his hurt-silver and let him take over the taproom below the ramp; he still knows the free quarry hands by their hammer ring and has no love for watching men work rock in chains.");
+        }
+        if (truthy(s.dnh_pb_asked_crowd)) {
+          out.push("His benches split between limestone teamsters, supply drivers, off-duty garrison escort riders, and the occasional bounty hunter bound for Dennholt Castle Gate. He enforces one simple rule indoors: leave the chains, the politics, and the steel out on the cobbles.");
+        }
+        return out;
+      },
+      see: ["dennholt"]
     }
 
   ]);

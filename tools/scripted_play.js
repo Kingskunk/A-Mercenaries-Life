@@ -119,6 +119,7 @@ load("web/mygame/names-data.js");
 load("web/mygame/overworld-data.js");
 load("web/mygame/contracts-data.js");
 load("web/mygame/caravan-data.js");
+load("web/mygame/travel-events-data.js");
 load("web/mygame/bounty-data.js");
 load("web/mygame/inventory-data.js");
 load("web/mygame/inventory.js");

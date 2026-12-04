@@ -109,6 +109,14 @@
 *set wait_ok_page page_id
 *set fresh_water_page page_id
 *choice
+  # [b]The Pick and Bridle[/b]: hot potage, a room upstairs, and a word with the innkeeper. [~5 min]
+    *goto_scene forts/dennholt/pick_and_bridle dnh_pb
+  *if (dnh_ok_market)
+    # [b]Dennholt Market[/b]: stone pallets, ration wagons, and open stalls at the bend. [~5 min]
+      *goto_scene forts/dennholt/dennholt_market dnh_market
+  *else
+    # [b]Dennholt Market[/b] (${dnh_market_closed_reason}).
+      *goto_scene forts/dennholt/dennholt_market dnh_market_closed
   # [b]Survey the castle gate and hillside[/b]: look over the ramparts and the limestone cut above.
     You pause near the roofed well and tilt your head back toward the steep cobbled ramp climbing to Dennholt Castle Gate. Iron-studded oak leaves stand recessed beneath a heavy arch, with guards watching the lower cottages and the pale limestone benches cut into the ridge above.
     *page_break Return to the lane.

@@ -1,0 +1,184 @@
+*comment ====================================================================================
+*comment DENNHOLT MARKET (Dennholt): an open-air commodity market at the white-dusted cobbled bend below Dennholt Castle Gate.
+*comment Open trade hub "dnh_market" (tile "fw", trade.js PILOT, market_defs.json, startup_parts/48_market.txt).
+*comment Closed on the rest day (Hallowday), at night, and while dangerous weather has emptied the bend.
+*comment Backdrop: village_green placeholder until custom Dennholt art exists (scenery.js SCENE_PLACES); ambience: "village" (ambience.js ALIAS).
+*comment ====================================================================================
+
+*label dnh_market
+*set minutes_to_pass 5
+*set time_advance_call_id "dnh_market_walk_1"
+*gosub_scene forts/dennholt/dennholt dnh_walk_time
+*gosub_scene forts/dennholt/dennholt dnh_market_hours
+*if (not(dnh_ok_market))
+  *set shop_open ""
+  *goto dnh_market_closed
+*goto dnh_market_ground
+
+*label dnh_market_ground
+*gosub_scene forts/dennholt/dennholt dnh_market_hours
+*if (not(dnh_ok_market))
+  *set shop_open ""
+  *goto dnh_market_closed
+*temp mk_first false
+*if (not(dnh_market_seen))
+  *set mk_first true
+*set dnh_market_seen true
+*temp mk_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+
+[b]◈ DENNHOLT MARKET[/b]
+*line_break
+*gosub dnh_mk_layers
+
+*label dnh_market_menu
+*gosub dnh_market_open_panel
+
+*comment Open-world free time: the sidebar's Wait and Rest work on this page.
+*set wait_ok_page page_id
+*choice
+  # ⚖ Settle up with the sellers.
+    *goto dnh_market_settle
+  # Walk back out onto Dennholt's lane.
+    *set shop_open ""
+    *goto_scene forts/dennholt/dennholt dnh_return
+
+*comment The trade panel's home: one open market at the wagon stand, every commodity bought and the shelf sold from what it holds. Settling takes the panel's agreed totals (equipment.txt shop_check).
+*label dnh_market_open_panel
+*set shop_open "dnh_market"
+*set shop_rows ""
+*comment GEN:BEGIN dnh_market_panel_rows
+*gosub_scene equipment market_rumor_check "dnh_market"
+*comment GEN:END dnh_market_panel_rows
+*return
+
+*label dnh_market_cart_pass
+*comment GEN:BEGIN dnh_market_cart_pass
+*gosub_scene equipment shop_cart_run "market" "dnh_market_sell" "dnh_market"
+*comment GEN:END dnh_market_cart_pass
+*return
+
+*label dnh_market_settle
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *gosub_scene equipment shop_begin
+  *gosub dnh_market_cart_pass
+  *gosub_scene equipment shop_check
+  *if (shop_verdict = "ok")
+    *set shop_mode "apply"
+    *gosub dnh_market_cart_pass
+    *set currency_add_amount (shop_tot_credit - shop_tot_cost)
+    *gosub_scene economy currency_add
+  *else
+    *set shop_mode "clear"
+    *gosub dnh_market_cart_pass
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*if (shop_verdict = "empty")
+  You stand a moment beside the plank tables with nothing set aside, and trade goes on around you.
+  *page_break Back to the market…
+  *goto dnh_market_ground
+*if (shop_verdict = "short")
+  You count your coin against the sums chalked beside the iron scales and come up short. The goods stay where they are.
+  *page_break Back to the market…
+  *goto dnh_market_ground
+*if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
+  You move from wagon to trestle, setting your lots on the iron scales and taking others up, while the sellers chalk each weight until the difference comes square.
+*elseif (shop_tot_bought > 0)
+  You go from stall to stall, having each lot weighed on the scales and counting out the coin, while a carter's boy helps haul your packs clear of the axles.
+*else
+  At one wagon tailgate after another you set your goods on the pan, and each buyer counts out coin from a worn leather purse.
+*if (not(shop_quote_line = ""))
+  *line_break
+  ${shop_quote_line}
+*if (not(shop_note_line = ""))
+  *line_break
+  ${shop_note_line}
+*if (shop_tot_sold > 0)
+  *line_break
+  [b][💰 Sold: ${shop_sold_list} for ${shop_credit_desc}][/b]
+*if (shop_tot_bought > 0)
+  *line_break
+  [b][🛒 Bought: ${shop_recv} for ${shop_cost_desc}][/b]
+*set hours_to_pass 0
+*set minutes_to_pass shop_tot_minutes
+*if (shop_tot_sold > 0)
+  *set minutes_to_pass (minutes_to_pass + 5)
+*set time_advance_call_id "dnh_market_trade"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*page_break Back to the market…
+*goto dnh_market_ground
+
+*label dnh_market_closed
+*if (day_of_week = "Hallowday")
+  The timber trestles along the bend stand bare under tied canvas for the rest day. Only stacked blocks of dressed limestone and a couple of unyoked carts sit beside the quiet well.
+*elseif (street_life = "empty")
+  The canvas awnings are lashed down tight and every sack hauled under the cottage eaves. Driven weather sweeps off the highland crest across the empty cobbles.
+*else
+  The stalls are cleared and sheeted for the night, bare trestles standing under folded canvas beside the stacked limestone blocks while the gatehouse brazier burns alone above.
+
+*goto_scene forts/dennholt/dennholt dnh_return
+
+*comment ── LAYERS ── Open-air market at the white-dusted cobbled bend below Dennholt Castle Gate.
+*label dnh_mk_layers
+*gosub dnh_mk_place
+*gosub dnh_mk_sky
+*gosub dnh_mk_street
+*return
+
+*comment ── LAYER 1: PLACE ── Fixed geography only.
+*label dnh_mk_place
+*if (mk_first)
+  Dennholt Market crowds the wide cobbled bend below the castle ramp, right beside the covered well. Rough plank trestles under patched canvas awnings share the space with parked freight wagons and stacked pallets of freshly dressed limestone blocks. Sacks of coarse grain, dark barley loaves, root baskets, salt barrels, and plain road stores line the boards, waiting for either the castle's ration clerks or carters hauling stone back down to the downs. The air smells of chalk dust, damp burlap, warm bread, and axle grease.
+
+*else
+  Dennholt Market fills the white-dusted bend below the castle ramp: patched canvas awnings and plank trestles of grain, bread, roots, and salt crowded beside stacked pallets of dressed limestone and parked freight wagons.
+
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, then ground state.
+*label dnh_mk_sky
+*if (weather = "Rain")
+  Rain drums across the patched awnings, darkens the burlap grain sacks tucked beneath the boards, and turns the chalk dust around the wagon wheels into pale mud.
+*elseif (weather = "Fog")
+  Thick mist rolls down from the highland crest, hiding the battlements overhead and hanging damp around the awning poles and stacked stone pallets.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow slides off the sloped canvas and gathers along the edges of the limestone pallets while the upper ridge lies white and silent.
+*elseif (weather = "Clear")
+  *if (time_period = "Dusk")
+    Low amber light slants across the hillside, gilding the pale stone pallets and throwing long shadows under the wagon axles.
+  *else
+    Bright upland daylight pours over the bend, making the dressed blocks glare white beside the brown burlap sacks and canvas awnings.
+*else
+  Flat overcast cloud drags low across the crest above, leaving the canvas awnings a dull grey against the darker castle masonry behind them.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Milky puddles stand between the worn cobbles beside the well, and wet lime grit sticks thick to boots around the trestle legs.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Damp patches cling to the cobbles and darken the stacked timber pallets from recent rain.
+*return
+
+*comment ── LAYER 3: STREET ── Current market activity.
+*label dnh_mk_street
+*if (time_period = "Dusk")
+  Sellers cinch the mouths of half-empty grain sacks, lash heavy tarps over the salt barrels, and fold their canvas awnings as lamps brighten in The Pick and Bridle opposite the bend.
+  *return
+*if (day_of_week = "Marketday")
+  The bend is packed for a small fort village. Freight drivers from Esthorpe and Addercombe back their wagons toward the stone pallets while castle ration clerks argue briskly over barley sacks, cabbage crates, and salt weights.
+  *return
+*if (time_period = "Morning")
+  Teamsters are untying oilcloth covers from grain wagons and hanging iron steelyards from the awning posts while quarry hands stack fresh limestone blocks along the lower curb.
+  *return
+*if (mk_vignette = 1)
+  A castle ration clerk hefts a sack of coarse barley onto the iron scale pan, squinting at the weight hook before nodding to a driver from Esthorpe.
+*elseif (mk_vignette = 2)
+  Two carters pry a squared limestone block onto wooden rollers, easing it up a plank ramp onto a heavy four-wheeled flatbed.
+*elseif (mk_vignette = 3)
+  A cottage wife trades a bundle of dried herbs and a copper bit for a sack of turnips and a fist-sized lump of coarse salt.
+*else
+  A teamster checks the leather trace on his lead mule while bargaining with a stallkeeper over three hard loaves and a wedge of salt pork for the road back to Addercombe.
+*return

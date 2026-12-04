@@ -357,7 +357,7 @@ This file records current mechanics, variables, subroutines, and architectural c
   * Inn room keys set `*_room_until` (`campaign_day * 1440 + clock + 1440`) for 24-hour access and call `resolve_sleep`.
 * **Mounts (`horse_dealer.txt`, `has_horse`):**
   * Buying a horse (`has_horse`) halves day/dusk/dark travel pace on the overworld without increasing personal pack capacity. `horse_upkeep` (in `calendar.txt`'s daily rollover when `ow_on` is false and no escort is active) bills 2c/night in town/city or 1c/night in village (`horse_owed`, `horse_unpaid_days`; after 3 unpaid days the stable keeps the horse).
-* **Road & Camp Events (`TRAVEL_EVENTS`, `CAMP_EVENTS` in `overworld-data.js`, `overworld/travel_events.txt`):**
+* **Road & Camp Events (`TRAVEL_EVENTS`, `CAMP_EVENTS` in `travel-events-data.js`, `overworld/travel_events.txt`):**
   * `Overworld.travelEventPlan` / `campEventPlan` deterministically schedule at most one event every `TRAVEL_COOLDOWN_DAYS` using `ow_event_seed` (never on towns; supports `when` light filter, `ford` ground-state check, `ow_camp_fire_shared`, `ow_event_force` for tests, and tile-matched `te_night_beasts`). Events resolve to `ow_event_done` or `ow_camp`.
 * **Caravan Escorts (`CARAVAN_YARDS`, `CARAVAN_LINES`, `hall_escort.txt`, `port_valen/radiant/caravan_lot.txt`):**
   * Yards and scheduled weekly lines live in `overworld-data.js` (`es_set_line` populates `es_ctx_*`; checked by `node tools/check_escort_lines.js` against `tools/escort_snapshots.json`).

@@ -1104,119 +1104,6 @@
   // A "woodroad" (a road under close trees) matches an event row that lists either "road" or "forest".
   function kindIn(list, kind) { return list.indexOf(kind) >= 0 || (kind === "woodroad" && (list.indexOf("road") >= 0 || list.indexOf("forest") >= 0)); }
   function haltEligible(n) { return n.kind === "road" || n.kind === "woodroad" || n.kind === "forest" || n.kind === "hills"; }
-  // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  // ROAD EVENTS ON A SOLO JOURNEY (scenes/overworld/overworld.txt ow_travel, scenes/overworld/travel_events.txt). Pure functions of the route, the tile data, the day and a seed, so a refresh replays them.
-  // A journey that meets an event STOPS on that tile: the walk ends there, the event plays, and the player is back on the map with the rest of the trip still picked (stats.ow_goal). At most one event
-  // every TRAVEL_COOLDOWN_DAYS days, so it stays a rare thing. A tile can host one only if its kind is road, forest or hills (never a town) and the event's own row allows its kind and territory.
-  // A row: id (the label in travel_events.txt is te_<id>), kinds (tile kinds), territories (tile territories it can happen in; empty means any), weight by effective danger 0 to 3 (0 means never at that
-  // danger, so a row with all zeros can only be forced), and dev:true for a row only the developer menu forces. A new event is one row here and one label there.
-  // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  var TRAVEL_COOLDOWN_DAYS = 3;
-  var TRAVEL_CHANCE = [4, 8, 14, 22];   // percent, by effective danger of the tile a leg ends on, that the leg ends in an event (once the cooldown is over); a safe road still meets the odd stranger
-  // when: the light the walker meets it in, "day", "dusk" or "dark" (the time the leg ENDS at, worked out by travelPlan); leave it out for any time. A forced test event ignores it.
-  var TRAVEL_EVENTS = [
-    { id: "stub", kinds: ["road", "forest", "hills"], territories: [], weight: [0, 0, 0, 0], dev: true },
-    { id: "stranded_cart", kinds: ["road", "hills"], territories: [], weight: [3, 3, 3, 3], when: ["day"] },
-    { id: "lamp_out", kinds: ["road", "forest", "hills"], territories: [], weight: [3, 3, 3, 3], when: ["dusk", "dark"] },
-    { id: "caught_animal", kinds: ["road", "forest", "hills"], territories: [], weight: [2, 2, 2, 2], when: ["day", "dusk"] },
-    { id: "herb_patch", kinds: ["road", "forest", "hills"], territories: [], weight: [2, 2, 2, 2], when: ["day"] },
-    { id: "lost_traveller", kinds: ["forest", "hills"], territories: [], weight: [2, 2, 2, 2], when: ["day", "dusk"] },
-    { id: "ford", kinds: ["road"], territories: [], weight: [3, 3, 3, 3], when: ["day", "dusk"], ford: true },
-    { id: "bandits", kinds: ["road", "forest", "hills"], territories: [], weight: [0, 1, 2, 4] },
-    { id: "night_beasts", kinds: ["road", "forest", "hills"], territories: [], weight: [1, 2, 3, 4], when: ["dark"] }
-  ];
-  // The Hale Ring is a one-time personal quest, not part of the repeatable event weights above. It gets a plain 5% roll whenever a solo journey reaches one of Ressa and Oswin's former freight-road nodes in daylight or at dusk. The caller only asks for this while its quest stage is "none".
-  var HALE_RING_TILES = ["r1", "r2", "r3"];
-  function periodOf(t) { t = ((Math.floor(t) % 1440) + 1440) % 1440; return (t >= NIGHT_START || t < DAYLIGHT_START) ? "dark" : (t >= DUSK_START ? "dusk" : "day"); }
-  function pickTravel(n, seed, salt, force, period) {
-    var d = dangerOf(n), rows = TRAVEL_EVENTS.filter(function (e) {
-      if (force) return e.id === force && (!e.ford || n.ford);
-      return kindIn(e.kinds, n.kind) && (!e.territories.length || e.territories.indexOf(n.territory) >= 0) && (!e.when || e.when.indexOf(period) >= 0) && (!e.ford || n.ford) && e.weight[d] > 0;
-    });
-    if (!rows.length) return "";
-    if (force) return rows[0].id;
-    var total = rows.reduce(function (a, e) { return a + e.weight[d]; }, 0), r = hash100(seed, salt) % total;
-    for (var i = 0; i < rows.length; i++) { if (r < rows[i].weight[d]) return rows[i].id; r -= rows[i].weight[d]; }
-    return rows[rows.length - 1].id;
-  }
-  // THE WOLVES OF LANGSTON (the user's design, 2026-11-01): a month or two into the campaign (a day rolled between 30 and 60, wol_start_day), the first journey that ends at Langston in daylight or at dusk is met on the road by the wolves, and Chapter 1 begins at wol_ch1_start
-  // (the label's own entry contract: a world hook after road travel). Not a random event: it fires the first time the day has come, once. due is wol_ch1_due (the quest is unstarted and the day has come), worked out in ChoiceScript (wolves_of_langston_chapter_1.txt wol_ch1_due_check).
-  // A journey that would end after dark does not trigger it: the player stops for the night first and the next arrival does.
-  function wolvesStartPlan(from, to, startMinute, hasNightLight, poorVisibility, mounted, due) {
-    if (!due || String(to) !== "lg") return null;
-    var legs = route(from, to).legs || [];
-    if (!legs.length || legs[legs.length - 1].to !== "lg") return null;
-    var ends = (travelPlan(from, to, Number(startMinute) || 0, hasNightLight !== false, !!poorVisibility, !!mounted).ends) || [];
-    var period = periodOf(ends[legs.length - 1] === undefined ? 0 : ends[legs.length - 1]);
-    if (period === "dark") return null;
-    return { id: "wolves_start", tile: "lg", leg: legs.length };
-  }
-  function haleRingPlan(from, to, seed, force, startMinute, hasNightLight, poorVisibility, mounted) {
-    force = String(force || "");
-    if (force && force !== "hale_ring") return null;
-    var legs = route(from, to).legs || [];
-    var ends = (travelPlan(from, to, Number(startMinute) || 0, hasNightLight !== false, !!poorVisibility, !!mounted).ends) || [];
-    for (var i = 0; i < legs.length; i++) {
-      if (HALE_RING_TILES.indexOf(legs[i].to) < 0) continue;
-      var period = periodOf(ends[i] === undefined ? 0 : ends[i]);
-      if (!force && period !== "day" && period !== "dusk") continue;
-      if (force || (hash100(seed, 850 + i) % 100) < 5) return { id: "hale_ring", tile: legs[i].to, leg: i + 1 };
-    }
-    return null;
-  }
-  // A Frying Pan, Spick and Span (greybank_frying_pan.txt): a 10% daytime roll whenever a journey reaches or passes Greybank Rise (ar2) while unstarted or declined.
-  function greybankPanPlan(from, to, seed, force, startMinute, hasNightLight, poorVisibility, mounted) {
-    force = String(force || "");
-    if (force && force !== "greybank_pan") return null;
-    var legs = route(from, to).legs || [];
-    var ends = (travelPlan(from, to, Number(startMinute) || 0, hasNightLight !== false, !!poorVisibility, !!mounted).ends) || [];
-    for (var i = 0; i < legs.length; i++) {
-      if (legs[i].to !== "ar2") continue;
-      var period = periodOf(ends[i] === undefined ? 0 : ends[i]);
-      if (!force && period !== "day") continue;
-      if (force || (hash100(seed, 870 + i) % 100) < 10) return { id: "greybank_pan", tile: "ar2", leg: i + 1 };
-    }
-    return null;
-  }
-  // Does the trip from -> to meet an event, and where? Returns { id, tile, leg } (tile is the tile the walk ends on, leg its number) or null. seed is any whole number the page keeps fixed (the day and the clock);
-  // day and lastDay are the campaign days now and of the last event (the cooldown); force is an event id the developer menu asks for (it ignores the chance and the cooldown, and takes the first eligible tile).
-  // startMinute, hasNightLight and poorVisibility are what travelPlan needs to say when each leg ends, so an event can be one that belongs to that hour (a lamp gone out is a dusk or a night event).
-  function travelEventPlan(from, to, seed, day, lastDay, force, startMinute, hasNightLight, poorVisibility, mounted) {
-    var legs = route(from, to).legs || [];
-    var ends = (travelPlan(from, to, Number(startMinute) || 0, hasNightLight !== false, !!poorVisibility, !!mounted).ends) || [];
-    force = String(force || "");
-    if (!force && Number(lastDay) > 0 && Number(day) - Number(lastDay) < TRAVEL_COOLDOWN_DAYS) return null;   // a lastDay of 0 means no event yet
-    for (var i = 0; i < legs.length; i++) {
-      var n = NODES[legs[i].to];
-      if (!haltEligible(n)) continue;
-      if (!force && (hash100(seed, 300 + i) % 100) >= TRAVEL_CHANCE[dangerOf(n)]) continue;
-      var id = pickTravel(n, seed, 400 + i, force, periodOf(ends[i] === undefined ? 0 : ends[i]));
-      if (id) return { id: id, tile: legs[i].to, leg: i + 1 };
-    }
-    return null;
-  }
-  // CAMP EVENTS (scenes/overworld/overworld.txt ow_camp_pre, travel_events.txt): a stranger at a solo camp, in the last of the light or the dark. Planned once per camp with campEventPlan, from the same seed and the same
-  // cooldown as a road event (ow_event_last_day), and not on every camp: CAMP_CHANCE percent by the danger of the tile. A row is the same as a road event's (id, kinds, territories, weight by danger, when).
-  var CAMP_CHANCE = [6, 8, 12, 16];
-  var CAMP_EVENTS = [
-    { id: "share_fire", kinds: ["road", "forest", "hills"], territories: [], weight: [2, 2, 2, 2], when: ["dusk", "dark"] }
-  ];
-  function campEventPlan(pos, seed, day, lastDay, force, nowMinute) {
-    var n = NODES[pos];
-    force = String(force || "");
-    if (!n) return null;
-    if (force) { var f = CAMP_EVENTS.filter(function (e) { return e.id === force; })[0]; return f ? { id: f.id } : null; }
-    if (Number(lastDay) > 0 && Number(day) - Number(lastDay) < TRAVEL_COOLDOWN_DAYS) return null;
-    if (!haltEligible(n)) return null;
-    var d = dangerOf(n), per = periodOf(nowMinute);
-    if ((hash100(seed, 500) % 100) >= CAMP_CHANCE[d]) return null;
-    var rows = CAMP_EVENTS.filter(function (e) { return kindIn(e.kinds, n.kind) && (!e.territories.length || e.territories.indexOf(n.territory) >= 0) && (!e.when || e.when.indexOf(per) >= 0) && e.weight[d] > 0; });
-    var total = rows.reduce(function (a, e) { return a + e.weight[d]; }, 0);
-    if (!total) return null;
-    var r = hash100(seed, 501) % total;
-    for (var i = 0; i < rows.length; i++) { if (r < rows[i].weight[d]) return { id: rows[i].id }; r -= rows[i].weight[d]; }
-    return { id: rows[rows.length - 1].id };
-  }
   function coinText(copper) {
     var f = Math.max(0, Math.floor(Number(copper) || 0)), g = Math.floor(f / 100), s = Math.floor((f % 100) / 10), c = f % 10, parts = [];
     if (g) parts.push(g + (g === 1 ? " Gold Crown" : " Gold Crowns"));
@@ -1300,5 +1187,5 @@
     stats.wx_queue = JSON.stringify(queue);
   }
 
-  root.Overworld = { weatherZones: WEATHER_ZONES, weatherProfiles: WEATHER_PROFILES, weatherFields: WEATHER_FIELDS, districtZone: DISTRICT_ZONE, defaultWeatherZone: DEFAULT_WEATHER_ZONE, weatherZoneOf: weatherZoneOf, weatherSync: weatherSync, governmentOf: governmentOf, weatherRollBegin: weatherRollBegin, weatherRollNext: weatherRollNext, isOpen: isOpen, haleRingPlan: haleRingPlan, greybankPanPlan: greybankPanPlan, wolvesStartPlan: wolvesStartPlan, MINUTES_PER_MILE: MINUTES_PER_MILE, features: FEATURES, terrains: TERRAIN, nodes: NODES, edges: EDGES, territories: TERRITORIES, coinText: coinText, dangerOf: function (id) { return dangerOf(NODES[id]); }, mountMinutesPerMile: MOUNT_MINUTES_PER_MILE, travelEventPlan: travelEventPlan, travelEvents: TRAVEL_EVENTS, campEventPlan: campEventPlan, campEvents: CAMP_EVENTS, campChance: CAMP_CHANCE, travelCooldownDays: TRAVEL_COOLDOWN_DAYS, travelChance: TRAVEL_CHANCE, route: route, tollOn: tollOn, tolls: TOLLS, duration: duration, span: span, label: label, travelPlan: travelPlan, north: NORTH, hash100: hash100, dangerOfNode: dangerOf, kindIn: kindIn, haltEligible: haltEligible };
+  root.Overworld = { weatherZones: WEATHER_ZONES, weatherProfiles: WEATHER_PROFILES, weatherFields: WEATHER_FIELDS, districtZone: DISTRICT_ZONE, defaultWeatherZone: DEFAULT_WEATHER_ZONE, weatherZoneOf: weatherZoneOf, weatherSync: weatherSync, governmentOf: governmentOf, weatherRollBegin: weatherRollBegin, weatherRollNext: weatherRollNext, isOpen: isOpen, MINUTES_PER_MILE: MINUTES_PER_MILE, features: FEATURES, terrains: TERRAIN, nodes: NODES, edges: EDGES, territories: TERRITORIES, coinText: coinText, dangerOf: function (id) { return dangerOf(NODES[id]); }, mountMinutesPerMile: MOUNT_MINUTES_PER_MILE, route: route, tollOn: tollOn, tolls: TOLLS, duration: duration, span: span, label: label, travelPlan: travelPlan, north: NORTH, hash100: hash100, dangerOfNode: dangerOf, kindIn: kindIn, haltEligible: haltEligible, daylightStart: DAYLIGHT_START, duskStart: DUSK_START, nightStart: NIGHT_START };
 })(typeof window !== "undefined" ? window : global);

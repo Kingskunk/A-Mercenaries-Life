@@ -130,6 +130,8 @@
     "longshade/longshade_forest": "longshade_forest",
     "forts/fellgate": "fellgate",          // Fellgate's yard wears the fort picture until a yard picture exists
     "forts/dennholt/dennholt": "village_green", // placeholder until custom Dennholt art exists
+    "forts/dennholt/dennholt_market": "village_green", // placeholder until custom Dennholt art exists
+    "forts/dennholt/pick_and_bridle": "generic_village_inn",
     "forts/bounty_board": "fellgate",      // the bounty board page: Fellgate is the only fort with a board so far; a second fort needs a rule on bty_origin
     "longshade/longshade_dryad": "longshade_fluralainns_grove_regrowth",
     "port_valen/port_valen_silt_conduits": "silt_conduits",
@@ -394,7 +396,7 @@
     function (s) { return s.sceneName === "hartwell/hartwell/golden_press" && s.scenery_subplace === "golden_press_room" ? "generic_town_inn_room" : undefined; }, // Golden Press guest room
     function (s) { return s.sceneName === "hartwell/hartwell/golden_press" && s.scenery_subplace === "ht_gp_yard" ? "generic_town_stable" : undefined; }, // Golden Press stable yard
     function (s) { return s.sceneName === "hartwell/hartwell/hartwell_terrace" && s.scenery_subplace === "ht_marsh_parlor" ? "generic_parlour" : undefined; }, // Vera Marsh's stone townhouse parlor on Stonehouse Lane
-    function (s) { return s.scenery_subplace === "village_inn_room" && (s.sceneName === "alderford/drowned_oar" || s.sceneName === "alderford/redvein/red_lantern" || s.sceneName === "alderford/whitefold/white_ram" || s.sceneName === "Langston/barolo/red_stave" || s.sceneName === "Langston/broadmead/crooked_halter" || s.sceneName === "port_valen/brinewick/reedhouse" || s.sceneName === "Langston/fallowmere/grey_gander" || s.sceneName === "hartwell/oxworth/yoke_and_horn" || s.sceneName === "hartwell/palmcote/green_branch" || s.sceneName === "hartwell/millstow/turning_sail" || s.sceneName === "harwick/esthorpe/bent_bow" || s.sceneName === "harwick/addercombe/old_stirrup" || s.sceneName === "port_valen/marlcross/wayfarers_rest") ? "generic_village_inn_room" : undefined; }, // village inns and Maura's Drowned Oar rooms
+    function (s) { return s.scenery_subplace === "village_inn_room" && (s.sceneName === "alderford/drowned_oar" || s.sceneName === "alderford/redvein/red_lantern" || s.sceneName === "alderford/whitefold/white_ram" || s.sceneName === "Langston/barolo/red_stave" || s.sceneName === "Langston/broadmead/crooked_halter" || s.sceneName === "port_valen/brinewick/reedhouse" || s.sceneName === "Langston/fallowmere/grey_gander" || s.sceneName === "hartwell/oxworth/yoke_and_horn" || s.sceneName === "hartwell/palmcote/green_branch" || s.sceneName === "hartwell/millstow/turning_sail" || s.sceneName === "harwick/esthorpe/bent_bow" || s.sceneName === "harwick/addercombe/old_stirrup" || s.sceneName === "forts/dennholt/pick_and_bridle" || s.sceneName === "port_valen/marlcross/wayfarers_rest") ? "generic_village_inn_room" : undefined; }, // village inns and Maura's Drowned Oar rooms
     function (s) { return s.sceneName === "Langston/fallowmere/grey_gander" && s.scenery_subplace === "fallowmere_grey_gander_yard" ? "village_stable_yard" : undefined; }, // the Grey Gander's open cart yard (the taproom keeps its own picture)
     function (s) { return s.sceneName === "hartwell/oxworth/yoke_and_horn" && s.scenery_subplace === "oxworth_yoke_and_horn_yard" ? "village_stable_yard" : undefined; }, // the Yoke & Horn's open cart yard (the common room keeps its own picture)
     function (s) {
@@ -410,6 +412,7 @@
     function (s) { return s.sceneName === "hartwell/palmcote/green_branch" && s.scenery_subplace === "palmcote_green_branch_yard" ? "village_stable_yard" : undefined; }, // the Green Branch's open stable yard (the common room keeps its own picture)
     function (s) { return s.sceneName === "harwick/esthorpe/bent_bow" && s.scenery_subplace === "esthorpe_bent_bow_yard" ? "village_stable_yard" : undefined; }, // the Bent Bow's stable yard (the common room keeps its own picture)
     function (s) { return s.sceneName === "harwick/addercombe/old_stirrup" && s.scenery_subplace === "addercombe_old_stirrup_yard" ? "village_stable_yard" : undefined; }, // the Old Stirrup's stable yard (the common room keeps its own picture)
+    function (s) { return s.sceneName === "forts/dennholt/pick_and_bridle" && s.scenery_subplace === "dennholt_pick_and_bridle_yard" ? "village_stable_yard" : undefined; }, // the Pick and Bridle's stable yard (the taproom keeps its own picture)
     function (s) { return s.sceneName === "hartwell/millstow/turning_sail" && s.scenery_subplace === "millstow_turning_sail_yard" ? "village_stable_yard" : undefined; }, // the Turning Sail's open stable yard (the common room keeps its own picture)
     function (s) {
       if (s.sceneName !== "hartwell/millstow/tar_and_teeth") return undefined;

@@ -301,7 +301,23 @@
       "By the time you are on your feet, {short} is gone, and the rope with them."],
     lockup: [
       "At {town}, the keys to {lockup} come out, and {short} goes in. The disc at your belt warms as the door shuts.",
-      "You hand {short} over at {lockup} in {town}. The bolt goes home, and the Insignia warms against you."]
+      "You hand {short} over at {lockup} in {town}. The bolt goes home, and the Insignia warms against you."],
+    // Step 5, the hand-in (forts/bounty_board.txt bb_hand): what is said over the reward, after the place's own payer sentence (bty_payer_line). No line names who pays, so a fort's
+    // sergeant and a town barracks' clerk both fit. The payer sentence already hands over the coin, so these lines never count it out again. An outlaw taken alive (btyN_alive, set at the lockup) has its own pool.
+    handInOutlaw: [
+      "A glance at the notice, a longer glance at you. \"That's one name we can take off the wall.\"",
+      "\"Good. The roads are a little quieter for it.\"",
+      "The paper notice on the board gets a line of charcoal through the name.",
+      "\"There's a farm or two that'll want to hear about this.\""],
+    handInAlive: [
+      "\"Taken alive. That's the harder way, and it pays a little better for it.\"",
+      "\"The lockup sent word ahead. Alive and in irons, by the sound of it. Good work.\"",
+      "\"Breathing, too. The court likes that better than a body.\""],
+    handInBeast: [
+      "\"The farms out that way will sleep easier tonight.\"",
+      "A nod at the notice. \"Someone's flock is safe for a while, then.\"",
+      "\"How big was it, in the end?\" The question is half idle, and your answer gets a low whistle.",
+      "\"There are herders who'll stand you a drink for that, if you're passing.\""]
   };
   // One line from a pool, filled in. salt keeps the pools independent; a pool named for a kind of ground falls back to _hills when the kind has no pool of its own.
   function bountyLine(pool, seed, salt, tokens) {

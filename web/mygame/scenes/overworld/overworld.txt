@@ -204,6 +204,10 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene forts/dennholt/dennholt dnh_arrive
+    *if (dnh_pb_seen)
+      # The Pick and Bridle [10m]
+        *set ow_direct_entry "fw_inn"
+        *goto ow_direct_entry
   *if (ow_pos = "pv")
     # Enter Port Valen.
       *set ow_on false
@@ -610,6 +614,13 @@ ${ow_here_text}
   *gosub_scene harwick/addercombe/addercombe adc_walk_time
   *set current_district "addercombe"
   *goto_scene harwick/addercombe/old_stirrup adc_os
+*if (ow_direct_entry = "fw_inn")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_fw"
+  *gosub_scene forts/dennholt/dennholt dnh_walk_time
+  *set current_district "dennholt"
+  *goto_scene forts/dennholt/pick_and_bridle dnh_pb
 *if (ow_direct_entry = "ht_inn")
   *set ow_direct_entry ""
   *set minutes_to_pass 5
@@ -668,11 +679,13 @@ ${ow_here_text}
 *else
   A grey overcast lies over the road.
 
-*comment ── WEATHER MEMORY (calendar ground_state, strictly no people) ──
+*comment ── WEATHER MEMORY (calendar ground_state, strictly no people) ── Its own paragraph, closed with a blank line, so a caller's next line (the escort's travel banner, its breakfast) does not run on from it.
 *if ((ground_state = "sodden") and (not(weather_wet)))
   After days of rain the road is a trough of mud and standing water.
+
 *elseif ((ground_state = "wet") and (not(weather_wet)))
   The road is still dark and soft from the last rain.
+
 *return
 
 *comment ── one journey: validate, route, clock, summary, then straight on to the new tile ──

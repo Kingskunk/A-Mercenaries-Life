@@ -1,0 +1,438 @@
+*comment ====================================================================================
+*comment THE PICK AND BRIDLE (Dennholt): the castle village's squat stone inn opposite the wagon stand, serving limestone carters, supply drivers, off-duty garrison escort riders, and visiting bounty hunters.
+*comment Innkeeper: Otis Harrow (broad-shouldered dwarf, cropped grey beard, chalk-pale forearm scar, stiff right knee from a quarry block slip, plainspoken and observant).
+*comment Always open (severe-weather shelter). Indoors: one muffled weather line only.
+*comment QoL: After buying potage or ale (dnh_pb_after_meal), the player can immediately take a room upstairs or climb straight up to an active room.
+*comment Backdrops: generic_village_inn (hall), generic_village_inn_room (upstairs room via village_inn_room), village_stable_yard (stable yard via dennholt_pick_and_bridle_yard).
+*comment Ambience: "tavern" (generic_village_inn), "village_room" (generic_village_inn_room), "village" (village_stable_yard) via ambience.js ALIAS.
+*comment ====================================================================================
+
+*label dnh_pb
+*set minutes_to_pass 5
+*set time_advance_call_id "dnh_pb_walk_1"
+*gosub_scene forts/dennholt/dennholt dnh_walk_time
+*goto dnh_pb_hall
+
+*label dnh_pb_hall
+*set scenery_subplace "village_inn_hall"
+*gosub_scene crafting cook_site_set "pick_and_bridle"
+*temp pb_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
+*if (pb_now >= dnh_pb_bunk_until)
+  *set dnh_pb_bunk_active false
+*temp pb_first false
+*if (not(dnh_pb_seen))
+  *set pb_first true
+*set dnh_pb_seen true
+*temp pb_state "day"
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set pb_state "night"
+*elseif (time_period = "Morning")
+  *set pb_state "morning"
+*elseif (time_period = "Dusk")
+  *set pb_state "dusk"
+*temp pb_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+
+[b]◈ THE PICK AND BRIDLE[/b]
+*line_break
+*gosub dnh_pb_layers
+
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. The clay pitcher on the sideboard holds fresh water.
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  *if ((((gold * 100) + (silver * 10)) + copper) >= 2)
+    # [2 Copper Bits] Buy mutton-and-turnip potage with barley bread. [~20 min]@{show_stat_hints  [+2 Temp HP, +1 CON for 4h]|}
+      *set tavern_item_cost_copper 2
+      *goto dnh_pb_stew
+  *if ((((gold * 100) + (silver * 10)) + copper) >= 1)
+    # [1 Copper Bit] Buy a mug of dark upland ale. [~10 min]@{show_stat_hints  [+1 CHA for 4h]|}
+      *set tavern_item_cost_copper 1
+      *goto dnh_pb_ale
+  *if (((not(dnh_pb_asked_village)) or (not(dnh_pb_asked_wedges))) or (not(dnh_pb_asked_crowd)))
+    # Sit by the sideboard and talk with @{(met_otis) Otis|the innkeeper}.
+      *goto dnh_pb_talk
+  *if (dnh_pb_bunk_active)
+    # Climb the stair to your room.
+      *goto dnh_pb_bunk
+  *elseif ((((gold * 100) + (silver * 10)) + copper) >= dnh_pb_rate_copper)
+    # [${dnh_pb_rate_copper} Copper Bits] Take a room upstairs for 24 hours.
+      *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+        *set currency_add_amount (0 - dnh_pb_rate_copper)
+        *gosub_scene economy currency_add
+        *set currency_txn_locked true
+        *set locked_currency_txn_page_id page_id
+      *set dnh_pb_bunk_active true
+      *set dnh_pb_bunk_until (pb_now + 1440)
+      You set the coins on the sideboard. "A room upstairs, please."
+
+      @{(met_otis) Otis|The innkeeper} sweeps the copper into a heavy palm and slides an iron key over the timber. "Up the corner stair, first door on the left. Room's yours till this hour tomorrow."
+      *goto dnh_pb_bunk
+  # Take a stool at the dice table.
+    *goto dnh_pb_dice
+  # Step out to the stable yard.
+    *goto dnh_pb_yard
+  # Step back out onto Dennholt's lane.
+    *goto_scene forts/dennholt/dennholt dnh_return
+
+*comment ── LAYERS ── Common room matched to Generic_Village_Inn_Day.png.
+*label dnh_pb_layers
+*gosub dnh_pb_place
+*gosub dnh_pb_sky
+*gosub dnh_pb_street
+*return
+
+*comment ── LAYER 1: PLACE ── Permanent room geography and smell.
+*label dnh_pb_place
+*if (pb_first)
+  The Pick and Bridle opens into a low-beamed taproom floored in pale, grit-scoured flagstones. On the left, a deep masonry hearth holds a blackened kettle suspended above glowing coal and split oak, warming the thick walls against the highland chill. Heavy tables and sturdy benches fill the center of the floor, set with clay pitchers, wooden bowls, pewter mugs, and stubby tallow candles. Along the back wall, an open timber doorway leads toward the stable yard beside a scarred sideboard holding a tapped ale barrel and a basket of dark loaves; behind it, two worn iron stone-wedges hang on a peg beside a coiled leather halter. A narrow stair climbs in the corner to the rooms above, and leaded casements on the right face the wagon stand. The air smells of simmering mutton, malty ale, coal smoke, and dry chalk dust.
+
+*else
+  The Pick and Bridle's flagstone taproom stretches from the deep hearth and its hanging kettle to the scarred sideboard, the iron wedges and leather halter on the wall peg, the yard doorway, and the corner stair, with heavy tables set between.
+
+*return
+
+*comment ── LAYER 2: SKY ── Indoors: one muffled weather line.
+*label dnh_pb_sky
+*if (weather_severity >= 3)
+  The yard door is bolted and the shutters hooked tight. Upland wind slams off the highland crest outside, rattling the leaded panes in their iron frames.
+*elseif (weather = "Rain")
+  Rain ticks steadily against the leaded casements and drips past the open yard doorway.
+*elseif (weather = "Fog")
+  Thick highland mist presses against the leaded glass, and tallow candles burn warm along the tables.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow clings to the casement sills, and heat from the deep hearth fills the whole room.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Night sits black beyond the leaded panes, leaving the hearth embers and table candles to light the flagstones.
+*elseif (time_period = "Dusk")
+  Low amber light slants through the casements and lays long bars over the flagstones and benches.
+*elseif (weather = "Clear")
+  Clean upland daylight pours through the leaded windows and across the floor from the open yard doorway.
+*else
+  Flat overcast light filters through the casements, leaving the hearth glow to warm the plaster walls.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Pale chalky boot prints cross the flagstones from the door toward the hearth.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  A few damp tracks mark the flagstones just inside the threshold.
+*return
+
+*comment ── LAYER 3: STREET ── Otis Harrow and the room's company.
+*label dnh_pb_street
+*if (pb_first)
+  *set met_otis true
+  A broad-shouldered dwarf stands behind the sideboard drying a pewter mug, his grey beard cropped neat, his wool sleeves rolled past a chalk-pale scar across his left forearm. He leans a little weight onto his good side to favor a stiff right knee and watches the taproom with steady, unhurried eyes.
+
+  "Otis Harrow," he says in a gravelly, even voice. "Take a bench. Mutton potage is hot in the kettle, and the dark ale isn't watered."
+*else
+  Otis Harrow stands behind the sideboard checking the bread basket and the tap on the ale barrel, favoring his stiff knee as he gives you a steady nod.
+
+*if (street_life = "empty")
+  Carters, quarry hands, and off-duty garrison riders crowd the benches near the hearth, wet cloaks steaming while they wait out the weather off the crest.
+*elseif (pb_state = "morning")
+  A couple of early teamsters sit along the nearest bench, sopping up hot potage with barley heels before hitching their limestone carts for the downs road.
+*elseif (pb_state = "dusk")
+  Chalk-dusted carters and off-duty castle guards drift in off the lane as evening cools the slope, dropping onto the benches while candles are lit.
+*elseif (pb_state = "night")
+  A small cluster of drivers, locals, and garrison riders talk in low voices beside the hearth, pewter mugs resting within easy reach.
+*elseif (pb_vignette = 1)
+  Two garrison escort riders with road mud on their boots lean over a pitcher of dark ale, trading short remarks about the patrol north toward Esthorpe.
+*elseif (pb_vignette = 2)
+  A free stone-dresser sits near the yard doorway rubbing tallow into a pair of cracked leather gloves while his bowl cools.
+*elseif (pb_vignette = 3)
+  A pair of teamsters in heavy wool coats compare axle repairs at the far table before their haul down toward Addercombe.
+*else
+  A quiet traveler in a weathered cloak nurses a mug of ale on a stool near the hearth, warming both hands toward the embers.
+*return
+
+*label dnh_pb_stew
+*set tavern_item_hp_heal 0
+*set tavern_item_temp_hp 2
+*set tavern_item_type "food"
+*set tavern_item_buff_name "Mutton and Turnip Potage"
+*set tavern_item_buff_desc "+1 CON"
+*set tavern_item_buff_stat "con"
+*set tavern_item_buff_bonus 1
+*set tavern_item_buff_minutes 240
+*gosub_scene economy buy_tavern_item
+*set hours_to_pass 0
+*set minutes_to_pass 20
+*set time_advance_call_id "dnh_pb_stew"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "exhaustion"
+  *goto_scene death death_screen
+@{(met_otis) Otis|The innkeeper} ladles thick potage rich with salted mutton, soft turnips, and barley from the hanging kettle into a wooden bowl and sets a crusty heel of dark bread beside it. It is plain, hot, and filling, driving the upland chill right out of your shoulders.
+
+[b][Hearty Meal Eaten: +2 Temporary HP | Mutton and Turnip Potage (+1 CON for 4 Hours) | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+*goto dnh_pb_after_meal
+
+*label dnh_pb_ale
+*set tavern_item_hp_heal 0
+*set tavern_item_temp_hp 0
+*set tavern_item_type "drink"
+*set tavern_item_buff_name "Dark Upland Ale"
+*set tavern_item_buff_desc "+1 CHA"
+*set tavern_item_buff_stat "cha"
+*set tavern_item_buff_bonus 1
+*set tavern_item_buff_minutes 240
+*gosub_scene economy buy_tavern_item
+*set hours_to_pass 0
+*set minutes_to_pass 10
+*set time_advance_call_id "dnh_pb_ale"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "exhaustion"
+  *goto_scene death death_screen
+@{(met_otis) Otis|The innkeeper} draws a cool pewter mug from the oak barrel behind the sideboard. The ale is dark, malty, and bitter enough to cut the limestone dust cleanly from your throat.
+
+[b][Dark Upland Ale Drunk: +1 CHA for 4 Hours | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+*goto dnh_pb_after_meal
+
+*label dnh_pb_after_meal
+*temp pb_after_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
+*if (pb_after_now >= dnh_pb_bunk_until)
+  *set dnh_pb_bunk_active false
+*choice
+  # Order something else.
+    *goto dnh_pb_hall
+  *if (((not(dnh_pb_asked_village)) or (not(dnh_pb_asked_wedges))) or (not(dnh_pb_asked_crowd)))
+    # Sit by the sideboard and talk with @{(met_otis) Otis|the innkeeper}.
+      *goto dnh_pb_talk
+  *if (dnh_pb_bunk_active)
+    # Climb the stair to your room.
+      *goto dnh_pb_bunk
+  *if ((not(dnh_pb_bunk_active)) and ((((gold * 100) + (silver * 10)) + copper) >= dnh_pb_rate_copper))
+    # [${dnh_pb_rate_copper} Copper Bits] Take a room upstairs for 24 hours.
+      *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+        *set currency_add_amount (0 - dnh_pb_rate_copper)
+        *gosub_scene economy currency_add
+        *set currency_txn_locked true
+        *set locked_currency_txn_page_id page_id
+      *set dnh_pb_bunk_active true
+      *set dnh_pb_bunk_until (pb_after_now + 1440)
+      You set the coins on the sideboard. "A room upstairs, please."
+
+      @{(met_otis) Otis|The innkeeper} sweeps the copper into a heavy palm and slides an iron key over the timber. "Up the corner stair, first door on the left. Room's yours till this hour tomorrow."
+      *goto dnh_pb_bunk
+  # Take a stool at the dice table.
+    *goto dnh_pb_dice
+  # Step out to the stable yard.
+    *goto dnh_pb_yard
+  # Step back out onto Dennholt's lane.
+    *goto_scene forts/dennholt/dennholt dnh_return
+
+*comment ── THE UPSTAIRS ROOM ── Plain hired room matching Generic_Village_Inn_Room_Day.png.
+*label dnh_pb_bunk
+*set scenery_subplace "village_inn_room"
+*gosub_scene crafting cook_site_set "pick_and_bridle"
+*temp pb_bunk_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
+*if (pb_bunk_now >= dnh_pb_bunk_until)
+  *set dnh_pb_bunk_active false
+*if (not(dnh_pb_bunk_active))
+  *goto dnh_pb_hall
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+
+[b]◈ YOUR ROOM: THE PICK AND BRIDLE[/b]
+*line_break
+The upstairs chamber under the timbered ceiling is small and dry, with wide plank floorboards, a rope-strung wooden bed with a straw mattress and folded grey wool blanket, and an iron-bound chest at the foot. A wooden peg rail lines the plaster wall above the bed, and a low wash-table holds a clay jug, basin, and rough towel beside a three-legged stool. A single shuttered window looks out toward the wagon stand and the grey ramparts rising above it.
+
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Night presses against the shuttered window, and the taproom below has quieted to a low murmur.
+*elseif (time_period = "Dusk")
+  Low amber light slants through the open shutter, and voices drift faintly up through the floorboards.
+*else
+  Daylight slants through the open shutter over the floorboards, carrying the faint clink of iron picks from the quarry benches above.
+
+*if (weather_severity >= 3)
+  Gusts off the highland crest push hard against the roof beams overhead, rattling the wooden shutter against its iron catch.
+*elseif (weather = "Rain")
+  Rain patters on the roof shingles overhead and streaks the wooden sill.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Snow ticks steadily against the shutter, making the folded wool blanket welcome.
+
+*choice
+  # Train in your room. [~${training_hours} Hours]
+    *gosub_scene character_progression inn_room_training "pick_and_bridle"
+    *page_break Back to your room…
+    *goto dnh_pb_bunk
+  # Bar the door and sleep in the bed. [~8 Hours]
+    *goto dnh_pb_sleep
+  # Wash at the basin. [~10 min]
+    *goto dnh_pb_wash
+  # Go back down to the taproom.
+    *goto dnh_pb_hall
+  # Walk back out onto Dennholt's lane.
+    *goto_scene forts/dennholt/dennholt dnh_return
+
+*label dnh_pb_sleep
+*set hours_to_pass 8
+*set minutes_to_pass 0
+*set time_advance_call_id "dnh_pb_sleep"
+*gosub_scene calendar advance_time
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*set sleep_location_id "dennholt_pick_and_bridle"
+*set sleep_is_shared false
+*set sleep_is_permanent_home false
+*set sleep_is_paid_inn true
+*set sleep_tier_name "none"
+*set sleep_tier_stat1 "none"
+*set sleep_tier_bonus1 0
+*set sleep_tier_stat2 "none"
+*set sleep_tier_bonus2 0
+*gosub_scene calendar resolve_sleep
+You drop the latch on the door, pull the wool blanket up, and settle onto the straw mattress. The murmur from the taproom below fades, and sleep takes you.
+*if ((time_period = "Morning") or (time_period = "Pre-Dawn"))
+  Footsteps on the stair wake you, followed by the smell of coal smoke and simmering potage rising from downstairs. You feel rested.
+*elseif (time_period = "Dusk")
+  You wake to the clink of pewter mugs below and fading light at the shutter. The road ache has lifted.
+*elseif (time_period = "Night")
+  You wake to a quiet house and the faint hush of highland wind over the shingles. Your fatigue has cleared.
+*else
+  Daylight slants over the wide floorboards when you wake, and the faint ring of quarry picks carries from the slope outside. Your mind is clear.
+*if (not(sleep_gear_note = ""))
+  *line_break
+  ${sleep_gear_note}
+The key stays yours until this hour tomorrow.
+*goto dnh_pb_bunk
+
+*label dnh_pb_wash
+*set hours_to_pass 0
+*set minutes_to_pass 10
+*set time_advance_call_id "dnh_pb_wash"
+*gosub_scene calendar advance_time
+*set minutes_since_wash 0
+*set hygiene_stage "Clean"
+*gosub_scene calendar update_hub_condition
+You pour cold water from the clay jug into the basin and scrub the chalk dust off your face, neck, and hands. The towel on the table is coarse but dry.
+*line_break
+[b][🧼 Washed Up: Hygiene Restored to Clean][/b]
+*goto dnh_pb_bunk
+
+*comment ── TALKING WITH OTIS HARROW ── Dedicated talk menu; 1 place topic + 2 personal topics.
+*label dnh_pb_talk
+*if (not(dnh_pb_gave_name))
+  *set dnh_pb_gave_name true
+  You pull up a stool near the sideboard. "${name}," you say.
+
+  Otis sets a mug down and rests his forearms on the timber. "${name}. Welcome to Dennholt. Riding in off the downs, or looking for work up at the gate?"
+*else
+  You take a stool beside the sideboard. Otis pauses from wiping the counter and looks over with a steady, unhurried gaze.
+
+*label dnh_pb_talk_menu
+*if ((dnh_pb_asked_village) and ((dnh_pb_asked_wedges) and (dnh_pb_asked_crowd)))
+  Otis gives a slow nod and turns back to the kettle over the embers.
+
+  *goto dnh_pb_hall
+*choice
+  *if (not(dnh_pb_asked_village))
+    # Ask what life is like below a prison quarry and a border castle.
+      *set dnh_pb_asked_village true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "dnh_pb_talk_village"
+      *gosub_scene calendar advance_time
+      "Not every village sits under a fortress wall and a limestone quarry," you say, glancing toward the leaded window. "What is life like up here?"
+
+      "Plain work and cold wind," Otis says evenly. "Cut stone rolls down to Esthorpe and Addercombe all week, and wagons of barley, turnips, and salt grind back up the slope to feed the castle and the quarry hands. We don't have a village head here. Too small for one, and everything sits under Lady Perrin Hollis's banner anyway."
+
+      He taps the timber once. "Say what you like about a penal quarry, Lady Hollis runs a clean house. Strict on discipline, honest with rations, and she has no appetite for picking fights over the highland border. Folks down here sleep easier for that than they do up near Carrowmark."
+
+      *goto dnh_pb_talk_menu
+  *if (not(dnh_pb_asked_wedges))
+    # Ask about the iron stone-wedges behind the bar and his stiff knee.
+      *set dnh_pb_asked_wedges true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "dnh_pb_talk_wedges"
+      *gosub_scene calendar advance_time
+      "Those iron wedges behind you look well used," you say, nodding toward the wall peg. "Did you work the limestone benches yourself?"
+
+      Otis glances back at the steel with a quiet, weathered grunt. "Twenty years as a free stone-dresser, ${name}. Came south for steady quarry pay and stayed because I knew every seam on that ridge by the ring of a mallet. Then a wet winter thawed a loose shelf, and a dressed block took my right knee out from under me."
+
+      "Lady Hollis paid my hurt-silver without an argument and let me take over this taproom when the old landlord moved down to Harwick," he adds, shifting his weight slightly. "I still know the free hands up there by their hammer stroke. Can't say I miss watching men break rock in iron chains, though."
+
+      *goto dnh_pb_talk_menu
+  *if (not(dnh_pb_asked_crowd))
+    # Ask who fills the benches most nights in Dennholt.
+      *set dnh_pb_asked_crowd true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "dnh_pb_talk_crowd"
+      *gosub_scene calendar advance_time
+      "Who fills these benches once the sun drops?" you ask, looking over the scarred plank tables. "Mostly stone carters, or the castle garrison?"
+
+      "Half and half," Otis says, leaning an elbow on the counter. "Teamsters hauling blocks out and ration wagons hauling grain in take the hearth side. Off-duty garrison escort riders take the far bench, along with the odd bounty hunter stopping for a bowl before checking the notices up at Dennholt Castle Gate."
+
+      His mouth twitches under his grey beard. "The escort riders still trade sharp words with Harwick's levy men when they cross paths up on the Esthorpe road. Inside my door, though, I have one rule: leave the chains, the politics, and the steel out on the cobbles."
+
+      *goto dnh_pb_talk_menu
+  # Step back from the sideboard.
+    "Appreciate the talk," you say, pushing back your stool.
+
+    Otis lifts a broad hand in farewell and returns to his mugs.
+
+    *goto dnh_pb_hall
+
+*comment ── THE DICE TABLE ── Up only at night, when carters and off-duty riders are off the road.
+*label dnh_pb_dice
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  A few limestone carters and off-duty escort riders have a game going at the far plank table, passing a scuffed wooden die-cup hand to hand over a chalked ring.
+*else
+  The far plank table stands bare. The carters and garrison riders who run the game are out on the roads and ramparts at this hour.
+
+*label dnh_pb_dice_menu
+*choice
+  *if ((((time_period = "Night") or (time_period = "Pre-Dawn")) and ((pick_dice_bankroll > 0) and ((((gold * 100) + (silver * 10)) + copper) >= 4))))
+    # Settle in for a round at the dice table. [DC 10]
+      *set wager_bankroll_var "pick_dice_bankroll"
+      *set wager_ante_copper 4
+      *set wager_win_copper 8
+      *set check_dc 10
+      *gosub_scene economy resolve_wager
+      *set hours_to_pass 0
+      *set minutes_to_pass 15
+      *set time_advance_call_id "dnh_pb_dice"
+      *gosub_scene calendar advance_time
+      *gosub_scene calendar recalc_hp_from_neglect
+      *if (hp_current <= 0)
+        *set death_cause "exhaustion"
+        *goto_scene death death_screen
+      *if (check_success)
+        You trade the cup around the table for a quarter hour, reading the bounce of the bone dice until the throws fall cleanly your way. Copper slides across the plank to your hand.
+        [b][🎲 Dice Wager Won: +8 Copper Bits][/b]
+      *else
+        You hold your seat for a quarter hour, but the throws never break your way. The dice clatter short of the mark, and another player sweeps up the pot.
+      *goto dnh_pb_dice_menu
+  # Go back to the taproom.
+    *goto dnh_pb_hall
+
+*comment ── THE STABLE YARD ── Outdoors behind the inn, matching Village_Stable_Yard_Day.png.
+*label dnh_pb_yard
+*set scenery_subplace "dennholt_pick_and_bridle_yard"
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+
+[b]◈ THE PICK AND BRIDLE: STABLE YARD[/b]
+*line_break
+A packed-earth and cobbled yard lies behind the inn's thick stone wall, with a long water trough and a timber hitching rail hung with iron rings in the middle. Covered stalls with fresh hay and hanging leather bridles run along one side, while an open shed opposite shelters stacked coal sacks, split firewood, and an unhitched stone cart. Hay, horse, and chalk grit hang on the highland breeze.
+*if (weather_severity >= 3)
+  The horses stand pressed deep inside the stalls while wind drives harsh weather off the crest across the open yard.
+*elseif (weather = "Rain")
+  Rain patters over the cobbles around the water trough and drips steadily from the stall eaves.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Slush gathers along the hitching rail and the stacked firewood under the shed roof.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  A single horn lantern hangs by the stable post, throwing a quiet ring of light across the trough and hitching rail.
+*choice
+  *if ((has_horse) or ((sts_stage = "ready") and (sts_beast)))
+    # Step down to the stalls to check on @{(has_horse) ${horse_name}|the recovered animal}.
+      *gosub_scene stable_yard st_stall_menu
+      *goto dnh_pb_yard
+  # Go back inside.
+    *goto dnh_pb_hall
+  # Step back out onto Dennholt's lane.
+    *goto_scene forts/dennholt/dennholt dnh_return

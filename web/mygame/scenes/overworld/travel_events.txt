@@ -1,6 +1,6 @@
 *comment ====================================================================================
 *comment ROAD EVENTS ON A SOLO JOURNEY. One label per event, named te_<id> (its other labels start with the same name), reached from overworld.txt ow_event when ow_event_id is that id. The row that says where,
-*comment when and how often an event happens lives in web/mygame/overworld-data.js (TRAVEL_EVENTS): add the row there, add a label here and one branch in ow_event, and nothing else changes.
+*comment when and how often an event happens lives in web/mygame/travel-events-data.js (TRAVEL_EVENTS): add the row there, add a label here and one branch in ow_event, and nothing else changes.
 *comment
 *comment The player is standing on the tile the walk stopped on (ow_pos), the clock has moved, and ow_goal is the tile the trip was bound for. An event page follows the usual rules: a page does not read
 *comment what it changes, a roll is made before the time it costs (one advance_time per page), and an event ends with a page break and a *goto_scene to overworld/overworld ow_event_done. An event
@@ -11,7 +11,7 @@
 *comment was used (check_skill). The stranger is made from the trip's own seed (ow_event_seed), so a refresh never changes who it is, and is unnamed until they give their name themselves. These are
 *comment repeatable: a low chance, the name generator and two or three small variations keep them from feeling like a loop.
 *comment ====================================================================================
-*comment ── THE WOLVES OF LANGSTON (the user's design, 2026-11-01) ── Not a road event of the random table: overworld-data.js wolvesStartPlan stops the first daylight or dusk journey that ends at Langston once the quest's day has come (wol_start_day, rolled between 30 and 60). The player is standing on Langston's tile with
+*comment ── THE WOLVES OF LANGSTON (the user's design, 2026-11-01) ── Not a road event of the random table: travel-events-data.js wolvesStartPlan stops the first daylight or dusk journey that ends at Langston once the quest's day has come (wol_start_day, rolled between 30 and 60). The player is standing on Langston's tile with
 *comment the road behind them, which is exactly where Chapter 1 opens (wolves_of_langston_chapter_1.txt wol_ch1_start: "You crest a low rise. Langston lies ahead."). The chapter plays the road, the funeral and the mayor's request and ends in Langston, so this hands over for good: it leaves the map the way "Go into Langston"
 *comment does (ow_on false, no climate shift) and never returns to ow_event_done.
 *label te_wolves_start
@@ -33,7 +33,7 @@ Nothing happens here yet. This stands where the first road event will go.
 
 *comment ── the stranger: a person from the trip's seed, plus which of the event's variations it is and how generous the thanks are. Fixed-value sets, so a replay of the page makes the same person. ──
 *comment ====================================================================================
-*comment THE HALE RING. One-time only: overworld-data.js's haleRingPlan makes a seeded 5% daylight/dusk roll on the three road nodes between Port Valen and Timbermouth. The stage changes before any check, so the ring cannot duplicate on a refresh.
+*comment THE HALE RING. One-time only: travel-events-data.js's haleRingPlan makes a seeded 5% daylight/dusk roll on the three road nodes between Port Valen and Timbermouth. The stage changes before any check, so the ring cannot duplicate on a refresh.
 *comment ====================================================================================
 *label te_hale_ring
 [b]◈ A FLASH IN THE SCREE[/b]

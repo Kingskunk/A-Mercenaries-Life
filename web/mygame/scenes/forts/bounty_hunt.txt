@@ -320,7 +320,7 @@ ${bh_say}
 *set time_advance_call_id "bh_walk_1"
 *gosub bh_clock
 *if (not(bh_pay_locked)) or (not(locked_bh_pay_page_id = page_id))
-  *script var p = String(stats.bh_slot), O = window.Overworld, R = O.bountyRegions[String(stats[p + "region"])] || {}; stats[p + "pay"] = Number(stats[p + "pay"]) + 10; stats[p + "pay_text"] = O.coinText(stats[p + "pay"]); stats[p + "done"] = true; stats[p + "found"] = false; stats[p + "wound_hp"] = 0; stats[p + "until"] = Math.max(Number(stats[p + "until"]), Number(stats.campaign_day) + 30); stats.bh_pay_at = R.payAt || "a fort";
+  *script var p = String(stats.bh_slot), O = window.Overworld, R = O.bountyRegions[String(stats[p + "region"])] || {}; stats[p + "pay"] = Number(stats[p + "pay"]) + 10; stats[p + "alive"] = true; stats[p + "pay_text"] = O.coinText(stats[p + "pay"]); stats[p + "done"] = true; stats[p + "found"] = false; stats[p + "wound_hp"] = 0; stats[p + "until"] = Math.max(Number(stats[p + "until"]), Number(stats.campaign_day) + 30); stats.bh_pay_at = R.payAt || "a fort";
   *set bh_pay_locked true
   *set locked_bh_pay_page_id page_id
 *set ow_pos bh_town

@@ -75,7 +75,7 @@ function byScenes(match) {
 if (flags.touches && flags.touches !== true) byScenes(sceneMatcher(String(flags.touches).split(",")));
 if (flags.changed) {
   // Files every script loads (scripted_play.js's own load list and the tool itself): a change to one can move any script, so all of them run.
-  const SHARED = /^(web\/(scene|navigator|util)\.js|headless\.js|tools\/scripted_play\.js|web\/mygame\/(names-data|overworld-data|contracts-data|caravan-data|bounty-data|inventory-data|inventory|market|world|tradebook|discard|mygame)\.js|web\/mygame\/[\w-]+\.generated\.js)$/;
+  const SHARED = /^(web\/(scene|navigator|util)\.js|headless\.js|tools\/scripted_play\.js|web\/mygame\/(names-data|overworld-data|contracts-data|caravan-data|travel-events-data|bounty-data|inventory-data|inventory|market|world|tradebook|discard|mygame)\.js|web\/mygame\/[\w-]+\.generated\.js)$/;
   let status = "";
   try { status = execSync("git status --porcelain -uall", { cwd: ROOT, encoding: "utf8" }); } catch (e) { console.log("play_all: --changed needs git (" + e.message + ")"); process.exit(1); }
   const paths = status.split(/\r?\n/).filter(Boolean).map(function (l) { const p = l.slice(3).replace(/^"|"$/g, ""); return p.indexOf(" -> ") >= 0 ? p.split(" -> ")[1] : p; });

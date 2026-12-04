@@ -151,6 +151,7 @@ ${bn_crime} Last seen near ${bn_seen}. Reward ${bn_pay}, paid at ${bn_at}.
     *set {(bs_dst & "done")} false
     *set {(bs_dst & "wound_hp")} 0
     *set {(bs_dst & "wound_day")} 0
+    *set {(bs_dst & "alive")} false
     *set {(bs_dst & "until")} {(bs_src & "until")}
   *set bty_take_locked true
   *set locked_bty_take_page_id page_id
@@ -170,7 +171,7 @@ You press your Insignia to the notice. The disc warms against your palm, and the
 *comment from bty_hand_ copies made inside the lock, since the slot itself is empty on a replay. ──
 *label bb_hand
 *if (not(bty_hand_locked)) or (not(locked_bty_hand_page_id = page_id))
-  *script var p = "bty" + (Number(stats.bty_hand_n) || 1) + "_"; stats.bty_hand_who = String(stats[p + "short"]); stats.bty_hand_pay = Number(stats[p + "pay"]) || 0; stats.bty_hand_pay_text = String(stats[p + "pay_text"]); stats.bty_hand_gov = String(stats[p + "gov"]); stats[p + "on"] = false; stats[p + "done"] = false;
+  *script var p = "bty" + (Number(stats.bty_hand_n) || 1) + "_"; stats.bty_hand_who = String(stats[p + "short"]); stats.bty_hand_pay = Number(stats[p + "pay"]) || 0; stats.bty_hand_pay_text = String(stats[p + "pay_text"]); stats.bty_hand_gov = String(stats[p + "gov"]); var pool = stats[p + "beast"] === true || stats[p + "beast"] === "true" ? "handInBeast" : (stats[p + "alive"] === true || stats[p + "alive"] === "true" ? "handInAlive" : "handInOutlaw"); stats.bty_hand_line = window.Overworld.bountyLine(pool, stats[p + "seed"], 91, { short: stats.bty_hand_who }); stats[p + "on"] = false; stats[p + "done"] = false;
   *set currency_add_amount bty_hand_pay
   *gosub_scene economy currency_add
   *script if (window.Insignia && stats.bty_hand_gov) { window.Insignia.credit(stats, stats.bty_hand_gov); stats.bty_ins_line = window.Insignia.line(stats, stats.bty_hand_gov); } else stats.bty_ins_line = "";
@@ -184,6 +185,8 @@ You press your Insignia to the notice. The disc warms against your palm, and the
   Someone in charge here holds your Insignia to the notice, sees it marked done, and counts out the reward.
 *else
   ${bty_payer_line}
+
+${bty_hand_line}
 
 The notice for ${bty_hand_who} fades from the disc.
 
