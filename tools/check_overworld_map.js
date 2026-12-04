@@ -17,6 +17,7 @@ const GAME = path.join(ROOT, "web", "mygame");
 
 global.window = {};
 require(path.join(GAME, "overworld-data.js"));
+require(path.join(GAME, "caravan-data.js"));
 const O = global.window.Overworld;
 const scene = fs.readFileSync(path.join(GAME, "scenes", "overworld", "overworld.txt"), "utf8");
 const startup = fs.readFileSync(path.join(GAME, "scenes", "startup.txt"), "utf8");

@@ -115,7 +115,7 @@ A place can pass every check and still be missing one of these, because no tool 
 | Sound | `ALIAS` in `web/mygame/ambience.js` | When the place should sound like another kind of place |
 | Named people | `RESERVED` in `web/mygame/names-data.js`: first and last name of each | When someone is named |
 | Lorebook | No entry of its own: a gated paragraph in its town's or village's entry (in a city, its district's entry), unlocked by the place's first-visit flag. See "Which lorebook entries to make" below. | Always |
-| Notice board | The board's tile entry in `COURIER_TILES` in `web/mygame/overworld-data.js` | When the place holds the settlement's board |
+| Notice board | The board's tile entry in `COURIER_TILES` in `web/mygame/contracts-data.js` | When the place holds the settlement's board |
 | Water audit | The list of scenes in `tools/test_water_fill_locations.js` | When the place has water |
 
 No fitting picture or icon: stop and ask the designer. Never reuse an item or action icon. Backdrops do have generic pictures meant for sharing (`generic_village_gathering_hall`, `generic_tavern_inn`, `generic_village_inn_room`).
@@ -255,7 +255,7 @@ Build each one with section 1.
 | Who lives there | A `settlements` entry in `tools/market_defs.json`: name, population, and the phrase a rumour uses for it. A settlement with no market still eats. |
 | What it makes | `commodity.makers` on the goods in `tools/gear_catalog.json`: tile id, then `major` or `minor` |
 | A market | Search the mechanics rules for "Adding a settlement market" |
-| Notice board | A `COURIER_TILES` entry in `overworld-data.js` |
+| Notice board | A `COURIER_TILES` entry in `contracts-data.js` |
 | Wagon lines, if it has a yard | Search the mechanics rules for "To add a town" |
 | Lorebook | One place entry in the region's `lorebook-*.js`; its inn, hall, shops and other places of interest are gated paragraphs inside it, never entries of their own |
 | Water audit | `tools/test_water_fill_locations.js`, for the hub and any yard with water |

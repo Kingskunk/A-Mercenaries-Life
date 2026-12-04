@@ -1,0 +1,352 @@
+*comment ====================================================================================
+*comment THE HUNT (Resources & Quest/BOUNTY_PLAN.md, step 3): asking after a signed bounty's quarry, and searching the hunting grounds for its trail. Reached from the map card
+*comment (overworld.txt ow_here, the "Bounty:" buttons) with bty_n naming the slot (1 to 3) of bty1_ to bty3_.
+*comment   bh_ask:  on the card of the settlement the quarry was last seen near, once a day until a lead is had. A success names the area; a failure gives only a compass way.
+*comment   bh_hunt: on any hunting ground of the bounty's region once asked. Two hours and a Survival check: in the right area a success finds the trail (found); in the wrong
+*comment            area a success says plainly that the quarry has not been there, and a failure anywhere reads the same.
+*comment Still to build: the confrontation once the trail is found (step 4) and handing in proof (step 5).
+*comment ====================================================================================
+
+*comment ── the slot being worked, copied into the page's bh_ values (in a script, so a test run with no slot chosen reads slot 1 instead of a slot that does not exist) ──
+*label bh_load
+*script var p = "bty" + (Number(stats.bty_n) || 1) + "_"; stats.bh_slot = p; stats.bh_who = stats[p + "who"]; stats.bh_short = stats[p + "short"]; stats.bh_beast = !!stats[p + "beast"]; stats.bh_quarry = stats[p + "quarry"]; stats.bh_area = stats[p + "area"]; stats.bh_seen = stats[p + "seen"]; stats.bh_seen_name = stats[p + "seen_name"]; stats.bh_seed = Number(stats[p + "seed"]) || 0;
+*script var O = window.Overworld; stats.bh_area_prose = O.proseName(String(stats.bh_area)); stats.bh_here_name = O.nodes[stats.ow_pos] ? O.nodes[stats.ow_pos].name : ""; stats.bh_here_prose = O.proseName(String(stats.ow_pos)); stats.bh_dir = O.bountyDirection(String(stats.bh_seen), String(stats.bh_area)); stats.bh_dc = O.dangerOf(String(stats.ow_pos)) >= 3 ? 14 : 12;
+*return
+
+*comment ── the page's lines from the pools (bounty-data.js BOUNTY_TEXT). Called after the clock moves, so a refresh of the page picks the same lines. ──
+*label bh_lines
+*script var O = window.Overworld; var sd = stats.bh_seed, now = Number(stats.campaign_day) * 24 + Number(stats.clock_hour), here = O.nodes[stats.ow_pos], area = O.nodes[stats.bh_area], t = { short: stats.bh_short, seen: stats.bh_seen_name, area: stats.bh_area_prose, here: stats.bh_here_prose, dir: stats.bh_dir }; stats.bh_intro = O.bountyLine(stats.bh_beast ? "askIntroBeast" : "askIntroOutlaw", sd + now, 101, t); stats.bh_lead_line = O.bountyLine(stats.bh_beast ? "askBeast" : "askOutlaw", sd, 103, t); stats.bh_paid_line = O.bountyLine("askPaid", sd, 105, t); stats.bh_fail_line = O.bountyLine("askFail", sd + now, 107, t); stats.bh_search_line = O.bountyLine("search_" + (here ? here.kind : "hills"), sd + now, 109, t); stats.bh_nothing_line = O.bountyLine("searchNothing", sd + now, 111, t); stats.bh_wrong_line = O.bountyLine("searchWrong", sd + now, 113, t); stats.bh_trail_line = O.bountyLine(stats.bh_beast ? "trail_" + stats.bh_quarry : "trailOutlaw_" + (area ? area.kind : "hills"), sd, 115, t);
+*return
+
+*label bh_clock
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*comment ── asking after the quarry in the settlement it was last seen near: half an hour, then one of three ways to ask ──
+*label bh_ask
+*gosub bh_load
+*set minutes_to_pass 30
+*set hours_to_pass 0
+*set time_advance_call_id "bh_ask_1"
+*gosub bh_clock
+*gosub bh_lines
+*temp bh_coin_total (((gold * 100) + (silver * 10)) + copper)
+[b]◈ ${bh_seen_name}[/b]
+*line_break
+${bh_intro}
+
+*choice
+  # Ask carefully, and listen for what people leave out.@{show_stat_hints  [Investigation DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "investigation" "" "" "" "" ""
+    *if (check_success)
+      *goto bh_ask_found
+    *goto bh_ask_failed
+  # Fall into easy talk with whoever will stop.@{show_stat_hints  [Persuasion DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      *goto bh_ask_found
+    *goto bh_ask_failed
+  *if (bh_coin_total >= 5)
+    # Hold out five Copper Bits for anyone who saw ${bh_short}.
+      *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+        *set currency_add_amount (0 - 5)
+        *gosub_scene economy currency_add
+        *set currency_txn_locked true
+        *set locked_currency_txn_page_id page_id
+      *set bh_lead_line bh_paid_line
+      *goto bh_ask_found
+
+*comment A lead: the area by name. Plain sets on a fresh page, so a replay is harmless.
+*label bh_ask_found
+*script var p = stats.bh_slot; stats[p + "asked"] = true; stats[p + "lead"] = true; stats[p + "ask_day"] = Number(stats.campaign_day);
+${bh_lead_line}
+
+[b][🐾 Lead: ${bh_short}, gone toward ${bh_area_prose}][/b]
+*page_break Walk on…
+*goto_scene overworld/overworld ow_here
+
+*comment No lead: an hour more and a compass way only. Plain sets on a fresh page, so a replay is harmless.
+*label bh_ask_failed
+*set minutes_to_pass 60
+*set hours_to_pass 0
+*set time_advance_call_id "bh_ask_2"
+*gosub bh_clock
+*gosub bh_lines
+*script var p = stats.bh_slot; stats[p + "asked"] = true; stats[p + "ask_day"] = Number(stats.campaign_day); stats[p + "dir"] = stats.bh_dir;
+${bh_fail_line}
+
+[b][🐾 Lead: ${bh_short}, headed ${bh_dir} from ${bh_seen_name}][/b]
+*page_break Walk on…
+*goto_scene overworld/overworld ow_here
+
+*comment ── searching a hunting ground: two hours, one Survival check (disadvantage in the dark) ──
+*label bh_hunt
+*gosub bh_load
+*set hours_to_pass 2
+*set minutes_to_pass 0
+*set time_advance_call_id "bh_hunt_1"
+*gosub bh_clock
+*gosub bh_lines
+[b]◈ ${bh_here_name}[/b]
+*line_break
+${bh_search_line}
+
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set disadvantage true
+*gosub_scene dice_engine roll_skill_check bh_dc "survival" "" "" "" "" ""
+*if (not(check_success))
+  ${bh_nothing_line}
+
+  *page_break Walk on…
+  *goto_scene overworld/overworld ow_here
+*if (not(ow_pos = bh_area))
+  ${bh_wrong_line}
+
+  *page_break Walk on…
+  *goto_scene overworld/overworld ow_here
+*script stats[stats.bh_slot + "found"] = true;
+${bh_trail_line}
+
+[b][🐾 Trail found: ${bh_short}, in ${bh_area_prose}][/b]
+*page_break Walk on…
+*goto_scene overworld/overworld ow_here
+
+*comment ====================================================================================
+*comment STEP 4: closing in once the trail is found (the "Bounty: close in on" button on the right area's card). Three ways in, as QUEST_DESIGN_RULES asks: careful (Stealth: surprise),
+*comment clever (an outlaw: Deception for surprise, or Intimidation to make them give up; a beast: Survival bait that starts it at half health), and straight in. A failed clever way
+*comment gives the quarry the opening edge. The fight comes from Overworld.bountyArm (the seed decides the outlaw's weapon and companions, or the beast's numbers).
+*comment   victory: the Insignia marks the bounty done (handed in at any fort of the region, step 5).
+*comment   retreat: the quarry moves to another ground with a new sighting, and keeps its wounds until a night has passed (btyN_wound_hp, btyN_wound_day).
+*comment   surrender: a short walk to the nearest settlement's lockup with one escape try on the way; caught, the bounty is done and pays a silver more; escaped, it moves like a retreat.
+*comment ====================================================================================
+
+*comment ── one line from a pool (bh_pool) into bh_say, for the step 4 pages. The seed and the day pick it. ──
+*label bh_say
+*script var O = window.Overworld; stats.bh_say = O.bountyLine(String(stats.bh_pool), Number(stats.bh_seed) + Number(stats.campaign_day) * 7, 121, { short: stats.bh_short, seen: stats.bh_seen_name, town: stats.bh_town_name, lockup: stats.bh_lockup });
+*return
+
+*label bh_close
+*gosub bh_load
+*set minutes_to_pass 30
+*set hours_to_pass 0
+*set time_advance_call_id "bh_close_1"
+*gosub bh_clock
+*gosub bh_lines
+*script var O = window.Overworld, n = O.nodes[stats.ow_pos], f = O.bountyFight(String(stats.bh_quarry), stats.bh_seed, O.dangerOf(String(stats.ow_pos))), t = { short: stats.bh_short }, sd = Number(stats.bh_seed) + Number(stats.campaign_day) * 7; stats.bh_mates = f && !f.beast ? f.mates.length : 0; stats.bh_close_line = O.bountyLine(stats.bh_beast ? "closeBeast" : "closeOutlaw_" + (n ? n.kind : "hills"), sd, 131, t); stats.bh_mates_line = stats.bh_mates ? O.bountyLine(stats.bh_mates > 1 ? "closeMates2" : "closeMates1", sd, 133, t) : ""; stats.bh_here_slug = String(n ? n.name : "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+*set bh_bait false
+[b]◈ ${bh_here_name}[/b]
+*line_break
+${bh_close_line}
+*if (bh_mates > 0)
+  ${bh_mates_line}
+
+*choice
+  *if (bh_beast)
+    # Work in close from downwind.@{show_stat_hints  [Stealth DC 13]|}
+      *goto bh_sneak
+    # Bait the ground and wait for it to come.@{show_stat_hints  [Survival DC 13]|}
+      *gosub_scene dice_engine roll_skill_check 13 "survival" "" "" "" "" ""
+      *if (check_success)
+        *set bh_pool "baitWin"
+        *gosub bh_say
+        ${bh_say}
+
+        *set bh_bait true
+        *goto bh_fight
+      *set bh_pool "baitFail"
+      *gosub bh_say
+      ${bh_say}
+
+      *set combat_enemy_advantage true
+      *goto bh_fight
+  *if (not(bh_beast))
+    # Creep up on the camp unseen.@{show_stat_hints  [Stealth DC 13]|}
+      *goto bh_sneak
+    # Walk in openly as a traveller wanting a share of the fire.@{show_stat_hints  [Deception DC 14]|}
+      *gosub_scene dice_engine roll_skill_check 14 "deception" "" "" "" "" ""
+      *if (check_success)
+        *set bh_pool "bluffWin"
+        *gosub bh_say
+        ${bh_say}
+
+        *set combat_player_surprise true
+        *set advantage true
+        *goto bh_fight
+      *set bh_pool "bluffFail"
+      *gosub bh_say
+      ${bh_say}
+
+      *set combat_enemy_advantage true
+      *goto bh_fight
+    # Call on ${bh_short} to give up.@{show_stat_hints  [Intimidation DC 15]|}
+      *gosub_scene dice_engine roll_skill_check 15 "intimidation" "" "" "" "" ""
+      *if (check_success)
+        *goto bh_surrender
+      *set bh_pool "callFail"
+      *gosub bh_say
+      ${bh_say}
+
+      *set combat_enemy_advantage true
+      *goto bh_fight
+  # Go straight in.
+    *set bh_pool "direct"
+    *gosub bh_say
+    ${bh_say}
+
+    *goto bh_fight
+
+*label bh_sneak
+*gosub_scene dice_engine roll_skill_check 13 "stealth" "" "" "" "" ""
+*if (check_success)
+  *set bh_pool "sneakWin"
+  *gosub bh_say
+  ${bh_say}
+
+  *set combat_player_surprise true
+  *set advantage true
+  *goto bh_fight
+*set bh_pool "sneakFail"
+*gosub bh_say
+${bh_say}
+
+*goto bh_fight
+
+*comment ── the fight: bountyArm fills the library slots, then the outcome ──
+*label bh_fight
+*script stats.bh_count = window.Overworld.bountyArm(stats, String(stats.bh_slot), !!stats.bh_bait);
+*set bh_bait false
+*set combat_is_nonlethal false
+*set combat_no_morale true
+*set combat_open_sky true
+*set combat_terrain_layout "random_light"
+*set scenery_combat_place bh_here_slug
+*gosub_scene combat fight_library
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_location_name bh_here_name
+  *set death_enemy_epithet bh_short
+  *goto_scene death death_screen
+*if (combat_outcome = "victory")
+  *goto bh_won
+*set bh_keep_wound true
+*goto bh_retreat
+
+*comment ── the quarry is dead: the Insignia marks the bounty done (plain sets; a replay is harmless) ──
+*label bh_won
+*script var p = String(stats.bh_slot), O = window.Overworld, R = O.bountyRegions[String(stats[p + "region"])] || {}; stats[p + "done"] = true; stats[p + "found"] = false; stats[p + "wound_hp"] = 0; stats[p + "until"] = Math.max(Number(stats[p + "until"]), Number(stats.campaign_day) + 30); stats.bh_pay_at = R.payAt || "a fort";
+*if (bh_beast)
+  *set bh_pool "winBeast"
+*else
+  *set bh_pool "winOutlaw"
+*gosub bh_say
+${bh_say}
+*set bh_pool "insignia"
+*gosub bh_say
+${bh_say}
+
+[b][🏷️ Bounty done: ${bh_short}. Hand it in at ${bh_pay_at}.][/b]
+*page_break Walk on…
+*goto_scene overworld/overworld ow_here
+
+*comment ── moving the quarry after a retreat or an escape: another ground and a new sighting, under a lock so a refresh does not move it twice. bh_keep_wound true keeps the lead's
+*comment health from the fight (until a night has passed); false clears it. ──
+*label bh_move_quarry
+*if (not(bh_move_locked)) or (not(locked_bh_move_page_id = page_id))
+  *script var p = String(stats.bh_slot), O = window.Overworld, m = O.bountyMove(String(stats[p + "region"]), String(stats[p + "quarry"]), String(stats[p + "area"]), stats[p + "seed"], stats.campaign_day), hp = Number(stats.combat_enemy_hp) || 0; stats[p + "wound_hp"] = (stats.bh_keep_wound && hp > 0) ? hp : 0; stats[p + "wound_day"] = Number(stats.campaign_day); if (m) { stats[p + "area"] = m.area; stats[p + "area_name"] = m.areaName; stats[p + "seen"] = m.seen; stats[p + "seen_name"] = m.seenName; } stats[p + "asked"] = false; stats[p + "lead"] = false; stats[p + "found"] = false; stats[p + "dir"] = ""; stats[p + "ask_day"] = -1;
+  *set bh_move_locked true
+  *set locked_bh_move_page_id page_id
+*script stats.bh_seen_name = stats[String(stats.bh_slot) + "seen_name"];
+*set bh_keep_wound false
+*return
+
+*label bh_retreat
+*gosub bh_move_quarry
+*set bh_pool "retreat"
+*gosub bh_say
+${bh_say}
+*set bh_pool "moved"
+*gosub bh_say
+${bh_say}
+
+[b][🐾 ${bh_short} has moved on: last seen near ${bh_seen_name}][/b]
+*page_break Walk on…
+*goto_scene overworld/overworld ow_here
+
+*comment ── an outlaw gives up: bound, and walked to the nearest settlement of the region (its lockup), with one escape try on the way ──
+*label bh_surrender
+*script var p = String(stats.bh_slot), O = window.Overworld, s = O.bountySightings(String(stats[p + "region"]), String(stats.ow_pos)), town = s[0] || String(stats.ow_pos), n = O.nodes[town] || { name: "the nearest village", kind: "village" }, r = O.route(String(stats.ow_pos), town); stats.bh_town = town; stats.bh_town_name = n.name; stats.bh_lockup = n.kind === "city" ? "the watch house" : (n.kind === "town" ? "the town lockup" : "the village lockup"); stats.bh_walk_minutes = r && r.ok ? Math.round(r.minutes) : 120;
+*set bh_pool "surrender"
+*gosub bh_say
+${bh_say}
+*if (bh_mates > 0)
+  *set bh_pool "surrenderMates"
+  *gosub bh_say
+  ${bh_say}
+
+*set bh_pool "walk"
+*gosub bh_say
+${bh_say}
+*set bh_pool "bolt"
+*gosub bh_say
+${bh_say}
+
+*choice
+  # Run ${bh_short} down.@{show_stat_hints  [Athletics DC 13]|}
+    *gosub_scene dice_engine roll_skill_check 13 "athletics" "" "" "" "" ""
+    *if (check_success)
+      *set bh_pool "caught"
+      *goto bh_lockup
+    *goto bh_escape
+  # Shout ${bh_short} to a stop.@{show_stat_hints  [Intimidation DC 13]|}
+    *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
+    *if (check_success)
+      *set bh_pool "halted"
+      *goto bh_lockup
+    *goto bh_escape
+
+*comment Caught: the rest of the walk, then the lockup. Taken alive pays a silver mark more, under a lock so a refresh does not add it twice.
+*label bh_lockup
+*gosub bh_say
+${bh_say}
+
+*set minutes_to_pass bh_walk_minutes
+*set hours_to_pass 0
+*set time_advance_call_id "bh_walk_1"
+*gosub bh_clock
+*if (not(bh_pay_locked)) or (not(locked_bh_pay_page_id = page_id))
+  *script var p = String(stats.bh_slot), O = window.Overworld, R = O.bountyRegions[String(stats[p + "region"])] || {}; stats[p + "pay"] = Number(stats[p + "pay"]) + 10; stats[p + "pay_text"] = O.coinText(stats[p + "pay"]); stats[p + "done"] = true; stats[p + "found"] = false; stats[p + "wound_hp"] = 0; stats[p + "until"] = Math.max(Number(stats[p + "until"]), Number(stats.campaign_day) + 30); stats.bh_pay_at = R.payAt || "a fort";
+  *set bh_pay_locked true
+  *set locked_bh_pay_page_id page_id
+*set ow_pos bh_town
+*set bh_pool "lockup"
+*gosub bh_say
+${bh_say}
+
+[b][🏷️ Bounty done: ${bh_short}, taken alive. Hand it in at ${bh_pay_at}.][/b]
+*page_break Walk on…
+*goto_scene overworld/overworld ow_here
+
+*comment Escaped: half an hour lost, and the quarry moves on with no wounds.
+*label bh_escape
+*set minutes_to_pass 30
+*set hours_to_pass 0
+*set time_advance_call_id "bh_escape_1"
+*gosub bh_clock
+*set bh_pool "escaped"
+*gosub bh_say
+${bh_say}
+*set bh_keep_wound false
+*gosub bh_move_quarry
+*set bh_pool "moved"
+*gosub bh_say
+${bh_say}
+
+[b][🐾 ${bh_short} has escaped: last seen near ${bh_seen_name}][/b]
+*page_break Walk on…
+*goto_scene overworld/overworld ow_here

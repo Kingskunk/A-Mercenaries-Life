@@ -269,6 +269,24 @@
         return out;
       },
       see: ["addercombe", "rafe_sutton", "mabel_pryor"]
+    },
+
+    {
+      id: "dennholt", category: "places", title: "Dennholt",
+      sub: "Crown marcher castle village & penal limestone quarry",
+      role: "Castle village on the highland edge",
+      tags: ["Dennholt", "Western Vale", "House Gault", "Fort"],
+      aliases: ["Dennholt", "Dennholt Castle", "Dennholt Castle Gate", "The Pick and Bridle", "Dennholt Market"],
+      link: ["Dennholt"],
+      unlock: "dnh_seen",
+      body: function (s) {
+        var out = [
+          "A small grey stone fortress and castle village perched where the open downs give way to bare highland rock, seven miles south of [[esthorpe|Esthorpe]] and seven miles southeast of [[addercombe|Addercombe]]. Low slate-roofed cottages for carters, quarry hands, and off-duty guards huddle below the ramparts beside a white-dusted wagon stand and a thick-walled stone inn, while a wide pale limestone quarry cuts into the stepped ridge above."
+        ];
+        out.push("Unlike the villages of Harwick and Hartwell, Dennholt is a Crown marcher castle held directly for Countess Avelina Gault by castellan Lady Perrin Hollis. Prisoners sent from across the realm work its limestone benches under armed warders, supplying cut building stone to the downs while garrison escort riders patrol the rough highland border beyond.");
+        return out;
+      },
+      see: ["esthorpe", "addercombe", "house_gault"]
     }
 
   ]);

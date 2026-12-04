@@ -128,6 +128,9 @@
     // refresh -- before dg_run_begin right after it) and after dg_run_end clears it, instead of the district
     // fallback (longshade/longshade_forest, port_valen_silt_conduits: same *goto_scene-only shape, same gap).
     "longshade/longshade_forest": "longshade_forest",
+    "forts/fellgate": "fellgate",          // Fellgate's yard wears the fort picture until a yard picture exists
+    "forts/dennholt/dennholt": "village_green", // placeholder until custom Dennholt art exists
+    "forts/bounty_board": "fellgate",      // the bounty board page: Fellgate is the only fort with a board so far; a second fort needs a rule on bty_origin
     "longshade/longshade_dryad": "longshade_fluralainns_grove_regrowth",
     "port_valen/port_valen_silt_conduits": "silt_conduits",
     "alderford/wagon_lot": "river_carters_lot",
@@ -231,7 +234,7 @@
   }
 
   // the rules, tried in order; each gets the stats and returns the name of where the player is, or nothing
-  function tile(s) { var O = window.Overworld; return (s.ow_on || ((s.sceneName === "port_valen/radiant/hall_road" || s.sceneName === "port_valen/radiant/hall_writ" || s.sceneName === "port_valen/radiant/hall_stray") && s.current_district === "overworld")) && O && O.nodes ? O.nodes[s.ow_pos] : null; }
+  function tile(s) { var O = window.Overworld; return (s.ow_on || ((s.sceneName === "port_valen/radiant/hall_road" || s.sceneName === "port_valen/radiant/hall_writ" || s.sceneName === "port_valen/radiant/hall_stray" || s.sceneName === "forts/bounty_hunt") && s.current_district === "overworld")) && O && O.nodes ? O.nodes[s.ow_pos] : null; }
   function escortTile(s) { var O = window.Overworld; return s.sceneName === "port_valen/radiant/hall_escort" && (s.rj_escort_road || s.rj_escort_stage === "done") && O && O.nodes ? O.nodes[s.es_leg_to] : null; }
   var ESCORT_YARD_PLACES = { pv: "city_wagon_yard", tm: "timber_wagon_lot", af: "river_carters_lot", lg: "vale_gate_wagon_lot", ht: "vale_gate_wagon_lot" };
   var BOARD_PLACES = {

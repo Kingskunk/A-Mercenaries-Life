@@ -1,0 +1,174 @@
+*comment ====================================================================================
+*comment FELLGATE: the Scales' border fort at the western end of the Longshade (overworld tile "fg"). The first fort with a scene of its own; later forts follow this file's shape.
+*comment Built so far (2026-12-03): the yard with its three description layers (place, sky, yard), arrival from the tile (fg_arrive), the bounty board (forts/bounty_board.txt,
+*comment Resources & Quest/BOUNTY_PLAN.md), and the way back out. A fort is not a settlement: no inn, no Town card, no market.
+*comment Backdrop: the tile's fellgate picture (scenery.js SCENE_PLACES) until a yard picture exists; ambience "warcamp" through ambience.js ALIAS fellgate.
+*comment ====================================================================================
+
+*label fellgate
+*gosub fg_enter
+*gosub fg_header
+*gosub fg_layers
+*goto fg_menu
+
+*comment Shared setup so a direct visit and a later return land in the same state. fg_first_hub is true only on the first visit.
+*label fg_enter
+*temp fg_first_hub false
+*if (not(fg_seen))
+  *set fg_first_hub true
+*set current_district "fellgate"
+*set fg_seen true
+*gosub_scene calendar update_hub_condition
+*return
+
+*comment The overworld's Fellgate tile (fg) enters here. Through the gate and into the yard costs five minutes once per arrival.
+*label fg_arrive
+*set minutes_to_pass 5
+*set time_advance_call_id "fg_arrive_1"
+*gosub fg_walk_time
+*temp fg_first_arrival false
+*if (not(fg_arrival_seen))
+  *set fg_first_arrival true
+*set fg_arrival_seen true
+*gosub fg_enter
+*gosub fg_header
+*if (fg_first_arrival)
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    A sentry opens the small door set in the gate, holds a lantern up to your face, and steps aside to let you in.
+  *else
+    The militia at the barrier look you over, ask where you have come from, and wave you on under the arch.
+*else
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    The sentry at the small door in the gate knows your face by now and lets you through.
+  *else
+    You pass the barrier and go in under the arch.
+
+*gosub fg_layers
+*goto fg_menu
+
+*label fg_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label fg_header
+[b]◈ FELLGATE[/b]
+*line_break
+*return
+
+*label fg_layers
+*gosub fg_place
+*gosub fg_sky
+*gosub fg_street
+*return
+
+*comment Places return here without repeating the full yard description.
+*label fg_return
+*gosub fg_enter
+*gosub fg_header
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  You come back across the dark yard toward the brazier by the inner gate.
+*else
+  You come back out into Fellgate's yard.
+*goto fg_menu
+
+*label fg_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page.
+*set wait_ok_page page_id
+*choice
+  # [b]The bounty board[/b]: wanted notices by the inner gate.
+    *goto fg_board
+  # [b]The gate[/b]: leave Fellgate.
+    *set ow_pos "fg"
+    *goto_scene overworld/overworld ow_here
+
+*comment The bounty board: the board's look here, then the shared board page (forts/bounty_board.txt), which lists the Reach postings and comes back to fg_menu.
+*label fg_board
+*set bty_origin "fg"
+*set bty_payer_line "The sergeant at the gatehouse window beside the board takes your Insignia, holds it to a brass plate set in the sill until the notice shows on its face, and counts the reward out onto the sill."
+The board stands by the inner gate under a little roof of shingles, a slab of oak pocked with old nail holes. Wanted notices hang from the nails, some fresh, some curling at the corners.
+
+*goto_scene forts/bounty_board bb_list
+
+*comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once.
+*label fg_place
+*if (fg_first_hub)
+  Inside the gate the road becomes a yard of packed grit, closed in by grey walls. Stables and a long barracks stand against the forest side, and on the mountain side the yard ends at bare rock, where steps are cut up to the wall walk.
+
+  By the inner gate, a board under a small roof stands on two posts. The yard smells of horses, wood smoke and the pine of the forest outside.
+
+*else
+  Fellgate's yard lies between the barracks and the bare rock of the mountain, with the stables along the forest wall and the board by the inner gate.
+
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state.
+*label fg_sky
+*temp fg_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set fg_dark true
+*if (weather = "Rain")
+  Rain drips in a line off the barracks roof and darkens the grit underfoot. Water trickles down the cut steps from the rock.
+*elseif (weather = "Storm")
+  Wind howls over the wall and throws rain across the yard in hard gusts. Water pours down the rock face and floods along the foot of the wall.
+*elseif (weather = "Fog")
+  Mist hangs in the yard, and the top of the wall fades into it. The mountain above is gone entirely.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Snow settles on the wall walk and the barracks roof and blows into drifts against the stable doors.
+*elseif (weather = "Blizzard")
+  Blowing snow fills the yard, and even the barracks across it is only a dark shape.
+*elseif (weather = "Clear")
+  *if (fg_dark)
+    Stars crowd the narrow strip of sky between the wall and the mountain, and the air coming off the rock is cold.
+  *elseif (time_period = "Dusk")
+    The mountain's shadow has already crossed the yard, though the sky above the wall still holds the light.
+  *else
+    Sunlight comes over the wall and lies across half the yard. The other half sits in the mountain's shadow.
+*else
+  *if (fg_dark)
+    A low, starless sky sits over the wall, and the yard is lit only by the brazier at the inner gate.
+  *else
+    Flat cloud hangs low on the mountain, and the yard lies in dull, even light.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Puddles stand across the yard, and the grit by the stables is churned to mud.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The yard's grit is dark and damp, and the cut steps are still wet.
+
+*return
+
+*comment ── LAYER 3: YARD ── Who is about. The rotating vignette follows the clock.
+*label fg_street
+*temp fg_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+*temp fg_night false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set fg_night true
+*if ((street_life = "empty") and (not(fg_night)))
+  The yard is empty. The barracks doors are shut, the stable doors are barred, and the sentries have gone in under the gate arch.
+  *return
+*if (fg_night)
+  *if (fg_vignette = 1)
+    A brazier burns by the inner gate, and a sentry walks the wall above it, stopping now and then to look west.
+  *elseif (fg_vignette = 2)
+    Lamplight shows under the barracks door, with a low murmur of voices and the click of dice.
+  *else
+    A horse stamps in the stables, and the sentry on the wall calls the hour down to the one at the gate.
+  *return
+*if (time_period = "Dusk")
+  The day watch comes down off the wall walk as the night watch climbs up, and someone lights the brazier by the inner gate.
+  *return
+*if (fg_vignette = 1)
+  Militia drill in pairs by the barracks, spear against shield, while a sergeant calls the time.
+*elseif (fg_vignette = 2)
+  A farrier works at the stable door with a horse's hoof clamped between his knees.
+*elseif (fg_vignette = 3)
+  A timber wagon waits at the barrier while two militiamen count the logs and chalk a number on the tailboard.
+*else
+  Two of the militia carry buckets from the cistern by the barracks, slopping water on the grit as they go.
+*return

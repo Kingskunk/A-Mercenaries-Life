@@ -8,6 +8,7 @@
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 const reg = require("./gen_city_settlements.js");
 global.window = global; require(path.join(__dirname, "..", "web", "mygame", "overworld-data.js"));
+require(path.join(__dirname, "..", "web", "mygame", "caravan-data.js"));
 const ONLY = (process.argv.find(x => /^--service=/.test(x)) || "").slice(10);   // e.g. --service=lot: measure one kind of route
 
 const ROOT = path.join(__dirname, "..");

@@ -7,7 +7,7 @@
 *comment no penalty and no message (radiant_hub.txt rh_check). Letters, sealed contracts and small parcels only: more valuable work is for the higher Insignia ranks (not built), and a posting already carries
 *comment a grade (always 1) for that.
 *comment
-*comment The board is Overworld.courierPostings (overworld-data.js): a pure function of the origin tile and the day, so a refresh shows the same three postings; the recipient is made from names-data.js
+*comment The board is Overworld.courierPostings (contracts-data.js): a pure function of the origin tile and the day, so a refresh shows the same three postings; the recipient is made from names-data.js
 *comment (race by the destination's setting, surname by its region, a look phrase), seeded by the posting, so the same person is always at the same place. The postings are held in crp1_* to crp3_*; a taken
 *comment one is flagged for the day (crpN_taken). The satchel holds three parcels, in crs1_* to crs3_*: no arrays, three fixed slots, taken first-free.
 *comment
@@ -16,7 +16,7 @@
 *comment EVERY settlement has a board (the user, 2026-10-11): the origin is cr_origin (a tile id), and the board is the same generator for any of them. Port Valen's is printed inside the Hiring Hall board page
 *comment (port_valen_civic_heights.txt pv_ch_roll_read, which sets cr_origin "pv" and calls cr_board_print, with choices only). Every other settlement's notice option goes through port_valen/radiant/notice_board.txt nb_read
 *comment (which calls cr_board_prepare, cr_post_line, cr_sign_body, cr_full_body, cr_need_body, cr_lot_go, and cr_back here), printing any local quest notices alongside that board's courier postings and going
-*comment straight back (cr_back) if there is nothing to take. cr_back is the one table of where each place returns to; a new settlement is one line there, one line in COURIER_TILES (overworld-data.js) and a call to
+*comment straight back (cr_back) if there is nothing to take. cr_back is the one table of where each place returns to; a new settlement is one line there, one line in COURIER_TILES (contracts-data.js) and a call to
 *comment notice_board.txt nb_read from its own notice option.
 *comment
 *comment Not in *scene_list: compile.js lists it with verifyFileName. Wired in: the notice options named above, radiant_hub.txt (lapse, "Your posting"), overworld.txt (the Deliver options) and

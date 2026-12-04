@@ -1,0 +1,218 @@
+*comment ====================================================================================
+*comment DENNHOLT: a Crown marcher castle village and penal limestone quarry on the bare highland edge (overworld tile "fw").
+*comment Held directly for Countess Avelina Gault by castellan Lady Perrin Hollis.
+*comment Planned stops:
+*comment   - dennholt_gate.txt (Dennholt Castle Gate + Bounty Board)
+*comment   - pick_and_bridle.txt (The Pick and Bridle inn)
+*comment   - dennholt_market.txt (Dennholt Market; trade hub dnh_market)
+*comment Backdrop: village_green placeholder until custom Dennholt art exists (scenery.js SCENE_PLACES); ambience: "village" (ambience.js ALIAS).
+*comment ====================================================================================
+
+*label dennholt
+*gosub dnh_enter
+*gosub dnh_header
+*gosub dnh_layers
+*goto dnh_menu
+
+*comment Shared setup so a direct visit and a later return land in the same state. dnh_first_hub is true only on the first visit.
+*label dnh_enter
+*temp dnh_first_hub false
+*if (not(dnh_seen))
+  *set dnh_first_hub true
+*set current_district "dennholt"
+*set scenery_subplace ""
+*set dnh_seen true
+*gosub_scene calendar update_hub_condition
+*gosub dnh_market_hours
+*return
+
+*comment Dennholt Market hours: Morning through Dusk, shut at night, on the rest day, and while dangerous weather has emptied the cobbled stand.
+*label dnh_market_hours
+*set dnh_ok_market false
+*set dnh_market_closed_reason "cleared and sheeted for the night"
+*if (day_of_week = "Hallowday")
+  *set dnh_market_closed_reason "closed for the rest day"
+  *return
+*if (street_life = "empty")
+  *set dnh_market_closed_reason "empty in the weather"
+  *return
+*if ((((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")) or (time_period = "Dusk"))
+  *set dnh_ok_market true
+  *set dnh_market_closed_reason ""
+*return
+
+*comment The overworld's Dennholt tile (fw) enters here. Climbing the final stretch into the castle village costs five minutes once per arrival.
+*label dnh_arrive
+*set minutes_to_pass 5
+*set time_advance_call_id "dnh_arrive_1"
+*gosub dnh_walk_time
+*temp dnh_first_arrival false
+*if (not(dnh_arrival_seen))
+  *set dnh_first_arrival true
+*set dnh_arrival_seen true
+*gosub dnh_enter
+*gosub dnh_header
+*if (dnh_first_arrival)
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    The cart road climbs off the downs onto bare rock where a single gatehouse brazier burns above a dark cluster of stone roofs and the pale scar of quarried rock beyond.
+  *elseif (time_period = "Dusk")
+    As dusk settles, the chalk-rutted lane rises off the grassland toward grey battlements, low roofs huddled at their foot, and a pale limestone face gleaming faintly up the hillside.
+  *else
+    The chalk-rutted road climbs off the open grassland onto thin highland turf, rising toward grey castle walls, a huddle of low cottages at their foot, and the pale gleam of quarried rock higher on the crest.
+*else
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    You follow the quiet approach up onto the bare hillside toward Dennholt's gatehouse lamp and dark roofs.
+  *elseif (time_period = "Dusk")
+    You climb the final stretch into Dennholt as evening settles along the crest.
+  *else
+    You follow the chalk-rutted approach up from the downs into Dennholt.
+
+*gosub dnh_layers
+*goto dnh_menu
+
+*label dnh_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label dnh_header
+[b]◈ DENNHOLT[/b]
+*line_break
+*return
+
+*label dnh_layers
+*gosub dnh_place
+*gosub dnh_sky
+*gosub dnh_street
+*return
+
+*comment Places return here without repeating the full village description.
+*label dnh_return
+*gosub dnh_enter
+*gosub dnh_header
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  You step back out onto the quiet lower cobbles beneath the dark ramparts.
+*elseif (time_period = "Dusk")
+  You step back out onto the cobbled bend as evening cools the slope.
+*else
+  You come back out onto Dennholt's lower lane below the castle walls.
+*goto dnh_menu
+
+*label dnh_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. The roofed well beside the lower bend gives fresh water at hand.
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  # [b]Survey the castle gate and hillside[/b]: look over the ramparts and the limestone cut above.
+    You pause near the roofed well and tilt your head back toward the steep cobbled ramp climbing to Dennholt Castle Gate. Iron-studded oak leaves stand recessed beneath a heavy arch, with guards watching the lower cottages and the pale limestone benches cut into the ridge above.
+    *page_break Return to the lane.
+    *goto dnh_return
+  # [b]The road out of Dennholt[/b]: leave the castle village.
+    *set ow_pos "fw"
+    *goto_scene overworld/overworld ow_here
+
+*comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once. Nothing here changes with the season or the hour.
+*label dnh_place
+*if (dnh_first_hub)
+  Dennholt perches where the open downs give out to bare highland rock. A compact fortress of grey masonry commands the upper shoulder, its steep cobbled ramp dropping straight into a tight cluster of shingled cottages built for carters, quarry hands, and off-duty guards. Further up the flank behind the ramparts, a wide pale scar of stepped limestone opens into the hillside, flanked by timber cranes and iron-banded haulage sleds.
+
+  At the foot of the ramp, a timber-capped well stands beside a broad cobbled bend worn white with chalk dust where heavy carts load dressed blocks and supply wagons unload grain and salt. Opposite the wagon stand sits a squat, thick-walled inn under a painted board showing a crossed pickaxe and leather bridle. The wind tastes of lime dust, coal smoke, and cold upland turf.
+
+*else
+  Dennholt huddles beneath its grey fortress on the highland edge: shingled cottages around the covered well, the white-dusted wagon stand at the bend, The Pick and Bridle opposite the cobbles, the steep ramp rising to Dennholt Castle Gate, and the stepped quarry face carved into the slope above.
+
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state. No people here.
+*label dnh_sky
+*temp dnh_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set dnh_dark true
+*if (weather = "Rain")
+  Rain streaks the grey ramparts, turns the chalk dust around the wagon stand into pale slurry, and sends thin grey rivulets down from the limestone benches above.
+*elseif (weather = "Storm")
+  Highland gusts slam against the battlements and drive sheets of rain over the shingled eaves. Runoff pours in milky streams down the ramp from the upper workings and pools around the well curb.
+*elseif (weather = "Fog")
+  Thick mist rolls down off the upland crest, swallowing the upper benches and blurring the castle towers into grey silhouettes above the nearest eaves.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow clings to the battlements, coats the timber cranes above the limestone terraces, and lays a slick white crust over the cobbles below the ramp.
+*elseif (weather = "Blizzard")
+  Driven snow sweeps off the highland shoulder, piling drifts against the lower cottage walls and blotting out both the fortress towers and the stepped hillside behind them.
+*elseif (weather = "Clear")
+  *if (dnh_dark)
+    Clear starlight lies sharp over the battlements, picking out the pale face of the upper workings while the cottages beneath sit in deep shadow.
+  *elseif (time_period = "Dusk")
+    The sinking sun lays amber light over the exposed limestone benches while the fortress throws a long cold shadow over the lower cottages.
+  *else
+    Bright upland daylight makes the stepped quarry face glare chalk-white against the bare crest, casting crisp shadows under the castle's grey arches.
+*else
+  *if (dnh_dark)
+    Heavy cloud hides the stars and the high crest, leaving the village pitch black save for the gatehouse brazier and warm glow behind shuttered taproom panes.
+  *else
+    Flat grey cloud drags low over the highland crest, muting the pale stone terraces and turning the fortress masonry a cold pewter.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Milky puddles stand in the wheel ruts around the wagon stand, and wet lime grit sticks thick to boot heels along the lower bend.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Dampness darkens the cobbled ramp and leaves pale streaks of dried chalk drying along the cottage thresholds from recent rain.
+*return
+
+*comment ── LAYER 3: STREET ── Current village activity. Daytime work follows the season; the rotating vignette follows the clock.
+*label dnh_street
+*temp dnh_vignette (((campaign_day * 24) + clock_hour) modulo 6) + 1
+*temp dnh_night false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set dnh_night true
+*if ((street_life = "empty") and (not(dnh_night)))
+  The lower bend and the ramp stand empty. Canvas tarps are lashed tight over stacked blocks, cottage shutters are hooked fast, and only the sheltered gatehouse sentry stands watch above.
+  *return
+*if (dnh_night)
+  *if (dnh_vignette = 1)
+    Boots ring briefly along the high parapet above the gate before the sentry's footsteps fade around the corner tower.
+  *elseif (dnh_vignette = 2)
+    Low laughter and the clink of pewter drift from The Pick and Bridle as a carter ducks through the heavy timber door.
+  *elseif (dnh_vignette = 3)
+    Sparks lift from the gatehouse brazier and blow sideways across the dark ramp, vanishing toward the downs.
+  *elseif (dnh_vignette = 4)
+    A mule stamps once in the inn's sheltered lean-to, rattling its halter chain before quiet settles again.
+  *elseif (dnh_vignette = 5)
+    Pale moonlight catches the empty timber cranes perched above the upper quarry, motionless over the shadowed crest.
+  *else
+    Coal smoke drifts low past the stone chimneys while a garrison hound gives one short bark behind the inner wall.
+  *return
+*if (time_period = "Dusk")
+  The steady clink of picks from the upper benches falls silent. Armed warders march a tired column of grey-smocked prisoners back inside the fortress gate while carters unyoke their teams for the evening.
+  *return
+*if (day_of_week = "Hallowday")
+  The cranes above the hillside hang still and no iron wedges ring against the rock. Off-duty guards sit on the well curb trading bread and gossip while carters grease wagon hubs in the quiet sun.
+  *return
+*if (day_of_week = "Marketday")
+  Extra supply wagons crowd the lower bend alongside the heavy stone carts, drivers shouting over grain sacks, barrels of salt, and dressed blocks waiting for the Esthorpe and Addercombe roads.
+  *return
+*if (current_season = "Spring")
+  Cool upland air carries the faint metallic ring of wedges and mallets from the upper quarry, and fresh runoff glints along the drainage ditches beside the ramp.
+*elseif (current_season = "Summer")
+  Warm wind lifts fine chalk dust off the lower bend, and the rhythmic clink of iron picks on limestone echoes steadily down from the sun-baked slope.
+*elseif (current_season = "Autumn")
+  Brisk wind blows off the bare ridge, carrying woodsmoke from cottage chimneys and the sharp ring of hammers working the upper limestone benches before the frosts arrive.
+*else
+  Sharp winter air bites off the highland crest; chimney smoke rises thick and white while frost rims the water trough beside the well.
+*if (dnh_vignette = 1)
+  A heavy four-wheeled cart piled with pale cut blocks groans down from the upper bend, its driver leaning hard on the brake pole.
+*elseif (dnh_vignette = 2)
+  Two garrison riders in travel-stained cloaks trot down the castle ramp, checking girth straps before turning north toward the Esthorpe road.
+*elseif (dnh_vignette = 3)
+  High on the stepped slope behind the walls, tiny figures swing picks in uneven rhythm under the eye of two spear-armed warders on the rim.
+*elseif (dnh_vignette = 4)
+  A cottage woman hauls a bucket from the roofed well, shaking chalk dust from her apron before heading back toward her doorway.
+*elseif (dnh_vignette = 5)
+  Two carters inspect a cracked oak wheel spoke beside the wagon stand, arguing in low voices over whether it will hold as far as Addercombe.
+*else
+  A supply wagon piled with barley sacks and root baskets creaks slowly up the steep ramp toward the castle gatehouse.
+*return

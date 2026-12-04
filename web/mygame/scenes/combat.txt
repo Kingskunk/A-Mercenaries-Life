@@ -328,6 +328,9 @@
 *if (not(combat_enemy_hp_override = 999))
   *set combat_enemy_hp combat_enemy_hp_override
   *set combat_enemy_max_hp combat_enemy_hp_override
+*comment max_hp_override (2026-12-04): a foe that starts the fight already hurt (a bounty quarry met again before a night has passed, a baited beast) shows its true maximum, so the bar reads 3/7, not 3/3. Set it with hp_override; 999 is "not set".
+*if (not(combat_enemy_max_hp_override = 999))
+  *set combat_enemy_max_hp combat_enemy_max_hp_override
 *if (not(combat_enemy_ac_override = 999))
   *set combat_enemy_ac combat_enemy_ac_override
 *comment replay-ok: the override is consumed (set back to 999) a few lines below, so a replay finds 999 and skips this block.
@@ -350,6 +353,7 @@
 *set combat_enemy_dmg_sides_override 0
 *set combat_enemy_dmg_type_override ""
 *set combat_enemy_hp_override 999
+*set combat_enemy_max_hp_override 999
 *set combat_enemy_ac_override 999
 *set combat_enemy_atk_override 999
 *set combat_enemy_size_override ""
@@ -589,6 +593,9 @@
 *if (not(aso_hp_ov = 999))
   *set {(aso_p & "hp")} aso_hp_ov
   *set {(aso_p & "max_hp")} aso_hp_ov
+*temp aso_max_hp_ov {(aso_p & "max_hp_override")}
+*if (not(aso_max_hp_ov = 999))
+  *set {(aso_p & "max_hp")} aso_max_hp_ov
 *if (not(aso_ac_ov = 999))
   *set {(aso_p & "ac")} aso_ac_ov
 *if (not(aso_atk_ov = 999))
@@ -600,6 +607,7 @@
 *set combat_defense_prefix aso_p
 *gosub apply_defense_override
 *set {(aso_p & "hp_override")} 999
+*set {(aso_p & "max_hp_override")} 999
 *set {(aso_p & "ac_override")} 999
 *set {(aso_p & "atk_override")} 999
 *set {(aso_p & "size_override")} ""
@@ -1592,6 +1600,7 @@
   *comment by real code -- slot 1 uses the bare (unnumbered) names, reset separately below -- but they exist
   *comment (see startup.txt) so this loop can stay unconditional across every slot.
   *set {(fc_p & "hp_override")} 999
+  *set {(fc_p & "max_hp_override")} 999
   *set {(fc_p & "ac_override")} 999
   *set {(fc_p & "atk_override")} 999
   *set {(fc_p & "size_override")} ""
@@ -1853,6 +1862,7 @@
 *set combat_player_moves_max 1
 *set combat_player_moves_left 1
 *set combat_enemy_hp_override 999
+*set combat_enemy_max_hp_override 999
 *set combat_enemy_ac_override 999
 *set combat_enemy_atk_override 999
 *set combat_enemy_size_override ""

@@ -659,12 +659,12 @@
           { id: "finishing_inside", label: "Finishing Inside", cue: "No-strings means no pulling away: she wants the player to finish inside her and holds them there until they do." }
         ],
         dislikes: [
-          { id: "mushy_romance", label: "Flowery Romance & Love Talk", cue: "Cuts off sweet talk or sentimental declarations fast; she wants heat and release between equals, not courtship." },
+          { id: "mushy_romance", label: "Flowery Romance & Love Talk", cue: "She approves of dirty talk during sex but cuts off sentimental declarations fast; she wants pleasure and release between equals, not courtship." },
           { id: "pity_eye", label: "Pity for Her Eye", cue: "Hates anyone pitying her scarred blind left eye, asking if it hurts, or handling her like fragile glass because of it." }
         ],
         positiveTraits: [
           { id: "blunt_grounded", label: "Blunt & Unsentimental", cue: "Direct, coarse-edged, dry-humored, zero shyness; says plainly what she wants." },
-          { id: "fierce_equal", label: "Fiercely Physical Equal", cue: "Wiry veteran strength; meets every push head-on and laughs rough when the bed slams the stone gable." }
+          { id: "fierce_equal", label: "Gives as Good as She Gets", cue: "Wiry and strong, Ilyra takes the initiative as readily as her partner does. She meets their energy." }
         ],
         negativeTrait: {
           id: "guards_left",

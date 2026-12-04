@@ -66,6 +66,24 @@
     };
   }
 
+  // A signed bounty (forts/bounty_board.txt): one entry per slot, naming the quarry and where it was last seen. Not a quest and not toward levelling.
+  function bountyEntry(n) {
+    var p = "bty" + n + "_";
+    return {
+      id: "bounty_" + n,
+      title: function (s) { return "Bounty: " + s[p + "who"]; },
+      place: function (s) {
+        var left = Number(s[p + "until"]) - Number(s.campaign_day) + 1;
+        var O = window.Overworld, area = O && O.proseName ? O.proseName(String(s[p + "area"])) : String(s[p + "area_name"]);
+        var R = O && O.bountyRegions ? O.bountyRegions[String(s[p + "region"])] : null;
+        if (truthy(s[p + "done"])) return "Done: hand it in at " + (R ? R.payAt : "a fort");
+        var where = truthy(s[p + "found"]) ? "Trail found in " + area : truthy(s[p + "lead"]) ? "Gone toward " + area : s[p + "dir"] ? "Headed " + s[p + "dir"] + " from " + s[p + "seen_name"] : "Last seen near " + s[p + "seen_name"];
+        return where + " · " + (left === 1 ? "last day" : left + " days left");
+      },
+      active: function (s) { return truthy(s[p + "on"]) && Number(s.campaign_day) <= Number(s[p + "until"]); }
+    };
+  }
+
   window.QUESTLOG = [
     {
       id: "hall_pests", title: "Vermin in the Walls",
@@ -113,6 +131,7 @@
       active: function (s) { return s.rj_escort_stage === "active" && (truthy(s.rj_escort_road) || Number(s.campaign_day) <= Number(s.rj_escort_until)); }
     },
     courierEntry(1), courierEntry(2), courierEntry(3),
+    bountyEntry(1), bountyEntry(2), bountyEntry(3),
     {
       // Road & wild-tile radiant contracts (port_valen/radiant/hall_road.txt): one active slot (rds_stage "active" on the road/forest tile, "ready" to turn in at the posting settlement's map card).
       id: "hall_road",
@@ -1069,8 +1088,8 @@
 
   ];
 
-  // Hiring Hall jobs and courier parcels are listed under their own heading.
+  // Hiring Hall jobs, courier parcels and bounties are listed under their own heading.
   window.QUESTLOG.forEach(function (q) {
-    if (/^(hall_|courier_)/.test(q.id)) { q.group = "job"; }
+    if (/^(hall_|courier_|bounty_)/.test(q.id)) { q.group = "job"; }
   });
 })();

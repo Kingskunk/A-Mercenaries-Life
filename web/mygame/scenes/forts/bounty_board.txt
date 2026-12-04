@@ -1,0 +1,218 @@
+*comment ====================================================================================
+*comment THE BOUNTY BOARD (Resources & Quest/BOUNTY_PLAN.md, steps 2 and 5): one shared board page for every place with a board (a fort now; a town's barracks later). The place's own
+*comment scene prints its board's look, sets bty_origin to its tile and bty_payer_line to who pays out there (a sentence, no names), and comes here at bb_list. The postings come from Overworld.bountyBoard (bounty-data.js), worked out from the region and the day, so every fort of a region shows the same board
+*comment and nothing about the board is saved. Signing copies a posting into the first free slot of bty1_ to bty3_ (three at most). A signed bounty stays the player's until
+*comment Overworld.bountyUntil: its natural end or ten days after signing, whichever is later; after that another hunter has brought it in, and the slot lets go with no message.
+*comment Handing in (step 5): a done bounty of this board's region pays out here (bb_hand): its reward, one finished job on the region's Insignia page, and the slot lets go.
+*comment Wired in: forts/fellgate.txt fg_board, quest-data.js bountyEntry, startup_parts/75_bounties.txt. A new place with a board is its own entry label plus one line in bb_back.
+*comment ====================================================================================
+
+*comment ── the first free bounty slot (bty_free, 0 when all three are taken) ──
+*label bb_free_slot
+*set bty_free 0
+*if (not(bty3_on))
+  *set bty_free 3
+*if (not(bty2_on))
+  *set bty_free 2
+*if (not(bty1_on))
+  *set bty_free 1
+*return
+
+*comment ── the board's postings, worked out into btp1_ to btp5_ (plain sets of values the day decides, so a replay is harmless) ──
+*label bb_prepare
+*comment A signed bounty past its last day has been brought in by someone else: its slot lets go.
+*if ((bty1_on) and (campaign_day > bty1_until))
+  *set bty1_on false
+*if ((bty2_on) and (campaign_day > bty2_until))
+  *set bty2_on false
+*if ((bty3_on) and (campaign_day > bty3_until))
+  *set bty3_on false
+*gosub bb_free_slot
+*script var O = window.Overworld, rg = O.bountyRegionOf(String(stats.bty_origin)), R = O.bountyRegions[rg] || {}, B = O.bountyBoard(rg, Number(stats.campaign_day)); stats.bty_region = rg; stats.bty_gov = R.gov || ""; stats.bty_need_text = R.needText || ""; stats.bty_can = !!(R.gov && window.Insignia && window.Insignia.canTake(stats, R.gov)); for (var i = 1; i <= 5; i++) { var p = B[i - 1], k = "btp" + i + "_"; stats[k + "on"] = !!p; stats[k + "mine"] = false; if (!p) continue; for (var j = 1; j <= 3; j++) if (stats["bty" + j + "_on"] && stats["bty" + j + "_key"] === p.key) stats[k + "mine"] = true; stats[k + "key"] = p.key; stats[k + "seed"] = p.seed; stats[k + "who"] = p.who; stats[k + "short"] = p.short; stats[k + "crime"] = p.crime; stats[k + "quarry"] = p.quarry; stats[k + "beast"] = p.beast; stats[k + "area"] = p.area; stats[k + "area_name"] = p.areaName; stats[k + "seen"] = p.seen; stats[k + "seen_name"] = p.seenName; stats[k + "pay"] = p.pay; stats[k + "pay_text"] = p.payText; stats[k + "pay_at"] = p.payAt; stats[k + "end"] = p.end; stats[k + "until"] = O.bountyUntil(p.end, stats.campaign_day); } for (var h = 1; h <= 3; h++) { var q = "bty" + h + "_"; stats["bty_in" + h] = !!(stats[q + "on"] && stats[q + "done"] && rg && String(stats[q + "region"]) === rg); }
+*set btp1_open ((btp1_on) and ((not(btp1_mine)) and ((bty_free > 0) and bty_can)))
+*set btp2_open ((btp2_on) and ((not(btp2_mine)) and ((bty_free > 0) and bty_can)))
+*set btp3_open ((btp3_on) and ((not(btp3_mine)) and ((bty_free > 0) and bty_can)))
+*set btp4_open ((btp4_on) and ((not(btp4_mine)) and ((bty_free > 0) and bty_can)))
+*set btp5_open ((btp5_on) and ((not(btp5_mine)) and ((bty_free > 0) and bty_can)))
+*return
+
+*comment ── one notice as the board prints it ──
+*label bb_notice
+*params bn_n
+*temp bn_p (("btp" & bn_n) & "_")
+*temp bn_who {(bn_p & "who")}
+*temp bn_crime {(bn_p & "crime")}
+*temp bn_seen {(bn_p & "seen_name")}
+*temp bn_pay {(bn_p & "pay_text")}
+*temp bn_at {(bn_p & "pay_at")}
+*temp bn_mine {(bn_p & "mine")}
+[b]WANTED: ${bn_who}[/b]
+*line_break
+${bn_crime} Last seen near ${bn_seen}. Reward ${bn_pay}, paid at ${bn_at}.
+*if (bn_mine)
+  *line_break
+  [i]You have taken this bounty.[/i]
+
+*return
+
+*comment ── the board: its notices, then a button for each one that can be taken ──
+*label bb_list
+*gosub bb_prepare
+*temp bb_any (((btp1_on or btp2_on) or (btp3_on or btp4_on)) or btp5_on)
+*temp bb_takeable ((((btp1_open or btp2_open) or (btp3_open or btp4_open)) or btp5_open) or ((bty_in1 or bty_in2) or bty_in3))
+*if (not(bb_any))
+  Nothing is posted.
+
+*if (btp1_on)
+  *gosub bb_notice 1
+*if (btp2_on)
+  *gosub bb_notice 2
+*if (btp3_on)
+  *gosub bb_notice 3
+*if (btp4_on)
+  *gosub bb_notice 4
+*if (btp5_on)
+  *gosub bb_notice 5
+*comment Why nothing can be taken, when something is posted that is not already the player's.
+*temp bb_others ((((btp1_on and (not(btp1_mine))) or (btp2_on and (not(btp2_mine)))) or ((btp3_on and (not(btp3_mine))) or (btp4_on and (not(btp4_mine))))) or (btp5_on and (not(btp5_mine))))
+*if (bb_others and (not(bty_can)))
+  [i]${bty_need_text}[/i]
+
+*elseif (bb_others and (bty_free = 0))
+  [i]Your Insignia already carries three bounties. Bring one in before you take another.[/i]
+
+*if (not(bb_takeable))
+  *goto bb_back
+*choice
+  *if (btp1_open)
+    # Take the bounty on ${btp1_short}.
+      *set bty_pick 1
+      *goto bb_sign
+  *if (btp2_open)
+    # Take the bounty on ${btp2_short}.
+      *set bty_pick 2
+      *goto bb_sign
+  *if (btp3_open)
+    # Take the bounty on ${btp3_short}.
+      *set bty_pick 3
+      *goto bb_sign
+  *if (btp4_open)
+    # Take the bounty on ${btp4_short}.
+      *set bty_pick 4
+      *goto bb_sign
+  *if (btp5_open)
+    # Take the bounty on ${btp5_short}.
+      *set bty_pick 5
+      *goto bb_sign
+  *if (bty_in1)
+    # Hand in the bounty on ${bty1_short}. [${bty1_pay_text}]
+      *set bty_hand_n 1
+      *goto bb_hand
+  *if (bty_in2)
+    # Hand in the bounty on ${bty2_short}. [${bty2_pay_text}]
+      *set bty_hand_n 2
+      *goto bb_hand
+  *if (bty_in3)
+    # Hand in the bounty on ${bty3_short}. [${bty3_pay_text}]
+      *set bty_hand_n 3
+      *goto bb_hand
+  # Step back from the board.
+    *goto bb_leave
+
+*comment ── taking one: bty_pick (1 to 5) names the posting. It is copied into the first free slot under a lock; the page prints from the posting, which the lock does not change. ──
+*label bb_sign
+*if (not(bty_take_locked)) or (not(locked_bty_take_page_id = page_id))
+  *gosub bb_free_slot
+  *if (bty_free > 0)
+    *temp bs_src (("btp" & bty_pick) & "_")
+    *temp bs_dst (("bty" & bty_free) & "_")
+    *set {(bs_dst & "on")} true
+    *set {(bs_dst & "key")} {(bs_src & "key")}
+    *set {(bs_dst & "seed")} {(bs_src & "seed")}
+    *set {(bs_dst & "who")} {(bs_src & "who")}
+    *set {(bs_dst & "short")} {(bs_src & "short")}
+    *set {(bs_dst & "crime")} {(bs_src & "crime")}
+    *set {(bs_dst & "quarry")} {(bs_src & "quarry")}
+    *set {(bs_dst & "beast")} {(bs_src & "beast")}
+    *set {(bs_dst & "area")} {(bs_src & "area")}
+    *set {(bs_dst & "area_name")} {(bs_src & "area_name")}
+    *set {(bs_dst & "seen")} {(bs_src & "seen")}
+    *set {(bs_dst & "seen_name")} {(bs_src & "seen_name")}
+    *set {(bs_dst & "pay")} {(bs_src & "pay")}
+    *set {(bs_dst & "pay_text")} {(bs_src & "pay_text")}
+    *set {(bs_dst & "gov")} bty_gov
+    *set {(bs_dst & "region")} bty_region
+    *set {(bs_dst & "day")} campaign_day
+    *set {(bs_dst & "lead")} false
+    *set {(bs_dst & "asked")} false
+    *set {(bs_dst & "ask_day")} (0 - 1)
+    *set {(bs_dst & "dir")} ""
+    *set {(bs_dst & "found")} false
+    *set {(bs_dst & "done")} false
+    *set {(bs_dst & "wound_hp")} 0
+    *set {(bs_dst & "wound_day")} 0
+    *set {(bs_dst & "until")} {(bs_src & "until")}
+  *set bty_take_locked true
+  *set locked_bty_take_page_id page_id
+*set minutes_to_pass 5
+*set time_advance_call_id "bb_sign_1"
+*gosub bb_clock
+*temp bs_p (("btp" & bty_pick) & "_")
+*temp bs_who {(bs_p & "short")}
+*temp bs_seen {(bs_p & "seen_name")}
+You press your Insignia to the notice. The disc warms against your palm, and the notice's words run across its face in thin lines of light and sink into the metal. The paper stays on its nail for anyone else to read.
+
+[b][🏷️ Bounty taken: ${bs_who}, last seen near ${bs_seen}][/b]
+
+*goto bb_list
+
+*comment ── handing one in: bty_hand_n (1 to 3) names the slot. Under a lock: the reward, one finished job on the region's Insignia page, and the slot lets go. The page prints
+*comment from bty_hand_ copies made inside the lock, since the slot itself is empty on a replay. ──
+*label bb_hand
+*if (not(bty_hand_locked)) or (not(locked_bty_hand_page_id = page_id))
+  *script var p = "bty" + (Number(stats.bty_hand_n) || 1) + "_"; stats.bty_hand_who = String(stats[p + "short"]); stats.bty_hand_pay = Number(stats[p + "pay"]) || 0; stats.bty_hand_pay_text = String(stats[p + "pay_text"]); stats.bty_hand_gov = String(stats[p + "gov"]); stats[p + "on"] = false; stats[p + "done"] = false;
+  *set currency_add_amount bty_hand_pay
+  *gosub_scene economy currency_add
+  *script if (window.Insignia && stats.bty_hand_gov) { window.Insignia.credit(stats, stats.bty_hand_gov); stats.bty_ins_line = window.Insignia.line(stats, stats.bty_hand_gov); } else stats.bty_ins_line = "";
+  *gosub_scene character_progression refresh_level_up_progress
+  *set bty_hand_locked true
+  *set locked_bty_hand_page_id page_id
+*set minutes_to_pass 10
+*set time_advance_call_id "bb_hand_1"
+*gosub bb_clock
+*if (bty_payer_line = "")
+  Someone in charge here holds your Insignia to the notice, sees it marked done, and counts out the reward.
+*else
+  ${bty_payer_line}
+
+The notice for ${bty_hand_who} fades from the disc.
+
+[b][💰 Received: ${bty_hand_pay_text}][/b]
+*if (not(bty_ins_line = ""))
+  *line_break
+  [b][🏷️ ${bty_ins_line}][/b]
+
+*goto bb_list
+
+*label bb_clock
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*comment ── stepping away from the board: a line, then the fort's own menu on the same page ──
+*label bb_leave
+You turn away from the board.
+
+*goto bb_back
+
+*comment ── where each board returns to: the one table of places with a board, by bty_origin. A new fort or barracks is one line here. ──
+*label bb_back
+*if (bty_origin = "fg")
+  *goto_scene forts/fellgate fg_menu
+*goto_scene forts/fellgate fg_menu

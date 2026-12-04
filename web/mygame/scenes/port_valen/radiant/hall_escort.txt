@@ -16,7 +16,7 @@
 *comment
 *comment Wired in: a "wagon yard" exit on the River Gate (port_valen_middle_ward.txt mw_river_gate), the posting hub (radiant_hub.txt), startup.txt variables, compile.js, the dev menu and the
 *comment Lorebook (carters_yard). Not in *scene_list.
-*comment 2026-10-30: the yards and lines are DATA (overworld-data.js CARAVAN_YARDS and CARAVAN_LINES, read through Overworld.caravanLine / caravanYard); es_set_line, the master's face (es_master_make) and the credit (rj_escort_gov)
+*comment 2026-10-30: the yards and lines are DATA (caravan-data.js CARAVAN_YARDS and CARAVAN_LINES, read through Overworld.caravanLine / caravanYard); es_set_line, the master's face (es_master_make) and the credit (rj_escort_gov)
 *comment come from them, the state of a yard is one label (es_lot_state), and a yard with no scene of its own uses port_valen/radiant/caravan_lot.txt. tools/check_escort_lines.js plays every line and compares the text with a snapshot.
 *comment ====================================================================================
 
@@ -42,7 +42,7 @@
 
 *comment ── Which end of the line the player is at. The caller sets es_start (a yard of Overworld CARAVAN_YARDS: "pv", "tm" or "af" so far); this asks Overworld.caravanLine for the line that yard runs on today's day of the
 *comment week (or its first line on a day with none) and fills in the context the offer and the pages after it use: where the line goes (es_end), the place key es_back and es_missed answer to (es_place), the
-*comment destination, the opening phrase, the day, the place text, the road talk and the fee. The six lines and their words live in overworld-data.js CARAVAN_LINES; the yard's own facts in CARAVAN_YARDS. ──
+*comment destination, the opening phrase, the day, the place text, the road talk and the fee. The six lines and their words live in caravan-data.js CARAVAN_LINES; the yard's own facts in CARAVAN_YARDS. ──
 *label es_set_line
 *script var L = window.Overworld.caravanLine(String(stats.es_start), String(stats.day_of_week)); stats.es_end = L.to; stats.es_place = L.place; stats.es_ctx_dest_name = L.destName; stats.es_ctx_opens = L.opens; stats.es_ctx_dow = L.dow; stats.es_ctx_place_text = L.placeText; stats.es_ctx_road_talk = L.roadTalk; stats.es_ctx_fee_text = L.feeText; stats.es_ctx_notice = L.notice; stats.es_ctx_no = L.postingNo;
 *return
@@ -328,7 +328,7 @@ ${rj_escort_master} finds your name and nods. "Good. You are in time. Four wagon
 *comment the free overworld map and the player cannot wander off. The caravan walks the legs of Overworld.route(rj_escort_from, rj_escort_to) (overworld-data.js), so the same pages run in either direction and over
 *comment any route of up to Overworld.convoyMaxLegs (7) legs, about four days. Nothing here names a tile: the text of the road comes from the tile fields walk, camp, depart and arrive.
 *comment
-*comment A STRETCH is one page: the walk from where the caravan stands to its next stop, with the quiet legs in between folded into one summary line. The planning is a pure function (Overworld.convoyPlan, overworld-data.js):
+*comment A STRETCH is one page: the walk from where the caravan stands to its next stop, with the quiet legs in between folded into one summary line. The planning is a pure function (Overworld.convoyPlan, caravan-data.js):
 *comment it walks legs until the next leg would end after 20:00 (a CAMP), a tile that meets a HALT EVENT, or the end of the road (PAY). A halt on a road, forest or hills tile meets an event with a chance set by the tile's
 *comment danger (25, 50, 75 or 100 percent), at most one a day; which event comes from a table in the data file (HALT_EVENTS: kinds, weight by danger). The camp is one page for a quiet night (supper, a quiet watch, the morning)
 *comment and a few pages for a disturbed one (the oxen spook, a sneak thief). The player stands ONE watch, chosen by their place in the line (head 21:00, middle 00:00, rear 03:00).

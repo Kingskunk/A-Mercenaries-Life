@@ -400,7 +400,7 @@ function compile(){
   verifyFileName("port_valen/radiant/hall_watch.txt");
   verifyFileName("port_valen/radiant/hall_perform.txt");
   verifyFileName("port_valen/radiant/hall_escort.txt");
-  verifyFileName("port_valen/radiant/caravan_lot.txt");   // the shared wagon lot (Langston's, so far): a yard whose words are data (overworld-data.js CARAVAN_YARDS)
+  verifyFileName("port_valen/radiant/caravan_lot.txt");   // the shared wagon lot (Langston's, so far): a yard whose words are data (caravan-data.js CARAVAN_YARDS)
   verifyFileName("port_valen/radiant/hall_courier.txt");
   verifyFileName("port_valen/radiant/notice_board.txt");
   verifyFileName("overworld/camp.txt");
@@ -487,6 +487,9 @@ function compile(){
   verifyFileName("port_valen/port_valen_silt_conduits.txt");
   // The Longshade Forest dungeon (2026-10-14): a *goto_scene-only scene entered from the overworld tiles lf and ua.
   verifyFileName("longshade/longshade_forest.txt");
+  verifyFileName("forts/fellgate.txt");
+  verifyFileName("forts/bounty_board.txt");
+  verifyFileName("forts/bounty_hunt.txt");
   verifyFileName("longshade/longshade_dryad.txt");
   verifyFileName("longshade/longshade_beasts.txt");
   // The crafting scene (2026-10-23): craft_brew, run from the Inventory's Craft view through choicescript_stats codex_craft_now.

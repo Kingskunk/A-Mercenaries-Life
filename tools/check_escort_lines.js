@@ -2,7 +2,7 @@
 /*
  * check_escort_lines.js -- a regression check for the wagon escort (web/mygame/scenes/port_valen/radiant/hall_escort.txt, caravan_lot.txt and the two town lots).
  *
- * Every wagon line in Overworld CARAVAN_LINES (overworld-data.js) is played through the real engine with tools/scripted_play.js, page by page: the lot in its offer state, the wagon master's offer and the
+ * Every wagon line in Overworld CARAVAN_LINES (caravan-data.js) is played through the real engine with tools/scripted_play.js, page by page: the lot in its offer state, the wagon master's offer and the
  * signing, the muster the next morning, a line that left without the player, and the road to the pay (every roll high). Each yard also plays its lot on a day with no line in five skies, and the pay is
  * played at each end of the road, including House Gault credit for a job signed in Langston. The text of every page is compared with tools/escort_snapshots.json.
  *

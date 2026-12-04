@@ -1,0 +1,486 @@
+/*
+ * bounty-data.js: the bounty engine and its words (Resources & Quest/BOUNTY_PLAN.md). Moved out of overworld-data.js 2026-12-04 so that file holds the map alone.
+ *
+ * Loads after overworld-data.js and adds its functions to the same window.Overworld object, so scenes still call Overworld.bountyBoard(...) and the rest. It reads the map
+ * through what overworld-data.js exports: nodes, route, coinText, hash100 and dangerOfNode. The board page is scenes/forts/bounty_board.txt, the hunt scenes/forts/bounty_hunt.txt.
+ */
+(function (root) {
+  var O = root.Overworld;
+  var NODES = O.nodes, route = O.route, coinText = O.coinText, hash100 = O.hash100, dangerOf = O.dangerOfNode;
+
+  // ── Bounties (2026-12-04, Resources & Quest/BOUNTY_PLAN.md; the board page is forts/bounty_board.txt) ──────────────────────────────────────────────────────────────────────────
+  // One board per REGION, shared by every fort of that region, worked out from the day alone: nothing about the board is saved, so every fort, every visit and every replay shows the same
+  // postings. Each region has a few LANES; a lane is an endless chain of postings, each up for 15 to 30 days, taken down early on a hidden claim day (another hunter brought it in, about 4%
+  // a day), then a gap of 1 to 6 days before the lane's next posting. Only what the player signs is saved (bty1_ to bty3_, forts/bounty_board.txt). A new region is one BOUNTY_REGIONS entry.
+  var BOUNTY_REGIONS = {
+    reach: {
+      territory: "scales", gov: "scales", lanes: 5, salt: 11,
+      areas: ["sj", "lf", "ua", "bx", "hm", "rf"],   // the Reach's hunting grounds; Deep Longshade (dl) is left out because a dungeon unlocks it
+      words: { roads: "the Reach roads", militia: "the Scales militia", lockup: "a Scales lockup" },
+      payAt: "any Scales fort",
+      needText: "The notices are stamped for bearers of a Contractor's Insignia, and you carry none. The Seals window in Port Valen sells the disc."
+    }
+  };
+  var BOUNTY_LIFE = [15, 30], BOUNTY_GAP = [1, 6], BOUNTY_CLAIM_PCT = 4, BOUNTY_SIGHT_MILES = 25, BOUNTY_PROTECT_DAYS = 10;
+  // The quarry. An outlaw is named by the name generator and can be in any area; a beast has no name and only lives on the kinds of ground listed. pay is in silver marks, the low half for a
+  // danger 2 area and the high half for danger 3. Each posting picks one of its crimes from its seed. {roads}, {militia} and {lockup} are filled from the region's words.
+  // Fights (BOUNTY_PLAN.md step 4): an outlaw fights as one of its lead types (combat_types.txt apply_type_*), with companions from BOUNTY_COMPANIONS in a danger 3 area; a beast is the
+  // library "beast" type with hp, ac and atk rolled from its ranges, count of them (a pack). The variety pass (2026-12-04, the user: more variety than any other contract job).
+  var BOUNTY_QUARRY = [
+    { id: "road_thief", pay: [6, 8], lead: ["knifeman", "swordsman", "archer"], crimes: [
+      "For robbing wagons on {roads}.",
+      "For stopping a carrier's cart on {roads} and taking the strongbox.",
+      "For holding up travellers on {roads} at knifepoint."] },
+    { id: "horse_thief", pay: [5, 7], lead: ["spearman", "knifeman", "slinger"], crimes: [
+      "For stealing horses from a coaching yard.",
+      "For taking a farmer's plough team in the night.",
+      "For stealing a post horse from a stable yard."] },
+    { id: "drover_killer", pay: [8, 10], lead: ["axeman", "maceman", "knifeman"], crimes: [
+      "For killing a drover in a quarrel over wages.",
+      "For stabbing a man to death outside an alehouse.",
+      "For killing a shepherd and driving the flock off to sell."] },
+    { id: "deserter", pay: [7, 9], lead: ["swordsman", "spearman", "guard"], crimes: [
+      "For deserting {militia} with a month's pay.",
+      "For deserting {militia} and taking a sergeant's sword.",
+      "For deserting {militia} and wounding a sentry on the way out."] },
+    { id: "barn_burner", pay: [5, 7], lead: ["knifeman", "axeman", "slinger"], crimes: [
+      "For setting fire to a hay barn.",
+      "For burning a neighbour's barley rick over a feud.",
+      "For setting fire to a mill with the miller's family asleep inside."] },
+    { id: "escaped_prisoner", pay: [7, 9], lead: ["maceman", "knifeman", "axeman"], crimes: [
+      "For breaking out of {lockup} on the way to trial.",
+      "For escaping {lockup} and injuring a guard.",
+      "For slipping a prisoner's chain on the road to trial."] },
+    { id: "toll_robber", pay: [6, 8], lead: ["maceman", "axeman", "swordsman"], crimes: [
+      "For beating a toll keeper senseless and taking the toll box.",
+      "For robbing a toll house and setting fire to the barrier.",
+      "For taking a ferry's fares at knifepoint."] },
+    { id: "coiner", pay: [6, 8], lead: ["knifeman", "swordsman", "hedge_mage"], crimes: [
+      "For passing false coin in the markets.",
+      "For clipping silver coins and selling the shavings.",
+      "For making false coin, and for striking the officer sent to make the arrest."] },
+    { id: "grave_robber", pay: [5, 7], lead: ["hookman", "knifeman", "maceman"], crimes: [
+      "For digging up the newly buried and selling what they wore.",
+      "For robbing graves in a chapel yard.",
+      "For breaking into a family tomb and taking the rings off the dead."] },
+    { id: "bear", beast: true, title: "A rogue bear", short: "the rogue bear", grounds: ["forest", "hills"], pay: [6, 8], hp: [19, 26], ac: 11, atk: [4, 5], crimes: [
+      "It has killed sheep and mauled a shepherd.",
+      "It has broken into two cattle sheds and killed a calf in each.",
+      "It has torn open beehives and hurt a man who tried to drive it off."] },
+    { id: "boar", beast: true, title: "A great boar", short: "the great boar", grounds: ["forest", "plains"], pay: [5, 7], hp: [12, 17], ac: 11, atk: [3, 4], crimes: [
+      "It has gored a farmhand.",
+      "It has ripped up a season's turnips and charged a cart.",
+      "It has killed a farm dog and gored a horse."] },
+    { id: "snake", beast: true, title: "A giant snake", short: "the giant snake", grounds: ["marsh"], pay: [5, 7], hp: [13, 18], ac: 12, atk: [4, 5], crimes: [
+      "It has taken goats along the marsh edge.",
+      "It has killed a calf at the water's edge.",
+      "It has dragged a dog into the reeds."] },
+    { id: "wildcat", beast: true, title: "A great wildcat", short: "the great wildcat", grounds: ["forest", "hills"], pay: [5, 7], hp: [10, 14], ac: 13, atk: [4, 5], crimes: [
+      "It has taken lambs from the folds three nights running.",
+      "It has killed a hunting dog and laid open its owner's arm.",
+      "It has killed hens and lambs and clawed a boy who went after it."] },
+    { id: "spider", beast: true, title: "A giant spider", short: "the giant spider", grounds: ["forest"], pay: [6, 8], hp: [14, 20], ac: 13, atk: [4, 5], crimes: [
+      "It has taken goats and left them wrapped in the trees.",
+      "A charcoal burner was found bound in its web, barely alive.",
+      "It has killed a pony on a forest track."] },
+    { id: "dogs", beast: true, title: "A pack of feral dogs", short: "the dog pack", grounds: ["hills", "forest", "plains"], pay: [5, 7], count: 3, hp: [5, 7], ac: 12, atk: [3, 3], crimes: [
+      "The pack has killed a flock of sheep in a single night.",
+      "The pack has attacked a shepherd and chased a cart for a mile.",
+      "The pack has been taking lambs and pulling down calves."] },
+    { id: "toad", beast: true, title: "A giant toad", short: "the giant toad", grounds: ["marsh"], pay: [5, 7], hp: [16, 22], ac: 11, atk: [3, 4], crimes: [
+      "It has swallowed ducks and geese whole and taken a dog.",
+      "It has dragged a goat into a pool.",
+      "It has knocked a fowler into the water and tried to swallow his leg."] }
+  ];
+  // Each lead type's own health in the fight library (combat_types.txt apply_type_*), for the named outlaw's tougher figure; keep in step if a type's max_hp changes.
+  var BOUNTY_TYPE_HP = { knifeman: 10, swordsman: 10, archer: 7, spearman: 10, slinger: 6, axeman: 10, maceman: 10, guard: 8, hedge_mage: 22, hookman: 10 };
+  var BOUNTY_LEAD_HP_CAP = 30;
+  // Companions for an outlaw in a danger 3 area: one, and now and then two.
+  var BOUNTY_COMPANIONS = ["knifeman", "slinger", "archer", "axeman", "spearman", "maceman", "hookman"];
+  // The hunt's lines (forts/bounty_hunt.txt), picked by bountyLine from the bounty's seed so one bounty always reads the same way and the next reads differently. Lines that can come up
+  // again within one bounty (a search, a failed search, a failed ask) also mix in the day and hour, so a second try reads differently from the first. Tokens: {short} the quarry as the
+  // button names it (an outlaw's name, "the rogue bear"), {seen} the settlement it was last seen near, {area} and {here} the hunting ground it is in and the one being searched, as prose
+  // ("the Splitjaw Ravines"), {dir} the compass way of a failed lead. Pools named for a kind of ground end in _marsh, _hills, _forest or _plains; trail_ pools are one per beast.
+  var BOUNTY_TEXT = {
+    askIntroOutlaw: [
+      "You go round {seen} asking after {short}, with the name and the crime from the notice: at the well, in a doorway or two, among anyone with time to stand and talk.",
+      "You work your way through {seen} with the notice's description, stopping at doorsteps and yard gates to ask after {short}.",
+      "You start at the busiest corner of {seen} and ask after {short}, then follow the talk from one door to the next.",
+      "You ask after {short} in {seen}: who has seen a stranger lately, who sold food to one, and which way the stranger went."],
+    askIntroBeast: [
+      "You go round {seen} asking after {short}: who lost stock, where it was taken, and which way the thing went after.",
+      "You ask in {seen} about {short}, and everyone has a story, though most of them are about someone else's loss.",
+      "You find the people in {seen} who lost animals to {short} and ask each of them where it happened.",
+      "You walk the edges of {seen}, asking at every fold and pen about {short}."],
+    askOutlaw: [
+      "A carter loading sacks says {short} came through a few days ago, bought bread, asked no one anything, and went off toward {area}.",
+      "A woman drawing water at the well remembers the face. {short} filled a waterskin there two days back and took the way toward {area}.",
+      "An old man mending a fence takes his time about it, but he saw {short} cut across the fields toward {area} at first light.",
+      "The smith looks up from the anvil. {short} paid him to mend a buckle and asked how far it was to {area}.",
+      "A girl minding geese points the way without being asked twice: {short} went toward {area}, walking fast.",
+      "The alewife caught {short} sleeping in her woodshed and chased the stranger off before dawn, toward {area}."],
+    askBeast: [
+      "A herder points the way. The thing came down out of {area} for the stock, and that is where it went back to.",
+      "A farmer shows you the gap it tore in his fence. The tracks lead back toward {area}.",
+      "A shepherd's boy saw it at dusk, heading back toward {area} and dragging something with it.",
+      "Two men arguing at a gate agree on one thing: it comes from {area}, and it goes back there.",
+      "An old woman's husband saw it cross the far field at dawn, going toward {area}, and he has not slept well since.",
+      "A man with a pair of hounds says they would not follow the trail past the last field, the one that faces {area}."],
+    askPaid: [
+      "A boy of ten or so takes the coins, bites one, and remembers seeing {short} heading off toward {area}.",
+      "A thin man on a bench pockets the coins, glances round, and tells you {short} went toward {area} two days ago.",
+      "An old woman counts the coins twice, then points the way: {short} went off toward {area}, and good riddance."],
+    askFail: [
+      "An hour goes by, and nobody has much to say. One man thinks {short} went off {dir} out of {seen}, though he could not swear to it.",
+      "Most doors stay shut, and most answers are shrugs. A woman at the well says only that it was {dir}, she thinks.",
+      "You hear three stories and none of them agree, except that the way out was somewhere to the {dir}.",
+      "A drunk at a gate is sure of it: {dir}. Nobody else will say anything at all."],
+    search_marsh: [
+      "You spend two hours working through {here}, testing every step, looking for any sign of {short}.",
+      "You wade creek after creek across {here}, searching the mud banks for any sign of {short}.",
+      "For two hours you move from one firm island to the next across {here}, watching the reeds for any sign of {short}."],
+    search_hills: [
+      "You spend two hours working across {here}, looking for any sign of {short}.",
+      "You climb and drop across the slopes of {here} for two hours, looking for any sign of {short}.",
+      "You work along the stony ground of {here}, checking every hollow and overhang for sign of {short}."],
+    search_forest: [
+      "You spend two hours moving through {here}, looking for any sign of {short}.",
+      "You work slowly between the trees of {here}, reading the ground and the undergrowth for sign of {short}.",
+      "For two hours you follow game trails through {here}, hoping one of them crosses the path of {short}."],
+    search_plains: [
+      "You spend two hours crossing and recrossing the open grass of {here}, looking for any sign of {short}.",
+      "You walk long lines across {here}, the wind in your face, looking for any sign of {short}.",
+      "You check every dip and hollow of {here} for sign of {short}, though the grass hides little."],
+    searchNothing: [
+      "The ground gives you nothing you can read.",
+      "Two hours, and nothing: no tracks, no droppings, no broken stems.",
+      "Every track you find belongs to sheep, deer or birds.",
+      "You find a print or two, but they lead nowhere and you lose them.",
+      "Nothing. Either the ground is too hard or you are looking in the wrong place."],
+    searchWrong: [
+      "Your search is thorough. Whatever you are hunting has not been this way.",
+      "You cover the ground properly and find no sign of {short} at all. It has not been here.",
+      "There are tracks of every kind here, and none of them were made by {short}.",
+      "You are sure of it by the end: {short} has not passed this way."],
+    trailOutlaw_hills: [
+      "In a hollow out of the wind you find the ring of a small fire, a gnawed bone and boot prints pressed into the soft ground, a day old at most. Someone is living rough out here, and not far off.",
+      "Under an overhang you find a bed of cut bracken and the bones of a rabbit, still greasy. Boot prints lead away up a gully.",
+      "A thin line of smoke rises from behind a ridge, gone almost as soon as you see it. Below it, fresh boot prints cross a patch of mud."],
+    trailOutlaw_forest: [
+      "Beside a fallen trunk you find a shelter of cut branches and a fire pit, the ashes still warm under the top layer.",
+      "A snare set by someone who knows how lies beside the trail, with fresh boot prints all around it.",
+      "Someone has been cutting saplings with a blade, not an axe. The cuts are pale and fresh, and a path of broken stems leads deeper in."],
+    trailOutlaw_marsh: [
+      "On a low island among the reeds, someone has flattened a sleeping place and left fish bones beside a cold fire.",
+      "A pole has been cut and stripped for feeling the way across soft ground. Its marks lead off between the pools.",
+      "Boot prints sink deep in the mud at the creek's edge, filled with water but not yet crumbled."],
+    trailOutlaw_plains: [
+      "In the lee of an old earth bank you find a scrape in the turf, a cold fire and a crust of bread.",
+      "A line of trampled grass crosses the open ground, too straight for any animal.",
+      "By a lone thorn tree someone has slept, and a scrap of cloth hangs caught on the thorns."],
+    trail_bear: [
+      "Claw marks score a trunk higher than your head, and a torn fleece lies in the bracken below.",
+      "A rotten log has been ripped open for grubs, and huge prints sink deep in the soft earth beside it.",
+      "You find droppings full of berries and wool, and a tuft of coarse brown fur caught on a thorn."],
+    trail_boar: [
+      "The ground is ploughed up in long furrows, and tusk scrapes show pale on the roots.",
+      "A wallow of churned mud stinks of animal, and fresh hoof prints the size of your palm lead away from it.",
+      "Bark is rubbed off a trunk at waist height, smeared with mud and coarse bristle."],
+    trail_snake: [
+      "A broad, smooth track runs through the reeds, flattened as if a log had been dragged there, and ends at dark water.",
+      "A shed skin as long as a cart lies tangled in the rushes, pale and papery.",
+      "Bones lie on a mud bank, picked clean, beside a wide groove leading into the water."],
+    trail_wildcat: [
+      "The remains of a lamb lie wedged high in the fork of a tree, and claw marks run up the bark to reach it.",
+      "Prints as wide as your palm cross a patch of soft ground, with no claw marks showing. Something heavy walks quietly here.",
+      "A musky smell hangs around a cleft in the rocks, and feathers and small bones lie scattered at its mouth."],
+    trail_spider: [
+      "Thick grey threads stretch between the trees, and something wrapped in them hangs turning slowly.",
+      "A wide web strung across a hollow glitters with dew, and the dried husk of a goat lies beneath it.",
+      "Pale silk lines the mouth of a dark hollow under the roots, and nothing living moves near it."],
+    trail_dogs: [
+      "Paw prints of every size churn a muddy patch, crossing and recrossing, and a half eaten sheep lies beyond them.",
+      "You hear them before you see any sign: distant barking that breaks into howls and then stops.",
+      "A gnawed calf's leg lies in the open, and a trodden path through the grass leads to a den under a bank."],
+    trail_toad: [
+      "A pool is ringed with flattened rushes, and something huge has left wide, wet prints on the mud bank.",
+      "Duck feathers float on still water, and a deep croak rolls across the marsh, too loud for any frog.",
+      "A trail of crushed reeds leads from one pool to the next, wide enough for a wheelbarrow."],
+    // Step 4: closing in, the fight's way in, and how it ends. {town} and {lockup} are the lockup walk's settlement and its lockup; {seen} after a retreat is the new sighting.
+    closeOutlaw_hills: [
+      "The trail ends at a fold in the hillside, where a ragged shelter of stones and bracken sits out of the wind. {short} is there, crouched over a small fire.",
+      "From a ridge you look down into a gully. {short} sits below, back against the rock, cleaning a blade.",
+      "Smoke drifts from a cave mouth halfway up a slope, and a figure moves inside it: {short}."],
+    closeOutlaw_forest: [
+      "Through the trees you make out a clearing with a lean-to of branches. {short} is there, splitting kindling.",
+      "Wood smoke drifts between the trunks. Ahead, beside a fallen oak, {short} sits mending a boot.",
+      "A rope is strung between two trees with clothes drying on it, and beneath it {short} lies asleep on a bed of fern."],
+    closeOutlaw_marsh: [
+      "On an island of firm ground among the reeds, {short} is gutting fish beside a smoky fire.",
+      "A punt is pulled up on a mud bank, and on the bank above it {short} sits watching the water.",
+      "Between the reed beds you spot a hut of bundled rushes. {short} steps out of it to look at the sky."],
+    closeOutlaw_plains: [
+      "In the lee of an old earth bank, {short} sits on a pack, chewing bread and watching the open ground.",
+      "A lone figure walks the turf ahead, stopping now and then to look back: {short}.",
+      "Under a thorn tree, {short} lies stretched out with a hat pulled over the face."],
+    closeMates1: [
+      "{short} is not alone. Someone else is there too, armed and awake.",
+      "A second figure sits a little apart, a weapon across the knees."],
+    closeMates2: [
+      "Two others share the camp, and neither looks friendly.",
+      "{short} has company: two more, both armed."],
+    closeBeast: [
+      "The trail ends where the ground opens out, and there it is: {short}, bigger than the notice made it sound.",
+      "You smell it before you see it. Then {short} moves, not twenty paces off, and you hold still.",
+      "Fresh sign leads you to its lair, and {short} is at home.",
+      "Something shifts ahead and you stop. It is {short}, busy with a kill and not yet looking your way."],
+    sneakWin: [
+      "You get close enough to hear {short} breathing before anything notices you.",
+      "Step by careful step you close the distance, and nothing turns your way."],
+    sneakFail: [
+      "A stone shifts under your boot, and {short} turns toward the sound.",
+      "A bird breaks cover ahead of you, and {short} is ready before you are close."],
+    bluffWin: [
+      "You walk in with your hands open and a tired story about the road. {short} waves you toward the fire and looks away, and that is your moment.",
+      "{short} listens to your story, half believes it, and turns to fetch a cup. You do not wait for the cup."],
+    bluffFail: [
+      "Halfway through your story, {short} stops listening and reaches for a weapon.",
+      "{short} has heard that story before, from the last hunter who came looking."],
+    baitWin: [
+      "You set the bait under a log propped to fall. It drags at the bait, the log comes down, and it fights its way out from under, hurt and furious.",
+      "You stake the bait beside a pit scraped out and covered with branches. It goes through the cover with a crash and claws its way out, bleeding."],
+    baitFail: [
+      "It circles the bait, catches your scent on the wind, and comes for you instead.",
+      "The trap drops too early, and it comes at you with nothing to slow it."],
+    callFail: [
+      "{short} laughs, and the laugh turns into a charge.",
+      "For a moment {short} might give up. Then the moment passes."],
+    direct: [
+      "You go straight in.",
+      "You stop hiding and close the distance."],
+    surrender: [
+      "{short} looks at you for a long moment, then lets the weapon fall. \"All right. All right.\"",
+      "\"Not worth dying for,\" {short} says, and holds out both wrists.",
+      "{short} spits, swears, and kneels in the dirt."],
+    surrenderMates: [
+      "Whoever was with {short} backs off and is gone before you can stop them.",
+      "The others take one look and run."],
+    winOutlaw: [
+      "{short} goes down and stays down.",
+      "It is over quickly at the end. {short} lies still.",
+      "{short} falls, and the quiet comes back."],
+    winBeast: [
+      "{short} gives a last heave and lies still.",
+      "The fight goes out of {short} all at once, and it sinks down and is still.",
+      "{short} lies still at last."],
+    insignia: [
+      "You press your Insignia to the body. The lines of the notice light across the disc once and go dark.",
+      "You touch the disc to the body. It warms, the notice's words flare in thin lines of light, and then the metal is plain again."],
+    retreat: [
+      "You break away and put ground between you, and nothing follows far.",
+      "You get clear, breathing hard, and circle back later. The place is empty.",
+      "You back off until it is safe to run, and run."],
+    moved: [
+      "The disc at your belt warms against you. When you look, the notice on it has changed: last seen near {seen}.",
+      "Later, the Insignia warms in your hand, and the notice's last line has rewritten itself: last seen near {seen}."],
+    walk: [
+      "You bind {short}'s hands and set off for {town}.",
+      "With {short}'s wrists tied and the rope's end in your fist, you start for {town}."],
+    bolt: [
+      "At a stream crossing, {short} shoves you into the water and runs.",
+      "On a steep stretch, {short} drops low, pulls the rope from your hand and bolts downhill.",
+      "{short} stumbles, falls, and comes up running."],
+    caught: [
+      "You run {short} down within fifty paces and bring them down hard.",
+      "{short} gets a dozen strides before you are on them, and the fight goes out of them in the dirt."],
+    halted: [
+      "\"Stop.\" {short} stops.",
+      "Your voice cracks across the ground like a whip, and {short} stands where they are."],
+    escaped: [
+      "{short} is faster than you, and the ground does the rest. Within a minute you have lost sight of them.",
+      "By the time you are on your feet, {short} is gone, and the rope with them."],
+    lockup: [
+      "At {town}, the keys to {lockup} come out, and {short} goes in. The disc at your belt warms as the door shuts.",
+      "You hand {short} over at {lockup} in {town}. The bolt goes home, and the Insignia warms against you."]
+  };
+  // One line from a pool, filled in. salt keeps the pools independent; a pool named for a kind of ground falls back to _hills when the kind has no pool of its own.
+  function bountyLine(pool, seed, salt, tokens) {
+    var lines = BOUNTY_TEXT[pool];
+    if (!lines) lines = BOUNTY_TEXT[pool.replace(/_[a-z]+$/, "_hills")] || [""];
+    var line = lines[hash100(Math.floor(Number(seed) || 0), salt) % lines.length];
+    var out = String(line).replace(/\{(\w+)\}/g, function (m, w) { return tokens && tokens[w] != null ? String(tokens[w]) : m; });
+    return out.charAt(0).toUpperCase() + out.slice(1);   // a line that opens with "{short}" for a beast ("the rogue bear") starts a sentence
+  }
+  // The fight for a bounty (step 4 reads this): outlaw lead type and companions, or a beast's numbers, all from the seed so a retreat and a return meet the same quarry.
+  function bountyFight(quarry, seed, danger) {
+    var Q = null;
+    for (var i = 0; i < BOUNTY_QUARRY.length; i++) if (BOUNTY_QUARRY[i].id === quarry) Q = BOUNTY_QUARRY[i];
+    if (!Q) return null;
+    var s = Math.floor(Number(seed) || 0);
+    function roll(r, salt) { return r[0] + hash100(s, salt) % (r[1] - r[0] + 1); }
+    if (Q.beast) return { beast: true, count: Q.count || 1, hp: roll(Q.hp, 71), ac: Q.ac, atk: roll(Q.atk, 73) };
+    var mates = [];
+    if (Number(danger) >= 3) {
+      mates.push(BOUNTY_COMPANIONS[hash100(s, 77) % BOUNTY_COMPANIONS.length]);
+      if (hash100(s, 79) % 100 < 30) mates.push(BOUNTY_COMPANIONS[hash100(s, 83) % BOUNTY_COMPANIONS.length]);
+    }
+    // A named outlaw is tougher than a hired hand of the same type: its type's health (combat_types.txt apply_type_*) times 1.5 to 2 from the seed, no more than BOUNTY_LEAD_HP_CAP.
+    var lead = Q.lead[hash100(s, 75) % Q.lead.length], base = BOUNTY_TYPE_HP[lead] || 10;
+    var hp = Math.min(BOUNTY_LEAD_HP_CAP, Math.round(base * (150 + hash100(s, 85) % 51) / 100));
+    return { beast: false, lead: lead, hp: hp, mates: mates };
+  }
+  function bountySeed(region, lane, k) {
+    var base = (Number(BOUNTY_REGIONS[region].salt) || 1) * 7919 + lane * 104729 + k * 613;
+    for (var c = 0; c < region.length; c++) base += region.charCodeAt(c) * 59;
+    return base;
+  }
+  // The settlements a sighting can name for an area: villages, towns and cities of the region within BOUNTY_SIGHT_MILES by road, nearest first; an area with none that close takes its nearest two.
+  var bountySightCache = {};
+  function bountySightings(region, area) {
+    var key = region + ":" + area;
+    if (bountySightCache[key]) return bountySightCache[key];
+    var R = BOUNTY_REGIONS[region], all = [];
+    if (!R || !NODES[area]) return [];
+    Object.keys(NODES).forEach(function (id) {
+      var n = NODES[id];
+      if (n.territory !== R.territory || !(n.kind === "village" || n.kind === "town" || n.kind === "city")) return;
+      var r = route(area, id);
+      if (r.ok) all.push({ id: id, miles: r.miles });
+    });
+    all.sort(function (a, b) { return a.miles - b.miles; });
+    var near = all.filter(function (q) { return q.miles <= BOUNTY_SIGHT_MILES; });
+    bountySightCache[key] = (near.length ? near : all.slice(0, 2)).map(function (q) { return q.id; });
+    return bountySightCache[key];
+  }
+  function bountyWords(text, R) { return String(text).replace(/\{(\w+)\}/g, function (m, w) { return R.words[w] || m; }); }
+  // One posting, k-th in its lane, starting on day t and coming down on day end (live while t <= day < end). avoid lists quarry ids it must not be: the lane's previous posting and whatever the
+  // lower lanes show on its first day, so one quarry is never posted twice at once.
+  function bountyMake(region, lane, k, t, end, avoid) {
+    var R = BOUNTY_REGIONS[region], s = bountySeed(region, lane, k);
+    var qi = hash100(s, 31) % BOUNTY_QUARRY.length;
+    var Q = BOUNTY_QUARRY[qi], areas = [];
+    for (var tries = 0; tries < BOUNTY_QUARRY.length; tries++) {
+      Q = BOUNTY_QUARRY[(qi + tries) % BOUNTY_QUARRY.length];
+      if (avoid.indexOf(Q.id) >= 0) continue;
+      areas = R.areas.filter(function (a) { return NODES[a] && (!Q.grounds || Q.grounds.indexOf(NODES[a].kind) >= 0); });
+      if (areas.length) break;
+    }
+    var area = areas[hash100(s, 41) % areas.length], sights = bountySightings(region, area), seen = sights[hash100(s, 43) % sights.length];
+    var lo = Q.pay[0], hi = Q.pay[1], mid = Math.floor((lo + hi) / 2), hard = dangerOf(NODES[area]) >= 3;
+    var silver = hard ? mid + hash100(s, 47) % (hi - mid + 1) : lo + hash100(s, 47) % (mid - lo + 1);
+    var who = Q.title, short = Q.short;
+    if (!Q.beast) {
+      who = BOUNTY_FALLBACK_NAMES[hash100(s, 53) % BOUNTY_FALLBACK_NAMES.length];
+      if (root.NameGen && typeof root.NameGen.pickRace === "function" && typeof root.NameGen.make === "function") {
+        try { var made = root.NameGen.make(root.NameGen.pickRace(s, "village"), "any", "marches", s); if (made && made.full) who = made.full; } catch (e) { }
+      }
+      short = who;
+    }
+    return {
+      key: region + ":" + lane + ":" + k, region: region, lane: lane, k: k, seed: s, quarry: Q.id, beast: !!Q.beast, who: who, short: short, crime: bountyWords(Q.crimes[hash100(s, 61) % Q.crimes.length], R),
+      area: area, areaName: NODES[area].name, seen: seen, seenName: NODES[seen].name, pay: silver * 10, payText: coinText(silver * 10), payAt: R.payAt, gov: R.gov, start: t, end: end
+    };
+  }
+  var BOUNTY_FALLBACK_NAMES = ["Jory Tallow", "Hal Brenner", "Wat Fenley", "Ned Carrow", "Sim Rooke", "Dace Morrow"];
+  // Each region's postings, built once in order of their first day across all its lanes and extended as later days are asked for, so a new posting can avoid every quarry already up.
+  // Each lane starts a little before day 0, so the board is full when the game begins.
+  var bountyChains = {};
+  function bountyChain(region, lane, day) {
+    var R = BOUNTY_REGIONS[region], c = bountyChains[region];
+    if (!c) { c = bountyChains[region] = { lanes: [] }; for (var L = 1; L <= R.lanes; L++) c.lanes[L] = { list: [], t: -(hash100(bountySeed(region, L, -1), 3) % 25) }; }
+    for (; ;) {
+      var next = 0;
+      for (var m = 1; m <= R.lanes; m++) if (!next || c.lanes[m].t < c.lanes[next].t) next = m;
+      var ln = c.lanes[next];
+      if (ln.t > day) break;
+      var k = ln.list.length, s = bountySeed(region, next, k);
+      var life = BOUNTY_LIFE[0] + hash100(s, 5) % (BOUNTY_LIFE[1] - BOUNTY_LIFE[0] + 1), up = life;
+      for (var d = 1; d < life; d++) if (hash100(s, 300 + d) % 100 < BOUNTY_CLAIM_PCT) { up = d; break; }
+      var avoid = k ? [ln.list[k - 1].quarry] : [];
+      for (var j = 1; j <= R.lanes; j++) { var last = c.lanes[j].list[c.lanes[j].list.length - 1]; if (j !== next && last && last.start <= ln.t && ln.t < last.end) avoid.push(last.quarry); }
+      var p = bountyMake(region, next, k, ln.t, ln.t + up, avoid);
+      ln.list.push(p);
+      ln.t = p.end + BOUNTY_GAP[0] + hash100(s, 7) % (BOUNTY_GAP[1] - BOUNTY_GAP[0] + 1);
+    }
+    return c.lanes[lane].list;
+  }
+  // The posting a lane shows on a day, or null in a gap.
+  function bountyLane(region, lane, day) {
+    day = Math.floor(Number(day) || 0);
+    var list = bountyChain(region, lane, day);
+    for (var i = list.length - 1; i >= 0; i--) { if (list[i].start <= day) return day < list[i].end ? list[i] : null; }
+    return null;
+  }
+  // The region's board on a day: the live posting of each lane, in lane order.
+  function bountyBoard(region, day) {
+    var R = BOUNTY_REGIONS[region], out = [];
+    if (!R) return out;
+    for (var lane = 1; lane <= R.lanes; lane++) { var p = bountyLane(region, lane, day); if (p) out.push(p); }
+    return out;
+  }
+  // The region a tile's board belongs to: the one whose territory the tile is in ("" when none).
+  function bountyRegionOf(id) {
+    var n = NODES[id];
+    if (!n) return "";
+    for (var r in BOUNTY_REGIONS) if (BOUNTY_REGIONS[r].territory === n.territory) return r;
+    return "";
+  }
+  // Where a quarry goes after a retreat or an escape (forts/bounty_hunt.txt): another hunting ground of the region it can live on, never the one it left, and a new sighting there.
+  function bountyMove(region, quarry, from, seed, day) {
+    var R = BOUNTY_REGIONS[region], Q = null;
+    for (var i = 0; i < BOUNTY_QUARRY.length; i++) if (BOUNTY_QUARRY[i].id === quarry) Q = BOUNTY_QUARRY[i];
+    if (!R || !Q) return null;
+    var areas = R.areas.filter(function (a) { return a !== from && NODES[a] && (!Q.grounds || Q.grounds.indexOf(NODES[a].kind) >= 0); });
+    if (!areas.length) areas = [from];
+    var s = Math.floor(Number(seed) || 0) + Math.floor(Number(day) || 0) * 131;
+    var area = areas[hash100(s, 91) % areas.length], sights = bountySightings(region, area), seen = sights[hash100(s, 93) % sights.length];
+    return { area: area, areaName: NODES[area].name, seen: seen, seenName: NODES[seen].name };
+  }
+  // Arms the fight library for a bounty (forts/bounty_hunt.txt bh_fight): who is in it, their names and numbers (999 leaves a number to the type, as combat.txt reads it). p is the slot's prefix ("bty1_"); bait halves a beast's health; a lead
+  // still wounded from a fight earlier the same day starts with the health it had left. A hurt start sets max_hp_override too, so the fight bar shows the true maximum (3/7, not 3/3).
+  var BOUNTY_TYPE_WORDS = { knifeman: "Knife Fighter", slinger: "Slinger", archer: "Archer", axeman: "Axeman", spearman: "Spearman", maceman: "Mace Fighter", hookman: "Hook Fighter", swordsman: "Swordsman", guard: "Brawler", hedge_mage: "Hedge Mage" };
+  function bountyArm(stats, p, bait) {
+    var f = bountyFight(stats[p + "quarry"], stats[p + "seed"], dangerOf(NODES[stats[p + "area"]]));
+    if (!f) return 0;
+    function slot(n, key) { return n === 1 ? "combat_enemy_" + key + "_override" : "combat_enemy" + n + "_" + key + "_override"; }
+    for (var n = 1; n <= 6; n++) stats["combat_lib_" + n] = "";
+    var wounded = Number(stats[p + "wound_hp"]) > 0 && Number(stats[p + "wound_day"]) === Number(stats.campaign_day);
+    var count = 1;
+    if (f.beast) {
+      count = f.count;
+      var title = String(stats[p + "who"]).replace(/^(A|An)\s+/, "").replace(/^pack of /i, "").replace(/s$/, "");
+      var name = title.replace(/\b\w/g, function (c) { return c.toUpperCase(); }), hp = bait ? Math.ceil(f.hp / 2) : f.hp;
+      for (var b = 1; b <= count; b++) {
+        stats["combat_lib_" + b] = "beast";
+        stats[slot(b, "name")] = name; stats[slot(b, "epithet")] = count > 1 ? "the " + title.toLowerCase() : String(stats[p + "short"]);
+        stats[slot(b, "hp")] = hp; stats[slot(b, "max_hp")] = f.hp; stats[slot(b, "ac")] = f.ac; stats[slot(b, "atk")] = f.atk;
+      }
+    } else {
+      stats.combat_lib_1 = f.lead; stats[slot(1, "name")] = String(stats[p + "who"]); stats[slot(1, "epithet")] = String(stats[p + "who"]);
+      stats[slot(1, "hp")] = f.hp; stats[slot(1, "max_hp")] = f.hp; stats[slot(1, "ac")] = 999; stats[slot(1, "atk")] = 999;
+      f.mates.forEach(function (t, i) {
+        var m = i + 2, w = BOUNTY_TYPE_WORDS[t] || "Outlaw";
+        stats["combat_lib_" + m] = t; stats[slot(m, "name")] = "Outlaw " + w; stats[slot(m, "epithet")] = "the " + w.toLowerCase();
+        stats[slot(m, "hp")] = 999; stats[slot(m, "max_hp")] = 999; stats[slot(m, "ac")] = 999; stats[slot(m, "atk")] = 999;
+      });
+      count = 1 + f.mates.length;
+    }
+    if (wounded) stats[slot(1, "hp")] = Number(stats[p + "wound_hp"]);
+    return count;
+  }
+  // The last day a signed bounty stays the player's: its natural end or BOUNTY_PROTECT_DAYS after signing, whichever is later (after that another hunter has brought it in).
+  function bountyUntil(end, signedDay) { return Math.max(Math.floor(Number(end) || 0) - 1, Math.floor(Number(signedDay) || 0) + BOUNTY_PROTECT_DAYS); }
+  // The compass way from one tile to another, in eight points ("north-west"), for a failed lead (forts/bounty_hunt.txt). The map is drawn north up, y growing southward.
+  var BOUNTY_POINTS = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
+  function bountyDirection(from, to) {
+    var a = NODES[from], b = NODES[to];
+    if (!a || !b) return "";
+    var deg = Math.atan2(b.x - a.x, a.y - b.y) * 180 / Math.PI;
+    return BOUNTY_POINTS[Math.round(((deg + 360) % 360) / 45) % 8];
+  }
+  // Whether a tile is one of a region's hunting grounds, where the hunt button shows.
+  function bountyIsGround(region, id) { var R = BOUNTY_REGIONS[region]; return !!(R && R.areas.indexOf(id) >= 0); }
+
+  var exportsOf = { bountyRegions: BOUNTY_REGIONS, bountyQuarry: BOUNTY_QUARRY, bountyBoard: bountyBoard, bountyRegionOf: bountyRegionOf, bountySightings: bountySightings, bountyUntil: bountyUntil, bountyDirection: bountyDirection, bountyIsGround: bountyIsGround, bountyLine: bountyLine, bountyFight: bountyFight, bountyMove: bountyMove, bountyArm: bountyArm };
+  for (var k in exportsOf) O[k] = exportsOf[k];
+})(typeof window !== "undefined" ? window : global);

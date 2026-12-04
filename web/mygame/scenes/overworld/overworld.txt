@@ -45,6 +45,8 @@
 *set exposure_base_mins 0
 *set exposure_extra_mins 0
 *script stats.su_have = (window.Overworld && window.Overworld.supplyHave && stats.sus_stage === "active") ? window.Overworld.supplyHave(stats, stats.sus_item) : 0;
+*comment Signed bounties (forts/bounty_board.txt, forts/bounty_hunt.txt): ask after the quarry on the card of the settlement it was last seen near (once a day until a lead is had), then hunt on any of its region's hunting grounds until its trail is found. Plain sets: a replay is harmless.
+*script var O = window.Overworld; for (var j = 1; j <= 3; j++) { var p = "bty" + j + "_", live = !!stats[p + "on"] && Number(stats.campaign_day) <= Number(stats[p + "until"]); stats["ow_bty" + j + "_ask"] = live && !stats[p + "done"] && stats[p + "seen"] === stats.ow_pos && !stats[p + "lead"] && Number(stats[p + "ask_day"]) !== Number(stats.campaign_day); stats["ow_bty" + j + "_hunt"] = live && !stats[p + "done"] && !!stats[p + "asked"] && !stats[p + "found"] && O.bountyIsGround(String(stats[p + "region"]), String(stats.ow_pos)); stats["ow_bty" + j + "_close"] = live && !stats[p + "done"] && !!stats[p + "found"] && stats[p + "area"] === stats.ow_pos; }
 [b]◈ ${ow_name}[/b]
 *line_break
 ${ow_here_text}
@@ -121,6 +123,61 @@ ${ow_here_text}
       *gosub_scene port_valen/radiant/hall_stray st_turnin
       *page_break Walk on…
       *goto ow_here
+  *comment Bounties (forts/bounty_hunt.txt): the ask and hunt buttons the map card shows, set by the script above.
+  *if (ow_bty1_ask)
+    # Bounty: ask after ${bty1_short}.
+      *set bty_n 1
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene forts/bounty_hunt bh_ask
+  *if (ow_bty2_ask)
+    # Bounty: ask after ${bty2_short}.
+      *set bty_n 2
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene forts/bounty_hunt bh_ask
+  *if (ow_bty3_ask)
+    # Bounty: ask after ${bty3_short}.
+      *set bty_n 3
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene forts/bounty_hunt bh_ask
+  *if (ow_bty1_hunt)
+    # Bounty: hunt for ${bty1_short}.
+      *set bty_n 1
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene forts/bounty_hunt bh_hunt
+  *if (ow_bty2_hunt)
+    # Bounty: hunt for ${bty2_short}.
+      *set bty_n 2
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene forts/bounty_hunt bh_hunt
+  *if (ow_bty3_hunt)
+    # Bounty: hunt for ${bty3_short}.
+      *set bty_n 3
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene forts/bounty_hunt bh_hunt
+  *if (ow_bty1_close)
+    # Bounty: close in on ${bty1_short}.
+      *set bty_n 1
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene forts/bounty_hunt bh_close
+  *if (ow_bty2_close)
+    # Bounty: close in on ${bty2_short}.
+      *set bty_n 2
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene forts/bounty_hunt bh_close
+  *if (ow_bty3_close)
+    # Bounty: close in on ${bty3_short}.
+      *set bty_n 3
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene forts/bounty_hunt bh_close
   *comment The Longshade Forest dungeon (longshade/longshade_forest.txt): The Longshade (lf) opens on its south mouth and West Longshade (ua) on its east mouth. Always open. "Go into" is what the map panel reads as the Enter button.
   *if ((ow_pos = "lf") or (ow_pos = "ua"))
     # Go into the Longshade forest.
@@ -135,6 +192,18 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene longshade/longshade_forest lsf_enter_deep
+  *comment Fellgate (fg): the Scales' border fort at the western end of the Longshade, the first fort with a yard scene (forts/fellgate.txt; the bounty board, Resources & Quest/BOUNTY_PLAN.md).
+  *if (ow_pos = "fg")
+    # Go in through the gate.
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene forts/fellgate fg_arrive
+  *comment Dennholt (fw): Crown marcher castle village and penal limestone quarry on the bare highland edge, held by Lady Perrin Hollis for House Gault.
+  *if (ow_pos = "fw")
+    # Go into Dennholt.
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene forts/dennholt/dennholt dnh_arrive
   *if (ow_pos = "pv")
     # Enter Port Valen.
       *set ow_on false

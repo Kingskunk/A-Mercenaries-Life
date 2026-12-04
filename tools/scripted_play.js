@@ -117,6 +117,9 @@ if (!process.env.FAST_CRC_OFF) (function () {
 // The name generator lives in a browser data file; *script in names.txt reads it from the global scope.
 load("web/mygame/names-data.js");
 load("web/mygame/overworld-data.js");
+load("web/mygame/contracts-data.js");
+load("web/mygame/caravan-data.js");
+load("web/mygame/bounty-data.js");
 load("web/mygame/inventory-data.js");
 load("web/mygame/inventory.js");
 // web/scene.js pokes window.Scenery and window.Ambience at every page boundary (2026-10-17); a script run has no browser, so the global object stands in for window. It is made AFTER util.js loads, which takes a defined window to mean a browser.
