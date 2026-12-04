@@ -12,6 +12,10 @@
   --ow-hills: #6f5a3c;    /* the climb */
   --ow-woodroad: #5f6b35; /* a road under close trees */
   --ow-forest: #456b45;   /* the Longshade */
+  --ow-marsh: #5a6e66;   /* a marsh: wet grey-green (2026-12-03) */
+  --ow-plains: #a89c5c;  /* open wild grassland: dry straw (2026-12-03) */
+  --ow-ruin: #9a8c74;     /* a ruin: pale weathered stone (2026-12-03) */
+  --ow-cave: #4a423b;     /* a cave or old workings: dark rock */
 }
 
 /* the plain list and the Next button under it are put away while the map is up (Travel presses the real option itself); the toggle brings them back */
@@ -162,7 +166,7 @@ body[data-theme].owMapExpanded .container { z-index: 1050; }
 #overworldMap .ow-edge { stroke: var(--ow-ink-road, var(--ch-line-hi)); stroke-width: 6; stroke-linecap: round; opacity: 0.95; }
 #overworldMap .ow-edge-route { stroke: var(--ch-brass); opacity: 1; stroke-width: 7; }
 /* pathless ground is drawn broken, so it reads as a slog at a glance; an impassable way is broken and faint (it is never walked) */
-#overworldMap .ow-edge-overland { stroke-dasharray: 2 11; stroke-width: 6; }
+#overworldMap .ow-edge-overland, #overworldMap .ow-edge-rough { stroke-dasharray: 2 11; stroke-width: 6; }
 /* a seldom-used dirt track is dotted too, but with longer dots than pathless ground, and it walks at road pace */
 #overworldMap .ow-edge-track { stroke-dasharray: 4 8; stroke-width: 6; }
 #overworldMap .ow-edge-blocked { stroke-dasharray: 2 11; opacity: 0.35; }
@@ -185,6 +189,11 @@ body[data-theme].owMapExpanded .container { z-index: 1050; }
 #overworldMap .ow-k-hills .ow-dot { fill: var(--ow-hills); }
 #overworldMap .ow-k-woodroad .ow-dot { fill: var(--ow-woodroad); }
 #overworldMap .ow-k-forest .ow-dot { fill: var(--ow-forest); }
+#overworldMap .ow-k-marsh .ow-dot { fill: var(--ow-marsh); }
+#overworldMap .ow-k-plains .ow-dot { fill: var(--ow-plains); }
+#overworldMap .ow-k-ruin .ow-dot { fill: var(--ow-ruin); }
+#overworldMap .ow-k-cave .ow-dot { fill: var(--ow-cave); }
+#overworldMap .ow-mouth { fill: #1c1815; pointer-events: none; }
 
 /* the card beside it */
 #overworldMap .ow-card { flex: 0 0 clamp(17rem, 30%, 22.5rem); min-width: 15.5rem; max-height: min(32rem, 70vh); overflow-y: auto; scrollbar-width: thin; background: var(--ch-card); border: 1px solid var(--ch-line); border-radius: 4px; padding: 0.8em 0.9em; display: flex; flex-direction: column; gap: 0.4em; }
@@ -244,6 +253,11 @@ body[data-theme].owMapExpanded .container { z-index: 1050; }
 #overworldMap .ow-key.ow-k-hills { background: var(--ow-hills); }
 #overworldMap .ow-key.ow-k-woodroad { background: var(--ow-woodroad); }
 #overworldMap .ow-key.ow-k-forest { background: var(--ow-forest); }
+#overworldMap .ow-key.ow-k-marsh { background: var(--ow-marsh); }
+#overworldMap .ow-key.ow-k-plains { background: var(--ow-plains); }
+/* the legend swatches take the marks' shapes: the broken wall (overworldmap.js wildShape, as percentages) and the arch */
+#overworldMap .ow-key.ow-k-ruin { background: var(--ow-ruin); border-radius: 0; clip-path: polygon(0 100%, 0 0, 27.5% 0, 27.5% 20%, 52.5% 20%, 52.5% 7.5%, 70% 7.5%, 77.5% 32.5%, 100% 42.5%, 100% 100%); }
+#overworldMap .ow-key.ow-k-cave { background: var(--ow-cave); border-radius: 50% 50% 0 0; }
 
 /* the compass in the map's top-left corner; the needle is drawn by overworldmap.js from the map's bearing and the player's quarter turns */
 #overworldMap .ow-compass { position: absolute; top: 0.5em; left: 0.5em; z-index: 2; pointer-events: none; opacity: 0.92; }
@@ -261,3 +275,7 @@ body[data-theme].owMapExpanded .container { z-index: 1050; }
 #overworldMap .ow-a-hills { stroke: var(--ow-hills); }
 #overworldMap .ow-a-woodroad { stroke: var(--ow-woodroad); }
 #overworldMap .ow-a-forest { stroke: var(--ow-forest); }
+#overworldMap .ow-a-marsh { stroke: var(--ow-marsh); }
+#overworldMap .ow-a-plains { stroke: var(--ow-plains); }
+#overworldMap .ow-a-ruin { stroke: var(--ow-ruin); }
+#overworldMap .ow-a-cave { stroke: var(--ow-cave); }

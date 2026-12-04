@@ -12,7 +12,7 @@
  *
  * DRAWING A TILE. Draw a circle anywhere on open ground. Open Object Properties (Ctrl+Shift+O):
  *   Label         the name shown on the map, e.g. "Dunmow"
- *   Title         the kind: city, town, village, fort or road; or a wild place: hills, forest or woodroad
+ *   Title         the kind: city, town, village, fort or road; or a wild place: hills, forest, woodroad, marsh, plains, ruin or cave
  *   Description   first line  ID: xy        the tile's internal id (two or three letters, must match an existing id to move that tile,
  *                                            or be new to create one)
  *                 optional    Territory: gault   Danger: 1   Climate: -1   (left out = unchanged for an existing tile, or a sensible
@@ -43,9 +43,9 @@ const GAME = path.join(ROOT, "web", "mygame");
 const SVG = path.join(GAME, "overworld-art", "worldmap.svg");
 const DATA = path.join(GAME, "overworld-data.js");
 const UNIT = 130;
-// every kind the map panel draws (check_overworld_map.js KINDS): the settlements and junctions, plus the wild kinds (2026-12-03): hills, forest, a road under trees
-const KINDS = ["city", "town", "village", "fort", "road", "woodroad", "hills", "forest"];
-const NEEDS_WALK = ["road", "woodroad", "hills", "forest"];
+// every kind the map panel draws (check_overworld_map.js KINDS): the settlements and junctions, plus the wild kinds (2026-12-03): hills, forest, a road under trees, marsh, open plains, ruin, cave
+const KINDS = ["city", "town", "village", "fort", "road", "woodroad", "hills", "forest", "marsh", "plains", "ruin", "cave"];
+const NEEDS_WALK = ["road", "woodroad", "hills", "forest", "marsh", "plains", "ruin", "cave"];
 const TERRAINS = ["road", "overland", "track", "blocked"];
 const SNAP = 0.18; // map units a line's end may sit from a circle's centre and still count as touching it (about a mile or so in this region)
 
@@ -279,7 +279,7 @@ function guideSvg() {
     const dash = (e[3] && e[3] !== "road") ? " stroke-dasharray=\"3 12\"" : "";
     s += "\n    <line x1=\"" + f(na[1] * UNIT) + "\" y1=\"" + f(na[2] * UNIT) + "\" x2=\"" + f(nb[1] * UNIT) + "\" y2=\"" + f(nb[2] * UNIT) + "\" stroke=\"#8a7b6c\" stroke-width=\"5\" stroke-linecap=\"round\"" + dash + "/>";
   });
-  const col = { forest: "#6f9f78", woodroad: "#8c9a5c", hills: "#a08a68", town: "#e0a45e", city: "#e0a45e", village: "#c8b66a", fort: "#b36a6a" };
+  const col = { forest: "#6f9f78", woodroad: "#8c9a5c", hills: "#a08a68", marsh: "#7f948a", plains: "#cfc28a", ruin: "#b8aa90", cave: "#6a6058", town: "#e0a45e", city: "#e0a45e", village: "#c8b66a", fort: "#b36a6a" };
   nodePositions.forEach(([id, x, y]) => {
     const n = OW.nodes[id] || drawnNodes[id];
     const r = n.kind === "city" ? 26 : (n.kind === "town" ? 22 : ((n.kind === "village" || n.kind === "fort") ? 18 : 14));

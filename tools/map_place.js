@@ -162,7 +162,7 @@ fs.readdirSync(ART_DIR).filter((f) => f.endsWith(".svg") && f.charAt(0) !== "_")
 // ---------------------------------------------------------------- the sheet
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const f2 = (v) => Math.round(v * 100) / 100;
-const KCOL = { city: "#8c4a12", town: "#a9662a", village: "#8d7a3f", fort: "#7d3b32", road: "#7a6850", hills: "#6f5a3c", woodroad: "#5f6b35", forest: "#456b45" };
+const KCOL = { city: "#8c4a12", town: "#a9662a", village: "#8d7a3f", fort: "#7d3b32", road: "#7a6850", hills: "#6f5a3c", woodroad: "#5f6b35", forest: "#456b45", marsh: "#5a6e66", plains: "#a89c5c", ruin: "#9a8c74", cave: "#4a423b", site: "#4a423b" };
 function sheetSvg() {
   const vb = [box[0] * UNIT, box[1] * UNIT, bw * UNIT, bh * UNIT];
   const u = UNIT / PX;   // SVG units per screen pixel, so strokes and text stay the same size at any zoom
@@ -191,7 +191,12 @@ function sheetSvg() {
   pins.forEach((p) => { if (p.spur) s += road(p.x * UNIT, p.y * UNIT, N[p.spur].x * UNIT, N[p.spur].y * UNIT, "#9a3a1a", "10 6"); });
   const token = (x, y, kind, col, label, ink) => {
     const big = BIG(kind);
-    let t = kind === "fort" ? "<rect x=\"" + (x - big) + "\" y=\"" + (y - big) + "\" width=\"" + big * 2 + "\" height=\"" + big * 2 + "\" rx=\"4\"" : "<circle cx=\"" + x + "\" cy=\"" + y + "\" r=\"" + big + "\"";
+    // the ruin and cave marks, the same shapes as overworldmap.js wildShape
+    const P = (pts) => "M" + pts.map((q) => (x + q[0] * big).toFixed(1) + "," + (y + q[1] * big).toFixed(1)).join(" L") + " Z";
+    let t = kind === "fort" ? "<rect x=\"" + (x - big) + "\" y=\"" + (y - big) + "\" width=\"" + big * 2 + "\" height=\"" + big * 2 + "\" rx=\"4\""
+      : kind === "ruin" ? "<path d=\"" + P([[-1, 1], [-1, -1], [-0.45, -1], [-0.45, -0.6], [0.05, -0.6], [0.05, -0.85], [0.4, -0.85], [0.55, -0.35], [1, -0.15], [1, 1]]) + "\""
+      : kind === "cave" ? "<path d=\"M" + (x - big) + "," + (y + big * 0.8) + " L" + (x - big) + "," + y + " A" + big + "," + big + " 0 0 1 " + (x + big) + "," + y + " L" + (x + big) + "," + (y + big * 0.8) + " Z\""
+      : "<circle cx=\"" + x + "\" cy=\"" + y + "\" r=\"" + big + "\"";
     t += " fill=\"" + col + "\" stroke=\"#f0e4c8\" stroke-width=\"3\"/>";
     return t + "<text x=\"" + x + "\" y=\"" + (y + big + 20) + "\" font-size=\"15\" font-weight=\"600\" fill=\"" + ink + "\" font-family=\"sans-serif\" text-anchor=\"middle\" paint-order=\"stroke\" stroke=\"#ead9b6\" stroke-width=\"4\">" + esc(label) + "</text>";
   };

@@ -22,7 +22,7 @@
  * here is the line shown when the player stands on the tile. A tile may also carry hereNight (shown at Night and Pre-Dawn) and hereStorm (shown in dangerous weather, which wins over the
  * night line), so the approach to a town looks different by lamplight or in a gale; overworld.txt ow_here picks one. Each is a plain sentence or two, no people to be named.
  * also (optional) is a second terrain for a tile that is two things at once (a road through hills, wooded hills): one of the same kinds, drawn as a ring of its colour round the tile's own colour, and named
- * on the card ("Forest and hills"). It changes nothing else. kind picks the tile's colour in the panel: "city", "town", "village", "fort", "road", "woodroad", "hills", "forest" (add a kind here and a colour in overworldmap.css). "woodroad" is a made road with the trees close on both sides (the Longshade Edge): for road events and forest events it counts as BOTH a road and a forest (kindIn below), so it meets the stranger, the lamp, the cart and the beasts, and has its own colour so it reads apart from the deep forest.
+ * on the card ("Forest and hills"). It changes nothing else. kind picks the tile's colour in the panel: "city", "town", "village", "fort", "road", "woodroad", "hills", "forest", "marsh", "plains", "ruin", "cave" (add a kind here and a colour in overworldmap.css). "woodroad" is a made road with the trees close on both sides (the Longshade Edge): for road events and forest events it counts as BOTH a road and a forest (kindIn below), so it meets the stranger, the lamp, the cart and the beasts, and has its own colour so it reads apart from the deep forest.
  * territory (required) is the jurisdiction that holds the tile: an id in TERRITORIES below. Every tile so far belongs to the Valen Reach under the Gilded Scales (the user's call, 2026-10-08). The map card shows its name after the tile's kind ("Road · The Valen Reach"; 2026-10-30, replacing a hand-written region line per tile). It is otherwise data only for now: nothing in the panel or the
  * scenes reads it yet, so it is the place to hang tolls, patrols, escort pay and danger by owner later. A new territory is one entry in TERRITORIES.
  * weather (optional) names a WEATHER_ZONES zone for a tile whose weather is not its territory's (a high pass, a haunted hollow); the territory's own weather: is the normal way.
@@ -103,6 +103,7 @@
     road: { name: "road", pace: 100 },
     overland: { name: "pathless forest", pace: 200 },
     track: { name: "dirt track", pace: 100 },
+    rough: { name: "rough ground", pace: 200 },   // marsh, scree or a gorge floor: as slow as pathless forest, named for what it is (2026-12-03)
     blocked: { name: "impassable ground", pace: 0 }
   };
 
@@ -761,6 +762,101 @@
     info: "A bend in the road beneath a stand of maples, where the way splits toward Oxworth, Esthorpe, Millstow and Mossy Road to the west.",
     here: "The road bends here under a stand of maples, open grass rolling away on every side."
   },
+    // Wild areas (2026-12-03, the user's list; plan in Resources & Quest/WILD_AREAS_PLAN.md). Broad wild ground like the Splitjaw Ravines, each a dead end with one spur, to hold
+    // any number of Known Places later. Environment only: no fixed occupants, so the bounty engine can fill them any way it likes. patrol 0: claimed but not patrolled.
+    bx: {
+      name: "The Brackwater Marshes", kind: "marsh", x: -2.15, y: -1.2,
+      territory: "scales",
+      danger: 3,
+      patrol: 0,
+      walk: "The track from the brine sheds gives out at the last drying pans, and the way goes on over tussock and mud between creeks of brown water. Reeds close in higher than a rider, and every step has to be tested.",
+      camp: "A low island of firm ground rises among the reeds, with a few stunted alders on it. It is dry enough to sleep on, though the marsh smell hangs over it and the midges never let up.",
+      info: "A wide salt marsh where the Longshade gives out to the sea, cut by tidal creeks and reed beds taller than a rider. Firm ground lies in scattered islands of alder and old stone, and the ways between them shift with every high tide.",
+      here: "Reeds stand head high on every side, broken by creeks of slow brown water and pools of still grey water. The ground quakes underfoot, and the air smells of salt, mud and rotting weed.",
+      hereNight: "The marsh is black and loud with frogs. Water chuckles in the creeks, and pale mist lies on the pools between the reeds.",
+      hereStorm: "Wind flattens the reeds in long grey waves, and rain hisses on the open water. The creeks are rising, and the firm ground is shrinking to islands."
+    },
+    hm: {
+      name: "Heather Moors", kind: "hills", x: 1.4, y: -1.9,
+      territory: "scales",
+      danger: 2,
+      patrol: 0,
+      climate: -1,
+      water: "a moorland stream",
+      walk: "A sheep track climbs out of the rye fields onto open moor. The field walls fall behind, and the track thins to a line through heather and grey stone before it fades out altogether.",
+      camp: "A hollow among the heather, behind a tumble of grey rocks, breaks the worst of the wind. A small stream runs peat brown close by.",
+      info: "Bare upland moor on the high ground of the Valen Hills, all heather, wind and grey outcrops. The limestone underneath is riddled with sinkholes and hollows, and the sheep tracks across it fade out after a mile or two.",
+      here: "Heather and coarse grass roll away in every direction, broken by grey outcrops and the dark mouths of sinkholes. The wind never drops, and the only sounds are sheep and the hiss of grass.",
+      hereNight: "The moor is a dark, rolling sea under the stars. Wind runs through the heather, and the outcrops stand up from it like black islands.",
+      hereStorm: "Rain drives sideways across the open moor with nothing to stop it. Streams spill out of the peat, and the sinkholes roar with water."
+    },
+    rf: {
+      name: "The Rattlestone Foothills", kind: "hills", x: 1.25, y: -5,
+      territory: "scales",
+      danger: 3,
+      patrol: 0,
+      climate: -2,
+      walk: "A stony path leaves the pass road and climbs along the foot of the mountains. It crosses slope after slope of loose scree that clatters away underfoot, between gullies that cut up into the range.",
+      camp: "An overhang at the foot of a gully gives a dry floor of grit and rock at your back. Now and then loose stones trickle down the scree with a dry rattle.",
+      info: "Broken foothills under the Coldspine, along the mountains from the pass, where gullies run up into the range and scree shifts underfoot. Old diggings and rock shelters pock the slopes, and every gully ends against the mountain wall.",
+      here: "Long slopes of grey scree run down from the mountain wall, cut by steep gullies full of boulders. Stones shift and rattle as you move, and the sound carries a long way.",
+      hereNight: "The mountain wall is a black mass against the stars. Somewhere above, loose stone slides and rattles, then stops.",
+      hereStorm: "Rain sheets down the mountainside, and the gullies run with grey water and rolling stones. The scree is on the move, and every foothold is uncertain."
+    },
+    cp: {
+      name: "The Chalk Plains", kind: "plains", x: -9.85, y: -8.6,
+      territory: "gault",
+      danger: 2,
+      patrol: 0,
+      climate: -1,
+      walk: "A track leaves the downs road and runs out across open grass. The hedges end, the turf grows short and pale over white chalk, and the land rolls on ahead with nothing to break it.",
+      camp: "A dip in the turf beside an old earth bank gives a little shelter. There is no firewood to speak of, only dry grass and a few thorn trees, and the wind finds its way in from every side.",
+      info: "Open wild grassland on the downs, short turf over white chalk, rolling for miles with no hedge or field wall. Old earthworks, pits and a few lone thorn trees break the skyline.",
+      here: "Short turf rolls away in every direction, white chalk showing where the grass is thin. A lone thorn tree leans with the wind, and old banks of earth run across the land in long straight lines.",
+      hereNight: "The plains lie pale and open under the stars. Wind moves through the grass, and the old earth banks are long dark lines across the ground.",
+      hereStorm: "Rain sweeps across the open grass in grey curtains, with nowhere to shelter. The chalk turns to white slurry underfoot, and water stands in every hollow."
+    },
+    sh: {
+      name: "The Scar Hills", kind: "hills", x: -12.45, y: -8.85,
+      territory: "gault",
+      danger: 3,
+      patrol: 0,
+      climate: -1,
+      walk: "A path climbs from the town's pastures into rough hills, through gorse and bracken and around grey boulders. Ahead, bare cliffs show along the hillsides like old scars.",
+      camp: "A cave mouth at the foot of a cliff gives a dry floor and a roof overhead. Gorse grows thick around the entrance and breaks the wind.",
+      info: "Rough fell country at the foot of the hills south of Harwick: gorse, bracken and grey cliffs, with caves opening in the rock faces. Sheep paths wander up from the town's pastures and lose themselves among the stones.",
+      here: "Gorse and bracken cover the slopes between broken grey cliffs. Dark cave mouths open in the rock faces, and ravens wheel and call above the crags.",
+      hereNight: "The cliffs are pale shapes in the dark, and the cave mouths are black holes in them. Wind rattles through the gorse.",
+      hereStorm: "Rain lashes the hillsides, and water pours off the cliff tops in white streams. The paths turn to mud, and the gorse bends flat in the wind."
+    },
+    tf: {
+      name: "The Tangled Forest", kind: "forest", x: -11.5, y: -13.6,
+      territory: "gault",
+      danger: 3,
+      patrol: 0,
+      climate: -1,
+      water: "the lake",
+      walk: "There is no path, only the lakeshore meadows giving way to trees. Within a few hundred paces the forest closes in, and the way goes on between thick trunks, fallen timber and moss.",
+      camp: "A clearing beside a fallen giant gives room to sleep, roofed by the branches above. The ground is soft with moss and old leaves, and the lake laps somewhere beyond the trees.",
+      info: "Old, close forest along the north shore of Azure Lake, where the trees grow so thick the light turns green. Its lakeward edge is drowned and boggy, and inland the ground rises into mossy stone and fallen timber.",
+      here: "Old trees crowd close on every side, their branches knotted together overhead. Moss covers the stones and fallen trunks, and the air is still, damp and green.",
+      hereNight: "The forest is pitch dark beneath the branches. Water drips, wood creaks, and small things stir in the undergrowth.",
+      hereStorm: "Wind roars through the canopy, and branches crack and fall. Rain drips through in heavy streams, and the ground by the lake turns to standing water."
+    },
+    gg: {
+      name: "The Gullet Gorge", kind: "hills", x: -6.75, y: -8.5,
+      territory: "gault",
+      danger: 3,
+      patrol: 0,
+      climate: -2,
+      water: "the stream",
+      walk: "A path leaves the grazing land and follows a stream into the mountains. The valley narrows step by step until rock walls close in on either side, and the stream runs loud beside the way.",
+      camp: "A gravel bar beside the stream, under a bend in the gorge wall, gives a level place to sleep. The rock breaks the wind, and the stream runs clean and cold.",
+      info: "A deep cleft in the range east of Broadmead, its walls narrowing as it climbs, with side ravines branching off into the mountain. A stream runs loud along the bottom between walls of bare rock.",
+      here: "Walls of bare rock rise steeply on either side, so close that the sky is a thin strip overhead. The stream roars along the bottom, and side ravines open off into the mountain.",
+      hereNight: "The gorge is black, the sky a narrow band of stars far above. The stream fills the darkness with noise.",
+      hereStorm: "The stream has risen into a brown torrent that fills the floor of the gorge. Water pours down the rock walls, and stones crash down the side ravines."
+    },
   };
 
   // Each way between two tiles, in miles. Every way works both directions.
@@ -865,6 +961,14 @@
     ["ox", "rn5", 6],
     ["hk", "ad", 6],
     // GEN:END places
+    // Wild area spurs (2026-12-03): a dirt track over open ground, rough ground through marsh, scree and gorge, overland through forest.
+    ["bw", "bx", 7, "rough"],
+    ["mc", "hm", 6, "track"],
+    ["sw", "rf", 9, "rough"],
+    ["rn3", "cp", 5, "track"],
+    ["hk", "sh", 4, "rough"],
+    ["rm", "tf", 8, "overland"],
+    ["bm", "gg", 6, "rough"],
   ];
 
   // Is a tile on the map yet? A tile with a requires (the name of a saved flag) is hidden, and cannot be routed to or through, until that flag is true. Read from the live stats, so it opens the moment the flag is set.

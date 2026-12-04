@@ -20,7 +20,16 @@
   if (!OW) return;
 
   var PANEL_ID = "overworldMap";
-  var KIND_NAME = { city: "City", town: "Town", village: "Village", fort: "Fort", road: "Road", woodroad: "Wooded road", hills: "Hills", forest: "Forest" };
+  var KIND_NAME = { city: "City", town: "Town", village: "Village", fort: "Fort", road: "Road", woodroad: "Wooded road", hills: "Hills", forest: "Forest", marsh: "Marsh", plains: "Plains", ruin: "Ruin", cave: "Cave" };
+  // The two wild-site marks (2026-12-03): a ruin is a broken wall (a square whose top has fallen in on the right), a cave an arch with a dark mouth, so neither
+  // reads as a settlement's round token or a fort's square even before its colour does. Same box as a round token of radius big. null for every other kind.
+  function wildShape(kind, x, y, b) {
+    var p = function (pts) { return "M" + pts.map(function (q) { return (x + q[0] * b).toFixed(1) + "," + (y + q[1] * b).toFixed(1); }).join(" L") + " Z"; };
+    if (kind === "ruin") return p([[-1, 1], [-1, -1], [-0.45, -1], [-0.45, -0.6], [0.05, -0.6], [0.05, -0.85], [0.4, -0.85], [0.55, -0.35], [1, -0.15], [1, 1]]);
+    if (kind === "cave") return "M" + (x - b) + "," + (y + b * 0.8) + " L" + (x - b) + "," + y + " A" + b + "," + b + " 0 0 1 " + (x + b) + "," + y + " L" + (x + b) + "," + (y + b * 0.8) + " Z";
+    return null;
+  }
+  function caveMouth(x, y, b) { var m = b * 0.42; return "M" + (x - m) + "," + (y + b * 0.8) + " L" + (x - m) + "," + (y + b * 0.15) + " A" + m + "," + m + " 0 0 1 " + (x + m) + "," + (y + b * 0.15) + " L" + (x + m) + "," + (y + b * 0.8) + " Z"; }
   var FEATURE_KIND = { range: "Mountain range" };
   var SCALE = 130;          // SVG units per map unit
   var MIN_W = 450;          // closest zoom: this many SVG units across. Not nearer, because the drawn terrain is a picture (OVERWORLD_RASTER, 1.5 px per unit): at 450 across a panel of
@@ -380,13 +389,15 @@
       out += "<g class=\"ow-node ow-k-" + esc(n.kind) + (!OW.isOpen(id) ? " ow-locked" : "") + (id === here ? " ow-here" : "") + (id === sel ? " ow-sel" : "") + "\" data-ow-tile=\"" + esc(id) + "\" tabindex=\"0\" role=\"button\" aria-label=\"" + esc(n.name) + "\">";
       if (id === here) out += "<circle class=\"ow-ring\" cx=\"" + x + "\" cy=\"" + y + "\" r=\"" + (big + 9) + "\"/>";
       if (id === sel && id !== here) out += "<circle class=\"ow-selring\" cx=\"" + x + "\" cy=\"" + y + "\" r=\"" + (big + 7) + "\"/>";
-      var isFort = n.kind === "fort";
+      var isFort = n.kind === "fort", wild = wildShape(n.kind, x, y, big);
       if (isFort) out += "<rect class=\"ow-dot\" x=\"" + (x - big) + "\" y=\"" + (y - big) + "\" width=\"" + (big * 2) + "\" height=\"" + (big * 2) + "\" rx=\"4\"/>";
+      else if (wild) out += "<path class=\"ow-dot\" d=\"" + wild + "\"/>" + (n.kind === "cave" ? "<path class=\"ow-mouth\" d=\"" + caveMouth(x, y, big) + "\"/>" : "");
       else out += "<circle class=\"ow-dot\" cx=\"" + x + "\" cy=\"" + y + "\" r=\"" + big + "\"/>";
       if (n.also && KIND_NAME[n.also]) out += "<circle class=\"ow-alsoring ow-a-" + esc(n.also) + "\" cx=\"" + x + "\" cy=\"" + y + "\" r=\"" + (big + 4) + "\"/>";
       if (n.image) {
         // a picture cropped to the token's shape (round, or square for a fort/castle), over the colour (which stays as the edge and the fallback)
         if (isFort) defs += "<clipPath id=\"ow-clip-" + k + "\"><rect x=\"" + (x - big + 1.5) + "\" y=\"" + (y - big + 1.5) + "\" width=\"" + (big * 2 - 3) + "\" height=\"" + (big * 2 - 3) + "\" rx=\"3\"/></clipPath>";
+        else if (wild) defs += "<clipPath id=\"ow-clip-" + k + "\"><path d=\"" + wildShape(n.kind, x, y, big - 1.5) + "\"/></clipPath>";
         else defs += "<clipPath id=\"ow-clip-" + k + "\"><circle cx=\"" + x + "\" cy=\"" + y + "\" r=\"" + (big - 1.5) + "\"/></clipPath>";
         out += "<image class=\"ow-img\" href=\"" + esc(n.image) + "\" x=\"" + (x - big) + "\" y=\"" + (y - big) + "\" width=\"" + big * 2 + "\" height=\"" + big * 2 + "\" preserveAspectRatio=\"xMidYMid slice\" clip-path=\"url(#ow-clip-" + k + ")\"/>";
       }

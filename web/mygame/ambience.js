@@ -80,6 +80,7 @@
     sewer: { all: "sewer", indoor: true },
     silt_conduits: { all: "sewer", indoor: true },
     open_road: { day: "grassland_openfields_meadows_daytime", night: "nature_outdoors_night" },
+    highland: { day: "mountain_road_day", night: "nature_outdoors_night" },   // scree, cliffs and gorges under the mountains (2026-12-03)
     // The True Sun temple (Langston, Chapter 5; the user's sound, 2026-10-31: white noise, near silence, a little suspense). Inside the temple a very soft indoor bed (the recording says it needs to be played very softly); the mausoleum is a touch quieter. The
     // grounds outside are the town's edge, so a hushed village by day and open night nature after dark.
     temple_hall: { all: "indoor_underground_silence_needstobeplayedverysoftly", level: 0.32, indoor: true },
@@ -99,6 +100,8 @@
     overworld_forest_road: "open_road",   // a wooded road tile is road, not woodland: the Longshade tiles themselves (kind forest) keep the forest bed
     western_vale_road: "open_road",
     road: "open_road", overworld_hilly_road: "open_road",   // the kind of an overworld tile (Scenery.placeNames ends a tile's names with it)
+    marsh: "marshland", plains: "open_road", hills: "open_road",   // the wild kinds of an overworld tile (2026-12-03); a named tile below wins over its kind
+    the_rattlestone_foothills: "highland", the_scar_hills: "highland", the_gullet_gorge: "highland",
     the_splitjaw_ravines: "open_road", grey_gorge_rim_camp: "open_road", grey_river_gorge_arch: "open_road", grey_gorge_outlaw_camp: "open_road",
     greybank_cottage_outside: "open_road", greybank_cottage_inside: "village_room",
     generic_town_street: "village",
@@ -239,6 +242,7 @@
   // ambience beneath them. Each level is deliberately below a full bed.
   var OVERLAY = {
     ashrun_mouth: [{ all: "river_current_stream", level: 0.3 }],
+    the_gullet_gorge: [{ all: "river_current_stream", level: 0.35 }],   // the stream along the gorge floor
     grey_river_gorge_arch: [{ all: "river_current_stream", level: 0.3 }],
     greybank_rise: [{ all: "river_current_stream", level: 0.3 }],
     upper_longshade: [{ all: "river_current_stream", level: 0.3 }],
@@ -272,7 +276,7 @@
     // already fits the hour, not a kind of its own.
     generic_building_ablaze: [{ all: "building_on_fire_ambience_layer", level: 0.9 }]
   };
-  var OVERWORLD_OPEN = { road: 1, woodroad: 1, hills: 1, forest: 1 };   // ground a rider travels over (not a town, a village or a fort)
+  var OVERWORLD_OPEN = { road: 1, woodroad: 1, hills: 1, forest: 1, marsh: 1, plains: 1, ruin: 1, cave: 1 };   // ground a rider travels over (not a town, a village or a fort)
 
   try { var saved = JSON.parse(window.localStorage.getItem("ambience") || "null"); if (saved) cfg = { vol: Math.max(0, Math.min(1, Number(saved.vol))), mute: !!saved.mute }; } catch (e) { }
   if (isNaN(cfg.vol)) cfg.vol = 0.5;

@@ -4,7 +4,7 @@
 // names are drawn in, the marks for the kinds of place. No scene test can see any of that. This stands a character on a tile,
 // opens the real page in the real game, and saves a picture of the map at a few zooms.
 //
-// Run:  node tools/probe_overworld_map.js [tile] [--out=<dir>] [--dev]        (CHROME=... if Chrome is not in the usual place)
+// Run:  node tools/probe_overworld_map.js [tile] [--out=<dir>] [--dev] [--inject=<file.json>]        (CHROME=... if Chrome is not in the usual place)
 //         --dev   the loose files, no compile.js first: the loop for drawing map art
 //         without it, the built play_game.html, so `node compile.js` first
 // It starts its own Chrome profile and stops only its own processes.
@@ -21,6 +21,10 @@ const outArg = process.argv.find((a) => a.indexOf("--out=") === 0);
 // this -- with no compile.js, which is the slow step. It has to go over http: opened as a file://, web/mygame/index.html asks the person to grant the folder first and
 // never reaches the game, so --dev starts tools/serve_app.js on the repo and stops it again at the end. Use the built page for anything the build itself touches.
 const dev = process.argv.includes("--dev");
+// --inject=<file.json> (2026-12-03): {"nodes": {id: {...tile}}, "edges": [[a, b, miles, terrain], ...]} added to window.Overworld in the page only, before the map opens,
+// to see proposed tiles in the real panel. Nothing is written to overworld-data.js.
+const injectArg = process.argv.find((a) => a.indexOf("--inject=") === 0);
+const inject = injectArg ? JSON.parse(fs.readFileSync(injectArg.slice(9), "utf8")) : null;
 const DEV_PORT = 8300 + Math.floor(Math.random() * 200);
 const OUT = outArg ? outArg.slice(6) : path.join(os.tmpdir(), "ow-map");
 
@@ -74,6 +78,7 @@ async function main() {
     for (let i = 0; i < 80; i++) { await sleep(300); try { if (await ev("!!(window.stats && window.Scene && window.nav)")) break; } catch (e) {} }
     await sleep(3500);
 
+    if (inject) console.log("injected (page only): " + await ev("(function(){var o=window.Overworld, x=" + JSON.stringify(inject) + "; Object.keys(x.nodes||{}).forEach(function(k){o.nodes[k]=x.nodes[k];}); (x.edges||[]).forEach(function(e){o.edges.push(e);}); return Object.keys(x.nodes||{}).join(', ');})()"));
     // Stats are set inside the clearScreen callback: something resets them before it (the same dance as probe_spellbook.js).
     await ev(`(function(){
       clearScreen(function(){
