@@ -1,0 +1,180 @@
+*comment ====================================================================================
+*comment STONEWATCH: the Gilded Scales fort built across the one wagon gap in the Coldspine (overworld tile "sw"), ten miles north of the Crossfield Road. Every cart between the
+*comment Highlands and the lowlands passes under it, and the militia check cargo, toll papers and travellers. Built in Fellgate's shape (forts/fellgate.txt), 2026-12-04
+*comment (Resources & Quest/FORTS_AND_JAILS_PLAN.md, step 3): the yard with its three description layers (place, sky, yard), arrival from the tile (sw_arrive), the Reach bounty
+*comment board (forts/bounty_board.txt), and the way back out. A fort is not a settlement: no inn, no Town card, no market.
+*comment Backdrop: the tile's stonewatch picture (scenery.js SCENE_PLACES) until a yard picture exists; ambience "warcamp" and its wind through ambience.js (current_district stonewatch).
+*comment ====================================================================================
+
+*label stonewatch
+*gosub sw_enter
+*gosub sw_header
+*gosub sw_layers
+*goto sw_menu
+
+*comment Shared setup so a direct visit and a later return land in the same state. sw_first_hub is true only on the first visit, and stays true on a refresh of that page
+*comment (sw_seen_page: a refresh replays the page with sw_seen already set).
+*label sw_enter
+*temp sw_first_hub false
+*if ((not(sw_seen)) or (sw_seen_page = page_id))
+  *set sw_first_hub true
+  *set sw_seen_page page_id
+*set current_district "stonewatch"
+*set sw_seen true
+*gosub_scene calendar update_hub_condition
+*return
+
+*comment The overworld's Stonewatch tile (sw) enters here. Past the barrier and into the yard costs five minutes once per arrival.
+*label sw_arrive
+*set minutes_to_pass 5
+*set time_advance_call_id "sw_arrive_1"
+*gosub sw_walk_time
+*temp sw_first_arrival false
+*if ((not(sw_arrival_seen)) or (sw_arrival_page = page_id))
+  *set sw_first_arrival true
+  *set sw_arrival_page page_id
+*set sw_arrival_seen true
+*gosub sw_enter
+*gosub sw_header
+*if (sw_first_arrival)
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    A sentry looks down from the gate tower, calls for a lantern, and has the wicket in the gate opened just wide enough for you to step through.
+  *else
+    A militiaman at the barrier asks what you carry and where you are bound, glances into your pack, and lifts the pole to let you through on foot.
+*else
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    The sentry in the gate tower knows your voice by now and has the wicket opened.
+  *else
+    The militia at the barrier wave you through ahead of the wagons.
+*comment A prisoner on the rope (PRISONER_CAMP_PLAN.md): the fort takes them, as it has the Reach board.
+*if (bty_towing)
+  They look hard at your prisoner, and at the notice on your Insignia, before they let you both in.
+
+*gosub sw_layers
+*goto sw_menu
+
+*label sw_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label sw_header
+[b]◈ STONEWATCH[/b]
+*line_break
+*return
+
+*label sw_layers
+*gosub sw_place
+*gosub sw_sky
+*gosub sw_street
+*return
+
+*comment Places return here without repeating the full yard description.
+*label sw_return
+*gosub sw_enter
+*gosub sw_header
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  You come back across the dark yard toward the torches at the customs shed.
+*else
+  You come back out into Stonewatch's yard.
+*goto sw_menu
+
+*label sw_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page.
+*set wait_ok_page page_id
+*choice
+  # [b]The bounty board[/b]: wanted notices on the customs shed.
+    *goto sw_board
+  # [b]The gate[/b]: leave Stonewatch.
+    *set ow_pos "sw"
+    *goto_scene overworld/overworld ow_here
+
+*comment The bounty board: the board's look here, then the shared board page (forts/bounty_board.txt), which lists the Reach postings and comes back to sw_menu.
+*label sw_board
+*set bty_origin "sw"
+*set bty_payer_line "The toll clerk at the customs shed window takes your Insignia, sets it on a brass plate beside her ledger until the notice shows on its face, and counts the reward out of the toll box."
+*set bty_board_look "The board is the customs shed's end wall, planked and tarred against the weather. Wanted notices are nailed up beside the toll tariffs, and the wind has torn the corners off the oldest."
+*goto_scene forts/bounty_board bb_open
+
+*comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once.
+*label sw_place
+*if (sw_first_hub)
+  Inside the gate the road runs straight through the fort, between grey walls that climb the scree on either side, to a second gate where the pass goes on north. The yard is the road itself, wide enough for two wagons abreast and paved with flat stones worn smooth in two ruts.
+
+  A long customs shed stands along one side with its weighing scales under a lean-to, and a barracks is built into the slope opposite. The board is the end wall of the shed. The air is thin and cold, and smells of horses, tar and cold stone.
+
+*else
+  Stonewatch's yard runs between its two gates, with the customs shed and its scales on one side and the barracks dug into the slope on the other.
+
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state.
+*label sw_sky
+*temp sw_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set sw_dark true
+*if (weather = "Rain")
+  Rain drives down the pass and runs along the wheel ruts in two thin streams.
+*elseif (weather = "Storm")
+  Wind screams through the gap, and rain comes over the battlements almost sideways. The shed's shutters bang on their hooks.
+*elseif (weather = "Fog")
+  Cloud has come down into the gap, and the far gate is only a grey shape at the end of the road.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Snow drifts against the north wall and lies in the ruts, and the scales under the lean-to wear a white cap.
+*elseif (weather = "Blizzard")
+  Snow fills the gap from slope to slope, and the torches at the gates are no more than smudges of orange.
+*elseif (weather = "Clear")
+  *if (sw_dark)
+    The sky is a narrow strip of stars between the dark slopes, and the cold comes down off the high ground.
+  *elseif (time_period = "Dusk")
+    The slopes on the west side throw their shadow across the yard, while the east rampart still glows in the last of the sun.
+  *else
+    Sun lies along the road between the gates, and the wind off the heights is cold even in the light.
+*else
+  *if (sw_dark)
+    Low cloud hides the slopes, and the torches at the gates and the shed are the only light.
+  *else
+    Grey cloud hangs over the pass, and the light in the yard is flat and cold.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Water stands in the wheel ruts, and the stones by the shed are slick with mud from the wagons.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The flagstones are still dark from the last rain, and the ruts hold a little water.
+
+*return
+
+*comment ── LAYER 3: YARD ── Who is about. The rotating vignette follows the clock.
+*label sw_street
+*temp sw_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+*temp sw_night false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set sw_night true
+*if ((street_life = "empty") and (not(sw_night)))
+  The yard is empty. The shed is shuttered, the barracks door is shut, and the sentries have drawn back into the gate towers.
+  *return
+*if (sw_night)
+  *if (sw_vignette = 1)
+    Torches burn over both gates, and a sentry walks the north wall, stopping to look up the dark pass.
+  *elseif (sw_vignette = 2)
+    A wagon that came too late to be counted stands by the shed for the night, its team blanketed and its driver asleep under the tailboard.
+  *else
+    Lamplight shows at the barracks shutters, and somewhere inside a man is singing to himself.
+  *return
+*if (time_period = "Dusk")
+  The last wagons of the day roll out through the south gate, and the militia drag the barrier poles down behind them.
+  *return
+*if (sw_vignette = 1)
+  A wool wagon from the Highlands stands on the scales while a clerk reads the weight off the beam and writes it on a slate.
+*elseif (sw_vignette = 2)
+  Two militiamen are going through a pedlar's packs on a trestle by the shed, one item at a time, while the pedlar watches with folded arms.
+*elseif (sw_vignette = 3)
+  A line of wagons waits at the north gate for the clerks, and their drivers stamp their feet against the cold.
+*else
+  Militia carry firewood up the yard from a stack by the south gate and pile it against the barracks wall.
+*return

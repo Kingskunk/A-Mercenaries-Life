@@ -488,8 +488,12 @@ function compile(){
   // The Longshade Forest dungeon (2026-10-14): a *goto_scene-only scene entered from the overworld tiles lf and ua.
   verifyFileName("longshade/longshade_forest.txt");
   verifyFileName("forts/fellgate.txt");
+  verifyFileName("forts/stonewatch.txt");
+  verifyFileName("forts/black_sinks.txt");
+  verifyFileName("forts/carrowmark.txt");
   verifyFileName("forts/bounty_board.txt");
   verifyFileName("forts/bounty_hunt.txt");
+  verifyFileName("forts/bounty_hold.txt");
   verifyFileName("longshade/longshade_dryad.txt");
   verifyFileName("longshade/longshade_beasts.txt");
   // The crafting scene (2026-10-23): craft_brew, run from the Inventory's Craft view through choicescript_stats codex_craft_now.

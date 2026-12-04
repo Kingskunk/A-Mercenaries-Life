@@ -11587,6 +11587,9 @@
 *comment Fellgate's yard (forts/fellgate.txt): fg_seen is true after the first visit, fg_arrival_seen after the first walk in from overworld tile fg.
 *create fg_seen false
 *create fg_arrival_seen false
+*comment The page each was first set on, so a refresh of that page still reads as the first visit.
+*create fg_seen_page 0
+*create fg_arrival_page 0
 *comment Bounties (forts/bounty_board.txt, Resources & Quest/BOUNTY_PLAN.md). The board itself is worked out from the day (Overworld.bountyBoard); only signed bounties are saved.
 *comment bty_origin is the fort whose board is being read; btp1_ to btp5_ are the board's postings, set fresh on every read; bty1_ to bty3_ are the player's signed bounties.
 *create bty_origin ""
@@ -11604,6 +11607,22 @@
 *create bty_hand_gov ""
 *create bty_ins_line ""
 *create bty_hand_line ""
+*comment The jails (forts/bounty_hold.txt, FORTS_AND_JAILS_PLAN.md, 2026-12-04): bty_take_line, the jail's line for a prisoner led away ({short}), set by the caller of bb_hand_do; bty_hand_take, its
+*comment copy for the slot handed in; the jail page's words from Overworld.bountyHoldLoad; bhd_tow1 to bhd_tow3, which slots are prisoners on the rope; bhd_mode "door" (arrived with a prisoner)
+*comment or "desk" (from the town's own page).
+*create bty_take_line ""
+*create bty_hand_take ""
+*create bhd_title ""
+*create bhd_look ""
+*create bhd_walk 0
+*create bhd_towing false
+*create bhd_tow1 false
+*create bhd_tow2 false
+*create bhd_tow3 false
+*create bhd_mode ""
+*create bhd_desk ""
+*create bhd_town ""
+*create bhd_wrong ""
 *create bty_hand_locked false
 *create locked_bty_hand_page_id 0
 *create bty_region ""
@@ -11857,7 +11876,9 @@
 *comment rope, false for the player's belt; btyN_tied_day the day they were tied at camp; btyN_mates_loose, whether the outlaw's mates ran at the surrender (Phase C: only then can they come back
 *comment for their friend). The tile page's facts, set fresh each visit by overworld.txt ow_here: bty_towing, bty_tow_text, ow_entry_pos (the tile, or "" while the gates are shut to a prisoner),
 *comment ow_tow_shut_text, bty_camp_tied (a prisoner tied at the camp). camp_return_text: what the player finds on coming back to the camp; camp_belt_back: a belt found at the foot of the tree.
+*comment bty_tow_hold: a prisoner in tow at a jail town (FORTS_AND_JAILS_PLAN.md 3.2): its way in goes to the jail first.
 *create bty_towing false
+*create bty_tow_hold false
 *create bty_tow_text ""
 *create ow_entry_pos ""
 *create ow_tow_shut_text ""
@@ -11910,6 +11931,24 @@
 *create dnh_gt_asked_castle false
 *create dnh_gt_asked_hollis false
 *create dnh_gt_asked_audience false
+*comment Stonewatch's yard (forts/stonewatch.txt, FORTS_AND_JAILS_PLAN.md step 3): sw_seen is true after the first visit, sw_arrival_seen after the first walk in from overworld tile sw.
+*create sw_seen false
+*create sw_arrival_seen false
+*comment The page each was first set on, so a refresh of that page still reads as the first visit.
+*create sw_seen_page 0
+*create sw_arrival_page 0
+*comment Carrowmark's outer bailey (forts/carrowmark.txt, FORTS_AND_JAILS_PLAN.md step 4): cm_seen is true after the first visit, cm_arrival_seen after the first walk in from overworld tile fn.
+*create cm_seen false
+*create cm_arrival_seen false
+*comment The page each was first set on, so a refresh of that page still reads as the first visit.
+*create cm_seen_page 0
+*create cm_arrival_page 0
+*comment The Black Sinks Gatehouse's toll yard (forts/black_sinks.txt, FORTS_AND_JAILS_PLAN.md step 6): bk_seen is true after the first visit, bk_arrival_seen after the first walk in from overworld tile bs.
+*create bk_seen false
+*create bk_arrival_seen false
+*comment The page each was first set on, so a refresh of that page still reads as the first visit.
+*create bk_seen_page 0
+*create bk_arrival_page 0
 *comment --- GAME SETTINGS ---
 *comment The real first choice of the game, reached the instant the *create preamble above finishes. Everything
 *comment past this point -- the actual "Begin Campaign" vs. "Developer" fork, the 8 character presets, the combat

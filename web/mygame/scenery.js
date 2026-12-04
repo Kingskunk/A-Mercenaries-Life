@@ -133,7 +133,10 @@
     "forts/dennholt/dennholt_market": "village_green", // placeholder until custom Dennholt art exists
     "forts/dennholt/pick_and_bridle": "generic_village_inn",
     "forts/dennholt/dennholt_gate": "fellgate", // placeholder grey-stone fort backdrop until custom Dennholt art exists
-    "forts/bounty_board": "fellgate",      // the bounty board page: Fellgate is the only fort with a board so far; a second fort needs a rule on bty_origin
+    "forts/stonewatch": "stonewatch",      // Stonewatch's yard wears the tile picture until a yard picture exists
+    "forts/carrowmark": "fellgate",        // placeholder grey-stone fort backdrop until custom Carrowmark art exists
+    "forts/black_sinks": "black_sinks_gilded_scales_toll_fort", // the toll yard wears the tile picture until a yard picture exists
+    "forts/bounty_board": "fellgate",      // the bounty board page's fallback; a RULES entry by bty_origin picks another fort's own picture (Stonewatch)
     "longshade/longshade_dryad": "longshade_fluralainns_grove_regrowth",
     "port_valen/port_valen_silt_conduits": "silt_conduits",
     "alderford/wagon_lot": "river_carters_lot",
@@ -484,6 +487,9 @@
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_hiring_hall" ? "civic_hiring_hall" : undefined; }, // Hiring Hall
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_gilded_scales" ? "civic_gilded_scales" : undefined; }, // Gilded Scales Head House
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_port_watch" ? "civic_port_watch" : undefined; }, // Port Watch headquarters yard
+    function (s) { return s.sceneName === "forts/bounty_hold" && s.scenery_subplace ? s.scenery_subplace : undefined; },
+    function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "sw" ? "stonewatch" : undefined; },
+    function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "bs" ? "black_sinks_gilded_scales_toll_fort" : undefined; }, // the Reach board read at the Black Sinks Gatehouse // the Reach board read at Stonewatch // a town jail's page (bounty-data.js BOUNTY_HOLDS scenery: the Port Watch yard)
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_cathedral_exterior" ? "civic_cathedral_exterior" : undefined; }, // cathedral steps and doors
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_cathedral_nave" ? "civic_cathedral_nave" : undefined; }, // cathedral's main hall
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_saint_althea_chapel" ? "civic_saint_althea_chapel" : undefined; }, // Saint Althea's side chapel

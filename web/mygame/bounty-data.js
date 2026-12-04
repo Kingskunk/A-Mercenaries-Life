@@ -14,19 +14,21 @@
   // a day), then a gap of 1 to 6 days before the lane's next posting. Only what the player signs is saved (bty1_ to bty3_, forts/bounty_board.txt). A new region is one BOUNTY_REGIONS entry.
   var BOUNTY_REGIONS = {
     reach: {
-      territory: "scales", gov: "scales", lanes: 5, salt: 11,
+      territory: "scales", gov: "scales", lanes: 5, salt: 11, name: "the Valen Reach",
       areas: ["sj", "lf", "ua", "bx", "hm", "rf"],   // the Reach's hunting grounds; Deep Longshade (dl) is left out because a dungeon unlocks it
       words: { roads: "the Reach roads", militia: "the Scales militia", lockup: "a Scales lockup" },
-      payAt: "any Scales fort",
-      boards: ["fg"],   // the tiles with this region's board (a prisoner in tow may be taken in there; PRISONER_CAMP_PLAN.md)
+      payAt: "Fellgate, Stonewatch, the Black Sinks Gatehouse or the Port Watch in Port Valen",
+      boards: ["fg", "sw", "bs"],   // the tiles with this region's board (a prisoner in tow may be taken in there; PRISONER_CAMP_PLAN.md)
+      holds: ["pv"],    // the town tiles whose jail takes prisoners and proof and pays out, with no board (FORTS_AND_JAILS_PLAN.md); each also has a BOUNTY_HOLDS entry
       needText: "The notices are marked for bearers of a Contractor's Insignia, and you carry none. Any Hiring Hall or Factor's Hall in the Valen Reach issues the disc."
     },
     vale: {
-      territory: "gault", gov: "gault", lanes: 5, salt: 23,
+      territory: "gault", gov: "gault", lanes: 5, salt: 23, name: "the Western Vale",
       areas: ["cp", "sh", "tf", "gg"],   // the Western Vale's hunting grounds (The Chalk Plains, The Scar Hills, The Tangled Forest, The Gullet Gorge)
       words: { roads: "the Vale roads", militia: "the Vale's patrols", lockup: "a Vale lockup" },
-      payAt: "any fort in the Western Vale",
-      boards: ["fw"],
+      payAt: "Dennholt, Carrowmark, Langston Hall or Hartwell Keep",
+      boards: ["fw", "fn"],
+      holds: ["lg", "ht"],
       needText: "The notices are marked for bearers of a Contractor's Insignia registered with House Gault. The clerks at any town hall in the Western Vale can register a disc you carry or issue one already registered."
     }
   };
@@ -559,16 +561,73 @@
   }
   // Every tile with a bounty board: a prisoner in tow may be taken in there.
   function bountyBoardTiles() { var t = []; for (var r in BOUNTY_REGIONS) (BOUNTY_REGIONS[r].boards || []).forEach(function (b) { t.push(b); }); return t; }
+  // ── JAILS (Resources & Quest/FORTS_AND_JAILS_PLAN.md, 2026-12-04): a town place that takes a prisoner in tow, or proof of a dead quarry, and pays the bounty like a board, but posts
+  // nothing. Its tile is in its region's holds list, and its words are here, keyed by tile: place (what it is called in prose, "the Port Watch"), payer (who pays out there, a sentence
+  // with no coin in it; the board's bty_payer_line), look (one line for the jail's page). The shared page is forts/bounty_hold.txt; the hand-in is bounty_board.txt bb_hand_do.
+  // More fields: town (its name, for "Go on into ..."), title (the page's ◈ title), walk (minutes from the tile to the jail's door, for a player arriving with a prisoner in tow), scenery (the backdrop key), and Day / Night
+  // versions of look, payer, take (the prisoner led away, {short}) and desk (the line on stepping up from the town's own page); look has {who}, the prisoners on the rope. Night is Dusk to Pre-Dawn.
+  var BOUNTY_HOLDS = {
+    pv: {
+      title: "THE PORT WATCH HEADQUARTERS", place: "the Port Watch", town: "Port Valen", walk: 35, scenery: "civic_port_watch",
+      deskDay: "You step up to the duty desk and lay your Insignia on the counter.",
+      deskNight: "You step up to the hatch, and the sentry behind it looks you over.",
+      lookDay: "You lead {who} up through the city on the rope, and people step out of your way all the way to Civic Heights. In the Watch gatehouse passage, the line at the duty desk parts to let you through.",
+      lookNight: "You lead {who} up through the dark streets on the rope to Civic Heights. The Watch gatehouse is shut but for the hatch in its wall, and the sentry behind it is on his feet before you reach it.",
+      payerDay: "The duty sergeant holds your Insignia up to the light from the passage, sees the notice marked done, and counts the reward out of a locked drawer under the desk.",
+      payerNight: "The sentry calls the night sergeant to the hatch. She holds your Insignia to the lantern, sees the notice marked done, and counts the reward out through the hatch.",
+      takeDay: "Two sentries take {short} off your rope and walk them across the yard to the barred stair.",
+      takeNight: "The sentry unbars the inner gate, and two night men take {short} off your rope and walk them across the dark yard to the barred stair."
+    },
+    lg: {
+      title: "LANGSTON HALL", place: "the Langston Watch", town: "Langston", walk: 10, scenery: "langston_hall",
+      deskDay: "You hold up your Insignia to the Watch officer by the doors, and he takes you through to the watch room behind the mayor's table.",
+      deskNight: "You hold up your Insignia to the Watch officer by the doors, and he takes his lantern and leads you through the dark chamber to the watch room.",
+      lookDay: "You lead {who} in through Langston's gate on the rope and up the cobbled street, and the market crowd draws back to stare. A Watch officer meets you on the Hall steps and takes you straight through the chamber, past the clerks' counters, to the watch room at the back.",
+      lookNight: "You lead {who} up through Langston's sleeping streets on the rope, under the lamps, to the Hall on the market square. The officer at the doors sends a boy running up the inner passage, and the officer of the night watch comes out to meet you with a lantern.",
+      payerDay: "The officer of the watch sets your Insignia on the brass plate on his table until the notice shows marked done, and counts the reward out of the watch room's strongbox.",
+      payerNight: "The night officer holds your Insignia to his lantern, sees the notice marked done, and unlocks the watch room's strongbox to count out the reward.",
+      takeDay: "Two Watch officers take {short} off your rope and lead them down the stair to the lockup under the watch room.",
+      takeNight: "Two of the night watch take {short} off your rope and lead them by lantern down the stair to the lockup under the watch room."
+    },
+    ht: {
+      title: "HARTWELL KEEP", place: "Hartwell Keep", town: "Hartwell", walk: 15, scenery: "hartwell_keep",
+      deskDay: "You show your Insignia at the watch-box beside the arch, and the halberdier on duty sends in for the captain of the gate.",
+      deskNight: "You step up to the postern wicket, and the halberdier behind the grille raises his lantern to your Insignia.",
+      lookDay: "You lead {who} in through Hartwell's cart gate on the rope and up the cobbled rise, past press-house doors where the workers stop to watch. The halberdiers at the keep's arch have the captain of the gate out of his watch-box before you reach the apron.",
+      lookNight: "You lead {who} up Hartwell's lantern-lit rise on the rope to the keep. The iron grille is down across the arch, and the halberdier at the postern wicket looks at the rope before he looks at you, then sends for the serjeant of the night watch.",
+      payerDay: "The captain turns your Insignia over at the watch-box, sees the notice marked done, and counts the reward out of the garrison's coffer under the dispatch board.",
+      payerNight: "The serjeant holds your Insignia to the lantern through the wicket, sees the notice marked done, and passes the reward out between the bars a coin at a time.",
+      takeDay: "Two halberdiers take {short} off your rope and march them in under the gate-grille to the keep's lower lockup.",
+      takeNight: "The postern opens on its chain, and two of the night watch take {short} off your rope and lead them through to the keep's lower lockup."
+    }
+  };
+  function bountyHoldTiles() { var t = []; for (var r in BOUNTY_REGIONS) (BOUNTY_REGIONS[r].holds || []).forEach(function (h) { t.push(h); }); return t; }
+  function bountyHold(tile) { return bountyHoldTiles().indexOf(tile) >= 0 ? (BOUNTY_HOLDS[tile] || null) : null; }
+  // The jail page's words, set on stats (forts/bounty_hold.txt bhd_load): Day or Night by the period, and which slots are prisoners in tow.
+  function bountyHoldLoad(stats, tile) {
+    var J = bountyHold(tile) || {}, p = String(stats.time_period), night = p === "Dusk" || p === "Night" || p === "Pre-Dawn", tow = bountyHeld(stats, "tow");
+    stats.bhd_title = J.title || ""; stats.bhd_walk = Number(J.walk) || 0; stats.scenery_subplace = J.scenery || "";
+    stats.bhd_look = String((night ? J.lookNight : J.lookDay) || "").replace(/\{who\}/g, namesOf(tow));
+    stats.bty_payer_line = String((night ? J.payerNight : J.payerDay) || "");
+    stats.bty_take_line = String((night ? J.takeNight : J.takeDay) || "");
+    stats.bhd_desk = String((night ? J.deskNight : J.deskDay) || ""); stats.bhd_town = J.town || "";
+    stats.bhd_towing = tow.length > 0;
+    // A prisoner wanted in another region: the jail lets them to its door but will not take them (its region pays only its own bounties).
+    var here = bountyRegionOf(tile), away = tow.filter(function (h) { return h.region && h.region !== here; });
+    stats.bhd_wrong = away.length ? "Nobody here will take " + namesOf(away) + " off your rope. The " + (away.length > 1 ? "notices" : "notice") + " on your Insignia " + (away.length > 1 ? "are" : "is") + " from " + ((BOUNTY_REGIONS[away[0].region] || {}).name || "another region") + ", and the bounty is paid there." : "";
+    for (var j = 1; j <= 3; j++) stats["bhd_tow" + j] = tow.some(function (h) { return h.n === j; });
+  }
   // The tile page's facts while prisoners are about (overworld.txt ow_here): who walks on the rope, whether this place's gates are shut to them, who is tied at the camp.
   function bountyTowState(stats, tile) {
     var tow = bountyHeld(stats, "tow"), camp = bountyHeld(stats, "camp"), n = NODES[tile] || {};
-    var settled = ["city", "town", "village", "fort"].indexOf(n.kind) >= 0, board = bountyBoardTiles().indexOf(tile) >= 0;
+    var settled = ["city", "town", "village", "fort"].indexOf(n.kind) >= 0, hold = bountyHoldTiles().indexOf(tile) >= 0, board = hold || bountyBoardTiles().indexOf(tile) >= 0;
     var who = namesOf(tow), many = tow.length > 1;
     return {
       towing: tow.length > 0,
       text: tow.length ? who + (many ? " walk" : " walks") + " at the end of your rope, hands bound." : "",
       shut: tow.length > 0 && !board,
-      shutText: (tow.length && settled && !board) ? "No gate here will let you through with " + (many ? "prisoners" : "a prisoner") + " on a rope. " + who + (many ? " belong" : " belongs") + " at a fort with a bounty board, or tied at your camp." : "",
+      hold: tow.length > 0 && hold,   // a jail town with a prisoner in tow: its way in goes to the jail's door first (FORTS_AND_JAILS_PLAN.md 3.2)
+      shutText: (tow.length && settled && !board) ? "No gate here will let you through with " + (many ? "prisoners" : "a prisoner") + " on a rope. " + who + (many ? " belong" : " belongs") + " at a fort with a bounty board or a town watch that takes prisoners, or tied at your camp." : "",
       campTied: camp.length > 0,
       campNames: namesOf(camp)
     };
@@ -642,6 +701,6 @@
     return out.join(" ");
   }
 
-  var exportsOf = { bountyRegions: BOUNTY_REGIONS, bountyQuarry: BOUNTY_QUARRY, bountyBoard: bountyBoard, bountyRegionOf: bountyRegionOf, bountySightings: bountySightings, bountyUntil: bountyUntil, bountyDirection: bountyDirection, bountyIsGround: bountyIsGround, bountyLine: bountyLine, bountyFight: bountyFight, bountyMove: bountyMove, bountyArm: bountyArm, bountyHeld: bountyHeld, bountyBoardTiles: bountyBoardTiles, bountyTowState: bountyTowState, bountyCampReturn: bountyCampReturn, bountyCampLine: bountyCampLine, bountyTiedEscapePct: BOUNTY_TIED_ESCAPE_PCT, bountyLetGo: bountyLetGo, bountyNightPlan: bountyNightPlan, bountyBribe: bountyBribe, bountyArmMates: bountyArmMates };
+  var exportsOf = { bountyHoldLoad: bountyHoldLoad, bountyHolds: BOUNTY_HOLDS, bountyHoldTiles: bountyHoldTiles, bountyHold: bountyHold, bountyRegions: BOUNTY_REGIONS, bountyQuarry: BOUNTY_QUARRY, bountyBoard: bountyBoard, bountyRegionOf: bountyRegionOf, bountySightings: bountySightings, bountyUntil: bountyUntil, bountyDirection: bountyDirection, bountyIsGround: bountyIsGround, bountyLine: bountyLine, bountyFight: bountyFight, bountyMove: bountyMove, bountyArm: bountyArm, bountyHeld: bountyHeld, bountyBoardTiles: bountyBoardTiles, bountyTowState: bountyTowState, bountyCampReturn: bountyCampReturn, bountyCampLine: bountyCampLine, bountyTiedEscapePct: BOUNTY_TIED_ESCAPE_PCT, bountyLetGo: bountyLetGo, bountyNightPlan: bountyNightPlan, bountyBribe: bountyBribe, bountyArmMates: bountyArmMates };
   for (var k in exportsOf) O[k] = exportsOf[k];
 })(typeof window !== "undefined" ? window : global);

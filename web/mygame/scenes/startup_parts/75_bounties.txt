@@ -15,6 +15,22 @@
 *create bty_hand_gov ""
 *create bty_ins_line ""
 *create bty_hand_line ""
+*comment The jails (forts/bounty_hold.txt, FORTS_AND_JAILS_PLAN.md, 2026-12-04): bty_take_line, the jail's line for a prisoner led away ({short}), set by the caller of bb_hand_do; bty_hand_take, its
+*comment copy for the slot handed in; the jail page's words from Overworld.bountyHoldLoad; bhd_tow1 to bhd_tow3, which slots are prisoners on the rope; bhd_mode "door" (arrived with a prisoner)
+*comment or "desk" (from the town's own page).
+*create bty_take_line ""
+*create bty_hand_take ""
+*create bhd_title ""
+*create bhd_look ""
+*create bhd_walk 0
+*create bhd_towing false
+*create bhd_tow1 false
+*create bhd_tow2 false
+*create bhd_tow3 false
+*create bhd_mode ""
+*create bhd_desk ""
+*create bhd_town ""
+*create bhd_wrong ""
 *create bty_hand_locked false
 *create locked_bty_hand_page_id 0
 *create bty_region ""
@@ -268,7 +284,9 @@
 *comment rope, false for the player's belt; btyN_tied_day the day they were tied at camp; btyN_mates_loose, whether the outlaw's mates ran at the surrender (Phase C: only then can they come back
 *comment for their friend). The tile page's facts, set fresh each visit by overworld.txt ow_here: bty_towing, bty_tow_text, ow_entry_pos (the tile, or "" while the gates are shut to a prisoner),
 *comment ow_tow_shut_text, bty_camp_tied (a prisoner tied at the camp). camp_return_text: what the player finds on coming back to the camp; camp_belt_back: a belt found at the foot of the tree.
+*comment bty_tow_hold: a prisoner in tow at a jail town (FORTS_AND_JAILS_PLAN.md 3.2): its way in goes to the jail first.
 *create bty_towing false
+*create bty_tow_hold false
 *create bty_tow_text ""
 *create ow_entry_pos ""
 *create ow_tow_shut_text ""

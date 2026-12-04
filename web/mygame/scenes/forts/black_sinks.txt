@@ -1,0 +1,181 @@
+*comment ====================================================================================
+*comment BLACK SINKS GATEHOUSE: the Gilded Scales border fort at the eastern end of the Black Sinks Causeway (overworld tile "bs"), where the last low spur of the Coldspine meets the
+*comment marsh and every wagon must take the one raised road. The Iron Carrion stormed it from the squatters in the prologue (prologue/battle_black_sinks.txt) and camped on its toll yard
+*comment that night; since then the Scales have mended it: a new oak gate where the old one was broken, a new timber palisade, a rebuilt toll-house, and barriers that split the road into
+*comment two wagon lanes (overworld-data.js bs). Built in Fellgate's shape (forts/fellgate.txt), 2026-12-04 (Resources & Quest/FORTS_AND_JAILS_PLAN.md, step 6): the toll yard with its
+*comment three description layers (place, sky, yard), arrival from the tile (bk_arrive), the Reach bounty board (forts/bounty_board.txt), and the way back out. No inn, no market.
+*comment Backdrop: the tile's black_sinks_gilded_scales_toll_fort picture (scenery.js SCENE_PLACES) until a yard picture exists.
+*comment ====================================================================================
+
+*label black_sinks
+*gosub bk_enter
+*gosub bk_header
+*gosub bk_layers
+*goto bk_menu
+
+*comment Shared setup so a direct visit and a later return land in the same state. bk_first_hub is true only on the first visit, and stays true on a refresh of that page
+*comment (bk_seen_page: a refresh replays the page with bk_seen already set).
+*label bk_enter
+*temp bk_first_hub false
+*if ((not(bk_seen)) or (bk_seen_page = page_id))
+  *set bk_first_hub true
+  *set bk_seen_page page_id
+*set current_district "black_sinks"
+*set bk_seen true
+*gosub_scene calendar update_hub_condition
+*return
+
+*comment The overworld's Black Sinks tile (bs) enters here. Through the lanes and the gate costs five minutes once per arrival.
+*label bk_arrive
+*set minutes_to_pass 5
+*set time_advance_call_id "bk_arrive_1"
+*gosub bk_walk_time
+*temp bk_first_arrival false
+*if ((not(bk_arrival_seen)) or (bk_arrival_page = page_id))
+  *set bk_first_arrival true
+  *set bk_arrival_page page_id
+*set bk_arrival_seen true
+*gosub bk_enter
+*gosub bk_header
+*if (bk_first_arrival)
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    The barriers are down across both lanes. A militiaman comes out of the toll-house with a lantern, looks at your face and then at your Insignia, and lets you through the wicket in the new gate.
+  *else
+    A militiaman at the lane barriers asks your business, turns your Insignia over, and waves you past the wagons waiting in line and in through the gate.
+*else
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    The militiaman with the lantern knows you by now and opens the wicket without a word.
+  *else
+    The militia at the barriers wave you through ahead of the wagons.
+*comment A prisoner on the rope (PRISONER_CAMP_PLAN.md): the fort takes them, as it has the Reach board.
+*if (bty_towing)
+  They look hard at your prisoner, and at the notice on your Insignia, before they let you both in.
+
+*gosub bk_layers
+*goto bk_menu
+
+*label bk_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label bk_header
+[b]◈ BLACK SINKS GATEHOUSE[/b]
+*line_break
+*return
+
+*label bk_layers
+*gosub bk_place
+*gosub bk_sky
+*gosub bk_street
+*return
+
+*comment Places return here without repeating the full yard description.
+*label bk_return
+*gosub bk_enter
+*gosub bk_header
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  You come back across the dark apron toward the lantern at the toll-house.
+*else
+  You come back out onto the toll yard.
+*goto bk_menu
+
+*label bk_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page.
+*set wait_ok_page page_id
+*choice
+  # [b]The bounty board[/b]: wanted notices by the toll-house door.
+    *goto bk_board
+  # [b]The gate[/b]: leave the Black Sinks Gatehouse.
+    *set ow_pos "bs"
+    *goto_scene overworld/overworld ow_here
+
+*comment The bounty board: the board's look here, then the shared board page (forts/bounty_board.txt), which lists the Reach postings and comes back to bk_menu.
+*label bk_board
+*set bty_origin "bs"
+*set bty_payer_line "The toll-house warden takes your Insignia through his window, lays it on the brass plate by his scales until the notice shows on its face, and counts the reward out of the toll chest."
+*set bty_board_look "The board is a sheet of new planking fixed to the toll-house wall beside the door, where every driver waiting on his papers has to stand and read it. The damp has already curled the edges of the oldest notices."
+*goto_scene forts/bounty_board bb_open
+
+*comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once. The player fought here with the company in the prologue, so the first visit says so.
+*label bk_place
+*if (bk_first_hub)
+  Inside the gate lies the yard, the raised apron of crushed limestone the old empire laid on oak piles to keep its wagons above the floods. The last time you stood on it, the company's cook-fires burned across it and the dead were still being dragged off the causeway.
+
+  The Scales have mended the place since. The old stone gatehouse has a fresh oak gate where the broken one hung, a palisade of raw timber runs round the apron's edge, and the water-rotted toll-house has been rebuilt from the sills up. Its window looks out on the two wagon lanes. Out past the palisade the marsh runs flat and black to the reeds, and the yard smells of peat smoke, wet stone and still water.
+
+*else
+  The yard spreads over its raised limestone apron behind the timber palisade, with the rebuilt toll-house by the lanes and the old gatehouse at the causeway's end.
+
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state.
+*label bk_sky
+*temp bk_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set bk_dark true
+*if (weather = "Rain")
+  Rain hisses down on the Sinks, and the black water beyond the palisade is pocked all over with it.
+*elseif (weather = "Storm")
+  Wind comes flat across the fen and drives rain at the gatehouse in sheets, and the palisade timbers creak against their lashings.
+*elseif (weather = "Fog")
+  Mist lies over the Sinks as thick as fleece, and past the palisade there is nothing but grey and the smell of the bog.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow falls on the apron and melts as it lands, and out in the bog it settles grey on the dead reeds.
+*elseif (weather = "Blizzard")
+  Snow blows over the Sinks in a white wall, and the far end of the causeway is lost in it.
+*elseif (weather = "Clear")
+  *if (bk_dark)
+    Stars lie on the black pools as clearly as in the sky, and the causeway runs pale between them.
+  *elseif (time_period = "Dusk")
+    The sun sets red behind the Coldspine's last spur, and the pools out in the reeds catch the light one by one.
+  *else
+    The sky is wide and pale over the flat marsh, and nothing moves out on the water.
+*else
+  *if (bk_dark)
+    Low cloud hides the stars, and the lanterns over the lanes are the only lights between here and the hills.
+  *else
+    Grey cloud hangs low over the Sinks, and the marsh lies dull and flat under it.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Water seeps up between the apron stones, and the wagon lanes are churned to grey paste.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The apron is still dark from the last rain, and puddles stand in the lanes.
+
+*return
+
+*comment ── LAYER 3: YARD ── Who is about. The rotating vignette follows the clock.
+*label bk_street
+*temp bk_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+*temp bk_night false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set bk_night true
+*if ((street_life = "empty") and (not(bk_night)))
+  The yard is empty. The toll-house shutters are closed, the barriers are down, and the militia have gone in under the gatehouse.
+  *return
+*if (bk_night)
+  *if (bk_vignette = 1)
+    Lanterns burn over the two lanes, and a sentry walks the top of the gatehouse, looking out over the dark marsh.
+  *elseif (bk_vignette = 2)
+    Out in the reeds a bittern booms, slow and low, and the militiaman on the gate turns his head toward it every time.
+  *else
+    Light shows round the toll-house shutters, where the warden is still at his tallies.
+  *return
+*if (time_period = "Dusk")
+  The militia swing the barriers down across both lanes, and the last drivers of the day argue at the toll-house window.
+  *return
+*if (bk_vignette = 1)
+  A wagon of salt fish stands in the near lane while a militiaman climbs up and pokes through the load with a pole.
+*elseif (bk_vignette = 2)
+  A mason on a ladder is pointing the gatehouse stones beside the new gate, where the old ones were cracked in the fighting.
+*elseif (bk_vignette = 3)
+  Two marsh folk in reed capes sell eels from a basket at the edge of the apron, and the militia let them stay as long as they keep out of the lanes.
+*else
+  A line of peat carts waits at the far barrier, and the drivers stand in a knot to keep out of the wind.
+*return

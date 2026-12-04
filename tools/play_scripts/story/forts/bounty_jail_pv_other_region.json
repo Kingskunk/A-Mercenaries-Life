@@ -1,0 +1,77 @@
+{
+  "note": "Jails: a Vale prisoner in tow at Port Valen: the Watch lets the player to its door but cannot pay a Vale bounty, and the town stays shut while the prisoner is on the rope.",
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "refreshText": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 40,
+    "clock_hour": 12,
+    "clock_minute": 0,
+    "ow_on": true,
+    "bty1_on": true,
+    "bty1_key": "reach:2:1",
+    "bty1_seed": 4242,
+    "bty1_who": "Hal Brenner",
+    "bty1_short": "Hal Brenner",
+    "bty1_crime": "x",
+    "bty1_quarry": "road_thief",
+    "bty1_beast": false,
+    "bty1_area": "sj",
+    "bty1_area_name": "x",
+    "bty1_seen": "mc",
+    "bty1_seen_name": "Marlcross",
+    "bty1_pay": 80,
+    "bty1_pay_text": "8 Silver Marks",
+    "bty1_gov": "gault",
+    "bty1_region": "vale",
+    "bty1_day": 38,
+    "bty1_until": 90,
+    "bty1_ask_day": -1,
+    "bty1_asked": true,
+    "bty1_lead": true,
+    "bty1_found": false,
+    "bty1_done": true,
+    "bty1_alive": true,
+    "bty1_held": "tow",
+    "bty1_rope": true,
+    "ow_pos": "pv",
+    "has_hemp_rope": false,
+    "civic_heights_open": true,
+    "civic_heights_seen": true,
+    "middle_ward_open": true
+  },
+  "steps": [
+    {
+      "pick": "Take your prisoner to the Port Watch."
+    },
+    {
+      "pick": "Go back to the road."
+    }
+  ],
+  "watch": [
+    "bty1_held",
+    "bty1_on",
+    "has_hemp_rope",
+    "silver",
+    "clock_time",
+    "current_district"
+  ],
+  "expect": {
+    "vars": {
+      "bty1_on": true,
+      "bty1_held": "tow"
+    },
+    "text": [
+      "In the Watch gatehouse passage",
+      "Nobody here will take Hal Brenner off your rope. The notice on your Insignia is from the Western Vale, and the bounty is paid there."
+    ]
+  }
+}

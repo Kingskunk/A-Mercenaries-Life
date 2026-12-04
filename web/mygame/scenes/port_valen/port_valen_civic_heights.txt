@@ -1238,7 +1238,16 @@ A stone gatehouse passage runs in beside the Council Hall's west wing, and at it
     Captain Brask stands at a window above the yard, and she watches the gatehouse until you look away.
 
 *label pv_ch_watch_menu
+*comment Bounties of the Reach can be handed in here, at the desk by day and the hatch by night (FORTS_AND_JAILS_PLAN.md, forts/bounty_hold.txt bhd_desk).
+*set bty_origin "pv"
+*gosub_scene forts/bounty_board bb_hand_flags
 *choice
+  *if (((bty_in1 or bty_in2) or bty_in3) and pw_day)
+    # Hand in a bounty at the duty desk.
+      *goto_scene forts/bounty_hold bhd_desk
+  *if (((bty_in1 or bty_in2) or bty_in3) and (not(pw_day)))
+    # Hand in a bounty at the hatch.
+      *goto_scene forts/bounty_hold bhd_desk
   # Read the notice board under the gatehouse eave. [~5 min]
     *set minutes_to_pass 5
     *set time_advance_call_id "pv_ch_watch_board_1"
@@ -1256,6 +1265,13 @@ A stone gatehouse passage runs in beside the Council Hall's west wing, and at it
   *if (vane_independent_operative)
     # ↦ Walk to the district picked on the sidebar. [port_valen]
       *goto_scene port_valen/port_valen port_valen_walk_picked
+
+*comment Back from the bounty desk (forts/bounty_hold.txt bhd_back): the page's own values again, then the same menu.
+*label pv_ch_watch_back
+*set scenery_subplace "civic_port_watch"
+*temp pw_night false
+*temp pw_day false
+*goto pv_ch_watch_again
 
 *label pv_ch_watch_again
 *comment Re-entry after a talk or the board: recheck the hour (the board takes time), then the same menu.

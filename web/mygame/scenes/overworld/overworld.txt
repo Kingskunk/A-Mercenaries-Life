@@ -51,7 +51,7 @@
 *comment Signed bounties (forts/bounty_board.txt, forts/bounty_hunt.txt): ask after the quarry on the card of the settlement it was last seen near (once a day until a lead is had), then hunt on any of its region's hunting grounds until its trail is found. Plain sets: a replay is harmless.
 *script var O = window.Overworld; for (var j = 1; j <= 3; j++) { var p = "bty" + j + "_", live = !!stats[p + "on"] && Number(stats.campaign_day) <= Number(stats[p + "until"]); stats["ow_bty" + j + "_ask"] = live && !stats[p + "done"] && stats[p + "seen"] === stats.ow_pos && !stats[p + "lead"] && Number(stats[p + "ask_day"]) !== Number(stats.campaign_day); stats["ow_bty" + j + "_hunt"] = live && !stats[p + "done"] && !!stats[p + "asked"] && !stats[p + "found"] && O.bountyIsGround(String(stats[p + "region"]), String(stats.ow_pos)); stats["ow_bty" + j + "_close"] = live && !stats[p + "done"] && !!stats[p + "found"] && stats[p + "area"] === stats.ow_pos; }
 *comment Prisoners (PRISONER_CAMP_PLAN.md, Phase B): who walks on the rope, whether this place's gates are shut to them (ow_entry_pos is "" then, which hides every way in below), who is tied at the camp.
-*script var t = window.Overworld.bountyTowState(stats, String(stats.ow_pos)); stats.bty_towing = t.towing; stats.bty_tow_text = t.text; stats.ow_entry_pos = t.shut ? "" : String(stats.ow_pos); stats.ow_tow_shut_text = t.shutText; stats.bty_camp_tied = t.campTied; stats.bty_camp_tied_names = t.campNames;
+*script var t = window.Overworld.bountyTowState(stats, String(stats.ow_pos)); stats.bty_towing = t.towing; stats.bty_tow_text = t.text; stats.ow_entry_pos = t.shut ? "" : String(stats.ow_pos); stats.bty_tow_hold = t.hold; stats.ow_tow_shut_text = t.shutText; stats.bty_camp_tied = t.campTied; stats.bty_camp_tied_names = t.campNames;
 [b]◈ ${ow_name}[/b]
 *line_break
 ${ow_here_text}
@@ -230,6 +230,24 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene forts/fellgate fg_arrive
+  *comment Stonewatch (sw): the Scales' fort across the Coldspine gap, a yard and the Reach board (forts/stonewatch.txt, FORTS_AND_JAILS_PLAN.md step 3).
+  *if (ow_entry_pos = "sw")
+    # Go in through the gate.
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene forts/stonewatch sw_arrive
+  *comment The Black Sinks Gatehouse (bs): the Scales' toll fort at the causeway's end, the toll yard and the Reach board (forts/black_sinks.txt, FORTS_AND_JAILS_PLAN.md step 6).
+  *if (ow_entry_pos = "bs")
+    # Go in through the gate.
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene forts/black_sinks bk_arrive
+  *comment Carrowmark (fn): the Crown marcher castle at the mouth of Iron Gap, the outer bailey and the Vale board (forts/carrowmark.txt, FORTS_AND_JAILS_PLAN.md step 4).
+  *if (ow_entry_pos = "fn")
+    # Go in through the gatehouse.
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene forts/carrowmark cm_arrive
   *comment Dennholt (fw): Crown marcher castle village and penal limestone quarry on the bare highland edge, held by Lady Perrin Hollis for House Gault.
   *if (ow_entry_pos = "fw")
     # Go into Dennholt.
@@ -240,7 +258,14 @@ ${ow_here_text}
       # The Pick and Bridle [10m]
         *set ow_direct_entry "fw_inn"
         *goto ow_direct_entry
-  *if (ow_entry_pos = "pv")
+  *comment A prisoner in tow at Port Valen (FORTS_AND_JAILS_PLAN.md): the one way in is to the Port Watch, whose door is forts/bounty_hold.txt bhd_door.
+  *if ((bty_tow_hold) and ((ow_entry_pos = "pv") and (civic_heights_open)))
+    # Take your prisoner to the Port Watch. [~35m]
+      *set ow_on false
+      *set climate_shift 0
+      *set bty_origin "pv"
+      *goto_scene forts/bounty_hold bhd_door
+  *if ((ow_entry_pos = "pv") and (not(bty_tow_hold)))
     # Enter Port Valen.
       *set ow_on false
       *set climate_shift 0
@@ -439,7 +464,14 @@ ${ow_here_text}
         *set ow_direct_entry "ad_inn"
         *goto ow_direct_entry
   *comment Hartwell (ht): walled castle and market town, seat of the Viscounty of Hartwell under House Falwick.
-  *if (ow_entry_pos = "ht")
+  *comment A prisoner in tow at Hartwell (FORTS_AND_JAILS_PLAN.md): the one way in is up to the keep, whose door is forts/bounty_hold.txt bhd_door.
+  *if ((bty_tow_hold) and (ow_entry_pos = "ht"))
+    # Take your prisoner up to Hartwell Keep. [~15m]
+      *set ow_on false
+      *set climate_shift 0
+      *set bty_origin "ht"
+      *goto_scene forts/bounty_hold bhd_door
+  *if ((ow_entry_pos = "ht") and (not(bty_tow_hold)))
     # Go into Hartwell.
       *set ow_on false
       *set climate_shift 0
@@ -460,7 +492,14 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene Langston/westwood ww_arrive
-  *if (ow_entry_pos = "lg")
+  *comment A prisoner in tow at Langston (FORTS_AND_JAILS_PLAN.md): the one way in is to the Watch at Langston Hall, whose door is forts/bounty_hold.txt bhd_door.
+  *if ((bty_tow_hold) and (ow_entry_pos = "lg"))
+    # Take your prisoner to the Watch at Langston Hall. [~10m]
+      *set ow_on false
+      *set climate_shift 0
+      *set bty_origin "lg"
+      *goto_scene forts/bounty_hold bhd_door
+  *if ((ow_entry_pos = "lg") and (not(bty_tow_hold)))
     # Go into Langston.
       *set ow_on false
       *set climate_shift 0

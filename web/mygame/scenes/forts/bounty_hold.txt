@@ -1,0 +1,111 @@
+*comment ====================================================================================
+*comment THE JAILS (Resources & Quest/FORTS_AND_JAILS_PLAN.md, 2026-12-04): one shared page for every town place that takes a prisoner, or proof of a dead quarry, and pays the bounty
+*comment like a board, but posts nothing. bty_origin is the jail's tile; its words are bounty-data.js BOUNTY_HOLDS (Overworld.bountyHoldLoad sets them on every page, Day or Night by the
+*comment period). The hand-in itself is the board's (forts/bounty_board.txt bb_hand_flags, bb_hand_do), so a jail pays exactly as a board does, and adds its line for a prisoner led away.
+*comment   bhd_door: arriving at the town's tile with a prisoner in tow (overworld.txt ow_here, bty_tow_hold): the walk to the jail's door, its look, then the list. The rest of the town is
+*comment             open only once no prisoner is left on the rope.
+*comment   bhd_desk: from the town's own page (the Port Watch: port_valen_civic_heights.txt pv_ch_watch_menu): a line, then the list.
+*comment A new jail is a BOUNTY_HOLDS entry, its tile in the region's holds, a way in on the town's tile page, one hand-in option on its own page, and two lines in bhd_back.
+*comment ====================================================================================
+
+*label bhd_door
+*set bhd_mode "door"
+*set hours_to_pass 0
+*script window.Overworld.bountyHoldLoad(stats, String(stats.bty_origin));
+*set minutes_to_pass bhd_walk
+*set time_advance_call_id "bhd_door_1"
+*gosub bhd_clock
+*comment Loaded again after the walk, so Day or Night is the hour of arrival.
+*script window.Overworld.bountyHoldLoad(stats, String(stats.bty_origin));
+[b]◈ ${bhd_title}[/b]
+*line_break
+${bhd_look}
+
+*if (not(bhd_wrong = ""))
+  ${bhd_wrong}
+
+*goto bhd_list
+
+*label bhd_desk
+*set bhd_mode "desk"
+*script window.Overworld.bountyHoldLoad(stats, String(stats.bty_origin));
+${bhd_desk}
+
+*goto bhd_list
+
+*comment ── the list: a button for each bounty that can be handed in here (a prisoner on the rope is handed over), then the ways out ──
+*label bhd_list
+*script window.Overworld.bountyHoldLoad(stats, String(stats.bty_origin));
+*gosub_scene forts/bounty_board bb_hand_flags
+*choice
+  *if ((bty_in1) and (bhd_tow1))
+    # Hand over ${bty1_short}. [${bty1_pay_text}]
+      *set bty_hand_n 1
+      *goto bhd_hand
+  *if ((bty_in1) and (not(bhd_tow1)))
+    # Hand in the bounty on ${bty1_short}. [${bty1_pay_text}]
+      *set bty_hand_n 1
+      *goto bhd_hand
+  *if ((bty_in2) and (bhd_tow2))
+    # Hand over ${bty2_short}. [${bty2_pay_text}]
+      *set bty_hand_n 2
+      *goto bhd_hand
+  *if ((bty_in2) and (not(bhd_tow2)))
+    # Hand in the bounty on ${bty2_short}. [${bty2_pay_text}]
+      *set bty_hand_n 2
+      *goto bhd_hand
+  *if ((bty_in3) and (bhd_tow3))
+    # Hand over ${bty3_short}. [${bty3_pay_text}]
+      *set bty_hand_n 3
+      *goto bhd_hand
+  *if ((bty_in3) and (not(bhd_tow3)))
+    # Hand in the bounty on ${bty3_short}. [${bty3_pay_text}]
+      *set bty_hand_n 3
+      *goto bhd_hand
+  *if ((bhd_mode = "door") and (not(bhd_towing)))
+    # Go on into ${bhd_town}.
+      *goto bhd_in
+  *if (bhd_mode = "door")
+    # Go back to the road.
+      *goto_scene overworld/overworld ow_here
+  *if (bhd_mode = "desk")
+    # Step back.
+      *goto bhd_back
+
+*comment ── handing one in: the board's hand-in (the pay, the Insignia, the rope back, the slot let go, under its lock), with this jail's payer and take lines, then the list again ──
+*label bhd_hand
+*gosub_scene forts/bounty_board bb_hand_do
+*goto bhd_list
+
+*label bhd_clock
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*comment ── where each jail goes on: bhd_in, out of the jail into the town (Port Valen: the Civic Heights plaza; Langston: the market square;
+*comment    Hartwell: the main street) (no prisoner left on the rope); bhd_back, back to the town's own page from the desk. One line each per jail. ──
+*label bhd_in
+*set ow_on false
+*set climate_shift 0
+*if (bty_origin = "pv")
+  *set current_district "civic_heights"
+  *goto_scene port_valen/port_valen_civic_heights port_valen_civic_heights
+*if (bty_origin = "lg")
+  *goto_scene Langston/langston lg_return
+*if (bty_origin = "ht")
+  *goto_scene hartwell/hartwell/hartwell ht_return
+*goto_scene overworld/overworld ow_here
+
+*label bhd_back
+*if (bty_origin = "pv")
+  *goto_scene port_valen/port_valen_civic_heights pv_ch_watch_back
+*if (bty_origin = "lg")
+  *goto_scene Langston/langston_hall lg_hall_watch_back
+*if (bty_origin = "ht")
+  *goto_scene hartwell/hartwell/hartwell_keep ht_kp_watch_back
+*goto_scene overworld/overworld ow_here

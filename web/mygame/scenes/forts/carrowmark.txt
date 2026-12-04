@@ -1,0 +1,182 @@
+*comment ====================================================================================
+*comment CARROWMARK: the Crown marcher castle at the mouth of Iron Gap (overworld tile "fn"), where the downs give out to the Crags. It holds the Gault side of the one road between
+*comment the Western Vale and Karr's Stenmark, barred to all but the Gilded Scales convoys, the only trade Gault and Karr allow between them
+*comment (WESTERN_VALE_NOBILITY_PLAN.md: Lord Corin Ashdown is castellan, sworn straight to the Countess). Half castle, half fortress: rock-cut ditch, barbican, a gate passage with two
+*comment portcullises, a towered curtain with engines facing the gap, and the far gate the strongest of all, with its own ditch and drawbridge.
+*comment Built in Fellgate's shape (forts/fellgate.txt), 2026-12-04 (Resources & Quest/FORTS_AND_JAILS_PLAN.md, step 4): the outer bailey with its three description layers (place,
+*comment sky, bailey), arrival from the tile (cm_arrive), the Vale bounty board (forts/bounty_board.txt), and the way back out. Yard and board only for now: no castellan, no inn, no market.
+*comment Backdrop: the fellgate picture as a stand-in grey-stone fort (scenery.js SCENE_PLACES), as Dennholt's gate does, until Carrowmark has art of its own.
+*comment ====================================================================================
+
+*label carrowmark
+*gosub cm_enter
+*gosub cm_header
+*gosub cm_layers
+*goto cm_menu
+
+*comment Shared setup so a direct visit and a later return land in the same state. cm_first_hub is true only on the first visit, and stays true on a refresh of that page
+*comment (cm_seen_page: a refresh replays the page with cm_seen already set).
+*label cm_enter
+*temp cm_first_hub false
+*if ((not(cm_seen)) or (cm_seen_page = page_id))
+  *set cm_first_hub true
+  *set cm_seen_page page_id
+*set current_district "carrowmark"
+*set cm_seen true
+*gosub_scene calendar update_hub_condition
+*return
+
+*comment The overworld's Carrowmark tile (fn) enters here. Through the gatehouse and into the bailey costs five minutes once per arrival.
+*label cm_arrive
+*set minutes_to_pass 5
+*set time_advance_call_id "cm_arrive_1"
+*gosub cm_walk_time
+*temp cm_first_arrival false
+*if ((not(cm_arrival_seen)) or (cm_arrival_page = page_id))
+  *set cm_first_arrival true
+  *set cm_arrival_page page_id
+*set cm_arrival_seen true
+*gosub cm_enter
+*gosub cm_header
+*if (cm_first_arrival)
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    A voice challenges you from the barbican's dark top as you step onto the bridge over the ditch. You give your name and your business, and after a long wait a postern opens on a chain, and a man-at-arms with a lantern walks you through the double gates himself.
+  *else
+    The road crosses a ditch cut deep into the rock on a bridge of heavy timbers, and comes to a barbican, a walled gate set out in front of the castle's own. Two men-at-arms there take your name and your business, and one of them looks at your Insignia front and back before they wave you on into the gate passage.
+*else
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    You give your name to the voice on the barbican, and the postern opens on its chain.
+  *else
+    The men-at-arms at the barbican know you by now and nod you over the bridge and through.
+*comment A prisoner on the rope (PRISONER_CAMP_PLAN.md): the fortress takes them, as it has the Vale board.
+*if (bty_towing)
+  They look hard at your prisoner, and at the notice on your Insignia, before they let you both in.
+
+*gosub cm_layers
+*goto cm_menu
+
+*label cm_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label cm_header
+[b]◈ CARROWMARK[/b]
+*line_break
+*return
+
+*label cm_layers
+*gosub cm_place
+*gosub cm_sky
+*gosub cm_street
+*return
+
+*comment Places return here without repeating the full bailey description.
+*label cm_return
+*gosub cm_enter
+*gosub cm_header
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  You come back across the dark bailey toward the torches at the gate passage.
+*else
+  You come back out into Carrowmark's outer bailey.
+*goto cm_menu
+
+*label cm_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page.
+*set wait_ok_page page_id
+*choice
+  # [b]The bounty board[/b]: wanted notices in the gate passage.
+    *goto cm_board
+  # [b]The gate[/b]: leave Carrowmark.
+    *set ow_pos "fn"
+    *goto_scene overworld/overworld ow_here
+
+*comment The bounty board: the board's look here, then the shared board page (forts/bounty_board.txt), which lists the Vale postings and comes back to cm_menu.
+*label cm_board
+*set bty_origin "fn"
+*set bty_payer_line "The paymaster's clerk comes down from the gate tower with a strongbox under his arm, holds your Insignia to the brass plate on its lid until the notice shows on its face, and counts the reward out of the box."
+*set bty_board_look "The board hangs in the gate passage between the two portcullises, out of the wind, a frame of iron straps with the wanted notices pinned behind a wire grille. Murder holes look down on it from the vault above."
+*goto_scene forts/bounty_board bb_open
+
+*comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once.
+*label cm_place
+*if (cm_first_hub)
+  The gate passage runs deep through the gatehouse, with a portcullis at each end and murder holes in the vault between them, and lets out into the outer bailey: a wide yard of trodden earth inside a curtain twice a man's height thick, with a squat tower every bowshot along it. On the towers that look up the valley, throwing engines sit under hoods of hide.
+
+  The road runs on to the far gate, the strongest part of the castle, which looks up Iron Gap toward Karr's side behind its own ditch and drawbridge. A long barracks and an armoury stand along one side of the yard, with the stables and a smithy beyond them, and the keep rises in the inner ward behind a wall of its own. The whole place smells of horses, coal smoke and oiled iron.
+
+*else
+  Carrowmark's outer bailey lies between its towered curtain and the keep's inner ward, with the barracks and armoury along one side and the far gate barred against the gap.
+
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state.
+*label cm_sky
+*temp cm_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set cm_dark true
+*if (weather = "Rain")
+  Rain blows down out of the mountains and runs in sheets off the keep's roof into the inner ward.
+*elseif (weather = "Storm")
+  Wind funnels down the valley and slams into the far gate, and rain comes over the battlements in hard bursts.
+*elseif (weather = "Fog")
+  Cloud has come down the gap and filled the yard, and the keep is a dim shape behind it.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Snow drifts down from the heights and lies in the lee of the curtain, and the smithy's roof steams where it lands.
+*elseif (weather = "Blizzard")
+  Snow pours out of the mountains in a white flood, and nothing beyond the far gate can be seen at all.
+*elseif (weather = "Clear")
+  *if (cm_dark)
+    Stars fill the sky over the downs, but to the north the mountains are a black wall with no stars in it.
+  *elseif (time_period = "Dusk")
+    The sun goes down behind the western crags, and the valley fills with blue shadow while the keep's top still holds the light.
+  *else
+    Sunlight lies across the yard, and the bare valley sides stand sharp and grey beyond the far gate.
+*else
+  *if (cm_dark)
+    Low cloud sits on the peaks, and the only light is the torch at the gatehouse and the glow of the smithy.
+  *else
+    Grey cloud hangs on the high ground and halfway down the valley, and the yard lies in flat light.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  The yard is churned to mud by the barracks door, and water stands in the ruts from the gates.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The trodden earth is still dark from the last rain.
+
+*return
+
+*comment ── LAYER 3: BAILEY ── Who is about. The rotating vignette follows the clock.
+*label cm_street
+*temp cm_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+*temp cm_night false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set cm_night true
+*if ((street_life = "empty") and (not(cm_night)))
+  The yard is empty. The smithy is shut, the stable doors are barred, and the men-at-arms have gone in under the gatehouse.
+  *return
+*if (cm_night)
+  *if (cm_vignette = 1)
+    A sentry walks the battlements with a lantern, stopping each time he faces the mountains to look and listen.
+  *elseif (cm_vignette = 2)
+    The smithy's fire is banked to a red glow, and the smith's boy sleeps on a bench beside it.
+  *else
+    Light shows in one high window of the keep, and the rest of the castle is dark.
+  *return
+*if (time_period = "Dusk")
+  The men-at-arms on the far gate check its bar and chains for the night and wind the drawbridge up against the dark coming down the valley.
+  *return
+*if (cm_vignette = 1)
+  The far gate stands open for a Scales convoy coming down from the gap: wagons of bar iron under canvas and lead seals, the oxen leaning back against the slope. Crossbowmen watch from the towers while a Scales factor and a Crown clerk check every seal against two lists.
+*elseif (cm_vignette = 2)
+  The smith works at a horseshoe in the smithy door, and the ring of the hammer comes back off the valley sides.
+*elseif (cm_vignette = 3)
+  A Scales grain convoy waits in the yard to go up into Stenmark, every sack stitched shut under the Scales' wax seal. The drivers sit on the shafts, and a serjeant walks the line of wagons as if he expects to find something under the sacks.
+*else
+  Men-at-arms drill by the stables with spear and shield while a serjeant walks the line and straightens their feet with his stick.
+*return

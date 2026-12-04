@@ -1,6 +1,6 @@
 # Bounty Plan
 
-Status: steps 1 to 6 BUILT (2026-12-04), and the Vale board is up at Dennholt (`dennholt_gate.txt dnh_gate_board`). Boards: Fellgate (Reach), Dennholt (Vale). Next: more forts in the Vale and the Reach, and town guardhouses that take prisoners (not yet planned).
+Status: steps 1 to 6 BUILT (2026-12-04), and the Vale board is up at Dennholt (`dennholt_gate.txt dnh_gate_board`). Boards: Fellgate (Reach), Dennholt (Vale). Next: more forts in the Vale and the Reach, and town jails that take prisoners: agreed plan in `FORTS_AND_JAILS_PLAN.md`.
 Prisoners (2026-12-04): an outlaw who gives up becomes a prisoner held in tow or tied at a pitched camp, replacing the one-jump lockup walk. Plan in `PRISONER_CAMP_PLAN.md`; Phases A (pitched camp), B (prisoners) and C (camp nights) built 2026-12-04.
 - Step 1: `scenes/forts/fellgate.txt`, the yard, entered from the Fellgate tile.
 - Step 2: the board engine in `bounty-data.js` (was `overworld-data.js` until the split) (`BOUNTY_REGIONS`, `BOUNTY_QUARRY`, `bountyBoard`): five lanes per region, the board worked out from the day alone (no saved board state), one region timeline so a quarry type is never up twice at once. The shared board page is `scenes/forts/bounty_board.txt`; signed bounties are `bty1_` to `bty3_` (`startup_parts/75_bounties.txt`) and show in the sidebar journal under jobs. Taking a bounty needs a Contractor's Insignia, like courier work. Beast pay: bear 6 to 8, boar and snake 5 to 7.

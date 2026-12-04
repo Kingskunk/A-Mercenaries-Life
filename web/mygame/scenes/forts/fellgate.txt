@@ -11,11 +11,13 @@
 *gosub fg_layers
 *goto fg_menu
 
-*comment Shared setup so a direct visit and a later return land in the same state. fg_first_hub is true only on the first visit.
+*comment Shared setup so a direct visit and a later return land in the same state. fg_first_hub is true only on the first visit, and stays true on a refresh of that page
+*comment (fg_seen_page: a refresh replays the page with fg_seen already set; fixed 2026-12-04).
 *label fg_enter
 *temp fg_first_hub false
-*if (not(fg_seen))
+*if ((not(fg_seen)) or (fg_seen_page = page_id))
   *set fg_first_hub true
+  *set fg_seen_page page_id
 *set current_district "fellgate"
 *set fg_seen true
 *gosub_scene calendar update_hub_condition
@@ -27,8 +29,9 @@
 *set time_advance_call_id "fg_arrive_1"
 *gosub fg_walk_time
 *temp fg_first_arrival false
-*if (not(fg_arrival_seen))
+*if ((not(fg_arrival_seen)) or (fg_arrival_page = page_id))
   *set fg_first_arrival true
+  *set fg_arrival_page page_id
 *set fg_arrival_seen true
 *gosub fg_enter
 *gosub fg_header
