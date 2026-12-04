@@ -4,6 +4,8 @@
 *comment and nothing about the board is saved. Signing copies a posting into the first free slot of bty1_ to bty3_ (three at most). A signed bounty stays the player's until
 *comment Overworld.bountyUntil: its natural end or ten days after signing, whichever is later; after that another hunter has brought it in, and the slot lets go with no message.
 *comment Handing in (step 5): a done bounty of this board's region pays out here (bb_hand): its reward, one finished job on the region's Insignia page, and the slot lets go.
+*comment A place sets bty_origin, bty_payer_line and bty_board_look (its board's look, a paragraph) and comes in at bb_open, never bb_list: the page restarts at bb_open on a refresh, so the look has to
+*comment print here, not in the place's scene, or a refresh drops it (2026-12-04).
 *comment Wired in: forts/fellgate.txt fg_board, quest-data.js bountyEntry, startup_parts/75_bounties.txt. A new place with a board is its own entry label plus one line in bb_back.
 *comment ====================================================================================
 
@@ -28,7 +30,7 @@
 *if ((bty3_on) and (campaign_day > bty3_until))
   *set bty3_on false
 *gosub bb_free_slot
-*script var O = window.Overworld, rg = O.bountyRegionOf(String(stats.bty_origin)), R = O.bountyRegions[rg] || {}, B = O.bountyBoard(rg, Number(stats.campaign_day)); stats.bty_region = rg; stats.bty_gov = R.gov || ""; stats.bty_need_text = R.needText || ""; stats.bty_can = !!(R.gov && window.Insignia && window.Insignia.canTake(stats, R.gov)); for (var i = 1; i <= 5; i++) { var p = B[i - 1], k = "btp" + i + "_"; stats[k + "on"] = !!p; stats[k + "mine"] = false; if (!p) continue; for (var j = 1; j <= 3; j++) if (stats["bty" + j + "_on"] && stats["bty" + j + "_key"] === p.key) stats[k + "mine"] = true; stats[k + "key"] = p.key; stats[k + "seed"] = p.seed; stats[k + "who"] = p.who; stats[k + "short"] = p.short; stats[k + "crime"] = p.crime; stats[k + "quarry"] = p.quarry; stats[k + "beast"] = p.beast; stats[k + "area"] = p.area; stats[k + "area_name"] = p.areaName; stats[k + "seen"] = p.seen; stats[k + "seen_name"] = p.seenName; stats[k + "pay"] = p.pay; stats[k + "pay_text"] = p.payText; stats[k + "pay_at"] = p.payAt; stats[k + "end"] = p.end; stats[k + "until"] = O.bountyUntil(p.end, stats.campaign_day); } for (var h = 1; h <= 3; h++) { var q = "bty" + h + "_"; stats["bty_in" + h] = !!(stats[q + "on"] && stats[q + "done"] && rg && String(stats[q + "region"]) === rg); }
+*script var O = window.Overworld, rg = O.bountyRegionOf(String(stats.bty_origin)), R = O.bountyRegions[rg] || {}, B = O.bountyBoard(rg, Number(stats.campaign_day)); stats.bty_region = rg; stats.bty_gov = R.gov || ""; stats.bty_need_text = R.needText || ""; stats.bty_can = !!(R.gov && window.Insignia && window.Insignia.canTake(stats, R.gov)); for (var i = 1; i <= 5; i++) { var p = B[i - 1], k = "btp" + i + "_"; stats[k + "on"] = !!p; stats[k + "mine"] = false; if (!p) continue; for (var j = 1; j <= 3; j++) if (stats["bty" + j + "_on"] && stats["bty" + j + "_key"] === p.key) stats[k + "mine"] = true; stats[k + "key"] = p.key; stats[k + "seed"] = p.seed; stats[k + "who"] = p.who; stats[k + "short"] = p.short; stats[k + "crime"] = p.crime; stats[k + "quarry"] = p.quarry; stats[k + "beast"] = p.beast; stats[k + "area"] = p.area; stats[k + "area_name"] = p.areaName; stats[k + "seen"] = p.seen; stats[k + "seen_name"] = p.seenName; stats[k + "pay"] = p.pay; stats[k + "pay_text"] = p.payText; stats[k + "pay_at"] = p.payAt; stats[k + "end"] = p.end; stats[k + "until"] = O.bountyUntil(p.end, stats.campaign_day); } for (var h = 1; h <= 3; h++) { var q = "bty" + h + "_"; stats["bty_in" + h] = !!(stats[q + "on"] && stats[q + "done"] && rg && String(stats[q + "region"]) === rg && String(stats[q + "held"]) !== "camp"); }
 *set btp1_open ((btp1_on) and ((not(btp1_mine)) and ((bty_free > 0) and bty_can)))
 *set btp2_open ((btp2_on) and ((not(btp2_mine)) and ((bty_free > 0) and bty_can)))
 *set btp3_open ((btp3_on) and ((not(btp3_mine)) and ((bty_free > 0) and bty_can)))
@@ -54,6 +56,13 @@ ${bn_crime} Last seen near ${bn_seen}. Reward ${bn_pay}, paid at ${bn_at}.
   [i]You have taken this bounty.[/i]
 
 *return
+
+*comment ── the way in from a place: its board's look, then the board ──
+*label bb_open
+*if (not(bty_board_look = ""))
+  ${bty_board_look}
+
+*goto bb_list
 
 *comment ── the board: its notices, then a button for each one that can be taken ──
 *label bb_list
@@ -81,7 +90,10 @@ ${bn_crime} Last seen near ${bn_seen}. Reward ${bn_pay}, paid at ${bn_at}.
 *elseif (bb_others and (bty_free = 0))
   [i]Your Insignia already carries three bounties. Bring one in before you take another.[/i]
 
+*comment Nothing to take or hand in: the board still ends its own page (2026-12-04). Going straight on to the place's menu on this page moved the page's start into that scene, so a refresh
+*comment showed the menu with the whole board gone.
 *if (not(bb_takeable))
+  *page_break Step back from the board…
   *goto bb_back
 *choice
   *if (btp1_open)
@@ -171,7 +183,7 @@ You press your Insignia to the notice. The disc warms against your palm, and the
 *comment from bty_hand_ copies made inside the lock, since the slot itself is empty on a replay. ──
 *label bb_hand
 *if (not(bty_hand_locked)) or (not(locked_bty_hand_page_id = page_id))
-  *script var p = "bty" + (Number(stats.bty_hand_n) || 1) + "_"; stats.bty_hand_who = String(stats[p + "short"]); stats.bty_hand_pay = Number(stats[p + "pay"]) || 0; stats.bty_hand_pay_text = String(stats[p + "pay_text"]); stats.bty_hand_gov = String(stats[p + "gov"]); var pool = stats[p + "beast"] === true || stats[p + "beast"] === "true" ? "handInBeast" : (stats[p + "alive"] === true || stats[p + "alive"] === "true" ? "handInAlive" : "handInOutlaw"); stats.bty_hand_line = window.Overworld.bountyLine(pool, stats[p + "seed"], 91, { short: stats.bty_hand_who }); stats[p + "on"] = false; stats[p + "done"] = false;
+  *script var p = "bty" + (Number(stats.bty_hand_n) || 1) + "_"; stats.bty_hand_who = String(stats[p + "short"]); stats.bty_hand_pay = Number(stats[p + "pay"]) || 0; stats.bty_hand_pay_text = String(stats[p + "pay_text"]); stats.bty_hand_gov = String(stats[p + "gov"]); var pool = stats[p + "beast"] === true || stats[p + "beast"] === "true" ? "handInBeast" : (stats[p + "alive"] === true || stats[p + "alive"] === "true" ? "handInAlive" : "handInOutlaw"); stats.bty_hand_line = window.Overworld.bountyLine(pool, stats[p + "seed"], 91, { short: stats.bty_hand_who }); if (String(stats[p + "held"]) === "tow" && (stats[p + "rope"] === true || stats[p + "rope"] === "true")) { if (stats.has_hemp_rope === true || stats.has_hemp_rope === "true") stats.spare_hemp_rope = Number(stats.spare_hemp_rope) + 1; else stats.has_hemp_rope = true; } stats[p + "held"] = ""; stats[p + "rope"] = false; stats[p + "on"] = false; stats[p + "done"] = false;
   *set currency_add_amount bty_hand_pay
   *gosub_scene economy currency_add
   *script if (window.Insignia && stats.bty_hand_gov) { window.Insignia.credit(stats, stats.bty_hand_gov); stats.bty_ins_line = window.Insignia.line(stats, stats.bty_hand_gov); } else stats.bty_ins_line = "";

@@ -4,7 +4,7 @@
 *comment   bh_ask:  on the card of the settlement the quarry was last seen near, once a day until a lead is had. A success names the area; a failure gives only a compass way.
 *comment   bh_hunt: on any hunting ground of the bounty's region once asked. Two hours and a Survival check: in the right area a success finds the trail (found); in the wrong
 *comment            area a success says plainly that the quarry has not been there, and a failure anywhere reads the same.
-*comment Still to build: the confrontation once the trail is found (step 4) and handing in proof (step 5).
+*comment   bh_hunt_animals: Speak with Animals in place of the search (2026-12-04). The confrontation (step 4) and the nights with a prisoner (Phase C) follow below; the hand-in is forts/bounty_board.txt.
 *comment ====================================================================================
 
 *comment ── the slot being worked, copied into the page's bh_ values (in a script, so a test run with no slot chosen reads slot 1 instead of a slot that does not exist) ──
@@ -85,16 +85,62 @@ ${bh_fail_line}
 *page_break Walk on…
 *goto_scene overworld/overworld ow_here
 
-*comment ── searching a hunting ground: two hours, one Survival check (disadvantage in the dark) ──
+*comment ── searching a hunting ground: two hours, one Survival check (disadvantage in the dark). A player who can cast Speak with Animals (or has it running) is first offered the
+*comment choice of asking what lives here instead (bh_hunt_animals); everyone else goes straight to the search, as before. ──
 *label bh_hunt
 *gosub bh_load
+*set bh_hunt_menu false
+*gosub_scene dungeon dg_spell_source "speak_with_animals" "Speak with Animals" 30 "ritual"
+*if (not(dg_ss_can))
+  *goto bh_hunt_search
+*set bh_swa_tag dg_ss_tag
+[b]◈ ${bh_here_name}[/b]
+*line_break
+If ${bh_short} has been anywhere in ${bh_here_prose}, the things that live here will know.
+*choice
+  # Search the ground for sign. [~2 Hours]@{show_stat_hints  [Survival DC ${bh_dc}]|}
+    *set bh_hunt_menu true
+    *goto bh_hunt_search
+  # Speak with Animals: ask whatever lives here about ${bh_short}. [${bh_swa_tag}]
+    *goto bh_hunt_animals
+
+*comment ── asking the animals (Speak with Animals): a beast remembers what it has seen in the last day, so in the right area it shows the way to the trail with no roll, and in the wrong
+*comment one it says plainly that nothing of the kind has passed. Half an hour, ten minutes more as a ritual. ──
+*label bh_hunt_animals
+*gosub_scene dungeon dg_spell_source "speak_with_animals" "Speak with Animals" 30 "ritual"
+*gosub_scene dungeon dg_spell_cast "speak_with_animals"
+*set hours_to_pass 0
+*set minutes_to_pass 30
+*if (dg_ss_cost = "ritual")
+  *set minutes_to_pass 40
+*set time_advance_call_id "bh_hunt_2"
+*gosub bh_clock
+*gosub bh_lines
+*script var O = window.Overworld, here = O.nodes[stats.ow_pos], sd = Number(stats.bh_seed) + Number(stats.campaign_day) * 24 + Number(stats.clock_hour), t = { short: stats.bh_short }; stats.bh_animal_ask = O.bountyLine("animals_" + (here ? here.kind : "hills"), sd, 141, t); stats.bh_animal_answer = O.bountyLine(stats.ow_pos !== stats.bh_area ? "animalsNone" : (stats.bh_beast ? "animalsSeenBeast" : "animalsSeen"), sd, 143, t);
+${bh_animal_ask}
+
+${bh_animal_answer}
+*if (not(ow_pos = bh_area))
+  *page_break Walk on…
+  *goto_scene overworld/overworld ow_here
+*script stats[stats.bh_slot + "found"] = true;
+
+${bh_trail_line}
+
+[b][🐾 Trail found: ${bh_short}, in ${bh_area_prose}][/b]
+*page_break Walk on…
+*goto_scene overworld/overworld ow_here
+
+*label bh_hunt_search
 *set hours_to_pass 2
 *set minutes_to_pass 0
 *set time_advance_call_id "bh_hunt_1"
 *gosub bh_clock
 *gosub bh_lines
-[b]◈ ${bh_here_name}[/b]
-*line_break
+*comment The place's title only when this is the first page on the ground (not after the spell's menu, which printed it).
+*if (not(bh_hunt_menu))
+  [b]◈ ${bh_here_name}[/b]
+  *line_break
 ${bh_search_line}
 
 *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
@@ -123,12 +169,13 @@ ${bh_trail_line}
 *comment gives the quarry the opening edge. The fight comes from Overworld.bountyArm (the seed decides the outlaw's weapon and companions, or the beast's numbers).
 *comment   victory: the Insignia marks the bounty done (handed in at any fort of the region, step 5).
 *comment   retreat: the quarry moves to another ground with a new sighting, and keeps its wounds until a night has passed (btyN_wound_hp, btyN_wound_day).
-*comment   surrender: a short walk to the nearest settlement's lockup with one escape try on the way; caught, the bounty is done and pays a silver more; escaped, it moves like a retreat.
+*comment   surrender: bound with a hemp rope or the player's belt, with one bolt for freedom; caught, the outlaw is a prisoner in tow (PRISONER_CAMP_PLAN.md) and pays a silver more at the
+*comment              hand-in; escaped, the quarry moves like a retreat.
 *comment ====================================================================================
 
 *comment ── one line from a pool (bh_pool) into bh_say, for the step 4 pages. The seed and the day pick it. ──
 *label bh_say
-*script var O = window.Overworld; stats.bh_say = O.bountyLine(String(stats.bh_pool), Number(stats.bh_seed) + Number(stats.campaign_day) * 7, 121, { short: stats.bh_short, seen: stats.bh_seen_name, town: stats.bh_town_name, lockup: stats.bh_lockup });
+*script var O = window.Overworld; stats.bh_say = O.bountyLine(String(stats.bh_pool), Number(stats.bh_seed) + Number(stats.campaign_day) * 7, 121, { short: stats.bh_short, seen: stats.bh_seen_name });
 *return
 
 *label bh_close
@@ -278,9 +325,10 @@ ${bh_say}
 *page_break Walk on…
 *goto_scene overworld/overworld ow_here
 
-*comment ── an outlaw gives up: bound, and walked to the nearest settlement of the region (its lockup), with one escape try on the way ──
+*comment ── an outlaw gives up: bound with the pack's hemp rope (or the player's belt) and led away as a prisoner, with one try for freedom as the knot goes tight (PRISONER_CAMP_PLAN.md, Phase B).
+*comment The prisoner walks with the player (btyN_held "tow") until handed in at a board of the region (forts/bounty_board.txt) or tied at the camp (overworld/camp.txt). ──
 *label bh_surrender
-*script var p = String(stats.bh_slot), O = window.Overworld, s = O.bountySightings(String(stats[p + "region"]), String(stats.ow_pos)), town = s[0] || String(stats.ow_pos), n = O.nodes[town] || { name: "the nearest village", kind: "village" }, r = O.route(String(stats.ow_pos), town); stats.bh_town = town; stats.bh_town_name = n.name; stats.bh_lockup = n.kind === "city" ? "the watch house" : (n.kind === "town" ? "the town lockup" : "the village lockup"); stats.bh_walk_minutes = r && r.ok ? Math.round(r.minutes) : 120;
+*set bh_bind_rope has_hemp_rope
 *set bh_pool "surrender"
 *gosub bh_say
 ${bh_say}
@@ -289,7 +337,10 @@ ${bh_say}
   *gosub bh_say
   ${bh_say}
 
-*set bh_pool "walk"
+*if (bh_bind_rope)
+  *set bh_pool "bindRope"
+*else
+  *set bh_pool "bindStrap"
 *gosub bh_say
 ${bh_say}
 *set bh_pool "bolt"
@@ -301,36 +352,182 @@ ${bh_say}
     *gosub_scene dice_engine roll_skill_check 13 "athletics" "" "" "" "" ""
     *if (check_success)
       *set bh_pool "caught"
-      *goto bh_lockup
+      *goto bh_bound
     *goto bh_escape
   # Shout ${bh_short} to a stop.@{show_stat_hints  [Intimidation DC 13]|}
     *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
     *if (check_success)
       *set bh_pool "halted"
-      *goto bh_lockup
+      *goto bh_bound
     *goto bh_escape
 
-*comment Caught: the rest of the walk, then the lockup. Taken alive pays a silver mark more, under a lock so a refresh does not add it twice.
-*label bh_lockup
+*comment Caught: bound and led off as a prisoner in tow. Taken alive pays a silver mark more at the hand-in, under a lock so a refresh does not add it twice.
+*label bh_bound
 *gosub bh_say
 ${bh_say}
 
-*set minutes_to_pass bh_walk_minutes
+*set minutes_to_pass 10
 *set hours_to_pass 0
 *set time_advance_call_id "bh_walk_1"
 *gosub bh_clock
+*comment Under the lock: the alive pay, the prisoner in tow, and the rope out of the pack (a spare first). The rope comes back at the hand-in (bounty_board.txt bb_hand).
 *if (not(bh_pay_locked)) or (not(locked_bh_pay_page_id = page_id))
+  *script var p = String(stats.bh_slot); stats[p + "held"] = "tow"; stats[p + "rope"] = !!stats.bh_bind_rope; stats[p + "tied_day"] = 0; stats[p + "mates_loose"] = Number(stats.bh_mates) > 0; if (stats.bh_bind_rope) { if (Number(stats.spare_hemp_rope) > 0) stats.spare_hemp_rope = Number(stats.spare_hemp_rope) - 1; else stats.has_hemp_rope = false; }
   *script var p = String(stats.bh_slot), O = window.Overworld, R = O.bountyRegions[String(stats[p + "region"])] || {}; stats[p + "pay"] = Number(stats[p + "pay"]) + 10; stats[p + "alive"] = true; stats[p + "pay_text"] = O.coinText(stats[p + "pay"]); stats[p + "done"] = true; stats[p + "found"] = false; stats[p + "wound_hp"] = 0; stats[p + "until"] = Math.max(Number(stats[p + "until"]), Number(stats.campaign_day) + 30); stats.bh_pay_at = R.payAt || "a fort";
   *set bh_pay_locked true
   *set locked_bh_pay_page_id page_id
-*set ow_pos bh_town
-*set bh_pool "lockup"
+*set bh_pool "led"
 *gosub bh_say
 ${bh_say}
 
-[b][🏷️ Bounty done: ${bh_short}, taken alive. Hand it in at ${bh_pay_at}.][/b]
+[b][🏷️ Bounty done: ${bh_short}, taken alive. Bring them in to ${bh_pay_at}.][/b]
 *page_break Walk on…
 *goto_scene overworld/overworld ow_here
+
+*comment ====================================================================================
+*comment NIGHTS WITH A PRISONER (Resources & Quest/PRISONER_CAMP_PLAN.md, Phase C, 2026-12-04). overworld.txt ow_camp_pre plans one (Overworld.bountyNightPlan) with bty_n naming the
+*comment prisoner's slot, before the night's sleep; each ends with a page break into ow_camp, as the stranger at the fire does. A prisoner who gets away goes through bountyLetGo (the slot
+*comment lets go of done, alive and the alive pay, and the quarry moves on), under bh_night_locked so a refresh does not let them go twice.
+*comment   bh_night_ropes: a try at the knots in the small hours. Perception to wake in time (DC 12 against a rope, 14 against a belt).
+*comment   bh_night_bribe: coin hidden where they say, half again the reward, for cutting them loose. Offered once per prisoner (btyN_bribed). Taking it gives up the bounty.
+*comment   bh_night_mates: only when the mates ran at the surrender (btyN_mates_loose; the user, 2026-12-04: no rescue unless a companion also escaped). Fight them, or let them take the prisoner.
+*comment ====================================================================================
+*label bh_night_ropes
+*comment The few page values a night needs, read from the slot (not bh_load: a refresh would read the slot after the prisoner got away).
+*script var p = "bty" + (Number(stats.bty_n) || 1) + "_", n = window.Overworld.nodes[stats.ow_pos]; stats.bh_slot = p; stats.bh_short = stats[p + "short"]; stats.bh_here_name = n ? n.name : "";
+*script var p = String(stats.bh_slot); stats.bh_bind_rope = stats[p + "rope"] === true || stats[p + "rope"] === "true";
+[b]◈ THE CAMP[/b]
+*line_break
+In the small hours a soft scrape wakes you, or nearly does: the sound of something working against a knot.
+*if (bh_bind_rope)
+  *gosub_scene dice_engine roll_skill_check 12 "perception" "" "" "" "" ""
+*else
+  *gosub_scene dice_engine roll_skill_check 14 "perception" "" "" "" "" ""
+*if (check_success)
+  You come up on one elbow. ${bh_short} has worked one hand half out of the
+  *if (bh_bind_rope)
+    rope
+  *else
+    belt
+  and goes very still under your look. You pull it tight again, tighter than before, and sleep lightly after that.
+*else
+  *if (not(bh_night_locked)) or (not(locked_bh_night_page_id = page_id))
+    *script window.Overworld.bountyLetGo(stats, String(stats.bh_slot));
+    *set bh_night_locked true
+    *set locked_bh_night_page_id page_id
+  *script stats.bh_seen_name = stats[String(stats.bh_slot) + "seen_name"];
+  You roll over and let the sound go. By the time you come properly awake, the
+  *if (bh_bind_rope)
+    rope lies slack in the grass,
+  *else
+    belt lies open in the grass,
+  and ${bh_short} is gone into the dark.
+
+  [b][🐾 ${bh_short} has escaped: last seen near ${bh_seen_name}][/b]
+*page_break Settle down for the night…
+*goto_scene overworld/overworld ow_camp
+
+*label bh_night_bribe
+*comment The few page values a night needs, read from the slot (not bh_load: a refresh would read the slot after the prisoner got away).
+*script var p = "bty" + (Number(stats.bty_n) || 1) + "_", n = window.Overworld.nodes[stats.ow_pos]; stats.bh_slot = p; stats.bh_short = stats[p + "short"]; stats.bh_here_name = n ? n.name : "";
+*script var p = String(stats.bh_slot); stats[p + "bribed"] = true; stats.bh_night_bribe = window.Overworld.bountyBribe(stats, p); stats.bh_night_bribe_text = window.Overworld.coinText(stats.bh_night_bribe);
+[b]◈ THE CAMP[/b]
+*line_break
+When the fire has burned low, ${bh_short} speaks across it, quiet enough not to carry.
+
+"There's a purse I put by before you found me. ${bh_night_bribe_text}, buried where nobody would look. More than they'll pay you for me." A pause. "Cut me loose, and I'll tell you where."
+*choice
+  # Take the coin and cut ${bh_short} loose.
+    *goto bh_night_bribe_take
+  # Tell ${bh_short} to go to sleep.
+    "Go to sleep," you say.
+
+    ${bh_short} shrugs, as if it had been worth the asking, and lies down with their back to the fire.
+    *page_break Settle down for the night…
+    *goto_scene overworld/overworld ow_camp
+
+*label bh_night_bribe_take
+*comment Taking the bribe: the coin, and the bounty given up (the slot lets go; another hunter will have the notice). Under the lock, so a refresh pays once.
+*if (not(bh_night_locked)) or (not(locked_bh_night_page_id = page_id))
+  *script var p = String(stats.bh_slot), h = String(stats[p + "held"]), rope = stats[p + "rope"] === true || stats[p + "rope"] === "true"; if (h && rope) { if (stats.has_hemp_rope === true || stats.has_hemp_rope === "true") stats.spare_hemp_rope = Number(stats.spare_hemp_rope) + 1; else stats.has_hemp_rope = true; } stats[p + "held"] = ""; stats[p + "rope"] = false; stats[p + "on"] = false; stats[p + "done"] = false;
+  *set currency_add_amount bh_night_bribe
+  *gosub_scene economy currency_add
+  *set bh_night_locked true
+  *set locked_bh_night_page_id page_id
+You cut the knots, and ${bh_short} tells you the place: a stone with a hole worn through it, a little way off the track, and the purse in the earth beneath. Then ${bh_short} is gone into the dark, and you go and dig.
+
+The purse is there, as promised. The notice for ${bh_short} fades from your disc.
+
+[b][💰 Received: ${bh_night_bribe_text}][/b]
+*page_break Settle down for the night…
+*goto_scene overworld/overworld ow_camp
+
+*label bh_night_mates
+*comment The few page values a night needs, read from the slot (not bh_load: a refresh would read the slot after the prisoner got away).
+*script var p = "bty" + (Number(stats.bty_n) || 1) + "_", n = window.Overworld.nodes[stats.ow_pos]; stats.bh_slot = p; stats.bh_short = stats[p + "short"]; stats.bh_here_name = n ? n.name : "";
+*script var p = String(stats.bh_slot), O = window.Overworld, f = O.bountyFight(stats[p + "quarry"], stats[p + "seed"], O.dangerOfNode(O.nodes[stats[p + "area"]])); stats[p + "mates_loose"] = false; stats.bh_count = (f && f.mates && f.mates.length) ? f.mates.length : 1;
+*comment The Alarm ward (overworld/camp.txt camp_alarm): up, and lasting into the small hours, it wakes the player as the mates come into the camp, so a fight opens with the player's surprise.
+*set bh_night_ward ((camp_alarm_tile = ow_pos) and ((camp_alarm_end - (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)) >= 240))
+[b]◈ THE CAMP[/b]
+*line_break
+*if (bh_night_ward)
+  In the small hours the ward rings in your head, silent and sharp: someone has come into the camp. You are up in the dark with your weapon in hand before the first twig snaps.
+*else
+  A twig snaps out in the dark, and then another, closer.
+*if (bh_count > 1)
+  Two shapes come to the edge of the camp and stop there: the ones who ran when ${bh_short} gave up, back for their friend.
+
+  "We'll take our mate," one of them says, "and you can go back to sleep."
+*else
+  A shape comes to the edge of the camp and stops there: the one who ran when ${bh_short} gave up, back for their friend.
+
+  "I'll take my mate," they say, "and you can go back to sleep."
+*choice
+  # Fight for your prisoner.
+    *goto bh_night_mates_fight
+  # Let them take ${bh_short}.
+    *goto bh_night_mates_give
+
+*label bh_night_mates_give
+*if (not(bh_night_locked)) or (not(locked_bh_night_page_id = page_id))
+  *script window.Overworld.bountyLetGo(stats, String(stats.bh_slot));
+  *set bh_night_locked true
+  *set locked_bh_night_page_id page_id
+*script stats.bh_seen_name = stats[String(stats.bh_slot) + "seen_name"];
+You sit back and let them. A knife saws through the knots, and they go off into the dark together without a word.
+
+[b][🐾 ${bh_short} has escaped: last seen near ${bh_seen_name}][/b]
+*page_break Settle down for the night…
+*goto_scene overworld/overworld ow_camp
+
+*label bh_night_mates_fight
+*script stats.bh_count = window.Overworld.bountyArmMates(stats, String(stats.bh_slot));
+*if (bh_night_ward)
+  *set combat_player_surprise true
+*set combat_is_nonlethal false
+*set combat_no_morale true
+*set combat_open_sky true
+*set combat_terrain_layout "random_light"
+*gosub_scene combat fight_library
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_location_name bh_here_name
+  *set death_enemy_epithet "outlaws in the night"
+  *goto_scene death death_screen
+*if (combat_outcome = "victory")
+  The last of them goes down at the edge of the camp. ${bh_short} has watched all of it from the end of the rope and says nothing at all.
+  *page_break Settle down for the night…
+  *goto_scene overworld/overworld ow_camp
+*if (not(bh_night_locked)) or (not(locked_bh_night_page_id = page_id))
+  *script window.Overworld.bountyLetGo(stats, String(stats.bh_slot));
+  *set bh_night_locked true
+  *set locked_bh_night_page_id page_id
+*script stats.bh_seen_name = stats[String(stats.bh_slot) + "seen_name"];
+You break away into the dark. When you creep back, the fire is scattered and the rope cut, and ${bh_short} is gone with them.
+
+[b][🐾 ${bh_short} has escaped: last seen near ${bh_seen_name}][/b]
+*page_break Settle down for the night…
+*goto_scene overworld/overworld ow_camp
 
 *comment Escaped: half an hour lost, and the quarry moves on with no wounds.
 *label bh_escape

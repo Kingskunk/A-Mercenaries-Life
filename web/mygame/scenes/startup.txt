@@ -2305,6 +2305,14 @@
 *create ow_camp_severe false
 *create ow_camp_locked false
 *create locked_ow_camp_page_id 0
+*comment Pitched camp (Resources & Quest/PRISONER_CAMP_PLAN.md, Phase A, 2026-12-04): camp_tile is the one wild tile where the player's camp stands ("" for none), camp_day the last day they made or came
+*comment back to it (it falls apart after 10 days with nobody there: overworld.txt ow_here). camp_arrive ("new" or "back") and camp_arrive_page say how the camp page was reached, so its first line prints
+*comment only on the page the player arrived on, and a refresh of that page prints it again. camp_left: the old camp's place name when a new one was pitched elsewhere.
+*create camp_tile ""
+*create camp_day 0
+*create camp_arrive ""
+*create camp_arrive_page 0
+*create camp_left ""
 *comment The Contractor's Insignia (sold at the Seals window, port_valen_civic_heights.txt): one disc that can be registered with multiple authorities (inventory-data.js Insignia). Each registration has
 *comment its own finished-job count (hall_jobs_scales is created with the Hiring Hall counters above, hall_jobs_gault below) and a rank that Insignia.refresh DERIVES from the job count and the story flags: "none"
 *comment until the player is registered with that government. Scenes never set a rank by hand: they call Insignia.register / Insignia.credit. The flags are what a promotion scene or a ruler's grant sets.
@@ -11584,6 +11592,8 @@
 *create bty_origin ""
 *comment bty_payer_line: who pays out at this board, a sentence set by the place's own scene. bty_in1 to bty_in3: a done bounty that can be handed in at this board. bty_hand_: the hand-in page's copies.
 *create bty_payer_line ""
+*comment bty_board_look: the board's look at this place, a paragraph set by the place's own scene and printed by bounty_board.txt bb_open (2026-12-04), so a refresh, which resumes the page there, keeps it.
+*create bty_board_look ""
 *create bty_in1 false
 *create bty_in2 false
 *create bty_in3 false
@@ -11726,6 +11736,11 @@
 *create bty1_wound_hp 0
 *create bty1_wound_day 0
 *create bty1_alive false
+*create bty1_held ""
+*create bty1_rope false
+*create bty1_tied_day 0
+*create bty1_mates_loose false
+*create bty1_bribed false
 *create bty2_on false
 *create bty2_key ""
 *create bty2_seed 0
@@ -11753,6 +11768,11 @@
 *create bty2_wound_hp 0
 *create bty2_wound_day 0
 *create bty2_alive false
+*create bty2_held ""
+*create bty2_rope false
+*create bty2_tied_day 0
+*create bty2_mates_loose false
+*create bty2_bribed false
 *create bty3_on false
 *create bty3_key ""
 *create bty3_seed 0
@@ -11780,6 +11800,11 @@
 *create bty3_wound_hp 0
 *create bty3_wound_day 0
 *create bty3_alive false
+*create bty3_held ""
+*create bty3_rope false
+*create bty3_tied_day 0
+*create bty3_mates_loose false
+*create bty3_bribed false
 *comment The hunt (forts/bounty_hunt.txt). bty_n is the slot being worked; ow_bty1_ask to ow_bty3_hunt are set on each map card (overworld.txt ow_here) to show the Bounty buttons there.
 *create bty_n 0
 *create ow_bty1_ask false
@@ -11814,6 +11839,11 @@
 *create bh_nothing_line ""
 *create bh_wrong_line ""
 *create bh_trail_line ""
+*comment Speak with Animals on the search (bh_hunt, bh_hunt_animals, 2026-12-04): the option's cost tag, the two lines of the asking, and whether the spell's menu came first.
+*create bh_swa_tag ""
+*create bh_animal_ask ""
+*create bh_animal_answer ""
+*create bh_hunt_menu false
 *comment Step 4 page values (forts/bounty_hunt.txt bh_close and after).
 *create bh_pool ""
 *create bh_say ""
@@ -11823,10 +11853,34 @@
 *create bh_bait false
 *create bh_count 0
 *create bh_here_slug ""
-*create bh_town ""
-*create bh_town_name ""
-*create bh_lockup ""
-*create bh_walk_minutes 0
+*comment Prisoners (Resources & Quest/PRISONER_CAMP_PLAN.md, Phase B, 2026-12-04): btyN_held is "tow" (walking with the player), "camp" (tied at the pitched camp) or ""; btyN_rope true for a hemp
+*comment rope, false for the player's belt; btyN_tied_day the day they were tied at camp; btyN_mates_loose, whether the outlaw's mates ran at the surrender (Phase C: only then can they come back
+*comment for their friend). The tile page's facts, set fresh each visit by overworld.txt ow_here: bty_towing, bty_tow_text, ow_entry_pos (the tile, or "" while the gates are shut to a prisoner),
+*comment ow_tow_shut_text, bty_camp_tied (a prisoner tied at the camp). camp_return_text: what the player finds on coming back to the camp; camp_belt_back: a belt found at the foot of the tree.
+*create bty_towing false
+*create bty_tow_text ""
+*create ow_entry_pos ""
+*create ow_tow_shut_text ""
+*create bty_camp_tied false
+*create bty_camp_tied_names ""
+*create camp_return_text ""
+*create camp_belt_back false
+*create camp_return_banner ""
+*create cp_bty_line ""
+*create bh_bind_rope false
+*create camp_tie_text ""
+*comment Nights with a prisoner (PRISONER_CAMP_PLAN.md, Phase C; forts/bounty_hunt.txt bh_night_*): btyN_bribed, a bribe already offered by that prisoner; bh_night_bribe and its text, the
+*comment coin offered; the lock for the night's change to the slot.
+*create bh_night_bribe 0
+*create bh_night_bribe_text ""
+*create bh_night_locked false
+*create locked_bh_night_page_id 0
+*create camp_tie_page 0
+*comment Alarm at the camp (overworld/camp.txt camp_alarm, 2026-12-04): the tile the ward was laid on and the minute it ends (campaign_day * 1440 + the clock, plus 8 hours). It counts for a
+*comment night only while at least 4 hours of it are left at bedtime, to cover the small hours. bh_night_ward: the mates night found the ward up (forts/bounty_hunt.txt bh_night_mates).
+*create camp_alarm_tile ""
+*create camp_alarm_end 0
+*create bh_night_ward false
 *create bh_pay_at ""
 *create bh_keep_wound false
 *create bh_move_locked false

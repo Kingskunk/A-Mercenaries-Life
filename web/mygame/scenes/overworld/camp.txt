@@ -10,7 +10,8 @@
 *comment   Eat: not here any more (2026-10-18, the user's call): the player eats from the pack whenever they like, and the game eats for them only to stop starvation (calendar.txt advance_time).
 *comment   Train: a training session on your own (character_progression.txt training_preview / do_training_session). It counts fully toward the level-up sessions and shares the compound's once-a-day limit
 *comment     (last_training_day), so camping never gives a second session in a day. It needs safe weather and enough light: daylight, darkvision, or a campfire. The compound keeps its teachers and its prose; this is a short self-directed track with no squad voice.
-*comment   Break camp: back to the map.
+*comment   Leave the camp standing, or strike it: back to the map. The camp stays pitched on its tile until it is struck, a new one is made elsewhere, or 10 days pass with nobody there
+*comment   (PRISONER_CAMP_PLAN.md, Phase A; camp_tile, overworld.txt ow_here).
 *comment A button that cannot be used right now stays listed and is reworded to say why (the closure pages cost no time and set nothing). To add a camp activity, add one option and one label here.
 *comment
 *comment Replay: every action is its own page with its own time_advance_call_id; the rest page is guarded by camp_rest_applied (cleared by the hub), the training by do_training_session's own stamp, and the closure
@@ -60,6 +61,20 @@
 *temp cp_wash_jug_ok false
 *temp cp_has_stray ((sts_stage = "ready") and (sts_beast))
 *temp cp_has_picket ((has_horse) or (cp_has_stray))
+*comment Alarm (2026-12-04, RAW): a ward round the camp wakes the player when anyone comes into it, which matters on a night the outlaw's mates come back (bounty_hunt.txt bh_night_mates).
+*comment Offered only with a prisoner in tow or tied here, and only while no ward that lasts into the small hours is already up.
+*temp cp_prisoner false
+*if (((bty1_held = "tow") or (bty2_held = "tow")) or (bty3_held = "tow"))
+  *set cp_prisoner true
+*if ((camp_tile = ow_pos) and (((bty1_held = "camp") or (bty2_held = "camp")) or (bty3_held = "camp")))
+  *set cp_prisoner true
+*temp cp_ward_up ((camp_alarm_tile = ow_pos) and ((camp_alarm_end - (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)) >= 240))
+*temp cp_alarm_can false
+*temp cp_alarm_tag ""
+*if ((cp_prisoner) and (not(cp_ward_up)))
+  *gosub_scene dungeon dg_spell_source "alarm" "Alarm" 1 "ritual"
+  *set cp_alarm_can dg_ss_can
+  *set cp_alarm_tag dg_ss_tag
 *if (has_lye_soap and (not(cp_wash_recent)))
   *if (water_ok)
     *set cp_wash_stream_ok true
@@ -67,7 +82,18 @@
     *set cp_wash_jug_ok true
 [b]◈ CAMP: ${ow_name}[/b]
 *line_break
-You have made camp in the best patch of ground you could find.
+*if ((camp_arrive_page = page_id) and (camp_arrive = "new"))
+  You pick the best patch of ground you can find and make camp.
+  *if (camp_left != "")
+    The old camp at ${camp_left} is left to the weather.
+*elseif ((camp_arrive_page = page_id) and ((camp_arrive = "back") and (camp_return_text != "")))
+  You come back to your camp.
+*elseif ((camp_arrive_page = page_id) and (camp_arrive = "back"))
+  You come back to your camp and find it as you left it.
+*elseif (camp_tie_page = page_id)
+  ${camp_tie_text}
+*else
+  You have made camp in the best patch of ground you could find.
 *if (cp_fire)
   A small fire burns at the center of the camp.
   *if (known_control_flames)
@@ -95,6 +121,20 @@ You have made camp in the best patch of ground you could find.
     ${horse_name} stands picketed at the clearing's margin, cropping steadily at the dark grass.
   *if (horse_loose_shoe)
     A loose fore-shoe clicks faintly when ${horse_sub} shifts weight.
+*if ((camp_arrive_page = page_id) and (camp_return_text != ""))
+
+  ${camp_return_text}
+*if ((camp_arrive_page = page_id) and (camp_return_banner != ""))
+
+  [b]${camp_return_banner}[/b]
+*comment Prisoners at the camp (PRISONER_CAMP_PLAN.md, Phase B): who sits tied to the tree, and who is still on the rope. On the arrival page the return lines above have said it.
+*script stats.cp_bty_line = window.Overworld.bountyCampLine(stats);
+*comment Not on a tie or untie page, whose own line has just said where the prisoner is.
+*if (((cp_bty_line != "") and (not(camp_tie_page = page_id))) and (not((camp_arrive_page = page_id) and (camp_return_text != ""))))
+  ${cp_bty_line}
+*if ((cp_ward_up) and (cp_prisoner))
+  *if (not(camp_tie_page = page_id))
+    Your ward lies round the camp, felt rather than seen.
 *if (cp_has_stray)
   *if (has_horse)
     On a second stake nearby, ${sts_phrase} chews steadily, waiting for the walk home to ${sts_origin_name}.
@@ -172,8 +212,68 @@ You have made camp in the best patch of ground you could find.
   *if (cp_has_picket)
     # Check the picket line.
       *goto camp_picket
-  # Break camp and go back to the road.
+  *comment Prisoners: tie one on the rope to a tree here (and go where a prisoner may not), or untie one and take them along. Only at the player's own pitched camp.
+  *if ((camp_tile = ow_pos) and (bty1_held = "tow"))
+    # Tie ${bty1_short} to a tree.
+      *set bty_n 1
+      *goto camp_tie
+  *if ((camp_tile = ow_pos) and (bty2_held = "tow"))
+    # Tie ${bty2_short} to a tree.
+      *set bty_n 2
+      *goto camp_tie
+  *if ((camp_tile = ow_pos) and (bty3_held = "tow"))
+    # Tie ${bty3_short} to a tree.
+      *set bty_n 3
+      *goto camp_tie
+  *if ((camp_tile = ow_pos) and ((bty1_held = "camp") and (campaign_day <= bty1_until)))
+    # Untie ${bty1_short} and take them along.
+      *set bty_n 1
+      *goto camp_untie
+  *if ((camp_tile = ow_pos) and ((bty2_held = "camp") and (campaign_day <= bty2_until)))
+    # Untie ${bty2_short} and take them along.
+      *set bty_n 2
+      *goto camp_untie
+  *if ((camp_tile = ow_pos) and ((bty3_held = "camp") and (campaign_day <= bty3_until)))
+    # Untie ${bty3_short} and take them along.
+      *set bty_n 3
+      *goto camp_untie
+  *if (cp_alarm_can)
+    # Lay an Alarm ward round the camp. [${cp_alarm_tag}]
+      *goto camp_alarm
+  # Leave the camp standing and go back to the road.
     *goto_scene overworld/overworld ow_here
+  # Strike camp and go back to the road.
+    *set camp_tile ""
+    *goto_scene overworld/overworld ow_here
+
+*comment ── a prisoner tied to a tree, or untied: plain sets (a replay is harmless), and the line prints at the top of the camp page this option opens (camp_tie_page). ──
+*label camp_tie
+*script var p = "bty" + (Number(stats.bty_n) || 1) + "_", who = String(stats[p + "short"]), rope = stats[p + "rope"] === true || stats[p + "rope"] === "true"; stats[p + "held"] = "camp"; stats[p + "tied_day"] = Number(stats.campaign_day); stats.camp_tie_text = rope ? "You walk " + who + " to a stout tree at the edge of the camp, pass the rope twice round the trunk and tie it off well out of reach of their hands." : "You walk " + who + " to a stout tree at the edge of the camp and buckle your belt round the trunk and their bound wrists, as tight as it will go.";
+*set camp_tie_page page_id
+*goto camp_hub
+
+*label camp_untie
+*script var p = "bty" + (Number(stats.bty_n) || 1) + "_", who = String(stats[p + "short"]); stats[p + "held"] = "tow"; stats[p + "tied_day"] = 0; stats.camp_tie_text = "You untie " + who + " from the tree and take up the end of the lead. " + who + " gets stiffly to their feet.";
+*set camp_tie_page page_id
+*goto camp_hub
+
+*comment ── Alarm: the cast, the minute or the ritual's eleven, then the ward's tile and end. The clock and the cast are replay-guarded, so a refresh sets the same end. The line prints at the
+*comment top of the camp page (camp_tie_page, as a tie does). ──
+*label camp_alarm
+*gosub_scene dungeon dg_spell_source "alarm" "Alarm" 1 "ritual"
+*gosub_scene dungeon dg_spell_cast "alarm"
+*set hours_to_pass 0
+*set minutes_to_pass 1
+*if (dg_ss_cost = "ritual")
+  *set minutes_to_pass 11
+*set time_advance_call_id "camp_alarm_1"
+*gosub_scene calendar advance_time
+*gosub camp_after_time
+*set camp_alarm_tile ow_pos
+*set camp_alarm_end ((((campaign_day * 1440) + (clock_hour * 60)) + clock_minute) + 480)
+*set camp_tie_text "You walk a slow ring round the camp, wide enough to take in your bedding and your prisoner, and speak the ward over it. Nothing shows on the ground, but anyone who steps inside it tonight will sound in your head, loud enough to wake you."
+*set camp_tie_page page_id
+*goto camp_hub
 
 *comment ── after a stretch of the clock at the camp: hunger and tiredness can cost a hit point each, so the death check the camp sleep and the training square both make. ──
 *label camp_after_time

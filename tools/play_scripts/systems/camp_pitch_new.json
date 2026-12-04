@@ -1,0 +1,43 @@
+{
+  "note": "Pitched camp (PRISONER_CAMP_PLAN.md Phase A, 2026-12-04): making camp on a wild tile pitches it there; the game remembers the tile and the day.",
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "refreshText": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "ow_on": true,
+    "ow_pos": "cp",
+    "clock_hour": 12,
+    "clock_minute": 0,
+    "campaign_day": 12
+  },
+  "steps": [
+    {
+      "pick": "Make camp"
+    }
+  ],
+  "watch": [
+    "camp_tile",
+    "camp_day"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "camp_tile": "cp",
+      "camp_day": 12
+    },
+    "text": [
+      "You pick the best patch of ground you can find and make camp."
+    ],
+    "noText": [
+      "left to the weather"
+    ]
+  }
+}

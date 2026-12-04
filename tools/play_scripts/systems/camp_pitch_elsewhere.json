@@ -1,0 +1,42 @@
+{
+  "note": "Making camp on another tile (Phase A): the old camp is left behind, there is only ever one.",
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "refreshText": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "ow_on": true,
+    "ow_pos": "cp",
+    "clock_hour": 12,
+    "clock_minute": 0,
+    "campaign_day": 12,
+    "camp_tile": "bx",
+    "camp_day": 11
+  },
+  "steps": [
+    {
+      "pick": "Make camp"
+    }
+  ],
+  "watch": [
+    "camp_tile",
+    "camp_day"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "camp_tile": "cp",
+      "camp_day": 12
+    },
+    "text": [
+      "The old camp at The Brackwater Marshes is left to the weather."
+    ]
+  }
+}

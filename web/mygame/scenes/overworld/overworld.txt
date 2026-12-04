@@ -33,6 +33,9 @@
 *set exposure_gear_cached false
 *set ow_camp_fire_shared false
 *set current_district "overworld"
+*comment A pitched camp nobody has come back to for more than 10 days has fallen apart (PRISONER_CAMP_PLAN.md, Phase A). A plain set, so a replay is harmless.
+*comment Not while a prisoner is tied there (PRISONER_CAMP_PLAN.md, Phase B): the camp stands until they are collected or get loose.
+*script if (stats.camp_tile && Number(stats.campaign_day) > Number(stats.camp_day) + 10 && !window.Overworld.bountyHeld(stats, "camp").length) stats.camp_tile = "";
 *comment The tile's climate shifts the temperature (calendar.txt reads climate_shift), and its water is what the lye soap needs. Set before update_hub_condition so the weather flags use them.
 *script var n = window.Overworld.nodes[stats.ow_pos]; stats.climate_shift = n.climate || 0; stats.ow_water = !!n.water; stats.ow_water_name = n.water || "";
 *gosub_scene calendar update_hub_condition
@@ -47,6 +50,8 @@
 *script stats.su_have = (window.Overworld && window.Overworld.supplyHave && stats.sus_stage === "active") ? window.Overworld.supplyHave(stats, stats.sus_item) : 0;
 *comment Signed bounties (forts/bounty_board.txt, forts/bounty_hunt.txt): ask after the quarry on the card of the settlement it was last seen near (once a day until a lead is had), then hunt on any of its region's hunting grounds until its trail is found. Plain sets: a replay is harmless.
 *script var O = window.Overworld; for (var j = 1; j <= 3; j++) { var p = "bty" + j + "_", live = !!stats[p + "on"] && Number(stats.campaign_day) <= Number(stats[p + "until"]); stats["ow_bty" + j + "_ask"] = live && !stats[p + "done"] && stats[p + "seen"] === stats.ow_pos && !stats[p + "lead"] && Number(stats[p + "ask_day"]) !== Number(stats.campaign_day); stats["ow_bty" + j + "_hunt"] = live && !stats[p + "done"] && !!stats[p + "asked"] && !stats[p + "found"] && O.bountyIsGround(String(stats[p + "region"]), String(stats.ow_pos)); stats["ow_bty" + j + "_close"] = live && !stats[p + "done"] && !!stats[p + "found"] && stats[p + "area"] === stats.ow_pos; }
+*comment Prisoners (PRISONER_CAMP_PLAN.md, Phase B): who walks on the rope, whether this place's gates are shut to them (ow_entry_pos is "" then, which hides every way in below), who is tied at the camp.
+*script var t = window.Overworld.bountyTowState(stats, String(stats.ow_pos)); stats.bty_towing = t.towing; stats.bty_tow_text = t.text; stats.ow_entry_pos = t.shut ? "" : String(stats.ow_pos); stats.ow_tow_shut_text = t.shutText; stats.bty_camp_tied = t.campTied; stats.bty_camp_tied_names = t.campNames;
 [b]◈ ${ow_name}[/b]
 *line_break
 ${ow_here_text}
@@ -61,12 +66,38 @@ ${ow_here_text}
       ${horse_name} stands easy beside you on the verge, cropping at the grass along the shoulder.
   *if ((sts_stage = "ready") and (sts_beast))
     At the end of your lead rope, ${sts_phrase} waits on the road margin for the walk back to ${sts_origin_name}.
+*if (bty_tow_text != "")
+  ${bty_tow_text}
+*if (ow_tow_shut_text != "")
+  ${ow_tow_shut_text}
 *choice
   # Travel to the tile you picked on the map.
     *goto ow_travel
-  *if (ow_can_camp)
-    *comment One option: the camp page (overworld/camp.txt) offers the sleeps, a short rest, a meal and a drill. Its sleeps come back to ow_camp_pre below.
+  *comment One option: the camp page (overworld/camp.txt) offers the sleeps, a short rest, a meal and a drill. Its sleeps come back to ow_camp_pre below. Making camp pitches it here and the game
+  *comment remembers the tile (camp_tile, PRISONER_CAMP_PLAN.md Phase A): on that tile the option comes back as a return. A camp elsewhere is left behind, since there is only ever one.
+  *if ((ow_can_camp) and (camp_tile = ow_pos))
+    # Return to your camp.
+      *set camp_arrive "back"
+      *set camp_arrive_page page_id
+      *set camp_day campaign_day
+      *comment Prisoners tied here roll for each day away (bounty-data.js bountyCampReturn), here in the option, which a refresh of the camp page never runs again.
+      *set camp_belt_back false
+      *set camp_return_banner ""
+      *script stats.camp_return_text = window.Overworld.bountyCampReturn(stats);
+      *goto_scene overworld/camp camp_hub
+  *if ((ow_can_camp) and ((camp_tile != ow_pos) and (bty_camp_tied)))
+    *selectable_if (false) # Make camp: ${bty_camp_tied_names} is still tied at your camp.
+      *goto ow_here
+  *if ((ow_can_camp) and ((camp_tile != ow_pos) and (not(bty_camp_tied))))
     # Make camp.
+      *set camp_left ""
+      *if (camp_tile != "")
+        *script stats.camp_left = (window.Overworld.nodes[stats.camp_tile] || {}).name || "";
+      *set camp_arrive "new"
+      *set camp_arrive_page page_id
+      *set camp_return_text ""
+      *set camp_tile ow_pos
+      *set camp_day campaign_day
       *goto_scene overworld/camp camp_hub
   *comment Courier parcels (radiant/hall_courier.txt): a parcel for this tile is delivered HERE, from the map card, without leaving the map. A new tile needs nothing: this checks the tile id the parcel was made for.
   *if ((crs1_on) and ((crs1_to = ow_pos) and (campaign_day <= crs1_until)))
@@ -178,28 +209,29 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene forts/bounty_hunt bh_close
+  *comment The ways into places below are keyed on ow_entry_pos, not ow_pos: it is "" while a prisoner on the rope keeps the gates shut (PRISONER_CAMP_PLAN.md, Phase B).
   *comment The Longshade Forest dungeon (longshade/longshade_forest.txt): The Longshade (lf) opens on its south mouth and West Longshade (ua) on its east mouth. Always open. "Go into" is what the map panel reads as the Enter button.
-  *if ((ow_pos = "lf") or (ow_pos = "ua"))
+  *if ((ow_entry_pos = "lf") or (ow_entry_pos = "ua"))
     # Go into the Longshade forest.
       *set ow_on false
       *set climate_shift 0
-      *if (ow_pos = "lf")
+      *if (ow_entry_pos = "lf")
         *goto_scene longshade/longshade_forest lsf_enter_south
       *goto_scene longshade/longshade_forest lsf_enter_east
   *comment The Deep Longshade (dl) is hidden on the map until Bark's quest is done (overworld-data.js requires), so this button can only ever show once it is open. It starts the run in Flùràlainn's Grove.
-  *if (ow_pos = "dl")
+  *if (ow_entry_pos = "dl")
     # Go into the Deep Longshade.
       *set ow_on false
       *set climate_shift 0
       *goto_scene longshade/longshade_forest lsf_enter_deep
   *comment Fellgate (fg): the Scales' border fort at the western end of the Longshade, the first fort with a yard scene (forts/fellgate.txt; the bounty board, Resources & Quest/BOUNTY_PLAN.md).
-  *if (ow_pos = "fg")
+  *if (ow_entry_pos = "fg")
     # Go in through the gate.
       *set ow_on false
       *set climate_shift 0
       *goto_scene forts/fellgate fg_arrive
   *comment Dennholt (fw): Crown marcher castle village and penal limestone quarry on the bare highland edge, held by Lady Perrin Hollis for House Gault.
-  *if (ow_pos = "fw")
+  *if (ow_entry_pos = "fw")
     # Go into Dennholt.
       *set ow_on false
       *set climate_shift 0
@@ -208,7 +240,7 @@ ${ow_here_text}
       # The Pick and Bridle [10m]
         *set ow_direct_entry "fw_inn"
         *goto ow_direct_entry
-  *if (ow_pos = "pv")
+  *if (ow_entry_pos = "pv")
     # Enter Port Valen.
       *set ow_on false
       *set climate_shift 0
@@ -230,7 +262,7 @@ ${ow_here_text}
       # Middle Ward [25m]
         *set ow_direct_entry "pv_middle"
         *goto ow_direct_entry
-  *if (ow_pos = "fv")
+  *if (ow_entry_pos = "fv")
     # Go into Barleycross.
       *set ow_on false
       *set climate_shift 0
@@ -239,7 +271,7 @@ ${ow_here_text}
       # Gathering Hall [10m]
         *set ow_direct_entry "bc_gathering"
         *goto ow_direct_entry
-  *if (ow_pos = "bw")
+  *if (ow_entry_pos = "bw")
     # Go into Brinewick.
       *set ow_on false
       *set climate_shift 0
@@ -252,7 +284,7 @@ ${ow_here_text}
       # Reedhouse [10m]
         *set ow_direct_entry "bw_reedhouse"
         *goto ow_direct_entry
-  *if (ow_pos = "fo")
+  *if (ow_entry_pos = "fo")
     # Go into Ashrun Holt.
       *set ow_on false
       *set climate_shift 0
@@ -265,7 +297,7 @@ ${ow_here_text}
       # Ashrun House [10m]
         *set ow_direct_entry "ah_inn"
         *goto ow_direct_entry
-  *if (ow_pos = "mc")
+  *if (ow_entry_pos = "mc")
     # Go into Marlcross.
       *set ow_on false
       *set climate_shift 0
@@ -278,7 +310,7 @@ ${ow_here_text}
       # Wayfarer's Rest [10m]
         *set ow_direct_entry "mc_inn"
         *goto ow_direct_entry
-  *if (ow_pos = "tm")
+  *if (ow_entry_pos = "tm")
     # Go into Timbermouth.
       *set ow_on false
       *set climate_shift 0
@@ -291,7 +323,7 @@ ${ow_here_text}
       # Split Pine Inn [10m]
         *set ow_direct_entry "tm_inn"
         *goto ow_direct_entry
-  *if (ow_pos = "af")
+  *if (ow_entry_pos = "af")
     # Go into Alderford.
       *set ow_on false
       *set climate_shift 0
@@ -304,7 +336,7 @@ ${ow_here_text}
       # Drowned Oar [10m]
         *set ow_direct_entry "af_inn"
         *goto ow_direct_entry
-  *if (ow_pos = "rv")
+  *if (ow_entry_pos = "rv")
     # Go into Redvein.
       *set ow_on false
       *set climate_shift 0
@@ -317,7 +349,7 @@ ${ow_here_text}
       # Red Lantern [10m]
         *set ow_direct_entry "rv_inn"
         *goto ow_direct_entry
-  *if (ow_pos = "wf")
+  *if (ow_entry_pos = "wf")
     # Go into Whitefold.
       *set ow_on false
       *set climate_shift 0
@@ -331,7 +363,7 @@ ${ow_here_text}
         *set ow_direct_entry "wf_inn"
         *goto ow_direct_entry
   *comment Barolo (nv): the vineyard village north of Langston. The Red Stave shortcut waits until its first visit, like the other villages' inns.
-  *if (ow_pos = "nv")
+  *if (ow_entry_pos = "nv")
     # Go into Barolo.
       *set ow_on false
       *set climate_shift 0
@@ -341,7 +373,7 @@ ${ow_here_text}
         *set ow_direct_entry "ba_inn"
         *goto ow_direct_entry
   *comment Broadmead (bm): the shepherds' and horse-keepers' village far out on the north-western road. The Crooked Halter shortcut waits until its first visit, like the other villages' inns.
-  *if (ow_pos = "bm")
+  *if (ow_entry_pos = "bm")
     # Go into Broadmead.
       *set ow_on false
       *set climate_shift 0
@@ -351,7 +383,7 @@ ${ow_here_text}
         *set ow_direct_entry "bm_inn"
         *goto ow_direct_entry
   *comment Fallowmere (fm): the plain farming village at the western edge of Langston's fields. The Grey Gander shortcut waits until its first visit, like the other villages' inns.
-  *if (ow_pos = "fm")
+  *if (ow_entry_pos = "fm")
     # Go into Fallowmere.
       *set ow_on false
       *set climate_shift 0
@@ -361,7 +393,7 @@ ${ow_here_text}
         *set ow_direct_entry "fm_inn"
         *goto ow_direct_entry
   *comment Oxworth (rn2): cattle and herding village on the open down under the Viscounty of Hartwell.
-  *if (ow_pos = "rn2")
+  *if (ow_entry_pos = "rn2")
     # Go into Oxworth.
       *set ow_on false
       *set climate_shift 0
@@ -371,13 +403,13 @@ ${ow_here_text}
         *set ow_direct_entry "ox_inn"
         *goto ow_direct_entry
   *comment Palmcote (pc): olive-grove village on a sun-facing slope under the Viscounty of Hartwell.
-  *if (ow_pos = "pc")
+  *if (ow_entry_pos = "pc")
     # Go into Palmcote.
       *set ow_on false
       *set climate_shift 0
       *goto_scene hartwell/palmcote/palmcote pc_arrive
   *comment Millstow (ml): lakeside milling village on the southeastern shore of Azure Lake under the Viscounty of Hartwell.
-  *if (ow_pos = "ml")
+  *if (ow_entry_pos = "ml")
     # Go into Millstow.
       *set ow_on false
       *set climate_shift 0
@@ -387,7 +419,7 @@ ${ow_here_text}
         *set ow_direct_entry "ml_inn"
         *goto ow_direct_entry
   *comment Esthorpe (es): farming and archery hamlet on open grassland under the Viscounty of Harwick.
-  *if (ow_pos = "es")
+  *if (ow_entry_pos = "es")
     # Go into Esthorpe.
       *set ow_on false
       *set climate_shift 0
@@ -397,7 +429,7 @@ ${ow_here_text}
         *set ow_direct_entry "es_inn"
         *goto ow_direct_entry
   *comment Addercombe (ad): manor village in a narrow fold below Thorne Hall under the Viscounty of Harwick.
-  *if (ow_pos = "ad")
+  *if (ow_entry_pos = "ad")
     # Go into Addercombe.
       *set ow_on false
       *set climate_shift 0
@@ -407,7 +439,7 @@ ${ow_here_text}
         *set ow_direct_entry "ad_inn"
         *goto ow_direct_entry
   *comment Hartwell (ht): walled castle and market town, seat of the Viscounty of Hartwell under House Falwick.
-  *if (ow_pos = "ht")
+  *if (ow_entry_pos = "ht")
     # Go into Hartwell.
       *set ow_on false
       *set climate_shift 0
@@ -417,18 +449,18 @@ ${ow_here_text}
         *set ow_direct_entry "ht_inn"
         *goto ow_direct_entry
   *comment South Westwood (rg): open Western Vale forest tile; Roi's Grove appears under Known places after Chapter 2 (wol_chapter_2_complete).
-  *if ((ow_pos = "rg") and (wol_chapter_2_complete))
+  *if ((ow_entry_pos = "rg") and (wol_chapter_2_complete))
     # Roi's Grove
       *set ow_on false
       *set climate_shift 0
       *goto_scene Langston/roi_grove rg_arrive
   *comment Westwood (ww): open Western Vale forest tile; the Wolves of Langston woodland paths open once the mayor hands over her map (wol_ch4_map_given).
-  *if ((ow_pos = "ww") and (wol_ch4_map_given))
+  *if ((ow_entry_pos = "ww") and (wol_ch4_map_given))
     # Follow the forest paths.
       *set ow_on false
       *set climate_shift 0
       *goto_scene Langston/westwood ww_arrive
-  *if (ow_pos = "lg")
+  *if (ow_entry_pos = "lg")
     # Go into Langston.
       *set ow_on false
       *set climate_shift 0
@@ -655,8 +687,13 @@ ${ow_here_text}
 *set ow_direct_entry ""
 *goto ow_here
 
-*comment ── the sky over the road: weather and light only, no people ──
+*comment ── the sky over the road: weather and light only, no people ── A marsh or plains tile has no road, so it gets its own lines (2026-12-04): reeds and water, or open grass and the track.
 *label ow_sky
+*script var n = window.Overworld.nodes[stats.ow_pos] || {}; stats.te_way = n.kind === "marsh" ? "causeway" : (n.kind === "plains" ? "track" : "road");
+*if (te_way = "causeway")
+  *goto ow_sky_marsh
+*if (te_way = "track")
+  *goto ow_sky_plains
 *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
   *if (weather_wet)
     Rain falls on the road in the dark.
@@ -688,6 +725,68 @@ ${ow_here_text}
 
 *return
 
+*label ow_sky_marsh
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *if (weather_wet)
+    Rain hisses on the open water in the dark.
+  *else
+    The reeds stand black under the night sky.
+*elseif (weather = "Rain")
+  Rain falls steadily on the reeds and dimples the pools.
+*elseif (weather = "Storm")
+  Wind and rain sweep across the reed beds in gusts.
+*elseif (weather = "Fog")
+  Fog lies low over the water and hides everything beyond a stone's throw.
+*elseif (weather = "Snow")
+  Snow lies on the tussocks, and thin ice edges the pools.
+*elseif (weather = "Sleet")
+  Sleet rattles in the reeds and greys the water.
+*elseif (weather = "Blizzard")
+  Snow drives across the marsh in a freezing gale and drifts against the reeds.
+*elseif (weather = "Clear")
+  The sky is clear above the reeds.
+*else
+  A grey overcast lies over the marsh.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  After days of rain the pools have spread, and half the firm ground is under water.
+
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The mud is still deep and soft from the last rain.
+
+*return
+
+*label ow_sky_plains
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *if (weather_wet)
+    Rain falls on the open grass in the dark.
+  *else
+    The open grass runs off into the dark on every side.
+*elseif (weather = "Rain")
+  Rain falls steadily across the open grass.
+*elseif (weather = "Storm")
+  Wind and rain sweep across the open grass in gusts.
+*elseif (weather = "Fog")
+  Fog lies over the grass and hides everything beyond a stone's throw.
+*elseif (weather = "Snow")
+  Snow lies over the grass and fills the hollows.
+*elseif (weather = "Sleet")
+  Sleet rattles across the grass and turns the track to grey slush.
+*elseif (weather = "Blizzard")
+  Snow drives across the plain in a freezing gale and drifts against the banks.
+*elseif (weather = "Clear")
+  The sky is clear and wide above the grass.
+*else
+  A grey overcast lies over the plain.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  After days of rain the track is a trough of white mud and standing water.
+
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The track is still pale and soft from the last rain.
+
+*return
+
 *comment ── one journey: validate, route, clock, summary, then straight on to the new tile ──
 *label ow_travel
 *if (not(ow_trip_locked)) or (not(locked_ow_trip_page_id = page_id))
@@ -696,7 +795,7 @@ ${ow_here_text}
   *comment Worked out once per page: is this a real tile with a road to it, where the player stood, and what the road costs from there. ow_pos moves to the destination inside this same
   *comment lock (only for a valid trip), so a replay reads the stored values back instead of working a route from a position that has already changed.
   *comment The forecast in Overworld.travelPlan is also what the map card shows. Miles are resolved one at a time below so dusk, darkness and dawn change the pace at the same moments in the actual trip.
-  *script var o = window.Overworld; var evLast = Number(stats.ow_event_last_day); var d = String(stats.ow_dest); var ok = !!(o.nodes[d] && o.nodes[stats.ow_pos] && d !== stats.ow_pos); var day = Number(stats.campaign_day); var light = !!((stats.has_hooded_lantern && stats.has_lamp_oil) || (stats.has_pitch_torch && stats.has_tinderbox) || stats.race_darkvision || stats.inv_devils_sight || stats.feature_dread_ambusher || stats.equipped_ring1_id === "night_eye_ring" || stats.equipped_ring2_id === "night_eye_ring"); var now = Number(stats.clock_hour) * 60 + Number(stats.clock_minute); var poor = String(stats.weather_visibility) === "poor"; var leading = (String(stats.sts_stage) === "ready" && !!stats.sts_beast); var mounted = !!stats.has_horse && !leading; var bonded = mounted && (Number(stats.horse_bond) >= 6) && !stats.horse_loose_shoe; var seed = day * 1440 + now; var force = String(stats.ow_event_force); var hale = (ok && String(stats.hale_ring_stage) === "none") ? o.haleRingPlan(String(stats.ow_pos), d, seed, force, now, light, poor, mounted) : null; var pan = (ok && (String(stats.gbp_stage) === "unstarted" || String(stats.gbp_stage) === "declined")) ? o.greybankPanPlan(String(stats.ow_pos), d, seed, force, now, light, poor, mounted) : null; var wolves = (ok && !force && stats.wol_ch1_due === true) ? o.wolvesStartPlan(String(stats.ow_pos), d, now, light, poor, mounted, true) : null; var ev = wolves || hale || pan || (ok ? o.travelEventPlan(String(stats.ow_pos), d, seed, day, Number(stats.ow_event_last_day), force, now, light, poor, mounted) : null); stats.ow_goal = ev ? d : "none"; stats.ow_event_id = ev ? ev.id : "none"; stats.ow_event_seed = ev ? seed : 0; if (ev) { d = ev.tile; stats.ow_dest = d; stats.ow_event_last_day = day; stats.ow_event_force = ""; } var tl = (ok && stats.has_horse && Number(stats.fg_toll_day) !== day) ? o.tollOn(String(stats.ow_pos), d) : null; stats.ow_toll = "none"; stats.ow_toll_fee = 0; stats.ow_toll_mins = 0; if (tl) { stats.ow_toll_fee = tl.fee; if (Number(stats.gold) * 100 + Number(stats.silver) * 10 + Number(stats.copper) >= tl.fee) { stats.ow_toll = "paid"; stats.fg_toll_day = day; } else { stats.ow_toll = "refused"; if (ev) { stats.ow_goal = "none"; stats.ow_event_id = "none"; stats.ow_event_seed = 0; stats.ow_event_last_day = evLast; ev = null; } d = tl.from; stats.ow_dest = d; stats.ow_toll_mins = 2 * o.travelPlan(tl.from, tl.to, now, light, poor, mounted, bonded).minutes; } } var r = ok ? o.route(stats.ow_pos, d) : { ok: false, miles: 0, legs: [] }; var p = ok ? o.travelPlan(stats.ow_pos, d, now, light, String(stats.weather_visibility) === "poor", mounted, bonded) : { ok: false, miles: 0, minutes: 0, nightStops: 0 }; ok = ok && r.ok && p.ok; stats.ow_trip_ok = ok; stats.ow_from = stats.ow_pos; stats.ow_miles = ok ? p.miles : 0; stats.ow_minutes = ok ? p.minutes : 0; stats.ow_legs = ok ? r.legs.length : 0; stats.ow_text = ok ? o.duration(p.minutes) : ""; stats.ow_from_name = o.nodes[stats.ow_pos].name; stats.ow_dest_name = ok ? o.nodes[d].name : ""; stats.ow_has_night_light = light; stats.ow_night_stops = 0; stats.ow_night_wait_mins = 0; stats.ow_night_halt_reason = "light";
+  *script var o = window.Overworld; var evLast = Number(stats.ow_event_last_day); var d = String(stats.ow_dest); var ok = !!(o.nodes[d] && o.nodes[stats.ow_pos] && d !== stats.ow_pos); var day = Number(stats.campaign_day); var light = !!((stats.has_hooded_lantern && stats.has_lamp_oil) || (stats.has_pitch_torch && stats.has_tinderbox) || stats.race_darkvision || stats.inv_devils_sight || stats.feature_dread_ambusher || stats.equipped_ring1_id === "night_eye_ring" || stats.equipped_ring2_id === "night_eye_ring"); var now = Number(stats.clock_hour) * 60 + Number(stats.clock_minute); var poor = String(stats.weather_visibility) === "poor"; var leading = (String(stats.sts_stage) === "ready" && !!stats.sts_beast) || o.bountyHeld(stats, "tow").length > 0; var mounted = !!stats.has_horse && !leading; var bonded = mounted && (Number(stats.horse_bond) >= 6) && !stats.horse_loose_shoe; var seed = day * 1440 + now; var force = String(stats.ow_event_force); var hale = (ok && String(stats.hale_ring_stage) === "none") ? o.haleRingPlan(String(stats.ow_pos), d, seed, force, now, light, poor, mounted) : null; var pan = (ok && (String(stats.gbp_stage) === "unstarted" || String(stats.gbp_stage) === "declined")) ? o.greybankPanPlan(String(stats.ow_pos), d, seed, force, now, light, poor, mounted) : null; var wolves = (ok && !force && stats.wol_ch1_due === true) ? o.wolvesStartPlan(String(stats.ow_pos), d, now, light, poor, mounted, true) : null; var ev = wolves || hale || pan || (ok ? o.travelEventPlan(String(stats.ow_pos), d, seed, day, Number(stats.ow_event_last_day), force, now, light, poor, mounted) : null); stats.ow_goal = ev ? d : "none"; stats.ow_event_id = ev ? ev.id : "none"; stats.ow_event_seed = ev ? seed : 0; if (ev) { d = ev.tile; stats.ow_dest = d; stats.ow_event_last_day = day; stats.ow_event_force = ""; } var tl = (ok && stats.has_horse && Number(stats.fg_toll_day) !== day) ? o.tollOn(String(stats.ow_pos), d) : null; stats.ow_toll = "none"; stats.ow_toll_fee = 0; stats.ow_toll_mins = 0; if (tl) { stats.ow_toll_fee = tl.fee; if (Number(stats.gold) * 100 + Number(stats.silver) * 10 + Number(stats.copper) >= tl.fee) { stats.ow_toll = "paid"; stats.fg_toll_day = day; } else { stats.ow_toll = "refused"; if (ev) { stats.ow_goal = "none"; stats.ow_event_id = "none"; stats.ow_event_seed = 0; stats.ow_event_last_day = evLast; ev = null; } d = tl.from; stats.ow_dest = d; stats.ow_toll_mins = 2 * o.travelPlan(tl.from, tl.to, now, light, poor, mounted, bonded).minutes; } } var r = ok ? o.route(stats.ow_pos, d) : { ok: false, miles: 0, legs: [] }; var p = ok ? o.travelPlan(stats.ow_pos, d, now, light, String(stats.weather_visibility) === "poor", mounted, bonded) : { ok: false, miles: 0, minutes: 0, nightStops: 0 }; ok = ok && r.ok && p.ok; stats.ow_trip_ok = ok; stats.ow_from = stats.ow_pos; stats.ow_miles = ok ? p.miles : 0; stats.ow_minutes = ok ? p.minutes : 0; stats.ow_legs = ok ? r.legs.length : 0; stats.ow_text = ok ? o.duration(p.minutes) : ""; stats.ow_from_name = o.nodes[stats.ow_pos].name; stats.ow_dest_name = ok ? o.nodes[d].name : ""; stats.ow_has_night_light = light; stats.ow_night_stops = 0; stats.ow_night_wait_mins = 0; stats.ow_night_halt_reason = "light";
   *gosub_scene calendar food_note_clear
   *if (ow_trip_ok)
     *set ow_pos ow_dest
@@ -750,7 +849,7 @@ ${ow_here_text}
   *if (neglect_damage_fatigue > neglect_damage_hunger)
     *set death_cause "exhaustion"
   *goto_scene death death_screen
-*temp ow_tr_leading ((sts_stage = "ready") and (sts_beast))
+*temp ow_tr_leading (((sts_stage = "ready") and (sts_beast)) or (bty_towing))
 *if (ow_from = ow_dest)
   *comment Turned back at Fellgate from the Western Vale Road itself: the ride was only up to the gate and back, told below.
 *elseif ((has_horse) and (not(ow_tr_leading)))
@@ -794,7 +893,9 @@ ${ow_here_text}
 
 *if (ow_event_id = "none")
   *goto ow_here
-*page_break Something on the road…
+*comment te_way (causeway, track or road) for the button and the event that follows; ow_pos is already the event's tile here.
+*script var n = window.Overworld.nodes[stats.ow_pos] || {}; stats.te_way = n.kind === "marsh" ? "causeway" : (n.kind === "plains" ? "track" : "road");
+*page_break Something on the ${te_way}…
 *goto ow_event
 
 *comment ── A forced halt in darkness. This is a roadside camp rather than a destination tile: it advances to 07:00, charges normal camping exposure and resolves sleep before the stored route continues. ──
@@ -838,10 +939,21 @@ ${ow_here_text}
 *label ow_camp_pre
 *if (not(ow_campev_locked)) or (not(locked_ow_campev_page_id = page_id))
   *script var o = window.Overworld; var day = Number(stats.campaign_day); var now = Number(stats.clock_hour) * 60 + Number(stats.clock_minute); var seed = day * 1440 + now + 7; var ev = stats.ow_can_camp ? o.campEventPlan(String(stats.ow_pos), seed, day, Number(stats.ow_event_last_day), String(stats.ow_event_force), now) : null; stats.ow_event_id = ev ? ev.id : "none"; stats.ow_event_seed = ev ? seed : 0; if (ev) { stats.ow_event_last_day = day; stats.ow_event_force = ""; }
+  *comment A night with a prisoner (PRISONER_CAMP_PLAN.md, Phase C): planned only when no stranger has come to the fire, and it leaves the road events' cooldown alone.
+  *script if (stats.ow_event_id === "none" && stats.ow_can_camp) { var b = window.Overworld.bountyNightPlan(stats, Number(stats.campaign_day) * 1440 + Number(stats.clock_hour) * 60 + Number(stats.clock_minute) + 11, String(stats.ow_event_force)); if (b) { stats.ow_event_id = "prisoner_" + b.kind; stats.bty_n = b.n; stats.ow_event_force = ""; } }
   *set ow_campev_locked true
   *set locked_ow_campev_page_id page_id
 *if (ow_event_id = "share_fire")
   *goto_scene overworld/travel_events te_share_fire
+*if (ow_event_id = "prisoner_ropes")
+  *set te_company "none"
+  *goto_scene forts/bounty_hunt bh_night_ropes
+*if (ow_event_id = "prisoner_bribe")
+  *set te_company "none"
+  *goto_scene forts/bounty_hunt bh_night_bribe
+*if (ow_event_id = "prisoner_mates")
+  *set te_company "none"
+  *goto_scene forts/bounty_hunt bh_night_mates
 *comment No event: nobody shared a fire, so the morning lines (ow_camp reads te_company and never changes it) have nothing to say.
 *set te_company "none"
 *goto ow_camp

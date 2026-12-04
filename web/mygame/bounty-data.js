@@ -18,6 +18,7 @@
       areas: ["sj", "lf", "ua", "bx", "hm", "rf"],   // the Reach's hunting grounds; Deep Longshade (dl) is left out because a dungeon unlocks it
       words: { roads: "the Reach roads", militia: "the Scales militia", lockup: "a Scales lockup" },
       payAt: "any Scales fort",
+      boards: ["fg"],   // the tiles with this region's board (a prisoner in tow may be taken in there; PRISONER_CAMP_PLAN.md)
       needText: "The notices are marked for bearers of a Contractor's Insignia, and you carry none. Any Hiring Hall or Factor's Hall in the Valen Reach issues the disc."
     },
     vale: {
@@ -25,6 +26,7 @@
       areas: ["cp", "sh", "tf", "gg"],   // the Western Vale's hunting grounds (The Chalk Plains, The Scar Hills, The Tangled Forest, The Gullet Gorge)
       words: { roads: "the Vale roads", militia: "the Vale's patrols", lockup: "a Vale lockup" },
       payAt: "any fort in the Western Vale",
+      boards: ["fw"],
       needText: "The notices are marked for bearers of a Contractor's Insignia registered with House Gault. The clerks at any town hall in the Western Vale can register a disc you carry or issue one already registered."
     }
   };
@@ -213,7 +215,37 @@
       "A pool is ringed with flattened rushes, and something huge has left wide, wet prints on the mud bank.",
       "Duck feathers float on still water, and a deep croak rolls across the marsh, too loud for any frog.",
       "A trail of crushed reeds leads from one pool to the next, wide enough for a wheelbarrow."],
-    // Step 4: closing in, the fight's way in, and how it ends. {town} and {lockup} are the lockup walk's settlement and its lockup; {seen} after a retreat is the new sighting.
+    // Speak with Animals on the search (bounty_hunt.txt bh_hunt_animals): who is asked, by the ground's kind, then what it says. A beast remembers the last day, so in the right
+    // area it has seen the quarry, and in any other it has not.
+    animals_marsh: [
+      "A heron stands one-legged in the shallows. It turns a yellow eye on you while you ask it about {short}.",
+      "A frog on a mat of weed hears you out about {short}, its throat pulsing.",
+      "You ask a moorhen picking along the reed edge about {short}, and it stops to listen."],
+    animals_hills: [
+      "A raven on a heap of stones cocks its head while you ask it about {short}.",
+      "You ask a hare, crouched flat in the bracken, about {short}.",
+      "A wheatear on a boulder flicks its tail at you, then hears you out about {short}."],
+    animals_forest: [
+      "A jay scolds you from a branch until you ask it about {short}, and then it listens.",
+      "A red squirrel halfway down a trunk stops to hear what you want with {short}.",
+      "You ask a blackbird turning leaves under a holly about {short}."],
+    animals_plains: [
+      "A lark drops out of the sky onto a tussock near you, and you ask it about {short}.",
+      "You ask a hare sitting up in the long grass about {short}.",
+      "A crow walking the open turf stops and looks at you sideways while you ask it about {short}."],
+    animalsSeen: [
+      "It has seen one: a two-legs who sleeps on the ground and eats what it catches, not far from here. It shows you the way in its own fashion, and the way is good.",
+      "Yes, it says: the lone one, not long since, over that way. You go that way.",
+      "It knows the one you mean, and does not think much of it. It tells you where the smoke was, and you go and look."],
+    animalsSeenBeast: [
+      "It knows the thing at once, and does not like to speak of it. It tells you where the thing lies up, and you go and look.",
+      "Its fear answers before it does. That one is here, it says, over that way, and you should not go.",
+      "Everything here knows that one. It tells you where, quickly, and is gone before you can thank it."],
+    animalsNone: [
+      "It has seen nothing like that in the last day, and it would know. You are hunting in the wrong place.",
+      "Nothing of the kind, it says, and loses interest in you. Whatever you are hunting has not passed this way.",
+      "It thinks about it, then says no: nothing like that, not here. You ask two more, and they say the same."],
+    // Step 4: closing in, the fight's way in, and how it ends. {seen} after a retreat is the new sighting.
     closeOutlaw_hills: [
       "The trail ends at a fold in the hillside, where a ragged shelter of stones and bracken sits out of the wind. {short} is there, crouched over a small fire.",
       "From a ridge you look down into a gully. {short} sits below, back against the rock, cleaning a blade.",
@@ -290,12 +322,16 @@
     moved: [
       "The disc at your belt warms against you. When you look, the notice on it has changed: last seen near {seen}.",
       "Later, the Insignia warms in your hand, and the notice's last line has rewritten itself: last seen near {seen}."],
-    walk: [
-      "You bind {short}'s hands and set off for {town}.",
-      "With {short}'s wrists tied and the rope's end in your fist, you start for {town}."],
+    // The binding (PRISONER_CAMP_PLAN.md, Phase B): with a hemp rope from the pack, or a belt when there is none (a strap is easier to work loose at camp).
+    bindRope: [
+      "You take the hemp rope from your pack and bind {short}'s wrists in front, with a long lead left over for your hand.",
+      "You knot {short}'s wrists together with your hemp rope and keep the long end wrapped round your fist."],
+    bindStrap: [
+      "You have no rope, so you strap {short}'s wrists together with your belt and hold the free end.",
+      "With no rope in your pack, you buckle your belt tight round {short}'s wrists and keep a grip on the tail."],
     bolt: [
-      "At a stream crossing, {short} shoves you into the water and runs.",
-      "On a steep stretch, {short} drops low, pulls the rope from your hand and bolts downhill.",
+      "As you pull the last knot tight, {short} drives a shoulder into you and runs.",
+      "{short} waits until your grip shifts, then twists free of your hand and bolts.",
       "{short} stumbles, falls, and comes up running."],
     caught: [
       "You run {short} down within fifty paces and bring them down hard.",
@@ -305,12 +341,13 @@
       "Your voice cracks across the ground like a whip, and {short} stands where they are."],
     escaped: [
       "{short} is faster than you, and the ground does the rest. Within a minute you have lost sight of them.",
-      "By the time you are on your feet, {short} is gone, and the rope with them."],
-    lockup: [
-      "At {town}, the keys to {lockup} come out, and {short} goes in. The disc at your belt warms as the door shuts.",
-      "You hand {short} over at {lockup} in {town}. The bolt goes home, and the Insignia warms against you."],
+      "By the time you are on your feet, {short} is gone."],
+    // Taken alive: the prisoner walks with the player now (btyN_held "tow") until handed in at a board of the region or tied at the camp.
+    led: [
+      "{short} gets up when you pull on the lead and falls in a pace behind you. The Insignia warms once against you.",
+      "You give the lead a tug, and {short} comes, sullen and silent. The Insignia warms against you."],
     // Step 5, the hand-in (forts/bounty_board.txt bb_hand): what is said over the reward, after the place's own payer sentence (bty_payer_line). No line names who pays, so a fort's
-    // sergeant and a town barracks' clerk both fit. The payer sentence already hands over the coin, so these lines never count it out again. An outlaw taken alive (btyN_alive, set at the lockup) has its own pool.
+    // sergeant and a town barracks' clerk both fit. The payer sentence already hands over the coin, so these lines never count it out again. An outlaw taken alive (btyN_alive, set when bound, bounty_hunt.txt bh_bound) has its own pool.
     handInOutlaw: [
       "A glance at the notice, a longer glance at you. \"That's one name we can take off the wall.\"",
       "\"Good. The roads are a little quieter for it.\"",
@@ -318,7 +355,7 @@
       "\"There's a farm or two that'll want to hear about this.\""],
     handInAlive: [
       "\"Taken alive. That's the harder way, and it pays a little better for it.\"",
-      "\"The lockup sent word ahead. Alive and in irons, by the sound of it. Good work.\"",
+      "\"Brought in on a rope and still breathing. Good work.\"",
       "\"Breathing, too. The court likes that better than a body.\""],
     handInBeast: [
       "\"The farms out that way will sleep easier tonight.\"",
@@ -504,6 +541,107 @@
   // Whether a tile is one of a region's hunting grounds, where the hunt button shows.
   function bountyIsGround(region, id) { var R = BOUNTY_REGIONS[region]; return !!(R && R.areas.indexOf(id) >= 0); }
 
-  var exportsOf = { bountyRegions: BOUNTY_REGIONS, bountyQuarry: BOUNTY_QUARRY, bountyBoard: bountyBoard, bountyRegionOf: bountyRegionOf, bountySightings: bountySightings, bountyUntil: bountyUntil, bountyDirection: bountyDirection, bountyIsGround: bountyIsGround, bountyLine: bountyLine, bountyFight: bountyFight, bountyMove: bountyMove, bountyArm: bountyArm };
+  // ── PRISONERS (PRISONER_CAMP_PLAN.md, Phase B, 2026-12-04) ──
+  // A slot's prisoner is btyN_held: "tow" (walking with the player) or "camp" (tied at the pitched camp), "" for none. btyN_rope says whether a hemp rope binds them (true) or a belt (false).
+  // A prisoner left tied at camp rolls once a day to get loose: BOUNTY_TIED_ESCAPE_PCT, by what binds them.
+  var BOUNTY_TIED_ESCAPE_PCT = { rope: 15, strap: 30 };
+  function bountyHeld(stats, where) {
+    var out = [], day = Number(stats.campaign_day);
+    for (var j = 1; j <= 3; j++) {
+      var p = "bty" + j + "_", on = stats[p + "on"] === true || stats[p + "on"] === "true";
+      if (on && day <= Number(stats[p + "until"]) && String(stats[p + "held"]) === where) out.push({ n: j, p: p, short: String(stats[p + "short"]), region: String(stats[p + "region"]) });
+    }
+    return out;
+  }
+  function namesOf(list) {
+    var a = list.map(function (h) { return h.short; });
+    return a.length <= 1 ? (a[0] || "") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+  }
+  // Every tile with a bounty board: a prisoner in tow may be taken in there.
+  function bountyBoardTiles() { var t = []; for (var r in BOUNTY_REGIONS) (BOUNTY_REGIONS[r].boards || []).forEach(function (b) { t.push(b); }); return t; }
+  // The tile page's facts while prisoners are about (overworld.txt ow_here): who walks on the rope, whether this place's gates are shut to them, who is tied at the camp.
+  function bountyTowState(stats, tile) {
+    var tow = bountyHeld(stats, "tow"), camp = bountyHeld(stats, "camp"), n = NODES[tile] || {};
+    var settled = ["city", "town", "village", "fort"].indexOf(n.kind) >= 0, board = bountyBoardTiles().indexOf(tile) >= 0;
+    var who = namesOf(tow), many = tow.length > 1;
+    return {
+      towing: tow.length > 0,
+      text: tow.length ? who + (many ? " walk" : " walks") + " at the end of your rope, hands bound." : "",
+      shut: tow.length > 0 && !board,
+      shutText: (tow.length && settled && !board) ? "No gate here will let you through with " + (many ? "prisoners" : "a prisoner") + " on a rope. " + who + (many ? " belong" : " belongs") + " at a fort with a bounty board, or tied at your camp." : "",
+      campTied: camp.length > 0,
+      campNames: namesOf(camp)
+    };
+  }
+  // Coming back to the camp (overworld.txt, "Return to your camp."): each prisoner tied there rolls once for every day away. Worked out from the seed and the days, so it is the same on a
+  // replay. A prisoner who got loose lets go of the slot's done and alive marks, loses the alive pay, and is moved on to a new sighting like any escape (bountyMove). Returns the page's lines.
+  function bountyCampReturn(stats) {
+    var lines = [], esc = [], day = Number(stats.campaign_day);
+    bountyHeld(stats, "camp").forEach(function (h) {
+      var p = h.p, from = Number(stats[p + "tied_day"]) || day, rope = stats[p + "rope"] === true || stats[p + "rope"] === "true";
+      var pct = rope ? BOUNTY_TIED_ESCAPE_PCT.rope : BOUNTY_TIED_ESCAPE_PCT.strap, gone = false;
+      for (var d = from + 1; d <= day && !gone; d++) if (hash100(Number(stats[p + "seed"]) + d * 31, 97) % 100 < pct) gone = true;
+      if (!gone) { lines.push(h.short + " is still tied to the tree at the edge of the camp, and looks up as you come in."); return; }
+      lines.push(rope ? "The rope hangs cut and frayed from the tree at the edge of the camp, and " + h.short + " is gone." : "Your belt lies at the foot of the tree, its buckle worked open, and " + h.short + " is gone.");
+      if (!rope) stats.camp_belt_back = true;
+      bountyLetGo(stats, p);
+      esc.push("[🐾 " + h.short + " has escaped: last seen near " + stats[p + "seen_name"] + "]");
+    });
+    stats.camp_return_banner = esc.join(" ");
+    return lines.join(" ");
+  }
+  // A prisoner gets away (a cut rope at camp, a slipped knot in the night, mates who came for them): the slot lets go of done and alive and of the alive pay, and the quarry moves on to a
+  // new sighting like any escape (bountyMove), so the bounty can be hunted again.
+  function bountyLetGo(stats, p) {
+    var m = bountyMove(String(stats[p + "region"]), String(stats[p + "quarry"]), String(stats[p + "area"]), stats[p + "seed"], Number(stats.campaign_day));
+    if (m) { stats[p + "area"] = m.area; stats[p + "area_name"] = m.areaName; stats[p + "seen"] = m.seen; stats[p + "seen_name"] = m.seenName; }
+    stats[p + "held"] = ""; stats[p + "done"] = false; stats[p + "alive"] = false; stats[p + "found"] = false; stats[p + "lead"] = false; stats[p + "asked"] = false;
+    stats[p + "wound_hp"] = 0; stats[p + "pay"] = Math.max(0, Number(stats[p + "pay"]) - 10); stats[p + "pay_text"] = O.coinText(stats[p + "pay"]);
+  }
+  // ── NIGHTS WITH A PRISONER (PRISONER_CAMP_PLAN.md, Phase C, 2026-12-04) ──
+  // When the player beds down (overworld.txt ow_camp_pre) with a prisoner in tow, or tied at this camp, and no stranger has come to the fire, there is a BOUNTY_NIGHT_PCT chance that the
+  // night brings something: a try at the knots (ropes), a bribe offered once per prisoner (bribe), or, only when the outlaw's mates ran at the surrender (btyN_mates_loose), the mates coming
+  // back for their friend (mates). Seeded by the clock, like the camp's other events. force ("prisoner_ropes" and so on, ow_event_force) picks one for a test.
+  var BOUNTY_NIGHT_PCT = 30, BOUNTY_NIGHT_KINDS = [["ropes", 45], ["bribe", 25], ["mates", 30]];
+  function bountyNightPlan(stats, seed, force) {
+    var here = String(stats.ow_pos), s = Math.floor(Number(seed) || 0);
+    var present = bountyHeld(stats, "tow").concat(String(stats.camp_tile) === here ? bountyHeld(stats, "camp") : []);
+    if (!present.length) return null;
+    var forced = /^prisoner_/.test(String(force || "")) ? String(force).slice(9) : "";
+    if (!forced && hash100(s, 137) % 100 >= BOUNTY_NIGHT_PCT) return null;
+    var h = present[hash100(s, 131) % present.length];
+    function yes(v) { return v === true || v === "true"; }
+    var kinds = BOUNTY_NIGHT_KINDS.filter(function (k) { return k[0] === "ropes" || (k[0] === "bribe" && !yes(stats[h.p + "bribed"])) || (k[0] === "mates" && yes(stats[h.p + "mates_loose"])); });
+    if (forced) return kinds.some(function (k) { return k[0] === forced; }) ? { kind: forced, n: h.n } : null;
+    var total = 0, r;
+    kinds.forEach(function (k) { total += k[1]; });
+    r = hash100(s, 139) % total;
+    for (var i = 0; i < kinds.length; i++) { if (r < kinds[i][1]) return { kind: kinds[i][0], n: h.n }; r -= kinds[i][1]; }
+    return null;
+  }
+  // The bribe: half again the slot's reward, hidden where the outlaw says. Taking it lets them go and gives up the bounty.
+  function bountyBribe(stats, p) { return Math.round(Number(stats[p + "pay"]) * 1.5); }
+  // Mates who came back for a prisoner (bh_night_mates): the same companions who ran at the surrender (bountyFight's mates for this quarry), armed as the fight's enemies.
+  function bountyArmMates(stats, p) {
+    var f = bountyFight(stats[p + "quarry"], stats[p + "seed"], dangerOf(NODES[stats[p + "area"]]));
+    if (!f || f.beast || !f.mates.length) return 0;
+    function slot(n, key) { return n === 1 ? "combat_enemy_" + key + "_override" : "combat_enemy" + n + "_" + key + "_override"; }
+    for (var n = 1; n <= 6; n++) stats["combat_lib_" + n] = "";
+    f.mates.forEach(function (t, i) {
+      var m = i + 1, w = BOUNTY_TYPE_WORDS[t] || "Outlaw";
+      stats["combat_lib_" + m] = t; stats[slot(m, "name")] = "Outlaw " + w; stats[slot(m, "epithet")] = "the " + w.toLowerCase();
+      stats[slot(m, "hp")] = 999; stats[slot(m, "max_hp")] = 999; stats[slot(m, "ac")] = 999; stats[slot(m, "atk")] = 999;
+    });
+    return f.mates.length;
+  }
+  // The camp page's line for prisoners present (overworld/camp.txt camp_hub).
+  function bountyCampLine(stats) {
+    var tied = bountyHeld(stats, "camp"), tow = bountyHeld(stats, "tow"), out = [];
+    if (tied.length) out.push(namesOf(tied) + (tied.length > 1 ? " sit" : " sits") + " tied to a tree at the edge of the camp.");
+    if (tow.length) out.push(namesOf(tow) + (tow.length > 1 ? " sit" : " sits") + " on the ground nearby with bound hands, the rope's end tied off to your pack.");
+    return out.join(" ");
+  }
+
+  var exportsOf = { bountyRegions: BOUNTY_REGIONS, bountyQuarry: BOUNTY_QUARRY, bountyBoard: bountyBoard, bountyRegionOf: bountyRegionOf, bountySightings: bountySightings, bountyUntil: bountyUntil, bountyDirection: bountyDirection, bountyIsGround: bountyIsGround, bountyLine: bountyLine, bountyFight: bountyFight, bountyMove: bountyMove, bountyArm: bountyArm, bountyHeld: bountyHeld, bountyBoardTiles: bountyBoardTiles, bountyTowState: bountyTowState, bountyCampReturn: bountyCampReturn, bountyCampLine: bountyCampLine, bountyTiedEscapePct: BOUNTY_TIED_ESCAPE_PCT, bountyLetGo: bountyLetGo, bountyNightPlan: bountyNightPlan, bountyBribe: bountyBribe, bountyArmMates: bountyArmMates };
   for (var k in exportsOf) O[k] = exportsOf[k];
 })(typeof window !== "undefined" ? window : global);

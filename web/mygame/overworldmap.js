@@ -71,14 +71,18 @@
   }
   function travelPlan(from, to) {
     var s = statsNow(), now = num(s.clock_hour) * 60 + num(s.clock_minute);
-    var leading = String(s.sts_stage) === "ready" && truthy(s.sts_beast);
+    var towing = !!(OW.bountyHeld && OW.bountyHeld(s, "tow").length);
+    var leading = (String(s.sts_stage) === "ready" && truthy(s.sts_beast)) || towing;
     var mounted = truthy(s.has_horse) && !leading;
     var bonded = mounted && num(s.horse_bond) >= 6 && !truthy(s.horse_loose_shoe);
     var plan = OW.travelPlan(from, to, now, nightLight(s), String(s.weather_visibility) === "poor", mounted, bonded);
-    plan.leadingStock = leading;
+    plan.leadingStock = leading && !towing;
+    plan.towing = towing;
     return plan;
   }
   // Counts active/ready radiant contracts pointing to tile `id`, for the map-node pin and remote-tile card line.
+  // The pitched camp stands on this tile: the same test as overworld.txt ow_here (more than 10 days with nobody there and it has fallen apart).
+  function campHere(s, id) { return !!s.camp_tile && String(s.camp_tile) === id && num(s.campaign_day) <= num(s.camp_day) + 10; }
   function tileContractCount(s, id) {
     if (!id) return 0;
     var day = num(s.campaign_day), count = 0;
@@ -406,6 +410,8 @@
         var px = x + big * 0.78, py = y - big * 0.78;
         out += "<g class=\"ow-quest-pin\" aria-label=\"" + cCount + " active contract" + (cCount === 1 ? "" : "s") + "\"><polygon points=\"" + px + "," + (py - 8) + " " + (px + 8) + "," + py + " " + px + "," + (py + 8) + " " + (px - 8) + "," + py + "\"/></g>";
       }
+      // The player's pitched camp (PRISONER_CAMP_PLAN.md, Phase A): a tent at the token's lower left, until it is struck or falls apart.
+      if (campHere(statsNow(), id)) out += "<text class=\"ow-camp-pin\" x=\"" + (x - big * 0.85) + "\" y=\"" + (y + big * 0.95) + "\" text-anchor=\"middle\" aria-label=\"Your camp\">⛺</text>";
       out += "<text class=\"ow-name\" x=\"" + x + "\" y=\"" + (y + big + 20) + "\" text-anchor=\"middle\">" + esc(n.name) + "</text></g>";
     });
     return "<svg class=\"ow-svg\" role=\"img\" aria-label=\"Map of the road\"><defs>" + defs + "</defs>" + out + "</svg>";
@@ -443,6 +449,7 @@
       return html + "</div>";
     }
     html += "<p>" + esc((!OW.isOpen(show) && n.lockedInfo) ? n.lockedInfo : n.info) + "</p>";
+    if (campHere(statsNow(), show)) html += "<div class=\"ow-card-line\">Your camp is pitched here.</div>";
     if (n.water) html += "<div class=\"ow-card-line\">Fresh water here: " + esc(n.water) + ".</div>";
     if (show === here) {
       html += "<div class=\"ow-card-line\">You are here.</div>";
@@ -465,7 +472,7 @@
       var r = OW.route(here, show);
       if (r.ok) {
         var plan = travelPlan(here, show);
-        var modeNote = plan.mounted ? (plan.bondedMount ? ", riding (trusted stride)" : ", riding") : (plan.leadingStock ? ", leading stock (walking pace)" : "");
+        var modeNote = plan.mounted ? (plan.bondedMount ? ", riding (trusted stride)" : ", riding") : (plan.leadingStock ? ", leading stock (walking pace)" : (plan.towing ? ", with a prisoner (walking pace)" : ""));
         html += "<div class=\"ow-card-line\"><b>" + r.miles + " miles</b>, " + esc(OW.duration(plan.minutes)) + " total" + modeNote + ".</div>";
         // ground that is not road, by terrain: how far it runs and how much slower it is (a mile of it takes this many road miles' time)
         var rough = {};
@@ -585,7 +592,7 @@
       }
     }
     if (!(opts.deliver && opts.deliver.length)) cardTab = "place";
-    var sig = [s.ow_pos, selected, selectedFeature, cardTab, expanded, opts.enter ? opts.enter.text : "", (opts.direct || []).map(function (d) { return d.text; }).join("|"), (opts.deliver || []).map(function (d) { return d.text; }).join("|"), num(s.minutes_since_meal), num(s.minutes_since_rest), rot, terrainOn, milesOn, num(s.ow_exposure_pct), truthy(s.has_trail_rations) ? 1 + num(s.spare_trail_rations) : 0, opts.camp ? "camp" : "", opts.dawn ? opts.dawn.text : "", Object.keys(OW.nodes).length, s.rds_stage, s.rds_to, s.sus_stage, s.wrs_stage, s.wrs_to, s.sts_stage, s.sts_to, s.rj_pest_stage, s.rj_pest_origin, s.crs1_on, s.crs2_on, s.crs3_on].join("|");
+    var sig = [s.ow_pos, String(s.camp_tile) + ":" + num(s.camp_day), selected, selectedFeature, cardTab, expanded, opts.enter ? opts.enter.text : "", (opts.direct || []).map(function (d) { return d.text; }).join("|"), (opts.deliver || []).map(function (d) { return d.text; }).join("|"), num(s.minutes_since_meal), num(s.minutes_since_rest), rot, terrainOn, milesOn, num(s.ow_exposure_pct), truthy(s.has_trail_rations) ? 1 + num(s.spare_trail_rations) : 0, opts.camp ? "camp" : "", opts.dawn ? opts.dawn.text : "", Object.keys(OW.nodes).length, s.rds_stage, s.rds_to, s.sus_stage, s.wrs_stage, s.wrs_to, s.sts_stage, s.sts_to, s.rj_pest_stage, s.rj_pest_origin, s.crs1_on, s.crs2_on, s.crs3_on].join("|");
     var el = document.getElementById(PANEL_ID);
     if (el && sig === lastSig) return;
     if (sig !== lastSig) pressed = false; // a new page of options: the old press is over

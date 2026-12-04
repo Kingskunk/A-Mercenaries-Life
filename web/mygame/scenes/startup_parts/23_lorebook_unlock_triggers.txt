@@ -1107,6 +1107,14 @@
 *create ow_camp_severe false
 *create ow_camp_locked false
 *create locked_ow_camp_page_id 0
+*comment Pitched camp (Resources & Quest/PRISONER_CAMP_PLAN.md, Phase A, 2026-12-04): camp_tile is the one wild tile where the player's camp stands ("" for none), camp_day the last day they made or came
+*comment back to it (it falls apart after 10 days with nobody there: overworld.txt ow_here). camp_arrive ("new" or "back") and camp_arrive_page say how the camp page was reached, so its first line prints
+*comment only on the page the player arrived on, and a refresh of that page prints it again. camp_left: the old camp's place name when a new one was pitched elsewhere.
+*create camp_tile ""
+*create camp_day 0
+*create camp_arrive ""
+*create camp_arrive_page 0
+*create camp_left ""
 *comment The Contractor's Insignia (sold at the Seals window, port_valen_civic_heights.txt): one disc that can be registered with multiple authorities (inventory-data.js Insignia). Each registration has
 *comment its own finished-job count (hall_jobs_scales is created with the Hiring Hall counters above, hall_jobs_gault below) and a rank that Insignia.refresh DERIVES from the job count and the story flags: "none"
 *comment until the player is registered with that government. Scenes never set a rank by hand: they call Insignia.register / Insignia.credit. The flags are what a promotion scene or a ruler's grant sets.

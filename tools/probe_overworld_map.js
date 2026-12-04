@@ -4,7 +4,7 @@
 // names are drawn in, the marks for the kinds of place. No scene test can see any of that. This stands a character on a tile,
 // opens the real page in the real game, and saves a picture of the map at a few zooms.
 //
-// Run:  node tools/probe_overworld_map.js [tile] [--out=<dir>] [--dev] [--inject=<file.json>]        (CHROME=... if Chrome is not in the usual place)
+// Run:  node tools/probe_overworld_map.js [tile] [--out=<dir>] [--dev] [--inject=<file.json>] [--stats=<json>]        (CHROME=... if Chrome is not in the usual place)
 //         --dev   the loose files, no compile.js first: the loop for drawing map art
 //         without it, the built play_game.html, so `node compile.js` first
 // It starts its own Chrome profile and stops only its own processes.
@@ -21,6 +21,9 @@ const outArg = process.argv.find((a) => a.indexOf("--out=") === 0);
 // this -- with no compile.js, which is the slow step. It has to go over http: opened as a file://, web/mygame/index.html asks the person to grant the folder first and
 // never reaches the game, so --dev starts tools/serve_app.js on the repo and stops it again at the end. Use the built page for anything the build itself touches.
 const dev = process.argv.includes("--dev");
+// --stats=<json> (2026-12-04): extra starting stats for the character, e.g. --stats={"camp_tile":"cp","camp_day":4} to see a pitched camp on the map.
+const statsArg = process.argv.find((a) => a.indexOf("--stats=") === 0);
+const extraStats = statsArg ? JSON.parse(statsArg.slice(8)) : {};
 // --inject=<file.json> (2026-12-03): {"nodes": {id: {...tile}}, "edges": [[a, b, miles, terrain], ...]} added to window.Overworld in the page only, before the map opens,
 // to see proposed tiles in the real panel. Nothing is written to overworld-data.js.
 const injectArg = process.argv.find((a) => a.indexOf("--inject=") === 0);
@@ -33,7 +36,7 @@ async function main() {
   const res = play({
     scene: "overworld/overworld", label: "ow_here", preset: "Scout Company Rogue",
     weather: "Clear", time: "Morning", day: "Ironday",
-    stats: { name: "Corin", campaign_day: 4, ow_pos: tile }, steps: []
+    stats: Object.assign({ name: "Corin", campaign_day: 4, ow_pos: tile }, extraStats), steps: []
   });
   if (res.error) { console.log("FAIL scripted_play: " + res.error); process.exit(1); }
   const stats = {};
