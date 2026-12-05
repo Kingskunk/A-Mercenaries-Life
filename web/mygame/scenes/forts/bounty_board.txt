@@ -1,5 +1,5 @@
 *comment ====================================================================================
-*comment THE BOUNTY BOARD (Resources & Quest/BOUNTY_PLAN.md, steps 2 and 5): one shared board page for every place with a board (a fort now; a town's barracks later). The place's own
+*comment THE BOUNTY BOARD (Resources & Quest/BOUNTY_PLAN.md, steps 2 and 5): one shared board page for every place with a board (the forts, and since 2026-12-05 the Port Watch and Hartwell Keep). The place's own
 *comment scene prints its board's look, sets bty_origin to its tile and bty_payer_line to who pays out there (a sentence, no names), and comes here at bb_list. The postings come from Overworld.bountyBoard (bounty-data.js), worked out from the region and the day, so every fort of a region shows the same board
 *comment and nothing about the board is saved. Signing copies a posting into the first free slot of bty1_ to bty3_ (three at most). A signed bounty stays the player's until
 *comment Overworld.bountyUntil: its natural end or ten days after signing, whichever is later; after that another hunter has brought it in, and the slot lets go with no message.
@@ -252,4 +252,9 @@ The notice for ${bty_hand_who} fades from the disc.
   *goto_scene forts/carrowmark cm_return
 *if (bty_origin = "bs")
   *goto_scene forts/black_sinks bk_return
+*comment The two town boards (2026-12-05): the Port Watch in Port Valen and Hartwell Keep, which are also jails (forts/bounty_hold.txt).
+*if (bty_origin = "pv")
+  *goto_scene port_valen/port_valen_civic_heights pv_ch_watch_back
+*if (bty_origin = "ht")
+  *goto_scene hartwell/hartwell/hartwell_keep ht_kp_watch_back
 *goto_scene forts/fellgate fg_return

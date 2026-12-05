@@ -60,6 +60,7 @@ Today the tile page shuts the town. With a jail in it, the entry opens straight 
 
 1. **Fort size.** Yard and board only for now (Fellgate size). More can come later, one piece at a time.
 2. **What a jail takes.** Both prisoners and proof of a dead quarry, so a jail is any place that pays bounties, and the pay lines can become "any fort or town watch".
+   - **Changed 2026-12-05 (the user's call):** the Port Watch in Port Valen and Hartwell Keep also post their region's notices (step 9). The other jails still post none. A town board shows the same shared list as the forts, so it adds a place to take work, not more bounties; the forts still pay out for any notice of their region.
 3. **Pay at a jail.** The full reward and the Insignia credit, since the Watch and the Gault reeves are the same government that posted the bounty.
 4. **The order.** As section 5: the engine first, then the Port Valen Watch (its desk exists), then Stonewatch and Carrowmark, then Langston and Hartwell, then Black Sinks.
 
@@ -123,3 +124,9 @@ Today the tile page shuts the town. With a jail in it, the entry opens straight 
      - Reach `holds: ["pv", "af", "tm"]`. Reach pay line: "Fellgate, Stonewatch, the Black Sinks Gatehouse, or the watch in Port Valen, Alderford or Timbermouth".
      - Play scripts `story/forts/bounty_jail_af_tow_day`, `_af_desk_night`, `_tm_tow_night`, `_tm_desk_day`.
 8. Update the pay lines in `BOUNTY_REGIONS` once each region has more than one place to be paid.
+9. Town boards at the Port Watch and Hartwell Keep.
+   - **Built (2026-12-05):**
+     - **Port Valen:** a second plank beside the Watch's own black board under the gatehouse eave, readable at any hour: "Read the Reach's wanted notices beside the Watch's board." on the Watch menu (`pv_ch_watch_bounties`). The duty sergeant pays by day, the night sergeant at the hatch after dark. Like the Watch itself, it opens only once Civic Heights is open.
+     - **Hartwell:** the dispatch board in the covered watch-box beside the keep's arch, read by day or under the night lanterns: "Read the Vale's wanted notices on the watch-box's dispatch board." (`ht_kp_bounties`). The captain of the gate pays by day, the serjeant of the night watch through the postern wicket at night.
+     - Both return through the jail's own back label (`bb_back`: `pv_ch_watch_back`, `ht_kp_watch_back`). No time cost, as at the forts. The desk's own hand-in option stays.
+     - Play scripts `story/forts/bounty_board_pv_take_day`, `_pv_hand_in_night`, `_ht_take_day`, `_ht_hand_in_night`.

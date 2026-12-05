@@ -50,6 +50,8 @@
   *if (not(kp_is_night))
     # Look past the raised iron grate into the outer bailey.
       *goto ht_kp_bailey
+  # Read the Vale's wanted notices on the watch-box's dispatch board.
+    *goto ht_kp_bounties
   *if (((bty_in1 or bty_in2) or bty_in3) and (not(kp_is_night)))
     # Hand in a bounty at the watch-box.
       *goto_scene forts/bounty_hold bhd_desk
@@ -62,6 +64,17 @@
   # ⇥ [pvgo:home:hartwell]
     *goto_scene hartwell/hartwell/hartwell ht_return
   *comment GEN:END place_steps home:hartwell
+
+*comment The Western Vale's bounty board (2026-12-05, the user's call): the region's shared notices (forts/bounty_board.txt) on the watch-box's dispatch board, read by day or
+*comment under the night lanterns. The board returns through ht_kp_watch_back, as the desk does.
+*label ht_kp_bounties
+*set bty_origin "ht"
+*if (kp_is_night)
+  *set bty_payer_line "The serjeant of the night watch holds your Insignia to the lantern through the postern wicket until the notice shows on its face, and passes the reward out between the bars a coin at a time."
+*else
+  *set bty_payer_line "The captain of the gate turns your Insignia over at the watch-box until the notice shows on its face, and counts the reward out of the garrison's coffer under the dispatch board."
+*set bty_board_look "The dispatch board hangs inside the covered watch-box beside the arch. Below the garrison's rosters, the Western Vale's wanted notices are pinned in a row under House Gault's seal."
+*goto_scene forts/bounty_board bb_open
 
 *comment Back from the bounty desk (forts/bounty_hold.txt bhd_back): the menu's night flag set again, as ht_keep_front sets it.
 *label ht_kp_watch_back

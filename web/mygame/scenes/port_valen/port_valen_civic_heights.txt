@@ -1251,6 +1251,8 @@ A stone gatehouse passage runs in beside the Council Hall's west wing, and at it
     *set time_advance_call_id "pv_ch_watch_board_1"
     *gosub pv_ch_walk_time
     *goto pv_ch_watch_board
+  # Read the Reach's wanted notices beside the Watch's board.
+    *goto pv_ch_watch_bounties
   *if (pw_day)
     *if (not(pw_talk_rounds))
       # Ask Sergeant Lund about the notice for night patrol hands.
@@ -1263,6 +1265,17 @@ A stone gatehouse passage runs in beside the Council Hall's west wing, and at it
   *if (vane_independent_operative)
     # ↦ Walk to the district picked on the sidebar. [port_valen]
       *goto_scene port_valen/port_valen port_valen_walk_picked
+
+*comment The Valen Reach's bounty board (2026-12-05, the user's call): the region's shared notices (forts/bounty_board.txt), hung beside the Watch's own board so it can be read at any
+*comment hour. Taking and handing in work as at the forts; the desk's own hand-in above stays for a player who only wants paying.
+*label pv_ch_watch_bounties
+*set bty_origin "pv"
+*if (pw_day)
+  *set bty_payer_line "The duty sergeant takes your Insignia at the desk, holds it up to the light from the passage until the notice shows on its face, and counts the reward out of a locked drawer under the desk."
+*else
+  *set bty_payer_line "The night sergeant comes to the hatch, holds your Insignia to the lantern until the notice shows on its face, and counts the reward out through the hatch."
+*set bty_board_look "Beside the Watch's black board hangs a second plank for the Valen Reach. The wanted notices on it are pinned at all four corners like the rest, each stamped with the Watch's number for the duty desk."
+*goto_scene forts/bounty_board bb_open
 
 *comment Back from the bounty desk (forts/bounty_hold.txt bhd_back): the page's own values again, then the same menu.
 *label pv_ch_watch_back
