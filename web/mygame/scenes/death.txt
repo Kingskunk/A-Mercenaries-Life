@@ -16,31 +16,70 @@
 *comment (defaults "Port Valen" in startup.txt) so a future town/village
 *comment just sets its own name first instead of this file needing a
 *comment hardcoded location per caller.
+*comment
+*comment WHERE (2026-12-05): death_location_name is now only an override for this one death, set right before the jump (a quest's own room or
+*comment grove). Left "" (the startup default), death_screen works it out itself: the map tile the player stands on while ow_on (travelling,
+*comment camping, resting on the map), else the settlement or Port Valen district in current_district. It used to default to "Port Valen", which
+*comment every death outside the city then printed.
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 *label death_screen
+*comment Where, and what kind of place (2026-12-05). death_place_kind picks the closing paragraph: "road", "forest", "hills", "marsh", "plains"
+*comment (a map tile's ground), "town" (a settlement or a Port Valen district, or a settlement's own map tile), "under" (a dungeon run), or
+*comment "any" (a quest named its own place and no kind: lines that fit a room, a grove or a cemetery alike). A caller that names its place may
+*comment set death_place_kind too.
+*script var O = window.Overworld, N = O && O.nodes, d = String(stats.current_district || ""), slug = function (x) { return String(x).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""); }, here = String(stats.death_location_name || ""), kind = String(stats.death_place_kind || ""), k, t = (stats.ow_on && N) ? N[stats.ow_pos] : null, G = { road: "road", woodroad: "forest", forest: "forest", hills: "hills", marsh: "marsh", plains: "plains", ruin: "hills", cave: "hills" }; if (here) { kind = kind || "any"; } else { if (stats.dg_in_run && stats.dg_table && stats.dg_table !== "none") kind = kind || "under"; if (t) { here = t.name; kind = kind || G[t.kind] || "town"; } if (!here && N) for (k in N) if (slug(N[k].name) === d || slug(N[k].name).indexOf(d + "_") === 0) { here = N[k].name; break; } var C = window.CITY_TRAVEL && window.CITY_TRAVEL.port_valen; if (!here && C) C.districts.forEach(function (x) { if (x.id === d) here = x.id === "compound" ? x.name : x.name + ", Port Valen"; }); here = here || "the road"; kind = kind || (here === "the road" ? "road" : "town"); } stats.death_location_name = here; stats.death_place_kind = kind;
+*temp dz_dark ((time_period = "Night") or ((time_period = "Pre-Dawn") or (time_period = "Dusk")))
 [b]◈ ${death_location_name}[/b]
 *line_break
 
 *if (death_cause = "starvation")
-  The hunger stopped feeling like hunger days ago. What remains is a hollow, freezing ache behind your ribs, and limbs that no longer answer your will. There was always another goal to pursue, another coin to hoard, another mile of road to cross—until the reserves ran dry, your knees folded, and the ground rose up to take your weight.
+  The hunger stopped feeling like hunger a while ago. Now there is only a hollow, cold ache under your ribs, and arms and legs that answer slowly, then hardly at all. There was always one more thing to do first, one more mile to walk, until your knees fold and the ground comes up to meet you.
 *elseif (death_cause = "exhaustion")
-  Your body stopped waiting for permission to rest days ago. The world had gone soft and distant at the edges, sight and sound filtering through a heavy, suffocating haze. There was always one more task that felt too urgent to put down, until your balance failed and the dark caught you where you fell.
+  Your body has begged for rest, over and over. Everything has gone soft and far away at the edges, shapes and sounds reaching you through a thick haze. There was always one more task that had to come first, until your balance goes and the dark catches you as you fall.
 *elseif (death_cause = "drowning")
-  The water is far colder than the air, tearing the breath from your lungs before you can fight it. The pale light above fades into murky shadow and suffocating dark. Your fingers claw desperately for purchase, but there is no leverage in the deep, and no direction left that leads back to the surface.
+  The water is far colder than the air, and it tears the breath out of you before you can fight it. The light above you fades to murky brown, then to black. Your hands claw for something to hold, but every direction feels the same, and none of them lead up.
 *else
   *comment Combat
-  The lethal strike lands with sudden, brutal finality. There is no time to recover—only a sharp, concussive shock, a sudden failure of breath, and a split second of cold, detached clarity before your legs give out and the darkness rushes in.
+  The blow lands hard and final. A sharp, jolting shock, a breath that won't come, and one cold, clear moment before your legs give out and the dark rushes in.
 
-*if (death_cause = "starvation")
-  ${death_location_name} does not pause for a life that quietly guttered out. The living step past without looking down, the day's business grinds on, and the world moves forward without your footsteps.
-*elseif (death_cause = "exhaustion")
-  The hours turn just as they always do. The wind carries on, the living attend to their concerns, and ${death_location_name} forgets you were ever there.
-*elseif (death_cause = "drowning")
-  The current rolls on, carrying silt and debris into the depths. Beneath the surface, the water keeps its own silence.
+*comment The last things you sense where you fall: by the kind of place and the light, never the weather (the screen cannot know if it rains).
+*if (death_cause = "drowning")
+  The current rolls on above you, carrying silt and weed down into the cold, and the last of the light goes with it.
+*elseif (death_place_kind = "road")
+  *if (dz_dark)
+    The road is cold and gritty under your cheek. The night wind moves through the verge beside you, and you listen to it, softer each time, until it is all there is.
+  *else
+    The road is gritty under your cheek, and the open sky above you looks very far away. Somewhere along the road a cart creaks, coming closer or going away, and the sound thins out with everything else.
+*elseif (death_place_kind = "forest")
+  *if (dz_dark)
+    The forest floor smells of wet leaves and earth. The branches overhead are black against a darker sky, and the small sounds of the woods at night go on around you, slower and softer, until they fade.
+  *else
+    Leaf litter is soft against your face, and light shifts high up in the branches. A bird calls somewhere above you, then again, farther off, and the light narrows to one bright point and goes out.
+*elseif (death_place_kind = "hills")
+  *if (dz_dark)
+    Cold stone and stiff grass press into your back. The wind comes over the high ground in long, steady breaths, and the dark above you blurs and closes in.
+  *else
+    Coarse grass and stone press into your back. The wind runs over the high ground without pause, and the wide sky above the hills turns slowly as you watch it, then dims.
+*elseif (death_place_kind = "marsh")
+  *if (dz_dark)
+    Cold water seeps into your clothes from the soft ground. Frogs and insects carry on their slow chorus in the dark reeds, and you listen to it until it fades.
+  *else
+    Reeds rattle close by, and the ground under you is soft and cold. A bird lifts from the water nearby with a clap of wings, and the sounds of the marsh sink into one long, low hush.
+*elseif (death_place_kind = "plains")
+  *if (dz_dark)
+    Long grass bends over you against the dark sky. The wind hisses through it across the whole wide plain, and the sound rises and falls until you lose it.
+  *else
+    Long grass bends over you, and beyond it the sky is enormous. The wind moves through the grass in slow waves, and the sound fills everything, then softens away.
+*elseif (death_place_kind = "town")
+  *if (dz_dark)
+    $!{death_location_name} is quiet at this hour. A dog barks a few streets off, a shutter knocks somewhere, and those small sounds grow faint and far away until they stop.
+  *else
+    The sounds of ${death_location_name} go on around you: voices, footsteps, a door banging, wheels on stone. They grow faint and far away, and then they stop.
+*elseif (death_place_kind = "under")
+  The dark presses close and cold, and the air tastes of stone. Somewhere water drips, slow and steady, and you count the drops until you lose the count.
 *else
-  *comment Combat
-  ${death_location_name} does not mourn another life lost to violence. The earth drinks what remains, the air grows still, and ${death_enemy_epithet} turns away, leaving your broken form behind to the quiet.
+  The world tilts and settles. The sounds around you grow faint and far away, and the last of the light narrows to a point and goes out.
 
 *temp final_cause_text ""
 *if (death_cause = "starvation")
