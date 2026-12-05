@@ -108,7 +108,8 @@
   // cooldown as a road event (ow_event_last_day), and not on every camp: CAMP_CHANCE percent by the danger of the tile. A row is the same as a road event's (id, kinds, territories, weight by danger, when).
   var CAMP_CHANCE = [6, 8, 12, 16];
   var CAMP_EVENTS = [
-    { id: "share_fire", kinds: ["road", "forest", "hills", "marsh", "plains"], territories: [], weight: [2, 2, 2, 2], when: ["dusk", "dark"] }
+    { id: "share_fire", kinds: ["road", "forest", "hills", "marsh", "plains"], territories: [], weight: [2, 2, 2, 2], when: ["dusk", "dark"] },
+    { id: "camp_beasts", kinds: ["road", "forest", "hills"], territories: [], weight: [1, 2, 3, 4], when: ["dusk", "dark"] }
   ];
   function campEventPlan(pos, seed, day, lastDay, force, nowMinute) {
     var n = NODES[pos];

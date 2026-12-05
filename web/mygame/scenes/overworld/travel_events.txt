@@ -155,7 +155,7 @@ You find a small gold ring half-buried in the scree. The band is worn smooth on 
 
 *comment ── the end of an event that pays nothing: back to the road and the map ──
 *label te_end
-*if (ow_event_id = "share_fire")
+*if ((ow_event_id = "share_fire") or (ow_event_id = "camp_beasts"))
   *page_break Settle down for the night…
   *goto_scene overworld/overworld ow_camp
 *page_break Back on the ${te_way}…
@@ -1917,4 +1917,623 @@ You pin the viper's head flat against the stone with a dry twig and work careful
     *set hp_current (hp_current - te_hurt)
   *set stat_bump_locked true
   *set locked_stat_bump_page_id page_id
+*return
+
+
+*comment ====================================================================================
+*comment EYES BEYOND THE COALS (CAMP EVENT). Reached from overworld.txt ow_camp_pre when
+*comment ow_event_id = "camp_beasts". Picks a beast by tile terrain and seed (wolf, boar,
+*comment fox, or feral dogs; effective danger 3 wolf spawns a pair). Offers Control Flames
+*comment (when a fire is burning), driving it back (campfire/light flat bonus, horse/Alarm
+*comment advantage, post-roll Thaumaturgy flavor if Intimidation won), tossing 1 scrap food,
+*comment Speak with Animals (replay-locked), waiting it out / pack defense, or fighting (with
+*comment optional Survival DC 11 skinning for wolf/boar). Quiet outcomes proceed to ow_camp
+*comment sleep -> ow_here; fleeing abandons camp and returns directly to ow_event_done ->
+*comment ow_here with fatigue uncleared.
+*comment ====================================================================================
+
+*label te_camp_beasts
+*set te_company "none"
+*set te_wet false
+*set te_ok false
+*set te_pay 0
+*set te_cb_lost_bait false
+*set te_cb_cast_cost ""
+*gosub te_fire_pick
+*gosub te_means_pick
+*gosub te_cb_pick_beast
+*gosub te_cb_pick_bait
+*gosub te_cb_pick_warn
+*gosub_scene dungeon dg_spell_source "speak_with_animals" "Speak with Animals" 0 "spell"
+*temp cb_swa_can dg_ss_can
+*temp cb_swa_tag dg_ss_tag
+*if (time_period = "Dusk")
+  *set te_dark "dusk"
+*else
+  *set te_dark "dark"
+*temp cb_plural ((te_beast = "dogs") or (te_cb_wolves = 2))
+*temp cb_pronoun "it"
+*temp cb_sub "it"
+*temp cb_verb_s "s"
+*if (cb_plural)
+  *set cb_pronoun "them"
+  *set cb_sub "they"
+  *set cb_verb_s ""
+*temp cb_scare_dc 10
+*temp cb_wait_dc 12
+*if (te_beast = "dogs")
+  *set cb_scare_dc (11 + te_danger)
+  *if (cb_scare_dc > 13)
+    *set cb_scare_dc 13
+  *set cb_wait_dc 11
+*elseif (te_beast = "wolf")
+  *set cb_scare_dc (12 + te_danger)
+  *if (cb_scare_dc > 14)
+    *set cb_scare_dc 14
+  *set cb_wait_dc 12
+*elseif (te_beast = "boar")
+  *set cb_scare_dc (13 + te_danger)
+  *if (cb_scare_dc > 15)
+    *set cb_scare_dc 15
+  *set cb_wait_dc 12
+*temp cb_scare_hint ""
+*temp cb_wait_hint ""
+*temp cb_pack_hint ""
+*if (show_stat_hints)
+  *if (not(te_cb_warn = "none"))
+    *set cb_scare_hint ((" [Intimidation/Survival/Animal Handling DC " & cb_scare_dc) & ", Adv]")
+    *set cb_wait_hint ((" [Stealth/Animal Handling DC " & cb_wait_dc) & ", Adv]")
+    *set cb_pack_hint " [Sleight of Hand/Perception DC 11, Adv]"
+  *else
+    *set cb_scare_hint ((" [Intimidation/Survival/Animal Handling DC " & cb_scare_dc) & "]")
+    *set cb_wait_hint ((" [Stealth/Animal Handling DC " & cb_wait_dc) & "]")
+    *set cb_pack_hint " [Sleight of Hand/Perception DC 11]"
+[b]◈ THE CAMP[/b]
+*line_break
+*if (te_fire)
+  You are settling in for the night beside your small fire, watching the coals settle down into a steady red bed.
+*else
+  You are settling into your camp without a fire, letting your eyes adjust to the ${te_dark} around the verge.
+
+*if (te_cb_warn = "horse")
+  On the picket line, ${horse_name} snaps ${horse_pos} head up and blows out a sharp warning snort toward the far edge of camp, stamping once.
+*elseif (te_cb_warn = "alarm")
+  A faint, silent tug pulls at the back of your mind as something crosses the unseen ward you traced around camp before turning in.
+
+*if (te_beast = "wolf")
+  *if (te_cb_wolves = 2)
+    Two lean grey shapes step clear of the ${te_dark} just beyond camp, heads low and ears pinned forward. Pale eyes catch what light there is as the pair fans out a few paces apart, testing your stillness.
+  *else
+    A lone timber wolf steps clear of the ${te_dark} at the edge of camp, ribs gaunt under coarse grey fur. Its head hangs low, pale eyes locked on your pack as it eases a careful pace nearer.
+*elseif (te_beast = "boar")
+  Heavy grunting breaks from the brush beside camp, and a dark barrel of a wild boar pushes into view on short legs, pale tusks gleaming beside its snout. It roots once at the edge of your ground and swings its heavy head toward you.
+*elseif (te_beast = "dogs")
+  Two gaunt, half-wild dogs pad out of the ${te_dark} along the road verge, hackles bristling over sharp shoulder bones. Neither makes a sound as they circle toward the edge of your gear.
+*else
+  A small red fox slips out of the ${te_dark} with its ears pricked and brush held low, sharp amber eyes fixed squarely on your pack. It freezes six paces off when you stir, then creeps another quiet step closer instead of bolting.
+*choice
+  *if ((te_fire) and (known_control_flames))
+    # Flare the campfire into a wall of sparks. [Control Flames]
+      *goto te_cb_control_flames
+  # Drive ${cb_pronoun} back from camp.${cb_scare_hint}
+    *goto te_cb_scare
+  *if (not(te_cb_bait = "none"))
+    # Toss ${cb_pronoun} ${te_cb_bait_phrase} to buy a quiet night. [Spends 1 ${te_cb_bait_name}]
+      *goto te_cb_feed
+  *if (cb_swa_can)
+    # Speak to ${cb_pronoun} before ${cb_sub} come${cb_verb_s} closer. [${cb_swa_tag}]
+      *goto te_cb_speak
+  *if (te_beast = "fox")
+    # Sit still and pull your pack clear.${cb_pack_hint}
+      *goto te_cb_fox_pack
+    # Fling a stone to send it running.@{show_stat_hints  [Athletics/Acrobatics DC 10]|}
+      *goto te_cb_fox_stone
+  *if (not(te_beast = "fox"))
+    # Stay low and wait for ${cb_pronoun} to move on.${cb_wait_hint}
+      *goto te_cb_wait
+    # Stand and face ${cb_pronoun}. [Combat]
+      *goto te_cb_fight_direct
+
+*comment ── PATH 1: CONTROL FLAMES (burning fire required, at-will cantrip, 10 min, no cost) ──
+*label te_cb_control_flames
+You lift an open palm toward the coals and snap your fingers upward. The small campfire surges three feet high with a loud crack, throwing a bright curtain of orange sparks out across the verge.
+
+*if (te_beast = "wolf")
+  *if (te_cb_wolves = 2)
+    Both wolves recoil from the sudden glare, low growls breaking off as they wheel back into the ${te_dark} and vanish.
+  *else
+    The wolf flattens its ears against the sudden glare, backs three quick paces, and vanishes into the ${te_dark}.
+*elseif (te_beast = "boar")
+  The boar snorts in alarm as hot sparks rain near its snout, pivots hard on its short legs, and crashes away through the brush.
+*elseif (te_beast = "dogs")
+  Both dogs flinch from the burst of flame and bolt down the verge with their tails tucked low.
+*else
+  The fox springs backward off all four paws at the snap of flame and streaks out of sight without a backward glance.
+
+You lower your hand and let the fire settle back to an even red glow. The camp is quiet again.
+*set minutes_to_pass 10
+*set time_advance_call_id "te_cb_cf_time"
+*gosub te_clock
+*goto te_end
+
+*comment ── PATH 2: TOSS A SCRAP OF FOOD (no roll, spends 1 bait unit, 10 min) ──
+*label te_cb_feed
+*if ((not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id)))
+  *gosub_scene equipment sell_gear te_cb_bait
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+You draw ${te_cb_bait_phrase} from your gear and pitch it well clear of camp into the ${te_dark}.
+
+*if (te_beast = "wolf")
+  *if (te_cb_wolves = 2)
+    The nearer wolf lunges onto the scrap first, snaps it up, and trots off with the second trailing close behind it. Neither turns back toward your camp.
+  *else
+    The wolf darts onto the scrap, clamps it in its jaws, and carries it off out of sight without looking back.
+*elseif (te_beast = "boar")
+  The boar grunts eagerly, turns aside from your camp to nose the scrap out of the grass, and shoves off into the brush chewing loudly.
+*elseif (te_beast = "dogs")
+  Both dogs rush the scrap together, snapping at each other over the bite before trotting off down the road to finish it.
+*else
+  The fox pounces on the scrap before it finishes rolling, lifts it cleanly in its jaws, and slips away into the ${te_dark}.
+
+[b][🍖 Spent: 1 ${te_cb_bait_name}][/b]
+*set minutes_to_pass 10
+*set time_advance_call_id "te_cb_feed_time"
+*gosub te_clock
+*goto te_end
+
+*comment ── PATH 3: SPEAK WITH ANIMALS (replay-locked active / free / slot / scroll, 15 min) ──
+*label te_cb_speak
+*if ((not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id)))
+  *gosub_scene dungeon dg_spell_source "speak_with_animals" "Speak with Animals" 0 "spell"
+  *set te_cb_cast_cost dg_ss_cost
+  *gosub_scene dungeon dg_spell_cast "speak_with_animals"
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if (te_cb_cast_cost = "active")
+  The spell is still on you, and the low sounds from the edge of camp sharpen into plain words.
+*elseif (te_cb_cast_cost = "scroll")
+  You draw the scroll clear and read its quick lines aloud before the parchment crumbles into ash.
+*elseif (te_cb_cast_cost = "slot")
+  You murmur the quick words of the spell and feel the magic open between you as ears swivel your way.
+*else
+  You let the old knack loose, and the animal's low huffing resolves into rough speech.
+
+*if (te_beast = "wolf")
+  "Nothing for you here," you say steadily. "Only iron, and I'm awake."
+
+  *if (te_cb_wolves = 2)
+    "Smelled cold meat," the nearer wolf answers in a thin rasp. "Two-legs with sharp light. Too much trouble." It dips its head once to its mate, and both grey shapes melt back into the ${te_dark}.
+  *else
+    "Hungry night," the wolf replies in a dry rasp, eyes narrowing at your stance. "Too wide awake. Better prey down the ridge." It turns slow and melts back into the ${te_dark}.
+*elseif (te_beast = "boar")
+  "Easy, tusker," you call out low. "This patch is taken for the night. Plenty of roots past the hedge."
+
+  "Loud two-legs," the boar grunts back, pawing the earth once more out of plain stubbornness. "Too loud anyway. Have your dirt." It swings its heavy shoulders around and crashes off into the brush.
+*elseif (te_beast = "dogs")
+  "Move along," you tell them firmly. "No scraps tonight, and no easy bite."
+
+  "Thin pickings," the nearer dog whines low, ears flattening as its partner backs a step. "Mean voice. Try the next ditch." Both turn and lope off down the road.
+*else
+  "Step back from the pack, little thief," you say dryly. "I've been watching you since the hedge."
+
+  The fox sits neatly on its haunches and tilts its head. "You weren't supposed to be awake," it answers, crisp and put out. "Not even a rind? Terrible host." It flicks its tail once and trots off into the ${te_dark}.
+*set minutes_to_pass 15
+*set time_advance_call_id "te_cb_speak_time"
+*gosub te_clock
+*goto te_end
+
+*comment ── PATH 4: DRIVE IT BACK (Intimidation/Survival/Animal Handling; roll BEFORE advance_time) ──
+*label te_cb_scare
+*set te_dc 10
+*if (te_beast = "dogs")
+  *set te_dc (11 + te_danger)
+  *if (te_dc > 13)
+    *set te_dc 13
+*elseif (te_beast = "wolf")
+  *set te_dc (12 + te_danger)
+  *if (te_dc > 14)
+    *set te_dc 14
+*elseif (te_beast = "boar")
+  *set te_dc (13 + te_danger)
+  *if (te_dc > 15)
+    *set te_dc 15
+*gosub te_cb_scare_light
+*if (not(te_cb_warn = "none"))
+  *set advantage true
+You rise straight up, widen your shoulders, and shout sharp and hard into the ${te_dark}.
+*if (te_flat > 0)
+  *if (te_fire)
+    You kick a charred branch out of the coals, sending a bright spray of embers spinning across the dirt.
+  *elseif (te_means = "own")
+    You swing your light in a wide, flashing arc across camp.
+  *else
+    Pale light gathers across your open palm as you thrust it forward.
+*set check_flat_bonus te_flat
+*gosub_scene dice_engine roll_skill_check te_dc "intimidation" "" "survival" "" "animal_handling" ""
+*set check_flat_bonus 0
+*set check_flat_bonus_label ""
+*if (roll_boon_used = "thaumaturgy")
+  Your voice booms unnaturally across the verge while the air snaps cold around you.
+*if (check_success)
+  *if (te_beast = "wolf")
+    *if (te_cb_wolves = 2)
+      The nearer wolf hesitates, breaks eye contact, and wheels back into the ${te_dark} with its mate close at its heels.
+    *else
+      The timber wolf holds your gaze a taut heartbeat, then drops its tail and slips back into the ${te_dark}.
+  *elseif (te_beast = "boar")
+    The boar swings its tusked head side to side, grunts once, and wheels off into the brush in a noisy rush.
+  *elseif (te_beast = "dogs")
+    The nearer dog flinches first, and a moment later both are loping away down the dark road.
+  *else
+    The fox pins its ears back, pivots cleanly, and streaks away into the ${te_dark}.
+  *if (te_cb_warn = "horse")
+
+    You step over to the picket line and lay a steady palm along ${horse_name}'s neck until ${horse_pos} breathing slows.
+  *set minutes_to_pass 15
+  *set time_advance_call_id "te_cb_scare_time"
+  *gosub te_clock
+  *goto te_end
+*else
+  *if (te_beast = "fox")
+    Your shout only makes the fox bolt sideways, straight past your reaching arm and right across the corner of your gear.
+    *goto te_cb_fox_fail
+  *if (te_beast = "wolf")
+    *if (te_cb_wolves = 2)
+      Neither wolf gives ground. The nearer one drops into a rush while the other circles fast for your flank.
+    *else
+      The wolf does not flinch. Its lip curls back, and it lunges straight into camp.
+  *elseif (te_beast = "boar")
+    The boar refuses to yield. It drops its tusked head low and charges straight across the verge.
+  *else
+    The noise only sets them off. The nearer dog snarls and springs forward while its partner cuts wide.
+  *if (te_cb_warn = "none")
+    *set combat_enemy_advantage true
+  *else
+    *set combat_enemy_advantage false
+  *page_break Defend your camp…
+  *goto te_cb_fight
+
+*comment ── PATH 5: STAY LOW AND WAIT IT OUT (wolf / boar / dogs; roll BEFORE advance_time) ──
+*label te_cb_wait
+*set te_dc 12
+*if (te_beast = "dogs")
+  *set te_dc 11
+*if (not(te_cb_warn = "none"))
+  *set advantage true
+*if ((te_beast = "dogs") or (te_cb_wolves = 2))
+  You draw your knees in, keep your breath slow and even, and stay utterly still while they test the edge of camp.
+*else
+  You draw your knees in, keep your breath slow and even, and stay utterly still while it tests the edge of camp.
+*gosub_scene dice_engine roll_skill_check te_dc "stealth" "" "animal_handling" "" "" ""
+*if (check_success)
+  *if (te_beast = "wolf")
+    *if (te_cb_wolves = 2)
+      The pair circles the far edge of camp, noses working the breeze, then loses interest and pads off into the ${te_dark}.
+    *else
+      The wolf tests the wind for a long minute, finds nothing easy to take, and pads quietly away into the ${te_dark}.
+  *elseif (te_beast = "boar")
+    The boar roots noisily along a clump of grass ten paces off, ignores your still shape, and wanders back into the brush.
+  *else
+    The two dogs sniff the cold road margin, find nothing left out, and trot on into the ${te_dark}.
+  *set minutes_to_pass 20
+  *set time_advance_call_id "te_cb_wait_time"
+  *gosub te_clock
+  *goto te_end
+*else
+  *if ((not(te_beast = "boar")) and (not(te_cb_bait = "none")))
+    *if ((not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id)))
+      *set te_cb_lost_bait true
+      *gosub_scene equipment sell_gear te_cb_bait
+      *set stat_bump_locked true
+      *set locked_stat_bump_page_id page_id
+    *if (te_beast = "dogs")
+      One dog creeps right up to your pack before you can shift, jaws snapping shut on ${te_cb_bait_phrase}. Before you get a knee under you, both dogs bolt down the verge with your food.
+    *elseif (te_cb_wolves = 2)
+      Your stillness only makes the pair bolder. The nearer wolf darts in, tears free ${te_cb_bait_phrase} from the corner of your pack, and both carry it off into the ${te_dark} before you can close the gap.
+    *else
+      Your stillness only makes it bolder. Quick jaws dart into the corner of your pack, tear free ${te_cb_bait_phrase}, and carry it off into the ${te_dark} before you can close the gap.
+
+    [b][🍖 Lost: 1 ${te_cb_bait_name}][/b]
+    *set minutes_to_pass 15
+    *set time_advance_call_id "te_cb_wait_loss_time"
+    *gosub te_clock
+    *goto te_end
+  *if (te_beast = "boar")
+    The boar catches your scent directly, snorts sharp and loud, and barrels straight into camp.
+  *elseif ((te_beast = "dogs") or (te_cb_wolves = 2))
+    Finding nothing left loose by your pack, they lock onto your breathing and close straight in.
+  *else
+    Finding nothing left loose by your pack, it locks onto your breathing and closes straight in.
+  *if (te_cb_warn = "none")
+    *set combat_enemy_advantage true
+  *else
+    *set combat_enemy_advantage false
+  *page_break Defend your camp…
+  *goto te_cb_fight
+
+*comment ── PATH 6A & 6B: FOX-ONLY BASELINE OPTIONS (roll BEFORE advance_time) ──
+*label te_cb_fox_pack
+*if (not(te_cb_warn = "none"))
+  *set advantage true
+You watch the fox's shoulders instead of its eyes, waiting for the exact beat before it darts in to whip your pack strap out of reach.
+*gosub_scene dice_engine roll_skill_check 11 "sleight_of_hand" "" "perception" "" "" ""
+*if (check_success)
+  You draw the pack smoothly across your knees right as it lunges. The fox skids to a halt over empty grass, gives you one sharp, resentful glance, and slips away into the ${te_dark}.
+  *set minutes_to_pass 10
+  *set time_advance_call_id "te_cb_fox_pack_time"
+  *gosub te_clock
+  *goto te_end
+*else
+  It moves a hair quicker than your hand, darting right under your reach into the open flap of your pack.
+  *goto te_cb_fox_fail
+
+*label te_cb_fox_stone
+You palm a heavy pebble beside your heel and whip it low across the grass to crack near its paws.
+*gosub_scene dice_engine roll_skill_check 10 "athletics" "" "acrobatics" "" "" ""
+*if (check_success)
+  The stone smacks smartly into the dirt inches from its forepaws. The fox leaps sideways and streaks back into the ${te_dark} at a dead run.
+  *set minutes_to_pass 5
+  *set time_advance_call_id "te_cb_fox_stone_time"
+  *gosub te_clock
+  *goto te_end
+*else
+  The pebble skips wide behind it and startles the fox straight forward across your gear.
+  *goto te_cb_fox_fail
+
+*label te_cb_fox_fail
+*if ((not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id)))
+  *if (not(te_cb_bait = "none"))
+    *set te_cb_lost_bait true
+    *gosub_scene equipment sell_gear te_cb_bait
+  *else
+    *set te_cb_lost_bait false
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+
+*if (te_cb_lost_bait)
+  Before you can grab it by the scruff, the fox clamps down on ${te_cb_bait_phrase} and bolts out of camp with your food swinging from its jaws.
+
+  [b][🍖 Lost: 1 ${te_cb_bait_name}][/b]
+  *set minutes_to_pass 15
+*else
+  Finding nothing loose to eat, it snags a pouch tie with its teeth, drags half your small kit across the dirt, and streaks away into the ${te_dark}. It takes a sour twenty-five minutes by feel to gather and re-pack your gear before you can lie down.
+  *set minutes_to_pass 25
+*set time_advance_call_id "te_cb_fox_fail_time"
+*gosub te_clock
+*goto te_end
+
+*comment ── PATH 7: DIRECT COMBAT & RESOLUTION (wolf / boar / dogs) ──
+*label te_cb_fight_direct
+You climb smoothly to your feet, @{(weapon = "bare hands") fists raised|with your ${weapon} ready}, and square off at the edge of camp.
+*set combat_enemy_advantage false
+*goto te_cb_fight
+
+*label te_cb_fight
+*set scenery_combat_place "prologue_camp_night"
+*set combat_is_nonlethal false
+*set combat_player_can_die false
+*set combat_open_sky true
+*comment MORALE OFF to match te_night_beasts so victory/skinning text always matches the defeated beast.
+*set combat_no_morale true
+*if (te_kind = "road")
+  *set combat_terrain_layout "random_light"
+*else
+  *set combat_terrain_layout "random_standard"
+*set combat_lib_2 ""
+*set combat_lib_3 ""
+*if (te_beast = "wolf")
+  *if (te_cb_wolves = 2)
+    *set combat_lib_1 "beast"
+    *set combat_enemy_name_override "Wolf"
+    *set combat_enemy_epithet_override "the nearer wolf"
+    *set combat_enemy_hp_override 7
+    *set combat_enemy_ac_override 12
+    *set combat_enemy_atk_override 3
+    *set combat_lib_2 "beast"
+    *set combat_enemy2_name_override "Wolf"
+    *set combat_enemy2_epithet_override "the other wolf"
+    *set combat_enemy2_hp_override 7
+    *set combat_enemy2_ac_override 12
+    *set combat_enemy2_atk_override 3
+    *set combat_enemy2_range 2
+  *else
+    *set combat_lib_1 "beast"
+    *set combat_enemy_name_override "Timber Wolf"
+    *set combat_enemy_epithet_override "the timber wolf"
+    *set combat_enemy_hp_override 10
+    *set combat_enemy_ac_override 12
+    *set combat_enemy_atk_override 3
+*elseif (te_beast = "boar")
+  *set combat_lib_1 "beast"
+  *set combat_enemy_name_override "Wild Boar"
+  *set combat_enemy_epithet_override "the wild boar"
+  *set combat_enemy_hp_override 11
+  *set combat_enemy_ac_override 11
+  *set combat_enemy_atk_override 4
+*else
+  *set combat_lib_1 "beast"
+  *set combat_enemy_name_override "Dog"
+  *set combat_enemy_epithet_override "the nearer dog"
+  *set combat_enemy_hp_override 5
+  *set combat_enemy_ac_override 11
+  *set combat_enemy_atk_override 2
+  *set combat_lib_2 "beast"
+  *set combat_enemy2_name_override "Dog"
+  *set combat_enemy2_epithet_override "the other dog"
+  *set combat_enemy2_hp_override 5
+  *set combat_enemy2_ac_override 11
+  *set combat_enemy2_atk_override 2
+  *set combat_enemy2_range 2
+*gosub_scene combat fight_library
+*set scenery_combat_place ""
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *gosub te_death_place
+  *if (te_beast = "wolf")
+    *set death_enemy_epithet "the wolves at camp"
+  *elseif (te_beast = "boar")
+    *set death_enemy_epithet "the boar at camp"
+  *else
+    *set death_enemy_epithet "the dogs at camp"
+  *goto_scene death death_screen
+*if (combat_outcome = "victory")
+  *goto te_cb_fight_won
+*if (combat_outcome = "rescued")
+  *goto te_cb_fight_rescued
+*goto te_cb_fight_fled
+
+*label te_cb_fight_won
+*set minutes_to_pass 15
+*set time_advance_call_id "te_cb_fight_win_time"
+*gosub te_clock
+*if (te_beast = "dogs")
+  The last dog goes still on the grass, and the road falls quiet again. Nothing on them is worth taking, so you drag them off the verge and return to your bedroll.
+  *goto te_end
+*if (te_beast = "boar")
+  The wild boar collapses heavily beside camp and does not rise. Between the thick hide, meat, and curved tusks, it is worth a quick quarter hour's work if you have the stomach for dressing game in the dark.
+*else
+  *if (te_cb_wolves = 2)
+    The second wolf drops beside the first, and the night settles quiet around your camp. Both winter coats are whole enough to fetch coin from a trapper or hide yard if you take the time to skin them.
+  *else
+    The timber wolf drops motionless at the edge of camp, and the night goes still. Its thick grey pelt is whole enough to fetch coin from a trapper or hide yard if you take a quarter hour to skin it.
+*choice
+  *if (te_beast = "boar")
+    # Dress the carcass before turning in. [~15 min]@{show_stat_hints  [Survival DC 11]|}
+      *goto te_cb_skin
+  *if (te_beast = "wolf")
+    # Skin @{(te_cb_wolves = 2) the wolves|the wolf} before turning in. [~15 min]@{show_stat_hints  [Survival DC 11]|}
+      *goto te_cb_skin
+  # Drag @{(te_cb_wolves = 2) them|it} clear of camp and turn in.
+    You haul the dead weight well downwind of camp so nothing else smells it before morning, wipe your hands on the grass, and return to your gear.
+    *goto te_end
+
+*label te_cb_skin
+*gosub_scene dice_engine roll_skill_check 11 "survival" "" "" "" "" ""
+*set minutes_to_pass 15
+*set time_advance_call_id "te_cb_skin_time"
+*gosub te_clock
+*if (check_success)
+  *if ((not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id)))
+    *if (te_beast = "boar")
+      *gosub_scene equipment grant_gear "boar_meat" 1
+      *gosub_scene equipment grant_gear "animal_fat" 1
+      *set raw_hide (raw_hide + 1)
+      *set boar_tusk (boar_tusk + 1)
+    *else
+      *set raw_hide (raw_hide + te_cb_wolves)
+    *set stat_bump_locked true
+    *set locked_stat_bump_page_id page_id
+  *if (te_beast = "boar")
+    Working quick and clean before the carcass stiffens, you take a sound cut of meat, a parcel of fat, the tough hide, and a curved tusk, then drag the rest downwind of camp.
+
+    [b][🥩 Gained: 1 Pork Meat, 1 Animal Fat, 1 Raw Hide, 1 Boar Tusk][/b]
+  *else
+    *if (te_cb_wolves = 2)
+      Working methodically in the poor light, you strip both pelts clean, roll them tight for your pack, and haul the remains downwind of camp.
+
+      [b][🐾 Gained: 2 Raw Hides][/b]
+    *else
+      Working cleanly in the poor light, you take the grey pelt off whole, roll it tight for your pack, and haul the remains downwind of camp.
+
+      [b][🐾 Gained: 1 Raw Hide][/b]
+*else
+  *if (te_beast = "boar")
+    Your hands slip on the tough bristle in the poor light, nicking the gut and spoiling the meat. You wipe your hands on the grass and haul the ruined carcass downwind of camp.
+  *elseif (te_cb_wolves = 2)
+    You rush the work in the poor light and tear both pelts down the flank past saving. You wipe your hands and haul the remains downwind of camp.
+  *else
+    You rush the work in the poor light and tear the pelt down the flank past saving. You wipe your hands and haul the carcass downwind of camp.
+*goto te_end
+
+*label te_cb_fight_rescued
+*if ((not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id)))
+  *if (not(te_cb_bait = "none"))
+    *set te_cb_lost_bait true
+    *gosub_scene equipment sell_gear te_cb_bait
+  *else
+    *set te_cb_lost_bait false
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+You come to on the cold dirt, aching from head to heel. Whatever came out of the dark has already wandered off, leaving you battered and shivering.
+*if (te_cb_lost_bait)
+
+  Your pack lies open beside your knees, and ${te_cb_bait_phrase} is gone.
+
+  [b][🍖 Lost: 1 ${te_cb_bait_name}][/b]
+*set minutes_to_pass 45
+*set time_advance_call_id "te_cb_rescued_time"
+*gosub te_clock
+*goto te_end
+
+*label te_cb_fight_fled
+*if (has_horse)
+  You yank ${horse_name}'s slip-knot free, haul yourself into the saddle with your pack, and ride hard into the dark until nothing follows behind you. You do not go back to the cold camp tonight.
+*else
+  You snatch up your pack and break away from camp into the dark, your ${feet_prose} pounding the verge until your lungs burn and nothing follows behind you. You do not go back to the cold camp tonight.
+*set minutes_to_pass 30
+*set time_advance_call_id "te_cb_fled_time"
+*gosub te_clock
+*page_break Back on the road…
+*goto_scene overworld/overworld ow_event_done
+
+*comment ── HELPERS FOR te_camp_beasts ──
+*label te_cb_pick_beast
+*set name_seed ow_event_seed
+*set name_salt 36
+*set name_n 3
+*gosub_scene names name_roll
+*script var o = window.Overworld, n = o.nodes[stats.ow_pos], d = o.dangerOf(stats.ow_pos), r = Number(stats.name_rolled) || 0, f = String(stats.te_cb_force_beast || ""); stats.te_danger = d; stats.te_kind = n.kind; if (f) { stats.te_beast = f; } else if (n.kind === "road") { stats.te_beast = (r === 0) ? "fox" : ((r === 1) ? "dogs" : (d >= 1 ? "wolf" : "fox")); } else { stats.te_beast = (r === 0) ? "wolf" : ((r === 1) ? "boar" : "fox"); } stats.te_cb_wolves = (stats.te_beast === "wolf" && d >= 3) ? 2 : 1;
+*return
+
+*label te_cb_pick_bait
+*set te_cb_bait "none"
+*set te_cb_bait_name ""
+*set te_cb_bait_phrase ""
+*if (has_boar_meat)
+  *set te_cb_bait "boar_meat"
+  *set te_cb_bait_name "Pork Meat"
+  *set te_cb_bait_phrase "a cut of pork"
+*elseif (has_venison)
+  *set te_cb_bait "venison"
+  *set te_cb_bait_name "Venison"
+  *set te_cb_bait_phrase "a strip of venison"
+*elseif (has_beef)
+  *set te_cb_bait "beef"
+  *set te_cb_bait_name "Beef"
+  *set te_cb_bait_phrase "a cut of beef"
+*elseif (has_fish)
+  *set te_cb_bait "fish"
+  *set te_cb_bait_name "Fish"
+  *set te_cb_bait_phrase "a salted fish"
+*elseif (has_dressed_chicken)
+  *set te_cb_bait "dressed_chicken"
+  *set te_cb_bait_name "Chicken Meat"
+  *set te_cb_bait_phrase "a piece of chicken"
+*elseif (has_trail_rations)
+  *set te_cb_bait "trail_rations"
+  *set te_cb_bait_name "Trail Rations"
+  *set te_cb_bait_phrase "a parcel of trail rations"
+*return
+
+*label te_cb_pick_warn
+*set te_cb_warn "none"
+*if (has_horse)
+  *set te_cb_warn "horse"
+*elseif ((known_alarm) and (character_class = "wizard"))
+  *set te_cb_warn "alarm"
+*return
+
+*label te_cb_scare_light
+*set te_flat 0
+*set check_flat_bonus_label ""
+*if (te_fire)
+  *set te_flat 2
+  *set check_flat_bonus_label " | campfire"
+*elseif (te_means = "own")
+  *set te_flat 2
+  *set check_flat_bonus_label " | light in hand"
+*elseif (te_means = "glow")
+  *set te_flat 1
+  *set check_flat_bonus_label " | light"
 *return

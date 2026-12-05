@@ -1,0 +1,62 @@
+{
+  "scene": "overworld/overworld",
+  "label": "ow_camp_pre",
+  "followScenes": true,
+  "refresh": true,
+  "seed": 4209,
+  "stats": {
+    "race": "human",
+    "feet_prose": "marching boots",
+    "ow_on": true,
+    "ow_pos": "r3",
+    "ow_can_camp": true,
+    "ow_camp_mode": "8h",
+    "ow_event_force": "camp_beasts",
+    "te_cb_force_beast": "wolf",
+    "character_class": "rogue",
+    "dexterity": 16,
+    "hp_current": 12,
+    "hp_max": 12,
+    "campaign_day": 5,
+    "clock_hour": 21,
+    "clock_minute": 0,
+    "time_period": "Night",
+    "calendar_month": "Leo",
+    "calendar_month_num": 5,
+    "weather": "Clear",
+    "weather_day": "Clear",
+    "weather_day_wet": false,
+    "weather_tomorrow": "Clear",
+    "forecast_missed": false,
+    "has_tinderbox": true,
+    "has_horse": false,
+    "minutes_since_rest": 900,
+    "minutes_since_meal": 120
+  },
+  "watch": [
+    "campaign_day", "clock_hour", "clock_minute",
+    "minutes_since_rest", "ow_on", "ow_pos", "ow_event_id", "te_cb_force_beast"
+  ],
+  "steps": [
+    { "pick": "face it. [Combat]" },
+    { "pick": "Break off and run" }
+  ],
+  "expect": {
+    "vars": {
+      "campaign_day": 5,
+      "clock_hour": 21,
+      "clock_minute": 30,
+      "ow_on": true,
+      "ow_pos": "r3",
+      "ow_event_id": "none",
+      "te_cb_force_beast": ""
+    },
+    "text": [
+      "You do not go back to the cold camp tonight.",
+      "Longshade Edge"
+    ],
+    "noText": [
+      "You slept 8 hours on the road. Fatigue cleared."
+    ]
+  }
+}

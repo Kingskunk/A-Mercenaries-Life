@@ -998,6 +998,8 @@ ${ow_here_text}
   *set locked_ow_campev_page_id page_id
 *if (ow_event_id = "share_fire")
   *goto_scene overworld/travel_events te_share_fire
+*if (ow_event_id = "camp_beasts")
+  *goto_scene overworld/travel_events te_camp_beasts
 *if (ow_event_id = "prisoner_ropes")
   *set te_company "none"
   *goto_scene forts/bounty_hunt bh_night_ropes
@@ -1013,6 +1015,7 @@ ${ow_here_text}
 
 *label ow_camp
 *set ow_event_id "none"
+*set te_cb_force_beast ""
 *if (not(ow_camp_locked)) or (not(locked_ow_camp_page_id = page_id))
   *set ow_camp_ok ow_can_camp
   *gosub_scene calendar food_note_clear
@@ -1128,4 +1131,5 @@ You make camp for the night.
 
 *label ow_event_done
 *set ow_event_id "none"
+*set te_cb_force_beast ""
 *goto ow_here

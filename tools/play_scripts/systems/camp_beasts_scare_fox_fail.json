@@ -1,0 +1,64 @@
+{
+  "scene": "overworld/overworld",
+  "label": "ow_camp_pre",
+  "followScenes": true,
+  "refresh": true,
+  "refreshText": true,
+  "rand": "low",
+  "stats": {
+    "race": "human",
+    "ow_on": true,
+    "ow_pos": "r1",
+    "ow_can_camp": true,
+    "ow_camp_mode": "8h",
+    "ow_event_force": "camp_beasts",
+    "te_cb_force_beast": "fox",
+    "campaign_day": 5,
+    "clock_hour": 1,
+    "clock_minute": 0,
+    "time_period": "Pre-Dawn",
+    "calendar_month": "Leo",
+    "calendar_month_num": 5,
+    "weather": "Clear",
+    "weather_day": "Clear",
+    "weather_day_wet": false,
+    "weather_tomorrow": "Clear",
+    "forecast_missed": false,
+    "has_tinderbox": false,
+    "has_horse": false,
+    "has_hooded_lantern": false,
+    "has_trail_rations": true,
+    "spare_trail_rations": 1,
+    "charisma": 10,
+    "wisdom": 10,
+    "minutes_since_rest": 900,
+    "minutes_since_meal": 120,
+    "hp_current": 12,
+    "hp_max": 12
+  },
+  "watch": [
+    "campaign_day", "clock_hour", "clock_minute",
+    "has_trail_rations", "spare_trail_rations", "te_cb_lost_bait",
+    "ow_on", "ow_pos", "ow_event_id"
+  ],
+  "steps": [
+    { "pick": "Drive it back from camp" }
+  ],
+  "expect": {
+    "vars": {
+      "campaign_day": 5,
+      "clock_hour": 9,
+      "clock_minute": 15,
+      "has_trail_rations": true,
+      "spare_trail_rations": 0,
+      "te_cb_lost_bait": true,
+      "ow_on": true,
+      "ow_pos": "r1",
+      "ow_event_id": "none"
+    },
+    "text": [
+      "Lost: 1 Trail Rations",
+      "The River Road"
+    ]
+  }
+}
