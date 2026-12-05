@@ -467,7 +467,7 @@
     rg: {
       name: "South Westwood", kind: "forest", x: -6.43, y: -5.57,
       territory: "gault",
-      danger: 0,
+      danger: 1,
       climate: -1,
       water: "a stream",
       walk: "The track is two ruts and a strip of grass, hardly more than a farm lane, and it narrows to a footpath where the trees close in.",
@@ -482,7 +482,7 @@
     ww: {
       name: "Westwood", kind: "forest", x: -6.95, y: -6.45,
       territory: "gault",
-      danger: 1,
+      danger: 0,
       climate: -1,
       water: "a stream",
       walk: "The forest paths leave the farm fields as a footpath between hedgerow oaks, then wind among old trunks where the last of the farm tracks give out.",
@@ -526,7 +526,7 @@
     nw: {
       name: "The Northwest Road", kind: "road", x: -7.08, y: -7.2,
       territory: "gault",
-      danger: 2,
+      danger: 1,
       climate: -1,
       walk: "The road leaves Langston's fields and runs north-west over rough grassland, a narrow carters' way kept up by House Gault's levy.",
       camp: "A flat shoulder of grass beside a field wall gives room for a small camp, with the road empty in both directions.",
@@ -577,7 +577,7 @@
     rn1: {
       name: "The Downs Road", kind: "road", x: -8.3, y: -9.4,
       territory: "gault",
-      danger: 2,
+      danger: 1,
       climate: -1,
       walk: "The road climbs out of Broadmead's meadow onto the long bare down behind it, a rough carters' way worn into the turf.",
       info: "A road junction on the open down above Broadmead, where the way forks toward Carrowmark and the western crossing.",
@@ -586,7 +586,7 @@
     rn2: {
       name: "Oxworth", kind: "village", x: -9.6, y: -9.5,
       territory: "gault",
-      danger: 2,
+      danger: 1,
       climate: -1,
       walk: "The road widens onto the open down toward a droving village, cattle pens and worn ground on every side of the lane.",
       info: "A small droving village on the open down, cattle pens worn into the turf along its approach.",
@@ -595,7 +595,7 @@
     rn3: {
       name: "The West Downs Road", kind: "road", x: -9.3, y: -7.9,
       territory: "gault",
-      danger: 2,
+      danger: 1,
       climate: -1,
       walk: "The road drops off the down here, with a rougher branch climbing away west toward Dennholt and a third way running south toward Fallowmere's fields.",
       info: "A three-way junction on the western down, where the road to Dennholt meets the ways down to Broadmead and Fallowmere.",
@@ -604,7 +604,7 @@
     fn: {
       name: "Carrowmark", kind: "fort", x: -7.6, y: -10.5,
       territory: "gault",
-      danger: 1,
+      danger: 0,
       climate: -1,
       walk: "The road leaves the open down here and climbs in earnest, grass giving way to scree and bare rock on the final approach to a grey castle built across the way.",
       info: "A grey stone castle where the downs give out to the Crags, its walls built squarely across the one way through the mountains here.",
@@ -615,7 +615,7 @@
     fw: {
       name: "Dennholt", kind: "fort", x: -10.6, y: -8,
       territory: "gault",
-      danger: 1,
+      danger: 0,
       climate: -1,
       walk: "The branch road climbs west off the down to a smaller castle set where the grass thins into bare hillside, a scatter of low cottages below its walls and a pale scar of cut stone further up the slope.",
       info: "A grey stone castle at the down's western edge, with a quarry cut into the hillside above it and a small village of quarrymen and guards below the walls.",
@@ -651,7 +651,7 @@
     ht: {
       name: "Hartwell", kind: "town", x: -9.225703076923077, y: -10.32871076923077,
       territory: "gault",
-      danger: 1,
+      danger: 0,
       climate: -1,
       walk: "The road climbs gently between fields toward a broad cart gate in a limestone wall, with the earthy smell of crushed olives coming from the arches just inside.",
       info: "A busy market town among well-kept fields, its approach thick with carts and wagons, with an olive press running near the gate.",
@@ -689,7 +689,7 @@
     es: {
       name: "Esthorpe", kind: "village", x: -10.732386923076923, y: -9.224527692307692,
       territory: "gault",
-      danger: 2,
+      danger: 1,
       climate: -1,
       walk: "The road crosses open grassland between hedged paddocks and fenced hen-runs, with low roofs ahead and the southern hills a grey line in the distance.",
       info: "A small farming hamlet on open grassland, the hills rising a few miles to the south.",
@@ -738,7 +738,7 @@
   rn5: {
     name: "Verdant Way", kind: "road", x: -9.476923076923077, y: -12.176923076923076,
     territory: "gault",
-    danger: 2,
+    danger: 1,
     climate: -1,
     walk: "The track runs on across open grass grown thick and green along its verges, with ways peeling off toward Reedmere, Fold Crossing, Millstow and Palmcote.",
     info: "A crossroads on open grassland, named for its green, overgrown verges, where paths split toward Reedmere, Fold Crossing, Millstow and Palmcote.",
@@ -747,7 +747,7 @@
   rn7: {
     name: "Mossy Road", kind: "road", x: -11.284615384615385, y: -9.946153846153846,
     territory: "gault",
-    danger: 2,
+    danger: 1,
     climate: -1,
     walk: "The track runs damp and shaded here, moss thickening the stones along its edge, forking toward Harwick, Oatcroft, and the road east to Maple Turn.",
     water: "the lake", // close enough to Dunmow's shore to reach it (the user's geography, 2026-11-14)
@@ -757,7 +757,7 @@
   rn8: {
     name: "Maple Turn", kind: "road", x: -10.23442076923077, y: -10.001266153846155,
     territory: "gault",
-    danger: 2,
+    danger: 1,
     climate: -1,
     walk: "The road bends here beneath a stand of maples, with ways running on toward Oxworth, Esthorpe, Millstow, and west along Mossy Road.",
     water: "the lake", // close enough to Dunmow's shore to reach it (the user's geography, 2026-11-14)
