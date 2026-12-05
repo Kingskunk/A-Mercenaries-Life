@@ -195,14 +195,16 @@ He steps back into the shadow of the arch, resting his polearm neatly against th
 
       "Noted, ${name}," Shaw says, tapping his charcoal pencil once against the edge of his board. "Always easier dealing with travelers who don't hide their names on the Viscountess's doorstep."
       *goto ht_kp_captain_menu
-  # Ask how a traveler secures an audience with Viscountess Falwick.
-    *set minutes_to_pass 5
-    *set time_advance_call_id "ht_kp_audience"
-    *gosub_scene hartwell/hartwell/hartwell ht_walk_time
-    "How does someone get an audience inside?" you inquire.
+  *if (not(ht_kp_asked_audience))
+    # Ask how a traveler secures an audience with Viscountess Falwick.
+      *set ht_kp_asked_audience true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "ht_kp_audience"
+      *gosub_scene hartwell/hartwell/hartwell ht_walk_time
+      "How does someone get an audience inside?" you inquire.
 
-    Shaw's mouth twitches in a dry half-smile. "With a wax seal from Countess Avelina, a noble house crest, or a written summons signed by the Viscountess herself. Everything else, from trade charters to village claims and contract work, goes through Steward Harland Kemp at Hartwell Hall down the street. If Kemp judges a matter worth her Ladyship's hour, he sends it up the hill."
-    *goto ht_kp_captain_menu
+      Shaw's mouth twitches in a dry half-smile. "With a wax seal from Countess Avelina, a noble house crest, or a written summons signed by the Viscountess herself. Everything else, from trade charters to village claims and contract work, goes through Steward Harland Kemp at Hartwell Hall down the street. If Kemp judges a matter worth her Ladyship's hour, he sends it up the hill."
+      *goto ht_kp_captain_menu
   *if (not(ht_kp_asked_garrison))
     # Ask about the keep's garrison and patrol duties.
       *set ht_kp_asked_garrison true

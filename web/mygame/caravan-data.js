@@ -11,12 +11,13 @@
 
   // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   // THE CARAVAN ESCORT'S ROAD (radiant/hall_escort.txt). Pure functions of the route, the tile data, the clock and a seed, so a refresh replays them to the same answer and nothing here is random.
-  // A caravan walks at CONVOY_PACE minutes a mile, rolls out at 09:00 and camps when the next leg would end after 20:00. A job is at most CONVOY_MAX_LEGS legs (about four days).
+  // A caravan walks at CONVOY_PACE minutes a mile, rolls out at 09:00 and camps when the next leg would end after 18:00. A job is at most CONVOY_MAX_LEGS legs (about four days).
   // A STRETCH is the walk from where the line stands to its next stop: a halt event, a camp or the end of the road. The quiet legs in between are folded into the one stretch.
   // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   var CONVOY_PACE = 30;
   var CONVOY_MAX_LEGS = 7;
-  var CAMP_BY = 1200;        // minutes past midnight (20:00): a leg that would end after this means the line camps first
+  var CAMP_BY = 1080;        // minutes past midnight (18:00): a leg that would end after this means the line camps first. Was 20:00 until 2026-12-05, when the shorter
+                             // Valen Reach roads let Timbermouth to Alderford (22 miles) run as one 11-hour ox day; a line now pulls off to camp before dusk
   var HALT_MINUTES = 30;     // what a halt event costs the clock
   var HALT_CHANCE = [25, 50, 75, 100];   // percent, by tile danger 0 to 3, that a halt on an eligible tile meets an event
   // Halt events. code is the label number in hall_escort.txt (1 mud_wheel, 2 balky_ox, 5 fallen_tree, 6 bandits, 7 stranded_traveller, 8 cracked_axle, 9 warden_check); kinds are the tile kinds it can happen on; weight is by tile danger 0 to 3 (0 = cannot happen).

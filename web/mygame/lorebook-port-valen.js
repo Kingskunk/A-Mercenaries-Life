@@ -1594,7 +1594,7 @@
           "A merchant in timber and stone with a house in the Patrician Quarter and enough money that the watch asks his opinion before it asks for its own. Captain Trent named him as the killer."
         ];
         if (truthy(s.slasher_alibi_known) || truthy(s.slasher_alibi_proof)) {
-          out.push("He was at Alderford on timber business through the last three killings and came back to the city only afterward. Receipts from the Factor's Hall there put him thirty miles from the lanes.");
+          out.push("He was at Alderford on timber business through the last three killings and came back to the city only afterward. Receipts from the Factor's Hall there put him twenty-four miles from the lanes.");
         }
         if (truthy(s.slasher_ulrich_met)) {
           out.push("A lean, elegant human patrician in his early sixties with pale, aristocratic skin, hollow cheekbones, and a sharp, aristocratic nose. He has fine silver hair combed straight back from a high brow, a neatly trimmed silver spade beard, and acute dark brown eyes that weigh everything without hurry. He dresses in a rich, wine-colored velvet robe lined with dark sable fur over ivory linen, wearing a heavy gold signet ring bearing his house's stone tower crest. He says Trent has sent men into his house for a month, and that two of his own letters to the militia command were answered by Trent. He says he will not send for the Port Watch over a housebreaker, if the housebreaker carries his proof to Trent.");

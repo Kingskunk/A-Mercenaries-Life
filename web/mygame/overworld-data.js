@@ -4,10 +4,10 @@
  * The map panel (overworldmap.js) draws from this file, and the scene scenes/overworld/overworld.txt reads it through *script (the same way names.txt reads the name
  * generator), so the map and the trip can never disagree about a distance. Nothing here is random.
  *
- *   Overworld.route("tm", "pv")   ->  { ok: true, path: ["tm","r3","r2","r1","pv"], legs: [{ from:"tm", to:"r3", miles:10, minutes:240 }, ...], miles: 40, minutes: 960 }
- *   Overworld.label("pv", "tm")   ->  "40 miles, about 16 hours of walking"
- *   Overworld.duration(960)       ->  "about 16 hours"
- *   Overworld.span(960)           ->  "about 16 hours of walking"   (only the hours the clock will actually run: a "days of travel" figure was tried and removed 2026-10-07 because it was false, since nothing forces a camp)
+ *   Overworld.route("tm", "pv")   ->  { ok: true, path: ["tm","r3","r2","r1","pv"], legs: [{ from:"tm", to:"r3", miles:8, minutes:192 }, ...], miles: 32, minutes: 768 }
+ *   Overworld.label("pv", "tm")   ->  "32 miles, about 13 hours of walking"
+ *   Overworld.duration(768)       ->  "about 13 hours"
+ *   Overworld.span(768)           ->  "about 13 hours of walking"   (only the hours the clock will actually run: a "days of travel" figure was tried and removed 2026-10-07 because it was false, since nothing forces a camp)
  *
  * TERRAIN (2026-10-11, the user's call): a way between two tiles has a terrain, the optional fourth value of its EDGES entry ("road" if left out). A road costs a mile at the usual pace; "overland" (pathless forest
  * and other difficult ground, no road or track) takes TWICE as long a mile, the tabletop rule for difficult terrain; "blocked" cannot be crossed at all, and the route finder never uses it. The route finder picks the
@@ -45,7 +45,9 @@
 
   // 24 minutes a mile (2.5 mph, short breaks included): a day's march is 20 miles in 8 hours of walking, the 8-hour travel day of the tabletop rules and about what a loaded walker manages on a
   // road. Set at the user's call (2026-10-07), who preferred the realistic pace to a padded one. A camp on the road (overworld.txt ow_camp) is where the rest of the day goes; walking the whole
-  // 40 miles to Timbermouth without a camp is 16 hours on your feet, and the tiles are 10 miles (4 hours) apart so a camp falls after a sensible day's walk (two tiles, 20 miles).
+  // 32 miles to Timbermouth without a camp is about 13 hours on your feet. DISTANCES (2026-12-05, the user's call, balancing realism and play): village to village or to its town 5-8 miles,
+  // town to town 12-25, a city to its nearest towns 20-25 (a day's walk), road tiles every 6-8 miles, forts and wild areas up to 10-15 out. The Valen Reach's 10-mile road legs
+  // were cut to 8 that day to match the Western Vale, which already ran at about 6 miles to a map unit.
   var MINUTES_PER_MILE = 24;
   var DUSK_MINUTES_PER_MILE = 30;
   var DARK_MINUTES_PER_MILE = 48;
@@ -205,7 +207,7 @@
       departVia: { cf: "The line pulls out from the carters' lot by the lower wharf lane, the oxen leaning into their yokes and the wagons groaning behind them, and climbs the steep street past the Factor's Hall to the palisade gate. The Crossfield Road runs away west over the open upland, and the roar of the weir falls behind the tail wagon." },
       arriveVia: { cf: "The caravan comes in off the upland road to the palisade gate and rolls down the steep street into Alderford, with the weir loud below and the mill smoke drifting across the road, and the wagons turn in at the carters' lot beside the Lower Wharf Market." },
       walkVia: { cf: "The upland road dips toward the Grey, and the sound of the weir comes up to meet it. The palisade of Alderford shows ahead above the slope, with the mill smoke leaning over it." },
-      info: "A river town at the old imperial limestone weir, thirty miles up the Grey from Port Valen. The High Grey Road reaches it from the south over the high ground.",
+      info: "A river town at the old imperial limestone weir, twenty-four miles from Port Valen by road and farther by the winding Grey. The High Grey Road reaches it from the south over the high ground.",
       here: "Alderford rises up the eastern bank of the Grey. Timber wharves line the lower basin below the old limestone weir, and mill roofs stand above the rush of water.",
       hereNight: "Alderford's wharf lamps shine below the dark line of the weir, while the town's smoke and rooflines fade into the cold above the river.",
       hereStorm: "Spray rises from the weir and the road has turned slick with rain. Alderford's wharves and mill roofs show only in brief, pale intervals through the weather."
@@ -217,7 +219,7 @@
       climate: -1,
       walk: "The Crossfield Road runs over open upland between hedged fields and low stony rises. Its packed surface is deeply rutted by timber wagons going east and grain carts going west, with no settlement close enough to shelter either line.",
       camp: "A broad verge beside an old stone field wall gives a wagon line room to pull off the road. There is no wood nearby, but a shallow ditch holds enough rainwater for animals after wet weather.",
-      info: "The cross-country road between Alderford and Timbermouth. It runs ten miles east to the weir town and eight miles north-west to Barleycross, carrying seasoned ash, charcoal and wagon parts toward Alderford, and salt, ironwork, cured fish and cloth back toward the forest country. A rougher road runs seven miles south-west to the Ashrun Cutoff and on to Ashrun Mouth.",
+      info: "The cross-country road between Alderford and Timbermouth. It runs eight miles east to the weir town and eight miles north-west to Barleycross, carrying seasoned ash, charcoal and wagon parts toward Alderford, and salt, ironwork, cured fish and cloth back toward the forest country. A rougher road runs seven miles south-west to the Ashrun Cutoff and on to Ashrun Mouth.",
       here: "The road crosses open upland between low field walls and patches of rough pasture. Wheel ruts run hard and deep through the pale soil, with Alderford's hills behind one way and the farm country rising toward the other.",
       hereNight: "The Crossfield Road is a pair of dark ruts between low walls and empty fields. Far off, a window or a cart lantern shows briefly and is gone behind a fold of ground.",
       hereStorm: "Rain sweeps unchecked across the upland and fills the road ruts to their rims. The field walls offer little shelter, and the track is only a darker line through the weather."
@@ -380,7 +382,7 @@
       walk: "The road leaves the farm country and climbs between stony slopes, where the trees give way to scree and the wind has an edge, toward a dark wall of stone across the way.",
       depart: "The gate opens once the last wagon has been counted, and the road drops from the pass between the scree slopes toward the farm country and the Crossfield Road.",
       arrive: "The road climbs the last switchbacks to the gap, and Stonewatch stands across it: a grey stone fort built across the width of the road, its gate open and its walls running up the slopes on either side.",
-      info: "A Gilded Scales fort built across the one gap in the Coldspine that wagons can use, ten miles north of the Crossfield Road. Everything that travels between the Highlands and the lowlands passes under its walls, and Scales militia check cargo, toll papers and travellers before they let it through.",
+      info: "A Gilded Scales fort built across the one gap in the Coldspine that wagons can use, eight miles north of the Crossfield Road. Everything that travels between the Highlands and the lowlands passes under its walls, and Scales militia check cargo, toll papers and travellers before they let it through.",
       here: "A grey stone fort stands across the gap, its walls running up the scree slopes on either side until the mountain itself closes them in. The road passes through a single gate with a barrier across it, and the Scales' black-and-gold banner hangs over the wall above.",
       hereNight: "Torches burn along the wall walks and over the gate, and the pass beyond is a black wedge between the slopes. The wind comes down off the high ground with the cold of snow in it.",
       hereStorm: "Rain or sleet drives down the pass and rattles on the fort's walls. The gate is shut, the barrier is down, and the torches over it gutter in the wind."
@@ -861,15 +863,15 @@
 
   // Each way between two tiles, in miles. Every way works both directions.
   var EDGES = [
-    ["pv", "r1", 10],
-    ["r1", "r2", 10],
-    ["pv", "ar1", 10],
-    ["ar1", "ar2", 10],
-    ["ar2", "af", 10],
+    ["pv", "r1", 8],
+    ["r1", "r2", 8],
+    ["pv", "ar1", 8],
+    ["ar1", "ar2", 8],
+    ["ar2", "af", 8],
     ["r1", "bw", 6],
     ["ar1", "mc", 6],
-    ["af", "cf", 10],
-    ["cf", "sw", 10],
+    ["af", "cf", 8],
+    ["cf", "sw", 8],
     ["cf", "fv", 8],
     ["af", "rv", 8],
     ["rv", "wf", 9],
@@ -879,7 +881,7 @@
     ["wf", "sj", 4, "overland"],
     ["lc", "bs", 7],
     ["mc", "lc", 10],
-    ["r2", "r3", 10],
+    ["r2", "r3", 8],
     // The Ashrun Cutoff (the user, 2026-11-01): a road from Ashrun Mouth north-east across the middle of the map to the Crossfield Road, so the centre is not empty. 14 miles in all, my number from the drawn length, in two halves of seven round a tile at the middle (the user drew a circular node there).
     ["r2", "ac", 7],
     ["ac", "cf", 7],
@@ -887,7 +889,7 @@
     ["r3", "lf", 6, "overland"],
     ["lf", "tm", 6, "overland"],
     ["lf", "fo", 6, "overland"],
-    ["r3", "tm", 10],
+    ["r3", "tm", 8],
     ["tm", "fv", 6],
     ["tm", "fo", 9],
     // The forest round Ashrun Holt (the user's sketch): the village to each of three tiles, West Longshade to Upper Longshade, and West Longshade back to the Longshade, all pathless; the timber road below is the exception.
