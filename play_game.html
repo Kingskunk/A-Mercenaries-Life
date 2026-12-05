@@ -25317,6 +25317,9 @@ isCogPublished = true;
  *   Shape. One line saying who or what it is. Then two to four sentences of what the player has
  *   seen or been told, with hearsay labelled as hearsay. Then one short line to recognise a person
  *   or place by, not a reprint of the scene's description. Base text about 60-150 words.
+ *   For people, choose lasting features, usual clothing, and established habits. Keep flour on
+ *   sleeves or ink on fingers in the scene where it appears. If an injury matters later,
+ *   describe when it happened. See “Writing lore” in Resources & Quest/CONTENT_WORKFLOW.md.
  *
  *   Growth. Anything the player learns later goes in its own gated paragraph (a function body
  *   checking the flag that scene sets), one fact per flag, about 60 words each. Write the
@@ -25389,7 +25392,7 @@ isCogPublished = true;
         body: function (s) {
           var out = [
             "The Iron Carrion's Vanguard drillmaster and a frontline sergeant. A massive human veteran in his early fifties with the heavy, rolling stride of an old foot-soldier, he keeps the practice post, checks recruits' harness, and expects the line to hold together.",
-            "Crisscrossed along the left half of his face by jagged siege-scars from the Redfort breach, he is marked by a blunt twice-broken nose, a blind milky left eye, and a dark steel-grey right eye that burns with harsh drillmaster scrutiny beneath cropped grizzled iron hair. He wears a battered iron-plated brigandine coat over dark wool and stained chainmail, with studded leather vambraces and iron-capped boots."
+            "Crisscrossed along the left half of his face by jagged siege-scars from the Redfort breach, he is marked by a blunt twice-broken nose, a blind milky left eye, and a dark steel-grey right eye that burns with harsh drillmaster scrutiny beneath cropped grizzled iron hair. He wears a battered iron-plated brigandine coat over dark wool and chainmail, with studded leather vambraces and iron-capped boots."
           ];
           if (truthy(s.prep_varren_drill)) {
             out.push("His doctrine, drilled into every file: keep your files tight, keep your feet dry, do not get flanked in the reeds, and keep grease on your iron. He ran the Vanguard line himself before a fight, checking straps and grips.");
@@ -25417,7 +25420,7 @@ isCogPublished = true;
         body: function (s) {
           var out = [
             "Commander of the Iron Carrion's scout company. A half-elven woman past sixty winters who appears in her lean, weather-beaten early thirties, she holds the still, watchful poise of a perched hunting hawk and claims no formal rank beyond finding a road, reading ground, and bringing her skirmishers back alive.",
-            "Cropped raven-black hair sits snug beneath a greased boiled-leather coif, revealing slightly tapered half-elven ears and piercing, unblinking pale moss-green eyes that catalog terrain and movement in an instant. She wears a mottled stone-grey and moss-green leather brigandine, supple peat-stained boots, a fingerless shooting glove, a plain iron skinning knife at her hip, and a recurve shortbow across her back."
+            "Cropped raven-black hair sits snug beneath a greased boiled-leather coif, revealing slightly tapered half-elven ears and piercing, unblinking pale moss-green eyes that catalog terrain and movement in an instant. She wears a mottled stone-grey and moss-green leather brigandine, supple boots, a fingerless shooting glove, a plain iron skinning knife at her hip, and a recurve shortbow across her back."
           ];
           if (truthy(s.kestrel_advice_told)) {
             out.push("From the shutter of the watchtower's top room she watches the compound and the inland road. Her advice is to keep watching the whole time, since everyone shows you what they are about to do before they do it and you can never know which moment matters. She admits it is exhausting and that she is terrible company.");
@@ -25476,7 +25479,7 @@ isCogPublished = true;
         meter: { stat: "lyra_bond", label: "Comradeship with Lyra" },
         body: function (s) {
           var out = [];
-          out.push("A fellow rookie archer barely twenty-one who claimed her recurve shortbow beside you at the munitions cart. Built lean with feline agility, olive skin smudged with road dust, and guarded amber-hazel eyes, she is determined to survive her first campaign under the Carrion.");
+          out.push("A fellow rookie archer barely twenty-one who claimed her recurve shortbow beside you at the munitions cart. Built lean with feline agility, olive skin, and guarded amber-hazel eyes, she is determined to survive her first campaign under the Carrion.");
           // The appearance line carries "quiet scars along both forearms that she's never once
           // explained" UNTIL lyra_scars_told, at which point that sentence is no longer true and
           // the explained version replaces it. Both must not print at once, so this is an if/else
@@ -25529,7 +25532,7 @@ isCogPublished = true;
         body: function (s) {
           var out = [
             "The Iron Carrion's field surgeon. A severe, hollow-chested human woman in her late forties who works from a triage wagon on the march and from whatever clear ground the line leaves behind, she tends wounds with boiled linen, curved bone needles, and waxed thread.",
-            "Sallow and sharp-featured with deep tired hollows beneath her assessing dark brown eyes, her jet-black hair is streaked with silver and pinned tight in a utilitarian knot with a carved bone bodkin. Her steady, scarred hands never tremble as she works in a heavy cowhide apron stained dark with lanolin, iodine, boiled vinegar, and old blood, with tins of camphor and sulfur salve at her belt."
+            "Sallow and sharp-featured with deep tired hollows beneath her assessing dark brown eyes, her jet-black hair is streaked with silver and pinned tight in a utilitarian knot with a carved bone bodkin. Her steady, scarred hands never tremble as she works in a heavy cowhide apron, with tins of camphor and sulfur salve at her belt."
           ];
           if (truthy(s.codex_odessa)) {
             out.push("What she told you at the Black Sinks, knotting thread with her teeth: ten years under Captain Vane. Before that she kept an apothecary in the high city until a tax-collector burned it for unpaid levies. Vane offered forty silver marks a season and one promise — no lord, factor, or council clerk would tell her who she could or could not treat.");
@@ -25549,8 +25552,8 @@ isCogPublished = true;
         tags: ["Iron Carrion"], aliases: ["Rorik", "armorer", "smith", "sapper"],
         unlock: "met_rorik",
         body: [
-          "The company's munitions armorer: a barrel-chested Highland human in his mid-fifties with grizzled russet hair fading to ash, a wire-stiff reddish-grey beard cropped close to spare it forge sparks, and moss-green eyes ringed with soot. His left ear is notched like a branded calf, heavy burn scars run across his corded forearms and knuckles, and a clay pipe sending up bitter peatweed smoke rarely leaves his teeth.",
-          "<i>\"A barrel-chested Highland smith with grizzled russet hair, burn-scarred forearms, a notched ear, and a cloud of bitter peatweed smoke trailing his steps. Having swung sledge for Master Torvald back in the Highland Crags, and helped him frame his mill at Alderford before taking the mercenary shilling, he methodically hones company blades and shares hard-earned forgecraft with recruits who respect the steel.\"</i>"
+          "The company's munitions armorer: a barrel-chested Highland human in his mid-fifties with grizzled russet hair fading to ash, a wire-stiff reddish-grey beard cropped close to spare it forge sparks, and moss-green eyes. His left ear is notched like a branded calf, heavy burn scars run across his corded forearms and knuckles, and he is seldom without the clay pipe he uses to smoke bitter peatweed.",
+          "<i>\"A barrel-chested Highland smith with grizzled russet hair, burn-scarred forearms, a notched ear, and a clay pipe. Having swung sledge for Master Torvald back in the Highland Crags, and helped him frame his mill at Alderford before taking the mercenary shilling, he methodically hones company blades and shares hard-earned forgecraft with recruits who respect the steel.\"</i>"
         ],
         see: ["iron_carrion", "torvald", "alderford"]
       },
@@ -25565,7 +25568,7 @@ isCogPublished = true;
         unlock: "met_talia",
         body: function (s) {
           var out = [
-            "A wiry, sun-freckled human woman in her early thirties, with thick copper-auburn hair tied back in a coarse linen headcloth, clear sea-glass green eyes, and high cheekbones. She wears a brine-stained split-leather apron over rolled homespun sleeves with a curved scaling knife at her hip, holding the four brine-curing lofts on Alderford's waterfront as one of the last independent salters left on the wharf. Carts bring curing salt up the High Grey Road from Valen; Talia's crews turn it, river fish, smoke, and time into firkins for the downriver trade. She makes the tallow-and-oil grease the river trade rubs into its leather, runs the curing rooms and drying racks with veteran cutters like Maren and a crew of local women, and has no intention of selling to anyone."
+            "A wiry, sun-freckled human woman in her early thirties, with thick copper-auburn hair tied back in a coarse linen headcloth, clear sea-glass green eyes, and high cheekbones. She wears a split-leather apron over rolled homespun sleeves with a curved scaling knife at her hip, holding the four brine-curing lofts on Alderford's waterfront as one of the last independent salters left on the wharf. Carts bring curing salt up the High Grey Road from Valen; Talia's crews turn it, river fish, smoke, and time into firkins for the downriver trade. She makes the tallow-and-oil grease the river trade rubs into its leather, runs the curing rooms and drying racks with veteran cutters like Maren and a crew of local women, and has no intention of selling to anyone."
           ];
           if (truthy(s.visited_talia_loft)) {
             var fatherInfo = "The lofts were her father's. Franklin Parker, Master Salter, felled the timber and drove the foundation piles thirty winters ago, when Alderford was three timber sheds and a ferry rope.";
@@ -25592,7 +25595,7 @@ isCogPublished = true;
         tags: ["Alderford"], aliases: ["cutter", "salt-cutter", "journeywoman", "elder cutter"],
         unlock: "met_maren",
         body: [
-          "A wiry, sinewy human woman in her late fifties with bowed shoulders from decades at the cutting vats, wearing a heavy split-leather and oiled apron encrusted with salt crystals over a coarse grey wool smock. Her leathery skin is pickled by brine spray and river gales, with deep squint-lines around flinty pale slate-blue eyes, a sharp hooked nose, and a tight, grim mouth.",
+          "A wiry, sinewy human woman in her late fifties with bowed shoulders from decades at the cutting vats, wearing a heavy apron of oiled split leather over a coarse grey wool smock. Her leathery skin is pickled by brine spray and river gales, with deep squint-lines around flinty pale slate-blue eyes, a sharp hooked nose, and a tight, grim mouth.",
           "Coarse steel-grey hair is bundled under a salt-bleached linen kerchief, and rolled sleeves reveal forearms scarred by old knife nicks and salt burns. She cut fish beside Talia's father, Garrett, for twenty winters, and knows these vats better than anyone on the river. Gravel-voiced and fiercely protective of the lofts, she runs the cutting floor with a curved horn-handled gutting knife, knowing every water gate, drying rack, and salt ratio on the lower wharf while refusing to be short-weighed by Gilded Scales weigh-masters."
         ],
         see: ["talia", "alderford", "rennick", "gilded_scales"]
@@ -25606,8 +25609,8 @@ isCogPublished = true;
         unlock: "met_janna",
         body: function (s) {
           var out = [
-            "Journeyman smith & striker at Torvald's Timber Forge & River Ironworks, the timber-and-granite workshop over the mill-race upstream of the weir. A tall, athletic human woman in her mid-twenties with broad shoulders, powerful arms, and warm olive skin smudged with dark soot and forge-scale, she works the trip-hammer and waterwheel gears by furnace light, with hands as calloused as the anvil's face.",
-            "Her thick dark brown hair is tied in a heavy low knot with a rawhide cord to keep it from the heat, framing a strong square jaw, a faint spark burn across her right collarbone, and keen copper-brown eyes that gauge glowing metal temperatures by eye. She works in a soot-stained split-cowhide smith's apron over a sleeveless unbleached linen shift with rawhide arm wraps, keeping the shop running while the old dwarf drinks: the racks, the orders, and the deadlines the factor sets."
+            "Journeyman smith & striker at Torvald's Timber Forge & River Ironworks, the timber-and-granite workshop over the mill-race upstream of the weir. A tall, athletic human woman in her mid-twenties with broad shoulders, powerful arms, and warm olive skin, she works the trip-hammer and waterwheel gears by furnace light, with hands as calloused as the anvil's face.",
+            "Her thick dark brown hair is tied in a heavy low knot with a rawhide cord to keep it from the heat, framing a strong square jaw, a faint spark burn across her right collarbone, and keen copper-brown eyes that gauge glowing metal temperatures by eye. She works in a split-cowhide smith's apron over a sleeveless unbleached linen shift with rawhide arm wraps, keeping the shop running while the old dwarf drinks: the racks, the orders, and the deadlines the factor sets."
           ];
           if (truthy(s.discussed_janna_temper)) {
             out[1] += " Torvald's temper, she says, is like furnace slag: loud, hot, and full of sparks, with honest craft underneath once you skim it.";
@@ -25632,7 +25635,7 @@ isCogPublished = true;
         body: function (s) {
           var out = [
             "A Crag Dwarf master smith and millwright in his late sixties who runs the timber forge over Alderford's mill-race. Broad as an iron stove and standing barely five feet tall, he has arms as thick as cured timber, a rolling bow-legged stance, and rugged bronze skin pitted with furnace slag.",
-            "A scarred leather patch covers his missing left eye socket, while a single bloodshot, piercing steel-grey right eye glints fiercely under heavy bushy brows. Shaggy iron-grey hair is tied behind his neck, and a bristling grey beard is braided in singed highland knots. Wearing a scorched oxhide smith's apron scarred by slag over a soot-blackened leather tunic and hobnailed boots, he crafts river hardware, tools, and weapons alongside his journeyman, Janna."
+            "A scarred leather patch covers his missing left eye socket, while a single piercing steel-grey right eye glints fiercely under heavy bushy brows. Shaggy iron-grey hair is tied behind his neck, and a bristling grey beard is braided in highland knots. Wearing a scorched oxhide smith's apron scarred by slag over a leather tunic and hobnailed boots, he crafts river hardware, tools, and weapons alongside his journeyman, Janna."
           ];
           if (truthy(s.knows_torvald_sluice_trick)) {
             out.push("Veteran Rorik, who swung sledge for him back in the Highland Crags, tells how the two of them framed the timber mill over the Alderford weir. Torvald swore he would drown before wading into freezing muck every time driftwood jammed the wheel, so he hid a bypass under the intake casing. Trip the catch and a counterweight backs the gear teeth off, and the river flushes the jam itself. He calls it 'preventative drainage' so the guild inspectors cannot fine him. His rule in the old shops was two taps to set the angle and one blow to draw the metal, kept to an exact three-count, or you caught hot tongs across your shins.");
@@ -25681,7 +25684,7 @@ isCogPublished = true;
         unlock: "met_rennick",
         body: function (s) {
           var out = [
-            "The Gilded Scales' tollreeve on the Alderford wharf: a narrow-shouldered human man in his late thirties with sallow skin, beady dark eyes, and a thin dark pencil mustache over a sneering lip. Greasy black hair is parted down the middle beneath a water-stained fur-collared coat, and an official pewter balance-scale badge is pinned to his lapel. Leaning on a brass-tipped cane, he arrives with two mace-bearing dock-guards and a brass-cornered tax ledger to collect tolls from the curing sheds and weighing slips.",
+            "The Gilded Scales' tollreeve on the Alderford wharf: a narrow-shouldered human man in his late thirties with sallow skin, beady dark eyes, and a thin dark pencil mustache over a sneering lip. He parts his black hair down the middle and wears an official pewter balance-scale badge on the lapel of his fur-collared coat. Leaning on a brass-tipped cane, he arrives with two mace-bearing dock-guards and a brass-cornered tax ledger to collect tolls from the curing sheds and weighing slips.",
             "He reads arrears aloud where the workers can hear, shaking down the independent salters for invented fees."
           ];
           if (truthy(s.rennick_reported)) {
@@ -25703,7 +25706,7 @@ isCogPublished = true;
         unlock: "met_morzan",
         body: function (s) {
           var out = [
-            "The Gilded Scales' factor and merchant lord in Alderford: a broad-girthed, heavyset human in his mid-fifties of House Ostrand's cadet line. He has dark chestnut hair oiled flat over a receding crown, hooded dark amber eyes, and a pointed spade-beard shot with silver threads that frames a heavy double chin. He wears an expensive water-stained beaver-fur mantle draped over a dark plum doublet, with a gold signet ring on his pinky and the Scales' balance-pendant around his neck.",
+            "The Gilded Scales' factor and merchant lord in Alderford: a broad-girthed, heavyset human in his mid-fifties of House Ostrand's cadet line. He has dark chestnut hair oiled flat over a receding crown, hooded dark amber eyes, and a pointed spade-beard shot with silver threads that frames a heavy double chin. He wears an expensive beaver-fur mantle draped over a dark plum doublet, with a gold signet ring on his pinky and the Scales' balance-pendant around his neck.",
             "He heads [[house_morzan|House Morzan]], whose interests lie in cargo bonds, river freight and the contracts that carry both toward Port Valen.",
             "The collective Council of Factors appointed him to Alderford's factor's chair. His house gives him rank and powerful connections, but the office is a Council charge rather than a private Ostrand grant, and another Council appointment can replace him.",
             "He controls the Scales' administration in Alderford and its customs district: contracts, official weights, tolls, bonded stores and payments that pass through the town. Whitefold and Redvein keep their own local councils, but their outward contracts and disputed trade agreements reach his Hall.",
@@ -25743,7 +25746,7 @@ isCogPublished = true;
         unlock: "met_orlov",
         body: function (s) {
           var out = [
-            "Chief clerk of the Gilded Scales' Alderford Factor's Hall: a gaunt, narrow-shouldered human in his late fifties with wispy cobweb-pale strands combed across a parchment-dry skull, brass wire spectacles pushed up on his brow, and a goose quill tucked behind one ear. His face is sharp and bird-like, with sunken cheeks and washed-out milky-slate eyes that size up every stranger by their boots, while black ink permanently stains his cuffs and calloused fingertips. He greets a Carrion hand on charter business with the news that the guild's board is open to you like any other contractor's.",
+            "Chief clerk of the Gilded Scales' Alderford Factor's Hall: a gaunt, narrow-shouldered human in his late fifties with wispy cobweb-pale strands combed across a parchment-dry skull, brass wire spectacles pushed up on his brow, and a goose quill tucked behind one ear. His face is sharp and bird-like, with sunken cheeks and washed-out milky-slate eyes that size up every stranger by their boots. His fingertips are calloused. He greets a Carrion hand on charter business with the news that the guild's board is open to you like any other contractor's.",
             "Everything on the wharf that is weighed, sealed, taxed, or owed passes through his quill: the district parish register, the bounty board by the door, the vault floor with its rows of lead weights. The Factor signs behind the side door, but Orlov writes the wharf's business."
           ];
           if (truthy(s.asked_ch_commutation)) {
@@ -25796,7 +25799,7 @@ isCogPublished = true;
         unlock: "met_bran",
         body: function (s) {
           var out = [
-            "Overseer of the Upper Weir Granary: a tall, big-jointed human in his early fifties who holds an aching lower back with stiff, lumbering care. He has coarse, horsehair-black locks heavily grizzled with steel-grey along the ears, rough-hewn dark stubble along a blunt square chin, and dark peat-brown eyes narrowed from decades of river glare. A heavy split-leather apron, white with flour and chalk tallies, hangs over his coarse grey linen tunic, and a stub of chalk sits behind his ear. He gives newcomers a cautious look that lingers on their gear."
+            "Overseer of the Upper Weir Granary: a tall, big-jointed human in his early fifties who holds an aching lower back with stiff, lumbering care. He has coarse, horsehair-black locks heavily grizzled with steel-grey along the ears, rough-hewn dark stubble along a blunt square chin, and dark peat-brown eyes narrowed from decades of river glare. A heavy split-leather apron hangs over his coarse grey linen tunic, and a stub of chalk sits behind his ear. He gives newcomers a cautious look that lingers on their gear."
           ];
           if (truthy(s.discussed_granary_rations)) {
             out.push("Nothing in the loft is for sale. Every bin is river freight bound for Port Valen, weighed at the loading dock. If he cracks a seal to sell five pounds of meal to a soldier, the difference comes out of his month's wage at Chief Clerk Orlov's quill. He tells a hungry squad so without anger: for hot bread, go see Maura at the Drowned Oar or try the company kettles.");
@@ -25848,8 +25851,8 @@ isCogPublished = true;
         unlock: "wf_fold_seen",
         body: function (s) {
           var out = [
-            "A lean, wiry human wool grader in his early thirties who works at the Fleecefold's brass beam scale. He has a sun-tanned highland complexion, high narrow cheekbones, and sandy-blonde hair cropped short against upland gales, with watchful clear hazel eyes squinting against wool dust.",
-            "A pale, jagged burn scar runs from his right wrist across the back of his hand, and loose white sheep fleece clings to the coarse dark brown wool vest over his homespun linen shirt. Sturdy sheepskin trousers and gaitered boots brace him as he weighs each fleece on the scale and notes the weight with a lead-weighted tally pencil before looking up."
+            "A lean, wiry human wool grader in his early thirties who works at the Fleecefold's brass beam scale. He has a sun-tanned highland complexion, high narrow cheekbones, and sandy-blonde hair cropped short against upland gales, with watchful clear hazel eyes.",
+            "A pale, jagged burn scar runs from his right wrist across the back of his hand. He wears a coarse dark brown wool vest over a homespun linen shirt. Sturdy sheepskin trousers and gaitered boots brace him as he weighs each fleece on the scale and notes the weight with a lead-weighted tally pencil before looking up."
           ];
           if (truthy(s.wf_fold_asked_wool)) {
             out.push("Nerin separates the clip by length, grease, weather damage and burrs. His rule is that a buyer should pay for what is in the sack, so the next cart has reason to return.");
@@ -25879,8 +25882,8 @@ isCogPublished = true;
         unlock: "wf_yard_seen",
         body: function (s) {
           var out = [
-            "Weighkeeper at Whitefold's Quarry Yard: a solid, stout human woman in her late forties built for bracing against heavy masonry carts. Her weather-reddened, lime-freckled face is dusted with white limestone powder, marked by a broad jaw and a pale seam scar splitting her left eyebrow.",
-            "Dark russet-brown hair streaked with ash-white is tied in a tight bun under an oiled cap, and sharp, calculating amber-brown eyes estimate stone tonnage at a glance. She wears a heavy split-cowhide yard vest over an unbleached wool smock and chalk-dusted dark leather gloves, keeping a brass-cornered quarry ledger at her hip and a stick of blue marking chalk in hand."
+            "Weighkeeper at Whitefold's Quarry Yard: a solid, stout human woman in her late forties built for bracing against heavy masonry carts. She has a broad jaw, a weathered face, and a pale seam scar splitting her left eyebrow.",
+            "Dark russet-brown hair streaked with ash-white is tied in a tight bun under an oiled cap, and sharp, calculating amber-brown eyes estimate stone tonnage at a glance. She wears a heavy split-cowhide yard vest over an unbleached wool smock and dark leather gloves, keeping a brass-cornered quarry ledger at her hip and a stick of blue marking chalk in hand."
           ];
           if (truthy(s.wf_yard_asked_stone)) {
             out.push("Whitefold sends cut blocks and lime down the road when the carts can carry them. Hessa leaves the wool to the folds, satisfied that the two trades share a road.");
@@ -25914,8 +25917,8 @@ isCogPublished = true;
         unlock: "wf_ram_seen",
         body: function (s) {
           var out = [
-            "The broad-shouldered, barrel-chested keeper of the White Ram in his early fifties, with thick forearms from kneading bread and hauling hearth-logs. He has a ruddy flour-dusted complexion, a flattened boxer's nose that healed crooked, receding slate-grey hair cut close, and a trimmed salt-and-pepper beard along a square jaw.",
-            "His warm, steady dark brown eyes take in travelers with calm welcome. Wearing a dark charcoal woollen shirt with rolled flour-dusted sleeves and a heavy brown split-hide apron, he keeps a heavy brass ring of room keys at his belt and offers stew, fresh bread, a warm bed, and a dry stall without ceremony."
+            "The broad-shouldered, barrel-chested keeper of the White Ram in his early fifties, with thick forearms from kneading bread and hauling hearth-logs. He has a ruddy complexion, a flattened boxer's nose that healed crooked, receding slate-grey hair cut close, and a trimmed salt-and-pepper beard along a square jaw.",
+            "His warm, steady dark brown eyes take in travelers with calm welcome. Wearing a dark charcoal woollen shirt with rolled sleeves and a heavy brown split-hide apron, he keeps a heavy brass ring of room keys at his belt and offers stew, fresh bread, a warm bed, and a dry stall without ceremony."
           ];
           if (truthy(s.weight_road_perrin_reviewed)) {
             out.push("Carters and shepherds talk while they eat at his tables. He saw a handcart of the road crew's stacked stone go up the lane toward the lambing shelter before Edda came in wanting stew for the crew, and he cannot say who agreed to it.");
@@ -25980,7 +25983,7 @@ isCogPublished = true;
         tags: ["Redvein"], aliases: ["Mara", "Venn", "Gather House", "notices", "collection box"],
         unlock: "rv_hall_seen",
         body: [
-          "A sturdy, broad-shouldered human woman in her late forties at the Gather House table: dark hair streaked with white at the temples beneath a knit wool cap, warm hazel-gold eyes, and a thin pale scar crossing her left cheek. Her heavy wool sleeves are rolled to the elbows, forearms dusted with reddish iron-ore dust as she keeps the notice rail, hauling lists, and collection box within reach.",
+          "A sturdy, broad-shouldered human woman in her late forties at the Gather House table: dark hair streaked with white at the temples beneath a knit wool cap, warm hazel-gold eyes, and a thin pale scar crossing her left cheek. Her heavy wool sleeves are rolled to the elbows. She keeps the notice rail, hauling lists, and collection box within reach.",
           "Mara directs anyone who needs a name posted or shelter from the weather to speak before helping themselves. The Gather House keeps a stove, benches, spare lamps and folded blankets for the village."
         ],
         see: ["redvein", "ilyra_fen"]
@@ -26024,7 +26027,7 @@ isCogPublished = true;
         unlock: "met_overseer_berek",
         body: function (s) {
           var out = [
-            "A thick-shouldered human mine overseer in his early fifties wearing a heavy leather vest and iron-stained sleeves, running ore quotas at [[redvein|Redvein]]'s Eastcut for Alderford's Factor's Hall."
+            "A thick-shouldered human mine overseer in his early fifties wearing a heavy leather vest, running ore quotas at [[redvein|Redvein]]'s Eastcut for Alderford's Factor's Hall."
           ];
           if (truthy(s.rv_st_has_berek_seal)) {
             out.push("Six winters ago, when rain flooded the Old South Tunnel, he ordered the oak support wall spiked shut from the outside on five trapped miners led by Malkin and told their widows the men had walked off to the Crags.");
@@ -26090,7 +26093,7 @@ isCogPublished = true;
         unlock: "met_agnes_fenwick",
         body: function (s) {
           var out = [
-            "An elderly human woman in her late sixties who has lived for forty years in a low riverside cottage tucked below the shoulder of Greybank Rise along the [[grey_river|Grey River]]. Silver hair is braided neatly around a weathered, sharp-featured face with clear hazel eyes, and she wears a faded russet wool shawl over a plain homespun dress and deep-pocketed apron, her knuckles reddened from cold water.",
+            "An elderly human woman in her late sixties who has lived for forty years in a low riverside cottage tucked below the shoulder of Greybank Rise along the [[grey_river|Grey River]]. Silver hair is braided neatly around a weathered, sharp-featured face with clear hazel eyes, and she wears a faded russet wool shawl over a plain homespun dress and deep-pocketed apron.",
             "Locked out of her own home after a polite wet traveler barred her door from within and a second man in a dark coat climbed through the shuttered window, she waited in the shingle yard clutching a wooden spoon and asked you to recover her only decent iron skillet."
           ];
           if (truthy(s.gbp_finished)) {
@@ -26893,7 +26896,7 @@ isCogPublished = true;
       tags: ["Quayside", "Law"], aliases: ["Voss", "Harl", "dockmaster", "customs", "harbor registry"],
       unlock: "pv_quays_seen",
       body: [
-        "A tall, wiry human dockmaster in his early fifties with a severe hawk nose, leathery wind-bitten skin, and piercing slate-grey eyes beneath thinning iron-grey hair. He stands on an upturned cargo crate with an official brass customs badge pinned to his salt-crusted black oilskin longcoat, calling hull numbers down to a runner with ink-stained thumbs. He keeps the harbor registry: every hull is logged, and manifests are sealed with red wax before cargo moves.",
+        "A tall, wiry human dockmaster in his early fifties with a severe hawk nose, leathery wind-bitten skin, and piercing slate-grey eyes beneath thinning iron-grey hair. He stands on an upturned cargo crate with an official brass customs badge pinned to his black oilskin longcoat, calling hull numbers down to a runner. He keeps the harbor registry: every hull is logged, and manifests are sealed with red wax before cargo moves.",
         "He is a customs official, not a Watch officer. His lamp burns in the customs tower window long after the quay shuts, while he audits the next day's tide manifests."
       ],
       see: ["cargo_quay", "weigh_house", "port_watch", "dell"]
@@ -26906,7 +26909,7 @@ isCogPublished = true;
       tags: ["Quayside"], aliases: ["barkeep", "innkeeper", "taphouse"],
       unlock: "pv_tavern_seen",
       body: [
-        "A massive, barrel-chested human in his late fifties with a broad, hearth-reddened face, a flat broken nose, calm sea-grey eyes, and a coarse silver-grey spade beard. He wears a sleeveless buff-leather jerkin over an oatmeal wool shirt, an indigo bar-apron, and an iron-hooped carved oak peg-leg strapped below his left knee. He spent twenty winters hauling logs on the shipwright slips before a snapped crane cable took the lower leg.",
+        "A massive, barrel-chested human in his late fifties with a broad face, a flat broken nose, calm sea-grey eyes, and a coarse silver-grey spade beard. He wears a sleeveless buff-leather jerkin over an oatmeal wool shirt, an indigo bar-apron, and an iron-hooped carved oak peg-leg strapped below his left knee. He spent twenty winters hauling logs on the shipwright slips before a snapped crane cable took the lower leg.",
         "He keeps an orderly house: keep the peace and your coin on the wood, and you are as welcome as anyone."
       ],
       see: ["cleaved_keel", "cutter"]
@@ -26918,7 +26921,7 @@ isCogPublished = true;
       tags: ["Quayside"], aliases: ["dice", "gambling", "table-master"],
       unlock: "pv_dice_met",
       body: [
-        "A lean, sinewy human longshoreman in his late thirties with a slight stoop, sallow pockmarked skin, a crooked broken nose, a pale knife-scar slicing from cheek to chin, and limp coal-black rat-tails tied back with hemp twine. Shrewd and beady-eyed with a screeching gull-like laugh, his left hand is missing its little finger at the knuckle beneath grease-stained cuffs. He runs the game at the long trestle by the hearth with a cut-down drinking horn banded in brass, and a chalk circle for the throw.",
+        "A lean, sinewy human longshoreman in his late thirties with a slight stoop, sallow pockmarked skin, a crooked broken nose, a pale knife-scar slicing from cheek to chin, and limp coal-black rat-tails tied back with hemp twine. Shrewd and beady-eyed with a screeching gull-like laugh, his left hand is missing its little finger at the knuckle. He runs the game at the long trestle by the hearth with a cut-down drinking horn banded in brass, and a chalk circle for the throw.",
         "He insists his coin is as good as any porter's."
       ],
       see: ["cleaved_keel", "maret"]
@@ -26933,7 +26936,7 @@ isCogPublished = true;
       // entry follows the same rule.
       unlock: function (s) { return truthy(s.crane_grievance_known) || Number(s.crane_shifts_completed) > 0; },
       body: [
-        "A hulking, heavyset half-orc gang-boss in his early forties with weathered olive-grey skin, a blunt heavy brow, small lower tusks edging over his lip, and tired amber-brown eyes beneath bristling dark chops. Wearing a salt-stiffened canvas coat, he keeps a wax-slated manifest board under one thick arm like a shield. He runs the day crew at crane three, and the dockmaster sends anyone looking for hauling work to him.",
+        "A hulking, heavyset half-orc gang-boss in his early forties with weathered olive-grey skin, a blunt heavy brow, small lower tusks edging over his lip, and tired amber-brown eyes beneath bristling dark chops. Wearing a canvas coat, he keeps a wax-slated manifest board under one thick arm like a shield. He runs the day crew at crane three, and the dockmaster sends anyone looking for hauling work to him.",
         "He works to the factor's contract, not the city's: a hold cleared late after the evening bell docks his own pay."
       ],
       see: ["cargo_quay", "voss", "gilded_scales"]
@@ -26950,7 +26953,7 @@ isCogPublished = true;
       unlock: "met_brant",
       body: function (s) {
         var out = [
-          "A master builder at the Iron Wharves, answerable to the Gilded Scales' factor, who is fined for every tide a cradle sits occupied. A broad-shouldered, stooped human shipwright in his late sixties with a gnarled frame, tangled driftwood-white hair, a bushy beard pitch-stained at the mouth, watery pale-blue eyes under sawdust-caked brows, and iron-heeled bull-hide boots, he works Slipway Two with a short-handled iron testing mallet. His apprentices call him Master Brant, and they fear those fines."
+          "A master builder at the Iron Wharves, answerable to the Gilded Scales' factor, who is fined for every tide a cradle sits occupied. A broad-shouldered, stooped human shipwright in his late sixties with a gnarled frame, tangled driftwood-white hair, a bushy beard, watery pale-blue eyes, and iron-heeled bull-hide boots, he works Slipway Two with a short-handled iron testing mallet. His apprentices call him Master Brant, and they fear those fines."
         ];
         if (truthy(s.brant_saw_him)) {
           out.push("He moves along the ribs of a seventy-foot merchant hull with his short-handled mallet, striking the timbers and listening to each note.");
@@ -26994,7 +26997,7 @@ isCogPublished = true;
       unlock: "met_elric",
       body: function (s) {
         var out = [
-          "The clerk who runs the yard office up on stilts behind the sawpits: a slender, narrow-shouldered half-elf in his early twenties with high cheekbones, slightly tapered ears peeking through sleek chestnut hair, and nervous pale hazel-amber eyes. He wears a high-collared charcoal vest and brass sleeve-garters over a white shirt with cuffs and fingers permanently dyed with violet iron-gall ink. Every load that passes through the yard gets his initials. Brant's warning about the yard: whatever sits still too long grows legs."
+          "The clerk who runs the yard office up on stilts behind the sawpits: a slender, narrow-shouldered half-elf in his early twenties with high cheekbones, slightly tapered ears peeking through sleek chestnut hair, and nervous pale hazel-amber eyes. He wears a high-collared charcoal vest and brass sleeve-garters over a white shirt. Every load that passes through the yard gets his initials. Brant's warning about the yard: whatever sits still too long grows legs."
         ];
         if (s.rotten_rib_resolution === "failed") {
           out.push("A waybill carrying Master Hendryk's proof-stamp, which condemned the naval oak as worm-rotten, " + (truthy(s.ysolde_timber_turned_in) ? "went to Ysolde, its red seal whole." : "is in your pouch with its red seal whole.") + " The oak is gone.");
@@ -27017,7 +27020,7 @@ isCogPublished = true;
       unlock: "fish_met_wenna",
       body: function (s) {
         var out = [
-          "A lean, wiry human fisherwoman in her early forties with wind-tangled bronze hair, salt-freckled skin, and defiant stormy sea-green eyes. Wearing a grease-and-salt-stiffened dun linen smock over a faded kirtle, she works the Patience, her late husband's boat, with a boy of about fifteen to help her. Her husband went over the side off the northern banks last spring, and she sells what the boat brings in at the Slip's dawn auction."
+          "A lean, wiry human fisherwoman in her early forties with bronze hair, freckled skin, and defiant stormy sea-green eyes. Wearing a dun linen smock over a faded kirtle, she works the Patience, her late husband's boat, with a boy of about fifteen to help her. Her husband went over the side off the northern banks last spring, and she sells what the boat brings in at the Slip's dawn auction."
         ];
         if (s.fish_resolution === "lawful") {
           out.push("With three buyers struck off the block, her catch now sells for a fair price.");
@@ -27075,7 +27078,7 @@ isCogPublished = true;
       tags: ["Middle Ward"], aliases: ["Marda", "baker", "bakehouse", "oven", "pasties"],
       unlock: "mw_bakehouse_seen",
       body: [
-        "A broad-shouldered, deep-chested human woman in her early sixties with flushed round cheeks, warm brown eyes, and thick russet-grey hair pinned beneath a clean linen kerchief. Flour dust coats her bare forearms as she works a coarse linen apron and wooden dough scraper, keeping the communal oven on Conduit Square opposite the fountain: caraway loaves, rye, and hot pasties for the wagon drivers before they face the climb to Civic Heights.",
+        "A broad-shouldered, deep-chested human woman in her early sixties with round cheeks, warm brown eyes, and thick russet-grey hair pinned beneath a clean linen kerchief. She wears a coarse linen apron and uses a wooden dough scraper at the communal oven on Conduit Square opposite the fountain. She bakes caraway loaves, rye bread, and hot pasties for the wagon drivers before they face the climb to Civic Heights.",
         "She hears what the whole ward is doing, from the washerwomen at the conduit to the parish sexton and the Watch's rounds, and she passes it on to anyone who asks."
       ],
       see: ["middle_ward"]
@@ -27088,7 +27091,7 @@ isCogPublished = true;
       tags: ["Middle Ward", "Law"], aliases: ["Tomas", "Saye", "water-lines clerk", "water clerk", "conduit clerk", "surveyor"],
       unlock: "met_tomas_saye",
       body: [
-        "A lean, athletic human field surveyor and city water clerk in his early thirties with a determined square jaw, sun-freckled skin, earnest grey-green eyes, and cropped sandy-brown hair. Wearing an indigo-blue wool coat pinned with a dull brass city badge and carrying a scuffed leather map case, Tomas Saye keeps damp plans, a grease pencil tucked behind his ear, and iron shutoff keys on his person. He follows the Second Terrace pipes in person and treats a line on the public roll as a promise the city has to defend.",
+        "A lean, athletic human field surveyor and city water clerk in his early thirties with a determined square jaw, sun-freckled skin, earnest grey-green eyes, and cropped sandy-brown hair. Wearing an indigo-blue wool coat pinned with a dull brass city badge and carrying a scuffed leather map case, Tomas Saye keeps plans, a grease pencil tucked behind his ear, and iron shutoff keys on his person. He follows the Second Terrace pipes in person and treats a line on the public roll as a promise the city has to defend.",
         "He is not a Watchman and cannot settle a landlord dispute by decree. He can close a valve, call an engineering crew to shore and dig, or enter a temporary service on the maintenance roll when the evidence will stand up in daylight."
       ],
       see: ["middle_ward", "marda", "merrin"]
@@ -27115,7 +27118,7 @@ isCogPublished = true;
       unlock: "met_vael",
       body: function (s) {
         var out = [
-          "A lean, wiry human craftsman in his late fifties with close-cropped salt-and-ash hair, a clean-shaven face, and piercing amber-hazel eyes beneath an adjustable jeweler's loupe. In a heavy split-leather apron stiff with coal oil and measuring calipers in his breast pocket, he works a needle file inside a lock held up to his ear and tests the mechanism with a sharp flick of the wrist until it answers with a crisp snick. His sign reads: Locks Warranted Against Pick and Wedge.",
+          "A lean, wiry human craftsman in his late fifties with close-cropped salt-and-ash hair, a clean-shaven face, and piercing amber-hazel eyes beneath an adjustable jeweler's loupe. In a heavy split-leather apron with measuring calipers in his breast pocket, he works a needle file inside a lock held up to his ear and tests the mechanism with a sharp flick of the wrist until it answers with a crisp snick. His sign reads: Locks Warranted Against Pick and Wedge.",
           "The shop is Vael and Son, and the Son is long gone. He keeps the name up and works the trade himself, with apprentices on the benches."
         ];
         if (truthy(s.mw_vael_seen)) {
@@ -27153,7 +27156,7 @@ isCogPublished = true;
       tags: ["Middle Ward"], aliases: ["Ambrose", "herbalist", "physic", "salve", "still-room"],
       unlock: "mw_herb_seen",
       body: [
-        "A frail, stooped human herbalist in his late seventies with wrinkled parchment skin, sunken cheeks, washed-out milky-hazel eyes, and a wispy white fringe around a sun-spotted bald crown. In a faded walnut-dyed smock with fingertips permanently stained yellow from pine resin, he pours medicine into small dark bottles behind a painted mortar-and-pestle sign. Wicker racks of mountain angelica, wormwood, and willow bark dry along the close, and two copper stills hiss over charcoal.",
+        "A frail, stooped human herbalist in his late seventies with wrinkled parchment skin, sunken cheeks, washed-out milky-hazel eyes, and a wispy white fringe around a sun-spotted bald crown. In a faded walnut-dyed smock, he pours medicine into small dark bottles behind a painted mortar-and-pestle sign. Wicker racks of mountain angelica, wormwood, and willow bark dry along the close, and two copper stills hiss over charcoal.",
         "The army takes his best willow bark for its field surgeons. What he sells to soldiers is wound salve, bitters, and a warming rub of animal fat with wintergreen, thyme and camphor that they swear by for strained knees and blistered heels."
       ],
       see: ["middle_ward"]
@@ -27191,7 +27194,7 @@ isCogPublished = true;
       tags: ["Middle Ward", "Trade"], aliases: ["Simeon", "Simeon Penn", "appraiser"],
       unlock: "nine_court_simeon_met",
       body: [
-        "A stooped, gaunt human appraiser in his late fifties with weathered pale skin, deep-set squinting grey eyes behind thick brass-rimmed spectacles perched on a crooked nose, thinning sandy-grey hair swept back from a high forehead, and clipped salt-and-pepper stubble. In a frayed brown wool coat with leather elbow patches over a high-collared linen shirt, ink-stained knuckles, and a heavy ring of iron keys at his waist, he works behind a faded brass magnifying-glass sign off Lantern Lane.",
+        "A stooped, gaunt human appraiser in his late fifties with weathered pale skin, deep-set squinting grey eyes behind thick brass-rimmed spectacles perched on a crooked nose, thinning sandy-grey hair swept back from a high forehead, and clipped salt-and-pepper stubble. In a frayed brown wool coat with leather elbow patches over a high-collared linen shirt, with a heavy ring of iron keys at his waist, he works behind a faded brass magnifying-glass sign off Lantern Lane.",
         "Twenty years ago he was blackballed from his post as a customs clerk down on the Cargo Quay for refusing to cook a shipping ledger. Now he tests old-empire silver and odd heirlooms for Angel beneath a swing-arm brass loupe without asking where they came from."
       ],
       see: ["middle_ward", "angel"]
@@ -27205,7 +27208,7 @@ isCogPublished = true;
       unlock: "mw_forge_seen",
       body: function (s) {
         var out = [
-          "A formidable, broad-shouldered human armorer in her mid-fifties with a heavy jaw, fierce charcoal-grey eyes, soot-smudged skin, and a thick steel-grey braid pinned up under an oiled leather cap. Her forearms are freckled with old burns, and she wears a heavy cowhide blacksmith's apron scarred with slag. Her sign reads: Steel Bought, Sold, and Mended. She works the largest shed on Smiths' Row, and her racks hold every kind of blade, axe, spear, shield, helmet and mail shirt."
+          "A formidable, broad-shouldered human armorer in her mid-fifties with a heavy jaw, fierce charcoal-grey eyes, and a thick steel-grey braid pinned up under an oiled leather cap. Her forearms are freckled with old burns, and she wears a heavy cowhide blacksmith's apron scarred with slag. Her sign reads: Steel Bought, Sold, and Mended. She works the largest shed on Smiths' Row, and her racks hold every kind of blade, axe, spear, shield, helmet and mail shirt."
         ];
         if (truthy(s.mw_rumor_steel)) {
           out.push("Rumor from the baths: half a wagon-load of Crag steel is sitting in a shed in Alderford, and no carter will haul it down while the bailiffs work the highway.");
@@ -27223,7 +27226,7 @@ isCogPublished = true;
       unlock: "mw_baths_seen",
       body: function (s) {
         var out = [
-          "A tall, thin human woman in her late forties with a narrow high-cheekboned face flushed pink from constant steam, calm pale-grey eyes, and dark ash-brown hair coiled in a damp, neat knot at the nape. She wears a crisp bleached-grey linen apron over a dark gown, her sleeves rolled past elbows to reveal hands red and cracked from lye. She keeps the Conduit Baths from a small desk inside the door, with weapons placed on a tagged rack until bathers leave."
+          "A tall, thin human woman in her late forties with a narrow high-cheekboned face, calm pale-grey eyes, and dark ash-brown hair coiled in a neat knot at the nape. She wears a crisp bleached-grey linen apron over a dark gown, her sleeves rolled past her elbows. She keeps the Conduit Baths from a small desk inside the door, with weapons placed on a tagged rack until bathers leave."
         ];
         if (truthy(s.mw_merrin_rules_talk)) {
           out.push("Her rules are three: steel on the rack, no quarrels in the steam, and nobody stays past the night bell. In twenty years she has had one fight, and both people left by the drain door without their clothes. People say things in the steam they would not say in the street, and anyone who repeats it outside does not come back.");
@@ -27297,7 +27300,7 @@ isCogPublished = true;
       unlock: "met_mc_hanna",
       body: function (s) {
         var out = [
-          "A slight, lively half-elf woman in her early twenties who works the floor and kitchen at [[marlcross|Marlcross]]'s Wayfarer's Rest under [[tamsin_pike|Tamsin Pike]]. Copper-brown waves are tied up with a strip of red linen over faintly pointed ears, with a scatter of freckles across the bridge of her nose, quick hazel eyes, and an easy crooked grin above a flour-dusted apron and russet wool kirtle.",
+          "A slight, lively half-elf woman in her early twenties who works the floor and kitchen at [[marlcross|Marlcross]]'s Wayfarer's Rest under [[tamsin_pike|Tamsin Pike]]. Copper-brown waves are tied up with a strip of red linen over faintly pointed ears, with a scatter of freckles across the bridge of her nose, quick hazel eyes, and an easy crooked grin above an apron and russet wool kirtle.",
           "She lives with her grandmother in an outlying cottage past the southern ox pasture and walks home along the farm tracks after clearing the dusk supper bowls."
         ];
         if (s.mc_eb_ending === "ignored" || s.mc_eb_ending === "fled_yard" || s.mc_eb_ending === "fled_track") {
@@ -27361,7 +27364,7 @@ isCogPublished = true;
       unlock: "bw_reedhouse_seen",
       body: function (s) {
         var out = [
-          "The practical, compact human innkeeper of the Reedhouse in her mid-forties, with watchful dark brown eyes, a wind-reddened nose, and salt-cracked hands from curing fish and working brine. Wearing a coarse brown wool dress under a bleached-linen apron with a checkered dish towel at her belt and an undyed kerchief over dark raven hair, she keeps the counter, rooms and high-ground stable yard, making no ceremony of prices or necessities."
+          "The practical, compact human innkeeper of the Reedhouse in her mid-forties, with watchful dark brown eyes. She knows the work of curing fish in brine. Wearing a coarse brown wool dress under a bleached-linen apron with a checkered dish towel at her belt and an undyed kerchief over dark raven hair, she keeps the counter, rooms and high-ground stable yard, making no ceremony of prices or necessities."
         ];
         if (s.bw_daughter_quest_stage === "active") {
           out.push("Her daughter Iria's intended marriage troubles her less for the man than for the quieter home she fears it will leave.");
@@ -27403,7 +27406,7 @@ isCogPublished = true;
       unlock: "bw_daughter_met",
       body: function (s) {
         var out = [
-          "Tovin Rusk is the son of a Brinewick tanner, a broad-shouldered young human man of twenty-four with tousled sandy hair, sun-freckled skin, and working hands stained by salt and hide-bark; his family's small tanyard stands just past the salt store, across the bank.",
+          "Tovin Rusk is the son of a Brinewick tanner, a broad-shouldered young human man of twenty-four with tousled sandy hair and sun-freckled skin. His family's small tanyard stands just past the salt store, across the bank.",
           "His proposed marriage to Iria Cale faced hesitation from Nessa, who worried about losing her daughter from the Reedhouse."
         ];
         if (truthy(s.bw_daughter_completed)) {
@@ -27430,7 +27433,7 @@ isCogPublished = true;
       unlock: "met_alyndra",
       body: function (s) {
         var out = [
-          "An elven traveler and scout with a slender, duelist's build, pale porcelain skin, delicate pointed ears, and pale golden hair intricately braided with leather cord. She wears fitted travel-stained leathers beneath a moss-green tunic, peeling an apple with a bone-handled knife and disarming strangers with an innocent, radiant smile while acute hazel eyes rapidly catalog their weapons and armor.",
+          "An elven traveler and scout with a slender, duelist's build, pale porcelain skin, delicate pointed ears, and pale golden hair intricately braided with leather cord. She wears fitted leathers beneath a moss-green tunic and carries a bone-handled knife. She greets strangers with an innocent, radiant smile while her acute hazel eyes catalog their weapons and armor.",
           "She speaks of growing up in a Western Vale tavern before riding out with a horse and hunting knife. When she sits with travelers"
         ];
         if (truthy(s.aly_knife_work)) {
@@ -27580,7 +27583,7 @@ isCogPublished = true;
       tags: ["Quayside", "Trade"], aliases: ["Farrow", "Odo", "weighmaster"],
       unlock: "wh_seen",
       body: [
-        "A stout, heavy-set human man in his mid-fifties with a bald crown fringed with grizzled hair, a round ruddy face, and spectacles perched on a wide nose. He wears an iron-grey wool coat beneath a thick cowhide apron, chalk dust coating his forearms, with a heavy brass plumb-bob hanging on a braided cord at his belt. He keeps the great scale from a low platform beside it, insisting nothing leaves his floor unweighed and nothing on it is weighed twice."
+        "A stout, heavy-set human man in his mid-fifties with a bald crown fringed with grizzled hair, a round ruddy face, and spectacles perched on a wide nose. He wears an iron-grey wool coat beneath a thick cowhide apron, with a heavy brass plumb-bob hanging on a braided cord at his belt. He keeps the great scale from a low platform beside it, insisting nothing leaves his floor unweighed and nothing on it is weighed twice."
       ],
       see: ["weigh_house", "voss"]
     },
@@ -27761,7 +27764,7 @@ isCogPublished = true;
       },
       body: function (s) {
         var out = [
-          "A massive, bull-necked human man in his early fifties with weathered, grit-lined skin, shaggy iron-streaked dark hair, and a heavy jaw darkened by coarse stubble. Dressed in a greased canvas apron and cowhide work smock with cut-off sleeves, he runs the scrap pen at the boat-sheds, weighing salvaged iron by the pound and watching a seller's boots and hands before he ever looks at a face. Some weeks the chain that comes in has the harbor-master's mark rasped off it, and he pays for it the same as anything else."
+          "A massive, bull-necked human man in his early fifties with weathered skin, shaggy iron-streaked dark hair, and a heavy jaw darkened by coarse stubble. Dressed in a greased canvas apron and cowhide work smock with cut-off sleeves, he runs the scrap pen at the boat-sheds, weighing salvaged iron by the pound and watching a seller's boots and hands before he ever looks at a face. Some weeks the chain that comes in has the harbor-master's mark rasped off it, and he pays for it the same as anything else."
         ];
         if (truthy(s.hask_courier_unlocked)) {
           out.push("After enough honest sales, he put your name to a man he does business with, and now sends you out with a satchel of small parcels around the quarter — nothing heavy, nothing that would get you in trouble if you were stopped and asked to open one.");
@@ -27818,7 +27821,7 @@ isCogPublished = true;
       unlock: "black_oath_enforcer_met",
       body: function (s) {
         var out = [
-          "A hulking, broad-shouldered human enforcer in his early forties with cropped dark hair, a heavy scarred jaw, and cold dark eyes, stationed in a brazier-warmed loft twenty feet above the canal along [[dredge_end|Dredge-End]]'s upper gangways. Wearing a heavy coat patched with greased sailcloth and bruised knuckles from waterfront brawls, he rests a spiked iron mace beside his timber workbench and oversees the [[black_oath|Black Oath]]'s muscle."
+          "A hulking, broad-shouldered human enforcer in his early forties with cropped dark hair, a heavy scarred jaw, and cold dark eyes, stationed in a brazier-warmed loft twenty feet above the canal along [[dredge_end|Dredge-End]]'s upper gangways. Wearing a heavy coat patched with greased sailcloth, he rests a spiked iron mace beside his timber workbench and oversees the [[black_oath|Black Oath]]'s muscle."
         ];
         if (Number(s.black_oath_enforcer_count) > 0) {
           out.push("Sent up on [[mara_vey|Mara Vey]]'s word, you have taken heavier canal assignments from his bench: collecting overdue gaming debts, clearing rogue skimmers off berths, and riding guard on contraband barges.");
@@ -27992,7 +27995,7 @@ isCogPublished = true;
       unlock: "met_anselm",
       body: function (s) {
         var out = [
-          "The friar of the Alley Shrine, a tall, gaunt human man in his late fifties with a sun-freckled tonsure of wispy ash-grey hair, sunken cheeks, a crooked split lip, and sorrowful grey-blue eyes. Wearing a frayed, sacking-patched habit of undyed ecru wool tied with a knotted hemp rope, he ladles thin pea broth to the district's poorest on Hallowdays. He answers to Brother Anselm \"on the days the parish remembers it has brothers.\""
+          "The friar of the Alley Shrine, a tall, gaunt human man in his late fifties with a sun-freckled tonsure of wispy ash-grey hair, sunken cheeks and sorrowful grey-blue eyes. Wearing a frayed, sacking-patched habit of undyed ecru wool tied with a knotted hemp rope, he ladles thin pea broth to the district's poorest on Hallowdays. He answers to Brother Anselm \"on the days the parish remembers it has brothers.\""
         ];
         if (s.shroud_resolution === "returned") {
           out.push("You brought back the purse and the silver knotted in the thieves' rag, and he said it belonged to the saint now and would bury the dead man properly.");
@@ -28153,7 +28156,7 @@ isCogPublished = true;
       unlock: "mw_inn_seen",
       body: function (s) {
         var out = [
-          "A burly, barrel-chested human in his mid-fifties with squinting hazel eyes and coarse dark hair peppered with silver. Wearing a heavy split-cowhide drayman's apron over an oatmeal-grey tunic, with thick forearms corded from decades gripping the reins on a carter's box and breadcrumbs in his grizzled beard, he sits beside the hearth with a slate on his knee, chalking every guest's bed and reckoning himself."
+          "A burly, barrel-chested human in his mid-fifties with squinting hazel eyes and coarse dark hair peppered with silver. He has a grizzled beard and thick forearms corded from decades gripping the reins on a carter's box. Wearing a heavy split-cowhide drayman's apron over an oatmeal-grey tunic, he sits beside the hearth with a slate on his knee, chalking every guest's bed and reckoning himself."
         ];
         if (truthy(s.mw_inn_talk_house)) {
           out.push("He runs his house for the traveler who is there one night and gone the next, and sends anyone staying longer to the landlady in the Locksmiths' Close, who lets by the week.");
@@ -28278,7 +28281,7 @@ isCogPublished = true;
       tags: ["Civic Heights", "Law"], aliases: ["Lund", "Gerrit", "duty sergeant"],
       unlock: "pw_desk_seen",
       body: [
-        "A heavyset human duty sergeant in his mid-fifties with jowly weathered cheeks, tired watery hazel eyes, and a thick drooping dark brown walrus mustache shot with grey. In a heavy navy-blue Watch surcoat over iron chainmail, with a quill tucked behind his ear and ink-stained wristbands, he keeps the duty desk in the gatehouse passage by day. Complaints go to his left and claims to his right, and he wants to hear first if there is blood. He is the public face of the Watch: the captain sees only those she knows."
+        "A heavyset human duty sergeant in his mid-fifties with jowly weathered cheeks, tired watery hazel eyes, and a thick drooping dark brown walrus mustache shot with grey. He wears a heavy navy-blue Watch surcoat over iron chainmail and a pair of wristbands. With a quill tucked behind his ear, he keeps the duty desk in the gatehouse passage by day. Complaints go to his left and claims to his right, and he wants to hear first if there is blood. He is the public face of the Watch: the captain sees only those she knows."
       ],
       see: ["port_watch_hq"]
     },
@@ -28321,7 +28324,7 @@ isCogPublished = true;
       unlock: "ch_head_writ_seen",
       body: function (s) {
         var out = [
-          "A heavyset, round-faced human registrar in his early fifties with wavy chestnut hair thinning at the crown, shrewd black eyes, and wire spectacles perched on a fleshy nose. Dressed in a fine black broadcloth coat with gold piping, his hands stained with ink to the wrist, he keeps the Writs and Registers window. A small clerk in city grey sits beside him with the three-masted seal, so every writ he issues carries two seals."
+          "A heavyset, round-faced human registrar in his early fifties with wavy chestnut hair thinning at the crown, shrewd black eyes, and wire spectacles perched on a fleshy nose. Dressed in a fine black broadcloth coat with gold piping, he keeps the Writs and Registers window. A small clerk in city grey sits beside him with the three-masted seal, so every writ he issues carries two seals."
         ];
         if (truthy(s.ch_head_writ_talk)) {
           out.push("He says a name in the book is one the house will answer for, and that drawing steel in the Quarter without good cause gets it struck from the book inside the hour, with the lockup and the shift bell after that.");
@@ -28490,7 +28493,7 @@ isCogPublished = true;
       unlock: "met_deacon_vey",
       body: function (s) {
         var out = [
-          "A lean, ascetic human priest in his early sixties with tonsured silver-white hair, hollow cheeks, and serene pale-grey eyes. Draped in a dark gold silk stole embroidered with the radiant Sun-Father emblem and neatly mended at the edge, with altar oil and ink in the creases of his fingers, he keeps the oath desk near the front pews and gives the cathedral's healing rite, the rite closing what is open."
+          "A lean, ascetic human priest in his early sixties with tonsured silver-white hair, hollow cheeks, and serene pale-grey eyes. Draped in a dark gold silk stole embroidered with the radiant Sun-Father emblem and neatly mended at the edge, he keeps the oath desk near the front pews and gives the cathedral's healing rite, the rite closing what is open."
         ];
         if (truthy(s.slasher_kenny_seen)) {
           out.push("He is tending a dying man in the Althea chapel and says the rite cannot reach what is cracked inside a skull. When the militia sent a clerk for the man's name, he gave the name and kept back the man's fevered shouting.");
@@ -28652,7 +28655,7 @@ isCogPublished = true;
       tags: ["Patrician Quarter", "Magic"], aliases: ["bookseller", "arcanist", "scrollwork"],
       unlock: "pq_ink_lamp_seen",
       body: [
-        "A lean, scholarly human man in his early forties with fair skin, a high brow, and watchful dark brown eyes behind polished round brass-rimmed spectacles. He has close-cropped jet-black hair silvering lightly at the temples, a narrow pale scar across one thumb, and permanent ink staining the sides of his fingers. He wears a charcoal-and-plum scholar's robe with fitted silver-buckled cuffs. He works beneath a brass lens at the back table of the Ink & Lamp, restoring old writing and examining scrolls before he will sell them.",
+        "A lean, scholarly human man in his early forties with fair skin, a high brow, and watchful dark brown eyes behind polished round brass-rimmed spectacles. He has close-cropped jet-black hair silvering lightly at the temples and a narrow pale scar across one thumb. He wears a charcoal-and-plum scholar's robe with fitted silver-buckled cuffs. He works beneath a brass lens at the back table of the Ink & Lamp, restoring old writing and examining scrolls before he will sell them.",
         "His manner is careful rather than grand. He keeps rare stock behind the counter, asks what a customer needs before putting it in their hands, and insists that a spell on paper has to be tested before it can be trusted."
       ],
       see: ["ink_and_lamp", "upper_wharves"]
@@ -28985,7 +28988,7 @@ isCogPublished = true;
       unlock: "tm_roan_seen",
       body: function (s) {
         var out = [
-          "A square-built, muscular human woman in her mid-fifties with cropped bristling iron-grey hair, flint-grey eyes, and two old breaks in her left fingers that set crooked. Wearing a heavy split-cowhide work apron dusted with pale wood shavings over an undyed smock, she works at a bench with a half-built wheel clamped before her."
+          "A square-built, muscular human woman in her mid-fifties with cropped bristling iron-grey hair, flint-grey eyes, and two old breaks in her left fingers that set crooked. Wearing a heavy split-cowhide work apron over an undyed smock, she works at a bench with a half-built wheel clamped before her."
         ];
         if (truthy(s.tm_works_talk_ash)) {
           out.push("She judges ash by sight and by sound: straight grain, run out nowhere, rings close together. Ash that grew fast looks as good as slow-grown wood, she says, and breaks like a carrot under load. She holds a stave to the ear and raps it to hear whether it is sound.");
@@ -29030,7 +29033,7 @@ isCogPublished = true;
       unlock: "bc_head_seen",
       body: function (s) {
         return [
-          "A robust, apple-cheeked halfling woman in her early fifties with curly honey-brown hair salted with silver, wearing a worn sheepskin waistcoat over an ochre skirt. She is usually found on the bench outside the Gathering Hall with a folded packet of household papers across her knee, mud-dusted clogs swinging, and a cold cherrywood pipe between her teeth. She says she is village head because nobody else would take it.",
+          "A robust, apple-cheeked halfling woman in her early fifties with curly honey-brown hair salted with silver, wearing a worn sheepskin waistcoat over an ochre skirt. She is usually found on the bench outside the Gathering Hall with a folded packet of household papers across her knee, clogs swinging, and a cold cherrywood pipe between her teeth. She says she is village head because nobody else would take it.",
           "Her division is plain: village business belongs in the Hall, while idling belongs by the pond. Both, she says, keep people busy."
         ].concat(s.pf_winter === "fair" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and you sold it to the Lane at the autumn price. She called it handsomely said."]
           : s.pf_winter === "lend" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and laughed out loud when you lent it to Tam Garrow."]
@@ -29125,7 +29128,7 @@ isCogPublished = true;
       unlock: "met_quayle",
       body: function (s) {
         var out = [
-          "A tired human man somewhere past fifty, round in the middle, with a sunburnt bald crown, a fringe of grey hair and a brown coat gone shiny at the elbows. He walks out from the Factor's Hall in Timbermouth every Scorpio with a grey donkey, a wax tablet and a notched rod as tall as he is, and counts the land rate on the Barleycross farms: the field by the rod, every animal, the store in the byre."
+          "A tired human man somewhere past fifty, round in the middle, with a bald crown, a fringe of grey hair and a brown coat gone shiny at the elbows. He walks out from the Factor's Hall in Timbermouth every Scorpio with a grey donkey, a wax tablet and a notched rod as tall as he is, and counts the land rate on the Barleycross farms: the field by the rod, every animal, the store in the byre."
         ];
         if (truthy(s.pf_tax_refused)) out.push("He once hinted that a count is a matter of judgement and a coin in his hand. You told him to put it in writing for the Hall, and he has counted straight since.");
         else if (truthy(s.pf_tax_bribed)) out.push("A silver mark in his hand makes his count kinder.");
@@ -29143,7 +29146,7 @@ isCogPublished = true;
       unlock: "met_osmund",
       body: function (s) {
         var out = [
-          "A thin, sallow human man in his forties, clean-shaven, with dark hair combed flat over a high forehead and ink ground into the second finger of his right hand. He wears a good coat of blue town wool and blacked boots. He clerks for Sefton Marlowe of Timbermouth, measures land with a knotted cord, and speaks in short, dry sentences, as if reading out a bill of goods."
+          "A thin, sallow human man in his forties, clean-shaven, with dark hair combed flat over a high forehead. He wears a good coat of blue town wool and blacked boots. He clerks for Sefton Marlowe of Timbermouth, measures land with a knotted cord, and speaks in short, dry sentences, as if reading out a bill of goods."
         ];
         if (s.bs_stage === "won") out.push("He lost the hearing over Ruddock's strip at the Barleycross Gathering Hall, and took the news back to his master.");
         else if (s.bs_stage === "lost") out.push("His master's paper held, and Ruddock's strip at Barleycross is Marlowe's.");
@@ -29192,7 +29195,7 @@ isCogPublished = true;
       tags: ["Barleycross"], aliases: ["the second farmhand"],
       unlock: "met_wat",
       body: function (s) {
-        return ["A wiry young human man with a quick grin and a split lip, hired from somewhere up the Lane. He says he fell off a cart. Hob does not think much of him."];
+        return ["A wiry young human man with a quick grin, hired from somewhere up the Lane. When you met him, he said he split his lip falling off a cart. Hob does not think much of him."];
       },
       see: ["hob_farmhand", "merel_pellam"]
     },
@@ -29239,7 +29242,7 @@ isCogPublished = true;
       tags: ["Ashrun Holt"], aliases: ["Lysa", "Thorn", "speaker"],
       unlock: "ah_speaker_seen",
       body: [
-        "The speaker at Ashrun Holt's Longhouse: a tall, blade-straight human woman in her mid-forties with high cheekbones, sun-bronzed skin, and dark forest-amber eyes. A thick silver-brown plait hangs to her waist, and her resin-dark fingertips hold a flat waxed-pine map case under one arm. When a visitor needs something from the village, she hears it and takes it to the households concerned. She studies the Longhouse's board of knotted cords."
+        "The speaker at Ashrun Holt's Longhouse: a tall, blade-straight human woman in her mid-forties with high cheekbones, sun-bronzed skin, and dark forest-amber eyes. A thick silver-brown plait hangs to her waist, and she carries a flat waxed-pine map case under one arm. When a visitor needs something from the village, she hears it and takes it to the households concerned. She studies the Longhouse's board of knotted cords."
       ],
       see: ["ashrun_holt"]
     },
@@ -29253,7 +29256,7 @@ isCogPublished = true;
       unlock: "ahf_met_durgan",
       body: function (s) {
         var out = [
-          "A stocky, broad-shouldered dwarf blacksmith brought up from Timbermouth by the haulers to mend axe heads, saw blades, log chains, and wagon tires in Ashrun Holt. He wears a scorched leather apron over a coarse linen work shirt, with soot across his knuckles and a practical iron-grey-streaked beard."
+          "A stocky, broad-shouldered dwarf blacksmith brought up from Timbermouth by the haulers to mend axe heads, saw blades, log chains, and wagon tires in Ashrun Holt. His beard is streaked with iron grey. He wears a scorched leather apron over a coarse linen work shirt."
         ];
         if (s.ahf_ending === "returned_peaceful" || s.ahf_ending === "returned_subdued") {
           var rd = Number(s.ahf_resolved_day) || 0;
@@ -29362,7 +29365,7 @@ isCogPublished = true;
       tags: ["Timbermouth"], aliases: ["Jonas", "storekeeper", "shopkeeper"],
       unlock: "tm_marlow_seen",
       body: [
-        "Jonas Marlow is a lean, slightly stooped human man in his early forties with straight mousy-brown hair parted on the side, an alert calculating gaze, and a shaved carpenter's pencil tucked behind each ear. In rolled-up shirtsleeves and a canvas apron with ink-stained fingers, he weighs everything on a hanging scale and finishes a reading before he looks up. He sells by the pound, the yard or the pint."
+        "Jonas Marlow is a lean, slightly stooped human man in his early forties with straight mousy-brown hair parted on the side, an alert calculating gaze, and a shaved carpenter's pencil tucked behind each ear. In rolled-up shirtsleeves and a canvas apron, he weighs everything on a hanging scale and finishes a reading before he looks up. He sells by the pound, the yard or the pint."
       ],
       see: ["timbermouth", "clara_marlow"]
     },
@@ -29376,7 +29379,7 @@ isCogPublished = true;
       unlock: "met_tm_clara",
       body: function (s) {
         var out = [
-          "Jonas Marlow's younger sister, a bright-eyed, practical human woman in her early twenties who sorts stock, weighs parcels, and minds the back shelves at [[timbermouth|Marlow's General Store]]. Chestnut hair pinned up with a wooden peg and ink smudges on her thumb, she sees through town gossip far quicker than most people give her credit for."
+          "Jonas Marlow's younger sister, a bright-eyed, practical human woman in her early twenties who sorts stock, weighs parcels, and minds the back shelves at [[timbermouth|Marlow's General Store]]. She pins her chestnut hair up with a wooden peg. She sees through town gossip far quicker than most people give her credit for."
         ];
         if (s.tm_ll_ending === "loran_wins" || s.tm_ll_ending === "loran_honest") {
           out.push("After a tangle of letters between two local suitors, she chose [[loran|Loran]]'s quiet company over [[callum_mercer|Callum Mercer]]'s verses.");
@@ -29406,7 +29409,7 @@ isCogPublished = true;
       unlock: "met_tm_loran",
       body: function (s) {
         var out = [
-          "A lean elf journeyman in his late twenties working the bowyer's tillering bench down [[timbermouth|Timbermouth]]'s Workshops' Lane, with pale blond hair tied back in waxed hemp cord, a leather shooting bracer, and ash shavings dusted across his sleeves."
+          "A lean elf journeyman in his late twenties working the bowyer's tillering bench down [[timbermouth|Timbermouth]]'s Workshops' Lane, with pale blond hair tied back in waxed hemp cord and a leather shooting bracer."
         ];
         if (s.tm_ll_ending === "loran_wins" || s.tm_ll_ending === "loran_honest") {
           out.push("After winning [[clara_marlow|Clara Marlow]]'s favour over [[callum_mercer|Callum Mercer]], he repaid your help with fire arrows and a sharp pointer on draw and stance.");
@@ -29736,7 +29739,7 @@ isCogPublished = true;
       body: function (s) {
         var out = [
           "Langston's herbalist, engaged to Maybelline before her death, who spoke at her funeral. A tall, handsome human in his late twenties with an easy, magnetic grace, he has smooth sun-warmed tan skin, a sculpted jawline, and a neatly trimmed dark brown beard and mustache.",
-          "Wavy dark chestnut-brown hair falls loosely across his brow in a deliberate, artful fringe, framing warm honey-brown eyes that convey gentle sorrow and quiet charm. He wears a practical forest-green wool tunic over a cream linen shirt, supple calfskin boots, and garden-stained leather gloves, equally at home tending his crowded herb rows or working the brewing bench."
+          "Wavy dark chestnut-brown hair falls loosely across his brow in a deliberate, artful fringe, framing warm honey-brown eyes that convey gentle sorrow and quiet charm. He wears a practical forest-green wool tunic over a cream linen shirt, supple calfskin boots, and leather gloves, equally at home tending his crowded herb rows or working the brewing bench."
         ];
         if (Number(s.wol_funeral_day) > 0) {
           out.push("After the funeral he asked how you had known Maybelline and told you to come to his home for whatever you needed.");
@@ -29770,8 +29773,8 @@ isCogPublished = true;
       unlock: "wol_met_roi",
       body: function (s) {
         var out = [
-          "The druid of Langston's grove: a stocky, barrel-chested Mountain Dwarf in his early seventies who moves with surprisingly springy, loping agility. His completely bald, smooth dome shines in the sun above weather-beaten bronze skin, with a broad bulbous nose reddened at the nostrils from seasonal sneezes and polypox.",
-          "A thick, bristly reddish-brown beard braided with dried river grass and willow twigs frames bright, mischievous hazel-green eyes that sparkle with nature magic. Draped in a rough-spun homespun tunic layered with patched deer-hide and badger pelts, horn buttons, and mud-crusted leather gaiters, he commands dancing motes of druidic fire over his calloused palms."
+          "The druid of Langston's grove: a stocky, barrel-chested Mountain Dwarf in his early seventies who moves with surprisingly springy, loping agility. He is bald, with weather-beaten bronze skin and a broad, bulbous nose.",
+          "A thick, bristly reddish-brown beard braided with dried river grass and willow twigs frames bright, mischievous hazel-green eyes that sparkle with nature magic. Draped in a rough-spun homespun tunic layered with patched deer-hide and badger pelts, horn buttons, and leather gaiters, he commands dancing motes of druidic fire over his calloused palms."
         ];
         if (truthy(s.wol_met_mayor) || Number(s.wol_funeral_day) > 0) {
           out.push("He spoke at Maybelline's funeral. His circle assigned him to Langston, and he acts as its spiritual counsel and its guide among the forces of nature.");
@@ -29879,8 +29882,8 @@ isCogPublished = true;
       unlock: function (s) { return truthy(s.ba_know_head) || truthy(s.ba_hl_head_opened); },
       body: function (s) {
         var out = [
-          "The village head of [[barolo|Barolo]], a tall, lean human in his mid-fifties with a stooped posture earned through decades hunched over parchment rolls and ledgers. Thin iron-grey hair recedes at his temples above pale, parchment-toned skin creased with squint lines, a narrow aquiline nose, and an ever-present ink smudge along his right temple. Mild, observant slate-blue eyes peer through silver-rimmed spectacles as he works unhurriedly with split goose quill and drying blotter.",
-          "Clad in a dark plum woollen tunic with ink-soaked cuffs over an unbleached linen shirt and a worn leather vest fitted with quill slots, he sits at a window table in the Village Head's Hall, writing down what he hears as he listens because he forgets what has not been recorded. He is known as slow, fair, and careful with every boundary and contract."
+          "The village head of [[barolo|Barolo]], a tall, lean human in his mid-fifties with a stooped posture earned through decades hunched over parchment rolls and ledgers. His thin iron-grey hair recedes at the temples. He has pale, parchment-toned skin, a narrow aquiline nose, and squint lines around his mild slate-blue eyes. He peers through silver-rimmed spectacles as he works unhurriedly with split goose quill and drying blotter.",
+          "Clad in a dark plum woollen tunic over an unbleached linen shirt and a worn leather vest fitted with quill slots, he sits at a window table in the Village Head's Hall, writing down what he hears as he listens because he forgets what has not been recorded. He is known as slow, fair, and careful with every boundary and contract."
         ];
         if (truthy(s.ba_hl_asked_post)) {
           out.push("He was once the clerk to the old village head. When his predecessor died at the table mid-sentence, Hobart was the only one who could read the hand; Mayor [[anathram|Anathram]] confirmed his appointment under the Countess's seal that spring.");
@@ -29905,7 +29908,7 @@ isCogPublished = true;
       unlock: "met_margot_durnell",
       body: function (s) {
         var out = [
-          "Master Cellan Durnell's daughter and heir, a compact, capable human woman in her mid-twenties who runs the daily work of [[barolo|Durnell Yard]] along Barolo's broad cart lane. She has sun-browned skin, dark brown hair pinned back with a wooden comb, sharp hazel eyes, and chalk smudges on her rolled linen sleeve beneath a dark russet wool vest."
+          "Master Cellan Durnell's daughter and heir, a compact, capable human woman in her mid-twenties who runs the daily work of [[barolo|Durnell Yard]] along Barolo's broad cart lane. She has sun-browned skin, dark brown hair pinned back with a wooden comb, and sharp hazel eyes. She wears a dark russet wool vest over linen with the sleeves rolled up."
         ];
         if (s.ba_sc_ending === "turned_in") {
           out.push("When you caught her barrelman [[giles_stroud|Giles Stroud]] siphoning House Durnell's reserve wine and topping the casks up with vinegar, she put Giles on Hobart Thring's roll to work off the loss and opened Durnell Yard's gate to you.");
@@ -29935,7 +29938,7 @@ isCogPublished = true;
       unlock: "met_giles_stroud",
       body: function (s) {
         var out = [
-          "A broad-shouldered human cellar hand in his early thirties working House Durnell's barrels in [[barolo|Barolo]], with a pale anxious face, thinning light-brown hair under a stained wool cap, wine-darkened knuckles, and a heavy canvas apron."
+          "A broad-shouldered human cellar hand in his early thirties working House Durnell's barrels in [[barolo|Barolo]], with a pale anxious face, thinning light-brown hair under a wool cap, and a heavy canvas apron."
         ];
         if (truthy(s.ba_sc_lead_giles) || truthy(s.ba_sc_finished)) {
           out.push("Deep in debt from the night dice table at The Red Stave, he agreed to siphon House Durnell's reserve wine for a Langston road-buyer and refill the estate barrels with watered cheap vinegar.");
@@ -29961,7 +29964,7 @@ isCogPublished = true;
       body: function (s) {
         var out = [
           "The lively, round-faced halfling innkeeper of the [[barolo|Red Stave]], in her early forties with a plump, energetic build. Her sun-warmed, rosy complexion is punctuated by dimpled cheeks and a quick, perceptive smile, while warm hazel eyes sparkle with sharp hospitality. A thick coronet braid of rich auburn hair bears a striking silver-grey streak across the crown.",
-          "Dressed in a fitted wine-red woollen bodice over an embroidered gold-and-cream blouse and heavy canvas apron, her stout forearms are stained deep purple to the elbow from countless autumn pressings. She stands briskly on a wooden step behind the counter so she can oversee the taproom, a heavy iron ring of cellar keys clinking at her hip as she dries tall wine flutes."
+          "The innkeeper has stout forearms and has worked the wine press through many autumns. She wears a fitted wine-red woollen bodice over an embroidered gold-and-cream blouse, with a heavy canvas apron. She stands briskly on a wooden step behind the counter so she can oversee the taproom, a heavy iron ring of cellar keys clinking at her hip as she dries tall wine flutes."
         ];
         if (truthy(s.ba_rs_talk_opened)) {
           out.push("She keeps a sharp eye on the hall, knowing the people who grow the wine, the ones who haul it, and the ones who drink it.");
@@ -30068,8 +30071,8 @@ isCogPublished = true;
       unlock: "bm_mare_prep_groom",
       body: function (s) {
         var out = [
-          "A lean, freckled human lad in his late teens from [[broadmead|Broadmead]]'s commons, taken on for the season as a junior groom at the Remount Yard under Sergeant [[dagny_marren|Dagny Marren]]. Sandy brown hair sticks to his damp forehead above anxious hazel eyes, and he works the stalls in a coarse undyed wool shirt under a scuffed leather apron, both palms blistered raw where a wet lead rope tore through his grip.",
-          "While leading the spotted mare Magpie back from the stream crossing, a rattling farm cart tipped a wooden pen fence beside them and sent the horse bolting uphill onto the open slopes. He warned you that banging wood spooks her and advised coming up low by her left shoulder."
+          "A lean, freckled human lad in his late teens from [[broadmead|Broadmead]]'s commons, taken on for the season as a junior groom at the Remount Yard under Sergeant [[dagny_marren|Dagny Marren]]. He has sandy brown hair and hazel eyes and works the stalls in a coarse undyed wool shirt under a scuffed leather apron.",
+          "He was leading the spotted mare Magpie back from the stream crossing when a rattling farm cart tipped a wooden pen fence beside them. The wet lead rope ran through his hands as she bolted uphill onto the open slopes, blistering both palms. He warned you that banging wood spooks her and advised coming up low by her left shoulder."
         ];
         if (truthy(s.bm_mare_finished)) {
           if (String(s.bm_mare_ending) === "returned") {
@@ -30130,8 +30133,8 @@ isCogPublished = true;
       unlock: function (s) { return truthy(s.fm_know_head) || truthy(s.fm_hl_opened); },
       body: function (s) {
         var out = [
-          "The village head and sole clerk of [[fallowmere|Fallowmere]], a lean, gangly human in his late thirties with a restless, slightly stooped frame. His narrow, earnest face is heavily freckled and sunburnt from long days walking field strips, framed by unruly curls of sandy-brown hair that spill over his ears. Wide, anxious hazel eyes blink rapidly when startled, accompanied by an apologetic, earnest expression.",
-          "He wears a faded russet work coat with ink-stained cuffs over a homespun linen shirt, mud-spattered boots, and a knotted surveyor's cord constantly wound around his nervous fingers. Tucking brass measuring ells and parchment boundary rolls beneath his arm, he speaks in rapid, looping sentences that frequently double back on themselves."
+          "The village head and sole clerk of [[fallowmere|Fallowmere]], a lean, gangly human in his late thirties with a restless, slightly stooped frame. His narrow, earnest face is heavily freckled, framed by unruly curls of sandy-brown hair that spill over his ears. Wide, anxious hazel eyes blink rapidly when startled, accompanied by an apologetic, earnest expression.",
+          "He wears a faded russet work coat over a homespun linen shirt, boots, and a knotted surveyor's cord constantly wound around his nervous fingers. Tucking brass measuring ells and parchment boundary rolls beneath his arm, he speaks in rapid, looping sentences that frequently double back on themselves."
         ];
         if (truthy(s.fm_hl_asked_post)) {
           out.push("He studied surveying in Langston with dreams of drawing grand maps of high ridges and rivers. When his booming father died, the elders found every field roll in Aubrey's hand and asked him to see out the autumn rent; he never left.");
@@ -30546,7 +30549,7 @@ isCogPublished = true;
       unlock: "met_ox_head",
       body: function (s) {
         var out = [
-          "The village head of [[oxworth|Oxworth]], a broad-shouldered, barrel-chested human man in his late fifties with a weathered, wind-reddened face, a heavy square jaw covered in coarse grey stubble, and steady grey eyes. A stiff leather brace wraps his crushed left forearm beneath a buttoned dark wool vest, and a brass-tipped, notched ash stick rests beside his rope-scarred knuckles on the oak counter.",
+          "The village head of [[oxworth|Oxworth]], a broad-shouldered, barrel-chested human man in his late fifties with a weathered face, a heavy square jaw covered in coarse grey stubble, and steady grey eyes. A stiff leather brace wraps his crushed left forearm beneath a buttoned dark wool vest, and a brass-tipped, notched ash stick rests beside his rope-scarred knuckles on the oak counter.",
           "Blunt, steady, and plainspoken without ceremony, he sits in the public hall handling Oxworth's fence disputes, brand counts, and road postings."
         ];
         if (truthy(s.ox_hl_asked_post)) {
@@ -30581,7 +30584,7 @@ isCogPublished = true;
       unlock: "met_sigrin",
       body: function (s) {
         var out = [
-          "The broad-shouldered, compact dwarf innkeeper of The [[oxworth|Yoke & Horn]] in her early sixties, with a hearty ruddy complexion, a cleft chin, and discerning dark brown eyes that size up strangers like steer ribs. Wearing thick dark-grey hair braided tight in twin plaits behind her ears and a heavy leather-trimmed apron over a green woollen tunic, she keeps an iron key ring and chalk tally slate at her hip, with ink stains on her thumb from counting receipts.",
+          "The broad-shouldered, compact dwarf innkeeper of The [[oxworth|Yoke & Horn]] in her early sixties, with a hearty ruddy complexion, a cleft chin, and discerning dark brown eyes that size up strangers like steer ribs. Wearing thick dark-grey hair braided tight in twin plaits behind her ears and a heavy leather-trimmed apron over a green woollen tunic, she keeps an iron key ring and chalk tally slate at her hip.",
           "Brisk, practical, and good-humoured without idle chatter, she measures strangers the way a buyer eyes ribs in the pens, yet still sets a dish of pickled turnip slices on the house at a first proper introduction."
         ];
         if (truthy(s.ox_yh_asked_self)) {
@@ -30608,7 +30611,7 @@ isCogPublished = true;
       unlock: "met_pc_head",
       body: function (s) {
         var out = [
-          "The village head of [[palmcote|Palmcote]], a spare, sun-browned human woman in her late fifties with silver-streaked dark hair pinned tight at the nape of her neck, deep lines around watchful brown eyes, and faint ink stains across her right knuckles. She wears a neat slate-grey wool waistcoat over a cream linen shirt with rolled sleeves, resting a polished ash walking stick against the trestle table beside her knee.",
+          "The village head of [[palmcote|Palmcote]], a spare, sun-browned human woman in her late fifties with silver-streaked dark hair pinned tight at the nape of her neck and deep lines around watchful brown eyes. She wears a neat slate-grey wool waistcoat over a cream linen shirt with rolled sleeves, resting a polished ash walking stick against the trestle table beside her knee.",
           "Calm, unhurried, and diplomatic, she sits in the Gathering Hall updating the leather-bound village register, hearing terrace-wall matters, and tending the slatted notice rack of Hartwell road postings and local errands."
         ];
         if (truthy(s.pc_gh_asked_village)) {
@@ -30632,7 +30635,7 @@ isCogPublished = true;
       unlock: "met_odda",
       body: function (s) {
         var out = [
-          "The stout, broad-shouldered human innkeeper of The [[palmcote|Green Branch]] in her sixties, with a long grey braid slung over one shoulder, a sun-creased face, and a steady, unhurried gaze. Wearing a heavy linen apron tied high over a plain brown woollen kirtle with flour dried pale along her rolled sleeves and forearms, she bakes loaves in the hearthside clay oven, ladles bean-and-olive stew, and rents out the rooms upstairs."
+          "The stout, broad-shouldered human innkeeper of The [[palmcote|Green Branch]] in her sixties, with a long grey braid slung over one shoulder, a sun-creased face, and a steady, unhurried gaze. Wearing a heavy linen apron tied high over a plain brown woollen kirtle with rolled sleeves, she bakes loaves in the hearthside clay oven, ladles bean-and-olive stew, and rents out the rooms upstairs."
         ];
         if (truthy(s.pc_gb_asked_village)) {
           out.push("Warm and direct at the counter, she slides newcomers a free dish of dark olives with a warning not to spit stones on her tiles, describing Palmcote as a quiet slope of olive groves and walled beehives hauling baskets down to Hartwell.");
@@ -30710,7 +30713,7 @@ isCogPublished = true;
       unlock: "met_bailiff_kelm",
       body: function (s) {
         var out = [
-          "A thickset human bailiff in his late forties with grey stubble, a heavy jaw, and a dark wool coat smelling of wine and crushed fruit, overseeing [[house_ferrand|House Ferrand]]'s weighing scale and stone pressing house above [[palmcote|Palmcote]]."
+          "A thickset human bailiff in his late forties with grey stubble, a heavy jaw, and a dark wool coat, overseeing [[house_ferrand|House Ferrand]]'s weighing scale and stone pressing house above [[palmcote|Palmcote]]."
         ];
         if (truthy(s.pc_sw_proof_verified)) {
           out.push("He bored out House Ferrand's brass scale weights and packed them with lead shot, so the villagers' baskets weighed light and he could sell the extra oil for himself.");
@@ -30793,7 +30796,7 @@ isCogPublished = true;
       unlock: "met_willem",
       body: function (s) {
         var out = [
-          "The tall, lean human innkeeper of The [[millstow|Turning Sail]] in his late thirties, with pale wind-chapped skin, a neat brown beard flecked with grey, tied-back dark hair, and easygoing blue-grey eyes. He wears a heavy oatmeal linen shirt with rolled sleeves, a dark wool waistcoat, and a flour-smudged apron, with a faint oven burn scar across the back of his left hand."
+          "The tall, lean human innkeeper of The [[millstow|Turning Sail]] in his late thirties, with pale skin, a neat brown beard flecked with grey, tied-back dark hair, and easygoing blue-grey eyes. He wears a heavy oatmeal linen shirt with rolled sleeves, a dark wool waistcoat, and an apron, with a faint oven burn scar across the back of his left hand."
         ];
         if (truthy(s.ml_ts_asked_self)) {
           out.push("Raised a baker's son in Hartwell, he married a Millstow miller's daughter and took over the old roadside house eight years ago. They split the work down the middle: she handles the morning baking, upstairs linen, and harvest help at her father's windmill while he tends the perch cauldron, cider cask, and common room.");
@@ -30819,7 +30822,7 @@ isCogPublished = true;
       unlock: "met_ml_head",
       body: function (s) {
         var out = [
-          "The village head of [[millstow|Millstow]], a sturdy, round-cheeked halfling woman in her early fifties with sun-tanned skin, keen hazel eyes crinkling behind low-perched brass spectacles, and thick auburn-grey hair tucked under a plain linen kerchief. Wearing a faded blue wool vest over a chalk-dusted rolled-sleeve shirt, she sits on a tall wooden chair with a worn leather satchel slung over its back.",
+          "The village head of [[millstow|Millstow]], a sturdy, round-cheeked halfling woman in her early fifties with sun-tanned skin, keen hazel eyes crinkling behind low-perched brass spectacles, and thick auburn-grey hair tucked under a plain linen kerchief. Wearing a faded blue wool vest over a shirt with rolled sleeves, she sits on a tall wooden chair with a worn leather satchel slung over its back.",
           "Crisp, practical, and briskly polite, she keeps Millstow's grain-measure books and shore-mooring tallies at the Gathering Hall while tending the slatted notice rack."
         ];
         if (truthy(s.ml_gh_asked_mills)) {
@@ -30846,7 +30849,7 @@ isCogPublished = true;
       unlock: "met_orik",
       body: function (s) {
         var out = [
-          "The boatwright at [[millstow|Millstow]]'s Lake Landing, a broad-shouldered half-orc man in his mid-forties with weather-beaten olive-grey skin, blunted lower tusks, short black hair silvering at the temples, and steady brown eyes. Wearing a sleeveless oiled-leather vest over a coarse grey linen shirt with pitch-stained forearms and a canvas tool-roll belted at his hip, he works beside the tarred-timber boat-shed."
+          "The boatwright at [[millstow|Millstow]]'s Lake Landing, a broad-shouldered half-orc man in his mid-forties with weather-beaten olive-grey skin, blunted lower tusks, short black hair silvering at the temples, and steady brown eyes. Wearing a sleeveless oiled-leather vest over a coarse grey linen shirt with a canvas tool-roll belted at his hip, he works beside the tarred-timber boat-shed."
         ];
         if (truthy(s.ml_ld_asked_craft)) {
           out.push("After ten years hanging ribs on salt-water merchant hulls in Port Valen's shipyards, he settled on Azure Lake twelve years ago to build and patch flat-bottomed oak skiffs for Millstow, Oatcroft, and Reedmere.");
@@ -30925,7 +30928,7 @@ isCogPublished = true;
       unlock: "met_ht_steward",
       body: function (s) {
         var out = [
-          "The Town Steward of [[hartwell|Hartwell]] for House Falwick, a lean, brisk human man in his early fifties with silver-streaked dark hair combed flat, observant pale-blue eyes, and an ink-stained right thumb. Wearing a slate-blue wool coat fastened with House Falwick's brass clasp, he oversees the clerks' counters and Contract Board in Hartwell Hall."
+          "The Town Steward of [[hartwell|Hartwell]] for House Falwick, a lean, brisk human man in his early fifties with silver-streaked dark hair combed flat and observant pale-blue eyes. Wearing a slate-blue wool coat fastened with House Falwick's brass clasp, he oversees the clerks' counters and Contract Board in Hartwell Hall."
         ];
         if (truthy(s.ht_hl_asked_duties)) {
           out.push("He handles oil-press weigh-rolls, road warrants, trade charters, and village dispatches from Palmcote, Oxworth, and Millstow, referring noble petitions up to Viscountess Odile Falwick at Hartwell Keep.");
@@ -30968,7 +30971,7 @@ isCogPublished = true;
       unlock: "met_gavin",
       body: function (s) {
         var out = [
-          "The broad-shouldered human blacksmith running The Anvil & Bit on [[hartwell|Hartwell]]'s Tradesmen's Row, in his late forties with ash-flecked close-cropped brown hair, grey jaw stubble, steady dark-hazel eyes, and a scorched leather apron."
+          "The broad-shouldered human blacksmith running The Anvil & Bit on [[hartwell|Hartwell]]'s Tradesmen's Row, in his late forties with close-cropped brown hair, grey jaw stubble, steady dark-hazel eyes, and a scorched leather apron."
         ];
         if (truthy(s.ht_sm_asked_craft)) {
           out.push("After twelve years shoeing chargers and riveting mail for House Falwick's riders, he leased the town forge to keep the watchmen's blades dressed while forging practical weapons and armor for Vale travelers.");
@@ -31140,7 +31143,7 @@ isCogPublished = true;
       unlock: "met_orla",
       body: function (s) {
         var out = [
-          "The wiry, blunt-spoken halfling bowyer and fletcher running The [[esthorpe|Archery Lodge]] in her late thirties, with wind-tanned skin, sharp grey-green eyes, short-cropped dark hair clear of a bowstring, resin- and dye-stained fingers, and a stiff leather shooting tab looped at her belt. She trades hunting bows, shortbows, and longbows from her bench and presides over Esthorpe's seasonal bow matches."
+          "The wiry, blunt-spoken halfling bowyer and fletcher running The [[esthorpe|Archery Lodge]] in her late thirties, with wind-tanned skin, sharp grey-green eyes, short-cropped dark hair clear of a bowstring, and a stiff leather shooting tab looped at her belt. She trades hunting bows, shortbows, and longbows from her bench and presides over Esthorpe's seasonal bow matches."
         ];
         if (truthy(s.eth_lg_asked_lodge)) {
           out.push("She credits Esthorpe's lodge to goose wings and local pride: stiff grey pinion feathers from the village coops, straight ash staves from Harwick and Caldby's wood-edge, and three generations of Reyner bowmen who built a dry bench beside the target banks.");
@@ -31239,7 +31242,7 @@ isCogPublished = true;
       unlock: "met_mabel",
       body: function (s) {
         var out = [
-          "The wiry, dry-humored human innkeeper of The [[addercombe|Old Stirrup]] in her early fifties, with sun-freckled cheeks, silver-streaked brown hair pinned under a plain linen cap, and a heavy flour-dusted wool apron."
+          "The wiry, dry-humored human innkeeper of The [[addercombe|Old Stirrup]] in her early fifties, with sun-freckled cheeks, silver-streaked brown hair pinned under a plain linen cap, and a heavy wool apron."
         ];
         if (truthy(s.adc_os_asked_village)) {
           out.push("She sees Addercombe swing between quiet orchard months and muster season, when Harwick recruits fill her benches and hayloft while the cottages feed the road. She still remembers Toby Barker, whose widowed mother down the lane received only his belt-knife and a three-line note from Carrowmark.");
@@ -31265,7 +31268,7 @@ isCogPublished = true;
       unlock: "met_marion",
       body: function (s) {
         var out = [
-          "The reeve of [[addercombe|Addercombe]], a composed human woman in her late forties with dark hair threaded with silver tied back in a knot, steady grey eyes, weathered hands stained with apple sap and ink, and a plain wool shawl over dark linen. She works from the nearer trestle table in The Reeve's Hall beside a locked oak chest."
+          "The reeve of [[addercombe|Addercombe]], a composed human woman in her late forties with dark hair threaded with silver tied back in a knot, steady grey eyes, weathered hands, and a plain wool shawl over dark linen. She works from the nearer trestle table in The Reeve's Hall beside a locked oak chest."
         ];
         if (truthy(s.adc_rh_asked_manor)) {
           out.push("She explains that Addercombe is a true manor held from Viscount Baldric Reyner by knight-service under Sir Gervase Thorne, whose court sits at Thorne Hall for rents and field disputes. Each autumn after the apple harvest, the cottage householders name a reeve by show of hands and Sir Gervase confirms the choice.");
@@ -80818,8 +80821,8 @@ window.OVERWORLD_RASTER = {"hash":"db7d5f1a4b4772cb","unit":130,"x":-2250,"y":-2
 
 ;
 /* GENERATED by tools/gen_ui_art.js: the place backdrops in /scenery, each a day-and-night pair or a single picture, and a version stamp for each (scenery.js reads it). Do not edit. */
-window.SCENERY_ART = {"7_lantern_lane":"pair","addercombe":"pair","alderford":"pair","alderford_gatehouse_guardroom":"pair","ashrun_holt_burnt_smithy":"pair","ashrun_holt_clearing":"pair","ashrun_holt_hide_yard":"pair","ashrun_holt_longhouse":"pair","ashrun_holt_rebuilt_smithy":"pair","ashrun_holt_work_yards":"pair","ashrun_mouth":"pair","barleycross_harvest_home":"pair","barolo":"pair","barolo_durnell_yard":"pair","barolo_market":"pair","barolo_vineyard_roads":"pair","black_oath_gangway_loft":"pair","black_sinks_causeway_before":"pair","black_sinks_gilded_scales_toll_fort":"pair","brinewick":"pair","brinewick_tide_house":"pair","broadmead":"pair","broadmead_villageheadhall":"pair","carrion_compound":"pair","carrowmark_bailey":"pair","city_harbour":"pair","city_wagon_yard":"pair","civic_cathedral_exterior":"pair","civic_cathedral_nave":"pair","civic_heights":"pair","civic_port_watch":"pair","civic_saint_althea_chapel":"pair","dennholt_gate":"pair","dennholt_market":"pair","dennholt_village":"pair","dredge_boat_sheds":"pair","dredge_duckboard_market":"pair","dredge_end":"pair","dredge_flooded_lower_steps":"pair","dredge_lamp_stair":"pair","dredge_upper_gangways":"pair","esthorpe_archery_lodge":"pair","esthorpe":"pair","esthorpe_market":"pair","fallowmere_bean_strip":"pair","fallowmere_grey_gander":"pair","fallowmere_market":"pair","fallowmere_pond_green":"pair","fellgate":"pair","forest":"pair","forrest_village_stable":"pair","generic_camp_tent_interior":"pair","generic_city_slum_street":"pair","generic_city_street":"pair","generic_curing_shed":"pair","generic_drainage_cut":"pair","generic_manor_grounds":"pair","generic_market_lane_chaos":"pair","generic_parlour":"pair","generic_quiet_lodgings":"pair","generic_town_inn":"pair","generic_town_inn_room":"pair","generic_town_stable":"pair","generic_town_street":"pair","generic_trade_shop":"pair","generic_trade_shop_open":"pair","generic_village_gathering_hall":"pair","generic_village_inn":"pair","generic_village_inn_room":"pair","generic_village_pasture":"pair","generic_warehouse_undercroft":"pair","generic_workshop_smithy":"pair","grey_river_barge":"pair","greybank_cottage_outside":"pair","grey_gorge_outlaw_camp":"pair","grey_gorge_rim_camp":"pair","grey_river_gorge_arch":"pair","hartwell":"pair","hartwell_keep":"pair","heather_moors":"pair","janna_hearth_alcove":"pair","kestrel_watchtower_room":"pair","langston_bandit_camp":"pair","langston":"pair","langston_dryads_clearing":"pair","langston_hall":"pair","langston_mayors_house":"pair","langston_true_sun_cemetery":"pair","langston_true_sun_temple_exterior":"pair","langston_true_sun_temple_rotunda":"pair","langston_watch_room":"pair","longfold_fair_sun_pillar":"pair","longshade_barks_glade":"pair","longshade_burning_grove_burning":"pair","longshade_burning_grove_charred":"pair","longshade_fluralainns_bower":"pair","longshade_fluralainns_grove_regrowth":"pair","longshade_root_hollow":"pair","longshade_trampled_clearing":"pair","longshade_watchtower":"pair","marlcross_cottage":"pair","marlcross_windmill":"pair","middle_ward_bakehouse":"pair","middle_ward_bathhouse":"pair","middle_ward":"pair","millstow":"pair","millstow_lake_landing":"pair","millstow_market":"pair","millstow_southern_cove":"pair","overworld_forest_road":"pair","overworld_hilly_road":"pair","oxworth_market":"pair","oxworth_salting_yard":"pair","oxworth_south_sinkholes":"pair","oxworth_yoke_and_horn":"pair","palmcote":"pair","palmcote_market":"pair","palmcote_olive_yard":"pair","palmcote_pressing_house":"pair","palmcote_verner_cottage":"pair","patrician_avenue":"pair","patrician_inner_gate":"pair","patrician_terrace_walk":"pair","pellam_cottage":"pair","pellam_farm":"pair","port_valen_fishmongers_slip":"pair","port_valen_iron_wharves":"pair","port_valen_middle_ward_house_move":"pair","port_valen_river_gate":"pair","port_valen_weigh_house":"pair","port_valen_wreck_bell_pier":"pair","redvein":"pair","redvein_red_lantern":"pair","redvein_stone_lookout":"pair","remount_yard":"pair","river_carters_lot":"pair","rois_grove":"pair","rois_grove_shelter":"pair","saint_althea_chapel":"pair","shared_factors_hall":"pair","stonewatch":"pair","talia_loft":"pair","the_brackwater_marshes":"pair","the_chalk_plains":"pair","the_gullet_gorge":"pair","the_rattlestone_foothills":"pair","the_scar_hills":"pair","the_splitjaw_ravines":"pair","timbermouth":"pair","timbermouth_watch_post":"pair","timber_wagon_lot":"pair","tomlin_cottage":"pair","tomlin_herbalist_workroom":"pair","town_market":"pair","town_warehouse_loft":"pair","vale_gate_wagon_lot":"pair","vane_contract_office":"pair","varren_armory_shed":"pair","village_green":"pair","village_shrine":"pair","village_stable_yard":"pair","western_vale_road":"pair","whitefold_cut_road_collapse":"pair","whitefold":"pair","whitefold_fleecefold":"pair","ysolde_workroom":"pair","barolo_red_stave":"single","barolo_village_heads_hall":"single","barolo_wine_cellar":"single","black_oath_upstairs_room":"single","black_lantern":"single","black_lantern_back":"single","black_sinks_captured_gatehouse_bivouac":"single","civic_council_gallery":"single","civic_council_hall":"single","civic_gilded_scales":"single","civic_hiring_hall":"single","civic_magistrates_court":"single","civic_tax_windows":"single","dredge_corve_parlor":"single","dredge_corve_private_chamber":"single","generic_building_ablaze":"single","generic_domestic_cellar":"single","generic_farm_hayloft":"single","generic_fireside_parlor":"single","generic_manor_study":"single","generic_tavern_inn":"single","generic_watch_captain_office":"single","generic_watch_post_night":"single","greybank_cottage_inside":"single","langston_mayors_parlor":"single","langston_meeting_hall_office":"single","langston_pickled_hen_funeral":"single","langston_solaine_quarters":"single","langston_town_square_accusation":"single","langston_true_sun_mausoleum":"single","langston_true_sun_temple_courtyard_crimson":"single","langston_true_sun_temple_kitchen":"single","langston_true_sun_temple_library":"single","langston_true_sun_temple_refectory":"single","langston_true_sun_temple_rotunda_crimson":"single","langston_true_sun_undercroft_charnel_chamber":"single","langston_true_sun_werewolf_lair":"single","patrician_gilt_needle":"single","port_valen_cargo_warehouse_watch":"single","port_valen_patrician_gala_salon":"single","port_valen_private_supper":"single","port_valen_wedding_hall":"single","prologue_camp_night":"single","redvein_south_tunnel":"single","sewer":"single","the_crooked_halter":"single","timbermouth_clara_loft":"single"};
-window.SCENERY_V = {"7_lantern_lane":"toc7mb","addercombe":"tpgzbw","alderford":"tn0w13","alderford_gatehouse_guardroom":"tpjqta","ashrun_holt_burnt_smithy":"toz4ox","ashrun_holt_clearing":"tn0zvx","ashrun_holt_hide_yard":"tn0zvx","ashrun_holt_longhouse":"tn0w13","ashrun_holt_rebuilt_smithy":"toz8v9","ashrun_holt_work_yards":"tn0zvy","ashrun_mouth":"tn0w14","barleycross_harvest_home":"tpfsur","barolo":"tnuu7v","barolo_durnell_yard":"tpdyrj","barolo_market":"tnuu7w","barolo_vineyard_roads":"tnuu7w","black_oath_gangway_loft":"toacf5","black_sinks_causeway_before":"tn0w15","black_sinks_gilded_scales_toll_fort":"tn0w15","brinewick":"tn0w16","brinewick_tide_house":"tn0w17","broadmead":"tnvlk1","broadmead_villageheadhall":"tnvlk2","carrion_compound":"tn0w18","carrowmark_bailey":"tpjqtb","city_harbour":"tn0w19","city_wagon_yard":"tnqcbf","civic_cathedral_exterior":"tn0w1a","civic_cathedral_nave":"tn0w1a","civic_heights":"tn0w1b","civic_port_watch":"tn0w1c","civic_saint_althea_chapel":"tn0w1d","dennholt_gate":"tpjqtd","dennholt_market":"tpjqte","dennholt_village":"tpjqtf","dredge_boat_sheds":"tn0w1e","dredge_duckboard_market":"tn0w1f","dredge_end":"tn0w1g","dredge_flooded_lower_steps":"tn0w1h","dredge_lamp_stair":"tn0w1i","dredge_upper_gangways":"tn0w1i","esthorpe_archery_lodge":"tpalck","esthorpe":"tpakjw","esthorpe_market":"tpal9p","fallowmere_bean_strip":"tpf2y6","fallowmere_grey_gander":"tnw5k1","fallowmere_market":"tnw5k2","fallowmere_pond_green":"tnw5k2","fellgate":"to5c34","forest":"tn0w1j","forrest_village_stable":"to5kvt","generic_camp_tent_interior":"tn0w1k","generic_city_slum_street":"tn0w1l","generic_city_street":"tn0w1m","generic_curing_shed":"tn0w1n","generic_drainage_cut":"to6leo","generic_manor_grounds":"to6lep","generic_market_lane_chaos":"to6lep","generic_parlour":"tp8743","generic_quiet_lodgings":"tn0w1n","generic_town_inn":"tn0w1o","generic_town_inn_room":"tn0w1p","generic_town_stable":"to4jau","generic_town_street":"tn0w1q","generic_trade_shop":"towt7f","generic_trade_shop_open":"tnj9p0","generic_village_gathering_hall":"tn0w1r","generic_village_inn":"tn0w1s","generic_village_inn_room":"tn0w1s","generic_village_pasture":"tn0zdf","generic_warehouse_undercroft":"tn0w1t","generic_workshop_smithy":"tn0w1u","grey_river_barge":"tno2y0","greybank_cottage_outside":"toykhz","grey_gorge_outlaw_camp":"to7jht","grey_gorge_rim_camp":"to7jhu","grey_river_gorge_arch":"to7i98","hartwell":"tp7qjb","hartwell_keep":"tp8azp","heather_moors":"tphvh6","janna_hearth_alcove":"tohmrs","kestrel_watchtower_room":"tno8r5","langston_bandit_camp":"tnsbju","langston":"tnoxw5","langston_dryads_clearing":"tnsbju","langston_hall":"tnuljz","langston_mayors_house":"tnsbjv","langston_true_sun_cemetery":"tnsinr","langston_true_sun_temple_exterior":"tnsinr","langston_true_sun_temple_rotunda":"tnsins","langston_watch_room":"tpjqtg","longfold_fair_sun_pillar":"tnvlk3","longshade_barks_glade":"tns429","longshade_burning_grove_burning":"tns42a","longshade_burning_grove_charred":"tns42b","longshade_fluralainns_bower":"tog3gz","longshade_fluralainns_grove_regrowth":"tns42d","longshade_root_hollow":"tns42e","longshade_trampled_clearing":"tpfsus","longshade_watchtower":"tns42e","marlcross_cottage":"tpd6fr","marlcross_windmill":"tpd6fr","middle_ward_bakehouse":"tn0w1v","middle_ward_bathhouse":"tn0w1v","middle_ward":"tn0w1w","millstow":"tp6b61","millstow_lake_landing":"tp6qp6","millstow_market":"tp6cuy","millstow_southern_cove":"tp7ll4","overworld_forest_road":"tn0w1x","overworld_hilly_road":"tn0w1y","oxworth_market":"toi8nd","oxworth_salting_yard":"tolhk2","oxworth_south_sinkholes":"tp4k67","oxworth_yoke_and_horn":"toi8yg","palmcote":"tolu8f","palmcote_market":"toneeg","palmcote_olive_yard":"tp2rsg","palmcote_pressing_house":"tp2rsh","palmcote_verner_cottage":"tp2rsh","patrician_avenue":"tn0w1z","patrician_inner_gate":"tn0w20","patrician_terrace_walk":"tn0w20","pellam_cottage":"tpbwfz","pellam_farm":"tpbaqt","port_valen_fishmongers_slip":"tn14y2","port_valen_iron_wharves":"tn14y2","port_valen_middle_ward_house_move":"tnnh5p","port_valen_river_gate":"tn0w21","port_valen_weigh_house":"tn14y3","port_valen_wreck_bell_pier":"tn14y4","redvein":"tn0w22","redvein_red_lantern":"tp5kei","redvein_stone_lookout":"tp5kei","remount_yard":"tnvlk3","river_carters_lot":"tnqcbg","rois_grove":"tnr4up","rois_grove_shelter":"tnr4uq","saint_althea_chapel":"tn0w23","shared_factors_hall":"tn0w23","stonewatch":"tn1okk","talia_loft":"tn0w24","the_brackwater_marshes":"tphvh6","the_chalk_plains":"tphvh6","the_gullet_gorge":"tphvh7","the_rattlestone_foothills":"tphvh8","the_scar_hills":"tphvh8","the_splitjaw_ravines":"tn1okl","timbermouth":"tn0w25","timbermouth_watch_post":"tpjqth","timber_wagon_lot":"tnqcbh","tomlin_cottage":"tnqsyp","tomlin_herbalist_workroom":"tnqmpo","town_market":"tn0w26","town_warehouse_loft":"tn0w27","vale_gate_wagon_lot":"tnqcbh","vane_contract_office":"tno6ym","varren_armory_shed":"tno8r5","village_green":"tn0w27","village_shrine":"tn0w28","village_stable_yard":"tn0w29","western_vale_road":"tnp1h0","whitefold_cut_road_collapse":"tnndgc","whitefold":"tn0w2a","whitefold_fleecefold":"tn0w2a","ysolde_workroom":"tno8r6","barolo_red_stave":"tnuu7w","barolo_village_heads_hall":"tnuu7x","barolo_wine_cellar":"tpdyrj","black_oath_upstairs_room":"tnnisf","black_lantern":"to50sf","black_lantern_back":"to50sf","black_sinks_captured_gatehouse_bivouac":"tn0w2b","civic_council_gallery":"tn0w2b","civic_council_hall":"tn0w2b","civic_gilded_scales":"tn0w2c","civic_hiring_hall":"tn0w2c","civic_magistrates_court":"tn0w2c","civic_tax_windows":"tn0w2d","dredge_corve_parlor":"tn0w2d","dredge_corve_private_chamber":"tn0w2d","generic_building_ablaze":"to6leq","generic_domestic_cellar":"tn0xmf","generic_farm_hayloft":"tn0zdf","generic_fireside_parlor":"to6leq","generic_manor_study":"to6ler","generic_tavern_inn":"tn0w2e","generic_watch_captain_office":"to6ler","generic_watch_post_night":"to6les","greybank_cottage_inside":"toykhz","langston_mayors_parlor":"tnsbjv","langston_meeting_hall_office":"tnowhr","langston_pickled_hen_funeral":"tnowfm","langston_solaine_quarters":"tnsins","langston_town_square_accusation":"tnsujm","langston_true_sun_mausoleum":"tnsins","langston_true_sun_temple_courtyard_crimson":"tnstsj","langston_true_sun_temple_kitchen":"tnsins","langston_true_sun_temple_library":"tnsint","langston_true_sun_temple_refectory":"tnsjmc","langston_true_sun_temple_rotunda_crimson":"tnstsj","langston_true_sun_undercroft_charnel_chamber":"tnstsk","langston_true_sun_werewolf_lair":"tnstsk","patrician_gilt_needle":"tn0w2f","port_valen_cargo_warehouse_watch":"tnnh5p","port_valen_patrician_gala_salon":"tnng13","port_valen_private_supper":"tnng12","port_valen_wedding_hall":"tnng13","prologue_camp_night":"tnj9p0","redvein_south_tunnel":"tp5kei","sewer":"tn0w2f","the_crooked_halter":"tnvlk4","timbermouth_clara_loft":"tpdgc3"};
+window.SCENERY_ART = {"7_lantern_lane":"pair","addercombe":"pair","alderford":"pair","alderford_gatehouse_guardroom":"pair","ashrun_holt_burnt_smithy":"pair","ashrun_holt_clearing":"pair","ashrun_holt_hide_yard":"pair","ashrun_holt_longhouse":"pair","ashrun_holt_rebuilt_smithy":"pair","ashrun_holt_work_yards":"pair","ashrun_mouth":"pair","barleycross_harvest_home":"pair","barolo":"pair","barolo_durnell_yard":"pair","barolo_market":"pair","barolo_vineyard_roads":"pair","black_oath_gangway_loft":"pair","black_sinks_causeway_before":"pair","black_sinks_gilded_scales_toll_fort":"pair","brinewick":"pair","brinewick_tide_house":"pair","broadmead":"pair","broadmead_villageheadhall":"pair","camp_forest":"pair","camp_hill_road":"pair","camp_marsh":"pair","camp_moor":"pair","camp_plains":"pair","camp_reach_road":"pair","camp_vale_road":"pair","carrion_compound":"pair","carrowmark_bailey":"pair","city_harbour":"pair","city_wagon_yard":"pair","civic_cathedral_exterior":"pair","civic_cathedral_nave":"pair","civic_heights":"pair","civic_port_watch":"pair","civic_saint_althea_chapel":"pair","dennholt_gate":"pair","dennholt_market":"pair","dennholt_village":"pair","dredge_boat_sheds":"pair","dredge_duckboard_market":"pair","dredge_end":"pair","dredge_flooded_lower_steps":"pair","dredge_lamp_stair":"pair","dredge_upper_gangways":"pair","esthorpe_archery_lodge":"pair","esthorpe":"pair","esthorpe_market":"pair","fallowmere_bean_strip":"pair","fallowmere_grey_gander":"pair","fallowmere_market":"pair","fallowmere_pond_green":"pair","fellgate":"pair","forest":"pair","forrest_village_stable":"pair","generic_camp_tent_interior":"pair","generic_city_slum_street":"pair","generic_city_street":"pair","generic_curing_shed":"pair","generic_drainage_cut":"pair","generic_manor_grounds":"pair","generic_market_lane_chaos":"pair","generic_parlour":"pair","generic_quiet_lodgings":"pair","generic_town_inn":"pair","generic_town_inn_room":"pair","generic_town_stable":"pair","generic_town_street":"pair","generic_trade_shop":"pair","generic_trade_shop_open":"pair","generic_village_gathering_hall":"pair","generic_village_inn":"pair","generic_village_inn_room":"pair","generic_village_pasture":"pair","generic_warehouse_undercroft":"pair","generic_workshop_smithy":"pair","grey_river_barge":"pair","greybank_cottage_outside":"pair","grey_gorge_outlaw_camp":"pair","grey_gorge_rim_camp":"pair","grey_river_gorge_arch":"pair","hartwell":"pair","hartwell_keep":"pair","heather_moors":"pair","janna_hearth_alcove":"pair","kestrel_watchtower_room":"pair","langston_bandit_camp":"pair","langston":"pair","langston_dryads_clearing":"pair","langston_hall":"pair","langston_mayors_house":"pair","langston_true_sun_cemetery":"pair","langston_true_sun_temple_exterior":"pair","langston_true_sun_temple_rotunda":"pair","langston_watch_room":"pair","longfold_fair_sun_pillar":"pair","longshade_barks_glade":"pair","longshade_burning_grove_burning":"pair","longshade_burning_grove_charred":"pair","longshade_fluralainns_bower":"pair","longshade_fluralainns_grove_regrowth":"pair","longshade_root_hollow":"pair","longshade_trampled_clearing":"pair","longshade_watchtower":"pair","marlcross_cottage":"pair","marlcross_windmill":"pair","middle_ward_bakehouse":"pair","middle_ward_bathhouse":"pair","middle_ward":"pair","millstow":"pair","millstow_lake_landing":"pair","millstow_market":"pair","millstow_southern_cove":"pair","overworld_forest_road":"pair","overworld_hilly_road":"pair","oxworth_market":"pair","oxworth_salting_yard":"pair","oxworth_south_sinkholes":"pair","oxworth_yoke_and_horn":"pair","palmcote":"pair","palmcote_market":"pair","palmcote_olive_yard":"pair","palmcote_pressing_house":"pair","palmcote_verner_cottage":"pair","patrician_avenue":"pair","patrician_inner_gate":"pair","patrician_terrace_walk":"pair","pellam_cottage":"pair","pellam_farm":"pair","port_valen_fishmongers_slip":"pair","port_valen_iron_wharves":"pair","port_valen_middle_ward_house_move":"pair","port_valen_river_gate":"pair","port_valen_weigh_house":"pair","port_valen_wreck_bell_pier":"pair","redvein":"pair","redvein_red_lantern":"pair","redvein_stone_lookout":"pair","remount_yard":"pair","river_carters_lot":"pair","rois_grove":"pair","rois_grove_shelter":"pair","saint_althea_chapel":"pair","shared_factors_hall":"pair","stonewatch":"pair","talia_loft":"pair","the_brackwater_marshes":"pair","the_chalk_plains":"pair","the_gullet_gorge":"pair","the_rattlestone_foothills":"pair","the_scar_hills":"pair","the_splitjaw_ravines":"pair","timbermouth":"pair","timbermouth_watch_post":"pair","timber_wagon_lot":"pair","tomlin_cottage":"pair","tomlin_herbalist_workroom":"pair","town_market":"pair","town_warehouse_loft":"pair","vale_gate_wagon_lot":"pair","vane_contract_office":"pair","varren_armory_shed":"pair","village_green":"pair","village_shrine":"pair","village_stable_yard":"pair","western_vale_road":"pair","whitefold_cut_road_collapse":"pair","whitefold":"pair","whitefold_fleecefold":"pair","ysolde_workroom":"pair","barolo_red_stave":"single","barolo_village_heads_hall":"single","barolo_wine_cellar":"single","black_oath_upstairs_room":"single","black_lantern":"single","black_lantern_back":"single","black_sinks_captured_gatehouse_bivouac":"single","civic_council_gallery":"single","civic_council_hall":"single","civic_gilded_scales":"single","civic_hiring_hall":"single","civic_magistrates_court":"single","civic_tax_windows":"single","dredge_corve_parlor":"single","dredge_corve_private_chamber":"single","generic_building_ablaze":"single","generic_domestic_cellar":"single","generic_farm_hayloft":"single","generic_fireside_parlor":"single","generic_manor_study":"single","generic_tavern_inn":"single","generic_watch_captain_office":"single","generic_watch_post_night":"single","greybank_cottage_inside":"single","langston_mayors_parlor":"single","langston_meeting_hall_office":"single","langston_pickled_hen_funeral":"single","langston_solaine_quarters":"single","langston_town_square_accusation":"single","langston_true_sun_mausoleum":"single","langston_true_sun_temple_courtyard_crimson":"single","langston_true_sun_temple_kitchen":"single","langston_true_sun_temple_library":"single","langston_true_sun_temple_refectory":"single","langston_true_sun_temple_rotunda_crimson":"single","langston_true_sun_undercroft_charnel_chamber":"single","langston_true_sun_werewolf_lair":"single","patrician_gilt_needle":"single","port_valen_cargo_warehouse_watch":"single","port_valen_patrician_gala_salon":"single","port_valen_private_supper":"single","port_valen_wedding_hall":"single","prologue_camp_night":"single","redvein_south_tunnel":"single","sewer":"single","the_crooked_halter":"single","timbermouth_clara_loft":"single"};
+window.SCENERY_V = {"7_lantern_lane":"toc7mb","addercombe":"tpgzbw","alderford":"tn0w13","alderford_gatehouse_guardroom":"tpjqta","ashrun_holt_burnt_smithy":"toz4ox","ashrun_holt_clearing":"tn0zvx","ashrun_holt_hide_yard":"tn0zvx","ashrun_holt_longhouse":"tn0w13","ashrun_holt_rebuilt_smithy":"toz8v9","ashrun_holt_work_yards":"tn0zvy","ashrun_mouth":"tn0w14","barleycross_harvest_home":"tpfsur","barolo":"tnuu7v","barolo_durnell_yard":"tpdyrj","barolo_market":"tnuu7w","barolo_vineyard_roads":"tnuu7w","black_oath_gangway_loft":"toacf5","black_sinks_causeway_before":"tn0w15","black_sinks_gilded_scales_toll_fort":"tn0w15","brinewick":"tn0w16","brinewick_tide_house":"tn0w17","broadmead":"tnvlk1","broadmead_villageheadhall":"tnvlk2","camp_forest":"tpk88x","camp_hill_road":"tpk88y","camp_marsh":"tpk88y","camp_moor":"tpk88z","camp_plains":"tpk88z","camp_reach_road":"tpk890","camp_vale_road":"tpk890","carrion_compound":"tn0w18","carrowmark_bailey":"tpjqtb","city_harbour":"tn0w19","city_wagon_yard":"tnqcbf","civic_cathedral_exterior":"tn0w1a","civic_cathedral_nave":"tn0w1a","civic_heights":"tn0w1b","civic_port_watch":"tn0w1c","civic_saint_althea_chapel":"tn0w1d","dennholt_gate":"tpjqtd","dennholt_market":"tpjqte","dennholt_village":"tpjqtf","dredge_boat_sheds":"tn0w1e","dredge_duckboard_market":"tn0w1f","dredge_end":"tn0w1g","dredge_flooded_lower_steps":"tn0w1h","dredge_lamp_stair":"tn0w1i","dredge_upper_gangways":"tn0w1i","esthorpe_archery_lodge":"tpalck","esthorpe":"tpakjw","esthorpe_market":"tpal9p","fallowmere_bean_strip":"tpf2y6","fallowmere_grey_gander":"tnw5k1","fallowmere_market":"tnw5k2","fallowmere_pond_green":"tnw5k2","fellgate":"to5c34","forest":"tn0w1j","forrest_village_stable":"to5kvt","generic_camp_tent_interior":"tn0w1k","generic_city_slum_street":"tn0w1l","generic_city_street":"tn0w1m","generic_curing_shed":"tn0w1n","generic_drainage_cut":"to6leo","generic_manor_grounds":"to6lep","generic_market_lane_chaos":"to6lep","generic_parlour":"tp8743","generic_quiet_lodgings":"tn0w1n","generic_town_inn":"tn0w1o","generic_town_inn_room":"tn0w1p","generic_town_stable":"to4jau","generic_town_street":"tn0w1q","generic_trade_shop":"towt7f","generic_trade_shop_open":"tnj9p0","generic_village_gathering_hall":"tn0w1r","generic_village_inn":"tn0w1s","generic_village_inn_room":"tn0w1s","generic_village_pasture":"tn0zdf","generic_warehouse_undercroft":"tn0w1t","generic_workshop_smithy":"tn0w1u","grey_river_barge":"tno2y0","greybank_cottage_outside":"toykhz","grey_gorge_outlaw_camp":"to7jht","grey_gorge_rim_camp":"to7jhu","grey_river_gorge_arch":"to7i98","hartwell":"tp7qjb","hartwell_keep":"tp8azp","heather_moors":"tphvh6","janna_hearth_alcove":"tohmrs","kestrel_watchtower_room":"tno8r5","langston_bandit_camp":"tnsbju","langston":"tnoxw5","langston_dryads_clearing":"tnsbju","langston_hall":"tnuljz","langston_mayors_house":"tnsbjv","langston_true_sun_cemetery":"tnsinr","langston_true_sun_temple_exterior":"tnsinr","langston_true_sun_temple_rotunda":"tnsins","langston_watch_room":"tpjqtg","longfold_fair_sun_pillar":"tnvlk3","longshade_barks_glade":"tns429","longshade_burning_grove_burning":"tns42a","longshade_burning_grove_charred":"tns42b","longshade_fluralainns_bower":"tog3gz","longshade_fluralainns_grove_regrowth":"tns42d","longshade_root_hollow":"tns42e","longshade_trampled_clearing":"tpfsus","longshade_watchtower":"tns42e","marlcross_cottage":"tpd6fr","marlcross_windmill":"tpd6fr","middle_ward_bakehouse":"tn0w1v","middle_ward_bathhouse":"tn0w1v","middle_ward":"tn0w1w","millstow":"tp6b61","millstow_lake_landing":"tp6qp6","millstow_market":"tp6cuy","millstow_southern_cove":"tp7ll4","overworld_forest_road":"tn0w1x","overworld_hilly_road":"tn0w1y","oxworth_market":"toi8nd","oxworth_salting_yard":"tolhk2","oxworth_south_sinkholes":"tp4k67","oxworth_yoke_and_horn":"toi8yg","palmcote":"tolu8f","palmcote_market":"toneeg","palmcote_olive_yard":"tp2rsg","palmcote_pressing_house":"tp2rsh","palmcote_verner_cottage":"tp2rsh","patrician_avenue":"tn0w1z","patrician_inner_gate":"tn0w20","patrician_terrace_walk":"tn0w20","pellam_cottage":"tpbwfz","pellam_farm":"tpbaqt","port_valen_fishmongers_slip":"tn14y2","port_valen_iron_wharves":"tn14y2","port_valen_middle_ward_house_move":"tnnh5p","port_valen_river_gate":"tn0w21","port_valen_weigh_house":"tn14y3","port_valen_wreck_bell_pier":"tn14y4","redvein":"tn0w22","redvein_red_lantern":"tp5kei","redvein_stone_lookout":"tp5kei","remount_yard":"tnvlk3","river_carters_lot":"tnqcbg","rois_grove":"tnr4up","rois_grove_shelter":"tnr4uq","saint_althea_chapel":"tn0w23","shared_factors_hall":"tn0w23","stonewatch":"tn1okk","talia_loft":"tn0w24","the_brackwater_marshes":"tphvh6","the_chalk_plains":"tphvh6","the_gullet_gorge":"tphvh7","the_rattlestone_foothills":"tphvh8","the_scar_hills":"tphvh8","the_splitjaw_ravines":"tn1okl","timbermouth":"tn0w25","timbermouth_watch_post":"tpjqth","timber_wagon_lot":"tnqcbh","tomlin_cottage":"tnqsyp","tomlin_herbalist_workroom":"tnqmpo","town_market":"tn0w26","town_warehouse_loft":"tn0w27","vale_gate_wagon_lot":"tnqcbh","vane_contract_office":"tno6ym","varren_armory_shed":"tno8r5","village_green":"tn0w27","village_shrine":"tn0w28","village_stable_yard":"tn0w29","western_vale_road":"tnp1h0","whitefold_cut_road_collapse":"tnndgc","whitefold":"tn0w2a","whitefold_fleecefold":"tn0w2a","ysolde_workroom":"tno8r6","barolo_red_stave":"tnuu7w","barolo_village_heads_hall":"tnuu7x","barolo_wine_cellar":"tpdyrj","black_oath_upstairs_room":"tnnisf","black_lantern":"to50sf","black_lantern_back":"to50sf","black_sinks_captured_gatehouse_bivouac":"tn0w2b","civic_council_gallery":"tn0w2b","civic_council_hall":"tn0w2b","civic_gilded_scales":"tn0w2c","civic_hiring_hall":"tn0w2c","civic_magistrates_court":"tn0w2c","civic_tax_windows":"tn0w2d","dredge_corve_parlor":"tn0w2d","dredge_corve_private_chamber":"tn0w2d","generic_building_ablaze":"to6leq","generic_domestic_cellar":"tn0xmf","generic_farm_hayloft":"tn0zdf","generic_fireside_parlor":"to6leq","generic_manor_study":"to6ler","generic_tavern_inn":"tn0w2e","generic_watch_captain_office":"to6ler","generic_watch_post_night":"to6les","greybank_cottage_inside":"toykhz","langston_mayors_parlor":"tnsbjv","langston_meeting_hall_office":"tnowhr","langston_pickled_hen_funeral":"tnowfm","langston_solaine_quarters":"tnsins","langston_town_square_accusation":"tnsujm","langston_true_sun_mausoleum":"tnsins","langston_true_sun_temple_courtyard_crimson":"tnstsj","langston_true_sun_temple_kitchen":"tnsins","langston_true_sun_temple_library":"tnsint","langston_true_sun_temple_refectory":"tnsjmc","langston_true_sun_temple_rotunda_crimson":"tnstsj","langston_true_sun_undercroft_charnel_chamber":"tnstsk","langston_true_sun_werewolf_lair":"tnstsk","patrician_gilt_needle":"tn0w2f","port_valen_cargo_warehouse_watch":"tnnh5p","port_valen_patrician_gala_salon":"tnng13","port_valen_private_supper":"tnng12","port_valen_wedding_hall":"tnng13","prologue_camp_night":"tnj9p0","redvein_south_tunnel":"tp5kei","sewer":"tn0w2f","the_crooked_halter":"tnvlk4","timbermouth_clara_loft":"tpdgc3"};
 
 ;
 /*
@@ -81158,7 +81161,17 @@ window.SCENERY_V = {"7_lantern_lane":"toc7mb","addercombe":"tpgzbw","alderford":
     function (s) { return s.sceneName === "prologue/alderford" && s.scenery_subplace === "prologue_talia_loft" ? "talia_loft" : undefined; }, // Talia's private curing-loft home
     function (s) { return s.sceneName === "prologue/alderford" && s.scenery_subplace === "prologue_janna_alcove" ? "janna_hearth_alcove" : undefined; }, // Janna's private hearth alcove behind the smithy
     function (s) { return s.ow_on && s.ow_pos === "bs" ? "black_sinks_gilded_scales_toll_fort" : undefined; }, // repaired Gilded Scales toll fort, reached only after the prologue
-    function (s) { return s.sceneName === "overworld/camp" && s.has_camp_kit ? "generic_camp_tent_interior" : undefined; }, // the player-owned solo tent, never a company bivouac
+    function (s) { // the camp page: an open-air camp (fire ring, bedroll, pack; no tent) matched to the tile's ground and region, 2026-12-05. Sound falls through to the tile's kind.
+      if (s.sceneName !== "overworld/camp") return undefined;
+      var n = tile(s); if (!n) return undefined;
+      if (n.also === "hills" && (n.kind === "road" || n.kind === "woodroad")) return "camp_hill_road";
+      if (n.kind === "forest" || n.kind === "woodroad") return "camp_forest";
+      if (n.kind === "hills") return "camp_moor";
+      if (n.kind === "plains") return "camp_plains";
+      if (n.kind === "marsh") return "camp_marsh";
+      if (n.kind === "road") return n.territory === "gault" ? "camp_vale_road" : n.territory === "scales" ? "camp_reach_road" : undefined;
+      return undefined;
+    },
     function (s) { return s.sceneName === "timbermouth/workshops" && s.shop_open === "works" ? "generic_workshop_smithy" : undefined; }, // Roan's enclosed trade bench; the lane remains Timbermouth
     function (s) {
       if (s.sceneName !== "timbermouth/lovely_letter") return undefined;
@@ -82533,7 +82546,7 @@ RPKnowledge.pool("oxworth", {
     entries: [
       {
         id: "willem_halstead", title: "Willem Halstead", aliases: ["Willem", "Halstead", "The Turning Sail", "Turning Sail"], see: "willem_halstead",
-        common: "The tall, easygoing innkeeper of The Turning Sail in Millstow, in his late thirties with a flour-smudged apron. His wife handles the morning baking while he serves lake-perch stew and crisp apple cider in the flagstone common room.",
+        common: "The tall, easygoing innkeeper of The Turning Sail in Millstow, in his late thirties, wears an apron behind the counter. His wife handles the morning baking while he serves lake-perch stew and crisp apple cider in the flagstone common room.",
         learned: "Willem Halstead, a Hartwell baker's son who married a Millstow miller's daughter and took over The Turning Sail eight years ago. He watches the mix of Hartwell grain wagons, Dunmow riders and flat-bottomed skiffs putting in from Reedmere and Oatcroft."
       },
       {
@@ -82542,7 +82555,7 @@ RPKnowledge.pool("oxworth", {
       },
       {
         id: "orik", title: "Orik", aliases: ["the boatwright", "Lake Landing", "the boat-shed"], see: "orik",
-        common: "The half-orc boatwright at Millstow's Lake Landing, broad-shouldered with pitch-stained forearms and blunted tusks. He builds and patches flat-bottomed oak skiffs for Millstow, Oatcroft and Reedmere.",
+        common: "The half-orc boatwright at Millstow's Lake Landing, broad-shouldered with blunted tusks. He builds and patches flat-bottomed oak skiffs for Millstow, Oatcroft and Reedmere.",
         learned: "Orik, a half-orc in his mid-forties who spent ten years hanging ribs on salt-water merchant hulls in Port Valen's shipyards before settling on Azure Lake twelve years ago to build oak skiffs at Millstow's landing."
       },
       {
@@ -82636,7 +82649,7 @@ RPKnowledge.pool("fallowmere", {
   entries: [
     {
       id: "aubrey_fenn", title: "Aubrey Fenn", aliases: ["Aubrey", "the village head", "the Village Head's Hall"], see: "aubrey_fenn",
-      common: "Fallowmere's village head and its only clerk: a lean, gangly, freckled man in his late thirties with unruly sandy curls and ink on his cuffs. Earnest, anxious and apologetic, he spends his days walking the field strips."
+      common: "Fallowmere's village head and its only clerk: a lean, gangly, freckled man in his late thirties with unruly sandy curls. Earnest, anxious and apologetic, he spends his days walking the field strips."
     },
     {
       id: "ione_brackett", title: "Ione Brackett", aliases: ["Ione", "the Grey Gander", "the inn"], see: "ione_brackett",
@@ -82659,7 +82672,7 @@ RPKnowledge.pool("barolo", {
   entries: [
     {
       id: "hobart_thring", title: "Hobart Thring", aliases: ["Hobart", "the village head", "the Village Head's Hall"], see: "hobart_thring",
-      common: "Barolo's village head: a tall, stooped man in his mid-fifties with silver-rimmed spectacles and ink on his temple. He hears petitions and records land boundaries in the Hall's public room, mild and unhurried."
+      common: "Barolo's village head: a tall, stooped man in his mid-fifties with silver-rimmed spectacles. He hears petitions and records land boundaries in the Hall's public room, mild and unhurried."
     },
     {
       id: "odalie_hollowell", title: "Odalie Hollowell", aliases: ["Odalie", "the Red Stave", "the inn"], see: "odalie_hollowell",
@@ -82871,7 +82884,8 @@ RPKnowledge.pool("trade.farming", {
  *   knowsName   boolean or function(stats) -> bool: whether the NPC knows the player's name
  *   npcKnowledge string or function(stats) -> string: ONLY what this specific NPC knows (never leaks player-only quest secrets)
  *   setting     string or function(stats) -> string describing the physical room/environment
- *   companion   string or function(stats) -> string describing the NPC's appearance & demeanor
+ *   companion   string or function(stats) -> string describing lasting features, usual clothing, and manner.
+ *               Keep passing details such as ink on a thumb in the scene where they appear.
  *   persona     instructions for how the NPC behaves, speaks, and reacts
  *   starters    array of quick-action starter prompts the player can click with one tap
  */
@@ -83264,7 +83278,7 @@ RPKnowledge.pool("trade.farming", {
         }
       },
       companion: function (s) {
-        return "Lina Verner, a human woman in her early twenties: sun-browned, lean and strong from years of carrying olive baskets down the terrace steps, with callused hands, dark eyes and long dark hair she wears in a braid and pins up off her neck to work. She wears a faded linen blouse, a laced brown bodice and a dusty wool skirt, barefoot indoors.";
+        return "Lina Verner, a human woman in her early twenties: sun-browned, lean and strong from years of carrying olive baskets down the terrace steps, with callused hands, dark eyes and long dark hair she wears in a braid and pins up off her neck to work. She wears a faded linen blouse, a laced brown bodice and a wool skirt, barefoot indoors.";
       },
       // What she lived through with the player in Short Weight (short_weight.txt), one dated line per beat, in order. Every line
       // comes from a flag the quest sets where it happens; nothing here is guessed. The flags are in startup_parts/59_palmcote_press.txt.
@@ -83396,7 +83410,7 @@ RPKnowledge.pool("trade.farming", {
         var outfit = (s.rp_active_scene === "vera_marsh_talk")
           ? "wearing a dark wool house dress with her dark hair unpinned"
           : "with dark hair pinned loose over bare shoulders, wearing a loose cream linen shift";
-        return "Vera Marsh, late twenties, tall and sharp-featured human woman " + outfit + ", amusement in her dark eyes. Smells of cedar soap and red wine.";
+        return "Vera Marsh, a tall, sharp-featured human woman in her late twenties with dark eyes, " + outfit + ".";
       },
       npcKnowledge: function (s) {
         var p = s.name || "the player";
@@ -83529,7 +83543,7 @@ RPKnowledge.pool("trade.farming", {
           cue: "Nobody comes at her blind left side unannounced: if the player reaches for her from the left without a word, she flinches, catches their wrist and shoves them round to where she can see them. A player who says so first, or stays on her right, never trips it."
         }
       },
-      companion: "Ilyra Fen, mid-forties, tall and lean human woman with wiry strength, pale olive skin, dark hair streaked with white pulled loose from a carved darkwood skewer, a crooked scar across a cloudy grey left eye, one sharp dark charcoal right eye, and small pale knife scars across the backs of her hands.",
+      companion: "Ilyra Fen, mid-forties, tall and lean human woman with wiry strength, pale olive skin, white-streaked dark hair she usually pins up with a carved darkwood skewer, a crooked scar across a cloudy grey left eye, one sharp dark charcoal right eye, and small pale knife scars across the backs of her hands.",
       npcKnowledge: function (s) {
         var p = s.name || "the player";
         var lines = [
@@ -83631,7 +83645,7 @@ RPKnowledge.pool("trade.farming", {
         var outfit = (s.rp_active_scene === "hanna_talk")
           ? "wearing a clean linen shift and russet wool kirtle with her tavern apron left behind"
           : "with her red hair-ribbon untied, copper-brown waves loose over a linen shift and russet kirtle";
-        return "Hanna Croft, early twenties, slight and lively half-elf woman with copper-brown waves, faintly pointed ears, a scatter of freckles across the bridge of her nose, quick hazel eyes, and an easy crooked grin, " + outfit + ". Smells of warm rye flour, clean soap, and apple cider.";
+        return "Hanna Croft, early twenties, slight and lively half-elf woman with copper-brown waves, faintly pointed ears, a scatter of freckles across the bridge of her nose, quick hazel eyes, and an easy crooked grin, " + outfit + ".";
       },
       npcKnowledge: function (s) {
         var p = s.name || "the player";
@@ -83705,7 +83719,7 @@ RPKnowledge.pool("trade.farming", {
       memory: true,
       threadId: "cs_clara_marlow",
       knowsName: true,
-      companion: "Clara Marlow, a human woman in her early twenties: bright-eyed, practical, and sharp-witted, with chestnut hair pinned up by a wooden peg (or loose around her shoulders after hours), a smudge of ledger ink on her thumb, and a linen blouse over a plain wool skirt.",
+      companion: "Clara Marlow, a human woman in her early twenties: bright-eyed, practical, and sharp-witted, with chestnut hair pinned up by a wooden peg (or loose around her shoulders after hours) and a linen blouse over a plain wool skirt.",
       profile: {
         kinks: [
           { id: "quiet_whispered_teasing", label: "Quiet Risk & Whispered Teasing", cue: "Loves the thrill of keeping quiet above her brother's storeroom, biting back a laugh or a gasp while the floorboards creak.", tags: ["tease", "quiet"] },
@@ -83734,7 +83748,7 @@ RPKnowledge.pool("trade.farming", {
           // Her own life before the player (designer-approved, Resources & Quest/quests/clara_marlow_backstory.md). Three layers: open,
           // shared when asked, and private (only once cm_trysts reaches 4: at most one a week and only when she is in the mood, so a month or more of visits).
           "HER OWN LIFE (canon; she gives a piece at a time when the talk turns that way, never the whole story at once, and never as a recital):",
-          "- Open, she says it freely: her father Abel Marlow hauled freight on the River Road from Port Valen and, thirty-odd years ago, began selling what he carried from a lean-to beside the Market's yard gate while her mother Maud kept the counter. The lean-to became the store; the beam-scale over the counter was Abel's first real purchase. Maud had Jonas young and Clara at nearly forty, so there are twenty years between brother and sister; Clara grew up the baby of a busy shop, napping on flour sacks and learning numbers from chalked weights. She keeps the store's accounts and freight bills (the ink on her thumb), taught herself to read from those bills, and still reads them for the place names.",
+          "- Open, she says it freely: her father Abel Marlow hauled freight on the River Road from Port Valen and, thirty-odd years ago, began selling what he carried from a lean-to beside the Market's yard gate while her mother Maud kept the counter. The lean-to became the store; the beam-scale over the counter was Abel's first real purchase. Maud had Jonas young and Clara at nearly forty, so there are twenty years between brother and sister; Clara grew up the baby of a busy shop, napping on flour sacks and learning numbers from chalked weights. She keeps the store's accounts and freight bills, taught herself to read from those bills, and still reads them for the place names.",
           "- What she wants for herself: a carrier's post, letters and parcels weighed, sealed and sent on the freight wagons between Timbermouth and Port Valen, with a wall of pigeon-holes and a fair rate by weight. She is saving for it in a tin. Part of why the forged letters made her laugh: both were folded and sealed so badly.",
           "- Shared only when asked about her family or her past: Abel died when she was nine, when a spring flood undercut the River Road bank and his wagon went into the river with him; Jonas, then about thirty, took over the freight orders. She still dislikes the sound of a wagon braking hard on a slope. Maud died of a winter fever when Clara was fourteen, and since then it has been Jonas and Clara, brother and something near a father. The wooden peg in her hair was Maud's.",
           "- Shared only when asked about old sweethearts: at seventeen she fell for Wynn, a log rider who brought timber down the Ashrun and talked big about taking her downriver to Port Valen at the season's end. He left without her, and with three silver marks she had lent him. That is where her patience for boasters ran out.",
@@ -83822,7 +83836,7 @@ RPKnowledge.pool("trade.farming", {
       },
       companion: function (s) {
         var desc = s.corve_generic_desc || "a quiet, dark-haired woman mending a stocking by the lamp";
-        return "A working woman at Widow Corve's parlor house (" + desc + "). She joined you from the parlor benches with a polite, easy smile. Neither of you asked for or gave a name; the arrangement is honest, unhurried, and grounded.";
+        return "She works at Widow Corve's parlor house. When you looked over at the benches, you saw " + desc + ". She joined you with a polite, easy smile. Neither of you asked for or gave a name; the arrangement is honest, unhurried, and grounded.";
       },
       npcKnowledge: "She works at Widow Corve's timber-panelled parlor house on Lamp Stair in Dredge-End, beneath the Port Valen seawall. She knows only what she can see in this room: the player's build, skin, and the gear the player just took off. Not the player's name, past quests, or private dealings.",
       persona: [

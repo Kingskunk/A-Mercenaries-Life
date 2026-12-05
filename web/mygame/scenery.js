@@ -334,7 +334,17 @@
     function (s) { return s.sceneName === "prologue/alderford" && s.scenery_subplace === "prologue_talia_loft" ? "talia_loft" : undefined; }, // Talia's private curing-loft home
     function (s) { return s.sceneName === "prologue/alderford" && s.scenery_subplace === "prologue_janna_alcove" ? "janna_hearth_alcove" : undefined; }, // Janna's private hearth alcove behind the smithy
     function (s) { return s.ow_on && s.ow_pos === "bs" ? "black_sinks_gilded_scales_toll_fort" : undefined; }, // repaired Gilded Scales toll fort, reached only after the prologue
-    function (s) { return s.sceneName === "overworld/camp" && s.has_camp_kit ? "generic_camp_tent_interior" : undefined; }, // the player-owned solo tent, never a company bivouac
+    function (s) { // the camp page: an open-air camp (fire ring, bedroll, pack; no tent) matched to the tile's ground and region, 2026-12-05. Sound falls through to the tile's kind.
+      if (s.sceneName !== "overworld/camp") return undefined;
+      var n = tile(s); if (!n) return undefined;
+      if (n.also === "hills" && (n.kind === "road" || n.kind === "woodroad")) return "camp_hill_road";
+      if (n.kind === "forest" || n.kind === "woodroad") return "camp_forest";
+      if (n.kind === "hills") return "camp_moor";
+      if (n.kind === "plains") return "camp_plains";
+      if (n.kind === "marsh") return "camp_marsh";
+      if (n.kind === "road") return n.territory === "gault" ? "camp_vale_road" : n.territory === "scales" ? "camp_reach_road" : undefined;
+      return undefined;
+    },
     function (s) { return s.sceneName === "timbermouth/workshops" && s.shop_open === "works" ? "generic_workshop_smithy" : undefined; }, // Roan's enclosed trade bench; the lane remains Timbermouth
     function (s) {
       if (s.sceneName !== "timbermouth/lovely_letter") return undefined;
