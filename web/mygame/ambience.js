@@ -102,6 +102,7 @@
     road: "open_road", overworld_hilly_road: "open_road",   // the kind of an overworld tile (Scenery.placeNames ends a tile's names with it)
     marsh: "marshland", plains: "open_road", hills: "open_road",   // the wild kinds of an overworld tile (2026-12-03); a named tile below wins over its kind
     the_rattlestone_foothills: "highland", the_scar_hills: "highland", the_gullet_gorge: "highland",
+    ashstone_barrow: "open_road",   // the barrow's hilltop: wind over open ground (2026-12-05)
     the_splitjaw_ravines: "open_road", grey_gorge_rim_camp: "open_road", grey_river_gorge_arch: "open_road", grey_gorge_outlaw_camp: "open_road",
     greybank_cottage_outside: "open_road", greybank_cottage_inside: "village_room",
     generic_town_street: "village",

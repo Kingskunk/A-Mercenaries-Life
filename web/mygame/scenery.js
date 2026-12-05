@@ -348,7 +348,7 @@
       var n = tile(s); if (!n) return undefined;
       if (n.also === "hills" && (n.kind === "road" || n.kind === "woodroad")) return "camp_hill_road";
       if (n.kind === "forest" || n.kind === "woodroad") return "camp_forest";
-      if (n.kind === "hills") return "camp_moor";
+      if (n.kind === "hills" || n.kind === "ruin") return "camp_moor";
       if (n.kind === "plains") return "camp_plains";
       if (n.kind === "marsh") return "camp_marsh";
       if (n.kind === "road") return n.territory === "gault" ? "camp_vale_road" : n.territory === "scales" ? "camp_reach_road" : undefined;

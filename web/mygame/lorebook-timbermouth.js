@@ -538,8 +538,8 @@
         } else if (s.tm_ll_ending === "bluff_failed") {
           out.push("She spotted the forged hand on sight and sent you packing from the counter, wanting no part of either suitor's schemes.");
         }
-        if (truthy(s.tm_claw_foreshadowed)) {
-          out.push("She quietly mentioned that someone slipped Marlow's back storeroom latch and took only an old gilded three-taloned claw bartered in by a Longshade trapper—a heavy relic with worn symbols on its palm.");
+        if (truthy(s.tm_amulet_foreshadowed)) {
+          out.push("She quietly mentioned that someone slipped Marlow's back storeroom latch and took only an old gilded amulet bartered in by a Longshade trapper, a heavy piece with three worn rings cut into its face.");
         }
         return out;
       },

@@ -778,6 +778,18 @@
       hereNight: "The marsh is black and loud with frogs. Water chuckles in the creeks, and pale mist lies on the pools between the reeds.",
       hereStorm: "Wind flattens the reeds in long grey waves, and rain hisses on the open water. The creeks are rising, and the firm ground is shrinking to islands."
     },
+    ab: {
+      name: "Ashstone Barrow", kind: "ruin", x: -1.95, y: -1.79,
+      territory: "scales",
+      danger: 2,
+      patrol: 0,
+      walk: "A faint track leaves the forest road and climbs through bracken toward a rocky hill. Near the top it meets the foot of a long stone stair, cracked and tilted, with fallen blocks of grey stone lying in the grass on either side.",
+      camp: "The fallen half of a stone arch lies in the bracken at the foot of the stair, and its curve breaks the wind. The ground beside it is dry and level, though the black stones above make the place feel watched.",
+      info: "An old tomb built into a rocky hill between the forest and the salt marsh. A broad stair climbs between ruined stone arches to a great wall and a dark doorway. Every stone is scorched black, as if by a fire long ago.",
+      here: "A broad stair of cracked stone climbs between rows of ruined arches, some whole and some broken off, their fallen blocks lying in the bracken. At the top, a great wall of fitted stone is built into the rock of the hill. In its centre, two square pillars hold up a heavy lintel over a dark doorway, and roots hang down over it from the hilltop. Black scorch marks streak the wall, the pillars and every arch.",
+      hereNight: "Under the moon the arches stand out pale against the dark, and the stair climbs toward a doorway blacker than the night. Wind moans through the broken stones, and the scorch marks look like old shadows on the walls.",
+      hereStorm: "Rain streams down the great wall and spills over the steps of the stair. The black stones shine wet, and the wind howls through the arches and tears at the bracken."
+    },
     hm: {
       name: "Heather Moors", kind: "hills", x: 1.4, y: -1.9,
       territory: "scales",
@@ -971,6 +983,8 @@
     ["hk", "sh", 4, "rough"],
     ["rm", "tf", 8, "overland"],
     ["bm", "gg", 6, "rough"],
+    // The Ashstone Barrow (2026-12-05): the Act 2 ruin of the Gilded Amulet quest, a track off the forest road.
+    ["r3", "ab", 5, "track"],
   ];
 
   // Is a tile on the map yet? A tile with a requires (the name of a saved flag) is hidden, and cannot be routed to or through, until that flag is true. Read from the live stats, so it opens the moment the flag is set.
