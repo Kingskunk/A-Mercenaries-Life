@@ -50,6 +50,8 @@
     fallowmere: "fallowmere_pond_green", // Fallowmere overworld tile uses the village pond green view
     fallowmere_bean_strip: "generic_village_pasture",
     port_valen: "port_valen_river_gate", // the overworld node is the River Gate approach, not the quays
+    carrowmark: "carrowmark_bailey",      // the Carrowmark map tile wears its castle-yard picture (2026-12-05: the tile was blank)
+    dennholt: "dennholt_gate",            // the Dennholt map tile wears its castle-gate picture (2026-12-05: the tile was blank)
     silt_conduits: "sewer",       // the Silt-Gate channels
     compound: "carrion_compound", // the Carrion compound, where the story starts
     harbor: "city_harbour",

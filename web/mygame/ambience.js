@@ -167,6 +167,7 @@
     black_sinks_captured_gatehouse_bivouac: "bivouac",
     black_sinks_gilded_scales_toll_fort: "warcamp",
     stonewatch: "warcamp",
+    carrowmark: "warcamp",   // the map tile, which wears the castle-yard picture (Dennholt's tile keeps its village bed, below, with the castle wind on top)
     carrowmark_bailey: "warcamp", dennholt_gate: "warcamp",   // the Vale's castle yard and gatehouse: the same garrison bed as the Scales forts
     fellgate: "warcamp",   // the Scales' border fort at the foot of the Coldspine: the same garrison bed as Stonewatch (see OVERLAY for its wind)
     hartwell_keep: "warcamp",   // House Falwick's hilltop stone castle above Hartwell: garrison bed + ridge wind (see OVERLAY)
@@ -267,6 +268,8 @@
     fellgate: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.22 }],
     carrowmark_bailey: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.22 }],
     dennholt_gate: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.22 }],
+    carrowmark: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.22 }],
+    dennholt: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.22 }],
     hartwell_keep: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.22 }],
     redvein_stone_lookout: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.16 }],
     langston_true_sun_temple_rotunda: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.12 }],

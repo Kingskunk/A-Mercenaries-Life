@@ -217,6 +217,7 @@ Read first: `QUEST_DESIGN_RULES.md`, "Settlements Outside Port Valen: Scale, Tem
 3. Before showing the designer, show the `map_place.js` picture with the new tile on it.
 4. Fill in the tile's entry in `web/mygame/overworld-data.js`: `name`, `kind`, `territory`, `danger`, `climate`, `walk`, `info`, `here`.
 5. Add the settlement to `DISTRICT_ZONE` in the same file when it is outside the default weather zone.
+6. Give the tile its own map picture. Standing on a tile shows the picture named for the tile (its name in lower case with underscores), or failing that its `kind`; settlement kinds (city, town, village, fort) have no shared picture, so a new settlement tile is BLANK until it has one. Either add `Wallpaper/<Tile_Name>_Day.png` / `_Night.png`, or add a line to `ALIAS` in `web/mygame/scenery.js` pointing the tile at an existing key (`dennholt: "dennholt_gate"`), plus the same name in `ambience.js` `ALIAS` for its sound. The scene's own `SCENE_PLACES` picture does NOT cover the map tile. `node tools/check_tile_scenery.js` lists every blank tile.
 
 Tile text describes land and buildings only. It names no people, politics or chain of command, and it avoids wording that depends on which roads exist today.
 
@@ -278,6 +279,7 @@ node tools/check_city_settlements.js --write
 
 ```
 node tools/check_overworld_map.js
+node tools/check_tile_scenery.js
 node tools/check_city_settlements.js
 node tools/check_market_loops.js
 node tools/check_freight_routes.js
