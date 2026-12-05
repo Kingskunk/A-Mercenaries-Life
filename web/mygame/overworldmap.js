@@ -437,6 +437,9 @@
 
   function card(here, sel, opts) {
     var show = sel || here, n = OW.nodes[show], html = "<div class=\"ow-card\">";
+    // The card's actions are numbered in the order they are drawn: 1-9 press them and Space presses the first (cardActions and the keydown handler below read the same buttons).
+    var hkN = 0;
+    function hk() { hkN++; return hkN <= 9 ? "<span class=\"ow-hk\" aria-hidden=\"true\">" + hkN + "</span>" : ""; }
     var delivers = (show === here && opts.deliver && opts.deliver.length) ? opts.deliver : [];
     var tab = (delivers.length && cardTab === "contracts") ? "contracts" : "place";
     html += "<div class=\"ow-card-head\"><i class=\"ow-key ow-k-" + esc(n.kind) + "\"></i><b>" + esc(n.name) + "</b></div>";
@@ -450,7 +453,7 @@
     if (show === here && tab === "contracts") {
       html += "<div class=\"ow-card-line ow-known-title\">Active contracts here</div>";
       delivers.forEach(function (d, i) {
-        html += "<button type=\"button\" class=\"ow-btn ow-deliver\" data-ow-act=\"deliver\" data-ow-i=\"" + i + "\">" + esc(d.text.replace(/\.$/, "")) + "</button>";
+        html += "<button type=\"button\" class=\"ow-btn ow-deliver\" data-ow-act=\"deliver\" data-ow-i=\"" + i + "\">" + hk() + esc(d.text.replace(/\.$/, "")) + "</button>";
       });
       return html + "</div>";
     }
@@ -459,13 +462,13 @@
     if (n.water) html += "<div class=\"ow-card-line\">Fresh water here: " + esc(n.water) + ".</div>";
     if (show === here) {
       html += "<div class=\"ow-card-line\">You are here.</div>";
-      if (opts.enter) html += "<button type=\"button\" class=\"ow-btn\" data-ow-act=\"enter\">" + esc(opts.enter.text.replace(/\.$/, "")) + "</button>";
+      if (opts.enter) html += "<button type=\"button\" class=\"ow-btn\" data-ow-act=\"enter\">" + hk() + esc(opts.enter.text.replace(/\.$/, "")) + "</button>";
       if (opts.direct && opts.direct.length) {
         html += "<div class=\"ow-card-line ow-known-title\">Known places</div>";
-        opts.direct.forEach(function (d, i) { html += "<button type=\"button\" class=\"ow-btn ow-direct\" data-ow-act=\"direct\" data-ow-i=\"" + i + "\">" + esc(d.text) + "</button>"; });
+        opts.direct.forEach(function (d, i) { html += "<button type=\"button\" class=\"ow-btn ow-direct\" data-ow-act=\"direct\" data-ow-i=\"" + i + "\">" + hk() + esc(d.text) + "</button>"; });
       }
-      if (opts.camp) html += "<div class=\"ow-card-line\">Make camp here to sleep, rest, eat or drill.</div><button type=\"button\" class=\"ow-btn\" data-ow-act=\"camp\">Make camp</button>";
-      if (opts.dawn) html += "<button type=\"button\" class=\"ow-btn\" data-ow-act=\"dawn\">" + esc(opts.dawn.text.replace(/^Make camp and /, "").replace(/\.\s*(\[~?)/, " $1").replace(/^s/, "S")) + "</button>";
+      if (opts.camp) html += "<div class=\"ow-card-line\">Make camp here to sleep, rest, eat or drill.</div><button type=\"button\" class=\"ow-btn\" data-ow-act=\"camp\">" + hk() + "Make camp</button>";
+      if (opts.dawn) html += "<button type=\"button\" class=\"ow-btn\" data-ow-act=\"dawn\">" + hk() + esc(opts.dawn.text.replace(/^Make camp and /, "").replace(/\.\s*(\[~?)/, " $1").replace(/^s/, "S")) + "</button>";
     } else {
       var remoteContracts = tileContractCount(statsNow(), show);
       if (remoteContracts > 0) {
@@ -744,19 +747,27 @@
     if (ev.key === "Escape" && expanded && available()) { ev.preventDefault(); expanded = false; scan(); applyView(); return; }
     if ((ev.key === "m" || ev.key === "M") && available()) { ev.preventDefault(); toggle(); }
   });
-  // Space is Travel while the map is up: pick a tile, tap Space. It runs in the capture phase so ui.js's own Space ("press the checked option, then Next") never sees the key; with no tile
-  // picked it does nothing at all (the real Next button is hidden under the map, and a bare Space must not poke it). A focused button keeps its own Space, so +/-/Me/All still work.
+  // Space is Travel while the map is up: pick a tile, tap Space. It runs in the capture phase so ui.js's own Space ("press the checked option, then Next") never sees the key. With no tile
+  // picked, or the tile you stand on, Space presses the card's first numbered action (Enter where there is a place to enter, otherwise Make camp), and 1-9 press the numbered actions
+  // (2026-12-05, the user): ui.js's own 1-9 would only tick an option hidden under the map. A focused button keeps its own Space, so +/-/Me/All still work.
+  function cardActions() {
+    var panel = document.getElementById(PANEL_ID);
+    return panel ? Array.prototype.slice.call(panel.querySelectorAll(".ow-card .ow-btn[data-ow-act=enter], .ow-card .ow-btn[data-ow-act=direct], .ow-card .ow-btn[data-ow-act=camp], .ow-card .ow-btn[data-ow-act=dawn], .ow-card .ow-btn[data-ow-act=deliver]")) : [];
+  }
   document.addEventListener("keydown", function (ev) {
-    if (ev.key !== " " || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+    var digit = /^[1-9]$/.test(ev.key);
+    if ((ev.key !== " " && !digit) || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
     if (!document.getElementById(PANEL_ID) || !document.body.classList.contains("owMapOn")) return;
     var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
-    if (tag === "input" || tag === "textarea" || tag === "select" || tag === "button" || tag === "a" || (ev.target && ev.target.isContentEditable)) return;
+    if ((tag === "input" && ev.target.type !== "radio") || tag === "textarea" || tag === "select" || (!digit && (tag === "button" || tag === "a")) || (ev.target && ev.target.isContentEditable)) return;
     if (document.querySelector("dialog[open]")) return;
     ev.preventDefault(); ev.stopImmediatePropagation();
-    if (ev.repeat) return; // holding Space must not set off a second trip
-    var tile = tileOf(ev.target), sel = selected && OW.nodes[selected] ? selected : null;
+    if (ev.repeat) return; // holding a key must not set off a second trip or page
+    if (digit) { var pick = cardActions()[Number(ev.key) - 1]; if (pick) pick.click(); return; }
+    var tile = tileOf(ev.target), sel = selected && OW.nodes[selected] ? selected : null, here = String(statsNow().ow_pos || "");
     if (tile && inPanel(tile) && tile.getAttribute("data-ow-tile") !== sel) { selected = tile.getAttribute("data-ow-tile"); scan(); return; }
-    if (sel) travel(sel);
+    if (sel && sel !== here) { travel(sel); return; }
+    if (!selectedFeature) { var first = cardActions()[0]; if (first) first.click(); }
   }, true);
   window.addEventListener("resize", function () { applyView(); });
 
