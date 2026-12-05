@@ -68,7 +68,8 @@ check("empty purse buys nothing", tab.cost === 0 && tab.food === "" && tab.lastR
 
 // The prompt
 const sys = RP.buildSystemPrompt(cfg, s);
-check("system prompt lists the menu", /HOUSE MENU/.test(sys) && /Ridge Stew \[id ridge_stew\]/.test(sys) && /on the house/.test(sys));
+check("system prompt lists the menu", /HOUSE MENU/.test(sys) && /Ridge Stew \[id ridge_stew\]/.test(sys));
+check("nothing is free at Ilyra's stove", /nothing on it is given away\./.test(sys) && !/on the house/.test(sys) && !/DRINK TAG/.test(sys));
 check("system prompt has the sale rule", /SALE TAG/.test(sys) && /\[SOLD: <id>\]/.test(sys));
 const ctx = RP.buildTurnContext(cfg, s, "", [], []);
 check("turn context gives the purse", /THE PLAYER'S PURSE AND TAB/.test(ctx) && /10 copper bits left to spend/.test(ctx), ctx);

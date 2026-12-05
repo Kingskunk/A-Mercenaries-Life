@@ -430,16 +430,21 @@
     var area = areas[hash100(s, 41) % areas.length], sights = bountySightings(region, area), seen = sights[hash100(s, 43) % sights.length];
     var lo = Q.pay[0], hi = Q.pay[1], mid = Math.floor((lo + hi) / 2), hard = dangerOf(NODES[area]) >= 3;
     var silver = hard ? mid + hash100(s, 47) % (hi - mid + 1) : lo + hash100(s, 47) % (mid - lo + 1);
-    var who = Q.title, short = Q.short;
+    var who = Q.title, short = Q.short, look = "", crime = bountyWords(Q.crimes[hash100(s, 61) % Q.crimes.length], R);
+    // The notice's heading: a beast is a HUNT under its name in title case ("Rogue Bear", "Pack of Feral Dogs"); an outlaw is a BOUNTY under their name.
+    var head = Q.beast ? Q.title.replace(/^(A|An)\s+/, "").replace(/\b[a-z]+/g, function (w) { return w === "of" ? w : w.charAt(0).toUpperCase() + w.slice(1); }) : "";
     if (!Q.beast) {
       who = BOUNTY_FALLBACK_NAMES[hash100(s, 53) % BOUNTY_FALLBACK_NAMES.length];
       if (root.NameGen && typeof root.NameGen.pickRace === "function" && typeof root.NameGen.make === "function") {
-        try { var made = root.NameGen.make(root.NameGen.pickRace(s, "village"), "any", "marches", s); if (made && made.full) who = made.full; } catch (e) { }
+        // One seed, one person: make() and look() resolve the gender from the same seed. Clothes are left out, since an outlaw on the run changes them, and so are expressions (a smile, a frown), which a notice cannot describe.
+        try { var race = root.NameGen.pickRace(s, "village"), made = root.NameGen.make(race, "any", "marches", s); if (made && made.full) who = made.full; look = root.NameGen.look(race, "any", s, "clothes expression").full + "."; } catch (e) { }
       }
-      short = who;
+      short = who; head = who;
     }
+    // The notice's text: an outlaw's description, then the crime as "Wanted for ..."; a beast's crime as it is.
+    var lead = look ? look + " Wanted " + crime.charAt(0).toLowerCase() + crime.slice(1) : crime;
     return {
-      key: region + ":" + lane + ":" + k, region: region, lane: lane, k: k, seed: s, quarry: Q.id, beast: !!Q.beast, who: who, short: short, crime: bountyWords(Q.crimes[hash100(s, 61) % Q.crimes.length], R),
+      key: region + ":" + lane + ":" + k, region: region, lane: lane, k: k, seed: s, quarry: Q.id, beast: !!Q.beast, who: who, short: short, head: head, look: look, lead: lead, crime: crime,
       area: area, areaName: NODES[area].name, seen: seen, seenName: NODES[seen].name, pay: silver * 10, payText: coinText(silver * 10), payAt: R.payAt, gov: R.gov, start: t, end: end
     };
   }
@@ -581,7 +586,7 @@
       takeNight: "The sentry unbars the inner gate, and two night men take {short} off your rope and walk them across the dark yard to the barred stair."
     },
     af: {
-      title: "ALDERFORD GATEHOUSE", place: "the gatehouse guardroom", town: "Alderford", walk: 5, scenery: "generic_watch_captain_office", sceneryNight: "generic_watch_post_night",
+      title: "ALDERFORD GATEHOUSE", place: "the gatehouse guardroom", town: "Alderford", walk: 5, scenery: "alderford_gatehouse_guardroom",
       deskDay: "You walk back up to the palisade gate and show your Insignia at the guardroom door beside the arch, and a gatekeeper takes you in.",
       deskNight: "You walk up to the gate, where the gatekeeper under the lamp looks at your Insignia and unbars the guardroom door beside the arch.",
       lookDay: "The two Scales gatekeepers stop the line of carts when they see {who} on your rope, and one of them takes you in through a side door of the gatehouse to the guardroom.",
@@ -592,7 +597,7 @@
       takeNight: "Two guards take {short} off your rope and lock them by lantern light in the cell at the back of the guardroom."
     },
     tm: {
-      title: "TIMBERMOUTH WATCH POST", place: "the watch post", town: "Timbermouth", walk: 5, scenery: "generic_watch_captain_office", sceneryNight: "generic_watch_post_night",
+      title: "TIMBERMOUTH WATCH POST", place: "the watch post", town: "Timbermouth", walk: 5, scenery: "timbermouth_watch_post",
       deskDay: "You walk back down to the watch post at the road end and show your Insignia to the grey coat at its door, and he lets you in.",
       deskNight: "You walk back down to the lantern at the watch post, and the grey coat under it gets up to look at your Insignia, then lets you in.",
       lookDay: "The watchman at the road end sees {who} on your rope and stops leaning on his staff. He opens the watch post's door and waves you to bring them inside.",
@@ -603,7 +608,7 @@
       takeNight: "Two of the night watch take {short} off your rope and lock them by lantern light in the post's one cell, behind a door of iron straps."
     },
     lg: {
-      title: "LANGSTON HALL", place: "the Langston Watch", town: "Langston", walk: 10, scenery: "langston_hall",
+      title: "LANGSTON HALL", place: "the Langston Watch", town: "Langston", walk: 10, scenery: "langston_watch_room",
       deskDay: "You hold up your Insignia to the Watch officer by the doors, and he takes you through to the watch room behind the mayor's table.",
       deskNight: "You hold up your Insignia to the Watch officer by the doors, and he takes his lantern and leads you through the dark chamber to the watch room.",
       lookDay: "You lead {who} in through Langston's gate on the rope and up the cobbled street, and the market crowd draws back to stare. A Watch officer meets you on the Hall steps and takes you straight through the chamber, past the clerks' counters, to the watch room at the back.",

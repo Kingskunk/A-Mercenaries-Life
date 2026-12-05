@@ -302,7 +302,10 @@
       male: ["with a short beard gone patchy at the jaw", "with a heavy moustache", "with stubble and a split lip"],
       female: ["with a long braid over one shoulder", "with her hair pinned up under a scarf", "with full lips and a small dimple in her chin",
         "with dark, heavy-lidded eyes", "with high cheekbones dusted with freckles",
-        "with green eyes and long lashes pale at the tips", "with a wide grin that lifts both cheeks"]
+        "with green eyes and long lashes pale at the tips", "with a wide grin that lifts both cheeks"],
+      // A wanted notice leaves out expressions (a smile, a frown); these fixed features stand in for them, one for each left out.
+      wantedMarks: ["with a burn scar along one side of the neck", "with a missing earlobe", "with heavy brows that meet over the nose"],
+      wantedFemale: ["with a scar across her upper lip"]
     },
     dwarf: {
       kind: "dwarven",
@@ -318,7 +321,10 @@
       male: ["with a braided beard tucked into the belt", "with a beard shot with grey and tied in two"],
       female: ["with her braids coiled and pinned with bone pins", "with a short, thick plait down the back",
         "with soft, full cheeks and a cleft chin", "with dark lashes and a straight nose", "with a wide mouth that lifts at one corner",
-        "with a wry smile set deep into one cheek", "with strong, arched brows and deep-set green eyes"]
+        "with a wry smile set deep into one cheek", "with strong, arched brows and deep-set green eyes"],
+      // A wanted notice leaves out expressions (a smile, a frown); these fixed features stand in for them, one for each left out.
+      wantedMarks: ["with an old burn across one cheek"],
+      wantedFemale: ["with a scar through her lower lip", "with grey eyes and a heavy jaw"]
     },
     elf: {
       kind: "elven",
@@ -334,7 +340,10 @@
       male: ["with hair cut to the jaw", "with a thin, clean-shaven face"],
       female: ["with hair in one long plait", "with her hair held back by a single bone pin", "with dark, hooded eyes and high cheekbones",
         "with fine brows and a full lower lip", "with close-cropped curls that leave both pointed ears bare",
-        "with pale lashes over dark blue eyes", "with a fine-boned face and a small, lopsided grin"]
+        "with pale lashes over dark blue eyes", "with a fine-boned face and a small, lopsided grin"],
+      // A wanted notice leaves out expressions (a smile, a frown); these fixed features stand in for them, one for each left out.
+      wantedMarks: ["with a torn lobe on one pointed ear", "with a pale birthmark at the temple", "with a long scar down one cheek"],
+      wantedFemale: ["with a narrow face and a mole beside one eye"]
     },
     halfling: {
       kind: "halfling",
@@ -350,7 +359,10 @@
       male: ["with mutton-chop whiskers", "with a clean-shaven, dimpled chin"],
       female: ["with a mop of dark curls", "with her sleeves rolled to the elbow", "with silver at her temples and laugh lines around her eyes",
         "with full cheeks and a dimple that shows when she smiles", "with a wide mouth and a dusting of freckles across her nose",
-        "with amber eyes beneath short, dark lashes", "with a round, rosy face and a smile that shows the tips of her front teeth"]
+        "with amber eyes beneath short, dark lashes", "with a round, rosy face and a smile that shows the tips of her front teeth"],
+      // A wanted notice leaves out expressions (a smile, a frown); these fixed features stand in for them, one for each left out.
+      wantedMarks: ["with a bald patch where an old scar runs through the curls", "with a nose bent to one side", "with a missing front tooth", "with a burn scar on one cheek"],
+      wantedFemale: ["with a ragged scar along her jaw"]
     },
     half_orc: {
       kind: "half-orc",
@@ -367,7 +379,10 @@
       female: ["with her hair shaved on one side", "with a thick braid wrapped around the head",
         "with high cheekbones and a crooked smile", "with small polished tusks that frame a wide smile",
         "with dark, long-lashed eyes and a pronounced brow", "with soft cheeks and a small scar just above one tusk",
-        "with green-grey eyes and a smile that pulls deeper on one side"]
+        "with green-grey eyes and a smile that pulls deeper on one side"],
+      // A wanted notice leaves out expressions (a smile, a frown); these fixed features stand in for them, one for each left out.
+      wantedMarks: ["with a tusk capped in brass", "with one ear cut short", "with a broad, twice-broken nose"],
+      wantedFemale: ["with a scar running from brow to cheek", "with a pierced lip and a heavy brow", "with a pale scar down her neck"]
     },
     half_elf: {
       kind: "half-elf",
@@ -383,7 +398,10 @@
       male: ["with a day's stubble", "with hair tied back at the neck"],
       female: ["with a single braid threaded with a green ribbon", "with her hair cropped short", "with softly rounded cheeks and a pointed chin",
         "with dark eyes and a small mole beside her mouth", "with a full lower lip and a crease in one cheek when she smiles",
-        "with hazel eyes beneath thick, swept lashes", "with a soft smile and deep lines around the mouth"]
+        "with hazel eyes beneath thick, swept lashes", "with a soft smile and deep lines around the mouth"],
+      // A wanted notice leaves out expressions (a smile, a frown); these fixed features stand in for them, one for each left out.
+      wantedMarks: ["with one blue eye and one brown", "with a burn scar along the jaw", "with a crooked nose"],
+      wantedFemale: ["with a scar across her chin"]
     },
     tiefling: {
       kind: "tiefling",
@@ -400,7 +418,10 @@
       male: ["with a trimmed beard and horns swept back", "with hair cropped close around the horns"],
       female: ["with her horns wrapped in a dark cloth", "with dark curls slipping over one horn", "with full lips and a crooked smile",
         "with high cheekbones and a small cleft chin", "with deep-set eyes the colour of polished copper",
-        "with violet-grey skin and a dark beauty mark beneath one eye", "with a faint grin that deepens the lines beside her mouth"]
+        "with violet-grey skin and a dark beauty mark beneath one eye", "with a faint grin that deepens the lines beside her mouth"],
+      // A wanted notice leaves out expressions (a smile, a frown); these fixed features stand in for them, one for each left out.
+      wantedMarks: ["with one horn broken off near the root", "with a forked tail"],
+      wantedFemale: ["with red skin and a scar along one horn", "with horns that curl tight against the skull"]
     }
   };
 
@@ -411,6 +432,9 @@
   // A look can leave out the details a scene has already covered. skip is a string of words: "clothes" drops details that describe
   // what the person wears, "hands" drops details about hands, forearms and fingers (the scene has them holding something).
   var CLOTHES = /^in |\bcoat\b|\bcap\b|\bscarf\b|\bshawl\b|\bcollar\b|\bcloth\b|\bribbon\b|\bsleeves\b/;
+  // "expression" drops a passing look on the face (a smile, a grin, a frown, a stare), which a wanted notice cannot describe, and adds the
+  // race's wantedMarks and wantedFemale in their place.
+  var EXPRESSION = /\bsmile\b|\bgrin\b|\bfrown\b|\bstare\b|\braised\b|\blifted brow|\bsqueezed\b|\bpursed\b|\bpressed tight|\bset straight|\btight mouth|\blifts at one corner|\btucked between/;
   var HANDS = /\bhands?\b|\bforearms?\b|\bknuckles?\b|\bfingers?\b|\bfingertips?\b|\bnails\b|\bsleeves\b/;
 
   function pickLookDetail(marks, seed, skip) {
@@ -439,6 +463,7 @@
     var builds = g === "m" ? data.builds : data.builds.concat(WOMENS_BUILDS);
     var build = builds[mix(seed, 6) % builds.length];
     var marks = data.marks.concat(g === "m" ? data.male : data.female);
+    if (/expression/.test(String(skip || ""))) marks = marks.filter(function (m) { return !EXPRESSION.test(m); }).concat(data.wantedMarks || [], g === "m" ? [] : (data.wantedFemale || []));
     var detail = pickLookDetail(marks, seed, String(skip || ""));
     var noun = (data.kind ? data.kind + " " : "") + (g === "m" ? "man" : "woman");
     var article = /^[aeiou]/i.test(build) ? "an" : "a";

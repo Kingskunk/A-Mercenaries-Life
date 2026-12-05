@@ -129,12 +129,12 @@
     // fallback (longshade/longshade_forest, port_valen_silt_conduits: same *goto_scene-only shape, same gap).
     "longshade/longshade_forest": "longshade_forest",
     "forts/fellgate": "fellgate",          // Fellgate's yard wears the fort picture until a yard picture exists
-    "forts/dennholt/dennholt": "village_green", // placeholder until custom Dennholt art exists
-    "forts/dennholt/dennholt_market": "village_green", // placeholder until custom Dennholt art exists
+    "forts/dennholt/dennholt": "dennholt_village", // the cobbled bend below the castle ramp, the well and the Pick and Bridle
+    "forts/dennholt/dennholt_market": "dennholt_market", // the trestles on the white-dusted bend
     "forts/dennholt/pick_and_bridle": "generic_village_inn",
-    "forts/dennholt/dennholt_gate": "fellgate", // placeholder grey-stone fort backdrop until custom Dennholt art exists
+    "forts/dennholt/dennholt_gate": "dennholt_gate", // the gatehouse apron at the top of the ramp
     "forts/stonewatch": "stonewatch",      // Stonewatch's yard wears the tile picture until a yard picture exists
-    "forts/carrowmark": "fellgate",        // placeholder grey-stone fort backdrop until custom Carrowmark art exists
+    "forts/carrowmark": "carrowmark_bailey", // the outer bailey, looking to the far gate
     "forts/black_sinks": "black_sinks_gilded_scales_toll_fort", // the toll yard wears the tile picture until a yard picture exists
     "forts/bounty_board": "fellgate",      // the bounty board page's fallback; a RULES entry by bty_origin picks another fort's own picture (Stonewatch)
     "longshade/longshade_dryad": "longshade_fluralainns_grove_regrowth",
@@ -489,6 +489,8 @@
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_port_watch" ? "civic_port_watch" : undefined; }, // Port Watch headquarters yard
     function (s) { return s.sceneName === "forts/bounty_hold" && s.scenery_subplace ? s.scenery_subplace : undefined; },
     function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "sw" ? "stonewatch" : undefined; },
+    function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "fn" ? "carrowmark_bailey" : undefined; }, // the Vale board read in Carrowmark's gate passage
+    function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "fw" ? "dennholt_gate" : undefined; }, // the Vale board beside Dennholt's guardroom window
     function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "bs" ? "black_sinks_gilded_scales_toll_fort" : undefined; }, // the Reach board read at the Black Sinks Gatehouse // the Reach board read at Stonewatch // a town jail's page (bounty-data.js BOUNTY_HOLDS scenery: the Port Watch yard)
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_cathedral_exterior" ? "civic_cathedral_exterior" : undefined; }, // cathedral steps and doors
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_cathedral_nave" ? "civic_cathedral_nave" : undefined; }, // cathedral's main hall

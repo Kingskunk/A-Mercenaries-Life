@@ -31,7 +31,7 @@
 *if ((bty3_on) and (campaign_day > bty3_until))
   *set bty3_on false
 *gosub bb_free_slot
-*script var O = window.Overworld, rg = O.bountyRegionOf(String(stats.bty_origin)), R = O.bountyRegions[rg] || {}, B = O.bountyBoard(rg, Number(stats.campaign_day)); stats.bty_region = rg; stats.bty_gov = R.gov || ""; stats.bty_need_text = R.needText || ""; stats.bty_can = !!(R.gov && window.Insignia && window.Insignia.canTake(stats, R.gov)); for (var i = 1; i <= 5; i++) { var p = B[i - 1], k = "btp" + i + "_"; stats[k + "on"] = !!p; stats[k + "mine"] = false; if (!p) continue; for (var j = 1; j <= 3; j++) if (stats["bty" + j + "_on"] && stats["bty" + j + "_key"] === p.key) stats[k + "mine"] = true; stats[k + "key"] = p.key; stats[k + "seed"] = p.seed; stats[k + "who"] = p.who; stats[k + "short"] = p.short; stats[k + "crime"] = p.crime; stats[k + "quarry"] = p.quarry; stats[k + "beast"] = p.beast; stats[k + "area"] = p.area; stats[k + "area_name"] = p.areaName; stats[k + "seen"] = p.seen; stats[k + "seen_name"] = p.seenName; stats[k + "pay"] = p.pay; stats[k + "pay_text"] = p.payText; stats[k + "pay_at"] = p.payAt; stats[k + "end"] = p.end; stats[k + "until"] = O.bountyUntil(p.end, stats.campaign_day); }
+*script var O = window.Overworld, rg = O.bountyRegionOf(String(stats.bty_origin)), R = O.bountyRegions[rg] || {}, B = O.bountyBoard(rg, Number(stats.campaign_day)); stats.bty_region = rg; stats.bty_gov = R.gov || ""; stats.bty_need_text = R.needText || ""; stats.bty_can = !!(R.gov && window.Insignia && window.Insignia.canTake(stats, R.gov)); for (var i = 1; i <= 5; i++) { var p = B[i - 1], k = "btp" + i + "_"; stats[k + "on"] = !!p; stats[k + "mine"] = false; if (!p) continue; for (var j = 1; j <= 3; j++) if (stats["bty" + j + "_on"] && stats["bty" + j + "_key"] === p.key) stats[k + "mine"] = true; stats[k + "key"] = p.key; stats[k + "seed"] = p.seed; stats[k + "who"] = p.who; stats[k + "short"] = p.short; stats[k + "crime"] = p.crime; stats[k + "head"] = p.head; stats[k + "look"] = p.look; stats[k + "lead"] = p.lead; stats[k + "quarry"] = p.quarry; stats[k + "beast"] = p.beast; stats[k + "area"] = p.area; stats[k + "area_name"] = p.areaName; stats[k + "seen"] = p.seen; stats[k + "seen_name"] = p.seenName; stats[k + "pay"] = p.pay; stats[k + "pay_text"] = p.payText; stats[k + "pay_at"] = p.payAt; stats[k + "end"] = p.end; stats[k + "until"] = O.bountyUntil(p.end, stats.campaign_day); }
 *gosub bb_hand_flags
 *set btp1_open ((btp1_on) and ((not(btp1_mine)) and ((bty_free > 0) and bty_can)))
 *set btp2_open ((btp2_on) and ((not(btp2_mine)) and ((bty_free > 0) and bty_can)))
@@ -50,15 +50,16 @@
 *label bb_notice
 *params bn_n
 *temp bn_p (("btp" & bn_n) & "_")
-*temp bn_who {(bn_p & "who")}
-*temp bn_crime {(bn_p & "crime")}
+*temp bn_head {(bn_p & "head")}
+*temp bn_lead {(bn_p & "lead")}
+*temp bn_beast {(bn_p & "beast")}
 *temp bn_seen {(bn_p & "seen_name")}
 *temp bn_pay {(bn_p & "pay_text")}
 *temp bn_at {(bn_p & "pay_at")}
 *temp bn_mine {(bn_p & "mine")}
-[b]WANTED: ${bn_who}[/b]
+[b]@{bn_beast HUNT|BOUNTY}: ${bn_head}[/b]
 *line_break
-${bn_crime} Last seen near ${bn_seen}. Reward ${bn_pay}, paid at ${bn_at}.
+${bn_lead} Last seen near ${bn_seen}. Reward ${bn_pay}, paid at ${bn_at}.
 *if (bn_mine)
   *line_break
   [i]You have taken this bounty.[/i]
@@ -152,6 +153,7 @@ ${bn_crime} Last seen near ${bn_seen}. Reward ${bn_pay}, paid at ${bn_at}.
     *set {(bs_dst & "who")} {(bs_src & "who")}
     *set {(bs_dst & "short")} {(bs_src & "short")}
     *set {(bs_dst & "crime")} {(bs_src & "crime")}
+    *set {(bs_dst & "look")} {(bs_src & "look")}
     *set {(bs_dst & "quarry")} {(bs_src & "quarry")}
     *set {(bs_dst & "beast")} {(bs_src & "beast")}
     *set {(bs_dst & "area")} {(bs_src & "area")}

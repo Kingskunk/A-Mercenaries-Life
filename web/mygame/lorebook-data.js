@@ -654,6 +654,51 @@
         see: ["whitefold"]
       },
       {
+        id: "otis_harrow", category: "people", title: "Otis Harrow",
+        sub: "Keeper of the Pick and Bridle",
+        role: "Innkeeper, the Pick and Bridle in Dennholt",
+        link: ["Otis Harrow"],
+        tags: ["Western Vale"], aliases: ["Otis", "Harrow", "innkeeper", "Pick and Bridle", "Dennholt", "rooms"],
+        unlock: "met_otis",
+        body: function (s) {
+          var out = [
+            "A broad-shouldered dwarf who keeps the Pick and Bridle, the squat stone inn opposite the wagon stand at the foot of Dennholt's castle ramp. His grey beard is cropped neat, a chalk-pale scar crosses his left forearm, and he favours a stiff right knee. He serves mutton potage, dark upland ale and rooms upstairs to carters, escort riders and bounty hunters."
+          ];
+          if (truthy(s.dnh_pb_asked_wedges)) {
+            out.push("He dressed stone as a free hand on the ridge for twenty years, until a thawed shelf let a block go and it took his knee. The castellan paid his hurt-silver and gave him the taproom when the old landlord moved down to Harwick. His old iron wedges still hang on a peg behind the bar.");
+          }
+          if (truthy(s.dnh_pb_asked_village)) {
+            out.push("Dennholt has no village head of its own; it is too small, and it sits under the castle in any case. Cut stone goes down to Esthorpe and Addercombe, and barley, turnips and salt come back up for the castle and the quarry hands.");
+          }
+          return out;
+        },
+        see: ["house_gault"]
+      },
+      {
+        id: "merek_corbett", category: "people", title: "Merek Corbett",
+        sub: "Sergeant of the gate at Dennholt",
+        role: "Gatehouse sergeant at Dennholt Castle, who pays Vale bounties there",
+        link: ["Merek Corbett"],
+        tags: ["Western Vale"], aliases: ["Merek", "Corbett", "Sergeant Corbett", "sergeant", "Dennholt", "gatehouse", "bounty"],
+        unlock: "met_corbett",
+        body: function (s) {
+          var out = [
+            "A lean, weathered man in his forties who keeps the gate at Dennholt Castle, in a scuffed mail shirt under a plain ash-grey tabard with House Gault's blue horse at the shoulder. His knuckles are scarred from old shield-straps. He works from the guardroom window beside the arch, and pays out the Vale's bounties there."
+          ];
+          if (truthy(s.dnh_gt_asked_castle)) {
+            out.push("Dennholt is a border fort that also runs a penal quarry: Dunmow sends convicted hands up to cut building limestone, while the garrison's outriders watch the goat tracks and smugglers' paths on the highland behind it. He keeps the two duties apart with separate shifts and heavy locks.");
+          }
+          if (truthy(s.dnh_gt_asked_hollis)) {
+            out.push("He came off the Dunmow road watch eleven years ago and has served the castellan ever since. He says she checks the prisoners' rations herself and has no patience for a grazing quarrel that ends in dead men, and he prefers that to Carrowmark's harder line toward Stenmark.");
+          }
+          if (truthy(s.dnh_gt_asked_audience)) {
+            out.push("The inner ward is closed to callers. Unless someone carries dispatches from Dunmow or Harwick, or is sent for, gate business ends at his window.");
+          }
+          return out;
+        },
+        see: ["house_gault"]
+      },
+      {
         id: "mara_venn", category: "people", title: "Mara Venn",
         sub: "Keeper of Redvein's Gather House",
         role: "Keeps the notices and relief stores at Redvein's Gather House",

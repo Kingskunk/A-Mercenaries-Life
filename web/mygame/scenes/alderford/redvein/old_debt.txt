@@ -382,33 +382,23 @@ Both of you still smell of pine smoke, sweat, and dried blood. Ilyra pours two t
 [b]◈ THE RED LANTERN[/b]
 *line_break
 *comment The opening rotates by day and gives her no line (designer, 2026-11-28): the AI speaks for her first. rp-data.js
-*comment ilyra_fen_talk describes the same room from if_talk_menu.
+*comment ilyra_fen_talk describes the same room from if_talk_menu. Nothing is poured (designer, 2026-12-04): the player buys
+*comment food and drink from her house menu during the talk, and the after label pays the bill.
 *set if_talk_menu ((campaign_day modulo 4) + 1)
 *if (if_talk_menu = 1)
-  Ilyra pours two earthenware mugs from the cask behind the counter, carries them over beside the iron stove and drops onto the opposite bench with her sleeves rolled to her forearms.
+  Ilyra stands at the stove with a ladle, stirring the stew pot. She knocks the ladle against the rim, sets the lid back on and comes around to the end of the counter nearest you, wiping her hands on her apron.
 *elseif (if_talk_menu = 2)
-  Ilyra is behind the counter with a whetstone, putting the edge back on a kitchen knife. She sets it down, slides a mug of ridge ale across the planks and comes around to lean on your side of the counter.
+  Ilyra is behind the counter with a whetstone, putting the edge back on a kitchen knife. She sets it down beside the cask and leans her forearms on the planks across from you.
 *elseif (if_talk_menu = 3)
-  Ilyra kneels at the stove, feeding split pine into the firebox. She shuts the iron door with her boot, takes a stone jug of highland spirits off the shelf and pours two tin cups at the nearest table.
+  Ilyra kneels at the stove, feeding split pine into the firebox. She shuts the iron door with her boot, stands, and brushes the bark off her sleeves on her way back to the counter.
 *else
-  Ilyra sits on the bench nearest the stove with a bridle across her knees, working oil into the leather with a rag. A mug of ale is already poured on the table across from her, and she nods at it.
+  Ilyra sits on the bench nearest the stove with a bridle across her knees, working oil into the leather with a rag. She nods you onto the bench across from her and goes on working.
 
 [RP_SESSION:${rp_active_scene}]
-*page_break Set down your mug…
+*page_break Leave Ilyra to her work…
 *goto rv_od_rp_talk_after
 
 *label rv_od_rp_talk_after
-*if (rp_had_drink)
-  *set tavern_item_cost_copper 0
-  *set tavern_item_hp_heal 0
-  *set tavern_item_temp_hp 0
-  *set tavern_item_type "drink"
-  *set tavern_item_buff_name "Ridge Ale"
-  *set tavern_item_buff_desc "+1 WIS"
-  *set tavern_item_buff_stat "wis"
-  *set tavern_item_buff_bonus 1
-  *set tavern_item_buff_minutes 240
-  *gosub_scene economy buy_tavern_item
 *gosub_scene economy rp_settle_tab
 *set rp_ate_meal false
 *set rp_had_drink false

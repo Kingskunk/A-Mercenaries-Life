@@ -793,7 +793,7 @@
     var p = playerRef(cfg, s), c = companionRef(cfg, s);
     return p === "the player"
       ? "- WHO IS WHO: the sections below call the player 'the player' and the companion by name (" + c + "). " + c + " does not know the player's name unless the player says it. In your replies, always narrate to the player as 'you'."
-      : "- WHO IS WHO: the player is " + p + ". The sections below call the player '" + p + "' and the companion '" + c + "'. In your replies, always narrate to " + p + " as 'you' (never 'he', 'she' or '" + p + "' in the narration); only " + c + " says the name " + p + " aloud.";
+      : "- WHO IS WHO: the player is " + p + ". The sections below call the player '" + p + "' and the companion '" + c + "'. In your replies, always narrate to " + p + " as 'you' (never 'he', 'she' or '" + p + "' in the narration).";
   }
 
   /*

@@ -1445,9 +1445,7 @@
     ilyra_fen_talk: {
       id: "ilyra_fen_talk",
       kind: "talk",
-      hospitality: {
-        drink: true
-      },
+      // No free drink (designer, 2026-12-04): the openings pour nothing, and the player buys from the menu below.
       // House menu (2026-12-04): what she can sell during the talk (rp.js HOUSE MENU). The same two items, prices and effects
       // as the Red Lantern's menu (red_lantern.txt rv_lantern_menu); each id's effect is in economy.txt tavern_menu_item.
       menu: [
@@ -1455,8 +1453,8 @@
         { id: "ridge_ale", name: "Ridge Ale", type: "drink", price: 1, desc: "a mug of dark red, malty ale from the barrel beside the stove" }
       ],
       character: "ilyra_fen",
-      // old_debt.txt rv_od_rp_talk: the exit is "Set down your mug", back to the Red Lantern's menu.
-      sceneScope: "The whole scene happens in the common room, by the stove and the counter. Other drinkers can come and go, but Ilyra stays. When it ends, the player sets down the mug and she goes back to her work, so never have her see the player out, go upstairs or leave the room.",
+      // old_debt.txt rv_od_rp_talk: the exit is "Leave Ilyra to her work", back to the Red Lantern's menu.
+      sceneScope: "The whole scene happens in the common room, by the stove and the counter. Other drinkers can come and go, but Ilyra stays. When it ends, the player leaves her to her work, so never have her see the player out, go upstairs or leave the room.",
       escalate: {
         target: "ilyra_fen",
         allowed: function (s) {
@@ -1475,15 +1473,15 @@
           var day = Math.max(1, Number(s.campaign_day) || 1);
           var w = Math.floor((day - 1) / 7) + 1;
           if (s.rv_od_ending !== "soren_dead") {
-            return "She respects the player for exposing Berek and enjoys blunt company by the stove, though she keeps things strictly to drink and talk.";
+            return "She respects the player for exposing Berek and enjoys blunt company by the stove, though she keeps things strictly to talk.";
           }
           if (s.time_period !== "Night") {
             return "The taproom is still open to miners and carters off the Eastcut Road; she trades rough banter and a dry grin, but nobody goes upstairs until the front door is barred at night.";
           }
           if (Number(s.if_tryst_week) === w) {
-            return "They already blew off steam upstairs this week; she is easy, blunt, and unapologetically warm over a nightcap without heading upstairs again.";
+            return "They already blew off steam upstairs this week; she is easy, blunt, and unapologetically warm by the stove without heading upstairs again.";
           }
-          return "She is worn out from running the stove and stables tonight; she shares a stiff drink and dry banter by the fire without heading upstairs.";
+          return "She is worn out from running the stove and stables tonight; she trades dry banter by the fire without heading upstairs.";
         }
       },
       supportsEvaluation: false,
@@ -1501,28 +1499,28 @@
         else if (s.weather === "Snow" || s.weather === "Sleet") weather = " Cold sleet ticks against the leaded windows.";
         // old_debt.txt rv_od_rp_talk sets if_talk_menu and prints the matching opening.
         var tables = {
-          1: "Two earthenware mugs of ale are poured on the table by the stove, with a bench on either side.",
-          2: "A kitchen knife and a whetstone lie on the counter, with a mug of ridge ale slid across it.",
-          3: "Split pine is stacked beside the stove, and two tin cups of highland spirits sit at the nearest table.",
-          4: "A bridle and a pot of oil lie on the bench by the stove, with a mug of ale poured on the table across from it."
+          1: "A pot of stew simmers on the stove, with a ladle resting across its lid. Nothing has been poured for the player.",
+          2: "A kitchen knife and a whetstone lie on the counter beside the cask. Nothing has been poured for the player.",
+          3: "Split pine is stacked beside the stove, with bark scattered on the floor by the firebox. Nothing has been poured for the player.",
+          4: "A bridle and a pot of oil lie on the bench by the stove, where Ilyra sits working. Nothing has been poured for the player."
         };
         return "The common room of The Red Lantern in Redvein: thick grey stone lower walls, dark beams overhead, short wooden counter with hanging room keys, broad iron stove radiating heat. " + quiet + weather + " " + (tables[Number(s.if_talk_menu)] || tables[1]);
       },
       scenePersona: function (s) {
         var canBed = root.RP_DATA.ilyra_fen_talk.escalate.allowed(s);
-        return "Blunt, grounded, unsentimental, pouring ridge ale or highland spirits beside the warm stove. She speaks plainly about Redvein, the Coldspine ridge, and the road, with zero sweet talk. " + (canBed ? "The taproom is empty for the night and she is in the mood: if the player tests her or pushes for her upstairs room, she bars the door and answers with dry heat." : "Enjoys blunt banter and a stiff drink by the stove while keeping this visit to talk.");
+        return "Blunt, grounded, unsentimental, serving ridge ale and stew by the warm stove to anyone who pays. She speaks plainly about Redvein, the Coldspine ridge, and the road, with zero sweet talk. " + (canBed ? "The taproom is empty for the night and she is in the mood: if the player tests her or pushes for her upstairs room, she bars the door and answers with dry heat." : "Enjoys blunt banter by the stove while keeping this visit to talk.");
       },
       starters: [
         "Ask how the Eastcut yard has settled since Berek was hauled off.",
         "Ask what kind of caravans have been coming down off the Coldspine road.",
-        "Lift your mug and tell her what you've been dealing with on the road."
+        "Lean on the counter and tell her what you've been dealing with on the road."
       ],
       beats: [
-        { label: "▸ Let her talk", prompt: "Drink your ale and let Ilyra talk at her own blunt pace." },
+        { label: "▸ Let her talk", prompt: "Settle in by the stove and let Ilyra talk at her own blunt pace." },
         { label: "Ask about Redvein", prompt: "Ask her about Redvein, Mara Venn, or the miners who drink here." },
         { label: "Trade dry banter", prompt: "Match her dry, unsentimental tone with a blunt remark." },
         { label: "Tell a road story", prompt: "Tell her about a rough stretch or job you took on the road." },
-        { label: "Call it a night", prompt: "Set down your empty mug and thank her for the drink." }
+        { label: "Take your leave", prompt: "Thank her for the talk and push back from the counter to go." }
       ]
     },
 

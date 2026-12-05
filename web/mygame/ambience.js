@@ -167,6 +167,7 @@
     black_sinks_captured_gatehouse_bivouac: "bivouac",
     black_sinks_gilded_scales_toll_fort: "warcamp",
     stonewatch: "warcamp",
+    carrowmark_bailey: "warcamp", dennholt_gate: "warcamp",   // the Vale's castle yard and gatehouse: the same garrison bed as the Scales forts
     fellgate: "warcamp",   // the Scales' border fort at the foot of the Coldspine: the same garrison bed as Stonewatch (see OVERLAY for its wind)
     hartwell_keep: "warcamp",   // House Falwick's hilltop stone castle above Hartwell: garrison bed + ridge wind (see OVERLAY)
     port_valen_fishmongers_slip: "harbor",
@@ -178,7 +179,7 @@
     redvein_south_tunnel: "mine_tunnel",
     redvein_stone_lookout: "open_road",
     redvein_red_lantern: "tavern",
-    village_green: "village", barleycross_harvest_home: "village",
+    village_green: "village", barleycross_harvest_home: "village", dennholt_village: "village", dennholt_market: "village",
     village_stable_yard: "village",
     town_market: "village",
     generic_village_pasture: "village",
@@ -230,6 +231,7 @@
     // toward Dredge-End and keeps that bed; the market lane mid-chase uses panicked_crowd (see OVERLAY for the fire).
     generic_watch_captain_office: "civic_indoor",
     generic_watch_post_night: "city",
+    alderford_gatehouse_guardroom: "civic_indoor", timbermouth_watch_post: "civic_indoor", langston_watch_room: "civic_indoor",   // the jails' rooms (FORTS_AND_JAILS_PLAN.md)
     generic_building_ablaze: "city",
     generic_manor_grounds: "city",
     generic_manor_study: "private_supper",
@@ -263,6 +265,8 @@
     black_sinks_gilded_scales_toll_fort: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.18 }],
     stonewatch: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.24 }],
     fellgate: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.22 }],
+    carrowmark_bailey: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.22 }],
+    dennholt_gate: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.22 }],
     hartwell_keep: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.22 }],
     redvein_stone_lookout: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.16 }],
     langston_true_sun_temple_rotunda: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.12 }],
