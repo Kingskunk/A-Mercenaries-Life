@@ -19,7 +19,7 @@ This file records current mechanics, variables, subroutines, and architectural c
   * A prose line must not start with `*` (parsed as a command). Mid-line, use `[i]…[/i]` instead of `*word*`.
   * `*comment` is the only comment syntax, and must not sit between an `*if` body and its `*elseif`/`*else`.
   * The engine drops a blank line immediately following an `*if` block that printed nothing. Place the blank line *before* an optional check, not after, and add a blank line directly under any `*label` reached by `*goto` so paragraphs break cleanly.
-  * Never write dead text-only pages ending in a single `"Back…"` button (`*page_break`). Only keep a `*page_break` when the page holds something the player came to read or changes state before a shared label; otherwise print text, a blank line, and `*goto`. A shut-place page flowing into a hub must not carry its own `[b]◈ NAME[/b]` heading (two headings prevent banner sync).
+  * Never write dead text-only pages ending in a single `"Back…"` button (`*page_break`). Only keep a `*page_break` when the page holds something the player came to read or changes state before a shared label (the full rule: NARRATIVE_GUIDELINES.md section 13, warned by `tools/lint_page_break.js`); otherwise print text, a blank line, and `*goto`. A shut-place page flowing into a hub must not carry its own `[b]◈ NAME[/b]` heading (two headings prevent banner sync).
 * **Math & Negative Literals:**
   * `/` never floors (`10.5 / 14` prints verbatim). Always floor with `(X - (X modulo N)) / N`.
   * `*set var -1` is decrement shorthand, not assignment. Assign negative numbers with a parenthesized expression whose first token is not an operator: `*set var (0 - 1)`. Bare `*create` of a negative literal is invalid.

@@ -128,3 +128,26 @@ A button is measured as the player sees it: tags removed, each `@{...}` counted 
 * **The hints count.** ` [~15 min]` and a stat hint such as ` [Perception / Sleight of Hand DC 12]` take about 50 characters together, so a button carrying both has about 55 left for its words. Write the action short ("Check the plugs and the floor around the racks.") and let the hint carry the rest.
 * **Cut, don't abbreviate.** Drop the second clause, the adjective, or a detail the page already showed. Never shorten a word to "w/" or similar.
 * **Check it:** `node tools/lint_choice_length.js <file>` (it runs in `tools/lint_all.js`). `WRAPS` lines must be fixed; `long` lines are advisory.
+
+## 13. Page Breaks: Use One for a Beat, Never for an Exit
+
+A `*page_break` makes the player click once to read on. That click has to buy something. The designer's ruling (2026-12-05):
+
+**Break when:**
+
+* **Time or place jumps.** The walk out to the hedge, a night passing, the road to the next town. The new page opens where the player has arrived, under its place title (section 11).
+* **A fight or a dice check is next.** Let the build-up finish on its own page, then the button opens the fight or the roll: `*page_break Defend yourself…`.
+* **A reveal needs its own beat.** The body behind the table, the name inside the helmet. End the page on the line that lands, and put what follows on the next page.
+* **The page runs long.** At about 250 to 300 words, or more than four paragraphs, break where the scene pauses on its own.
+* **The game needs it.** Two clock advances on one page, a coin, item or flag change before a shared label, or an enemy's extra attack each need a break between them (GAMEPLAY_MECHANICS_RULES.md, Refresh/Replay Safety).
+
+**Don't break for:**
+
+* **An exit, a dismissal or a shut place.** Write the line, a blank line, then the `*goto`, so the hub or menu appears under it on the same page.
+* **An NPC's answer.** The talk menu follows it on the same page.
+* **A short result.** A sentence or two of outcome sits above the next choices.
+* **Two breaks with nothing between them.** Merge the pages, or give the player a real choice at the second.
+
+**The button** names what the player does next. Start with a verb and end with "…": `Approach the hawthorn hedge…`, `Walk back to Durnell Yard…`. Never a bare `Continue…` or `Back…`.
+
+**Check it:** `node tools/lint_page_break.js <file>` (it runs in `tools/lint_all.js`). It warns about a break that ends a page of under 40 words when the next page is not a new place, a fight or a roll, and about a `Continue…` or `Back…` button. The warnings are advisory: a short page can still be a true beat. A break that should stay carries `*comment page-break: ok <why>` on the line above it.

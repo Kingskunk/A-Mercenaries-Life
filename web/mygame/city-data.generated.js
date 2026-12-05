@@ -737,7 +737,7 @@ window.CITY_SETTLEMENTS = {
   "name": "Barolo",
   "keys": [
    "ba_menu:ba_hall",
-   "ba_hall_front:ba_hall_board",
+   "ba_hall_menu:ba_hall_board",
    "ba_menu:ba_rs",
    "ba_menu:ow_here"
   ],
@@ -752,7 +752,7 @@ window.CITY_SETTLEMENTS = {
     "done": "You are at the Contract Board.",
     "steps": [
      "ba_menu:ba_hall",
-     "ba_hall_front:ba_hall_board"
+     "ba_hall_menu:ba_hall_board"
     ],
     "stepMin": [
      5,
@@ -795,7 +795,7 @@ window.CITY_SETTLEMENTS = {
   "name": "Broadmead",
   "keys": [
    "bm_menu:bm_hall",
-   "bm_hall_front:bm_hall_board",
+   "bm_hall_menu:bm_hall_board",
    "bm_menu:bm_ch",
    "bm_menu:ow_here"
   ],
@@ -810,7 +810,7 @@ window.CITY_SETTLEMENTS = {
     "done": "You are at the Contract Board.",
     "steps": [
      "bm_menu:bm_hall",
-     "bm_hall_front:bm_hall_board"
+     "bm_hall_menu:bm_hall_board"
     ],
     "stepMin": [
      5,
@@ -853,7 +853,7 @@ window.CITY_SETTLEMENTS = {
   "name": "Fallowmere",
   "keys": [
    "fm_menu:fm_hall",
-   "fm_hall_front:fm_hall_board",
+   "fm_hall_menu:fm_hall_board",
    "fm_menu:fm_gg",
    "fm_menu:ow_here"
   ],
@@ -868,7 +868,7 @@ window.CITY_SETTLEMENTS = {
     "done": "You are at the Contract Board.",
     "steps": [
      "fm_menu:fm_hall",
-     "fm_hall_front:fm_hall_board"
+     "fm_hall_menu:fm_hall_board"
     ],
     "stepMin": [
      5,
@@ -911,7 +911,7 @@ window.CITY_SETTLEMENTS = {
   "name": "Oxworth",
   "keys": [
    "ox_menu:ox_hall",
-   "ox_hall_front:ox_hall_board",
+   "ox_hall_menu:ox_hall_board",
    "ox_menu:ox_yh",
    "ox_menu:ow_here"
   ],
@@ -926,7 +926,7 @@ window.CITY_SETTLEMENTS = {
     "done": "You are at the Contract Board.",
     "steps": [
      "ox_menu:ox_hall",
-     "ox_hall_front:ox_hall_board"
+     "ox_hall_menu:ox_hall_board"
     ],
     "stepMin": [
      5,

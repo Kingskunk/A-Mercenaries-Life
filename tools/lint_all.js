@@ -30,6 +30,7 @@ const LINTERS = [
   'lint_unsafe_return',
   'lint_blank_landing',
   'lint_back_choice',
+  'lint_page_break',
   'lint_dead_space',
   'lint_prose_tics',
   'lint_anachronisms',

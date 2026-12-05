@@ -92,7 +92,7 @@ Right (the place's menu sends the player to her talk menu, and each topic return
     *goto wf_hessa_talk_menu
 ```
 
-The worked examples are `alderford/whitefold/fleecefold.txt` (`wf_fold_menu`, Nerin's and Edda's talk menus) and `alderford/whitefold/stone_yard.txt` (`wf_yard_menu`, Hessa's). Keep a `*page_break` only when the page holds something to read on its own (a notice, a board, a story beat), never for an answer that a menu can follow. When a Town card route in `tools/gen_city_settlements.js` takes a step on the place's page, the step names the menu label; `node tools/gen_city_data.js` then regenerates the hidden copies, and `node tools/check_city_settlements.js` confirms the route.
+The worked examples are `alderford/whitefold/fleecefold.txt` (`wf_fold_menu`, Nerin's and Edda's talk menus) and `alderford/whitefold/stone_yard.txt` (`wf_yard_menu`, Hessa's). Keep a `*page_break` only when the page holds something to read on its own (a notice, a board, a story beat), never for an answer that a menu can follow. The full rule for when to break is NARRATIVE_GUIDELINES.md section 13, checked by `tools/lint_page_break.js`. When a Town card route in `tools/gen_city_settlements.js` takes a step on the place's page, the step names the menu label; `node tools/gen_city_data.js` then regenerates the hidden copies, and `node tools/check_city_settlements.js` confirms the route.
 
 ### 1.3 Wire it into the hub
 

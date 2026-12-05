@@ -64,7 +64,7 @@ const SETTLEMENTS = {
     name: "Barolo", start: "barolo", startScene: "Langston/barolo/barolo", hubFile: "Langston/barolo/barolo.txt", hubLabels: ["barolo", "ba_menu", "ba_return"],
     files: ["Langston/barolo/red_stave.txt", "Langston/barolo/village_heads_hall.txt", "Langston/barolo/market.txt", "Langston/barolo/vineyard_roads.txt", "Langston/barolo/durnell_yard.txt"],
     services: {
-      board: { name: "Contract Board", seen: "ba_hall_seen", steps: [S("ba_menu", "ba_hall", "Langston/barolo/barolo.txt"), S("ba_hall_front", "ba_hall_board", "Langston/barolo/village_heads_hall.txt")], done: "You are at the Contract Board." },
+      board: { name: "Contract Board", seen: "ba_hall_seen", steps: [S("ba_menu", "ba_hall", "Langston/barolo/barolo.txt"), S("ba_hall_menu", "ba_hall_board", "Langston/barolo/village_heads_hall.txt")], done: "You are at the Contract Board." },
       inn: { name: "The Red Stave", seen: "ba_rs_seen", steps: [S("ba_menu", "ba_rs", "Langston/barolo/barolo.txt")], done: "You are at the Red Stave." },
       leave: { name: "Leave Barolo", steps: [S("ba_menu", "ow_here", "Langston/barolo/barolo.txt")], done: "You take the road out of Barolo." }
     }
@@ -73,7 +73,7 @@ const SETTLEMENTS = {
     name: "Broadmead", start: "broadmead", startScene: "Langston/broadmead/broadmead", hubFile: "Langston/broadmead/broadmead.txt", hubLabels: ["broadmead", "bm_menu", "bm_return"],
     files: ["Langston/broadmead/crooked_halter.txt", "Langston/broadmead/village_heads_hall.txt", "Langston/broadmead/longfold_fair.txt", "Langston/broadmead/remount_yard.txt"],
     services: {
-      board: { name: "Contract Board", seen: "bm_hall_seen", steps: [S("bm_menu", "bm_hall", "Langston/broadmead/broadmead.txt"), S("bm_hall_front", "bm_hall_board", "Langston/broadmead/village_heads_hall.txt")], done: "You are at the Contract Board." },
+      board: { name: "Contract Board", seen: "bm_hall_seen", steps: [S("bm_menu", "bm_hall", "Langston/broadmead/broadmead.txt"), S("bm_hall_menu", "bm_hall_board", "Langston/broadmead/village_heads_hall.txt")], done: "You are at the Contract Board." },
       inn: { name: "The Crooked Halter", seen: "bm_ch_seen", steps: [S("bm_menu", "bm_ch", "Langston/broadmead/broadmead.txt")], done: "You are at the Crooked Halter." },
       leave: { name: "Leave Broadmead", steps: [S("bm_menu", "ow_here", "Langston/broadmead/broadmead.txt")], done: "You take the pasture lane out of Broadmead." }
     }
@@ -83,7 +83,7 @@ const SETTLEMENTS = {
     name: "Fallowmere", start: "fallowmere", startScene: "Langston/fallowmere/fallowmere", hubFile: "Langston/fallowmere/fallowmere.txt", hubLabels: ["fallowmere", "fm_menu", "fm_return"],
     files: ["Langston/fallowmere/grey_gander.txt", "Langston/fallowmere/village_heads_hall.txt", "Langston/fallowmere/market.txt"],
     services: {
-      board: { name: "Contract Board", seen: "fm_hall_seen", steps: [S("fm_menu", "fm_hall", "Langston/fallowmere/fallowmere.txt"), S("fm_hall_front", "fm_hall_board", "Langston/fallowmere/village_heads_hall.txt")], done: "You are at the Contract Board." },
+      board: { name: "Contract Board", seen: "fm_hall_seen", steps: [S("fm_menu", "fm_hall", "Langston/fallowmere/fallowmere.txt"), S("fm_hall_menu", "fm_hall_board", "Langston/fallowmere/village_heads_hall.txt")], done: "You are at the Contract Board." },
       inn: { name: "The Grey Gander", seen: "fm_gg_seen", steps: [S("fm_menu", "fm_gg", "Langston/fallowmere/fallowmere.txt")], done: "You are at the Grey Gander." },
       leave: { name: "Leave Fallowmere", steps: [S("fm_menu", "ow_here", "Langston/fallowmere/fallowmere.txt")], done: "You take the road out of Fallowmere." }
     }
@@ -93,7 +93,7 @@ const SETTLEMENTS = {
     name: "Oxworth", start: "oxworth", startScene: "hartwell/oxworth/oxworth", hubFile: "hartwell/oxworth/oxworth.txt", hubLabels: ["oxworth", "ox_menu", "ox_return"],
     files: ["hartwell/oxworth/yoke_and_horn.txt", "hartwell/oxworth/village_heads_hall.txt", "hartwell/oxworth/oxworth_market.txt", "hartwell/oxworth/salting_yard.txt"],
     services: {
-      board: { name: "Contract Board", seen: "ox_hall_seen", steps: [S("ox_menu", "ox_hall", "hartwell/oxworth/oxworth.txt"), S("ox_hall_front", "ox_hall_board", "hartwell/oxworth/village_heads_hall.txt")], done: "You are at the Contract Board." },
+      board: { name: "Contract Board", seen: "ox_hall_seen", steps: [S("ox_menu", "ox_hall", "hartwell/oxworth/oxworth.txt"), S("ox_hall_menu", "ox_hall_board", "hartwell/oxworth/village_heads_hall.txt")], done: "You are at the Contract Board." },
       inn: { name: "The Yoke & Horn", seen: "ox_yh_seen", steps: [S("ox_menu", "ox_yh", "hartwell/oxworth/oxworth.txt")], done: "You are at the Yoke & Horn." },
       leave: { name: "Leave Oxworth", steps: [S("ox_menu", "ow_here", "hartwell/oxworth/oxworth.txt")], done: "You take the road out of Oxworth." }
     }
