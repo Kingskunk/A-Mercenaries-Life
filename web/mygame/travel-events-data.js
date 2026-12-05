@@ -51,20 +51,20 @@
   // THE WOLVES OF LANGSTON (the user's design, 2026-11-01): a month or two into the campaign (a day rolled between 30 and 60, wol_start_day), the first journey that ends at Langston in daylight or at dusk is met on the road by the wolves, and Chapter 1 begins at wol_ch1_start
   // (the label's own entry contract: a world hook after road travel). Not a random event: it fires the first time the day has come, once. due is wol_ch1_due (the quest is unstarted and the day has come), worked out in ChoiceScript (wolves_of_langston_chapter_1.txt wol_ch1_due_check).
   // A journey that would end after dark does not trigger it: the player stops for the night first and the next arrival does.
-  function wolvesStartPlan(from, to, startMinute, hasNightLight, poorVisibility, mounted, due) {
+  function wolvesStartPlan(from, to, startMinute, hasNightLight, poorVisibility, mounted, due, slowPct, bondedMount) {
     if (!due || String(to) !== "lg") return null;
     var legs = route(from, to).legs || [];
     if (!legs.length || legs[legs.length - 1].to !== "lg") return null;
-    var ends = (travelPlan(from, to, Number(startMinute) || 0, hasNightLight !== false, !!poorVisibility, !!mounted).ends) || [];
+    var ends = (travelPlan(from, to, Number(startMinute) || 0, hasNightLight !== false, !!poorVisibility, !!mounted, !!bondedMount, slowPct).ends) || [];
     var period = periodOf(ends[legs.length - 1] === undefined ? 0 : ends[legs.length - 1]);
     if (period === "dark") return null;
     return { id: "wolves_start", tile: "lg", leg: legs.length };
   }
-  function haleRingPlan(from, to, seed, force, startMinute, hasNightLight, poorVisibility, mounted) {
+  function haleRingPlan(from, to, seed, force, startMinute, hasNightLight, poorVisibility, mounted, slowPct, bondedMount) {
     force = String(force || "");
     if (force && force !== "hale_ring") return null;
     var legs = route(from, to).legs || [];
-    var ends = (travelPlan(from, to, Number(startMinute) || 0, hasNightLight !== false, !!poorVisibility, !!mounted).ends) || [];
+    var ends = (travelPlan(from, to, Number(startMinute) || 0, hasNightLight !== false, !!poorVisibility, !!mounted, !!bondedMount, slowPct).ends) || [];
     for (var i = 0; i < legs.length; i++) {
       if (HALE_RING_TILES.indexOf(legs[i].to) < 0) continue;
       var period = periodOf(ends[i] === undefined ? 0 : ends[i]);
@@ -74,11 +74,11 @@
     return null;
   }
   // A Frying Pan, Spick and Span (greybank_frying_pan.txt): a 10% daytime roll whenever a journey reaches or passes Greybank Rise (ar2) while unstarted or declined.
-  function greybankPanPlan(from, to, seed, force, startMinute, hasNightLight, poorVisibility, mounted) {
+  function greybankPanPlan(from, to, seed, force, startMinute, hasNightLight, poorVisibility, mounted, slowPct, bondedMount) {
     force = String(force || "");
     if (force && force !== "greybank_pan") return null;
     var legs = route(from, to).legs || [];
-    var ends = (travelPlan(from, to, Number(startMinute) || 0, hasNightLight !== false, !!poorVisibility, !!mounted).ends) || [];
+    var ends = (travelPlan(from, to, Number(startMinute) || 0, hasNightLight !== false, !!poorVisibility, !!mounted, !!bondedMount, slowPct).ends) || [];
     for (var i = 0; i < legs.length; i++) {
       if (legs[i].to !== "ar2") continue;
       var period = periodOf(ends[i] === undefined ? 0 : ends[i]);
@@ -89,10 +89,10 @@
   }
   // Does the trip from -> to meet an event, and where? Returns { id, tile, leg } (tile is the tile the walk ends on, leg its number) or null. seed is any whole number the page keeps fixed (the day and the clock);
   // day and lastDay are the campaign days now and of the last event (the cooldown); force is an event id the developer menu asks for (it ignores the chance and the cooldown, and takes the first eligible tile).
-  // startMinute, hasNightLight and poorVisibility are what travelPlan needs to say when each leg ends, so an event can be one that belongs to that hour (a lamp gone out is a dusk or a night event).
-  function travelEventPlan(from, to, seed, day, lastDay, force, startMinute, hasNightLight, poorVisibility, mounted) {
+  // startMinute, hasNightLight, poorVisibility, slowPct (an overloaded pack, load_over_pct) and bondedMount (a trusted horse, its faster stride) are what travelPlan needs to say when each leg ends, so an event can be one that belongs to that hour (a lamp gone out is a dusk or a night event).
+  function travelEventPlan(from, to, seed, day, lastDay, force, startMinute, hasNightLight, poorVisibility, mounted, slowPct, bondedMount) {
     var legs = route(from, to).legs || [];
-    var ends = (travelPlan(from, to, Number(startMinute) || 0, hasNightLight !== false, !!poorVisibility, !!mounted).ends) || [];
+    var ends = (travelPlan(from, to, Number(startMinute) || 0, hasNightLight !== false, !!poorVisibility, !!mounted, !!bondedMount, slowPct).ends) || [];
     force = String(force || "");
     if (!force && Number(lastDay) > 0 && Number(day) - Number(lastDay) < TRAVEL_COOLDOWN_DAYS) return null;   // a lastDay of 0 means no event yet
     for (var i = 0; i < legs.length; i++) {

@@ -75,7 +75,12 @@
     var leading = (String(s.sts_stage) === "ready" && truthy(s.sts_beast)) || towing;
     var mounted = truthy(s.has_horse) && !leading;
     var bonded = mounted && num(s.horse_bond) >= 6 && !truthy(s.horse_loose_shoe);
-    var plan = OW.travelPlan(from, to, now, nightLight(s), String(s.weather_visibility) === "poor", mounted, bonded);
+    // the pack read live (the player may have dropped something since the tile page ran calc_load), the same numbers overworld.txt ow_travel reads
+    var IP = window.InventoryPanel, ld = IP && IP.loadOf ? IP.loadOf(s) : null;
+    var plan = OW.travelPlan(from, to, now, nightLight(s), String(s.weather_visibility) === "poor", mounted, bonded, ld ? ld.extraPct : 0);
+    plan.loadPct = ld ? ld.extraPct : 0;
+    plan.stuck = !!(ld && ld.stuck);
+    plan.load = ld;
     plan.leadingStock = leading && !towing;
     plan.towing = towing;
     return plan;
@@ -139,8 +144,8 @@
   var FOOD = [{"id":"trail_rations","mins":2160,"after":"","one":"a trail ration","many":"trail rations"},{"id":"barley_loaf","mins":720,"after":"","one":"a loaf of bread","many":"loaves of bread"},{"id":"cheese","mins":720,"after":"","one":"a wedge of cheese","many":"wedges of cheese"},{"id":"honeycomb","mins":540,"after":"lsf_bear_healed","one":"a piece of honeycomb","many":"pieces of honeycomb"},{"id":"orchard_apple","mins":360,"after":"","one":"an orchard apple","many":"orchard apples"},{"id":"grapes","mins":300,"after":"","one":"a bunch of grapes","many":"bunches of grapes"},{"id":"olives","mins":250,"after":"","one":"a pot of olives","many":"pots of olives"}];
   window.FOOD_ITEMS = FOOD;   // the sidebar's hunger card lists the foods too (index.html paintCondCard)
   // GEN:END food_items
-  function outlook(minutes) {
-    var s = statsNow(), pct = num(s.ow_exposure_pct), loadPct = num(s.load_over_pct), burn = Math.round(minutes * (100 + pct) / 100), meal = num(s.minutes_since_meal), rest = num(s.minutes_since_rest) + Math.round(minutes * (100 + pct + loadPct) / 100);
+  function outlook(minutes, livePct) {
+    var s = statsNow(), pct = num(s.ow_exposure_pct), loadPct = livePct === undefined ? num(s.load_over_pct) : num(livePct), burn = Math.round(minutes * (100 + pct) / 100), meal = num(s.minutes_since_meal), rest = num(s.minutes_since_rest) + Math.round(minutes * (100 + pct + loadPct) / 100);
     var eatenList = [], foods = [], i, eaten = 0, lines = [];
     if (truthy(s.vane_independent_operative)) {
       // the same rule as calendar.txt advance_time (2026-10-18): the game eats only to stop starvation, when the meal clock reaches 36 hours; a whole ration first, then the smaller foods, and a quest food only once its flag is true
@@ -493,8 +498,10 @@
         if (plan.duskMiles) html += "<div class=\"ow-card-warn\">" + plan.duskMiles + " mile" + (plan.duskMiles === 1 ? "" : "s") + " at dusk: slower pace.</div>";
         if (plan.nightMiles) html += "<div class=\"ow-card-warn\">" + plan.nightMiles + " mile" + (plan.nightMiles === 1 ? "" : "s") + " in darkness: slow night pace.</div>";
         if (plan.nightStops) html += "<div class=\"ow-card-warn\">Roadside halt until daylight " + (plan.nightStops === 1 ? "is" : "are") + " expected" + (nightLight(statsNow()) ? " because visibility is poor." : "; bring a lit lantern or torch to continue after dark.") + "</div>";
-        outlook(plan.minutes).forEach(function (w) { html += "<div class=\"ow-card-warn\">" + esc(w) + "</div>"; });
-        html += "<button type=\"button\" class=\"ow-btn ow-go\" data-ow-act=\"go\">Travel to " + esc(n.name) + "</button>";
+        if (plan.loadPct > 0 && !plan.stuck) html += "<div class=\"ow-card-warn\">Overloaded: every mile takes about " + plan.loadPct + "% longer, and tires you as much faster.</div>";
+        outlook(plan.minutes, plan.loadPct).forEach(function (w) { html += "<div class=\"ow-card-warn\">" + esc(w) + "</div>"; });
+        if (plan.stuck) html += "<div class=\"ow-card-warn\">You carry more than twice what you can bear (" + esc(window.InventoryPanel.fmtLoad(plan.load.total)) + " of " + esc(window.InventoryPanel.fmtLoad(plan.load.capacity)) + "). Drop, stow or sell some of it before you set out.</div>";
+        else html += "<button type=\"button\" class=\"ow-btn ow-go\" data-ow-act=\"go\">Travel to " + esc(n.name) + "</button>";
       } else {
         html += "<div class=\"ow-card-warn\">There is no road from here to " + esc(n.name) + ".</div>";
       }

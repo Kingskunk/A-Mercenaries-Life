@@ -9561,11 +9561,12 @@
     "letter_of_credit": 0.1
   },
   "capacity": {
-    "_note": "What a character can carry on their own back: base + per_str x the STR score, in POUNDS (the user, 2026-10-18: the D&D and Baldur's Gate 3 rule of 15 pounds a point of STR, so STR 10 carries 150 and STR 16 carries 240; every weight in the game is in pounds, 5e's where there is a 5e item). STR is the live score (base + boons and food and drink buffs + equipment), so any new way to change it changes the capacity with no other edit. That is the one capacity everywhere: the Load bar, the shop warnings and the penalty all use it. Over it, every pound over adds over_pct_per_point percent (rounded up, so any excess costs something) to how fast the rest clock runs while MOVING (overworld legs and dungeon steps, never sleeping), up to over_pct_cap. `horse` is 0 on purpose (the user's call, 2026-10-14): a horse's capacity must not inflate the character's own, because it is not with them in a dungeon. It is the saddlebags' separate container (containers, below).",
+    "_note": "What a character can carry on their own back: base + per_str x the STR score, in POUNDS (the user, 2026-10-18: the D&D and Baldur's Gate 3 rule of 15 pounds a point of STR, so STR 10 carries 150 and STR 16 carries 240; every weight in the game is in pounds, 5e's where there is a 5e item). STR is the live score (base + boons and food and drink buffs + equipment), so any new way to change it changes the capacity with no other edit. That is the one capacity everywhere: the Load bar, the shop warnings and the penalty all use it. Over it, every pound over adds over_pct_per_point percent (rounded up, so any excess costs something) to how fast the rest clock runs while MOVING (overworld legs and dungeon steps, never sleeping), up to over_pct_cap. The same percent slows each overworld mile (calendar.txt travel_step and Overworld.travelPlan; the user, 2026-12-05). Past ceiling_mult x capacity the character cannot travel the overworld or take a dungeon step until they drop, stow or sell something (D&D push/drag/lift is 30 x STR). `horse` is 0 on purpose (the user's call, 2026-10-14): a horse's capacity must not inflate the character's own, because it is not with them in a dungeon. It is the saddlebags' separate container (containers, below).",
     "base": 0,
     "per_str": 15,
     "over_pct_per_point": 1,
     "over_pct_cap": 50,
+    "ceiling_mult": 2,
     "horse": 0
   },
   "containers": [

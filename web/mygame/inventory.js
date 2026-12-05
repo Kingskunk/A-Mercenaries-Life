@@ -281,8 +281,10 @@
     // A horse carries a share (cfg.capacityHorse) while it is with the character; inside a dungeon run it waits outside.
     var horse = truthy(s.has_horse) && !truthy(s.dg_in_run) ? (cfg.capacityHorse || 0) : 0;
     var capacity = (cfg.capacityBase || 0) + (cfg.capacityPerStr || 0) * (Number(s.strength) || 0) + horse;
-    // Over the limit, every point over adds a few percent to how fast the rest clock runs while moving (calendar.txt calc_load reads this, so the game and the pack cannot disagree).
-    return { total: gear + coin + kit, gear: gear, coin: coin, kit: kit, capacity: capacity, horse: horse, extraPct: penaltyPct(gear + coin + kit, capacity) };
+    // Over the limit, every point over adds a few percent to how fast the rest clock runs while moving, and the same percent to how long an overworld mile takes (calendar.txt calc_load reads this,
+    // so the game and the pack cannot disagree). Past the ceiling (cfg.ceilingMult x capacity) the character cannot travel or take a dungeon step at all: `stuck`.
+    var total = gear + coin + kit, ceiling = capacity * (Number(cfg.ceilingMult) || 2);
+    return { total: total, gear: gear, coin: coin, kit: kit, capacity: capacity, horse: horse, extraPct: penaltyPct(total, capacity), ceiling: ceiling, stuck: total > ceiling };
   }
   // The extra percent of fatigue while moving for a load over the limit (0 when it is not over).
   function penaltyPct(total, capacity) {
@@ -766,7 +768,7 @@
     if (ld) {
       var ratio = ld.capacity > 0 ? ld.total / ld.capacity : 0;
       var cls = ratio > 1 ? " inv-load-over" : (ratio >= 0.8 ? " inv-load-near" : "");
-      var word = ratio > 1 ? "Over the limit: you tire " + ld.extraPct + "% faster on the move" : (ratio >= 0.8 ? "Near the limit" : "");
+      var word = ld.stuck ? "Too heavy to travel: more than twice your limit" : (ratio > 1 ? "Over the limit: " + ld.extraPct + "% slower on the road, and you tire as much faster" : (ratio >= 0.8 ? "Near the limit" : ""));
       html += '<div class="inv-loadbar' + cls + '" title="Gear ' + fmtLoad(ld.gear) + " · Starting kit " + fmtLoad(ld.kit) + " · Coin " + fmtLoad(ld.coin) + (ld.horse ? " · Capacity includes your horse (+" + fmtLoad(ld.horse) + ")" : "") + '">' +
         '<span class="inv-load-name">Load</span><span class="inv-load-num">' + fmtLoad(ld.total) + " / " + fmtLoad(ld.capacity) + "</span>" +
         '<span class="inv-load-track"><i style="width:' + Math.min(100, Math.round(ratio * 100)) + '%"></i></span>' +

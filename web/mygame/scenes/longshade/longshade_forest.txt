@@ -139,6 +139,12 @@ You leave the ring of trees and follow the stream down between the great trunks,
 *return
 
 *label lsf_move
+*comment Too heavy to move (calendar.txt calc_load): no step. A retreat from a beast (longshade_beasts.txt) is never stopped.
+*if (not(dg_step_locked)) or (not(locked_dg_step_page_id = page_id))
+  *gosub_scene calendar calc_load
+  *if (load_stuck)
+    *gosub_scene calendar load_block_line
+    *goto lsf_here
 *set dg_dest_hall true
 *gosub lsf_bend_check
 *gosub_scene dungeon dg_step

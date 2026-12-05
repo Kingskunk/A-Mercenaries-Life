@@ -111,6 +111,12 @@ You climb to the trapdoor and push with your shoulder. It lifts a thumb's width 
 *goto pvsc_here
 
 *label pvsc_move
+*comment Too heavy to move (calendar.txt calc_load): no step. A retreat or a flight from a fight is never stopped.
+*if (not(dg_step_locked)) or (not(locked_dg_step_page_id = page_id))
+  *gosub_scene calendar calc_load
+  *if (load_stuck)
+    *gosub_scene calendar load_block_line
+    *goto pvsc_here
 *gosub_scene dungeon dg_step
 *if (dg_light_out_now)
   The light gutters and goes out.

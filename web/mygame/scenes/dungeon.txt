@@ -456,7 +456,7 @@
 *return
 *comment ──────────────────────────────────────────────────────────────
 *comment WALKING A DUNGEON (2026-10-02). The dungeon's own scene owns its map (nodes, exits, prose); this file owns what every dungeon shares.
-*comment   dg_step         one move: the caller sets dg_dest (the node id) and dg_dest_hall (true for a hallway). It moves dg_pos, counts the step, spends 10 minutes
+*comment   dg_step         one move: the caller sets dg_dest (the node id) and dg_dest_hall (true for a hallway). It moves dg_pos, counts the step, spends 10 minutes (more when overloaded)
 *comment                   (advance_time), burns one step of light, and on a hallway step rolls a 40% chance of an encounter from dg_table (never twice running; the
 *comment                   no-repeat history is dg_pick's). Results: dg_enc_now and dg_encounter, dg_light_out_now. One lock for the whole step.
 *comment   dg_light_prompt a choice to light a torch (about an hour, 6 steps) or the lantern (a flask of lamp oil, 24 steps), or go on in the dark; skipped when the
@@ -535,9 +535,11 @@
   *set dg_light_out_now false
   *set dg_torch_fed_now false
   *gosub_scene calendar calc_load
-  *set load_extra_mins round((10 * load_over_pct) / 100)
+  *comment An overloaded pack (calc_load) makes the step take longer by the same percent it tires you, as an overworld mile does (the user, 2026-12-05): 10 minutes, up to 15.
+  *temp dg_step_mins round((10 * (100 + load_over_pct)) / 100)
+  *set load_extra_mins round((dg_step_mins * load_over_pct) / 100)
   *set hours_to_pass 0
-  *set minutes_to_pass 10
+  *set minutes_to_pass dg_step_mins
   *set time_advance_call_id "dg_step"
   *gosub_scene calendar advance_time
   *gosub_scene calendar recalc_hp_from_neglect

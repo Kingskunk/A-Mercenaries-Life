@@ -1422,12 +1422,20 @@
 *return
 
 *comment The pack's load (web/mygame/inventory.js loadOf, called through *script so the game and the Load bar read one calculation): load_total, load_capacity and load_over_pct. Fixed-value sets from what the
-*comment character carries, so a replay changes nothing. A mover then sets load_extra_mins from load_over_pct. If the pack's script is not loaded (a test harness), nothing is over.
+*comment character carries, so a replay changes nothing. A mover then sets load_extra_mins from load_over_pct. load_stuck (over load_ceiling, twice the capacity) stops overworld travel and dungeon steps (load_block_line). If the pack's script is not loaded (a test harness), nothing is over.
 *label calc_load
 *set load_total 0
 *set load_capacity 0
 *set load_over_pct 0
-*script var P = window.InventoryPanel; var r = P && P.loadOf ? P.loadOf(stats) : null; if (r) { stats.load_total = Math.round(r.total * 10) / 10; stats.load_capacity = r.capacity; stats.load_over_pct = r.extraPct; }
+*set load_ceiling 0
+*set load_stuck false
+*script var P = window.InventoryPanel; var r = P && P.loadOf ? P.loadOf(stats) : null; if (r) { stats.load_total = Math.round(r.total * 10) / 10; stats.load_capacity = r.capacity; stats.load_over_pct = r.extraPct; stats.load_ceiling = r.ceiling; stats.load_stuck = !!r.stuck; }
+*return
+
+*comment The one line a mover prints when load_stuck stops it (overworld.txt ow_travel, the dungeon moves). The caller runs calc_load first and goes back to its own hub after.
+*label load_block_line
+[b][🎒 You carry ${load_total} lb, more than twice what you can bear (${load_capacity} lb). Drop, stow or sell some of it before you move on.][/b]
+*line_break
 *return
 
 *comment Work the gear's cuts out now and keep them until exposure_gear_cached is set false again (the journey page does both).
@@ -1502,6 +1510,9 @@
 *comment Terrain (2026-10-11): ow_leg_pace is the percent of a road mile this leg takes (100 road, 200 pathless forest; overworld-data.js TERRAIN), set by overworld.txt for the leg. Rounded to whole minutes, as travelPlan does.
 *if (not(ow_leg_pace = 100))
   *set ow_leg_minutes round((ow_leg_minutes * ow_leg_pace) / 100)
+*comment Carrying too much (calc_load, run by ow_travel before the trip) slows each mile by the same percent it tires you (the user, 2026-12-05), after the terrain, as travelPlan does.
+*if (load_over_pct > 0)
+  *set ow_leg_minutes round((ow_leg_minutes * (100 + load_over_pct)) / 100)
 *set exposure_base_mins ow_leg_minutes
 *set load_extra_mins round((ow_leg_minutes * load_over_pct) / 100)
 *set exposure_camping false

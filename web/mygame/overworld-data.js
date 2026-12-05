@@ -1065,7 +1065,9 @@
   // time so a route can change pace exactly when it crosses dusk, night or dawn. Darkness needs
   // a usable light; poor visibility forces the same roadside halt. A halt waits until 07:00 and
   // then the route continues, so picking a far tile never silently ignores the night.
-  function travelPlan(from, to, startMinute, hasNightLight, poorVisibility, mounted, bondedMount) {
+  // slowPct: how much longer a mile takes for a load over the limit (inventory.js loadOf extraPct, the stat load_over_pct); 0 or left out is none.
+  function travelPlan(from, to, startMinute, hasNightLight, poorVisibility, mounted, bondedMount, slowPct) {
+    var slow = Math.max(0, Number(slowPct) || 0);
     var r = route(from, to);
     if (!r.ok) return { ok: false, miles: 0, walkMinutes: 0, haltMinutes: 0, minutes: 0, nightMiles: 0, duskMiles: 0, nightStops: 0, arrivalMinute: 0, arrivalDayOffset: 0 };
     var fastMount = !!(mounted && bondedMount);
@@ -1084,6 +1086,8 @@
         var pace = dark ? (fastMount ? MOUNT_BOND_DARK_MINUTES_PER_MILE : (mounted ? MOUNT_DARK_MINUTES_PER_MILE : DARK_MINUTES_PER_MILE)) : (t >= DUSK_START ? (fastMount ? MOUNT_BOND_DUSK_MINUTES_PER_MILE : (mounted ? MOUNT_DUSK_MINUTES_PER_MILE : DUSK_MINUTES_PER_MILE)) : (fastMount ? MOUNT_BOND_MINUTES_PER_MILE : (mounted ? MOUNT_MINUTES_PER_MILE : MINUTES_PER_MILE)));
         // the terrain of this leg: a mile of pathless forest takes twice the time (calendar.txt travel_step applies the same percent, so the forecast and the trip agree)
         pace = Math.round(pace * (r.legs[i].pace || 100) / 100);
+        // an overloaded pack, after the terrain (calendar.txt travel_step does the same, in the same order)
+        if (slow > 0) pace = Math.round(pace * (100 + slow) / 100);
         if (dark) nightMiles++;
         else if (t >= DUSK_START) duskMiles++;
         walk += pace; advance(pace);
