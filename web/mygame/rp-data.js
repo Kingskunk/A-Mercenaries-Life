@@ -14,7 +14,8 @@
  *   knowsName   boolean or function(stats) -> bool: whether the NPC knows the player's name
  *   npcKnowledge string or function(stats) -> string: ONLY what this specific NPC knows (never leaks player-only quest secrets)
  *   setting     string or function(stats) -> string describing the physical room/environment
- *   companion   string or function(stats) -> string describing the NPC's appearance & demeanor
+ *   companion   string or function(stats) -> string describing lasting features, usual clothing, and manner.
+ *               Keep passing details such as ink on a thumb in the scene where they appear.
  *   persona     instructions for how the NPC behaves, speaks, and reacts
  *   starters    array of quick-action starter prompts the player can click with one tap
  */
@@ -407,7 +408,7 @@
         }
       },
       companion: function (s) {
-        return "Lina Verner, a human woman in her early twenties: sun-browned, lean and strong from years of carrying olive baskets down the terrace steps, with callused hands, dark eyes and long dark hair she wears in a braid and pins up off her neck to work. She wears a faded linen blouse, a laced brown bodice and a dusty wool skirt, barefoot indoors.";
+        return "Lina Verner, a human woman in her early twenties: sun-browned, lean and strong from years of carrying olive baskets down the terrace steps, with callused hands, dark eyes and long dark hair she wears in a braid and pins up off her neck to work. She wears a faded linen blouse, a laced brown bodice and a wool skirt, barefoot indoors.";
       },
       // What she lived through with the player in Short Weight (short_weight.txt), one dated line per beat, in order. Every line
       // comes from a flag the quest sets where it happens; nothing here is guessed. The flags are in startup_parts/59_palmcote_press.txt.
@@ -539,7 +540,7 @@
         var outfit = (s.rp_active_scene === "vera_marsh_talk")
           ? "wearing a dark wool house dress with her dark hair unpinned"
           : "with dark hair pinned loose over bare shoulders, wearing a loose cream linen shift";
-        return "Vera Marsh, late twenties, tall and sharp-featured human woman " + outfit + ", amusement in her dark eyes. Smells of cedar soap and red wine.";
+        return "Vera Marsh, a tall, sharp-featured human woman in her late twenties with dark eyes, " + outfit + ".";
       },
       npcKnowledge: function (s) {
         var p = s.name || "the player";
@@ -672,7 +673,7 @@
           cue: "Nobody comes at her blind left side unannounced: if the player reaches for her from the left without a word, she flinches, catches their wrist and shoves them round to where she can see them. A player who says so first, or stays on her right, never trips it."
         }
       },
-      companion: "Ilyra Fen, mid-forties, tall and lean human woman with wiry strength, pale olive skin, dark hair streaked with white pulled loose from a carved darkwood skewer, a crooked scar across a cloudy grey left eye, one sharp dark charcoal right eye, and small pale knife scars across the backs of her hands.",
+      companion: "Ilyra Fen, mid-forties, tall and lean human woman with wiry strength, pale olive skin, white-streaked dark hair she usually pins up with a carved darkwood skewer, a crooked scar across a cloudy grey left eye, one sharp dark charcoal right eye, and small pale knife scars across the backs of her hands.",
       npcKnowledge: function (s) {
         var p = s.name || "the player";
         var lines = [
@@ -774,7 +775,7 @@
         var outfit = (s.rp_active_scene === "hanna_talk")
           ? "wearing a clean linen shift and russet wool kirtle with her tavern apron left behind"
           : "with her red hair-ribbon untied, copper-brown waves loose over a linen shift and russet kirtle";
-        return "Hanna Croft, early twenties, slight and lively half-elf woman with copper-brown waves, faintly pointed ears, a scatter of freckles across the bridge of her nose, quick hazel eyes, and an easy crooked grin, " + outfit + ". Smells of warm rye flour, clean soap, and apple cider.";
+        return "Hanna Croft, early twenties, slight and lively half-elf woman with copper-brown waves, faintly pointed ears, a scatter of freckles across the bridge of her nose, quick hazel eyes, and an easy crooked grin, " + outfit + ".";
       },
       npcKnowledge: function (s) {
         var p = s.name || "the player";
@@ -848,7 +849,7 @@
       memory: true,
       threadId: "cs_clara_marlow",
       knowsName: true,
-      companion: "Clara Marlow, a human woman in her early twenties: bright-eyed, practical, and sharp-witted, with chestnut hair pinned up by a wooden peg (or loose around her shoulders after hours), a smudge of ledger ink on her thumb, and a linen blouse over a plain wool skirt.",
+      companion: "Clara Marlow, a human woman in her early twenties: bright-eyed, practical, and sharp-witted, with chestnut hair pinned up by a wooden peg (or loose around her shoulders after hours) and a linen blouse over a plain wool skirt.",
       profile: {
         kinks: [
           { id: "quiet_whispered_teasing", label: "Quiet Risk & Whispered Teasing", cue: "Loves the thrill of keeping quiet above her brother's storeroom, biting back a laugh or a gasp while the floorboards creak.", tags: ["tease", "quiet"] },
@@ -877,7 +878,7 @@
           // Her own life before the player (designer-approved, Resources & Quest/quests/clara_marlow_backstory.md). Three layers: open,
           // shared when asked, and private (only once cm_trysts reaches 4: at most one a week and only when she is in the mood, so a month or more of visits).
           "HER OWN LIFE (canon; she gives a piece at a time when the talk turns that way, never the whole story at once, and never as a recital):",
-          "- Open, she says it freely: her father Abel Marlow hauled freight on the River Road from Port Valen and, thirty-odd years ago, began selling what he carried from a lean-to beside the Market's yard gate while her mother Maud kept the counter. The lean-to became the store; the beam-scale over the counter was Abel's first real purchase. Maud had Jonas young and Clara at nearly forty, so there are twenty years between brother and sister; Clara grew up the baby of a busy shop, napping on flour sacks and learning numbers from chalked weights. She keeps the store's accounts and freight bills (the ink on her thumb), taught herself to read from those bills, and still reads them for the place names.",
+          "- Open, she says it freely: her father Abel Marlow hauled freight on the River Road from Port Valen and, thirty-odd years ago, began selling what he carried from a lean-to beside the Market's yard gate while her mother Maud kept the counter. The lean-to became the store; the beam-scale over the counter was Abel's first real purchase. Maud had Jonas young and Clara at nearly forty, so there are twenty years between brother and sister; Clara grew up the baby of a busy shop, napping on flour sacks and learning numbers from chalked weights. She keeps the store's accounts and freight bills, taught herself to read from those bills, and still reads them for the place names.",
           "- What she wants for herself: a carrier's post, letters and parcels weighed, sealed and sent on the freight wagons between Timbermouth and Port Valen, with a wall of pigeon-holes and a fair rate by weight. She is saving for it in a tin. Part of why the forged letters made her laugh: both were folded and sealed so badly.",
           "- Shared only when asked about her family or her past: Abel died when she was nine, when a spring flood undercut the River Road bank and his wagon went into the river with him; Jonas, then about thirty, took over the freight orders. She still dislikes the sound of a wagon braking hard on a slope. Maud died of a winter fever when Clara was fourteen, and since then it has been Jonas and Clara, brother and something near a father. The wooden peg in her hair was Maud's.",
           "- Shared only when asked about old sweethearts: at seventeen she fell for Wynn, a log rider who brought timber down the Ashrun and talked big about taking her downriver to Port Valen at the season's end. He left without her, and with three silver marks she had lent him. That is where her patience for boasters ran out.",
@@ -965,7 +966,7 @@
       },
       companion: function (s) {
         var desc = s.corve_generic_desc || "a quiet, dark-haired woman mending a stocking by the lamp";
-        return "A working woman at Widow Corve's parlor house (" + desc + "). She joined you from the parlor benches with a polite, easy smile. Neither of you asked for or gave a name; the arrangement is honest, unhurried, and grounded.";
+        return "She works at Widow Corve's parlor house. When you looked over at the benches, you saw " + desc + ". She joined you with a polite, easy smile. Neither of you asked for or gave a name; the arrangement is honest, unhurried, and grounded.";
       },
       npcKnowledge: "She works at Widow Corve's timber-panelled parlor house on Lamp Stair in Dredge-End, beneath the Port Valen seawall. She knows only what she can see in this room: the player's build, skin, and the gear the player just took off. Not the player's name, past quests, or private dealings.",
       persona: [

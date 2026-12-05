@@ -7,7 +7,7 @@ RPKnowledge.pool("barolo", {
   entries: [
     {
       id: "hobart_thring", title: "Hobart Thring", aliases: ["Hobart", "the village head", "the Village Head's Hall"], see: "hobart_thring",
-      common: "Barolo's village head: a tall, stooped man in his mid-fifties with silver-rimmed spectacles and ink on his temple. He hears petitions and records land boundaries in the Hall's public room, mild and unhurried."
+      common: "Barolo's village head: a tall, stooped man in his mid-fifties with silver-rimmed spectacles. He hears petitions and records land boundaries in the Hall's public room, mild and unhurried."
     },
     {
       id: "odalie_hollowell", title: "Odalie Hollowell", aliases: ["Odalie", "the Red Stave", "the inn"], see: "odalie_hollowell",

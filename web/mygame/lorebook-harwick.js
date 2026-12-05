@@ -130,7 +130,7 @@
       unlock: "met_orla",
       body: function (s) {
         var out = [
-          "The wiry, blunt-spoken halfling bowyer and fletcher running The [[esthorpe|Archery Lodge]] in her late thirties, with wind-tanned skin, sharp grey-green eyes, short-cropped dark hair clear of a bowstring, resin- and dye-stained fingers, and a stiff leather shooting tab looped at her belt. She trades hunting bows, shortbows, and longbows from her bench and presides over Esthorpe's seasonal bow matches."
+          "The wiry, blunt-spoken halfling bowyer and fletcher running The [[esthorpe|Archery Lodge]] in her late thirties, with wind-tanned skin, sharp grey-green eyes, short-cropped dark hair clear of a bowstring, and a stiff leather shooting tab looped at her belt. She trades hunting bows, shortbows, and longbows from her bench and presides over Esthorpe's seasonal bow matches."
         ];
         if (truthy(s.eth_lg_asked_lodge)) {
           out.push("She credits Esthorpe's lodge to goose wings and local pride: stiff grey pinion feathers from the village coops, straight ash staves from Harwick and Caldby's wood-edge, and three generations of Reyner bowmen who built a dry bench beside the target banks.");
@@ -229,7 +229,7 @@
       unlock: "met_mabel",
       body: function (s) {
         var out = [
-          "The wiry, dry-humored human innkeeper of The [[addercombe|Old Stirrup]] in her early fifties, with sun-freckled cheeks, silver-streaked brown hair pinned under a plain linen cap, and a heavy flour-dusted wool apron."
+          "The wiry, dry-humored human innkeeper of The [[addercombe|Old Stirrup]] in her early fifties, with sun-freckled cheeks, silver-streaked brown hair pinned under a plain linen cap, and a heavy wool apron."
         ];
         if (truthy(s.adc_os_asked_village)) {
           out.push("She sees Addercombe swing between quiet orchard months and muster season, when Harwick recruits fill her benches and hayloft while the cottages feed the road. She still remembers Toby Barker, whose widowed mother down the lane received only his belt-knife and a three-line note from Carrowmark.");
@@ -255,7 +255,7 @@
       unlock: "met_marion",
       body: function (s) {
         var out = [
-          "The reeve of [[addercombe|Addercombe]], a composed human woman in her late forties with dark hair threaded with silver tied back in a knot, steady grey eyes, weathered hands stained with apple sap and ink, and a plain wool shawl over dark linen. She works from the nearer trestle table in The Reeve's Hall beside a locked oak chest."
+          "The reeve of [[addercombe|Addercombe]], a composed human woman in her late forties with dark hair threaded with silver tied back in a knot, steady grey eyes, weathered hands, and a plain wool shawl over dark linen. She works from the nearer trestle table in The Reeve's Hall beside a locked oak chest."
         ];
         if (truthy(s.adc_rh_asked_manor)) {
           out.push("She explains that Addercombe is a true manor held from Viscount Baldric Reyner by knight-service under Sir Gervase Thorne, whose court sits at Thorne Hall for rents and field disputes. Each autumn after the apple harvest, the cottage householders name a reeve by show of hands and Sir Gervase confirms the choice.");

@@ -213,7 +213,7 @@
       unlock: "met_ox_head",
       body: function (s) {
         var out = [
-          "The village head of [[oxworth|Oxworth]], a broad-shouldered, barrel-chested human man in his late fifties with a weathered, wind-reddened face, a heavy square jaw covered in coarse grey stubble, and steady grey eyes. A stiff leather brace wraps his crushed left forearm beneath a buttoned dark wool vest, and a brass-tipped, notched ash stick rests beside his rope-scarred knuckles on the oak counter.",
+          "The village head of [[oxworth|Oxworth]], a broad-shouldered, barrel-chested human man in his late fifties with a weathered face, a heavy square jaw covered in coarse grey stubble, and steady grey eyes. A stiff leather brace wraps his crushed left forearm beneath a buttoned dark wool vest, and a brass-tipped, notched ash stick rests beside his rope-scarred knuckles on the oak counter.",
           "Blunt, steady, and plainspoken without ceremony, he sits in the public hall handling Oxworth's fence disputes, brand counts, and road postings."
         ];
         if (truthy(s.ox_hl_asked_post)) {
@@ -248,7 +248,7 @@
       unlock: "met_sigrin",
       body: function (s) {
         var out = [
-          "The broad-shouldered, compact dwarf innkeeper of The [[oxworth|Yoke & Horn]] in her early sixties, with a hearty ruddy complexion, a cleft chin, and discerning dark brown eyes that size up strangers like steer ribs. Wearing thick dark-grey hair braided tight in twin plaits behind her ears and a heavy leather-trimmed apron over a green woollen tunic, she keeps an iron key ring and chalk tally slate at her hip, with ink stains on her thumb from counting receipts.",
+          "The broad-shouldered, compact dwarf innkeeper of The [[oxworth|Yoke & Horn]] in her early sixties, with a hearty ruddy complexion, a cleft chin, and discerning dark brown eyes that size up strangers like steer ribs. Wearing thick dark-grey hair braided tight in twin plaits behind her ears and a heavy leather-trimmed apron over a green woollen tunic, she keeps an iron key ring and chalk tally slate at her hip.",
           "Brisk, practical, and good-humoured without idle chatter, she measures strangers the way a buyer eyes ribs in the pens, yet still sets a dish of pickled turnip slices on the house at a first proper introduction."
         ];
         if (truthy(s.ox_yh_asked_self)) {
@@ -275,7 +275,7 @@
       unlock: "met_pc_head",
       body: function (s) {
         var out = [
-          "The village head of [[palmcote|Palmcote]], a spare, sun-browned human woman in her late fifties with silver-streaked dark hair pinned tight at the nape of her neck, deep lines around watchful brown eyes, and faint ink stains across her right knuckles. She wears a neat slate-grey wool waistcoat over a cream linen shirt with rolled sleeves, resting a polished ash walking stick against the trestle table beside her knee.",
+          "The village head of [[palmcote|Palmcote]], a spare, sun-browned human woman in her late fifties with silver-streaked dark hair pinned tight at the nape of her neck and deep lines around watchful brown eyes. She wears a neat slate-grey wool waistcoat over a cream linen shirt with rolled sleeves, resting a polished ash walking stick against the trestle table beside her knee.",
           "Calm, unhurried, and diplomatic, she sits in the Gathering Hall updating the leather-bound village register, hearing terrace-wall matters, and tending the slatted notice rack of Hartwell road postings and local errands."
         ];
         if (truthy(s.pc_gh_asked_village)) {
@@ -299,7 +299,7 @@
       unlock: "met_odda",
       body: function (s) {
         var out = [
-          "The stout, broad-shouldered human innkeeper of The [[palmcote|Green Branch]] in her sixties, with a long grey braid slung over one shoulder, a sun-creased face, and a steady, unhurried gaze. Wearing a heavy linen apron tied high over a plain brown woollen kirtle with flour dried pale along her rolled sleeves and forearms, she bakes loaves in the hearthside clay oven, ladles bean-and-olive stew, and rents out the rooms upstairs."
+          "The stout, broad-shouldered human innkeeper of The [[palmcote|Green Branch]] in her sixties, with a long grey braid slung over one shoulder, a sun-creased face, and a steady, unhurried gaze. Wearing a heavy linen apron tied high over a plain brown woollen kirtle with rolled sleeves, she bakes loaves in the hearthside clay oven, ladles bean-and-olive stew, and rents out the rooms upstairs."
         ];
         if (truthy(s.pc_gb_asked_village)) {
           out.push("Warm and direct at the counter, she slides newcomers a free dish of dark olives with a warning not to spit stones on her tiles, describing Palmcote as a quiet slope of olive groves and walled beehives hauling baskets down to Hartwell.");
@@ -377,7 +377,7 @@
       unlock: "met_bailiff_kelm",
       body: function (s) {
         var out = [
-          "A thickset human bailiff in his late forties with grey stubble, a heavy jaw, and a dark wool coat smelling of wine and crushed fruit, overseeing [[house_ferrand|House Ferrand]]'s weighing scale and stone pressing house above [[palmcote|Palmcote]]."
+          "A thickset human bailiff in his late forties with grey stubble, a heavy jaw, and a dark wool coat, overseeing [[house_ferrand|House Ferrand]]'s weighing scale and stone pressing house above [[palmcote|Palmcote]]."
         ];
         if (truthy(s.pc_sw_proof_verified)) {
           out.push("He bored out House Ferrand's brass scale weights and packed them with lead shot, so the villagers' baskets weighed light and he could sell the extra oil for himself.");
@@ -460,7 +460,7 @@
       unlock: "met_willem",
       body: function (s) {
         var out = [
-          "The tall, lean human innkeeper of The [[millstow|Turning Sail]] in his late thirties, with pale wind-chapped skin, a neat brown beard flecked with grey, tied-back dark hair, and easygoing blue-grey eyes. He wears a heavy oatmeal linen shirt with rolled sleeves, a dark wool waistcoat, and a flour-smudged apron, with a faint oven burn scar across the back of his left hand."
+          "The tall, lean human innkeeper of The [[millstow|Turning Sail]] in his late thirties, with pale skin, a neat brown beard flecked with grey, tied-back dark hair, and easygoing blue-grey eyes. He wears a heavy oatmeal linen shirt with rolled sleeves, a dark wool waistcoat, and an apron, with a faint oven burn scar across the back of his left hand."
         ];
         if (truthy(s.ml_ts_asked_self)) {
           out.push("Raised a baker's son in Hartwell, he married a Millstow miller's daughter and took over the old roadside house eight years ago. They split the work down the middle: she handles the morning baking, upstairs linen, and harvest help at her father's windmill while he tends the perch cauldron, cider cask, and common room.");
@@ -486,7 +486,7 @@
       unlock: "met_ml_head",
       body: function (s) {
         var out = [
-          "The village head of [[millstow|Millstow]], a sturdy, round-cheeked halfling woman in her early fifties with sun-tanned skin, keen hazel eyes crinkling behind low-perched brass spectacles, and thick auburn-grey hair tucked under a plain linen kerchief. Wearing a faded blue wool vest over a chalk-dusted rolled-sleeve shirt, she sits on a tall wooden chair with a worn leather satchel slung over its back.",
+          "The village head of [[millstow|Millstow]], a sturdy, round-cheeked halfling woman in her early fifties with sun-tanned skin, keen hazel eyes crinkling behind low-perched brass spectacles, and thick auburn-grey hair tucked under a plain linen kerchief. Wearing a faded blue wool vest over a shirt with rolled sleeves, she sits on a tall wooden chair with a worn leather satchel slung over its back.",
           "Crisp, practical, and briskly polite, she keeps Millstow's grain-measure books and shore-mooring tallies at the Gathering Hall while tending the slatted notice rack."
         ];
         if (truthy(s.ml_gh_asked_mills)) {
@@ -513,7 +513,7 @@
       unlock: "met_orik",
       body: function (s) {
         var out = [
-          "The boatwright at [[millstow|Millstow]]'s Lake Landing, a broad-shouldered half-orc man in his mid-forties with weather-beaten olive-grey skin, blunted lower tusks, short black hair silvering at the temples, and steady brown eyes. Wearing a sleeveless oiled-leather vest over a coarse grey linen shirt with pitch-stained forearms and a canvas tool-roll belted at his hip, he works beside the tarred-timber boat-shed."
+          "The boatwright at [[millstow|Millstow]]'s Lake Landing, a broad-shouldered half-orc man in his mid-forties with weather-beaten olive-grey skin, blunted lower tusks, short black hair silvering at the temples, and steady brown eyes. Wearing a sleeveless oiled-leather vest over a coarse grey linen shirt with a canvas tool-roll belted at his hip, he works beside the tarred-timber boat-shed."
         ];
         if (truthy(s.ml_ld_asked_craft)) {
           out.push("After ten years hanging ribs on salt-water merchant hulls in Port Valen's shipyards, he settled on Azure Lake twelve years ago to build and patch flat-bottomed oak skiffs for Millstow, Oatcroft, and Reedmere.");
@@ -592,7 +592,7 @@
       unlock: "met_ht_steward",
       body: function (s) {
         var out = [
-          "The Town Steward of [[hartwell|Hartwell]] for House Falwick, a lean, brisk human man in his early fifties with silver-streaked dark hair combed flat, observant pale-blue eyes, and an ink-stained right thumb. Wearing a slate-blue wool coat fastened with House Falwick's brass clasp, he oversees the clerks' counters and Contract Board in Hartwell Hall."
+          "The Town Steward of [[hartwell|Hartwell]] for House Falwick, a lean, brisk human man in his early fifties with silver-streaked dark hair combed flat and observant pale-blue eyes. Wearing a slate-blue wool coat fastened with House Falwick's brass clasp, he oversees the clerks' counters and Contract Board in Hartwell Hall."
         ];
         if (truthy(s.ht_hl_asked_duties)) {
           out.push("He handles oil-press weigh-rolls, road warrants, trade charters, and village dispatches from Palmcote, Oxworth, and Millstow, referring noble petitions up to Viscountess Odile Falwick at Hartwell Keep.");
@@ -635,7 +635,7 @@
       unlock: "met_gavin",
       body: function (s) {
         var out = [
-          "The broad-shouldered human blacksmith running The Anvil & Bit on [[hartwell|Hartwell]]'s Tradesmen's Row, in his late forties with ash-flecked close-cropped brown hair, grey jaw stubble, steady dark-hazel eyes, and a scorched leather apron."
+          "The broad-shouldered human blacksmith running The Anvil & Bit on [[hartwell|Hartwell]]'s Tradesmen's Row, in his late forties with close-cropped brown hair, grey jaw stubble, steady dark-hazel eyes, and a scorched leather apron."
         ];
         if (truthy(s.ht_sm_asked_craft)) {
           out.push("After twelve years shoeing chargers and riveting mail for House Falwick's riders, he leased the town forge to keep the watchmen's blades dressed while forging practical weapons and armor for Vale travelers.");

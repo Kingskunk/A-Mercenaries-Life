@@ -291,7 +291,7 @@
       body: function (s) {
         var out = [
           "Langston's herbalist, engaged to Maybelline before her death, who spoke at her funeral. A tall, handsome human in his late twenties with an easy, magnetic grace, he has smooth sun-warmed tan skin, a sculpted jawline, and a neatly trimmed dark brown beard and mustache.",
-          "Wavy dark chestnut-brown hair falls loosely across his brow in a deliberate, artful fringe, framing warm honey-brown eyes that convey gentle sorrow and quiet charm. He wears a practical forest-green wool tunic over a cream linen shirt, supple calfskin boots, and garden-stained leather gloves, equally at home tending his crowded herb rows or working the brewing bench."
+          "Wavy dark chestnut-brown hair falls loosely across his brow in a deliberate, artful fringe, framing warm honey-brown eyes that convey gentle sorrow and quiet charm. He wears a practical forest-green wool tunic over a cream linen shirt, supple calfskin boots, and leather gloves, equally at home tending his crowded herb rows or working the brewing bench."
         ];
         if (Number(s.wol_funeral_day) > 0) {
           out.push("After the funeral he asked how you had known Maybelline and told you to come to his home for whatever you needed.");
@@ -325,8 +325,8 @@
       unlock: "wol_met_roi",
       body: function (s) {
         var out = [
-          "The druid of Langston's grove: a stocky, barrel-chested Mountain Dwarf in his early seventies who moves with surprisingly springy, loping agility. His completely bald, smooth dome shines in the sun above weather-beaten bronze skin, with a broad bulbous nose reddened at the nostrils from seasonal sneezes and polypox.",
-          "A thick, bristly reddish-brown beard braided with dried river grass and willow twigs frames bright, mischievous hazel-green eyes that sparkle with nature magic. Draped in a rough-spun homespun tunic layered with patched deer-hide and badger pelts, horn buttons, and mud-crusted leather gaiters, he commands dancing motes of druidic fire over his calloused palms."
+          "The druid of Langston's grove: a stocky, barrel-chested Mountain Dwarf in his early seventies who moves with surprisingly springy, loping agility. He is bald, with weather-beaten bronze skin and a broad, bulbous nose.",
+          "A thick, bristly reddish-brown beard braided with dried river grass and willow twigs frames bright, mischievous hazel-green eyes that sparkle with nature magic. Draped in a rough-spun homespun tunic layered with patched deer-hide and badger pelts, horn buttons, and leather gaiters, he commands dancing motes of druidic fire over his calloused palms."
         ];
         if (truthy(s.wol_met_mayor) || Number(s.wol_funeral_day) > 0) {
           out.push("He spoke at Maybelline's funeral. His circle assigned him to Langston, and he acts as its spiritual counsel and its guide among the forces of nature.");
@@ -434,8 +434,8 @@
       unlock: function (s) { return truthy(s.ba_know_head) || truthy(s.ba_hl_head_opened); },
       body: function (s) {
         var out = [
-          "The village head of [[barolo|Barolo]], a tall, lean human in his mid-fifties with a stooped posture earned through decades hunched over parchment rolls and ledgers. Thin iron-grey hair recedes at his temples above pale, parchment-toned skin creased with squint lines, a narrow aquiline nose, and an ever-present ink smudge along his right temple. Mild, observant slate-blue eyes peer through silver-rimmed spectacles as he works unhurriedly with split goose quill and drying blotter.",
-          "Clad in a dark plum woollen tunic with ink-soaked cuffs over an unbleached linen shirt and a worn leather vest fitted with quill slots, he sits at a window table in the Village Head's Hall, writing down what he hears as he listens because he forgets what has not been recorded. He is known as slow, fair, and careful with every boundary and contract."
+          "The village head of [[barolo|Barolo]], a tall, lean human in his mid-fifties with a stooped posture earned through decades hunched over parchment rolls and ledgers. His thin iron-grey hair recedes at the temples. He has pale, parchment-toned skin, a narrow aquiline nose, and squint lines around his mild slate-blue eyes. He peers through silver-rimmed spectacles as he works unhurriedly with split goose quill and drying blotter.",
+          "Clad in a dark plum woollen tunic over an unbleached linen shirt and a worn leather vest fitted with quill slots, he sits at a window table in the Village Head's Hall, writing down what he hears as he listens because he forgets what has not been recorded. He is known as slow, fair, and careful with every boundary and contract."
         ];
         if (truthy(s.ba_hl_asked_post)) {
           out.push("He was once the clerk to the old village head. When his predecessor died at the table mid-sentence, Hobart was the only one who could read the hand; Mayor [[anathram|Anathram]] confirmed his appointment under the Countess's seal that spring.");
@@ -460,7 +460,7 @@
       unlock: "met_margot_durnell",
       body: function (s) {
         var out = [
-          "Master Cellan Durnell's daughter and heir, a compact, capable human woman in her mid-twenties who runs the daily work of [[barolo|Durnell Yard]] along Barolo's broad cart lane. She has sun-browned skin, dark brown hair pinned back with a wooden comb, sharp hazel eyes, and chalk smudges on her rolled linen sleeve beneath a dark russet wool vest."
+          "Master Cellan Durnell's daughter and heir, a compact, capable human woman in her mid-twenties who runs the daily work of [[barolo|Durnell Yard]] along Barolo's broad cart lane. She has sun-browned skin, dark brown hair pinned back with a wooden comb, and sharp hazel eyes. She wears a dark russet wool vest over linen with the sleeves rolled up."
         ];
         if (s.ba_sc_ending === "turned_in") {
           out.push("When you caught her barrelman [[giles_stroud|Giles Stroud]] siphoning House Durnell's reserve wine and topping the casks up with vinegar, she put Giles on Hobart Thring's roll to work off the loss and opened Durnell Yard's gate to you.");
@@ -490,7 +490,7 @@
       unlock: "met_giles_stroud",
       body: function (s) {
         var out = [
-          "A broad-shouldered human cellar hand in his early thirties working House Durnell's barrels in [[barolo|Barolo]], with a pale anxious face, thinning light-brown hair under a stained wool cap, wine-darkened knuckles, and a heavy canvas apron."
+          "A broad-shouldered human cellar hand in his early thirties working House Durnell's barrels in [[barolo|Barolo]], with a pale anxious face, thinning light-brown hair under a wool cap, and a heavy canvas apron."
         ];
         if (truthy(s.ba_sc_lead_giles) || truthy(s.ba_sc_finished)) {
           out.push("Deep in debt from the night dice table at The Red Stave, he agreed to siphon House Durnell's reserve wine for a Langston road-buyer and refill the estate barrels with watered cheap vinegar.");
@@ -516,7 +516,7 @@
       body: function (s) {
         var out = [
           "The lively, round-faced halfling innkeeper of the [[barolo|Red Stave]], in her early forties with a plump, energetic build. Her sun-warmed, rosy complexion is punctuated by dimpled cheeks and a quick, perceptive smile, while warm hazel eyes sparkle with sharp hospitality. A thick coronet braid of rich auburn hair bears a striking silver-grey streak across the crown.",
-          "Dressed in a fitted wine-red woollen bodice over an embroidered gold-and-cream blouse and heavy canvas apron, her stout forearms are stained deep purple to the elbow from countless autumn pressings. She stands briskly on a wooden step behind the counter so she can oversee the taproom, a heavy iron ring of cellar keys clinking at her hip as she dries tall wine flutes."
+          "The innkeeper has stout forearms and has worked the wine press through many autumns. She wears a fitted wine-red woollen bodice over an embroidered gold-and-cream blouse, with a heavy canvas apron. She stands briskly on a wooden step behind the counter so she can oversee the taproom, a heavy iron ring of cellar keys clinking at her hip as she dries tall wine flutes."
         ];
         if (truthy(s.ba_rs_talk_opened)) {
           out.push("She keeps a sharp eye on the hall, knowing the people who grow the wine, the ones who haul it, and the ones who drink it.");
@@ -623,8 +623,8 @@
       unlock: "bm_mare_prep_groom",
       body: function (s) {
         var out = [
-          "A lean, freckled human lad in his late teens from [[broadmead|Broadmead]]'s commons, taken on for the season as a junior groom at the Remount Yard under Sergeant [[dagny_marren|Dagny Marren]]. Sandy brown hair sticks to his damp forehead above anxious hazel eyes, and he works the stalls in a coarse undyed wool shirt under a scuffed leather apron, both palms blistered raw where a wet lead rope tore through his grip.",
-          "While leading the spotted mare Magpie back from the stream crossing, a rattling farm cart tipped a wooden pen fence beside them and sent the horse bolting uphill onto the open slopes. He warned you that banging wood spooks her and advised coming up low by her left shoulder."
+          "A lean, freckled human lad in his late teens from [[broadmead|Broadmead]]'s commons, taken on for the season as a junior groom at the Remount Yard under Sergeant [[dagny_marren|Dagny Marren]]. He has sandy brown hair and hazel eyes and works the stalls in a coarse undyed wool shirt under a scuffed leather apron.",
+          "He was leading the spotted mare Magpie back from the stream crossing when a rattling farm cart tipped a wooden pen fence beside them. The wet lead rope ran through his hands as she bolted uphill onto the open slopes, blistering both palms. He warned you that banging wood spooks her and advised coming up low by her left shoulder."
         ];
         if (truthy(s.bm_mare_finished)) {
           if (String(s.bm_mare_ending) === "returned") {
@@ -685,8 +685,8 @@
       unlock: function (s) { return truthy(s.fm_know_head) || truthy(s.fm_hl_opened); },
       body: function (s) {
         var out = [
-          "The village head and sole clerk of [[fallowmere|Fallowmere]], a lean, gangly human in his late thirties with a restless, slightly stooped frame. His narrow, earnest face is heavily freckled and sunburnt from long days walking field strips, framed by unruly curls of sandy-brown hair that spill over his ears. Wide, anxious hazel eyes blink rapidly when startled, accompanied by an apologetic, earnest expression.",
-          "He wears a faded russet work coat with ink-stained cuffs over a homespun linen shirt, mud-spattered boots, and a knotted surveyor's cord constantly wound around his nervous fingers. Tucking brass measuring ells and parchment boundary rolls beneath his arm, he speaks in rapid, looping sentences that frequently double back on themselves."
+          "The village head and sole clerk of [[fallowmere|Fallowmere]], a lean, gangly human in his late thirties with a restless, slightly stooped frame. His narrow, earnest face is heavily freckled, framed by unruly curls of sandy-brown hair that spill over his ears. Wide, anxious hazel eyes blink rapidly when startled, accompanied by an apologetic, earnest expression.",
+          "He wears a faded russet work coat over a homespun linen shirt, boots, and a knotted surveyor's cord constantly wound around his nervous fingers. Tucking brass measuring ells and parchment boundary rolls beneath his arm, he speaks in rapid, looping sentences that frequently double back on themselves."
         ];
         if (truthy(s.fm_hl_asked_post)) {
           out.push("He studied surveying in Langston with dreams of drawing grand maps of high ridges and rivers. When his booming father died, the elders found every field roll in Aubrey's hand and asked him to see out the autumn rent; he never left.");

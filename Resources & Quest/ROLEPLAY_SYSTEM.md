@@ -42,6 +42,8 @@ How an AI roleplay session works in this game, and the rules for adding or chang
 
 A **character** (`RP_CHARACTERS`) is who the companion is in every scene. A **scene** (`RP_DATA`) is one kind of visit and names its character with `character:`. `resolveSceneConfig` merges the two, and scene fields win.
 
+Write the shared appearance for a return visit, using lasting traits, usual clothing, and established habits. Put a passing smell, stain, or fresh injury in the scene where it occurs. In personal or shared knowledge, tie such a detail to the event only when it matters to the account. See [Writing lore](CONTENT_WORKFLOW.md#8-writing-lore).
+
 | Character field | Meaning |
 | --- | --- |
 | `npcName` | The companion's name in prompts and memories |

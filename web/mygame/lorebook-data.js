@@ -43,6 +43,9 @@
  *   Shape. One line saying who or what it is. Then two to four sentences of what the player has
  *   seen or been told, with hearsay labelled as hearsay. Then one short line to recognise a person
  *   or place by, not a reprint of the scene's description. Base text about 60-150 words.
+ *   For people, choose lasting features, usual clothing, and established habits. Keep flour on
+ *   sleeves or ink on fingers in the scene where it appears. If an injury matters later,
+ *   describe when it happened. See “Writing lore” in Resources & Quest/CONTENT_WORKFLOW.md.
  *
  *   Growth. Anything the player learns later goes in its own gated paragraph (a function body
  *   checking the flag that scene sets), one fact per flag, about 60 words each. Write the
@@ -115,7 +118,7 @@
         body: function (s) {
           var out = [
             "The Iron Carrion's Vanguard drillmaster and a frontline sergeant. A massive human veteran in his early fifties with the heavy, rolling stride of an old foot-soldier, he keeps the practice post, checks recruits' harness, and expects the line to hold together.",
-            "Crisscrossed along the left half of his face by jagged siege-scars from the Redfort breach, he is marked by a blunt twice-broken nose, a blind milky left eye, and a dark steel-grey right eye that burns with harsh drillmaster scrutiny beneath cropped grizzled iron hair. He wears a battered iron-plated brigandine coat over dark wool and stained chainmail, with studded leather vambraces and iron-capped boots."
+            "Crisscrossed along the left half of his face by jagged siege-scars from the Redfort breach, he is marked by a blunt twice-broken nose, a blind milky left eye, and a dark steel-grey right eye that burns with harsh drillmaster scrutiny beneath cropped grizzled iron hair. He wears a battered iron-plated brigandine coat over dark wool and chainmail, with studded leather vambraces and iron-capped boots."
           ];
           if (truthy(s.prep_varren_drill)) {
             out.push("His doctrine, drilled into every file: keep your files tight, keep your feet dry, do not get flanked in the reeds, and keep grease on your iron. He ran the Vanguard line himself before a fight, checking straps and grips.");
@@ -143,7 +146,7 @@
         body: function (s) {
           var out = [
             "Commander of the Iron Carrion's scout company. A half-elven woman past sixty winters who appears in her lean, weather-beaten early thirties, she holds the still, watchful poise of a perched hunting hawk and claims no formal rank beyond finding a road, reading ground, and bringing her skirmishers back alive.",
-            "Cropped raven-black hair sits snug beneath a greased boiled-leather coif, revealing slightly tapered half-elven ears and piercing, unblinking pale moss-green eyes that catalog terrain and movement in an instant. She wears a mottled stone-grey and moss-green leather brigandine, supple peat-stained boots, a fingerless shooting glove, a plain iron skinning knife at her hip, and a recurve shortbow across her back."
+            "Cropped raven-black hair sits snug beneath a greased boiled-leather coif, revealing slightly tapered half-elven ears and piercing, unblinking pale moss-green eyes that catalog terrain and movement in an instant. She wears a mottled stone-grey and moss-green leather brigandine, supple boots, a fingerless shooting glove, a plain iron skinning knife at her hip, and a recurve shortbow across her back."
           ];
           if (truthy(s.kestrel_advice_told)) {
             out.push("From the shutter of the watchtower's top room she watches the compound and the inland road. Her advice is to keep watching the whole time, since everyone shows you what they are about to do before they do it and you can never know which moment matters. She admits it is exhausting and that she is terrible company.");
@@ -202,7 +205,7 @@
         meter: { stat: "lyra_bond", label: "Comradeship with Lyra" },
         body: function (s) {
           var out = [];
-          out.push("A fellow rookie archer barely twenty-one who claimed her recurve shortbow beside you at the munitions cart. Built lean with feline agility, olive skin smudged with road dust, and guarded amber-hazel eyes, she is determined to survive her first campaign under the Carrion.");
+          out.push("A fellow rookie archer barely twenty-one who claimed her recurve shortbow beside you at the munitions cart. Built lean with feline agility, olive skin, and guarded amber-hazel eyes, she is determined to survive her first campaign under the Carrion.");
           // The appearance line carries "quiet scars along both forearms that she's never once
           // explained" UNTIL lyra_scars_told, at which point that sentence is no longer true and
           // the explained version replaces it. Both must not print at once, so this is an if/else
@@ -255,7 +258,7 @@
         body: function (s) {
           var out = [
             "The Iron Carrion's field surgeon. A severe, hollow-chested human woman in her late forties who works from a triage wagon on the march and from whatever clear ground the line leaves behind, she tends wounds with boiled linen, curved bone needles, and waxed thread.",
-            "Sallow and sharp-featured with deep tired hollows beneath her assessing dark brown eyes, her jet-black hair is streaked with silver and pinned tight in a utilitarian knot with a carved bone bodkin. Her steady, scarred hands never tremble as she works in a heavy cowhide apron stained dark with lanolin, iodine, boiled vinegar, and old blood, with tins of camphor and sulfur salve at her belt."
+            "Sallow and sharp-featured with deep tired hollows beneath her assessing dark brown eyes, her jet-black hair is streaked with silver and pinned tight in a utilitarian knot with a carved bone bodkin. Her steady, scarred hands never tremble as she works in a heavy cowhide apron, with tins of camphor and sulfur salve at her belt."
           ];
           if (truthy(s.codex_odessa)) {
             out.push("What she told you at the Black Sinks, knotting thread with her teeth: ten years under Captain Vane. Before that she kept an apothecary in the high city until a tax-collector burned it for unpaid levies. Vane offered forty silver marks a season and one promise — no lord, factor, or council clerk would tell her who she could or could not treat.");
@@ -275,8 +278,8 @@
         tags: ["Iron Carrion"], aliases: ["Rorik", "armorer", "smith", "sapper"],
         unlock: "met_rorik",
         body: [
-          "The company's munitions armorer: a barrel-chested Highland human in his mid-fifties with grizzled russet hair fading to ash, a wire-stiff reddish-grey beard cropped close to spare it forge sparks, and moss-green eyes ringed with soot. His left ear is notched like a branded calf, heavy burn scars run across his corded forearms and knuckles, and a clay pipe sending up bitter peatweed smoke rarely leaves his teeth.",
-          "<i>\"A barrel-chested Highland smith with grizzled russet hair, burn-scarred forearms, a notched ear, and a cloud of bitter peatweed smoke trailing his steps. Having swung sledge for Master Torvald back in the Highland Crags, and helped him frame his mill at Alderford before taking the mercenary shilling, he methodically hones company blades and shares hard-earned forgecraft with recruits who respect the steel.\"</i>"
+          "The company's munitions armorer: a barrel-chested Highland human in his mid-fifties with grizzled russet hair fading to ash, a wire-stiff reddish-grey beard cropped close to spare it forge sparks, and moss-green eyes. His left ear is notched like a branded calf, heavy burn scars run across his corded forearms and knuckles, and he is seldom without the clay pipe he uses to smoke bitter peatweed.",
+          "<i>\"A barrel-chested Highland smith with grizzled russet hair, burn-scarred forearms, a notched ear, and a clay pipe. Having swung sledge for Master Torvald back in the Highland Crags, and helped him frame his mill at Alderford before taking the mercenary shilling, he methodically hones company blades and shares hard-earned forgecraft with recruits who respect the steel.\"</i>"
         ],
         see: ["iron_carrion", "torvald", "alderford"]
       },
@@ -291,7 +294,7 @@
         unlock: "met_talia",
         body: function (s) {
           var out = [
-            "A wiry, sun-freckled human woman in her early thirties, with thick copper-auburn hair tied back in a coarse linen headcloth, clear sea-glass green eyes, and high cheekbones. She wears a brine-stained split-leather apron over rolled homespun sleeves with a curved scaling knife at her hip, holding the four brine-curing lofts on Alderford's waterfront as one of the last independent salters left on the wharf. Carts bring curing salt up the High Grey Road from Valen; Talia's crews turn it, river fish, smoke, and time into firkins for the downriver trade. She makes the tallow-and-oil grease the river trade rubs into its leather, runs the curing rooms and drying racks with veteran cutters like Maren and a crew of local women, and has no intention of selling to anyone."
+            "A wiry, sun-freckled human woman in her early thirties, with thick copper-auburn hair tied back in a coarse linen headcloth, clear sea-glass green eyes, and high cheekbones. She wears a split-leather apron over rolled homespun sleeves with a curved scaling knife at her hip, holding the four brine-curing lofts on Alderford's waterfront as one of the last independent salters left on the wharf. Carts bring curing salt up the High Grey Road from Valen; Talia's crews turn it, river fish, smoke, and time into firkins for the downriver trade. She makes the tallow-and-oil grease the river trade rubs into its leather, runs the curing rooms and drying racks with veteran cutters like Maren and a crew of local women, and has no intention of selling to anyone."
           ];
           if (truthy(s.visited_talia_loft)) {
             var fatherInfo = "The lofts were her father's. Franklin Parker, Master Salter, felled the timber and drove the foundation piles thirty winters ago, when Alderford was three timber sheds and a ferry rope.";
@@ -318,7 +321,7 @@
         tags: ["Alderford"], aliases: ["cutter", "salt-cutter", "journeywoman", "elder cutter"],
         unlock: "met_maren",
         body: [
-          "A wiry, sinewy human woman in her late fifties with bowed shoulders from decades at the cutting vats, wearing a heavy split-leather and oiled apron encrusted with salt crystals over a coarse grey wool smock. Her leathery skin is pickled by brine spray and river gales, with deep squint-lines around flinty pale slate-blue eyes, a sharp hooked nose, and a tight, grim mouth.",
+          "A wiry, sinewy human woman in her late fifties with bowed shoulders from decades at the cutting vats, wearing a heavy apron of oiled split leather over a coarse grey wool smock. Her leathery skin is pickled by brine spray and river gales, with deep squint-lines around flinty pale slate-blue eyes, a sharp hooked nose, and a tight, grim mouth.",
           "Coarse steel-grey hair is bundled under a salt-bleached linen kerchief, and rolled sleeves reveal forearms scarred by old knife nicks and salt burns. She cut fish beside Talia's father, Garrett, for twenty winters, and knows these vats better than anyone on the river. Gravel-voiced and fiercely protective of the lofts, she runs the cutting floor with a curved horn-handled gutting knife, knowing every water gate, drying rack, and salt ratio on the lower wharf while refusing to be short-weighed by Gilded Scales weigh-masters."
         ],
         see: ["talia", "alderford", "rennick", "gilded_scales"]
@@ -332,8 +335,8 @@
         unlock: "met_janna",
         body: function (s) {
           var out = [
-            "Journeyman smith & striker at Torvald's Timber Forge & River Ironworks, the timber-and-granite workshop over the mill-race upstream of the weir. A tall, athletic human woman in her mid-twenties with broad shoulders, powerful arms, and warm olive skin smudged with dark soot and forge-scale, she works the trip-hammer and waterwheel gears by furnace light, with hands as calloused as the anvil's face.",
-            "Her thick dark brown hair is tied in a heavy low knot with a rawhide cord to keep it from the heat, framing a strong square jaw, a faint spark burn across her right collarbone, and keen copper-brown eyes that gauge glowing metal temperatures by eye. She works in a soot-stained split-cowhide smith's apron over a sleeveless unbleached linen shift with rawhide arm wraps, keeping the shop running while the old dwarf drinks: the racks, the orders, and the deadlines the factor sets."
+            "Journeyman smith & striker at Torvald's Timber Forge & River Ironworks, the timber-and-granite workshop over the mill-race upstream of the weir. A tall, athletic human woman in her mid-twenties with broad shoulders, powerful arms, and warm olive skin, she works the trip-hammer and waterwheel gears by furnace light, with hands as calloused as the anvil's face.",
+            "Her thick dark brown hair is tied in a heavy low knot with a rawhide cord to keep it from the heat, framing a strong square jaw, a faint spark burn across her right collarbone, and keen copper-brown eyes that gauge glowing metal temperatures by eye. She works in a split-cowhide smith's apron over a sleeveless unbleached linen shift with rawhide arm wraps, keeping the shop running while the old dwarf drinks: the racks, the orders, and the deadlines the factor sets."
           ];
           if (truthy(s.discussed_janna_temper)) {
             out[1] += " Torvald's temper, she says, is like furnace slag: loud, hot, and full of sparks, with honest craft underneath once you skim it.";
@@ -358,7 +361,7 @@
         body: function (s) {
           var out = [
             "A Crag Dwarf master smith and millwright in his late sixties who runs the timber forge over Alderford's mill-race. Broad as an iron stove and standing barely five feet tall, he has arms as thick as cured timber, a rolling bow-legged stance, and rugged bronze skin pitted with furnace slag.",
-            "A scarred leather patch covers his missing left eye socket, while a single bloodshot, piercing steel-grey right eye glints fiercely under heavy bushy brows. Shaggy iron-grey hair is tied behind his neck, and a bristling grey beard is braided in singed highland knots. Wearing a scorched oxhide smith's apron scarred by slag over a soot-blackened leather tunic and hobnailed boots, he crafts river hardware, tools, and weapons alongside his journeyman, Janna."
+            "A scarred leather patch covers his missing left eye socket, while a single piercing steel-grey right eye glints fiercely under heavy bushy brows. Shaggy iron-grey hair is tied behind his neck, and a bristling grey beard is braided in highland knots. Wearing a scorched oxhide smith's apron scarred by slag over a leather tunic and hobnailed boots, he crafts river hardware, tools, and weapons alongside his journeyman, Janna."
           ];
           if (truthy(s.knows_torvald_sluice_trick)) {
             out.push("Veteran Rorik, who swung sledge for him back in the Highland Crags, tells how the two of them framed the timber mill over the Alderford weir. Torvald swore he would drown before wading into freezing muck every time driftwood jammed the wheel, so he hid a bypass under the intake casing. Trip the catch and a counterweight backs the gear teeth off, and the river flushes the jam itself. He calls it 'preventative drainage' so the guild inspectors cannot fine him. His rule in the old shops was two taps to set the angle and one blow to draw the metal, kept to an exact three-count, or you caught hot tongs across your shins.");
@@ -407,7 +410,7 @@
         unlock: "met_rennick",
         body: function (s) {
           var out = [
-            "The Gilded Scales' tollreeve on the Alderford wharf: a narrow-shouldered human man in his late thirties with sallow skin, beady dark eyes, and a thin dark pencil mustache over a sneering lip. Greasy black hair is parted down the middle beneath a water-stained fur-collared coat, and an official pewter balance-scale badge is pinned to his lapel. Leaning on a brass-tipped cane, he arrives with two mace-bearing dock-guards and a brass-cornered tax ledger to collect tolls from the curing sheds and weighing slips.",
+            "The Gilded Scales' tollreeve on the Alderford wharf: a narrow-shouldered human man in his late thirties with sallow skin, beady dark eyes, and a thin dark pencil mustache over a sneering lip. He parts his black hair down the middle and wears an official pewter balance-scale badge on the lapel of his fur-collared coat. Leaning on a brass-tipped cane, he arrives with two mace-bearing dock-guards and a brass-cornered tax ledger to collect tolls from the curing sheds and weighing slips.",
             "He reads arrears aloud where the workers can hear, shaking down the independent salters for invented fees."
           ];
           if (truthy(s.rennick_reported)) {
@@ -429,7 +432,7 @@
         unlock: "met_morzan",
         body: function (s) {
           var out = [
-            "The Gilded Scales' factor and merchant lord in Alderford: a broad-girthed, heavyset human in his mid-fifties of House Ostrand's cadet line. He has dark chestnut hair oiled flat over a receding crown, hooded dark amber eyes, and a pointed spade-beard shot with silver threads that frames a heavy double chin. He wears an expensive water-stained beaver-fur mantle draped over a dark plum doublet, with a gold signet ring on his pinky and the Scales' balance-pendant around his neck.",
+            "The Gilded Scales' factor and merchant lord in Alderford: a broad-girthed, heavyset human in his mid-fifties of House Ostrand's cadet line. He has dark chestnut hair oiled flat over a receding crown, hooded dark amber eyes, and a pointed spade-beard shot with silver threads that frames a heavy double chin. He wears an expensive beaver-fur mantle draped over a dark plum doublet, with a gold signet ring on his pinky and the Scales' balance-pendant around his neck.",
             "He heads [[house_morzan|House Morzan]], whose interests lie in cargo bonds, river freight and the contracts that carry both toward Port Valen.",
             "The collective Council of Factors appointed him to Alderford's factor's chair. His house gives him rank and powerful connections, but the office is a Council charge rather than a private Ostrand grant, and another Council appointment can replace him.",
             "He controls the Scales' administration in Alderford and its customs district: contracts, official weights, tolls, bonded stores and payments that pass through the town. Whitefold and Redvein keep their own local councils, but their outward contracts and disputed trade agreements reach his Hall.",
@@ -469,7 +472,7 @@
         unlock: "met_orlov",
         body: function (s) {
           var out = [
-            "Chief clerk of the Gilded Scales' Alderford Factor's Hall: a gaunt, narrow-shouldered human in his late fifties with wispy cobweb-pale strands combed across a parchment-dry skull, brass wire spectacles pushed up on his brow, and a goose quill tucked behind one ear. His face is sharp and bird-like, with sunken cheeks and washed-out milky-slate eyes that size up every stranger by their boots, while black ink permanently stains his cuffs and calloused fingertips. He greets a Carrion hand on charter business with the news that the guild's board is open to you like any other contractor's.",
+            "Chief clerk of the Gilded Scales' Alderford Factor's Hall: a gaunt, narrow-shouldered human in his late fifties with wispy cobweb-pale strands combed across a parchment-dry skull, brass wire spectacles pushed up on his brow, and a goose quill tucked behind one ear. His face is sharp and bird-like, with sunken cheeks and washed-out milky-slate eyes that size up every stranger by their boots. His fingertips are calloused. He greets a Carrion hand on charter business with the news that the guild's board is open to you like any other contractor's.",
             "Everything on the wharf that is weighed, sealed, taxed, or owed passes through his quill: the district parish register, the bounty board by the door, the vault floor with its rows of lead weights. The Factor signs behind the side door, but Orlov writes the wharf's business."
           ];
           if (truthy(s.asked_ch_commutation)) {
@@ -522,7 +525,7 @@
         unlock: "met_bran",
         body: function (s) {
           var out = [
-            "Overseer of the Upper Weir Granary: a tall, big-jointed human in his early fifties who holds an aching lower back with stiff, lumbering care. He has coarse, horsehair-black locks heavily grizzled with steel-grey along the ears, rough-hewn dark stubble along a blunt square chin, and dark peat-brown eyes narrowed from decades of river glare. A heavy split-leather apron, white with flour and chalk tallies, hangs over his coarse grey linen tunic, and a stub of chalk sits behind his ear. He gives newcomers a cautious look that lingers on their gear."
+            "Overseer of the Upper Weir Granary: a tall, big-jointed human in his early fifties who holds an aching lower back with stiff, lumbering care. He has coarse, horsehair-black locks heavily grizzled with steel-grey along the ears, rough-hewn dark stubble along a blunt square chin, and dark peat-brown eyes narrowed from decades of river glare. A heavy split-leather apron hangs over his coarse grey linen tunic, and a stub of chalk sits behind his ear. He gives newcomers a cautious look that lingers on their gear."
           ];
           if (truthy(s.discussed_granary_rations)) {
             out.push("Nothing in the loft is for sale. Every bin is river freight bound for Port Valen, weighed at the loading dock. If he cracks a seal to sell five pounds of meal to a soldier, the difference comes out of his month's wage at Chief Clerk Orlov's quill. He tells a hungry squad so without anger: for hot bread, go see Maura at the Drowned Oar or try the company kettles.");
@@ -574,8 +577,8 @@
         unlock: "wf_fold_seen",
         body: function (s) {
           var out = [
-            "A lean, wiry human wool grader in his early thirties who works at the Fleecefold's brass beam scale. He has a sun-tanned highland complexion, high narrow cheekbones, and sandy-blonde hair cropped short against upland gales, with watchful clear hazel eyes squinting against wool dust.",
-            "A pale, jagged burn scar runs from his right wrist across the back of his hand, and loose white sheep fleece clings to the coarse dark brown wool vest over his homespun linen shirt. Sturdy sheepskin trousers and gaitered boots brace him as he weighs each fleece on the scale and notes the weight with a lead-weighted tally pencil before looking up."
+            "A lean, wiry human wool grader in his early thirties who works at the Fleecefold's brass beam scale. He has a sun-tanned highland complexion, high narrow cheekbones, and sandy-blonde hair cropped short against upland gales, with watchful clear hazel eyes.",
+            "A pale, jagged burn scar runs from his right wrist across the back of his hand. He wears a coarse dark brown wool vest over a homespun linen shirt. Sturdy sheepskin trousers and gaitered boots brace him as he weighs each fleece on the scale and notes the weight with a lead-weighted tally pencil before looking up."
           ];
           if (truthy(s.wf_fold_asked_wool)) {
             out.push("Nerin separates the clip by length, grease, weather damage and burrs. His rule is that a buyer should pay for what is in the sack, so the next cart has reason to return.");
@@ -605,8 +608,8 @@
         unlock: "wf_yard_seen",
         body: function (s) {
           var out = [
-            "Weighkeeper at Whitefold's Quarry Yard: a solid, stout human woman in her late forties built for bracing against heavy masonry carts. Her weather-reddened, lime-freckled face is dusted with white limestone powder, marked by a broad jaw and a pale seam scar splitting her left eyebrow.",
-            "Dark russet-brown hair streaked with ash-white is tied in a tight bun under an oiled cap, and sharp, calculating amber-brown eyes estimate stone tonnage at a glance. She wears a heavy split-cowhide yard vest over an unbleached wool smock and chalk-dusted dark leather gloves, keeping a brass-cornered quarry ledger at her hip and a stick of blue marking chalk in hand."
+            "Weighkeeper at Whitefold's Quarry Yard: a solid, stout human woman in her late forties built for bracing against heavy masonry carts. She has a broad jaw, a weathered face, and a pale seam scar splitting her left eyebrow.",
+            "Dark russet-brown hair streaked with ash-white is tied in a tight bun under an oiled cap, and sharp, calculating amber-brown eyes estimate stone tonnage at a glance. She wears a heavy split-cowhide yard vest over an unbleached wool smock and dark leather gloves, keeping a brass-cornered quarry ledger at her hip and a stick of blue marking chalk in hand."
           ];
           if (truthy(s.wf_yard_asked_stone)) {
             out.push("Whitefold sends cut blocks and lime down the road when the carts can carry them. Hessa leaves the wool to the folds, satisfied that the two trades share a road.");
@@ -640,8 +643,8 @@
         unlock: "wf_ram_seen",
         body: function (s) {
           var out = [
-            "The broad-shouldered, barrel-chested keeper of the White Ram in his early fifties, with thick forearms from kneading bread and hauling hearth-logs. He has a ruddy flour-dusted complexion, a flattened boxer's nose that healed crooked, receding slate-grey hair cut close, and a trimmed salt-and-pepper beard along a square jaw.",
-            "His warm, steady dark brown eyes take in travelers with calm welcome. Wearing a dark charcoal woollen shirt with rolled flour-dusted sleeves and a heavy brown split-hide apron, he keeps a heavy brass ring of room keys at his belt and offers stew, fresh bread, a warm bed, and a dry stall without ceremony."
+            "The broad-shouldered, barrel-chested keeper of the White Ram in his early fifties, with thick forearms from kneading bread and hauling hearth-logs. He has a ruddy complexion, a flattened boxer's nose that healed crooked, receding slate-grey hair cut close, and a trimmed salt-and-pepper beard along a square jaw.",
+            "His warm, steady dark brown eyes take in travelers with calm welcome. Wearing a dark charcoal woollen shirt with rolled sleeves and a heavy brown split-hide apron, he keeps a heavy brass ring of room keys at his belt and offers stew, fresh bread, a warm bed, and a dry stall without ceremony."
           ];
           if (truthy(s.weight_road_perrin_reviewed)) {
             out.push("Carters and shepherds talk while they eat at his tables. He saw a handcart of the road crew's stacked stone go up the lane toward the lambing shelter before Edda came in wanting stew for the crew, and he cannot say who agreed to it.");
@@ -706,7 +709,7 @@
         tags: ["Redvein"], aliases: ["Mara", "Venn", "Gather House", "notices", "collection box"],
         unlock: "rv_hall_seen",
         body: [
-          "A sturdy, broad-shouldered human woman in her late forties at the Gather House table: dark hair streaked with white at the temples beneath a knit wool cap, warm hazel-gold eyes, and a thin pale scar crossing her left cheek. Her heavy wool sleeves are rolled to the elbows, forearms dusted with reddish iron-ore dust as she keeps the notice rail, hauling lists, and collection box within reach.",
+          "A sturdy, broad-shouldered human woman in her late forties at the Gather House table: dark hair streaked with white at the temples beneath a knit wool cap, warm hazel-gold eyes, and a thin pale scar crossing her left cheek. Her heavy wool sleeves are rolled to the elbows. She keeps the notice rail, hauling lists, and collection box within reach.",
           "Mara directs anyone who needs a name posted or shelter from the weather to speak before helping themselves. The Gather House keeps a stove, benches, spare lamps and folded blankets for the village."
         ],
         see: ["redvein", "ilyra_fen"]
@@ -750,7 +753,7 @@
         unlock: "met_overseer_berek",
         body: function (s) {
           var out = [
-            "A thick-shouldered human mine overseer in his early fifties wearing a heavy leather vest and iron-stained sleeves, running ore quotas at [[redvein|Redvein]]'s Eastcut for Alderford's Factor's Hall."
+            "A thick-shouldered human mine overseer in his early fifties wearing a heavy leather vest, running ore quotas at [[redvein|Redvein]]'s Eastcut for Alderford's Factor's Hall."
           ];
           if (truthy(s.rv_st_has_berek_seal)) {
             out.push("Six winters ago, when rain flooded the Old South Tunnel, he ordered the oak support wall spiked shut from the outside on five trapped miners led by Malkin and told their widows the men had walked off to the Crags.");
@@ -816,7 +819,7 @@
         unlock: "met_agnes_fenwick",
         body: function (s) {
           var out = [
-            "An elderly human woman in her late sixties who has lived for forty years in a low riverside cottage tucked below the shoulder of Greybank Rise along the [[grey_river|Grey River]]. Silver hair is braided neatly around a weathered, sharp-featured face with clear hazel eyes, and she wears a faded russet wool shawl over a plain homespun dress and deep-pocketed apron, her knuckles reddened from cold water.",
+            "An elderly human woman in her late sixties who has lived for forty years in a low riverside cottage tucked below the shoulder of Greybank Rise along the [[grey_river|Grey River]]. Silver hair is braided neatly around a weathered, sharp-featured face with clear hazel eyes, and she wears a faded russet wool shawl over a plain homespun dress and deep-pocketed apron.",
             "Locked out of her own home after a polite wet traveler barred her door from within and a second man in a dark coat climbed through the shuttered window, she waited in the shingle yard clutching a wooden spoon and asked you to recover her only decent iron skillet."
           ];
           if (truthy(s.gbp_finished)) {

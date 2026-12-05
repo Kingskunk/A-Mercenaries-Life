@@ -7,7 +7,7 @@ RPKnowledge.pool("fallowmere", {
   entries: [
     {
       id: "aubrey_fenn", title: "Aubrey Fenn", aliases: ["Aubrey", "the village head", "the Village Head's Hall"], see: "aubrey_fenn",
-      common: "Fallowmere's village head and its only clerk: a lean, gangly, freckled man in his late thirties with unruly sandy curls and ink on his cuffs. Earnest, anxious and apologetic, he spends his days walking the field strips."
+      common: "Fallowmere's village head and its only clerk: a lean, gangly, freckled man in his late thirties with unruly sandy curls. Earnest, anxious and apologetic, he spends his days walking the field strips."
     },
     {
       id: "ione_brackett", title: "Ione Brackett", aliases: ["Ione", "the Grey Gander", "the inn"], see: "ione_brackett",

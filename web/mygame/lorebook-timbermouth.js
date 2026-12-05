@@ -134,7 +134,7 @@
       unlock: "tm_roan_seen",
       body: function (s) {
         var out = [
-          "A square-built, muscular human woman in her mid-fifties with cropped bristling iron-grey hair, flint-grey eyes, and two old breaks in her left fingers that set crooked. Wearing a heavy split-cowhide work apron dusted with pale wood shavings over an undyed smock, she works at a bench with a half-built wheel clamped before her."
+          "A square-built, muscular human woman in her mid-fifties with cropped bristling iron-grey hair, flint-grey eyes, and two old breaks in her left fingers that set crooked. Wearing a heavy split-cowhide work apron over an undyed smock, she works at a bench with a half-built wheel clamped before her."
         ];
         if (truthy(s.tm_works_talk_ash)) {
           out.push("She judges ash by sight and by sound: straight grain, run out nowhere, rings close together. Ash that grew fast looks as good as slow-grown wood, she says, and breaks like a carrot under load. She holds a stave to the ear and raps it to hear whether it is sound.");
@@ -179,7 +179,7 @@
       unlock: "bc_head_seen",
       body: function (s) {
         return [
-          "A robust, apple-cheeked halfling woman in her early fifties with curly honey-brown hair salted with silver, wearing a worn sheepskin waistcoat over an ochre skirt. She is usually found on the bench outside the Gathering Hall with a folded packet of household papers across her knee, mud-dusted clogs swinging, and a cold cherrywood pipe between her teeth. She says she is village head because nobody else would take it.",
+          "A robust, apple-cheeked halfling woman in her early fifties with curly honey-brown hair salted with silver, wearing a worn sheepskin waistcoat over an ochre skirt. She is usually found on the bench outside the Gathering Hall with a folded packet of household papers across her knee, clogs swinging, and a cold cherrywood pipe between her teeth. She says she is village head because nobody else would take it.",
           "Her division is plain: village business belongs in the Hall, while idling belongs by the pond. Both, she says, keep people busy."
         ].concat(s.pf_winter === "fair" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and you sold it to the Lane at the autumn price. She called it handsomely said."]
           : s.pf_winter === "lend" ? ["In the hard winter she came down to the Pellam farm for its spare grain, and laughed out loud when you lent it to Tam Garrow."]
@@ -274,7 +274,7 @@
       unlock: "met_quayle",
       body: function (s) {
         var out = [
-          "A tired human man somewhere past fifty, round in the middle, with a sunburnt bald crown, a fringe of grey hair and a brown coat gone shiny at the elbows. He walks out from the Factor's Hall in Timbermouth every Scorpio with a grey donkey, a wax tablet and a notched rod as tall as he is, and counts the land rate on the Barleycross farms: the field by the rod, every animal, the store in the byre."
+          "A tired human man somewhere past fifty, round in the middle, with a bald crown, a fringe of grey hair and a brown coat gone shiny at the elbows. He walks out from the Factor's Hall in Timbermouth every Scorpio with a grey donkey, a wax tablet and a notched rod as tall as he is, and counts the land rate on the Barleycross farms: the field by the rod, every animal, the store in the byre."
         ];
         if (truthy(s.pf_tax_refused)) out.push("He once hinted that a count is a matter of judgement and a coin in his hand. You told him to put it in writing for the Hall, and he has counted straight since.");
         else if (truthy(s.pf_tax_bribed)) out.push("A silver mark in his hand makes his count kinder.");
@@ -292,7 +292,7 @@
       unlock: "met_osmund",
       body: function (s) {
         var out = [
-          "A thin, sallow human man in his forties, clean-shaven, with dark hair combed flat over a high forehead and ink ground into the second finger of his right hand. He wears a good coat of blue town wool and blacked boots. He clerks for Sefton Marlowe of Timbermouth, measures land with a knotted cord, and speaks in short, dry sentences, as if reading out a bill of goods."
+          "A thin, sallow human man in his forties, clean-shaven, with dark hair combed flat over a high forehead. He wears a good coat of blue town wool and blacked boots. He clerks for Sefton Marlowe of Timbermouth, measures land with a knotted cord, and speaks in short, dry sentences, as if reading out a bill of goods."
         ];
         if (s.bs_stage === "won") out.push("He lost the hearing over Ruddock's strip at the Barleycross Gathering Hall, and took the news back to his master.");
         else if (s.bs_stage === "lost") out.push("His master's paper held, and Ruddock's strip at Barleycross is Marlowe's.");
@@ -341,7 +341,7 @@
       tags: ["Barleycross"], aliases: ["the second farmhand"],
       unlock: "met_wat",
       body: function (s) {
-        return ["A wiry young human man with a quick grin and a split lip, hired from somewhere up the Lane. He says he fell off a cart. Hob does not think much of him."];
+        return ["A wiry young human man with a quick grin, hired from somewhere up the Lane. When you met him, he said he split his lip falling off a cart. Hob does not think much of him."];
       },
       see: ["hob_farmhand", "merel_pellam"]
     },
@@ -388,7 +388,7 @@
       tags: ["Ashrun Holt"], aliases: ["Lysa", "Thorn", "speaker"],
       unlock: "ah_speaker_seen",
       body: [
-        "The speaker at Ashrun Holt's Longhouse: a tall, blade-straight human woman in her mid-forties with high cheekbones, sun-bronzed skin, and dark forest-amber eyes. A thick silver-brown plait hangs to her waist, and her resin-dark fingertips hold a flat waxed-pine map case under one arm. When a visitor needs something from the village, she hears it and takes it to the households concerned. She studies the Longhouse's board of knotted cords."
+        "The speaker at Ashrun Holt's Longhouse: a tall, blade-straight human woman in her mid-forties with high cheekbones, sun-bronzed skin, and dark forest-amber eyes. A thick silver-brown plait hangs to her waist, and she carries a flat waxed-pine map case under one arm. When a visitor needs something from the village, she hears it and takes it to the households concerned. She studies the Longhouse's board of knotted cords."
       ],
       see: ["ashrun_holt"]
     },
@@ -402,7 +402,7 @@
       unlock: "ahf_met_durgan",
       body: function (s) {
         var out = [
-          "A stocky, broad-shouldered dwarf blacksmith brought up from Timbermouth by the haulers to mend axe heads, saw blades, log chains, and wagon tires in Ashrun Holt. He wears a scorched leather apron over a coarse linen work shirt, with soot across his knuckles and a practical iron-grey-streaked beard."
+          "A stocky, broad-shouldered dwarf blacksmith brought up from Timbermouth by the haulers to mend axe heads, saw blades, log chains, and wagon tires in Ashrun Holt. His beard is streaked with iron grey. He wears a scorched leather apron over a coarse linen work shirt."
         ];
         if (s.ahf_ending === "returned_peaceful" || s.ahf_ending === "returned_subdued") {
           var rd = Number(s.ahf_resolved_day) || 0;
@@ -511,7 +511,7 @@
       tags: ["Timbermouth"], aliases: ["Jonas", "storekeeper", "shopkeeper"],
       unlock: "tm_marlow_seen",
       body: [
-        "Jonas Marlow is a lean, slightly stooped human man in his early forties with straight mousy-brown hair parted on the side, an alert calculating gaze, and a shaved carpenter's pencil tucked behind each ear. In rolled-up shirtsleeves and a canvas apron with ink-stained fingers, he weighs everything on a hanging scale and finishes a reading before he looks up. He sells by the pound, the yard or the pint."
+        "Jonas Marlow is a lean, slightly stooped human man in his early forties with straight mousy-brown hair parted on the side, an alert calculating gaze, and a shaved carpenter's pencil tucked behind each ear. In rolled-up shirtsleeves and a canvas apron, he weighs everything on a hanging scale and finishes a reading before he looks up. He sells by the pound, the yard or the pint."
       ],
       see: ["timbermouth", "clara_marlow"]
     },
@@ -525,7 +525,7 @@
       unlock: "met_tm_clara",
       body: function (s) {
         var out = [
-          "Jonas Marlow's younger sister, a bright-eyed, practical human woman in her early twenties who sorts stock, weighs parcels, and minds the back shelves at [[timbermouth|Marlow's General Store]]. Chestnut hair pinned up with a wooden peg and ink smudges on her thumb, she sees through town gossip far quicker than most people give her credit for."
+          "Jonas Marlow's younger sister, a bright-eyed, practical human woman in her early twenties who sorts stock, weighs parcels, and minds the back shelves at [[timbermouth|Marlow's General Store]]. She pins her chestnut hair up with a wooden peg. She sees through town gossip far quicker than most people give her credit for."
         ];
         if (s.tm_ll_ending === "loran_wins" || s.tm_ll_ending === "loran_honest") {
           out.push("After a tangle of letters between two local suitors, she chose [[loran|Loran]]'s quiet company over [[callum_mercer|Callum Mercer]]'s verses.");
@@ -555,7 +555,7 @@
       unlock: "met_tm_loran",
       body: function (s) {
         var out = [
-          "A lean elf journeyman in his late twenties working the bowyer's tillering bench down [[timbermouth|Timbermouth]]'s Workshops' Lane, with pale blond hair tied back in waxed hemp cord, a leather shooting bracer, and ash shavings dusted across his sleeves."
+          "A lean elf journeyman in his late twenties working the bowyer's tillering bench down [[timbermouth|Timbermouth]]'s Workshops' Lane, with pale blond hair tied back in waxed hemp cord and a leather shooting bracer."
         ];
         if (s.tm_ll_ending === "loran_wins" || s.tm_ll_ending === "loran_honest") {
           out.push("After winning [[clara_marlow|Clara Marlow]]'s favour over [[callum_mercer|Callum Mercer]], he repaid your help with fire arrows and a sharp pointer on draw and stance.");

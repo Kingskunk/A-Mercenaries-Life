@@ -13,6 +13,7 @@ Sections:
 5. A shop or market
 6. An item
 7. An enemy or a fight
+8. [Writing lore](#8-writing-lore)
 
 Three things apply to every section:
 
@@ -383,7 +384,7 @@ Read first, in the narrative guidelines: "Describe NPCs on Introduction" and "Na
 | What | Where |
 | --- | --- |
 | The name | `RESERVED` in `web/mygame/names-data.js`, first and last name |
-| Lorebook | A people entry unlocked by the `met_` flag. `link` phrases are full proper names only. The entry says only what the scenes say. |
+| Lorebook | A people entry unlocked by the `met_` flag. `link` phrases are full proper names only. Follow [Writing lore](#8-writing-lore) when adapting the first meeting into an entry. |
 | Portrait (optional) | `portraits/<id>.webp` (`512×768`). `web/mygame/lorebook.js` loads it automatically by entry `id`; `tools/build_app.js` copies `portraits/` into `dist/`. |
 
 To generate Lorebook portraits through the free MemPalace ↔ Perchance bridge (`server.py` + open Perchance tab):
@@ -551,3 +552,17 @@ node quicktest.js mygame startup combat combat_spells combat_movement combat_dic
 Write one play script that wins the fight and one that loses or flees it. A script with a seed and `"refresh": true` is the only kind that proves the dice replay the same.
 
 After any write to `combat.txt`, count its `*label` lines and compare with the count before.
+
+---
+
+## 8. Writing lore
+
+1. **Establish what the player can know.** Find the scene where the player learns the name, sees the detail, or hears the account. Check names, relationships, dates, and who supplied the information. Attribute a rumour to its source. If the player can learn more than one version, follow the route they took.
+2. **Give each subject a home.** Check the existing entries before adding one. Follow “Which lorebook entries to make” in §1.4 for people and places. Open with who or what the subject is, then use a few plain sentences for what the player has seen or learned. Link to related entries when they already tell part of the story.
+3. **Let the entry grow with discovery.** Read the base entry as it would appear on the first visit. Put a later revelation or quest outcome in its own paragraph behind the flag set by that event. Check the entry both before and after that flag changes.
+
+### Character descriptions across visits
+
+Choose details someone could recognise on another day, such as build, a scar, callused hands, a usual coat, or a habit established in the story. Describe the garment itself. Flour on an apron, ink on a thumb, or the smell of cider after a shift belongs in the scene where someone notices it. If a passing detail explains something worth remembering, write it as part of that event. For example, the lead rope blistered Myles's palms when Magpie bolted.
+
+**Review a later visit.** Would the description still fit if the character had washed, changed clothes, and met the player somewhere else? Check the Lorebook entry and any portrait prompt, roleplay profile, personal notes, or shared knowledge entry that describes the same person. For roleplay, preview a later conversation and read the description the model actually receives. See [Roleplay System, Checks](ROLEPLAY_SYSTEM.md#8-checks).

@@ -10,7 +10,7 @@
     entries: [
       {
         id: "willem_halstead", title: "Willem Halstead", aliases: ["Willem", "Halstead", "The Turning Sail", "Turning Sail"], see: "willem_halstead",
-        common: "The tall, easygoing innkeeper of The Turning Sail in Millstow, in his late thirties with a flour-smudged apron. His wife handles the morning baking while he serves lake-perch stew and crisp apple cider in the flagstone common room.",
+        common: "The tall, easygoing innkeeper of The Turning Sail in Millstow, in his late thirties, wears an apron behind the counter. His wife handles the morning baking while he serves lake-perch stew and crisp apple cider in the flagstone common room.",
         learned: "Willem Halstead, a Hartwell baker's son who married a Millstow miller's daughter and took over The Turning Sail eight years ago. He watches the mix of Hartwell grain wagons, Dunmow riders and flat-bottomed skiffs putting in from Reedmere and Oatcroft."
       },
       {
@@ -19,7 +19,7 @@
       },
       {
         id: "orik", title: "Orik", aliases: ["the boatwright", "Lake Landing", "the boat-shed"], see: "orik",
-        common: "The half-orc boatwright at Millstow's Lake Landing, broad-shouldered with pitch-stained forearms and blunted tusks. He builds and patches flat-bottomed oak skiffs for Millstow, Oatcroft and Reedmere.",
+        common: "The half-orc boatwright at Millstow's Lake Landing, broad-shouldered with blunted tusks. He builds and patches flat-bottomed oak skiffs for Millstow, Oatcroft and Reedmere.",
         learned: "Orik, a half-orc in his mid-forties who spent ten years hanging ribs on salt-water merchant hulls in Port Valen's shipyards before settling on Azure Lake twelve years ago to build oak skiffs at Millstow's landing."
       },
       {

@@ -30,7 +30,7 @@
       tags: ["Quayside", "Law"], aliases: ["Voss", "Harl", "dockmaster", "customs", "harbor registry"],
       unlock: "pv_quays_seen",
       body: [
-        "A tall, wiry human dockmaster in his early fifties with a severe hawk nose, leathery wind-bitten skin, and piercing slate-grey eyes beneath thinning iron-grey hair. He stands on an upturned cargo crate with an official brass customs badge pinned to his salt-crusted black oilskin longcoat, calling hull numbers down to a runner with ink-stained thumbs. He keeps the harbor registry: every hull is logged, and manifests are sealed with red wax before cargo moves.",
+        "A tall, wiry human dockmaster in his early fifties with a severe hawk nose, leathery wind-bitten skin, and piercing slate-grey eyes beneath thinning iron-grey hair. He stands on an upturned cargo crate with an official brass customs badge pinned to his black oilskin longcoat, calling hull numbers down to a runner. He keeps the harbor registry: every hull is logged, and manifests are sealed with red wax before cargo moves.",
         "He is a customs official, not a Watch officer. His lamp burns in the customs tower window long after the quay shuts, while he audits the next day's tide manifests."
       ],
       see: ["cargo_quay", "weigh_house", "port_watch", "dell"]
@@ -43,7 +43,7 @@
       tags: ["Quayside"], aliases: ["barkeep", "innkeeper", "taphouse"],
       unlock: "pv_tavern_seen",
       body: [
-        "A massive, barrel-chested human in his late fifties with a broad, hearth-reddened face, a flat broken nose, calm sea-grey eyes, and a coarse silver-grey spade beard. He wears a sleeveless buff-leather jerkin over an oatmeal wool shirt, an indigo bar-apron, and an iron-hooped carved oak peg-leg strapped below his left knee. He spent twenty winters hauling logs on the shipwright slips before a snapped crane cable took the lower leg.",
+        "A massive, barrel-chested human in his late fifties with a broad face, a flat broken nose, calm sea-grey eyes, and a coarse silver-grey spade beard. He wears a sleeveless buff-leather jerkin over an oatmeal wool shirt, an indigo bar-apron, and an iron-hooped carved oak peg-leg strapped below his left knee. He spent twenty winters hauling logs on the shipwright slips before a snapped crane cable took the lower leg.",
         "He keeps an orderly house: keep the peace and your coin on the wood, and you are as welcome as anyone."
       ],
       see: ["cleaved_keel", "cutter"]
@@ -55,7 +55,7 @@
       tags: ["Quayside"], aliases: ["dice", "gambling", "table-master"],
       unlock: "pv_dice_met",
       body: [
-        "A lean, sinewy human longshoreman in his late thirties with a slight stoop, sallow pockmarked skin, a crooked broken nose, a pale knife-scar slicing from cheek to chin, and limp coal-black rat-tails tied back with hemp twine. Shrewd and beady-eyed with a screeching gull-like laugh, his left hand is missing its little finger at the knuckle beneath grease-stained cuffs. He runs the game at the long trestle by the hearth with a cut-down drinking horn banded in brass, and a chalk circle for the throw.",
+        "A lean, sinewy human longshoreman in his late thirties with a slight stoop, sallow pockmarked skin, a crooked broken nose, a pale knife-scar slicing from cheek to chin, and limp coal-black rat-tails tied back with hemp twine. Shrewd and beady-eyed with a screeching gull-like laugh, his left hand is missing its little finger at the knuckle. He runs the game at the long trestle by the hearth with a cut-down drinking horn banded in brass, and a chalk circle for the throw.",
         "He insists his coin is as good as any porter's."
       ],
       see: ["cleaved_keel", "maret"]
@@ -70,7 +70,7 @@
       // entry follows the same rule.
       unlock: function (s) { return truthy(s.crane_grievance_known) || Number(s.crane_shifts_completed) > 0; },
       body: [
-        "A hulking, heavyset half-orc gang-boss in his early forties with weathered olive-grey skin, a blunt heavy brow, small lower tusks edging over his lip, and tired amber-brown eyes beneath bristling dark chops. Wearing a salt-stiffened canvas coat, he keeps a wax-slated manifest board under one thick arm like a shield. He runs the day crew at crane three, and the dockmaster sends anyone looking for hauling work to him.",
+        "A hulking, heavyset half-orc gang-boss in his early forties with weathered olive-grey skin, a blunt heavy brow, small lower tusks edging over his lip, and tired amber-brown eyes beneath bristling dark chops. Wearing a canvas coat, he keeps a wax-slated manifest board under one thick arm like a shield. He runs the day crew at crane three, and the dockmaster sends anyone looking for hauling work to him.",
         "He works to the factor's contract, not the city's: a hold cleared late after the evening bell docks his own pay."
       ],
       see: ["cargo_quay", "voss", "gilded_scales"]
@@ -87,7 +87,7 @@
       unlock: "met_brant",
       body: function (s) {
         var out = [
-          "A master builder at the Iron Wharves, answerable to the Gilded Scales' factor, who is fined for every tide a cradle sits occupied. A broad-shouldered, stooped human shipwright in his late sixties with a gnarled frame, tangled driftwood-white hair, a bushy beard pitch-stained at the mouth, watery pale-blue eyes under sawdust-caked brows, and iron-heeled bull-hide boots, he works Slipway Two with a short-handled iron testing mallet. His apprentices call him Master Brant, and they fear those fines."
+          "A master builder at the Iron Wharves, answerable to the Gilded Scales' factor, who is fined for every tide a cradle sits occupied. A broad-shouldered, stooped human shipwright in his late sixties with a gnarled frame, tangled driftwood-white hair, a bushy beard, watery pale-blue eyes, and iron-heeled bull-hide boots, he works Slipway Two with a short-handled iron testing mallet. His apprentices call him Master Brant, and they fear those fines."
         ];
         if (truthy(s.brant_saw_him)) {
           out.push("He moves along the ribs of a seventy-foot merchant hull with his short-handled mallet, striking the timbers and listening to each note.");
@@ -131,7 +131,7 @@
       unlock: "met_elric",
       body: function (s) {
         var out = [
-          "The clerk who runs the yard office up on stilts behind the sawpits: a slender, narrow-shouldered half-elf in his early twenties with high cheekbones, slightly tapered ears peeking through sleek chestnut hair, and nervous pale hazel-amber eyes. He wears a high-collared charcoal vest and brass sleeve-garters over a white shirt with cuffs and fingers permanently dyed with violet iron-gall ink. Every load that passes through the yard gets his initials. Brant's warning about the yard: whatever sits still too long grows legs."
+          "The clerk who runs the yard office up on stilts behind the sawpits: a slender, narrow-shouldered half-elf in his early twenties with high cheekbones, slightly tapered ears peeking through sleek chestnut hair, and nervous pale hazel-amber eyes. He wears a high-collared charcoal vest and brass sleeve-garters over a white shirt. Every load that passes through the yard gets his initials. Brant's warning about the yard: whatever sits still too long grows legs."
         ];
         if (s.rotten_rib_resolution === "failed") {
           out.push("A waybill carrying Master Hendryk's proof-stamp, which condemned the naval oak as worm-rotten, " + (truthy(s.ysolde_timber_turned_in) ? "went to Ysolde, its red seal whole." : "is in your pouch with its red seal whole.") + " The oak is gone.");
@@ -154,7 +154,7 @@
       unlock: "fish_met_wenna",
       body: function (s) {
         var out = [
-          "A lean, wiry human fisherwoman in her early forties with wind-tangled bronze hair, salt-freckled skin, and defiant stormy sea-green eyes. Wearing a grease-and-salt-stiffened dun linen smock over a faded kirtle, she works the Patience, her late husband's boat, with a boy of about fifteen to help her. Her husband went over the side off the northern banks last spring, and she sells what the boat brings in at the Slip's dawn auction."
+          "A lean, wiry human fisherwoman in her early forties with bronze hair, freckled skin, and defiant stormy sea-green eyes. Wearing a dun linen smock over a faded kirtle, she works the Patience, her late husband's boat, with a boy of about fifteen to help her. Her husband went over the side off the northern banks last spring, and she sells what the boat brings in at the Slip's dawn auction."
         ];
         if (s.fish_resolution === "lawful") {
           out.push("With three buyers struck off the block, her catch now sells for a fair price.");
@@ -212,7 +212,7 @@
       tags: ["Middle Ward"], aliases: ["Marda", "baker", "bakehouse", "oven", "pasties"],
       unlock: "mw_bakehouse_seen",
       body: [
-        "A broad-shouldered, deep-chested human woman in her early sixties with flushed round cheeks, warm brown eyes, and thick russet-grey hair pinned beneath a clean linen kerchief. Flour dust coats her bare forearms as she works a coarse linen apron and wooden dough scraper, keeping the communal oven on Conduit Square opposite the fountain: caraway loaves, rye, and hot pasties for the wagon drivers before they face the climb to Civic Heights.",
+        "A broad-shouldered, deep-chested human woman in her early sixties with round cheeks, warm brown eyes, and thick russet-grey hair pinned beneath a clean linen kerchief. She wears a coarse linen apron and uses a wooden dough scraper at the communal oven on Conduit Square opposite the fountain. She bakes caraway loaves, rye bread, and hot pasties for the wagon drivers before they face the climb to Civic Heights.",
         "She hears what the whole ward is doing, from the washerwomen at the conduit to the parish sexton and the Watch's rounds, and she passes it on to anyone who asks."
       ],
       see: ["middle_ward"]
@@ -225,7 +225,7 @@
       tags: ["Middle Ward", "Law"], aliases: ["Tomas", "Saye", "water-lines clerk", "water clerk", "conduit clerk", "surveyor"],
       unlock: "met_tomas_saye",
       body: [
-        "A lean, athletic human field surveyor and city water clerk in his early thirties with a determined square jaw, sun-freckled skin, earnest grey-green eyes, and cropped sandy-brown hair. Wearing an indigo-blue wool coat pinned with a dull brass city badge and carrying a scuffed leather map case, Tomas Saye keeps damp plans, a grease pencil tucked behind his ear, and iron shutoff keys on his person. He follows the Second Terrace pipes in person and treats a line on the public roll as a promise the city has to defend.",
+        "A lean, athletic human field surveyor and city water clerk in his early thirties with a determined square jaw, sun-freckled skin, earnest grey-green eyes, and cropped sandy-brown hair. Wearing an indigo-blue wool coat pinned with a dull brass city badge and carrying a scuffed leather map case, Tomas Saye keeps plans, a grease pencil tucked behind his ear, and iron shutoff keys on his person. He follows the Second Terrace pipes in person and treats a line on the public roll as a promise the city has to defend.",
         "He is not a Watchman and cannot settle a landlord dispute by decree. He can close a valve, call an engineering crew to shore and dig, or enter a temporary service on the maintenance roll when the evidence will stand up in daylight."
       ],
       see: ["middle_ward", "marda", "merrin"]
@@ -252,7 +252,7 @@
       unlock: "met_vael",
       body: function (s) {
         var out = [
-          "A lean, wiry human craftsman in his late fifties with close-cropped salt-and-ash hair, a clean-shaven face, and piercing amber-hazel eyes beneath an adjustable jeweler's loupe. In a heavy split-leather apron stiff with coal oil and measuring calipers in his breast pocket, he works a needle file inside a lock held up to his ear and tests the mechanism with a sharp flick of the wrist until it answers with a crisp snick. His sign reads: Locks Warranted Against Pick and Wedge.",
+          "A lean, wiry human craftsman in his late fifties with close-cropped salt-and-ash hair, a clean-shaven face, and piercing amber-hazel eyes beneath an adjustable jeweler's loupe. In a heavy split-leather apron with measuring calipers in his breast pocket, he works a needle file inside a lock held up to his ear and tests the mechanism with a sharp flick of the wrist until it answers with a crisp snick. His sign reads: Locks Warranted Against Pick and Wedge.",
           "The shop is Vael and Son, and the Son is long gone. He keeps the name up and works the trade himself, with apprentices on the benches."
         ];
         if (truthy(s.mw_vael_seen)) {
@@ -290,7 +290,7 @@
       tags: ["Middle Ward"], aliases: ["Ambrose", "herbalist", "physic", "salve", "still-room"],
       unlock: "mw_herb_seen",
       body: [
-        "A frail, stooped human herbalist in his late seventies with wrinkled parchment skin, sunken cheeks, washed-out milky-hazel eyes, and a wispy white fringe around a sun-spotted bald crown. In a faded walnut-dyed smock with fingertips permanently stained yellow from pine resin, he pours medicine into small dark bottles behind a painted mortar-and-pestle sign. Wicker racks of mountain angelica, wormwood, and willow bark dry along the close, and two copper stills hiss over charcoal.",
+        "A frail, stooped human herbalist in his late seventies with wrinkled parchment skin, sunken cheeks, washed-out milky-hazel eyes, and a wispy white fringe around a sun-spotted bald crown. In a faded walnut-dyed smock, he pours medicine into small dark bottles behind a painted mortar-and-pestle sign. Wicker racks of mountain angelica, wormwood, and willow bark dry along the close, and two copper stills hiss over charcoal.",
         "The army takes his best willow bark for its field surgeons. What he sells to soldiers is wound salve, bitters, and a warming rub of animal fat with wintergreen, thyme and camphor that they swear by for strained knees and blistered heels."
       ],
       see: ["middle_ward"]
@@ -328,7 +328,7 @@
       tags: ["Middle Ward", "Trade"], aliases: ["Simeon", "Simeon Penn", "appraiser"],
       unlock: "nine_court_simeon_met",
       body: [
-        "A stooped, gaunt human appraiser in his late fifties with weathered pale skin, deep-set squinting grey eyes behind thick brass-rimmed spectacles perched on a crooked nose, thinning sandy-grey hair swept back from a high forehead, and clipped salt-and-pepper stubble. In a frayed brown wool coat with leather elbow patches over a high-collared linen shirt, ink-stained knuckles, and a heavy ring of iron keys at his waist, he works behind a faded brass magnifying-glass sign off Lantern Lane.",
+        "A stooped, gaunt human appraiser in his late fifties with weathered pale skin, deep-set squinting grey eyes behind thick brass-rimmed spectacles perched on a crooked nose, thinning sandy-grey hair swept back from a high forehead, and clipped salt-and-pepper stubble. In a frayed brown wool coat with leather elbow patches over a high-collared linen shirt, with a heavy ring of iron keys at his waist, he works behind a faded brass magnifying-glass sign off Lantern Lane.",
         "Twenty years ago he was blackballed from his post as a customs clerk down on the Cargo Quay for refusing to cook a shipping ledger. Now he tests old-empire silver and odd heirlooms for Angel beneath a swing-arm brass loupe without asking where they came from."
       ],
       see: ["middle_ward", "angel"]
@@ -342,7 +342,7 @@
       unlock: "mw_forge_seen",
       body: function (s) {
         var out = [
-          "A formidable, broad-shouldered human armorer in her mid-fifties with a heavy jaw, fierce charcoal-grey eyes, soot-smudged skin, and a thick steel-grey braid pinned up under an oiled leather cap. Her forearms are freckled with old burns, and she wears a heavy cowhide blacksmith's apron scarred with slag. Her sign reads: Steel Bought, Sold, and Mended. She works the largest shed on Smiths' Row, and her racks hold every kind of blade, axe, spear, shield, helmet and mail shirt."
+          "A formidable, broad-shouldered human armorer in her mid-fifties with a heavy jaw, fierce charcoal-grey eyes, and a thick steel-grey braid pinned up under an oiled leather cap. Her forearms are freckled with old burns, and she wears a heavy cowhide blacksmith's apron scarred with slag. Her sign reads: Steel Bought, Sold, and Mended. She works the largest shed on Smiths' Row, and her racks hold every kind of blade, axe, spear, shield, helmet and mail shirt."
         ];
         if (truthy(s.mw_rumor_steel)) {
           out.push("Rumor from the baths: half a wagon-load of Crag steel is sitting in a shed in Alderford, and no carter will haul it down while the bailiffs work the highway.");
@@ -360,7 +360,7 @@
       unlock: "mw_baths_seen",
       body: function (s) {
         var out = [
-          "A tall, thin human woman in her late forties with a narrow high-cheekboned face flushed pink from constant steam, calm pale-grey eyes, and dark ash-brown hair coiled in a damp, neat knot at the nape. She wears a crisp bleached-grey linen apron over a dark gown, her sleeves rolled past elbows to reveal hands red and cracked from lye. She keeps the Conduit Baths from a small desk inside the door, with weapons placed on a tagged rack until bathers leave."
+          "A tall, thin human woman in her late forties with a narrow high-cheekboned face, calm pale-grey eyes, and dark ash-brown hair coiled in a neat knot at the nape. She wears a crisp bleached-grey linen apron over a dark gown, her sleeves rolled past her elbows. She keeps the Conduit Baths from a small desk inside the door, with weapons placed on a tagged rack until bathers leave."
         ];
         if (truthy(s.mw_merrin_rules_talk)) {
           out.push("Her rules are three: steel on the rack, no quarrels in the steam, and nobody stays past the night bell. In twenty years she has had one fight, and both people left by the drain door without their clothes. People say things in the steam they would not say in the street, and anyone who repeats it outside does not come back.");
@@ -434,7 +434,7 @@
       unlock: "met_mc_hanna",
       body: function (s) {
         var out = [
-          "A slight, lively half-elf woman in her early twenties who works the floor and kitchen at [[marlcross|Marlcross]]'s Wayfarer's Rest under [[tamsin_pike|Tamsin Pike]]. Copper-brown waves are tied up with a strip of red linen over faintly pointed ears, with a scatter of freckles across the bridge of her nose, quick hazel eyes, and an easy crooked grin above a flour-dusted apron and russet wool kirtle.",
+          "A slight, lively half-elf woman in her early twenties who works the floor and kitchen at [[marlcross|Marlcross]]'s Wayfarer's Rest under [[tamsin_pike|Tamsin Pike]]. Copper-brown waves are tied up with a strip of red linen over faintly pointed ears, with a scatter of freckles across the bridge of her nose, quick hazel eyes, and an easy crooked grin above an apron and russet wool kirtle.",
           "She lives with her grandmother in an outlying cottage past the southern ox pasture and walks home along the farm tracks after clearing the dusk supper bowls."
         ];
         if (s.mc_eb_ending === "ignored" || s.mc_eb_ending === "fled_yard" || s.mc_eb_ending === "fled_track") {
@@ -498,7 +498,7 @@
       unlock: "bw_reedhouse_seen",
       body: function (s) {
         var out = [
-          "The practical, compact human innkeeper of the Reedhouse in her mid-forties, with watchful dark brown eyes, a wind-reddened nose, and salt-cracked hands from curing fish and working brine. Wearing a coarse brown wool dress under a bleached-linen apron with a checkered dish towel at her belt and an undyed kerchief over dark raven hair, she keeps the counter, rooms and high-ground stable yard, making no ceremony of prices or necessities."
+          "The practical, compact human innkeeper of the Reedhouse in her mid-forties, with watchful dark brown eyes. She knows the work of curing fish in brine. Wearing a coarse brown wool dress under a bleached-linen apron with a checkered dish towel at her belt and an undyed kerchief over dark raven hair, she keeps the counter, rooms and high-ground stable yard, making no ceremony of prices or necessities."
         ];
         if (s.bw_daughter_quest_stage === "active") {
           out.push("Her daughter Iria's intended marriage troubles her less for the man than for the quieter home she fears it will leave.");
@@ -540,7 +540,7 @@
       unlock: "bw_daughter_met",
       body: function (s) {
         var out = [
-          "Tovin Rusk is the son of a Brinewick tanner, a broad-shouldered young human man of twenty-four with tousled sandy hair, sun-freckled skin, and working hands stained by salt and hide-bark; his family's small tanyard stands just past the salt store, across the bank.",
+          "Tovin Rusk is the son of a Brinewick tanner, a broad-shouldered young human man of twenty-four with tousled sandy hair and sun-freckled skin. His family's small tanyard stands just past the salt store, across the bank.",
           "His proposed marriage to Iria Cale faced hesitation from Nessa, who worried about losing her daughter from the Reedhouse."
         ];
         if (truthy(s.bw_daughter_completed)) {
@@ -567,7 +567,7 @@
       unlock: "met_alyndra",
       body: function (s) {
         var out = [
-          "An elven traveler and scout with a slender, duelist's build, pale porcelain skin, delicate pointed ears, and pale golden hair intricately braided with leather cord. She wears fitted travel-stained leathers beneath a moss-green tunic, peeling an apple with a bone-handled knife and disarming strangers with an innocent, radiant smile while acute hazel eyes rapidly catalog their weapons and armor.",
+          "An elven traveler and scout with a slender, duelist's build, pale porcelain skin, delicate pointed ears, and pale golden hair intricately braided with leather cord. She wears fitted leathers beneath a moss-green tunic and carries a bone-handled knife. She greets strangers with an innocent, radiant smile while her acute hazel eyes catalog their weapons and armor.",
           "She speaks of growing up in a Western Vale tavern before riding out with a horse and hunting knife. When she sits with travelers"
         ];
         if (truthy(s.aly_knife_work)) {
@@ -717,7 +717,7 @@
       tags: ["Quayside", "Trade"], aliases: ["Farrow", "Odo", "weighmaster"],
       unlock: "wh_seen",
       body: [
-        "A stout, heavy-set human man in his mid-fifties with a bald crown fringed with grizzled hair, a round ruddy face, and spectacles perched on a wide nose. He wears an iron-grey wool coat beneath a thick cowhide apron, chalk dust coating his forearms, with a heavy brass plumb-bob hanging on a braided cord at his belt. He keeps the great scale from a low platform beside it, insisting nothing leaves his floor unweighed and nothing on it is weighed twice."
+        "A stout, heavy-set human man in his mid-fifties with a bald crown fringed with grizzled hair, a round ruddy face, and spectacles perched on a wide nose. He wears an iron-grey wool coat beneath a thick cowhide apron, with a heavy brass plumb-bob hanging on a braided cord at his belt. He keeps the great scale from a low platform beside it, insisting nothing leaves his floor unweighed and nothing on it is weighed twice."
       ],
       see: ["weigh_house", "voss"]
     },
@@ -898,7 +898,7 @@
       },
       body: function (s) {
         var out = [
-          "A massive, bull-necked human man in his early fifties with weathered, grit-lined skin, shaggy iron-streaked dark hair, and a heavy jaw darkened by coarse stubble. Dressed in a greased canvas apron and cowhide work smock with cut-off sleeves, he runs the scrap pen at the boat-sheds, weighing salvaged iron by the pound and watching a seller's boots and hands before he ever looks at a face. Some weeks the chain that comes in has the harbor-master's mark rasped off it, and he pays for it the same as anything else."
+          "A massive, bull-necked human man in his early fifties with weathered skin, shaggy iron-streaked dark hair, and a heavy jaw darkened by coarse stubble. Dressed in a greased canvas apron and cowhide work smock with cut-off sleeves, he runs the scrap pen at the boat-sheds, weighing salvaged iron by the pound and watching a seller's boots and hands before he ever looks at a face. Some weeks the chain that comes in has the harbor-master's mark rasped off it, and he pays for it the same as anything else."
         ];
         if (truthy(s.hask_courier_unlocked)) {
           out.push("After enough honest sales, he put your name to a man he does business with, and now sends you out with a satchel of small parcels around the quarter — nothing heavy, nothing that would get you in trouble if you were stopped and asked to open one.");
@@ -955,7 +955,7 @@
       unlock: "black_oath_enforcer_met",
       body: function (s) {
         var out = [
-          "A hulking, broad-shouldered human enforcer in his early forties with cropped dark hair, a heavy scarred jaw, and cold dark eyes, stationed in a brazier-warmed loft twenty feet above the canal along [[dredge_end|Dredge-End]]'s upper gangways. Wearing a heavy coat patched with greased sailcloth and bruised knuckles from waterfront brawls, he rests a spiked iron mace beside his timber workbench and oversees the [[black_oath|Black Oath]]'s muscle."
+          "A hulking, broad-shouldered human enforcer in his early forties with cropped dark hair, a heavy scarred jaw, and cold dark eyes, stationed in a brazier-warmed loft twenty feet above the canal along [[dredge_end|Dredge-End]]'s upper gangways. Wearing a heavy coat patched with greased sailcloth, he rests a spiked iron mace beside his timber workbench and oversees the [[black_oath|Black Oath]]'s muscle."
         ];
         if (Number(s.black_oath_enforcer_count) > 0) {
           out.push("Sent up on [[mara_vey|Mara Vey]]'s word, you have taken heavier canal assignments from his bench: collecting overdue gaming debts, clearing rogue skimmers off berths, and riding guard on contraband barges.");
@@ -1129,7 +1129,7 @@
       unlock: "met_anselm",
       body: function (s) {
         var out = [
-          "The friar of the Alley Shrine, a tall, gaunt human man in his late fifties with a sun-freckled tonsure of wispy ash-grey hair, sunken cheeks, a crooked split lip, and sorrowful grey-blue eyes. Wearing a frayed, sacking-patched habit of undyed ecru wool tied with a knotted hemp rope, he ladles thin pea broth to the district's poorest on Hallowdays. He answers to Brother Anselm \"on the days the parish remembers it has brothers.\""
+          "The friar of the Alley Shrine, a tall, gaunt human man in his late fifties with a sun-freckled tonsure of wispy ash-grey hair, sunken cheeks and sorrowful grey-blue eyes. Wearing a frayed, sacking-patched habit of undyed ecru wool tied with a knotted hemp rope, he ladles thin pea broth to the district's poorest on Hallowdays. He answers to Brother Anselm \"on the days the parish remembers it has brothers.\""
         ];
         if (s.shroud_resolution === "returned") {
           out.push("You brought back the purse and the silver knotted in the thieves' rag, and he said it belonged to the saint now and would bury the dead man properly.");
@@ -1290,7 +1290,7 @@
       unlock: "mw_inn_seen",
       body: function (s) {
         var out = [
-          "A burly, barrel-chested human in his mid-fifties with squinting hazel eyes and coarse dark hair peppered with silver. Wearing a heavy split-cowhide drayman's apron over an oatmeal-grey tunic, with thick forearms corded from decades gripping the reins on a carter's box and breadcrumbs in his grizzled beard, he sits beside the hearth with a slate on his knee, chalking every guest's bed and reckoning himself."
+          "A burly, barrel-chested human in his mid-fifties with squinting hazel eyes and coarse dark hair peppered with silver. He has a grizzled beard and thick forearms corded from decades gripping the reins on a carter's box. Wearing a heavy split-cowhide drayman's apron over an oatmeal-grey tunic, he sits beside the hearth with a slate on his knee, chalking every guest's bed and reckoning himself."
         ];
         if (truthy(s.mw_inn_talk_house)) {
           out.push("He runs his house for the traveler who is there one night and gone the next, and sends anyone staying longer to the landlady in the Locksmiths' Close, who lets by the week.");
@@ -1415,7 +1415,7 @@
       tags: ["Civic Heights", "Law"], aliases: ["Lund", "Gerrit", "duty sergeant"],
       unlock: "pw_desk_seen",
       body: [
-        "A heavyset human duty sergeant in his mid-fifties with jowly weathered cheeks, tired watery hazel eyes, and a thick drooping dark brown walrus mustache shot with grey. In a heavy navy-blue Watch surcoat over iron chainmail, with a quill tucked behind his ear and ink-stained wristbands, he keeps the duty desk in the gatehouse passage by day. Complaints go to his left and claims to his right, and he wants to hear first if there is blood. He is the public face of the Watch: the captain sees only those she knows."
+        "A heavyset human duty sergeant in his mid-fifties with jowly weathered cheeks, tired watery hazel eyes, and a thick drooping dark brown walrus mustache shot with grey. He wears a heavy navy-blue Watch surcoat over iron chainmail and a pair of wristbands. With a quill tucked behind his ear, he keeps the duty desk in the gatehouse passage by day. Complaints go to his left and claims to his right, and he wants to hear first if there is blood. He is the public face of the Watch: the captain sees only those she knows."
       ],
       see: ["port_watch_hq"]
     },
@@ -1458,7 +1458,7 @@
       unlock: "ch_head_writ_seen",
       body: function (s) {
         var out = [
-          "A heavyset, round-faced human registrar in his early fifties with wavy chestnut hair thinning at the crown, shrewd black eyes, and wire spectacles perched on a fleshy nose. Dressed in a fine black broadcloth coat with gold piping, his hands stained with ink to the wrist, he keeps the Writs and Registers window. A small clerk in city grey sits beside him with the three-masted seal, so every writ he issues carries two seals."
+          "A heavyset, round-faced human registrar in his early fifties with wavy chestnut hair thinning at the crown, shrewd black eyes, and wire spectacles perched on a fleshy nose. Dressed in a fine black broadcloth coat with gold piping, he keeps the Writs and Registers window. A small clerk in city grey sits beside him with the three-masted seal, so every writ he issues carries two seals."
         ];
         if (truthy(s.ch_head_writ_talk)) {
           out.push("He says a name in the book is one the house will answer for, and that drawing steel in the Quarter without good cause gets it struck from the book inside the hour, with the lockup and the shift bell after that.");
@@ -1627,7 +1627,7 @@
       unlock: "met_deacon_vey",
       body: function (s) {
         var out = [
-          "A lean, ascetic human priest in his early sixties with tonsured silver-white hair, hollow cheeks, and serene pale-grey eyes. Draped in a dark gold silk stole embroidered with the radiant Sun-Father emblem and neatly mended at the edge, with altar oil and ink in the creases of his fingers, he keeps the oath desk near the front pews and gives the cathedral's healing rite, the rite closing what is open."
+          "A lean, ascetic human priest in his early sixties with tonsured silver-white hair, hollow cheeks, and serene pale-grey eyes. Draped in a dark gold silk stole embroidered with the radiant Sun-Father emblem and neatly mended at the edge, he keeps the oath desk near the front pews and gives the cathedral's healing rite, the rite closing what is open."
         ];
         if (truthy(s.slasher_kenny_seen)) {
           out.push("He is tending a dying man in the Althea chapel and says the rite cannot reach what is cracked inside a skull. When the militia sent a clerk for the man's name, he gave the name and kept back the man's fevered shouting.");
@@ -1789,7 +1789,7 @@
       tags: ["Patrician Quarter", "Magic"], aliases: ["bookseller", "arcanist", "scrollwork"],
       unlock: "pq_ink_lamp_seen",
       body: [
-        "A lean, scholarly human man in his early forties with fair skin, a high brow, and watchful dark brown eyes behind polished round brass-rimmed spectacles. He has close-cropped jet-black hair silvering lightly at the temples, a narrow pale scar across one thumb, and permanent ink staining the sides of his fingers. He wears a charcoal-and-plum scholar's robe with fitted silver-buckled cuffs. He works beneath a brass lens at the back table of the Ink & Lamp, restoring old writing and examining scrolls before he will sell them.",
+        "A lean, scholarly human man in his early forties with fair skin, a high brow, and watchful dark brown eyes behind polished round brass-rimmed spectacles. He has close-cropped jet-black hair silvering lightly at the temples and a narrow pale scar across one thumb. He wears a charcoal-and-plum scholar's robe with fitted silver-buckled cuffs. He works beneath a brass lens at the back table of the Ink & Lamp, restoring old writing and examining scrolls before he will sell them.",
         "His manner is careful rather than grand. He keeps rare stock behind the counter, asks what a customer needs before putting it in their hands, and insists that a spell on paper has to be tested before it can be trusted."
       ],
       see: ["ink_and_lamp", "upper_wharves"]
