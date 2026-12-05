@@ -4535,7 +4535,7 @@ window.TRADE_DATA = {
    "retail": 18,
    "weight": 3,
    "minutes": 5,
-   "hint": "Flask of pressed olive oil for cooking or a trader's wagon",
+   "hint": "Clay jar of pressed olive oil for cooking or a trader's wagon",
    "slot": "",
    "stack": true,
    "sell": {

@@ -187,10 +187,10 @@
   // Economy-driven urgent trade-goods requisitions (radiant/hall_supply.txt): reads live MARKET_DEFS & Market stock for towns/cities.
   var SUPPLY_CHANCE = { town: 45, city: 45, village: 0, fort: 0 };
   var SUPPLY_LABELS = {
-    salt: "sacks of salt", iron_bar: "iron bars", iron_ore: "iron ore", oil: "flasks of olive oil",
+    salt: "sacks of salt", iron_bar: "iron bars", iron_ore: "iron ore", oil: "jars of olive oil",
     flax: "bundles of flax", linen: "bolts of linen", hemp: "bundles of hemp", beeswax: "cakes of beeswax",
     beef: "cuts of salt beef", venison: "cuts of venison", boar_meat: "cuts of boar meat", fish: "salted fish",
-    wine: "bottles of wine", furs: "furs", leather: "dressed leather", wool: "fleeces of wool",
+    wine: "casks of wine", furs: "furs", leather: "dressed leather", wool: "fleeces of wool",
     wool_cloth: "bolts of wool cloth", raw_hide: "raw hides", longshade_timber: "Longshade timber",
     charcoal: "sacks of charcoal", limestone: "blocks of limestone", honey: "jars of honey",
     grain: "sacks of grain", animal_fat: "jars of tallow", cheese: "wheels of cheese", butter: "crocks of butter",
@@ -278,8 +278,22 @@
     var at = (hash100(seed, 37) / 10000) * sum, k = 0;
     while (k < pool.length - 1 && at >= pool[k].weight) { at -= pool[k].weight; k++; }
     var pick = pool[k], g = pick.g, base = Math.max(1, Number(g.base) || 1), mult = Number(g.mult) || 1;
-    var lo = base >= 14 ? 6 : (base >= 8 ? 10 : 15);
-    var hi = base >= 14 ? 10 : (base >= 8 ? 15 : 25);
+    var td = root.TRADE_DATA && root.TRADE_DATA.items && root.TRADE_DATA.items[pick.id];
+    var wt = (td && Number(td.weight) > 0) ? Number(td.weight) : 2;
+    var isCity = orgNode.kind === "city";
+    var minLb = isCity ? 240 : 120;
+    var maxLb = isCity ? 420 : 240;
+    var maxCount = isCity ? 150 : 120;
+    var bestSrc = 0;
+    Object.keys(D).forEach(function (mk) {
+      if (mk === mId) return;
+      var mg = D[mk] && D[mk].commodities && D[mk].goods && D[mk].goods[pick.id];
+      if (mg) bestSrc = Math.max(bestSrc, Number(mg.target || mg.stock0 || 0));
+    });
+    var stockCap = bestSrc > 0 ? Math.max(4, Math.floor(bestSrc * 0.65)) : maxCount;
+    var cap = Math.min(maxCount, stockCap);
+    var lo = Math.max(2, Math.min(Math.max(2, Math.floor(cap * 0.7)), Math.round(minLb / wt)));
+    var hi = Math.max(lo, Math.min(cap, Math.round(maxLb / wt)));
     var qty = lo + (hash100(seed, 59) % (hi - lo + 1));
     if (pick.reason === "shortage") {
       var curStock = st && st.stock && st.stock[pick.id] !== undefined ? Number(st.stock[pick.id]) : Number(g.stock0 || g.target || 0);
@@ -287,7 +301,7 @@
       if (deficit > 0) qty = Math.max(lo, Math.min(hi, deficit));
     }
     var unitVal = Math.round(base * Math.max(1, mult));
-    var rush = Math.max(15, Math.min(30, Math.round(qty * base * 0.14) + 12));
+    var rush = Math.max(20, Math.round(qty * unitVal * 0.14) + 12);
     var fee = qty * unitVal + rush;
     var itemName = supplyLabel(pick.id);
     var reasonText = pick.reason === "shortage"

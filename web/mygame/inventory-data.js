@@ -389,7 +389,7 @@
       id: "oil", category: "provisions", owned: "has_oil",
       weight: 3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_oil) || 0); return "Olive Oil" + (n > 1 ? " ×" + n : ""); },
-      description: "Squat clay flask of pressed olive oil."
+      description: "Two-handled clay jar of pressed olive oil."
     },
     {
       id: "flax", category: "provisions", owned: "has_flax",
