@@ -644,20 +644,17 @@
 *params irt_inn_id
 *gosub training_preview
 *temp irt_is_home (irt_inn_id = "lantern_lane")
-*if (irt_is_home)
-  [b]◈ HOME TRAINING[/b]
-*else
-  [b]◈ ROOM TRAINING[/b]
-*line_break
-*if (training_sessions >= level_up_sessions_needed)
+*temp irt_call_id ("inn_room_training_" & irt_inn_id)
+*temp irt_replay (time_advance_locked and ((locked_time_advance_page_id = page_id) and (locked_time_advance_id = irt_call_id)))
+*if ((not(irt_replay)) and (training_sessions >= level_up_sessions_needed))
   You work through your training until you are bored of it. There is nothing left to learn today.
   *return
-*if (not(training_can_train))
+*if ((not(irt_replay)) and (not(training_can_train)))
   You have put in a full day's training already. Another bout now would only wear you down, and tired hands learn nothing.
   *return
 *set hours_to_pass training_hours
 *set minutes_to_pass 0
-*set time_advance_call_id ("inn_room_training_" & irt_inn_id)
+*set time_advance_call_id irt_call_id
 *gosub_scene calendar advance_time
 *if (hp_current <= 0)
   *set death_cause "starvation"
