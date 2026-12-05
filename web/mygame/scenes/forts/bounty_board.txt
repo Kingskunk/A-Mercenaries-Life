@@ -138,7 +138,7 @@ ${bn_lead} Last seen near ${bn_seen}. Reward ${bn_pay}, paid at ${bn_at}.
       *set bty_hand_n 3
       *goto bb_hand
   # Step back from the board.
-    *goto bb_leave
+    *goto bb_back
 
 *comment ── taking one: bty_pick (1 to 5) names the posting. It is copied into the first free slot under a lock; the page prints from the posting, which the lock does not change. ──
 *label bb_sign
@@ -240,22 +240,16 @@ The notice for ${bty_hand_who} fades from the disc.
   *goto_scene death death_screen
 *return
 
-*comment ── stepping away from the board: a line, then the fort's own menu on the same page ──
-*label bb_leave
-You turn away from the board.
-
-*goto bb_back
-
-*comment ── where each board returns to: the one table of places with a board, by bty_origin. A new fort or barracks is one line here. ──
+*comment ── Return through the fort's entry for prose and choices that survive a page replay. ──
 *label bb_back
 *if (bty_origin = "fg")
-  *goto_scene forts/fellgate fg_menu
+  *goto_scene forts/fellgate fg_return
 *if (bty_origin = "fw")
-  *goto_scene forts/dennholt/dennholt_gate dnh_gate_menu
+  *goto_scene forts/dennholt/dennholt_gate dnh_gate_front
 *if (bty_origin = "sw")
-  *goto_scene forts/stonewatch sw_menu
+  *goto_scene forts/stonewatch sw_return
 *if (bty_origin = "fn")
-  *goto_scene forts/carrowmark cm_menu
+  *goto_scene forts/carrowmark cm_return
 *if (bty_origin = "bs")
-  *goto_scene forts/black_sinks bk_menu
-*goto_scene forts/fellgate fg_menu
+  *goto_scene forts/black_sinks bk_return
+*goto_scene forts/fellgate fg_return
