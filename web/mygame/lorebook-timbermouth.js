@@ -114,7 +114,7 @@
           ];
         } else {
           out = [
-            "Oswin Hale says Ressa is his sister and keeps the Split Pine in Timbermouth. He says she lost her family ring on their last freight run together."
+            "Oswin Hale knew the ring as Ressa's at once. He says she lost it on the last freight run they made together, before she took the Split Pine in Timbermouth."
           ];
         }
         if (truthy(s.tm_inn_talk_brother)) {
