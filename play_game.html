@@ -11761,27 +11761,22 @@ Scene.prototype.ending = function ending() {
     this.paragraph();
     var groups = [""];
     options = [];
+    // This game's ending menu (2026-12-05, the designer's call): start again, or open the Save / Load panel (web/mygame/index.html ampSaveLoad,
+    // with its local slots, server saves and recovery saves). The stock ChoiceScript store links (more games, share, email sign-up) and the
+    // Facebook follow box are gone: this game is not sold through Choice of Games.
     options.push({name:"Play again.", group:"choice", restart:true});
-    if (!window.isOmnibusApp) options.push({name:"Play more games like this.", group:"choice", moreGames:true});
-    options.push({name:"Share this game with friends.", group:"choice", share:true});
-    options.push({name:"Email me when new games are available.", group:"choice", subscribe:true});
+    if (window.ampSaveLoad) options.push({name:"Load a save.", group:"choice", loadSave:true});
 
     var self = this;
     function endingMenu() {
-      printFollowButtons();
       self.renderOptions([""], options, function(option) {
         if (option.restart) {
           return restartGame();
-        } else if (option.moreGames) {
-          self.more_games("now");
-          if (typeof curl != "undefined") curl();
-        } else if (option.share) {
-          clearScreen(function() {
-            self.share_this_game("now");
-            endingMenu();
-          });
-        } else if (option.subscribe) {
-          subscribeLink();
+        } else if (option.loadSave) {
+          // the panel opens over this page and loads a save itself; closed without loading, it leaves this menu as it was,
+          // so unlock the form (ui.js printOptions) for another click
+          window.ampSaveLoad.open();
+          choiceSubmitInFlight = false;
         }
       });
     }
