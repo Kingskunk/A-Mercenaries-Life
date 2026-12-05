@@ -1,0 +1,214 @@
+*comment ====================================================================================
+*comment THE ASHSTONE BARROW: an old tomb built into a rocky hill between Longshade Edge and the Brackwater Marshes (overworld tile ab), 2026-12-05.
+*comment Three brigands camp at the top of the stair (ab_brigands "here"). They are fodder: a reading check tells the player what they are, a talk, a lie or a
+*comment threat can get past them, a failed one or an attack starts a lethal fight, and leaving is always safe. Killing them pays coin and a light crossbow.
+*comment The doorway leads nowhere yet. Backdrop: the ashstone_barrow pictures (scenery.js SCENE_PLACES); sound: open_road through ambience.js.
+*comment ====================================================================================
+
+*comment The overworld's Ashstone Barrow tile (ab) enters here. The climb up the stair costs ten minutes once per arrival.
+*label ab_arrive
+*set minutes_to_pass 10
+*set time_advance_call_id "ab_arrive_1"
+*gosub ab_walk_time
+*set current_district "ashstone_barrow"
+*set ab_seen true
+*gosub_scene calendar update_hub_condition
+[b]◈ ASHSTONE BARROW[/b]
+*line_break
+*if (ab_brigands = "here")
+  *goto ab_camp
+*gosub ab_place
+*goto ab_menu
+
+*label ab_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*comment ------------------------------------------------------------------------------------
+*comment THE CAMP: three brigands at the top of the stair. ab_read (this visit only) is the reading check: it opens the lie about a patrol, and a failed talk
+*comment then ends in a fight you see coming. Without it, a failed talk lets them strike first.
+*comment ------------------------------------------------------------------------------------
+*label ab_camp
+*temp ab_read false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Firelight flickers at the top of the stair. Someone has made camp in the lee of the great wall, close by the dark doorway, and three figures stand up from the fire as your boots scrape the stone.
+*else
+  Smoke rises from the top of the stair. Someone has made camp in the lee of the great wall, close by the dark doorway, and three figures stand up from the fire as you climb.
+
+It is not a camp for one night. A ring of stones holds the fire, a cookpot hangs over it, and three bedrolls lie along the foot of the wall beside a heap of sacks under an oiled cloth. A broad man in a stained gambeson rests a hand on the short sword at his hip. A lean woman lifts a crossbow off her knees and holds it low across her body. The third is hardly more than a boy, with a long knife in his belt and his eyes on your pack.
+
+"Long way off the road," the broad man says. "Lost?"
+
+*gosub_scene dice_engine roll_skill_check 12 "insight" "" "perception" "" "" ""
+*if (check_success)
+  *set ab_read true
+  None of this is travellers' kit. The sacks under the cloth carry a merchant's mark, half cut away with a knife. The woman's crossbow is already spanned, and as you watch, the broad man takes one easy step to his right so the boy has room to come round your left side.
+
+  These are brigands, and they are working out what you are worth.
+*else
+  They look like rough folk sheltering in the ruin, the kind who work the edges of the forest, cutting wood or setting snares. Still, none of them sits back down.
+
+*choice
+  # "Only came to see the old tomb. I'll be no trouble to you."@{show_stat_hints  [Persuasion DC 13]|}
+    *goto ab_persuade
+  *if (ab_read)
+    # "Scales riders are on the forest road behind me. You've got a mile, maybe."@{show_stat_hints  [Deception DC 13]|}
+      *goto ab_deceive
+  # "This hill's mine today. Pack up and get off it."@{show_stat_hints  [Intimidation DC 14]|}
+    *goto ab_intimidate
+  # Draw your ${weapon} and go for the broad man. [Lethal Combat]
+    You close the distance before he can clear his sword. The woman swears and brings the crossbow up, and the boy pulls his knife.
+    *set combat_enemy_advantage false
+    *page_break Fight…
+    *goto ab_fight
+  # Back away down the stair.
+    You keep your hands where they can see them and go back down the steps. Nobody follows, though you feel three pairs of eyes on your back until the bracken closes behind you.
+    *page_break Back to the map…
+    *set ow_pos "ab"
+    *goto_scene overworld/overworld ow_here
+
+*label ab_persuade
+"I'm here for the stones, not for you," you tell them. "Old places like this pull at me. I'll have a look at the doorway and be off before your pot boils."
+*gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
+*if (check_success)
+  The broad man studies you a moment longer, then shrugs and sits back down by the fire. "Look all you like. There's nothing in there but roots and dark."
+
+  The woman lays the crossbow across her knees again. The boy goes on watching you, but he keeps his hands off the knife.
+  *page_break Climb past the fire…
+  *gosub ab_place
+  *goto ab_menu
+*goto ab_talk_failed
+
+*label ab_deceive
+You glance back down the stair, and lower your voice. "You'll want to be gone. There's a Scales patrol on the forest road, six riders. They asked me if I'd seen anyone camped up here."
+*gosub_scene dice_engine roll_skill_check 13 "deception" "" "" "" "" ""
+*if (check_success)
+  The three of them look at each other. The woman is first to move. She slings the crossbow and starts stuffing the sacks into a pack. "Told you this hill was too close to the road," she hisses at the broad man.
+
+  In a few minutes they are gone down the far side of the hill toward the marsh, with the fire kicked out behind them and one bedroll left lying where it fell.
+  *set ab_brigands "gone"
+  *page_break Climb past the dead fire…
+  *gosub ab_place
+  *goto ab_menu
+*goto ab_talk_failed
+
+*label ab_intimidate
+You plant your feet on the top step and look the broad man in the eye. "This hill's mine today. Pack up, and get off it, while I'm still asking."
+*gosub_scene dice_engine roll_skill_check 14 "intimidation" "" "" "" "" ""
+*if (check_success)
+  Something in your face settles it. The broad man holds your stare for a breath, then spits into the fire. "Not worth it," he mutters. "Get the sacks."
+
+  They pack in sullen silence and go down the far side of the hill toward the marsh. The boy looks back once, then hurries after the others.
+  *set ab_brigands "gone"
+  *page_break Climb past the dead fire…
+  *gosub ab_place
+  *goto ab_menu
+*if (ab_read)
+  The broad man only grins. "Big talk for one," he says, and draws his sword. You were ready for it, and your hand is already on your ${weapon}.
+*else
+  The broad man only grins. "Big talk for one," he says, and draws his sword.
+*set combat_enemy_advantage false
+*page_break Fight…
+*goto ab_fight
+
+*label ab_talk_failed
+*if (ab_read)
+  The broad man's smile doesn't reach his eyes. "Sure," he says, and nods to the boy. You saw that coming. When the boy's knife comes out, your ${weapon} is already in your hand.
+  *set combat_enemy_advantage false
+*else
+  "Sure," the broad man says, and smiles, and nods to the boy. You never see the knife until it is out, and the crossbow string snaps behind it.
+  *set combat_enemy_advantage true
+*page_break Fight…
+*goto ab_fight
+
+*comment ------------------------------------------------------------------------------------
+*comment THE FIGHT: three weak brigands, lethal, out in the open on the stair. A win leaves the hill empty; running leaves them where they were.
+*comment ------------------------------------------------------------------------------------
+*label ab_fight
+*set scenery_combat_place "ashstone_barrow"
+*set combat_player_can_die true
+*set combat_is_nonlethal false
+*set combat_open_sky true
+*set combat_lib_1 "swordsman"
+*set combat_enemy_name_override "Broad Brigand"
+*set combat_enemy_epithet_override "the broad brigand"
+*set combat_enemy_hp_override 11
+*set combat_enemy_ac_override 12
+*set combat_enemy_atk_override 3
+*set combat_enemy_range 1
+*set combat_lib_2 "archer"
+*set combat_enemy2_name_override "Crossbow Woman"
+*set combat_enemy2_epithet_override "the crossbow woman"
+*set combat_enemy2_hp_override 8
+*set combat_enemy2_ac_override 12
+*set combat_enemy2_atk_override 3
+*set combat_enemy2_range 3
+*set combat_lib_3 "knifeman"
+*set combat_enemy3_name_override "Brigand Boy"
+*set combat_enemy3_epithet_override "the brigand boy"
+*set combat_enemy3_hp_override 7
+*set combat_enemy3_ac_override 11
+*set combat_enemy3_atk_override 3
+*set combat_enemy3_range 1
+*gosub_scene combat fight_library
+*set scenery_combat_place ""
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *goto_scene death death_screen
+*if (combat_outcome = "victory")
+  *goto ab_victory
+You break off and run, half falling down the stair with a crossbow bolt cracking off the stone beside your head. Nobody follows you past the bracken.
+*page_break Back to the map…
+*set ow_pos "ab"
+*goto_scene overworld/overworld ow_here
+
+*label ab_victory
+*set ab_brigands "dead"
+*if (not(ab_loot_taken))
+  *set ab_loot_taken true
+  *set currency_add_amount 34
+  *gosub_scene economy currency_add
+  *gosub_scene equipment grant_gear "light_crossbow" 1
+*set minutes_to_pass 15
+*set time_advance_call_id "ab_victory_1"
+*gosub ab_walk_time
+The three of them lie still on the stair. You go through their things by the fire. Between them they carry 3 silver marks and 4 copper bits, and the woman's crossbow is in better shape than anything else they owned. You take that too.
+
+The sacks under the oiled cloth hold salt and lamp oil, nothing worth the weight of carrying.
+*page_break Look around the barrow…
+*gosub ab_place
+*goto ab_menu
+
+*comment ------------------------------------------------------------------------------------
+*comment THE BARROW ITSELF, once nobody stands in the way.
+*comment ------------------------------------------------------------------------------------
+*label ab_place
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Under the moon the ruined arches stand out pale on either side of the stair, and the great wall rises black above you. The doorway between its two square pillars is darker than the night, and the wind moans through the broken stones.
+*else
+  Ruined arches stand on either side of the stair, some whole, some broken off halfway, their fallen blocks half sunk in the bracken. Above you the great wall is built into the rock of the hill, every stone of it streaked black with old scorch marks. Roots hang down over the lintel of the doorway between its two square pillars.
+
+*if (ab_brigands = "here")
+  The brigands' fire smoulders by the foot of the wall. They watch you, and let you be.
+*elseif (ab_brigands = "dead")
+  The brigands' fire is cold ash now, and their bedrolls lie where they left them.
+*else
+  A cold, kicked-out fire and a forgotten bedroll are all that is left of the brigands' camp.
+
+A few paces inside the doorway, the passage ends at a door of solid stone. There is no handle and no keyhole, only a round hollow cut into its centre, about the size of your palm.
+*return
+
+*label ab_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page.
+*set wait_ok_page page_id
+*choice
+  # Go back down the stair.
+    *set ow_pos "ab"
+    *goto_scene overworld/overworld ow_here

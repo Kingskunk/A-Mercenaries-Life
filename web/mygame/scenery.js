@@ -135,6 +135,7 @@
     "forts/dennholt/dennholt_market": "dennholt_market", // the trestles on the white-dusted bend
     "forts/dennholt/pick_and_bridle": "generic_village_inn",
     "forts/dennholt/dennholt_gate": "dennholt_gate", // the gatehouse apron at the top of the ramp
+    "ruins/ashstone_barrow": "ashstone_barrow",   // the barrow's stair and doorway, the same picture as its map tile
     "forts/stonewatch": "stonewatch",      // Stonewatch's yard wears the tile picture until a yard picture exists
     "forts/carrowmark": "carrowmark_bailey", // the outer bailey, looking to the far gate
     "forts/black_sinks": "black_sinks_gilded_scales_toll_fort", // the toll yard wears the tile picture until a yard picture exists
