@@ -8,6 +8,12 @@ const fs = require("fs"), os = require("os"), path = require("path");
 const ROOT = path.resolve(__dirname, "..").split(path.sep).join("/");
 const CHROME = process.env.CHROME || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Ports come from the operating system (2026-12-05): a random port can still clash with a leftover Chrome, and the other probes
+// load scripted_play.js, which fixes Math.random, so they all ask the system for a free port the same way (tools/probe_overworld_map.js).
+const freePort = () => new Promise((resolve, reject) => {
+  const s = require("net").createServer(); s.unref(); s.on("error", reject);
+  s.listen(0, "127.0.0.1", () => { const port = s.address().port; s.close(() => resolve(port)); });
+});
 
 const BASE_STATS = {
   name: "Corin", campaign_day: 5, clock_hour: 18, clock_minute: 0, day_of_week: "Ironday",
@@ -18,7 +24,7 @@ const BASE_STATS = {
 };
 
 async function main() {
-  const PORT = 9800 + Math.floor(Math.random() * 150);
+  const PORT = await freePort();
   const profileDirName = "cs-scenery-" + Date.now();
   const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--remote-debugging-port=" + PORT, "--no-first-run", "--window-size=1500,1000",
     "--user-data-dir=" + path.join(os.tmpdir(), profileDirName), "file:///" + ROOT + "/play_game.html"], { stdio: "ignore" });

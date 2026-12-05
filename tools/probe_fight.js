@@ -29,6 +29,12 @@ const fs = require("fs"), os = require("os"), path = require("path");
 const ROOT = path.resolve(__dirname, "..").split(path.sep).join("/");
 const CHROME = process.env.CHROME || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Ports come from the operating system (2026-12-05): scripted_play.js replaces Math.random with a fixed value when it loads, so "9800 + random" was always the same
+// port, and a run that clashed with a leftover Chrome or server on it failed every time (tools/probe_overworld_map.js had the same bug).
+const freePort = () => new Promise((resolve, reject) => {
+  const s = require("net").createServer(); s.unref(); s.on("error", reject);
+  s.listen(0, "127.0.0.1", () => { const port = s.address().port; s.close(() => resolve(port)); });
+});
 const sp = require("./scripted_play.js");
 
 const args = process.argv.slice(2);
@@ -62,12 +68,15 @@ async function main() {
   const tag = "cs-probefight-" + Date.now();
   let server = null, page = "file:///" + ROOT + "/play_game.html";
   if (!built) {
-    const DEV_PORT = 8300 + Math.floor(Math.random() * 200);
+    const DEV_PORT = await freePort();
     server = spawn(process.execPath, [path.join(ROOT, "tools", "serve_app.js"), ROOT, String(DEV_PORT)], { stdio: "ignore" });
     page = "http://127.0.0.1:" + DEV_PORT + "/web/mygame/index.html";
-    await sleep(900);
+    // wait until the server answers, not a fixed time
+    let ok = false;
+    for (let i = 0; i < 40 && !ok; i++) { await sleep(150); try { ok = (await fetch(page)).ok; } catch (e) {} }
+    if (!ok) { try { process.kill(server.pid); } catch (e) {} throw new Error("the dev server on " + DEV_PORT + " did not answer"); }
   }
-  const PORT = 9800 + Math.floor(Math.random() * 150);
+  const PORT = await freePort();
   const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--remote-debugging-port=" + PORT, "--no-first-run",
     "--window-size=1600,1000", "--mute-audio", "--user-data-dir=" + path.join(os.tmpdir(), tag), page], { stdio: "ignore" });
   let ws = null, problems = 0;

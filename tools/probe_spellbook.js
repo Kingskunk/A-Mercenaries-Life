@@ -15,6 +15,12 @@ const fs = require("fs"), os = require("os"), path = require("path");
 const ROOT = path.resolve(__dirname, "..").split(path.sep).join("/");
 const CHROME = process.env.CHROME || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Ports come from the operating system (2026-12-05): scripted_play.js replaces Math.random with a fixed value when it loads, so "9800 + random" was always the same
+// port, and a run that clashed with a leftover Chrome or server on it failed every time (tools/probe_overworld_map.js had the same bug).
+const freePort = () => new Promise((resolve, reject) => {
+  const s = require("net").createServer(); s.unref(); s.on("error", reject);
+  s.listen(0, "127.0.0.1", () => { const port = s.address().port; s.close(() => resolve(port)); });
+});
 const play = require("./scripted_play.js").play;
 
 // Each scenario is a scripted_play run that ends with the character built, plus the spells the panel MUST show by name.
@@ -185,7 +191,7 @@ async function run(name) {
   console.log("  holds (" + wantNames.length + "): " + wantNames.join(", "));
 
   // 2. Put those stats in the real game and read the panel.
-  const PORT = 9800 + Math.floor(Math.random() * 150);
+  const PORT = await freePort();
   const profileDirName = "cs-spellbook-" + Date.now();
   const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--remote-debugging-port=" + PORT, "--no-first-run", "--window-size=1500,1000",
     "--user-data-dir=" + path.join(os.tmpdir(), profileDirName), "file:///" + ROOT + "/play_game.html"], { stdio: "ignore" });

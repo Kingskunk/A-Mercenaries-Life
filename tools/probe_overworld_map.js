@@ -28,7 +28,13 @@ const extraStats = statsArg ? JSON.parse(statsArg.slice(8)) : {};
 // to see proposed tiles in the real panel. Nothing is written to overworld-data.js.
 const injectArg = process.argv.find((a) => a.indexOf("--inject=") === 0);
 const inject = injectArg ? JSON.parse(fs.readFileSync(injectArg.slice(9), "utf8")) : null;
-const DEV_PORT = 8300 + Math.floor(Math.random() * 200);
+// Ports come from the operating system (2026-12-05): scripted_play.js replaces Math.random with a fixed value when it loads, so "8300 + random" was always 8300 and
+// "9800 + random" always 9800, and a run that clashed with a leftover server or Chrome on those ports failed the same way every time ("the map panel did not open").
+const net = require("net");
+const freePort = () => new Promise((resolve, reject) => {
+  const s = net.createServer(); s.unref(); s.on("error", reject);
+  s.listen(0, "127.0.0.1", () => { const port = s.address().port; s.close(() => resolve(port)); });
+});
 const OUT = outArg ? outArg.slice(6) : path.join(os.tmpdir(), "ow-map");
 
 async function main() {
@@ -49,12 +55,16 @@ async function main() {
 
   var server = null, page = "file:///" + ROOT + "/play_game.html";
   if (dev) {
+    const DEV_PORT = await freePort();
     server = spawn(process.execPath, [path.join(ROOT, "tools", "serve_app.js"), ROOT, String(DEV_PORT)], { stdio: "ignore" });
     page = "http://127.0.0.1:" + DEV_PORT + "/web/mygame/index.html";
-    await sleep(900);
+    // wait until the server answers, not a fixed time
+    let ok = false;
+    for (let i = 0; i < 40 && !ok; i++) { await sleep(150); try { ok = (await fetch(page)).ok; } catch (e) {} }
+    if (!ok) { try { process.kill(server.pid); } catch (e) {} throw new Error("the dev server on " + DEV_PORT + " did not answer"); }
     console.log("  dev: serving the folder on " + DEV_PORT + " (no compile.js in this loop)");
   }
-  const PORT = 9800 + Math.floor(Math.random() * 150);
+  const PORT = await freePort();
   const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--remote-debugging-port=" + PORT,
     "--no-first-run", "--window-size=1500,1100", "--user-data-dir=" + path.join(os.tmpdir(), "cs-owmap-" + Date.now()),
     page], { stdio: "ignore" });
@@ -90,10 +100,10 @@ async function main() {
         var scene = new Scene("overworld/overworld", s, nav, {});
         scene.targetLabel = { label: "ow_here", origin: "url", originLine: 0 }; scene.execute(); });
       return true; })()`);
-    await sleep(3000);
-
-    const up = await ev("!!document.querySelector('#overworldMap .ow-svg')");
-    if (!up) { console.log("FAIL the map panel did not open"); process.exit(1); }
+    let up = false;
+    for (let i = 0; i < 40 && !up; i++) { await sleep(250); up = await ev("!!document.querySelector('#overworldMap .ow-svg')"); }
+    // thrown, not process.exit: an exit here skipped the finally below and left this run's Chrome and server running
+    if (!up) throw new Error("the map panel did not open");
     console.log("tile " + tile + ": " + await ev("(document.querySelector('#overworldMap .ow-card-head')||{}).textContent || ''"));
 
     const shot = async (name) => {
