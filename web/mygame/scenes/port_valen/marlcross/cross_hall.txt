@@ -50,15 +50,15 @@ The hall is one long room of dark beams and whitewashed walls, with a cold heart
     *if (marlcross_milling_fair_boro_legacy = "exposed")
       Boro, Tov, and Keda Broadbelt appear separately on the visitors' list. No padded coat is mentioned anywhere on the programme.
     *elseif (marlcross_milling_fair_boro_legacy = "bargained")
-      Boro Broadbelt's name is listed without the old twenty-four-pie boast. The mark beside it is ordinary chalk, but it catches your eye all the same.
+      Boro Broadbelt's name is listed without the old twenty-four-pie boast. The mark next to it is ordinary chalk, but it catches your eye all the same.
     *elseif (marlcross_milling_fair_boro_legacy = "kept")
-      Boro Broadbelt's old record has been copied beside the new entries. The number is familiar now for more than one reason.
+      Boro Broadbelt's old record has been copied out above the new entries. The number is familiar now for more than one reason.
   *elseif (marlcross_milling_fair_phase = "contest")
     The hall is quieter than the Green, but Sella keeps the rules sheet, prize list, and a spare ledger open at the table in case any dispute follows the contest.
   *elseif (marlcross_milling_fair_phase = "afternoon")
     A result sheet lies beside Sella's papers, its winner's line still blank until the judges bring their decision in from the Green.
   *else
-    Sella is gathering the fair papers into one stack, with the prize ledger and a few forgotten ribbons beside her elbow.
+    Sella is gathering the fair papers into one stack, with the prize ledger and a few forgotten ribbons at her elbow.
 
 *comment Menu label (2026-11-29): answers, look-arounds and finished talks come back here, under the description, so the menu follows them on the same page.
 *label mc_cross_hall_menu
@@ -69,21 +69,23 @@ The hall is one long room of dark beams and whitewashed walls, with a cold heart
     You step to the rail and read the short scraps held beneath its slats. Most concern work, animals or carts; one has been crossed out with a charcoal line and another asks for witnesses to a boundary stone before the next council sitting.
     *gosub_scene port_valen/marlcross/milling_fair festival_state
     *if (marlcross_milling_fair_notice_active)
-      A broad sheet has been pinned over the smaller scraps, its heading inked in flour-white letters: [i]"MARLCROSS MILLING FAIR — ${marlcross_milling_fair_date}. Pies and prizes on the Grain Green. Pie-eating entries at the Wayfarer's Rest."[/i]
+      A broad sheet has been pinned over the smaller scraps, its heading inked in flour-white letters: [i]"MARLCROSS MILLING FAIR, ${marlcross_milling_fair_date}. Pies and prizes on the Grain Green. Pie-eating entries at the Wayfarer's Rest."[/i]
     *comment Settlement notice board (port_valen/radiant/notice_board.txt, nb_read): prints any local quest notices and courier postings, and returns here (cr_back) if there is nothing to take.
     *set cr_origin "mc"
     *set cr_inline true
     *goto_scene port_valen/radiant/notice_board nb_read
-  # Ask Sella how village business is decided.
-    You wait until Sella sets one note down. "When people disagree here, who decides it?"
+  *if (not(mc_sella_business_asked))
+    # Ask Sella how village business is decided.
+      *set mc_sella_business_asked true
+      You wait until Sella sets one note down. "When people disagree here, who decides it?"
 
-    Sella folds her hands over the table's edge. "The people who'll live beside the answer. We hear both sides, then the elder and council put a choice before the room. Slower than shouting, but the fields are still here after."
+      Sella folds her hands over the table's edge. "The people who'll live beside the answer. We hear both sides, then the elder and council put a choice before the room. Slower than shouting, but the fields are still here after."
 
-    You nod toward the notices. "And the road work?"
+      You nod toward the notices. "And the road work?"
 
-    "Road work follows the same rule," she says. "A broken road belongs to everyone who needs it."
+      "Road work follows the same rule," she says. "A broken road belongs to everyone who needs it."
 
-    *goto mc_cross_hall_menu
+      *goto mc_cross_hall_menu
   *if ((mc_eb_brawled_carters) and (not(mc_eb_tamsin_noticed)))
     # Mention the three grain carters who blocked the southern track.
       *set mc_eb_tamsin_noticed true
@@ -99,7 +101,7 @@ The hall is one long room of dark beams and whitewashed walls, with a cold heart
     You step to the rail and read the short scraps held beneath its slats. Most concern work, animals or carts; one has been crossed out with a charcoal line and another asks for witnesses to a boundary stone before the next council sitting.
     *gosub_scene port_valen/marlcross/milling_fair festival_state
     *if (marlcross_milling_fair_notice_active)
-      A broad sheet has been pinned over the smaller scraps, its heading inked in flour-white letters: [i]"MARLCROSS MILLING FAIR — ${marlcross_milling_fair_date}. Pies and prizes on the Grain Green. Pie-eating entries at the Wayfarer's Rest."[/i]
+      A broad sheet has been pinned over the smaller scraps, its heading inked in flour-white letters: [i]"MARLCROSS MILLING FAIR, ${marlcross_milling_fair_date}. Pies and prizes on the Grain Green. Pie-eating entries at the Wayfarer's Rest."[/i]
     *comment Settlement notice board (port_valen/radiant/notice_board.txt, nb_read): prints any local quest notices and courier postings, and returns here (cr_back) if there is nothing to take.
     *set cr_origin "mc"
     *set cr_inline true

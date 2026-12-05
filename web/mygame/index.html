@@ -1645,6 +1645,9 @@ button#statSidebar .turnRow,
       if (isTruthy(s.dressing_on)) extraChips += "<span class=\"sbCond good\" data-tip=\"Wounds dressed: the bandage adds HP to your next sleep.\">Wounds dressed</span>";
       if (extraChips) condChipsHtml += "<div class=\"sbConds\">" + extraChips + "</div>";
     }
+    // Overloaded (2026-12-05): over the carrying limit, read live from the pack (inventory.js loadOf), shown wherever the player is.
+    var loadNow = window.InventoryPanel && window.InventoryPanel.loadOf ? window.InventoryPanel.loadOf(s) : null;
+    if (loadNow && loadNow.extraPct > 0) condChipsHtml += "<div class=\"sbConds\"><span class=\"sbCond " + (loadNow.stuck ? "bad" : "warn") + "\" data-tip=\"" + (loadNow.stuck ? "Too heavy to travel: more than twice what you can carry. Drop, stow or sell some of it before you move on." : "Overloaded: travel is about " + loadNow.extraPct + "% slower and tires you as much faster. In a fight, initiative and Dexterity saves have disadvantage.") + "\">" + (loadNow.stuck ? "Too heavy" : "Overloaded") + "</span></div>";
     // Poisoned (2026-10-31): a condition of its own, shown wherever the player is, with the time that is left.
     var poisonLeft = Number(s.poisoned_minutes_left) || 0;
     if (poisonLeft > 0) condChipsHtml += "<div class=\"sbConds\"><span class=\"sbCond bad\" data-tip=\"Poisoned: disadvantage on every d20 roll. About " + (poisonLeft >= 60 ? Math.ceil(poisonLeft / 60) + " hour" + (Math.ceil(poisonLeft / 60) === 1 ? "" : "s") : poisonLeft + " minutes") + " left.\">Poisoned</span></div>";

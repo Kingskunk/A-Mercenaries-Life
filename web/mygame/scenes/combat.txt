@@ -544,12 +544,18 @@
         *set combat_enemy_range 1
     *set cri_od + 1
     *goto cri_open_loop
-*gosub_scene combat_movement combat_initialize_shared_lane
+*comment Seat the lane once per fight. A refresh replays this page from the fight entry on top of its end state, and in an ambush an enemy may already have moved: re-seating would
+*comment place the allies against its new spot. combat_roll_initiative sets this lock below, so a replay of the opening page skips both (2026-12-05).
+*if (not(combat_init_locked)) or (not(locked_combat_init_page_id = page_id))
+  *gosub_scene combat_movement combat_initialize_shared_lane
 *comment Terrain randomisation is resolved once, after every actor has an opening lane coordinate and before initiative.
 *comment Fixed is the default, so existing authored encounters remain exactly as they are until they opt in.
 *gosub_scene combat_movement combat_generate_terrain_layout
 *comment Enemies' hour-long buffs are already up (3.9a 4a: Mage Armor, False Life, Armor of Agathys).
 *gosub_scene combat_spells enemy_precast_buffs
+*comment An overloaded pack (calendar.txt calc_load, over the carrying limit) slows the player in the fight: initiative and Dexterity saves with disadvantage. A fixed-value set from what is carried.
+*gosub_scene calendar calc_load
+*set combat_player_overloaded (load_over_pct > 0)
 *comment Turn order: rolled once here, after every slot above is fully built, so the roll sees the real
 *comment combat_ally_count/combat_enemy_count and every slot's real DEX. combat_current_turn_index 0 plus the
 *comment needs_advance flag means the very next *goto fight_round_hub (every fight_<name> label already ends with
@@ -566,6 +572,7 @@
 *comment print until after that first attack.
 *gosub announce_turn_order
 *gosub combat_rain_banner
+*gosub combat_load_banner
 *return
 
 *comment ENEMY DEFENSE OVERRIDES (2026-10-31): applies <prefix>nonmagic_override ("immune", "resist", then any of "silvered" and "adamantine" as the exceptions) and the <prefix>resist_override, _vulnerable_override and _immune_override lists (any number of damage types) to the slot named by combat_defense_prefix
@@ -834,6 +841,12 @@
     *rand cri_roll_b 1 20
     *if (cri_roll_b > cri_roll)
       *set cri_roll cri_roll_b
+  *comment OVERLOADED (fight_setup, combat_player_overloaded): disadvantage, the lower of two d20s. With Assassinate as well, the two cancel to one die, as 5e folds them.
+  *if ((combat_player_overloaded) and (not(feature_assassinate)))
+    *temp cri_roll_c 1
+    *rand cri_roll_c 1 20
+    *if (cri_roll_c < cri_roll)
+      *set cri_roll cri_roll_c
   *gosub_scene startup score_to_mod dexterity
   *set combat_init_score_1 (cri_roll + sm_mod)
   *comment Dread Ambusher's Initiative Bonus (the Gloom Stalker, ranger level 3): the Wisdom modifier too. It counts only in an ambush; any other fight opens on the player.
@@ -842,7 +855,8 @@
   *comment THE PLAYER ACTS FIRST UNLESS AMBUSHED (2026-10-02, from the fight log: a level-1 wizard with 7 HP lost 8 of 11 fights, often to damage taken before the first action;
   *comment two bad initiative rolls took the whole HP pool before a turn). A fight the story marks as an ambush (combat_enemy_advantage, set by the calling scene or by the
   *comment dungeon's darkness) keeps the honest roll, so an ambush still hurts; every other fight opens on the player's turn. Allies and enemies still sort among themselves.
-  *if (not(combat_enemy_advantage))
+  *comment An overloaded player (combat_player_overloaded) keeps the honest roll too: a heavy pack is slow to drop, so the opening turn is not theirs by right.
+  *if ((not(combat_enemy_advantage)) and (not(combat_player_overloaded)))
     *set combat_init_score_1 99
   *temp cri_i 1
   *label cri_ally_loop
@@ -954,6 +968,12 @@
 *return
 
 *comment The opening page's one line for the rain (the state only; the Wet pips and their hover cards carry the rule).
+*label combat_load_banner
+*if (combat_player_overloaded)
+  [b][🎒 Overloaded | Your pack drags at you: disadvantage on initiative and Dexterity saves][/b]
+  *line_break
+*return
+
 *label combat_rain_banner
 *if ((combat_open_sky) and (weather_wet))
   [b][🌧️ ${weather} | Everyone is Wet][/b]

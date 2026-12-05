@@ -2726,6 +2726,11 @@ ${combat_player_dmg_roll_banner}
     *if ((res_prone) and (not(res_dis)))
       *set res_dis true
       *set res_prone_dis true
+  *comment Overloaded (combat_player_overloaded, set by fight_setup from the pack): the player makes Dexterity saves with disadvantage.
+  *temp res_load_dis false
+  *if (((res_prefix = "combat_player_") and (res_stat = "dexterity")) and ((combat_player_overloaded) and (not(res_dis))))
+    *set res_dis true
+    *set res_load_dis true
   *comment Dazed (3.3): Wisdom saves with disadvantage. Bleeding (3.3): Constitution saves with disadvantage.
   *temp res_cond_dis ""
   *if (res_stat = "wisdom")
@@ -2757,6 +2762,8 @@ ${combat_player_dmg_roll_banner}
       *set res_dis_note " (disadvantage, Restrained)"
     *if (res_prone_dis)
       *set res_dis_note " (disadvantage, Prone)"
+    *if (res_load_dis)
+      *set res_dis_note " (disadvantage, Overloaded)"
     *if (not(res_cond_dis = ""))
       *set res_dis_note " (disadvantage, ${res_cond_dis})"
   *temp res_total (res_roll + res_mod)
