@@ -76,6 +76,10 @@
 *set wait_ok_page page_id
 *set fresh_water_page page_id
 *choice
+  *if (((rj_perf_stage = "active") and ((rj_perf_origin = "lg") and (campaign_day <= rj_perf_until))) and (time_period = "Dusk"))
+    # [b]Your evening booking[/b]: ${rj_perf_place}. [~10 min]
+      *set rj_perf_walked_in false
+      *goto_scene port_valen/radiant/hall_perform rj_perf_arrive
   *if (lg_ok_store)
     # [b]The Cord & Kettle[/b]: general goods for the road and camp. [~5 min]
       *goto_scene Langston/cord_and_kettle lg_store

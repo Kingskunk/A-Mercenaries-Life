@@ -135,6 +135,10 @@
 *set wait_ok_page page_id
 *set fresh_water_page page_id
 *choice
+  *if (((rj_perf_stage = "active") and ((rj_perf_origin = "ht") and (campaign_day <= rj_perf_until))) and (time_period = "Dusk"))
+    # [b]Your evening booking[/b]: ${rj_perf_place}. [~10 min]
+      *set rj_perf_walked_in false
+      *goto_scene port_valen/radiant/hall_perform rj_perf_arrive
   *if (ht_ok_hall)
     # [b]Hartwell Hall[/b]: @{(met_ht_steward) Steward Harland Kemp's|the town steward's} counters and the Contract Board. [~5 min]
       *goto_scene hartwell/hartwell/hartwell_hall ht_hall

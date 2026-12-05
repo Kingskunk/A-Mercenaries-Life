@@ -84,6 +84,10 @@
 *set bty_origin "tm"
 *gosub_scene forts/bounty_board bb_hand_flags
 *choice
+  *if (((rj_perf_stage = "active") and ((rj_perf_origin = "tm") and (campaign_day <= rj_perf_until))) and (time_period = "Dusk"))
+    # [b]Your evening booking[/b]: ${rj_perf_place}. [~10 min]
+      *set rj_perf_walked_in false
+      *goto_scene port_valen/radiant/hall_perform rj_perf_arrive
   *if (tm_ok_market)
     # [b]The Market[/b]: bays, wagons and the beam-scale at the gate. [~5 min]
       *goto_scene timbermouth/market tm_market

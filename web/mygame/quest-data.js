@@ -104,7 +104,13 @@
       active: function (s) { return s.rj_watch_stage === "active" && Number(s.campaign_day) <= Number(s.rj_watch_until); }
     },
     {
-      id: "hall_perform", title: "Music for an Evening", place: hallPlace("perf", function (s) { return s.rj_perf_where; }, "starts at dusk"),
+      id: "hall_perform", title: "Music for an Evening",
+      place: function (s) {
+        var place = String(s.rj_perf_place || "");
+        place = place.charAt(0).toUpperCase() + place.slice(1);
+        var loc = (s.rj_perf_origin && s.rj_perf_origin !== "pv") ? String(s.rj_perf_origin_name || "") : (WARDS[s.rj_perf_where] || "Middle Ward");
+        return place + (loc ? " · " + loc : "") + " · starts at dusk · " + daysLeft(s, s.rj_perf_until);
+      },
       active: function (s) { return s.rj_perf_stage === "active" && Number(s.campaign_day) <= Number(s.rj_perf_until); }
     },
     {

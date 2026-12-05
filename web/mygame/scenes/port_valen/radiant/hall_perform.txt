@@ -30,17 +30,38 @@
 *line_break
 *gosub rj_perf_patron
 *temp pw name_first
+*temp pw_cap name_first
+*if (pw = "the innkeeper")
+  *set pw_cap "The innkeeper"
 *temp lk look_full
 *temp says "he says"
 *if (name_sex = "f")
   *set says "she says"
 *if (rj_perf_venue = 5)
   *set pw name_full
+  *set pw_cap name_full
 *if (rj_perf_venue = 1)
-  *if (rj_perf_walked_in)
-    Oswin looks up from the slate on his knee as you cross back to the hearth. "Stool by the fire," he says. "Three turns, an hour apiece, and the cup goes round after each. Play what they'll sing."
+  *if (rj_perf_origin = "pv")
+    *if (rj_perf_walked_in)
+      Oswin looks up from the slate on his knee as you cross back to the hearth. "Stool by the fire," he says. "Three turns, an hour apiece, and the cup goes round after each. Play what they'll sing."
+    *else
+      The Wagoner's Rest is lit and loud by the time you come in off the trunk road, the white wheel creaking over the door and a long fire roaring in the hall. A heavy man with corded forearms sits on a stool beside the hearth with a slate on his knee. "Oswin Hale," he says. "Stool by the fire. Three turns, an hour apiece, and the cup goes round after each. Play what they'll sing."
   *else
-    The Wagoner's Rest is lit and loud by the time you come in off the trunk road, the white wheel creaking over the door and a long fire roaring in the hall. A heavy man with corded forearms sits on a stool beside the hearth with a slate on his knee. "Oswin Hale," he says. "Stool by the fire. Three turns, an hour apiece, and the cup goes round after each. Play what they'll sing."
+    *if (rj_perf_walked_in)
+      *if (rj_perf_keeper = "the innkeeper")
+        The innkeeper catches your eye across the counter and nods toward a stool cleared beside the hearth. "Three turns, an hour apiece, and the cup goes round after each," ${says}. "Play what they'll sing."
+      *elseif (not(rj_perf_keeper = ""))
+        ${rj_perf_keeper} catches your eye from the counter and nods toward a stool cleared beside the hearth. "Three turns, an hour apiece, and the cup goes round after each," ${says}. "Play what they'll sing."
+      *else
+        ${lk} meets you beside the counter and gestures to a stool cleared by the hearth. "${pw}," ${says}. "Three turns, an hour apiece, and the cup goes round after each. Play what they'll sing."
+    *else
+      The common room of ${rj_perf_inn_name} is lit and warm by the time you step through the door, hearthlight bright on the scrubbed tables.
+      *if (rj_perf_keeper = "the innkeeper")
+        The innkeeper catches your eye across the counter and nods toward a stool cleared beside the hearth. "Three turns, an hour apiece, and the cup goes round after each," ${says}. "Play what they'll sing."
+      *elseif (not(rj_perf_keeper = ""))
+        ${rj_perf_keeper} catches your eye from the counter and nods toward a stool cleared beside the hearth. "Three turns, an hour apiece, and the cup goes round after each," ${says}. "Play what they'll sing."
+      *else
+        ${lk} meets you beside the counter and gestures to a stool cleared by the hearth. "${pw}," ${says}. "Three turns, an hour apiece, and the cup goes round after each. Play what they'll sing."
 *elseif (rj_perf_venue = 2)
   *if (rj_perf_walked_in)
     Maret catches your eye over the pass-board and nods at a stool already cleared beside the hearth. "Three turns, an hour apiece," he says. "They've got their wages in their pockets, so don't bore them."
@@ -51,12 +72,15 @@
 *elseif (rj_perf_venue = 4)
   It is a hired hall hung with ribbons and cut greenery, the benches pushed back along the walls and a long table at the end heaped with food. ${lk} takes you by the elbow through the crowd. "${pw}," ${says}. "Three turns in the evening, and the middle one is for dancing. There's a stool by the stair, and you will be fed."
 *else
-  Two men in matching dark coats check the posting on your insignia with a silver chime-key and lead you down a long hall of lamplight and polished wood. ${lk} receives you at the door of the salon. "${pw}," ${says}, in a voice meant for a much smaller room. "Three turns, between courses. You will find the company discerning. I'd be grateful if you were better than that."
+  *if (rj_perf_origin = "pv")
+    Two men in matching dark coats check the posting on your insignia with a silver chime-key and lead you down a long hall of lamplight and polished wood. ${lk} receives you at the door of the salon. "${pw}," ${says}, in a voice meant for a much smaller room. "Three turns, between courses. You will find the company discerning. I'd be grateful if you were better than that."
+  *else
+    A liveried steward checks the seal on your insignia at the front doors and leads you down a long hall of lamplight and polished timber. ${lk} receives you at the salon threshold. "${pw}," ${says}, in a voice meant for a much smaller room. "Three turns, between courses. The company is discerning, and I would be grateful if you were better than that."
 
 *if (has_lute)
   You take the lute out of its wrapping and tune it where you stand. The strings are a shade flat from the damp, and then they are not.
 *else
-  You have no instrument of your own. ${pw} sends a boy for a battered lute with a cracked belly, which will play, though not sweetly.
+  You have no instrument of your own. ${pw_cap} sends a boy for a battered lute with a cracked belly, which will play, though not sweetly.
 *choice
   # Take your seat and begin the first set.
     *goto rj_perf_set1
@@ -103,12 +127,20 @@
 *comment ── the room: the crowd, the mood, and a clue to what it wants (tastes shift across the night) ──
 *label rj_perf_room
 *if (rj_perf_venue = 1)
-  *if (rj_perf_cur = 1)
-    Carters stamp the cold off their boots and crowd the benches, calling for the next round before the last has landed. Somebody is already banging a cup on the board in time to nothing.
-  *elseif (rj_perf_cur = 2)
-    The ale has done its work. A drover is telling a long story to a friend who is not listening, and the whole table is laughing at the wrong parts.
+  *if (rj_perf_origin = "pv")
+    *if (rj_perf_cur = 1)
+      Carters stamp the cold off their boots and crowd the benches, calling for the next round before the last has landed. Somebody is already banging a cup on the board in time to nothing.
+    *elseif (rj_perf_cur = 2)
+      The ale has done its work. A drover is telling a long story to a friend who is not listening, and the whole table is laughing at the wrong parts.
+    *else
+      The fire has burned down to coals. The carters who are left sit with their chins on their fists, looking at nothing, and the hall is quiet enough to hear the wheel creak outside.
   *else
-    The fire has burned down to coals. The carters who are left sit with their chins on their fists, looking at nothing, and the hall is quiet enough to hear the wheel creak outside.
+    *if (rj_perf_cur = 1)
+      Locals and road travellers crowd the benches, calling for the next round before the last has landed. Somebody is already tapping a cup on the board in time to nothing.
+    *elseif (rj_perf_cur = 2)
+      The ale has done its work. A drover is telling a long story to a neighbour who is not listening, and the whole table is laughing at the wrong parts.
+    *else
+      The fire has burned down to coals. The folk who remain sit with their chins on their fists, looking at nothing, and the hall is quiet enough to hear the wind outside.
 *elseif (rj_perf_venue = 2)
   *if (rj_perf_cur = 1)
     A porter at the bar is telling a joke that has been told before, and the whole bench knows the end of it and is waiting to be let in on it again.
@@ -141,7 +173,8 @@
 
 *comment ── the song resolver: the room's taste sets the DC, then roll first and advance the clock after ──
 *label rj_perf_play
-*gosub rj_perf_choose_lute_track
+*if (not(ambience_lute_active))
+  *gosub rj_perf_choose_lute_track
 *set ambience_lute_active true
 *gosub rj_perf_taste
 *set rj_perf_dc 12
@@ -164,8 +197,8 @@
 *set time_advance_call_id ("rj_perf_set_" & rj_perf_cur)
 *gosub rj_perf_time
 *gosub rj_perf_mark
-*temp crowd "the room"
-*if (rj_perf_venue = 1)
+*temp crowd "the patrons"
+*if ((rj_perf_venue = 1) and (rj_perf_origin = "pv"))
   *set crowd "the carters"
 *elseif (rj_perf_venue = 2)
   *set crowd "the porters"
@@ -229,15 +262,22 @@
   *set good + 1
 *temp base 3
 *temp tip 4
-*if (rj_perf_venue = 3)
-  *set base 8
+*if (rj_perf_where = "village")
+  *set base 2
   *set tip 3
-*elseif (rj_perf_venue = 4)
-  *set base 12
-  *set tip 4
-*elseif (rj_perf_venue = 5)
-  *set base 20
-  *set tip 6
+  *if (rj_perf_venue = 4)
+    *set base 8
+    *set tip 3
+*else
+  *if (rj_perf_venue = 3)
+    *set base 8
+    *set tip 3
+  *elseif (rj_perf_venue = 4)
+    *set base 12
+    *set tip 4
+  *elseif (rj_perf_venue = 5)
+    *set base 20
+    *set tip 6
 *temp tips (good * tip)
 *temp pay (base + tips)
 *if (good = 3)
@@ -250,8 +290,9 @@
   The cup comes back with a good deal in it. The fee and two tips are counted into your hand, with a little nod to say that you were nearly very good.
 *if (rj_perf_stage = "active")
   *set rj_perf_stage "done"
-  *set rj_perf_done_week rj_perf_week
-  *script window.Insignia.credit(stats, "scales");
+  *if (rj_perf_origin = "pv")
+    *set rj_perf_done_week rj_perf_week
+  *script var g = String(stats.rj_perf_gov || "scales"); window.Insignia.credit(stats, g);
   *if (rj_perf_where = "quarter")
     *set rj_pest_walkout true
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
@@ -262,7 +303,11 @@
 
 [b][💰 Paid by ${name_full}: ${pay} Copper Bits, a fee of ${base} and ${tips} in tips][/b]
 *line_break
-[b][🏷️ Insignia · The Gilded Scales · ${hall_jobs_scales} @{(hall_jobs_scales = 1) job|jobs} finished][/b]
+*if (rj_perf_origin = "pv")
+  [b][🏷️ Insignia · The Gilded Scales · ${hall_jobs_scales} @{(hall_jobs_scales = 1) job|jobs} finished][/b]
+*else
+  *script stats.rj_perf_credit_line = window.Insignia.line(stats, stats.rj_perf_gov);
+  [b][🏷️ ${rj_perf_credit_line}][/b]
 *page_break Something hot after the last note…
 *goto rj_perf_meal
 
@@ -298,6 +343,24 @@ You tell ${name_first} you will come back another night. The lute goes back into
 *goto rj_perf_exit
 
 *label rj_perf_exit
+*if (rj_perf_origin = "af")
+  *goto_scene alderford/alderford alderford
+*elseif (rj_perf_origin = "tm")
+  *goto_scene timbermouth/timbermouth timbermouth
+*elseif (rj_perf_origin = "lg")
+  *goto_scene Langston/langston lg_return
+*elseif (rj_perf_origin = "ht")
+  *goto_scene hartwell/hartwell/hartwell ht_return
+*elseif (rj_perf_origin = "nv")
+  *goto_scene Langston/barolo/barolo ba_return
+*elseif (rj_perf_origin = "bm")
+  *goto_scene Langston/broadmead/broadmead bm_return
+*elseif (rj_perf_origin = "ml")
+  *goto_scene hartwell/millstow/millstow ml_return
+*elseif (rj_perf_origin = "mc")
+  *goto_scene port_valen/marlcross/marlcross marlcross
+*elseif (not(rj_perf_origin = "pv"))
+  *goto_scene overworld/overworld ow_here
 *if (rj_perf_where = "docks")
   *goto_scene port_valen/port_valen port_valen_harbor_pois
 *elseif (rj_perf_where = "quarter")
@@ -367,6 +430,9 @@ You tell ${name_first} you will come back another night. The lute goes back into
 *comment ── the pick: the venue and the host come from the posting's week, one roll for the venue ──
 *label rj_perf_select
 *comment The week number starts at 1, so rj_perf_done_week (0 = none yet) never matches a real week by accident.
+*set rj_perf_origin "pv"
+*set rj_perf_origin_name "Port Valen"
+*set rj_perf_gov "scales"
 *set rj_perf_week ((((campaign_day - 1) - ((campaign_day - 1) modulo 7)) / 7) + 1)
 *set name_seed rj_perf_week
 *set name_salt 61
@@ -392,27 +458,38 @@ You tell ${name_first} you will come back another night. The lute goes back into
 
 *comment ── the host: the inn and the tavern have the keepers the player knows; the rest are generated from the week seed (names.txt). ──
 *label rj_perf_patron
-*if (rj_perf_venue = 1)
-  *set name_first "Oswin"
-  *set name_last "Hale"
-  *set name_full "Oswin Hale"
-  *set name_sex "m"
-  *set look_full "A heavy man with corded forearms and a crumb of bread in his grey-shot beard"
-  *return
-*if (rj_perf_venue = 2)
-  *set name_first "Maret"
-  *set name_last ""
-  *set name_full "Maret"
-  *set name_sex "m"
-  *set look_full "A barrel-chested man with a salt-grey beard"
-  *return
-*comment Offset seed: the four jobs must not all hand the same block or week number to the generator, or one person would patron every job at once.
-*set name_seed (rj_perf_week + 4000)
+*if (rj_perf_origin = "pv")
+  *if (rj_perf_venue = 1)
+    *set name_first "Oswin"
+    *set name_last "Hale"
+    *set name_full "Oswin Hale"
+    *set name_sex "m"
+    *set look_full "A heavy man with corded forearms and a crumb of bread in his grey-shot beard"
+    *return
+  *if (rj_perf_venue = 2)
+    *set name_first "Maret"
+    *set name_last ""
+    *set name_full "Maret"
+    *set name_sex "m"
+    *set look_full "A barrel-chested man with a salt-grey beard"
+    *return
+  *comment Offset seed: the four jobs must not all hand the same block or week number to the generator, or one person would patron every job at once.
+  *set name_seed (rj_perf_week + 4000)
+  *set name_region "port"
+*else
+  *if ((rj_perf_venue = 1) and (not(rj_perf_keeper = "")))
+    *set name_first rj_perf_keeper_first
+    *set name_last ""
+    *set name_full rj_perf_keeper
+    *set name_sex rj_perf_keeper_sex
+    *set look_full ""
+    *return
+  *script var org = String(stats.rj_perf_origin || ""), h = 0; for (var i = 0; i < org.length; i++) h = (h * 31 + org.charCodeAt(i)) % 997; stats.name_seed = Number(stats.rj_perf_week || 1) + 4000 + h;
+  *set name_region "marches"
 *set name_setting "middle_ward"
 *if (rj_perf_venue = 5)
   *set name_setting "quarter"
 *gosub_scene names name_pick_race
-*set name_region "port"
 *set name_gender "any"
 *gosub_scene names name_make
 *comment The host is holding a hand out or a candle up, so the look leaves out hands; a gala host is not in a patched coat, so it leaves out clothes there too.
@@ -448,4 +525,74 @@ You tell ${name_first} you will come back another night. The lute goes back into
   *if (neglect_damage_fatigue > neglect_damage_hunger)
     *set death_cause "exhaustion"
   *goto_scene death death_screen
+*return
+
+*comment ====================================================================================
+*comment REGIONAL NOTICE BOARD INTERFACE (called from port_valen/radiant/notice_board.txt)
+*comment Never touches rj_perf_* during prepare so an active booking elsewhere is never clobbered.
+*comment Available in every town/city and in wealthy villages (Overworld.nodes[id].wealthy).
+*comment ====================================================================================
+
+*label pf_board_prepare
+*temp pf_wk ((((campaign_day - 1) - ((campaign_day - 1) modulo 7)) / 7) + 1)
+*if (not(pf_p_week = pf_wk))
+  *set pf_p_week pf_wk
+  *set pf_taken_log "|"
+*if ((rj_perf_stage = "active") and (campaign_day > rj_perf_until))
+  *set rj_perf_stage "none"
+*script var org = String(stats.cr_origin || ""), O = window.Overworld, N = O && O.nodes ? O.nodes[org] : null; var ok = N && org !== "pv" && (N.kind === "town" || N.kind === "city" || (N.kind === "village" && N.wealthy)); if (!ok) { stats.pfp_on = false; stats.pfp_taken = false; } else { var day = Number(stats.campaign_day || 1), wk = Math.floor((day - 1) / 7) + 1, h = 0; for (var i = 0; i < org.length; i++) h = (h * 31 + org.charCodeAt(i)) % 997; var seed = wk + 4000 + h; var isTown = (N.kind === "town" || N.kind === "city"); var where = isTown ? "town" : "village"; var r = window.NameGen.roll(seed, 61, 100); var venue = 1; if (isTown) { if (r < 42) venue = 1; else if (r < 68) venue = 3; else if (r < 88) venue = 4; else venue = 5; } else { venue = 1; } var INNS = { af: { inn: "the Drowned Oar", keeper: "Maura", first: "Maura", sex: "f" }, tm: { inn: "the Split Pine", keeper: "Ressa Hale", first: "Ressa", sex: "f" }, lg: { inn: "the Pickled Hen", keeper: "the innkeeper", first: "the innkeeper", sex: "m" }, ht: { inn: "the Golden Press", keeper: "Renata Dray", first: "Renata", sex: "f" }, nv: { inn: "the Red Stave", keeper: "Odalie Hollowell", first: "Odalie", sex: "f" }, bm: { inn: "the Crooked Halter", keeper: "Olof", first: "Olof", sex: "m" }, ml: { inn: "the Turning Sail", keeper: "Willem Halstead", first: "Willem", sex: "m" }, mc: { inn: "the Wayfarer's Rest", keeper: "Tamsin Pike", first: "Tamsin", sex: "f" } }; var info = INNS[org] || { inn: isTown ? "the town inn" : "the village inn", keeper: "", first: "", sex: "m" }; var place = ""; if (venue === 1) { place = info.inn + ", the common room"; } else { var setting = (venue === 5) ? "quarter" : "middle_ward"; var race = window.NameGen.pickRace(seed, setting); var made = window.NameGen.make(race, "any", "marches", seed); place = made.full + (venue === 3 ? ", a private supper" : venue === 4 ? ", a wedding feast" : ", a gala"); } var no = 4100 + ((wk * 23 + h) % 680); var key = org + ":" + wk + ":" + no; stats.pfp_on = true; stats.pfp_key = key; stats.pfp_taken = String(stats.pf_taken_log || "|").indexOf("|" + key + "|") >= 0; stats.pfp_origin = org; stats.pfp_origin_name = N.name; stats.pfp_where = where; stats.pfp_venue = venue; stats.pfp_place = place; stats.pfp_inn_name = info.inn; stats.pfp_keeper = info.keeper; stats.pfp_keeper_first = info.first; stats.pfp_keeper_sex = info.sex; stats.pfp_no = no; }
+*set pfp_open ((pfp_on) and ((not(pfp_taken)) and (not(rj_perf_stage = "active"))))
+*set pfp_full ((pfp_on) and ((not(pfp_taken)) and (rj_perf_stage = "active")))
+*return
+
+*label pf_post_line
+[b]POSTING No. ${pfp_no} (Evening Performance)[/b]
+*line_break
+*if ((cr_gov = "gault") and (pfp_where = "village"))
+  [i]Patron: a local host, under the village head's countersign. Work: music for an evening, three sets. Pay: a fee, and whatever the room gives, plus a hot meal. Term: one evening at dusk, signed for two days. Apply: ${pfp_place} (${pfp_origin_name}).[/i]
+*elseif (cr_gov = "gault")
+  [i]Patron: a local host, under the Hall's counterseal. Work: music for an evening, three sets. Pay: a fee, and whatever the room gives, plus a hot meal. Term: one evening at dusk, signed for two days. Apply: ${pfp_place} (${pfp_origin_name}).[/i]
+*else
+  [i]Patron: a local host. Work: music for an evening, three sets. Pay: a fee, and whatever the room gives, plus a hot meal. Term: one evening at dusk, signed for two days. Apply: ${pfp_place} (${pfp_origin_name}).[/i]
+
+*return
+
+*label pf_sign_body
+*if (not(pf_take_locked)) or (not(locked_pf_take_page_id = page_id))
+  *if (not(rj_perf_stage = "active"))
+    *set rj_perf_stage "active"
+    *set rj_perf_week ((((campaign_day - 1) - ((campaign_day - 1) modulo 7)) / 7) + 1)
+    *set rj_perf_origin pfp_origin
+    *set rj_perf_origin_name pfp_origin_name
+    *set rj_perf_where pfp_where
+    *set rj_perf_venue pfp_venue
+    *set rj_perf_place pfp_place
+    *set rj_perf_inn_name pfp_inn_name
+    *set rj_perf_keeper pfp_keeper
+    *set rj_perf_keeper_first pfp_keeper_first
+    *set rj_perf_keeper_sex pfp_keeper_sex
+    *set rj_perf_gov cr_gov
+    *set rj_perf_until (campaign_day + 1)
+    *set rj_perf_good1 false
+    *set rj_perf_good2 false
+    *set rj_perf_good3 false
+    *set rj_perf_walked_in false
+    *set pfp_taken true
+    *set pf_taken_log ((pf_taken_log & pfp_key) & "|")
+  *set pf_take_locked true
+  *set locked_pf_take_page_id page_id
+*set minutes_to_pass 5
+*set time_advance_call_id "pf_sign_1"
+*gosub rj_perf_time
+You press your brass disc against the frame. Warmth runs through the metal as the venue and terms settle into its face, and the wax seal at the bottom dims.
+
+[b][🏷️ Job taken: Music for an Evening, ${rj_perf_place} (${rj_perf_origin_name})][/b]
+*return
+
+*label pf_full_body
+You hold off before touching the frame. Your disc already carries an evening booking (${rj_perf_place} in ${rj_perf_origin_name}); play it or let its term lapse before taking another.
+*return
+
+*label pf_need_body
+*gosub_scene port_valen/radiant/hall_courier cr_need_body
 *return

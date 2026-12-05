@@ -304,7 +304,14 @@
     // screen) can hand it back as the STRING "1", which a bare === 1 here would never match, falling through to the
     // district picture with no error anywhere. Every other numeric check in this file already guards this way
     // (Number(s.es_next_leg) === 0 above); these five just hadn't been written that way yet (found 2026-11-07).
-    function (s) { return s.sceneName === "port_valen/radiant/hall_perform" && Number(s.rj_perf_venue) === 1 ? "generic_town_inn" : undefined; }, // Wagoner's Rest common room
+    function (s) {
+      if (s.sceneName !== "port_valen/radiant/hall_perform" || Number(s.rj_perf_venue) !== 1) return undefined;
+      if (s.rj_perf_origin === "af") return "generic_tavern_inn";
+      if (s.rj_perf_origin === "nv") return "barolo_red_stave";
+      if (s.rj_perf_origin === "bm") return "the_crooked_halter";
+      if (s.rj_perf_where === "village") return "generic_village_inn";
+      return "generic_town_inn";
+    }, // Inn common room (Wagoner's Rest, regional town inns, wealthy village inns)
     function (s) { return s.sceneName === "port_valen/radiant/hall_perform" && Number(s.rj_perf_venue) === 2 ? "generic_tavern_inn" : undefined; }, // Cleaved Keel taproom
     function (s) { return s.sceneName === "port_valen/radiant/hall_perform" && Number(s.rj_perf_venue) === 3 ? "port_valen_private_supper" : undefined; }, // Middle Ward private supper
     function (s) { return s.sceneName === "port_valen/radiant/hall_perform" && Number(s.rj_perf_venue) === 4 ? "port_valen_wedding_hall" : undefined; }, // hired wedding hall

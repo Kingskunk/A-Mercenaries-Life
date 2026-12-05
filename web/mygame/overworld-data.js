@@ -301,7 +301,7 @@
       hereStorm: "The flats have disappeared under driven rain and tidewater. Brinewick's sheds stand dark and low behind their earthen banks."
     },
     mc: {
-      name: "Marlcross", kind: "village", x: 1.72, y: -1.18,
+      name: "Marlcross", kind: "village", wealthy: true, x: 1.72, y: -1.18,
       territory: "scales",
       danger: 1,
       walk: "Pale marl shows in the ruts between the high fields, and the windmill's sails rise above the grain barns ahead.",
@@ -536,7 +536,7 @@
       hereStorm: "Rain sweeps over the open grassland and the road runs with water between its walls. There is no shelter in sight."
     },
     nv: {
-      name: "Barolo", kind: "village", x: -6.29, y: -7.55,
+      name: "Barolo", kind: "village", wealthy: true, x: -6.29, y: -7.55,
       territory: "gault",
       danger: 1,
       climate: -1,
@@ -548,7 +548,7 @@
     },
     // Two more villages north-west of the road tile (the user, 2026-11-01, two gold circles), joined to it and to each other as drawn. The first is Broadmead (2026-11-02, the former placeholder Thornby; the user's pick, the village is in Langston/broadmead/broadmead.txt); the second is Fallowmere, which the user turned into a generic farming village (2026-11-02, the Barleycross and Marlcross model: mixed arable that feeds Langston) and which has no places or board yet.
     bm: {
-      name: "Broadmead", kind: "village", x: -7.79, y: -8.56,
+      name: "Broadmead", kind: "village", wealthy: true, x: -7.79, y: -8.56,
       territory: "gault",
       danger: 1,
       climate: -1,
@@ -705,7 +705,7 @@
       here: "Cottages crowd the lower lane beside a walled muster yard. Terraced apple trees climb the slope toward the old stone manor on a rocky shoulder above."
     },
     ml: {
-      name: "Millstow", kind: "village", x: -9.832870000000002, y: -11.214888461538463,
+      name: "Millstow", kind: "village", wealthy: true, x: -9.832870000000002, y: -11.214888461538463,
       territory: "gault",
       danger: 1,
       climate: -1,

@@ -39,6 +39,10 @@
 *set wait_ok_page page_id
 *set fresh_water_page page_id
 *choice
+  *if (((rj_perf_stage = "active") and ((rj_perf_origin = "ht") and (campaign_day <= rj_perf_until))) and ((rj_perf_venue = 1) and (time_period = "Dusk")))
+    # [b]Play tonight's booking.[/b] [~10 min]
+      *set rj_perf_walked_in true
+      *goto_scene port_valen/radiant/hall_perform rj_perf_arrive
   *if ((((gold * 100) + (silver * 10)) + copper) >= 3)
     # [3 Copper Bits] Buy olive-roasted mutton and flatbread. [~20 min]@{show_stat_hints  [+3 Temp HP, +1 CON for 4h]|}
       *set tavern_item_cost_copper 3

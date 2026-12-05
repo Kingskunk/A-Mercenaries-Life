@@ -154,6 +154,13 @@ ${ow_here_text}
       *gosub_scene port_valen/radiant/hall_stray st_turnin
       *page_break Walk on…
       *goto ow_here
+  *comment Music for an Evening (radiant/hall_perform.txt): Dusk launch from the booked settlement's map card (works automatically for future towns and wealthy villages).
+  *if (((rj_perf_stage = "active") and ((rj_perf_origin = ow_pos) and (campaign_day <= rj_perf_until))) and ((not(rj_perf_origin = "pv")) and (time_period = "Dusk")))
+    # Play evening booking: ${rj_perf_place}.
+      *set ow_on false
+      *set climate_shift 0
+      *set rj_perf_walked_in false
+      *goto_scene port_valen/radiant/hall_perform rj_perf_arrive
   *comment Bounties (forts/bounty_hunt.txt): the ask and hunt buttons the map card shows, set by the script above.
   *if (ow_bty1_ask)
     # Bounty: ask after ${bty1_short}.

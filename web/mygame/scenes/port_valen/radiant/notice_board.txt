@@ -15,6 +15,7 @@
 *gosub_scene port_valen/radiant/hall_writ wr_board_prepare
 *gosub_scene port_valen/radiant/hall_stray st_board_prepare
 *gosub_scene port_valen/radiant/hall_pests ps_board_prepare
+*gosub_scene port_valen/radiant/hall_perform pf_board_prepare
 *temp nb_peddler_open false
 *if ((((cr_origin = "tm") or (cr_origin = "fv")) and (peddler_stage = "none")))
   *set nb_peddler_open true
@@ -44,10 +45,16 @@
 *temp nb_pest_here false
 *if ((rj_pest_stage = "active") and ((rj_pest_origin = cr_origin) and (campaign_day <= rj_pest_until)))
   *set nb_pest_here true
+*temp nb_perf_here false
+*if ((rj_perf_stage = "active") and ((rj_perf_origin = cr_origin) and (campaign_day <= rj_perf_until)))
+  *set nb_perf_here true
+*temp nb_dusk false
+*if (time_period = "Dusk")
+  *set nb_dusk true
 *temp cr_any true
-*if (not((crp1_open) or ((crp2_open) or ((crp3_open) or ((crp1_full) or ((crp2_full) or ((crp3_full) or ((rdp_open) or ((rdp_full) or ((sup_open) or ((sup_full) or ((wrp_open) or ((wrp_full) or ((stp_open) or ((stp_full) or ((psp_open) or (psp_full)))))))))))))))))
+*if (not((crp1_open) or ((crp2_open) or ((crp3_open) or ((crp1_full) or ((crp2_full) or ((crp3_full) or ((rdp_open) or ((rdp_full) or ((sup_open) or ((sup_full) or ((wrp_open) or ((wrp_full) or ((stp_open) or ((stp_full) or ((psp_open) or ((psp_full) or ((pfp_open) or (pfp_full)))))))))))))))))))
   *set cr_any false
-*if ((not(nb_any_quest)) and ((not(cr_lot_here)) and ((not(cr_any)) and (not(nb_pest_here)))))
+*if ((not(nb_any_quest)) and ((not(cr_lot_here)) and ((not(cr_any)) and ((not(nb_pest_here)) and (not(nb_perf_here))))))
   *if (cr_inline)
     *set cr_inline false
     *page_break Step back…
@@ -157,6 +164,8 @@
   *gosub_scene port_valen/radiant/hall_stray st_post_line
 *if ((psp_on) and (not(psp_taken)))
   *gosub_scene port_valen/radiant/hall_pests ps_post_line
+*if ((pfp_on) and (not(pfp_taken)))
+  *gosub_scene port_valen/radiant/hall_perform pf_post_line
 *choice
   *if ((nb_forge_open) and (cr_can))
     # Press your insignia to Durgan's notice and take the burnt-smithy job.
@@ -272,6 +281,22 @@
   *if (psp_full)
     # Take the vermin job (${psp_place}).
       *goto nb_ps_full
+  *if ((nb_perf_here) and (nb_dusk))
+    # Go to your evening booking (${rj_perf_place}). [~10 min]
+      *set rj_perf_walked_in false
+      *goto_scene port_valen/radiant/hall_perform rj_perf_arrive
+  *if ((nb_perf_here) and (not(nb_dusk)))
+    # Your evening booking (${rj_perf_place}) starts at dusk.
+      *goto nb_pf_closed
+  *if ((pfp_open) and (cr_can))
+    # Press your insignia to the posting and take the evening booking (${pfp_place}).
+      *goto nb_pf_sign
+  *if ((pfp_open) and (not(cr_can)))
+    # Take the evening booking (${pfp_place}).
+      *goto nb_pf_need
+  *if (pfp_full)
+    # Take the evening booking (${pfp_place}).
+      *goto nb_pf_full
   *if (cr_lot_here)
     # Walk over to the wagon lot, where the line is making up.
       *goto_scene port_valen/radiant/hall_courier cr_lot_go
@@ -365,5 +390,26 @@
 
 *label nb_ps_need
 *gosub_scene port_valen/radiant/hall_pests ps_need_body
+*page_break Step back from the notices…
+*goto nb_read
+
+*label nb_pf_sign
+*gosub_scene port_valen/radiant/hall_perform pf_sign_body
+*page_break Look over the remaining notices…
+*goto nb_read
+
+*label nb_pf_full
+*gosub_scene port_valen/radiant/hall_perform pf_full_body
+*page_break Step back from the notices…
+*goto nb_read
+
+*label nb_pf_need
+*gosub_scene port_valen/radiant/hall_perform pf_need_body
+*page_break Step back from the notices…
+*goto nb_read
+
+*label nb_pf_closed
+The music starts at dusk, and not before. You put the insignia away until the light begins to go.
+*comment page-break: ok brief reminder beat before returning to the notice board
 *page_break Step back from the notices…
 *goto nb_read

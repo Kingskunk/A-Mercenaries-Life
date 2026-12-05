@@ -57,6 +57,10 @@
 *set bty_origin "af"
 *gosub_scene forts/bounty_board bb_hand_flags
 *choice
+  *if (((rj_perf_stage = "active") and ((rj_perf_origin = "af") and (campaign_day <= rj_perf_until))) and (time_period = "Dusk"))
+    # [b]Your evening booking[/b]: ${rj_perf_place}. [~10 min]
+      *set rj_perf_walked_in false
+      *goto_scene port_valen/radiant/hall_perform rj_perf_arrive
   # [b]The Drowned Oar Taphouse[/b]: meals, beds and the lower wharves. [~5 min]
     *goto_scene alderford/drowned_oar af_oar
   *if (af_ok_hall)

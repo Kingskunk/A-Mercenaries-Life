@@ -1,0 +1,60 @@
+{
+  "note": "Regional Music for an Evening (Wealthy Village Inn): play three sets at Barolo's Red Stave for Odalie Hollowell, collect village pay (2c fee + 3x3c tips = 11c) + House Gault Insignia credit + hot meal, and return via cr_back (refresh-safe).",
+  "scene": "port_valen/radiant/hall_perform",
+  "label": "rj_perf_arrive",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Marketday",
+  "rand": "high",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "campaign_day": 3,
+    "clock_hour": 18,
+    "clock_minute": 30,
+    "time_period": "Dusk",
+    "day_of_week": "Marketday",
+    "has_hall_insignia": true,
+    "hall_gault_registered": true,
+    "hall_insignia_rank_gault": "listed",
+    "hall_jobs_gault": 0,
+    "has_lute": true,
+    "rj_perf_stage": "active",
+    "rj_perf_week": 1,
+    "rj_perf_origin": "nv",
+    "rj_perf_origin_name": "Barolo",
+    "rj_perf_where": "village",
+    "rj_perf_venue": 1,
+    "rj_perf_place": "the Red Stave, the common room",
+    "rj_perf_inn_name": "the Red Stave",
+    "rj_perf_keeper": "Odalie Hollowell",
+    "rj_perf_keeper_first": "Odalie",
+    "rj_perf_keeper_sex": "f",
+    "rj_perf_gov": "gault",
+    "rj_perf_until": 4,
+    "rj_perf_walked_in": false
+  },
+  "steps": [
+    { "pick": "Take your seat and begin the first set." },
+    { "pick": "Play something loud" },
+    { "pick": "Play a clever comic number" },
+    { "pick": "Play a tender ballad" }
+  ],
+  "watch": ["rj_perf_stage", "rj_perf_origin", "rj_perf_where", "hall_jobs_gault"],
+  "expect": {
+    "coinDelta": 11,
+    "vars": {
+      "rj_perf_stage": "done",
+      "rj_perf_origin": "nv",
+      "rj_perf_where": "village",
+      "hall_jobs_gault": 1
+    },
+    "text": [
+      "The common room of the Red Stave",
+      "Odalie Hollowell catches your eye",
+      "Paid by Odalie Hollowell: 11 Copper Bits, a fee of 2 and 9 in tips",
+      "Insignia · House Gault · 1 job finished"
+    ]
+  }
+}

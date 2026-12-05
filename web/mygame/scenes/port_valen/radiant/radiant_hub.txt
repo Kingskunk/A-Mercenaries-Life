@@ -109,9 +109,12 @@ You hold the insignia flat in your palm, and the terms you signed for run across
     *set rh_far true
 *if ((rj_perf_stage = "active") and (campaign_day <= rj_perf_until))
   *temp rh_pdays ((rj_perf_until - campaign_day) + 1)
-  [b]Music for an Evening[/b]: ${rj_perf_place}. A fee, and whatever the room gives. Starts at dusk. Open @{(rh_pdays = 1) one more day|${rh_pdays} more days}.
-  *if (not(rh_here = rj_perf_where))
-    *set rh_far true
+  *if (rj_perf_origin = "pv")
+    [b]Music for an Evening[/b]: ${rj_perf_place}. A fee, and whatever the room gives. Starts at dusk. Open @{(rh_pdays = 1) one more day|${rh_pdays} more days}.
+    *if (not(rh_here = rj_perf_where))
+      *set rh_far true
+  *else
+    [b]Music for an Evening[/b]: ${rj_perf_place} (${rj_perf_origin_name}). A fee, and whatever the room gives. Starts at dusk. Open @{(rh_pdays = 1) one more day|${rh_pdays} more days}.
 
 *comment The parcels the player carries (hall_courier.txt): nothing to walk to from here, since a parcel is delivered from the map card of its place, so they are only listed.
 *if (crs1_on)
@@ -170,11 +173,11 @@ You hold the insignia flat in your palm, and the terms you signed for run across
   *if ((((rj_watch_stage = "active") and (campaign_day <= rj_watch_until)) and (rh_here = "docks")) and (not(rh_dusk)))
     # [b]The warehouse door[/b]: the watch signs on at dusk.
       *goto rh_watch_closed
-  *if ((((rj_perf_stage = "active") and (campaign_day <= rj_perf_until)) and (rh_here = rj_perf_where)) and (rh_dusk))
+  *if ((((rj_perf_stage = "active") and ((rj_perf_origin = "pv") and (campaign_day <= rj_perf_until))) and (rh_here = rj_perf_where)) and (rh_dusk))
     # [b]The evening[/b]: ${rj_perf_place}. [~10 min]
       *set rj_perf_walked_in false
       *goto_scene port_valen/radiant/hall_perform rj_perf_arrive
-  *if ((((rj_perf_stage = "active") and (campaign_day <= rj_perf_until)) and (rh_here = rj_perf_where)) and (not(rh_dusk)))
+  *if ((((rj_perf_stage = "active") and ((rj_perf_origin = "pv") and (campaign_day <= rj_perf_until))) and (rh_here = rj_perf_where)) and (not(rh_dusk)))
     # [b]The evening[/b]: the music starts at dusk.
       *goto rh_perf_closed
   *if ((((rj_escort_stage = "active") and (campaign_day <= rj_escort_until)) and (rj_escort_from = "pv")) and (rh_here = "middle_ward"))

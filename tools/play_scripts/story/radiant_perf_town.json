@@ -1,0 +1,44 @@
+{
+  "note": "Regional Music for an Evening (Town Board): sign Hartwell's evening performance posting on the Notice Board at Dusk and launch it from the board (refresh-safe).",
+  "scene": "port_valen/radiant/notice_board",
+  "label": "nb_read",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Marketday",
+  "rand": "high",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "cr_origin": "ht",
+    "cr_inline": false,
+    "campaign_day": 3,
+    "clock_hour": 18,
+    "clock_minute": 15,
+    "time_period": "Dusk",
+    "day_of_week": "Marketday",
+    "has_hall_insignia": true,
+    "hall_gault_registered": true,
+    "hall_insignia_rank_gault": "listed",
+    "hall_jobs_gault": 0,
+    "rj_perf_stage": "none"
+  },
+  "steps": [
+    { "pick": "Press your insignia to the posting and take the evening booking" },
+    { "pick": "Go to your evening booking" }
+  ],
+  "watch": ["rj_perf_stage", "rj_perf_origin", "rj_perf_where", "rj_perf_gov"],
+  "expect": {
+    "vars": {
+      "rj_perf_stage": "active",
+      "rj_perf_origin": "ht",
+      "rj_perf_where": "town",
+      "rj_perf_gov": "gault"
+    },
+    "text": [
+      "Evening Performance",
+      "under the Hall's counterseal",
+      "Job taken: Music for an Evening"
+    ]
+  }
+}
