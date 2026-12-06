@@ -1,0 +1,34 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_menu",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Afternoon",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "note": "Both gangs dead: sleep eight hours on the brigands' bedrolls in the Coffin Hall, under the part of the roof that held. Fatigue clears.",
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 4,
+    "ab_seen": true,
+    "ab_brigands": "dead",
+    "ab_inner": "dead",
+    "ab_loot_taken": true,
+    "ab_inner_loot_taken": true,
+    "current_district": "ashstone_barrow",
+    "minutes_since_rest": 900
+  },
+  "steps": [
+    { "pick": "Go in through the doorway" },
+    { "pick": "Go west, into the hall" },
+    { "pick": "Lie down on a bedroll" },
+    { "pick": "Go east, back to the door" }
+  ],
+  "watch": ["minutes_since_rest", "time_period", "hp_current"],
+  "expect": {
+    "vars": { "minutes_since_rest": 0, "dg_pos": "asb_x1" },
+    "text": ["Half of it has fallen in", "Daylight falls through the gap", "their bedrolls still lie along the wall", "You slept 8 hours in the Coffin Hall"]
+  }
+}

@@ -290,6 +290,12 @@ The woman looks you up and down, then past you, down the empty stair. "One rider
 *comment ------------------------------------------------------------------------------------
 *label ab_fight
 *set scenery_combat_place "ashstone_barrow"
+*set combat_terrain_layout "fixed"
+*comment The battlefield (2026-12-06): the fallen block you came up behind, then the stair itself between you and the camp.
+*set combat_terrain1_type "cover"
+*set combat_terrain1_position 3
+*set combat_terrain2_type "difficult_terrain"
+*set combat_terrain2_position 4
 *set combat_player_can_die true
 *set combat_is_nonlethal false
 *set combat_open_sky true
@@ -457,14 +463,101 @@ You duck under the roots that hang over the lintel and step through the doorway.
   *if (load_stuck)
     *gosub_scene calendar load_block_line
     *goto ab_here
-*set dg_dest_hall false
+*comment Giant rats in Hallways 1 and 5 (the designer's notes, 2026-12-06): a step into either rolls for an encounter.
+*set dg_dest_hall ((dg_dest = "asb_j1") or (dg_dest = "asb_j5"))
 *gosub_scene dungeon dg_step
+*if (dg_enc_now)
+  *goto ab_encounter
 *goto ab_here
 
 *label ab_wait
 *set dg_dest dg_pos
-*set dg_wait_roll_ok false
+*set dg_wait_roll_ok ((dg_pos = "asb_j1") or (dg_pos = "asb_j5"))
 *gosub_scene dungeon dg_wait
+*if (dg_enc_now)
+  *goto ab_encounter
+*goto ab_here
+
+*comment THE RATS (2026-12-06). The table (ab_table) has three rows of giant rats, so a run meets them at most three times. The rats begin unaware, as the Silt-Gate
+*comment mire-rats do: creep up (Stealth DC 13, a pass is a surprise round), stand and let them come, or back away (Stealth DC 11). Two of the library's
+*comment "mire_rat", named giant rats. A fight lost ("rescued") blacks out; a fight fled is one step back.
+*label ab_encounter
+*set dg_enc_now false
+*comment The barrow is lit everywhere (ab_here sets the same), and a replay of this page must read it the same.
+*set dg_lit_here true
+
+A dry scrabbling comes from the rubble along the wall, and then a chorus of thin squeals. Two rats the size of terriers push out from between the stones and stop in the middle of the passage, noses working, their fur grey with dust. The larger one has a torn ear. They nose along the floor, busy with something there.
+*choice
+  # Creep up on them and strike first.@{show_stat_hints  [DEX (Stealth) DC 13, a pass takes the first strike]|}
+    *gosub_scene dice_engine roll_skill_check 13 "stealth" "" "" "" "" ""
+    *if (check_success)
+      You keep to the wall and set each foot down softly, on bare stone between the loose chips. The rats go on nosing at the floor until you are almost on top of them.
+
+      *set advantage true
+      *set combat_player_surprise true
+      [b][🗡️ Unnoticed: the rats lose their first turn and you strike with advantage][/b]
+    *else
+      A chip of stone cracks under your heel, and both heads snap round. The squeals stop for a breath, and then the pair come at you low and fast.
+
+      *set combat_enemy_advantage true
+      [b][⚠️ Spotted: the rats strike first][/b]
+    *goto ab_rats_fight
+  # Stand your ground and let them come.
+    You stamp once on the stone. Both heads turn, and the pair come at you together.
+    *goto ab_rats_fight
+  # Back away quietly.@{show_stat_hints  [DEX (Stealth) DC 11]|}
+    *gosub_scene dice_engine roll_skill_check 11 "stealth" "" "" "" "" ""
+    *if (check_success)
+      You ease back the way you came, one placed step at a time, until the squealing is a mutter in the rubble behind you.
+      *goto ab_step_back
+    *else
+      Your boot scrapes the floor as you back away. The squealing stops, and both rats wheel toward the sound.
+
+      *set combat_enemy_advantage true
+      [b][⚠️ Spotted: the rats strike first][/b]
+      *goto ab_rats_fight
+
+*label ab_rats_fight
+*set scenery_combat_place "ashstone_barrow"
+*set combat_terrain_layout "fixed"
+*comment The battlefield (2026-12-06): loose rubble across the passage.
+*set combat_terrain1_type "difficult_terrain"
+*set combat_terrain1_position 4
+*set combat_is_nonlethal false
+*set combat_lib_1 "mire_rat"
+*set combat_enemy_name_override "Giant Rat (Lead)"
+*set combat_enemy_epithet_override "the lead giant rat"
+*set combat_lib_2 "mire_rat"
+*set combat_enemy2_name_override "Giant Rat (Flank)"
+*set combat_enemy2_epithet_override "the flanking giant rat"
+*gosub_scene dungeon dg_fight_prep
+*set combat_player_can_die true
+*comment MORALE OFF: the victory text says both rats were beaten.
+*set combat_no_morale true
+*gosub_scene combat fight_library
+*set combat_player_can_die false
+*set scenery_combat_place ""
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_enemy_epithet "the giant rats in the barrow"
+  *goto_scene death death_screen
+*if (combat_outcome = "rescued")
+  You go down hard, and the dark closes over you. When you come to, a long time has passed, and the rats are gone. You get up slowly.
+  *gosub_scene dungeon dg_blackout
+  *goto ab_here
+*if (combat_outcome = "fled")
+  You break away and back off the way you came, until the squealing falls behind you.
+  *goto ab_step_back
+The last rat goes still, and the scrabbling stops. There is nothing on them worth the knife.
+
+*goto ab_here
+
+*comment One step back the way you came, at the usual cost. dg_dest is read from dg_from inside the step's own lock (dg_step changes dg_from).
+*label ab_step_back
+*if (not(dg_step_locked)) or (not(locked_dg_step_page_id = page_id))
+  *set dg_dest dg_from
+  *set dg_dest_hall false
+*gosub_scene dungeon dg_step
 *goto ab_here
 
 *comment THE BARROW IS LIT (the designer, 2026-12-05): the gang's fires and fire bowls burn in every room and passage, so the light rules are not in play here yet. Every page
@@ -533,7 +626,10 @@ You duck under the roots that hang over the lintel and step through the doorway.
   Behind you, the doorway is a square of night, and the wind sighs through it past an old door of heavy planks that hangs open against the wall.
 *else
   Daylight falls in through the doorway behind you, past an old door of heavy planks that hangs open against the wall.
-Ahead lies the near end of a long, low hall, where a thin mist hangs over the floor and heaps of fallen rock rise out of it, pale in the glow from deeper in.
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Ahead lies the near end of a long, low hall, half choked with fallen stone, where a thin mist lies over the floor. Farther in, starlight comes down through a great gap in the roof.
+*else
+  Ahead lies the near end of a long, low hall, half choked with fallen stone, where a thin mist lies over the floor. Farther in, light comes down through a great gap in the roof and lies pale across the rubble.
 *if (ab_inner = "here")
 
   Far off at the west end, orange firelight flickers on the walls, and two voices carry to you through the mist.
@@ -565,13 +661,20 @@ Ahead lies the near end of a long, low hall, where a thin mist hangs over the fl
 
 [b]◈ THE COFFIN HALL[/b]
 *line_break
-The hall is long and low, and two square pillars hold up its roof. A thin mist hangs over the floor and curls around the coffins along the walls, most of their lids pushed aside, with heaps of rubble between them. Against the north wall a few worn steps climb to a raised platform, where one great coffin lies alone. In the middle of the floor a smooth, pale rock gives off a soft, steady glow of its own, enough to light the whole hall. At the west end, a low passage leads out of the hall.
+The hall is long and low, and two square pillars hold up what is left of its roof. Half of it has fallen in. Great blocks of carved stone, broken columns and a slab with a frieze still on it lie heaped across the floor, among the coffins along the walls, most of their lids pushed aside. A thin mist hangs low between them. Against the north wall a few worn steps climb to a raised platform, where one great coffin lies alone.
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Through the gap overhead you can see the night sky, and a cold draught comes down with the starlight.
+*elseif (time_period = "Dusk")
+  The light coming down through the gap overhead is turning grey and dim.
+*else
+  Daylight falls through the gap overhead in a broad, slanting shaft, bright with drifting dust.
+At the west end, a low passage leads out of the hall.
 *if (ab_inner = "here")
 
   Near its mouth, the two brigands sit by their fire among crates and bedrolls, with picks and a pry bar stacked against a coffin. They watch you, and let you be.
 *elseif (ab_inner = "dead")
 
-  Near its mouth, a ring of blackened stones and a few split crates mark where the brigands camped.
+  Near its mouth, a ring of blackened stones and a few split crates mark where the brigands camped, and their bedrolls still lie along the wall, under the part of the roof that held.
 *label ab_r1_menu
 *choice
   # Go east, back to the door.
@@ -584,6 +687,8 @@ The hall is long and low, and two square pillars hold up its roof. A thin mist h
     *goto ab_hall_loot
   *if ((ab_inner != "here") and (not(ab_grave_coins))) # Search the rubble at the foot of the platform.
     *goto ab_grave_search
+  *if (ab_inner != "here") # Lie down on a bedroll by the old fire and sleep. [~8 Hours]
+    *goto ab_r1_sleep
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
 
@@ -599,11 +704,11 @@ You start across the hall, between the pillars and the open coffins. Orange fire
 
   Two of them sit by a fire at the west end of the hall, with picks, a pry bar and a coil of rope stacked against a coffin beside them. "Rook's wasting coin on that lot outside," grumbles a lean fellow with a spear across his lap. "Three more mouths, and not one of them can swing a pick."
 
-  "Sefton Rook knows what he's about," answers his companion, grey at the temples, with a hand axe at her hip. "Nine of us now, and that's enough. Once the Factor and Rook get the pathway open, there's gold in this hill. Old gold, from before the Empire. We'll be rich."
+  "Sefton Rook knows what he's about," answers his companion, grey at the temples, with a hand axe at her hip. "Once the Factor and Rook get the pathway open, there's gold in this hill. Old gold, we'll be rich."
 
   "If they get it open."
 
-  "Who crept into Marlow's storeroom and took that gilded amulet for him? We did. Rook says it's the key to the whole thing." She spits into the fire. "And the new lot on the stair get the same share as us. That's what galls me."
+  "Who crept into Marlow's storeroom and took that gilded amulet for him? We did. The Factor says it's the key to the whole thing." She spits into the fire. "And the new lot on the stair get the same share as us. That's what galls me."
 
   Neither of them has looked your way.
   *goto ab_inner_unseen_menu
@@ -742,6 +847,14 @@ You come out of the passage straight into their firelight, and the two of them a
 *comment THE FIGHT in the hall. The lackeys from the stair (slots 3 to 5) join on round 4 if they are still camped outside.
 *label ab_inner_fight
 *set scenery_combat_place "ashstone_barrow"
+*set combat_terrain_layout "fixed"
+*comment The battlefield (2026-12-06): an open coffin at your side, rubble from the fallen roof between you, and the brigands crates behind them.
+*set combat_terrain1_type "cover"
+*set combat_terrain1_position 3
+*set combat_terrain2_type "difficult_terrain"
+*set combat_terrain2_position 4
+*set combat_terrain3_type "cover"
+*set combat_terrain3_position 5
 *set combat_player_can_die true
 *set combat_is_nonlethal false
 *set combat_open_sky false
@@ -908,6 +1021,55 @@ The hall goes quiet except for the crackle of the fire. You go through the pair'
 You work along the foot of the platform, where the rubble lies thickest. Among the stone chips you find five small coins, dark with age and worn almost smooth. A face is still struck on them that no living coiner uses. Old or not, silver is silver, and a changer will give you 15 copper bits for the lot.
 *goto ab_r1_menu
 
+*comment THE CAMP SLEEP (2026-12-06, the designer's notes: the hall is a place to sleep). Eight hours on the brigands' bedrolls, under the part of the roof that held, so
+*comment no weather; done the way the Longshade den does it (advance_time, the food note, the death check, resolve_sleep), all under ab_sleep_locked.
+*label ab_r1_sleep
+*if (not(ab_sleep_locked)) or (not(locked_ab_sleep_page_id = page_id))
+  *gosub_scene calendar food_note_clear
+  *set hours_to_pass 8
+  *set minutes_to_pass 0
+  *set time_advance_call_id "ab_r1_sleep"
+  *gosub_scene calendar advance_time
+  *gosub_scene calendar food_note_build
+  *set ab_sleep_note food_eaten_note
+  *gosub_scene calendar recalc_hp_from_neglect
+  *if (hp_current <= 0)
+    *set death_cause "starvation"
+    *if (neglect_damage_fatigue > neglect_damage_hunger)
+      *set death_cause "exhaustion"
+    *goto_scene death death_screen
+  *set sleep_location_id "ab_camp"
+  *set sleep_is_shared false
+  *set sleep_is_permanent_home false
+  *set sleep_is_paid_inn false
+  *set sleep_tier_name "none"
+  *set sleep_tier_stat1 "none"
+  *set sleep_tier_bonus1 0
+  *set sleep_tier_stat2 "none"
+  *set sleep_tier_bonus2 0
+  *gosub_scene calendar resolve_sleep
+  *set ab_sleep_locked true
+  *set locked_ab_sleep_page_id page_id
+You pick the least sour of the bedrolls and lay it out against the wall, where the roof still holds. The coffins stand silent around you in the mist, and somewhere in the rubble small stones settle now and then.
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+
+  You wake stiff and cold. The gap in the roof is dark, with a few stars in it.
+*elseif (time_period = "Dusk")
+
+  You wake stiff and cold. The light in the gap overhead is fading.
+*else
+
+  You wake stiff and cold, with daylight coming down through the gap in the roof.
+*if (not(sleep_gear_note = ""))
+  ${sleep_gear_note}
+
+[b][🛏 You slept 8 hours in the Coffin Hall. Fatigue cleared.][/b]
+*if (not(ab_sleep_note = ""))
+  *line_break
+  ${ab_sleep_note}
+
+*goto ab_r1_menu
+
 *comment ------------------------------------------------------------------------------------
 *comment THE WAY ON (2026-12-05): the passages from the Coffin Hall to the Hall of Guardians (room 2), the Factor's Office (room 3) and the Webbed Hall (room 4), along the
 *comment designer's route on the battle map. The three rooms are placeholders, environment only, until each is designed; their names on the map are placeholders too.
@@ -946,8 +1108,8 @@ The passage bends north, then west through a long room where a few old crates an
 
 *comment ------------------------------------------------------------------------------------
 *comment THE HALL OF GUARDIANS (asb_r2), the designer's room (2026-12-06, from the plotter notes). A lever on the floor and three turning statues on the balcony
-*comment above (a warrior, an archer, a figure with a dagger) work an old lock: with all three facing north, into their niches, the lever sinks the slab that shuts
-*comment the narrow way up to the Forgotten Shrine (ab_shrine_open, which also shows that way on the map). Any other setting fires poison darts at whoever
+*comment above (a warrior, an archer, a figure with a dagger; each has a twin by the lever below that turns with it) work an old lock: with all three facing north,
+*comment into their niches, the lever draws a section of the northwest wall up into the ceiling and opens the stone pathway to the Forgotten Shrine (ab_shrine_open, which also shows that way on the map). Any other setting fires poison darts at whoever
 *comment pulls: 1d4 darts of 2d4 poison each, no save (ab_darts). The statues start as Rook left them, south, south, east (ab_st_*).
 *comment SEFTON ROOK, the gang's leader, is here trying to open it (ab_rook "here", then "dead"). The talk DCs are 18, above any of his crew's. A talk that works
 *comment gets the comedy the designer asked for: he takes you on as one of the new hands he sent for, and has you pull the lever while he turns the statues to
@@ -959,6 +1121,8 @@ The passage bends north, then west through a long room where a few old crates an
 *if (ab_rook = "here")
   *if (ab_rook_angry)
     *goto ab_rook_waiting
+  *if (not(ab_rook_seen))
+    *goto ab_rook_approach
   *goto ab_rook_meet
 
 [b]◈ THE HALL OF GUARDIANS[/b]
@@ -966,14 +1130,14 @@ The passage bends north, then west through a long room where a few old crates an
 *gosub ab_hall_room
 *if (ab_rook = "dead")
 
-  Two bodies lie on the floor: one face down by the lever, the other at the foot of the balcony stair.
+  Three bodies lie on the floor: two beside the lever, bristling with darts, and @{ab_rook_named Rook|the gang leader} at the foot of the balcony stair.
 *label ab_r2_menu
 *choice
   # Go south, down the steps.
     *set dg_dest "asb_j5"
     *goto ab_move
   *if (ab_shrine_open)
-    # Go northwest, up the narrow way.
+    # Go northwest, up the stone pathway.
       *set dg_dest "asb_r5"
       *goto ab_move
   # Climb the stair to the balcony.
@@ -992,12 +1156,15 @@ The passage bends north, then west through a long room where a few old crates an
 
 *comment The hall itself, as the designer's battle map shows it. The way up to the shrine reads as shut or open.
 *label ab_hall_room
-The steps bring you up into a broad hall. Two great round fire pits, rimmed with stone, burn red and low, and the air smells of smoke. A heap of fallen rock lies in the middle of the floor, and on the west side a round basin sits in an alcove. A balcony runs the length of the north side above you, with a stair climbing to it on the east, and three carved figures stand up there in niches. Close by the basin, an iron lever sticks up out of a round plinth.
+The steps bring you up into a broad, square hall. In each of its south corners a brazier burns on a knob of bare rock, and the air smells of smoke. Fallen stone lies heaped here and there, and on the west side a round basin sits in an alcove. A balcony runs the length of the north side above you, with a stair climbing to it on the east, and three carved figures stand up there in niches.
 
+In the middle of the floor an iron lever sticks up out of a round plinth. Around it stand three more figures, life-sized: a warrior with a spear, an archer with a bow, and a figure holding a dagger low at its side, each turned its own way.
 *if (ab_shrine_open)
-  Beyond the alcove, a narrow way climbs north into the dark, and cold air flows down it.
+
+  In the northwest corner, a whole section of the wall has drawn up into the ceiling, and beyond it a stone pathway climbs north into the dark. Cold air flows down it.
 *else
-  Beyond the alcove, a narrow way climbs north, and a little way up, a great slab blocks it completely.
+
+  In the northwest corner, past the alcove, the wall is one smooth face of dressed stone, finer work than anything else in the hall.
 *return
 
 *comment The way the statues face, one line each: north is into the niche.
@@ -1096,40 +1263,73 @@ The steps bring you up into a broad hall. Two great round fire pits, rimmed with
 *goto_scene death death_screen
 
 *comment ------------------------------------------------------------------------------------
-*comment MEETING ROOK. The first time he is described and asks who you are; after that, the page says he is still at work and waits.
+*comment COMING UP THE STEPS (the designer's notes, 2026-12-06): Rook is at the statues, talking to himself. A Stealth check (DC 15, above his crew's) decides
+*comment whether he hears you. Unheard, you overhear him (ab_rook_overheard: the Factor opened the way, went through with the amulet and left him shut out; his own
+*comment name) and may strike first with surprise, the best way to take him. Heard, he asks who you are, and the talk follows. NO TURNING BACK (the designer,
+*comment 2026-12-06): from the top of the steps there is no way back down while Rook lives, and his fight cannot be fled; it ends in his death or yours.
+*label ab_rook_approach
+
+[b]◈ THE HALL OF GUARDIANS[/b]
+*line_break
+*gosub ab_hall_room
+
+Up on the balcony, someone has his shoulder to the middle figure, turning it on its base with a slow grinding of stone, and below, the archer beside the lever turns with it. He is broad through the shoulders, with a short beard going grey and his sleeves pushed up past the elbow, and a longsword hangs at his hip. Beside the lever, two bodies lie on the floor, their backs and necks bristling with short black darts.
+
+He is talking, and nobody is answering him.
+*gosub_scene dice_engine roll_skill_check 15 "stealth" "" "" "" "" ""
+*if (check_success)
+  *set ab_rook_overheard true
+  *set ab_rook_named true
+  You sink down behind the top step before he can look round, and listen.
+
+  "Eleven years I've worked with him," the man tells the statues. "Eleven years, and that piece of shit just betrays me." He heaves the figure round another notch. "'Rook,' he says. 'Sefton Rook is the only man I'd trust with this.' Should have never trusted to leave him in this room alone." He kicks the base. "Fucking merchant lords, all a bunch of lies and cheats in the end."
+
+  He looks down at the bodies by the lever. "And you two couldn't even pull it right."
+
+  He continues to fiddle and adjust the statues, it appears that he has not seen you.
+  *goto ab_rook_unseen_menu
+*set ab_rook_seen true
+Your boot scuffs the top step. The man stops talking and straightens, breathing hard, and looks down at you. "And who are you?"
+*goto ab_rook_talk
+
+*label ab_rook_unseen_menu
+*choice
+  # Go up the stair behind him and strike first. [Lethal Combat]
+    *set ab_rook_seen true
+    You take the stair two steps at a time. He hears you at the top and turns, but too late, with the longsword still in its scabbard.
+    *set combat_player_surprise true
+    *set advantage true
+    *set combat_enemy_advantage false
+    *page_break Fight…
+    *goto ab_rook_fight
+  # Step out and call up to him.
+    *set ab_rook_seen true
+    You stand up on the top step. Rook spins round, a hand on his sword, and looks down at you. "And who are you?"
+    *goto ab_rook_talk
+
+*comment MEETING ROOK AGAIN: he has seen you, and he is not angry yet. He is still at work and waits.
 *label ab_rook_meet
 
 [b]◈ THE HALL OF GUARDIANS[/b]
 *line_break
 *gosub ab_hall_room
 
-*if (not(ab_rook_seen))
-  *set ab_rook_seen true
-  Up on the balcony, someone has his shoulder to the middle figure, turning it on its base with a slow grinding of stone. He is broad through the shoulders, with a short beard going grey and his sleeves pushed up past the elbow, and a longsword hangs at his hip. Below him, by the lever, a body lies face down with short black darts standing out of its back and neck.
-
-  The broad man straightens and looks down at you, breathing hard. "And who are you?"
-*else
-  Up on the balcony, the broad man with the longsword is still at the statues. He looks down as you come up the steps and waits for you to speak.
+Up on the balcony, @{ab_rook_named Rook|the broad man with the longsword} is still at the statues. He looks down as you come up the steps and waits for you to speak.
 
 *label ab_rook_talk
 *choice
-  # @{ab_overheard "Rook? They sent me in from the stair. You wanted more hands."|"They sent me in from the stair. Said you wanted more hands."}@{show_stat_hints  [Deception DC 18]|}
+  # @{((ab_overheard) or (ab_rook_overheard)) "Rook? They sent me in. You wanted more hands."|"They sent me in. Said you wanted more hands."}@{show_stat_hints  [Deception DC 18]|}
     *goto ab_rook_deceive
-  # "Looks like that lock has you beat. Let me have a go at it."@{show_stat_hints  [Persuasion DC 18]|}
+  # "Looks like that puzzle has you beat. Let me have a go at it."@{show_stat_hints  [Persuasion DC 18]|}
     *goto ab_rook_persuade
   # Run for the stair and go at him while he's up there. [Lethal Combat]
     You make for the stair. He sees you coming, swears, and has the longsword out before you reach the top.
     *set combat_enemy_advantage false
     *page_break Fight…
     *goto ab_rook_fight
-  # Go south, down the steps.
-    You back down the steps. "Go on, then," he calls after you, and the grinding of stone starts up again.
-
-    *set dg_dest "asb_j5"
-    *goto ab_move
 
 *label ab_rook_deceive
-*if (ab_overheard)
+*if ((ab_overheard) or (ab_rook_overheard))
   "Rook?" you call up. "They sent me in from the stair. Said you wanted more hands."
 *else
   "They sent me in from the stair," you call up. "Said you wanted more hands."
@@ -1144,7 +1344,7 @@ The steps bring you up into a broad hall. Two great round fire pits, rimmed with
 *goto ab_rook_fight
 
 *label ab_rook_persuade
-"Looks like that lock has you beat," you call up to him. "Old stonework like this is half a puzzle and half patience. Let me have a go at it."
+"Looks like that puzzle has you beat," you call up to him. "Old stonework like this is half a puzzle and half patience. Let me have a go at it."
 *gosub_scene dice_engine roll_skill_check 18 "persuasion" "" "" "" "" ""
 *if (check_success)
   He snorts, but he looks at the statues, then back at you. "A go." He wipes his hands on his shirt. "Fine. You'll do. Sefton Rook. Call me Rook."
@@ -1161,9 +1361,9 @@ The steps bring you up into a broad hall. Two great round fire pits, rimmed with
 
 He nods down at the lever. "And you're in time to be useful. I've got them right this time. I'm sure of it. Haul that down."
 
-You look at the body on the floor, at the darts in its neck. "Like he did?"
+You look at the two bodies by the lever, at the darts standing out of them. "Like they did?"
 
-"Harl?" Rook leans on the balustrade. "Harl pulled it wrong. I had the archer facing the wrong way. It's right now. Go on."
+"Harl and Benet?" Rook leans on the balustrade. "Harl pulled it wrong. Then Benet pulled it wrong. I had the archer facing the wrong way. It's right now. Go on."
 
 *label ab_rook_ask
 *choice
@@ -1214,13 +1414,13 @@ You look at the body on the floor, at the darts in its neck. "Like he did?"
 *label ab_rook_suspicious
 Rook does not touch the statues this time. He looks down at you for a long while, at the blood on you and the darts on the floor around your feet.
 
-"Six times," he says. "Harl went down on the first. And I've never seen your face before you walked up those steps." He comes to the top of the stair. "Who took you on? Which of mine?"
+"Six times," he says. "Harl and Benet went down on the first. And I've never seen your face before you walked up those steps." He comes to the top of the stair. "Who took you on? Which of mine?"
 *choice
   # "The ones out on the stair."
     "The ones out on the stair," you tell him.
 
     "They take nobody on. I told them not to." He draws the longsword.
-  *if (ab_overheard) # "The Factor sent me."
+  *if ((ab_overheard) or (ab_rook_overheard)) # "The Factor sent me."
     "The Factor sent me," you tell him.
 
     Rook laughs, short and hard. "The Factor sends letters, not people." He draws the longsword.
@@ -1232,7 +1432,7 @@ Rook does not touch the statues this time. He looks down at you for a long while
 *page_break Fight…
 *goto ab_rook_fight
 
-*comment Back after a fight he survived, or a talk he saw through: he fights on sight.
+*comment Rook angry and still here: no path in play leads back here now (no way out of the room, no fleeing), but the page stays so the state can never strand the player.
 *label ab_rook_waiting
 
 [b]◈ THE HALL OF GUARDIANS[/b]
@@ -1244,20 +1444,25 @@ Rook does not touch the statues this time. He looks down at you for a long while
   # Stand and fight him. [Lethal Combat]
     *set combat_enemy_advantage false
     *goto ab_rook_fight
-  # Go south, down the steps.
-    You back down the steps. He follows as far as the top of them, and no farther.
-
-    *set dg_dest "asb_j5"
-    *goto ab_move
 
 *comment THE FIGHT. Rook alone, the hardest of the gang so far, and he never runs.
 *label ab_rook_fight
 *set ab_rook_angry true
 *set scenery_combat_place "ashstone_barrow"
+*set combat_terrain_layout "fixed"
+*comment The battlefield (2026-12-06): the statues round the lever, Rook among them, and the balcony stair at his back.
+*set combat_terrain1_type "cover"
+*set combat_terrain1_position 3
+*set combat_terrain2_type "cover"
+*set combat_terrain2_position 5
+*set combat_terrain3_type "high_ground"
+*set combat_terrain3_position 6
 *set combat_player_can_die true
 *set combat_is_nonlethal false
 *set combat_open_sky false
 *set combat_no_morale true
+*comment No turning back (the designer, 2026-12-06): once Rook has seen you, the room has no way out while he lives, and his fight cannot be fled.
+*set combat_no_flee true
 *set combat_lib_1 "swordsman"
 *if (ab_rook_named)
   *set combat_enemy_name_override "Sefton Rook"
@@ -1274,12 +1479,7 @@ Rook does not touch the statues this time. He looks down at you for a long while
 *if (combat_outcome = "player_died")
   *set death_cause "combat"
   *goto_scene death death_screen
-*if (combat_outcome = "victory")
-  *goto ab_rook_victory
-You break off and run for the steps, down into the dark below the hall. Rook comes after you as far as the top of them, and no farther.
-
-*set dg_dest "asb_j5"
-*goto ab_move
+*goto ab_rook_victory
 
 *label ab_rook_victory
 *set ab_rook "dead"
@@ -1290,7 +1490,7 @@ You break off and run for the steps, down into the dark below the hall. Rook com
 *set dg_mins 10
 *set dg_time_id "ab_rook_victory"
 *gosub_scene dungeon dg_time
-@{ab_rook_named Rook|The gang leader} goes down at the foot of the balcony stair and stays down. The fire pits crackle on in the quiet.
+@{ab_rook_named Rook|The gang leader} goes down at the foot of the balcony stair and stays down. The braziers crackle on in the quiet.
 
 His purse is heavy: 12 silver marks. His longsword lies beside him.
 *goto ab_r2_menu
@@ -1298,7 +1498,7 @@ His purse is heavy: 12 silver marks. His longsword lies beside him.
 *comment ------------------------------------------------------------------------------------
 *comment THE BALCONY: the three statues, turned a quarter at a time (north, east, south, west), and the clue in their niches (Investigation DC 13, 10 minutes a try).
 *label ab_balcony
-You climb the stair to the balcony. Up here the dust lies thick, scuffed by boots along the back wall where the three figures stand in their niches, each well over head height: a warrior with a spear, an archer with a bow, and a figure holding a dagger low at its side.
+You climb the stair to the balcony. Up here the dust lies thick, scuffed by boots along the back wall where three figures stand in their niches, each well over head height, twins of the three below: a warrior with a spear, an archer with a bow, and a figure holding a dagger low at its side.
 
 *label ab_balcony_look
 *gosub ab_facing_line ab_st_warrior "warrior"
@@ -1326,7 +1526,7 @@ You climb the stair to the balcony. Up here the dust lies thick, scuffed by boot
     *goto ab_r2_menu
 
 *label ab_balcony_turned
-You set your shoulder to it, and it grinds round a quarter turn on its base.
+You set your shoulder to it, and it grinds round a quarter turn on its base. Down on the floor, its twin by the lever turns with it.
 
 *goto ab_balcony_look
 
@@ -1381,7 +1581,7 @@ You go over the niches and the floor around the bases, and find thick dust, fres
     *set ab_shrine_open true
   You take hold of the lever and haul it down. Deep in the floor something clicks, then thuds. Nothing flies.
 
-  Past the basin, the slab in the narrow way shudders and sinks into the floor with a long grinding of stone. Cold air flows down from the dark above, smelling of old dust.
+  In the northwest corner, the smooth stretch of wall shudders, then rises into the ceiling with a long grinding of stone. Behind it, a stone pathway climbs north into the dark. Cold air flows down it, smelling of old dust.
 
   *goto ab_r2_menu
 *gosub ab_darts
@@ -1415,7 +1615,7 @@ A short passage runs east from the shrine, down a few worn steps, toward the fir
 *line_break
 A long room runs above the Hall of Guardians, with two square pillars down its middle and a fire bowl burning low in one corner. Old chests and broken crates are pushed against the west wall, their lids hanging open. To the east, a passage leads out through the far wall.
 *choice
-  # Go west, down toward the fire pits.
+  # Go west, down to the Hall of Guardians.
     *set dg_dest "asb_r2"
     *goto ab_move
   # Go east, along the passage.
@@ -1700,9 +1900,18 @@ A wide hall opens out, its floor broken by great heaps of fallen rock. Webs are 
 *comment ------------------------------------------------------------------------------------
 *comment DUNGEON HOOKS called from dungeon.txt by dg_table "ashstone_barrow".
 *comment ------------------------------------------------------------------------------------
-*comment No encounters yet: an empty table.
+*comment Giant rats, three times a run at most (the picker never repeats a row in one run). Only Hallways 1 and 5 roll (ab_move, ab_wait).
 *label ab_table
-*set dg_trow_count 0
+*set dg_trow_count 3
+*set dg_trow_id_1 "rats_a"
+*set dg_trow_lo_1 1
+*set dg_trow_hi_1 1
+*set dg_trow_id_2 "rats_b"
+*set dg_trow_lo_2 1
+*set dg_trow_hi_2 1
+*set dg_trow_id_3 "rats_c"
+*set dg_trow_lo_3 1
+*set dg_trow_hi_3 1
 *return
 
 *label ab_respawn

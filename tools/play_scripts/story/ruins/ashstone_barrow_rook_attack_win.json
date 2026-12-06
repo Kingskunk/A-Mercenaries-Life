@@ -8,8 +8,8 @@
   "refresh": true,
   "requireNoDeadSpace": true,
   "followScenes": true,
-  "note": "Rushing Rook without a word: a lethal fight he never runs from. A win pays 12 silver marks and his longsword can be taken.",
-  "seed": 12,
+  "note": "Sneaking up the steps unheard (Stealth DC 15): Rook is overheard cursing the Factor, then struck from behind with surprise. A lethal fight he never runs from. A win pays 12 silver marks and his longsword can be taken.",
+  "seed": 55,
   "stats": {
     "name": "Corin",
     "campaign_day": 4,
@@ -28,16 +28,18 @@
       "pick": "Go west, into the hall"
     },
     {
-      "pick": "Go west, into the passage"
+      "pick": "Go west, into the passage",
+      "rand": "high"
     },
     {
-      "pick": "Go west, along the passage"
+      "pick": "Go west, along the passage",
+      "rand": "high"
     },
     {
       "pick": "Go northwest, up the steps"
     },
     {
-      "pick": "Run for the stair"
+      "pick": "Go up the stair behind him"
     },
     {
       "pick": "Fight",
@@ -260,7 +262,7 @@
       "optional": true
     },
     {
-      "pick": "Take the gang leader's longsword"
+      "pick": "Take Rook's longsword"
     }
   ],
   "watch": [
@@ -269,17 +271,20 @@
     "ab_took_longsword",
     "combat_outcome",
     "silver",
-    "hp_current"
+    "hp_current",
+    "ab_rook_overheard"
   ],
   "expect": {
     "vars": {
       "ab_rook": "dead",
       "ab_rook_loot_taken": true,
-      "ab_took_longsword": true
+      "ab_took_longsword": true,
+      "ab_rook_overheard": true
     },
     "text": [
-      "Gang Leader",
-      "He sees you coming",
+      "it appears that he has not seen you",
+      "Should have never trusted",
+      "Sefton Rook",
       "12 silver marks",
       "You take the longsword"
     ]
