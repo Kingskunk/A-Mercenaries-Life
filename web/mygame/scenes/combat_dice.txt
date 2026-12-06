@@ -1237,11 +1237,14 @@ ${combat_player_dmg_roll_banner}
       *temp cea_xs combat_enemy_extra_dmg_dice_sides
       *if (cea_xs < 2)
         *set cea_xs 2
+      *comment The rider rolls combat_enemy_extra_dmg_dice_count dice (the giant spider's 2d6), doubled on a crit.
+      *temp cea_xn combat_enemy_extra_dmg_dice_count
+      *if (cea_xn < 1)
+        *set cea_xn 1
       *if (combat_enemy_crit)
-        *gosub_scene combat_spells roll_spell_dice 2 cea_xs
-        *set cea_extra_roll spell_roll_total
-      *else
-        *rand cea_extra_roll 1 cea_xs
+        *set cea_xn (cea_xn * 2)
+      *gosub_scene combat_spells roll_spell_dice cea_xn cea_xs
+      *set cea_extra_roll spell_roll_total
       *temp cea_extra_raw (cea_extra_roll + combat_enemy_extra_dmg_bonus)
       *temp cea_extra_bonus_str ""
       *if (combat_enemy_extra_dmg_bonus >= 0)

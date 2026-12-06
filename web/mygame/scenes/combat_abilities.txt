@@ -19,6 +19,7 @@
 *set ability_fact_uses 0
 *set ability_fact_extra_attacks 0
 *set ability_fact_dmg_dice_sides 0
+*set ability_fact_dmg_dice_count 1
 *set ability_fact_weapon ""
 *set ability_fact_dmg_type ""
 *set ability_fact_chance 0
@@ -27,6 +28,8 @@
 *set ability_fact_condition ""
 *set ability_fact_escape_dc 0
 *set ability_fact_src ""
+*set ability_fact_save ""
+*set ability_fact_save_dc 0
 *set ability_fact_dmg_bonus 0
 *set ability_fact_cond_name ""
 *set ability_fact_cond_icon ""
@@ -71,6 +74,26 @@
   *set ability_fact_dmg_type "slashing"
   *set ability_fact_cond_name "Off-Guard"
   *set ability_fact_cond_icon "🗡️"
+*if (afl_id = "giant_spider_venom")
+  *set ability_fact_name "Giant Spider Venom"
+  *set ability_fact_kind "on_hit_rider"
+  *set ability_fact_uses (0 - 1)
+  *set ability_fact_dmg_dice_sides 6
+  *set ability_fact_dmg_dice_count 2
+  *set ability_fact_dmg_bonus 0
+  *set ability_fact_dmg_type "poison"
+*if (afl_id = "giant_spider_web")
+  *set ability_fact_name "Web"
+  *set ability_fact_kind "action"
+  *set ability_fact_uses 2
+  *set ability_fact_chance 60
+  *set ability_fact_range_min 0
+  *set ability_fact_range_max 3
+  *set ability_fact_condition "restrained"
+  *set ability_fact_escape_dc 13
+  *set ability_fact_src "spider_web"
+  *set ability_fact_save "dexterity"
+  *set ability_fact_save_dc 13
 *if (afl_id = "hobbling_shot")
   *set ability_fact_name "Hobbling Shot"
   *set ability_fact_kind "attack_variant"
@@ -160,6 +183,10 @@
   *set ability_fact_dmg_dice_sides 2
   *set ability_fact_dmg_bonus 3
   *set ability_fact_dmg_type "poison"
+*if (afl_id = "web_walker")
+  *set ability_fact_name "Web Walker"
+  *set ability_fact_kind "trait"
+  *set ability_fact_uses (0 - 1)
 *comment GEN:END ability_facts_load
 *return
 
@@ -312,32 +339,63 @@
       *set aua_dc (aua_dc + 5)
   *temp aua_adv false
   *temp aua_dis false
-  *gosub_scene combat_dice condition_has aua_tp "blinded"
-  *if (condition_result)
-    *set aua_adv true
-  *gosub_scene combat_dice condition_has aua_p "blinded"
-  *if (condition_result)
-    *set aua_dis true
-  *if ({(aua_p & "frightened")} > 0)
-    *set aua_dis true
-  *rand aua_roll 1 20
-  *temp aua_roll_b 0
-  *if ((aua_adv) and (not(aua_dis)))
-    *rand aua_roll_b 1 20
-    *if (aua_roll_b > aua_roll)
-      *set aua_roll aua_roll_b
-    *set aua_note " (Advantage)"
-  *if ((aua_dis) and (not(aua_adv)))
-    *rand aua_roll_b 1 20
-    *if (aua_roll_b < aua_roll)
-      *set aua_roll aua_roll_b
-    *set aua_note " (Disadvantage)"
-  *set aua_total (aua_roll + combat_enemy_atk_bonus)
-  *set aua_hit (((aua_total >= aua_dc) or (aua_roll = 20)) and (not(aua_roll = 1)))
-  *rand aua_v 1 3
-  *if (aua_hit)
-    *if (not(ability_fact_condition = ""))
-      *gosub_scene combat_dice condition_apply aua_tp ability_fact_condition 1 ability_fact_escape_dc ability_fact_src
+  *comment A SAVE ACTION (the giant spider's Web, 2026-12-06): no attack roll; the target makes ability_fact_save against ability_fact_save_dc, and a failure counts as the hit.
+  *comment The save's banner is stored in ability_act_note (an attack action's note is only its advantage tag), so a replay prints the same save.
+  *temp aua_save_label ""
+  *if (not(ability_fact_save = ""))
+    *if (ability_fact_save = "strength")
+      *set aua_save_label "Strength"
+    *elseif (ability_fact_save = "dexterity")
+      *set aua_save_label "Dexterity"
+    *elseif (ability_fact_save = "constitution")
+      *set aua_save_label "Constitution"
+    *elseif (ability_fact_save = "intelligence")
+      *set aua_save_label "Intelligence"
+    *elseif (ability_fact_save = "wisdom")
+      *set aua_save_label "Wisdom"
+    *else
+      *set aua_save_label "Charisma"
+    *temp aua_lock 7
+    *if (aua_ally)
+      *set aua_lock (aua_tp#12)
+    *set {("combat_save_locked_" & aua_lock)} false
+    *set combat_save_quiet true
+    *gosub_scene combat_dice resolve_save aua_tp ability_fact_save aua_save_label ability_fact_save_dc aua_lock
+    *set combat_save_quiet false
+    *set aua_hit check_success
+    *set aua_dc ability_fact_save_dc
+    *set aua_note {("combat_save_banner_" & aua_lock)}
+    *rand aua_v 1 3
+    *if (aua_hit)
+      *if (not(ability_fact_condition = ""))
+        *gosub_scene combat_dice condition_apply aua_tp ability_fact_condition 1 ability_fact_escape_dc ability_fact_src
+  *else
+    *gosub_scene combat_dice condition_has aua_tp "blinded"
+    *if (condition_result)
+      *set aua_adv true
+    *gosub_scene combat_dice condition_has aua_p "blinded"
+    *if (condition_result)
+      *set aua_dis true
+    *if ({(aua_p & "frightened")} > 0)
+      *set aua_dis true
+    *rand aua_roll 1 20
+    *temp aua_roll_b 0
+    *if ((aua_adv) and (not(aua_dis)))
+      *rand aua_roll_b 1 20
+      *if (aua_roll_b > aua_roll)
+        *set aua_roll aua_roll_b
+      *set aua_note " (Advantage)"
+    *if ((aua_dis) and (not(aua_adv)))
+      *rand aua_roll_b 1 20
+      *if (aua_roll_b < aua_roll)
+        *set aua_roll aua_roll_b
+      *set aua_note " (Disadvantage)"
+    *set aua_total (aua_roll + combat_enemy_atk_bonus)
+    *set aua_hit (((aua_total >= aua_dc) or (aua_roll = 20)) and (not(aua_roll = 1)))
+    *rand aua_v 1 3
+    *if (aua_hit)
+      *if (not(ability_fact_condition = ""))
+        *gosub_scene combat_dice condition_apply aua_tp ability_fact_condition 1 ability_fact_escape_dc ability_fact_src
   *set {(aua_p & "ability_act_roll")} aua_roll
   *set {(aua_p & "ability_act_total")} aua_total
   *set {(aua_p & "ability_act_hit")} aua_hit
@@ -357,7 +415,10 @@
 *temp aua_verdict "MISS"
 *if (aua_hit)
   *set aua_verdict "HIT"
-[b][🎲 ${combat_enemy_name} ${ability_fact_name}: ${aua_roll}${aua_note} ${aua_bonus_str} = ${aua_total} vs AC ${aua_dc} — ${aua_verdict}][/b]
+*if (ability_fact_save = "")
+  [b][🎲 ${combat_enemy_name} ${ability_fact_name}: ${aua_roll}${aua_note} ${aua_bonus_str} = ${aua_total} vs AC ${aua_dc} — ${aua_verdict}][/b]
+*else
+  ${aua_note}
 *line_break
 *if ((aua_hit) and (ability_fact_condition = "restrained"))
   *if (aua_ally)
@@ -427,6 +488,7 @@
       *if ((ability_fact_dmg_dice_sides > 0) and (not(arr_dmg)))
         *set arr_dmg true
         *set {(arr_p & "extra_dmg_dice_sides")} ability_fact_dmg_dice_sides
+        *set {(arr_p & "extra_dmg_dice_count")} ability_fact_dmg_dice_count
         *set {(arr_p & "extra_dmg_bonus")} ability_fact_dmg_bonus
         *set {(arr_p & "extra_dmg_type")} ability_fact_dmg_type
       *if ((ability_fact_effect = "stun") and (not(arr_stun)))
@@ -440,6 +502,13 @@
 
 *comment TRAITS (3.4a step 5): does enemy slot aht_slot hold the trait aht_id (in any of its three ability slots, with uses left)? The answer is ability_has_trait_result.
 *comment The engine asks where the rule applies: Undead Fortitude in combat.txt fight_undead_fortitude_roll.
+*label web_walker_flag
+*comment WEB WALKER (2026-12-06): sets combat_web_walker_step for enemy slot wwf_slot before its movement is costed; the caller clears it after.
+*params wwf_slot
+*gosub ability_has_trait wwf_slot "web_walker"
+*set combat_web_walker_step ability_has_trait_result
+*return
+
 *label ability_has_trait
 *params aht_slot aht_id
 *temp aht_p (("combat_enemy" & aht_slot) & "_")

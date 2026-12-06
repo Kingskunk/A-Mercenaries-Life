@@ -191,7 +191,10 @@
 *comment Resolve the policy from the profile at score time instead of storing a copied set of four preference values
 *comment on every slot. This prevents a newly added terrain preference from requiring a migration of every actor field.
 *gosub_scene combat_types resolve_behavior_profile cstd_profile cstd_weapon
+*if (cstd_actor_kind = "enemy")
+  *gosub_scene combat_abilities web_walker_flag cstd_actor_slot
 *gosub_scene combat_movement combat_difficult_terrain_crossing_query cstd_current_position cstd_candidate_position
+*set combat_web_walker_step false
 *comment WATER PUTS IT OUT (2026-11-25, the user): a burning enemy that can think of it (not a beast, the feral profile, as with dousing) scores a water patch well, since
 *comment ending its turn there puts the fire out (condition_tick) and costs only its step, where dousing costs its whole action (combat.txt combat_burn_tick).
 *temp cstd_burning false
@@ -297,6 +300,10 @@
 *temp cawb_p (("combat_enemy" & cawb_slot) & "_")
 *temp cawb_range {(cawb_p & "range")}
 *if (cawb_range <= 0)
+  *return
+*comment Web Walker: webs never hold it, so it never waits at their edge.
+*gosub_scene combat_abilities ability_has_trait cawb_slot "web_walker"
+*if (ability_has_trait_result)
   *return
 *temp cawb_profile {(cawb_p & "behavior_profile")}
 *temp cawb_weapon {(cawb_p & "weapon_type")}
@@ -536,9 +543,11 @@
         *set camt_step + 1
       *else
         *set camt_step - 1
+      *gosub_scene combat_abilities web_walker_flag camt_i
       *gosub_scene combat_movement combat_difficult_terrain_crossing_query camt_position camt_step
       *temp camt_first_difficult combat_difficult_terrain_blocks_dash
       *gosub_scene combat_movement combat_difficult_terrain_crossing_query camt_step camt_actor_position
+      *set combat_web_walker_step false
       *if ((not(camt_first_difficult)) and (not(combat_difficult_terrain_blocks_dash)))
         *set camt_level 1
     *if (camt_level > combat_ai_melee_threat_level)

@@ -1316,7 +1316,13 @@ ${combat_blindness_banner}
   *temp rcw_here {(rcw_p & "position")}
   *temp rcw_held {(rcw_p & "restrained")}
   *if (((rcw_hp > 0) and (rcw_here = rcw_pos)) and (rcw_held <= 0))
-    *gosub web_catch rcw_i
+    *gosub_scene combat_abilities ability_has_trait rcw_i "web_walker"
+    *if (ability_has_trait_result)
+      *temp rcw_name {(rcw_p & "name")}
+      [b][🕷️ ${rcw_name} walks across the strands untouched][/b]
+      *line_break
+    *else
+      *gosub web_catch rcw_i
   *set rcw_i + 1
   *goto resolve_cast_web_enemy_loop
 *comment The webs hold anyone on the spot (RAW): the player and each living ally standing there save too, against the player's own DC (source combat_player_web, so
@@ -1425,6 +1431,10 @@ ${combat_player_web_check_banner}
 
 *label web_catch
 *params wc_slot
+*comment Web Walker: the player's Web never holds it (silent here; the cast prints its line in resolve_cast_web).
+*gosub_scene combat_abilities ability_has_trait wc_slot "web_walker"
+*if (ability_has_trait_result)
+  *return
 *temp wc_p (("combat_enemy" & wc_slot) & "_")
 *temp wc_name {(wc_p & "name")}
 *set {("combat_save_locked_" & wc_slot)} false
@@ -1602,6 +1612,10 @@ ${combat_enemy_agathys_banner}
   *elseif ((combat_terrain4_type = "web") and (combat_terrain4_position = fwa_pos))
     *set combat_foe_web_owner "combat_player_"
 *set combat_foe_web_dc 0
+*comment A room's own web (owner "lair1", "lair2"...): the fight's fixed DC.
+*if (not(combat_foe_web_owner = ""))
+  *if ((combat_foe_web_owner#1) = "l")
+    *set combat_foe_web_dc combat_lair_web_dc
 *if (combat_foe_web_owner = "combat_player_")
   *set combat_foe_web_dc spell_save_dc
 *elseif (combat_foe_web_owner = "combat_enemy1_")
@@ -1638,6 +1652,11 @@ ${combat_enemy_agathys_banner}
   *return
 *if ({(fwc_prefix & "restrained")} > 0)
   *return
+*comment Web Walker: no web holds it, its own included.
+*if (fwc_prefix = (("combat_enemy" & fwc_lock) & "_"))
+  *gosub_scene combat_abilities ability_has_trait fwc_lock "web_walker"
+  *if (ability_has_trait_result)
+    *return
 *temp fwc_name {(fwc_prefix & "name")}
 *set {("combat_save_locked_" & fwc_lock)} false
 *set combat_save_quiet true
@@ -1698,6 +1717,10 @@ ${combat_enemy_agathys_banner}
   *set combat_web_src_is true
 *elseif ((wst_src = "combat_ally3_web") or (wst_src = "combat_ally4_web"))
   *set combat_web_src_is true
+*comment A room's own web ("lair1web").
+*if (not(wst_src = ""))
+  *if ((wst_src#1) = "l")
+    *set combat_web_src_is true
 *return
 
 *comment AN ENEMY'S WEB BURNS (3.9a 5, 2026-11-19): fire on anyone standing in an enemy's patch (adjust_damage_packet sets combat_foe_web_burn_pending and the spot) burns it away.
@@ -1741,9 +1764,14 @@ ${combat_enemy_agathys_banner}
     *set combat_terrain4_owner ""
     *set combat_terrain4_until (combat_round + 2)
   *comment The web is gone first, so its holder makes no concentration save for the fire.
-  *gosub_scene combat_dice concentration_end fwb_owner
-  *gosub_scene combat_dice concentration_format_ended_banner fwb_owner "web"
-  *temp fwb_conc combat_conc_ended_banner
+  *comment A room's own web has no caster: whoever it held goes free with it (source <owner>web).
+  *temp fwb_conc ""
+  *if ((fwb_owner#1) = "l")
+    *gosub_scene combat_dice condition_end_by_source "restrained" (fwb_owner & "web")
+  *else
+    *gosub_scene combat_dice concentration_end fwb_owner
+    *gosub_scene combat_dice concentration_format_ended_banner fwb_owner "web"
+    *set fwb_conc combat_conc_ended_banner
   *set combat_web_burning true
   *set combat_foe_web_burn_lines ""
   *if ((combat_lane_player_position = fwb_pos) and (hp_current > 0))

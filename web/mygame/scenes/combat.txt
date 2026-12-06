@@ -431,6 +431,7 @@
 *set combat_enemy1_dmg_dice_sides combat_enemy_dmg_dice_sides
 *set combat_enemy1_dmg_bonus combat_enemy_dmg_bonus
 *set combat_enemy1_extra_dmg_dice_sides combat_enemy_extra_dmg_dice_sides
+*set combat_enemy1_extra_dmg_dice_count combat_enemy_extra_dmg_dice_count
 *set combat_enemy1_extra_dmg_bonus combat_enemy_extra_dmg_bonus
 *set combat_enemy1_extra_dmg_type combat_enemy_extra_dmg_type
 *set combat_enemy1_size combat_enemy_size
@@ -1369,6 +1370,8 @@
 *set combat_lane_ready false
 *set combat_terrain_layout "fixed"
 *set combat_terrain_layout_preview ""
+*set combat_lair_web_dc 0
+*set combat_web_walker_step false
 *temp fcl_terrain_i 1
 *label fight_cleanup_terrain_loop
 *if (fcl_terrain_i <= combat_terrain_slot_cap)
@@ -1408,6 +1411,7 @@
 *set combat_flavor_enemy_move2_miss ""
 *set combat_enemy_dmg_type "bludgeoning"
 *set combat_enemy_extra_dmg_dice_sides 0
+*set combat_enemy_extra_dmg_dice_count 1
 *set combat_enemy_extra_dmg_bonus 0
 *set combat_enemy_extra_dmg_type "poison"
 *set combat_enemy_size "medium"
@@ -1490,6 +1494,7 @@
   *set {(("combat_flavor_enemy" & fc_i) & "_move2_miss")} ""
   *set {(fc_p & "dmg_type")} "bludgeoning"
   *set {(fc_p & "extra_dmg_dice_sides")} 0
+  *set {(fc_p & "extra_dmg_dice_count")} 1
   *set {(fc_p & "extra_dmg_bonus")} 0
   *set {(fc_p & "extra_dmg_type")} "poison"
   *set {(fc_p & "size")} "medium"
@@ -1974,6 +1979,7 @@
 *set combat_enemy_dmg_dice_sides {(fti_p & "dmg_dice_sides")}
 *set combat_enemy_dmg_bonus {(fti_p & "dmg_bonus")}
 *set combat_enemy_extra_dmg_dice_sides {(fti_p & "extra_dmg_dice_sides")}
+*set combat_enemy_extra_dmg_dice_count {(fti_p & "extra_dmg_dice_count")}
 *set combat_enemy_extra_dmg_bonus {(fti_p & "extra_dmg_bonus")}
 *set combat_enemy_extra_dmg_type {(fti_p & "extra_dmg_type")}
 *set combat_enemy_size {(fti_p & "size")}
@@ -11566,11 +11572,13 @@ ${fes_banner}
       *if (combat_leave_killed)
         *goto cnt_boom_tail
       *gosub_scene combat_movement combat_lane_move_enemy_to_position cnt_slot cnt_e_pos
+      *gosub_scene combat_abilities web_walker_flag cnt_slot
       *gosub_scene combat_movement combat_difficult_terrain_crossing_query cnt_g_from cnt_e_pos
       *temp cnt_g_diff1 combat_difficult_terrain_blocks_dash
       *temp cnt_g_next (cnt_e_pos + cnt_g_step)
       *gosub_scene combat_movement combat_difficult_terrain_crossing_query cnt_e_pos cnt_g_next
       *temp cnt_g_diff2 combat_difficult_terrain_blocks_dash
+      *set combat_web_walker_step false
       *temp cnt_g_dashed false
       *if (((cnt_e_pos != cnt_g_pos) and (cnt_slowed <= 0)) and ((not(cnt_g_diff1)) and (not(cnt_g_diff2))))
         *gosub combat_enemy_leave_reach cnt_slot
@@ -11727,6 +11735,7 @@ ${fes_banner}
         *temp cnt_after_first_step {("combat_enemy" & cnt_slot) & "_position"}
         *temp cnt_dash_side {(("combat_enemy" & cnt_slot) & "_side")}
         *temp cnt_before_first_step (cnt_after_first_step + cnt_dash_side)
+        *gosub_scene combat_abilities web_walker_flag cnt_slot
         *gosub_scene combat_movement combat_difficult_terrain_crossing_query cnt_before_first_step cnt_after_first_step
         *temp cnt_difficult_after_first_step combat_difficult_terrain_blocks_dash
         *temp cnt_next_dash_position (cnt_after_first_step - cnt_dash_side)
@@ -11736,6 +11745,7 @@ ${fes_banner}
           *set cnt_next_dash_position combat_lane_max_position
         *gosub_scene combat_movement combat_difficult_terrain_crossing_query cnt_after_first_step cnt_next_dash_position
         *temp cnt_difficult_dash_path combat_difficult_terrain_blocks_dash
+        *set combat_web_walker_step false
         *comment Slow and Difficult Terrain both prevent the extra Dash tier; each still permits the ordinary close.
         *if (((combat_enemy_range > 0) and (cnt_slowed <= 0)) and ((not(cnt_difficult_after_first_step)) and (not(cnt_difficult_dash_path))))
           *gosub combat_enemy_leave_reach cnt_slot
@@ -12517,6 +12527,40 @@ ${fes_banner}
 *set combat_enemy_name_override "Venom-Laced Lacedon"
 *set combat_enemy_epithet_override "the venom-laced lacedon"
 *set combat_enemy_ability_1_override "venom_laced_claws"
+*goto fight_library
+
+*label fight_dev_giant_spider_test
+*comment Dev-hub only (dev_hub.txt dev_combat_test_hub). The Ashstone Barrow's giant spider (MM'25 p359): AC 14, 26 HP, STR 14 DEX 16 CON 12 INT 2 WIS 11 CHA 4,
+*comment Bite +5 for 1d8+3 piercing plus 2d6 poison (the Giant Spider Venom rider, tools/ability_book.json). Web (giant_spider_web: twice a fight, DEX save DC 13 or Restrained) in place of Recharge 5-6, and Web Walker (web_walker). Two room webs (DC 13) start on the lane.
+*set combat_is_nonlethal false
+*set combat_lib_1 "beast"
+*set combat_enemy_name_override "Giant Spider"
+*set combat_enemy_epithet_override "the giant spider"
+*set combat_enemy_hp_override 26
+*set combat_enemy_ac_override 14
+*set combat_enemy_atk_override 5
+*set combat_enemy_size_override "large"
+*set combat_enemy_strength_override 14
+*set combat_enemy_dexterity_override 16
+*set combat_enemy_constitution_override 12
+*set combat_enemy_intelligence_override 2
+*set combat_enemy_wisdom_override 11
+*set combat_enemy_charisma_override 4
+*set combat_enemy_dmg_sides_override 8
+*set combat_enemy_dmg_type_override "piercing"
+*set combat_enemy_ability_1_override "giant_spider_venom"
+*set combat_enemy_ability_2_override "giant_spider_web"
+*set combat_enemy_ability_3_override "web_walker"
+*set combat_enemy_range 1
+*comment The room's own webs (owners "lair1" and "lair2", DC 13): one under the spider, one behind the player.
+*set combat_terrain_layout "fixed"
+*set combat_lair_web_dc 13
+*set combat_terrain1_type "foe_web"
+*set combat_terrain1_owner "lair1"
+*set combat_terrain1_position 4
+*set combat_terrain2_type "foe_web"
+*set combat_terrain2_owner "lair2"
+*set combat_terrain2_position 2
 *goto fight_library
 
 *label fight_dev_ally_ranged_test

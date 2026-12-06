@@ -3414,6 +3414,7 @@
 *comment Optional second damage packet. 0 dice sides means no packet; when populated, the packet is rolled and
 *comment resisted/vulnerable independently from the primary attack (e.g. 1d4+2 piercing + 1d2+3 poison).
 *create combat_enemy_extra_dmg_dice_sides 0
+*create combat_enemy_extra_dmg_dice_count 1
 *create combat_enemy_extra_dmg_bonus 0
 *create combat_enemy_extra_dmg_type "poison"
 *create combat_enemy_size "medium"
@@ -5163,6 +5164,7 @@
 *create combat_enemy1_metal_armor false
 *create combat_enemy1_dmg_type "bludgeoning"
 *create combat_enemy1_extra_dmg_dice_sides 0
+*create combat_enemy1_extra_dmg_dice_count 1
 *create combat_enemy1_extra_dmg_bonus 0
 *create combat_enemy1_extra_dmg_type "poison"
 *create combat_enemy1_size "medium"
@@ -5427,6 +5429,7 @@
 *create combat_enemy2_metal_armor false
 *create combat_enemy2_dmg_type "bludgeoning"
 *create combat_enemy2_extra_dmg_dice_sides 0
+*create combat_enemy2_extra_dmg_dice_count 1
 *create combat_enemy2_extra_dmg_bonus 0
 *create combat_enemy2_extra_dmg_type "poison"
 *create combat_enemy2_size "medium"
@@ -5585,6 +5588,7 @@
 *create combat_enemy3_metal_armor false
 *create combat_enemy3_dmg_type "bludgeoning"
 *create combat_enemy3_extra_dmg_dice_sides 0
+*create combat_enemy3_extra_dmg_dice_count 1
 *create combat_enemy3_extra_dmg_bonus 0
 *create combat_enemy3_extra_dmg_type "poison"
 *create combat_enemy3_size "medium"
@@ -5678,6 +5682,7 @@
 *create combat_enemy4_metal_armor false
 *create combat_enemy4_dmg_type "bludgeoning"
 *create combat_enemy4_extra_dmg_dice_sides 0
+*create combat_enemy4_extra_dmg_dice_count 1
 *create combat_enemy4_extra_dmg_bonus 0
 *create combat_enemy4_extra_dmg_type "poison"
 *create combat_enemy4_size "medium"
@@ -5771,6 +5776,7 @@
 *create combat_enemy5_metal_armor false
 *create combat_enemy5_dmg_type "bludgeoning"
 *create combat_enemy5_extra_dmg_dice_sides 0
+*create combat_enemy5_extra_dmg_dice_count 1
 *create combat_enemy5_extra_dmg_bonus 0
 *create combat_enemy5_extra_dmg_type "poison"
 *create combat_enemy5_size "medium"
@@ -5864,6 +5870,7 @@
 *create combat_enemy6_metal_armor false
 *create combat_enemy6_dmg_type "bludgeoning"
 *create combat_enemy6_extra_dmg_dice_sides 0
+*create combat_enemy6_extra_dmg_dice_count 1
 *create combat_enemy6_extra_dmg_bonus 0
 *create combat_enemy6_extra_dmg_type "poison"
 *create combat_enemy6_size "medium"
@@ -6630,6 +6637,7 @@
 *create combat_enemy0_charisma 10
 *create combat_enemy0_flavor_type ""
 *create combat_enemy0_extra_dmg_dice_sides 0
+*create combat_enemy0_extra_dmg_dice_count 1
 *create combat_enemy0_extra_dmg_bonus 0
 *create combat_enemy0_extra_dmg_type "poison"
 *create combat_enemy0_size "medium"
@@ -7710,6 +7718,7 @@
 *create ability_fact_uses 0
 *create ability_fact_extra_attacks 0
 *create ability_fact_dmg_dice_sides 0
+*create ability_fact_dmg_dice_count 1
 *create ability_extra_attack_n 0
 *create ability_extra_attack_sides 0
 *create ability_fact_weapon ""
@@ -7722,6 +7731,12 @@
 *create ability_fact_condition ""
 *create ability_fact_escape_dc 0
 *create ability_fact_src ""
+*create ability_fact_save ""
+*comment Web Walker (2026-12-06): true while an enemy with the trait is the one moving, so combat_difficult_terrain_crossing_query lets it through webs at full pace (combat_abilities.txt web_walker_flag).
+*create combat_web_walker_step false
+*comment A room's own webs (2026-12-06, the Ashstone Barrow spider): a foe_web patch whose owner is "lair" plus a tag of its own ("lair1", "lair2"), so each patch burns and frees on its own; every one saves against this DC. Cleared by fight_cleanup.
+*create combat_lair_web_dc 0
+*create ability_fact_save_dc 0
 *create ability_action_place 0
 *create ability_fact_dmg_bonus 0
 *create ability_fact_cond_name ""

@@ -1410,6 +1410,9 @@ HP and every class resource are refilled to full before each one, so every fight
   # 🌙 Cursed Wolf -- the Silverstar's touch and the Philter of Remembrance
     *set dctest_label "fight_dev_curse_test"
     *goto dev_combat_test_run
+  # 🕷️ Giant Spider -- 2d6 poison bite, Web twice (DEX DC 13), Web Walker, two webs on the floor (26 HP, AC 14)
+    *set dctest_label "fight_dev_giant_spider_test"
+    *goto dev_combat_test_run
   # 🧟 Zombie -- Undead Fortitude: a Constitution save (DC 5 + damage)
     *set dctest_label "fight_dev_zombie_test"
     *goto dev_combat_test_run
@@ -1515,6 +1518,8 @@ HP and every class resource are refilled to full before each one, so every fight
   *set silverstar_charged true
   *gosub_scene equipment grant_gear "philter_of_remembrance" 3
   *gosub_scene combat fight_dev_curse_test
+*if (dctest_label = "fight_dev_giant_spider_test")
+  *gosub_scene combat fight_dev_giant_spider_test
 *if (dctest_label = "fight_dev_zombie_test")
   *gosub_scene combat fight_dev_zombie_test
 *if (dctest_label = "fight_dev_hollow_shade_test")
@@ -1674,6 +1679,8 @@ A 1st-level spell costs 10 sessions. Training is once a day, and copying never t
 *goto dev_copy_spell_hub
 
 *label dev_dungeon_test_hub
+*comment Every dungeon test (the barrow, the Silt-Gates, the Longshade) runs with the player cut loose by Vane, so waiting, resting and the hunger, rest and wash clocks work as in play.
+*set vane_independent_operative true
 *gosub_scene dungeon dg_tide_check
 [b]🕳️ DEVELOPER TESTING: DUNGEON ENCOUNTER PICKER[/b]
 *line_break

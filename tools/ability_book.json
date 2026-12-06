@@ -1,5 +1,5 @@
 {
-  "_about": "Assigned abilities (COMBAT_ENGINE_PLAN.md 3.4a): the non-magical twin of assigned spells. One entry per ability; tools/gen_abilities.js writes the ability_facts_load lookup in web/mygame/scenes/combat_abilities.txt from it. kind is one of attack_variant, action, extra_attack, on_hit_rider, trait. uses is a number per fight, or \"unlimited\". An extra_attack's weapon is \"own\" (the body's own weapon: its die, damage type and bonus, a cornered archer's sidearm) or \"offhand\" (a second weapon, given by damage_dice_sides and damage_type). An action names its range bands (range_min, range_max: 0 Engaged to 3 Long), its chance (1-100) and, for a hit, a condition with its escape_dc and src. An attack_variant replaces some plain attacks (chance): its own die, damage bonus and type, at the body's attack bonus without its ability modifier (atk_bonus minus dmg_bonus), and on a hit the named condition (today a label: disadvantage on the target's next d20, and Pinned, Hobbled and Off-Balance also restrict movement). A type's default ability sits in slot 3. An on_hit_rider adds to every hit: a damage packet of its own (damage_dice_sides, damage_bonus, damage_type), an effect (effect \"stun\": the target loses its next turn, named by effect_name and effect_icon), or both. A slot takes the first rider damage and the first stun among its abilities. A trait is a passive rule the engine asks about by id (combat_abilities.txt ability_has_trait); it has no fields of its own.",
+  "_about": "Assigned abilities (COMBAT_ENGINE_PLAN.md 3.4a): the non-magical twin of assigned spells. One entry per ability; tools/gen_abilities.js writes the ability_facts_load lookup in web/mygame/scenes/combat_abilities.txt from it. kind is one of attack_variant, action, extra_attack, on_hit_rider, trait. uses is a number per fight, or \"unlimited\". An extra_attack's weapon is \"own\" (the body's own weapon: its die, damage type and bonus, a cornered archer's sidearm) or \"offhand\" (a second weapon, given by damage_dice_sides and damage_type). An action names its range bands (range_min, range_max: 0 Engaged to 3 Long), its chance (1-100) and, for a hit, a condition with its escape_dc and src. An action with save (an ability name, lowercase) and save_dc makes the target save instead of facing an attack roll, and a failed save is the hit. An attack_variant replaces some plain attacks (chance): its own die, damage bonus and type, at the body's attack bonus without its ability modifier (atk_bonus minus dmg_bonus), and on a hit the named condition (today a label: disadvantage on the target's next d20, and Pinned, Hobbled and Off-Balance also restrict movement). A type's default ability sits in slot 3. An on_hit_rider adds to every hit: a damage packet of its own (damage_dice_sides, damage_dice_count (default 1), damage_bonus, damage_type), an effect (effect \"stun\": the target loses its next turn, named by effect_name and effect_icon), or both. A slot takes the first rider damage and the first stun among its abilities. A trait is a passive rule the engine asks about by id (combat_abilities.txt ability_has_trait); it has no fields of its own.",
   "abilities": {
     "multiattack": {
       "name": "Multiattack",
@@ -30,6 +30,20 @@
       "escape_dc": 10,
       "src": "net",
       "desc": "Thrown instead of an attack, at a target at Close or Mid-Range: an attack roll with the body's own attack bonus against AC. A hit restrains the target (Break Free: a DC 10 Strength check). Once per fight. Not used on a target already restrained."
+    },
+    "giant_spider_web": {
+      "name": "Web",
+      "kind": "action",
+      "uses": 2,
+      "chance": 60,
+      "range_min": 0,
+      "range_max": 3,
+      "condition": "restrained",
+      "escape_dc": 13,
+      "src": "spider_web",
+      "save": "dexterity",
+      "save_dc": 13,
+      "desc": "Twice a fight (the designer's call in place of Recharge 5-6), instead of a bite: sticky strands at a target at any range, a Dexterity save DC 13 or Restrained (Break Free: Athletics DC 13). (The Ashstone Barrow giant spider, MM'25 p359.)"
     },
     "feint": {
       "name": "Feint",
@@ -145,6 +159,16 @@
       "damage_type": "poison",
       "desc": "Every hit also deals 1d2+3 poison, its own damage packet. (The dev hub's venom-laced lacedon.)"
     },
+    "giant_spider_venom": {
+      "name": "Giant Spider Venom",
+      "kind": "on_hit_rider",
+      "uses": "unlimited",
+      "damage_dice_sides": 6,
+      "damage_dice_count": 2,
+      "damage_bonus": 0,
+      "damage_type": "poison",
+      "desc": "Every hit also deals 2d6 poison, its own damage packet (resisted on its own, doubled on a crit). (The Ashstone Barrow giant spider, MM'25 p359.)"
+    },
     "stunning_blow": {
       "name": "Stunning Blow",
       "kind": "on_hit_rider",
@@ -153,6 +177,12 @@
       "effect_name": "Stunned",
       "effect_icon": "💫",
       "desc": "A hit (or a failed save, for a save attack) stuns the target: it loses its next turn. No story foe holds it yet."
+    },
+    "web_walker": {
+      "name": "Web Walker",
+      "kind": "trait",
+      "uses": "unlimited",
+      "desc": "Webs never hold it: no save in any Web (the player's spell, an enemy's, or a room's own strands) and no slowing in one, and it never waits at a web's edge. (The Ashstone Barrow giant spider, MM'25 p359. Knowing where anyone in the web stands is left out for now.)"
     },
     "undead_fortitude": {
       "name": "Undead Fortitude",

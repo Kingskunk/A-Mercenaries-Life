@@ -26,8 +26,8 @@ var COMMON_KEYS = { name: true, kind: true, uses: true, desc: true };
 var KIND_KEYS = {
   extra_attack: { extra_attacks: true, weapon: true, damage_dice_sides: true, damage_type: true },
   attack_variant: { chance: true, damage_dice_sides: true, damage_bonus: true, damage_type: true, condition_name: true, condition_icon: true },
-  action: { chance: true, range_min: true, range_max: true, condition: true, escape_dc: true, src: true },
-  on_hit_rider: { damage_dice_sides: true, damage_bonus: true, damage_type: true, effect: true, effect_name: true, effect_icon: true },
+  action: { chance: true, range_min: true, range_max: true, condition: true, escape_dc: true, src: true, save: true, save_dc: true },
+  on_hit_rider: { damage_dice_sides: true, damage_dice_count: true, damage_bonus: true, damage_type: true, effect: true, effect_name: true, effect_icon: true },
   trait: {}
 };
 
@@ -48,6 +48,7 @@ L.push("*set ability_fact_kind \"\"");
 L.push("*set ability_fact_uses 0");
 L.push("*set ability_fact_extra_attacks 0");
 L.push("*set ability_fact_dmg_dice_sides 0");
+L.push("*set ability_fact_dmg_dice_count 1");
 L.push("*set ability_fact_weapon \"\"");
 L.push("*set ability_fact_dmg_type \"\"");
 L.push("*set ability_fact_chance 0");
@@ -56,12 +57,15 @@ L.push("*set ability_fact_range_max 0");
 L.push("*set ability_fact_condition \"\"");
 L.push("*set ability_fact_escape_dc 0");
 L.push("*set ability_fact_src \"\"");
+L.push("*set ability_fact_save \"\"");
+L.push("*set ability_fact_save_dc 0");
 L.push("*set ability_fact_dmg_bonus 0");
 L.push("*set ability_fact_cond_name \"\"");
 L.push("*set ability_fact_cond_icon \"\"");
 L.push("*set ability_fact_effect \"\"");
 var EFFECTS = { stun: 1 };
 var CONDITIONS = { restrained: 1 };
+var SAVES = { strength: 1, dexterity: 1, constitution: 1, intelligence: 1, wisdom: 1, charisma: 1 };
 function band(id, key, v) {
   if (typeof v !== "number" || v !== Math.floor(v) || v < 0 || v > 5) fail(id, key + " must be a range band, 0 (Engaged) to 5");
   return v;
@@ -113,6 +117,7 @@ Object.keys(abilities).sort().forEach(function (id) {
     if (!hasDmg && a.effect === undefined) fail(id, "an on_hit_rider needs a damage packet, an effect, or both");
     if (hasDmg) {
       L.push("  *set ability_fact_dmg_dice_sides " + posInt(id, "damage_dice_sides", a.damage_dice_sides));
+      if (a.damage_dice_count !== undefined) L.push("  *set ability_fact_dmg_dice_count " + posInt(id, "damage_dice_count", a.damage_dice_count));
       if (typeof a.damage_bonus !== "number" || a.damage_bonus !== Math.floor(a.damage_bonus)) fail(id, "damage_bonus must be a whole number");
       L.push("  *set ability_fact_dmg_bonus " + (a.damage_bonus < 0 ? "(0 - " + (-a.damage_bonus) + ")" : a.damage_bonus));
       if (!DAMAGE_TYPES[a.damage_type]) fail(id, "damage_type must be a damage type, got '" + a.damage_type + "'");
@@ -138,6 +143,12 @@ Object.keys(abilities).sort().forEach(function (id) {
       L.push("  *set ability_fact_condition \"" + a.condition + "\"");
       L.push("  *set ability_fact_escape_dc " + posInt(id, "escape_dc", a.escape_dc));
       L.push("  *set ability_fact_src \"" + csString(id, "src", a.src) + "\"");
+    }
+    // A save action (the giant spider's Web): the target makes this saving throw against save_dc instead of facing an attack roll; a failure is the "hit".
+    if (a.save !== undefined || a.save_dc !== undefined) {
+      if (!SAVES[a.save]) fail(id, "save must be one of " + Object.keys(SAVES).join(", "));
+      L.push("  *set ability_fact_save \"" + a.save + "\"");
+      L.push("  *set ability_fact_save_dc " + posInt(id, "save_dc", a.save_dc));
     }
   }
 });
