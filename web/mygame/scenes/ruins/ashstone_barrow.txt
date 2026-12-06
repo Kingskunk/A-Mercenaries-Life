@@ -1804,21 +1804,263 @@ The steps end in a narrow room. Old webs hang in grey sheets from the corners, a
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
 
-*comment Room 4, a placeholder until it is designed.
+*comment ------------------------------------------------------------------------------------
+*comment THE WEBBED HALL (asb_r4), the designer's mini boss (2026-12-06; plan in quests/ashstone_webbed_hall_severin_draft.md). A giant spider lives in the roof webs, and
+*comment the man the brigands call the Factor (Severin Morvath, never named on the page) hangs cocooned across the east doorway, the only way on (ab_r4_east_open gates
+*comment the map edge). PIECE 1: the arrival, the drop and the fight. Crossing the hall is a Perception check (DC 13, no hint, since the spider is unseen): a pass sees it
+*comment coming, a failure gives it the first strike. The webs tell it where you are, so there is no sneaking past. The fight is combat.txt giant_spider_stats with two room
+*comment webs (DC 13), lethal, fleeable (a flight is one step back, and the spider waits at full strength). PIECE 2 (Severin's talk, cutting him down or killing him) is next.
+*comment ------------------------------------------------------------------------------------
 *label ab_n_r4
 
 [b]◈ THE WEBBED HALL[/b]
 *line_break
-A wide hall opens out, its floor broken by great heaps of fallen rock. Webs are strung everywhere, between the boulders, across the corners and up to the roof, thick as sacking in places. A passage leads out of the hall to the east.
+A wide hall opens out, its floor broken by great heaps of fallen rock. Webs are strung everywhere, between the boulders, across the corners and up to the roof, thick as sacking in places.
+*if (ab_spider = "here")
+  The far side of the hall narrows to a doorway in the east wall, and something hangs across it: a long grey bundle of silk, slung from the lintel and turning slowly. A man's head sticks out of the top of it. His eyes are open.
+  *choice
+    # Cross the hall toward the hanging bundle.
+      *goto ab_spider_drop
+    # Go north, back the way you came.
+      *set dg_dest "asb_j9"
+      *goto ab_move
+
+The giant spider lies on its back among the boulders, its legs curled in over its body.
+*if (ab_sev = "hanging")
+  *if (ab_sev_met)
+    At the east wall the grey bundle still hangs from the lintel. @{ab_sev_factor The Factor|The man in the web} lifts his head as you come in and starts calling to you before you reach him, the same promises, louder each time.
+  *else
+    At the east wall the grey bundle still hangs from the lintel, the man's head at the top of it, his eyes on you. To go on east, you would have to get him out of the way.
+*elseif (ab_sev = "dead_here")
+  His body lies at the foot of the east doorway in a heap of grey silk.
+*elseif (ab_sev = "fled")
+  A heap of torn silk lies at the foot of the east doorway, sticky strands still trailing from the lintel.
+*comment PIECE 2 (2026-12-06, the draft's sections 2 to 6): the man in the web. Each question is asked once and drops off. Each attack cantrip the player can
+*comment cast (its known_ flag, false while untrained armor blocks spells) adds its own way to kill him.
+*label ab_r4_menu
 *choice
-  # Go north, back to the doorway.
+  *if ((ab_sev = "hanging") and (not(ab_sev_who))) # "Who are you, and what are you doing in a spider's larder?"
+    *goto ab_sev_who_talk
+  *if ((ab_sev = "hanging") and (((ab_overheard) or (ab_office_papers)) and (not(ab_sev_factor)))) # "You're the Factor, aren't you? The man who hired Rook's crew."
+    *goto ab_sev_factor_talk
+  *if ((ab_sev = "hanging") and ((ab_rook = "dead") and (not(ab_sev_rook)))) # Tell him what became of Rook.
+    *goto ab_sev_rook_talk
+  *if ((ab_sev = "hanging") and ((ab_office_papers) and (not(ab_sev_grell)))) # Ask about the line in his accounts: "Grell, the spinner matter."
+    *goto ab_sev_grell_talk
+  *if ((ab_sev = "hanging") and (((ab_overheard) or (ab_office_journal)) and (not(ab_sev_amulet)))) # Ask where @{ab_overheard the amulet|the piece} from Marlow's storeroom is.
+    *goto ab_sev_amulet_talk
+  *if ((ab_sev = "hanging") and (not(ab_sev_offer))) # "You keep saying I'll be paid. Paid with what?"
+    *goto ab_sev_offer_talk
+  *if (ab_sev = "hanging") # Cut him down.
+    *goto ab_sev_cut
+  *if (ab_sev = "hanging") # Kill him where he hangs.
+    *set ab_sev_kill_by "weapon"
+    *goto ab_sev_kill
+  *if ((ab_sev = "hanging") and (known_fire_bolt)) # Kill him with Fire Bolt.
+    *set ab_sev_kill_by "fire_bolt"
+    *goto ab_sev_kill
+  *if ((ab_sev = "hanging") and (known_ray_of_frost)) # Kill him with Ray of Frost.
+    *set ab_sev_kill_by "ray_of_frost"
+    *goto ab_sev_kill
+  *if ((ab_sev = "hanging") and (known_chill_touch)) # Kill him with Chill Touch.
+    *set ab_sev_kill_by "chill_touch"
+    *goto ab_sev_kill
+  *if ((ab_sev = "hanging") and (known_eldritch_blast)) # Kill him with Eldritch Blast.
+    *set ab_sev_kill_by "eldritch_blast"
+    *goto ab_sev_kill
+  *if ((ab_sev = "hanging") and (known_shocking_grasp)) # Kill him with Shocking Grasp.
+    *set ab_sev_kill_by "shocking_grasp"
+    *goto ab_sev_kill
+  *if ((ab_sev = "hanging") and (known_poison_spray)) # Kill him with Poison Spray.
+    *set ab_sev_kill_by "poison_spray"
+    *goto ab_sev_kill
+  # Go north, back the way you came.
     *set dg_dest "asb_j9"
     *goto ab_move
-  # Go east, into the passage.
-    *set dg_dest "asb_j12"
-    *goto ab_move
+  *if (ab_r4_east_open)
+    # Go east, into the passage.
+      *set dg_dest "asb_j12"
+      *goto ab_move
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
+
+*label ab_spider_drop
+*gosub_scene dice_engine roll_skill_check 13 "perception" "" "" "" "" ""
+*if (check_success)
+  *set ab_spider_seen true
+  *set combat_enemy_advantage false
+  Halfway across, a strand above you twangs like a plucked string. You look up. Something the size of a cart is coming down the webs from the roof, legs folded tight, eight eyes catching the firelight. You throw yourself clear as it lands where you stood.
+
+  [b][👁️ You see it coming][/b]
+*else
+  *set ab_spider_seen false
+  *set combat_enemy_advantage true
+  Halfway across, something heavy hits the floor right behind you, and the boulders shake. You turn to face a spider the size of a cart, its legs spread wide across the rubble and eight eyes catching the firelight, already lunging.
+
+  [b][⚠️ Ambushed: the spider strikes first][/b]
+*page_break Defend yourself…
+*goto ab_spider_fight
+
+*label ab_spider_fight
+*comment The Webbed Hall has no picture of its own yet (piece 5), so the fight borrows the webbed passage's.
+*set scenery_combat_place "ashstone_barrow_webbed_passage"
+*set combat_terrain_layout "fixed"
+*comment The battlefield: the room's own webs (combat_lair_web_dc), one under the spider where it lands and one across the way you came in.
+*set combat_lair_web_dc 13
+*set combat_terrain1_type "foe_web"
+*set combat_terrain1_owner "lair1"
+*set combat_terrain1_position 4
+*set combat_terrain2_type "foe_web"
+*set combat_terrain2_owner "lair2"
+*set combat_terrain2_position 2
+*set combat_is_nonlethal false
+*set combat_open_sky false
+*comment MORALE OFF: a hungry spider in its own web fights to the end.
+*set combat_no_morale true
+*gosub_scene combat giant_spider_stats
+*set combat_enemy_range 1
+*gosub_scene dungeon dg_fight_prep
+*set combat_player_can_die true
+*gosub_scene combat fight_library
+*set combat_player_can_die false
+*set scenery_combat_place ""
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_enemy_epithet "the giant spider in the barrow"
+  *goto_scene death death_screen
+*if (combat_outcome = "fled")
+  You tear yourself away and scramble back the way you came, with the webs shivering behind you.
+  *goto ab_step_back
+*set ab_spider "dead"
+The spider's legs buckle, and it rolls onto its back among the boulders, twitching, then still. Overhead, the webs sway for a long while after.
+
+*set ab_sev_met true
+Across the hall, the grey bundle by the east wall jerks on its line. "Is it dead?" The voice is hoarse, cracked dry. "Tell me it's dead."
+
+You pick your way over to him. Up close he is a heavy man past fifty, grey beard cropped short, his face blotched red where the silk has rubbed it raw. He hangs a foot off the floor, wrapped to the chin, with one hand worked free at his chest. A gold ring sits on that hand, too tight to slide off the swollen finger.
+
+"It's dead," you say, still catching your breath. "Which is more than it had planned for you, by the look of it."
+
+"Then cut me down." He twists in the silk, and the bundle sways. "Quickly. I can't feel my legs."
+
+*goto ab_r4_menu
+
+*label ab_sev_who_talk
+*set ab_sev_who true
+"Who are you, and what are you doing in a spider's larder?"
+
+"A man of business who took a wrong turn." He licks cracked lips. "My name's worth nothing to you down here. My purse is. Cut me loose and you'll see what I mean."
+
+"That's a lot of trust to ask from inside a cocoon."
+
+"It's a lot of gold to walk away from."
+
+*goto ab_r4_menu
+
+*label ab_sev_factor_talk
+*set ab_sev_factor true
+"You're the Factor, aren't you? The man who hired Rook and his crew. @{ab_overheard They were sitting on your gold upstairs, waiting for you to come back.|I read his contract. Two crowns a week, and a bonus when the way was open.}"
+
+His eyes narrow. "Some call me that." The ring hand flexes against the silk. "Then you know I can pay. Better than any of them."
+
+*goto ab_r4_menu
+
+*label ab_sev_rook_talk
+*set ab_sev_rook true
+"Your man Rook is dead," you tell him. @{ab_rook_overheard "He was still in the hall with the statues, cursing whoever left him there.|"I found him in the hall with the statues, and it came to a fight.} You shut him out."
+
+For a moment he only breathes. Then his mouth twists. "Rook was paid to wait. He wanted more than he was paid for."
+
+*goto ab_r4_menu
+
+*label ab_sev_grell_talk
+*set ab_sev_grell true
+"I read your accounts," you say. "'Grell, the spinner matter, settled. Three crowns.' What does three crowns buy, exactly?"
+
+"Whatever I need it to." His voice goes flat and careful. "I pay a great many people for a great many things."
+
+*if (nine_court_stage != "unstarted")
+  "It bought a woman's death. She spun thread in Port Valen, and somebody wanted her gone. Who asked you for that?"
+
+  He holds your eye, and his jaw sets. "Cut me down first. Then we'll see what I remember." When you wait, he turns his face to the wall. "I'm not talking about that. Ask me something else."
+*else
+  "That's a cheap price for whatever it was."
+
+  "Cheap work is the best kind." He turns his face to the wall. "Ask me something else."
+
+*goto ab_r4_menu
+
+*label ab_sev_amulet_talk
+*set ab_sev_amulet true
+@{ab_overheard "Your crew stole an amulet from Marlow's storeroom and brought it to you. Where is it now?"|"Your journal says the piece from Marlow's storeroom stays on you. Where is it now?"}
+
+"Somewhere safe." His free hand drifts up toward his throat, and stops. Under the silk at his collar you can see a cord pulled tight. "Get me out of this and I'll show you what it opens. It's worth more than you'd earn in ten years."
+
+*goto ab_r4_menu
+
+*label ab_sev_offer_talk
+*set ab_sev_offer true
+"You keep saying I'll be paid. Paid with what?"
+
+"Gold, for a start. A purse in Port Valen that would keep you a year." He wets his lips again. "And after that, friends. I know men who sit on councils, men who own the barges on the river. One word from me and doors open for you that you didn't know were there."
+
+"And all that from a man hanging in a doorway."
+
+"From a man who'll remember who cut him down."
+
+*goto ab_r4_menu
+
+*comment CUT DOWN (the draft's section 5): he thanks you, laughs and runs. PIECE 3 puts the chase in here (Athletics against his Acrobatics); until then he gets away,
+*comment and ab_sev "fled" means he is found dead in the Gilded Reliquary.
+*label ab_sev_cut
+*set ab_sev "fled"
+*set ab_r4_east_open true
+You find the edge of the silk and start working it apart, tearing at the strands and picking the knots loose. It comes away in long, sticky ropes. When the last loop at his ankles gives, he drops to the floor on his hands and knees and stays there, gasping.
+
+"Thank you," he says, and stands, wincing. He's steadier than he was a moment ago.
+
+Then he laughs, a short ugly bark, and shoves past you into the dark of the east passage. "You should've asked for the gold first!" he shouts back.
+
+His footsteps slap away down the passage, then fade. A moment later his laughter comes back to you off the stone, and then that fades too.
+
+*goto ab_r4_menu
+
+*comment KILLED WHERE HE HANGS (the draft's section 6): one of the Court's nine leaders, so the line follows what kills him: the weapon in hand (bare hands, ranged,
+*comment slashing, piercing, or bludgeoning), or the attack cantrip picked (ab_sev_kill_by). The weapon is only ever an object (${weapon_prose}), never a verb's subject.
+*label ab_sev_kill
+*set ab_sev "dead_here"
+*set ab_r4_east_open true
+He sees it in your face before you move. "Wait. Wait! Name a price, any price, I'll..."
+
+*if (ab_sev_kill_by = "fire_bolt")
+  A mote of fire leaps from your hand and bursts against his chest. The silk catches at once. He screams, short and high, and you watch the flames burn out on a bundle that has stopped moving.
+
+  When the flames die, what is left of the silk gives way, and he slumps to the floor at the foot of the doorway.
+*else
+  *if (ab_sev_kill_by = "ray_of_frost")
+    A pale beam of cold strikes him full in the chest. Frost races over the silk and across his face, his breath comes out as white smoke, and then the smoke stops.
+  *elseif (ab_sev_kill_by = "chill_touch")
+    A ghostly hand of grey light closes over his heart. His eyes go wide, and the colour drains from his face until it's the same grey as the silk.
+  *elseif (ab_sev_kill_by = "eldritch_blast")
+    A crackling beam of violet force slams into him. The bundle jerks against its anchors, and when it settles, he hangs limp inside it.
+  *elseif (ab_sev_kill_by = "shocking_grasp")
+    You lay your hand flat on his chest, and lightning leaps from your palm. He arches and shakes inside the silk, then sags, smoke curling from his collar.
+  *elseif (ab_sev_kill_by = "poison_spray")
+    You thrust out a hand, and a puff of green, stinking vapour bursts in his face. He gags and chokes against the silk until the choking stops.
+  *elseif (equipped_weapon_id = "none")
+    You take his head in both hands and wrench it hard to the side. Something cracks, and he goes slack in the silk.
+  *elseif (weapon_type = "ranged")
+    You step back and take aim. At this distance the shot takes him square in the chest. He jerks once in the silk, and his head drops forward.
+  *elseif (weapon_damage_type = "slashing")
+    You draw your ${weapon_prose} across his throat, through silk and all. He makes a wet, choking sound, and the bundle shudders on its line, then hangs still.
+  *elseif (weapon_damage_type = "piercing")
+    You drive your ${weapon_prose} through the silk over his heart. He stiffens against the point, the breath rattling out of him, and his weight sags into the web.
+  *else
+    You bring your ${weapon_prose} down on the side of his head. The blow snaps it round, and the bundle swings once, twice, and stops.
+
+  You tear the silk down from the lintel, and he slumps to the floor at the foot of the doorway.
+
+*goto ab_r4_menu
 
 *comment ------------------------------------------------------------------------------------
 *comment THE FAR BARROW (the designer plotted it, 2026-12-05): hallways 11 to 37 and rooms 6 to 10, placeholders to be filled in one at a time. Each page's
@@ -2127,7 +2369,7 @@ A wide hall opens out, its floor broken by great heaps of fallen rock. Webs are 
 *set dg_mark_asb_r10 false
 *return
 
-*comment The Hall of Guardians puzzle solved adds one to the level-up pool (the designer, 2026-12-06). ab_shrine_open is set once and never cleared in play.
+*comment The Hall of Guardians puzzle solved adds one to the level-up pool (the designer, 2026-12-06). ab_shrine_open is set once and never cleared in play. replay-ok: refresh_quests_finished zeroes quests_finished before every count.
 *label count_finished_ashstone_puzzle
 *if (ab_shrine_open)
   *set quests_finished + 1

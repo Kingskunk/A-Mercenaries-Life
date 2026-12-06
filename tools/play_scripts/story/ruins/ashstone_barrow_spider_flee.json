@@ -1,0 +1,102 @@
+{
+ "scene": "ruins/ashstone_barrow",
+ "label": "ab_menu",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "requireNoDeadSpace": true,
+ "followScenes": true,
+ "note": "The Webbed Hall (2026-12-06): fleeing the spider fight is one step back to Hallway 9, and the spider stays, at full strength, for the next crossing.",
+ "stats": {
+  "name": "Corin",
+  "campaign_day": 4,
+  "ab_seen": true,
+  "ab_brigands": "dead",
+  "ab_inner": "dead",
+  "ab_loot_taken": true,
+  "ab_inner_loot_taken": true,
+  "current_district": "ashstone_barrow",
+  "ab_rook": "dead",
+  "ab_rook_loot_taken": true,
+  "ab_took_longsword": true,
+  "ab_shrine_open": true,
+  "ab_st_warrior": "south",
+  "ab_st_archer": "south",
+  "ab_st_dagger": "east",
+  "gold": 0,
+  "silver": 0,
+  "copper": 0,
+  "nine_court_stage": "unstarted",
+  "hp_max": 200,
+  "hp_current": 200
+ },
+ "steps": [
+  {
+   "pick": "Go in through the doorway"
+  },
+  {
+   "pick": "Go west, into the hall"
+  },
+  {
+   "pick": "Go west, into the passage",
+   "rand": "high"
+  },
+  {
+   "pick": "Go west, along the passage",
+   "rand": "high"
+  },
+  {
+   "pick": "Go northwest, up the steps"
+  },
+  {
+   "pick": "Go northwest, up the stone pathway"
+  },
+  {
+   "pick": "Go east, along the passage",
+   "rand": "high"
+  },
+  {
+   "pick": "Go east, through the doorway",
+   "rand": "high"
+  },
+  {
+   "pick": "Go east, along the passage",
+   "rand": "high"
+  },
+  {
+   "pick": "Go south, down the steps",
+   "rand": "high"
+  },
+  {
+   "pick": "Go south, into the hall",
+   "rand": "high"
+  },
+  {
+   "pick": "Cross the hall toward the hanging bundle",
+   "rand": "high"
+  },
+  {
+   "pick": "Break off and run",
+   "rand": "high"
+  }
+ ],
+ "watch": [
+  "dg_pos",
+  "combat_outcome",
+  "ab_spider",
+  "ab_spider_seen"
+ ],
+ "expect": {
+  "vars": {
+   "dg_pos": "asb_j9",
+   "combat_outcome": "fled",
+   "ab_spider": "here"
+  },
+  "text": [
+   "scramble back the way you came",
+   "HALLWAY 9"
+  ]
+ }
+}

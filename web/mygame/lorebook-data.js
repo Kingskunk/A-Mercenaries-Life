@@ -849,11 +849,11 @@
         id: "gilded_scales", category: "factions", title: "The Gilded Scales",
         link: ["Gilded Scales"],
         sub: "Merchant cartel and paymasters",
-        tags: ["Port Valen", "Valen Reach", "Trade"], aliases: ["Scales", "First Factor", "Council of Factors", "cartel", "factors", "free city", "Free City", "plutocracy"],
+        tags: ["Port Valen", "Valen Reach", "Trade"], aliases: ["Scales", "Factor", "First Factor", "Council of Factors", "cartel", "factors", "merchant lord", "free city", "Free City", "plutocracy"],
         unlock: "codex_gilded_scales",
         body: [
           "A cartel of river merchants and guild-masters based in Port Valen, with its head house on Civic Heights beside the Council Hall and its merchant houses' estates in the Patrician Quarter. They hold the timber trade, the grain barges, and the river toll-gates throughout the [[valen_reach|Valen Reach]]. Through the Council, they fund Valen's war charter; their clerks book the Carrion's stores, pay, and road costs, but cannot give the company field orders.",
-          "The cartel is led by a <b>First Factor</b>, who speaks for the Scales on war, treaty, and city policy. The First Factor answers to the Council of Factors, the ruling council of Port Valen, made up of the senior merchant houses. Below them, appointed officers run records, taxes, courts, and the Port Watch. Port Valen holds the old imperial title of a free city, and no crown rules it."
+          "A <b>Factor</b> is a merchant lord, typically a very wealthy merchant within the Gilded Scales or the head of an established merchant family in the cartel. The cartel is led by a <b>First Factor</b>, who speaks for the Scales on war, treaty, and city policy. The First Factor answers to the Council of Factors, the ruling council of Port Valen, made up of the senior merchant houses. Below them, appointed officers run records, taxes, courts, and the Port Watch. Port Valen holds the old imperial title of a free city, and no crown rules it."
         ],
         see: ["valen_reach", "port_valen", "port_watch", "letters_of_credit", "alderford", "council", "upper_wharves", "debtor_crews"]
       },

@@ -12529,10 +12529,9 @@ ${fes_banner}
 *set combat_enemy_ability_1_override "venom_laced_claws"
 *goto fight_library
 
-*label fight_dev_giant_spider_test
-*comment Dev-hub only (dev_hub.txt dev_combat_test_hub). The Ashstone Barrow's giant spider (MM'25 p359): AC 14, 26 HP, STR 14 DEX 16 CON 12 INT 2 WIS 11 CHA 4,
-*comment Bite +5 for 1d8+3 piercing plus 2d6 poison (the Giant Spider Venom rider, tools/ability_book.json). Web (giant_spider_web: twice a fight, DEX save DC 13 or Restrained) in place of Recharge 5-6, and Web Walker (web_walker). Two room webs (DC 13) start on the lane.
-*set combat_is_nonlethal false
+*comment The giant spider as enemy slot 1 (MM'25 p359), shared by the Dev Hub fixture below and the Ashstone Barrow's Webbed Hall (ruins/ashstone_barrow.txt ab_spider_fight).
+*comment The caller sets the range, the terrain and the stakes, then goes to fight_library.
+*label giant_spider_stats
 *set combat_lib_1 "beast"
 *set combat_enemy_name_override "Giant Spider"
 *set combat_enemy_epithet_override "the giant spider"
@@ -12551,6 +12550,13 @@ ${fes_banner}
 *set combat_enemy_ability_1_override "giant_spider_venom"
 *set combat_enemy_ability_2_override "giant_spider_web"
 *set combat_enemy_ability_3_override "web_walker"
+*return
+
+*label fight_dev_giant_spider_test
+*comment Dev-hub only (dev_hub.txt dev_combat_test_hub). The Ashstone Barrow's giant spider (MM'25 p359): AC 14, 26 HP, STR 14 DEX 16 CON 12 INT 2 WIS 11 CHA 4,
+*comment Bite +5 for 1d8+3 piercing plus 2d6 poison (the Giant Spider Venom rider, tools/ability_book.json). Web (giant_spider_web: twice a fight, DEX save DC 13 or Restrained) in place of Recharge 5-6, and Web Walker (web_walker). Two room webs (DC 13) start on the lane.
+*set combat_is_nonlethal false
+*gosub giant_spider_stats
 *set combat_enemy_range 1
 *comment The room's own webs (owners "lair1" and "lair2", DC 13): one under the spider, one behind the player.
 *set combat_terrain_layout "fixed"

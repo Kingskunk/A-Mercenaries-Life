@@ -1,0 +1,54 @@
+{
+ "scene": "ruins/ashstone_barrow",
+ "label": "ab_n_r4",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "requireNoDeadSpace": true,
+ "followScenes": true,
+ "note": "The Webbed Hall, piece 2: a player who holds Fire Bolt gets its own way to kill the man in the web, and the burning silk drops him from the doorway. A player who read only the journal asks after 'the piece' from Marlow's storeroom.",
+ "stats": {
+  "name": "Corin",
+  "campaign_day": 4,
+  "current_district": "ashstone_barrow",
+  "dg_pos": "asb_r4",
+  "ab_seen": true,
+  "ab_rook": "dead",
+  "ab_shrine_open": true,
+  "ab_spider": "dead",
+  "ab_sev": "hanging",
+  "ab_sev_met": true,
+  "nine_court_stage": "unstarted",
+  "known_fire_bolt": true,
+  "ab_office_journal": true
+ },
+ "steps": [
+  {
+   "pick": "Ask where the piece from Marlow's storeroom is"
+  },
+  {
+   "pick": "Kill him with Fire Bolt"
+  }
+ ],
+ "watch": [
+  "ab_sev",
+  "ab_r4_east_open"
+ ],
+ "expect": {
+  "vars": {
+   "ab_sev": "dead_here",
+   "ab_r4_east_open": true,
+   "ab_sev_kill_by": "fire_bolt"
+  },
+  "text": [
+   "Your journal says the piece",
+   "The silk catches at once",
+   "he slumps to the floor at the foot of the doorway"
+  ],
+  "noText": [
+   "across his throat"
+  ]
+ }
+}

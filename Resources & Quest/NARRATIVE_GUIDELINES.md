@@ -83,6 +83,9 @@
 * **No Motif Refrains:** Don't repeat a place or image across a scene so it comes to stand for something (death, loss, a fate). Name a place only where someone needs it as a place: directions, travel, a fact about cargo. When a character means gone, dead or missing, they say gone, dead or missing.
   * **Wrong:** *"Then whatever he knew went up that road with him."* / *"...and never came down."*
   * **Right:** *"Then whatever he knew went with him."* / *"...and hasn't come back."*
+  * **Wrong** (a place picked up from an earlier line and reused as a symbol, and a topic treated like a door): *"Ask me about money. Ask me about this hill. That one's closed."* / *"That's worth more than anything else in this hill."* / *"You left him on the wrong side of a wall."*
+  * **Right:** *"I'm not talking about that. Ask me something else."* / *"It's worth more than you'd earn in ten years."* / *"You shut him out and left him there."*
+  * **Test:** would a frightened, practical person actually say it? If the line needs an image or a callback to land, it's the narrator talking.
 * **Cut Filler Processing Gestures:** "He files it away" or "let that settle" marks information landing without showing what happens next. Cut it, or write the actual decision/shift that follows.
 
 ## 7. Describe NPCs on Introduction
