@@ -1,6 +1,6 @@
 # Webbed Hall: Severin's dialogue (draft for review, 2026-12-06)
 
-Every line Severin speaks in the Webbed Hall (`asb_r4`), with what gates it. Sections 1 to 6 are built (pieces 1 and 2, 2026-12-06), except the chase in 5a and 5c (piece 3); until then, cutting him down goes straight to 5b. Two changes from this draft when built: the Rook line ends "You shut him out." (the draft repeated "left him there"), and a journal-only player asks after "the piece from Marlow's storeroom". Notes in *italics* are for the designer, not the page.
+Every line Severin speaks in the Webbed Hall (`asb_r4`), with what gates it. Sections 1 to 6 are built (pieces 1 to 3, 2026-12-06). The chase is a contest (his Acrobatics roll is the Athletics check's DC); the fight is a hedge-mage body (15 HP, AC 11, Fire Bolt at will, Ray of Frost) whose nerve can break, and he runs but never surrenders (`combat_no_surrender`). Two changes from this draft when built: the Rook line ends "You shut him out." (the draft repeated "left him there"), and a journal-only player asks after "the piece from Marlow's storeroom". Notes in *italics* are for the designer, not the page.
 
 ## Ground rules this draft follows
 

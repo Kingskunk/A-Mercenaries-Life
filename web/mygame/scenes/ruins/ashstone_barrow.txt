@@ -1833,7 +1833,7 @@ The giant spider lies on its back among the boulders, its legs curled in over it
     At the east wall the grey bundle still hangs from the lintel, the man's head at the top of it, his eyes on you. To go on east, you would have to get him out of the way.
 *elseif (ab_sev = "dead_here")
   His body lies at the foot of the east doorway in a heap of grey silk.
-*elseif (ab_sev = "fled")
+*elseif ((ab_sev = "fled") or (ab_sev = "dead_caught"))
   A heap of torn silk lies at the foot of the east doorway, sticky strands still trailing from the lintel.
 *comment PIECE 2 (2026-12-06, the draft's sections 2 to 6): the man in the web. Each question is asked once and drops off. Each attack cantrip the player can
 *comment cast (its known_ flag, false while untrained armor blocks spells) adds its own way to kill him.
@@ -2010,8 +2010,9 @@ For a moment he only breathes. Then his mouth twists. "Rook was paid to wait. He
 
 *goto ab_r4_menu
 
-*comment CUT DOWN (the draft's section 5): he thanks you, laughs and runs. PIECE 3 puts the chase in here (Athletics against his Acrobatics); until then he gets away,
-*comment and ab_sev "fled" means he is found dead in the Gilded Reliquary.
+*comment CUT DOWN (the draft's section 5): he thanks you, laughs and runs. Going after him is a contest (piece 3, 2026-12-06): your Athletics against his Acrobatics
+*comment (DEX 12, untrained: d20+1, rolled here and made the check's DC, so a tie is his). Caught, he fights (ab_sev_fight). Let go or lost, he gets away:
+*comment ab_sev "fled" means he is found dead in the Gilded Reliquary.
 *label ab_sev_cut
 *set ab_sev "fled"
 *set ab_r4_east_open true
@@ -2021,7 +2022,80 @@ You find the edge of the silk and start working it apart, tearing at the strands
 
 Then he laughs, a short ugly bark, and shoves past you into the dark of the east passage. "You should've asked for the gold first!" he shouts back.
 
+*temp ab_sev_acro 1
+*rand ab_sev_acro 1 20
+*set ab_sev_acro + 2
+*choice
+  # Go after him.@{show_stat_hints  [Athletics vs. his Acrobatics]|}
+    *gosub_scene dice_engine roll_skill_check ab_sev_acro "athletics" "" "" "" "" ""
+    *if (check_success)
+      You catch him a dozen strides into the passage and drag him round by the collar. He tears free, backs off a pace, and lifts his ringed hand. Sparks crawl over his fingers.
+
+      "You should have taken the money."
+
+      *page_break Fight him.
+      *goto ab_sev_fight
+    You run after him into the dark of the passage, but he twists away from your reaching hand and pulls ahead.
+
+    *goto ab_sev_gone
+  # Let him go.
+    *goto ab_sev_gone
+
+*label ab_sev_gone
 His footsteps slap away down the passage, then fade. A moment later his laughter comes back to you off the stone, and then that fades too.
+
+*goto ab_r4_menu
+
+*comment THE FIGHT IN THE EAST PASSAGE (piece 3, 2026-12-06): a weak mage, cantrips only (Fire Bolt at will, Ray of Frost), hurt and stiff from the web. He never
+*comment surrenders (combat_no_surrender) but his nerve can break and he runs (normal morale). Down: he dies there ("dead_caught"). Fled, or the player falls back: he gets away.
+*label ab_sev_fight
+*set scenery_combat_place "ashstone_barrow_webbed_passage"
+*set combat_is_nonlethal false
+*set combat_open_sky false
+*set combat_no_surrender true
+*set combat_lib_1 "hedge_mage"
+*if (ab_sev_factor)
+  *set combat_enemy_name_override "The Factor"
+  *set combat_enemy_epithet_override "the Factor"
+*else
+  *set combat_enemy_name_override "Man from the Web"
+  *set combat_enemy_epithet_override "the man from the web"
+*set combat_enemy_hp_override 15
+*set combat_enemy_ac_override 11
+*set combat_enemy_strength_override 10
+*set combat_enemy_dexterity_override 12
+*set combat_enemy_constitution_override 11
+*set combat_enemy_intelligence_override 14
+*set combat_enemy_wisdom_override 10
+*set combat_enemy_charisma_override 15
+*set combat_enemy_dmg_sides_override 4
+*set combat_enemy_dmg_type_override "piercing"
+*set combat_enemy_cantrip_override "fire_bolt"
+*set combat_enemy_cast_spell_1_override "ray_of_frost"
+*set combat_enemy_cast_uses_1_override 9
+*set combat_enemy_cast_chance_1_override 40
+*set combat_enemy_range 1
+*gosub_scene dungeon dg_fight_prep
+*set combat_player_can_die true
+*gosub_scene combat fight_library
+*set combat_player_can_die false
+*set scenery_combat_place ""
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_enemy_epithet "a cornered mage in the barrow"
+  *goto_scene death death_screen
+*if (combat_outcome = "fled")
+  You break off and fall back into the hall.
+
+  *goto ab_sev_gone
+*comment His nerve broke and he got away: hurt and beaten, so his going gets its own line, with no laughter.
+*if (combat_result_fled > 0)
+  His footsteps stumble away down the passage, ragged and uneven, and fade into the dark.
+
+  *goto ab_r4_menu
+*comment The engine's kill line has already dropped him, so this line only follows on from where he fell.
+*set ab_sev "dead_caught"
+His ringed hand falls open on the stone, and the sparks on his fingers go out.
 
 *goto ab_r4_menu
 

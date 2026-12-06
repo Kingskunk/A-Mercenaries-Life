@@ -1,0 +1,116 @@
+{
+ "scene": "ruins/ashstone_barrow",
+ "label": "ab_n_r4",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "requireNoDeadSpace": true,
+ "followScenes": true,
+ "note": "The Webbed Hall, piece 3: caught after the chase, the Factor is badly hurt in the fight, his nerve breaks, and he runs and gets away (he never surrenders: combat_no_surrender). He is found dead in the Gilded Reliquary later.",
+ "stats": {
+  "name": "Corin",
+  "campaign_day": 4,
+  "current_district": "ashstone_barrow",
+  "dg_pos": "asb_r4",
+  "ab_seen": true,
+  "ab_rook": "dead",
+  "ab_shrine_open": true,
+  "ab_spider": "dead",
+  "ab_sev": "hanging",
+  "ab_sev_met": true,
+  "nine_court_stage": "unstarted",
+  "hp_max": 200,
+  "hp_current": 200,
+  "ab_overheard": true
+ },
+ "steps": [
+  {
+   "pick": "You're the Factor"
+  },
+  {
+   "pick": "Cut him down"
+  },
+  {
+   "pick": "Go after him",
+   "rand": "high"
+  },
+  {
+   "pick": "Fight him",
+   "optional": true
+  },
+  {
+   "pick": "Attack with your",
+   "rand": "mid"
+  },
+  {
+   "pick": "End your turn",
+   "optional": true,
+   "rand": "low"
+  },
+  {
+   "pick": "End your turn",
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "Hold your ground",
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "End your turn",
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "Hold your ground",
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "End your turn",
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "Hold your ground",
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "End your turn",
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "Hold your ground",
+   "optional": true,
+   "rand": "high"
+  }
+ ],
+ "watch": [
+  "ab_sev",
+  "ab_r4_east_open",
+  "combat_outcome",
+  "combat_result_fled"
+ ],
+ "expect": {
+  "vars": {
+   "ab_sev": "fled",
+   "combat_outcome": "victory",
+   "combat_result_fled": 1
+  },
+  "text": [
+   "BREAKS",
+   "Flees the Fight",
+   "ragged and uneven"
+  ],
+  "noText": [
+   "Surrenders",
+   "the sparks on his fingers go out",
+   "that fades too"
+  ]
+ }
+}

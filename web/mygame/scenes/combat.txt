@@ -1330,6 +1330,7 @@
 *set combat_opens_engaged false
 *set combat_no_flee false
 *set combat_no_morale false
+*set combat_no_surrender false
 *set combat_cure_kind ""
 *set combat_philter_stuns false
 *set combat_philter_dc 14
@@ -10508,7 +10509,8 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *temp ceba_at_edge (ceba_pos = ceba_edge)
 *temp ceba_v 1
 *rand ceba_v 1 3
-*if ((combat_enemy_creature_type = "humanoid") and ((combat_is_nonlethal) or (ceba_cornered)))
+*comment combat_no_surrender (2026-12-06, the Ashstone Barrow's Factor): a broken enemy never surrenders, it always runs.
+*if (((combat_enemy_creature_type = "humanoid") and ((combat_is_nonlethal) or (ceba_cornered))) and (not(combat_no_surrender)))
   *if (ceba_v = 1)
     $!{combat_enemy_epithet} throws the weapon down and backs off with both hands open, done with this.
   *if (ceba_v = 2)

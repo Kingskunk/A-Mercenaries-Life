@@ -1,0 +1,52 @@
+{
+ "scene": "ruins/ashstone_barrow",
+ "label": "ab_n_r4",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "requireNoDeadSpace": true,
+ "followScenes": true,
+ "note": "The Webbed Hall, piece 3: cut down, the man in the web runs, and the player loses the chase. He gets away east.",
+ "stats": {
+  "name": "Corin",
+  "campaign_day": 4,
+  "current_district": "ashstone_barrow",
+  "dg_pos": "asb_r4",
+  "ab_seen": true,
+  "ab_rook": "dead",
+  "ab_shrine_open": true,
+  "ab_spider": "dead",
+  "ab_sev": "hanging",
+  "ab_sev_met": true,
+  "nine_court_stage": "unstarted"
+ },
+ "steps": [
+  {
+   "pick": "Cut him down"
+  },
+  {
+   "pick": "Go after him",
+   "rand": "low"
+  }
+ ],
+ "watch": [
+  "ab_sev",
+  "ab_r4_east_open",
+  "combat_outcome"
+ ],
+ "expect": {
+  "vars": {
+   "ab_sev": "fled",
+   "ab_r4_east_open": true
+  },
+  "text": [
+   "he twists away from your reaching hand",
+   "that fades too"
+  ],
+  "noText": [
+   "You catch him"
+  ]
+ }
+}

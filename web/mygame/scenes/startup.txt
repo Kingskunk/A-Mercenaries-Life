@@ -7462,6 +7462,8 @@
 *comment combat_no_morale: a fight with no morale at all (duels, bosses), reset by fight_cleanup. combat_enemies_fled / _surrendered: how many enemies left
 *comment the last fight either way, for the story to read; reset when the next fight is set up. The rest is the checks' scratch, and Intimidate's page lock.
 *create combat_no_morale false
+*comment combat_no_surrender (2026-12-06): a broken enemy always runs and never surrenders, even cornered or in a non-lethal fight. Reset by fight_cleanup.
+*create combat_no_surrender false
 
 *comment FIGHT RESULTS (2026-11-03, combat.txt combat_record_results): how each enemy ended the last fight, kept until the next one ends.
 *comment combat_enemyN_type_id is the slot's catalog type (apply_enemy_type), combat_enemyN_group an encounter template's group ("Boar"); combat_escape_ok is combat_escape_contest's answer.
@@ -12145,6 +12147,7 @@
 *create ab_sev_offer false
 *comment ab_sev_kill_by: what killed him where he hung, for his death line: "weapon" (the weapon in hand) or an attack cantrip id.
 *create ab_sev_kill_by ""
+*comment ab_sev "dead_caught" (piece 3, 2026-12-06): cut down, chased and caught, and killed in the fight in the east passage.
 *comment ab_r4_east_open: the east doorway is clear of him (it gates the way on in the map file). ab_spider_seen: the player spotted the spider before it dropped (Perception DC 13).
 *create ab_spider "here"
 *create ab_sev "hanging"
