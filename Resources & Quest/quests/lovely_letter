@@ -1,10 +1,10 @@
-# Timbermouth Quest Plan: Act 1 — "A Lovely Letter" (with Act 2 Gilded Amulet Foreshadowing)
+# Timbermouth Quest Plan: Act 1 — "A Lovely Letter" (with Act 2 Amulet Foreshadowing)
 
 ## Status
 
 Planning document ready for implementation in `Resources & Quest/quests/lovely_letter`. Target settlement: **Timbermouth** (`timbermouth/`).
 Model references: `timbermouth/timbermouth.txt`, `timbermouth/workshops.txt`, `timbermouth/split_pine_inn.txt`, `timbermouth/general_store.txt`, `hartwell/palmcote/lina_verner.txt`, `port_valen/marlcross/no_early_bird.txt`.
-Act 2 (the Longshade barrow/ruin dungeon for the stolen Gilded Amulet; the ruin is the Ashstone Barrow, on the low hill between Longshade Edge and the Brackwater Marshes) is **deferred** to a later IDE pass; Act 1 plants clean, non-blocking foreshadowing (`tm_amulet_foreshadowed`) with zero dead buttons.
+Act 2 (the Longshade barrow/ruin dungeon for the stolen amulet; the ruin is the Ashstone Barrow, on the low hill between Longshade Edge and the Brackwater Marshes) is **deferred** to a later IDE pass; Act 1 plants clean, non-blocking foreshadowing (`tm_amulet_foreshadowed`) with zero dead buttons.
 
 ---
 
@@ -21,9 +21,9 @@ Act 2 (the Longshade barrow/ruin dungeon for the stolen Gilded Amulet; the ruin 
 - **Clara Marlow** (human woman, early 20s — *"Camilla"*): Marlow's younger sister who handles shelving, weights, and back-room stock at *Marlow's General Store*. Bright-eyed, practical, chestnut hair pinned up with a wooden peg, ink smudge on her thumb, far sharper than either suitor realizes.
 
 ### Act 2 Foreshadowing Canon (Locked Here So Future Dungeon Matches)
-- **The Stolen Relic:** A heavy **gilded amulet** on a fine chain (old pre-Empire / Meridian metalwork, palm-sized, with three worn rings cut into its face). It fits a round recess cut into a stone door.
+- **The Stolen Relic:** A heavy **amulet** on a fine chain (old pre-Empire / Meridian metalwork, palm-sized, with three worn rings cut into its face). It fits a round recess cut into a stone door.
 - **How Marlow Got It:** A Longshade trapper bartered it at Marlow's counter last winter for salt, oil, and ironware; Marlow set it on a small velvet-lined wooden bracket behind the ledger shelf as a curiosity.
-- **What Happened:** Two nights ago, someone slipped the back storeroom latch and took only the gilded amulet, leaving the coin tin and shelves untouched. Marlow has been snapping at everyone since and won't pay the Factor's Hall guards to chase a curio into the Longshade.
+- **What Happened:** Two nights ago, someone slipped the back storeroom latch and took only the amulet, leaving the coin tin and shelves untouched. Marlow has been snapping at everyone since and won't pay the Factor's Hall guards to chase a curio into the Longshade.
 - **Foreshadowing Flag:** `tm_amulet_foreshadowed = true` (set organically when Clara mentions the empty bracket after Act 1 wraps up, or during her evening visit). No quest button or journal entry for Act 2 exists yet.
 
 ### Design Rules Checked
@@ -177,7 +177,7 @@ Create `web/mygame/scenes/startup_parts/70_timbermouth_lovely_letter.txt`, then 
     7. `*if (tm_ll_honest_callum)` `# Hand her Callum's honest note.`
        - Clara smiles in surprise (*"No borrowed ballad lines for once? Tell him he can buy me a cider at the Pine"*). Sets `tm_ll_stage = 2`, `tm_ll_winner = "callum"`.
 
-### Act 2 Gilded Amulet Foreshadowing Beat (`tm_ll_amulet_hint` & `tm_ll_clara_after`)
+### Act 2 Amulet Foreshadowing Beat (`tm_ll_amulet_hint` & `tm_ll_clara_after`)
 *`tm_ll_amulet_hint` is called once when `not(tm_amulet_foreshadowed)` at the end of `tm_ll_clara_both` / `tm_ll_won_clara`, or via `tm_ll_clara_after` (entered from `general_store.txt` when `tm_ll_finished` and `not(tm_amulet_foreshadowed)`), or on Clara's first evening visit:*
 ```choicescript
 *label tm_ll_clara_after
@@ -191,7 +191,7 @@ Clara pauses beside the twine shelf and lowers her voice while Marlow weighs a s
 *set tm_amulet_foreshadowed true
 As Clara reaches behind the counter for the parcel twine, her gaze flicks up to a small velvet-lined stand nailed above the top shelf. It is empty now, except for a pale round mark in the dust and the thin trail where a chain once lay.
 
-"Don't mind my brother snapping at customers this week," she murmurs, lowering her voice out of Marlow's reach. "A Longshade trapper bartered an odd old relic here last winter, a heavy gilded amulet with three worn rings cut into its face. Someone slipped our back storeroom latch two nights ago and took nothing but that amulet. Marlow's too stubborn to pay the Factor's Hall guards to chase a curio into the woods."
+"Don't mind my brother snapping at customers this week," she murmurs, lowering her voice out of Marlow's reach. "A Longshade trapper bartered an odd old relic here last winter, a heavy amulet with three worn rings cut into its face. Someone slipped our back storeroom latch two nights ago and took nothing but that amulet. Marlow's too stubborn to pay the Factor's Hall guards to chase a curio into the woods."
 *return
 ```
 *(No quest button, no journal clutter—just a concrete physical hook for Act 2.)*
@@ -391,7 +391,7 @@ Add under `L.entries` in `web/mygame/lorebook-timbermouth.js`:
           out.push("She spotted the forged hand on sight and sent you packing from the counter, wanting no part of either suitor's schemes.");
         }
         if (truthy(s.tm_amulet_foreshadowed)) {
-          out.push("She quietly mentioned that someone slipped Marlow's back storeroom latch and took only an old gilded amulet bartered in by a Longshade trapper, a heavy piece with three worn rings cut into its face.");
+          out.push("She quietly mentioned that someone slipped Marlow's back storeroom latch and took only an old amulet bartered in by a Longshade trapper, a heavy piece with three worn rings cut into its face.");
         }
         return out;
       },
@@ -462,6 +462,6 @@ Add under `L.entries` in `web/mygame/lorebook-timbermouth.js`:
      1. Loran first → show Callum → hold both fakes → expose both → win Clara (`cm_romance = true`, `tm_amulet_foreshadowed = true`, Heroic Inspiration) + repeatable evening visit.
      2. Callum first → bluff Clara (pass → collect reward & buff; fail → `bluff_failed` losing ending, `tm_ll_success = false`, no coin).
      3. Honest rewrite path + extortion path.
-3. **Act 2 ("The Gilded Amulet" Dungeon) Handoff Note for Future IDE Agent:**
+3. **Act 2 ("The Amulet" Dungeon) Handoff Note for Future IDE Agent:**
    - Trigger cleanly on `tm_amulet_foreshadowed` (or directly at Marlow's General Store once built).
-   - Keep the relic identical to `tm_ll_amulet_hint`: a **gilded amulet with three worn rings cut into its face** that fits a round recess in a stone door inside the Ashstone Barrow (`dungeons/*.js`), with optional tie-in to whichever rival lost Act 1 (`tm_ll_ending`)!
+   - Keep the relic identical to `tm_ll_amulet_hint`: an **amulet with three worn rings cut into its face** that fits a round recess in a stone door inside the Ashstone Barrow (`dungeons/*.js`), with optional tie-in to whichever rival lost Act 1 (`tm_ll_ending`)!

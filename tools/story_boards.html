@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Story boards</title>
+<!--
+  Story boards (2026-12-06): a mind-map board for quest threads and notes, served at /boards by tools/dungeon_plotter.js (run-story-boards.bat).
+  Each board is Resources & Quest/boards/<name>.json: { title, cards: [], threads: [], frames: [] }. Positions are page pixels at zoom 1.
+  card:   { id, x, y, w, title, text, status, color, full, links: [ { type: "scene", file, label } | { type: "map", map, node } | { type: "flag", name, value } ] }
+  thread: { id, from, to, label, color, dashed, dir }   dir: "to" (arrow at the far end, the default), "both", "none"
+  frame:  { id, x, y, w, h, title, color }
+-->
+<style>
+  :root { --bg: #17140f; --panel: #221d16; --line: #4a3f30; --text: #e9e1d2; --dim: #9c8f7a; --brass: #d8a93b; --red: #e0533d; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.4 Segoe UI, Helvetica, Arial, sans-serif; }
+  body { display: grid; grid-template-columns: 1fr 6px 340px; grid-template-rows: auto 1fr; height: 100vh; }
+  header { grid-column: 1 / 4; display: flex; gap: 6px; align-items: center; padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; position: relative; z-index: 5; }
+  header .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+  header a.tab { color: var(--dim); text-decoration: none; padding: 3px 8px; border-radius: 4px; border: 1px solid transparent; }
+  header a.tab:hover { border-color: var(--line); color: var(--text); }
+  header a.tab.on { color: var(--brass); border-color: var(--brass); }
+  button, select, input, textarea { font: inherit; color: var(--text); background: #2d261d; border: 1px solid var(--line); border-radius: 4px; padding: 3px 8px; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--brass); }
+  button.on { background: var(--brass); color: #1a140b; border-color: var(--brass); }
+  textarea { width: 100%; resize: vertical; padding: 4px 6px; }
+  #search { width: 190px; }
+  #hits { position: absolute; top: 36px; left: 0; width: 420px; max-height: 60vh; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; display: none; z-index: 20; }
+  #hits div { padding: 5px 8px; cursor: pointer; border-bottom: 1px solid #2d261d; }
+  #hits div:hover { background: #2d261d; }
+  #saveState { color: var(--dim); min-width: 90px; }
+  #saveState.warn { color: var(--red); }
+  .chipbar { display: flex; gap: 3px; }
+  .chipbar button { padding: 1px 7px; font-size: 12px; }
+  #stage { position: relative; overflow: hidden; background: #0f0d0a; background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px); cursor: default; user-select: none; touch-action: none; }
+  #stage.panning { cursor: grabbing; }
+  #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #threads { position: absolute; left: -20000px; top: -20000px; width: 40000px; height: 40000px; pointer-events: none; overflow: visible; }
+  .thread { fill: none; stroke-width: 2; }
+  .thread.sel { stroke-width: 3.5; }
+  .thread-hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
+  .tlabel { font-size: 12px; paint-order: stroke; stroke: #0f0d0a; stroke-width: 4px; pointer-events: none; }
+  .frame { position: absolute; border: 2px dashed; border-radius: 10px; pointer-events: none; }
+  .frame.sel { border-style: solid; }
+  .frame .ftitle { position: absolute; left: 8px; top: -13px; padding: 1px 8px; border-radius: 4px; background: #0f0d0a; font-weight: 600; letter-spacing: 0.04em; pointer-events: auto; cursor: move; white-space: nowrap; }
+  .frame .fsize { position: absolute; right: -6px; bottom: -6px; width: 14px; height: 14px; pointer-events: auto; cursor: nwse-resize; }
+  .card { position: absolute; background: #2a241b; border: 1px solid #5a4d3a; border-left: 6px solid var(--dim); border-radius: 6px; padding: 6px 10px 7px; box-shadow: 0 2px 8px rgba(0,0,0,0.45); cursor: grab; }
+  .card.sel { outline: 2px solid #fff; outline-offset: 1px; }
+  .card.hit { box-shadow: 0 0 0 3px var(--brass), 0 2px 8px rgba(0,0,0,0.45); }
+  .card.faded { opacity: 0.18; }
+  .card .ct { font-weight: 600; font-size: 14px; margin-right: 10px; }
+  .card .st { float: right; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; padding: 0 5px; border-radius: 3px; margin-left: 6px; color: #1a140b; }
+  .card .cx { margin-top: 4px; color: #d6ccb9; white-space: normal; word-wrap: break-word; }
+  .card .cx.clip { max-height: 150px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 75%, transparent); mask-image: linear-gradient(#000 75%, transparent); }
+  .card .cx ul { margin: 2px 0; padding-left: 16px; }
+  .card .cx p { margin: 0 0 4px; }
+  .card.cut .ct { text-decoration: line-through; color: var(--dim); }
+  .card .links { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 3px; }
+  .chip { font-size: 11px; padding: 0 6px; border-radius: 9px; background: #3a3226; border: 1px solid #5a4d3a; cursor: pointer; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .chip:hover { border-color: var(--brass); }
+  .chip.bad { border-color: var(--red); color: #f0a090; }
+  .handle { position: absolute; right: -8px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: var(--brass); border: 2px solid #0f0d0a; cursor: crosshair; opacity: 0; }
+  .card:hover .handle, .card.sel .handle { opacity: 1; }
+  .rubber { position: absolute; border: 1px dashed var(--brass); background: rgba(216,169,59,0.1); pointer-events: none; }
+  #hint { position: absolute; left: 10px; bottom: 8px; color: var(--dim); background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 4px; pointer-events: none; }
+  #toast { position: absolute; right: 10px; bottom: 8px; background: rgba(0,0,0,0.75); padding: 5px 10px; border-radius: 4px; display: none; }
+  #grip { cursor: col-resize; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+  #grip:hover, #grip.on { background: var(--brass); }
+  aside { overflow: auto; padding: 10px; background: var(--panel); }
+  aside h3 { margin: 14px 0 6px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brass); }
+  aside h3:first-child { margin-top: 0; }
+  .row { display: grid; grid-template-columns: 64px 1fr; gap: 6px; align-items: center; margin-bottom: 5px; }
+  .row input, .row select { width: 100%; }
+  .swatches { display: flex; gap: 4px; flex-wrap: wrap; }
+  .swatches span { width: 20px; height: 20px; border-radius: 4px; cursor: pointer; border: 2px solid transparent; }
+  .swatches span.on { border-color: #fff; }
+  ul.list { list-style: none; padding: 0; margin: 0; }
+  ul.list li { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 3px 0; border-bottom: 1px solid #2d261d; }
+  ul.list li span { overflow: hidden; text-overflow: ellipsis; }
+  ul.list li button { padding: 0 6px; flex: none; }
+  .addlink { display: grid; gap: 4px; margin-top: 6px; }
+  .addlink input, .addlink select, #lFields { width: 100%; }
+  #lFields { display: grid; gap: 4px; }
+  .dim { color: var(--dim); }
+  .warn { color: var(--red); }
+  .help { color: var(--dim); font-size: 12px; }
+  .help b { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <a class="tab" href="/" target="plotter" title="The dungeon plotter (opens in its own tab)">Plotter</a>
+  <a class="tab on" href="/boards">Boards</a>
+  <span class="sep"></span>
+  <select id="boardSel" title="Board"></select>
+  <button id="newBoardBtn" title="Start a new board">New board</button>
+  <span class="sep"></span>
+  <button id="addCardBtn" title="Add a card in the middle of the view (or double-click empty space) (N)">+ Card</button>
+  <button id="frameBtn" title="Draw a frame round the selected cards (select several with Shift-click or Shift-drag) (F)">Frame</button>
+  <button id="fitBtn" title="Fit the whole board in view (0)">Fit</button>
+  <button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button>
+  <span class="sep"></span>
+  <span style="position: relative"><input id="search" placeholder="Search all boards…" autocomplete="off"><div id="hits"></div></span>
+  <span class="chipbar" id="filters" title="Show only cards with these statuses (none on = all)"></span>
+  <span class="sep"></span>
+  <span id="saveState"></span>
+</header>
+<div id="stage">
+  <div id="world">
+    <svg id="threads" xmlns="http://www.w3.org/2000/svg"><defs></defs><g id="tg" transform="translate(20000,20000)"></g></svg>
+    <div id="frames"></div>
+    <div id="cards"></div>
+  </div>
+  <div id="hint">Double-click empty space for a card. Drag a card's gold dot onto another card to thread them. Drag empty space to pan, wheel to zoom, Shift-drag to select several.</div>
+  <div id="toast"></div>
+</div>
+<div id="grip" title="Drag to make the panel wider or narrower"></div>
+<aside id="panel"></aside>
+<script>
+"use strict";
+var STATUS = {
+  idea: { label: "Idea", color: "#8aa4c8" },
+  planned: { label: "Planned", color: "#d8a93b" },
+  built: { label: "Built", color: "#7bbf5e" },
+  question: { label: "Open question", color: "#e0703d" },
+  cut: { label: "Cut", color: "#6b6152" }
+};
+var COLORS = ["", "#d8a93b", "#e0533d", "#7bbf5e", "#6fb3d2", "#b48ce0", "#e08fb8", "#c8c0b0"];
+var boards = [], cur = "", B = null, sel = [], selThread = "", selFrame = "", undo = [], dirty = false, saveTimer = 0, flags = null, scenes = null, maps = null;
+var view = { x: 40, y: 40, z: 1 }, filter = {}, searchWords = [];
+var stage = document.getElementById("stage"), world = document.getElementById("world"), cardsEl = document.getElementById("cards"), framesEl = document.getElementById("frames"), tg = document.getElementById("tg");
+var cardEls = {};
+
+function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function uid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+function card(id) { return B.cards.find(function (c) { return c.id === id; }); }
+function api(url, body) {
+  return fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined).then(function (r) { return r.json(); });
+}
+function toast(msg, bad) { var t = document.getElementById("toast"); t.textContent = msg; t.style.color = bad ? "var(--red)" : ""; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { t.style.display = "none"; }, 3500); }
+
+// ---------- loading and saving ----------
+function loadList(then) {
+  api("/api/boards").then(function (d) {
+    boards = d;
+    document.getElementById("boardSel").innerHTML = d.length ? d.map(function (b) { return '<option value="' + esc(b.name) + '">' + esc(b.title) + "</option>"; }).join("") : '<option value="">(no boards yet)</option>';
+    if (then) then();
+  });
+}
+function openBoard(name, cardId) {
+  if (!name) { B = null; render(); panel(); return; }
+  if (name === cur && B) { if (cardId) focusCard(cardId); return; }
+  flush();
+  api("/api/board?name=" + encodeURIComponent(name)).then(function (d) {
+    if (d.error) { toast(d.error, true); return; }
+    cur = name; B = { title: d.title || name, cards: d.cards || [], threads: d.threads || [], frames: d.frames || [] };
+    B.cards.forEach(function (c) { c.links = c.links || []; });
+    document.getElementById("boardSel").value = name;
+    sel = []; selThread = ""; selFrame = ""; undo = []; setSaved("");
+    location.hash = name + (cardId ? "/" + cardId : "");
+    render();
+    if (cardId && card(cardId)) focusCard(cardId); else fit();
+    panel();
+  });
+}
+function snapshot() { undo.push(JSON.stringify(B)); if (undo.length > 200) undo.shift(); }
+function changed() { dirty = true; setSaved("Unsaved…"); clearTimeout(saveTimer); saveTimer = setTimeout(save, 700); }
+function setSaved(t, bad) { var s = document.getElementById("saveState"); s.textContent = t; s.className = bad ? "warn" : ""; }
+function save() {
+  clearTimeout(saveTimer); if (!B || !dirty) return Promise.resolve();
+  var name = cur, body = { name: name, board: B }; dirty = false; setSaved("Saving…");
+  return api("/api/board", body).then(function (d) {
+    if (!d.ok) { dirty = true; setSaved("NOT SAVED: " + d.error, true); return; }
+    if (name === cur && !dirty) setSaved("Saved");
+    var b = boards.find(function (x) { return x.name === name; }); if (b && b.title !== B.title) { b.title = B.title; loadList(function () { document.getElementById("boardSel").value = cur; }); }
+  }).catch(function (e) { dirty = true; setSaved("NOT SAVED: " + e.message, true); });
+}
+function flush() { if (dirty) save(); }
+window.addEventListener("beforeunload", function (ev) { if (dirty) { save(); ev.preventDefault(); ev.returnValue = ""; } });
+
+// ---------- view ----------
+function applyView() { world.style.transform = "translate(" + view.x + "px," + view.y + "px) scale(" + view.z + ")"; }
+function toWorld(ev) { var r = stage.getBoundingClientRect(); return { x: (ev.clientX - r.left - view.x) / view.z, y: (ev.clientY - r.top - view.y) / view.z }; }
+function bbox() {
+  var xs = [], ys = [], xe = [], ye = [];
+  B.cards.forEach(function (c) { var el = cardEls[c.id]; xs.push(c.x); ys.push(c.y); xe.push(c.x + c.w); ye.push(c.y + (el ? el.offsetHeight : 80)); });
+  B.frames.forEach(function (f) { xs.push(f.x); ys.push(f.y - 16); xe.push(f.x + f.w); ye.push(f.y + f.h); });
+  if (!xs.length) return null;
+  return { x: Math.min.apply(0, xs), y: Math.min.apply(0, ys), x2: Math.max.apply(0, xe), y2: Math.max.apply(0, ye) };
+}
+function fit() {
+  if (!B) return; var bb = bbox(), r = stage.getBoundingClientRect();
+  if (!bb) { view = { x: 40, y: 40, z: 1 }; applyView(); return; }
+  var z = Math.min(1.2, Math.min((r.width - 60) / (bb.x2 - bb.x), (r.height - 60) / (bb.y2 - bb.y)));
+  view.z = Math.max(0.15, z); view.x = (r.width - (bb.x2 - bb.x) * view.z) / 2 - bb.x * view.z; view.y = (r.height - (bb.y2 - bb.y) * view.z) / 2 - bb.y * view.z; applyView();
+}
+function focusCard(id) {
+  var c = card(id); if (!c) return; sel = [id]; selThread = ""; selFrame = ""; render(); panel();
+  var r = stage.getBoundingClientRect(), el = cardEls[id], h = el ? el.offsetHeight : 80;
+  if (view.z < 0.7) view.z = 0.9;
+  view.x = r.width / 2 - (c.x + c.w / 2) * view.z; view.y = r.height / 2 - (c.y + h / 2) * view.z; applyView();
+  if (el) { el.classList.add("hit"); setTimeout(function () { el.classList.remove("hit"); render(); }, 1600); }
+}
+
+// ---------- drawing ----------
+function md(t) {
+  // A small, safe subset: **bold**, *italic*, lines starting "- " as a list, blank lines as paragraph breaks.
+  var out = "", list = false;
+  String(t || "").split(/\r?\n/).forEach(function (line) {
+    var h = esc(line).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|\W)\*(\S.*?)\*(?=\W|$)/g, "$1<i>$2</i>");
+    if (/^\s*[-•]\s+/.test(line)) { if (!list) { out += "<ul>"; list = true; } out += "<li>" + h.replace(/^\s*[-•]\s+/, "") + "</li>"; return; }
+    if (list) { out += "</ul>"; list = false; }
+    out += line.trim() ? "<p>" + h + "</p>" : "";
+  });
+  return out + (list ? "</ul>" : "");
+}
+function chipHtml(l, ci, li) {
+  if (l.type === "scene") return '<span class="chip" data-link="' + ci + ":" + li + '" title="Open in the editor: ' + esc(l.file + (l.label ? " at *label " + l.label : "")) + '">📄 ' + esc(l.file.replace(/^.*\//, "").replace(/\.txt$/, "") + (l.label ? " › " + l.label : "")) + "</span>";
+  if (l.type === "map") return '<span class="chip" data-link="' + ci + ":" + li + '" title="Open in the plotter">🗺 ' + esc(l.map + (l.node ? " › " + l.node : "")) + "</span>";
+  if (l.type === "flag") { var bad = flags && flags.indexOf(l.name) < 0; return '<span class="chip' + (bad ? " bad" : "") + '" data-link="' + ci + ":" + li + '" title="' + (bad ? "Not in startup.txt yet" : "Game flag") + '">⚑ ' + esc(l.name + (l.value ? " = " + l.value : "")) + "</span>"; }
+  return "";
+}
+function matches(c) {
+  if (!searchWords.length) return false;
+  var hay = [c.title, c.text, JSON.stringify(c.links)].join(" ").toLowerCase();
+  return searchWords.every(function (w) { return hay.indexOf(w) >= 0; });
+}
+function render() {
+  applyView(); cardEls = {};
+  if (!B) { cardsEl.innerHTML = ""; framesEl.innerHTML = ""; tg.innerHTML = ""; return; }
+  var anyFilter = Object.keys(filter).some(function (k) { return filter[k]; });
+  framesEl.innerHTML = B.frames.map(function (f) {
+    var col = f.color || "#8a7d66";
+    return '<div class="frame' + (f.id === selFrame ? " sel" : "") + '" data-frame="' + f.id + '" style="left:' + f.x + "px;top:" + f.y + "px;width:" + f.w + "px;height:" + f.h + "px;border-color:" + col + ';background:' + col + '12">' +
+      '<div class="ftitle" style="color:' + col + '">' + esc(f.title || "Frame") + '</div><div class="fsize"></div></div>';
+  }).join("");
+  cardsEl.innerHTML = B.cards.map(function (c, ci) {
+    var st = STATUS[c.status] || null, cls = "card" + (sel.indexOf(c.id) >= 0 ? " sel" : "") + (c.status === "cut" ? " cut" : "") + (matches(c) ? " hit" : "") + (anyFilter && !filter[c.status || "none"] ? " faded" : "");
+    return '<div class="' + cls + '" data-card="' + c.id + '" style="left:' + c.x + "px;top:" + c.y + "px;width:" + c.w + "px;border-left-color:" + (c.color || (st ? st.color : "#6b6152")) + '">' +
+      (st ? '<span class="st" style="background:' + st.color + '">' + esc(st.label) + "</span>" : "") +
+      '<div class="ct">' + esc(c.title || "Untitled") + "</div>" +
+      (c.text ? '<div class="cx' + (c.full ? "" : " clip") + '">' + md(c.text) + "</div>" : "") +
+      (c.links.length ? '<div class="links">' + c.links.map(function (l, li) { return chipHtml(l, ci, li); }).join("") + "</div>" : "") +
+      '<div class="handle" title="Drag onto another card to thread them"></div></div>';
+  }).join("");
+  cardsEl.querySelectorAll(".card").forEach(function (el) { cardEls[el.getAttribute("data-card")] = el; });
+  renderThreads();
+}
+function rectOf(c) { var el = cardEls[c.id]; return { x: c.x, y: c.y, w: c.w, h: el ? el.offsetHeight : 80 }; }
+// Where the line from the centre of r towards (px, py) leaves r.
+function edgePt(r, px, py) {
+  var cx = r.x + r.w / 2, cy = r.y + r.h / 2, dx = px - cx, dy = py - cy;
+  if (!dx && !dy) return { x: cx, y: cy };
+  var sx = dx ? (r.w / 2 + 6) / Math.abs(dx) : Infinity, sy = dy ? (r.h / 2 + 6) / Math.abs(dy) : Infinity, s = Math.min(sx, sy);
+  return { x: cx + dx * s, y: cy + dy * s };
+}
+function renderThreads(temp) {
+  if (!B) return;
+  var defs = "", h = "", used = {};
+  B.threads.forEach(function (t) {
+    var A = card(t.from), Z = card(t.to); if (!A || !Z) return;
+    var ra = rectOf(A), rz = rectOf(Z), col = t.color || "#b9ab90";
+    var p = edgePt(ra, rz.x + rz.w / 2, rz.y + rz.h / 2), q = edgePt(rz, ra.x + ra.w / 2, ra.y + ra.h / 2);
+    var mk = "m" + col.replace("#", ""); used[mk] = col;
+    var dir = t.dir || "to", d = "M" + p.x + " " + p.y + " L" + q.x + " " + q.y;
+    h += '<path class="thread' + (t.id === selThread ? " sel" : "") + '" d="' + d + '" stroke="' + col + '"' + (t.dashed ? ' stroke-dasharray="7 5"' : "") +
+      (dir !== "none" ? ' marker-end="url(#' + mk + ')"' : "") + (dir === "both" ? ' marker-start="url(#' + mk + 's)"' : "") + "/>";
+    h += '<path class="thread-hit" data-thread="' + t.id + '" d="' + d + '"/>';
+    if (t.label) {
+      var mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2;
+      h += '<text class="tlabel" x="' + mx + '" y="' + (my - 5) + '" text-anchor="middle" fill="' + col + '">' + esc(t.label) + "</text>";
+    }
+  });
+  Object.keys(used).forEach(function (k) {
+    defs += '<marker id="' + k + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="' + used[k] + '"/></marker>' +
+      '<marker id="' + k + 's" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0 L0 5 L10 10 z" fill="' + used[k] + '"/></marker>';
+  });
+  if (temp) h += '<path class="thread" d="M' + temp.x1 + " " + temp.y1 + " L" + temp.x2 + " " + temp.y2 + '" stroke="#d8a93b" stroke-dasharray="5 4"/>';
+  document.querySelector("#threads defs").innerHTML = defs;
+  tg.innerHTML = h;
+}
+
+// ---------- side panel ----------
+function swatches(curColor, attr) {
+  return '<div class="swatches">' + COLORS.map(function (c) { return '<span data-' + attr + '="' + c + '" class="' + ((curColor || "") === c ? "on" : "") + '" style="background:' + (c || "repeating-linear-gradient(45deg,#3a3226 0 4px,#2a241b 4px 8px)") + '" title="' + (c ? c : "status colour") + '"></span>'; }).join("") + "</div>";
+}
+function linkRow(l, li) {
+  var txt = l.type === "scene" ? "📄 " + l.file + (l.label ? " › " + l.label : "") : l.type === "map" ? "🗺 " + l.map + (l.node ? " › " + l.node : "") : "⚑ " + l.name + (l.value ? " = " + l.value : "");
+  return '<li><span title="' + esc(txt) + '">' + esc(txt) + '</span><span style="flex:none"><button data-openlink="' + li + '" title="Open">↗</button> <button data-dellink="' + li + '" title="Remove">✕</button></span></li>';
+}
+function panel() {
+  var P = document.getElementById("panel");
+  if (!B) { P.innerHTML = '<h3>No board</h3><p class="dim">Press <b>New board</b> to start one.</p>'; return; }
+  if (selThread) {
+    var t = B.threads.find(function (x) { return x.id === selThread; }); if (!t) { selThread = ""; return panel(); }
+    var A = card(t.from), Z = card(t.to);
+    P.innerHTML = "<h3>Thread</h3><p>" + esc(A ? A.title : "?") + " → " + esc(Z ? Z.title : "?") + "</p>" +
+      '<div class="row"><label>Label</label><input id="tLabel" value="' + esc(t.label || "") + '" placeholder="hires, kills, leads to…"></div>' +
+      '<div class="row"><label>Arrow</label><select id="tDir"><option value="to">one way →</option><option value="both">both ways ↔</option><option value="none">no arrow</option></select></div>' +
+      '<div class="row"><label>Line</label><select id="tDash"><option value="">solid</option><option value="1">dashed (uncertain, planned)</option></select></div>' +
+      '<div class="row"><label>Colour</label>' + swatches(t.color, "tcol") + "</div>" +
+      '<p><button id="tSwap">Swap direction</button> <button id="tDel">Delete thread</button></p>';
+    document.getElementById("tDir").value = t.dir || "to"; document.getElementById("tDash").value = t.dashed ? "1" : "";
+    document.getElementById("tLabel").oninput = function () { t.label = this.value; renderThreads(); changed(); };
+    document.getElementById("tLabel").onfocus = snapshot;
+    document.getElementById("tDir").onchange = function () { snapshot(); t.dir = this.value; renderThreads(); changed(); };
+    document.getElementById("tDash").onchange = function () { snapshot(); t.dashed = !!this.value; renderThreads(); changed(); };
+    document.getElementById("tSwap").onclick = function () { snapshot(); var f = t.from; t.from = t.to; t.to = f; renderThreads(); panel(); changed(); };
+    document.getElementById("tDel").onclick = deleteSelection;
+    P.querySelectorAll("[data-tcol]").forEach(function (s) { s.onclick = function () { snapshot(); t.color = s.getAttribute("data-tcol"); renderThreads(); panel(); changed(); }; });
+    return;
+  }
+  if (selFrame) {
+    var f = B.frames.find(function (x) { return x.id === selFrame; }); if (!f) { selFrame = ""; return panel(); }
+    P.innerHTML = '<h3>Frame</h3><div class="row"><label>Title</label><input id="fTitle" value="' + esc(f.title || "") + '"></div>' +
+      '<div class="row"><label>Colour</label>' + swatches(f.color, "fcol") + '</div><p class="help">Drag the title to move the frame and every card inside it. Drag the bottom-right corner to resize.</p><p><button id="fDel">Delete frame (keeps the cards)</button></p>';
+    document.getElementById("fTitle").onfocus = snapshot;
+    document.getElementById("fTitle").oninput = function () { f.title = this.value; render(); changed(); };
+    document.getElementById("fDel").onclick = deleteSelection;
+    P.querySelectorAll("[data-fcol]").forEach(function (s) { s.onclick = function () { snapshot(); f.color = s.getAttribute("data-fcol"); render(); panel(); changed(); }; });
+    return;
+  }
+  if (sel.length > 1) {
+    P.innerHTML = "<h3>" + sel.length + ' cards selected</h3><p><button id="mFrame">Frame them</button> <button id="mDel">Delete them</button></p><div class="row"><label>Status</label><select id="mStatus"><option value="">(leave)</option>' +
+      Object.keys(STATUS).map(function (k) { return '<option value="' + k + '">' + STATUS[k].label + "</option>"; }).join("") + '<option value="none">none</option></select></div>';
+    document.getElementById("mFrame").onclick = frameSelection; document.getElementById("mDel").onclick = deleteSelection;
+    document.getElementById("mStatus").onchange = function () { if (!this.value) return; snapshot(); var v = this.value; sel.forEach(function (id) { var c = card(id); if (v === "none") delete c.status; else c.status = v; }); render(); changed(); };
+    return;
+  }
+  var c = sel.length === 1 ? card(sel[0]) : null;
+  if (!c) {
+    P.innerHTML = '<h3>Board</h3><div class="row"><label>Title</label><input id="bTitle" value="' + esc(B.title) + '"></div><p class="dim">' + B.cards.length + " cards, " + B.threads.length + " threads, " + B.frames.length + " frames. Saved to Resources &amp; Quest/boards/" + esc(cur) + '.json as you work.</p>' +
+      '<h3>How it works</h3><div class="help"><p><b>Double-click</b> empty space: a new card. <b>N</b> adds one mid-view.</p><p><b>Drag the gold dot</b> on a card\'s right edge onto another card: a thread. Click a thread to label it.</p>' +
+      '<p><b>Shift-click</b> or <b>Shift-drag</b> to select several, then <b>F</b> or Frame to box them.</p><p><b>Delete</b> removes the selection, <b>Ctrl+Z</b> undoes, <b>0</b> fits the board.</p>' +
+      '<p>A card can link to a <b>scene label</b> (opens your editor), a <b>dungeon map place</b> (opens the plotter, which lists the cards that point at that place) and <b>game flags</b> (red if not in startup.txt).</p>' +
+      '<p>Card text takes <b>**bold**</b>, <i>*italic*</i> and "- " lists.</p></div>';
+    document.getElementById("bTitle").onfocus = snapshot;
+    document.getElementById("bTitle").oninput = function () { B.title = this.value; changed(); };
+    return;
+  }
+  var threads = B.threads.filter(function (t) { return t.from === c.id || t.to === c.id; });
+  P.innerHTML = '<h3>Card</h3><div class="row"><label>Title</label><input id="cTitle" value="' + esc(c.title || "") + '"></div>' +
+    '<div class="row"><label>Status</label><select id="cStatus"><option value="">none</option>' + Object.keys(STATUS).map(function (k) { return '<option value="' + k + '">' + STATUS[k].label + "</option>"; }).join("") + "</select></div>" +
+    '<div class="row"><label>Colour</label>' + swatches(c.color, "ccol") + "</div>" +
+    '<div class="row"><label>Width</label><input id="cW" type="range" min="140" max="640" step="10" value="' + c.w + '"></div>' +
+    '<textarea id="cText" rows="12" placeholder="Notes. **bold**, *italic*, and lines starting - are a list.">' + esc(c.text || "") + "</textarea>" +
+    '<label class="dim"><input type="checkbox" id="cFull"' + (c.full ? " checked" : "") + "> show all the text on the board</label>" +
+    "<h3>Links</h3><ul class=\"list\" id=\"linkList\">" + (c.links.map(linkRow).join("") || '<li class="dim">None.</li>') + "</ul>" +
+    '<div class="addlink"><select id="lType"><option value="scene">Add a scene label…</option><option value="map">Add a dungeon map place…</option><option value="flag">Add a game flag…</option></select><div id="lFields"></div><button id="lAdd">Add link</button></div>' +
+    "<h3>Threads</h3><ul class=\"list\">" + (threads.map(function (t) { var o = card(t.from === c.id ? t.to : t.from); return '<li data-gothread="' + t.id + '" style="cursor:pointer"><span>' + (t.from === c.id ? "→ " : "← ") + esc(o ? o.title : "?") + (t.label ? ' <span class="dim">(' + esc(t.label) + ")</span>" : "") + "</span></li>"; }).join("") || '<li class="dim">None. Drag the gold dot onto another card.</li>') + "</ul>" +
+    '<p style="margin-top:12px"><button id="cDup">Duplicate</button> <button id="cDel">Delete card</button></p>';
+  document.getElementById("cStatus").value = c.status || "";
+  ["cTitle", "cText"].forEach(function (id) { document.getElementById(id).onfocus = snapshot; });
+  document.getElementById("cTitle").oninput = function () { c.title = this.value; render(); changed(); };
+  document.getElementById("cText").oninput = function () { c.text = this.value; render(); changed(); };
+  document.getElementById("cStatus").onchange = function () { snapshot(); if (this.value) c.status = this.value; else delete c.status; render(); changed(); };
+  document.getElementById("cW").oninput = function () { c.w = +this.value; render(); changed(); };
+  document.getElementById("cW").onpointerdown = snapshot;
+  document.getElementById("cFull").onchange = function () { snapshot(); c.full = this.checked; if (!c.full) delete c.full; render(); changed(); };
+  document.getElementById("cDel").onclick = deleteSelection;
+  document.getElementById("cDup").onclick = function () { snapshot(); var n = JSON.parse(JSON.stringify(c)); n.id = uid("c"); n.x += 30; n.y += 30; B.cards.push(n); sel = [n.id]; render(); panel(); changed(); };
+  P.querySelectorAll("[data-ccol]").forEach(function (s) { s.onclick = function () { snapshot(); c.color = s.getAttribute("data-ccol"); if (!c.color) delete c.color; render(); panel(); changed(); }; });
+  P.querySelectorAll("[data-dellink]").forEach(function (b) { b.onclick = function () { snapshot(); c.links.splice(+b.getAttribute("data-dellink"), 1); render(); panel(); changed(); }; });
+  P.querySelectorAll("[data-openlink]").forEach(function (b) { b.onclick = function () { openLink(c.links[+b.getAttribute("data-openlink")]); }; });
+  P.querySelectorAll("[data-gothread]").forEach(function (li) { li.onclick = function () { selThread = li.getAttribute("data-gothread"); sel = []; render(); panel(); }; });
+  var lType = document.getElementById("lType");
+  lType.value = panel.lastType || "scene";
+  lType.onchange = function () { panel.lastType = this.value; linkFields(); };
+  linkFields();
+  document.getElementById("lAdd").onclick = function () {
+    var v = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; }, l = null;
+    if (lType.value === "scene") { var file = v("lFile"); if (!file) return toast("Pick a scene file first.", true); if (scenes && !scenes[file]) return toast("No scene file " + file, true); l = { type: "scene", file: file }; if (v("lLabel")) { if (scenes && scenes[file].indexOf(v("lLabel")) < 0) return toast("No *label " + v("lLabel") + " in " + file, true); l.label = v("lLabel"); } }
+    if (lType.value === "map") { if (!v("lMap")) return toast("Pick a map first.", true); l = { type: "map", map: v("lMap") }; if (v("lNode")) l.node = v("lNode"); }
+    if (lType.value === "flag") { if (!v("lFlag")) return toast("Type a flag name.", true); l = { type: "flag", name: v("lFlag") }; if (v("lVal")) l.value = v("lVal"); }
+    snapshot(); c.links.push(l); render(); panel(); changed();
+  };
+}
+function linkFields() {
+  var t = document.getElementById("lType").value, F = document.getElementById("lFields");
+  if (t === "scene") {
+    F.innerHTML = '<input id="lFile" list="dlFiles" placeholder="scene file, e.g. port_valen/lyra_quests/lyra_nine_court.txt"><input id="lLabel" list="dlLabels" placeholder="*label (optional)"><datalist id="dlFiles"></datalist><datalist id="dlLabels"></datalist>';
+    needScenes(function () {
+      document.getElementById("dlFiles").innerHTML = Object.keys(scenes).sort().map(function (f) { return '<option value="' + esc(f) + '">'; }).join("");
+      var fill = function () { var ls = scenes[document.getElementById("lFile").value] || []; document.getElementById("dlLabels").innerHTML = ls.map(function (l) { return '<option value="' + esc(l) + '">'; }).join(""); };
+      document.getElementById("lFile").oninput = fill; fill();
+    });
+  } else if (t === "map") {
+    F.innerHTML = '<select id="lMap"></select><select id="lNode"></select>';
+    needMaps(function () {
+      var ms = Object.keys(maps).filter(function (k) { return k[0] !== "!"; });
+      document.getElementById("lMap").innerHTML = ms.map(function (k) { return '<option value="' + esc(k) + '">' + esc(maps[k].map.title || k) + "</option>"; }).join("");
+      var fill = function () { var mm = maps[document.getElementById("lMap").value]; var ns = mm ? Object.keys(mm.map.nodes || {}) : []; document.getElementById("lNode").innerHTML = '<option value="">(whole map)</option>' + ns.map(function (n) { var nd = mm.map.nodes[n]; return '<option value="' + esc(n) + '">' + esc(n + (nd.name ? " · " + nd.name : "")) + "</option>"; }).join(""); };
+      document.getElementById("lMap").onchange = fill; fill();
+    });
+  } else {
+    F.innerHTML = '<input id="lFlag" list="dlFlags" placeholder="flag name, e.g. nine_court_stage"><input id="lVal" placeholder="value it matters at (optional)"><datalist id="dlFlags"></datalist>';
+    needFlags(function () { document.getElementById("dlFlags").innerHTML = flags.map(function (f) { return '<option value="' + esc(f) + '">'; }).join(""); });
+  }
+}
+function needScenes(fn) { if (scenes) return fn(); api("/api/scenes").then(function (d) { scenes = d; fn(); }); }
+function needMaps(fn) { if (maps) return fn(); api("/api/maps").then(function (d) { maps = d; fn(); }); }
+function needFlags(fn) { if (flags) return fn(); api("/api/flags").then(function (d) { flags = d; fn(); }); }
+function openLink(l) {
+  if (!l) return;
+  if (l.type === "scene") api("/api/open", { file: l.file, label: l.label || "" }).then(function (d) { toast(d.ok ? "Opened " + d.file + " at line " + d.line + " (" + d.editor + ")" : d.error, !d.ok); });
+  else if (l.type === "map") window.open("/#" + encodeURIComponent(l.map) + (l.node ? "/" + encodeURIComponent(l.node) : ""), "plotter");
+  else needFlags(function () { toast(flags.indexOf(l.name) >= 0 ? l.name + " is in startup.txt." : l.name + " is NOT in startup.txt yet.", flags.indexOf(l.name) < 0); });
+}
+
+// ---------- editing ----------
+function addCard(x, y) {
+  snapshot(); var c = { id: uid("c"), x: Math.round(x), y: Math.round(y), w: 240, title: "New card", text: "", links: [] };
+  B.cards.push(c); sel = [c.id]; selThread = ""; selFrame = ""; render(); panel(); changed();
+  var t = document.getElementById("cTitle"); if (t) { t.focus(); t.select(); }
+}
+function deleteSelection() {
+  if (!B) return;
+  if (selThread) { snapshot(); B.threads = B.threads.filter(function (t) { return t.id !== selThread; }); selThread = ""; }
+  else if (selFrame) { snapshot(); B.frames = B.frames.filter(function (f) { return f.id !== selFrame; }); selFrame = ""; }
+  else if (sel.length) {
+    var n = sel.length; if (n > 1 && !confirm("Delete " + n + " cards and their threads?")) return;
+    snapshot(); B.cards = B.cards.filter(function (c) { return sel.indexOf(c.id) < 0; });
+    B.threads = B.threads.filter(function (t) { return sel.indexOf(t.from) < 0 && sel.indexOf(t.to) < 0; }); sel = [];
+  } else return;
+  render(); panel(); changed();
+}
+function frameSelection() {
+  if (!sel.length) return toast("Select the cards to frame first (Shift-click or Shift-drag).", true);
+  var rs = sel.map(function (id) { return rectOf(card(id)); }), pad = 24;
+  var x = Math.min.apply(0, rs.map(function (r) { return r.x; })) - pad, y = Math.min.apply(0, rs.map(function (r) { return r.y; })) - pad - 10;
+  var x2 = Math.max.apply(0, rs.map(function (r) { return r.x + r.w; })) + pad, y2 = Math.max.apply(0, rs.map(function (r) { return r.y + r.h; })) + pad;
+  snapshot(); var f = { id: uid("f"), x: x, y: y, w: x2 - x, h: y2 - y, title: "Group", color: "" }; B.frames.push(f);
+  sel = []; selFrame = f.id; render(); panel(); changed();
+  var t = document.getElementById("fTitle"); if (t) { t.focus(); t.select(); }
+}
+function doUndo() { if (!undo.length) return; B = JSON.parse(undo.pop()); sel = sel.filter(card); if (selThread && !B.threads.some(function (t) { return t.id === selThread; })) selThread = ""; render(); panel(); changed(); }
+
+// ---------- pointer ----------
+var drag = null;
+stage.addEventListener("pointerdown", function (ev) {
+  if (!B || ev.button === 1 && false) return;
+  if (ev.button !== 0) return;
+  var t = ev.target, w = toWorld(ev);
+  if (t.closest(".chip")) return;
+  var handle = t.closest(".handle"), cEl = t.closest(".card"), fT = t.closest(".ftitle"), fS = t.closest(".fsize"), th = t.getAttribute && t.getAttribute("data-thread");
+  stage.setPointerCapture(ev.pointerId);
+  if (handle && cEl) { drag = { kind: "thread", from: cEl.getAttribute("data-card") }; return; }
+  if (cEl) {
+    var id = cEl.getAttribute("data-card");
+    if (ev.shiftKey) { var i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else sel.push(id); }
+    else if (sel.indexOf(id) < 0) sel = [id];
+    selThread = ""; selFrame = "";
+    drag = { kind: "cards", sx: w.x, sy: w.y, ids: sel.slice(), orig: sel.map(function (k) { var c = card(k); return [c.x, c.y]; }), moved: false, clickId: id, shift: ev.shiftKey };
+    render(); panel(); return;
+  }
+  if (fT || fS) {
+    var fid = (fT || fS).closest(".frame").getAttribute("data-frame"), f = B.frames.find(function (x) { return x.id === fid; });
+    selFrame = fid; sel = []; selThread = "";
+    var inside = B.cards.filter(function (c) { var r = rectOf(c), cx = r.x + r.w / 2, cy = r.y + r.h / 2; return cx > f.x && cx < f.x + f.w && cy > f.y && cy < f.y + f.h; }).map(function (c) { return c.id; });
+    drag = { kind: fS ? "fsize" : "frame", f: f, sx: w.x, sy: w.y, of: [f.x, f.y, f.w, f.h], ids: inside, orig: inside.map(function (k) { var c = card(k); return [c.x, c.y]; }), moved: false };
+    render(); panel(); return;
+  }
+  if (th) { selThread = th; sel = []; selFrame = ""; render(); panel(); drag = null; return; }
+  if (ev.shiftKey) { drag = { kind: "rubber", sx: w.x, sy: w.y, el: null }; return; }
+  drag = { kind: "pan", cx: ev.clientX, cy: ev.clientY, vx: view.x, vy: view.y, moved: false }; stage.classList.add("panning");
+});
+stage.addEventListener("pointermove", function (ev) {
+  if (!drag) return; var w = toWorld(ev);
+  if (drag.kind === "pan") { var dx = ev.clientX - drag.cx, dy = ev.clientY - drag.cy; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; view.x = drag.vx + dx; view.y = drag.vy + dy; applyView(); return; }
+  if (drag.kind === "cards" || drag.kind === "frame") {
+    var mx = w.x - drag.sx, my = w.y - drag.sy;
+    if (!drag.moved && Math.abs(mx) + Math.abs(my) < 3 / view.z) return;
+    if (!drag.moved) { snapshot(); drag.moved = true; }
+    drag.ids.forEach(function (id, i) { var c = card(id); c.x = Math.round(drag.orig[i][0] + mx); c.y = Math.round(drag.orig[i][1] + my); var el = cardEls[id]; if (el) { el.style.left = c.x + "px"; el.style.top = c.y + "px"; } });
+    if (drag.kind === "frame") { drag.f.x = Math.round(drag.of[0] + mx); drag.f.y = Math.round(drag.of[1] + my); var fe = framesEl.querySelector('[data-frame="' + drag.f.id + '"]'); fe.style.left = drag.f.x + "px"; fe.style.top = drag.f.y + "px"; }
+    renderThreads(); return;
+  }
+  if (drag.kind === "fsize") {
+    if (!drag.moved) { snapshot(); drag.moved = true; }
+    drag.f.w = Math.max(120, Math.round(drag.of[2] + w.x - drag.sx)); drag.f.h = Math.max(80, Math.round(drag.of[3] + w.y - drag.sy));
+    var fe2 = framesEl.querySelector('[data-frame="' + drag.f.id + '"]'); fe2.style.width = drag.f.w + "px"; fe2.style.height = drag.f.h + "px"; return;
+  }
+  if (drag.kind === "thread") { var r = rectOf(card(drag.from)); var p = edgePt(r, w.x, w.y); renderThreads({ x1: p.x, y1: p.y, x2: w.x, y2: w.y }); return; }
+  if (drag.kind === "rubber") {
+    if (!drag.el) { drag.el = document.createElement("div"); drag.el.className = "rubber"; world.appendChild(drag.el); }
+    var x = Math.min(drag.sx, w.x), y = Math.min(drag.sy, w.y); drag.box = { x: x, y: y, x2: Math.max(drag.sx, w.x), y2: Math.max(drag.sy, w.y) };
+    drag.el.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + (drag.box.x2 - x) + "px;height:" + (drag.box.y2 - y) + "px";
+  }
+});
+function endDrag(ev) {
+  if (!drag) return; var d = drag; drag = null; stage.classList.remove("panning");
+  if (d.kind === "pan" && !d.moved) { if (sel.length || selThread || selFrame) { sel = []; selThread = ""; selFrame = ""; render(); panel(); } }
+  if ((d.kind === "cards" || d.kind === "frame" || d.kind === "fsize") && d.moved) { render(); changed(); }
+  if (d.kind === "cards" && !d.moved && !d.shift && sel.length > 1) { sel = [d.clickId]; render(); panel(); }
+  if (d.kind === "thread") {
+    var el = document.elementFromPoint(ev.clientX, ev.clientY), cEl = el && el.closest && el.closest(".card"), to = cEl && cEl.getAttribute("data-card");
+    if (to && to !== d.from && !B.threads.some(function (t) { return (t.from === d.from && t.to === to) || (t.from === to && t.to === d.from); })) {
+      snapshot(); var t = { id: uid("t"), from: d.from, to: to, label: "" }; B.threads.push(t); selThread = t.id; sel = []; changed();
+    }
+    render(); panel();
+    var lab = document.getElementById("tLabel"); if (lab && selThread) lab.focus();
+  }
+  if (d.kind === "rubber") {
+    if (d.el) d.el.remove();
+    if (d.box) { B.cards.forEach(function (c) { var r = rectOf(c); if (r.x < d.box.x2 && r.x + r.w > d.box.x && r.y < d.box.y2 && r.y + r.h > d.box.y && sel.indexOf(c.id) < 0) sel.push(c.id); }); selThread = ""; selFrame = ""; render(); panel(); }
+  }
+}
+stage.addEventListener("pointerup", endDrag);
+stage.addEventListener("pointercancel", endDrag);
+stage.addEventListener("dblclick", function (ev) { if (!B || ev.target.closest(".card,.ftitle")) return; var w = toWorld(ev); addCard(w.x - 120, w.y - 20); });
+stage.addEventListener("click", function (ev) {
+  var ch = ev.target.closest(".chip"); if (!ch) return;
+  var p = ch.getAttribute("data-link").split(":").map(Number); openLink(B.cards[p[0]].links[p[1]]);
+});
+stage.addEventListener("wheel", function (ev) {
+  ev.preventDefault(); var r = stage.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top, f = ev.deltaY > 0 ? 1 / 1.12 : 1.12;
+  var z = Math.max(0.12, Math.min(2.5, view.z * f)); f = z / view.z;
+  view.x = px - (px - view.x) * f; view.y = py - (py - view.y) * f; view.z = z; applyView();
+}, { passive: false });
+
+// ---------- header ----------
+document.getElementById("boardSel").onchange = function () { openBoard(this.value); };
+document.getElementById("newBoardBtn").onclick = function () {
+  var title = prompt("Title of the new board (e.g. The Nine Court):"); if (!title) return;
+  var name = title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "board";
+  if (boards.some(function (b) { return b.name === name; })) return toast("There is already a board called " + name + ".", true);
+  api("/api/board", { name: name, board: { title: title, cards: [], threads: [], frames: [] } }).then(function (d) {
+    if (!d.ok) return toast(d.error, true);
+    loadList(function () { openBoard(name); });
+  });
+};
+document.getElementById("addCardBtn").onclick = function () { if (!B) return; var r = stage.getBoundingClientRect(); addCard((r.width / 2 - view.x) / view.z - 120, (r.height / 2 - view.y) / view.z - 30); };
+document.getElementById("frameBtn").onclick = frameSelection;
+document.getElementById("fitBtn").onclick = fit;
+document.getElementById("undoBtn").onclick = doUndo;
+document.getElementById("filters").innerHTML = Object.keys(STATUS).map(function (k) { return '<button data-filter="' + k + '" title="Show only ' + STATUS[k].label + ' cards (click several)" style="border-left:4px solid ' + STATUS[k].color + '">' + STATUS[k].label + "</button>"; }).join("");
+document.getElementById("filters").addEventListener("click", function (ev) { var b = ev.target.closest("[data-filter]"); if (!b) return; var k = b.getAttribute("data-filter"); filter[k] = !filter[k]; b.classList.toggle("on", filter[k]); render(); });
+(function () {
+  var inp = document.getElementById("search"), hits = document.getElementById("hits"), tm = 0;
+  inp.addEventListener("input", function () {
+    searchWords = inp.value.toLowerCase().split(/\s+/).filter(Boolean); render();
+    clearTimeout(tm); if (!searchWords.length) { hits.style.display = "none"; return; }
+    tm = setTimeout(function () {
+      api("/api/search?q=" + encodeURIComponent(inp.value)).then(function (d) {
+        hits.innerHTML = d.length ? d.map(function (h) { return '<div data-b="' + esc(h.board) + '" data-c="' + esc(h.card) + '"><b>' + esc(h.title || "Untitled") + '</b> <span class="dim">· ' + esc(h.boardTitle) + "</span><br><span class=\"dim\">" + esc(h.text) + "</span></div>"; }).join("") : '<div class="dim">No cards match.</div>';
+        hits.style.display = "block";
+      });
+    }, 200);
+  });
+  inp.addEventListener("keydown", function (ev) { if (ev.key === "Escape") { inp.value = ""; searchWords = []; hits.style.display = "none"; render(); inp.blur(); } });
+  hits.addEventListener("click", function (ev) { var r = ev.target.closest("[data-b]"); if (!r) return; hits.style.display = "none"; openBoard(r.getAttribute("data-b"), r.getAttribute("data-c")); if (r.getAttribute("data-b") === cur) focusCard(r.getAttribute("data-c")); });
+  document.addEventListener("pointerdown", function (ev) { if (!ev.target.closest("#hits,#search")) hits.style.display = "none"; });
+})();
+document.addEventListener("keydown", function (ev) {
+  if (/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) { if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "s") { ev.preventDefault(); save(); } return; }
+  var k = ev.key.toLowerCase();
+  if ((ev.ctrlKey || ev.metaKey) && k === "z") { ev.preventDefault(); doUndo(); return; }
+  if ((ev.ctrlKey || ev.metaKey) && k === "s") { ev.preventDefault(); save(); return; }
+  if ((ev.ctrlKey || ev.metaKey) && k === "f") { ev.preventDefault(); document.getElementById("search").focus(); return; }
+  if (!B) return;
+  if (k === "delete" || k === "backspace") { ev.preventDefault(); deleteSelection(); }
+  else if (k === "n") document.getElementById("addCardBtn").click();
+  else if (k === "f") frameSelection();
+  else if (k === "0") fit();
+  else if (k === "escape") { sel = []; selThread = ""; selFrame = ""; render(); panel(); }
+});
+// The handle between the board and the panel: drag to resize; the width is remembered in this browser.
+(function () {
+  var grip = document.getElementById("grip"), on = false;
+  function setW(w) { w = Math.max(260, Math.min(Math.round(w), window.innerWidth - 300)); document.body.style.gridTemplateColumns = "1fr 6px " + w + "px"; return w; }
+  var saved = +localStorage.getItem("boardsPanelW"); if (saved) setW(saved);
+  grip.addEventListener("pointerdown", function (ev) { on = true; grip.classList.add("on"); grip.setPointerCapture(ev.pointerId); ev.preventDefault(); });
+  grip.addEventListener("pointermove", function (ev) { if (on) setW(window.innerWidth - ev.clientX - 3); });
+  grip.addEventListener("pointerup", function (ev) { if (!on) return; on = false; grip.classList.remove("on"); localStorage.setItem("boardsPanelW", setW(window.innerWidth - ev.clientX - 3)); });
+})();
+window.addEventListener("hashchange", function () { var h = decodeURIComponent(location.hash.slice(1)).split("/"); if (h[0] && (h[0] !== cur || h[1])) openBoard(h[0], h[1]); });
+
+needFlags(function () { if (B) render(); });
+loadList(function () {
+  var h = decodeURIComponent(location.hash.slice(1)).split("/");
+  var want = boards.some(function (b) { return b.name === h[0]; }) ? h[0] : (localStorage.getItem("boardsLast") || "");
+  if (!boards.some(function (b) { return b.name === want; })) want = boards.length ? boards[0].name : "";
+  openBoard(want, h[0] === want ? h[1] : "");
+});
+setInterval(function () { if (cur) localStorage.setItem("boardsLast", cur); }, 2000);
+</script>
+</body>
+</html>

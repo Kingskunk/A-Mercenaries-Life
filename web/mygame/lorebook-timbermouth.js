@@ -539,7 +539,7 @@
           out.push("She spotted the forged hand on sight and sent you packing from the counter, wanting no part of either suitor's schemes.");
         }
         if (truthy(s.tm_amulet_foreshadowed)) {
-          out.push("She quietly mentioned that someone slipped Marlow's back storeroom latch and took only an old gilded amulet bartered in by a Longshade trapper, a heavy piece with three worn rings cut into its face.");
+          out.push("She quietly mentioned that someone slipped Marlow's back storeroom latch and took only an old amulet bartered in by a Longshade trapper, a heavy piece with three worn rings cut into its face.");
         }
         return out;
       },

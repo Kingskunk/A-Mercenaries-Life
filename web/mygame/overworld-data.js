@@ -983,7 +983,7 @@
     ["hk", "sh", 4, "rough"],
     ["rm", "tf", 8, "overland"],
     ["bm", "gg", 6, "rough"],
-    // The Ashstone Barrow (2026-12-05): the Act 2 ruin of the Gilded Amulet quest, a track off the forest road.
+    // The Ashstone Barrow (2026-12-05): the Act 2 ruin of the Amulet quest, a track off the forest road.
     ["r3", "ab", 5, "track"],
   ];
 

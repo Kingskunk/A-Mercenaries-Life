@@ -902,7 +902,7 @@
           lines.push("- Clara rolled her eyes at Callum and was ready to walk out with Loran after closing, until " + p + " talked her into skipping both suitors. She gave " + p + " a standing invitation to slip up the side stair behind the store whenever " + p + " is in town after dark (or at Hallowday dusk) for quiet company, food, and more behind barred shutters.");
         }
         if (truthy(s.tm_amulet_foreshadowed)) {
-          lines.push("- Clara also quietly showed " + p + " the empty velvet-lined stand above the top shelf: someone slipped their back storeroom latch two nights before and took only a heavy gilded amulet with three worn rings cut into its face, bartered by a Longshade trapper (leaving the coin tin and shelves untouched), and Marlow refuses to pay Factor's Hall guards to chase a curio into the woods.");
+          lines.push("- Clara also quietly showed " + p + " the empty velvet-lined stand above the top shelf: someone slipped their back storeroom latch two nights before and took only a heavy amulet with three worn rings cut into its face, bartered by a Longshade trapper (leaving the coin tin and shelves untouched), and Marlow refuses to pay Factor's Hall guards to chase a curio into the woods.");
         }
         lines.push("- What Clara does NOT know (unless " + p + " tells her): whether " + p + " shook down either suitor for coin beforehand, or what Loran and Callum said back at the bench or the Split Pine afterward.");
         var directClaraTryst = s.rp_active_scene === "clara_loft" && !truthy(s.rp_escalated);
@@ -1773,7 +1773,7 @@
       sceneKnowledge: function (s) {
         var N = s.name || "the player";
         var told = [
-          "Marlow still refuses to hire Factor's Hall guards over the missing gilded amulet from the back storeroom",
+          "Marlow still refuses to hire Factor's Hall guards over the missing amulet from the back storeroom",
           "Loran still pretends to inspect axe handles across the square without looking at the store window",
           "she keeps a running mental ledger of every wagoner who tries to short-weigh salt or lamp oil at the counter"
         ];

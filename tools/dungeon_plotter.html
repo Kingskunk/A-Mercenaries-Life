@@ -13,6 +13,11 @@
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.4 Segoe UI, Helvetica, Arial, sans-serif; }
   body { display: grid; grid-template-columns: 1fr 6px 330px; grid-template-rows: auto 1fr; height: 100vh; }
   header { grid-column: 1 / 4; display: flex; gap: 6px; align-items: center; padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header a.tab { color: var(--dim); text-decoration: none; padding: 3px 8px; border-radius: 4px; border: 1px solid transparent; }
+  header a.tab:hover { border-color: var(--line); color: var(--text); }
+  header a.tab.on { color: var(--brass); border-color: var(--brass); }
+  #backlinks li { cursor: pointer; }
+  #backlinks li:hover { color: var(--brass); }
   header .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
   button, select, input { font: inherit; color: var(--text); background: #2d261d; border: 1px solid var(--line); border-radius: 4px; padding: 3px 8px; }
   button { cursor: pointer; }
@@ -67,6 +72,9 @@
 </head>
 <body>
 <header>
+  <a class="tab on" href="/">Plotter</a>
+  <a class="tab" href="/boards" target="boards" title="The story boards (opens in its own tab)">Boards</a>
+  <span class="sep"></span>
   <select id="mapSel"></select>
   <span class="sep"></span>
   <button data-mode="move" title="Select and drag places. Drag empty space to pan. Hold Shift while dragging to keep a straight line. (V)">Move</button>
@@ -97,6 +105,8 @@
   <ul id="edgeList"></ul>
   <h3>Notes on this place</h3>
   <textarea id="placeNotes" placeholder="What this place should hold: the room, what is in it, what happens here." disabled></textarea>
+  <h3>On the story boards</h3>
+  <ul id="backlinks"><li class="dim">Click a place to see the board cards that point at it.</li></ul>
   <h3>Notes on the whole map</h3>
   <textarea id="mapNotes" placeholder="Anything about the dungeon as a whole."></textarea>
   <h3>All places <span id="count" class="dim"></span></h3>
@@ -187,9 +197,11 @@ function load() {
     maps = d;
     var s = document.getElementById("mapSel"), names = Object.keys(d).filter(function (k) { return k[0] !== "!"; });
     s.innerHTML = names.map(function (n) { return '<option value="' + esc(n) + '">' + esc(d[n].map.title || n) + (d[n].map.backdrop ? "" : " (no picture)") + "</option>"; }).join("");
-    var want = (location.hash || "").slice(1);
+    // The hash is the map, or map/place (the story boards link to a place that way).
+    var hash = decodeURIComponent((location.hash || "").slice(1)).split("/"), want = hash[0];
     if (!d[want]) want = names.filter(function (n) { return d[n].map.backdrop; })[0] || names[0];
     s.value = want; pick(want);
+    if (hash[1]) showPlace(hash[1]);
   });
 }
 function pick(name) {
@@ -218,6 +230,32 @@ function pick(name) {
   if (b && b.src) { var img = new Image(); img.onload = function () { art = { w: img.naturalWidth, h: img.naturalHeight }; render(); }; img.src = "/dungeon-art/" + b.src; }
   fit(); render(); panel();
 }
+// Select a place and centre the view on it (the story boards' map links land here).
+function showPlace(id) {
+  if (!m || !m.nodes[id]) return;
+  sel = id; var n = m.nodes[id];
+  view.w = Math.min(view.w, 6); view.x = n.x - view.w / 2; render(); view.y = n.y - view.h / 2; render(); panel();
+}
+window.addEventListener("hashchange", function () {
+  var h = decodeURIComponent((location.hash || "").slice(1)).split("/");
+  if (h[0] && h[0] !== cur && maps[h[0]]) { document.getElementById("mapSel").value = h[0]; pick(h[0]); }
+  if (h[1] && h[0] === cur) showPlace(h[1]);
+});
+// The story-board cards that link to the selected place (or to the whole map when nothing is selected).
+var backlinkFor = null;
+function backlinks() {
+  var key = cur + "/" + sel; if (key === backlinkFor) return; backlinkFor = key;
+  var ul = document.getElementById("backlinks");
+  fetch("/api/backlinks?map=" + encodeURIComponent(cur) + (sel ? "&node=" + encodeURIComponent(sel) : "")).then(function (r) { return r.json(); }).then(function (d) {
+    if (backlinkFor !== key) return;
+    ul.innerHTML = d.length ? d.map(function (h) { return '<li data-board="' + esc(h.board) + '" data-card="' + esc(h.card) + '" title="Open on the board"><span>' + esc(h.title || "Untitled") + ' <span class="dim">· ' + esc(h.boardTitle) + "</span></span><span>↗</span></li>"; }).join("")
+      : '<li class="dim">' + (sel ? "No card points at " + esc(sel) + "." : "No card points at this map.") + "</li>";
+  }).catch(function () { ul.innerHTML = '<li class="dim">Restart the plotter to see board links.</li>'; });
+}
+document.getElementById("backlinks").addEventListener("click", function (ev) {
+  var li = ev.target.closest("[data-board]"); if (!li) return;
+  window.open("/boards#" + encodeURIComponent(li.getAttribute("data-board")) + "/" + encodeURIComponent(li.getAttribute("data-card")), "boards");
+});
 function bounds() {
   var b = m.backdrop;
   if (b && b.src) return { x: b.x || 0, y: b.y || 0, w: b.w, h: b.h };
@@ -303,6 +341,7 @@ function render() {
 }
 
 function panel() {
+  backlinks();
   var ed = document.getElementById("nodeEdit"), el = document.getElementById("edgeList"), nl = document.getElementById("nodeList");
   var ids = Object.keys(m.nodes), bad = clashes();
   document.getElementById("count").textContent = "(" + ids.length + " places, " + m.edges.length + " ways)";
