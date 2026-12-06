@@ -122,8 +122,8 @@
     },
     {
       "id": "cap",
-      "x": 10,
-      "y": 1330,
+      "x": 7,
+      "y": 1333,
       "w": 310,
       "title": "Authorize the cap",
       "status": "built",
@@ -265,10 +265,21 @@
       "y": 1980,
       "w": 325,
       "title": "Capped · Arrears summons",
-      "text": "Any Morning or Midday from day +1 (dry_lion_resolved_day + 1). A red-wax notice is nailed by the alley mouth off Locksmiths’ Close. Tomas (clerk favor) is serving the landlord’s rent-collector an arrears summons; Nadi is cold and guarded after the cap. Starts at 0 Leverage (Advantage on city roll in Beat 1).",
+      "text": "Any Morning or Midday from day +1 (dry_lion_resolved_day + 1). A red-wax notice is nailed by the alley mouth off Locksmiths’ Close. Tomas (clerk favor) has an arrears notice ready, but as a water clerk he cannot step into a private rent collection or stop tenants from signing a waiver — and Nadi won’t speak to him after he capped the tap. Starts at 0 Leverage (Advantage on city roll in Beat 1).",
       "status": "planned",
       "full": true,
-      "links": []
+      "links": [
+        {
+          "type": "flag",
+          "name": "dry_lion_resolution",
+          "value": "city_sealed"
+        },
+        {
+          "type": "flag",
+          "name": "dry_lion_clerk_favor",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "quiet_hook",
@@ -279,7 +290,18 @@
       "text": "Any Morning or Midday from day +1 (dry_lion_resolved_day + 1). The unlisted tap still runs, and a red-wax notice posts a new pipe-damage levy on the court. Nadi (yard favor) warns that going to the city risks exposing the quiet repair. Starts at 0 Leverage (Advantage on yard receipts in Beat 1).",
       "status": "planned",
       "full": true,
-      "links": []
+      "links": [
+        {
+          "type": "flag",
+          "name": "dry_lion_resolution",
+          "value": "hidden_repaired"
+        },
+        {
+          "type": "flag",
+          "name": "dry_lion_yard_favor",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "out_hook",
@@ -290,7 +312,18 @@
       "text": "Any Morning or Midday after the 2-day outage ends (campaign_day > dry_lion_outage_until_day). The city crew restored the public fountain and capped the damaged yard feed. A red-wax notice bills the tenants for the collapsed trench; Marda points you toward the porch. Starts at 0 Leverage and no favor edge.",
       "status": "planned",
       "full": true,
-      "links": []
+      "links": [
+        {
+          "type": "flag",
+          "name": "dry_lion_resolution",
+          "value": "failed"
+        },
+        {
+          "type": "flag",
+          "name": "dry_lion_outage_until_day",
+          "value": "passed"
+        }
+      ]
     },
     {
       "id": "reg_hook",
@@ -301,18 +334,40 @@
       "text": "Any Morning or Midday from day +3 (Tideday, or any later Morning/Midday with Nadi holding Tomas’s dated note). Tomas’s inspection names the landlord responsible for 20 years of unpaid line-shares (2 Gold Crowns in arrears). Starts at +1 Leverage already in hand.",
       "status": "planned",
       "full": true,
-      "links": []
+      "links": [
+        {
+          "type": "flag",
+          "name": "dry_lion_resolution",
+          "value": "line_registered"
+        },
+        {
+          "type": "flag",
+          "name": "wwr_leverage",
+          "value": "+1"
+        }
+      ]
     },
     {
       "id": "morning",
-      "x": 560,
-      "y": 2330,
+      "x": 559,
+      "y": 2345,
       "w": 325,
       "title": "Conduit Square · Red-wax notice",
-      "text": "Optional square button: “Check the red-wax notice by the alley off Locksmiths’ Close.” Walking on leaves it open on later mornings. Esmond Keldmer, the Patrician landlord’s rent-collector, is holding rent under the covered porch off Locksmiths’ Close (sheltered from weather) with two hired bailiffs. Pick 1 prep move [~20 min] before he calls signatures.",
+      "text": "Optional square button: “Check the red-wax notice by the alley off Locksmiths’ Close.” Walking on leaves it open on later mornings. Esmond Keldmer, the absentee landlord’s rent-collector, is holding rent under the covered porch off Locksmiths’ Close (sheltered from weather) with two hired guards. Pick 1 prep move [~20 min] before he calls signatures.",
       "status": "planned",
       "full": true,
-      "links": []
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/when_the_water_runs.txt",
+          "label": "wwr_hook"
+        },
+        {
+          "type": "flag",
+          "name": "wwr_quest_stage",
+          "value": "active"
+        }
+      ]
     },
     {
       "id": "city_side",
@@ -320,32 +375,80 @@
       "y": 2700,
       "w": 325,
       "title": "1 · Pull the city arrears roll [~20 min]",
-      "text": "Investigation or Persuasion DC 12 (Advantage with clerk favor). Success: +1 Leverage (exact 2-Gold-Crown arrears figure and Magistrates’ lien rule; on quiet repair, exposes the unlisted tap to Tomas). Failure: Tomas cannot pull the old roll in time (+0 Leverage; on quiet repair, still draws his suspicion).",
+      "text": "Investigation or Persuasion DC 12 (Advantage with clerk favor). Success: +1 Leverage AND Advantage on Force City Roll in Beat 3 (exact 2-Gold-Crown arrears figure; on quiet repair, exposes the unlisted tap to Tomas). Failure: Tomas cannot pull the old roll in time (+0 Leverage; on quiet repair, still draws his suspicion).",
       "status": "planned",
       "full": true,
-      "links": []
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/when_the_water_runs.txt",
+          "label": "wwr_prep_city"
+        },
+        {
+          "type": "flag",
+          "name": "wwr_leverage",
+          "value": "+1"
+        },
+        {
+          "type": "flag",
+          "name": "wwr_tap_exposed",
+          "value": "true (quiet)"
+        }
+      ]
     },
     {
       "id": "yard_side",
       "x": 555,
       "y": 2702,
-      "w": 325,
+      "w": 340,
       "title": "2 · Gather receipts & ward witnesses [~20 min]",
-      "text": "Persuasion DC 12 (Advantage with yard favor; DC 14 on capped or failed routes). Success: +1 Leverage (old receipts proving water-rent was charged for 20 years, plus Marda or Merrin watching from the alley mouth). Failure: tenants keep their papers shut (+0 Leverage, crowd stays cold).",
+      "text": "Persuasion DC 12 (Advantage with yard favor; DC 14 on capped or failed routes). Success: +1 Leverage AND Advantage on Audit Room Four’s line in Beat 2 (monthly receipts proving water-rent was charged for 20 years, plus Marda and Merrin watching). Failure: tenants keep their papers shut (+0 Leverage, crowd stays cold).",
       "status": "planned",
       "full": true,
-      "links": []
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/when_the_water_runs.txt",
+          "label": "wwr_prep_yard"
+        },
+        {
+          "type": "flag",
+          "name": "wwr_leverage",
+          "value": "+1"
+        },
+        {
+          "type": "flag",
+          "name": "wwr_crowd_cold",
+          "value": "true (fail)"
+        }
+      ]
     },
     {
       "id": "collector_side",
-      "x": 1116,
-      "y": 2727,
+      "x": 1092,
+      "y": 2702,
       "w": 325,
-      "title": "3 · Watch Keldmer’s cart [~20 min]",
-      "text": "Sleight of Hand or Stealth DC 12 (Advantage with known_mage_hand) to peek at his master’s writ, or Insight DC 12 on his clerk. Success: +1 Leverage (learn his master authorized up to 1 Gold Crown to avoid Magistrates’ Court). Failure: a bailiff spots you (+0 Leverage, Keldmer on alert).",
+      "title": "3 · Eavesdrop on Keldmer’s setup [~20 min]",
+      "text": "Stealth, Perception, or Insight DC 12. Slip onto the shadowed stair landing above the porch while Keldmer counts his strongbox reserve and briefs his hired guards. Success: +1 Leverage, Advantage on Quiet Settlement, AND lets you squeeze his bribe from 6 SM up to 8 SM. Failure: a hired guard spots you (+0 Leverage, Keldmer on alert).",
       "status": "planned",
       "full": true,
-      "links": []
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/when_the_water_runs.txt",
+          "label": "wwr_prep_collector"
+        },
+        {
+          "type": "flag",
+          "name": "wwr_leverage",
+          "value": "+1"
+        },
+        {
+          "type": "flag",
+          "name": "wwr_keldmer_alert",
+          "value": "true (fail)"
+        }
+      ]
     },
     {
       "id": "rent_table",
@@ -353,10 +456,21 @@
       "y": 3070,
       "w": 325,
       "title": "The covered porch · Keldmer’s table [~20 min]",
-      "text": "Under the sheltered porch off Locksmiths’ Close, Keldmer opens his ledger and iron strongbox with two hired bailiffs beside him and forty families waiting. Before Nadi is called up to sign his release, make one active play at the table.",
+      "text": "Under the sheltered porch off Locksmiths’ Close, Keldmer opens his ledger and iron strongbox with two hired guards beside him and forty families waiting. Before Nadi is called up to sign his release, make one active play at the table.",
       "status": "planned",
       "full": true,
-      "links": []
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/when_the_water_runs.txt",
+          "label": "wwr_porch"
+        },
+        {
+          "type": "flag",
+          "name": "met_esmond_keldmer",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "table_audit",
@@ -364,10 +478,21 @@
       "y": 3400,
       "w": 325,
       "title": "Audit the ledger [Investigation DC 12]",
-      "text": "Compare Nadi’s receipts against Keldmer’s book line by line. Success: +1 Leverage (exposes the matching water surcharge across all 40 rooms). Failure: Keldmer turns the page to an unpaid repair clause (+0 Leverage, Keldmer on alert).",
+      "text": "Advantage if you gathered Nadi’s receipts in Beat 1. Stand beside Nadi as her witness and compare her monthly rent receipts against the Room Four line Keldmer turns toward her to sign. Success: +1 Leverage. Failure: Keldmer flips the page to an unpaid repair clause (+0 Leverage, Keldmer on alert).",
       "status": "planned",
       "full": true,
-      "links": []
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/when_the_water_runs.txt",
+          "label": "wwr_table_audit"
+        },
+        {
+          "type": "flag",
+          "name": "wwr_leverage",
+          "value": "+1"
+        }
+      ]
     },
     {
       "id": "table_waiver",
@@ -378,29 +503,62 @@
       "text": "Disadvantage if Keldmer is on alert. Read his tells and catch the broad “settled in full” wording before Nadi signs. Success: +1 Leverage (you read the trap aloud in front of the court). Failure: he talks smoothly over you (+0 Leverage).",
       "status": "planned",
       "full": true,
-      "links": []
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/when_the_water_runs.txt",
+          "label": "wwr_table_waiver"
+        },
+        {
+          "type": "flag",
+          "name": "wwr_leverage",
+          "value": "+1"
+        }
+      ]
     },
     {
       "id": "table_block",
-      "x": 750,
+      "x": 756,
       "y": 3400,
       "w": 325,
-      "title": "Stand down the bailiffs [Athl / Intim DC 12]",
-      "text": "Step in when Keldmer’s two bailiffs crowd Nadi away from the table. Success: +1 Leverage (the bailiffs back off and the court holds its ground). Failure: a bailiff shoves you into the brick archway (-3 HP, +0 Leverage, Keldmer on alert).",
+      "title": "Stand down the hired guards [Athl / Intim DC 12]",
+      "text": "Step in when Keldmer’s two hired guards crowd Nadi away from the table. Success: +1 Leverage (guards back off). Failure: shoved into the brick archway (-3 HP, Keldmer on alert) — back off OR throw hands in a Nonlethal Brawl (2 Hired Guards, 12 HP / AC 12; win = +1 Leverage & wwr_guards_beaten).",
       "status": "planned",
       "full": true,
-      "links": []
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/when_the_water_runs.txt",
+          "label": "wwr_table_block"
+        },
+        {
+          "type": "flag",
+          "name": "wwr_guards_beaten",
+          "value": "true (brawl win)"
+        }
+      ]
     },
     {
       "id": "table_arcane",
       "x": 1120,
       "y": 3400,
       "w": 325,
-      "title": "Arcane play [gated on known spells]",
-      "text": "Shown only if you know Thaumaturgy or Minor Illusion (Arcana DC 11 to carry the ledger figures across the court), or Charm Person (spends 1st-level slot, Arcana DC 10). Success: +1 Leverage. Failure: spell fizzles (+0 Leverage; Charm failure also puts Keldmer on alert).",
+      "title": "Arcane play [gated on dg_spell_source]",
+      "text": "Shown only if you have Thaumaturgy or Minor Illusion (Arcana DC 11 to carry the ledger figures across the court), or Charm Person (spends slot/scroll, Arcana DC 10). Success: +1 Leverage. Failure: spell fizzles (+0 Leverage; Charm failure also puts Keldmer on alert).",
       "status": "planned",
       "full": true,
-      "links": []
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/when_the_water_runs.txt",
+          "label": "wwr_table_thaumaturgy"
+        },
+        {
+          "type": "flag",
+          "name": "wwr_leverage",
+          "value": "+1"
+        }
+      ]
     },
     {
       "id": "keldmer_offer",
@@ -408,10 +566,16 @@
       "y": 3740,
       "w": 325,
       "title": "The final call [~15 min]",
-      "text": "With Leverage 1+, Keldmer sees a 2-Gold-Crown Magistrates’ lien coming and quietly offers 6 Silver Marks to sign his statement blaming the tenants and walk away. At 0 Leverage he offers no bribe and demands Nadi sign. Climax DCs scale by Leverage: 2+ = DC 10, 1 = DC 13, 0 = DC 16.",
+      "text": "With Leverage 1+, Keldmer quietly offers 6 Silver Marks (or squeeze him for 8 SM if you overheard his 1-Gold-Crown limit) to sign his statement and walk away. At 0 Leverage he offers no bribe. Climax DCs scale by Leverage (2+ = DC 10, 1 = DC 13, 0 = DC 16) and include Intimidation so martial builds are not walled out.",
       "status": "planned",
       "full": true,
-      "links": []
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/when_the_water_runs.txt",
+          "label": "wwr_climax"
+        }
+      ]
     },
     {
       "id": "end_roll",
@@ -419,10 +583,26 @@
       "y": 4120,
       "w": 325,
       "title": "Put it on the city roll [Lawful]",
-      "text": "Persuasion or Investigation (DC 10 / 13 / 16 by Leverage). Success: Keldmer pays the permit and arrears bond to avoid Magistrates’ Court. Closure: permanent legal city standpipe for the yard. Reward: 4 Silver Marks + Marda, Merrin, and Tomas favor.",
+      "text": "Persuasion, Investigation, or Intimidation (DC 10 / 13 / 16; Adv with Tomas’s arrears sheet). Success: Keldmer pays the arrears bond to avoid Magistrates’ Court. Closure: permanent legal city standpipe. Reward: 4 SM (district maintenance purse) + Middle Ward perks.",
       "status": "planned",
       "full": true,
-      "links": []
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/when_the_water_runs.txt",
+          "label": "wwr_end_roll"
+        },
+        {
+          "type": "flag",
+          "name": "wwr_resolution",
+          "value": "city_roll"
+        },
+        {
+          "type": "flag",
+          "name": "wwr_ward_perk",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "end_truce",
@@ -430,10 +610,26 @@
       "y": 4120,
       "w": 325,
       "title": "The quiet settlement [Strategic]",
-      "text": "Persuasion or Insight (DC 10 / 13 / 16 by Leverage; locked if quiet repair was exposed to Tomas). Success: Keldmer pays from his master’s hush allowance for a proper repair and permanent rent-book water credit so no fraud claim is filed. Reward: 3 Silver Marks + Marda and Merrin favor.",
+      "text": "Persuasion, Insight, or Intimidation (DC 10 / 13 / 16; Adv with Keldmer’s 1-Gold-Crown limit; locked if quiet repair was exposed). Success: Keldmer funds a proper bronze collar / reconnection and permanent rent-book water credit. Reward: 3 SM (pooled by Nadi, Marda & Merrin) + Middle Ward perks.",
       "status": "planned",
       "full": true,
-      "links": []
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/when_the_water_runs.txt",
+          "label": "wwr_end_truce"
+        },
+        {
+          "type": "flag",
+          "name": "wwr_resolution",
+          "value": "quiet_settlement"
+        },
+        {
+          "type": "flag",
+          "name": "wwr_ward_perk",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "end_bribe",
@@ -441,10 +637,21 @@
       "y": 4120,
       "w": 325,
       "title": "Take Keldmer’s silver [Pragmatic]",
-      "text": "Available only with Leverage 1+ (no roll). Closure: you pocket 6 Silver Marks. Keldmer clears his master of the 2-Gold-Crown debt, the yard tap stays capped (or is sealed on the next sweep), and Marda and Merrin favor are revoked.",
+      "text": "Available only with Leverage 1+ (no roll). Closure: you pocket 6 Silver Marks (or 8 SM if you squeezed him with his 1-Gold-Crown limit). Keldmer clears his employer of arrears, the yard tap stays closed, and Marda & Merrin favor are revoked.",
       "status": "planned",
       "full": true,
-      "links": []
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/when_the_water_runs.txt",
+          "label": "wwr_end_bribe"
+        },
+        {
+          "type": "flag",
+          "name": "wwr_resolution",
+          "value": "bribe_taken"
+        }
+      ]
     },
     {
       "id": "end_failed",
@@ -452,10 +659,87 @@
       "y": 4120,
       "w": 325,
       "title": "Keldmer walks out [Failure]",
-      "text": "Landed on directly by failing the roll for either City Roll or Quiet Settlement (no retry, no rescue menu). Closure: Keldmer snaps the ledger shut, his bailiffs clear the porch, and the landlord files a tampering claim. The yard loses its tap for good, rents stay unchanged, and you earn 0 coin.",
+      "text": "Landed on directly by failing the roll for either City Roll or Quiet Settlement (or backing out at 0 Leverage). Closure: Keldmer snaps the ledger shut, his hired guards clear the porch, and the landlord files a tampering notice. The yard loses its tap for good, rents stay unchanged, and you earn 0 coin.",
       "status": "planned",
       "full": true,
-      "links": []
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/when_the_water_runs.txt",
+          "label": "wwr_end_failed"
+        },
+        {
+          "type": "flag",
+          "name": "wwr_resolution",
+          "value": "failed"
+        }
+      ]
+    },
+    {
+      "id": "after_square",
+      "x": 10,
+      "y": 4620,
+      "w": 450,
+      "title": "Conduit Square · Permanent Branch State",
+      "text": "On city_roll, a fresh brass city tag shines on the alley branch off Locksmiths’ Close. On quiet_settlement, the alley hums with quiet morning buckets again. On bribe_taken or failed, the old tenement branch sits sealed under bolted iron.",
+      "status": "planned",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/port_valen_middle_ward.txt",
+          "label": "mw_conduit_square"
+        },
+        {
+          "type": "flag",
+          "name": "wwr_quest_stage",
+          "value": "resolved"
+        }
+      ]
+    },
+    {
+      "id": "after_perks",
+      "x": 510,
+      "y": 4620,
+      "w": 450,
+      "title": "Bakehouse & Conduit Baths · Permanent Perks",
+      "text": "On city_roll or quiet_settlement (wwr_ward_perk = true): Mother Marda gives you a free hot mutton-and-leek pasty every Greyday (+1 Temp HP, +1 DEX for 4h), and Merrin permanently cuts your hot soak at the Conduit Baths from 3 copper to 1 copper. On bribe_taken: perks denied and both give you the cold shoulder.",
+      "status": "planned",
+      "full": true,
+      "links": [
+        {
+          "type": "flag",
+          "name": "wwr_ward_perk",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "wwr_marda_pasty_day",
+          "value": "Greyday"
+        }
+      ]
+    },
+    {
+      "id": "after_gossip",
+      "x": 1010,
+      "y": 4620,
+      "w": 450,
+      "title": "Hot-Room Gossip & Lorebook Closure",
+      "text": "One-shot priority rung in mw_baths_gossip (wwr_aftermath_heard) reacts to all 4 endings, plus one-shot Marda and Merrin aftermath dialogue and Lorebook updates for Esmond Keldmer, Tomas Saye, and Nadi Venn.",
+      "status": "planned",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/port_valen_middle_ward.txt",
+          "label": "mw_baths_gossip"
+        },
+        {
+          "type": "flag",
+          "name": "wwr_aftermath_heard",
+          "value": "true"
+        }
+      ]
     }
   ],
   "threads": [
@@ -760,7 +1044,7 @@
       "id": "offer_end_bribe",
       "from": "keldmer_offer",
       "to": "end_bribe",
-      "label": "Take 6 silver (Lev 1+)",
+      "label": "Take 6–8 silver (Lev 1+)",
       "dir": "to",
       "color": "#daa253"
     },
@@ -770,6 +1054,46 @@
       "to": "end_failed",
       "label": "Failed roll",
       "dir": "to",
+      "color": "#daa253"
+    },
+    {
+      "id": "roll_after_perks",
+      "from": "end_roll",
+      "to": "after_perks",
+      "label": "wwr_ward_perk",
+      "dashed": true,
+      "color": "#75ac9e"
+    },
+    {
+      "id": "truce_after_perks",
+      "from": "end_truce",
+      "to": "after_perks",
+      "label": "wwr_ward_perk",
+      "dashed": true,
+      "color": "#75ac9e"
+    },
+    {
+      "id": "roll_after_square",
+      "from": "end_roll",
+      "to": "after_square",
+      "label": "brass city tag",
+      "dashed": true,
+      "color": "#75ac9e"
+    },
+    {
+      "id": "bribe_after_gossip",
+      "from": "end_bribe",
+      "to": "after_gossip",
+      "label": "ward cools",
+      "dashed": true,
+      "color": "#daa253"
+    },
+    {
+      "id": "failed_after_gossip",
+      "from": "end_failed",
+      "to": "after_gossip",
+      "label": "tap lost",
+      "dashed": true,
       "color": "#daa253"
     }
   ],
@@ -788,9 +1112,18 @@
       "x": -45,
       "y": 1910,
       "w": 1590,
-      "h": 2620,
+      "h": 2610,
       "title": "When the Water Runs · proposed player paths",
       "color": "#daa253"
+    },
+    {
+      "id": "aftermath",
+      "x": -45,
+      "y": 4560,
+      "w": 1590,
+      "h": 340,
+      "title": "Middle Ward Permanent Aftermath · planned",
+      "color": "#75ac9e"
     }
   ]
 }

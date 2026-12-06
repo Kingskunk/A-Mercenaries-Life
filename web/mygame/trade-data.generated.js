@@ -951,6 +951,31 @@ window.TRADE_DATA = {
     "countVar": "grave_ichor"
    }
   },
+  "giant_spider_venom": {
+   "name": "giant spider venom",
+   "title": "Spider Venom",
+   "kind": "salvage",
+   "group": "",
+   "tier": "",
+   "retail": 0,
+   "weight": 0.2,
+   "minutes": 10,
+   "hint": "",
+   "slot": "",
+   "stack": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 15,
+    "gamePiece": 0,
+    "countVar": "giant_spider_venom"
+   }
+  },
   "sluice_moss": {
    "name": "sluice-moss",
    "title": "Sluice-moss",
@@ -5007,6 +5032,7 @@ window.TRADE_DATA = {
     "centipede_gland",
     "viper_venom",
     "grave_ichor",
+    "giant_spider_venom",
     "sluice_moss",
     "brinecap",
     "pale_crackroot",
@@ -5393,6 +5419,7 @@ window.TRADE_DATA = {
     "centipede_gland",
     "viper_venom",
     "grave_ichor",
+    "giant_spider_venom",
     "sluice_moss",
     "brinecap",
     "pale_crackroot",

@@ -239,6 +239,9 @@ const MAP = {
   gland: "Carrion_Crawler_Tentacle_Item_Icon.png",
   venom: "Conical_Flask_Filled_Unfaded_Icon.png",
   ichor: "Clutter_Bottle_Small_Eye_Unfaded_Icon.webp",
+  spider_venom: "../Generic/Spider_Venom_Generated_Source.png",        // the user's own art (2026-12-06): the Ashstone Barrow's giant spider venom
+  morvath_signet: "../Generic/Gold_Signet_Ring_Generated_Source.png",   // the user's own art (2026-12-06): the Factor's gold signet, a fish in black stone
+  factors_amulet: "../Generic/Dark_Amulet_Generated_Source.png",        // the user's own art (2026-12-06): the amulet from Marlow's storeroom
   sluice_moss: "Weavemoss_Item_Icon.png",
   brinecap: "Swarming_Toadstool_Item_Icon.png",
   pale_crackroot: "Daggerroot_Unfaded_Icon.png",

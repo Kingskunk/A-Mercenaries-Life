@@ -1584,6 +1584,18 @@
       description: "Rolled bounty warrant for the Wolf of the Road, Iron Gap constabulary."
     },
     {
+      id: "morvath_signet", category: "valuables", owned: "has_morvath_signet",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_morvath_signet) || 0); return "Gold Signet Ring" + (n > 1 ? " ×" + n : ""); },
+      description: "Heavy gold signet, a fish cut in a black stone."
+    },
+    {
+      id: "factors_amulet", category: "valuables", owned: "has_factors_amulet",
+      weight: 0.1, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_factors_amulet) || 0); return "Dark Amulet" + (n > 1 ? " ×" + n : ""); },
+      description: "Palm-wide disc of dark metal on a waxed cord, cut with rings of small marks."
+    },
+    {
       id: "pickled_hen_tankard", category: "valuables", owned: "has_pickled_hen_tankard",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_pickled_hen_tankard) || 0); return "Damaged Tankard" + (n > 1 ? " ×" + n : ""); },
@@ -1894,6 +1906,14 @@
       owned: function (s) { return Number(s.viper_venom) > 0; },
       name: function (s) { return "Viper Venom (" + Number(s.viper_venom) + ")"; },
       description: "Venom milked from a giant viper.",
+      badge: "Sells to a herbalist"
+    },
+    {
+      id: "giant_spider_venom", category: "provisions",
+      weight: 0.2,
+      owned: function (s) { return Number(s.giant_spider_venom) > 0; },
+      name: function (s) { return "Spider Venom (" + Number(s.giant_spider_venom) + ")"; },
+      description: "Venom drawn from the fangs of a giant spider.",
       badge: "Sells to a herbalist"
     },
     {

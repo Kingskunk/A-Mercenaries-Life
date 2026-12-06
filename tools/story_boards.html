@@ -9,6 +9,11 @@
   card:   { id, x, y, w, title, text, status, color, full, links: [ { type: "scene", file, label } | { type: "map", map, node } | { type: "flag", name, value } ] }
   thread: { id, from, to, label, color, dashed, dir }   dir: "to" (arrow at the far end, the default), "both", "none"
   frame:  { id, x, y, w, h, title, color }
+  TESTS (2026-12-06): /api/coverage gives, per card, the play scripts whose last run reached its scene label (pass or fail) and any mismatch between the
+  card's status and its scene; cards show a badge, the card and board panels list them, and the Run buttons call /api/run-scripts (tools/play_all.js).
+  DRAFTS (2026-12-06): a card can link to a section of a .md draft ({ type: "draft", file, section }, file relative to Resources & Quest). Its chip, and the
+  header's Play draft button, open tools/draft_preview.html (/draft) over the board. The board panel's "Start a draft from this board" asks the server to
+  write Resources & Quest/drafts/<board>.md (a section per threaded card, a choice per thread) and links each card to its section.
 -->
 <style>
   :root { --bg: #17140f; --panel: #221d16; --line: #4a3f30; --text: #e9e1d2; --dim: #9c8f7a; --brass: #d8a93b; --red: #e0533d; }
@@ -86,6 +91,19 @@
   .warn { color: var(--red); }
   .help { color: var(--dim); font-size: 12px; }
   .help b { color: var(--text); font-weight: 600; }
+  .card .tests { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 3px; }
+  .tb { font-size: 11px; padding: 0 6px; border-radius: 9px; border: 1px solid; white-space: nowrap; }
+  .tb.ok { color: #9fd884; border-color: #4f7a3c; }
+  .tb.fail { color: #f0a090; border-color: var(--red); }
+  .tb.none { color: var(--brass); border-color: #7a6230; }
+  .tb.drift { color: #f0a090; border-color: var(--red); white-space: normal; }
+  ul.list li.go { cursor: pointer; }
+  details summary { cursor: pointer; color: var(--dim); }
+  #playOver { position: fixed; left: 0; right: 0; bottom: 0; top: 0; z-index: 50; display: none; flex-direction: column; background: rgba(0,0,0,0.6); padding: 18px 22px; }
+  #playOver.on { display: flex; }
+  #playOver .bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--panel); border: 1px solid var(--line); border-bottom: none; border-radius: 6px 6px 0 0; }
+  #playOver .bar span { flex: 1; color: var(--dim); }
+  #playOver iframe { flex: 1; border: 1px solid var(--line); border-radius: 0 0 6px 6px; background: #0b0a09; }
 </style>
 </head>
 <body>
@@ -100,6 +118,7 @@
   <button id="frameBtn" title="Draw a frame round the selected cards (select several with Shift-click or Shift-drag) (F)">Frame</button>
   <button id="fitBtn" title="Fit the whole board in view (0)">Fit</button>
   <button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button>
+  <button id="playBtn" title="Play this board's draft over the board (from the selected card's section if it has one)">▶ Play draft</button>
   <span class="sep"></span>
   <span style="position: relative"><input id="search" placeholder="Search all boards…" autocomplete="off"><div id="hits"></div></span>
   <span class="chipbar" id="filters" title="Show only cards with these statuses (none on = all)"></span>
@@ -117,6 +136,7 @@
 </div>
 <div id="grip" title="Drag to make the panel wider or narrower"></div>
 <aside id="panel"></aside>
+<div id="playOver"><div class="bar"><span id="playWhat"></span><button id="playClose" title="Back to the board (Esc)">Close</button></div><iframe id="playFrame" title="Draft preview"></iframe></div>
 <script>
 "use strict";
 var STATUS = {
@@ -128,7 +148,7 @@ var STATUS = {
 };
 var COLORS = ["", "#d8a93b", "#e0533d", "#7bbf5e", "#6fb3d2", "#b48ce0", "#e08fb8", "#c8c0b0"];
 var boards = [], cur = "", B = null, version = "", sel = [], selThread = "", selFrame = "", undo = [], dirty = false, saveTimer = 0, flags = null, scenes = null, maps = null;
-var view = { x: 40, y: 40, z: 1 }, filter = {}, searchWords = [];
+var view = { x: 40, y: 40, z: 1 }, filter = {}, searchWords = [], cov = null, covRunning = false;
 var stage = document.getElementById("stage"), world = document.getElementById("world"), cardsEl = document.getElementById("cards"), framesEl = document.getElementById("frames"), tg = document.getElementById("tg");
 var cardEls = {};
 
@@ -159,10 +179,81 @@ function openBoard(name, cardId) {
     document.getElementById("boardSel").value = name;
     sel = []; selThread = ""; selFrame = ""; undo = []; setSaved("");
     location.hash = name + (cardId ? "/" + cardId : "");
+    cov = null;
     render();
     if (cardId && card(cardId)) focusCard(cardId); else fit();
     panel();
+    loadCoverage();
   });
+}
+// ---------- tests ----------
+function loadCoverage() {
+  var name = cur; if (!name) return;
+  api("/api/coverage?name=" + encodeURIComponent(name)).then(function (d) {
+    if (name !== cur || d.error) return; cov = d; render();
+    // Leave the side panel alone while something in it is being typed into; it picks the tests up on its next redraw.
+    var a = document.activeElement, P = document.getElementById("panel");
+    if (!(a && P.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) panel();
+  });
+}
+function cardTests(c) { return cov && cov.cards[c.id] ? cov.cards[c.id] : null; }
+function hasLabelLink(c) { return c.links.some(function (l) { return l.type === "scene" && l.label; }); }
+function ago(t) { var m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; }
+function testBadges(c) {
+  var t = cardTests(c); if (!t) return "";
+  var out = "", fail = t.scripts.filter(function (s) { return !s.ok; }).length, pass = t.scripts.length - fail;
+  if (fail) out += '<span class="tb fail" title="' + fail + ' play script(s) through this card failed on their last run">🧪 ' + fail + " failing" + (pass ? ", " + pass + " ✓" : "") + "</span>";
+  else if (pass) out += '<span class="tb ok" title="' + pass + ' play script(s) passed through this card on their last run">🧪 ' + pass + " ✓</span>";
+  else if (c.status === "built" && hasLabelLink(c)) out += '<span class="tb none" title="No play script reached this card\'s label on its last run">🧪 untested</span>';
+  t.drift.forEach(function (d) { out += '<span class="tb drift" title="The card and its scene disagree">⚠ ' + esc(d) + "</span>"; });
+  return out ? '<div class="tests">' + out + "</div>" : "";
+}
+function runTests(body, label) {
+  if (covRunning) return toast("A test run is already going.", true);
+  covRunning = true; panel(); toast("Running " + label + "…");
+  api("/api/run-scripts", body).then(function (d) {
+    covRunning = false;
+    if (d.error) { toast(d.error, true); panel(); return; }
+    toast(d.summary || "Done.", !d.ok); runTests.last = d; loadCoverage();
+  }).catch(function (e) { covRunning = false; toast(e.message, true); panel(); });
+}
+function lastRunHtml() {
+  var d = runTests.last; if (!d) return "";
+  return '<p class="' + (d.ok ? "dim" : "warn") + '">' + esc(d.summary) + "</p>" + (d.failures.length ? '<pre class="help" style="white-space:pre-wrap">' + esc(d.failures.join("\n")) + "</pre>" : "");
+}
+function boardTestsHtml() {
+  if (!cov) return '<h3>Tests</h3><p class="dim">Loading…</p>';
+  var built = B.cards.filter(function (c) { return c.status === "built" && hasLabelLink(c); });
+  var untested = built.filter(function (c) { var t = cardTests(c); return !t || !t.scripts.length; });
+  var failing = B.cards.filter(function (c) { var t = cardTests(c); return t && t.scripts.some(function (s) { return !s.ok; }); });
+  var drift = B.cards.filter(function (c) { var t = cardTests(c); return t && t.drift.length; });
+  var li = function (c, extra) { return '<li class="go" data-gocard="' + c.id + '"><span>' + esc(c.title || "Untitled") + (extra ? ' <span class="dim">' + esc(extra) + "</span>" : "") + "</span></li>"; };
+  var h = "<h3>Tests</h3>";
+  if (!cov.hasData) h += '<p class="warn">No test runs recorded yet. Run this board\'s scripts (or the full play_all) to fill the badges.</p>';
+  h += '<p class="dim">' + (built.length - untested.length) + " of " + built.length + " built cards with a scene label have a play script through them.</p>";
+  if (failing.length) h += '<p class="warn">Failing</p><ul class="list">' + failing.map(function (c) { return li(c); }).join("") + "</ul>";
+  if (untested.length) h += '<p class="dim">Built, untested</p><ul class="list">' + untested.map(function (c) { return li(c); }).join("") + "</ul>";
+  if (drift.length) h += '<p class="warn">Card and scene disagree</p><ul class="list">' + drift.map(function (c) { return li(c, cardTests(c).drift.join("; ")); }).join("") + "</ul>";
+  Object.keys(cov.unlinked).forEach(function (f) {
+    var ls = cov.unlinked[f]; if (!ls.length) return;
+    h += "<details><summary>" + ls.length + " label(s) in " + esc(f) + " on no card</summary><p class=\"help\">" + ls.map(esc).join(", ") + "</p></details>";
+  });
+  h += '<p style="margin-top:8px"><button id="runBoard"' + (covRunning || !cov.files.length ? " disabled" : "") + ' title="Every play script whose last run entered one of this board\'s scene files">' + (covRunning ? "Running…" : "Run this board's scripts") + '</button> <button id="covRefresh">Refresh</button></p>' + lastRunHtml();
+  return h;
+}
+function wireBoardTests(P) {
+  P.querySelectorAll("[data-gocard]").forEach(function (el) { el.onclick = function () { focusCard(el.getAttribute("data-gocard")); }; });
+  var rb = document.getElementById("runBoard"); if (rb) rb.onclick = function () { runTests({ files: cov.files }, "this board's scripts"); };
+  var rf = document.getElementById("covRefresh"); if (rf) rf.onclick = loadCoverage;
+}
+function cardTestsHtml(c) {
+  var t = cardTests(c); if (!t || !c.links.some(function (l) { return l.type === "scene"; })) return "";
+  var h = "<h3>Tests</h3>";
+  t.drift.forEach(function (d) { h += '<p class="warn">⚠ ' + esc(d) + "</p>"; });
+  h += t.scripts.length ? '<ul class="list">' + t.scripts.map(function (s) { return '<li><span title="tools/play_scripts/' + esc(s.path) + '.json">' + (s.ok ? "✓ " : '<b class="warn">✗</b> ') + esc(s.name) + '</span><span class="dim" style="flex:none">' + ago(s.at) + "</span></li>"; }).join("") + "</ul>"
+    : '<p class="dim">' + (cov && cov.hasData ? "No play script reached this card's label on its last run." : "No test runs recorded yet.") + "</p>";
+  if (t.scripts.length) h += '<p><button id="runCard"' + (covRunning ? " disabled" : "") + ">" + (covRunning ? "Running…" : "Run these " + t.scripts.length) + "</button></p>";
+  return h + lastRunHtml();
 }
 function snapshot() { undo.push(JSON.stringify(B)); if (undo.length > 200) undo.shift(); }
 function changed() { dirty = true; setSaved("Unsaved…"); clearTimeout(saveTimer); saveTimer = setTimeout(save, 700); }
@@ -181,7 +272,7 @@ function save() {
     }
     if (!d.ok) { dirty = true; setSaved("NOT SAVED: " + d.error, true); return; }
     if (name === cur) version = d.version;
-    if (name === cur && !dirty) setSaved("Saved");
+    if (name === cur && !dirty) { setSaved("Saved"); clearTimeout(loadCoverage.t); loadCoverage.t = setTimeout(loadCoverage, 400); }
     var b = boards.find(function (x) { return x.name === name; }); if (b && b.title !== B.title) { b.title = B.title; loadList(function () { document.getElementById("boardSel").value = cur; }); }
   }).catch(function (e) { dirty = true; setSaved("NOT SAVED: " + e.message, true); });
 }
@@ -227,6 +318,7 @@ function md(t) {
 function chipHtml(l, ci, li) {
   if (l.type === "scene") return '<span class="chip" data-link="' + ci + ":" + li + '" title="Open in the editor: ' + esc(l.file + (l.label ? " at *label " + l.label : "")) + '">📄 ' + esc(l.file.replace(/^.*\//, "").replace(/\.txt$/, "") + (l.label ? " › " + l.label : "")) + "</span>";
   if (l.type === "map") return '<span class="chip" data-link="' + ci + ":" + li + '" title="Open in the plotter">🗺 ' + esc(l.map + (l.node ? " › " + l.node : "")) + "</span>";
+  if (l.type === "draft") return '<span class="chip" data-link="' + ci + ":" + li + '" title="Play the draft from here: ' + esc(l.file + (l.section ? " › " + l.section : "")) + '">▶ ' + esc(l.file.replace(/^.*\//, "").replace(/\.md$/, "") + (l.section ? " › " + l.section : "")) + "</span>";
   if (l.type === "flag") { var bad = flags && flags.indexOf(l.name) < 0; return '<span class="chip' + (bad ? " bad" : "") + '" data-link="' + ci + ":" + li + '" title="' + (bad ? "Not in startup.txt yet" : "Game flag") + '">⚑ ' + esc(l.name + (l.value ? " = " + l.value : "")) + "</span>"; }
   return "";
 }
@@ -251,6 +343,7 @@ function render() {
       '<div class="ct">' + esc(c.title || "Untitled") + "</div>" +
       (c.text ? '<div class="cx' + (c.full ? "" : " clip") + '">' + md(c.text) + "</div>" : "") +
       (c.links.length ? '<div class="links">' + c.links.map(function (l, li) { return chipHtml(l, ci, li); }).join("") + "</div>" : "") +
+      testBadges(c) +
       '<div class="handle" title="Drag onto another card to thread them"></div></div>';
   }).join("");
   cardsEl.querySelectorAll(".card").forEach(function (el) { cardEls[el.getAttribute("data-card")] = el; });
@@ -295,7 +388,7 @@ function swatches(curColor, attr) {
   return '<div class="swatches">' + COLORS.map(function (c) { return '<span data-' + attr + '="' + c + '" class="' + ((curColor || "") === c ? "on" : "") + '" style="background:' + (c || "repeating-linear-gradient(45deg,#3a3226 0 4px,#2a241b 4px 8px)") + '" title="' + (c ? c : "status colour") + '"></span>'; }).join("") + "</div>";
 }
 function linkRow(l, li) {
-  var txt = l.type === "scene" ? "📄 " + l.file + (l.label ? " › " + l.label : "") : l.type === "map" ? "🗺 " + l.map + (l.node ? " › " + l.node : "") : "⚑ " + l.name + (l.value ? " = " + l.value : "");
+  var txt = l.type === "scene" ? "📄 " + l.file + (l.label ? " › " + l.label : "") : l.type === "draft" ? "▶ " + l.file + (l.section ? " › " + l.section : "") : l.type === "map" ? "🗺 " + l.map + (l.node ? " › " + l.node : "") : "⚑ " + l.name + (l.value ? " = " + l.value : "");
   return '<li><span title="' + esc(txt) + '">' + esc(txt) + '</span><span style="flex:none"><button data-openlink="' + li + '" title="Open">↗</button> <button data-dellink="' + li + '" title="Remove">✕</button></span></li>';
 }
 function panel() {
@@ -343,7 +436,8 @@ function panel() {
       '<h3>How it works</h3><div class="help"><p><b>Double-click</b> empty space: a new card. <b>N</b> adds one mid-view.</p><p><b>Drag the gold dot</b> on a card\'s right edge onto another card: a thread. Click a thread to label it.</p>' +
       '<p><b>Shift-click</b> or <b>Shift-drag</b> to select several, then <b>F</b> or Frame to box them.</p><p><b>Delete</b> removes the selection, <b>Ctrl+Z</b> undoes, <b>0</b> fits the board.</p>' +
       '<p>A card can link to a <b>scene label</b> (opens your editor), a <b>dungeon map place</b> (opens the plotter, which lists the cards that point at that place) and <b>game flags</b> (red if not in startup.txt).</p>' +
-      '<p>Card text takes <b>**bold**</b>, <i>*italic*</i> and "- " lists.</p></div>';
+      '<p>Card text takes <b>**bold**</b>, <i>*italic*</i> and "- " lists.</p></div>' + draftHtml() + boardTestsHtml();
+    wireBoardTests(P); wireDraft();
     document.getElementById("bTitle").onfocus = snapshot;
     document.getElementById("bTitle").oninput = function () { B.title = this.value; changed(); };
     return;
@@ -356,9 +450,11 @@ function panel() {
     '<textarea id="cText" rows="12" placeholder="Notes. **bold**, *italic*, and lines starting - are a list.">' + esc(c.text || "") + "</textarea>" +
     '<label class="dim"><input type="checkbox" id="cFull"' + (c.full ? " checked" : "") + "> show all the text on the board</label>" +
     "<h3>Links</h3><ul class=\"list\" id=\"linkList\">" + (c.links.map(linkRow).join("") || '<li class="dim">None.</li>') + "</ul>" +
-    '<div class="addlink"><select id="lType"><option value="scene">Add a scene label…</option><option value="map">Add a dungeon map place…</option><option value="flag">Add a game flag…</option></select><div id="lFields"></div><button id="lAdd">Add link</button></div>' +
+    '<div class="addlink"><select id="lType"><option value="scene">Add a scene label…</option><option value="map">Add a dungeon map place…</option><option value="flag">Add a game flag…</option><option value="draft">Add a draft section…</option></select><div id="lFields"></div><button id="lAdd">Add link</button></div>' +
     "<h3>Threads</h3><ul class=\"list\">" + (threads.map(function (t) { var o = card(t.from === c.id ? t.to : t.from); return '<li data-gothread="' + t.id + '" style="cursor:pointer"><span>' + (t.from === c.id ? "→ " : "← ") + esc(o ? o.title : "?") + (t.label ? ' <span class="dim">(' + esc(t.label) + ")</span>" : "") + "</span></li>"; }).join("") || '<li class="dim">None. Drag the gold dot onto another card.</li>') + "</ul>" +
+    cardTestsHtml(c) +
     '<p style="margin-top:12px"><button id="cDup">Duplicate</button> <button id="cDel">Delete card</button></p>';
+  var rc = document.getElementById("runCard"); if (rc) rc.onclick = function () { runTests({ names: cardTests(c).scripts.map(function (s) { return s.name; }) }, "this card's scripts"); };
   document.getElementById("cStatus").value = c.status || "";
   ["cTitle", "cText"].forEach(function (id) { document.getElementById(id).onfocus = snapshot; });
   document.getElementById("cTitle").oninput = function () { c.title = this.value; render(); changed(); };
@@ -382,6 +478,7 @@ function panel() {
     if (lType.value === "scene") { var file = v("lFile"); if (!file) return toast("Pick a scene file first.", true); if (scenes && !scenes[file]) return toast("No scene file " + file, true); l = { type: "scene", file: file }; if (v("lLabel")) { if (scenes && scenes[file].indexOf(v("lLabel")) < 0) return toast("No *label " + v("lLabel") + " in " + file, true); l.label = v("lLabel"); } }
     if (lType.value === "map") { if (!v("lMap")) return toast("Pick a map first.", true); l = { type: "map", map: v("lMap") }; if (v("lNode")) l.node = v("lNode"); }
     if (lType.value === "flag") { if (!v("lFlag")) return toast("Type a flag name.", true); l = { type: "flag", name: v("lFlag") }; if (v("lVal")) l.value = v("lVal"); }
+    if (lType.value === "draft") { if (!v("lDraft")) return toast("Pick a draft first.", true); l = { type: "draft", file: v("lDraft") }; if (v("lSec")) l.section = v("lSec"); }
     snapshot(); c.links.push(l); render(); panel(); changed();
   };
 }
@@ -402,6 +499,14 @@ function linkFields() {
       var fill = function () { var mm = maps[document.getElementById("lMap").value]; var ns = mm ? Object.keys(mm.map.nodes || {}) : []; document.getElementById("lNode").innerHTML = '<option value="">(whole map)</option>' + ns.map(function (n) { var nd = mm.map.nodes[n]; return '<option value="' + esc(n) + '">' + esc(n + (nd.name ? " · " + nd.name : "")) + "</option>"; }).join(""); };
       document.getElementById("lMap").onchange = fill; fill();
     });
+  } else if (t === "draft") {
+    F.innerHTML = '<select id="lDraft"></select><select id="lSec"></select>';
+    api("/api/drafts").then(function (list) {
+      var D = document.getElementById("lDraft"); if (!D) return;
+      D.innerHTML = list.length ? list.map(function (f) { return '<option value="' + esc(f) + '">' + esc(f) + "</option>"; }).join("") : '<option value="">No .md has a ```play block yet</option>';
+      var fill = function () { draftSections(D.value, function (ss) { var S = document.getElementById("lSec"); if (S) S.innerHTML = '<option value="">(from the start)</option>' + ss.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + "</option>"; }).join(""); }); };
+      D.onchange = fill; fill();
+    });
   } else {
     F.innerHTML = '<input id="lFlag" list="dlFlags" placeholder="flag name, e.g. nine_court_stage"><input id="lVal" placeholder="value it matters at (optional)"><datalist id="dlFlags"></datalist>';
     needFlags(function () { document.getElementById("dlFlags").innerHTML = flags.map(function (f) { return '<option value="' + esc(f) + '">'; }).join(""); });
@@ -413,8 +518,64 @@ function needFlags(fn) { if (flags) return fn(); api("/api/flags").then(function
 function openLink(l) {
   if (!l) return;
   if (l.type === "scene") api("/api/open", { file: l.file, label: l.label || "" }).then(function (d) { toast(d.ok ? "Opened " + d.file + " at line " + d.line + " (" + d.editor + ")" : d.error, !d.ok); });
+  else if (l.type === "draft") playDraft(l.file, l.section);
   else if (l.type === "map") window.open("/#" + encodeURIComponent(l.map) + (l.node ? "/" + encodeURIComponent(l.node) : ""), "plotter");
   else needFlags(function () { toast(flags.indexOf(l.name) >= 0 ? l.name + " is in startup.txt." : l.name + " is NOT in startup.txt yet.", flags.indexOf(l.name) < 0); });
+}
+
+// ---------- drafts ----------
+// The section names in a draft's ```play blocks, for the link picker.
+function draftSections(file, fn) {
+  if (!file) return fn([]);
+  api("/api/draft?file=" + encodeURIComponent(file)).then(function (d) {
+    var out = [], inPlay = false;
+    String(d.text || "").split(/\r?\n/).forEach(function (l) {
+      l = l.trim();
+      if (/^```play\s*$/.test(l)) inPlay = true; else if (inPlay && /^```/.test(l)) inPlay = false;
+      else if (inPlay) { var m = l.match(/^#+\s+(.+)$/); if (m) out.push(m[1].trim()); }
+    });
+    fn(out);
+  });
+}
+// The draft this board plays: the selected card's draft link, else the first card's that has one.
+function boardDraft() {
+  var c = sel.length === 1 ? card(sel[0]) : null, pickL = function (x) { return x && x.links.find(function (l) { return l.type === "draft"; }); };
+  var l = pickL(c); if (l) return l;
+  for (var i = 0; B && i < B.cards.length; i++) { l = pickL(B.cards[i]); if (l) return { type: "draft", file: l.file }; }
+  return null;
+}
+function playOpen() { return document.getElementById("playOver").classList.contains("on"); }
+function playDraft(file, section) {
+  document.getElementById("playWhat").textContent = file ? "Draft: " + file + (section ? " › " + section : "") : "Draft preview";
+  document.getElementById("playFrame").src = "/draft#" + (file ? "file=" + encodeURIComponent(file) + (section ? "&sec=" + encodeURIComponent(section) : "") : "") + "&t=" + Date.now();
+  document.getElementById("playOver").classList.add("on");
+}
+function closePlay() { document.getElementById("playOver").classList.remove("on"); document.getElementById("playFrame").src = "about:blank"; }
+document.getElementById("playClose").onclick = closePlay;
+document.getElementById("playBtn").onclick = function () { var l = B ? boardDraft() : null; playDraft(l ? l.file : "", l ? l.section : ""); };
+function draftHtml() {
+  var linked = B.cards.filter(function (c) { return c.links.some(function (l) { return l.type === "draft"; }); }).length;
+  return "<h3>Draft</h3>" + (linked
+    ? '<p class="dim">' + linked + " card(s) link to a draft section. <b>▶ Play draft</b> plays it over the board; a card's ▶ chip plays from its section.</p>"
+    : '<p class="dim">No card links to a draft yet.</p>') +
+    '<p><button id="startDraft" title="Write Resources &amp; Quest/drafts/' + esc(cur) + '.md: a section per card that has a thread, a choice per thread, the card text as placeholder prose. Each card gets a link to its section.">Start a draft from this board</button></p>';
+}
+function wireDraft() {
+  var b = document.getElementById("startDraft"); if (!b) return;
+  b.onclick = function () {
+    b.disabled = true;
+    api("/api/draft-from-board", { name: cur }).then(function (d) {
+      if (d.error) { toast(d.error, true); b.disabled = false; return; }
+      snapshot();
+      B.cards.forEach(function (c) {
+        var s = d.sections[c.id]; if (!s) return;
+        c.links = c.links.filter(function (l) { return !(l.type === "draft" && l.file === d.file); });
+        c.links.push({ type: "draft", file: d.file, section: s });
+      });
+      render(); panel(); changed();
+      toast("Wrote Resources & Quest/" + d.file + " (" + Object.keys(d.sections).length + " sections).");
+    });
+  };
 }
 
 // ---------- editing ----------
@@ -562,6 +723,7 @@ document.getElementById("filters").addEventListener("click", function (ev) { var
   document.addEventListener("pointerdown", function (ev) { if (!ev.target.closest("#hits,#search")) hits.style.display = "none"; });
 })();
 document.addEventListener("keydown", function (ev) {
+  if (playOpen()) { if (ev.key === "Escape") closePlay(); return; }   // the board's keys are off while a draft plays over it
   if (/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) { if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "s") { ev.preventDefault(); save(); } return; }
   var k = ev.key.toLowerCase();
   if ((ev.ctrlKey || ev.metaKey) && k === "z") { ev.preventDefault(); doUndo(); return; }

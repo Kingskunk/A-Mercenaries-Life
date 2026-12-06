@@ -19,6 +19,15 @@
  * A card can link to a scene label (opened in the designer's editor), a dungeon map place (opened in the plotter) and game flags (checked against startup.txt).
  * The plotter lists the cards that link to the selected place. run-dungeon-plotter.bat and run-story-boards.bat both start this one server; a second start
  * finds the first one running and only opens the page.
+ *
+ * TESTS ON THE BOARDS (2026-12-06, the designer's request): /api/coverage?name=<board> matches each card's scene-label links against the play scripts'
+ * last runs (tools/play_all.js writes <system temp>/cs_play_coverage.json: which labels each script reached, and whether it passed), and checks each card
+ * against its scene: a "built" card whose label is not in the file, a "planned" or "idea" card whose label already exists, and the labels in the board's
+ * scene files that no card links to. POST /api/run-scripts runs play_all for a list of scripts, or for every script that enters the board's scene files.
+ *
+ * DRAFT PREVIEW (2026-12-06, the designer's request): /draft serves tools/draft_preview.html, which plays the ```play blocks in a .md draft as pages and
+ * choices in the game's colours, before any of it is written as a scene. /api/drafts lists the .md files under Resources & Quest that hold a ```play block;
+ * /api/draft?file=<path> returns one file's text. Read-only: the page never writes. The format is described at the top of draft_preview.html.
  */
 "use strict";
 const http = require("http");
@@ -36,6 +45,57 @@ const NOTES_DIR = path.join(ROOT, "Resources & Quest", "dungeon_notes");
 const BOARDS_DIR = path.join(ROOT, "Resources & Quest", "boards");
 const BOARDS_PAGE = path.join(__dirname, "story_boards.html");
 const SCENES_DIR = path.join(GAME, "scenes");
+const RQ_DIR = path.join(ROOT, "Resources & Quest");
+const DRAFT_PAGE = path.join(__dirname, "draft_preview.html");
+// Every .md under Resources & Quest that holds a ```play block (path relative to that folder, forward slashes).
+function listDrafts() {
+  const out = [];
+  (function walk(dir) {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.name.endsWith(".md") && /^```play\s*$/m.test(fs.readFileSync(p, "utf8"))) out.push(path.relative(RQ_DIR, p).split(path.sep).join("/"));
+    }
+  })(RQ_DIR);
+  return out.sort();
+}
+// Start a draft from a board: Resources & Quest/drafts/<board>.md, one section per card that has a thread (cut cards left out), one choice per thread
+// leaving it (the thread's label is the button), the card's text as placeholder prose. Never overwrites a draft that is already there.
+function draftFromBoard(name) {
+  const b = readBoard(name), rel = "drafts/" + name + ".md", file = path.join(RQ_DIR, "drafts", name + ".md");
+  if (fs.existsSync(file)) throw new Error("Resources & Quest/" + rel + " already exists; link cards to it with Add a draft section, or delete it to start again");
+  const cards = (b.cards || []).filter(c => c.status !== "cut"), byId = {}, sections = {}, used = {};
+  cards.forEach(c => { byId[c.id] = c; });
+  const threads = (b.threads || []).filter(t => byId[t.from] && byId[t.to]);
+  const outs = {}, ins = {};
+  threads.forEach(t => {
+    (outs[t.from] = outs[t.from] || []).push({ to: t.to, label: t.label }); ins[t.to] = true;
+    if (t.dir === "both") { (outs[t.to] = outs[t.to] || []).push({ to: t.from, label: t.label }); ins[t.from] = true; }
+  });
+  const keep = cards.filter(c => outs[c.id] || ins[c.id]);
+  if (!keep.length) throw new Error("this board has no threads between its cards, so there is nothing to play");
+  keep.sort((a, z) => ((ins[a.id] ? 1 : 0) - (ins[z.id] ? 1 : 0)) || (a.y - z.y) || (a.x - z.x));
+  keep.forEach(c => {
+    let s = String(c.title || "card").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40) || "card", n = s, i = 2;
+    while (used[n]) n = s + "_" + i++;
+    used[n] = true; sections[c.id] = n;
+  });
+  // Card text lines that the play format would read as commands become plain prose.
+  const prose = l => /^\s*[-•]\s+/.test(l) ? "• " + l.replace(/^\s*[-•]\s+/, "") : /^\s*(#|\?|->|===|\/\/|\*\s|(set|unset|let)\s)/.test(l) ? "(" + l.trim() + ")" : l;
+  let out = "# Draft: " + (b.title || name) + "\n\nStarted from the story board `" + name + "` on " + new Date().toISOString().slice(0, 10) + ". Each section below is a card and each choice a thread; " +
+    "the card's notes stand in as prose until the real text is written. Play it with the board's ▶ Play draft button. The format is at the top of tools/draft_preview.html.\n\n```play\n";
+  keep.forEach(c => {
+    out += "# " + sections[c.id] + "\n";
+    const text = String(c.text || "").trim();
+    out += (text ? text.split(/\r?\n/).map(prose).join("\n") : "(" + (c.title || "card") + ")") + "\n";
+    (outs[c.id] || []).forEach(o => { out += "- " + (o.label || "Go on to " + (byId[o.to].title || "the next card")).replace(/->/g, "→") + " -> " + sections[o.to] + "\n"; });
+    out += "\n";
+  });
+  out += "```\n";
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, out);
+  return { ok: true, file: rel, sections };
+}
 function boardFile(name) { if (!/^[\w-]+$/.test(name)) throw new Error("bad board name " + name); return path.join(BOARDS_DIR, name + ".json"); }
 function listBoards() {
   if (!fs.existsSync(BOARDS_DIR)) return [];
@@ -71,6 +131,71 @@ function sceneIndex() {
     }
   })(SCENES_DIR);
   return out;
+}
+const os = require("os");
+const COVERAGE_FILE = path.join(os.tmpdir(), "cs_play_coverage.json");
+function readCoverage() { try { return JSON.parse(fs.readFileSync(COVERAGE_FILE, "utf8")); } catch (e) { return null; } }
+function sceneKey(file) { return String(file || "").replace(/\.txt$/, ""); }
+function boardCoverage(name) {
+  const b = readBoard(name), cov = readCoverage(), idx = sceneIndex(), out = { hasData: !!cov, cards: {}, files: [], unlinked: {} };
+  const linked = {};
+  (b.cards || []).forEach(c => {
+    const r = { scripts: [], drift: [] }, seen = {};
+    (c.links || []).filter(l => l.type === "scene").forEach(l => {
+      if (out.files.indexOf(l.file) < 0) out.files.push(l.file);
+      const labels = idx[l.file];
+      if (!labels) { if (c.status === "built") r.drift.push("built, but there is no scene file " + l.file); return; }
+      if (l.label) {
+        (linked[l.file] = linked[l.file] || {})[l.label.toLowerCase()] = true;
+        const has = labels.some(x => x.toLowerCase() === l.label.toLowerCase());
+        if (!has && c.status === "built") r.drift.push("built, but " + l.file + " has no *label " + l.label);
+        if (has && (c.status === "planned" || c.status === "idea")) r.drift.push(c.status + ", but *label " + l.label + " already exists");
+      }
+      Object.keys(cov || {}).forEach(k => {
+        const reached = (cov[k].labels || {})[sceneKey(l.file)];
+        if (!reached || seen[k]) return;
+        if (!l.label || reached.indexOf(l.label.toLowerCase()) >= 0) { seen[k] = true; r.scripts.push({ name: k, path: cov[k].path, ok: cov[k].ok, at: cov[k].at }); }
+      });
+    });
+    r.scripts.sort((a, b2) => (a.ok === b2.ok ? (a.name < b2.name ? -1 : 1) : (a.ok ? 1 : -1)));
+    out.cards[c.id] = r;
+  });
+  out.files.forEach(f => { if (idx[f]) out.unlinked[f] = idx[f].filter(l => !(linked[f] || {})[l.toLowerCase()]); });
+  return out;
+}
+// Run play_all on a list of scripts (their bare names) or on every script that entered the given scene files. One run at a time.
+let runBusy = false;
+function runScripts(d) {
+  return new Promise((resolve, reject) => {
+    if (runBusy) return reject(new Error("a test run is already going"));
+    const names = (d.names || []).map(String).filter(n => /^[\w-]+$/.test(n));
+    const files = (d.files || []).map(sceneKey).filter(f => /^[\w/-]+$/.test(f));
+    if (!names.length && !files.length) return reject(new Error("nothing to run"));
+    // A board run takes the scripts that reached a label in one of its files on their last run, plus any script whose
+    // text names one of the files (a new script coverage has not seen yet). Not --touches: that index lists every scene
+    // a run loaded, which for a quest file is half the suite.
+    let pick = names;
+    if (!pick.length) {
+      const cov = readCoverage() || {}, set = {};
+      Object.keys(cov).forEach(k => { if (files.some(f => ((cov[k].labels || {})[f] || []).length)) set[k] = true; });
+      (function walk(dir) {
+        for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+          const p = path.join(dir, e.name);
+          if (e.isDirectory()) walk(p);
+          else if (e.name.endsWith(".json") && files.some(f => fs.readFileSync(p, "utf8").indexOf(f) >= 0)) set[e.name.replace(/\.json$/, "")] = true;
+        }
+      })(path.join(__dirname, "play_scripts"));
+      pick = Object.keys(set);
+      if (!pick.length) return reject(new Error("no play script reaches or names this board's scene files"));
+    }
+    const args = [path.join(__dirname, "play_all.js")].concat(pick.map(n => n + ".json"));
+    runBusy = true;
+    execFile(process.execPath, args, { cwd: ROOT, maxBuffer: 2e7 }, (err, stdout, stderr) => {
+      runBusy = false;
+      const text = String(stdout || "") + String(stderr || "");
+      resolve({ ok: !err, summary: (text.match(/^play_all:.*$/gm) || []).pop() || "", failures: text.split(/\r?\n/).filter(l => /^FAIL|^ {4}/.test(l)).slice(0, 40) });
+    });
+  });
 }
 function flagNames() { return (fs.readFileSync(path.join(SCENES_DIR, "startup.txt"), "utf8").match(/^\*create\s+\S+/gm) || []).map(l => l.split(/\s+/)[1]); }
 // Open a scene file at a label in the designer's editor (Antigravity IDE, else VS Code, else the system's default program).
@@ -221,11 +346,21 @@ const server = http.createServer((req, res) => {
   const p = url.pathname;
   if (req.method === "GET" && (p === "/" || p === "/index.html")) return sendFile(res, PAGE);
   if (req.method === "GET" && p === "/boards") return sendFile(res, BOARDS_PAGE);
+  if (req.method === "GET" && p === "/draft") return sendFile(res, DRAFT_PAGE);
+  if (req.method === "GET" && p === "/api/drafts") return sendJson(res, 200, listDrafts());
+  if (req.method === "GET" && p === "/api/draft") {
+    const f = under(RQ_DIR, url.searchParams.get("file") || "");
+    if (!f || !f.endsWith(".md") || !fs.existsSync(f)) return sendJson(res, 404, { error: "no draft " + url.searchParams.get("file") });
+    return sendJson(res, 200, { file: url.searchParams.get("file"), text: fs.readFileSync(f, "utf8") });
+  }
+  if (req.method === "POST" && p === "/api/draft-from-board") { readBody(req).then(d => sendJson(res, 200, draftFromBoard(String(d.name || "")))).catch(e => sendJson(res, 400, { error: e.message })); return; }
   if (req.method === "GET" && p === "/api/ping") return sendJson(res, 200, { app: "dungeon_plotter" });
   if (req.method === "GET" && p === "/api/boards") return sendJson(res, 200, listBoards());
   if (req.method === "GET" && p === "/api/board") { try { return sendJson(res, 200, readBoard(url.searchParams.get("name") || "")); } catch (e) { return sendJson(res, 404, { error: e.message }); } }
   if (req.method === "GET" && p === "/api/scenes") return sendJson(res, 200, sceneIndex());
   if (req.method === "GET" && p === "/api/flags") return sendJson(res, 200, flagNames());
+  if (req.method === "GET" && p === "/api/coverage") { try { return sendJson(res, 200, boardCoverage(url.searchParams.get("name") || "")); } catch (e) { return sendJson(res, 404, { error: e.message }); } }
+  if (req.method === "POST" && p === "/api/run-scripts") { readBody(req).then(runScripts).then(r => sendJson(res, 200, r)).catch(e => sendJson(res, 400, { ok: false, error: e.message })); return; }
   // Text search over every board: a card matches when every word of q is in its title, text or links.
   if (req.method === "GET" && p === "/api/search") {
     const words = (url.searchParams.get("q") || "").toLowerCase().split(/\s+/).filter(Boolean), hits = [];

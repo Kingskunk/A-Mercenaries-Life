@@ -1,0 +1,163 @@
+{
+ "scene": "ruins/ashstone_barrow",
+ "label": "ab_n_r4",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "requireNoDeadSpace": true,
+ "followScenes": true,
+ "note": "The Webbed Hall, piece 4: caught after the chase and killed in the east passage, the Factor's body is searched there (the ring and the amulet), and a failed venom harvest stings for 1 HP.",
+ "stats": {
+  "name": "Corin",
+  "campaign_day": 4,
+  "current_district": "ashstone_barrow",
+  "dg_pos": "asb_r4",
+  "ab_seen": true,
+  "ab_rook": "dead",
+  "ab_shrine_open": true,
+  "ab_spider": "dead",
+  "ab_sev": "hanging",
+  "ab_sev_met": true,
+  "nine_court_stage": "unstarted",
+  "hp_max": 200,
+  "hp_current": 200,
+  "ab_overheard": true
+ },
+ "steps": [
+  {
+   "pick": "You're the Factor"
+  },
+  {
+   "pick": "Cut him down"
+  },
+  {
+   "pick": "Go after him",
+   "rand": "high"
+  },
+  {
+   "pick": "Fight him",
+   "optional": true
+  },
+  {
+   "pick": "Attack with your",
+   "whileAvail": true,
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "End your turn",
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "Attack with your",
+   "whileAvail": true,
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "End your turn",
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "Attack with your",
+   "whileAvail": true,
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "End your turn",
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "Attack with your",
+   "whileAvail": true,
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "End your turn",
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "Attack with your",
+   "whileAvail": true,
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "End your turn",
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "Attack with your",
+   "whileAvail": true,
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "End your turn",
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "Attack with your",
+   "whileAvail": true,
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "End your turn",
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "Attack with your",
+   "whileAvail": true,
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "End your turn",
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "Go back into the passage and search his body"
+  },
+  {
+   "pick": "Harvest the spider's venom",
+   "rand": "low"
+  }
+ ],
+ "watch": [
+  "ab_sev",
+  "ab_r4_east_open",
+  "combat_outcome",
+  "has_morvath_signet",
+  "giant_spider_venom"
+ ],
+ "expect": {
+  "vars": {
+   "ab_sev": "dead_caught",
+   "has_morvath_signet": true,
+   "has_factors_amulet": true,
+   "giant_spider_venom": 0,
+   "ab_spider_harvested": true
+  },
+  "text": [
+   "You go back down the passage to where he lies",
+   "Taken: Dark Amulet",
+   "snaps at the root"
+  ],
+  "noText": [
+   "Harvested:"
+  ]
+ }
+}

@@ -155,7 +155,7 @@ Tomlin clears a corner of the table and spreads a square of clean cloth over it.
 *set shop_open "tomlin"
 *set shop_rows ""
 *comment What the herbalist buys: counted ingredients and the still-room's tools. Through a script because the list is long and every name is a plain variable.
-*script var keys = ["frog_slime","centipede_gland","viper_venom","grave_ichor","sluice_moss","brinecap","pale_crackroot","cistern_spores","glowmold","silverleaf","oakheart_balsam","shadefern","acorn_truffle","brambleberry"]; var tools = ["has_alchemists_fire","has_mortar_pestle","has_empty_potion_vial","has_portable_burner"]; stats.lg_tshop_has_sale = keys.some(function (k) { return Number(stats[k]) > 0; }) || tools.some(function (k) { return stats[k] === true; });
+*script var keys = ["frog_slime","centipede_gland","viper_venom","grave_ichor","giant_spider_venom","sluice_moss","brinecap","pale_crackroot","cistern_spores","glowmold","silverleaf","oakheart_balsam","shadefern","acorn_truffle","brambleberry"]; var tools = ["has_alchemists_fire","has_mortar_pestle","has_empty_potion_vial","has_portable_burner"]; stats.lg_tshop_has_sale = keys.some(function (k) { return Number(stats[k]) > 0; }) || tools.some(function (k) { return stats[k] === true; });
 *comment GEN:BEGIN tomlin_panel_rows
 *set shop_rows (shop_rows & "philter_of_remembrance~|")
 *if (((wol_polypox_recipe) and (not(wol_roi_cured))))
@@ -191,6 +191,8 @@ Tomlin clears a corner of the table and spreads a square of clean cloth over it.
   *gosub_scene equipment shop_cart_sell "viper_venom"
 *if (cart_sell_grave_ichor > 0)
   *gosub_scene equipment shop_cart_sell "grave_ichor"
+*if (cart_sell_giant_spider_venom > 0)
+  *gosub_scene equipment shop_cart_sell "giant_spider_venom"
 *if (cart_sell_sluice_moss > 0)
   *gosub_scene equipment shop_cart_sell "sluice_moss"
 *if (cart_sell_brinecap > 0)

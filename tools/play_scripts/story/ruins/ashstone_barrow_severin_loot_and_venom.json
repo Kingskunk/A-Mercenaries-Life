@@ -1,0 +1,71 @@
+{
+ "scene": "ruins/ashstone_barrow",
+ "label": "ab_n_r4",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "requireNoDeadSpace": true,
+ "followScenes": true,
+ "note": "The Webbed Hall, piece 4 (2026-12-06): the man in the web killed where he hangs, his body searched (the gold signet ring and the dark amulet, quest items), and the dead spider's venom harvested (Survival DC 13, a high roll gives two).",
+ "stats": {
+  "name": "Corin",
+  "campaign_day": 4,
+  "current_district": "ashstone_barrow",
+  "dg_pos": "asb_r4",
+  "ab_seen": true,
+  "ab_rook": "dead",
+  "ab_shrine_open": true,
+  "ab_spider": "dead",
+  "ab_sev": "hanging",
+  "ab_sev_met": true,
+  "nine_court_stage": "unstarted"
+ },
+ "steps": [
+  {
+   "pick": "Kill him where he hangs"
+  },
+  {
+   "pick": "Search his body"
+  },
+  {
+   "absent": "Search his body"
+  },
+  {
+   "pick": "Harvest the spider's venom",
+   "rand": "high"
+  },
+  {
+   "absent": "Harvest the spider's venom"
+  }
+ ],
+ "watch": [
+  "ab_sev",
+  "has_morvath_signet",
+  "has_factors_amulet",
+  "giant_spider_venom"
+ ],
+ "expect": {
+  "vars": {
+   "ab_sev": "dead_here",
+   "ab_sev_looted": true,
+   "has_morvath_signet": true,
+   "has_factors_amulet": true,
+   "giant_spider_venom": 2,
+   "ab_spider_harvested": true
+  },
+  "text": [
+   "He lies at the foot of the doorway",
+   "Taken: Gold Signet Ring",
+   "Taken: Dark Amulet",
+   "the cord you find under his collar",
+   "prise the jaws apart",
+   "Harvested: 2 spider venom"
+  ],
+  "noText": [
+   "Morvath",
+   "Factor"
+  ]
+ }
+}

@@ -103,7 +103,7 @@
     marsh: "marshland", plains: "open_road", hills: "open_road",   // the wild kinds of an overworld tile (2026-12-03); a named tile below wins over its kind
     the_rattlestone_foothills: "highland", the_scar_hills: "highland", the_gullet_gorge: "highland",
     ashstone_barrow: "open_road",   // the barrow's hilltop: wind over open ground (2026-12-05)
-    ashstone_barrow_coffin_hall: "temple_crypt", ashstone_barrow_hallway: "mine_tunnel", ashstone_barrow_stair_down: "mine_tunnel", ashstone_barrow_webbed_passage: "mine_tunnel", ashstone_barrow_hall_of_guardians: "temple_hall", ashstone_barrow_forgotten_shrine: "temple_crypt", ashstone_barrow_factors_office: "temple_hall",   // inside the barrow (2026-12-06): near silence in the hall, heavy underground quiet in the passages
+    ashstone_barrow_coffin_hall: "temple_crypt", ashstone_barrow_hallway: "mine_tunnel", ashstone_barrow_stair_down: "mine_tunnel", ashstone_barrow_webbed_passage: "mine_tunnel", ashstone_barrow_webbed_hall: "mine_tunnel", ashstone_barrow_hall_of_guardians: "temple_hall", ashstone_barrow_forgotten_shrine: "temple_crypt", ashstone_barrow_factors_office: "temple_hall",   // inside the barrow (2026-12-06): near silence in the hall, heavy underground quiet in the passages
     the_splitjaw_ravines: "open_road", grey_gorge_rim_camp: "open_road", grey_river_gorge_arch: "open_road", grey_gorge_outlaw_camp: "open_road",
     greybank_cottage_outside: "open_road", greybank_cottage_inside: "village_room",
     generic_town_street: "village",

@@ -310,6 +310,8 @@ The example is The Short Purse (`port_valen/black_oath/black_oath_short_purse.tx
 
 For anything larger than a street task, write the prose and choices into a plan file and get it approved before building.
 
+Plan it on a story board (`Resources & Quest/boards/<name>.json`, at `/boards` from `run-story-boards.bat`): a card per beat, a thread per choice. To try the pages before building, put the prose and choices in a ` ```play ` block in the plan .md, or press "Start a draft from this board", and play it with the board's ▶ Play draft button. Search `GAMEPLAY_MECHANICS_RULES.md` for "Planning tools" for the format and what each button does.
+
 Read first, in `QUEST_DESIGN_RULES.md`: "Organic Discovery & Table-Facing Delivery", "Choice Architecture: Branch-and-Bottleneck", and "Fights Are a Consequence of a Failed Roll, Not a Given"; and in `GAMEPLAY_MECHANICS_RULES.md`: "ChoiceScript Code Discipline & State Hygiene".
 
 ### 3.2 Build it
@@ -351,6 +353,8 @@ node tools/play_all.js <quest name>
 ```
 
 Read each ending as a player. Then confirm three things by hand: the sidebar entry appears and disappears at the right moments, no name appears before it is given, and the losing ending has its own closing prose.
+
+If the quest has a board, link each built card to its `*label`, mark it Built, and read the board panel's Tests section after the `play_all` run: every built card should have a passing script, and no card should disagree with its scene.
 
 ---
 

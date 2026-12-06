@@ -1,0 +1,749 @@
+{
+  "title": "Horn & Hide · Oxworth",
+  "cards": [
+    {
+      "id": "meet_daven",
+      "x": 560,
+      "y": 80,
+      "w": 330,
+      "title": "Beat 1 · Daven Marsh at The Yoke & Horn",
+      "status": "built",
+      "text": "Triggered from The Yoke & Horn (ox_yh_hall). Daven Marsh (Hartwell tax collector and cattle buyer, flanked by two hired drovers) offers 6 Silver Marks to kill a burrowing beast in the South Sinkholes and return his locked saddlebag unopened. Optional Insight DC 12 reveals he is far more worried about the papers inside than his dead bull. Revisiting after turning him down gives a short revisit line.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/oxworth/horn_and_hide.txt",
+          "label": "ox_hh_meet_daven"
+        },
+        {
+          "type": "flag",
+          "name": "ox_hh_stage",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "id": "vera_hook",
+      "x": 560,
+      "y": 350,
+      "w": 330,
+      "title": "Beat 2 · Vera Marsh's Proposition",
+      "status": "built",
+      "text": "In the cart yard outside, Vera Marsh slips out and hands you two angles: (1) open Daven's saddlebag anyway — it holds double tax books skimming 40 SM off Oxworth herders as 'foreign stock' (valuable to Bram Tallow or for extortion); (2) knock on the upstairs end door after dark while Daven plays dice downstairs.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/oxworth/horn_and_hide.txt",
+          "label": "ox_hh_vera_hook"
+        },
+        {
+          "type": "flag",
+          "name": "ox_hh_vera_met_tip",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "prep_bram",
+      "x": 60,
+      "y": 640,
+      "w": 330,
+      "title": "Optional Prep · Bram Tallow on the Sinkholes",
+      "status": "built",
+      "text": "Ask Village Head Bram Tallow about the south pasture [~10 min]. He warns it's an armored acid-spitting burrower that hunts by ground vibration: stay on bare white rock or toss a boulder to force it up. Grants Advantage on baiting, collapsing the ledge, and stealing the bag.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/oxworth/horn_and_hide.txt",
+          "label": "ox_hh_prep_bram_talk"
+        },
+        {
+          "type": "flag",
+          "name": "ox_hh_prep_bram",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "hollow_arrive",
+      "x": 560,
+      "y": 640,
+      "w": 330,
+      "title": "Beat 4 · The South Sinkholes [~20 min]",
+      "status": "built",
+      "text": "A sunken limestone bowl holding the torn red bull and Daven's muddy saddlebag beneath a cracked white rock overhang. Optional study from the rim [~10 min, Survival / Nature DC 12] sets ox_hh_prep_tracks (Advantage on bait/collapse). Pick your approach or walk back to Oxworth.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/oxworth/horn_and_hide.txt",
+          "label": "ox_hh_hollow_arrive"
+        },
+        {
+          "type": "flag",
+          "name": "ox_hh_prep_tracks",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "vera_door",
+      "x": 1460,
+      "y": 640,
+      "w": 330,
+      "title": "Beat 3 (Optional, Dice Open) · Vera Upstairs",
+      "status": "built",
+      "text": "In The Yoke & Horn while the dice table is open (yh_dice_open, stage 2 or 3, Daven alive, once only), knock on the end door upstairs [~1 hour]. Pull her to Daven's bed (written scene or [RP_SESSION:vera_marsh]) for Vera's Fire (+1 CHA for 24h–48h) — or turn her down and leave. Right after, Daven stomps up the stairs and rattles the latch.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/oxworth/horn_and_hide.txt",
+          "label": "ox_hh_vera_door"
+        },
+        {
+          "type": "flag",
+          "name": "ox_hh_vera_bedded",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "hollow_bait",
+      "x": 10,
+      "y": 960,
+      "w": 320,
+      "title": "Bait with boulder [Surv / Nat DC 12]",
+      "status": "built",
+      "text": "Advantage with Bram's tip or studied tracks. Success: burrower erupts away from you while you hold high ground. Failure: you step onto soft grass and the burrower ambushes with Enemy Advantage.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/oxworth/horn_and_hide.txt",
+          "label": "ox_hh_hollow_bait"
+        }
+      ]
+    },
+    {
+      "id": "hollow_crush",
+      "x": 360,
+      "y": 960,
+      "w": 320,
+      "title": "Crush ledge [Athl / Inv DC 13 or Shatter]",
+      "status": "built",
+      "text": "Pry the cracked rock shelf (Adv with Bram/tracks) or cast Shatter (auto-pass, spends slot/scroll). Success: weakens the Giant Burrower (20 HP, AC 13). Failure on pry: rock misses and burrower lunges with Enemy Advantage.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/oxworth/horn_and_hide.txt",
+          "label": "ox_hh_hollow_collapse"
+        },
+        {
+          "type": "flag",
+          "name": "ox_hh_beast_weakened",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "hollow_steal",
+      "x": 710,
+      "y": 960,
+      "w": 320,
+      "title": "Steal bag only [Stealth DC 14 or Mage Hand]",
+      "status": "built",
+      "text": "Creep along bare rock (Adv with Bram's tip) or drag the strap with Mage Hand (auto-pass). Success: skips the beast fight and takes the saddlebag (no hunting bounty from Daven). Failure on Stealth: boot slips onto dirt -> combat with Enemy Advantage.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/oxworth/horn_and_hide.txt",
+          "label": "ox_hh_hollow_steal"
+        },
+        {
+          "type": "flag",
+          "name": "ox_hh_has_bag",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "hollow_direct",
+      "x": 1060,
+      "y": 960,
+      "w": 320,
+      "title": "Walk straight into the pit [Lethal]",
+      "status": "built",
+      "text": "Stomp your heel on the grass with weapon drawn. Straight into lethal combat against the full-strength Giant Burrower (30 HP, AC 14), no advantage either way.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/oxworth/horn_and_hide.txt",
+          "label": "ox_hh_hollow_direct"
+        }
+      ]
+    },
+    {
+      "id": "vera_escape",
+      "x": 1460,
+      "y": 960,
+      "w": 330,
+      "title": "Daven at the Door · Slip Out or Face Him",
+      "status": "built",
+      "text": "4 exits: (1) Window [Stealth / Acro DC 12] -> steal Daven's silver flask (Fail: roof slat snaps -> caught -> yard fight); (2) Feather Fall -> clean drop + flask; (3) Minor Illusion -> fake wagon shout + flask; (4) Open door yourself -> Intimidation DC 14 (Adv if beast dead or book read) to humiliate him, or fail/challenge -> Lethal Cart-Yard Fight.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/oxworth/horn_and_hide.txt",
+          "label": "ox_hh_vera_after"
+        },
+        {
+          "type": "flag",
+          "name": "ox_hh_vera_flask",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ox_hh_daven_cucked_open",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "beast_fight",
+      "x": 360,
+      "y": 1290,
+      "w": 330,
+      "title": "Lethal Combat · Giant Burrower",
+      "status": "built",
+      "text": "30 HP / AC 14 (or 20 HP / AC 13 if crushed), +5 atk, 1d8 slashing, no morale, player can die (scenery: oxworth_south_sinkholes). Victory: pry hooked jaw trophy and recover saddlebag. Flee: escape alive back to Oxworth while beast keeps the pit.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/oxworth/horn_and_hide.txt",
+          "label": "ox_hh_beast_fight"
+        },
+        {
+          "type": "flag",
+          "name": "ox_hh_beast_dead",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "bag_beat",
+      "x": 1449,
+      "y": 1789,
+      "w": 330,
+      "title": "Beat 5 · Cracking the Saddlebag",
+      "status": "built",
+      "text": "Thin wax cord loops the brass padlock. Choices: (1) Pick lock [Sleight of Hand DC 12, Adv with has_lockpick_set] -> read double tax books cleanly (Fail: snaps cord, ox_hh_bag_cut = true); (2) Cut strap -> read books, bag visibly cut; (3) Leave untouched (only if Daven is still alive) -> walk back to Oxworth.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/oxworth/horn_and_hide.txt",
+          "label": "ox_hh_bag_beat"
+        },
+        {
+          "type": "flag",
+          "name": "ox_hh_book_read",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ox_hh_bag_cut",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "daven_fight",
+      "x": 1460,
+      "y": 1290,
+      "w": 330,
+      "title": "Lethal Combat · Cart-Yard Fight",
+      "status": "built",
+      "text": "2 Hired Drovers (12 HP, AC 12) + Daven Marsh (16 HP, AC 13) spread across cover/mud/water trough. Victory: loot 8 SM off Marsh's body; Vera takes his gold signet ring ('Widow Marsh'). If you hold the books, you can still deliver them to Bram for +2 SM. If beast & books untouched, quest stays open for the pit. Flee -> fled_yard.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/oxworth/horn_and_hide.txt",
+          "label": "ox_hh_daven_fight_start"
+        },
+        {
+          "type": "flag",
+          "name": "ox_hh_daven_dead",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "daven_settle",
+      "x": 223,
+      "y": 1605,
+      "w": 330,
+      "title": "Beat 6A · Settle with Daven Marsh",
+      "status": "built",
+      "text": "Return to Daven's hearth bench at The Yoke & Horn. If beast dead & wax cord intact -> Paid Clean (6 SM). If double books read -> pull him into the cart yard to extort. If only bag returned unopened -> Daven refuses half a job until the pit is cleared.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/oxworth/horn_and_hide.txt",
+          "label": "ox_hh_daven_settle"
+        }
+      ]
+    },
+    {
+      "id": "extort_scene",
+      "x": 864,
+      "y": 1613,
+      "w": 330,
+      "title": "Cart-Yard Extortion [Intim / Pers DC 14]",
+      "status": "built",
+      "text": "Demand 12 SM (beast dead) or 10 SM (beast alive) to burn the second tax book quietly. Advantage if beast is dead or you openly cucked him. Success -> Extorted ending. Failure -> Daven snaps and attacks with Enemy Advantage in the Cart-Yard Fight.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/oxworth/horn_and_hide.txt",
+          "label": "ox_hh_extort_scene"
+        }
+      ]
+    },
+    {
+      "id": "bram_turnin",
+      "x": 859,
+      "y": 1298,
+      "w": 330,
+      "title": "Beat 6B · Turn Books Over to Bram Tallow",
+      "status": "built",
+      "text": "Deliver the double tax books to Bram Tallow at the Village Head's Hall (or knock after hours from Oxworth's lane when ox_ok_hall is false, or right after killing Marsh in the yard). Sets ox_hh_bram_goodwill = true and ox_hh_done_day. Pays 5 SM (beast dead, Marsh alive), 3 SM (beast alive), or +2 SM bonus if Marsh is already dead.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/oxworth/horn_and_hide.txt",
+          "label": "ox_hh_bram_turnin"
+        },
+        {
+          "type": "flag",
+          "name": "ox_hh_bram_goodwill",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "end_clean",
+      "x": 10,
+      "y": 2000,
+      "w": 320,
+      "title": "Ending · Paid Clean",
+      "status": "built",
+      "text": "ox_hh_ending = paid_clean (stamps ox_hh_done_day, counts as quest finished). Reward: 6 Silver Marks. Daven keeps his crooked books and keeps coming back to Oxworth on Marketdays with Vera — who invites you upstairs on Marketday evenings or to her blue shutters on Stonehouse Lane in Hartwell.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/oxworth/horn_and_hide.txt",
+          "label": "ox_hh_end_clean"
+        },
+        {
+          "type": "flag",
+          "name": "ox_hh_ending",
+          "value": "paid_clean"
+        }
+      ]
+    },
+    {
+      "id": "end_extorted",
+      "x": 360,
+      "y": 2000,
+      "w": 320,
+      "title": "Ending · Extorted",
+      "status": "built",
+      "text": "ox_hh_ending = extorted (stamps ox_hh_done_day, counts as quest finished). Reward: 10 or 12 Silver Marks. Daven pays up and flees back to Hartwell, too spooked to show his face in Oxworth again; Vera invites you to Marketday evenings here or her blue shutters on Stonehouse Lane in Hartwell.",
+      "full": true,
+      "links": [
+        {
+          "type": "flag",
+          "name": "ox_hh_ending",
+          "value": "extorted"
+        }
+      ]
+    },
+    {
+      "id": "end_bram",
+      "x": 710,
+      "y": 2000,
+      "w": 320,
+      "title": "Ending · Exposed to Bram",
+      "status": "built",
+      "text": "ox_hh_ending = exposed_to_bram (stamps ox_hh_done_day, counts as quest finished). Reward: 5 SM (or 3 SM if beast alive) + ox_hh_bram_goodwill. Oxworth cattlemen march Marsh out in irons to the Hartwell patrol; Vera invites you to Marketday evenings here or her blue shutters on Stonehouse Lane in Hartwell.",
+      "full": true,
+      "links": [
+        {
+          "type": "flag",
+          "name": "ox_hh_ending",
+          "value": "exposed_to_bram"
+        }
+      ]
+    },
+    {
+      "id": "end_blood",
+      "x": 1060,
+      "y": 2000,
+      "w": 320,
+      "title": "Ending · Yard Blood",
+      "status": "built",
+      "text": "ox_hh_ending = yard_blood (stamps ox_hh_done_day, counts as quest finished). Reward: 8 SM looted off Marsh (+ optional 2 SM & ox_hh_bram_goodwill if books given to Bram). Widow Marsh inherits the house on Stonehouse Lane in Hartwell and rides out alone on Marketdays.",
+      "full": true,
+      "links": [
+        {
+          "type": "flag",
+          "name": "ox_hh_ending",
+          "value": "yard_blood"
+        }
+      ]
+    },
+    {
+      "id": "end_fled",
+      "x": 1449,
+      "y": 2084,
+      "w": 320,
+      "title": "Ending · Fled the Yard",
+      "status": "built",
+      "text": "ox_hh_ending = fled_yard (0 coin, does not count as success). You vault the yard rail and escape into the dark; by dawn Marsh packs his wagon, locks Vera inside the cab, and rolls back to Hartwell. Closes Vera's Marketday visits.",
+      "full": true,
+      "links": [
+        {
+          "type": "flag",
+          "name": "ox_hh_ending",
+          "value": "fled_yard"
+        }
+      ]
+    },
+    {
+      "id": "after_bram_yard",
+      "x": 60,
+      "y": 2400,
+      "w": 460,
+      "title": "Bram Tallow & The Salting Yard",
+      "status": "built",
+      "text": "If ox_hh_bram_goodwill is true, Hartwell strikes the fake foreign-stock fee off Oxworth's roll. Bram has the Salting Yard foreman permanently raise your half-day shift pay from 4c / 2c to 6 copper (pass) / 3 copper (fail).",
+      "full": true,
+      "links": [
+        {
+          "type": "flag",
+          "name": "ox_hh_bram_goodwill",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "after_sigrin",
+      "x": 580,
+      "y": 2400,
+      "w": 460,
+      "title": "Sigrin Copperpot & Daven's Silver Flask",
+      "status": "built",
+      "text": "If ox_hh_bram_goodwill or ox_hh_beast_dead (and not fled_yard), Sigrin reacts once (including scrubbing Marsh's blood off her yard on yard_blood) and permanently cuts your room rate at The Yoke & Horn from 3 copper to 1 copper (ox_hh_sigrin_discount). If you stole Daven's silver flask (ox_hh_vera_flask), you can sell it to Sigrin for 15 copper (ox_hh_flask_sold).",
+      "full": true,
+      "links": [
+        {
+          "type": "flag",
+          "name": "ox_hh_sigrin_discount",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ox_hh_vera_flask",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "after_vera",
+      "x": 1100,
+      "y": 2400,
+      "w": 560,
+      "title": "Vera Marsh's Marketday Visits (Dusk / Night)",
+      "status": "built",
+      "text": "Available every Marketday Dusk/Night on every ending except fled_yard (vm_check_here). On paid_clean, Daven is downstairs at the hearth again (vm_daven_downstairs = true). On yard_blood / exposed_to_bram / extorted, Vera rides out alone. 60% mood roll per Marketday (vm_in_mood). Menu: [Roleplay] Share wine & talk ([RP_SESSION:vera_marsh_talk], 4 rotating openings, grants Hartwell Red Wine +1 CHA if rp_had_drink, escalates to tryst if rp_escalated) or direct [Roleplay] bed if rp_direct_bed & in mood -> Vera's Fire (+1 CHA) + free 8h sleep if Daven is not downstairs.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/oxworth/vera_marsh.txt",
+          "label": "vm_door"
+        },
+        {
+          "type": "flag",
+          "name": "vm_here",
+          "value": "true"
+        }
+      ]
+    }
+  ],
+  "threads": [
+    {
+      "id": "t_daven_vera",
+      "from": "meet_daven",
+      "to": "vera_hook",
+      "label": "accept job",
+      "dashed": false
+    },
+    {
+      "id": "t_vera_bram",
+      "from": "vera_hook",
+      "to": "prep_bram",
+      "label": "optional prep",
+      "dashed": true
+    },
+    {
+      "id": "t_vera_hollow",
+      "from": "vera_hook",
+      "to": "hollow_arrive",
+      "label": "hunt",
+      "dashed": false
+    },
+    {
+      "id": "t_vera_door",
+      "from": "vera_hook",
+      "to": "vera_door",
+      "label": "Night (optional)",
+      "dashed": true
+    },
+    {
+      "id": "t_bram_hollow",
+      "from": "prep_bram",
+      "to": "hollow_arrive",
+      "label": "Adv",
+      "dashed": true
+    },
+    {
+      "id": "t_hollow_bait",
+      "from": "hollow_arrive",
+      "to": "hollow_bait",
+      "label": "",
+      "dashed": false
+    },
+    {
+      "id": "t_hollow_crush",
+      "from": "hollow_arrive",
+      "to": "hollow_crush",
+      "label": "",
+      "dashed": false
+    },
+    {
+      "id": "t_hollow_steal",
+      "from": "hollow_arrive",
+      "to": "hollow_steal",
+      "label": "",
+      "dashed": false
+    },
+    {
+      "id": "t_hollow_direct",
+      "from": "hollow_arrive",
+      "to": "hollow_direct",
+      "label": "",
+      "dashed": false
+    },
+    {
+      "id": "t_bait_fight",
+      "from": "hollow_bait",
+      "to": "beast_fight",
+      "label": "",
+      "dashed": false
+    },
+    {
+      "id": "t_crush_fight",
+      "from": "hollow_crush",
+      "to": "beast_fight",
+      "label": "",
+      "dashed": false
+    },
+    {
+      "id": "t_direct_fight",
+      "from": "hollow_direct",
+      "to": "beast_fight",
+      "label": "",
+      "dashed": false
+    },
+    {
+      "id": "t_steal_fail",
+      "from": "hollow_steal",
+      "to": "beast_fight",
+      "label": "fail",
+      "dashed": true
+    },
+    {
+      "id": "t_steal_bag",
+      "from": "hollow_steal",
+      "to": "bag_beat",
+      "label": "pass / Mage Hand",
+      "dashed": false
+    },
+    {
+      "id": "t_fight_bag",
+      "from": "beast_fight",
+      "to": "bag_beat",
+      "label": "victory",
+      "dashed": false
+    },
+    {
+      "id": "t_vera_escape",
+      "from": "vera_door",
+      "to": "vera_escape",
+      "label": "after tryst",
+      "dashed": false
+    },
+    {
+      "id": "t_escape_fight",
+      "from": "vera_escape",
+      "to": "daven_fight",
+      "label": "caught / challenge",
+      "dashed": true
+    },
+    {
+      "id": "t_bag_daven",
+      "from": "bag_beat",
+      "to": "daven_settle",
+      "label": "return to inn",
+      "dashed": false
+    },
+    {
+      "id": "t_bag_bram",
+      "from": "bag_beat",
+      "to": "bram_turnin",
+      "label": "if books read",
+      "dashed": false
+    },
+    {
+      "id": "t_settle_clean",
+      "from": "daven_settle",
+      "to": "end_clean",
+      "label": "beast dead + sealed",
+      "dashed": false
+    },
+    {
+      "id": "t_settle_extort",
+      "from": "daven_settle",
+      "to": "extort_scene",
+      "label": "if books read",
+      "dashed": false
+    },
+    {
+      "id": "t_extort_pass",
+      "from": "extort_scene",
+      "to": "end_extorted",
+      "label": "pass",
+      "dashed": false
+    },
+    {
+      "id": "t_extort_fail",
+      "from": "extort_scene",
+      "to": "daven_fight",
+      "label": "fail (enemy Adv)",
+      "dashed": true
+    },
+    {
+      "id": "t_bram_end",
+      "from": "bram_turnin",
+      "to": "end_bram",
+      "label": "Marsh alive",
+      "dashed": false
+    },
+    {
+      "id": "t_fight_blood",
+      "from": "daven_fight",
+      "to": "end_blood",
+      "label": "victory",
+      "dashed": false
+    },
+    {
+      "id": "t_fight_bram",
+      "from": "daven_fight",
+      "to": "bram_turnin",
+      "label": "optional +2 SM",
+      "dashed": true
+    },
+    {
+      "id": "t_fight_fled",
+      "from": "daven_fight",
+      "to": "end_fled",
+      "label": "flee",
+      "dashed": true
+    },
+    {
+      "id": "t_bram_after",
+      "from": "end_bram",
+      "to": "after_bram_yard",
+      "label": "",
+      "dashed": true
+    },
+    {
+      "id": "t_blood_after",
+      "from": "end_blood",
+      "to": "after_sigrin",
+      "label": "",
+      "dashed": true
+    },
+    {
+      "id": "t_clean_vera",
+      "from": "end_clean",
+      "to": "after_vera",
+      "label": "Daven downstairs",
+      "dashed": true
+    },
+    {
+      "id": "t_extort_vera",
+      "from": "end_extorted",
+      "to": "after_vera",
+      "label": "Vera solo",
+      "dashed": true
+    },
+    {
+      "id": "t_bram_vera",
+      "from": "end_bram",
+      "to": "after_vera",
+      "label": "Vera solo",
+      "dashed": true
+    },
+    {
+      "id": "t_blood_vera",
+      "from": "end_blood",
+      "to": "after_vera",
+      "label": "Widow Marsh",
+      "dashed": true
+    }
+  ],
+  "frames": [
+    {
+      "id": "frame_quest",
+      "x": -30,
+      "y": 30,
+      "w": 1860,
+      "h": 2250,
+      "title": "Horn & Hide · Oxworth playable quest"
+    },
+    {
+      "id": "frame_aftermath",
+      "x": -30,
+      "y": 2340,
+      "w": 1860,
+      "h": 340,
+      "title": "Oxworth Permanent Aftermath & Vera Marsh's Marketday Visits"
+    }
+  ]
+}

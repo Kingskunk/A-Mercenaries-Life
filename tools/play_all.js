@@ -18,6 +18,9 @@
 //       node tools/play_all.js --changed             only scripts that ran a scene file with uncommitted changes (git status), plus play scripts that are
 //                                                    new or changed themselves. A change to the engine or tool files every script loads runs everything.
 // Name substrings, --touches and --changed can be combined: a script must pass each one given.
+// COVERAGE (2026-12-06, the story boards' test badges): every run also records, per script, whether it passed, when, and every *label it reached in each
+// scene file, in <system temp>/cs_play_coverage.json ({ script: { path, ok, at, labels: { scene: [labels] } } }, merged like the INDEX). The story boards
+// (tools/dungeon_plotter.js /api/coverage) read it to show which scripts pass through each card's label. Not written for a --root run.
 //       node tools/play_all.js --touches=combat* --list   print what would run, and run nothing
 // Exit code: 0 when every script passed, 1 when any failed.
 const { spawn, execSync } = require("child_process");
@@ -106,6 +109,7 @@ if (flags.list) { files.forEach(function (f) { console.log(f.replace(/\.json$/, 
 
 const started = Date.now(), failed = [];
 const INDEX_FILE = path.join(os.tmpdir(), "cs_play_index.json"), TOUCH_DIR = path.join(os.tmpdir(), "cs_play_touches_" + process.pid), touches = {};
+const COVERAGE_FILE = path.join(os.tmpdir(), "cs_play_coverage.json"), coverage = {};
 const WRITE_INDEX = !flags.root;
 if (WRITE_INDEX) fs.mkdirSync(TOUCH_DIR, { recursive: true });
 let next = 0, done = 0, running = 0;
@@ -115,7 +119,8 @@ function launch() {
     running++;
     let out = "";
     const touchFile = path.join(TOUCH_DIR, base(f) + ".json");
-    const env = WRITE_INDEX ? Object.assign({}, process.env, { PLAY_TOUCHES_FILE: touchFile }) : process.env;
+    const labelsFile = path.join(TOUCH_DIR, base(f) + ".labels.json");
+    const env = WRITE_INDEX ? Object.assign({}, process.env, { PLAY_TOUCHES_FILE: touchFile, PLAY_LABELS_FILE: labelsFile }) : process.env;
     const child = spawn(process.execPath, [TOOL, path.join(DIR, f)], { cwd: ROOT, env: env });
     child.stdout.on("data", function (d) { out += d; });
     child.stderr.on("data", function (d) { out += d; });
@@ -123,6 +128,11 @@ function launch() {
       running--; done++;
       if (OUT) fs.writeFileSync(path.join(OUT, base(f) + ".txt"), out);
       if (WRITE_INDEX) { try { touches[base(f)] = JSON.parse(fs.readFileSync(touchFile, "utf8")); fs.unlinkSync(touchFile); } catch (e) { /* no entry for this one */ } }
+      if (WRITE_INDEX) {
+        let labels = {};
+        try { labels = JSON.parse(fs.readFileSync(labelsFile, "utf8")); fs.unlinkSync(labelsFile); } catch (e) { /* a run that died early: it still counts as failed */ }
+        coverage[base(f)] = { path: f.replace(/\.json$/, ""), ok: code === 0, at: Date.now(), labels: labels };
+      }
       if (code !== 0) {
         // the lines that say why: the tool's own errors, a refresh check that found differences, dead space
         const why = out.split(/\r?\n/).filter(function (l) { return /^ERROR|^scripted_play:|^!! |Refresh check: .* [1-9]\d* differences/.test(l); }).slice(0, 3);
@@ -144,6 +154,11 @@ function writeIndex() {
   const sorted = {};
   Object.keys(index).sort().forEach(function (k) { sorted[k] = index[k]; });
   try { fs.writeFileSync(INDEX_FILE, JSON.stringify(sorted, null, 1)); fs.rmSync(TOUCH_DIR, { recursive: true, force: true }); } catch (e) { /* only the index is lost */ }
+  let cov = {};
+  try { cov = JSON.parse(fs.readFileSync(COVERAGE_FILE, "utf8")); } catch (e) { cov = {}; }
+  Object.keys(cov).forEach(function (k) { if (!live[k]) delete cov[k]; });
+  Object.keys(coverage).forEach(function (k) { cov[k] = coverage[k]; });
+  try { fs.writeFileSync(COVERAGE_FILE, JSON.stringify(cov)); } catch (e) { /* only the coverage is lost */ }
 }
 function finish() {
   writeIndex();

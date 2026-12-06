@@ -140,6 +140,19 @@ var DEFAULT_PRESET = "Vanguard Line Fighter";
 // TOUCHED (2026-11-22): every scene file this run entered (the virtual sim* scenes aside). play_all.js sets PLAY_TOUCHES_FILE and gathers them into
 // the play-script index, so a check can pick the scripts that run a scene (all those that walk into a fight, say) whatever folder they start from.
 var TOUCHED = {};
+// LABELS REACHED (2026-12-06, for the story boards' test badges): every *label this run passed, per scene file: the start label, every *goto / *gosub
+// target (and a *goto_scene's label), and a label line the run fell through onto. play_all.js sets PLAY_LABELS_FILE and keeps them in its coverage file.
+var LABELS_REACHED = {};
+function noteLabel(sceneName, label) {
+  if (!label || /^sim(flags|features|fight|end)$/.test(sceneName)) return;
+  (LABELS_REACHED[sceneName] = LABELS_REACHED[sceneName] || {})[String(label).toLowerCase()] = true;
+}
+var origLabelCmd = Scene.prototype.label;
+Scene.prototype.label = function (data) { noteLabel(this.name, /\S+/.exec(String(data || "")) ? /\S+/.exec(String(data))[0] : ""); return origLabelCmd.apply(this, arguments); };
+var origGotoCmd = Scene.prototype["goto"];
+Scene.prototype["goto"] = function (line) { noteLabel(this.name, /\S+/.exec(String(line || "")) ? /\S+/.exec(String(line))[0] : ""); return origGotoCmd.apply(this, arguments); };
+var origExecute = Scene.prototype.execute;
+Scene.prototype.execute = function () { if (this.targetLabel && this.targetLabel.label) noteLabel(this.name, this.targetLabel.label); return origExecute.apply(this, arguments); };
 var SCENE_CACHE = {};   // "game/scene" -> { crc, lines, labels }, filled on a scene's first load (see loadScene)
 
 Scene.prototype.loadScene = function () {
@@ -700,5 +713,6 @@ if (require.main === module) {
   var code;
   try { code = main(process.argv.slice(2)); } catch (e) { console.error("scripted_play: " + e.message); code = 2; }
   if (process.env.PLAY_TOUCHES_FILE) { try { fs.writeFileSync(process.env.PLAY_TOUCHES_FILE, JSON.stringify(Object.keys(TOUCHED).sort())); } catch (e) { /* the index only loses this script's entry */ } }
+  if (process.env.PLAY_LABELS_FILE) { try { var lr = {}; Object.keys(LABELS_REACHED).sort().forEach(function (k) { lr[k] = Object.keys(LABELS_REACHED[k]).sort(); }); fs.writeFileSync(process.env.PLAY_LABELS_FILE, JSON.stringify(lr)); } catch (e) { /* coverage only loses this script's entry */ } }
   process.exit(code);
 }

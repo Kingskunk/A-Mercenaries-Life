@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Draft preview</title>
+<link rel="stylesheet" href="/game/theme.css">
+<!--
+  DRAFT PREVIEW (2026-12-06, the designer's request). Served by tools/dungeon_plotter.js at /draft (run-story-boards.bat starts it).
+  It plays a .md draft as pages and choices in the game's colours, before any of it is a scene. It reads only: it never writes a file.
+
+  Only what sits inside a ```play fenced block is played; the rest of the .md stays notes. Several blocks in one file join up, in order.
+
+    # name                       a section; play starts at the first one. Choices and jumps name sections (case does not matter).
+    Plain lines                  prose. Lines run together into a paragraph; a blank line starts a new one.
+    - Button text -> name        a choice. "* " works as well as "- ". The page ends at the first choice; every choice after it joins the list.
+    - if knows_factor: Text -> name      shown only when the condition holds.
+    - once: Text -> name                 drops off the list once picked (a one-time talk topic). "- once if x: Text -> name" does both.
+    - Go after him. [Athletics] -> pass: caught | fail: lost    several outcomes: after Next you pick which one happened (rolls, fights).
+    ? knows_factor: Prose line   a prose line shown only when the condition holds.
+    -> name                      jump to a section and keep writing on the same page.
+    === Fight him.               a page break; the text after === is the button (blank means "Next").
+    set flag / unset flag        set a flag true or false.   set ab_sev = fled   stores a word.
+    let weapon_prose = longsword a sample value for ${weapon_prose}; anything without one shows as ‹name›.
+    // a comment                 skipped.
+
+  Conditions: flag, !flag, not flag, name = word, name != word, joined with and / or (no brackets).
+  In prose and buttons: ${name}, @{flag shown if true|shown if false}, *italic* or [i]italic[/i], **bold** or [b]bold[/b].
+
+  The side panel shows every flag and word the draft uses (change one and the page redraws from its start), the sections to jump to, and warnings:
+  buttons past 109 characters (100 is the aim), em dashes, jumps to sections that do not exist, and sections nothing reaches.
+-->
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { display: flex; background: #0b0a09; color: var(--ch-text); font-family: var(--ch-font-ui); }
+  #stage { flex: 1 1 auto; min-width: 0; display: flex; justify-content: center; overflow-y: auto; padding: 28px 24px; }
+  #page { width: 100%; max-width: 760px; align-self: flex-start; background: var(--pg-bg); color: var(--pg-text);
+    border: 1px solid var(--pg-line); border-radius: 4px; box-shadow: inset 0 0 40px rgba(0,0,0,.5), 0 6px 24px rgba(0,0,0,.5);
+    padding: 18px 26px 22px; font-family: Palatino, Cambria, Georgia, "Times New Roman", serif; font-size: 1.18em; line-height: 1.6; }
+  #page p { margin: 0 0 1em; }
+  #page .ph { color: var(--pg-accent); font-style: italic; }
+  .choice { margin: 1.2rem 0 0.6rem; }
+  .choice > label { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; padding: 8px 12px; cursor: pointer;
+    border: 1px solid var(--pg-line); border-left: 3px solid var(--pg-bar); border-radius: 3px; background: var(--pg-choice-bg); }
+  .choice > label:hover { background: var(--pg-choice-hover); border-left-color: var(--ch-crimson-hi); }
+  .choice > label.sel { background: var(--pg-choice-selected); }
+  .choice input { accent-color: var(--pg-accent); }
+  .next { margin-top: 10px; padding: 8px 26px; border: none; border-radius: 3px; background: var(--pg-next-bg); color: var(--pg-next-text);
+    font: inherit; font-size: .95em; cursor: pointer; }
+  .next:hover { background: var(--pg-next-hover); }
+  .next:disabled { opacity: .5; cursor: default; }
+  .dev { margin-top: 14px; padding: 8px 10px; border: 1px dashed var(--ch-info); border-radius: 3px; font: 13px/1.4 var(--ch-font-ui); color: var(--ch-info); background: rgba(0,0,0,.35); }
+  .dev button { margin: 4px 6px 0 0; }
+  .endnote { font: 13px var(--ch-font-ui); color: var(--pg-dim); font-style: italic; }
+
+  #side { flex: none; width: 330px; overflow-y: auto; background: var(--ch-bg); border-left: 1px solid var(--ch-line-hi); padding: 10px 12px; font-size: 13px; }
+  #side h3 { margin: 14px 0 6px; font: 600 12px var(--ch-font-head); letter-spacing: .12em; text-transform: uppercase; color: var(--ch-brass); }
+  #side select, #side input[type=text] { background: var(--ch-bg-deep); color: var(--ch-text); border: 1px solid var(--ch-line); border-radius: 3px; padding: 3px 5px; }
+  #side select { width: 100%; }
+  button { background: var(--ch-card); color: var(--ch-text); border: 1px solid var(--ch-line-hi); border-radius: 3px; padding: 3px 9px; cursor: pointer; font: 12px var(--ch-font-ui); }
+  button:hover { background: var(--ch-hover); }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .var { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+  .var input[type=text] { flex: 1; min-width: 0; }
+  .var code { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+  .sec { display: block; width: 100%; text-align: left; margin: 2px 0; }
+  .sec.cur { border-color: var(--ch-brass); color: var(--ch-brass); }
+  .sec.unreached { color: var(--ch-dim); font-style: italic; }
+  .warn { margin: 3px 0; color: var(--ch-warn); }
+  .warn b { color: var(--ch-text); font-weight: normal; }
+  .muted { color: var(--ch-dim); }
+  code { color: var(--ch-brass); font-size: 12px; }
+</style>
+</head>
+<body data-theme="a">
+<div id="stage"><div id="page"></div></div>
+<div id="side">
+  <h3>Draft</h3>
+  <select id="file"></select>
+  <div class="row">
+    <button id="back" title="Back one page">Back</button>
+    <button id="restart" title="Start again from the first section with every flag cleared">Restart</button>
+    <button id="reload" title="Read the file again and redraw this page">Reload file</button>
+    <button id="theme" title="Switch between the dark page and the parchment page">Page colour</button>
+  </div>
+  <h3>Flags and words</h3><div id="vars"></div>
+  <h3>Sections</h3><div id="secs"></div>
+  <h3>Warnings</h3><div id="warns"></div>
+</div>
+<script>
+"use strict";
+var D = null;          // the parsed draft
+var hist = [];         // pages so far: { sec, at, vars, used }
+var picked = -1;       // the choice row selected on this page
+var curFile = "";
+var shownVars = null;  // the flags as they stand after this page's own set lines (what the side panel shows)
+
+function api(u) { return fetch(u).then(function (r) { return r.json(); }); }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function key(s) { return String(s || "").trim().toLowerCase(); }
+
+// ---------------------------------------------------------------- parsing
+function parse(text) {
+  var d = { secs: {}, order: [], lets: {}, names: {}, words: {}, warns: [] };
+  var lines = text.split(/\r?\n/), inPlay = false, cur = null;
+  function sec(name, ln) {
+    var k = key(name);
+    if (d.secs[k]) d.warns.push({ ln: ln, msg: "section <b>" + esc(name) + "</b> appears twice; the second one wins" });
+    cur = d.secs[k] = { name: name.trim(), lines: [], ln: ln }; if (d.order.indexOf(k) < 0) d.order.push(k);
+  }
+  function noteCond(c) { condTerms(c).forEach(function (t) { d.names[t.name] = true; if (t.word !== undefined) d.words[t.name] = true; }); }
+  lines.forEach(function (raw, i) {
+    var ln = i + 1, l = raw.trim(), m;
+    if (/^```play\s*$/.test(l)) { inPlay = true; return; }
+    if (inPlay && /^```/.test(l)) { inPlay = false; if (cur) cur.lines.push({ t: "blank" }); return; }
+    if (!inPlay || /^\/\//.test(l)) return;
+    if ((m = l.match(/^#+\s+(.+)$/))) return sec(m[1], ln);
+    if ((m = l.match(/^let\s+([\w]+)\s*=\s*(.*)$/))) { d.lets[m[1]] = m[2]; return; }
+    if (!l) { if (cur) cur.lines.push({ t: "blank" }); return; }
+    if (!cur) sec("start", ln);
+    if ((m = l.match(/^set\s+(!?)([\w]+)\s*(?:=\s*(.*))?$/))) {
+      d.names[m[2]] = true; if (m[3] !== undefined) d.words[m[2]] = true;
+      return cur.lines.push({ t: "set", name: m[2], val: m[3] !== undefined ? m[3].trim() : !m[1], ln: ln });
+    }
+    if ((m = l.match(/^unset\s+([\w]+)$/))) { d.names[m[1]] = true; return cur.lines.push({ t: "set", name: m[1], val: false, ln: ln }); }
+    if ((m = l.match(/^->\s*(.+)$/))) return cur.lines.push({ t: "goto", to: key(m[1]), ln: ln });
+    if ((m = l.match(/^===\s*(.*)$/))) return cur.lines.push({ t: "break", label: m[1] || "Next", ln: ln });
+    if ((m = l.match(/^\?\s*([^:]+):\s*(.*)$/))) { noteCond(m[1]); return cur.lines.push({ t: "text", cond: m[1], text: m[2], ln: ln }); }
+    if ((m = l.match(/^[-*]\s+(.+)$/))) {
+      var body = m[1], once = false, cond = null, mm;
+      if ((mm = body.match(/^(once\b\s*)?(?:if\s+([^:]+))?:\s*/)) && (mm[1] || mm[2])) { once = !!mm[1]; cond = mm[2] || null; body = body.slice(mm[0].length); }
+      if (cond) noteCond(cond);
+      var arrow = body.lastIndexOf("->"), label = arrow >= 0 ? body.slice(0, arrow).trim() : body.trim(), outs = [];
+      if (arrow < 0) d.warns.push({ ln: ln, msg: "choice <b>" + esc(label) + "</b> has no <code>-&gt;</code> target" });
+      else body.slice(arrow + 2).split("|").forEach(function (p) {
+        var om = p.match(/^\s*([^:]+):\s*(.+)$/);
+        outs.push(om ? { name: om[1].trim(), to: key(om[2]) } : { name: p.trim(), to: key(p) });
+      });
+      return cur.lines.push({ t: "choice", label: label, once: once, cond: cond, outs: outs, ln: ln });
+    }
+    cur.lines.push({ t: "text", text: l, ln: ln });
+  });
+  check(d);
+  return d;
+}
+
+// The flag names a condition reads (for the side panel).
+function condTerms(c) {
+  var out = [];
+  String(c).split(/\s+or\s+|\|\|/).forEach(function (a) {
+    a.split(/\s+and\s+|&&/).forEach(function (t) {
+      var m = t.trim().match(/^(?:!|not\s+)?\s*([\w]+)\s*(?:(!?=)\s*(.+))?$/);
+      if (m) out.push({ name: m[1], op: m[2], word: m[3] !== undefined ? m[3].trim().replace(/^"|"$/g, "") : undefined, neg: /^(!|not\s)/.test(t.trim()) });
+    });
+  });
+  return out;
+}
+function test(c, vars) {
+  if (!c) return true;
+  return String(c).split(/\s+or\s+|\|\|/).some(function (a) {
+    return a.split(/\s+and\s+|&&/).every(function (t) {
+      var x = condTerms(t)[0]; if (!x) return false;
+      var v = vars[x.name];
+      if (x.word !== undefined) { var eq = String(v === undefined ? "" : v).toLowerCase() === x.word.toLowerCase(); return x.op === "!=" ? !eq : eq; }
+      var on = !!v && v !== "false"; return x.neg ? !on : on;
+    });
+  });
+}
+
+// Warnings a scene author would want before writing it up.
+function check(d) {
+  var reached = {}, first = d.order[0];
+  if (first) reached[first] = true;
+  d.order.forEach(function (k) {
+    d.secs[k].lines.forEach(function (x) {
+      var targets = x.t === "goto" ? [x.to] : x.t === "choice" ? x.outs.map(function (o) { return o.to; }) : [];
+      targets.forEach(function (t) {
+        if (!d.secs[t]) d.warns.push({ ln: x.ln, msg: "<b>" + esc(t) + "</b> is not a section" }); else reached[t] = true;
+      });
+      if (x.t === "choice") {
+        var shown = x.label.replace(/\$\{(\w+)\}/g, function (_, n) { return d.lets[n] || n; });
+        if (shown.length > 109) d.warns.push({ ln: x.ln, msg: "button is " + shown.length + " characters (109 is the most, 100 the aim): <b>" + esc(shown.slice(0, 40)) + "…</b>" });
+        else if (shown.length > 100) d.warns.push({ ln: x.ln, msg: "button is " + shown.length + " characters (aim for 100): <b>" + esc(shown.slice(0, 40)) + "…</b>" });
+      }
+      if ((x.text || x.label || "").indexOf("—") >= 0) d.warns.push({ ln: x.ln, msg: "em dash" });
+    });
+  });
+  d.reached = reached;
+  d.order.forEach(function (k) { if (!reached[k]) d.warns.push({ ln: d.secs[k].ln, msg: "nothing leads to <b>" + esc(d.secs[k].name) + "</b>" }); });
+  d.warns.sort(function (a, b) { return a.ln - b.ln; });
+}
+
+// ---------------------------------------------------------------- playing
+function inline(s, vars) {
+  s = esc(s);
+  s = s.replace(/@\{(\w+)\s+([^|}]*)\|([^}]*)\}/g, function (_, f, a, b) { return test(f, vars) ? a : b; });
+  s = s.replace(/\$\{(\w+)\}/g, function (_, n) {
+    if (vars[n] !== undefined && typeof vars[n] === "string") return esc(vars[n]);
+    return D.lets[n] !== undefined ? esc(D.lets[n]) : '<span class="ph">‹' + n + "›</span>";
+  });
+  s = s.replace(/\*\*(.+?)\*\*|\[b\](.+?)\[\/b\]/g, function (_, a, b) { return "<b>" + (a || b) + "</b>"; });
+  s = s.replace(/\*(.+?)\*|\[i\](.+?)\[\/i\]/g, function (_, a, b) { return "<i>" + (a || b) + "</i>"; });
+  return s;
+}
+
+// Run from a section and line until the page ends. Returns what to draw; vars are changed in place.
+function run(page) {
+  var vars = page.vars, sec = page.sec, at = page.at, paras = [], buf = [], steps = 0, out = { choices: [] };
+  function flush() { if (buf.length) { paras.push(buf.join(" ")); buf = []; } }
+  while (true) {
+    var S = D.secs[sec];
+    if (!S) { flush(); out.missing = sec; break; }
+    if (at >= S.lines.length) { flush(); out.end = true; break; }
+    var x = S.lines[at++];
+    if (++steps > 2000) { flush(); out.loop = true; break; }
+    if (x.t === "blank") flush();
+    else if (x.t === "text") { if (test(x.cond, vars)) buf.push(inline(x.text, vars)); }
+    else if (x.t === "set") vars[x.name] = x.val;
+    else if (x.t === "goto") { sec = x.to; at = 0; }
+    else if (x.t === "break") { flush(); out.brk = { label: x.label, sec: sec, at: at }; break; }
+    else if (x.t === "choice") {
+      flush();
+      for (var j = at - 1; j < S.lines.length; j++) {
+        var c = S.lines[j];
+        if (c.t === "blank") continue;
+        if (c.t !== "choice") break;
+        var id = sec + ":" + j;
+        if (test(c.cond, vars) && !(c.once && page.used[id])) out.choices.push({ c: c, id: id });
+      }
+      if (!out.choices.length) out.end = true;
+      break;
+    }
+  }
+  out.paras = paras;
+  return out;
+}
+
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function startVars() { var v = {}; Object.keys(D.names).forEach(function (n) { v[n] = D.words[n] ? "" : false; }); return v; }
+function go(sec, at, vars, used) { hist.push({ sec: sec, at: at || 0, vars: clone(vars), used: clone(used || {}) }); draw(); }
+
+function draw() {
+  var page = hist[hist.length - 1], P = document.getElementById("page");
+  picked = -1;
+  if (!page) { shownVars = null; P.innerHTML = '<p class="endnote">This draft has no ```play block.</p>'; side(); return; }
+  var live = { sec: page.sec, at: page.at, vars: clone(page.vars), used: page.used };
+  var r = run(live); shownVars = live.vars; var h = r.paras.map(function (p) { return "<p>" + p + "</p>"; }).join("");
+  if (r.choices.length) {
+    h += '<form class="choice">' + r.choices.map(function (ch, i) {
+      return '<label data-i="' + i + '"><input type="radio" name="c" value="' + i + '"><span>' + inline(ch.c.label, live.vars) + "</span></label>";
+    }).join("") + '</form><button class="next" id="nextBtn" disabled>Next</button><div id="outcome"></div>';
+  } else if (r.brk) h += '<button class="next" id="brkBtn">' + inline(r.brk.label, live.vars) + "</button>";
+  else if (r.missing) h += '<p class="endnote">No section called "' + esc(r.missing) + '".</p>';
+  else if (r.loop) h += '<p class="endnote">The jumps go round in a circle; stopped.</p>';
+  else h += '<p class="endnote">End of the draft here.</p>';
+  P.innerHTML = h;
+  document.getElementById("stage").scrollTop = 0;
+  var brk = document.getElementById("brkBtn");
+  if (brk) brk.onclick = function () { go(r.brk.sec, r.brk.at, live.vars, page.used); };
+  P.querySelectorAll(".choice label").forEach(function (L) {
+    L.onclick = function () {
+      picked = +L.dataset.i;
+      P.querySelectorAll(".choice label").forEach(function (o) { o.classList.toggle("sel", o === L); });
+      document.getElementById("nextBtn").disabled = false;
+    };
+  });
+  var nb = document.getElementById("nextBtn");
+  if (nb) nb.onclick = function () {
+    if (picked < 0) return;
+    var ch = r.choices[picked], used = clone(page.used);
+    if (ch.c.once) used[ch.id] = true;
+    if (ch.c.outs.length < 2) return ch.c.outs.length ? go(ch.c.outs[0].to, 0, live.vars, used) : null;
+    var O = document.getElementById("outcome");
+    O.innerHTML = '<div class="dev">Which way did it go?<br>' + ch.c.outs.map(function (o, i) { return '<button data-o="' + i + '">' + esc(o.name) + "</button>"; }).join("") + "</div>";
+    O.querySelectorAll("button").forEach(function (b) { b.onclick = function () { go(ch.c.outs[+b.dataset.o].to, 0, live.vars, used); }; });
+    nb.disabled = true;
+  };
+  side();
+}
+
+// ---------------------------------------------------------------- side panel
+function side() {
+  var page = hist[hist.length - 1], V = document.getElementById("vars");
+  var names = Object.keys(D ? D.names : {}).sort();
+  V.innerHTML = names.length ? names.map(function (n) {
+    var v = shownVars ? shownVars[n] : "";
+    return D.words[n]
+      ? '<div class="var"><code>' + n + '</code><input type="text" data-n="' + n + '" value="' + esc(v === false ? "" : v) + '"></div>'
+      : '<label class="var"><input type="checkbox" data-n="' + n + '"' + (v && v !== "false" ? " checked" : "") + "><code>" + n + "</code></label>";
+  }).join("") : '<div class="muted">None used.</div>';
+  V.querySelectorAll("input").forEach(function (inp) {
+    inp.onchange = function () { if (!page) return; page.vars[inp.dataset.n] = inp.type === "checkbox" ? inp.checked : inp.value; draw(); };
+  });
+  var S = document.getElementById("secs");
+  S.innerHTML = D ? D.order.map(function (k) {
+    return '<button class="sec' + (page && page.sec === k ? " cur" : "") + (D.reached[k] ? "" : " unreached") + '" data-k="' + esc(k) + '" title="Play from here with the flags as they stand">' + esc(D.secs[k].name) + "</button>";
+  }).join("") : "";
+  S.querySelectorAll("button").forEach(function (b) { b.onclick = function () { go(b.dataset.k, 0, page ? page.vars : startVars(), page ? page.used : {}); }; });
+  var W = document.getElementById("warns");
+  W.innerHTML = D && D.warns.length ? D.warns.map(function (w) { return '<div class="warn">line ' + w.ln + ": " + w.msg + "</div>"; }).join("") : '<div class="muted">None.</div>';
+  document.getElementById("back").disabled = hist.length < 2;
+}
+
+// ---------------------------------------------------------------- files
+// The address can name a section to start at: /draft#file=<path>&sec=<section> (the story boards open it that way).
+function load(file, keep, startSec) {
+  curFile = file; location.hash = "file=" + encodeURIComponent(file);
+  return api("/api/draft?file=" + encodeURIComponent(file)).then(function (d) {
+    if (d.error) { document.getElementById("page").innerHTML = '<p class="endnote">' + esc(d.error) + "</p>"; return; }
+    D = parse(d.text);
+    if (keep && hist.length && D.secs[hist[hist.length - 1].sec]) {
+      // Reload: new flags start cleared, the page redraws from its start.
+      var sv = startVars(); hist.forEach(function (h) { Object.keys(sv).forEach(function (n) { if (!(n in h.vars)) h.vars[n] = sv[n]; }); });
+      draw();
+    } else { hist = []; var s0 = D.secs[key(startSec)] ? key(startSec) : D.order[0]; if (s0) go(s0, 0, startVars(), {}); else draw(); }
+  });
+}
+document.getElementById("file").onchange = function () { load(this.value); };
+document.getElementById("back").onclick = function () { if (hist.length > 1) { hist.pop(); draw(); } };
+document.getElementById("restart").onclick = function () { if (D && D.order.length) { hist = []; go(D.order[0], 0, startVars(), {}); } };
+document.getElementById("reload").onclick = function () { if (curFile) load(curFile, true); };
+document.getElementById("theme").onclick = function () { document.body.dataset.theme = document.body.dataset.theme === "a" ? "b" : "a"; };
+window.addEventListener("focus", function () { if (curFile) load(curFile, true); });
+
+api("/api/drafts").then(function (list) {
+  var sel = document.getElementById("file");
+  if (!list.length) { sel.innerHTML = "<option>No .md under Resources &amp; Quest has a ```play block</option>"; draw(); return; }
+  sel.innerHTML = list.map(function (f) { return '<option value="' + esc(f) + '">' + esc(f) + "</option>"; }).join("");
+  var want = decodeURIComponent((location.hash.match(/file=([^&]+)/) || [])[1] || "");
+  var f = list.indexOf(want) >= 0 ? want : list[0];
+  sel.value = f; load(f, false, decodeURIComponent((location.hash.match(/sec=([^&]+)/) || [])[1] || ""));
+});
+</script>
+</body>
+</html>

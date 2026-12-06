@@ -1838,6 +1838,12 @@ The giant spider lies on its back among the boulders, its legs curled in over it
 *comment PIECE 2 (2026-12-06, the draft's sections 2 to 6): the man in the web. Each question is asked once and drops off. Each attack cantrip the player can
 *comment cast (its known_ flag, false while untrained armor blocks spells) adds its own way to kill him.
 *label ab_r4_menu
+*temp ab_hv_hint ""
+*if ((ab_spider = "dead") and (not(ab_spider_harvested)))
+  *set dg_hv_creature "giant_spider"
+  *gosub_scene dungeon dg_harvest_info
+  *if (show_stat_hints)
+    *set ab_hv_hint ((" [Survival DC " & dg_hv_dc) & "]")
 *choice
   *if ((ab_sev = "hanging") and (not(ab_sev_who))) # "Who are you, and what are you doing in a spider's larder?"
     *goto ab_sev_who_talk
@@ -1874,6 +1880,15 @@ The giant spider lies on its back among the boulders, its legs curled in over it
   *if ((ab_sev = "hanging") and (known_poison_spray)) # Kill him with Poison Spray.
     *set ab_sev_kill_by "poison_spray"
     *goto ab_sev_kill
+  *if ((ab_sev = "dead_here") and (not(ab_sev_looted))) # Search his body.
+    *goto ab_sev_loot
+  *if ((ab_sev = "dead_caught") and (not(ab_sev_looted))) # Go back into the passage and search his body.
+    *goto ab_sev_loot
+  *if ((ab_spider = "dead") and (not(ab_spider_harvested))) # Harvest the spider's venom. [~15 min]${ab_hv_hint}
+    *set ab_spider_harvested true
+    *set dg_hv_creature "giant_spider"
+    *gosub_scene dungeon dg_harvest
+    *goto ab_r4_menu
   # Go north, back the way you came.
     *set dg_dest "asb_j9"
     *goto ab_move
@@ -1883,6 +1898,28 @@ The giant spider lies on its back among the boulders, its legs curled in over it
       *goto ab_move
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
+
+*comment PIECE 4 (2026-12-06): his body, wherever he died in the hall or the passage, gives up the signet ring (proof of his death for the Morvath thread)
+*comment and the amulet stolen from Marlow's storeroom, both quest items (keep tags in tools/gear_catalog.json). If he got away, both are on his body in the Gilded Reliquary.
+*label ab_sev_loot
+*if (not(ab_sev_looted))
+  *set ab_sev_looted true
+  *set has_morvath_signet true
+  *set has_factors_amulet true
+*if (ab_sev = "dead_caught")
+  You go back down the passage to where he lies against the wall.
+*else
+  He lies at the foot of the doorway in the cut silk.
+
+The gold ring comes hard off the swollen finger, scraping over the knuckle, and you have to twist it most of the way. A fish is cut deep into its black stone.
+
+At his throat, the cord you @{ab_sev_amulet saw|find} under his collar holds a disc of dark metal the width of your palm, its face cut with tight rings of small marks. It is cold in your hand, colder than the stone floor. You cut the cord and take it.
+
+[b][💍 Taken: Gold Signet Ring][/b]
+*line_break
+[b][🧿 Taken: Dark Amulet][/b]
+
+*goto ab_r4_menu
 
 *label ab_spider_drop
 *gosub_scene dice_engine roll_skill_check 13 "perception" "" "" "" "" ""
@@ -1902,8 +1939,8 @@ The giant spider lies on its back among the boulders, its legs curled in over it
 *goto ab_spider_fight
 
 *label ab_spider_fight
-*comment The Webbed Hall has no picture of its own yet (piece 5), so the fight borrows the webbed passage's.
-*set scenery_combat_place "ashstone_barrow_webbed_passage"
+*comment The fight keeps the Webbed Hall's own picture (piece 5, 2026-12-06).
+*set scenery_combat_place "ashstone_barrow_webbed_hall"
 *set combat_terrain_layout "fixed"
 *comment The battlefield: the room's own webs (combat_lair_web_dc), one under the spider where it lands and one across the way you came in.
 *set combat_lair_web_dc 13
