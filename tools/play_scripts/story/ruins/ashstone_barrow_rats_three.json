@@ -1,0 +1,106 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_encounter",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "note": "A pack of three giant rats (ab_rats_n 3, pinned by ab_rats_page on this page so the roll is skipped): the prose says three, and the rear rat joins the fight.",
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 4,
+    "ab_seen": true,
+    "ab_brigands": "dead",
+    "ab_inner": "dead",
+    "ab_loot_taken": true,
+    "ab_inner_loot_taken": true,
+    "current_district": "ashstone_barrow",
+    "dg_in_run": true,
+    "dg_table": "ashstone_barrow",
+    "dg_pos": "asb_j1",
+    "dg_from": "asb_r1",
+    "dg_lit_here": true,
+    "page_id": 900,
+    "ab_rats_page": 900,
+    "ab_rats_n": 3,
+    "ab_rats_met": 1
+  },
+  "steps": [
+    {
+      "pick": "Creep up on them",
+      "rand": "high"
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "Push forward",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true,
+      "rand": "high"
+    }
+  ],
+  "watch": [
+    "combat_outcome",
+    "ab_rats_met",
+    "ab_rats_n",
+    "dg_pos"
+  ],
+  "expect": {
+    "vars": {
+      "combat_outcome": "victory",
+      "ab_rats_met": 1
+    },
+    "text": [
+      "Three rats the size of terriers",
+      "The biggest has a torn ear, and the third hangs back",
+      "Giant Rat (Rear)",
+      "The last rat goes still",
+      "HALLWAY 1"
+    ]
+  }
+}

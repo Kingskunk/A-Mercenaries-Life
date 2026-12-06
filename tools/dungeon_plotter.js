@@ -45,11 +45,16 @@ function listBoards() {
     catch (e) { return { name, title: name + " (unreadable: " + e.message + ")", cards: 0, error: true }; }
   });
 }
-function readBoard(name) { return JSON.parse(fs.readFileSync(boardFile(name), "utf8")); }
-function saveBoard(name, b) {
+// A board's version is its file's modified time. A save names the version it was edited from; if the file has changed since (another tab, or an edit
+// made outside the page), the save is refused so it cannot overwrite that change, and the page reloads the file.
+function boardVersion(name) { try { return String(fs.statSync(boardFile(name)).mtimeMs); } catch (e) { return ""; } }
+function readBoard(name) { const b = JSON.parse(fs.readFileSync(boardFile(name), "utf8")); b.version = boardVersion(name); return b; }
+function saveBoard(name, b, base) {
+  if (base !== undefined && base !== boardVersion(name)) { const e = new Error("the board file changed since this page loaded it"); e.conflict = true; throw e; }
   const out = { title: String(b.title || name), cards: b.cards || [], threads: b.threads || [], frames: b.frames || [] };
   fs.mkdirSync(BOARDS_DIR, { recursive: true });
   fs.writeFileSync(boardFile(name), JSON.stringify(out, null, 2) + "\n");
+  return boardVersion(name);
 }
 function allBoards() { return listBoards().filter(b => !b.error).map(b => ({ name: b.name, board: readBoard(b.name) })); }
 // Every scene file (path under scenes/, forward slashes) with its labels, for the card link pickers.
@@ -241,9 +246,9 @@ const server = http.createServer((req, res) => {
   if (req.method === "POST" && (p === "/api/board" || p === "/api/open")) {
     readBody(req).then(d => {
       if (p === "/api/open") return sendJson(res, 200, Object.assign({ ok: true }, openInEditor(String(d.file || ""), String(d.label || ""))));
-      saveBoard(String(d.name || ""), d.board || {});
-      sendJson(res, 200, { ok: true, file: "Resources & Quest/boards/" + d.name + ".json" });
-    }).catch(e => sendJson(res, 400, { ok: false, error: e.message }));
+      const version = saveBoard(String(d.name || ""), d.board || {}, d.base);
+      sendJson(res, 200, { ok: true, version, file: "Resources & Quest/boards/" + d.name + ".json" });
+    }).catch(e => sendJson(res, e.conflict ? 409 : 400, { ok: false, conflict: !!e.conflict, error: e.message }));
     return;
   }
   if (req.method === "GET" && p === "/api/maps") {

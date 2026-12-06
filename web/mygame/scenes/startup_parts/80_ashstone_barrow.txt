@@ -134,3 +134,10 @@
 *create dg_seen_asb_r10 false
 *create dg_mark_asb_r10 false
 *create dg_done_asb_r10 false
+*comment THE RATS' LIMIT (2026-12-06): ab_rats_met counts the rat encounters since the barrow last refilled (three at most; ab_respawn clears it). ab_rats_n is the size of the
+*comment current pack (2 or 3), rolled once per encounter page; ab_rats_page is that page, so a replay neither rolls again nor counts the meeting twice.
+*create ab_rats_met 0
+*create ab_rats_n 2
+*create ab_rats_page 0
+*comment The barrow refills every ab_respawn_days days (the designer, 2026-12-06), slower than the other dungeons' dg_respawn_days; dungeon.txt dg_run_begin reads it.
+*create ab_respawn_days 7

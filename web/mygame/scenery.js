@@ -265,9 +265,16 @@
     dredge_lamp_stair: "dredge_lamp_stair",
     dredge_upper_gangways: "dredge_upper_gangways"
   };
+  // The Ashstone Barrow's rooms with a picture of their own (2026-12-06). A room not listed falls through to the barrow's stair and doorway pair (SCENE_PLACES).
+  var ASHSTONE_ROOMS = {
+    asb_r1: "ashstone_barrow_coffin_hall",
+    asb_j1: "ashstone_barrow_hallway",
+    asb_j5: "ashstone_barrow_hallway"
+  };
   var RULES = [
     function (s) { return s.sceneName === "combat" && s.scenery_combat_place ? s.scenery_combat_place : undefined; }, // a temporary combat scene keeps the location it was entered from
     function (s) { return s.sceneName === "longshade/longshade_dryad" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Flùràlainn's secluded bower subplace when staying the night
+    function (s) { var k = s.dg_in_run && s.dg_table === "ashstone_barrow" ? ASHSTONE_ROOMS[s.dg_pos] : undefined; return k && (window.SCENERY_ART || {})[k] ? k : undefined; }, // the Ashstone Barrow's own rooms (Coffin Hall, Hallways 1 and 5)
     function (s) { return s.dg_in_run && s.dg_table === "longshade_forest" && s.dg_pos === "lsf_r12" && (window.SCENERY_ART || {}).longshade_trampled_clearing ? "longshade_trampled_clearing" : undefined; }, // Room 12, the Trampled Clearing where Aldis lies (the forest pair until Longshade_Trampled_Clearing_Day/_Night are in /Wallpaper)
     function (s) { return s.dg_in_run && s.dg_table === "longshade_forest" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Longshade's landmark rooms and the Burning Grove's state variants; ordinary trails fall through to the forest pair
     function (s) { return s.sceneName === "Langston/wolves_of_langston_chapter_1" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Chapter 1 moves between the forest road, Langston streets, the Pickled Hen funeral and the mayor's office

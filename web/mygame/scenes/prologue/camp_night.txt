@@ -6,24 +6,24 @@
 [b][⏳ Night Camp: ${camp_actions_left} Activities Remaining | Hour: ${clock_time} (${time_period}) | Hit Points: ${hp_current}/${hp_max}][/b]
 
 *if (camp_actions_left = 4)
-  The autumn drizzle falls steady through the bivouac, churning the thoroughfare between rows of sodden canvas into greasy black mud. Cook-fires send pale plumes of peat smoke drifting through the mist. 
-  
-  In the center of camp, Captain Joshua Vane's black pavilion rises above the miserable sea of tents, its entrance flanked by two towering veterans in blackened chainmail with upright poleaxes. Through the tent flap, you catch the warm glow of an iron brazier where wealthy merchant envoys in fur mantles are counting stacks of silver marks over campaign maps.
-  
-  All around you, the camp thrums with nervous energy—dice shouting from the cook-tents, the scrape of whetstones against dull iron, the quiet murmurs of pickets staring into the black marsh, and the smell of boiled vinegar from the surgeon's cart. You have time for four preparations before the final watch changes and lights are called.
+  The autumn drizzle falls steady through the bivouac, churning the lane between rows of sodden canvas into greasy mud. Cook-fires send pale plumes of peat smoke drifting through the mist.
+
+  At the center of the lines, Captain Joshua Vane's black pavilion rises above the sea of tents, its entrance flanked by two veterans in blackened chainmail with upright poleaxes. Through the tent flap, you catch the warm glow of an iron brazier where merchant envoys in fur mantles count stacks of silver marks over maps.
+
+  All around you, the ground thrums with nervous noise: dice shouting from the cook-tents, whetstones scraping against steel, pickets murmuring at the marsh rope, and the sharp reek of boiled vinegar from the surgeon's cart. You have time for four preparations before lights are called.
 
 *if (camp_actions_left = 3)
-  The drizzle taps steadily against the tent-canvas as the camp settles into the evening. The first watch moves along the thoroughfares, their torchlight reflecting off the black mud. You have three activity slots remaining.
+  The drizzle taps steadily against the tent canvas as evening settles in. Sentries move along the lanes, torchlight glinting off the wet mud. You have three activity slots remaining.
 
 *if (camp_actions_left = 2)
-  The freezing drizzle slackens into a low, clinging fog that turns the torches into dull orange smudges in the gloom. The camp settles into a colder, quieter rhythm. Pickets on the perimeter blow into their numb fists, while the rhythmic scrape of whetstones and the clatter of dice echo across the wet canvas.
-  
-  The second watch has begun; you have two opportunities left to prepare yourself before turning in.
+  The freezing drizzle slackens into a low fog that turns the torches into dull orange smudges. Pickets at the edge blow into their numb fists while whetstones scrape and bone dice clatter behind the canvas.
+
+  The second shift has begun; you have two opportunities left to prepare before turning in.
 
 *if (camp_actions_left = 1)
-  The camp grows still as damp woodsmoke hangs low over the tents. Most of the cook-fires have died down to gray ash and red coals hissed at by the mist. Sentries at the boundary ropes are changing watch with low, hushed passwords.
-  
-  The third watch has sounded; you have time for one final task before the company sleeps.
+  Damp woodsmoke hangs low over the quiet rows of tents. Most cook-fires have burned down to grey ash and red coals hissing in the mist. Sentries at the boundary ropes trade hushed passwords as they swap posts.
+
+  The third shift has sounded; you have time for one final task before turning in.
 
 *choice
   *if (not(visited_lyra))
@@ -107,7 +107,7 @@ She gestures to an empty crate opposite her brazier. You sit down, the small hea
 
 Lyra lets out a quiet, guarded scoff, staring down into the coals. 
 
-"Downriver," she answers curtly. "Same as half the bastards in this camp—ran out of coin, ran out of luck, and took the iron shilling before the winter finished me. Nobody signs with the Carrion because life was treating them kindly, ${name}."
+"Downriver," she answers curtly. "Same as half the bastards here: ran out of coin, ran out of luck, and took the shilling before winter finished me. Nobody signs with the Carrion because life was treating them kindly, ${name}."
 
 She pulls her rough cloak higher against the freezing drizzle, her eyes hard and guarded. "Out here, the less anyone knows about who you were yesterday, the fewer knives find your ribs. All that matters is whether you can shoot straight tomorrow."
 
@@ -129,34 +129,34 @@ She pulls a battered pewter flask from beneath her cloak and extends it toward y
 
 *choice
   *if (character_class = "bard")
-    # [Bard: Performer's Ease] Charm her with the easy, practiced warmth of a born performer.
+    # [Bard: Performer's Ease] Charm her with easy warmth.
       *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
         *set lyra_bond +6
         *set stat_bump_locked true
         *set locked_stat_bump_page_id page_id
       *set prep_lyra_pact true
-      You take the flask and toast her with the same easy warmth you'd use to charm a room full of strangers—except this isn't a performance, and some part of you means every word. The liquor burns, but your smile never wavers.
+      You take the flask and lift it toward her with an easy grin. "To dry boots, straight shots, and spending the Scales' silver in a warm tavern by next week." The liquor burns all the way down, and you hold her gaze through it.
 
-      Lyra watches you for a long moment, then laughs despite herself, some of the tension bleeding out of her shoulders. "You'd charm the teeth out of a corpse, wouldn't you," she mutters, taking a pull from the flask herself. "Fine. Watch my back tomorrow and I'll watch yours."
-      *page_break Step away from the supply cart...
+      Lyra studies you for a beat, then laughs despite herself, the tension easing out of her shoulders. "You'd charm the teeth out of a corpse, wouldn't you," she mutters, taking a pull herself. "Fine. Watch my back tomorrow and I'll watch yours."
+      *page_break Step away from the supply cart…
       *goto lyra_done
 
   *if ((origin = "ruined") or (character_class = "warlock"))
-    # [Hardened by Loss] Speak with cold realism: you've lived it.
+    # [Hardened by Loss] Speak plainly: you've lived worse.
       *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
         *set lyra_bond +5
         *set stat_bump_locked true
         *set locked_stat_bump_page_id page_id
       *set prep_lyra_pact true
       *if (origin = "ruined")
-        "We're butchers now, Lyra," you say flatly, no performance in it at all. You don't need to read her fear in the firelight—you've carried the exact same look on your own face, once, in the ashes of Ashbrook.
+        "We're butchers now, Lyra," you tell her flatly. You recognize that tight look around her mouth; you wore it yourself in the ashes of Ashbrook.
       *else
-        "We're butchers now, Lyra," you say, the words carrying the flat, practiced weight of a man who's already bargained away pieces of himself for less. You don't need insight to read her fear. You recognize it.
+        "We're butchers now, Lyra," you tell her, your voice carrying the flat weight of a man who's already bargained away pieces of himself for less. You know that tight look around her mouth well enough.
 
-      She takes the flask back and studies you a beat longer than the words deserve, something like recognition passing behind her eyes. "Cold bastard," she mutters, though there's clear respect in it. "I'll watch your back if you watch mine. Deal?"
+      She takes the flask back and studies you a beat longer than the words deserve. "Hard bastard," she mutters, her eyes steady on yours. "I'll watch your back if you watch mine. Deal?"
 
-      You clasp forearms—calloused skin against calloused skin—sealing a pact between survivors.
-      *page_break Step away from the supply cart...
+      "Deal," you say, clasping her forearm hard over the coals.
+      *page_break Step away from the supply cart…
       *goto lyra_done
 
   # Take the flask with a reassuring smile.${hint_lyra_reassure}
@@ -170,16 +170,16 @@ She pulls a battered pewter flask from beneath her cloak and extends it toward y
       *set locked_stat_bump_page_id page_id
     *set prep_lyra_pact true
     *if (check_success)
-      The liquor hits your chest like molten lead, searing away the chill. You wipe your mouth and hand the flask back with a calm, steady grin.
+      The liquor burns straight down your throat, driving off the chill. You wipe your mouth and return the flask with a steady grin.
 
-      "Deserters or veterans, they bleed the same," you say softly. "We stick together, we watch each other's flanks, and we make it back to collect our pay."
+      "Deserters or veterans, they bleed the same," you say softly. "We stick together, we watch each other's flanks, and we make it home to collect our pay."
 
-      Lyra laughs quietly, taking a drink herself. Her shoulders relax, the defensive edge in her jaw softening. For a while, you sit close by the embers, sharing the heat in comfortable silence as the freezing rain taps against the canvas.
+      Lyra lets out a quiet laugh and takes a drink herself, the tension leaving her jaw. For a while you sit by the embers, sharing the warmth while rain taps against the canvas.
     *else
-      You take a swig, but cough hard on the harsh liquor. You try to force a reassuring smile, but the tension in your jaw betrays your unease.
+      You take a swig and cough hard on the harsh liquor, your jaw clenched as you try to force an easy smile.
 
-      Lyra takes the flask back with a quiet, rueful smirk. "Hits hard, doesn't it? Better get used to the burn, ${name}. Tomorrow won't be any smoother, but I've got your back."
-    *page_break Step away from the supply cart...
+      Lyra reclaims the flask with a dry smirk. "Hits hard, doesn't it? Get used to the burn, ${name}. Tomorrow won't be any smoother, though I've still got your back."
+    *page_break Step away from the supply cart…
     *goto lyra_done
 
   # Take the flask: "We're butchers now."${hint_lyra_pragmatic}
@@ -193,16 +193,16 @@ She pulls a battered pewter flask from beneath her cloak and extends it toward y
       *set locked_stat_bump_page_id page_id
     *set prep_lyra_pact true
     *if (check_success)
-      She takes the flask back and nods grimly, your sharp, unflinching read of the situation cutting right through her doubts.
+      You take a swallow and hand the flask back. "We're butchers now, Lyra. The Scales paid for a clear road, and whoever's behind that gate knows it."
 
-      "Cold bastard," she mutters, though there's clear respect in her eyes. "I'll watch your back if you watch mine. Deal?"
+      She nods grimly, her shoulders squaring. "Hard bastard," she mutters, though respect shows in her eyes. "I'll watch your back if you watch mine. Deal?"
 
-      You clasp forearms—calloused skin against calloused skin—sealing a pact between survivors.
+      You clasp forearms across the brazier, grip tight and brief.
     *else
-      You try to sound like a callous veteran, but the words come across more bitter than commanding. Lyra pulls the flask back, looking at you with a guarded, skeptical squint.
+      "We're butchers now," you say, aiming for a veteran's bluntness, though it comes out sharper and more bitter than you meant. Lyra pulls the flask back with a guarded squint.
 
-      "Easy to talk cold around a brazier," she mutters, pulling her cloak tighter. "Skirmishing in the eastern brush isn't the same as charging a fortified stone choke-point. Let's see if your nerve holds on the dike."
-    *page_break Step away from the supply cart...
+      "Easy to talk hard around a brazier," she mutters, pulling her cloak tighter. "Skirmishing in the eastern brush isn't the same as charging a stone choke-point. Let's see if your nerve holds on the dike."
+    *page_break Step away from the supply cart…
     *goto lyra_done
 
   # Decline the liquor and steady her hands.${hint_lyra_gentle}
@@ -216,16 +216,16 @@ She pulls a battered pewter flask from beneath her cloak and extends it toward y
       *set locked_stat_bump_page_id page_id
     *set prep_lyra_pact true
     *if (check_success)
-      You reach across the brazier, closing your fingers over her cold, trembling knuckles. Lyra freezes, her breath catching in her throat.
+      You shake your head at the flask and reach across the brazier, closing your fingers over her shaking knuckles. Lyra freezes, her breath catching.
 
-      In the glow of the charcoal, the mask of the hardened mercenary slips to reveal the anxiety beneath. She clasps your hand firmly, lacing her fingers through yours.
+      After a heartbeat she turns her palm into yours, gripping back hard.
 
-      "Don't get yourself killed on the last road home, ${name}," she whispers, her gaze lingering on your eyes before she looks down into the embers. "I don't fancy digging your ditch."
+      "Don't get yourself killed on the last road home, ${name}," she whispers, holding your gaze before looking down into the coals. "I don't fancy digging your ditch."
     *else
-      You reach for her hand, but as your fingers brush hers, she flinches sharply and pulls back, tucking the flask beneath her cloak.
+      You shake your head at the flask and reach for her hand, but as your fingers brush hers she flinches back and tucks the pewter under her cloak.
 
-      "I don't need coddling," she snaps softly, though her voice lacks real heat. She stares into the fire with her jaw clenched, putting her guard back up.
-    *page_break Step away from the supply cart...
+      "I don't need coddling," she snaps, though her voice lacks real heat. She stares into the fire with her jaw clenched.
+    *page_break Step away from the supply cart…
     *goto lyra_done
 
 *label lyra_done
@@ -247,11 +247,11 @@ You march over to where Sergeant Varren stands under the fluttering Carrion bann
 *if (show_stat_hints)
   *if (guidance_active)
     *set hint_varren_tactics " [INT Check (DC 11) +1d4, Varren Regard, Intel, Advantage Prep]"
-    *set hint_varren_drill " [CON Check (DC 11) +1d4, Varren Regard, Advantage Prep]"
+    *set hint_varren_drill " [STR Check (DC 11) +1d4, Varren Regard, Advantage Prep]"
     *set hint_varren_truth " [CHA Check (DC 11) +1d4, Varren Regard, Advantage Prep]"
   *else
     *set hint_varren_tactics " [INT Check (DC 11), Varren Regard, Intel, Advantage Prep]"
-    *set hint_varren_drill " [CON Check (DC 11), Varren Regard, Advantage Prep]"
+    *set hint_varren_drill " [STR Check (DC 11), Varren Regard, Advantage Prep]"
     *set hint_varren_truth " [CHA Check (DC 11), Varren Regard, Advantage Prep]"
 
 *choice
@@ -260,31 +260,31 @@ You march over to where Sergeant Varren stands under the fluttering Carrion bann
       *set varren_impressed_camp_talk true
       *set codex_gilded_scales true
       *set prep_varren_drill true
-      You study the muddy sketch-map pinned to the supply cart with a scholar's habit of mind, tracing the narrow causeway and the waist-deep bog flanking it without needing to ask.
+      You study the muddy sketch-map pinned to the supply cart, tracing the narrow causeway and the waist-deep bog flanking it.
 
-      "The chokepoint's obvious," you say. "Bog on both flanks, one dry line through. Whoever holds the causeway holds the fight." Varren's one good eye narrows, weighing you with something closer to respect than surprise. "Not as dull-witted as you look," he grunts. "Keep your files tight and don't get flanked in the reeds."
-      *page_break Leave the Sergeant to his watch...
+      "The chokepoint's obvious," you say. "Bog on both flanks, one dry line through. Whoever holds the causeway holds the fight." Varren's good eye narrows, weighing you for a beat. "Not as dull-witted as you look," he grunts. "Keep your files tight and stay out of the reeds."
+      *page_break Leave the Sergeant to his post…
       *goto varren_done
 
   *if (((origin = "ruined") or (character_class = "fighter")) or (character_class = "barbarian"))
     # [Already Forged] Run the drill without hesitation.
       *set varren_impressed_camp_talk true
       *set prep_varren_drill true
-      You snap your heels together and run through the stances clean and unhurried, muscle memory doing the work the freezing rain can't touch. This isn't a performance for a sergeant's benefit—it's just how you stand now, after everything that put a weapon in your hand in the first place.
+      You plant your heels in the mud and run through the stances clean and unhurried, muscle memory holding steady in the rain.
 
-      Varren watches without a flicker of surprise, giving a single, satisfied grunt. "Good," he mutters. "Somebody already broke you in right. Get some grease on that iron and get to your bedroll."
-      *page_break Leave the Sergeant to his watch...
+      Varren watches with his arms folded, then gives a single, satisfied grunt. "Good," he mutters. "Somebody already broke you in right. Keep your kit dry and get to your bedroll."
+      *page_break Leave the Sergeant to his post…
       *goto varren_done
 
   *if (prep_marsh_intel)
-    # [Already Briefed] Relay exactly what the perimeter pickets already told you about the causeway.
+    # [Already Briefed] Relay what the pickets told you about the causeway.
       *set varren_impressed_camp_talk true
       *set codex_gilded_scales true
       *set prep_varren_drill true
-      You don't need to guess at the terrain—you were just out at the boundary rope getting it firsthand. You lay it out for him plainly: the narrow causeway, the waist-deep bog on both flanks, the ditches that'll drown a man in full kit.
+      "I just came from the boundary rope," you tell him. "Narrow stone causeway, waist-deep bog on both flanks, and drainage ditches that'll swallow a man in full kit."
 
-      Varren's one good eye narrows, the surprise on his face brief but real. "Already scouted it yourself," he grunts, some of the usual contempt missing from his voice. "Good. Means I don't have to say it twice. Keep your files tight and don't get flanked in the reeds."
-      *page_break Leave the Sergeant to his watch...
+      Varren's good eye widens a fraction before narrowing again. "Already scouted it yourself," he grunts, his tone leveling out. "Good. Saves me saying it twice. Keep your files tight and stay out of the reeds."
+      *page_break Leave the Sergeant to his post…
       *goto varren_done
 
   # Ask about the Black Sinks layout.${hint_varren_tactics}
@@ -294,58 +294,66 @@ You march over to where Sergeant Varren stands under the fluttering Carrion bann
     *set codex_gilded_scales true
     *set prep_varren_drill true
     *if (check_success)
-      Varren gives you a long, sharp look, surprised that a road-file soldier is asking about siege bottlenecking rather than complaining about the rain.
+      "How narrow is the approach?" you ask, squinting west toward the distant fires. "If the bog flanks both sides of the dike, we've got no room to spread out."
 
-      "Not as dull-witted as you look," Varren grunts, tracing a line in the mud with his boot heel. "The causeway is a narrow choke with waist-deep bog on both flanks. Those squatters barred the gatehouse behind us while we were clearing the eastern tracks, and the Scales' wagons can't move west until we pry it open. Keep your files tight, plant your feet, and don't get flanked in the reeds."
+      Varren gives you a sharp look and traces a line in the mud with his boot heel. "Not as dull-witted as you look," he grunts. "One strip of stone with waist-deep bog on both sides. Those squatters barred the gatehouse behind us while we were east, and the Scales' wagons can't roll west until we pry it open. Keep your files tight, plant your feet, and stay out of the reeds."
 
       *choice
-        # "That eye, Sergeant — siege work?"
-          Varren's good eye stays on the horizon a long moment before it flicks to you.
+        # Question him about his scarred eye.
+          "That eye, Sergeant," you say, nodding toward the pale scar across his brow. "Siege work?"
 
-          "Two sieges before Vane found me," he says. "First one taught me to keep my head down. Second one taught me the man beside me matters more than the wall in front of me." He spits into the mud. "That is the whole of the drill, soldier. Hold your footing and watch the man beside you."
-          *page_break Leave the Sergeant to his watch...
+          Varren's good eye stays on the horizon a beat before flicking toward you. "Two sieges before Vane found me," he says. "First one taught me to keep my head down. Second one taught me the man beside me matters more than the wall in front of me." He spits into the mud. "That's the whole drill, soldier. Hold your footing and watch the man beside you."
+          *page_break Leave the Sergeant to his post…
           *goto varren_done
-        # "How long have you served under Vane?"
-          "Long enough to bury the first files I drilled," he says, flat. "Long enough to know men who get careless on the march home die of loose feet and loud mouths before they ever die of steel." He jerks his chin at your boots. "Grease that iron and get to your bedroll. We march within the hour."
-          *page_break Leave the Sergeant to his watch...
+        # Inquire about his years under Vane.
+          "How long have you been marching under Vane?" you press.
+
+          "Enough years to bury the first files I drilled," he answers flatly. "And enough to know men who get careless on the march home die of loose feet and loud mouths before they ever die of steel." He jerks his chin toward the tents. "Check your straps and get to your bedroll. We march at dawn."
+          *page_break Leave the Sergeant to his post…
           *goto varren_done
-        # "What waits for us west of the gatehouse?"
-          "Fourteen miles of wet limestone down the Cut to Alderford," Varren grunts, "Factor Morzan's pay-clerks waiting at the weir, and river barges down the gorge to Port Valen. Clear the causeway tomorrow and the campaign's behind us. Get some rest."
-          *page_break Leave the Sergeant to his watch...
+        # Check what lies west of the gatehouse.
+          "Once we clear the dike, how far to Alderford?" you say.
+
+          "Fourteen miles of wet limestone down the Cut," Varren grunts, "Factor Morzan's pay-clerks waiting at the weir, and river barges down the gorge to Port Valen. Clear the causeway tomorrow and the campaign's behind us. Get some rest."
+          *page_break Leave the Sergeant to his post…
           *goto varren_done
     *else
-      Varren spits into the mud, giving you a dismissive grunt.
+      "What's the layout at the gatehouse?" you say.
 
-      "You think being a sellsword is tactical debate, whelp? Captain Vane took the Scales' contract to reopen the gatehouse on our way back; our job is to march eight miles at dawn and clear the causeway. Keep your boots dry and do what you're told."
-    *page_break Leave the Sergeant to his watch...
+      Varren spits into the mud with a dismissive grunt. "You think being a sellsword is a war council, whelp? Captain Vane took the Scales' coin to reopen the dike on our way back. Our job is to march eight miles at dawn and clear the stone. Keep your boots dry and do what you're told."
+    *page_break Leave the Sergeant to his post…
     *goto varren_done
 
-  # Run your weapon drills in the rain.${hint_varren_drill}
+  # Run your stance drills in the rain.${hint_varren_drill}
     *gosub_scene dice_engine roll_skill_check 11 "athletics" "" "" "" "" ""
     *if (check_success)
       *set varren_impressed_camp_talk true
     *set prep_varren_drill true
     *if (check_success)
-      You snap your heels together in the mud, executing three crisp, disciplined stances despite the freezing rain. Varren watches your footwork with a critical eye, then gives a single grunt of approval.
+      You plant your heels in the mud and run through three crisp stances in the rain. Varren watches your footwork, then gives a single grunt of approval.
 
-      "Solid footing," he mutters. "Weeks on the eastern road didn't rot your form after all. Keep your center low when the bog starts pulling at your boots. Get some grease on that iron and get to your bedroll."
+      "Solid footing," he mutters. "Weeks on the eastern road didn't rot your form after all. Keep your center low when the bog pulls at your boots. Keep your kit dry and get to your bedroll."
     *else
-      You snap into stance, but the churned clay slips beneath your boot heel, throwing off your balance. Varren snorts in disdain.
+      You snap into stance, and the slick clay slides under your heel, throwing off your balance. Varren snorts.
 
-      "Clumsy," he growls. "The mud in the Sinks will swallow you whole if your feet are that loose. Double up on your whetstone and get out of my sight."
-    *page_break Leave the Sergeant to his watch...
+      "Clumsy," he growls. "The mud in the Sinks will swallow you whole if your feet are that loose. Work on your footing and get out of my sight."
+    *page_break Leave the Sergeant to his post…
     *goto varren_done
 
-  # Drop the act and tell him the truth.${hint_varren_truth}
+  # Drop the act and tell him why you signed on.${hint_varren_truth}
     *gosub_scene dice_engine roll_skill_check 11 "persuasion" "" "" "" "" ""
     *if (check_success)
       *set varren_impressed_camp_talk true
     *set prep_varren_drill true
     *if (check_success)
-      You speak plainly and without bravado, telling him exactly why you're standing in this mud and what you left behind to get here. Varren's scarred jaw tightens, a flicker of grim understanding surfacing in his one good eye. "Most men lie to me about that," he grunts. "Lying's a worse habit than being scared. Remember that stance tomorrow. Get some rest, recruit."
+      "I didn't join for glory, Sergeant," you tell him plainly. "I had nowhere else to go, and I mean to walk out of the Sinks alive."
+
+      Varren's scarred jaw tightens, his good eye steadying on yours. "Most men lie to me about that," he grunts. "Lying's a worse habit than being scared. Remember your footing tomorrow. Get some rest, recruit."
     *else
-      You tell him the truth, and he looks at you like you've handed him a weakness instead of an answer. "Keep that kind of talk for the chaplain's tent," he mutters, turning back to the horizon. "Out here, it just gets you killed faster."
-    *page_break Leave the Sergeant to his watch...
+      "I just want to survive tomorrow and finish my term," you admit, the words coming out stiffer than you meant.
+
+      He looks at you like you've handed him a weakness. "Keep that kind of talk for the chaplain's tent," he mutters, turning back toward the horizon. "Out here, it just gets you killed faster."
+    *page_break Leave the Sergeant to his post…
     *goto varren_done
 
 *label varren_done
@@ -356,15 +364,15 @@ You march over to where Sergeant Varren stands under the fluttering Carrion bann
 
 *label visit_dice
 *set codex_port_valen true
-You shoulder past the sodden canvas flap of the cook-tent. The stench of wet wool, pipeweed smoke, and stale ale hits you like a fist.
+You shoulder past the sodden canvas flap of the cook-tent. Wet wool, pipeweed smoke, and stale ale hit you in a warm wall.
 
-Around an overturned kettle drum, four seasoned sellswords—veterans boasting of old waterfront brawls in the alleys of [b]Port Valen[/b]—are shouting over pairs of carved bone dice. A pile of copper bits and silver marks glints on the hide.
+Around an overturned kettle drum, four veterans boasting of old waterfront brawls in [b]Port Valen[/b] shout over pairs of carved bone dice. A pile of copper bits and silver marks glints on the hide.
 
-Sitting dead-center on a brine cask is a massive, grey-green-skinned half-orc veteran with blunt lower tusks jutting past a scarred lip and heavy iron rings punched through his ears. He shakes a carved horn cup in a fist thick as a spade, his flinty dark eyes narrowing with a predator's grin as you step under the canvas.
+Sitting on a brine cask at the center is a massive grey-green half-orc with blunt tusks and heavy iron rings punched through his ears. He shakes a horn cup in one huge fist, grinning as you step inside.
 
-"Lost my last ten marks in a Valen brothel before we marched north, and I'm not losing these!" the scarred half-orc rumbles, his gravelly voice cutting through the tent's din. "Road-patrol dog wants to throw with the heavy vanguard! Ante is two silver, whelp. Roll or clear out."
+"Lost my last ten marks in a Valen brothel before we marched north, and I'm not losing these!" the half-orc rumbles over the din. "Patrol-hand wants to throw with the heavy vanguard! Ante is one silver, whelp. Roll or clear out."
 
-You pull two coins from your purse and toss them into the ring.
+You pull a silver mark from your purse and toss it onto the hide.
 
 *label dice_choice_hub
 *temp hint_dice_dex ""
@@ -374,12 +382,12 @@ You pull two coins from your purse and toss them into the ring.
 *if (show_stat_hints)
   *if (guidance_active)
     *set hint_dice_dex " [DEX Check (DC 12) +1d4, +2 Silver, 5 Copper]"
-    *set hint_dice_str " [STR Check (DC 12) +1d4, Varren Regard]"
+    *set hint_dice_str " [CHA Check (DC 12) +1d4, Varren Regard]"
     *set hint_dice_cha " [CHA Check (DC 12) +1d4, +1 Silver, 5 Copper]"
     *set hint_dice_thaum " [Thaumaturgy: CHA Check (DC 10) +1d4, +2 Silver]"
   *else
     *set hint_dice_dex " [DEX Check (DC 12), +2 Silver, 5 Copper]"
-    *set hint_dice_str " [STR Check (DC 12), Varren Regard]"
+    *set hint_dice_str " [CHA Check (DC 12), Varren Regard]"
     *set hint_dice_cha " [CHA Check (DC 12), +1 Silver, 5 Copper]"
     *set hint_dice_thaum " [Thaumaturgy: CHA Check (DC 10), +2 Silver]"
 
@@ -392,36 +400,36 @@ You pull two coins from your purse and toss them into the ring.
         *gosub_scene economy currency_add
         *set currency_txn_locked true
         *set locked_currency_txn_page_id page_id
-      You notice the scarred veteran palming a weighted die on his second shake. You don't call him out—that gets knives drawn. Instead, you wait for his tilt, bait his bet, and call his roll on the bounce.
+      You spot the half-orc palming a weighted die on his second shake. Calling him out gets knives drawn, so you wait for his tilt, bait his bet, and call his roll on the bounce.
 
-      The table roars as your pair of sixes sweeps the pot! You pocket two silver marks and five copper pieces and the begrudging grins of the old dogs.
+      The table roars as your pair of sixes sweeps the pot. You pocket two silver marks and five copper bits along with begrudging grins from the veterans.
     *else
       *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
         *set currency_add_amount (0 - 10)
         *gosub_scene economy currency_add
         *set currency_txn_locked true
         *set locked_currency_txn_page_id page_id
-      You try to read the veterans' tells, but these vanguard regulars have been fleecing patrol files since before the column left Marlcross. Three rounds later, your silver mark is gone and the tent erupts into laughter at your expense.
-    *page_break Pocket what remains and step outside...
+      You try to read their tells, but these vanguard regulars have been fleecing patrol hands since Marlcross. Three rounds later, your silver mark is gone and the tent laughs at your expense.
+    *page_break Pocket what remains and step outside…
     *goto dice_done
 
-  # Slam your iron on the drum rim.${hint_dice_str}
+  # Stare him down across the drum.${hint_dice_str}
     *gosub_scene dice_engine roll_skill_check 12 "intimidation" "" "" "" "" ""
     *if (check_success)
       *set varren_impressed_dice_tent true
-      You slam your weapon down on the drum rim with a heavy clatter, staring the scarred veteran down without blinking.
+      You lean forward over the drum, going utterly still as you lock eyes with the half-orc.
 
-      "One silver," you growl. "And no cheap dog-tricks."
+      "Straight rolls," you tell him flatly. "No weighted bone and no sleight of hand."
 
-      The veterans exchange glances, grinning at your audacity. They respect blood that doesn't quiver. You play five tense hands, breaking even and walking away with your coin and their nod of approval.
+      The veterans trade glances, grinning as the half-orc sets the cup down square. You play five tense hands, breaking even and walking away with your silver and their nods.
     *else
       *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
         *set currency_add_amount (0 - 10)
         *gosub_scene economy currency_add
         *set currency_txn_locked true
         *set locked_currency_txn_page_id page_id
-      You try to play the hard-bitten killer, but your voice cracks slightly under the veteran's flat, dead-eyed stare. He laughs in your face, rakes in your coin, and nudges you aside.
-    *page_break Shrug off their laughter and step outside...
+      You try to hold his gaze, but your voice cracks slightly under his flat stare. He laughs in your face, rakes in your silver mark, and nudges you aside.
+    *page_break Shrug off their laughter and step outside…
     *goto dice_done
 
   # Play the harmless fool.${hint_dice_cha}
@@ -432,15 +440,15 @@ You pull two coins from your purse and toss them into the ring.
         *gosub_scene economy currency_add
         *set currency_txn_locked true
         *set locked_currency_txn_page_id page_id
-      You groan theatrically at every bad roll and grin through every good one, playing the easy mark so convincingly that the veterans stop watching you closely at all. By the time they notice the pot's been drifting your way for three hands running, you've already pocketed fifteen copper bits and half their goodwill besides.
+      You groan loudly at every bad roll and grin through every good one, playing the easy mark until the veterans stop watching your hands. By the time they notice the pot drifting your way, you've pocketed fifteen copper bits and half their goodwill besides.
     *else
       *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
         *set currency_add_amount (0 - 10)
         *gosub_scene economy currency_add
         *set currency_txn_locked true
         *set locked_currency_txn_page_id page_id
-      The act doesn't land—one of the older sellswords has fleeced too many "harmless fools" in his time to buy it twice, and calls you out with a grin that costs you the whole table's sympathy along with your coin.
-    *page_break Laugh it off and step back outside...
+      The act falls flat. One of the older sellswords has fleeced too many "harmless fools" to buy it twice, and calls you out with a grin that costs you your silver mark.
+    *page_break Laugh it off and step back outside…
     *goto dice_done
 
   *if (race_cantrip = "thaumaturgy")
@@ -452,17 +460,17 @@ You pull two coins from your purse and toss them into the ring.
           *gosub_scene economy currency_add
           *set currency_txn_locked true
           *set locked_currency_txn_page_id page_id
-        You drop your silver mark into the pot, and for half a heartbeat your voice resonates three times deeper than a mortal man's, low and crackling with dry heat. Your eyes catch the torchlight and flare brimstone-red.
+        You drop your silver mark into the pot, and for half a heartbeat your voice booms three times deeper than a mortal man's, crackling with dry heat as your eyes flare brimstone-red.
 
-        The tent goes dead silent. The scarred veteran pulls his hand back from his dice-cup like the hide burned him. Nobody tries any sleight of hand at your table tonight. You win three honest throws, sweep two silver marks, and step away into the cool drizzle with the whole tent staring at your horns.
+        The tent goes dead silent. The half-orc pulls his hand back from his cup like the hide burned him. Nobody tries any tricks at your table tonight. You win three honest throws, sweep two silver marks, and step out into the drizzle with the whole tent staring at your horns.
       *else
         *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
           *set currency_add_amount (0 - 10)
           *gosub_scene economy currency_add
           *set currency_txn_locked true
           *set locked_currency_txn_page_id page_id
-        You let the brimstone flicker, but the scarred veteran spits through his broken teeth and snorts. "Horns don't alter the bones, whelp. Roll or clear out." You lose your silver to bad luck, but at least nobody laughed out loud.
-      *page_break Collect your wits and step outside...
+        You let the brimstone flicker, but the half-orc spits through his broken teeth and snorts. "Horns don't alter the bones, whelp. Roll or clear out." You lose your silver to bad luck, though nobody laughs out loud.
+      *page_break Collect your wits and step outside…
       *goto dice_done
 
 *label dice_done
@@ -473,13 +481,13 @@ You pull two coins from your purse and toss them into the ring.
 
 *label visit_whetstone
 *set met_rorik true
-You make your way toward the munitions wagon at the edge of the picket lines. A smoking charcoal brazier hangs from the wagon tailgate, illuminating iron buckets of mutton grease, pumice blocks, and three communal sandstone wheels. Crated stores of iron billets, spare shafts, sulfur blocks, and linen cord are stacked beneath oiled canvas.
+You walk over to the munitions wagon at the edge of the picket lines. A smoking charcoal brazier hangs from the tailgate beside buckets of mutton grease, pumice blocks, and three communal sandstone wheels. Crates of raw billets, spare shafts, sulfur blocks, and linen cord sit under oiled canvas.
 
-A pair of company veterans are seated on overturned crates, sleeves rolled high over corded forearms as they methodically hone nicks from shortswords and spearheads. One of them—a barrel-chested Highland smith in his mid-fifties with grizzled russet hair fading to ash, a wire-stiff reddish-grey beard, moss-green eyes, and heavy burn scars crisscrossing his knuckles—spits a stream of dark tobacco juice into the brazier ash, a clay pipe clenched in his teeth beside a notched left ear.
+Two company veterans sit on overturned crates, sleeves rolled up as they dress nicks from shortswords and spearheads. One of them, a barrel-chested Highland smith in his fifties with a stiff reddish-grey beard and burn-scarred knuckles, spits tobacco juice into the ash, a clay pipe clenched in his teeth.
 
-"Give the patrol-hand a stone, Rorik," the other veteran grunts, testing a spear point against his thumbnail. "Eastern scrub-brush notches steel worse than shield-rims."
+"Give the patrol-hand a stone, Rorik," the other veteran grunts, testing a spear point against his thumb. "Eastern scrub notches steel worse than shield rims."
 
-The scarred smith, Rorik, nods toward a spare river slate and a pot of grease with his boot. "Marsh air corrodes raw steel and rots seasoned ash in three hours, lad. Hone your edge, true your balance, and grease your kit, or you'll be fighting broken iron tomorrow."
+Rorik nudges a spare river slate and a pot of grease toward you with his boot. "Marsh air corrodes steel and rots seasoned ash in three hours, lad. Oil your fittings, wax your straps, and true your gear, or the damp will ruin it by morning."
 
 *label whetstone_choice_hub
 *temp hint_whetstone_dex ""
@@ -488,11 +496,11 @@ The scarred smith, Rorik, nods toward a spare river slate and a pot of grease wi
 *if (show_stat_hints)
   *if (guidance_active)
     *set hint_whetstone_dex " [DEX Check (DC 11) +1d4, Advantage Prep on First Strike]"
-    *set hint_whetstone_con " [CON Check (DC 11) +1d4, Advantage Prep on First Strike]"
+    *set hint_whetstone_con " [DEX Check (DC 11) +1d4, Advantage Prep on First Strike]"
     *set hint_whetstone_int " [INT Check (DC 11) +1d4, Advantage Prep on First Strike]"
   *else
     *set hint_whetstone_dex " [DEX Check (DC 11), Advantage Prep on First Strike]"
-    *set hint_whetstone_con " [CON Check (DC 11), Advantage Prep on First Strike]"
+    *set hint_whetstone_con " [DEX Check (DC 11), Advantage Prep on First Strike]"
     *set hint_whetstone_int " [INT Check (DC 11), Advantage Prep on First Strike]"
 
 *choice
@@ -503,34 +511,36 @@ The scarred smith, Rorik, nods toward a spare river slate and a pot of grease wi
     *set knows_highland_striking_cadence true
     *set varren_impressed_whetstone true
     *if (weapon = "quarterstaff")
-      You drag a nail-keg opposite Rorik and settle your ${weapon} across your knees. You work fine pumice and boiled linseed oil deep into the seasoned wood, tightening the iron end-ferrules while he watches, his scarred thumb testing the grain with a quiet grunt of approval.
+      You drag a nail-keg opposite Rorik and settle your ${weapon} across your knees. You work fine pumice and boiled linseed oil deep into the seasoned wood, tightening the end-ferrules while he watches with a quiet grunt.
     *else
       *if ((weapon = "light crossbow") or (weapon = "shortbow"))
-        You drag a nail-keg opposite Rorik and settle your ${weapon} across your knees. You wax the string, oil the stave against the damp, and true the iron heads of your shafts while he watches, his scarred thumb testing the draw weight with a quiet grunt of approval.
+        You drag a nail-keg opposite Rorik and settle your ${weapon} across your knees. You wax the string, oil the stave against the damp, and true the arrow points while he watches with a quiet grunt.
       *else
-        You drag a nail-keg opposite Rorik and lay your ${weapon} flat across your lap. He tosses you a pot of warm grease and a fine river slate, watching your hands as you true the fittings and work the grease into every seam.
+        You drag a nail-keg opposite Rorik and lay your ${weapon} across your lap. He tosses you a pot of warm grease and a river slate, watching your hands as you true the fittings and work the grease into every seam.
 
-    "Look at this miserable bog-turf," Rorik mutters, kicking a smoking peat briquette deeper into the brazier. "Burns cold, smells like rot, and gums up the iron. Back in the Highland Crags, we ran bloomery hearths on hard stone-coal. Swung sledge for old Torvald before the baron's tax-reeves taxed the high valleys into starvation."
+    "Look at this miserable bog-turf," Rorik mutters, kicking a smoking peat block deeper into the brazier. "Burns low, smells like rot, and gums up the metal. Back in the Highland Crags, we ran stone-coal forges. Swung a sledge for old Torvald before the baron's tax-reeves bled the high valleys dry."
 
-    He takes a pull from his clay pipe, staring into the red embers. "Torvald was the foulest-tempered bastard who ever swung a hammer, but he understood water and iron. When we framed that timber mill over the Alderford weir, he swore he'd drown before he'd wade into freezing river muck every time driftwood jammed the mill-wheel. Rigged an uncertified bypass dog right under the intake casing—trip the pawl, and the counterweight backs off the teeth to let the river flush the jam. Called it 'preventative drainage' so the guild inspectors wouldn't fine his hide."
+    "This Torvald still working a forge?" you ask, working grease into the grip.
 
-    Rorik picks up a cold-chisel from his lap, tapping out a crisp, rhythmic cadence against the iron wagon tire—*tap-tap-CRACK*—two light horn rebounds feeding directly into a heavy, driving strike.
+    He takes a pull from his clay pipe, staring into the embers. "Down in Alderford, last I heard. Foulest-tempered bastard who ever held a hammer, though he knew water and metalwork. When we framed that timber mill over the Alderford weir, he swore he'd drown before he'd wade into freezing mud every time driftwood jammed the wheel. Rigged a hidden catch right under the intake casing: trip the latch, and the counterweight backs off the teeth so the river flushes the jam out. Called it 'preventative drainage' so the guild inspectors wouldn't fine him."
 
-    "Old man was ruthless about his rhythm, too," the veteran chuckles softly, shaking his head. "In the highland shops, you kept that exact three-count or you caught hot tongs across your shins. Two taps to set the angle, one blow to draw the meat. Sledge-work isn't about wild muscle, whelp—it's about staying inside the iron's breath."
+    Rorik picks up a chisel from his lap and taps out a crisp rhythm against the wagon rim: *tap-tap-CRACK*, two light rebounds feeding straight into one heavy blow.
 
-    You finish dressing your ${weapon}, the rhythm and the old smith's habits settling naturally into your memory. Before you can rise, Rorik jerks his chin toward your hands.
+    "Old man was ruthless about that rhythm, too," he chuckles, shaking his head. "In the highland shops, you kept that three-count or caught hot tongs across your shins. Two taps to set the angle, one blow to draw the metal. Sledge-work isn't wild muscle, lad. It's timing."
 
-    "State of those wraps," he grunts. "Rot through in a week out there." He digs a coil of tarred linen cord out of a barrel without waiting for an answer, winding it twice around your knuckles and knotting it off with three brisk tugs. A worn, iron-riveted belt follows, tossed underhand into your lap. "And that frog's held on by spit and hope. Company's got more spare kit than spare hands to carry it. Take it before I change my mind."
+    You finish dressing your ${weapon} and rise to go, when Rorik jerks his chin toward your hands.
+
+    "Look at your knuckles, raw from the road," he grunts, pulling a coil of tarred linen cord from a barrel. He winds it twice around your hands and knots it off with three brisk tugs, then tosses a riveted belt into your lap. "And that waist-strap's held together by spit and hope. Company's got more spare kit than hands to carry it. Take it before I change my mind."
     *gosub_scene equipment equip_hands "rorik_grip_wraps"
     *gosub_scene equipment equip_waist "rorik_campaign_belt"
 
     *if (weapon = "quarterstaff")
-      *page_break Sight down the polished length of wood...
+      *page_break Sight down the polished length of wood…
     *else
       *if ((weapon = "light crossbow") or (weapon = "shortbow"))
-        *page_break Test the waxed string and set your kit aside...
+        *page_break Test the waxed string and set your kit aside…
       *else
-        *page_break Test the edge against your thumb...
+        *page_break Test the balance of your ${weapon}…
     *goto whetstone_done
 
   *if (weapon = "quarterstaff")
@@ -539,11 +549,11 @@ The scarred smith, Rorik, nods toward a spare river slate and a pot of grease wi
       *if (check_success)
         *set prep_honed_blade true
         *set varren_impressed_whetstone true
-        You smooth the rough grain of your quarterstaff with fine pumice, rub boiled linseed oil deep into the wood, and tighten the iron end-caps until the staff whistles with lethal balance on the swing.
+        You smooth the rough grain of your quarterstaff with fine pumice, rub boiled linseed oil into the wood, and tighten the end-caps until the staff feels balanced on the swing.
       *else
         *set prep_honed_blade true
-        You rub grease into the wood and tighten the fittings, giving your quarterstaff a solid, water-resistant coat.
-      *page_break Sight down the length of the polished wood...
+        You rub grease into the wood and tighten the fittings, giving your quarterstaff a solid coat against the rain.
+      *page_break Sight down the length of the polished wood…
       *goto whetstone_done
 
   *if ((weapon = "light crossbow") or (weapon = "shortbow"))
@@ -552,11 +562,11 @@ The scarred smith, Rorik, nods toward a spare river slate and a pot of grease wi
       *if (check_success)
         *set prep_honed_blade true
         *set varren_impressed_whetstone true
-        You rub boiled linseed oil into the stave, wax the linen string until the draw is whisper-quiet, and dress the iron bodkin points on the slate until every shaft sits true.
+        You rub boiled linseed oil into the stave, wax the linen string until the draw pulls smooth, and dress the points on the slate until every shaft sits straight.
       *else
         *set prep_honed_blade true
-        You wax the string and grease your iron points, ensuring the marsh damp won't slacken your draw before the breach.
-      *page_break Test the waxed string and set your kit aside...
+        You wax the string and oil your points so the marsh damp won't slacken your draw before morning.
+      *page_break Test the waxed string and set your kit aside…
       *goto whetstone_done
 
   *if (((not(weapon = "quarterstaff")) and (not(weapon = "light crossbow"))) and (not(weapon = "shortbow")))
@@ -565,33 +575,33 @@ The scarred smith, Rorik, nods toward a spare river slate and a pot of grease wi
       *if (check_success)
         *set prep_honed_blade true
         *set varren_impressed_whetstone true
-        You tread the foot-pedal of the grindstone, working your ${weapon} against the coarse stone before finishing with a smooth river slate. It comes away true and balanced, every fitting seated tight and hungry for tomorrow's breach.
+        You tread the foot-pedal of the grindstone, working your ${weapon} against the coarse wheel before finishing with a smooth river slate. It comes away balanced, every fitting seated tight.
       *else
         *set prep_honed_blade true
-        You true the worst of it, though a few rough spots remain. Still, a thick coat of warm animal grease will keep the marsh damp from rusting the iron before you reach the causeway.
-      *page_break Set your ${weapon} aside, ready for the morning...
+        You true the worst of it, though a few rough spots remain. A thick coat of warm grease will keep the marsh damp from rusting it before you reach the causeway.
+      *page_break Set your ${weapon} aside, ready for morning…
       *goto whetstone_done
 
   # Oil and wax your ${weapon} and kit.${hint_whetstone_con}
     *gosub_scene dice_engine roll_skill_check 11 "sleight_of_hand" "" "" "" "" ""
     *if (check_success)
       *set prep_honed_blade true
-      You knead the stiff mutton wax into every leather seam and buckle of your gear, working the grease deep into your ${weapon}'s grip until your kit repels the cold drizzle like oil on water.
+      You knead stiff mutton wax into every leather seam and buckle of your gear, working oil into your ${weapon}'s grip until water beads straight off it.
     *else
       *set prep_honed_blade true
-      The grease is cold and stiff, smearing unevenly across your gear. It smells rank, but it creates a decent barrier against the soaking bog mist.
-    *page_break Buckle your treated straps tight...
+      The grease is stiff and smears unevenly across your gear. It smells rank, though it seals out the soaking bog mist.
+    *page_break Buckle your treated straps snug…
     *goto whetstone_done
 
   # Study the crated alchemical stores.${hint_whetstone_int}
     *gosub_scene dice_engine roll_skill_check 11 "investigation" "" "" "" "" ""
     *if (check_success)
       *set prep_honed_blade true
-      You examine the forging marks and alchemical components in the crates, identifying dense sulfur blocks and pitch suitable for focusing heat and repelling water. You adjust your gear's weight and center of gravity with analytical precision.
+      You examine the forging marks and stores in the crates, picking out dense sulfur blocks and clean pitch for repelling water. You adjust your kit's weight and balance before stepping back.
     *else
       *set prep_honed_blade true
-      You inspect the crated supplies, selecting the cleanest wax and oil to treat your sidearm and gear against the bog damp.
-    *page_break Secure your balanced kit...
+      You look through the crated supplies and pick out clean wax and oil to treat your ${weapon} and gear against the bog damp.
+    *page_break Secure your balanced kit…
     *goto whetstone_done
 
 *label whetstone_done
@@ -626,20 +636,20 @@ Two veteran pickets in sodden woolen cloaks huddle over a shielded horn lantern,
     # [Darkvision] Map the hummocks by sight.@{show_stat_hints  [Auto Success, Intel, Advantage Prep: Causeway]|}
       *set prep_marsh_intel true
       *set codex_black_sinks true
-      While the human sentries squint uselessly against the horn lantern's weak yellow glare, your eyes adjust instantly to the gloom. You trace the dark spine of the causeway, noting three sunken drainage ditches, a cluster of firm peat hummocks on the left flank, and the shadow of the gatehouse's blind angle.
+      While the human sentries squint past the horn lantern's weak glare, your eyes adjust cleanly to the gloom. You trace the spine of the causeway, picking out three sunken drainage ditches, a line of firm peat hummocks on the left flank, and the blind angle beneath the gatehouse wall.
 
-      The sentries look at you in surprise as you point out the submerged hummocks. "Good eyes, recruit," the older picket grunts. "Remember those gaps tomorrow—they'll keep your boots out of the deep muck."
-      *page_break Step back from the boundary line...
+      "Three ditches left of the stone," you tell them, pointing into the mist. "And a dry ridge of peat just past the reeds." The older picket blinks into the fog, then grunts. "Good eyes, recruit. Remember those gaps tomorrow. They'll keep your boots out of the deep muck."
+      *page_break Step back from the boundary line…
       *goto sentry_done
 
   *if (not(sentry_sedge_talk))
-    # Ask the halfling scout what lies out in the dark to the east.
+    # Ask the halfling scout what lies out to the east.
       *set sentry_sedge_talk true
       *set codex_great_sedge true
       *set codex_warlord_skell true
-      You ask him what lies out in the dark to the east.
+      "You're greasing oars for the east water," you say, nodding toward the black reeds beyond the rope. "What's out there?"
 
-      He points his oar-pin across the black water without turning his head. "That's the Great Sedge. Peat, reed, and more water than ground. The only dry way through is brushwood laid over the mud, and the folk who laid it answer to Warlord Skell. A predatory brute in boiled leather and reed-cord blond hair, with fen-ash ink across his throat—holds the sinking legion fort at Gryke and takes tribute in dried eels and spears." He wipes the pin on his sleeve. "You'll never see those tracks unless one of his people shows you."
+      He points his oar-pin across the water without turning his head. "The Great Sedge. Peat, reed, and more water than ground. Only dry way through is brushwood laid over the mud, and the folk who laid it answer to Warlord Skell. Big bastard with fen-ash ink across his throat, holds the sinking legion fort at Gryke and takes tribute in dried eels and spears." He wipes the pin on his sleeve. "You'll never find those tracks unless one of his people walks you in."
       *goto sentry_choice_hub
 
   # Read the tree-lines and reeds with them.${hint_sentry_wis}
@@ -647,22 +657,22 @@ Two veteran pickets in sodden woolen cloaks huddle over a shielded horn lantern,
     *if (check_success)
       *set prep_marsh_intel true
       *set codex_black_sinks true
-      You study the waterline and the sway of the marsh grass in the cold breeze. You identify where the causeway masonry has collapsed into natural ramps and where the flanking ditches are shallow enough to wade.
+      You study the waterline and the sway of the marsh grass in the breeze, tracing where the causeway masonry has slumped into ramps and where the flanking ditches run shallow enough to wade.
     *else
       *set prep_marsh_intel true
       *set codex_black_sinks true
-      The black fog makes it difficult to see far, but the veteran sentries point out the direction of the gatehouse's parapet and the main choke point on the raised stone.
-    *page_break Step back from the boundary line...
+      The fog hides the far bank, though the veteran sentries point out the line of the gatehouse parapet and the main choke point on the raised stone.
+    *page_break Step back from the boundary line…
     *goto sentry_done
 
   *if (codex_gilded_scales)
     # [Already Debriefed] Skip the questions, Varren covered it.
       *set prep_marsh_intel true
       *set codex_black_sinks true
-      You don't need to interrogate anyone—Varren already walked you through the layout: the narrow causeway, the bog on both flanks, the blind angle beneath the gatehouse parapet. You just nod along, confirming what you already know against what the pickets can see with their own eyes.
+      "Varren already walked me through the causeway," you tell them, checking the reed line yourself. "Narrow stone, waist-deep bog on both sides, blind angle under the wall."
 
-      The older picket raises an eyebrow. "Sergeant's been talking, has he," he grunts, unsurprised. "Then you already know more than half the road-files. Keep it that way."
-      *page_break Step back from the boundary line...
+      The older picket lifts a brow. "Sergeant's been talking, has he," he grunts. "Then you already know more than half the patrol files. Keep it that way."
+      *page_break Step back from the boundary line…
       *goto sentry_done
 
   # Ask about the parapet's firing arcs.${hint_sentry_int}
@@ -670,25 +680,31 @@ Two veteran pickets in sodden woolen cloaks huddle over a shielded horn lantern,
     *if (check_success)
       *set prep_marsh_intel true
       *set codex_black_sinks true
-      You ask pointed questions about arrow trajectories from the low gatehouse tower. The pickets explain that the parapet defenders cannot depress their bows enough to hit the immediate base of the eastern masonry wall—a critical blind spot for the breach.
+      "How steep is the drop from that gatehouse wall?" you ask, squinting into the fog. "Can their archers shoot straight down to the foot of the masonry?"
+
+      The older picket grins thinly. "Not without leaning half their chest over the stone. Get tight against the eastern wall and their bows can't dip low enough to touch you. Hard part's getting there."
     *else
       *set prep_marsh_intel true
       *set codex_black_sinks true
-      The pickets grumble about the lack of cover on the main road, warning you to stay tight against the causeway's crumbled stone parapet when the volleys start.
-    *page_break Step back from the boundary line...
+      "Where's the dead ground on the approach?" you ask.
+
+      One of the pickets spits into the weeds. "Nowhere on the open stone. Hug the crumbled parapet when the volleys start and keep moving."
+    *page_break Step back from the boundary line…
     *goto sentry_done
 
-  # Share plum liquor for their advice.${hint_sentry_cha}
+  # Share ration beef for their advice.${hint_sentry_cha}
     *gosub_scene dice_engine roll_skill_check 10 "persuasion" "" "" "" "" ""
     *if (check_success)
       *set prep_marsh_intel true
       *set codex_black_sinks true
-      The pickets take the warmth gratefully, loosening their tongues. They share veteran tricks for navigating the Sinks: watch for yellow reed patches for solid ground, and never step into dark green surface scum.
+      You tear a strip of dry salt beef from your pouch and pass it over. "Long shift out here. What should I watch for on that bog tomorrow?"
+
+      The older picket chews gratefully and points with his thumb. "Yellow reed patches mean firm turf underneath. Bright green scum on the water means a sinkhole. Stay off the green."
     *else
       *set prep_marsh_intel true
       *set codex_black_sinks true
-      They take the offering with a nod, giving you a straightforward warning: keep your head down and don't stop moving on the open stones.
-    *page_break Step back from the boundary line...
+      You offer a strip of dry salt beef, and the nearer picket pockets it with a curt nod. "Keep your head down and don't stop moving on the open stones. That's all the wisdom there is."
+    *page_break Step back from the boundary line…
     *goto sentry_done
 
 *label sentry_done
@@ -699,15 +715,15 @@ Two veteran pickets in sodden woolen cloaks huddle over a shielded horn lantern,
 
 *label visit_odessa_night
 *set met_odessa true
-You duck under the heavy oilcloth awning of the baggage train triage wagon. Inside, the air is thick with the astringent smells of boiled vinegar, sulfur ointment, and dried chamomile. 
+You duck under the heavy oilcloth awning of the triage wagon, where the air reeks of boiled vinegar, sulfur ointment, and dried chamomile.
 
-Behind a makeshift table of salt barrels and planks stands the company surgeon—a tall, gaunt human woman in her late forties with a sallow, severe complexion and deep tired hollows beneath her assessing dark brown eyes. Her jet-black hair is streaked with silver and pulled back into a severe utilitarian knot fastened with a carved bone bodkin. Her fingers, though calloused and scarred, move with surgical precision over a heavy cowhide apron stained dark with lanolin, iodine, and old blood as she stitches a teamster's lacerated palm with waxed linen thread.
+Behind a plank table set on salt barrels stands the company surgeon, a tall, gaunt woman in her late forties with silver-streaked black hair pinned up in a neat knot and a stained leather apron. Her scarred fingers move steadily as she stitches a teamster's split palm with waxed thread.
 
-"Easy with that needle, Odessa," the swearing teamster groans under his breath. "Bites deeper than a spear."
+"Easy with that needle, Odessa," the teamster groans under his breath. "Bites deeper than a spear."
 
-"Hold still, or I'll stitch your thumb to your ring finger," [b]Surgeon Odessa[/b] replies without looking up. She finishes the knot, shears the thread with a small iron knife, and turns her cool, assessing gaze onto you.
+"Hold still, or I'll stitch your thumb to your ring finger," [b]Surgeon Odessa[/b] replies without looking up. She knots the thread, snips it with a small knife, and turns her steady gaze onto you.
 
-"Another road-patrol hand," Odessa says, wiping her hands on a dry towel. "If you're looking for courage, the chaplain's tent is down the row. If the eastern scrub left you with festered thorns, split heels, or an arm that doesn't bend right before tomorrow's breach, sit down before I lose the light."
+"Another patrol hand," Odessa says, wiping her hands on a dry towel. "If you're looking for courage, the chaplain's tent is down the row. If the eastern scrub left you with festered thorns, split heels, or an arm that doesn't bend right before tomorrow, sit down before I lose the light."
 
 *label odessa_choice_hub
 *temp hint_odessa_med ""
@@ -729,33 +745,41 @@ Behind a makeshift table of salt barrels and planks stands the company surgeon�
     *set prep_odessa_salve true
     *if (check_success)
       *set hp_current hp_max
-      You step in without being asked, gripping a wounded mule-driver's shoulder to keep him still while Odessa sets a dislocated knuckle with a sharp crack.
+      You step in without being asked, gripping a wounded mule-driver's shoulder to hold him still while Odessa snaps a dislocated knuckle back into place.
 
-      "You've got steady hands," Odessa observes, dabbing a smear of pine resin over the wrap. She tosses you an iron tin of herbal fat. "Rub that into your joints tonight. It seals out the damp and prevents boot-chafe on a long march."
+      "You've got steady hands," Odessa observes, dabbing pine resin over the wrap. She tosses you a small pot of herbal fat. "Rub that into your joints tonight. Seals out the damp and stops boot-chafe on a march."
     *else
-      You hand her the wrong shears first, but recover quickly. She dresses your road-march scrapes with stinging spirits and gives you a tin of grease for the causeway.
-    *page_break Step out of the triage cart...
+      You hand her the wrong shears first, then catch her rhythm. She cleans your road scrapes with stinging spirits and sends you off with a small pot of grease for the causeway.
+    *page_break Step out of the triage cart…
     *goto odessa_done
 
   # Ask about arrow wounds and marsh fever.${hint_odessa_int}
     *gosub_scene dice_engine roll_skill_check 11 "investigation" "" "" "" "" ""
     *set prep_odessa_salve true
     *if (check_success)
-      Odessa appreciates someone asking practical medical questions instead of whining about cold feet. She explains how to snap bodkin arrow shafts before pulling them through and gives you a tin of camphor fat to ward off marsh sickness.
+      "If someone takes an arrow on the dike," you ask, "do we pull it there or leave it in?"
+
+      Odessa's brow lifts slightly. "Snap the shaft short so it doesn't lever around inside them, and leave the head for my table unless it's already half-through." She slides a jar of camphor salve across the planks. "Smear that under your nose before dawn. Keeps the bog-rot out of your lungs."
     *else
-      She gives you a blunt, five-minute lecture on why dirty water kills more soldiers than steel, then shoves a tin of salve into your hands.
-    *page_break Step out of the triage cart...
+      "What's the worst thing the marsh does to a wound?" you ask.
+
+      She gives you a blunt lecture on dirty bog water killing more men than arrows, then shoves a jar of salve into your palm. "Wash with vinegar, not ditch water. Move along."
+    *page_break Step out of the triage cart…
     *goto odessa_done
 
-  # Thank her for keeping the company alive.${hint_odessa_cha}
+  # Thank her for holding the company together.${hint_odessa_cha}
     *gosub_scene dice_engine roll_skill_check 10 "persuasion" "" "" "" "" ""
     *if (check_success)
       *set prep_odessa_salve true
-      Her guarded expression softens by a fraction. "Save your thanks until you're back on this table in pieces, recruit," she says, though her voice lacks its usual sharp edge. She hands you a tin of protective marsh salve.
+      "Half the patrol files wouldn't still be walking without your needle," you tell her. "Thought somebody ought to say it before tomorrow."
+
+      Her severe mouth softens by a fraction. "Save your thanks until you're back on this table in pieces, recruit," she says, pushing a jar of marsh salve across the barrel.
     *else
       *set prep_odessa_salve true
-      "Flattery won't stop an arrow, recruit," she snorts, tossing you a tin of salve anyway. "Get to your bedroll."
-    *page_break Step out of the triage cart...
+      "We'd all be in worse shape without you patching us up," you offer.
+
+      "Flattery won't stop an arrow, recruit," she snorts, tossing you a jar of salve anyway. "Get some sleep."
+    *page_break Step out of the triage cart…
     *goto odessa_done
 
 *label odessa_done
@@ -765,11 +789,11 @@ Behind a makeshift table of salt barrels and planks stands the company surgeon�
 *goto camp_hub
 
 *label visit_mess
-You navigate between the tent lines toward the dull orange glow of the company mess fire. A massive iron kettle bubbles over slow-burning peat briquettes, tended by an old, grizzled company cook with flour-dusted forearms and a stained greasy smock.
+You pick your way between the tent lines toward the orange glow of the mess fire. A massive kettle bubbles over slow-burning peat, tended by a grizzled cook with flour-dusted forearms and a greasy smock.
 
-A handful of line veterans and road-worn soldiers sit on overturned ale casks around the kettle, clutching wooden bowls of thick mutton-and-barley broth while steam rises into their faces.
+A handful of line veterans sit on overturned ale casks around the kettle, clutching wooden bowls of thick mutton-and-barley broth while steam rises into their faces.
 
-"Scrape the bottom, boys, it's all barley and marrow tonight!" the cook bellows, ladling steaming stew into battered wooden trenchers. "Eat your fill—tomorrow you'll be chewing dry salted beef on the march!"
+"Scrape the bottom, boys, it's all barley and marrow tonight!" the cook bellows, ladling steaming stew into battered bowls. "Eat your fill. Tomorrow you'll be chewing dry salt beef on the march!"
 
 *label mess_choice_hub
 *temp hint_mess_con ""
@@ -789,13 +813,13 @@ A handful of line veterans and road-worn soldiers sit on overturned ale casks ar
   # Eat a hearty bowl of hot porridge.${hint_mess_con}
     *set check_stat "con"
     *set check_dc 10
-    *set check_skill "Athletics"
+    *set check_skill "Stomach the Stew"
     *gosub_scene dice_engine roll_d20_check
     *if (check_success)
-      You down the piping hot broth, the rich bone-marrow and grain spreading a deep, comforting heat through your chest and limbs that staves off the bitter damp.
+      You down the piping hot broth, the rich bone-marrow and grain spreading steady warmth through your chest and limbs against the damp.
     *else
-      The mutton is gristly and tough, but the hot broth takes the edge off your hunger and warms your throat.
-    *page_break Finish your bowl and step away...
+      The mutton is gristly and tough, though the hot broth takes the edge off your hunger and warms your throat.
+    *page_break Finish your bowl and step away…
     *goto mess_done
 
   # Hear the veterans argue contracts.${hint_mess_int}
@@ -803,20 +827,26 @@ A handful of line veterans and road-worn soldiers sit on overturned ale casks ar
     *if (check_success)
       *set codex_gilded_scales true
       *set codex_iron_bailiffs true
-      You listen quietly as seasoned mercenaries debate the breach rider. The [b]Gilded Scales[/b] merchant consortium held the Black Sinks Gatehouse when the company marched east, while [b]Karr's guards[/b] squeezed contraband along the northern highland border. When river squatters and deserters seized the toll-gate behind you, the Scales promised Vane an emergency rider-bonus to storm the dike on the return march so their trade wagons can roll again.
+      You sit close enough to catch two grey-bearded regulars arguing over their spoons.
+
+      "Scales held that gatehouse fine when we marched east," one mutters. "Only reason squatters took it is Karr's bailiffs drove half the highland crofters down the Cut."
+
+      "Doesn't change the silver," the other grunts. "The [b]Gilded Scales[/b] promised Vane an extra breach rider if we clear the dike so their wagons roll west again. We bleed, they collect tolls."
     *else
       *set codex_gilded_scales true
-      You hear general grumbling about merchant paymasters and stingy bounties, piecing together the basic financial stakes of tomorrow's assault.
-    *page_break Finish your bowl and step away...
+      You catch only snatches of grumbling about merchant paymasters and stingy breach bonuses over the clatter of wooden spoons.
+    *page_break Finish your bowl and step away…
     *goto mess_done
 
   # Ease the grim silence with a dry joke.${hint_mess_cha}
     *gosub_scene dice_engine roll_skill_check 10 "persuasion" "" "" "" "" ""
     *if (check_success)
-      You crack a dry joke about the company cook's questionable mutton stew, drawing a chorus of rough laughter from the road-worn files. For a few minutes, the impending dread of tomorrow's breach is replaced by the warmth of shared comradeship.
+      You fish a grey lump of gristle out with your spoon and squint at it. "If the squatters see what the cook's feeding us, they'll throw open the gate out of pity."
+
+      A rough bark of laughter breaks around the kettle, even the cook grinning as he threatens you with his ladle. For a few minutes the fire feels warmer.
     *else
-      You offer a dry observation; a couple of soldiers nod with faint smirks before returning to their quiet contemplation of the fire.
-    *page_break Finish your bowl and step away...
+      "At least if we drown in the bog, we won't have to eat this twice," you say, lifting your spoon. A couple of soldiers offer tired smirks before going back to staring into the coals.
+    *page_break Finish your bowl and step away…
     *goto mess_done
 
 *label mess_done
@@ -831,10 +861,10 @@ A handful of line veterans and road-worn soldiers sit on overturned ale casks ar
 *set minutes_to_pass 60
 *set time_advance_call_id "night_end"
 *gosub_scene calendar advance_time
-By midnight, the camp falls into an eerie, suffocating stillness. The fires dwindle into pale plumes of gray smoke drifting into the freezing mist.
+By midnight, the lines fall still. The fires dwindle into pale plumes of grey smoke drifting into the mist.
 
-Through the canvas, the coarse shouts of camp sergeants echo through the rows of tents: [i]"Muster at third horn! First file leads the vanguard toward the Black Sinks causeway!"[/i]
+Through the canvas, sergeants call out along the tent rows: [i]"Muster at third horn! First file leads the vanguard toward the Black Sinks causeway!"[/i]
 
-You crawl beneath your damp woolen blanket inside the squad tent. Outside, the rain taps against the canvas like quiet fingers on a drum. You lie in the dark listening to the muffled, restless breathing of soldiers bracing for a dawn breach, your ${weapon} within arm's reach, until exhaustion finally pulls you under.
+You crawl under your damp wool blanket inside the squad tent. Outside, rain taps steadily against the canvas. You lie listening to the restless breathing of soldiers bracing for dawn, your ${weapon} within arm's reach, until sleep finally takes you.
 
 *finish

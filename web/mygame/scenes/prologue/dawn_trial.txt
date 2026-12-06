@@ -7,34 +7,36 @@
 *gosub_scene calendar advance_time
 
 *comment THE DAWN MUSTER (2026-10-21). This scene used to be the dawn trial, three origin-specific story scenes in which the player's class was found; the class is now chosen at the start (class_select.txt), so this is only the muster: the horn, the roll read against the class on it, the kit issued (trial_converge), and the squad assignment that follows.
-The third horn cracks through the freezing pre-dawn mist before you've truly slept, dragging you bolt upright out of your damp bedroll. Around you, groggy soldiers curse and scramble for their gear in the pitch dark.
+[b]◈ EASTERN MARSH ENCAMPMENT[/b]
+*line_break
+The third horn cracks through the freezing pre-dawn mist before you've truly slept, dragging you upright out of your damp bedroll. Around you, groggy soldiers curse and scramble for their boots in the dark.
 
 "UP, YOU MAGGOTS! ON YOUR FEET!"
 
-Sergeant Varren's boot connects with the canvas wall of the tent hard enough to rattle the pegs. Outside, torches gutter in the drizzle, and the black shapes of company veterans move between the rows, dragging stragglers upright by their collars.
+Sergeant Varren's boot slams into the tent canvas hard enough to rattle the pegs. Outside, torches gutter in the drizzle while veterans haul stragglers upright by their collars.
 
-"Column marches at first light," Varren bellows, "and we're breaking the eastern patrol files into three assault divisions to storm that dike! Valen's contract has us reopening the Sinks before the wagons move west. Muster in the mud, check your breach kit at the carts, and fall in with your division!"
+"Column marches at first light!" Varren bellows. "Get to the carts, draw your breach issue, and fall in with your division! Nobody eats till the Sinks are open!"
 
-You stumble out into the freezing dark, falling into a ragged line of shivering soldiers beside the dying watch-fires. A grizzled veteran with a notched ear and a wooden muster board under one arm walks the line, matching each face to a name and each name to a mark in the book.
+You stumble out into the cold mist and fall into a ragged line beside the dying watch-fires. A grizzled veteran with a notched ear and a wooden muster board under one arm walks the line, matching each face to a name in his book.
 
-He stops in front of you, runs a charcoal-blackened thumb down the roll, and finds you.
+He stops in front of you, runs a smudged thumb down the roll, and taps your line.
 
-"${name}," he reads. "${class_name}. Right. Quartermaster's cart, third from the end. Check your breach issue and report to your division."
+"${name}," he reads. "${class_name}. Quartermaster's cart, third from the end. Draw your issue and report to your division."
 
 *goto trial_converge
 
 *comment THE ISSUED KIT (2026-10-12): the prose the old muster choices carried, now told once when the class kit is issued. One paragraph per weapon, by class (equipment.txt grant_class_weapons).
 *label kit_prose
-The quartermaster checks his tally against your name as you ready your campaign kit for the causeway assault.
+The quartermaster checks his list against your name as you draw your kit for the causeway assault.
 
 *if (character_class = "barbarian")
-  You pull a brutal, heavy-bearded broadaxe from beneath a crate of shaft-heads and rest the three-foot ash haft against your shoulder. The steel head is pitted and dark with old oil, ground to a cruel, chopping wedge. Not a weapon for fencing or polished maneuvers: in the screaming press of a vanguard crash, a heavy axe splits oak shields, shears through boiled leather, and leaves ruined limbs in its wake. A seven-foot ash spear goes over your other shoulder, a leaf-bladed head on a straight shaft, for the moments when you cannot afford to get close.
+  You pull a heavy broadaxe from beneath a crate of spare shafts and rest the three-foot ash handle across your back. The steel head is pitted with old oil and ground to a chopping wedge built for splitting oak shields and tearing through boiled leather in a vanguard press. A seven-foot ash spear goes beside it for the moments when you need reach.
 *if (character_class = "fighter")
-  You haul three feet of forward-weighted steel from the rack and strap a scarred buckler onto your left forearm. You test the balance with a downward cleave. It lacks noble grace, but in the close, screaming press of a shield-wall, a longsword can hack through boiled leather and split wooden shields. A seven-foot ash spear goes over your shoulder, its leaf-bladed head pinned and sharpened to a cruel point, the true workhorse of mercenary infantry: a weapon of reach and discipline that keeps enemies at bay before they can get within blade-stroke.
+  You haul three feet of forward-weighted steel from the rack and strap a scarred buckler onto your left forearm, testing the balance with a short downward cleave. In the close press of a shield-wall, a longsword hacks through leather and splits pine boards. A seven-foot ash spear goes over your shoulder beside it, pinned and sharpened to keep enemies at bay before they close to arm's length.
 *if ((character_class = "wizard") or (character_class = "warlock"))
-  You take up a plain, iron-shod quarterstaff, worn smooth by some traveler's hands long before it ended up in a mercenary company's crate. Unglamorous, but it has an honest weight to it.
+  You take up a plain quarterstaff shod in iron, its wood worn smooth by some traveler's hands long before it reached a mercenary wagon. Simple gear, with an honest weight to it.
 *if (((character_class = "rogue") or (character_class = "bard")) or (character_class = "ranger"))
-  You string a lightweight shortbow and fill a quiver with black-fletched bodkin arrows, testing the draw against your shoulder. A plain, well-balanced dagger goes at your hip after you test its edge against your thumb. Not much for a shield-wall, but nobody in a brawl fights fair either.
+  You string a light shortbow and fill a quiver with black-fletched arrows, testing the draw. A plain, well-balanced dagger goes at your hip after you test its edge against your thumb.
 
 *return
 
@@ -45,11 +47,11 @@ The quartermaster checks his tally against your name as you ready your campaign 
 *gosub kit_prose
 *gosub_scene character_stats update_dnd_stats
 *set class_assigned true
-The notched-ear veteran scratches a final mark beside your name on his roster and jerks his chin back toward the fires, already turning to the next soldier in line.
+The notched-ear veteran scratches a mark beside your name on his board and jerks his chin toward the fires, already turning to the next soldier in line.
 
-By the time the grey light of dawn finally bleeds through the mist, the whole company is stirring: cook-fires kicked out, tents struck and rolled, munition wagons groaning as oxen are yoked into their traces. Word passes down the ranks in low, clipped voices: the Iron Carrion marches within the hour, four hundred strong, bound for the drowned causeway of the Black Sinks, the last barred gate between the company and the road west through Limestone Cut to Alderford.
+By the time grey dawn light bleeds through the mist, the whole camp is breaking down: cook-fires kicked out, tents rolled, oxen yoked into the munition wagons. Word passes down the ranks in low voices: the Iron Carrion marches within the hour, four hundred strong, bound for the drowned causeway of the Black Sinks and the road west to Alderford.
 
-You check your gear one last time, the weight of your ${weapon} settling in your hands, and the cold shape of the Black Sinks waiting down the road.
+You check your gear one last time, the weight of your ${weapon} settling in your hands.
 
 *goto squad_assignment
 
@@ -68,22 +70,22 @@ You check your gear one last time, the weight of your ${weapon} settling in your
   *goto squad_cadre
 
 *label squad_vanguard
-Varren finds you before you've even finished checking your gear, shouldering past two other patrol hands without so much as a glance.
+Varren finds you before you finish tightening your straps, shouldering past two patrol hands on the way.
 
-"You're mine," he grunts, no greeting, no preamble. It takes you a moment to realize it isn't a threat.
+"You're mine," he grunts, planting himself squarely in front of you.
 
 *if (character_class = "fighter")
-  "Breach roll says Fighter." He nods once, satisfied. "Saw your file work in the eastern scrub. Now you're on the stone with the heavy Vanguard, where men don't think when the killing starts, they just do the drill."
+  "Roll has you down as Fighter." He nods once, satisfied. "Saw your file work in the eastern scrub. Now you're on the stone with the Vanguard, where men stick to the drill when the killing starts."
 *if (character_class = "barbarian")
-  "Breach roll says Barbarian." The corner of his scarred mouth lifts in grim approval. "Heard how you tore into that bandit palisade out east. Good. The Vanguard's always got room for something ugly."
+  "Roll has you down as Barbarian." The corner of his scarred mouth lifts. "Heard how you tore into that bandit palisade out east. Good. The Vanguard's always got room for someone mean."
 
-"The Vanguard," Varren says, jerking his chin toward a cluster of road-hardened soldiers and line veterans already sharpening blades near the supply wagons, easily the biggest knot of fighters anywhere in camp. Beside the practice pell, a towering half-orc veteran from the dice circle is hammering iron staples into a row of notched oak tower shields. "Front line, shield to shield, first to bleed and first to get paid for it. You'll eat, march, and maybe die with these men. Might as well know a few names before you do."
+He jerks his chin toward a knot of line veterans sharpening blades near the supply wagons, the largest group in camp. Beside a scarred wooden post driven into the mud, a towering half-orc veteran hammers iron staples into a row of notched oak tower shields. "Front line, shield to shield, first to bleed and first to draw pay. You'll eat, march, and maybe die with these men. Learn a few names before we hit the dike."
 
-He doesn't wait for a response before shoving a battered practice shield into your hands and nodding at a scarred wooden post driven into the mud. "Show me the eastern road didn't leave you sluggish. Hit it like it's the gatehouse barricade."
+He shoves a battered practice shield into your hands and points at the scarred post. "Show me the eastern march didn't leave you slow. Hit it like it's the gatehouse timber."
 
 *if (prep_varren_drill)
   *set advantage true
-  Remembering the footwork adjustments and weight distribution Varren drilled into you last night, your muscles settle into the stance with practiced balance.
+  Remembering the footwork Varren drilled into you last night, you plant your heels and settle into the stance with practiced balance.
 
 *choice
   # [b]Shield drive[/b]: everything you've got in one committed blow.@{show_stat_hints  [STR Check (DC 12), Varren Regard]|}
@@ -93,9 +95,9 @@ He doesn't wait for a response before shoving a battered practice shield into yo
     *gosub_scene dice_engine roll_d20_check
     *if (check_success)
       *set varren_impressed_vanguard_trial true
-      The post splits clean down a seam that's been waiting to give for months, the shock of it running up through your shoulders. Varren grunts—the closest thing to praise you'll get out of him. "Good. Fall in with the ranks. We march within the hour."
+      "Watch your toes," you tell him, dropping your shoulder into the oak and driving forward. The post splits clean down an old seam, the shock jarring up through your arms. Varren lets out a short grunt and jerks his chin toward the wagons. "Good. Fall in with the line. We march within the hour."
     *else
-      The shield skips off the post at an ugly angle, jarring hard up through your wrist. Varren grunts, unsurprised. "Muscle without control just tires you out faster. Drill it out of you before the Sinks do. Fall in."
+      You throw your weight behind the shield, but the rim skips off the wet wood at an ugly angle, wrenching your wrist. Varren grunts, arms crossed. "All shoulder, no footing. Fix it before the Sinks fix it for you. Fall in."
     *goto squad_assignment_done
 
   # [b]Hold your stance[/b]: a dozen smaller swings that never let up.@{show_stat_hints  [CON Check (DC 12), Varren Respect]|}
@@ -105,9 +107,9 @@ He doesn't wait for a response before shoving a battered practice shield into yo
     *gosub_scene dice_engine roll_d20_check
     *if (check_success)
       *set varren_impressed_vanguard_trial true
-      You don't try to end it in one blow. You just keep hitting, shield locked tight, breath even, long after softer men would have burned out. The post gives from sheer exhaustion before you do. Varren watches the whole thing with his arms crossed, jaw working slightly, then nods once. "That's shield-wall work. Fall in. We march within the hour."
+      You lock the shield tight, set your breathing, and hammer the timber in steady, punishing bursts until the post cracks at the base. Varren watches with his arms crossed, jaw working, then nods once. "That's shield-wall work. Fall in. We march within the hour."
     *else
-      Your arms give out a dozen strikes in, shield sagging, breath ragged. Varren shakes his head slightly. "Heart's there. Wind isn't, yet. Drill it out of you before the Sinks do. Fall in."
+      Your arms go heavy a dozen strikes in, the shield sagging as your breath turns ragged. Varren shakes his head. "Heart's there. Wind isn't. Keep your guard higher on the causeway. Fall in."
     *goto squad_assignment_done
 
   # [b]Find the seam[/b]: put everything into the post's weakest spot.@{show_stat_hints  [WIS Check (DC 12), Varren Respect]|}
@@ -117,25 +119,25 @@ He doesn't wait for a response before shoving a battered practice shield into yo
     *gosub_scene dice_engine roll_d20_check
     *if (check_success)
       *set varren_impressed_vanguard_trial true
-      You don't waste a single swing testing the wood. You circle the post once, find the pale hairline crack running through where a hundred soldiers have already hit it before you, and put the cudgel through that exact point. It splits with almost no effort at all. Varren's eyebrows lift a fraction. "Didn't expect a thinker. Fall in with the ranks. We march within the hour."
+      "No point bruising my shoulder on the solid side," you mutter, circling the post once. You spot a pale hairline split where a hundred drills have weakened the grain and drive the iron shield rim straight into it. The timber cracks open with a sharp snap. Varren's brows lift a fraction. "Didn't expect a thinker. Fall in with the ranks. We march within the hour."
     *else
-      You take your time studying the post, and the delay reads as hesitation instead of patience. By the time you commit to a spot, you've lost whatever advantage the thinking was supposed to buy you. Varren's mouth twitches, not quite a smile. "Thinking's fine, right up until it costs you the moment. Drill it out of you before the Sinks do. Fall in."
+      You circle the post looking for a weak seam, and the hesitation costs you your momentum. Your blow lands flat against solid oak. Varren's mouth twitches. "Thinking's fine until it leaves you standing still in front of a pike. Fall in."
     *goto squad_assignment_done
 
 *label squad_scouts
 *set met_kestrel true
-You don't notice her until she's already beside you, a lean, weathered half-elf past sixty winters who appears in her early thirties, moving with the silent, predatory stillness of a perched hawk. Her golden-tan skin is taut over a sharp, sculpted jawline, with slightly tapered ears peeking from beneath a snug, greased boiled-leather coif holding cropped raven-black hair. She wears mottled leathers the hue of wet river-stone, with a plain iron skinning knife at her hip and a short recurve bow slung loose across her back. Her pale, moss-green eyes hold the particular, unblinking focus of someone who catalogs terrain, wind, and movement in an instant.
+A lean, weathered half-elf steps up beside you without a sound, wearing mottled grey-green leathers and a greased leather cap over short black hair. Pale green eyes measure you with steady focus, a short recurve bow slung loose across her back.
 
-"Kestrel," she says, by way of introduction, and offers nothing else—no rank, no surname. In the Scout Company, apparently, that's all the introduction anyone gets.
+"Kestrel," she tells you, offering her hand for a brief, dry clasp.
 
 *if (character_class = "rogue")
-  "Breach roll says Rogue," she says, watching your face for the reaction. "You did patrol work on the eastern road. Now let's see if your feet are quiet enough for the bog."
+  "Roll has you down as Rogue," she goes on, watching your face. "You did patrol work on the eastern road. Now let's see if your feet hold up in the bog."
 *if (character_class = "ranger")
-  "Breach roll says Ranger," she says. "You read the eastern scrub trails well enough. The Sinks are worse, since one wrong step in the peat means the bog keeps you."
+  "Roll has you down as Ranger," she goes on. "You read the eastern scrub trails well enough. The Sinks are worse. One wrong step in the peat and the mire keeps you."
 
-She tilts her head toward a small, loose knot of a dozen or so skirmishers and veterans crouched near the tree line, checking gear with a quiet, economical efficiency that has nothing in common with the noise around Varren's Vanguard. "Scout Company. Smallest unit in the camp that still carries steel, and we like it that way, since fewer of us means fewer mistakes to cover for. We move first, we move quiet, and we're usually gone before anyone realizes we were ever there."
+She tilts her head toward a loose knot of a dozen skirmishers crouched near the tree line, checking bowstrings and straps in near-silence. "Scout Company. Smallest armed unit in camp, and we like it that way. Fewer heads means fewer mistakes. We move ahead of the column, and we stay unseen."
 
-She nods toward a stretch of open, root-tangled ground between two watch-fires. "Cross that without either fire's sentry catching sight of you. Don't tell me you can. Show me."
+She jerks her chin toward a root-tangled strip of mud between two watch-fires. "Cross that without either sentry turning his head. Show me."
 
 *choice
   # [b]Move low and slow[/b]: time your steps to the sentries' gaps.@{show_stat_hints  [DEX Check (DC 12), Kestrel Respect]|}
@@ -145,9 +147,9 @@ She nods toward a stretch of open, root-tangled ground between two watch-fires. 
     *gosub_scene dice_engine roll_d20_check
     *if (check_success)
       *set kestrel_impressed_scout_trial true
-      You cross the gap without either sentry so much as glancing your way. When you look back, Kestrel is already watching you from exactly where you left her, arms crossed, a faint smirk touching the corner of her mouth. "Quiet feet," she says. "Fall in with the scouts. We move ahead of the column within the hour."
+      "Watch the near fire," you murmur, then drop low and slip across the roots while both sentries look away. When you glance back, Kestrel stands where you left her, arms folded, a faint smirk at the corner of her mouth. "Light feet," she approves. "Fall in by the trees. We move ahead of the column within the hour."
     *else
-      A loose stone shifts under your boot, and one sentry's head turns half a beat too late to actually catch you—but not too late for Kestrel to notice that you noticed. "Sloppy," she says, without much heat in it. "You'll learn, or you won't last. Fall in."
+      A loose stone rolls under your heel. One sentry's head turns half a beat too late to spot you, yet fast enough to catch Kestrel's eye. "Sloppy," she tells you, flat and unhurried. "Keep your weight on the balls of your feet in the marsh. Fall in."
     *goto squad_assignment_done
 
   # [b]Read the ground[/b]: find the one route neither sentry watches.@{show_stat_hints  [WIS Check (DC 12), Kestrel Respect]|}
@@ -157,51 +159,58 @@ She nods toward a stretch of open, root-tangled ground between two watch-fires. 
     *gosub_scene dice_engine roll_d20_check
     *if (check_success)
       *set kestrel_impressed_scout_trial true
-      You don't bother timing the sentries at all—you read the drainage cut where the mud's packed harder, the blind wedge neither fire actually reaches, and walk it without hurrying. Kestrel's eyebrows lift a fraction, which on her is practically applause. "You didn't even need the quiet," she says. "Fall in with the company. We move ahead of the column within the hour."
+      You read the drainage cut where the mud lies packed firm, follow the dark wedge neither fire reaches, and walk the gap without hurrying. Kestrel's brows lift a fraction. "Good eyes," she notes. "You used the ground instead of your luck. Fall in by the trees. We move ahead within the hour."
     *else
-      You misjudge the ground and end up exactly in the wedge of firelight you meant to avoid, freezing half a second too long before either sentry actually looks your way. Kestrel observes with a cold, assessing gaze. "You were reading the wrong thing," she says evenly. "You'll learn, or you won't last. Fall in."
+      You misread the dip in the mud and step straight into the fringe of firelight, freezing a breath too long before slipping past. Kestrel studies you with cold patience. "You watched the men and missed the light. Watch both at the Sinks. Fall in."
     *goto squad_assignment_done
 
-  # [b]Crawl[/b]: slow and dead-steady, patience over cleverness.@{show_stat_hints  [CON Check (DC 12), Kestrel Respect]|}
+  # [b]Crawl[/b]: slow and dead-steady, grit over speed.@{show_stat_hints  [CON Check (DC 12), Kestrel Respect]|}
     *set check_stat "con"
     *set check_dc 12
     *set check_skill "Outlast the Watch"
     *gosub_scene dice_engine roll_d20_check
     *if (check_success)
       *set kestrel_impressed_scout_trial true
-      You don't try to outthink the sentries at all—you just move slow enough, and hold still long enough between steps, that neither man's eye ever catches anything worth reacting to. It takes three times as long as it should. It works anyway. Kestrel checks the position of the sun, unimpressed by your pace and clearly impressed regardless. "Didn't expect that much patience out of someone your age," she says. "Fall in with the scouts. We move ahead of the column within the hour."
+      You belly into the cold mud, moving an inch at a time and holding dead still whenever a sentry shifts. It takes three times as long as a sprint, and neither man ever looks your way. Kestrel glances at the lightening grey east, then down at your muddy sleeves. "More restraint than I expected," she admits. "Fall in with the scouts. We move ahead within the hour."
     *else
-      Your patience runs out a body-length short of the crossing, and you close the last stretch faster than you meant to, just quick enough for a sentry's eye to catch the movement. Kestrel gives a dry scoff. "Patience isn't the same as stillness," she says plainly. "You'll learn, or you won't last. Fall in."
+      Your nerve runs thin a body-length short of the far side, and you hurry the last stretch just fast enough to draw a sentry's glance. Kestrel gives a dry scoff. "Stillness means holding till you're clear, not almost clear. Fall in."
     *goto squad_assignment_done
 
 *label squad_cadre
 *set met_ysolde true
-An older tiefling woman in her mid-fifties finds you near the fires, her tall, aristocratic stride even and unbroken despite the chaos still settling around the camp. She has dusty indigo-slate skin and high patrician cheekbones, with dark hair streaked with iron-grey pulled back in intricate, severe braids around two small, polished obsidian horns sweeping tight against her temples. Pale mercury-silver eyes study your face with clinical calm behind round silver-rimmed spectacles, and an immaculate high-collared charcoal-and-plum coat repels the mud. A reinforced leather satchel of scrolls, vellum charts, and brass-capped glass vials hangs from one shoulder, giving her the bearing of an exacting scholar among common mercenaries.
+An older tiefling woman in her mid-fifties finds you near the fires, moving with an unhurried, upright stride through the morning commotion. Slate-indigo skin, small dark horns tucked into iron-grey braids, and pale silver eyes behind round spectacles set her apart from the line troops. A heavy leather satchel hangs at her hip.
 
-"Ysolde Ostrand," she says, quiet enough that you have to lean in slightly to catch it over the noise of the camp—which you suspect is entirely deliberate. "Word doesn't have to travel loud for me to hear it. Not for something like you."
+"Ysolde Ostrand," she introduces herself, low enough that you lean in slightly to hear her over the camp. "Word reaches me fast when someone like you turns up on the roll."
 
 *if (character_class = "bard")
-  "A bard pulled from the patrol files," she says, a faint, weary warmth in her eyes. "A gift like yours doesn't need a report to reach me. It just needs a fire to stand by. Half your road-file was probably a little in love with you and didn't know why."
+  "A bard pulled from the patrol files," she remarks, a faint warmth reaching her eyes. "A voice like yours travels farther than any clerk's note. Half your file probably liked standing watch with you and never knew why."
 *if (character_class = "wizard")
-  "A wizard pulled from the patrol files," she says, with a thin, humorless smile. "Spending cantrips on road bandits in the brush is one thing; suppressing a fortified parapet under massed arrow fire is another. When you work on the causeway, I'll be paying attention."
+  "A wizard pulled from the patrol files," she remarks with a thin smile. "Picking off road bandits in the brush is one thing. Holding a spell under arrow fire on a wet dike is another. I'll be watching how you work today."
 *if (character_class = "warlock")
-  Her eyes narrow, fixing on you with severe focus. "Warlock," she says quietly. "Whatever's on the other end of your bargain leaves a mark on the air. Anyone with the training could feel it down the whole march from the borderlands." She gestures toward the muster line, returning her attention to the camp.
+  Her eyes narrow, studying the air around your shoulders. "Warlock," she murmurs. "Whatever sits on the other end of your bargain leaves a mark. Anyone trained could feel it all the way down from the borderlands."
 
-"The Cadre," she says, nodding toward a handful of figures gathered apart from the rest of the camp, six or seven in all, including an austere elven scroll-scribe and a horned tiefling novice keeping close to the embers. "Smallest unit in a company of four hundred, and most of this camp would like it smaller. They're afraid of what they don't understand, and they understand us less than anything else marching to the Sinks."
+She gestures toward six or seven figures gathered apart from the main camp, an elven scribe and a horned novice keeping close to the coals. "The Cadre. Smallest unit in a company of four hundred, and most of the camp would prefer it smaller. People fear what they can't read."
 
-*temp cadre_ability_desc ""
+*temp cadre_cantrip_id ""
 *if (character_class = "bard")
-  *set cadre_ability_desc "${bard_cantrip_desc}"
+  *set cadre_cantrip_id bard_cantrip
 *if (character_class = "warlock")
-  *set cadre_ability_desc "${warlock_cantrip_desc}"
+  *set cadre_cantrip_id warlock_cantrip
 *if (character_class = "wizard")
-  *set cadre_ability_desc "${wizard_cantrip_desc}"
+  *set cadre_cantrip_id wizard_cantrip
 
-She studies you for a long moment before she finally speaks. "Show me. ${cadre_ability_desc} I'd rather see your control in the mist than guess at your range when the arrows start falling."
+*temp cadre_name "your cantrip"
+*temp cadre_clean "you draw the working into the damp air and hold it steady until she nods"
+*temp cadre_rough "the working sputters uneven in the cold mist and breaks apart before it can settle"
+*temp cadre_sliver "you let only a bare thread of the working show, then shut it down clean"
+*temp cadre_explain "I anchor the breath first, then let the working out on the exhale"
+*gosub set_cadre_cantrip_prose
+
+She studies you for a beat. "Show me ${cadre_name}. I'd rather see your control here in the mist than guess at it when the arrows start falling."
 
 *choice
   *if (((wizard_cantrip = "guidance") or (wizard_cantrip_2 = "guidance")) or (wizard_cantrip_3 = "guidance"))
-    # [b]Guidance[/b]: steady your breath for the working.@{show_stat_hints  [Guidance: INT Check (DC 12) + 1d4, Ysolde Respect]|}
+    # [b]Guidance[/b]: steady your focus before you cast.@{show_stat_hints  [Guidance: INT Check (DC 12) + 1d4, Ysolde Respect]|}
       *set check_stat "int"
       *set check_dc 12
       *set check_skill "Murmur Guidance"
@@ -209,9 +218,9 @@ She studies you for a long moment before she finally speaks. "Show me. ${cadre_a
       *gosub_scene dice_engine roll_d20_check
       *if (check_success)
         *set ysolde_impressed_cadre_trial true
-        You murmur the focusing syllable under your breath, and every trace of pre-dawn chill and nervous tremor drains instantly from your hands. You weave the theoretical pattern in the freezing air with razor precision. Ysolde watches your deliberate, centered calm with a slow, appreciative nod. "Steady hands," she murmurs. "Half the work's done already, then. Fall in with the Cadre."
+        "Give me one moment," you tell her, murmuring the focusing word softly. The pre-dawn chill clears from your fingers, and ${cadre_clean}. Ysolde inclines her head in slow approval. "Steady hands. Half the work's done already. Fall in with the Cadre."
       *else
-        You attempt to anchor your concentration, but the freezing wind off the marsh breaks your rhythm mid-syllable, the working scattering half-formed into the grey light. Ysolde sighs quietly. "Anyone can focus in a quiet room, Hands. Out here the wind's the first thing that tries to break it. Fall in."
+        You murmur the focusing word, trying to settle your stance, yet a wet gust off the marsh breaks your cadence mid-syllable and ${cadre_rough}. Ysolde lets out a soft sigh. "Anyone can focus in a warm room, ${name}. Out here the wind tries to break it first. Fall in."
       *goto squad_assignment_done
 
   # [b]Show her outright[/b]: let the working speak for itself.@{show_stat_hints  [CHA/INT Check (DC 12), Ysolde Respect]|}
@@ -224,9 +233,9 @@ She studies you for a long moment before she finally speaks. "Show me. ${cadre_a
     *gosub_scene dice_engine roll_d20_check
     *if (check_success)
       *set ysolde_impressed_cadre_trial true
-      It comes out clean and controlled on the first try, no hesitation, and for once someone watches you do it without a trace of fear on their face, just cold, professional appraisal. "That's clean," Ysolde says. "No flinching, no show. Most let the road-fatigue fray their edges when someone's watching. Fall in with the Cadre. Stay close to the others when the fighting starts. We're six, maybe seven, and I can't spare one of you to carelessness."
+      "Watch," you tell her simply. Without hesitation, ${cadre_clean}. She watches with cool, practiced appraisal. "Clean," Ysolde decides. "Most let road fatigue fray their control when someone's watching. Fall in with the Cadre, and stay close to the others on the causeway. There are only seven of us."
     *else
-      It comes out rougher than you'd like, uneven, more instinct than control, fizzling half-formed in front of the one person whose opinion of it actually matters. Ysolde studies the sputtering spark with calm familiarity. "Raw," she says. "All instinct, no leash. Fall in. You'll get plenty of practice before this is over, and none of it will be gentle."
+      You reach for ${cadre_name} straight away, rushing the release, and ${cadre_rough}. Ysolde watches it fade with calm familiarity. "Raw. All instinct, short leash. Fall in. You'll get plenty of practice before dusk, and none of it will be gentle."
     *goto squad_assignment_done
 
   # [b]Explain first[/b]: calm and measured, then demonstrate.@{show_stat_hints  [CHA/INT Check (DC 12), Ysolde Respect]|}
@@ -239,27 +248,138 @@ She studies you for a long moment before she finally speaks. "Show me. ${cadre_a
     *gosub_scene dice_engine roll_d20_check
     *if (check_success)
       *set ysolde_impressed_cadre_trial true
-      You talk through what it is and what it does before you ever attempt it, walking through it exactly the way she would—one piece at a time, nothing skipped—and when you finally demonstrate it, it lands clean precisely because you weren't rushing to prove anything. Something in Ysolde's face eases, fractionally. "That's the part most of them skip," she says. "Understanding it before you need it. Fall in with the Cadre. Stay close to the others when the fighting starts. We're six, maybe seven, and I can't spare one of you to carelessness."
+      "${cadre_explain}," you tell her, walking through the timing step by step before you cast. Then ${cadre_clean}. Something in Ysolde's face eases. "That's the part most of them skip," she notes. "Knowing why it holds before they need it. Fall in with the Cadre, and keep close to the others when the arrows start."
     *else
-      You talk it through carefully enough, but the explaining doesn't make the doing any easier, and the demonstration itself still comes out uneven. Ysolde nods slowly anyway. "At least you know what you don't have yet," she says. "That's worth something on its own. Fall in. You'll get more practice than you'd like before this is over."
+      "${cadre_explain}," you tell her, laying out the steps cleanly enough, yet putting it into action in the cold rain proves harder and ${cadre_rough}. Ysolde nods slowly anyway. "At least you know where it slips. That's worth something. Fall in."
     *goto squad_assignment_done
 
-  # [b]Show a sliver[/b]: barely a flicker, the rest held back.@{show_stat_hints  [WIS Check (DC 12), Ysolde Respect]|}
+  # [b]Show a sliver[/b]: barely a hint, the rest held back.@{show_stat_hints  [WIS Check (DC 12), Ysolde Respect]|}
     *set check_stat "wis"
     *set check_dc 12
     *set check_skill "Show Restraint"
     *gosub_scene dice_engine roll_d20_check
     *if (check_success)
       *set ysolde_impressed_cadre_trial true
-      You don't show her everything. You show her just enough to prove it's real, and not one flicker more, some old instinct warning you that a company of four hundred mundane soldiers doesn't need to see the whole shape of what you can do before the breach. Ysolde's eyes narrow in sharp recognition. "Good instinct," she says quietly. "The ones who show everyone everything are the ones the camp turns on first. Fall in with the Cadre. Stay close to the others when the fighting starts. We're six, maybe seven, and I can't spare one of you to carelessness."
+      "No sense giving the whole camp a show," you murmur. Keeping your shoulder turned against the nearby fires, ${cadre_sliver}. Ysolde's eyes narrow in sharp recognition. "Good instinct. The ones who put on a show are the ones the camp turns on first. Fall in with the Cadre, and watch your footing on the dike."
     *else
-      You attempt to limit the display, but the surge of arcane power resists constraint—it bursts outward in a harsh flare, shattering your focus. Ysolde's jaw tightens as she watches the excess energy ground out into the mud. "That's not a working you control yet," she says. "It controls you. Fall in. You'll get more practice than you'd like before this is over."
+      "No sense giving the camp a show," you murmur, trying to keep the casting small, yet the power slips your grip and ${cadre_rough}. Ysolde's jaw tightens. "Right now that working leads you instead of the other way around. Fall in, and keep your hands steady till we reach the stone."
     *goto squad_assignment_done
 
-*label squad_assignment_done
-You cinch your harness straps tight against the damp chill, check the grease on your ${weapon}, and step back toward the fires to fall in with your unit.
+*label set_cadre_cantrip_prose
+*if (cadre_cantrip_id = "fire_bolt")
+  *set cadre_name "Fire Bolt"
+  *set cadre_clean "you flick a tight, bright mote of flame off your knuckles that hisses cleanly into a puddle ten paces out"
+  *set cadre_rough "a jagged tongue of flame spits wide off your fingers, singeing your cuff before dying in the wet clay"
+  *set cadre_sliver "you pinch a single white-hot coal between thumb and forefinger for one heartbeat, then snuff it into steam"
+  *set cadre_explain "I pull the heat tight at the knuckle so the rain doesn't drown it before it flies"
+*elseif (cadre_cantrip_id = "ray_of_frost")
+  *set cadre_name "Ray of Frost"
+  *set cadre_clean "you loose a thin pale ray of cold that flash-freezes a mud puddle into a neat disc of white rime"
+  *set cadre_rough "a ragged puff of frost scatters short of the puddle, numbing your own fingertips in the damp air"
+  *set cadre_sliver "you breathe a thread of frost across a single wet stone at your boot, leaving a coin-sized patch of ice"
+  *set cadre_explain "I draw the warmth out along one straight line so it bites the mark instead of misting away"
+*elseif (cadre_cantrip_id = "shocking_grasp")
+  *set cadre_name "Shocking Grasp"
+  *set cadre_clean "you curl your palm and snap a tight blue arc of lightning cleanly between your fingertips"
+  *set cadre_rough "a ragged jolt of static pops across your knuckles, making your wrist jerk in the wet air"
+  *set cadre_sliver "you let one crisp blue spark jump from thumb to knuckle, barely audible over the drizzle"
+  *set cadre_explain "I build the charge in the palm and keep my own arm grounded so it only bites on contact"
+*elseif (cadre_cantrip_id = "eldritch_blast")
+  *set cadre_name "Eldritch Blast"
+  *set cadre_clean "you loose a sharp, crackling bolt of force that punches a neat divot out of a distant fence post"
+  *set cadre_rough "a wild bolt of force snaps wide off your palm, kicking up mud three paces left of the post"
+  *set cadre_sliver "you let a faint, humming needle of force shiver at your fingertips for one beat, then pull it back in"
+  *set cadre_explain "I don't build it from scratch; I open the channel a hair and aim where it wants to strike"
+*elseif (cadre_cantrip_id = "chill_touch")
+  *set cadre_name "Chill Touch"
+  *set cadre_clean "you call up a pale skeletal hand in the mist that closes smoothly around a dead branch and leaves it rimed with frost"
+  *set cadre_rough "a flickering bone-pale hand forms crooked in the mist and collapses into grey vapor before it can close"
+  *set cadre_sliver "you raise just the faint outline of spectral fingers in the drizzle, gone before anyone five paces off could spot it"
+  *set cadre_explain "I anchor the cold on the target's pulse so the grip lingers after the hand fades"
+*elseif (cadre_cantrip_id = "vicious_mockery")
+  *set cadre_name "Vicious Mockery"
+  *set cadre_clean "you pitch a sharp, biting barb laced with a cold undertone that makes a passing mule-driver flinch and drop his rope"
+  *set cadre_rough "your barbed line lands flat over the rain, the magic behind the words scattering before it can bite"
+  *set cadre_sliver "you drop one dry, needle-sharp syllable into the air between you, just enough to make the hairs on her wrist lift"
+  *set cadre_explain "The words are only the hook; the sting rides on the pitch underneath them"
+*elseif (cadre_cantrip_id = "minor_illusion")
+  *set cadre_name "Minor Illusion"
+  *set cadre_clean "you conjure the crisp crunch of heavy boots right behind her left shoulder, sharp enough to sound real"
+  *set cadre_rough "the false footstep you conjure sounds hollow and metallic, breaking apart in the rain"
+  *set cadre_sliver "you lay the faintest shadow of a second lantern beside the nearest wagon wheel, gone a heartbeat later"
+  *set cadre_explain "Small lies hold better than big ones; give the ear one sharp detail and the mind fills the rest"
+*elseif (cadre_cantrip_id = "message")
+  *set cadre_name "Message"
+  *set cadre_clean "you point a discreet finger and drop a crisp whisper straight into her ear from three paces off, unheard by anyone else"
+  *set cadre_rough "your whispered thread slips in the damp wind, reaching her ear as a muddled hiss"
+  *set cadre_sliver "you send a single dry word straight to her ear without moving your lips more than a hair"
+  *set cadre_explain "I keep the line narrow and low so it slips straight through camp noise to one listener"
+*elseif (cadre_cantrip_id = "mage_hand")
+  *set cadre_name "Mage Hand"
+  *set cadre_clean "you summon a faint spectral hand that lifts a tin cup off a crate, turns it upright, and sets it down without a clink"
+  *set cadre_rough "a shaky spectral hand catches the rim of a tin cup and tips it sideways into the mud"
+  *set cadre_sliver "you lift a single dry twig two inches off a barrel head with an almost invisible tug, then drop it"
+  *set cadre_explain "Light fingers hold steadier than a fist; if you force the weight, the hand slips"
+*elseif (cadre_cantrip_id = "mending")
+  *set cadre_name "Mending"
+  *set cadre_clean "you press two fingers over a split leather strap on a nearby crate and knit the torn hide seamlessly shut"
+  *set cadre_rough "you run your fingers along a split strap, pulling the seam half-closed before the magic frays out"
+  *set cadre_sliver "you close a single frayed stitch on your cuff with one slow pass of your thumb"
+  *set cadre_explain "You match the broken grain back together first; the magic only seals what you line up"
+*elseif (cadre_cantrip_id = "light")
+  *set cadre_name "Light"
+  *set cadre_clean "you touch the end of your ${weapon} and kindle a steady, clear glow that cuts clean through the drizzle"
+  *set cadre_rough "a harsh white flash bursts off your fingers and gutters out into dim sparks"
+  *set cadre_sliver "you wake a soft, ember-small glow in your cupped palm, shielded from the rest of the camp"
+  *set cadre_explain "I set the brightness before I let go of the touch so it doesn't blind us in the mist"
+*elseif (cadre_cantrip_id = "prestidigitation")
+  *set cadre_name "Prestidigitation"
+  *set cadre_clean "you snap your fingers once and lift a clean ring of dry warmth and blue sparks off your damp sleeve"
+  *set cadre_rough "a crooked puff of sour smoke pops off your knuckles instead of the clean spark you meant"
+  *set cadre_sliver "you dry a single mud smudge off the back of your hand with a flick of your wrist"
+  *set cadre_explain "Small tricks teach clean edges; if you can hold a spark in rain, bigger work comes easier"
+*elseif (cadre_cantrip_id = "blade_ward")
+  *set cadre_name "Blade Ward"
+  *set cadre_clean "you trace a shifting sigil in the mist that hangs steady before your chest, turning the drizzle aside in a faint shimmer"
+  *set cadre_rough "the ward sigil you trace tilts crooked in the wind and dissolves before it locks"
+  *set cadre_sliver "you sketch half a turning mark in front of your wrist, letting the air thicken for one breath"
+  *set cadre_explain "You don't block the blow head-on; you angle the sigil so steel wants to glance off"
+*elseif (cadre_cantrip_id = "booming_blade")
+  *set cadre_name "Booming Blade"
+  *set cadre_clean "you draw a tight, humming ring of thunder along your ${weapon}, holding the vibration sharp until it hums in the damp air"
+  *set cadre_rough "the thunder charge skids off your ${weapon} with a dull, discordant crack that jars your elbow"
+  *set cadre_sliver "you let a faint bass thrum run an inch up your ${weapon} and choke it off before it rings"
+  *set cadre_explain "I bind the tremor tight to the strike so it waits until the target shifts his feet"
+*elseif (cadre_cantrip_id = "true_strike")
+  *set cadre_name "True Strike"
+  *set cadre_clean "you lift your ${weapon} as a brief silver glint traces the exact line to a knot in a wagon board ten paces off"
+  *set cadre_rough "the flash of foresight blurs in the rain, leaving your aim a hand's width off the mark"
+  *set cadre_sliver "you let a brief pinpoint of bright focus settle along your wrist, then drop your hand"
+  *set cadre_explain "I read the opening before I commit the swing, then let the spell carry the line"
+*elseif (cadre_cantrip_id = "control_flames")
+  *set cadre_name "Control Flames"
+  *set cadre_clean "you twist your wrist toward the nearest watch-fire, lifting a neat ribbon of orange flame a foot above the coals and banking it back down"
+  *set cadre_rough "you tug at the nearest watch-fire and scatter a messy burst of ash and sparks across the mud"
+  *set cadre_sliver "you coax one dying coal at the fire's edge bright orange for a single heartbeat, then let it dim"
+  *set cadre_explain "You never fight the draft; you lean into the fire's own draw and steer where it climbs"
+*elseif (cadre_cantrip_id = "poison_spray")
+  *set cadre_name "Poison Spray"
+  *set cadre_clean "you open your palm downwind and release a tight, acrid plume of green vapor that curls cleanly away from both of you"
+  *set cadre_rough "a thin puff of sour green mist backwashes in the wet breeze, stinging your eyes before it clears"
+  *set cadre_sliver "you let a wisp of acrid green vapor curl off your fingertips and disperse it with a flick"
+  *set cadre_explain "You read the wind first, then loose it tight enough that your own line doesn't breathe it"
+*elseif (cadre_cantrip_id = "guidance")
+  *set cadre_name "Guidance"
+  *set cadre_clean "you murmur a crisp focusing cadence, your breathing steadying as the tremor leaves your cold fingers"
+  *set cadre_rough "your focusing cadence breaks on a shiver in the damp wind, leaving your hands stiff"
+  *set cadre_sliver "you speak one low syllable under your breath, steadying your hand without a visible sign"
+  *set cadre_explain "It's mostly breath and timing; the word just locks your focus before you act"
+*return
 
-*comment page-break: ok the company marches out: the next scene is Alderford, a day later
-*page_break The company marches...
+*label squad_assignment_done
+You cinch your straps tight against the damp chill, check the grip on your ${weapon}, and step back toward the fires to fall in with your unit.
+
+*comment page-break: ok the company marches out: the next scene is Battle of the Black Sinks
+*page_break March out with the column…
 
 *finish

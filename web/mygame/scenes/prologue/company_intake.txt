@@ -4,47 +4,52 @@
 
 *label prologue_start
 *set scenery_subplace "prologue_carrion_compound"
-Rain beats steadily against the black canvas of the encampment, turning the red clay of the marsh-fringe into a miserable sea of mud.
+[b]◈ EASTERN MARSH ENCAMPMENT[/b]
+*line_break
+Rain beats steadily against the black canvas of the camp, turning the red clay along the marsh edge into thick mud.
 
-Smoke from damp pine fires stings your eyes. All around you, the Iron Carrion, four hundred hardened sellswords, deserters, and scoundrels, make camp on the return march from the outer borderlands. For weeks since marching north out of Port Valen past Marlcross and the Limestone Cut, your patrols have cleared bandit camps, hunted border beasts, and kept the frontier trade road open for Gilded Scales wagon trains.
+Smoke from damp pine fires stings your eyes. Around you, the Iron Carrion, four hundred sellswords, deserters, and hard cases, make camp on the return march from the outer borderlands. Since marching north out of Port Valen past Marlcross and the Limestone Cut, your patrols have cleared bandit camps, hunted border beasts, and kept the trade lane open for Gilded Scales wagons.
 
-Now, word from the forward riders has halted the column a day's march east of the Black Sinks: the stone toll-gatehouse that stood under Scales banners when you marched out has been besieged and seized behind you by desperate squatters and deserters, cutting off the road back west to Alderford. The sound of whetstones scraping against iron fills the air, rhythmic and cold as a death knell.
+Forward riders have halted the column a day's march east of the Black Sinks. Desperate squatters and deserters have seized the stone toll-gatehouse behind you, cutting off the way west to Alderford. Across the rows of tents, whetstones scrape steadily against metal.
 
-You sit on an upturned ale cask beneath a sagging leather awning, picking dried clay from your boot heels, when squelching footsteps approach through the muck.
+You sit on an upturned ale cask under a sagging leather awning, picking dried clay from your boot heels, when heavy footsteps squelch through the mud.
 
-A rat-faced company clerk in a moth-eaten wool mantle ducks under your awning. He clutches a tallow candle inside a pierced-tin lantern, shielding a cracked leather ledger from the drizzle. At the top of the damp vellum page, the date is scratched in dark iron-gall ink: [b]14th of Scorpio, 428 IR[/b]. He dips a split-iron pen into a horn of lampblack gall-ink and glares at you with watery, impatient eyes.
+A thin company clerk in a damp wool cloak ducks under the awning, shielding a cracked pay book and a tin lantern from the drizzle. At the top of the damp page, the date is inked in black: [b]14th of Scorpio, 428 IR[/b]. He dips his pen into a horn of ink and squints at you with watery, impatient eyes.
 
-"You on the cask," he snaps, wiping rain from his upper lip with a grimy sleeve. "Re-muster roll for the gatehouse breach. Half the eastern patrol rosters are soaked in mud or crossed through. Give me your name clean so the paymaster knows who draws assault silver at Alderford, or who gets scratched off."
+"You on the cask," he snaps, wiping rain from his lip with his sleeve. "Re-muster roll for tomorrow. Half the eastern patrol lists are soaked through or crossed out. Give me your name clean so the paymaster knows who draws assault silver at Alderford."
 
 *choice
-  # "Corin." Short, sharp, and easy to bark across a fight.
+  # "Corin." Short, plain, and easy to shout across a fight.
     *set name "Corin"
+    "Corin," you tell him, holding his gaze while he dips his pen.
     *goto meet_clerk
-  # "Kaelen." Your voice carrying the gravelly cadence of the northern border.
+  # "Kaelen." Carrying the flat cadence of the northern border.
     *set name "Kaelen"
+    "Kaelen," you tell him, your voice flat over the drumming rain.
     *goto meet_clerk
-  # "Lucius." An imperial name carrying shadows of fallen grandeur.
+  # "Lucius." An old imperial name, worn down by the road.
     *set name "Lucius"
+    "Lucius," you tell him, watching his pen hover above the wet paper.
     *goto meet_clerk
-  # You give him your true name.
+  # Give him your own name.
     "My name is..."
     *input_text name
     *goto meet_clerk
 
 *label meet_clerk
-The clerk scratches your name onto the clean pay roll with the sharp scrape of iron on vellum, blowing gently on the black ink to set it before flipping back through the water-stained summer intake pages. 
+The clerk scratches your name onto the clean pay roll, blows on the ink, and flips back through the water-stained summer pages.
 
-He pauses, pen suspended in midair, his rheumy gaze trailing from your weathered face down to your calloused hands.
+He pauses, pen lifted, glancing from your face down to your hands.
 
-"Signed on when the charter column marched north past Marlcross," he murmurs, his voice dropping below the drum of rain on canvas. "No legion brand on your wrist, and you didn't leave your bones in the eastern bandit camps like half the summer intake. Clear the gatehouse tomorrow and your enlistee bond with the Carrion is settled at Port Valen, enough to buy a Contractor's Insignia at a Scales seals grille and sign jobs in your own name. What drove you to our recruiting table back in the summer, lad? How did someone like you end up taking blood-money from the Iron Carrion?"
+"Signed on past Marlcross," he says quietly beneath the rain on the canvas. "No legion brand on your wrist, and you made it back from the eastern patrols. Clear the gatehouse tomorrow and your bond with the Carrion is paid out at Port Valen, enough to buy a Contractor's Insignia at a Scales seals counter and take work in your own name." He taps the page with his pen. "What brought you to our table in the summer, lad? Most men don't take Carrion coin unless something's chasing them."
 
-You stare past his shoulder into the dying embers of a ditch brazier. The noise of the camp seems to recede, and for a fleeting, suffocating heartbeat, the memory of that summer day, and the desperate choice that brought you to the Carrion's banner, roars back into your mind...
+You look past his shoulder into the dying coals of a ditch brazier. The camp noise fades for a moment as that summer day comes back to you.
 
 *choice
   # [b]Ashbrook Survivor[/b]: the burning of Ashbrook drove you to the recruiter's table.
     *set origin "ruined"
     *set origin_title "Ashbrook Survivor"
-    *set origin_desc "A survivor of the razed village of Ashbrook who traded a murderer's noose for a mercenary's sword."
+    *set origin_desc "A survivor of the razed village of Ashbrook who traded a murderer's noose for a mercenary's pay."
     *set codex_ashbrook true
     *set codex_baron_karr true
     *set codex_iron_bailiffs true
@@ -98,61 +103,61 @@ You stare past his shoulder into the dying embers of a ditch brazier. The noise 
 
 *label flashback_village
 *set scenery_subplace "prologue_flashback_village"
-Black smoke choked the summer sky above the village of [b]Ashbrook[/b]. You remember the laughter of Baron Aldous Karr's riders as they put torches to the communal granary while his tax collectors seized an unpaid grain tax. You remember the crash of a soldier's boot kicking down the farmhouse door.
+Black smoke choked the summer sky above [b]Ashbrook[/b]. Baron Aldous Karr's riders laughed as they put torches to the communal granary while his tax collectors seized an unpaid grain tax. Then a soldier's boot kicked your farmhouse door off its latch.
 
-You didn't plead. You grabbed the heavy iron-headed wood-axe from the chopping block.
+You grabbed the heavy wood-axe from the chopping block and swung.
 
-The memory of the impact still reverberates in your forearms: the sickening, splintering crunch as your axe split the tax-collector's collarbone clean to the ribs. The spray of hot arterial blood across your face. You fled south through the black woods of the Coldspine foothills with blood on your hands and the Baron's tracking hounds howling in the valley behind you.
+The impact still aches in your forearms: the splintering crunch as the head split the tax collector's collarbone to the ribs, and hot blood splashing across your face. You fled south through the cold woods of the Coldspine foothills with blood on your hands and the Baron's hounds baying in the valley behind you.
 
-For three days you wandered the border scrublands like a starving ghost, living on pond water and bitter roots. Cold, hollow-eyed, and hunted for murder, you stumbled down out of the shale gullies into the [b]Limestone Cut[/b] road junction, where the Iron Carrion's black banner fluttered above an outbound marching camp. 
+For three days you kept to the border scrub, living on pond water and bitter roots. Cold, hollow-eyed, and hunted for murder, you stumbled out of the shale gullies into the [b]Limestone Cut[/b] junction, where the Iron Carrion's black banner flew above an outbound camp.
 
-Inside the waystation, Sergeant Varren was filling the last gaps in the Carrion's files with Gilded Scales charter silver before the column marched east through the Black Sinks Gatehouse. He took one look at the dried blood caked under your fingernails, slid a steaming bowl of mutton stew across the greasy oak table, and dropped a heavy iron shilling beside it.
+Inside the waystation, Sergeant Varren was filling the last gaps in the company's ranks with Gilded Scales charter silver before the march east. He took one look at the dried blood under your fingernails, slid a steaming bowl of mutton stew across the oak table, and dropped a heavy coin beside it.
 
-"Eat, boy," Varren had grunted. "Then put your thumb on the parchment. The Carrion doesn't ask who you killed, and the Baron's dogs don't cross into the Valen Reach to search our baggage trains."
+"Eat, boy," Varren had grunted. "Then put your thumb on the page. The Carrion doesn't ask who you killed, and the Baron's dogs don't cross into the Valen Reach to search our wagons."
 
-You ate the stew. You took the iron. And the farmer's son died at that table.
+You ate the stew, pocketed the coin, and put your thumb on the ink.
 
 *goto choose_race
 
 *label flashback_slums
 *set scenery_subplace "prologue_flashback_dredge"
-The stench of rotting fish, raw sewage, and cheap jasmine perfume in the canal slums of [b]Dredge-End[/b] in [b]Port Valen[/b], the capital where men were sold for copper and killed for silver.
+The stench of rotting fish, raw sewage, and cheap jasmine in the canal slums of [b]Dredge-End[/b] in [b]Port Valen[/b], where men were sold for copper and killed for silver.
 
-You had pried open the private strongbox of a crooked [b]Black Oath[/b] landing-warden who had been skimming punt-tolls from his own river brotherhood along the cut. But the muscle he kept on his private payroll, two hundred pounds of scarred dock-brawler with gold teeth, cornered you in the blind alley behind the canal brothel. When his butcher's cleaver flashed in the lantern light, your reflexes were already moving. 
+You had pried open the private strongbox of a crooked [b]Black Oath[/b] landing-warden who was skimming punt-tolls from his own river brotherhood along the cut. The muscle he kept on his private payroll, two hundred pounds of scarred dock-brawler with gold teeth, cornered you in the blind alley behind the canal brothel. When his cleaver flashed in the lantern light, you moved first.
 
-Two quick, vicious upward jabs of your bone-handled shiv beneath his floating ribs. He collapsed into the filthy gutter with a wet gurgle. You snatched his purse, scrambled over a spiked iron fence, and vanished into the fog just as the whistles of the Port Watch began to shriek through the alleys.
+Two quick upward jabs of your shiv beneath his ribs. He dropped into the gutter with a wet gurgle. You snatched his purse, scrambled over a spiked fence, and vanished into the fog just as Port Watch whistles began to shriek through the alleys.
 
-Until the brotherhood worked out their own warden had been skimming the count, Dredge-End was a rat-trap. You slipped into the mildewed bed of an empty grain wagon rolling northeast out of the city, hiding among flour sacks until the wagon halted at the [b]Marlcross[/b] drying sheds.
+Until the brotherhood worked out their own warden had been skimming the count, Dredge-End was a trap. You slipped into the mildewed bed of an empty grain wagon rolling northeast out of the city, hiding among flour sacks until it halted at the [b]Marlcross[/b] drying sheds.
 
-Across the pale marl tracks, the Iron Carrion's outbound column was encamped for the night on its march toward the Limestone Cut and the eastern border road. You knew their reputation: cutthroats, renegades, and veterans on Valen's road charter who answered to no magistrate or street boss while under contract.
+Across the pale marl tracks, the Iron Carrion's outbound column was camped for the night on its way toward the Limestone Cut and the eastern border. You knew their name: cutthroats, renegades, and veterans on Valen's charter who answered to no magistrate or street boss while under contract.
 
-You didn't wait for the hue and cry to reach the crossroads. You marched straight past the sentries, flipped a stolen silver mark onto the quartermaster's table, and offered your blades for the eastern campaign. You traded the gallows for a mercenary's cloak.
+Before the hue and cry could reach the crossroads, you walked straight past the sentries, flipped a stolen silver mark onto the quartermaster's table, and signed on for the eastern campaign. You traded the gallows for a mercenary's cloak.
 
 *goto choose_race
 
 *label flashback_scandal
 *set scenery_subplace ""
-Silk sheets, the heavy musk of spilled wine and lavender oil, and the muffled giggles of Baron Aldous Karr's younger wife in the high towers of [b]Karr's Keep[/b]. A glorious, reckless conquest, until the heavy oak doors splintered inward with the force of a battering ram.
+Silk sheets, spilled wine, lavender oil, and the muffled laughter of Baron Aldous Karr's younger wife in the high towers of [b]Karr's Keep[/b]. Reckless and sweet, right up until the oak doors splintered inward under a battering ram.
 
-Four household guardsmen with drawn rapiers flooded the chamber, their lantern light catching you half-naked. You didn't panic. You grabbed your velvet doublet, parried the lead guard's thrust with a heavy silver candelabra, and hurled yourself through the stained-glass window into the night.
+Four household guardsmen with drawn rapiers flooded the chamber, their lanterns catching you half-dressed. You grabbed your velvet coat, knocked the lead guard's thrust aside with a heavy silver candelabra, and threw yourself through the window into the night.
 
-The fall through the keep's rose arbor bruised your ribs and shredded your skin, but you hit the cobblestones running. By morning, Baron Karr's decree had declared your noble blood forfeit, your family lands seized by the local court, and your head priced for the executioner's block. Your family had held those lands on an old imperial patent, one no crown official had inspected or renewed in your grandfather's lifetime, a formality that meant nothing until the moment a baron's grudge decided it meant nothing at all. You pawned your signet ring at a Coldspine border post for common woolens and a handful of silver, slipping south into the Valen Reach.
+The fall through the keep's rose arbor bruised your ribs and tore your skin, but you hit the cobblestones running. By morning, Baron Karr had declared your noble blood forfeit, seized your family lands through the local court, and priced your head for the block. Your family had held those lands on an old imperial patent no crown official had checked in your grandfather's lifetime, a paper that held until a baron's grudge tore it up. You pawned your signet ring at a Coldspine border post for plain woolens and a handful of silver, then slipped south into the Valen Reach.
 
-Sitting alone in a wayside tavern at [b]Marlcross[/b], counting the last coppers from your pawned ring while mud-splashed grain-carters jostled your elbow without a second glance, you overheard a scarred Carrion lieutenant and two company veterans drinking before their column marched east through the Limestone Cut. They spoke with the crude, terrifying freedom of people who wore no king's colors: the Gilded Scales paid the company by contract, but Captain Vane, not a factor or a baron, gave its orders in the field.
+Sitting alone in a wayside tavern at [b]Marlcross[/b], counting the last coppers from your pawned ring while muddy carters jostled your elbow, you overheard a scarred Carrion lieutenant and two veterans drinking before their march east through the Limestone Cut. They spoke with the blunt freedom of people who wore no lord's colors: the Gilded Scales paid the company by contract, and Captain Vane, not a factor or a baron, gave its orders in the field.
 
-You approached their table. You offered no noble excuses and asked for no pity. You asked for a contract.
+You walked over to their table and asked for a contract.
 
 "High blood," the lieutenant had sneered, looking over your hands with amused contempt. "Can you bleed like a common dog, lad?"
 
-"Try me," you answered coldly.
+"Try me," you answered.
 
-He laughed, tossed you a leather arming doublet, and had the clerk scratch your new name into the ledger. You buried the nobleman that night, trading a ruined name for the absolute freedom of the sword.
+He laughed, tossed you a leather coat, and had the clerk scratch your new name into the company book. You left your old name behind that night for the freedom of a paid contract.
 
 *goto choose_race
 
 *label choose_race
 *set scenery_subplace "prologue_carrion_compound"
-The clerk sets his iron pen down for a moment, studying your face and frame with a more clinical eye than before. "Summer clerk left half your line smudged," he mutters, squinting at the damp vellum. "What blood do I mark down for the pay roll, and the burial detail if the gatehouse takes you? Different bones get dug different holes."
+The clerk sets his pen down for a moment, studying your face and frame. "Summer clerk left half your line smudged," he says, squinting at the damp page. "What blood do I mark down for the pay roll, and the burial detail if the gatehouse takes you? Different bones get dug different holes."
 
 *choice
   # [b]Human[/b]: common stock, stubborn enough to survive anywhere.@{show_stat_hints  [+1 to All Six Stats]|}
@@ -215,7 +220,7 @@ The clerk sets his iron pen down for a moment, studying your face and frame with
       *set constitution +1
       *set stat_bump_locked true
       *set locked_stat_bump_page_id page_id
-    The clerk eyes your jaw and doesn't bother hiding his relief. "Half-Orc. Good—scares the debt collectors off faster than steel does. Not that the Carrion cares what you are, so long as you swing hard."
+    The clerk eyes your jaw and doesn't bother hiding his relief. "Half-Orc. Good, scares the debt collectors off faster than steel does. Not that the Carrion cares what you are, so long as you swing hard."
     *goto_scene prologue/class_select choose_class
 
   # [b]Halfling[/b]: small, quick, and chronically underestimated.@{show_stat_hints  [+2 DEX, Reroll Nat-1s]|}
@@ -224,7 +229,7 @@ The clerk sets his iron pen down for a moment, studying your face and frame with
     *set race_desc "Small, quick, and endlessly underestimated. Slips through gaps and guards' attention alike that a bigger body never could."
     *set race_darkvision false
     *set race_trait_title "Lucky"
-    *set race_trait_desc "Whenever the dice betray you with a natural 1, fate gives you one immediate reroll—no questions asked."
+    *set race_trait_desc "Whenever the dice betray you with a natural 1, fate gives you one immediate reroll, no questions asked."
     *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
       *set dexterity +2
       *set stat_bump_locked true
@@ -241,134 +246,150 @@ The clerk sets his iron pen down for a moment, studying your face and frame with
     *set race_trait_desc "Thaumaturgy can amplify your voice, alter your eyes, and move doors during certain social encounters."
     *set player_resist_types "fire"
     *set race_cantrip "thaumaturgy"
-    *set race_cantrip_desc "Thaumaturgy—small, innate parlor tricks of infernal blood: your voice booms like three men, your eyes flash brimstone-red, doors creak open or slam shut untouched. Nothing that draws blood, but plenty that unsettles a room."
+    *set race_cantrip_desc "Thaumaturgy: small, innate parlor tricks of infernal blood. Your voice booms like three men, your eyes flash brimstone-red, and doors creak open or slam shut untouched. Nothing that draws blood, but plenty that unsettles a room."
     *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
       *set charisma +2
       *set intelligence +1
       *set stat_bump_locked true
       *set locked_stat_bump_page_id page_id
-    The clerk's eyes flick to your horns, then back to the ledger, his jaw tight. "Tiefling," he mutters, tracing the letters slower than usual. "Chaplain's lot won't like that. Chaplain's lot don't like much, though. Long as you march and don't set the supply wagons on fire, the Carrion won't ask whose blood is in you."
+    The clerk's gaze flicks to your horns, then back to the book, his jaw tight. "Tiefling," he says quietly, tracing the letters slower than usual. "Chaplain's lot won't like that. Chaplain's lot don't like much, though. Long as you march and don't set the supply wagons on fire, the Carrion won't ask whose blood is in you."
     *goto_scene prologue/class_select choose_class
 
   # [b]Hexblood[/b]: altered by a bargain with something ancient.@{show_stat_hints [+1 CON, +1 CHA, Darkvision]|}
     *set race "hexblood"
     *set race_title "Hexblood"
-    *set race_desc "Fey-touched and strange—skin gone faintly grey, eyes too still, the lingering shape of an old bargain with something inhuman that was never fully explained to anyone, including you."
+    *set race_desc "Fey-touched and strange: skin gone faintly grey, gaze too still, the lingering shape of an old bargain with something inhuman that was never fully explained to anyone, including you."
     *set race_darkvision true
     *set race_trait_title "Hex Magic"
     *set race_trait_desc "Innate Hex can be cast once per Long Rest, and Disguise Self is part of your innate magic."
     *set race_cantrip "disguise_self"
-    *set race_cantrip_desc "Disguise Self—you can innately blur your own face and voice into someone else's for a short while, a lingering scrap of the hag's craft that remade you. Never taught, never fully understood, just there when you reach for it."
+    *set race_cantrip_desc "Disguise Self: you can innately blur your own face and voice into someone else's for a short while, a lingering scrap of the hag's craft that remade you. Never taught, never fully understood, just there when you reach for it."
     *set race_cantrip_2 "hex"
-    *set race_cantrip_2_desc "Hex—a murmured curse laid on one target for ten rounds. Each attack-roll hit against it deals another 1d6 necrotic damage, and if it falls you can move the curse to a new target with a bonus action."
+    *set race_cantrip_2_desc "Hex: a murmured curse laid on one target for ten rounds. Each attack-roll hit against it deals another 1d6 necrotic damage, and if it falls you can move the curse to a new target with a bonus action."
     *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
       *set constitution +1
       *set charisma +1
       *set stat_bump_locked true
       *set locked_stat_bump_page_id page_id
-    The clerk's pen freezes over the page. He looks at your eyes a beat too long before writing anything down. "...Hexblood," he says carefully, like the word itself might be listening. "Didn't ask, don't want to know. Just don't let Varren see you do anything unnatural before the pay ledger's settled."
+    The clerk's pen freezes over the page. He holds your gaze a beat too long before writing anything down. "Hexblood," he says carefully, keeping his voice low. "Didn't ask, don't want to know. Just don't let Varren see you do anything unnatural before the pay book's settled."
     *goto_scene prologue/class_select choose_class
 
 *label intake_profile
-The clerk's pen hovers above the page as he squints at you through the flickering candlelight, sizing up your face.
+The clerk's pen hovers above the page as he squints at you through the candlelight, sizing up your face.
 
-"Pay ledger needs your age and description so nobody claims a dead man's share at Alderford," he mutters, shivering as the freezing drizzle drips from his wool hood. "How many winters have you seen?"
+"Pay roll needs your age and description so nobody claims a dead man's share at Alderford," he says, shivering as drizzle drips from his wool hood. "How many winters have you seen?"
 
 *choice
-  # [b]Nineteen winters[/b]: young and lean, hardened early by the frontier road.
+  # [b]Nineteen winters[/b]: young and lean, hardened early.
     *set age 19
     *set age_desc "Nineteen"
+    "Nineteen," you tell him. He writes it down without looking up.
     *goto choose_build
-  # [b]Twenty-four winters[/b]: in your physical prime, hardened by toil.
+  # [b]Twenty-four winters[/b]: in your prime, hardened by toil.
     *set age 24
     *set age_desc "Twenty-four"
+    "Twenty-four," you say. He scratches the figure into the margin.
     *goto choose_build
-  # [b]Twenty-nine winters[/b]: a weathered survivor with cynical eyes.
+  # [b]Twenty-nine winters[/b]: weathered and watchful.
     *set age 29
     *set age_desc "Twenty-nine"
+    "Twenty-nine," you say. He gives a brief grunt and marks it down.
     *goto choose_build
 
 *label choose_build
-"And your build?" the clerk grunts, pen scratching. "How do I mark you down?"
+He raises the lantern a notch to look over your shoulders. "I'll mark your build next. Stand straight a second."
 
 *choice
-  # [b]Broad and heavy-set[/b]: solid as an anvil, built for the shield-wall.
+  # [b]Broad and heavy-set[/b]: solid as an anvil, built for the front rank.
     *set build "broad"
     *set build_desc "Broad-shouldered and heavy-set"
+    You square your shoulders under the awning. "Broad enough," he grunts, pen scratching.
     *goto choose_features
   # [b]Lean and wiry[/b]: light on your feet, built for speed.
     *set build "wiry"
     *set build_desc "Lean, wiry, and swift"
+    You shift your weight off the cask. "Lean, quick on your feet," he scribbles.
     *goto choose_features
   # [b]Tall and watchful[/b]: an imposing frame, a guarded posture.
     *set build "tall"
     *set build_desc "Tall, sharp-featured, and imposing"
+    You straighten to your full height beneath the canvas. "Tall," he notes, dipping his pen again.
     *goto choose_features
 
 *label choose_features
-"And your coloring?" the clerk grumbles, scratching ink onto the page.
+"Hair and eyes," he grumbles, squinting past the candle flame.
 
 *choice
   # Shaved scalp close to the skin, with cold flint-grey eyes.
     *set hair_eyes "Shaved scalp, flint-grey eyes"
+    He tilts the lantern closer and marks down your close-shaved crown and grey gaze.
     *goto choose_skin
-  # Shaggy raven-black hair, with hollow, watchful dark eyes.
+  # Shaggy raven-black hair, with watchful dark eyes.
     *set hair_eyes "Shaggy dark hair, hollow dark eyes"
+    He squints past the flame and jots down your shaggy black locks.
     *goto choose_skin
-  # Rough ash-brown hair, with sharp, calculating hazel eyes.
+  # Rough ash-brown hair, with calculating hazel eyes.
     *set hair_eyes "Rough ash-brown hair, sharp hazel eyes"
+    He gives a short grunt and sets down your rough ash-colored mop and hazel stare.
     *goto choose_skin
-  # Pale straw-blond hair, with piercing amber eyes.
+  # Pale straw-blond hair, with amber eyes.
     *set hair_eyes "Pale blond hair, piercing amber eyes"
+    He lifts a brow at the pale straw-blond streak and scratches the note into the margin.
     *goto choose_skin
   # Short black curls, cropped tight, with warm brown eyes.
     *set hair_eyes "Short black curls, warm brown eyes"
+    He nods once and inks your tight curls beside the rest of your description.
     *goto choose_skin
 
 *label choose_skin
-"And your complexion?" the clerk asks, turning the lantern so the light rakes across you. "Ink or quill for the description?"
+He turns the lantern so the light crosses your face. "Last line. Skin tone, so the quartermaster can tell you from the next corpse."
 
 *choice
   *if (race = "hexblood")
     # [b]Hexblood: Ashen Hide[/b]: ashen grey skin, faintly luminous.
       *set skin_tone "Ashen grey, faintly luminous"
+      He hesitates a beat, then marks down "ashen" in cramped, uneven letters.
       *goto munitions_scene
 
   *if (not(race = "hexblood"))
     # Pale, freckled skin, the sort that burns and peels in any real sun.
       *set skin_tone "Pale, freckled skin"
+      "Pale, freckled," he mutters, adding the last note to your line.
       *goto munitions_scene
 
   *if (not(race = "hexblood"))
     # Sun-darkened and weather-worn, the color of someone who lives under open sky.
       *set skin_tone "Sun-darkened, weathered skin"
+      "Weathered, sun-browned," he grunts, blotting the wet ink with his thumb.
       *goto munitions_scene
 
   *if (not(race = "hexblood"))
     # Deep brown skin, smooth and unmarked.
       *set skin_tone "Deep brown skin"
+      "Deep brown, no scars," he notes, finishing the line with a quick stroke.
       *goto munitions_scene
 
   *if (not(race = "hexblood"))
     # Rich, dark umber skin that drinks the lantern-light.
       *set skin_tone "Rich umber skin"
+      "Rich umber," he finishes, capping his inkhorn with a dull click.
       *goto munitions_scene
 
 *label munitions_scene
 *set met_varren true
-The clerk snaps his ledger shut with a hollow thud, dragging you back to the cold, miserable reality of the eastern marsh-fringe.
+The clerk snaps his pay book shut with a hollow thud.
 
-"Right," he grunts, wiping ink from his pen. "Survive tomorrow's breach, ${name}, and the paymaster settles your campaign contract at Alderford before the barges drop downriver to Port Valen."
+"Right," he says, wiping ink from his pen. "Survive tomorrow's breach, ${name}, and the paymaster settles your campaign contract at Alderford before the barges drop downriver to Port Valen."
 
-Before you can answer, two heavy wooden munitions crates and a brine barrel hit the mud twenty paces away with a splintering crash that shakes the earth.
+Before you can answer, two heavy wooden crates and a brine barrel hit the mud twenty paces away with a splintering crash.
 
 "BREACH STORES, YOU DOGS!"
 
-Sergeant Varren stalks into the torchlight like an ill-tempered bear. A massive brute in his early fifties with the heavy, rolling stride of an old foot-soldier, half his leathery face is crisscrossed by jagged siege-scars from the Redfort breach. Beneath cropped grizzled steel hair, one milky damaged eye and one piercing dark eye fix on the wagons as he kicks the banded supply barrels onto their sides in his battered plate brigandine. Fresh bodkin sheaves, spare spear-hafts, dry campaign cloaks, and pots of tallow blade-grease spill into the churned clay.
+Sergeant Varren stalks into the torchlight. Broad-shouldered and in his early fifties, half his leathery face is crossed by old jagged scars, one eye gone milky white while the other sweeps the wagons. He kicks a banded barrel onto its side, spilling arrow sheaves, spare shafts, dry cloaks, and pots of tallow into the clay.
 
-"Check your harnesses and draw fresh stores!" Varren roars, shoving a sluggish file-man out of his path. "Those squatters locked the Black Sinks Gatehouse behind us, and nobody gets back through the Cut to Alderford until we pry it open! Draw dry woolens, grease your iron, and report for division assignments at the dawn horn!"
+"Check your harnesses and draw fresh stores!" Varren roars, shoving a slow soldier out of his path. "Those squatters locked the Black Sinks Gatehouse behind us, and nobody gets back through the Cut to Alderford until we pry it open! Draw dry woolens, tend your gear, and report for division muster at the dawn horn!"
 
-Soldiers from the eastern patrol files crowd around the tailgates, trading out split boots and weather-rotted straps before tomorrow's assault.
+Soldiers from the eastern patrol files crowd around the tailgates, trading out split boots and rotted straps before tomorrow's assault.
 
 *if (origin = "ruined")
   *goto munitions_ashbrook
@@ -383,21 +404,10 @@ Soldiers from the eastern patrol files crowd around the tailgates, trading out s
 *set equipped_hands_id "starting_gloves"
 *set equipped_waist_id "starting_belt"
 *set equipped_feet_id "starting_boots"
-The quartermaster checks your name against the patrol tally and drops a dry cloak and a fresh pair of heavy boots onto your arms. "Division muster is at first horn," he grunts, jerking his chin at the next soldier in line. "Varren's sorting the road files into breach units at dawn."
+The quartermaster checks your name against the patrol list and drops a dry cloak and a fresh pair of heavy boots onto your arms. "Division muster is at first horn," he grunts, jerking his chin at the next soldier in line. "Varren's sorting us into breach units at dawn."
 
 *gosub_scene equipment grant_class_armor
 *goto choose_weapon_ashbrook
-
-*label choose_weapon_ashbrook
-Beside the open crate, a lean, sharp-featured young woman barely twenty-one with unruly raven hair tied in fraying cord gets jostled into the mud by a burly pikeman. She recovers instantly with feral grace, her watchful amber-hazel eyes narrowing as she snatches a fresh sheaf of black-fletched bodkin arrows from the barrel to replenish the quiver across her boiled-leather jerkin before anyone else can touch them.
-
-Wiping a streak of muddy rain from her jaw, she catches your eye through the drizzle.
-
-"They're breaking up the road-march files at dawn," she mutters under her breath. "Splitting us between Varren's vanguard, Kestrel's scouts, and the Cadre to storm the causeway."
-
-*gosub_scene equipment grant_class_weapons
-You check the balance and fittings on your ${weapon}, ensuring the eastern road campaign hasn't loosened what you'll need at the gatehouse.
-*goto ready_camp
 
 *label munitions_outlaw
 *set equipped_head_id "none"
@@ -405,21 +415,10 @@ You check the balance and fittings on your ${weapon}, ensuring the eastern road 
 *set equipped_hands_id "starting_gloves"
 *set equipped_waist_id "starting_belt"
 *set equipped_feet_id "starting_boots"
-The quartermaster looks your road-worn kit over once, drops a dry cloak and a fresh pair of boots into your arms, and marks your tally. "Division muster is at first horn," he says. "Varren's sorting the road files into breach units at dawn."
+The quartermaster looks your worn kit over once, drops a dry cloak and a fresh pair of boots into your arms, and ticks your name off the roll. "Division muster is at first horn," he says. "Varren's sorting us into breach units at dawn."
 
 *gosub_scene equipment grant_class_armor
 *goto choose_weapon_outlaw
-
-*label choose_weapon_outlaw
-Beside the open crate, a lean, sharp-featured young woman barely twenty-one with unruly raven hair tied in fraying cord gets jostled into the mud by a burly pikeman. She recovers instantly with feral grace, her watchful amber-hazel eyes narrowing as she snatches a fresh sheaf of black-fletched bodkin arrows from the barrel to replenish the quiver across her boiled-leather jerkin before anyone else can touch them.
-
-Wiping a streak of muddy rain from her jaw, she catches your eye through the drizzle.
-
-"They're breaking up the road-march files at dawn," she mutters under her breath. "Splitting us between Varren's vanguard, Kestrel's scouts, and the Cadre to storm the causeway."
-
-*gosub_scene equipment grant_class_weapons
-You check the balance and fittings on your ${weapon}, ensuring the eastern road campaign hasn't loosened what you'll need at the gatehouse.
-*goto ready_camp
 
 *label munitions_disgraced
 *set equipped_head_id "none"
@@ -427,37 +426,39 @@ You check the balance and fittings on your ${weapon}, ensuring the eastern road 
 *set equipped_hands_id "starting_gloves"
 *set equipped_waist_id "starting_belt"
 *set equipped_feet_id "starting_boots"
-The quartermaster glances at your travel-worn clothes, checks the patrol roster, and hands you a dry cloak and a fresh pair of boots. "Division muster is at first horn," he says. "Varren's sorting the road files into breach units at dawn."
+The quartermaster glances at your travel-worn clothes, checks the patrol list, and hands you a dry cloak and a fresh pair of boots. "Division muster is at first horn," he says. "Varren's sorting us into breach units at dawn."
 
 *gosub_scene equipment grant_class_armor
 *goto choose_weapon_disgraced
 
+*label choose_weapon_ashbrook
+*label choose_weapon_outlaw
 *label choose_weapon_disgraced
-Beside the open crate, a lean, sharp-featured young woman barely twenty-one with unruly raven hair tied in fraying cord gets jostled into the mud by a burly pikeman. She recovers instantly with feral grace, her watchful amber-hazel eyes narrowing as she snatches a fresh sheaf of black-fletched bodkin arrows from the barrel to replenish the quiver across her boiled-leather jerkin before anyone else can touch them.
+Beside the open crate, a lean young woman with black hair tied back in cord gets bumped into the mud by a burly pikeman. She catches her balance fast, narrowing her hazel eyes as she snatches a fresh bundle of arrows from the barrel to fill the quiver slung over her leather coat.
 
-Wiping a streak of muddy rain from her jaw, she catches your eye through the drizzle.
+Wiping muddy rain from her jaw, she catches your eye through the drizzle.
 
-"They're breaking up the road-march files at dawn," she mutters under her breath. "Splitting us between Varren's vanguard, Kestrel's scouts, and the Cadre to storm the causeway."
+"Breaking up the patrol files at dawn," she grumbles, jerking her chin toward Varren. "Half of us won't even know who's at our elbow when we hit the causeway."
 
 *gosub_scene equipment grant_class_weapons
-You check the balance and fittings on your ${weapon}, ensuring the eastern road campaign hasn't loosened what you'll need at the gatehouse.
+You check the balance and fittings on your ${weapon}, making sure the eastern patrols haven't loosened what you'll need at the gatehouse.
 *goto ready_camp
 
 *label ready_camp
 *set met_lyra true
 *set intake_completed true
 *gosub_scene character_stats update_dnd_stats
-You wipe the thick packing grease from your hands with a scrap of burlap.
+You wipe the packing grease from your hands with a scrap of burlap.
 
-The raven-haired archer slides her quiver strap across her shoulder and gives your kit a quick, appraising nod. "Saw your file burning out that bandit palisade east of the scrub hills last week," she says. "We've marched the same column since Marlcross and never shared a fire. I'm Lyra."
+The archer slides her quiver strap across her shoulder and gives your kit a quick nod. "Saw your file burning out that bandit palisade east of the scrub hills last week," she says. "We've marched the same column since Marlcross and never shared a fire. I'm Lyra."
 
-"${name}," you reply.
+"${name}," you tell her, tossing the burlap back into the crate. "Looks like we're sharing a causeway before we share a fire."
 
-"Keep your head down tomorrow, ${name}," she says with a brief nod, just before Varren's booming roar orders the soldiers away from the wagons.
+"Keep your head down tomorrow, ${name}," she says with a brief nod, just before Varren's roar drives the crowd away from the wagons.
 
-The smoke of wet peat fires drifts thick through the rows of tents. You shoulder your gear, push past the knots of swearing mercenaries, and find your place in the mud of the encampment.
+The smoke of wet peat fires drifts thick through the rows of tents. You shoulder your gear, push past the knots of swearing mercenaries, and find your place in the mud of the camp.
 
-*page_break Step into the encampment...
+*page_break Step into the encampment…
 *set camp_actions_left 4
 *set time_period "Evening"
 *finish

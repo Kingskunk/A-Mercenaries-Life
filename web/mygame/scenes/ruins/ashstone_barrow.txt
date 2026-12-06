@@ -478,15 +478,20 @@ You duck under the roots that hang over the lintel and step through the doorway.
   *goto ab_encounter
 *goto ab_here
 
-*comment THE RATS (2026-12-06). The table (ab_table) has three rows of giant rats, so a run meets them at most three times. The rats begin unaware, as the Silt-Gate
-*comment mire-rats do: creep up (Stealth DC 13, a pass is a surprise round), stand and let them come, or back away (Stealth DC 11). Two of the library's
-*comment "mire_rat", named giant rats. A fight lost ("rescued") blacks out; a fight fled is one step back.
+*comment THE RATS (2026-12-06). The table (ab_table) offers one row of giant rats until three encounters have been met since the barrow last refilled (ab_rats_met); then
+*comment the hallways go quiet until the next refill. Rats drop nothing, so this is a cap on the annoyance, not on farming. Each pack is 2 or 3 rats (ab_rats_n, rolled once
+*comment per encounter page). The rats begin unaware, as the Silt-Gate mire-rats do: creep up (Stealth DC 13, a pass is a surprise round), stand and let them come, or back
+*comment away (Stealth DC 11). The library's "mire_rat", named giant rats. A fight lost ("rescued") blacks out; a fight fled is one step back.
 *label ab_encounter
 *set dg_enc_now false
+*if (not(ab_rats_page = page_id))
+  *set ab_rats_page page_id
+  *set ab_rats_met + 1
+  *rand ab_rats_n 2 3
 *comment The barrow is lit everywhere (ab_here sets the same), and a replay of this page must read it the same.
 *set dg_lit_here true
 
-A dry scrabbling comes from the rubble along the wall, and then a chorus of thin squeals. Two rats the size of terriers push out from between the stones and stop in the middle of the passage, noses working, their fur grey with dust. The larger one has a torn ear. They nose along the floor, busy with something there.
+A dry scrabbling comes from the rubble along the wall, and then a chorus of thin squeals. @{(ab_rats_n = 3) Three|Two} rats the size of terriers push out from between the stones and stop in the middle of the passage, noses working, their fur grey with dust. @{(ab_rats_n = 3) The biggest has a torn ear, and the third hangs back at the edge of the rubble|The larger one has a torn ear}. They nose along the floor, busy with something there.
 *choice
   # Creep up on them and strike first.@{show_stat_hints  [DEX (Stealth) DC 13, a pass takes the first strike]|}
     *gosub_scene dice_engine roll_skill_check 13 "stealth" "" "" "" "" ""
@@ -497,13 +502,13 @@ A dry scrabbling comes from the rubble along the wall, and then a chorus of thin
       *set combat_player_surprise true
       [b][🗡️ Unnoticed: the rats lose their first turn and you strike with advantage][/b]
     *else
-      A chip of stone cracks under your heel, and both heads snap round. The squeals stop for a breath, and then the pair come at you low and fast.
+      A chip of stone cracks under your heel, and @{(ab_rats_n = 3) every head snaps|both heads snap} round. The squeals stop for a breath, and then @{(ab_rats_n = 3) all three|the pair} come at you low and fast.
 
       *set combat_enemy_advantage true
       [b][⚠️ Spotted: the rats strike first][/b]
     *goto ab_rats_fight
   # Stand your ground and let them come.
-    You stamp once on the stone. Both heads turn, and the pair come at you together.
+    You stamp once on the stone. @{(ab_rats_n = 3) Every head turns, and all three|Both heads turn, and the pair} come at you together.
     *goto ab_rats_fight
   # Back away quietly.@{show_stat_hints  [DEX (Stealth) DC 11]|}
     *gosub_scene dice_engine roll_skill_check 11 "stealth" "" "" "" "" ""
@@ -511,14 +516,14 @@ A dry scrabbling comes from the rubble along the wall, and then a chorus of thin
       You ease back the way you came, one placed step at a time, until the squealing is a mutter in the rubble behind you.
       *goto ab_step_back
     *else
-      Your boot scrapes the floor as you back away. The squealing stops, and both rats wheel toward the sound.
+      Your boot scrapes the floor as you back away. The squealing stops, and @{(ab_rats_n = 3) all three rats wheel|both rats wheel} toward the sound.
 
       *set combat_enemy_advantage true
       [b][⚠️ Spotted: the rats strike first][/b]
       *goto ab_rats_fight
 
 *label ab_rats_fight
-*set scenery_combat_place "ashstone_barrow"
+*set scenery_combat_place "ashstone_barrow_hallway"
 *set combat_terrain_layout "fixed"
 *comment The battlefield (2026-12-06): loose rubble across the passage.
 *set combat_terrain1_type "difficult_terrain"
@@ -530,9 +535,15 @@ A dry scrabbling comes from the rubble along the wall, and then a chorus of thin
 *set combat_lib_2 "mire_rat"
 *set combat_enemy2_name_override "Giant Rat (Flank)"
 *set combat_enemy2_epithet_override "the flanking giant rat"
+*comment The third rat (a pack of three) starts at Mid-Range, as the Silt-Gate's rear mire-rat does.
+*if (ab_rats_n = 3)
+  *set combat_lib_3 "mire_rat"
+  *set combat_enemy3_name_override "Giant Rat (Rear)"
+  *set combat_enemy3_epithet_override "the third giant rat"
+  *set combat_enemy3_range 2
 *gosub_scene dungeon dg_fight_prep
 *set combat_player_can_die true
-*comment MORALE OFF: the victory text says both rats were beaten.
+*comment MORALE OFF: the victory text says every rat was beaten.
 *set combat_no_morale true
 *gosub_scene combat fight_library
 *set combat_player_can_die false
@@ -846,7 +857,7 @@ You come out of the passage straight into their firelight, and the two of them a
 
 *comment THE FIGHT in the hall. The lackeys from the stair (slots 3 to 5) join on round 4 if they are still camped outside.
 *label ab_inner_fight
-*set scenery_combat_place "ashstone_barrow"
+*set scenery_combat_place "ashstone_barrow_coffin_hall"
 *set combat_terrain_layout "fixed"
 *comment The battlefield (2026-12-06): an open coffin at your side, rubble from the fallen roof between you, and the brigands crates behind them.
 *set combat_terrain1_type "cover"
@@ -1080,7 +1091,7 @@ You pick the least sour of the bedrolls and lay it out against the wall, where t
 
 [b]◈ HALLWAY 1[/b]
 *line_break
-The way from the Coffin Hall runs through a small room with a fire bowl, down a short flight of steps and round to the south, and comes out here in a long, low passage. Roots have broken through the joints in the roof and hang down in pale tangles, and dry earth crumbles underfoot. To the west, the passage goes on.
+The way from the Coffin Hall runs through a small room with a fire bowl, down a short flight of steps and round to the south, and comes out here in a long, low passage. Pale roots have pushed through the joints at the foot of the walls and creep out across the flagstones, and grit crunches underfoot. To the west, the passage goes on.
 *choice
   # Go east, back to the Coffin Hall.
     *set dg_dest "asb_r1"
@@ -1901,20 +1912,18 @@ A wide hall opens out, its floor broken by great heaps of fallen rock. Webs are 
 *comment DUNGEON HOOKS called from dungeon.txt by dg_table "ashstone_barrow".
 *comment ------------------------------------------------------------------------------------
 *comment Giant rats, three times a run at most (the picker never repeats a row in one run). Only Hallways 1 and 5 roll (ab_move, ab_wait).
+*comment One row while the refill's three rat encounters are not all met. Its id changes with each meeting (rats_1 to rats_3), so the run's no-repeat history never hides it.
 *label ab_table
-*set dg_trow_count 3
-*set dg_trow_id_1 "rats_a"
-*set dg_trow_lo_1 1
-*set dg_trow_hi_1 1
-*set dg_trow_id_2 "rats_b"
-*set dg_trow_lo_2 1
-*set dg_trow_hi_2 1
-*set dg_trow_id_3 "rats_c"
-*set dg_trow_lo_3 1
-*set dg_trow_hi_3 1
+*set dg_trow_count 0
+*if (ab_rats_met < 3)
+  *set dg_trow_count 1
+  *set dg_trow_id_1 ("rats_" & (ab_rats_met + 1))
+  *set dg_trow_lo_1 1
+  *set dg_trow_hi_1 1
 *return
 
 *label ab_respawn
+*set ab_rats_met 0
 *set dg_done_asb_x1 false
 *set dg_done_asb_r1 false
 *set dg_done_asb_j1 false

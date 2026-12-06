@@ -37,7 +37,7 @@
 
 ### What the player must learn from Rennick
 1. **What** goes onto the barges under his seal, and whether the myrrh-gum and bone ash are all of it.
-2. **Who** he clears it for: who stands behind the Morvath name.
+2. **Who** he clears it for: who stands behind the Morvath name (his uncle, Severin).
 3. **Where** it comes from before it reaches the wharf. This is the thread to the Ashstone Barrow and "the Factor."
 
 ### Rennick himself (the user's decisions)
@@ -46,25 +46,65 @@
 * **The Rennick family:** sleazy merchants deep in the criminal underworld: drugs, trafficking, theft, murder. They rank as nobles on the rung of the heads of merchant houses.
 * **His uncle** is the merchant lord behind the cargo, a close relation who leads a minor house. Osric's clerk's post serving under Factor Morzan is probably the best thing that has ever happened to him.
 * **The coup:** Osric hates his uncle and wants to take over the family's criminal business. He is too much of a coward to fight for it and hides behind the thugs he pays.
+* **Why he hates him: Rook.** Severin made a hired brigand his right hand and gives him the real work while his own nephew stamps barrels on a clerk's wage. Personal, petty and humiliating. Osric voices it in his own words; he never quotes or echoes Rook's rant.
+* **He knows nothing about the Nine Court.** He clears Morvath cargo and takes his cut; who buys it and why is beyond him. No question, check or flag gets Court lore out of him.
+* **Still at his post, moved to the weir lock** in every playthrough, clearing barges (which is why his seal is on the manifest). If the player reported him to Morzan in the prologue (`rennick_reported`), the move was a demotion and a fine that Severin's influence kept from being worse, and he blames the player. If not, it was a quiet promotion.
 
 ### How the encounter runs (the user's decisions)
-* There are several ways to reach him (the toll booth, catching him off the post, the paper trail), and **every route ends at Rennick's house**.
+* **Two routes to build now, and every route ends at Rennick's house:**
+  * **The toll-post.** Lean on him at the weir lock. An evening at the Drowned Oar is a second way to start this same route (it absorbs "catch him off the post").
+  * **The paper trail.** Orlov's toll books at the Factor's Hall show which barges he clears; Talia and Maren help here rather than being a route of their own. A way in for quieter players, with no violence.
 * **At the toll booth,** the intimidation check has the same result whether it passes or fails: Rennick says "not here" and tells the player to meet him at his house.
 * **At his house,** Rennick tries to convince the player to kill his uncle for him.
+* **The toll-post:** a squat stone hut at the head of the weir lock. Barges wait at a chain boom across the channel. A Scales placard, a shuttered window with a ledger shelf behind it, a smoking brazier, and his two dock-guards on a bench.
+* **His house:** up on the mill bank, a narrow townhouse he can't really afford, crammed with too much good furniture, no servants, one strongbox.
+* **The handover.** He promises **5 gold crowns** (about three weeks of a labourer's pay, fair for a deadly barrow). Being a cheat, he puts **3** on the table; a Persuasion or Intimidation check gets the full 5. His two dock-guards stand in the room, but he won't risk a fight.
+* **Keeping the ring instead (the user's decision, 2026-12-06).** Whoever holds the ring holds Osric, so no path loses House Morvath as a giver of criminal work. Nothing is built for this now; it shapes later jobs.
+  * **Held as leverage.** The player keeps the ring. Osric is furious but can't take the house without the seal, so he swallows it and keeps the offer open, and his criminal work goes to the player. Handing the ring over later pays more than the first offer (coin or a favour).
+  * **Sold to Angel.** Angel pays more for a house seal than Osric would, and she sells it on to a rival Morvath claimant, who takes the house. Osric is finished and blames the player. The rival owes the player for the seal and takes Osric's place as the giver of House Morvath's criminal work.
+  * **One role for later jobs:** "the head of House Morvath", filled by Osric (ring handed over or still held) or the rival (ring sold). Future jobs hang on that role, not on Osric by name.
+* **Barrow cleared first:** the house visit plays the same. Osric starts his nervous pitch; the player puts the ring on the table; shock, then greed, then delight; then the handover.
+
+### The uncle: head of House Morvath, and the barrow's Factor (the user's decisions, 2026-12-06)
+* **The uncle is Osric's mother's brother and head of House Morvath,** more a crime family than merchants. This is why the manifest names Morvath, not Rennick.
+* **He is the man the brigands call "the Factor." His name is Severin Morvath** (checked unused 2026-12-06). He gives it to almost no one: Rook knows it and would not blurt it, so the brigands only ever say "the Factor." Factor is a rank, used like Lord before a name; the Reach has dozens of factors (Factor Morzan is another), so it is no clash.
+* **His signet ring** is on his body wherever he dies (cut down in the web, caught and fought, or found dead in the Gilded Reliquary). Brought to Osric, it proves the death and is the Morvath seal Osric needs to take the house (the handover is above). Needs its own icon.
+* **A ring found before meeting Osric:** only Angel will take it. She names the House Morvath crest and says it is worth more to the right relative, which points the player to Alderford even without Lyra's quest.
+* **Morvath is a small family.** Osric is next in line, so killing the uncle would make Osric heir of House Morvath and whatever modest wealth it has. That is what he stands to gain.
+* **Where the uncle is (from the plotter notes on the barrow, 2026-12-06):** he went into the barrow with the amulet and is now cocooned in the giant spider's web in the **Webbed Hall** (`asb_r4`), across the way on. He begs to be cut free and promises gold and power. Freed, he laughs and runs. An Athletics check catches him and starts a fight; he is a weak mage with cantrips only and never surrenders. If he gets away (before or during the fight), he is found dead in the **Gilded Reliquary** (`asb_r6`), killed by skeleton warriors. He carries the amulet if killed in the Webbed Hall. The player must free him, or kill him where he hangs, to go deeper.
+* **The barrow stands alone:** a player can stumble into it without meeting Rennick or doing Lyra's quest, so what the player can ask him changes a lot with what they know.
+* **Severin never gives up the Nine Court.** He either dies before he can, or flatly refuses, even when the player holds every flag that makes asking about the Court a real option. He may talk about Osric, Rook, money or the barrow, never the Court.
+
+### The supply, and why Severin went into the barrow (the user's decisions, 2026-12-06)
+* **The ingredients come from leyline temples.** The Ashstone Barrow sits on a strong mana leyline (see the Gilded Reliquary note), and First Dynasty builders put their tombs on leylines. Leylines make both of the Court's ingredients:
+  * **Bone ash:** what is left when an awakened skeleton is destroyed, the leyline-touched dead crumbling to grey ash. It is the skeletons' drop: an alchemy ingredient (answers the open question in the barrow's map notes).
+  * **Black myrrh-gum:** resin from the plants in the **Emerald Artery** (`asb_r8`), which only grow where the leyline runs close.
+* **The old supply is running out.** The aunt was already spinning treated thread and Morvath cargo was already clearing through Alderford, so for years Morvath supplied the Court from somewhere else. That source is nearly spent. **Where it was stays a mystery**, a thread to connect later (Severin's letters can hint at it without naming it).
+* **So Severin went after a new source:** the Ashstone Barrow. He never got past the spider in the Webbed Hall, so he never reached the gum or the deep dead.
+* **The shortage explains the Court's violence:** killing the aunt and sending a mage to burn Simeon's papers fit a nervous Court with a fragile supply chain.
+* **The amulet is not simply a key.** It opens the pathway, but what it really is stays an open question, not to be answered now.
+
+### Lyra leaves the Nine Court plot (the user's decision, 2026-12-06)
+* **Lyra only wants to even the score with whoever murdered her aunt.** The wider Court plot is not hers to chase.
+* **She can't get that answer until the player reaches the Factor's Office** (`asb_r3`) in the barrow: Severin's papers there name the hired assassin who killed the aunt.
+* **The Factor's Office letter case** holds three papers:
+  * **A letter from the Court's broker,** unsigned, sealed with a knot pattern that matches the spool's reverse twist. It pushes Severin for the new supply and says the old source "is spent" without naming it.
+  * **Severin's tally of payments,** with a line like "the spinner matter, settled", the assassin's name and his fee. This is Lyra's answer.
+  * **His contract with Rook:** mostly flavour, confirming Rook was paid to lead the crew; it rewards a player who met him.
+* **That spins off into its own small quest in Port Valen,** in three steps: **find him** (Angel knows a name like his), **corner him** (a freelance blade for hire, not Black Oath), **settle it** (Lyra decides whether she kills him herself). While the player hunts him, he uses the same "ordinary slum death" method on someone else, and they catch him at it. (Not written up or built yet; it needs its own row in QUESTS.md when it is.)
 
 ### Ties already in the game
-* **The barrow's "Factor":** the Ashstone Barrow brigands work for someone they call "the Factor." He had the gilded amulet stolen from Marlow's storeroom, opened the pathway with it, went through and left Rook shut out. Rook curses "merchant lords." The barrow's sacks carry "a merchant's mark, half cut away with a knife."
+* **The barrow's "Factor":** the Ashstone Barrow brigands work for someone they call "the Factor." He had the amulet stolen from Marlow's storeroom, opened the pathway with it, went through and left Rook shut out. Rook curses "merchant lords." The barrow's sacks carry "a merchant's mark, half cut away with a knife."
 * **Prologue state** is read by the Part 1 debrief and can colour Rennick's tone at the house: `met_rennick`, `rennick_reported` (to Factor Morzan), and `rennick_disposition` (`paid_off`, `intimidated`, `humiliated`, `hostile`).
 * **His prologue racket was illegal.** The Toll Register shows the curing lofts are free wharves.
 * **Alderford's Factor's Hall** (Orlov) settles "tolls, storage bonds," so it is where a paper trail would sit.
 * Talia and Maren, from the curing sheds, have reason to hate him.
 
 ### Open questions
-* **Morvath vs Rennick:** the manifest names House Morvath. Suggested fit (not yet agreed): the uncle is Osric's mother's brother and head of House Morvath, which keeps the Morvath name on the paper and lets Osric sell him out without giving up his own name.
-* **Factor naming clash:** the prologue's "Factor Morzan" and Alderford's Factor's Hall share the title with the barrow's "Factor." Decide whether that is a red herring or the same man, and whether the barrow's Factor is the uncle.
-* **Is he still at his post?** If the player exposed or reported him in the prologue, decide how he kept his seat or where he was moved.
-* What the toll-post looks like (never described so far), and where his house is.
-* How many approach routes to build.
+* **The amulet:** what it really is (not now).
+* **The old supply:** where it was (a mystery to connect later).
+* **The assassin:** his name, and where in Port Valen he works.
+* **The rival Morvath claimant:** who they are and how they are related (unnamed; needed only once a ring-sold path is built).
 
 ---
 
@@ -72,3 +112,4 @@
 
 1. **No Black Oath Connection:** Lyra's aunt's death and the Nine Court are completely separate from the Black Oath syndicate. The Black Oath are transactional street crooks; the Nine Court are an elite, esoteric bloodline cult.
 2. **Lyra's Agency:** Lyra remains an archer and a survivor driven by protecting her family and discovering the truth behind her aunt's death.
+3. **Keep people out of the Court plot (2026-12-06):** the Court stays hidden by keeping everyone the player meets disconnected from it. **Osric Rennick knows nothing about the Nine Court.** **Severin Morvath never reveals it**: he dies first or refuses, even when every flag makes the question a real option. Lyra steps out once she has her aunt's killer. Only papers (the broker's letter) carry the thread on.

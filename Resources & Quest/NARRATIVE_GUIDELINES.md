@@ -80,6 +80,9 @@
 * **Say It Once (No Symbolic Echo):** When a character's line has made its point, end it there. Don't add a clause that repeats the point through an image or object. That clause is the narrator's voice in the character's mouth: it lands a beat for the reader, and no person talks that way. A person names the real thing they mean (the room, the bed, themselves), not a stand-in for it. Test: if cutting the last clause loses no fact, cut it. If the clause makes an object stand in for a person or an act, it's a writer's device, not speech.
   * **Wrong:** *"One big-talking log rider years back, and nobody else has ever climbed those stairs."*
   * **Right:** *"One big-talking log rider years back."* / *"Nobody else has been in this bed."* / *"I haven't been with anyone since."*
+* **No Motif Refrains:** Don't repeat a place or image across a scene so it comes to stand for something (death, loss, a fate). Name a place only where someone needs it as a place: directions, travel, a fact about cargo. When a character means gone, dead or missing, they say gone, dead or missing.
+  * **Wrong:** *"Then whatever he knew went up that road with him."* / *"...and never came down."*
+  * **Right:** *"Then whatever he knew went with him."* / *"...and hasn't come back."*
 * **Cut Filler Processing Gestures:** "He files it away" or "let that settle" marks information landing without showing what happens next. Cut it, or write the actual decision/shift that follows.
 
 ## 7. Describe NPCs on Introduction

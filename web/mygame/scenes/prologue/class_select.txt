@@ -4,13 +4,11 @@
 *comment ====================================================================================
 
 *label choose_class
-[b]◈ YOUR PATH[/b]
-*line_break
-The clerk's charcoal stops above the roll. "Duty rating," he mutters. "Vane's breaking the eastern patrol files into three assault divisions to storm the causeway tomorrow. How do I mark your trade on the breach roll?"
+The clerk's pen stops above the roll. "Duty rating," he says. "Vane's splitting the patrol files into three divisions to storm the causeway tomorrow. How do I mark your trade?"
 *choice
   # [b]Fighter[/b]: A trained soldier in heavy armor, hard to put down.@{show_stat_hints  [STR 16, CON 14, DEX 12; others 10]|}
     *goto pick_fighter
-  # [b]Barbarian[/b]: A rage-fuelled brawler who hits hard and shrugs off wounds.@{show_stat_hints  [STR 16, CON 14, DEX 12; others 10]|}
+  # [b]Barbarian[/b]: A fierce brawler who shrugs off blows.@{show_stat_hints  [STR 16, CON 14, DEX 12; others 10]|}
     *goto pick_barbarian
   # [b]Rogue[/b]: A quick-handed skirmisher: sneak attacks, locks, escapes.@{show_stat_hints  [DEX 16, CON 14, WIS 12; others 10]|}
     *goto pick_rogue
@@ -18,14 +16,12 @@ The clerk's charcoal stops above the roll. "Duty rating," he mutters. "Vane's br
     *goto pick_ranger
   # [b]Bard[/b]: A silver-tongued performer who charms and casts from song.@{show_stat_hints  [CHA 16, DEX 14, CON 12; others 10]|}
     *goto pick_bard
-  # [b]Wizard[/b]: A scholar of the arcane: the widest spell list, the frailest body.@{show_stat_hints  [INT 16, DEX 14, CON 12; others 10]|}
+  # [b]Wizard[/b]: A scholar of magic: widest spell list, frailest body.@{show_stat_hints  [INT 16, DEX 14, CON 12; others 10]|}
     *goto pick_wizard
-  # [b]Warlock[/b]: A pact-bound caster: few spells, renewed on a short rest.@{show_stat_hints  [CHA 16, DEX 14, CON 12; others 10]|}
+  # [b]Warlock[/b]: A pact-bound caster: few spells, back on a short rest.@{show_stat_hints  [CHA 16, DEX 14, CON 12; others 10]|}
     *goto pick_warlock
 
 *label pick_fighter
-[b]◈ YOUR PATH[/b]
-*line_break
 *set character_class "fighter"
 *gosub assign_class_stats
 *set class_title "Fighter"
@@ -35,17 +31,17 @@ The clerk's charcoal stops above the roll. "Duty rating," he mutters. "Vane's br
 *set class_feature_title "Second Wind & Fighting Style"
 Choose your fighting style.
 *choice
-  # [b]Defense[/b]: +1 Armor Class.
+  # [b]Defense[/b]: Keep a tight guard and turn blows aside.@{show_stat_hints  [+1 AC]|}
     *set fighting_style "defense"
-    *set class_feature_desc "Once per rest, you can steady your breath and force a wound closed through sheer will (Second Wind). Your fighting style focuses on Defense—keeping your guard high and turning glancing blows aside (+1 AC)."
+    *set class_feature_desc "Once per rest, you can steady your breath and force a wound closed through sheer will (Second Wind). Your fighting style focuses on Defense, keeping your guard high and turning glancing blows aside (+1 AC)."
     *goto class_done
   # [b]Dueling[/b]: +2 One-Handed Melee Damage.
     *set fighting_style "dueling"
-    *set class_feature_desc "Once per rest, you can steady your breath and force a wound closed through sheer will (Second Wind). Your fighting style focuses on Dueling—landing lethal, precise strikes with a single-handed weapon (+2 damage)."
+    *set class_feature_desc "Once per rest, you can steady your breath and force a wound closed through sheer will (Second Wind). Your fighting style focuses on Dueling, landing lethal, precise strikes with a single-handed weapon (+2 damage)."
     *goto class_done
   # [b]Great Weapon Fighting[/b]: Reroll Low Damage Dice on Heavy Weapons.
     *set fighting_style "great_weapon"
-    *set class_feature_desc "Once per rest, you can steady your breath and force a wound closed through sheer will (Second Wind). Your fighting style focuses on Great Weapon Fighting—putting the brutal weight of two hands behind every swing."
+    *set class_feature_desc "Once per rest, you can steady your breath and force a wound closed through sheer will (Second Wind). Your fighting style focuses on Great Weapon Fighting, putting the brutal weight of two hands behind every swing."
     *goto class_done
   # [b]Two-Weapon Fighting[/b]: Full Damage on Off-Hand Attacks.
     *set fighting_style "two_weapon"
@@ -53,7 +49,7 @@ Choose your fighting style.
     *goto class_done
   # [b]Protection[/b]: Shield Guard / Intercept Attacks on Allies.
     *set fighting_style "protection"
-    *set class_feature_desc "Once per rest, you can steady your breath and force a wound closed through sheer will (Second Wind). Your fighting style focuses on Protection—using your iron and body to shield comrades beside you."
+    *set class_feature_desc "Once per rest, you can steady your breath and force a wound closed through sheer will (Second Wind). Your fighting style focuses on Protection, using your body and shield to guard comrades beside you."
     *goto class_done
 
 *label pick_barbarian
@@ -64,9 +60,9 @@ Choose your fighting style.
 *set hit_die_max 12
 *set hit_die "1d12"
 *set class_feature_title "Rage"
-*set class_feature_desc "In the heat of a real fight, you can drive yourself into a controlled fury—tougher to hurt, harder to stop, for as long as you keep swinging."
+*set class_feature_desc "In the heat of a real fight, you can drive yourself into a controlled fury, tougher to hurt and harder to stop for as long as you keep swinging."
 *set class_feature_2_title "Unarmored Defense"
-*set class_feature_2_desc "Bare-chested and unarmored, your own instincts are worth more than most men's steel."
+*set class_feature_2_desc "Without armor, your own instincts are worth more than most men's steel."
 *goto class_done
 
 *label pick_rogue
@@ -79,7 +75,7 @@ Choose your fighting style.
 *set expertise_1 "Stealth"
 *set expertise_2 "Thieves' Tools"
 *set class_feature_title "Sneak Attack & Expertise"
-*set class_feature_desc "Given an opening—a distracted target, a blade already occupying their attention elsewhere—you know exactly where to put a knife for maximum effect (Sneak Attack). Your expertise doubles your proficiency when slipping through shadows (Stealth) and working delicate locks and wire (Thieves' Tools)."
+*set class_feature_desc "Given an opening, such as a distracted target or someone else holding their attention, you know right where to land a strike for maximum effect (Sneak Attack). Your expertise doubles your proficiency when slipping through shadows (Stealth) and working locks and wire (Thieves' Tools)."
 *goto class_done
 
 *label pick_ranger
@@ -95,8 +91,6 @@ Choose your fighting style.
 *goto class_done
 
 *label pick_bard
-[b]◈ YOUR PATH[/b]
-*line_break
 *set character_class "bard"
 *gosub assign_class_stats
 *set class_title "Bard"
@@ -107,63 +101,63 @@ Choose your first cantrip.
 *choice
   # [b]Vicious Mockery[/b]: A cutting insult that wounds and rattles a foe.
     *set bard_cantrip "vicious_mockery"
-    *set bard_cantrip_desc "Vicious Mockery—a cruel, perfectly-aimed insult that rattles its target enough to genuinely throw off their next strike."
+    *set bard_cantrip_desc "Vicious Mockery: a cruel, well-aimed insult that rattles its target enough to throw off their next strike."
   # [b]Minor Illusion[/b]: A false sound or image to fool the senses.
     *set bard_cantrip "minor_illusion"
-    *set bard_cantrip_desc "Minor Illusion—a small false sound or image conjured from nothing, useful for a distraction, a lie, or a moment's cover."
+    *set bard_cantrip_desc "Minor Illusion: a small false sound or image conjured from nothing, useful for a distraction, a lie, or a moment's cover."
   # [b]Message[/b]: A whisper only one chosen listener hears.
     *set bard_cantrip "message"
-    *set bard_cantrip_desc "Message—a whispered word that travels straight into one chosen listener's ear from well across a room, or a battlefield line."
+    *set bard_cantrip_desc "Message: a whispered word that travels straight into one chosen listener's ear across a room or a battlefield line."
   # [b]Mage Hand[/b]: A spectral hand that lifts and carries things.
     *set bard_cantrip "mage_hand"
-    *set bard_cantrip_desc "Mage Hand—a spectral, disembodied hand that can lift, carry, or fumble with small objects at a distance."
+    *set bard_cantrip_desc "Mage Hand: a spectral hand that can lift, carry, or fumble with small objects at a distance."
   # [b]Mending[/b]: Mends clean breaks and torn cord with a touch.
     *set bard_cantrip "mending"
-    *set bard_cantrip_desc "Mending—a slow, tactile working that seals clean breaks, torn leather, or snapped cord with a touch, making ruined gear serviceable again."
+    *set bard_cantrip_desc "Mending: a slow, tactile working that seals clean breaks, torn leather, or snapped cord with a touch, making ruined gear serviceable again."
   # [b]Blade Ward[/b]: A shifting ward that spoils incoming attacks.
     *set bard_cantrip "blade_ward"
-    *set bard_cantrip_desc "Blade Ward—a shifting sigil traced in the air. Cast as an action with concentration for up to a minute, any creature making an attack roll against you subtracts 1d4 from the roll."
+    *set bard_cantrip_desc "Blade Ward: a shifting sigil traced in the air that turns incoming blows wide for as long as you hold focus."
   # [b]True Strike[/b]: A weapon attack guided by your casting ability.
     *set bard_cantrip "true_strike"
-    *set bard_cantrip_desc "True Strike—a flash of foresight guides your weapon. Cast as an action, it is one attack with the weapon in your hand, in place of a normal attack, rolling with your Charisma instead of Strength or Dexterity. The blow deals your weapon's own damage or Radiant, your choice. From level 5 it adds Radiant dice."
+    *set bard_cantrip_desc "True Strike: a flash of foresight that guides a single strike with your weapon, letting your will carry the blow in place of raw strength or speed."
   # [b]Control Flames[/b]: Bend a nearby flame: spread it, bank it, feed it.
     *set bard_cantrip "control_flames"
-    *set bard_cantrip_desc "Control Flames—bend an ordinary flame to your will. In a fight, spread a burning foe's flames to every enemy standing on the same tile. At camp, bank a fire so the night is warmer. In the dark, coax a guttering torch on a little longer. It cannot start a fire, only shape one that already burns."
+    *set bard_cantrip_desc "Control Flames: bend an ordinary flame to your will, spreading fire across a fight, banking camp coals, or coaxing a guttering torch on a little longer."
 
 Choose your second cantrip.
 *choice
   *if (not(bard_cantrip = "vicious_mockery"))
     # [b]Vicious Mockery[/b]: A cutting insult that wounds and rattles a foe.
       *set bard_cantrip_2 "vicious_mockery"
-      *set bard_cantrip_2_desc "Vicious Mockery—a cruel, perfectly-aimed insult that rattles its target enough to genuinely throw off their next strike."
+      *set bard_cantrip_2_desc "Vicious Mockery: a cruel, well-aimed insult that rattles its target enough to throw off their next strike."
   *if (not(bard_cantrip = "minor_illusion"))
     # [b]Minor Illusion[/b]: A false sound or image to fool the senses.
       *set bard_cantrip_2 "minor_illusion"
-      *set bard_cantrip_2_desc "Minor Illusion—a small false sound or image conjured from nothing, useful for a distraction or a moment's cover."
+      *set bard_cantrip_2_desc "Minor Illusion: a small false sound or image conjured from nothing, useful for a distraction or a moment's cover."
   *if (not(bard_cantrip = "message"))
     # [b]Message[/b]: A whisper only one chosen listener hears.
       *set bard_cantrip_2 "message"
-      *set bard_cantrip_2_desc "Message—a whispered word that travels straight into one chosen listener's ear from well across a room, or a battlefield line."
+      *set bard_cantrip_2_desc "Message: a whispered word that travels straight into one chosen listener's ear across a room or a battlefield line."
   *if (not(bard_cantrip = "mage_hand"))
     # [b]Mage Hand[/b]: A spectral hand that lifts and carries things.
       *set bard_cantrip_2 "mage_hand"
-      *set bard_cantrip_2_desc "Mage Hand—a spectral, disembodied hand that can lift, carry, or fumble with small objects at a distance."
+      *set bard_cantrip_2_desc "Mage Hand: a spectral hand that can lift, carry, or fumble with small objects at a distance."
   *if (not(bard_cantrip = "mending"))
     # [b]Mending[/b]: Mends clean breaks and torn cord with a touch.
       *set bard_cantrip_2 "mending"
-      *set bard_cantrip_2_desc "Mending—a slow, tactile working that seals clean breaks, torn leather, or snapped cord with a touch."
+      *set bard_cantrip_2_desc "Mending: a slow, tactile working that seals clean breaks, torn leather, or snapped cord with a touch."
   *if (not(bard_cantrip = "blade_ward"))
     # [b]Blade Ward[/b]: A shifting ward that spoils incoming attacks.
       *set bard_cantrip_2 "blade_ward"
-      *set bard_cantrip_2_desc "Blade Ward—a shifting sigil traced in the air. Cast as an action with concentration for up to a minute, any creature making an attack roll against you subtracts 1d4 from the roll."
+      *set bard_cantrip_2_desc "Blade Ward: a shifting sigil traced in the air that turns incoming blows wide for as long as you hold focus."
   *if (not(bard_cantrip = "true_strike"))
     # [b]True Strike[/b]: A weapon attack guided by your casting ability.
       *set bard_cantrip_2 "true_strike"
-      *set bard_cantrip_2_desc "True Strike—a flash of foresight guides your weapon. Cast as an action, it is one attack with the weapon in your hand, in place of a normal attack, rolling with your Charisma instead of Strength or Dexterity. The blow deals your weapon's own damage or Radiant, your choice. From level 5 it adds Radiant dice."
+      *set bard_cantrip_2_desc "True Strike: a flash of foresight that guides a single strike with your weapon, letting your will carry the blow in place of raw strength or speed."
   *if (not(bard_cantrip = "control_flames"))
     # [b]Control Flames[/b]: Bend a nearby flame: spread it, bank it, feed it.
       *set bard_cantrip_2 "control_flames"
-      *set bard_cantrip_2_desc "Control Flames—bend an ordinary flame to your will. In a fight, spread a burning foe's flames to every enemy standing on the same tile. At camp, bank a fire so the night is warmer. In the dark, coax a guttering torch on a little longer. It cannot start a fire, only shape one that already burns."
+      *set bard_cantrip_2_desc "Control Flames: bend an ordinary flame to your will, spreading fire across a fight, banking camp coals, or coaxing a guttering torch on a little longer."
 
 *comment FOUR SPELLS (2026-11-03): a level 1 Bard knows four spells, as in 5e, picked here through learn_spell (character_progression.txt); each menu leaves out what is already held. Level 2 adds the fifth.
 Choose your first spell.
@@ -317,8 +311,6 @@ Choose your fourth spell.
 *goto class_done
 
 *label pick_wizard
-[b]◈ YOUR PATH[/b]
-*line_break
 *set character_class "wizard"
 *gosub assign_class_stats
 *set class_title "Wizard"
@@ -329,153 +321,153 @@ Choose your first cantrip.
 *choice
   # [b]Fire Bolt[/b]: A mote of fire hurled at a foe.
     *set wizard_cantrip "fire_bolt"
-    *set wizard_cantrip_desc "Fire Bolt—a small, precise mote of fire flung on command, more a thrown dagger than a fireball, but undeniably real."
+    *set wizard_cantrip_desc "Fire Bolt: a small, precise mote of fire flung on command, more a thrown dagger than a fireball, but undeniably real."
   # [b]Ray of Frost[/b]: A ray of cold that chills and slows.
     *set wizard_cantrip "ray_of_frost"
-    *set wizard_cantrip_desc "Ray of Frost—a thin, pale ray of unnatural cold that saps warmth and slows whatever it strikes."
+    *set wizard_cantrip_desc "Ray of Frost: a thin, pale ray of unnatural cold that saps warmth and slows whatever it strikes."
   # [b]Shocking Grasp[/b]: A touch of lightning that ignores metal armor.
     *set wizard_cantrip "shocking_grasp"
-    *set wizard_cantrip_desc "Shocking Grasp—a jolt of violent, crackling lightning channeled through your palm, bypassing metal armor and leaving its victim stunned and unable to react."
+    *set wizard_cantrip_desc "Shocking Grasp: a jolt of crackling lightning channeled through your palm, bypassing metal armor and leaving its victim unable to react."
   # [b]Mage Hand[/b]: A spectral hand that lifts and carries things.
     *set wizard_cantrip "mage_hand"
-    *set wizard_cantrip_desc "Mage Hand—a spectral, disembodied hand that can lift, carry, or fumble with small objects at a distance. Unglamorous, but endlessly useful for locks, levers, and things you'd rather not touch yourself."
+    *set wizard_cantrip_desc "Mage Hand: a spectral hand that can lift, carry, or fumble with small objects at a distance, useful for locks, levers, and things you'd rather not touch yourself."
   # [b]Guidance[/b]: A murmured boost to your next ability check.
     *set wizard_cantrip "guidance"
-    *set wizard_cantrip_desc "Guidance—a soft, murmured focusing working that steadies your hand or sharpens your mind for one task, if you have breath enough to speak it before you act."
+    *set wizard_cantrip_desc "Guidance: a soft, murmured focusing working that steadies your hand or sharpens your mind for one task, if you have breath enough to speak it before you act."
   # [b]Mending[/b]: Mends clean breaks and torn cord with a touch.
     *set wizard_cantrip "mending"
-    *set wizard_cantrip_desc "Mending—a slow, tactile working that seals clean breaks, torn leather, or snapped cord with a touch, making ruined gear serviceable again."
+    *set wizard_cantrip_desc "Mending: a slow, tactile working that seals clean breaks, torn leather, or snapped cord with a touch, making ruined gear serviceable again."
   # [b]Light[/b]: A steady light, bright as a torch.
     *set wizard_cantrip "light"
-    *set wizard_cantrip_desc "Light—a small, steady radiance kindled at will, bright as a torch and immune to wind, rain, or a guttering wick."
+    *set wizard_cantrip_desc "Light: a small, steady radiance kindled at will, bright as a torch and immune to wind, rain, or a guttering wick."
   # [b]Prestidigitation[/b]: Small tricks: sparks, smoke, a cleaned stain.
     *set wizard_cantrip "prestidigitation"
-    *set wizard_cantrip_desc "Prestidigitation—small, showy magic tricks: harmless sparks, colored smoke, minor sensory flourishes. The most basic working in any wizard's repertoire, and proof the theory is sound."
+    *set wizard_cantrip_desc "Prestidigitation: small, showy magic tricks, harmless sparks, colored smoke, and minor sensory flourishes."
   # [b]Blade Ward[/b]: A shifting ward that spoils incoming attacks.
     *set wizard_cantrip "blade_ward"
-    *set wizard_cantrip_desc "Blade Ward—a shifting sigil traced in the air. Cast as an action with concentration for up to a minute, any creature making an attack roll against you subtracts 1d4 from the roll."
+    *set wizard_cantrip_desc "Blade Ward: a shifting sigil traced in the air that turns incoming blows wide for as long as you hold focus."
   # [b]Booming Blade[/b]: A melee strike that thunders if the foe moves.
     *set wizard_cantrip "booming_blade"
-    *set wizard_cantrip_desc "Booming Blade—thunder drawn tight along a weapon. Cast as an action, it is one melee weapon attack in place of a normal one: the foe struck is sheathed in booming energy and takes 1d8 thunder damage if it moves of its own accord. It needs a melee weapon in hand."
+    *set wizard_cantrip_desc "Booming Blade: thunder drawn tight along a melee weapon, ringing around whoever you strike and bursting loud if they try to move."
   # [b]True Strike[/b]: A weapon attack guided by your casting ability.
     *set wizard_cantrip "true_strike"
-    *set wizard_cantrip_desc "True Strike—a flash of foresight guides your weapon. Cast as an action, it is one attack with the weapon in your hand, in place of a normal attack, rolling with your Intelligence instead of Strength or Dexterity. The blow deals your weapon's own damage or Radiant, your choice. From level 5 it adds Radiant dice."
+    *set wizard_cantrip_desc "True Strike: a flash of foresight that guides a single strike with your weapon, letting your mind carry the blow in place of raw strength or speed."
   # [b]Control Flames[/b]: Bend a nearby flame: spread it, bank it, feed it.
     *set wizard_cantrip "control_flames"
-    *set wizard_cantrip_desc "Control Flames—bend an ordinary flame to your will. In a fight, spread a burning foe's flames to every enemy standing on the same tile. At camp, bank a fire so the night is warmer. In the dark, coax a guttering torch on a little longer. It cannot start a fire, only shape one that already burns."
+    *set wizard_cantrip_desc "Control Flames: bend an ordinary flame to your will, spreading fire across a fight, banking camp coals, or coaxing a guttering torch on a little longer."
   # [b]Poison Spray[/b]: A puff of poison gas that sickens a foe.
     *set wizard_cantrip "poison_spray"
-    *set wizard_cantrip_desc "Poison Spray—a puff of noxious gas flung from the palm at a nearby foe. The target makes a Constitution save or takes 1d12 poison damage; nothing happens on a success."
+    *set wizard_cantrip_desc "Poison Spray: a puff of sour, noxious gas flung from your palm at a nearby foe, sickening anyone who breathes it in."
 
 Choose your second cantrip.
 *choice
   *if (not(wizard_cantrip = "fire_bolt"))
     # [b]Fire Bolt[/b]: A mote of fire hurled at a foe.
       *set wizard_cantrip_2 "fire_bolt"
-      *set wizard_cantrip_2_desc "Fire Bolt—a small, precise mote of fire flung on command."
+      *set wizard_cantrip_2_desc "Fire Bolt: a small, precise mote of fire flung on command."
   *if (not(wizard_cantrip = "ray_of_frost"))
     # [b]Ray of Frost[/b]: A ray of cold that chills and slows.
       *set wizard_cantrip_2 "ray_of_frost"
-      *set wizard_cantrip_2_desc "Ray of Frost—a thin, pale ray of unnatural cold that saps warmth and slows whatever it strikes."
+      *set wizard_cantrip_2_desc "Ray of Frost: a thin, pale ray of unnatural cold that saps warmth and slows whatever it strikes."
   *if (not(wizard_cantrip = "shocking_grasp"))
     # [b]Shocking Grasp[/b]: A touch of lightning that ignores metal armor.
       *set wizard_cantrip_2 "shocking_grasp"
-      *set wizard_cantrip_2_desc "Shocking Grasp—a jolt of violent, crackling lightning channeled through your palm, bypassing metal armor."
+      *set wizard_cantrip_2_desc "Shocking Grasp: a jolt of crackling lightning channeled through your palm, bypassing metal armor."
   *if (not(wizard_cantrip = "mage_hand"))
     # [b]Mage Hand[/b]: A spectral hand that lifts and carries things.
       *set wizard_cantrip_2 "mage_hand"
-      *set wizard_cantrip_2_desc "Mage Hand—a spectral, disembodied hand that can lift, carry, or fumble with small objects at a distance."
+      *set wizard_cantrip_2_desc "Mage Hand: a spectral hand that can lift, carry, or fumble with small objects at a distance."
   *if (not(wizard_cantrip = "guidance"))
     # [b]Guidance[/b]: A murmured boost to your next ability check.
       *set wizard_cantrip_2 "guidance"
-      *set wizard_cantrip_2_desc "Guidance—a soft, murmured focusing working that steadies your hand or sharpens your mind for one task."
+      *set wizard_cantrip_2_desc "Guidance: a soft, murmured focusing working that steadies your hand or sharpens your mind for one task."
   *if (not(wizard_cantrip = "mending"))
     # [b]Mending[/b]: Mends clean breaks and torn cord with a touch.
       *set wizard_cantrip_2 "mending"
-      *set wizard_cantrip_2_desc "Mending—a slow, tactile working that seals clean breaks, torn leather, or snapped cord with a touch."
+      *set wizard_cantrip_2_desc "Mending: a slow, tactile working that seals clean breaks, torn leather, or snapped cord with a touch."
   *if (not(wizard_cantrip = "light"))
     # [b]Light[/b]: A steady light, bright as a torch.
       *set wizard_cantrip_2 "light"
-      *set wizard_cantrip_2_desc "Light—a small, steady radiance kindled at will, bright as a torch."
+      *set wizard_cantrip_2_desc "Light: a small, steady radiance kindled at will, bright as a torch."
   *if (not(wizard_cantrip = "prestidigitation"))
     # [b]Prestidigitation[/b]: Small tricks: sparks, smoke, a cleaned stain.
       *set wizard_cantrip_2 "prestidigitation"
-      *set wizard_cantrip_2_desc "Prestidigitation—small, showy magic tricks: harmless sparks, colored smoke, minor sensory flourishes."
+      *set wizard_cantrip_2_desc "Prestidigitation: small, showy magic tricks, harmless sparks, colored smoke, and minor sensory flourishes."
   *if (not(wizard_cantrip = "blade_ward"))
     # [b]Blade Ward[/b]: A shifting ward that spoils incoming attacks.
       *set wizard_cantrip_2 "blade_ward"
-      *set wizard_cantrip_2_desc "Blade Ward—a shifting sigil traced in the air. Cast as an action with concentration for up to a minute, any creature making an attack roll against you subtracts 1d4 from the roll."
+      *set wizard_cantrip_2_desc "Blade Ward: a shifting sigil traced in the air that turns incoming blows wide for as long as you hold focus."
   *if (not(wizard_cantrip = "booming_blade"))
     # [b]Booming Blade[/b]: A melee strike that thunders if the foe moves.
       *set wizard_cantrip_2 "booming_blade"
-      *set wizard_cantrip_2_desc "Booming Blade—thunder drawn tight along a weapon. Cast as an action, it is one melee weapon attack in place of a normal one: the foe struck is sheathed in booming energy and takes 1d8 thunder damage if it moves of its own accord. It needs a melee weapon in hand."
+      *set wizard_cantrip_2_desc "Booming Blade: thunder drawn tight along a melee weapon, ringing around whoever you strike and bursting loud if they try to move."
   *if (not(wizard_cantrip = "true_strike"))
     # [b]True Strike[/b]: A weapon attack guided by your casting ability.
       *set wizard_cantrip_2 "true_strike"
-      *set wizard_cantrip_2_desc "True Strike—a flash of foresight guides your weapon. Cast as an action, it is one attack with the weapon in your hand, in place of a normal attack, rolling with your Intelligence instead of Strength or Dexterity. The blow deals your weapon's own damage or Radiant, your choice. From level 5 it adds Radiant dice."
+      *set wizard_cantrip_2_desc "True Strike: a flash of foresight that guides a single strike with your weapon, letting your mind carry the blow in place of raw strength or speed."
   *if (not(wizard_cantrip = "control_flames"))
     # [b]Control Flames[/b]: Bend a nearby flame: spread it, bank it, feed it.
       *set wizard_cantrip_2 "control_flames"
-      *set wizard_cantrip_2_desc "Control Flames—bend an ordinary flame to your will. In a fight, spread a burning foe's flames to every enemy standing on the same tile. At camp, bank a fire so the night is warmer. In the dark, coax a guttering torch on a little longer. It cannot start a fire, only shape one that already burns."
+      *set wizard_cantrip_2_desc "Control Flames: bend an ordinary flame to your will, spreading fire across a fight, banking camp coals, or coaxing a guttering torch on a little longer."
   *if (not(wizard_cantrip = "poison_spray"))
     # [b]Poison Spray[/b]: A puff of poison gas that sickens a foe.
       *set wizard_cantrip_2 "poison_spray"
-      *set wizard_cantrip_2_desc "Poison Spray—a puff of noxious gas flung from the palm at a nearby foe. The target makes a Constitution save or takes 1d12 poison damage; nothing happens on a success."
+      *set wizard_cantrip_2_desc "Poison Spray: a puff of sour, noxious gas flung from your palm at a nearby foe, sickening anyone who breathes it in."
 
 Choose your third cantrip.
 *choice
   *if ((not(wizard_cantrip = "fire_bolt")) and (not(wizard_cantrip_2 = "fire_bolt")))
     # [b]Fire Bolt[/b]: A mote of fire hurled at a foe.
       *set wizard_cantrip_3 "fire_bolt"
-      *set wizard_cantrip_3_desc "Fire Bolt—a small, precise mote of fire flung on command."
+      *set wizard_cantrip_3_desc "Fire Bolt: a small, precise mote of fire flung on command."
   *if ((not(wizard_cantrip = "ray_of_frost")) and (not(wizard_cantrip_2 = "ray_of_frost")))
     # [b]Ray of Frost[/b]: A ray of cold that chills and slows.
       *set wizard_cantrip_3 "ray_of_frost"
-      *set wizard_cantrip_3_desc "Ray of Frost—a thin, pale ray of unnatural cold that saps warmth and slows whatever it strikes."
+      *set wizard_cantrip_3_desc "Ray of Frost: a thin, pale ray of unnatural cold that saps warmth and slows whatever it strikes."
   *if ((not(wizard_cantrip = "shocking_grasp")) and (not(wizard_cantrip_2 = "shocking_grasp")))
     # [b]Shocking Grasp[/b]: A touch of lightning that ignores metal armor.
       *set wizard_cantrip_3 "shocking_grasp"
-      *set wizard_cantrip_3_desc "Shocking Grasp—a jolt of violent, crackling lightning channeled through your palm, bypassing metal armor."
+      *set wizard_cantrip_3_desc "Shocking Grasp: a jolt of crackling lightning channeled through your palm, bypassing metal armor."
   *if ((not(wizard_cantrip = "mage_hand")) and (not(wizard_cantrip_2 = "mage_hand")))
     # [b]Mage Hand[/b]: A spectral hand that lifts and carries things.
       *set wizard_cantrip_3 "mage_hand"
-      *set wizard_cantrip_3_desc "Mage Hand—a spectral, disembodied hand that can lift, carry, or fumble with small objects at a distance."
+      *set wizard_cantrip_3_desc "Mage Hand: a spectral hand that can lift, carry, or fumble with small objects at a distance."
   *if ((not(wizard_cantrip = "guidance")) and (not(wizard_cantrip_2 = "guidance")))
     # [b]Guidance[/b]: A murmured boost to your next ability check.
       *set wizard_cantrip_3 "guidance"
-      *set wizard_cantrip_3_desc "Guidance—a soft, murmured focusing working that steadies your hand or sharpens your mind for one task."
+      *set wizard_cantrip_3_desc "Guidance: a soft, murmured focusing working that steadies your hand or sharpens your mind for one task."
   *if ((not(wizard_cantrip = "mending")) and (not(wizard_cantrip_2 = "mending")))
     # [b]Mending[/b]: Mends clean breaks and torn cord with a touch.
       *set wizard_cantrip_3 "mending"
-      *set wizard_cantrip_3_desc "Mending—a slow, tactile working that seals clean breaks, torn leather, or snapped cord with a touch."
+      *set wizard_cantrip_3_desc "Mending: a slow, tactile working that seals clean breaks, torn leather, or snapped cord with a touch."
   *if ((not(wizard_cantrip = "light")) and (not(wizard_cantrip_2 = "light")))
     # [b]Light[/b]: A steady light, bright as a torch.
       *set wizard_cantrip_3 "light"
-      *set wizard_cantrip_3_desc "Light—a small, steady radiance kindled at will, bright as a torch."
+      *set wizard_cantrip_3_desc "Light: a small, steady radiance kindled at will, bright as a torch."
   *if ((not(wizard_cantrip = "prestidigitation")) and (not(wizard_cantrip_2 = "prestidigitation")))
     # [b]Prestidigitation[/b]: Small tricks: sparks, smoke, a cleaned stain.
       *set wizard_cantrip_3 "prestidigitation"
-      *set wizard_cantrip_3_desc "Prestidigitation—small, showy magic tricks: harmless sparks, colored smoke, minor sensory flourishes."
+      *set wizard_cantrip_3_desc "Prestidigitation: small, showy magic tricks, harmless sparks, colored smoke, and minor sensory flourishes."
   *if ((not(wizard_cantrip = "blade_ward")) and (not(wizard_cantrip_2 = "blade_ward")))
     # [b]Blade Ward[/b]: A shifting ward that spoils incoming attacks.
       *set wizard_cantrip_3 "blade_ward"
-      *set wizard_cantrip_3_desc "Blade Ward—a shifting sigil traced in the air. Cast as an action with concentration for up to a minute, any creature making an attack roll against you subtracts 1d4 from the roll."
+      *set wizard_cantrip_3_desc "Blade Ward: a shifting sigil traced in the air that turns incoming blows wide for as long as you hold focus."
   *if ((not(wizard_cantrip = "booming_blade")) and (not(wizard_cantrip_2 = "booming_blade")))
     # [b]Booming Blade[/b]: A melee strike that thunders if the foe moves.
       *set wizard_cantrip_3 "booming_blade"
-      *set wizard_cantrip_3_desc "Booming Blade—thunder drawn tight along a weapon. Cast as an action, it is one melee weapon attack in place of a normal one: the foe struck is sheathed in booming energy and takes 1d8 thunder damage if it moves of its own accord. It needs a melee weapon in hand."
+      *set wizard_cantrip_3_desc "Booming Blade: thunder drawn tight along a melee weapon, ringing around whoever you strike and bursting loud if they try to move."
   *if ((not(wizard_cantrip = "true_strike")) and (not(wizard_cantrip_2 = "true_strike")))
     # [b]True Strike[/b]: A weapon attack guided by your casting ability.
       *set wizard_cantrip_3 "true_strike"
-      *set wizard_cantrip_3_desc "True Strike—a flash of foresight guides your weapon. Cast as an action, it is one attack with the weapon in your hand, in place of a normal attack, rolling with your Intelligence instead of Strength or Dexterity. The blow deals your weapon's own damage or Radiant, your choice. From level 5 it adds Radiant dice."
+      *set wizard_cantrip_3_desc "True Strike: a flash of foresight that guides a single strike with your weapon, letting your mind carry the blow in place of raw strength or speed."
   *if ((not(wizard_cantrip = "control_flames")) and (not(wizard_cantrip_2 = "control_flames")))
     # [b]Control Flames[/b]: Bend a nearby flame: spread it, bank it, feed it.
       *set wizard_cantrip_3 "control_flames"
-      *set wizard_cantrip_3_desc "Control Flames—bend an ordinary flame to your will. In a fight, spread a burning foe's flames to every enemy standing on the same tile. At camp, bank a fire so the night is warmer. In the dark, coax a guttering torch on a little longer. It cannot start a fire, only shape one that already burns."
+      *set wizard_cantrip_3_desc "Control Flames: bend an ordinary flame to your will, spreading fire across a fight, banking camp coals, or coaxing a guttering torch on a little longer."
   *if ((not(wizard_cantrip = "poison_spray")) and (not(wizard_cantrip_2 = "poison_spray")))
     # [b]Poison Spray[/b]: A puff of poison gas that sickens a foe.
       *set wizard_cantrip_3 "poison_spray"
-      *set wizard_cantrip_3_desc "Poison Spray—a puff of noxious gas flung from the palm at a nearby foe. The target makes a Constitution save or takes 1d12 poison damage; nothing happens on a success."
+      *set wizard_cantrip_3_desc "Poison Spray: a puff of sour, noxious gas flung from your palm at a nearby foe, sickening anyone who breathes it in."
 
 *comment FOUR SPELLS (2026-11-03): a level 1 Wizard opens with four first-level spells in hand, picked here through learn_spell (character_progression.txt); each menu leaves out what is already held. Level 2 no longer adds spells. A fuller spellbook with preparation comes later.
 Choose your first spell.
@@ -701,8 +693,6 @@ Choose your fourth spell.
 *goto class_done
 
 *label pick_warlock
-[b]◈ YOUR PATH[/b]
-*line_break
 *set character_class "warlock"
 *gosub assign_class_stats
 *set class_title "Warlock"
@@ -713,76 +703,76 @@ Choose your fourth spell.
 *comment Every warlock's patron is the Fiend (the warlock's one subclass, COMBAT_ENGINE_PLAN 3.4; 2026-11-21). No patron choice.
 *set warlock_patron "fiend"
 *set warlock_patron_title "The Fiend"
-*set warlock_patron_desc "An unnamed, contractual devil coiled somewhere beneath the marsh. It speaks the language of debts and due dates, and it is scrupulously, terrifyingly fair about collecting exactly what was promised—no more, no less."
+*set warlock_patron_desc "An unnamed, contractual devil coiled somewhere beneath the marsh. It speaks the language of debts and due dates, and it is scrupulously, terrifyingly fair about collecting exactly what was promised, no more and no less."
 
 Choose your first cantrip.
 *choice
   # [b]Eldritch Blast[/b]: A crackling bolt of raw force.
     *set warlock_cantrip "eldritch_blast"
-    *set warlock_cantrip_desc "Eldritch Blast—a crackling bolt of raw force that answers when you reach for it, more instinct than spell. The signature weapon of your pact, and the surest sign of what you've become."
+    *set warlock_cantrip_desc "Eldritch Blast: a crackling bolt of raw force that answers when you reach for it, more instinct than spell."
   # [b]Minor Illusion[/b]: A false sound or image to fool the senses.
     *set warlock_cantrip "minor_illusion"
-    *set warlock_cantrip_desc "Minor Illusion—a small false sound or image conjured from nothing, useful for a distraction, a lie, or a moment's cover when steel isn't the answer."
+    *set warlock_cantrip_desc "Minor Illusion: a small false sound or image conjured from nothing, useful for a distraction, a lie, or a moment's cover."
   # [b]Chill Touch[/b]: A ghostly hand that saps warmth and blocks healing.
     *set warlock_cantrip "chill_touch"
-    *set warlock_cantrip_desc "Chill Touch—a skeletal, ghostly hand of grasping cold that saps warmth and strength from whatever it grips, and lingers just long enough to stop a wound from closing."
+    *set warlock_cantrip_desc "Chill Touch: a skeletal, ghostly hand of grasping cold that saps warmth and strength from whatever it grips, lingering long enough to stop a wound from closing."
   # [b]Prestidigitation[/b]: Small tricks: sparks, smoke, a cleaned stain.
     *set warlock_cantrip "prestidigitation"
-    *set warlock_cantrip_desc "Prestidigitation—small, showy magic tricks: harmless sparks, colored smoke, minor sensory flourishes. Not dangerous, but proof beyond doubt that the pact is real."
+    *set warlock_cantrip_desc "Prestidigitation: small, showy magic tricks, harmless sparks, colored smoke, and minor sensory flourishes."
   # [b]Blade Ward[/b]: A shifting ward that spoils incoming attacks.
     *set warlock_cantrip "blade_ward"
-    *set warlock_cantrip_desc "Blade Ward—a shifting sigil traced in the air. Cast as an action with concentration for up to a minute, any creature making an attack roll against you subtracts 1d4 from the roll."
+    *set warlock_cantrip_desc "Blade Ward: a shifting sigil traced in the air that turns incoming blows wide for as long as you hold focus."
   # [b]Booming Blade[/b]: A melee strike that thunders if the foe moves.
     *set warlock_cantrip "booming_blade"
-    *set warlock_cantrip_desc "Booming Blade—thunder drawn tight along a weapon. Cast as an action, it is one melee weapon attack in place of a normal one: the foe struck is sheathed in booming energy and takes 1d8 thunder damage if it moves of its own accord. It needs a melee weapon in hand."
+    *set warlock_cantrip_desc "Booming Blade: thunder drawn tight along a melee weapon, ringing around whoever you strike and bursting loud if they try to move."
   # [b]True Strike[/b]: A weapon attack guided by your casting ability.
     *set warlock_cantrip "true_strike"
-    *set warlock_cantrip_desc "True Strike—your patron's sight guides your weapon. Cast as an action, it is one attack with the weapon in your hand, in place of a normal attack, rolling with your Charisma instead of Strength or Dexterity. The blow deals your weapon's own damage or Radiant, your choice. From level 5 it adds Radiant dice."
+    *set warlock_cantrip_desc "True Strike: your patron's sight guides a single strike with your weapon, letting your will carry the blow in place of raw strength or speed."
   # [b]Control Flames[/b]: Bend a nearby flame: spread it, bank it, feed it.
     *set warlock_cantrip "control_flames"
-    *set warlock_cantrip_desc "Control Flames—bend an ordinary flame to your will. In a fight, spread a burning foe's flames to every enemy standing on the same tile. At camp, bank a fire so the night is warmer. In the dark, coax a guttering torch on a little longer. It cannot start a fire, only shape one that already burns."
+    *set warlock_cantrip_desc "Control Flames: bend an ordinary flame to your will, spreading fire across a fight, banking camp coals, or coaxing a guttering torch on a little longer."
   # [b]Poison Spray[/b]: A puff of poison gas that sickens a foe.
     *set warlock_cantrip "poison_spray"
-    *set warlock_cantrip_desc "Poison Spray—a puff of noxious gas flung from the palm at a nearby foe. The target makes a Constitution save or takes 1d12 poison damage; nothing happens on a success."
+    *set warlock_cantrip_desc "Poison Spray: a puff of sour, noxious gas flung from your palm at a nearby foe, sickening anyone who breathes it in."
 
 Choose your second cantrip.
 *choice
   *if (not(warlock_cantrip = "eldritch_blast"))
     # [b]Eldritch Blast[/b]: A crackling bolt of raw force.
       *set warlock_cantrip_2 "eldritch_blast"
-      *set warlock_cantrip_2_desc "Eldritch Blast—a crackling bolt of raw force that answers when you reach for it, more instinct than spell."
+      *set warlock_cantrip_2_desc "Eldritch Blast: a crackling bolt of raw force that answers when you reach for it, more instinct than spell."
   *if (not(warlock_cantrip = "minor_illusion"))
     # [b]Minor Illusion[/b]: A false sound or image to fool the senses.
       *set warlock_cantrip_2 "minor_illusion"
-      *set warlock_cantrip_2_desc "Minor Illusion—a small false sound or image conjured from nothing, useful for a distraction or a moment's cover."
+      *set warlock_cantrip_2_desc "Minor Illusion: a small false sound or image conjured from nothing, useful for a distraction or a moment's cover."
   *if (not(warlock_cantrip = "chill_touch"))
     # [b]Chill Touch[/b]: A ghostly hand that saps warmth and blocks healing.
       *set warlock_cantrip_2 "chill_touch"
-      *set warlock_cantrip_2_desc "Chill Touch—a skeletal, ghostly hand of grasping cold that saps warmth and strength, and lingers just long enough to stop a wound from closing."
+      *set warlock_cantrip_2_desc "Chill Touch: a skeletal, ghostly hand of grasping cold that saps warmth and strength, lingering long enough to stop a wound from closing."
   *if (not(warlock_cantrip = "prestidigitation"))
     # [b]Prestidigitation[/b]: Small tricks: sparks, smoke, a cleaned stain.
       *set warlock_cantrip_2 "prestidigitation"
-      *set warlock_cantrip_2_desc "Prestidigitation—small, showy magic tricks: harmless sparks, colored smoke, minor sensory flourishes."
+      *set warlock_cantrip_2_desc "Prestidigitation: small, showy magic tricks, harmless sparks, colored smoke, and minor sensory flourishes."
   *if (not(warlock_cantrip = "blade_ward"))
     # [b]Blade Ward[/b]: A shifting ward that spoils incoming attacks.
       *set warlock_cantrip_2 "blade_ward"
-      *set warlock_cantrip_2_desc "Blade Ward—a shifting sigil traced in the air. Cast as an action with concentration for up to a minute, any creature making an attack roll against you subtracts 1d4 from the roll."
+      *set warlock_cantrip_2_desc "Blade Ward: a shifting sigil traced in the air that turns incoming blows wide for as long as you hold focus."
   *if (not(warlock_cantrip = "booming_blade"))
     # [b]Booming Blade[/b]: A melee strike that thunders if the foe moves.
       *set warlock_cantrip_2 "booming_blade"
-      *set warlock_cantrip_2_desc "Booming Blade—thunder drawn tight along a weapon. Cast as an action, it is one melee weapon attack in place of a normal one: the foe struck is sheathed in booming energy and takes 1d8 thunder damage if it moves of its own accord. It needs a melee weapon in hand."
+      *set warlock_cantrip_2_desc "Booming Blade: thunder drawn tight along a melee weapon, ringing around whoever you strike and bursting loud if they try to move."
   *if (not(warlock_cantrip = "true_strike"))
     # [b]True Strike[/b]: A weapon attack guided by your casting ability.
       *set warlock_cantrip_2 "true_strike"
-      *set warlock_cantrip_2_desc "True Strike—your patron's sight guides your weapon. Cast as an action, it is one attack with the weapon in your hand, in place of a normal attack, rolling with your Charisma instead of Strength or Dexterity. The blow deals your weapon's own damage or Radiant, your choice. From level 5 it adds Radiant dice."
+      *set warlock_cantrip_2_desc "True Strike: your patron's sight guides a single strike with your weapon, letting your will carry the blow in place of raw strength or speed."
   *if (not(warlock_cantrip = "control_flames"))
     # [b]Control Flames[/b]: Bend a nearby flame: spread it, bank it, feed it.
       *set warlock_cantrip_2 "control_flames"
-      *set warlock_cantrip_2_desc "Control Flames—bend an ordinary flame to your will. In a fight, spread a burning foe's flames to every enemy standing on the same tile. At camp, bank a fire so the night is warmer. In the dark, coax a guttering torch on a little longer. It cannot start a fire, only shape one that already burns."
+      *set warlock_cantrip_2_desc "Control Flames: bend an ordinary flame to your will, spreading fire across a fight, banking camp coals, or coaxing a guttering torch on a little longer."
   *if (not(warlock_cantrip = "poison_spray"))
     # [b]Poison Spray[/b]: A puff of poison gas that sickens a foe.
       *set warlock_cantrip_2 "poison_spray"
-      *set warlock_cantrip_2_desc "Poison Spray—a puff of noxious gas flung from the palm at a nearby foe. The target makes a Constitution save or takes 1d12 poison damage; nothing happens on a success."
+      *set warlock_cantrip_2_desc "Poison Spray: a puff of sour, noxious gas flung from your palm at a nearby foe, sickening anyone who breathes it in."
 
 Choose your pact spell.
 *choice

@@ -1,0 +1,55 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_menu",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "note": "Three rat encounters already met since the last refill, and only 6 of the barrow's 7 days gone: the low roll into Hallway 1 finds nothing.",
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 20,
+    "ab_seen": true,
+    "ab_brigands": "dead",
+    "ab_inner": "dead",
+    "ab_loot_taken": true,
+    "ab_inner_loot_taken": true,
+    "current_district": "ashstone_barrow",
+    "dg_reset_day_ashstone_barrow": 14,
+    "ab_rats_met": 3
+  },
+  "steps": [
+    {
+      "pick": "Go in through the doorway"
+    },
+    {
+      "pick": "Go west, into the hall"
+    },
+    {
+      "pick": "Go west, into the passage",
+      "rand": "low"
+    }
+  ],
+  "watch": [
+    "dg_encounter",
+    "ab_rats_met",
+    "dg_pos",
+    "dg_reset_day_ashstone_barrow"
+  ],
+  "expect": {
+    "vars": {
+      "ab_rats_met": 3,
+      "dg_pos": "asb_j1",
+      "dg_reset_day_ashstone_barrow": 14
+    },
+    "text": [
+      "HALLWAY 1"
+    ],
+    "noText": [
+      "rats the size of terriers"
+    ]
+  }
+}

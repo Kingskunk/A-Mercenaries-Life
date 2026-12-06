@@ -38,7 +38,11 @@
 *if (dgb_last = 0)
   *set {(("dg_reset_day_" & dg_table))} campaign_day
   *set dgb_last campaign_day
-*if ((campaign_day - dgb_last) >= dg_respawn_days)
+*comment A dungeon may refill more slowly than dg_respawn_days: one line per dungeon (the Ashstone Barrow, every ab_respawn_days days; the designer, 2026-12-06).
+*temp dgb_days dg_respawn_days
+*if (dg_table = "ashstone_barrow")
+  *set dgb_days ab_respawn_days
+*if ((campaign_day - dgb_last) >= dgb_days)
   *gosub dg_respawn
 *set dg_in_run true
 *set wait_lock_reason "You cannot sit idle down here: the light burns with every step you take."

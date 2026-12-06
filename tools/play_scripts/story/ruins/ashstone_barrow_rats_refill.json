@@ -1,0 +1,52 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_menu",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "note": "Three rat encounters met, but 7 days have passed: going in refills the barrow (ab_respawn clears ab_rats_met), and the low roll into Hallway 1 meets a pack of two.",
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 20,
+    "ab_seen": true,
+    "ab_brigands": "dead",
+    "ab_inner": "dead",
+    "ab_loot_taken": true,
+    "ab_inner_loot_taken": true,
+    "current_district": "ashstone_barrow",
+    "dg_reset_day_ashstone_barrow": 13,
+    "ab_rats_met": 3
+  },
+  "steps": [
+    {
+      "pick": "Go in through the doorway"
+    },
+    {
+      "pick": "Go west, into the hall"
+    },
+    {
+      "pick": "Go west, into the passage",
+      "rand": "low"
+    }
+  ],
+  "watch": [
+    "dg_encounter",
+    "ab_rats_met",
+    "ab_rats_n",
+    "dg_reset_day_ashstone_barrow"
+  ],
+  "expect": {
+    "vars": {
+      "ab_rats_met": 1,
+      "ab_rats_n": 2,
+      "dg_reset_day_ashstone_barrow": 20
+    },
+    "text": [
+      "Two rats the size of terriers"
+    ]
+  }
+}

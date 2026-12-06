@@ -127,7 +127,7 @@ var STATUS = {
   cut: { label: "Cut", color: "#6b6152" }
 };
 var COLORS = ["", "#d8a93b", "#e0533d", "#7bbf5e", "#6fb3d2", "#b48ce0", "#e08fb8", "#c8c0b0"];
-var boards = [], cur = "", B = null, sel = [], selThread = "", selFrame = "", undo = [], dirty = false, saveTimer = 0, flags = null, scenes = null, maps = null;
+var boards = [], cur = "", B = null, version = "", sel = [], selThread = "", selFrame = "", undo = [], dirty = false, saveTimer = 0, flags = null, scenes = null, maps = null;
 var view = { x: 40, y: 40, z: 1 }, filter = {}, searchWords = [];
 var stage = document.getElementById("stage"), world = document.getElementById("world"), cardsEl = document.getElementById("cards"), framesEl = document.getElementById("frames"), tg = document.getElementById("tg");
 var cardEls = {};
@@ -154,7 +154,7 @@ function openBoard(name, cardId) {
   flush();
   api("/api/board?name=" + encodeURIComponent(name)).then(function (d) {
     if (d.error) { toast(d.error, true); return; }
-    cur = name; B = { title: d.title || name, cards: d.cards || [], threads: d.threads || [], frames: d.frames || [] };
+    cur = name; version = d.version || ""; B = { title: d.title || name, cards: d.cards || [], threads: d.threads || [], frames: d.frames || [] };
     B.cards.forEach(function (c) { c.links = c.links || []; });
     document.getElementById("boardSel").value = name;
     sel = []; selThread = ""; selFrame = ""; undo = []; setSaved("");
@@ -169,9 +169,18 @@ function changed() { dirty = true; setSaved("Unsaved…"); clearTimeout(saveTime
 function setSaved(t, bad) { var s = document.getElementById("saveState"); s.textContent = t; s.className = bad ? "warn" : ""; }
 function save() {
   clearTimeout(saveTimer); if (!B || !dirty) return Promise.resolve();
-  var name = cur, body = { name: name, board: B }; dirty = false; setSaved("Saving…");
-  return api("/api/board", body).then(function (d) {
+  // One save at a time: a second one sent before the first answers would carry the old version and be refused.
+  if (save.busy) { saveTimer = setTimeout(save, 300); return Promise.resolve(); }
+  var name = cur, body = { name: name, board: B, base: version }; dirty = false; setSaved("Saving…"); save.busy = true;
+  return api("/api/board", body).finally(function () { save.busy = false; }).then(function (d) {
+    if (d.conflict) {
+      // The file changed under this page (another tab, or an edit made outside it). Keep this page's copy in the browser, then load the file.
+      try { localStorage.setItem("boardsDropped:" + name, JSON.stringify(B)); } catch (e) {}
+      B = null; cur = ""; openBoard(name);
+      toast("This board was changed elsewhere, so it was reloaded. Your last change here was not saved: redo it.", true); return;
+    }
     if (!d.ok) { dirty = true; setSaved("NOT SAVED: " + d.error, true); return; }
+    if (name === cur) version = d.version;
     if (name === cur && !dirty) setSaved("Saved");
     var b = boards.find(function (x) { return x.name === name; }); if (b && b.title !== B.title) { b.title = B.title; loadList(function () { document.getElementById("boardSel").value = cur; }); }
   }).catch(function (e) { dirty = true; setSaved("NOT SAVED: " + e.message, true); });
