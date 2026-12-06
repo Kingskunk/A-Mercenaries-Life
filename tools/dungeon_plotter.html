@@ -197,10 +197,21 @@ function pick(name) {
   cur = name; location.hash = name; m = clone(maps[name].map); m.nodes = m.nodes || {}; m.edges = m.edges || [];
   sel = ""; fromNode = ""; undo = []; setDirty(false);
   notes = { map: "", places: {} }; document.getElementById("mapNotes").value = "";
-  fetch("/api/notes?map=" + encodeURIComponent(name)).then(function (r) { return r.json(); }).then(function (d) {
+  fetch("/api/notes?map=" + encodeURIComponent(name)).then(function (r) { if (!r.ok) throw new Error("old server"); return r.json(); }).then(function (d) {
     if (cur !== name) return;
     notes = { map: d.map || "", places: d.places || {} };
+    // Notes typed but never saved (a reload, a closed tab, a server that could not take them) are kept in this browser and come back here.
+    var draft = readDraft(name);
+    if (draft && JSON.stringify(draft) !== JSON.stringify(notes)) {
+      notes = { map: draft.map || "", places: draft.places || {} }; setDirty(true);
+      var out = document.getElementById("out"); out.textContent = "Brought back notes typed here but never saved. Press Save to keep them."; out.className = "warn";
+    }
     document.getElementById("mapNotes").value = notes.map; panel();
+  }).catch(function () {
+    if (cur !== name) return;
+    var draft = readDraft(name); if (draft) { notes = { map: draft.map || "", places: draft.places || {} }; document.getElementById("mapNotes").value = notes.map; panel(); }
+    var out = document.getElementById("out"); out.className = "warn";
+    out.textContent = "The plotter server is older than this page and cannot save notes. Stop it (Ctrl+C in its window) and start it again, then reload this page. Notes typed meanwhile are kept in this browser.";
   });
   art = null;
   var b = m.backdrop;
@@ -333,7 +344,7 @@ function panel() {
     snapshot();
     var o = {}; Object.keys(m.nodes).forEach(function (k) { o[k === sel ? nid : k] = m.nodes[k]; }); m.nodes = o;
     m.edges.forEach(function (e) { if (e[0] === sel) e[0] = nid; if (e[1] === sel) e[1] = nid; });
-    if (notes.places[sel]) { notes.places[nid] = notes.places[sel]; delete notes.places[sel]; }
+    if (notes.places[sel]) { notes.places[nid] = notes.places[sel]; delete notes.places[sel]; keepDraft(); }
     sel = nid; render(); panel();
   };
 }
@@ -463,13 +474,17 @@ function notesToSave() {
   Object.keys(m.nodes).forEach(function (id) { if ((notes.places[id] || "").trim()) p[id] = notes.places[id]; });
   return { map: notes.map, places: p };
 }
+// The browser's copy of the notes for a map, written on every keystroke and dropped once a Save has written them to the notes file.
+function draftKey(name) { return "plotterNotes:" + name; }
+function readDraft(name) { try { return JSON.parse(localStorage.getItem(draftKey(name)) || "null"); } catch (e) { return null; } }
+function keepDraft() { try { localStorage.setItem(draftKey(cur), JSON.stringify(notes)); } catch (e) {} }
 document.getElementById("placeNotes").addEventListener("input", function () {
   if (!sel || !m.nodes[sel]) return;
   if (this.value.trim()) notes.places[sel] = this.value; else delete notes.places[sel];
-  setDirty(true);
+  keepDraft(); setDirty(true);
 });
 document.getElementById("placeNotes").addEventListener("change", function () { panel(); });
-document.getElementById("mapNotes").addEventListener("input", function () { notes.map = this.value; setDirty(true); });
+document.getElementById("mapNotes").addEventListener("input", function () { notes.map = this.value; keepDraft(); setDirty(true); });
 // The handle between the picture and the panel: drag it to make the panel wider or narrower. The width is remembered in this browser.
 (function () {
   var grip = document.getElementById("grip"), drag = false;
@@ -485,7 +500,10 @@ function save() {
     .then(function (r) { return r.json(); }).then(function (d) {
       if (!d.ok) { out.textContent = "Not saved: " + d.error; out.className = "warn"; return; }
       maps[cur].map.nodes = clone(m.nodes); maps[cur].map.edges = clone(m.edges); setDirty(false);
-      out.textContent = "Saved " + d.file + ".\n\n" + d.check; out.className = /OK: every/.test(d.check) ? "" : "warn";
+      if (d.notesSaved) { try { localStorage.removeItem(draftKey(cur)); } catch (e) {} }
+      out.textContent = (d.notesSaved ? "" : "THE NOTES WERE NOT SAVED: the plotter server is older than this page. Stop it, start it again, then press Save. Your notes are kept in this browser until then.\n\n") +
+        "Saved " + d.file + ".\n\n" + d.check;
+      out.className = d.notesSaved && /OK: every/.test(d.check) ? "" : "warn";
     }).catch(function (e) { out.textContent = "Not saved: " + e.message; out.className = "warn"; });
 }
 document.addEventListener("keydown", function (ev) {

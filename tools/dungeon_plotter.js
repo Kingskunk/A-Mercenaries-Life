@@ -178,7 +178,7 @@ const server = http.createServer((req, res) => {
         saveNotes(d.name, d.notes);
         const check = await runCheck();
         res.writeHead(200, { "Content-Type": TYPES[".json"] });
-        res.end(JSON.stringify({ ok: true, file, check }));
+        res.end(JSON.stringify({ ok: true, file, check, notesSaved: true }));
       } catch (e) {
         res.writeHead(400, { "Content-Type": TYPES[".json"] });
         res.end(JSON.stringify({ ok: false, error: e.message }));

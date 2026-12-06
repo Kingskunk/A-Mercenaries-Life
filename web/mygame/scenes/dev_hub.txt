@@ -1931,7 +1931,7 @@ Light in your pack: ${dlw_torches} torches, @{has_hooded_lantern a lantern|no la
 *label dev_dungeon_walk_barrow
 [b]🪦 DEVELOPER TESTING: WALK THE ASHSTONE BARROW[/b]
 *line_break
-The stair camp is [b]${ab_brigands}[/b] and the Coffin Hall pair is [b]${ab_inner}[/b]. It is ${clock_time} (${time_period}). You @{sees_in_dark see|do not see} in the dark.
+The stair camp is [b]${ab_brigands}[/b], the Coffin Hall pair is [b]${ab_inner}[/b] and Rook is [b]${ab_rook}[/b]. It is ${clock_time} (${time_period}). You @{sees_in_dark see|do not see} in the dark.
 *line_break
 *gosub_scene equipment gear_count "pitch_torch"
 *temp dbw_torches gear_qty
@@ -1961,6 +1961,17 @@ Torches in your pack: ${dbw_torches}.
     *set ab_took_rope true
     *set ab_took_shovel true
     *set ab_grave_coins true
+    *goto dev_barrow_inside
+  # Start inside at the door, both gangs and Rook dead, the way up to the shrine open
+    *gosub dev_barrow_reset
+    *set ab_brigands "dead"
+    *set ab_inner "dead"
+    *set ab_loot_taken true
+    *set ab_inner_loot_taken true
+    *set ab_rook "dead"
+    *set ab_rook_loot_taken true
+    *set ab_took_longsword true
+    *set ab_shrine_open true
     *goto dev_barrow_inside
   # Set the pack's torches to three
     *set has_pitch_torch true
@@ -1992,6 +2003,18 @@ Torches in your pack: ${dbw_torches}.
 *set ab_took_rope false
 *set ab_took_shovel false
 *set ab_grave_coins false
+*set ab_rook "here"
+*set ab_rook_seen false
+*set ab_rook_named false
+*set ab_rook_angry false
+*set ab_rook_pulls 0
+*set ab_rook_loot_taken false
+*set ab_took_longsword false
+*set ab_st_warrior "south"
+*set ab_st_archer "south"
+*set ab_st_dagger "east"
+*set ab_shrine_open false
+*set ab_statue_clue false
 *return
 
 *label dev_barrow_inside

@@ -1,0 +1,100 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_menu",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "note": "The Hall of Guardians: a lie (Deception DC 18) passes, Rook has you pull the lever six times while he turns the statues wrong, then asks who took you on. Low dice: one dart a pull; Brine Antivenom halves each.",
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 4,
+    "ab_seen": true,
+    "ab_brigands": "dead",
+    "ab_inner": "dead",
+    "ab_loot_taken": true,
+    "ab_inner_loot_taken": true,
+    "current_district": "ashstone_barrow",
+    "brine_minutes_left": 240
+  },
+  "steps": [
+    {
+      "pick": "Go in through the doorway"
+    },
+    {
+      "pick": "Go west, into the hall"
+    },
+    {
+      "pick": "Go west, into the passage"
+    },
+    {
+      "pick": "Go west, along the passage"
+    },
+    {
+      "pick": "Go northwest, up the steps"
+    },
+    {
+      "pick": "They sent me in from the stair",
+      "rand": "high"
+    },
+    {
+      "pick": "Take hold of the lever and pull it",
+      "rand": "low"
+    },
+    {
+      "pick": "Take hold of the lever and pull it",
+      "rand": "low"
+    },
+    {
+      "pick": "Take hold of the lever and pull it",
+      "rand": "low"
+    },
+    {
+      "pick": "Take hold of the lever and pull it",
+      "rand": "low"
+    },
+    {
+      "pick": "Take hold of the lever and pull it",
+      "rand": "low"
+    },
+    {
+      "pick": "Take hold of the lever and pull it",
+      "rand": "low"
+    },
+    {
+      "pick": "The ones out on the stair"
+    }
+  ],
+  "watch": [
+    "ab_rook",
+    "ab_rook_pulls",
+    "ab_rook_named",
+    "ab_st_warrior",
+    "ab_st_archer",
+    "ab_st_dagger",
+    "hp_current",
+    "ab_dart_dmg"
+  ],
+  "expect": {
+    "vars": {
+      "ab_rook_pulls": 6,
+      "ab_rook_named": true,
+      "ab_rook_angry": true,
+      "ab_st_warrior": "north",
+      "ab_st_archer": "north",
+      "ab_st_dagger": "south"
+    },
+    "text": [
+      "THE HALL OF GUARDIANS",
+      "And who are you?",
+      "I did say we needed more hands",
+      "Poison Darts",
+      "Old builders liked things neat",
+      "Six times",
+      "They take nobody on"
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_menu",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "note": "Rook dead, the statues still as he left them: pulling the lever brings the darts (low dice: one dart; this preset resists poison, so it is halved).",
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 4,
+    "ab_seen": true,
+    "ab_brigands": "dead",
+    "ab_inner": "dead",
+    "ab_loot_taken": true,
+    "ab_inner_loot_taken": true,
+    "current_district": "ashstone_barrow",
+    "ab_rook": "dead",
+    "ab_rook_loot_taken": true,
+    "ab_took_longsword": true
+  },
+  "steps": [
+    {
+      "pick": "Go in through the doorway"
+    },
+    {
+      "pick": "Go west, into the hall"
+    },
+    {
+      "pick": "Go west, into the passage"
+    },
+    {
+      "pick": "Go west, along the passage"
+    },
+    {
+      "pick": "Go northwest, up the steps"
+    },
+    {
+      "pick": "Pull the lever",
+      "rand": "low"
+    },
+    {
+      "pick": "Go south, down the steps"
+    }
+  ],
+  "watch": [
+    "ab_shrine_open",
+    "ab_dart_n",
+    "ab_dart_dmg",
+    "hp_current",
+    "dg_pos"
+  ],
+  "expect": {
+    "vars": {
+      "ab_shrine_open": false,
+      "ab_dart_n": 1,
+      "ab_dart_dmg": 1,
+      "dg_pos": "asb_j5"
+    },
+    "text": [
+      "A dart hisses out of a hole",
+      "You pull it out. The poison burns",
+      "Poison Darts: -1 HP",
+      "Two bodies lie on the floor"
+    ]
+  }
+}

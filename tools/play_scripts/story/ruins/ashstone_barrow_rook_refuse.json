@@ -1,0 +1,72 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_menu",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "note": "Persuasion (DC 18) passes, one pull for Rook, then refusing him: he comes down the stair and the lethal fight opens.",
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 4,
+    "ab_seen": true,
+    "ab_brigands": "dead",
+    "ab_inner": "dead",
+    "ab_loot_taken": true,
+    "ab_inner_loot_taken": true,
+    "current_district": "ashstone_barrow"
+  },
+  "steps": [
+    {
+      "pick": "Go in through the doorway"
+    },
+    {
+      "pick": "Go west, into the hall"
+    },
+    {
+      "pick": "Go west, into the passage"
+    },
+    {
+      "pick": "Go west, along the passage"
+    },
+    {
+      "pick": "Go northwest, up the steps"
+    },
+    {
+      "pick": "Let me have a go at it",
+      "rand": "high"
+    },
+    {
+      "pick": "Take hold of the lever and pull it",
+      "rand": "low"
+    },
+    {
+      "pick": "Pull it yourself"
+    }
+  ],
+  "watch": [
+    "ab_rook",
+    "ab_rook_angry",
+    "ab_rook_named",
+    "ab_rook_pulls",
+    "hp_current"
+  ],
+  "expect": {
+    "vars": {
+      "ab_rook": "here",
+      "ab_rook_angry": true,
+      "ab_rook_named": true,
+      "ab_rook_pulls": 1
+    },
+    "text": [
+      "Sefton Rook",
+      "Let me have a go at it",
+      "The warrior, then",
+      "Then you're no use to me",
+      "Sefton Rook: HP 30/30"
+    ]
+  }
+}
