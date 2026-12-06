@@ -1,0 +1,82 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_menu",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "note": "The shrine open: Religion or History DC 13 passes, the lettering names Azhmerel, the Keeper of the Unrotted, and the cupped stone hands give three old gold coins (300 copper). The study is gone from the menu after.",
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 4,
+    "ab_seen": true,
+    "ab_brigands": "dead",
+    "ab_inner": "dead",
+    "ab_loot_taken": true,
+    "ab_inner_loot_taken": true,
+    "current_district": "ashstone_barrow",
+    "ab_rook": "dead",
+    "ab_rook_loot_taken": true,
+    "ab_took_longsword": true,
+    "ab_shrine_open": true,
+    "ab_st_warrior": "south",
+    "ab_st_archer": "south",
+    "ab_st_dagger": "east",
+    "gold": 0,
+    "silver": 0,
+    "copper": 0
+  },
+  "steps": [
+    {
+      "pick": "Go in through the doorway"
+    },
+    {
+      "pick": "Go west, into the hall"
+    },
+    {
+      "pick": "Go west, into the passage",
+      "rand": "high"
+    },
+    {
+      "pick": "Go west, along the passage",
+      "rand": "high"
+    },
+    {
+      "pick": "Go northwest, up the steps"
+    },
+    {
+      "pick": "Go northwest, up the stone pathway"
+    },
+    {
+      "pick": "Study the lettering",
+      "rand": "high"
+    },
+    {
+      "absent": "Study the lettering"
+    },
+    {
+      "pick": "Go east, along the passage"
+    }
+  ],
+  "watch": [
+    "ab_shrine_read",
+    "gold",
+    "dg_pos"
+  ],
+  "expect": {
+    "vars": {
+      "ab_shrine_read": "passed",
+      "dg_pos": "asb_j6",
+      "gold": 3
+    },
+    "text": [
+      "THE FORGOTTEN SHRINE",
+      "Azhmerel, the Keeper of the Unrotted",
+      "three heavy coins",
+      "HALLWAY 6"
+    ]
+  }
+}

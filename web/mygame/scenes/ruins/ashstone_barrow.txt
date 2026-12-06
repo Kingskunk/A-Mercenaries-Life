@@ -463,8 +463,9 @@ You duck under the roots that hang over the lintel and step through the doorway.
   *if (load_stuck)
     *gosub_scene calendar load_block_line
     *goto ab_here
-*comment Giant rats in Hallways 1 and 5 (the designer's notes, 2026-12-06): a step into either rolls for an encounter.
-*set dg_dest_hall ((dg_dest = "asb_j1") or (dg_dest = "asb_j5"))
+*comment Giant rats in Hallways 1, 5, 6, 7 and 9 (the designer, 2026-12-06): a step into any of them rolls for an encounter.
+*gosub ab_rat_hall dg_dest
+*set dg_dest_hall ab_rat_here
 *gosub_scene dungeon dg_step
 *if (dg_enc_now)
   *goto ab_encounter
@@ -472,11 +473,18 @@ You duck under the roots that hang over the lintel and step through the doorway.
 
 *label ab_wait
 *set dg_dest dg_pos
-*set dg_wait_roll_ok ((dg_pos = "asb_j1") or (dg_pos = "asb_j5"))
+*gosub ab_rat_hall dg_pos
+*set dg_wait_roll_ok ab_rat_here
 *gosub_scene dungeon dg_wait
 *if (dg_enc_now)
   *goto ab_encounter
 *goto ab_here
+
+*comment The hallways where giant rats roll (one list for a step and a wait).
+*label ab_rat_hall
+*params arh_node
+*set ab_rat_here ((((arh_node = "asb_j1") or (arh_node = "asb_j5")) or ((arh_node = "asb_j6") or (arh_node = "asb_j7"))) or (arh_node = "asb_j9"))
+*return
 
 *comment THE RATS (2026-12-06). The table (ab_table) offers one row of giant rats until three encounters have been met since the barrow last refilled (ab_rats_met); then
 *comment the hallways go quiet until the next refill. Rats drop nothing, so this is a cap on the annoyance, not on farming. Each pack is 2 or 3 rats (ab_rats_n, rolled once
@@ -523,11 +531,14 @@ A dry scrabbling comes from the rubble along the wall, and then a chorus of thin
       *goto ab_rats_fight
 
 *label ab_rats_fight
-*set scenery_combat_place "ashstone_barrow_hallway"
+*comment The fight keeps the picture of the hallway it is in.
+*if (dg_pos = "asb_j7")
+  *set scenery_combat_place "ashstone_barrow_stair_down"
+*elseif (dg_pos = "asb_j9")
+  *set scenery_combat_place "ashstone_barrow_webbed_passage"
+*else
+  *set scenery_combat_place "ashstone_barrow_hallway"
 *set combat_terrain_layout "fixed"
-*comment The battlefield (2026-12-06): loose rubble across the passage.
-*set combat_terrain1_type "difficult_terrain"
-*set combat_terrain1_position 4
 *set combat_is_nonlethal false
 *set combat_lib_1 "mire_rat"
 *set combat_enemy_name_override "Giant Rat (Lead)"
@@ -541,6 +552,23 @@ A dry scrabbling comes from the rubble along the wall, and then a chorus of thin
   *set combat_enemy3_name_override "Giant Rat (Rear)"
   *set combat_enemy3_epithet_override "the third giant rat"
   *set combat_enemy3_range 2
+*comment THE BATTLEFIELD, one per hallway (the designer, 2026-12-06). You stand at lane 3 and the pack starts at 4. Hallway 1: rubble where the rats stand
+*comment (difficult). Hallway 5: the old crates and planks (difficult). Hallway 6: the short passage is one rat wide (a chokepoint), so the pack comes single file.
+*comment Hallway 7: you hold the head of the stair (high ground) and the rats climb it single file (a chokepoint). Hallway 9: open floor, with webs kept for the spider.
+*if ((dg_pos = "asb_j1") or (dg_pos = "asb_j5"))
+  *set combat_terrain1_type "difficult_terrain"
+  *set combat_terrain1_position 4
+*elseif ((dg_pos = "asb_j6") or (dg_pos = "asb_j7"))
+  *set combat_terrain1_type "chokepoint"
+  *set combat_terrain1_position 4
+  *set combat_terrain1_capacity 1
+  *set combat_enemy_range 1
+  *set combat_enemy2_range 2
+  *if (ab_rats_n = 3)
+    *set combat_enemy3_range 3
+  *if (dg_pos = "asb_j7")
+    *set combat_terrain2_type "high_ground"
+    *set combat_terrain2_position 3
 *gosub_scene dungeon dg_fight_prep
 *set combat_player_can_die true
 *comment MORALE OFF: the victory text says every rat was beaten.
@@ -1119,9 +1147,9 @@ The passage bends north, then west through a long room where a few old crates an
 
 *comment ------------------------------------------------------------------------------------
 *comment THE HALL OF GUARDIANS (asb_r2), the designer's room (2026-12-06, from the plotter notes). A lever on the floor and three turning statues on the balcony
-*comment above (a warrior, an archer, a figure with a dagger; each has a twin by the lever below that turns with it) work an old lock: with all three facing north,
-*comment into their niches, the lever draws a section of the northwest wall up into the ceiling and opens the stone pathway to the Forgotten Shrine (ab_shrine_open, which also shows that way on the map). Any other setting fires poison darts at whoever
-*comment pulls: 1d4 darts of 2d4 poison each, no save (ab_darts). The statues start as Rook left them, south, south, east (ab_st_*).
+*comment above (a warrior, an archer, a figure with a dagger) work an old lock. Their twins round the lever below are fixed, back to back, and their turned heads give the
+*comment answer (the designer, 2026-12-06): the warrior and the archer look south, the dagger figure east. With the balcony three set the same, the lever draws a section of the northwest wall up into the ceiling and opens the stone pathway to the Forgotten Shrine (ab_shrine_open, which also shows that way on the map). Any other setting fires poison darts at whoever
+*comment pulls: 1d4 darts of 2d4 poison each, no save (ab_darts). The balcony statues start facing north, into their niches (ab_st_*).
 *comment SEFTON ROOK, the gang's leader, is here trying to open it (ab_rook "here", then "dead"). The talk DCs are 18, above any of his crew's. A talk that works
 *comment gets the comedy the designer asked for: he takes you on as one of the new hands he sent for, and has you pull the lever while he turns the statues to
 *comment one wrong setting after another (ab_rook_pulls, ab_rook_set_statues), six pulls at most. Refusing, a failed talk or an attack is a lethal fight, and he
@@ -1169,7 +1197,7 @@ The passage bends north, then west through a long room where a few old crates an
 *label ab_hall_room
 The steps bring you up into a broad, square hall. In each of its south corners a brazier burns on a knob of bare rock, and the air smells of smoke. Fallen stone lies heaped here and there, and on the west side a round basin sits in an alcove. A balcony runs the length of the north side above you, with a stair climbing to it on the east, and three carved figures stand up there in niches.
 
-In the middle of the floor an iron lever sticks up out of a round plinth. Around it stand three more figures, life-sized: a warrior with a spear, an archer with a bow, and a figure holding a dagger low at its side, each turned its own way.
+In the middle of the floor an iron lever sticks up out of a round plinth. Around it three more figures stand back to back in a ring, life-sized, each body facing outward: a warrior with a spear, an archer with a bow, and a figure holding a dagger low at its side. The warrior stares straight out to the south, toward the steps. The archer's head is twisted over her shoulder to look south as well, and the figure with the dagger has its head turned east, toward the balcony stair.
 *if (ab_shrine_open)
 
   In the northwest corner, a whole section of the wall has drawn up into the ceiling, and beyond it a stone pathway climbs north into the dark. Cold air flows down it.
@@ -1182,9 +1210,9 @@ In the middle of the floor an iron lever sticks up out of a round plinth. Around
 *label ab_facing_line
 *params afl_dir afl_who
 *if (afl_dir = "north")
-  The ${afl_who} faces into its niche, its back to the hall.
+  The ${afl_who} faces north into its niche, its back to the hall.
 *elseif (afl_dir = "south")
-  The ${afl_who} looks out over the hall.
+  The ${afl_who} looks south, out over the hall.
 *elseif (afl_dir = "east")
   The ${afl_who} looks east along the balcony.
 *else
@@ -1284,7 +1312,7 @@ In the middle of the floor an iron lever sticks up out of a round plinth. Around
 *line_break
 *gosub ab_hall_room
 
-Up on the balcony, someone has his shoulder to the middle figure, turning it on its base with a slow grinding of stone, and below, the archer beside the lever turns with it. He is broad through the shoulders, with a short beard going grey and his sleeves pushed up past the elbow, and a longsword hangs at his hip. Beside the lever, two bodies lie on the floor, their backs and necks bristling with short black darts.
+Up on the balcony, someone has his shoulder to the middle figure, turning it on its base with a slow grinding of stone. He is broad through the shoulders, with a short beard going grey and his sleeves pushed up past the elbow, and a longsword hangs at his hip. Beside the lever, two bodies lie on the floor, their backs and necks bristling with short black darts.
 
 He is talking, and nobody is answering him.
 *gosub_scene dice_engine roll_skill_check 15 "stealth" "" "" "" "" ""
@@ -1459,7 +1487,7 @@ Rook does not touch the statues this time. He looks down at you for a long while
 *comment THE FIGHT. Rook alone, the hardest of the gang so far, and he never runs.
 *label ab_rook_fight
 *set ab_rook_angry true
-*set scenery_combat_place "ashstone_barrow"
+*set scenery_combat_place "ashstone_barrow_hall_of_guardians"
 *set combat_terrain_layout "fixed"
 *comment The battlefield (2026-12-06): the statues round the lever, Rook among them, and the balcony stair at his back.
 *set combat_terrain1_type "cover"
@@ -1507,7 +1535,7 @@ His purse is heavy: 12 silver marks. His longsword lies beside him.
 *goto ab_r2_menu
 
 *comment ------------------------------------------------------------------------------------
-*comment THE BALCONY: the three statues, turned a quarter at a time (north, east, south, west), and the clue in their niches (Investigation DC 13, 10 minutes a try).
+*comment THE BALCONY: the three statues, turned a quarter at a time (north, east, south, west). The clue is in plain sight below: the heads of the fixed ring by the lever.
 *label ab_balcony
 You climb the stair to the balcony. Up here the dust lies thick, scuffed by boots along the back wall where three figures stand in their niches, each well over head height, twins of the three below: a warrior with a spear, an archer with a bow, and a figure holding a dagger low at its side.
 
@@ -1515,9 +1543,6 @@ You climb the stair to the balcony. Up here the dust lies thick, scuffed by boot
 *gosub ab_facing_line ab_st_warrior "warrior"
 *gosub ab_facing_line ab_st_archer "archer"
 *gosub ab_facing_line ab_st_dagger "figure with the dagger"
-*if (ab_statue_clue)
-
-  Long ago, all three stood facing into their niches.
 *label ab_balcony_menu
 *choice
   # Turn the warrior.
@@ -1529,15 +1554,13 @@ You climb the stair to the balcony. Up here the dust lies thick, scuffed by boot
   # Turn the figure with the dagger.
     *gosub ab_turn "dagger"
     *goto ab_balcony_turned
-  *if (not(ab_statue_clue)) # Study the niches and the floor around the bases.@{show_stat_hints  [Investigation DC 13]|} [~10 min]
-    *goto ab_balcony_study
   # Climb back down to the hall.
     You go back down the stair to the hall floor.
 
     *goto ab_r2_menu
 
 *label ab_balcony_turned
-You set your shoulder to it, and it grinds round a quarter turn on its base. Down on the floor, its twin by the lever turns with it.
+You set your shoulder to it, and it grinds round a quarter turn on its base.
 
 *goto ab_balcony_look
 
@@ -1571,25 +1594,12 @@ You set your shoulder to it, and it grinds round a quarter turn on its base. Dow
   *set ab_st_next "north"
 *return
 
-*label ab_balcony_study
-*gosub_scene dice_engine roll_skill_check 13 "investigation" "" "" "" "" ""
-*set dg_mins 10
-*set dg_time_id "ab_balcony_study"
-*gosub_scene dungeon dg_time
-*if (check_success)
-  *set ab_statue_clue true
-  You go along the niches one by one. The back of each is carved with a face, worn soft, at the height of the statue's own. And the floor of each niche is scored where its base turns: the grooves in front of each face are deep and dark with age, and everywhere else they are pale and fresh.
-
-  *goto ab_balcony_menu
-You go over the niches and the floor around the bases, and find thick dust, fresh scrapes from Rook's work, and a great deal of carved stone, and nothing that tells you how it fits together.
-
-*goto ab_balcony_menu
-
-*comment THE LEVER, pulled by the player once Rook is gone: all three statues into their niches opens the way, anything else brings the darts.
+*comment THE LEVER, pulled by the player once Rook is gone: the balcony set as the heads below look (south, south, east) opens the way, anything else brings the darts.
 *label ab_lever
-*if ((ab_st_warrior = "north") and ((ab_st_archer = "north") and (ab_st_dagger = "north")))
+*if ((ab_st_warrior = "south") and ((ab_st_archer = "south") and (ab_st_dagger = "east")))
   *if (not(ab_shrine_open))
     *set ab_shrine_open true
+    *gosub_scene calendar update_hub_condition
   You take hold of the lever and haul it down. Deep in the floor something clicks, then thuds. Nothing flies.
 
   In the northwest corner, the smooth stretch of wall shudders, then rises into the ceiling with a long grinding of stone. Behind it, a stone pathway climbs north into the dark. Cold air flows down it, smelling of old dust.
@@ -1619,12 +1629,25 @@ A short passage runs east from the shrine, down a few worn steps, toward the fir
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
 
-*comment Room 5, a placeholder until it is designed (the designer added it with the plotter, 2026-12-05).
+*comment ------------------------------------------------------------------------------------
+*comment THE FORGOTTEN SHRINE (asb_r5), the designer's room (2026-12-06: a treasure, a check that names an old god, and a few gold coins; the god and his lore are
+*comment Claude's suggestion, taken by the designer). In the north wall a faceless seated god, AZHMEREL, the Keeper of the Unrotted, a god of the First Dynasty whose priests
+*comment sealed the dead in stone with their weapons so neither flesh nor iron would rot, paid for in the blood of the living; the later empire cut his face from every wall.
+*comment One try (ab_shrine_read: "", "passed" or "failed"), Religion or History DC 13, 10 minutes. A pass reads where the offerings went: the god's cupped hands, with
+*comment three old gold coins in them (300 copper). The Nine Court and the amulet are left out on purpose.
+*comment ------------------------------------------------------------------------------------
 *label ab_n_r5
 
 [b]◈ THE FORGOTTEN SHRINE[/b]
 *line_break
 A long room runs above the Hall of Guardians, with two square pillars down its middle and a fire bowl burning low in one corner. Old chests and broken crates are pushed against the west wall, their lids hanging open. To the east, a passage leads out through the far wall.
+
+In the north wall, between the pillars, a shrine is cut deep into the rock. A stone table stands in it, black with old soot, and above the table sits a carved figure twice the height of a man, its cupped hands resting on the hilt of a sword laid across its knees. Its face has been chiselled away to a rough hollow.
+*if (ab_shrine_read = "passed")
+  Its cupped stone hands are empty now.
+*else
+  Rows of lettering run around the edge of the niche, half hidden under the soot.
+*label ab_r5_menu
 *choice
   # Go west, down to the Hall of Guardians.
     *set dg_dest "asb_r2"
@@ -1632,15 +1655,60 @@ A long room runs above the Hall of Guardians, with two square pillars down its m
   # Go east, along the passage.
     *set dg_dest "asb_j6"
     *goto ab_move
+  *if (ab_shrine_read = "") # Study the lettering around the shrine.@{show_stat_hints  [Religion or History DC 13]|} [~10 min]
+    *goto ab_shrine_study
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
 
-*comment Room 3, a placeholder until it is designed.
+*label ab_shrine_study
+*gosub_scene dice_engine roll_skill_check 13 "religion" "" "history" "" "" ""
+*set dg_mins 10
+*set dg_time_id "ab_shrine_study"
+*gosub_scene dungeon dg_time
+*if (check_success)
+  *if (ab_shrine_read = "")
+    *set ab_shrine_read "passed"
+    *set currency_add_amount 300
+    *gosub_scene economy currency_add
+  You scrape the soot from the letters with your thumb and work along them line by line. It is the oldest imperial script, the square kind cut on boundary stones, and one name comes up again and again: Azhmerel, the Keeper of the Unrotted.
+
+  The name stirs an old story. Azhmerel was a god of the First Dynasty, older than any empire people remember now. His priests laid the dead in stone with their weapons in their hands and swore that neither flesh nor iron would rot while the Keeper held them. The price was blood, given by the living and poured out on tables like this one. The later emperors called his rites butchery, and cut his face from every wall they found.
+
+  The last line tells the faithful where to leave their gifts: in the Keeper's hands. You look up. The stone hands on the sword hilt are cupped, and the space between them is dark. You reach up into it, and your fingers close on cold metal: three heavy coins, gold, struck with a face that has been out of the mints for a thousand years. A changer will give you 3 gold crowns for them.
+  *line_break
+  [b][🪙 +3 gold crowns][/b]
+
+  *goto ab_r5_menu
+*if (ab_shrine_read = "")
+  *set ab_shrine_read "failed"
+The soot has eaten deep into the letters, and the script is older than any you can read with confidence. You make out a word that might be a name, or a curse, and the rest stays a puzzle. The faceless god goes on sitting over its black table.
+
+*goto ab_r5_menu
+
+*comment ------------------------------------------------------------------------------------
+*comment THE FACTOR'S OFFICE (asb_r3), the designer's room (2026-12-06: scrolls, and a journal about what the Factor is after; the papers from THE_NINE_COURT_PLAN.md
+*comment section 4; the details are Claude's suggestion, taken by the designer). Severin Morvath's camp: three things to go through, each once.
+*comment   The letter case (ab_office_papers): the broker's unsigned letter (a knot in black wax, twisted the wrong way: recognised once Lyra's quest has shown the spool),
+*comment   Severin's accounts with "Grell, the spinner matter, settled. 3 crowns." (Lyra's answer: her aunt's killer; Lyra's later quest reads this flag), and Rook's contract.
+*comment   The green journal (ab_office_journal): bone ash from the risen dead, the black gum where the line runs close, the statues read and the wall shut on Rook, the
+*comment   piece from Marlow's storeroom kept "for the way down", and a last entry about the hall to the south. No Nine Court by name; the amulet stays a mystery.
+*comment   The travelling chest (ab_office_scrolls): Detect Magic, Mage Armor and Magic Missile scrolls.
+*comment ------------------------------------------------------------------------------------
 *label ab_n_r3
 
 [b]◈ THE FACTOR'S OFFICE[/b]
 *line_break
-A small square chamber, with a fire bowl burning in each corner and a long stone table in the middle. Broken pottery and rubble lie scattered over the table and the floor around it. Passages lead out to the west and to the east.
+A small square chamber, with a fire bowl burning in each corner and a long stone table in the middle. Someone has made this room his own. Broken pottery and rubble have been swept off one end of the table into a heap on the floor, and a camp bed stands against the north wall, a good wool blanket folded at its foot, with a travelling chest beside it.
+*if ((ab_office_papers) and (ab_office_journal))
+  A brass lamp stands on the cleared end of the table, beside an open letter case and a journal bound in green leather.
+*elseif (ab_office_papers)
+  A brass lamp stands on the cleared end of the table, beside an open letter case and a fat journal bound in green leather.
+*elseif (ab_office_journal)
+  A brass lamp stands on the cleared end of the table, beside a leather letter case and a journal bound in green leather.
+*else
+  A brass lamp stands on the cleared end of the table, beside a leather letter case and a fat journal bound in green leather.
+Passages lead out to the west and to the east.
+*label ab_r3_menu
 *choice
   # Go west.
     *set dg_dest "asb_j6"
@@ -1648,8 +1716,63 @@ A small square chamber, with a fire bowl burning in each corner and a long stone
   # Go east, along the passage.
     *set dg_dest "asb_j7"
     *goto ab_move
+  *if (not(ab_office_papers)) # Open the leather letter case. [~10 min]
+    *goto ab_office_case
+  *if (not(ab_office_journal)) # Read the green journal. [~10 min]
+    *goto ab_office_read
+  *if (not(ab_office_scrolls)) # Go through the travelling chest.
+    *goto ab_office_chest
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
+
+*label ab_office_case
+*set ab_office_papers true
+*set dg_mins 10
+*set dg_time_id "ab_office_case"
+*gosub_scene dungeon dg_time
+Three papers lie inside, folded small.
+
+The first is a letter with no name on it, closed with a blob of black wax pressed with a knot. @{(nine_court_stage != "unstarted") The knot is twisted the wrong way round, the same odd reverse twist as the thread on Lyra's aunt's spool.|The knot is twisted the wrong way round.} The hand is small and sure. [i]The old source is spent. You know what we need, and you know when. We expect the new supply by the turn of the season, and we expect it from you.[/i] A demand and a deadline, and that is the whole of it.
+
+The second is a page of accounts in a cramped, careful hand: wages for Rook's crew, lamp oil, rope, a bribe at a toll hut. One line halfway down is written with more care than the rest. [i]Grell, the spinner matter, settled. 3 crowns.[/i]
+*if (nine_court_stage != "unstarted")
+
+  You read the line twice. Lyra's aunt spun thread for a living, and three crowns bought her death. Grell. It is a name, and Lyra has waited a long time for one.
+
+The third is a contract on good paper, taking Sefton Rook on to lead a crew of eight into the barrow for "the Factor", at two crowns a week and a bonus when the way is open. Rook's mark at the bottom is a heavy cross, pressed hard enough to tear the page.
+
+You fold the papers back into the case.
+
+*goto ab_r3_menu
+
+*label ab_office_read
+*set ab_office_journal true
+*set dg_mins 10
+*set dg_time_id "ab_office_read"
+*gosub_scene dungeon dg_time
+The journal is half full, in the same careful hand as the accounts. Most of it is costs and complaints: the crew's wages, the damp, Rook's drinking. Further on, the entries change.
+
+[i]The old builders knew where to dig. Every tomb of theirs sits on a line of power in the ground, and the dead laid on it rise. Broken, they fall to a grey ash, and the right buyers pay more for that ash than for silver.[/i]
+
+[i]Deeper in, if the old accounts are true, a green growth weeps a black gum where the line runs close under the floor. Ash and gum, both from one hill. My buyers will forgive a great deal for that.[/i]
+
+[i]I read the statues the way their makers meant them read, and the wall opened. Rook can stay on the other side of it. The piece from Marlow's storeroom stays on me. It is for the way down.[/i]
+
+The last entry is short. [i]Something moves in the hall to the south. Tomorrow I go and see.[/i] After it, the pages are blank.
+
+*goto ab_r3_menu
+
+*label ab_office_chest
+*if (not(ab_office_scrolls))
+  *set ab_office_scrolls true
+  *gosub_scene equipment grant_gear "scroll_detect_magic" 1
+  *gosub_scene equipment grant_gear "scroll_mage_armor" 1
+  *gosub_scene equipment grant_gear "scroll_magic_missile" 1
+Under spare shirts and a good pair of boots, wrapped in oilcloth, you find three scrolls tied with silk cord. They are expensive work, the kind a merchant buys to stand between himself and trouble. You take them.
+*line_break
+[b][📜 +1 Detect Magic scroll, +1 Mage Armor scroll, +1 Magic Missile scroll][/b]
+
+*goto ab_r3_menu
 
 *label ab_n_j7
 
@@ -2002,4 +2125,10 @@ A wide hall opens out, its floor broken by great heaps of fallen rock. Webs are 
 *set dg_mark_asb_j34 false
 *set dg_seen_asb_r10 false
 *set dg_mark_asb_r10 false
+*return
+
+*comment The Hall of Guardians puzzle solved adds one to the level-up pool (the designer, 2026-12-06). ab_shrine_open is set once and never cleared in play.
+*label count_finished_ashstone_puzzle
+*if (ab_shrine_open)
+  *set quests_finished + 1
 *return

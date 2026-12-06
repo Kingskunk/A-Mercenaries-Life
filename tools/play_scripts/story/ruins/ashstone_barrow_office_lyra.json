@@ -1,0 +1,106 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_menu",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "note": "The Factor's Office with Lyra's quest under way: the broker's knot matches the spool, Severin's accounts name Grell for the spinner matter and the aunt line shows; the journal; three scrolls from the chest. Each goes from the menu once done.",
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 4,
+    "ab_seen": true,
+    "ab_brigands": "dead",
+    "ab_inner": "dead",
+    "ab_loot_taken": true,
+    "ab_inner_loot_taken": true,
+    "current_district": "ashstone_barrow",
+    "ab_rook": "dead",
+    "ab_rook_loot_taken": true,
+    "ab_took_longsword": true,
+    "ab_shrine_open": true,
+    "ab_st_warrior": "south",
+    "ab_st_archer": "south",
+    "ab_st_dagger": "east",
+    "gold": 0,
+    "silver": 0,
+    "copper": 0,
+    "nine_court_stage": "alderford_lead"
+  },
+  "steps": [
+    {
+      "pick": "Go in through the doorway"
+    },
+    {
+      "pick": "Go west, into the hall"
+    },
+    {
+      "pick": "Go west, into the passage",
+      "rand": "high"
+    },
+    {
+      "pick": "Go west, along the passage",
+      "rand": "high"
+    },
+    {
+      "pick": "Go northwest, up the steps"
+    },
+    {
+      "pick": "Go northwest, up the stone pathway"
+    },
+    {
+      "pick": "Go east, along the passage",
+      "rand": "high"
+    },
+    {
+      "pick": "Go east, through the doorway",
+      "rand": "high"
+    },
+    {
+      "pick": "Open the leather letter case"
+    },
+    {
+      "pick": "Read the green journal"
+    },
+    {
+      "pick": "Go through the travelling chest"
+    },
+    {
+      "absent": [
+        "Open the leather letter case",
+        "Read the green journal",
+        "Go through the travelling chest"
+      ]
+    },
+    {
+      "pick": "Go east, along the passage",
+      "rand": "high"
+    }
+  ],
+  "watch": [
+    "ab_office_papers",
+    "ab_office_journal",
+    "ab_office_scrolls",
+    "has_scroll_detect_magic",
+    "dg_pos"
+  ],
+  "expect": {
+    "vars": {
+      "ab_office_papers": true,
+      "ab_office_journal": true,
+      "ab_office_scrolls": true,
+      "dg_pos": "asb_j7"
+    },
+    "text": [
+      "THE FACTOR'S OFFICE",
+      "same odd reverse twist",
+      "Grell, the spinner matter, settled",
+      "Lyra has waited a long time",
+      "Something moves in the hall to the south",
+      "three scrolls tied with silk cord"
+    ]
+  }
+}

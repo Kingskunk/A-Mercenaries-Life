@@ -103,7 +103,7 @@
 ### Open questions
 * **The amulet:** what it really is (not now).
 * **The old supply:** where it was (a mystery to connect later).
-* **The assassin:** his name, and where in Port Valen he works.
+* **The assassin:** where in Port Valen he works. His name is **Grell** (built 2026-12-06: Severin's accounts in the Factor's Office read "Grell, the spinner matter, settled. 3 crowns."; the flag is `ab_office_papers`). A first name is still open.
 * **The rival Morvath claimant:** who they are and how they are related (unnamed; needed only once a ring-sold path is built).
 
 ---

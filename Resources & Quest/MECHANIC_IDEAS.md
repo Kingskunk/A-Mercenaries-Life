@@ -23,3 +23,16 @@ Idea: let the player leave items at the camp and come back for them.
 - A small stash, weight-capped, so it never becomes free storage for a whole inventory.
 - Items left there could go missing over time: animals, weather, passers-by (a daily chance, worked out from the days away, like the prisoner's escape roll).
 - Decide first whether the camp falling apart after 10 days takes the stash with it.
+
+## Battlefield terrain: new types
+
+The fight lanes already have `difficult_terrain`, `chokepoint`, `high_ground`, `cover`, `water` and `fire`, plus `web` and `grease`, which only spells lay down (`COMBAT_ENGINE_PLAN.md`). Each new type would be one more `combat_terrainN_type` value, so a scene can place it with the `fixed` layout or let the random layouts roll it. Logged 2026-12-06 from the Ashstone Barrow rat fights.
+
+- **Ice / slick ground (wanted soon).** Moving into or through the space calls for a DEX save or you fall Prone, the same check Grease makes. Read Grease's rules first so the two share one code path. Ice may also make the space difficult terrain.
+- **Darkness / dim light.** Attacks past a set range have disadvantage unless the attacker has a light or darkvision. A torch or the Light spell lifts it. Suits barrows and caves.
+- **Hazard edge (pit, ledge, river).** A creature shoved off the edge takes falling damage or is out of the fight. It works with Shove and Prone.
+- **Breakable cover.** Cover with a few HP. When it breaks it becomes difficult terrain.
+- **Gas / spores.** A creature that starts its turn in the space makes a CON save or is Poisoned.
+- **Deep water.** Swimming moves at half speed, worse in heavy armour, and goes further than `water`'s Wet.
+- **Unstable rubble.** Spend an action to bring it down and block a lane, which turns that lane into a chokepoint or a wall.
+- **Cramped ceiling.** Large or reach weapons take a penalty, and nothing can fly.
