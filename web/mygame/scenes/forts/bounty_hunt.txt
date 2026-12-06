@@ -557,6 +557,22 @@ You sit back and let them. A knife saws through the knots, and they go off into 
 
 *label bh_night_mates_fight
 *script stats.bh_count = window.Overworld.bountyArmMates(stats, String(stats.bh_slot));
+*comment The first mate's own weapon, if it is one of the catalog's plain ones, may be found after a win (as with the road robbers in travel_events.txt).
+*set bh_mates_drop_kind ""
+*if (combat_lib_1 = "knifeman")
+  *set bh_mates_drop_kind "stiletto"
+*elseif (combat_lib_1 = "axeman")
+  *set bh_mates_drop_kind "timber_axe"
+*elseif (combat_lib_1 = "maceman")
+  *set bh_mates_drop_kind "road_club"
+*elseif (combat_lib_1 = "spearman")
+  *set bh_mates_drop_kind "rough_spear"
+*elseif (combat_lib_1 = "swordsman")
+  *set bh_mates_drop_kind "shortsword"
+*elseif (combat_lib_1 = "archer")
+  *set bh_mates_drop_kind "hunting_bow"
+*elseif (combat_lib_1 = "slinger")
+  *set bh_mates_drop_kind "cord_sling"
 *if (bh_night_ward)
   *set combat_player_surprise true
 *set combat_is_nonlethal false
@@ -570,7 +586,30 @@ You sit back and let them. A knife saws through the knots, and they go off into 
   *set death_enemy_epithet "outlaws in the night"
   *goto_scene death death_screen
 *if (combat_outcome = "victory")
+  *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+    *rand bh_mates_coin 5 20
+    *set currency_add_amount bh_mates_coin
+    *gosub_scene economy currency_add
+    *set bh_mates_drop ""
+    *temp bh_md_roll 0
+    *rand bh_md_roll 1 100
+    *if ((bh_mates_drop_kind != "") and (bh_md_roll <= 40))
+      *set bh_mates_drop bh_mates_drop_kind
+      *gosub_scene equipment grant_gear bh_mates_drop 1
+      *set bh_mates_drop_name gear_name
+    *set currency_txn_locked true
+    *set locked_currency_txn_page_id page_id
+  *script stats.bh_mates_coin_text = window.Overworld.coinText(stats.bh_mates_coin);
   The last of them goes down at the edge of the camp. ${bh_short} has watched all of it from the end of the rope and says nothing at all.
+
+  You go through what they carried and find a few coins.
+
+  [b][💰 Found: ${bh_mates_coin_text}][/b]
+  *if (bh_mates_drop != "")
+
+    One of their weapons is sound enough to keep. You take it.
+
+    [b][🗡️ Found: a ${bh_mates_drop_name}][/b]
   *page_break Settle down for the night…
   *goto_scene overworld/overworld ow_camp
 *if (not(bh_night_locked)) or (not(locked_bh_night_page_id = page_id))

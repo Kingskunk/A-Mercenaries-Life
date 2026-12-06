@@ -3,7 +3,7 @@
   "weather": "Clear",
   "day": "Marketday",
   "time": "Night",
-  "refresh": false,
+  "refresh": true,
   "requireNoDeadSpace": true,
   "scene": "timbermouth/barleycross/pellam_farm",
   "label": "pf_yard",
@@ -87,7 +87,10 @@
     "world_seed": 0
   },
   "steps": [
-    { "pick": "Wait in the dark beside the coop", "rand": "high" },
+    {
+      "pick": "Wait in the dark beside the coop",
+      "rand": "high"
+    },
     {
       "pick": "Attack with your",
       "whileAvail": true,
@@ -160,7 +163,12 @@
       "pick": "End your turn",
       "optional": true
     },
-    { "pick": "Walk back up the lane." }
+    {
+      "pick": "Leave it"
+    },
+    {
+      "pick": "Walk back up the lane."
+    }
   ],
   "watch": [
     "heroic_inspiration",
@@ -170,5 +178,10 @@
     "pf_trust",
     "pf_sheep",
     "combat_outcome"
-  ]
+  ],
+  "expect": {
+    "noText": [
+      "Gained: 1 Raw Hide"
+    ]
+  }
 }

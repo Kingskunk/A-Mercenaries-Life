@@ -1,0 +1,51 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_arrive",
+  "preset": "Cadre Battle-Abjurer",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "note": "Misreads them (low read roll), but Minor Illusion's riders on the road sell the patrol lie (Deception with advantage): they leave for good.",
+  "rand": "low",
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 4,
+    "known_minor_illusion": true
+  },
+  "steps": [
+    {
+      "pick": "Climb the stair openly"
+    },
+    {
+      "pick": "Throw the noise of riders",
+      "rand": "high"
+    },
+    {
+      "pick": "Climb past the dead fire",
+      "optional": true
+    },
+    {
+      "pick": "Go back down the stair"
+    }
+  ],
+  "watch": [
+    "ab_brigands",
+    "ab_disguise_page",
+    "spell_slots_1",
+    "thaumaturgy_minutes_left",
+    "combat_outcome",
+    "ow_pos"
+  ],
+  "expect": {
+    "vars": {
+      "ab_brigands": "gone"
+    },
+    "text": [
+      "hooves drum on the forest road",
+      "Told you this hill was too close to the road"
+    ]
+  }
+}

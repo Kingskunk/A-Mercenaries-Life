@@ -1,0 +1,67 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_menu",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "note": "Stealth in the Coffin Hall works: overhear them, slip past their fire into the west passage, then come back out of it into their firelight and back away to the door.",
+  "rand": "high",
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 4,
+    "ab_seen": true,
+    "current_district": "ashstone_barrow"
+  },
+  "steps": [
+    {
+      "pick": "Go in through the doorway"
+    },
+    {
+      "pick": "Go west, into the hall"
+    },
+    {
+      "pick": "Slip past their fire"
+    },
+    {
+      "pick": "Into the passage",
+      "optional": true
+    },
+    {
+      "pick": "Go east, back to the Coffin Hall"
+    },
+    {
+      "pick": "Go east, back to the door"
+    },
+    {
+      "pick": "Go back out through the doorway"
+    },
+    {
+      "pick": "Go back down the stair"
+    }
+  ],
+  "watch": [
+    "ab_inner",
+    "ab_inner_slipped",
+    "ab_overheard",
+    "dg_pos",
+    "ow_pos"
+  ],
+  "expect": {
+    "vars": {
+      "ab_inner": "here",
+      "ab_overheard": true,
+      "ab_inner_slipped": true,
+      "ow_pos": "ab"
+    },
+    "text": [
+      "Neither of them has looked your way",
+      "never falters",
+      "HALLWAY 1",
+      "Where did you spring from?"
+    ]
+  }
+}

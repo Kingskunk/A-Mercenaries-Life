@@ -1,0 +1,49 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_arrive",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 4
+  },
+  "note": "Backing away down the stair is always safe and leaves the camp as it was.",
+  "rand": "low",
+  "steps": [
+    {
+      "pick": "Climb the stair openly"
+    },
+    {
+      "pick": "Back away down the stair",
+      "expect": {
+        "vars": {
+          "ow_pos": "ab"
+        }
+      }
+    }
+  ],
+  "watch": [
+    "ab_brigands",
+    "ab_loot_taken",
+    "ab_seen",
+    "combat_outcome",
+    "has_light_crossbow",
+    "silver",
+    "copper",
+    "ow_pos",
+    "clock_time"
+  ],
+  "expect": {
+    "vars": {
+      "ab_brigands": "here"
+    },
+    "text": [
+      "three pairs of eyes on your back"
+    ]
+  }
+}

@@ -1732,6 +1732,8 @@ Last roll: [b]${dg_encounter}[/b]. Rolled this run: ${dg_pick_count}.
     *goto dev_dungeon_walk_menu
   # 🌲 Walk the Longshade Forest (south mouth; lit by day)
     *goto dev_dungeon_walk_longshade
+  # 🪦 Walk the Ashstone Barrow (the stair camp, the Coffin Hall, rooms 2 to 4)
+    *goto dev_dungeon_walk_barrow
   # ↩ Back to the Developer Scene Select
     *goto dev_scene_select
 
@@ -1923,6 +1925,85 @@ Light in your pack: ${dlw_torches} torches, @{has_hooded_lantern a lantern|no la
     *goto_scene longshade/longshade_forest lsf_begin
   # Back to the picker
     *goto dev_dungeon_test_hub
+
+*comment THE ASHSTONE BARROW (ruins/ashstone_barrow.txt, 2026-12-05). Each jump first puts the gangs where the option says: the three lackeys on the stair (ab_brigands)
+*comment and the hardened pair in the Coffin Hall (ab_inner). "here" puts them back for a fresh test; "dead" clears them, with their loot counted as taken so a test does not hand out coin.
+*label dev_dungeon_walk_barrow
+[b]🪦 DEVELOPER TESTING: WALK THE ASHSTONE BARROW[/b]
+*line_break
+The stair camp is [b]${ab_brigands}[/b] and the Coffin Hall pair is [b]${ab_inner}[/b]. It is ${clock_time} (${time_period}). You @{sees_in_dark see|do not see} in the dark.
+*line_break
+*gosub_scene equipment gear_count "pitch_torch"
+*temp dbw_torches gear_qty
+Torches in your pack: ${dbw_torches}.
+
+*choice
+  # Arrive at the barrow from the road, both gangs in place (overheard, loot and passes reset)
+    *gosub dev_barrow_reset
+    *set ow_pos "ab"
+    *goto_scene ruins/ashstone_barrow ab_arrive
+  # Start inside at the door, the stair camp gone, the Coffin Hall pair still there
+    *gosub dev_barrow_reset
+    *set ab_brigands "gone"
+    *goto dev_barrow_inside
+  # Start inside at the door, both gangs dead: walk the rooms freely
+    *gosub dev_barrow_reset
+    *set ab_brigands "dead"
+    *set ab_inner "dead"
+    *set ab_loot_taken true
+    *set ab_inner_loot_taken true
+    *set ab_took_shortsword true
+    *set ab_took_salt true
+    *set ab_took_oil true
+    *set ab_took_spear true
+    *set ab_took_handaxe true
+    *set ab_took_prybar true
+    *set ab_took_rope true
+    *set ab_took_shovel true
+    *set ab_grave_coins true
+    *goto dev_barrow_inside
+  # Set the pack's torches to three
+    *set has_pitch_torch true
+    *set spare_pitch_torch 2
+    *goto dev_dungeon_walk_barrow
+  # Forget the barrow's map
+    *set dg_table "ashstone_barrow"
+    *gosub_scene dungeon dg_forget_map
+    *goto dev_dungeon_walk_barrow
+  # Back to the picker
+    *goto dev_dungeon_test_hub
+
+*label dev_barrow_reset
+*set ab_brigands "here"
+*set ab_inner_slipped false
+*set ab_slipped_past false
+*set ab_inner "here"
+*set ab_overheard false
+*set ab_inner_ok false
+*set ab_loot_taken false
+*set ab_inner_loot_taken false
+*set ab_took_shortsword false
+*set ab_took_salt false
+*set ab_took_oil false
+*set ab_lackeys_fell_in_hall false
+*set ab_took_spear false
+*set ab_took_handaxe false
+*set ab_took_prybar false
+*set ab_took_rope false
+*set ab_took_shovel false
+*set ab_grave_coins false
+*return
+
+*label dev_barrow_inside
+*set ow_pos "ab"
+*set current_district "ashstone_barrow"
+*set ab_seen true
+*set dg_table "ashstone_barrow"
+*set dg_start "asb_x1"
+*set dg_daylit false
+*set dg_dev_entry true
+*gosub_scene dungeon dg_run_begin
+*goto_scene ruins/ashstone_barrow ab_dev_begin
 
 *comment ──────────────────────────────────────────────────────────────
 *comment DEVELOPER TESTING: PREPARE FOR THE FIGHT (2026-10-02)

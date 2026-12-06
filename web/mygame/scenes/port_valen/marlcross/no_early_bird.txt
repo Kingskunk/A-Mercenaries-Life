@@ -266,7 +266,17 @@ He bares stained teeth and pulls a stout oak stake free while his two mates fan 
   *set minutes_to_pass 10
   *set time_advance_call_id "mc_eb_carter_win"
   *gosub mc_eb_advance_time
+  *comment The carters run without the coin that spilled from the ringleader's purse when he went down (2026-12-05).
+  *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+    *set currency_add_amount 14
+    *gosub_scene economy currency_add
+    *set currency_txn_locked true
+    *set locked_currency_txn_page_id page_id
   Groaning and clutching bruised ribs, the downed carters haul each other out of the chaff. None of them wants another taste. Snatching up their dented lantern, they limp fast up the bank to the High Grey Road, cursing Marlcross with every ragged breath until night swallows them.
+
+  Where the ringleader went down, his purse has burst open in the chaff. You pick the coins out of the husks.
+
+  [b][💰 Found: 1 Silver Mark and 4 Copper Bits][/b]
   *page_break Check on Hanna…
   *goto mc_eb_post_yard
 *else

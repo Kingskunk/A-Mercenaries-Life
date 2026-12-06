@@ -31,7 +31,34 @@
 
   function mapFor(s) { return MAPS[s.dg_table] || null; }
   // An edge may carry a third element, a stat that must be true for the way to exist (a hidden trail revealed by an event): the map neither draws it, nor offers a stub for it, nor walks through it until then.
-  function liveEdge(s, e) { return !e[2] || truthy(s[e[2]]); }
+  // BENDS (2026-12-05, the designer's request): an edge may also end in an object, { bends: [[x, y], ...], smooth: true }, after the flag or in its place. The way is drawn and
+  // revealed along the bends (straight legs, or one smooth curve through them when smooth is set), and it is called by the direction of its first leg from each end. So a
+  // passage that turns a corner needs no hallway place at the corner. The object may also hold band: N, the width in cells of the strip that way uncovers (backdrop.band otherwise),
+  // so a wide hall and a crawlway can differ; bends may then be left out. tools/check_dungeon_map.js and tools/dungeon_plotter.html read the same shape.
+  function edgeFlag(e) { return typeof e[2] === "string" ? e[2] : ""; }
+  function edgeShape(e) { var last = e[e.length - 1]; return e.length > 2 && last && typeof last === "object" && !Array.isArray(last) ? last : null; }
+  function liveEdge(s, e) { var f = edgeFlag(e); return !f || truthy(s[f]); }
+  // The points a way passes through, in cells, from e[0] to e[1].
+  function wayPoints(m, e) {
+    var a = m.nodes[e[0]], b = m.nodes[e[1]], sh = edgeShape(e), pts = [[num(a.x), num(a.y)]];
+    ((sh && sh.bends) || []).forEach(function (p) { pts.push([num(p[0]), num(p[1])]); });
+    pts.push([num(b.x), num(b.y)]);
+    return pts;
+  }
+  // An SVG path through the points: straight legs, or one smooth curve through every point (Catmull-Rom, drawn as cubic Beziers).
+  function wayPath(pts, smooth) {
+    var d = "M" + pts[0][0] + " " + pts[0][1], i;
+    if (!smooth || pts.length < 3) { for (i = 1; i < pts.length; i++) d += " L" + pts[i][0] + " " + pts[i][1]; return d; }
+    for (i = 0; i < pts.length - 1; i++) {
+      var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      d += " C" + (p1[0] + (p2[0] - p0[0]) / 6) + " " + (p1[1] + (p2[1] - p0[1]) / 6) + " " + (p2[0] - (p3[0] - p1[0]) / 6) + " " + (p2[1] - (p3[1] - p1[1]) / 6) + " " + p2[0] + " " + p2[1];
+    }
+    return d;
+  }
+  function wayD(m, e) { var sh = edgeShape(e); return wayPath(wayPoints(m, e).map(function (p) { return [p[0] * CELL, p[1] * CELL]; }), !!(sh && sh.smooth)); }
+  // Where a way first heads as it leaves the place "from": its nearest bend, or the far place. Its direction word and its stub follow that.
+  function wayLead(m, e, from) { var pts = wayPoints(m, e); if (e[1] === from && e[0] !== from) pts.reverse(); return { x: pts[1][0], y: pts[1][1] }; }
+  DM.wayPoints = wayPoints; DM.wayPath = wayPath; DM.wayLead = wayLead; DM.edgeFlag = edgeFlag; DM.edgeShape = edgeShape;
   function marked(s, id) { return truthy(s["dg_mark_" + id]); }
   function seen(s, id) { return truthy(s["dg_seen_" + id]) || marked(s, id); }
 
@@ -68,6 +95,61 @@
     lines.forEach(function (l) { widest = Math.max(widest, textWidth(l)); });
     return { lines: lines, w: Math.max(92, Math.ceil(widest) + 24), h: Math.max(40, lines.length * 17 + 14) };
   }
+  // A PICTURE UNDER THE MAP (2026-12-05, the user: the Ashstone Barrow's battle map). A layout may carry
+  //   backdrop: { src: "<file in dungeon-art/>", x: <left>, y: <top>, w: <width>, h: <height> }   (grid cells, like node positions)
+  // and the picture is drawn under the ways and places. It keeps the map's rule that nothing unexplored is shown: only a soft patch around each place the player has
+  // mapped is uncovered (a node's area: [x, y, w, h] in cells, the room's own outline on the picture; otherwise a circle of the node's reveal or backdrop.reveal cells),
+  // plus a band along each way between two mapped places (backdrop.band cells wide). A place stood on in the dark
+  // (blind) uncovers nothing. The pictures live in the top-level dungeon-art/ folder, found the way scenery.js finds scenery/ (the page may sit in web/mygame/, the
+  // project root or dist/); until it is found the first guess is used, and every drawn picture is pointed at the right folder once it is.
+  var ART_BASES = ["dungeon-art/", "../../dungeon-art/", "../dungeon-art/"], artBase = null, artProbing = false, artSeq = 0;
+  function probeArt(file) {
+    if (artBase || artProbing) return;
+    artProbing = true;
+    var i = 0;
+    (function next() {
+      if (i >= ART_BASES.length) { artProbing = false; return; }
+      var b = ART_BASES[i++], img = new Image();
+      img.onload = function () {
+        artBase = b; artProbing = false;
+        var els = document.querySelectorAll("image.dm-art");
+        for (var k = 0; k < els.length; k++) els[k].setAttribute("href", artBase + els[k].getAttribute("data-art"));
+      };
+      img.onerror = next;
+      img.src = b + file;
+    })();
+  }
+  function backdropSvg(m, s, show, blind, pts) {
+    var b = m.backdrop;
+    if (!b || !b.src) return "";
+    var holes = "", any = false, reveal = (b.reveal || 1.2) * CELL, band = (b.band || 0.7) * CELL;
+    Object.keys(show).forEach(function (id) {
+      if (id === blind) return;
+      var n = m.nodes[id], r = (n.reveal || b.reveal || 1.2) * CELL, x = n.x * CELL, y = n.y * CELL;
+      if (n.area) {
+        var ax = n.area[0] * CELL, ay = n.area[1] * CELL, aw = n.area[2] * CELL, ah = n.area[3] * CELL;
+        holes += '<rect x="' + ax + '" y="' + ay + '" width="' + aw + '" height="' + ah + '"/>';
+        pts.push([ax, ay], [ax + aw, ay + ah]);
+      } else {
+        holes += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '"/>';
+        pts.push([x - r * 0.8, y - r * 0.8], [x + r * 0.8, y + r * 0.8]);
+      }
+      any = true;
+    });
+    if (!any) return "";
+    m.edges.forEach(function (e) {
+      if (!liveEdge(s, e) || !show[e[0]] || !show[e[1]] || e[0] === blind || e[1] === blind) return;
+      var sh = edgeShape(e), wb = sh && sh.band ? sh.band * CELL : band;
+      holes += '<path d="' + wayD(m, e) + '" fill="none" stroke-linejoin="round" stroke-width="' + wb + '"/>';
+    });
+    if (typeof document !== "undefined") probeArt(b.src);
+    var uid = "dmart" + (++artSeq), x0 = b.x * CELL, y0 = b.y * CELL, w = b.w * CELL, h = b.h * CELL, soft = Math.round((b.soft || 0.15) * CELL);
+    var box = ' x="' + (x0 - reveal) + '" y="' + (y0 - reveal) + '" width="' + (w + reveal * 2) + '" height="' + (h + reveal * 2) + '"';
+    return '<defs><filter id="' + uid + 'f" filterUnits="userSpaceOnUse"' + box + '><feGaussianBlur stdDeviation="' + soft + '"/></filter>' +
+      '<mask id="' + uid + 'm" maskUnits="userSpaceOnUse"' + box + '><g fill="#fff" stroke="#fff" stroke-linecap="round" filter="url(#' + uid + 'f)">' + holes + "</g></mask></defs>" +
+      '<image class="dm-art" href="' + (artBase || ART_BASES[0]) + esc(b.src) + '" data-art="' + esc(b.src) + '" x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + h + '" preserveAspectRatio="none" mask="url(#' + uid + 'm)"/>';
+  }
+
   function svgFor(s) {
     var m = mapFor(s);
     if (!m) return "";
@@ -84,10 +166,11 @@
       if (!liveEdge(s, e)) return;
       var a = m.nodes[e[0]], b = m.nodes[e[1]], sa = !!show[e[0]], sb = !!show[e[1]];
       if (sa && sb) {
-        edgesHtml += '<line class="dm-edge' + (marked(s, e[0]) && marked(s, e[1]) ? " dm-edge-hot" : "") + '" x1="' + a.x * CELL + '" y1="' + a.y * CELL + '" x2="' + b.x * CELL + '" y2="' + b.y * CELL + '"/>';
+        edgesHtml += '<path class="dm-edge' + (marked(s, e[0]) && marked(s, e[1]) ? " dm-edge-hot" : "") + '" d="' + wayD(m, e) + '" fill="none" stroke-linejoin="round"/>';
+        wayPoints(m, e).slice(1, -1).forEach(function (p) { pts.push([p[0] * CELL, p[1] * CELL]); });
       } else if (sa || sb) {
         // a way out of a seen place into one the player has not seen: a short dashed stub toward it, ending in a question mark
-        var from = sa ? a : b, to = sa ? b : a, toId = sa ? e[1] : e[0];
+        var from = sa ? a : b, to = wayLead(m, e, sa ? e[0] : e[1]), toId = sa ? e[1] : e[0];
         var dx = to.x - from.x, dy = to.y - from.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
         var x1 = from.x * CELL, y1 = from.y * CELL, x2 = x1 + (dx / len) * CELL * 0.5, y2 = y1 + (dy / len) * CELL * 0.5;
         stubsHtml += '<g class="dm-stubg" data-node="' + toId + '"><line class="dm-stub" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>' +
@@ -117,12 +200,13 @@
     });
 
     if (!pts.length) return "";
+    var art = backdropSvg(m, s, show, blind, pts);
     var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     pts.forEach(function (p) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); });
     lastBounds = { minX: minX, maxX: maxX, minY: minY, maxY: maxY };
     var pad = 80, w = Math.max(maxX - minX + pad * 2, CELL * 4), h = Math.max(maxY - minY + pad * 2, CELL * 2.5);
     var vx = (minX + maxX) / 2 - w / 2, vy = (minY + maxY) / 2 - h / 2;
-    return '<svg class="dm-svg" viewBox="' + vx + " " + vy + " " + w + " " + h + '" role="img" aria-label="Map of ' + esc(m.title) + '">' + edgesHtml + stubsHtml + nodesHtml + "</svg>";
+    return '<svg class="dm-svg' + (art ? " dm-on-art" : "") + '" viewBox="' + vx + " " + vy + " " + w + " " + h + '" role="img" aria-label="Map of ' + esc(m.title) + '">' + art + edgesHtml + stubsHtml + nodesHtml + "</svg>";
   }
 
   function chalkLine(s) {
@@ -210,7 +294,7 @@
     m.edges.forEach(function (e) {
       if (!liveEdge(st, e)) return;
       var o = e[0] === id ? e[1] : (e[1] === id ? e[0] : null);
-      if (o && m.nodes[o]) out.push({ to: o, dir: dirWord(m.nodes[id], m.nodes[o]) });
+      if (o && m.nodes[o]) out.push({ to: o, dir: dirWord(m.nodes[id], wayLead(m, e, id)) });
     });
     return out;
   }

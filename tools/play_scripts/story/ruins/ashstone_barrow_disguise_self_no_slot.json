@@ -1,0 +1,44 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_arrive",
+  "preset": "Cadre Battle-Abjurer",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "note": "With no slot left, the Disguise Self option is not offered.",
+  "rand": "high",
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 4,
+    "known_disguise_self": true,
+    "spell_slots_1": 0,
+    "spell_slots_2": 0
+  },
+  "steps": [
+    {
+      "pick": "Climb the stair openly"
+    },
+    {
+      "absent": "Take a Scales rider's look"
+    },
+    {
+      "pick": "Back away down the stair"
+    }
+  ],
+  "watch": [
+    "ab_brigands",
+    "ab_disguise_page",
+    "spell_slots_1",
+    "thaumaturgy_minutes_left",
+    "combat_outcome",
+    "ow_pos"
+  ],
+  "expect": {
+    "vars": {
+      "ab_brigands": "here"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_arrive",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 4
+  },
+  "note": "Quiet climb works, then a second Stealth check slips past the camp into the barrow; coming back out, the three meet you at the door.",
+  "steps": [
+    {
+      "pick": "Climb quietly"
+    },
+    {
+      "pick": "Slip past them along the wall"
+    },
+    {
+      "pick": "Into the barrow",
+      "optional": true
+    },
+    {
+      "pick": "Go back out through the doorway"
+    },
+    {
+      "pick": "Back away down the stair"
+    }
+  ],
+  "watch": [
+    "ab_brigands",
+    "ab_slipped_past",
+    "ow_pos",
+    "dg_in_run"
+  ],
+  "expect": {
+    "vars": {
+      "ab_brigands": "here",
+      "ab_slipped_past": true,
+      "ow_pos": "ab",
+      "dg_in_run": false
+    },
+    "text": [
+      "they have no idea you are there",
+      "The doorway swallows you",
+      "THE BARROW DOOR",
+      "Where did you come from?"
+    ]
+  },
+  "rand": "high"
+}

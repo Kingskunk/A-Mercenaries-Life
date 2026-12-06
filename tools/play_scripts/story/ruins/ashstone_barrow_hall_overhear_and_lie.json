@@ -1,0 +1,70 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_menu",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "note": "Stealth pass: you overhear Rook, the Factor, the pathway and the amulet. The Rook-sent-me lie (Deception DC 15) gets you into the hall.",
+  "rand": "high",
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 4,
+    "ab_seen": true,
+    "current_district": "ashstone_barrow"
+  },
+  "steps": [
+    {
+      "pick": "Go in through the doorway"
+    },
+    {
+      "pick": "Go west, into the hall"
+    },
+    {
+      "pick": "Step into the firelight",
+      "optional": true
+    },
+    {
+      "pick": "Rook sent me down"
+    },
+    {
+      "pick": "Look around the hall",
+      "optional": true
+    },
+    {
+      "pick": "Go east, back to the door"
+    },
+    {
+      "pick": "Go back out through the doorway"
+    },
+    {
+      "pick": "Go back down the stair"
+    }
+  ],
+  "watch": [
+    "ab_inner",
+    "ab_overheard",
+    "ab_brigands",
+    "ab_inner_loot_taken",
+    "ab_loot_taken",
+    "thaumaturgy_minutes_left",
+    "combat_outcome",
+    "ow_pos",
+    "dg_in_run"
+  ],
+  "expect": {
+    "vars": {
+      "ab_overheard": true,
+      "ab_inner": "here"
+    },
+    "text": [
+      "Sefton Rook knows what he's about",
+      "took that gilded amulet for him",
+      "Nothing goes forward till the Factor comes",
+      "raised platform"
+    ]
+  }
+}

@@ -446,7 +446,22 @@ The worker backed against the vat is a wiry, sun-freckled young forewoman in her
 *label curing_brawl_won
 *set rennick_disposition "humiliated"
 With both of his dock-guards sprawled senseless and groaning across the cedar sawdust, Rennick's bluster shatters in an instant. His fleshy jowls go pale as lard; clutching his velvet ledger-pouch against his fur collar, he casts one terrified look at your weapon and scrambles backward through the doorway into the freezing rain, abandoning his hirelings to nurse their bruised ribs in the dark.
-*goto curing_resolution
+
+*comment THE GUARDS' PURSES (2026-12-05): the two beaten guards lie senseless; the player may turn out their purses before they come round, or leave them be.
+*choice
+  # Turn out the guards' purses before they come round.
+    *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+      *set currency_add_amount 12
+      *gosub_scene economy currency_add
+      *set currency_txn_locked true
+      *set locked_currency_txn_page_id page_id
+    You crouch beside each guard in turn and work the purse off his belt. Rennick pays his men poorly: between them they carry 1 silver mark and 2 copper bits. The older cutter by the bench watches you do it, her face unreadable.
+
+    [b][💰 Found: 1 Silver Mark and 2 Copper Bits][/b]
+
+    *goto curing_resolution
+  # Leave them groaning in the sawdust.
+    *goto curing_resolution
 
 *label curing_brawl_lost
 *set rennick_disposition "hostile"

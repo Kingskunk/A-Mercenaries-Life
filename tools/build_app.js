@@ -63,6 +63,7 @@ function copyDir(from, to, exts) {
 const nSound = copyDir(path.join(ROOT, "ambience"), path.join(OUT, "ambience"), [".ogg"]);
 const nArt = copyDir(path.join(ROOT, "scenery"), path.join(OUT, "scenery"), [".webp"]);
 const nPortraits = copyDir(path.join(ROOT, "portraits"), path.join(OUT, "portraits"), [".webp"]);
+copyDir(path.join(ROOT, "dungeon-art"), path.join(OUT, "dungeon-art"), [".webp"]);   // the pictures under dungeon maps (dungeonmap.js backdropSvg)
 copyDir(path.join(APP, "icons"), path.join(OUT, "icons"), [".png"]);
 fs.copyFileSync(path.join(APP, "sw.js"), path.join(OUT, "sw.js"));
 

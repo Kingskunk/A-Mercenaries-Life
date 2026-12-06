@@ -1,0 +1,69 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_menu",
+  "preset": "Cadre Battle-Abjurer",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "note": "Thaumaturgy cast ahead shows on the hall threat and gives the Intimidation (DC 16) advantage.",
+  "rand": "high",
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 4,
+    "ab_seen": true,
+    "current_district": "ashstone_barrow",
+    "thaumaturgy_minutes_left": 30
+  },
+  "steps": [
+    {
+      "pick": "Go in through the doorway"
+    },
+    {
+      "pick": "Go west, into the hall"
+    },
+    {
+      "pick": "Step into the firelight",
+      "optional": true
+    },
+    {
+      "pick": "You two don't want this fight"
+    },
+    {
+      "pick": "Look around the hall",
+      "optional": true
+    },
+    {
+      "pick": "Go east, back to the door"
+    },
+    {
+      "pick": "Go back out through the doorway"
+    },
+    {
+      "pick": "Go back down the stair"
+    }
+  ],
+  "watch": [
+    "ab_inner",
+    "ab_overheard",
+    "ab_brigands",
+    "ab_inner_loot_taken",
+    "ab_loot_taken",
+    "thaumaturgy_minutes_left",
+    "combat_outcome",
+    "ow_pos",
+    "dg_in_run"
+  ],
+  "expect": {
+    "vars": {
+      "ab_inner": "here",
+      "thaumaturgy_minutes_left": 0
+    },
+    "text": [
+      "your voice rolls down the hall like thunder",
+      "Look, and go"
+    ]
+  }
+}

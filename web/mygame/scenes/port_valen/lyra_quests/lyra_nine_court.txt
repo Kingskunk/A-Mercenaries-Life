@@ -515,13 +515,31 @@ Simeon's jaw tightens as he looks around the wrecked cabinets, the tarnished sil
 Simeon looks down at the scorched edge of his table, then nods once. "Give me two minutes," he says, reaching behind the bench for a battered leather satchel. "Just let me gather what I can't replace."
 
 *choice
-  # Search the grey-coated mage's coat while Simeon packs.
+  # Search the mage and his crew while Simeon packs.
+    *comment 2026-12-05: the enforcer (and the cleaner, unless he fled) carry coin and the enforcer's shortsword, as well as the mage's pouch.
     *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
-      *set currency_add_amount 30
+      *if (nc_cleaner_fled)
+        *set currency_add_amount 42
+      *else
+        *set currency_add_amount 50
       *gosub_scene economy currency_add
+      *gosub_scene equipment grant_gear "shortsword" 1
       *set currency_txn_locked true
       *set locked_currency_txn_page_id page_id
-    You kneel beside the slumped mage and pat down his high-collared coat. There are no papers on him, only a small leather pouch tucked inside the lining holding three silver marks. You pocket the coins before rising.
+    You kneel beside the slumped mage and pat down his high-collared coat. There are no papers on him, only a small leather pouch tucked inside the lining holding three silver marks.
+
+    The enforcer carries a purse of 1 silver mark and 2 copper bits, and his shortsword lies by his hand, well kept and sharp.
+    *if (not(nc_cleaner_fled))
+      The cleaner's pockets give up 8 copper bits more.
+
+    You pocket the coins and take the sword before rising.
+
+    *if (nc_cleaner_fled)
+      [b][💰 Found: 4 Silver Marks and 2 Copper Bits][/b]
+    *else
+      [b][💰 Found: 5 Silver Marks][/b]
+    *line_break
+    [b][🗡️ Found: a shortsword][/b]
   # Help Simeon bind his bleeding forearm and sweep his papers into the bag.
     You tear a clean strip from a bolt of packing linen and tie off the gash along Simeon's arm while he sweeps his tin sample box, brass loupe, and private notebooks into the leather satchel.
   # Keep watch at the broken window and hurry them along.

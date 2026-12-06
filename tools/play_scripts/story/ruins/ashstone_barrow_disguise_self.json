@@ -1,0 +1,52 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_arrive",
+  "preset": "Cadre Battle-Abjurer",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "note": "Disguise Self as a Scales rider spends one 1st-level slot, once even on replay, and the order (Intimidation with advantage) sends them off the hill.",
+  "rand": "high",
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 4,
+    "known_disguise_self": true,
+    "spell_slots_1": 2
+  },
+  "steps": [
+    {
+      "pick": "Climb the stair openly"
+    },
+    {
+      "pick": "Take a Scales rider's look"
+    },
+    {
+      "pick": "Climb past the dead fire",
+      "optional": true
+    },
+    {
+      "pick": "Go back down the stair"
+    }
+  ],
+  "watch": [
+    "ab_brigands",
+    "ab_disguise_page",
+    "spell_slots_1",
+    "thaumaturgy_minutes_left",
+    "combat_outcome",
+    "ow_pos"
+  ],
+  "expect": {
+    "vars": {
+      "ab_brigands": "gone",
+      "spell_slots_1": 1
+    },
+    "text": [
+      "you are a Scales rider now",
+      "We're going"
+    ]
+  }
+}

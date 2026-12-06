@@ -807,9 +807,9 @@ You keep your eyes on them and take a slow step back, and another.
   *goto_scene death death_screen
 *if (combat_outcome = "victory")
   *if (te_beast = "wolves")
-    The last wolf goes down, and the road is quiet. There is nothing here worth the carrying.
+    The last wolf goes down, and the road is quiet. Both winter coats are thick and whole.
   *elseif (te_beast = "boar")
-    The boar goes down heavily and does not rise, and the brush beside the road is still. There is nothing here worth the carrying.
+    The boar goes down heavily and does not rise, and the brush beside the road is still.
   *elseif (te_beast = "dogs")
     The last dog goes still, and the ${te_way} is quiet.
   *else
@@ -823,7 +823,31 @@ You keep your eyes on them and take a slow step back, and another.
   *set minutes_to_pass 30
 *set time_advance_call_id "te_beasts_fight_time"
 *gosub te_clock
+*comment A won fight with wolves or a boar offers the pelts or the meat (2026-12-05); the dogs and the rats give nothing. The offer is this scene's own page (te_rb_harvest), not a
+*comment gosub into another scene, so a refresh of the page after it replays here. The yields are the Longshade's (longshade_beasts.txt lsb_do_boar, lsb_do_pelt).
+*if ((combat_outcome = "victory") and ((te_beast = "wolves") or (te_beast = "boar")))
+  *goto te_rb_harvest
 *goto te_end
+
+*label te_rb_harvest
+*comment lint-ok two-options: take the harvest or leave the carcass
+*choice
+  *if (te_beast = "boar")
+    # Skin and butcher it. [~25 min]@{show_stat_hints  [Survival DC 11]|}
+      *gosub_scene longshade/longshade_beasts lsb_do_boar
+      *set minutes_to_pass 25
+      *set time_advance_call_id "te_rb_skin_time"
+      *gosub te_clock
+      *goto te_end
+  *if (te_beast = "wolves")
+    # Skin them. [~15 min]@{show_stat_hints  [Survival DC 11]|}
+      *gosub_scene longshade/longshade_beasts lsb_do_pelt 2 "wolf"
+      *set minutes_to_pass 15
+      *set time_advance_call_id "te_rb_skin_time"
+      *gosub te_clock
+      *goto te_end
+  # Leave @{(te_beast = "boar") it|them} by the ${te_way}.
+    *goto te_end
 
 *comment ====================================================================================
 *comment THE ANIMAL IN THE TRAP. In daylight on a forest, hills or road tile: a doe in a wire snare, a fox in a trap or a heron in a net (the trip's seed picks). Nobody is here, only the animal. The player

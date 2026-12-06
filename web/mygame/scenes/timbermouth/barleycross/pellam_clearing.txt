@@ -151,9 +151,24 @@ The boar goes down in the leaf at the edge of the stream and lies still. Merel c
 
 "Less than it is," you say, and wipe your hands on the leaf. "Come on. Before its friends hear about it."
 
-That gets half a laugh out of her, a shaky one. She takes your arm, and the two of you go on.
-*page_break On into the trees…
-*goto cl_clearing
+That gets half a laugh out of her, a shaky one.
+*page_break Catch your breath…
+
+*comment The boar can be butchered for meat, fat, hide and tusk (2026-12-05): the offer is this page's own choice, the butchering is the Longshade's (longshade_beasts.txt lsb_do_boar).
+*comment Its own page after the fight's page, as the fight's page cannot be refreshed from its start.
+Merel looks back at the boar where it lies in the leaf. "That's a winter's bacon, lying there," she says.
+*comment lint-ok two-options: take the harvest or leave the carcass
+*choice
+  # Skin and butcher it. [~25 min]@{show_stat_hints  [Survival DC 11]|}
+    *gosub_scene longshade/longshade_beasts lsb_do_boar
+    *set dg_mins 25
+    *set dg_time_id "cl_boar_harvest"
+    *gosub_scene dungeon dg_time
+    *comment A page of its own: the walk on to the clearing passes its own time, and the page guard remembers only one time step a page.
+    *page_break On into the trees…
+    *goto cl_clearing
+  # Leave it to the foxes.
+    *goto cl_clearing
 
 *label cl_fight_lost
 You give ground, and keep giving it, and the boar drives you back up the trail until it loses interest and crashes off into the trees. When you find Merel again she is pressed against her tree with both hands over her mouth.

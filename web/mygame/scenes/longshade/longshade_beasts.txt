@@ -305,44 +305,83 @@
 *temp lsb_hint ""
 *if (show_stat_hints)
   *set lsb_hint " [Survival DC 11]"
-*temp lsb_meat 1
-*temp lsb_hide 0
-*temp lsb_tusk 0
-*temp lsb_fat 0
 *comment lint-ok two-options: take the harvest or leave the carcass
 *choice
   # Skin and butcher it. [~25 min]${lsb_hint}
-    *gosub_scene dice_engine roll_skill_check 11 "survival" "" "" "" "" ""
-    *if (check_success)
-      *set lsb_meat 2
-      *set lsb_hide 1
-      *set lsb_tusk 1
-      *set lsb_fat 2
-    *if (check_total >= 16)
-      *set lsb_meat 3
-      *set lsb_fat 3
-    *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
-      *gosub_scene equipment grant_gear "boar_meat" lsb_meat
-      *if (lsb_fat > 0)
-        *gosub_scene equipment grant_gear "animal_fat" lsb_fat
-      *set raw_hide (raw_hide + lsb_hide)
-      *set boar_tusk (boar_tusk + lsb_tusk)
-      *set stat_bump_locked true
-      *set locked_stat_bump_page_id page_id
-    *if (lsb_hide > 0)
-      You open the belly from breastbone to flank and work the hide back from the meat in long, steady pulls, the knife held flat. The tusks come away with a twist at the root. Under the hide the fat lies thick along the back and ribs, and you pare it off in slabs. You roll the hide fur-in, cut away the best of the haunch and wrap the meat and the fat in leaves.
-      *line_break
-      [b][🌿 Harvested: ${lsb_meat} boar meat, ${lsb_fat} animal fat, 1 raw hide, 1 boar tusk][/b]
-    *else
-      The hide tears under the knife, and the cut wanders through the fat. You save a piece of the haunch and leave the rest of the carcass to the forest.
-      *line_break
-      [b][🌿 Harvested: ${lsb_meat} boar meat][/b]
+    *gosub lsb_do_boar
     *set dg_mins 25
     *set dg_time_id "lsb_harvest"
     *gosub_scene dungeon dg_time
     *return
   # Leave it.
     *return
+
+*comment THE BUTCHERING ITSELF (2026-12-05): the Survival check, the meat, fat, hide and tusk, and the prose, with no choice and no time, so another scene can offer the harvest on
+*comment its own page and call this from its choice (a choice inside a *gosub_scene makes a refresh of the next page restart at the call: scene.js resets the page start when the
+*comment subscene returns). The caller adds its own 25 minutes. Used by lsb_harvest_boar above, the road's night beasts (travel_events.txt) and Pellam's clearing.
+*label lsb_do_boar
+*temp lsb_meat 1
+*temp lsb_hide 0
+*temp lsb_tusk 0
+*temp lsb_fat 0
+*gosub_scene dice_engine roll_skill_check 11 "survival" "" "" "" "" ""
+*if (check_success)
+  *set lsb_meat 2
+  *set lsb_hide 1
+  *set lsb_tusk 1
+  *set lsb_fat 2
+*if (check_total >= 16)
+  *set lsb_meat 3
+  *set lsb_fat 3
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *gosub_scene equipment grant_gear "boar_meat" lsb_meat
+  *if (lsb_fat > 0)
+    *gosub_scene equipment grant_gear "animal_fat" lsb_fat
+  *set raw_hide (raw_hide + lsb_hide)
+  *set boar_tusk (boar_tusk + lsb_tusk)
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if (lsb_hide > 0)
+  You open the belly from breastbone to flank and work the hide back from the meat in long, steady pulls, the knife held flat. The tusks come away with a twist at the root. Under the hide the fat lies thick along the back and ribs, and you pare it off in slabs. You roll the hide fur-in, cut away the best of the haunch and wrap the meat and the fat in leaves.
+  *line_break
+  [b][🌿 Harvested: ${lsb_meat} boar meat, ${lsb_fat} animal fat, 1 raw hide, 1 boar tusk][/b]
+*else
+  The hide tears under the knife, and the cut wanders through the fat. You save a piece of the haunch and leave the rest of the carcass where it fell.
+  *line_break
+  [b][🌿 Harvested: ${lsb_meat} boar meat][/b]
+*return
+
+*comment SKINNING A PELT (2026-12-05): for a beast with no harvest of its own, the wolves by the road (travel_events.txt) and the wolf or fox at Pellam's fold. Like lsb_do_boar it
+*comment holds no choice and passes no time: the caller offers it on its own page and adds 15 minutes. Params: how many pelts, and the beast ("wolf" or "fox"). A Survival DC 11
+*comment pass gives every pelt as raw hide; a fail tears them.
+*label lsb_do_pelt
+*params lsb_pelts lsb_beast
+*temp lsb_got 0
+*gosub_scene dice_engine roll_skill_check 11 "survival" "" "" "" "" ""
+*if (check_success)
+  *set lsb_got lsb_pelts
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set raw_hide (raw_hide + lsb_got)
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if (lsb_got = 0)
+  *if (lsb_pelts > 1)
+    The knife skids in the thick fur, and both pelts tear down the flank past saving.
+  *else
+    The knife skids in the thick fur, and the pelt tears down the flank past saving.
+*else
+  *if (lsb_beast = "fox")
+    You slit the red pelt along the belly and peel it off in one piece, small but whole, and roll it fur-in.
+  *elseif (lsb_pelts > 1)
+    You open each wolf along the belly and work the grey pelts off whole, then roll them tight, fur-in.
+  *else
+    You open the wolf along the belly and work the grey pelt off whole, then roll it tight, fur-in.
+  *line_break
+  *if (lsb_got > 1)
+    [b][🐾 Gained: ${lsb_got} Raw Hides][/b]
+  *else
+    [b][🐾 Gained: 1 Raw Hide][/b]
+*return
 
 *comment The snake's harvest offer: the shared dg_harvest (dungeon.txt) does the check, the prose, the venom and the 15 minutes.
 *label lsb_harvest_snake

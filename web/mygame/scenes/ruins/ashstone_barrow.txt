@@ -16,7 +16,7 @@
 [b]◈ ASHSTONE BARROW[/b]
 *line_break
 *if (ab_brigands = "here")
-  *goto ab_camp
+  *goto ab_stair_foot
 *gosub ab_place
 *goto ab_menu
 
@@ -35,8 +35,110 @@
 *comment THE CAMP: three brigands at the top of the stair. ab_read (this visit only) is the reading check: it opens the lie about a patrol, and a failed talk
 *comment then ends in a fight you see coming. Without it, a failed talk lets them strike first.
 *comment ------------------------------------------------------------------------------------
-*label ab_camp
+*comment THE FOOT OF THE STAIR (2026-12-05): the player sees the camp from below and picks how to go up. A quiet climb is a Stealth check (DC 13, advantage at
+*comment night and before dawn, when their own fire leaves the stair in the dark). It reads them for free, and opens a surprise attack, a talk, a second Stealth
+*comment check to slip past them into the barrow (DC 15, same advantage), or a way back down unseen. A failed quiet climb is the open climb, with them warier.
+*label ab_stair_foot
 *temp ab_read false
+*temp ab_adv_hint ""
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set ab_adv_hint ", Adv"
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Firelight flickers high above you, close by the dark doorway in the great wall, and voices drift down to you on the wind.
+*else
+  A thin thread of smoke rises high above you, close by the dark doorway in the great wall, and voices drift down to you on the wind.
+
+Someone is camped up there.
+
+*choice
+  # Climb quietly, keeping to the broken arches and the bracken.@{show_stat_hints  [Stealth DC 13${ab_adv_hint}]|}
+    *goto ab_sneak
+  # Climb the stair openly.
+    *goto ab_camp
+  # Leave them to it and go back to the road.
+    You turn away and go back down the track. Nobody up there ever knew you came.
+    *page_break Back to the map…
+    *set ow_pos "ab"
+    *goto_scene overworld/overworld ow_here
+
+*label ab_sneak
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set advantage true
+*gosub_scene dice_engine roll_skill_check 13 "stealth" "" "" "" "" ""
+*if (check_success)
+  *set ab_read true
+  You go up from arch to arch, keeping low, and settle in the bracken behind a fallen block a few strides from their fire.
+
+  There are three of them. A broad man in a stained gambeson sits with a short sword across his knees, a lean woman with a crossbow, and a boy hardly old enough to shave, with a long knife in his belt. The sacks heaped under an oiled cloth by the wall carry a merchant's mark, half cut away with a knife, and the woman's crossbow is spanned and ready.
+
+  "Three days sitting on a cold stair," the boy grumbles, "and we're not even let inside."
+
+  "We're let to eat," the swordsman says. "Keep watching the road."
+
+  None of them is watching it. These are brigands, and they have no idea you are there.
+  *goto ab_unseen_menu
+You are halfway up when a loose stone turns under your ${feet_prose} and goes clattering down the steps behind you. Up at the fire, three figures are on their feet at once.
+
+When you reach the top they are waiting for you.
+
+*gosub ab_camp_crew
+
+"Creeping up on folk?" the big man says. "That's a strange way to come calling."
+
+*goto ab_camp_read
+
+*label ab_unseen_menu
+*gosub_scene combat_spells refresh_slot_left
+*choice
+  # Come out of the bracken and attack while they sit unaware. [Lethal Combat]
+    You are among them before the swordsman can stand. The woman grabs for her crossbow, and the boy goes scrambling backward over his bedroll.
+    *set combat_player_surprise true
+    *set advantage true
+    *set combat_enemy_advantage false
+    *page_break Fight…
+    *goto ab_fight
+  # Slip past them along the wall and in through the doorway.@{show_stat_hints  [Stealth DC 15${ab_adv_hint}]|}
+    *goto ab_slip_past
+  # Step out of the bracken and speak to them.
+    You straighten up and step out into the open. The boy yelps, and all three of them scramble to their feet.
+
+    *gosub ab_camp_crew
+
+    "Long way off the road," the broad man says, when he has his breath back. "Lost?"
+
+    *goto ab_camp_menu
+  # Slip back down the stair the way you came.
+    You ease back from the fallen block and go down the way you came, from arch to arch. Nobody at the fire looks round.
+    *page_break Back to the map…
+    *set ow_pos "ab"
+    *goto_scene overworld/overworld ow_here
+
+*comment Past them unseen: they stay at the fire, so a fight in the Coffin Hall can still bring them running (ab_brigands stays "here"), and coming back out of the
+*comment door with them still there (ab_slipped_past) means meeting them face to face (ab_door_out).
+*label ab_slip_past
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set advantage true
+*gosub_scene dice_engine roll_skill_check 15 "stealth" "" "" "" "" ""
+*if (check_success)
+  You wait until the woman bends over the cookpot, then move, along the foot of the great wall and behind the heap of sacks. The doorway swallows you, and behind you the talk at the fire goes on as before.
+  *set ab_slipped_past true
+  *page_break Into the barrow…
+  *goto ab_enter_run
+Your shoulder brushes the oiled cloth, and the heap of sacks shifts with a clink. The broad man is up with his sword out before you have taken another step.
+
+*gosub ab_camp_crew
+
+"And where do you think you're going?" he says.
+
+*goto ab_camp_menu
+
+*comment The three of them, once they are up and facing you.
+*label ab_camp_crew
+A broad man in a stained gambeson rests a hand on the short sword at his hip. A lean woman holds a crossbow low across her body. The third is hardly more than a boy, with a long knife in his belt and his eyes on your pack.
+*return
+
+*label ab_camp
+*gosub_scene combat_spells refresh_slot_left
 *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
   Firelight flickers at the top of the stair. Someone has made camp in the lee of the great wall, close by the dark doorway, and three figures stand up from the fire as your boots scrape the stone.
 *else
@@ -46,6 +148,7 @@ It is not a camp for one night. A ring of stones holds the fire, a cookpot hangs
 
 "Long way off the road," the broad man says. "Lost?"
 
+*label ab_camp_read
 *gosub_scene dice_engine roll_skill_check 12 "insight" "" "perception" "" "" ""
 *if (check_success)
   *set ab_read true
@@ -55,16 +158,24 @@ It is not a camp for one night. A ring of stones holds the fire, a cookpot hangs
 *else
   They look like rough folk sheltering in the ruin, the kind who work the edges of the forest, cutting wood or setting snares. Still, none of them sits back down.
 
+*label ab_camp_menu
+*gosub_scene combat_spells refresh_slot_left
 *choice
   # "Only came to see the old tomb. I'll be no trouble to you."@{show_stat_hints  [Persuasion DC 13]|}
     *goto ab_persuade
   *if (ab_read)
     # "Scales riders are on the forest road behind me. You've got a mile, maybe."@{show_stat_hints  [Deception DC 13]|}
       *goto ab_deceive
+  *if (known_minor_illusion)
+    # Throw the noise of riders up from the road and warn them. [Minor Illusion]@{show_stat_hints  [Deception DC 13, Adv]|}
+      *goto ab_illusion
   # "This hill's mine today. Pack up and get off it."@{show_stat_hints  [Intimidation DC 14]|}
     *goto ab_intimidate
+  *if ((known_disguise_self) and ((slot_left_1 + slot_left_2) > 0))
+    # Take a Scales rider's look and order them off the hill. [Disguise Self]@{show_stat_hints  [Intimidation DC 14, Adv]|}
+      *goto ab_disguise
   # Draw your ${weapon} and go for the broad man. [Lethal Combat]
-    You close the distance before he can clear his sword. The woman swears and brings the crossbow up, and the boy pulls his knife.
+    You close the distance before he can clear his sword. The woman swears and brings the crossbow up, and the boy draws steel.
     *set combat_enemy_advantage false
     *page_break Fight…
     *goto ab_fight
@@ -78,9 +189,9 @@ It is not a camp for one night. A ring of stones holds the fire, a cookpot hangs
 "I'm here for the stones, not for you," you tell them. "Old places like this pull at me. I'll have a look at the doorway and be off before your pot boils."
 *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
 *if (check_success)
-  The broad man studies you a moment longer, then shrugs and sits back down by the fire. "Look all you like. There's nothing in there but roots and dark."
+  The broad man studies you a moment longer, then shrugs and sits back down by the fire. "Have your look, then. There's folk working down in there, mind, and they don't take kindly to strangers. Go in, and that's your lookout."
 
-  The woman lays the crossbow across her knees again. The boy goes on watching you, but he keeps his hands off the knife.
+  The woman lays the crossbow across her knees again. The boy goes on watching you, but he keeps his hands away from his belt.
   *page_break Climb past the fire…
   *gosub ab_place
   *goto ab_menu
@@ -90,40 +201,86 @@ It is not a camp for one night. A ring of stones holds the fire, a cookpot hangs
 You glance back down the stair, and lower your voice. "You'll want to be gone. There's a Scales patrol on the forest road, six riders. They asked me if I'd seen anyone camped up here."
 *gosub_scene dice_engine roll_skill_check 13 "deception" "" "" "" "" ""
 *if (check_success)
-  The three of them look at each other. The woman is first to move. She slings the crossbow and starts stuffing the sacks into a pack. "Told you this hill was too close to the road," she hisses at the broad man.
+  *goto ab_patrol_fled
+*goto ab_talk_failed
 
-  In a few minutes they are gone down the far side of the hill toward the marsh, with the fire kicked out behind them and one bedroll left lying where it fell.
+*comment Minor Illusion: the noise of riders on the forest road makes the patrol lie easy to believe, so it needs no reading of them first, and the roll has advantage.
+*label ab_illusion
+You let your fingers move at your side and whisper the words under your breath. Down the hill, out of sight in the trees, hooves drum on the forest road. A man shouts an order, and harness jingles.
+
+The three of them turn toward the sound. "Hear that?" you say quietly. "Scales riders. They asked me down there if anyone was camped up here."
+*set advantage true
+*gosub_scene dice_engine roll_skill_check 13 "deception" "" "" "" "" ""
+*if (check_success)
+  *goto ab_patrol_fled
+The woman cocks her head and listens, then frowns. "Riders don't stop dead like that," she says. The noise has died away all at once, too clean, and every one of them turns back to look at you.
+*set combat_enemy_advantage false
+*page_break Fight…
+*goto ab_fight
+
+*label ab_patrol_fled
+The three of them look at each other. The woman is first to move. She slings the crossbow and starts stuffing the bundles into a satchel. "Told you this hill was too close to the road," she hisses at the broad man.
+
+In a few minutes they are gone down the far side of the hill toward the marsh, with the fire kicked out behind them and one bedroll left lying where it fell.
+*set ab_brigands "gone"
+*page_break Climb past the dead fire…
+*gosub ab_place
+*goto ab_menu
+
+*comment Disguise Self: a 1st-level slot (or a pact slot) for the look of a Scales rider. They see the law, not one traveller, so the order has advantage.
+*comment The slot is spent once per page (ab_disguise_page), so a replay of this page costs nothing more.
+*label ab_disguise
+*if (not(ab_disguise_page = page_id))
+  *set ab_disguise_page page_id
+  *gosub_scene combat_spells spend_lowest_slot
+You speak the spell under your breath, and the look of you shifts. To the three at the fire you are a Scales rider now, in a long riding coat with a sword at the hip and a militia badge on the shoulder, climbing their stair as if it belongs to you.
+
+"You three," you say. "Clear this hill. Now. The rest of my patrol is on the road below, and they won't ask as nicely."
+*set advantage true
+*gosub_scene dice_engine roll_skill_check 14 "intimidation" "" "" "" "" ""
+*if (check_success)
+  The boy is gone before his friends have moved. The broad man raises both hands and backs away from the fire. "We're going," he says. "No trouble. We're going."
+
+  They grab what they can carry and scramble down the back of the hill toward the marsh, leaving the fire still burning and one bedroll lying where it fell.
   *set ab_brigands "gone"
   *page_break Climb past the dead fire…
   *gosub ab_place
   *goto ab_menu
-*goto ab_talk_failed
+The woman looks you up and down, then past you, down the empty stair. "One rider on foot, and no horse?" she says slowly. "Where's this patrol, then?" She lifts the crossbow.
+*set combat_enemy_advantage false
+*page_break Fight…
+*goto ab_fight
 
+*comment Thaumaturgy cast ahead from the sidebar gives this check advantage (dice_engine.txt apply_cast_ahead_boons); boon_preview lets the page show the spell first.
 *label ab_intimidate
-You plant your feet on the top step and look the broad man in the eye. "This hill's mine today. Pack up, and get off it, while I'm still asking."
+*gosub_scene dice_engine boon_preview "thaumaturgy"
+*if (boon_will_apply)
+  You plant your feet on the top step and let the cantrip loose. The campfire roars up waist high, and your voice booms off the great wall above you. "This hill is mine today. Pack up, and get off it, while I'm still asking."
+*else
+  You plant your feet on the top step and hold the swordsman's gaze. "This hill's mine today. Pack up, and get off it, while I'm still asking."
 *gosub_scene dice_engine roll_skill_check 14 "intimidation" "" "" "" "" ""
 *if (check_success)
-  Something in your face settles it. The broad man holds your stare for a breath, then spits into the fire. "Not worth it," he mutters. "Get the sacks."
+  Something in your face settles it. Their leader holds your stare for a breath, then spits into the fire. "Not worth it," he mutters. "Get the goods."
 
-  They pack in sullen silence and go down the far side of the hill toward the marsh. The boy looks back once, then hurries after the others.
+  They gather everything in sullen silence and go down the back of the hill toward the marsh. The boy glances back once, then hurries after the others.
   *set ab_brigands "gone"
   *page_break Climb past the dead fire…
   *gosub ab_place
   *goto ab_menu
 *if (ab_read)
-  The broad man only grins. "Big talk for one," he says, and draws his sword. You were ready for it, and your hand is already on your ${weapon}.
+  Their leader only grins. "Big talk for one." His sword comes out of its scabbard. You were ready for it, and your hand is already on your ${weapon}.
 *else
-  The broad man only grins. "Big talk for one," he says, and draws his sword.
+  Their leader only grins. "Big talk for one." His sword comes out of its scabbard.
 *set combat_enemy_advantage false
 *page_break Fight…
 *goto ab_fight
 
 *label ab_talk_failed
 *if (ab_read)
-  The broad man's smile doesn't reach his eyes. "Sure," he says, and nods to the boy. You saw that coming. When the boy's knife comes out, your ${weapon} is already in your hand.
+  The swordsman's smile never reaches his eyes. "Sure." He nods to the boy. You saw that coming. When the boy's knife comes out, your ${weapon} is already in your hand.
   *set combat_enemy_advantage false
 *else
-  "Sure," the broad man says, and smiles, and nods to the boy. You never see the knife until it is out, and the crossbow string snaps behind it.
+  "Sure," the big man answers with a smile, and nods to the boy. You never see the knife until it is out, and the crossbow string snaps behind it.
   *set combat_enemy_advantage true
 *page_break Fight…
 *goto ab_fight
@@ -181,10 +338,49 @@ You break off and run, half falling down the stair with a crossbow bolt cracking
 *gosub ab_walk_time
 The three of them lie still on the stair. You go through their things by the fire. Between them they carry 3 silver marks and 4 copper bits, and the woman's crossbow is in better shape than anything else they owned. You take that too.
 
-The sacks under the oiled cloth hold salt and lamp oil, nothing worth the weight of carrying.
-*page_break Look around the barrow…
-*gosub ab_place
-*goto ab_menu
+*goto ab_stair_loot
+
+*comment WHAT THE STAIR CAMP LEFT (2026-12-05): one item a pick, so the player can leave the heavy things; reached from the win, and from ab_menu while anything is left.
+*comment The shortsword lies here only if the three died on the stair; if they died in the Coffin Hall it is in ab_hall_loot.
+*label ab_stair_loot
+*temp ab_sword_here ((not(ab_took_shortsword)) and (not(ab_lackeys_fell_in_hall)))
+*if (((not(ab_sword_here)) and (ab_took_salt)) and (ab_took_oil))
+  *gosub ab_place
+  *goto ab_menu
+*if (ab_sword_here)
+  The broad man's shortsword lies beside him on the stair, nicked along the edge but sound.
+*if ((not(ab_took_salt)) or (not(ab_took_oil)))
+  *if ((not(ab_took_salt)) and (not(ab_took_oil)))
+    Under an oiled cloth beside the fire ring sit a sack of salt and a stoppered flask of lamp oil.
+  *elseif (not(ab_took_salt))
+    Under an oiled cloth beside the fire ring sits a sack of salt.
+  *else
+    Under an oiled cloth beside the fire ring sits a stoppered flask of lamp oil.
+*choice
+  *if (ab_sword_here) # Take the broad man's shortsword. [+1 Shortsword]
+    *if (not(ab_took_shortsword))
+      *set ab_took_shortsword true
+      *gosub_scene equipment grant_gear "shortsword" 1
+    You wipe the blade on his coat and take the shortsword.
+    *line_break
+    *goto ab_stair_loot
+  *if (not(ab_took_salt)) # Take the sack of salt. [+1 Salt]
+    *if (not(ab_took_salt))
+      *set ab_took_salt true
+      *gosub_scene equipment grant_gear "salt" 1
+    You heft the sack of salt into your pack.
+    *line_break
+    *goto ab_stair_loot
+  *if (not(ab_took_oil)) # Take the flask of lamp oil. [+1 Oil]
+    *if (not(ab_took_oil))
+      *set ab_took_oil true
+      *gosub_scene equipment grant_gear "lamp_oil" 1
+    You wedge the flask of oil upright in your pack.
+    *line_break
+    *goto ab_stair_loot
+  # Leave the rest where it lies.
+    *gosub ab_place
+    *goto ab_menu
 
 *comment ------------------------------------------------------------------------------------
 *comment THE BARROW ITSELF, once nobody stands in the way.
@@ -196,19 +392,1429 @@ The sacks under the oiled cloth hold salt and lamp oil, nothing worth the weight
   Ruined arches stand on either side of the stair, some whole, some broken off halfway, their fallen blocks half sunk in the bracken. Above you the great wall is built into the rock of the hill, every stone of it streaked black with old scorch marks. Roots hang down over the lintel of the doorway between its two square pillars.
 
 *if (ab_brigands = "here")
-  The brigands' fire smoulders by the foot of the wall. They watch you, and let you be.
-*elseif (ab_brigands = "dead")
-  The brigands' fire is cold ash now, and their bedrolls lie where they left them.
+  The brigands' fire smoulders at the top of the steps. They watch you, and let you be.
 *else
-  A cold, kicked-out fire and a forgotten bedroll are all that is left of the brigands' camp.
-
-A few paces inside the doorway, the passage ends at a door of solid stone. There is no handle and no keyhole, only a round hollow cut into its centre, about the size of your palm.
+  A ring of blackened stones at the top of the steps marks where the brigands camped.
 *return
 
 *label ab_menu
-*comment Open-world free time: the sidebar's Wait and Rest work on this page.
-*set wait_ok_page page_id
+*comment Open-world free time once the stair camp is cleared (dead or gone): the sidebar's Wait and Rest work on this page. Not while the three still sit by their fire.
+*if (ab_brigands != "here")
+  *set wait_ok_page page_id
 *choice
+  # Go in through the doorway.
+    *goto ab_enter
+  *if ((ab_brigands = "dead") and (((not(ab_took_salt)) or (not(ab_took_oil))) or ((not(ab_took_shortsword)) and (not(ab_lackeys_fell_in_hall))))) # Go through what the brigands left behind.
+    *goto ab_stair_loot
   # Go back down the stair.
     *set ow_pos "ab"
     *goto_scene overworld/overworld ow_here
+
+*comment Out of the door after slipping past the stair camp: this time they see you. You know what they are already.
+*comment ab_slipped_past stays set here (a refresh replays the door's choice, which reads it); the next ordinary way in clears it.
+*label ab_door_out
+*temp ab_read true
+You step out of the doorway into the open air, and the talk at the fire stops dead. Three heads turn toward you.
+
+*gosub ab_camp_crew
+
+"Where did you come from?" the broad man says slowly. He looks from you to the doorway, and back again. "Nobody's gone in past us all day."
+
+*goto ab_camp_menu
+
+*comment ====================================================================================
+*comment INSIDE: a dungeon run (dungeon.txt, dg_table "ashstone_barrow"), drawn on the map panel over the battle map (web/mygame/dungeons/ashstone_barrow.js).
+*comment asb_x1 is the door in the east wall, lit by day through the doorway; asb_r1 is the Coffin Hall it opens into, the bottom-right chamber of the map. The other rooms
+*comment are added one at a time as they are designed. No encounter table yet: a step never rolls one.
+*comment ====================================================================================
+*label ab_enter
+You duck under the roots that hang over the lintel and step through the doorway. The air inside is still and cold, and smells of old stone.
+*line_break
+*set ab_slipped_past false
+*label ab_enter_run
+*set ab_inner_slipped false
+*set minutes_to_pass 5
+*set time_advance_call_id "ab_enter_1"
+*gosub ab_walk_time
+*set dg_table "ashstone_barrow"
+*set dg_start "asb_x1"
+*set dg_daylit false
+*set dg_dev_entry false
+*set ab_inner_ok false
+*gosub_scene dungeon dg_run_begin
+*set dg_pos dg_start
+*goto ab_here
+
+*comment The Dev Hub's way in (dev_hub.txt dev_barrow_inside): the run is already begun there, with dg_dev_entry set so the door's way out goes back to the hub.
+*label ab_dev_begin
+*set dg_pos dg_start
+*goto ab_here
+
+
+*label ab_move
+*if (not(dg_step_locked)) or (not(locked_dg_step_page_id = page_id))
+  *gosub_scene calendar calc_load
+  *if (load_stuck)
+    *gosub_scene calendar load_block_line
+    *goto ab_here
+*set dg_dest_hall false
+*gosub_scene dungeon dg_step
+*goto ab_here
+
+*label ab_wait
+*set dg_dest dg_pos
+*set dg_wait_roll_ok false
+*gosub_scene dungeon dg_wait
+*goto ab_here
+
+*comment THE BARROW IS LIT (the designer, 2026-12-05): the gang's fires and fire bowls burn in every room and passage, so the light rules are not in play here yet. Every page
+*comment sets dg_lit_here (dg_step clears it), which keeps the dark off and lets the map learn each place; no light prompt and no light line are shown.
+*comment Waiting: the sidebar's Wait works on any page with only ways on it (dungeonwait.js); wait_ok_page stays 0, since inside is not open-world free time.
+*label ab_here
+*set wait_ok_page 0
+*set dg_lit_here true
+*gosub_scene dungeon dg_note_seen
+*save_checkpoint autosafe_checkpoint
+*if (dg_pos = "asb_r1")
+  *goto ab_n_r1
+*if (dg_pos = "asb_j1")
+  *goto ab_n_j1
+*if (dg_pos = "asb_j2")
+  *goto ab_n_j2
+*if (dg_pos = "asb_j3")
+  *goto ab_n_j3
+*if (dg_pos = "asb_j4")
+  *goto ab_n_j4
+*if (dg_pos = "asb_j5")
+  *goto ab_n_j5
+*if (dg_pos = "asb_r2")
+  *goto ab_n_r2
+*if (dg_pos = "asb_j6")
+  *goto ab_n_j6
+*if (dg_pos = "asb_r3")
+  *goto ab_n_r3
+*if (dg_pos = "asb_j7")
+  *goto ab_n_j7
+*if (dg_pos = "asb_j8")
+  *goto ab_n_j8
+*if (dg_pos = "asb_j9")
+  *goto ab_n_j9
+*if (dg_pos = "asb_r4")
+  *goto ab_n_r4
+*if (dg_pos = "asb_j10")
+  *goto ab_n_j10
+*if (dg_pos = "asb_r5")
+  *goto ab_n_r5
+*if (dg_pos = "asb_j11")
+  *goto ab_n_j11
+*if (dg_pos = "asb_j12")
+  *goto ab_n_j12
+*if (dg_pos = "asb_j13")
+  *goto ab_n_j13
+*if (dg_pos = "asb_j14")
+  *goto ab_n_j14
+*if (dg_pos = "asb_r6")
+  *goto ab_n_r6
+*if (dg_pos = "asb_j15")
+  *goto ab_n_j15
+*if (dg_pos = "asb_j16")
+  *goto ab_n_j16
+*if (dg_pos = "asb_j17")
+  *goto ab_n_j17
+*if (dg_pos = "asb_j18")
+  *goto ab_n_j18
+*if (dg_pos = "asb_j19")
+  *goto ab_n_j19
+*if (dg_pos = "asb_j20")
+  *goto ab_n_j20
+*if (dg_pos = "asb_j21")
+  *goto ab_n_j21
+*if (dg_pos = "asb_j22")
+  *goto ab_n_j22
+*if (dg_pos = "asb_r7")
+  *goto ab_n_r7
+*if (dg_pos = "asb_j23")
+  *goto ab_n_j23
+*if (dg_pos = "asb_j24")
+  *goto ab_n_j24
+*if (dg_pos = "asb_j25")
+  *goto ab_n_j25
+*if (dg_pos = "asb_r8")
+  *goto ab_n_r8
+*if (dg_pos = "asb_j26")
+  *goto ab_n_j26
+*if (dg_pos = "asb_j27")
+  *goto ab_n_j27
+*if (dg_pos = "asb_j28")
+  *goto ab_n_j28
+*if (dg_pos = "asb_j29")
+  *goto ab_n_j29
+*if (dg_pos = "asb_j30")
+  *goto ab_n_j30
+*if (dg_pos = "asb_j31")
+  *goto ab_n_j31
+*if (dg_pos = "asb_r9")
+  *goto ab_n_r9
+*if (dg_pos = "asb_j32")
+  *goto ab_n_j32
+*if (dg_pos = "asb_j33")
+  *goto ab_n_j33
+*if (dg_pos = "asb_j34")
+  *goto ab_n_j34
+*if (dg_pos = "asb_j35")
+  *goto ab_n_j35
+*if (dg_pos = "asb_j36")
+  *goto ab_n_j36
+*if (dg_pos = "asb_j37")
+  *goto ab_n_j37
+*if (dg_pos = "asb_r10")
+  *goto ab_n_r10
+*goto ab_n_x1
+
+*label ab_n_x1
+
+[b]◈ THE BARROW DOOR[/b]
+*line_break
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Behind you, the doorway is a square of night, and the wind sighs through it past an old door of heavy planks that hangs open against the wall.
+*else
+  Daylight falls in through the doorway behind you, past an old door of heavy planks that hangs open against the wall.
+Ahead lies the near end of a long, low hall, where a thin mist hangs over the floor and heaps of fallen rock rise out of it, pale in the glow from deeper in.
+*if (ab_inner = "here")
+
+  Far off at the west end, orange firelight flickers on the walls, and two voices carry to you through the mist.
+*choice
+  # Go back out through the doorway.
+    *gosub_scene dungeon dg_run_end
+    *if (dg_dev_entry)
+      *goto_scene dev_hub dev_dungeon_test_hub
+    *if ((ab_slipped_past) and (ab_brigands = "here"))
+      *goto ab_door_out
+    *gosub ab_place
+    *goto ab_menu
+  # Go west, into the hall.
+    *set dg_dest "asb_r1"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*comment THE COFFIN HALL (asb_r1). Two more of Sefton Rook's gang camp here (ab_inner "here"), harder than the lackeys on the stair: the talk DCs are two higher, and there
+*comment is no reading check, since they make no secret of what they are. A Stealth check on the way in lets you overhear them (ab_overheard): Rook, the Factor, the
+*comment pathway and the gold, and that they took the amulet from Marlow's for Rook. Knowing Rook's name opens a lie. If a fight here lasts past round 3, the lackeys
+*comment on the stair join it, if they are still camped there (ab_brigands "here"). Disguise Self and Minor Illusion are not offered inside: these two know no patrol
+*comment is on the hill. Thaumaturgy still helps the threat. A talk that works sets ab_inner_ok for the rest of this run.
+*label ab_n_r1
+*if ((ab_inner = "here") and (not(ab_inner_ok)))
+  *if ((ab_inner_slipped) and (dg_from = "asb_j1"))
+    *goto ab_inner_behind
+  *goto ab_inner_approach
+
+[b]◈ THE COFFIN HALL[/b]
+*line_break
+The hall is long and low, and two square pillars hold up its roof. A thin mist hangs over the floor and curls around the coffins along the walls, most of their lids pushed aside, with heaps of rubble between them. Against the north wall a few worn steps climb to a raised platform, where one great coffin lies alone. In the middle of the floor a smooth, pale rock gives off a soft, steady glow of its own, enough to light the whole hall. At the west end, a low passage leads out of the hall.
+*if (ab_inner = "here")
+
+  Near its mouth, the two brigands sit by their fire among crates and bedrolls, with picks and a pry bar stacked against a coffin. They watch you, and let you be.
+*elseif (ab_inner = "dead")
+
+  Near its mouth, a ring of blackened stones and a few split crates mark where the brigands camped.
+*label ab_r1_menu
+*choice
+  # Go east, back to the door.
+    *set dg_dest "asb_x1"
+    *goto ab_move
+  # Go west, into the passage.
+    *set dg_dest "asb_j1"
+    *goto ab_move
+  *if ((ab_inner = "dead") and (((((not(ab_took_spear)) or (not(ab_took_handaxe))) or ((not(ab_took_prybar)) or (not(ab_took_rope)))) or (not(ab_took_shovel))) or ((ab_lackeys_fell_in_hall) and (not(ab_took_shortsword))))) # Go through the brigands' gear by the fire.
+    *goto ab_hall_loot
+  *if ((ab_inner != "here") and (not(ab_grave_coins))) # Search the rubble at the foot of the platform.
+    *goto ab_grave_search
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*comment The way in. Stealth decides whether they hear you first or you hear them.
+*label ab_inner_approach
+*temp ab_heard_them false
+You start across the hall, between the pillars and the open coffins. Orange firelight flickers on the walls at the far end, and two voices carry through the mist.
+*gosub_scene dice_engine roll_skill_check 13 "stealth" "" "" "" "" ""
+*if (check_success)
+  *set ab_heard_them true
+  *set ab_overheard true
+  You ease forward along the wall, one step at a time, and stop in the dark just short of the light.
+
+  Two of them sit by a fire at the west end of the hall, with picks, a pry bar and a coil of rope stacked against a coffin beside them. "Rook's wasting coin on that lot outside," grumbles a lean fellow with a spear across his lap. "Three more mouths, and not one of them can swing a pick."
+
+  "Sefton Rook knows what he's about," answers his companion, grey at the temples, with a hand axe at her hip. "Nine of us now, and that's enough. Once the Factor and Rook get the pathway open, there's gold in this hill. Old gold, from before the Empire. We'll be rich."
+
+  "If they get it open."
+
+  "Who crept into Marlow's storeroom and took that gilded amulet for him? We did. Rook says it's the key to the whole thing." She spits into the fire. "And the new lot on the stair get the same share as us. That's what galls me."
+
+  Neither of them has looked your way.
+  *goto ab_inner_unseen_menu
+*else
+  Grit crunches under your boot. The voices stop dead.
+
+  When you reach the light, two of them stand waiting for you, a lean fellow with a spear and an older woman with a hand axe, by a fire at the west end of the hall, picks and a pry bar stacked behind them.
+
+*label ab_inner_greet
+*if ((ab_slipped_past) and (ab_brigands = "here"))
+  "Well," the grey-templed woman drawls. "Those three on the stair are meant to stop anyone coming in, and here you are. Asleep, the lot of them, I'll wager. Rook will hear about that." She looks you over. "What do you want?"
+*else
+  "Well," the grey-templed woman drawls. "Those three on the stair let you walk right past them. Rook will hear about that." She looks you over. "What do you want?"
+
+*label ab_inner_talk_menu
+*choice
+  # "Just here for a look at the old stones. I'll keep out of your way."@{show_stat_hints  [Persuasion DC 15]|}
+    *goto ab_inner_persuade
+  *if (ab_overheard)
+    # "Rook sent me down. He wants to know how the work's going."@{show_stat_hints  [Deception DC 15]|}
+      *goto ab_inner_deceive
+  # "You two don't want this fight. Let me past."@{show_stat_hints  [Intimidation DC 16]|}
+    *goto ab_inner_intimidate
+  # Go for the man with the spear. [Lethal Combat]
+    You rush him before he can set the spear. The woman shouts, and the axe comes up.
+    *set combat_enemy_advantage false
+    *page_break Fight…
+    *goto ab_inner_fight
+  # Go east, back to the door.
+    You keep your eyes on them and back away toward the door. They let you go, though the woman calls after you, "Don't come back."
+    *line_break
+    *set dg_dest "asb_x1"
+    *goto ab_move
+
+*comment Unseen by the fire after a good Stealth check (2026-12-05): a surprise attack, a second Stealth check to slip past them into the west passage, stepping
+*comment out to talk, or going back to the door unseen.
+*label ab_inner_unseen_menu
+*choice
+  # Come out of the dark and attack while they sit unaware. [Lethal Combat]
+    You are on them before the spearman can rise. The woman twists round, grabbing for her axe.
+    *set combat_player_surprise true
+    *set advantage true
+    *set combat_enemy_advantage false
+    *page_break Fight…
+    *goto ab_inner_fight
+  # Slip past their fire into the passage beyond.@{show_stat_hints  [Stealth DC 15]|}
+    *goto ab_inner_slip
+  # Step into the firelight and speak to them.
+    You walk out of the dark. He is on his feet at once, spear in hand, and she snatches up her weapon.
+
+    *goto ab_inner_greet
+  # Go east, back to the door.
+    You back away into the dark, one step at a time, and the voices go on behind you as before.
+    *line_break
+    *set dg_dest "asb_x1"
+    *goto ab_move
+
+*comment Past them unseen (ab_inner_slipped, for this run): coming back into the hall from the passage walks straight into their firelight (ab_inner_behind).
+*label ab_inner_slip
+*gosub_scene dice_engine roll_skill_check 15 "stealth" "" "" "" "" ""
+*if (check_success)
+  *set ab_inner_slipped true
+  You keep to the shadows behind the coffins along the south wall and wait until the woman leans in to stir the fire. Then you are past them and into the mouth of the passage, and the talk behind you never falters.
+  *page_break Into the passage…
+  *set dg_dest "asb_j1"
+  *goto ab_move
+A stone lid shifts with a grinding scrape as your hip brushes it. The spearman is up with his spear levelled before you have taken another step.
+
+"And who might you be?" he says.
+
+*goto ab_inner_greet
+
+*comment Back out of the passage after slipping past: their fire sits by its mouth, so there is no creeping by them this way.
+*label ab_inner_behind
+*temp ab_heard_them true
+You come out of the passage straight into their firelight, and the two of them are on their feet at once, spear and axe in hand.
+
+"Where did you spring from?" the spearman demands. He looks from you to the dark passage at your back. "Nobody came past this fire."
+
+*goto ab_inner_talk_menu
+
+*label ab_inner_persuade
+"I'm not here for you, or for whatever you're digging," you tell them. "Old places like this pull at me, that's all. I'll look, and I'll go."
+*gosub_scene dice_engine roll_skill_check 15 "persuasion" "" "" "" "" ""
+*if (check_success)
+  The two of them trade a long look. "Look, then," the man says at last. "Keep your hands off our things, and be gone before dark."
+
+  They sit back down by the fire, but neither of them takes their eyes off you.
+  *set ab_inner_ok true
+  *page_break Look around the hall…
+  *goto ab_n_r1
+*goto ab_inner_failed
+
+*label ab_inner_deceive
+"Rook sent me down," you tell them. "He wants to know how the work's going, and whether you need more hands on the picks."
+*gosub_scene dice_engine roll_skill_check 15 "deception" "" "" "" "" ""
+*if (check_success)
+  The woman's scowl eases a little. "You can tell him the same as last time," she says. "Nothing goes forward till the Factor comes. More hands won't change that."
+
+  She waves you on. "Look all you want. Just tell Rook we're earning our share."
+  *set ab_inner_ok true
+  *page_break Look around the hall…
+  *goto ab_n_r1
+"Rook sent you?" The woman laughs, short and hard. "Rook sends nobody down here but us." She lifts the axe.
+*set combat_enemy_advantage false
+*page_break Fight…
+*goto ab_inner_fight
+
+*comment Thaumaturgy cast ahead gives this check advantage (dice_engine.txt apply_cast_ahead_boons); boon_preview lets the page show the spell first.
+*label ab_inner_intimidate
+*gosub_scene dice_engine boon_preview "thaumaturgy"
+*if (boon_will_apply)
+  You loose the cantrip. Their fire leaps up to the roof, the stone shakes faintly underfoot, and your voice rolls down the hall like thunder. "You two don't want this fight. Let me past."
+*else
+  You step closer, into the firelight, and show them your ${weapon}. "You two don't want this fight. Let me past."
+*gosub_scene dice_engine roll_skill_check 16 "intimidation" "" "" "" "" ""
+*if (check_success)
+  The man takes a step back before he can stop himself. The woman sees it and swears under her breath. "Fine," she says. "Look, and go. And keep your hands off our things."
+
+  They give you the hall, though their hands never leave their weapons.
+  *set ab_inner_ok true
+  *page_break Look around the hall…
+  *goto ab_n_r1
+*goto ab_inner_failed
+
+*label ab_inner_failed
+*if (ab_heard_them)
+  The woman nods once, as if she has made up her mind, and the man shifts his grip on the spear. You heard enough by the fire to know where this was going, and your ${weapon} is already in your hand.
+  *set combat_enemy_advantage false
+*else
+  "No," the woman says, and the man's spear is already coming at you.
+  *set combat_enemy_advantage true
+*page_break Fight…
+*goto ab_inner_fight
+
+*comment THE FIGHT in the hall. The lackeys from the stair (slots 3 to 5) join on round 4 if they are still camped outside.
+*label ab_inner_fight
+*set scenery_combat_place "ashstone_barrow"
+*set combat_player_can_die true
+*set combat_is_nonlethal false
+*set combat_open_sky false
+*set combat_lib_1 "spearman"
+*set combat_enemy_name_override "Spearman"
+*set combat_enemy_epithet_override "the spearman"
+*set combat_enemy_hp_override 14
+*set combat_enemy_ac_override 13
+*set combat_enemy_atk_override 4
+*set combat_enemy_range 1
+*set combat_lib_2 "axeman"
+*set combat_enemy2_name_override "Axe Woman"
+*set combat_enemy2_epithet_override "the axe woman"
+*set combat_enemy2_hp_override 15
+*set combat_enemy2_ac_override 13
+*set combat_enemy2_atk_override 4
+*set combat_enemy2_range 1
+*if (ab_brigands = "here")
+  *set combat_lib_3 "swordsman"
+  *set combat_enemy3_name_override "Broad Brigand"
+  *set combat_enemy3_epithet_override "the broad brigand"
+  *set combat_enemy3_hp_override 11
+  *set combat_enemy3_ac_override 12
+  *set combat_enemy3_atk_override 3
+  *set combat_enemy3_arrives 4
+  *set combat_lib_4 "archer"
+  *set combat_enemy4_name_override "Crossbow Woman"
+  *set combat_enemy4_epithet_override "the crossbow woman"
+  *set combat_enemy4_hp_override 8
+  *set combat_enemy4_ac_override 12
+  *set combat_enemy4_atk_override 3
+  *set combat_enemy4_arrives 4
+  *set combat_lib_5 "knifeman"
+  *set combat_enemy5_name_override "Brigand Boy"
+  *set combat_enemy5_epithet_override "the brigand boy"
+  *set combat_enemy5_hp_override 7
+  *set combat_enemy5_ac_override 11
+  *set combat_enemy5_atk_override 3
+  *set combat_enemy5_arrives 4
+*gosub_scene combat fight_library
+*set scenery_combat_place ""
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *goto_scene death death_screen
+*if (combat_outcome = "victory")
+  *goto ab_inner_victory
+You break off and run for the door, out through the doorway and down the stair outside, with shouts echoing in the hall behind you. Nobody follows you past the bracken.
+*page_break Back to the map…
+*gosub_scene dungeon dg_run_end
+*set ow_pos "ab"
+*goto_scene overworld/overworld ow_here
+
+*comment A win. If the lackeys arrived, those that went down are looted as on the stair; if all three fled, they are gone from the hill.
+*label ab_inner_victory
+*set ab_inner "dead"
+*temp ab_lackeys_fought false
+*temp ab_lackey_down false
+*if (ab_brigands = "here")
+  *if ((combat_enemy3_out != "reserve") or ((combat_enemy4_out != "reserve") or (combat_enemy5_out != "reserve")))
+    *set ab_lackeys_fought true
+  *if (((combat_enemy3_hp <= 0) and (combat_enemy3_out = "")) or ((combat_enemy4_hp <= 0) and (combat_enemy4_out = "")))
+    *set ab_lackey_down true
+  *if ((combat_enemy5_hp <= 0) and (combat_enemy5_out = ""))
+    *set ab_lackey_down true
+  *if (ab_lackeys_fought)
+    *if (ab_lackey_down)
+      *set ab_brigands "dead"
+    *else
+      *set ab_brigands "gone"
+*if (not(ab_inner_loot_taken))
+  *set ab_inner_loot_taken true
+  *set currency_add_amount 60
+  *gosub_scene economy currency_add
+  *if ((ab_lackey_down) and (not(ab_loot_taken)))
+    *set ab_loot_taken true
+    *set ab_lackeys_fell_in_hall true
+    *set currency_add_amount 34
+    *gosub_scene economy currency_add
+    *gosub_scene equipment grant_gear "light_crossbow" 1
+*set minutes_to_pass 15
+*set time_advance_call_id "ab_inner_victory_1"
+*gosub ab_walk_time
+The hall goes quiet except for the crackle of the fire. You go through the pair's things. They carry 6 silver marks between them, more than the lackeys on the stair ever saw.
+*if (ab_lackey_down)
+
+  The three from the stair lie among them, the ones who came running in at the noise. They carry 3 silver marks and 4 copper bits between them, and you take the woman's light crossbow too.
+
+*goto ab_hall_loot
+
+*comment WHAT THE COFFIN HALL PAIR LEFT (2026-12-05): one item a pick, as on the stair; reached from the win, and from the hall's menu while anything is left. The two picks
+*comment are split and stay. The broad man's shortsword is here when the stair three died in this fight.
+*label ab_hall_loot
+*temp ab_hsword_here ((ab_lackeys_fell_in_hall) and (not(ab_took_shortsword)))
+*temp ab_pile_left (((not(ab_took_prybar)) or (not(ab_took_rope))) or (not(ab_took_shovel)))
+*if ((((not(ab_hsword_here)) and (ab_took_spear)) and (ab_took_handaxe)) and (not(ab_pile_left)))
+  *goto ab_r1_menu
+*if (not(ab_took_spear))
+  The lean man's spear lies by the fire where it fell from his hands.
+*if (not(ab_took_handaxe))
+  The grey-haired woman still has her hand axe at her hip.
+*if (ab_hsword_here)
+  The broad man from the stair lies near the door with his shortsword beside him.
+*if (ab_pile_left)
+  *if (((not(ab_took_prybar)) and (not(ab_took_rope))) and (not(ab_took_shovel)))
+    Against a coffin lean two picks with split hafts, a shovel, an iron pry bar and a coil of hemp rope.
+  *else
+    Against a coffin lean two picks with split hafts, and what is left of their tools.
+*choice
+  *if (not(ab_took_spear)) # Take the lean man's spear. [+1 Rough Spear]
+    *if (not(ab_took_spear))
+      *set ab_took_spear true
+      *gosub_scene equipment grant_gear "rough_spear" 1
+    You pick up the spear and test its balance. The shaft is rough, but the head is sharp.
+    *line_break
+    *goto ab_hall_loot
+  *if (not(ab_took_handaxe)) # Take the woman's hand axe. [+1 Handaxe]
+    *if (not(ab_took_handaxe))
+      *set ab_took_handaxe true
+      *gosub_scene equipment grant_gear "handaxe" 1
+    You work the hand axe free of her belt.
+    *line_break
+    *goto ab_hall_loot
+  *if (ab_hsword_here) # Take the broad man's shortsword. [+1 Shortsword]
+    *if (not(ab_took_shortsword))
+      *set ab_took_shortsword true
+      *gosub_scene equipment grant_gear "shortsword" 1
+    You wipe the blade on his coat and take the shortsword.
+    *line_break
+    *goto ab_hall_loot
+  *if (not(ab_took_prybar)) # Take the iron pry bar. [+1 Iron Prybar]
+    *if (not(ab_took_prybar))
+      *set ab_took_prybar true
+      *gosub_scene equipment grant_gear "iron_crowbar" 1
+    You take the pry bar. Its flat end is bright from use.
+    *line_break
+    *goto ab_hall_loot
+  *if (not(ab_took_rope)) # Take the coil of hemp rope. [+1 Hemp Rope]
+    *if (not(ab_took_rope))
+      *set ab_took_rope true
+      *gosub_scene equipment grant_gear "hemp_rope" 1
+    You sling the coil of rope over your shoulder.
+    *line_break
+    *goto ab_hall_loot
+  *if (not(ab_took_shovel)) # Take the shovel. [+1 Shovel]
+    *if (not(ab_took_shovel))
+      *set ab_took_shovel true
+      *gosub_scene equipment grant_gear "shovel" 1
+    You take the shovel. Grey grave dirt is caked on the blade.
+    *line_break
+    *goto ab_hall_loot
+  # Leave the rest by the fire.
+    *goto ab_n_r1
+
+*comment THE GRAVE COINS (2026-12-05): once the pair no longer sits in the hall, a search at the foot of the platform finds a few old coins in the rubble. The great coffin
+*comment stays shut until the platform is designed.
+*label ab_grave_search
+*if (not(ab_grave_coins))
+  *set ab_grave_coins true
+  *set currency_add_amount 15
+  *gosub_scene economy currency_add
+*set dg_mins 10
+*set dg_time_id "ab_grave_search"
+*gosub_scene dungeon dg_time
+You work along the foot of the platform, where the rubble lies thickest. Among the stone chips you find five small coins, dark with age and worn almost smooth. A face is still struck on them that no living coiner uses. Old or not, silver is silver, and a changer will give you 15 copper bits for the lot.
+*goto ab_r1_menu
+
+*comment ------------------------------------------------------------------------------------
+*comment THE WAY ON (2026-12-05): the passages from the Coffin Hall to the Hall of Guardians (room 2), the Factor's Office (room 3) and the Webbed Hall (room 4), along the
+*comment designer's route on the battle map. The three rooms are placeholders, environment only, until each is designed; their names on the map are placeholders too.
+*comment Exits shown on the picture that are not on the map yet lead nowhere.
+*comment The hallway places (asb_j1 to asb_j10) are titled HALLWAY 1 to 10 for development (the designer, 2026-12-05); the numbers come off when the barrow is finished.
+*comment ------------------------------------------------------------------------------------
+*label ab_n_j1
+
+[b]◈ HALLWAY 1[/b]
+*line_break
+The passage from the east opens into a small square room. An iron fire bowl stands on three legs in one corner, and a low fire burns in it. To the south, the way goes on, narrower.
+*choice
+  # Go east, back to the Coffin Hall.
+    *set dg_dest "asb_r1"
+    *goto ab_move
+  # Go south.
+    *set dg_dest "asb_j2"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j2
+
+[b]◈ HALLWAY 2[/b]
+*line_break
+The roof comes down low, and in the light of the fires behind you, roots show where they have broken through the joints between the stones overhead. The passage turns here and runs on to the west.
+*choice
+  # Go north.
+    *set dg_dest "asb_j1"
+    *goto ab_move
+  # Go west.
+    *set dg_dest "asb_j3"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j3
+
+[b]◈ HALLWAY 3[/b]
+*line_break
+Grit and fallen mortar lie thick on the floor where the passage turns north. Old scorch marks blacken the stones here too, as they do on the great wall outside.
+*choice
+  # Go east.
+    *set dg_dest "asb_j2"
+    *goto ab_move
+  # Go north.
+    *set dg_dest "asb_j4"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j4
+
+[b]◈ HALLWAY 4[/b]
+*line_break
+Here a long passage meets the one from the south and runs away straight to the west, past a stretch where the walls step back into a wider space, lit by two iron fire bowls burning low.
+*choice
+  # Go south.
+    *set dg_dest "asb_j3"
+    *goto ab_move
+  # Go west, along the passage.
+    *set dg_dest "asb_j5"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j5
+
+[b]◈ HALLWAY 5[/b]
+*line_break
+The passage ends in a low room with a single square pillar in the middle and a fire bowl burning in the corner. On the north side, a flight of worn steps climbs up into the dark.
+*choice
+  # Go east, back along the passage.
+    *set dg_dest "asb_j4"
+    *goto ab_move
+  # Go north, up the steps.
+    *set dg_dest "asb_r2"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*comment Room 2, a placeholder until it is designed.
+*label ab_n_r2
+
+[b]◈ THE HALL OF GUARDIANS[/b]
+*line_break
+The steps bring you up into a broad hall. Two great round fire pits, rimmed with stone, burn red and low, and the air smells of smoke. In the west wall a round stone basin is set into an alcove. A gallery runs along the north side above you, and a narrow way climbs toward it past the basin.
+*choice
+  # Go south, down the steps.
+    *set dg_dest "asb_j5"
+    *goto ab_move
+  # Go northwest, up toward the gallery.
+    *set dg_dest "asb_j10"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j6
+
+[b]◈ HALLWAY 6[/b]
+*line_break
+A short passage runs east from the shrine, down a few worn steps, toward the firelight of a small chamber. Its floor is swept bare, as if someone has walked here often.
+*choice
+  # Go west, into the Forgotten Shrine.
+    *set dg_dest "asb_r5"
+    *goto ab_move
+  # Go east, through the doorway.
+    *set dg_dest "asb_r3"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j10
+
+[b]◈ HALLWAY 10[/b]
+*line_break
+A narrow way climbs along the west wall of the Hall of Guardians, past the round stone basin. Below you the two fire pits glow red, and above, the way comes out at the end of a room with square pillars.
+*choice
+  # Go southeast, down to the fire pits.
+    *set dg_dest "asb_r2"
+    *goto ab_move
+  # Go north.
+    *set dg_dest "asb_r5"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*comment Room 5, a placeholder until it is designed (the designer added it with the plotter, 2026-12-05).
+*label ab_n_r5
+
+[b]◈ THE FORGOTTEN SHRINE[/b]
+*line_break
+A long room runs above the Hall of Guardians, with two square pillars down its middle and a fire bowl burning low in one corner. Old chests and broken crates are pushed against the west wall, their lids hanging open. To the east, a passage leads out through the far wall.
+*choice
+  # Go south, down toward the fire pits.
+    *set dg_dest "asb_j10"
+    *goto ab_move
+  # Go east, along the passage.
+    *set dg_dest "asb_j6"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*comment Room 3, a placeholder until it is designed.
+*label ab_n_r3
+
+[b]◈ THE FACTOR'S OFFICE[/b]
+*line_break
+A small square chamber, with a fire bowl burning in each corner and a long stone table in the middle. Broken pottery and rubble lie scattered over the table and the floor around it. Passages lead out to the west and to the east.
+*choice
+  # Go west.
+    *set dg_dest "asb_j6"
+    *goto ab_move
+  # Go east, along the passage.
+    *set dg_dest "asb_j7"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j7
+
+[b]◈ HALLWAY 7[/b]
+*line_break
+The passage runs east and ends at the top of a narrow stair, which drops away to the south between close stone walls.
+*choice
+  # Go west, back to the Factor's Office.
+    *set dg_dest "asb_r3"
+    *goto ab_move
+  # Go south, down the steps.
+    *set dg_dest "asb_j8"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j8
+
+[b]◈ HALLWAY 8[/b]
+*line_break
+At the foot of the stair the passage turns west and goes down again, in a long, shallow flight.
+*choice
+  # Go north, up the steps.
+    *set dg_dest "asb_j7"
+    *goto ab_move
+  # Go west, down the steps.
+    *set dg_dest "asb_j9"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j9
+
+[b]◈ HALLWAY 9[/b]
+*line_break
+The steps end in a narrow room. Old webs hang in grey sheets from the corners, and a fire bowl burns low beneath them. To the south, the room opens into a wide hall.
+*choice
+  # Go east, back up the steps.
+    *set dg_dest "asb_j8"
+    *goto ab_move
+  # Go south, into the hall.
+    *set dg_dest "asb_r4"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*comment Room 4, a placeholder until it is designed.
+*label ab_n_r4
+
+[b]◈ THE WEBBED HALL[/b]
+*line_break
+A wide hall opens out, its floor broken by great heaps of fallen rock. Webs are strung everywhere, between the boulders, across the corners and up to the roof, thick as sacking in places. A passage leads out of the hall to the east.
+*choice
+  # Go north, back to the doorway.
+    *set dg_dest "asb_j9"
+    *goto ab_move
+  # Go east, into the passage.
+    *set dg_dest "asb_j11"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*comment ------------------------------------------------------------------------------------
+*comment THE FAR BARROW (the designer plotted it, 2026-12-05): hallways 11 to 37 and rooms 6 to 10, placeholders to be filled in one at a time. Each page's
+*comment "Not yet described." line marks it as unwritten. The direction words follow the map file (tools/check_dungeon_map.js checks them).
+*comment ------------------------------------------------------------------------------------
+*label ab_n_j11
+
+[b]◈ HALLWAY 11[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go west, into the Webbed Hall.
+    *set dg_dest "asb_r4"
+    *goto ab_move
+  # Go south, along the passage.
+    *set dg_dest "asb_j12"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j12
+
+[b]◈ HALLWAY 12[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go north, along the passage.
+    *set dg_dest "asb_j11"
+    *goto ab_move
+  # Go east, along the passage.
+    *set dg_dest "asb_j13"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j13
+
+[b]◈ HALLWAY 13[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go west, along the passage.
+    *set dg_dest "asb_j12"
+    *goto ab_move
+  # Go north, along the passage.
+    *set dg_dest "asb_j14"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j14
+
+[b]◈ HALLWAY 14[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go south, along the passage.
+    *set dg_dest "asb_j13"
+    *goto ab_move
+  # Go northeast, into the Gilded Reliquary.
+    *set dg_dest "asb_r6"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_r6
+
+[b]◈ THE GILDED RELIQUARY[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go southwest, into the passage.
+    *set dg_dest "asb_j14"
+    *goto ab_move
+  # Go east, into the passage.
+    *set dg_dest "asb_j15"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j15
+
+[b]◈ HALLWAY 15[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go west, into the Gilded Reliquary.
+    *set dg_dest "asb_r6"
+    *goto ab_move
+  # Go north, along the passage.
+    *set dg_dest "asb_j16"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j16
+
+[b]◈ HALLWAY 16[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go south, along the passage.
+    *set dg_dest "asb_j15"
+    *goto ab_move
+  # Go west, along the passage.
+    *set dg_dest "asb_j17"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j17
+
+[b]◈ HALLWAY 17[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go east, along the passage.
+    *set dg_dest "asb_j16"
+    *goto ab_move
+  # Go north, along the passage.
+    *set dg_dest "asb_j18"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j18
+
+[b]◈ HALLWAY 18[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go south, along the passage.
+    *set dg_dest "asb_j17"
+    *goto ab_move
+  # Go west, along the passage.
+    *set dg_dest "asb_j19"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j19
+
+[b]◈ HALLWAY 19[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go east, along the passage.
+    *set dg_dest "asb_j18"
+    *goto ab_move
+  # Go south, along the passage.
+    *set dg_dest "asb_j20"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j20
+
+[b]◈ HALLWAY 20[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go north, along the passage.
+    *set dg_dest "asb_j19"
+    *goto ab_move
+  # Go west, along the passage.
+    *set dg_dest "asb_j21"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j21
+
+[b]◈ HALLWAY 21[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go east, along the passage.
+    *set dg_dest "asb_j20"
+    *goto ab_move
+  # Go north, along the passage.
+    *set dg_dest "asb_j22"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j22
+
+[b]◈ HALLWAY 22[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go south, along the passage.
+    *set dg_dest "asb_j21"
+    *goto ab_move
+  # Go west, along the passage.
+    *set dg_dest "asb_j23"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_r7
+
+[b]◈ THE WEEPING CAVERN[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go east, into the passage.
+    *set dg_dest "asb_j24"
+    *goto ab_move
+  # Go northeast, into the passage.
+    *set dg_dest "asb_j25"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j23
+
+[b]◈ HALLWAY 23[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go east, along the passage.
+    *set dg_dest "asb_j22"
+    *goto ab_move
+  # Go west, along the passage.
+    *set dg_dest "asb_j24"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j24
+
+[b]◈ HALLWAY 24[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go east, along the passage.
+    *set dg_dest "asb_j23"
+    *goto ab_move
+  # Go west, into the Weeping Cavern.
+    *set dg_dest "asb_r7"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j25
+
+[b]◈ HALLWAY 25[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go southwest, into the Weeping Cavern.
+    *set dg_dest "asb_r7"
+    *goto ab_move
+  # Go east, into The Emerald Artery.
+    *set dg_dest "asb_r8"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_r8
+
+[b]◈ THE EMERALD ARTERY[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go west, into the passage.
+    *set dg_dest "asb_j25"
+    *goto ab_move
+  # Go east, into the passage.
+    *set dg_dest "asb_j27"
+    *goto ab_move
+  # Go northeast, into the passage.
+    *set dg_dest "asb_j26"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j26
+
+[b]◈ HALLWAY 26[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go southwest, into The Emerald Artery.
+    *set dg_dest "asb_r8"
+    *goto ab_move
+  # Go north, along the passage.
+    *set dg_dest "asb_j30"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j27
+
+[b]◈ HALLWAY 27[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go west, into The Emerald Artery.
+    *set dg_dest "asb_r8"
+    *goto ab_move
+  # Go east, along the passage.
+    *set dg_dest "asb_j28"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j28
+
+[b]◈ HALLWAY 28[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go west, along the passage.
+    *set dg_dest "asb_j27"
+    *goto ab_move
+  # Go north, along the passage.
+    *set dg_dest "asb_j29"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j29
+
+[b]◈ HALLWAY 29[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go south, along the passage.
+    *set dg_dest "asb_j28"
+    *goto ab_move
+  # Go west, into the Glacier's Spine.
+    *set dg_dest "asb_r9"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j30
+
+[b]◈ HALLWAY 30[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go south, along the passage.
+    *set dg_dest "asb_j26"
+    *goto ab_move
+  # Go southwest, along the passage.
+    *set dg_dest "asb_j31"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j31
+
+[b]◈ HALLWAY 31[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go northeast, along the passage.
+    *set dg_dest "asb_j30"
+    *goto ab_move
+  # Go east, into the Glacier's Spine.
+    *set dg_dest "asb_r9"
+    *goto ab_move
+  # Go west, along the passage.
+    *set dg_dest "asb_j32"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_r9
+
+[b]◈ THE GLACIER'S SPINE[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go east, into the passage.
+    *set dg_dest "asb_j29"
+    *goto ab_move
+  # Go west, into the passage.
+    *set dg_dest "asb_j31"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j32
+
+[b]◈ HALLWAY 32[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go east, along the passage.
+    *set dg_dest "asb_j31"
+    *goto ab_move
+  # Go south, along the passage.
+    *set dg_dest "asb_j33"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j33
+
+[b]◈ HALLWAY 33[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go north, along the passage.
+    *set dg_dest "asb_j32"
+    *goto ab_move
+  # Go west, along the passage.
+    *set dg_dest "asb_j34"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j34
+
+[b]◈ HALLWAY 34[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go east, along the passage.
+    *set dg_dest "asb_j33"
+    *goto ab_move
+  # Go north, along the passage.
+    *set dg_dest "asb_j35"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j35
+
+[b]◈ HALLWAY 35[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go south, along the passage.
+    *set dg_dest "asb_j34"
+    *goto ab_move
+  # Go west, along the passage.
+    *set dg_dest "asb_j36"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j36
+
+[b]◈ HALLWAY 36[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go east, along the passage.
+    *set dg_dest "asb_j35"
+    *goto ab_move
+  # Go south, along the passage.
+    *set dg_dest "asb_j37"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_j37
+
+[b]◈ HALLWAY 37[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go north, along the passage.
+    *set dg_dest "asb_j36"
+    *goto ab_move
+  # Go west, into The Twin Crypt.
+    *set dg_dest "asb_r10"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_n_r10
+
+[b]◈ THE TWIN CRYPT[/b]
+*line_break
+[i]Not yet described.[/i]
+*choice
+  # Go east, into the passage.
+    *set dg_dest "asb_j37"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*comment ------------------------------------------------------------------------------------
+*comment DUNGEON HOOKS called from dungeon.txt by dg_table "ashstone_barrow".
+*comment ------------------------------------------------------------------------------------
+*comment No encounters yet: an empty table.
+*label ab_table
+*set dg_trow_count 0
+*return
+
+*label ab_respawn
+*set dg_done_asb_x1 false
+*set dg_done_asb_r1 false
+*set dg_done_asb_j1 false
+*set dg_done_asb_j2 false
+*set dg_done_asb_j3 false
+*set dg_done_asb_j4 false
+*set dg_done_asb_j5 false
+*set dg_done_asb_r2 false
+*set dg_done_asb_j6 false
+*set dg_done_asb_r3 false
+*set dg_done_asb_j7 false
+*set dg_done_asb_j8 false
+*set dg_done_asb_j9 false
+*set dg_done_asb_r4 false
+*set dg_done_asb_j10 false
+*set dg_done_asb_r5 false
+*set dg_done_asb_j11 false
+*set dg_done_asb_j12 false
+*set dg_done_asb_j13 false
+*set dg_done_asb_j14 false
+*set dg_done_asb_r6 false
+*set dg_done_asb_j15 false
+*set dg_done_asb_j16 false
+*set dg_done_asb_j17 false
+*set dg_done_asb_j18 false
+*set dg_done_asb_j19 false
+*set dg_done_asb_j20 false
+*set dg_done_asb_j21 false
+*set dg_done_asb_j22 false
+*set dg_done_asb_r7 false
+*set dg_done_asb_j23 false
+*set dg_done_asb_j24 false
+*set dg_done_asb_j25 false
+*set dg_done_asb_r8 false
+*set dg_done_asb_j26 false
+*set dg_done_asb_j27 false
+*set dg_done_asb_j28 false
+*set dg_done_asb_j29 false
+*set dg_done_asb_j30 false
+*set dg_done_asb_j31 false
+*set dg_done_asb_r9 false
+*set dg_done_asb_j32 false
+*set dg_done_asb_j33 false
+*set dg_done_asb_j34 false
+*set dg_done_asb_j35 false
+*set dg_done_asb_j36 false
+*set dg_done_asb_j37 false
+*set dg_done_asb_r10 false
+*return
+
+*label ab_forget_map
+*set dg_seen_asb_x1 false
+*set dg_mark_asb_x1 false
+*set dg_seen_asb_r1 false
+*set dg_mark_asb_r1 false
+*set dg_seen_asb_j1 false
+*set dg_mark_asb_j1 false
+*set dg_seen_asb_j2 false
+*set dg_mark_asb_j2 false
+*set dg_seen_asb_j3 false
+*set dg_mark_asb_j3 false
+*set dg_seen_asb_j4 false
+*set dg_mark_asb_j4 false
+*set dg_seen_asb_j5 false
+*set dg_mark_asb_j5 false
+*set dg_seen_asb_r2 false
+*set dg_mark_asb_r2 false
+*set dg_seen_asb_j6 false
+*set dg_mark_asb_j6 false
+*set dg_seen_asb_r3 false
+*set dg_mark_asb_r3 false
+*set dg_seen_asb_j7 false
+*set dg_mark_asb_j7 false
+*set dg_seen_asb_j8 false
+*set dg_mark_asb_j8 false
+*set dg_seen_asb_j9 false
+*set dg_mark_asb_j9 false
+*set dg_seen_asb_r4 false
+*set dg_mark_asb_r4 false
+*set dg_seen_asb_j10 false
+*set dg_mark_asb_j10 false
+*set dg_seen_asb_r5 false
+*set dg_mark_asb_r5 false
+*set dg_seen_asb_j11 false
+*set dg_mark_asb_j11 false
+*set dg_seen_asb_j12 false
+*set dg_mark_asb_j12 false
+*set dg_seen_asb_j13 false
+*set dg_mark_asb_j13 false
+*set dg_seen_asb_j14 false
+*set dg_mark_asb_j14 false
+*set dg_seen_asb_r6 false
+*set dg_mark_asb_r6 false
+*set dg_seen_asb_j15 false
+*set dg_mark_asb_j15 false
+*set dg_seen_asb_j16 false
+*set dg_mark_asb_j16 false
+*set dg_seen_asb_j17 false
+*set dg_mark_asb_j17 false
+*set dg_seen_asb_j18 false
+*set dg_mark_asb_j18 false
+*set dg_seen_asb_j19 false
+*set dg_mark_asb_j19 false
+*set dg_seen_asb_j20 false
+*set dg_mark_asb_j20 false
+*set dg_seen_asb_j21 false
+*set dg_mark_asb_j21 false
+*set dg_seen_asb_j22 false
+*set dg_mark_asb_j22 false
+*set dg_seen_asb_r7 false
+*set dg_mark_asb_r7 false
+*set dg_seen_asb_j23 false
+*set dg_mark_asb_j23 false
+*set dg_seen_asb_j24 false
+*set dg_mark_asb_j24 false
+*set dg_seen_asb_j25 false
+*set dg_mark_asb_j25 false
+*set dg_seen_asb_r8 false
+*set dg_mark_asb_r8 false
+*set dg_seen_asb_j26 false
+*set dg_mark_asb_j26 false
+*set dg_seen_asb_j27 false
+*set dg_mark_asb_j27 false
+*set dg_seen_asb_j28 false
+*set dg_mark_asb_j28 false
+*set dg_seen_asb_j29 false
+*set dg_mark_asb_j29 false
+*set dg_seen_asb_j30 false
+*set dg_mark_asb_j30 false
+*set dg_seen_asb_j31 false
+*set dg_mark_asb_j31 false
+*set dg_seen_asb_r9 false
+*set dg_mark_asb_r9 false
+*set dg_seen_asb_j32 false
+*set dg_mark_asb_j32 false
+*set dg_seen_asb_j33 false
+*set dg_mark_asb_j33 false
+*set dg_seen_asb_j34 false
+*set dg_mark_asb_j34 false
+*set dg_seen_asb_j35 false
+*set dg_mark_asb_j35 false
+*set dg_seen_asb_j36 false
+*set dg_mark_asb_j36 false
+*set dg_seen_asb_j37 false
+*set dg_mark_asb_j37 false
+*set dg_seen_asb_r10 false
+*set dg_mark_asb_r10 false
+*return

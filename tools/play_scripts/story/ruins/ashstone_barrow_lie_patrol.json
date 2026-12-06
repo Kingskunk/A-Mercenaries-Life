@@ -1,0 +1,48 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_arrive",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 4
+  },
+  "note": "Reads them, then the Deception lie about a Scales patrol sends them off the hill for good.",
+  "rand": "high",
+  "steps": [
+    {
+      "pick": "Climb the stair openly"
+    },
+    {
+      "pick": "Scales riders are on the forest road"
+    },
+    {
+      "pick": "Go back down the stair"
+    }
+  ],
+  "watch": [
+    "ab_brigands",
+    "ab_loot_taken",
+    "ab_seen",
+    "combat_outcome",
+    "has_light_crossbow",
+    "silver",
+    "copper",
+    "ow_pos",
+    "clock_time"
+  ],
+  "expect": {
+    "vars": {
+      "ab_brigands": "gone"
+    },
+    "text": [
+      "Told you this hill was too close to the road",
+      "marks where the brigands camped"
+    ]
+  }
+}

@@ -917,8 +917,24 @@ She stands back, breathing hard, the hayfork still in her other hand. "That's tw
 *if (pf_fold_beast = "wolf")
 
   *gosub_scene dice_engine heroic_award "pellam_fold_wolf"
-*page_break Back to the yard…
-*goto pf_yard
+*page_break See to the carcass…
+
+*comment The pelt (2026-12-05): the offer is this page's own choice, the skinning is the Longshade's (longshade_beasts.txt lsb_do_pelt). Its own page after the fight's page,
+*comment as the fight's page cannot be refreshed from its start.
+*if (pf_fold_beast = "wolf")
+  The wolf lies where it fell by the hedge, its grey coat already thick for the winter.
+*else
+  The fox lies against the coop wall, its red coat bright in the lantern light.
+*comment lint-ok two-options: take the pelt or leave the carcass
+*choice
+  # Skin it. [~15 min]@{show_stat_hints  [Survival DC 11]|}
+    *gosub_scene longshade/longshade_beasts lsb_do_pelt 1 pf_fold_beast
+    *set dg_mins 15
+    *set dg_time_id "pf_fold_pelt"
+    *gosub_scene dungeon dg_time
+    *goto pf_yard
+  # Leave it.
+    *goto pf_yard
 
 *label pf_fold_lost
 *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))

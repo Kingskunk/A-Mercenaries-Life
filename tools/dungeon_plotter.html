@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dungeon plotter</title>
+<!--
+  The page for tools/dungeon_plotter.js (run that, then open the address it prints). Lays out a dungeon map's places (nodes) and ways (edges) over its picture
+  and saves them back into web/mygame/dungeons/<map>.js. Units are the map's grid cells, the same numbers the file holds.
+-->
+<style>
+  :root { --bg: #17140f; --panel: #221d16; --line: #4a3f30; --text: #e9e1d2; --dim: #9c8f7a; --brass: #d8a93b; --red: #e0533d; --hall: #b9ab90; --room: #d8a93b; --exit: #6fb3d2; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.4 Segoe UI, Helvetica, Arial, sans-serif; }
+  body { display: grid; grid-template-columns: 1fr 6px 330px; grid-template-rows: auto 1fr; height: 100vh; }
+  header { grid-column: 1 / 4; display: flex; gap: 6px; align-items: center; padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+  button, select, input { font: inherit; color: var(--text); background: #2d261d; border: 1px solid var(--line); border-radius: 4px; padding: 3px 8px; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--brass); }
+  button.on { background: var(--brass); color: #1a140b; border-color: var(--brass); }
+  button.save { background: #3a5a2c; border-color: #5d8a47; }
+  #stage { position: relative; overflow: hidden; background: #0d0b08; }
+  #svg { width: 100%; height: 100%; display: block; user-select: none; touch-action: none; }
+  #hint { position: absolute; left: 10px; bottom: 8px; color: var(--dim); background: rgba(0,0,0,0.55); padding: 4px 8px; border-radius: 4px; pointer-events: none; }
+  #coords { position: absolute; right: 10px; bottom: 8px; color: var(--dim); background: rgba(0,0,0,0.55); padding: 4px 8px; border-radius: 4px; pointer-events: none; }
+  aside { overflow: auto; padding: 10px; background: var(--panel); }
+  #grip { cursor: col-resize; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+  #grip:hover, #grip.on { background: var(--brass); }
+  textarea { font: inherit; color: var(--text); background: #2d261d; border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; width: 100%; min-height: 110px; resize: vertical; }
+  aside h3 { margin: 14px 0 6px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brass); }
+  aside h3:first-child { margin-top: 0; }
+  .row { display: grid; grid-template-columns: 70px 1fr; gap: 6px; align-items: center; margin-bottom: 5px; }
+  .row input, .row select { width: 100%; }
+  .area { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .area input { width: 100%; padding: 3px 4px; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { display: flex; justify-content: space-between; align-items: center; padding: 2px 0; }
+  li.bad { color: var(--red); }
+  li button { padding: 0 6px; }
+  #nodeList li { cursor: pointer; }
+  #nodeList li.sel { color: var(--brass); }
+  pre { white-space: pre-wrap; background: #120f0b; border: 1px solid var(--line); padding: 6px; border-radius: 4px; max-height: 260px; overflow: auto; font-size: 12px; }
+  .dim { color: var(--dim); }
+  .warn { color: var(--red); }
+  /* the map */
+  .grid line { stroke: rgba(255,255,255,0.07); }
+  .edge { stroke: #e9e1d2; stroke-opacity: 0.85; }
+  .edge.hidden-way { stroke-dasharray: 0.08 0.06; }
+  .edge.sel { stroke: var(--brass); }
+  .edge-hit { stroke: transparent; cursor: pointer; }
+  .bend { fill: #e9e1d2; stroke: #000; stroke-width: 0.02; cursor: move; }
+  .bend.sel { fill: var(--brass); }
+  .word { fill: #fff; font-size: 0.16px; paint-order: stroke; stroke: #000; stroke-width: 0.04px; pointer-events: none; }
+  .word.bad { fill: var(--red); }
+  .node circle { stroke: #000; stroke-width: 0.03; cursor: grab; }
+  .node.hall circle { fill: var(--hall); }
+  .node.room circle { fill: var(--room); }
+  .node.exit circle { fill: var(--exit); }
+  .node.sel circle { stroke: #fff; stroke-width: 0.05; }
+  .node.from circle { stroke: var(--red); stroke-width: 0.06; }
+  .node text { fill: #fff; font-size: 0.17px; paint-order: stroke; stroke: #000; stroke-width: 0.05px; pointer-events: none; }
+  .areaRect { fill: rgba(216,169,59,0.10); stroke: var(--brass); stroke-width: 0.02; stroke-dasharray: 0.08 0.05; pointer-events: none; }
+  .areaRect.sel { fill: rgba(216,169,59,0.2); stroke-width: 0.03; }
+  .reveal { fill: rgba(111,179,210,0.08); stroke: rgba(111,179,210,0.5); stroke-width: 0.015; pointer-events: none; }
+  .rubber { fill: rgba(216,169,59,0.15); stroke: var(--brass); stroke-width: 0.03; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <select id="mapSel"></select>
+  <span class="sep"></span>
+  <button data-mode="move" title="Select and drag places. Drag empty space to pan. Hold Shift while dragging to keep a straight line. (V)">Move</button>
+  <button data-mode="add" title="Click to add a place of the kind chosen at right. (A)">Add</button>
+  <button data-mode="connect" title="Click one place, then another, to add or remove the way between them. (C)">Connect</button>
+  <button data-mode="area" title="Drag a rectangle to set the selected room's reveal area. (R)">Room area</button>
+  <button data-mode="delete" title="Click a place or a way to remove it. (D)">Delete</button>
+  <select id="newKind" title="Kind for new places"><option value="hall">new: hall</option><option value="room">new: room</option><option value="exit">new: exit</option></select>
+  <span class="sep"></span>
+  <button id="fogBtn" title="Show the map the way the game draws it, with every place mapped. (F)">Fog preview</button>
+  <button id="gridBtn" title="Show the grid (one line per cell). (G)">Grid</button>
+  <button id="fitBtn" title="Fit the whole picture in view. (0)">Fit</button>
+  <button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button>
+  <span class="sep"></span>
+  <button id="saveBtn" class="save" title="Write the places and ways into the map file, then run check_dungeon_map.js. (Ctrl+S)">Save</button>
+  <span id="dirty" class="dim"></span>
+</header>
+<div id="stage">
+  <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="hint"></div>
+  <div id="coords"></div>
+</div>
+<div id="grip" title="Drag to make the panel wider or narrower"></div>
+<aside>
+  <h3>Place</h3>
+  <div id="nodeEdit" class="dim">Click a place to edit it.</div>
+  <h3>Ways from here</h3>
+  <ul id="edgeList"></ul>
+  <h3>Notes on this place</h3>
+  <textarea id="placeNotes" placeholder="What this place should hold: the room, what is in it, what happens here." disabled></textarea>
+  <h3>Notes on the whole map</h3>
+  <textarea id="mapNotes" placeholder="Anything about the dungeon as a whole."></textarea>
+  <h3>All places <span id="count" class="dim"></span></h3>
+  <ul id="nodeList"></ul>
+  <h3>Check</h3>
+  <pre id="out" class="dim">Save runs tools/check_dungeon_map.js and shows what it says here.</pre>
+</aside>
+<script>
+"use strict";
+var maps = {}, cur = "", m = null, sel = "", mode = "move", fromNode = "", undo = [], dirty = false;
+// The designer's notes for the map, saved beside the map file's data in Resources & Quest/dungeon_notes/<map>.json: { map: "...", places: { id: "..." } }.
+var notes = { map: "", places: {} };
+var view = { x: 0, y: 0, w: 10, h: 8 }, showGrid = false, fog = false, art = null;
+var svg = document.getElementById("svg");
+var HINTS = {
+  move: "Drag a place to move it (Shift keeps a straight line). Double-click a way to bend it; drag a bend, right-click it to remove. Drag empty space to pan; the wheel zooms.",
+  add: "Click where the new place goes.",
+  connect: "Click a place, then another: adds the way between them, or removes it if it is there. Esc to cancel.",
+  area: "Select a room, then drag a rectangle over it: that is what the map uncovers when the room is mapped.",
+  delete: "Click a place (and its ways), a way, or a bend to remove it."
+};
+
+function r2(v) { return Math.round(v * 100) / 100; }
+function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+// The same eight-point rule as dungeonmap.js and check_dungeon_map.js: a cardinal word covers 60 degrees, a diagonal 30.
+function compass(dx, dy) {
+  var a = Math.atan2(dx, -dy) * 180 / Math.PI; if (a < 0) a += 360;
+  return a < 30 || a >= 330 ? "north" : a < 60 ? "northeast" : a < 120 ? "east" : a < 150 ? "southeast" : a < 210 ? "south" : a < 240 ? "southwest" : a < 300 ? "west" : "northwest";
+}
+// A way is [a, b], then an optional flag (a stat that hides it until true), then an optional { bends: [[x, y], ...], smooth: true }. The same shape dungeonmap.js reads.
+function flagOf(e) { return typeof e[2] === "string" ? e[2] : ""; }
+function shapeOf(e) { var l = e[e.length - 1]; return e.length > 2 && l && typeof l === "object" && !Array.isArray(l) ? l : null; }
+function bendsOf(e) { var s = shapeOf(e); return (s && s.bends) || []; }
+// Set a way's bends, smoothness and strip width (band, in cells; left out, the old width stays). With nothing left to say the object goes, so a plain way is saved as before.
+function setShape(e, bends, smooth, band) {
+  var old = shapeOf(e), o = {};
+  if (band === undefined) band = old && old.band;
+  if (old) e.pop();
+  if (bends.length) { o.bends = bends; if (smooth) o.smooth = true; }
+  if (band) o.band = band;
+  if (Object.keys(o).length) e.push(o);
+}
+function ptsOf(e) { var A = m.nodes[e[0]], B = m.nodes[e[1]]; return [[A.x, A.y]].concat(bendsOf(e).map(function (p) { return [p[0], p[1]]; })).concat([[B.x, B.y]]); }
+// The same path dungeonmap.js draws: straight legs, or one Catmull-Rom curve through every point. k scales cells to drawing units.
+function pathD(e, k) {
+  var pts = ptsOf(e).map(function (p) { return [p[0] * k, p[1] * k]; }), sh = shapeOf(e), d = "M" + pts[0][0] + " " + pts[0][1], i;
+  if (!(sh && sh.smooth) || pts.length < 3) { for (i = 1; i < pts.length; i++) d += " L" + pts[i][0] + " " + pts[i][1]; return d; }
+  for (i = 0; i < pts.length - 1; i++) {
+    var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    d += " C" + (p1[0] + (p2[0] - p0[0]) / 6) + " " + (p1[1] + (p2[1] - p0[1]) / 6) + " " + (p2[0] - (p3[0] - p1[0]) / 6) + " " + (p2[1] - (p3[1] - p1[1]) / 6) + " " + p2[0] + " " + p2[1];
+  }
+  return d;
+}
+// The first point the way heads for when it leaves "from", and the compass word for that first leg (the game names a bent way by it).
+function leadOf(e, from) { var p = ptsOf(e); if (e[1] === from && e[0] !== from) p.reverse(); return p[1]; }
+function wordOn(e, from) { var A = m.nodes[from], L = leadOf(e, from); return compass(L[0] - A.x, L[1] - A.y); }
+function waysOf(id) { return m.edges.filter(function (e) { return e[0] === id || e[1] === id; }).map(function (e) { return { e: e, to: e[0] === id ? e[1] : e[0] }; }); }
+// Places whose ways share a compass word (the check fails these).
+function clashes() {
+  var bad = {};
+  Object.keys(m.nodes).forEach(function (id) {
+    var seen = {};
+    waysOf(id).forEach(function (w) { var k = wordOn(w.e, id); if (seen[k]) { bad[id + ">" + w.to] = bad[id + ">" + seen[k]] = true; } else seen[k] = w.to; });
+  });
+  return bad;
+}
+// Distance from p to the segment a-b, and the way (index) and leg nearest to p, for adding a bend where the designer double-clicks.
+function segDist(p, a, b) {
+  var dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy, t = l2 ? Math.max(0, Math.min(1, ((p.x - a[0]) * dx + (p.y - a[1]) * dy) / l2)) : 0;
+  var x = a[0] + t * dx - p.x, y = a[1] + t * dy - p.y; return Math.sqrt(x * x + y * y);
+}
+function nearestLeg(p) {
+  var best = null;
+  m.edges.forEach(function (e, i) {
+    if (!m.nodes[e[0]] || !m.nodes[e[1]]) return;
+    var pts = ptsOf(e);
+    for (var k = 0; k < pts.length - 1; k++) { var d = segDist(p, pts[k], pts[k + 1]); if (!best || d < best.d) best = { d: d, i: i, k: k }; }
+  });
+  return best;
+}
+
+function snapshot() { undo.push(JSON.stringify({ nodes: m.nodes, edges: m.edges })); if (undo.length > 200) undo.shift(); setDirty(true); }
+function setDirty(v) { dirty = v; document.getElementById("dirty").textContent = v ? "unsaved changes" : ""; }
+
+function load() {
+  fetch("/api/maps").then(function (r) { return r.json(); }).then(function (d) {
+    maps = d;
+    var s = document.getElementById("mapSel"), names = Object.keys(d).filter(function (k) { return k[0] !== "!"; });
+    s.innerHTML = names.map(function (n) { return '<option value="' + esc(n) + '">' + esc(d[n].map.title || n) + (d[n].map.backdrop ? "" : " (no picture)") + "</option>"; }).join("");
+    var want = (location.hash || "").slice(1);
+    if (!d[want]) want = names.filter(function (n) { return d[n].map.backdrop; })[0] || names[0];
+    s.value = want; pick(want);
+  });
+}
+function pick(name) {
+  if (dirty && !confirm("Drop the unsaved changes to " + cur + "?")) { document.getElementById("mapSel").value = cur; return; }
+  cur = name; location.hash = name; m = clone(maps[name].map); m.nodes = m.nodes || {}; m.edges = m.edges || [];
+  sel = ""; fromNode = ""; undo = []; setDirty(false);
+  notes = { map: "", places: {} }; document.getElementById("mapNotes").value = "";
+  fetch("/api/notes?map=" + encodeURIComponent(name)).then(function (r) { return r.json(); }).then(function (d) {
+    if (cur !== name) return;
+    notes = { map: d.map || "", places: d.places || {} };
+    document.getElementById("mapNotes").value = notes.map; panel();
+  });
+  art = null;
+  var b = m.backdrop;
+  if (b && b.src) { var img = new Image(); img.onload = function () { art = { w: img.naturalWidth, h: img.naturalHeight }; render(); }; img.src = "/dungeon-art/" + b.src; }
+  fit(); render(); panel();
+}
+function bounds() {
+  var b = m.backdrop;
+  if (b && b.src) return { x: b.x || 0, y: b.y || 0, w: b.w, h: b.h };
+  var xs = [], ys = [];
+  Object.keys(m.nodes).forEach(function (id) { xs.push(m.nodes[id].x); ys.push(m.nodes[id].y); });
+  if (!xs.length) return { x: 0, y: 0, w: 10, h: 8 };
+  var x0 = Math.min.apply(0, xs) - 1, y0 = Math.min.apply(0, ys) - 1;
+  return { x: x0, y: y0, w: Math.max.apply(0, xs) + 1 - x0, h: Math.max.apply(0, ys) + 1 - y0 };
+}
+function fit() {
+  var bb = bounds(), r = svg.getBoundingClientRect(), asp = r.width / Math.max(1, r.height);
+  var w = Math.max(bb.w, bb.h * asp) * 1.04, h = w / asp;
+  view = { x: bb.x + bb.w / 2 - w / 2, y: bb.y + bb.h / 2 - h / 2, w: w, h: h };
+}
+
+function render() {
+  if (!m) return;
+  var r = svg.getBoundingClientRect(); view.h = view.w * r.height / Math.max(1, r.width);
+  svg.setAttribute("viewBox", view.x + " " + view.y + " " + view.w + " " + view.h);
+  var h = "", b = m.backdrop, bad = clashes();
+  if (b && b.src) {
+    var img = '<image href="/dungeon-art/' + esc(b.src) + '" x="' + (b.x || 0) + '" y="' + (b.y || 0) + '" width="' + b.w + '" height="' + b.h + '" preserveAspectRatio="none"';
+    if (fog) {
+      // The game's look (dungeonmap.js backdropSvg): only the rooms' areas, a circle round every other place, and a band along every way show through, with soft edges.
+      // Drawn at the game's scale (120 units a cell) inside a group shrunk back to cells: Chrome paints a mask at one pixel per user unit, so a mask ten units wide
+      // came out about ten pixels wide and smeared light a cell or more past every room.
+      var S = 120, holes = "", soft = (b.soft || 0.15) * S;
+      Object.keys(m.nodes).forEach(function (id) {
+        var n = m.nodes[id];
+        if (n.area) holes += '<rect x="' + n.area[0] * S + '" y="' + n.area[1] * S + '" width="' + n.area[2] * S + '" height="' + n.area[3] * S + '"/>';
+        else holes += '<circle cx="' + n.x * S + '" cy="' + n.y * S + '" r="' + (n.reveal || b.reveal || 1.2) * S + '"/>';
+      });
+      m.edges.forEach(function (e) { if (m.nodes[e[0]] && m.nodes[e[1]]) holes += '<path d="' + pathD(e, S) + '" fill="none" stroke-linejoin="round" stroke-width="' + ((shapeOf(e) && shapeOf(e).band) || b.band || 0.7) * S + '"/>'; });
+      var box = ' x="' + (b.x || 0) * S + '" y="' + (b.y || 0) * S + '" width="' + b.w * S + '" height="' + b.h * S + '"';
+      h += '<g transform="scale(' + 1 / S + ')"><defs><filter id="fz" filterUnits="userSpaceOnUse"' + box + '><feGaussianBlur stdDeviation="' + soft + '"/></filter><mask id="fm" maskUnits="userSpaceOnUse"' + box +
+        '><g fill="#fff" stroke="#fff" stroke-linecap="round" filter="url(#fz)">' + holes + '</g></mask></defs>' +
+        '<image href="/dungeon-art/' + esc(b.src) + '"' + box + ' preserveAspectRatio="none" mask="url(#fm)"/></g>';
+    } else h += img + ' opacity="0.95"/>';
+  }
+  if (showGrid) {
+    var bb = bounds(), g = '<g class="grid">';
+    for (var x = Math.floor(bb.x); x <= bb.x + bb.w; x++) g += '<line x1="' + x + '" y1="' + bb.y + '" x2="' + x + '" y2="' + (bb.y + bb.h) + '" stroke-width="0.01"/>';
+    for (var y = Math.floor(bb.y); y <= bb.y + bb.h; y++) g += '<line x1="' + bb.x + '" y1="' + y + '" x2="' + (bb.x + bb.w) + '" y2="' + y + '" stroke-width="0.01"/>';
+    h += g + "</g>";
+  }
+  if (!fog) {
+    Object.keys(m.nodes).forEach(function (id) {
+      var n = m.nodes[id];
+      if (n.area) h += '<rect class="areaRect' + (id === sel ? " sel" : "") + '" x="' + n.area[0] + '" y="' + n.area[1] + '" width="' + n.area[2] + '" height="' + n.area[3] + '"/>';
+      else if (id === sel && b) h += '<circle class="reveal" cx="' + n.x + '" cy="' + n.y + '" r="' + (n.reveal || b.reveal || 1.2) + '"/>';
+    });
+  }
+  m.edges.forEach(function (e, i) {
+    var A = m.nodes[e[0]], B = m.nodes[e[1]]; if (!A || !B) return;
+    var hot = sel && (e[0] === sel || e[1] === sel);
+    var d = pathD(e, 1);
+    h += '<path class="edge' + (hot ? " sel" : "") + (flagOf(e) ? " hidden-way" : "") + '" d="' + d + '" fill="none" stroke-linejoin="round" stroke-width="0.045"/>';
+    h += '<path class="edge-hit" data-edge="' + i + '" d="' + d + '" fill="none" stroke-width="0.2"/>';
+    if (!fog) [[e[0], e[1], A], [e[1], e[0], B]].forEach(function (q) {
+      var L = leadOf(e, q[0]), dx = L[0] - q[2].x, dy = L[1] - q[2].y, len = Math.sqrt(dx * dx + dy * dy) || 1, t = Math.min(0.42, len * 0.3);
+      var wx = q[2].x + dx / len * t, wy = q[2].y + dy / len * t;
+      h += '<text class="word' + (bad[q[0] + ">" + q[1]] ? " bad" : "") + '" x="' + wx + '" y="' + (wy - 0.05) + '" text-anchor="middle">' + wordOn(e, q[0]) + "</text>";
+    });
+  });
+  // bend handles, drawn over the ways and under the places
+  if (!fog) m.edges.forEach(function (e, i) {
+    if (!m.nodes[e[0]] || !m.nodes[e[1]]) return;
+    var hot = sel && (e[0] === sel || e[1] === sel);
+    bendsOf(e).forEach(function (p, k) { h += '<rect class="bend' + (hot ? " sel" : "") + '" data-bend="' + i + ":" + k + '" x="' + (p[0] - 0.05) + '" y="' + (p[1] - 0.05) + '" width="0.1" height="0.1" transform="rotate(45 ' + p[0] + " " + p[1] + ')"/>'; });
+  });
+  Object.keys(m.nodes).forEach(function (id) {
+    var n = m.nodes[id], k = n.kind || "hall";
+    var short = id.indexOf(m.idPrefix || "\u0000") === 0 ? id.slice(m.idPrefix.length) : id;
+    h += '<g class="node ' + k + (id === sel ? " sel" : "") + (id === fromNode ? " from" : "") + '" data-node="' + esc(id) + '"><circle cx="' + n.x + '" cy="' + n.y + '" r="' + (k === "room" ? 0.13 : 0.1) + '"/>' +
+      '<text x="' + n.x + '" y="' + (n.y - 0.17) + '" text-anchor="middle">' + esc(short + (n.name ? " · " + n.name : "")) + "</text></g>";
+  });
+  if (rubber) h += '<rect class="rubber" x="' + Math.min(rubber.x0, rubber.x1) + '" y="' + Math.min(rubber.y0, rubber.y1) + '" width="' + Math.abs(rubber.x1 - rubber.x0) + '" height="' + Math.abs(rubber.y1 - rubber.y0) + '"/>';
+  svg.innerHTML = h;
+  document.getElementById("hint").textContent = HINTS[mode] + (mode === "area" && !(sel && m.nodes[sel] && m.nodes[sel].kind === "room") ? " (No room selected.)" : "");
+  document.querySelectorAll("header button[data-mode]").forEach(function (bt) { bt.classList.toggle("on", bt.getAttribute("data-mode") === mode); });
+  document.getElementById("fogBtn").classList.toggle("on", fog);
+  document.getElementById("gridBtn").classList.toggle("on", showGrid);
+}
+
+function panel() {
+  var ed = document.getElementById("nodeEdit"), el = document.getElementById("edgeList"), nl = document.getElementById("nodeList");
+  var ids = Object.keys(m.nodes), bad = clashes();
+  document.getElementById("count").textContent = "(" + ids.length + " places, " + m.edges.length + " ways)";
+  nl.innerHTML = ids.map(function (id) { var n = m.nodes[id]; return '<li data-pick="' + esc(id) + '" class="' + (id === sel ? "sel" : "") + '"><span>' + esc(id) + ' <span class="dim">' + esc(n.kind || "hall") + (n.name ? " · " + esc(n.name) : "") + (notes.places[id] ? ' <span title="Has notes">✎</span>' : "") + '</span></span><span class="dim">' + r2(n.x) + ", " + r2(n.y) + "</span></li>"; }).join("");
+  var pn = document.getElementById("placeNotes");
+  pn.disabled = !(sel && m.nodes[sel]);
+  if (document.activeElement !== pn) pn.value = pn.disabled ? "" : notes.places[sel] || "";
+  if (!sel || !m.nodes[sel]) { ed.innerHTML = '<span class="dim">Click a place to edit it.</span>'; el.innerHTML = ""; return; }
+  var n = m.nodes[sel];
+  ed.innerHTML =
+    '<div class="row"><label>Id</label><input id="fId" value="' + esc(sel) + '"></div>' +
+    '<div class="row"><label>Kind</label><select id="fKind"><option>hall</option><option>room</option><option>exit</option></select></div>' +
+    '<div class="row"><label>Name</label><input id="fName" value="' + esc(n.name || "") + '" placeholder="(rooms and exits)"></div>' +
+    '<div class="row"><label>x, y</label><div class="area" style="grid-template-columns:1fr 1fr"><input id="fX" value="' + r2(n.x) + '"><input id="fY" value="' + r2(n.y) + '"></div></div>' +
+    '<div class="row"><label>Reveal</label><input id="fReveal" value="' + (n.reveal == null ? "" : n.reveal) + '" placeholder="circle radius (blank: map default)"></div>' +
+    '<div class="row"><label>Area</label><div class="area">' + [0, 1, 2, 3].map(function (i) { return '<input data-ai="' + i + '" value="' + (n.area ? r2(n.area[i]) : "") + '" placeholder="' + ["x", "y", "w", "h"][i] + '">'; }).join("") + "</div></div>" +
+    '<div class="row"><span></span><span><button id="clearArea">Clear area</button> <button id="delNode">Delete place</button></span></div>' +
+    '<div class="dim">Renaming an id changes the page label the scene needs (' + esc((m.labelPrefix || "") + (sel.indexOf(m.idPrefix || "\u0000") === 0 ? sel.slice(m.idPrefix.length) : sel)) + ").</div>";
+  document.getElementById("fKind").value = n.kind || "hall";
+  el.innerHTML = waysOf(sel).map(function (w) {
+    var k = wordOn(w.e, sel), b2 = bad[sel + ">" + w.to], nb = bendsOf(w.e).length, sh = shapeOf(w.e), ei = m.edges.indexOf(w.e);
+    var shape = nb ? ' <button data-smooth="' + ei + '" title="Draw the bends as one smooth curve, or as straight legs">' + (sh.smooth ? "curved" : "straight") + '</button> <button data-unbend="' + ei + '" title="Remove every bend">' + nb + " bend" + (nb > 1 ? "s" : "") + " ×</button>" : "";
+    shape = ' <input data-band="' + ei + '" value="' + ((sh && sh.band) || "") + '" placeholder="' + ((m.backdrop && m.backdrop.band) || 0.7) + '" title="Width of the strip this way uncovers, in cells (blank: the map width)" style="width:3.2em">' + shape;
+    return '<li class="' + (b2 ? "bad" : "") + '"><span>' + k + " → " + esc(w.to) + (flagOf(w.e) ? ' <span class="dim">(hidden until ' + esc(flagOf(w.e)) + ")</span>" : "") + (b2 ? " (two ways called " + k + ")" : "") + '</span><span>' + shape + ' <button data-unlink="' + esc(w.to) + '">×</button></span></li>';
+  }).join("") || '<li class="dim">None yet. Use Connect.</li>';
+  function upd(fn) { return function () { snapshot(); fn(this); render(); panel(); }; }
+  document.getElementById("fKind").onchange = upd(function (t) { n.kind = t.value; });
+  document.getElementById("fName").onchange = upd(function (t) { if (t.value) n.name = t.value; else delete n.name; });
+  document.getElementById("fX").onchange = upd(function (t) { n.x = r2(+t.value || 0); });
+  document.getElementById("fY").onchange = upd(function (t) { n.y = r2(+t.value || 0); });
+  document.getElementById("fReveal").onchange = upd(function (t) { if (t.value === "") delete n.reveal; else n.reveal = r2(+t.value); });
+  ed.querySelectorAll("[data-ai]").forEach(function (inp) { inp.onchange = upd(function (t) { var a = n.area || [n.x - 0.5, n.y - 0.5, 1, 1]; a[+t.getAttribute("data-ai")] = r2(+t.value || 0); n.area = a; }); });
+  document.getElementById("clearArea").onclick = upd(function () { delete n.area; });
+  document.getElementById("delNode").onclick = function () { removeNode(sel); };
+  document.getElementById("fId").onchange = function () {
+    var nid = this.value.trim();
+    if (!nid || nid === sel) return;
+    if (m.nodes[nid]) { alert(nid + " is already a place."); this.value = sel; return; }
+    snapshot();
+    var o = {}; Object.keys(m.nodes).forEach(function (k) { o[k === sel ? nid : k] = m.nodes[k]; }); m.nodes = o;
+    m.edges.forEach(function (e) { if (e[0] === sel) e[0] = nid; if (e[1] === sel) e[1] = nid; });
+    if (notes.places[sel]) { notes.places[nid] = notes.places[sel]; delete notes.places[sel]; }
+    sel = nid; render(); panel();
+  };
+}
+document.getElementById("edgeList").addEventListener("click", function (ev) {
+  var g = function (a) { return ev.target.getAttribute && ev.target.getAttribute(a); };
+  var t = g("data-unlink"), sm = g("data-smooth"), ub = g("data-unbend");
+  if (t) { snapshot(); toggleEdge(sel, t); }
+  else if (sm !== null && sm !== undefined) { var e = m.edges[+sm], s = shapeOf(e); snapshot(); setShape(e, bendsOf(e), !(s && s.smooth)); }
+  else if (ub !== null && ub !== undefined) { snapshot(); setShape(m.edges[+ub], [], false); }
+  else return;
+  render(); panel();
+});
+document.getElementById("edgeList").addEventListener("change", function (ev) {
+  var bi = ev.target.getAttribute && ev.target.getAttribute("data-band");
+  if (bi === null || bi === undefined) return;
+  var e = m.edges[+bi], s = shapeOf(e), v = r2(+ev.target.value);
+  snapshot(); setShape(e, bendsOf(e), s && s.smooth, v > 0 ? v : 0);
+  render(); panel();
+});
+document.getElementById("nodeList").addEventListener("click", function (ev) {
+  var li = ev.target.closest("[data-pick]"); if (!li) return;
+  sel = li.getAttribute("data-pick"); var n = m.nodes[sel];
+  view.x = n.x - view.w / 2; view.y = n.y - view.h / 2; render(); panel();
+});
+
+function toggleEdge(a, b) {
+  for (var i = 0; i < m.edges.length; i++) { var e = m.edges[i]; if ((e[0] === a && e[1] === b) || (e[0] === b && e[1] === a)) { m.edges.splice(i, 1); return; } }
+  m.edges.push([a, b]);
+}
+function removeNode(id) {
+  snapshot(); delete m.nodes[id]; m.edges = m.edges.filter(function (e) { return e[0] !== id && e[1] !== id; });
+  if (sel === id) sel = ""; render(); panel();
+}
+function newId(kind) {
+  var pre = m.idPrefix || "", letter = kind === "room" ? "r" : kind === "exit" ? "x" : "j", n = 1;
+  while (m.nodes[pre + letter + n]) n++;
+  return pre + letter + n;
+}
+
+// Pointer handling. Coordinates are map units.
+function pt(ev) { var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; var q = p.matrixTransform(svg.getScreenCTM().inverse()); return { x: q.x, y: q.y }; }
+var drag = null, rubber = null;
+svg.addEventListener("pointerdown", function (ev) {
+  if (!m || ev.button !== 0) return;
+  var p = pt(ev), g = ev.target.closest && ev.target.closest("[data-node]"), edgeEl = ev.target.getAttribute && ev.target.getAttribute("data-edge");
+  var id = g ? g.getAttribute("data-node") : "", bendEl = ev.target.getAttribute && ev.target.getAttribute("data-bend");
+  svg.setPointerCapture(ev.pointerId);
+  if (bendEl && !id) {
+    var ek = bendEl.split(":").map(Number);
+    if (mode === "delete") { removeBend(ek[0], ek[1]); return; }
+    if (mode === "move") { drag = { bend: ek, moved: false }; return; }
+  }
+  if (mode === "delete") { if (id) removeNode(id); else if (edgeEl !== null && edgeEl !== undefined) { snapshot(); m.edges.splice(+edgeEl, 1); render(); panel(); } return; }
+  if (mode === "connect") {
+    if (!id) { fromNode = ""; render(); return; }
+    if (!fromNode) { fromNode = id; sel = id; render(); panel(); return; }
+    if (fromNode !== id) { snapshot(); toggleEdge(fromNode, id); }
+    fromNode = ev.shiftKey ? id : ""; sel = id; render(); panel(); return;
+  }
+  if (mode === "add" && !id) {
+    snapshot(); var k = document.getElementById("newKind").value, nid = newId(k);
+    m.nodes[nid] = { x: r2(p.x), y: r2(p.y), kind: k }; sel = nid; render(); panel(); return;
+  }
+  if (mode === "area" && sel && m.nodes[sel] && m.nodes[sel].kind === "room") { rubber = { x0: p.x, y0: p.y, x1: p.x, y1: p.y }; return; }
+  if (id) { sel = id; var n = m.nodes[id]; drag = { id: id, dx: n.x - p.x, dy: n.y - p.y, sx: n.x, sy: n.y, moved: false }; render(); panel(); return; }
+  drag = { pan: true, cx: ev.clientX, cy: ev.clientY, vx: view.x, vy: view.y };
+});
+svg.addEventListener("pointermove", function (ev) {
+  if (!m) return;
+  var p = pt(ev); document.getElementById("coords").textContent = r2(p.x) + ", " + r2(p.y);
+  if (rubber) { rubber.x1 = p.x; rubber.y1 = p.y; render(); return; }
+  if (!drag) return;
+  if (drag.pan) { var s = view.w / svg.getBoundingClientRect().width; view.x = drag.vx - (ev.clientX - drag.cx) * s; view.y = drag.vy - (ev.clientY - drag.cy) * s; render(); return; }
+  if (!drag.moved) { snapshot(); drag.moved = true; }
+  if (drag.bend) { var bp = bendsOf(m.edges[drag.bend[0]])[drag.bend[1]]; bp[0] = r2(p.x); bp[1] = r2(p.y); render(); return; }
+  var n = m.nodes[drag.id], nx = p.x + drag.dx, ny = p.y + drag.dy;
+  if (ev.shiftKey) { if (Math.abs(nx - drag.sx) > Math.abs(ny - drag.sy)) ny = drag.sy; else nx = drag.sx; }
+  n.x = r2(nx); n.y = r2(ny); render();
+});
+function endPointer() {
+  if (rubber) {
+    var n = m.nodes[sel], w = Math.abs(rubber.x1 - rubber.x0), h = Math.abs(rubber.y1 - rubber.y0);
+    if (w > 0.05 && h > 0.05) { snapshot(); n.area = [r2(Math.min(rubber.x0, rubber.x1)), r2(Math.min(rubber.y0, rubber.y1)), r2(w), r2(h)]; }
+    rubber = null; render(); panel();
+  }
+  if (drag && drag.moved) panel();
+  drag = null;
+}
+function removeBend(i, k) {
+  var e = m.edges[i], s = shapeOf(e), bs = bendsOf(e).slice(); bs.splice(k, 1);
+  snapshot(); setShape(e, bs, s && s.smooth); render(); panel();
+}
+// Double-click a way (in Move mode) to put a bend there, on the leg nearest the click. Found by distance, since pointer capture sends the click to the svg itself.
+svg.addEventListener("dblclick", function (ev) {
+  if (!m || mode !== "move" || fog) return;
+  var p = pt(ev), near = nearestLeg(p);
+  if (!near || near.d > 0.15) return;
+  var e = m.edges[near.i], s = shapeOf(e), bs = bendsOf(e).map(function (q) { return [q[0], q[1]]; });
+  bs.splice(near.k, 0, [r2(p.x), r2(p.y)]);
+  snapshot(); setShape(e, bs, s && s.smooth); render(); panel();
+});
+// Right-click a bend to remove it.
+svg.addEventListener("contextmenu", function (ev) {
+  var b = ev.target.getAttribute && ev.target.getAttribute("data-bend"); if (!b) return;
+  ev.preventDefault(); var ek = b.split(":").map(Number); removeBend(ek[0], ek[1]);
+});
+svg.addEventListener("pointerup", endPointer);
+svg.addEventListener("pointercancel", endPointer);
+svg.addEventListener("wheel", function (ev) {
+  ev.preventDefault(); var p = pt(ev), f = ev.deltaY > 0 ? 1.15 : 1 / 1.15;
+  view.x = p.x - (p.x - view.x) * f; view.y = p.y - (p.y - view.y) * f; view.w *= f; render();
+}, { passive: false });
+window.addEventListener("resize", render);
+
+function setMode(k) { mode = k; fromNode = ""; render(); }
+document.querySelectorAll("header button[data-mode]").forEach(function (bt) { bt.onclick = function () { setMode(bt.getAttribute("data-mode")); }; });
+document.getElementById("fogBtn").onclick = function () { fog = !fog; render(); };
+document.getElementById("gridBtn").onclick = function () { showGrid = !showGrid; render(); };
+document.getElementById("fitBtn").onclick = function () { fit(); render(); };
+document.getElementById("undoBtn").onclick = doUndo;
+document.getElementById("mapSel").onchange = function () { pick(this.value); };
+document.getElementById("saveBtn").onclick = save;
+function doUndo() { if (!undo.length) return; var s = JSON.parse(undo.pop()); m.nodes = s.nodes; m.edges = s.edges; if (sel && !m.nodes[sel]) sel = ""; setDirty(true); render(); panel(); }
+// Notes on places that are still on the map, in map order, blank ones left out (a place deleted and not undone takes its notes with it).
+function notesToSave() {
+  var p = {};
+  Object.keys(m.nodes).forEach(function (id) { if ((notes.places[id] || "").trim()) p[id] = notes.places[id]; });
+  return { map: notes.map, places: p };
+}
+document.getElementById("placeNotes").addEventListener("input", function () {
+  if (!sel || !m.nodes[sel]) return;
+  if (this.value.trim()) notes.places[sel] = this.value; else delete notes.places[sel];
+  setDirty(true);
+});
+document.getElementById("placeNotes").addEventListener("change", function () { panel(); });
+document.getElementById("mapNotes").addEventListener("input", function () { notes.map = this.value; setDirty(true); });
+// The handle between the picture and the panel: drag it to make the panel wider or narrower. The width is remembered in this browser.
+(function () {
+  var grip = document.getElementById("grip"), drag = false;
+  function setW(w) { w = Math.max(240, Math.min(Math.round(w), window.innerWidth - 300)); document.body.style.gridTemplateColumns = "1fr 6px " + w + "px"; return w; }
+  var saved = +localStorage.getItem("plotterPanelW"); if (saved) setW(saved);
+  grip.addEventListener("pointerdown", function (ev) { drag = true; grip.classList.add("on"); grip.setPointerCapture(ev.pointerId); ev.preventDefault(); });
+  grip.addEventListener("pointermove", function (ev) { if (drag) { setW(window.innerWidth - ev.clientX - 3); render(); } });
+  grip.addEventListener("pointerup", function (ev) { if (!drag) return; drag = false; grip.classList.remove("on"); localStorage.setItem("plotterPanelW", setW(window.innerWidth - ev.clientX - 3)); render(); });
+})();
+function save() {
+  var out = document.getElementById("out"); out.textContent = "Saving…"; out.className = "dim";
+  fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: cur, nodes: m.nodes, edges: m.edges, notes: notesToSave() }) })
+    .then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) { out.textContent = "Not saved: " + d.error; out.className = "warn"; return; }
+      maps[cur].map.nodes = clone(m.nodes); maps[cur].map.edges = clone(m.edges); setDirty(false);
+      out.textContent = "Saved " + d.file + ".\n\n" + d.check; out.className = /OK: every/.test(d.check) ? "" : "warn";
+    }).catch(function (e) { out.textContent = "Not saved: " + e.message; out.className = "warn"; });
+}
+document.addEventListener("keydown", function (ev) {
+  if (/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) return;
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z") { ev.preventDefault(); doUndo(); return; }
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "s") { ev.preventDefault(); save(); return; }
+  var k = ev.key.toLowerCase();
+  if (k === "v") setMode("move"); else if (k === "a") setMode("add"); else if (k === "c") setMode("connect"); else if (k === "r") setMode("area"); else if (k === "d") setMode("delete");
+  else if (k === "f") { fog = !fog; render(); } else if (k === "g") { showGrid = !showGrid; render(); } else if (k === "0") { fit(); render(); }
+  else if (k === "escape") { fromNode = ""; rubber = null; render(); }
+  else if ((k === "delete" || k === "backspace") && sel) removeNode(sel);
+  else if (sel && /^arrow/.test(k)) {
+    ev.preventDefault(); snapshot(); var st = ev.shiftKey ? 0.1 : 0.01, n = m.nodes[sel];
+    if (k === "arrowleft") n.x = r2(n.x - st); if (k === "arrowright") n.x = r2(n.x + st); if (k === "arrowup") n.y = r2(n.y - st); if (k === "arrowdown") n.y = r2(n.y + st);
+    render(); panel();
+  }
+});
+window.addEventListener("beforeunload", function (ev) { if (dirty) { ev.preventDefault(); ev.returnValue = ""; } });
+load();
+</script>
+</body>
+</html>

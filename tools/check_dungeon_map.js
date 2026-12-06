@@ -5,7 +5,7 @@
  *   1. the places match: every <labelPrefix><local id> label in the scene is a node on the map (id = idPrefix + local id) and the reverse;
  *   2. the ways match: each exit written in the scene (*set dg_dest "<id>") is an edge on the map and the reverse, and every way works both directions;
  *   3. the layout is a real picture: no two places on one spot, and every way joins neighbouring cells;
- *   4. the direction words in the exit text ("Go north...") agree with where the map puts the place;
+ *   4. the direction words in the exit text ("Go north...") agree with where the map puts the place (a way with bends is called by its first leg from each end);
  *   5. startup.txt creates dg_seen_<id>, dg_mark_<id> and dg_done_<id> for every place (and the "none" ones);
  *   6. every id carries the dungeon's idPrefix, so two dungeons' flags cannot collide, and no id is claimed by two dungeons;
  *   7. the shared engine (dungeon.txt) and the map panel (dungeonmap.js) name no node of any dungeon;
@@ -23,7 +23,7 @@ global.window = {};
 require(path.join(GAME, "dungeonmap.js"));
 const files = fs.existsSync(DUNGEONS) ? fs.readdirSync(DUNGEONS).filter((f) => /\.js$/.test(f)) : [];
 files.forEach((f) => require(path.join(DUNGEONS, f)));
-const MAPS = global.window.DungeonMap.maps;
+const DM = global.window.DungeonMap, MAPS = DM.maps;
 const startup = fs.readFileSync(path.join(GAME, "scenes", "startup.txt"), "utf8");
 
 let bad = 0;
@@ -117,6 +117,14 @@ for (const key of Object.keys(MAPS)) {
     const a = m.nodes[e[0]], b = m.nodes[e[1]];
     if (!a || !b) { fail("edge " + e.join("-") + " names a place that is not on the map"); return; }
     if (a.x === b.x && a.y === b.y) fail("the way " + e.join("-") + " joins two places at the same spot");
+    const sh = DM.edgeShape(e);
+    if (e.length > 2 && typeof e[2] !== "string" && !sh) fail("the way " + e[0] + "-" + e[1] + " has a third element that is neither a flag nor { bends, smooth, band }");
+    if (sh) {
+      Object.keys(sh).forEach((k) => { if (k !== "bends" && k !== "smooth" && k !== "band") fail("the way " + e[0] + "-" + e[1] + " has an unknown setting " + k); });
+      if ("band" in sh && !(typeof sh.band === "number" && sh.band > 0 && isFinite(sh.band))) fail("the way " + e[0] + "-" + e[1] + " has a band that is not a positive number of cells");
+      if ("bends" in sh && (!Array.isArray(sh.bends) || sh.bends.some((p) => !Array.isArray(p) || p.length !== 2 || !p.every((v) => typeof v === "number" && isFinite(v))))) fail("the way " + e[0] + "-" + e[1] + " has bends that are not a list of [x, y] numbers");
+      else DM.wayPoints(m, e).forEach((p, i, all) => { if (i && p[0] === all[i - 1][0] && p[1] === all[i - 1][1]) fail("the way " + e[0] + "-" + e[1] + " has two points on one spot (" + p.join(",") + ")"); });
+    }
   });
 
   // 4 direction words
@@ -124,8 +132,8 @@ for (const key of Object.keys(MAPS)) {
   m.edges.forEach((e) => {   // rule 12: no place has two ways with the same word, or the map could not tell which option a click means
     const a = m.nodes[e[0]], b = m.nodes[e[1]];
     if (!a || !b) return;
-    [[e[0], e[1], a, b], [e[1], e[0], b, a]].forEach(([from, to, na, nb]) => {
-      const w = compass(nb.x - na.x, nb.y - na.y);
+    [[e[0], e[1], a], [e[1], e[0], b]].forEach(([from, to, na]) => {
+      const nb = DM.wayLead(m, e, from), w = compass(nb.x - na.x, nb.y - na.y);
       const key = from + "@" + w;
       if (!compass.seen) compass.seen = {};
       if (compass.seen[key] && compass.seen[key] !== to) fail(from + " has two ways called \"" + w + "\" (" + compass.seen[key] + " and " + to + ")");
@@ -133,13 +141,14 @@ for (const key of Object.keys(MAPS)) {
     });
   });
   Object.keys(sceneEdges).forEach((k) => {
-    const [a, b] = k.split(">"), na = m.nodes[a], nb = m.nodes[b];
-    if (!na || !nb) return;
+    const [a, b] = k.split(">"), na = m.nodes[a], edge = m.edges.find((e) => (e[0] === a && e[1] === b) || (e[0] === b && e[1] === a));
+    if (!na || !m.nodes[b] || !edge) return;
+    const nb = DM.wayLead(m, edge, a);
     sceneEdges[k].forEach((optText) => {
       const w = /\b(north(?:east|west)?|south(?:east|west)?|east|west)\b/i.exec(optText);
       if (!w) return;
       const word = compass(nb.x - na.x, nb.y - na.y);
-      if (w[1].toLowerCase() !== word) fail("\"" + optText + "\" (" + a + " -> " + b + ") says " + w[1] + " but the map puts " + b + " to the " + word + " of " + a);
+      if (w[1].toLowerCase() !== word) fail("\"" + optText + "\" (" + a + " -> " + b + ") says " + w[1] + " but on the map the way to " + b + " leaves " + a + " heading " + word);
     });
   });
 

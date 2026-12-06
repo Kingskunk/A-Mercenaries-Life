@@ -3,7 +3,7 @@
   "weather": "Clear",
   "day": "Marketday",
   "time": "Night",
-  "refresh": false,
+  "refresh": true,
   "requireNoDeadSpace": true,
   "scene": "timbermouth/barleycross/pellam_farm",
   "label": "pf_yard",
@@ -87,7 +87,10 @@
     "world_seed": 0
   },
   "steps": [
-    { "pick": "Circle round by the hedge", "rand": "high" },
+    {
+      "pick": "Circle round by the hedge",
+      "rand": "high"
+    },
     {
       "pick": "Attack with your",
       "whileAvail": true,
@@ -160,7 +163,13 @@
       "pick": "End your turn",
       "optional": true
     },
-    { "pick": "Walk back up the lane." }
+    {
+      "pick": "Skin it",
+      "rand": "high"
+    },
+    {
+      "pick": "Walk back up the lane."
+    }
   ],
   "watch": [
     "pf_fold_stage",
@@ -168,5 +177,11 @@
     "pf_trust",
     "pf_hens",
     "combat_outcome"
-  ]
+  ],
+  "expect": {
+    "text": [
+      "peel it off in one piece",
+      "Gained: 1 Raw Hide"
+    ]
+  }
 }

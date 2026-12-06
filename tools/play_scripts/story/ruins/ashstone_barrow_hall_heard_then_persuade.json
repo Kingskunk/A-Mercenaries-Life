@@ -1,0 +1,72 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_menu",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "note": "Stealth fail: they hear you, nothing is overheard and the Rook lie is not offered. Persuasion DC 15 still gets you in.",
+  "rand": "low",
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 4,
+    "ab_seen": true,
+    "current_district": "ashstone_barrow"
+  },
+  "steps": [
+    {
+      "pick": "Go in through the doorway"
+    },
+    {
+      "pick": "Go west, into the hall"
+    },
+    {
+      "pick": "Step into the firelight",
+      "optional": true
+    },
+    {
+      "absent": "Rook sent me down"
+    },
+    {
+      "pick": "Just here for a look",
+      "rand": "high"
+    },
+    {
+      "pick": "Look around the hall",
+      "optional": true
+    },
+    {
+      "pick": "Go east, back to the door"
+    },
+    {
+      "pick": "Go back out through the doorway"
+    },
+    {
+      "pick": "Go back down the stair"
+    }
+  ],
+  "watch": [
+    "ab_inner",
+    "ab_overheard",
+    "ab_brigands",
+    "ab_inner_loot_taken",
+    "ab_loot_taken",
+    "thaumaturgy_minutes_left",
+    "combat_outcome",
+    "ow_pos",
+    "dg_in_run"
+  ],
+  "expect": {
+    "vars": {
+      "ab_overheard": false,
+      "ab_inner": "here"
+    },
+    "text": [
+      "Grit crunches under your boot",
+      "Keep your hands off our things"
+    ]
+  }
+}
