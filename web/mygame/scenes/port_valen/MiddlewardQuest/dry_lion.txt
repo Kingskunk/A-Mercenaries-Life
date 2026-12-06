@@ -57,7 +57,6 @@ Tomas rolls his damp plan tight against his ribs. "The rules are simple. If we c
   # "I will find the fault before you close the line."
     *set dry_lion_quest_stage "active"
     Tomas nods once, his voice level and clipped. "Find me broken pipes, wet soil, or loose joints. The city won't send a work crew on a guess."
-    *page_break Start with the fountain...
     *goto dry_lion_investigation_hub
   # "What happens if you simply shut it?"
     Tomas gestures with his rolled plan toward the wash-house roofs. "The public line stays open up toward Civic Heights. The baths, the communal ovens, and every secondary branch down here run dry until a repair team can dig up the street. That is the rule."
@@ -77,8 +76,12 @@ Tomas rolls his damp plan tight against his ribs. "The rules are simple. If we c
 
 *label dry_lion_return
 *if (dry_lion_quest_stage = "active")
+  [b]◈ CONDUIT SQUARE[/b]
+  *line_break
   *goto dry_lion_investigation_hub
 *if (dry_lion_quest_stage = "unstarted")
+  [b]◈ CONDUIT SQUARE[/b]
+  *line_break
   *goto dry_lion_offer
 *goto_scene port_valen/port_valen_middle_ward mw_conduit_square
 
@@ -86,75 +89,80 @@ Tomas rolls his damp plan tight against his ribs. "The rules are simple. If we c
 *comment Weather-agnostic trench investigation (no sky layer, several 20-min advance_time calls below): clamp any Storm/Blizzard/Sleet rolled for today before each visit, so the open-square scene is never undercut by a storm the prose never mentions.
 *gosub_scene calendar ensure_navigable_weather
 *set scenery_subplace "middle_ward_conduit_square"
-[b]◈ CONDUIT SQUARE[/b]
-*line_break
 Two massive limestone inspection slabs have been levered out of the paving beside the fountain base, propped on timber chocks behind a line of frayed hemp rope. Below the flags lies a shallow service trench: packed clay washed loose around ancient brickwork, tarnished bronze sleeves, and green-crusted iron valves dripping in the lantern light.
 
 Tomas patrols the rope line, waving back onlookers. The woman with the buckets sits on an upturned cask, watching the dry lion mouths with arms crossed, while the bakehouse boy watches the chimney flue across the square as if expecting sparks.
 
+*label dry_lion_investigation_menu
 *choice
   *if (not(dry_lion_fittings_done))
     # Inspect the exposed pipe and cracked joint. [~20 min]@{show_stat_hints  [Invest / Sleight DC 12; Repair Kit +1]|}
-      *set dry_lion_fittings_done true
-      *if (dry_lion_first_approach = "")
-        *set dry_lion_first_approach "fittings"
-      *set check_task_type "repair"
-      *gosub_scene dice_engine roll_skill_check 12 "investigation" "" "sleight_of_hand" "" "" ""
-      *set dry_lion_branch_found true
-      *if (check_success)
-        *set dry_lion_joint_found_early true
-        *set dry_lion_old_mark_found true
-        You drop into the trench, your ${feet_prose} sinking into cold mud. Scraping away thick lime and wet gravel along the central pipe, your fingers find an unauthorized patch: a sleeve of hammered scrap lead beaten over an unmapped pipe. Beneath the rough welding, a filed-down city stamp shows someone tapped into the public line long after the street was built. A hairline crack runs along the soft lead seam, weeping a steady spray where the water pressure is tearing it open.
-      *else
-        You drop into the trench and clear the mud from the central pipe. While your fingers trace a rough seam beneath the collar, your knuckles catch an uneven iron brace. The unmapped joint shifts with a muffled pop, spitting a sharp, freezing spray of brown grit across your chest. The leak is exposed, but the weakened joint has opened wider under the strain.
-      *set hours_to_pass 0
-      *set minutes_to_pass 20
-      *set time_advance_call_id "dry_lion_fittings_1"
-      *gosub_scene calendar advance_time
-      *page_break Step back from the opening...
-      *goto dry_lion_investigation_hub
+      *goto dry_lion_fittings
   *if (not(dry_lion_water_trace_done))
     # Follow the brown seepage away from the square. [~20 min]@{show_stat_hints  [Perception DC 12]|}
-      *set dry_lion_water_trace_done true
-      *if (dry_lion_first_approach = "")
-        *set dry_lion_first_approach "water"
-      *gosub_scene dice_engine roll_skill_check 12 "perception" "" "" "" "" ""
-      *set dry_lion_branch_found true
-      *if (check_success)
-        *set dry_lion_residents_trust true
-        You track the moisture away from the square. While the main gutters run dry, a brown seepage creeps along the foundation mortar of an arched alleyway leading off Locksmiths' Close. Slipping down the passage, you emerge into a narrow, unpaved tenement yard. The packed clay has softened around loose cedar planks. A row of weathered wash-pails stands beneath a weeping iron standpipe wedged into the brickwork. The tenants hanging damp bedding don't bolt their doors; seeing you kneel to inspect the sodden ground, an old man points with his pipe toward a sagging flagstone where water bubbles up in cold rings.
-      *else
-        You follow the damp trail down the stone alley off Locksmiths' Close, but wet clay and smoke from the close-set chimneys make tracking the seep difficult. Tomas hurries up behind you, boots clattering loudly on the stones and his brass badge flashing. At the sight of a city officer, wooden shutters bang shut across the tenement yard, and three women dragging laundry tubs duck inside, bolting their latches before a single question can be asked.
-      *set hours_to_pass 0
-      *set minutes_to_pass 20
-      *set time_advance_call_id "dry_lion_trace_1"
-      *gosub_scene calendar advance_time
-      *page_break Return to the fountain...
-      *goto dry_lion_investigation_hub
+      *goto dry_lion_water_trace
   *if (not(dry_lion_coordination_done))
     # Test the known branches with Marda and Merrin. [~20 min]@{show_stat_hints  [Persuasion DC 12]|}
-      *set dry_lion_coordination_done true
-      *if (dry_lion_first_approach = "")
-        *set dry_lion_first_approach "coordination"
-      *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
-      *set dry_lion_branch_found true
-      *if (check_success)
-        *set dry_lion_marda_support true
-        *set dry_lion_merrin_support true
-        You lay out a clear plan at the bakehouse counter and the bath desk. Marda uses her iron ash-rake to ease her oven dampers, throttling her hot water boilers, while Merrin takes a heavy wrench to the bathhouse shut-off valve, tightening the brass fitting with a screech of groaning metal. In the square trench, the fountain does not gain an ounce of pressure. Their business lines are sound; the pressure loss is somewhere else, and both women step out onto the flags to tell Tomas so to his face.
-      *else
-        Explaining the valve test takes too long, and tempers flare over the heat. Merrin refuses to touch her valves without a written promise that the city will pay for any cracked pipes, and when Marda tries to ease her oven line, an apprentice turns a wheel the wrong way, venting a blast of scalding steam. Tomas shakes his head in disgust, marking the bathhouse line for an official audit.
-      *set hours_to_pass 0
-      *set minutes_to_pass 20
-      *set time_advance_call_id "dry_lion_valves_1"
-      *gosub_scene calendar advance_time
-      *page_break Return to the fountain...
-      *goto dry_lion_investigation_hub
+      *goto dry_lion_coordination
   *if (dry_lion_branch_found)
     # Tell Tomas what the signs point to.
       *goto dry_lion_discovery
   # Leave the fountain and return later.
     *goto_scene port_valen/port_valen_middle_ward mw_conduit_square
+
+*label dry_lion_fittings
+*set dry_lion_fittings_done true
+*if (dry_lion_first_approach = "")
+  *set dry_lion_first_approach "fittings"
+*set check_task_type "repair"
+*gosub_scene dice_engine roll_skill_check 12 "investigation" "" "sleight_of_hand" "" "" ""
+*set dry_lion_branch_found true
+*if (check_success)
+  *set dry_lion_joint_found_early true
+  *set dry_lion_old_mark_found true
+  You drop into the trench, your ${feet_prose} sinking into cold mud. Scraping away thick lime and wet gravel along the central pipe, your fingers find an unauthorized patch: a sleeve of hammered scrap lead beaten over an unmapped pipe. Beneath the rough welding, a filed-down city stamp shows someone tapped into the public line long after the street was built. A hairline crack runs along the soft lead seam, weeping a steady spray where the water pressure is tearing it open.
+*else
+  You drop into the trench and clear the mud from the central pipe. While your fingers trace a rough seam beneath the collar, your knuckles catch an uneven iron brace. The unmapped joint shifts with a muffled pop, spitting a sharp, freezing spray of brown grit across your chest. The leak is exposed, but the weakened joint has opened wider under the strain.
+*set hours_to_pass 0
+*set minutes_to_pass 20
+*set time_advance_call_id "dry_lion_fittings_1"
+*gosub_scene calendar advance_time
+*goto dry_lion_investigation_menu
+
+*label dry_lion_water_trace
+*set dry_lion_water_trace_done true
+*if (dry_lion_first_approach = "")
+  *set dry_lion_first_approach "water"
+*gosub_scene dice_engine roll_skill_check 12 "perception" "" "" "" "" ""
+*set dry_lion_branch_found true
+*if (check_success)
+  *set dry_lion_residents_trust true
+  You track the moisture away from the square. While the main gutters run dry, a brown seepage creeps along the foundation mortar of an arched alleyway leading off Locksmiths' Close. Slipping down the passage, you emerge into a narrow, unpaved tenement yard. The packed clay has softened around loose cedar planks. A row of weathered wash-pails stands beneath a weeping iron standpipe wedged into the brickwork. The tenants hanging damp bedding don't bolt their doors; seeing you kneel to inspect the sodden ground, an old man points with his pipe toward a sagging flagstone where water bubbles up in cold rings.
+*else
+  You follow the damp trail down the stone alley off Locksmiths' Close, but wet clay and smoke from the close-set chimneys make tracking the seep difficult. Tomas hurries up behind you, boots clattering loudly on the stones and his brass badge flashing. At the sight of a city officer, wooden shutters bang shut across the tenement yard, and three women dragging laundry tubs duck inside, bolting their latches before a single question can be asked.
+*set hours_to_pass 0
+*set minutes_to_pass 20
+*set time_advance_call_id "dry_lion_trace_1"
+*gosub_scene calendar advance_time
+*goto dry_lion_investigation_menu
+
+*label dry_lion_coordination
+*set dry_lion_coordination_done true
+*if (dry_lion_first_approach = "")
+  *set dry_lion_first_approach "coordination"
+*gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
+*set dry_lion_branch_found true
+*if (check_success)
+  *set dry_lion_marda_support true
+  *set dry_lion_merrin_support true
+  You lay out a clear plan at the bakehouse counter and the bath desk. Marda uses her iron ash-rake to ease her oven dampers, throttling her hot water boilers, while Merrin takes a heavy wrench to the bathhouse shut-off valve, tightening the brass fitting with a screech of groaning metal. In the square trench, the fountain does not gain an ounce of pressure. Their business lines are sound; the pressure loss is somewhere else, and both women step out onto the flags to tell Tomas so to his face.
+*else
+  Explaining the valve test takes too long, and tempers flare over the heat. Merrin refuses to touch her valves without a written promise that the city will pay for any cracked pipes, and when Marda tries to ease her oven line, an apprentice turns a wheel the wrong way, venting a blast of scalding steam. Tomas shakes his head in disgust, marking the bathhouse line for an official audit.
+*set hours_to_pass 0
+*set minutes_to_pass 20
+*set time_advance_call_id "dry_lion_valves_1"
+*gosub_scene calendar advance_time
+*goto dry_lion_investigation_menu
 
 *label dry_lion_discovery
 Tomas drops to one knee at the timber barrier, holding a horn lantern over the exposed trench as you lay out the signs: the pressure drop, the discolored seepage running east, and the lead sleeve hammered over the pipe.
@@ -183,8 +191,6 @@ Tomas lunges back, his blue coat drenched in brown mud. "The trench is caving!" 
 
 *label dry_lion_decision
 *set scenery_subplace "middle_ward_conduit_square"
-[b]◈ CONDUIT SQUARE[/b]
-*line_break
 The square is in chaos. A torrent of freezing water churns through the trench, spilling over the limestone lip and washing sand from between the cobbles. Mother Marda stands braced at the rope line, shouting for timber wedges; Merrin has hurried up from the wash-house with an iron crowbar in her red-raw hands. 
 
 The split lead sleeve is vibrating violently beneath two feet of rushing muddy water, tearing wider by the second.
@@ -222,8 +228,6 @@ The split lead sleeve is vibrating violently beneath two feet of rushing muddy w
 
 *label dry_lion_quiet_repair
 *set scenery_subplace "middle_ward_conduit_square"
-[b]◈ CONDUIT SQUARE[/b]
-*line_break
 The churning trench is rapidly undermining the fountain's foundation flags. Freezing water swirls around your knees as you drop into the pit. Marda’s apprentice slides two seasoned oak wedges into the muck beside you, while Merrin leans over the rim to block the crowd.
 
 *choice
@@ -259,8 +263,6 @@ The churning trench is rapidly undermining the fountain's foundation flags. Free
 
 *label dry_lion_city_sealed
 *set scenery_subplace "middle_ward_conduit_square"
-[b]◈ CONDUIT SQUARE[/b]
-*line_break
 Tomas drops into the churning pit with a heavy iron cap and a threaded collar. Grunting against the icy rush, he forces the cap over the tenement feed and cranks his iron key down with all his weight. The bootleg pipe goes dead. With the leak closed, the surging water redirects into the fountain: the four bronze lions heave a great breath of air, spit a last mouthful of brown silt, and begin gushing clear water into the basins.
 
 The square erupts in shouts of approval as buckets are thrust under the spouts.
@@ -282,8 +284,6 @@ At the edge of the rope, Nadi Venn pulls her child close against her skirt, star
 
 *label dry_lion_hidden_repaired
 *set scenery_subplace "middle_ward_conduit_square"
-[b]◈ CONDUIT SQUARE[/b]
-*line_break
 The four bronze lions roar back to life together, their foaming mountain streams splashing hard against the stone basins. A second later, a ragged cheer rises from down the stone alleyway off Locksmiths' Close as water surges into the tenement yard. Mother Marda lets out a booming laugh, wiping grey mud from her forearms, while Merrin gives you a single, sharp nod of respect before heading back to fire her boilers.
 
 Nadi Venn steps out of the alley shadows as you climb from the muddy trench. She takes your wrist, pressing two thin, worn silver marks into your calloused palm—coins saved in chimney tins and sock linings, warmed by working hands.
@@ -305,8 +305,6 @@ Nadi Venn steps out of the alley shadows as you climb from the muddy trench. She
 
 *label dry_lion_registered
 *set scenery_subplace "middle_ward_conduit_square"
-[b]◈ CONDUIT SQUARE[/b]
-*line_break
 Tomas calls Marda's apprentice down with the wedges while Merrin keeps the crowd clear. Between you, the apprentice, and Tomas, the split sleeve is braced straight and packed tight enough to take the water at a careful flow. It is an emergency repair, not a lasting one; the inspection will decide what must be dug up and replaced.
 
 Only then does Tomas sit on an overturned mortar tub and write across his board with a grease pencil. He notes the old city stamp, records the emergency repair, and stamps a small square lead tag with his city seal. Dropping into the trench, he wires the lead token securely around the braced junction with brass wire.
@@ -330,8 +328,6 @@ Mother Marda claps you on the shoulder with a hand white with flour, leaving a p
 
 *label dry_lion_failed
 *set scenery_subplace "middle_ward_conduit_square"
-[b]◈ CONDUIT SQUARE[/b]
-*line_break
 Tomas curses under his breath, dropping to his knees and slamming the main shut-off valve with both hands on his iron key. The roaring flow dies with a hollow, shuddering clunk deep within the street. The torrent stops, but the damage is done: forty feet of trench is a churned crater of brown clay and collapsed gravel, and the dry fountain stands silent over a sunken street.
 
 Nadi gathers her child against her chest and turns away into the shadows of the alley in silence, her face tight with grief. Mother Marda looks at the dry spouts, then across the square toward her ovens. "Pull the hearth coals," she tells her apprentice in a quiet, tired voice. "We bake no more bread until the city digs."

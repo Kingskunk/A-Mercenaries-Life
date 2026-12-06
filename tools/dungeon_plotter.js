@@ -28,6 +28,10 @@
  * DRAFT PREVIEW (2026-12-06, the designer's request): /draft serves tools/draft_preview.html, which plays the ```play blocks in a .md draft as pages and
  * choices in the game's colours, before any of it is written as a scene. /api/drafts lists the .md files under Resources & Quest that hold a ```play block;
  * /api/draft?file=<path> returns one file's text. Read-only: the page never writes. The format is described at the top of draft_preview.html.
+ *
+ * TEST FROM A PATH (2026-12-06, the designer's request): POST /api/path-script { board, cards: [card ids in order], name? } finds the buttons between each
+ * card's scene label and the next (sceneGraph / findWay below), writes a play-script skeleton into tools/play_scripts (never over an existing name), runs it
+ * once through play_all and returns which cards it reached.
  */
 "use strict";
 const http = require("http");
@@ -197,6 +201,120 @@ function runScripts(d) {
     });
   });
 }
+// ---------- a play script from a path of cards (2026-12-06) ----------
+// The scene files are read as a graph: a node is "file:label" (file without .txt, label lower case); an edge is a *goto or *goto_scene, carrying the
+// option texts that enclose it (the picks that take it), and a label whose last top-level line is plain prose falls through to the next label.
+const sceneGraphs = {};
+function sceneGraph(file) {
+  const abs = path.join(SCENES_DIR, file + ".txt");
+  if (!fs.existsSync(abs)) return null;
+  const mtime = fs.statSync(abs).mtimeMs;
+  if (sceneGraphs[file] && sceneGraphs[file].mtime === mtime) return sceneGraphs[file];
+  const g = { mtime, labels: {}, order: [] };
+  let cur = null, stack = [];
+  const add = (to) => cur && cur.edges.push({ to, picks: stack.map(s => s.text) });
+  fs.readFileSync(abs, "utf8").split(/\r?\n/).forEach(raw => {
+    const t = raw.trim(); if (!t || /^\*comment\b/.test(t)) return;
+    const ind = raw.match(/^[ \t]*/)[0].replace(/\t/g, "  ").length;
+    let m = t.match(/^\*label\s+(\S+)/);
+    if (m) { cur = { name: m[1].toLowerCase(), edges: [], fight: false, lastTop: "" }; g.labels[cur.name] = cur; g.order.push(cur.name); stack = []; return; }
+    if (!cur) return;
+    while (stack.length && stack[stack.length - 1].ind >= ind) stack.pop();
+    if (ind === 0) cur.lastTop = t;
+    m = t.match(/^(?:\*(?:if|elseif|selectable_if|hide_reuse|disable_reuse|allow_reuse)\b[^#]*?)?#(.*)$/);
+    if (m && (t[0] === "#" || /^\*(selectable_if|hide_reuse|disable_reuse|allow_reuse|if)\b/.test(t))) { stack.push({ ind, text: m[1] }); return; }
+    if (/^\*gosub_scene\s+combat\b/.test(t)) cur.fight = true;
+    if ((m = t.match(/^\*goto\s+([\w]+)\s*$/))) add(file + ":" + m[1].toLowerCase());
+    else if ((m = t.match(/^\*goto_scene\s+([\w/]+)(?:\s+([\w]+))?\s*$/))) add(m[1] + ":" + (m[2] ? m[2].toLowerCase() : ""));
+  });
+  g.order.forEach((n, i) => {
+    const L = g.labels[n], next = g.order[i + 1];
+    if (next && L.lastTop && !/^\*(goto|goto_scene|finish|ending|return|choice|fake_choice|restart|redirect_scene)\b/.test(L.lastTop)) L.edges.push({ to: file + ":" + next, picks: [] });
+  });
+  sceneGraphs[file] = g;
+  return g;
+}
+function graphNode(id) { const i = id.lastIndexOf(":"), g = sceneGraph(id.slice(0, i)); return g ? g.labels[id.slice(i + 1)] || null : null; }
+// The text of an option to match on: its longest stretch with no ${...}, @{...} or [...] in it.
+function pickText(opt) {
+  const parts = String(opt).replace(/@\{[^}]*\}|\$\{[^}]*\}|\[[^\]]*\]/g, "\u0000").split("\u0000").map(s => s.trim()).filter(Boolean);
+  return (parts.sort((a, b) => b.length - a.length)[0] || String(opt).trim()).replace(/^[\s:;,.\-–]+/, "");
+}
+// Fewest picks from one node to another, through *goto chains (at most 40 labels deep).
+function findWay(from, to) {
+  const prev = {}, seen = { [from]: true }, q = [from];
+  while (q.length) {
+    const n = q.shift(); if (n === to) break;
+    const node = graphNode(n); if (!node) continue;
+    node.edges.forEach(e => { if (!seen[e.to]) { seen[e.to] = true; prev[e.to] = { from: n, picks: e.picks }; q.push(e.to); } });
+  }
+  if (!seen[to]) return null;
+  const hops = []; for (let n = to; n !== from; n = prev[n].from) hops.unshift({ at: prev[n].from, picks: prev[n].picks });
+  return hops;
+}
+function pathScript(d) {
+  const b = readBoard(String(d.board || "")), ids = (d.cards || []).map(String);
+  if (ids.length < 2) throw new Error("pick at least two cards, in the order the player meets them");
+  const cards = ids.map(id => (b.cards || []).find(c => c.id === id));
+  const nodes = cards.map((c, i) => {
+    if (!c) throw new Error("card " + ids[i] + " is not on this board");
+    const l = (c.links || []).find(x => x.type === "scene" && x.label);
+    if (!l) throw new Error("\"" + (c.title || "card") + "\" has no scene label link; add one in its Links first");
+    return sceneKey(l.file) + ":" + l.label.toLowerCase();
+  });
+  // A fight on the way: close in, then six rounds of attacks with forced high rolls, every step optional so it ends wherever the fight does.
+  const ATTACK = { pick: "Attack with your", whileAvail: true, optional: true, rand: "high" }, FIGHT_STEPS = [ATTACK, { pick: "Push forward", optional: true, rand: "high" }];
+  for (let r = 0; r < 6; r++) FIGHT_STEPS.push(ATTACK, { pick: "End your turn", optional: true, rand: "high" });
+  const steps = [], gaps = [];
+  for (let i = 0; i + 1 < nodes.length; i++) {
+    const hops = findWay(nodes[i], nodes[i + 1]);
+    if (!hops) { gaps.push("no way found from \"" + cards[i].title + "\" to \"" + cards[i + 1].title + "\" (through a *gosub, a *goto {variable} or a fight's result?): add those picks by hand"); break; }
+    hops.forEach(h => {
+      const n = graphNode(h.at); if (n && n.fight) FIGHT_STEPS.forEach(x => steps.push(Object.assign({}, x)));
+      h.picks.forEach(p => steps.push({ pick: pickText(p) }));
+    });
+  }
+  const lastNode = graphNode(nodes[nodes.length - 1]); if (!gaps.length && lastNode && lastNode.fight) FIGHT_STEPS.forEach(x => steps.push(Object.assign({}, x)));
+  const first = nodes[0], scene = first.slice(0, first.lastIndexOf(":")), label = first.slice(first.lastIndexOf(":") + 1);
+  // Where it goes: beside the scripts that already start in this scene, else story/<first folder of the scene>.
+  const SCRIPTS = path.join(__dirname, "play_scripts"), names = {}, dirs = {}, likes = {};
+  (function walk(dir) {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.name.endsWith(".json")) {
+        names[e.name.slice(0, -5)] = true;
+        try { const js = JSON.parse(fs.readFileSync(p, "utf8")); if (js.scene === scene) { dirs[dir] = (dirs[dir] || 0) + 1; ["preset", "weather", "time", "day"].forEach(k => { if (js[k]) { const m2 = likes[k] = likes[k] || {}; m2[js[k]] = (m2[js[k]] || 0) + 1; } }); } } catch (er) { /* not ours to judge */ }
+      }
+    }
+  })(SCRIPTS);
+  const dir = Object.keys(dirs).sort((a, z) => dirs[z] - dirs[a])[0] || path.join(SCRIPTS, "story", scene.split("/")[0]);
+  const base = String(d.name || "").trim().replace(/\.json$/, "") || (String(d.board) + "_path_" + nodes[nodes.length - 1].slice(nodes[nodes.length - 1].lastIndexOf(":") + 1));
+  if (!/^[\w-]+$/.test(base)) throw new Error("a script name takes letters, digits, _ and - only");
+  if (names[base]) throw new Error("a play script called " + base + " already exists (names are unique across every folder); pick another name");
+  const usual = (k, dflt) => { const m2 = likes[k] || {}; return Object.keys(m2).sort((a, z) => m2[z] - m2[a])[0] || dflt; };
+  const watch = [];
+  cards.forEach(c => (c.links || []).forEach(l => { if (l.type === "flag" && watch.indexOf(l.name) < 0) watch.push(l.name); }));
+  const script = {
+    note: "Made from the story board " + d.board + ": " + cards.map(c => c.title).join(" → ") + ". To finish it: the stats the start needs, the forced rolls on the steps that roll, and an expect block. " + (gaps.length ? "Gap: " + gaps.join("; ") + "." : ""),
+    scene, label, preset: usual("preset", "Vanguard Line Fighter"), weather: usual("weather", "Clear"), time: usual("time", "Afternoon"), day: usual("day", undefined), rand: "high", refresh: true, followScenes: true,
+    stats: { name: "Corin" }, steps, watch
+  };
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, base + ".json");
+  fs.writeFileSync(file, JSON.stringify(script, null, 2) + "\n");
+  return { name: base, file: path.relative(ROOT, file).split(path.sep).join("/"), steps: steps.length, gaps, nodes };
+}
+// Write the script, run it once through play_all (which records its coverage), and say which cards on the path it reached.
+function pathScriptRun(d) {
+  const made = pathScript(d);
+  return runScripts({ names: [made.name] }).then(r => {
+    const cov = (readCoverage() || {})[made.name], ids = (d.cards || []).map(String);
+    const reached = ids.filter((id, i) => { const n = made.nodes[i], f = n.slice(0, n.lastIndexOf(":")); return cov && ((cov.labels || {})[f] || []).indexOf(n.slice(n.lastIndexOf(":") + 1)) >= 0; });
+    return Object.assign({ ok: true }, made, { run: r, reached });
+  });
+}
+
 function flagNames() { return (fs.readFileSync(path.join(SCENES_DIR, "startup.txt"), "utf8").match(/^\*create\s+\S+/gm) || []).map(l => l.split(/\s+/)[1]); }
 // Open a scene file at a label in the designer's editor (Antigravity IDE, else VS Code, else the system's default program).
 function openInEditor(file, label) {
@@ -353,6 +471,7 @@ const server = http.createServer((req, res) => {
     if (!f || !f.endsWith(".md") || !fs.existsSync(f)) return sendJson(res, 404, { error: "no draft " + url.searchParams.get("file") });
     return sendJson(res, 200, { file: url.searchParams.get("file"), text: fs.readFileSync(f, "utf8") });
   }
+  if (req.method === "POST" && p === "/api/path-script") { readBody(req).then(pathScriptRun).then(r => sendJson(res, 200, r)).catch(e => sendJson(res, 400, { error: e.message })); return; }
   if (req.method === "POST" && p === "/api/draft-from-board") { readBody(req).then(d => sendJson(res, 200, draftFromBoard(String(d.name || "")))).catch(e => sendJson(res, 400, { error: e.message })); return; }
   if (req.method === "GET" && p === "/api/ping") return sendJson(res, 200, { app: "dungeon_plotter" });
   if (req.method === "GET" && p === "/api/boards") return sendJson(res, 200, listBoards());

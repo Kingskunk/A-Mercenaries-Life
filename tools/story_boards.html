@@ -14,6 +14,9 @@
   DRAFTS (2026-12-06): a card can link to a section of a .md draft ({ type: "draft", file, section }, file relative to Resources & Quest). Its chip, and the
   header's Play draft button, open tools/draft_preview.html (/draft) over the board. The board panel's "Start a draft from this board" asks the server to
   write Resources & Quest/drafts/<board>.md (a section per threaded card, a choice per thread) and links each card to its section.
+  TEST FROM A PATH (2026-12-06): "Make a test from a path" (board panel) turns on path mode: clicking cards lists them in order (numbered on the board) and
+  "Write and run" posts them to /api/path-script, which finds the buttons between each card's scene label and the next, writes a play-script skeleton
+  beside the scene's other scripts, runs it once and says which cards it reached. The skeleton still needs its stats, forced rolls and expect block.
 -->
 <style>
   :root { --bg: #17140f; --panel: #221d16; --line: #4a3f30; --text: #e9e1d2; --dim: #9c8f7a; --brass: #d8a93b; --red: #e0533d; }
@@ -99,6 +102,8 @@
   .tb.drift { color: #f0a090; border-color: var(--red); white-space: normal; }
   ul.list li.go { cursor: pointer; }
   details summary { cursor: pointer; color: var(--dim); }
+  .card .pathno { position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; border-radius: 50%; background: var(--brass); color: #1a140b; font-weight: 700; display: grid; place-items: center; box-shadow: 0 1px 4px #000; }
+  #stage.pathing .card { cursor: pointer; }
   #playOver { position: fixed; left: 0; right: 0; bottom: 0; top: 0; z-index: 50; display: none; flex-direction: column; background: rgba(0,0,0,0.6); padding: 18px 22px; }
   #playOver.on { display: flex; }
   #playOver .bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--panel); border: 1px solid var(--line); border-bottom: none; border-radius: 6px 6px 0 0; }
@@ -149,6 +154,7 @@ var STATUS = {
 var COLORS = ["", "#d8a93b", "#e0533d", "#7bbf5e", "#6fb3d2", "#b48ce0", "#e08fb8", "#c8c0b0"];
 var boards = [], cur = "", B = null, version = "", sel = [], selThread = "", selFrame = "", undo = [], dirty = false, saveTimer = 0, flags = null, scenes = null, maps = null;
 var view = { x: 40, y: 40, z: 1 }, filter = {}, searchWords = [], cov = null, covRunning = false;
+var pathMode = null, pathResult = null, pathBusy = false, pathName = "";   // test from a path: the card ids picked in order (null when off), the last run's answer
 var stage = document.getElementById("stage"), world = document.getElementById("world"), cardsEl = document.getElementById("cards"), framesEl = document.getElementById("frames"), tg = document.getElementById("tg");
 var cardEls = {};
 
@@ -171,7 +177,7 @@ function loadList(then) {
 function openBoard(name, cardId) {
   if (!name) { B = null; render(); panel(); return; }
   if (name === cur && B) { if (cardId) focusCard(cardId); return; }
-  flush();
+  flush(); pathMode = null; pathResult = null; stage.classList.remove("pathing");
   api("/api/board?name=" + encodeURIComponent(name)).then(function (d) {
     if (d.error) { toast(d.error, true); return; }
     cur = name; version = d.version || ""; B = { title: d.title || name, cards: d.cards || [], threads: d.threads || [], frames: d.frames || [] };
@@ -344,6 +350,7 @@ function render() {
       (c.text ? '<div class="cx' + (c.full ? "" : " clip") + '">' + md(c.text) + "</div>" : "") +
       (c.links.length ? '<div class="links">' + c.links.map(function (l, li) { return chipHtml(l, ci, li); }).join("") + "</div>" : "") +
       testBadges(c) +
+      (pathMode && pathMode.indexOf(c.id) >= 0 ? '<span class="pathno">' + (pathMode.indexOf(c.id) + 1) + "</span>" : "") +
       '<div class="handle" title="Drag onto another card to thread them"></div></div>';
   }).join("");
   cardsEl.querySelectorAll(".card").forEach(function (el) { cardEls[el.getAttribute("data-card")] = el; });
@@ -394,6 +401,7 @@ function linkRow(l, li) {
 function panel() {
   var P = document.getElementById("panel");
   if (!B) { P.innerHTML = '<h3>No board</h3><p class="dim">Press <b>New board</b> to start one.</p>'; return; }
+  if (pathMode) return pathPanel(P);
   if (selThread) {
     var t = B.threads.find(function (x) { return x.id === selThread; }); if (!t) { selThread = ""; return panel(); }
     var A = card(t.from), Z = card(t.to);
@@ -436,8 +444,10 @@ function panel() {
       '<h3>How it works</h3><div class="help"><p><b>Double-click</b> empty space: a new card. <b>N</b> adds one mid-view.</p><p><b>Drag the gold dot</b> on a card\'s right edge onto another card: a thread. Click a thread to label it.</p>' +
       '<p><b>Shift-click</b> or <b>Shift-drag</b> to select several, then <b>F</b> or Frame to box them.</p><p><b>Delete</b> removes the selection, <b>Ctrl+Z</b> undoes, <b>0</b> fits the board.</p>' +
       '<p>A card can link to a <b>scene label</b> (opens your editor), a <b>dungeon map place</b> (opens the plotter, which lists the cards that point at that place) and <b>game flags</b> (red if not in startup.txt).</p>' +
-      '<p>Card text takes <b>**bold**</b>, <i>*italic*</i> and "- " lists.</p></div>' + draftHtml() + boardTestsHtml();
+      '<p>Card text takes <b>**bold**</b>, <i>*italic*</i> and "- " lists.</p></div>' + draftHtml() + boardTestsHtml() +
+      '<p><button id="startPath" title="Click cards in the order the player meets them; it writes a play-script skeleton with the buttons between them and runs it">Make a test from a path</button></p>';
     wireBoardTests(P); wireDraft();
+    document.getElementById("startPath").onclick = function () { pathMode = []; pathResult = null; sel = []; stage.classList.add("pathing"); render(); panel(); };
     document.getElementById("bTitle").onfocus = snapshot;
     document.getElementById("bTitle").oninput = function () { B.title = this.value; changed(); };
     return;
@@ -578,6 +588,38 @@ function wireDraft() {
   };
 }
 
+// ---------- test from a path ----------
+function endPath() { pathMode = null; pathResult = null; stage.classList.remove("pathing"); render(); panel(); }
+function pathPanel(P) {
+  var label = function (c) { var l = c && c.links.find(function (x) { return x.type === "scene" && x.label; }); return l ? l.label : null; };
+  var h = '<h3>Test from a path</h3><p class="help">Click cards in the order the player meets them; click the last one again to take it off. Every card needs a scene label link. <b>Esc</b> leaves.</p>';
+  h += pathMode.length ? '<ul class="list">' + pathMode.map(function (id, i) {
+    var c = card(id), lb = label(c), r = pathResult && pathResult.reached;
+    var mark = r ? (r.indexOf(id) >= 0 ? '<span style="color:#9fd884">✓</span> ' : '<span class="warn">✗</span> ') : "";
+    return '<li><span>' + mark + (i + 1) + ". " + esc(c ? c.title : "?") + (lb ? ' <span class="dim">' + esc(lb) + "</span>" : ' <span class="warn">no scene label</span>') + "</span></li>";
+  }).join("") + "</ul>" : '<p class="dim">No cards yet.</p>';
+  h += '<div class="row" style="margin-top:8px"><label>Name</label><input id="pathName" value="' + esc(pathName) + '" placeholder="' + esc(cur) + '_path_… (optional)"></div>' +
+    '<p><button id="pathGo"' + (pathMode.length < 2 || pathBusy ? " disabled" : "") + '>' + (pathBusy ? "Writing and running…" : "Write and run the script") + '</button> <button id="pathClear">Clear</button> <button id="pathEnd">Done</button></p>';
+  var R = pathResult;
+  if (R && R.error) h += '<p class="warn">' + esc(R.error) + "</p>";
+  else if (R) {
+    h += '<p>Wrote <b>' + esc(R.file) + "</b> (" + R.steps + " steps). It reached " + R.reached.length + " of " + pathMode.length + " cards" + (R.reached.length < pathMode.length ? ": the ✗ cards are where it stopped short." : ".") + "</p>";
+    R.gaps.forEach(function (g) { h += '<p class="warn">⚠ ' + esc(g) + "</p>"; });
+    h += '<p class="' + (R.run.ok ? "dim" : "warn") + '">' + esc(R.run.summary) + "</p>" + (R.run.failures.length ? '<pre class="help" style="white-space:pre-wrap">' + esc(R.run.failures.join("\n")) + "</pre>" : "");
+    h += '<p class="help">Still to fill in: the stats the start needs (flags from earlier beats), forced rolls on the steps that roll, and an <b>expect</b> block. A character that dies or a roll that fails stops it short.</p>';
+  }
+  P.innerHTML = h;
+  document.getElementById("pathName").oninput = function () { pathName = this.value.trim(); };
+  document.getElementById("pathClear").onclick = function () { pathMode = []; pathResult = null; render(); panel(); };
+  document.getElementById("pathEnd").onclick = endPath;
+  document.getElementById("pathGo").onclick = function () {
+    pathBusy = true; panel();
+    api("/api/path-script", { board: cur, cards: pathMode, name: pathName }).then(function (d) {
+      pathBusy = false; pathResult = d; if (!d.error) loadCoverage(); panel();
+    }).catch(function (e) { pathBusy = false; pathResult = { error: e.message }; panel(); });
+  };
+}
+
 // ---------- editing ----------
 function addCard(x, y) {
   snapshot(); var c = { id: uid("c"), x: Math.round(x), y: Math.round(y), w: 240, title: "New card", text: "", links: [] };
@@ -613,6 +655,11 @@ stage.addEventListener("pointerdown", function (ev) {
   if (ev.button !== 0) return;
   var t = ev.target, w = toWorld(ev);
   if (t.closest(".chip")) return;
+  if (pathMode && t.closest(".card")) {   // path mode: a click adds the card to the path, or takes it off if it is the last one
+    var pid = t.closest(".card").getAttribute("data-card");
+    if (pathMode[pathMode.length - 1] === pid) pathMode.pop(); else if (pathMode.indexOf(pid) < 0) pathMode.push(pid);
+    pathResult = null; render(); panel(); return;
+  }
   var handle = t.closest(".handle"), cEl = t.closest(".card"), fT = t.closest(".ftitle"), fS = t.closest(".fsize"), th = t.getAttribute && t.getAttribute("data-thread");
   stage.setPointerCapture(ev.pointerId);
   if (handle && cEl) { drag = { kind: "thread", from: cEl.getAttribute("data-card") }; return; }
@@ -724,6 +771,7 @@ document.getElementById("filters").addEventListener("click", function (ev) { var
 })();
 document.addEventListener("keydown", function (ev) {
   if (playOpen()) { if (ev.key === "Escape") closePlay(); return; }   // the board's keys are off while a draft plays over it
+  if (pathMode && ev.key === "Escape" && !/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) { endPath(); return; }
   if (/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) { if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "s") { ev.preventDefault(); save(); } return; }
   var k = ev.key.toLowerCase();
   if ((ev.ctrlKey || ev.metaKey) && k === "z") { ev.preventDefault(); doUndo(); return; }

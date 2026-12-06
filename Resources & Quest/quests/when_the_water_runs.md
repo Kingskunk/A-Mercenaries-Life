@@ -83,25 +83,25 @@ A fresh notice stamped with thick red wax has been nailed to the corner timber b
   Damp harbor mist hangs low between the alley walls, clinging to the edges of the pinned sheet.
 
 *if (dry_lion_resolution = "city_sealed")
-  The notice declares the court's standpipe permanently closed by city order and affirms that monthly rents stand unchanged, water share included. A few paces back from the crowd, Tomas Saye stands beside the fountain curb with a folded city arrears notice tucked under his arm, watching the alley mouth with a tight jaw. Near the wall, Nadi Venn catches sight of you and looks straight through you without a word.
+  The notice says the yard's water is shut off for good, and monthly rents stand unchanged. A few paces back from the crowd, Tomas Saye stands beside the fountain curb with a folded city bill tucked under his arm, watching the alley mouth with a tight jaw. Near the wall, Nadi Venn catches sight of you and looks straight through you without a word.
 
-  "The landlord's rent-collector is setting up his table under the covered porch," Tomas says quietly as you step over. "My office pulled the old line books after we capped that tap. Twenty winters of unpaid city water shares on that building, two gold crowns in arrears, while he kept charging forty families for water inside their rent. I'm a water clerk, not a Watchman. I can't walk into a private rent collection and stop tenants from signing a waiver, and Nadi won't give me the time of day after I capped her pipe. If he gets their marks on a release, my office loses half its case."
+  "The landlord's collector is setting up a table down the alley," Tomas says quietly as you step over. "I checked the old books after we capped that pipe. The landlord stopped paying the city years ago, even while he kept charging every room for water. I'm a water clerk, not a Watchman. I can't walk into a rent collection and stop them signing his paper, and Nadi won't listen to me."
 *elseif (dry_lion_resolution = "hidden_repaired")
-  The notice posts a new pipe-damage levy on every rented room in the court, citing the trench that was opened in Conduit Square and tacking the charge straight onto the regular water rent. Before you finish reading the last line, Nadi Venn slips out from the alley shadow and catches your sleeve, her copper eyes darting toward the fountain.
+  The notice adds a new repair bill to every room in the court, blaming the tenants for the trench that was opened in the square. Before you finish reading the last line, Nadi Venn slips out from the alley shadow and catches your sleeve, her copper eyes darting toward the fountain.
 
-  "The landlord's rent-collector is setting up his table under the covered porch right now," she murmurs, keeping her voice low. "He heard the square was dug up over our branch and brought two hired guards and a stack of papers blaming the court for the cracked pipe. If we drag the city water clerk into the yard, he'll see the unlisted patch you made and cap us dry. If we sign his paper, he bleeds forty families for a pipe his employer stopped paying on twenty winters ago."
+  "The landlord's collector is setting up a table down the alley right now," she murmurs, keeping her voice low. "He heard the square was dug up over our pipe and brought two hard men with him. If we bring the city clerk into the yard, he'll see the patch you made and cut us off. If we sign this man's paper, he bleeds forty families for a bill the landlord should have paid."
 *elseif (dry_lion_resolution = "failed")
-  The bronze lions pour clear water into the square again after the city crew rebuilt the street, though the damaged tenement branch beside the basin is capped with bolted iron. The red-wax notice bills every room in the court for the collapsed trench on top of the standing water rent. Across the square, Mother Marda sets down a flour sack by her doorway and jerks her chin toward the alley.
+  The bronze lions pour clear water into the square again after the city crew rebuilt the street, though the side pipe into the alley sits bolted shut with iron. The notice on the post bills every room in the court for the collapsed trench. Across the square, Mother Marda sets down a flour sack by her doorway and jerks her chin toward the alley.
 
-  "The landlord's rent-collector came down from the hill ten minutes ago with two hired guards," Marda calls quietly as you pass. "Setting up under the covered porch off the close to collect signatures and fines from people who haven't had a working tap since the trench went. Nadi's in there with the rest of them."
+  "The landlord's collector came down from the hill ten minutes ago with two hired men," Marda calls quietly as you pass. "Setting up down the alley to squeeze fines and signatures out of folk who haven't had water since the trench went. Nadi's in there with the rest of them."
 *else
   *comment line_registered
   *if (day_of_week = "Tideday")
-    Tomas Saye is just rolling his line plan shut beside the alley mouth after the third-bell inspection, handing Nadi Venn a dated clerk's note stamped in blue ink. "Twenty winters of unpaid city line-shares on this building," Tomas tells her cleanly. "Two gold crowns in arrears, owed by the owner, not the rooms. Keep that paper dry."
+    Tomas Saye is just rolling his line plan shut beside the alley mouth after his morning inspection, handing Nadi Venn a folded slip stamped in blue ink. "The back debt sits on the landlord's head, not the rooms," Tomas tells her cleanly. "Keep that paper dry."
   *else
-    Nadi Venn stands by the notice with a folded clerk's note from Tomas's inspection gripped tight in one hand, blue city ink showing along the crease. "Tomas put it in writing," she says quietly as you walk up. "Twenty winters of unpaid city line-shares, two gold crowns owed by the landlord, not the rooms."
+    Nadi Venn stands near the post with a folded slip from Tomas's inspection gripped tight in one hand, blue city ink showing along the crease.
 
-  The red-wax sheet nailed to the post ignores the inspection altogether, demanding every tenant sign a release accepting the closure of the tap before the ten-day emergency tag expires. "The landlord's rent-collector is already under the covered porch with two hired guards," Nadi says, tilting her chin down the alley. "He wants our marks on his book before the city clerk's notice reaches the Magistrates' Court."
+  "Tomas put it in writing that the landlord owes the city, not us," she says quietly as you walk up. "So his collector showed up early with two hard men. He's setting up a table down the alley to scare everyone into signing away our water before our ten days run out."
 
 *choice
   # Step into the dispute before the rent-collector opens his book.
@@ -151,11 +151,11 @@ You walk quickly back to the fountain curb where Tomas Saye is sorting folders i
   *if (not(wwr_prep_succeeded))
     *set wwr_prep_succeeded true
     *set wwr_leverage + 1
-  Tomas flips through two bound sheaves of Second Terrace rolls and pulls a stamped ledger sheet from the back pocket. Between the two of you, you match the lot number, the last paid winter, and the Magistrates' lien rule: two gold crowns in unpaid city water shares, plus court penalties if the owner contests it. He copies the lot entry and signs the bottom edge with his grease pencil.
+  Tomas flips through two bound sheaves of Second Terrace rolls and pulls a stamped sheet from the back pocket. Between the two of you, you match the lot number, the last paid winter, and the Magistrates' fine: twenty years of unpaid water fees, coming to two gold crowns plus court penalties if the owner fights it. He copies the lot entry and signs the bottom edge with his grease pencil.
   *if (dry_lion_resolution = "hidden_repaired")
     *set wwr_tap_exposed true
 
-    As he hands you the sheet, his eyes narrow on the wet flagstones trailing out of the alley mouth. "Wait," Tomas says quietly, tapping the damp stone with his boot heel. "I didn't issue a permit for that yard branch. Someone patched that sleeve under my nose. Put that on the table and my office will have to list the pipe properly, one way or the other."
+    As he hands you the sheet, his eyes narrow on the wet stones trailing out of the alley mouth. "Wait," Tomas says quietly, tapping the damp stone with his boot heel. "I didn't issue a permit for that yard pipe. Someone patched that sleeve under my nose. Put this on the table and my office will have to list it properly, one way or the other."
 *else
   Tomas digs through his case, pulling out three mismatched terrace rolls from the wrong ward before realizing the older water-share ledger is still locked in the Civic Heights clerk's chest. By the time you finish checking the loose sheets, twenty minutes are gone and you have nothing stamped to put on the rent-collector's table.
   *if (dry_lion_resolution = "hidden_repaired")
@@ -240,9 +240,9 @@ Behind the folding oak table sits a neat, grey-templed man in his mid-forties we
 The man rings a small brass handbell once, cuts the ring dead with his thumb, and looks up over his spectacles.
 *if (not(met_esmond_keldmer))
   *set met_esmond_keldmer true
-  "Esmond Keldmer, rent-collector for the landlord," he says in a clipped, unhurried voice. "Tenants of the north court will step forward by room number, sign the water-service release, and settle the repair assessment. The city does not pay for private pipes, and neither does my employer."
+  "Esmond Keldmer, rent-collector for the landlord," he says in a clipped, unhurried voice. "Tenants of the north court will step forward by room number, sign the water waiver, and settle the repair bill. The city does not pay for private pipes, and neither does my employer."
 *else
-  "Tenants of the north court will step forward by room number," Esmond Keldmer says in his clipped, unhurried voice. "Sign the water-service release and settle the repair assessment."
+  "Tenants of the north court will step forward by room number," Esmond Keldmer says in his clipped, unhurried voice. "Sign the water waiver and settle the repair bill."
 
 *if (wwr_keldmer_alert)
   His gaze flicks straight to you at the edge of the crowd, cool and measuring, and one of the hired guards shifts a half-step closer to the table corner.
@@ -294,7 +294,7 @@ You lean over the parchment Keldmer has slid toward Nadi, tracking the cramped l
   *if (not(wwr_table_succeeded))
     *set wwr_table_succeeded true
     *set wwr_leverage + 1
-  You catch the trap buried in three mild-looking words: [i]"settled in full, waiving prior claims and acknowledging unauthorized modification of the branch."[/i] You read the clause aloud so every person under the stone porch hears it clearly. "Sign that and you hand him a confession to show the Magistrates, and forgive twenty years of water rent in the same stroke." Nadi pulls her hand back from the pen as if the ink were hot iron, and an angry rumble rolls across the landing.
+  You catch the trap buried in one plain line at the foot of the sheet: [i]"settled in full, waiving all prior claims and admitting to an illegal pipe."[/i] You read it aloud so every person under the stone arch hears it clearly. "Sign that and you hand him a confession to show the Magistrates, and forgive twenty years of water rent in the same stroke." Nadi pulls her hand back from the pen as if the ink were hot iron, and an angry rumble rolls across the landing.
 *else
   Keldmer slides his thumb neatly over the dense clerk's script and recites a bland summary of standard tenancy terms, talking smoothly over your half-caught phrases until the crowd looks unsure whether you actually spotted a trap or are only guessing at big words. Nadi hesitates, glancing between you and the pen.
 *goto wwr_porch_done
@@ -418,7 +418,6 @@ You lean close across the corner of the table, catching Keldmer's eye over his s
 *set minutes_to_pass 20
 *set time_advance_call_id "wwr_porch_1"
 *gosub_scene calendar advance_time
-*page_break Press Keldmer for terms…
 *goto wwr_climax
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -536,7 +535,7 @@ Keldmer's jaw sets for a long moment.
 
 "Very well," Keldmer says flatly. He unlocks the iron strongbox, counts out the arrears bond onto the corner of the table, and draws a fresh registration sheet from his dispatch case. With clipped, angry strokes he enters the court's standpipe onto the Second Terrace public roll and countersigns the bond beneath Tomas's wax.
 
-Tomas checks the lot number twice, nods once, and presses the square brass city tag into Nadi's hand to be bolted onto the yard standpipe. "Listed and bonded," Tomas tells the porch cleanly. "No private landlord can cap that branch again without an order from the Water Commissioners."
+Tomas checks the lot number twice, nods once, and presses the square brass city tag into Nadi's hand to be bolted onto the yard standpipe. "Listed and bonded," Tomas tells the porch cleanly. "No private landlord can shut off their water again without an order from the Water Commissioners."
 
 A rough cheer breaks out under the stone arch. While Keldmer snaps his strongbox shut and marches out past the fountain with his hired guards at his heels, Tomas counts four silver marks from the district maintenance purse into your palm. "Four silver marks for bringing a twenty-year defaulter onto the book without a single paving stone pried up," he says with a brief, tired smile. "The Second Terrace owes you one."
 *if (not(wwr_reward_claimed))
@@ -616,15 +615,15 @@ He walks out into Conduit Square with his men behind him. Nobody under the cover
 *set scenery_subplace "middle_ward_close"
 Esmond Keldmer does not raise his voice. He simply snaps the iron-bound ledger shut, locks the brass clasp on his strongbox, and nods once to his hired guards.
 
-"Nothing here will hold before a Magistrate," Keldmer says coolly. "The landlord files a formal tampering notice with the ward clerk this afternoon. The yard tap stays capped for good, and monthly rents stand unchanged."
+"Nothing here will hold before a Magistrate," Keldmer says coolly. "The landlord files a formal tampering notice with the ward clerk this afternoon. The yard stays shut off for good, and monthly rents stand unchanged."
 
-The guards shoulder the folding table and clear the arch ahead of him. Behind them, the porch empties in heavy silence. Nadi Venn gathers her child against her shoulder and climbs the narrow wooden stairs without looking back, leaving the red-wax notice still nailed to the timber post by the alley mouth.
+The guards shoulder the folding table and clear the arch ahead of him. Behind them, the porch empties in heavy silence. Nadi Venn gathers her child against her shoulder and climbs the narrow wooden stairs without looking back, leaving the red-wax notice still nailed to the corner post.
 *set wwr_quest_stage "resolved"
 *set wwr_resolution "failed"
 *set dry_lion_yard_favor false
 *gosub_scene calendar update_hub_condition
 
-[b][Outcome: Keldmer Walks Out | Yard Tap Lost][/b]
+[b][Outcome: Keldmer Walks Out | Court Loses Its Water][/b]
 *page_break Return to Conduit Square…
 *goto_scene port_valen/port_valen_middle_ward mw_conduit_square
 
