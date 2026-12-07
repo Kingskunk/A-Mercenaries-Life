@@ -1993,6 +1993,8 @@ Torches in your pack: ${dbw_torches}.
     *goto dev_barrow_inside
   # Fight the Hallway 12 skeletons (a warrior, an archer, or both)
     *goto dev_barrow_skeletons
+  # Age the barrow's bodies (fresh, a few days dead, bones)
+    *goto dev_barrow_decay
   # Set the pack's torches to three
     *set has_pitch_torch true
     *set spare_pitch_torch 2
@@ -2053,6 +2055,10 @@ Torches in your pack: ${dbw_torches}.
 *set ab_sev_kill_by ""
 *set ab_sev_looted false
 *set ab_spider_harvested false
+*set ab_sev_dead_day 0
+*set ab_rook_dead_day 0
+*set ab_spider_dead_day 0
+*set ab_darts_dead_day 0
 *return
 
 *comment THE HALLWAY 12 SKELETONS (2026-12-07): the encounter page in Hallway 12 with the chosen pair, both gangs dead and the Factor's doorway open. The meeting is not
@@ -2073,6 +2079,33 @@ Skeleton and skeleton archer: 13 HP, AC 14, +5 to hit for 1d6+3 piercing, weak t
     *goto dev_barrow_skel_go
   # Back
     *goto dev_dungeon_walk_barrow
+
+*comment THE BARROW'S BODIES (2026-12-07): set how long every body in the barrow has been dead (ruins/ashstone_barrow.txt ab_decay). It changes only the days, so
+*comment a body shows only where its state already has it dead (the Factor, Rook, the spider; the two crewmen once Rook is dead).
+*label dev_barrow_decay
+*temp dev_bd_days 0
+[b]🪦 DEVELOPER TESTING: THE BARROW'S BODIES[/b]
+*line_break
+It is day ${campaign_day}. Days of death: the Factor ${ab_sev_dead_day}, Rook ${ab_rook_dead_day}, the spider ${ab_spider_dead_day}, the crewmen by the lever ${ab_darts_dead_day} (0 = not recorded, counts as fresh).
+*choice
+  # Fresh: dead today
+    *set dev_bd_days 0
+    *goto dev_barrow_decay_set
+  # A few days dead (5 days)
+    *set dev_bd_days 5
+    *goto dev_barrow_decay_set
+  # Bones (25 days)
+    *set dev_bd_days 25
+    *goto dev_barrow_decay_set
+  # Back
+    *goto dev_dungeon_walk_barrow
+
+*label dev_barrow_decay_set
+*set ab_sev_dead_day (campaign_day - dev_bd_days)
+*set ab_rook_dead_day (campaign_day - dev_bd_days)
+*set ab_spider_dead_day (campaign_day - dev_bd_days)
+*set ab_darts_dead_day (campaign_day - dev_bd_days)
+*goto dev_barrow_decay
 
 *label dev_barrow_skel_go
 *gosub dev_barrow_reset

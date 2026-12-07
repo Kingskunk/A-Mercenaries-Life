@@ -1268,7 +1268,21 @@ The passage bends north, then west through a long room where a few old crates an
 *gosub ab_hall_room
 *if (ab_rook = "dead")
 
-  Three bodies lie on the floor: two beside the lever, bristling with darts, and @{ab_rook_named Rook|the gang leader} at the foot of the balcony stair.
+  *comment Each body decays from its own day: the two crewmen from the day the player first saw them, Rook from the day he died.
+  *gosub ab_decay ab_darts_dead_day
+  *if (ab_decay_stage = 1)
+    Two bodies lie beside the lever, bristling with darts.
+  *elseif (ab_decay_stage = 2)
+    Two bodies lie beside the lever, bristling with darts. They are swollen now, and the hall reeks of them.
+  *else
+    Beside the lever lie two heaps of bones and rags, the darts fallen loose among them.
+  *gosub ab_decay ab_rook_dead_day
+  *if (ab_decay_stage = 1)
+    @{ab_rook_named Rook|The gang leader} lies at the foot of the balcony stair.
+  *elseif (ab_decay_stage = 2)
+    @{ab_rook_named Rook|The gang leader} lies at the foot of the balcony stair, his face gone dark and swollen.
+  *else
+    At the foot of the balcony stair, @{ab_rook_named Rook's|the gang leader's} bones lie in what is left of his clothes.
 *label ab_r2_menu
 *choice
   # Go south, down the steps.
@@ -1406,6 +1420,9 @@ In the middle of the floor an iron lever sticks up out of a round plinth. Around
 *comment name) and may strike first with surprise, the best way to take him. Heard, he asks who you are, and the talk follows. NO TURNING BACK (the designer,
 *comment 2026-12-06): from the top of the steps there is no way back down while Rook lives, and his fight cannot be fled; it ends in his death or yours.
 *label ab_rook_approach
+*comment The two crewmen by the lever died before the player came; their decay counts from the day the player first sees them.
+*if (ab_darts_dead_day = 0)
+  *set ab_darts_dead_day campaign_day
 
 [b]◈ THE HALL OF GUARDIANS[/b]
 *line_break
@@ -1621,6 +1638,7 @@ Rook does not touch the statues this time. He looks down at you for a long while
 
 *label ab_rook_victory
 *set ab_rook "dead"
+*set ab_rook_dead_day campaign_day
 *if (not(ab_rook_loot_taken))
   *set ab_rook_loot_taken true
   *set currency_add_amount 120
@@ -1924,21 +1942,36 @@ A wide hall opens out, its floor broken by great heaps of fallen rock. Webs are 
       *set dg_dest "asb_j9"
       *goto ab_move
 
-The giant spider lies on its back among the boulders, its legs curled in over its body.
+*gosub ab_decay ab_spider_dead_day
+*if (ab_decay_stage = 1)
+  The giant spider lies on its back among the boulders, its legs curled in over its body.
+*elseif (ab_decay_stage = 2)
+  The giant spider lies on its back among the boulders, its legs curled in over its body. The great belly has gone slack and dark, and a sour, rotten smell hangs over the whole hall.
+*else
+  Among the boulders lies what is left of the giant spider: a dry, hollow husk on its back, the curled legs gone brittle and grey with dust.
 *if (ab_sev = "hanging")
   *if (ab_sev_met)
     At the east wall the grey bundle still hangs from the lintel. @{ab_sev_factor The Factor|The man in the web} lifts his head as you come in and starts calling to you before you reach him, the same promises, louder each time.
   *else
     At the east wall the grey bundle still hangs from the lintel, the man's head at the top of it, his eyes on you. To go on east, you would have to get him out of the way.
 *elseif (ab_sev = "dead_here")
-  His body lies at the foot of the east doorway in a heap of grey silk.
+  *gosub ab_decay ab_sev_dead_day
+  *if (ab_decay_stage = 1)
+    His body lies at the foot of the east doorway in a heap of grey silk.
+  *elseif (ab_decay_stage = 2)
+    His body lies at the foot of the east doorway in a heap of grey silk. The face is swollen and dark now, and flies crawl over it.
+  *else
+    At the foot of the east doorway, the grey silk has fallen in around a heap of bones and rags.
 *elseif ((ab_sev = "fled") or (ab_sev = "dead_caught"))
   A heap of torn silk lies at the foot of the east doorway, sticky strands still trailing from the lintel.
 *comment PIECE 2 (2026-12-06, the draft's sections 2 to 6): the man in the web. Each question is asked once and drops off. Each attack cantrip the player can
 *comment cast (its known_ flag, false while untrained armor blocks spells) adds its own way to kill him.
 *label ab_r4_menu
+*comment The venom can be harvested until the spider has dried to a husk (bones stage, 21 days dead; the designer, 2026-12-07).
+*gosub ab_decay ab_spider_dead_day
+*temp ab_hv_ok ((ab_spider = "dead") and ((not(ab_spider_harvested)) and (ab_decay_stage < 3)))
 *temp ab_hv_hint ""
-*if ((ab_spider = "dead") and (not(ab_spider_harvested)))
+*if (ab_hv_ok)
   *set dg_hv_creature "giant_spider"
   *gosub_scene dungeon dg_harvest_info
   *if (show_stat_hints)
@@ -1983,7 +2016,7 @@ The giant spider lies on its back among the boulders, its legs curled in over it
     *goto ab_sev_loot
   *if ((ab_sev = "dead_caught") and (not(ab_sev_looted))) # Go back into the passage and search his body.
     *goto ab_sev_loot
-  *if ((ab_spider = "dead") and (not(ab_spider_harvested))) # Harvest the spider's venom. [~15 min]${ab_hv_hint}
+  *if (ab_hv_ok) # Harvest the spider's venom. [~15 min]${ab_hv_hint}
     *set ab_spider_harvested true
     *set dg_hv_creature "giant_spider"
     *gosub_scene dungeon dg_harvest
@@ -2005,16 +2038,29 @@ The giant spider lies on its back among the boulders, its legs curled in over it
   *set ab_sev_looted true
   *set has_morvath_signet true
   *set has_factors_amulet true
-*if (dg_pos = "asb_j12")
-  You crouch beside him against the wall.
-*elseif (ab_sev = "dead_caught")
-  You go back down the passage to where he lies against the wall.
+*gosub ab_decay ab_sev_dead_day
+*if (ab_decay_stage = 3)
+  *if (dg_pos = "asb_j12")
+    You crouch beside the bones against the wall.
+  *elseif (ab_sev = "dead_caught")
+    You go back down the passage to the bones against the wall.
+  *else
+    His bones lie at the foot of the doorway in the fallen silk.
+
+  The gold ring lies loose among the finger bones, and you pick it out of the dust. A fish is cut deep into its black stone.
+
+  Among the rags at his neck, the cord you @{ab_sev_amulet saw|find} still holds a disc of dark metal the width of your palm, its face cut with tight rings of small marks. It is cold in your hand, colder than the stone floor. You lift it free.
 *else
-  He lies at the foot of the doorway in the cut silk.
+  *if (dg_pos = "asb_j12")
+    You crouch beside him against the wall@{(ab_decay_stage = 2) , breathing through your mouth|}.
+  *elseif (ab_sev = "dead_caught")
+    You go back down the passage to where he lies against the wall@{(ab_decay_stage = 2) , breathing through your mouth|}.
+  *else
+    He lies at the foot of the doorway in the cut silk.
 
-The gold ring comes hard off the swollen finger, scraping over the knuckle, and you have to twist it most of the way. A fish is cut deep into its black stone.
+  The gold ring comes hard off the swollen finger, scraping over the knuckle, and you have to twist it most of the way. A fish is cut deep into its black stone.
 
-At his throat, the cord you @{ab_sev_amulet saw|find} under his collar holds a disc of dark metal the width of your palm, its face cut with tight rings of small marks. It is cold in your hand, colder than the stone floor. You cut the cord and take it.
+  At his throat, the cord you @{ab_sev_amulet saw|find} under his collar holds a disc of dark metal the width of your palm, its face cut with tight rings of small marks. It is cold in your hand, colder than the stone floor. You cut the cord and take it.
 
 [b][💍 Taken: Gold Signet Ring][/b]
 *line_break
@@ -2072,6 +2118,7 @@ At his throat, the cord you @{ab_sev_amulet saw|find} under his collar holds a d
   You tear yourself away and scramble back the way you came, with the webs shivering behind you.
   *goto ab_step_back
 *set ab_spider "dead"
+*set ab_spider_dead_day campaign_day
 The spider's legs buckle, and it rolls onto its back among the boulders, twitching, then still. Overhead, the webs sway for a long while after.
 
 *set ab_sev_met true
@@ -2235,6 +2282,7 @@ His footsteps slap away down the passage, then fade. A moment later his laughter
   *goto ab_r4_menu
 *comment The engine's kill line has already dropped him, so this line only follows on from where he fell.
 *set ab_sev "dead_caught"
+*set ab_sev_dead_day campaign_day
 His ringed hand falls open on the stone, and the sparks on his fingers go out.
 
 *goto ab_r4_menu
@@ -2243,6 +2291,7 @@ His ringed hand falls open on the stone, and the sparks on his fingers go out.
 *comment slashing, piercing, or bludgeoning), or the attack cantrip picked (ab_sev_kill_by). The weapon is only ever an object (${weapon_prose}), never a verb's subject.
 *label ab_sev_kill
 *set ab_sev "dead_here"
+*set ab_sev_dead_day campaign_day
 *set ab_r4_east_open true
 He sees it in your face before you move. "Wait. Wait! Name a price, any price, I'll..."
 
@@ -2290,10 +2339,11 @@ He sees it in your face before you move. "Wait. Wait! Name a price, any price, I
 The passage is barely wide enough for one person, and it doubles back on itself in a tight loop between the Webbed Hall and a firelit room to the east. Old grey webs choke the stretch nearest the hall@{((ab_sev = "fled") or (ab_sev = "dead_caught")) , torn through in a long rip where someone forced a way past in a hurry|}. At the bottom of the loop, a thick tangle of roots has broken out of the wall and spread across the floor, and broken stone lies heaped in the far corner.
 
 *if (ab_sev = "dead_caught")
-  *if (ab_sev_factor)
-    The Factor lies dead against the wall a dozen strides in, where he fell.
+  *gosub ab_decay ab_sev_dead_day
+  *if (ab_decay_stage = 3)
+    A dozen strides in, @{ab_sev_factor the Factor's|the man from the web's} bones lie against the wall where he fell, in the rags of his clothes.
   *else
-    The man from the web lies dead against the wall a dozen strides in, where he fell.
+    @{ab_sev_factor The Factor|The man from the web} lies dead against the wall a dozen strides in, where he fell.@{(ab_decay_stage = 2)  He has been there some days. The body has swollen, and the smell of it fills the narrow passage.|}
 *label ab_j12_menu
 *choice
   *if ((ab_sev = "dead_caught") and (not(ab_sev_looted))) # Search his body.
@@ -2520,6 +2570,19 @@ The passage is barely wide enough for one person, and it doubles back on itself 
   *set dg_trow_id_1 ("skel_" & (ab_skels_met + 1))
   *set dg_trow_lo_1 1
   *set dg_trow_hi_1 1
+*return
+
+*comment DECAY (2026-12-07, the designer): the barrow's bodies change with the days since they died (ab_*_dead_day), and never vanish, since the Factor's carries
+*comment quest items. ab_decay_stage: 1 fresh (under 3 days), 2 rotting (3 to 20 days), 3 bones (21 days or more). A day of 0 was never recorded (a test or dev
+*comment start that set the body's state directly) and counts as fresh. A day below 1 is real (the Dev Hub ages bodies by setting days before the campaign began).
+*label ab_decay
+*params abd_day
+*set ab_decay_stage 1
+*if (not(abd_day = 0))
+  *if ((campaign_day - abd_day) >= 21)
+    *set ab_decay_stage 3
+  *elseif ((campaign_day - abd_day) >= 3)
+    *set ab_decay_stage 2
 *return
 
 *comment The Dev Hub's skeleton fight (dev_hub.txt dev_barrow_skeletons): the run is begun at the door, ab_skel_mix and ab_skel_page are already set, so the page neither

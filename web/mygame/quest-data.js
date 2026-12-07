@@ -860,12 +860,12 @@
       progress: function (s) { return [{ label: "Leads gathered", have: Number(s.a_key_evidence) || 0, need: 2 }]; },
       clues: function (s) {
         var c = [];
-        if (truthy(s.a_key_lock_found)) c.push("Hesta's lock is unmarked, but lamp soot in the key's deepest cut shows someone took a wax impression of it.");
-        else if (truthy(s.a_key_lock_done)) c.push("Hesta's lock is unmarked and its inner teeth are clean; it was opened with a key.");
-        if (truthy(s.a_key_runner_trust)) c.push("Three tenants handed their keys to a satchel-carrying boy with two brass knots at his wrist (wharf warehouser livery) after receiving forged notices in Vael's name.");
-        else if (truthy(s.a_key_records_done)) c.push("Several tenants received short notices offering free lock greasing in Vael's name and gave their keys briefly to a satchel-carrying boy.");
-        if (truthy(s.a_key_mark_found)) c.push("You planted word in the close of a vulnerable second-landing room after second bell tomorrow.");
-        if (truthy(s.a_key_runner_done)) c.push("The brass knots on the runner's wrist belong to wharf warehousers; Kess can name the counting house if you catch the boy.");
+        if (truthy(s.a_key_lock_found)) c.push("Hesta's lock is unmarked, but lamp soot in the key's widest notch shows someone pressed a wax impression of it.");
+        else if (truthy(s.a_key_lock_done)) c.push("Hesta's lock is unmarked and its inner teeth are smooth; it was opened with a working key.");
+        if (truthy(s.a_key_runner_trust)) c.push("Three tenants handed their keys to a boy with a canvas satchel and double-knotted brass thread at his wrist (wharf warehouser livery) after getting forged notices in Vael's name.");
+        else if (truthy(s.a_key_records_done)) c.push("Three tenants got forged notices offering free lock oiling in Vael's name and briefly handed their keys to a boy with a canvas satchel.");
+        if (truthy(s.a_key_mark_found)) c.push("You planted word in the close of a baited second-landing room left empty after second bell tomorrow.");
+        if (truthy(s.a_key_runner_done)) c.push("The double-knotted brass thread on the boy's wrist belongs to wharf warehousers; Kess can name his counting house if you catch him.");
         return c;
       },
       active: function (s) { return s.a_key_quest_stage === "active"; }

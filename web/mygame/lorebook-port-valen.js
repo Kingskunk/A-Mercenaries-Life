@@ -315,15 +315,15 @@
           out.push("The shop is called Vael and Son because there was a son. Serran is cut into the workshop awning in Vael's own lettering, and he has never taken the name down. Serran took the Gilded Scales' contract work north out of Port Valen eight years ago and writes when he can. \"He is not dead, and he is not coming back either. A man who leaves to take other people's money is doing the same work I do, only he lies about the hours.\"");
         }
         if (s.a_key_resolution === "lawful") {
-          out.push("The pattern book came back to him unopened. The Watch took the thief and the runner, the compromised doors were re-keyed the same night, and he counted three silver marks onto the counter for you.");
+          out.push("The pattern book came back to him unopened. The Watch took the thief and the errand boy, the compromised doors were re-keyed the same night, and he counted three silver marks onto the desk for you.");
         } else if (s.a_key_resolution === "pragmatic") {
-          out.push("The pattern book came back to him, and you carried away a purse of four silver marks. The buyer was left at large, and Vael burned the wax impressions in his brazier knowing a larger matter was left breathing.");
+          out.push("The pattern book came back to him, and you walked away with four silver marks from the thief's purse. Vael burned the wax molds in his brazier, though whoever hired the job is still out there.");
         } else if (s.a_key_resolution === "strategic") {
-          out.push("The pattern book came back to him and the wax packet went into his brazier. A notched brass token and a fountain phrase point toward the buyer, and he gave you the details of every lock that needs changing and a promise that his door is open when you pursue it.");
+          out.push("The pattern book came back to him and the wax molds went into his brazier. Between the boy's wharf-house knots and the lion-fountain drop, you have a trail to whoever hired the thief, and Vael gave you a list of the locks he's changing and told you his shop is open whenever you're ready to track the buyer down.");
         } else if (s.a_key_resolution === "compromised") {
           out.push(s.a_key_pattern_book === "copied"
-            ? "The Watch took the thief, but the pattern book came back to him lighter, with a fistful of pages torn out. He has been taking sample keys down off the wall since: every lock in those pages is a question."
-            : "The pattern book is gone. He has been taking sample keys down off the wall since: every lock in it is a question, Kess's first and Hollis's next.");
+            ? "The Watch took the thief, but the pattern book came back missing a fistful of torn pages. He has been pulling sample keys off the wall ever since so he can re-key every lock on those sheets."
+            : "The pattern book is gone. He has been pulling sample keys off the wall ever since to re-key every customer in it, Kess's house first and Hollis's next.");
         }
         return out;
       },
