@@ -36,3 +36,11 @@ The fight lanes already have `difficult_terrain`, `chokepoint`, `high_ground`, `
 - **Deep water.** Swimming moves at half speed, worse in heavy armour, and goes further than `water`'s Wet.
 - **Unstable rubble.** Spend an action to bring it down and block a lane, which turns that lane into a chokepoint or a wall.
 - **Cramped ceiling.** Large or reach weapons take a penalty, and nothing can fly.
+
+## Sleep spell
+
+The game has no Sleep spell (a 1st-level wizard, sorcerer and bard spell). Logged 2026-12-07 from the Ashstone Barrow skeletons.
+
+- Follow the 2024 rules: a 5-foot sphere of creatures makes a WIS save; a creature that fails is Incapacitated, and Unconscious at the end of its next turn unless it passes again. Damage or a shake wakes it.
+- Creatures that don't sleep, or that are immune to Exhaustion, pass automatically. That covers every undead in the enemy library (skeletons, zombies, the wight, lacedons) and elves.
+- Check first how far the engine already handles an Unconscious enemy (attacks against it have advantage, a hit from close by is a critical).

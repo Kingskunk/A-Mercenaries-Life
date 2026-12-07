@@ -32,6 +32,9 @@
  * TEST FROM A PATH (2026-12-06, the designer's request): POST /api/path-script { board, cards: [card ids in order], name? } finds the buttons between each
  * card's scene label and the next (sceneGraph / findWay below), writes a play-script skeleton into tools/play_scripts (never over an existing name), runs it
  * once through play_all and returns which cards it reached.
+ *
+ * FLAG LEDGER (2026-12-07, the designer's request): /api/ledger?name=<board> lists every flag the board's cards name, with each *create/*temp, *set and
+ * read in the scene files, and flags the gaps: read but never set, set but never read, not created, and a card's flag value that no *set gives.
  */
 "use strict";
 const http = require("http");
@@ -316,11 +319,98 @@ function pathScriptRun(d) {
 }
 
 function flagNames() { return (fs.readFileSync(path.join(SCENES_DIR, "startup.txt"), "utf8").match(/^\*create\s+\S+/gm) || []).map(l => l.split(/\s+/)[1]); }
+// FLAG LEDGER: for every flag a board's cards name, where the scenes create, set and read it. Scene files only (startup.txt is skipped: its parts in
+// startup_parts/ are read instead, so each line is counted once). A read is the name on a command line, or inside ${} / @{} / {} in prose and option text.
+const sceneText = {};
+function sceneLines(abs) {
+  const m = fs.statSync(abs).mtimeMs, c = sceneText[abs];
+  if (c && c.m === m) return c.lines;
+  const lines = fs.readFileSync(abs, "utf8").split(/\r?\n/);
+  sceneText[abs] = { m, lines };
+  return lines;
+}
+function sceneFiles() {
+  const out = [];
+  (function walk(dir) {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.name.endsWith(".txt") && !(dir === SCENES_DIR && e.name === "startup.txt")) out.push(p);
+    }
+  })(SCENES_DIR);
+  return out;
+}
+function jsMentions(names) {
+  const out = {}, re = new RegExp("\\b(" + names.join("|") + ")\\b", "gi");
+  for (const f of fs.readdirSync(GAME)) {
+    if (!f.endsWith(".js")) continue;
+    // A line that only lists a default ("name": "false",) is the save-defaults table in mygame.js, not a use.
+    const text = fs.readFileSync(path.join(GAME, f), "utf8").split(/\r?\n/).filter(l => !/^\s*"\w+":\s*("[^"]*"|-?[\d.]+|true|false),?\s*$/.test(l)).join("\n");
+    const found = new Set((text.match(re) || []).map(s => s.toLowerCase()));
+    found.forEach(n => (out[n] = out[n] || []).push(f));
+  }
+  return out;
+}
+function flagLedger(name) {
+  const b = readBoard(name), flags = {};
+  (b.cards || []).forEach(c => (c.links || []).forEach(l => {
+    if (l.type !== "flag" || !/^\w+$/.test(l.name || "")) return;
+    const k = l.name.toLowerCase(), f = flags[k] = flags[k] || { name: l.name, cards: [], created: [], sets: [], reads: [], js: [], problems: [], notes: [] };
+    f.cards.push({ id: c.id, title: c.title || "", status: c.status || "", value: l.value || "" });
+  }));
+  const names = Object.keys(flags);
+  if (!names.length) return { flags: [] };
+  const any = new RegExp("\\b(" + names.join("|") + ")\\b", "gi"), inner = /[$@]?!{0,2}\{[^}]*\}/g;
+  for (const abs of sceneFiles()) {
+    const file = path.relative(SCENES_DIR, abs).split(path.sep).join("/"), lines = sceneLines(abs);
+    lines.forEach((raw, i) => {
+      const t = raw.trim();
+      if (!t || /^\*comment\b/i.test(t) || !any.test(t)) { any.lastIndex = 0; return; }
+      any.lastIndex = 0;
+      const at = { file, line: i + 1, text: t.length > 140 ? t.slice(0, 140) + "…" : t, dev: file === "dev_hub.txt" };
+      const cmd = t.match(/^\*(create|temp|set|rand|input_text|input_number)\s+(\w+)\s*(.*)$/i);
+      let readPart = t;
+      if (cmd && flags[cmd[2].toLowerCase()]) {
+        const f = flags[cmd[2].toLowerCase()], kind = cmd[1].toLowerCase();
+        if (kind === "create" || kind === "temp") f.created.push(Object.assign({ kind }, at));
+        else f.sets.push(Object.assign({ value: kind === "set" ? cmd[3] : "" }, at));
+        readPart = cmd[3];
+        if (kind === "set") readPart = readPart.replace(new RegExp("\\b" + cmd[2] + "\\b", "gi"), ""); // *set x x+1 is not a read of x by anyone else
+      }
+      if (!readPart) return;
+      const scan = /^\*/.test(t) ? readPart : (readPart.match(inner) || []).join(" ");
+      const seen = new Set((scan.match(any) || []).map(s => s.toLowerCase()));
+      seen.forEach(n => flags[n].reads.push(at));
+    });
+  }
+  const js = jsMentions(names), made = new Set(flagNames().map(s => s.toLowerCase()));
+  const lit = v => String(v).trim().replace(/^"(.*)"$/, "$1").toLowerCase();
+  const plain = v => /^("[^"]*"|-?\d+(\.\d+)?|true|false)$/i.test(String(v).trim()); // a bare word is another variable, so the value is unknown
+  names.forEach(k => {
+    // The dev hub sets and reads everything for testing, so it never counts toward the checks.
+    const f = flags[k], sets = f.sets.filter(x => !x.dev), reads = f.reads.filter(x => !x.dev);
+    const planned = f.cards.every(c => c.status === "planned" || c.status === "idea" || c.status === "cut");
+    f.js = js[k] || [];
+    const jsNote = f.js.length ? " (named in " + f.js.join(", ") + ", which may set or read it)" : "";
+    if (!made.has(k) && !f.created.length) (sets.length || reads.length ? f.problems : f.notes).push("not created in startup.txt and no *temp");
+    else if (!made.has(k) && f.created.every(c => c.kind === "temp")) f.notes.push("only a *temp, so it lasts one scene");
+    if (!sets.length && !reads.length) (planned ? f.notes : f.problems).push("in no scene yet" + (f.sets.length + f.reads.length ? " outside the dev hub" : "") + jsNote);
+    else if (!sets.length) f.problems.push("read but never set" + (f.sets.length ? " outside the dev hub" : "") + jsNote);
+    else if (!reads.length) f.problems.push("set but never read" + (f.reads.length ? " outside the dev hub" : "") + jsNote);
+    const vals = sets.map(s => s.value);
+    f.cards.forEach(c => {
+      const want = String(c.value || "").trim().split(/[\s(]/)[0]; // card values carry notes: "true (fail)"
+      if (!want || !sets.length || !vals.every(plain)) return;
+      if (!vals.some(v => lit(v) === lit(want))) f.problems.push("card \"" + (c.title || "Untitled") + "\" wants " + want + ", but no *set outside the dev hub gives it that");
+    });
+  });
+  return { flags: names.map(k => flags[k]).sort((a, b2) => (b2.problems.length > 0) - (a.problems.length > 0) || (a.name < b2.name ? -1 : 1)) };
+}
 // Open a scene file at a label in the designer's editor (Antigravity IDE, else VS Code, else the system's default program).
-function openInEditor(file, label) {
+function openInEditor(file, label, atLine) {
   const abs = under(SCENES_DIR, file);
   if (!abs || !fs.existsSync(abs)) throw new Error("no scene file " + file);
-  let line = 1;
+  let line = Math.max(1, parseInt(atLine, 10) || 1);
   if (label) { const i = fs.readFileSync(abs, "utf8").split(/\r?\n/).findIndex(l => l.trim() === "*label " + label); if (i < 0) throw new Error("no label " + label + " in " + file); line = i + 1; }
   const la = process.env.LOCALAPPDATA || "";
   const eds = [path.join(la, "Programs", "Antigravity IDE", "bin", "antigravity-ide.cmd"), path.join(la, "Programs", "Microsoft VS Code", "bin", "code.cmd")].filter(p => fs.existsSync(p));
@@ -477,6 +567,7 @@ const server = http.createServer((req, res) => {
   if (req.method === "GET" && p === "/api/boards") return sendJson(res, 200, listBoards());
   if (req.method === "GET" && p === "/api/board") { try { return sendJson(res, 200, readBoard(url.searchParams.get("name") || "")); } catch (e) { return sendJson(res, 404, { error: e.message }); } }
   if (req.method === "GET" && p === "/api/scenes") return sendJson(res, 200, sceneIndex());
+  if (req.method === "GET" && p === "/api/ledger") { try { return sendJson(res, 200, flagLedger(url.searchParams.get("name") || "")); } catch (e) { return sendJson(res, 404, { error: e.message }); } }
   if (req.method === "GET" && p === "/api/flags") return sendJson(res, 200, flagNames());
   if (req.method === "GET" && p === "/api/coverage") { try { return sendJson(res, 200, boardCoverage(url.searchParams.get("name") || "")); } catch (e) { return sendJson(res, 404, { error: e.message }); } }
   if (req.method === "POST" && p === "/api/run-scripts") { readBody(req).then(runScripts).then(r => sendJson(res, 200, r)).catch(e => sendJson(res, 400, { ok: false, error: e.message })); return; }
@@ -499,7 +590,7 @@ const server = http.createServer((req, res) => {
   }
   if (req.method === "POST" && (p === "/api/board" || p === "/api/open")) {
     readBody(req).then(d => {
-      if (p === "/api/open") return sendJson(res, 200, Object.assign({ ok: true }, openInEditor(String(d.file || ""), String(d.label || ""))));
+      if (p === "/api/open") return sendJson(res, 200, Object.assign({ ok: true }, openInEditor(String(d.file || ""), String(d.label || ""), d.line)));
       const version = saveBoard(String(d.name || ""), d.board || {}, d.base);
       sendJson(res, 200, { ok: true, version, file: "Resources & Quest/boards/" + d.name + ".json" });
     }).catch(e => sendJson(res, e.conflict ? 409 : 400, { ok: false, conflict: !!e.conflict, error: e.message }));

@@ -465,7 +465,8 @@ You duck under the roots that hang over the lintel and step through the doorway.
     *goto ab_here
 *comment Giant rats in Hallways 1, 5, 6, 7 and 9 (the designer, 2026-12-06): a step into any of them rolls for an encounter.
 *gosub ab_rat_hall dg_dest
-*set dg_dest_hall ab_rat_here
+*gosub ab_skel_hall dg_dest
+*set dg_dest_hall ((ab_rat_here) or (ab_skel_here))
 *gosub_scene dungeon dg_step
 *if (dg_enc_now)
   *goto ab_encounter
@@ -474,7 +475,8 @@ You duck under the roots that hang over the lintel and step through the doorway.
 *label ab_wait
 *set dg_dest dg_pos
 *gosub ab_rat_hall dg_pos
-*set dg_wait_roll_ok ab_rat_here
+*gosub ab_skel_hall dg_pos
+*set dg_wait_roll_ok ((ab_rat_here) or (ab_skel_here))
 *gosub_scene dungeon dg_wait
 *if (dg_enc_now)
   *goto ab_encounter
@@ -486,12 +488,21 @@ You duck under the roots that hang over the lintel and step through the doorway.
 *set ab_rat_here ((((arh_node = "asb_j1") or (arh_node = "asb_j5")) or ((arh_node = "asb_j6") or (arh_node = "asb_j7"))) or (arh_node = "asb_j9"))
 *return
 
+*comment The places where skeletons roll (the designer, 2026-12-07: Hallway 12 first; more of the far barrow will join this list).
+*label ab_skel_hall
+*params ash_node
+*set ab_skel_here (ash_node = "asb_j12")
+*return
+
 *comment THE RATS (2026-12-06). The table (ab_table) offers one row of giant rats until three encounters have been met since the barrow last refilled (ab_rats_met); then
 *comment the hallways go quiet until the next refill. Rats drop nothing, so this is a cap on the annoyance, not on farming. Each pack is 2 or 3 rats (ab_rats_n, rolled once
 *comment per encounter page). The rats begin unaware, as the Silt-Gate mire-rats do: creep up (Stealth DC 13, a pass is a surprise round), stand and let them come, or back
 *comment away (Stealth DC 11). The library's "mire_rat", named giant rats. A fight lost ("rescued") blacks out; a fight fled is one step back.
 *label ab_encounter
 *set dg_enc_now false
+*gosub ab_skel_hall dg_pos
+*if (ab_skel_here)
+  *goto ab_skel_encounter
 *if (not(ab_rats_page = page_id))
   *set ab_rats_page page_id
   *set ab_rats_met + 1
@@ -588,6 +599,94 @@ A dry scrabbling comes from the rubble along the wall, and then a chorus of thin
   You break away and back off the way you came, until the squealing falls behind you.
   *goto ab_step_back
 The last rat goes still, and the scrabbling stops. There is nothing on them worth the knife.
+
+*goto ab_here
+
+*comment THE SKELETONS (2026-12-07, the designer; built for levels 2-3). The table offers one row of skeletons until four encounters have been met since the barrow last
+*comment refilled (ab_skels_met), shared by every place in ab_skel_hall. ab_skel_mix, rolled once per encounter page: 1 a skeleton warrior, 2 a skeleton archer, 3 both
+*comment (never two archers). They stand still in the passage, unaware: creep up (Stealth DC 12; their passive Perception is 9, raised for standing watch), let them come,
+*comment or back away (Stealth DC 10). Skeletons drop nothing (the designer, 2026-12-07). Library types "skeleton" and "skeleton_archer" (tools/enemy_catalog.json).
+*label ab_skel_encounter
+*if (not(ab_skel_page = page_id))
+  *set ab_skel_page page_id
+  *set ab_skels_met + 1
+  *rand ab_skel_mix 1 3
+*set dg_lit_here true
+
+*if (ab_skel_mix = 1)
+  A skeleton stands against the wall halfway along the passage, a rusted shortsword hanging from one hand and scraps of old mail on its ribs. It is turned half away from you, quite still. The skull tips a little, at nothing, and settles again.
+*elseif (ab_skel_mix = 2)
+  A skeleton stands against the wall halfway along the passage, an old shortbow in one hand and a few arrows in a rotten quiver at its hip. It is turned half away from you, quite still. The skull tips a little, at nothing, and settles again.
+*else
+  Two skeletons stand halfway along the passage. The nearer holds a rusted shortsword, and scraps of old mail hang on its ribs. The other stands a few paces behind with an old shortbow. Both are turned half away from you, quite still, and neither skull moves.
+*choice
+  # Creep up and strike first.@{show_stat_hints  [DEX (Stealth) DC 12, a pass takes the first strike]|}
+    *gosub_scene dice_engine roll_skill_check 12 "stealth" "" "" "" "" ""
+    *if (check_success)
+      You move along the wall a step at a time, setting each foot down slowly. @{(ab_skel_mix = 3) Neither skeleton turns|The skeleton stays as it is} until you are close enough to strike.
+
+      *set advantage true
+      *set combat_player_surprise true
+      [b][🗡️ Unnoticed: @{(ab_skel_mix = 3) the skeletons lose|the skeleton loses} the first turn and you strike with advantage][/b]
+    *else
+      Grit crunches under your boot. @{(ab_skel_mix = 3) Both skulls turn|The skull turns} toward you with a dry click, and @{(ab_skel_mix = 2) the bow comes up|the rusted sword comes up}.
+
+      *set combat_enemy_advantage true
+      [b][⚠️ Spotted: @{(ab_skel_mix = 3) the skeletons strike|the skeleton strikes} first][/b]
+    *goto ab_skel_fight
+  # Stand your ground and let @{(ab_skel_mix = 3) them|it} come.
+    You set your feet and wait. @{(ab_skel_mix = 3) The skulls turn toward you, slowly, and the pair come on|The skull turns toward you, slowly, and the skeleton comes on} with a dry rattle of bone.
+    *goto ab_skel_fight
+  # Back away quietly.@{show_stat_hints  [DEX (Stealth) DC 10]|}
+    *gosub_scene dice_engine roll_skill_check 10 "stealth" "" "" "" "" ""
+    *if (check_success)
+      You back away one careful step at a time, watching the @{(ab_skel_mix = 3) still shapes|still shape} until you are clear of the passage.
+      *goto ab_step_back
+    *else
+      Your heel scuffs the floor as you back away. @{(ab_skel_mix = 3) Both skulls snap|The skull snaps} round, and bone rattles as @{(ab_skel_mix = 3) they come|it comes} after you.
+
+      *set combat_enemy_advantage true
+      [b][⚠️ Spotted: @{(ab_skel_mix = 3) the skeletons strike|the skeleton strikes} first][/b]
+      *goto ab_skel_fight
+
+*label ab_skel_fight
+*comment An archer starts at Mid-Range, behind the warrior when there are two.
+*set scenery_combat_place "ashstone_barrow_hallway"
+*set combat_terrain_layout "fixed"
+*comment THE BATTLEFIELD in Hallway 12 (2026-12-07): you stand at lane 3, at a turn of the loop, where the corner gives cover from arrows; the skeletons stand at 4, in the
+*comment roots at the bottom of the loop (difficult terrain).
+*if (dg_pos = "asb_j12")
+  *set combat_terrain1_type "cover"
+  *set combat_terrain1_position 3
+  *set combat_terrain2_type "difficult_terrain"
+  *set combat_terrain2_position 4
+*set combat_is_nonlethal false
+*if (ab_skel_mix = 2)
+  *set combat_lib_1 "skeleton_archer"
+  *set combat_enemy_range 2
+*else
+  *set combat_lib_1 "skeleton"
+  *if (ab_skel_mix = 3)
+    *set combat_lib_2 "skeleton_archer"
+    *set combat_enemy2_range 2
+*gosub_scene dungeon dg_fight_prep
+*set combat_player_can_die true
+*set combat_no_morale true
+*gosub_scene combat fight_library
+*set combat_player_can_die false
+*set scenery_combat_place ""
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_enemy_epithet "the skeletons in the barrow"
+  *goto_scene death death_screen
+*if (combat_outcome = "rescued")
+  You go down hard, and the dark closes over you. When you come to, a long time has passed, and the passage is empty. You get up slowly.
+  *gosub_scene dungeon dg_blackout
+  *goto ab_here
+*if (combat_outcome = "fled")
+  You break away and back off the way you came, until the rattle of bone falls behind you.
+  *goto ab_step_back
+@{(ab_skel_mix = 3) The second skeleton|The skeleton} comes apart and drops in a heap of bones and rusted iron. Nothing in the heap is worth carrying.
 
 *goto ab_here
 
@@ -1906,7 +2005,9 @@ The giant spider lies on its back among the boulders, its legs curled in over it
   *set ab_sev_looted true
   *set has_morvath_signet true
   *set has_factors_amulet true
-*if (ab_sev = "dead_caught")
+*if (dg_pos = "asb_j12")
+  You crouch beside him against the wall.
+*elseif (ab_sev = "dead_caught")
   You go back down the passage to where he lies against the wall.
 *else
   He lies at the foot of the doorway in the cut silk.
@@ -1919,6 +2020,8 @@ At his throat, the cord you @{ab_sev_amulet saw|find} under his collar holds a d
 *line_break
 [b][🧿 Taken: Dark Amulet][/b]
 
+*if (dg_pos = "asb_j12")
+  *goto ab_j12_menu
 *goto ab_r4_menu
 
 *label ab_spider_drop
@@ -2177,12 +2280,24 @@ He sees it in your face before you move. "Wait. Wait! Name a price, any price, I
 *comment THE FAR BARROW (the designer plotted it, 2026-12-05): hallways 11 to 37 and rooms 6 to 10, placeholders to be filled in one at a time. Each page's
 *comment "Not yet described." line marks it as unwritten. The direction words follow the map file (tools/check_dungeon_map.js checks them).
 *comment ------------------------------------------------------------------------------------
+*comment HALLWAY 12 (2026-12-07, from the battle map): a passage one person wide that loops south and back north between the Webbed Hall and the Gilded Reliquary. Webs
+*comment choke the stretch by the hall (torn through if the man from the web ran this way), roots have broken through at the bottom of the loop, and broken stone lies in
+*comment the far corner. When he was caught and killed in the chase ("dead_caught"), his body lies here, and it can be searched from here as well as from the hall.
 *label ab_n_j12
 
 [b]◈ HALLWAY 12[/b]
 *line_break
-[i]Not yet described.[/i]
+The passage is barely wide enough for one person, and it doubles back on itself in a tight loop between the Webbed Hall and a firelit room to the east. Old grey webs choke the stretch nearest the hall@{((ab_sev = "fled") or (ab_sev = "dead_caught")) , torn through in a long rip where someone forced a way past in a hurry|}. At the bottom of the loop, a thick tangle of roots has broken out of the wall and spread across the floor, and broken stone lies heaped in the far corner.
+
+*if (ab_sev = "dead_caught")
+  *if (ab_sev_factor)
+    The Factor lies dead against the wall a dozen strides in, where he fell.
+  *else
+    The man from the web lies dead against the wall a dozen strides in, where he fell.
+*label ab_j12_menu
 *choice
+  *if ((ab_sev = "dead_caught") and (not(ab_sev_looted))) # Search his body.
+    *goto ab_sev_loot
   # Go west, into the Webbed Hall.
     *set dg_dest "asb_r4"
     *goto ab_move
@@ -2389,17 +2504,34 @@ He sees it in your face before you move. "Wait. Wait! Name a price, any price, I
 *comment ------------------------------------------------------------------------------------
 *comment Giant rats, three times a run at most (the picker never repeats a row in one run). Only Hallways 1 and 5 roll (ab_move, ab_wait).
 *comment One row while the refill's three rat encounters are not all met. Its id changes with each meeting (rats_1 to rats_3), so the run's no-repeat history never hides it.
+*comment Skeletons (2026-12-07) the same way, in the places ab_skel_hall names, four encounters a refill (skel_1 to skel_4). dg_dest is the place being rolled for, on a step
+*comment and on a wait (ab_wait sets it), so a rat hallway never offers skeletons and Hallway 12 never offers rats.
 *label ab_table
 *set dg_trow_count 0
-*if (ab_rats_met < 3)
+*gosub ab_rat_hall dg_dest
+*gosub ab_skel_hall dg_dest
+*if ((ab_rat_here) and (ab_rats_met < 3))
   *set dg_trow_count 1
   *set dg_trow_id_1 ("rats_" & (ab_rats_met + 1))
   *set dg_trow_lo_1 1
   *set dg_trow_hi_1 1
+*if ((ab_skel_here) and (ab_skels_met < 4))
+  *set dg_trow_count 1
+  *set dg_trow_id_1 ("skel_" & (ab_skels_met + 1))
+  *set dg_trow_lo_1 1
+  *set dg_trow_hi_1 1
 *return
+
+*comment The Dev Hub's skeleton fight (dev_hub.txt dev_barrow_skeletons): the run is begun at the door, ab_skel_mix and ab_skel_page are already set, so the page neither
+*comment rolls nor counts the meeting. It puts the player in Hallway 12 as if they had come from the Webbed Hall.
+*label ab_dev_skel
+*set dg_pos "asb_j12"
+*set dg_from "asb_r4"
+*goto ab_skel_encounter
 
 *label ab_respawn
 *set ab_rats_met 0
+*set ab_skels_met 0
 *set dg_done_asb_x1 false
 *set dg_done_asb_r1 false
 *set dg_done_asb_j1 false

@@ -144,6 +144,10 @@
   *set aeb_profile "caster"
 *if (aeb_type = "wight")
   *set aeb_profile "bruiser"
+*if (aeb_type = "skeleton")
+  *set aeb_profile "bruiser"
+*if (aeb_type = "skeleton_archer")
+  *set aeb_profile "sharpshooter"
 *comment GEN:END enemy_profile_map
 *comment Slot 0 is the inert placeholder quicktest's branch walk needs: it also walks the else branch below with slot 1, where this prefix would otherwise still be empty. Real slots 2 and up set it before use.
 *temp aeb_p "combat_enemy0_"
@@ -214,6 +218,10 @@
   *set aem_morale "fearless"
 *if (aem_type = "wight")
   *set aem_morale "fearless"
+*if (aem_type = "skeleton")
+  *set aem_morale "fearless"
+*if (aem_type = "skeleton_archer")
+  *set aem_morale "fearless"
 *comment GEN:END enemy_morale_map
 *set {(("combat_enemy" & aem_slot) & "_morale")} aem_morale
 *return
@@ -272,6 +280,10 @@
 *if (aect_type = "twig_blight")
   *set aect_value "plant"
 *if (aect_type = "wight")
+  *set aect_value "undead"
+*if (aect_type = "skeleton")
+  *set aect_value "undead"
+*if (aect_type = "skeleton_archer")
   *set aect_value "undead"
 *comment GEN:END enemy_creature_type_map
 *if (aect_slot = 1)
@@ -544,6 +556,10 @@
   *gosub apply_type_twig_blight
 *if (combat_apply_type = "wight")
   *gosub apply_type_wight
+*if (combat_apply_type = "skeleton")
+  *gosub apply_type_skeleton
+*if (combat_apply_type = "skeleton_archer")
+  *gosub apply_type_skeleton_archer
 *comment GEN:END enemy_type_dispatch
 *gosub assign_enemy_behavior_profile combat_apply_slot combat_apply_type
 *gosub assign_enemy_size combat_apply_slot combat_apply_type
@@ -1040,6 +1056,68 @@
 *gosub apply_ability_score_range apt_p "wisdom" 10 12
 *gosub apply_ability_score_range apt_p "charisma" 10 12
 *gosub apply_derived_combat_bonuses apt_p
+*set {(apt_p & "immune_types")} "poison"
+*return
+
+*label apply_type_skeleton
+*comment The 2024 Monster Manual Skeleton (CR 1/2): 13 HP, AC 14, Shortsword +5 for 1d6+3 piercing (the derived DEX bonuses give exactly that). Bludgeoning vulnerability and poison immunity;
+*comment the engine already makes every undead immune to the Poisoned condition. Mindless and fearless: it never breaks or flees. Built for the Ashstone Barrow (2026-12-07), meant for levels 2-3.
+*comment One block for every slot: apt_p is the bare combat_enemy_ prefix for slot 1 and combat_enemyN_ for the rest.
+*temp apt_p "combat_enemy_"
+*if (combat_apply_slot > 1)
+  *set apt_p (("combat_enemy" & combat_apply_slot) & "_")
+*set {(apt_p & "name")} "Skeleton"
+*set {(apt_p & "hp")} 13
+*set {(apt_p & "max_hp")} 13
+*set {(apt_p & "ac")} 14
+*set {(apt_p & "dmg_dice_sides")} 6
+*set {(apt_p & "epithet")} "the skeleton"
+*set {(apt_p & "dmg_type")} "piercing"
+*set {(apt_p & "prof")} 2
+*set {(("combat_enemy" & combat_apply_slot) & "_prof")} 2
+*set {(("combat_enemy" & combat_apply_slot) & "_resolve")} 0
+*gosub apply_ability_score_range apt_p "strength" 10 10
+*gosub apply_ability_score_range apt_p "dexterity" 16 16
+*gosub apply_ability_score_range apt_p "constitution" 15 15
+*gosub apply_ability_score_range apt_p "intelligence" 6 6
+*gosub apply_ability_score_range apt_p "wisdom" 8 8
+*gosub apply_ability_score_range apt_p "charisma" 5 5
+*gosub apply_derived_combat_bonuses apt_p
+*set {(apt_p & "vulnerable_types")} "bludgeoning"
+*set {(apt_p & "immune_types")} "poison"
+*return
+
+*label apply_type_skeleton_archer
+*comment The same Skeleton with its Shortbow (+5, 1d6+3 piercing). Cornered, it draws its shortsword (the sidearm, the same bonuses); those lines are flavor_type_skeleton_archer_dagger.
+*comment Built for the Ashstone Barrow (2026-12-07).
+*comment One block for every slot: apt_p is the bare combat_enemy_ prefix for slot 1 and combat_enemyN_ for the rest.
+*temp apt_p "combat_enemy_"
+*if (combat_apply_slot > 1)
+  *set apt_p (("combat_enemy" & combat_apply_slot) & "_")
+*set {(apt_p & "name")} "Skeleton Archer"
+*set {(apt_p & "hp")} 13
+*set {(apt_p & "max_hp")} 13
+*set {(apt_p & "ac")} 14
+*set {(apt_p & "dmg_dice_sides")} 6
+*set {(apt_p & "epithet")} "the skeleton archer"
+*set {(apt_p & "dmg_type")} "piercing"
+*set {(apt_p & "weapon_type")} "ranged"
+*set {(apt_p & "prof")} 2
+*set {(("combat_enemy" & combat_apply_slot) & "_prof")} 2
+*set {(("combat_enemy" & combat_apply_slot) & "_resolve")} 0
+*gosub apply_ability_score_range apt_p "strength" 10 10
+*gosub apply_ability_score_range apt_p "dexterity" 16 16
+*gosub apply_ability_score_range apt_p "constitution" 15 15
+*gosub apply_ability_score_range apt_p "intelligence" 6 6
+*gosub apply_ability_score_range apt_p "wisdom" 8 8
+*gosub apply_ability_score_range apt_p "charisma" 5 5
+*gosub apply_derived_combat_bonuses apt_p
+*set {(apt_p & "sidearm_weapon_type")} "melee"
+*set {(apt_p & "sidearm_atk_bonus")} {(apt_p & "atk_bonus")}
+*set {(apt_p & "sidearm_dmg_dice_sides")} 6
+*set {(apt_p & "sidearm_dmg_bonus")} {(apt_p & "dmg_bonus")}
+*set {(apt_p & "sidearm_dmg_type")} "piercing"
+*set {(apt_p & "vulnerable_types")} "bludgeoning"
 *set {(apt_p & "immune_types")} "poison"
 *return
 *comment GEN:END enemy_type_labels

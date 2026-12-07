@@ -1,0 +1,66 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "note": "The Factor was caught and killed in the chase (dead_caught, his name learned): step east from the Webbed Hall into Hallway 12 on a high roll (no encounter), read the torn webs and his body, and search it there. The ring and amulet are taken and the page goes back to the hallway menu.",
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 4,
+    "ab_seen": true,
+    "ab_brigands": "dead",
+    "ab_inner": "dead",
+    "ab_loot_taken": true,
+    "ab_inner_loot_taken": true,
+    "current_district": "ashstone_barrow",
+    "dg_in_run": true,
+    "dg_table": "ashstone_barrow",
+    "dg_pos": "asb_r4",
+    "dg_lit_here": true,
+    "ab_spider": "dead",
+    "ab_spider_harvested": true,
+    "ab_sev": "dead_caught",
+    "ab_sev_factor": true,
+    "ab_sev_met": true,
+    "ab_r4_east_open": true
+  },
+  "steps": [
+    {
+      "pick": "Go east, into the passage",
+      "rand": "high"
+    },
+    {
+      "pick": "Search his body"
+    }
+  ],
+  "watch": [
+    "dg_pos",
+    "ab_sev_looted",
+    "has_morvath_signet",
+    "has_factors_amulet",
+    "dg_encounter"
+  ],
+  "expect": {
+    "vars": {
+      "dg_pos": "asb_j12",
+      "ab_sev_looted": true,
+      "has_morvath_signet": true,
+      "has_factors_amulet": true
+    },
+    "text": [
+      "HALLWAY 12",
+      "torn through in a long rip",
+      "The Factor lies dead against the wall",
+      "You crouch beside him against the wall",
+      "Taken: Dark Amulet"
+    ],
+    "noText": [
+      "Not yet described"
+    ]
+  }
+}

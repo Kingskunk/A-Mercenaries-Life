@@ -2310,6 +2310,12 @@
   *gosub flavor_type_zombie
 *if (fft_type = "wight")
   *gosub flavor_type_wight
+*if (fft_type = "skeleton")
+  *gosub flavor_type_skeleton
+*if (fft_type = "skeleton_archer")
+  *gosub flavor_type_skeleton_archer
+*if (fft_type = "skeleton_archer_dagger")
+  *gosub flavor_type_skeleton_archer_dagger
 *return
 
 *label flavor_ally_dagger
@@ -2803,6 +2809,90 @@
 *if (fft_v = 8)
   *set fft_hit "$!{combat_enemy_epithet} swings backhanded with terrible dead weight, and the blow tears across your shoulder."
   *set fft_miss "You lean back from a stiff backhand swing, and the cold iron hums a hair's breadth past your chin."
+*return
+
+*label flavor_type_skeleton
+*comment The barrow's skeleton warrior (2026-12-07): a rusted shortsword, dry bone, no breath. It thrusts and cuts with a fighter's old habits.
+*if (fft_v = 1)
+  *set fft_hit "$!{combat_enemy_epithet} steps in with a dry rattle and drives the rusted shortsword into your side, quick as a living fighter."
+  *set fft_miss "$!{combat_enemy_epithet} lunges, bones clicking, and you turn your hip so the rusted point slides past your ribs."
+*if (fft_v = 2)
+  *set fft_hit "The rusted blade comes round in a flat cut, and ${combat_enemy_epithet} opens a stinging line across your forearm."
+  *set fft_miss "$!{combat_enemy_epithet} cuts low for your thigh, and you step back as the notched edge whistles short."
+*if (fft_v = 3)
+  *set fft_hit "$!{combat_enemy_epithet} feints high with a jerk of the skull, then stabs low, and the point bites into your thigh."
+  *set fft_miss "$!{combat_enemy_epithet} feints at your face and stabs low, but you read the trick and slap the thrust aside."
+*if (fft_v = 4)
+  *set fft_hit "Joints grind as ${combat_enemy_epithet} drives forward, and the shortsword punches into your shoulder."
+  *set fft_miss "$!{combat_enemy_epithet} drives straight at your chest, and you sidestep as the rusted point stabs through empty air."
+*if (fft_v = 5)
+  *set fft_hit "$!{combat_enemy_epithet} hacks down at your collar, and the dull edge lands hard enough to jar your whole arm."
+  *set fft_miss "$!{combat_enemy_epithet} hacks down at your head, and you duck under the swing as dust sifts from the bones."
+*if (fft_v = 6)
+  *set fft_hit "A bony hand shoves at your shoulder to turn you, and ${combat_enemy_epithet} slips the blade in under your arm."
+  *set fft_miss "A bony hand grabs at your sleeve, but you twist free before the shortsword can follow it in."
+*if (fft_v = 7)
+  *set fft_hit "$!{combat_enemy_epithet} thrusts twice in a dry clatter of joints, and the second stab catches your hip."
+  *set fft_miss "$!{combat_enemy_epithet} thrusts twice, fast, and you give ground both times as the point finds nothing."
+*if (fft_v = 8)
+  *set fft_hit "Empty sockets fixed on you, ${combat_enemy_epithet} cuts backhand, and the rusted edge rakes across your ribs."
+  *set fft_miss "$!{combat_enemy_epithet} swings backhand at your ribs, and you lean away as the blade scrapes past."
+*return
+
+*label flavor_type_skeleton_archer
+*comment The barrow's skeleton archer (2026-12-07): an old shortbow drawn by bone fingers, with the creak of the string and no breath behind it.
+*if (fft_v = 1)
+  *set fft_hit "$!{combat_enemy_epithet} draws with a creak of old wood and bone, and the arrow thuds into your shoulder."
+  *set fft_miss "$!{combat_enemy_epithet} draws and looses, but you drop as the string snaps, and the arrow hisses past overhead."
+*if (fft_v = 2)
+  *set fft_hit "Bone fingers let go, and an arrow from ${combat_enemy_epithet} cuts across your thigh in a hot, ragged line."
+  *set fft_miss "Bone fingers let go, and the arrow from ${combat_enemy_epithet} skips past your foot."
+*if (fft_v = 3)
+  *set fft_hit "$!{combat_enemy_epithet} turns the empty skull toward you and shoots in one stiff motion, and the arrow takes you in the side."
+  *set fft_miss "$!{combat_enemy_epithet} shoots in one stiff motion, and you twist as the arrow tugs past your ribs."
+*if (fft_v = 4)
+  *set fft_hit "The string creaks back to the jaw of ${combat_enemy_epithet}, and the arrow punches into your forearm."
+  *set fft_miss "The string creaks back, and you step aside before ${combat_enemy_epithet} lets go, so the arrow flies wide."
+*if (fft_v = 5)
+  *set fft_hit "$!{combat_enemy_epithet} shoots low, and the arrow bites into your calf with a jolt that runs up your leg."
+  *set fft_miss "$!{combat_enemy_epithet} shoots low for your legs, and you hop clear as the arrow skids along the floor."
+*if (fft_v = 6)
+  *set fft_hit "An arrow from ${combat_enemy_epithet} comes too fast to follow, and you feel it strike your hip before you see it."
+  *set fft_miss "An arrow from ${combat_enemy_epithet} whips by close enough that you hear the fletching rattle past your ear."
+*if (fft_v = 7)
+  *set fft_hit "$!{combat_enemy_epithet} nocks, draws and shoots without a pause, and the arrow catches you high on the chest."
+  *set fft_miss "$!{combat_enemy_epithet} nocks and shoots without a pause, but you were already moving, and the shot goes behind you."
+*if (fft_v = 8)
+  *set fft_hit "Bone rattles on wood as ${combat_enemy_epithet} looses, and the arrow scores a burning cut along your ribs."
+  *set fft_miss "Bone rattles on wood as ${combat_enemy_epithet} looses, and the arrow flies on behind you."
+*return
+
+*label flavor_type_skeleton_archer_dagger
+*comment The skeleton archer cornered (2026-12-07): the bow dropped or swung aside, a rusted shortsword drawn from the hip.
+*if (fft_v = 1)
+  *set fft_hit "$!{combat_enemy_epithet} lets the bow swing aside, draws a rusted shortsword, and stabs it into your side."
+  *set fft_miss "$!{combat_enemy_epithet} drops the bow and drags out a shortsword, but the first stab comes late, and you slip it."
+*if (fft_v = 2)
+  *set fft_hit "Too close to shoot, ${combat_enemy_epithet} cuts at you with a rusted shortsword and opens a gash across your forearm."
+  *set fft_miss "Too close to shoot, ${combat_enemy_epithet} cuts at you with a rusted shortsword, and you catch the blow and push it away."
+*if (fft_v = 3)
+  *set fft_hit "$!{combat_enemy_epithet} jabs with the shortsword in short, stiff strokes, and one gets through to your hip."
+  *set fft_miss "$!{combat_enemy_epithet} jabs with the shortsword in short, stiff strokes, and you give ground until they run out."
+*if (fft_v = 4)
+  *set fft_hit "$!{combat_enemy_epithet} shoves the bow aside and thrusts with the shortsword, and the point finds your shoulder."
+  *set fft_miss "$!{combat_enemy_epithet} shoves the bow aside and thrusts with the shortsword, but you knock the point away."
+*if (fft_v = 5)
+  *set fft_hit "Bone clicks as ${combat_enemy_epithet} lunges in close, and the rusted blade rakes your ribs."
+  *set fft_miss "Bone clicks as ${combat_enemy_epithet} lunges in close, and you turn so the blade only scrapes your sleeve."
+*if (fft_v = 6)
+  *set fft_hit "$!{combat_enemy_epithet} swings the shortsword low, and the notched edge bites into your thigh."
+  *set fft_miss "$!{combat_enemy_epithet} swings the shortsword low, and you step back as it cuts empty air."
+*if (fft_v = 7)
+  *set fft_hit "A bony elbow shoves you back a step, and ${combat_enemy_epithet} stabs the shortsword into the gap it made."
+  *set fft_miss "A bony elbow shoves at you, but you hold your feet, and the stab that follows goes wide."
+*if (fft_v = 8)
+  *set fft_hit "$!{combat_enemy_epithet} hacks down with the shortsword, and the blow lands across your collarbone with a dull crack."
+  *set fft_miss "$!{combat_enemy_epithet} hacks down with the shortsword, and you duck aside as the rusted edge chops down past your shoulder."
 *return
 
 *label flavor_type_mire_rat

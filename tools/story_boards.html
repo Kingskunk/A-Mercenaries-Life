@@ -17,6 +17,8 @@
   TEST FROM A PATH (2026-12-06): "Make a test from a path" (board panel) turns on path mode: clicking cards lists them in order (numbered on the board) and
   "Write and run" posts them to /api/path-script, which finds the buttons between each card's scene label and the next, writes a play-script skeleton
   beside the scene's other scripts, runs it once and says which cards it reached. The skeleton still needs its stats, forced rolls and expect block.
+  FLAG LEDGER (2026-12-07): /api/ledger?name=<board> (loaded with the test badges) gives every flag the cards name with where the scenes create, set and
+  read it. The board panel and a card's panel list them (click a line to open the editor there); a flag chip turns red with the problem in its tooltip.
 -->
 <style>
   :root { --bg: #17140f; --panel: #221d16; --line: #4a3f30; --text: #e9e1d2; --dim: #9c8f7a; --brass: #d8a93b; --red: #e0533d; }
@@ -153,7 +155,7 @@ var STATUS = {
 };
 var COLORS = ["", "#d8a93b", "#e0533d", "#7bbf5e", "#6fb3d2", "#b48ce0", "#e08fb8", "#c8c0b0"];
 var boards = [], cur = "", B = null, version = "", sel = [], selThread = "", selFrame = "", undo = [], dirty = false, saveTimer = 0, flags = null, scenes = null, maps = null;
-var view = { x: 40, y: 40, z: 1 }, filter = {}, searchWords = [], cov = null, covRunning = false;
+var view = { x: 40, y: 40, z: 1 }, filter = {}, searchWords = [], cov = null, covRunning = false, ledger = null;
 var pathMode = null, pathResult = null, pathBusy = false, pathName = "";   // test from a path: the card ids picked in order (null when off), the last run's answer
 var stage = document.getElementById("stage"), world = document.getElementById("world"), cardsEl = document.getElementById("cards"), framesEl = document.getElementById("frames"), tg = document.getElementById("tg");
 var cardEls = {};
@@ -185,7 +187,7 @@ function openBoard(name, cardId) {
     document.getElementById("boardSel").value = name;
     sel = []; selThread = ""; selFrame = ""; undo = []; setSaved("");
     location.hash = name + (cardId ? "/" + cardId : "");
-    cov = null;
+    cov = null; ledger = null;
     render();
     if (cardId && card(cardId)) focusCard(cardId); else fit();
     panel();
@@ -195,12 +197,64 @@ function openBoard(name, cardId) {
 // ---------- tests ----------
 function loadCoverage() {
   var name = cur; if (!name) return;
+  loadLedger();
   api("/api/coverage?name=" + encodeURIComponent(name)).then(function (d) {
     if (name !== cur || d.error) return; cov = d; render();
     // Leave the side panel alone while something in it is being typed into; it picks the tests up on its next redraw.
     var a = document.activeElement, P = document.getElementById("panel");
     if (!(a && P.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) panel();
   });
+}
+// ---------- flag ledger ----------
+function loadLedger() {
+  var name = cur; if (!name) return;
+  api("/api/ledger?name=" + encodeURIComponent(name)).then(function (d) {
+    if (name !== cur || d.error) return; ledger = {}; d.flags.forEach(function (f) { ledger[f.name.toLowerCase()] = f; }); render();
+    var a = document.activeElement, P = document.getElementById("panel");
+    if (!(a && P.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) panel();
+  });
+}
+function ledgerOf(n) { return ledger && n ? ledger[String(n).toLowerCase()] || null : null; }
+function countWord(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+function flagCounts(f) {
+  var dev = f.sets.concat(f.reads).filter(function (x) { return x.dev; }).length;
+  return countWord(f.sets.length, "set") + ", " + countWord(f.reads.length, "read") + (dev ? " (" + dev + " in the dev hub)" : "");
+}
+function flagItemHtml(f, open) {
+  var where = function (head, xs) {
+    if (!xs.length) return "";
+    return '<p class="dim" style="margin:6px 0 2px">' + head + '</p><ul class="list">' + xs.map(function (x) {
+      return '<li class="go" data-open="' + esc(x.file) + ":" + x.line + '" title="Open in the editor: ' + esc(x.file + ":" + x.line) + '"><span>' + esc(x.file.replace(/^.*\//, "").replace(/\.txt$/, "") + ":" + x.line) + (x.dev ? " (dev hub)" : "") + ' <span class="dim">' + esc(x.text) + "</span></span></li>";
+    }).join("") + "</ul>";
+  };
+  return "<details" + (open ? " open" : "") + "><summary>" + (f.problems.length ? '<b class="warn">⚠</b> ' : "") + "⚑ " + esc(f.name) + ' <span class="dim">' + esc(flagCounts(f)) + "</span></summary>" +
+    f.problems.map(function (m) { return '<p class="warn">' + esc(m) + "</p>"; }).join("") +
+    f.notes.map(function (m) { return '<p class="dim">' + esc(m) + "</p>"; }).join("") +
+    '<p class="dim" style="margin:6px 0 2px">Cards</p><ul class="list">' + f.cards.map(function (c) { return '<li class="go" data-gocard="' + c.id + '"><span>' + esc(c.title || "Untitled") + (c.value ? ' <span class="dim">= ' + esc(c.value) + "</span>" : "") + "</span></li>"; }).join("") + "</ul>" +
+    where("Created", f.created) + where("Set", f.sets) + where("Read", f.reads) +
+    (f.js.length ? '<p class="help">Also named in ' + esc(f.js.join(", ")) + ".</p>" : "") + "</details>";
+}
+function boardFlagsHtml() {
+  if (!ledger) return '<h3>Flags</h3><p class="dim">Loading…</p>';
+  var all = Object.keys(ledger).map(function (k) { return ledger[k]; });
+  if (!all.length) return '<h3>Flags</h3><p class="dim">No card names a game flag yet.</p>';
+  var bad = all.filter(function (f) { return f.problems.length; });
+  return "<h3>Flags</h3><p class=\"dim\">" + all.length + " flags named on cards; " + (bad.length ? '<span class="warn">' + bad.length + " with a problem</span>" : "no problems") + '.</p><p><button id="ledgerRefresh" title="Read the scene files again">Refresh flags</button></p>' +
+    all.map(function (f) { return flagItemHtml(f, false); }).join("");
+}
+function cardFlagsHtml(c) {
+  var fs = c.links.filter(function (l) { return l.type === "flag"; }).map(function (l) { return ledgerOf(l.name); }).filter(Boolean);
+  return fs.length ? "<h3>Flags</h3>" + fs.map(function (f) { return flagItemHtml(f, f.problems.length > 0); }).join("") : "";
+}
+function wireFlags(P) {
+  P.querySelectorAll("[data-open]").forEach(function (el) {
+    el.onclick = function () {
+      var v = el.getAttribute("data-open"), i = v.lastIndexOf(":");
+      api("/api/open", { file: v.slice(0, i), line: +v.slice(i + 1) }).then(function (d) { toast(d.ok ? "Opened " + d.file + " at line " + d.line + " (" + d.editor + ")" : d.error, !d.ok); });
+    };
+  });
+  P.querySelectorAll("[data-gocard]").forEach(function (el) { el.onclick = function () { focusCard(el.getAttribute("data-gocard")); }; });
+  var lr = document.getElementById("ledgerRefresh"); if (lr) lr.onclick = function () { loadLedger(); };
 }
 function cardTests(c) { return cov && cov.cards[c.id] ? cov.cards[c.id] : null; }
 function hasLabelLink(c) { return c.links.some(function (l) { return l.type === "scene" && l.label; }); }
@@ -325,7 +379,10 @@ function chipHtml(l, ci, li) {
   if (l.type === "scene") return '<span class="chip" data-link="' + ci + ":" + li + '" title="Open in the editor: ' + esc(l.file + (l.label ? " at *label " + l.label : "")) + '">📄 ' + esc(l.file.replace(/^.*\//, "").replace(/\.txt$/, "") + (l.label ? " › " + l.label : "")) + "</span>";
   if (l.type === "map") return '<span class="chip" data-link="' + ci + ":" + li + '" title="Open in the plotter">🗺 ' + esc(l.map + (l.node ? " › " + l.node : "")) + "</span>";
   if (l.type === "draft") return '<span class="chip" data-link="' + ci + ":" + li + '" title="Play the draft from here: ' + esc(l.file + (l.section ? " › " + l.section : "")) + '">▶ ' + esc(l.file.replace(/^.*\//, "").replace(/\.md$/, "") + (l.section ? " › " + l.section : "")) + "</span>";
-  if (l.type === "flag") { var bad = flags && flags.indexOf(l.name) < 0; return '<span class="chip' + (bad ? " bad" : "") + '" data-link="' + ci + ":" + li + '" title="' + (bad ? "Not in startup.txt yet" : "Game flag") + '">⚑ ' + esc(l.name + (l.value ? " = " + l.value : "")) + "</span>"; }
+  if (l.type === "flag") {
+    var lf = ledgerOf(l.name), bad = lf ? lf.problems.length > 0 : flags && flags.indexOf(l.name) < 0;
+    var tip = lf ? flagCounts(lf) + (lf.problems.length ? ": " + lf.problems.join("; ") : "") : bad ? "Not in startup.txt yet" : "Game flag";
+    return '<span class="chip' + (bad ? " bad" : "") + '" data-link="' + ci + ":" + li + '" title="' + esc(tip) + '">⚑ ' + esc(l.name + (l.value ? " = " + l.value : "")) + "</span>"; }
   return "";
 }
 function matches(c) {
@@ -444,9 +501,9 @@ function panel() {
       '<h3>How it works</h3><div class="help"><p><b>Double-click</b> empty space: a new card. <b>N</b> adds one mid-view.</p><p><b>Drag the gold dot</b> on a card\'s right edge onto another card: a thread. Click a thread to label it.</p>' +
       '<p><b>Shift-click</b> or <b>Shift-drag</b> to select several, then <b>F</b> or Frame to box them.</p><p><b>Delete</b> removes the selection, <b>Ctrl+Z</b> undoes, <b>0</b> fits the board.</p>' +
       '<p>A card can link to a <b>scene label</b> (opens your editor), a <b>dungeon map place</b> (opens the plotter, which lists the cards that point at that place) and <b>game flags</b> (red if not in startup.txt).</p>' +
-      '<p>Card text takes <b>**bold**</b>, <i>*italic*</i> and "- " lists.</p></div>' + draftHtml() + boardTestsHtml() +
+      '<p>Card text takes <b>**bold**</b>, <i>*italic*</i> and "- " lists.</p></div>' + draftHtml() + boardTestsHtml() + boardFlagsHtml() +
       '<p><button id="startPath" title="Click cards in the order the player meets them; it writes a play-script skeleton with the buttons between them and runs it">Make a test from a path</button></p>';
-    wireBoardTests(P); wireDraft();
+    wireBoardTests(P); wireFlags(P); wireDraft();
     document.getElementById("startPath").onclick = function () { pathMode = []; pathResult = null; sel = []; stage.classList.add("pathing"); render(); panel(); };
     document.getElementById("bTitle").onfocus = snapshot;
     document.getElementById("bTitle").oninput = function () { B.title = this.value; changed(); };
@@ -462,8 +519,9 @@ function panel() {
     "<h3>Links</h3><ul class=\"list\" id=\"linkList\">" + (c.links.map(linkRow).join("") || '<li class="dim">None.</li>') + "</ul>" +
     '<div class="addlink"><select id="lType"><option value="scene">Add a scene label…</option><option value="map">Add a dungeon map place…</option><option value="flag">Add a game flag…</option><option value="draft">Add a draft section…</option></select><div id="lFields"></div><button id="lAdd">Add link</button></div>' +
     "<h3>Threads</h3><ul class=\"list\">" + (threads.map(function (t) { var o = card(t.from === c.id ? t.to : t.from); return '<li data-gothread="' + t.id + '" style="cursor:pointer"><span>' + (t.from === c.id ? "→ " : "← ") + esc(o ? o.title : "?") + (t.label ? ' <span class="dim">(' + esc(t.label) + ")</span>" : "") + "</span></li>"; }).join("") || '<li class="dim">None. Drag the gold dot onto another card.</li>') + "</ul>" +
-    cardTestsHtml(c) +
+    cardTestsHtml(c) + cardFlagsHtml(c) +
     '<p style="margin-top:12px"><button id="cDup">Duplicate</button> <button id="cDel">Delete card</button></p>';
+  wireFlags(P);
   var rc = document.getElementById("runCard"); if (rc) rc.onclick = function () { runTests({ names: cardTests(c).scripts.map(function (s) { return s.name; }) }, "this card's scripts"); };
   document.getElementById("cStatus").value = c.status || "";
   ["cTitle", "cText"].forEach(function (id) { document.getElementById(id).onfocus = snapshot; });

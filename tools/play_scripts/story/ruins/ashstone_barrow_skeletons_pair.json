@@ -1,0 +1,142 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_skel_encounter",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "note": "A skeleton warrior and a skeleton archer in Hallway 12 (ab_skel_mix 3, pinned by ab_skel_page so the page neither rolls nor counts). Creep up, win, and nothing drops.",
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 4,
+    "character_level": 2,
+    "hp_max": 21,
+    "hp_current": 21,
+    "ab_seen": true,
+    "ab_brigands": "dead",
+    "ab_inner": "dead",
+    "ab_loot_taken": true,
+    "ab_inner_loot_taken": true,
+    "current_district": "ashstone_barrow",
+    "ab_spider": "dead",
+    "ab_sev": "dead_here",
+    "ab_sev_looted": true,
+    "ab_spider_harvested": true,
+    "ab_r4_east_open": true,
+    "dg_in_run": true,
+    "dg_table": "ashstone_barrow",
+    "dg_pos": "asb_j12",
+    "dg_from": "asb_r4",
+    "dg_lit_here": true,
+    "page_id": 900,
+    "ab_skel_page": 900,
+    "ab_skel_mix": 3,
+    "ab_skels_met": 1
+  },
+  "steps": [
+    {
+      "pick": "Creep up and strike first",
+      "rand": "high"
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "Push forward",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    }
+  ],
+  "watch": [
+    "combat_outcome",
+    "ab_skels_met",
+    "ab_skel_mix",
+    "dg_pos",
+    "hp_current"
+  ],
+  "expect": {
+    "vars": {
+      "combat_outcome": "victory",
+      "ab_skels_met": 1
+    },
+    "text": [
+      "Two skeletons stand halfway along the passage",
+      "Unnoticed: the skeletons lose the first turn",
+      "Skeleton Archer",
+      "The second skeleton comes apart",
+      "HALLWAY 12"
+    ]
+  }
+}
