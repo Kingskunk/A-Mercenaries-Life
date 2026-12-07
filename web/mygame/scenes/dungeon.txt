@@ -79,6 +79,7 @@
 *comment Refills the dungeon: every encounter roll and every room is new again. The map and the chalk are not touched.
 *label dg_respawn
 *set {(("dg_reset_day_" & dg_table))} campaign_day
+*set {(("dg_lurk_node_" & dg_table))} ""
 *set dg_done_none false
 *if (dg_table = "silt_conduits")
   *gosub_scene port_valen/port_valen_silt_conduits pvsc_respawn
@@ -476,6 +477,8 @@
 *comment   dg_step         one move: the caller sets dg_dest (the node id) and dg_dest_hall (true for a hallway). It moves dg_pos, counts the step, spends 10 minutes (more when overloaded)
 *comment                   (advance_time), burns one step of light, and on a hallway step rolls a 40% chance of an encounter from dg_table (never twice running; the
 *comment                   no-repeat history is dg_pick's). Results: dg_enc_now and dg_encounter, dg_light_out_now. One lock for the whole step.
+*comment   dg_flee_mark    after fleeing or backing away from a rolled encounter: it stays at dg_pos (dg_lurk_node_/dg_lurk_id_<table>), and the next step
+*comment                   into that place meets it again with no roll (dg_enc_return true), until the dungeon refills (dg_respawn).
 *comment   dg_light_prompt a choice to light a torch (about an hour, 6 steps) or the lantern (a flask of lamp oil, 24 steps), or go on in the dark; skipped when the
 *comment                   player sees in the dark, is already lit, or has nothing to light. Asked at the mouth and whenever the light dies.
 *comment   dg_dark_check  derives dg_dark (in a run, not sees_in_dark, no light left). Dark means disadvantage on every d20 roll (roll_d20_check) and enemy advantage in a
@@ -540,6 +543,15 @@
   [b][No light: disadvantage on every roll, and enemies strike first][/b]
 *return
 
+*comment dg_flee_mark: the encounter at dg_pos (dg_encounter) stays there after the player flees its fight or backs away from it. Call it right before the step back
+*comment (dg_step); it does nothing once this page's step has run, so a replay, which reads the moved dg_pos, never marks the wrong place. One waiting encounter per dungeon.
+*label dg_flee_mark
+*comment dg_enc_live: the fight came from a step's or a wait's encounter roll, not from a place's own fixed occupant (those stay where they are anyway).
+*if (dg_enc_live and ((not(dg_step_locked)) or (not(locked_dg_step_page_id = page_id))))
+  *set {(("dg_lurk_node_" & dg_table))} dg_pos
+  *set {(("dg_lurk_id_" & dg_table))} dg_encounter
+*return
+
 *label dg_step
 *if (not(dg_step_locked)) or (not(locked_dg_step_page_id = page_id))
   *gosub dg_dark_check
@@ -549,6 +561,8 @@
   *set dg_pos dg_dest
   *set dg_steps + 1
   *set dg_enc_now false
+  *set dg_enc_return false
+  *set dg_enc_live false
   *set dg_light_out_now false
   *set dg_torch_fed_now false
   *gosub_scene calendar calc_load
@@ -585,7 +599,17 @@
   *if ((dg_dark) and (not(dg_was_dark)))
     *if (not(dg_light_out_now))
       *set dg_fell_dark true
-  *if (dg_dest_hall)
+  *comment ENEMIES STAY WHERE YOU LEFT THEM (2026-12-07, the designer): a creature the player fled from or backed away from waits in that place (dg_flee_mark) until the
+  *comment player steps back in, with no roll, chalk or no chalk, or until the dungeon refills. dg_enc_return tells the dungeon's encounter page it is the same meeting.
+  *temp dgs_lurk {(("dg_lurk_node_" & dg_table))}
+  *if ((not(dgs_lurk = "")) and (dgs_lurk = dg_dest))
+    *set dg_encounter {(("dg_lurk_id_" & dg_table))}
+    *set {(("dg_lurk_node_" & dg_table))} ""
+    *set dg_enc_now true
+    *set dg_enc_live true
+    *set dg_enc_return true
+    *set dg_prev_enc true
+  *elseif (dg_dest_hall)
     *comment No encounter roll on a chalked junction (a stretch the player knows) or on one whose roll has already been made since the last refill (dg_done_<node>): walking back over ground does not find
     *comment anything new. The roll that is made is remembered, whatever it found; a step right after an encounter makes no roll and is not remembered.
     *temp dgs_marked {(("dg_mark_" & dg_dest))}
@@ -603,6 +627,7 @@
           *gosub dg_pick
           *if (not(dg_encounter = "none"))
             *set dg_enc_now true
+            *set dg_enc_live true
             *set dg_prev_enc true
   *else
     *set dg_prev_enc false
@@ -622,6 +647,8 @@
   *set dg_torch_fed_now false
   *set dg_fell_dark false
   *set dg_enc_now false
+  *set dg_enc_return false
+  *set dg_enc_live false
   *temp dgw_ok false
   *if (dg_wait_mins = 15)
     *set dgw_ok true
@@ -680,6 +707,7 @@
             *gosub dg_pick
             *if (not(dg_encounter = "none"))
               *set dg_enc_now true
+              *set dg_enc_live true
               *set dg_prev_enc true
   *set dg_wait_locked true
   *set locked_dg_wait_page_id page_id

@@ -27,7 +27,7 @@
       asb_j9: { x: 3.92, y: 5.4, kind: "hall" },
       asb_r4: { x: 4.2, y: 6.79, kind: "room", name: "Webbed Hall", area: [3, 5.7, 2.4, 1.7] },
       asb_r5: { x: 1.35, y: 4.74, kind: "room", name: "Forgotten Shrine", area: [0.52, 4.27, 1.5, 0.75] },
-      asb_j12: { x: 6.3, y: 7.34, kind: "hall" },
+      asb_j12: { x: 6.29, y: 7.34, kind: "hall" },
       asb_r6: { x: 7.48, y: 6.21, kind: "room", name: "Gilded Reliquary", area: [6.74, 5.54, 1.53, 1.47], reveal: 0.7 },
       asb_j16: { x: 9.46, y: 4.38, kind: "hall", reveal: 1 },
       asb_j18: { x: 7.02, y: 3.14, kind: "hall", reveal: 0.6 },

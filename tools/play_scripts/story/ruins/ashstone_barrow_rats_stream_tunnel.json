@@ -1,0 +1,113 @@
+{
+ "scene": "ruins/ashstone_barrow",
+ "label": "ab_encounter",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "requireNoDeadSpace": true,
+ "followScenes": true,
+ "note": "Hallway 25, the stream tunnel (2026-12-07): a pack of three giant rats met in the water (ab_rats_n 3, pinned by ab_rats_page). Creep up, win; the fight stands both sides in water.",
+ "stats": {
+  "name": "Corin",
+  "campaign_day": 4,
+  "ab_seen": true,
+  "ab_brigands": "dead",
+  "ab_inner": "dead",
+  "ab_loot_taken": true,
+  "ab_inner_loot_taken": true,
+  "current_district": "ashstone_barrow",
+  "dg_in_run": true,
+  "dg_table": "ashstone_barrow",
+  "dg_pos": "asb_j25",
+  "dg_from": "asb_r7",
+  "dg_lit_here": true,
+  "page_id": 900,
+  "ab_rats_page": 900,
+  "ab_rats_n": 3,
+  "ab_rats_met": 1,
+  "ab_spider": "dead",
+  "ab_sev": "dead_here",
+  "ab_sev_looted": true,
+  "ab_r4_east_open": true,
+  "ab_r6_guards": "dead",
+  "ab_r7_guards": "dead"
+ },
+ "steps": [
+  {
+   "pick": "Creep up on them",
+   "rand": "high"
+  },
+  {
+   "pick": "Attack with your",
+   "whileAvail": true,
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "Push forward",
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "Attack with your",
+   "whileAvail": true,
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "End your turn",
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "Attack with your",
+   "whileAvail": true,
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "End your turn",
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "Attack with your",
+   "whileAvail": true,
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "End your turn",
+   "optional": true,
+   "rand": "high"
+  },
+  {
+   "pick": "Attack with your",
+   "whileAvail": true,
+   "optional": true,
+   "rand": "high"
+  }
+ ],
+ "watch": [
+  "combat_outcome",
+  "ab_rats_met",
+  "ab_rats_n",
+  "dg_pos"
+ ],
+ "expect": {
+  "vars": {
+   "combat_outcome": "victory",
+   "ab_rats_met": 1
+  },
+  "text": [
+   "drop into the stream and stand in the shallows",
+   "ease each foot into the water slowly",
+   "Giant Rat (Rear)",
+   "The last rat goes still",
+   "HALLWAY 25",
+   "the only way on is through it"
+  ]
+ }
+}

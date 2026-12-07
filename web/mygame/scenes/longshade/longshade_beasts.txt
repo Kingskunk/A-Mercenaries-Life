@@ -444,6 +444,7 @@
 
 *comment A quiet retreat: one step back the way you came, at the usual cost and with no encounter roll (dg_dest_hall false). The step changes dg_from, so the read sits inside the step's own lock (a replay would read the changed value).
 *label lsb_retreat
+*gosub_scene dungeon dg_flee_mark
 *if (not(dg_step_locked)) or (not(locked_dg_step_page_id = page_id))
   *set dg_dest dg_from
   *set dg_dest_hall false
@@ -452,6 +453,7 @@
 
 *label lsb_fled
 You break away and back off the way you came, branches whipping at your arms, until the grunting falls behind you.
+*gosub_scene dungeon dg_flee_mark
 *if (not(dg_step_locked)) or (not(locked_dg_step_page_id = page_id))
   *set dg_dest dg_from
   *set dg_dest_hall false

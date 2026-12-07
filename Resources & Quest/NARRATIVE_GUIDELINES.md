@@ -91,6 +91,13 @@
 ## 7. Describe NPCs on Introduction
 * **Sensory Anchor on First Encounter:** First appearance needs a concrete physical description anchored in what the protagonist observes. Pick two or three details that tell the player who this is (build, face, one piece of clothing or gear, a scar, bearing). Do not list a full outfit or every material; a catalog of garments and trims reads as set dressing and pushes trade vocabulary into the prose.
 * **Identity Follows Interaction:** Establish presence and appearance before declaring names; let identity emerge through dialogue, rank insignia, or direct introduction.
+* **Refer to People by Familiarity, Not Invented or Vague Job Titles (Narration & Dialogue):** Never staple a place word onto a broad occupation (*wharf clerk*, *yard factor*, *dock scribe*) or force a vague job title (*a clerk*, *an official*, *a laborer*) where a person wouldn't naturally use one. In both narration and dialogue, match how the person is named to how the protagonist (or speaker) actually knows them:
+  * **Known:** by name, relationship, or prior sight (*"Tomas"*, *"my cousin"*, *"the man from the tavern"*).
+  * **Recognizable role (only when it matters and is clear):** a plain modern role the reader immediately pictures (*"a knight"*, *"one of the guards"*, *"the blacksmith"*).
+  * **Stranger:** a plain human reference (*"someone"*, *"a man"*, *"a woman"*) plus one concrete detail if needed.
+  * **Wrong:** *A wharf clerk in a grey coat steps out by the basin after dusk.* / *"A wharf clerk in a grey coat shows up after dusk."*
+  * **Right:** *Someone in a grey coat steps out by the basin after dusk.* / *"Old Tomas shows up after dusk."*
+* **Skip the Default Kit on Recognizable Roles (Narration & Dialogue):** When a role already gives the reader a clear picture (*a knight*, *a guard*, *a priest*), do not pad it with the gear that role is assumed to wear (*a knight in armor*, *a knight with a helmet*). Add a visual detail only when it distinguishes this person from any other (*a knight with a split visor*, *a knight out of armor*).
 
 ## 8. Don't Over-Explain Established Mechanics
 * Once a trait/feature/mechanic is established, later uses shouldn't re-explain it — show the action and trust the player. Reserve explicit explanation for: first establishment, a moment it fails or meets friction, or a beat that specifically changes what the player learns.

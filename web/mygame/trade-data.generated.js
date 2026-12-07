@@ -776,6 +776,31 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "greataxe_plus1": {
+   "name": "greataxe +1",
+   "title": "Greataxe +1",
+   "kind": "weapon",
+   "group": "",
+   "tier": "",
+   "retail": 900,
+   "weight": 7,
+   "minutes": 10,
+   "hint": "1d12 Slashing, Two-Handed, Magic +1, Magic +1",
+   "slot": "Weapon, two-handed",
+   "stack": true,
+   "sell": {
+    "smith": 50,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "ring_mail": {
    "name": "ring mail",
    "title": "Ring Mail",
@@ -974,6 +999,31 @@ window.TRADE_DATA = {
     "herbalistPiece": 15,
     "gamePiece": 0,
     "countVar": "giant_spider_venom"
+   }
+  },
+  "bone_shard": {
+   "name": "bone shard",
+   "title": "Bone Shard",
+   "kind": "salvage",
+   "group": "",
+   "tier": "",
+   "retail": 0,
+   "weight": 0.1,
+   "minutes": 10,
+   "hint": "",
+   "slot": "",
+   "stack": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 10,
+    "gamePiece": 0,
+    "countVar": "bone_shard"
    }
   },
   "sluice_moss": {
@@ -5005,6 +5055,7 @@ window.TRADE_DATA = {
     "dagger_plus1",
     "mace_plus1",
     "shortbow_plus1",
+    "greataxe_plus1",
     "ring_mail",
     "breastplate"
    ]
@@ -5033,6 +5084,7 @@ window.TRADE_DATA = {
     "viper_venom",
     "grave_ichor",
     "giant_spider_venom",
+    "bone_shard",
     "sluice_moss",
     "brinecap",
     "pale_crackroot",
@@ -5312,6 +5364,7 @@ window.TRADE_DATA = {
     "dagger_plus1",
     "mace_plus1",
     "shortbow_plus1",
+    "greataxe_plus1",
     "hide_armor",
     "studded_leather",
     "ring_mail",
@@ -5420,6 +5473,7 @@ window.TRADE_DATA = {
     "viper_venom",
     "grave_ichor",
     "giant_spider_venom",
+    "bone_shard",
     "sluice_moss",
     "brinecap",
     "pale_crackroot",
@@ -5571,6 +5625,7 @@ window.TRADE_DATA = {
     "dagger_plus1",
     "mace_plus1",
     "shortbow_plus1",
+    "greataxe_plus1",
     "ring_mail",
     "breastplate"
    ]
@@ -6643,6 +6698,7 @@ window.TRADE_DATA = {
     "dagger_plus1",
     "mace_plus1",
     "shortbow_plus1",
+    "greataxe_plus1",
     "ring_mail",
     "breastplate"
    ]

@@ -1,0 +1,56 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_n_r6",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "note": "The Gilded Reliquary: back away from the guards (Stealth DC 10), one step back to Hallway 12; the guards stay.",
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 4,
+    "character_level": 2,
+    "hp_max": 200,
+    "hp_current": 200,
+    "ab_seen": true,
+    "ab_brigands": "dead",
+    "ab_inner": "dead",
+    "ab_loot_taken": true,
+    "ab_inner_loot_taken": true,
+    "current_district": "ashstone_barrow",
+    "ab_spider": "dead",
+    "ab_sev": "fled",
+    "ab_sev_looted": false,
+    "ab_spider_harvested": true,
+    "ab_r4_east_open": true,
+    "dg_in_run": true,
+    "dg_table": "ashstone_barrow",
+    "dg_pos": "asb_r6",
+    "dg_from": "asb_j12",
+    "dg_lit_here": true,
+    "ab_sev_dead_day": 4
+  },
+  "steps": [
+    {
+      "pick": "Back away quietly",
+      "rand": "high"
+    }
+  ],
+  "watch": [
+    "dg_pos",
+    "ab_r6_guards"
+  ],
+  "expect": {
+    "vars": {
+      "dg_pos": "asb_j12",
+      "ab_r6_guards": "here"
+    },
+    "text": [
+      "until you are clear of the room",
+      "HALLWAY 12"
+    ]
+  }
+}

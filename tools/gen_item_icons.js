@@ -70,6 +70,7 @@ const MAP = {
   w_dagger_p1: "Dagger_PlusOne_Unfaded_Icon.png",
   w_mace_p1: "Mace_PlusOne_Unfaded_Icon.png",
   w_shortbow_p1: "Shortbow_PlusOne_Unfaded_Icon.png",
+  w_greataxe_p1: "Greataxe_PlusOne_Unfaded_Icon.png",
   w_generic: "../RPGIcons/weapon_icon.png",                     // STAND-IN: unarmed and anything unrecognised
 
   // ---- body armour and clothing worn as armour
@@ -239,6 +240,7 @@ const MAP = {
   gland: "Carrion_Crawler_Tentacle_Item_Icon.png",
   venom: "Conical_Flask_Filled_Unfaded_Icon.png",
   ichor: "Clutter_Bottle_Small_Eye_Unfaded_Icon.webp",
+  bone_shard: "Divine_Bone_Shard_Item_Icon.png",                         // the Ashstone Barrow skeletons' drop (2026-12-07)
   spider_venom: "../Generic/Spider_Venom_Generated_Source.png",        // the user's own art (2026-12-06): the Ashstone Barrow's giant spider venom
   morvath_signet: "../Generic/Gold_Signet_Ring_Generated_Source.png",   // the user's own art (2026-12-06): the Factor's gold signet, a fish in black stone
   factors_amulet: "../Generic/Dark_Amulet_Generated_Source.png",        // the user's own art (2026-12-06): the amulet from Marlow's storeroom

@@ -31,12 +31,12 @@
 ## 4. Alderford: Rennick (Part 2, planned 2026-12-06, not built)
 
 ### Where Part 1 leaves the player
-* Part 1 ends at `nine_court_stage = "alderford_lead"`. Simeon's manifest scrap says the black myrrh-gum and bone ash were logged at the Port Valen customs tower under **House Morvath** and cleared out of Alderford under the seal of a wharf tollreeve named **Rennick**, then sent down on the river barges. Lyra sends the player upriver "to see what Rennick is actually clearing onto those boats."
+* Part 1 ends at `nine_court_stage = "alderford_lead"`. Simeon's manifest scrap says the black myrrh-gum and bone shard were logged at the Port Valen customs tower under **House Morvath** and cleared out of Alderford under the seal of a wharf tollreeve named **Rennick**, then sent down on the river barges. Lyra sends the player upriver "to see what Rennick is actually clearing onto those boats."
 * Angel and Lyra dig into House Morvath from the Port Valen end, and Simeon hides in Angel's cellar.
 * Nothing in Alderford reacts to `alderford_lead` yet.
 
 ### What the player must learn from Rennick
-1. **What** goes onto the barges under his seal, and whether the myrrh-gum and bone ash are all of it.
+1. **What** goes onto the barges under his seal, and whether the myrrh-gum and bone shard are all of it.
 2. **Who** he clears it for: who stands behind the Morvath name (his uncle, Severin).
 3. **Where** it comes from before it reaches the wharf. This is the thread to the Ashstone Barrow and "the Factor."
 
@@ -78,7 +78,7 @@
 
 ### The supply, and why Severin went into the barrow (the user's decisions, 2026-12-06)
 * **The ingredients come from leyline temples.** The Ashstone Barrow sits on a strong mana leyline (see the Gilded Reliquary note), and First Dynasty builders put their tombs on leylines. Leylines make both of the Court's ingredients:
-  * **Bone ash:** what is left when an awakened skeleton is destroyed, the leyline-touched dead crumbling to grey ash. It is the skeletons' drop: an alchemy ingredient (answers the open question in the barrow's map notes).
+  * **Bone shard** (retconned from "bone ash", the designer, 2026-12-07): what is left when an awakened skeleton is destroyed, splinters of bone veined with violet by the leyline. It is the skeletons' drop and an alchemy ingredient (answers the open question in the barrow's map notes). The Court grinds it into the core of its binding thread. The item and its icon: `MECHANIC_IDEAS.md`, "Bone Shard".
   * **Black myrrh-gum:** resin from the plants in the **Emerald Artery** (`asb_r8`), which only grow where the leyline runs close.
 * **The old supply is running out.** The aunt was already spinning treated thread and Morvath cargo was already clearing through Alderford, so for years Morvath supplied the Court from somewhere else. That source is nearly spent. **Where it was stays a mystery**, a thread to connect later (Severin's letters can hint at it without naming it).
 * **So Severin went after a new source:** the Ashstone Barrow. He never got past the spider in the Webbed Hall, so he never reached the gum or the deep dead.

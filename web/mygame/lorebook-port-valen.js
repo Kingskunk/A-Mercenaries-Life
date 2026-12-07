@@ -98,7 +98,7 @@
         if (s.rotten_rib_resolution === "failed") {
           out.push("The ship went down the ways with a green rib bolted over. He stood on the staging with the mallet hanging from his hand and did not strike the fourth rib again.");
         } else if (s.rotten_rib_resolution === "blackmail") {
-          out.push("The three highland oak beams went onto his slip and into the cradle. He gave you a pair of pitch-sealed bull-hide boots with iron heel-plates and will not ask what you said to the clerk. His slip is open to you for honest counsel, word along the wharves, or a skipper who does not ask the guild's leave.");
+          out.push("The three highland oak beams went onto his slip and into the cradle. He gave you a pair of pitch-sealed bull-hide boots with iron heel-plates and will not ask what you said to Elric. His slip is open to you for honest counsel, word along the wharves, or a skipper who does not ask the guild's leave.");
         }
         return out;
       },
@@ -123,15 +123,15 @@
       see: ["iron_wharves", "gilded_scales", "brant"]
     },
     {
-      id: "elric", category: "people", title: "Clerk Elric",
-      sub: "Yard clerk, Iron Wharves",
-      role: "Clerk of the yard office, Iron Wharves",
-      link: ["Clerk Elric", "Elric"],
-      tags: ["Iron Wharves"], aliases: ["clerk", "yard office"],
+      id: "elric", category: "people", title: "Elric",
+      sub: "Yard bookkeeper, Iron Wharves",
+      role: "Bookkeeper of the yard office, Iron Wharves",
+      link: ["Elric"],
+      tags: ["Iron Wharves"], aliases: ["bookkeeper", "yard office"],
       unlock: "met_elric",
       body: function (s) {
         var out = [
-          "The clerk who runs the yard office up on stilts behind the sawpits: a slender, narrow-shouldered half-elf in his early twenties with high cheekbones, slightly tapered ears peeking through sleek chestnut hair, and nervous pale hazel-amber eyes. He wears a high-collared charcoal vest and brass sleeve-garters over a white shirt. Every load that passes through the yard gets his initials. Brant's warning about the yard: whatever sits still too long grows legs."
+          "The bookkeeper who runs the yard office up on stilts behind the sawpits: a slender, narrow-shouldered half-elf in his early twenties with high cheekbones, slightly tapered ears peeking through sleek chestnut hair, and nervous pale hazel-amber eyes. He wears a high-collared charcoal vest and brass sleeve-garters over a white shirt. Every load that passes through the yard gets his initials. Brant's warning about the yard: whatever sits still too long grows legs."
         ];
         if (s.rotten_rib_resolution === "failed") {
           out.push("A waybill carrying Master Hendryk's proof-stamp, which condemned the naval oak as worm-rotten, " + (truthy(s.ysolde_timber_turned_in) ? "went to Ysolde, its red seal whole." : "is in your pouch with its red seal whole.") + " The oak is gone.");
@@ -219,14 +219,14 @@
     },
     {
       id: "tomas_saye", category: "people", title: "Tomas Saye",
-      sub: "Water clerk and surveyor, Second Terrace",
-      role: "City water clerk and field surveyor, Middle Ward",
+      sub: "Water inspector, Second Terrace",
+      role: "City water inspector, Middle Ward",
       link: ["Tomas Saye", "Tomas"],
-      tags: ["Middle Ward", "Law"], aliases: ["Tomas", "Saye", "water-lines clerk", "water clerk", "conduit clerk", "surveyor"],
+      tags: ["Middle Ward", "Law"], aliases: ["Tomas", "Saye", "water inspector", "city water inspector"],
       unlock: "met_tomas_saye",
       body: function (s) {
         var out = [
-          "A lean, athletic human field surveyor and city water clerk in his early thirties with a determined square jaw, sun-freckled skin, earnest grey-green eyes, and cropped sandy-brown hair. Wearing an indigo-blue wool coat pinned with a dull brass city badge and carrying a scuffed leather map case, Tomas Saye keeps plans, a grease pencil tucked behind his ear, and iron shutoff keys on his person. He follows the Second Terrace pipes in person and treats a line on the public roll as a promise the city has to defend.",
+          "A lean, athletic man in his early thirties who serves as the city water inspector for the Second Terrace, with a determined square jaw, sun-freckled skin, earnest grey-green eyes, and cropped sandy-brown hair. Wearing an indigo-blue wool coat pinned with a dull brass city badge and carrying a scuffed leather map case, Tomas Saye carries pipe plans, a grease pencil tucked behind his ear, and iron shutoff keys on his person. He follows the Second Terrace pipes in person and treats a line on the public roll as a promise the city has to defend.",
           "He is not a Watchman and cannot settle a landlord dispute by decree. He can close a valve, call an engineering crew to shore and dig, or enter a temporary service on the maintenance roll when the evidence will stand up in daylight."
         ];
         if (s.wwr_resolution === "city_roll") {
@@ -319,7 +319,7 @@
         } else if (s.a_key_resolution === "pragmatic") {
           out.push("The pattern book came back to him, and you walked away with four silver marks from the thief's purse. Vael burned the wax molds in his brazier, though whoever hired the job is still out there.");
         } else if (s.a_key_resolution === "strategic") {
-          out.push("The pattern book came back to him and the wax molds went into his brazier. Between the boy's wharf-house knots and the lion-fountain drop, you have a trail to whoever hired the thief, and Vael gave you a list of the locks he's changing and told you his shop is open whenever you're ready to track the buyer down.");
+          out.push("The pattern book came back to him and the wax molds went into his brazier. Between the boy's dockside wrist knots and the lion-fountain drop, you have a trail to whoever hired the thief, and Vael gave you a list of the locks he's changing and told you his shop is open whenever you're ready to track the buyer down.");
         } else if (s.a_key_resolution === "compromised") {
           out.push(s.a_key_pattern_book === "copied"
             ? "The Watch took the thief, but the pattern book came back missing a fistful of torn pages. He has been pulling sample keys off the wall ever since so he can re-key every lock on those sheets."

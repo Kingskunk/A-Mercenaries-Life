@@ -14,6 +14,9 @@
 *comment pass on this run (set by a talk that works, cleared on the way in).
 *create ab_inner_ok false
 *create dg_reset_day_ashstone_barrow 0
+*comment The encounter waiting where the player fled it (dungeon.txt dg_flee_mark): the place ("" = none) and the encounter id.
+*create dg_lurk_node_ashstone_barrow ""
+*create dg_lurk_id_ashstone_barrow ""
 *create dg_seen_asb_x1 false
 *create dg_mark_asb_x1 false
 *create dg_done_asb_x1 false
@@ -169,10 +172,23 @@
 *create ab_rat_here false
 *comment THE SKELETONS' LIMIT (2026-12-07): ab_skels_met counts the skeleton encounters since the barrow last refilled (four at most, across every place in ab_skel_hall;
 *comment ab_respawn clears it). ab_skel_mix is who is there (1 a warrior, 2 an archer, 3 both), rolled once per encounter page; ab_skel_page is that page.
-*comment ab_skel_here is ab_skel_hall's answer: the node it was given is a place where skeletons roll.
+*comment ab_skel_here is ab_skel_hall's answer: the node it was given is a place where skeletons roll. ab_crypt_here is ab_crypt_hall's: the node is one of the crypts
+*comment (Hallways 16, 18, 20 and 23), where the dead rise from their niches.
 *comment DECAY (2026-12-07): the campaign_day each body in the barrow died (0 = never recorded), and ab_decay's answer (1 fresh, 2 rotting, 3 bones). The two crewmen
 *comment by the Hall of Guardians' lever count from the day the player first sees them.
 *create ab_sev_dead_day 0
+*comment The Gilded Reliquary (ruins/ashstone_barrow.txt ab_n_r6): its two skeleton guards ("here", "dead"; never back at a refill), the chest opened (coins and potions), the weapon taken from the bier.
+*create ab_r6_guards "here"
+*comment The wandering skeletons' win page that has given its Bone Shards (a replay gives none).
+*create ab_skel_loot_page 0
+*create ab_r6_chest false
+*create ab_r6_bier false
+*comment The Weeping Cavern (ruins/ashstone_barrow.txt ab_n_r7): its two coffin skeletons ("here" in the coffins, "up" once risen and left behind, "dead"; never back at a
+*comment refill), the coffins looked over (one try) and whether that spotted the shifted lids, and the chest opened.
+*create ab_r7_guards "here"
+*create ab_r7_looked false
+*create ab_r7_lids_seen false
+*create ab_r7_chest false
 *create ab_rook_dead_day 0
 *create ab_spider_dead_day 0
 *create ab_darts_dead_day 0
@@ -181,5 +197,6 @@
 *create ab_skel_mix 1
 *create ab_skel_page 0
 *create ab_skel_here false
+*create ab_crypt_here false
 *comment The barrow refills every ab_respawn_days days (the designer, 2026-12-06), slower than the other dungeons' dg_respawn_days; dungeon.txt dg_run_begin reads it.
 *create ab_respawn_days 7

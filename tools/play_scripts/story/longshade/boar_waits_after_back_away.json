@@ -1,0 +1,52 @@
+{
+  "scene": "longshade/longshade_beasts",
+  "label": "lsb_enc_boar",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "day": "Ironday",
+  "time": "Night",
+  "rand": "high",
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "intake_completed": true,
+    "vane_independent_operative": true,
+    "dg_in_run": true,
+    "dg_pos": "lsf_j2",
+    "dg_from": "lsf_j1",
+    "dg_table": "longshade_forest",
+    "dg_daylit": true,
+    "dg_light_kind": "torch",
+    "dg_light_left": 6,
+    "campaign_day": 10,
+    "dg_lsf_boar_intro": 0,
+    "dg_enc_live": true,
+    "dg_encounter": "boar"
+  },
+  "steps": [
+    {
+      "pick": "Back away"
+    },
+    {
+      "pick": "Go north"
+    }
+  ],
+  "watch": [
+    "dg_pos",
+    "dg_lurk_node_longshade_forest",
+    "dg_enc_return"
+  ],
+  "followScenes": true,
+  "note": "A wandering boar met at lsf_j2; the player backs away to the South Path (lsf_j1), then goes north again: the same boar waits there, met with no roll (dungeon.txt dg_flee_mark).",
+  "expect": {
+    "vars": {
+      "dg_pos": "lsf_j2",
+      "dg_lurk_node_longshade_forest": "",
+      "dg_enc_return": true
+    },
+    "text": [
+      "until the grunting is a mutter behind the trees",
+      "A heavy boar crosses the path ahead"
+    ]
+  }
+}

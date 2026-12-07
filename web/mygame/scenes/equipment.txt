@@ -427,6 +427,17 @@
   *set weapon_ammo "arrow"
   *set weapon_magic 1
   *set weapon_magical true
+*if (equipped_weapon_id = "greataxe_plus1")
+  *set weapon "greataxe"
+  *set weapon_desc "Greataxe +1"
+  *set weapon_damage "1d12 slashing"
+  *set weapon_damage_type "slashing"
+  *set weapon_type "melee"
+  *set weapon_hands "two_handed"
+  *set weapon_prose "greataxe"
+  *set weapon_heavy true
+  *set weapon_magic 1
+  *set weapon_magical true
 *comment GEN:END weapon_items
 *if (equipped_weapon_id = "ash_spear")
   *set weapon "spear"
@@ -1699,6 +1710,17 @@
   *set sidearm_type "ranged"
   *set sidearm_hands "two_handed"
   *set sidearm_prose "shortbow"
+  *set sidearm_magic 1
+  *set sidearm_magical true
+*if (equipped_sidearm_id = "greataxe_plus1")
+  *set sidearm "greataxe"
+  *set sidearm_desc "Slung Greataxe +1"
+  *set sidearm_damage "1d12 slashing"
+  *set sidearm_damage_type "slashing"
+  *set sidearm_type "melee"
+  *set sidearm_hands "two_handed"
+  *set sidearm_prose "greataxe"
+  *set sidearm_heavy true
   *set sidearm_magic 1
   *set sidearm_magical true
 *comment GEN:END sidearm_items
@@ -3672,6 +3694,12 @@
   *set gear_title "Spider Venom"
   *set gear_piece_herbalist 15
   *set gear_count_var "giant_spider_venom"
+*if (gi_item = "bone_shard")
+  *set gear_name "bone shard"
+  *set gear_kind "salvage"
+  *set gear_title "Bone Shard"
+  *set gear_piece_herbalist 10
+  *set gear_count_var "bone_shard"
 *if (gi_item = "raw_hide")
   *set gear_name "raw hide"
   *set gear_retail 8
@@ -4473,6 +4501,21 @@
   *set gear_blurb "A short recurved bow of dark horn and wood. The string never frays, and an arrow loosed from it holds its line through a crosswind."
   *set gear_pct_smith 50
   *set gear_pct_pawn 35
+*if (gi_item = "greataxe_plus1")
+  *set gear_name "greataxe +1"
+  *set gear_retail 900
+  *set gear_kind "weapon"
+  *set gear_slot "Weapon, two-handed"
+  *set gear_title "Greataxe +1"
+  *set gear_stack true
+  *set gear_hint "1d12 Slashing, Two-Handed, Magic +1, Magic +1"
+  *set gear_blurb "A wide crescent axe head on a long ash haft bound in old bronze. The edge never dulls, and the head comes round a little faster than its weight should allow."
+  *set gear_pct_smith 50
+  *set gear_pct_pawn 35
+  *if (strength < 13)
+    *set gear_warn "Heavy: disadvantage on attacks with it below STR 13"
+  *if (not((((character_class = "fighter") or (character_class = "barbarian")) or ((character_class = "ranger") or (character_class = "none"))) or (feature_martial_training)))
+    *set gear_warn "Not proficient: no proficiency bonus on attacks with it"
 *if (gi_item = "hide_armor")
   *set gear_name "hide armor"
   *set gear_retail 30
@@ -6051,6 +6094,8 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
 *if (wpc_name = "longsword")
   *set wpc_martial true
 *if (wpc_name = "rapier")
+  *set wpc_martial true
+*if (wpc_name = "greataxe")
   *set wpc_martial true
 *comment GEN:END weapon_martial_names
 *if (((wpc_name = "longsword") or (wpc_name = "broadaxe")) or (wpc_name = "felling axe"))

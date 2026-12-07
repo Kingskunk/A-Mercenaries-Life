@@ -1503,6 +1503,15 @@
       equip: { slot: "weapon", id: "shortbow_plus1" }
     },
     {
+      id: "greataxe_plus1", category: "weapons", owned: "has_greataxe_plus1", slot: "Weapon, two-handed",
+      weight: 7, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_greataxe_plus1) || 0); return "Greataxe +1" + (n > 1 ? " ×" + n : ""); },
+      description: "Bronze-bound crescent axe whose edge never dulls.",
+      traits: "1d12 Slashing, Two-Handed, Magic +1, Magic +1",
+      badge: function (s) { return s.equipped_weapon_id === "greataxe_plus1" ? "Equipped" : ""; },
+      equip: { slot: "weapon", id: "greataxe_plus1" }
+    },
+    {
       id: "hide_armor", category: "apparel", owned: "has_hide_armor", slot: "Body armor",
       weight: 12, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_hide_armor) || 0); return "Hide Armor" + (n > 1 ? " ×" + n : ""); },
@@ -1914,6 +1923,14 @@
       owned: function (s) { return Number(s.giant_spider_venom) > 0; },
       name: function (s) { return "Spider Venom (" + Number(s.giant_spider_venom) + ")"; },
       description: "Venom drawn from the fangs of a giant spider.",
+      badge: "Sells to a herbalist"
+    },
+    {
+      id: "bone_shard", category: "provisions",
+      weight: 0.1,
+      owned: function (s) { return Number(s.bone_shard) > 0; },
+      name: function (s) { return "Bone Shard (" + Number(s.bone_shard) + ")"; },
+      description: "A splinter of old bone shot through with fine violet veins, left when a risen skeleton is destroyed.",
       badge: "Sells to a herbalist"
     },
     {

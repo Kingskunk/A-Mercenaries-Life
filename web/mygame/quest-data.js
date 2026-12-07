@@ -791,10 +791,10 @@
     },
     {
       id: "dry_lion", title: "The Dry Lion", place: "Middle Ward",
-      giver: function (s) { return truthy(s.met_tomas_saye) ? "Tomas Saye, Water Clerk" : "The city water clerk, Conduit Square"; },
+      giver: function (s) { return truthy(s.met_tomas_saye) ? "Tomas Saye, Water Inspector" : "The city water inspector, Conduit Square"; },
       goal: function (s) {
         if (truthy(s.dry_lion_branch_found)) {
-          return "Tell " + (truthy(s.met_tomas_saye) ? "Tomas Saye" : "the water clerk") + " at Conduit Square what you found before he shuts the main valve.";
+          return "Tell " + (truthy(s.met_tomas_saye) ? "Tomas Saye" : "the water inspector") + " at Conduit Square what you found before he shuts the main valve.";
         }
         return "Investigate the fountain trench and surrounding lines in Conduit Square to find where the water is going.";
       },
@@ -862,10 +862,10 @@
         var c = [];
         if (truthy(s.a_key_lock_found)) c.push("Hesta's lock is unmarked, but lamp soot in the key's widest notch shows someone pressed a wax impression of it.");
         else if (truthy(s.a_key_lock_done)) c.push("Hesta's lock is unmarked and its inner teeth are smooth; it was opened with a working key.");
-        if (truthy(s.a_key_runner_trust)) c.push("Three tenants handed their keys to a boy with a canvas satchel and double-knotted brass thread at his wrist (wharf warehouser livery) after getting forged notices in Vael's name.");
+        if (truthy(s.a_key_runner_trust)) c.push("Three tenants handed their keys to a boy with a canvas satchel and double-knotted brass thread at his wrist (a dockside warehouse mark) after getting forged notices in Vael's name.");
         else if (truthy(s.a_key_records_done)) c.push("Three tenants got forged notices offering free lock oiling in Vael's name and briefly handed their keys to a boy with a canvas satchel.");
         if (truthy(s.a_key_mark_found)) c.push("You planted word in the close of a baited second-landing room left empty after second bell tomorrow.");
-        if (truthy(s.a_key_runner_done)) c.push("The double-knotted brass thread on the boy's wrist belongs to wharf warehousers; Kess can name his counting house if you catch him.");
+        if (truthy(s.a_key_runner_done)) c.push("The double-knotted brass thread on the boy's wrist comes from the dockside warehouses; Kess can name his counting house if you catch him.");
         return c;
       },
       active: function (s) { return s.a_key_quest_stage === "active"; }
@@ -973,7 +973,7 @@
         if (truthy(s.nine_court_backroom_asked_item)) c.push("The spool from Lyra's aunt is woven with silvered copper wire and stiffened with resinous gum and fine ash.");
         if (truthy(s.nine_court_simeon_met)) c.push("Simeon Penn, a former customs clerk on Lantern Lane, agreed to trace the thread's materials.");
         if (s.nine_court_stage === "rescued" || s.nine_court_stage === "alderford_lead") c.push("Three armed men cornered Simeon in his Lantern Lane shop before you and Lyra pulled him clear.");
-        if (s.nine_court_stage === "alderford_lead") c.push("Simeon's manifest scrap logs black myrrh-gum and bone ash to House Morvath, cleared out of Alderford by the wharf tollreeve Rennick.");
+        if (s.nine_court_stage === "alderford_lead") c.push("Simeon's manifest scrap logs black myrrh-gum and bone shard to House Morvath, cleared out of Alderford by the wharf tollreeve Rennick.");
         return c;
       },
       active: function (s) {

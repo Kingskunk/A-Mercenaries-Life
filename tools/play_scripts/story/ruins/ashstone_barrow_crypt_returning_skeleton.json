@@ -1,0 +1,144 @@
+{
+  "scene": "ruins/ashstone_barrow",
+  "label": "ab_crypt_rise",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "note": "The skeleton warrior the player backed away from in the crypt of Hallway 23 (dg_enc_return): it is still standing, and the page does not count it again.",
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 4,
+    "character_level": 2,
+    "hp_max": 21,
+    "hp_current": 21,
+    "ab_seen": true,
+    "ab_brigands": "dead",
+    "ab_inner": "dead",
+    "ab_loot_taken": true,
+    "ab_inner_loot_taken": true,
+    "current_district": "ashstone_barrow",
+    "ab_spider": "dead",
+    "ab_sev": "dead_here",
+    "ab_sev_looted": true,
+    "ab_spider_harvested": true,
+    "ab_r4_east_open": true,
+    "dg_in_run": true,
+    "dg_table": "ashstone_barrow",
+    "dg_pos": "asb_j23",
+    "dg_from": "asb_j20",
+    "dg_lit_here": true,
+    "page_id": 900,
+    "ab_skel_page": 0,
+    "ab_skel_mix": 1,
+    "ab_skels_met": 2,
+    "bone_shard": 0,
+    "ab_r6_guards": "dead",
+    "dg_enc_return": true
+  },
+  "steps": [
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "Push forward",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "high"
+    }
+  ],
+  "watch": [
+    "combat_outcome",
+    "ab_skels_met",
+    "ab_skel_mix",
+    "dg_pos",
+    "hp_current",
+    "bone_shard"
+  ],
+  "expect": {
+    "vars": {
+      "combat_outcome": "victory",
+      "ab_skels_met": 2,
+      "bone_shard": 1,
+      "ab_skel_mix": 1
+    },
+    "text": [
+      "The skeleton you left here is",
+      "still on its feet by the wall",
+      "The skeleton comes apart",
+      "HALLWAY 23",
+      "1 Bone Shard"
+    ]
+  }
+}

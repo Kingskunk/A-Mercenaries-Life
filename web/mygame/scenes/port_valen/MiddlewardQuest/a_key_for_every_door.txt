@@ -142,11 +142,11 @@ Kess has cleared one corner of her desk for you. Hesta sits on the bottom step, 
       *gosub_scene dice_engine roll_skill_check 12 "investigation" "" "insight" "" "" ""
       *if (check_success)
         *set a_key_runner_trust true
-        You lay Kess's rent notes beside the three affected rooms: Hesta's, a customs clerk's, and a senior apprentice's. All three tenants tucked the same folded notice into their cubbies three days ago: [i]Vael & Son. Keys checked and locks oiled throughout the close. Leave yours with the bearer; returned before second bell.[/i]
+        You lay Kess's rent notes beside the three affected rooms: Hesta's and two other tenants' on the same hall. All three tucked the same folded notice into their cubbies three days ago: [i]Vael & Son. Keys checked and locks oiled throughout the close. Leave yours with the bearer; returned before second bell.[/i]
 
         All three handed theirs over to a skinny lad with a canvas satchel and a brass thread knotted twice around one wrist. Vael snatches the paper and scowls at the crude copy of his shop mark. "I charge for copies, and I never send a kid round collecting from doors."
 
-        Kess taps the margin where Hesta jotted down the wrist cord. "Double-knotted brass thread. Wharf warehousers tie that onto their errand boys so anyone can trace them to a counting house. I thought it was a courtesy for people on shift. That's how he walked right past my desk."
+        Kess taps the margin where Hesta jotted down the wrist cord. "Double-knotted brass thread. The big warehouses down at the docks tie that onto their errand boys so anyone can trace them to a counting house. I thought it was a courtesy for people on shift. That's how he walked right past my desk."
       *else
         The rent notes are cramped, and it takes Kess and Hesta working beside you before the match jumps out. All three tenants got a folded notice offering free oiling and key checks, and each remembers handing theirs to a skinny lad with a canvas satchel who returned it before the next bell. Vael takes one look at the paper and growls that someone forged his shop mark.
       *set hours_to_pass 0
@@ -192,6 +192,7 @@ Kess has cleared one corner of her desk for you. Hesta sits on the bottom step, 
     *goto_scene port_valen/port_valen_middle_ward mw_locksmiths_close
 
 *label a_key_decoy
+*temp a_key_fountain_heard false
 *if (a_key_records_done)
   "Nothing was forced," you say plainly. "Someone used forged notices and an errand boy to borrow tenants' keys, copy them, and return them. They didn't touch Hesta's coin because these lodgings weren't the real prize. They were testing whether their copies would turn your locks before going after something bigger."
 *else
@@ -314,7 +315,7 @@ Vael has the copied key clenched in one fist. Kess holds the lad's wrist so he c
     "Your buyer won't lift a finger for you once the Watch shows up," you say, holding your ground. "Drop the patterns."
     *goto a_key_turn_thief
   # Hang back and tail them out of the close.
-    You let them clear the arch and follow at a distance. Once they hit Conduit Square, they don't run, just walk briskly into the traffic with the leather volume hidden under their coat. A lumbering cart and a knot of pail-carriers cut across your path, and by the time you push past them, the plain coat is gone.
+    You let them clear the arch and follow at a distance. Once they hit Conduit Square, they don't run, just walk briskly into the traffic with the leather volume hidden under their coat. A lumbering cart and a knot of people carrying buckets cut across your path, and by the time you push past them, the plain coat is gone.
     *goto a_key_compromised
 
 *label a_key_turn_thief
@@ -326,13 +327,14 @@ Vael has the copied key clenched in one fist. Kess holds the lad's wrist so he c
     The lad flinches at your voice, eyes darting to Kess's grip on his wrist, and his nerve breaks.
 
   "He said the buyer's taking it at the lion fountain!" the boy blurts out. "Three knocks on the cover, then 'Hollis keeps his coin dry.' He swore I only had to get Master Vael outside!"
+  *set a_key_fountain_heard true
 
   The intruder's face goes still at the passphrase. The leather cover dips an inch.
   *choice
     # "Give me Vael's book, the waxes, and who's waiting at the drop."
       "Hand over the book and the wax impressions," you say. "And tell me who's meeting you there."
 
-      The stranger glances from @{a_key_in_shop the threshold|the blocked passage} to the trembling kid and Vael's furious bulk@{a_key_in_shop  behind him|}. Slowly, they slide the bound sheaf and a folded rag of wax molds over the @{a_key_in_shop floorboards|cobbles}. "Never gave me a name," they mutter. "A wharf clerk in a grey coat. Shows up by the basin after dusk."
+      The stranger glances from @{a_key_in_shop the threshold|the blocked passage} to the trembling kid and Vael's furious bulk@{a_key_in_shop  behind him|}. Slowly, they slide the bound sheaf and a folded rag of wax molds over the @{a_key_in_shop floorboards|cobbles}. "Never gave me a name," they mutter. "Someone in a grey coat. Shows up by the basin after dusk."
       *set a_key_pattern_book "recovered"
       *set a_key_buyer_lead true
       *goto a_key_strategic
@@ -389,9 +391,9 @@ Vael has the copied key clenched in one fist. Kess holds the lad's wrist so he c
 The Watch arrives at a slow walk, not a run. With little more than an unscratched lock and a frightened kid to go on, the sergeant stops to make everyone repeat their story twice before laying a hand on anyone.
 
 *if (a_key_in_shop)
-  The intruder hears the argument from inside the shop, sets the volume face down on the bench as if leaning on it, and rips out a fistful of pages. They shove the folded wad through the window grille to a passing pail-carrier before the first Watchman reaches the threshold.
+  The intruder hears the argument from inside the shop, sets the volume face down on the bench as if leaning on it, and rips out a fistful of pages. They shove the folded wad through the window grille to someone passing by with a bucket before the first Watchman reaches the threshold.
 *else
-  The intruder hears the argument from the arch, turns the volume face down against the stone as if steadying it, and rips out a fistful of pages. They pass the folded wad to a hurrying pail-carrier before the first Watchman reaches the tunnel.
+  The intruder hears the argument from the arch, turns the volume face down against the stone as if steadying it, and rips out a fistful of pages. They pass the folded wad to someone hurrying past with a bucket before the first Watchman reaches the tunnel.
 
 The Watch takes the thief in irons, yet Vael's volume comes back lighter than it left. Kess walks the sergeant out and slides her chain across.
 
@@ -413,6 +415,9 @@ The Watch takes the thief in irons, yet Vael's volume comes back lighter than it
 Vael takes his pattern book back without opening it, thumb pressed hard across the leather strap. Kess sits the errand boy beside her desk until the Watch arrives. Hesta lays out the forged notice, Kess shows her tenant register, and Vael produces the copied key.
 
 The Watch sergeant scribbles for a full minute, then looks up at you. "Unforced locks, forged slips, and a kid paid to borrow keys for wax copies. That's a clean charge I can hand a magistrate."
+*if (a_key_fountain_heard)
+
+  He notes down the lion-fountain passphrase too, then shakes his head. "Once word gets out we hauled their thief in, whoever's waiting by that basin will scatter, though I'll put a man on it anyway."
 
 Kess moves the affected lodgers into spare rooms for the night while Vael starts re-keying the compromised bolts. The Watch takes the lad along with the thief, though the sergeant notes down that the boy cooperated before shutting his notebook.
 
@@ -462,7 +467,7 @@ Vael checks every page, then drops the wax molds into his brazier until they mel
 
 "He'll answer for taking those keys," Kess says, "not for a robbery they used him to cover."
 
-Between the boy's wharf-house knots, the grey-coated clerk at the lion fountain, and the passphrase, you have a trail straight to whoever paid for the job, and Kess agrees to keep it off the Watch's sheet. Vael sends word to Hollis before the shop closes for the evening.
+Between the boy's dockside wrist knots, the stranger in the grey coat at the lion fountain, and the passphrase, you have a trail straight to whoever paid for the job, and Kess agrees to keep it off the Watch's sheet. Vael sends word to Hollis before the shop closes for the evening.
 
 Vael writes down the list of locks he's changing and slides the paper across to you. "When you're ready to track down who paid for this, my shop's open to you."
 *set a_key_quest_stage "resolved"

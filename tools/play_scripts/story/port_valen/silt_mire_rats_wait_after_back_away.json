@@ -1,0 +1,46 @@
+{
+  "scene": "port_valen/port_valen_silt_conduits",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "day": "Ironday",
+  "time": "Morning",
+  "refresh": false,
+  "rand": "high",
+  "stats": {
+    "name": "Corin",
+    "intake_completed": true,
+    "vane_independent_operative": true,
+    "campaign_day": 10,
+    "dg_in_run": true,
+    "dg_table": "silt_conduits",
+    "dg_pos": "silt_j3",
+    "dg_from": "silt_j2",
+    "dg_start": "silt_x4",
+    "dg_light_kind": "torch",
+    "dg_light_left": 6,
+    "dg_enc_live": true,
+    "dg_encounter": "mire_rats"
+  },
+  "steps": [
+    {
+      "pick": "Back away"
+    },
+    {
+      "pick": "Go east"
+    }
+  ],
+  "watch": [
+    "dg_pos",
+    "dg_lurk_node_silt_conduits",
+    "dg_enc_return"
+  ],
+  "label": "pvsc_enc_mire_rats",
+  "note": "Mire-rats met at silt_j3; the player backs away to silt_j2, then goes east again: the same rats wait there, met with no roll (dungeon.txt dg_flee_mark).",
+  "expect": {
+    "vars": {
+      "dg_pos": "silt_j3",
+      "dg_lurk_node_silt_conduits": "",
+      "dg_enc_return": true
+    }
+  }
+}

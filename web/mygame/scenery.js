@@ -277,12 +277,19 @@
     asb_r4: "ashstone_barrow_webbed_hall",
     asb_r2: "ashstone_barrow_hall_of_guardians",
     asb_r5: "ashstone_barrow_forgotten_shrine",
-    asb_r3: "ashstone_barrow_factors_office"
+    asb_r3: "ashstone_barrow_factors_office",
+    asb_r6: "ashstone_barrow_gilded_reliquary",
+    asb_j16: "ashstone_barrow_crypt_passage",
+    asb_j18: "ashstone_barrow_crypt_hall",
+    asb_j20: "ashstone_barrow_crypt_passage",
+    asb_j23: "ashstone_barrow_crypt_hall",
+    asb_r7: "ashstone_barrow_weeping_cavern",
+    asb_j25: "ashstone_barrow_mossy_tunnel"
   };
   var RULES = [
     function (s) { return s.sceneName === "combat" && s.scenery_combat_place ? s.scenery_combat_place : undefined; }, // a temporary combat scene keeps the location it was entered from
     function (s) { return s.sceneName === "longshade/longshade_dryad" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Flùràlainn's secluded bower subplace when staying the night
-    function (s) { var k = s.dg_in_run && s.dg_table === "ashstone_barrow" ? ASHSTONE_ROOMS[s.dg_pos] : undefined; return k && (window.SCENERY_ART || {})[k] ? k : undefined; }, // the Ashstone Barrow's own rooms (Coffin Hall, Hallways 1, 5, 6, 7, 9 and 12, the Webbed Hall, the Hall of Guardians, the Forgotten Shrine, the Factor's Office)
+    function (s) { var k = s.dg_in_run && s.dg_table === "ashstone_barrow" ? ASHSTONE_ROOMS[s.dg_pos] : undefined; return k && (window.SCENERY_ART || {})[k] ? k : undefined; }, // the Ashstone Barrow's own rooms (Coffin Hall, Hallways 1, 5, 6, 7, 9 and 12, the Webbed Hall, the Hall of Guardians, the Forgotten Shrine, the Factor's Office, the Gilded Reliquary, the crypts in Hallways 16, 18, 20 and 23, the Weeping Cavern, Hallway 25)
     function (s) { return s.dg_in_run && s.dg_table === "longshade_forest" && s.dg_pos === "lsf_r12" && (window.SCENERY_ART || {}).longshade_trampled_clearing ? "longshade_trampled_clearing" : undefined; }, // Room 12, the Trampled Clearing where Aldis lies (the forest pair until Longshade_Trampled_Clearing_Day/_Night are in /Wallpaper)
     function (s) { return s.dg_in_run && s.dg_table === "longshade_forest" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Longshade's landmark rooms and the Burning Grove's state variants; ordinary trails fall through to the forest pair
     function (s) { return s.sceneName === "Langston/wolves_of_langston_chapter_1" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Chapter 1 moves between the forest road, Langston streets, the Pickled Hen funeral and the mayor's office

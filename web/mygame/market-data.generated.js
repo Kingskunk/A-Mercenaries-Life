@@ -530,6 +530,23 @@ window.MARKET_DEFS = {
      ]
     }
    },
+   "greataxe_plus1": {
+    "base": 900,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
    "ring_mail": {
     "base": 140,
     "target": 5,
@@ -694,6 +711,22 @@ window.MARKET_DEFS = {
    },
    "grave_ichor": {
     "base": 30,
+    "target": 22,
+    "stock0": 22,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "giant_spider_venom": {
+    "base": 30,
+    "target": 22,
+    "stock0": 22,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "bone_shard": {
+    "base": 20,
     "target": 22,
     "stock0": 22,
     "buyPct": 0.5,
@@ -2020,6 +2053,14 @@ window.MARKET_DEFS = {
     "mult": 1,
     "sells": false
    },
+   "greataxe_plus1": {
+    "base": 900,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false
+   },
    "hide_armor": {
     "base": 30,
     "target": 7,
@@ -3104,6 +3145,23 @@ window.MARKET_DEFS = {
      ]
     }
    },
+   "greataxe_plus1": {
+    "base": 900,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
    "breastplate": {
     "base": 400,
     "target": 3,
@@ -3289,6 +3347,22 @@ window.MARKET_DEFS = {
    },
    "grave_ichor": {
     "base": 30,
+    "target": 20,
+    "stock0": 20,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "giant_spider_venom": {
+    "base": 30,
+    "target": 20,
+    "stock0": 20,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "bone_shard": {
+    "base": 20,
     "target": 20,
     "stock0": 20,
     "buyPct": 0.5,
@@ -4115,6 +4189,23 @@ window.MARKET_DEFS = {
     }
    },
    "shortbow_plus1": {
+    "base": 900,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "greataxe_plus1": {
     "base": 900,
     "target": 3,
     "stock0": 3,

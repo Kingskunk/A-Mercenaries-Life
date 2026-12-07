@@ -1606,6 +1606,7 @@ Under a folded cloth lies a small leather purse, heavy with coin.
 
 *comment A quiet retreat from a creature that has not noticed the player (the Stealth approach): one step back the way you came, at the usual cost, with no encounter roll; the same lock as pvsc_retreat.
 *label pvsc_retreat_quiet
+*gosub_scene dungeon dg_flee_mark
 *if (not(dg_step_locked)) or (not(locked_dg_step_page_id = page_id))
   *set dg_dest dg_from
   *set dg_dest_hall false
@@ -1673,6 +1674,7 @@ Under a folded cloth lies a small leather purse, heavy with coin.
 
 *label pvsc_fled
 You break away and back off the way you came, boots slipping on wet brick, until the sounds fall behind you.
+*gosub_scene dungeon dg_flee_mark
 *comment dg_dest is read from dg_from here, and dg_step changes dg_from, so the read sits inside the step's own lock (a replay would read the changed value).
 *if (not(dg_step_locked)) or (not(locked_dg_step_page_id = page_id))
   *set dg_dest dg_from

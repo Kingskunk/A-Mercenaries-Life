@@ -159,7 +159,7 @@
   *if (weather_visibility = "poor")
     Fog blankets the lanes, muffling footsteps and reducing the leaning terraces to looming grey slabs. Puntmen pole slowly along the canal walls by touch, calling muffled warnings into the white gloom to avoid splintering gunwales against unlit barges. Traffic in the lanes moves in single file, one hand kept firmly on the wall.
     *if (de_savvy)
-      Fog is when cargo moves without toll stamps. Shuffled footfalls overhead and the rhythmic creak of winch ropes tell of crates being hoisted into upper lofts long before customs runners could ever spot them.
+      Fog is when cargo moves without toll stamps. Shuffled footfalls overhead and the rhythmic creak of winch ropes tell of crates being hoisted into upper lofts long before customs inspectors could ever spot them.
   *else
     Traffic down the lanes has drawn tight beneath the dripping eaves. People move quickly with heads tucked into coarse wool collars, boots sliding on the wet cinder patches. Under sodden canvas lean-tos, fishmongers blow on red knuckles over smoking charcoal pots, hawking salted eels and dried sprats to whoever is forced to brave the weather.
     *if (de_savvy)
@@ -192,7 +192,7 @@
       Trade here has nothing to do with city charters. You clock the synchronized eye-work across the lane: lookouts whistling timed intervals from the upper windows, and small, cloth-wrapped bundles sliding hand to hand beneath the stalls whenever a stranger pauses to look.
 
   *elseif (day_of_week = "Tideday")
-    The tide is drawn far out into the estuary, exposing black mudbanks and green-weed foundation stones along the canal wall. The air reeks of sulfur mud, stagnant brine, and rotting river kelp. Scavengers with iron rakes pick through the exposed muck along the bank, looking for lost chain links and copper pins dropped from the slips above. On the narrowed channel, puntmen in tall greased waders pole cargo barges down the deep central trench, swearing as keels scrape the shallow bottom.
+    The tide is drawn far out into the estuary, exposing black mudbanks and green-weed foundation stones along the canal wall. The air reeks of sulfur mud, stagnant brine, and rotting river kelp. Scavengers with iron rakes pick through the exposed muck along the bank, looking for lost chain links and copper pins dropped from the slips above. On the narrowed channel, boatmen in tall greased waders pole cargo barges down the deep central trench, swearing as keels scrape the shallow bottom.
     *if (de_savvy)
       Low tide bares the hidden entries: cellar hatches bolted into the granite masonry below the usual water line, propped open just long enough for mud-spattered hands to haul dripping parcels inside before the flood returns.
 
@@ -326,7 +326,7 @@
   *if (met_lyra)
     *comment The steward makes his rounds at Dusk; Storm and Blizzard still close the encounter.
     *if ((lyra_quest_stage = "unstarted") and ((not(lyra_refused)) and ((vane_independent_operative) and (((time_period = "Dusk") and (street_life != "empty")) and dredge_end_seen))))
-      # A man in a steward's apron talking to Lyra, past the lamps.
+      # A man in a clean apron talking to Lyra, past the lamps.
         *goto_scene port_valen/lyra_quests/lyra_quest lyra_hook
   # [Travel: Head to another district]
     *goto_scene port_valen/port_valen port_valen_travel
@@ -843,7 +843,7 @@ A faint, rhythmic creak of wood drifts in from the bay. Pushed by the rising flo
 *if (silt_gate_winch_jammed)
   Up in the street rafters, the jammed winch cogs click shut with a dull metallic snap. The heavy wooden gates drop down into the water behind the boat, sealing the channel tight. The boatmen glance back over their shoulders in sudden alarm, but their forward momentum carries them straight to the ledge.
 
-Waiting on the stone platform beneath a dim oil lamp is a sharp-featured man in a thick woolen coat, an iron crowbar and a heavy coin-purse hung from his belt. Two broad-shouldered laborers with two-wheeled handcarts wait behind him.
+Waiting on the stone platform beneath a dim oil lamp is a sharp-featured man in a thick woolen coat, an iron crowbar and a heavy coin-purse hung from his belt. Two broad-shouldered men with two-wheeled handcarts wait behind him.
 
 "Four crates of highland steel arrowheads and tool blades," one of the boatmen grunts, hauling a greasy bundle onto the stone. "And a dozen jugs of mountain moonshine. Move it fast before the Watch changes shifts up on the quays."
 
@@ -935,7 +935,7 @@ The broker goes pale against the wet masonry. The porters freeze, hands well cle
       Sweat cuts clean lines through the grime on the broker's face. "Sergeant Kray and watchman Pell!" he whispers frantically, fumbling a wax-sealed slip from his pocket. "They take six silver marks every Marketday to walk the north quay. That's both of them, I swear it by the river!"
     *else
       *set silt_gate_face_seen true
-      You corner him with cold menace, but a thrashing laborer suddenly knocks over a crate. A stoneware jug shatters with a loud crack, splashing fiery liquor across the stone.
+      You corner him with cold menace, but one of the men suddenly knocks over a crate. A stoneware jug shatters with a loud crack, splashing fiery liquor across the stone.
       In the chaos, the terrified man wrenches free and dives headlong into the murky canal waters, leaving the wax-sealed slip in your fist. Every lantern on the platform swings your way.
     *goto pv_silt_gate_divert_conclude
 
@@ -2339,6 +2339,8 @@ Angel clears a square of felt on the counter. "Put it there," she says. "You can
   *gosub_scene equipment shop_cart_sell "mace_plus1"
 *if (cart_sell_shortbow_plus1 > 0)
   *gosub_scene equipment shop_cart_sell "shortbow_plus1"
+*if (cart_sell_greataxe_plus1 > 0)
+  *gosub_scene equipment shop_cart_sell "greataxe_plus1"
 *if (cart_sell_hide_armor > 0)
   *gosub_scene equipment shop_cart_sell "hide_armor"
 *if (cart_sell_studded_leather > 0)
@@ -2736,7 +2738,7 @@ You step past the heavy felt curtain into the parlor. The low-ceilinged hall is 
   *comment Cool or Mild
   The central stove is banked to a gentle, steady warmth with grey ash, keeping the hall comfortable against the night air.
 
-In the corner, a bard in an embroidered vest sits atop an overturned cask, plucking a dancing, melancholic melody from a five-stringed pear lute. Several river carters and off-duty lightermen lounge along the benches, talking in quiet murmurs over bone dice.
+In the corner, a bard in an embroidered vest sits atop an overturned cask, plucking a dancing, melancholic melody from a five-stringed pear lute. Several men and women in mud-stained coats lounge along the benches, talking in quiet murmurs over bone dice.
 
 You cross the room and take a seat at an empty cedar table near the wall, resting your back against a firm wool bolster.
 
@@ -3983,11 +3985,11 @@ A broad, steep flight of granite steps is cut directly into the sheer face of th
   The flood tide has surged in from the estuary, drowning the bottom six landings beneath five feet of black canal water. Shuttered horn lanterns burn with dim yellow slits from the walkways overhead, while solitary figures in greasecloth mantles pick their way down to the water's edge to check skiff lines or knock on the upper cellar hatches.
 
 *elseif (time_period = "Dusk")
-  The tide is turning. Slow, brown canal water creeps back up the lowest steps, reclaiming the landings inch by inch. Mud-scavengers scramble up the weed-slick stone with dripping baskets, while flophouse wardens light foul-smelling grease pots in the cellar doorways to guide night-laborers down from the wharves.
+  The tide is turning. Slow, brown canal water creeps back up the lowest steps, reclaiming the landings inch by inch. Scavengers scramble up the weed-slick stone with dripping baskets, while flophouse keepers light foul-smelling grease pots in the cellar doorways to guide dockhands coming off the late shift.
 
 *else
   *comment Daytime Low Water (Morning, Midday, Afternoon)
-  With the tide drawn out, the full flight stands bare to the canal mud. Scavengers with short iron rakes pick through the weed-choked joints for dropped copper pins and scrap iron. Hollow-eyed laborers in sodden wool sit on the dry middle landings to mend grease-boots, scrape barnacles from bucket staves, or share pipe-weed out of the wind.
+  With the tide drawn out, the full flight stands bare to the canal mud. Scavengers with short iron rakes pick through the weed-choked joints for dropped copper pins and scrap iron. Hollow-eyed dockhands in sodden wool sit on the dry middle landings to mend grease-boots, scrape barnacles from bucket staves, or share pipe-weed out of the wind.
   *if (day_of_week = "Tideday")
     Divers in greased leather caps and wool waders work the lowest stone footings, hauling dripping bundles out of submerged cellar vaults before the tide turns.
   *elseif (day_of_week = "Marketday")
@@ -4078,9 +4080,9 @@ A broad, steep flight of granite steps is cut directly into the sheer face of th
         *set stat_bump_locked true
         *set locked_stat_bump_page_id page_id
       *if (cut_rumors_steps = 1)
-        You duck your head past a damp burlap rag into one of the stone recesses. Inside the windowless vault, a dozen laborers sleep like cordwood on beds of damp, sour straw, their boots piled near the entrance. 
+        You duck your head past a damp burlap rag into one of the stone recesses. Inside the windowless vault, a dozen people sleep like cordwood on beds of damp, sour straw, their boots piled near the entrance. 
         
-        By the doorframe, a scarred warden turns a notched wooden token over and over in his dirty fingers, keeping count of the hours. One token buys four hours on the straw; when the token flips, you give up your spot or get tossed onto the wet steps.
+        By the doorframe, a scarred man turns a notched wooden token over and over in his dirty fingers, keeping count of the hours. One token buys four hours on the straw; when the token flips, you give up your spot or get tossed onto the wet steps.
       *else
         Two lines are chiseled into the granite wall at head height beside a rusted hinge. A date is notched beneath each mark. 
         

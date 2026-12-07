@@ -2059,6 +2059,14 @@ Torches in your pack: ${dbw_torches}.
 *set ab_rook_dead_day 0
 *set ab_spider_dead_day 0
 *set ab_darts_dead_day 0
+*set dg_lurk_node_ashstone_barrow ""
+*set ab_r6_guards "here"
+*set ab_r6_chest false
+*set ab_r6_bier false
+*set ab_r7_guards "here"
+*set ab_r7_looked false
+*set ab_r7_lids_seen false
+*set ab_r7_chest false
 *return
 
 *comment THE HALLWAY 12 SKELETONS (2026-12-07): the encounter page in Hallway 12 with the chosen pair, both gangs dead and the Factor's doorway open. The meeting is not
@@ -2077,6 +2085,13 @@ Skeleton and skeleton archer: 13 HP, AC 14, +5 to hit for 1d6+3 piercing, weak t
   # A warrior and an archer
     *set ab_skel_mix 3
     *goto dev_barrow_skel_go
+  # A warrior and an archer rising in the crypt of Hallway 18
+    *set ab_skel_mix 3
+    *goto dev_barrow_crypt_go
+  # The Gilded Reliquary's guards, with the Factor dead in front of them
+    *goto dev_barrow_r6_go
+  # The Weeping Cavern, its coffins still closed
+    *goto dev_barrow_r7_go
   # Back
     *goto dev_dungeon_walk_barrow
 
@@ -2108,6 +2123,22 @@ It is day ${campaign_day}. Days of death: the Factor ${ab_sev_dead_day}, Rook ${
 *goto dev_barrow_decay
 
 *label dev_barrow_skel_go
+*gosub dev_barrow_skel_setup
+*goto_scene ruins/ashstone_barrow ab_dev_skel
+
+*comment The crypts (2026-12-07): the same, in Hallway 18 with the Reliquary's guards dead; stepping back goes to Hallway 16.
+*label dev_barrow_crypt_go
+*gosub dev_barrow_skel_setup
+*set ab_r6_guards "dead"
+*goto_scene ruins/ashstone_barrow ab_dev_crypt
+
+*comment The Weeping Cavern (2026-12-07): the far barrow open, the Reliquary's guards dead, the cavern's coffin skeletons still in their coffins.
+*label dev_barrow_r7_go
+*gosub dev_barrow_skel_setup
+*set ab_r6_guards "dead"
+*goto_scene ruins/ashstone_barrow ab_dev_r7
+
+*label dev_barrow_skel_setup
 *gosub dev_barrow_reset
 *set ab_brigands "dead"
 *set ab_inner "dead"
@@ -2127,7 +2158,29 @@ It is day ${campaign_day}. Days of death: the Factor ${ab_sev_dead_day}, Rook ${
 *set dg_daylit false
 *set dg_dev_entry true
 *gosub_scene dungeon dg_run_begin
-*goto_scene ruins/ashstone_barrow ab_dev_skel
+*return
+
+*comment The Gilded Reliquary (2026-12-07): the Factor got away from the Webbed Hall and lies dead in front of the guards, unsearched; the room's treasure untaken.
+*label dev_barrow_r6_go
+*gosub dev_barrow_reset
+*set ab_brigands "dead"
+*set ab_inner "dead"
+*set ab_loot_taken true
+*set ab_inner_loot_taken true
+*set ab_spider "dead"
+*set ab_sev "fled"
+*set ab_sev_dead_day campaign_day
+*set ab_spider_harvested true
+*set ab_r4_east_open true
+*set ow_pos "ab"
+*set current_district "ashstone_barrow"
+*set ab_seen true
+*set dg_table "ashstone_barrow"
+*set dg_start "asb_x1"
+*set dg_daylit false
+*set dg_dev_entry true
+*gosub_scene dungeon dg_run_begin
+*goto_scene ruins/ashstone_barrow ab_dev_r6
 
 *label dev_barrow_inside
 *set ow_pos "ab"

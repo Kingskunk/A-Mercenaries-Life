@@ -1,0 +1,48 @@
+{
+ "scene": "longshade/longshade_forest",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "day": "Marketday",
+ "label": "lsf_n_r6",
+ "time": "Midday",
+ "refresh": true,
+ "followScenes": true,
+ "note": "The Old Grove boar (2026-12-07): the fight can be fled, one step back north to lsf_j10; the boar stays in the grove, not cleared.",
+ "stats": {
+  "name": "Corin",
+  "dg_in_run": true,
+  "dg_table": "longshade_forest",
+  "dg_daylit": true,
+  "campaign_day": 10,
+  "lsf_hunters_met": true,
+  "dg_pos": "lsf_r6",
+  "dg_from": "lsf_j10",
+  "hp_max": 200,
+  "hp_current": 200
+ },
+ "steps": [
+  {
+   "pick": "Drive the boar out of the grove",
+   "rand": "high"
+  },
+  {
+   "pick": "Break off and run",
+   "rand": "high"
+  }
+ ],
+ "watch": [
+  "dg_pos",
+  "combat_outcome",
+  "dg_lsf_r6_boar_cleared"
+ ],
+ "expect": {
+  "vars": {
+   "dg_pos": "lsf_j10",
+   "combat_outcome": "fled",
+   "dg_lsf_r6_boar_cleared": false
+  },
+  "text": [
+   "until its grunting falls behind you among the trees"
+  ]
+ }
+}

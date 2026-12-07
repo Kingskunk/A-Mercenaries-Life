@@ -2012,7 +2012,6 @@ You wait until the boar buries its snout in the leaf mold, then circle along the
 
 *label lsf_r6_boar_fight
 *set combat_is_nonlethal false
-*set combat_no_flee true
 *set combat_lib_1 "beast"
 *set combat_enemy_name_override "Wild Boar"
 *set combat_enemy_epithet_override "the wild boar"
@@ -2037,12 +2036,22 @@ You wait until the boar buries its snout in the leaf mold, then circle along the
   You come to beneath the oak with a throbbing head and churned leaf mold pressed into your clothes. The boar has gone.
   *set dg_lsf_r6_boar_cleared true
   *goto lsf_n_r6
+*comment FLEEING (the designer, 2026-12-07): the fight can be fled, one step back north the way you came; the boar stays in the grove, unhurt, until it is cleared.
 *if (combat_outcome = "fled")
-  *goto lsf_n_r6
+  You break away from the boar and back off up the path, until its grunting falls behind you among the trees.
+  *goto lsf_r6_step_back
 The boar drops onto its side with a long, shuddering grunt. Its legs paddle once in the leaves before they stop.
 *set dg_lsf_r6_boar_cleared true
 *gosub_scene longshade/longshade_beasts lsb_harvest_boar
 *goto lsf_n_r6
+
+*comment One step back the way you came, at the usual cost and with no encounter roll. dg_dest is read inside the step's own lock (dg_step changes dg_from).
+*label lsf_r6_step_back
+*if (not(dg_step_locked)) or (not(locked_dg_step_page_id = page_id))
+  *set dg_dest dg_from
+  *set dg_dest_hall false
+*gosub_scene dungeon dg_step
+*goto lsf_step_done
 
 *label lsf_r6_cache
 *if (lsf_grove_cache_found)

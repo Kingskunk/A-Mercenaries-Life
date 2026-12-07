@@ -463,7 +463,7 @@ You duck under the roots that hang over the lintel and step through the doorway.
   *if (load_stuck)
     *gosub_scene calendar load_block_line
     *goto ab_here
-*comment Giant rats in Hallways 1, 5, 6, 7 and 9 (the designer, 2026-12-06): a step into any of them rolls for an encounter.
+*comment Giant rats in Hallways 1, 5, 6, 7, 9 and 25 (the designer, 2026-12-06; 25 added 2026-12-07): a step into any of them rolls for an encounter.
 *gosub ab_rat_hall dg_dest
 *gosub ab_skel_hall dg_dest
 *set dg_dest_hall ((ab_rat_here) or (ab_skel_here))
@@ -485,13 +485,19 @@ You duck under the roots that hang over the lintel and step through the doorway.
 *comment The hallways where giant rats roll (one list for a step and a wait).
 *label ab_rat_hall
 *params arh_node
-*set ab_rat_here ((((arh_node = "asb_j1") or (arh_node = "asb_j5")) or ((arh_node = "asb_j6") or (arh_node = "asb_j7"))) or (arh_node = "asb_j9"))
+*set ab_rat_here ((((arh_node = "asb_j1") or (arh_node = "asb_j5")) or ((arh_node = "asb_j6") or (arh_node = "asb_j7"))) or ((arh_node = "asb_j9") or (arh_node = "asb_j25")))
 *return
 
-*comment The places where skeletons roll (the designer, 2026-12-07: Hallway 12 first; more of the far barrow will join this list).
+*comment The places where skeletons roll (the designer, 2026-12-07): Hallway 12, and the crypts, Hallways 16, 18, 20 and 23 (ab_crypt_hall).
 *label ab_skel_hall
 *params ash_node
-*set ab_skel_here (ash_node = "asb_j12")
+*gosub ab_crypt_hall ash_node
+*set ab_skel_here ((ash_node = "asb_j12") or (ab_crypt_here))
+*return
+
+*label ab_crypt_hall
+*params ach_node
+*set ab_crypt_here (((ach_node = "asb_j16") or (ach_node = "asb_j18")) or ((ach_node = "asb_j20") or (ach_node = "asb_j23")))
 *return
 
 *comment THE RATS (2026-12-06). The table (ab_table) offers one row of giant rats until three encounters have been met since the barrow last refilled (ab_rats_met); then
@@ -501,41 +507,51 @@ You duck under the roots that hang over the lintel and step through the doorway.
 *label ab_encounter
 *set dg_enc_now false
 *gosub ab_skel_hall dg_pos
+*if (ab_crypt_here)
+  *goto ab_crypt_rise
 *if (ab_skel_here)
   *goto ab_skel_encounter
 *if (not(ab_rats_page = page_id))
   *set ab_rats_page page_id
-  *set ab_rats_met + 1
-  *rand ab_rats_n 2 3
+  *comment The same rats met again where the player left them (dungeon.txt dg_flee_mark) are not counted or rerolled.
+  *if (not(dg_enc_return))
+    *set ab_rats_met + 1
+    *rand ab_rats_n 2 3
 *comment The barrow is lit everywhere (ab_here sets the same), and a replay of this page must read it the same.
 *set dg_lit_here true
+*comment Hallway 25 is a stream tunnel, so its rats are met in the water (ab_rats_wet).
+*temp ab_rats_wet (dg_pos = "asb_j25")
 
-A dry scrabbling comes from the rubble along the wall, and then a chorus of thin squeals. @{(ab_rats_n = 3) Three|Two} rats the size of terriers push out from between the stones and stop in the middle of the passage, noses working, their fur grey with dust. @{(ab_rats_n = 3) The biggest has a torn ear, and the third hangs back at the edge of the rubble|The larger one has a torn ear}. They nose along the floor, busy with something there.
+*if (ab_rats_wet)
+  Squealing comes from a ledge above the water, and then a splash. @{(ab_rats_n = 3) Three|Two} rats the size of terriers drop into the stream and stand in the shallows, noses working, their fur slick and dark with wet. @{(ab_rats_n = 3) The biggest has a torn ear, and the third hangs back on the ledge|The larger one has a torn ear}. They nose among the stones at the water's edge, busy with something there.
+*else
+  A dry scrabbling comes from the rubble along the wall, and then a chorus of thin squeals. @{(ab_rats_n = 3) Three|Two} rats the size of terriers push out from between the stones and stop in the middle of the passage, noses working, their fur grey with dust. @{(ab_rats_n = 3) The biggest has a torn ear, and the third hangs back at the edge of the rubble|The larger one has a torn ear}. They nose along the floor, busy with something there.
 *choice
   # Creep up on them and strike first.@{show_stat_hints  [DEX (Stealth) DC 13, a pass takes the first strike]|}
     *gosub_scene dice_engine roll_skill_check 13 "stealth" "" "" "" "" ""
     *if (check_success)
-      You keep to the wall and set each foot down softly, on bare stone between the loose chips. The rats go on nosing at the floor until you are almost on top of them.
+      You keep to the wall and @{ab_rats_wet ease each foot into the water slowly, so it barely ripples|set each foot down softly, on bare stone between the loose chips}. The rats go on nosing @{ab_rats_wet among the stones|at the floor} until you are almost on top of them.
 
       *set advantage true
       *set combat_player_surprise true
       [b][🗡️ Unnoticed: the rats lose their first turn and you strike with advantage][/b]
     *else
-      A chip of stone cracks under your heel, and @{(ab_rats_n = 3) every head snaps|both heads snap} round. The squeals stop for a breath, and then @{(ab_rats_n = 3) all three|the pair} come at you low and fast.
+      @{ab_rats_wet Your boot slips on a mossy stone and splashes|A chip of stone cracks under your heel}, and @{(ab_rats_n = 3) every head snaps|both heads snap} round. The squeals stop for a breath, and then @{(ab_rats_n = 3) all three|the pair} come at you low and fast.
 
       *set combat_enemy_advantage true
       [b][⚠️ Spotted: the rats strike first][/b]
     *goto ab_rats_fight
   # Stand your ground and let them come.
-    You stamp once on the stone. @{(ab_rats_n = 3) Every head turns, and all three|Both heads turn, and the pair} come at you together.
+    You stamp once@{ab_rats_wet , sending up a splash| on the stone}. @{(ab_rats_n = 3) Every head turns, and all three|Both heads turn, and the pair} come at you together.
     *goto ab_rats_fight
   # Back away quietly.@{show_stat_hints  [DEX (Stealth) DC 11]|}
     *gosub_scene dice_engine roll_skill_check 11 "stealth" "" "" "" "" ""
     *if (check_success)
-      You ease back the way you came, one placed step at a time, until the squealing is a mutter in the rubble behind you.
+      You ease back the way you came, one placed step at a time, until the squealing is @{ab_rats_wet lost under the noise of the water|a mutter in the rubble behind you}.
+      *gosub_scene dungeon dg_flee_mark
       *goto ab_step_back
     *else
-      Your boot scrapes the floor as you back away. The squealing stops, and @{(ab_rats_n = 3) all three rats wheel|both rats wheel} toward the sound.
+      @{ab_rats_wet Water splashes round your boot|Your boot scrapes the floor} as you back away. The squealing stops, and @{(ab_rats_n = 3) all three rats wheel|both rats wheel} toward the sound.
 
       *set combat_enemy_advantage true
       [b][⚠️ Spotted: the rats strike first][/b]
@@ -547,6 +563,8 @@ A dry scrabbling comes from the rubble along the wall, and then a chorus of thin
   *set scenery_combat_place "ashstone_barrow_stair_down"
 *elseif (dg_pos = "asb_j9")
   *set scenery_combat_place "ashstone_barrow_webbed_passage"
+*elseif (dg_pos = "asb_j25")
+  *set scenery_combat_place "ashstone_barrow_mossy_tunnel"
 *else
   *set scenery_combat_place "ashstone_barrow_hallway"
 *set combat_terrain_layout "fixed"
@@ -566,6 +584,7 @@ A dry scrabbling comes from the rubble along the wall, and then a chorus of thin
 *comment THE BATTLEFIELD, one per hallway (the designer, 2026-12-06). You stand at lane 3 and the pack starts at 4. Hallway 1: rubble where the rats stand
 *comment (difficult). Hallway 5: the old crates and planks (difficult). Hallway 6: the short passage is one rat wide (a chokepoint), so the pack comes single file.
 *comment Hallway 7: you hold the head of the stair (high ground) and the rats climb it single file (a chokepoint). Hallway 9: open floor, with webs kept for the spider.
+*comment Hallway 25: the stream fills the tunnel floor, so you and the pack both stand in water (lanes 3 and 4).
 *if ((dg_pos = "asb_j1") or (dg_pos = "asb_j5"))
   *set combat_terrain1_type "difficult_terrain"
   *set combat_terrain1_position 4
@@ -580,6 +599,11 @@ A dry scrabbling comes from the rubble along the wall, and then a chorus of thin
   *if (dg_pos = "asb_j7")
     *set combat_terrain2_type "high_ground"
     *set combat_terrain2_position 3
+*elseif (dg_pos = "asb_j25")
+  *set combat_terrain1_type "water"
+  *set combat_terrain1_position 3
+  *set combat_terrain2_type "water"
+  *set combat_terrain2_position 4
 *gosub_scene dungeon dg_fight_prep
 *set combat_player_can_die true
 *comment MORALE OFF: the victory text says every rat was beaten.
@@ -597,6 +621,7 @@ A dry scrabbling comes from the rubble along the wall, and then a chorus of thin
   *goto ab_here
 *if (combat_outcome = "fled")
   You break away and back off the way you came, until the squealing falls behind you.
+  *gosub_scene dungeon dg_flee_mark
   *goto ab_step_back
 The last rat goes still, and the scrabbling stops. There is nothing on them worth the knife.
 
@@ -605,12 +630,13 @@ The last rat goes still, and the scrabbling stops. There is nothing on them wort
 *comment THE SKELETONS (2026-12-07, the designer; built for levels 2-3). The table offers one row of skeletons until four encounters have been met since the barrow last
 *comment refilled (ab_skels_met), shared by every place in ab_skel_hall. ab_skel_mix, rolled once per encounter page: 1 a skeleton warrior, 2 a skeleton archer, 3 both
 *comment (never two archers). They stand still in the passage, unaware: creep up (Stealth DC 12; their passive Perception is 9, raised for standing watch), let them come,
-*comment or back away (Stealth DC 10). Skeletons drop nothing (the designer, 2026-12-07). Library types "skeleton" and "skeleton_archer" (tools/enemy_catalog.json).
+*comment or back away (Stealth DC 10). Each skeleton destroyed leaves one Bone Shard (bone_shard; the designer's retcon of "bone ash", 2026-12-07), gathered with no check. Library types "skeleton" and "skeleton_archer" (tools/enemy_catalog.json).
 *label ab_skel_encounter
 *if (not(ab_skel_page = page_id))
   *set ab_skel_page page_id
-  *set ab_skels_met + 1
-  *rand ab_skel_mix 1 3
+  *if (not(dg_enc_return))
+    *set ab_skels_met + 1
+    *rand ab_skel_mix 1 3
 *set dg_lit_here true
 
 *if (ab_skel_mix = 1)
@@ -641,6 +667,7 @@ The last rat goes still, and the scrabbling stops. There is nothing on them wort
     *gosub_scene dice_engine roll_skill_check 10 "stealth" "" "" "" "" ""
     *if (check_success)
       You back away one careful step at a time, watching the @{(ab_skel_mix = 3) still shapes|still shape} until you are clear of the passage.
+      *gosub_scene dungeon dg_flee_mark
       *goto ab_step_back
     *else
       Your heel scuffs the floor as you back away. @{(ab_skel_mix = 3) Both skulls snap|The skull snaps} round, and bone rattles as @{(ab_skel_mix = 3) they come|it comes} after you.
@@ -649,9 +676,34 @@ The last rat goes still, and the scrabbling stops. There is nothing on them wort
       [b][⚠️ Spotted: @{(ab_skel_mix = 3) the skeletons strike|the skeleton strikes} first][/b]
       *goto ab_skel_fight
 
+*comment THE CRYPTS (2026-12-07, the designer): in Hallways 16, 18, 20 and 23 the dead rise from their niches. Same table row, count and mix as Hallway 12, but no
+*comment stealth: the player sees them rise and acts first (the engine's default). The same skeletons met again where the player left them (dg_enc_return) are already up.
+*label ab_crypt_rise
+*if (not(ab_skel_page = page_id))
+  *set ab_skel_page page_id
+  *if (not(dg_enc_return))
+    *set ab_skels_met + 1
+    *rand ab_skel_mix 1 3
+*set dg_lit_here true
+
+*if (dg_enc_return)
+  @{(ab_skel_mix = 3) The two skeletons you left here are|The skeleton you left here is} still on @{(ab_skel_mix = 3) their|its} feet by the wall, with that cold glow still lit in @{(ab_skel_mix = 3) each skull|the skull}. @{(ab_skel_mix = 3) The skulls turn|The skull turns} toward you.
+*elseif (ab_skel_mix = 1)
+  Bone grinds on stone in one of the niches. A skeleton sits up, slowly, and a cold blue light kindles in its eye sockets. It swings its legs over the edge, drops to the floor, and closes its hand on the shortsword it was buried with.
+*elseif (ab_skel_mix = 2)
+  Something scrapes in the wall beside you. A skeleton is rising from its resting place, and a pale glow wakes behind its empty brow. It reaches back into the hollow for the shortbow laid beside it, and climbs down to the floor with an arrow already on the string.
+*else
+  Stone scrapes on bone in two places at once. A pair of skeletons sit up from their shelves in the wall, and the same chill glow wakes in both skulls. They climb down to the floor, one with a shortsword in its fist and the other drawing a shortbow from beside it, and they turn toward you together.
+
+*goto ab_skel_fight
+
 *label ab_skel_fight
 *comment An archer starts at Mid-Range, behind the warrior when there are two.
 *set scenery_combat_place "ashstone_barrow_hallway"
+*if ((dg_pos = "asb_j16") or (dg_pos = "asb_j20"))
+  *set scenery_combat_place "ashstone_barrow_crypt_passage"
+*elseif ((dg_pos = "asb_j18") or (dg_pos = "asb_j23"))
+  *set scenery_combat_place "ashstone_barrow_crypt_hall"
 *set combat_terrain_layout "fixed"
 *comment THE BATTLEFIELD in Hallway 12 (2026-12-07): you stand at lane 3, at a turn of the loop, where the corner gives cover from arrows; the skeletons stand at 4, in the
 *comment roots at the bottom of the loop (difficult terrain).
@@ -660,6 +712,10 @@ The last rat goes still, and the scrabbling stops. There is nothing on them wort
   *set combat_terrain1_position 3
   *set combat_terrain2_type "difficult_terrain"
   *set combat_terrain2_position 4
+*comment The crypts: in 16, 18 and 23 a square pillar stands where the archer takes its place (cover at Mid-Range, lane 5); 20 is a small open chamber.
+*elseif (((dg_pos = "asb_j16") or (dg_pos = "asb_j18")) or (dg_pos = "asb_j23"))
+  *set combat_terrain1_type "cover"
+  *set combat_terrain1_position 5
 *set combat_is_nonlethal false
 *if (ab_skel_mix = 2)
   *set combat_lib_1 "skeleton_archer"
@@ -685,8 +741,20 @@ The last rat goes still, and the scrabbling stops. There is nothing on them wort
   *goto ab_here
 *if (combat_outcome = "fled")
   You break away and back off the way you came, until the rattle of bone falls behind you.
+  *gosub_scene dungeon dg_flee_mark
   *goto ab_step_back
-@{(ab_skel_mix = 3) The second skeleton|The skeleton} comes apart and drops in a heap of bones and rusted iron. Nothing in the heap is worth carrying.
+*comment One Bone Shard a skeleton, given once per win page (ab_skel_loot_page).
+*if (not(ab_skel_loot_page = page_id))
+  *set ab_skel_loot_page page_id
+  *if (ab_skel_mix = 3)
+    *set bone_shard + 2
+  *else
+    *set bone_shard + 1
+*comment The crypts' dead were buried with clean blades (ab_crypt_hall is read again here: the Dev Hub comes straight to ab_crypt_rise).
+*gosub ab_crypt_hall dg_pos
+@{(ab_skel_mix = 3) The second skeleton|The skeleton} comes apart and drops in a heap of bones@{ab_crypt_here , with a clang of bright steel on the stone| and rusted iron}. @{(ab_skel_mix = 3) In each heap,|In the heap,} one splinter of bone is shot through with fine violet veins, and you gather @{(ab_skel_mix = 3) both|it} up.
+
+[b][🦴 Gained: @{(ab_skel_mix = 3) 2 Bone Shards|1 Bone Shard}][/b]
 
 *goto ab_here
 
@@ -1807,7 +1875,7 @@ The soot has eaten deep into the letters, and the script is older than any you c
 *comment section 4; the details are Claude's suggestion, taken by the designer). Severin Morvath's camp: three things to go through, each once.
 *comment   The letter case (ab_office_papers): the broker's unsigned letter (a knot in black wax, twisted the wrong way: recognised once Lyra's quest has shown the spool),
 *comment   Severin's accounts with "Grell, the spinner matter, settled. 3 crowns." (Lyra's answer: her aunt's killer; Lyra's later quest reads this flag), and Rook's contract.
-*comment   The green journal (ab_office_journal): bone ash from the risen dead, the black gum where the line runs close, the statues read and the wall shut on Rook, the
+*comment   The green journal (ab_office_journal): bone shard from the risen dead, the black gum where the line runs close, the statues read and the wall shut on Rook, the
 *comment   piece from Marlow's storeroom kept "for the way down", and a last entry about the hall to the south. No Nine Court by name; the amulet stays a mystery.
 *comment   The travelling chest (ab_office_scrolls): Detect Magic, Mage Armor and Magic Missile scrolls.
 *comment ------------------------------------------------------------------------------------
@@ -1869,9 +1937,9 @@ You fold the papers back into the case.
 *gosub_scene dungeon dg_time
 The journal is half full, in the same careful hand as the accounts. Most of it is costs and complaints: the crew's wages, the damp, Rook's drinking. Further on, the entries change.
 
-[i]The old builders knew where to dig. Every tomb of theirs sits on a line of power in the ground, and the dead laid on it rise. Broken, they fall to a grey ash, and the right buyers pay more for that ash than for silver.[/i]
+[i]The old builders knew where to dig. Every tomb of theirs sits on a line of power in the ground, and the dead laid on it rise. Broken, they leave shards of bone veined with violet, and the right buyers pay more for those shards than for silver.[/i]
 
-[i]Deeper in, if the old accounts are true, a green growth weeps a black gum where the line runs close under the floor. Ash and gum, both from one hill. My buyers will forgive a great deal for that.[/i]
+[i]Deeper in, if the old accounts are true, a green growth weeps a black gum where the line runs close under the floor. Bone and gum, both from one hill. My buyers will forgive a great deal for that.[/i]
 
 [i]I read the statues the way their makers meant them read, and the wall opened. Rook can stay on the other side of it. The piece from Marlow's storeroom stays on me. It is for the way down.[/i]
 
@@ -2042,6 +2110,8 @@ A wide hall opens out, its floor broken by great heaps of fallen rock. Webs are 
 *if (ab_decay_stage = 3)
   *if (dg_pos = "asb_j12")
     You crouch beside the bones against the wall.
+  *elseif (dg_pos = "asb_r6")
+    You crouch beside the bones at the foot of the pillar.
   *elseif (ab_sev = "dead_caught")
     You go back down the passage to the bones against the wall.
   *else
@@ -2053,6 +2123,8 @@ A wide hall opens out, its floor broken by great heaps of fallen rock. Webs are 
 *else
   *if (dg_pos = "asb_j12")
     You crouch beside him against the wall@{(ab_decay_stage = 2) , breathing through your mouth|}.
+  *elseif (dg_pos = "asb_r6")
+    You turn him over at the foot of the pillar@{(ab_decay_stage = 2) , breathing through your mouth|}.
   *elseif (ab_sev = "dead_caught")
     You go back down the passage to where he lies against the wall@{(ab_decay_stage = 2) , breathing through your mouth|}.
   *else
@@ -2068,6 +2140,8 @@ A wide hall opens out, its floor broken by great heaps of fallen rock. Webs are 
 
 *if (dg_pos = "asb_j12")
   *goto ab_j12_menu
+*if (dg_pos = "asb_r6")
+  *goto ab_r6_menu
 *goto ab_r4_menu
 
 *label ab_spider_drop
@@ -2228,7 +2302,9 @@ Then he laughs, a short ugly bark, and shoves past you into the dark of the east
   # Let him go.
     *goto ab_sev_gone
 
+*comment He runs into the Gilded Reliquary and its two skeletons kill him there (ab_n_r6), the same day.
 *label ab_sev_gone
+*set ab_sev_dead_day campaign_day
 His footsteps slap away down the passage, then fade. A moment later his laughter comes back to you off the stone, and then that fades too.
 
 *goto ab_r4_menu
@@ -2277,6 +2353,7 @@ His footsteps slap away down the passage, then fade. A moment later his laughter
   *goto ab_sev_gone
 *comment His nerve broke and he got away: hurt and beaten, so his going gets its own line, with no laughter.
 *if (combat_result_fled > 0)
+  *set ab_sev_dead_day campaign_day
   His footsteps stumble away down the passage, ragged and uneven, and fade into the dark.
 
   *goto ab_r4_menu
@@ -2357,28 +2434,242 @@ The passage is barely wide enough for one person, and it doubles back on itself 
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
 
+*comment THE GILDED RELIQUARY (2026-12-07, the designer's plotter notes and battle map): a wide stone room lit by three braziers, a square pillar in the middle,
+*comment shelves of brittle scrolls and bones along the north and south walls, a dark doorway east with steps down, and in the north-west corner a gilded stone bier with a
+*comment weapon on it between two pedestals, and a small iron-bound chest. The picture (Wallpaper/Ashstone_Barrow_Gilded_Reliquary.png, the designer's) shows nothing a player takes. By the north wall a teal crystal in an iron stand draws on the
+*comment leyline under the barrow: it is what invites Detect Magic (the designer). Two skeletons guard the room, a warrior and an archer (ab_r6_guards): fixed guards, apart
+*comment from the wandering skeletons and their count, who stay dead once beaten and never come back at a refill. They are met the way the wandering ones are: creep up
+*comment (Stealth DC 12), stand and let them come, or back away (Stealth DC 10). When the Factor got away from the Webbed Hall (ab_sev "fled"), he ran in here and they killed
+*comment him: his body lies at the foot of the pillar (ab_sev_loot, the ring and the amulet). The treasure is one time: coins and two healing potions in the chest
+*comment (ab_r6_chest), and one +1 weapon on the bier, picked by class (ab_r6_bier, ab_r6_pick).
 *label ab_n_r6
+*gosub ab_decay ab_sev_dead_day
+*temp ab_r6_wid ""
+*temp ab_r6_wname ""
+*temp ab_r6_wshort ""
+*temp ab_r6_wnoun ""
+*temp ab_r6_wlook ""
+*gosub ab_r6_pick
 
 [b]◈ THE GILDED RELIQUARY[/b]
 *line_break
-[i]Not yet described.[/i]
+The passage opens into a wide room lit by three braziers, two either side of a dark doorway in the east wall, where steps lead down, and one in the south-west corner, their coals glowing red. Roots have pushed up through the flagstones here and there, with old bones scattered among them. In the middle of the room a square stone pillar rises to the roof. Long shelves run along the north and south walls, loaded with brittle rolled scrolls and more remains.
+
+In the north-west corner stands a carved bier, its edges still bright with gilding@{ab_r6_bier , bare now|, and on it lies ${ab_r6_wnoun}, laid out as if for burial}. A stone pedestal stands at either end of it, and beside it sits a small chest bound in iron@{ab_r6_chest , its lid thrown back|}. By the north wall, a crystal the size of a fist sits in a black metal holder. It is the colour of deep water, and a faint light moves inside it.
+
+*if (ab_r6_guards = "here")
+  Two skeletons guard the room. One waits beside the bier, a rusted shortsword in its hand and scraps of old mail on its ribs. The other is posted behind the pillar with an old shortbow, an arrow on the string. Both skulls stay quite still.
+*else
+  Two heaps of bones and rusted iron lie on the floor among the roots.
+*if (ab_sev = "fled")
+
+  *if (ab_decay_stage = 3)
+    @{ab_sev_factor The Factor's|The man from the web's} bones lie at the foot of the pillar, in the rags of his clothes. Two arrows still stand among the ribs.
+  *else
+    @{ab_sev_factor The Factor|The man from the web} lies face down at the foot of the pillar, two arrows in his back and a deep cut across the side of his neck. He got this far.@{(ab_decay_stage = 2)  He has been there some days, and the smell of him fills the room.|}
+*if (ab_r6_guards = "dead")
+  *goto ab_r6_menu
 *choice
+  # Creep up and strike first.@{show_stat_hints  [DEX (Stealth) DC 12, a pass takes the first strike]|}
+    *gosub_scene dice_engine roll_skill_check 12 "stealth" "" "" "" "" ""
+    *if (check_success)
+      You keep close to the shelves along the wall and set each foot down slowly, clear of the roots. Both skeletons stay still until you are close enough to strike.
+
+      *set advantage true
+      *set combat_player_surprise true
+      [b][🗡️ Unnoticed: the skeletons lose the first turn and you strike with advantage][/b]
+    *else
+      A dry root snaps under your boot. Both skulls turn toward you with a click, and the bow comes up behind the pillar.
+
+      *set combat_enemy_advantage true
+      [b][⚠️ Spotted: the skeletons strike first][/b]
+    *goto ab_r6_fight
+  # Stand your ground and let them come.
+    You set your feet and wait. The skulls turn toward you, slowly. The swordsman comes away from the bier with a dry rattle of bone, and the archer draws.
+    *goto ab_r6_fight
+  # Back away quietly.@{show_stat_hints  [DEX (Stealth) DC 10]|}
+    *gosub_scene dice_engine roll_skill_check 10 "stealth" "" "" "" "" ""
+    *if (check_success)
+      You back away one careful step at a time, watching the still shapes until you are clear of the room.
+      *goto ab_step_back
+    *else
+      Your heel scuffs the floor as you back away. Both skulls snap round, and bone rattles as they come after you.
+
+      *set combat_enemy_advantage true
+      [b][⚠️ Spotted: the skeletons strike first][/b]
+      *goto ab_r6_fight
+
+*label ab_r6_menu
+*temp ab_r6_wid ""
+*temp ab_r6_wname ""
+*temp ab_r6_wshort ""
+*temp ab_r6_wnoun ""
+*temp ab_r6_wlook ""
+*gosub ab_r6_pick
+*gosub_scene dungeon dg_spell_source "detect_magic" "Detect Magic" 10 "ritual"
+*temp ab_r6_dm_can dg_ss_can
+*temp ab_r6_dm_tag dg_ss_tag
+*choice
+  *if ((ab_sev = "fled") and (not(ab_sev_looted))) # Search his body.
+    *goto ab_sev_loot
+  *if (not(ab_r6_chest)) # Open the small chest. [~5 min]
+    *goto ab_r6_open_chest
+  *if (not(ab_r6_bier)) # Take the ${ab_r6_wshort} from the bier.
+    *goto ab_r6_take_weapon
+  *if (ab_r6_dm_can) # [${ab_r6_dm_tag}] Study the crystal by the north wall.
+    *goto ab_r6_detect
   # Go southwest, into the passage.
     *set dg_dest "asb_j12"
     *goto ab_move
-  # Go east, into the passage.
+  # Go east, down the steps.
     *set dg_dest "asb_j16"
     *goto ab_move
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
 
+*comment THE BATTLEFIELD (2026-12-07, from the battle map): you stand at lane 3, the swordsman at 4, and the archer behind the pillar at 5, where the pillar gives it cover.
+*label ab_r6_fight
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_type "cover"
+*set combat_terrain1_position 5
+*set combat_is_nonlethal false
+*set combat_lib_1 "skeleton"
+*set combat_lib_2 "skeleton_archer"
+*set combat_enemy2_range 2
+*gosub_scene dungeon dg_fight_prep
+*set combat_player_can_die true
+*set combat_no_morale true
+*gosub_scene combat fight_library
+*set combat_player_can_die false
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_enemy_epithet "the skeletons in the barrow"
+  *goto_scene death death_screen
+*if (combat_outcome = "rescued")
+  You go down hard, and the dark closes over you. When you come to, a long time has passed, and you are lying in the passage outside. You get up slowly.
+  *gosub_scene dungeon dg_blackout
+  *goto ab_here
+*if (combat_outcome = "fled")
+  You break away and back off the way you came, until the rattle of bone falls behind you.
+  *goto ab_step_back
+*comment One Bone Shard a skeleton, given with the guards' death so a replay never gives it twice.
+*if (ab_r6_guards = "here")
+  *set ab_r6_guards "dead"
+  *set bone_shard + 2
+The last skeleton comes apart and drops in a heap of bones and rusted iron. In each heap, one splinter of bone is shot through with fine violet veins, and you gather both up.
+
+[b][🦴 Gained: 2 Bone Shards][/b]
+
+*goto ab_r6_menu
+
+*comment The weapon on the bier, picked by class (the designer, 2026-12-07): fighter a longsword, ranger a shortbow, rogue and bard a rapier, wizard and warlock a dagger,
+*comment barbarian a greataxe; any other class the longsword. The caller declares the five temps.
+*label ab_r6_pick
+*set ab_r6_wid "longsword_plus1"
+*set ab_r6_wname "Longsword +1"
+*set ab_r6_wshort "longsword"
+*set ab_r6_wnoun "a longsword"
+*set ab_r6_wlook "a plain cross guard and a blade clean and polished"
+*if (character_class = "ranger")
+  *set ab_r6_wid "shortbow_plus1"
+  *set ab_r6_wname "Shortbow +1"
+  *set ab_r6_wshort "shortbow"
+  *set ab_r6_wnoun "a short recurved bow"
+  *set ab_r6_wlook "dark horn and wood, still strung, its string sound"
+*elseif ((character_class = "rogue") or (character_class = "bard"))
+  *set ab_r6_wid "rapier_plus1"
+  *set ab_r6_wname "Rapier +1"
+  *set ab_r6_wshort "rapier"
+  *set ab_r6_wnoun "a rapier"
+  *set ab_r6_wlook "a swept guard and a thin blade gleaming through a grey film"
+*elseif ((character_class = "wizard") or (character_class = "warlock"))
+  *set ab_r6_wid "dagger_plus1"
+  *set ab_r6_wname "Dagger +1"
+  *set ab_r6_wshort "dagger"
+  *set ab_r6_wnoun "a long dagger"
+  *set ab_r6_wlook "a plain grip and an edge as keen as the day it was ground"
+*elseif (character_class = "barbarian")
+  *set ab_r6_wid "greataxe_plus1"
+  *set ab_r6_wname "Greataxe +1"
+  *set ab_r6_wshort "greataxe"
+  *set ab_r6_wnoun "a greataxe"
+  *set ab_r6_wlook "a shining crescent head and a long haft bound in old bronze"
+*return
+
+*comment The chest: 2 Gold Crowns and 8 Silver Marks (280 copper, my figure) and two healing potions, newer than the room (someone came this far before).
+*label ab_r6_open_chest
+*if (not(ab_r6_chest))
+  *set ab_r6_chest true
+  *set currency_add_amount 280
+  *gosub_scene economy currency_add
+  *gosub_scene equipment grant_gear "healing_potion" 2
+*set dg_mins 5
+*set dg_time_id "ab_r6_open_chest"
+*gosub_scene dungeon dg_time
+The hasp of the chest has rusted through, and the lid comes up with a shriek of old hinges. Inside, under a skin of dust, lie coins: two of gold and eight of silver, thin and worn, struck with a crowned head from some older reign. They still weigh what they should.
+
+Beside them, in a fold of oilcloth, lie two stoppered vials of red liquid. The cloth and the vials are new, far newer than anything else in the room. Someone came this far before you and left them here.
+
+[b][💰 Found: 2 Gold Crowns and 8 Silver Marks][/b]
+*line_break
+[b][🧪 Found: 2 Healing Potions][/b]
+
+*goto ab_r6_menu
+
+*label ab_r6_take_weapon
+*temp ab_r6_wid ""
+*temp ab_r6_wname ""
+*temp ab_r6_wshort ""
+*temp ab_r6_wnoun ""
+*temp ab_r6_wlook ""
+*gosub ab_r6_pick
+*if (not(ab_r6_bier))
+  *set ab_r6_bier true
+  *gosub_scene equipment grant_gear ab_r6_wid 1
+You lift the ${ab_r6_wshort} from the bier. Everything else in this corner has rotted or rusted, but this has kept its shine: ${ab_r6_wlook}.
+
+[b][⚔️ Taken: ${ab_r6_wname}][/b]
+
+*goto ab_r6_menu
+
+*comment DETECT MAGIC (the designer: the crystal is the reason to cast it; the barrow sits on a strong mana leyline). Description only, no flag. Paid through the shared
+*comment spell-source routines.
+*label ab_r6_detect
+*temp ab_r6_wid ""
+*temp ab_r6_wname ""
+*temp ab_r6_wshort ""
+*temp ab_r6_wnoun ""
+*temp ab_r6_wlook ""
+*gosub ab_r6_pick
+*gosub_scene dungeon dg_spell_source "detect_magic" "Detect Magic" 10 "ritual"
+*gosub_scene dungeon dg_spell_cast "detect_magic"
+*comment Ten minutes to study it, ten more for a ritual casting (the times dg_spell_source puts in the button).
+*set dg_mins 10
+*if (dg_ss_cost = "ritual")
+  *set dg_mins 20
+*set dg_time_id "ab_r6_detect"
+*gosub_scene dungeon dg_time
+You turn your mind to the crystal, and the whole room wakes with magic. Under the floor runs a current of it, strong and steady, like a river moving under ice, and it runs on beneath the walls, east and west, deeper into the barrow. Here it rises. A thread of it climbs out of the floor and up the holder, and the crystal drinks it in. The light inside the stone beats slow and even, in time with the current.
+*if (not(ab_r6_bier))
+
+  On the bier, the ${ab_r6_wshort} gives off a clear, steady glow of its own.
+
+*goto ab_r6_menu
+
+*comment THE CRYPTS (the designer, 2026-12-07): Hallways 16, 18, 20 and 23 are burial halls, with stone floors and walls, bones underfoot, and niches in the walls where the
+*comment dead lie with their weapons. Most stay dead; now and then one or two rise (ab_crypt_rise), a straight fight with the player going first. The weapons in the niches
+*comment are scenery only, kept clean by the same magic that raises the dead. From the battle map: 16 is the long passage up from the Reliquary's steps, with a square pillar,
+*comment a brazier and a carved slab at its north end; 18 a wide hall with two pillars and a brazier, a stair down at its south-east corner; 20 a small rounded chamber
+*comment with a brazier, two passages north (one plain to 18, one a stair up to 23); 23 a long gallery with three pillars in a row and a brazier at its west end.
 *label ab_n_j16
 
 [b]◈ HALLWAY 16[/b]
 *line_break
-[i]Not yet described.[/i]
+A long passage runs north from the foot of the steps, and its walls are full of the dead. Burial niches are cut into the stone on both sides, and in each one a skeleton lies on its back with its hands folded over a weapon: a sword, an axe, a spear laid along the body. The iron is dark with age, yet every blade is clean, as bright as if it were oiled last week. Loose bones lie scattered on the floor among roots that have pushed up between the flagstones.
+
+At the north end the passage widens around a square stone pillar, where a brazier glows red, and then turns west. A pale slab is set into the floor there, carved with a mark worn almost smooth.
 *choice
-  # Go south, along the passage.
+  # Go south, back to the steps.
     *set dg_dest "asb_r6"
     *goto ab_move
   # Go west, along the passage.
@@ -2391,9 +2682,11 @@ The passage is barely wide enough for one person, and it doubles back on itself 
 
 [b]◈ HALLWAY 18[/b]
 *line_break
-[i]Not yet described.[/i]
+A wide hall, its roof held up by two square pillars, with a brazier burning beside the eastern one. Niches line every wall, cut deep into the stone, and the dead lie in them side by side, each with a sword or an axe or the long shaft of a spear on its chest. The blades catch the firelight, clean and bright. Bones are strewn across the floor, and thin roots hang from cracks in the roof.
+
+At the south-east corner a stair goes down, and a narrow passage leaves from the south-west.
 *choice
-  # Go east, along the passage.
+  # Go east, down the stair.
     *set dg_dest "asb_j16"
     *goto ab_move
   # Go west, along the passage.
@@ -2406,39 +2699,166 @@ The passage is barely wide enough for one person, and it doubles back on itself 
 
 [b]◈ HALLWAY 20[/b]
 *line_break
-[i]Not yet described.[/i]
+A small chamber with its corners cut away, so that it is almost round. A brazier glows against the east wall. Burial niches are set all around it, each holding its skeleton and its clean, bright weapon, and the floor is littered with fallen bones and the grey threads of roots.
+
+Two passages leave from its north side. The eastern one runs straight, and the western one climbs a stair.
 *choice
   # Go east, along the passage.
     *set dg_dest "asb_j18"
     *goto ab_move
-  # Go west, along the passage.
+  # Go west, up the stair.
     *set dg_dest "asb_j23"
     *goto ab_move
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
 
+*comment THE WEEPING CAVERN (2026-12-07, the designer's plotter notes and battle map): a cavern half cut from the rock. A strong fall pours down the south-west corner into a
+*comment pool, and an ankle-deep stream runs from it under a plank bridge and out through a gap in the north-east wall (to Hallway 25). A fire pit by the way in, a
+*comment brazier past the water. Steps climb to two daises, on the north and west walls, each with a stone coffin between two square pedestals; an iron-bound chest in the
+*comment corner between them. Two skeletons lie in the coffins (ab_r7_guards: "here", "up" once they have risen and the player got away, "dead"): fixed guards, never back
+*comment at a refill. They rise when the player goes to the chest: an ambush (combat_enemy_advantage, so initiative is rolled), unless a look at the coffins first
+*comment (Investigation DC 13, one try, ab_r7_looked / ab_r7_lids_seen) spotted the shifted lids. Met again "up", it is a straight fight with the player first. The chest is
+*comment loose copper (320, the designer agreed). The pool is clean drinking water, so the water jug fills here.
 *label ab_n_r7
+*set fresh_water_page page_id
 
 [b]◈ THE WEEPING CAVERN[/b]
 *line_break
-[i]Not yet described.[/i]
+The passage opens into a cavern, half cut from the rock and half left as it was found. In the south-west corner, water pours from a cleft high in the rock face and tumbles from shelf to shelf in a white, rushing fall, filling the cavern with its noise before it crashes into a clear pool at the foot. From the pool a stream no deeper than your ankle runs fast across the floor, passes under a plank bridge in the middle of the cavern, and pours away into a dark cave mouth in the north-east wall. A wide fire pit glows near the way in, and a brazier burns beyond the water.
+
+Along the north and west sides, short flights of stairs climb to two raised daises. On each stands a stone coffin between two square pedestals@{(ab_r7_guards = "here") , its lid heavy and grey with dust|, its lid shoved aside and lying cracked below}. In the corner between them sits an iron-bound chest@{ab_r7_chest , its lid thrown back|}.
+*if (ab_r7_guards = "up")
+
+  The two skeletons from the coffins stand at the foot of the steps, one with a shortsword in its fist and the other with a bow. Their skulls turn toward you, and they come on.
+  *goto ab_r7_fight
+*if (ab_r7_guards = "dead")
+
+  Two heaps of bones lie at the foot of the steps, by the water.
+
+*label ab_r7_menu
+*gosub_scene equipment jug_empties
 *choice
+  *if ((ab_r7_guards = "here") and (not(ab_r7_looked))) # Look over the coffins first. [~5 min]@{show_stat_hints  [INT (Investigation) DC 13]|}
+    *goto ab_r7_look
+  *if (not(ab_r7_chest)) # Open the chest in the corner. [~5 min]
+    *goto ab_r7_chest_go
+  *if (jug_empty_n > 0) # Fill your water jugs at the pool. [~5 min]
+    *goto ab_r7_fill
   # Go southeast, into the passage.
     *set dg_dest "asb_j23"
     *goto ab_move
-  # Go northeast, into the passage.
+  # Go northeast, wading up the stream.
     *set dg_dest "asb_j25"
     *goto ab_move
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
 
+*label ab_r7_look
+*if (not(ab_r7_looked))
+  *gosub_scene dice_engine roll_skill_check 13 "investigation" "" "" "" "" ""
+  *set ab_r7_looked true
+  *set ab_r7_lids_seen check_success
+*set dg_mins 5
+*set dg_time_id "ab_r7_look"
+*gosub_scene dungeon dg_time
+*if (ab_r7_lids_seen)
+  You climb up to each coffin in turn. Up close, the dust on the stone is broken. Both lids have shifted a finger's width, pushed from inside, and fresh pale scrapes mark the stone where they moved. Whatever lies in these coffins has stirred, and lately.
+*else
+  You climb up to each coffin in turn. Both are carved plain, each sealed with a heavy slab grey with dust. You find little else to them.
+
+*goto ab_r7_menu
+
+*label ab_r7_chest_go
+*if (not(ab_r7_guards = "here"))
+  *goto ab_r7_open_chest
+*if (ab_r7_lids_seen)
+  You cross to the chest with half an eye on the coffins, and when the west slab begins to slide you are already turning. Both covers crash down onto the stairs. Two skeletons climb out, cold blue light kindling in their skulls: one comes down to the floor with a shortsword in its fist, and the other stays up on the north dais and draws a bow.
+*else
+  You crouch by the chest and reach for the lid. Behind you, stone grinds on stone, first on the west dais and then on the north. The coffin covers slide aside and fall with a crash, and two skeletons sit up, cold blue light kindling in their skulls. One climbs out with a shortsword in its fist; the other stays up on the north dais and draws a bow.
+
+  *set combat_enemy_advantage true
+  [b][⚠️ Ambushed: the skeletons strike with advantage, and the quickest acts first][/b]
+*goto ab_r7_fight
+
+*comment THE BATTLEFIELD (2026-12-07, from the battle map): you stand at lane 3, the swordsman at 4 in the stream (water: wet ground), and the archer at 5 up on the
+*comment north dais (high ground).
+*label ab_r7_fight
+*set scenery_combat_place "ashstone_barrow_weeping_cavern"
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_type "water"
+*set combat_terrain1_position 4
+*set combat_terrain2_type "high_ground"
+*set combat_terrain2_position 5
+*set combat_is_nonlethal false
+*set combat_lib_1 "skeleton"
+*set combat_lib_2 "skeleton_archer"
+*set combat_enemy2_range 2
+*gosub_scene dungeon dg_fight_prep
+*set combat_player_can_die true
+*set combat_no_morale true
+*gosub_scene combat fight_library
+*set combat_player_can_die false
+*set scenery_combat_place ""
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_enemy_epithet "the skeletons in the barrow"
+  *goto_scene death death_screen
+*if (combat_outcome = "rescued")
+  *set ab_r7_guards "up"
+  You go down hard, and the dark closes over you. When you come to, a long time has passed, and you are lying in the passage outside. You get up slowly.
+  *gosub_scene dungeon dg_blackout
+  *goto ab_here
+*if (combat_outcome = "fled")
+  *set ab_r7_guards "up"
+  You break away and splash back the way you came, until the rattle of bone falls behind you.
+  *goto ab_step_back
+*comment One Bone Shard a skeleton, given with the guards' death so a replay never gives it twice.
+*if (not(ab_r7_guards = "dead"))
+  *set ab_r7_guards "dead"
+  *set bone_shard + 2
+The last skeleton comes apart and drops in a heap of bones at the foot of the steps. In each heap, one splinter of bone is shot through with fine violet veins, and you gather both up.
+
+[b][🦴 Gained: 2 Bone Shards][/b]
+
+*goto ab_r7_menu
+
+*comment The chest: 320 copper, loose (the designer's note: "a bunch of copper coins").
+*label ab_r7_open_chest
+*if (not(ab_r7_chest))
+  *set ab_r7_chest true
+  *set currency_add_amount 320
+  *gosub_scene economy currency_add
+*set dg_mins 5
+*set dg_time_id "ab_r7_open_chest"
+*gosub_scene dungeon dg_time
+The lid is heavy, and the hinges groan as it comes up. The chest is a third full of copper, loose and green with age, coins of every size and stamp tipped in together as if someone emptied a great many purses into it. You scoop them out by the handful and count them as you go.
+
+[b][💰 Found: 320 Copper Bits][/b]
+
+*goto ab_r7_menu
+
+*label ab_r7_fill
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *gosub_scene equipment jug_fill
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+You kneel at the edge of the pool and hold each jug in the spray where the fall comes down off the last shelf of rock. It is clear and so cold it numbs your fingers. You press the corks home.
+*line_break
+[b][💧 Water Jugs: @{(jug_fill_n = 1) 1 jug|${jug_fill_n} jugs} filled | ${jug_full} full][/b]
+*set dg_mins 5
+*set dg_time_id "ab_r7_fill"
+*gosub_scene dungeon dg_time
+*goto ab_r7_menu
+
 *label ab_n_j23
 
 [b]◈ HALLWAY 23[/b]
 *line_break
-[i]Not yet described.[/i]
+A long gallery runs east to west, with three square pillars standing in a row down its middle. Niches line both long walls, and in every one a skeleton lies with a weapon at its side, the steel as clean as the day it was forged. Bones lie thick on the floor, heaped in drifts between the pillars, and roots have broken through the walls in grey tangles.
+
+At the west end a brazier burns where the gallery narrows into a passage, and the air that comes from there is cool and wet. At the east end a stair goes down.
 *choice
-  # Go east, along the passage.
+  # Go east, down the stair.
     *set dg_dest "asb_j20"
     *goto ab_move
   # Go west, into the Weeping Cavern.
@@ -2447,11 +2867,15 @@ The passage is barely wide enough for one person, and it doubles back on itself 
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
 
+*comment HALLWAY 25 (2026-12-07, the designer's notes and picture): past the Weeping Cavern's gap the cut stone ends, and a natural tunnel runs east to the Emerald
+*comment Artery. The stream fills its floor, ankle-deep (wet ground in a fight). Giant rats roll here (ab_rat_hall).
 *label ab_n_j25
 
 [b]◈ HALLWAY 25[/b]
 *line_break
-[i]Not yet described.[/i]
+Past the gap the cut stone ends, and a natural tunnel of wet black rock runs east. The stream fills its floor from wall to wall, ankle-deep and loud over the stones, and the only way on is through it. Moss grows thick on the walls, dark and slick with spray.
+
+Ahead, the tunnel opens into a bigger cave. A pillar of rock stands in the water there, a thin fall pours from the roof beside it, and patches of small mushrooms glow a cold, pale green along the banks.
 *choice
   # Go west, into the Weeping Cavern.
     *set dg_dest "asb_r7"
@@ -2591,6 +3015,21 @@ The passage is barely wide enough for one person, and it doubles back on itself 
 *set dg_pos "asb_j12"
 *set dg_from "asb_r4"
 *goto ab_skel_encounter
+
+*label ab_dev_crypt
+*set dg_pos "asb_j18"
+*set dg_from "asb_j16"
+*goto ab_crypt_rise
+
+*label ab_dev_r7
+*set dg_pos "asb_r7"
+*set dg_from "asb_j23"
+*goto ab_n_r7
+
+*label ab_dev_r6
+*set dg_pos "asb_r6"
+*set dg_from "asb_j12"
+*goto ab_n_r6
 
 *label ab_respawn
 *set ab_rats_met 0

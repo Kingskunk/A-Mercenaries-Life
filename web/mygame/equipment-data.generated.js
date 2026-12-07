@@ -3180,6 +3180,81 @@ window.EQUIPMENT_CATALOG = {
     },
     {
       "ids": [
+        "greataxe_plus1"
+      ],
+      "fields": {
+        "weapon": {
+          "type": "literal",
+          "value": "greataxe"
+        },
+        "weapon_desc": {
+          "type": "literal",
+          "value": "Greataxe +1"
+        },
+        "weapon_damage": {
+          "type": "literal",
+          "value": "1d12 slashing"
+        },
+        "weapon_damage_type": {
+          "type": "literal",
+          "value": "slashing"
+        },
+        "weapon_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "weapon_hands": {
+          "type": "literal",
+          "value": "two_handed"
+        },
+        "weapon_prose": {
+          "type": "literal",
+          "value": "greataxe"
+        },
+        "weapon_heavy": {
+          "type": "literal",
+          "value": true
+        },
+        "weapon_magic": {
+          "type": "literal",
+          "value": 1
+        },
+        "weapon_magical": {
+          "type": "literal",
+          "value": true
+        },
+        "weapon_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "weapon_ammo": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
         "ash_spear"
       ],
       "fields": {
@@ -6828,6 +6903,77 @@ window.EQUIPMENT_CATALOG = {
         "sidearm_heavy": {
           "type": "literal",
           "value": false
+        },
+        "sidearm_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "greataxe_plus1"
+      ],
+      "fields": {
+        "sidearm": {
+          "type": "literal",
+          "value": "greataxe"
+        },
+        "sidearm_desc": {
+          "type": "literal",
+          "value": "Slung Greataxe +1"
+        },
+        "sidearm_damage": {
+          "type": "literal",
+          "value": "1d12 slashing"
+        },
+        "sidearm_damage_type": {
+          "type": "literal",
+          "value": "slashing"
+        },
+        "sidearm_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "sidearm_hands": {
+          "type": "literal",
+          "value": "two_handed"
+        },
+        "sidearm_prose": {
+          "type": "literal",
+          "value": "greataxe"
+        },
+        "sidearm_heavy": {
+          "type": "literal",
+          "value": true
+        },
+        "sidearm_magic": {
+          "type": "literal",
+          "value": 1
+        },
+        "sidearm_magical": {
+          "type": "literal",
+          "value": true
+        },
+        "sidearm_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "sidearm_versatile": {
+          "type": "literal",
+          "value": ""
         },
         "sidearm_light": {
           "type": "literal",
