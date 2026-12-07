@@ -37,8 +37,17 @@
     At the center of the square, the octagonal fountain stands dry beneath its four bronze lion heads. A rope and two warning boards keep people away from the lifted flags beside it while the city repair crew is awaited. Narrow lanes branch from the crossroads toward the different craft quarters, and an arched passage beside the fountain leads into Locksmiths' Close. The wide trunk road, paved for iron-tired wheels, runs on through the square, east and west toward the great gates in the landward wall, and down the switchbacks to the harbor. A short way along it, a white-painted wagon wheel hangs from an iron arm over the door of an inn. Opposite the fountain, a broad chimney rises above a painted sign reading [i]"Mother Marda's Communal Oven,"[/i] but no sweet rye smoke rises from it.
   *else
     At the center of the square, an octagonal stone public fountain sends clear water from the Grey River conduit through four bronze lion-head spouts into deep basins. Narrow lanes branch from the crossroads toward the different craft quarters, and an arched passage beside the fountain leads into Locksmiths' Close. The wide trunk road, paved for iron-tired wheels, runs on through the square, east and west toward the great gates in the landward wall, and down the switchbacks to the harbor. A short way along it, a white-painted wagon wheel hangs from an iron arm over the door of an inn. Opposite the fountain, a broad chimney rises above a painted sign reading [i]"Mother Marda's Communal Oven,"[/i] sending sweet rye smoke into the air.
+*elseif (wwr_quest_stage = "resolved")
+  *if (wwr_resolution = "city_roll")
+    The fountain runs clear beneath its bronze lion heads, and a fresh brass city tag shines on the alley pipe off Locksmiths' Close.
+  *elseif (wwr_resolution = "quiet_settlement")
+    The fountain runs clear beneath its bronze lion heads, and the alley off Locksmiths' Close hums with quiet morning buckets again.
+  *else
+    The fountain runs clear beneath its bronze lion heads; the old tenement pipe by Locksmiths' Close sits sealed under bolted iron.
 *elseif ((dry_lion_resolution = "failed") and (campaign_day <= dry_lion_outage_until_day))
   The fountain stands dry beneath its bronze lion heads, roped off while the city repair crew is awaited.
+*elseif (dry_lion_resolution = "failed")
+  The fountain runs clear again after the city crew rebuilt the street, though the damaged yard pipe beside it sits capped with iron.
 *elseif (dry_lion_resolution = "city_sealed")
   The fountain runs hard beneath its bronze lion heads; a clean keyed cap now sits on the old branch beside it.
 *elseif (dry_lion_resolution = "hidden_repaired")
@@ -184,7 +193,25 @@
 *comment from the first visit, so the name is never a spoiler here; that also collapses three different names for the
 *comment same place (the public bakehouse / the neighborhood oven / Mother Marda's) into one scannable label. Keep
 *comment every line at or under the old longest (76 rendered chars) so nothing that fitted starts wrapping.
+*temp wwr_eligible false
+*if (((dry_lion_quest_stage = "resolved") and (wwr_quest_stage = "unstarted")) and ((time_period = "Morning") or (time_period = "Midday")))
+  *if (((dry_lion_resolution = "city_sealed") or (dry_lion_resolution = "hidden_repaired")) and (campaign_day >= (dry_lion_resolved_day + 1)))
+    *set wwr_eligible true
+  *elseif ((dry_lion_resolution = "failed") and (campaign_day > dry_lion_outage_until_day))
+    *set wwr_eligible true
+  *elseif ((dry_lion_resolution = "line_registered") and (campaign_day >= (dry_lion_resolved_day + 3)))
+    *set wwr_eligible true
+
+*if (wwr_eligible)
+  By the alley mouth off Locksmiths' Close, a fresh notice sealed in red wax has been nailed to the corner post, and a tight knot of tenants stands arguing in front of it.
+
 *choice
+  *if (wwr_eligible)
+    # Check the red-wax notice by the alley off Locksmiths' Close.
+      *goto_scene port_valen/MiddlewardQuest/when_the_water_runs wwr_hook
+  *if (wwr_quest_stage = "active")
+    # Return to the rent dispute off Locksmiths' Close.
+      *goto_scene port_valen/MiddlewardQuest/when_the_water_runs wwr_return
   # [b]Locksmiths' Close[/b]: locks, lodgings, and the wash-yard passage. [~5 min]
     *set minutes_to_pass 5
     *set time_advance_call_id "mw_walk_locksmiths_1"
@@ -1826,6 +1853,31 @@ Here the wall is newer and higher, faced in pale limestone, and the trunk road p
   The heat of the long baking day still radiates from the massive hearth, but the fire is dying down to a bed of glowing embers. The smell of scorched caraway crusts and savory suet gravy lingers under the awning. An apprentice sweeps white flour dust from the flagstones with a straw broom, while Mother Marda checks the remaining pasties warming in the pan.
 
   *choice
+    *if ((wwr_ward_perk) and ((day_of_week = "Greyday") and (not(wwr_marda_pasty_day = campaign_day))))
+      # [Free · Greyday] Accept a hot mutton-and-leek pasty on Mother Marda. [~15 min]@{show_stat_hints  [+1 Temp HP, +1 DEX for 4h]|}
+        *set wwr_marda_pasty_day campaign_day
+        *set tavern_item_cost_copper 0
+        *set tavern_item_hp_heal 0
+        *set tavern_item_temp_hp 1
+        *set tavern_item_type "food"
+        *set tavern_item_buff_name "Mutton Pasty"
+        *set tavern_item_buff_desc "+1 DEX"
+        *set tavern_item_buff_stat "dex"
+        *set tavern_item_buff_bonus 1
+        *set tavern_item_buff_minutes 240
+        *gosub_scene economy buy_tavern_item
+        *set hours_to_pass 0
+        *set minutes_to_pass 15
+        *set time_advance_call_id "mw_bakehouse_pasty_free"
+        *gosub_scene calendar advance_time
+        *gosub_scene calendar recalc_hp_from_neglect
+        *if (hp_current <= 0)
+          *set death_cause "exhaustion"
+          *goto_scene death death_screen
+        Mother Marda waves your hand away before you reach your purse and lifts a smoking, golden-crusted pasty from the metal tray in butcher's paper. "Greyday's on the oven for you, friend. The court's water runs because you stood your ground."
+
+        You sit on the wooden bench under the eave and eat it hot, the braised mutton, leeks, and peppery gravy warming your chest and leaving your hands limber.
+        *goto mw_bakehouse
     *if ((((gold * 100) + (silver * 10)) + copper) >= 1)
       # [1 Copper Bit] Buy a hot mutton-and-leek pasty. [~15 min]@{show_stat_hints  [+1 Temp HP, +1 DEX for 4h]|}
         *set tavern_item_cost_copper 1
@@ -1908,6 +1960,31 @@ Here the wall is newer and higher, faced in pale limestone, and the trunk road p
   On a side trestle beneath a propped awning, a kettle keeps a batch of savory mutton-and-leek pasties sizzling hot in their suet crusts.
 
   *choice
+    *if ((wwr_ward_perk) and ((day_of_week = "Greyday") and (not(wwr_marda_pasty_day = campaign_day))))
+      # [Free · Greyday] Accept a hot mutton-and-leek pasty on Mother Marda. [~15 min]@{show_stat_hints  [+1 Temp HP, +1 DEX for 4h]|}
+        *set wwr_marda_pasty_day campaign_day
+        *set tavern_item_cost_copper 0
+        *set tavern_item_hp_heal 0
+        *set tavern_item_temp_hp 1
+        *set tavern_item_type "food"
+        *set tavern_item_buff_name "Mutton Pasty"
+        *set tavern_item_buff_desc "+1 DEX"
+        *set tavern_item_buff_stat "dex"
+        *set tavern_item_buff_bonus 1
+        *set tavern_item_buff_minutes 240
+        *gosub_scene economy buy_tavern_item
+        *set hours_to_pass 0
+        *set minutes_to_pass 15
+        *set time_advance_call_id "mw_bakehouse_pasty_free"
+        *gosub_scene calendar advance_time
+        *gosub_scene calendar recalc_hp_from_neglect
+        *if (hp_current <= 0)
+          *set death_cause "exhaustion"
+          *goto_scene death death_screen
+        Mother Marda waves your hand away before you reach your purse and lifts a smoking, golden-crusted pasty from the metal tray in butcher's paper. "Greyday's on the oven for you, friend. The court's water runs because you stood your ground."
+
+        You sit on the wooden bench under the eave and eat it hot, the braised mutton, leeks, and peppery gravy warming your chest and leaving your hands limber.
+        *goto mw_bakehouse
     *if ((((gold * 100) + (silver * 10)) + copper) >= 1)
       # [1 Copper Bit] Buy a hot mutton-and-leek pasty. [~15 min]@{show_stat_hints  [+1 Temp HP, +1 DEX for 4h]|}
         *set tavern_item_cost_copper 1
@@ -1940,18 +2017,25 @@ Here the wall is newer and higher, faced in pale limestone, and the trunk road p
           *if (vane_independent_operative)
             # ↦ Walk to the district picked on the sidebar. [port_valen:read]
               *goto_scene port_valen/port_valen port_valen_walk_picked
-    *if (dry_lion_marda_favor)
+    *if ((wwr_quest_stage = "resolved") and (not(wwr_marda_aftermath_heard)))
+      # Ask Marda how the court off Locksmiths' Close is faring.
+        *set wwr_marda_aftermath_heard true
+        *if (wwr_resolution = "city_roll")
+          Marda laughs once and wipes flour across her apron. "Brass tag on the pipe and a landlord's rent-collector sent uphill with his tail tucked. Best morning this square has seen all year."
+        *elseif (wwr_resolution = "quiet_settlement")
+          Marda nods toward the alley mouth. "Proper bronze collar on the pipe and a credit line in the rent book. Quiet work, and it holds."
+        *elseif (wwr_resolution = "bribe_taken")
+          Marda does not look up from her dough trough. "The court carries pails from the public basin now. People remember who held the pen for the landlord."
+        *else
+          Marda sighs and shifts a loaf toward the back stones. "Keldmer shut them off for good. Forty families hauling buckets up three flights of stairs, and the rent didn't drop a copper."
+        *goto mw_bakehouse
+    *if ((dry_lion_marda_favor) and (not(wwr_quest_stage = "resolved")))
       # Ask Marda how the water line is holding.
         *if (dry_lion_resolution = "hidden_repaired")
           Marda checks the oven kettle before she answers. "Still clear. The yard sends word if the flags soften, and I keep wedges by the back wall. That is better than waiting for a promise."
         *else
           Marda dusts her hands together. "Tomas put a date on that inspection. Dates can be missed, but a date on a city board is something a person can point at."
-        *choice
-          # Leave Marda to the ovens...
-            *goto mw_bakehouse
-          *if (vane_independent_operative)
-            # ↦ Walk to the district picked on the sidebar. [port_valen:read]
-              *goto_scene port_valen/port_valen port_valen_walk_picked
+        *goto mw_bakehouse
     # Watch Mother Marda paddle fresh caraway loaves into the hearth.
       You watch Mother Marda deftly slide a long ash-wood peel into the domed oven, shifting glowing embers to maintain an even baking heat. The comforting aroma of roasted caraway seeds, browned rye crust, and sweet woodsmoke fills the air under the bakehouse awning.
       *choice
@@ -3542,14 +3626,19 @@ A short passage of wet flagstones opens into a long room lined with cedar tubs a
   *elseif (hygiene_stage = "Grubby")
     Her eyes go to the road-dust on your collar, then back to her towels.
 
+*temp mw_soak_cost 3
+*temp mw_soak_cost_label "3 Copper Bits"
+*if (wwr_ward_perk)
+  *set mw_soak_cost 1
+  *set mw_soak_cost_label "1 Copper Bit"
 *choice
-  *if ((((gold * 100) + (silver * 10)) + copper) >= 3)
-    # [3 Copper Bits] Pay for a soak, a warm towel, and scented soap. [~45 min]
+  *if ((((gold * 100) + (silver * 10)) + copper) >= mw_soak_cost)
+    # [${mw_soak_cost_label}] Pay for a soak, a warm towel, and scented soap. [~45 min]
       *temp mw_soak_was_grimy false
       *if (not(hygiene_stage = "Clean"))
         *set mw_soak_was_grimy true
       *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
-        *set currency_add_amount 0 - 3
+        *set currency_add_amount (0 - mw_soak_cost)
         *gosub_scene economy currency_add
         *set currency_txn_locked true
         *set locked_currency_txn_page_id page_id
@@ -3598,13 +3687,25 @@ A short passage of wet flagstones opens into a long room lined with cedar tubs a
       "The old conduit draws from the Grey River above the docks, and Marda's ovens heat it," Merrin says. "She burns the ward's bread, I burn her heat. I pay her in soaks. Her bakers come in free on Hearthday, and a baker who's had a soak makes better bread." She almost smiles. "Ask her. She'll tell you it was her idea."
 
       *goto mw_baths_inside
-  *if (dry_lion_merrin_favor)
+  *if ((wwr_quest_stage = "resolved") and (not(wwr_merrin_aftermath_heard)))
+    # Ask Merrin how the alley dispute settled.
+      *set wwr_merrin_aftermath_heard true
+      *if (wwr_resolution = "city_roll")
+        Merrin squares a warm towel stack with a crisp nod. "On the public roll at last. That landlord won't touch their water again without the Council watching. One copper for a soak from now on, for you."
+      *elseif (wwr_resolution = "quiet_settlement")
+        Merrin glances toward the boiler arch. "New collar on the pipe and no hired guards on the cobbles. Cleaner than a court fight. One copper for a soak from now on, for you."
+      *elseif (wwr_resolution = "bribe_taken")
+        Merrin's face stays flat as slate. "The court lost its water, and Keldmer left smiling. Take your soak if you're paying, and keep your voice down."
+      *else
+        Merrin folds a cloth tight. "Shut off for good. Nadi's folk haul from the fountain now, and the rent stayed right where it was."
+      *goto mw_baths_inside
+  *if ((dry_lion_merrin_favor) and (not(wwr_quest_stage = "resolved")))
     # Ask Merrin how the line is holding.
       *if (dry_lion_resolution = "hidden_repaired")
         Merrin glances toward the boiler room. "It holds because people who use it are watching it. That is more care than most pipes get."
       *else
         Merrin folds a towel into a tight square. "The city mark is still on the fence. If the clerk comes back, he will find us here."
-        *goto mw_baths_inside
+      *goto mw_baths_inside
   # Step back out into the wash yard.
     *goto mw_wash_yard
   *if (vane_independent_operative)
@@ -3645,6 +3746,8 @@ You take a bench in the hot room, where the steam is so thick that faces are onl
     *set mw_gossip_pick 8
   *elseif ((((slasher_quest_stage = "resolved") or (slasher_quest_stage = "failed")) and (not(slasher_after_baths_heard))))
     *set mw_gossip_pick 9
+  *elseif ((wwr_quest_stage = "resolved") and (not(wwr_aftermath_heard)))
+    *set mw_gossip_pick 10
   *elseif (((dry_lion_quest_stage = "unstarted") and dry_lion_hook_seen) and not(dry_lion_rumor_heard))
     *set mw_gossip_pick 1
   *elseif ((dry_lion_quest_stage = "resolved") and (not(dry_lion_aftermath_heard)))
@@ -3675,7 +3778,17 @@ You take a bench in the hot room, where the steam is so thick that faces are onl
   *elseif (dry_lion_resolution = "line_registered")
     "They put the yard branch on the roll," a voice says. "Temporary." Another voice snorts. "Temporary is longer than a promise, most days."
   *else
-    "No bath until the city crew comes," someone says. The hot room goes quiet for a breath, then the talk moves to pails and who has family uphill.
+    "Two days without hot water while the city crew dug the square," someone grumbles. "And the alley pipe stayed capped when they laid the stones back down."
+*elseif (mw_gossip_pick = 10)
+  *set wwr_aftermath_heard true
+  *if (wwr_resolution = "city_roll")
+    A low chuckle drifts through the steam. "A landlord's rent-collector paid two gold crowns in back-debt bond down by Locksmiths' Close." "Good," another voice answers. "Twenty years overdue."
+  *elseif (wwr_resolution = "quiet_settlement")
+    "Heard Keldmer bought a new pipe collar for the north court out of his own strongbox," someone murmurs. "Cheaper than a Magistrate's fine," another replies. "Still counts as a win."
+  *elseif (wwr_resolution = "bribe_taken")
+    "Somebody signed Keldmer's paper for silver and left forty families carrying buckets," a voice says flatly. Nobody laughs. A wooden ladle clacks hard against a tub rim.
+  *else
+    "Keldmer walked out of Locksmiths' Close without dropping a copper," a washerwoman sighs. "The yard lost its water for good, and the landlord didn't lose a night's sleep."
 *elseif (mw_gossip_pick = 8)
   *goto_scene port_valen/varren_quests/varren_errand slasher_rumor_baths
 *elseif (mw_gossip_pick = 9)
@@ -3736,6 +3849,8 @@ You take a bench in the hot room, where the steam is so thick that faces are onl
 *comment replay-ok: refresh_quests_finished (character_progression.txt) sets quests_finished to 0 and then calls this label, so the count is rebuilt from flags on every call and a replay cannot double it.
 *label count_finished_middle_ward
 *if ((dry_lion_quest_stage = "resolved") and (not(dry_lion_resolution = "failed")))
+  *set quests_finished + 1
+*if ((wwr_quest_stage = "resolved") and (not(wwr_resolution = "failed")))
   *set quests_finished + 1
 *if ((a_key_quest_stage = "resolved") and (not(a_key_resolution = "compromised")))
   *set quests_finished + 1

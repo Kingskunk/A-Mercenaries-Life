@@ -224,11 +224,21 @@
       link: ["Tomas Saye", "Tomas"],
       tags: ["Middle Ward", "Law"], aliases: ["Tomas", "Saye", "water-lines clerk", "water clerk", "conduit clerk", "surveyor"],
       unlock: "met_tomas_saye",
-      body: [
-        "A lean, athletic human field surveyor and city water clerk in his early thirties with a determined square jaw, sun-freckled skin, earnest grey-green eyes, and cropped sandy-brown hair. Wearing an indigo-blue wool coat pinned with a dull brass city badge and carrying a scuffed leather map case, Tomas Saye keeps plans, a grease pencil tucked behind his ear, and iron shutoff keys on his person. He follows the Second Terrace pipes in person and treats a line on the public roll as a promise the city has to defend.",
-        "He is not a Watchman and cannot settle a landlord dispute by decree. He can close a valve, call an engineering crew to shore and dig, or enter a temporary service on the maintenance roll when the evidence will stand up in daylight."
-      ],
-      see: ["middle_ward", "marda", "merrin"]
+      body: function (s) {
+        var out = [
+          "A lean, athletic human field surveyor and city water clerk in his early thirties with a determined square jaw, sun-freckled skin, earnest grey-green eyes, and cropped sandy-brown hair. Wearing an indigo-blue wool coat pinned with a dull brass city badge and carrying a scuffed leather map case, Tomas Saye keeps plans, a grease pencil tucked behind his ear, and iron shutoff keys on his person. He follows the Second Terrace pipes in person and treats a line on the public roll as a promise the city has to defend.",
+          "He is not a Watchman and cannot settle a landlord dispute by decree. He can close a valve, call an engineering crew to shore and dig, or enter a temporary service on the maintenance roll when the evidence will stand up in daylight."
+        ];
+        if (s.wwr_resolution === "city_roll") {
+          out.push("With your help off Locksmiths' Close, he entered the north court's standpipe onto the Second Terrace public roll and collected the landlord's back-debt bond without a single paving stone pried up.");
+        } else if (s.wwr_resolution === "quiet_settlement") {
+          out.push("The landlord's rent-collector settled the Locksmiths' Close pipe quietly before the matter reached Magistrates' Court, keeping the square dry and the books tidy.");
+        } else if (s.wwr_resolution === "bribe_taken" || s.wwr_resolution === "failed") {
+          out.push("The north court's side pipe off Locksmiths' Close remains sealed under bolted iron after the rent-collector cleared his employer's name.");
+        }
+        return out;
+      },
+      see: ["middle_ward", "marda", "merrin", "esmond_keldmer"]
     },
     {
       id: "nadi_venn", category: "people", title: "Nadi Venn",
@@ -237,11 +247,48 @@
       link: ["Nadi Venn", "Nadi"],
       tags: ["Middle Ward"], aliases: ["Nadi", "Venn", "tenement yard", "tenement court", "court tenant", "yard tenant"],
       unlock: "met_nadi_venn",
-      body: [
-        "A slender, resilient tiefling tenant in her early thirties from the cramped shared court behind the rented rooms off Locksmiths' Close. She has dusty ochre-red skin, coarse dark plum hair tied with ribbon, watchful metallic copper eyes, and curving ram-horns sweeping low along her temples. Clad in a patched wool skirt and mended dun shawl, Nadi Venn speaks plainly when officials ask a question and keeps her young child close when they begin talking about closures.",
-        "Forty families draw from the court's one standpipe. The landlord once folded the water charge into the rents, then stopped paying the city and left the old branch to the tenants, who kept it alive with pitch and patchwork."
-      ],
-      see: ["middle_ward", "tomas_saye"]
+      body: function (s) {
+        var out = [
+          "A slender, resilient tiefling tenant in her early thirties from the cramped shared court behind the rented rooms off Locksmiths' Close. She has dusty ochre-red skin, coarse dark plum hair tied with ribbon, watchful metallic copper eyes, and curving ram-horns sweeping low along her temples. Clad in a patched wool skirt and mended dun shawl, Nadi Venn speaks plainly when officials ask a question and keeps her young child close when they begin talking about closures.",
+          "Forty families draw from the court's one standpipe. The landlord once folded the water charge into the rents, then stopped paying the city and left the old branch to the tenants, who kept it alive with pitch and patchwork."
+        ];
+        if (s.wwr_resolution === "city_roll") {
+          out.push("She now holds the brass city tag bolted onto the court's standpipe after you forced [[esmond_keldmer|Esmond Keldmer]] to put the line on the Second Terrace public roll.");
+        } else if (s.wwr_resolution === "quiet_settlement") {
+          out.push("She keeps a countersigned water-credit slip folded inside her shawl after you forced [[esmond_keldmer|Esmond Keldmer]] to fund a sound bronze collar and cut the double water charge from the rent book.");
+        } else if (s.wwr_resolution === "bribe_taken") {
+          out.push("After you signed [[esmond_keldmer|Esmond Keldmer]]'s witness statement for silver, the court lost its water and she hauls buckets from the Conduit Square basin with her child at her hip.");
+        } else if (s.wwr_resolution === "failed") {
+          out.push("After [[esmond_keldmer|Esmond Keldmer]] walked out of the covered porch and filed a tampering notice, the court lost its water for good while monthly rents stayed unchanged.");
+        }
+        return out;
+      },
+      see: ["middle_ward", "tomas_saye", "esmond_keldmer"]
+    },
+    {
+      id: "esmond_keldmer", category: "people", title: "Esmond Keldmer",
+      sub: "Rent-collector for an absentee uphill landlord",
+      role: "Rent-Collector (Middle Ward tenements)",
+      tags: ["Middle Ward"],
+      aliases: ["Keldmer", "Esmond", "rent-collector"],
+      link: ["Esmond Keldmer", "Keldmer"],
+      unlock: "met_esmond_keldmer",
+      body: function (s) {
+        var out = [
+          "A neat, grey-templed human rent-collector in his mid-forties employed by an absentee uphill landlord who owns the tenement court off Locksmiths' Close. He wears a slate wool coat with polished brass buttons, ink-stained linen cuffs, and spectacles, traveling down to the Second Terrace with an iron-bound rent book, a latched strongbox, and two hired guards. He is a salaried rent-collector, never a Gilded Scales Factor, and treats every dispute as a ledger problem to be settled at the lowest cost."
+        ];
+        if (s.wwr_resolution === "city_roll") {
+          out.push("Cornered under the covered porch off Locksmiths' Close with city water records and witnesses against him, he posted the back-debt bond and entered the tenement court's standpipe onto the Second Terrace public roll.");
+        } else if (s.wwr_resolution === "quiet_settlement") {
+          out.push("Rather than face a Magistrates' fine for twenty years of unpaid water fees, he paid out of his strongbox for a sound bronze collar and entered a permanent water-credit into the north court's rent book.");
+        } else if (s.wwr_resolution === "bribe_taken") {
+          out.push("He paid you silver to sign a witness statement blaming the tenants for an illegal pipe, clearing his employer's debt while leaving the court without water.");
+        } else if (s.wwr_resolution === "failed") {
+          out.push("Seeing no proof that would hold before a Magistrate, he snapped his rent book shut, filed a tampering notice, and left the north court without water.");
+        }
+        return out;
+      },
+      see: ["middle_ward", "tomas_saye", "nadi_venn"]
     },
     {
       id: "vael", category: "people", title: "Vael",

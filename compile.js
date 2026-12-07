@@ -385,6 +385,7 @@ function compile(){
   // Middle Ward quests live in their own *goto_scene-only files. The district scene owns
   // their physical triggers and aftermath; each quest file owns its choices and resolutions.
   verifyFileName("port_valen/MiddlewardQuest/dry_lion.txt");
+  verifyFileName("port_valen/MiddlewardQuest/when_the_water_runs.txt");
   verifyFileName("port_valen/MiddlewardQuest/a_key_for_every_door.txt");
   verifyFileName("port_valen/varren_quests/varren_errand.txt");
   verifyFileName("port_valen/lyra_quests/lyra_nine_court.txt");

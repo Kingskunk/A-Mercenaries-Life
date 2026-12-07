@@ -1,0 +1,658 @@
+*comment ====================================================================================
+*comment WHEN THE WATER RUNS (Middle Ward follow-up closing The Dry Lion)
+*comment Plan: Resources & Quest/quests/when_the_water_runs.md
+*comment Board: Resources & Quest/boards/dry_lion.json
+*comment
+*comment Triggered from mw_conduit_square (port_valen/port_valen_middle_ward.txt) on Morning
+*comment or Midday once The Dry Lion is resolved and the cooldown has elapsed:
+*comment   - city_sealed / hidden_repaired: campaign_day >= dry_lion_resolved_day + 1
+*comment   - failed: campaign_day > dry_lion_outage_until_day
+*comment   - line_registered: campaign_day >= dry_lion_resolved_day + 3
+*comment
+*comment Stages (wwr_quest_stage):
+*comment   "unstarted" | "active" | "resolved"
+*comment
+*comment Endings (wwr_resolution):
+*comment   "city_roll" | "quiet_settlement" | "bribe_taken" | "failed"
+*comment ====================================================================================
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 0: THE RED-WAX NOTICE (Conduit Square)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label wwr_hook
+*gosub_scene calendar ensure_navigable_weather
+*set scenery_subplace "middle_ward_conduit_square"
+*set wwr_hook_seen true
+[b]◈ CONDUIT SQUARE[/b]
+*line_break
+A fresh notice stamped with thick red wax has been nailed to the corner timber by the alley mouth off Locksmiths' Close. Half a dozen tenants from the tenement court stand crowded in front of it, shoulders hunched and voices sharp.
+*if (weather = "Rain")
+  Rain darkens the top edge of the paper under the eaves, though the heavy black lettering still holds.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Cold grey sleet speckles the timber post around the sheet while the tenants stamp their boots on the wet flags.
+*elseif (weather = "Fog")
+  Damp harbor mist hangs low between the alley walls, clinging to the edges of the pinned sheet.
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Dark rainwater still stands in the grooves between the paving stones from earlier weather.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The flagstones beneath the notice remain dark and damp from earlier rain.
+
+*if (dry_lion_resolution = "city_sealed")
+  The notice says the yard's water is shut off for good, and monthly rents stand unchanged. A few paces back from the crowd, Tomas Saye stands beside the fountain curb with a folded city bill tucked under his arm, watching the alley mouth with a tight jaw. Near the wall, Nadi Venn catches sight of you, looks straight through you, and turns her shoulder away.
+
+  "The landlord's collector is setting up a table down the alley," Tomas says in a low voice as you step over. "I checked the old books after we capped that pipe. The landlord stopped paying the city years ago, even while he kept charging every room for water. I'm a water clerk, not a Watchman. I can't walk into a rent collection and stop them signing his paper, and Nadi won't listen to me."
+*elseif (dry_lion_resolution = "hidden_repaired")
+  The notice adds a new repair bill to every room in the court, blaming the tenants for the trench that was opened in the square. Before you finish reading the last line, Nadi Venn slips out from the alley shadow and catches your sleeve, her copper eyes darting toward the fountain.
+
+  "The landlord's collector is setting up a table down the alley right now," she murmurs, keeping her voice low. "He heard the square was dug up over our pipe and brought two hard men with him. If we bring the city clerk into the yard, he'll see the patch you made and cut us off. If we sign this man's paper, he bleeds forty families for a bill the landlord should have paid."
+*elseif (dry_lion_resolution = "failed")
+  The bronze lions pour clear water into the square again after the city crew rebuilt the street, though the side pipe into the alley sits bolted shut with iron. The notice on the post bills every room in the court for the collapsed trench. Across the square, Mother Marda sets down a flour sack by her doorway and jerks her chin toward the alley.
+
+  "The landlord's collector came down from the hill ten minutes ago with two hired men," Marda calls over as you pass. "Setting up down the alley to squeeze fines and signatures out of folk who haven't had water since the trench went. Nadi's in there with the rest of them."
+*else
+  *comment line_registered
+  *if (day_of_week = "Tideday")
+    Tomas Saye is just rolling his line plan shut beside the alley mouth after his morning inspection, handing Nadi Venn a folded slip stamped in blue ink. "The back debt sits on the landlord's head, not the rooms," Tomas tells her cleanly. "Keep that paper dry."
+  *else
+    Nadi Venn stands near the post with a folded slip from Tomas's inspection gripped tight in one hand, blue city ink showing along the crease.
+
+  "Tomas put it in writing that the landlord owes the city, not us," she says under her breath as you walk up. "So his collector showed up early with two hard men. He's setting up a table down the alley to scare everyone into signing away our water before our ten days run out."
+
+*choice
+  # Step into the dispute before the collector opens his book.
+    *if (wwr_quest_stage = "unstarted")
+      *set wwr_quest_stage "active"
+      *if (dry_lion_resolution = "line_registered")
+        *set wwr_leverage 1
+    *goto wwr_prep
+  # Leave the court to settle with its landlord.
+    You step back from the pinned notice and leave the tenants arguing under the eaves.
+
+    *goto_scene port_valen/port_valen_middle_ward mw_conduit_square
+
+*label wwr_return
+*if (wwr_quest_stage = "active")
+  [b]◈ CONDUIT SQUARE[/b]
+  *line_break
+  *goto wwr_prep
+*goto_scene port_valen/port_valen_middle_ward mw_conduit_square
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 1: ONE PREPARATION MOVE (~20 min)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label wwr_prep
+*set scenery_subplace "middle_ward_conduit_square"
+*temp wwr_yard_dc 12
+*if ((dry_lion_resolution = "city_sealed") or (dry_lion_resolution = "failed"))
+  *set wwr_yard_dc 14
+*temp wwr_city_hint ""
+*temp wwr_yard_hint ""
+*temp wwr_coll_hint ""
+*if (show_stat_hints)
+  *if (dry_lion_clerk_favor)
+    *set wwr_city_hint " [Adv, Invest / Pers DC 12]"
+  *else
+    *set wwr_city_hint " [Invest / Pers DC 12]"
+  *if (dry_lion_yard_favor)
+    *set wwr_yard_hint " [Adv, Persuasion DC ${wwr_yard_dc}]"
+  *else
+    *set wwr_yard_hint " [Persuasion DC ${wwr_yard_dc}]"
+  *set wwr_coll_hint " [Stealth / Percept / Insight DC 12]"
+Down the narrow mouth of the alley, two heavy-shouldered hired guards in boiled leather are setting a folding oak table beneath the stone arch of the covered porch. A neat man in a slate wool coat is unbuckling a dispatch case beside an iron strongbox, taking his time before he rings his little brass handbell to call the tenants forward.
+*if ((not(dry_lion_resolution = "city_sealed")) and (not((dry_lion_resolution = "line_registered") and (day_of_week = "Tideday"))))
+  Across the square by the fountain basin, Tomas Saye is kneeling with his leather map case, checking the flow after the trench work.
+
+You have roughly twenty minutes before he opens the rent book. Enough time for one move, not two.
+
+*choice
+  # Pull the city water debt with Tomas. [~20 min]${wwr_city_hint}
+    *goto wwr_prep_city
+  # Gather old receipts and ward witnesses. [~20 min]${wwr_yard_hint}
+    *goto wwr_prep_yard
+  # Slip onto the stair landing and listen in. [~20 min]${wwr_coll_hint}
+    *goto wwr_prep_collector
+
+*label wwr_prep_city
+*set wwr_prep_choice "city"
+*if (dry_lion_clerk_favor)
+  *set advantage true
+You cross to the fountain curb where Tomas Saye is checking the basin with his leather map case beside him. "I need the exact debt figure and the lot citation before that collector calls the first name," you tell him. "Not a summary. The numbers he cannot wave away."
+*gosub_scene dice_engine roll_skill_check 12 "investigation" "" "persuasion" "" "" ""
+*if (check_success)
+  *if (not(wwr_prep_succeeded))
+    *set wwr_prep_succeeded true
+    *set wwr_leverage + 1
+  Tomas flips through two bound sheaves of Second Terrace rolls and pulls a stamped sheet from the back pocket. Between the two of you, you match the lot number, the last paid winter, and the Magistrates' fine: twenty years of unpaid water fees, coming to two gold crowns plus court penalties if the owner fights it. He copies the lot entry and signs the bottom edge with his grease pencil.
+  *if (dry_lion_resolution = "hidden_repaired")
+    *set wwr_tap_exposed true
+
+    As he hands you the sheet, his eyes narrow on the wet stones trailing out of the alley mouth. "Wait," Tomas says low, tapping the damp stone with his boot heel. "I didn't issue a permit for that yard pipe. Someone patched that sleeve under my nose. Put this on the table and my office will have to list it properly, one way or the other."
+*else
+  Tomas digs through his case, pulling out three mismatched terrace rolls from the wrong ward before realizing the older water roll is still locked in the Civic Heights clerk's chest. By the time you finish checking the loose sheets, twenty minutes are gone and you have nothing stamped to put on the collector's table.
+  *if (dry_lion_resolution = "hidden_repaired")
+    *set wwr_tap_exposed true
+
+    Worse, your questions about the court's old lot number catch Tomas's eye. He follows the wet drag of bucket water back toward the alley mouth, his expression hardening. "That yard is still drawing off the main," he mutters. "When this is over, I'm inspecting that sleeve myself."
+*set hours_to_pass 0
+*set minutes_to_pass 20
+*set time_advance_call_id "wwr_prep_city"
+*gosub_scene calendar advance_time
+*page_break Walk down the alley…
+*goto wwr_porch
+
+*label wwr_prep_yard
+*set wwr_prep_choice "yard"
+*temp wwr_yard_dc 12
+*if ((dry_lion_resolution = "city_sealed") or (dry_lion_resolution = "failed"))
+  *set wwr_yard_dc 14
+*if (dry_lion_yard_favor)
+  *set advantage true
+You duck into the narrow stairways around the court, knocking on half-shut doors and speaking low to the tenants leaning over the wooden rail. "Don't go down there empty-handed," you tell them. "Bring every monthly rent receipt that lists a water fee, and bring neighbors from the square who will stand in the arch and watch him read them."
+*gosub_scene dice_engine roll_skill_check wwr_yard_dc "persuasion" "" "" "" "" ""
+*if (check_success)
+  *if (not(wwr_prep_succeeded))
+    *set wwr_prep_succeeded true
+    *set wwr_leverage + 1
+  One by one, tin boxes and folded kerchiefs come down from high shelves. Within fifteen minutes Nadi is holding a tied bundle of browned monthly receipts going back twelve years, every single one bearing the same ink charge for the court's water fee. Out at the alley mouth, Mother Marda wipes flour from her forearms and plants herself square in the arch, with Merrin standing silent beside her in her bathhouse apron. Forty families have witnesses now.
+*else
+  *set wwr_crowd_cold true
+  A few doors crack open an inch and shut again. A weaver's wife shakes her head from the landing. "Last time a tenant waved old paper at the landlord's collector, his hired men threw the man's loom into the cobbles," she says flatly. Nadi keeps her own thin packet tucked inside her shawl, and the rest of the court hangs back in the shadows of the stairs.
+*set hours_to_pass 0
+*set minutes_to_pass 20
+*set time_advance_call_id "wwr_prep_yard"
+*gosub_scene calendar advance_time
+*page_break Walk down the alley…
+*goto wwr_porch
+
+*label wwr_prep_collector
+*set wwr_prep_choice "collector"
+You slip up the shadowed timber stair that overlooks the covered porch from behind a stack of laundry baskets, timing your steps to the clatter of a grain wagon in Conduit Square. Below you, the collector unlocks his iron strongbox to check the coin rolls inside while briefing the older of his two hired guards in a low, clipped voice.
+*gosub_scene dice_engine roll_skill_check 12 "stealth" "" "perception" "" "insight" ""
+*if (check_success)
+  *if (not(wwr_prep_succeeded))
+    *set wwr_prep_succeeded true
+    *set wwr_leverage + 1
+  You catch every word clearly through the stair slats. The collector taps a separate dark-paper pouch inside the strongbox: ten silver marks, one full gold crown, held back on his employer's strict order to buy signatures or fix the pipe out of sight if anyone threatens to drag the building before the Magistrates' Court. "Not a copper more," he tells the guard, relocking the lid. Now you know his exact ceiling.
+*else
+  *set wwr_keldmer_alert true
+  A dry stair tread creaks underfoot. The guard standing by the inner arch snaps his head up and spots your ${feet_prose} through the railing slats. "You on the stairs, down in the square where I can see you," he barks, hand dropping to his ash cudgel. Below him, the collector snaps the strongbox shut and watches you descend with cool, narrow attention.
+*set hours_to_pass 0
+*set minutes_to_pass 20
+*set time_advance_call_id "wwr_prep_collector"
+*gosub_scene calendar advance_time
+*page_break Walk down the alley…
+*goto wwr_porch
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 2: THE COVERED PORCH (~20 min)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label wwr_porch
+*set scenery_subplace "middle_ward_close"
+*gosub_scene dungeon dg_spell_source "thaumaturgy" "Thaumaturgy" 0 "cantrip"
+*temp wwr_can_th dg_ss_can
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*temp wwr_can_mi dg_ss_can
+*gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
+*temp wwr_can_cp dg_ss_can
+*temp wwr_tag_cp dg_ss_tag
+*temp wwr_audit_adv ((wwr_prep_choice = "yard") and (wwr_prep_succeeded))
+[b]◈ COVERED PORCH: LOCKSMITHS' CLOSE[/b]
+*line_break
+The vaulted stone porch off Locksmiths' Close shelters a wide dry flagstone landing between the alley mouth and the tenement stairs.
+*if (weather = "Rain")
+  Rain drums steadily on the slate eaves beyond the arch, throwing a curtain of grey runoff across the cobbles outside.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Cold wind rattles the alley shutters beyond the stone arch, leaving the sheltered porch smelling of damp wool and wet mortar.
+
+Behind the folding oak table sits a neat, grey-templed man in his mid-forties wearing a slate wool coat with polished brass buttons, ink-stained linen cuffs, and an iron-bound rent ledger spread open beside a latched strongbox. Two heavy-shouldered hired guards in boiled leather flank the table, ash cudgels looped at their belts.
+
+The man rings a small brass handbell once, cuts the ring dead with his thumb, and looks up over his spectacles.
+*if (not(met_esmond_keldmer))
+  *set met_esmond_keldmer true
+  "Esmond Keldmer, rent-collector for the landlord," he says in a clipped, unhurried voice. "Tenants of the north court will step forward by room number, sign the water waiver, and settle the repair bill. The city does not pay for private pipes, and neither does my employer."
+*else
+  "Tenants of the north court will step forward by room number," Esmond Keldmer says in his clipped, unhurried voice. "Sign the water waiver and settle the repair bill."
+
+*if (wwr_keldmer_alert)
+  His gaze flicks straight to you at the edge of the crowd, cool and measuring, and one of the hired guards shifts a half-step closer to the table corner.
+
+He dips his nib and taps the top line of a fresh parchment sheet. "Room four. Venn. Step up and make your mark."
+
+Nadi Venn steps forward with her child clinging to her skirt, jaw set tight. Before her fingers touch the pen, you have one clear opening to break Keldmer's footing at the table.
+
+*temp wwr_audit_hint ""
+*temp wwr_waiver_hint ""
+*if (show_stat_hints)
+  *if ((wwr_prep_choice = "yard") and (wwr_prep_succeeded))
+    *set wwr_audit_hint " [Adv, Investigation DC 12]"
+  *else
+    *set wwr_audit_hint " [Investigation DC 12]"
+  *if (wwr_keldmer_alert)
+    *set wwr_waiver_hint " [Disadv, Insight DC 12]"
+  *else
+    *set wwr_waiver_hint " [Insight DC 12]"
+*choice
+  # Audit Room Four's ledger line beside Nadi's receipts. [~20 min]${wwr_audit_hint}
+    *goto wwr_table_audit
+  # Catch the wording trap in Keldmer's paper. [~20 min]${wwr_waiver_hint}
+    *goto wwr_table_waiver
+  # Stand down the hired guards crowding Nadi back. [~20 min]@{show_stat_hints  [Athletics / Intimidation DC 12]|}
+    *goto wwr_table_block
+  *if (wwr_can_th)
+    # [Thaumaturgy] Carry the rent figures across the court. [~20 min]@{show_stat_hints  [Arcana DC 11]|}
+      *goto wwr_table_thaumaturgy
+  *if ((not(wwr_can_th)) and (wwr_can_mi))
+    # [Minor Illusion] Project the water-fee column above the table. [~20 min]@{show_stat_hints  [Arcana DC 11]|}
+      *goto wwr_table_illusion
+  *if (((not(wwr_can_th)) and (not(wwr_can_mi))) and (wwr_can_cp))
+    # [Charm Person] Soften Keldmer into naming his limit. [${wwr_tag_cp}, ~20 min]@{show_stat_hints  [Arcana DC 10]|}
+      *goto wwr_table_charm
+
+*label wwr_table_audit
+*set wwr_table_choice "audit"
+*if ((wwr_prep_choice = "yard") and (wwr_prep_succeeded))
+  *set advantage true
+You step up beside Nadi as her witness while Keldmer turns the open rent book toward her for Room Four's mark. "Hold the pen," you tell her, pointing cleanly at the ink column beside her name without touching his book. "If the landlord stopped paying the city twenty winters ago, explain why the third column on the very line you want her to sign still bills two copper a month for water."
+*gosub_scene dice_engine roll_skill_check 12 "investigation" "" "" "" "" ""
+*if (check_success)
+  *if (not(wwr_table_succeeded))
+    *set wwr_table_succeeded true
+    *set wwr_leverage + 1
+  Your finger tracks straight down the water-fee column running through every room on the open leaf, matching the ink entries on Nadi's browned monthly receipts. Keldmer's hand twitches toward the page corner to turn it, too late. A murmur ripples through the tenants packed under the arch as they crane to see their own room numbers lined up under the water charge. Keldmer pulls his spectacles down an inch and stares at you in flat silence.
+*else
+  *set wwr_keldmer_alert true
+  Keldmer turns the thick page with a crisp snap before you can match the room lines, laying his brass ruler across a dense block of annual upkeep clauses. "General building upkeep, written into every lease," he says smoothly, closing the flap on the old figures. "Do not interrupt my accounts if you cannot read them." A few tenants at the back glance down at their boots.
+*goto wwr_porch_done
+
+*label wwr_table_waiver
+*set wwr_table_choice "waiver"
+*if (wwr_keldmer_alert)
+  *set disadvantage true
+You lean over the parchment Keldmer has slid toward Nadi, tracking the cramped script beneath the bold heading before she can dip the nib. "Read the bottom paragraph aloud, Keldmer," you say evenly. "The part beneath the ink line."
+*gosub_scene dice_engine roll_skill_check 12 "insight" "" "" "" "" ""
+*if (check_success)
+  *if (not(wwr_table_succeeded))
+    *set wwr_table_succeeded true
+    *set wwr_leverage + 1
+  You catch the trap buried in one plain line at the foot of the sheet: [i]"settled in full, waiving all prior claims and admitting to an illegal pipe."[/i] You read it aloud so every person under the stone arch hears it clearly. "Sign that and you hand him a confession to show the Magistrates, and forgive twenty years of water rent in the same stroke." Nadi pulls her hand back from the pen as if the ink were hot iron, and an angry rumble rolls across the landing.
+*else
+  Keldmer slides his thumb neatly over the small print and recites a bland summary of standard lease terms, talking smoothly over your half-caught phrases until the crowd looks unsure whether you actually spotted a trap or are only guessing at big words. Nadi hesitates, glancing between you and the pen.
+*goto wwr_porch_done
+
+*label wwr_table_block
+*set wwr_table_choice "block"
+When Nadi hesitates over the pen, the taller hired guard steps in hard behind her shoulder, crowding her child against the table edge with a heavy hand on his cudgel. You step straight into the gap between the guard and the woman, planting your feet on the dry flags. "Back off the table," you tell him evenly. "She signs nothing with a club at her ribs."
+*gosub_scene dice_engine roll_skill_check 12 "athletics" "" "intimidation" "" "" ""
+*if (check_success)
+  *if (not(wwr_table_succeeded))
+    *set wwr_table_succeeded true
+    *set wwr_leverage + 1
+  You hold your ground without giving an inch, locking eyes with the guard until his jaw works and his hand eases off the ash grip. Behind you, the tenants under the arch stop edging toward the stairs and press forward instead, filling the landing shoulder to shoulder. Keldmer taps his pen once against the inkwell, realizing his hired muscle will not clear this porch without a brawl.
+  *goto wwr_porch_done
+*else
+  *set wwr_keldmer_alert true
+  *if (not(wwr_guard_hurt))
+    *set wwr_guard_hurt true
+    *if (hp_current > 3)
+      *set hp_current - 3
+    *else
+      *set hp_current 1
+  The guard drops his shoulder and drives you hard back into the brick jamb of the archway. Stone cracks against your ribs, knocking the wind out of your lungs as you catch yourself on the mortar. The tenants flinch back a pace, and Keldmer does not even blink as he resets his inkpot. "Keep your hands clear of my men," he says coldly.
+
+  [b][-3 HP][/b]
+
+  *choice
+    # Throw hands with Keldmer's hired guards under the arch. [Nonlethal Brawl]
+      *goto wwr_porch_brawl
+    # Catch your breath and stay out of their reach.
+      *goto wwr_porch_done
+
+*label wwr_porch_brawl
+*set scenery_combat_place "middle_ward_close"
+*set combat_player_can_die false
+*set combat_is_nonlethal true
+*set combat_open_sky false
+*set combat_no_morale false
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_type "cover"
+*set combat_terrain1_position 0
+*set combat_terrain2_type "difficult_terrain"
+*set combat_terrain2_position 1
+*set combat_terrain3_type "cover"
+*set combat_terrain3_position 2
+*set combat_lib_1 "swordsman"
+*set combat_enemy_name_override "Hired Guard"
+*set combat_enemy_epithet_override "the first guard"
+*set combat_enemy_hp_override 12
+*set combat_enemy_ac_override 12
+*set combat_enemy_atk_override 3
+*set combat_enemy_range 1
+*set combat_lib_2 "swordsman"
+*set combat_enemy2_name_override "Second Guard"
+*set combat_enemy2_epithet_override "the second guard"
+*set combat_enemy2_hp_override 12
+*set combat_enemy2_ac_override 12
+*set combat_enemy2_atk_override 3
+*set combat_enemy2_range 2
+*set combat_lib_3 ""
+*gosub_scene combat fight_library
+*set scenery_combat_place ""
+*set scenery_subplace "middle_ward_close"
+*if (combat_outcome = "victory")
+  *set wwr_guards_beaten true
+  *if (not(wwr_table_succeeded))
+    *set wwr_table_succeeded true
+    *set wwr_leverage + 1
+  The first guard hits the dry flags hard beside the folding table, dropping his ash cudgel; the second staggers back against the alley wall with a split lip and raises both hands. Keldmer's pen freezes over his inkwell, the cool composure gone from his eyes. Nobody under the arch moves to help him.
+*else
+  The two guards pin your arms and shove you hard across the flagstones before a Watch whistle shrills two streets over and makes them step back. You haul yourself upright, bruised and breathless, while Keldmer straightens his cuffs and taps the inkpot.
+*goto wwr_porch_done
+
+*label wwr_table_thaumaturgy
+*set wwr_table_choice "arcane"
+*gosub_scene dungeon dg_spell_source "thaumaturgy" "Thaumaturgy" 0 "cantrip"
+*gosub_scene dungeon dg_spell_cast "thaumaturgy"
+You step to the center of the stone arch and speak the sharp, ringing syllables of Thaumaturgy, letting the cantrip catch your voice and throw it hard against the vaulted ceiling.
+*gosub_scene dice_engine roll_skill_check 11 "arcana" "" "" "" "" ""
+*if (check_success)
+  *if (not(wwr_table_succeeded))
+    *set wwr_table_succeeded true
+    *set wwr_leverage + 1
+  Your voice booms cleanly across the porch and out into Locksmiths' Close, crisp enough to draw heads to every open shutter above the alley: twenty years of collected water rent, nothing paid to the city, and a waiver trying to make the tenants swallow the debt. Keldmer's pen freezes over the parchment as half the street turns to stare into the arch.
+*else
+  The resonance catches awkwardly under the low stone vault, breaking into a muddled echo that rattles the lanterns without carrying the words cleanly. Keldmer waits for the sound to die, then dryly turns back to Nadi. "Street tricks do not settle an account."
+*goto wwr_porch_done
+
+*label wwr_table_illusion
+*set wwr_table_choice "arcane"
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*gosub_scene dungeon dg_spell_cast "minor_illusion"
+With a flick of your fingers at your side, you weave Minor Illusion over the open rent book, raising a stark phantom of Keldmer's own water-fee column in clear black ink hanging a span above the table.
+*gosub_scene dice_engine roll_skill_check 11 "arcana" "" "" "" "" ""
+*if (check_success)
+  *if (not(wwr_table_succeeded))
+    *set wwr_table_succeeded true
+    *set wwr_leverage + 1
+  Every tenant under the porch can read the neat rows of copper figures floating above the strongbox, twenty years stacked plain in the air. The crowd erupts into angry murmurs, and both hired guards step back a half-pace from the shimmer while Keldmer's knuckles whiten on his brass ruler.
+*else
+  The phantom figures waver and smear in the draught from the alley mouth, blurring into unreadable dark streaks before vanishing. Keldmer does not look up from his nib. "If you are finished waving smoke over my ledger, we have rooms to settle."
+*goto wwr_porch_done
+
+*label wwr_table_charm
+*set wwr_table_choice "arcane"
+*gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
+*gosub_scene dungeon dg_spell_cast "charm_person"
+You lean close across the corner of the table, catching Keldmer's eye over his spectacles and weaving the quiet cadence of Charm Person beneath a calm, reasonable tone.
+*gosub_scene dice_engine roll_skill_check 10 "arcana" "" "" "" "" ""
+*if (check_success)
+  *if (not(wwr_table_succeeded))
+    *set wwr_table_succeeded true
+    *set wwr_leverage + 1
+  The tight line around Keldmer's mouth eases. He sets his pen in the groove of the inkwell and leans across the corner of the table, speaking low to you as if to a colleague from the counting house. "Look, between us, my instructions are simply to keep this lot off the Magistrates' docket. I have authority to settle up to a gold crown if the yard stays quiet." He blinks a beat later as Nadi, standing right at your elbow, catches every word.
+*else
+  *set wwr_keldmer_alert true
+  Keldmer's eyes sharpen behind his lenses, and he draws back an inch from the table edge, tapping the iron lid of his strongbox. "Careful with your whispers, friend," he says flatly, nodding once to his guards. "I have dealt with hedge-mages at the customs wharf before. Try that again and my men clear the porch."
+*goto wwr_porch_done
+
+*label wwr_porch_done
+*set hours_to_pass 0
+*set minutes_to_pass 20
+*set time_advance_call_id "wwr_porch_1"
+*gosub_scene calendar advance_time
+*goto wwr_climax
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment BEAT 3: THE SETTLEMENT (~15 min)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label wwr_climax
+*set scenery_subplace "middle_ward_close"
+*temp wwr_climax_dc 16
+*if (wwr_leverage >= 2)
+  *set wwr_climax_dc 10
+*elseif (wwr_leverage = 1)
+  *set wwr_climax_dc 13
+The murmuring under the stone arch drops to a taut hush. Nadi stands with her pen untouched, the crowd watching your face and Keldmer's in turn.
+
+*if (wwr_leverage >= 1)
+  Esmond Keldmer closes his spectacles slowly and lays them across the open rent book. He studies you for three quiet seconds, weighing a two-gold-crown Magistrates' fine against the strongbox beside his elbow.
+
+  "Step to the corner of the table," he says softly, low enough that the crowd behind Nadi cannot catch the words. His fingers unlatch the iron box a thumb's width, showing a neat stack of bright silver marks wrapped in dark paper. "Six silver marks, paid right now. You sign the witness line stating the court ran an illegal pipe without the owner's knowledge, and you walk out to Conduit Square. No Magistrates, no trench bill on your head, and six marks heavier in your purse."
+*else
+  Esmond Keldmer does not offer a coin or a concession. He sees no proof strong enough to drag his employer into Magistrates' Court, and he knows it. He taps the pen twice beside Nadi's name on the waiver sheet.
+
+  "We have wasted twenty minutes," Keldmer says briskly. "Either you have something that will stand up before a Magistrate, or Room Four signs the waiver and pays the bill."
+
+*temp wwr_can_squeeze false
+*if ((wwr_prep_choice = "collector") and (wwr_prep_succeeded))
+  *set wwr_can_squeeze true
+*temp wwr_roll_hint ""
+*temp wwr_truce_hint ""
+*if (show_stat_hints)
+  *if ((wwr_prep_choice = "city") and (wwr_prep_succeeded))
+    *set wwr_roll_hint " [Adv, Pers / Invest / Intim DC ${wwr_climax_dc}]"
+  *else
+    *set wwr_roll_hint " [Pers / Invest / Intim DC ${wwr_climax_dc}]"
+  *if ((wwr_prep_choice = "collector") and (wwr_prep_succeeded))
+    *set wwr_truce_hint " [Adv, Pers / Insight / Intim DC ${wwr_climax_dc}]"
+  *else
+    *set wwr_truce_hint " [Pers / Insight / Intim DC ${wwr_climax_dc}]"
+*choice
+  # Force Keldmer to register the yard. [~15 min]${wwr_roll_hint}
+    *goto wwr_climax_roll
+  *if (not(wwr_tap_exposed))
+    # Broker a quiet repair and rent credit. [~15 min]${wwr_truce_hint}
+      *goto wwr_climax_truce
+  *if ((wwr_leverage >= 1) and (wwr_can_squeeze))
+    # Squeeze Keldmer for eight silver marks and sign his paper. [~15 min]@{show_stat_hints  [8 Silver Marks]|}
+      *goto wwr_climax_bribe_squeeze
+  *if (wwr_leverage >= 1)
+    # Take Keldmer's six silver marks and sign his paper. [~15 min]@{show_stat_hints  [6 Silver Marks]|}
+      *goto wwr_climax_bribe
+  *if (wwr_leverage = 0)
+    # Back out and let the court settle on Keldmer's terms. [~15 min]
+      *goto wwr_climax_walkout
+
+*label wwr_climax_roll
+*if ((wwr_prep_choice = "city") and (wwr_prep_succeeded))
+  *set advantage true
+"Keep your silver in the box," you tell Keldmer, loud enough for the entire porch to hear. "The city roll shows twenty years of unpaid water fees on this lot. Either you sign the back-debt bond today and put the court's standpipe back on the public register, or Tomas Saye files the claim at Civic Heights before the bell."
+*gosub_scene dice_engine roll_skill_check wwr_climax_dc "persuasion" "" "investigation" "" "intimidation" ""
+*set hours_to_pass 0
+*set minutes_to_pass 15
+*set time_advance_call_id "wwr_climax_1"
+*gosub_scene calendar advance_time
+*if (check_success)
+  *goto wwr_end_roll
+*else
+  *goto wwr_end_failed
+
+*label wwr_climax_truce
+*if ((wwr_prep_choice = "collector") and (wwr_prep_succeeded))
+  *set advantage true
+"You do not want this lot read out in Magistrates' Court, and the court does not want forty families waiting on a city dig," you tell Keldmer evenly. "Take the hush money out of that strongbox, fund a proper collar and pipe repair, and write a permanent water-credit into the rent book so nobody pays twice again. Everybody walks away clean."
+*gosub_scene dice_engine roll_skill_check wwr_climax_dc "persuasion" "" "insight" "" "intimidation" ""
+*set hours_to_pass 0
+*set minutes_to_pass 15
+*set time_advance_call_id "wwr_climax_1"
+*gosub_scene calendar advance_time
+*if (check_success)
+  *goto wwr_end_truce
+*else
+  *goto wwr_end_failed
+
+*label wwr_climax_bribe_squeeze
+"I heard you counting ten silver marks into that reserve pouch on the stair," you murmur across the strongbox lid, low enough that nobody behind Nadi catches it. "Eight silver marks, or I tell the whole court what your employer gave you to spend."
+
+Keldmer's jaw works once. Without another word, he slips two extra silver marks beside the paper-wrapped roll and slides eight across the dark wood. You sign your name neatly on the witness line while Nadi stares at the wet ink in silence, then pulls her child close and steps back into the stairs.
+*set hours_to_pass 0
+*set minutes_to_pass 15
+*set time_advance_call_id "wwr_climax_1"
+*gosub_scene calendar advance_time
+*goto wwr_end_bribe
+
+*label wwr_climax_bribe
+You lean forward, take the pen from the groove beside the inkwell, and sign your name neatly on the witness line at the foot of Keldmer's statement. Keldmer slides the paper-wrapped roll of six silver marks across the dark wood without a change of expression.
+
+"Sensible," he murmurs, blotting the ink before turning the page toward Nadi.
+
+At your elbow, Nadi Venn stares at the wet signature, then at the silver slipping into your palm. Her jaw sets hard; she pulls her child close to her hip and steps back into the shadows of the stairs.
+*set hours_to_pass 0
+*set minutes_to_pass 15
+*set time_advance_call_id "wwr_climax_1"
+*gosub_scene calendar advance_time
+*goto wwr_end_bribe
+
+*label wwr_climax_walkout
+You look from Keldmer's cool stare to the two hired guards waiting beside the table, then step back from the ledger without another word.
+*set hours_to_pass 0
+*set minutes_to_pass 15
+*set time_advance_call_id "wwr_climax_1"
+*gosub_scene calendar advance_time
+*goto wwr_end_failed
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment RESOLUTIONS (4 Permanent Endings)
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label wwr_end_roll
+*set scenery_subplace "middle_ward_close"
+Keldmer's jaw sets for a long moment.
+*if (((dry_lion_resolution = "city_sealed") or (dry_lion_resolution = "line_registered")) or (wwr_prep_choice = "city"))
+  He glances past you toward the alley mouth, where Tomas Saye stands waiting with his rolled line plan and a city seal ready in his palm, then down at the forty tenants watching every move of his pen.
+*else
+  He looks out at the forty tenants packed under the arch, then at Mother Marda already sending her bakehouse boy across Conduit Square to fetch the Second Terrace water clerk from the fountain curb. Within minutes Tomas Saye steps under the porch with his rolled line plan and a city seal ready in his palm.
+
+"Very well," Keldmer says flatly. He unlocks the iron strongbox, counts out the back-debt bond onto the corner of the table, and draws a fresh registration sheet from his dispatch case. With clipped, angry strokes he enters the court's standpipe onto the Second Terrace public roll and countersigns the bond beneath Tomas's wax.
+
+Tomas checks the lot number twice, nods once, and presses the square brass city tag into Nadi's hand to be bolted onto the yard standpipe. "Listed and bonded," Tomas tells the porch cleanly. "No private landlord can shut off their water again without an order from the Water Commissioners."
+
+A rough cheer breaks out under the stone arch. While Keldmer snaps his strongbox shut and marches out past the fountain with his hired guards at his heels, Tomas counts four silver marks from the district maintenance purse into your palm. "Four silver marks for bringing a twenty-year defaulter onto the book without a single paving stone pried up," he says with a brief, tired smile. "The Second Terrace owes you one."
+*if (not(wwr_reward_claimed))
+  *set wwr_reward_claimed true
+  *set currency_add_amount 40
+  *gosub_scene economy currency_add
+*set wwr_quest_stage "resolved"
+*set wwr_resolution "city_roll"
+*set wwr_ward_perk true
+*set dry_lion_marda_favor true
+*set dry_lion_merrin_favor true
+*set dry_lion_clerk_favor true
+*set dry_lion_yard_favor true
+*gosub_scene character_progression refresh_level_up_progress
+*gosub_scene dice_engine heroic_award "wwr_city_roll"
+*gosub_scene calendar update_hub_condition
+
+[b][Reward: 4 Silver Marks | Yard Standpipe Registered | Middle Ward Favor | +1 Heroic Inspiration][/b]
+*page_break Return to Conduit Square…
+*goto_scene port_valen/port_valen_middle_ward mw_conduit_square
+
+*label wwr_end_truce
+*set scenery_subplace "middle_ward_close"
+Keldmer studies the open rent ledger for a long beat, running a thumb along the brass clasp of his strongbox. He does the arithmetic in his head faster than anyone on the porch: a Magistrates' fine costs two gold crowns and drags his employer's name through Civic Heights; a quiet settlement and a rent-book credit comes well under his one-gold-crown limit.
+
+*if ((dry_lion_resolution = "city_sealed") or (dry_lion_resolution = "failed"))
+  "No Magistrates' docket, and no claim on the landlord," Keldmer says tightly. "I pay the reconnection fee at the Water Commissioners' desk out of my box, hire a pipe-fitter to seat a proper bronze collar on the pipe, and enter a permanent water-credit line for every room in the north court. Your witnesses sign that the account is settled."
+*else
+  "No city clerks in the yard, and no claim on the landlord," Keldmer says tightly. "I pay a pipe-fitter out of my box to seat a proper bronze collar on the pipe, and I enter a permanent water-credit line for every room in the north court. Your witnesses sign that the account is settled."
+
+Nadi reads every single word of the new ledger entry aloud while Mother Marda leans over her shoulder to verify the ink. When the dry wax hits the page, Keldmer snaps his strongbox shut and leaves under the arch with his guards without looking back.
+
+Before you reach the alley mouth, Nadi catches up with you, pressing three worn silver marks into your palm alongside a nod from Marda and Merrin. "From the court, the bakehouse, and the baths," Nadi says quietly, slipping the countersigned credit slip into her shawl. "Our water runs, our rent drops back where it belongs, and nobody has to watch the stairs for hired muscle. Thank you, ${name}."
+*if (not(wwr_reward_claimed))
+  *set wwr_reward_claimed true
+  *set currency_add_amount 30
+  *gosub_scene economy currency_add
+*set wwr_quest_stage "resolved"
+*set wwr_resolution "quiet_settlement"
+*set wwr_ward_perk true
+*set dry_lion_marda_favor true
+*set dry_lion_merrin_favor true
+*set dry_lion_yard_favor true
+*gosub_scene character_progression refresh_level_up_progress
+*gosub_scene calendar update_hub_condition
+
+[b][Reward: 3 Silver Marks | Quiet Settlement | Middle Ward Favor][/b]
+*page_break Return to Conduit Square…
+*goto_scene port_valen/port_valen_middle_ward mw_conduit_square
+
+*label wwr_end_bribe
+*set scenery_subplace "middle_ward_close"
+*temp wwr_bribe_pay 60
+*temp wwr_bribe_label "6 Silver Marks"
+*if ((wwr_prep_choice = "collector") and (wwr_prep_succeeded))
+  *set wwr_bribe_pay 80
+  *set wwr_bribe_label "8 Silver Marks"
+With your signed witness line tucked safely inside his dispatch case, Esmond Keldmer snaps the iron-bound ledger shut and stands. The two hired guards fold the oak table in practiced silence while Keldmer pins a fresh copy of the closure order over the alley post.
+
+"The landlord is cleared of any claim," Keldmer says to the silent landing, adjusting his cuffs. "The yard stays shut off, and rents stand as written. Good day."
+
+He walks out into Conduit Square with his men behind him. Nobody under the covered porch speaks to you as you follow them out. Across the square, Mother Marda turns back to her oven hearth without meeting your eyes, and Merrin pulls her bathhouse curtain shut. The silver sits heavy and cold in your pouch.
+*if (not(wwr_reward_claimed))
+  *set wwr_reward_claimed true
+  *set currency_add_amount wwr_bribe_pay
+  *gosub_scene economy currency_add
+*set wwr_quest_stage "resolved"
+*set wwr_resolution "bribe_taken"
+*set wwr_ward_perk false
+*set dry_lion_marda_favor false
+*set dry_lion_merrin_favor false
+*set dry_lion_yard_favor false
+*gosub_scene character_progression refresh_level_up_progress
+*gosub_scene calendar update_hub_condition
+
+[b][Reward: ${wwr_bribe_label} | Middle Ward Cools Toward You][/b]
+*page_break Return to Conduit Square…
+*goto_scene port_valen/port_valen_middle_ward mw_conduit_square
+
+*label wwr_end_failed
+*set scenery_subplace "middle_ward_close"
+Esmond Keldmer does not raise his voice. He simply snaps the iron-bound ledger shut, locks the brass clasp on his strongbox, and nods once to his hired guards.
+
+"Nothing here will hold before a Magistrate," Keldmer says coolly. "The landlord files a formal tampering notice with the ward clerk this afternoon. The yard stays shut off for good, and monthly rents stand unchanged."
+
+The guards shoulder the folding table and clear the arch ahead of him. Behind them, the porch empties in heavy silence. Nadi Venn gathers her child against her shoulder and climbs the narrow wooden stairs without looking back, leaving the red-wax notice still nailed to the corner post.
+*set wwr_quest_stage "resolved"
+*set wwr_resolution "failed"
+*set dry_lion_yard_favor false
+*gosub_scene calendar update_hub_condition
+
+[b][Outcome: Keldmer Walks Out | Court Loses Its Water][/b]
+*page_break Return to Conduit Square…
+*goto_scene port_valen/port_valen_middle_ward mw_conduit_square
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment DEV HUB RESET HELPER
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label dev_reset_when_the_water_runs
+*set dry_lion_quest_stage "resolved"
+*set dry_lion_hook_seen true
+*set dry_lion_resolved_day (campaign_day - 3)
+*set dry_lion_outage_until_day (campaign_day - 1)
+*set met_tomas_saye true
+*set met_nadi_venn true
+*set wwr_quest_stage "unstarted"
+*set wwr_resolution ""
+*set wwr_hook_seen false
+*set wwr_leverage 0
+*set wwr_prep_choice ""
+*set wwr_prep_succeeded false
+*set wwr_table_choice ""
+*set wwr_table_succeeded false
+*set wwr_tap_exposed false
+*set wwr_keldmer_alert false
+*set wwr_crowd_cold false
+*set wwr_guard_hurt false
+*set wwr_guards_beaten false
+*set wwr_ward_perk false
+*set wwr_marda_pasty_day 0
+*set wwr_reward_claimed false
+*set wwr_aftermath_heard false
+*set wwr_marda_aftermath_heard false
+*set wwr_merrin_aftermath_heard false
+*set met_esmond_keldmer false
+*return

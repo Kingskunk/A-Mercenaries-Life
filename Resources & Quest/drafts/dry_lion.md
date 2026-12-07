@@ -60,6 +60,7 @@ You step back from the notice and leave the tenants arguing under the eaves. The
 
 # wwr_prep
 Down the mouth of the alley, two thick-shouldered hired guards in boiled leather are setting a folding oak table beneath the stone arch of the porch. A neat man in a slate wool coat is unbuckling a dispatch case beside an iron strongbox.
+? dry_lion_resolution != city_sealed: Across the square by the fountain basin, Tomas Saye is kneeling with his leather map case, checking the flow after the trench work.
 
 You have roughly twenty minutes before he opens the rent book. Enough time for one move, not two.
 
@@ -203,7 +204,7 @@ Keldmer's jaw sets for a long moment before he unlocks the iron strongbox, count
 
 "Listed and bonded," Tomas tells the crowd cleanly. "No private landlord can shut off their water again without an order from the Water Commissioners." While Keldmer marches out with his hired guards, Tomas counts four silver marks from the district maintenance purse into your palm.
 
-[b][Reward: 4 Silver Marks | Yard Standpipe Registered | Middle Ward Perks (Free Greyday Pasty & 1c Bath Soaks)][/b]
+[b][Reward: 4 Silver Marks | Yard Standpipe Registered | +1 Heroic Inspiration | Middle Ward Perks (Free Greyday Pasty & 1c Bath Soaks)][/b]
 === Return to Conduit Square...
 -> start
 

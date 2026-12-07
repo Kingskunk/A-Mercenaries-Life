@@ -811,6 +811,46 @@
       active: function (s) { return s.dry_lion_quest_stage === "active"; }
     },
     {
+      id: "when_the_water_runs", title: "When the Water Runs", place: "Middle Ward",
+      giver: function (s) {
+        if (s.dry_lion_resolution === "city_sealed") return "Tomas Saye, Conduit Square";
+        if (s.dry_lion_resolution === "failed") return "Mother Marda & Nadi Venn, Conduit Square";
+        return "Nadi Venn, Locksmiths' Close";
+      },
+      goal: function (s) {
+        if (s.wwr_prep_choice && !s.wwr_table_choice) {
+          return "Confront rent-collector Esmond Keldmer at his table under the covered porch off Locksmiths' Close.";
+        }
+        return "Gather leverage in Conduit Square before the landlord's collector opens his rent book under the covered porch.";
+      },
+      clues: function (s) {
+        var c = [];
+        if (s.dry_lion_resolution === "line_registered") {
+          c.push("Tomas Saye's dated inspection slip puts the city water debt on the landlord's head, not the rooms.");
+        }
+        if (s.wwr_prep_choice === "city" && truthy(s.wwr_prep_succeeded)) {
+          c.push("Tomas pulled the stamped lot sheet confirming twenty years of unpaid water fees (two gold crowns plus Magistrates' fines).");
+        } else if (s.wwr_prep_choice === "city") {
+          c.push("The older water roll was locked at Civic Heights, leaving you without a stamped debt sheet.");
+        }
+        if (truthy(s.wwr_tap_exposed)) {
+          c.push("Tomas noticed the yard is still drawing water off the main; a quiet off-the-books settlement is no longer possible.");
+        }
+        if (s.wwr_prep_choice === "yard" && truthy(s.wwr_prep_succeeded)) {
+          c.push("Nadi holds twelve years of monthly rent receipts listing the water fee, backed by Marda and Merrin.");
+        } else if (s.wwr_prep_choice === "yard") {
+          c.push("The tenants feared the hired guards and kept their old rent receipts locked indoors.");
+        }
+        if (s.wwr_prep_choice === "collector" && truthy(s.wwr_prep_succeeded)) {
+          c.push("You overheard Keldmer briefing his guard: his employer authorized up to one gold crown to keep the building out of Magistrates' Court.");
+        } else if (s.wwr_prep_choice === "collector") {
+          c.push("One of the hired guards spotted you on the stair landing, putting the rent-collector on his guard.");
+        }
+        return c;
+      },
+      active: function (s) { return s.wwr_quest_stage === "active"; }
+    },
+    {
       id: "a_key_for_every_door", title: "A Key for Every Door", place: "Middle Ward",
       giver: "Mistress Kess & Master Vael, Locksmiths' Close",
       goal: function (s) {

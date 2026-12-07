@@ -130,6 +130,8 @@ A fresh notice stamped with thick red wax has been nailed to the corner timber b
 *if ((dry_lion_resolution = "city_sealed") or (dry_lion_resolution = "failed"))
   *set wwr_yard_dc 14
 Down the narrow mouth of the alley, two heavy-shouldered hired guards in boiled leather are setting a folding oak table beneath the stone arch of the covered porch. A neat man in a slate wool coat is unbuckling a dispatch case beside an iron strongbox, taking his time before he rings his little brass handbell to call the tenants forward.
+*if ((not(dry_lion_resolution = "city_sealed")) and (not((dry_lion_resolution = "line_registered") and (day_of_week = "Tideday"))))
+  Across the square by the fountain basin, Tomas Saye is kneeling with his leather map case, checking the flow after the trench work.
 
 You have roughly twenty minutes before he opens the rent book. Enough time for one move, not two.
 
@@ -145,7 +147,7 @@ You have roughly twenty minutes before he opens the rent book. Enough time for o
 *set wwr_prep_choice "city"
 *if (dry_lion_clerk_favor)
   *set advantage true
-You walk quickly back to the fountain curb where Tomas Saye is sorting folders in his leather map case. "I need the exact arrears figure and the line-book citation before that rent-collector calls the first name," you tell him. "Not a summary. The numbers he cannot wave away."
+You cross to the fountain curb where Tomas Saye is checking the basin with his leather map case beside him. "I need the exact debt figure and the lot citation before that collector calls the first name," you tell him. "Not a summary. The numbers he cannot wave away."
 *gosub_scene dice_engine roll_skill_check 12 "investigation" "" "persuasion" "" "" ""
 *if (check_success)
   *if (not(wwr_prep_succeeded))
@@ -549,9 +551,11 @@ A rough cheer breaks out under the stone arch. While Keldmer snaps his strongbox
 *set dry_lion_merrin_favor true
 *set dry_lion_clerk_favor true
 *set dry_lion_yard_favor true
+*gosub_scene character_progression refresh_level_up_progress
+*gosub_scene dice_engine heroic_award "wwr_city_roll"
 *gosub_scene calendar update_hub_condition
 
-[b][Reward: 4 Silver Marks | Yard Standpipe Registered | Middle Ward Favor][/b]
+[b][Reward: 4 Silver Marks | Yard Standpipe Registered | Middle Ward Favor | +1 Heroic Inspiration][/b]
 *page_break Return to Conduit Square…
 *goto_scene port_valen/port_valen_middle_ward mw_conduit_square
 
@@ -577,6 +581,7 @@ Before you reach the alley mouth, Nadi catches up with you, pressing three worn 
 *set dry_lion_marda_favor true
 *set dry_lion_merrin_favor true
 *set dry_lion_yard_favor true
+*gosub_scene character_progression refresh_level_up_progress
 *gosub_scene calendar update_hub_condition
 
 [b][Reward: 3 Silver Marks | Quiet Settlement | Middle Ward Favor][/b]
@@ -605,6 +610,7 @@ He walks out into Conduit Square with his men behind him. Nobody under the cover
 *set dry_lion_marda_favor false
 *set dry_lion_merrin_favor false
 *set dry_lion_yard_favor false
+*gosub_scene character_progression refresh_level_up_progress
 *gosub_scene calendar update_hub_condition
 
 [b][Reward: ${wwr_bribe_label} | Middle Ward Cools Toward You][/b]

@@ -49,6 +49,9 @@ A lean, athletic human field surveyor in his early thirties looks up from his bo
 *goto dry_lion_offer
 
 *label dry_lion_offer
+*if (not(met_tomas_saye))
+  *set met_tomas_saye true
+  The surveyor taps his dull brass city badge. "Tomas Saye, water clerk for the Second Terrace," he says briefly.
 The woman with the buckets steps closer, her jaw set hard. "Writing notes on your board doesn't fill a bucket, clerk. Marda's ovens can't steam bread without water, and Merrin can't scour laundry with air. If you don't clear the line, the whole street stops work."
 
 Tomas rolls his damp plan tight against his ribs. "The rules are simple. If we can't find the break above ground, I shut the main valve down the road and file a report for an engineering crew. They can be here inside two days to shore the street and dig. Or," he looks squarely at you, "someone with eyes and working hands finds where the water is leaking before I turn the key."
@@ -276,6 +279,7 @@ At the edge of the rope, Nadi Venn pulls her child close against her skirt, star
   *gosub_scene economy currency_add
 *set dry_lion_quest_stage "resolved"
 *set dry_lion_resolution "city_sealed"
+*set dry_lion_resolved_day campaign_day
 *set dry_lion_clerk_favor true
 *gosub_scene calendar update_hub_condition
 [b][Reward: 4 Silver Marks][/b]
@@ -295,6 +299,7 @@ Nadi Venn steps out of the alley shadows as you climb from the muddy trench. She
   *gosub_scene economy currency_add
 *set dry_lion_quest_stage "resolved"
 *set dry_lion_resolution "hidden_repaired"
+*set dry_lion_resolved_day campaign_day
 *set dry_lion_marda_favor true
 *set dry_lion_merrin_favor true
 *set dry_lion_yard_favor true
@@ -317,6 +322,7 @@ Mother Marda claps you on the shoulder with a hand white with flour, leaving a p
 
 *set dry_lion_quest_stage "resolved"
 *set dry_lion_resolution "line_registered"
+*set dry_lion_resolved_day campaign_day
 *set dry_lion_marda_favor true
 *set dry_lion_merrin_favor true
 *set dry_lion_yard_favor true
@@ -334,6 +340,7 @@ Nadi gathers her child against her chest and turns away into the shadows of the 
 
 *set dry_lion_quest_stage "resolved"
 *set dry_lion_resolution "failed"
+*set dry_lion_resolved_day campaign_day
 *set dry_lion_outage_until_day (campaign_day + 2)
 *gosub_scene calendar update_hub_condition
 [b][Outcome: The line is shut for repairs][/b]
