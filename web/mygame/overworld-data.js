@@ -51,14 +51,14 @@
   var MINUTES_PER_MILE = 24;
   var DUSK_MINUTES_PER_MILE = 30;
   var DARK_MINUTES_PER_MILE = 48;
-  // On a horse (stats.has_horse): the same three paces, halved in daylight and at dusk, and half again in the dark, where a horse still picks its way. calendar.txt travel_step reads the same numbers.
-  var MOUNT_MINUTES_PER_MILE = 12;
-  var MOUNT_DUSK_MINUTES_PER_MILE = 15;
-  var MOUNT_DARK_MINUTES_PER_MILE = 24;
-  // Trusted mount (horse_bond >= 6 and no loose shoe): a steadier, freer stride (~15% faster).
-  var MOUNT_BOND_MINUTES_PER_MILE = 10;
-  var MOUNT_BOND_DUSK_MINUTES_PER_MILE = 13;
-  var MOUNT_BOND_DARK_MINUTES_PER_MILE = 20;
+  // Mounted (stats.has_horse): a mile takes the mount's pace, a percent of the walking minutes above, rounded; a trusted mount (horse_bond >= 6 and no loose shoe) its
+  // trustedPace. Both are in the mount's row in mount-data.js (the horse: 50 and 42, so 12 / 15 / 24 and 10 / 13 / 20). calendar.txt travel_step reads the same row
+  // through the stats horse_pace and horse_pace_trusted. mountKind: the row travelPlan uses: the one passed in, else the ridden mount's (window.stats), else the horse's.
+  function mountKind(mounted) {
+    if (mounted && typeof mounted === "object") return mounted;
+    var MK = root.MountKinds;
+    return MK ? MK.of(root.stats) : { pace: 50, trustedPace: 42, board: { village: 1, town: 2 }, alone: 1, whistleReach: 0.8 };
+  }
   var DAYLIGHT_START = 420; // 07:00, when calendar.txt changes Pre-Dawn to Morning
   var DUSK_START = 1080;    // 18:00
   var NIGHT_START = 1260;   // 21:00
@@ -1084,7 +1084,7 @@
     var slow = Math.max(0, Number(slowPct) || 0);
     var r = route(from, to);
     if (!r.ok) return { ok: false, miles: 0, walkMinutes: 0, haltMinutes: 0, minutes: 0, nightMiles: 0, duskMiles: 0, nightStops: 0, arrivalMinute: 0, arrivalDayOffset: 0 };
-    var fastMount = !!(mounted && bondedMount);
+    var fastMount = !!(mounted && bondedMount), kind = mountKind(mounted);
     var t = Math.max(0, Math.floor(Number(startMinute) || 0)) % 1440;
     var dayOffset = 0, walk = 0, halt = 0, nightMiles = 0, duskMiles = 0, stops = 0, ends = [];
     function advance(n) { t += n; while (t >= 1440) { t -= 1440; dayOffset++; } }
@@ -1097,7 +1097,8 @@
           halt += wait; stops++; advance(wait);
           continue;
         }
-        var pace = dark ? (fastMount ? MOUNT_BOND_DARK_MINUTES_PER_MILE : (mounted ? MOUNT_DARK_MINUTES_PER_MILE : DARK_MINUTES_PER_MILE)) : (t >= DUSK_START ? (fastMount ? MOUNT_BOND_DUSK_MINUTES_PER_MILE : (mounted ? MOUNT_DUSK_MINUTES_PER_MILE : DUSK_MINUTES_PER_MILE)) : (fastMount ? MOUNT_BOND_MINUTES_PER_MILE : (mounted ? MOUNT_MINUTES_PER_MILE : MINUTES_PER_MILE)));
+        var pace = dark ? DARK_MINUTES_PER_MILE : (t >= DUSK_START ? DUSK_MINUTES_PER_MILE : MINUTES_PER_MILE);
+        if (mounted) pace = Math.round(pace * (fastMount ? kind.trustedPace : kind.pace) / 100);
         // the terrain of this leg: a mile of pathless forest takes twice the time (calendar.txt travel_step applies the same percent, so the forecast and the trip agree)
         pace = Math.round(pace * (r.legs[i].pace || 100) / 100);
         // an overloaded pack, after the terrain (calendar.txt travel_step does the same, in the same order)
@@ -1124,6 +1125,82 @@
   // A "woodroad" (a road under close trees) matches an event row that lists either "road" or "forest".
   function kindIn(list, kind) { return list.indexOf(kind) >= 0 || (kind === "woodroad" && (list.indexOf("road") >= 0 || list.indexOf("forest") >= 0)); }
   function haltEligible(n) { return n.kind === "road" || n.kind === "woodroad" || n.kind === "forest" || n.kind === "hills"; }
+  // ── HORSES AWAY FROM THE RIDER (MECHANIC_IDEAS.md, step 4, 2026-12-08). One roll a night while the horse waits on a tile (calendar.txt horse_away_nights calls horseNight
+  // once per day with four d100 rolls). The odds come from the tile's danger (2/5/10/20% at danger 0-3); the player's pitched camp on the tile or an Alarm ward there halves them,
+  // and live enemies at the entrance (ENTRANCE_GUARDS) double them. A failed roll by bond: 0-2 it runs for the nearest stable, 3-5 it bolts (horse_state "bolted": searched for on
+  // the tile), 6+ it only spooks, and half the time a thief takes one thing from the saddlebags. Left past its graze limit (2/4/6 days by bond) it wanders to the nearest stable
+  // whatever the rolls. The camp stash gets half the horse's odds on each night nobody is at the camp; a loss is one unit of one thing.
+  var HORSE_ODDS = [2, 5, 10, 20];
+  var ENTRANCE_GUARDS = { ab: function (s) { return String(s.ab_brigands) !== "dead"; } };
+  function hTrue(v) { return v === true || v === "true"; }
+  function hNum(v) { return Number(v) || 0; }
+  function nearestStable(from) {
+    var best = "", miles = Infinity;
+    Object.keys(NODES).forEach(function (id) {
+      var k = NODES[id].kind;
+      if (k !== "village" && k !== "town" && k !== "city") return;
+      var r = route(from, id);
+      if (r.ok && r.miles < miles) { miles = r.miles; best = id; }
+    });
+    return best;
+  }
+  // A whistle carries to a tile next to this one, or to one within about 5 miles as the crow flies (0.8 map units; the map runs about 6 miles to the unit): the bond-10 recall.
+  function MKof(s) { return root.MountKinds ? root.MountKinds.of(s) : null; }
+  function inWhistleRange(a, b) { var A = NODES[a], B = NODES[b]; return !!(A && B) && ((adj[a] || []).some(function (e) { return e.to === b; }) || Math.hypot(A.x - B.x, A.y - B.y) <= mountKind().whistleReach); }
+  function campStands(s) { return !!s.camp_tile && hNum(s.campaign_day) <= hNum(s.camp_day) + 10; }
+  function nightOdds(s, tile, forHorse) {
+    var p = HORSE_ODDS[dangerOf(NODES[tile])] || 0, now = hNum(s.campaign_day) * 1440 + hNum(s.clock_hour) * 60 + hNum(s.clock_minute);
+    if (forHorse) p *= mountKind(MKof(s)).alone;
+    if (forHorse && campStands(s) && String(s.camp_tile) === tile) p /= 2;
+    if (String(s.camp_alarm_tile) === tile && hNum(s.camp_alarm_end) > now) p /= 2;
+    if (ENTRANCE_GUARDS[tile] && ENTRANCE_GUARDS[tile](s)) p *= 2;
+    return p;
+  }
+  function horseToStable(s) {
+    var to = nearestStable(String(s.horse_lost_at || s.horse_at));
+    if (!to) return;
+    s.horse_state = "stable"; s.horse_stable_why = "found"; s.horse_at = to; s.horse_stable_day = hNum(s.campaign_day); s.horse_known = false;
+  }
+  // Step 5: a stable holds a horse for HORSE_HOLD_DAYS, then sells it, saddlebags and all; the toast (index.html showHorseToast) says so. The horse is gone for good.
+  var HORSE_HOLD_DAYS = 10;
+  function horseHoldLeft(s) { return hNum(s.horse_stable_day) + HORSE_HOLD_DAYS - hNum(s.campaign_day); }
+  function horseSold(s) {
+    var P = root.InventoryPanel, n = NODES[String(s.horse_at)], bags = (P && P.containerSummary) ? P.containerSummary("saddlebags", s, 5) : { n: 0, list: "" };
+    if (P && P.emptyContainer) P.emptyContainer("saddlebags", s);
+    s.horse_toast = "The stable at " + (n ? n.name : "the town") + " has sold " + String(s.horse_name) + (bags.n > 0 ? ", with everything in the saddlebags: " + bags.list + "." : ".");
+    ["horse_at", "horse_where", "horse_lost_at", "horse_state", "horse_stable_why", "horse_news"].forEach(function (k) { s[k] = ""; });
+    s.has_horse = false; s.horse_known = false; s.horse_bond = 0; s.horse_groom_day = 0; s.horse_feed_day = 0; s.horse_miles_since_shoe = 0; s.horse_loose_shoe = false; s.horse_owed = 0; s.horse_unpaid_days = 0;
+  }
+  function horseNight(s, r1, r2, r3, r4) {
+    var P = root.InventoryPanel;
+    if (s.horse_state === "stable" && horseHoldLeft(s) < 0) horseSold(s);
+    if (s.horse_at && !hTrue(s.has_horse) && s.horse_state !== "stable") {
+      var bond = hNum(s.horse_bond), graze = bond <= 2 ? 2 : bond <= 5 ? 4 : 6, tile = String(s.horse_at);
+      if (hNum(s.campaign_day) - hNum(s.horse_left_day) > graze) horseToStable(s);
+      // Step 6: every 2 days alone costs 1 bond (never below 0); a stable tends the horse, so this stops once it is at one.
+      if (s.horse_state !== "stable") {
+        var due = Math.floor((hNum(s.campaign_day) - hNum(s.horse_left_day)) / 2), take = Math.min(Math.max(0, due - hNum(s.horse_neglect_n)), hNum(s.horse_bond));
+        if (due > hNum(s.horse_neglect_n)) s.horse_neglect_n = due;
+        if (take > 0) { s.horse_bond = hNum(s.horse_bond) - take; s.horse_bond_lost = hNum(s.horse_bond_lost) + take; bond = hNum(s.horse_bond); }
+      }
+      if (!s.horse_state && hNum(r1) <= nightOdds(s, tile, true)) {
+        if (bond <= 2) horseToStable(s);
+        else if (bond <= 5) s.horse_state = "bolted";
+        else if (hNum(r2) <= 50 && P && P.loseUnit) { var nm = P.loseUnit("saddlebags", s, r3); if (nm) s.horse_news = (s.horse_news ? s.horse_news + ", " : "") + nm; }
+      }
+    }
+    if (campStands(s) && !(hTrue(s.ow_on) && String(s.ow_pos) === String(s.camp_tile)) && P && P.containerSummary && P.containerSummary("camp", s).n > 0 && hNum(r4) <= nightOdds(s, String(s.camp_tile), false) / 2) {
+      var lost = P.loseUnit("camp", s, r3);
+      if (lost) s.camp_stash_news = (s.camp_stash_news ? s.camp_stash_news + ", " : "") + lost;
+    }
+  }
+  // What the stable asks: the board for each day the horse waited (1 copper a day at a village, 2 elsewhere), plus 5 Silver Marks to the finder for a horse brought in loose,
+  // or the board the player already owed for one it kept.
+  function horseFee(s) {
+    var b = mountKind(MKof(s)).board, n = NODES[String(s.horse_at)], rate = n && n.kind === "village" ? b.village : b.town, board = rate * Math.max(0, hNum(s.campaign_day) - hNum(s.horse_stable_day));
+    return board + (s.horse_stable_why === "kept" ? hNum(s.horse_owed) : 50);
+  }
+
   function coinText(copper) {
     var f = Math.max(0, Math.floor(Number(copper) || 0)), g = Math.floor(f / 100), s = Math.floor((f % 100) / 10), c = f % 10, parts = [];
     if (g) parts.push(g + (g === 1 ? " Gold Crown" : " Gold Crowns"));
@@ -1207,5 +1284,5 @@
     stats.wx_queue = JSON.stringify(queue);
   }
 
-  root.Overworld = { weatherZones: WEATHER_ZONES, weatherProfiles: WEATHER_PROFILES, weatherFields: WEATHER_FIELDS, districtZone: DISTRICT_ZONE, defaultWeatherZone: DEFAULT_WEATHER_ZONE, weatherZoneOf: weatherZoneOf, weatherSync: weatherSync, governmentOf: governmentOf, weatherRollBegin: weatherRollBegin, weatherRollNext: weatherRollNext, isOpen: isOpen, MINUTES_PER_MILE: MINUTES_PER_MILE, features: FEATURES, terrains: TERRAIN, nodes: NODES, edges: EDGES, territories: TERRITORIES, coinText: coinText, dangerOf: function (id) { return dangerOf(NODES[id]); }, mountMinutesPerMile: MOUNT_MINUTES_PER_MILE, route: route, tollOn: tollOn, tolls: TOLLS, duration: duration, span: span, label: label, travelPlan: travelPlan, north: NORTH, hash100: hash100, dangerOfNode: dangerOf, kindIn: kindIn, haltEligible: haltEligible, daylightStart: DAYLIGHT_START, duskStart: DUSK_START, nightStart: NIGHT_START };
+  root.Overworld = { weatherZones: WEATHER_ZONES, weatherProfiles: WEATHER_PROFILES, weatherFields: WEATHER_FIELDS, districtZone: DISTRICT_ZONE, defaultWeatherZone: DEFAULT_WEATHER_ZONE, weatherZoneOf: weatherZoneOf, weatherSync: weatherSync, governmentOf: governmentOf, weatherRollBegin: weatherRollBegin, weatherRollNext: weatherRollNext, isOpen: isOpen, MINUTES_PER_MILE: MINUTES_PER_MILE, features: FEATURES, terrains: TERRAIN, nodes: NODES, edges: EDGES, territories: TERRITORIES, coinText: coinText, horseNight: horseNight, horseFee: horseFee, horseHoldLeft: horseHoldLeft, nearestStable: nearestStable, inWhistleRange: inWhistleRange, dangerOf: function (id) { return dangerOf(NODES[id]); }, route: route, tollOn: tollOn, tolls: TOLLS, duration: duration, span: span, label: label, travelPlan: travelPlan, north: NORTH, hash100: hash100, dangerOfNode: dangerOf, kindIn: kindIn, haltEligible: haltEligible, daylightStart: DAYLIGHT_START, duskStart: DUSK_START, nightStart: NIGHT_START };
 })(typeof window !== "undefined" ? window : global);

@@ -547,6 +547,23 @@ window.MARKET_DEFS = {
      ]
     }
    },
+   "ice_spiked_greatclub": {
+    "base": 1500,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
    "ring_mail": {
     "base": 140,
     "target": 5,
@@ -1258,6 +1275,58 @@ window.MARKET_DEFS = {
     "buyPct": 0.4,
     "mult": 1,
     "fixed": true
+   },
+   "linen_tunic": {
+    "base": 30,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "linen",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "wool_doublet": {
+    "base": 60,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.45
+      },
+      {
+       "good": "linen",
+       "share": 0.1
+      }
+     ]
+    }
+   },
+   "linen_scarf": {
+    "base": 10,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "linen",
+       "share": 0.4
+      }
+     ]
+    }
    },
    "poisoners_robes": {
     "base": 900,
@@ -2065,6 +2134,22 @@ window.MARKET_DEFS = {
     "base": 900,
     "target": 4,
     "stock0": 4,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false
+   },
+   "ice_spiked_greatclub": {
+    "base": 1500,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false
+   },
+   "sustaining_belt": {
+    "base": 1000,
+    "target": 5,
+    "stock0": 5,
     "buyPct": 0.35,
     "mult": 1,
     "sells": false
@@ -3170,6 +3255,23 @@ window.MARKET_DEFS = {
      ]
     }
    },
+   "ice_spiked_greatclub": {
+    "base": 1500,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
    "breastplate": {
     "base": 400,
     "target": 3,
@@ -4223,6 +4325,23 @@ window.MARKET_DEFS = {
    },
    "greataxe_plus1": {
     "base": 900,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "ice_spiked_greatclub": {
+    "base": 1500,
     "target": 3,
     "stock0": 3,
     "buyPct": 0.5,

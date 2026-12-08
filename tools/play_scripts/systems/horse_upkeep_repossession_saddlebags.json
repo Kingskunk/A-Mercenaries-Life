@@ -1,5 +1,5 @@
 {
-  "_why": "STABLE KEEPS THE HORSE AND ITS TACK: the third unpaid day repossesses Clover with a lantern and three torches in the saddlebags; the bags empty, their layout clears, and the toast names what went with the horse.",
+  "_why": "KEPT, BAGS HELD: the third unpaid day the stable holds the horse with its saddlebags for 10 days; nothing is lost yet.",
   "scene": "calendar",
   "label": "horse_upkeep",
   "gosub": true,
@@ -21,19 +21,22 @@
   "steps": [],
   "watch": [
     "has_horse",
+    "horse_state",
+    "horse_stable_why",
+    "horse_at",
     "horse_toast",
-    "stow_saddlebags_hooded_lantern",
-    "stow_saddlebags_pitch_torch",
-    "stow_layout_saddlebags"
+    "stow_saddlebags_pitch_torch"
   ],
   "refresh": true,
   "expect": {
     "vars": {
       "has_horse": false,
-      "stow_saddlebags_hooded_lantern": 0,
-      "stow_saddlebags_pitch_torch": 0,
-      "stow_layout_saddlebags": "",
-      "horse_toast": "The stable has kept Clover for its unpaid board, with everything in the saddlebags: Torch ×3, Hooded Lantern."
+      "horse_state": "stable",
+      "horse_stable_why": "kept",
+      "horse_at": "fv",
+      "stow_saddlebags_pitch_torch": 3,
+      "horse_owed": 3,
+      "horse_toast": "The stable has kept Clover for unpaid board. Settle up within 10 days, or the stable sells her, saddlebags and all."
     }
   }
 }

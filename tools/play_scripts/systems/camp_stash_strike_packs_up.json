@@ -1,0 +1,42 @@
+{
+  "scene": "overworld/camp",
+  "label": "camp_hub",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 40,
+    "camp_day": 39,
+    "clock_hour": 12,
+    "clock_minute": 0,
+    "ow_on": true,
+    "ow_pos": "bx",
+    "camp_tile": "bx",
+    "stow_camp_pitch_torch": 3
+  },
+  "_why": "CAMP STASH, STRUCK: three torches cached at the camp come back into the pack when the camp is struck.",
+  "steps": [
+    {
+      "pick": "Strike camp, pack up the stash"
+    }
+  ],
+  "watch": [
+    "camp_tile",
+    "stow_camp_pitch_torch",
+    "has_pitch_torch",
+    "spare_pitch_torch"
+  ],
+  "expect": {
+    "vars": {
+      "camp_tile": "",
+      "stow_camp_pitch_torch": 0,
+      "has_pitch_torch": true,
+      "spare_pitch_torch": 2
+    }
+  }
+}

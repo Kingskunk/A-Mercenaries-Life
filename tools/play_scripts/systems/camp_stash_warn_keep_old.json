@@ -1,0 +1,45 @@
+{
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 40,
+    "camp_day": 39,
+    "clock_hour": 12,
+    "clock_minute": 0,
+    "ow_on": true,
+    "ow_pos": "bx",
+    "camp_tile": "ab",
+    "stow_camp_pitch_torch": 3
+  },
+  "_why": "CAMP STASH WARNING: making camp elsewhere while the old camp holds a stash asks first; keeping the old camp changes nothing.",
+  "steps": [
+    {
+      "pick": "Make camp"
+    },
+    {
+      "pick": "Keep the old camp standing"
+    }
+  ],
+  "watch": [
+    "camp_tile",
+    "stow_camp_pitch_torch",
+    "camp_left_stash"
+  ],
+  "expect": {
+    "vars": {
+      "camp_tile": "ab",
+      "stow_camp_pitch_torch": 3
+    },
+    "text": [
+      "still holds what you cached there: Torch ×3"
+    ]
+  }
+}

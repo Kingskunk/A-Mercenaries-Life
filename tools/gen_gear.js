@@ -489,7 +489,7 @@ function genLoadConfig() {
   if (!cap || !coin || !sw) throw new Error("the catalog needs capacity, coin_weights and starting_weights");
   var clean = function (o) { var r = {}; Object.keys(o).forEach(function (k) { if (k.charAt(0) !== "_") r[k] = o[k]; }); return r; };
   var coins = clean(coin); delete coins.letter_of_credit;   // the letter is an item of its own in the pack (inventory-data.js letter_of_credit), so it is weighed there
-  return ["load: " + JSON.stringify({ capacityBase: cap.base, capacityPerStr: cap.per_str, capacityHorse: cap.horse, containers: (CATALOG.containers || []).map(function (ct) { return { id: ct.id, name: ct.name, capacity: ct.capacity, needs: ct.needs || "", page: ct.page || "", needsReason: ct.needs_reason || "", dungeon: ct.dungeon || "", rider: !!ct.rider, stationary: !!ct.stationary, note: ct.note || "" }; }), overPctPerPoint: cap.over_pct_per_point, overPctCap: cap.over_pct_cap, ceilingMult: cap.ceiling_mult || 2, coin: coins, body: clean(CATALOG.body_weights || {}), starting: clean(sw) }) + ","];
+  return ["load: " + JSON.stringify({ capacityBase: cap.base, capacityPerStr: cap.per_str, capacityHorse: cap.horse, containers: (CATALOG.containers || []).map(function (ct) { return { id: ct.id, name: ct.name, capacity: ct.capacity, needs: ct.needs || "", page: ct.page || "", needsReason: ct.needs_reason || "", at: ct.at || "", atReason: ct.at_reason || "", dungeon: ct.dungeon || "", rider: !!ct.rider, stationary: !!ct.stationary, note: ct.note || "" }; }), overPctPerPoint: cap.over_pct_per_point, overPctCap: cap.over_pct_cap, ceilingMult: cap.ceiling_mult || 2, coin: coins, body: clean(CATALOG.body_weights || {}), starting: clean(sw) }) + ","];
 }
 
 function genInventory() {

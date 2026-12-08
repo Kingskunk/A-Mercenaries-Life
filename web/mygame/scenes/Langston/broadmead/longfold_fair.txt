@@ -47,7 +47,7 @@
   # ⚖ Settle up with the dealers.
     *goto bm_fair_settle
   *if ((day_of_week = "Marketday") and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
-    *if (not(has_horse))
+    *if ((not(has_horse)) and (horse_at = ""))
       # Walk up to the horse line and ask about a horse. [~5 min]
         *set minutes_to_pass 5
         *set time_advance_call_id "bm_fair_horse_walk"
@@ -55,7 +55,7 @@
         *set horse_place "bf"
         *set shop_open ""
         *goto_scene horse_dealer hd_buy
-    *else
+    *elseif (has_horse)
       # Lead ${horse_name} up to the horse line to sell. [~5 min]
         *set minutes_to_pass 5
         *set time_advance_call_id "bm_fair_horse_walk"

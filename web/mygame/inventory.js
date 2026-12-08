@@ -92,6 +92,14 @@
     var id = WORN_ID[bucket] ? s[WORN_ID[bucket]] : "";
     if (!id) return "";
     if (id === "hearthstone_talisman") return "+1 CON, attuned";
+    if (bucket === "armor" && id === "starting") {
+      var sa = String(s.starting_armor || "");
+      if (sa === "simple clothes") return "Weather wear: cold -5%, heat -5%";
+      if (sa === "barbarian clothes") return "Weather wear: cold -10%";
+      if (sa === "leather armor") return "Weather wear: cold -10%, rain -10%, heat +5%";
+      if (sa === "scale mail") return "Weather wear: cold -15%, rain -15%, heat +20%";
+      return "";
+    }
     return (window.GARMENT_HINTS || {})[id] || "";
   }
 
@@ -140,8 +148,9 @@
     warming_liniment: "warming_liniment", clear_head_draught: "clear_head_draught", althea_phial: "althea_phial", grease_flask: "grease", alchemists_fire: "alch_fire", mortar_pestle: "mortar_pestle", empty_potion_vial: "empty_potion_vial", portable_burner: "portable_burner", linen_bandage: "linen_bandage", lye_soap: "soap", trail_rations: "rations", barley_loaf: "barley_loaf", grain: "grain", furs: "furs", leather: "leather", wool: "wool", wool_cloth: "wool_cloth", cheese: "cheese", orchard_apple: "orchard_apple", root_vegetable_bundle: "root_vegetable_bundle", farm_eggs: "farm_eggs", onions: "onions", potatoes: "potatoes", tomatoes: "tomatoes", dressed_chicken: "dressed_chicken", fish: "fish_whole", cabbage: "cabbage", pumpkin: "pumpkin",
     hemp_rope: "rope", pitch_torch: "torch", lamp_oil: "oil", oil: "olive_oil", olives: "olives", flax: "flax", linen: "linen", hooded_lantern: "lantern", tool_kit: "toolkit", shovel: "shovel", cooking_pot: "cooking_pot", fire_arrow: "arrow_fire", ice_arrow: "arrow_ice", lute: "lute", tinderbox: "tinder", water_jug: "water_jug", scroll_magic_missile: "scroll_magic_missile", scroll_healing_word: "scroll_healing_word", scroll_mage_armor: "scroll_mage_armor", scroll_bane: "scroll_bane", scroll_false_life: "scroll_false_life", scroll_detect_magic: "scroll_detect_magic", scroll_jump: "scroll_jump", scroll_charm_person: "scroll_charm_person", scroll_speak_with_animals: "scroll_speak_with_animals", scroll_remove_curse: "scroll_remove_curse", scroll_grease: "scroll_grease", scroll_thunderwave: "scroll_thunderwave", scroll_burning_hands: "scroll_burning_hands", chalk_sticks: "chalk",
     camp_kit: "blanket", waxed_oilcloth: "waxed_oilcloth", lockpick_set: "lockpicks", padlock: "padlock", door_bolt: "door_bolt", iron_manacles: "iron_manacles",
-    broadcloth_cloak: "cloak_traveler", storm_cape: "cloak_storm", winter_cloak: "cloak_winter", summer_duster: "cloak_duster", felt_hat: "h_hat", fur_cap: "fur_cap",
-    lined_gloves: "gloves_lined", scholar_gloves: "gloves_scholar", masters_gloves: "gloves_master", waxed_boots: "boots_rain", winter_boots: "boots_winter", dancing_slippers: "shoes_dancing",
+    broadcloth_cloak: "cloak_traveler", storm_cape: "cloak_storm", winter_cloak: "cloak_winter", summer_duster: "cloak_duster", wool_cloak: "wool_cloak", felt_hat: "h_hat", fur_cap: "fur_cap", straw_hat: "straw_hat", wool_cap: "wool_cap", rain_hood: "rain_hood",
+    lined_gloves: "gloves_lined", scholar_gloves: "gloves_scholar", masters_gloves: "gloves_master", leather_gloves: "leather_gloves", waxed_boots: "boots_rain", winter_boots: "boots_winter", hobnailed_boots: "hobnailed_boots", dancing_slippers: "shoes_dancing",
+    linen_tunic: "linen_tunic", wool_doublet: "wool_doublet", greatcoat: "greatcoat", raincoat: "raincoat", linen_scarf: "linen_scarf", wool_sash: "wool_sash",
     wool_muffler: "neck_muffler", silk_neckcloth: "neck_cravat", iron_bar: "iron_bar", iron_ore: "iron_ore", limestone: "limestone", grapes: "grapes", wine: "wine", hemp: "hemp", longshade_timber: "longshade_timber", charcoal: "charcoal", salt: "salt", beeswax: "beeswax", butter: "butter", animal_fat: "animal_fat", scrap_steel: "scrap", frog_slime: "frog_slime", honey: "honey", honeycomb: "honeycomb", heartwood_fruit: "heartwood_fruit", boar_meat: "boar_meat", raw_hide: "raw_hide", boar_tusk: "boar_tusk", elk_antler: "elk_antler", pickled_hen_tankard: "pickled_hen_tankard", scrapling_claw: "scrapling_claw", scrapling_claw_weapon: "scrapling_claw_weapon", potion_barkskin: "potion_barkskin", iron_gap_warrant: "iron_gap_warrant", iron_gap_poster: "iron_gap_poster", mayors_letter: "mayors_letter", solaines_unfinished_letter: "solaines_unfinished_letter", bloodstained_lavender_ribbon: "bloodstained_lavender_ribbon", burnt_holy_vestments: "burnt_holy_vestments", moonshard: "moonshard", lesser_amulet_of_the_beast: "lesser_amulet_of_the_beast", flimsy_jeweled_dagger: "flimsy_jeweled_dagger", silverstar: "silverstar", sage: "sage", hornwort: "hornwort", wolfsbane: "wolfsbane", philter_of_remembrance: "philter_remembrance", venison: "venison", beef: "beef", centipede_gland: "gland", viper_venom: "venom", grave_ichor: "ichor", giant_spider_venom: "spider_venom", bone_shard: "bone_shard", myrrhcap: "myrrhcap", morvath_signet: "morvath_signet", factors_amulet: "factors_amulet", sustaining_belt: "sustaining_belt",
     sluice_moss: "sluice_moss", brinecap: "brinecap", pale_crackroot: "pale_crackroot", cistern_spores: "cistern_spores", glowmold: "glowmold",
     silverleaf: "silverleaf", oakheart_balsam: "oakheart_balsam", shadefern: "shadefern", acorn_truffle: "acorn_truffle", brambleberry: "brambleberry", fire_resistance_potion: "fire_resistance_potion", cold_resistance_potion: "cold_resistance_potion", heroism_potion: "heroism_potion",
@@ -326,7 +335,12 @@
   function containerBlock(cid, s) {
     var c = containerCfg(cid);
     if (!c) return "That container does not exist.";
-    if (!containerReachable(c, s)) return c.needsReason || "It is not with you.";
+    if (!containerReachable(c, s)) {
+      // a container left somewhere (the saddlebags on a horse tethered at a tile, calendar.txt horse_leave) says where
+      var at = c.at ? String(s[c.at] || "") : "", O = (typeof window !== "undefined" ? window : globalThis).Overworld, node = at && O && O.nodes ? O.nodes[at] : null;
+      if (node && c.atReason) return c.atReason.replace("{place}", node.name);
+      return c.needsReason || "It is not with you.";
+    }
     if (truthyS(s.combat_engaged)) return "Not in the middle of a fight.";
     if (c.dungeon === "waits" && truthyS(s.dg_in_run)) return c.name + " waits outside: nothing can be moved in a dungeon.";
     return "";
@@ -340,6 +354,8 @@
       if (q > 0) { total += (Number(item.weight) || 0) * q + heldWeight(item, Math.min(q, stowedOf(cid, item.held ? item.held.var : "", s))); entries.push({ item: item, qty: q }); }
     });
     var cap = c.capacity || 0, note = c.note || "";
+    // the saddlebags hold what the ridden mount's kind carries (mount-data.js bags); the catalog's capacity is the fallback
+    if (cid === "saddlebags" && typeof window !== "undefined" && window.MountKinds) cap = Number(window.MountKinds.of(s).bags) || cap;
     if (c.rider) cap = Math.max(0, cap - bodyWeight(s));
     return { id: cid, name: c.name, note: note, capacity: cap, total: total, entries: entries, present: containerReachable(c, s), why: containerBlock(cid, s) };
   }
@@ -417,6 +433,17 @@
     if (st) st.entries.forEach(function (e) { takeUnits(cid, e.item.id, e.qty, s); });
   }
   INV.unloadContainer = unloadContainer;
+  // One unit of one thing in the container is gone for good (a thief at a horse left alone, an animal at the camp stash: Overworld.horseNight). pick chooses the entry.
+  // Returns the thing's name, or "" when the container is empty.
+  function loseUnit(cid, s, pick) {
+    var st = containerOf(cid, s);
+    if (!st || !st.entries.length) return "";
+    var e = st.entries[Math.abs(Math.floor(Number(pick) || 0)) % st.entries.length], k = "stow_" + cid + "_" + e.item.id;
+    s[k] = e.qty - 1;
+    if (e.item.held) { var hk = "stow_" + cid + "_" + e.item.held.var; s[hk] = Math.min(Number(s[hk]) || 0, e.qty - 1); }
+    return splitCount(evalField(e.item.name, s)).name;
+  }
+  INV.loseUnit = loseUnit;
   INV.containerSummary = containerSummary; INV.emptyContainer = emptyContainer;
   INV.containerOf = containerOf; INV.visibleContainers = visibleContainers; INV.stowRoom = stowRoom; INV.stowUnits = stowUnits; INV.takeUnits = takeUnits; INV.containerBlock = containerBlock;
 

@@ -164,6 +164,13 @@
     var wid = s[slot[0]], name = s[slot[1]];
     if (!name || /^(none|bare)/i.test(String(name)) || wid === id) return "";
     var hint = wid === "hearthstone_talisman" ? "+1 CON, attuned" : ((window.GARMENT_HINTS || {})[wid] || "");
+    if (it.kind === "armor" && wid === "starting") {
+      var sa = String(s.starting_armor || "");
+      if (sa === "simple clothes") hint = "Weather wear: cold -5%, heat -5%";
+      else if (sa === "barbarian clothes") hint = "Weather wear: cold -10%";
+      else if (sa === "leather armor") hint = "Weather wear: cold -10%, rain -10%, heat +5%";
+      else if (sa === "scale mail") hint = "Weather wear: cold -15%, rain -15%, heat +20%";
+    }
     if (it.kind === "armor") hint = "AC " + s.armor_class + (hint ? "; " + hint : "");
     if (it.kind === "head" && truthy(s.head_is_armor) && num(s.head_ac) > 0) hint = "+" + s.head_ac + " AC" + (hint ? "; " + hint : "");
     out = "Wearing: " + name + " — " + (hint ? hint.replace(/^Weather wear: /, "") : "no bonuses");

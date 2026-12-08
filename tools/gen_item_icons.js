@@ -90,6 +90,10 @@ const MAP = {
   a_scalecoat: "../Generic/Scout Scale Coat.png",                  // Scaled Coat (kit, buff_coat)
   a_plate: "Half_Plate_Unfaded_Icon.png",
   a_ringmail: "Ring_Mail_Unfaded_Icon.png",
+  linen_tunic: "Homely_Clothes_Unfaded_Icon.png",
+  wool_doublet: "Swarthy_Wayfarer_in_Green_Unfaded_Icon.png",
+  greatcoat: "../Generic/Greatcoat_Generated_Source.png",
+  raincoat: "../Generic/Raincoat_Generated_Source.png",
   a_generic: "../RPGIcons/armor_icon.png",                      // STAND-IN
 
   // ---- the rest of the paper doll
@@ -97,6 +101,9 @@ const MAP = {
   h_cap: "Frumpy_Hat_Unfaded_Icon.png",
   torvald_hide_cap: "../Generic/Torvalds_Hide_Cap_Generated_Source.png",
   fur_cap: "../Generic/Fur_Cap_Generated_Source.png",
+  straw_hat: "../Generic/Straw_Hat_Generated_Source.png",
+  wool_cap: "../Generic/Wool_Cap_Generated_Source.png",
+  rain_hood: "../Generic/Rain_Hood_Generated_Source.png",
   h_hat: "Brimmed_Hat_Unfaded_Icon.png",
   h_helm: "Blackplume_Helm_Unfaded_Icon.png",                   // STAND-IN: a plain iron helm
   cloak: "Cloak_B_Unfaded_Icon.png",
@@ -105,21 +112,26 @@ const MAP = {
   cloak_storm: "Storm_Cloak.png",                            // Storm Cape
   cloak_winter: "Winter_Cloak.png",
   cloak_duster: "Summer_Duster.png",
+  wool_cloak: "Cloak_Long_C_1_Unfaded_Icon.png",
   neck_muffler: "Wool_Muffler.png",
   neck_cravat: "Silvertongue_Cravat.png",                    // Silvertongue Cravat (id silk_neckcloth)
+  linen_scarf: "../Generic/Linen_Scarf_Generated_Source.png",
   hearthstone_talisman: "../Generic/Torvalds_Hearthstone_Talisman_Generated_Source.png",
   gloves: "Gloves_Hide_Unfaded_Icon.png",
   gloves_scholar: "Gloves_Leather_3_Unfaded_Icon.png",       // Lamplight Gloves
   gloves_lined: "Bracers_Barbarian_Unfaded_Icon.png",         // Lined Gloves
   gloves_master: "Spellseeking_Gloves_Unfaded_Icon.png",      // Spellseeker Gloves
+  leather_gloves: "Leather_Gloves_Unfaded_Icon.png",
   boots: "Boots_Leather_Unfaded_Icon.png",
   boots_talia: "../Generic/Talias_Deck_Boots_Generated_Source.png",
   boots_iron_heel: "../Generic/Brants_Iron_Heel_Boots_Generated_Source.png", // Brant's shipyard reward
   wooden_clogs: "../Generic/Wooden_Clogs_Generated_Source.png",
   boots_rain: "Boots_Leather_A_Unfaded_Icon.png",             // Rain Boots
   boots_winter: "Shoes_Barbarian_Unfaded_Icon.png",          // Winter Boots
+  hobnailed_boots: "Heavy_Boots_Unfaded_Icon.png",
   shoes_dancing: "Camp_Shoes_C_Unfaded_Icon.webp",            // Swallowstep Shoes
   belt: "Leather_Belt.png",
+  wool_sash: "../Generic/Wool_Sash_Generated_Source.png",
   neck: "Amulet_Necklace_A_Bronze_A_Unfaded_Icon.png",          // STAND-IN for scarves and mufflers too
   ring: "Ring_A_Simple_Gold_Unfaded_Icon.png",
   signet: "Equipment/Ring/Guild_Ring_Unfaded_Icon.png",

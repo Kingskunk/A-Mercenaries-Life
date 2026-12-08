@@ -87,6 +87,20 @@
   }
   // Counts active/ready radiant contracts pointing to tile `id`, for the map-node pin and remote-tile card line.
   // The pitched camp stands on this tile: the same test as overworld.txt ow_here (more than 10 days with nobody there and it has fallen apart).
+  // The camp stash (camp.txt): what is in it, and how many more days the camp stands untended (it falls apart once campaign_day passes camp_day + 10, overworld.txt ow_here).
+  function campStash(s) {
+    var P = window.InventoryPanel, r = (s.camp_tile && P && P.containerSummary) ? P.containerSummary("camp", s, 5) : { n: 0, list: "" };
+    return { n: r.n, list: r.list, left: num(s.camp_day) + 10 - num(s.campaign_day) };
+  }
+  function campLeftText(d) { return d <= 0 ? "until the end of today" : d === 1 ? "one more day" : d + " more days"; }
+  function horseHere(s, id) { return !!s.horse_where && String(s.horse_where) === id; }
+  // The card line for the tile the player believes the horse is on (horse_where): tethered, on the camp's picket line, loose nearby, or in the stable.
+  function horseLine(s, id) {
+    var nm = esc(String(s.horse_name || "Your horse")), known = s.horse_known === true || s.horse_known === "true";
+    if (known && s.horse_state === "bolted") return nm + " is loose somewhere near here.";
+    if (known && s.horse_state === "stable") { var hl = OW.horseHoldLeft(s); return nm + " is in the stable here. Unclaimed, the stable sells " + esc(String(s.horse_obj || "it")) + (hl <= 0 ? " after today." : hl === 1 ? " after tomorrow." : " in " + hl + " days."); }
+    return nm + (campHere(s, id) ? " is on your camp's picket line." : " is tethered here.");
+  }
   function campHere(s, id) { return !!s.camp_tile && String(s.camp_tile) === id && num(s.campaign_day) <= num(s.camp_day) + 10; }
   function tileContractCount(s, id) {
     if (!id) return 0;
@@ -420,6 +434,8 @@
       }
       // The player's pitched camp (PRISONER_CAMP_PLAN.md, Phase A): a tent at the token's lower left, until it is struck or falls apart.
       if (campHere(statsNow(), id)) out += "<text class=\"ow-camp-pin\" x=\"" + (x - big * 0.85) + "\" y=\"" + (y + big * 0.95) + "\" text-anchor=\"middle\" aria-label=\"Your camp\">⛺</text>";
+      // The horse left on this tile (calendar.txt horse_leave): a horse at the token's lower right, until the player comes back for it.
+      if (horseHere(statsNow(), id)) out += "<text class=\"ow-camp-pin\" x=\"" + (x + big * 0.85) + "\" y=\"" + (y + big * 0.95) + "\" text-anchor=\"middle\" aria-label=\"Your horse\">\uD83D\uDC0E</text>";
       out += "<text class=\"ow-name\" x=\"" + x + "\" y=\"" + (y + big + 20) + "\" text-anchor=\"middle\">" + esc(n.name) + "</text></g>";
     });
     return "<svg class=\"ow-svg\" role=\"img\" aria-label=\"Map of the road\"><defs>" + defs + "</defs>" + out + "</svg>";
@@ -460,7 +476,12 @@
       return html + "</div>";
     }
     html += "<p>" + esc((!OW.isOpen(show) && n.lockedInfo) ? n.lockedInfo : n.info) + "</p>";
-    if (campHere(statsNow(), show)) html += "<div class=\"ow-card-line\">Your camp is pitched here.</div>";
+    var cs = campStash(statsNow());
+    if (campHere(statsNow(), show)) html += "<div class=\"ow-card-line\">Your camp is pitched here." + (cs.n > 0 ? " Its stash holds " + esc(cs.list) + "." : "") + "</div>" + (cs.n > 0 ? "<div class=\"" + (cs.left <= 2 ? "ow-card-warn" : "ow-card-line") + "\">Left alone, it stands " + campLeftText(cs.left) + ".</div>" : "");
+    else if (show === here && cs.n > 0 && cs.left <= 2) html += "<div class=\"ow-card-warn\">Your camp at " + esc((OW.nodes[statsNow().camp_tile] || {}).name || "") + " stands " + campLeftText(cs.left) + ", with its stash.</div>";
+    var hs = statsNow(), holdWarn = hs.horse_state === "stable" && (hs.horse_known === true || hs.horse_known === "true") && OW.horseHoldLeft(hs) <= 2;
+    if (horseHere(hs, show)) html += "<div class=\"" + (holdWarn ? "ow-card-warn" : "ow-card-line") + "\">" + horseLine(hs, show) + "</div>";
+    else if (show === here && holdWarn) html += "<div class=\"ow-card-warn\">The stable at " + esc((OW.nodes[hs.horse_at] || {}).name || "") + " sells " + esc(String(hs.horse_name || "your horse")) + (OW.horseHoldLeft(hs) <= 0 ? " after today." : " after tomorrow.") + "</div>";
     if (n.water) html += "<div class=\"ow-card-line\">Fresh water here: " + esc(n.water) + ".</div>";
     if (show === here) {
       html += "<div class=\"ow-card-line\">You are here.</div>";
@@ -605,7 +626,7 @@
       }
     }
     if (!(opts.deliver && opts.deliver.length)) cardTab = "place";
-    var sig = [s.ow_pos, String(s.camp_tile) + ":" + num(s.camp_day), selected, selectedFeature, cardTab, expanded, opts.enter ? opts.enter.text : "", (opts.direct || []).map(function (d) { return d.text; }).join("|"), (opts.deliver || []).map(function (d) { return d.text; }).join("|"), num(s.minutes_since_meal), num(s.minutes_since_rest), rot, terrainOn, milesOn, num(s.ow_exposure_pct), truthy(s.has_trail_rations) ? 1 + num(s.spare_trail_rations) : 0, opts.camp ? "camp" : "", opts.dawn ? opts.dawn.text : "", Object.keys(OW.nodes).length, s.rds_stage, s.rds_to, s.sus_stage, s.wrs_stage, s.wrs_to, s.sts_stage, s.sts_to, s.rj_pest_stage, s.rj_pest_origin, s.rj_perf_stage, s.rj_perf_origin, s.crs1_on, s.crs2_on, s.crs3_on].join("|");
+    var sig = [s.ow_pos, String(s.camp_tile) + ":" + num(s.camp_day), String(s.horse_where) + ":" + String(s.horse_state) + ":" + String(s.horse_known), selected, selectedFeature, cardTab, expanded, opts.enter ? opts.enter.text : "", (opts.direct || []).map(function (d) { return d.text; }).join("|"), (opts.deliver || []).map(function (d) { return d.text; }).join("|"), num(s.minutes_since_meal), num(s.minutes_since_rest), rot, terrainOn, milesOn, num(s.ow_exposure_pct), truthy(s.has_trail_rations) ? 1 + num(s.spare_trail_rations) : 0, opts.camp ? "camp" : "", opts.dawn ? opts.dawn.text : "", Object.keys(OW.nodes).length, s.rds_stage, s.rds_to, s.sus_stage, s.wrs_stage, s.wrs_to, s.sts_stage, s.sts_to, s.rj_pest_stage, s.rj_pest_origin, s.rj_perf_stage, s.rj_perf_origin, s.crs1_on, s.crs2_on, s.crs3_on].join("|");
     var el = document.getElementById(PANEL_ID);
     if (el && sig === lastSig) return;
     if (sig !== lastSig) pressed = false; // a new page of options: the old press is over

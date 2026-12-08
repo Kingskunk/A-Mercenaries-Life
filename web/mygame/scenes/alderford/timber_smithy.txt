@@ -117,15 +117,11 @@
 
 *comment Menu label (2026-11-29): answers, look-arounds and finished talks come back here, under the description, so the menu follows them on the same page.
 *label af_smith_floor_menu
-*temp smith_has_sale ((((((has_timber_axe) or (has_stiletto)) or (has_iron_crowbar)) or (has_torvald_iron_sallet)) or (has_torvald_hide_cap)) or (has_shield)) or (((((has_longsword) or (has_shortsword)) or ((has_rapier) or (has_scimitar))) or (((has_warhammer) or (has_greataxe)) or ((has_mace) or (has_handaxe)))) or ((has_greatsword) or (has_maul)))
 *comment Open-world free time: the sidebar's Wait and Rest work on this page (web/mygame/pagegate.js).
 *set wait_ok_page page_id
 *choice
   # Look over the finished racks.
     *goto af_smith_stock
-  *if (smith_has_sale)
-    # Put an iron item on the bench to sell.
-      *goto af_smith_sell
   *if (not(af_smith_talk_torvald))
     # Ask Torvald how the headrace is holding.
       *set af_smith_talk_torvald true
@@ -306,18 +302,6 @@ The racks hold plain working pieces rather than display work: a broad battleaxe,
 
 *choice
   # Step back to the forge floor.
-    *goto af_smith_floor
-  # ⚖ Settle up the trade panel.
-    *goto af_smith_settle
-
-*comment ── Buyback: the smith pays the shared smith rate for the same pieces it understands. ──
-*label af_smith_sell
-[b]◈ THE SMITH'S BENCH[/b]
-*line_break
-Janna clears a square of bench. "Set it down," she says. "If the metal's sound, I'll name a fair price. If it isn't, I'll tell you that too."
-*gosub af_smith_open_panel
-*choice
-  # Take it back from the bench.
     *goto af_smith_floor
   # ⚖ Settle up the trade panel.
     *goto af_smith_settle
@@ -505,4 +489,4 @@ Janna clears a square of bench. "Set it down," she says. "If the metal's sound, 
   *goto_scene death death_screen
 
 *goto af_smith_floor_menu
-
+

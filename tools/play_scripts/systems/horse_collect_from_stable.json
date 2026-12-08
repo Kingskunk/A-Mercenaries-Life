@@ -1,0 +1,65 @@
+{
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 6,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "ow_on": true,
+    "ow_pos": "tm",
+    "ab_seen": true,
+    "ab_x2_found": true,
+    "ab_brigands": "dead",
+    "hp_max": 200,
+    "hp_current": 200,
+    "horse_name": "Moss",
+    "horse_obj": "him",
+    "horse_sub": "he",
+    "horse_pos": "his",
+    "has_horse": false,
+    "horse_at": "tm",
+    "horse_lost_at": "bx",
+    "horse_where": "tm",
+    "horse_bond": 4,
+    "horse_state": "stable",
+    "horse_known": true,
+    "horse_stable_day": 2,
+    "gold": 1,
+    "silver": 0,
+    "copper": 0
+  },
+  "steps": [
+    {
+      "pick": "Collect Moss from the stable"
+    }
+  ],
+  "watch": [
+    "has_horse",
+    "horse_state",
+    "gold",
+    "silver",
+    "copper"
+  ],
+  "expect": {
+    "vars": {
+      "has_horse": true,
+      "horse_state": "",
+      "horse_at": "",
+      "silver": 4,
+      "copper": 2
+    },
+    "text": [
+      "is in the stable here",
+      "Paid 5 Silver Marks, 8 Copper Bits for Moss"
+    ]
+  },
+  "_why": "COLLECTED: the horse waits at the Timbermouth stable 4 days; 5 silver to the finder plus 4 days of board (2 copper) = 58 copper."
+}

@@ -33,9 +33,12 @@
 *set exposure_gear_cached false
 *set ow_camp_fire_shared false
 *set current_district "overworld"
-*comment A pitched camp nobody has come back to for more than 10 days has fallen apart (PRISONER_CAMP_PLAN.md, Phase A). A plain set, so a replay is harmless.
+*gosub_scene calendar horse_rejoin
+*comment The stable's price for a horse brought in here, and whether a bond-10 horse is in whistling range (overworld-data.js horseFee, inWhistleRange). Plain sets.
+*script var O = window.Overworld, away = !(stats.has_horse === true || stats.has_horse === "true"); stats.horse_fee = (stats.horse_state === "stable" && stats.horse_at === stats.ow_pos) ? O.horseFee(stats) : 0; stats.horse_fee_text = O.coinText(stats.horse_fee); stats.horse_whistle_ok = away && Number(stats.horse_bond) >= 10 && stats.horse_state === "" && !!stats.horse_at && stats.horse_at !== stats.ow_pos && O.inWhistleRange(stats.ow_pos, stats.horse_at);
+*comment A pitched camp nobody has come back to for more than 10 days has fallen apart (PRISONER_CAMP_PLAN.md, Phase A), and its stash with it. Plain sets, so a replay is harmless.
 *comment Not while a prisoner is tied there (PRISONER_CAMP_PLAN.md, Phase B): the camp stands until they are collected or get loose.
-*script if (stats.camp_tile && Number(stats.campaign_day) > Number(stats.camp_day) + 10 && !window.Overworld.bountyHeld(stats, "camp").length) stats.camp_tile = "";
+*script if (stats.camp_tile && Number(stats.campaign_day) > Number(stats.camp_day) + 10 && !window.Overworld.bountyHeld(stats, "camp").length) { stats.camp_tile = ""; var P = window.InventoryPanel; if (P && P.emptyContainer) P.emptyContainer("camp", stats); }
 *comment The tile's climate shifts the temperature (calendar.txt reads climate_shift), and its water is what the lye soap needs. Set before update_hub_condition so the weather flags use them.
 *script var n = window.Overworld.nodes[stats.ow_pos]; stats.climate_shift = n.climate || 0; stats.ow_water = !!n.water; stats.ow_water_name = n.water || "";
 *gosub_scene calendar update_hub_condition
@@ -56,8 +59,26 @@
 *line_break
 ${ow_here_text}
 *gosub ow_sky
+*if ((horse_back_page = page_id) and (camp_tile = ow_pos))
+  ${horse_name} is on the picket line at your camp where you left ${horse_obj}, and lifts ${horse_pos} head as you come near.
+*elseif (horse_back_page = page_id)
+  ${horse_name} is where you left ${horse_obj}, tethered and cropping the grass, and lifts ${horse_pos} head as you come near.
+*if ((horse_back_page = page_id) and (horse_bond_lost > 0))
+  Days alone have left ${horse_obj} wary, and ${horse_sub} is slow to settle under your hand.
+*if (horse_news_page = page_id)
+  A saddlebag buckle hangs open, and some things are gone from the bags: ${horse_news}.
+*if (horse_gone_page = page_id)
+  *if (horse_state = "bolted")
+    The tether hangs snapped where you left ${horse_name}, and the ground round it is churned. There is no sign of ${horse_obj} nearby.
+  *else
+    The tether hangs snapped where you left ${horse_name}, and hoofprints lead off toward ${horse_stable_name}.
+*if ((horse_state = "stable") and (horse_at = ow_pos))
+  *if (horse_stable_why = "kept")
+    ${horse_name} is in the stable here, held against the board you owe.
+  *else
+    ${horse_name} is in the stable here. Someone found ${horse_obj} wandering loose and brought ${horse_obj} in.
 *if (ow_can_camp)
-  *if (has_horse)
+  *if ((has_horse) and (horse_back_page != page_id))
     *if (horse_loose_shoe)
       ${horse_name} stands beside you on the verge, shifting weight off a clicking fore-shoe.
     *elseif (weather_wet)
@@ -73,6 +94,16 @@ ${ow_here_text}
 *choice
   # Travel to the tile you picked on the map.
     *goto ow_travel
+  *comment Getting a horse back (step 4): search for one that bolted here, pay the stable that took one in, or whistle one in from nearby at bond 10.
+  *if ((horse_state = "bolted") and ((horse_lost_at = ow_pos) and (horse_known)))
+    # Search for ${horse_name}. [~1 hour]
+      *goto ow_horse_search
+  *if ((horse_state = "stable") and (horse_at = ow_pos))
+    *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= horse_fee) # Collect ${horse_name} from the stable. [${horse_fee_text}]
+      *goto ow_horse_collect
+  *if (horse_whistle_ok)
+    # Whistle for ${horse_name}. [~2 hours]
+      *goto ow_horse_whistle
   *comment One option: the camp page (overworld/camp.txt) offers the sleeps, a short rest, a meal and a drill. Its sleeps come back to ow_camp_pre below. Making camp pitches it here and the game
   *comment remembers the tile (camp_tile, PRISONER_CAMP_PLAN.md Phase A): on that tile the option comes back as a return. A camp elsewhere is left behind, since there is only ever one.
   *if ((ow_can_camp) and (camp_tile = ow_pos))
@@ -84,21 +115,21 @@ ${ow_here_text}
       *set camp_belt_back false
       *set camp_return_banner ""
       *script stats.camp_return_text = window.Overworld.bountyCampReturn(stats);
+      *comment What the nights took from the stash (overworld-data.js horseNight) is told once, on this return.
+      *set camp_stash_news_shown camp_stash_news
+      *set camp_stash_news ""
       *goto_scene overworld/camp camp_hub
   *if ((ow_can_camp) and ((camp_tile != ow_pos) and (bty_camp_tied)))
     *selectable_if (false) # Make camp: ${bty_camp_tied_names} is still tied at your camp.
       *goto ow_here
   *if ((ow_can_camp) and ((camp_tile != ow_pos) and (not(bty_camp_tied))))
     # Make camp.
-      *set camp_left ""
-      *if (camp_tile != "")
-        *script stats.camp_left = (window.Overworld.nodes[stats.camp_tile] || {}).name || "";
-      *set camp_arrive "new"
-      *set camp_arrive_page page_id
-      *set camp_return_text ""
-      *set camp_tile ow_pos
-      *set camp_day campaign_day
-      *goto_scene overworld/camp camp_hub
+      *comment A stash still at the old camp is lost with it, so the player is asked first (ow_camp_warn) and shown what is in it.
+      *script var P = typeof window !== "undefined" ? window.InventoryPanel : null, r = (stats.camp_tile && P && P.containerSummary) ? P.containerSummary("camp", stats, 5) : { n: 0, list: "" }; stats.camp_stash_n = r.n; stats.camp_stash_list = r.list;
+      *if (camp_stash_n > 0)
+        *goto ow_camp_warn
+      *goto ow_make_camp
+
   *comment Courier parcels (radiant/hall_courier.txt): a parcel for this tile is delivered HERE, from the map card, without leaving the map. A new tile needs nothing: this checks the tile id the parcel was made for.
   *if ((crs1_on) and ((crs1_to = ow_pos) and (campaign_day <= crs1_until)))
     # Deliver ${crs1_item} to ${crs1_who}.
@@ -222,6 +253,7 @@ ${ow_here_text}
     # Go into the Longshade forest.
       *set ow_on false
       *set climate_shift 0
+      *gosub_scene calendar horse_leave
       *if (ow_entry_pos = "lf")
         *goto_scene longshade/longshade_forest lsf_enter_south
       *goto_scene longshade/longshade_forest lsf_enter_east
@@ -230,18 +262,21 @@ ${ow_here_text}
     # Go into the Deep Longshade.
       *set ow_on false
       *set climate_shift 0
+      *gosub_scene calendar horse_leave
       *goto_scene longshade/longshade_forest lsf_enter_deep
   *comment The Ashstone Barrow (ab): an old tomb on a hill between Longshade Edge and the marsh, with three brigands camped at the top of its stair (ruins/ashstone_barrow.txt).
   *if (ow_entry_pos = "ab")
     # Climb the stair to the barrow.
       *set ow_on false
       *set climate_shift 0
+      *gosub_scene calendar horse_leave
       *goto_scene ruins/ashstone_barrow ab_arrive
   *comment The Brackwater Marshes (bx): once the barrow's hidden cave mouth has been found from inside (ab_x2_found), the climb up to it starts a barrow run there (ruins/ashstone_barrow.txt ab_x2_enter).
   *if ((ow_entry_pos = "bx") and (ab_x2_found))
     # Go into the hidden cave above the marsh.
       *set ow_on false
       *set climate_shift 0
+      *gosub_scene calendar horse_leave
       *goto_scene ruins/ashstone_barrow ab_x2_enter
   *comment Fellgate (fg): the Scales' border fort at the western end of the Longshade, the first fort with a yard scene (forts/fellgate.txt; the bounty board, Resources & Quest/BOUNTY_PLAN.md).
   *if (ow_entry_pos = "fg")
@@ -1006,6 +1041,88 @@ ${ow_here_text}
 *set sleep_tier_bonus2 0
 *gosub_scene calendar resolve_sleep
 *return
+
+*comment ── a horse that bolted: an hour casting about, the better of Survival (tracking) and Animal Handling (calling it in), DC 12. A pass finds it with its bags; a failure costs the hour. ──
+*label ow_horse_search
+*gosub_scene dice_engine roll_skill_check 12 "survival" "" "animal_handling" "" "" ""
+*set minutes_to_pass 60
+*set time_advance_call_id "ow_horse_search_1"
+*gosub_scene calendar advance_time
+*if (check_success)
+  You cast about in widening rings from the snapped tether, reading the trampled ground and calling ${horse_name}'s name, and find ${horse_obj} at last in a hollow out of the wind, cropping as if nothing had happened. The saddlebags are still buckled.
+  *set has_horse true
+  *set horse_state ""
+  *set horse_at ""
+  *set horse_where ""
+  *set horse_lost_at ""
+  *page_break Lead ${horse_name} back…
+*else
+  You cast about in widening rings from the snapped tether for an hour, calling ${horse_name}'s name, and the trail runs out in hard ground each time you pick it up.
+  *page_break Give it up for now…
+*goto ow_here
+
+*comment ── a horse at the stable here: the finder's fee and the days of board (overworld-data.js horseFee, worked out on the map page), paid once per page. ──
+*label ow_horse_collect
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount (0 - horse_fee)
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+  *comment A horse kept for unpaid board comes back at half its bond (rounded down), and the debt is cleared.
+  *if (horse_stable_why = "kept")
+    *set horse_bond round((horse_bond - 0.5) / 2)
+    *set horse_owed 0
+  *set has_horse true
+  *set horse_state ""
+  *set horse_at ""
+  *set horse_where ""
+  *set horse_lost_at ""
+*if (horse_stable_why = "kept")
+  You settle what you owe, and the stable hand leads ${horse_name} out by the halter, the saddlebags still on. ${horse_sub_cap} is slow to come to your hand.
+*else
+  The stable hand leads ${horse_name} out by the halter, the saddlebags still on, and takes your coin for the finder and the board.
+
+[b][🐎 Paid ${horse_fee_text} for ${horse_name}.][/b]
+*page_break Walk on…
+*goto ow_here
+
+*comment ── a bond-10 horse in range comes to a whistle: two hours on the clock, and it arrives with its bags. ──
+*label ow_horse_whistle
+*set minutes_to_pass 120
+*set time_advance_call_id "ow_horse_whistle_1"
+*gosub_scene calendar advance_time
+*set has_horse true
+*set horse_state ""
+*set horse_at ""
+*set horse_where ""
+*set horse_lost_at ""
+You put two fingers to your lips and whistle, long and high, then again, and settle down to wait. Two hours go by before ${horse_name} comes picking ${horse_pos} way toward you, the end of a snapped tether swinging from the halter and the saddlebags still buckled.
+*page_break Take up the reins…
+*goto ow_here
+
+*comment ── the old camp still holds a stash: a new camp here leaves it behind for good, so this page says what is in it and lets the player change their mind. Sets nothing. ──
+*label ow_camp_warn
+*script stats.camp_left = (window.Overworld.nodes[stats.camp_tile] || {}).name || "";
+Your old camp at ${camp_left} still holds what you cached there: ${camp_stash_list}. Make camp here and the old one is left to the weather, with all of it.
+*choice
+  # Make camp here anyway.
+    *goto ow_make_camp
+  # Keep the old camp standing.
+    *goto ow_here
+
+*comment ── pitch a camp on this tile; the camp on another tile, if any, is left behind (its stash with it). ──
+*label ow_make_camp
+*set camp_left ""
+*set camp_left_stash false
+*if (camp_tile != "")
+  *script stats.camp_left = (window.Overworld.nodes[stats.camp_tile] || {}).name || "";
+  *script var P = typeof window !== "undefined" ? window.InventoryPanel : null; if (P && P.containerSummary && P.containerSummary("camp", stats).n > 0) { stats.camp_left_stash = true; P.emptyContainer("camp", stats); }
+*set camp_arrive "new"
+*set camp_arrive_page page_id
+*set camp_return_text ""
+*set camp_tile ow_pos
+*set camp_day campaign_day
+*goto_scene overworld/camp camp_hub
 
 *comment ── a night's sleep on the road: 8 hours (or, when dawn is 6 to 12 hours off, the option to sleep until dawn at 06:00), fatigue cleared. Only on a tile that is not a town (ow_can_camp, set by ow_here). Same order as every sleeping place: the clock first (with the
 *comment    exposure of lying out), the death check, then resolve_sleep. The camp is a SHARED bunk for resolve_sleep (no sleep-quality buff, 1 HP a night, and the camp kit's bedroll gives its +1 HP); the

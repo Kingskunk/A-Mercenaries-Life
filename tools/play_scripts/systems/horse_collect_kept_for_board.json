@@ -1,0 +1,70 @@
+{
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 6,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "ow_on": true,
+    "ow_pos": "tm",
+    "ab_seen": true,
+    "ab_x2_found": true,
+    "ab_brigands": "dead",
+    "hp_max": 200,
+    "hp_current": 200,
+    "horse_name": "Moss",
+    "horse_obj": "him",
+    "horse_sub": "he",
+    "horse_pos": "his",
+    "has_horse": false,
+    "horse_at": "tm",
+    "horse_lost_at": "bx",
+    "horse_where": "tm",
+    "horse_bond": 7,
+    "horse_state": "stable",
+    "horse_known": true,
+    "horse_stable_day": 2,
+    "gold": 1,
+    "silver": 0,
+    "copper": 0,
+    "horse_stable_why": "kept",
+    "horse_owed": 6,
+    "horse_sub_cap": "He"
+  },
+  "steps": [
+    {
+      "pick": "Collect Moss from the stable"
+    }
+  ],
+  "watch": [
+    "has_horse",
+    "horse_bond",
+    "horse_owed",
+    "gold",
+    "silver",
+    "copper"
+  ],
+  "expect": {
+    "vars": {
+      "has_horse": true,
+      "horse_bond": 3,
+      "horse_owed": 0,
+      "silver": 8,
+      "copper": 6
+    },
+    "text": [
+      "held against the board you owe",
+      "is slow to come to your hand",
+      "Paid 1 Silver Mark, 4 Copper Bits for Moss"
+    ]
+  },
+  "_why": "BOUGHT BACK AFTER UNPAID BOARD: the debt (6 copper) plus 4 days of board (8 copper) = 14 copper, no finder; the bond halves from 7 to 3."
+}

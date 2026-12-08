@@ -68,7 +68,7 @@
               "<div class=\"rlabel\" data-for=\"" + it[0] + "\">" + esc(it[2]) + "</div>";
     });
     // Holdings (holdingspanel.js): the farm and later businesses. Hidden until the player owns one.
-    html += "<button type=\"button\" class=\"rbtn\" data-open=\"holdings\" data-i=\"holdings\" title=\"Holdings\" hidden><i></i></button>" +
+    html += "<button type=\"button\" class=\"rbtn\" data-open=\"holdings\" data-i=\"holdings\" title=\"Holdings\" hidden><i></i><span class=\"rbadge\" hidden></span></button>" +
             "<div class=\"rlabel\" data-for=\"holdings\" hidden>Holdings</div>";
     // The dungeon map: not a mirror of a page button, it opens dungeonmap.js. Hidden unless a dungeon run is on and something has been mapped (see sync).
     html += "<button type=\"button\" class=\"rbtn\" data-open=\"dungeonmap\" data-i=\"map\" title=\"Map (M)\" hidden><i></i></button>" +
@@ -275,6 +275,9 @@
     var haveHold = !!(window.HoldingsPanel && window.HoldingsPanel.available());
     if (hoBtn && hoBtn.hidden === haveHold) hoBtn.hidden = !haveHold;
     if (hoLab && hoLab.hidden === haveHold) hoLab.hidden = !haveHold;
+    // its badge: the mounts a stable will soon keep or sell (holdingspanel.js alerts)
+    var hoBadge = hoBtn && hoBtn.querySelector(".rbadge"), hoN = haveHold && window.HoldingsPanel.alerts ? window.HoldingsPanel.alerts() : 0;
+    if (hoBadge) { var hoTxt = hoN ? String(hoN) : ""; if (hoBadge.textContent !== hoTxt) hoBadge.textContent = hoTxt; if (hoBadge.hidden === !!hoN) hoBadge.hidden = !hoN; }
     // room is reserved for the sidebar only while it is showing (it hides itself until the character exists)
     var sb = document.getElementById("statSidebar");
     var side = !!(sb && sb.style.display !== "none");

@@ -818,7 +818,6 @@ A bell over the door gives one dry note as you enter. The shop is narrow and dee
 *elseif ((ground_state = "sodden") and (not(weather_wet)))
   Damp has crept under the door and darkened the mat inside the threshold.
 
-*temp ink_has_sale ((((has_scroll_magic_missile) or (has_scroll_healing_word)) or ((has_scroll_mage_armor) or (has_scroll_bane))) or (has_scroll_false_life))
 *gosub pq_ink_lamp_open_panel
 *if (pq_ink_lamp_first)
   A lean, scholarly human man in his early forties sits at the worktable in a charcoal-and-plum robe with neat silver-buckled cuffs. He has close-cropped jet-black hair silvering at the temples, a high forehead, and round brass spectacles resting on the bridge of his nose before watchful dark eyes. A narrow pale scar marks one thumb, and dark ink stains the sides of his fingers as he holds a brass stylus over a sheet of scraped parchment; a line of faded ink lifts from the page, sharpens, and settles again under the lens. He notices you watching and lays the stylus down.
@@ -830,9 +829,6 @@ A bell over the door gives one dry note as you enter. The shop is narrow and dee
 *choice
   # Ask Aldren to open the scroll cabinet.
     *goto pq_ink_lamp_stock
-  *if (ink_has_sale)
-    # Put a scroll on the counter to sell.
-      *goto pq_ink_lamp_sell
   # Browse the shelves.
     The front shelves hold road guides, tide tables, house histories, law books, and slim primers with their titles written by hand. The higher shelves are set aside for copied records and older works with cracked leather covers. Price slips wait beneath the books, but the stock is too varied to buy by a glance and Aldren stands at the counter between you and the rarer shelves.
     *choice
@@ -872,15 +868,6 @@ Aldren turns three keys in three locks, one after another, and swings the cabine
 
 *choice
   # Step back from the cabinet.
-    *goto pq_ink_lamp
-  # ⚖ Settle up the trade panel.
-    *goto pq_ink_lamp_settle
-
-*label pq_ink_lamp_sell
-Aldren draws the brass lens across the table and clears a space on the counter. "Put it down. I pay half of what I sell it for, and only for what is still tight and whole."
-*gosub pq_ink_lamp_open_panel
-*choice
-  # Take it all back off the counter.
     *goto pq_ink_lamp
   # ⚖ Settle up the trade panel.
     *goto pq_ink_lamp_settle
@@ -1062,47 +1049,6 @@ Aldren draws the brass lens across the table and clears a space on the counter. 
   *set pq_bright_setting_first true
 *set pq_bright_setting_seen true
 *gosub pq_bright_open_panel
-*temp pq_bright_has_gem false
-*if (has_gem_agate)
-  *set pq_bright_has_gem true
-*if (has_gem_citrine)
-  *set pq_bright_has_gem true
-*if (has_gem_quartz)
-  *set pq_bright_has_gem true
-*if (has_gem_aquamarine)
-  *set pq_bright_has_gem true
-*if (has_gem_opal)
-  *set pq_bright_has_gem true
-*if (has_gem_pearl)
-  *set pq_bright_has_gem true
-*if (has_gem_sapphire)
-  *set pq_bright_has_gem true
-*if (has_gem_ruby)
-  *set pq_bright_has_gem true
-*if (has_gem_emerald)
-  *set pq_bright_has_gem true
-*if (has_gem_diamond)
-  *set pq_bright_has_gem true
-*if (has_jewelry_silver_ring)
-  *set pq_bright_has_gem true
-*if (has_jewelry_gold_ring)
-  *set pq_bright_has_gem true
-*if (has_jewelry_crescent_earrings)
-  *set pq_bright_has_gem true
-*if (has_jewelry_drop_pendant)
-  *set pq_bright_has_gem true
-*if (has_jewelry_gold_necklace)
-  *set pq_bright_has_gem true
-*if (has_jewelry_emerald_pearl_necklace)
-  *set pq_bright_has_gem true
-*if (has_jewelry_ruby_pearl_necklace)
-  *set pq_bright_has_gem true
-*if (has_jewelry_sapphire_gold_ring)
-  *set pq_bright_has_gem true
-*if (has_jewelry_ruby_gold_ring)
-  *set pq_bright_has_gem true
-*if (has_jewelry_diamond_gold_ring)
-  *set pq_bright_has_gem true
 [b]◈ THE BRIGHT SETTING[/b]
 *line_break
 The shop is no wider than its front window, but every surface is made to catch the light. A felt-covered counter runs beneath a glass case of rings, brooches, chains, and small carved stones. At the rear, a bench holds tiny files, a charcoal brazier, iron tongs, a cup of cloudy rinse water, and a balance so fine its beam scarcely seems to move. A black touchstone rests beside it, streaked with pale lines of metal. The room smells of warm wax, charcoal, and the faint metallic tang left after rain.
@@ -1137,9 +1083,6 @@ The shop is no wider than its front window, but every surface is made to catch t
       *goto pq_hale_ring
   # Look over the loose stones.
     *goto pq_bright_gems
-  *if (pq_bright_has_gem)
-    # Put jewelry or a loose stone on the counter to sell.
-      *goto pq_bright_sell
   *if (not(pq_bright_setting_talk_appraisal))
     # Ask Cassia about the black touchstone.
       *set pq_bright_setting_talk_appraisal true
@@ -1208,16 +1151,6 @@ The loose stones lie in narrow felt channels beneath the finer cases, each in it
   # Browse the finished jewelry instead.
     *goto pq_bright_jewelry
   # Step back to the counter.
-    *goto pq_bright_setting
-  # ⚖ Settle up the trade panel.
-    *goto pq_bright_settle
-
-*label pq_bright_sell
-*gosub pq_bright_open_panel
-Cassia lays a square of black velvet beside the balance. "For a sound loose stone, I pay three quarters of my card price," she says. "Finished work loses more at resale. I pay for the metal, the materials, and what I know I can place again—not every hour another jeweler put into it."
-
-*choice
-  # Take the stones back.
     *goto pq_bright_setting
   # ⚖ Settle up the trade panel.
     *goto pq_bright_settle
@@ -1413,7 +1346,6 @@ Cassia lays a square of black velvet beside the balance. "For a sound loose ston
   *set pq_tailor_first true
 *set pq_tailor_seen true
 *gosub pq_tailor_open_panel
-*temp pq_tailor_has_sale (((((((((((((((has_broadcloth_cloak) or (has_storm_cape)) or (has_winter_cloak)) or (has_summer_duster)) or (has_felt_hat)) or (has_fur_cap)) or (has_lined_gloves)) or (has_waxed_boots)) or (has_winter_boots)) or (has_wool_muffler)) or (has_silk_neckcloth)) or (has_scholar_gloves)) or (has_dancing_slippers)) or (has_masters_gloves)) or (has_court_coat))
 [b]◈ THE GILT NEEDLE[/b]
 *line_break
 The Gilt Needle fills a narrow front of dark wood and bow glass near the gatehouse. Inside, bolts of cloth lean in racks to the ceiling, a fitting stool stands beneath a skylight, and a long cutting table is spread with paper patterns and brown paper parcels. The shop smells of steam, wool, and lavender water.
@@ -1426,9 +1358,6 @@ The Gilt Needle fills a narrow front of dark wood and bow glass near the gatehou
 *choice
   # Look over the finished pieces.
     *goto pq_tailor_stock
-  *if (pq_tailor_has_sale)
-    # Put something on the cutting table to sell.
-      *goto pq_tailor_sell
   # Look over the cloth and the patterns.
     The racks hold wool in a dozen weights, from stout broadcloth to a grey so fine it looks like smoke, with bolts of linen, silk, and velvet in the deeper shelves. Paper patterns for cloaks, gloves, belts, and boots hang from a rail on wooden pegs, each labelled in Fenwick's small square hand.
     *choice
@@ -1537,15 +1466,6 @@ The fine work is kept apart, in the corner under the skylight, behind a curtain 
 *set shop_open ""
 *goto pq_avenue
 
-*label pq_tailor_sell
-Fenwick clears a corner of the cutting table and lays a square of brown paper on it. "Set it down," he says. "I will look it over and tell you what it is worth to me. Forty in the hundred of what I asked, and the seams are checked."
-*gosub pq_tailor_open_panel
-*choice
-  # Take it all back off the table.
-    *goto pq_tailor
-  # ⚖ Settle up the trade panel.
-    *goto pq_tailor_settle
-
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *comment THE TRADE PANEL (Fenwick's only counter since 2026-11-10: a market pilot, web/mygame/market.js; the plain buy and sell
 *comment menus that stood beside it priced at retail past the market are gone). The shop hub and every rack call
@@ -1572,6 +1492,9 @@ Fenwick clears a corner of the cutting table and lays a square of brown paper on
 *set shop_rows (shop_rows & "dancing_slippers~|")
 *set shop_rows (shop_rows & "masters_gloves~|")
 *gosub_scene equipment shop_row_add "court_coat"
+*gosub_scene equipment shop_row_add "linen_tunic"
+*gosub_scene equipment shop_row_add "wool_doublet"
+*set shop_rows (shop_rows & "linen_scarf~|")
 *comment GEN:END tailor_panel_rows
 *return
 
@@ -1611,6 +1534,12 @@ Fenwick clears a corner of the cutting table and lays a square of brown paper on
   *gosub_scene equipment shop_cart_sell "court_coat"
 *if (cart_sell_poisoners_robes > 0)
   *gosub_scene equipment shop_cart_sell "poisoners_robes"
+*if (cart_sell_linen_tunic > 0)
+  *gosub_scene equipment shop_cart_sell "linen_tunic"
+*if (cart_sell_wool_doublet > 0)
+  *gosub_scene equipment shop_cart_sell "wool_doublet"
+*if (cart_sell_linen_scarf > 0)
+  *gosub_scene equipment shop_cart_sell "linen_scarf"
 *set gear_shop "tailor"
 *if (cart_buy_broadcloth_cloak > 0)
   *gosub_scene equipment shop_cart_buy "broadcloth_cloak"
@@ -1642,6 +1571,12 @@ Fenwick clears a corner of the cutting table and lays a square of brown paper on
   *gosub_scene equipment shop_cart_buy "masters_gloves"
 *if (cart_buy_court_coat > 0)
   *gosub_scene equipment shop_cart_buy "court_coat"
+*if (cart_buy_linen_tunic > 0)
+  *gosub_scene equipment shop_cart_buy "linen_tunic"
+*if (cart_buy_wool_doublet > 0)
+  *gosub_scene equipment shop_cart_buy "wool_doublet"
+*if (cart_buy_linen_scarf > 0)
+  *gosub_scene equipment shop_cart_buy "linen_scarf"
 *comment GEN:END tailor_cart_pass
 *return
 

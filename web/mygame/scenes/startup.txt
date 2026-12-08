@@ -1953,14 +1953,12 @@
 *create ah_work_shifts_completed 0
 *create ah_work_award_locked false
 *create locked_ah_work_award_page_id 0
-*comment Roan's Wheel Shop (timbermouth/workshops.txt): tm_roan_seen is the player has met Edda (her one-time introduction), tm_works_talk_ash her one talk answer, tm_works_has_sale whether the player owns anything she buys (set by the shop page each time it opens).
+*comment Roan's Wheel Shop (timbermouth/workshops.txt): tm_roan_seen is the player has met Edda (her one-time introduction), tm_works_talk_ash her one talk answer.
 *create tm_roan_seen false
-*comment Marlow's General Store (timbermouth/general_store.txt): tm_store_seen is the first visit, tm_marlow_seen the one-time introduction, tm_store_has_sale whether the player owns anything he buys.
+*comment Marlow's General Store (timbermouth/general_store.txt): tm_store_seen is the first visit, tm_marlow_seen the one-time introduction.
 *create tm_store_seen false
 *create tm_marlow_seen false
-*create tm_store_has_sale false
 *create tm_works_talk_ash false
-*create tm_works_has_sale false
 *comment tm_watch_seen: the player has been through the watch post at the road end of Timbermouth (timbermouth.txt tm_arrive), which gives the one-time introduction.
 *create tm_watch_seen false
 *comment Marlcross (scenes/port_valen/marlcross/, the eastern rye and milling village): mc_seen is the first arrival; each mc_<place>_seen flag keeps its place's first introduction from repeating. The working mill, storehouses, threshing yard and grain scale remain Layer 1 scenery until they have gameplay to support.
@@ -2083,7 +2081,6 @@
 *comment The Cord & Kettle (Langston/cord_and_kettle.txt): Langston's general-goods shop. Ansel Reed's introduction is one-time; the hub derives opening state and closure wording on every visit.
 *create lg_store_seen false
 *create met_ansel_reed false
-*create lg_store_has_sale false
 *create lg_ok_store false
 *create lg_store_closed_reason ""
 *comment Tomlin receives visitors during the daytime while the Wolves investigation is on its first lead.
@@ -2101,10 +2098,9 @@
 *create af_market_seen false
 *create af_ok_market false
 *create af_market_closed_reason ""
-*comment Pell's Stores (alderford/lower_wharf_market.txt): a working general-goods counter inside the Lower Wharf Market. af_store_seen unlocks its codex entries; af_nessa_seen keeps her first introduction from repeating; af_store_has_sale is refreshed when its trade panel opens.
+*comment Pell's Stores (alderford/lower_wharf_market.txt): a working general-goods counter inside the Lower Wharf Market. af_store_seen unlocks its codex entries; af_nessa_seen keeps her first introduction from repeating.
 *create af_store_seen false
 *create af_nessa_seen false
-*create af_store_has_sale false
 *comment The Timber Smithy (alderford/timber_smithy.txt): the permanent continuation of Torvald and Janna's prologue forge. The people flags come from that sequence; these flags only control this location's first view and optional repeat conversations. af_ok_smith and its closure reason are derived by alderford.txt af_hours.
 *create af_smith_seen false
 *create af_ok_smith false
@@ -2253,9 +2249,46 @@
 *create horse_kept_day 0
 *create horse_toast ""
 *comment What the saddlebags hold (calendar.txt saddlebags_check, through InventoryPanel.containerSummary): saddlebags_n kinds of thing, named in saddlebags_list. A horse is not sold while
-*comment they hold anything, and a horse the stable keeps takes them with it (calendar.txt saddlebags_forfeit).
+*comment they hold anything, and a horse the stable sells after its 10-day hold takes them with it (overworld-data.js horseNight).
 *create saddlebags_n 0
+*comment Where the horse is (MECHANIC_IDEAS.md, horses away from the rider, step 1): has_horse means the horse is WITH the player. Going into a place a horse can't follow (the overworld's dungeon
+*comment and ruin entrances) leaves it on that tile: horse_at is the tile id and has_horse goes false, so every check of has_horse (pace, fares, the saddlebags, stabling) sees a player on foot.
+*comment Reaching that tile again (overworld.txt ow_here) brings it back. horse_at "" means the horse is with the player, or there is none. horse_back_page is the page it was found on, for the line that says so.
+*create horse_at ""
+*create horse_back_page 0
+*comment The nights alone (step 4: overworld-data.js horseNight, calendar.txt horse_away_nights). horse_state is "" (tethered where it was left), "bolted" (loose near horse_lost_at, found by a search)
+*comment or "stable" (brought in to the stable at horse_at, collected for horse_fee). horse_lost_at is the tile it was left on, horse_left_day when; horse_where is where the PLAYER thinks it is
+*comment (the map pin and the saddlebags' "With your horse at …"), which moves to the stable only once they have seen the hoofprints (horse_known). horse_news names what a thief took from the bags.
+*comment hn_r1 to hn_r4 are the night's d100 rolls. horse_whistle_ok: at bond 10 the horse can be whistled in from a tile in range (Overworld.inWhistleRange).
+*create horse_state ""
+*comment Why a horse is at a stable: "found" (brought in loose: 5 silver to the finder) or "kept" (for unpaid board: the debt, and half its bond). Either way the stable sells it 10 days on.
+*create horse_stable_why ""
+*create horse_lost_at ""
+*create horse_where ""
+*create horse_left_day 0
+*create horse_known false
+*create horse_stable_day 0
+*comment Step 6: a horse left untended (tethered or loose, not at a stable) loses 1 bond for every 2 days alone (overworld-data.js horseNight). horse_neglect_n is how many
+*comment 2-day spans of this absence have been charged; horse_bond_lost how many points it actually cost, for the line when the player gets it back.
+*create horse_neglect_n 0
+*create horse_bond_lost 0
+*create horse_stable_name ""
+*create horse_news ""
+*create horse_news_page 0
+*create horse_gone_page 0
+*create horse_fee 0
+*create horse_fee_text ""
+*create horse_whistle_ok false
+*create hn_r1 0
+*create hn_r2 0
+*create hn_r3 0
+*create hn_r4 0
 *create saddlebags_list ""
+*comment The ridden mount's kind (mount-data.js MountKinds, a row per kind) and the two paces calendar.txt travel_step reads, as a percent of the walking minutes a mile:
+*comment horse_pace once mounted, horse_pace_trusted at bond 6+ with no loose shoe. The defaults are the horse's row; tools/check_mount_kinds.js checks they agree.
+*create horse_kind "horse"
+*create horse_pace 50
+*create horse_pace_trusted 42
 *create horse_name ""
 *create horse_coat ""
 *create horse_sex "mare"
@@ -2370,6 +2403,15 @@
 *create camp_arrive ""
 *create camp_arrive_page 0
 *create camp_left ""
+*comment The camp stash (MECHANIC_IDEAS.md, horses away from the rider, step 3): a 50-pound container at the pitched camp, reachable from the camp page only (stow_page_camp, set by camp.txt camp_hub).
+*comment Striking the camp packs it up; a camp left for a new one, or fallen apart after 10 days, loses it. camp_stash_n is how many kinds of thing are in it (camp_hub works it out);
+*comment camp_left_stash says the old camp had something in it when a new one was made.
+*create camp_stash_n 0
+*create camp_stash_list ""
+*comment What the night's animals and passers-by took from the stash (overworld-data.js horseNight), and the copy the camp page shows on the return that found it out.
+*create camp_stash_news ""
+*create camp_stash_news_shown ""
+*create camp_left_stash false
 *comment The Contractor's Insignia (sold at the Seals window, port_valen_civic_heights.txt): one disc that can be registered with multiple authorities (inventory-data.js Insignia). Each registration has
 *comment its own finished-job count (hall_jobs_scales is created with the Hiring Hall counters above, hall_jobs_gault below) and a rank that Insignia.refresh DERIVES from the job count and the story flags: "none"
 *comment until the player is registered with that government. Scenes never set a rank by hand: they call Insignia.register / Insignia.credit. The flags are what a promotion scene or a ruler's grant sets.
@@ -8725,6 +8767,18 @@
 *create has_jewelry_sapphire_gold_ring false
 *create has_jewelry_ruby_gold_ring false
 *create has_jewelry_diamond_gold_ring false
+*create has_linen_tunic false
+*create has_wool_doublet false
+*create has_greatcoat false
+*create has_raincoat false
+*create has_wool_cloak false
+*create has_straw_hat false
+*create has_wool_cap false
+*create has_rain_hood false
+*create has_leather_gloves false
+*create has_linen_scarf false
+*create has_hobnailed_boots false
+*create has_wool_sash false
 *create spare_timber_axe 0
 *create spare_stiletto 0
 *create spare_road_club 0
@@ -8931,6 +8985,18 @@
 *create spare_jewelry_gold_necklace 0
 *create spare_jewelry_emerald_pearl_necklace 0
 *create spare_jewelry_ruby_pearl_necklace 0
+*create spare_linen_tunic 0
+*create spare_wool_doublet 0
+*create spare_greatcoat 0
+*create spare_raincoat 0
+*create spare_wool_cloak 0
+*create spare_straw_hat 0
+*create spare_wool_cap 0
+*create spare_rain_hood 0
+*create spare_leather_gloves 0
+*create spare_linen_scarf 0
+*create spare_hobnailed_boots 0
+*create spare_wool_sash 0
 *create magic_until_scrapling_claw_weapon 0
 *create combat_thrown_stiletto 0
 *create combat_thrown_rough_spear 0
@@ -8978,6 +9044,8 @@
 *create stow_layout_saddlebags ""
 *create stow_layout_lantern_lane ""
 *create stow_page_lantern_lane 0
+*create stow_layout_camp ""
+*create stow_page_camp 0
 *create stow_saddlebags_timber_axe 0
 *create stow_saddlebags_stiletto 0
 *create stow_saddlebags_road_club 0
@@ -9196,6 +9264,18 @@
 *create stow_saddlebags_jewelry_sapphire_gold_ring 0
 *create stow_saddlebags_jewelry_ruby_gold_ring 0
 *create stow_saddlebags_jewelry_diamond_gold_ring 0
+*create stow_saddlebags_linen_tunic 0
+*create stow_saddlebags_wool_doublet 0
+*create stow_saddlebags_greatcoat 0
+*create stow_saddlebags_raincoat 0
+*create stow_saddlebags_wool_cloak 0
+*create stow_saddlebags_straw_hat 0
+*create stow_saddlebags_wool_cap 0
+*create stow_saddlebags_rain_hood 0
+*create stow_saddlebags_leather_gloves 0
+*create stow_saddlebags_linen_scarf 0
+*create stow_saddlebags_hobnailed_boots 0
+*create stow_saddlebags_wool_sash 0
 *create stow_lantern_lane_timber_axe 0
 *create stow_lantern_lane_stiletto 0
 *create stow_lantern_lane_road_club 0
@@ -9414,6 +9494,248 @@
 *create stow_lantern_lane_jewelry_sapphire_gold_ring 0
 *create stow_lantern_lane_jewelry_ruby_gold_ring 0
 *create stow_lantern_lane_jewelry_diamond_gold_ring 0
+*create stow_lantern_lane_linen_tunic 0
+*create stow_lantern_lane_wool_doublet 0
+*create stow_lantern_lane_greatcoat 0
+*create stow_lantern_lane_raincoat 0
+*create stow_lantern_lane_wool_cloak 0
+*create stow_lantern_lane_straw_hat 0
+*create stow_lantern_lane_wool_cap 0
+*create stow_lantern_lane_rain_hood 0
+*create stow_lantern_lane_leather_gloves 0
+*create stow_lantern_lane_linen_scarf 0
+*create stow_lantern_lane_hobnailed_boots 0
+*create stow_lantern_lane_wool_sash 0
+*create stow_camp_timber_axe 0
+*create stow_camp_stiletto 0
+*create stow_camp_road_club 0
+*create stow_camp_rough_spear 0
+*create stow_camp_cord_sling 0
+*create stow_camp_hunting_bow 0
+*create stow_camp_iron_crowbar 0
+*create stow_camp_torvald_iron_sallet 0
+*create stow_camp_torvald_hide_cap 0
+*create stow_camp_brigandine 0
+*create stow_camp_chain_jack 0
+*create stow_camp_plate_harness 0
+*create stow_camp_warming_liniment 0
+*create stow_camp_clear_head_draught 0
+*create stow_camp_philter_of_remembrance 0
+*create stow_camp_althea_phial 0
+*create stow_camp_linen_bandage 0
+*create stow_camp_lye_soap 0
+*create stow_camp_trail_rations 0
+*create stow_camp_heartwood_fruit 0
+*create stow_camp_honey 0
+*create stow_camp_honeycomb 0
+*create stow_camp_boar_meat 0
+*create stow_camp_venison 0
+*create stow_camp_beef 0
+*create stow_camp_barley_loaf 0
+*create stow_camp_grain 0
+*create stow_camp_cheese 0
+*create stow_camp_butter 0
+*create stow_camp_animal_fat 0
+*create stow_camp_orchard_apple 0
+*create stow_camp_grapes 0
+*create stow_camp_wine 0
+*create stow_camp_olives 0
+*create stow_camp_oil 0
+*create stow_camp_flax 0
+*create stow_camp_linen 0
+*create stow_camp_root_vegetable_bundle 0
+*create stow_camp_farm_eggs 0
+*create stow_camp_onions 0
+*create stow_camp_potatoes 0
+*create stow_camp_tomatoes 0
+*create stow_camp_dressed_chicken 0
+*create stow_camp_fish 0
+*create stow_camp_cabbage 0
+*create stow_camp_pumpkin 0
+*create stow_camp_hemp_rope 0
+*create stow_camp_pitch_torch 0
+*create stow_camp_lamp_oil 0
+*create stow_camp_hooded_lantern 0
+*create stow_camp_tool_kit 0
+*create stow_camp_shovel 0
+*create stow_camp_lute 0
+*create stow_camp_tinderbox 0
+*create stow_camp_water_jug 0
+*create stow_camp_jug_full 0
+*create stow_camp_scroll_magic_missile 0
+*create stow_camp_scroll_healing_word 0
+*create stow_camp_scroll_mage_armor 0
+*create stow_camp_scroll_bane 0
+*create stow_camp_scroll_false_life 0
+*create stow_camp_scroll_detect_magic 0
+*create stow_camp_scroll_jump 0
+*create stow_camp_scroll_speak_with_animals 0
+*create stow_camp_scroll_charm_person 0
+*create stow_camp_scroll_remove_curse 0
+*create stow_camp_scroll_grease 0
+*create stow_camp_scroll_burning_hands 0
+*create stow_camp_scroll_thunderwave 0
+*create stow_camp_scroll_shatter 0
+*create stow_camp_scroll_web 0
+*create stow_camp_scroll_hold_person 0
+*create stow_camp_scroll_scorching_ray 0
+*create stow_camp_cooking_pot 0
+*create stow_camp_dripping_roasted_boar 0
+*create stow_camp_onion_seared_venison 0
+*create stow_camp_pot_braised_chicken 0
+*create stow_camp_riverfish_barley_pottage 0
+*create stow_camp_tomato_riverfish_broth 0
+*create stow_camp_smoked_sausage_braise 0
+*create stow_camp_pumpkin_onion_soup 0
+*create stow_camp_field_garden_stew 0
+*create stow_camp_honeyed_barley_porridge 0
+*create stow_camp_apple_barley_porridge 0
+*create stow_camp_acorn_truffle_pottage 0
+*create stow_camp_brambleberry_barley_pudding 0
+*create stow_camp_chalk_sticks 0
+*create stow_camp_camp_kit 0
+*create stow_camp_waxed_oilcloth 0
+*create stow_camp_lockpick_set 0
+*create stow_camp_padlock 0
+*create stow_camp_door_bolt 0
+*create stow_camp_iron_manacles 0
+*create stow_camp_broadcloth_cloak 0
+*create stow_camp_storm_cape 0
+*create stow_camp_winter_cloak 0
+*create stow_camp_summer_duster 0
+*create stow_camp_felt_hat 0
+*create stow_camp_fur_cap 0
+*create stow_camp_sustaining_belt 0
+*create stow_camp_lined_gloves 0
+*create stow_camp_scholar_gloves 0
+*create stow_camp_masters_gloves 0
+*create stow_camp_waxed_boots 0
+*create stow_camp_winter_boots 0
+*create stow_camp_dancing_slippers 0
+*create stow_camp_wool_muffler 0
+*create stow_camp_silk_neckcloth 0
+*create stow_camp_court_coat 0
+*create stow_camp_bramble_heart 0
+*create stow_camp_poisoners_robes 0
+*create stow_camp_longshade_quarterstaff 0
+*create stow_camp_longshade_spear 0
+*create stow_camp_longshade_shortbow 0
+*create stow_camp_wooden_clogs 0
+*create stow_camp_iron_ore 0
+*create stow_camp_limestone 0
+*create stow_camp_iron_bar 0
+*create stow_camp_longshade_timber 0
+*create stow_camp_charcoal 0
+*create stow_camp_salt 0
+*create stow_camp_beeswax 0
+*create stow_camp_furs 0
+*create stow_camp_leather 0
+*create stow_camp_wool 0
+*create stow_camp_hemp 0
+*create stow_camp_wool_cloth 0
+*create stow_camp_flimsy_jeweled_dagger 0
+*create stow_camp_scrapling_claw_weapon 0
+*create stow_camp_grease_flask 0
+*create stow_camp_alchemists_fire 0
+*create stow_camp_fire_arrow 0
+*create stow_camp_ice_arrow 0
+*create stow_camp_mortar_pestle 0
+*create stow_camp_empty_potion_vial 0
+*create stow_camp_portable_burner 0
+*create stow_camp_herbalists_field_notes 0
+*create stow_camp_mending_draught 0
+*create stow_camp_potion_barkskin 0
+*create stow_camp_brine_antivenom 0
+*create stow_camp_healing_potion 0
+*create stow_camp_fire_resistance_potion 0
+*create stow_camp_cold_resistance_potion 0
+*create stow_camp_heroism_potion 0
+*create stow_camp_wolfsbane_antidote 0
+*create stow_camp_tidebreath_elixir 0
+*create stow_camp_darksight_tonic 0
+*create stow_camp_fortifying_tonic 0
+*create stow_camp_restful_balsam 0
+*create stow_camp_clearhead_tea 0
+*create stow_camp_winterward_tea 0
+*create stow_camp_surestep_cordial 0
+*create stow_camp_moonshard 0
+*create stow_camp_longsword 0
+*create stow_camp_shortsword 0
+*create stow_camp_rapier 0
+*create stow_camp_scimitar 0
+*create stow_camp_warhammer 0
+*create stow_camp_greataxe 0
+*create stow_camp_longbow 0
+*create stow_camp_mace 0
+*create stow_camp_handaxe 0
+*create stow_camp_greatsword 0
+*create stow_camp_maul 0
+*create stow_camp_morningstar 0
+*create stow_camp_flail 0
+*create stow_camp_war_pick 0
+*create stow_camp_sickle 0
+*create stow_camp_light_hammer 0
+*create stow_camp_javelin 0
+*create stow_camp_greatclub 0
+*create stow_camp_dart 0
+*create stow_camp_light_crossbow 0
+*create stow_camp_pike 0
+*create stow_camp_glaive 0
+*create stow_camp_halberd 0
+*create stow_camp_heavy_crossbow 0
+*create stow_camp_longsword_plus1 0
+*create stow_camp_rapier_plus1 0
+*create stow_camp_dagger_plus1 0
+*create stow_camp_mace_plus1 0
+*create stow_camp_shortbow_plus1 0
+*create stow_camp_greataxe_plus1 0
+*create stow_camp_ice_spiked_greatclub 0
+*create stow_camp_hide_armor 0
+*create stow_camp_studded_leather 0
+*create stow_camp_ring_mail 0
+*create stow_camp_breastplate 0
+*create stow_camp_lesser_amulet_of_the_beast 0
+*create stow_camp_iron_gap_poster 0
+*create stow_camp_solaines_unfinished_letter 0
+*create stow_camp_bloodstained_lavender_ribbon 0
+*create stow_camp_burnt_holy_vestments 0
+*create stow_camp_mayors_letter 0
+*create stow_camp_iron_gap_warrant 0
+*create stow_camp_morvath_signet 0
+*create stow_camp_factors_amulet 0
+*create stow_camp_pickled_hen_tankard 0
+*create stow_camp_gem_agate 0
+*create stow_camp_gem_citrine 0
+*create stow_camp_gem_quartz 0
+*create stow_camp_gem_aquamarine 0
+*create stow_camp_gem_opal 0
+*create stow_camp_gem_pearl 0
+*create stow_camp_gem_sapphire 0
+*create stow_camp_gem_ruby 0
+*create stow_camp_gem_emerald 0
+*create stow_camp_gem_diamond 0
+*create stow_camp_jewelry_silver_ring 0
+*create stow_camp_jewelry_gold_ring 0
+*create stow_camp_jewelry_crescent_earrings 0
+*create stow_camp_jewelry_drop_pendant 0
+*create stow_camp_jewelry_gold_necklace 0
+*create stow_camp_jewelry_emerald_pearl_necklace 0
+*create stow_camp_jewelry_ruby_pearl_necklace 0
+*create stow_camp_jewelry_sapphire_gold_ring 0
+*create stow_camp_jewelry_ruby_gold_ring 0
+*create stow_camp_jewelry_diamond_gold_ring 0
+*create stow_camp_linen_tunic 0
+*create stow_camp_wool_doublet 0
+*create stow_camp_greatcoat 0
+*create stow_camp_raincoat 0
+*create stow_camp_wool_cloak 0
+*create stow_camp_straw_hat 0
+*create stow_camp_wool_cap 0
+*create stow_camp_rain_hood 0
+*create stow_camp_leather_gloves 0
+*create stow_camp_linen_scarf 0
+*create stow_camp_hobnailed_boots 0
+*create stow_camp_wool_sash 0
 *create cart_buy_timber_axe 0
 *create cart_buy_stiletto 0
 *create cart_buy_rough_spear 0
@@ -9588,6 +9910,9 @@
 *create cart_buy_jewelry_sapphire_gold_ring 0
 *create cart_buy_jewelry_ruby_gold_ring 0
 *create cart_buy_jewelry_diamond_gold_ring 0
+*create cart_buy_linen_tunic 0
+*create cart_buy_wool_doublet 0
+*create cart_buy_linen_scarf 0
 *create cart_sell_timber_axe 0
 *create cart_sell_stiletto 0
 *create cart_sell_road_club 0
@@ -9782,6 +10107,9 @@
 *create cart_sell_jewelry_sapphire_gold_ring 0
 *create cart_sell_jewelry_ruby_gold_ring 0
 *create cart_sell_jewelry_diamond_gold_ring 0
+*create cart_sell_linen_tunic 0
+*create cart_sell_wool_doublet 0
+*create cart_sell_linen_scarf 0
 *comment GEN:END gear_creates
 *comment Armor proficiency (equipment.txt armor_prof_check / recalculate_proficiency). armor_tier is derived from
 *comment armor_type; armor_nonprof is true while the worn armor is one the class is not trained in, which
@@ -10735,9 +11063,8 @@
 *comment The page that handed over Tomlin's sage and wolfsbane (Chapter 3), so that page's replay does not skip itself because the herb is now carried.
 *create wol_ch3_sage_page 0
 *create wol_ch3_wolfsbane_page 0
-*comment Tomlin's workroom shop (Langston/tomlin_shop.txt): met once, and whether the player carries anything the herbalist buys.
+*comment Tomlin's workroom shop (Langston/tomlin_shop.txt): met once.
 *create lg_tshop_met false
-*create lg_tshop_has_sale false
 *create wol_tomlin_philters_given false
 *comment The Innocent Smile (Alyndra, Valen Reach) quest state.
 *comment met_alyndra: unlocks her Lorebook entry in web/mygame/lorebook-port-valen.js

@@ -140,9 +140,6 @@ Wheels in every stage of building stand against the walls, spokes fanned out lik
 *choice
   # Look over the racks.
     *goto tm_works_stock
-  *if (tm_works_has_sale)
-    # Put something on the bench to sell.
-      *goto tm_works_sell
   *if (not(tm_works_talk_ash))
     # Ask Edda how she tells good ash from bad.
       *set tm_works_talk_ash true
@@ -175,23 +172,12 @@ You walk the racks. Ash staves lean in three lengths along the back wall, each o
   # ⚖ Settle up the trade panel.
     *goto tm_works_settle
 
-*label tm_works_sell
-Edda wipes her hands on her apron and clears a space on the bench. She takes each thing you set down, turns it over once in the light, and knocks it with a knuckle to hear it.
-*gosub tm_works_open_panel
-*choice
-  # Take it all back off the bench.
-    *goto tm_works_shop
-  # ⚖ Settle up the trade panel.
-    *goto tm_works_settle
-
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *comment EDDA'S TRADE PANEL (her only counter since 2026-11-10: a market pilot, web/mygame/market.js; the plain buy and sell menus that stood beside it priced at retail past the market are gone)
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *label tm_works_open_panel
 *set shop_open "works"
 *set shop_rows ""
-*temp wk_any_sale ((((has_longshade_quarterstaff) or (has_longshade_spear)) or ((has_longshade_shortbow) or (has_wooden_clogs))) or (has_longbow))
-*set tm_works_has_sale wk_any_sale
 *comment GEN:BEGIN works_panel_rows
 *set shop_rows (shop_rows & "longshade_quarterstaff~|")
 *set shop_rows (shop_rows & "longshade_spear~|")

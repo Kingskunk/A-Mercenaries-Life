@@ -25,6 +25,10 @@
 *set camp_rest_applied false
 *comment The camp is a place to cook (2026-10-26): the Inventory's Craft view reads this declaration while this page is the current one (crafting.txt cook_site_set / cook_site_eval hold the fire rule).
 *gosub_scene crafting cook_site_set "camp"
+*comment The camp stash opens in the Inventory while this page is the current one, at the player's own pitched camp (stow_page_camp: inventory-data.js containers, "camp").
+*if (camp_tile = ow_pos)
+  *set stow_page_camp page_id
+*script var P = typeof window !== "undefined" ? window.InventoryPanel : null; stats.camp_stash_n = (P && P.containerSummary) ? P.containerSummary("camp", stats).n : 0;
 *comment The sleep-until-dawn option needs the same numbers the map card works out (overworld.txt ow_here), fresh: a rest or training has moved the clock since.
 *script var nowm = Number(stats.clock_hour) * 60 + Number(stats.clock_minute); var toDawn = (1800 - nowm) % 1440; stats.ow_dawn_ok = (toDawn >= 360 && toDawn <= 720); stats.ow_dawn_hours = Math.round(toDawn / 60);
 *gosub_scene calendar update_hub_condition
@@ -85,9 +89,14 @@
 *if ((camp_arrive_page = page_id) and (camp_arrive = "new"))
   You pick the best patch of ground you can find and make camp.
   *if (camp_left != "")
-    The old camp at ${camp_left} is left to the weather.
+    *if (camp_left_stash)
+      The old camp at ${camp_left} is left to the weather, with everything you cached there.
+    *else
+      The old camp at ${camp_left} is left to the weather.
 *elseif ((camp_arrive_page = page_id) and ((camp_arrive = "back") and (camp_return_text != "")))
   You come back to your camp.
+*elseif ((camp_arrive_page = page_id) and ((camp_arrive = "back") and (camp_stash_news_shown != "")))
+  You come back to your camp to find something has been at the stash while you were away. Gone from it: ${camp_stash_news_shown}.
 *elseif ((camp_arrive_page = page_id) and (camp_arrive = "back"))
   You come back to your camp and find it as you left it.
 *elseif (camp_tie_page = page_id)
@@ -222,7 +231,10 @@
       *goto camp_alarm
   # Leave the camp standing and go back to the road.
     *goto_scene overworld/overworld ow_here
-  # Strike camp and go back to the road.
+  # Strike camp@{(camp_stash_n > 0) , pack up the stash|} and go back to the road.
+    *comment The stash goes back into the pack: reachable on this page, so takeUnits moves it.
+    *set stow_page_camp page_id
+    *script var P = typeof window !== "undefined" ? window.InventoryPanel : null; if (P && P.unloadContainer) P.unloadContainer("camp", stats);
     *set camp_tile ""
     *goto_scene overworld/overworld ow_here
 

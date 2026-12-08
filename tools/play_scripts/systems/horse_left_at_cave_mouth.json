@@ -1,0 +1,50 @@
+{
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 6,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "ow_on": true,
+    "ow_pos": "bx",
+    "ab_seen": true,
+    "ab_x2_found": true,
+    "ab_brigands": "dead",
+    "hp_max": 200,
+    "hp_current": 200,
+    "horse_name": "Moss",
+    "horse_obj": "him",
+    "horse_sub": "he",
+    "horse_pos": "his",
+    "has_horse": true,
+    "stow_saddlebags_hooded_lantern": 1
+  },
+  "steps": [
+    {
+      "pick": "Go into the hidden cave above the marsh"
+    }
+  ],
+  "watch": [
+    "has_horse",
+    "horse_at"
+  ],
+  "expect": {
+    "vars": {
+      "has_horse": false,
+      "horse_at": "bx",
+      "stow_saddlebags_hooded_lantern": 1
+    },
+    "text": [
+      "THE HIDDEN CAVE MOUTH"
+    ]
+  },
+  "_why": "HORSE LEFT AT AN ENTRANCE: riding to the marsh tile and climbing into the hidden cave leaves the horse on bx; the player goes on foot and the saddlebags stay with it."
+}

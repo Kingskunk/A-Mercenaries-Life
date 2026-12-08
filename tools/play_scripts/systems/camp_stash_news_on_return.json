@@ -1,0 +1,40 @@
+{
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 40,
+    "camp_day": 39,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "ow_on": true,
+    "ow_pos": "bx",
+    "camp_tile": "bx",
+    "camp_stash_news": "Torch, Hooded Lantern"
+  },
+  "_why": "STASH NEWS: returning to the camp tells what the nights took from the stash, once.",
+  "steps": [
+    {
+      "pick": "Return to your camp"
+    }
+  ],
+  "watch": [
+    "camp_stash_news",
+    "camp_stash_news_shown"
+  ],
+  "expect": {
+    "vars": {
+      "camp_stash_news": ""
+    },
+    "text": [
+      "Gone from it: Torch, Hooded Lantern."
+    ]
+  }
+}

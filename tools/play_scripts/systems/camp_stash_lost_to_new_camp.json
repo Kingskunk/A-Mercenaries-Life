@@ -1,0 +1,46 @@
+{
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 40,
+    "camp_day": 39,
+    "clock_hour": 12,
+    "clock_minute": 0,
+    "ow_on": true,
+    "ow_pos": "bx",
+    "camp_tile": "ab",
+    "stow_camp_pitch_torch": 3
+  },
+  "_why": "CAMP STASH, ABANDONED: making camp on another tile leaves the old camp and its cached torches behind for good.",
+  "steps": [
+    {
+      "pick": "Make camp"
+    },
+    {
+      "pick": "Make camp here anyway"
+    }
+  ],
+  "watch": [
+    "camp_tile",
+    "stow_camp_pitch_torch",
+    "camp_left_stash"
+  ],
+  "expect": {
+    "vars": {
+      "camp_tile": "bx",
+      "stow_camp_pitch_torch": 0
+    },
+    "text": [
+      "with everything you cached there",
+      "still holds what you cached there: Torch ×3"
+    ]
+  }
+}

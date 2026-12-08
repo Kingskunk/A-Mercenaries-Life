@@ -10,7 +10,7 @@ window.TRADE_DATA = {
    "retail": 90,
    "weight": 20,
    "minutes": 20,
-   "hint": "Medium Armor: AC 13 + DEX, max +2",
+   "hint": "Medium Armor: AC 13 + DEX, max +2; cold -20%, rain -10%, heat +20%",
    "slot": "Body armor",
    "stack": true,
    "sell": {
@@ -35,7 +35,7 @@ window.TRADE_DATA = {
    "retail": 260,
    "weight": 25,
    "minutes": 20,
-   "hint": "Medium Armor: AC 13 + DEX, max +2",
+   "hint": "Medium Armor: AC 13 + DEX, max +2; cold -10%, rain -5%, heat +15%",
    "slot": "Body armor",
    "stack": true,
    "sell": {
@@ -60,7 +60,7 @@ window.TRADE_DATA = {
    "retail": 950,
    "weight": 65,
    "minutes": 40,
-   "hint": "Heavy Armor: AC 16, no DEX bonus",
+   "hint": "Heavy Armor: AC 16, no DEX bonus; cold -15%, rain -20%, heat +35%",
    "slot": "Body armor",
    "stack": true,
    "sell": {
@@ -135,7 +135,7 @@ window.TRADE_DATA = {
    "retail": 30,
    "weight": 3,
    "minutes": 10,
-   "hint": "+1 AC, Counts as Armor",
+   "hint": "+1 AC, Counts as Armor; rain -10%, heat +10%",
    "slot": "Head",
    "stack": true,
    "sell": {
@@ -835,7 +835,7 @@ window.TRADE_DATA = {
    "retail": 140,
    "weight": 40,
    "minutes": 20,
-   "hint": "Heavy Armor: AC 14 (no DEX)",
+   "hint": "Heavy Armor: AC 14 (no DEX); cold -15%, rain -15%, heat +25%",
    "slot": "Body armor",
    "stack": true,
    "sell": {
@@ -860,7 +860,7 @@ window.TRADE_DATA = {
    "retail": 400,
    "weight": 20,
    "minutes": 20,
-   "hint": "Medium Armor: AC 14 + DEX, max +2",
+   "hint": "Medium Armor: AC 14 + DEX, max +2; cold -5%, rain -15%, heat +15%",
    "slot": "Body armor",
    "stack": true,
    "sell": {
@@ -2610,12 +2610,87 @@ window.TRADE_DATA = {
    "retail": 900,
    "weight": 3,
    "minutes": 30,
-   "hint": "Cloth armor: AC 10 + DEX; +1d4 to the poison damage of your spells",
+   "hint": "Cloth armor: AC 10 + DEX; +1d4 to the poison damage of your spells; cold -10%, rain -10%",
    "slot": "Body armor",
    "stack": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
+    "general": 0,
+    "tailor": 40,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "linen_tunic": {
+   "name": "linen tunic",
+   "title": "Linen Tunic",
+   "kind": "armor",
+   "group": "",
+   "tier": "none",
+   "retail": 30,
+   "weight": 2,
+   "minutes": 15,
+   "hint": "Cloth armor: AC 10 + DEX; heat -25%",
+   "slot": "Body armor",
+   "stack": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 0,
+    "tailor": 40,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "wool_doublet": {
+   "name": "wool doublet",
+   "title": "Wool Doublet",
+   "kind": "armor",
+   "group": "",
+   "tier": "none",
+   "retail": 60,
+   "weight": 3,
+   "minutes": 20,
+   "hint": "Cloth armor: AC 10 + DEX; cold -15%, rain -10%",
+   "slot": "Body armor",
+   "stack": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 0,
+    "tailor": 40,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "linen_scarf": {
+   "name": "linen scarf",
+   "title": "Linen Scarf",
+   "kind": "neck",
+   "group": "",
+   "tier": "",
+   "retail": 10,
+   "weight": 0.3,
+   "minutes": 5,
+   "hint": "Weather wear: heat -15%",
+   "slot": "Neck",
+   "stack": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
     "general": 0,
     "tailor": 40,
     "jeweler": 0,
@@ -3560,7 +3635,7 @@ window.TRADE_DATA = {
    "retail": 8,
    "weight": 1,
    "minutes": 10,
-   "hint": "",
+   "hint": "Weather wear: cold -10%, rain -5%",
    "slot": "Head",
    "stack": true,
    "sell": {
@@ -3860,7 +3935,7 @@ window.TRADE_DATA = {
    "retail": 30,
    "weight": 12,
    "minutes": 20,
-   "hint": "Medium Armor: AC 12 + DEX, max +2",
+   "hint": "Medium Armor: AC 12 + DEX, max +2; cold -20%, rain -10%, heat +20%",
    "slot": "Body armor",
    "stack": true,
    "sell": {
@@ -3885,7 +3960,7 @@ window.TRADE_DATA = {
    "retail": 110,
    "weight": 13,
    "minutes": 20,
-   "hint": "Light Armor: AC 12 + DEX",
+   "hint": "Light Armor: AC 12 + DEX; cold -10%, rain -15%, heat +10%",
    "slot": "Body armor",
    "stack": true,
    "sell": {
@@ -5260,7 +5335,10 @@ window.TRADE_DATA = {
     "scholar_gloves",
     "dancing_slippers",
     "masters_gloves",
-    "court_coat"
+    "court_coat",
+    "linen_tunic",
+    "wool_doublet",
+    "linen_scarf"
    ],
    "sell": [
     "broadcloth_cloak",
@@ -5278,7 +5356,10 @@ window.TRADE_DATA = {
     "dancing_slippers",
     "masters_gloves",
     "court_coat",
-    "poisoners_robes"
+    "poisoners_robes",
+    "linen_tunic",
+    "wool_doublet",
+    "linen_scarf"
    ]
   },
   "inklamp": {

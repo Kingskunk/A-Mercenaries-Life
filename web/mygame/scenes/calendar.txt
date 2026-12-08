@@ -65,6 +65,9 @@
     *comment sits here because every place the player spends a night already calls advance_time, so no town, inn or rest needs to know about the horse.
     *if ((has_horse) and ((not(ow_on)) and (not(rj_escort_road))))
       *gosub horse_upkeep
+    *comment A horse left on a tile, and the camp stash, have their nights alone (horse_away_nights below).
+    *if ((horse_at != "") or (camp_tile != ""))
+      *gosub horse_away_nights
 
     *comment Weather is rolled a day ahead, once per zone (wx_day_step below has the rules). The
     *comment zone the player is in rolls first; then every other zone the player has been to has its
@@ -1479,32 +1482,78 @@
   *set horse_unpaid_days 0
 *else
   *set horse_unpaid_days (horse_unpaid_days + days_to_pass)
+  *comment Step 5 (MECHANIC_IDEAS.md): the stable HOLDS the horse, bags and all, at this tile (horse_state "stable", horse_stable_why "kept"). It comes back for the debt plus the board
+  *comment since (overworld-data.js horseFee) within 10 days, at half its bond; past that the stable sells it (horseNight).
   *if (horse_unpaid_days >= 3)
     *set horse_kept_name horse_name
     *set horse_kept_day campaign_day
     *set has_horse false
-    *set horse_owed 0
     *set horse_unpaid_days 0
-    *set horse_bond 0
-    *set horse_groom_day 0
-    *set horse_feed_day 0
-    *set horse_miles_since_shoe 0
-    *set horse_loose_shoe false
-    *gosub saddlebags_check
-    *if (saddlebags_n > 0)
-      *gosub saddlebags_forfeit
-      *set horse_toast "The stable has kept ${horse_kept_name} for its unpaid board, with everything in the saddlebags: ${saddlebags_list}."
-    *else
-      *set horse_toast "The stable has kept ${horse_kept_name} for its unpaid board."
+    *set horse_state "stable"
+    *set horse_stable_why "kept"
+    *set horse_at ow_pos
+    *set horse_lost_at ow_pos
+    *set horse_where ow_pos
+    *set horse_known true
+    *set horse_stable_day campaign_day
+    *set horse_toast "The stable has kept ${horse_kept_name} for unpaid board. Settle up within 10 days, or the stable sells ${horse_obj}, saddlebags and all."
 *return
 
-*comment The saddlebags are the horse's tack: what is in them is counted here (saddlebags_n kinds, named in saddlebags_list) and is lost with the horse (saddlebags_forfeit empties them).
+*comment The saddlebags are the horse's tack: what is in them is counted here (saddlebags_n kinds, named in saddlebags_list). A horse the stable sells takes them with it (overworld-data.js horseNight).
 *label saddlebags_check
 *script var P = typeof window !== "undefined" ? window.InventoryPanel : null, r = (P && P.containerSummary) ? P.containerSummary("saddlebags", stats, 5) : { n: 0, list: "" }; stats.saddlebags_n = r.n; stats.saddlebags_list = r.list;
 *return
 
-*label saddlebags_forfeit
-*script var P = typeof window !== "undefined" ? window.InventoryPanel : null; if (P && P.emptyContainer) P.emptyContainer("saddlebags", stats);
+*comment The horse stays on the tile when the player goes in somewhere it can't follow (the overworld's entrances call this). Nothing happens without a horse.
+*label horse_leave
+*if (has_horse)
+  *set horse_at ow_pos
+  *set horse_lost_at ow_pos
+  *set horse_where ow_pos
+  *set horse_left_day campaign_day
+  *set horse_state ""
+  *set horse_known false
+  *set horse_news ""
+  *set horse_neglect_n 0
+  *set horse_bond_lost 0
+  *set has_horse false
+*return
+
+*comment One roll a night for each day that passed (overworld-data.js horseNight has the odds and the outcomes). replay-ok: called only from advance_time's day tick, inside its replay guard.
+*label horse_away_nights
+*temp han_i 0
+*label han_loop
+*if (han_i >= days_to_pass)
+  *return
+*rand hn_r1 1 100
+*rand hn_r2 1 100
+*rand hn_r3 1 100
+*rand hn_r4 1 100
+*script if (typeof window !== "undefined" && window.Overworld && window.Overworld.horseNight) window.Overworld.horseNight(stats, stats.hn_r1, stats.hn_r2, stats.hn_r3, stats.hn_r4);
+*set han_i +1
+*goto han_loop
+
+*comment Back on the tile where the horse was left (overworld.txt ow_here): it is with the player again. horse_back_page marks the page, so the arrival line survives a refresh.
+*comment A horse that bolted or went to a stable is found out on the tile it was left on: the snapped tether (horse_gone_page), and for the stable the hoofprints, which move the pin there.
+*comment A horse at the stable on this tile is known about at once (the stable hands say whose it is).
+*label horse_rejoin
+*if (((horse_at != "") and (horse_at = ow_pos)) and (horse_state = ""))
+  *set has_horse true
+  *set horse_at ""
+  *set horse_where ""
+  *set horse_lost_at ""
+  *set horse_back_page page_id
+  *if (horse_news != "")
+    *set horse_news_page page_id
+*elseif ((horse_state = "stable") and (horse_at = ow_pos))
+  *set horse_known true
+  *set horse_where horse_at
+*elseif (((horse_lost_at = ow_pos) and (horse_state != "")) and (not(horse_known)))
+  *set horse_known true
+  *set horse_gone_page page_id
+  *if (horse_state = "stable")
+    *set horse_where horse_at
+    *script stats.horse_stable_name = (window.Overworld.nodes[stats.horse_at] || {}).name || "";
 *return
 
 *comment One mile of a journey in ONE scene call: the weather and light of the moment, the pace they allow, the exposure and the clock. Every *gosub_scene is a trip through the page's
@@ -1527,18 +1576,13 @@
   *set ow_leg_minutes 30
 *else
   *set ow_leg_minutes 24
-*comment A rider covers a mile in half the time by day and at dusk, and in the dark still takes half (overworld-data.js MOUNT_*_MINUTES_PER_MILE). Leading a recovered stray beast holds you to a walking pace; a trusted mount (horse_bond >= 6, no loose shoe) moves at 10 / 13 / 20 min a mile.
+*comment A rider's mile takes horse_pace percent of the walking minutes, or horse_pace_trusted once the mount is trusted (horse_bond >= 6, no loose shoe), rounded (mount-data.js; overworld-data.js travelPlan does the same). The horse: 12 / 15 / 24 min a mile, trusted 10 / 13 / 20. Leading a recovered stray beast holds you to a walking pace.
 *temp ts_leading ((sts_stage = "ready") and (sts_beast))
 *if ((has_horse) and (not(ts_leading)))
   *if ((horse_bond >= 6) and (not(horse_loose_shoe)))
-    *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
-      *set ow_leg_minutes 20
-    *elseif (time_period = "Dusk")
-      *set ow_leg_minutes 13
-    *else
-      *set ow_leg_minutes 10
+    *set ow_leg_minutes round((ow_leg_minutes * horse_pace_trusted) / 100)
   *else
-    *set ow_leg_minutes (ow_leg_minutes / 2)
+    *set ow_leg_minutes round((ow_leg_minutes * horse_pace) / 100)
 *comment Terrain (2026-10-11): ow_leg_pace is the percent of a road mile this leg takes (100 road, 200 pathless forest; overworld-data.js TERRAIN), set by overworld.txt for the leg. Rounded to whole minutes, as travelPlan does.
 *if (not(ow_leg_pace = 100))
   *set ow_leg_minutes round((ow_leg_minutes * ow_leg_pace) / 100)
@@ -1704,5 +1748,5 @@
 *comment The stable board where the player is (copper a day), the one place it is worked out (horse_upkeep above, stable_yard.txt st_stall_menu): 1 in a village, 2 elsewhere, and
 *comment nothing at Barleycross once the player owns a half share of the Pellam farm (the horse lives in the farm's byre: quests/pellam_farm_stabling.md).
 *label horse_rate_here
-*script var O = window.Overworld; var n = O && O.nodes ? O.nodes[stats.ow_pos] : null; stats.horse_rate = (n && n.kind === "village") ? 1 : 2; if (stats.ow_pos === "fv" && (stats.pf_owned === true || stats.pf_owned === "true")) stats.horse_rate = 0;
+*script var O = window.Overworld; var n = O && O.nodes ? O.nodes[stats.ow_pos] : null; var K = window.MountKinds ? window.MountKinds.of(stats).board : { village: 1, town: 2 }; stats.horse_rate = (n && n.kind === "village") ? K.village : K.town; if (stats.ow_pos === "fv" && (stats.pf_owned === true || stats.pf_owned === "true")) stats.horse_rate = 0;
 *return

@@ -96,4 +96,14 @@ ok(P.stowRoom(SB, "morvath_signet", s).n === 0 && /proof of a death/.test(P.stow
 s = fresh({ has_honeycomb: true });
 ok(P.stowRoom(SB, "honeycomb", s).n === 0 && /bear/.test(P.stowRoom(SB, "honeycomb", s).why), "a quest keep tag refuses while the quest is open");
 s.lsf_bear_healed = true; ok(P.stowRoom(SB, "honeycomb", s).n === 1, "and stows once the tag is released");
+// a horse left on a tile keeps its saddlebags there, and the refusal says where
+global.window.Overworld = { nodes: { bx: { name: "The Brackwater Marshes" } } };
+s = fresh({ has_horse: false, horse_where: "bx", has_hooded_lantern: true });
+ok(P.stowRoom(SB, "hooded_lantern", s).n === 0 && P.stowRoom(SB, "hooded_lantern", s).why === "With your horse at The Brackwater Marshes.", "the bags are with the horse where it was left");
+delete global.window.Overworld;
+// the camp stash: 50 pounds, open only on the camp page (stow_page_camp)
+s = fresh({ has_horse: false, has_pitch_torch: true, spare_pitch_torch: 2, page_id: 30, stow_page_camp: 30, has_plate_harness: true });
+ok(P.stowUnits("camp", "pitch_torch", 3).moved === 3 && s.stow_camp_pitch_torch === 3, "stow torches at the camp");
+ok(P.stowRoom("camp", "plate_harness", s).n === 0 && /full/.test(P.stowRoom("camp", "plate_harness", s).why), "a 65-pound harness does not fit the 50-pound stash");
+s.page_id = 31; ok(P.stowRoom("camp", "pitch_torch", s).n === 0 && P.stowRoom("camp", "pitch_torch", s).why === "Your camp is not here.", "shut away from the camp page");
 console.log("containers: " + n + " checks passed");

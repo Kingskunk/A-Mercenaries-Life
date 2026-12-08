@@ -4,6 +4,11 @@
  *
  * It reads web/mygame/holdings.js: opening the panel first settles every owned holding up to today (safe to repeat), so the numbers are always current. It shows state only:
  * no instructions (the no-UI-prose rule). Coin is collected in person at the holding, never here (the designer's pick).
+ *
+ * 2026-12-08 (MECHANIC_IDEAS.md, "Mount roster"): the panel is the books of everything the player owns and owes, not only what earns. Two more tabs: No. 7 Lantern
+ * Lane (mw_holding_owned: the upgrades, the one being made, the storage) and Mounts (where each mount is, what is owed for it, and the days before a stable sells it).
+ * The Summary tab adds what is owed. The rail button shows for any of these, and carries a badge (shell.js) counting the mounts a stable will soon keep or sell.
+ * Today the Mounts tab has one row, the horse (has_horse / horse_*); the roster adds rows in piece C.
  */
 (function () {
   "use strict";
@@ -19,7 +24,67 @@
     Object.keys(h.HOLDINGS).forEach(function (id) { if (truthy(s[h.HOLDINGS[id].owned])) out.push(id); });
     return out;
   }
-  function available() { return owned(statsNow()).length > 0; }
+  function num(v) { return Number(v) || 0; }
+  function lantern(s) { return truthy(s.mw_holding_owned); }
+  function place(id) { var O = window.Overworld, n = O && O.nodes ? O.nodes[String(id)] : null; return n ? n.name : "somewhere on the road"; }
+  function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+  // One row per mount: where it is, what is owed for it now, and when a stable keeps or sells it (alert: that is three days off or less).
+  function mounts(s) {
+    var withYou = truthy(s.has_horse), away = !withYou && !!s.horse_at;
+    if (!withYou && !away) return [];
+    var O = window.Overworld, today = num(s.campaign_day), r = { name: String(s.horse_name || "Your horse"), sex: String(s.horse_sex || ""), where: "", owed: 0, due: "", alert: false };
+    if (withYou) {
+      r.where = "With you";
+      r.owed = num(s.horse_owed);
+      var unpaid = num(s.horse_unpaid_days);
+      if (unpaid > 0) { var left = Math.max(0, 3 - unpaid); r.due = left <= 0 ? "Kept for board today" : "Kept for board after " + plural(left, "more unpaid day"); r.alert = true; }
+    } else if (s.horse_state === "stable") {
+      r.where = "In the stable at " + place(s.horse_at) + (s.horse_stable_why === "kept" ? ", kept for board" : "");
+      r.owed = O && O.horseFee ? O.horseFee(s) : 0;
+      var hl = O && O.horseHoldLeft ? O.horseHoldLeft(s) : 0;
+      r.due = "Sold " + (hl <= 0 ? "after today" : hl === 1 ? "after tomorrow" : "in " + hl + " days");
+      r.alert = hl <= 3;
+    } else if (s.horse_state === "bolted") {
+      r.where = "Ran off from " + place(s.horse_lost_at || s.horse_at);
+    } else {
+      var camp = !!s.camp_tile && String(s.camp_tile) === String(s.horse_at) && today <= num(s.camp_day) + 10;
+      var gone = Math.max(0, today - num(s.horse_left_day));
+      r.where = (camp ? "On your camp's picket line at " : "Tethered at ") + place(s.horse_at) + (gone ? ", left " + plural(gone, "day") + " ago" : ", left today");
+    }
+    return [r];
+  }
+  function extras(s) { var t = []; if (lantern(s)) t.push("lantern"); if (mounts(s).length) t.push("mounts"); return t; }
+  function available() { var s = statsNow(); return owned(s).length > 0 || extras(s).length > 0; }
+  // the rail's badge: how many mounts a stable will soon keep or sell
+  function alerts() { return mounts(statsNow()).filter(function (r) { return r.alert; }).length; }
+  var UPGRADES = [ ["bed", "Bed"], ["tub", "Wash tub"], ["hearth", "Cooking hearth"], ["storage", "Fitted storage"] ];
+  function lanternTab(s) {
+    var today = num(s.campaign_day), pend = String(s.mw_holding_upgrade_pending_id || ""), ready = num(s.mw_holding_upgrade_ready_day);
+    var out = "<div class=\"hp-grid\"><div><span class=\"hp-label\">Where</span>Middle Ward, Port Valen</div>";
+    UPGRADES.forEach(function (u) {
+      var line = truthy(s["mw_holding_" + u[0] + "_upgrade"]) ? "Built" :
+        (pend === u[0] ? (today >= ready ? "Finished, waiting to be fitted" : "Being made, ready " + (ready - today === 1 ? "tomorrow" : "in " + (ready - today) + " days")) : "None");
+      out += "<div><span class=\"hp-label\">" + esc(u[1]) + "</span>" + esc(line) + "</div>";
+    });
+    var P = window.InventoryPanel, st = truthy(s.mw_holding_storage_upgrade) && P && P.containerOf ? P.containerOf("lantern_lane", s) : null;
+    if (st) out += "<div><span class=\"hp-label\">In storage</span>" + esc(Math.round(st.total * 10) / 10) + " of " + esc(st.capacity) + " lb" + (st.entries.length ? ", " + esc(plural(st.entries.length, "kind")) + " of goods" : "") + "</div>";
+    return out + "</div>";
+  }
+  function mountsTab(s) {
+    var rows = mounts(s);
+    return "<table class=\"hp-weeks\"><thead><tr><th>Mount</th><th>Where</th><th>Owed</th><th>Due</th></tr></thead><tbody>" + rows.map(function (r) {
+      return "<tr" + (r.alert ? " class=\"hp-noted\"" : "") + "><td>" + esc(r.name) + (r.sex ? " <span class=\"hp-sub-inline\">" + esc(r.sex) + "</span>" : "") + "</td><td>" + esc(r.where) +
+        "</td><td>" + (r.owed > 0 ? esc(short(r.owed)) : "Nothing") + "</td><td>" + esc(r.due) + "</td></tr>";
+    }).join("") + "</tbody></table>";
+  }
+  function owedTable(s) {
+    var rows = mounts(s).filter(function (r) { return r.owed > 0 || r.due; });
+    var total = rows.reduce(function (a, r) { return a + r.owed; }, 0);
+    if (!rows.length) return "<p class=\"hp-sub\">Owed</p><p class=\"hp-empty\">Nothing owed.</p>";
+    return "<p class=\"hp-sub\">Owed</p><table class=\"hp-weeks hp-sum\"><thead><tr><th>For</th><th>Owed</th><th>Due</th></tr></thead><tbody>" + rows.map(function (r) {
+      return "<tr" + (r.alert ? " class=\"hp-noted\"" : "") + "><td>" + esc(r.name) + "</td><td>" + esc(short(r.owed)) + "</td><td>" + esc(r.due) + "</td></tr>";
+    }).join("") + (rows.length > 1 ? "<tr class=\"hp-total\"><td>All</td><td>" + esc(short(total)) + "</td><td></td></tr>" : "") + "</tbody></table>";
+  }
   function short(c) {
     c = Math.max(0, Math.floor(Number(c) || 0));
     var g = Math.floor(c / 100), sv = Math.floor((c % 100) / 10), cp = c % 10, t = "";
@@ -133,6 +198,7 @@
   }
 
   function summaryTab(ids, s) {
+    if (!ids.length) return owedTable(s);
     var h = H(), waiting = 0, total = 0, recent = 0;
     var rows = ids.map(function (id) {
       var st = h.state(s, id) || { held: 0, total: 0, weeks: [] };
@@ -142,18 +208,21 @@
     }).join("");
     return "<table class=\"hp-weeks hp-sum\"><thead><tr><th>Holding</th><th>Last four weeks</th><th>Waiting</th><th>Your share so far</th></tr></thead><tbody>" + rows +
       (ids.length > 1 ? "<tr class=\"hp-total\"><td>All holdings</td><td>" + esc(short(recent)) + "</td><td>" + esc(short(waiting)) + "</td><td>" + esc(short(total)) + "</td></tr>" : "") +
-      "</tbody></table>";
+      "</tbody></table>" + owedTable(s);
   }
 
   function paint() {
-    var s = statsNow(), h = H(), ids = owned(s);
-    if (!h || !ids.length) { close(); return; }
-    if (tab !== "summary" && ids.indexOf(tab) < 0) tab = ids[0];
+    var s = statsNow(), h = H(), ids = owned(s), more = extras(s), all = ids.concat(more);
+    if (!h || !all.length) { close(); return; }
+    if (tab !== "summary" && all.indexOf(tab) < 0) tab = all[0];
+    var TITLE = { lantern: "No. 7 Lantern Lane", mounts: "Mounts" };
     var head = "<div class=\"hp-head\"><h2>Holdings</h2><button type=\"button\" class=\"hp-close\" data-act=\"close\" aria-label=\"Close holdings\">×</button></div>";
     var tabs = "<div class=\"hp-tabs\" role=\"tablist\">" + ids.map(function (id) {
       return "<button type=\"button\" role=\"tab\" data-tab=\"" + esc(id) + "\" aria-selected=\"" + (tab === id) + "\"" + (tab === id ? " class=\"on\"" : "") + ">" + esc(h.HOLDINGS[id].name) + "</button>";
+    }).join("") + more.map(function (id) {
+      return "<button type=\"button\" role=\"tab\" data-tab=\"" + id + "\" aria-selected=\"" + (tab === id) + "\"" + (tab === id ? " class=\"on\"" : "") + ">" + TITLE[id] + "</button>";
     }).join("") + "<button type=\"button\" role=\"tab\" data-tab=\"summary\" aria-selected=\"" + (tab === "summary") + "\"" + (tab === "summary" ? " class=\"on\"" : "") + ">Summary</button></div>";
-    var body = tab === "summary" ? summaryTab(ids, s) : farmTab(tab, s);
+    var body = tab === "summary" ? summaryTab(ids, s) : tab === "lantern" ? lanternTab(s) : tab === "mounts" ? mountsTab(s) : farmTab(tab, s);
     dlg.innerHTML = head + tabs + "<div class=\"hp-body\">" + body + "</div>";
   }
 
@@ -161,7 +230,7 @@
     var s = statsNow(), h = H();
     if (!h) return;
     var ids = owned(s);
-    if (!ids.length) return;
+    if (!ids.length && !extras(s).length) return;
     ids.forEach(function (id) { h.settle(s, id); });   // bring every holding up to today first (safe to repeat)
     build();
     paint();
@@ -175,5 +244,5 @@
   function close() { if (dlg && dlg.open) dlg.close(); }
   function toggle() { if (dlg && dlg.open) close(); else open(); }
 
-  window.HoldingsPanel = { open: open, close: close, toggle: toggle, available: available };
+  window.HoldingsPanel = { open: open, close: close, toggle: toggle, available: available, alerts: alerts };
 })();

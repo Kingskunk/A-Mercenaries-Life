@@ -243,5 +243,17 @@ window.DISCARD_DATA = {
   "jewelry_ruby_pearl_necklace": {"kind":"neck"},
   "jewelry_sapphire_gold_ring": {"kind":"ring"},
   "jewelry_ruby_gold_ring": {"kind":"ring"},
-  "jewelry_diamond_gold_ring": {"kind":"ring"}
+  "jewelry_diamond_gold_ring": {"kind":"ring"},
+  "linen_tunic": {"kind":"armor"},
+  "wool_doublet": {"kind":"armor"},
+  "greatcoat": {"kind":"armor"},
+  "raincoat": {"kind":"armor"},
+  "wool_cloak": {"kind":"cloak"},
+  "straw_hat": {"kind":"head"},
+  "wool_cap": {"kind":"head"},
+  "rain_hood": {"kind":"head"},
+  "leather_gloves": {"kind":"hands"},
+  "linen_scarf": {"kind":"neck"},
+  "hobnailed_boots": {"kind":"feet"},
+  "wool_sash": {"kind":"waist"}
 };

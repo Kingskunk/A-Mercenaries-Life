@@ -2134,7 +2134,6 @@ Angel waits behind the counter, one finger resting beside the handbell. Her smil
 *comment SELLING: Angel buys anything at 35% of retail and asks no questions (prices in equipment.txt
 *comment gear_sale_value). Nothing she cannot take is listed, and starting gear is never in the table.
 *gosub cut_pawn_open_panel
-*temp pawn_has_sale ((((((has_brigandine) or (has_chain_jack)) or ((has_timber_axe) or (has_stiletto))) or (((has_torvald_iron_sallet) or (has_torvald_hide_cap)) or ((has_iron_crowbar) or (has_toll_seal_ring)))) or (has_plate_harness)) or ((((((has_longsword) or (has_shortsword)) or ((has_rapier) or (has_scimitar))) or (((has_warhammer) or (has_greataxe)) or ((has_mace) or (has_handaxe)))) or ((has_greatsword) or (has_maul))) or (has_longbow)))
 *choice
   *if (nine_court_stage = "appraising")
     # Head upstairs to check in with Lyra.
@@ -2145,9 +2144,6 @@ Angel waits behind the counter, one finger resting beside the handbell. Her smil
   *if (has_ressa_hale_ring)
     # Put the gold ring engraved R. H. on the counter. [4 Gold Crowns, 2 Silver Marks]
       *goto cut_pawn_hale_ring
-  *if (pawn_has_sale)
-    # Put something on the counter to sell.
-      *goto cut_pawn_sell
   *if (not(cut_pawn_stock_seen))
     # "What is all this?"
       *set cut_pawn_stock_seen true
@@ -2188,15 +2184,6 @@ Angel turns it beneath the lamp, tests the band against a black stone, and studi
 
 *page_break Step back from the counter…
 *goto cut_pawn_hub
-
-*label cut_pawn_sell
-Angel clears a square of felt on the counter. "Put it there," she says. "You can tell me the story if it helps you part with it. It will not help the price."
-*gosub cut_pawn_open_panel
-*choice
-  # Take it back from the counter.
-    *goto cut_pawn_hub
-  # ⚖ Settle up the trade panel.
-    *goto cut_pawn_settle
 
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

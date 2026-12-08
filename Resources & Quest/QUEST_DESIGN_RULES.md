@@ -23,7 +23,7 @@ Design guidelines for authoring quests, side contracts, investigations, hubs, an
   Never design quests as an exponentially branching tree where every option splits into a permanently separate path. Instead, use **Branch-and-Bottleneck** structure:
   * **The Shared Spine:** The quest follows a linear spine of 3–5 milestone beats (Hook → Investigation → Confrontation → Climax).
   * **Local Tactical Expression:** At each obstacle, offer 3 distinct approaches across archetypes (Combat/STR, Finesse/DEX, Social/CHA, Cunning/INT/WIS, or Arcane). Each option has its own check, flavor, and immediate cost or advantage (health lost, spell used, a piece of leverage found, or an alarm raised), then **converges back to the next shared beat**.
-  * **Climax Divergence:** Reserve true structural branching for the **Climax / Resolution Beat**, where earlier clues, alarms, or leverage unlock or alter the final endings. How many endings a quest has depends on its story, not on a quota (see §4).
+  * **Climax & Resolution:** Earlier clues, alarms, or leverage shape how the climax plays out and on what terms it ends. Do not force multiple branching endings just to fill a quota (see §4).
 * **The Rule of Three Applies to Obstacles, Not Transitions:**
   Offering three options means giving three tactical ways through a major challenge beat. Simple navigation, room transitions, or binary gates (e.g., *"Climb the ladder"* vs. *"Step back to the lane"*) only need two options or a clean transition—never invent filler choices just to hit three.
 * **Archetype Parity:** Balance major challenge beats across character builds:
@@ -61,7 +61,7 @@ Design guidelines for authoring quests, side contracts, investigations, hubs, an
 
 ---
 
-## 4. Economy, Rewards & Mercenary Dilemmas
+## 4. Economy, Rewards & Quest Endings
 
 * **Currency Scale (10:1 System):**
   * `10 Copper Bits = 1 Silver Mark`
@@ -77,13 +77,11 @@ Design guidelines for authoring quests, side contracts, investigations, hubs, an
   Scale payouts to **danger, risk, time, and the patron's purse** rather than arbitrary brackets. A quick street job should feel meaningful against a laborer's daily copper; a dangerous bust or recovery should stack up against months of soldier pay; large faction operations deal in gold crowns.
 * **Carried Tools Unlock Extra Options; They Never Gate the Path:**
   Catalog tools (rope, lanterns, repair kits, lockpicks, manacles, chalk) give a prepared player an extra or easier approach, and single-use supplies are spent when used. A player without the tool must always still have a viable route—a harder check, a cost, or a detour. Likewise, worn clothing affects comfort, exposure, or social difficulty, never whether a path is possible at all.
-* **Endings Fit the Quest (The Mercenary Dilemma Is a Tool, Not a Quota):** Give a quest the endings its situation actually offers, and never invent one to fill a slot. Ask: *would someone in this scene really offer or allow this path?* If not, cut it.
-  * **Small side quests** (a lost animal, an errand, one confrontation): one success and one failure are usually enough. Different ways of succeeding (paid or unpaid, a grudge earned, a favour owed) can be variations inside one ending, tracked with a flag rather than a new ending.
-  * **Larger quests and faction contracts:** when the situation offers real temptation or leverage, offer the routes below that fit. Two is fine and three is the most, and avoid a flat good/evil choice.
-  * **The three routes, as a reference:**
-    * **The Lawful / Institutional Route (Legitimacy & Standing):** Honoring the contract, upholding local law, or backing established authorities. Pays standard rates, builds lawful reputation, and keeps local standing safe, at the cost of passing up bigger illicit profits.
-    * **The Pragmatic / Underworld Route (Immediate Profit):** Exploiting the situation for maximum coin—taking a bribe, skimming cargo, or fencing contraband. Pays double or triple the contract fee up front, at the cost of institutional standing and local goodwill.
-    * **The Strategic / Leverage Route (Long-Term Influence):** Turning the crisis into lasting political leverage, blackmail, an ongoing informant, or access to specialist services, trading immediate cash for long-term power.
+* **Keep Endings Simple and Grounded in the Story:** Give a quest only the endings its situation naturally produces—never invent extra routes to fill a quota or fit a formula.
+  * **One-and-done quests are normal:** Most quests should start, finish, and bring closure in a single quest without setting up a sequel. One clear success (plus a lesser or failed outcome when failure fits) is often all a quest needs.
+  * **Change the terms, not the timeline:** Different ways of resolving a job—clean vs. messy, extra coin vs. goodwill, someone spared vs. crossed, a detail uncovered vs. missed—usually work best as variations inside one ending tracked with small flags, rather than separate branching timelines.
+  * **Early chapters in a quest chain:** When a quest *is* meant to continue into a later chapter, converge on one clean world state for the next part to pick up from. Let earlier choices carry forward through flags (who trusts or resents you, what you kept or learned, a favor owed) rather than splitting the story into separate branches that future chapters have to juggle.
+  * **Standalone dilemmas and chain finales:** Save true world-splitting endings for standalone quests or the final chapter of a chain—and even then, include a second path (such as taking a side deal, backing another party, or walking away) only when someone in the scene would genuinely offer or allow it.
 
 ---
 

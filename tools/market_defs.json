@@ -15,82 +15,504 @@
     "kindDepth is the standard target stock by kind of good; priceTiers scales it by how cheap the good is (cheap goods are held deep, costly ones shallow). One-of-a-kind goods are the ones the shop rules already sell once only (not stackable, not a counted salvage or ingredient): they are fixed and never move, except the ids listed under 'ordinary' (the plain rings, which the user ruled ordinary goods on 2026-10-24)."
   ],
   "kindDepth": {
-    "weapon": 4, "armor": 3, "shield": 3, "head": 4, "cloak": 4, "hands": 3, "feet": 4, "neck": 3, "ring": 3,
-    "tool": 6, "consumable": 8, "valuable": 3, "salvage": 12, "ingredient": 12
+    "weapon": 4,
+    "armor": 3,
+    "shield": 3,
+    "head": 4,
+    "cloak": 4,
+    "hands": 3,
+    "feet": 4,
+    "neck": 3,
+    "ring": 3,
+    "tool": 6,
+    "consumable": 8,
+    "valuable": 3,
+    "salvage": 12,
+    "ingredient": 12
   },
   "priceTiers": [
-    { "upTo": 3, "mult": 4 },
-    { "upTo": 10, "mult": 2.5 },
-    { "upTo": 40, "mult": 1.5 },
-    { "upTo": 150, "mult": 1 },
-    { "upTo": 1000000, "mult": 0.6 }
+    {
+      "upTo": 3,
+      "mult": 4
+    },
+    {
+      "upTo": 10,
+      "mult": 2.5
+    },
+    {
+      "upTo": 40,
+      "mult": 1.5
+    },
+    {
+      "upTo": 150,
+      "mult": 1
+    },
+    {
+      "upTo": 1000000,
+      "mult": 0.6
+    }
   ],
-  "ordinary": ["jewelry_silver_ring", "jewelry_gold_ring", "jewelry_sapphire_gold_ring", "jewelry_ruby_gold_ring", "jewelry_diamond_gold_ring"],
+  "ordinary": [
+    "jewelry_silver_ring",
+    "jewelry_gold_ring",
+    "jewelry_sapphire_gold_ring",
+    "jewelry_ruby_gold_ring",
+    "jewelry_diamond_gold_ring"
+  ],
   "minDepth": 3,
   "appetite": {
     "_readme": "A commodity market spends at most this share of its purse (its target) on ONE good a day (2026-10-24, the user: a hill village would not throw all its gold at wool or timber it has lived without). stocked: a good the market holds; unstocked: a good with no maker in its reach.",
-    "stocked": 0.1, "unstocked": 0.03
+    "stocked": 0.1,
+    "unstocked": 0.03
   },
   "rumor": {
     "_readme": "Rumors (web/mygame/tradebook.js, equipment.txt market_rumor_check): once a day at each open market, in the open hours, the player quietly rolls the best of Perception, Investigation and Persuasion against the DC of the market's tier. A success teaches them the prices of the nearest market they hold no data for (the next nearest when they hold it, and when they hold every one, it freshens the oldest). dc: by the market's tier. memory: how many markets the trade book holds, visited and heard each (the hover card shows exactly these). age: [margin, days old] pairs, the first whose margin is met applies (beat the DC by 5 or more: today's prices; by 1 to 4: two days old; just meeting it: three). A natural 20 teaches two markets. swing: how far a good's price level must have moved (as a fraction) over the last 30 days for a rumor to mention it (news is change; a lasting gap, like fish far from the sea, is not).",
-    "dc": { "village market": 10, "town market": 12, "city market": 14 },
-    "memory": { "visited": 3, "heard": 3 },
-    "age": [[5, 0], [1, 2], [0, 3]],
+    "dc": {
+      "village market": 10,
+      "town market": 12,
+      "city market": 14
+    },
+    "memory": {
+      "visited": 3,
+      "heard": 3
+    },
+    "age": [
+      [
+        5,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
     "swing": 0.4
   },
   "settlements": {
     "_readme": "Who lives where (2026-10-24, proposed by Claude from each settlement's size on the map; the user may change them; anon is how a rumor or a board may refer to the place, never its name): the people a settlement feeds, by overworld tile. A settlement that makes nothing still eats; a tile without a market (Whitefold) still draws on the makers and still counts.",
-    "pv": { "name": "Port Valen", "pop": 9000, "anon": "the port city" }, "af": { "name": "Alderford", "pop": 2400, "anon": "the river town" }, "tm": { "name": "Timbermouth", "pop": 1800, "anon": "the timber town" },
-    "mc": { "name": "Marlcross", "pop": 650, "anon": "a grain village" }, "fv": { "name": "Barleycross", "pop": 550, "anon": "a farming village" }, "rv": { "name": "Redvein", "pop": 500, "anon": "a mining village" },
-    "bw": { "name": "Brinewick", "pop": 450, "anon": "a salt village on the tidal flats" }, "wf": { "name": "Whitefold", "pop": 420, "anon": "a hill village" }, "fo": { "name": "Ashrun Holt", "pop": 350, "anon": "a forest village" },
-    "lg": { "name": "Langston", "pop": 3000, "anon": "the walled market town" },
-    "fm": { "name": "Fallowmere", "pop": 700, "anon": "a farming village by a pond" }, "nv": { "name": "Barolo", "pop": 600, "anon": "a vineyard village" }, "bm": { "name": "Broadmead", "pop": 480, "anon": "a sheep and horse village" },
-    "dm": { "name": "Dunmow", "pop": 4500, "anon": "the walled city" }, "hk": { "name": "Harwick", "pop": 2000, "anon": "a border market town" }, "ht": { "name": "Hartwell", "pop": 2600, "anon": "a busy market town" },
-    "rm": { "name": "Reedmere", "pop": 450, "anon": "a reed-marsh village" }, "oc": { "name": "Oatcroft", "pop": 600, "anon": "a grain village" }, "cb": { "name": "Caldby", "pop": 500, "anon": "a hill-farming village" },
-    "es": { "name": "Esthorpe", "pop": 300, "anon": "an archers' hamlet" }, "ad": { "name": "Addercombe", "pop": 350, "anon": "a village by an old manor" }, "ml": { "name": "Millstow", "pop": 650, "anon": "a milling village" },
-    "rn2": { "name": "Oxworth", "pop": 550, "anon": "a droving village" }, "pc": { "name": "Palmcote", "pop": 500, "anon": "an olive-grove village" },
-    "fw": { "name": "Dennholt", "pop": 150, "anon": "a quarry fort" }
+    "pv": {
+      "name": "Port Valen",
+      "pop": 9000,
+      "anon": "the port city"
+    },
+    "af": {
+      "name": "Alderford",
+      "pop": 2400,
+      "anon": "the river town"
+    },
+    "tm": {
+      "name": "Timbermouth",
+      "pop": 1800,
+      "anon": "the timber town"
+    },
+    "mc": {
+      "name": "Marlcross",
+      "pop": 650,
+      "anon": "a grain village"
+    },
+    "fv": {
+      "name": "Barleycross",
+      "pop": 550,
+      "anon": "a farming village"
+    },
+    "rv": {
+      "name": "Redvein",
+      "pop": 500,
+      "anon": "a mining village"
+    },
+    "bw": {
+      "name": "Brinewick",
+      "pop": 450,
+      "anon": "a salt village on the tidal flats"
+    },
+    "wf": {
+      "name": "Whitefold",
+      "pop": 420,
+      "anon": "a hill village"
+    },
+    "fo": {
+      "name": "Ashrun Holt",
+      "pop": 350,
+      "anon": "a forest village"
+    },
+    "lg": {
+      "name": "Langston",
+      "pop": 3000,
+      "anon": "the walled market town"
+    },
+    "fm": {
+      "name": "Fallowmere",
+      "pop": 700,
+      "anon": "a farming village by a pond"
+    },
+    "nv": {
+      "name": "Barolo",
+      "pop": 600,
+      "anon": "a vineyard village"
+    },
+    "bm": {
+      "name": "Broadmead",
+      "pop": 480,
+      "anon": "a sheep and horse village"
+    },
+    "dm": {
+      "name": "Dunmow",
+      "pop": 4500,
+      "anon": "the walled city"
+    },
+    "hk": {
+      "name": "Harwick",
+      "pop": 2000,
+      "anon": "a border market town"
+    },
+    "ht": {
+      "name": "Hartwell",
+      "pop": 2600,
+      "anon": "a busy market town"
+    },
+    "rm": {
+      "name": "Reedmere",
+      "pop": 450,
+      "anon": "a reed-marsh village"
+    },
+    "oc": {
+      "name": "Oatcroft",
+      "pop": 600,
+      "anon": "a grain village"
+    },
+    "cb": {
+      "name": "Caldby",
+      "pop": 500,
+      "anon": "a hill-farming village"
+    },
+    "es": {
+      "name": "Esthorpe",
+      "pop": 300,
+      "anon": "an archers' hamlet"
+    },
+    "ad": {
+      "name": "Addercombe",
+      "pop": 350,
+      "anon": "a village by an old manor"
+    },
+    "ml": {
+      "name": "Millstow",
+      "pop": 650,
+      "anon": "a milling village"
+    },
+    "rn2": {
+      "name": "Oxworth",
+      "pop": 550,
+      "anon": "a droving village"
+    },
+    "pc": {
+      "name": "Palmcote",
+      "pop": 500,
+      "anon": "an olive-grove village"
+    },
+    "fw": {
+      "name": "Dennholt",
+      "pop": 150,
+      "anon": "a quarry fort"
+    }
   },
   "world": {
     "_readme": "The food-cycle model (web/mygame/world.js, tools/gen_world.js). margin: the region's makers can turn out this many times what every settlement eats; coverFloor: a maker can always turn out at least this many times what the settlements drawing on it want of it, so no settlement is starved for ever just because its only maker in reach is a small one; pullExp: a settlement's pull on a maker is (population / 1000) ^ this, so a big city outbids a village when there is not enough to go round; capExp: a maker's capacity share is its tier weight x population ^ this; minDemand: units a day every settlement wants of every good at least (so every market feels its own makers). A good can override coverFloor and pullExp in its own tools/gear_catalog.json commodity block (fish does, 2026-11-11: Timbermouth is a minor maker eaten almost whole by its own townsfolk, leaving Barleycross starved on the global setting) -- most goods have none and use these defaults unchanged.",
-    "margin": 1.2, "coverFloor": 1.1, "pullExp": 0.12, "capExp": 0.3, "minDemand": 3
+    "margin": 1.2,
+    "coverFloor": 1.1,
+    "pullExp": 0.12,
+    "capExp": 0.3,
+    "minDemand": 3
   },
   "demand": {
     "_readme": "Units a day that a thousand people use of each commodity (a unit is one item: a sack, a loaf, a bar). A good that is only worked (iron ore, hides) has none here and is eaten by industry below.",
-    "grain": 90, "barley_loaf": 150, "root_vegetable_bundle": 60, "onions": 25, "potatoes": 60, "cabbage": 30, "pumpkin": 15, "tomatoes": 15, "orchard_apple": 30, "grapes": 18, "wine": 6, "hemp": 4,
-    "farm_eggs": 60, "dressed_chicken": 12, "cheese": 25, "fish": 50, "salt": 15, "beeswax": 5, "boar_meat": 8, "venison": 6, "beef": 8, "honey": 3, "butter": 20, "animal_fat": 20,
-    "iron_bar": 10, "charcoal": 40, "longshade_timber": 25, "wool": 12, "wool_cloth": 10, "leather": 8, "furs": 2, "boar_tusk": 0.5, "elk_antler": 0.5,
-    "olives": 12, "oil": 10, "flax": 3, "linen": 8
+    "grain": 90,
+    "barley_loaf": 150,
+    "root_vegetable_bundle": 60,
+    "onions": 25,
+    "potatoes": 60,
+    "cabbage": 30,
+    "pumpkin": 15,
+    "tomatoes": 15,
+    "orchard_apple": 30,
+    "grapes": 18,
+    "wine": 6,
+    "hemp": 4,
+    "farm_eggs": 60,
+    "dressed_chicken": 12,
+    "cheese": 25,
+    "fish": 50,
+    "salt": 15,
+    "beeswax": 5,
+    "boar_meat": 8,
+    "venison": 6,
+    "beef": 8,
+    "honey": 3,
+    "butter": 20,
+    "animal_fat": 20,
+    "iron_bar": 10,
+    "charcoal": 40,
+    "longshade_timber": 25,
+    "wool": 12,
+    "wool_cloth": 10,
+    "leather": 8,
+    "furs": 2,
+    "boar_tusk": 0.5,
+    "elk_antler": 0.5,
+    "olives": 12,
+    "oil": 10,
+    "flax": 3,
+    "linen": 8
   },
   "industry": {
     "_readme": "What a settlement's trades eat, units a day: forges eat ore and charcoal, weavers wool, tanneries hides, smiths bars, and builders and lime burners use limestone; fat goes to the tanneries (dressing leather), the looms and the forge (scouring wool, greasing tools) and the port's ship stores and chandlers.",
-    "af": { "iron_ore": 110, "charcoal": 70, "wool": 80, "iron_bar": 30, "limestone": 20, "animal_fat": 10, "beeswax": 10 },
-    "tm": { "raw_hide": 50, "longshade_timber": 40, "charcoal": 15, "leather": 10, "limestone": 8, "animal_fat": 6, "beeswax": 8 },
-    "pv": { "iron_bar": 40, "wool_cloth": 25, "leather": 20, "salt": 25, "limestone": 45, "beeswax": 30, "fish": 25, "raw_hide": 10, "charcoal": 30, "animal_fat": 20 },
-    "bw": { "limestone": 8 },
-    "fo": { "raw_hide": 12 },
-    "rv": { "charcoal": 10 },
-    "dm": { "flax": 25 },
-    "ht": { "olives": 15 },
-    "hk": { "wool": 10, "raw_hide": 10 },
-    "fw": { "grain": 15, "barley_loaf": 22, "root_vegetable_bundle": 10, "potatoes": 10, "cabbage": 5, "salt": 3 }
+    "af": {
+      "iron_ore": 110,
+      "charcoal": 70,
+      "wool": 80,
+      "iron_bar": 30,
+      "limestone": 20,
+      "animal_fat": 10,
+      "beeswax": 10
+    },
+    "tm": {
+      "raw_hide": 50,
+      "longshade_timber": 40,
+      "charcoal": 15,
+      "leather": 10,
+      "limestone": 8,
+      "animal_fat": 6,
+      "beeswax": 8
+    },
+    "pv": {
+      "iron_bar": 40,
+      "wool_cloth": 25,
+      "leather": 20,
+      "salt": 25,
+      "limestone": 45,
+      "beeswax": 30,
+      "fish": 25,
+      "raw_hide": 10,
+      "charcoal": 30,
+      "animal_fat": 20
+    },
+    "bw": {
+      "limestone": 8
+    },
+    "fo": {
+      "raw_hide": 12
+    },
+    "rv": {
+      "charcoal": 10
+    },
+    "dm": {
+      "flax": 25
+    },
+    "ht": {
+      "olives": 15
+    },
+    "hk": {
+      "wool": 10,
+      "raw_hide": 10
+    },
+    "fw": {
+      "grain": 15,
+      "barley_loaf": 22,
+      "root_vegetable_bundle": 10,
+      "potatoes": 10,
+      "cabbage": 5,
+      "salt": 3
+    }
   },
   "dseason": {
     "_readme": "How demand swings over the year (spring, summer, autumn, winter; a year averages 1): fuel and wool and furs in winter, salt for the autumn curing. Anything not listed is flat.",
-    "charcoal": [0.8, 0.5, 0.9, 1.8], "longshade_timber": [0.9, 0.8, 1.0, 1.4], "wool": [0.9, 0.7, 1.1, 1.4], "wool_cloth": [0.8, 0.6, 1.1, 1.6], "furs": [0.3, 0.2, 1.0, 2.0],
-    "salt": [0.8, 1.0, 1.7, 0.9], "beeswax": [0.9, 0.8, 1.0, 1.3], "limestone": [0.7, 1.2, 1.3, 0.8], "grapes": [0.6, 1.1, 1.8, 0.5], "wine": [0.9, 0.9, 1.0, 1.2],
-    "olives": [0.6, 1.0, 1.8, 0.5], "oil": [0.9, 0.9, 1.0, 1.2]
+    "charcoal": [
+      0.8,
+      0.5,
+      0.9,
+      1.8
+    ],
+    "longshade_timber": [
+      0.9,
+      0.8,
+      1,
+      1.4
+    ],
+    "wool": [
+      0.9,
+      0.7,
+      1.1,
+      1.4
+    ],
+    "wool_cloth": [
+      0.8,
+      0.6,
+      1.1,
+      1.6
+    ],
+    "furs": [
+      0.3,
+      0.2,
+      1,
+      2
+    ],
+    "salt": [
+      0.8,
+      1,
+      1.7,
+      0.9
+    ],
+    "beeswax": [
+      0.9,
+      0.8,
+      1,
+      1.3
+    ],
+    "limestone": [
+      0.7,
+      1.2,
+      1.3,
+      0.8
+    ],
+    "grapes": [
+      0.6,
+      1.1,
+      1.8,
+      0.5
+    ],
+    "wine": [
+      0.9,
+      0.9,
+      1,
+      1.2
+    ],
+    "olives": [
+      0.6,
+      1,
+      1.8,
+      0.5
+    ],
+    "oil": [
+      0.9,
+      0.9,
+      1,
+      1.2
+    ]
   },
   "inputs": {
     "_readme": "What a ware is worked from, for the shops that carry a tile and \"inputs\": true (a smith, a tailor, a general store): the share of its price that is the cost of each input commodity. A ware's price level follows (1 - the shares) + each share x the input's price ratio at the shop's tile (web/mygame/world.js), so iron bars and leather and cloth going up or down move the smiths' and tailors' prices. byItem beats byKind. Jewelry, one-of-a-kind pieces, potions, scrolls and food are not listed.",
     "byKind": {
-      "weapon": { "iron_bar": 0.35 }, "armor": { "iron_bar": 0.45 }, "shield": { "iron_bar": 0.3 }, "head": { "iron_bar": 0.4 },
-      "cloak": { "wool_cloth": 0.5 }, "hands": { "leather": 0.45 }, "feet": { "leather": 0.5 }, "waist": { "leather": 0.5 }, "neck": { "wool_cloth": 0.4 }
+      "weapon": {
+        "iron_bar": 0.35
+      },
+      "armor": {
+        "iron_bar": 0.45
+      },
+      "shield": {
+        "iron_bar": 0.3
+      },
+      "head": {
+        "iron_bar": 0.4
+      },
+      "cloak": {
+        "wool_cloth": 0.5
+      },
+      "hands": {
+        "leather": 0.45
+      },
+      "feet": {
+        "leather": 0.5
+      },
+      "waist": {
+        "leather": 0.5
+      },
+      "neck": {
+        "wool_cloth": 0.4
+      }
     },
     "byItem": {
-      "brigandine": { "leather": 0.3, "iron_bar": 0.2 }, "chain_jack": { "iron_bar": 0.55 }, "plate_harness": { "iron_bar": 0.6 }, "buff_coat": { "leather": 0.5 },
-      "longshade_quarterstaff": {}, "longshade_spear": { "iron_bar": 0.15 }, "longshade_shortbow": {}, "hunting_bow": {}, "cord_sling": {}, "road_club": {}, "torvald_hide_cap": { "leather": 0.5 }, "felt_hat": { "wool_cloth": 0.5 }, "fur_cap": { "leather": 0.2, "wool_cloth": 0.2 },
-      "lye_soap": { "animal_fat": 0.5 }, "grease_flask": { "animal_fat": 0.5 }, "warming_liniment": { "animal_fat": 0.25 }
+      "brigandine": {
+        "leather": 0.3,
+        "iron_bar": 0.2
+      },
+      "chain_jack": {
+        "iron_bar": 0.55
+      },
+      "plate_harness": {
+        "iron_bar": 0.6
+      },
+      "buff_coat": {
+        "leather": 0.5
+      },
+      "longshade_quarterstaff": {},
+      "longshade_spear": {
+        "iron_bar": 0.15
+      },
+      "longshade_shortbow": {},
+      "hunting_bow": {},
+      "cord_sling": {},
+      "road_club": {},
+      "torvald_hide_cap": {
+        "leather": 0.5
+      },
+      "felt_hat": {
+        "wool_cloth": 0.5
+      },
+      "fur_cap": {
+        "leather": 0.2,
+        "wool_cloth": 0.2
+      },
+      "lye_soap": {
+        "animal_fat": 0.5
+      },
+      "grease_flask": {
+        "animal_fat": 0.5
+      },
+      "warming_liniment": {
+        "animal_fat": 0.25
+      },
+      "linen_tunic": {
+        "linen": 0.5
+      },
+      "wool_doublet": {
+        "wool_cloth": 0.45,
+        "linen": 0.1
+      },
+      "greatcoat": {
+        "wool_cloth": 0.6
+      },
+      "raincoat": {
+        "wool_cloth": 0.35,
+        "beeswax": 0.2
+      },
+      "wool_cloak": {
+        "wool_cloth": 0.55
+      },
+      "straw_hat": {},
+      "wool_cap": {
+        "wool_cloth": 0.35
+      },
+      "rain_hood": {
+        "wool_cloth": 0.25,
+        "beeswax": 0.15
+      },
+      "leather_gloves": {
+        "leather": 0.45
+      },
+      "linen_scarf": {
+        "linen": 0.4
+      },
+      "hobnailed_boots": {
+        "leather": 0.4,
+        "iron_bar": 0.15
+      },
+      "wool_sash": {
+        "wool_cloth": 0.4
+      }
     }
   },
   "events": {
@@ -869,58 +1291,411 @@
   },
   "commodity": {
     "_readme": "The distance model for open markets (see tools/gen_markets.js and tools/freight_routes.js). perMile: the price rises this share of the base for every effective freight mile from the nearest maker; band: the price level (times the base) any commodity keeps to anywhere, 0.75 to 1.5 (the user, 2026-10-27: a short hop must not pay double); classes: a good names its range in the catalog (commodity.range) -- local and regional keep to the band, far widens the band's top by widen for every effective freight mile from the nearest maker, up to ceiling, and has no reach limit; reach is the class's freight-cost distance (a good's own commodity.reach overrides it); cost: the price level AT the source (a major maker sells under the base, a minor one at it); supplyHalf: the freight-cost distance at which a maker's share of a market's shelf has halved (it keeps falling, never to nothing); weight: a maker's share of a usual shelf; minSupply: below this a market makes nothing of a good; unsuppliedShare and useRate: a market with no supply wants a thin shelf (a share of the usual) and uses a share of it each day.",
-    "perMile": 0.005, "supplyHalf": 30, "minSupply": 0.1,
-    "band": { "min": 0.75, "max": 1.5 },
-    "classes": {
-      "local":    { "reach": 45 },
-      "regional": { "reach": 150 },
-      "far":      { "widen": 0.0025, "ceiling": 3.0 }
+    "perMile": 0.005,
+    "supplyHalf": 30,
+    "minSupply": 0.1,
+    "band": {
+      "min": 0.75,
+      "max": 1.5
     },
-    "cost": { "major": 0.9, "minor": 1.0 },
-    "weight": { "major": 1, "minor": 0.25 },
-    "unsuppliedShare": 0.1, "useRate": 0.05
+    "classes": {
+      "local": {
+        "reach": 45
+      },
+      "regional": {
+        "reach": 150
+      },
+      "far": {
+        "widen": 0.0025,
+        "ceiling": 3
+      }
+    },
+    "cost": {
+      "major": 0.9,
+      "minor": 1
+    },
+    "weight": {
+      "major": 1,
+      "minor": 0.25
+    },
+    "unsuppliedShare": 0.1,
+    "useRate": 0.05
   },
-  "defaults": { "regen": { "stock": 0.1, "purse": 0.1 }, "mult": 1 },
+  "defaults": {
+    "regen": {
+      "stock": 0.1,
+      "purse": 0.1
+    },
+    "mult": 1
+  },
   "merchants": {
-    "halda":       { "tile": "pv", "inputs": true, "tier": "city shop", "purse": 3500,  "depthMult": 1.5 },
-    "ambrose":     { "tier": "city shop", "purse": 1800,  "depthMult": 1.2 },
-    "hollis":      { "tile": "pv", "inputs": true, "tier": "city shop", "purse": 4000,  "depthMult": 1.5 },
-    "vael":        { "tile": "pv", "inputs": true, "tier": "city shop", "purse": 1500,  "depthMult": 1 },
-    "tailor":      { "tile": "pv", "inputs": true, "tier": "city shop", "purse": 8000,  "depthMult": 1 },
-    "inklamp":     { "tier": "city shop", "purse": 6000,  "depthMult": 1 },
-    "jeweler":     { "tier": "city shop", "purse": 20000, "depthMult": 1 },
-    "pawn":        { "tier": "city shop", "purse": 5000,  "depthMult": 1.5 },
-    "works":       { "tile": "tm", "inputs": true, "tier": "town shop", "purse": 600,   "depthMult": 1 },
-    "tmstore":     { "tile": "tm", "inputs": true, "tier": "town shop", "purse": 1200,  "depthMult": 1.2 },
-    "afstore":     { "tile": "af", "inputs": true, "tier": "town shop", "purse": 800,   "depthMult": 1 },
-    "torvald":     { "tile": "af", "inputs": true, "tier": "town shop", "purse": 1500,  "depthMult": 1.2 },
-    "tomlin":      { "tile": "lg", "inputs": true, "tier": "town shop", "purse": 1400,  "depthMult": 1.1 },
-    "lgstore":     { "tile": "lg", "inputs": true, "tier": "town shop", "purse": 1300,  "depthMult": 1.2 },
-    "htstore":     { "tile": "ht", "inputs": true, "tier": "town shop", "purse": 1500,  "depthMult": 1.2 },
-    "htsmith":     { "tile": "ht", "inputs": true, "tier": "town shop", "purse": 1800,  "depthMult": 1.2 },
-    "barley_farm": { "tier": "village market", "tile": "fv", "commodities": true, "purse": 900, "depthMult": 3, "buyShare": 0.8, "regen": { "stock": 0.2, "purse": 0.1 } },
-    "tm_market":   { "tier": "town market", "tile": "tm", "commodities": true, "purse": 3000, "depthMult": 4, "buyShare": 0.8, "regen": { "stock": 0.2, "purse": 0.1 } },
-    "bw_market":   { "tier": "village market", "tile": "bw", "commodities": true, "purse": 1200, "depthMult": 3, "buyShare": 0.8, "regen": { "stock": 0.2, "purse": 0.1 } },
-    "ah_market":   { "tier": "village market", "tile": "fo", "commodities": true, "purse": 800, "depthMult": 3, "buyShare": 0.8, "regen": { "stock": 0.2, "purse": 0.1 } },
-    "mc_market":   { "tier": "village market", "tile": "mc", "commodities": true, "purse": 1200, "depthMult": 3, "buyShare": 0.8, "regen": { "stock": 0.2, "purse": 0.1 } },
-    "af_market":   { "tier": "town market", "tile": "af", "commodities": true, "purse": 3500, "depthMult": 4, "buyShare": 0.8, "regen": { "stock": 0.2, "purse": 0.1 } },
-    "rv_market":   { "tier": "village market", "tile": "rv", "commodities": true, "purse": 1000, "depthMult": 3, "buyShare": 0.8, "regen": { "stock": 0.2, "purse": 0.1 } },
-    "wf_market":   { "tier": "village market", "tile": "wf", "commodities": true, "purse": 900, "depthMult": 3, "buyShare": 0.8, "regen": { "stock": 0.2, "purse": 0.1 } },
-    "pv_market":   { "tier": "city market", "tile": "pv", "commodities": true, "purse": 15000, "depthMult": 6, "buyShare": 0.8, "regen": { "stock": 0.25, "purse": 0.1 } },
-    "lg_market":   { "tier": "town market", "tile": "lg", "commodities": true, "purse": 5000, "depthMult": 5, "buyShare": 0.8, "regen": { "stock": 0.2, "purse": 0.1 } },
-    "fm_market": { "tier": "village market", "tile": "fm", "commodities": true, "purse": 1000, "depthMult": 3, "buyShare": 0.8, "regen": { "stock": 0.2, "purse": 0.1 } },
-    "ox_market": { "tier": "village market", "tile": "rn2", "commodities": true, "purse": 1000, "depthMult": 3, "buyShare": 0.8, "regen": { "stock": 0.2, "purse": 0.1 } },
-    "pc_market": { "tier": "village market", "tile": "pc", "commodities": true, "purse": 1000, "depthMult": 3, "buyShare": 0.8, "regen": { "stock": 0.2, "purse": 0.1 } },
-    "ml_market": { "tier": "village market", "tile": "ml", "commodities": true, "purse": 1100, "depthMult": 3, "buyShare": 0.8, "regen": { "stock": 0.2, "purse": 0.1 } },
-    "eth_market": { "tier": "village market", "tile": "es", "commodities": true, "purse": 700, "depthMult": 3, "buyShare": 0.8, "regen": { "stock": 0.2, "purse": 0.1 } },
-    "adc_market": { "tier": "village market", "tile": "ad", "commodities": true, "purse": 750, "depthMult": 3, "buyShare": 0.8, "regen": { "stock": 0.2, "purse": 0.1 } },
-    "dnh_market": { "tier": "village market", "tile": "fw", "commodities": true, "purse": 650, "depthMult": 3, "buyShare": 0.8, "regen": { "stock": 0.2, "purse": 0.1 } },
-    "ht_market": { "tier": "town market", "tile": "ht", "commodities": true, "purse": 4500, "depthMult": 5, "buyShare": 0.8, "regen": { "stock": 0.2, "purse": 0.1 } },
-    "bm_fair": { "tier": "village market", "tile": "bm", "commodities": true, "purse": 1400, "depthMult": 3, "buyShare": 0.8, "regen": { "stock": 0.2, "purse": 0.1 } },
-    "ba_market": { "tier": "village market", "tile": "nv", "commodities": true, "purse": 1500, "depthMult": 3, "buyShare": 0.8, "regen": { "stock": 0.2, "purse": 0.1 } },
-    "trapper":     { "tier": "stall",     "purse": 150,   "depthMult": 0.8 },
-    "hideyard":    { "tier": "yard",      "purse": 400,   "depthMult": 1 },
-    "eth_lodge":   { "tile": "es", "inputs": true, "tier": "village shop", "purse": 400, "depthMult": 0.8 },
-    "adc_levy":    { "tile": "ad", "inputs": true, "tier": "village shop", "purse": 450, "depthMult": 0.8 }
+    "halda": {
+      "tile": "pv",
+      "inputs": true,
+      "tier": "city shop",
+      "purse": 3500,
+      "depthMult": 1.5
+    },
+    "ambrose": {
+      "tier": "city shop",
+      "purse": 1800,
+      "depthMult": 1.2
+    },
+    "hollis": {
+      "tile": "pv",
+      "inputs": true,
+      "tier": "city shop",
+      "purse": 4000,
+      "depthMult": 1.5
+    },
+    "vael": {
+      "tile": "pv",
+      "inputs": true,
+      "tier": "city shop",
+      "purse": 1500,
+      "depthMult": 1
+    },
+    "tailor": {
+      "tile": "pv",
+      "inputs": true,
+      "tier": "city shop",
+      "purse": 8000,
+      "depthMult": 1
+    },
+    "inklamp": {
+      "tier": "city shop",
+      "purse": 6000,
+      "depthMult": 1
+    },
+    "jeweler": {
+      "tier": "city shop",
+      "purse": 20000,
+      "depthMult": 1
+    },
+    "pawn": {
+      "tier": "city shop",
+      "purse": 5000,
+      "depthMult": 1.5
+    },
+    "works": {
+      "tile": "tm",
+      "inputs": true,
+      "tier": "town shop",
+      "purse": 600,
+      "depthMult": 1
+    },
+    "tmstore": {
+      "tile": "tm",
+      "inputs": true,
+      "tier": "town shop",
+      "purse": 1200,
+      "depthMult": 1.2
+    },
+    "afstore": {
+      "tile": "af",
+      "inputs": true,
+      "tier": "town shop",
+      "purse": 800,
+      "depthMult": 1
+    },
+    "torvald": {
+      "tile": "af",
+      "inputs": true,
+      "tier": "town shop",
+      "purse": 1500,
+      "depthMult": 1.2
+    },
+    "tomlin": {
+      "tile": "lg",
+      "inputs": true,
+      "tier": "town shop",
+      "purse": 1400,
+      "depthMult": 1.1
+    },
+    "lgstore": {
+      "tile": "lg",
+      "inputs": true,
+      "tier": "town shop",
+      "purse": 1300,
+      "depthMult": 1.2
+    },
+    "htstore": {
+      "tile": "ht",
+      "inputs": true,
+      "tier": "town shop",
+      "purse": 1500,
+      "depthMult": 1.2
+    },
+    "htsmith": {
+      "tile": "ht",
+      "inputs": true,
+      "tier": "town shop",
+      "purse": 1800,
+      "depthMult": 1.2
+    },
+    "barley_farm": {
+      "tier": "village market",
+      "tile": "fv",
+      "commodities": true,
+      "purse": 900,
+      "depthMult": 3,
+      "buyShare": 0.8,
+      "regen": {
+        "stock": 0.2,
+        "purse": 0.1
+      }
+    },
+    "tm_market": {
+      "tier": "town market",
+      "tile": "tm",
+      "commodities": true,
+      "purse": 3000,
+      "depthMult": 4,
+      "buyShare": 0.8,
+      "regen": {
+        "stock": 0.2,
+        "purse": 0.1
+      }
+    },
+    "bw_market": {
+      "tier": "village market",
+      "tile": "bw",
+      "commodities": true,
+      "purse": 1200,
+      "depthMult": 3,
+      "buyShare": 0.8,
+      "regen": {
+        "stock": 0.2,
+        "purse": 0.1
+      }
+    },
+    "ah_market": {
+      "tier": "village market",
+      "tile": "fo",
+      "commodities": true,
+      "purse": 800,
+      "depthMult": 3,
+      "buyShare": 0.8,
+      "regen": {
+        "stock": 0.2,
+        "purse": 0.1
+      }
+    },
+    "mc_market": {
+      "tier": "village market",
+      "tile": "mc",
+      "commodities": true,
+      "purse": 1200,
+      "depthMult": 3,
+      "buyShare": 0.8,
+      "regen": {
+        "stock": 0.2,
+        "purse": 0.1
+      }
+    },
+    "af_market": {
+      "tier": "town market",
+      "tile": "af",
+      "commodities": true,
+      "purse": 3500,
+      "depthMult": 4,
+      "buyShare": 0.8,
+      "regen": {
+        "stock": 0.2,
+        "purse": 0.1
+      }
+    },
+    "rv_market": {
+      "tier": "village market",
+      "tile": "rv",
+      "commodities": true,
+      "purse": 1000,
+      "depthMult": 3,
+      "buyShare": 0.8,
+      "regen": {
+        "stock": 0.2,
+        "purse": 0.1
+      }
+    },
+    "wf_market": {
+      "tier": "village market",
+      "tile": "wf",
+      "commodities": true,
+      "purse": 900,
+      "depthMult": 3,
+      "buyShare": 0.8,
+      "regen": {
+        "stock": 0.2,
+        "purse": 0.1
+      }
+    },
+    "pv_market": {
+      "tier": "city market",
+      "tile": "pv",
+      "commodities": true,
+      "purse": 15000,
+      "depthMult": 6,
+      "buyShare": 0.8,
+      "regen": {
+        "stock": 0.25,
+        "purse": 0.1
+      }
+    },
+    "lg_market": {
+      "tier": "town market",
+      "tile": "lg",
+      "commodities": true,
+      "purse": 5000,
+      "depthMult": 5,
+      "buyShare": 0.8,
+      "regen": {
+        "stock": 0.2,
+        "purse": 0.1
+      }
+    },
+    "fm_market": {
+      "tier": "village market",
+      "tile": "fm",
+      "commodities": true,
+      "purse": 1000,
+      "depthMult": 3,
+      "buyShare": 0.8,
+      "regen": {
+        "stock": 0.2,
+        "purse": 0.1
+      }
+    },
+    "ox_market": {
+      "tier": "village market",
+      "tile": "rn2",
+      "commodities": true,
+      "purse": 1000,
+      "depthMult": 3,
+      "buyShare": 0.8,
+      "regen": {
+        "stock": 0.2,
+        "purse": 0.1
+      }
+    },
+    "pc_market": {
+      "tier": "village market",
+      "tile": "pc",
+      "commodities": true,
+      "purse": 1000,
+      "depthMult": 3,
+      "buyShare": 0.8,
+      "regen": {
+        "stock": 0.2,
+        "purse": 0.1
+      }
+    },
+    "ml_market": {
+      "tier": "village market",
+      "tile": "ml",
+      "commodities": true,
+      "purse": 1100,
+      "depthMult": 3,
+      "buyShare": 0.8,
+      "regen": {
+        "stock": 0.2,
+        "purse": 0.1
+      }
+    },
+    "eth_market": {
+      "tier": "village market",
+      "tile": "es",
+      "commodities": true,
+      "purse": 700,
+      "depthMult": 3,
+      "buyShare": 0.8,
+      "regen": {
+        "stock": 0.2,
+        "purse": 0.1
+      }
+    },
+    "adc_market": {
+      "tier": "village market",
+      "tile": "ad",
+      "commodities": true,
+      "purse": 750,
+      "depthMult": 3,
+      "buyShare": 0.8,
+      "regen": {
+        "stock": 0.2,
+        "purse": 0.1
+      }
+    },
+    "dnh_market": {
+      "tier": "village market",
+      "tile": "fw",
+      "commodities": true,
+      "purse": 650,
+      "depthMult": 3,
+      "buyShare": 0.8,
+      "regen": {
+        "stock": 0.2,
+        "purse": 0.1
+      }
+    },
+    "ht_market": {
+      "tier": "town market",
+      "tile": "ht",
+      "commodities": true,
+      "purse": 4500,
+      "depthMult": 5,
+      "buyShare": 0.8,
+      "regen": {
+        "stock": 0.2,
+        "purse": 0.1
+      }
+    },
+    "bm_fair": {
+      "tier": "village market",
+      "tile": "bm",
+      "commodities": true,
+      "purse": 1400,
+      "depthMult": 3,
+      "buyShare": 0.8,
+      "regen": {
+        "stock": 0.2,
+        "purse": 0.1
+      }
+    },
+    "ba_market": {
+      "tier": "village market",
+      "tile": "nv",
+      "commodities": true,
+      "purse": 1500,
+      "depthMult": 3,
+      "buyShare": 0.8,
+      "regen": {
+        "stock": 0.2,
+        "purse": 0.1
+      }
+    },
+    "trapper": {
+      "tier": "stall",
+      "purse": 150,
+      "depthMult": 0.8
+    },
+    "hideyard": {
+      "tier": "yard",
+      "purse": 400,
+      "depthMult": 1
+    },
+    "eth_lodge": {
+      "tile": "es",
+      "inputs": true,
+      "tier": "village shop",
+      "purse": 400,
+      "depthMult": 0.8
+    },
+    "adc_levy": {
+      "tile": "ad",
+      "inputs": true,
+      "tier": "village shop",
+      "purse": 450,
+      "depthMult": 0.8
+    }
   }
 }

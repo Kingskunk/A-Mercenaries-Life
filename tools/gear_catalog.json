@@ -310,7 +310,7 @@
       "retail": 30,
       "weight": 3,
       "minutes": 10,
-      "hint": "+1 AC, Counts as Armor",
+      "hint": "+1 AC, Counts as Armor; rain -10%, heat +10%",
       "blurb": "A plain riveted iron skullcap with a small touchmark stamped into the brow.",
       "quotes": {
         "halda": "\"It turns a glancing blow,\" she says."
@@ -336,6 +336,10 @@
         "badgeOn": "Equipped, +1 AC",
         "badgeOff": "Stowed",
         "equipText": "Wear the Iron Skullcap instead [+1 AC]."
+      },
+      "traits": {
+        "wet": 10,
+        "heat": -10
       }
     },
     {
@@ -360,6 +364,10 @@
         "badgeOn": "Equipped",
         "badgeOff": "Stowed",
         "equipText": "Wear the Leather Watch Cap instead."
+      },
+      "traits": {
+        "cold": 10,
+        "wet": 5
       }
     },
     {
@@ -371,7 +379,7 @@
       "weight": 20,
       "minutes": 20,
       "tier": "medium",
-      "hint": "Medium Armor: AC 13 + DEX, max +2",
+      "hint": "Medium Armor: AC 13 + DEX, max +2; cold -20%, rain -10%, heat +20%",
       "blurb": "A quilted coat with rows of small iron studs sewn between layers of wool and canvas.",
       "quotes": {
         "halda": "\"It'll turn a blow,\" she says. \"It won't turn a bad decision.\""
@@ -393,6 +401,11 @@
         "badgeOn": "Worn, Medium Armor",
         "badgeOff": "Stowed",
         "equipText": "Wear the Studded Gambeson instead [Medium Armor: AC 13 + DEX, max +2]."
+      },
+      "traits": {
+        "cold": 20,
+        "wet": 10,
+        "heat": -20
       }
     },
     {
@@ -404,7 +417,7 @@
       "weight": 25,
       "minutes": 20,
       "tier": "medium",
-      "hint": "Medium Armor: AC 13 + DEX, max +2",
+      "hint": "Medium Armor: AC 13 + DEX, max +2; cold -10%, rain -5%, heat +15%",
       "blurb": "Every link is closed by hand, and the seams at the neck and hips are doubled.",
       "quotes": {
         "halda": "\"Rings are honest,\" she says. \"I checked every one.\""
@@ -426,6 +439,11 @@
         "badgeOn": "Worn, Medium Armor",
         "badgeOff": "Stowed",
         "equipText": "Wear the Iron Chain Shirt instead [Medium Armor: AC 13 + DEX, max +2]."
+      },
+      "traits": {
+        "cold": 10,
+        "wet": 5,
+        "heat": -15
       }
     },
     {
@@ -437,7 +455,7 @@
       "weight": 65,
       "minutes": 40,
       "tier": "heavy",
-      "hint": "Heavy Armor: AC 16, no DEX bonus",
+      "hint": "Heavy Armor: AC 16, no DEX bonus; cold -15%, rain -20%, heat +35%",
       "blurb": "Overlapping iron plates over a mail coat, the shoulders hinged and the hip plates lapped like roof tiles.",
       "quotes": {
         "halda": "\"Good for a bad day,\" she says. \"Bad for a long walk.\""
@@ -459,6 +477,11 @@
         "badgeOn": "Worn, Heavy Armor",
         "badgeOff": "Stowed",
         "equipText": "Wear the Iron Plate Harness instead [Heavy Armor: AC 16, no DEX bonus]."
+      },
+      "traits": {
+        "cold": 15,
+        "wet": 20,
+        "heat": -35
       }
     },
     {
@@ -3141,14 +3164,18 @@
         "badgeOff": "Stowed"
       },
       "tier": "none",
-      "hint": "Cloth armor: AC 10 + DEX; +1d4 to the poison damage of your spells",
+      "hint": "Cloth armor: AC 10 + DEX; +1d4 to the poison damage of your spells; cold -10%, rain -10%",
       "warn": [
         {
           "when": "(not(armor_type = \"cloth\"))",
           "text": "Replaces the armor you are wearing"
         }
       ],
-      "stack": false
+      "stack": false,
+      "traits": {
+        "cold": 10,
+        "wet": 10
+      }
     },
     {
       "id": "longshade_quarterstaff",
@@ -5764,7 +5791,7 @@
       "weight": 12,
       "minutes": 20,
       "tier": "medium",
-      "hint": "Medium Armor: AC 12 + DEX, max +2",
+      "hint": "Medium Armor: AC 12 + DEX, max +2; cold -20%, rain -10%, heat +20%",
       "blurb": "A heavy coat of cured hides laced in overlapping layers, with the fur left on at the shoulders.",
       "sell": {
         "general": 50,
@@ -5783,6 +5810,11 @@
         "badgeOn": "Worn, Medium Armor",
         "badgeOff": "Stowed",
         "equipText": "Wear the Hide Armor instead [Medium Armor: AC 12 + DEX, max +2]."
+      },
+      "traits": {
+        "cold": 20,
+        "wet": 10,
+        "heat": -20
       }
     },
     {
@@ -5794,7 +5826,7 @@
       "weight": 13,
       "minutes": 20,
       "tier": "light",
-      "hint": "Light Armor: AC 12 + DEX",
+      "hint": "Light Armor: AC 12 + DEX; cold -10%, rain -15%, heat +10%",
       "blurb": "A close-fitted coat of boiled leather set with rows of iron rivets, cut to move with the body.",
       "sell": {
         "general": 50,
@@ -5812,6 +5844,11 @@
         "badgeOn": "Worn, Light Armor",
         "badgeOff": "Stowed",
         "equipText": "Wear the Studded Leather instead [Light Armor: AC 12 + DEX]."
+      },
+      "traits": {
+        "cold": 10,
+        "wet": 15,
+        "heat": -10
       }
     },
     {
@@ -5823,7 +5860,7 @@
       "weight": 40,
       "minutes": 20,
       "tier": "heavy",
-      "hint": "Heavy Armor: AC 14 (no DEX)",
+      "hint": "Heavy Armor: AC 14 (no DEX); cold -15%, rain -15%, heat +25%",
       "blurb": "A long leather coat with heavy iron rings sewn flat across it, one beside the next, from collar to knee.",
       "sell": {
         "smith": 50,
@@ -5842,6 +5879,11 @@
         "badgeOn": "Worn, Heavy Armor",
         "badgeOff": "Stowed",
         "equipText": "Wear the Ring Mail instead [Heavy Armor: AC 14 (no DEX)]."
+      },
+      "traits": {
+        "cold": 15,
+        "wet": 15,
+        "heat": -25
       }
     },
     {
@@ -5853,7 +5895,7 @@
       "weight": 20,
       "minutes": 20,
       "tier": "medium",
-      "hint": "Medium Armor: AC 14 + DEX, max +2",
+      "hint": "Medium Armor: AC 14 + DEX, max +2; cold -5%, rain -15%, heat +15%",
       "blurb": "A fitted steel plate for the chest and back, strapped at the sides, with a skirt of leather below the waist.",
       "sell": {
         "smith": 50,
@@ -5872,6 +5914,11 @@
         "badgeOn": "Worn, Medium Armor",
         "badgeOff": "Stowed",
         "equipText": "Wear the Breastplate instead [Medium Armor: AC 14 + DEX, max +2]."
+      },
+      "traits": {
+        "cold": 5,
+        "wet": 15,
+        "heat": -15
       }
     },
     {
@@ -6511,6 +6558,371 @@
       },
       "inventory": {
         "category": "accessories"
+      }
+    },
+    {
+      "id": "linen_tunic",
+      "kind": "armor",
+      "name": "linen tunic",
+      "title": "Linen Tunic",
+      "retail": 30,
+      "weight": 2,
+      "minutes": 15,
+      "tier": "none",
+      "hint": "Cloth armor: AC 10 + DEX; heat -25%",
+      "blurb": "A loose-cut tunic of pale unbleached linen with a laced throat and rolled cuffs, woven light enough to let a summer breeze through.",
+      "sell": {
+        "tailor": 40
+      },
+      "traits": {
+        "heat": 25
+      },
+      "loadout": {
+        "armor": "linen-tunic",
+        "desc": "Linen Tunic",
+        "type": "cloth",
+        "prose": "linen tunic",
+        "ac": 10
+      },
+      "dossier": {
+        "line": "Loose pale linen tunic woven light for summer roads",
+        "equipText": "Wear the Linen Tunic instead [Cloth armor: AC 10 + DEX].",
+        "badgeOn": "Worn, Cloth Armor",
+        "badgeOff": "Stowed"
+      },
+      "warn": [
+        {
+          "when": "(not(armor_type = \"cloth\"))",
+          "text": "Replaces the armor you are wearing"
+        }
+      ]
+    },
+    {
+      "id": "wool_doublet",
+      "kind": "armor",
+      "name": "wool doublet",
+      "title": "Wool Doublet",
+      "retail": 60,
+      "weight": 3,
+      "minutes": 20,
+      "tier": "none",
+      "hint": "Cloth armor: AC 10 + DEX; cold -15%, rain -10%",
+      "blurb": "A fitted doublet of close-woven moss-green wool lined with plain linen, buttoned cleanly to the throat for road or town.",
+      "sell": {
+        "tailor": 40
+      },
+      "traits": {
+        "cold": 15,
+        "wet": 10
+      },
+      "loadout": {
+        "armor": "wool-doublet",
+        "desc": "Wool Doublet",
+        "type": "cloth",
+        "prose": "wool doublet",
+        "ac": 10
+      },
+      "dossier": {
+        "line": "Fitted moss-green wool doublet lined with plain linen",
+        "equipText": "Wear the Wool Doublet instead [Cloth armor: AC 10 + DEX].",
+        "badgeOn": "Worn, Cloth Armor",
+        "badgeOff": "Stowed"
+      },
+      "warn": [
+        {
+          "when": "(not(armor_type = \"cloth\"))",
+          "text": "Replaces the armor you are wearing"
+        }
+      ]
+    },
+    {
+      "id": "greatcoat",
+      "kind": "armor",
+      "name": "greatcoat",
+      "title": "Greatcoat",
+      "retail": 80,
+      "weight": 6,
+      "minutes": 20,
+      "tier": "none",
+      "hint": "Cloth armor: AC 10 + DEX; cold -30%, rain -15%, heat +25%",
+      "blurb": "A heavy double-breasted coat of fulled peat-brown wool with a wide folded collar, deep pockets, and bone buttons built for winter miles.",
+      "sell": {
+        "tailor": 40
+      },
+      "traits": {
+        "cold": 30,
+        "wet": 15,
+        "heat": -25
+      },
+      "loadout": {
+        "armor": "greatcoat",
+        "desc": "Greatcoat",
+        "type": "cloth",
+        "prose": "heavy wool greatcoat",
+        "ac": 10
+      },
+      "dossier": {
+        "line": "Heavy double-breasted fulled wool coat with wide collar",
+        "equipText": "Wear the Greatcoat instead [Cloth armor: AC 10 + DEX].",
+        "badgeOn": "Worn, Cloth Armor",
+        "badgeOff": "Stowed"
+      },
+      "warn": [
+        {
+          "when": "(not(armor_type = \"cloth\"))",
+          "text": "Replaces the armor you are wearing"
+        }
+      ]
+    },
+    {
+      "id": "raincoat",
+      "kind": "armor",
+      "name": "raincoat",
+      "title": "Raincoat",
+      "retail": 90,
+      "weight": 5,
+      "minutes": 20,
+      "tier": "none",
+      "hint": "Cloth armor: AC 10 + DEX; cold -15%, rain -35%, heat +15%",
+      "blurb": "A sturdy waxed-canvas coat in dark weathered brown with a high buttoned storm collar and a short shoulder capelet to turn driving rain.",
+      "sell": {
+        "tailor": 40
+      },
+      "traits": {
+        "cold": 15,
+        "wet": 35,
+        "heat": -15
+      },
+      "loadout": {
+        "armor": "raincoat",
+        "desc": "Raincoat",
+        "type": "cloth",
+        "prose": "waxed raincoat",
+        "ac": 10
+      },
+      "dossier": {
+        "line": "Waxed-canvas storm coat with shoulder capelet and horn buttons",
+        "equipText": "Wear the Raincoat instead [Cloth armor: AC 10 + DEX].",
+        "badgeOn": "Worn, Cloth Armor",
+        "badgeOff": "Stowed"
+      },
+      "warn": [
+        {
+          "when": "(not(armor_type = \"cloth\"))",
+          "text": "Replaces the armor you are wearing"
+        }
+      ]
+    },
+    {
+      "id": "wool_cloak",
+      "kind": "cloak",
+      "name": "wool cloak",
+      "title": "Wool Cloak",
+      "retail": 35,
+      "weight": 4.5,
+      "minutes": 15,
+      "blurb": "A thick cloak of river-fulled russet wool with a heavy hem and a plain iron pin, spun coarse enough to hold warmth through a damp wind.",
+      "sell": {
+        "tailor": 40
+      },
+      "traits": {
+        "cold": 60,
+        "wet": 25,
+        "heat": -15
+      },
+      "loadout": {
+        "desc": "Wool Cloak",
+        "prose": "wool cloak"
+      },
+      "dossier": {
+        "line": "Thick river-fulled russet wool cloak with an iron pin",
+        "equipText": "Wear the Wool Cloak instead."
+      }
+    },
+    {
+      "id": "straw_hat",
+      "kind": "head",
+      "name": "straw hat",
+      "title": "Straw Hat",
+      "retail": 8,
+      "weight": 0.3,
+      "minutes": 5,
+      "blurb": "A broad-brimmed hat of plaited wheat straw bound with a strip of dark hemp cord, light on the head under a high summer sun.",
+      "sell": {
+        "tailor": 40
+      },
+      "traits": {
+        "wet": 5,
+        "heat": 35
+      },
+      "loadout": {
+        "desc": "Straw Hat",
+        "prose": "straw hat",
+        "ac": 0,
+        "isArmor": false
+      },
+      "dossier": {
+        "line": "Broad-brimmed hat of plaited wheat straw",
+        "equipText": "Wear the Straw Hat instead.",
+        "badgeOn": "Worn",
+        "badgeOff": "Stowed"
+      }
+    },
+    {
+      "id": "wool_cap",
+      "kind": "head",
+      "name": "wool cap",
+      "title": "Wool Cap",
+      "retail": 12,
+      "weight": 0.3,
+      "minutes": 5,
+      "blurb": "A plain coarse-knit cap of heather-grey wool with a thick folded cuff that pulls down over the ears.",
+      "sell": {
+        "tailor": 40
+      },
+      "traits": {
+        "cold": 10
+      },
+      "loadout": {
+        "desc": "Wool Cap",
+        "prose": "wool cap",
+        "ac": 0,
+        "isArmor": false
+      },
+      "dossier": {
+        "line": "Coarse-knit heather-grey wool cap with a folded cuff",
+        "equipText": "Wear the Wool Cap instead.",
+        "badgeOn": "Worn",
+        "badgeOff": "Stowed"
+      }
+    },
+    {
+      "id": "rain_hood",
+      "kind": "head",
+      "name": "rain hood",
+      "title": "Rain Hood",
+      "retail": 30,
+      "weight": 0.7,
+      "minutes": 10,
+      "blurb": "A deep waxed-canvas hood with a short shoulder skirt and leather throat ties that keep rain from running down a collar.",
+      "sell": {
+        "tailor": 40
+      },
+      "traits": {
+        "cold": 10,
+        "wet": 25
+      },
+      "loadout": {
+        "desc": "Rain Hood",
+        "prose": "waxed rain hood",
+        "ac": 0,
+        "isArmor": false
+      },
+      "dossier": {
+        "line": "Deep waxed-canvas hood with a short shoulder skirt",
+        "equipText": "Wear the Rain Hood instead.",
+        "badgeOn": "Worn",
+        "badgeOff": "Stowed"
+      }
+    },
+    {
+      "id": "leather_gloves",
+      "kind": "hands",
+      "name": "pair of leather gloves",
+      "title": "Leather Gloves",
+      "retail": 35,
+      "weight": 0.5,
+      "minutes": 10,
+      "blurb": "Sturdy stitched work gloves of waxed brown calfskin that turn wet wind without stiffening the fingers.",
+      "sell": {
+        "tailor": 40
+      },
+      "traits": {
+        "cold": 10,
+        "wet": 15
+      },
+      "loadout": {
+        "desc": "Leather Gloves",
+        "prose": "leather gloves"
+      },
+      "dossier": {
+        "line": "Sturdy stitched work gloves of waxed brown calfskin",
+        "equipText": "Wear the Leather Gloves instead."
+      }
+    },
+    {
+      "id": "linen_scarf",
+      "kind": "neck",
+      "name": "linen scarf",
+      "title": "Linen Scarf",
+      "retail": 10,
+      "weight": 0.3,
+      "minutes": 5,
+      "blurb": "A light strip of pale undyed linen worn loose at the throat to keep dust and sun off the neck.",
+      "sell": {
+        "tailor": 40
+      },
+      "traits": {
+        "heat": 15
+      },
+      "loadout": {
+        "desc": "Linen Scarf",
+        "prose": "linen scarf"
+      },
+      "dossier": {
+        "line": "Light strip of pale undyed linen worn loose at the throat",
+        "equipText": "Wear the Linen Scarf instead."
+      }
+    },
+    {
+      "id": "hobnailed_boots",
+      "kind": "feet",
+      "name": "pair of hobnailed boots",
+      "title": "Hobnailed Boots",
+      "retail": 65,
+      "weight": 4.5,
+      "minutes": 15,
+      "blurb": "Heavy dark oxhide boots with thick double soles studded in iron hobnails for purchase on wet cobbles and steep scree.",
+      "sell": {
+        "tailor": 40
+      },
+      "traits": {
+        "cold": 10,
+        "wet": 10,
+        "footing": 1
+      },
+      "loadout": {
+        "desc": "Hobnailed Boots",
+        "prose": "hobnailed boots"
+      },
+      "dossier": {
+        "line": "Heavy oxhide boots with iron-hobnailed soles",
+        "equipText": "Wear the Hobnailed Boots instead."
+      }
+    },
+    {
+      "id": "wool_sash",
+      "kind": "waist",
+      "name": "wool sash",
+      "title": "Wool Sash",
+      "retail": 15,
+      "weight": 0.8,
+      "minutes": 5,
+      "blurb": "A thick band of striped fulled wool wound snug around the waist to seal out drafts beneath a coat.",
+      "sell": {
+        "tailor": 40
+      },
+      "traits": {
+        "cold": 15,
+        "heat": -10
+      },
+      "loadout": {
+        "desc": "Wool Sash",
+        "prose": "wool sash"
+      },
+      "dossier": {
+        "line": "Thick band of striped fulled wool worn snug at the waist",
+        "equipText": "Wear the Wool Sash instead."
       }
     }
   ],
@@ -8029,6 +8441,15 @@
         },
         {
           "id": "wool_muffler"
+        },
+        {
+          "id": "linen_tunic"
+        },
+        {
+          "id": "wool_doublet"
+        },
+        {
+          "id": "linen_scarf"
         }
       ],
       "menu": false
@@ -8110,6 +8531,15 @@
         },
         {
           "id": "court_coat"
+        },
+        {
+          "id": "linen_tunic"
+        },
+        {
+          "id": "wool_doublet"
+        },
+        {
+          "id": "linen_scarf"
         }
       ]
     },
@@ -8168,6 +8598,15 @@
         },
         {
           "id": "poisoners_robes"
+        },
+        {
+          "id": "linen_tunic"
+        },
+        {
+          "id": "wool_doublet"
+        },
+        {
+          "id": "linen_scarf"
         }
       ],
       "menu": false
@@ -9252,20 +9691,48 @@
       "goto": "ht_store_front",
       "menu": false,
       "items": [
-        { "id": "hemp_rope" },
-        { "id": "pitch_torch" },
-        { "id": "lamp_oil" },
-        { "id": "hooded_lantern" },
-        { "id": "tool_kit" },
-        { "id": "shovel" },
-        { "id": "tinderbox" },
-        { "id": "water_jug" },
-        { "id": "cooking_pot" },
-        { "id": "chalk_sticks" },
-        { "id": "camp_kit" },
-        { "id": "waxed_oilcloth" },
-        { "id": "lye_soap" },
-        { "id": "trail_rations" }
+        {
+          "id": "hemp_rope"
+        },
+        {
+          "id": "pitch_torch"
+        },
+        {
+          "id": "lamp_oil"
+        },
+        {
+          "id": "hooded_lantern"
+        },
+        {
+          "id": "tool_kit"
+        },
+        {
+          "id": "shovel"
+        },
+        {
+          "id": "tinderbox"
+        },
+        {
+          "id": "water_jug"
+        },
+        {
+          "id": "cooking_pot"
+        },
+        {
+          "id": "chalk_sticks"
+        },
+        {
+          "id": "camp_kit"
+        },
+        {
+          "id": "waxed_oilcloth"
+        },
+        {
+          "id": "lye_soap"
+        },
+        {
+          "id": "trail_rations"
+        }
       ]
     },
     {
@@ -9277,20 +9744,48 @@
       "goto": "ht_store_front",
       "menu": false,
       "items": [
-        { "id": "hemp_rope" },
-        { "id": "pitch_torch" },
-        { "id": "lamp_oil" },
-        { "id": "hooded_lantern" },
-        { "id": "tool_kit" },
-        { "id": "shovel" },
-        { "id": "tinderbox" },
-        { "id": "water_jug" },
-        { "id": "cooking_pot" },
-        { "id": "chalk_sticks" },
-        { "id": "camp_kit" },
-        { "id": "waxed_oilcloth" },
-        { "id": "lye_soap" },
-        { "id": "trail_rations" }
+        {
+          "id": "hemp_rope"
+        },
+        {
+          "id": "pitch_torch"
+        },
+        {
+          "id": "lamp_oil"
+        },
+        {
+          "id": "hooded_lantern"
+        },
+        {
+          "id": "tool_kit"
+        },
+        {
+          "id": "shovel"
+        },
+        {
+          "id": "tinderbox"
+        },
+        {
+          "id": "water_jug"
+        },
+        {
+          "id": "cooking_pot"
+        },
+        {
+          "id": "chalk_sticks"
+        },
+        {
+          "id": "camp_kit"
+        },
+        {
+          "id": "waxed_oilcloth"
+        },
+        {
+          "id": "lye_soap"
+        },
+        {
+          "id": "trail_rations"
+        }
       ]
     },
     {
@@ -9301,21 +9796,51 @@
       "goto": "ht_smith_front",
       "menu": false,
       "items": [
-        { "id": "brigandine" },
-        { "id": "chain_jack" },
-        { "id": "shield" },
-        { "id": "longsword" },
-        { "id": "shortsword" },
-        { "id": "rapier" },
-        { "id": "mace" },
-        { "id": "warhammer" },
-        { "id": "timber_axe" },
-        { "id": "stiletto" },
-        { "id": "iron_crowbar" },
-        { "id": "flail" },
-        { "id": "war_pick" },
-        { "id": "glaive" },
-        { "id": "breastplate" }
+        {
+          "id": "brigandine"
+        },
+        {
+          "id": "chain_jack"
+        },
+        {
+          "id": "shield"
+        },
+        {
+          "id": "longsword"
+        },
+        {
+          "id": "shortsword"
+        },
+        {
+          "id": "rapier"
+        },
+        {
+          "id": "mace"
+        },
+        {
+          "id": "warhammer"
+        },
+        {
+          "id": "timber_axe"
+        },
+        {
+          "id": "stiletto"
+        },
+        {
+          "id": "iron_crowbar"
+        },
+        {
+          "id": "flail"
+        },
+        {
+          "id": "war_pick"
+        },
+        {
+          "id": "glaive"
+        },
+        {
+          "id": "breastplate"
+        }
       ]
     },
     {
@@ -9327,40 +9852,108 @@
       "goto": "ht_smith_front",
       "menu": false,
       "items": [
-        { "id": "brigandine" },
-        { "id": "chain_jack" },
-        { "id": "plate_harness" },
-        { "id": "shield" },
-        { "id": "longsword" },
-        { "id": "shortsword" },
-        { "id": "rapier" },
-        { "id": "scimitar" },
-        { "id": "greatsword" },
-        { "id": "mace" },
-        { "id": "warhammer" },
-        { "id": "greataxe" },
-        { "id": "maul" },
-        { "id": "timber_axe" },
-        { "id": "stiletto" },
-        { "id": "iron_crowbar" },
-        { "id": "scrap_steel" },
-        { "id": "morningstar" },
-        { "id": "flail" },
-        { "id": "war_pick" },
-        { "id": "light_hammer" },
-        { "id": "pike" },
-        { "id": "glaive" },
-        { "id": "halberd" },
-        { "id": "heavy_crossbow" },
-        { "id": "longsword_plus1" },
-        { "id": "rapier_plus1" },
-        { "id": "dagger_plus1" },
-        { "id": "mace_plus1" },
-        { "id": "shortbow_plus1" },
-        { "id": "greataxe_plus1" },
-        { "id": "ice_spiked_greatclub" },
-        { "id": "ring_mail" },
-        { "id": "breastplate" }
+        {
+          "id": "brigandine"
+        },
+        {
+          "id": "chain_jack"
+        },
+        {
+          "id": "plate_harness"
+        },
+        {
+          "id": "shield"
+        },
+        {
+          "id": "longsword"
+        },
+        {
+          "id": "shortsword"
+        },
+        {
+          "id": "rapier"
+        },
+        {
+          "id": "scimitar"
+        },
+        {
+          "id": "greatsword"
+        },
+        {
+          "id": "mace"
+        },
+        {
+          "id": "warhammer"
+        },
+        {
+          "id": "greataxe"
+        },
+        {
+          "id": "maul"
+        },
+        {
+          "id": "timber_axe"
+        },
+        {
+          "id": "stiletto"
+        },
+        {
+          "id": "iron_crowbar"
+        },
+        {
+          "id": "scrap_steel"
+        },
+        {
+          "id": "morningstar"
+        },
+        {
+          "id": "flail"
+        },
+        {
+          "id": "war_pick"
+        },
+        {
+          "id": "light_hammer"
+        },
+        {
+          "id": "pike"
+        },
+        {
+          "id": "glaive"
+        },
+        {
+          "id": "halberd"
+        },
+        {
+          "id": "heavy_crossbow"
+        },
+        {
+          "id": "longsword_plus1"
+        },
+        {
+          "id": "rapier_plus1"
+        },
+        {
+          "id": "dagger_plus1"
+        },
+        {
+          "id": "mace_plus1"
+        },
+        {
+          "id": "shortbow_plus1"
+        },
+        {
+          "id": "greataxe_plus1"
+        },
+        {
+          "id": "ice_spiked_greatclub"
+        },
+        {
+          "id": "ring_mail"
+        },
+        {
+          "id": "breastplate"
+        }
       ]
     },
     {
@@ -9504,18 +10097,42 @@
       "goto": "adc_levy_counter",
       "menu": false,
       "items": [
-        { "id": "brigandine" },
-        { "id": "hide_armor" },
-        { "id": "studded_leather" },
-        { "id": "chain_jack" },
-        { "id": "torvald_iron_sallet" },
-        { "id": "torvald_hide_cap" },
-        { "id": "rough_spear" },
-        { "id": "shortsword" },
-        { "id": "handaxe" },
-        { "id": "mace" },
-        { "id": "javelin" },
-        { "id": "cord_sling" }
+        {
+          "id": "brigandine"
+        },
+        {
+          "id": "hide_armor"
+        },
+        {
+          "id": "studded_leather"
+        },
+        {
+          "id": "chain_jack"
+        },
+        {
+          "id": "torvald_iron_sallet"
+        },
+        {
+          "id": "torvald_hide_cap"
+        },
+        {
+          "id": "rough_spear"
+        },
+        {
+          "id": "shortsword"
+        },
+        {
+          "id": "handaxe"
+        },
+        {
+          "id": "mace"
+        },
+        {
+          "id": "javelin"
+        },
+        {
+          "id": "cord_sling"
+        }
       ]
     },
     {
@@ -9527,19 +10144,45 @@
       "goto": "adc_levy_counter",
       "menu": false,
       "items": [
-        { "id": "brigandine" },
-        { "id": "hide_armor" },
-        { "id": "studded_leather" },
-        { "id": "chain_jack" },
-        { "id": "ring_mail" },
-        { "id": "torvald_iron_sallet" },
-        { "id": "torvald_hide_cap" },
-        { "id": "rough_spear" },
-        { "id": "shortsword" },
-        { "id": "handaxe" },
-        { "id": "mace" },
-        { "id": "javelin" },
-        { "id": "cord_sling" }
+        {
+          "id": "brigandine"
+        },
+        {
+          "id": "hide_armor"
+        },
+        {
+          "id": "studded_leather"
+        },
+        {
+          "id": "chain_jack"
+        },
+        {
+          "id": "ring_mail"
+        },
+        {
+          "id": "torvald_iron_sallet"
+        },
+        {
+          "id": "torvald_hide_cap"
+        },
+        {
+          "id": "rough_spear"
+        },
+        {
+          "id": "shortsword"
+        },
+        {
+          "id": "handaxe"
+        },
+        {
+          "id": "mace"
+        },
+        {
+          "id": "javelin"
+        },
+        {
+          "id": "cord_sling"
+        }
       ]
     },
     {
@@ -9791,6 +10434,8 @@
       "capacity": 480,
       "needs": "has_horse",
       "needs_reason": "Your horse is not with you.",
+      "at": "horse_where",
+      "at_reason": "With your horse at {place}.",
       "dungeon": "waits",
       "rider": true
     },
@@ -9802,6 +10447,15 @@
       "page": "stow_page_lantern_lane",
       "needs_reason": "You are not at No. 7 Lantern Lane.",
       "dungeon": "waits",
+      "stationary": true,
+      "note": ""
+    },
+    {
+      "id": "camp",
+      "name": "Camp Stash",
+      "capacity": 50,
+      "page": "stow_page_camp",
+      "needs_reason": "Your camp is not here.",
       "stationary": true,
       "note": ""
     }

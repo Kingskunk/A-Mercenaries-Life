@@ -1,0 +1,54 @@
+{
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 6,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "ow_on": true,
+    "ow_pos": "bx",
+    "ab_seen": true,
+    "ab_x2_found": true,
+    "ab_brigands": "dead",
+    "hp_max": 200,
+    "hp_current": 200,
+    "horse_name": "Moss",
+    "horse_obj": "him",
+    "horse_sub": "he",
+    "horse_pos": "his",
+    "has_horse": false,
+    "horse_at": "bx",
+    "horse_lost_at": "bx",
+    "horse_where": "bx",
+    "horse_bond": 4,
+    "horse_state": "bolted"
+  },
+  "steps": [
+    {
+      "pick": "Search for Moss"
+    }
+  ],
+  "watch": [
+    "has_horse",
+    "horse_state"
+  ],
+  "expect": {
+    "vars": {
+      "has_horse": false,
+      "horse_state": "bolted"
+    },
+    "text": [
+      "the trail runs out"
+    ]
+  },
+  "_why": "BOLTED, NOT FOUND: a low roll and the hour is spent for nothing; the search can be tried again.",
+  "rand": "low"
+}
