@@ -593,6 +593,10 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene harwick/caldby/caldby cb_arrive
+    *if (cb_bw_seen)
+      # The Bellwether [10m]
+        *set ow_direct_entry "cb_inn"
+        *goto ow_direct_entry
   *comment Hartwell (ht): walled castle and market town, seat of the Viscounty of Hartwell under House Falwick.
   *comment A prisoner in tow at Hartwell (FORTS_AND_JAILS_PLAN.md): the one way in is up to the keep, whose door is forts/bounty_hold.txt bhd_door.
   *if ((bty_tow_hold) and (ow_entry_pos = "ht"))
@@ -815,6 +819,13 @@ ${ow_here_text}
   *gosub_scene harwick/addercombe/addercombe adc_walk_time
   *set current_district "addercombe"
   *goto_scene harwick/addercombe/old_stirrup adc_os
+*if (ow_direct_entry = "cb_inn")
+  *set ow_direct_entry ""
+  *set minutes_to_pass 5
+  *set time_advance_call_id "ow_direct_cb"
+  *gosub_scene harwick/caldby/caldby cb_walk_time
+  *set current_district "caldby"
+  *goto_scene harwick/caldby/bellwether cb_bw
 *if (ow_direct_entry = "fw_inn")
   *set ow_direct_entry ""
   *set minutes_to_pass 5

@@ -1,6 +1,7 @@
 *comment ====================================================================================
 *comment CALDBY: a hill-farming and wool village at the edge of the Azure Lake woods under the Viscounty of Harwick (overworld tile "cb").
 *comment Wired stops:
+*comment   - bellwether.txt (The Bellwether inn; innkeeper Dagna Copperpot)
 *comment   - caldby_market.txt (Caldby Market; trade hub cb_market)
 *comment Backdrop: generic_village_pasture (stand-in in scenery.js until dedicated art); ambience: "village" (ambience.js ALIAS).
 *comment ====================================================================================
@@ -105,6 +106,8 @@
 *set wait_ok_page page_id
 *set fresh_water_page page_id
 *choice
+  # [b]The Bellwether[/b]: meals, a room upstairs, and a word with the innkeeper. [~5 min]
+    *goto_scene harwick/caldby/bellwether cb_bw
   *if (cb_ok_market)
     # [b]Caldby Market[/b]: fleece sacks, stalls, and the iron weigh-beam by the shed. [~5 min]
       *goto_scene harwick/caldby/caldby_market cb_market

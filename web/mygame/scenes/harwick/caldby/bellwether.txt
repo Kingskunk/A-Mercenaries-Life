@@ -1,0 +1,476 @@
+*comment ====================================================================================
+*comment THE BELLWETHER (Caldby): the village's squat fieldstone inn on the sloped gravel square, serving hill shepherds, Harwick wool-carters, and travelers off the Oatcroft road.
+*comment Innkeeper: Dagna Copperpot (dwarf woman, late 60s, older sister to Oxworth's Sigrin Copperpot; stout and broad-shouldered, thick silver-and-charcoal hair braided tight and pinned with a bone comb, ruddy weather-lined cheeks, heavy wool vest over a coarse apron, slight limp from a winter rockslide).
+*comment Always open (severe-weather shelter). Indoors: one muffled weather line only.
+*comment QoL: After buying stew or ale (cb_bw_after_meal), the player can immediately take a room upstairs or climb straight up to an active room.
+*comment Backdrops: generic_village_inn (hall), generic_village_inn_room (upstairs room via village_inn_room), village_stable_yard (stable yard via caldby_bellwether_yard).
+*comment Ambience: "tavern" (generic_village_inn), "village_room" (generic_village_inn_room), "village" (village_stable_yard) via ambience.js ALIAS.
+*comment ====================================================================================
+
+*label cb_bw
+*set minutes_to_pass 5
+*set time_advance_call_id "cb_bw_walk_1"
+*gosub_scene harwick/caldby/caldby cb_walk_time
+*goto cb_bw_hall
+
+*label cb_bw_hall
+*set scenery_subplace "village_inn_hall"
+*gosub_scene crafting cook_site_set "bellwether"
+*temp bw_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
+*if (bw_now >= cb_bw_bunk_until)
+  *set cb_bw_bunk_active false
+*temp bw_first false
+*if (not(cb_bw_seen))
+  *set bw_first true
+*set cb_bw_seen true
+*temp bw_state "day"
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set bw_state "night"
+*elseif (time_period = "Morning")
+  *set bw_state "morning"
+*elseif (time_period = "Dusk")
+  *set bw_state "dusk"
+*temp bw_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+*temp bw_talk_open false
+*if (not(cb_bw_asked_village))
+  *set bw_talk_open true
+*if (not(cb_bw_asked_self))
+  *set bw_talk_open true
+*if (not(cb_bw_asked_bell))
+  *set bw_talk_open true
+*if ((met_sigrin) and (not(cb_bw_asked_sigrin)))
+  *set bw_talk_open true
+
+[b]◈ THE BELLWETHER[/b]
+*line_break
+*gosub cb_bw_layers
+
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. The clay pitcher on the sideboard holds fresh water.
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  *if ((((gold * 100) + (silver * 10)) + copper) >= 2)
+    # [2 Copper Bits] Buy a bowl of mutton, barley, and turnip stew. [~20 min]@{show_stat_hints  [+2 Temp HP, +1 CON for 4h]|}
+      *set tavern_item_cost_copper 2
+      *goto cb_bw_stew
+  *if ((((gold * 100) + (silver * 10)) + copper) >= 1)
+    # [1 Copper Bit] Buy a mug of dark hill ale. [~10 min]@{show_stat_hints  [+1 CHA for 4h]|}
+      *set tavern_item_cost_copper 1
+      *goto cb_bw_ale
+  *if (bw_talk_open)
+    # Sit by the sideboard and talk with @{(met_dagna) Dagna|the innkeeper}.
+      *goto cb_bw_talk
+  *if (cb_bw_bunk_active)
+    # Climb the stair to your room.
+      *goto cb_bw_bunk
+  *elseif ((((gold * 100) + (silver * 10)) + copper) >= cb_bw_rate_copper)
+    # [${cb_bw_rate_copper} Copper Bits] Take a room upstairs for 24 hours.
+      *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+        *set currency_add_amount (0 - cb_bw_rate_copper)
+        *gosub_scene economy currency_add
+        *set currency_txn_locked true
+        *set locked_currency_txn_page_id page_id
+      *set cb_bw_bunk_active true
+      *set cb_bw_bunk_until (bw_now + 1440)
+      You set the coins on the sideboard. "A room upstairs, please."
+
+      @{(met_dagna) Dagna|The innkeeper} sweeps the copper into her apron pocket and slides an iron key across the plank. "Up the corner stair, first door on the left. Room's yours till this hour tomorrow."
+      *goto cb_bw_bunk
+  # Take a stool at the dice table.
+    *goto cb_bw_dice
+  # Step out to the stable yard.
+    *goto cb_bw_yard
+  # Step back out onto Caldby's square.
+    *goto_scene harwick/caldby/caldby cb_return
+
+*comment ── LAYERS ── Common room matched to Generic_Village_Inn_Day.png.
+*label cb_bw_layers
+*gosub cb_bw_place
+*gosub cb_bw_sky
+*gosub cb_bw_street
+*return
+
+*comment ── LAYER 1: PLACE ── Permanent room geography and smell.
+*label cb_bw_place
+*if (bw_first)
+  The Bellwether opens beneath a tarnished brass sheep-bell hung over the entry lintel into a broad, low-beamed taproom floored in worn grey flagstones. On the left, a heavy stone fireplace holds a blackened iron cauldron over glowing embers, with split ash stacked beside the jamb. Thick plank tables and benches fill the middle of the room, set with clay pitchers, wooden bowls, pewter mugs, and stubby tallow candles. Along the back wall, a timber doorway leads out toward the stable court beside a scarred sideboard holding a tapped ale cask and a wicker bread basket, with a narrow stair climbing in the corner to the rooms above. Tall casements on the right hold potted kitchen herbs on the sills beneath a hanging iron skillet. The room smells of stewed mutton, roasted barley, peat smoke, and drying wool.
+*else
+  The Bellwether's flagstone taproom stretches from the wide fireplace and its hanging cauldron to the timber sideboard, the tapped ale cask, the stable doorway, and the corner stair, with heavy benches set between.
+*return
+
+*comment ── LAYER 2: SKY ── Indoors: one muffled weather line.
+*label cb_bw_sky
+*if (weather_severity >= 3)
+  The back door is bolted and the shutters hooked fast. Mountain wind hammers off the heights outside, rattling the window panes in their frames.
+*elseif (weather = "Rain")
+  Rain ticks steadily against the leaded panes and drips past the open rear doorway.
+*elseif (weather = "Fog")
+  Pale mountain mist presses against the window glass, and tallow candles burn warm along the benches.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow clings to the casement sills, and heat from the fireplace fills the whole taproom.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Night sits pitch-black beyond the windowpanes, leaving the hearth embers and table candles to light the floor.
+*elseif (time_period = "Dusk")
+  Low amber light slants through the casements and lays long bars across the floor and tables.
+*elseif (weather = "Clear")
+  Crisp daylight pours through the leaded casements and across the stone floor from the open rear doorway.
+*else
+  Soft overcast light filters through the glass, leaving the hearth glow to warm the plastered walls.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Muddy boot prints cross the flagstones from the door toward the hearth.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  A few damp tracks mark the entry stones just inside the threshold.
+*return
+
+*comment ── LAYER 3: STREET ── Dagna Copperpot and the room's company.
+*label cb_bw_street
+*if (bw_first)
+  *set met_dagna true
+  A stout, broad-shouldered dwarf woman in her late sixties stands behind the sideboard wiping a pewter mug, her silver-and-charcoal hair braided tight and pinned with a bone comb. Weather-lined ruddy cheeks frame keen brown eyes, and she shifts her weight off one stiff knee as she works in a heavy wool vest over a coarse apron.
+
+  "Dagna Copperpot," she says in a steady burr. "Come in out of the breeze. Mutton stew's hot in the kettle, and the hill ale has enough malt in it to hold off the frost."
+*else
+  Dagna Copperpot stands behind the sideboard checking the bread basket and the tap on the ale cask, glancing up with a brisk, welcoming nod as you step inside.
+
+*if (street_life = "empty")
+  Shepherds, charcoal burners, and travelers crowd the benches near the hearth, damp wool cloaks steaming while they wait out the weather off the peaks.
+*elseif (bw_state = "morning")
+  Only a pair of early wool-carters sit along the benches, sopping up hot stew with bread heels before rolling east toward Harwick.
+*elseif (bw_state = "dusk")
+  Shepherds and woodcutters smelling of lanolin and pine smoke drift in off the square, dropping onto the benches as candles are lit.
+*elseif (bw_state = "night")
+  A small cluster of locals and Oatcroft road travelers talk in low voices beside the embers, pewter mugs within easy reach.
+*elseif (bw_vignette = 1)
+  Two shepherds in heavy homespun cloaks share a pitcher of ale at the end of a table, trading remarks about grazing bounds up on the high slope.
+*elseif (bw_vignette = 2)
+  A soot-smudged charcoal burner sits near the yard doorway paring an apple with a short belt knife while his bowl cools.
+*elseif (bw_vignette = 3)
+  A pair of young villagers lean over the far bench murmuring about how many mules Harwick's quartermaster asked for this season.
+*else
+  An older woodcutter in a patched jacket nurses a mug of ale on a stool near the hearth, warming his shoulders toward the embers.
+*return
+
+*label cb_bw_stew
+*set tavern_item_hp_heal 0
+*set tavern_item_temp_hp 2
+*set tavern_item_type "food"
+*set tavern_item_buff_name "Mutton, Barley, and Turnip Stew"
+*set tavern_item_buff_desc "+1 CON"
+*set tavern_item_buff_stat "con"
+*set tavern_item_buff_bonus 1
+*set tavern_item_buff_minutes 240
+*gosub_scene economy buy_tavern_item
+*set hours_to_pass 0
+*set minutes_to_pass 20
+*set time_advance_call_id "cb_bw_stew"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "exhaustion"
+  *goto_scene death death_screen
+@{(met_dagna) Dagna|The innkeeper} ladles thick stew of tender hill mutton, soft barley, and diced turnip from the hanging cauldron into a wooden bowl and adds a crusty heel of bread. It is hot and savory, driving the foothill chill right out of your shoulders.
+
+[b][Hearty Meal Eaten: +2 Temporary HP | Mutton, Barley, and Turnip Stew (+1 CON for 4 Hours) | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+*goto cb_bw_after_meal
+
+*label cb_bw_ale
+*set tavern_item_hp_heal 0
+*set tavern_item_temp_hp 0
+*set tavern_item_type "drink"
+*set tavern_item_buff_name "Dark Hill Ale"
+*set tavern_item_buff_desc "+1 CHA"
+*set tavern_item_buff_stat "cha"
+*set tavern_item_buff_bonus 1
+*set tavern_item_buff_minutes 240
+*gosub_scene economy buy_tavern_item
+*set hours_to_pass 0
+*set minutes_to_pass 10
+*set time_advance_call_id "cb_bw_ale"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "exhaustion"
+  *goto_scene death death_screen
+@{(met_dagna) Dagna|The innkeeper} draws a heavy pewter mug from the oak cask behind the sideboard. The ale is malty, earthy, and faintly smoky, cutting the road dust cleanly.
+
+[b][Dark Hill Ale Drunk: +1 CHA for 4 Hours | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+*goto cb_bw_after_meal
+
+*label cb_bw_after_meal
+*temp bw_after_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
+*if (bw_after_now >= cb_bw_bunk_until)
+  *set cb_bw_bunk_active false
+*temp bw_after_talk false
+*if (not(cb_bw_asked_village))
+  *set bw_after_talk true
+*if (not(cb_bw_asked_self))
+  *set bw_after_talk true
+*if (not(cb_bw_asked_bell))
+  *set bw_after_talk true
+*if ((met_sigrin) and (not(cb_bw_asked_sigrin)))
+  *set bw_after_talk true
+*choice
+  # Order something else.
+    *goto cb_bw_hall
+  *if (bw_after_talk)
+    # Sit by the sideboard and talk with @{(met_dagna) Dagna|the innkeeper}.
+      *goto cb_bw_talk
+  *if (cb_bw_bunk_active)
+    # Climb the stair to your room.
+      *goto cb_bw_bunk
+  *if ((not(cb_bw_bunk_active)) and ((((gold * 100) + (silver * 10)) + copper) >= cb_bw_rate_copper))
+    # [${cb_bw_rate_copper} Copper Bits] Take a room upstairs for 24 hours.
+      *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+        *set currency_add_amount (0 - cb_bw_rate_copper)
+        *gosub_scene economy currency_add
+        *set currency_txn_locked true
+        *set locked_currency_txn_page_id page_id
+      *set cb_bw_bunk_active true
+      *set cb_bw_bunk_until (bw_after_now + 1440)
+      You set the coins on the sideboard. "A room upstairs, please."
+
+      @{(met_dagna) Dagna|The innkeeper} sweeps the copper into her apron pocket and slides an iron key across the plank. "Up the corner stair, first door on the left. Room's yours till this hour tomorrow."
+      *goto cb_bw_bunk
+  # Take a stool at the dice table.
+    *goto cb_bw_dice
+  # Step out to the stable yard.
+    *goto cb_bw_yard
+  # Step back out onto Caldby's square.
+    *goto_scene harwick/caldby/caldby cb_return
+
+*comment ── THE UPSTAIRS ROOM ── Plain hired room matching Generic_Village_Inn_Room_Day.png.
+*label cb_bw_bunk
+*set scenery_subplace "village_inn_room"
+*gosub_scene crafting cook_site_set "bellwether"
+*temp bw_bunk_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
+*if (bw_bunk_now >= cb_bw_bunk_until)
+  *set cb_bw_bunk_active false
+*if (not(cb_bw_bunk_active))
+  *goto cb_bw_hall
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+
+[b]◈ YOUR ROOM: THE BELLWETHER[/b]
+*line_break
+The upstairs chamber under the timbered ceiling is small and dry, with wide plank floorboards, a rope-strung wooden bed with a straw mattress and thick grey wool blanket, and an iron-bound chest at the foot. A wooden peg rail lines the plaster wall above the bed, and a low wash-table holds a clay jug, basin, and coarse towel beside a three-legged stool. A single shuttered window looks out across the sheepfolds toward the bare mountain ridges and the timberline of the Azure Lake woods.
+
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Night presses against the latched casement, and the taproom below has settled to a low murmur.
+*elseif (time_period = "Dusk")
+  Evening copper slants through the open window, and voices drift faintly up through the floorboards.
+*else
+  Daylight slants through the open casement across the floorboards, carrying the distant bleat of sheep and the creak of cart wheels off the square.
+
+*if (weather_severity >= 3)
+  Gusts off the heights push hard against the roof beams overhead, rattling the wooden shutter against its iron catch.
+*elseif (weather = "Rain")
+  Rain patters on the roof shingles overhead and streaks the wooden sill.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Snow ticks steadily against the outer timber, making the thick wool blanket welcome.
+
+*choice
+  # Train in your room. [~${training_hours} Hours]
+    *gosub_scene character_progression inn_room_training "bellwether"
+
+    *goto cb_bw_bunk
+  # Bar the door and sleep in the bed. [~8 Hours]
+    *goto cb_bw_sleep
+  # Wash at the basin. [~10 min]
+    *goto cb_bw_wash
+  # Go back down to the taproom.
+    *goto cb_bw_hall
+  # Walk back out onto Caldby's square.
+    *goto_scene harwick/caldby/caldby cb_return
+
+*label cb_bw_sleep
+*set hours_to_pass 8
+*set minutes_to_pass 0
+*set time_advance_call_id "cb_bw_sleep"
+*gosub_scene calendar advance_time
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*set sleep_location_id "caldby_bellwether"
+*set sleep_is_shared false
+*set sleep_is_permanent_home false
+*set sleep_is_paid_inn true
+*set sleep_tier_name "none"
+*set sleep_tier_stat1 "none"
+*set sleep_tier_bonus1 0
+*set sleep_tier_stat2 "none"
+*set sleep_tier_bonus2 0
+*gosub_scene calendar resolve_sleep
+You drop the latch on the door, pull the wool blanket up, and settle onto the straw mattress. The murmur from the taproom below fades, and sleep takes you.
+*if ((time_period = "Morning") or (time_period = "Pre-Dawn"))
+  Footsteps on the stair rouse you, followed by the smell of peat smoke and simmering mutton rising from downstairs. You feel rested.
+*elseif (time_period = "Dusk")
+  You stir to the clink of pewter mugs below and fading light at the casement. The road ache has lifted.
+*elseif (time_period = "Night")
+  You wake to a still house and the faint hush of mountain wind over the shingles. Your fatigue has cleared.
+*else
+  Daylight slants across the wide floorboards when you rise, and the square outside is awake. Your mind is clear.
+*if (not(sleep_gear_note = ""))
+  *line_break
+  ${sleep_gear_note}
+The key stays yours until this hour tomorrow.
+*goto cb_bw_bunk
+
+*label cb_bw_wash
+*set hours_to_pass 0
+*set minutes_to_pass 10
+*set time_advance_call_id "cb_bw_wash"
+*gosub_scene calendar advance_time
+*set minutes_since_wash 0
+*set hygiene_stage "Clean"
+*gosub_scene calendar update_hub_condition
+You pour brisk water from the clay jug into the basin and scrub the dust off your face and neck. The towel on the table is coarse but dry.
+*line_break
+[b][🧼 Washed Up: Hygiene Restored to Clean][/b]
+*goto cb_bw_bunk
+
+*comment ── TALKING WITH DAGNA COPPERPOT ── Dedicated talk menu; 1 place topic + 2 personal topics + bidirectional Sigrin tie-in.
+*label cb_bw_talk
+*if (not(cb_bw_gave_name))
+  *set cb_bw_gave_name true
+  You pull up a stool near the sideboard. "${name}," you say.
+
+  Dagna sets her rag down and leans a broad forearm on the plank. "${name}. Good to put a name to a road coat. Coming up from Harwick or down along the woods from Oatcroft?"
+*else
+  You take a stool beside the sideboard. Dagna pauses from straightening pewter mugs and looks over with a steady, practical gaze.
+
+*label cb_bw_talk_menu
+*temp bw_more_talk false
+*if (not(cb_bw_asked_village))
+  *set bw_more_talk true
+*if (not(cb_bw_asked_self))
+  *set bw_more_talk true
+*if (not(cb_bw_asked_bell))
+  *set bw_more_talk true
+*if ((met_sigrin) and (not(cb_bw_asked_sigrin)))
+  *set bw_more_talk true
+*if (not(bw_more_talk))
+  Dagna gives a brisk nod and turns back to the kettle over the embers.
+
+  *goto cb_bw_hall
+*choice
+  *if (not(cb_bw_asked_village))
+    # Ask how trade has been up here on the slope.
+      *set cb_bw_asked_village true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "cb_bw_talk_village"
+      *gosub_scene calendar advance_time
+      "Between the sheepfolds and the woods right at your back fence, it looks like Caldby stays busy," you say. "How has trade been up here?"
+
+      "Steady enough to keep the kettle full, long as Harwick leaves us our mules," Dagna says drily, tapping a fingernail on the oak plank. "Raw fleece goes east to Harwick's looms, straight ash staves go down to Esthorpe's bowyers, and the charcoal burners haul sacks off the wood-edge all autumn."
+
+      She glances toward the shuttered window. "Trouble starts every muster season. Harwick's quartermasters want hill carts and pack mules right when our shepherds need them to haul wool and salt up to the high pasture. Half my taproom spends spring arguing over grazing bounds and levy slips."
+
+      *goto cb_bw_talk_menu
+  *if (not(cb_bw_asked_self))
+    # Ask how she ended up running a hill-village inn.
+      *set cb_bw_asked_self true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "cb_bw_talk_self"
+      *gosub_scene calendar advance_time
+      "You don't strike me as someone who spent her whole life behind a taproom board," you say. "How did a Copperpot end up running Caldby's inn?"
+
+      Dagna lets out a short, rumbling chuckle and taps her stiff knee beneath the apron. "Thirty years driving pack-mule trains off the southern quarry roads, hauling charcoal and bar-iron into Harwick's yards. Then an early-winter rockslide caught my lead mule and pinned my leg against a boulder. After that, climbing wet scree wasn't in the cards."
+
+      "I bought this squat stone house at the crossroads so the carters would bring the road to me instead. Runs in the clan, I suppose. My younger sister runs a drovers' house over east in Oxworth, though she's got cattle pens outside her door instead of sheep."
+
+      *goto cb_bw_talk_menu
+  *if (not(cb_bw_asked_bell))
+    # Ask about the brass bell hung over the lintel.
+      *set cb_bw_asked_bell true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "cb_bw_talk_bell"
+      *gosub_scene calendar advance_time
+      "That brass bell over your door looks older than the lintel it hangs from," you say. "Is it just a sign for the house, or does it still get rung?"
+
+      "Still gets rung," Dagna says, her voice softening a shade. "Came off an old lead-wether that brought forty ewes down off the high pasture through an autumn whiteout ten years back, when you couldn't see a fence post three paces ahead."
+
+      "Whenever mountain fog or snow shuts the square down at dusk, I step out under the eaves and give the clapper three slow pulls. Carters coming south off the Oatcroft track or shepherds working down from the ridge can follow the sound straight to a warm hearth."
+
+      *goto cb_bw_talk_menu
+  *if ((met_sigrin) and (not(cb_bw_asked_sigrin)))
+    # Mention you have met her sister Sigrin over at Oxworth.
+      *set cb_bw_asked_sigrin true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "cb_bw_talk_sigrin"
+      *gosub_scene calendar advance_time
+      "Copperpot," you say. "I met Sigrin over at The Yoke and Horn in Oxworth. Your younger sister?"
+
+      Dagna's weathered face splits into a wide, amused grin. "Aye, that's my little sister alright. Still pushing a dish of pickled turnips across the board at every stranger who walks through her door, is she?"
+
+      She shakes her head fondly as she wipes the sideboard. "Left the quarry roads twenty years ago with that husband of hers, and now the two of us are holding down opposite ends of the downs road. Tell her next time you pass through Oxworth that Caldby mutton still beats Hartwell beef any day of the week."
+
+      *goto cb_bw_talk_menu
+  # Leave the sideboard.
+    "Appreciate the talk," you say, pushing away from the plank.
+
+    Dagna gives a steady nod and turns to her mugs.
+
+    *goto cb_bw_hall
+
+*comment ── THE DICE TABLE ── Up only at night, when shepherds and carters are off the slopes.
+*label cb_bw_dice
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  A few shepherds and wool-carters have a game going at the far plank table, passing a scuffed wooden die-cup over a marked ring.
+*else
+  The far plank table stands bare. The shepherds and carters who run the game are out on the pasture and road at this hour.
+
+*label cb_bw_dice_menu
+*choice
+  *if ((((time_period = "Night") or (time_period = "Pre-Dawn")) and ((bellwether_dice_bankroll > 0) and ((((gold * 100) + (silver * 10)) + copper) >= 4))))
+    # Settle in for a round at the dice table. [DC 10]
+      *set wager_bankroll_var "bellwether_dice_bankroll"
+      *set wager_ante_copper 4
+      *set wager_win_copper 8
+      *set check_dc 10
+      *gosub_scene economy resolve_wager
+      *set hours_to_pass 0
+      *set minutes_to_pass 15
+      *set time_advance_call_id "cb_bw_dice"
+      *gosub_scene calendar advance_time
+      *gosub_scene calendar recalc_hp_from_neglect
+      *if (hp_current <= 0)
+        *set death_cause "exhaustion"
+        *goto_scene death death_screen
+      *if (check_success)
+        You trade the cup around the table for a quarter hour, reading the bounce of the bone dice until the throws fall cleanly your way. Copper slides across the plank to your palm.
+        [b][🎲 Dice Wager Won: +8 Copper Bits][/b]
+      *else
+        You hold your seat for a quarter hour, but the throws never break your way. The dice clatter short of the mark, and another player sweeps up the pot.
+      *goto cb_bw_dice_menu
+  # Go back to the taproom.
+    *goto cb_bw_hall
+
+*comment ── THE STABLE YARD ── Outdoors behind the inn, matching Village_Stable_Yard_Day.png.
+*label cb_bw_yard
+*set scenery_subplace "caldby_bellwether_yard"
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+
+[b]◈ THE BELLWETHER: STABLE YARD[/b]
+*line_break
+A packed-earth and cobbled yard lies behind the inn's drystone wall, with a long granite water trough and a timber hitching rail hung with iron rings in the middle. Covered timber stalls with hay and hanging halters run along one side, while an open lean-to opposite shelters stacked ash cordwood and an unhitched hill cart. Hay, mule hide, and pine resin hang on the foothill breeze.
+*if (weather_severity >= 3)
+  The pack beasts stand pressed deep inside the stalls while wind drives harsh weather off the peaks across the open yard.
+*elseif (weather = "Rain")
+  Rain patters over the cobbles around the trough and drips steadily from the stall eaves.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Slush gathers along the hitching rail and the stacked cordwood under the lean-to roof.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  A single horn lantern hangs by the stable post, throwing a steady ring of light across the trough and hitching rail.
+*choice
+  *if ((has_horse) or ((sts_stage = "ready") and (sts_beast)))
+    # Step down to the stalls to check on @{(has_horse) ${horse_name}|the recovered animal}.
+      *gosub_scene stable_yard st_stall_menu
+      *goto cb_bw_yard
+  # Go back inside.
+    *goto cb_bw_hall
+  # Step back out onto Caldby's square.
+    *goto_scene harwick/caldby/caldby cb_return
