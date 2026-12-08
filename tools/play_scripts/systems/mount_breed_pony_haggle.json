@@ -1,0 +1,49 @@
+{
+  "scene": "horse_dealer",
+  "label": "hd_buy",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 8,
+    "silver": 40,
+    "horse_place": "bc"
+  },
+  "steps": [
+    {
+      "pick": "Try to bargain"
+    },
+    {
+      "pick": "Pay the price"
+    },
+    {
+      "pick": "Lead"
+    }
+  ],
+  "watch": [
+    "has_horse",
+    "horse_name",
+    "horse_kind",
+    "horse_price",
+    "horse_pace",
+    "horse_rough",
+    "silver",
+    "clock_time",
+    "check_success"
+  ],
+  "_why": "Breeds: the Barleycross rail sells a hill pony this week (day 8): 17 silver marks, 15 on a bargain. Bought, the pony's row is copied in (58 road, 130 off it).",
+  "expect": {
+    "vars": {
+      "has_horse": true,
+      "horse_kind": "pony"
+    },
+    "text": [
+      "is a hill pony off the Coldspine",
+      "a mile takes about 14 minutes on a road and 18 off it"
+    ]
+  }
+}

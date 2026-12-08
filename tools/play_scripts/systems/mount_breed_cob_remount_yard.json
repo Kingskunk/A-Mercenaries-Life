@@ -1,0 +1,52 @@
+{
+  "scene": "horse_dealer",
+  "label": "hd_buy",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "broadmead",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "campaign_day": 3,
+    "silver": 50,
+    "horse_place": "bm"
+  },
+  "steps": [
+    {
+      "pick": "Pay the price"
+    },
+    {
+      "pick": "Lead"
+    }
+  ],
+  "watch": [
+    "has_horse",
+    "horse_name",
+    "horse_kind",
+    "horse_price",
+    "horse_pace",
+    "horse_rough",
+    "silver",
+    "clock_time"
+  ],
+  "_why": "Breeds: the Remount Yard sells a Broadmead cob, 42 silver marks, no bargaining; 640 lb of bags, board 2/3.",
+  "expect": {
+    "vars": {
+      "has_horse": true,
+      "horse_kind": "cob",
+      "horse_price": 420,
+      "horse_pace": 54,
+      "silver": 8
+    },
+    "text": [
+      "is a Broadmead cob",
+      "Forty-two silver marks",
+      "for 3 copper a day, in a village 2"
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "scene": "horse_dealer",
+  "label": "hd_buy",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "middle_ward",
+    "campaign_day": 3,
+    "silver": 70,
+    "horse_place": "mw"
+  },
+  "steps": [
+    {
+      "pick": "Try to bargain"
+    },
+    {
+      "pick": "Pay the price"
+    },
+    {
+      "pick": "Lead"
+    }
+  ],
+  "watch": [
+    "has_horse",
+    "horse_name",
+    "horse_kind",
+    "horse_price",
+    "horse_pace",
+    "horse_rough",
+    "silver",
+    "clock_time",
+    "check_success"
+  ],
+  "_why": "Breeds: the Wagoner's Rest sells a courser, 68 silver marks, 60 on a bargain: 10 minutes a mile on a road, 26 off it.",
+  "expect": {
+    "vars": {
+      "has_horse": true,
+      "horse_kind": "courser",
+      "horse_pace": 42,
+      "horse_rough": 260
+    },
+    "text": [
+      "is a courser, long in the leg",
+      "a mile takes about 10 minutes on a road and 26 off it"
+    ]
+  }
+}

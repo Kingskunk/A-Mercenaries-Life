@@ -1,0 +1,47 @@
+{
+  "scene": "horse_dealer",
+  "label": "hd_buy",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 3,
+    "silver": 40,
+    "horse_place": "bc"
+  },
+  "steps": [
+    {
+      "pick": "Pay the price"
+    },
+    {
+      "pick": "Lead"
+    }
+  ],
+  "watch": [
+    "has_horse",
+    "horse_name",
+    "horse_kind",
+    "horse_price",
+    "horse_pace",
+    "horse_rough",
+    "silver",
+    "clock_time"
+  ],
+  "_why": "Breeds: the Barleycross rail sells a plain horse on other weeks (day 3): 30 silver marks, the horse's paces.",
+  "expect": {
+    "vars": {
+      "has_horse": true,
+      "horse_kind": "horse",
+      "horse_price": 300,
+      "horse_pace": 50,
+      "horse_rough": 200
+    },
+    "text": [
+      "a mile takes about 12 minutes on a road and 24 off it"
+    ]
+  }
+}

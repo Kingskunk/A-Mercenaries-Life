@@ -83,10 +83,10 @@ window.MARKET_DEFS = {
     }
    },
    "timber_axe": {
-    "base": 40,
-    "target": 9,
-    "stock0": 9,
-    "buyPct": 0.5,
+    "base": 55,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.491,
     "mult": 1,
     "world": {
      "tile": "pv",
@@ -202,7 +202,7 @@ window.MARKET_DEFS = {
     }
    },
    "halberd": {
-    "base": 70,
+    "base": 80,
     "target": 6,
     "stock0": 6,
     "buyPct": 0.5,
@@ -299,10 +299,10 @@ window.MARKET_DEFS = {
     }
    },
    "warhammer": {
-    "base": 35,
-    "target": 9,
-    "stock0": 9,
-    "buyPct": 0.486,
+    "base": 55,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.491,
     "mult": 1,
     "sells": false,
     "world": {
@@ -316,10 +316,10 @@ window.MARKET_DEFS = {
     }
    },
    "greataxe": {
-    "base": 50,
+    "base": 95,
     "target": 6,
     "stock0": 6,
-    "buyPct": 0.5,
+    "buyPct": 0.495,
     "mult": 1,
     "sells": false,
     "world": {
@@ -367,10 +367,10 @@ window.MARKET_DEFS = {
     }
    },
    "maul": {
-    "base": 50,
+    "base": 75,
     "target": 6,
     "stock0": 6,
-    "buyPct": 0.5,
+    "buyPct": 0.493,
     "mult": 1,
     "sells": false,
     "world": {
@@ -384,10 +384,10 @@ window.MARKET_DEFS = {
     }
    },
    "morningstar": {
-    "base": 40,
-    "target": 9,
-    "stock0": 9,
-    "buyPct": 0.5,
+    "base": 55,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.491,
     "mult": 1,
     "sells": false,
     "world": {
@@ -418,10 +418,10 @@ window.MARKET_DEFS = {
     }
    },
    "war_pick": {
-    "base": 30,
-    "target": 9,
-    "stock0": 9,
-    "buyPct": 0.5,
+    "base": 45,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.489,
     "mult": 1,
     "sells": false,
     "world": {
@@ -469,7 +469,7 @@ window.MARKET_DEFS = {
     }
    },
    "glaive": {
-    "base": 60,
+    "base": 70,
     "target": 6,
     "stock0": 6,
     "buyPct": 0.5,
@@ -1735,10 +1735,10 @@ window.MARKET_DEFS = {
     "sells": false
    },
    "timber_axe": {
-    "base": 40,
-    "target": 9,
-    "stock0": 9,
-    "buyPct": 0.35,
+    "base": 55,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.345,
     "mult": 1,
     "sells": false
    },
@@ -1792,10 +1792,10 @@ window.MARKET_DEFS = {
     "sells": false
    },
    "rough_spear": {
-    "base": 8,
-    "target": 15,
-    "stock0": 15,
-    "buyPct": 0.25,
+    "base": 12,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.333,
     "mult": 1,
     "sells": false
    },
@@ -1808,7 +1808,7 @@ window.MARKET_DEFS = {
     "sells": false
    },
    "hunting_bow": {
-    "base": 15,
+    "base": 30,
     "target": 9,
     "stock0": 9,
     "buyPct": 0.333,
@@ -2017,18 +2017,18 @@ window.MARKET_DEFS = {
     "sells": false
    },
    "warhammer": {
-    "base": 35,
-    "target": 9,
-    "stock0": 9,
-    "buyPct": 0.343,
+    "base": 55,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.345,
     "mult": 1,
     "sells": false
    },
    "greataxe": {
-    "base": 50,
+    "base": 95,
     "target": 6,
     "stock0": 6,
-    "buyPct": 0.34,
+    "buyPct": 0.347,
     "mult": 1,
     "sells": false
    },
@@ -2049,10 +2049,10 @@ window.MARKET_DEFS = {
     "sells": false
    },
    "longbow": {
-    "base": 60,
+    "base": 90,
     "target": 6,
     "stock0": 6,
-    "buyPct": 0.35,
+    "buyPct": 0.344,
     "mult": 1,
     "sells": false
    },
@@ -2065,18 +2065,18 @@ window.MARKET_DEFS = {
     "sells": false
    },
    "maul": {
-    "base": 50,
+    "base": 75,
     "target": 6,
     "stock0": 6,
-    "buyPct": 0.34,
+    "buyPct": 0.347,
     "mult": 1,
     "sells": false
    },
    "morningstar": {
-    "base": 40,
-    "target": 9,
-    "stock0": 9,
-    "buyPct": 0.35,
+    "base": 55,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.345,
     "mult": 1,
     "sells": false
    },
@@ -2089,9 +2089,9 @@ window.MARKET_DEFS = {
     "sells": false
    },
    "war_pick": {
-    "base": 30,
-    "target": 9,
-    "stock0": 9,
+    "base": 45,
+    "target": 6,
+    "stock0": 6,
     "buyPct": 0.333,
     "mult": 1,
     "sells": false
@@ -2121,10 +2121,10 @@ window.MARKET_DEFS = {
     "sells": false
    },
    "greatclub": {
-    "base": 4,
+    "base": 10,
     "target": 15,
     "stock0": 15,
-    "buyPct": 0.25,
+    "buyPct": 0.3,
     "mult": 1,
     "sells": false
    },
@@ -2145,18 +2145,18 @@ window.MARKET_DEFS = {
     "sells": false
    },
    "glaive": {
-    "base": 60,
-    "target": 6,
-    "stock0": 6,
-    "buyPct": 0.35,
-    "mult": 1,
-    "sells": false
-   },
-   "halberd": {
     "base": 70,
     "target": 6,
     "stock0": 6,
     "buyPct": 0.343,
+    "mult": 1,
+    "sells": false
+   },
+   "halberd": {
+    "base": 80,
+    "target": 6,
+    "stock0": 6,
+    "buyPct": 0.35,
     "mult": 1,
     "sells": false
    },
@@ -2371,7 +2371,7 @@ window.MARKET_DEFS = {
     }
    },
    "longbow": {
-    "base": 60,
+    "base": 90,
     "target": 4,
     "stock0": 4,
     "buyPct": 0.5,
@@ -2403,7 +2403,7 @@ window.MARKET_DEFS = {
     }
    },
    "greatclub": {
-    "base": 4,
+    "base": 10,
     "target": 10,
     "stock0": 10,
     "buyPct": 0.5,
@@ -2479,9 +2479,9 @@ window.MARKET_DEFS = {
     "sells": false
    },
    "rough_spear": {
-    "base": 8,
-    "target": 10,
-    "stock0": 10,
+    "base": 12,
+    "target": 6,
+    "stock0": 6,
     "buyPct": 0.5,
     "mult": 1,
     "sells": false,
@@ -2504,10 +2504,10 @@ window.MARKET_DEFS = {
     "sells": false
    },
    "hunting_bow": {
-    "base": 15,
+    "base": 30,
     "target": 6,
     "stock0": 6,
-    "buyPct": 0.467,
+    "buyPct": 0.5,
     "mult": 1,
     "sells": false
    },
@@ -2850,10 +2850,10 @@ window.MARKET_DEFS = {
   },
   "goods": {
    "timber_axe": {
-    "base": 40,
-    "target": 7,
-    "stock0": 7,
-    "buyPct": 0.5,
+    "base": 55,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.491,
     "mult": 1,
     "world": {
      "tile": "af",
@@ -2955,10 +2955,10 @@ window.MARKET_DEFS = {
     }
    },
    "warhammer": {
-    "base": 35,
-    "target": 7,
-    "stock0": 7,
-    "buyPct": 0.486,
+    "base": 55,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.491,
     "mult": 1,
     "world": {
      "tile": "af",
@@ -2971,10 +2971,10 @@ window.MARKET_DEFS = {
     }
    },
    "greataxe": {
-    "base": 50,
+    "base": 95,
     "target": 5,
     "stock0": 5,
-    "buyPct": 0.5,
+    "buyPct": 0.495,
     "mult": 1,
     "world": {
      "tile": "af",
@@ -3003,10 +3003,10 @@ window.MARKET_DEFS = {
     }
    },
    "maul": {
-    "base": 50,
+    "base": 75,
     "target": 5,
     "stock0": 5,
-    "buyPct": 0.5,
+    "buyPct": 0.493,
     "mult": 1,
     "world": {
      "tile": "af",
@@ -3019,10 +3019,10 @@ window.MARKET_DEFS = {
     }
    },
    "morningstar": {
-    "base": 40,
-    "target": 7,
-    "stock0": 7,
-    "buyPct": 0.5,
+    "base": 55,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.491,
     "mult": 1,
     "world": {
      "tile": "af",
@@ -3284,10 +3284,10 @@ window.MARKET_DEFS = {
     }
    },
    "war_pick": {
-    "base": 30,
-    "target": 7,
-    "stock0": 7,
-    "buyPct": 0.5,
+    "base": 45,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.489,
     "mult": 1,
     "sells": false,
     "world": {
@@ -3301,7 +3301,7 @@ window.MARKET_DEFS = {
     }
    },
    "glaive": {
-    "base": 60,
+    "base": 70,
     "target": 5,
     "stock0": 5,
     "buyPct": 0.5,
@@ -3318,7 +3318,7 @@ window.MARKET_DEFS = {
     }
    },
    "halberd": {
-    "base": 70,
+    "base": 80,
     "target": 5,
     "stock0": 5,
     "buyPct": 0.5,
@@ -4182,10 +4182,10 @@ window.MARKET_DEFS = {
     }
    },
    "warhammer": {
-    "base": 35,
-    "target": 7,
-    "stock0": 7,
-    "buyPct": 0.486,
+    "base": 55,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.491,
     "mult": 1,
     "world": {
      "tile": "ht",
@@ -4198,10 +4198,10 @@ window.MARKET_DEFS = {
     }
    },
    "timber_axe": {
-    "base": 40,
-    "target": 7,
-    "stock0": 7,
-    "buyPct": 0.5,
+    "base": 55,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.491,
     "mult": 1,
     "world": {
      "tile": "ht",
@@ -4253,10 +4253,10 @@ window.MARKET_DEFS = {
     }
    },
    "war_pick": {
-    "base": 30,
-    "target": 7,
-    "stock0": 7,
-    "buyPct": 0.5,
+    "base": 45,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.489,
     "mult": 1,
     "world": {
      "tile": "ht",
@@ -4269,7 +4269,7 @@ window.MARKET_DEFS = {
     }
    },
    "glaive": {
-    "base": 60,
+    "base": 70,
     "target": 5,
     "stock0": 5,
     "buyPct": 0.5,
@@ -4408,10 +4408,10 @@ window.MARKET_DEFS = {
     }
    },
    "greataxe": {
-    "base": 50,
+    "base": 95,
     "target": 5,
     "stock0": 5,
-    "buyPct": 0.5,
+    "buyPct": 0.495,
     "mult": 1,
     "sells": false,
     "world": {
@@ -4425,10 +4425,10 @@ window.MARKET_DEFS = {
     }
    },
    "maul": {
-    "base": 50,
+    "base": 75,
     "target": 5,
     "stock0": 5,
-    "buyPct": 0.5,
+    "buyPct": 0.493,
     "mult": 1,
     "sells": false,
     "world": {
@@ -4450,10 +4450,10 @@ window.MARKET_DEFS = {
     "sells": false
    },
    "morningstar": {
-    "base": 40,
-    "target": 7,
-    "stock0": 7,
-    "buyPct": 0.5,
+    "base": 55,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.491,
     "mult": 1,
     "sells": false,
     "world": {
@@ -4501,7 +4501,7 @@ window.MARKET_DEFS = {
     }
    },
    "halberd": {
-    "base": 70,
+    "base": 80,
     "target": 5,
     "stock0": 5,
     "buyPct": 0.5,
@@ -14150,21 +14150,14 @@ window.MARKET_DEFS = {
   },
   "goods": {
    "hunting_bow": {
-    "base": 15,
+    "base": 30,
     "target": 5,
     "stock0": 5,
-    "buyPct": 0.467,
-    "mult": 1
-   },
-   "longshade_shortbow": {
-    "base": 35,
-    "target": 5,
-    "stock0": 5,
-    "buyPct": 0.486,
+    "buyPct": 0.5,
     "mult": 1
    },
    "longbow": {
-    "base": 60,
+    "base": 90,
     "target": 3,
     "stock0": 3,
     "buyPct": 0.5,
@@ -14194,6 +14187,14 @@ window.MARKET_DEFS = {
       }
      ]
     }
+   },
+   "longshade_shortbow": {
+    "base": 35,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.486,
+    "mult": 1,
+    "sells": false
    },
    "heavy_crossbow": {
     "base": 130,
@@ -14325,10 +14326,10 @@ window.MARKET_DEFS = {
     }
    },
    "rough_spear": {
-    "base": 8,
-    "target": 8,
-    "stock0": 8,
-    "buyPct": 0.25,
+    "base": 12,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.333,
     "mult": 1,
     "world": {
      "tile": "ad",

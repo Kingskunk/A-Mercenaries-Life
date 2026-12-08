@@ -9,6 +9,7 @@
 *comment offset, so the two never show the same person. The pen's horse is pen_*, the seller sel_*; buying copies the pen's horse into horse_*, the one the player owns. The player may try to bargain once (a check).
 *comment Owning a horse is has_horse, or horse_at for one left on a tile (calendar.txt horse_leave). C4 (2026-12-08): a second or third can be bought while none is at the player's side; the one owned goes into the roster (mount_roster_n counts it), so the gate is (not(has_horse)) and ((horse_at = "") or (mount_roster_n < 2)). It is ridden automatically on the road (overworld-data.js, calendar.txt travel_step) and stabled in every settlement (calendar.txt horse_upkeep). Nothing here explains a trade: a
 *comment person has a horse and a price.
+*comment Breeds (2026-12-08, mount-data.js kinds): the pen's horse is pen_kind. The pasture and the fair sell a hill pony some weeks and a horse the others (17 / 18 silver marks for the pony, 15 / 16 on a bargain); the Remount Yard sells a Broadmead cob (42, fixed); the Wagoner's Rest sells a courser (68, 60 on a bargain). A dealer pays back about half the lowest price: pony 8, horse 15, cob 20, courser 30.
 *comment ====================================================================================
 *goto hd_buy
 
@@ -108,19 +109,38 @@
 *set name_n 3
 *gosub_scene names name_roll
 *set pen_temper name_rolled
+*if (horse_place = "mw")
+  *set pen_kind "courser"
+*elseif (horse_place = "bm")
+  *set pen_kind "cob"
+*else
+  *set name_salt 45
+  *set name_n 2
+  *gosub_scene names name_roll
+  *if (name_rolled = 0)
+    *set pen_kind "pony"
+  *else
+    *set pen_kind "horse"
 *return
 
 *label hd_buy
 *gosub hd_make
 *set horse_haggled false
 *if (horse_place = "mw")
-  *set horse_price 360
+  *set horse_price 680
 *elseif (horse_place = "bm")
-  *set horse_price 340
+  *set horse_price 420
 *elseif (horse_place = "bf")
   *set horse_price 320
+  *if (pen_kind = "pony")
+    *set horse_price 180
 *else
   *set horse_price 300
+  *if (pen_kind = "pony")
+    *set horse_price 170
+*temp pen_noun "horse"
+*if (pen_kind = "pony")
+  *set pen_noun "pony"
 *if (horse_place = "mw")
   [b]◈ THE WAGONER'S REST: STALLS[/b]
 *elseif (horse_place = "bm")
@@ -137,11 +157,11 @@
 
   In the stall stands a ${pen_coat} ${pen_sex}, quiet in the straw, with the yard's ring brand on ${pen_pos} near shoulder and a bar struck through it to show a cull.
 *elseif (horse_place = "bf")
-  ${sel_look} stands at the head of a horse on the rope line at the top of the ground, a bucket at ${sel_pos} feet, and watches you come up the lane between the pens.
+  ${sel_look} stands at the head of a ${pen_noun} on the rope line at the top of the ground, a bucket at ${sel_pos} feet, and watches you come up the lane between the pens.
 
   "I'm looking for a horse," you say.
 
-  "Then you've found the line," ${sel_sub} says, and lays a hand on the horse's neck. "This one's mine."
+  "Then you've found the line," ${sel_sub} says, and lays a hand on the ${pen_noun}'s neck. "This one's mine."
 
   On the rope stands a ${pen_coat} ${pen_sex}, ears turning to each new voice, with a small holding brand on ${pen_pos} near hip.
 *elseif (horse_place = "mw")
@@ -160,6 +180,13 @@
   "Then you've come to the right rail," ${sel_sub} says, and nods at the pen. "That one's mine."
 
   In the pen stands a ${pen_coat} ${pen_sex}, eating hay from a trough with the unhurried air of an animal that has never once been in a hurry.
+*if (pen_kind = "pony")
+  ${pen_sub_cap} is a hill pony off the Coldspine, a hand and more shorter than a horse, thick in the coat and short in the leg, with broad hooves made for scree and heather.
+*elseif (pen_kind = "cob")
+  ${pen_sub_cap} is a Broadmead cob, short in the back and deep through the girth, bred to haul the yard's baggage carts as well as carry a trooper.
+*elseif (pen_kind = "courser")
+  ${pen_sub_cap} is a courser, long in the leg and fine in the head, bred to cover a good road fast.
+
 *if (horse_place = "bm")
   *if (pen_temper = 0)
     "${pen_name}," ${sel_sub} says. "Six years in the string. Sound, steady, and too fond of standing still to be any use in a charge. ${pen_sub_cap}'ll stand anywhere you tie ${pen_obj}."
@@ -167,7 +194,7 @@
     "${pen_name}," ${sel_sub} says. "Six years in the string. Sound and willing, and clever enough to be a nuisance on the line. You'll want to tell ${pen_obj} who is asking."
   *else
     "${pen_name}," ${sel_sub} says. "Six years in the string. Sound, and nothing in the Vale frightens ${pen_obj}. ${pen_sub_cap} stopped for a thing on the road that the line wanted to ride over, and that was the end of ${pen_pos} charges."
-*elseif (horse_place = "bf")
+*elseif ((horse_place = "bf") and (pen_kind = "horse"))
   *if (pen_temper = 0)
     "${pen_name}," ${sel_sub} says. "Six years old, sound in wind and limb, and quiet as a milk cow. The yard passed on ${pen_obj} for standing still when the line moved. ${pen_sub_cap}'ll stand anywhere you tie ${pen_obj}."
   *elseif (pen_temper = 1)
@@ -180,12 +207,17 @@
   "${pen_name}," ${sel_sub} says. "Six years old, sound in wind and limb, and willing, with a mind of ${pen_pos} own. You'll want to tell ${pen_obj} who is asking."
 *else
   "${pen_name}," ${sel_sub} says. "Six years old, sound in wind and limb, and nothing frightens ${pen_obj}. I've seen ${pen_obj} step over a snake."
+
 *if (horse_place = "mw")
-  "Thirty-six silver marks," ${sel_sub} says, "with the bridle and the saddle. This is a stable yard, not a field. I keep ${pen_obj} fed and shod, and that is in the price."
+  "Sixty-eight silver marks," ${sel_sub} says, "with the bridle and the saddle. Nothing on the Valen road passes a courser, and I keep ${pen_obj} fed and shod, and that is in the price."
 *elseif (horse_place = "bm")
-  "Thirty-four silver marks," ${sel_sub} says, "with the bridle and the saddle. The yard sets the price, and it doesn't move."
+  "Forty-two silver marks," ${sel_sub} says, "with the bridle and the saddle. The yard sets the price, and it doesn't move."
+*elseif ((horse_place = "bf") and (pen_kind = "pony"))
+  "Eighteen silver marks," ${sel_sub} says, "with the bridle and the saddle. Ponies go cheap at a horse fair, and I'll not pretend otherwise."
 *elseif (horse_place = "bf")
   "Thirty-two silver marks," ${sel_sub} says, "with the bridle and the saddle. The yard had its look and its first offer. The price is mine to set now."
+*elseif (pen_kind = "pony")
+  "Seventeen silver marks," ${sel_sub} says, "with the bridle and the saddle. I don't sell short and I don't sell dear."
 *else
   "Thirty silver marks," ${sel_sub} says, "with the bridle and the saddle. I don't sell short and I don't sell dear."
 *label hd_choice
@@ -211,8 +243,14 @@ ${sel_sub_cap} shrugs, as though ${sel_sub} had not expected anything else, and 
 *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "insight" "" "deception" ""
 *if (check_success)
   *if (horse_place = "mw")
-    ${sel_sub_cap} sucks ${sel_pos} teeth, looks at ${pen_name}, and looks at you. "Thirty-two," ${sel_sub} says. "And that is the lowest, so don't ask me again."
-    *set horse_price 320
+    ${sel_sub_cap} sucks ${sel_pos} teeth, looks at ${pen_name}, and looks at you. "Sixty," ${sel_sub} says. "And that is the lowest, so don't ask me again."
+    *set horse_price 600
+  *elseif ((horse_place = "bf") and (pen_kind = "pony"))
+    ${sel_sub_cap} sucks ${sel_pos} teeth, looks at ${pen_name}, and looks at you. "Sixteen," ${sel_sub} says. "And that is the lowest, so don't ask me again."
+    *set horse_price 160
+  *elseif (pen_kind = "pony")
+    ${sel_sub_cap} sucks ${sel_pos} teeth, looks at ${pen_name}, and looks at you. "Fifteen," ${sel_sub} says. "And that is the lowest, so don't ask me again."
+    *set horse_price 150
   *elseif (horse_place = "bf")
     ${sel_sub_cap} sucks ${sel_pos} teeth, looks at ${pen_name}, and looks at you. "Twenty-nine," ${sel_sub} says. "And that is the lowest, so don't ask me again."
     *set horse_price 290
@@ -235,7 +273,7 @@ ${sel_sub_cap} shrugs, as though ${sel_sub} had not expected anything else, and 
   *comment C4: a mount the player owns but is not riding (left on a tile, run off, at a stable) goes into the roster first, still theirs (mount-data.js MountRoster).
   *script if (typeof window !== "undefined" && window.MountRoster) window.MountRoster.stash(stats);
   *set has_horse true
-  *set horse_kind "horse"
+  *set horse_kind pen_kind
   *script if (typeof window !== "undefined" && window.MountKinds) window.MountKinds.apply(stats);
   *set horse_name pen_name
   *set horse_coat pen_coat
@@ -259,9 +297,32 @@ ${sel_sub_cap} shrugs, as though ${sel_sub} had not expected anything else, and 
 
 ${horse_name} follows you out without being asked, and when you put a foot in the stirrup, ${horse_sub} turns ${horse_pos} head to look at you and then stands to be mounted.
 
-[b][🐎 Bought: ${horse_name}, a ${horse_coat} ${horse_sex}, for ${horse_price_silver} Silver Marks.][/b]
+*comment the ridden mount's numbers, from its row in mount-data.js (a mile's minutes on and off the road; board in copper), kept here because quicktest can't read the JS
+*temp hd_road 12
+*temp hd_rough 24
+*temp hd_town 2
+*temp hd_village 1
+*temp hd_breed ""
+*if (horse_kind = "pony")
+  *set hd_road 14
+  *set hd_rough 18
+  *set hd_town 1
+  *set hd_breed "hill pony "
+*elseif (horse_kind = "cob")
+  *set hd_road 13
+  *set hd_rough 26
+  *set hd_town 3
+  *set hd_village 2
+  *set hd_breed "Broadmead cob "
+*elseif (horse_kind = "courser")
+  *set hd_road 10
+  *set hd_rough 26
+  *set hd_town 3
+  *set hd_village 2
+  *set hd_breed "courser "
+[b][🐎 Bought: ${horse_name}, a ${horse_coat} ${hd_breed}${horse_sex}, for ${horse_price_silver} Silver Marks.][/b]
 
-[b][🐎 On the road you ride: a mile takes about 12 minutes, against 24 on foot. In a town or city the stable keeps ${horse_obj} for 2 copper a day, in a village 1; on the road ${horse_sub} grazes free.][/b]
+[b][🐎 Riding, a mile takes about ${hd_road} minutes on a road and ${hd_rough} off it, against 24 and 48 on foot. In a town or city the stable keeps ${horse_obj} for ${hd_town} copper a day, in a village ${hd_village}; on the road ${horse_sub} grazes free.][/b]
 *set minutes_to_pass 15
 *set time_advance_call_id "hd_buy_time"
 *gosub_scene calendar advance_time
@@ -276,6 +337,18 @@ ${horse_name} follows you out without being asked, and when you put a foot in th
 
 *label hd_sell
 *gosub hd_make
+*if (horse_kind = "pony")
+  *set hd_sell_price 80
+  *set hd_sell_word "Eight"
+*elseif (horse_kind = "cob")
+  *set hd_sell_price 200
+  *set hd_sell_word "Twenty"
+*elseif (horse_kind = "courser")
+  *set hd_sell_price 300
+  *set hd_sell_word "Thirty"
+*else
+  *set hd_sell_price 150
+  *set hd_sell_word "Fifteen"
 *if (horse_place = "mw")
   [b]◈ THE WAGONER'S REST: STALLS[/b]
 *elseif (horse_place = "bm")
@@ -298,11 +371,11 @@ ${horse_name} follows you out without being asked, and when you put a foot in th
 
 ${sel_sub_cap} walks all the way round ${horse_name} before ${sel_sub} says anything, running a hand down each leg and along the back.
 *if (horse_place = "bm")
-  "Fifteen silver marks," ${sel_sub} says at last. "The yard pays that for any horse it takes back. Sound is all I ask."
+  "${hd_sell_word} silver marks," ${sel_sub} says at last. "The yard pays that for any ${mount_breed} it takes back. Sound is all I ask."
 *elseif (horse_place = "mw")
-  "Fifteen silver marks," ${sel_sub} says at last. "That is what a horse like ${horse_obj} fetches here, and I'll not pay more than the going rate for one I have to feed."
+  "${hd_sell_word} silver marks," ${sel_sub} says at last. "That is what a ${mount_noun} like ${horse_obj} fetches here, and I'll not pay more than the going rate for one I have to feed."
 *else
-  "Fifteen silver marks," ${sel_sub} says at last. "Half what ${horse_sub} cost new, and not a copper more. Sound, but not new."
+  "${hd_sell_word} silver marks," ${sel_sub} says at last. "Half what ${horse_sub} cost new, and not a copper more. Sound, but not new."
 *comment The saddlebags are the horse's tack and go with it, so the sale waits until they are empty. Unloading them moves everything into the pack (InventoryPanel.unloadContainer) and offers the sale again.
 *label hd_sell_menu
 *gosub_scene calendar saddlebags_check
@@ -328,11 +401,11 @@ ${sel_sub_cap} nods as though that were the answer ${sel_sub} had been hoping fo
 *goto hd_back
 
 *label hd_sold
-"Fifteen," you say. "Done."
+"${hd_sell_word}," you say. "Done."
 
 ${sel_sub_cap} counts it into your hand. You take the halter off ${horse_name} yourself, and ${horse_sub} stands a moment with ${horse_pos} head over your shoulder before ${sel_first} clicks ${sel_pos} tongue and leads ${horse_obj} away.
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
-  *set currency_add_amount 150
+  *set currency_add_amount hd_sell_price
   *gosub_scene economy currency_add
   *set has_horse false
   *set horse_bond 0
@@ -343,7 +416,8 @@ ${sel_sub_cap} counts it into your hand. You take the halter off ${horse_name} y
   *set currency_txn_locked true
   *set locked_currency_txn_page_id page_id
 
-[b][🐎 Sold: ${horse_name}, for 15 Silver Marks.][/b]
+*set horse_price_silver (hd_sell_price / 10)
+[b][🐎 Sold: ${horse_name}, for ${horse_price_silver} Silver Marks.][/b]
 *page_break Step away…
 *goto hd_back
 

@@ -17,10 +17,13 @@
  *   bags               the saddlebags' capacity in pounds, before the rider's own weight comes off it (inventory.js containerOf).
  *   board              copper a day at a stable: { village, town } (calendar.txt horse_rate_here, overworld-data.js horseFee).
  *   alone              multiplier on the odds of a night left alone (overworld-data.js nightOdds, HORSE_ODDS 2/5/10/20%).
+ *   rough              a mile off the road (pathless forest, rough ground) as a percent of a road mile, in place of the ground's own 200 while mounted
+ *                      (overworld-data.js travelPlan; calendar.txt travel_step through the stat horse_rough). Leading a second mount: the larger of the two.
  *   whistleReach       how far, in map units, a bonded mount hears the whistle from, beyond a tile next door (overworld-data.js inWhistleRange).
  * Words (piece B, 2026-12-08): each is copied by apply() into the stat mount_<word>, which the scenes print, e.g. "Moss waits in the ${mount_kept}." The
  * male and female names are not stats: horse_sex already holds the one that fits (the dealer sets it).
  *   noun   the animal: "horse" ("${mount_noun}", or "$!{mount_noun}" to open a sentence)
+ *   breed  what the dealer and the Holdings panel call it: "horse", "hill pony", "Broadmead cob", "courser"
  *   kept   where it is boarded: "stable"
  *   tied   how it is left: "tethered"
  *   bags   what it carries: "saddlebags"
@@ -34,19 +37,49 @@
   var KINDS = {
     horse: {
       id: "horse",
-      pace: 50, trustedPace: 42,
+      pace: 50, trustedPace: 42, rough: 200,
       bags: 480,
       board: { village: 1, town: 2 },
       alone: 1,
       whistleReach: 0.8,
-      words: { noun: "horse", kept: "stable", tied: "tethered", bags: "saddlebags", feet: "hooves", male: "gelding", female: "mare" }
+      words: { noun: "horse", breed: "horse", kept: "stable", tied: "tethered", bags: "saddlebags", feet: "hooves", male: "gelding", female: "mare" }
+    },
+    // breeds (2026-12-08): the pony is slower on a road and surer off it, cheap to keep and calm alone; the cob carries most; the courser is quickest on a
+    // road, worst off it, and frets alone. Sold at: pony, Barleycross pasture and Longfold Fair (some days a plain horse instead); cob, the Remount Yard;
+    // courser, the Wagoner's Rest in Port Valen (horse_dealer.txt hd_make).
+    pony: {
+      id: "pony",
+      pace: 58, trustedPace: 50, rough: 130,
+      bags: 300,
+      board: { village: 1, town: 1 },
+      alone: 0.5,
+      whistleReach: 0.8,
+      words: { noun: "pony", breed: "hill pony", kept: "stable", tied: "tethered", bags: "saddlebags", feet: "hooves", male: "gelding", female: "mare" }
+    },
+    cob: {
+      id: "cob",
+      pace: 54, trustedPace: 46, rough: 200,
+      bags: 640,
+      board: { village: 2, town: 3 },
+      alone: 0.75,
+      whistleReach: 0.8,
+      words: { noun: "horse", breed: "Broadmead cob", kept: "stable", tied: "tethered", bags: "saddlebags", feet: "hooves", male: "gelding", female: "mare" }
+    },
+    courser: {
+      id: "courser",
+      pace: 42, trustedPace: 36, rough: 260,
+      bags: 320,
+      board: { village: 2, town: 3 },
+      alone: 1.5,
+      whistleReach: 0.8,
+      words: { noun: "horse", breed: "courser", kept: "stable", tied: "tethered", bags: "saddlebags", feet: "hooves", male: "gelding", female: "mare" }
     }
   };
   function of(s) { var k = s && s.horse_kind != null ? String(s.horse_kind) : ""; return KINDS[k] || KINDS.horse; }
-  var WORD_STATS = ["noun", "kept", "tied", "bags", "feet"];
+  var WORD_STATS = ["noun", "breed", "kept", "tied", "bags", "feet"];
   function apply(s) {
     var k = of(s);
-    s.horse_kind = k.id; s.horse_pace = k.pace; s.horse_pace_trusted = k.trustedPace;
+    s.horse_kind = k.id; s.horse_pace = k.pace; s.horse_pace_trusted = k.trustedPace; s.horse_rough = k.rough;
     WORD_STATS.forEach(function (w) { s["mount_" + w] = k.words[w]; });
     return k;
   }
@@ -189,7 +222,7 @@
     s.mount_led_name = rec ? String(rec.name || "") : "";
     s.mount_led_on = !!rec; s.mount_led_kind = rec ? String(rec.kind || "horse") : "";
     s.mount_led_trust = !rec || ((Number(rec.bond) || 0) >= 6 && !truthy(rec.loose_shoe));
-    if (rec) { var k = of({ horse_kind: rec.kind }); s.horse_pace = Math.max(Number(s.horse_pace) || 0, k.pace); s.horse_pace_trusted = Math.max(Number(s.horse_pace_trusted) || 0, k.trustedPace); }
+    if (rec) { var k = of({ horse_kind: rec.kind }); s.horse_pace = Math.max(Number(s.horse_pace) || 0, k.pace); s.horse_pace_trusted = Math.max(Number(s.horse_pace_trusted) || 0, k.trustedPace); s.horse_rough = Math.max(Number(s.horse_rough) || 0, k.rough); }
   }
   // The mount at the player's side but not ridden goes on the lead rein: the i'th record (it must be here and free, overworld.txt checks), or off it, tethered
   // on tile (relead: left at an entrance with the ridden one, so it comes back on the lead with it; calendar.txt horse_leave and horse_rejoin).

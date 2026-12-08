@@ -1,0 +1,51 @@
+{
+  "scene": "horse_dealer",
+  "label": "hd_sell",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "middle_ward",
+    "campaign_day": 3,
+    "silver": 0,
+    "horse_place": "mw",
+    "has_horse": true,
+    "horse_kind": "courser",
+    "mount_noun": "horse",
+    "mount_breed": "courser",
+    "horse_name": "Swift",
+    "horse_coat": "bay",
+    "horse_sex": "gelding",
+    "horse_sub": "he",
+    "horse_sub_cap": "He",
+    "horse_obj": "him",
+    "horse_pos": "his"
+  },
+  "steps": [
+    {
+      "pick": "Sell Swift"
+    },
+    {
+      "pick": "Step away"
+    }
+  ],
+  "watch": [
+    "has_horse",
+    "silver",
+    "hd_sell_price"
+  ],
+  "_why": "Breeds: a dealer pays back about half the lowest price; a courser fetches 30 silver marks.",
+  "expect": {
+    "vars": {
+      "has_horse": false
+    },
+    "text": [
+      "Thirty silver marks",
+      "Sold: Swift, for 30 Silver Marks."
+    ]
+  }
+}

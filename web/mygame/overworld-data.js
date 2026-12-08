@@ -57,7 +57,7 @@
   function mountKind(mounted) {
     if (mounted && typeof mounted === "object") return mounted;
     var MK = root.MountKinds;
-    return MK ? MK.of(root.stats) : { pace: 50, trustedPace: 42, board: { village: 1, town: 2 }, alone: 1, whistleReach: 0.8 };
+    return MK ? MK.of(root.stats) : { pace: 50, trustedPace: 42, rough: 200, board: { village: 1, town: 2 }, alone: 1, whistleReach: 0.8 };
   }
   var DAYLIGHT_START = 420; // 07:00, when calendar.txt changes Pre-Dawn to Morning
   var DUSK_START = 1080;    // 18:00
@@ -1087,7 +1087,7 @@
     var fastMount = !!(mounted && bondedMount), kind = mountKind(mounted);
     // C8: leading a second mount (mount-data.js syncLed): the slower kind's pace, the trusted pace only when both are trusted, and the lead's drag after the terrain
     var led = mounted && mounted === true && root.stats && root.stats.mount_led_name ? root.stats : null;
-    if (led) { kind = { pace: Math.max(kind.pace, hNum(led.horse_pace)), trustedPace: Math.max(kind.trustedPace, hNum(led.horse_pace_trusted)) }; if (!hTrue(led.mount_led_trust)) fastMount = false; }
+    if (led) { kind = { pace: Math.max(kind.pace, hNum(led.horse_pace)), trustedPace: Math.max(kind.trustedPace, hNum(led.horse_pace_trusted)), rough: Math.max(kind.rough || 200, hNum(led.horse_rough) || 200) }; if (!hTrue(led.mount_led_trust)) fastMount = false; }
     var t = Math.max(0, Math.floor(Number(startMinute) || 0)) % 1440;
     var dayOffset = 0, walk = 0, halt = 0, nightMiles = 0, duskMiles = 0, stops = 0, ends = [];
     function advance(n) { t += n; while (t >= 1440) { t -= 1440; dayOffset++; } }
@@ -1103,7 +1103,10 @@
         var pace = dark ? DARK_MINUTES_PER_MILE : (t >= DUSK_START ? DUSK_MINUTES_PER_MILE : MINUTES_PER_MILE);
         if (mounted) pace = Math.round(pace * (fastMount ? kind.trustedPace : kind.pace) / 100);
         // the terrain of this leg: a mile of pathless forest takes twice the time (calendar.txt travel_step applies the same percent, so the forecast and the trip agree)
-        pace = Math.round(pace * (r.legs[i].pace || 100) / 100);
+        // breeds: off the road a rider's mile is the mount's own rough percent in place of the ground's (mount-data.js rough; the horse's is the ground's 200)
+        var legPace = r.legs[i].pace || 100;
+        if (mounted && legPace !== 100 && kind.rough) legPace = kind.rough;
+        pace = Math.round(pace * legPace / 100);
         // C8: a led mount drags 10% on a road or track, 25% off them (calendar.txt travel_step, the same order)
         if (led) pace = Math.round(pace * ((r.legs[i].pace || 100) === 100 ? 110 : 125) / 100);
         // an overloaded pack, after the terrain (calendar.txt travel_step does the same, in the same order)

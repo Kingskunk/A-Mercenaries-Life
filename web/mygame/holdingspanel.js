@@ -36,7 +36,7 @@
   }
   function mountRow(s) {
     var withYou = truthy(s.has_horse);
-    var O = window.Overworld, today = num(s.campaign_day), w = window.MountKinds ? window.MountKinds.of(s).words : { noun: "horse", kept: "stable" }, r = { name: String(s.horse_name || "Your " + w.noun), sex: String(s.horse_sex || ""), where: "", owed: 0, due: "", alert: false };
+    var O = window.Overworld, today = num(s.campaign_day), w = window.MountKinds ? window.MountKinds.of(s).words : { noun: "horse", kept: "stable" }, r = { name: String(s.horse_name || "Your " + w.noun), sex: (w.breed && w.breed !== "horse" ? w.breed + " " : "") + String(s.horse_sex || ""), where: "", owed: 0, due: "", alert: false };
     if (withYou) {
       r.where = "With you";
       r.owed = num(s.horse_owed);

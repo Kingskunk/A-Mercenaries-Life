@@ -1609,8 +1609,12 @@
   *else
     *set ow_leg_minutes round((ow_leg_minutes * horse_pace) / 100)
 *comment Terrain (2026-10-11): ow_leg_pace is the percent of a road mile this leg takes (100 road, 200 pathless forest; overworld-data.js TERRAIN), set by overworld.txt for the leg. Rounded to whole minutes, as travelPlan does.
+*comment Breeds: off the road a rider's mile is the mount's horse_rough percent in place of the ground's (mount-data.js rough; overworld-data.js travelPlan does the same).
 *if (not(ow_leg_pace = 100))
-  *set ow_leg_minutes round((ow_leg_minutes * ow_leg_pace) / 100)
+  *if ((has_horse) and (not(ts_leading)))
+    *set ow_leg_minutes round((ow_leg_minutes * horse_rough) / 100)
+  *else
+    *set ow_leg_minutes round((ow_leg_minutes * ow_leg_pace) / 100)
 *comment C8: the led mount drags 10% on a road or track, 25% off them, after the terrain (overworld-data.js travelPlan, the same order).
 *if (((has_horse) and (not(ts_leading))) and (mount_led_name != ""))
   *if (ow_leg_pace = 100)

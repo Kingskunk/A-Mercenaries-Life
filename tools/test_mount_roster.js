@@ -230,5 +230,19 @@ eq("Ash bolts near Langston", R.boltLed(lb, "lg"), "Ash");
 const ab = R.list(lb)[0];
 eq("loose, known, bags with her", [ab.with, ab.state, ab.lost_at, ab.known, ab.bags, lb["stow_lead_bags_" + B], lb.mount_led_on], [false, "bolted", "lg", true, { [B]: 3 }, 0, false]);
 eq("on that tile she is named for the swap, so the search can find her", R.hereName(lb, "lg"), "Ash");
+
+// Breeds (mount-data.js pony, cob, courser): the road pace from the row, and off the road the row's rough percent in place of the ground's 200
+// (wf -> sj is 4 miles of pathless forest; lg -> tm is 32 road miles). Leading: the larger rough of the two.
+function rider(kind) { const k = fresh(); Object.assign(k, { has_horse: true, horse_bond: 0, horse_kind: kind }); global.MountKinds.apply(k); return k; }
+const offRoad = (k) => { global.stats = k; return O.travelPlan("wf", "sj", 600, true, false, true, false, 0).walkMinutes; };
+const onRoad = (k) => { global.stats = k; return O.travelPlan("lg", "tm", 600, true, false, true, false, 0).walkMinutes; };
+eq("off the road: horse 24, pony 18, cob 26, courser 26 a mile", ["horse", "pony", "cob", "courser"].map((k) => offRoad(rider(k))), [4 * 24, 4 * 18, 4 * 26, 4 * 26]);
+eq("on the road: horse 12, pony 14, cob 13, courser 10 a mile", ["horse", "pony", "cob", "courser"].map((k) => onRoad(rider(k))), [32 * 12, 32 * 14, 32 * 13, 32 * 10]);
+const cp = rider("pony"); eq("apply copies the rough and the breed", [cp.horse_rough, cp.mount_breed, cp.mount_noun], [130, "hill pony", "pony"]);
+const pl = rider("pony"); pl.horse_name = "Burr";
+R.save(pl, [{ name: "Swift", kind: "courser", with: false, at: "lg", where: "lg", lost_at: "lg", state: "", bond: 0, bags: {} }]);
+R.takeLead(pl, 0);
+eq("a pony leading a courser: the courser's rough, the pony's road pace", [pl.horse_rough, pl.horse_pace, pl.mount_led_kind], [260, 58, "courser"]);
+global.stats = pl; eq("and travelPlan agrees: 4 forest miles at 14 x 260% x 125%", O.travelPlan("wf", "sj", 600, true, false, true, false, 0).walkMinutes, 4 * Math.round(Math.round(14 * 2.6) * 1.25));
 console.log("mount roster: " + pass + " passed" + (fail ? ", " + fail + " FAILED" : ""));
 process.exit(fail ? 1 : 0);

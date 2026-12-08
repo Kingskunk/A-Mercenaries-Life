@@ -501,9 +501,18 @@
     if (show === here) {
       html += "<div class=\"ow-card-line\">You are here.</div>";
       if (opts.enter) html += "<button type=\"button\" class=\"ow-btn\" data-ow-act=\"enter\">" + hk() + esc(opts.enter.text.replace(/\.$/, "")) + "</button>";
+      // The tile's other options: the places to go in to under "Known places", and the ones about the player's mounts (collect, board, lead, send for,
+      // search, whistle: each names one of them, or says "mount") under "Your mounts". data-ow-i stays the option's own index.
       if (opts.direct && opts.direct.length) {
-        html += "<div class=\"ow-card-line ow-known-title\">Known places</div>";
-        opts.direct.forEach(function (d, i) { html += "<button type=\"button\" class=\"ow-btn ow-direct\" data-ow-act=\"direct\" data-ow-i=\"" + i + "\">" + hk() + esc(d.text) + "</button>"; });
+        var mnames = mountViews(statsNow()).map(function (v) { return String(v.horse_name || ""); }).filter(function (x) { return x; });
+        var isMount = function (d) { return /\bmounts?\b/i.test(d.text) || mnames.some(function (nm) { return d.text.indexOf(nm) >= 0; }); };
+        var groups = [["Known places", false], ["Your mounts", true]];
+        groups.forEach(function (g) {
+          var rows = opts.direct.map(function (d, i) { return { d: d, i: i }; }).filter(function (x) { return isMount(x.d) === g[1]; });
+          if (!rows.length) return;
+          html += "<div class=\"ow-card-line ow-known-title\">" + g[0] + "</div>";
+          rows.forEach(function (x) { html += "<button type=\"button\" class=\"ow-btn ow-direct\" data-ow-act=\"direct\" data-ow-i=\"" + x.i + "\">" + hk() + esc(x.d.text) + "</button>"; });
+        });
       }
       if (opts.camp) html += "<div class=\"ow-card-line\">Make camp here to sleep, rest, eat or drill.</div><button type=\"button\" class=\"ow-btn\" data-ow-act=\"camp\">" + hk() + "Make camp</button>";
       if (opts.dawn) html += "<button type=\"button\" class=\"ow-btn\" data-ow-act=\"dawn\">" + hk() + esc(opts.dawn.text.replace(/^Make camp and /, "").replace(/\.\s*(\[~?)/, " $1").replace(/^s/, "S")) + "</button>";
