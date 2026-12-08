@@ -237,6 +237,12 @@ ${ow_here_text}
       *set ow_on false
       *set climate_shift 0
       *goto_scene ruins/ashstone_barrow ab_arrive
+  *comment The Brackwater Marshes (bx): once the barrow's hidden cave mouth has been found from inside (ab_x2_found), the climb up to it starts a barrow run there (ruins/ashstone_barrow.txt ab_x2_enter).
+  *if ((ow_entry_pos = "bx") and (ab_x2_found))
+    # Go into the hidden cave above the marsh.
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene ruins/ashstone_barrow ab_x2_enter
   *comment Fellgate (fg): the Scales' border fort at the western end of the Longshade, the first fort with a yard scene (forts/fellgate.txt; the bounty board, Resources & Quest/BOUNTY_PLAN.md).
   *if (ow_entry_pos = "fg")
     # Go in through the gate.

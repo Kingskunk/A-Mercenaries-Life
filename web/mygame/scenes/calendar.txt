@@ -292,8 +292,16 @@
   *comment food_note_clear, read with food_note_build), so a trip's mile-by-mile calls add up. A meal clears the hunger debt only if it leaves the clock out of Starving.
   *set rations_eaten_last 0
   *temp meal_mins neglect_mins
+  *comment SUSTAINING BELT (2026-12-07, the designer): while it is worn the body needs less food, so the hunger clock runs slower. The starving point (2160 minutes on the
+  *comment clock) then comes after 36 hours plus one day for each point of CON modifier (at least one day), and every meal lasts as much longer. Same rule in
+  *comment overworldmap.js (mealBurn) and the sidebar hunger card (index.html paintCondCard).
+  *if (equipped_waist_id = "sustaining_belt")
+    *temp sb_days con_mod
+    *if (sb_days < 1)
+      *set sb_days 1
+    *set meal_mins round((meal_mins * 2160) / (2160 + (1440 * sb_days)))
   *if ((vane_independent_operative) and ((ow_on) or (dg_in_run)))
-    *temp fe_left neglect_mins
+    *temp fe_left meal_mins
     *temp fe_clock minutes_since_meal
     *temp fe_ate 0
     *temp fe_guard 0

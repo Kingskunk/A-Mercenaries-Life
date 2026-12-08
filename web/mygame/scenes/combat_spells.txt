@@ -1494,6 +1494,20 @@ ${combat_player_web_check_banner}
     *set combat_player_bonus_left 0
     *set combat_player_attacks_left 0
     *set combat_player_moves_left 0
+*gosub_scene combat_movement combat_ice_at psic_pos
+*if ((combat_ice_here) and (not(combat_player_prone)))
+  *set combat_grease_land_banner ""
+  *gosub ice_save "combat_player_" 7
+  *if (combat_player_step_banner = "")
+    *set combat_player_step_banner combat_grease_land_banner
+  *else
+    *set combat_player_step_banner ((combat_player_step_banner & "[n/]") & combat_grease_land_banner)
+  *if (combat_player_prone)
+    *set combat_player_fell_round combat_round
+    *set combat_player_actions_left 0
+    *set combat_player_bonus_left 0
+    *set combat_player_attacks_left 0
+    *set combat_player_moves_left 0
 *gosub_scene combat_movement combat_fire_at psic_pos
 *if (combat_fire_here)
   *set combat_fire_land_banner ""
@@ -1534,6 +1548,13 @@ ${combat_player_web_check_banner}
   ${combat_grease_land_banner}
   *line_break
   *set combat_enemy_step_fell {(esic_p & "prone")}
+*gosub_scene combat_movement combat_ice_at esic_pos
+*if ((combat_ice_here) and (not({(esic_p & "prone")})))
+  *set combat_grease_land_banner ""
+  *gosub ice_save esic_p esic_slot
+  ${combat_grease_land_banner}
+  *line_break
+  *set combat_enemy_step_fell {(esic_p & "prone")}
 *gosub_scene combat_movement combat_fire_at esic_pos
 *if (combat_fire_here)
   *set combat_fire_land_banner ""
@@ -1563,6 +1584,13 @@ ${combat_player_web_check_banner}
 *if ((combat_grease_here) and (not({(asic_p & "prone")})))
   *set combat_grease_land_banner ""
   *gosub grease_save asic_p asic_slot
+  ${combat_grease_land_banner}
+  *line_break
+  *set combat_ally_step_fell {(asic_p & "prone")}
+*gosub_scene combat_movement combat_ice_at asic_pos
+*if ((combat_ice_here) and (not({(asic_p & "prone")})))
+  *set combat_grease_land_banner ""
+  *gosub ice_save asic_p asic_slot
   ${combat_grease_land_banner}
   *line_break
   *set combat_ally_step_fell {(asic_p & "prone")}
@@ -1880,6 +1908,7 @@ ${combat_foe_web_burn_banner}
 *comment that spot into fire for two rounds, handed over (no owner). No damage of its own: the fire is on the ground now, and the fire patch's save does the rest. Kept against
 *comment combat_grease_fire_page and _site so a replay of the page prints the same line at the call that made it.
 *label grease_fire_check
+*gosub ice_melt_check
 *temp gfc_show false
 *if ((combat_grease_fire_page = page_id) and (combat_grease_fire_site = combat_web_burn_site_now))
   *set combat_grease_fire_pending false
@@ -1911,6 +1940,35 @@ ${combat_foe_web_burn_banner}
 The fire touches the grease, and the whole slick goes up with a soft, heavy thump.
 *line_break
 [b][🔥 The grease catches fire | 2 rounds][/b]
+*line_break
+*return
+
+*comment ICE MELTS (2026-12-07, BG3): fire on anyone standing on ice, or a fire flask bursting there (combat_ice_melt_pending and _pos), turns every ice slot on that spot
+*comment into water for the rest of the fight. Kept against combat_ice_melt_page and _site so a replay prints the same line at the call that made it.
+*label ice_melt_check
+*temp imc_show false
+*if ((combat_ice_melt_page = page_id) and (combat_ice_melt_site = combat_web_burn_site_now))
+  *set combat_ice_melt_pending false
+  *set imc_show true
+*elseif (combat_ice_melt_pending)
+  *set combat_ice_melt_pending false
+  *temp imc_pos combat_ice_melt_pos
+  *if ((combat_terrain1_type = "ice") and (combat_terrain1_position = imc_pos))
+    *set combat_terrain1_type "water"
+  *if ((combat_terrain2_type = "ice") and (combat_terrain2_position = imc_pos))
+    *set combat_terrain2_type "water"
+  *if ((combat_terrain3_type = "ice") and (combat_terrain3_position = imc_pos))
+    *set combat_terrain3_type "water"
+  *if ((combat_terrain4_type = "ice") and (combat_terrain4_position = imc_pos))
+    *set combat_terrain4_type "water"
+  *set combat_ice_melt_page page_id
+  *set combat_ice_melt_site combat_web_burn_site_now
+  *set imc_show true
+*if (not(imc_show))
+  *return
+The ice hisses under the heat and slumps into a spreading sheet of meltwater.
+*line_break
+[b][💧 The ice melts to water][/b]
 *line_break
 *return
 
@@ -2909,6 +2967,13 @@ ${combat_save_banner_7}
 *if (combat_water_here)
   *set combat_throw_patch "doused"
   *return
+*comment Ice on the spot melts (ice_melt_check prints it), and the meltwater puts the fire out.
+*gosub_scene combat_movement combat_ice_at ffp_pos
+*if (combat_ice_here)
+  *set combat_throw_patch "doused"
+  *set combat_ice_melt_pending true
+  *set combat_ice_melt_pos ffp_pos
+  *return
 *gosub grease_at ffp_pos
 *if (combat_grease_here)
   *set combat_throw_patch "grease"
@@ -3026,6 +3091,35 @@ ${combat_save_banner_7}
   *set combat_grease_land_banner ((combat_grease_land_banner & "[n/]") & gsv_add)
 *return
 
+*comment ICE (2026-12-07, BG3's surface): one creature on the ice saves (Dexterity, DC 10) or falls Prone, as grease_save does, into combat_grease_land_banner.
+*label ice_save
+*params isv_prefix isv_lock
+*if ({(isv_prefix & "prone")})
+  *return
+*temp isv_name {(isv_prefix & "name")}
+*set {("combat_save_locked_" & isv_lock)} false
+*set combat_save_quiet true
+*gosub_scene combat_dice resolve_save isv_prefix "dexterity" "Dexterity" 10 isv_lock
+*set combat_save_quiet false
+*temp isv_line ""
+*if (check_success)
+  *gosub_scene combat_dice prone_apply isv_prefix
+  *if (isv_prefix = "combat_player_")
+    *set isv_line "[b][🧊 Your feet skid out from under you on the ice — Prone][/b]"
+  *else
+    *set isv_line "[b][🧊 ${isv_name} skids on the ice and falls — Prone][/b]"
+*else
+  *if (isv_prefix = "combat_player_")
+    *set isv_line "[b][💨 You keep your footing on the ice][/b]"
+  *else
+    *set isv_line "[b][💨 ${isv_name} keeps their footing on the ice][/b]"
+*temp isv_add (({("combat_save_banner_" & isv_lock)} & "[n/]") & isv_line)
+*if (combat_grease_land_banner = "")
+  *set combat_grease_land_banner isv_add
+*else
+  *set combat_grease_land_banner ((combat_grease_land_banner & "[n/]") & isv_add)
+*return
+
 *comment Lays the patch at gln_pos for gln_owner, then everyone standing there saves: the player, each living enemy, each living ally. combat_grease_land_banner holds the lines.
 *label grease_land
 *params gln_owner gln_pos
@@ -3126,11 +3220,15 @@ ${combat_save_banner_7}
 *temp get_pos combat_lane_player_position
 *if (not(get_prefix = "combat_player_"))
   *set get_pos {(get_prefix & "position")}
-*gosub grease_at get_pos
-*if (not(combat_grease_here))
-  *return
+*comment Ice (2026-12-07) is checked here too: the same save or Prone at the end of a turn on it, at DC 10.
 *set combat_grease_land_banner ""
-*gosub grease_save get_prefix get_lock
+*gosub grease_at get_pos
+*if (combat_grease_here)
+  *gosub grease_save get_prefix get_lock
+*else
+  *gosub_scene combat_movement combat_ice_at get_pos
+  *if (combat_ice_here)
+    *gosub ice_save get_prefix get_lock
 *if (not(combat_grease_land_banner = ""))
   ${combat_grease_land_banner}
   *line_break

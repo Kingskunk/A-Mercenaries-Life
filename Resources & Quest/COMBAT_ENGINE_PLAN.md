@@ -18,7 +18,7 @@ The 2026-11 refactor had one aim: adding a spell, an enemy, an enemy caster or a
 | One reason per unavailable option | `combat_why_<id>`, `combat_eval_spell_why`, `battlehud.js` |
 | Sight rule | `combat_player_can_see` |
 | Replay guard: no spell writes a replay lock inside a fight | `pageReplayGuard` (`web/scene.js`), `combat_chain_begin` / `_end` |
-| Terrain, including spell patches (Web, an enemy's Web, Grease) | `combat_terrain1..4`, `combat_movement.txt`, `combat_ai.txt` |
+| Terrain, including spell patches (Web, an enemy's Web, Grease; fixed water, fire and ice) | `combat_terrain1..4`, `combat_movement.txt`, `combat_ai.txt` |
 | Assigned abilities (special moves, the Net, Multiattack, riders, traits) | `tools/ability_book.json` -> `node tools/gen_abilities.js`, `combat_abilities.txt` |
 | Prone, Restrained, Paralyzed, Frightened and Bane on every side | `prone_apply`, `condition_*`, `resolve_save` |
 | Enemy casting by spell shape, at the player and at allies | `combat_enemy_player_action`, `fight_enemy_ally_attack`, `spell_worth_casting` (`combat_ai.txt`) |

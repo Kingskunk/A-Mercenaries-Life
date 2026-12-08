@@ -1,0 +1,36 @@
+{
+ "scene": "combat",
+ "label": "fight_dev_ice_test",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "refreshText": true,
+ "stats": {
+  "name": "Corin",
+  "hp_current": 80,
+  "hp_max": 80,
+  "combat_no_flee": true,
+  "combat_no_morale": true
+ },
+ "rand": "high",
+ "_why": "Ice (2026-12-07): the player ends a turn on the ice and passes the DC 10 Dexterity save on high dice, keeping their feet.",
+ "steps": [
+  {
+   "pick": "End your turn"
+  }
+ ],
+ "watch": [
+  "combat_player_prone",
+  "combat_enemy1_prone"
+ ],
+ "expect": {
+  "vars": {
+   "combat_player_prone": false
+  },
+  "text": [
+   "You keep your footing on the ice"
+  ]
+ }
+}

@@ -733,6 +733,14 @@ window.MARKET_DEFS = {
     "mult": 1,
     "sells": false
    },
+   "myrrhcap": {
+    "base": 24,
+    "target": 22,
+    "stock0": 22,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
    "sluice_moss": {
     "base": 2,
     "target": 58,
@@ -3363,6 +3371,14 @@ window.MARKET_DEFS = {
    },
    "bone_shard": {
     "base": 20,
+    "target": 20,
+    "stock0": 20,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false
+   },
+   "myrrhcap": {
+    "base": 24,
     "target": 20,
     "stock0": 20,
     "buyPct": 0.5,

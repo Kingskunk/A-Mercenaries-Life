@@ -309,6 +309,21 @@
   *goto combat_water_at_loop
 *return
 
+*comment Whether an ice patch lies on one lane coordinate, into combat_ice_here. Read-only.
+*label combat_ice_at
+*params cica_position
+*set combat_ice_here false
+*temp cica_i 1
+*label combat_ice_at_loop
+*if (cica_i <= combat_terrain_slot_cap)
+  *temp cica_type {("combat_terrain" & cica_i) & "_type"}
+  *temp cica_pos {("combat_terrain" & cica_i) & "_position"}
+  *if ((cica_type = "ice") and (cica_pos = cica_position))
+    *set combat_ice_here true
+  *set cica_i + 1
+  *goto combat_ice_at_loop
+*return
+
 *comment Whether a Web patch (the spell) lies on one lane coordinate, into combat_web_here. Read-only.
 *label combat_web_at
 *params cwa_position

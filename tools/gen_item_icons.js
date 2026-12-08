@@ -241,6 +241,7 @@ const MAP = {
   venom: "Conical_Flask_Filled_Unfaded_Icon.png",
   ichor: "Clutter_Bottle_Small_Eye_Unfaded_Icon.webp",
   bone_shard: "Divine_Bone_Shard_Item_Icon.png",                         // the Ashstone Barrow skeletons' drop (2026-12-07)
+  myrrhcap: "FOOD_Glowcap_Mushroom_Unfaded_Icon.png",                    // the Emerald Artery's glowing mushroom (2026-12-07)
   spider_venom: "../Generic/Spider_Venom_Generated_Source.png",        // the user's own art (2026-12-06): the Ashstone Barrow's giant spider venom
   morvath_signet: "../Generic/Gold_Signet_Ring_Generated_Source.png",   // the user's own art (2026-12-06): the Factor's gold signet, a fish in black stone
   factors_amulet: "../Generic/Dark_Amulet_Generated_Source.png",        // the user's own art (2026-12-06): the amulet from Marlow's storeroom

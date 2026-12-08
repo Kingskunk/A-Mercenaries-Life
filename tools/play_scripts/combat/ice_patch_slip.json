@@ -1,0 +1,37 @@
+{
+ "scene": "combat",
+ "label": "fight_dev_ice_test",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "refreshText": true,
+ "stats": {
+  "name": "Corin",
+  "hp_current": 80,
+  "hp_max": 80,
+  "combat_no_flee": true,
+  "combat_no_morale": true
+ },
+ "rand": "low",
+ "_why": "Ice (2026-12-07): on low dice the player fails the DC 10 Dexterity save at the end of a turn on the ice and falls Prone, both swordsmen fall stepping onto it, and the player stands at the start of round 2.",
+ "steps": [
+  {
+   "pick": "End your turn"
+  }
+ ],
+ "watch": [
+  "combat_player_prone",
+  "combat_lane_player_position",
+  "combat_terrain1_type"
+ ],
+ "expect": {
+  "text": [
+   "Your feet skid out from under you on the ice",
+   "Swordsman (Lead) skids on the ice and falls",
+   "Swordsman (Rear) skids on the ice and falls",
+   "You get back to your feet"
+  ]
+ }
+}

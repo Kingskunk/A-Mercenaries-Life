@@ -144,6 +144,8 @@
   *set aeb_profile "caster"
 *if (aeb_type = "wight")
   *set aeb_profile "bruiser"
+*if (aeb_type = "young_frost_giant")
+  *set aeb_profile "bruiser"
 *if (aeb_type = "skeleton")
   *set aeb_profile "bruiser"
 *if (aeb_type = "skeleton_archer")
@@ -218,6 +220,8 @@
   *set aem_morale "fearless"
 *if (aem_type = "wight")
   *set aem_morale "fearless"
+*if (aem_type = "young_frost_giant")
+  *set aem_morale "steady"
 *if (aem_type = "skeleton")
   *set aem_morale "fearless"
 *if (aem_type = "skeleton_archer")
@@ -234,6 +238,8 @@
   *set aes_size "small"
 *if (aes_type = "twig_blight")
   *set aes_size "small"
+*if (aes_type = "young_frost_giant")
+  *set aes_size "large"
 *comment GEN:END enemy_size_map
 *if (aes_slot = 1)
   *set combat_enemy_size aes_size
@@ -281,6 +287,8 @@
   *set aect_value "plant"
 *if (aect_type = "wight")
   *set aect_value "undead"
+*if (aect_type = "young_frost_giant")
+  *set aect_value "giant"
 *if (aect_type = "skeleton")
   *set aect_value "undead"
 *if (aect_type = "skeleton_archer")
@@ -556,6 +564,8 @@
   *gosub apply_type_twig_blight
 *if (combat_apply_type = "wight")
   *gosub apply_type_wight
+*if (combat_apply_type = "young_frost_giant")
+  *gosub apply_type_young_frost_giant
 *if (combat_apply_type = "skeleton")
   *gosub apply_type_skeleton
 *if (combat_apply_type = "skeleton_archer")
@@ -1057,6 +1067,34 @@
 *gosub apply_ability_score_range apt_p "charisma" 10 12
 *gosub apply_derived_combat_bonuses apt_p
 *set {(apt_p & "immune_types")} "poison"
+*return
+
+*label apply_type_young_frost_giant
+*comment The Ashstone Barrow's young frost giant at the Glacier's Spine (ruins/ashstone_barrow.txt). Large giant, AC 11 hide, 59 HP (7d10+21),
+*comment STR 19 DEX 8 CON 16 INT 5 WIS 7 CHA 7, immune to cold. Greatclub +6 for 1d8+4 bludgeoning plus 1d4 cold (the Frost Club rider). Passive Perception 8.
+*comment One block for every slot: apt_p is the bare combat_enemy_ prefix for slot 1 and combat_enemyN_ for the rest.
+*temp apt_p "combat_enemy_"
+*if (combat_apply_slot > 1)
+  *set apt_p (("combat_enemy" & combat_apply_slot) & "_")
+*set {(apt_p & "name")} "Young Frost Giant"
+*set {(apt_p & "hp")} 59
+*set {(apt_p & "max_hp")} 59
+*set {(apt_p & "ac")} 11
+*set {(apt_p & "dmg_dice_sides")} 8
+*set {(apt_p & "epithet")} "the young frost giant"
+*set {(apt_p & "dmg_type")} "bludgeoning"
+*gosub_scene combat_abilities ability_type_default "frost_club"
+*set {(apt_p & "prof")} 2
+*set {(("combat_enemy" & combat_apply_slot) & "_prof")} 2
+*set {(("combat_enemy" & combat_apply_slot) & "_resolve")} 0
+*gosub apply_ability_score_range apt_p "strength" 19 19
+*gosub apply_ability_score_range apt_p "dexterity" 8 8
+*gosub apply_ability_score_range apt_p "constitution" 16 16
+*gosub apply_ability_score_range apt_p "intelligence" 5 5
+*gosub apply_ability_score_range apt_p "wisdom" 7 7
+*gosub apply_ability_score_range apt_p "charisma" 7 7
+*gosub apply_derived_combat_bonuses apt_p
+*set {(apt_p & "immune_types")} "cold"
 *return
 
 *label apply_type_skeleton

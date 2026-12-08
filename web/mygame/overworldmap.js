@@ -144,6 +144,8 @@
   var FOOD = [{"id":"trail_rations","mins":2160,"after":"","one":"a trail ration","many":"trail rations"},{"id":"barley_loaf","mins":720,"after":"","one":"a loaf of bread","many":"loaves of bread"},{"id":"cheese","mins":720,"after":"","one":"a wedge of cheese","many":"wedges of cheese"},{"id":"honeycomb","mins":540,"after":"lsf_bear_healed","one":"a piece of honeycomb","many":"pieces of honeycomb"},{"id":"orchard_apple","mins":360,"after":"","one":"an orchard apple","many":"orchard apples"},{"id":"grapes","mins":300,"after":"","one":"a bunch of grapes","many":"bunches of grapes"},{"id":"olives","mins":250,"after":"","one":"a pot of olives","many":"pots of olives"}];
   window.FOOD_ITEMS = FOOD;   // the sidebar's hunger card lists the foods too (index.html paintCondCard)
   // GEN:END food_items
+  // The Sustaining Belt (2026-12-07) slows the hunger clock: starving after 36 hours plus a day per point of CON modifier (at least one), the same rule as calendar.txt advance_time.
+  function mealBurn(s, burn) { if (s.equipped_waist_id !== "sustaining_belt") return burn; var d = Math.max(1, num(s.con_mod)); return Math.round(burn * 2160 / (2160 + 1440 * d)); }
   function outlook(minutes, livePct) {
     var s = statsNow(), pct = num(s.ow_exposure_pct), loadPct = livePct === undefined ? num(s.load_over_pct) : num(livePct), burn = Math.round(minutes * (100 + pct) / 100), meal = num(s.minutes_since_meal), rest = num(s.minutes_since_rest) + Math.round(minutes * (100 + pct + loadPct) / 100);
     var eatenList = [], foods = [], i, eaten = 0, lines = [];
@@ -153,7 +155,7 @@
         var n = truthy(s["has_" + f.id]) ? 1 + num(s["spare_" + f.id]) : 0;
         if (n > 0 && (!f.after || truthy(s[f.after]))) foods.push({ f: f, n: n, ate: 0 });
       });
-      var left = burn, guard = 0;
+      var left = mealBurn(s, burn), guard = 0;
       while (guard++ < 60) {
         var wait = meal < 2160 ? 2160 - meal : 0, pick = null;
         for (i = 0; i < foods.length; i++) if (foods[i].n > 0) { pick = foods[i]; break; }
@@ -162,7 +164,7 @@
       }
       meal += left;
       foods.forEach(function (x) { if (x.ate) eatenList.push(x.ate === 1 ? x.f.one : x.ate + " " + x.f.many); });
-    } else meal += burn;
+    } else meal += mealBurn(s, burn);
     var parts = [];
     if (meal > 2160) parts.push("starving"); else if (meal > 1080) parts.push("hungry");
     if (rest > 2400) parts.push("collapsing"); else if (rest > 1200) parts.push("exhausted");

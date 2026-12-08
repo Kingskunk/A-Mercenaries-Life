@@ -24,7 +24,8 @@ const MAP = {
   web: "Battlefield/Web.png",
   water_terrain: "Battlefield/Water_Terrain.png",
   fire_terrain: "Battlefield/Fire_Terrain.png",
-  grease: "Battlefield/greased_terrain.png"
+  grease: "Battlefield/greased_terrain.png",
+  ice_terrain: "Battlefield/Ice_Terrain.png"
 };
 const MIME = { ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
 

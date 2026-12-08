@@ -801,6 +801,31 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "ice_spiked_greatclub": {
+   "name": "ice spiked greatclub",
+   "title": "Ice Spiked Greatclub",
+   "kind": "weapon",
+   "group": "",
+   "tier": "",
+   "retail": 1500,
+   "weight": 10,
+   "minutes": 10,
+   "hint": "1d8 Bludgeoning, Two-Handed, Magic +1, +1d4 Cold, Stuns on a critical hit",
+   "slot": "Weapon, two-handed",
+   "stack": true,
+   "sell": {
+    "smith": 50,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "ring_mail": {
    "name": "ring mail",
    "title": "Ring Mail",
@@ -1024,6 +1049,31 @@ window.TRADE_DATA = {
     "herbalistPiece": 10,
     "gamePiece": 0,
     "countVar": "bone_shard"
+   }
+  },
+  "myrrhcap": {
+   "name": "myrrhcap",
+   "title": "Myrrhcap",
+   "kind": "salvage",
+   "group": "",
+   "tier": "",
+   "retail": 0,
+   "weight": 0.1,
+   "minutes": 10,
+   "hint": "",
+   "slot": "",
+   "stack": false,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 12,
+    "gamePiece": 0,
+    "countVar": "myrrhcap"
    }
   },
   "sluice_moss": {
@@ -3776,6 +3826,31 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "sustaining_belt": {
+   "name": "sustaining belt",
+   "title": "Sustaining Belt",
+   "kind": "waist",
+   "group": "",
+   "tier": "",
+   "retail": 1000,
+   "weight": 1,
+   "minutes": 5,
+   "hint": "Needs less food: you starve a day later per point of CON modifier (at least one)",
+   "slot": "Waist",
+   "stack": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "hide_armor": {
    "name": "hide armor",
    "title": "Hide Armor",
@@ -5056,6 +5131,7 @@ window.TRADE_DATA = {
     "mace_plus1",
     "shortbow_plus1",
     "greataxe_plus1",
+    "ice_spiked_greatclub",
     "ring_mail",
     "breastplate"
    ]
@@ -5085,6 +5161,7 @@ window.TRADE_DATA = {
     "grave_ichor",
     "giant_spider_venom",
     "bone_shard",
+    "myrrhcap",
     "sluice_moss",
     "brinecap",
     "pale_crackroot",
@@ -5365,6 +5442,8 @@ window.TRADE_DATA = {
     "mace_plus1",
     "shortbow_plus1",
     "greataxe_plus1",
+    "ice_spiked_greatclub",
+    "sustaining_belt",
     "hide_armor",
     "studded_leather",
     "ring_mail",
@@ -5474,6 +5553,7 @@ window.TRADE_DATA = {
     "grave_ichor",
     "giant_spider_venom",
     "bone_shard",
+    "myrrhcap",
     "sluice_moss",
     "brinecap",
     "pale_crackroot",
@@ -5626,6 +5706,7 @@ window.TRADE_DATA = {
     "mace_plus1",
     "shortbow_plus1",
     "greataxe_plus1",
+    "ice_spiked_greatclub",
     "ring_mail",
     "breastplate"
    ]
@@ -6699,6 +6780,7 @@ window.TRADE_DATA = {
     "mace_plus1",
     "shortbow_plus1",
     "greataxe_plus1",
+    "ice_spiked_greatclub",
     "ring_mail",
     "breastplate"
    ]

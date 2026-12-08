@@ -29,7 +29,7 @@ var ABILITY_BOOK = JSON.parse(fs.readFileSync(path.join(__dirname, "ability_book
 
 // ---------------------------------------------------------------- validation
 var ABILITIES = ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"];
-var CREATURE_TYPES = { humanoid: 1, beast: 1, plant: 1, undead: 1 };
+var CREATURE_TYPES = { humanoid: 1, beast: 1, plant: 1, undead: 1, giant: 1 };
 var SIZES = { small: 1, medium: 1, large: 1 };
 var REACH = { touch: 1, short: 1, medium: 1, long: 1 };
 var MORALE = { fearless: 1, steady: 1, normal: 1, skittish: 1 };

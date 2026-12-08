@@ -37,10 +37,11 @@
       asb_j25: { x: 2.21, y: 2.27, kind: "hall" },
       asb_r8: { x: 4.13, y: 2.32, kind: "room", name: "The Emerald Artery", area: [2.76, 1.57, 3.14, 1.41] },
       asb_j27: { x: 7.44, y: 1.58, kind: "hall" },
-      asb_r9: { x: 5.98, y: 0.67, kind: "room", name: "Glacier’s Spine", area: [5.08, 0.04, 1.73, 1.35] },
+      asb_r9: { x: 5.97, y: 0.71, kind: "room", name: "Glacier’s Spine", area: [5.08, 0.04, 1.73, 1.35] },
       asb_j34: { x: 3.91, y: 1.34, kind: "hall" },
       asb_r10: { x: 1.33, y: 1.12, kind: "room", name: "The Twin Crypt", area: [0.11, 0.39, 2.79, 1.38] },
-      asb_j2: { x: 6.02, y: 1.62, kind: "hall" }
+      asb_j2: { x: 6.02, y: 1.63, kind: "hall" },
+      asb_x2: { x: 6.42, y: 0.23, kind: "exit" }
     },
     edges: [
       ["asb_x1", "asb_r1"],
@@ -66,7 +67,8 @@
       ["asb_j23", "asb_r7", { bends: [[3.55, 3.66], [2.19, 3.65]], band: 0.8 }],
       ["asb_j2", "asb_r8", { bends: [[5.43, 1.75], [4.54, 1.99]] }],
       ["asb_j34", "asb_r9", { bends: [[4.41, 1.38], [4.56, 0.82]] }],
-      ["asb_r10", "asb_j34", { bends: [[3.24, 1.05], [3.22, 0.43], [3.88, 0.48]] }]
+      ["asb_r10", "asb_j34", { bends: [[3.24, 1.05], [3.22, 0.43], [3.88, 0.48]] }],
+      ["asb_r9", "asb_x2", { bends: [[5.89, 0.24]] }]
     ]
   };
 })();

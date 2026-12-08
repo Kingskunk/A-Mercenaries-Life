@@ -1,0 +1,64 @@
+{
+ "scene": "ruins/ashstone_barrow",
+ "label": "ab_here",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "requireNoDeadSpace": true,
+ "followScenes": true,
+ "note": "The Glacier's Spine (2026-12-07): with the giant dead, its club lies by the body; taking it grants the Ice Spiked Greatclub once, and the option and the club line are gone afterward.",
+ "stats": {
+  "name": "Corin",
+  "campaign_day": 4,
+  "ab_seen": true,
+  "ab_brigands": "dead",
+  "ab_inner": "dead",
+  "ab_loot_taken": true,
+  "ab_inner_loot_taken": true,
+  "current_district": "ashstone_barrow",
+  "dg_in_run": true,
+  "dg_table": "ashstone_barrow",
+  "dg_lit_here": true,
+  "ab_spider": "dead",
+  "ab_sev": "dead_here",
+  "ab_sev_looted": true,
+  "ab_r4_east_open": true,
+  "ab_r6_guards": "dead",
+  "ab_r7_guards": "dead",
+  "hp_max": 200,
+  "hp_current": 200,
+  "dg_pos": "asb_r9",
+  "dg_from": "asb_j27",
+  "ab_giant": "dead"
+ },
+ "steps": [
+  {
+   "pick": "Take the giant's club"
+  },
+  {
+   "pick": "Go west, into the passage"
+  },
+  {
+   "pick": "Go east, into the Glacier's Spine"
+  }
+ ],
+ "watch": [
+  "dg_pos",
+  "has_ice_spiked_greatclub",
+  "ab_giant_club"
+ ],
+ "expect": {
+  "vars": {
+   "dg_pos": "asb_r9",
+   "has_ice_spiked_greatclub": true,
+   "ab_giant_club": true
+  },
+  "text": [
+   "Its club lies beside it on the ice",
+   "Taken: Ice Spiked Greatclub",
+   "a new one begins to form"
+  ]
+ }
+}

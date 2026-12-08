@@ -1671,7 +1671,7 @@
         target: "clara_talk",
         buttonLabel: "Accept Grade & Pillow Talk",
         dividerText: "Quiet afterglow under the eaves",
-        settingNote: "They have just finished being intimate on the narrow bed under the eaves above Marlow's General Store; the small brass lamp burns low beside the shuttered window."
+        settingNote: "They have just finished being intimate on the narrow bed under the eaves above Marlow's General Store; the brass lamp burns low on the small table beside the shuttered window."
       },
       title: "Clara Marlow",
       subtitle: function (s) {
@@ -1687,7 +1687,7 @@
         var weather = "";
         if (s.weather === "Rain" || s.weather === "Storm") weather = " Rain patters steadily against the steep eaves above the store.";
         else if (s.weather === "Snow" || s.weather === "Sleet") weather = " Cold drafts curl around the shuttered window while sleet ticks on the shingles.";
-        return "A narrow loft under the eaves above Marlow's General Store in Timbermouth, smelling of dried apples, clean wool, and beeswax. A small brass lamp glows low beside a shuttered window overlooking the square, and a low bed sits tucked beneath the rafters." + weather + " Marlow is asleep downstairs and the front shutters are barred.";
+        return "A narrow loft under the eaves above Marlow's General Store in Timbermouth, smelling of dried apples, clean wool, and beeswax. A brass lamp glows low on a small table with two chairs beside a shuttered window overlooking the square, and a low bed sits tucked beneath the rafters." + weather + " Marlow is asleep downstairs and the front shutters are barred.";
       },
       formatBoon: function (rating) {
         var r = Math.max(0, Math.min(20, Math.round(Number(rating) || 0)));
@@ -1720,7 +1720,7 @@
       id: "clara_talk",
       kind: "talk",
       character: "clara_marlow",
-      sceneScope: "The whole scene happens in Clara's narrow loft above Marlow's General Store beside the shuttered window. When it ends, the player steps back from the window and Clara brushes the crumbs off the sill, so never have her see the player out, walk them down the side stair, or leave the loft during the talk.",
+      sceneScope: "The whole scene happens in Clara's narrow loft above Marlow's General Store at the small table beside the shuttered window. When it ends, the player steps back from the table and Clara brushes the crumbs off it, so never have her see the player out, walk them down the side stair, or leave the loft during the talk.",
       hospitality: {
         meal: function (s) {
           var m = Number(s.cm_rp_menu) || 0;
@@ -1736,7 +1736,7 @@
           return truthy(s.cm_in_mood) && Number(s.cm_tryst_week) !== w && evening;
         },
         buttonLabel: "Pull her to the bed",
-        promptTitle: "Clara sets her cup on the sill, ready to move to the bed",
+        promptTitle: "Clara sets her cup on the table, ready to move to the bed",
         confirmLabel: "Pull her close",
         dividerText: "Under the eaves",
         nextBtnLabel: "Catch your breath together\u2026",
@@ -1757,10 +1757,10 @@
       },
       setting: function (s) {
         var tables = {
-          1: "A heel of rye bread and a wedge of hard cheese sit unwrapped on the window sill beside the low brass lamp.",
-          2: "Two tin cups of cool apple cider sit beside bread and sliced sausage on the low stool between them.",
-          3: "A warm oatcake and a handful of dried apples sit split on a clean napkin by the shuttered window.",
-          4: "Supper is done; the small brass lamp ticks softly beside the shuttered window overlooking the square.",
+          1: "A heel of rye bread and a wedge of hard cheese sit unwrapped on the table beside the brass lamp.",
+          2: "Two tin cups of cool apple cider sit beside bread and sliced sausage on the table between them.",
+          3: "A warm oatcake and a handful of dried apples sit split on a clean napkin on the table by the shuttered window.",
+          4: "Supper is done; the brass lamp ticks softly on the table beside the shuttered window overlooking the square.",
           5: "Supper is done; Clara sits cross-legged on the edge of the bed with her chestnut hair loose in the lamplight."
         };
         return root.RP_DATA.clara_loft.setting(s) + " " + (tables[Number(s.cm_rp_menu)] || tables[1]);
@@ -1768,7 +1768,7 @@
       scenePersona: function (s) {
         var N = s.name || "the player";
         var canBed = root.RP_DATA.clara_talk.escalate.allowed(s);
-        return "Relaxed, observant, and warmly teasing, sharing quiet company with " + N + " above her brother's store. " + (canBed ? ("She is in the mood tonight: if " + N + " flirts or draws her toward the bed, she welcomes it eagerly.") : "She enjoys trading stories and quiet banter by the window, while keeping tonight to talk.");
+        return "Relaxed, observant, and warmly teasing, sharing quiet company with " + N + " above her brother's store. " + (canBed ? ("She is in the mood tonight: if " + N + " flirts or draws her toward the bed, she welcomes it eagerly.") : "She enjoys trading stories and quiet banter at the table, while keeping tonight to talk.");
       },
       sceneKnowledge: function (s) {
         var N = s.name || "the player";

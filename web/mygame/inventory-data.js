@@ -834,6 +834,15 @@
       equip: { slot: "head", id: "fur_cap" }
     },
     {
+      id: "sustaining_belt", category: "apparel", owned: "has_sustaining_belt", slot: "Waist",
+      weight: 1, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_sustaining_belt) || 0); return "Sustaining Belt" + (n > 1 ? " ×" + n : ""); },
+      description: "Wide belt faced with soft grey fur.",
+      traits: "Needs less food: you starve a day later per point of CON modifier (at least one)",
+      badge: function (s) { return s.equipped_waist_id === "sustaining_belt" ? "Worn" : "Stowed"; },
+      equip: { slot: "waist", id: "sustaining_belt" }
+    },
+    {
       id: "lined_gloves", category: "apparel", owned: "has_lined_gloves", slot: "Hands",
       weight: 0.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_lined_gloves) || 0); return "Lined Gloves" + (n > 1 ? " ×" + n : ""); },
@@ -1512,6 +1521,15 @@
       equip: { slot: "weapon", id: "greataxe_plus1" }
     },
     {
+      id: "ice_spiked_greatclub", category: "weapons", owned: "has_ice_spiked_greatclub", slot: "Weapon, two-handed",
+      weight: 10, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_ice_spiked_greatclub) || 0); return "Ice Spiked Greatclub" + (n > 1 ? " ×" + n : ""); },
+      description: "Giant's bell clapper, bristling with ice.",
+      traits: "1d8 Bludgeoning, Two-Handed, Magic +1, +1d4 Cold, Stuns on a critical hit",
+      badge: function (s) { return s.equipped_weapon_id === "ice_spiked_greatclub" ? "Equipped" : ""; },
+      equip: { slot: "weapon", id: "ice_spiked_greatclub" }
+    },
+    {
       id: "hide_armor", category: "apparel", owned: "has_hide_armor", slot: "Body armor",
       weight: 12, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_hide_armor) || 0); return "Hide Armor" + (n > 1 ? " ×" + n : ""); },
@@ -1931,6 +1949,14 @@
       owned: function (s) { return Number(s.bone_shard) > 0; },
       name: function (s) { return "Bone Shard (" + Number(s.bone_shard) + ")"; },
       description: "A splinter of old bone shot through with fine violet veins, left when a risen skeleton is destroyed.",
+      badge: "Sells to a herbalist"
+    },
+    {
+      id: "myrrhcap", category: "provisions",
+      weight: 0.1,
+      owned: function (s) { return Number(s.myrrhcap) > 0; },
+      name: function (s) { return "Myrrhcap (" + Number(s.myrrhcap) + ")"; },
+      description: "A pale mushroom that glows a faint, cold blue and weeps a black, tarry gum at its gills. It grows only where a leyline runs close.",
       badge: "Sells to a herbalist"
     },
     {

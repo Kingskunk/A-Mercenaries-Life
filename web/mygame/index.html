@@ -934,6 +934,7 @@ button#statSidebar .turnRow,
     grease: "Grease",
     water: "Water",
     fire: "Fire",
+    ice: "Ice",
     high_ground: "High Ground",
     open_ground: "Open Ground"
   };
@@ -943,6 +944,7 @@ button#statSidebar .turnRow,
   // Water (2026-11-23) wears the Water Terrain art (tools/gen_battlefield_icons.js keys it water_terrain).
   if (window.BATTLEFIELD_ICONS && !window.BATTLEFIELD_ICONS.water) window.BATTLEFIELD_ICONS.water = window.BATTLEFIELD_ICONS.water_terrain;
   if (window.BATTLEFIELD_ICONS && !window.BATTLEFIELD_ICONS.fire) window.BATTLEFIELD_ICONS.fire = window.BATTLEFIELD_ICONS.fire_terrain;
+  if (window.BATTLEFIELD_ICONS && !window.BATTLEFIELD_ICONS.ice) window.BATTLEFIELD_ICONS.ice = window.BATTLEFIELD_ICONS.ice_terrain;
   function terrainLabel(type) {
     return TERRAIN_LABELS[type] || String(type || "Terrain").replace(/_/g, " ").replace(/\b\w/g, function (c) { return c.toUpperCase(); });
   }
@@ -998,6 +1000,7 @@ button#statSidebar .turnRow,
     ally_web: "An ally's sticky webbing, which holds anyone. Starting a turn here means a Dexterity save or Restrained, and it slows movement like difficult terrain, so no Dash.",
     grease: "Slick ground. Landing in it, stepping into it or ending a turn on it means a Dexterity save or falling Prone, and it slows movement like difficult terrain, so no Dash.",
     fire: "Burning ground. Stepping into it or ending a turn in it means a Dexterity save or catching fire, unless you are Wet. Rain puts it out.",
+    ice: "Slick ice. Stepping onto it or ending a turn on it means a Dexterity save (DC 10) or falling Prone. Fire melts it to water.",
     water: "Shallow water. Ending a turn here leaves you Wet: double cold and lightning damage, resistance to fire, and fire cannot take hold.",
     chokepoint: "Single file: one fighter holds the crossing, and a holder blocks the way past it.",
     open_ground: "Nothing special."
@@ -2558,9 +2561,12 @@ button#statSidebar .turnRow,
     if (kind === "hunger") {
       var m = Number(s.minutes_since_meal) || 0, debt = Number(s.neglect_damage_hunger) || 0;
       head = "Hunger \u00b7 " + fmt(s.hunger_stage);
-      add("Last meal", spanText(m) + " ago.");
-      if (m <= 1080) add("Next", "Hungry in " + spanText(1080 - m) + ". Hungry has no penalty.");
-      else if (m <= 2160) add("Next", "Starving in " + spanText(2160 - m) + ". Then you lose HP every 4 hours until you eat.");
+      // The Sustaining Belt (2026-12-07) slows the hunger clock (calendar.txt advance_time): real time is the clock divided by its rate.
+      var rate = s.equipped_waist_id === "sustaining_belt" ? 2160 / (2160 + 1440 * Math.max(1, Number(s.con_mod) || 0)) : 1;
+      function real(x) { return Math.round(x / rate); }
+      add("Last meal", spanText(real(m)) + " ago.");
+      if (m <= 1080) add("Next", "Hungry in " + spanText(real(1080 - m)) + ". Hungry has no penalty.");
+      else if (m <= 2160) add("Next", "Starving in " + spanText(real(2160 - m)) + ". Then you lose HP every 4 hours until you eat.");
       else add("Now", "You lose HP every 4 hours until you eat." + (debt > 0 ? " Hunger has cost you " + debt + " HP so far." : ""));
        var have = [];
       (window.FOOD_ITEMS || []).forEach(function (f) {

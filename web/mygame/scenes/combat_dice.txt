@@ -216,6 +216,11 @@
   *if (combat_grease_here)
     *set combat_grease_fire_pending true
     *set combat_grease_fire_pos adp_fw_pos
+  *comment ICE MELTS (2026-12-07, BG3): the same fire on someone standing on ice melts it to water (combat_spells.txt ice_melt_check).
+  *gosub_scene combat_movement combat_ice_at adp_fw_pos
+  *if (combat_ice_here)
+    *set combat_ice_melt_pending true
+    *set combat_ice_melt_pos adp_fw_pos
 *if (adp_wet > 0)
   *if (adp_type = "fire")
     *set adp_resisted true
@@ -662,6 +667,21 @@ ${combat_player_dmg_roll_banner}
     *gosub adjust_outgoing_damage_packet cwh_dread "psychic"
     *set combat_player_dmg_dealt + combat_packet_damage
     *set combat_player_dmg_roll_banner "${combat_player_dmg_roll_banner} [b][+ ${cwh_dread} psychic (Dreadful Strike) = ${combat_packet_damage}${combat_packet_suffix}][/b]"
+  *comment WEAPON RIDER (2026-12-07, the Ice Spiked Greatclub's 1d4 cold): a weapon whose loadout names bonusDamage adds that die on every hit, its own packet with its own
+  *comment type (so cold immunity stops only this part), doubled on a critical. Never on a throw or an off-hand attack, which are not this weapon's swing.
+  *if (((weapon_bonus_dmg_sides > 0) and (not(combat_throw_on))) and (not(combat_offhand_on)))
+    *comment Quicktest walks this body with the rider off (sides 0); the roll needs at least 2 sides.
+    *temp cwh_wb_sides weapon_bonus_dmg_sides
+    *if (cwh_wb_sides < 2)
+      *set cwh_wb_sides 2
+    *temp cwh_wb_n 1
+    *if (combat_player_crit)
+      *set cwh_wb_n 2
+    *gosub_scene combat_spells roll_spell_dice cwh_wb_n cwh_wb_sides
+    *temp cwh_wb spell_roll_total
+    *gosub adjust_outgoing_damage_packet cwh_wb weapon_bonus_dmg_type
+    *set combat_player_dmg_dealt + combat_packet_damage
+    *set combat_player_dmg_roll_banner "${combat_player_dmg_roll_banner} [b][+ ${cwh_wb} ${weapon_bonus_dmg_type} = ${combat_packet_damage}${combat_packet_suffix}][/b]"
   *comment The only current source of this rider, Absorb Elements, is melee-only, RAW -- not(weapon_type = "ranged")
   *comment keeps a ranged weapon hit from spending it, so it survives to wait for an actual melee swing. One-shot:
   *comment sides resets to 0 the instant it fires, so it never carries past the single hit it was meant for.

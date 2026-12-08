@@ -21,7 +21,7 @@ function section(source, startLabel, endLabel) {
 const dispatch = section(types, "apply_enemy_type", "apply_ally_type");
 const libraryTypes = [...dispatch.matchAll(/^\*if \(combat_apply_type = "([^"]+)"\)/gm)].map((m) => m[1]);
 const mapping = section(types, "assign_enemy_creature_type", "apply_ability_score_range");
-const allowed = new Set(["humanoid", "beast", "plant", "undead"]);
+const allowed = new Set(["humanoid", "beast", "plant", "undead", "giant"]);
 const classified = new Map();
 let pending = [];
 

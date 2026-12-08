@@ -8,7 +8,7 @@
     "  id            the combat_lib_N value, also the slot's flavor_type. lower_snake_case.",
     "  name, epithet the banner name and the in-prose reference (\"the archer\"). A fight can rename either with the _override variables.",
     "  hp, ac        hit points (also max) and armour class. A fight can override both per slot.",
-    "  creature_type humanoid | beast | plant | undead (rules-facing: items, abilities, encounter logic).",
+    "  creature_type humanoid | beast | plant | undead | giant (rules-facing: items, abilities, encounter logic).",
     "  size          small | medium | large (Shove and the like).",
     "  profile       behaviour profile, resolved by combat_types.txt resolve_behavior_profile: feral | bruiser | skirmisher | sharpshooter | caster | guardian.",
     "                The profile sets chase chance, retreat and the wounded flee point; a type never sets those itself.",
@@ -470,6 +470,34 @@
       },
       "notes": [
         "A weapon-wielding undead warrior or boss (such as Malkin in Redvein's Singing Tunnel): 26 HP, AC 13, fearless bruiser with heavy iron strikes (1d8 piercing by default; a fight can override dmg_type for a blade or maul)."
+      ]
+    },
+    {
+      "id": "young_frost_giant",
+      "name": "Young Frost Giant",
+      "epithet": "the young frost giant",
+      "hp": 59,
+      "ac": 11,
+      "creature_type": "giant",
+      "size": "large",
+      "profile": "bruiser",
+      "morale": "steady",
+      "proficiency": 2,
+      "resolve": 0,
+      "attack": {"weapon_type":"melee","dice":8,"dmg_type":"bludgeoning"},
+      "immune": "cold",
+      "abilities": {
+        "strength": [19,19],
+        "dexterity": [8,8],
+        "constitution": [16,16],
+        "intelligence": [5,5],
+        "wisdom": [7,7],
+        "charisma": [7,7]
+      },
+      "default_ability": "frost_club",
+      "notes": [
+        "The Ashstone Barrow's young frost giant at the Glacier's Spine (ruins/ashstone_barrow.txt). Large giant, AC 11 hide, 59 HP (7d10+21),",
+        "STR 19 DEX 8 CON 16 INT 5 WIS 7 CHA 7, immune to cold. Greatclub +6 for 1d8+4 bludgeoning plus 1d4 cold (the Frost Club rider). Passive Perception 8."
       ]
     },
     {

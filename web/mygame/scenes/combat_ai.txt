@@ -57,6 +57,9 @@
       *if (esp_type = "grease")
         *set combat_shove_onto "onto the grease"
         *set combat_shove_land "on the grease"
+      *if (esp_type = "ice")
+        *set combat_shove_onto "onto the ice"
+        *set combat_shove_land "on the ice"
       *if (((esp_type = "web") or (esp_type = "foe_web")) or (esp_type = "ally_web"))
         *set combat_shove_onto "into the webs"
         *set combat_shove_land "in the webs"
@@ -136,6 +139,9 @@
       *if (asp_type = "grease")
         *set combat_shove_onto "onto the grease"
         *set combat_shove_land "on the grease"
+      *if (asp_type = "ice")
+        *set combat_shove_onto "onto the ice"
+        *set combat_shove_land "on the ice"
       *if (((asp_type = "web") or (asp_type = "foe_web")) or (asp_type = "ally_web"))
         *set combat_shove_onto "into the webs"
         *set combat_shove_land "in the webs"
@@ -229,6 +235,10 @@
     *if (cstd_type = "fire")
       *set combat_ai_terrain_score - 3
       *set combat_ai_terrain_reason "avoid_fire"
+    *comment Ice (2026-12-07): stepping on or ending a turn on it is a Dexterity save or Prone, so it scores like grease.
+    *if (cstd_type = "ice")
+      *set combat_ai_terrain_score - 3
+      *set combat_ai_terrain_reason "avoid_ice"
     *if ((cstd_type = "water") and (cstd_burning))
       *set combat_ai_terrain_score + 3
       *set combat_ai_terrain_reason "douse_in_water"
@@ -456,6 +466,8 @@
     *set combat_ai_terrain_step_reason "leave_grease"
   *if (ccts_current_reason = "avoid_fire")
     *set combat_ai_terrain_step_reason "leave_fire"
+  *if (ccts_current_reason = "avoid_ice")
+    *set combat_ai_terrain_step_reason "leave_ice"
 *comment WEIGHTED (2026-11-25, the user: no predictable robots). A step that scores better than staying is taken on a roll, not always: 50% and 15% more for each point it
 *comment beats staying by, at most 95% (leaving grease or fire, 3 points, is 95; Cover, 1 point, 65; High Ground, 2, 80). A failed roll is a hesitation: the actor stays put.
 *comment A HIGH roll takes the step (it needs more than 100 less the chance), so a play script run with high dice sees the AI act as designed. One roll per actor per page
@@ -601,7 +613,7 @@
         *set ccrts_found_safe_step true
       *comment Leaving a web or grease (2026-11-21) is kept even with no safe tile in reach, as long as it is no more exposed than staying: otherwise a
       *comment threatened archer stood in grease to slip, every turn, because the lane had nowhere a melee foe could not reach.
-      *if ((not(ccrts_keep_terrain_step)) and (((combat_ai_terrain_step_reason = "leave_web") or (combat_ai_terrain_step_reason = "leave_grease")) or (combat_ai_terrain_step_reason = "leave_fire")))
+      *if ((not(ccrts_keep_terrain_step)) and (((combat_ai_terrain_step_reason = "leave_web") or (combat_ai_terrain_step_reason = "leave_grease")) or ((combat_ai_terrain_step_reason = "leave_fire") or (combat_ai_terrain_step_reason = "leave_ice"))))
         *if (combat_ai_melee_threat_level <= ccrts_current_threat)
           *set ccrts_keep_terrain_step true
           *set ccrts_found_safe_step true

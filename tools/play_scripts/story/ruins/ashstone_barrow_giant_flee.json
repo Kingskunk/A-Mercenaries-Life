@@ -1,0 +1,68 @@
+{
+ "scene": "ruins/ashstone_barrow",
+ "label": "ab_here",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "requireNoDeadSpace": true,
+ "followScenes": true,
+ "note": "The Glacier's Spine (2026-12-07): in from Hallway 34, the player walks out to fight the giant and breaks off at once. A flight is one step back, to Hallway 34, and the giant stays on the bridge.",
+ "stats": {
+  "name": "Corin",
+  "campaign_day": 4,
+  "ab_seen": true,
+  "ab_brigands": "dead",
+  "ab_inner": "dead",
+  "ab_loot_taken": true,
+  "ab_inner_loot_taken": true,
+  "current_district": "ashstone_barrow",
+  "dg_in_run": true,
+  "dg_table": "ashstone_barrow",
+  "dg_lit_here": true,
+  "ab_spider": "dead",
+  "ab_sev": "dead_here",
+  "ab_sev_looted": true,
+  "ab_r4_east_open": true,
+  "ab_r6_guards": "dead",
+  "ab_r7_guards": "dead",
+  "hp_max": 200,
+  "hp_current": 200,
+  "dg_pos": "asb_j34",
+  "dg_from": "asb_r10"
+ },
+ "steps": [
+  {
+   "pick": "Go east, into the Glacier's Spine",
+   "rand": "high"
+  },
+  {
+   "pick": "Walk out onto the bridge and fight it",
+   "rand": "high"
+  },
+  {
+   "pick": "Break off and run",
+   "rand": "high"
+  }
+ ],
+ "watch": [
+  "dg_pos",
+  "combat_outcome",
+  "ab_giant",
+  "ab_r9_side"
+ ],
+ "expect": {
+  "vars": {
+   "dg_pos": "asb_j34",
+   "combat_outcome": "fled",
+   "ab_giant": "here",
+   "ab_r9_side": "west"
+  },
+  "text": [
+   "looks up at once",
+   "scramble off the ice",
+   "HALLWAY 34"
+  ]
+ }
+}

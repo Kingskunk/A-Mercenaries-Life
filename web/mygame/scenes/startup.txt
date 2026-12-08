@@ -381,6 +381,15 @@
 *create sidearm_silvered false
 *create sidearm_adamantine false
 *create sidearm_flimsy false
+*comment WEAPON RIDERS (2026-12-07, the Ice Spiked Greatclub): weapon_bonus_dmg_sides and _type are a die of extra damage the weapon adds on every hit, its own packet (combat_dice.txt
+*comment resolve_player_weapon_hit), doubled on a critical; weapon_crit_stun stuns the target for its next turn on a critical hit (combat.txt combat_weapon_crit_stun_apply).
+*comment Set by apply_weapon_loadout from the catalog loadout (bonusDamage, critStun) and reset there first; the sidearm_* twins by apply_sidearm_loadout.
+*create weapon_bonus_dmg_sides 0
+*create weapon_bonus_dmg_type ""
+*create weapon_crit_stun false
+*create sidearm_bonus_dmg_sides 0
+*create sidearm_bonus_dmg_type ""
+*create sidearm_crit_stun false
 *create starting_weapon_ammo ""
 *create sidearm_reach "long"
 *create combat_reach_medium 2
@@ -3905,6 +3914,15 @@
 *create combat_grease_fire_pos 0
 *create combat_grease_fire_page 0
 *create combat_grease_fire_site ""
+*comment ICE (2026-12-07, BG3's surface): terrain type "ice", fixed ground a fight lays out (no owner, no end). combat_movement.txt combat_ice_at sets combat_ice_here;
+*comment combat_spells.txt ice_save is the Dexterity save (DC 10) a creature makes on stepping onto it or ending its turn there, a failure knocking it Prone. Not difficult
+*comment terrain. Fire reaching anyone on it, or a fire flask bursting there, sets melt pending and the spot (as grease catching fire does); grease_fire_check turns the
+*comment ice on that spot into water once the blow's banners have printed, kept against _page and _site for a replay.
+*create combat_ice_here false
+*create combat_ice_melt_pending false
+*create combat_ice_melt_pos 0
+*create combat_ice_melt_page 0
+*create combat_ice_melt_site ""
 *comment ALCHEMIST'S FIRE PATCH (2026-11-23): what the flask left where it burst (combat_spells.txt fire_flask_patch): "lit", "grease", "burning" (already fire), "doused" (rain or water) or "" (no free slot).
 *create combat_throw_patch ""
 *comment Output of combat_movement.txt combat_web_at: a Web patch lies on the coordinate asked about.
@@ -7091,6 +7109,8 @@
 *create combat_save_dmg_type ""
 *create combat_philter_turns 0
 *create combat_stun_stop false
+*comment combat_weapon_stun_hit: the last weapon hit stunned its target (a critical with a critStun weapon, combat.txt combat_weapon_crit_stun_apply); read by the hit banner.
+*create combat_weapon_stun_hit false
 *create combat_silver_hit false
 *create combat_silver_bloodied false
 *create combat_enemy0_stunned 0
@@ -8569,6 +8589,7 @@
 *create has_summer_duster false
 *create has_felt_hat false
 *create has_fur_cap false
+*create has_sustaining_belt false
 *create has_lined_gloves false
 *create has_scholar_gloves false
 *create has_masters_gloves false
@@ -8652,6 +8673,7 @@
 *create has_mace_plus1 false
 *create has_shortbow_plus1 false
 *create has_greataxe_plus1 false
+*create has_ice_spiked_greatclub false
 *create has_hide_armor false
 *create has_studded_leather false
 *create has_ring_mail false
@@ -8785,6 +8807,7 @@
 *create spare_summer_duster 0
 *create spare_felt_hat 0
 *create spare_fur_cap 0
+*create spare_sustaining_belt 0
 *create spare_lined_gloves 0
 *create spare_waxed_boots 0
 *create spare_winter_boots 0
@@ -8861,6 +8884,7 @@
 *create spare_mace_plus1 0
 *create spare_shortbow_plus1 0
 *create spare_greataxe_plus1 0
+*create spare_ice_spiked_greatclub 0
 *create spare_hide_armor 0
 *create spare_studded_leather 0
 *create spare_ring_mail 0
@@ -9036,6 +9060,7 @@
 *create stow_saddlebags_summer_duster 0
 *create stow_saddlebags_felt_hat 0
 *create stow_saddlebags_fur_cap 0
+*create stow_saddlebags_sustaining_belt 0
 *create stow_saddlebags_lined_gloves 0
 *create stow_saddlebags_scholar_gloves 0
 *create stow_saddlebags_masters_gloves 0
@@ -9119,6 +9144,7 @@
 *create stow_saddlebags_mace_plus1 0
 *create stow_saddlebags_shortbow_plus1 0
 *create stow_saddlebags_greataxe_plus1 0
+*create stow_saddlebags_ice_spiked_greatclub 0
 *create stow_saddlebags_hide_armor 0
 *create stow_saddlebags_studded_leather 0
 *create stow_saddlebags_ring_mail 0
@@ -9252,6 +9278,7 @@
 *create stow_lantern_lane_summer_duster 0
 *create stow_lantern_lane_felt_hat 0
 *create stow_lantern_lane_fur_cap 0
+*create stow_lantern_lane_sustaining_belt 0
 *create stow_lantern_lane_lined_gloves 0
 *create stow_lantern_lane_scholar_gloves 0
 *create stow_lantern_lane_masters_gloves 0
@@ -9335,6 +9362,7 @@
 *create stow_lantern_lane_mace_plus1 0
 *create stow_lantern_lane_shortbow_plus1 0
 *create stow_lantern_lane_greataxe_plus1 0
+*create stow_lantern_lane_ice_spiked_greatclub 0
 *create stow_lantern_lane_hide_armor 0
 *create stow_lantern_lane_studded_leather 0
 *create stow_lantern_lane_ring_mail 0
@@ -9624,6 +9652,7 @@
 *create cart_sell_summer_duster 0
 *create cart_sell_felt_hat 0
 *create cart_sell_fur_cap 0
+*create cart_sell_sustaining_belt 0
 *create cart_sell_lined_gloves 0
 *create cart_sell_scholar_gloves 0
 *create cart_sell_masters_gloves 0
@@ -9660,6 +9689,7 @@
 *create cart_sell_grave_ichor 0
 *create cart_sell_giant_spider_venom 0
 *create cart_sell_bone_shard 0
+*create cart_sell_myrrhcap 0
 *create cart_sell_raw_hide 0
 *create cart_sell_boar_tusk 0
 *create cart_sell_elk_antler 0
@@ -9710,6 +9740,7 @@
 *create cart_sell_mace_plus1 0
 *create cart_sell_shortbow_plus1 0
 *create cart_sell_greataxe_plus1 0
+*create cart_sell_ice_spiked_greatclub 0
 *create cart_sell_hide_armor 0
 *create cart_sell_studded_leather 0
 *create cart_sell_ring_mail 0
@@ -9766,6 +9797,8 @@
 *create giant_spider_venom 0
 *comment Bone Shard (2026-12-07): left when a leyline skeleton is destroyed (the Ashstone Barrow); also the Nine Court's ingredient.
 *create bone_shard 0
+*comment Myrrhcap (2026-12-07): the glowing mushroom of the Ashstone Barrow's Emerald Artery, which grows only on a leyline; the Nine Court renders black myrrh-gum from it.
+*create myrrhcap 0
 *comment Game parts (2026-10-23, the Longshade's wild beasts): counted salvage sold to the trapper's bench and the hide yard by the piece (catalog gamePiece); the hide is shared by every skinned beast.
 *comment The Inventory panel's bag layout (2026-10-23, the user: drag items to arrange the pack, saved with each game): ONE string, "id:cell,id:cell", written by web/mygame/inventory.js and read nowhere in ChoiceScript.
 *create inv_layout ""
@@ -12260,6 +12293,9 @@
 *create dg_seen_asb_r10 false
 *create dg_mark_asb_r10 false
 *create dg_done_asb_r10 false
+*create dg_seen_asb_x2 false
+*create dg_mark_asb_x2 false
+*create dg_done_asb_x2 false
 *comment THE RATS' LIMIT (2026-12-06): ab_rats_met counts the rat encounters since the barrow last refilled (three at most; ab_respawn clears it). ab_rats_n is the size of the
 *comment current pack (2 or 3), rolled once per encounter page; ab_rats_page is that page, so a replay neither rolls again nor counts the meeting twice.
 *create ab_rats_met 0
@@ -12286,6 +12322,9 @@
 *create ab_r7_looked false
 *create ab_r7_lids_seen false
 *create ab_r7_chest false
+*comment The Emerald Artery (ruins/ashstone_barrow.txt ab_n_r8): its Myrrhcaps harvested since the last refill (ab_respawn clears it), and how many that harvest took (3 or 1).
+*create ab_r8_picked false
+*create ab_r8_take 0
 *create ab_rook_dead_day 0
 *create ab_spider_dead_day 0
 *create ab_darts_dead_day 0
@@ -12297,6 +12336,26 @@
 *create ab_crypt_here false
 *comment The barrow refills every ab_respawn_days days (the designer, 2026-12-06), slower than the other dungeons' dg_respawn_days; dungeon.txt dg_run_begin reads it.
 *create ab_respawn_days 7
+*comment The Glacier's Spine (asb_r9, 2026-12-07): ab_giant, the young frost giant on the bridge, "here" or "dead". ab_r9_side, where the player last came in:
+*comment "east" (Hallway 27), "west" (Hallway 34) or "below" (from X2, the pool), which sets the choices while the giant lives.
+*create ab_giant "here"
+*create ab_r9_side "east"
+*comment ab_giant_club: the giant's club (the Ice Spiked Greatclub) has been taken from beside its body.
+*create ab_giant_club false
+*comment ab_x2_found (2026-12-07): the hidden cave mouth (asb_x2) has been reached from inside, so the Brackwater Marshes tile offers the climb up to it.
+*create ab_x2_found false
+*comment The pool at the hidden cave mouth (2026-12-07): what has been brought up from its bottom, and the dive in progress (ab_x2_dive).
+*create ab_pool_silver false
+*create ab_pool_gold false
+*create ab_pool_belt false
+*create ab_dive_mins 0
+*create ab_dive_air 1
+*create ab_dive_dmg 0
+*create ab_dive_page 0
+*create ab_dive_tier "none"
+*create ab_dive_got false
+*create ab_dive_spage 0
+*create ab_dive_need_save false
 *comment --- GAME SETTINGS ---
 *comment The real first choice of the game, reached the instant the *create preamble above finishes. Everything
 *comment past this point -- the actual "Begin Campaign" vs. "Developer" fork, the 8 character presets, the combat

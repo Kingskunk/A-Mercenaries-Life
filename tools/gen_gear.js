@@ -403,6 +403,13 @@ function weaponProps(o) {
   if (o.silvered) out.push(["silvered", "true"]);
   if (o.adamantine) out.push(["adamantine", "true"]);
   if (o.flimsy) out.push(["flimsy", "true"]);
+  // WEAPON RIDERS (2026-12-07): bonusDamage { sides, type } is one extra die of its own damage type on every hit; critStun: true stuns the target on a critical hit.
+  if (o.bonusDamage) {
+    if (!(o.bonusDamage.sides >= 2) || o.bonusDamage.sides !== Math.floor(o.bonusDamage.sides) || !o.bonusDamage.type) throw new Error("loadout bonusDamage needs a whole-number sides of 2 or more and a type");
+    out.push(["bonus_dmg_sides", o.bonusDamage.sides]);
+    out.push(["bonus_dmg_type", JSON.stringify(o.bonusDamage.type)]);
+  }
+  if (o.critStun) out.push(["crit_stun", "true"]);
   return out;
 }
 function weaponPropsText(o) {
@@ -411,6 +418,8 @@ function weaponPropsText(o) {
   if (o.silvered) out.push("Silvered");
   if (o.adamantine) out.push("Adamantine");
   if (o.flimsy) out.push("Flimsy (-1 to attack)");
+  if (o.bonusDamage) out.push("+1d" + o.bonusDamage.sides + " " + o.bonusDamage.type.charAt(0).toUpperCase() + o.bonusDamage.type.slice(1));
+  if (o.critStun) out.push("Stuns on a critical hit");
   return out.join(", ");
 }
 

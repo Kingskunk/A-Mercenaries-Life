@@ -1908,15 +1908,15 @@
     Your word drags ${combat_enemy_epithet} toward you, jaw clenched against it the whole way.
   *if (fco_v = 3)
     $!{combat_enemy_epithet} comes forward at your word, slow and unwilling.
-*comment Drop: a person lets go of what is in its hands; a beast or a thing with nothing to hold goes slack instead.
-*if ((fco_word = "drop") and (combat_enemy_creature_type = "humanoid"))
+*comment Drop: a person or a giant lets go of what is in its hands; a beast or a thing with nothing to hold goes slack instead.
+*if ((fco_word = "drop") and ((combat_enemy_creature_type = "humanoid") or (combat_enemy_creature_type = "giant")))
   *if (fco_v = 1)
     $!{combat_enemy_epithet}'s grip springs open, and whatever it held hits the ground.
   *if (fco_v = 2)
     $!{combat_enemy_epithet} lets go of everything it carries and stands over it, shaking.
   *if (fco_v = 3)
     At your word, ${combat_enemy_epithet} drops what it holds and stares down at it.
-*if ((fco_word = "drop") and (not(combat_enemy_creature_type = "humanoid")))
+*if ((fco_word = "drop") and (not((combat_enemy_creature_type = "humanoid") or (combat_enemy_creature_type = "giant"))))
   *if (fco_v = 1)
     $!{combat_enemy_epithet} goes slack at your word and stands there, shaking.
   *if (fco_v = 2)
@@ -2312,6 +2312,8 @@
   *gosub flavor_type_wight
 *if (fft_type = "skeleton")
   *gosub flavor_type_skeleton
+*if (fft_type = "young_frost_giant")
+  *gosub flavor_type_young_frost_giant
 *if (fft_type = "skeleton_archer")
   *gosub flavor_type_skeleton_archer
 *if (fft_type = "skeleton_archer_dagger")
@@ -2809,6 +2811,34 @@
 *if (fft_v = 8)
   *set fft_hit "$!{combat_enemy_epithet} swings backhanded with terrible dead weight, and the blow tears across your shoulder."
   *set fft_miss "You lean back from a stiff backhand swing, and the cold iron hums a hair's breadth past your chin."
+*return
+
+*label flavor_type_young_frost_giant
+*comment The barrow's young frost giant (2026-12-07): a huge body and a greatclub rimed with frost. Its hits carry the cold of the club; it swings, chops, jabs, grabs and stamps.
+*if (fft_v = 1)
+  *set fft_hit "$!{combat_enemy_epithet} swings the club in a wide, flat arc, and the frosted iron slams into your ribs with a cold that bites to the bone."
+  *set fft_miss "$!{combat_enemy_epithet} swings the club in a wide, flat arc, and you drop beneath it as it hums past overhead, shedding flakes of rime."
+*if (fft_v = 2)
+  *set fft_hit "$!{combat_enemy_epithet} brings the club straight down from overhead, and the blow drives you to one knee, frost crackling across your shoulder."
+  *set fft_miss "$!{combat_enemy_epithet} brings the club down from high overhead, and you throw yourself aside as it booms into the ground where you stood."
+*if (fft_v = 3)
+  *set fft_hit "$!{combat_enemy_epithet} sweeps a huge open hand across your chest and shoves you back, and the club follows to crack against your hip."
+  *set fft_miss "A huge hand grabs for you, and you twist out of the reaching fingers before ${combat_enemy_epithet} can close them."
+*if (fft_v = 4)
+  *set fft_hit "$!{combat_enemy_epithet} rams the end of the club into your stomach, and the cold of it spreads through your gut as you fold around the blow."
+  *set fft_miss "$!{combat_enemy_epithet} rams the end of the club at your stomach, and you skip back as it stops a hand short, breathing frost."
+*if (fft_v = 5)
+  *set fft_hit "A backhand swing from ${combat_enemy_epithet} clips your shoulder, and even that glancing weight spins you half around, the arm numb with cold."
+  *set fft_miss "$!{combat_enemy_epithet} swings backhanded, slow and enormous, and you read it early and step out of its path."
+*if (fft_v = 6)
+  *set fft_hit "$!{combat_enemy_epithet} stamps forward and the ground jumps under you, and while you stagger the club smashes into your thigh, rime spreading where it struck."
+  *set fft_miss "$!{combat_enemy_epithet} stamps forward to crowd you, but you keep your feet light and slip sideways as the club swings through empty air."
+*if (fft_v = 7)
+  *set fft_hit "$!{combat_enemy_epithet} hauls the club round in both hands, and the blow takes you in the side and lifts you off your heels, crushing and ice-cold."
+  *set fft_miss "$!{combat_enemy_epithet} hauls the club round in both hands, too slow, and the swing carries on and drags ${combat_enemy_epithet} a stumbling step past you."
+*if (fft_v = 8)
+  *set fft_hit "$!{combat_enemy_epithet} chops the club down at an angle, and it glances off your raised arm into your collarbone, so cold it burns."
+  *set fft_miss "$!{combat_enemy_epithet} chops the club down at an angle, but you turn your shoulder and it scrapes past, leaving a white streak of frost on your sleeve."
 *return
 
 *label flavor_type_skeleton

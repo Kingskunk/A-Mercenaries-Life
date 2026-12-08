@@ -456,6 +456,25 @@ You duck under the roots that hang over the lintel and step through the doorway.
 *set dg_pos dg_start
 *goto ab_here
 
+*comment THE WAY IN FROM THE MARSH (2026-12-07, the designer): once the hidden cave mouth has been found from inside (ab_x2_found), the Brackwater Marshes tile offers the
+*comment climb up to it (overworld.txt), and the run starts at X2.
+*label ab_x2_enter
+*set minutes_to_pass 20
+*set time_advance_call_id "ab_x2_enter_1"
+*gosub ab_walk_time
+*set current_district "ashstone_barrow"
+You leave the reeds where the stream runs out of the hill and follow it up, scrambling from rock to rock beside its little falls, until the brambles part on a fold of rock and the cave mouth is in front of you, behind a curtain of hanging roots. You duck through.
+*line_break
+*set ab_inner_slipped false
+*set dg_table "ashstone_barrow"
+*set dg_start "asb_x2"
+*set dg_daylit false
+*set dg_dev_entry false
+*set ab_inner_ok false
+*gosub_scene dungeon dg_run_begin
+*set dg_pos dg_start
+*goto ab_here
+
 
 *label ab_move
 *if (not(dg_step_locked)) or (not(locked_dg_step_page_id = page_id))
@@ -485,7 +504,7 @@ You duck under the roots that hang over the lintel and step through the doorway.
 *comment The hallways where giant rats roll (one list for a step and a wait).
 *label ab_rat_hall
 *params arh_node
-*set ab_rat_here ((((arh_node = "asb_j1") or (arh_node = "asb_j5")) or ((arh_node = "asb_j6") or (arh_node = "asb_j7"))) or ((arh_node = "asb_j9") or (arh_node = "asb_j25")))
+*set ab_rat_here ((((arh_node = "asb_j1") or (arh_node = "asb_j5")) or ((arh_node = "asb_j6") or (arh_node = "asb_j7"))) or (((arh_node = "asb_j9") or (arh_node = "asb_j25")) or ((arh_node = "asb_j27") or (arh_node = "asb_j34"))))
 *return
 
 *comment The places where skeletons roll (the designer, 2026-12-07): Hallway 12, and the crypts, Hallways 16, 18, 20 and 23 (ab_crypt_hall).
@@ -565,6 +584,8 @@ You duck under the roots that hang over the lintel and step through the doorway.
   *set scenery_combat_place "ashstone_barrow_webbed_passage"
 *elseif (dg_pos = "asb_j25")
   *set scenery_combat_place "ashstone_barrow_mossy_tunnel"
+*elseif ((dg_pos = "asb_j27") or (dg_pos = "asb_j34"))
+  *set scenery_combat_place "ashstone_barrow_root_tunnel"
 *else
   *set scenery_combat_place "ashstone_barrow_hallway"
 *set combat_terrain_layout "fixed"
@@ -584,8 +605,8 @@ You duck under the roots that hang over the lintel and step through the doorway.
 *comment THE BATTLEFIELD, one per hallway (the designer, 2026-12-06). You stand at lane 3 and the pack starts at 4. Hallway 1: rubble where the rats stand
 *comment (difficult). Hallway 5: the old crates and planks (difficult). Hallway 6: the short passage is one rat wide (a chokepoint), so the pack comes single file.
 *comment Hallway 7: you hold the head of the stair (high ground) and the rats climb it single file (a chokepoint). Hallway 9: open floor, with webs kept for the spider.
-*comment Hallway 25: the stream fills the tunnel floor, so you and the pack both stand in water (lanes 3 and 4).
-*if ((dg_pos = "asb_j1") or (dg_pos = "asb_j5"))
+*comment Hallway 25: the stream fills the tunnel floor, so you and the pack both stand in water (lanes 3 and 4). Hallways 27 and 34: boulders and loose stone where the rats stand (difficult).
+*if (((dg_pos = "asb_j1") or (dg_pos = "asb_j5")) or ((dg_pos = "asb_j27") or (dg_pos = "asb_j34")))
   *set combat_terrain1_type "difficult_terrain"
   *set combat_terrain1_position 4
 *elseif ((dg_pos = "asb_j6") or (dg_pos = "asb_j7"))
@@ -822,6 +843,8 @@ The last rat goes still, and the scrabbling stops. There is nothing on them wort
   *goto ab_n_j34
 *if (dg_pos = "asb_r10")
   *goto ab_n_r10
+*if (dg_pos = "asb_x2")
+  *goto ab_n_x2
 *goto ab_n_x1
 
 *label ab_n_x1
@@ -2886,23 +2909,88 @@ Ahead, the tunnel opens into a bigger cave. A pillar of rock stands in the water
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
 
+*comment THE EMERALD ARTERY (2026-12-07, the designer's battle map and picture): a long natural cave with the stream down its middle, mossy rock banks, a pillar of
+*comment rock and a thin fall from the roof, steps up to a brighter pool at the north-east end (Hallway 2) and a passage out east (Hallway 27). No enemies here. Along the
+*comment banks grow Myrrhcaps, pale mushrooms glowing faint blue that weep a black gum: the Nine Court renders black myrrh-gum from them (THE_NINE_COURT_PLAN.md).
+*comment Harvest once per refill (ab_r8_picked, cleared by ab_respawn): Nature DC 12, 3 on a pass and 1 on a fail (ab_r8_take). The stream is clean drinking water.
 *label ab_n_r8
+*set fresh_water_page page_id
 
 [b]◈ THE EMERALD ARTERY[/b]
 *line_break
-[i]Not yet described.[/i]
+The tunnel opens into a long, high cave, and the stream runs down the middle of it between banks of mossy rock. A great pillar of stone rises out of the water near the west end, and beside it a thin fall pours from a cleft in the roof, filling the air with mist. Moss grows thick on every ledge, and in it, in clusters along both banks, grow pale mushrooms with broad caps that glow a faint, cold blue. Their light runs the whole length of the cave, enough to see by.@{ab_r8_picked  Where you cropped the beds, only small young caps remain, barely lit.|}
+
+At the north-east end, stone steps rise out of the water toward a brighter pool, and a passage leaves through the east wall.
+
+*label ab_r8_menu
+*gosub_scene equipment jug_empties
+*gosub_scene dungeon dg_spell_source "detect_magic" "Detect Magic" 10 "ritual"
+*temp ab_r8_dm_can dg_ss_can
+*temp ab_r8_dm_tag dg_ss_tag
 *choice
+  *if (not(ab_r8_picked)) # Harvest the glowing mushrooms. [~10 min]@{show_stat_hints  [INT (Nature) DC 12]|}
+    *goto ab_r8_harvest
+  *if (ab_r8_dm_can) # [${ab_r8_dm_tag}] Study the glow of the mushrooms.
+    *goto ab_r8_detect
+  *if (jug_empty_n > 0) # Fill your water jugs at the stream. [~5 min]
+    *goto ab_r8_fill
   # Go west, into the passage.
     *set dg_dest "asb_j25"
     *goto ab_move
   # Go east, into the passage.
     *set dg_dest "asb_j27"
     *goto ab_move
-  # Go northeast, into the passage.
+  # Go northeast, up the steps.
     *set dg_dest "asb_j2"
     *goto ab_move
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
+
+*label ab_r8_harvest
+*if (not(ab_r8_picked))
+  *gosub_scene dice_engine roll_skill_check 12 "nature" "" "" "" "" ""
+  *set ab_r8_picked true
+  *set ab_r8_take 1
+  *if (check_success)
+    *set ab_r8_take 3
+  *set myrrhcap + ab_r8_take
+*set dg_mins 10
+*set dg_time_id "ab_r8_harvest"
+*gosub_scene dungeon dg_time
+*if (ab_r8_take = 3)
+  You work along the banks with your knife, choosing the broadest caps and cutting each one clean at the stem. Black gum beads at the gills where you cut, sticky and bitter-smelling, and the glow fades slowly in your hand. You leave the small ones to grow.
+*else
+  The caps are softer than they look. Most of them tear or crush in your fingers, smearing black gum across your palms, and only one comes away whole.
+
+[b][🍄 Gained: @{(ab_r8_take = 3) 3 Myrrhcaps|1 Myrrhcap}][/b]
+
+*goto ab_r8_menu
+
+*comment DETECT MAGIC: description only, no flag. The leyline under the barrow runs close to the surface here, and the Myrrhcaps feed on it.
+*label ab_r8_detect
+*gosub_scene dungeon dg_spell_source "detect_magic" "Detect Magic" 10 "ritual"
+*gosub_scene dungeon dg_spell_cast "detect_magic"
+*set dg_mins 10
+*if (dg_ss_cost = "ritual")
+  *set dg_mins 20
+*set dg_time_id "ab_r8_detect"
+*gosub_scene dungeon dg_time
+You turn your mind to the cave, and magic floods your senses. A strong current runs under the stream bed, so near the surface that the rock above it hums. Every mushroom on the banks has its roots in it. Threads of power rise through the moss into the caps, and their blue light swells and dims in time with the current, as slow and steady as breathing.
+
+*goto ab_r8_menu
+
+*label ab_r8_fill
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *gosub_scene equipment jug_fill
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+You crouch on a flat stone at the edge of the stream and hold each jug in the current until it brims. The water is clear and cold. You press the corks home.
+*line_break
+[b][💧 Water Jugs: @{(jug_fill_n = 1) 1 jug|${jug_fill_n} jugs} filled | ${jug_full} full][/b]
+*set dg_mins 5
+*set dg_time_id "ab_r8_fill"
+*gosub_scene dungeon dg_time
+*goto ab_r8_menu
 
 *label ab_n_j2
 
@@ -2916,11 +3004,15 @@ Ahead, the tunnel opens into a bigger cave. A pillar of rock stands in the water
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
 
+*comment HALLWAY 27 (2026-12-07, the designer's battle map and picture): a dry natural tunnel out of the Emerald Artery's east end. It runs east, then turns north
+*comment toward the Glacier's Spine. Boulders, loose stone, moss, ferns and hanging roots. Giant rats roll here (ab_rat_hall); in a fight the boulders are difficult ground.
 *label ab_n_j27
 
 [b]◈ HALLWAY 27[/b]
 *line_break
-[i]Not yet described.[/i]
+The noise of the stream carries faintly from the south. The tunnel here is dry, a narrow throat of black rock with a floor of grit and loose stones, and boulders lie where they have rolled from the walls. Ferns grow in every crack that catches the damp, and pale roots hang from the roof in long, tangled ropes, stirring in a draught you can barely feel.
+
+The passage runs east and then bends north. The draught comes from that way, colder with every step.
 *choice
   # Go south, into The Emerald Artery.
     *set dg_dest "asb_r8"
@@ -2931,12 +3023,50 @@ Ahead, the tunnel opens into a bigger cave. A pillar of rock stands in the water
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
 
+*comment THE GLACIER'S SPINE (asb_r9, 2026-12-07, the designer's notes): a frozen cavern spanned by a natural bridge of ice-sheathed rock, with the waterfall from
+*comment Hallway 2 dropping into a pool below it that drains north to the hidden cave mouth (asb_x2). A young frost giant sits on the bridge (combat_types young_frost_giant,
+*comment passive Perception 8, so sneaking up is Stealth DC 8). From either ledge (Hallways 27 and 34) you can strike first but never get past it. From the pool below
+*comment (arriving from X2) you can strike first, or climb to the west ledge and slip into Hallway 34. The fight is on ice (the ledge and the bridge, lanes 3 to 5),
+*comment lethal and fleeable (one step back; the giant waits at full strength). The cold keeps the body, so it never rots. ab_r9_side remembers where you came in,
+*comment since a wait here makes dg_from the room itself. The way down to X2 is open from the pool bank, and from the bridge once the giant is dead.
 *label ab_n_r9
+*if (dg_from = "asb_j27")
+  *set ab_r9_side "east"
+*elseif (dg_from = "asb_j34")
+  *set ab_r9_side "west"
+*elseif (dg_from = "asb_x2")
+  *set ab_r9_side "below"
 
 [b]◈ THE GLACIER'S SPINE[/b]
 *line_break
-[i]Not yet described.[/i]
+*if ((ab_giant = "here") and (ab_r9_side = "below"))
+  The steps bring you up onto the bank of a dark pool at the bottom of a great cavern, and the cold deepens with every breath. A waterfall pours into the pool from the south, and high overhead a natural arch of stone spans the chamber, sheathed in pale ice. Under either end of the span the rock climbs to the ledges in rough, frozen steps.
+
+  Up on the bridge sits a giant.
+
+  Even seated, it is taller than you are standing. Its skin is the blue-grey of a glacier, its beard stiff with frost, and crude hides stitched with sinew hang off its shoulders. Across its knees lies a club made from the clapper of some enormous bell, the iron knob at one end furred with rime. It is young, you think, for its kind. The whiskers are thin and patchy, and it gnaws at a frozen haunch of something with slow, bored jaws, its legs dangling over the edge and its eyes on its meal.
+  *goto ab_r9_below_menu
+*if (ab_giant = "here")
+  The passage opens onto a ledge high in a great cavern, and the cold strikes you like a slap. Frost furs the rock under your ${feet_prose}. A natural arch of stone spans the chamber, sheathed in pale ice, and far beneath it a waterfall pours into a dark pool and drains away north.
+
+  Halfway along the span sits a giant.
+
+  Even seated, it is taller than you are standing. Its skin is the blue-grey of a glacier, its beard stiff with frost, and crude hides stitched with sinew hang off its shoulders. Across its knees lies a club made from the clapper of some enormous bell, the iron knob at one end furred with rime. It is young, you think, for its kind. The whiskers are thin and patchy, and it gnaws at a frozen haunch of something with slow, bored jaws, its eyes on its meal.
+
+  The bridge is the only way across, and the creature sits square in the middle of it.
+  *goto ab_r9_ledge_menu
+The cavern is bitterly cold. A natural arch of stone spans it, sheathed in pale ice, and far below a waterfall drops into a dark pool that drains away north. Frost furs the ledges at both ends, and your breath smokes in the air.
+
+The young giant lies sprawled halfway along the span, frozen stiff and furred with rime. In this chill the body looks just as it did the hour it died.
+*if (not(ab_giant_club))
+  Its club lies beside it on the ice, the iron knob bristling with spikes of frost.
+*label ab_r9_menu
 *choice
+  *if (not(ab_giant_club)) # Take the giant's club.
+    *goto ab_giant_club_take
+  # Go north, down the frozen rock to the pool.
+    *set dg_dest "asb_x2"
+    *goto ab_move
   # Go east, into the passage.
     *set dg_dest "asb_j27"
     *goto ab_move
@@ -2946,11 +3076,290 @@ Ahead, the tunnel opens into a bigger cave. A pillar of rock stands in the water
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
 
+*label ab_r9_ledge_menu
+*gosub_scene combat_spells refresh_slot_left
+*choice
+  # Creep out along the bridge and strike before it looks up.@{show_stat_hints  [Stealth DC 8]|}
+    *gosub_scene dice_engine roll_skill_check 8 "stealth" "" "" "" "" ""
+    *if (check_success)
+      You edge out onto the ice, low and slow, placing each step. The giant chews on, its breath smoking. You are close enough to see the frost in its eyebrows before it lifts its head.
+
+      [b][🥷 Unseen: you strike first][/b]
+      *set combat_player_surprise true
+      *set combat_enemy_advantage false
+      *page_break Fight…
+      *goto ab_giant_fight
+    Halfway out, you skid on the ice, and the scrape of it rings across the cavern. The giant's head snaps round. It flings the haunch aside and heaves itself up, club in both hands, and the whole bridge shudders under its weight.
+    *set combat_enemy_advantage false
+    *page_break Defend yourself…
+    *goto ab_giant_fight
+  # Walk out onto the bridge and fight it. [Lethal Combat]
+    You step out onto the ice. The giant looks up at once, sets its meal down with care, and lumbers to its feet, swinging the club up onto one shoulder.
+    *set combat_enemy_advantage false
+    *page_break Fight…
+    *goto ab_giant_fight
+  *if (ab_r9_side = "east")
+    # Go east, into the passage.
+      *set dg_dest "asb_j27"
+      *goto ab_move
+  *if (ab_r9_side = "west")
+    # Go west, into the passage.
+      *set dg_dest "asb_j34"
+      *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_r9_below_menu
+*gosub_scene combat_spells refresh_slot_left
+*choice
+  # Climb the frozen rock to the bridge and strike before it looks down.@{show_stat_hints  [Stealth DC 8]|}
+    *gosub_scene dice_engine roll_skill_check 8 "stealth" "" "" "" "" ""
+    *if (check_success)
+      You climb the frozen steps hand over hand, keeping to the shadow under the arch, and haul yourself onto the end of the span. It chews on, its back half turned. You are close enough to see the frost in its eyebrows before it lifts its head.
+
+      [b][🥷 Unseen: you strike first][/b]
+      *set combat_player_surprise true
+      *set combat_enemy_advantage false
+      *page_break Fight…
+      *goto ab_giant_fight
+    Near the top, a shelf of ice breaks off under your hand and drops into the pool with a crack like a snapped bone. The giant's head snaps round. By the time you scramble onto the bridge it is on its feet, club in both hands, waiting for you.
+    *set combat_enemy_advantage false
+    *page_break Defend yourself…
+    *goto ab_giant_fight
+  # Go west, up the frozen rock to the ledge and past it unseen.@{show_stat_hints  [Stealth DC 8]|}
+    *gosub_scene dice_engine roll_skill_check 8 "stealth" "" "" "" "" ""
+    *if (check_success)
+      You climb the frozen steps below the west end of the arch, testing every hold before you trust it. Overhead it chews and grunts and keeps its eyes on its meal. You pull yourself over the lip of the ledge and into the mouth of the passage, out of its sight.
+      *set dg_dest "asb_j34"
+      *page_break Go on…
+      *goto ab_move
+    Near the top, a shelf of ice breaks off under your hand and drops into the pool with a crack like a snapped bone. The giant's head snaps round. It heaves itself up and stamps along the span to the west end, club in both hands, and by the time you reach the ledge it stands over you.
+    *set combat_enemy_advantage false
+    *page_break Defend yourself…
+    *goto ab_giant_fight
+  # Go north, back down the steps to the cave mouth.
+    *set dg_dest "asb_x2"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_giant_fight
+*set scenery_combat_place "ashstone_barrow_glacier_spine"
+*set combat_terrain_layout "fixed"
+*comment The battlefield: the frosted ledge and the bridge are ice (lanes 3 to 5); the rock of the passage mouth behind you (lanes 1 and 2) is clear.
+*set combat_terrain1_type "ice"
+*set combat_terrain1_position 3
+*set combat_terrain2_type "ice"
+*set combat_terrain2_position 4
+*set combat_terrain3_type "ice"
+*set combat_terrain3_position 5
+*set combat_is_nonlethal false
+*set combat_open_sky false
+*comment MORALE OFF: the giant holds its bridge to the end.
+*set combat_no_morale true
+*set combat_lib_1 "young_frost_giant"
+*set combat_enemy_range 1
+*gosub_scene dungeon dg_fight_prep
+*set combat_player_can_die true
+*gosub_scene combat fight_library
+*set combat_player_can_die false
+*set scenery_combat_place ""
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_enemy_epithet "the young frost giant in the barrow"
+  *goto_scene death death_screen
+*if (combat_outcome = "fled")
+  You scramble off the ice and back the way you came, and the giant's bellow follows you down the passage.
+  *goto ab_step_back
+*set ab_giant "dead"
+The giant's knees give, and it topples sideways onto the bridge with a crash that shakes the whole span. A sheet of frost breaks loose from the underside and goes whispering down into the pool far below. Then the cavern is still, except for the roar of the falls.
+
+The club has rolled from its hand and lies on the ice beside it.
+*goto ab_r9_menu
+
+*comment The reward (2026-12-07): the Ice Spiked Greatclub (tools/gear_catalog.json ice_spiked_greatclub), taken once.
+*label ab_giant_club_take
+*if (not(ab_giant_club))
+  *set ab_giant_club true
+  *gosub_scene equipment grant_gear "ice_spiked_greatclub" 1
+You work the club free of the frost. It is the clapper of a bell, iron as long as your leg, with a grip of hide strapped round the narrow end, and it is heavy enough that you shift your stance to hold it. Ice has grown over the knob in short, jagged spikes. You knock one off against the bridge, and as you watch, a new one begins to form in its place.
+
+[b][⚔️ Taken: Ice Spiked Greatclub][/b]
+
+*goto ab_r9_menu
+
+*comment THE HIDDEN CAVE MOUTH (asb_x2, 2026-12-07, the designer's notes): the bank of the deep pool at the foot of the Glacier's Spine, where the water spills out of the hill
+*comment through a cave mouth high on its far face, hidden for ages. Coming here at all sets ab_x2_found, which opens the climb up from the Brackwater Marshes tile (bx).
+*comment Leaving through it puts the player on that tile. The pool dive (breath, coins, the Sustaining Belt) is the next piece.
+*label ab_n_x2
+*set ab_x2_found true
+
+[b]◈ THE HIDDEN CAVE MOUTH[/b]
+*line_break
+A shelf of wet stone runs beside a deep, dark pool. Near the edge the water is so clear that you can count the stones on the bottom, until the floor drops away into black. Across it the cavern wall rises sheer and dark, slick with wet and hung with icicles. On your right a run of rough steps climbs the wall beside the water, glazed with ice, and down them come the distant roar of a waterfall and a breath of bitter cold.
+
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Behind you, the pool spills over a lip of rock and out through a low, ragged cave mouth. Beyond a curtain of hanging roots the night sky shows through, pricked with stars, and far below, the marsh lies dark under a sheet of mist.
+*else
+  Behind you, the pool spills over a lip of rock and out through a low, ragged cave mouth. Daylight comes in through a curtain of hanging roots, green and watery, and through the gap you can see open sky and, far below, the reeds of a marsh.
+*label ab_x2_menu
+*choice
+  # Go west, up the frozen steps to the Glacier's Spine.
+    *set dg_dest "asb_r9"
+    *goto ab_move
+  # Dive into the pool.
+    *goto ab_x2_dive
+  # Climb out through the cave mouth, down to the marsh.
+    *goto ab_x2_out
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*comment THE POOL (2026-12-07, the designer): a dive holds max(1, 1 + CON modifier) minutes of breath (ab_dive_air); a Tidebreath Elixir still running spends none.
+*comment Each search of the bottom is one minute and one Perception roll at the next thing still lying there, in order: 12 silver (DC 10), 3 gold (DC 15),
+*comment the Sustaining Belt (DC 20). A search past your breath first asks a CON save on its own page (one d20 roll a page), DC 10 + 5 for each minute
+*comment already over. A failed save is 2d6 damage and a scramble to the surface; at 0 HP you drown. Swimming up resets the count.
+*label ab_x2_dive
+*set ab_dive_mins 0
+*set ab_dive_air (1 + con_mod)
+*if (ab_dive_air < 1)
+  *set ab_dive_air 1
+*set scenery_subplace "ashstone_barrow_underwater_pool"
+You fill your lungs and slip over the edge. The cold closes over your head like a fist and drives the air hard against your teeth. You kick down past the clear shallows, where the stones lie bright and close, and on into the deep, where the light thins to a grey-green glow and the bottom shows only as a blur of silt and rock.
+*goto ab_dive_menu
+
+*label ab_dive_menu
+
+*if ((ab_dive_mins >= ab_dive_air) and (tidebreath_minutes_left <= 0))
+  Your chest burns and your heartbeat pounds in your ears. Every part of you wants the surface.
+*elseif (ab_dive_mins > 0)
+  Your breath is holding, for now.
+*choice
+  # Search the bottom.
+    *goto ab_dive_search
+  # Swim up for air.
+    *goto ab_dive_surface
+
+*comment The breath test is fixed once per page (ab_dive_spage), so a replay of this page, which sees the minute already counted, takes the same road.
+*label ab_dive_search
+*if (not(ab_dive_spage = page_id))
+  *set ab_dive_spage page_id
+  *set ab_dive_need_save ((ab_dive_mins >= ab_dive_air) and (tidebreath_minutes_left <= 0))
+*if (ab_dive_need_save)
+  *goto ab_dive_save
+*goto ab_dive_look
+
+*comment replay-ok: one roll on this page; the damage sits inside the stat_bump page lock.
+*label ab_dive_save
+*set check_stat "con"
+*set check_dc (10 + (5 * (ab_dive_mins - ab_dive_air)))
+*set check_skill "Constitution"
+*gosub_scene dice_engine roll_d20_check
+*if (check_success)
+  Your lungs heave against your closed throat. You clamp your jaw and hold on.
+  *page_break Search on…
+  *goto ab_dive_look
+*if ((not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id)))
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+  *temp ab_dv1 1
+  *temp ab_dv2 1
+  *rand ab_dv1 1 6
+  *rand ab_dv2 1 6
+  *set ab_dive_dmg (ab_dv1 + ab_dv2)
+  *set hp_current (hp_current - ab_dive_dmg)
+  *if (hp_current < 0)
+    *set hp_current 0
+*if (hp_current <= 0)
+  *set scenery_subplace ""
+  *set death_cause "drowning"
+  *goto_scene death death_screen
+Your throat opens on its own, and icy water floods into your mouth and nose. You choke, thrash, and claw your way upward through the grey, with black creeping in at the edges of your sight.
+
+[b][💧 Drowning: ${ab_dive_dmg} damage][/b]
+*page_break Break the surface…
+*goto ab_dive_surface
+
+*label ab_dive_look
+*if (not(ab_dive_page = page_id))
+  *set ab_dive_page page_id
+  *set ab_dive_mins + 1
+  *set ab_dive_got false
+  *set ab_dive_tier "none"
+  *if (not(ab_pool_silver))
+    *set ab_dive_tier "silver"
+  *elseif (not(ab_pool_gold))
+    *set ab_dive_tier "gold"
+  *elseif (not(ab_pool_belt))
+    *set ab_dive_tier "belt"
+*set minutes_to_pass 1
+*set time_advance_call_id "ab_dive_look"
+*gosub ab_walk_time
+*if (ab_dive_tier = "none")
+  You sweep your hands through the silt from one end of the deep to the other, turning stones and stirring up clouds. There is nothing more down here but rock and cold.
+  *goto ab_dive_menu
+*if (ab_dive_tier = "silver")
+  *gosub_scene dice_engine roll_skill_check 10 "perception" "" "" "" "" ""
+*elseif (ab_dive_tier = "gold")
+  *gosub_scene dice_engine roll_skill_check 15 "perception" "" "" "" "" ""
+*else
+  *gosub_scene dice_engine roll_skill_check 20 "perception" "" "" "" "" ""
+*if (not(check_success))
+  You run your hands over the bottom, turning stones in the gloom. Silt boils up around your fingers and hides everything in a brown cloud.
+  *goto ab_dive_menu
+*if (not(ab_dive_got))
+  *set ab_dive_got true
+  *if (ab_dive_tier = "silver")
+    *set ab_pool_silver true
+    *set currency_add_amount 120
+    *gosub_scene economy currency_add
+  *elseif (ab_dive_tier = "gold")
+    *set ab_pool_gold true
+    *set currency_add_amount 300
+    *gosub_scene economy currency_add
+  *else
+    *set ab_pool_belt true
+    *gosub_scene equipment grant_gear "sustaining_belt" 1
+*if (ab_dive_tier = "silver")
+  Something winks in the silt between two stones. You dig, and your fingers close on coins, a little scatter of them, thin and grey with tarnish. Silver.
+
+  [b][💰 Found: 12 Silver Marks][/b]
+*elseif (ab_dive_tier = "gold")
+  Deeper in, where the floor slopes away, a rotted purse lies wedged under a slab, its leather gone soft as moss. Three coins spill out of it into your palm, heavy and bright. Gold.
+
+  [b][💰 Found: 3 Gold Crowns][/b]
+*else
+  At the very bottom, half buried in silt, your hand finds a strap. You pull, and up it comes: a wide belt faced with short grey fur, sleek and whole after who knows how long in the water. It feels warm in your cold hand.
+
+  [b][🧿 Taken: Sustaining Belt][/b]
+*goto ab_dive_menu
+
+*label ab_dive_surface
+*set ab_dive_mins 0
+*set scenery_subplace ""
+Your head breaks the surface and you drag in a long, ragged breath. The cold air burns your throat. You haul yourself onto the shelf of wet stone, streaming and shivering.
+*goto ab_x2_menu
+
+*label ab_x2_out
+*gosub_scene dungeon dg_run_end
+*if (dg_dev_entry)
+  *goto_scene dev_hub dev_dungeon_test_hub
+*set minutes_to_pass 20
+*set time_advance_call_id "ab_x2_out_1"
+*gosub ab_walk_time
+You push through the curtain of roots into the open air. The cave mouth sits high on a steep face of the barrow's hill, tucked behind a fold of rock and a tangle of brambles, and the stream from the pool spills down the slope beside you in a chain of little falls. You follow it down, half climbing and half sliding on the loose scree, until the ground levels out among the reeds.
+*page_break Into the marsh…
+*set ow_pos "bx"
+*goto_scene overworld/overworld ow_here
+
+*comment HALLWAY 34 (2026-12-07, the designer: the same as Hallway 27, and the same picture): a dry natural tunnel that winds west from the Glacier's Spine and
+*comment meets cut stone again at its far end, toward the Twin Crypt. Giant rats roll here (ab_rat_hall); in a fight the boulders are difficult ground.
 *label ab_n_j34
 
 [b]◈ HALLWAY 34[/b]
 *line_break
-[i]Not yet described.[/i]
+The tunnel twists through the rock like a dry riverbed, doubling back on itself so often that you never see more than a few paces ahead. Its floor is a jumble of grit and rounded stones, with boulders wedged at every bend, and moss and ferns grow thick wherever the walls stay damp. Pale toadstools crowd in clumps at the foot of the walls, white as bone, and roots hang from the roof in tangled ropes.
+
+Toward the north-west the rough rock gives way to cut stone. Squared blocks frame the mouth of a passage there, dusty and dry.
 *choice
   # Go east, into the Glacier's Spine.
     *set dg_dest "asb_r9"
@@ -3034,6 +3443,7 @@ Ahead, the tunnel opens into a bigger cave. A pillar of rock stands in the water
 *label ab_respawn
 *set ab_rats_met 0
 *set ab_skels_met 0
+*set ab_r8_picked false
 *set dg_done_asb_x1 false
 *set dg_done_asb_r1 false
 *set dg_done_asb_j1 false

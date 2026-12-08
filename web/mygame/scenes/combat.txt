@@ -9024,6 +9024,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
       *gosub_scene combat_prose pick_weapon_blocked_flavor
     *gosub combat_ensnare_apply
     *gosub combat_maneuver_apply
+    *gosub combat_weapon_crit_stun_apply
     *gosub combat_arrow_apply
     *if ((not(combat_sneak_attack_triggered)) and (combat_enemy_hp <= 0))
       *gosub_scene combat_prose pick_weapon_death_flavor
@@ -9176,6 +9177,9 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     [b][🌿 ${combat_enemy_name} is restrained: 1d6 piercing at the start of each of its turns, attacks against it have advantage, until it tears free (up to 10 rounds)][/b]
   *else
     [b][💨 ${combat_enemy_name} tears clear of the vines][/b]
+*if ((check_success) and (combat_weapon_stun_hit))
+  *line_break
+  [b][💫 ${combat_enemy_name} is Stunned: it loses its next turn][/b]
 *if ((check_success) and (combat_maneuver_result > 0))
   *line_break
   *if (combat_maneuver_result = 3)
@@ -9369,6 +9373,27 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
       *gosub_scene combat_dice condition_apply cea_p "restrained" 1 spell_save_dc "combat_player_ensnaring_strike"
     *set check_success cea_cs
   *gosub_scene combat_dice concentration_reconcile
+*return
+
+*label combat_weapon_crit_stun_apply
+*comment WEAPON CRIT STUN (2026-12-07, the Ice Spiked Greatclub): a critical hit with a weapon whose loadout has critStun leaves a target still standing Stunned: it loses its
+*comment next turn (combat_stun_gate), has no reactions and is easy to hit until then. Called inside the weapon-hit lock, so a replay stuns nobody twice; combat_weapon_stun_hit
+*comment carries the result to the banner printed after the lock. Never on a throw or an off-hand attack.
+*set combat_weapon_stun_hit false
+*if ((not(weapon_crit_stun)) or (not(combat_player_crit)))
+  *return
+*if ((combat_throw_on) or (combat_offhand_on))
+  *return
+*if (combat_enemy_hp <= 0)
+  *return
+*temp cwcs_p (("combat_enemy" & combat_active_target) & "_")
+*if ({(cwcs_p & "stunned")} < 1)
+  *set {(cwcs_p & "stunned")} 1
+*set {(cwcs_p & "stun_kind")} ""
+*set {(cwcs_p & "stun_page")} 0
+*comment Stunned is incapacitated: the enemy's concentration ends with no save (3.9), as with the philter.
+*gosub_scene combat_dice concentration_end_incapacitated cwcs_p
+*set combat_weapon_stun_hit true
 *return
 
 *label combat_maneuver_apply
@@ -11543,6 +11568,8 @@ ${fes_banner}
           [b][🕸️ ${combat_enemy_name} Steps Clear of the Web — ${combat_range_display_name}][/b]
         *if (combat_ai_terrain_step_reason = "leave_grease")
           [b][🛢️ ${combat_enemy_name} Steps Off the Grease — ${combat_range_display_name}][/b]
+        *if (combat_ai_terrain_step_reason = "leave_ice")
+          [b][🧊 ${combat_enemy_name} Steps Off the Ice — ${combat_range_display_name}][/b]
         *if (combat_ai_terrain_step_reason = "leave_fire")
           [b][🔥 ${combat_enemy_name} Steps Out of the Flames | ${combat_range_display_name}][/b]
         *if (combat_ai_terrain_step_reason = "douse_in_water")
@@ -11818,6 +11845,8 @@ ${fes_banner}
           [b][🕸️ ${combat_enemy_name} Steps Clear of the Web — ${combat_range_display_name}][/b]
         *if (combat_ai_terrain_step_reason = "leave_grease")
           [b][🛢️ ${combat_enemy_name} Steps Off the Grease — ${combat_range_display_name}][/b]
+        *if (combat_ai_terrain_step_reason = "leave_ice")
+          [b][🧊 ${combat_enemy_name} Steps Off the Ice — ${combat_range_display_name}][/b]
         *if (combat_ai_terrain_step_reason = "leave_fire")
           [b][🔥 ${combat_enemy_name} Steps Out of the Flames | ${combat_range_display_name}][/b]
         *if (combat_ai_terrain_step_reason = "douse_in_water")
@@ -12161,6 +12190,8 @@ ${fes_banner}
               [b][🕸️ ${combat_attacker_name} Steps Clear of the Web][/b]
             *if (combat_ai_terrain_step_reason = "leave_grease")
               [b][🛢️ ${combat_attacker_name} Steps Off the Grease][/b]
+            *if (combat_ai_terrain_step_reason = "leave_ice")
+              [b][🧊 ${combat_attacker_name} Steps Off the Ice][/b]
             *if (combat_ai_terrain_step_reason = "leave_fire")
               [b][🔥 ${combat_attacker_name} Steps Out of the Flames][/b]
             *line_break
@@ -12939,6 +12970,42 @@ ${fes_banner}
 *set combat_lib_1 "beast"
 *set combat_enemy_range 1
 *set combat_enemy_dmg_type_override "cold"
+*goto fight_library
+
+*label fight_dev_ice_test
+*comment Dev fixture for ice (2026-12-07, BG3's surface): ice under the player (3), at Close (4) and at Mid-Range (5), where two swordsmen start. Stepping onto
+*comment it or ending a turn there is a Dexterity save (DC 10) or Prone; fire on anyone standing there melts that spot to water. Dev Hub "Ice Floor" and the play scripts.
+*set combat_is_nonlethal false
+*set combat_terrain1_type "ice"
+*set combat_terrain1_position 3
+*set combat_terrain2_type "ice"
+*set combat_terrain2_position 4
+*set combat_terrain3_type "ice"
+*set combat_terrain3_position 5
+*set combat_lib_1 "swordsman"
+*set combat_enemy_name_override "Swordsman (Lead)"
+*set combat_enemy_epithet_override "the lead swordsman"
+*set combat_enemy_range 1
+*set combat_lib_2 "swordsman"
+*set combat_enemy2_name_override "Swordsman (Rear)"
+*set combat_enemy2_epithet_override "the rear swordsman"
+*set combat_enemy2_range 2
+*goto fight_library
+
+*label fight_dev_frost_giant_test
+*comment Dev-hub only (dev_hub.txt dev_combat_test_hub). The Ashstone Barrow's young frost giant (ruins/ashstone_barrow.txt ab_giant_fight) on the same battlefield:
+*comment ice under you (3), at Close (4, where it starts) and at Mid-Range (5). AC 11, 59 HP, greatclub +6 for 1d8+4 bludgeoning plus 1d4 cold, immune to cold.
+*set combat_is_nonlethal false
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_type "ice"
+*set combat_terrain1_position 3
+*set combat_terrain2_type "ice"
+*set combat_terrain2_position 4
+*set combat_terrain3_type "ice"
+*set combat_terrain3_position 5
+*set combat_no_morale true
+*set combat_lib_1 "young_frost_giant"
+*set combat_enemy_range 1
 *goto fight_library
 
 *label fight_dev_difficult_terrain_test

@@ -1,0 +1,800 @@
+{
+  "title": "A Key for Every Door",
+  "cards": [
+    {
+      "id": "hook",
+      "x": 738,
+      "y": 43,
+      "w": 320,
+      "title": "A Key for Every Door · Terrace Lodgings",
+      "status": "built",
+      "text": "Gate: Terrace Lodgings tenant ≥3 days (rent active), met Master Vael, daytime (Morning–Afternoon), not Hallowday, no gale. Voices carry from Mistress Kess's desk — Master Vael, Kess, and second-floor tenant Hesta Rook (mint plate engraver). Step in or walk away (sets offered).",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_hook"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/port_valen_middle_ward.txt",
+          "label": "mw_locksmiths_close"
+        }
+      ]
+    },
+    {
+      "id": "briefing",
+      "x": 740,
+      "y": 346,
+      "w": 320,
+      "title": "Hesta's locked-room break-in",
+      "status": "built",
+      "text": "Hesta came home to a thrown latch and barred window, yet her work slips were spread and read and her sister's seal is gone. Her silver purse and gravers were untouched. Vael swears an unmarked deadbolt means a working copy, not a pick.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_briefing"
+        }
+      ]
+    },
+    {
+      "id": "offer",
+      "x": 740,
+      "y": 550,
+      "w": 320,
+      "title": "Three rooms, one reputation",
+      "status": "built",
+      "text": "Kess admits two other rooms had things shifted this week — nothing smashed, no coin gone. Both Kess and Vael want answers before tenants leave or the ward whispers. Accept to open the investigation, or defer (return via Locksmiths' Close menu).",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_offer"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_quest_stage",
+          "value": "active"
+        }
+      ]
+    },
+    {
+      "id": "hub",
+      "x": 729,
+      "y": 801,
+      "w": 340,
+      "title": "Investigation Hub · Locksmiths' Close",
+      "status": "built",
+      "text": "Four leads in any order (time advances after each roll so Guidance holds). Evidence (0–4) is recomputed from route flags. Need ≥2 clues to lay out your proof; ≥3 clues for the Watch to move fast later.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_investigation_hub"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_evidence",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "lead_lock",
+      "x": 40,
+      "y": 1030,
+      "w": 340,
+      "title": "Examine Hesta's lock & key [15m]",
+      "status": "built",
+      "text": "Investigation or Sleight of Hand DC 12 (Lockpicks grant Advantage). Success spots lamp soot packed in the bit — the key was smoked for a wax impression (+1 evidence). Failure confirms an unmarked lock (+0 evidence).",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_investigation_hub"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_lock_found",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "lead_records",
+      "x": 450,
+      "y": 1030,
+      "w": 360,
+      "title": "Compare Kess's tenant notes [20m]",
+      "status": "built",
+      "text": "Investigation or Insight DC 12. Always uncovers forged 'Vael & Son' oiling notices and a skinny errand boy (+1 evidence, unlocks brass-cord follow-up). Success also catches his dockside double-knotted brass wrist cord, setting runner trust.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_investigation_hub"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_records_done",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_runner_trust",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "lead_bait",
+      "x": 880,
+      "y": 1030,
+      "w": 340,
+      "title": "Plant a baited-room rumor [30m]",
+      "status": "built",
+      "text": "No roll (+1 evidence). Spread word of a vulnerable upper room to flush out the thieves. Sets fast_to_shop: when the decoy bursts in later, you spot the trick immediately and sprint straight to Vael's workshop.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_investigation_hub"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_mark_found",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_fast_to_shop",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "lead_runner",
+      "x": 1314,
+      "y": 1030,
+      "w": 340,
+      "title": "Trace how the fake errand passed [10m]",
+      "status": "built",
+      "text": "Requires tenant notes done. No roll (+1 evidence). Kess confirms the double-knotted brass cord matches three wharf counting houses and says she can name the house if the boy is brought before her.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_investigation_hub"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_runner_done",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "decoy",
+      "x": 731,
+      "y": 1341,
+      "w": 340,
+      "title": "The decoy & Vael's pattern book",
+      "status": "built",
+      "text": "The lodgings were a test run — Vael realizes his pattern book (including Hollis's coin vault) is in his counter drawer. Instantly the errand boy bursts in waving a bright key; Vael charges out. fast_to_shop auto-sprints to the shop; else Perception/Insight DC 12, call out the distraction, or close on the lad.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_decoy"
+        }
+      ]
+    },
+    {
+      "id": "shop",
+      "x": 240,
+      "y": 1590,
+      "w": 360,
+      "title": "Caught in Vael's workshop",
+      "status": "built",
+      "text": "A stranger in a plain wool coat holds Vael's pattern book by the open drawer. Padlock locks them in (no roll). Minor Illusion (Arcana DC 12, Adv), heavy bar (Athletics DC 12), or rush (Ath/Acro DC 13) win cleanly — or fail into the tunnel standoff. You can also demand who paid them.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_shop_intercept"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_in_shop",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "tunnel",
+      "x": 1160,
+      "y": 1590,
+      "w": 360,
+      "title": "Standoff at the tunnel mouth",
+      "status": "built",
+      "text": "The intruder reaches the vaulted passage to Conduit Square with the pattern book. Kess holds the boy; Vael grips the copied key. Call the Watch and block the arch, press the thief about their buyer, or hang back and tail them (lost in Conduit Square traffic).",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_tunnel_finale"
+        }
+      ]
+    },
+    {
+      "id": "turn_thief",
+      "x": 420,
+      "y": 1880,
+      "w": 380,
+      "title": "Press the thief & the boy",
+      "status": "built",
+      "text": "With a_key_runner_trust, the boy breaks and spills the drop: lion fountain after dusk, three knocks, 'Hollis keeps his coin dry.' The thief wavers — choose Strategic, Pragmatic, or Lawful. Without trust, the boy stays quiet: call the Watch or tackle (Athletics DC 14).",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_turn_thief"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_runner_trust",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "watch",
+      "x": 1060,
+      "y": 1880,
+      "w": 340,
+      "title": "The Watch response check",
+      "status": "built",
+      "text": "Pure evidence gate: if a_key_evidence ≥ 3, the sergeant moves fast and arrests the thief with the book intact. With fewer than 3 clues, the Watch stalls taking statements and the thief rips out pages during the delay.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_watch"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_evidence",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "end_strategic",
+      "x": 20,
+      "y": 2260,
+      "w": 320,
+      "title": "Strategic · Buyer lead secured",
+      "status": "built",
+      "text": "Book intact, waxes melted, boy spared robbery charges, Hollis warned, and the grey-coat lion-fountain trail kept off the Watch sheet. No silver — grants buyer lead plus Kess and Vael favor.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_strategic"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_resolution",
+          "value": "strategic"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_buyer_lead",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "end_lawful",
+      "x": 380,
+      "y": 2260,
+      "w": 320,
+      "title": "Lawful · Clean Watch arrest",
+      "status": "built",
+      "text": "Thief and boy taken by the Watch (boy's cooperation noted). Book intact; Kess re-rooms tenants while Vael re-keys. Vael pays 3 silver marks and both Kess and Vael grant favor. Noted in Civic Heights.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_lawful"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_resolution",
+          "value": "lawful"
+        }
+      ]
+    },
+    {
+      "id": "end_pragmatic",
+      "x": 740,
+      "y": 2260,
+      "w": 320,
+      "title": "Pragmatic · Take the purse",
+      "status": "built",
+      "text": "You pocket 4 silver marks and recover Vael's book and waxes, then let the intruder walk. Buyer remains at large. Vael is uneasy and Kess locks her spare keys in an iron tin without looking at you (no favors).",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_pragmatic"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_resolution",
+          "value": "pragmatic"
+        }
+      ]
+    },
+    {
+      "id": "end_watch_thin",
+      "x": 1100,
+      "y": 2260,
+      "w": 320,
+      "title": "Compromised · Pages torn out",
+      "status": "built",
+      "text": "With <3 clues, the Watch stalls. The thief is taken in irons but rips out a fistful of pages and passes them to someone carrying a bucket. Vael must re-key every missing page. No reward; does not count as finished.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_watch_thin"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_resolution",
+          "value": "compromised"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_pattern_book",
+          "value": "copied"
+        }
+      ]
+    },
+    {
+      "id": "end_compromised",
+      "x": 1460,
+      "y": 2260,
+      "w": 320,
+      "title": "Compromised · Pattern book stolen",
+      "status": "built",
+      "text": "The intruder escapes into Conduit Square with the whole book. Kess bolts the house and tallies replacement costs; Vael has to re-key Kess's, Hollis's, and every customer's lock. No reward; does not count as finished.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_compromised"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_resolution",
+          "value": "compromised"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_pattern_book",
+          "value": "stolen"
+        }
+      ]
+    },
+    {
+      "id": "after_favors",
+      "x": 120,
+      "y": 2610,
+      "w": 360,
+      "title": "Locksmiths' Close · Kess & Vael favors",
+      "status": "built",
+      "text": "Hand-lettered card in the lodging window (every key accounted for, handed over in person). Fresh chalk on Vael's slate under the warranty: 'Keys cut for the holder only.'",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/port_valen_middle_ward.txt",
+          "label": "mw_locksmiths_close"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_kess_favor",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_vael_favor",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "after_civic",
+      "x": 540,
+      "y": 2610,
+      "w": 340,
+      "title": "Civic Heights · Lawful reputation",
+      "status": "built",
+      "text": "Lawful resolution is recognized in Civic Heights alongside other clean civic outcomes.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/port_valen_civic_heights.txt",
+          "label": ""
+        },
+        {
+          "type": "flag",
+          "name": "a_key_resolution",
+          "value": "lawful"
+        }
+      ]
+    },
+    {
+      "id": "after_pragmatic",
+      "x": 940,
+      "y": 2610,
+      "w": 340,
+      "title": "Locksmiths' Close · Cold lodgings",
+      "status": "built",
+      "text": "New brass lock plate and a bare window at Terrace Lodgings; the ring of spare keys sits locked in an iron tin behind Kess's desk.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/port_valen_middle_ward.txt",
+          "label": "mw_locksmiths_close"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_resolution",
+          "value": "pragmatic"
+        }
+      ]
+    },
+    {
+      "id": "after_compromised",
+      "x": 1340,
+      "y": 2610,
+      "w": 380,
+      "title": "Locksmiths' Close · Re-keyed & chalked '?'",
+      "status": "built",
+      "text": "Raw new lock plates on half the doors, re-keying notices on the stair posts, and the smell of fresh-cut brass. If the book was stolen, someone chalked a '?' under Vael's warranty line; he wiped it twice and left it.",
+      "full": true,
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/port_valen_middle_ward.txt",
+          "label": "mw_locksmiths_close"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_lodgings_compromised",
+          "value": "true"
+        }
+      ]
+    }
+  ],
+  "threads": [
+    {
+      "id": "t_hook_brief",
+      "from": "hook",
+      "to": "briefing",
+      "label": "Ask / needle",
+      "dir": "to",
+      "color": "#75ac9e"
+    },
+    {
+      "id": "t_brief_offer",
+      "from": "briefing",
+      "to": "offer",
+      "label": "4 questions",
+      "dir": "to",
+      "color": "#75ac9e"
+    },
+    {
+      "id": "t_offer_hub",
+      "from": "offer",
+      "to": "hub",
+      "label": "Accept",
+      "dir": "to",
+      "color": "#75ac9e"
+    },
+    {
+      "id": "t_hub_lock",
+      "from": "hub",
+      "to": "lead_lock",
+      "label": "15m · DC 12",
+      "dir": "to",
+      "color": "#75ac9e"
+    },
+    {
+      "id": "t_hub_records",
+      "from": "hub",
+      "to": "lead_records",
+      "label": "20m · DC 12",
+      "dir": "to",
+      "color": "#75ac9e"
+    },
+    {
+      "id": "t_hub_bait",
+      "from": "hub",
+      "to": "lead_bait",
+      "label": "30m · no roll",
+      "dir": "to",
+      "color": "#75ac9e"
+    },
+    {
+      "id": "t_records_runner",
+      "from": "lead_records",
+      "to": "lead_runner",
+      "label": "Unlocks",
+      "dir": "to",
+      "dashed": true,
+      "color": "#75ac9e"
+    },
+    {
+      "id": "t_hub_runner",
+      "from": "hub",
+      "to": "lead_runner",
+      "label": "10m · req notes",
+      "dir": "to",
+      "color": "#75ac9e"
+    },
+    {
+      "id": "t_lock_decoy",
+      "from": "lead_lock",
+      "to": "decoy",
+      "label": "",
+      "dir": "to",
+      "color": "#75ac9e"
+    },
+    {
+      "id": "t_records_decoy",
+      "from": "lead_records",
+      "to": "decoy",
+      "label": "≥2 clues",
+      "dir": "to",
+      "color": "#75ac9e"
+    },
+    {
+      "id": "t_bait_decoy",
+      "from": "lead_bait",
+      "to": "decoy",
+      "label": "fast_to_shop",
+      "dir": "to",
+      "color": "#75ac9e"
+    },
+    {
+      "id": "t_runner_decoy",
+      "from": "lead_runner",
+      "to": "decoy",
+      "label": "",
+      "dir": "to",
+      "color": "#75ac9e"
+    },
+    {
+      "id": "t_decoy_shop",
+      "from": "decoy",
+      "to": "shop",
+      "label": "fast_to_shop / Call out / DC 12",
+      "dir": "to",
+      "color": "#75ac9e"
+    },
+    {
+      "id": "t_decoy_tunnel",
+      "from": "decoy",
+      "to": "tunnel",
+      "label": "Close on lad / Fail DC 12",
+      "dir": "to",
+      "color": "#daa253"
+    },
+    {
+      "id": "t_shop_lawful",
+      "from": "shop",
+      "to": "end_lawful",
+      "label": "Padlock / Pass DC 12–13",
+      "dir": "to",
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "t_shop_turn",
+      "from": "shop",
+      "to": "turn_thief",
+      "label": "Demand who paid",
+      "dir": "to",
+      "color": "#75ac9e"
+    },
+    {
+      "id": "t_shop_tunnel",
+      "from": "shop",
+      "to": "tunnel",
+      "label": "Fail check (book stolen)",
+      "dir": "to",
+      "color": "#e0533d"
+    },
+    {
+      "id": "t_tunnel_turn",
+      "from": "tunnel",
+      "to": "turn_thief",
+      "label": "Press thief",
+      "dir": "to",
+      "color": "#75ac9e"
+    },
+    {
+      "id": "t_tunnel_watch",
+      "from": "tunnel",
+      "to": "watch",
+      "label": "Fetch Watch",
+      "dir": "to",
+      "color": "#daa253"
+    },
+    {
+      "id": "t_tunnel_comp",
+      "from": "tunnel",
+      "to": "end_compromised",
+      "label": "Hang back & tail",
+      "dir": "to",
+      "color": "#e0533d"
+    },
+    {
+      "id": "t_turn_strat",
+      "from": "turn_thief",
+      "to": "end_strategic",
+      "label": "Trust: Demand drop",
+      "dir": "to",
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "t_turn_lawful",
+      "from": "turn_thief",
+      "to": "end_lawful",
+      "label": "Trust: Watch / Tackle DC 14",
+      "dir": "to",
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "t_turn_prag",
+      "from": "turn_thief",
+      "to": "end_pragmatic",
+      "label": "Trust: Take coin",
+      "dir": "to",
+      "color": "#daa253"
+    },
+    {
+      "id": "t_turn_watch",
+      "from": "turn_thief",
+      "to": "watch",
+      "label": "No trust: Call Watch",
+      "dir": "to",
+      "color": "#daa253"
+    },
+    {
+      "id": "t_turn_comp",
+      "from": "turn_thief",
+      "to": "end_compromised",
+      "label": "No trust: Fail DC 14",
+      "dir": "to",
+      "color": "#e0533d"
+    },
+    {
+      "id": "t_watch_lawful",
+      "from": "watch",
+      "to": "end_lawful",
+      "label": "≥3 clues",
+      "dir": "to",
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "t_watch_thin",
+      "from": "watch",
+      "to": "end_watch_thin",
+      "label": "<3 clues",
+      "dir": "to",
+      "color": "#e0533d"
+    },
+    {
+      "id": "t_strat_favors",
+      "from": "end_strategic",
+      "to": "after_favors",
+      "label": "Kess + Vael favor",
+      "dashed": true,
+      "color": "#75ac9e"
+    },
+    {
+      "id": "t_law_favors",
+      "from": "end_lawful",
+      "to": "after_favors",
+      "label": "Kess + Vael favor",
+      "dashed": true,
+      "color": "#75ac9e"
+    },
+    {
+      "id": "t_law_civic",
+      "from": "end_lawful",
+      "to": "after_civic",
+      "label": "lawful",
+      "dashed": true,
+      "color": "#75ac9e"
+    },
+    {
+      "id": "t_prag_after",
+      "from": "end_pragmatic",
+      "to": "after_pragmatic",
+      "label": "pragmatic",
+      "dashed": true,
+      "color": "#daa253"
+    },
+    {
+      "id": "t_thin_after",
+      "from": "end_watch_thin",
+      "to": "after_compromised",
+      "label": "copied",
+      "dashed": true,
+      "color": "#e0533d"
+    },
+    {
+      "id": "t_comp_after",
+      "from": "end_compromised",
+      "to": "after_compromised",
+      "label": "stolen",
+      "dashed": true,
+      "color": "#e0533d"
+    }
+  ],
+  "frames": [
+    {
+      "id": "quest",
+      "x": -20,
+      "y": 20,
+      "w": 1820,
+      "h": 2140,
+      "title": "A Key for Every Door · playable quest",
+      "color": "#75ac9e"
+    },
+    {
+      "id": "endings",
+      "x": -20,
+      "y": 2200,
+      "w": 1820,
+      "h": 310,
+      "title": "Resolutions · 5 outcomes",
+      "color": "#daa253"
+    },
+    {
+      "id": "aftermath",
+      "x": -20,
+      "y": 2550,
+      "w": 1820,
+      "h": 290,
+      "title": "Locksmiths' Close & Civic Heights Aftermath · built",
+      "color": "#75ac9e"
+    }
+  ]
+}

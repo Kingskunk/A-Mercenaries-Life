@@ -495,6 +495,15 @@
 *create combat_grease_fire_pos 0
 *create combat_grease_fire_page 0
 *create combat_grease_fire_site ""
+*comment ICE (2026-12-07, BG3's surface): terrain type "ice", fixed ground a fight lays out (no owner, no end). combat_movement.txt combat_ice_at sets combat_ice_here;
+*comment combat_spells.txt ice_save is the Dexterity save (DC 10) a creature makes on stepping onto it or ending its turn there, a failure knocking it Prone. Not difficult
+*comment terrain. Fire reaching anyone on it, or a fire flask bursting there, sets melt pending and the spot (as grease catching fire does); grease_fire_check turns the
+*comment ice on that spot into water once the blow's banners have printed, kept against _page and _site for a replay.
+*create combat_ice_here false
+*create combat_ice_melt_pending false
+*create combat_ice_melt_pos 0
+*create combat_ice_melt_page 0
+*create combat_ice_melt_site ""
 *comment ALCHEMIST'S FIRE PATCH (2026-11-23): what the flask left where it burst (combat_spells.txt fire_flask_patch): "lit", "grease", "burning" (already fire), "doused" (rain or water) or "" (no free slot).
 *create combat_throw_patch ""
 *comment Output of combat_movement.txt combat_web_at: a Web patch lies on the coordinate asked about.
@@ -3681,6 +3690,8 @@
 *create combat_save_dmg_type ""
 *create combat_philter_turns 0
 *create combat_stun_stop false
+*comment combat_weapon_stun_hit: the last weapon hit stunned its target (a critical with a critStun weapon, combat.txt combat_weapon_crit_stun_apply); read by the hit banner.
+*create combat_weapon_stun_hit false
 *create combat_silver_hit false
 *create combat_silver_bloodied false
 *create combat_enemy0_stunned 0
