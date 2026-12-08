@@ -35,7 +35,7 @@ Worked out with the designer on 2026-12-08. Nothing here is built yet. Read it w
 1. **The horse teleports.** Found in a review on 2026-12-08. Every case is fixed by the horse's location, below:
    - **The Ashstone Barrow, both ways.** In at the Hidden Cave Mouth (marsh tile `bx`) and out by the stair (`ab`), or the reverse.
    - **The Longshade Forest.** Three mouths (`lf` south, `ua` east, `dl` deep): in at one and out at another.
-   - **Wolves chapter 4.** The walk back from the Westwood camp (`ww`) ends in Langston (`lg`). The player reached Westwood on the map, so the horse was at the wood's edge.
+   - **Wolves chapter 4.** The walk back from the Westwood camp (`ww`) ends in Langston (`lg`). Built 2026-12-08: with a horse, `wol_ch4_woods` tethers it at the field edge and `wol_ch4_camp_leave` rides back from there (45 minutes, not the 90-minute walk). The player still ends in Langston with the horse, which is right.
    - **Not teleports:** the river boat (the horse boards), escort runs (the horse walks with the wagons), town gates, the Silt Conduits (inside Port Valen).
 
 **The plan, in order:**

@@ -312,7 +312,7 @@ ${sel_sub_cap} walks all the way round ${horse_name} before ${sel_sub} says anyt
     *goto hd_kept
 
 *label hd_unload
-*script var P = window.InventoryPanel; if (P && P.unloadContainer) P.unloadContainer("saddlebags");
+*script var P = typeof window !== "undefined" ? window.InventoryPanel : null; if (P && P.unloadContainer) P.unloadContainer("saddlebags", stats);
 You unbuckle the saddlebags and shift everything in them into your pack, while ${sel_sub} waits with a hand on ${horse_name}'s neck.
 *goto hd_sell_menu
 

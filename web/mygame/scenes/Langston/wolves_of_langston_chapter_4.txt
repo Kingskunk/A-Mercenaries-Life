@@ -130,6 +130,9 @@ Buttercup lifts her head as you turn for the door, and her eyes follow you out i
 *set scenery_subplace "forest"
 *gosub_scene Langston/westwood ww_sky
 
+*if (has_horse)
+  You tether ${horse_name} to a sapling where the footpath leaves the fields, and go on under the trees on foot.
+
 You follow the forest paths, checking the mayor's circle against each landmark you pass: a split oak, a stone wall gone to moss, a bend in the stream.
 
 This part of the forest carries the ordinary signs of life, a sharp contrast to the unnatural stillness of Roi's woods when he was ill.
@@ -506,8 +509,13 @@ These bandits have clearly fallen on hard times, and any valuables they own are 
 *label wol_ch4_camp_leave
 *set wol_chapter_4_checkpoint "walk"
 *set scenery_subplace "forest"
-The track carries you out of the trees and across the fields to Langston's wall.
-*set minutes_to_pass 90
+*comment The player reached Westwood on the map, so a horse waits at the edge of the trees (tethered in wol_ch4_woods): the way back is a ride, half the walk.
+*if (has_horse)
+  The track carries you out of the trees to the sapling where ${horse_name} waits, cropping the grass. You swing up into the saddle and ride across the fields to Langston's wall.
+  *set minutes_to_pass 45
+*else
+  The track carries you out of the trees and across the fields to Langston's wall.
+  *set minutes_to_pass 90
 *set time_advance_call_id "wol_ch4_camp_leave_1"
 *gosub_scene Langston/langston lg_walk_time
 *page_break Into Langston…

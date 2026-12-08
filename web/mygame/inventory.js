@@ -383,8 +383,8 @@
     if (item.held) { var keepFull = Math.min(packFull, all - n); s[item.held.var] = keepFull; s["stow_" + cid + "_" + item.held.var] = stowedOf(cid, item.held.var, s) + (packFull - keepFull); }
     return { moved: n, why: "" };
   }
-  function takeUnits(cid, id, n) {
-    var s = statsNow(), item = stowItem(id), why = containerBlock(cid, s), have = stowedOf(cid, id, s);
+  function takeUnits(cid, id, n, s) {
+    s = s || statsNow(); var item = stowItem(id), why = containerBlock(cid, s), have = stowedOf(cid, id, s);
     if (!item || why) return { moved: 0, why: why || "That is not in there." };
     n = Math.min(Math.max(0, Math.floor(Number(n) || 0)), have);
     if (n <= 0) return { moved: 0, why: "" };
@@ -412,9 +412,9 @@
     s["stow_layout_" + cid] = "";
   }
   // Everything in the container back into the pack, where it can be reached (the horse sale's "unload the saddlebags").
-  function unloadContainer(cid) {
-    var st = containerOf(cid, statsNow());
-    if (st) st.entries.forEach(function (e) { takeUnits(cid, e.item.id, e.qty); });
+  function unloadContainer(cid, s) {
+    var st = containerOf(cid, s);
+    if (st) st.entries.forEach(function (e) { takeUnits(cid, e.item.id, e.qty, s); });
   }
   INV.unloadContainer = unloadContainer;
   INV.containerSummary = containerSummary; INV.emptyContainer = emptyContainer;

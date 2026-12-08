@@ -1500,11 +1500,11 @@
 
 *comment The saddlebags are the horse's tack: what is in them is counted here (saddlebags_n kinds, named in saddlebags_list) and is lost with the horse (saddlebags_forfeit empties them).
 *label saddlebags_check
-*script var P = window.InventoryPanel, r = (P && P.containerSummary) ? P.containerSummary("saddlebags", stats, 5) : { n: 0, list: "" }; stats.saddlebags_n = r.n; stats.saddlebags_list = r.list;
+*script var P = typeof window !== "undefined" ? window.InventoryPanel : null, r = (P && P.containerSummary) ? P.containerSummary("saddlebags", stats, 5) : { n: 0, list: "" }; stats.saddlebags_n = r.n; stats.saddlebags_list = r.list;
 *return
 
 *label saddlebags_forfeit
-*script var P = window.InventoryPanel; if (P && P.emptyContainer) P.emptyContainer("saddlebags", stats);
+*script var P = typeof window !== "undefined" ? window.InventoryPanel : null; if (P && P.emptyContainer) P.emptyContainer("saddlebags", stats);
 *return
 
 *comment One mile of a journey in ONE scene call: the weather and light of the moment, the pace they allow, the exposure and the clock. Every *gosub_scene is a trip through the page's
