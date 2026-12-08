@@ -83,6 +83,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -143,6 +155,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -221,6 +245,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -289,6 +325,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -371,6 +419,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -443,6 +503,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -521,6 +593,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -593,6 +677,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -671,6 +767,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -743,6 +851,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -821,6 +941,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -889,6 +1021,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -981,6 +1125,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -1060,6 +1216,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -1135,6 +1303,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -1203,6 +1383,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -1285,6 +1477,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -1360,6 +1564,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -1432,6 +1648,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -1514,6 +1742,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -1578,6 +1818,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -1660,6 +1912,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -1732,6 +1996,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -1810,6 +2086,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -1878,6 +2166,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -1953,6 +2253,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -2035,6 +2347,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -2107,6 +2431,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -2185,6 +2521,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -2253,6 +2601,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -2331,6 +2691,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -2406,6 +2778,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -2478,6 +2862,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -2560,6 +2956,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -2632,6 +3040,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -2710,6 +3130,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -2782,6 +3214,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -2860,6 +3304,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -2928,6 +3384,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -3010,6 +3478,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -3078,6 +3558,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -3160,6 +3652,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -3235,6 +3739,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -3246,6 +3762,93 @@ window.EQUIPMENT_CATALOG = {
         "weapon_versatile": {
           "type": "literal",
           "value": ""
+        },
+        "weapon_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "ice_spiked_greatclub"
+      ],
+      "fields": {
+        "weapon": {
+          "type": "literal",
+          "value": "greatclub"
+        },
+        "weapon_desc": {
+          "type": "literal",
+          "value": "Ice Spiked Greatclub"
+        },
+        "weapon_damage": {
+          "type": "literal",
+          "value": "1d8 bludgeoning"
+        },
+        "weapon_damage_type": {
+          "type": "literal",
+          "value": "bludgeoning"
+        },
+        "weapon_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "weapon_hands": {
+          "type": "literal",
+          "value": "two_handed"
+        },
+        "weapon_prose": {
+          "type": "literal",
+          "value": "greatclub"
+        },
+        "weapon_magic": {
+          "type": "literal",
+          "value": 1
+        },
+        "weapon_magical": {
+          "type": "literal",
+          "value": true
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 4
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": "cold"
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": true
+        },
+        "weapon_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "weapon_ammo": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_heavy": {
+          "type": "literal",
+          "value": false
         },
         "weapon_light": {
           "type": "literal",
@@ -3307,6 +3910,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -3385,6 +4000,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_reach": {
           "type": "literal",
           "value": "long"
@@ -3457,6 +4084,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -3535,6 +4174,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "weapon_ammo": {
           "type": "literal",
           "value": ""
@@ -3603,6 +4254,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "weapon_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "weapon_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "weapon_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "weapon_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -3695,6 +4358,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -3755,6 +4430,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -3822,6 +4509,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -3900,6 +4599,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -3968,6 +4679,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -4042,6 +4765,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -4113,6 +4848,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -4177,6 +4924,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -4255,6 +5014,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -4326,6 +5097,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_versatile": {
           "type": "literal",
           "value": ""
@@ -4390,6 +5173,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -4468,6 +5263,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -4539,6 +5346,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -4603,6 +5422,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -4681,6 +5512,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -4745,6 +5588,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -4833,6 +5688,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -4908,6 +5775,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -4979,6 +5858,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -5043,6 +5934,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -5121,6 +6024,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -5189,6 +6104,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -5263,6 +6190,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -5334,6 +6273,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -5398,6 +6349,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -5476,6 +6439,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -5544,6 +6519,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -5618,6 +6605,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -5682,6 +6681,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -5753,6 +6764,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -5831,6 +6854,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -5899,6 +6934,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -5973,6 +7020,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -6037,6 +7096,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -6111,6 +7182,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -6182,6 +7265,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -6250,6 +7345,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -6328,6 +7435,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -6396,6 +7515,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -6470,6 +7601,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -6538,6 +7681,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -6612,6 +7767,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -6676,6 +7843,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -6754,6 +7933,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -6818,6 +8009,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -6889,6 +8092,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -6967,6 +8182,18 @@ window.EQUIPMENT_CATALOG = {
           "type": "literal",
           "value": false
         },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": false
+        },
         "sidearm_reach": {
           "type": "literal",
           "value": "long"
@@ -6974,6 +8201,89 @@ window.EQUIPMENT_CATALOG = {
         "sidearm_versatile": {
           "type": "literal",
           "value": ""
+        },
+        "sidearm_light": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "ice_spiked_greatclub"
+      ],
+      "fields": {
+        "sidearm": {
+          "type": "literal",
+          "value": "greatclub"
+        },
+        "sidearm_desc": {
+          "type": "literal",
+          "value": "Slung Ice Spiked Greatclub"
+        },
+        "sidearm_damage": {
+          "type": "literal",
+          "value": "1d8 bludgeoning"
+        },
+        "sidearm_damage_type": {
+          "type": "literal",
+          "value": "bludgeoning"
+        },
+        "sidearm_type": {
+          "type": "literal",
+          "value": "melee"
+        },
+        "sidearm_hands": {
+          "type": "literal",
+          "value": "two_handed"
+        },
+        "sidearm_prose": {
+          "type": "literal",
+          "value": "greatclub"
+        },
+        "sidearm_magic": {
+          "type": "literal",
+          "value": 1
+        },
+        "sidearm_magical": {
+          "type": "literal",
+          "value": true
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 4
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": "cold"
+        },
+        "sidearm_crit_stun": {
+          "type": "literal",
+          "value": true
+        },
+        "sidearm_silvered": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_adamantine": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_reach": {
+          "type": "literal",
+          "value": "long"
+        },
+        "sidearm_versatile": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_heavy": {
+          "type": "literal",
+          "value": false
         },
         "sidearm_light": {
           "type": "literal",
@@ -7031,6 +8341,18 @@ window.EQUIPMENT_CATALOG = {
           "value": false
         },
         "sidearm_flimsy": {
+          "type": "literal",
+          "value": false
+        },
+        "sidearm_bonus_dmg_sides": {
+          "type": "literal",
+          "value": 0
+        },
+        "sidearm_bonus_dmg_type": {
+          "type": "literal",
+          "value": ""
+        },
+        "sidearm_crit_stun": {
           "type": "literal",
           "value": false
         },
@@ -8316,6 +9638,21 @@ window.EQUIPMENT_CATALOG = {
         "waist_prose": {
           "type": "literal",
           "value": "campaign belt"
+        }
+      }
+    },
+    {
+      "ids": [
+        "sustaining_belt"
+      ],
+      "fields": {
+        "waist_desc": {
+          "type": "literal",
+          "value": "Sustaining Belt"
+        },
+        "waist_prose": {
+          "type": "literal",
+          "value": "fur-faced belt"
         }
       }
     },
