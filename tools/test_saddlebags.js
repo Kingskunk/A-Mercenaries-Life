@@ -12,6 +12,8 @@ const ROOT = path.resolve(__dirname, "..");
 global.window = {};
 require(path.join(ROOT, "web", "mygame", "inventory-data.js"));
 require(path.join(ROOT, "web", "mygame", "inventory.js"));
+require(path.join(ROOT, "web", "mygame", "discard-data.generated.js"));
+global.window.Discard = require(path.join(ROOT, "web", "mygame", "discard.js"));
 const P = global.window.InventoryPanel;
 const SB = "saddlebags";
 let n = 0;
@@ -88,4 +90,10 @@ ok(!P.visibleContainers(s).some((c) => c.id === "lantern_lane"), "stationary sto
 ok(P.takeUnits("lantern_lane", "pitch_torch", 1).moved === 0 && /Lantern Lane/.test(P.stowRoom("lantern_lane", "pitch_torch", s).why), "cannot stow or take while away");
 s.page_id = 12; s.stow_page_lantern_lane = 12;   // returned home
 ok(P.visibleContainers(s).some((c) => c.id === "lantern_lane") && P.takeUnits("lantern_lane", "pitch_torch", 2).moved === 2, "back at the holding: visible and items return");
+// a keep-tagged item stays on the character while its tag holds, so a lost container can never take it
+s = fresh({ has_morvath_signet: true });
+ok(P.stowRoom(SB, "morvath_signet", s).n === 0 && /proof of a death/.test(P.stowRoom(SB, "morvath_signet", s).why), "a lasting keep tag refuses the stow and gives its reason");
+s = fresh({ has_honeycomb: true });
+ok(P.stowRoom(SB, "honeycomb", s).n === 0 && /bear/.test(P.stowRoom(SB, "honeycomb", s).why), "a quest keep tag refuses while the quest is open");
+s.lsf_bear_healed = true; ok(P.stowRoom(SB, "honeycomb", s).n === 1, "and stows once the tag is released");
 console.log("containers: " + n + " checks passed");

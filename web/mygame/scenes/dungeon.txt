@@ -725,6 +725,76 @@
 *comment A SHORT REST INSIDE A DUNGEON (2026-10-14, the user's call): the hour sits by the light like six steps of walking, so the torch or lantern burns six steps (an hour of light) and may go out, unless the
 *comment character sees in the dark (nothing burns for them) or is under open sky by day (no light is lit). Called once from the Rest page's guarded work (choicescript_stats.txt codex_rest_short), so a replay cannot
 *comment burn it twice; dg_rest_light_text is what the report says. Waiting is NOT allowed here (wait_lock_reason): it would refill anything that works once a day.
+*comment SLEEPING IN A DUNGEON (2026-12-08, the designer). The dungeon offers it only in its own safe rooms, cleared, with a Camp Kit; this does the night. Until dawn (the
+*comment overworld camp's sum: 6 to 12 hours, else 8), a long rest through calendar.txt resolve_sleep as a shared bunk, and a night's wear on the kit. The cold is the
+*comment exposure system's: the caller sets dg_sleep_temp (0 freezing to 5 hot, the place's own, whatever the weather above) and dg_sleep_wet, and calc_exposure works out what
+*comment it costs in hunger and fatigue, with the gear, the tent and a fire cutting it as they do on the road. The light is put out for the night and burns nothing. Waking
+*comment resets the run's wait cap, and once the dungeon's refill time has passed it refills the wandering encounters and the harvests (one line per dungeon in
+*comment dg_wake_refill), never the rooms: those stay as the player left them. Replay-safe: the night sits in one lock keyed on page_id.
+*label dg_sleep
+*if (not(dg_sleep_locked)) or (not(locked_dg_sleep_page_id = page_id))
+  *set dg_sleep_locked true
+  *set locked_dg_sleep_page_id page_id
+  *gosub_scene calendar food_note_clear
+  *set dg_sleep_mins 480
+  *script var nowm = Number(stats.clock_hour) * 60 + Number(stats.clock_minute); var toDawn = (1800 - nowm) % 1440; stats.dg_sleep_mins = (toDawn >= 360 && toDawn <= 720) ? toDawn : 480;
+  *set exposure_place_temp dg_sleep_temp
+  *set exposure_place_wet dg_sleep_wet
+  *set exposure_base_mins dg_sleep_mins
+  *set exposure_camping true
+  *gosub_scene calendar calc_exposure
+  *set exposure_camping false
+  *set exposure_place_temp 9
+  *set exposure_place_wet false
+  *set dg_sleep_extra exposure_extra_mins
+  *set hours_to_pass ((dg_sleep_mins - (dg_sleep_mins modulo 60)) / 60)
+  *set minutes_to_pass (dg_sleep_mins modulo 60)
+  *set time_advance_call_id "dg_sleep"
+  *gosub_scene calendar advance_time
+  *gosub_scene calendar recalc_hp_from_neglect
+  *if (hp_current <= 0)
+    *set death_cause "starvation"
+    *if (neglect_damage_fatigue > neglect_damage_hunger)
+      *set death_cause "exhaustion"
+    *goto_scene death death_screen
+  *set sleep_location_id ("dungeon_" & dg_pos)
+  *set sleep_is_shared true
+  *set sleep_is_permanent_home false
+  *set sleep_is_paid_inn false
+  *set sleep_tier_name "none"
+  *set sleep_tier_stat1 "none"
+  *set sleep_tier_bonus1 0
+  *set sleep_tier_stat2 "none"
+  *set sleep_tier_bonus2 0
+  *gosub_scene calendar resolve_sleep
+  *set ow_camp_wet false
+  *set ow_camp_severe false
+  *gosub_scene calendar camp_kit_wear_night
+  *set dg_wait_total 0
+  *set dg_waits 0
+  *set dg_prev_enc false
+  *set dg_slept_refill false
+  *temp dgs_last {(("dg_reset_day_" & dg_table))}
+  *temp dgs_days dg_respawn_days
+  *if (dg_table = "ashstone_barrow")
+    *set dgs_days ab_respawn_days
+  *if ((campaign_day - dgs_last) >= dgs_days)
+    *set {(("dg_reset_day_" & dg_table))} campaign_day
+    *set {(("dg_lurk_node_" & dg_table))} ""
+    *set dg_slept_refill true
+    *gosub dg_wake_refill
+*return
+
+*comment The wandering encounters and harvests a night in the dungeon can refill: one line per dungeon that offers sleep.
+*label dg_wake_refill
+*if (dg_table = "ashstone_barrow")
+  *gosub_scene ruins/ashstone_barrow ab_wake_refill
+*if (dg_table = "silt_conduits")
+  *gosub_scene port_valen/port_valen_silt_conduits pvsc_wake_refill
+*if (dg_table = "longshade_forest")
+  *gosub_scene longshade/longshade_forest lsf_wake_refill
+*return
+
 *label dg_rest_burn
 *set dg_rest_light_text ""
 *gosub dg_dark_check

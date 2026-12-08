@@ -1330,20 +1330,30 @@
 *temp ex_cutc 0
 *temp ex_cutw 0
 *temp ex_cuth 0
-*if (temp_index = 0)
+*comment A place with its own temperature (exposure_place_temp 0-5, a cave or a cellar: 2026-12-08) stands in for the weather's: its own band, its own wet, no regional extreme.
+*temp ex_t temp_index
+*temp ex_x temp_extreme
+*temp ex_wet_now weather_wet
+*temp ex_sev weather_severity
+*if (exposure_place_temp <= 5)
+  *set ex_t exposure_place_temp
+  *set ex_x 0
+  *set ex_wet_now exposure_place_wet
+  *set ex_sev 0
+*if (ex_t = 0)
   *set ex_cold 60
-*elseif (temp_index = 1)
+*elseif (ex_t = 1)
   *set ex_cold 30
-*if (weather_severity >= 3)
+*if (ex_sev >= 3)
   *set ex_wet 40
-*elseif (weather_wet)
+*elseif (ex_wet_now)
   *set ex_wet 10
-*if (temp_index = 5)
+*if (ex_t = 5)
   *set ex_heat 30
-*if (temp_extreme < 0)
-  *set ex_cold (ex_cold + ((0 - temp_extreme) * 20))
-*if (temp_extreme > 0)
-  *set ex_heat (ex_heat + (temp_extreme * 20))
+*if (ex_x < 0)
+  *set ex_cold (ex_cold + ((0 - ex_x) * 20))
+*if (ex_x > 0)
+  *set ex_heat (ex_heat + (ex_x * 20))
 *comment The gear's cuts are the same for every mile of a journey, and working them out is seven scene calls, so a journey primes them once (exposure_gear_prime) and every
 *comment mile after reads them back (exposure_gear_cached). Anywhere else the flag is false and they are worked out here, as before.
 *if (not(exposure_gear_cached))
@@ -1480,7 +1490,21 @@
     *set horse_feed_day 0
     *set horse_miles_since_shoe 0
     *set horse_loose_shoe false
-    *set horse_toast "The stable has kept ${horse_kept_name} for its unpaid board."
+    *gosub saddlebags_check
+    *if (saddlebags_n > 0)
+      *gosub saddlebags_forfeit
+      *set horse_toast "The stable has kept ${horse_kept_name} for its unpaid board, with everything in the saddlebags: ${saddlebags_list}."
+    *else
+      *set horse_toast "The stable has kept ${horse_kept_name} for its unpaid board."
+*return
+
+*comment The saddlebags are the horse's tack: what is in them is counted here (saddlebags_n kinds, named in saddlebags_list) and is lost with the horse (saddlebags_forfeit empties them).
+*label saddlebags_check
+*script var P = window.InventoryPanel, r = (P && P.containerSummary) ? P.containerSummary("saddlebags", stats, 5) : { n: 0, list: "" }; stats.saddlebags_n = r.n; stats.saddlebags_list = r.list;
+*return
+
+*label saddlebags_forfeit
+*script var P = window.InventoryPanel; if (P && P.emptyContainer) P.emptyContainer("saddlebags", stats);
 *return
 
 *comment One mile of a journey in ONE scene call: the weather and light of the moment, the pace they allow, the exposure and the clock. Every *gosub_scene is a trip through the page's

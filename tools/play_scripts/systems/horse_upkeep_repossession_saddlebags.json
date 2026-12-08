@@ -1,0 +1,39 @@
+{
+  "_why": "STABLE KEEPS THE HORSE AND ITS TACK: the third unpaid day repossesses Clover with a lantern and three torches in the saddlebags; the bags empty, their layout clears, and the toast names what went with the horse.",
+  "scene": "calendar",
+  "label": "horse_upkeep",
+  "gosub": true,
+  "stats": {
+    "has_horse": true,
+    "horse_name": "Clover",
+    "horse_unpaid_days": 2,
+    "horse_owed": 2,
+    "days_to_pass": 1,
+    "campaign_day": 10,
+    "ow_pos": "fv",
+    "gold": 0,
+    "silver": 0,
+    "copper": 0,
+    "stow_saddlebags_hooded_lantern": 1,
+    "stow_saddlebags_pitch_torch": 3,
+    "stow_layout_saddlebags": "hooded_lantern:0,pitch_torch:1"
+  },
+  "steps": [],
+  "watch": [
+    "has_horse",
+    "horse_toast",
+    "stow_saddlebags_hooded_lantern",
+    "stow_saddlebags_pitch_torch",
+    "stow_layout_saddlebags"
+  ],
+  "refresh": true,
+  "expect": {
+    "vars": {
+      "has_horse": false,
+      "stow_saddlebags_hooded_lantern": 0,
+      "stow_saddlebags_pitch_torch": 0,
+      "stow_layout_saddlebags": "",
+      "horse_toast": "The stable has kept Clover for its unpaid board, with everything in the saddlebags: Torch ×3, Hooded Lantern."
+    }
+  }
+}

@@ -1857,6 +1857,8 @@ In the north wall, between the pillars, a shrine is cut deep into the rock. A st
   Rows of lettering run around the edge of the niche, half hidden under the soot.
 *label ab_r5_menu
 *choice
+  *if (has_camp_kit) # ⛺ Make camp and sleep.
+    *goto ab_sleep_camp
   # Go west, down to the Hall of Guardians.
     *set dg_dest "asb_r2"
     *goto ab_move
@@ -1918,6 +1920,8 @@ A small square chamber, with a fire bowl burning in each corner and a long stone
 Passages lead out to the west and to the east.
 *label ab_r3_menu
 *choice
+  *if (has_camp_kit) # ⛺ Make camp and sleep.
+    *goto ab_sleep_camp
   # Go west.
     *set dg_dest "asb_j6"
     *goto ab_move
@@ -2543,6 +2547,8 @@ In the north-west corner stands a carved bier, its edges still bright with gildi
     *goto ab_r6_take_jewels
   *if (ab_r6_dm_can) # [${ab_r6_dm_tag}] Study the crystal by the north wall.
     *goto ab_r6_detect
+  *if (has_camp_kit) # ⛺ Make camp and sleep.
+    *goto ab_sleep_camp
   # Go southwest, into the passage.
     *set dg_dest "asb_j12"
     *goto ab_move
@@ -3296,16 +3302,54 @@ A shelf of wet stone runs beside a deep, dark pool. Near the edge the water is s
 *else
   Behind you, the pool spills over a lip of rock and out through a low, ragged cave mouth. Daylight comes in through a curtain of hanging roots, green and watery, and through the gap you can see open sky and, far below, the reeds of a marsh.
 *label ab_x2_menu
+*gosub_scene equipment jug_empties
+*temp ab_x2_wash_ok ((has_lye_soap) and (minutes_since_wash >= 360))
 *choice
   # Go west, up the frozen steps to the Glacier's Spine.
     *set dg_dest "asb_r9"
     *goto ab_move
   # Dive into the pool.
     *goto ab_x2_dive
+  *if (jug_empty_n > 0) # Fill your water jugs at the pool. [~5 min]
+    *goto ab_x2_fill
+  *if (ab_x2_wash_ok) # Wash with soap in the pool. [~5 min]@{show_stat_hints  [Hygiene to Clean]|}
+    *goto ab_x2_wash
+  *if (has_camp_kit) # ⛺ Make camp and sleep.
+    *goto ab_sleep_camp
   # Climb out through the cave mouth, down to the marsh.
     *goto ab_x2_out
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
+
+*label ab_x2_fill
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *gosub_scene equipment jug_fill
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+You kneel at the edge of the shallows, where the water runs clear over the stones, and hold each jug under until it brims. The cold numbs your fingers. You press the corks home.
+*line_break
+[b][💧 Water Jugs: @{(jug_fill_n = 1) 1 jug|${jug_fill_n} jugs} filled | ${jug_full} full][/b]
+*set dg_mins 5
+*set dg_time_id "ab_x2_fill"
+*gosub_scene dungeon dg_time
+*goto ab_x2_menu
+
+*comment Washing in the pool (2026-12-08): soap, five minutes, hygiene back to Clean, the same as at a stream on the road (camp.txt camp_wash_stream).
+*label ab_x2_wash
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *gosub_scene equipment spend_consumable "lye_soap"
+  *set minutes_since_wash 0
+  *set hygiene_stage "Clean"
+  *gosub_scene calendar update_hub_condition
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+You strip to the waist on the stone shelf and work the lye soap into a stinging lather, then scrub the dust and old sweat from your skin. The pool is bitterly cold, and you rinse fast, gasping, before you pull your clothes back on.
+*line_break
+[b][🧼 Washed Up: Hygiene Restored to Clean | ${clock_time}][/b]
+*set dg_mins 5
+*set dg_time_id "ab_x2_wash"
+*gosub_scene dungeon dg_time
+*goto ab_x2_menu
 
 *comment THE POOL (2026-12-07, the designer): a dive holds max(1, 1 + CON modifier) minutes of breath (ab_dive_air); a Tidebreath Elixir still running spends none.
 *comment Each search of the bottom is one minute and one Perception roll at the next thing still lying there, in order: 12 silver (DC 10), 3 gold (DC 15),
@@ -3497,6 +3541,8 @@ On each platform a stone coffin lies with its lid shoved askew, and beside it st
     *goto ab_r10_open_north
   *if (not(ab_r10_south_chest)) # Open the chest on the south platform. [~5 min]
     *goto ab_r10_open_south
+  *if (has_camp_kit) # ⛺ Make camp and sleep.
+    *goto ab_sleep_camp
   # Go east, into the passage.
     *set dg_dest "asb_j34"
     *goto ab_move
@@ -3584,6 +3630,58 @@ The hinges have rusted stiff, and you have to put your shoulder to the lid befor
 [b][🧪 Found: 1 Healing Potion][/b]
 
 *goto ab_r10_menu
+
+*comment ------------------------------------------------------------------------------------
+*comment SLEEPING IN THE BARROW (2026-12-08, the designer): five safe rooms, once cleared, with a Camp Kit: the Factor's Office (r3), the Forgotten Shrine (r5), the
+*comment Gilded Reliquary (r6), the Twin Crypt (r10) and the Hidden Cave Mouth (x2). Food limits a long stay. Each room has its own temperature for the exposure system
+*comment (dungeon.txt dg_sleep): the office and the shrine are cool underground air (1), the two brazier rooms are warm enough (2), and the cave mouth is freezing
+*comment beside the glacier, its stone shelf wet with spray (0, wet). The gear, the tent and a fire cut it as they do on the road.
+*comment ------------------------------------------------------------------------------------
+*label ab_sleep_camp
+*set dg_sleep_temp 1
+*set dg_sleep_wet false
+*if ((dg_pos = "asb_r6") or (dg_pos = "asb_r10"))
+  *set dg_sleep_temp 2
+*if (dg_pos = "asb_x2")
+  *set dg_sleep_temp 0
+  *set dg_sleep_wet true
+*gosub_scene dungeon dg_sleep
+*if (dg_pos = "asb_r3")
+  You clear a space on the office floor and lay out your blankets in the lee of the desk, with your pack under your head. The air down here is cool and still, and the cold of the stone finds its way up through the blanket.
+*elseif (dg_pos = "asb_r5")
+  You settle down to sleep at the feet of the faceless god. The shrine is small and close, and no sound from the halls reaches it. The cold of the floor seeps up through the blanket as the hours pass.
+*elseif (dg_pos = "asb_r6")
+  You make your bed beside the brazier in the south-west corner. The coals give off a steady warmth, and their red glow stays with you until you wake.
+*elseif (dg_pos = "asb_r10")
+  You climb to the north platform and unroll your bedding beside the brazier, with the railing at your back and the whole hall in view below. The coals keep the chill off you while you sleep.
+*else
+  You spread your bedroll on the driest stretch of the stone shelf, as far from the water as it allows. All night the cold creeps up out of the rock, and the spray off the pool beads on everything you own.
+*if ((dg_pos = "asb_r6") or (dg_pos = "asb_r10"))
+  You put out your own light and let the braziers keep watch.
+*else
+  You put out your light, and the dark closes over you.
+*if (dg_sleep_extra > 0)
+  You wake stiff and shivering, hungrier and wearier than one night ought to leave you.
+*if (not(ow_kit_note = ""))
+  ${ow_kit_note}
+*if (dg_slept_refill)
+  Somewhere off in the passages, claws skitter over stone. The barrow has stirred while you slept.
+*line_break
+[b][⛺ You slept until ${clock_time}. Fatigue cleared.][/b]
+*gosub_scene calendar food_note_build
+*if (not(food_eaten_note = ""))
+  *line_break
+  [b][🍞 You ate ${food_eaten_note} in the night.][/b]
+*page_break Get up…
+*goto ab_here
+
+*comment What a night in the barrow refills once the refill time has passed (dungeon.txt dg_wake_refill): the giant rats and the skeletons in the halls, and the Emerald
+*comment Artery's mushrooms. Every room stays as it was.
+*label ab_wake_refill
+*set ab_rats_met 0
+*set ab_skels_met 0
+*set ab_r8_picked false
+*return
 
 *comment ------------------------------------------------------------------------------------
 *comment DUNGEON HOOKS called from dungeon.txt by dg_table "ashstone_barrow".

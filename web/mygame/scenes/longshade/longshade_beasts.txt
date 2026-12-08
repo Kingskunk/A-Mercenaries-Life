@@ -31,6 +31,9 @@
     A boar has wedged its snout under a fallen log and is worrying it back and forth through the leaf mold. The log jumps with each shove, exposing beetles and pale roots; its tusks flash when it lifts its head to listen.
   *else
     A heavy boar crosses the path ahead, stopping beneath a stand of hazel to scrape at the earth with one forehoof. Its ears work constantly, but it has not caught your scent, and its curved tusks are clear in the light.
+*if (dg_enc_return)
+
+  It is the same boar you left here before, still holding this stretch of trail.
 *choice
   # Creep up on it and strike first.@{show_stat_hints  [DEX (Stealth) DC 12, a pass takes the first strike]|}
     *gosub_scene dice_engine roll_skill_check 12 "stealth" "" "" "" "" ""
@@ -39,12 +42,12 @@
       *set advantage true
       *set combat_player_surprise true
 
-      [b][🗡️ Unnoticed — the boar loses its first turn and you strike with advantage][/b]
+      [b][🗡️ Unnoticed: the boar loses its first turn and you strike with advantage][/b]
     *else
       A dry twig folds under your heel with a sound like a snapped knuckle. The grunting stops. The head comes up, small eyes catching what light there is, and the boar lowers its tusks and comes straight at you.
       *set combat_enemy_advantage true
 
-      [b][⚠️ Spotted — the boar strikes first][/b]
+      [b][⚠️ Spotted: the boar strikes first][/b]
     *goto lsb_boar_fight
   # Plant your feet and face it.
     You stamp once on the leaf litter, and the boar's head snaps round. It paws the ground twice, snorts, and drops its tusks to meet you.
@@ -58,7 +61,7 @@
       The leaves crackle under your back foot. The grunting breaks off, and the boar wheels toward the sound and charges.
       *set combat_enemy_advantage true
 
-      [b][⚠️ Spotted — the boar strikes first][/b]
+      [b][⚠️ Spotted: the boar strikes first][/b]
       *goto lsb_boar_fight
 
 *label lsb_boar_fight
@@ -81,13 +84,13 @@
   *rand dg_lsf_snake_intro 1 4
 *if (dg_dark)
   *if (dg_lsf_snake_intro = 1)
-    A dry hiss comes out of the leaf litter a pace ahead of your boot, thin and steady, like air leaking from a bellows. The leaves shiver over something long that is gathering itself into a coil.
+    A dry hiss comes out of the leaf litter a pace ahead of your ${feet_prose}, thin and steady, like air leaking from a bellows. The leaves shiver over something long that is gathering itself into a coil.
   *elseif (dg_lsf_snake_intro = 2)
     Something smooth drags across a root in the dark. A forked tongue clicks once in the leaves, then the sound stops close by.
   *elseif (dg_lsf_snake_intro = 3)
     A faint rasp works through the dead leaves at the edge of the path. The smell of crushed green stems comes up with it, sharp and cold.
   *else
-    Your boot nearly finds a cool, heavy coil. It tightens before you touch it, scales whispering over one another in the dark.
+    Your ${feet_prose} nearly find a cool, heavy coil. It tightens before you touch it, scales whispering over one another in the dark.
 *elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
   *if (dg_lsf_snake_intro = 1)
     At the edge of your light a snake lies coiled across the path, thick as your wrist, its back marked in dull brown diamonds. The broad head lifts from the top coil when the light touches it, and a forked tongue tastes the air.
@@ -106,6 +109,9 @@
     A snake is stretched across a low branch above the leaf litter, warming where the sun falls through the canopy. It begins to gather its body when your shadow reaches it.
   *else
     Beside a patch of crushed ferns, a broad-headed snake has pinned a field mouse beneath a coil. It lifts its head as you approach, the prey forgotten for the moment.
+*if (dg_enc_return)
+
+  It is the same snake you left here earlier, still coiled along the path.
 *choice
   # Creep up on it and strike first.@{show_stat_hints  [DEX (Stealth) DC 12, a pass takes the first strike]|}
     *gosub_scene dice_engine roll_skill_check 12 "stealth" "" "" "" "" ""
@@ -114,12 +120,12 @@
 
       *set advantage true
       *set combat_player_surprise true
-      [b][🗡️ Unnoticed — the snake loses its first turn and you strike with advantage][/b]
+      [b][🗡️ Unnoticed: the snake loses its first turn and you strike with advantage][/b]
     *else
-      A stone turns under your boot and clicks against another. The coil snaps tight, the head rears back in an S, and the snake strikes before you can set your feet.
+      A stone turns under your heel and clicks against another. The coil snaps tight, the head rears back in an S, and the snake strikes before you can set your feet.
 
       *set combat_enemy_advantage true
-      [b][⚠️ Spotted — the snake strikes first][/b]
+      [b][⚠️ Spotted: the snake strikes first][/b]
     *goto lsb_snake_fight
   # Stand your ground and let it come.
     You plant your feet. The head sways once, twice, and the snake drops its coils and slides straight at you.
@@ -133,7 +139,7 @@
       A twig cracks under your back foot. The head swings round on the sound, and the snake lunges.
 
       *set combat_enemy_advantage true
-      [b][⚠️ Spotted — the snake strikes first][/b]
+      [b][⚠️ Spotted: the snake strikes first][/b]
       *goto lsb_snake_fight
 
 *label lsb_snake_fight
@@ -187,6 +193,9 @@
     A bull elk has stopped beside a scarred pine and is rubbing one antler against the bark. It pauses between strokes, tall and still among the ferns, listening with its ears angled toward the woods.
   *else
     At a shallow seep below the path, an elk drinks with its forelegs braced in the wet ground. Sunlight catches in the wide spread of its antlers when it raises its head.
+*if (dg_enc_return)
+
+  The same bull elk is still lingering among the ferns where you left it.
 *choice
   *if (lse_ranged)
     # Take a shot at it.@{show_stat_hints  [DEX attack, DC 10, a hit brings it down]|}
@@ -198,10 +207,10 @@
         You work along the edge of the ferns with the trunks between you and the elk, testing each foot before you trust it, until a clean line opens.
 
         *set advantage true
-        [b][🎯 Unnoticed — you shoot with advantage][/b]
+        [b][🎯 Unnoticed: you shoot with advantage][/b]
         *goto lsb_elk_shot
       *else
-        A dry branch cracks under your boot. The elk's head comes up, antlers swinging, and every muscle in its shoulders bunches.
+        A dry branch cracks under your heel. The elk's head comes up, antlers swinging, and every muscle in its shoulders bunches.
         *goto lsb_elk_spooked
   # Creep up and strike it first.@{show_stat_hints  [DEX (Stealth) DC 12, a pass takes the first strike]|}
     *gosub_scene dice_engine roll_skill_check 12 "stealth" "" "" "" "" ""
@@ -210,7 +219,7 @@
 
       *set advantage true
       *set combat_player_surprise true
-      [b][🗡️ Unnoticed — the elk loses its first turn and you strike with advantage][/b]
+      [b][🗡️ Unnoticed: the elk loses its first turn and you strike with advantage][/b]
       *goto lsb_elk_fight
     *else
       A twig snaps under your heel. The elk's head comes up, antlers swinging, and every muscle in its shoulders bunches.
@@ -263,8 +272,11 @@
 *label lsb_fight_go
 *gosub_scene dungeon dg_fight_prep
 *set combat_player_can_die true
-*comment MORALE OFF (2026-11-03): this scene's victory text says every enemy was beaten, so none may flee or yield here. Turn it on (delete this) once the text reads combat_enemies_fled / combat_enemies_surrendered.
-*set combat_no_morale true
+*comment Wild boars and elk can break morale and bolt into the trees when wounded; a cornered snake fights on.
+*if ((dg_hv_creature = "boar") or (dg_hv_creature = "elk"))
+  *set combat_no_morale false
+*else
+  *set combat_no_morale true
 *set combat_open_sky true
 *gosub_scene combat fight_library
 *set combat_player_can_die false
@@ -286,11 +298,19 @@
 
 *label lsb_won
 *if (dg_hv_creature = "boar")
-  The boar drops onto its side with a long, shuddering grunt, and its legs paddle once in the leaves before they stop.
+  *if (combat_enemies_fled > 0)
+    The boar breaks off with a sharp squeal and crashes away through the undergrowth until the woods swallow it.
+    *goto_scene longshade/longshade_forest lsf_here
+  *else
+    The boar drops onto its side with a long, shuddering grunt, and its legs paddle once in the leaves before they stop.
 *if (dg_hv_creature = "snake")
   The snake loosens from its coil and lies still across the ground, the tongue gone slack.
 *if (dg_hv_creature = "elk")
-  The elk goes down on its knees in the ferns and rolls onto its side, and the great antlers settle among the leaves.
+  *if (combat_enemies_fled > 0)
+    The wounded elk wheels away and bounds into the ferns, antlers clattering through the low branches until the sound fades.
+    *goto_scene longshade/longshade_forest lsf_here
+  *else
+    The elk goes down on its knees in the ferns and rolls onto its side, and the great antlers settle among the leaves.
 *label lsb_won_harvest
 *if (dg_hv_creature = "boar")
   *gosub lsb_harvest_boar
@@ -392,7 +412,7 @@
 *comment lint-ok two-options: take the harvest or leave the carcass
 *choice
   # Milk the fangs. [~15 min]${lsb_hint}
-    You kneel beside the slack coils.
+    You kneel beside the slack coils, clear a flat patch of leaf litter, and draw a clean stopper from your pack.
     *gosub_scene dungeon dg_harvest
     *return
   # Leave it.
@@ -452,7 +472,12 @@
 *goto_scene longshade/longshade_forest lsf_step_done
 
 *label lsb_fled
-You break away and back off the way you came, branches whipping at your arms, until the grunting falls behind you.
+*if (dg_hv_creature = "snake")
+  You break away and back off the way you came, branches whipping at your arms, until the hissing falls behind you.
+*elseif (dg_hv_creature = "elk")
+  You break away and back off the way you came, branches whipping at your arms, until the crashing through the ferns falls behind you.
+*else
+  You break away and back off the way you came, branches whipping at your arms, until the grunting falls behind you.
 *gosub_scene dungeon dg_flee_mark
 *if (not(dg_step_locked)) or (not(locked_dg_step_page_id = page_id))
   *set dg_dest dg_from

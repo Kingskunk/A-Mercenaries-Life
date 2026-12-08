@@ -345,7 +345,7 @@
       if (w && nb[w[1].toLowerCase()]) { moves[nb[w[1].toLowerCase()]] = { radio: radio, box: box }; count++; }
       else if (/^Mark this/.test(text)) chalk = { radio: radio, text: text };
       else if (text.charAt(0) === "\u23F3") { /* the hidden wait option (dungeonwait.js): not something to do */ }
-      else if (/^Go (up|down|back out)\b/.test(text)) leaves.push({ radio: radio, text: text });
+      else if (/^Go (up|down|back out)\b/.test(text) || text.charCodeAt(0) === 0x26FA) leaves.push({ radio: radio, text: text });   // a way out, or making camp (u+26FA, a dungeon safe room: 2026-12-08): a panel button, and the page stays quiet
       else interesting = true;
     }
     return count ? { s: s, m: m, here: here, moves: moves, interesting: interesting, chalk: chalk, leaves: leaves } : null;

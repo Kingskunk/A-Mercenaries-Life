@@ -1,7 +1,6 @@
 *comment ══════════════════════════════════════════════════════════════
-*comment THE SILT-GATE CHANNELS: the first dungeon (2026-10-02). Its own scene, reached only through the Developer menu for now (dev_hub.txt, "Test the Dungeon
-*comment Encounter Picker" -> "Walk the Silt-Gate channels"); later a Dredge-End lead, the cellar trapdoor and the Middle Ward cistern lead in. A *goto_scene-only scene
-*comment like the district files, NOT in *scene_list, listed in compile.js.
+*comment THE SILT-GATE CHANNELS: the first dungeon (2026-10-02). Reached from Dredge-End (Silt-Gates, after the Contraband quest), the Middle Ward wash-house yard (cistern cover,
+*comment once unbarred from below), the Upper Wharves service court (once unbarred from below), or the Developer menu. A *goto_scene-only scene like the district files, NOT in *scene_list, listed in compile.js.
 *comment
 *comment THE MAP (8 hallway junctions, 6 rooms, 4 dead-end exits; the exits are also the ways in). Directions are consistent both ways.
 *comment   x1 (channel mouth) is west of J1.   J1: x1 W, Landing S, J2 E.   J2: J1 W, J3 E, J4 S.   J3: J2 W, Gate Hall N, J5 E.
@@ -9,10 +8,8 @@
 *comment   J7 also opens east on the Dry Service Chamber and its Patrician service shaft. J8: J7 N, Lair E. The Lair opens on the Vault to the east.
 *comment
 *comment HOW A MOVE RUNS. Each option sets dg_dest and dg_dest_hall and goes to pvsc_move, which calls dungeon.txt dg_step (10 minutes, one step of light, a 40% encounter
-*comment roll on a hallway step), prompts for light if it just died, shows the encounter if one rolled, then lands on the new node. Rooms are STUBS: their prose is a
-*comment placeholder and the encounter the picker returns is only named, not played; fights, checks and finds are wired in as they are written. When fights are wired,
-*comment call dungeon.txt dg_fight_prep before fight_library so darkness gives the enemies the first strike.
-*comment The street exits go back to the Developer menu for now.
+*comment roll on a hallway step), prompts for light if it just died, shows the encounter if one rolled, then lands on the new node. Fights call dungeon.txt dg_fight_prep
+*comment before fight_library so darkness gives the enemies the first strike. Street exits return to their district (or the Developer menu when dg_dev_entry is true).
 *comment THE MAP AND CHALK: arriving on a node with light records it (dungeon.txt dg_note_seen) and the map panel (dungeonmap.js) draws what was recorded; a hallway junction
 *comment offers "Mark this junction with chalk" (one of a bundle's six sticks, 5 minutes, permanent), and arriving at a chalked junction skips its encounter roll. The map's
 *comment layout and its list of exits live in dungeonmap.js and must match this file: tools/check_dungeon_map.js compares them.
@@ -92,14 +89,19 @@ You climb the wet steps, put your shoulder to the grating and step out onto the 
   *set dg_patrician_drain_locked true
   *set locked_dg_patrician_drain_page_id page_id
 *if (dg_patrician_drain_first)
-  You climb until your shoulder meets a square iron cover. A simple bar holds it from above. You work it free, push the cover aside, and climb into a small service court screened from the avenue by a high wall. You leave the bar unseated; from now on the cover will lift from either side.
+  You ascend until your shoulder meets a square iron hatch. A simple bar holds it from above. You work the bar free, push the plate aside, and step into a small service court screened from the avenue by a high wall. You leave the bar unseated; from now on it will lift from either side.
 *else
-  You climb the stair, lift the unbarred cover, and step into the small service court above.
+  You mount the stair, lift the unbarred hatch, and step into the small service court above.
 *page_break Step into the service court…
 *goto_scene port_valen/port_valen_upper_wharves pq_enter_service_drain
 
 *label pvsc_x2_bolted
 You climb to the trapdoor and push with your shoulder. It lifts a thumb's width and stops against a bolt on the far side. Whatever is above is not for you to open from here.
+*line_break
+*goto pvsc_n_x2
+
+*label pvsc_x2_listen
+You climb to the top rung and press an ear against the dry planks. Through the wood comes the hollow roll of a barrel across flags, the clink of a dipper, and the muffled tread of someone crossing a cellar floor before a door latches shut overhead.
 *line_break
 *goto pvsc_n_x2
 
@@ -181,30 +183,6 @@ You climb to the trapdoor and push with your shoulder. It lifts a thumb's width 
   *goto pvsc_enc_cache
 *if (dg_encounter = "camp")
   *goto pvsc_enc_camp
-*goto pvsc_encounter_stub
-
-*comment The picker's result, named only (stub). Each id will get its own label as its encounter is written.
-*label pvsc_encounter_stub
-*line_break
-*temp pvsc_kind "a scene"
-*if (dg_encounter = "mire_rats")
-  *set pvsc_kind "a fight"
-*if (dg_encounter = "lacedon")
-  *set pvsc_kind "a fight"
-*if (dg_encounter = "centipede")
-  *set pvsc_kind "a fight"
-*if (dg_encounter = "viper")
-  *set pvsc_kind "a fight"
-*if (dg_encounter = "ledge")
-  *set pvsc_kind "a check, fail-forward"
-*if (dg_encounter = "rising_water")
-  *set pvsc_kind "a check with a time and soak cost"
-*if (dg_encounter = "cache")
-  *set pvsc_kind "a find"
-*if (dg_encounter = "camp")
-  *set pvsc_kind "a camp"
-[b][🎲 Encounter: ${dg_encounter}][/b] (stub: ${pvsc_kind} would play here)
-*line_break
 *goto pvsc_here
 
 *comment After a chalk mark: say so, with what is left, and go back to the junction (dg_chalk_check recounts, and the node now reads as marked).
@@ -345,7 +323,7 @@ You scrape a bold cross into the brick at head height, so you will know this jun
 *if (dg_dark)
   Above the water your fingers find chalk dust on the wall, in rows too fine to read by touch.
 *else
-  Along the wall above the water, tally marks have been chalked, five strokes with a bar through them, over and over, hundreds of times. The lower rows have faded to grey.
+  Along the wall above the water, count marks have been chalked, five strokes with a bar through them, over and over, hundreds of times. The lower rows have faded to grey.
 *if ((dg_silt_r1_tally_ok) and (not(dg_dark)))
   *set pvsc_r1_changes "The rows come in twelves, one for each night's boats on the flood, and the last row stops short. Beside it a rough sketch is scratched into the plaster: a line of junctions, and a cross at each."
 *if (dg_silt_r1_search)
@@ -370,7 +348,7 @@ You scrape a bold cross into the brick at head height, so you will know this jun
 *gosub_scene dungeon dg_status_line
 *choice
   *if ((not(dg_silt_r1_tally)) and (not(dg_dark)))
-    # Read the tally on the wall. [~10 min]@{show_stat_hints  [INT DC 10]|}
+    # Read the chalked marks on the wall. [~10 min]@{show_stat_hints  [INT DC 10]|}
       *goto pvsc_r1_tally
   *if ((not(dg_silt_r1_tally)) and (dg_dark))
     # (The marks are too faint to read without a light.)
@@ -552,7 +530,7 @@ The water is over the lowest steps and still rising at the edges. Whatever is do
 *if (dg_dark)
   Your footsteps ring and then fade as the room opens around you, high and wide. Chains as thick as your arm brush your shoulders and sway. Ahead the floor ends in water, and a narrow strip of stone runs on across it, wet underfoot.
 *else
-  A square hall, high as a chapel, where three water gates once met. Each gate is a stone arch in the wall, shut behind a rusted iron grille. Chains as thick as your arm hang from the roof beams, ending in hooks that swing a little whenever the air moves. The middle of the floor is a basin of black water, and a walkway one stride wide runs across it to a squat stone booth on the far side.
+  A square hall, high as a chapel, where three water gates once met. Each gate is a stone arch in the wall, shut behind a rusted iron grille. Chains as thick as your arm hang from the roof beams, ending in hooks that swing a little whenever the air moves. The middle of the floor is a basin of black water, and a walkway one stride wide runs across it to a squat stone booth on the far side, where a folded sheet of oilcloth hangs visible through a narrow slit window.
 *if (dg_tide = "high")
   *if (dg_dark)
 
@@ -596,7 +574,7 @@ The water is over the lowest steps and still rising at the edges. Whatever is do
   *if ((not(dg_silt_r2_cross)) and (dg_tide = "high"))
     # Cross the walkway, through the water over the middle. [~10 min]@{show_stat_hints  [Acrobatics DC 13]|}
       *goto pvsc_r2_cross
-  *if ((not(dg_silt_r2_cross)) and (dg_ss_can))
+  *if (((not(dg_silt_r2_cross)) and (not(dg_dark))) and (dg_ss_can))
     # Use Mage Hand to take the oilcloth through the booth's slit window. [${dg_ss_tag}]
       *goto pvsc_r2_mage_hand
   *if ((not(dg_silt_r2_climb)) and (not(dg_dark)))
@@ -660,9 +638,11 @@ You trace the sign over the basin. A pale hand takes shape above the black water
 *else
   Your foot slides on the wet stone and you go into the basin. The cold stops your breath, and the black water pulls at your clothes while you claw your way back onto the walkway and out the way you came.
   *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+    *set dg_light_out_now false
     *if (dg_light_kind = "torch")
       *set dg_light_left 0
       *set dg_light_kind "none"
+      *set dg_light_out_now true
     *set hours_to_pass 0
     *set minutes_to_pass 20
     *set time_advance_call_id "pvsc_r2_dunk"
@@ -670,11 +650,12 @@ You trace the sign over the basin. A pale hand takes shape above the black water
     *gosub_scene calendar recalc_hp_from_neglect
     *set stat_bump_locked true
     *set locked_stat_bump_page_id page_id
-  *gosub_scene dungeon dg_dark_check
-  *if (dg_dark)
-    Your light is out, and you have lost twenty minutes getting your breath back.
+  *if (dg_light_out_now)
+    Your torch is out, and you have lost twenty minutes getting your breath back.
   *else
     You have lost twenty minutes getting your breath back.
+  *set dg_silt_r2_cross true
+  *goto pvsc_n_r2
 *set dg_silt_r2_cross true
 *set dg_mins 10
 *set dg_time_id "r2_cross"
@@ -758,6 +739,8 @@ You trace the sign over the basin. A pale hand takes shape above the black water
   *if (not(dg_dev_entry))
     # (The trapdoor above is bolted from above and will not budge.)
       *goto pvsc_x2_bolted
+  # Press an ear to the trapdoor and listen.
+    *goto pvsc_x2_listen
   # Go north, back along the hall.
     *set dg_dest "silt_j4"
     *set dg_dest_hall true
@@ -930,7 +913,7 @@ Nothing more can be shifted without bringing the rest of the roof down.
 *if (dg_dark)
   Your hand finds cold iron rungs in a round shaft of brick. Fresh air drifts down from above, smelling of wet stone and, faintly, of smoke.
 *else
-  An iron ladder climbs a round brick shaft to a stone cover. Fresh air drifts down it, and a coin of grey light shows where the cover does not quite fit. The rungs are red with rust but worn bright where hands have gripped them, and at the top the cover rests in its ring with something heavy lying across it.
+  An iron ladder climbs a round brick shaft to a stone cover. Fresh air drifts down it, and a coin of grey light shows where the cover does not quite fit. The rungs are red with rust but worn bright where hands have gripped them, and at the top the cover rests @{(mw_cistern_open) unbarred in its ring, free to lift.|in its ring with something heavy lying across it.}
 *set dg_wet 0
 *gosub_scene dungeon dg_env
 *gosub_scene dungeon dg_status_line
@@ -996,6 +979,9 @@ Nothing more can be shifted without bringing the rest of the roof down.
 *gosub_scene dungeon dg_env
 *gosub_scene dungeon dg_status_line
 *choice
+  *if (not(dg_dark))
+    # Study the three-masted seal cut into the lintel.
+      *goto pvsc_r6_seal
   # Go east up the service stair to the covered court above.
     *set dg_dest "silt_x4"
     *set dg_dest_hall false
@@ -1007,6 +993,11 @@ Nothing more can be shifted without bringing the rest of the roof down.
   # ⏳ Wait a while. [dungeon_wait]
     *goto pvsc_wait
 
+*label pvsc_r6_seal
+The chisel work is old but clean: a three-masted hull set above three wavy bars, the mark the Upper Wharves merchant houses stamped on private drains when the old water-board still kept books. Someone with coin had this chamber cut straight into the municipal line so their own service court could drain into the river, and kept the masonry dry enough to walk in clean shoes.
+*line_break
+*goto pvsc_n_r6
+
 *label pvsc_n_x4
 
 [b]◈ THE SERVICE SHAFT[/b]
@@ -1015,7 +1006,7 @@ Nothing more can be shifted without bringing the rest of the roof down.
 *if (dg_dark)
   A tight stair of dressed stone rises to a square iron cover. Fresh air slips through its rim, scented faintly with lavender and horse leather.
 *else
-  The stair ends beneath a square iron cover set in a ring of pale stone. Its hinges are oiled, its edges clean, and a slim iron bar lies across it in brackets. Fresh air slips through the rim, scented faintly with lavender and horse leather.
+  The stair ends beneath a square iron cover set in a ring of pale stone. Its hinges are oiled, its edges clean, and @{(patrician_drain_open) the iron bar hangs loose from its brackets.|a slim iron bar lies across it in brackets.} Fresh air slips through the rim, scented faintly with lavender and horse leather.
 *set dg_wet 0
 *gosub_scene dungeon dg_env
 *gosub_scene dungeon dg_status_line
@@ -1075,9 +1066,9 @@ Nothing more can be shifted without bringing the rest of the roof down.
 [b]◈ THE LAIR[/b]
 *line_break
 *if (dg_dark)
-  The air is thick and sour, and the floor is a churned mud that sucks at your ${feet_prose}. Dry, light things crunch under your feet, shells or bones, you cannot tell which. Somewhere ahead something large shifts slowly in the dark, a long dry rubbing like a sack being dragged. Across the room you feel a cooler draught from a narrow arch.
+  The air is thick and sour, and the floor is a churned mud that sucks at your ${feet_prose}. Light, brittle things crunch under your heels, shells or bones, you cannot tell which. Somewhere ahead something large shifts slowly in the dark, a long papery rubbing like a sack being dragged. Across the room you feel a cooler draught from a narrow arch.
 *else
-  A wide, low chamber, the roof so close you feel it above your hair. The floor has been churned to a grey mud laced with bones, small and large, heaped in the corners and trodden flat in the middle. Pale husks of shed shell lie everywhere, as long as your forearm and curled like dry leaves. Near the middle a mound of mud and rubbish has been scraped together, and the mound moves. At the far side a narrow arch leads on, and the air that comes through it is dry and cold.
+  A wide, low chamber, the roof so close you feel it above your hair. The floor has been churned to a grey mud laced with bones, small and large, heaped in the corners and trodden flat in the middle. Pale husks of shed shell lie everywhere, as long as your forearm and curled like dead leaves. Near the middle a mound of mud and rubbish has been scraped together, and the mound moves. At the far side a narrow arch leads on, and the air that comes through it is crisp and cool.
 *if (dg_silt_r4_brood_dead)
   *set pvsc_r4_changes "The brood-mother lies split and still, with her legs curled under her, and the mound has stopped moving."
 *elseif (dg_silt_r4_quiet)
@@ -1088,7 +1079,6 @@ Nothing more can be shifted without bringing the rest of the roof down.
 
   ${pvsc_r4_changes}
 *comment The Lair writes its own tide and ambient lines: the shared ones talk of brick, trickles and soot, and this floor is mud over bone.
-*gosub_scene dungeon dg_tide_check
 *if (dg_tide = "high")
 
   The tide is in, and the mud has gone loose and watery, so that every step pulls.
@@ -1101,7 +1091,7 @@ Nothing more can be shifted without bringing the rest of the roof down.
   Something dry ticks in the corner, like a fingernail on a table.
 *gosub_scene dungeon dg_status_line
 *choice
-  *if ((not(dg_silt_r4_brood_dead)) and (not(dg_silt_r4_quiet)))
+  *if (not(dg_silt_r4_brood_dead))
     # Go for the mound and kill what lives in it.
       *goto pvsc_r4_attack
   *if ((not(dg_silt_r4_brood_dead)) and (not(dg_silt_r4_quiet)))
@@ -1126,7 +1116,11 @@ Nothing more can be shifted without bringing the rest of the roof down.
     *goto pvsc_wait
 
 *label pvsc_r4_attack
-You cross the mud with your weapon ready. Halfway to the mound the heap splits open, and a centipede as long as a rowing boat uncoils from it with a dry hiss, a smaller one sliding out at her side.
+*if (dg_silt_r4_quiet)
+  You keep to the firm mud along the wall until you are close, then close the last stride before the heap can shift. The mound splits open as a centipede as long as a rowing boat uncoils from it with a dry hiss, a smaller one sliding out at her side, both caught off balance.
+  *set advantage true
+*else
+  You cross the mud with your weapon ready. Halfway to the mound the heap splits open, and a centipede as long as a rowing boat uncoils from it with a dry hiss, a smaller one sliding out at her side.
 *line_break
 *goto pvsc_r4_fight
 
@@ -1149,7 +1143,7 @@ You cross the mud with your weapon ready. Halfway to the mound the heap splits o
 *label pvsc_r4_illusion
 *gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
 *gosub_scene dungeon dg_spell_cast "minor_illusion"
-You shape a dry skittering from the far side of the chamber, sharp as shells being crushed under many feet. The mound stirs. The brood-mother uncoils toward the sound, and the smaller thing follows her across the mud. You keep to the wall and slip through the narrow arch while they hunt for what is not there.
+You shape a dry skittering from the far side of the chamber, sharp as shells being crushed under many feet. The mound stirs. The brood-mother uncoils toward the sound, and the smaller thing follows her across the mud. You keep to the wall and reach the narrow arch while they hunt for what is not there.
 *set dg_silt_r4_quiet true
 *set dg_mins 10
 *set dg_time_id "r4_illusion"
@@ -1197,9 +1191,9 @@ You shape a dry skittering from the far side of the chamber, sharp as shells bei
 [b]◈ THE VAULT[/b]
 *line_break
 *if (dg_dark)
-  Three worn steps climb out of the mud, and at the top the air turns dry and cold, smelling of tar and old canvas. Your hand finds nailed crates stacked against a wall, and farther along a long stone shelf with something squat and iron-bound on it, a padlock cold and flaking under your thumb.
+  Three worn steps climb out of the mud, and at the top the air turns dry and chill, smelling of tar and old canvas. Your hand finds nailed crates stacked against a wall, and farther along a long stone shelf with something squat and iron-bound on it, a padlock flaking under your thumb.
 *else
-  Three worn steps climb out of the mud, and the air at the top is dry and cold and smells of tar and old canvas. A barrel vault of tight-set brick arches overhead, black with lamp soot from the crews who worked here. Crates are stacked against the north wall with their lids nailed down. Along the east wall a long stone shelf holds a squat iron-bound strongbox, its padlock red with rust, and beside it lie a sleeping mat and a cold brazier where someone waited out the tides.
+  Three worn steps climb out of the mud, and the air at the top is dry and still and smells of tar and old canvas. A barrel vault of tight-set masonry arches overhead, black with lamp soot from the crews who worked here. Crates are stacked against the north wall with their lids nailed down. Along the east wall a long stone shelf holds a squat iron-bound strongbox, its padlock red with rust, and beside it lie a sleeping mat and a dead brazier where someone waited out the tides.
 *if (dg_silt_r5_crates)
   *set pvsc_r5_changes "The crates stand open, their lids pried off and lying beside them."
 *if (dg_silt_r5_opened)
@@ -1247,6 +1241,12 @@ You shape a dry skittering from the far side of the chamber, sharp as shells bei
   *if (not(dg_silt_r5_plant))
     # Tap the dry spore pods at the mouth of the old culvert. [~15 min]@{show_stat_hints  [Nature or Survival DC 11]|}
       *goto pvsc_r5_plant
+  *if (has_camp_kit)
+    # ⛺ Make camp and sleep.
+      *goto pvsc_sleep_vault
+  *if (not(has_camp_kit))
+    # ⛺ Sleep on the old mat beside the brazier.
+      *goto pvsc_sleep_vault
   # Go west, back to the Lair.
     *set dg_dest "silt_r4"
     *set dg_dest_hall false
@@ -1260,7 +1260,7 @@ You turn the padlock over in your fingers. It is a good one, and nothing you car
 *goto pvsc_n_r5
 
 *label pvsc_r5_crates
-You work the lids up with the point of a blade, and the nails shriek. Under sailcloth lie dry stores kept for the crews: two flasks of oil sealed with wax, and a pitch torch wrapped in oilcloth.
+You lever the lids up using a rusted pry-iron left beside the stack, and the nails shriek. Under sailcloth lie dry stores kept for the crews: two flasks of oil sealed with wax, and a pitch torch wrapped in oilcloth.
 *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
   *gosub_scene equipment grant_gear "lamp_oil" 2
   *gosub_scene equipment grant_gear "pitch_torch" 1
@@ -1294,12 +1294,12 @@ You work the lids up with the point of a blade, and the nails shriek. Under sail
 *label pvsc_r5_force
 *gosub_scene dice_engine roll_skill_check 14 "athletics" "" "" "" "" ""
 *if (check_success)
-  You wedge the point of a blade under the hasp and lean on it with your whole weight, and the old padlock tears out of the wood with a crack that rings round the vault.
+  You wedge a rusted iron bar under the hasp and lean on it with your whole weight, and the old padlock tears out of the wood with a crack that rings round the vault.
   *set dg_silt_r5_box true
   *line_break
   *goto pvsc_r5_open
 *else
-  The blade slips off the hasp and the rusted edge of the lid slams down across your hand. The padlock does not move.
+  The iron slips off the hasp and the rusted edge of the lid slams down across your hand. The padlock does not move.
   *gosub pvsc_hurt
   *set dg_silt_r5_box true
   *set dg_mins 15
@@ -1339,6 +1339,45 @@ Under a folded cloth lies a small leather purse, heavy with coin.
 *set dg_silt_r5_plant true
 *goto pvsc_n_r5
 
+*comment SLEEPING IN THE VAULT: dry underground air (temp 1, or temp 2 if the player can kindle the dead brazier), using dungeon.txt dg_sleep.
+*label pvsc_sleep_vault
+*temp pvr5_fire false
+*if (((has_tinderbox) or (known_fire_bolt)) or ((known_prestidigitation) or ((dg_light_kind = "torch") and (dg_light_left > 0))))
+  *set pvr5_fire true
+*if (pvr5_fire)
+  *set dg_sleep_temp 2
+*else
+  *set dg_sleep_temp 1
+*set dg_sleep_wet false
+*gosub_scene dungeon dg_sleep
+*if (has_camp_kit)
+  You unroll your bedding over the old sleeping mat beside the brazier, well above the waterline.
+*else
+  You stretch out on the old sleeping mat beside the brazier with your pack under your head, well above the waterline.
+*if (pvr5_fire)
+  You kindle the dry scraps and leftover coal in the iron bowl, and its steady glow keeps the chill off you while the tide booms far below.
+*else
+  The masonry holds a steady underground chill, and the distant boom of the tide through the channels below softens into a dull rhythm as you sleep.
+*if ((not(sees_in_dark)) and (dg_light_left > 0))
+  *if (pvr5_fire)
+    You put out your own light and let the brazier keep watch.
+  *else
+    You put out your light, and the dark closes over you.
+*if (dg_sleep_extra > 0)
+  You wake stiff and shivering, hungrier and wearier than one night ought to leave you.
+*if (not(ow_kit_note = ""))
+  ${ow_kit_note}
+*if (dg_slept_refill)
+  Somewhere down in the passages, claws skitter and water splashes. The conduits have stirred while you slept.
+*line_break
+[b][⛺ You slept until ${clock_time}. Fatigue cleared.][/b]
+*gosub_scene calendar food_note_build
+*if (not(food_eaten_note = ""))
+  *line_break
+  [b][🍞 You ate ${food_eaten_note} in the night.][/b]
+*page_break Get up…
+*goto pvsc_here
+
 *comment ──────────────────────────────────────────────────────────────
 *comment FIGHTS
 *comment ──────────────────────────────────────────────────────────────
@@ -1347,10 +1386,15 @@ Under a folded cloth lies a small leather purse, heavy with coin.
 *comment a pass is one step back, a miss gives the creature the first strike). The dark already gives disadvantage on d20 rolls. Each fight's setup is its own label (pvsc_<x>_fight).
 *label pvsc_enc_mire_rats
 *gosub_scene dungeon dg_dark_check
-*if (dg_dark)
-  A wet scrabbling comes out of the dark ahead, close to the floor, with a thin chorus of squeals. Claws skitter over the brick, and the small, sharp stink of rats drifts down the passage.
+*if (dg_enc_return)
+  *if (dg_dark)
+    The same wet scrabbling rises out of the dark ahead, closer this time, with short, sharp squeals. The pair you left here have not moved on.
+  *else
+    The same pair of black mire-rats are still holding the floor where you left them, the torn-eared leader crouched low with its muzzle pointed down the passage.
+*elseif (dg_dark)
+  A wet scrabbling comes out of the dark ahead, close to the floor, with a thin chorus of squeals. Claws skitter over the masonry, and the small, sharp stink of rats drifts down the passage.
 *else
-  A dry rattle of claws comes from the drain-mouths along the wall, and then a chorus of thin squeals. Two black rats the size of cats pour out of the nearest drain and stop in the middle of the floor, noses working, their wet fur slick and shining. The larger one has an ear torn to ribbons. They nose along the brick, busy with the wet floor.
+  A dry rattle of claws comes from the drain-mouths along the wall, and then a chorus of thin squeals. Two black rats the size of cats pour out of the nearest drain and stop in the middle of the floor, noses working, their wet fur slick and shining. The larger one has an ear torn to ribbons. They nose along the stones, busy with the wet floor.
 *choice
   # Creep up on them and strike first.@{show_stat_hints  [DEX (Stealth) DC 13, a pass takes the first strike]|}
     *gosub_scene dice_engine roll_skill_check 13 "stealth" "" "" "" "" ""
@@ -1359,12 +1403,12 @@ Under a folded cloth lies a small leather purse, heavy with coin.
 
       *set advantage true
       *set combat_player_surprise true
-      [b][🗡️ Unnoticed — the rats lose their first turn and you strike with advantage][/b]
+      [b][🗡️ Unnoticed: the rats lose their first turn and you strike with advantage][/b]
     *else
       Your heel splashes into a puddle, and both heads snap round. The squeals stop for a breath, and then the pair come at you low and fast.
 
       *set combat_enemy_advantage true
-      [b][⚠️ Spotted — the rats strike first][/b]
+      [b][⚠️ Spotted: the rats strike first][/b]
     *goto pvsc_rats_fight
   # Stand your ground and let them come.
     You stamp once on the wet brick. Both heads turn, and the pair come at you together.
@@ -1375,10 +1419,10 @@ Under a folded cloth lies a small leather purse, heavy with coin.
       You ease back the way you came, one placed step at a time, until the squealing is a mutter behind the wall.
       *goto pvsc_retreat_quiet
     *else
-      Your boot scrapes the brick as you back away. The squealing stops, and both rats wheel toward the sound.
+      Your heel scrapes the wet masonry as you back away. The squealing stops, and both rats wheel toward the sound.
 
       *set combat_enemy_advantage true
-      [b][⚠️ Spotted — the rats strike first][/b]
+      [b][⚠️ Spotted: the rats strike first][/b]
       *goto pvsc_rats_fight
 
 *label pvsc_rats_fight
@@ -1405,12 +1449,17 @@ Under a folded cloth lies a small leather purse, heavy with coin.
 
 *label pvsc_enc_lacedon
 *gosub_scene dungeon dg_dark_check
-*if (dg_dark)
+*if (dg_enc_return)
+  *if (dg_dark)
+    The grave-rot hits you before the sound does. The wet thing you left in this passage is still crouched ahead, claws clicking impatiently on the stone.
+  *else
+    The drowned lacedon you left here is still crouching at the water's edge, streaming and hunched, its white eyes sweeping the tunnel mouth.
+*elseif (dg_dark)
   In the dark the water gives one long, slow slap, and the stillness after it is worse. Something wet drags itself over the stone ahead, claws clicking, and a smell of grave-rot rolls down the passage, cold and sweet.
 *elseif (dg_pos = "silt_r2")
   The black water parts, and a grey, hairless figure drags itself up onto the walkway, streaming. Its claws click on the stone. Its eyes are white as boiled eggs and turned to the far wall, and its head swings slowly from side to side.
 *else
-  The water standing in the passage goes flat and still, the way water does when something under it is holding its breath. Then a grey, hairless figure rises out of it, streaming, its lipless mouth open and its arms hanging long. It drags itself onto the dry brick at the water's edge, claws clicking. Its eyes are white as boiled eggs and turned to the far wall, and its head swings slowly from side to side.
+  The water standing in the passage goes flat and still, the way water does when something under it is holding its breath. Then a grey, hairless figure rises out of it, streaming, its lipless mouth open and its arms hanging long. It drags itself onto the dry paving at the water's edge, claws clicking. Its eyes are white as boiled eggs and turned to the far wall, and its head swings slowly from side to side.
 *choice
   # Creep up on it and strike first.@{show_stat_hints  [DEX (Stealth) DC 12, a pass takes the first strike]|}
     *gosub_scene dice_engine roll_skill_check 12 "stealth" "" "" "" "" ""
@@ -1419,12 +1468,12 @@ Under a folded cloth lies a small leather purse, heavy with coin.
 
       *set advantage true
       *set combat_player_surprise true
-      [b][🗡️ Unnoticed — the lacedon loses its first turn and you strike with advantage][/b]
+      [b][🗡️ Unnoticed: the lacedon loses its first turn and you strike with advantage][/b]
     *else
-      A loose brick grates under your boot. The white eyes swing round and fix on you, and the lacedon lunges.
+      A loose stone grates under your heel. The white eyes swing round and fix on you, and the lacedon lunges.
 
       *set combat_enemy_advantage true
-      [b][⚠️ Spotted — the lacedon strikes first][/b]
+      [b][⚠️ Spotted: the lacedon strikes first][/b]
     *goto pvsc_lacedon_fight
   # Stand your ground and let it come.
     You plant your feet on the wet stone. The white eyes find you, and the lacedon drags itself forward, claws clicking.
@@ -1435,10 +1484,10 @@ Under a folded cloth lies a small leather purse, heavy with coin.
       You ease back the way you came, one placed step at a time, until the click of claws is only a memory behind you.
       *goto pvsc_retreat_quiet
     *else
-      Your boot grates on the brick as you back away. The white eyes swing round and fix on you, and the lacedon lunges.
+      Your ${feet_prose} grate on the grit as you back away. The white eyes swing round and fix on you, and the lacedon lunges.
 
       *set combat_enemy_advantage true
-      [b][⚠️ Spotted — the lacedon strikes first][/b]
+      [b][⚠️ Spotted: the lacedon strikes first][/b]
       *goto pvsc_lacedon_fight
 
 *label pvsc_lacedon_fight
@@ -1451,10 +1500,15 @@ Under a folded cloth lies a small leather purse, heavy with coin.
 
 *label pvsc_enc_centipede
 *gosub_scene dungeon dg_dark_check
-*if (dg_dark)
+*if (dg_enc_return)
+  *if (dg_dark)
+    The same papery whisper rasps along the arch overhead. The centipede you left behind is still clinging to the mortar above the passage.
+  *else
+    The rust-red centipede you left here is still strung along the ceiling crack, its legs flexing in slow waves and its feelers testing the air.
+*elseif (dg_dark)
   A dry whispering runs along the wall above you, like a hand drawn slowly over paper. Somewhere ahead in the dark comes the fast ticking of many legs on stone, and a sharp, sour smell like crushed beetles.
 *else
-  A dry whispering runs along the wall above you, like a hand drawn slowly over paper. A centipede as long as your arm is working its way along a crack in the roof, a hundred legs rippling, its body the dull red of old rust, its feelers sweeping the brick ahead of it.
+  A dry whispering runs along the wall above you, like a hand drawn slowly over paper. A centipede as long as your arm is working its way along a crack in the roof, a hundred legs rippling, its body the dull red of old rust, its feelers sweeping the masonry ahead of it.
 *choice
   # Creep up on it and strike first.@{show_stat_hints  [DEX (Stealth) DC 12, a pass takes the first strike]|}
     *gosub_scene dice_engine roll_skill_check 12 "stealth" "" "" "" "" ""
@@ -1463,12 +1517,12 @@ Under a folded cloth lies a small leather purse, heavy with coin.
 
       *set advantage true
       *set combat_player_surprise true
-      [b][🗡️ Unnoticed — the centipede loses its first turn and you strike with advantage][/b]
+      [b][🗡️ Unnoticed: the centipede loses its first turn and you strike with advantage][/b]
     *else
       A pebble clicks away across the brick. The feelers whip toward you, and the centipede drops from the roof.
 
       *set combat_enemy_advantage true
-      [b][⚠️ Spotted — the centipede strikes first][/b]
+      [b][⚠️ Spotted: the centipede strikes first][/b]
     *goto pvsc_centipede_fight
   # Stand your ground and let it come.
     You plant your feet. The feelers turn toward you, and the centipede pours down the wall, legs rippling.
@@ -1482,7 +1536,7 @@ Under a folded cloth lies a small leather purse, heavy with coin.
       A pebble clicks away under your heel. The feelers whip round, and the centipede drops from the roof.
 
       *set combat_enemy_advantage true
-      [b][⚠️ Spotted — the centipede strikes first][/b]
+      [b][⚠️ Spotted: the centipede strikes first][/b]
       *goto pvsc_centipede_fight
 
 *label pvsc_centipede_fight
@@ -1499,7 +1553,12 @@ Under a folded cloth lies a small leather purse, heavy with coin.
 
 *label pvsc_enc_viper
 *gosub_scene dungeon dg_dark_check
-*if (dg_dark)
+*if (dg_enc_return)
+  *if (dg_dark)
+    A low, steady hiss greets you from the same corner. The viper you left here has not uncoiled from its rags.
+  *else
+    The slate-coloured viper is still coiled on the same heap of rotted rags, its flat head raised a hand's span and its tongue flicking at the air.
+*elseif (dg_dark)
   A dry, rising hiss comes out of the dark to one side, the sound of a leaking bellows, and it stops you where you stand. Something thick shifts in the rags there, slow and heavy, and a cold, sour smell comes off it like a wet cellar.
 *else
   A heap of rotted rags lies in the corner where the wall meets the floor. One of the rags is thicker than the rest, a loose coil the colour of wet slate and as thick as your forearm, with a broad, flat head resting on top. Its tongue flickers once, twice, tasting the air.
@@ -1511,12 +1570,12 @@ Under a folded cloth lies a small leather purse, heavy with coin.
 
       *set advantage true
       *set combat_player_surprise true
-      [b][🗡️ Unnoticed — the viper loses its first turn and you strike with advantage][/b]
+      [b][🗡️ Unnoticed: the viper loses its first turn and you strike with advantage][/b]
     *else
       A stone clicks underfoot. The flat head lifts from the coil, the neck flattens, and the viper hisses and strikes.
 
       *set combat_enemy_advantage true
-      [b][⚠️ Spotted — the viper strikes first][/b]
+      [b][⚠️ Spotted: the viper strikes first][/b]
     *goto pvsc_viper_fight
   # Stand your ground and let it come.
     You plant your feet. The head lifts, the neck flattens, and the viper unwinds toward you with a hiss.
@@ -1530,7 +1589,7 @@ Under a folded cloth lies a small leather purse, heavy with coin.
       A stone clicks under your back foot. The head swings round, and the viper hisses and strikes.
 
       *set combat_enemy_advantage true
-      [b][⚠️ Spotted — the viper strikes first][/b]
+      [b][⚠️ Spotted: the viper strikes first][/b]
       *goto pvsc_viper_fight
 
 *comment pvsc_viper_fight is the viper's setup on its own, for a room that tells its own lead-in (the Collapsed Run).
@@ -1558,10 +1617,15 @@ Under a folded cloth lies a small leather purse, heavy with coin.
 
 *label pvsc_enc_frog
 *gosub_scene dungeon dg_dark_check
-*if (dg_dark)
+*if (dg_enc_return)
+  *if (dg_dark)
+    A deep, wet croak booms out of the shallows ahead. The giant frog you left behind is still squatting in the flooded stretch.
+  *else
+    The mottled giant frog is still squatted on the wet lip of the flooded stretch where you left it, throat pulsing slowly.
+*elseif (dg_dark)
   Water laps against the stone ahead of you where it should lie still. Something heavy shifts in the shallows, a wet flop and a drag, and a deep, wet croak rolls down the passage and stops you in your tracks. The smell of pond mud is thick on the air.
 *else
-  The passage floods to a shallow pool here, and a ripple crosses it that did not come from your ${feet_prose}. Something heavy shifts in the shallows ahead, and a frog as big as a hound hauls itself onto the brick, mottled green and brown, its wet skin shining. Its throat swells like a bellows, and a low croak rolls down the passage. A long tongue flicks out and curls back.
+  The passage floods to a shallow pool here, and a ripple crosses it that did not come from your ${feet_prose}. Something heavy shifts in the shallows ahead, and a frog as big as a hound hauls itself onto the flags, mottled green and brown, its wet skin shining. Its throat swells like a bellows, and a low croak rolls down the passage. A long tongue flicks out and curls back.
 *choice
   # Creep up on it and strike first.@{show_stat_hints  [DEX (Stealth) DC 11, a pass takes the first strike]|}
     *gosub_scene dice_engine roll_skill_check 11 "stealth" "" "" "" "" ""
@@ -1570,12 +1634,12 @@ Under a folded cloth lies a small leather purse, heavy with coin.
 
       *set advantage true
       *set combat_player_surprise true
-      [b][🗡️ Unnoticed — the frog loses its first turn and you strike with advantage][/b]
+      [b][🗡️ Unnoticed: the frog loses its first turn and you strike with advantage][/b]
     *else
-      Your boot slaps the water. The great head swings round, and the frog's tongue lashes out.
+      Your ${feet_prose} slap the water. The great head swings round, and the frog's tongue lashes out.
 
       *set combat_enemy_advantage true
-      [b][⚠️ Spotted — the frog strikes first][/b]
+      [b][⚠️ Spotted: the frog strikes first][/b]
     *goto pvsc_frog_fight
   # Stand your ground and let it come.
     You plant your feet in the shallows. The great head swings round, and the frog hauls itself toward you with a heavy, wet slap.
@@ -1586,10 +1650,10 @@ Under a folded cloth lies a small leather purse, heavy with coin.
       You ease back through the shallows, one placed step at a time, until the croaking is a low murmur behind you.
       *goto pvsc_retreat_quiet
     *else
-      Your boot slaps the water as you back away. The great head swings round, and the frog's tongue lashes out.
+      Your ${feet_prose} slap the water as you back away. The great head swings round, and the frog's tongue lashes out.
 
       *set combat_enemy_advantage true
-      [b][⚠️ Spotted — the frog strikes first][/b]
+      [b][⚠️ Spotted: the frog strikes first][/b]
       *goto pvsc_frog_fight
 
 *label pvsc_frog_fight
@@ -1618,8 +1682,11 @@ Under a folded cloth lies a small leather purse, heavy with coin.
 *label pvsc_fight_go
 *gosub_scene dungeon dg_fight_prep
 *set combat_player_can_die true
-*comment MORALE OFF (2026-11-03): this scene's victory text says every enemy was beaten, so none may flee or yield here. Turn it on (delete this) once the text reads combat_enemies_fled / combat_enemies_surrendered.
-*set combat_no_morale true
+*comment Undead, centipedes and cornered vipers fight to the death; mire-rats and giant frogs can break morale and flee.
+*if ((dg_hv_creature = "mire_rat") or (dg_hv_creature = "frog"))
+  *set combat_no_morale false
+*else
+  *set combat_no_morale true
 *gosub_scene combat fight_library
 *set combat_player_can_die false
 *if (combat_outcome = "player_died")
@@ -1630,7 +1697,10 @@ Under a folded cloth lies a small leather purse, heavy with coin.
   *if (dg_hv_creature = "lacedon")
     *set death_enemy_epithet "the lacedon in the black water"
   *if (dg_hv_creature = "centipede")
-    *set death_enemy_epithet "the giant centipede"
+    *if (dg_pos = "silt_r4")
+      *set death_enemy_epithet "the centipede brood"
+    *else
+      *set death_enemy_epithet "the giant centipede"
   *if (dg_hv_creature = "viper")
     *set death_enemy_epithet "the giant viper"
   *if (dg_hv_creature = "frog")
@@ -1644,21 +1714,32 @@ Under a folded cloth lies a small leather purse, heavy with coin.
 
 *label pvsc_won
 *if (dg_hv_creature = "mire_rat")
-  The last rat goes still, and the scrabbling stops. There is nothing on them worth the knife.
+  *if (combat_enemies_fled >= 2)
+    The rats bolt back into the drain-mouths, and the scrabbling fades down the dark.
+  *elseif (combat_enemies_fled = 1)
+    One rat lies still while its mate bolts into a drain-mouth. There is nothing on the dead one worth the knife.
+  *else
+    The last rat goes still, and the scrabbling stops. There is nothing on them worth the knife.
 *if (dg_hv_creature = "lacedon")
   The lacedon folds onto the stone and does not rise again, and the black water settles behind it.
   *if (dg_pos = "silt_r2")
     *set dg_silt_r2_lacedon_dead true
 *if (dg_hv_creature = "centipede")
-  The centipede curls in on itself and its legs go slack.
   *if (dg_pos = "silt_r4")
+    The brood-mother curls inward with a dry crack, her young lying still beside the ruined mound.
     *set dg_silt_r4_brood_dead true
+  *else
+    The centipede curls in on itself and its legs go slack.
 *if (dg_hv_creature = "viper")
-  The viper slackens across the brick, its head still.
+  The viper slackens across the floor, its head still.
   *if (dg_pos = "silt_r3")
     *set dg_silt_r3_viper_dead true
 *if (dg_hv_creature = "frog")
-  The frog sags with a wet sigh and lies still in the shallows.
+  *if (combat_enemies_fled > 0)
+    The giant frog kicks off the stone with a heavy splash and vanishes down the flooded passage.
+    *goto pvsc_here
+  *else
+    The frog sags with a wet sigh and lies still in the shallows.
 *gosub_scene dungeon dg_harvest_info
 *if (dg_hv_dc = 0)
   *goto pvsc_here
@@ -1673,7 +1754,7 @@ Under a folded cloth lies a small leather purse, heavy with coin.
     *goto pvsc_here
 
 *label pvsc_fled
-You break away and back off the way you came, boots slipping on wet brick, until the sounds fall behind you.
+You break away and back off the way you came, your ${feet_prose} slipping on wet stone, until the sounds fall behind you.
 *gosub_scene dungeon dg_flee_mark
 *comment dg_dest is read from dg_from here, and dg_step changes dg_from, so the read sits inside the step's own lock (a replay would read the changed value).
 *if (not(dg_step_locked)) or (not(locked_dg_step_page_id = page_id))
@@ -1757,27 +1838,43 @@ You turn back the way you came.
     *gosub_scene dice_engine roll_skill_check 12 "athletics" "" "" "" "" ""
     *if (check_success)
       You lean into the current and keep your feet, and come out the far side wet to the waist.
+      *goto pvsc_here
     *else
       The current takes your legs, and you go under before you find the wall and haul yourself out.
-      *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
-        *if (dg_light_kind = "torch")
-          *set dg_light_left 0
-          *set dg_light_kind "none"
-        *set hours_to_pass 0
-        *set minutes_to_pass 20
-        *set time_advance_call_id "pvsc_water"
-        *gosub_scene calendar advance_time
-        *gosub_scene calendar recalc_hp_from_neglect
-        *set stat_bump_locked true
-        *set locked_stat_bump_page_id page_id
-      *gosub_scene dungeon dg_dark_check
-      *if (dg_light_left = 0)
-        Your torch is out, and you have lost twenty minutes getting your breath and your footing.
-      *else
-        The hooded lantern hisses but keeps burning, and you lose twenty minutes getting your breath and your footing.
-    *goto pvsc_here
+      *goto pvsc_water_dunk
+  # Brace along the wall brackets above the water.@{show_stat_hints  [Acrobatics DC 12]|}
+    *set check_task_type "footing"
+    *gosub_scene dice_engine roll_skill_check 12 "acrobatics" "" "" "" "" ""
+    *if (check_success)
+      You set your toes on the narrow mortar course and work from iron bracket to iron bracket until the floor rises clear of the surge.
+      *goto pvsc_here
+    *else
+      A rusted bracket gives way under your fingers and you drop straight into the black water, clawing back to the wall drenched and gasping.
+      *goto pvsc_water_dunk
   # Turn back.
     *goto pvsc_retreat
+
+*label pvsc_water_dunk
+*if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *set dg_light_out_now false
+  *if (dg_light_kind = "torch")
+    *set dg_light_left 0
+    *set dg_light_kind "none"
+    *set dg_light_out_now true
+  *set hours_to_pass 0
+  *set minutes_to_pass 20
+  *set time_advance_call_id "pvsc_water"
+  *gosub_scene calendar advance_time
+  *gosub_scene calendar recalc_hp_from_neglect
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+*if (dg_light_out_now)
+  Your torch is out, and you have lost twenty minutes getting your breath and your footing.
+*elseif (dg_light_kind = "lantern")
+  The hooded lantern hisses but keeps burning, and you lose twenty minutes getting your breath and your footing.
+*else
+  You lose twenty minutes getting your breath and your footing.
+*goto pvsc_here
 
 *label pvsc_enc_cache
 *gosub_scene dungeon dg_dark_check
@@ -1808,7 +1905,7 @@ You turn back the way you came.
 *if (dg_dark)
   Your hand finds a ring of scorched bricks and a waxy stub of candle, long cold. Something small shifts on a rotten bedroll.
 *else
-  In a dry crook of the wall someone once made a camp and left it: a ring of scorched bricks, a candle stub gone cold in its own wax, and a long count of scratched strokes on the stone, a tally of days. The bedroll has rotted flat. A mouse sits on it, washing its face, and does not run.
+  In a dry crook of the wall someone once made a camp and left it: a ring of scorched bricks, a candle stub gone cold in its own wax, and a long count of scratched strokes on the stone, days scored into the mortar. The bedroll has rotted flat. A mouse sits on it, washing its face, and does not run.
 *label pvsc_camp_menu
 *gosub_scene dungeon dg_dark_check
 *gosub_scene dungeon dg_swa_check
@@ -1839,7 +1936,7 @@ You turn back the way you came.
     *goto pvsc_here
 
 *label pvsc_camp_search
-You turn the bedroll over with a boot. Under the rotted wool is a tin with the lid pressed down, and in it a linen bandage, still folded.
+You turn the bedroll over with your foot. Under the rotted wool is a tin with the lid pressed down, and in it a linen bandage, still folded.
 *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
   *gosub_scene equipment grant_gear "linen_bandage" 1
   *set stat_bump_locked true
@@ -1959,6 +2056,27 @@ It speaks in a dry, quick whisper, and it does not like the wet. "Big drowned on
 *set dg_silt_r5_plant false
 *comment dg_silt_r5_opened intentionally NOT reset: the strongbox is looted once, ever.
 *set dg_silt_camp_looted false
+*return
+
+*comment What a night in the Vault refills once the refill time has passed (dungeon.txt dg_wake_refill): hallway encounter rolls and room plants. Rooms stay cleared.
+*label pvsc_wake_refill
+*set dg_done_silt_x1 false
+*set dg_done_silt_x2 false
+*set dg_done_silt_x3 false
+*set dg_done_silt_x4 false
+*set dg_done_silt_j1 false
+*set dg_done_silt_j2 false
+*set dg_done_silt_j3 false
+*set dg_done_silt_j4 false
+*set dg_done_silt_j5 false
+*set dg_done_silt_j6 false
+*set dg_done_silt_j7 false
+*set dg_done_silt_j8 false
+*set dg_silt_r1_plant false
+*set dg_silt_r2_plant false
+*set dg_silt_r3_plant false
+*set dg_silt_r4_plant false
+*set dg_silt_r5_plant false
 *return
 
 *comment The Developer menu's reset: forget the map (what was seen and every chalk mark).

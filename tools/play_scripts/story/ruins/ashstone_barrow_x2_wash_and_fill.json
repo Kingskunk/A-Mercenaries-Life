@@ -1,0 +1,73 @@
+{
+ "scene": "ruins/ashstone_barrow",
+ "label": "ab_here",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "requireNoDeadSpace": true,
+ "followScenes": true,
+ "note": "The Hidden Cave Mouth (2026-12-08): wash with soap in the pool (hygiene to Clean) and fill the water jugs.",
+ "stats": {
+  "name": "Corin",
+  "campaign_day": 4,
+  "ab_seen": true,
+  "ab_brigands": "dead",
+  "ab_inner": "dead",
+  "ab_loot_taken": true,
+  "ab_inner_loot_taken": true,
+  "current_district": "ashstone_barrow",
+  "dg_in_run": true,
+  "dg_table": "ashstone_barrow",
+  "dg_lit_here": true,
+  "ab_spider": "dead",
+  "ab_sev": "dead_here",
+  "ab_sev_looted": true,
+  "ab_r4_east_open": true,
+  "ab_r6_guards": "dead",
+  "ab_r7_guards": "dead",
+  "hp_max": 200,
+  "hp_current": 200,
+  "dg_pos": "asb_x2",
+  "dg_from": "asb_r9",
+  "ab_giant": "dead",
+  "ab_giant_club": true,
+  "has_ice_spiked_greatclub": true,
+  "has_camp_kit": true,
+  "dg_reset_day_ashstone_barrow": 3,
+  "minutes_since_rest": 900,
+  "dg_wait_total": 60,
+  "ab_x2_found": true,
+  "has_lye_soap": true,
+  "lye_soap": 2,
+  "minutes_since_wash": 2000,
+  "has_water_jug": true,
+  "spare_water_jug": 1,
+  "jug_full": 0
+ },
+ "steps": [
+  {
+   "pick": "Wash with soap in the pool"
+  },
+  {
+   "pick": "Fill your water jugs at the pool"
+  }
+ ],
+ "watch": [
+  "minutes_since_wash",
+  "hygiene_stage",
+  "jug_full"
+ ],
+ "expect": {
+  "vars": {
+   "hygiene_stage": "Clean",
+   "jug_full": 2
+  },
+  "text": [
+   "rinse fast, gasping",
+   "Hygiene Restored to Clean",
+   "Water Jugs: 2 jugs filled"
+  ]
+ }
+}

@@ -356,6 +356,9 @@
     var item = stowItem(id), why = containerBlock(cid, s);
     if (!item) return { n: 0, why: "That cannot be stowed." };
     if (why) return { n: 0, why: why };
+    // a keep-tagged item stays on the character until its tag is released, so it cannot be lost with a container
+    var Dz = (typeof window !== "undefined" ? window : globalThis).Discard, ds = Dz ? Dz.status(id, s) : null;
+    if (ds && ds.code === "keep") return { n: 0, why: ds.why };
     var free = haveOf(item, s) - (isWornId(id, s) ? 1 : 0);
     if (free <= 0) return { n: 0, why: haveOf(item, s) > 0 ? "You are using it: take it off first." : "You have none." };
     var w = Number(item.weight) || 0, st = containerOf(cid, s), byWeight = w > 0 ? Math.floor((st.capacity - st.total) / w + 1e-9) : free;
@@ -393,6 +396,28 @@
     if (item.held) { var fullsBack = Math.max(0, n - (have - stowedFull)); s[item.held.var] = packFull + fullsBack; s["stow_" + cid + "_" + item.held.var] = stowedFull - fullsBack; }
     return { moved: n, why: "" };
   }
+  // What a container holds, for scene prose: how many kinds of thing, and their names ("Hooded Lantern, Pitch Torch ×3").
+  // max (optional) names that many and counts the rest: "Torch ×3, Hooded Lantern and 4 more".
+  function containerSummary(cid, s, max) {
+    var st = containerOf(cid, s);
+    if (!st) return { n: 0, list: "" };
+    var names = st.entries.map(function (e) { return splitCount(evalField(e.item.name, s)).name + (e.qty > 1 ? " ×" + e.qty : ""); });
+    if (max && names.length > max) return { n: names.length, list: names.slice(0, max).join(", ") + " and " + (names.length - max) + " more" };
+    return { n: names.length, list: names.join(", ") };
+  }
+  // The container is gone for good (a horse the stable keeps takes its tack with it): every stowed count and held count goes to 0, and its layout is cleared.
+  function emptyContainer(cid, s) {
+    var pre = "stow_" + cid + "_";
+    Object.keys(s).forEach(function (k) { if (k.indexOf(pre) === 0) s[k] = 0; });
+    s["stow_layout_" + cid] = "";
+  }
+  // Everything in the container back into the pack, where it can be reached (the horse sale's "unload the saddlebags").
+  function unloadContainer(cid) {
+    var st = containerOf(cid, statsNow());
+    if (st) st.entries.forEach(function (e) { takeUnits(cid, e.item.id, e.qty); });
+  }
+  INV.unloadContainer = unloadContainer;
+  INV.containerSummary = containerSummary; INV.emptyContainer = emptyContainer;
   INV.containerOf = containerOf; INV.visibleContainers = visibleContainers; INV.stowRoom = stowRoom; INV.stowUnits = stowUnits; INV.takeUnits = takeUnits; INV.containerBlock = containerBlock;
 
   INV.loadOf = loadOf;

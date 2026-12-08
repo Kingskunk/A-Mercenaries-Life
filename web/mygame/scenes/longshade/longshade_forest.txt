@@ -1,15 +1,13 @@
 *comment ══════════════════════════════════════════════════════════════
-*comment THE LONGSHADE FOREST: the second dungeon (2026-10-14). A *goto_scene-only scene like port_valen_silt_conduits.txt, NOT in *scene_list, listed in compile.js. Everything here is a LAYOUT ONLY: 38 places
-*comment (15 rooms, 21 trail junctions and 2 mouths) numbered in the order a walker from the south mouth meets them, with placeholder text and an empty encounter table. The user will name the rooms and
-*comment junctions and fill them in a piece at a time. The layout is lsf_ in web/mygame/dungeons/longshade_forest.js and tools/check_dungeon_map.js compares it with this file.
+*comment THE LONGSHADE FOREST: the second dungeon (2026-10-14). A *goto_scene-only scene like port_valen_silt_conduits.txt, NOT in *scene_list, listed in compile.js.
+*comment 41 places (15 rooms, 24 trail junctions and 2 mouths). The layout is lsf_ in web/mygame/dungeons/longshade_forest.js and tools/check_dungeon_map.js compares it with this file.
 *comment
 *comment TWO MOUTHS (the user's call): the SOUTH mouth (lsf_x1) opens on The Longshade (overworld tile lf) and the EAST mouth (lsf_x2) on West Longshade (ua); the overworld option "Go into the Longshade forest." on either tile
 *comment starts the run at that mouth. A mouth leaves the dungeon onto ITS OWN tile, so walking in at one and out at the other is a way between the two tiles. dg_dev_entry (the Developer menu's entries) sends every exit back to the Developer menu.
 *comment
 *comment LIGHT BY THE DAY (the user's call): dg_daylit is set before the run begins, and dungeon.txt dg_dark_check then reads the dungeon as lit by day and at dusk, and dark at night, before dawn and in a storm (weather
 *comment severity 3 or more). By day nothing burns and nothing is asked; when the light fails during a run (dg_fell_dark) the player is offered a light, as when a torch dies.
-*comment HOW A MOVE RUNS is as in the Silt-Gate channels: an option sets dg_dest and dg_dest_hall and goes to lsf_move, which calls dungeon.txt dg_step (10 minutes, one step of light, a 40% encounter roll on a trail
-*comment junction step). The table is empty for now, so no step ever finds anything.
+*comment HOW A MOVE RUNS is as in the Silt-Gate channels: an option sets dg_dest and dg_dest_hall and goes to lsf_move, which calls dungeon.txt dg_step (10 minutes, one step of light, a 40% encounter roll on a fork or room).
 *comment ══════════════════════════════════════════════════════════════
 
 *label lsf_enter_south
@@ -906,13 +904,14 @@ You find the first handholds in the rock and test each before you trust it.
 
 *label lsf_n_j13
 
-[b]◈ FOREST TRAIL 13[/b]
+[b]◈ THE ASH TRAIL[/b]
 *line_break
 *gosub_scene dungeon dg_dark_check
 *if (dg_dark)
-  The dark under the trees is close, and you feel your way. This is forest trail 13. Nothing is written here yet.
+  The path runs level between close trunks. The air still carries a faint tang of scorched wood from the west, and whippy hazel stems brush your shoulders as the track bends east.
 *else
-  This is forest trail 13. Nothing is written here yet.
+  A narrow track winds east from the lightning-split oak toward a wall of low hazel. Wind-blown ash greys the moss on the west side of the trunks, and charred splinters lie half-buried in the leaf mould beside pale green shoots pushing up between the roots.
+*gosub lsf_env
 *gosub_scene dungeon dg_status_line
 *choice
   # Go east.
@@ -1316,6 +1315,11 @@ You find the first handholds in the rock and test each before you trust it.
         *goto lsf_tw_why
     # Climb the lookout tower. [~20 min]
       *goto lsf_tw_climb
+    # ⛺ Ask Thole to sleep by the hearth.
+      *goto lsf_sleep_hearth
+  *if ((lsf_tw_shut) and (has_camp_kit))
+    # ⛺ Make camp in the lee of the lodge wall.
+      *goto lsf_sleep_camp
   # Go east.
     *set dg_dest "lsf_j3"
     *set dg_dest_hall true
@@ -1735,7 +1739,6 @@ One thing glows: right under the middle of the ring, about six feet down, a smal
   At last your fingers strike bone.
 *else
   At last a pale curve shows in the dirt: bone.
-*line_break
 
 A skeleton lies on its back with its arms folded, big-boned, and the lower jaw carries two long tusks. An orc, laid here with care. Their weapons and armor lie beside them, rusted to red flakes that crumble when you lift them. At the hip are the rotted remains of a pouch, and in it a small stack of silver marks, black with age and still silver. The silver is all that is worth carrying away, and you leave the rest where it lies.
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
@@ -1986,7 +1989,7 @@ You wait for the boar to bury its snout in the leaf mold, then take the wet rock
   The boar snuffles on while you pass the oak. When it finally raises its head, you are already clear. It stares once, then grunts and shoulders away through the trees.
   *set dg_lsf_r6_boar_cleared true
 *else
-  A root shifts under your boot. The boar jerks its head up, leaves hanging from its snout, and wheels toward you with its tusks low.
+  A root shifts under your heel. The boar jerks its head up, leaves hanging from its snout, and wheels toward you with its tusks low.
   *set combat_enemy_advantage true
   *goto lsf_r6_boar_fight
 *set dg_mins 5
@@ -2002,12 +2005,12 @@ You wait until the boar buries its snout in the leaf mold, then circle along the
   *set advantage true
   *set combat_player_surprise true
 
-  [b][🗡️ Unnoticed — the boar loses its first turn and you strike with advantage][/b]
+  [b][🗡️ Unnoticed: the boar loses its first turn and you strike with advantage][/b]
 *else
   A root cracks under your heel. The boar jerks its head up, leaves hanging from its snout, and wheels toward you with its tusks low.
   *set combat_enemy_advantage true
 
-  [b][⚠️ Spotted — the boar strikes first][/b]
+  [b][⚠️ Spotted: the boar strikes first][/b]
 *goto lsf_r6_boar_fight
 
 *label lsf_r6_boar_fight
@@ -2210,6 +2213,9 @@ The notes give three formulas: Green Honey Mash, made from shadefern and honeyco
   *if ((lsf_dubhar_dead) and (not(lsf_bark_dryad_asked)))
     # "What can you tell me about the dryad in the grove?"
       *goto lsf_bark_dryad
+  *if (has_camp_kit)
+    # ⛺ Make camp beneath Bark's boughs.
+      *goto lsf_sleep_camp
   # Go east.
     *set dg_dest "lsf_j15"
     *set dg_dest_hall true
@@ -2220,7 +2226,7 @@ The notes give three formulas: Green Honey Mash, made from shadefern and honeyco
 *set lsf_bark_spoken true
 You step toward the broad trunk, smelling damp moss and aged sap. "What are you, exactly? A forest spirit, or a tree that learned to speak?"
 
-Upper boughs creak above you. "I am Bark. A tree—as deep as my roots reach into stone. The Longshade grew around me, and I grew with it."
+Upper boughs creak above you. "I am Bark. A tree, as deep as my roots reach into stone. The Longshade grew around me, and I grew with it."
 
 The yellow eyes close and open, slow as falling bark. "The other trees pass memories through their roots: stormwater, running beasts, the turning of cold and sun. I remember no beginning. Only this green, and all that has happened within it."
 *set dg_mins 5
@@ -2387,6 +2393,9 @@ A lower branch bends toward you, and five more of the pale fruits drop into your
       *goto lsf_pool_fill
   # Drink from the pool. [~2 min]
     *goto lsf_pool_drink
+  *if ((lsf_corruption_cleared) and (has_camp_kit))
+    # ⛺ Make camp beside the clear pool.
+      *goto lsf_sleep_camp
   # Go south.
     *set dg_dest "lsf_r7"
     *set dg_dest_hall false
@@ -2577,6 +2586,9 @@ You wade in to your ankles and fill the jugs from the clear water, one after ano
   *if ((not(lsf_camp_pouch)) and (lsf_camp_servant_can))
     # Send an Unseen Servant through the wreckage. [${lsf_camp_servant_tag}]
       *goto lsf_camp_servant
+  *if (has_camp_kit)
+    # ⛺ Make camp by the old firepit.
+      *goto lsf_sleep_camp
   # Go north.
     *set dg_dest "lsf_j21"
     *set dg_dest_hall true
@@ -3416,14 +3428,14 @@ You settle onto your heels at the edge of the clearing, well clear of the tree, 
 *if (lsf_tree_state = "burning")
   *if (lsf_r15_first)
     *if (r15_night)
-      Firelight first, then heat. The oak at the center of the ring is burning from root to top, and the flames throw the nearest trunks into black and gold. At its foot, a dryad fights the fire with her bare hands, her hair steaming. Each time she presses both palms to the trunk, the flames draw back for a breath—then surge higher again. Up in the boughs, tiny winged figures fly at one another in two swarms, green and thorn-brown, and the air rings with their shrieking.
+      Firelight first, then heat. The oak at the center of the ring is burning from root to top, and the flames throw the nearest trunks into black and gold. At its foot, a dryad fights the fire with her bare hands, her hair steaming. Each time she presses both palms to the trunk, the flames draw back for a breath, then surge higher again. Up in the boughs, tiny winged figures fly at one another in two swarms, green and thorn-brown, and the air rings with their shrieking.
     *else
-      The trail ends at a wide ring of trees around one old oak, and the oak is on fire. Flames climb the trunk and run out along the low limbs. A column of dirty smoke rolls from the top of the tree and spreads flat under the canopy, and the heat reaches you across the whole clearing. At its foot, a dryad fights the fire with her bare hands. Her skin is grey-brown and ridged like old bark, split at the knuckles where sap beads through; long ropes of green hair cling to her smoke-blackened shoulders. Each time she presses both palms to the trunk, the flames draw back for a breath—then surge higher again. Around her and high in the boughs, hand-sized figures on thin wings wheel and collide. Some wear green, some a brown like dead thorn, and the whole swarm shrieks in one thin, glassy note, like a spoon dragged round a glass.
+      The trail ends at a wide ring of trees around one old oak, and the oak is on fire. Flames climb the trunk and run out along the low limbs. A column of dirty smoke rolls from the top of the tree and spreads flat under the canopy, and the heat reaches you across the whole clearing. At its foot, a dryad fights the fire with her bare hands. Her skin is grey-brown and ridged like old bark, split at the knuckles where sap beads through; long ropes of green hair cling to her smoke-blackened shoulders. Each time she presses both palms to the trunk, the flames draw back for a breath, then surge higher again. Around her and high in the boughs, hand-sized figures on thin wings wheel and collide. Some wear green, some a brown like dead thorn, and the whole swarm shrieks in one thin, glassy note, like a spoon dragged round a glass.
     *if (lsf_dubhar_felt)
       *line_break
       The skin between your shoulders prickles, the way it does when someone is watching from a place you cannot see.
     *line_break
-    The dryad spins around at the sound of your steps. "Please." Her voice is raw. She looks from you to the burning oak, then up at the swarms tearing at one another through the smoke. "Help me. Water, earth, magic—anything. They will not stop, and I cannot leave it to burn." Her hands go back to the bark. "Please."
+    The dryad spins around at the sound of your steps. "Please." Her voice is raw. She looks from you to the burning oak, then up at the swarms tearing at one another through the smoke. "Help me. Water, earth, magic, anything. They will not stop, and I cannot leave it to burn." Her hands go back to the bark. "Please."
   *else
     *if (r15_night)
       The oak still burns from root to top, throwing the ring of trunks into black and gold. The woman is at its foot, beating at the bark, and the ringing of the swarms fills the air.
@@ -3556,11 +3568,11 @@ You settle onto your heels at the edge of the clearing, well clear of the tree, 
 *label lsf_r15_talk
 "What happened?" you ask, loud over the roaring.
 *line_break
-"That." She jerks her chin toward the fighting swarms. "Green against thorn-brown. They have quarrelled before, but never like this. They tore at one another over the stream, over the grove—then the fire caught."
+"That." She jerks her chin toward the fighting swarms. "Green against thorn-brown. They have quarrelled before, but never like this. They tore at one another over the stream, over the grove, then the fire caught."
 *line_break
 "Can it be saved?"
 *line_break
-"For a little while, I can make the flames yield. I cannot stop them." Her palms press to the bark; the fire shrinks, then snaps back. "If you carry water, bring it. If you can command fire, do it. If you can save the roots with earth—please. Do not let the oak burn."
+"For a little while, I can make the flames yield. I cannot stop them." Her palms press to the bark; the fire shrinks, then snaps back. "If you carry water, bring it. If you can command fire, do it. If you can save the roots with earth, please. Do not let the oak burn."
 *set lsf_dryad_talked true
 *set dg_mins 2
 *set dg_time_id "lsf_r15_talk"
@@ -4128,6 +4140,92 @@ Two people crash out of the brush together. The woman is short and broad, muddy 
 *set dg_lsf_r5_silverleaf false
 *set dg_lsf_pool_look_tried false
 *set dg_lsf_pool_smell_tried false
+*set dg_lsf_j14_balsam false
+*set dg_lsf_j6_berry false
+*set dg_lsf_r6_truffle false
+*return
+
+*comment SLEEPING IN THE LONGSHADE (dungeon.txt dg_sleep): Thole's hearth (lsf_r1 when trusted and unbarred, warm indoors) and four Camp Kit spots: lodge eaves (lsf_r1 when barred), Bark's Glade (lsf_r8, sheltered), the Clear Pool (lsf_r9 once cleansed), and the Wrecked Camp (lsf_r10).
+*label lsf_sleep_hearth
+*set dg_sleep_temp 2
+*set dg_sleep_wet false
+*gosub_scene dungeon dg_sleep
+Thole nods toward the plank floor beside his stove, checks the bar on the door, and sets the heavy shutters before the light goes. The stove holds a steady woodsmoke warmth through the night, and outside the timber walls the forest goes about its business without you.
+*if (dg_slept_refill)
+  Somewhere off in the trees, an owl calls and undergrowth shifts as the woods wake.
+*line_break
+[b][⛺ You slept until ${clock_time}. Fatigue cleared.][/b]
+*gosub_scene calendar food_note_build
+*if (not(food_eaten_note = ""))
+  *line_break
+  [b][🍞 You ate ${food_eaten_note} in the night.][/b]
+*page_break Step back outside…
+*goto lsf_here
+
+*label lsf_sleep_camp
+*set dg_sleep_temp 9
+*set dg_sleep_wet weather_wet
+*if ((dg_pos = "lsf_r1") or (dg_pos = "lsf_r8"))
+  *set dg_sleep_wet false
+*gosub_scene dungeon dg_sleep
+*if (dg_pos = "lsf_r1")
+  You pitch your camp under the broad timber eaves of the lodge, out of the drip and the wind, with stacked firewood at your back. Smoke drifts lazily from Thole's chimney overhead while you sleep.
+*elseif (dg_pos = "lsf_r8")
+  You lay out your bedroll between the great roots of Bark's oak. The vast canopy holds the worst of the weather off you, and the quiet of the glade stays unbroken until you wake.
+*elseif (dg_pos = "lsf_r9")
+  You make camp on the level bank above the clear pool, where the young reeds whisper in the night air and the stream chatters over its stones.
+*else
+  You clear a flat space beside the cold firepit and pitch your camp away from the torn canvas, watching the trees until sleep takes you.
+*if (dg_sleep_extra > 0)
+  You wake stiff and shivering, hungrier and wearier than one night ought to leave you.
+*if (not(ow_kit_note = ""))
+  ${ow_kit_note}
+*if (dg_slept_refill)
+  Fresh tracks cross the edge of the clearing by morning; the woods have stirred while you slept.
+*line_break
+[b][⛺ You slept until ${clock_time}. Fatigue cleared.][/b]
+*gosub_scene calendar food_note_build
+*if (not(food_eaten_note = ""))
+  *line_break
+  [b][🍞 You ate ${food_eaten_note} in the night.][/b]
+*page_break Break camp…
+*goto lsf_here
+
+*comment What a night in the Longshade refills once the refill time has passed (dungeon.txt dg_wake_refill): trail encounter rolls, beast intros, and renewable foraging patches. Quests and rooms stay as left.
+*label lsf_wake_refill
+*set dg_done_lsf_x1 false
+*set dg_done_lsf_x2 false
+*set dg_done_lsf_j1 false
+*set dg_done_lsf_j2 false
+*set dg_done_lsf_j3 false
+*set dg_done_lsf_j4 false
+*set dg_done_lsf_j5 false
+*set dg_done_lsf_j6 false
+*set dg_done_lsf_j7 false
+*set dg_done_lsf_j8 false
+*set dg_done_lsf_j9 false
+*set dg_done_lsf_j10 false
+*set dg_done_lsf_j11 false
+*set dg_done_lsf_j12 false
+*set dg_done_lsf_j13 false
+*set dg_done_lsf_j14 false
+*set dg_done_lsf_j15 false
+*set dg_done_lsf_j16 false
+*set dg_done_lsf_j18 false
+*set dg_done_lsf_j21 false
+*set dg_done_lsf_j22 false
+*set dg_done_lsf_j23 false
+*set dg_done_lsf_j24 false
+*set dg_done_lsf_j25 false
+*set dg_done_lsf_j26 false
+*set dg_done_lsf_j27 false
+*set dg_lsf_boar_intro 0
+*set dg_lsf_snake_intro 0
+*set dg_lsf_elk_intro 0
+*set dg_lsf_spring_used false
+*set dg_lsf_honey_taken false
+*set dg_lsf_r6_fern false
+*set dg_lsf_r5_silverleaf false
 *set dg_lsf_j14_balsam false
 *set dg_lsf_j6_berry false
 *set dg_lsf_r6_truffle false

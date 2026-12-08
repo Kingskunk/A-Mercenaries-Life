@@ -1,0 +1,57 @@
+{
+  "scene": "horse_dealer",
+  "label": "hd_sell",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "broadmead",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "campaign_day": 3,
+    "silver": 40,
+    "horse_place": "bf",
+    "has_horse": true,
+    "horse_name": "Moss",
+    "horse_coat": "grey",
+    "horse_sex": "gelding",
+    "horse_sub": "he",
+    "horse_sub_cap": "He",
+    "horse_obj": "him",
+    "horse_pos": "his",
+    "stow_saddlebags_hooded_lantern": 1,
+    "stow_saddlebags_pitch_torch": 3
+  },
+  "steps": [
+    {
+      "pick": "Unload the saddlebags"
+    },
+    {
+      "pick": "Sell Moss"
+    }
+  ],
+  "watch": [
+    "has_horse",
+    "saddlebags_n",
+    "has_hooded_lantern",
+    "has_pitch_torch",
+    "spare_pitch_torch",
+    "stow_saddlebags_pitch_torch",
+    "silver"
+  ],
+  "_why": "UNLOAD THEN SELL: the bags hold a lantern and three torches; unloading moves them into the pack and the sale opens.",
+  "expect": {
+    "vars": {
+      "has_horse": false,
+      "has_hooded_lantern": true,
+      "has_pitch_torch": true,
+      "spare_pitch_torch": 2,
+      "stow_saddlebags_pitch_torch": 0,
+      "stow_saddlebags_hooded_lantern": 0
+    }
+  }
+}

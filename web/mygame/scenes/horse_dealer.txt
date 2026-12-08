@@ -299,11 +299,22 @@ ${sel_sub_cap} walks all the way round ${horse_name} before ${sel_sub} says anyt
   "Fifteen silver marks," ${sel_sub} says at last. "That is what a horse like ${horse_obj} fetches here, and I'll not pay more than the going rate for one I have to feed."
 *else
   "Fifteen silver marks," ${sel_sub} says at last. "Half what ${horse_sub} cost new, and not a copper more. Sound, but not new."
+*comment The saddlebags are the horse's tack and go with it, so the sale waits until they are empty. Unloading them moves everything into the pack (InventoryPanel.unloadContainer) and offers the sale again.
+*label hd_sell_menu
+*gosub_scene calendar saddlebags_check
 *choice
-  # Sell ${horse_name}.
+  *selectable_if (saddlebags_n = 0) # Sell ${horse_name}.@{(saddlebags_n > 0)  [Empty the saddlebags first]|}
     *goto hd_sold
+  *if (saddlebags_n > 0)
+    # Unload the saddlebags into your pack.
+      *goto hd_unload
   # Keep ${horse_name}.
     *goto hd_kept
+
+*label hd_unload
+*script var P = window.InventoryPanel; if (P && P.unloadContainer) P.unloadContainer("saddlebags");
+You unbuckle the saddlebags and shift everything in them into your pack, while ${sel_sub} waits with a hand on ${horse_name}'s neck.
+*goto hd_sell_menu
 
 *label hd_kept
 "No," you say. "I think I'll keep ${horse_obj}."
