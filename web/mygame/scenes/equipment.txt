@@ -563,7 +563,7 @@
   *set armor_desc "Iron Plate Harness"
   *set armor_type "plate_harness"
   *set armor_prose "plate harness"
-  *set armor_base_ac 16
+  *set armor_base_ac 18
   *set armor_dex_cap 0
   *set armor_tier "heavy"
 *if (equipped_armor_id = "court_coat")
@@ -590,6 +590,22 @@
   *set armor_base_ac 12
   *set armor_dex_cap 2
   *set armor_tier "medium"
+*if (equipped_armor_id = "padded_armor")
+  *set armor "padded-armor"
+  *set armor_desc "Padded Armor"
+  *set armor_type "padded"
+  *set armor_prose "padded armor"
+  *set armor_base_ac 11
+  *set armor_dex_cap 99
+  *set armor_tier "light"
+*if (equipped_armor_id = "leather_armor")
+  *set armor "leather-armor"
+  *set armor_desc "Leather Armor"
+  *set armor_type "leather"
+  *set armor_prose "leather armor"
+  *set armor_base_ac 11
+  *set armor_dex_cap 99
+  *set armor_tier "light"
 *if (equipped_armor_id = "studded_leather")
   *set armor "studded-leather"
   *set armor_desc "Studded Leather"
@@ -614,6 +630,38 @@
   *set armor_base_ac 14
   *set armor_dex_cap 2
   *set armor_tier "medium"
+*if (equipped_armor_id = "scale_mail")
+  *set armor "scale-mail"
+  *set armor_desc "Scale Mail"
+  *set armor_type "scale_mail"
+  *set armor_prose "scale mail"
+  *set armor_base_ac 14
+  *set armor_dex_cap 2
+  *set armor_tier "medium"
+*if (equipped_armor_id = "half_plate")
+  *set armor "half-plate"
+  *set armor_desc "Half Plate"
+  *set armor_type "half_plate"
+  *set armor_prose "half plate"
+  *set armor_base_ac 15
+  *set armor_dex_cap 2
+  *set armor_tier "medium"
+*if (equipped_armor_id = "chain_mail")
+  *set armor "chain-mail"
+  *set armor_desc "Chain Mail"
+  *set armor_type "chain_mail"
+  *set armor_prose "chain mail"
+  *set armor_base_ac 16
+  *set armor_dex_cap 0
+  *set armor_tier "heavy"
+*if (equipped_armor_id = "splint_mail")
+  *set armor "splint-mail"
+  *set armor_desc "Splint Mail"
+  *set armor_type "splint_mail"
+  *set armor_prose "splint mail"
+  *set armor_base_ac 17
+  *set armor_dex_cap 0
+  *set armor_tier "heavy"
 *if (equipped_armor_id = "linen_tunic")
   *set armor "linen-tunic"
   *set armor_desc "Linen Tunic"
@@ -1031,6 +1079,16 @@
   *set garment_wet 10
   *set garment_heat 0 - 20
   *set garment_hint "Weather wear: cold -20%, rain -10%, heat +20%"
+*if (gt_id = "padded_armor")
+  *set garment_cold 15
+  *set garment_wet 5
+  *set garment_heat 0 - 15
+  *set garment_hint "Weather wear: cold -15%, rain -5%, heat +15%"
+*if (gt_id = "leather_armor")
+  *set garment_cold 10
+  *set garment_wet 10
+  *set garment_heat 0 - 5
+  *set garment_hint "Weather wear: cold -10%, rain -10%, heat +5%"
 *if (gt_id = "studded_leather")
   *set garment_cold 10
   *set garment_wet 15
@@ -1046,6 +1104,26 @@
   *set garment_wet 15
   *set garment_heat 0 - 15
   *set garment_hint "Weather wear: cold -5%, rain -15%, heat +15%"
+*if (gt_id = "scale_mail")
+  *set garment_cold 15
+  *set garment_wet 15
+  *set garment_heat 0 - 20
+  *set garment_hint "Weather wear: cold -15%, rain -15%, heat +20%"
+*if (gt_id = "half_plate")
+  *set garment_cold 10
+  *set garment_wet 20
+  *set garment_heat 0 - 25
+  *set garment_hint "Weather wear: cold -10%, rain -20%, heat +25%"
+*if (gt_id = "chain_mail")
+  *set garment_cold 15
+  *set garment_wet 10
+  *set garment_heat 0 - 25
+  *set garment_hint "Weather wear: cold -15%, rain -10%, heat +25%"
+*if (gt_id = "splint_mail")
+  *set garment_cold 15
+  *set garment_wet 15
+  *set garment_heat 0 - 30
+  *set garment_hint "Weather wear: cold -15%, rain -15%, heat +30%"
 *if (gt_id = "linen_tunic")
   *set garment_heat 25
   *set garment_hint "Weather wear: heat -25%"
@@ -2274,7 +2352,7 @@
   *set gear_pct_pawn 35
 *if (gi_item = "brigandine")
   *set gear_name "studded gambeson"
-  *set gear_retail 90
+  *set gear_retail 140
   *set gear_kind "armor"
   *set gear_slot "Body armor"
   *set gear_title "Studded Gambeson"
@@ -2289,7 +2367,7 @@
     *set gear_quote "\"It'll turn a blow,\" she says. \"It won't turn a bad decision.\""
 *if (gi_item = "chain_jack")
   *set gear_name "mail shirt"
-  *set gear_retail 260
+  *set gear_retail 200
   *set gear_kind "armor"
   *set gear_slot "Body armor"
   *set gear_title "Iron Chain Shirt"
@@ -2304,13 +2382,13 @@
     *set gear_quote "\"Rings are honest,\" she says. \"I checked every one.\""
 *if (gi_item = "plate_harness")
   *set gear_name "iron plate harness"
-  *set gear_retail 950
+  *set gear_retail 1500
   *set gear_kind "armor"
   *set gear_slot "Body armor"
   *set gear_title "Iron Plate Harness"
   *set gear_stack true
   *set gear_tier "heavy"
-  *set gear_hint "Heavy Armor: AC 16, no DEX bonus; cold -15%, rain -20%, heat +35%"
+  *set gear_hint "Heavy Armor: AC 18, no DEX bonus; cold -15%, rain -20%, heat +35%"
   *set gear_blurb "Overlapping iron plates over a mail coat, the shoulders hinged and the hip plates lapped like roof tiles."
   *set gear_minutes 40
   *set gear_pct_smith 50
@@ -4770,6 +4848,32 @@
   *set gear_minutes 20
   *set gear_pct_pawn 35
   *set gear_pct_general 50
+*if (gi_item = "padded_armor")
+  *set gear_name "padded armor"
+  *set gear_retail 55
+  *set gear_kind "armor"
+  *set gear_slot "Body armor"
+  *set gear_title "Padded Armor"
+  *set gear_stack true
+  *set gear_tier "light"
+  *set gear_hint "Light Armor: AC 11 + DEX; cold -15%, rain -5%, heat +15%"
+  *set gear_blurb "A thick diamond-quilted gambeson of layered linen and wool batting, laced at the throat and buckled tight across the waist."
+  *set gear_minutes 15
+  *set gear_pct_pawn 35
+  *set gear_pct_general 50
+*if (gi_item = "leather_armor")
+  *set gear_name "leather armor"
+  *set gear_retail 75
+  *set gear_kind "armor"
+  *set gear_slot "Body armor"
+  *set gear_title "Leather Armor"
+  *set gear_stack true
+  *set gear_tier "light"
+  *set gear_hint "Light Armor: AC 11 + DEX; cold -10%, rain -10%, heat +5%"
+  *set gear_blurb "A shaped cuirass of boiled chestnut leather buckled at the sides, with layered shoulder caps worn over a laced dark shirt."
+  *set gear_minutes 15
+  *set gear_pct_pawn 35
+  *set gear_pct_general 50
 *if (gi_item = "studded_leather")
   *set gear_name "studded leather"
   *set gear_retail 110
@@ -4807,6 +4911,58 @@
   *set gear_hint "Medium Armor: AC 14 + DEX, max +2; cold -5%, rain -15%, heat +15%"
   *set gear_blurb "A fitted steel plate for the chest and back, strapped at the sides, with a skirt of leather below the waist."
   *set gear_minutes 20
+  *set gear_pct_smith 50
+  *set gear_pct_pawn 35
+*if (gi_item = "scale_mail")
+  *set gear_name "scale mail"
+  *set gear_retail 260
+  *set gear_kind "armor"
+  *set gear_slot "Body armor"
+  *set gear_title "Scale Mail"
+  *set gear_stack true
+  *set gear_tier "medium"
+  *set gear_hint "Medium Armor: AC 14 + DEX, max +2; cold -15%, rain -15%, heat +20%"
+  *set gear_blurb "A knee-length leather coat overlapped with rows of small stamped iron scales, laced tight across the chest and shoulders."
+  *set gear_minutes 25
+  *set gear_pct_smith 50
+  *set gear_pct_pawn 35
+*if (gi_item = "half_plate")
+  *set gear_name "half plate"
+  *set gear_retail 750
+  *set gear_kind "armor"
+  *set gear_slot "Body armor"
+  *set gear_title "Half Plate"
+  *set gear_stack true
+  *set gear_tier "medium"
+  *set gear_hint "Medium Armor: AC 15 + DEX, max +2; cold -10%, rain -20%, heat +25%"
+  *set gear_blurb "Shaped steel plates buckled over a padded coat to guard the chest, shoulders, and shins, leaving the joints free to move."
+  *set gear_minutes 30
+  *set gear_pct_smith 50
+  *set gear_pct_pawn 35
+*if (gi_item = "chain_mail")
+  *set gear_name "chain mail"
+  *set gear_retail 420
+  *set gear_kind "armor"
+  *set gear_slot "Body armor"
+  *set gear_title "Chain Mail"
+  *set gear_stack true
+  *set gear_tier "heavy"
+  *set gear_hint "Heavy Armor: AC 16 (no DEX); cold -15%, rain -10%, heat +25%"
+  *set gear_blurb "A full hauberk of riveted iron rings worn over thick quilting, hanging past the hips with mail sleeves to the wrists."
+  *set gear_minutes 30
+  *set gear_pct_smith 50
+  *set gear_pct_pawn 35
+*if (gi_item = "splint_mail")
+  *set gear_name "splint mail"
+  *set gear_retail 850
+  *set gear_kind "armor"
+  *set gear_slot "Body armor"
+  *set gear_title "Splint Mail"
+  *set gear_stack true
+  *set gear_tier "heavy"
+  *set gear_hint "Heavy Armor: AC 17 (no DEX); cold -15%, rain -15%, heat +30%"
+  *set gear_blurb "Narrow vertical strips of tempered steel riveted to a heavy leather backing, buckled over mail at the elbows and knees."
+  *set gear_minutes 35
   *set gear_pct_smith 50
   *set gear_pct_pawn 35
 *if (gi_item = "lesser_amulet_of_the_beast")

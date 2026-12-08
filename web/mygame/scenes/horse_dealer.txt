@@ -7,7 +7,7 @@
 *comment
 *comment Who sells and which horse is for sale come from the five-day block's seed (horse_seed, stored under the page's lock so the hours the page costs cannot change the answer on a replay); each place has its own
 *comment offset, so the two never show the same person. The pen's horse is pen_*, the seller sel_*; buying copies the pen's horse into horse_*, the one the player owns. The player may try to bargain once (a check).
-*comment Owning a horse is has_horse, or horse_at for one left on a tile (calendar.txt horse_leave), which bars buying a second. It is ridden automatically on the road (overworld-data.js, calendar.txt travel_step) and stabled in every settlement (calendar.txt horse_upkeep). Nothing here explains a trade: a
+*comment Owning a horse is has_horse, or horse_at for one left on a tile (calendar.txt horse_leave). C4 (2026-12-08): a second or third can be bought while none is at the player's side; the one owned goes into the roster (mount_roster_n counts it), so the gate is (not(has_horse)) and ((horse_at = "") or (mount_roster_n < 2)). It is ridden automatically on the road (overworld-data.js, calendar.txt travel_step) and stabled in every settlement (calendar.txt horse_upkeep). Nothing here explains a trade: a
 *comment person has a horse and a price.
 *comment ====================================================================================
 *goto hd_buy
@@ -232,6 +232,8 @@ ${sel_sub_cap} shrugs, as though ${sel_sub} had not expected anything else, and 
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
   *set currency_add_amount (0 - horse_price)
   *gosub_scene economy currency_add
+  *comment C4: a mount the player owns but is not riding (left on a tile, run off, at a stable) goes into the roster first, still theirs (mount-data.js MountRoster).
+  *script if (typeof window !== "undefined" && window.MountRoster) window.MountRoster.stash(stats);
   *set has_horse true
   *set horse_kind "horse"
   *script if (typeof window !== "undefined" && window.MountKinds) window.MountKinds.apply(stats);

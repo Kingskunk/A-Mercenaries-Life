@@ -7,7 +7,7 @@ window.TRADE_DATA = {
    "kind": "armor",
    "group": "",
    "tier": "medium",
-   "retail": 90,
+   "retail": 140,
    "weight": 20,
    "minutes": 20,
    "hint": "Medium Armor: AC 13 + DEX, max +2; cold -20%, rain -10%, heat +20%",
@@ -32,8 +32,8 @@ window.TRADE_DATA = {
    "kind": "armor",
    "group": "",
    "tier": "medium",
-   "retail": 260,
-   "weight": 25,
+   "retail": 200,
+   "weight": 20,
    "minutes": 20,
    "hint": "Medium Armor: AC 13 + DEX, max +2; cold -10%, rain -5%, heat +15%",
    "slot": "Body armor",
@@ -57,10 +57,10 @@ window.TRADE_DATA = {
    "kind": "armor",
    "group": "",
    "tier": "heavy",
-   "retail": 950,
+   "retail": 1500,
    "weight": 65,
    "minutes": 40,
-   "hint": "Heavy Armor: AC 16, no DEX bonus; cold -15%, rain -20%, heat +35%",
+   "hint": "Heavy Armor: AC 18, no DEX bonus; cold -15%, rain -20%, heat +35%",
    "slot": "Body armor",
    "stack": true,
    "sell": {
@@ -861,6 +861,106 @@ window.TRADE_DATA = {
    "weight": 20,
    "minutes": 20,
    "hint": "Medium Armor: AC 14 + DEX, max +2; cold -5%, rain -15%, heat +15%",
+   "slot": "Body armor",
+   "stack": true,
+   "sell": {
+    "smith": 50,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "scale_mail": {
+   "name": "scale mail",
+   "title": "Scale Mail",
+   "kind": "armor",
+   "group": "",
+   "tier": "medium",
+   "retail": 260,
+   "weight": 45,
+   "minutes": 25,
+   "hint": "Medium Armor: AC 14 + DEX, max +2; cold -15%, rain -15%, heat +20%",
+   "slot": "Body armor",
+   "stack": true,
+   "sell": {
+    "smith": 50,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "half_plate": {
+   "name": "half plate",
+   "title": "Half Plate",
+   "kind": "armor",
+   "group": "",
+   "tier": "medium",
+   "retail": 750,
+   "weight": 40,
+   "minutes": 30,
+   "hint": "Medium Armor: AC 15 + DEX, max +2; cold -10%, rain -20%, heat +25%",
+   "slot": "Body armor",
+   "stack": true,
+   "sell": {
+    "smith": 50,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "chain_mail": {
+   "name": "chain mail",
+   "title": "Chain Mail",
+   "kind": "armor",
+   "group": "",
+   "tier": "heavy",
+   "retail": 420,
+   "weight": 55,
+   "minutes": 30,
+   "hint": "Heavy Armor: AC 16 (no DEX); cold -15%, rain -10%, heat +25%",
+   "slot": "Body armor",
+   "stack": true,
+   "sell": {
+    "smith": 50,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "splint_mail": {
+   "name": "splint mail",
+   "title": "Splint Mail",
+   "kind": "armor",
+   "group": "",
+   "tier": "heavy",
+   "retail": 850,
+   "weight": 60,
+   "minutes": 35,
+   "hint": "Heavy Armor: AC 17 (no DEX); cold -15%, rain -15%, heat +30%",
    "slot": "Body armor",
    "stack": true,
    "sell": {
@@ -3976,6 +4076,56 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "padded_armor": {
+   "name": "padded armor",
+   "title": "Padded Armor",
+   "kind": "armor",
+   "group": "",
+   "tier": "light",
+   "retail": 55,
+   "weight": 8,
+   "minutes": 15,
+   "hint": "Light Armor: AC 11 + DEX; cold -15%, rain -5%, heat +15%",
+   "slot": "Body armor",
+   "stack": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 35,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "leather_armor": {
+   "name": "leather armor",
+   "title": "Leather Armor",
+   "kind": "armor",
+   "group": "",
+   "tier": "light",
+   "retail": 75,
+   "weight": 10,
+   "minutes": 15,
+   "hint": "Light Armor: AC 11 + DEX; cold -10%, rain -10%, heat +5%",
+   "slot": "Body armor",
+   "stack": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 35,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "longshade_quarterstaff": {
    "name": "ash quarterstaff",
    "title": "Ash Quarterstaff",
@@ -5396,7 +5546,9 @@ window.TRADE_DATA = {
     "scimitar",
     "greatsword",
     "halberd",
-    "heavy_crossbow"
+    "heavy_crossbow",
+    "half_plate",
+    "splint_mail"
    ],
    "sell": [
     "brigandine",
@@ -5433,7 +5585,11 @@ window.TRADE_DATA = {
     "greataxe_plus1",
     "ice_spiked_greatclub",
     "ring_mail",
-    "breastplate"
+    "breastplate",
+    "scale_mail",
+    "half_plate",
+    "chain_mail",
+    "splint_mail"
    ]
   },
   "ambrose": {
@@ -5753,7 +5909,13 @@ window.TRADE_DATA = {
     "hide_armor",
     "studded_leather",
     "ring_mail",
-    "breastplate"
+    "breastplate",
+    "scale_mail",
+    "half_plate",
+    "chain_mail",
+    "splint_mail",
+    "padded_armor",
+    "leather_armor"
    ]
   },
   "works": {
@@ -5768,7 +5930,9 @@ window.TRADE_DATA = {
     "longbow",
     "javelin",
     "greatclub",
-    "studded_leather"
+    "studded_leather",
+    "padded_armor",
+    "leather_armor"
    ],
    "sell": [
     "longshade_quarterstaff",
@@ -5784,7 +5948,9 @@ window.TRADE_DATA = {
     "greatclub",
     "light_crossbow",
     "heavy_crossbow",
-    "studded_leather"
+    "studded_leather",
+    "padded_armor",
+    "leather_armor"
    ]
   },
   "tmstore": {
@@ -5977,7 +6143,9 @@ window.TRADE_DATA = {
     "morningstar",
     "light_hammer",
     "pike",
-    "ring_mail"
+    "ring_mail",
+    "scale_mail",
+    "chain_mail"
    ],
    "sell": [
     "brigandine",
@@ -6014,7 +6182,11 @@ window.TRADE_DATA = {
     "greataxe_plus1",
     "ice_spiked_greatclub",
     "ring_mail",
-    "breastplate"
+    "breastplate",
+    "scale_mail",
+    "half_plate",
+    "chain_mail",
+    "splint_mail"
    ]
   },
   "barley_farm": {
@@ -7052,7 +7224,10 @@ window.TRADE_DATA = {
     "flail",
     "war_pick",
     "glaive",
-    "breastplate"
+    "breastplate",
+    "chain_mail",
+    "half_plate",
+    "splint_mail"
    ],
    "sell": [
     "brigandine",
@@ -7088,7 +7263,11 @@ window.TRADE_DATA = {
     "greataxe_plus1",
     "ice_spiked_greatclub",
     "ring_mail",
-    "breastplate"
+    "breastplate",
+    "scale_mail",
+    "half_plate",
+    "chain_mail",
+    "splint_mail"
    ]
   },
   "fm_market": {
@@ -7730,7 +7909,9 @@ window.TRADE_DATA = {
     "handaxe",
     "mace",
     "javelin",
-    "cord_sling"
+    "cord_sling",
+    "scale_mail",
+    "padded_armor"
    ],
    "sell": [
     "brigandine",
@@ -7745,7 +7926,13 @@ window.TRADE_DATA = {
     "handaxe",
     "mace",
     "javelin",
-    "cord_sling"
+    "cord_sling",
+    "scale_mail",
+    "half_plate",
+    "chain_mail",
+    "splint_mail",
+    "padded_armor",
+    "leather_armor"
    ]
   },
   "eth_lodge": {
@@ -7972,14 +8159,16 @@ window.TRADE_DATA = {
    "buy": [
     "boar_meat",
     "venison",
-    "hide_armor"
+    "hide_armor",
+    "leather_armor"
    ],
    "sell": [
     "raw_hide",
     "boar_meat",
     "venison",
     "animal_fat",
-    "hide_armor"
+    "hide_armor",
+    "leather_armor"
    ]
   },
   "htclothier": {
@@ -8026,6 +8215,53 @@ window.TRADE_DATA = {
     "linen_scarf",
     "felt_hat",
     "summer_duster",
+    "poisoners_robes"
+   ]
+  },
+  "afdraper": {
+   "title": "The Shuttle & Bolt",
+   "commodities": false,
+   "buyer": "tailor",
+   "buy": [
+    "linen_tunic",
+    "wool_doublet",
+    "greatcoat",
+    "raincoat",
+    "wool_cloak",
+    "straw_hat",
+    "wool_cap",
+    "felt_hat",
+    "rain_hood",
+    "leather_gloves",
+    "lined_gloves",
+    "linen_scarf",
+    "wool_muffler",
+    "wool_sash",
+    "waxed_boots"
+   ],
+   "sell": [
+    "linen_tunic",
+    "wool_doublet",
+    "greatcoat",
+    "raincoat",
+    "wool_cloak",
+    "straw_hat",
+    "wool_cap",
+    "felt_hat",
+    "rain_hood",
+    "leather_gloves",
+    "lined_gloves",
+    "linen_scarf",
+    "wool_muffler",
+    "wool_sash",
+    "waxed_boots",
+    "broadcloth_cloak",
+    "storm_cape",
+    "winter_cloak",
+    "summer_duster",
+    "fur_cap",
+    "winter_boots",
+    "hobnailed_boots",
     "poisoners_robes"
    ]
   }

@@ -35,7 +35,7 @@
 *set current_district "overworld"
 *gosub_scene calendar horse_rejoin
 *comment The stable's price for a horse brought in here, and whether a bond-10 horse is in whistling range (overworld-data.js horseFee, inWhistleRange). Plain sets.
-*script var O = window.Overworld, away = !(stats.has_horse === true || stats.has_horse === "true"); stats.horse_fee = (stats.horse_state === "stable" && stats.horse_at === stats.ow_pos) ? O.horseFee(stats) : 0; stats.horse_fee_text = O.coinText(stats.horse_fee); stats.horse_whistle_ok = away && Number(stats.horse_bond) >= 10 && stats.horse_state === "" && !!stats.horse_at && stats.horse_at !== stats.ow_pos && O.inWhistleRange(stats.ow_pos, stats.horse_at);
+*script var O = window.Overworld, away = !(stats.has_horse === true || stats.has_horse === "true"); stats.horse_fee = (stats.horse_state === "stable" && stats.horse_at === stats.ow_pos) ? O.horseFee(stats) : 0; stats.horse_fee_text = stats.horse_fee < 0 ? O.coinText(-stats.horse_fee) + " back" : stats.horse_fee === 0 ? "paid up" : O.coinText(stats.horse_fee); stats.horse_whistle_ok = away && Number(stats.horse_bond) >= 10 && stats.horse_state === "" && !!stats.horse_at && stats.horse_at !== stats.ow_pos && O.inWhistleRange(stats.ow_pos, stats.horse_at); stats.ow_board_rate = away ? 0 : O.boardRate(stats, stats.ow_pos); stats.ow_board_left = O.boardLeft(stats); stats.ow_post_n = O.postTargets(stats, stats.ow_pos).length; stats.ow_home_name = (O.homeAt(stats, stats.ow_pos) || {}).name || ""; stats.ow_home_free = away ? 0 : O.homeFree(stats, stats.ow_pos); stats.ow_send_n = O.sendTargets(stats, stats.ow_pos).length; var MR = window.MountRoster, hi = (MR && !away && !stats.mount_led_name) ? MR.hereIndex(stats, String(stats.ow_pos)) : -1, hv = hi >= 0 ? MR.view(stats, MR.list(stats)[hi]) : null; stats.ow_lead_ok = !!hv && String(hv.horse_at) === String(stats.ow_pos) && (hv.horse_state === "" || hv.horse_state === "stable"); stats.ow_lead_stable = stats.ow_lead_ok && hv.horse_state === "stable"; stats.ow_lead_fee = stats.ow_lead_stable ? O.horseFee(hv) : 0; stats.ow_lead_fee_text = stats.ow_lead_fee < 0 ? O.coinText(-stats.ow_lead_fee) + " back" : O.coinText(stats.ow_lead_fee);
 *comment A pitched camp nobody has come back to for more than 10 days has fallen apart (PRISONER_CAMP_PLAN.md, Phase A), and its stash with it. Plain sets, so a replay is harmless.
 *comment Not while a prisoner is tied there (PRISONER_CAMP_PLAN.md, Phase B): the camp stands until they are collected or get loose.
 *script if (stats.camp_tile && Number(stats.campaign_day) > Number(stats.camp_day) + 10 && !window.Overworld.bountyHeld(stats, "camp").length) { stats.camp_tile = ""; var P = window.InventoryPanel; if (P && P.emptyContainer) P.emptyContainer("camp", stats); }
@@ -63,20 +63,34 @@ ${ow_here_text}
   ${horse_name} is on the picket line at your camp where you left ${horse_obj}, and lifts ${horse_pos} head as you come near.
 *elseif (horse_back_page = page_id)
   ${horse_name} is where you left ${horse_obj}, tethered and cropping the grass, and lifts ${horse_pos} head as you come near.
+*if (mount_swap_page = page_id)
+  You leave ${mount_swap_name} ${mount_tied} here.
+*if (mount_relead_page = page_id)
+  ${mount_relead_name} is ${mount_tied} beside ${horse_obj}, and you take up the lead rein again.
+*if ((has_horse) and ((mount_led_name != "") and (mount_relead_page != page_id)))
+  ${mount_led_name} follows on the lead rein behind ${horse_name}.
 *if ((horse_back_page = page_id) and (horse_bond_lost > 0))
   Days alone have left ${horse_obj} wary, and ${horse_sub} is slow to settle under your hand.
 *if (horse_news_page = page_id)
-  A saddlebag buckle hangs open, and some things are gone from the bags: ${horse_news}.
+  A buckle on the ${mount_bags} hangs open, and some things are gone from them: ${horse_news}.
 *if (horse_gone_page = page_id)
   *if (horse_state = "bolted")
     The tether hangs snapped where you left ${horse_name}, and the ground round it is churned. There is no sign of ${horse_obj} nearby.
   *else
     The tether hangs snapped where you left ${horse_name}, and hoofprints lead off toward ${horse_stable_name}.
+*if ((horse_state = "sent") and (horse_at = ow_pos))
+  A groom is bringing ${horse_name} here down the roads, due on day ${horse_arrive_day}.
 *if ((horse_state = "stable") and (horse_at = ow_pos))
-  *if (horse_stable_why = "kept")
-    ${horse_name} is in the stable here, held against the board you owe.
+  *if (horse_stable_why = "home")
+    ${horse_name} is stalled in ${ow_home_name}.
+  *elseif (horse_stable_why = "kept")
+    ${horse_name} is in the ${mount_kept} here, held against the board you owe.
+  *elseif ((horse_stable_why = "boarded") and (ow_board_left > 0))
+    ${horse_name} is boarded in the ${mount_kept} here, paid up for ${ow_board_left} more @{(ow_board_left = 1) day|days}.
+  *elseif (horse_stable_why = "boarded")
+    ${horse_name} is boarded in the ${mount_kept} here, and the board you paid has run out.
   *else
-    ${horse_name} is in the stable here. Someone found ${horse_obj} wandering loose and brought ${horse_obj} in.
+    ${horse_name} is in the ${mount_kept} here. Someone found ${horse_obj} wandering loose and brought ${horse_obj} in.
 *if (ow_can_camp)
   *if ((has_horse) and (horse_back_page != page_id))
     *if (horse_loose_shoe)
@@ -98,12 +112,54 @@ ${ow_here_text}
   *if ((horse_state = "bolted") and ((horse_lost_at = ow_pos) and (horse_known)))
     # Search for ${horse_name}. [~1 hour]
       *goto ow_horse_search
-  *if ((horse_state = "stable") and (horse_at = ow_pos))
-    *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= horse_fee) # Collect ${horse_name} from the stable. [${horse_fee_text}]
+  *comment C6: a mount at the player's home here: the farm's byre is free, the Lane's mews bills the lane boy's wage on taking it out.
+  *if (((horse_state = "stable") and (horse_at = ow_pos)) and ((horse_stable_why = "home") and (horse_fee = 0)))
+    # Bring ${horse_name} out of ${ow_home_name}.
       *goto ow_horse_collect
+  *if (((horse_state = "stable") and (horse_at = ow_pos)) and ((horse_stable_why = "home") and (horse_fee > 0)))
+    *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= horse_fee) # Bring ${horse_name} out of ${ow_home_name}. [${horse_fee_text}]
+      *goto ow_horse_collect
+  *if (((horse_state = "stable") and (horse_at = ow_pos)) and (horse_stable_why != "home"))
+    *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= horse_fee) # Collect ${horse_name} from the ${mount_kept}. [${horse_fee_text}]
+      *goto ow_horse_collect
+  *if (ow_home_free > 0)
+    # Put ${horse_name} up in ${ow_home_name}.
+      *goto ow_mount_home
+  *comment C5: board the mount ridden at the stable here, paid ahead (ow_mount_board).
+  *if (ow_board_rate > 0)
+    # Board ${horse_name} at the ${mount_kept} here.
+      *goto ow_mount_board
+  *comment C5b: more board for any mount boarded at a stable, this one or another down the roads (ow_board_post).
+  *if (ow_post_n > 0)
+    # Pay board ahead for a mount at a stable.
+      *goto ow_board_post
+  *comment C7: have a mount boarded or stalled elsewhere brought here, or sent home (ow_send).
+  *if (ow_send_n > 0)
+    # Send for one of your mounts.
+      *goto ow_send
   *if (horse_whistle_ok)
     # Whistle for ${horse_name}. [~2 hours]
       *goto ow_horse_whistle
+  *comment C8: lead the other mount here, from a tether or out of the stable (its bill paid), or let the led one go on a tether here.
+  *if ((ow_lead_ok) and (ow_lead_fee = 0))
+    # Take ${mount_here_name} on a lead rein.
+      *goto ow_mount_lead
+  *if ((ow_lead_ok) and (ow_lead_fee != 0))
+    *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= ow_lead_fee) # Take ${mount_here_name} on a lead rein. [${ow_lead_fee_text}]
+      *goto ow_mount_lead
+  *if ((has_horse) and (mount_led_name != ""))
+    # Tether ${mount_led_name} here.
+      *goto ow_mount_unlead
+  *if ((has_horse) and (mount_led_name != ""))
+    # Saddle ${mount_led_name} and lead ${horse_name} instead.
+      *gosub_scene calendar mount_switch
+      You shift the saddle onto ${horse_name} and tie ${mount_led_name}'s lead rein behind.
+      *page_break Walk on…
+      *goto ow_here
+  *comment C4: another mount of the player's is here while they ride one: leave the one ridden here and take the other.
+  *if ((has_horse) and (mount_here_name != ""))
+    # Tether ${horse_name} here and see to ${mount_here_name}.
+      *goto ow_mount_swap
   *comment One option: the camp page (overworld/camp.txt) offers the sleeps, a short rest, a meal and a drill. Its sleeps come back to ow_camp_pre below. Making camp pitches it here and the game
   *comment remembers the tile (camp_tile, PRISONER_CAMP_PLAN.md Phase A): on that tile the option comes back as a return. A camp elsewhere is left behind, since there is only ever one.
   *if ((ow_can_camp) and (camp_tile = ow_pos))
@@ -896,6 +952,8 @@ ${ow_here_text}
 
 *comment ── one journey: validate, route, clock, summary, then straight on to the new tile ──
 *label ow_travel
+*comment C8: the led mount's stats (mount-data.js syncLed) read fresh before the plan; safe to repeat
+*script if (window.MountRoster) window.MountRoster.syncLed(stats);
 *comment Too heavy to move (calendar.txt calc_load: over twice the capacity): no trip. Read before the lock, from what is carried now, so a pack lightened since the last trip is read fresh.
 *gosub_scene calendar calc_load
 *if ((load_stuck) and ((not(ow_trip_locked)) or (not(locked_ow_trip_page_id = page_id))))
@@ -992,14 +1050,14 @@ ${ow_here_text}
 *if (ow_toll = "paid")
   [b][🏰 Fellgate toll: ${ow_toll_fee}c for ${horse_name}.][/b]
 
-  At Fellgate's western gate a militiaman in a Scales tabard steps out and holds up a hand. "Toll for the horse. Five copper." You count it into his palm, and he drops it in the box by the gate and waves you on under the arch.
+  At Fellgate's western gate a militiaman in a Scales tabard steps out and holds up a hand. "Toll for the ${mount_noun}. Five copper." You count it into his palm, and he drops it in the box by the gate and waves you on under the arch.
 
 *elseif (ow_toll = "refused")
-  [b][🏰 Turned back at Fellgate: no coin for the horse toll.][/b]
+  [b][🏰 Turned back at Fellgate: no coin for the ${mount_noun}'s toll.][/b]
 
-  At Fellgate's western gate a militiaman in a Scales tabard steps out and holds up a hand. "Toll for the horse. Five copper." You turn out your purse, and it doesn't come to five.
+  At Fellgate's western gate a militiaman in a Scales tabard steps out and holds up a hand. "Toll for the ${mount_noun}. Five copper." You turn out your purse, and it doesn't come to five.
 
-  "Then the horse doesn't come in," he says, and nods back down the road.
+  "Then the ${mount_noun} doesn't come in," he says, and nods back down the road.
 
   "Five copper," you say. "You'd turn a rider back for five copper?" He would. You ride back down to the Western Vale Road with the gate shut on your heels.
 
@@ -1049,7 +1107,7 @@ ${ow_here_text}
 *set time_advance_call_id "ow_horse_search_1"
 *gosub_scene calendar advance_time
 *if (check_success)
-  You cast about in widening rings from the snapped tether, reading the trampled ground and calling ${horse_name}'s name, and find ${horse_obj} at last in a hollow out of the wind, cropping as if nothing had happened. The saddlebags are still buckled.
+  You cast about in widening rings from the snapped tether, reading the trampled ground and calling ${horse_name}'s name, and find ${horse_obj} at last in a hollow out of the wind, cropping as if nothing had happened. The ${mount_bags} are still buckled.
   *set has_horse true
   *set horse_state ""
   *set horse_at ""
@@ -1078,11 +1136,272 @@ ${ow_here_text}
   *set horse_where ""
   *set horse_lost_at ""
 *if (horse_stable_why = "kept")
-  You settle what you owe, and the stable hand leads ${horse_name} out by the halter, the saddlebags still on. ${horse_sub_cap} is slow to come to your hand.
+  You settle what you owe, and the ${mount_kept} hand leads ${horse_name} out by the halter, the ${mount_bags} still on. ${horse_sub_cap} is slow to come to your hand.
+*elseif ((horse_stable_why = "home") and (ow_pos = "fv"))
+  One of the farmhands leads ${horse_name} out of the byre, brushed and fed, the ${mount_bags} still on.
+*elseif (horse_stable_why = "home")
+  The lane boy leads ${horse_name} out of the mews into the back court, brushed and fed, the ${mount_bags} still on, and holds out his palm for his wage.
+*elseif ((horse_stable_why = "boarded") and (horse_fee < 0))
+  A groom walks ${horse_name} out of the stall, curried and fed, the ${mount_bags} still on, and counts back the coin for the unused days.
+*elseif ((horse_stable_why = "boarded") and (horse_fee = 0))
+  A groom walks ${horse_name} out of the stall, curried and fed, the ${mount_bags} still on. The board is paid to the day.
+*elseif (horse_stable_why = "boarded")
+  A groom walks ${horse_name} out of the stall, curried and fed, the ${mount_bags} still on, and takes your coin for the days past what you paid.
 *else
-  The stable hand leads ${horse_name} out by the halter, the saddlebags still on, and takes your coin for the finder and the board.
+  The ${mount_kept} hand leads ${horse_name} out by the halter, the ${mount_bags} still on, and takes your coin for the finder and the board.
 
-[b][🐎 Paid ${horse_fee_text} for ${horse_name}.][/b]
+*if (horse_fee < 0)
+  [b][🐎 Got ${horse_fee_text} for ${horse_name}.][/b]
+*elseif (horse_fee > 0)
+  [b][🐎 Paid ${horse_fee_text} for ${horse_name}.][/b]
+*page_break Walk on…
+*goto ow_here
+
+*comment ── C5: board the mount ridden at the stable here (MECHANIC_IDEAS.md "Mount roster"), paid ahead at ow_board_rate a day. Once the paid days run out the stable holds it
+*comment 30 days more, then sells it (overworld-data.js horseHoldLeft, boardNotice). Taking it out is ow_horse_collect, which hands back the unused days. ──
+*label ow_mount_board
+*temp ob_rate ""
+*temp ob_week ""
+*temp ob_month ""
+*temp ob_season ""
+*temp ob_purse (((gold * 100) + (silver * 10)) + copper)
+*script var O = window.Overworld, r = Number(stats.ow_board_rate) || 0; temps.ob_rate = O.coinText(r); temps.ob_week = O.coinText(r * 7); temps.ob_month = O.coinText(r * 30); temps.ob_season = O.coinText(r * 90);
+The ${mount_kept} hand runs a palm down ${horse_name}'s neck and looks ${horse_obj} over.
+
+"${ob_rate} a day, paid ahead," the hand says. "Run past what you paid and we hold ${horse_obj} a month more. After that, ${horse_sub} goes to the sale."
+*choice
+  *selectable_if (ob_purse >= (ow_board_rate * 7)) # Pay for a week. [${ob_week}]
+    *set ow_board_days 7
+    *goto ow_mount_board_pay
+  *selectable_if (ob_purse >= (ow_board_rate * 30)) # Pay for a month. [${ob_month}]
+    *set ow_board_days 30
+    *goto ow_mount_board_pay
+  *selectable_if (ob_purse >= (ow_board_rate * 90)) # Pay for a season. [${ob_season}]
+    *set ow_board_days 90
+    *goto ow_mount_board_pay
+  # Ride on with ${horse_name}.
+    *goto ow_here
+
+*label ow_mount_board_pay
+*temp ob_paid ""
+*script temps.ob_paid = window.Overworld.coinText((Number(stats.ow_board_rate) || 0) * (Number(stats.ow_board_days) || 0));
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount (0 - (ow_board_rate * ow_board_days))
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+  *set mount_swap_name horse_name
+  *set mount_keep_lead true
+  *gosub_scene calendar horse_leave
+  *set horse_state "stable"
+  *set horse_stable_why "boarded"
+  *set horse_known true
+  *set horse_stable_day campaign_day
+  *set horse_paid_to (campaign_day + ow_board_days)
+  *set horse_board_note 0
+  *script stats.horse_stable_name = (window.Overworld.nodes[stats.horse_at] || {}).name || "";
+  *comment another mount of the player's waiting here (tethered or boarded) comes forward, so its own options show on the map page
+  *script if (window.MountRoster) window.MountRoster.focusHere(stats, String(stats.ow_pos), true);
+You count out the coin, and the ${mount_kept} hand leads ${mount_swap_name} off to a stall.
+
+[b][🐎 Paid ${ob_paid} to board ${mount_swap_name} for ${ow_board_days} days.][/b]
+*page_break Walk on…
+*goto ow_here
+
+*comment ── C5b: more board for a boarded mount, from the stable on this tile (overworld-data.js postTargets, postCost, postBoard). One boarded at another stable costs
+*comment a post fee on top, for the rider who carries the coin. Up to 3 mounts (the most a player owns), in the order postTargets lists them. ──
+*label ow_board_post
+*temp pt1 ""
+*temp pt2 ""
+*temp pt3 ""
+*script var Lp = window.Overworld.postTargets(stats, String(stats.ow_pos)), f = function (p) { return p ? p.name + (p.fee ? " at " + p.place : " here") + ", " + (p.left > 0 ? "paid up for " + p.left + (p.left === 1 ? " more day" : " more days") : "the board run out") : ""; }; temps.pt1 = f(Lp[0]); temps.pt2 = f(Lp[1]); temps.pt3 = f(Lp[2]);
+The ${mount_kept} keeps a post bag for the yards along the roads. A rider carries coin and a note out on the next run, for a Silver Mark a time.
+*choice
+  *if (pt1 != "")
+    # ${pt1}.
+      *set ow_post_pick 1
+      *goto ow_board_post_days
+  *if (pt2 != "")
+    # ${pt2}.
+      *set ow_post_pick 2
+      *goto ow_board_post_days
+  *if (pt3 != "")
+    # ${pt3}.
+      *set ow_post_pick 3
+      *goto ow_board_post_days
+  # Walk on.
+    *goto ow_here
+
+*label ow_board_post_days
+*temp pn ""
+*temp pplace ""
+*temp pr 0
+*temp pfee 0
+*temp pw ""
+*temp pm ""
+*temp ps ""
+*temp ob_purse (((gold * 100) + (silver * 10)) + copper)
+*script var O = window.Overworld, p = O.postTargets(stats, String(stats.ow_pos))[Number(stats.ow_post_pick) - 1] || { name: "", place: "", rate: 0, fee: 0 }; temps.pn = p.name; temps.pplace = p.place; temps.pr = p.rate; temps.pfee = p.fee; temps.pw = O.coinText(p.fee + p.rate * 7); temps.pm = O.coinText(p.fee + p.rate * 30); temps.ps = O.coinText(p.fee + p.rate * 90);
+*if (pfee > 0)
+  The hand finds a scrap of paper for the note to ${pplace}. "How long for ${pn}?"
+*else
+  The hand nods toward the stalls. "How long more for ${pn}?"
+*choice
+  *selectable_if (ob_purse >= (pfee + (pr * 7))) # A week more. [${pw}]
+    *set ow_board_days 7
+    *goto ow_board_post_pay
+  *selectable_if (ob_purse >= (pfee + (pr * 30))) # A month more. [${pm}]
+    *set ow_board_days 30
+    *goto ow_board_post_pay
+  *selectable_if (ob_purse >= (pfee + (pr * 90))) # A season more. [${ps}]
+    *set ow_board_days 90
+    *goto ow_board_post_pay
+  # Walk on.
+    *goto ow_here
+
+*label ow_board_post_pay
+*temp pp_paid ""
+*temp pp_name ""
+*temp pp_place ""
+*temp pp_fee 0
+*script var O = window.Overworld, p = O.postTargets(stats, String(stats.ow_pos))[Number(stats.ow_post_pick) - 1] || { name: "", place: "", fee: 0 }; temps.pp_name = p.name; temps.pp_place = p.place; temps.pp_fee = p.fee; temps.pp_paid = O.coinText(O.postCost(stats, String(stats.ow_pos), stats.ow_post_pick, stats.ow_board_days));
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *script stats.ow_post_cost = window.Overworld.postCost(stats, String(stats.ow_pos), stats.ow_post_pick, stats.ow_board_days);
+  *set currency_add_amount (0 - ow_post_cost)
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+  *script window.Overworld.postBoard(stats, String(stats.ow_pos), stats.ow_post_pick, stats.ow_board_days);
+*if (pp_fee > 0)
+  You count the coin into a pouch, and the hand writes the note for ${pp_place} and drops both in the post bag.
+*else
+  You count the coin out on the stall door, and the hand chalks the days up beside ${pp_name}'s name.
+
+[b][🐎 Paid ${pp_paid} for ${ow_board_days} more days of board for ${pp_name}.][/b]
+*page_break Walk on…
+*goto ow_here
+
+*comment ── C6: stall the mount ridden at the player's home on this tile (overworld-data.js HOMES): two stalls each, never sold, bond kept. Once per page. ──
+*label ow_mount_home
+*if (ow_home_page != page_id)
+  *set ow_home_page page_id
+  *set mount_swap_name horse_name
+  *set mount_keep_lead true
+  *gosub_scene calendar horse_leave
+  *set horse_state "stable"
+  *set horse_stable_why "home"
+  *set horse_known true
+  *set horse_stable_day campaign_day
+  *script stats.horse_stable_name = (window.Overworld.nodes[stats.horse_at] || {}).name || "";
+  *comment another mount of the player's waiting here comes forward, as after boarding one
+  *script if (window.MountRoster) window.MountRoster.focusHere(stats, String(stats.ow_pos), true);
+*if (ow_pos = "fv")
+  You lead ${mount_swap_name} up the farm track to the byre, and one of the farmhands forks fresh straw into the stall.
+*else
+  You lead ${mount_swap_name} round through the back court of No. 7 to the mews. The lane boy takes the halter and fills the manger.
+*page_break Walk on…
+*goto ow_here
+
+*comment ── C7: sending for a mount (overworld-data.js sendTargets, sendMount). Pick the mount (up to 3), then where it goes: here, or a home with a stall free. The
+*comment fee covers the groom's days on the road and settles the stable it leaves. The pay page fills ow_send_* once (the coin lock), so a refresh prints the same. ──
+*label ow_send
+*temp sn1 ""
+*temp sn2 ""
+*temp sn3 ""
+*script var Ls = window.Overworld.sendTargets(stats, String(stats.ow_pos)), f = function (p) { return p ? p.name + ", in " + p.place : ""; }; temps.sn1 = f(Ls[0]); temps.sn2 = f(Ls[1]); temps.sn3 = f(Ls[2]);
+"We've grooms who'll walk a beast down the roads for you," the ${mount_kept} hand says. "Twenty miles a day, fed and watered on the way. Which one?"
+*choice
+  *if (sn1 != "")
+    # ${sn1}.
+      *set ow_send_pick 1
+      *goto ow_send_dest
+  *if (sn2 != "")
+    # ${sn2}.
+      *set ow_send_pick 2
+      *goto ow_send_dest
+  *if (sn3 != "")
+    # ${sn3}.
+      *set ow_send_pick 3
+      *goto ow_send_dest
+  # Walk on.
+    *goto ow_here
+
+*label ow_send_dest
+*temp sd1 ""
+*temp sd2 ""
+*temp sd3 ""
+*temp sc1 0
+*temp sc2 0
+*temp sc3 0
+*temp sp_name ""
+*temp sp_place ""
+*temp ob_purse (((gold * 100) + (silver * 10)) + copper)
+*script var O = window.Overworld, p = O.sendTargets(stats, String(stats.ow_pos))[Number(stats.ow_send_pick) - 1] || { name: "", place: "", obj: "it", dests: [] }; temps.sp_name = p.name; temps.sp_place = p.place; p.dests.slice(0, 3).forEach(function (d, k) { var c = d.cost < 0 ? O.coinText(-d.cost) + " back" : d.cost === 0 ? "nothing" : O.coinText(d.cost); temps["sd" + (k + 1)] = (d.home ? "Send " + p.obj + " home to " + d.name : "Have " + p.obj + " brought here") + ". [" + c + " | ~" + d.days + (d.days === 1 ? " day]" : " days]"); temps["sc" + (k + 1)] = d.cost; });
+${sp_name} is in ${sp_place}. The hand works out the road and the groom's days on a slate, with whatever that stable is owed.
+*choice
+  *if (sd1 != "")
+    *selectable_if (ob_purse >= sc1) # ${sd1}
+      *set ow_send_dest 1
+      *goto ow_send_pay
+  *if (sd2 != "")
+    *selectable_if (ob_purse >= sc2) # ${sd2}
+      *set ow_send_dest 2
+      *goto ow_send_pay
+  *if (sd3 != "")
+    *selectable_if (ob_purse >= sc3) # ${sd3}
+      *set ow_send_dest 3
+      *goto ow_send_pay
+  # Walk on.
+    *goto ow_here
+
+*label ow_send_pay
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *script var O = window.Overworld, p = O.sendTargets(stats, String(stats.ow_pos))[Number(stats.ow_send_pick) - 1], d = p && p.dests[Number(stats.ow_send_dest) - 1]; stats.ow_send_name = p ? p.name : ""; stats.ow_send_to = d ? (d.home ? d.name : "here") : ""; stats.ow_send_days = d ? d.days : 0; stats.ow_send_cost = d ? d.cost : 0; stats.ow_send_paid = O.coinText(Math.abs(stats.ow_send_cost));
+  *set currency_add_amount (0 - ow_send_cost)
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+  *script window.Overworld.sendMount(stats, String(stats.ow_pos), stats.ow_send_pick, stats.ow_send_dest);
+*if (ow_send_to = "here")
+  The hand chalks ${ow_send_name}'s name on the board by the door, with the day the groom is due.
+*else
+  The hand writes out the order for a groom to lead ${ow_send_name} to ${ow_send_to}, and pins it on the board by the door.
+
+*if (ow_send_cost < 0)
+  [b][🐎 Got ${ow_send_paid} back for ${ow_send_name}'s unused board. Due in ~${ow_send_days} @{(ow_send_days = 1) day|days}.][/b]
+*else
+  [b][🐎 Paid ${ow_send_paid} to send for ${ow_send_name}. Due in ~${ow_send_days} @{(ow_send_days = 1) day|days}.][/b]
+*page_break Walk on…
+*goto ow_here
+
+*comment ── C8: leading a second mount (mount-data.js takeLead, leaveLed). The one here comes on the lead: from its tether, or out of the stable for its bill
+*comment (ow_lead_fee, worked out on the map page). Paid once per page. ──
+*label ow_mount_lead
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount (0 - ow_lead_fee)
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+  *script var R = window.MountRoster; if (R) R.takeLead(stats, R.hereIndex(stats, String(stats.ow_pos)));
+*if (ow_lead_stable)
+  The ${mount_kept} hand leads ${mount_led_name} out, and you tie the lead rein to your saddle.
+*else
+  You loose ${mount_led_name}'s tether and tie the lead rein to your saddle.
+*if (ow_lead_fee > 0)
+
+  [b][🐎 Paid ${ow_lead_fee_text} for ${mount_led_name}.][/b]
+*elseif (ow_lead_fee < 0)
+
+  [b][🐎 Got ${ow_lead_fee_text} for ${mount_led_name}.][/b]
+*page_break Walk on…
+*goto ow_here
+
+*label ow_mount_unlead
+*if (mount_unlead_page != page_id)
+  *set mount_unlead_page page_id
+  *set mount_swap_name mount_led_name
+  *script if (window.MountRoster) window.MountRoster.leaveLed(stats, String(stats.ow_pos), false);
+You untie ${mount_swap_name}'s lead rein and tether it to a post by the road.
 *page_break Walk on…
 *goto ow_here
 
@@ -1096,8 +1415,20 @@ ${ow_here_text}
 *set horse_at ""
 *set horse_where ""
 *set horse_lost_at ""
-You put two fingers to your lips and whistle, long and high, then again, and settle down to wait. Two hours go by before ${horse_name} comes picking ${horse_pos} way toward you, the end of a snapped tether swinging from the halter and the saddlebags still buckled.
+You put two fingers to your lips and whistle, long and high, then again, and settle down to wait. Two hours go by before ${horse_name} comes picking ${horse_pos} way toward you, the end of a snapped tether swinging from the halter and the ${mount_bags} still buckled.
 *page_break Take up the reins…
+*goto ow_here
+
+*comment ── C4: tether the mount ridden here and take another of the player's that is on this tile (MountRoster.focusHere with force swaps them); horse_rejoin
+*comment then puts it at the player's side if it was tethered, or ow_here offers the stable or the search for it. ──
+*label ow_mount_swap
+*comment once per page: a refresh replays this and must not swap the two back
+*if (mount_swap_page != page_id)
+  *set mount_swap_name horse_name
+  *set mount_swap_page page_id
+  *set mount_keep_lead true
+  *gosub_scene calendar horse_leave
+  *script if (window.MountRoster) window.MountRoster.focusHere(stats, String(stats.ow_pos), true);
 *goto ow_here
 
 *comment ── the old camp still holds a stash: a new camp here leaves it behind for good, so this page says what is in it and lets the player change their mind. Sets nothing. ──

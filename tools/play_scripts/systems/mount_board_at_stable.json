@@ -1,0 +1,67 @@
+{
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 6,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "ow_on": true,
+    "ow_pos": "tm",
+    "hp_max": 200,
+    "hp_current": 200,
+    "gold": 1,
+    "silver": 0,
+    "copper": 0,
+    "has_horse": true,
+    "horse_name": "Bramble",
+    "horse_sex": "gelding",
+    "horse_sub": "he",
+    "horse_sub_cap": "He",
+    "horse_obj": "him",
+    "horse_pos": "his",
+    "horse_bond": 3,
+    "mount_roster": "[{\"name\":\"Moss\",\"kind\":\"horse\",\"sex\":\"mare\",\"sub\":\"she\",\"sub_cap\":\"She\",\"obj\":\"her\",\"pos\":\"her\",\"with\":false,\"at\":\"tm\",\"where\":\"tm\",\"lost_at\":\"tm\",\"state\":\"stable\",\"stable_why\":\"boarded\",\"known\":true,\"stable_day\":2,\"paid_to\":20,\"board_note\":0,\"bags\":{}}]",
+    "mount_roster_n": 1
+  },
+  "steps": [
+    {
+      "pick": "Board Bramble at the stable here"
+    },
+    {
+      "pick": "Pay for a week"
+    }
+  ],
+  "watch": [
+    "has_horse",
+    "horse_name",
+    "horse_paid_to",
+    "mount_roster",
+    "gold",
+    "silver",
+    "copper"
+  ],
+  "expect": {
+    "vars": {
+      "has_horse": false,
+      "horse_name": "Moss",
+      "mount_roster_n": 1,
+      "gold": 0,
+      "silver": 8,
+      "copper": 6
+    },
+    "text": [
+      "leads Bramble off to a stall",
+      "Paid 1 Silver Mark, 4 Copper Bits to board Bramble for 7 days",
+      "boarded in the stable here, paid up for 14 more days"
+    ]
+  },
+  "_why": "C5: riding Bramble at Timbermouth, the player boards him for a week (2c a day, 14c); Moss, boarded here already, comes forward so her own options show."
+}

@@ -1085,6 +1085,9 @@
     var r = route(from, to);
     if (!r.ok) return { ok: false, miles: 0, walkMinutes: 0, haltMinutes: 0, minutes: 0, nightMiles: 0, duskMiles: 0, nightStops: 0, arrivalMinute: 0, arrivalDayOffset: 0 };
     var fastMount = !!(mounted && bondedMount), kind = mountKind(mounted);
+    // C8: leading a second mount (mount-data.js syncLed): the slower kind's pace, the trusted pace only when both are trusted, and the lead's drag after the terrain
+    var led = mounted && mounted === true && root.stats && root.stats.mount_led_name ? root.stats : null;
+    if (led) { kind = { pace: Math.max(kind.pace, hNum(led.horse_pace)), trustedPace: Math.max(kind.trustedPace, hNum(led.horse_pace_trusted)) }; if (!hTrue(led.mount_led_trust)) fastMount = false; }
     var t = Math.max(0, Math.floor(Number(startMinute) || 0)) % 1440;
     var dayOffset = 0, walk = 0, halt = 0, nightMiles = 0, duskMiles = 0, stops = 0, ends = [];
     function advance(n) { t += n; while (t >= 1440) { t -= 1440; dayOffset++; } }
@@ -1101,6 +1104,8 @@
         if (mounted) pace = Math.round(pace * (fastMount ? kind.trustedPace : kind.pace) / 100);
         // the terrain of this leg: a mile of pathless forest takes twice the time (calendar.txt travel_step applies the same percent, so the forecast and the trip agree)
         pace = Math.round(pace * (r.legs[i].pace || 100) / 100);
+        // C8: a led mount drags 10% on a road or track, 25% off them (calendar.txt travel_step, the same order)
+        if (led) pace = Math.round(pace * ((r.legs[i].pace || 100) === 100 ? 110 : 125) / 100);
         // an overloaded pack, after the terrain (calendar.txt travel_step does the same, in the same order)
         if (slow > 0) pace = Math.round(pace * (100 + slow) / 100);
         if (dark) nightMiles++;
@@ -1163,18 +1168,134 @@
   }
   // Step 5: a stable holds a horse for HORSE_HOLD_DAYS, then sells it, saddlebags and all; the toast (index.html showHorseToast) says so. The horse is gone for good.
   var HORSE_HOLD_DAYS = 10;
-  function horseHoldLeft(s) { return hNum(s.horse_stable_day) + HORSE_HOLD_DAYS - hNum(s.campaign_day); }
+  // C5: a mount boarded at a stable (horse_stable_why "boarded") is paid for through horse_paid_to; once that day is past the stable holds it BOARD_HOLD_DAYS more, then sells it.
+  var BOARD_HOLD_DAYS = 30;
+  function boarded(s) { return s.horse_state === "stable" && s.horse_stable_why === "boarded"; }
+  // C6: the player's homes stall mounts and never sell one. Two stalls each: the mews behind No. 7 Lantern Lane (its stable upgrade), where the lane boy's wage
+  // of 1c a day a mount runs up as a bill paid on taking the mount out, and the byre at the Pellam farm (pf_owned), free. Keyed by the map tile.
+  var HOMES = {
+    pv: { stalls: 2, rate: 1, name: "your mews on Lantern Lane", owned: function (s) { return hTrue(s.mw_holding_owned) && hTrue(s.mw_holding_stable_upgrade); } },
+    fv: { stalls: 2, rate: 0, name: "the byre at the Pellam farm", owned: function (s) { return hTrue(s.pf_owned); } }
+  };
+  function homeAt(s, tile) { var h = HOMES[String(tile)]; return h && h.owned(s) ? h : null; }
+  function atHome(s) { return s.horse_state === "stable" && s.horse_stable_why === "home"; }
+  // Stalls still empty at the home on this tile (0 where there is none).
+  function homeFree(s, tile) {
+    var h = homeAt(s, tile), R = root.MountRoster;
+    if (!h) return 0;
+    var used = (R ? R.views(s) : [s]).filter(function (v) { return (atHome(v) || (v.horse_state === "sent" && hTrue(v.horse_send_home))) && String(v.horse_at) === String(tile); }).length;
+    return Math.max(0, h.stalls - used);
+  }
+  function horseHoldLeft(s) { if (atHome(s)) return Infinity; return boarded(s) ? hNum(s.horse_paid_to) + BOARD_HOLD_DAYS - hNum(s.campaign_day) : hNum(s.horse_stable_day) + HORSE_HOLD_DAYS - hNum(s.campaign_day); }
+  // The days of board still paid for (0 once the board has run out).
+  function boardLeft(s) { return boarded(s) ? Math.max(0, hNum(s.horse_paid_to) - hNum(s.campaign_day)) : 0; }
+  // The copper a day a stable on this tile asks for the mount's kind (mount-data.js board), or 0 where there is no stable (not a village, town or city).
+  function boardRate(s, tile) {
+    var n = NODES[String(tile)], k = n && n.kind, b = mountKind(MKof(s)).board;
+    if (k !== "village" && k !== "town" && k !== "city") return 0;
+    return k === "village" ? b.village : b.town;
+  }
   function horseSold(s) {
     var P = root.InventoryPanel, n = NODES[String(s.horse_at)], bags = (P && P.containerSummary) ? P.containerSummary("saddlebags", s, 5) : { n: 0, list: "" };
     if (P && P.emptyContainer) P.emptyContainer("saddlebags", s);
-    s.horse_toast = "The stable at " + (n ? n.name : "the town") + " has sold " + String(s.horse_name) + (bags.n > 0 ? ", with everything in the saddlebags: " + bags.list + "." : ".");
+    var w = mountKind(MKof(s)).words || { kept: "stable", bags: "saddlebags" };
+    // several mounts can be sold on one night (C2): each notice joins the ones already waiting
+    s.horse_toast = (s.horse_toast ? s.horse_toast + " " : "") + "The " + w.kept + " at " + (n ? n.name : "the town") + " has sold " + String(s.horse_name) + (bags.n > 0 ? ", with everything in the " + w.bags + ": " + bags.list + "." : ".");
     ["horse_at", "horse_where", "horse_lost_at", "horse_state", "horse_stable_why", "horse_news"].forEach(function (k) { s[k] = ""; });
-    s.has_horse = false; s.horse_known = false; s.horse_bond = 0; s.horse_groom_day = 0; s.horse_feed_day = 0; s.horse_miles_since_shoe = 0; s.horse_loose_shoe = false; s.horse_owed = 0; s.horse_unpaid_days = 0;
+    s.has_horse = false; s.horse_known = false; s.horse_bond = 0; s.horse_groom_day = 0; s.horse_feed_day = 0; s.horse_miles_since_shoe = 0; s.horse_loose_shoe = false; s.horse_owed = 0; s.horse_unpaid_days = 0; s.horse_paid_to = 0; s.horse_board_note = 0;
   }
-  function horseNight(s, r1, r2, r3, r4) {
+  // C5: the two notices for a boarded mount, each once (horse_board_note 1 and 2): two days of board left, and the board run out.
+  function boardNotice(s) {
+    var left = hNum(s.horse_paid_to) - hNum(s.campaign_day), note = hNum(s.horse_board_note), n = NODES[String(s.horse_at)], w = mountKind(MKof(s)).words || { kept: "stable" };
+    var where = "the " + w.kept + " at " + (n ? n.name : "the town"), msg = "";
+    if (left < 0 && note < 2) { s.horse_board_note = 2; msg = "The board you paid for " + String(s.horse_name) + " at " + where + " has run out. The " + w.kept + " holds " + String(s.horse_obj || "it") + " " + BOARD_HOLD_DAYS + " more days, then sells " + String(s.horse_obj || "it") + "."; }
+    else if (left >= 0 && left <= 2 && note < 1) { s.horse_board_note = 1; msg = "The board you paid for " + String(s.horse_name) + " at " + where + " runs out " + (left === 0 ? "today." : left === 1 ? "tomorrow." : "in 2 days."); }
+    if (msg) s.horse_toast = (s.horse_toast ? s.horse_toast + " " : "") + msg;
+  }
+  // C5b: board paid ahead for a boarded mount from the stable on this tile. Every boarded mount of the player's is listed (the slot first, then the roster, in
+  // MountRoster.views order); one boarded at another stable costs POST_FEE more, for the post rider who carries the coin there. pick is 1-based in that order.
+  var POST_FEE = 10;
+  function hasStable(tile) { var n = NODES[String(tile)], k = n && n.kind; return k === "village" || k === "town" || k === "city"; }
+  function postTargets(s, tile) {
+    var R = root.MountRoster, out = [], slot = R ? R.slotFull(s) : true;
+    if (!hasStable(tile)) return out;
+    (R ? R.views(s) : [s]).forEach(function (v, j) {
+      if (!boarded(v)) return;
+      var n = NODES[String(v.horse_at)];
+      out.push({ view: j, roster: slot ? j - 1 : j, name: String(v.horse_name), place: n ? n.name : "", rate: boardRate(v, v.horse_at), left: hNum(v.horse_paid_to) - hNum(s.campaign_day), fee: String(v.horse_at) === String(tile) ? 0 : POST_FEE });
+    });
+    return out;
+  }
+  // The cost of days more board for the pick'th target (0 when there is none).
+  function postCost(s, tile, pick, days) { var p = postTargets(s, tile)[hNum(pick) - 1]; return p ? p.fee + p.rate * hNum(days) : 0; }
+  // Adds the days to that mount's horse_paid_to. Days owed past a run-out board are paid first, as the paid-to day only moves on. The notices start again
+  // when the board is more than 2 days ahead once more. Returns the name, or "" when there is no such target.
+  function postBoard(s, tile, pick, days) {
+    var p = postTargets(s, tile)[hNum(pick) - 1], R = root.MountRoster;
+    if (!p) return "";
+    var add = function (v) { v.horse_paid_to = hNum(v.horse_paid_to) + hNum(days); var left = hNum(v.horse_paid_to) - hNum(v.campaign_day); v.horse_board_note = left > 2 ? 0 : left >= 0 ? Math.max(1, hNum(v.horse_board_note)) : 2; };
+    if (p.roster < 0) add(s);
+    else { var list = R.list(s); R.withRecord(s, list[p.roster], add); R.save(s, list); }
+    return p.name;
+  }
+  // C7: sending for a mount. From the stable on this tile the player has a mount boarded or stalled at home elsewhere brought here, or sent home (a home on
+  // another tile with a stall free). A groom leads it SEND_MILES_A_DAY miles a day; the fee is SEND_BASE plus SEND_DAY a day on the road, plus whatever the
+  // stable it leaves is owed (or less what it hands back for unused board, horseFee). On the road it is horse_state "sent", horse_at the place it is going,
+  // due on horse_arrive_day; horse_send_home says it goes into a home's stall there. It arrives on that night (sentNight).
+  var SEND_MILES_A_DAY = 20, SEND_BASE = 10, SEND_DAY = 10;
+  function sendTargets(s, tile) {
+    var R = root.MountRoster, out = [], slot = R ? R.slotFull(s) : true;
+    if (!hasStable(tile)) return out;
+    (R ? R.views(s) : [s]).forEach(function (v, j) {
+      if (v.horse_state !== "stable" || !hTrue(v.horse_known) || (v.horse_stable_why !== "boarded" && v.horse_stable_why !== "home")) return;
+      var from = String(v.horse_at), n = NODES[from], dests = [];
+      var add = function (to, home) {
+        if (to === from) return;
+        var r = route(from, to);
+        if (!r.ok) return;
+        var days = Math.max(1, Math.ceil(r.miles / SEND_MILES_A_DAY)), h = home ? homeAt(s, to) : null;
+        dests.push({ tile: to, home: !!home, name: home ? h.name : "the " + ((mountKind(MKof(v)).words || {}).kept || "stable") + " at " + NODES[to].name, miles: r.miles, days: days, cost: SEND_BASE + SEND_DAY * days + horseFee(v) });
+      };
+      add(String(tile), false);
+      Object.keys(HOMES).forEach(function (id) { if (homeAt(s, id) && homeFree(s, id) > 0) add(id, true); });
+      if (!dests.length) return;
+      var hm = v.horse_stable_why === "home" ? homeAt(s, from) : null;
+      out.push({ roster: slot ? j - 1 : j, name: String(v.horse_name), obj: String(v.horse_obj || "it"), place: hm ? hm.name : "the " + ((mountKind(MKof(v)).words || {}).kept || "stable") + " at " + (n ? n.name : ""), dests: dests });
+    });
+    return out;
+  }
+  // Puts the pick'th target (1-based) on the road to its d'th destination. Returns the name, or "" when there is no such pair.
+  function sendMount(s, tile, pick, d) {
+    var p = sendTargets(s, tile)[hNum(pick) - 1], R = root.MountRoster, to = p && p.dests[hNum(d) - 1];
+    if (!to) return "";
+    var go = function (v) {
+      v.horse_state = "sent"; v.horse_stable_why = ""; v.horse_at = to.tile; v.horse_where = to.tile; v.horse_lost_at = to.tile; v.horse_known = true;
+      v.horse_arrive_day = hNum(v.campaign_day) + to.days; v.horse_send_home = to.home; v.horse_paid_to = 0; v.horse_board_note = 0; v.horse_owed = 0;
+      v.horse_stable_name = (NODES[to.tile] || {}).name || "";
+    };
+    if (p.roster < 0) go(s);
+    else { var list = R.list(s); R.withRecord(s, list[p.roster], go); R.save(s, list); }
+    return p.name;
+  }
+  // The night a mount on the road arrives: into the home's stall, or boarded at the stable there from today, its board owed from then on (horseFee) and
+  // held like any boarded mount once collected late (horseHoldLeft). The notice says it is there.
+  function sentNight(s) {
+    var today = hNum(s.campaign_day);
+    if (today < hNum(s.horse_arrive_day)) return;
+    var home = hTrue(s.horse_send_home), h = home ? homeAt(s, s.horse_at) : null, n = NODES[String(s.horse_at)], w = mountKind(MKof(s)).words || { kept: "stable" };
+    s.horse_state = "stable"; s.horse_stable_day = today; s.horse_send_home = false;
+    if (h) s.horse_stable_why = "home";
+    else { s.horse_stable_why = "boarded"; s.horse_paid_to = today; s.horse_board_note = 2; }
+    var msg = String(s.horse_name) + " has reached " + (h ? h.name : "the " + w.kept + " at " + (n ? n.name : "the town")) + ".";
+    s.horse_toast = (s.horse_toast ? s.horse_toast + " " : "") + msg;
+  }
+  // mountOnly: the mount's night alone and not the camp stash's, for a mount in the roster (rosterNights), so the stash is rolled once a night
+  function horseNight(s, r1, r2, r3, r4, mountOnly) {
     var P = root.InventoryPanel;
+    if (s.horse_state === "sent") sentNight(s);
     if (s.horse_state === "stable" && horseHoldLeft(s) < 0) horseSold(s);
-    if (s.horse_at && !hTrue(s.has_horse) && s.horse_state !== "stable") {
+    if (boarded(s)) boardNotice(s);
+    if (s.horse_at && !hTrue(s.has_horse) && s.horse_state !== "stable" && s.horse_state !== "sent") {
       var bond = hNum(s.horse_bond), graze = bond <= 2 ? 2 : bond <= 5 ? 4 : 6, tile = String(s.horse_at);
       if (hNum(s.campaign_day) - hNum(s.horse_left_day) > graze) horseToStable(s);
       // Step 6: every 2 days alone costs 1 bond (never below 0); a stable tends the horse, so this stops once it is at one.
@@ -1189,14 +1310,32 @@
         else if (hNum(r2) <= 50 && P && P.loseUnit) { var nm = P.loseUnit("saddlebags", s, r3); if (nm) s.horse_news = (s.horse_news ? s.horse_news + ", " : "") + nm; }
       }
     }
-    if (campStands(s) && !(hTrue(s.ow_on) && String(s.ow_pos) === String(s.camp_tile)) && P && P.containerSummary && P.containerSummary("camp", s).n > 0 && hNum(r4) <= nightOdds(s, String(s.camp_tile), false) / 2) {
+    if (!mountOnly && campStands(s) && !(hTrue(s.ow_on) && String(s.ow_pos) === String(s.camp_tile)) && P && P.containerSummary && P.containerSummary("camp", s).n > 0 && hNum(r4) <= nightOdds(s, String(s.camp_tile), false) / 2) {
       var lost = P.loseUnit("camp", s, r3);
       if (lost) s.camp_stash_news = (s.camp_stash_news ? s.camp_stash_news + ", " : "") + lost;
     }
   }
+  // Every mount in the roster (mount-data.js MountRoster) has the same night as the one in the slot: the hold and the sale at a stable, the nightly roll
+  // and the neglect for one left on a tile. calendar.txt horse_away_nights calls it once a night after horseNight. Each mount rolls its own four numbers,
+  // drawn from the night's (hash100), so a run replays the same. A mount the stable sold leaves the roster (horseSold empties its place and leaves it unridden).
+  function rosterNights(s, r1, r2, r3, r4) {
+    var R = root.MountRoster;
+    if (!R) return;
+    var list = R.list(s), day = hNum(s.campaign_day);
+    if (!list.length) return;
+    list.forEach(function (rec, i) {
+      var roll = function (r, k) { return Math.floor(hash100(day * 31 + i * 7 + k, hNum(r)) / 100) + 1; };
+      R.withRecord(s, rec, function (t) { horseNight(t, roll(r1, 1), roll(r2, 2), roll(r3, 3), roll(r4, 4), true); });
+    });
+    R.save(s, list.filter(function (rec) { return !!rec.at || rec.with; }));
+  }
+
   // What the stable asks: the board for each day the horse waited (1 copper a day at a village, 2 elsewhere), plus 5 Silver Marks to the finder for a horse brought in loose,
   // or the board the player already owed for one it kept.
+  // C5: for a boarded mount it is the board for the days past horse_paid_to, or less than nothing (the unused days handed back) when it is taken out early.
   function horseFee(s) {
+    if (boarded(s)) return boardRate(s, s.horse_at) * (hNum(s.campaign_day) - hNum(s.horse_paid_to));
+    if (atHome(s)) return ((HOMES[String(s.horse_at)] || {}).rate || 0) * Math.max(0, hNum(s.campaign_day) - hNum(s.horse_stable_day));
     var b = mountKind(MKof(s)).board, n = NODES[String(s.horse_at)], rate = n && n.kind === "village" ? b.village : b.town, board = rate * Math.max(0, hNum(s.campaign_day) - hNum(s.horse_stable_day));
     return board + (s.horse_stable_why === "kept" ? hNum(s.horse_owed) : 50);
   }
@@ -1284,5 +1423,5 @@
     stats.wx_queue = JSON.stringify(queue);
   }
 
-  root.Overworld = { weatherZones: WEATHER_ZONES, weatherProfiles: WEATHER_PROFILES, weatherFields: WEATHER_FIELDS, districtZone: DISTRICT_ZONE, defaultWeatherZone: DEFAULT_WEATHER_ZONE, weatherZoneOf: weatherZoneOf, weatherSync: weatherSync, governmentOf: governmentOf, weatherRollBegin: weatherRollBegin, weatherRollNext: weatherRollNext, isOpen: isOpen, MINUTES_PER_MILE: MINUTES_PER_MILE, features: FEATURES, terrains: TERRAIN, nodes: NODES, edges: EDGES, territories: TERRITORIES, coinText: coinText, horseNight: horseNight, horseFee: horseFee, horseHoldLeft: horseHoldLeft, nearestStable: nearestStable, inWhistleRange: inWhistleRange, dangerOf: function (id) { return dangerOf(NODES[id]); }, route: route, tollOn: tollOn, tolls: TOLLS, duration: duration, span: span, label: label, travelPlan: travelPlan, north: NORTH, hash100: hash100, dangerOfNode: dangerOf, kindIn: kindIn, haltEligible: haltEligible, daylightStart: DAYLIGHT_START, duskStart: DUSK_START, nightStart: NIGHT_START };
+  root.Overworld = { weatherZones: WEATHER_ZONES, weatherProfiles: WEATHER_PROFILES, weatherFields: WEATHER_FIELDS, districtZone: DISTRICT_ZONE, defaultWeatherZone: DEFAULT_WEATHER_ZONE, weatherZoneOf: weatherZoneOf, weatherSync: weatherSync, governmentOf: governmentOf, weatherRollBegin: weatherRollBegin, weatherRollNext: weatherRollNext, isOpen: isOpen, MINUTES_PER_MILE: MINUTES_PER_MILE, features: FEATURES, terrains: TERRAIN, nodes: NODES, edges: EDGES, territories: TERRITORIES, coinText: coinText, horseNight: horseNight, rosterNights: rosterNights, horseFee: horseFee, horseHoldLeft: horseHoldLeft, boardRate: boardRate, boardLeft: boardLeft, postTargets: postTargets, sendTargets: sendTargets, sendMount: sendMount, homeAt: homeAt, homeFree: homeFree, postCost: postCost, postBoard: postBoard, nearestStable: nearestStable, inWhistleRange: inWhistleRange, dangerOf: function (id) { return dangerOf(NODES[id]); }, route: route, tollOn: tollOn, tolls: TOLLS, duration: duration, span: span, label: label, travelPlan: travelPlan, north: NORTH, hash100: hash100, dangerOfNode: dangerOf, kindIn: kindIn, haltEligible: haltEligible, daylightStart: DAYLIGHT_START, duskStart: DUSK_START, nightStart: NIGHT_START };
 })(typeof window !== "undefined" ? window : global);

@@ -916,7 +916,26 @@ ${combat_player_dmg_roll_banner}
     *temp cea_sg_id combat_enemy_cast_spell
     *if ((cea_sg_id = "") and (not(combat_enemy_used_sidearm)))
       *set cea_sg_id {(("combat_enemy" & combat_active_target) & "_spell_base_id")}
-    *if ((cea_sg_id = "shocking_grasp") and ((((armor_type = "brigandine") or (armor_type = "chain_jack")) or ((armor_type = "plate_harness") or (armor_type = "ring_mail"))) or (armor_type = "breastplate")))
+    *temp cea_in_metal false
+    *if (armor_type = "brigandine")
+      *set cea_in_metal true
+    *if (armor_type = "chain_jack")
+      *set cea_in_metal true
+    *if (armor_type = "plate_harness")
+      *set cea_in_metal true
+    *if (armor_type = "ring_mail")
+      *set cea_in_metal true
+    *if (armor_type = "breastplate")
+      *set cea_in_metal true
+    *if (armor_type = "scale_mail")
+      *set cea_in_metal true
+    *if (armor_type = "half_plate")
+      *set cea_in_metal true
+    *if (armor_type = "chain_mail")
+      *set cea_in_metal true
+    *if (armor_type = "splint_mail")
+      *set cea_in_metal true
+    *if ((cea_sg_id = "shocking_grasp") and (cea_in_metal))
       *set combat_enemy_advantage true
       *set cea_def_metal true
     *temp cea_dis false

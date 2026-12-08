@@ -1,0 +1,62 @@
+{
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 6,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "ow_on": true,
+    "ow_pos": "bx",
+    "ab_seen": true,
+    "ab_x2_found": true,
+    "ab_brigands": "dead",
+    "hp_max": 200,
+    "hp_current": 200,
+    "has_horse": true,
+    "horse_name": "Bramble",
+    "horse_sex": "gelding",
+    "horse_sub": "he",
+    "horse_sub_cap": "He",
+    "horse_obj": "him",
+    "horse_pos": "his",
+    "horse_bond": 3,
+    "mount_roster": "[{\"name\":\"Moss\",\"kind\":\"horse\",\"sex\":\"mare\",\"sub\":\"she\",\"sub_cap\":\"She\",\"obj\":\"her\",\"pos\":\"her\",\"with\":true,\"bond\":4,\"bags\":{}}]",
+    "mount_roster_n": 1,
+    "mount_led_name": "Moss",
+    "mount_led_on": true,
+    "mount_led_kind": "horse",
+    "mount_led_trust": false
+  },
+  "steps": [
+    {
+      "pick": "Saddle Moss and lead Bramble instead"
+    }
+  ],
+  "watch": [
+    "horse_name",
+    "horse_bond",
+    "mount_led_name",
+    "mount_led_trust"
+  ],
+  "expect": {
+    "vars": {
+      "horse_name": "Moss",
+      "horse_bond": 4,
+      "mount_led_name": "Bramble",
+      "mount_led_trust": false
+    },
+    "text": [
+      "You shift the saddle onto Moss and tie Bramble's lead rein behind.",
+      "Bramble follows on the lead rein behind Moss."
+    ]
+  },
+  "_why": "C8b: switching mounts on the road: ride Moss, lead Bramble (bond 3, so the trusted pace stays off)."
+}

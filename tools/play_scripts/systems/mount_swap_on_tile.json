@@ -1,0 +1,57 @@
+{
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 6,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "ow_on": true,
+    "ow_pos": "bx",
+    "ab_seen": true,
+    "ab_x2_found": true,
+    "ab_brigands": "dead",
+    "hp_max": 200,
+    "hp_current": 200,
+    "has_horse": true,
+    "horse_name": "Bramble",
+    "horse_sex": "gelding",
+    "horse_sub": "he",
+    "horse_sub_cap": "He",
+    "horse_obj": "him",
+    "horse_pos": "his",
+    "horse_bond": 3,
+    "mount_roster": "[{\"name\":\"Moss\",\"kind\":\"horse\",\"sex\":\"mare\",\"sub\":\"she\",\"sub_cap\":\"She\",\"obj\":\"her\",\"pos\":\"her\",\"with\":false,\"at\":\"bx\",\"where\":\"bx\",\"lost_at\":\"bx\",\"state\":\"\",\"left_day\":5,\"bond\":4,\"bags\":{}}]",
+    "mount_roster_n": 1
+  },
+  "steps": [
+    {
+      "pick": "Tether Bramble here and see to Moss"
+    }
+  ],
+  "watch": [
+    "has_horse",
+    "horse_name",
+    "mount_roster_n",
+    "mount_roster"
+  ],
+  "expect": {
+    "vars": {
+      "has_horse": true,
+      "horse_name": "Moss",
+      "mount_roster_n": 1
+    },
+    "text": [
+      "You leave Bramble tethered here.",
+      "is where you left"
+    ]
+  },
+  "_why": "C4: riding Bramble, the player finds Moss tethered at the barrow and swaps: Bramble is left tethered there (in the roster), Moss comes along."
+}

@@ -1,0 +1,79 @@
+{
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 20,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "ow_on": true,
+    "ow_pos": "lg",
+    "hp_max": 200,
+    "hp_current": 200,
+    "gold": 1,
+    "silver": 0,
+    "copper": 0,
+    "has_horse": false,
+    "horse_name": "Moss",
+    "horse_sex": "mare",
+    "horse_sub": "she",
+    "horse_sub_cap": "She",
+    "horse_obj": "her",
+    "horse_pos": "her",
+    "horse_bond": 5,
+    "horse_at": "tm",
+    "horse_where": "tm",
+    "horse_lost_at": "tm",
+    "horse_state": "stable",
+    "horse_stable_why": "boarded",
+    "horse_known": true,
+    "horse_stable_day": 10,
+    "horse_paid_to": 25
+  },
+  "steps": [
+    {
+      "pick": "Send for one of your mounts"
+    },
+    {
+      "pick": "Moss, in the stable at Timbermouth"
+    },
+    {
+      "pick": "Have her brought here"
+    }
+  ],
+  "watch": [
+    "horse_state",
+    "horse_at",
+    "horse_arrive_day",
+    "horse_send_home",
+    "gold",
+    "silver",
+    "copper"
+  ],
+  "expect": {
+    "vars": {
+      "has_horse": false,
+      "horse_state": "sent",
+      "horse_at": "lg",
+      "horse_arrive_day": 22,
+      "gold": 0,
+      "silver": 8,
+      "copper": 0
+    },
+    "text": [
+      "walk a beast down the roads",
+      "Moss is in the stable at Timbermouth.",
+      "chalks Moss's name on the board",
+      "Paid 2 Silver Marks to send for Moss. Due in ~2 days.",
+      "A groom is bringing Moss here down the roads, due on day 22."
+    ]
+  },
+  "_why": "C7: at Langston, the player sends for Moss, boarded at Timbermouth through day 25: 32 miles is 2 days, 10c + 20c, less 10c of unused board."
+}

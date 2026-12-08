@@ -14,7 +14,7 @@ window.MARKET_DEFS = {
   },
   "goods": {
    "brigandine": {
-    "base": 90,
+    "base": 140,
     "target": 5,
     "stock0": 5,
     "buyPct": 0.5,
@@ -34,7 +34,7 @@ window.MARKET_DEFS = {
     }
    },
    "chain_jack": {
-    "base": 260,
+    "base": 200,
     "target": 3,
     "stock0": 3,
     "buyPct": 0.5,
@@ -50,7 +50,7 @@ window.MARKET_DEFS = {
     }
    },
    "plate_harness": {
-    "base": 950,
+    "base": 1500,
     "target": 3,
     "stock0": 3,
     "buyPct": 0.5,
@@ -229,6 +229,46 @@ window.MARKET_DEFS = {
       {
        "good": "iron_bar",
        "share": 0.35
+      }
+     ]
+    }
+   },
+   "half_plate": {
+    "base": 750,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.5
+      },
+      {
+       "good": "leather",
+       "share": 0.15
+      }
+     ]
+    }
+   },
+   "splint_mail": {
+    "base": 850,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.5
+      },
+      {
+       "good": "leather",
+       "share": 0.2
       }
      ]
     }
@@ -594,6 +634,44 @@ window.MARKET_DEFS = {
       {
        "good": "iron_bar",
        "share": 0.45
+      }
+     ]
+    }
+   },
+   "scale_mail": {
+    "base": 260,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.4
+      },
+      {
+       "good": "leather",
+       "share": 0.2
+      }
+     ]
+    }
+   },
+   "chain_mail": {
+    "base": 420,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.6
       }
      ]
     }
@@ -1633,15 +1711,15 @@ window.MARKET_DEFS = {
   },
   "goods": {
    "brigandine": {
-    "base": 90,
+    "base": 140,
     "target": 5,
     "stock0": 5,
-    "buyPct": 0.344,
+    "buyPct": 0.35,
     "mult": 1,
     "sells": false
    },
    "chain_jack": {
-    "base": 260,
+    "base": 200,
     "target": 3,
     "stock0": 3,
     "buyPct": 0.35,
@@ -1649,10 +1727,10 @@ window.MARKET_DEFS = {
     "sells": false
    },
    "plate_harness": {
-    "base": 950,
+    "base": 1500,
     "target": 3,
     "stock0": 3,
-    "buyPct": 0.349,
+    "buyPct": 0.35,
     "mult": 1,
     "sells": false
    },
@@ -2185,6 +2263,54 @@ window.MARKET_DEFS = {
     "buyPct": 0.35,
     "mult": 1,
     "sells": false
+   },
+   "scale_mail": {
+    "base": 260,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false
+   },
+   "half_plate": {
+    "base": 750,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.349,
+    "mult": 1,
+    "sells": false
+   },
+   "chain_mail": {
+    "base": 420,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false
+   },
+   "splint_mail": {
+    "base": 850,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.349,
+    "mult": 1,
+    "sells": false
+   },
+   "padded_armor": {
+    "base": 55,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.345,
+    "mult": 1,
+    "sells": false
+   },
+   "leather_armor": {
+    "base": 75,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.347,
+    "mult": 1,
+    "sells": false
    }
   }
  },
@@ -2304,6 +2430,42 @@ window.MARKET_DEFS = {
       {
        "good": "iron_bar",
        "share": 0.45
+      }
+     ]
+    }
+   },
+   "padded_armor": {
+    "base": 55,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.491,
+    "mult": 1,
+    "world": {
+     "tile": "tm",
+     "inputs": [
+      {
+       "good": "linen",
+       "share": 0.35
+      },
+      {
+       "good": "wool_cloth",
+       "share": 0.25
+      }
+     ]
+    }
+   },
+   "leather_armor": {
+    "base": 75,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.493,
+    "mult": 1,
+    "world": {
+     "tile": "tm",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.55
       }
      ]
     }
@@ -2920,8 +3082,44 @@ window.MARKET_DEFS = {
      ]
     }
    },
+   "scale_mail": {
+    "base": 260,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.4
+      },
+      {
+       "good": "leather",
+       "share": 0.2
+      }
+     ]
+    }
+   },
+   "chain_mail": {
+    "base": 420,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.6
+      }
+     ]
+    }
+   },
    "brigandine": {
-    "base": 90,
+    "base": 140,
     "target": 4,
     "stock0": 4,
     "buyPct": 0.5,
@@ -2942,7 +3140,7 @@ window.MARKET_DEFS = {
     }
    },
    "chain_jack": {
-    "base": 260,
+    "base": 200,
     "target": 3,
     "stock0": 3,
     "buyPct": 0.5,
@@ -2959,7 +3157,7 @@ window.MARKET_DEFS = {
     }
    },
    "plate_harness": {
-    "base": 950,
+    "base": 1500,
     "target": 3,
     "stock0": 3,
     "buyPct": 0.5,
@@ -3285,6 +3483,48 @@ window.MARKET_DEFS = {
       {
        "good": "iron_bar",
        "share": 0.45
+      }
+     ]
+    }
+   },
+   "half_plate": {
+    "base": 750,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.5
+      },
+      {
+       "good": "leather",
+       "share": 0.15
+      }
+     ]
+    }
+   },
+   "splint_mail": {
+    "base": 850,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.5
+      },
+      {
+       "good": "leather",
+       "share": 0.2
       }
      ]
     }
@@ -3825,7 +4065,7 @@ window.MARKET_DEFS = {
   },
   "goods": {
    "brigandine": {
-    "base": 90,
+    "base": 140,
     "target": 4,
     "stock0": 4,
     "buyPct": 0.5,
@@ -3845,7 +4085,7 @@ window.MARKET_DEFS = {
     }
    },
    "chain_jack": {
-    "base": 260,
+    "base": 200,
     "target": 3,
     "stock0": 3,
     "buyPct": 0.5,
@@ -4060,8 +4300,64 @@ window.MARKET_DEFS = {
      ]
     }
    },
+   "chain_mail": {
+    "base": 420,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.6
+      }
+     ]
+    }
+   },
+   "half_plate": {
+    "base": 750,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.5
+      },
+      {
+       "good": "leather",
+       "share": 0.15
+      }
+     ]
+    }
+   },
+   "splint_mail": {
+    "base": 850,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.5
+      },
+      {
+       "good": "leather",
+       "share": 0.2
+      }
+     ]
+    }
+   },
    "plate_harness": {
-    "base": 950,
+    "base": 1500,
     "target": 3,
     "stock0": 3,
     "buyPct": 0.5,
@@ -4370,6 +4666,27 @@ window.MARKET_DEFS = {
       {
        "good": "iron_bar",
        "share": 0.45
+      }
+     ]
+    }
+   },
+   "scale_mail": {
+    "base": 260,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.4
+      },
+      {
+       "good": "leather",
+       "share": 0.2
       }
      ]
     }
@@ -13797,6 +14114,13 @@ window.MARKET_DEFS = {
     "buyPct": 0.5,
     "mult": 1
    },
+   "leather_armor": {
+    "base": 75,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.493,
+    "mult": 1
+   },
    "raw_hide": {
     "base": 8,
     "target": 30,
@@ -13901,10 +14225,10 @@ window.MARKET_DEFS = {
   },
   "goods": {
    "brigandine": {
-    "base": 90,
+    "base": 140,
     "target": 3,
     "stock0": 3,
-    "buyPct": 0.344,
+    "buyPct": 0.35,
     "mult": 1,
     "world": {
      "tile": "ad",
@@ -13953,7 +14277,7 @@ window.MARKET_DEFS = {
     }
    },
    "chain_jack": {
-    "base": 260,
+    "base": 200,
     "target": 3,
     "stock0": 3,
     "buyPct": 0.35,
@@ -14087,6 +14411,46 @@ window.MARKET_DEFS = {
     "buyPct": 0.25,
     "mult": 1
    },
+   "scale_mail": {
+    "base": 260,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.35,
+    "mult": 1,
+    "world": {
+     "tile": "ad",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.4
+      },
+      {
+       "good": "leather",
+       "share": 0.2
+      }
+     ]
+    }
+   },
+   "padded_armor": {
+    "base": 55,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.345,
+    "mult": 1,
+    "world": {
+     "tile": "ad",
+     "inputs": [
+      {
+       "good": "linen",
+       "share": 0.35
+      },
+      {
+       "good": "wool_cloth",
+       "share": 0.25
+      }
+     ]
+    }
+   },
    "ring_mail": {
     "base": 140,
     "target": 3,
@@ -14100,6 +14464,82 @@ window.MARKET_DEFS = {
       {
        "good": "iron_bar",
        "share": 0.45
+      }
+     ]
+    }
+   },
+   "half_plate": {
+    "base": 750,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.349,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ad",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.5
+      },
+      {
+       "good": "leather",
+       "share": 0.15
+      }
+     ]
+    }
+   },
+   "chain_mail": {
+    "base": 420,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ad",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.6
+      }
+     ]
+    }
+   },
+   "splint_mail": {
+    "base": 850,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.349,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ad",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.5
+      },
+      {
+       "good": "leather",
+       "share": 0.2
+      }
+     ]
+    }
+   },
+   "leather_armor": {
+    "base": 75,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.347,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ad",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.55
       }
      ]
     }
@@ -14482,6 +14922,397 @@ window.MARKET_DEFS = {
       {
        "good": "wool_cloth",
        "share": 0.5
+      }
+     ]
+    }
+   },
+   "poisoners_robes": {
+    "base": 900,
+    "target": 1,
+    "stock0": 0,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false,
+    "fixed": true
+   }
+  }
+ },
+ "afdraper": {
+  "id": "afdraper",
+  "title": "The Shuttle & Bolt",
+  "tier": "town shop",
+  "purseTarget": 1500,
+  "regen": {
+   "stock": 0.1,
+   "purse": 0.1
+  },
+  "goods": {
+   "linen_tunic": {
+    "base": 30,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "linen",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "wool_doublet": {
+    "base": 60,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.45
+      },
+      {
+       "good": "linen",
+       "share": 0.1
+      }
+     ]
+    }
+   },
+   "greatcoat": {
+    "base": 80,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.6
+      }
+     ]
+    }
+   },
+   "raincoat": {
+    "base": 90,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.35
+      },
+      {
+       "good": "beeswax",
+       "share": 0.2
+      }
+     ]
+    }
+   },
+   "wool_cloak": {
+    "base": 35,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.55
+      }
+     ]
+    }
+   },
+   "straw_hat": {
+    "base": 8,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.375,
+    "mult": 1
+   },
+   "wool_cap": {
+    "base": 12,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.333,
+    "mult": 1,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "felt_hat": {
+    "base": 20,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "rain_hood": {
+    "base": 30,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.25
+      },
+      {
+       "good": "beeswax",
+       "share": 0.15
+      }
+     ]
+    }
+   },
+   "leather_gloves": {
+    "base": 35,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.45
+      }
+     ]
+    }
+   },
+   "lined_gloves": {
+    "base": 30,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.45
+      }
+     ]
+    }
+   },
+   "linen_scarf": {
+    "base": 10,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "linen",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "wool_muffler": {
+    "base": 10,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "wool_sash": {
+    "base": 15,
+    "target": 11,
+    "stock0": 11,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "waxed_boots": {
+    "base": 60,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "broadcloth_cloak": {
+    "base": 40,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "storm_cape": {
+    "base": 45,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "winter_cloak": {
+    "base": 120,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "summer_duster": {
+    "base": 50,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "fur_cap": {
+    "base": 30,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.2
+      },
+      {
+       "good": "wool_cloth",
+       "share": 0.2
+      }
+     ]
+    }
+   },
+   "winter_boots": {
+    "base": 50,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "hobnailed_boots": {
+    "base": 65,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "af",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.4
+      },
+      {
+       "good": "iron_bar",
+       "share": 0.15
       }
      ]
     }

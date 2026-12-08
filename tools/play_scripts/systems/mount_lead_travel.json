@@ -1,0 +1,62 @@
+{
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "ow_pos": "tm",
+    "ow_dest": "lg",
+    "ow_event_last_day": 40,
+    "campaign_day": 40,
+    "clock_hour": 8,
+    "clock_minute": 0,
+    "time_period": "Morning",
+    "day_of_week": "Marketday",
+    "gold": 0,
+    "silver": 5,
+    "copper": 3,
+    "has_horse": true,
+    "horse_name": "Bramble",
+    "horse_coat": "bay",
+    "horse_sex": "gelding",
+    "horse_sub": "he",
+    "horse_sub_cap": "He",
+    "horse_obj": "him",
+    "horse_pos": "his",
+    "horse_bond": 8,
+    "horse_miles_since_shoe": 10,
+    "horse_loose_shoe": false,
+    "mount_led_name": "Ash",
+    "mount_led_trust": true,
+    "mount_roster": "[{\"name\":\"Ash\",\"kind\":\"horse\",\"sex\":\"gelding\",\"sub\":\"he\",\"sub_cap\":\"He\",\"obj\":\"him\",\"pos\":\"his\",\"with\":true,\"bond\":8,\"bags\":{}}]",
+    "mount_roster_n": 1
+  },
+  "steps": [
+    {
+      "pick": "Travel to the tile you picked on the map."
+    }
+  ],
+  "watch": [
+    "ow_pos",
+    "clock_hour",
+    "clock_minute",
+    "mount_led_name"
+  ],
+  "expect": {
+    "vars": {
+      "ow_pos": "lg",
+      "mount_led_name": "Ash",
+      "clock_hour": 13,
+      "clock_minute": 52
+    },
+    "text": [
+      "Ash follows on the lead rein behind Bramble."
+    ]
+  },
+  "_why": "C8: riding Bramble and leading Ash, both trusted, from Timbermouth to Langston (32 road miles): 11 minutes a mile (10, +10% for the lead)."
+}

@@ -179,6 +179,7 @@
     "timbermouth/barleycross/pellam_ewe": "pellam_farm",
     "timbermouth/barleycross/harvest_home": "village_green",
     "alderford/timber_smithy": "generic_workshop_smithy",
+    "alderford/shuttle_and_bolt": "generic_clothing_store",
     "timbermouth/market": "town_market",
     "alderford/lower_wharf_market": "town_market",
     "alderford/talia_loft": "talia_loft",
@@ -394,8 +395,9 @@
       return undefined;
     }, // A Lovely Letter: each suitor's own place; the loft and the side stair fall through
     function (s) { return s.sceneName === "alderford/timber_smithy" && s.shop_open === "torvald" ? "generic_workshop_smithy" : undefined; }, // Torvald trades from the Timber Smithy's waterwheel forge, not a generic shop counter
+    function (s) { return s.sceneName === "alderford/shuttle_and_bolt" ? "generic_clothing_store" : undefined; }, // Tobias Selby's Shuttle & Bolt clothier in Alderford
     function (s) { return s.sceneName === "hartwell/hartwell/hartwell_trades_row" && (s.shop_open === "htsmith" || s.scenery_subplace === "ht_anvil_bit") ? "generic_workshop_smithy" : undefined; }, // Gavin Holt's Anvil & Bit forge in Hartwell's Tradesmen's Row
-    function (s) { return s.sceneName === "hartwell/hartwell/hartwell_trades_row" && (s.shop_open === "htclothier" || s.scenery_subplace === "ht_awl_fleece") ? "generic_trade_shop" : undefined; }, // Ilsa Darrow's Awl & Fleece clothier in Hartwell's Tradesmen's Row
+    function (s) { return s.sceneName === "hartwell/hartwell/hartwell_trades_row" && (s.shop_open === "htclothier" || s.scenery_subplace === "ht_awl_fleece") ? "generic_clothing_store" : undefined; }, // Ilsa Darrow's Awl & Fleece clothier in Hartwell's Tradesmen's Row
     function (s) { return s.sceneName === "port_valen/port_valen_middle_ward" && s.scenery_subplace === "middle_ward_halda_forge" && s.shop_open === "halda" ? "generic_workshop_smithy" : undefined; }, // Halda trades from a working forge, not a goods shop
     function (s) { return s.sceneName === "port_valen/port_valen_upper_wharves" && s.scenery_subplace === "patrician_inner_gate" ? "patrician_inner_gate" : undefined; }, // the Patrician Quarter's writ gate
     function (s) { return s.sceneName === "port_valen/port_valen_upper_wharves" && s.scenery_subplace === "patrician_avenue" ? "patrician_avenue" : undefined; }, // Avenue of Estates, including its great-house stretch

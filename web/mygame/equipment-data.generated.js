@@ -8504,7 +8504,7 @@ window.EQUIPMENT_CATALOG = {
         },
         "armor_base_ac": {
           "type": "literal",
-          "value": 16
+          "value": 18
         },
         "armor_dex_cap": {
           "type": "literal",
@@ -8623,6 +8623,76 @@ window.EQUIPMENT_CATALOG = {
     },
     {
       "ids": [
+        "padded_armor"
+      ],
+      "fields": {
+        "armor": {
+          "type": "literal",
+          "value": "padded-armor"
+        },
+        "armor_desc": {
+          "type": "literal",
+          "value": "Padded Armor"
+        },
+        "armor_type": {
+          "type": "literal",
+          "value": "padded"
+        },
+        "armor_prose": {
+          "type": "literal",
+          "value": "padded armor"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 11
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 99
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "light"
+        }
+      }
+    },
+    {
+      "ids": [
+        "leather_armor"
+      ],
+      "fields": {
+        "armor": {
+          "type": "literal",
+          "value": "leather-armor"
+        },
+        "armor_desc": {
+          "type": "literal",
+          "value": "Leather Armor"
+        },
+        "armor_type": {
+          "type": "literal",
+          "value": "leather"
+        },
+        "armor_prose": {
+          "type": "literal",
+          "value": "leather armor"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 11
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 99
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "light"
+        }
+      }
+    },
+    {
+      "ids": [
         "studded_leather"
       ],
       "fields": {
@@ -8723,6 +8793,286 @@ window.EQUIPMENT_CATALOG = {
         "armor_tier": {
           "type": "literal",
           "value": "medium"
+        }
+      }
+    },
+    {
+      "ids": [
+        "scale_mail"
+      ],
+      "fields": {
+        "armor": {
+          "type": "literal",
+          "value": "scale-mail"
+        },
+        "armor_desc": {
+          "type": "literal",
+          "value": "Scale Mail"
+        },
+        "armor_type": {
+          "type": "literal",
+          "value": "scale_mail"
+        },
+        "armor_prose": {
+          "type": "literal",
+          "value": "scale mail"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 14
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 2
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "medium"
+        }
+      }
+    },
+    {
+      "ids": [
+        "half_plate"
+      ],
+      "fields": {
+        "armor": {
+          "type": "literal",
+          "value": "half-plate"
+        },
+        "armor_desc": {
+          "type": "literal",
+          "value": "Half Plate"
+        },
+        "armor_type": {
+          "type": "literal",
+          "value": "half_plate"
+        },
+        "armor_prose": {
+          "type": "literal",
+          "value": "half plate"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 15
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 2
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "medium"
+        }
+      }
+    },
+    {
+      "ids": [
+        "chain_mail"
+      ],
+      "fields": {
+        "armor": {
+          "type": "literal",
+          "value": "chain-mail"
+        },
+        "armor_desc": {
+          "type": "literal",
+          "value": "Chain Mail"
+        },
+        "armor_type": {
+          "type": "literal",
+          "value": "chain_mail"
+        },
+        "armor_prose": {
+          "type": "literal",
+          "value": "chain mail"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 16
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 0
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "heavy"
+        }
+      }
+    },
+    {
+      "ids": [
+        "splint_mail"
+      ],
+      "fields": {
+        "armor": {
+          "type": "literal",
+          "value": "splint-mail"
+        },
+        "armor_desc": {
+          "type": "literal",
+          "value": "Splint Mail"
+        },
+        "armor_type": {
+          "type": "literal",
+          "value": "splint_mail"
+        },
+        "armor_prose": {
+          "type": "literal",
+          "value": "splint mail"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 17
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 0
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "heavy"
+        }
+      }
+    },
+    {
+      "ids": [
+        "linen_tunic"
+      ],
+      "fields": {
+        "armor": {
+          "type": "literal",
+          "value": "linen-tunic"
+        },
+        "armor_desc": {
+          "type": "literal",
+          "value": "Linen Tunic"
+        },
+        "armor_type": {
+          "type": "literal",
+          "value": "cloth"
+        },
+        "armor_prose": {
+          "type": "literal",
+          "value": "linen tunic"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 10
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 99
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "none"
+        }
+      }
+    },
+    {
+      "ids": [
+        "wool_doublet"
+      ],
+      "fields": {
+        "armor": {
+          "type": "literal",
+          "value": "wool-doublet"
+        },
+        "armor_desc": {
+          "type": "literal",
+          "value": "Wool Doublet"
+        },
+        "armor_type": {
+          "type": "literal",
+          "value": "cloth"
+        },
+        "armor_prose": {
+          "type": "literal",
+          "value": "wool doublet"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 10
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 99
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "none"
+        }
+      }
+    },
+    {
+      "ids": [
+        "greatcoat"
+      ],
+      "fields": {
+        "armor": {
+          "type": "literal",
+          "value": "greatcoat"
+        },
+        "armor_desc": {
+          "type": "literal",
+          "value": "Greatcoat"
+        },
+        "armor_type": {
+          "type": "literal",
+          "value": "cloth"
+        },
+        "armor_prose": {
+          "type": "literal",
+          "value": "heavy wool greatcoat"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 10
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 99
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "none"
+        }
+      }
+    },
+    {
+      "ids": [
+        "raincoat"
+      ],
+      "fields": {
+        "armor": {
+          "type": "literal",
+          "value": "raincoat"
+        },
+        "armor_desc": {
+          "type": "literal",
+          "value": "Raincoat"
+        },
+        "armor_type": {
+          "type": "literal",
+          "value": "cloth"
+        },
+        "armor_prose": {
+          "type": "literal",
+          "value": "waxed raincoat"
+        },
+        "armor_base_ac": {
+          "type": "literal",
+          "value": 10
+        },
+        "armor_dex_cap": {
+          "type": "literal",
+          "value": 99
+        },
+        "armor_tier": {
+          "type": "literal",
+          "value": "none"
         }
       }
     },
@@ -9254,6 +9604,75 @@ window.EQUIPMENT_CATALOG = {
     },
     {
       "ids": [
+        "straw_hat"
+      ],
+      "fields": {
+        "head_desc": {
+          "type": "literal",
+          "value": "Straw Hat"
+        },
+        "head_prose": {
+          "type": "literal",
+          "value": "straw hat"
+        },
+        "head_ac": {
+          "type": "literal",
+          "value": 0
+        },
+        "head_is_armor": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "wool_cap"
+      ],
+      "fields": {
+        "head_desc": {
+          "type": "literal",
+          "value": "Wool Cap"
+        },
+        "head_prose": {
+          "type": "literal",
+          "value": "wool cap"
+        },
+        "head_ac": {
+          "type": "literal",
+          "value": 0
+        },
+        "head_is_armor": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
+        "rain_hood"
+      ],
+      "fields": {
+        "head_desc": {
+          "type": "literal",
+          "value": "Rain Hood"
+        },
+        "head_prose": {
+          "type": "literal",
+          "value": "waxed rain hood"
+        },
+        "head_ac": {
+          "type": "literal",
+          "value": 0
+        },
+        "head_is_armor": {
+          "type": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "ids": [
         "none"
       ],
       "fields": {
@@ -9414,6 +9833,21 @@ window.EQUIPMENT_CATALOG = {
     },
     {
       "ids": [
+        "wool_cloak"
+      ],
+      "fields": {
+        "cloak_desc": {
+          "type": "literal",
+          "value": "Wool Cloak"
+        },
+        "cloak_prose": {
+          "type": "literal",
+          "value": "wool cloak"
+        }
+      }
+    },
+    {
+      "ids": [
         "none"
       ],
       "fields": {
@@ -9551,6 +9985,21 @@ window.EQUIPMENT_CATALOG = {
     },
     {
       "ids": [
+        "leather_gloves"
+      ],
+      "fields": {
+        "hands_desc": {
+          "type": "literal",
+          "value": "Leather Gloves"
+        },
+        "hands_prose": {
+          "type": "literal",
+          "value": "leather gloves"
+        }
+      }
+    },
+    {
+      "ids": [
         "none"
       ],
       "fields": {
@@ -9653,6 +10102,21 @@ window.EQUIPMENT_CATALOG = {
         "waist_prose": {
           "type": "literal",
           "value": "fur belt"
+        }
+      }
+    },
+    {
+      "ids": [
+        "wool_sash"
+      ],
+      "fields": {
+        "waist_desc": {
+          "type": "literal",
+          "value": "Wool Sash"
+        },
+        "waist_prose": {
+          "type": "literal",
+          "value": "wool sash"
         }
       }
     },
@@ -9825,6 +10289,21 @@ window.EQUIPMENT_CATALOG = {
     },
     {
       "ids": [
+        "hobnailed_boots"
+      ],
+      "fields": {
+        "feet_desc": {
+          "type": "literal",
+          "value": "Hobnailed Boots"
+        },
+        "feet_prose": {
+          "type": "literal",
+          "value": "hobnailed boots"
+        }
+      }
+    },
+    {
+      "ids": [
         "none"
       ],
       "fields": {
@@ -9942,6 +10421,21 @@ window.EQUIPMENT_CATALOG = {
         "neck_prose": {
           "type": "literal",
           "value": "ruby pearl necklace"
+        }
+      }
+    },
+    {
+      "ids": [
+        "linen_scarf"
+      ],
+      "fields": {
+        "neck_desc": {
+          "type": "literal",
+          "value": "Linen Scarf"
+        },
+        "neck_prose": {
+          "type": "literal",
+          "value": "linen scarf"
         }
       }
     },
@@ -10146,6 +10640,7 @@ window.EQUIPMENT_CATALOG = {
 };
 // id -> the short text for what a worn item does (weather cuts, score bonus), from equipment.txt garment_traits.
 window.GARMENT_HINTS = {
+  "starting": "Weather wear: cold -15%, rain -15%, heat +20%",
   "starting_cloak": "Weather wear: cold -40%, rain -40%",
   "wool_mantle": "Weather wear: cold -65%, rain -30%",
   "weather_cloak": "Weather wear: cold -30%, rain -65%",
@@ -10153,6 +10648,11 @@ window.GARMENT_HINTS = {
   "talia_oiled_cloak": "Weather wear: cold -50%, rain -80%",
   "talia_deck_boots": "Weather wear: rain -30%",
   "brant_iron_heel_boots": "Weather wear: rain -20%; Caulked Grip +2",
+  "torvald_iron_sallet": "Weather wear: rain -10%, heat +10%",
+  "torvald_hide_cap": "Weather wear: cold -10%, rain -5%",
+  "brigandine": "Weather wear: cold -20%, rain -10%, heat +20%",
+  "chain_jack": "Weather wear: cold -10%, rain -5%, heat +15%",
+  "plate_harness": "Weather wear: cold -15%, rain -20%, heat +35%",
   "broadcloth_cloak": "Weather wear: cold -55%, rain -45%",
   "storm_cape": "Weather wear: cold -30%, rain -75%",
   "winter_cloak": "Weather wear: cold -90%, rain -40%, heat +40%",
@@ -10168,5 +10668,28 @@ window.GARMENT_HINTS = {
   "wool_muffler": "Weather wear: cold -10%",
   "silk_neckcloth": "+1 CHA",
   "court_coat": "Weather wear: cold -25%, rain -10%; +2 CHA",
-  "wooden_clogs": "Weather wear: rain -15%"
+  "poisoners_robes": "Weather wear: cold -10%, rain -10%",
+  "wooden_clogs": "Weather wear: rain -15%",
+  "hide_armor": "Weather wear: cold -20%, rain -10%, heat +20%",
+  "padded_armor": "Weather wear: cold -15%, rain -5%, heat +15%",
+  "leather_armor": "Weather wear: cold -10%, rain -10%, heat +5%",
+  "studded_leather": "Weather wear: cold -10%, rain -15%, heat +10%",
+  "ring_mail": "Weather wear: cold -15%, rain -15%, heat +25%",
+  "breastplate": "Weather wear: cold -5%, rain -15%, heat +15%",
+  "scale_mail": "Weather wear: cold -15%, rain -15%, heat +20%",
+  "half_plate": "Weather wear: cold -10%, rain -20%, heat +25%",
+  "chain_mail": "Weather wear: cold -15%, rain -10%, heat +25%",
+  "splint_mail": "Weather wear: cold -15%, rain -15%, heat +30%",
+  "linen_tunic": "Weather wear: heat -25%",
+  "wool_doublet": "Weather wear: cold -15%, rain -10%",
+  "greatcoat": "Weather wear: cold -30%, rain -15%, heat +25%",
+  "raincoat": "Weather wear: cold -15%, rain -35%, heat +15%",
+  "wool_cloak": "Weather wear: cold -60%, rain -25%, heat +15%",
+  "straw_hat": "Weather wear: rain -5%, heat -35%",
+  "wool_cap": "Weather wear: cold -10%",
+  "rain_hood": "Weather wear: cold -10%, rain -25%",
+  "leather_gloves": "Weather wear: cold -10%, rain -15%",
+  "linen_scarf": "Weather wear: heat -15%",
+  "hobnailed_boots": "Weather wear: cold -10%, rain -10%; Sure Footing +1",
+  "wool_sash": "Weather wear: cold -15%, heat +10%"
 };

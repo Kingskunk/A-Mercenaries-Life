@@ -81,14 +81,18 @@ const MAP = {
   a_barbarian: "Barbarian_Clothes_Unfaded_Icon.png",
   a_scale: "Scale_Mail_Unfaded_Icon.png",
   a_robe: "../Generic/Plain_Robe_Generated_Source.png",    // a plain robe (the Dread Warlock's)
-  a_leather: "Hide_Armour_Unfaded_Icon.png",
+  a_padded: "../Generic/Padded_Armor_Generated_Source.png",
+  a_leather: "../Generic/Leather_Armor_Generated_Source.png",
   a_chain: "Chain_Shirt_Unfaded_Icon.png",
   a_brig: "../Generic/Riveted Padded Gambeson Armor-4.png",       // Studded Gambeson (brigandine)
   a_hide: "../Generic/Rugged Fur Hide Armor Tunic-1.png",          // Hide Armor
   a_studded: "../Generic/Studded Leather Ranger Armor-2.png",      // Studded Leather
   a_breastplate: "../Generic/Weathered Steel Cuirass with Leather Tassets-3.png", // Breastplate
   a_scalecoat: "../Generic/Scout Scale Coat.png",                  // Scaled Coat (kit, buff_coat)
-  a_plate: "Half_Plate_Unfaded_Icon.png",
+  a_plate: "Plate_Armour_Unfaded_Icon.png",
+  a_halfplate: "Half_Plate_Unfaded_Icon.png",
+  a_chainmail: "Chain_Mail_2_Unfaded_Icon.png",
+  a_splint: "Splint_Mail_Unfaded_Icon.png",
   a_ringmail: "Ring_Mail_Unfaded_Icon.png",
   linen_tunic: "Homely_Clothes_Unfaded_Icon.png",
   wool_doublet: "Swarthy_Wayfarer_in_Green_Unfaded_Icon.png",

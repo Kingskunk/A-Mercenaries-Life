@@ -1,0 +1,115 @@
+{
+  "scene": "overworld/travel_events",
+  "label": "te_night_beasts",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Night",
+  "rand": "low",
+  "refresh": true,
+  "stats": {
+    "ow_on": true,
+    "ow_pos": "rf",
+    "campaign_day": 13,
+    "ow_event_id": "night_beasts",
+    "ow_event_seed": 1,
+    "has_horse": true,
+    "horse_name": "Bramble",
+    "horse_sex": "gelding",
+    "horse_sub": "he",
+    "horse_sub_cap": "He",
+    "horse_obj": "him",
+    "horse_pos": "his",
+    "horse_bond": 7,
+    "mount_led_name": "Ash",
+    "mount_led_on": true,
+    "mount_led_kind": "horse",
+    "mount_led_trust": true,
+    "mount_roster": "[{\"name\":\"Ash\",\"kind\":\"horse\",\"sex\":\"gelding\",\"sub\":\"he\",\"sub_cap\":\"He\",\"obj\":\"him\",\"pos\":\"his\",\"with\":true,\"bond\":6,\"bags\":{}}]",
+    "mount_roster_n": 1
+  },
+  "steps": [
+    {
+      "pick": "Stand and fight",
+      "rand": "low"
+    },
+    {
+      "pick": "Attack with your",
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "low"
+    },
+    {
+      "pick": "Push forward and close",
+      "optional": true,
+      "rand": "low"
+    },
+    {
+      "pick": "Attack with your",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "low"
+    },
+    {
+      "pick": "Push forward and close",
+      "optional": true,
+      "rand": "low"
+    },
+    {
+      "pick": "Attack with your",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "optional": true,
+      "rand": "low"
+    },
+    {
+      "pick": "Push forward and close",
+      "optional": true,
+      "rand": "low"
+    },
+    {
+      "pick": "Attack with your",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "Skin them",
+      "optional": true,
+      "rand": "high"
+    },
+    {
+      "pick": "Skin and butcher it",
+      "optional": true,
+      "rand": "high"
+    }
+  ],
+  "requireNoDeadSpace": true,
+  "note": "Night beasts on a hills tile, event seed 1 = two wolves. A win now offers to skin them: 2 raw hides on a Survival pass.",
+  "expect": {
+    "vars": {
+      "mount_loose": true,
+      "mount_led_name": "Ash",
+      "has_horse": true
+    },
+    "text": [
+      "In the fight Ash tore the lead rein loose from your saddle.",
+      "You catch the trailing rein before Ash gets far"
+    ]
+  },
+  "watch": [
+    "mount_loose",
+    "mount_led_name",
+    "mount_roster",
+    "has_horse"
+  ],
+  "_why": "C8b: a night-beasts fight while leading Ash: on day 13 Ash tears loose (the clock draw), and the high Animal Handling roll catches him."
+}

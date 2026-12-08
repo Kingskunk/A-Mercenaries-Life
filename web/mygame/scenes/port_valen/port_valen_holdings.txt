@@ -12,6 +12,7 @@
 *temp mw_holding_tub_just_finished false
 *temp mw_holding_hearth_just_finished false
 *temp mw_holding_storage_just_finished false
+*temp mw_holding_stable_just_finished false
 *if ((mw_holding_upgrade_ready_day > 0) and (campaign_day >= mw_holding_upgrade_ready_day))
   *if (mw_holding_upgrade_pending_id = "bed")
     *set mw_holding_bed_upgrade true
@@ -25,6 +26,9 @@
   *if (mw_holding_upgrade_pending_id = "storage")
     *set mw_holding_storage_upgrade true
     *set mw_holding_storage_just_finished true
+  *if (mw_holding_upgrade_pending_id = "stable")
+    *set mw_holding_stable_upgrade true
+    *set mw_holding_stable_just_finished true
   *set mw_holding_upgrade_pending_id ""
   *set mw_holding_upgrade_ready_day 0
 *if (mw_holding_tub_upgrade)
@@ -39,6 +43,9 @@
   *line_break
 *if (mw_holding_hearth_just_finished)
   The clean smell of seasoned ash-wood and cooling forged iron greets you on the threshold. Along the back wall, the hearth has been fitted with a heavy black iron grate and a swiveling crane with hanging pot-hooks, ready for cooking.
+  *line_break
+*if (mw_holding_stable_just_finished)
+  Out in the back court, a slate-roofed mews stands along the north wall, two stalls bedded in clean straw, the smell of new oak and lime mortar still on it. A lane boy from two doors down leans on the half-door, ready to feed whatever you bring in.
   *line_break
 *if (mw_holding_storage_just_finished)
   The warm scent of planed oak and beeswax polish hangs in the air. Downstairs, fitted cupboards and dry-larder bins stand flush against the timber frame, a latched locker closes off the hollow beneath the rear stair, and an iron-banded chest rests at the foot of the space upstairs.
@@ -116,8 +123,8 @@
 *set stow_page_lantern_lane page_id
 [b]◈ NO. 7 LANTERN LANE[/b]
 
-*if ((((mw_holding_bed_upgrade) and (mw_holding_tub_upgrade)) and (mw_holding_hearth_upgrade)) and (mw_holding_storage_upgrade))
-  You look around the small house. Between the stout ash bed upstairs, the cooper's oak wash tub downstairs, the iron cooking crane hung over the hearth, and fitted cupboards and lockers built into every alcove, the freehold is as well fitted as any home on Lantern Lane. There is little left for a tradesperson to add.
+*if (((((mw_holding_bed_upgrade) and (mw_holding_tub_upgrade)) and (mw_holding_hearth_upgrade)) and (mw_holding_storage_upgrade)) and (mw_holding_stable_upgrade))
+  You look around the small house. Between the stout ash bed upstairs, the cooper's oak wash tub downstairs, the iron cooking crane hung over the hearth, fitted cupboards and lockers built into every alcove, and the two-stall mews out in the back court, the freehold is as well fitted as any home on Lantern Lane. There is little left for a tradesperson to add.
 *elseif (not(mw_holding_upgrade_pending_id = ""))
   Work on the house is already in motion.
   *if (mw_holding_upgrade_pending_id = "bed")
@@ -126,6 +133,8 @@
     The flagstones beside the hearth wait cleared for the cooper's delivery; behind the High Bridge, he is staving and hooping the oak tub, due to be rolled up the lane and seated level on day ${mw_holding_upgrade_ready_day}.
   *elseif (mw_holding_upgrade_pending_id = "hearth")
     The back hearth sits swept and waiting; down at his canal-side forge, the smith is hammering out the crane and iron grate, due to be fitted into the chimney stone on day ${mw_holding_upgrade_ready_day}.
+  *elseif (mw_holding_upgrade_pending_id = "stable")
+    Out in the back court, the stable-wright's cord marks still run along the north wall; at his yard below Conduit Square he is framing the stalls and splitting the slates, due to be raised on day ${mw_holding_upgrade_ready_day}.
   *elseif (mw_holding_upgrade_pending_id = "storage")
     Chalk marks line the alcoves and the hollow beneath the stair where the cabinetmaker took his measurements; down at his workshop, he is cutting and joining the cupboards, lockers, and chest, due to be hauled up and fitted on day ${mw_holding_upgrade_ready_day}.
 
@@ -145,6 +154,8 @@
       The oak wash tub sits ready against the wall.
     *if (mw_holding_storage_upgrade)
       Fitted cupboards and lockers close off the hollows along the frame.
+    *if (mw_holding_stable_upgrade)
+      Out back, the mews stands along the north wall of the court with its two stalls.
     A few spots could still use a tradesperson's hand before the place is truly settled. With coin in hand, the Middle Ward's craft quarters are open to take on commissions.
 
 *choice
@@ -160,6 +171,9 @@
   *if (((mw_holding_storage_upgrade = false) and (mw_holding_upgrade_pending_id = "")) and (not((time_period = "Dusk") or (time_period = "Night"))))
     *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 100) # Commission fitted cupboards, chests, and storage. [10 Silver Marks | ~1 Hour]
       *goto mw_holding_storage_commission
+  *if (((mw_holding_stable_upgrade = false) and (mw_holding_upgrade_pending_id = "")) and (not((time_period = "Dusk") or (time_period = "Night"))))
+    *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 300) # Commission a two-stall mews in the back court. [30 Silver Marks | ~1 Hour]
+      *goto mw_holding_stable_commission
   # Head back downstairs.
     *goto mw_holding_interior
   *if (vane_independent_operative)
@@ -232,6 +246,31 @@ The ringing clatter of mauls against iron hoops leads you into the coopers' row 
 You head toward the smiths' quarter near the canal, where charcoal smoke hangs thick and the clink of hammer-fall echoes between the stone workshops. A smith in a scorched leather apron leans on his tongs as you explain what No. 7's hearth needs.
 
 "A heavy swiveling crane bolted into the chimney stone, three stepped pot-hooks, and a raised iron grate to draw the draft," he says, wiping soot from his brow with the back of a calloused hand. He counts your eight Silver Marks and raps his anvil once with a hammer. "I'll forge the ironwork, and have a mason friend check the flue and set the brackets tight by the second day."
+*page_break Head back downstairs…
+*goto mw_holding_interior
+
+*comment C6 (MECHANIC_IDEAS.md "Mount roster"): the mews, two stalls for mounts (overworld-data.js HOMES; stalled from the Port Valen map tile). Priced as about five days
+*comment for a wright and a helper with the oak, slate and ironwork.
+*label mw_holding_stable_commission
+*set hours_to_pass 1
+*set minutes_to_pass 0
+*set time_advance_call_id "mw_holding_stable_commission"
+*gosub_scene calendar advance_time
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount (0 - 300)
+  *gosub_scene economy currency_add
+  *set mw_holding_upgrade_pending_id "stable"
+  *set mw_holding_upgrade_ready_day (campaign_day + 5)
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+You find a stable-wright at the carters' yards below Conduit Square, where wagon frames stand on trestles in the sawdust. He walks back up Lantern Lane with you and paces out the back court with a knotted cord.
+
+"Two stalls along the north wall, out of the wind, slate over them, a manger and a hay rack each, and a drain cut in the flags," he says, writing the figures on a shingle. He counts out thirty Silver Marks and tucks the shingle in his belt. "Five days. And the lad two doors down will muck out and feed for a copper a day a beast. I'll send him round."
 *page_break Head back downstairs…
 *goto mw_holding_interior
 

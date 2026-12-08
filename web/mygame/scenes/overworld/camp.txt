@@ -630,5 +630,11 @@ You unstopper a full clay jug by the fire. Tipping water into your cupped hand, 
         With Speak with Animals still humming in your ears, you catch the creature's simple relief at dry grass, a slack rope, and the fire's warmth.
 
       *goto camp_picket
+  *if ((has_horse) and (mount_led_name != ""))
+    # Saddle ${mount_led_name} and lead ${horse_name} instead.
+      *gosub_scene calendar mount_switch
+      You shift the saddle onto ${horse_name} and tie ${mount_led_name}'s lead rein behind.
+
+      *goto camp_picket
   # Return to the fire.
     *goto camp_hub

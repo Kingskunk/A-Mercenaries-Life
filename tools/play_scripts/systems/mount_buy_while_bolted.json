@@ -1,0 +1,54 @@
+{
+  "scene": "horse_dealer",
+  "label": "hd_buy",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "broadmead",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "campaign_day": 3,
+    "silver": 40,
+    "horse_place": "bf",
+    "horse_name": "Moss",
+    "horse_sex": "mare",
+    "horse_sub": "she",
+    "horse_sub_cap": "She",
+    "horse_obj": "her",
+    "horse_pos": "her",
+    "has_horse": false,
+    "horse_at": "bx",
+    "horse_lost_at": "bx",
+    "horse_where": "bx",
+    "horse_state": "bolted",
+    "horse_bond": 4
+  },
+  "steps": [
+    {
+      "pick": "Pay the price"
+    },
+    {
+      "pick": "Lead"
+    }
+  ],
+  "watch": [
+    "has_horse",
+    "horse_name",
+    "mount_roster_n",
+    "mount_roster"
+  ],
+  "expect": {
+    "vars": {
+      "has_horse": true,
+      "mount_roster_n": 1,
+      "horse_state": "",
+      "horse_at": ""
+    }
+  },
+  "_why": "C4: Moss has bolted from the barrow; the player buys another at the fair. Moss goes into the roster, still theirs, still bolted at bx."
+}

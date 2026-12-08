@@ -144,7 +144,7 @@
   // so a new item always shows something. Replace a stand-in by editing MAP in that generator, not here.
   var ID_ICON = {
     timber_axe: "w_battleaxe", stiletto: "w_dagger", longsword: "w_sword", shortsword: "w_shortsword", rapier: "w_rapier", scimitar: "w_scimitar", warhammer: "w_hammer", greataxe: "w_greataxe", longbow: "w_longbow", mace: "w_mace", handaxe: "w_axe", greatsword: "w_greatsword", maul: "w_maul", morningstar: "w_morningstar", flail: "w_flail", war_pick: "w_warpick", sickle: "w_sickle", light_hammer: "w_lighthammer", javelin: "w_javelin", greatclub: "w_greatclub", dart: "w_dart", light_crossbow: "w_lightxbow", pike: "w_pike", glaive: "w_glaive", halberd: "w_halberd", heavy_crossbow: "w_heavyxbow", longsword_plus1: "w_longsword_p1", rapier_plus1: "w_rapier_p1", dagger_plus1: "w_dagger_p1", mace_plus1: "w_mace_p1", shortbow_plus1: "w_shortbow_p1", greataxe_plus1: "w_greataxe_p1", ice_spiked_greatclub: "w_ice_greatclub", iron_crowbar: "tool", torvald_iron_sallet: "h_helm", torvald_hide_cap: "torvald_hide_cap",
-    brigandine: "a_brig", chain_jack: "a_chain", plate_harness: "a_plate", ring_mail: "a_ringmail", hide_armor: "a_hide", studded_leather: "a_studded", breastplate: "a_breastplate", buff_coat: "a_scalecoat", court_coat: "a_coat", poisoners_robes: "poisoners_robes", bramble_heart: "bramble_heart", shield: "shield", toll_seal_ring: "toll_seal_ring",
+    brigandine: "a_brig", chain_jack: "a_chain", plate_harness: "a_plate", ring_mail: "a_ringmail", hide_armor: "a_hide", padded_armor: "a_padded", leather_armor: "a_leather", studded_leather: "a_studded", breastplate: "a_breastplate", scale_mail: "a_scale", half_plate: "a_halfplate", chain_mail: "a_chainmail", splint_mail: "a_splint", buff_coat: "a_scalecoat", court_coat: "a_coat", poisoners_robes: "poisoners_robes", bramble_heart: "bramble_heart", shield: "shield", toll_seal_ring: "toll_seal_ring",
     warming_liniment: "warming_liniment", clear_head_draught: "clear_head_draught", althea_phial: "althea_phial", grease_flask: "grease", alchemists_fire: "alch_fire", mortar_pestle: "mortar_pestle", empty_potion_vial: "empty_potion_vial", portable_burner: "portable_burner", linen_bandage: "linen_bandage", lye_soap: "soap", trail_rations: "rations", barley_loaf: "barley_loaf", grain: "grain", furs: "furs", leather: "leather", wool: "wool", wool_cloth: "wool_cloth", cheese: "cheese", orchard_apple: "orchard_apple", root_vegetable_bundle: "root_vegetable_bundle", farm_eggs: "farm_eggs", onions: "onions", potatoes: "potatoes", tomatoes: "tomatoes", dressed_chicken: "dressed_chicken", fish: "fish_whole", cabbage: "cabbage", pumpkin: "pumpkin",
     hemp_rope: "rope", pitch_torch: "torch", lamp_oil: "oil", oil: "olive_oil", olives: "olives", flax: "flax", linen: "linen", hooded_lantern: "lantern", tool_kit: "toolkit", shovel: "shovel", cooking_pot: "cooking_pot", fire_arrow: "arrow_fire", ice_arrow: "arrow_ice", lute: "lute", tinderbox: "tinder", water_jug: "water_jug", scroll_magic_missile: "scroll_magic_missile", scroll_healing_word: "scroll_healing_word", scroll_mage_armor: "scroll_mage_armor", scroll_bane: "scroll_bane", scroll_false_life: "scroll_false_life", scroll_detect_magic: "scroll_detect_magic", scroll_jump: "scroll_jump", scroll_charm_person: "scroll_charm_person", scroll_speak_with_animals: "scroll_speak_with_animals", scroll_remove_curse: "scroll_remove_curse", scroll_grease: "scroll_grease", scroll_thunderwave: "scroll_thunderwave", scroll_burning_hands: "scroll_burning_hands", chalk_sticks: "chalk",
     camp_kit: "blanket", waxed_oilcloth: "waxed_oilcloth", lockpick_set: "lockpicks", padlock: "padlock", door_bolt: "door_bolt", iron_manacles: "iron_manacles",
@@ -196,9 +196,15 @@
     if (/simple clothes/.test(d)) return "a_clothes";
     if (/robe/.test(d)) return "a_robe";
     if (type === "cloth") return "a_cloth";
+    if (type === "padded") return "a_padded";
     if (type === "leather") return "a_leather";
-    if (type === "chain_jack" || /scale|chain/.test(d)) return "a_chain";
+    if (type === "chain_jack") return "a_chain";
+    if (type === "chain_mail") return "a_chainmail";
+    if (type === "splint_mail") return "a_splint";
+    if (type === "half_plate") return "a_halfplate";
+    if (type === "scale_mail") return "a_scale";
     if (type === "plate_harness") return "a_plate";
+    if (/scale|chain/.test(d)) return "a_chain";
     if (type === "buff_coat") return "a_scalecoat";
     if (type === "brigandine") return "a_brig";
     return "a_generic";
@@ -357,7 +363,10 @@
     // the saddlebags hold what the ridden mount's kind carries (mount-data.js bags); the catalog's capacity is the fallback
     if (cid === "saddlebags" && typeof window !== "undefined" && window.MountKinds) cap = Number(window.MountKinds.of(s).bags) || cap;
     if (c.rider) cap = Math.max(0, cap - bodyWeight(s));
-    return { id: cid, name: c.name, note: note, capacity: cap, total: total, entries: entries, present: containerReachable(c, s), why: containerBlock(cid, s) };
+    // C8b: the led mount's bags carry what its kind carries, under its name (mount-data.js syncLed keeps mount_led_name and mount_led_kind)
+    var name = c.name;
+    if (cid === "lead_bags" && typeof window !== "undefined" && window.MountKinds && s.mount_led_name) { var LK = window.MountKinds.of({ horse_kind: s.mount_led_kind }); cap = Number(LK.bags) || cap; name = String(s.mount_led_name) + "'s " + String((LK.words || {}).bags || "bags"); }
+    return { id: cid, name: name, note: note, capacity: cap, total: total, entries: entries, present: containerReachable(c, s), why: containerBlock(cid, s) };
   }
   // The containers the character has, or that still hold something while out of reach (stationary containers show only while present).
   function visibleContainers(s) {
@@ -821,7 +830,7 @@
       var ratio = ld.capacity > 0 ? ld.total / ld.capacity : 0;
       var cls = ratio > 1 ? " inv-load-over" : (ratio >= 0.8 ? " inv-load-near" : "");
       var word = ld.stuck ? "Too heavy to travel: more than twice your limit" : (ratio > 1 ? "Over the limit: " + ld.extraPct + "% slower on the road, and you tire as much faster" : (ratio >= 0.8 ? "Near the limit" : ""));
-      html += '<div class="inv-loadbar' + cls + '" title="Gear ' + fmtLoad(ld.gear) + " · Starting kit " + fmtLoad(ld.kit) + " · Coin " + fmtLoad(ld.coin) + (ld.horse ? " · Capacity includes your horse (+" + fmtLoad(ld.horse) + ")" : "") + '">' +
+      html += '<div class="inv-loadbar' + cls + '" title="Gear ' + fmtLoad(ld.gear) + " · Starting kit " + fmtLoad(ld.kit) + " · Coin " + fmtLoad(ld.coin) + (ld.horse ? " · Capacity includes your mount (+" + fmtLoad(ld.horse) + ")" : "") + '">' +
         '<span class="inv-load-name">Load</span><span class="inv-load-num">' + fmtLoad(ld.total) + " / " + fmtLoad(ld.capacity) + "</span>" +
         '<span class="inv-load-track"><i style="width:' + Math.min(100, Math.round(ratio * 100)) + '%"></i></span>' +
         (word ? '<span class="inv-load-word">' + word + "</span>" : "") + "</div>";

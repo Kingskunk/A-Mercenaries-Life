@@ -116,6 +116,8 @@ if (!process.env.FAST_CRC_OFF) (function () {
 })();
 // The name generator lives in a browser data file; *script in names.txt reads it from the global scope.
 load("web/mygame/names-data.js");
+// the kinds of mount and the roster (MECHANIC_IDEAS.md, Mount roster), read by overworld-data.js, the dealer and calendar.txt horse_rejoin
+load("web/mygame/mount-data.js");
 load("web/mygame/overworld-data.js");
 load("web/mygame/contracts-data.js");
 load("web/mygame/caravan-data.js");

@@ -891,6 +891,15 @@
 *create af_smith_seen false
 *create af_ok_smith false
 *create af_smith_closed_reason ""
+*comment The Shuttle & Bolt (alderford/shuttle_and_bolt.txt): Tobias Selby's wool-draper and clothier shop above the weir.
+*create af_draper_seen false
+*create af_ok_draper false
+*create af_draper_closed_reason ""
+*create met_tobias false
+*create af_dr_gave_name false
+*create af_dr_asked_cloth false
+*create af_dr_asked_self false
+*create af_dr_asked_valen false
 *create af_smith_talk_torvald false
 *create af_smith_talk_janna false
 *create af_smith_janna_checkin false
@@ -1054,6 +1063,57 @@
 *create horse_left_day 0
 *create horse_known false
 *create horse_stable_day 0
+*comment C5: a mount boarded at a stable (horse_stable_why "boarded") is paid for through day horse_paid_to; horse_board_note says which notice has gone out (1: two days left, 2: run out).
+*comment ow_board_rate is the copper a day the stable on this tile asks, 0 where there is none; ow_board_days the stay picked; ow_board_left the days still paid for (overworld.txt).
+*create horse_paid_to 0
+*create horse_board_note 0
+*create ow_board_rate 0
+*create ow_board_days 0
+*create ow_board_left 0
+*comment C5b: ow_post_n is how many boarded mounts the stable on this tile can send board to (overworld-data.js postTargets), ow_post_pick the one picked, ow_post_cost the coin for it.
+*create ow_post_n 0
+*create ow_post_pick 0
+*create ow_post_cost 0
+*comment C6: ow_home_name names the player's home on this tile with stalls (overworld-data.js homeAt), ow_home_free its empty stalls while a mount is ridden; ow_home_page stalls one once a page.
+*create ow_home_name ""
+*create ow_home_free 0
+*create ow_home_page 0
+*comment C7: a mount on the road (horse_state "sent") arrives at horse_at on horse_arrive_day, into a home's stall when horse_send_home. ow_send_n is how many mounts the
+*comment stable on this tile can send for (overworld-data.js sendTargets), ow_send_pick and ow_send_dest the choice; the pay page fills ow_send_name, ow_send_to, ow_send_days,
+*comment ow_send_cost and ow_send_paid once (overworld.txt ow_send_pay).
+*create horse_arrive_day 0
+*create horse_send_home false
+*create ow_send_n 0
+*create ow_send_pick 0
+*create ow_send_dest 0
+*create ow_send_name ""
+*create ow_send_to ""
+*create ow_send_days 0
+*create ow_send_cost 0
+*create ow_send_paid ""
+*comment C8: leading a second mount (mount-data.js syncLed): mount_led_name ("" when none), mount_led_trust (the trusted pace needs both mounts trusted).
+*comment mount_keep_lead: set by a caller of calendar.txt horse_leave that keeps the led mount at the player's side. mount_relead_name / _page: back on the lead on arrival.
+*comment ow_lead_*: the map page's offer to lead the mount here (overworld.txt ow_mount_lead); mount_unlead_page lets one go once a page.
+*create mount_led_name ""
+*create mount_led_trust true
+*comment C8b: mount_led_on opens the Lead Bags container (gear_catalog.json); mount_led_kind sizes and names it (inventory.js containerOf).
+*create mount_led_on false
+*create mount_led_kind ""
+*comment C8b: mount_switch_page swaps the ridden and led mounts once a page (calendar.txt mount_switch). In a fight (combat.txt fight_cleanup): mount_loose says the
+*comment led mount broke loose, mount_loose_name which, mount_loose_page the page it happened on, mount_bolt_page that it bolted (once).
+*create mount_switch_page 0
+*create mount_loose false
+*create mount_loose_name ""
+*create mount_loose_page 0
+*create mount_bolt_page 0
+*create mount_keep_lead false
+*create mount_relead_name ""
+*create mount_relead_page 0
+*create ow_lead_ok false
+*create ow_lead_stable false
+*create ow_lead_fee 0
+*create ow_lead_fee_text ""
+*create mount_unlead_page 0
 *comment Step 6: a horse left untended (tethered or loose, not at a stable) loses 1 bond for every 2 days alone (overworld-data.js horseNight). horse_neglect_n is how many
 *comment 2-day spans of this absence have been charged; horse_bond_lost how many points it actually cost, for the line when the player gets it back.
 *create horse_neglect_n 0
@@ -1072,6 +1132,14 @@
 *create saddlebags_list ""
 *comment The ridden mount's kind (mount-data.js MountKinds, a row per kind) and the two paces calendar.txt travel_step reads, as a percent of the walking minutes a mile:
 *comment horse_pace once mounted, horse_pace_trusted at bond 6+ with no loose shoe. The defaults are the horse's row; tools/check_mount_kinds.js checks they agree.
+*comment The mounts owned beyond the one in the horse_* stats (mount-data.js MountRoster): a JSON list of records, each with its own saddlebags. Empty: none.
+*create mount_roster ""
+*comment C4: mount_roster_n is how many records (MountRoster.save keeps it), for the dealers' gate. mount_here_name names a mount of the roster on this tile while the player
+*comment rides another (calendar.txt horse_rejoin), for the swap option; mount_swap_name and mount_swap_page say on the page after a swap which mount was left.
+*create mount_roster_n 0
+*create mount_here_name ""
+*create mount_swap_name ""
+*create mount_swap_page 0
 *create horse_kind "horse"
 *create horse_pace 50
 *create horse_pace_trusted 42

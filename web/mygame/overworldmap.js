@@ -69,6 +69,8 @@
     for (var i = 0; i < plusDays; i++) { d++; if (d > lengths[m - 1]) { d = 1; m++; if (m > 12) { m = 1; y++; } } }
     return d + suffix(d) + " of " + names[m - 1] + ", " + y + " IR";
   }
+  // the ridden mount's words (mount-data.js), for the card's lines about it
+  function mountWords(s) { return (window.MountKinds ? window.MountKinds.of(s).words : { noun: "horse", kept: "stable", bags: "saddlebags" }); }
   function travelPlan(from, to) {
     var s = statsNow(), now = num(s.clock_hour) * 60 + num(s.clock_minute);
     var towing = !!(OW.bountyHeld && OW.bountyHeld(s, "tow").length);
@@ -94,11 +96,21 @@
   }
   function campLeftText(d) { return d <= 0 ? "until the end of today" : d === 1 ? "one more day" : d + " more days"; }
   function horseHere(s, id) { return !!s.horse_where && String(s.horse_where) === id; }
+  // every mount owned, each as stats to read (mount-data.js MountRoster.views; C3): the pins, card lines and warnings run once for each
+  function mountViews(s) { return window.MountRoster ? window.MountRoster.views(s) : [s]; }
+  function holdWarnOf(v) { return v.horse_state === "stable" && (v.horse_known === true || v.horse_known === "true") && OW.horseHoldLeft(v) <= 2; }
   // The card line for the tile the player believes the horse is on (horse_where): tethered, on the camp's picket line, loose nearby, or in the stable.
   function horseLine(s, id) {
-    var nm = esc(String(s.horse_name || "Your horse")), known = s.horse_known === true || s.horse_known === "true";
+    var w = (window.MountKinds ? window.MountKinds.of(s).words : { noun: "horse", kept: "stable", bags: "saddlebags" });
+    var nm = esc(String(s.horse_name || "Your " + w.noun)), known = s.horse_known === true || s.horse_known === "true";
     if (known && s.horse_state === "bolted") return nm + " is loose somewhere near here.";
-    if (known && s.horse_state === "stable") { var hl = OW.horseHoldLeft(s); return nm + " is in the stable here. Unclaimed, the stable sells " + esc(String(s.horse_obj || "it")) + (hl <= 0 ? " after today." : hl === 1 ? " after tomorrow." : " in " + hl + " days."); }
+    // C7: a mount on the road to this tile, led by a groom
+    if (s.horse_state === "sent") { var dl = Math.max(0, num(s.horse_arrive_day) - num(s.campaign_day)); return nm + " is on the road here with a groom, due " + (dl <= 0 ? "tonight." : dl === 1 ? "tomorrow." : "in " + dl + " days."); }
+    // C6: a mount at one of the player's homes is never sold
+    if (known && s.horse_state === "stable" && s.horse_stable_why === "home") return nm + " is stalled in " + esc((OW.homeAt(s, String(s.horse_at)) || { name: "your home" }).name) + ".";
+    // C5: a boarded mount says how many days are paid for; once they run out it reads like any held mount
+    if (known && s.horse_state === "stable" && s.horse_stable_why === "boarded" && OW.boardLeft(s) > 0) { var bl = OW.boardLeft(s); return nm + " is boarded in the " + w.kept + " here, paid up for " + bl + (bl === 1 ? " more day." : " more days."); }
+    if (known && s.horse_state === "stable") { var hl = OW.horseHoldLeft(s); return nm + " is in the " + w.kept + " here. Unclaimed, the " + w.kept + " sells " + esc(String(s.horse_obj || "it")) + (hl <= 0 ? " after today." : hl === 1 ? " after tomorrow." : " in " + hl + " days."); }
     return nm + (campHere(s, id) ? " is on your camp's picket line." : " is tethered here.");
   }
   function campHere(s, id) { return !!s.camp_tile && String(s.camp_tile) === id && num(s.campaign_day) <= num(s.camp_day) + 10; }
@@ -435,7 +447,8 @@
       // The player's pitched camp (PRISONER_CAMP_PLAN.md, Phase A): a tent at the token's lower left, until it is struck or falls apart.
       if (campHere(statsNow(), id)) out += "<text class=\"ow-camp-pin\" x=\"" + (x - big * 0.85) + "\" y=\"" + (y + big * 0.95) + "\" text-anchor=\"middle\" aria-label=\"Your camp\">⛺</text>";
       // The horse left on this tile (calendar.txt horse_leave): a horse at the token's lower right, until the player comes back for it.
-      if (horseHere(statsNow(), id)) out += "<text class=\"ow-camp-pin\" x=\"" + (x + big * 0.85) + "\" y=\"" + (y + big * 0.95) + "\" text-anchor=\"middle\" aria-label=\"Your horse\">\uD83D\uDC0E</text>";
+      var pinV = mountViews(statsNow()).filter(function (v) { return horseHere(v, id); })[0];
+      if (pinV) out += "<text class=\"ow-camp-pin\" x=\"" + (x + big * 0.85) + "\" y=\"" + (y + big * 0.95) + "\" text-anchor=\"middle\" aria-label=\"Your " + esc(mountWords(pinV).noun) + "\">\uD83D\uDC0E</text>";
       out += "<text class=\"ow-name\" x=\"" + x + "\" y=\"" + (y + big + 20) + "\" text-anchor=\"middle\">" + esc(n.name) + "</text></g>";
     });
     return "<svg class=\"ow-svg\" role=\"img\" aria-label=\"Map of the road\"><defs>" + defs + "</defs>" + out + "</svg>";
@@ -479,9 +492,11 @@
     var cs = campStash(statsNow());
     if (campHere(statsNow(), show)) html += "<div class=\"ow-card-line\">Your camp is pitched here." + (cs.n > 0 ? " Its stash holds " + esc(cs.list) + "." : "") + "</div>" + (cs.n > 0 ? "<div class=\"" + (cs.left <= 2 ? "ow-card-warn" : "ow-card-line") + "\">Left alone, it stands " + campLeftText(cs.left) + ".</div>" : "");
     else if (show === here && cs.n > 0 && cs.left <= 2) html += "<div class=\"ow-card-warn\">Your camp at " + esc((OW.nodes[statsNow().camp_tile] || {}).name || "") + " stands " + campLeftText(cs.left) + ", with its stash.</div>";
-    var hs = statsNow(), holdWarn = hs.horse_state === "stable" && (hs.horse_known === true || hs.horse_known === "true") && OW.horseHoldLeft(hs) <= 2;
-    if (horseHere(hs, show)) html += "<div class=\"" + (holdWarn ? "ow-card-warn" : "ow-card-line") + "\">" + horseLine(hs, show) + "</div>";
-    else if (show === here && holdWarn) html += "<div class=\"ow-card-warn\">The stable at " + esc((OW.nodes[hs.horse_at] || {}).name || "") + " sells " + esc(String(hs.horse_name || "your horse")) + (OW.horseHoldLeft(hs) <= 0 ? " after today." : " after tomorrow.") + "</div>";
+    mountViews(statsNow()).forEach(function (hs) {
+      var holdWarn = holdWarnOf(hs);
+      if (horseHere(hs, show)) html += "<div class=\"" + (holdWarn ? "ow-card-warn" : "ow-card-line") + "\">" + horseLine(hs, show) + "</div>";
+      else if (show === here && holdWarn) html += "<div class=\"ow-card-warn\">The " + esc(mountWords(hs).kept) + " at " + esc((OW.nodes[hs.horse_at] || {}).name || "") + " sells " + esc(String(hs.horse_name || "your " + mountWords(hs).noun)) + (OW.horseHoldLeft(hs) <= 0 ? " after today." : " after tomorrow.") + "</div>";
+    });
     if (n.water) html += "<div class=\"ow-card-line\">Fresh water here: " + esc(n.water) + ".</div>";
     if (show === here) {
       html += "<div class=\"ow-card-line\">You are here.</div>";
@@ -517,8 +532,8 @@
         var ts = statsNow(), toll = (truthy(ts.has_horse) && num(ts.fg_toll_day) !== num(ts.campaign_day)) ? OW.tollOn(here, show) : null;
         if (toll) {
           var purse = num(ts.gold) * 100 + num(ts.silver) * 10 + num(ts.copper);
-          html += purse >= toll.fee ? "<div class=\"ow-card-line\">Toll at " + esc(toll.gate) + ": " + toll.fee + "c for the horse.</div>"
-            : "<div class=\"ow-card-warn\">Toll at " + esc(toll.gate) + ": " + toll.fee + "c for the horse, more than you have. The gate will turn you back.</div>";
+          html += purse >= toll.fee ? "<div class=\"ow-card-line\">Toll at " + esc(toll.gate) + ": " + toll.fee + "c for the " + esc(mountWords(ts).noun) + ".</div>"
+            : "<div class=\"ow-card-warn\">Toll at " + esc(toll.gate) + ": " + toll.fee + "c for the " + esc(mountWords(ts).noun) + ", more than you have. The gate will turn you back.</div>";
         }
         html += "<div class=\"ow-card-line\"><b>Estimated arrival:</b> " + esc(arrivalDate(statsNow(), plan.arrivalDayOffset) + " at " + clockText(plan.arrivalMinute)) + ".</div>";
         if (plan.duskMiles) html += "<div class=\"ow-card-warn\">" + plan.duskMiles + " mile" + (plan.duskMiles === 1 ? "" : "s") + " at dusk: slower pace.</div>";
@@ -626,7 +641,7 @@
       }
     }
     if (!(opts.deliver && opts.deliver.length)) cardTab = "place";
-    var sig = [s.ow_pos, String(s.camp_tile) + ":" + num(s.camp_day), String(s.horse_where) + ":" + String(s.horse_state) + ":" + String(s.horse_known), selected, selectedFeature, cardTab, expanded, opts.enter ? opts.enter.text : "", (opts.direct || []).map(function (d) { return d.text; }).join("|"), (opts.deliver || []).map(function (d) { return d.text; }).join("|"), num(s.minutes_since_meal), num(s.minutes_since_rest), rot, terrainOn, milesOn, num(s.ow_exposure_pct), truthy(s.has_trail_rations) ? 1 + num(s.spare_trail_rations) : 0, opts.camp ? "camp" : "", opts.dawn ? opts.dawn.text : "", Object.keys(OW.nodes).length, s.rds_stage, s.rds_to, s.sus_stage, s.wrs_stage, s.wrs_to, s.sts_stage, s.sts_to, s.rj_pest_stage, s.rj_pest_origin, s.rj_perf_stage, s.rj_perf_origin, s.crs1_on, s.crs2_on, s.crs3_on].join("|");
+    var sig = [s.ow_pos, String(s.camp_tile) + ":" + num(s.camp_day), String(s.horse_where) + ":" + String(s.horse_state) + ":" + String(s.horse_known) + ":" + String(s.mount_roster || ""), selected, selectedFeature, cardTab, expanded, opts.enter ? opts.enter.text : "", (opts.direct || []).map(function (d) { return d.text; }).join("|"), (opts.deliver || []).map(function (d) { return d.text; }).join("|"), num(s.minutes_since_meal), num(s.minutes_since_rest), rot, terrainOn, milesOn, num(s.ow_exposure_pct), truthy(s.has_trail_rations) ? 1 + num(s.spare_trail_rations) : 0, opts.camp ? "camp" : "", opts.dawn ? opts.dawn.text : "", Object.keys(OW.nodes).length, s.rds_stage, s.rds_to, s.sus_stage, s.wrs_stage, s.wrs_to, s.sts_stage, s.sts_to, s.rj_pest_stage, s.rj_pest_origin, s.rj_perf_stage, s.rj_perf_origin, s.crs1_on, s.crs2_on, s.crs3_on].join("|");
     var el = document.getElementById(PANEL_ID);
     if (el && sig === lastSig) return;
     if (sig !== lastSig) pressed = false; // a new page of options: the old press is over

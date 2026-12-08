@@ -64,7 +64,7 @@ A track runs out past the last farmsteads to a wide grazing common on the low gr
       The cattle graze in a loose line down the slope with the sun on their backs, and the sheep move together across the grass like one slow animal. The brook runs silver along the low edge, and a heron stands in it, waiting.
 
     *goto bc_pasture_menu
-  *if ((not(has_horse)) and (horse_at = ""))
+  *if ((not(has_horse)) and ((horse_at = "") or (mount_roster_n < 2)))
     *if (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))
       # Ask about a horse.
         *set horse_place "bc"

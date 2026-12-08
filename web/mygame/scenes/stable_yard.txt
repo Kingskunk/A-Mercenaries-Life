@@ -193,7 +193,7 @@
       *page_break ${sy_back}
       *goto st_stall_menu
   *if (((has_horse) and (not(sy_home))) and ((horse_owed > 0) and (sy_purse >= horse_owed)))
-    # [${horse_owed} Copper Bits] Settle ${horse_name}'s unpaid stable board.
+    # [${horse_owed} Copper Bits] Settle ${horse_name}'s unpaid board.
       *temp sy_paid horse_owed
       *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
         *set currency_add_amount (0 - horse_owed)
@@ -204,7 +204,7 @@
         *set locked_currency_txn_page_id page_id
       You count ${sy_paid} Copper @{(sy_paid = 1) Bit|Bits} into the ostler's palm and watch a wet rag wipe the overdue figures clean off the post.
 
-      [b][💰 Paid ${sy_paid} Copper @{(sy_paid = 1) Bit|Bits}. Stable board settled.][/b]
+      [b][💰 Paid ${sy_paid} Copper @{(sy_paid = 1) Bit|Bits}. Board settled.][/b]
       *page_break ${sy_back}
       *goto st_stall_menu
   *if (sy_has_stray)
@@ -217,6 +217,12 @@
       *if ((sy_swa_can) and (speak_with_animals_minutes_left > 0))
         *line_break
         With Speak with Animals still humming in your ears, you catch the creature's simple relief at dry bedding, full water, and being out of the ditch.
+      *page_break ${sy_back}
+      *goto st_stall_menu
+  *if ((has_horse) and (mount_led_name != ""))
+    # Saddle ${mount_led_name} and lead ${horse_name} instead.
+      *gosub_scene calendar mount_switch
+      You shift the saddle onto ${horse_name} and tie ${mount_led_name}'s lead rein behind.
       *page_break ${sy_back}
       *goto st_stall_menu
   *if (sy_home)

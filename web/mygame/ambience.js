@@ -212,6 +212,7 @@
     generic_workshop_smithy: "blacksmith",
     generic_tavern_inn: "tavern",
     generic_trade_shop: "shop",
+    generic_clothing_store: "shop",
     generic_trade_shop_open: "shop",   // the same room with the trade panel open (a scene that is a place of its own, like the Cord & Kettle, stops at this name and never falls through to "shop")
     town_warehouse_loft: "lodgings",
     generic_curing_shed: "shop",

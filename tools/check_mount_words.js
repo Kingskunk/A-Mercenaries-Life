@@ -13,12 +13,28 @@
 // Run: node tools/check_mount_words.js              counts by file, most first
 //      node tools/check_mount_words.js <part>       only files whose path contains <part>, with every line listed
 //      node tools/check_mount_words.js --all        every line in every file
+//      --flavour    also list behaviour words (nicker, grazing, mane, hoof), which suit a donkey or mule too
 //      --loose      every prose line with a horse word, whatever it is about: for sweeping one area by eye (with <part>)
 const fs = require("fs"), path = require("path");
 const SCENES = path.join(__dirname, "..", "web", "mygame", "scenes");
-// Scenes about horses as such, where the words stay. Paths relative to scenes/, forward slashes.
-const HORSE_SCENES = ["startup.txt"];
-const WORDS = /\b(horses?|mares?|geldings?|stallions?|foals?|ponies|pony|hoof|hooves|hoofbeats?|manes?|whinn\w*|neigh\w*|nicker\w*|graz\w*|stables?|stablehands?|stableboys?|stable[- ]yards?|saddlebags?)\b/i;
+// Scenes about horses as such, where the words stay: the dealers sell horses (piece D adds other kinds there). Paths relative to scenes/, forward slashes.
+const HORSE_SCENES = ["startup.txt", "horse_dealer.txt", "timbermouth/barleycross/pasture.txt"];
+// Lines that stay as written, by file: a horse dealer's door, or a stable as a building, not where the player's mount is kept.
+const KEEP = {
+  "alderford/drowned_oar.txt": ["STABLE COURT", "stable range", "stable eaves", "stable lantern", "stable hands finish"],
+  "timbermouth/ashrun_holt/ashrun_house.txt": ["STABLES", "from the stables"],
+  "port_valen/port_valen_holdings.txt": ["stable-wright"],
+  "Langston/broadmead/longfold_fair.txt": ["horse line"],
+  "Langston/broadmead/remount_yard.txt": ["Ask about a horse"],
+  "port_valen/port_valen_middle_ward.txt": ["Ask about a horse"]
+};
+// Words for the animal itself, its keeping and its bags: these become ${mount_noun}, ${mount_kept}, ${mount_bags}, ${mount_feet}.
+const NOUNS = /\b(horses?|mares?|geldings?|stallions?|foals?|ponies|pony|hooves|stables?|stablehands?|stableboys?|stable[- ]yards?|saddlebags?)\b/i;
+// How a horse behaves (a nicker, grazing, a mane, a hoof in the hand): true of a donkey or mule too, so they stay until a kind needs other lines (a dog).
+// Listed only with --flavour.
+const FLAVOUR = /\b(hoof|hoofbeats?|manes?|whinn\w*|neigh\w*|nicker\w*|graz\w*)\b/i;
+const flavour = process.argv.includes("--flavour");
+const WORDS = flavour ? new RegExp(NOUNS.source.replace(/\)\\b$/, "|") + FLAVOUR.source.slice(3), "i") : NOUNS;
 const MOUNT_LINE = /\$!?!?\{horse_(name|sub|sub_cap|obj|pos)\}|\byour (horse|mare|gelding|mount)\b/i;
 // tests that pass only with the mount along: ow_toll is the Fellgate toll, charged for the horse
 const MOUNT_TEST = /\bhas_horse\b|\bhorse_\w+|\bow_toll\b/;
@@ -61,8 +77,15 @@ files.forEach((file) => {
       if (m[1] === "selectable_if" && WORDS.test(m[2]) && (mount || MOUNT_LINE.test(m[2]))) hits.push({ n: i + 1, text: t });
       return;
     }
+    // a notice built in a *set (e.g. horse_toast) is prose the player reads too
+    const setStr = t.match(/^\*set \w+ "(.*)"$/);
+    if (setStr && /\s/.test(setStr[1]) && WORDS.test(setStr[1]) && !(KEEP[rel] || []).some((k) => t.indexOf(k) >= 0)) {
+      if (loose || stack.some((x) => x.mount) || MOUNT_LINE.test(t) || MOUNT_LABEL.test(label) || /\*set (horse|mount)_\w+ /.test(t)) hits.push({ n: i + 1, text: t });
+      return;
+    }
     if (t.startsWith("*") && !t.startsWith("*selectable_if")) return;
     if (!WORDS.test(t)) return;
+    if ((KEEP[rel] || []).some((k) => t.indexOf(k) >= 0)) return;
     const inMount = loose || stack.some((x) => x.mount) || MOUNT_LINE.test(t) || MOUNT_LABEL.test(label);
     if (inMount) hits.push({ n: i + 1, text: t });
   });
@@ -78,6 +101,8 @@ console.log(total + " line(s) in " + results.length + " file(s)" + (part ? " mat
 
 // The JS the player reads too: map card lines, notices, the Inventory's mount card, the Holdings panel. A line counts if a quoted string in it holds a horse word
 // (not a stat name such as horse_name). These read the words from MountKinds.of(stats).words instead of the stats.
+// JS lines that stay: tile descriptions (a village of horse-keepers), the generated container config (the Saddlebags tab is named in tools/gear_catalog.json), a save slot.
+const JS_KEEP = ['info: "', 'walk: "', '"capacityBase"', "autosafe_checkpoint"];
 const JS = ["overworld-data.js", "overworldmap.js", "inventory-data.js", "inventory.js", "holdingspanel.js", "index.html"];
 const STR = /"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'/g;
 let jsTotal = 0;
@@ -86,6 +111,7 @@ JS.forEach((name) => {
   const lines = fs.readFileSync(path.join(SCENES, "..", name), "utf8").split(/\r?\n/), hits = [];
   lines.forEach((raw, i) => {
     if (/^\s*(\/\/|\*)/.test(raw)) return;
+    if (JS_KEEP.some((k) => raw.indexOf(k) >= 0)) return;
     let m, hit = false;
     STR.lastIndex = 0;
     while ((m = STR.exec(raw))) { const txt = m[1] != null ? m[1] : m[2]; if (/\s/.test(txt) && WORDS.test(txt.replace(/\bhorse_\w+/g, ""))) { hit = true; break; } }

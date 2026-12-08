@@ -30,7 +30,7 @@ function S(page, target, file, own) { return own ? [page, target, file, true] : 
 const SETTLEMENTS = {
   alderford: {
     name: "Alderford", start: "alderford", startScene: "alderford/alderford", hubFile: "alderford/alderford.txt", hubLabels: ["alderford", "af_menu", "af_return", "af_market_return"],
-    files: ["alderford/drowned_oar.txt", "alderford/factors_hall.txt", "alderford/lower_wharf_market.txt", "alderford/timber_smithy.txt", "alderford/chapel.txt"],
+    files: ["alderford/drowned_oar.txt", "alderford/factors_hall.txt", "alderford/lower_wharf_market.txt", "alderford/timber_smithy.txt", "alderford/shuttle_and_bolt.txt", "alderford/chapel.txt"],
     services: {
       board: { name: "Notice board", seen: "af_hall_seen", steps: [S("af_menu", "af_hall", "alderford/alderford.txt"), S("af_hall_floor_menu", "af_hall_board", "alderford/factors_hall.txt")], done: "You are at the notice board." },
       inn: { name: "The Drowned Oar Taphouse", seen: "af_oar_seen", steps: [S("af_menu", "af_oar", "alderford/alderford.txt")], done: "You are at the Drowned Oar." },

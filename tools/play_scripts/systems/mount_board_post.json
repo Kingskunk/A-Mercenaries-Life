@@ -1,0 +1,76 @@
+{
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 20,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "ow_on": true,
+    "ow_pos": "lg",
+    "hp_max": 200,
+    "hp_current": 200,
+    "gold": 1,
+    "silver": 0,
+    "copper": 0,
+    "has_horse": false,
+    "horse_name": "Moss",
+    "horse_sex": "mare",
+    "horse_sub": "she",
+    "horse_sub_cap": "She",
+    "horse_obj": "her",
+    "horse_pos": "her",
+    "horse_bond": 5,
+    "horse_at": "tm",
+    "horse_where": "tm",
+    "horse_lost_at": "tm",
+    "horse_state": "stable",
+    "horse_stable_why": "boarded",
+    "horse_known": true,
+    "horse_stable_day": 10,
+    "horse_paid_to": 18,
+    "horse_board_note": 2,
+    "mount_roster": "[{\"name\":\"Ash\",\"kind\":\"horse\",\"sex\":\"gelding\",\"sub\":\"he\",\"sub_cap\":\"He\",\"obj\":\"him\",\"pos\":\"his\",\"with\":false,\"at\":\"lg\",\"where\":\"lg\",\"lost_at\":\"lg\",\"state\":\"stable\",\"stable_why\":\"boarded\",\"known\":true,\"stable_day\":15,\"paid_to\":21,\"board_note\":1,\"bags\":{}}]",
+    "mount_roster_n": 1
+  },
+  "steps": [
+    {
+      "pick": "Pay board ahead for a mount at a stable"
+    },
+    {
+      "pick": "Moss at Timbermouth, the board run out"
+    },
+    {
+      "pick": "A week more"
+    }
+  ],
+  "watch": [
+    "horse_name",
+    "mount_roster",
+    "gold",
+    "silver",
+    "copper"
+  ],
+  "expect": {
+    "vars": {
+      "horse_name": "Ash",
+      "gold": 0,
+      "silver": 7,
+      "copper": 6
+    },
+    "text": [
+      "post bag for the yards along the roads",
+      "note to Timbermouth",
+      "drops both in the post bag",
+      "Paid 2 Silver Marks, 4 Copper Bits for 7 more days of board for Moss."
+    ]
+  },
+  "_why": "C5b: at Langston, the player sends a week of board (14c) plus the post fee (10c) to Timbermouth for Moss, whose board ran out 2 days ago; paid-to moves 18 -> 25. Arriving at Langston brings Ash (boarded here) into the slot, so Moss is the roster record that moves."
+}

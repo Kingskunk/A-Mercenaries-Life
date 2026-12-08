@@ -65,8 +65,8 @@
     *comment sits here because every place the player spends a night already calls advance_time, so no town, inn or rest needs to know about the horse.
     *if ((has_horse) and ((not(ow_on)) and (not(rj_escort_road))))
       *gosub horse_upkeep
-    *comment A horse left on a tile, and the camp stash, have their nights alone (horse_away_nights below).
-    *if ((horse_at != "") or (camp_tile != ""))
+    *comment A horse left on a tile, the mounts in the roster, and the camp stash, have their nights alone (horse_away_nights below).
+    *if (((horse_at != "") or (camp_tile != "")) or (mount_roster != ""))
       *gosub horse_away_nights
 
     *comment Weather is rolled a day ahead, once per zone (wx_day_step below has the rules). The
@@ -1496,7 +1496,9 @@
     *set horse_where ow_pos
     *set horse_known true
     *set horse_stable_day campaign_day
-    *set horse_toast "The stable has kept ${horse_kept_name} for unpaid board. Settle up within 10 days, or the stable sells ${horse_obj}, saddlebags and all."
+    *set horse_toast "The ${mount_kept} has kept ${horse_kept_name} for unpaid board. Settle up within 10 days, or the ${mount_kept} sells ${horse_obj}, ${mount_bags} and all."
+    *comment C8: a led mount is ridden from now on
+    *script if (typeof window !== "undefined" && window.MountRoster) window.MountRoster.syncLed(stats);
 *return
 
 *comment The saddlebags are the horse's tack: what is in them is counted here (saddlebags_n kinds, named in saddlebags_list). A horse the stable sells takes them with it (overworld-data.js horseNight).
@@ -1504,9 +1506,20 @@
 *script var P = typeof window !== "undefined" ? window.InventoryPanel : null, r = (P && P.containerSummary) ? P.containerSummary("saddlebags", stats, 5) : { n: 0, list: "" }; stats.saddlebags_n = r.n; stats.saddlebags_list = r.list;
 *return
 
+*comment C8b: ride the led mount and lead the one ridden (mount-data.js switchLed): the slot's own care (camp, the stable yard, the shoe) then reaches the other. Once a page.
+*label mount_switch
+*if (mount_switch_page != page_id)
+  *set mount_switch_page page_id
+  *script if (typeof window !== "undefined" && window.MountRoster) window.MountRoster.switchLed(stats);
+*return
+
 *comment The horse stays on the tile when the player goes in somewhere it can't follow (the overworld's entrances call this). Nothing happens without a horse.
 *label horse_leave
 *if (has_horse)
+  *comment C8: a led mount is left here too, and goes back on the lead when the ridden one is found here again (horse_rejoin). Not when the caller swaps,
+  *comment boards or stalls the ridden one here (mount_keep_lead): the led one stays at the player's side and is ridden next (mount-data.js syncLed).
+  *if (not(mount_keep_lead))
+    *script if (typeof window !== "undefined" && window.MountRoster) window.MountRoster.leaveLed(stats, String(stats.ow_pos), true);
   *set horse_at ow_pos
   *set horse_lost_at ow_pos
   *set horse_where ow_pos
@@ -1517,6 +1530,7 @@
   *set horse_neglect_n 0
   *set horse_bond_lost 0
   *set has_horse false
+*set mount_keep_lead false
 *return
 
 *comment One roll a night for each day that passed (overworld-data.js horseNight has the odds and the outcomes). replay-ok: called only from advance_time's day tick, inside its replay guard.
@@ -1529,7 +1543,7 @@
 *rand hn_r2 1 100
 *rand hn_r3 1 100
 *rand hn_r4 1 100
-*script if (typeof window !== "undefined" && window.Overworld && window.Overworld.horseNight) window.Overworld.horseNight(stats, stats.hn_r1, stats.hn_r2, stats.hn_r3, stats.hn_r4);
+*script if (typeof window !== "undefined" && window.Overworld && window.Overworld.horseNight) { window.Overworld.horseNight(stats, stats.hn_r1, stats.hn_r2, stats.hn_r3, stats.hn_r4); window.Overworld.rosterNights(stats, stats.hn_r1, stats.hn_r2, stats.hn_r3, stats.hn_r4); }
 *set han_i +1
 *goto han_loop
 
@@ -1537,6 +1551,9 @@
 *comment A horse that bolted or went to a stable is found out on the tile it was left on: the snapped tether (horse_gone_page), and for the stable the hoofprints, which move the pin there.
 *comment A horse at the stable on this tile is known about at once (the stable hands say whose it is).
 *label horse_rejoin
+*comment C4: a mount of the roster found on this tile comes into the slot first (mount-data.js MountRoster.focusHere), so what follows works on it; while the player
+*comment rides another, mount_here_name names it for the swap option (overworld.txt ow_mount_swap). Safe to repeat on a refresh.
+*script if (typeof window !== "undefined" && window.MountRoster) window.MountRoster.focusHere(stats, String(stats.ow_pos));
 *if (((horse_at != "") and (horse_at = ow_pos)) and (horse_state = ""))
   *set has_horse true
   *set horse_at ""
@@ -1554,6 +1571,13 @@
   *if (horse_state = "stable")
     *set horse_where horse_at
     *script stats.horse_stable_name = (window.Overworld.nodes[stats.horse_at] || {}).name || "";
+*comment C8: with no mount ridden after all that, a led one is ridden (a mount just boarded, stalled or swapped here; mount-data.js syncLed)
+*script if (typeof window !== "undefined" && window.MountRoster) window.MountRoster.syncLed(stats);
+*comment C8: a mount left here on the lead with the ridden one goes back on the lead (once: the name is kept for the page's line, mount_relead_page)
+*if (mount_relead_page != page_id)
+  *script var nm = (typeof window !== "undefined" && window.MountRoster) ? window.MountRoster.releadHere(stats, String(stats.ow_pos)) : ""; if (nm) { stats.mount_relead_name = nm; stats.mount_relead_page = stats.page_id; }
+*comment after the rejoin, so a mount just back at the player's side counts as ridden
+*script stats.mount_here_name = (typeof window !== "undefined" && window.MountRoster && (stats.has_horse === true || stats.has_horse === "true")) ? window.MountRoster.hereName(stats, String(stats.ow_pos)) : "";
 *return
 
 *comment One mile of a journey in ONE scene call: the weather and light of the moment, the pace they allow, the exposure and the clock. Every *gosub_scene is a trip through the page's
@@ -1578,14 +1602,21 @@
   *set ow_leg_minutes 24
 *comment A rider's mile takes horse_pace percent of the walking minutes, or horse_pace_trusted once the mount is trusted (horse_bond >= 6, no loose shoe), rounded (mount-data.js; overworld-data.js travelPlan does the same). The horse: 12 / 15 / 24 min a mile, trusted 10 / 13 / 20. Leading a recovered stray beast holds you to a walking pace.
 *temp ts_leading ((sts_stage = "ready") and (sts_beast))
+*comment C8: leading a second mount (mount-data.js syncLed): horse_pace is already the slower kind's, and the trusted pace needs the led one trusted too (mount_led_trust).
 *if ((has_horse) and (not(ts_leading)))
-  *if ((horse_bond >= 6) and (not(horse_loose_shoe)))
+  *if (((horse_bond >= 6) and (not(horse_loose_shoe))) and (mount_led_trust))
     *set ow_leg_minutes round((ow_leg_minutes * horse_pace_trusted) / 100)
   *else
     *set ow_leg_minutes round((ow_leg_minutes * horse_pace) / 100)
 *comment Terrain (2026-10-11): ow_leg_pace is the percent of a road mile this leg takes (100 road, 200 pathless forest; overworld-data.js TERRAIN), set by overworld.txt for the leg. Rounded to whole minutes, as travelPlan does.
 *if (not(ow_leg_pace = 100))
   *set ow_leg_minutes round((ow_leg_minutes * ow_leg_pace) / 100)
+*comment C8: the led mount drags 10% on a road or track, 25% off them, after the terrain (overworld-data.js travelPlan, the same order).
+*if (((has_horse) and (not(ts_leading))) and (mount_led_name != ""))
+  *if (ow_leg_pace = 100)
+    *set ow_leg_minutes round((ow_leg_minutes * 110) / 100)
+  *else
+    *set ow_leg_minutes round((ow_leg_minutes * 125) / 100)
 *comment Carrying too much (calc_load, run by ow_travel before the trip) slows each mile by the same percent it tires you (the user, 2026-12-05), after the terrain, as travelPlan does.
 *if (load_over_pct > 0)
   *set ow_leg_minutes round((ow_leg_minutes * (100 + load_over_pct)) / 100)
@@ -1748,5 +1779,5 @@
 *comment The stable board where the player is (copper a day), the one place it is worked out (horse_upkeep above, stable_yard.txt st_stall_menu): 1 in a village, 2 elsewhere, and
 *comment nothing at Barleycross once the player owns a half share of the Pellam farm (the horse lives in the farm's byre: quests/pellam_farm_stabling.md).
 *label horse_rate_here
-*script var O = window.Overworld; var n = O && O.nodes ? O.nodes[stats.ow_pos] : null; var K = window.MountKinds ? window.MountKinds.of(stats).board : { village: 1, town: 2 }; stats.horse_rate = (n && n.kind === "village") ? K.village : K.town; if (stats.ow_pos === "fv" && (stats.pf_owned === true || stats.pf_owned === "true")) stats.horse_rate = 0;
+*script var O = window.Overworld; var n = O && O.nodes ? O.nodes[stats.ow_pos] : null; var K = window.MountKinds ? window.MountKinds.of(stats).board : { village: 1, town: 2 }; stats.horse_rate = (n && n.kind === "village") ? K.village : K.town; if (stats.ow_pos === "fv" && (stats.pf_owned === true || stats.pf_owned === "true")) stats.horse_rate = 0; var R = window.MountRoster, li = R ? R.ledIndex(stats) : -1; if (li >= 0 && Number(stats.horse_rate) > 0) { var LK = window.MountKinds.of({ horse_kind: R.list(stats)[li].kind }).board; stats.horse_rate = Number(stats.horse_rate) + ((n && n.kind === "village") ? LK.village : LK.town); }
 *return

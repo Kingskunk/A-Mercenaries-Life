@@ -1946,6 +1946,26 @@
 *set combat_chain_snap ""
 *set combat_chain_page 0
 *set combat_chain_pruned false
+*comment C8b (MECHANIC_IDEAS.md "Mount roster"): a mount on the lead rein may break loose in a fight out on the roads (half the time, drawn from the clock so a
+*comment replay draws the same). An Animal Handling check (DC 12) after says whether the player catches the trailing rein or it bolts, loose near this tile
+*comment (mount-data.js boltLed), to be searched for there. The draw and the bolt happen once a page.
+*if (((mount_led_on) and (ow_on)) and (mount_loose_page != page_id))
+  *set mount_loose_page page_id
+  *set mount_loose_name mount_led_name
+  *script stats.mount_loose = !!(typeof window !== "undefined" && window.Overworld && window.Overworld.hash100(Number(stats.campaign_day) * 1440 + Number(stats.clock_hour) * 60 + Number(stats.clock_minute), 77) < 5000);
+*if ((mount_loose) and (mount_loose_page = page_id))
+
+  In the fight ${mount_loose_name} tore the lead rein loose from your saddle.
+  *gosub_scene dice_engine roll_skill_check 12 "animal_handling" "" "" "" "" ""
+  *if (check_success)
+    You catch the trailing rein before ${mount_loose_name} gets far, and talk the fright down until you can tie the lead again.
+
+  *else
+    ${mount_loose_name} bolts off the road at a gallop, and is gone among the trees and hedges before you can reach the rein.
+
+    *if (mount_bolt_page != page_id)
+      *set mount_bolt_page page_id
+      *script if (typeof window !== "undefined" && window.MountRoster) window.MountRoster.boltLed(stats, String(stats.ow_pos));
 *return
 
 *comment ============================================================================

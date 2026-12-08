@@ -1053,9 +1053,9 @@
         link: ["Alderford"],
         sub: "The frontier's river weir town & barge port",
         tags: ["Alderford", "Valen Reach", "Grey River", "Trade"], aliases: ["Alderford", "weir", "waystation", "salt lofts", "brine", "river town", "logging slips",
-          "general store", "provision shop", "road goods", "supplies", "Pell's", "carters' lot", "carters lot", "wagon lot", "carriers' lot"],
-        // Places of interest live here as gated paragraphs, not entries of their own (designer, 2026-11-29): Pell's Stores, the Carters' Lot.
-        unlock: ["codex_alderford", "af_store_seen", "af_lot_seen"],
+          "general store", "provision shop", "road goods", "supplies", "Pell's", "Shuttle & Bolt", "draper", "carters' lot", "carters lot", "wagon lot", "carriers' lot"],
+        // Places of interest live here as gated paragraphs, not entries of their own (designer, 2026-11-29): Pell's Stores, the Shuttle & Bolt, the Carters' Lot.
+        unlock: ["codex_alderford", "af_store_seen", "af_draper_seen", "af_lot_seen"],
         body: function (s) {
           var out = [
           "A river town built around an old imperial limestone weir, where the highland road down from the Crags reaches the head of the Grey and the river drops away toward the gorge. Sawmills crowd the bank above the falls. Below them stand warehouses, curing lofts, and muddy wharves where the barges tie up to load for the downriver run. The brine trade is the town's spine: carts bring salt up the High Grey Road from Valen, and the river catch is split, cured, dried, and packed into firkins for the run downriver.",
@@ -1063,6 +1063,9 @@
           ];
           if (truthy(s.af_store_seen)) {
             out.push("Pell's Stores is a low provision shop between the grain house and the curing sheds, open to the Lower Wharf Market beneath a deep plank awning. Its shelves carry rope, light, tinder, blankets, waxed cloth, soap, basic tools and cloth-wrapped food. [[nessa_pell|Nessa Pell]] prices it by the piece, the length or the weight: the sheds around it deal in cargo lots, and her counter is for what one person can carry away.");
+          }
+          if (truthy(s.af_draper_seen)) {
+            out.push("The Shuttle & Bolt sits on the upper street above the weir, stacked floor to ceiling with river-fulled wool, summer linen, and waxed rain gear. [[tobias_selby|Tobias Selby]] buys bolts straight from Alderford's fulling mills and cuts honest road-clothes for bargemen, carters, and travelers.");
           }
           if (truthy(s.af_lot_seen)) {
             out.push("The Carters' Lot is a trodden lot of rails and lean-tos beside the uphill gate of the Lower Wharf Market, where wagons stand nose to tail loaded with cured fish, sawn boards and grain for the city. Caravans are made up there with a wagon master, a slate and a handful of hired hands. The notice for the work is pinned on the contracts column of the board at the Factor's Hall, and the wagon master pays only those who are in the column when it rolls.");
@@ -1146,6 +1149,30 @@
           "Nessa deals in the ordinary things travelers, caravan hands, and barge crews tend to need too late: food for the road, light, rope, weatherproofing, bedding, and practical tools."
         ],
         see: ["alderford"]
+      },
+      {
+        id: "tobias_selby", category: "people", title: "Tobias Selby",
+        sub: "Draper of The Shuttle & Bolt",
+        role: "Wool-draper & clothier, Alderford upper street",
+        link: ["Tobias Selby", "Tobias"],
+        tags: ["Alderford", "Trade"], aliases: ["Selby", "Shuttle & Bolt", "draper", "clothier"],
+        unlock: "met_tobias",
+        body: function (s) {
+          var out = [
+            "A short, square-shouldered halfling draper in his late fifties running The Shuttle & Bolt on [[alderford|Alderford]]'s upper street, with neat iron-grey curls, shrewd hazel eyes, a chalk-dusted wool waistcoat, and brass tailor's shears hung on a leather lanyard at his hip."
+          ];
+          if (truthy(s.af_dr_asked_cloth)) {
+            out.push("He buys bolts straight from three Alderford mill families who wash and full Whitefold and Redvein fleece in the weir water, cutting river-fulled wool cloaks, coats, and summer linen for travelers.");
+          }
+          if (truthy(s.af_dr_asked_self)) {
+            out.push("He spent twenty years working upriver fulling troughs and dye-vats before his knees gave out on the wet ladders, plus one brief year as a journeyman cutter in Port Valen's Patrician Quarter.");
+          }
+          if (truthy(s.af_dr_asked_valen)) {
+            out.push("He left the Patrician Quarter because he could not stand basting silk linings for magistrates who never walked a wet mile, preferring bargemen and carters who tell him plainly whether a seam held in a gale.");
+          }
+          return out;
+        },
+        see: ["alderford", "nessa_pell"]
       },
       {
         id: "grey_river", category: "places", title: "The Grey River",

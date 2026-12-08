@@ -85,6 +85,12 @@
   *if (not(af_ok_smith))
     # [b]The Timber Smithy[/b]: ${af_smith_closed_reason}.
       *goto af_closed_smith
+  *if (af_ok_draper)
+    # [b]The Shuttle & Bolt[/b]: wool coats, linen, and road clothing. [~5 min]
+      *goto_scene alderford/shuttle_and_bolt af_draper
+  *if (not(af_ok_draper))
+    # [b]The Shuttle & Bolt[/b]: ${af_draper_closed_reason}.
+      *goto af_closed_draper
   # [b]The Chapel of Saint Althea[/b]: healing, sanctuary and the ridge above the weir. [~10 min]
     *goto_scene alderford/chapel af_chapel
   *if (janna_romanced)
@@ -120,20 +126,28 @@
 *set af_market_closed_reason ""
 *set af_ok_smith true
 *set af_smith_closed_reason ""
+*set af_ok_draper true
+*set af_draper_closed_reason ""
 *if (day_of_week = "Hallowday")
   *set af_ok_hall false
   *set af_hall_closed_reason "closed for Hallowday"
   *set af_ok_smith false
   *set af_smith_closed_reason "closed for Hallowday"
+  *set af_ok_draper false
+  *set af_draper_closed_reason "closed for Hallowday"
 *elseif ((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn")
   *set af_ok_hall false
   *set af_hall_closed_reason "the public counter is closed"
 *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
   *set af_ok_market false
   *set af_market_closed_reason "the trading sheds are shut for the night"
+  *set af_ok_draper false
+  *set af_draper_closed_reason "shuttered for the night"
 *if (street_life = "empty")
   *set af_ok_market false
   *set af_market_closed_reason "closed for dangerous weather"
+  *set af_ok_draper false
+  *set af_draper_closed_reason "closed for dangerous weather"
 *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
   *set af_ok_smith false
   *set af_smith_closed_reason "the forge is banked for the night"
@@ -168,6 +182,20 @@ The forge doors are barred. A soot-dark board beside them reads: [i]"Torvald's T
   The mill-race still turns the wheel beneath its shelter, but no hammer answers it today.
 *else
   The forge is dark behind its shutters, and the mill-race is louder without the hammer.
+
+*goto af_return
+
+*label af_closed_draper
+[b]◈ THE SHUTTLE & BOLT[/b]
+*line_break
+The timber shutters are latched across the leaded panes. A painted board beside the door reads: [i]"The Shuttle & Bolt. Wool, linen, and road clothing. Closed Hallowday."[/i]
+
+*if (day_of_week = "Hallowday")
+  The looms down by the weir sit silent for the rest day, and the shopfront stays dark.
+*elseif (street_life = "empty")
+  Wind and weather drive along the upper street, keeping the shopfront barred until the lane clears.
+*else
+  The display coats have been taken in for the night, leaving only the rumble of the weir below the street.
 
 *goto af_return
 

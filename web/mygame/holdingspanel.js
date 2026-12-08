@@ -28,22 +28,41 @@
   function lantern(s) { return truthy(s.mw_holding_owned); }
   function place(id) { var O = window.Overworld, n = O && O.nodes ? O.nodes[String(id)] : null; return n ? n.name : "somewhere on the road"; }
   function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
-  // One row per mount: where it is, what is owed for it now, and when a stable keeps or sells it (alert: that is three days off or less).
+  // One row per mount owned (mount-data.js MountRoster.views: the ridden one first, C3): where it is, what is owed for it now, and when a stable keeps or
+  // sells it (alert: that is three days off or less).
   function mounts(s) {
-    var withYou = truthy(s.has_horse), away = !withYou && !!s.horse_at;
-    if (!withYou && !away) return [];
-    var O = window.Overworld, today = num(s.campaign_day), r = { name: String(s.horse_name || "Your horse"), sex: String(s.horse_sex || ""), where: "", owed: 0, due: "", alert: false };
+    var views = window.MountRoster ? window.MountRoster.views(s) : ((truthy(s.has_horse) || s.horse_at) ? [s] : []);
+    return views.map(mountRow);
+  }
+  function mountRow(s) {
+    var withYou = truthy(s.has_horse);
+    var O = window.Overworld, today = num(s.campaign_day), w = window.MountKinds ? window.MountKinds.of(s).words : { noun: "horse", kept: "stable" }, r = { name: String(s.horse_name || "Your " + w.noun), sex: String(s.horse_sex || ""), where: "", owed: 0, due: "", alert: false };
     if (withYou) {
       r.where = "With you";
       r.owed = num(s.horse_owed);
       var unpaid = num(s.horse_unpaid_days);
       if (unpaid > 0) { var left = Math.max(0, 3 - unpaid); r.due = left <= 0 ? "Kept for board today" : "Kept for board after " + plural(left, "more unpaid day"); r.alert = true; }
-    } else if (s.horse_state === "stable") {
-      r.where = "In the stable at " + place(s.horse_at) + (s.horse_stable_why === "kept" ? ", kept for board" : "");
+    } else if (s.horse_state && !truthy(s.horse_known)) {
+      // it bolted or wandered off, and the player has not been back to read the ground: the row says what they believe, as the map pin does (horse_where)
+      var at0 = s.horse_where || s.horse_lost_at, camp0 = !!s.camp_tile && String(s.camp_tile) === String(at0) && today <= num(s.camp_day) + 10, gone0 = Math.max(0, today - num(s.horse_left_day));
+      r.where = (camp0 ? "On your camp's picket line at " : "Tethered at ") + place(at0) + (gone0 ? ", left " + plural(gone0, "day") + " ago" : ", left today");
+    } else if (s.horse_state === "sent") {
+      // C7: led by a groom to a stable or a home
+      var hs = truthy(s.horse_send_home) && O && O.homeAt ? O.homeAt(s, String(s.horse_at)) : null, dl = Math.max(0, num(s.horse_arrive_day) - today);
+      r.where = "On the road to " + (hs ? hs.name : place(s.horse_at));
+      r.due = "Arrives " + (dl <= 0 ? "tonight" : dl === 1 ? "tomorrow" : "in " + dl + " days");
+    } else if (s.horse_state === "stable" && s.horse_stable_why === "home") {
+      // C6: at one of the player's homes: never sold, and the Lane's lane boy bills his wage until the mount is taken out
+      var h = O && O.homeAt ? O.homeAt(s, String(s.horse_at)) : null;
+      r.where = "Stalled in " + (h ? h.name : "your home");
       r.owed = O && O.horseFee ? O.horseFee(s) : 0;
-      var hl = O && O.horseHoldLeft ? O.horseHoldLeft(s) : 0;
-      r.due = "Sold " + (hl <= 0 ? "after today" : hl === 1 ? "after tomorrow" : "in " + hl + " days");
-      r.alert = hl <= 3;
+    } else if (s.horse_state === "stable") {
+      r.where = "In the " + w.kept + " at " + place(s.horse_at) + (s.horse_stable_why === "kept" ? ", kept for board" : s.horse_stable_why === "boarded" ? ", boarded" : "");
+      r.owed = O && O.horseFee ? Math.max(0, O.horseFee(s)) : 0;
+      var hl = O && O.horseHoldLeft ? O.horseHoldLeft(s) : 0, bl = O && O.boardLeft ? O.boardLeft(s) : 0;
+      // C5: a boarded mount shows the days still paid for until they run out, then the days before the sale like any held mount
+      if (bl > 0) { r.due = "Paid up for " + plural(bl, "more day"); r.alert = bl <= 2; }
+      else { r.due = "Sold " + (hl <= 0 ? "after today" : hl === 1 ? "after tomorrow" : "in " + hl + " days"); r.alert = hl <= 3; }
     } else if (s.horse_state === "bolted") {
       r.where = "Ran off from " + place(s.horse_lost_at || s.horse_at);
     } else {
@@ -51,13 +70,13 @@
       var gone = Math.max(0, today - num(s.horse_left_day));
       r.where = (camp ? "On your camp's picket line at " : "Tethered at ") + place(s.horse_at) + (gone ? ", left " + plural(gone, "day") + " ago" : ", left today");
     }
-    return [r];
+    return r;
   }
   function extras(s) { var t = []; if (lantern(s)) t.push("lantern"); if (mounts(s).length) t.push("mounts"); return t; }
   function available() { var s = statsNow(); return owned(s).length > 0 || extras(s).length > 0; }
   // the rail's badge: how many mounts a stable will soon keep or sell
   function alerts() { return mounts(statsNow()).filter(function (r) { return r.alert; }).length; }
-  var UPGRADES = [ ["bed", "Bed"], ["tub", "Wash tub"], ["hearth", "Cooking hearth"], ["storage", "Fitted storage"] ];
+  var UPGRADES = [ ["bed", "Bed"], ["tub", "Wash tub"], ["hearth", "Cooking hearth"], ["storage", "Fitted storage"], ["stable", "Mews"] ];
   function lanternTab(s) {
     var today = num(s.campaign_day), pend = String(s.mw_holding_upgrade_pending_id || ""), ready = num(s.mw_holding_upgrade_ready_day);
     var out = "<div class=\"hp-grid\"><div><span class=\"hp-label\">Where</span>Middle Ward, Port Valen</div>";

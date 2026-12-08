@@ -1,0 +1,69 @@
+{
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 6,
+    "clock_hour": 10,
+    "clock_minute": 0,
+    "ow_on": true,
+    "ow_pos": "tm",
+    "hp_max": 200,
+    "hp_current": 200,
+    "gold": 1,
+    "silver": 0,
+    "copper": 0,
+    "has_horse": false,
+    "horse_name": "Moss",
+    "horse_sex": "mare",
+    "horse_sub": "she",
+    "horse_sub_cap": "She",
+    "horse_obj": "her",
+    "horse_pos": "her",
+    "horse_bond": 5,
+    "horse_at": "tm",
+    "horse_where": "tm",
+    "horse_lost_at": "tm",
+    "horse_state": "stable",
+    "horse_stable_why": "boarded",
+    "horse_known": true,
+    "horse_stable_day": 2,
+    "horse_paid_to": 10
+  },
+  "steps": [
+    {
+      "pick": "Collect Moss from the stable"
+    }
+  ],
+  "watch": [
+    "has_horse",
+    "horse_state",
+    "horse_at",
+    "gold",
+    "silver",
+    "copper"
+  ],
+  "expect": {
+    "vars": {
+      "has_horse": true,
+      "horse_state": "",
+      "horse_at": "",
+      "horse_bond": 5,
+      "gold": 1,
+      "silver": 0,
+      "copper": 8
+    },
+    "text": [
+      "counts back the coin for the unused days",
+      "Got 8 Copper Bits back for Moss"
+    ]
+  },
+  "_why": "C5: Moss boarded at Timbermouth through day 10, taken out on day 6: 4 unused days at 2c come back, bond unchanged."
+}
