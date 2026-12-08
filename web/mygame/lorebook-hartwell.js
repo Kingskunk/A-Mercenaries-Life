@@ -645,7 +645,33 @@
         }
         return out;
       },
-      see: ["hartwell", "tamsin_webb"]
+      see: ["hartwell", "tamsin_webb", "ilsa_darrow"]
+    },
+
+    {
+      id: "ilsa_darrow", category: "people", title: "Ilsa Darrow",
+      sub: "Clothier of The Awl & Fleece",
+      role: "Clothier & bootmaker, Tradesmen's Row (Hartwell)",
+      tags: ["Hartwell", "Trade"],
+      aliases: ["Ilsa", "Darrow", "Awl & Fleece", "clothier"],
+      link: ["Ilsa Darrow"],
+      unlock: "met_ilsa",
+      body: function (s) {
+        var out = [
+          "The tall, lean half-elf clothier running The Awl & Fleece on [[hartwell|Hartwell]]'s Tradesmen's Row, in her early forties with raven hair braided back over slightly pointed ears, cool grey eyes, and a weathered brown leather work apron over a coarse grey knit sweater."
+        ];
+        if (truthy(s.ht_cl_asked_row)) {
+          out.push("She works Broadmead wool and Oxworth oxhide into heavy coats, waxed hoods, and hobnailed boots built for riders crossing the cold Western Vale downs and border forts.");
+        }
+        if (truthy(s.ht_cl_asked_craft)) {
+          out.push("She spent ten winters following a drover's circuit between Dunmow and the northern crags, mending boots, saddlebags, and greatcoats by campfire light before saving enough silver to lease a workroom in Hartwell.");
+        }
+        if (truthy(s.ht_cl_asked_road)) {
+          out.push("She admits she still misses clean frost on the high downs at sunrise, though never enough to trade a dry timber floor and a drawing hearth for frozen boot-laces under canvas.");
+        }
+        return out;
+      },
+      see: ["hartwell", "tamsin_webb", "gavin_holt"]
     },
 
     {

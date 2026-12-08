@@ -10,7 +10,7 @@ const K = global.MountKinds.kinds;
 let bad = 0;
 const fail = (m) => { console.error("FAIL " + m); bad++; };
 const NUMS = ["pace", "trustedPace", "bags", "alone", "whistleReach"];
-const WORDS = ["noun", "male", "female", "kept", "tied", "eats", "carries", "body"];
+const WORDS = ["noun", "kept", "tied", "bags", "feet", "male", "female"];
 Object.keys(K).forEach((id) => {
   const r = K[id];
   if (r.id !== id) fail(id + ": id is " + r.id);
@@ -27,6 +27,7 @@ else {
   if (created("horse_kind") !== "horse") fail("horse_kind default is " + created("horse_kind"));
   if (Number(created("horse_pace")) !== h.pace) fail("horse_pace default " + created("horse_pace") + ", the horse's pace " + h.pace);
   if (Number(created("horse_pace_trusted")) !== h.trustedPace) fail("horse_pace_trusted default " + created("horse_pace_trusted") + ", the horse's trustedPace " + h.trustedPace);
+  global.MountKinds.wordStats.forEach((w) => { if (created("mount_" + w) !== h.words[w]) fail("mount_" + w + " default is " + created("mount_" + w) + ", the horse's word " + h.words[w]); });
   global.window = global; require(path.join(GAME, "inventory-data.js"));
   const L = (global.INVENTORY || {}).load || {}, bags = (L.containers || []).find((c) => c.id === "saddlebags");
   if (!bags) console.log("note: saddlebags container not found in inventory-data.js; capacity not compared");

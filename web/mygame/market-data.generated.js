@@ -14105,5 +14105,396 @@ window.MARKET_DEFS = {
     }
    }
   }
+ },
+ "htclothier": {
+  "id": "htclothier",
+  "title": "The Awl & Fleece",
+  "tier": "town shop",
+  "purseTarget": 1600,
+  "regen": {
+   "stock": 0.1,
+   "purse": 0.1
+  },
+  "goods": {
+   "greatcoat": {
+    "base": 80,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.6
+      }
+     ]
+    }
+   },
+   "raincoat": {
+    "base": 90,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.35
+      },
+      {
+       "good": "beeswax",
+       "share": 0.2
+      }
+     ]
+    }
+   },
+   "broadcloth_cloak": {
+    "base": 40,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "storm_cape": {
+    "base": 45,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "winter_cloak": {
+    "base": 120,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "straw_hat": {
+    "base": 8,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.375,
+    "mult": 1
+   },
+   "fur_cap": {
+    "base": 30,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.2
+      },
+      {
+       "good": "wool_cloth",
+       "share": 0.2
+      }
+     ]
+    }
+   },
+   "rain_hood": {
+    "base": 30,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.25
+      },
+      {
+       "good": "beeswax",
+       "share": 0.15
+      }
+     ]
+    }
+   },
+   "leather_gloves": {
+    "base": 35,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.45
+      }
+     ]
+    }
+   },
+   "lined_gloves": {
+    "base": 30,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.45
+      }
+     ]
+    }
+   },
+   "wool_muffler": {
+    "base": 10,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "wool_sash": {
+    "base": 15,
+    "target": 11,
+    "stock0": 11,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "waxed_boots": {
+    "base": 60,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "winter_boots": {
+    "base": 50,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "hobnailed_boots": {
+    "base": 65,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "leather",
+       "share": 0.4
+      },
+      {
+       "good": "iron_bar",
+       "share": 0.15
+      }
+     ]
+    }
+   },
+   "linen_tunic": {
+    "base": 30,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "linen",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "wool_doublet": {
+    "base": 60,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.45
+      },
+      {
+       "good": "linen",
+       "share": 0.1
+      }
+     ]
+    }
+   },
+   "wool_cloak": {
+    "base": 35,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.55
+      }
+     ]
+    }
+   },
+   "wool_cap": {
+    "base": 12,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.333,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "linen_scarf": {
+    "base": 10,
+    "target": 9,
+    "stock0": 9,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "linen",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "felt_hat": {
+    "base": 20,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "summer_duster": {
+    "base": 50,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "poisoners_robes": {
+    "base": 900,
+    "target": 1,
+    "stock0": 0,
+    "buyPct": 0.4,
+    "mult": 1,
+    "sells": false,
+    "fixed": true
+   }
+  }
  }
 };

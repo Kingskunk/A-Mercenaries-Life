@@ -18,8 +18,16 @@
  *   board              copper a day at a stable: { village, town } (calendar.txt horse_rate_here, overworld-data.js horseFee).
  *   alone              multiplier on the odds of a night left alone (overworld-data.js nightOdds, HORSE_ODDS 2/5/10/20%).
  *   whistleReach       how far, in map units, a bonded mount hears the whistle from, beyond a tile next door (overworld-data.js inWhistleRange).
- * Words (for piece B, where the scenes' horse words become prose variables; nothing reads them yet):
- *   noun, male, female, kept (where it is boarded), tied, eats, carries, body.
+ * Words (piece B, 2026-12-08): each is copied by apply() into the stat mount_<word>, which the scenes print, e.g. "Moss waits in the ${mount_kept}." The
+ * male and female names are not stats: horse_sex already holds the one that fits (the dealer sets it).
+ *   noun   the animal: "horse" ("${mount_noun}", or "$!{mount_noun}" to open a sentence)
+ *   kept   where it is boarded: "stable"
+ *   tied   how it is left: "tethered"
+ *   bags   what it carries: "saddlebags"
+ *   feet   "hooves"
+ *   male, female   for the dealer (piece D)
+ *
+ *   MountKinds.apply(stats)  copies the ridden mount's paces and words into the stats. Call it wherever horse_kind changes (a purchase today; a swap in piece C).
  */
 (function (root) {
   "use strict";
@@ -31,9 +39,16 @@
       board: { village: 1, town: 2 },
       alone: 1,
       whistleReach: 0.8,
-      words: { noun: "horse", male: "gelding", female: "mare", kept: "stable", tied: "tethered", eats: "crops the grass", carries: "saddlebags", body: "hooves" }
+      words: { noun: "horse", kept: "stable", tied: "tethered", bags: "saddlebags", feet: "hooves", male: "gelding", female: "mare" }
     }
   };
   function of(s) { var k = s && s.horse_kind != null ? String(s.horse_kind) : ""; return KINDS[k] || KINDS.horse; }
-  root.MountKinds = { kinds: KINDS, of: of };
+  var WORD_STATS = ["noun", "kept", "tied", "bags", "feet"];
+  function apply(s) {
+    var k = of(s);
+    s.horse_kind = k.id; s.horse_pace = k.pace; s.horse_pace_trusted = k.trustedPace;
+    WORD_STATS.forEach(function (w) { s["mount_" + w] = k.words[w]; });
+    return k;
+  }
+  root.MountKinds = { kinds: KINDS, of: of, apply: apply, wordStats: WORD_STATS };
 })(typeof window !== "undefined" ? window : global);
