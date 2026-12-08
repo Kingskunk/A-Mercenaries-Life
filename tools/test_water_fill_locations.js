@@ -110,6 +110,8 @@ const expectedScenes = [
   // Hartwell
   { file: 'web/mygame/scenes/hartwell/hartwell/hartwell.txt', label: 'Hartwell town conduit' },
   { file: 'web/mygame/scenes/hartwell/hartwell/golden_press.txt', label: 'Golden Press counter, room, and stable yard' },
+  // Caldby
+  { file: 'web/mygame/scenes/harwick/caldby/caldby.txt', label: 'Caldby hill-runnel trough' },
   // Longshade Forest
   { file: 'web/mygame/scenes/longshade/longshade_forest.txt', label: 'Longshade Hidden Spring & Clear Pool' }
 ];

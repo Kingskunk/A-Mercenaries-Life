@@ -587,6 +587,12 @@ ${ow_here_text}
       # The Old Stirrup [10m]
         *set ow_direct_entry "ad_inn"
         *goto ow_direct_entry
+  *comment Caldby (cb): hill-farming and wool village at the edge of the Azure Lake woods under the Viscounty of Harwick.
+  *if (ow_entry_pos = "cb")
+    # Go into Caldby.
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene harwick/caldby/caldby cb_arrive
   *comment Hartwell (ht): walled castle and market town, seat of the Viscounty of Hartwell under House Falwick.
   *comment A prisoner in tow at Hartwell (FORTS_AND_JAILS_PLAN.md): the one way in is up to the keep, whose door is forts/bounty_hold.txt bhd_door.
   *if ((bty_tow_hold) and (ow_entry_pos = "ht"))

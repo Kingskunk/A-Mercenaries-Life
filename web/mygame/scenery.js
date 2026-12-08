@@ -46,6 +46,7 @@
     oxworth: "village_green",
     esthorpe: "esthorpe",               // Esthorpe tile and district: its own green (Wallpaper/Esthorpe_Day.png, _Night.png)
     addercombe: "addercombe",           // Addercombe tile and district: its own fold (Wallpaper/Addercombe_Day.png, _Night.png)
+    caldby: "generic_village_pasture",  // Caldby tile and district: stand-in until dedicated art
     ashrun_holt: "ashrun_holt_clearing", // match the Ashrun Holt overworld tile to its entered clearing
     fallowmere: "fallowmere_pond_green", // Fallowmere overworld tile uses the village pond green view
     fallowmere_bean_strip: "generic_village_pasture",
@@ -111,6 +112,8 @@
     "harwick/addercombe/levy_store": "generic_trade_shop",
     "harwick/addercombe/old_stirrup": "generic_village_inn",
     "harwick/addercombe/reeves_hall": "generic_village_gathering_hall",
+    "harwick/caldby/caldby": "generic_village_pasture",
+    "harwick/caldby/caldby_market": "generic_village_pasture",
     "hartwell/hartwell/hartwell": "hartwell",
     "hartwell/hartwell/hartwell_market": "town_market",
     "hartwell/hartwell/golden_press": "generic_town_inn",

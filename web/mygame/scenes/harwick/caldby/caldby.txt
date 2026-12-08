@@ -1,0 +1,214 @@
+*comment ====================================================================================
+*comment CALDBY: a hill-farming and wool village at the edge of the Azure Lake woods under the Viscounty of Harwick (overworld tile "cb").
+*comment Wired stops:
+*comment   - caldby_market.txt (Caldby Market; trade hub cb_market)
+*comment Backdrop: generic_village_pasture (stand-in in scenery.js until dedicated art); ambience: "village" (ambience.js ALIAS).
+*comment ====================================================================================
+
+*label caldby
+*gosub cb_enter
+*gosub cb_header
+*gosub cb_layers
+*goto cb_menu
+
+*comment Shared setup so a direct visit and a later return land in the same state. cb_first_hub is true only on the first visit.
+*label cb_enter
+*temp cb_first_hub false
+*if (not(cb_seen))
+  *set cb_first_hub true
+*set current_district "caldby"
+*set scenery_subplace ""
+*set cb_seen true
+*gosub_scene calendar update_hub_condition
+*gosub cb_market_hours
+*return
+
+*comment Caldby Market hours: Morning through Dusk, shut at night, on the rest day and while dangerous weather has emptied the square.
+*label cb_market_hours
+*set cb_ok_market false
+*set cb_market_closed_reason "cleared and sheeted for the night"
+*if (day_of_week = "Hallowday")
+  *set cb_market_closed_reason "closed for the rest day"
+  *return
+*if (street_life = "empty")
+  *set cb_market_closed_reason "empty in the weather"
+  *return
+*if ((((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")) or (time_period = "Dusk"))
+  *set cb_ok_market true
+  *set cb_market_closed_reason ""
+*return
+
+*comment The overworld's Caldby tile (cb) enters here. The last stretch of road costs five minutes once per arrival.
+*label cb_arrive
+*set minutes_to_pass 5
+*set time_advance_call_id "cb_arrive_1"
+*gosub cb_walk_time
+*temp cb_first_arrival false
+*if (not(cb_arrival_seen))
+  *set cb_first_arrival true
+*set cb_arrival_seen true
+*gosub cb_enter
+*gosub cb_header
+*if (cb_first_arrival)
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    The lane climbs into cooler air between unmortared dykes toward a huddle of squat cottages. Shuttered panes glow amber against the wind, the black timberline of the Azure Lake woods crowds the western slope, and the mountain ridges loom unseen above the village.
+  *elseif (time_period = "Dusk")
+    The track ascends through close-cropped pasture as evening settles, passing sheepfolds and a muddy mule pen into grey cottages tucked beneath darkening peaks, with the Azure Lake timberline standing black along the west.
+  *else
+    The track climbs out of the downs between woven hazel hurdles and stacked dykes into a sturdy highland village crouched against the wind. Bare peaks rise above the gables, flocks dot the turf, and the evergreen edge of the Azure Lake woods presses right up to the western yards.
+*else
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    You follow the hushed hill track past the shadowed sheepfolds into Caldby.
+  *elseif (time_period = "Dusk")
+    You climb the lane into Caldby as evening settles over the pasture and woods.
+  *else
+    You follow the verge past the outer folds into Caldby.
+*gosub cb_layers
+*goto cb_menu
+
+*label cb_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label cb_header
+[b]◈ CALDBY[/b]
+*line_break
+*return
+
+*label cb_layers
+*gosub cb_place
+*gosub cb_sky
+*gosub cb_street
+*return
+
+*comment Places return here without repeating the full village description.
+*label cb_return
+*gosub cb_enter
+*gosub cb_header
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  You step back out onto Caldby's hushed square under the open night sky.
+*elseif (time_period = "Dusk")
+  You step back out onto the sloped square as twilight gathers against the heights.
+*else
+  You come back out onto Caldby's gravel square.
+*goto cb_menu
+
+*label cb_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. The brisk hill runnel feeding the watering trough gives fresh water at hand.
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  *if (cb_ok_market)
+    # [b]Caldby Market[/b]: fleece sacks, stalls, and the iron weigh-beam by the shed. [~5 min]
+      *goto_scene harwick/caldby/caldby_market cb_market
+  *else
+    # [b]Caldby Market[/b] (${cb_market_closed_reason}).
+      *goto_scene harwick/caldby/caldby_market cb_market_closed
+  # [b]The road out of Caldby[/b]: leave the village.
+    *set ow_pos "cb"
+    *goto_scene overworld/overworld ow_here
+
+*comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once. Nothing here changes with the season or the hour.
+*label cb_place
+*if (cb_first_hub)
+  Caldby hunkers into the lee of bare foothills where the road from Harwick bends north toward Oatcroft. Eighty or ninety thick-walled cottages of weathered fieldstone sit in stepped lanes against the wind, their steep shingle and flagstone gables weighted against gales and their north sides banked with split cordwood. Unmortared sheepfolds and hazel hurdles stitch the outer slopes where speckled flocks graze.
+
+  At the crossroads lies a sloped gravel square with a stout hitching rail and a granite trough fed by a brisk hill runnel. Facing the square stands a broad timber-and-masonry shearing shed with a hanging iron weigh-beam beneath its overhang, flanked by a squat alehouse, a sturdy hall for village business, and a muddy paddock holding pack mules and two-wheeled carts. Along the western boundary, the Azure Lake woods crowd right up to the last fences, lined with seasoning ash staves, charcoal mounds, and pegged hide frames. The air smells of wet fleece, pine resin, woodsmoke, and damp rock.
+*else
+  Caldby's fieldstone cottages step up the lee of the foothills around its sloped square and runnel-fed trough: the broad shearing shed with its weigh-beam, the mule paddock and hill carts, the squat alehouse and hall, unmortared sheepfolds on the pasture, and the Azure Lake woods pressing close along the west.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state. No people here.
+*label cb_sky
+*temp cb_dark false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set cb_dark true
+*if (weather = "Rain")
+  Rain sweeps hard off the heights, drumming on the steep gables, streaming down the sloped gravel, and slicking the fieldstone dykes and pine boughs.
+*elseif (weather = "Storm")
+  Gale gusts tear off the crags and whip sheets of rain across the square. Shutters rattle against masonry, the runnel overflows its channel, and both peaks and woodland vanish into grey spray.
+*elseif (weather = "Fog")
+  Dense mist rolls down off the heights and tangles in the tree boughs, swallowing the high pastures and leaving only the nearest cottages, pens, and hitching rails pale in the haze.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow clings to the weighted gables, caps every dyke, and bows the pine branches along the western timberline while the bare slopes turn pale and still.
+*elseif (weather = "Blizzard")
+  Driven snow howls off the high flanks, drifting deep against the fold walls and blotting out the woodland and the Harwick road behind a blinding white squall.
+*elseif (weather = "Clear")
+  *if (cb_dark)
+    Sharp starlight spills across the bare crags and picks out the pale dykes, the steep gables, and the serrated silhouette of the trees.
+  *elseif (time_period = "Dusk")
+    Evening light strikes the upper peaks in copper and lays long indigo shadows out from the timberline across the folds and square.
+  *else
+    Crisp daylight washes over the bare turf and weathered fieldstone, showing every dyke climbing the slope and the deep green wall of trees to the west.
+*else
+  *if (cb_dark)
+    Thick cloud presses low over the crags, leaving the stepped lanes pitch black save for warm hearth-light leaking through shutter cracks.
+  *else
+    Heavy pewter cloud hangs across the upper shoulders, muting the turf and turning the distant peaks a dull grey.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Mud sucks around the paddock gates, and runoff still trickles down the wheel ruts crossing the gravel square.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Dampness lingers on the dykes and darkens the packed gravel around the trough from recent rain.
+*return
+
+*comment ── LAYER 3: STREET ── Current village activity. Daytime work follows the season; the rotating vignette follows the clock.
+*label cb_street
+*temp cb_vignette (((campaign_day * 24) + clock_hour) modulo 6) + 1
+*temp cb_night false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set cb_night true
+*if ((street_life = "empty") and (not(cb_night)))
+  The gravel square stands deserted. Mules huddle nose-to-tail in the lee of the shearing shed, shutters are barred tight, and nobody braves the wind across the open ground.
+  *return
+*if (cb_night)
+  *if (cb_vignette = 1)
+    A hooded lantern bobs along the outer folds as a shepherd checks the hurdle latches before heading indoors.
+  *elseif (cb_vignette = 2)
+    Sheep stir and bleat softly behind a dyke, answered by a sharp warning bark from a tethered herd dog.
+  *elseif (cb_vignette = 3)
+    Warm voices and the scrape of boots carry briefly from the alehouse doorway before the heavy plank door thuds shut.
+  *elseif (cb_vignette = 4)
+    A pack mule stamps once against the stiff mud of the pen, its breath clouding in the chill air.
+  *elseif (cb_vignette = 5)
+    Thin woodsmoke drifts across the stepped lanes while the timberline stands black and silent to the west.
+  *else
+    A gust rattles a loose shingle overhead, and somewhere deep in the trees an owl calls twice before stillness returns.
+  *return
+*if (time_period = "Dusk")
+  Shepherds drive the last ewes through the lower fold gates, carters back their mules under the barn overhang, and warm lamplight blooms behind the deep-set windows.
+  *return
+*if (day_of_week = "Hallowday")
+  The shearing hall doors stand latched and no axes ring along the timberline. Villagers in clean homespun sit along the low dykes around the trough, sharing unhurried talk while herd dogs doze at their feet.
+  *return
+*if (day_of_week = "Marketday")
+  Extra carts crowd the sloped square while shepherds heave tied fleece sacks onto the iron weigh-beam and traders from Harwick haggle over bundles of ash staves and charcoal.
+  *return
+*if (current_season = "Spring")
+  New lambs bleat across the lower folds, melting runoff swells the brisk trough, and teams mend hurdle fencing before the flocks climb to the high pasture.
+*elseif (current_season = "Summer")
+  Dry hill wind carries the sharp scent of resin and lanolin across the square, and stacked bales crowd the shade under the shed overhang.
+*elseif (current_season = "Autumn")
+  Brisk gusts sweep down off the heights while villagers stack winter cordwood chest-high against their cottages and load mutton, pelts, and late-clip fleece for the Harwick road.
+*else
+  White frost crusts the trough rim, heavy woodsmoke hangs over the gables, and villagers move briskly between the folds and doors wrapped in coarse sheepskin.
+*if (cb_vignette = 1)
+  Two shepherds in lanolin-stained cloaks heave a bulging sack of clip onto a two-wheeled cart beside the shed.
+*elseif (cb_vignette = 2)
+  A grey-muzzled herd dog trots down the upper lane ahead of a dozen speckled ewes, turning them cleanly through a gap in the dyke.
+*elseif (cb_vignette = 3)
+  A woodcutter emerges from the western trees with four straight ash staves balanced across one shoulder, bound for the seasoning lean-to.
+*elseif (cb_vignette = 4)
+  A carter checks the harness straps on a stubborn brown mule by the hitching rail, muttering under his breath as the beast pins its ears.
+*elseif (cb_vignette = 5)
+  Thin blue smoke curls up from a turf-covered charcoal clamp just inside the woodland while a soot-smudged burner rakes the vent holes.
+*else
+  A boy dips two wooden buckets into the granite trough and trudges up the stepped lane toward the upper cottages.
+*return

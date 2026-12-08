@@ -1,0 +1,179 @@
+*comment ====================================================================================
+*comment CALDBY MARKET (Caldby): an open-air village market beside the shearing shed's weigh-beam on the sloped gravel square.
+*comment Open trade hub "cb_market" (tile "cb", trade.js PILOT, market_defs.json, startup_parts/48_market.txt).
+*comment Closed on the rest day (Hallowday), at night, and while dangerous weather has emptied the square.
+*comment Backdrop: generic_village_pasture (scenery.js SCENE_PLACES); ambience: "village" (ambience.js ALIAS).
+*comment ====================================================================================
+
+*label cb_market
+*set minutes_to_pass 5
+*set time_advance_call_id "cb_market_walk_1"
+*gosub_scene harwick/caldby/caldby cb_walk_time
+*gosub_scene harwick/caldby/caldby cb_market_hours
+*if (not(cb_ok_market))
+  *set shop_open ""
+  *goto cb_market_closed
+*goto cb_market_ground
+
+*label cb_market_ground
+*gosub_scene harwick/caldby/caldby cb_market_hours
+*if (not(cb_ok_market))
+  *set shop_open ""
+  *goto cb_market_closed
+*temp mk_first false
+*if (not(cb_market_seen))
+  *set mk_first true
+*set cb_market_seen true
+*temp mk_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+
+[b]◈ CALDBY MARKET[/b]
+*line_break
+*gosub cb_mk_layers
+
+*label cb_market_menu
+*gosub cb_market_open_panel
+
+*comment Open-world free time: the sidebar's Wait and Rest work on this page.
+*set wait_ok_page page_id
+*choice
+  # ⚖ Settle up with the sellers.
+    *goto cb_market_settle
+  # Walk back out onto Caldby's square.
+    *set shop_open ""
+    *goto_scene harwick/caldby/caldby cb_return
+
+*comment The trade panel's home: one open market for the square, every commodity bought and the shelf sold from what it holds. Settling takes the panel's agreed totals (equipment.txt shop_check).
+*label cb_market_open_panel
+*set shop_open "cb_market"
+*set shop_rows ""
+*comment GEN:BEGIN cb_market_panel_rows
+*gosub_scene equipment market_rumor_check "cb_market"
+*comment GEN:END cb_market_panel_rows
+*return
+
+*label cb_market_cart_pass
+*comment GEN:BEGIN cb_market_cart_pass
+*gosub_scene equipment shop_cart_run "market" "cb_market_sell" "cb_market"
+*comment GEN:END cb_market_cart_pass
+*return
+
+*label cb_market_settle
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *gosub_scene equipment shop_begin
+  *gosub cb_market_cart_pass
+  *gosub_scene equipment shop_check
+  *if (shop_verdict = "ok")
+    *set shop_mode "apply"
+    *gosub cb_market_cart_pass
+    *set currency_add_amount (shop_tot_credit - shop_tot_cost)
+    *gosub_scene economy currency_add
+  *else
+    *set shop_mode "clear"
+    *gosub cb_market_cart_pass
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*if (shop_verdict = "empty")
+  You stand a moment beside the weigh-beam with nothing set aside, and trade goes on around you.
+  *page_break Back to the market…
+  *goto cb_market_ground
+*if (shop_verdict = "short")
+  You count your coin against the sums chalked beside the iron scales and come up short. The goods stay where they are.
+  *page_break Back to the market…
+  *goto cb_market_ground
+*if ((shop_tot_bought > 0) and (shop_tot_sold > 0))
+  You move from trestle to trestle, setting your lots on the iron beam and taking others up, while the sellers chalk each weight until the difference comes square.
+*elseif (shop_tot_bought > 0)
+  You go from stall to stall, having each lot weighed on the scales and counting out coin, while a yard lad helps haul your bundles clear of the boards.
+*else
+  At one trestle after another you set your goods on the pan, and each seller counts out coin from a worn leather pouch.
+*if (not(shop_quote_line = ""))
+  *line_break
+  ${shop_quote_line}
+*if (not(shop_note_line = ""))
+  *line_break
+  ${shop_note_line}
+*if (shop_tot_sold > 0)
+  *line_break
+  [b][💰 Sold: ${shop_sold_list} for ${shop_credit_desc}][/b]
+*if (shop_tot_bought > 0)
+  *line_break
+  [b][🛒 Bought: ${shop_recv} for ${shop_cost_desc}][/b]
+*set hours_to_pass 0
+*set minutes_to_pass shop_tot_minutes
+*if (shop_tot_sold > 0)
+  *set minutes_to_pass (minutes_to_pass + 5)
+*set time_advance_call_id "cb_market_trade"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*page_break Back to the market…
+*goto cb_market_ground
+
+*label cb_market_closed
+*if (day_of_week = "Hallowday")
+  The timber trestles beside the shearing shed stand bare under lashed canvas for the rest day, with the iron weigh-beam hooked still beneath the overhang.
+*elseif (street_life = "empty")
+  Every awning is lashed tight and the wool sacks have been dragged indoors. Gale wind sweeps down off the mountain flanks across empty boards.
+*else
+  The stalls are cleared and sheeted for the night, bare trestles standing under folded canvas beside the latched shearing barn doors.
+
+*goto_scene harwick/caldby/caldby cb_return
+
+*comment ── LAYERS ── Open-air wool and forest-edge market beside the shearing shed.
+*label cb_mk_layers
+*gosub cb_mk_place
+*gosub cb_mk_sky
+*gosub cb_mk_street
+*return
+
+*comment ── LAYER 1: PLACE ── Fixed geography only.
+*label cb_mk_place
+*if (mk_first)
+  Rough plank trestles and weathered awnings line the sloped gravel in front of the broad shearing shed, anchored by the hanging iron weigh-beam under its eaves. Bulging burlap sacks of raw fleece stand propped on slatted pallets beside bundled ash staves, soot-streaked charcoal bags, pegged pelts, salted cuts of boar and mutton, and plain road provisions. The air smells of lanolin, pine sap, woodsmoke, and coarse salt.
+*else
+  Weathered awnings and plank trestles crowd the sloped gravel beside the shearing shed's iron weigh-beam, piled with raw fleece sacks, bundled ash staves, charcoal bags, pelts, and plain highland provisions.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, then ground state.
+*label cb_mk_sky
+*if (weather = "Rain")
+  Rain drums across the stretched tarps, drips off the shearing overhang, and slicks the packed gravel around the pallets.
+*elseif (weather = "Fog")
+  Pale mist drifts off the foothills and hangs damp around the awning poles, softening the timberline just past the stalls.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow slides from the taut cloth and gathers on the rims of stacked baskets while the high ridges lie white and still.
+*elseif (weather = "Clear")
+  *if (time_period = "Dusk")
+    Evening copper slants off the bare peaks, warming the masonry wall and throwing stretched shadows beneath the trestles.
+  *else
+    Crisp daylight pours over the open stalls, picking out the pale fleece sacks, the iron weigh-beam, and the dark green trees beyond.
+*else
+  Low pewter cloud sits along the upper ridges, muting the pale tarps against the grey masonry of the shed.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Mud clings to the pallet runners, and thin runoff trickles between the trestle legs.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Damp patches linger on the gravel and trestle boards from recent rain.
+*return
+
+*comment ── LAYER 3: STREET ── Current market activity.
+*label cb_mk_street
+*if (time_period = "Dusk")
+  Sellers lash down loose wool sacks, unhook the smaller pans from the weigh-beam, and fold their awnings against the falling hill chill.
+  *return
+*if (day_of_week = "Marketday")
+  Extra carts crowd the yard edge while shepherds heave fleece sacks onto the iron beam and Harwick buyers haggle over ash staves, hides, and charcoal.
+  *return
+*if (mk_vignette = 1)
+  Two shepherds settle a bulging fleece sack onto the weigh-beam hook while a buyer chalks the weight onto a pine board.
+*elseif (mk_vignette = 2)
+  A woodcutter unties a bundle of straight ash staves so a visiting carter can sight down the grain for warps.
+*elseif (mk_vignette = 3)
+  A soot-smudged burner hefts a burlap sack of charcoal onto a trestle corner and argues briskly over the copper price.
+*else
+  A farmwife turns two smoked haunches on a salt-dusted board while a drover's mule snorts softly at the hitching rail behind her.
+*return

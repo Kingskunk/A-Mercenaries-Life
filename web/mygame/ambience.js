@@ -184,7 +184,7 @@
     port_valen_wreck_bell_pier: "harbor",
     grey_river_barge: "boat_travel",
     port_valen_weigh_house: "civic_indoor",
-    alderford: "village", whitefold: "village", redvein: "village", marlcross: "village", brinewick: "village", barleycross: "village", oxworth: "village", esthorpe: "village", addercombe: "village", dennholt: "village", oxworth_market: "village", oxworth_salting_yard: "village", village: "village",
+    alderford: "village", whitefold: "village", redvein: "village", marlcross: "village", brinewick: "village", barleycross: "village", oxworth: "village", esthorpe: "village", addercombe: "village", caldby: "village", dennholt: "village", oxworth_market: "village", oxworth_salting_yard: "village", village: "village",
     redvein_south_tunnel: "mine_tunnel",
     redvein_stone_lookout: "open_road",
     redvein_red_lantern: "tavern",
