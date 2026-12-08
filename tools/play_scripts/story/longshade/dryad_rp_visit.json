@@ -1,0 +1,51 @@
+{
+  "note": "Flùràlainn RP visit: hub -> [Roleplay] Spend time under the oak -> +3 weekly bond -> return to hub -> leave grove.",
+  "scene": "longshade/longshade_dryad",
+  "label": "ld_hub",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Tideday",
+  "rand": "low",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 15,
+    "lsf_dryad_friend": true,
+    "lsf_dubhar_dead": true,
+    "lsf_dubhar_killed_by": "player",
+    "lsf_sprite_dead_pct": 10,
+    "dryad_bond": 14,
+    "dryad_bond_seeded": true,
+    "dryad_first_met": true
+  },
+  "steps": [
+    {
+      "pick": "Spend time with Flùràlainn under the oak"
+    },
+    {
+      "pick": "Leave her to the grove"
+    }
+  ],
+  "watch": [
+    "dryad_bond",
+    "dryad_bond_week",
+    "dryad_rp_talk_day",
+    "dryad_rp_menu",
+    "rp_active_scene"
+  ],
+  "expect": {
+    "text": [
+      "[RP_SESSION:fluralainn_talk]",
+      "Flùràlainn rests her palm back against the warm oak bark"
+    ],
+    "vars": {
+      "dryad_bond": 17,
+      "dryad_bond_week": 3,
+      "dryad_rp_talk_day": 15,
+      "rp_active_scene": "none"
+    },
+    "status": "exit"
+  }
+}

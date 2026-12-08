@@ -11,7 +11,7 @@
     Marketday: "Avoids the Duckboard Market crush by staying indoors mending hems and sorting small accounts until dusk, when well-pursed merchants slip down Lamp Stair.",
     Hearthday: "Quiet midweek afternoon in the upper chambers: trims her hair cleanly, oils her boots, and shares spiced wine by the applewood hearth before night callers arrive.",
     Forgeday: "Busy harbor-pay evening at Widow Corve's; keeps her cool poise through a full parlor of captains and factors until the seawall bells strike late.",
-    Greyday: "Heavy night on Lamp Stair with the dice cellar next door loud; rests her feet through the afternoon and saves her patience for unhurried guests.",
+    Greyday: "Heavy night on Lamp Stair with the dice cellar next door loud; rests her feet through the afternoon and saves her patience for steady, easygoing guests.",
     Hallowday: "Slow rest day; watches the canal mist from the upper window, listens to the quiet bells above the seawall, and takes only a rare evening caller."
   });
 
@@ -43,5 +43,15 @@
     Forgeday: "Sorts ironware and repair kits off the forge wagons, sweeps shavings from the plank floor, and balances the week's weights beside Marlow.",
     Greyday: "Packs trail rations and oilcloth rolls for outgoing caravans, keeping one ear on road talk by the Market gate until closing.",
     Hallowday: "Store is shut for the rest day; helps Marlow tally freight rolls downstairs in the morning, then has the loft to herself from dusk onward."
+  });
+
+  RPSchedules.add("fluralainn", {
+    Ironday: "Tends the tender new shoots along the oak's lower trunk in the morning and listens to the Briarvine sprites report on the northern creek.",
+    Tideday: "Wades knee-deep in the clear stream clearing fallen twigs from the gravel bed, then dries her hair in the dappled light against the roots.",
+    Marketday: "Gathers wild blackberries and tart blackthorn plums from the ring's edge while two Thornbranch scouts bicker over a shiny beetle nearby.",
+    Hearthday: "Rests with her spine pressed to the oak's bark through the slow afternoon, feeling the deep sap rise through the wood while the grove lies hushed.",
+    Forgeday: "Checks the limestone overhang and freshens the moss and soft pelts inside the sheltered bower beneath the roots.",
+    Greyday: "Walks the rim of her clearing where the stream bends away toward the wider Longshade, watching deer cross the water without stepping past her bounds.",
+    Hallowday: "Spends the quietest day of the week trailing her feet in the stream, weaving small white blossoms into the oak's mossy roots and waiting for the evening breeze."
   });
 })();

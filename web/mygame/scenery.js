@@ -290,7 +290,8 @@
     asb_j34: "ashstone_barrow_root_tunnel",
     asb_r9: "ashstone_barrow_glacier_spine",
     asb_j2: "ashstone_barrow_waterfall_lip",
-    asb_x2: "ashstone_barrow_hidden_cave_mouth"
+    asb_x2: "ashstone_barrow_hidden_cave_mouth",
+    asb_r10: "ashstone_barrow_twin_crypt"
   };
   var RULES = [
     function (s) { return s.sceneName === "combat" && s.scenery_combat_place ? s.scenery_combat_place : undefined; }, // a temporary combat scene keeps the location it was entered from

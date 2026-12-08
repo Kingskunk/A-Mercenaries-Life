@@ -10,12 +10,15 @@
 *comment The quiet exchange before the oak has greened: no bond, and it can be repeated.
 *label ld_early
 *set scenery_subplace ""
-*set dryad_early_seen true
-Flùràlainn sits with her back against the black oak and her palm flat on the bark. She looks up when you come into the ring, and some of the weight goes out of her face.
-*line_break
-"It is not dead," she says. "Do not look at me like that. The roots are still drawing water."
-*line_break
-She listens to the bark beneath her hand. "Come back when the year turns. I think you will see new growth."
+*if (dryad_early_seen)
+  Flùràlainn sits with her back against the blackened oak and her palm flat on the bark. She looks up when you step into the ring, some of the weight easing from her shoulders, and tells you the roots are still drawing water. She taps the trunk once and reminds you to come back when the year has turned.
+*else
+  *set dryad_early_seen true
+  Flùràlainn sits with her back against the black oak and her palm flat on the bark. She looks up when you come into the ring, and some of the weight goes out of her face.
+  *line_break
+  "It is not dead," she says. "Do not look at me like that. The roots are still drawing water."
+  *line_break
+  She listens to the bark beneath her hand. "Come back when the year turns. I think you will see new growth."
 *set hours_to_pass 0
 *set minutes_to_pass 5
 *set time_advance_call_id "ld_early"
@@ -114,10 +117,23 @@ You stay while the shadows move. She shows you where the stream bends, where the
 
 [b]◈ FLÙRÀLAINN'S GROVE[/b]
 *line_break
-The oak stands in its vibrant green at the center of the ring, and Flùràlainn sits among its roots with her feet trailing in the clear stream.
-*temp ld_sprite (campaign_day modulo 5)
+*if (weather_wet)
+  Rain patters through the green canopy of the oak, dripping off the wide boughs onto the moss. Flùràlainn sits tucked beneath the dry shelter of the roots, watching the stream dimple under the drops.
+*elseif (weather_cold)
+  Cold air crisps the grass around the ring, though the ancient oak's roots hold a faint warmth beneath the moss. Flùràlainn sits with her spine against the trunk, her bare feet tucked up out of the icy stream.
+*elseif (weather = "Fog")
+  Pale mist hangs low over the water and threads through the oak's lower limbs. Flùràlainn sits among the roots by the bank, watching you step out of the haze.
+*elseif (ld_evening)
+  The oak stands dark and lush under the night sky, leaves stirring in the evening breeze. Flùràlainn sits among its roots with her bare feet trailing in the clear stream.
+*else
+  The oak stands in bright green leaf at the center of the ring, dappling the mossy ground in light and shade. Flùràlainn sits among its roots with her feet trailing in the clear stream.
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Water still drips from the high boughs, and the moss along the bank is dark and soaked from the rain.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Raindrops cling to the low leaves and darken the bark along the oak's trunk.
+*temp ld_sprite (((campaign_day * 24) + clock_hour) modulo 5)
 *if (ld_sprite = 0)
-  A sprite drops onto your shoulder, announces that a white flower opened by the water this morning, and is gone.
+  A sprite drops onto your shoulder, announces that a white flower opened by the water, and darts away.
 *elseif (ld_sprite = 1)
   A thorn-brown sprite circles your head twice, looks you over with great seriousness, and lands in the oak.
 *elseif (ld_sprite = 2)
@@ -128,28 +144,46 @@ The oak stands in its vibrant green at the center of the ring, and Flùràlainn 
   A sprite hovers in front of your face for a moment, whispers a rumor about a fox, and vanishes up the trunk.
 *line_break
 *if (not(ld_weekly_open))
-  Flùràlainn looks up and gives you an easy, welcoming smile. "You were here only a few days ago. I haven't had time to invent a single new worry." She pats the mossy root beside her. "Sit with me anyway."
+  Flùràlainn looks up with an easy, welcoming smile and pats the mossy root beside her, glad to have you back in the clearing so soon.
   *if (dryad_last_evening = "oak")
-    "The squirrels have begun knocking unripe acorns loose," she adds. "I am still deciding whether that is a good omen."
+    She nods up at the boughs where squirrels have been knocking unripe acorns loose, amused by the racket.
   *elseif (dryad_last_evening = "names")
-    "One of the Thornbranch came this morning," she says. "We did not speak, but it sat near the water. That is progress."
+    She gestures toward the bank, mentioning that one of the Thornbranch came down to sit by the water earlier without a single harsh word.
   *elseif (dryad_last_evening = "harbour")
-    "I have been thinking about your gulls," she says with a quiet laugh. "They sound delightfully badly brought up."
+    She gives a low laugh, admitting she is still turning over your stories about loud harbour gulls.
   *elseif (dryad_last_evening = "time")
-    "I watched the shadows cross the hill today," she murmurs. "I found myself thinking of what you said about fast-burning brush."
+    She traces a finger along the moss, saying she watched the shadows cross the hill and thought of what you said about mortal haste.
   *elseif (dryad_last_evening = "armor")
-    "I knocked on the oak again today," she says, amusement tugging at her mouth. "Still harder than mortal skin."
+    She raps her knuckles once against the oak trunk with a teasing glance, still unimpressed by mortal steel.
   *elseif (dryad_last_evening = "feelings")
-    "The south path was quiet this morning," she whispers, catching your eye. "Until you came down it."
+    Her gaze softens as she glances toward the south path, glad to see you coming down it again.
 *if ((dryad_intimacy_unlocked) and (not(ld_evening)))
-  She leans her head back against the sun-warmed bark. "If you stay until dark, I would not object. In fact... I would be glad of it."
+  She leans her head against the warm bark, letting you know with a slow smile that she would be glad if you stayed until dark.
+*label ld_hub_menu
+*temp ld_menu_week ((((campaign_day - 1) - ((campaign_day - 1) modulo 7)) / 7) + 1)
+*temp ld_menu_weekly_open (not(dryad_bond_week = ld_menu_week))
+*temp ld_menu_evening ((time_period = "Dusk") or (time_period = "Night"))
 *choice
-  *if (ld_weekly_open)
+  *if (not(dryad_rp_talk_day = campaign_day))
+    # [Roleplay] Spend time with Flùràlainn under the oak. [~1 hour]
+      *set rp_active_scene "fluralainn_talk"
+      *goto ld_talk_rp
+  *if (ld_menu_weekly_open)
     # Spend an evening with Flùràlainn. [~1 hour]
       *goto ld_event
-  *if ((dryad_intimacy_unlocked) and ((ld_weekly_open) and (ld_evening)))
+  *if ((rp_direct_bed) and ((dryad_intimacy_unlocked) and ((ld_menu_weekly_open) and (ld_menu_evening))))
     # Ask Flùràlainn if you may stay the night. [~8 hours]
       *goto ld_night_offer
+  *if ((rp_direct_bed) and ((dryad_intimacy_unlocked) and ((ld_menu_weekly_open) and (ld_menu_evening))))
+    # [Roleplay] Stay the night with Flùràlainn under the oak. [~8 hours]
+      *set rp_active_scene "fluralainn_grove"
+      *goto ld_night_rp
+  *if ((not(rp_direct_bed)) and ((dryad_intimacy_unlocked) and ((ld_menu_weekly_open) and (ld_menu_evening))))
+    # Rest quietly beside Flùràlainn in the bower. [~8 hours]
+      *set scenery_subplace "longshade_fluralainns_bower"
+      *set dryad_intimacy_tone "quiet"
+      *set dryad_bond_week ld_menu_week
+      *goto ld_night_quiet
   # Leave her to the grove.
     You get to your feet with a nod. "I will let you have the quiet back for now."
 
@@ -214,7 +248,7 @@ She is weaving slender stems of white river flowers into a pale chain, her finge
   # "Say their names. I'll remember them with you."
     "Say their names," you say softly, sitting close. "I'll listen. I will remember them with you."
 
-    She speaks them one by one—sharp, clicking, whisper-light names that sound like rustling birch leaves. When she finishes, she lays the pale garland into the stream and watches it turn once in the current before drifting away.
+    She speaks them one by one: sharp, clicking, soft names that sound like rustling birch leaves. When she finishes, she lays the pale garland into the stream and watches it turn once in the current before drifting away.
 
     "Thank you," she breathes. "They would have liked having you speak them."
   # "I've lost friends on the road. Remembering is the heaviest part."
@@ -224,7 +258,7 @@ She is weaving slender stems of white river flowers into a pale chain, her finge
 
     "Then you understand," she says. Without looking away, she leans her shoulder against yours, firm and warm. "We will carry them together."
   # Help her knot the flower stems in silence.
-    You reach down, taking a handful of the stems, and help her loop and braid the pale petals into the chain. Your hands brush against hers—cool skin, smelling of crushed clover and cedar sap.
+    You reach down, taking a handful of the stems, and help her loop and braid the pale petals into the chain. Your hands brush against hers, cool skin smelling of crushed clover and cedar sap.
 
     She doesn't speak, but her breath eases, and as the garland takes shape between your four hands, she lets her weight rest against your arm until the last blossom is tied.
 *set dryad_last_evening "names"
@@ -350,8 +384,8 @@ She looks up, her hazel-green eyes luminous in the starlight.
     Her mouth trembles slightly, then softens into a look of profound, vulnerable warmth. She leans her forehead against yours, her breath sweet with the scent of wild mint.
 
     "Then the road is forgiven," she whispers.
-  # "Admit it—you missed my charming company."
-    You smirk, nudging her side. "Admit it, Flùràlainn—you just missed having someone handsome to boss around."
+  # "Admit it, you missed my charming company."
+    You smirk, nudging her side. "Admit it, Flùràlainn, you just missed having someone handsome to boss around."
 
     She laughs, low and smoky, shoving you back playfully before curling her arm through yours. "I missed having someone who makes the woods feel less empty. Don't let it go to your head."
 
@@ -457,15 +491,19 @@ She looks up, her hazel-green eyes luminous in the starlight.
 *temp dno_week ((((campaign_day - 1) - ((campaign_day - 1) modulo 7)) / 7) + 1)
 *if (weather_wet)
   *if (weather_severity >= 3)
-    A heavy tempest roars through the canopy high above, wind lashing the upper boughs and rain cascading down through the dark forest. Yet here, tucked beside the limestone bank and the quiet waters of the pool, the living thicket forms a natural, sheltered alcove that turns the wind aside. Flùràlainn stands by the entrance of the moss-carpeted bower, sheltered from the downpour, her eyes warm in the shadows.
+    A heavy tempest roars through the canopy high above, wind lashing the upper boughs and rain cascading down through the dark forest. Yet here, tucked beside the limestone bank and the quiet waters of the pool, the living thicket forms a sheltered alcove that turns the wind aside. Flùràlainn stands by the entrance of the mossy bower, dry beneath the overhang, her eyes warm in the shadows.
   *else
-    A steady, rhythmic rain drums against the forest leaves, sending silver ripples across the surface of the pool. Just off the water, nestled under an overhanging limestone bank and arched wild briars, a secluded bower of thick moss remains completely dry. Flùràlainn stands beneath the shelter of the rock, watching the rain, before turning her hazel-green eyes toward you.
+    A steady rain drums against the forest leaves, sending silver ripples across the pool. Just off the water, nestled under an overhanging limestone bank and arched wild briars, a secluded bower of thick moss remains completely dry. Flùràlainn stands beneath the shelter of the rock, watching the rain, before turning her green eyes toward you.
 *elseif (weather_cold)
-  A sharp, biting frost settles over the clearing, silvering the ferns and frosting the edges of the pool. Yet just off the bank, nestled within an alcove of overhanging stone and thick roots, the earth breathes a surprising, subterranean warmth. Flùràlainn stands by the entrance of the sheltered bower, a faint mist rising from her warm skin.
+  A sharp frost settles over the clearing, silvering the ferns and glazing the edges of the pool. Yet just off the bank, nestled within an alcove of overhanging stone and thick roots, the earth breathes a surprising warmth. Flùràlainn stands by the entrance of the sheltered bower, a faint mist rising from her warm skin.
 *elseif (weather = "Fog")
-  A quiet wall of fog rolls in off the mountain, swirling low over the stream and swallowing the clearing in soft, ghostly white. Flùràlainn stands by the secluded hollow in the limestone bank, silhouetted against the mist, her hazel-green eyes glowing softly in the gloom.
+  A wall of fog rolls in off the mountain, swirling low over the stream and swallowing the clearing in ghostly white. Flùràlainn stands by the secluded hollow in the limestone bank, silhouetted against the mist, her eyes glowing softly in the gloom.
 *else
-  Twilight has settled into peaceful night. Starlight filters through the high canopy, shimmering across the dark surface of the pool. Flùràlainn stands by the secluded moss bower tucked into the limestone bank just off the water, looking at you with quiet warmth.
+  Twilight has settled into peaceful night. Starlight filters through the high canopy, shimmering across the dark surface of the pool. Flùràlainn stands by the secluded moss bower tucked into the limestone bank just off the water, looking at you with warmth.
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Water still trickles off the limestone overhang into the swollen stream, leaving the outer grass soaked while the bower stays dry.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  Damp moss and wet stones gleam along the bank from earlier rain, though the hollow beneath the overhang is dry.
 *line_break
 "Stay," she says softly, her eyes holding yours. "With me. Tonight."
 *choice
@@ -573,7 +611,7 @@ Flùràlainn watches you shed your travel gear, her hazel-green eyes wide in the
 *else
   "You shed your skin so easily," she whispers, stepping close. Her palms flatten against the warmth of your bare chest.
 
-Her skin is wonderfully warm—not like a fever, but like sun-drenched slate or cedar bark that has basked in noon heat. "You are so warm. And so solid."
+Her skin is wonderfully warm, not like a fever, but like warm slate or cedar bark that has basked in noon heat. "You are so warm. And so solid."
 
 *if (hair_eyes = "Shaved scalp, flint-grey eyes")
   Her fingers rise to brush the bristle of your shaved scalp, her gaze searching the cold, steady flint-grey of your eyes with ancient curiosity.
@@ -617,8 +655,7 @@ Her skin is wonderfully warm—not like a fever, but like sun-drenched slate or 
 
     "Find out," you tell her quietly.
 
-*line_break
-Her hands slide down to your waist, helping you strip away the last barrier of cloth until nothing stands between you. She looks at you without hesitation or shame—pure, ancient curiosity igniting into raw, hungry want.
+Her hands slide down to your waist, helping you strip away the last barrier of cloth until nothing stands between you. She looks at you without hesitation or shame, ancient curiosity igniting into raw, hungry want.
 
 She draws you down into the deep, springy bed of moss within the sheltered bower, pulling you close between her thighs with breathless urgency. When you reach down to caress her, she shivers violently at your touch, arching up against your hand with a sharp, ragged cry, burning with eager, dew-slick heat.
 
@@ -634,7 +671,6 @@ She draws you down into the deep, springy bed of moss within the sheltered bower
 
     Flùràlainn cries out into the night, her head thrown back against the moss. Her thighs wrap tight around your waist, pulling you closer. The sensation of her searing, fragrant heat enveloping you drives all thought of the road from your mind.
 
-*line_break
 *if (build = "broad")
   Your heavy, muscular frame anchors every motion against the moss, your solid chest pressing down over her yielding softness as she clings to you.
 *elseif (build = "wiry")
@@ -650,7 +686,6 @@ You hold her hips firmly, driving deep into her yielding warmth. The tension in 
 
 The sight and feel of her coming apart breaks your own restraint. With a muffled groan against her neck, you surge deep one final time, pouring yourself into her searing heat as wave after wave of release crashes over you.
 
-*line_break
 For a long time, neither of you moves. You lie entangled in the fragrant moss within the bower, your chest heaving against hers, listening to the twin pounding of your hearts. Tiny green sparks of magic drift lazily from her skin, fading into the shadows.
 
 Flùràlainn lets out a weak, breathy chuckle, her fingers lazily tracing circles on your damp back.
@@ -683,7 +718,7 @@ Within the secluded limestone bower just off the pool,
 
 *choice
   # Brace her against the smooth limestone ledge of the sheltered bower.
-    She backs you against the limestone ledge within the bower—or you turn her to face it, her palms flat against the smooth, lichen-softened stone as she looks back over her shoulder with hungry eyes. "Mind the stone," she breathes, but there is no hesitation in how she draws you into her.
+    She backs you against the limestone ledge within the bower, or you turn her to face it, her palms flat against the smooth, lichen-softened stone as she looks back over her shoulder with hungry eyes. "Mind the stone," she breathes, but there is no hesitation in how she draws you into her.
 
     You lift her hips and hold her close from behind, pressing into her welcoming warmth with deep, rhythmic strokes. The ancient rock braces her weight as the pace quickens, her breathless cries muffled against the stone while the foliage rustles above. When her release breaks, she arches back against your chest, pulling you over the edge into a fierce, breathless finish that leaves you both trembling against the ledge.
   # Pull her down into the soft pelt nest of the bower.
@@ -696,7 +731,7 @@ Within the secluded limestone bower just off the pool,
 
       The contrast between the cool mountain stream and her searing heat is electrifying. You grip her waist, rocking together in a feverish rhythm, her wet hair clinging to her shoulders. She cries out your name into the rushing water as release shatters through her, and you pour yourself into her warmth with a groan that echoes across the moonlit pool.
   *if ((weather_cold) or (weather_severity >= 3))
-    # Pull her close against the deep, heat-radiating roots at the back of the alcove.
+    # Pull her close against the warm deep roots at the back of the alcove.
       You draw her back into the deepest recess of the bower where the subterranean roots run thick, radiating natural, hearth-like heat into the cool air. Tucking your discarded cloak around your shoulders, she settles astride your hips, her warm skin pressed flush to yours.
 
       The cold or storm outside is forgotten entirely. You rock together in a steady, building friction, her hands buried in your hair as she sets the pace, panting softly against your mouth. When the crest takes her, her thighs tremble around your waist in long, shuddering tremors, and you thrust up deep one final time, spending your heat together in the warm shelter of the earth.
@@ -709,9 +744,17 @@ Within the secluded limestone bower just off the pool,
 *comment ==================================================================================
 *label ld_night_after
 *set ambience_intimacy false
+*temp ld_from_rp (not(rp_active_scene = "none"))
 *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
+  *temp ld_week_after ((((campaign_day - 1) - ((campaign_day - 1) modulo 7)) / 7) + 1)
+  *set dryad_bond_week ld_week_after
   *set intimate_encounters + 1
   *set dryad_morning_count (dryad_morning_count + 1)
+  *if (ld_from_rp)
+    *set dryad_trysts + 1
+  *else
+    *gosub_scene economy record_visit_log "dryad_visit_log" "sex"
+    *gosub_scene economy record_visit_log "dryad_visit_log" "sleep"
   *set stat_bump_locked true
   *set locked_stat_bump_page_id page_id
 *if (not(dryad_bond_award_locked)) or (not(locked_dryad_bond_page_id = page_id))
@@ -764,11 +807,33 @@ Afterward, you lie tangled together within the quiet shelter of the bower, letti
 *gosub_scene calendar resolve_sleep
 *set minutes_since_wash 0
 *set hygiene_stage "Clean"
+*temp ld_boon_min 4320
+*set dryad_boon_label "3 days"
+*if (ld_from_rp)
+  *temp ld_rating rp_encounter_rating
+  *if (ld_rating < 0)
+    *set ld_rating 0
+  *if (ld_rating > 20)
+    *set ld_rating 20
+  *if (ld_rating >= 18)
+    *set ld_boon_min 7200
+    *set dryad_boon_label "5 days"
+  *elseif (ld_rating >= 14)
+    *set ld_boon_min 6480
+    *set dryad_boon_label "4.5 days"
+  *elseif (ld_rating >= 10)
+    *set ld_boon_min 5760
+    *set dryad_boon_label "4 days"
+  *elseif (ld_rating > 5)
+    *set ld_boon_min 5040
+    *set dryad_boon_label "3.5 days"
+*set rp_active_scene "none"
+*set rp_escalated false
 *set unique_buff_input_name "Rooted Calm"
 *set unique_buff_input_desc "+1 CON (Flùràlainn's Rooted Calm)"
 *set unique_buff_input_stat "con"
 *set unique_buff_input_bonus 1
-*set unique_buff_input_minutes 4320
+*set unique_buff_input_minutes ld_boon_min
 *gosub_scene economy apply_unique_buff
 *gosub_scene calendar update_hub_condition
 
@@ -863,7 +928,7 @@ Afterward, you lie tangled together within the quiet shelter of the bower, letti
       "Good," she whispers, kissing your collarbone before letting you rise. "That means I am doing my job properly."
 
 
-[b][Rooted Calm: +1 CON for 3 days | Long Rest Resolved | Hygiene Restored to Clean][/b]
+[b][Rooted Calm: +1 CON for ${dryad_boon_label} | Long Rest Resolved | Hygiene Restored to Clean][/b]
 *page_break Back to the grove…
 *set scenery_subplace ""
 *goto_scene longshade/longshade_forest lsf_n_r15
@@ -904,6 +969,7 @@ She talks for a while about the grove, her voice slowing as darkness settles, an
 *set sleep_tier_bonus2 0
 *gosub_scene calendar resolve_sleep
 *gosub_scene calendar update_hub_condition
+*gosub_scene economy record_visit_log "dryad_visit_log" "sleep"
 
 *if (weather_wet)
   You wake within the dry shelter of the bower to the soft sound of rain dripping outside and her gentle breathing against your neck.
@@ -917,3 +983,103 @@ When you stir, she tightens her arm around you for a moment before letting go wi
 *page_break Back to the grove…
 *set scenery_subplace ""
 *goto_scene longshade/longshade_forest lsf_n_r15
+
+*comment ==================================================================================
+*comment ROLEPLAY VISITS (fluralainn_talk & fluralainn_grove)
+*comment ==================================================================================
+*label ld_talk_rp
+*set dryad_rp_talk_day campaign_day
+*set rp_ate_meal false
+*set rp_had_drink false
+*temp ld_talk_fed false
+*if (not(dryad_meal_day = campaign_day))
+  *set ld_talk_fed true
+*set hours_to_pass 1
+*set minutes_to_pass 0
+*set time_advance_call_id "ld_talk_rp"
+*gosub_scene calendar advance_time
+*if (not(dryad_rp_page = page_id))
+  *set dryad_rp_page page_id
+  *if (ld_talk_fed)
+    *set dryad_rp_menu ((campaign_day modulo 3) + 1)
+  *else
+    *set dryad_rp_menu ((campaign_day modulo 2) + 4)
+*if (dryad_rp_menu = 1)
+  Flùràlainn sets a broad dock leaf of dark wild blackberries on the moss between you beside a hollowed bark cup filled from the cold spring stream.
+*elseif (dryad_rp_menu = 2)
+  Flùràlainn heaps sweet blackthorn plums in a hollow root beside a hollowed bark cup of cold spring water, dipping her fingers into the stream with a quiet smile.
+*elseif (dryad_rp_menu = 3)
+  Flùràlainn sets a handful of tart woodland berries and a hollowed bark cup of cold spring water on the mossy root between you.
+*elseif (dryad_rp_menu = 4)
+  Flùràlainn leans her spine against the warm oak bark, trailing her bare feet in the clear stream as the green boughs stir overhead.
+*else
+  Flùràlainn sits cross-legged on the soft moss near the limestone bank, twirling a green oak twig between her fingers and watching you with bright eyes.
+
+[RP_SESSION:${rp_active_scene}]
+*page_break Step back from the roots…
+*goto ld_talk_rp_after
+
+*label ld_talk_rp_after
+*temp ld_rp_week ((((campaign_day - 1) - ((campaign_day - 1) modulo 7)) / 7) + 1)
+*if (not(dryad_bond_week = ld_rp_week)) and ((not(dryad_bond_award_locked)) or (not(locked_dryad_bond_page_id = page_id)))
+  *set dryad_bond (dryad_bond + 3)
+  *set dryad_bond_week ld_rp_week
+  *set dryad_bond_award_locked true
+  *set locked_dryad_bond_page_id page_id
+  *if (dryad_bond >= 20)
+    *set dryad_intimacy_unlocked true
+*if ((rp_ate_meal) or (rp_had_drink)) and (not(dryad_meal_day = campaign_day))
+  *set dryad_meal_day campaign_day
+  *if (rp_ate_meal)
+    *set tavern_item_cost_copper 0
+    *set tavern_item_hp_heal 0
+    *set tavern_item_temp_hp 0
+    *set tavern_item_type "food"
+    *if (dryad_rp_menu = 1)
+      *set tavern_item_buff_name "Wild Blackberries"
+    *elseif (dryad_rp_menu = 2)
+      *set tavern_item_buff_name "Blackthorn Plums"
+    *else
+      *set tavern_item_buff_name "Woodland Berries"
+    *set tavern_item_buff_desc "+1 WIS"
+    *set tavern_item_buff_stat "wis"
+    *set tavern_item_buff_bonus 1
+    *set tavern_item_buff_minutes 240
+    *gosub_scene economy apply_tavern_item_effects
+  *if (rp_had_drink)
+    *set tavern_item_cost_copper 0
+    *set tavern_item_hp_heal 0
+    *set tavern_item_temp_hp 0
+    *set tavern_item_type "drink"
+    *set tavern_item_buff_name "Grove Spring Water"
+    *set tavern_item_buff_desc "+1 CON"
+    *set tavern_item_buff_stat "con"
+    *set tavern_item_buff_bonus 1
+    *set tavern_item_buff_minutes 240
+    *gosub_scene economy apply_tavern_item_effects
+  *gosub_scene character_buffs recalculate_buff_stats
+*set rp_ate_meal false
+*set rp_had_drink false
+*if (rp_escalated)
+  *set dryad_first_intimacy_done true
+  *goto ld_night_after
+*set rp_active_scene "none"
+*set rp_escalated false
+Flùràlainn rests her palm back against the warm oak bark as the sprites settle quietly into the green boughs above.
+*goto ld_hub_menu
+
+*label ld_night_rp
+*set scenery_subplace "longshade_fluralainns_bower"
+*set rp_encounter_rating 0
+*set dryad_first_intimacy_done true
+*temp ld_open ((campaign_day modulo 3) + 1)
+*if (ld_open = 1)
+  Flùràlainn lifts her palm from the oak's bark, catches your wrist with surprising strength, and draws you into the warm mossy bower beneath the roots.
+*elseif (ld_open = 2)
+  Flùràlainn slips her woven leaf-drape from one shoulder without a trace of shyness, stepping close beside the smooth limestone ledge as the night air cools the clearing.
+*else
+  Flùràlainn pulls you down onto the soft moss and pelts beneath the oak's roots, her fingers already working at your gear with a slow, hungry smile.
+
+[RP_SESSION:${rp_active_scene}]
+*page_break Sleep beside her until dawn…
+*goto ld_night_after

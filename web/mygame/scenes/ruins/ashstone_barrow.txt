@@ -2478,7 +2478,7 @@ The passage is barely wide enough for one person, and it doubles back on itself 
 *line_break
 The passage opens into a wide room lit by three braziers, two either side of a dark doorway in the east wall, where steps lead down, and one in the south-west corner, their coals glowing red. Roots have pushed up through the flagstones here and there, with old bones scattered among them. In the middle of the room a square stone pillar rises to the roof. Long shelves run along the north and south walls, loaded with brittle rolled scrolls and more remains.
 
-In the north-west corner stands a carved bier, its edges still bright with gilding@{ab_r6_bier , bare now|, and on it lies ${ab_r6_wnoun}, laid out as if for burial}. A stone pedestal stands at either end of it, and beside it sits a small chest bound in iron@{ab_r6_chest , its lid thrown back|}. By the north wall, a crystal the size of a fist sits in a black metal holder. It is the colour of deep water, and a faint light moves inside it.
+In the north-west corner stands a carved bier, its edges still bright with gilding@{ab_r6_bier , bare now|, and on it lies ${ab_r6_wnoun}, laid out as if for burial}. A stone pedestal stands at either end of it@{ab_r6_jewels |, a glint of gold on each}, and beside it sits a small chest bound in iron@{ab_r6_chest , its lid thrown back|}. By the north wall, a crystal the size of a fist sits in a black metal holder. It is the colour of deep water, and a faint light moves inside it.
 
 *if (ab_r6_guards = "here")
   Two skeletons guard the room. One waits beside the bier, a rusted shortsword in its hand and scraps of old mail on its ribs. The other is posted behind the pillar with an old shortbow, an arrow on the string. Both skulls stay quite still.
@@ -2539,6 +2539,8 @@ In the north-west corner stands a carved bier, its edges still bright with gildi
     *goto ab_r6_open_chest
   *if (not(ab_r6_bier)) # Take the ${ab_r6_wshort} from the bier.
     *goto ab_r6_take_weapon
+  *if (not(ab_r6_jewels)) # Take the gold from the pedestals.
+    *goto ab_r6_take_jewels
   *if (ab_r6_dm_can) # [${ab_r6_dm_tag}] Study the crystal by the north wall.
     *goto ab_r6_detect
   # Go southwest, into the passage.
@@ -2618,6 +2620,20 @@ The last skeleton comes apart and drops in a heap of bones and rusted iron. In e
   *set ab_r6_wnoun "a greataxe"
   *set ab_r6_wlook "a shining crescent head and a long haft bound in old bronze"
 *return
+
+*comment The pedestals (2026-12-08): grave offerings, a Gold Ring and a Fine Gold Necklace.
+*label ab_r6_take_jewels
+*if (not(ab_r6_jewels))
+  *set ab_r6_jewels true
+  *gosub_scene equipment grant_gear "jewelry_gold_ring" 1
+  *gosub_scene equipment grant_gear "jewelry_gold_necklace" 1
+On the left pedestal a plain gold ring sits in a shallow stone dish, worn smooth by hands long gone. Across the right one lies a fine gold necklace, its links laid out straight and a worked drop at its centre. Someone set them here long ago, offerings for whoever once lay on the bier. You slip both into your pack.
+
+[b][💍 Taken: Gold Ring][/b]
+*line_break
+[b][📿 Taken: Fine Gold Necklace][/b]
+
+*goto ab_r6_menu
 
 *comment The chest: 2 Gold Crowns and 8 Silver Marks (280 copper, my figure) and two healing potions, newer than the room (someone came this far before).
 *label ab_r6_open_chest
@@ -2992,17 +3008,76 @@ You crouch on a flat stone at the edge of the stream and hold each jug in the cu
 *gosub_scene dungeon dg_time
 *goto ab_r8_menu
 
+*comment HALLWAY 2 (2026-12-08, the designer's notes and picture): the stream from the Emerald Artery runs east to a lip and falls into the pool under the
+*comment Glacier's Spine. Diving is one way, to the hidden cave mouth (asb_x2): Athletics DC 15 clears the rocks at the foot of the falls; a failure is 2d6
+*comment bludgeoning. Feather Fall (the spell's first use in the game) sets you down with no roll.
 *label ab_n_j2
 
 [b]◈ HALLWAY 2[/b]
 *line_break
-[i]Not yet described.[/i]
+You stand in the stream with the icy current tugging at your shins and swirling around mossy boulders. Behind you, pale, bloated mushrooms crowd the damp bank. Ahead, the flow squeezes between two weathered blocks of squared stone and pours over a lip of rock in a roaring white curtain, down into a wide, dark pool a long drop below. The spray hangs in the air, cold enough to sting your face.
+
+Beyond the falls the cavern opens out. High overhead a great natural bridge of ice spans the chamber from wall to wall, and from here you see only its underside, ragged with icicles and deep in shadow. Steep, wet rock climbs on either hand toward frosted ledges where the bridge meets the walls. Under the arch, the current runs on beneath it toward a far wall ribbed with roots.
+*gosub_scene dungeon dg_spell_source "feather_fall" "Feather Fall" 0 "spell"
+*temp ab_j2_ff dg_ss_can
+*temp ab_j2_ff_tag dg_ss_tag
 *choice
   # Go west, into The Emerald Artery.
     *set dg_dest "asb_r8"
     *goto ab_move
+  # Dive from the lip into the deep water below.@{show_stat_hints  [Athletics DC 15]|}
+    *goto ab_j2_dive
+  *if (ab_j2_ff)
+    # [${ab_j2_ff_tag}] Step off the lip and drift down past the falls.
+      *goto ab_j2_feather
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
+
+*comment replay-ok: one roll on this page; the damage sits inside the stat_bump page lock.
+*label ab_j2_dive
+*gosub_scene dice_engine roll_skill_check 15 "athletics" "" "" "" "" ""
+*if (check_success)
+  You back up a few steps, run, and leap. You sail clear of the jagged rocks at the foot of the falls and knife into the deep water beyond them, well short of the boulders further out. The cold slams the breath out of you. You kick up into the air, gasping, and swim for a shelf of wet stone along the far side.
+  *page_break Haul yourself out…
+  *goto ab_j2_land
+*if ((not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id)))
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+  *temp ab_f1 1
+  *temp ab_f2 1
+  *rand ab_f1 1 6
+  *rand ab_f2 1 6
+  *set ab_fall_dmg (ab_f1 + ab_f2)
+  *gosub_scene combat_dice defense_flags "player_" "bludgeoning"
+  *if (combat_def_resist)
+    *set ab_fall_dmg ((ab_fall_dmg - (ab_fall_dmg modulo 2)) / 2)
+  *if (combat_def_immune)
+    *set ab_fall_dmg 0
+  *set hp_current (hp_current - ab_fall_dmg)
+  *if (hp_current < 0)
+    *set hp_current 0
+*if (hp_current <= 0)
+  *set death_cause "fall"
+  *goto_scene death death_screen
+You leap, but the spray hides the rocks below and you come down short. You strike the shallow, jagged ledge at the foot of the falls, and the current rolls you off it into the deep water, battered and bleeding. You surface choking and drag yourself toward a shelf of wet stone along the far side.
+*line_break
+[b][💥 Fall: -${ab_fall_dmg} HP | HP: ${hp_current} / ${hp_max}][/b]
+*page_break Haul yourself out…
+*goto ab_j2_land
+
+*label ab_j2_feather
+*gosub_scene dungeon dg_spell_source "feather_fall" "Feather Fall" 0 "spell"
+*gosub_scene dungeon dg_spell_cast "feather_fall"
+You speak the word and step off the lip. The roar of the falls rushes past you, but you sink through the spray as slowly as a falling leaf, turning gently, and settle into the deep water beyond the rocks with hardly a splash. The cold still bites. You swim for a shelf of wet stone along the far side.
+*page_break Haul yourself out…
+*goto ab_j2_land
+
+*comment The landing: a step to the hidden cave mouth with no encounter roll (it is no hallway).
+*label ab_j2_land
+*set dg_dest "asb_x2"
+*set dg_dest_hall false
+*gosub_scene dungeon dg_step
+*goto ab_here
 
 *comment HALLWAY 27 (2026-12-07, the designer's battle map and picture): a dry natural tunnel out of the Emerald Artery's east end. It runs east, then turns north
 *comment toward the Glacier's Spine. Boulders, loose stone, moss, ferns and hanging roots. Giant rats roll here (ab_rat_hall); in a fight the boulders are difficult ground.
@@ -3058,12 +3133,16 @@ The passage runs east and then bends north. The draught comes from that way, col
 The cavern is bitterly cold. A natural arch of stone spans it, sheathed in pale ice, and far below a waterfall drops into a dark pool that drains away north. Frost furs the ledges at both ends, and your breath smokes in the air.
 
 The young giant lies sprawled halfway along the span, frozen stiff and furred with rime. In this chill the body looks just as it did the hour it died.
+*if (not(ab_giant_ring))
+  A cord of plaited sinew hangs round its thick neck, and threaded on it is a gold ring, far too small for any of its fingers, with a clear gem that catches the light.
 *if (not(ab_giant_club))
   Its club lies beside it on the ice, the iron knob bristling with spikes of frost.
 *label ab_r9_menu
 *choice
   *if (not(ab_giant_club)) # Take the giant's club.
     *goto ab_giant_club_take
+  *if (not(ab_giant_ring)) # Take the ring from the cord round the giant's neck.
+    *goto ab_giant_ring_take
   # Go north, down the frozen rock to the pool.
     *set dg_dest "asb_x2"
     *goto ab_move
@@ -3172,6 +3251,7 @@ The young giant lies sprawled halfway along the span, frozen stiff and furred wi
   You scramble off the ice and back the way you came, and the giant's bellow follows you down the passage.
   *goto ab_step_back
 *set ab_giant "dead"
+*gosub_scene calendar update_hub_condition
 The giant's knees give, and it topples sideways onto the bridge with a crash that shakes the whole span. A sheet of frost breaks loose from the underside and goes whispering down into the pool far below. Then the cavern is still, except for the roar of the falls.
 
 The club has rolled from its hand and lies on the ice beside it.
@@ -3188,11 +3268,24 @@ You work the club free of the frost. It is the clapper of a bell, iron as long a
 
 *goto ab_r9_menu
 
+*comment The giant's keepsake (2026-12-08): a Diamond Gold Ring on a sinew cord, the big find for the hardest fight.
+*label ab_giant_ring_take
+*if (not(ab_giant_ring))
+  *set ab_giant_ring true
+  *gosub_scene equipment grant_gear "jewelry_diamond_gold_ring" 1
+The sinew is frozen hard, and you work at the knot with numb fingers until at last it gives. The ring slides off into your palm: a band of worked gold chased with curling leaves, and set high upon it a diamond as clear as the ice around you. It must have been taken from someone long ago, and the giant kept it as a prize.
+
+[b][💍 Taken: Diamond Gold Ring][/b]
+
+*goto ab_r9_menu
+
 *comment THE HIDDEN CAVE MOUTH (asb_x2, 2026-12-07, the designer's notes): the bank of the deep pool at the foot of the Glacier's Spine, where the water spills out of the hill
 *comment through a cave mouth high on its far face, hidden for ages. Coming here at all sets ab_x2_found, which opens the climb up from the Brackwater Marshes tile (bx).
 *comment Leaving through it puts the player on that tile. The pool dive (breath, coins, the Sustaining Belt) is the next piece.
 *label ab_n_x2
-*set ab_x2_found true
+*if (not(ab_x2_found))
+  *set ab_x2_found true
+  *gosub_scene calendar update_hub_condition
 
 [b]◈ THE HIDDEN CAVE MOUTH[/b]
 *line_break
@@ -3274,8 +3367,8 @@ You fill your lungs and slip over the edge. The cold closes over your head like 
   *set death_cause "drowning"
   *goto_scene death death_screen
 Your throat opens on its own, and icy water floods into your mouth and nose. You choke, thrash, and claw your way upward through the grey, with black creeping in at the edges of your sight.
-
-[b][💧 Drowning: ${ab_dive_dmg} damage][/b]
+*line_break
+[b][💧 Drowning: -${ab_dive_dmg} HP | HP: ${hp_current} / ${hp_max}][/b]
 *page_break Break the surface…
 *goto ab_dive_surface
 
@@ -3370,17 +3463,127 @@ Toward the north-west the rough rock gives way to cut stone. Squared blocks fram
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
 
+*comment THE TWIN CRYPT (asb_r10, 2026-12-08, the designer's notes and battle map): a long, high hall west of Hallway 34. Braziers at the doorway; two square
+*comment pillars; a heap of fallen roof in the middle; a stair with a stone railing up each side wall to a raised platform at the west end, each with a brazier, a
+*comment coffin and a chest, out of sight from the floor. Between the platforms, on the ground floor, the great arched double doors (iron-bound oak, closed): the
+*comment way on to X3 and the Deep Ashstone Barrow, shut until that part is built. Climbing either stair raises a skeleton from each coffin (ab_r10_guards).
+*comment The chests close the first part of the barrow: a matched pair of rings, one in each, with coin and a little more.
 *label ab_n_r10
 
 [b]◈ THE TWIN CRYPT[/b]
 *line_break
-[i]Not yet described.[/i]
+Two braziers burn either side of the doorway, and their light reaches into a long hall vaulted high in stone. Square pillars hold up the roof, and the flagstones are strewn with rubble. In the middle of the floor the ceiling has come down in a great heap of broken blocks and boulders, and beyond it, in the far wall, stand a pair of tall arched doors of oak bound in iron, closed.
+
+Along the north and south walls a stair climbs toward the far end, each with a carved stone railing, to a raised platform where another brazier burns.
+*if (ab_r10_guards = "here")
+  From the floor you see only the glow on the stone up there and the dark shapes of whatever rests on top.
+  *choice
+    # Climb the north stair.
+      *set ab_r10_side "north"
+      *goto ab_r10_climb
+    # Climb the south stair.
+      *set ab_r10_side "south"
+      *goto ab_r10_climb
+    # Go east, into the passage.
+      *set dg_dest "asb_j34"
+      *goto ab_move
+    # ⏳ Wait a while. [dungeon_wait]
+      *goto ab_wait
+On each platform a stone coffin lies with its lid shoved askew, and beside it stands an iron-bound chest@{(ab_r10_north_chest and ab_r10_south_chest) , both standing open now|}. Bones and rusted iron lie scattered at the top of the steps.
+
+*label ab_r10_menu
 *choice
+  *if (not(ab_r10_north_chest)) # Open the chest on the north platform. [~5 min]
+    *goto ab_r10_open_north
+  *if (not(ab_r10_south_chest)) # Open the chest on the south platform. [~5 min]
+    *goto ab_r10_open_south
   # Go east, into the passage.
     *set dg_dest "asb_j34"
     *goto ab_move
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
+
+*label ab_r10_climb
+You climb the ${ab_r10_side} stair, one hand on the cold railing. At the top, in the brazier's glow, a stone coffin rests on the platform beside an iron-bound chest. As you reach the last step, its lid grinds aside.
+
+Across the hall the other coffin scrapes open too. Bony hands grip the rims, and two skeletons haul themselves upright, one before you and one on the far platform, rust flaking from the swords in their fists.
+*goto ab_r10_fight
+
+*label ab_r10_fight
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_type "cover"
+*set combat_terrain1_position 4
+*set combat_is_nonlethal false
+*set combat_lib_1 "skeleton"
+*set combat_lib_2 "skeleton"
+*set combat_enemy2_range 3
+*gosub_scene dungeon dg_fight_prep
+*set combat_player_can_die true
+*set combat_no_morale true
+*gosub_scene combat fight_library
+*set combat_player_can_die false
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_enemy_epithet "the skeletons in the barrow"
+  *goto_scene death death_screen
+*if (combat_outcome = "rescued")
+  You go down hard, and the dark closes over you. When you come to, a long time has passed, and you are lying in the passage outside. You get up slowly.
+  *gosub_scene dungeon dg_blackout
+  *goto ab_here
+*if (combat_outcome = "fled")
+  You break away and run back the way you came, until the rattle of bone falls behind you.
+  *goto ab_step_back
+*if (ab_r10_guards = "here")
+  *set ab_r10_guards "dead"
+  *gosub_scene calendar update_hub_condition
+  *set bone_shard + 2
+The second skeleton comes apart and clatters down the steps in a spill of bones and rusted iron. Among each heap lies one splinter of bone shot through with fine violet veins, and you gather both up.
+
+[b][🦴 Gained: 2 Bone Shards][/b]
+
+*goto ab_r10_menu
+
+*comment The north chest: the Sapphire Gold Ring, 4 Gold Crowns and an Aquamarine.
+*label ab_r10_open_north
+*if (not(ab_r10_north_chest))
+  *set ab_r10_north_chest true
+  *set currency_add_amount 400
+  *gosub_scene economy currency_add
+  *gosub_scene equipment grant_gear "jewelry_sapphire_gold_ring" 1
+  *gosub_scene equipment grant_gear "gem_aquamarine" 1
+*set dg_mins 5
+*set dg_time_id "ab_r10_open_north"
+*gosub_scene dungeon dg_time
+The lock has long since rusted to nothing, and the lid lifts with a groan. Inside, on a lining of rotted velvet, lie four gold coins stamped with the same old crowned head as the rest of the barrow's money. Beside them sits a slim gold ring, its deep blue sapphire held in a circle of tiny gold beads, and a loose stone as blue as sunlit shallows.
+
+[b][💰 Found: 4 Gold Crowns][/b]
+*line_break
+[b][💍 Taken: Sapphire Gold Ring][/b]
+*line_break
+[b][💎 Taken: Aquamarine][/b]
+
+*goto ab_r10_menu
+
+*comment The south chest: the Ruby Gold Ring, 4 Gold Crowns and a Healing Potion.
+*label ab_r10_open_south
+*if (not(ab_r10_south_chest))
+  *set ab_r10_south_chest true
+  *set currency_add_amount 400
+  *gosub_scene economy currency_add
+  *gosub_scene equipment grant_gear "jewelry_ruby_gold_ring" 1
+  *gosub_scene equipment grant_gear "healing_potion" 1
+*set dg_mins 5
+*set dg_time_id "ab_r10_open_south"
+*gosub_scene dungeon dg_time
+The hinges have rusted stiff, and you have to put your shoulder to the lid before it gives. Inside lie four gold coins and a ring, the twin of the one across the hall in all but its stone: a deep red ruby, cut flat on top so that it throws the brazier light back like a coal. Tucked in a corner, wrapped in waxed cloth, is a stoppered vial of red liquid.
+
+[b][💰 Found: 4 Gold Crowns][/b]
+*line_break
+[b][💍 Taken: Ruby Gold Ring][/b]
+*line_break
+[b][🧪 Found: 1 Healing Potion][/b]
+
+*goto ab_r10_menu
 
 *comment ------------------------------------------------------------------------------------
 *comment DUNGEON HOOKS called from dungeon.txt by dg_table "ashstone_barrow".
@@ -3525,7 +3728,15 @@ Toward the north-west the rough rock gives way to cut stone. Squared blocks fram
 *return
 
 *comment The Hall of Guardians puzzle solved adds one to the level-up pool (the designer, 2026-12-06). ab_shrine_open is set once and never cleared in play. replay-ok: refresh_quests_finished zeroes quests_finished before every count.
-*label count_finished_ashstone_puzzle
+*comment The barrow's points in the level-up pool (2026-12-08, the designer): the shrine puzzle, the young frost giant killed, the Twin Crypt cleared and the
+*comment hidden cave mouth found. Each flag is set once and never cleared.
+*label count_finished_ashstone_barrow
 *if (ab_shrine_open)
+  *set quests_finished + 1
+*if (ab_giant = "dead")
+  *set quests_finished + 1
+*if (ab_r10_guards = "dead")
+  *set quests_finished + 1
+*if (ab_x2_found)
   *set quests_finished + 1
 *return

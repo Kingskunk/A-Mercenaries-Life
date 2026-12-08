@@ -88,7 +88,10 @@
     mine_tunnel: { all: "cave_tunnel_underground_quiet_calm_heavysilence", level: 0.45, indoor: true },
     temple_grounds: { day: "generic_village", night: "nature_outdoors_night", level: 0.4 },
     siege: { all: "siege_battle" },
-    underwater: { all: "ambience_undewater", indoor: true },   // under the water (the Ashstone Barrow's pool, 2026-12-07)
+    underwater: { all: "ambience_undewater", indoor: true },
+    ice_cave: { all: "cold_cave_wind_cracking_ice_no_flowing_water", indoor: true },   // an old, round cold in the rock: a draught and cracking ice (2026-12-08)
+    ice_cave_water: { all: "cold_cave_wind_cracking_ice_with_flowing_water", indoor: true },   // the same, with water running through it
+    waterfall: { all: "waterfall_ambience", indoor: true },   // under the water (the Ashstone Barrow's pool, 2026-12-07)
     // A street or lane mid-panic (a chase, a shout, a shock) replaces the normal city day/night bed outright rather than
     // layering over it, so the fear reads as the room tone itself and not as a quiet background detail.
     panicked_crowd: { all: "ambience_panicked_crowd" }
@@ -104,7 +107,9 @@
     marsh: "marshland", plains: "open_road", hills: "open_road",   // the wild kinds of an overworld tile (2026-12-03); a named tile below wins over its kind
     the_rattlestone_foothills: "highland", the_scar_hills: "highland", the_gullet_gorge: "highland",
     ashstone_barrow: "open_road",   // the barrow's hilltop: wind over open ground (2026-12-05)
-    ashstone_barrow_coffin_hall: "temple_crypt", ashstone_barrow_hallway: "mine_tunnel", ashstone_barrow_stair_down: "mine_tunnel", ashstone_barrow_webbed_passage: "mine_tunnel", ashstone_barrow_webbed_hall: "mine_tunnel", ashstone_barrow_hall_of_guardians: "temple_hall", ashstone_barrow_forgotten_shrine: "temple_crypt", ashstone_barrow_factors_office: "temple_hall", ashstone_barrow_underwater_pool: "underwater",   // inside the barrow (2026-12-06): near silence in the hall, heavy underground quiet in the passages
+    ashstone_barrow_coffin_hall: "temple_crypt", ashstone_barrow_hallway: "mine_tunnel", ashstone_barrow_stair_down: "mine_tunnel", ashstone_barrow_webbed_passage: "mine_tunnel", ashstone_barrow_webbed_hall: "mine_tunnel", ashstone_barrow_hall_of_guardians: "temple_hall", ashstone_barrow_forgotten_shrine: "temple_crypt", ashstone_barrow_factors_office: "temple_hall", ashstone_barrow_underwater_pool: "underwater",
+    ashstone_barrow_gilded_reliquary: "temple_crypt", ashstone_barrow_twin_crypt: "temple_crypt", ashstone_barrow_crypt_passage: "mine_tunnel", ashstone_barrow_crypt_hall: "mine_tunnel", ashstone_barrow_weeping_cavern: "mine_tunnel", ashstone_barrow_mossy_tunnel: "mine_tunnel", ashstone_barrow_emerald_artery: "mine_tunnel", ashstone_barrow_root_tunnel: "mine_tunnel",   // the deeper barrow (2026-12-08): the heavy underground quiet, the reliquary a crypt's hush
+    ashstone_barrow_glacier_spine: "ice_cave", ashstone_barrow_hidden_cave_mouth: "ice_cave_water", ashstone_barrow_waterfall_lip: "waterfall",   // the frozen caves under the barrow (2026-12-08)   // inside the barrow (2026-12-06): near silence in the hall, heavy underground quiet in the passages
     the_splitjaw_ravines: "open_road", grey_gorge_rim_camp: "open_road", grey_river_gorge_arch: "open_road", grey_gorge_outlaw_camp: "open_road",
     greybank_cottage_outside: "open_road", greybank_cottage_inside: "village_room",
     generic_town_street: "village",

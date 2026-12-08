@@ -1002,7 +1002,7 @@ window.EQUIPMENT_CATALOG = {
         },
         "weapon_prose": {
           "type": "literal",
-          "value": "scrapling claw"
+          "value": "hooked wooden claw"
         },
         "weapon_magic": {
           "type": "literal",
@@ -1103,7 +1103,7 @@ window.EQUIPMENT_CATALOG = {
         },
         "weapon_prose": {
           "type": "literal",
-          "value": "moonshard"
+          "value": "pale dagger"
         },
         "weapon_magic": {
           "type": "literal",
@@ -5569,7 +5569,7 @@ window.EQUIPMENT_CATALOG = {
         },
         "sidearm_prose": {
           "type": "literal",
-          "value": "scrapling claw"
+          "value": "hooked wooden claw"
         },
         "sidearm_magic": {
           "type": "literal",
@@ -5666,7 +5666,7 @@ window.EQUIPMENT_CATALOG = {
         },
         "sidearm_prose": {
           "type": "literal",
-          "value": "moonshard"
+          "value": "pale dagger"
         },
         "sidearm_magic": {
           "type": "literal",
@@ -8535,7 +8535,7 @@ window.EQUIPMENT_CATALOG = {
         },
         "armor_prose": {
           "type": "literal",
-          "value": "envoy's court coat"
+          "value": "charcoal wool coat"
         },
         "armor_base_ac": {
           "type": "literal",
@@ -8570,7 +8570,7 @@ window.EQUIPMENT_CATALOG = {
         },
         "armor_prose": {
           "type": "literal",
-          "value": "poisoner's robes"
+          "value": "dark green robes"
         },
         "armor_base_ac": {
           "type": "literal",
@@ -9217,7 +9217,7 @@ window.EQUIPMENT_CATALOG = {
         },
         "head_prose": {
           "type": "literal",
-          "value": "fur-trimmed cap"
+          "value": "fur cap"
         },
         "head_ac": {
           "type": "literal",
@@ -9515,7 +9515,7 @@ window.EQUIPMENT_CATALOG = {
         },
         "hands_prose": {
           "type": "literal",
-          "value": "fleece-lined gloves"
+          "value": "lined gloves"
         }
       }
     },
@@ -9530,7 +9530,7 @@ window.EQUIPMENT_CATALOG = {
         },
         "hands_prose": {
           "type": "literal",
-          "value": "lamplight gloves"
+          "value": "fine black gloves"
         }
       }
     },
@@ -9545,7 +9545,7 @@ window.EQUIPMENT_CATALOG = {
         },
         "hands_prose": {
           "type": "literal",
-          "value": "spellseeker gloves"
+          "value": "fitted black gloves"
         }
       }
     },
@@ -9652,7 +9652,7 @@ window.EQUIPMENT_CATALOG = {
         },
         "waist_prose": {
           "type": "literal",
-          "value": "fur-faced belt"
+          "value": "fur belt"
         }
       }
     },
@@ -9789,7 +9789,7 @@ window.EQUIPMENT_CATALOG = {
         },
         "feet_prose": {
           "type": "literal",
-          "value": "felt-lined boots"
+          "value": "winter boots"
         }
       }
     },
@@ -9804,7 +9804,7 @@ window.EQUIPMENT_CATALOG = {
         },
         "feet_prose": {
           "type": "literal",
-          "value": "swallowstep shoes"
+          "value": "soft black shoes"
         }
       }
     },
@@ -9866,7 +9866,7 @@ window.EQUIPMENT_CATALOG = {
         },
         "neck_prose": {
           "type": "literal",
-          "value": "silvertongue cravat"
+          "value": "grey silk cravat"
         }
       }
     },
@@ -9881,7 +9881,7 @@ window.EQUIPMENT_CATALOG = {
         },
         "neck_prose": {
           "type": "literal",
-          "value": "lesser amulet of the beast"
+          "value": "carved horn pendant"
         }
       }
     },
@@ -10108,7 +10108,7 @@ window.EQUIPMENT_CATALOG = {
         },
         "new_ring_prose": {
           "type": "literal",
-          "value": "sapphire-set gold ring"
+          "value": "sapphire gold ring"
         }
       }
     },
@@ -10123,7 +10123,7 @@ window.EQUIPMENT_CATALOG = {
         },
         "new_ring_prose": {
           "type": "literal",
-          "value": "ruby-set gold ring"
+          "value": "ruby gold ring"
         }
       }
     },
@@ -10138,7 +10138,7 @@ window.EQUIPMENT_CATALOG = {
         },
         "new_ring_prose": {
           "type": "literal",
-          "value": "diamond-set gold ring"
+          "value": "diamond gold ring"
         }
       }
     }

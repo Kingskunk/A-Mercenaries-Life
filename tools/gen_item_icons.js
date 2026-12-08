@@ -71,6 +71,7 @@ const MAP = {
   w_mace_p1: "Mace_PlusOne_Unfaded_Icon.png",
   w_shortbow_p1: "Shortbow_PlusOne_Unfaded_Icon.png",
   w_greataxe_p1: "Greataxe_PlusOne_Unfaded_Icon.png",
+  w_ice_greatclub: "Equipment/Weapon/Greatclub/Ice_Spiked_Greatclub.png",   // the user's own art (2026-12-08): the young frost giant's club, Ashstone Barrow
   w_generic: "../RPGIcons/weapon_icon.png",                     // STAND-IN: unarmed and anything unrecognised
 
   // ---- body armour and clothing worn as armour
@@ -245,6 +246,7 @@ const MAP = {
   spider_venom: "../Generic/Spider_Venom_Generated_Source.png",        // the user's own art (2026-12-06): the Ashstone Barrow's giant spider venom
   morvath_signet: "../Generic/Gold_Signet_Ring_Generated_Source.png",   // the user's own art (2026-12-06): the Factor's gold signet, a fish in black stone
   factors_amulet: "../Generic/Dark_Amulet_Generated_Source.png",        // the user's own art (2026-12-06): the amulet from Marlow's storeroom
+  sustaining_belt: "Equipment/Clothing/Sustaining_Belt.png",   // the user's own art (2026-12-08): the fur-faced belt from the Ashstone Barrow's pool
   sluice_moss: "Weavemoss_Item_Icon.png",
   brinecap: "Swarming_Toadstool_Item_Icon.png",
   pale_crackroot: "Daggerroot_Unfaded_Icon.png",

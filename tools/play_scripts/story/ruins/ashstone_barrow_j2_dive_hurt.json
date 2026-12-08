@@ -1,0 +1,62 @@
+{
+ "scene": "ruins/ashstone_barrow",
+ "label": "ab_here",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "requireNoDeadSpace": true,
+ "followScenes": true,
+ "note": "Hallway 2: a failed dive (Athletics DC 15) strikes the rocks for 2d6 bludgeoning (rand low: 2) and still lands at the hidden cave mouth.",
+ "stats": {
+  "name": "Corin",
+  "campaign_day": 4,
+  "ab_seen": true,
+  "ab_brigands": "dead",
+  "ab_inner": "dead",
+  "ab_loot_taken": true,
+  "ab_inner_loot_taken": true,
+  "current_district": "ashstone_barrow",
+  "dg_in_run": true,
+  "dg_table": "ashstone_barrow",
+  "dg_lit_here": true,
+  "ab_spider": "dead",
+  "ab_sev": "dead_here",
+  "ab_sev_looted": true,
+  "ab_r4_east_open": true,
+  "ab_r6_guards": "dead",
+  "ab_r7_guards": "dead",
+  "hp_max": 200,
+  "hp_current": 200,
+  "dg_pos": "asb_j2",
+  "dg_from": "asb_r8",
+  "ab_giant": "dead",
+  "ab_giant_club": true,
+  "has_ice_spiked_greatclub": true,
+  "ab_x2_found": false
+ },
+ "steps": [
+  {
+   "pick": "Dive from the lip into the deep water below",
+   "rand": "low"
+  }
+ ],
+ "watch": [
+  "dg_pos",
+  "hp_current",
+  "ab_fall_dmg"
+ ],
+ "expect": {
+  "vars": {
+   "dg_pos": "asb_x2",
+   "hp_current": 198,
+   "ab_fall_dmg": 2
+  },
+  "text": [
+   "come down short",
+   "Fall: -2 HP",
+   "THE HIDDEN CAVE MOUTH"
+  ]
+ }
+}

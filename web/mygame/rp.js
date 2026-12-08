@@ -86,6 +86,7 @@
     pendingEscalate: false,
     ateMeal: false,
     hadDrink: false,
+    intimacyAudio: false,
     tab: null,             // the house bill (computeTab), for a talk scene with a menu
     lockedEvalResult: null,
     sessionNonce: "",      // suffix on sticky session_id when system prompt switches phase so cache re-pins cleanly
@@ -137,6 +138,7 @@
       pendingEscalate: !!session.pendingEscalate,
       ateMeal: !!session.ateMeal,
       hadDrink: !!session.hadDrink,
+      intimacyAudio: !!session.intimacyAudio,
       lockedEvalResult: session.lockedEvalResult || null,
       sessionNonce: session.sessionNonce || "",
       turns: cleanTurns,
@@ -273,22 +275,36 @@
     var undressed = (cfg && cfg._escalatedFromTalk)
       ? false
       : ((cfg && cfg.undressed !== undefined) ? cfg.undressed !== false : (!kindGear || kindGear.undressed));
+    var primaryWeapon = (s.weapon_prose && s.equipped_weapon_id !== "none") ? s.weapon_prose : "";
+    var secondaryWeapon = (s.sidearm_prose && s.equipped_sidearm_id && s.equipped_sidearm_id !== "none" && s.sidearm_prose !== "empty hand") ? s.sidearm_prose : "";
+    var equippedShield = (truthy(s.shield_equipped) && s.shield_prose && s.shield_prose !== "free off-hand") ? s.shield_prose : "";
     if (undressed) {
-      if (s.weapon_prose && s.equipped_weapon_id !== "none") parts.push("Weapon laid nearby: " + s.weapon_prose);
+      var laidWeapons = [];
+      if (primaryWeapon) laidWeapons.push(primaryWeapon);
+      if (secondaryWeapon) laidWeapons.push(secondaryWeapon);
+      if (laidWeapons.length === 1) parts.push("Weapon laid nearby: " + laidWeapons[0]);
+      else if (laidWeapons.length > 1) parts.push("Weapons laid nearby: " + laidWeapons.join(", "));
+      if (equippedShield) parts.push("Shield laid nearby: " + equippedShield);
       if (s.armor_prose && s.equipped_armor_id !== "none") parts.push("Armor removed: " + s.armor_prose);
     } else {
       var worn = [];
       if (s.armor_prose && s.equipped_armor_id !== "none") worn.push(s.armor_prose);
       if (s.cloak_prose && s.equipped_cloak_id !== "none") worn.push(s.cloak_prose);
       if (s.head_prose && s.equipped_head_id !== "none") worn.push(s.head_prose);
+      if (s.neck_prose && s.equipped_neck_id && s.equipped_neck_id !== "none" && s.neck_prose !== "bare throat") worn.push(s.neck_prose);
+      if (s.waist_prose && s.equipped_waist_id && s.equipped_waist_id !== "none" && s.waist_prose !== "unbelted waist") worn.push(s.waist_prose);
       if (s.hands_prose && s.equipped_hands_id !== "none") worn.push(s.hands_prose);
+      if (s.ring1_prose && s.equipped_ring1_id && s.equipped_ring1_id !== "none" && s.ring1_prose !== "bare finger") worn.push(s.ring1_prose);
+      if (s.ring2_prose && s.equipped_ring2_id && s.equipped_ring2_id !== "none" && s.ring2_prose !== "bare finger") worn.push(s.ring2_prose);
       if (s.feet_prose && s.equipped_feet_id !== "none") worn.push(s.feet_prose);
       // The gear slots say nothing of what is under the armor; without this the AI invents it once the armor comes off.
       var armorWorn = s.armor_prose && s.equipped_armor_id !== "none";
       if (armorWorn && !/shirt|tunic|blouse|clothes|robe|dress|gown/i.test(String(s.armor_prose))) worn.push("a plain linen shirt and trousers under the armor");
       if (worn.length) parts.push("Wearing: " + worn.join(", "));
       // "Weapon", not "Weapon at side": a bow is carried on the back, a spear in the hand.
-      if (s.weapon_prose && s.equipped_weapon_id !== "none") parts.push("Weapon: " + s.weapon_prose);
+      if (primaryWeapon) parts.push("Weapon: " + primaryWeapon);
+      if (secondaryWeapon) parts.push("Secondary weapon: " + secondaryWeapon);
+      if (equippedShield) parts.push("Off-hand: " + equippedShield);
     }
     return parts.join(" | ") || "A road-weary mercenary";
   }
@@ -478,11 +494,13 @@
     intimate: {
       role: "You are narrating an interactive, uncensored roleplay scene inside a gritty low-fantasy RPG.",
       rules: function (cfg, s, graded) {
-        if (!graded) return [];
+        var moanRule = "- INTIMACY AUDIO: You control the background moan audio. It starts OFF. End a reply with [MOANS_ON] only once the scene turns actively sexual and vocal (never during talk, kissing, or undressing). End a reply with [MOANS_OFF] if they pause, shush each other to stay quiet, catch their breath, or wind down. If combining with another tag like [ACT_COMPLETE], separate tags with a space (no commas).";
+        if (!graded) return [moanRule];
         return [
           "- ATTENTIVE RECIPROCITY: " + (evalField(cfg.reciprocity, s) || "Remember the player is a paying guest she genuinely wants to leave thoroughly spent and satisfied.") + " Her Kinks, Dislikes, and Traits shape HOW she enjoys the encounter and how she responds—they do NOT make her a passive or entitled receiver. She takes active physical initiative with her own hands, mouth, hips, and rhythm to pleasure the player, and rewards the player eagerly whenever they read her cues well.",
           "- LIVE PREFERENCE & DISLIKE CUES: When untouched or between beats, weave subtle physical invitations toward one of her Kinks. STRICT BOUNDARY RULE: If the player triggers one of her Dislikes, she MUST visibly resist right away in-character (stiffen, catch or push their hands off, recoil, or give a sharp quiet warning)—never reward or eagerly escalate through an active Dislike unless they soften or adjust. If the player asks in-character what she wants, let her answer authentically according to her traits (candid if Candid/Bold, teasingly reserved if Guarded/Stubborn).",
-          "- PACING & CLIMAX SIGNAL: Do NOT rush to finish early. Do NOT emit the completion tag merely because SHE has climaxed—if she finishes first, she should naturally shift her focus to bringing the player to release too. End a reply with the tag [ACT_COMPLETE] only once the PLAYER ('you') has genuinely reached climax and the scene is settling into afterglow, or the player clearly winds the encounter down; never earlier."
+          "- PACING & CLIMAX SIGNAL: Do NOT rush to finish early. Do NOT emit the completion tag merely because SHE has climaxed—if she finishes first, she should naturally shift her focus to bringing the player to release too. End a reply with the tag [ACT_COMPLETE] only once the PLAYER ('you') has genuinely reached climax and the scene is settling into afterglow, or the player clearly winds the encounter down; never earlier.",
+          moanRule
         ];
       },
       advisorRole: "You are a roleplay co-writer drafting ready-to-send in-character replies for the player ('You') in an uncensored, gritty low-fantasy scene.",
@@ -1283,6 +1301,12 @@
     var escalateIntimate = escRe.test(s);
     var ateMeal = ateRe.test(s);
     var hadDrink = drinkRe.test(s);
+    var moans = null;
+    var moanRe = /\\?\[{1,2}\s*MOANS?[\s_:\\-]+(ON|OFF)[\s.!]*\\?\]{1,2}/gi;
+    var mm;
+    while ((mm = moanRe.exec(s))) {
+      moans = mm[1].toUpperCase() === "ON" ? "on" : "off";
+    }
     var sold = [];
     var soldRe = /\\?\[{1,2}\s*SOLD\s*[:=\-]\s*([^\[\]]+?)\s*\\?\]{1,2}/gi;
     var sm;
@@ -1294,13 +1318,14 @@
       for (var n = 0; n < times; n++) sold.push(ref);
     }
     var cleaned = s
-      .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*ACT[\s_\\-]+COMPLETE[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[!\s]*/gi, "\n")
-      .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*ESCALATE[\s_\\-]+INTIMATE[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[!\s]*/gi, "\n")
-      .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*ATE[\s_\\-]+MEAL[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[!\s]*/gi, "\n")
-      .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*HAD[\s_\\-]+DRINK[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[!\s]*/gi, "\n")
-      .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*SOLD\s*[:=\-][^\[\]]*\\?\]{1,2}(?:\*{1,2}|`)?/gi, "\n")
+      .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*ACT[\s_\\-]+COMPLETE[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
+      .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*ESCALATE[\s_\\-]+INTIMATE[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
+      .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*ATE[\s_\\-]+MEAL[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
+      .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*HAD[\s_\\-]+DRINK[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
+      .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*MOANS?[\s_:\\-]+(?:ON|OFF)[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
+      .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*SOLD\s*[:=\-][^\[\]]*\\?\]{1,2}(?:\*{1,2}|`)?[,;\s]*/gi, "\n")
       .trim();
-    return { text: cleaned, actComplete: actComplete, escalateIntimate: escalateIntimate, ateMeal: ateMeal, hadDrink: hadDrink, sold: sold };
+    return { text: cleaned, actComplete: actComplete, escalateIntimate: escalateIntimate, ateMeal: ateMeal, hadDrink: hadDrink, moans: moans, sold: sold };
   }
 
   function shortenChipLabel(promptText) {
@@ -1694,6 +1719,7 @@
     session.pendingEscalate = false;
     session.ateMeal = false;
     session.hadDrink = false;
+    session.intimacyAudio = false;
     session.tab = null;
     session.lockedEvalResult = null;
     session.sessionNonce = "";
@@ -1942,6 +1968,7 @@
     session.pendingEscalate = false;
     session.ateMeal = false;
     session.hadDrink = false;
+    session.intimacyAudio = false;
     session.tab = null;
     session.lockedEvalResult = null;
     session.sessionNonce = "";
@@ -2080,6 +2107,16 @@
     var composerEl = box.querySelector(".rp-composer");
     var settleBarEl = box.querySelector(".rp-settle-bar");
     // SETTLED (2026-11-28): a talk the AI ended with [ACT_COMPLETE] swaps the composer for "Keep talking"; the exit stays shown.
+    function setIntimacyAudio(on) {
+      var next = !!on && sceneKind(cfg) === SCENE_KINDS.intimate;
+      session.intimacyAudio = next;
+      var st = statsNow();
+      st.ambience_intimacy = next;
+      if (window.Ambience && typeof window.Ambience.refresh === "function") {
+        try { window.Ambience.refresh(); } catch (e) { }
+      }
+    }
+
     function setSettled(on) {
       session.settled = !!on;
       if (settleBarEl) settleBarEl.hidden = !on;
@@ -2184,7 +2221,7 @@
       staticStarters = cfg.starters || [];
       staticBeats = cfg.beats || DEFAULT_BEATS;
       st.rp_escalated = true;
-      st.ambience_intimacy = true;
+      setIntimacyAudio(false);
       if (escInfo.spec.subplace) {
         st.scenery_subplace = escInfo.spec.subplace;
         if (window.Scenery && typeof window.Scenery.refresh === "function") {
@@ -2220,10 +2257,7 @@
       var lockedRating = (session.lockedEvalResult && !session.lockedEvalResult.fallback) ? (Number(session.lockedEvalResult.rating) || 0) : 0;
       st.rp_encounter_rating = lockedRating;
       st.rp_escalated = !!session.escalated;
-      st.ambience_intimacy = false;
-      if (window.Ambience && typeof window.Ambience.refresh === "function") {
-        try { window.Ambience.refresh(); } catch (e) { }
-      }
+      setIntimacyAudio(false);
       var nextCfg = {};
       Object.keys(ptInfo.targetCfg).forEach(function (k) { nextCfg[k] = ptInfo.targetCfg[k]; });
       nextCfg.kind = "talk";
@@ -3048,6 +3082,8 @@
     if (restored && typeof restored.naturalComplete === "boolean") {
       session.naturalComplete = restored.naturalComplete;
     }
+    var restoredMoans = (restored && typeof restored.intimacyAudio === "boolean") ? restored.intimacyAudio : false;
+    setIntimacyAudio(restoredMoans && !session.sceneReady && session.phase !== "pillow_talk");
     if (restored && restored.settled && !session.evalResult && !session.memReview) {
       setSettled(true);
     }
@@ -3393,6 +3429,10 @@
           if (readyInfo.actComplete) {
             session.sceneReady = true;
             session.naturalComplete = true;
+            setIntimacyAudio(false);
+          } else if (sceneKind(cfg) === SCENE_KINDS.intimate) {
+            if (readyInfo.moans === "on") setIntimacyAudio(true);
+            else if (readyInfo.moans === "off") setIntimacyAudio(false);
           }
           var escCheck = (session.phase === "base" && readyInfo.escalateIntimate) ? resolveEscalation(baseCfg, statsNow()) : null;
           if (escCheck && escCheck.allowed) {
@@ -3712,6 +3752,7 @@
         if (/^\/end(?:\s|$)/i.test(val)) {
           if (session.busy || session.evalResult || session.memReview) return;
           session.sceneReady = true;
+          setIntimacyAudio(false);
           saveActiveSession("");
           updateButtons();
           var endNextBtn = document.querySelector("#main button.next");
