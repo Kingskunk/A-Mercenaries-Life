@@ -1,0 +1,52 @@
+{
+  "scene": "combat",
+  "label": "fight_granary_rats",
+  "preset": "Scout Company Ranger",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "_why": "Hail of Thorns at 2nd level (2026-12-09, upcasting ahead of level 5): a ranger given a 2nd-level slot arms it, and the bow hit bursts for 2d10 piercing instead of 1d10. Only the 2nd-level pool drops. Rangers have no 2nd-level slots before level 5, so the script grants the pool. Seeded, with refresh.",
+  "seed": 7,
+  "stats": {
+    "character_level": 2,
+    "held_hail_of_thorns": true,
+    "prepared_hail_of_thorns": true,
+    "fighting_style": "archery",
+    "spell_slots_max_1": 2,
+    "spell_slots_1": 2,
+    "spell_slots_max_2": 2,
+    "spell_slots_2": 2,
+    "known_hail_of_thorns": true,
+    "ranger_spell_2": "hail_of_thorns"
+  },
+  "steps": [
+    {
+      "pick": "[Hail of Thorns: 2nd level]"
+    },
+    {
+      "pick": "Attack with your"
+    }
+  ],
+  "watch": [
+    "spell_slots_1",
+    "spell_slots_2",
+    "hail_cast_level",
+    "combat_enemy1_hp",
+    "combat_enemy2_hp",
+    "combat_enemy3_hp"
+  ],
+  "expect": {
+    "text": [
+      "Hail of Thorns: 2+1 = 3 piercing"
+    ],
+    "vars": {
+      "spell_slots_1": 2,
+      "spell_slots_2": 1,
+      "hail_cast_level": 2,
+      "combat_enemy2_hp": 1
+    }
+  }
+}

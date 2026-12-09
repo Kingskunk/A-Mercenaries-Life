@@ -29,6 +29,7 @@
   var tipSlot = null;     // the slot element the card is showing for
   var tipTimer = null;    // pending switch from the name alone to the full card
   var TIP_FULL_MS = 1100; // hover this long before the full card opens (2026-11-15, the user): the name shows at once, so a passing pointer does not cover the field
+  var flyLevel = null;   // a two-step fly-out (Chromatic Orb): the level picked in its first row, or null
   var flyFor = null;      // id of the slot whose variant pop-up is open (True Strike: Weapon / Radiant), or null
   var FLY_ID = "battleHudFly";
 
@@ -161,16 +162,29 @@
     },
     {
       id: "chromatic_orb", group: "action", name: "Chromatic Orb", blurb: "Hurl an orb of the element you choose.",
+      // Two fly-outs (2026-12-09, the user): the slot level first, then the element. "Chromatic Orb: 2nd level, Fire" (nestedSplit).
       variants: [
-        { id: "chromatic_orb_acid", label: "Acid", whyKey: "combat_why_chromatic_orb", blurb: "A hissing orb of acid." },
-        { id: "chromatic_orb_cold", label: "Cold", whyKey: "combat_why_chromatic_orb", blurb: "A frosted orb of cold." },
-        { id: "chromatic_orb_fire", label: "Fire", whyKey: "combat_why_chromatic_orb", blurb: "A roaring orb of fire." },
-        { id: "chromatic_orb_lightning", label: "Lightning", whyKey: "combat_why_chromatic_orb", blurb: "A crackling orb of lightning." },
-        { id: "chromatic_orb_poison", label: "Poison", whyKey: "combat_why_chromatic_orb", blurb: "A sickly orb of poison." },
-        { id: "chromatic_orb_thunder", label: "Thunder", whyKey: "combat_why_chromatic_orb", blurb: "A booming orb of thunder." }
+        { id: "chromatic_orb_1st_level_acid", label: "1st level, Acid", whyKey: "combat_why_chromatic_orb", blurb: "A hissing orb of acid." },
+        { id: "chromatic_orb_1st_level_cold", label: "1st level, Cold", whyKey: "combat_why_chromatic_orb", blurb: "A frosted orb of cold." },
+        { id: "chromatic_orb_1st_level_fire", label: "1st level, Fire", whyKey: "combat_why_chromatic_orb", blurb: "A roaring orb of fire." },
+        { id: "chromatic_orb_1st_level_lightning", label: "1st level, Lightning", whyKey: "combat_why_chromatic_orb", blurb: "A crackling orb of lightning." },
+        { id: "chromatic_orb_1st_level_poison", label: "1st level, Poison", whyKey: "combat_why_chromatic_orb", blurb: "A sickly orb of poison." },
+        { id: "chromatic_orb_1st_level_thunder", label: "1st level, Thunder", whyKey: "combat_why_chromatic_orb", blurb: "A booming orb of thunder." },
+        { id: "chromatic_orb_2nd_level_acid", label: "2nd level, Acid", whyKey: "combat_why_chromatic_orb_2", blurb: "A heavier hissing orb of acid." },
+        { id: "chromatic_orb_2nd_level_cold", label: "2nd level, Cold", whyKey: "combat_why_chromatic_orb_2", blurb: "A heavier frosted orb of cold." },
+        { id: "chromatic_orb_2nd_level_fire", label: "2nd level, Fire", whyKey: "combat_why_chromatic_orb_2", blurb: "A heavier roaring orb of fire." },
+        { id: "chromatic_orb_2nd_level_lightning", label: "2nd level, Lightning", whyKey: "combat_why_chromatic_orb_2", blurb: "A heavier crackling orb of lightning." },
+        { id: "chromatic_orb_2nd_level_poison", label: "2nd level, Poison", whyKey: "combat_why_chromatic_orb_2", blurb: "A heavier sickly orb of poison." },
+        { id: "chromatic_orb_2nd_level_thunder", label: "2nd level, Thunder", whyKey: "combat_why_chromatic_orb_2", blurb: "A heavier booming orb of thunder." }
       ]
     },
-    { id: "ice_knife", group: "action", name: "Ice Knife", whyKey: "combat_why_ice_knife", blurb: "Throw a shard of ice that bursts in frost." },
+    {
+      id: "ice_knife", group: "action", name: "Ice Knife", blurb: "Throw a shard of ice that bursts in frost.",
+      variants: [
+        { id: "ice_knife_1st_level", label: "1st level", whyKey: "combat_why_ice_knife", blurb: "Throw a shard of ice that bursts in frost." },
+        { id: "ice_knife_2nd_level", label: "2nd level", whyKey: "combat_why_ice_knife_2", blurb: "The same shard, with a fiercer burst of frost: 3d6 Cold instead of 2d6." }
+      ]
+    },
     { id: "shocking_grasp", group: "action", name: "Shocking Grasp", whyKey: "combat_why_shocking_grasp", blurb: "Drive a crackling jolt of lightning into a nearby foe." },
     { id: "eldritch_blast", group: "action", name: "Eldritch Blast", whyKey: "combat_why_eldritch_blast", blurb: "Unleash a crackling beam of eldritch force." },
     { id: "chill_touch", group: "action", name: "Chill Touch", whyKey: "combat_why_chill_touch", blurb: "Conjure a skeletal hand of necrotic frost." },
@@ -254,7 +268,13 @@
     { id: "web", group: "action", name: "Web", whyKey: "combat_why_web", blurb: "Cast sticky webbing over a foe and the ground around them." },
     { id: "hold_person", group: "action", name: "Hold Person", whyKey: "combat_why_hold_person", blurb: "Lock one person rigid where they stand." },
     { id: "faerie_fire", group: "action", name: "Faerie Fire", whyKey: "combat_why_faerie_fire", blurb: "Wash a foe and anyone beside them in clinging light." },
-    { id: "hideous_laughter", group: "action", name: "Hideous Laughter", whyKey: "combat_why_hideous_laughter", blurb: "Drop one foe in helpless fits of laughter." },
+    {
+      id: "hideous_laughter", group: "action", name: "Hideous Laughter", blurb: "Drop one foe in helpless fits of laughter.",
+      variants: [
+        { id: "hideous_laughter_1st_level", label: "1st level", whyKey: "combat_why_hideous_laughter", blurb: "Drop one foe in helpless fits of laughter." },
+        { id: "hideous_laughter_2nd_level", label: "2nd level", whyKey: "combat_why_hideous_laughter_2", blurb: "Drop up to two foes you mark in the sidebar in helpless laughter." }
+      ]
+    },
     { id: "shatter", group: "action", name: "Shatter", whyKey: "combat_why_shatter", blurb: "Burst a crack of sound over a foe and every foe beside them." },
     { id: "grease", group: "action", name: "Grease", whyKey: "combat_why_grease", blurb: "Slick the ground under a foe and whatever is standing with it." },
     {
@@ -303,8 +323,20 @@
       ]
     },
     { id: "hunters_mark", group: "bonus", name: "Hunter's Mark", whyKey: "combat_why_hunters_mark", blurb: "Mark a foe as your quarry." },
-    { id: "ensnaring_strike", group: "bonus", name: "Ensnaring Strike", whyKey: "combat_why_ensnaring_strike", blurb: "Your next weapon hit calls up thorned vines that bind the target." },
-    { id: "hail_of_thorns", group: "bonus", name: "Hail of Thorns", whyKey: "combat_why_hail_of_thorns", blurb: "Your next shot or throw that lands bursts into thorns." }
+    {
+      id: "ensnaring_strike", group: "bonus", name: "Ensnaring Strike", blurb: "Your next weapon hit calls up thorned vines that bind the target.",
+      variants: [
+        { id: "ensnaring_strike_1st_level", label: "1st level", whyKey: "combat_why_ensnaring_strike", blurb: "Your next weapon hit calls up thorned vines that bind the target." },
+        { id: "ensnaring_strike_2nd_level", label: "2nd level", whyKey: "combat_why_ensnaring_strike_2", blurb: "Heavier, sharper vines: 2d6 a turn instead of 1d6." }
+      ]
+    },
+    {
+      id: "hail_of_thorns", group: "bonus", name: "Hail of Thorns", blurb: "Your next shot or throw that lands bursts into thorns.",
+      variants: [
+        { id: "hail_of_thorns_1st_level", label: "1st level", whyKey: "combat_why_hail_of_thorns", blurb: "Your next shot or throw that lands bursts into thorns." },
+        { id: "hail_of_thorns_2nd_level", label: "2nd level", whyKey: "combat_why_hail_of_thorns_2", blurb: "A thicker burst of thorns: 2d10 instead of 1d10." }
+      ]
+    }
   ];
   var WHY_KEYS = {};
   SEED_SPELLS.forEach(function (sp) {
@@ -647,6 +679,7 @@
   }
   function closeFly() {
     flyFor = null;
+    flyLevel = null;
     var el = document.getElementById(FLY_ID);
     if (el && el.parentNode) el.parentNode.removeChild(el);
     var open = document.querySelector("#" + HUD_ID + " .bhud-slot.open");
@@ -654,7 +687,7 @@
   }
   // A small row of buttons above the slot, one per variant. It lives on the body, not inside the dock: the dock scrolls and would clip it.
   // Positioned the way the hover card is: measured in viewport pixels, set in CSS pixels, so the screen-fit zoom does not move it.
-  function openFly(id) {
+  function openFly(id, level) {
     var e = null;
     for (var i = 0; i < seen.length; i++) if (seen[i].id === id) e = seen[i];
     var slot = document.querySelector("#" + HUD_ID + " .bhud-slot[data-id=\"" + id + "\"]");
@@ -664,6 +697,32 @@
     flyFor = id;
     slot.className += " open";
     var el = flyEl();
+    if (nestedSplit(e.variants[0].label)) {
+      // Two steps (Chromatic Orb): the bottom row is the slot levels, in the spell's own art; picking one opens the choices at that level in a row above it.
+      flyLevel = level || null;
+      var levels = [], byLevel = {};
+      e.variants.forEach(function (v) {
+        var ns = nestedSplit(v.label);
+        if (!ns) return;
+        if (!byLevel[ns.level]) { byLevel[ns.level] = []; levels.push(ns.level); }
+        byLevel[ns.level].push({ v: v, sub: ns.sub });
+      });
+      var base = iconFor(e.name);
+      var subRow = flyLevel && byLevel[flyLevel] ? "<div class=\"bfly-row bfly-sub\">" + byLevel[flyLevel].map(function (x) {
+        var on = !!offered[x.v.id], icon = variantArt(e, x.v) || base;
+        return "<button type=\"button\" class=\"bfly-btn bhud-" + e.group + (on ? "" : " off") + "\" data-bhud=\"pick\" data-id=\"" + esc(x.v.id) + "\" data-parent=\"" + esc(e.id) + "\"" +
+          (on ? "" : " aria-disabled=\"true\"") + " aria-label=\"" + esc(x.sub) + "\">" + (icon ? "<img class=\"bhud-icon\" src=\"" + icon + "\" alt=\"\">" : "") + "<span>" + esc(x.sub) + "</span></button>";
+      }).join("") + "</div>" : "";
+      var levelRow = "<div class=\"bfly-row\">" + levels.map(function (lv) {
+        var on = byLevel[lv].some(function (x) { return !!offered[x.v.id]; });
+        return "<button type=\"button\" class=\"bfly-btn bhud-" + e.group + (on ? "" : " off") + (lv === flyLevel ? " open" : "") + "\" data-bhud=\"" + (on ? "flylevel" : "none") + "\" data-id=\"" + esc(byLevel[lv][0].v.id) + "\" data-parent=\"" + esc(e.id) + "\" data-level=\"" + esc(lv) + "\"" +
+          (on ? "" : " aria-disabled=\"true\"") + " aria-label=\"" + esc(lv) + "\">" + (base ? "<img class=\"bhud-icon\" src=\"" + base + "\" alt=\"\">" : "") + "<span>" + esc(lv) + "</span></button>";
+      }).join("") + "</div>";
+      el.innerHTML = "<div class=\"bfly-title\">" + esc(e.name) + "</div>" + subRow + levelRow;
+      el.className = "on";
+      placeFly(el, slot);
+      return;
+    }
     el.innerHTML = "<div class=\"bfly-title\">" + esc(e.name) + "</div><div class=\"bfly-row\">" + e.variants.map(function (v) {
       var on = !!offered[v.id];
       var icon = variantArt(e, v) || iconFor(e.name);
@@ -674,6 +733,9 @@
         (icon ? "<img class=\"bhud-icon\" src=\"" + icon + "\" alt=\"\">" : "") + (iconOnly ? "" : "<span>" + esc(v.label) + "</span>") + "</button>";
     }).join("") + "</div>";
     el.className = "on";
+    placeFly(el, slot);
+  }
+  function placeFly(el, slot) {
     var z = window.UI_ZOOM || 1;
     var r = slot.getBoundingClientRect(), fr = el.getBoundingClientRect();
     var left = Math.min(Math.max(8, r.left + r.width / 2 - fr.width / 2), window.innerWidth - fr.width - 8);
@@ -699,7 +761,7 @@
     // Command: Approach / Drop / Flee / Grovel / Halt -- each word wears its own art (ACTION_ICONS command_<word>).
     if (e.id === "command") return (window.ACTION_ICONS || {})["command_" + slug(v.label)] || "";
     // Chromatic Orb: Acid .. Thunder -- each element wears its own orb (ACTION_ICONS chromatic_orb_<element>).
-    if (e.id === "chromatic_orb") return (window.ACTION_ICONS || {})["chromatic_orb_" + slug(v.label)] || "";
+    if (e.id === "chromatic_orb") { var ns = nestedSplit(v.label); return (window.ACTION_ICONS || {})["chromatic_orb_" + slug(ns ? ns.sub : v.label)] || ""; }
     // Help: <ally> -- every ally in the fly-out wears the Help art (2026-11-24).
     if (e.id === "help") return (window.ACTION_ICONS || {}).help || "";
     if (e.id === "riposte") return (window.ACTION_ICONS || {}).riposte || "";
@@ -750,8 +812,13 @@
   function capFirst(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : ""; }
   function ordinal(n) { return n === 1 ? "1st" : (n === 2 ? "2nd" : (n === 3 ? "3rd" : n + "th")); }
   function parseVariantSlot(label) {
-    var m = /^(\d+)(?:st|nd|rd|th)?\s+level$/i.exec(String(label || "").trim());
+    var m = /^(\d+)(?:st|nd|rd|th)?\s+level(?:,|$)/i.exec(String(label || "").trim());
     return m ? parseInt(m[1], 10) : 0;
+  }
+  // "2nd level, Fire" -> { level: "2nd level", sub: "Fire" }: a variant folded twice, the level first, then the choice inside it.
+  function nestedSplit(label) {
+    var m = /^(\d+(?:st|nd|rd|th)\s+level),\s*(.+)$/i.exec(String(label || "").trim());
+    return m ? { level: m[1], sub: m[2] } : null;
   }
   function scaleDice(baseDice, extraDice, steps) {
     if (!steps || !extraDice) return baseDice;
@@ -873,7 +940,8 @@
     if (!parseVariantSlot(variantLabel) && baseLevel > 0 && num(s.pact_slots_max) > 0 && num(s.pact_slot_level) > baseLevel) slotLevel = num(s.pact_slot_level);
     var up = (baseLevel > 0 && slotLevel > baseLevel) ? (slotLevel - baseLevel) : 0;
     var cmod = castingMod(s), lvl = num(s.character_level);
-    var title = fact.name + (variantLabel && !parseVariantSlot(variantLabel) ? " (" + variantLabel + ")" : "");
+    var vns = nestedSplit(variantLabel);
+    var title = fact.name + (vns ? " (" + vns.sub + ")" : (variantLabel && !parseVariantSlot(variantLabel) ? " (" + variantLabel + ")" : ""));
     var kindBits = [COST_NAME[c.cost] || KIND[group] || ""];
     if (slotLevel > 0) kindBits.push(ordinal(slotLevel) + "-level slot");
     if (fact.concentration) kindBits.push("Concentration");
@@ -1021,6 +1089,11 @@
     var pid = btn.getAttribute("data-parent"), vid = btn.getAttribute("data-id"), e = null, v = null, i, k;
     for (i = 0; i < seen.length; i++) if (seen[i].id === pid) e = seen[i];
     if (!e || !e.variants) return "";
+    var lvAttr = btn.getAttribute("data-level");
+    if (lvAttr) {
+      var lvOn = btn.getAttribute("data-bhud") === "flylevel";
+      return (spellCard(e.id, e.group, lvAttr) || "") + (lvOn ? "" : "<div class=\"bt-off\">" + esc(reasonFor({ id: vid, group: e.group, parentId: pid })) + "</div>");
+    }
     for (k = 0; k < e.variants.length; k++) if (e.variants[k].id === vid) v = e.variants[k];
     if (!v) return "";
     var on = !!offered[vid];
@@ -1184,6 +1257,8 @@
     while (t && t !== document && !(t.getAttribute && t.hasAttribute("data-bhud"))) t = t.parentNode;
     if (!t || t === document) { if (flyFor && !(ev.target.closest && ev.target.closest("#" + FLY_ID))) closeFly(); return; }
     var act = t.getAttribute("data-bhud");
+    if (act === "flylevel") { var lv = t.getAttribute("data-level"), par = t.getAttribute("data-parent"); openFly(par, flyLevel === lv ? null : lv); return; }
+    if (act === "none") return;
     if (act === "fly") toggleFly(t.getAttribute("data-id"));
     else if (flyFor && act !== "pick") closeFly();
     if (act === "pick") pick(t.getAttribute("data-id"));

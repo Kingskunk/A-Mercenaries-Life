@@ -1,0 +1,63 @@
+{
+  "scene": "dev_hub",
+  "label": "dev_combat_test_hub",
+  "preset": "Cadre Battle-Abjurer",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "_why": "Chromatic Orb at 2nd level (2026-12-09, upcasting ahead of level 5): a level-3 wizard hurls a Fire orb from a 2nd-level slot at the lead mire-rat: a spell attack for 4d8 fire instead of 3d8. Only the 2nd-level pool drops. The battle bar folds the twelve options into one button: the level, then the element. Seeded, with refresh.",
+  "seed": 7,
+  "stats": {
+    "character_level": 1
+  },
+  "steps": [
+    {
+      "pick": "Take Level 2"
+    },
+    {
+      "pick": "Arcana"
+    },
+    {
+      "pick": "Chromatic Orb"
+    },
+    {
+      "pick": "Ice Knife"
+    },
+    {
+      "pick": "Take Level 3"
+    },
+    {
+      "pick": "Shatter"
+    },
+    {
+      "pick": "Web"
+    },
+    {
+      "pick": "Granary Rats"
+    },
+    {
+      "pick": "[Chromatic Orb: 2nd level, Fire]"
+    }
+  ],
+  "watch": [
+    "spell_slots_1",
+    "spell_slots_2",
+    "combat_cast_at_level",
+    "combat_player_dmg_type",
+    "combat_enemy1_hp"
+  ],
+  "expect": {
+    "text": [
+      "Chromatic Orb: 8+2+1+4 = 15",
+      "Black Mire-Rat (Lead) Defeated: 15 Fire damage"
+    ],
+    "vars": {
+      "spell_slots_1": 4,
+      "spell_slots_2": 1,
+      "combat_player_dmg_type": "fire"
+    }
+  }
+}

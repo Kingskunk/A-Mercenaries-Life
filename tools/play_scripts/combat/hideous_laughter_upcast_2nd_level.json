@@ -1,0 +1,76 @@
+{
+  "scene": "dev_hub",
+  "label": "dev_combat_test_hub",
+  "preset": "Cadre Battle-Abjurer",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "_why": "Hideous Laughter at 2nd level (2026-12-09, upcasting ahead of level 5; PHB'24 one more creature per slot level): a level-3 wizard marks the lead and flanking mire-rats in the sidebar and casts from a 2nd-level slot. Each makes its own Wisdom save; one concentration holds them both. Only the 2nd-level pool drops. Seeded, with refresh.",
+  "seed": 7,
+  "stats": {
+    "character_level": 1
+  },
+  "steps": [
+    {
+      "pick": "Take Level 2"
+    },
+    {
+      "pick": "Arcana"
+    },
+    {
+      "pick": "Hideous Laughter"
+    },
+    {
+      "pick": "Ice Knife"
+    },
+    {
+      "pick": "Take Level 3"
+    },
+    {
+      "pick": "Shatter"
+    },
+    {
+      "pick": "Web"
+    },
+    {
+      "pick": "Granary Rats"
+    },
+    {
+      "pick": "[Hideous Laughter: 2nd level]"
+    },
+    {
+      "set": {
+        "combat_mm_darts_1": 1,
+        "combat_mm_darts_2": 1
+      },
+      "pick": "Cast Hideous Laughter"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "spell_slots_1",
+    "spell_slots_2",
+    "combat_cast_at_level",
+    "combat_player_concentrating",
+    "combat_enemy1_laughing",
+    "combat_enemy2_laughing",
+    "combat_enemy3_laughing"
+  ],
+  "expect": {
+    "text": [
+      "Black Mire-Rat (Lead) keeps a straight face",
+      "Black Mire-Rat (Flank) is Laughing and Prone",
+      "Black Mire-Rat (Flank) is Laughing: turn lost"
+    ],
+    "vars": {
+      "spell_slots_1": 4,
+      "spell_slots_2": 1,
+      "combat_cast_at_level": 1
+    }
+  }
+}

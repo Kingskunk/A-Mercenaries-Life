@@ -1,0 +1,63 @@
+{
+  "scene": "dev_hub",
+  "label": "dev_combat_test_hub",
+  "preset": "Cadre Battle-Abjurer",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "_why": "Ice Knife at 2nd level (2026-12-09, upcasting ahead of level 5): a level-3 wizard throws it from a 2nd-level slot at the lead mire-rat. The shard is the same 1d10 piercing; the burst rolls 3d6 cold instead of 2d6. Only the 2nd-level pool drops. Seeded, with refresh.",
+  "seed": 7,
+  "stats": {
+    "character_level": 1
+  },
+  "steps": [
+    {
+      "pick": "Take Level 2"
+    },
+    {
+      "pick": "Arcana"
+    },
+    {
+      "pick": "Ice Knife"
+    },
+    {
+      "pick": "Chromatic Orb"
+    },
+    {
+      "pick": "Take Level 3"
+    },
+    {
+      "pick": "Shatter"
+    },
+    {
+      "pick": "Web"
+    },
+    {
+      "pick": "Granary Rats"
+    },
+    {
+      "pick": "[Ice Knife: 2nd level]"
+    }
+  ],
+  "watch": [
+    "spell_slots_1",
+    "spell_slots_2",
+    "combat_cast_at_level",
+    "combat_enemy1_hp",
+    "combat_enemy2_hp",
+    "combat_enemy3_hp"
+  ],
+  "expect": {
+    "text": [
+      "Ice Knife: 1+3+5 = 9 cold"
+    ],
+    "vars": {
+      "spell_slots_1": 4,
+      "spell_slots_2": 1,
+      "combat_enemy1_hp": 0
+    }
+  }
+}

@@ -562,6 +562,7 @@
   *set spell_fact_dice_sides 6
   *set spell_fact_dmg_type "piercing"
   *set spell_fact_slot_level 1
+  *set spell_fact_upcast_dice 1
   *set spell_fact_concentration true
 *if (sfl_id = "hail_of_thorns")
   *set spell_fact_found true
@@ -701,6 +702,7 @@
   *set spell_fact_resolution "save"
   *set spell_fact_save_ability "wisdom"
   *set spell_fact_slot_level 1
+  *set spell_fact_upcast_targets 1
   *set spell_fact_target "one"
   *set spell_fact_condition "laughing"
   *set spell_fact_reach "medium"
@@ -1096,7 +1098,10 @@ ${fsh}
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *comment ENSNARING STRIKE (2026-10-12): the cast only arms it and spends the slot; combat.txt combat_ensnare_apply fires it on the next weapon hit. Ten rounds is the maximum ceiling; concentration can end it earlier.
 *label resolve_cast_ensnaring_strike
-*set spell_slots_1 - 1
+*params rces_level
+*comment UPCASTING (2026-12-09, PHB'24): the slot level is kept in ensnaring_cast_level; the thorns' tick (combat.txt) rolls +1d6 per level above 1st.
+*gosub spend_spell_slot rces_level
+*set ensnaring_cast_level rces_level
 *gosub_scene combat_dice concentration_begin "combat_player_" "ensnaring_strike"
 *set ensnaring_armed true
 *set ensnaring_expires_round (combat_round + 9)
@@ -1104,7 +1109,10 @@ ${fsh}
 
 *comment HAIL OF THORNS (2026-12-09): the cast arms it and spends the slot; combat.txt combat_hail_apply fires it on the next ranged or thrown weapon hit.
 *label resolve_cast_hail_of_thorns
-*set spell_slots_1 - 1
+*params rht_level
+*comment UPCASTING (2026-12-09): the slot level is kept in hail_cast_level, so the burst (combat.txt, after the hit) rolls +1d10 per level above 1st.
+*gosub spend_spell_slot rht_level
+*set hail_cast_level rht_level
 *gosub_scene combat_dice concentration_begin "combat_player_" "hail_of_thorns"
 *set hail_armed true
 *set hail_expires_round (combat_round + 9)
@@ -2254,13 +2262,45 @@ ${combat_web_burn_banner}
 *comment (combat.txt combat_next_turn), takes no reactions and ends its own concentration; it repeats the save at the end of each of its turns
 *comment (condition_tick) and stays Prone until it stands on a later turn. The 2024 re-save each time it takes damage is not modeled yet.
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment UPCASTING (2026-12-09, PHB'24): one more creature per slot level above 1st. At 2nd level the foes are marked in the sidebar (fight_target_multi, combat_mm_darts_N > 0),
+*comment as Cause Fear's are; at 1st level it is combat_active_target. Concentration ends at once only if nobody was left laughing.
 *label resolve_cast_hideous_laughter
-*gosub spend_spell_slot 1
+*gosub spend_spell_slot combat_cast_at_level
 *gosub_scene combat_dice concentration_begin "combat_player_" "hideous_laughter"
-*temp rhl_p (("combat_enemy" & combat_active_target) & "_")
-*gosub_scene combat_dice resolve_save rhl_p "wisdom" "Wisdom" spell_save_dc combat_active_target
+*temp rhl_any false
+*if (combat_cast_at_level <= 1)
+  *gosub hideous_laughter_one combat_active_target
+*else
+  *temp rhl_i 1
+  *label resolve_cast_hideous_laughter_loop
+  *if (rhl_i <= combat_enemy_slot_cap)
+    *temp rhl_n {(("combat_mm_darts_" & rhl_i))}
+    *if (rhl_n > 0)
+      *set combat_active_target rhl_i
+      *gosub_scene combat fight_sync_target_in
+      *temp rhl_hp {((("combat_enemy" & rhl_i) & "_") & "hp")}
+      *temp rhl_now {((("combat_enemy" & rhl_i) & "_") & "laughing")}
+      *if ((rhl_hp > 0) and (rhl_now <= 0))
+        *gosub hideous_laughter_one rhl_i
+      *else
+        [b][🚫 ${combat_enemy_name} is no longer a valid target][/b]
+        *line_break
+    *set rhl_i + 1
+    *goto resolve_cast_hideous_laughter_loop
+*if (not(rhl_any))
+  *gosub_scene combat_dice concentration_end "combat_player_"
+*set combat_cast_at_level 1
+*gosub_scene combat_prose print_concentration_ended_banner
+*return
+
+*comment One foe's Wisdom save against Hideous Laughter, and its banners. Sets rhl_any (resolve_cast_hideous_laughter's temp) when the foe is left laughing.
+*label hideous_laughter_one
+*params hlo_slot
+*temp rhl_p (("combat_enemy" & hlo_slot) & "_")
+*gosub_scene combat_dice resolve_save rhl_p "wisdom" "Wisdom" spell_save_dc hlo_slot
 *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
 *if (check_success)
+  *set rhl_any true
   *temp rhl_conc {(rhl_p & "concentrating")}
   *temp rhl_keep combat_conc_ended_banner
   *comment The laughing foe is incapacitated, so a spell it held ends here (condition_apply writes the banner); kept before prone_apply clears it.
@@ -2276,8 +2316,6 @@ ${combat_web_burn_banner}
 *else
   [b][💨 ${combat_enemy_name} keeps a straight face][/b]
   *line_break
-  *gosub_scene combat_dice concentration_end "combat_player_"
-*gosub_scene combat_prose print_concentration_ended_banner
 *return
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

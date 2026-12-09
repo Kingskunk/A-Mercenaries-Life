@@ -1043,7 +1043,7 @@ button#statSidebar .turnRow,
       if (!friendlyOn) attrs += " data-target=\"" + o.slot + "\"";
       if (Number(s.combat_player_chosen_target) === o.slot) cls += " picked";
       var darts = Number(s["combat_mm_darts_" + o.slot]) || 0;
-      if (darts > 0) badge = "<b class=\"pawnDarts\" data-tip=\"Darts assigned\">" + darts + "</b>";
+      if (darts > 0) badge = "<b class=\"pawnDarts\" data-tip=\"" + window.mmTargetText(s, 0) + "\">" + darts + "</b>";
     } else if (friendlyOn) {
       var fslot = o.kind === "player" ? 0 : o.slot;
       attrs += " data-friendly=\"" + fslot + "\"";
@@ -1145,7 +1145,7 @@ button#statSidebar .turnRow,
       if (!friendlyOn) attrs += " data-target=\"" + o.slot + "\"";
       if (Number(s.combat_player_chosen_target) === o.slot) cls += " isPicked";
       var darts = Number(s["combat_mm_darts_" + o.slot]) || 0;
-      if (darts > 0) badge = "<b class=\"stageDarts\" data-tip=\"Darts assigned\">" + darts + "</b>";
+      if (darts > 0) badge = "<b class=\"stageDarts\" data-tip=\"" + window.mmTargetText(s, 0) + "\">" + darts + "</b>";
     } else if (friendlyOn) {
       var fslot = o.kind === "player" ? 0 : o.slot;
       attrs += " data-friendly=\"" + fslot + "\"";
@@ -1828,7 +1828,7 @@ button#statSidebar .turnRow,
           // writes combat_mm_darts_<slot> directly, and this poll (renderStatSidebar runs every 400ms
           // regardless of ChoiceScript page state) is what makes the count visible without a page reload.
           var cDarts = kind === "enemy" ? Number(s["combat_mm_darts_" + slot]) || 0 : 0;
-          var cDartsTag = cDarts > 0 ? "<span class=\"dartsTag\" data-tip=\"Darts assigned\">(" + cDarts + ")</span> " : "";
+          var cDartsTag = cDarts > 0 ? "<span class=\"dartsTag\" data-tip=\"" + window.mmTargetText(s, 0) + "\">(" + cDarts + ")</span> " : "";
           // This is intentionally attached to the ALLY CARD, not the action dock. At capacity one only the
           // current holder has an order; a later wider chokepoint can expose the same compact control on every
           // eligible holder without adding a new row of player actions per ally.
@@ -2417,10 +2417,19 @@ button#statSidebar .turnRow,
   // a slot with no rolled scores), which is what keeps the card off rows it would only pad with lies.
   // Allies only ever have a DEX (startup.txt:1679 is their one ability), so they get AC/Atk/damage and
   // that single score rather than five fabricated zeroes.
+  // What the sidebar's count on a foe means while a multi-target spell is being aimed (combat_mm_spell): darts, rays, beams, or (2026-12-09) a plain
+  // mark for the spells that pick foes rather than share out shots (Cause Fear, Command, Hideous Laughter). n = 0 gives the tooltip's heading.
+  window.mmTargetText = function (s, n) {
+    var sp = String((s && s.combat_mm_spell) || "");
+    if (sp === "cause_fear" || sp === "command" || sp === "hideous_laughter") return n > 0 ? n + " marked" : "Marked";
+    var w = sp === "scorching_ray" ? "ray" : (sp === "eldritch_blast" ? "beam" : "dart");
+    if (n <= 0) return w.charAt(0).toUpperCase() + w.slice(1) + "s assigned";
+    return n + " " + w + (n === 1 ? "" : "s") + " assigned";
+  };
   // The lines under a combatant's card that are not stats: how many darts it has been given, and what it is about to do. Already escaped.
   function extraLines(s, kind, slot) {
     var out = [], darts = kind === "enemy" ? (Number(s["combat_mm_darts_" + slot]) || 0) : 0;
-    if (darts > 0) out.push("<div class=\"tExtra darts\">" + darts + (darts === 1 ? " dart" : " darts") + " assigned</div>");
+    if (darts > 0) out.push("<div class=\"tExtra darts\">" + window.mmTargetText(s, darts) + "</div>");
     var sub = combatantSubLine(s, kind, slot);
     if (sub) out.push("<div class=\"tExtra\">" + sub + "</div>");
     // DEFENSES (2026-10-31): once a blow has met one of an enemy's defenses (defense_known), its card says what it is immune to, resists and is vulnerable to, so the player can plan the next swing.

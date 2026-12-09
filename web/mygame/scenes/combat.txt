@@ -4735,9 +4735,9 @@
   *if (combat_dual_pair_ok)
     *set combat_can_dual_shot true
 *temp combat_can_ensnaring false
-*if (((known_ensnaring_strike) and (slot_left_1 > 0)) and (not(ensnaring_armed)))
+*if (((known_ensnaring_strike) and ((slot_left_1 + slot_left_2) > 0)) and (not(ensnaring_armed)))
   *set combat_can_ensnaring true
-*if (((known_hail_of_thorns) and (slot_left_1 > 0)) and (not(hail_armed)))
+*if (((known_hail_of_thorns) and ((slot_left_1 + slot_left_2) > 0)) and (not(hail_armed)))
   *set combat_can_ensnaring true
 *temp combat_can_hunters_mark false
 *if (character_class = "ranger")
@@ -5502,9 +5502,13 @@
   *gosub combat_eval_spell_why "action" cw_slot_1 false "" spell_reach_ok_faerie_fire
   *set combat_why_faerie_fire combat_why_res
 *temp combat_why_hideous_laughter "unowned"
+*temp combat_why_hideous_laughter_2 "unowned"
 *if (((((held_hideous_laughter) or (race_cantrip = "hideous_laughter")) or (race_cantrip_2 = "hideous_laughter")) and ((not(class_prepares)) or (prepared_hideous_laughter))) or (known_hideous_laughter))
   *gosub combat_eval_spell_why "action" cw_slot_1 true "" spell_reach_ok_hideous_laughter
   *set combat_why_hideous_laughter combat_why_res
+  *if ((combat_has_pool_2) or (slot_left_2 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_2 true "" true
+    *set combat_why_hideous_laughter_2 combat_why_res
 *temp combat_why_shatter "unowned"
 *if (((((held_shatter) or (race_cantrip = "shatter")) or (race_cantrip_2 = "shatter")) and ((not(class_prepares)) or (prepared_shatter))) or (known_shatter))
   *gosub combat_eval_spell_why "action" cw_slot_2 false "" spell_reach_ok_shatter
@@ -5610,15 +5614,25 @@
     *set combat_why_ray_of_sickness_2 combat_why_res
 *comment Chromatic Orb and Ice Knife (2026-12-09): 1st-level attack spells, offered at 1st level only.
 *temp combat_why_chromatic_orb "unowned"
+*temp combat_why_chromatic_orb_2 "unowned"
 *if (((((held_chromatic_orb) or (race_cantrip = "chromatic_orb")) or (race_cantrip_2 = "chromatic_orb")) and ((not(class_prepares)) or (prepared_chromatic_orb))) or (known_chromatic_orb))
   *if ((combat_has_pool_1) or (pact_slots_max = 0))
     *gosub combat_eval_spell_why "action" cw_slot_1 false "" spell_reach_ok_chromatic_orb
     *set combat_why_chromatic_orb combat_why_res
+  *comment UPCASTING (2026-12-09): +1d8 per slot level above 1st (roll_spell_damage reads combat_cast_at_level). The battle bar folds the options level first, then element.
+  *if ((combat_has_pool_2) or (slot_left_2 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_2 false "" spell_reach_ok_chromatic_orb
+    *set combat_why_chromatic_orb_2 combat_why_res
 *temp combat_why_ice_knife "unowned"
+*temp combat_why_ice_knife_2 "unowned"
 *if (((((held_ice_knife) or (race_cantrip = "ice_knife")) or (race_cantrip_2 = "ice_knife")) and ((not(class_prepares)) or (prepared_ice_knife))) or (known_ice_knife))
   *if ((combat_has_pool_1) or (pact_slots_max = 0))
     *gosub combat_eval_spell_why "action" cw_slot_1 false "" spell_reach_ok_ice_knife
     *set combat_why_ice_knife combat_why_res
+  *comment UPCASTING (2026-12-09): from a 2nd-level slot the burst rolls +1d6 Cold (resolve_spot_burst reads combat_cast_at_level); the shard is unchanged.
+  *if ((combat_has_pool_2) or (slot_left_2 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_2 false "" spell_reach_ok_ice_knife
+    *set combat_why_ice_knife_2 combat_why_res
 *temp combat_why_shocking_grasp "unowned"
 *gosub combat_has_cantrip "shocking_grasp"
 *if ((combat_has_cantrip_ok) or (known_shocking_grasp))
@@ -5861,19 +5875,27 @@
     *gosub combat_eval_spell_why "reaction" cw_slot_2 false cw_ae_spec true
     *set combat_why_absorb_elements_2 combat_why_res
 *temp combat_why_ensnaring_strike "unowned"
+*temp combat_why_ensnaring_strike_2 "unowned"
 *if (((((held_ensnaring_strike) or (race_cantrip = "ensnaring_strike")) or (race_cantrip_2 = "ensnaring_strike")) and ((not(class_prepares)) or (prepared_ensnaring_strike))) or (known_ensnaring_strike))
   *temp cw_es_spec ""
   *if (ensnaring_armed)
     *set cw_es_spec "already_armed"
   *gosub combat_eval_spell_why "bonus" cw_slot_1 false cw_es_spec true
   *set combat_why_ensnaring_strike combat_why_res
+  *if ((combat_has_pool_2) or (slot_left_2 > 0))
+    *gosub combat_eval_spell_why "bonus" cw_slot_2 false cw_es_spec true
+    *set combat_why_ensnaring_strike_2 combat_why_res
 *temp combat_why_hail_of_thorns "unowned"
+*temp combat_why_hail_of_thorns_2 "unowned"
 *if (((((held_hail_of_thorns) or (race_cantrip = "hail_of_thorns")) or (race_cantrip_2 = "hail_of_thorns")) and ((not(class_prepares)) or (prepared_hail_of_thorns))) or (known_hail_of_thorns))
   *temp cw_ht_spec ""
   *if (hail_armed)
     *set cw_ht_spec "already_armed"
   *gosub combat_eval_spell_why "bonus" cw_slot_1 false cw_ht_spec true
   *set combat_why_hail_of_thorns combat_why_res
+  *if ((combat_has_pool_2) or (slot_left_2 > 0))
+    *gosub combat_eval_spell_why "bonus" cw_slot_2 false cw_ht_spec true
+    *set combat_why_hail_of_thorns_2 combat_why_res
 *comment Auto-end: silently loops back to the queue once there's truly nothing left to spend a resource on, not
 *comment just once every pool counter happens to read zero -- attacks_left and bonus_left both sit at their full
 *comment value on a turn that never touched them (a caster who casts instead of swinging, or any turn where no
@@ -6419,33 +6441,75 @@
 
   *comment CHROMATIC ORB (2026-12-09): one option per element; fight_cast_chromatic_orb reads combat_orb_element. The 2024 leap to a second foe on matching dice is not modeled.
   *if (combat_why_chromatic_orb = "")
-    # [b][ACTION][/b] [b][Chromatic Orb: Acid][/b] Hurl a hissing orb of acid at ${combat_enemy_epithet}.
+    # [b][ACTION][/b] [b][Chromatic Orb: 1st level, Acid][/b] Hurl a hissing orb of acid at ${combat_enemy_epithet}.
       *set combat_orb_element "acid"
       *set combat_orb_title "Acid"
+      *set combat_cast_at_level 1
       *goto fight_cast_chromatic_orb
-    # [b][ACTION][/b] [b][Chromatic Orb: Cold][/b] Hurl a frosted orb of cold at ${combat_enemy_epithet}.
+    # [b][ACTION][/b] [b][Chromatic Orb: 1st level, Cold][/b] Hurl a frosted orb of cold at ${combat_enemy_epithet}.
       *set combat_orb_element "cold"
       *set combat_orb_title "Cold"
+      *set combat_cast_at_level 1
       *goto fight_cast_chromatic_orb
-    # [b][ACTION][/b] [b][Chromatic Orb: Fire][/b] Hurl a roaring orb of fire at ${combat_enemy_epithet}.
+    # [b][ACTION][/b] [b][Chromatic Orb: 1st level, Fire][/b] Hurl a roaring orb of fire at ${combat_enemy_epithet}.
       *set combat_orb_element "fire"
       *set combat_orb_title "Fire"
+      *set combat_cast_at_level 1
       *goto fight_cast_chromatic_orb
-    # [b][ACTION][/b] [b][Chromatic Orb: Lightning][/b] Hurl a crackling orb of lightning at ${combat_enemy_epithet}.
+    # [b][ACTION][/b] [b][Chromatic Orb: 1st level, Lightning][/b] Hurl a crackling orb of lightning at ${combat_enemy_epithet}.
       *set combat_orb_element "lightning"
       *set combat_orb_title "Lightning"
+      *set combat_cast_at_level 1
       *goto fight_cast_chromatic_orb
-    # [b][ACTION][/b] [b][Chromatic Orb: Poison][/b] Hurl a sickly orb of poison at ${combat_enemy_epithet}.
+    # [b][ACTION][/b] [b][Chromatic Orb: 1st level, Poison][/b] Hurl a sickly orb of poison at ${combat_enemy_epithet}.
       *set combat_orb_element "poison"
       *set combat_orb_title "Poison"
+      *set combat_cast_at_level 1
       *goto fight_cast_chromatic_orb
-    # [b][ACTION][/b] [b][Chromatic Orb: Thunder][/b] Hurl a booming orb of thunder at ${combat_enemy_epithet}.
+    # [b][ACTION][/b] [b][Chromatic Orb: 1st level, Thunder][/b] Hurl a booming orb of thunder at ${combat_enemy_epithet}.
       *set combat_orb_element "thunder"
       *set combat_orb_title "Thunder"
+      *set combat_cast_at_level 1
+      *goto fight_cast_chromatic_orb
+  *if (combat_why_chromatic_orb_2 = "")
+    # [b][ACTION][/b] [b][Chromatic Orb: 2nd level, Acid][/b] Hurl a heavier hissing orb of acid at ${combat_enemy_epithet}.
+      *set combat_orb_element "acid"
+      *set combat_orb_title "Acid"
+      *set combat_cast_at_level 2
+      *goto fight_cast_chromatic_orb
+    # [b][ACTION][/b] [b][Chromatic Orb: 2nd level, Cold][/b] Hurl a heavier frosted orb of cold at ${combat_enemy_epithet}.
+      *set combat_orb_element "cold"
+      *set combat_orb_title "Cold"
+      *set combat_cast_at_level 2
+      *goto fight_cast_chromatic_orb
+    # [b][ACTION][/b] [b][Chromatic Orb: 2nd level, Fire][/b] Hurl a heavier roaring orb of fire at ${combat_enemy_epithet}.
+      *set combat_orb_element "fire"
+      *set combat_orb_title "Fire"
+      *set combat_cast_at_level 2
+      *goto fight_cast_chromatic_orb
+    # [b][ACTION][/b] [b][Chromatic Orb: 2nd level, Lightning][/b] Hurl a heavier crackling orb of lightning at ${combat_enemy_epithet}.
+      *set combat_orb_element "lightning"
+      *set combat_orb_title "Lightning"
+      *set combat_cast_at_level 2
+      *goto fight_cast_chromatic_orb
+    # [b][ACTION][/b] [b][Chromatic Orb: 2nd level, Poison][/b] Hurl a heavier sickly orb of poison at ${combat_enemy_epithet}.
+      *set combat_orb_element "poison"
+      *set combat_orb_title "Poison"
+      *set combat_cast_at_level 2
+      *goto fight_cast_chromatic_orb
+    # [b][ACTION][/b] [b][Chromatic Orb: 2nd level, Thunder][/b] Hurl a heavier booming orb of thunder at ${combat_enemy_epithet}.
+      *set combat_orb_element "thunder"
+      *set combat_orb_title "Thunder"
+      *set combat_cast_at_level 2
       *goto fight_cast_chromatic_orb
 
   *if (combat_why_ice_knife = "")
-    # [b][ACTION][/b] [b][Ice Knife][/b] Throw a shard of ice at ${combat_med_epithet} that bursts in frost.@{show_stat_hints  [Spell Attack, then Dexterity Save]|}
+    # [b][ACTION][/b] [b][Ice Knife: 1st level][/b] Throw a shard of ice at ${combat_med_epithet} that bursts in frost.@{show_stat_hints  [Spell Attack, then Dexterity Save]|}
+      *set combat_cast_at_level 1
+      *goto fight_cast_ice_knife
+  *if (combat_why_ice_knife_2 = "")
+    # [b][ACTION][/b] [b][Ice Knife: 2nd level][/b] The same shard, with a fiercer burst of frost.@{show_stat_hints  [Spell Attack, then Dexterity Save, 3d6 Cold]|}
+      *set combat_cast_at_level 2
       *goto fight_cast_ice_knife
 
   *if (combat_why_shocking_grasp = "")
@@ -6909,7 +6973,8 @@
       *goto fight_action_spent
 
   *if (combat_why_hideous_laughter = "")
-    # [b][ACTION][/b] [b][Hideous Laughter][/b] Drop ${combat_med_epithet} in helpless fits of laughter.@{show_stat_hints  [Wisdom Save]|}
+    # [b][ACTION][/b] [b][Hideous Laughter: 1st level][/b] Drop ${combat_med_epithet} in helpless fits of laughter.@{show_stat_hints  [Wisdom Save]|}
+      *set combat_cast_at_level 1
       *gosub_scene combat_movement fight_pick_target
       *gosub_scene combat_movement fight_retarget_by_class "medium"
       *set combat_current_spell_id "hideous_laughter"
@@ -6917,6 +6982,15 @@
       *line_break
       *gosub_scene combat_spells resolve_cast_hideous_laughter
       *goto fight_action_spent
+  *if (combat_why_hideous_laughter_2 = "")
+    # [b][ACTION][/b] [b][Hideous Laughter: 2nd level][/b] Drop up to two foes you mark in the sidebar in helpless laughter.@{show_stat_hints  [Wisdom Save]|}
+      *comment UPCASTING (2026-12-09): one more target per slot level above 1st, marked in the sidebar the way Cause Fear's are (fight_target_multi).
+      *set combat_mm_targeting_active true
+      *set combat_mm_darts_max 2
+      *set combat_cast_at_level 2
+      *gosub fight_target_multi_clear
+      *set combat_mm_spell "hideous_laughter"
+      *goto fight_target_multi
 
   *if (combat_why_shatter = "")
     # [b][ACTION][/b] [b][Shatter][/b] Burst a crack of sound over ${combat_enemy_epithet} and every foe beside them.@{show_stat_hints  [Constitution Save, 3d8 Thunder, half on a save]|}
@@ -7269,16 +7343,30 @@
       *goto fight_bonus_spent
 
   *if (combat_why_ensnaring_strike = "")
-    # [b][BONUS ACTION][/b] [b][Ensnaring Strike][/b] Your next weapon hit calls up thorned vines that bind the target if it fails a Strength save.@{show_stat_hints  [Strength Save, 1d6 Piercing]|}
-      *gosub_scene combat_spells resolve_cast_ensnaring_strike
+    # [b][BONUS ACTION][/b] [b][Ensnaring Strike: 1st level][/b] Your next weapon hit calls up thorned vines to bind the target.@{show_stat_hints  [Strength Save, 1d6 Piercing]|}
+      *gosub_scene combat_spells resolve_cast_ensnaring_strike 1
+      You murmur the word and feel thorns rise along your weapon, waiting for a hit to carry them.
+      *line_break
+      *gosub_scene combat_prose print_concentration_ended_banner
+      *goto fight_bonus_spent
+  *if (combat_why_ensnaring_strike_2 = "")
+    # [b][BONUS ACTION][/b] [b][Ensnaring Strike: 2nd level][/b] Your next weapon hit calls up heavier, sharper vines.@{show_stat_hints  [Strength Save, 2d6 Piercing]|}
+      *gosub_scene combat_spells resolve_cast_ensnaring_strike 2
       You murmur the word and feel thorns rise along your weapon, waiting for a hit to carry them.
       *line_break
       *gosub_scene combat_prose print_concentration_ended_banner
       *goto fight_bonus_spent
 
   *if (combat_why_hail_of_thorns = "")
-    # [b][BONUS ACTION][/b] [b][Hail of Thorns][/b] Your next shot or throw that lands bursts into a spray of thorns.@{show_stat_hints  [Dexterity Save]|}
-      *gosub_scene combat_spells resolve_cast_hail_of_thorns
+    # [b][BONUS ACTION][/b] [b][Hail of Thorns: 1st level][/b] Your next shot or throw that lands bursts into a spray of thorns.@{show_stat_hints  [Dexterity Save]|}
+      *gosub_scene combat_spells resolve_cast_hail_of_thorns 1
+      You whisper the word, and a prickle of thorns gathers around your next shot, waiting to burst.
+      *line_break
+      *gosub_scene combat_prose print_concentration_ended_banner
+      *goto fight_bonus_spent
+  *if (combat_why_hail_of_thorns_2 = "")
+    # [b][BONUS ACTION][/b] [b][Hail of Thorns: 2nd level][/b] Your next shot or throw that lands bursts into a thicker spray.@{show_stat_hints  [Dexterity Save, 2d10]|}
+      *gosub_scene combat_spells resolve_cast_hail_of_thorns 2
       You whisper the word, and a prickle of thorns gathers around your next shot, waiting to burst.
       *line_break
       *gosub_scene combat_prose print_concentration_ended_banner
@@ -8952,9 +9040,9 @@ ${combat_dw_dmg_banner}
 *label fight_cast_chromatic_orb
 *gosub_scene combat_movement fight_pick_target
 *set combat_current_spell_id "chromatic_orb"
-*set combat_cast_at_level 1
+*comment combat_cast_at_level was set by the option (1st or 2nd level).
 *gosub_scene combat_prose pick_spell_flavor
-*gosub_scene combat_spells spend_spell_slot 1
+*gosub_scene combat_spells spend_spell_slot combat_cast_at_level
 *set check_stat casting_stat
 *set check_dc combat_enemy_ac
 *set check_skill "Chromatic Orb"
@@ -8992,9 +9080,9 @@ ${combat_dw_dmg_banner}
 *gosub_scene combat_movement fight_pick_target
 *gosub_scene combat_movement fight_retarget_by_class "medium"
 *set combat_current_spell_id "ice_knife"
-*set combat_cast_at_level 1
+*comment combat_cast_at_level was set by the option (1st or 2nd level).
 *gosub_scene combat_prose pick_spell_flavor
-*gosub_scene combat_spells spend_spell_slot 1
+*gosub_scene combat_spells spend_spell_slot combat_cast_at_level
 *set check_stat casting_stat
 *set check_dc combat_enemy_ac
 *set check_skill "Ice Knife"
@@ -9076,6 +9164,8 @@ ${combat_dw_dmg_banner}
   *set ftm_name "Cause Fear"
 *elseif (combat_mm_spell = "eldritch_blast")
   *set ftm_name "Eldritch Blast"
+*elseif (combat_mm_spell = "hideous_laughter")
+  *set ftm_name "Hideous Laughter"
 *elseif (combat_mm_spell = "command")
   *gosub_scene combat_prose command_word_name combat_command_word
   *set ftm_name "Command: ${combat_command_word_name}"
@@ -9085,7 +9175,7 @@ ${combat_dw_dmg_banner}
     *if (combat_mm_darts_total <= 0)
       *if (combat_mm_spell = "scorching_ray")
         None of the rays has a target yet.
-      *elseif ((combat_mm_spell = "cause_fear") or (combat_mm_spell = "command"))
+      *elseif (((combat_mm_spell = "cause_fear") or (combat_mm_spell = "command")) or (combat_mm_spell = "hideous_laughter"))
         No targets are chosen yet. Click an enemy in the sidebar to mark it, then cast.
       *elseif (combat_mm_spell = "eldritch_blast")
         None of the beams has a target yet.
@@ -9100,6 +9190,11 @@ ${combat_dw_dmg_banner}
       *gosub_scene combat_spells resolve_cast_cause_fear
     *elseif (combat_mm_spell = "command")
       *gosub_scene combat_spells resolve_cast_command
+    *elseif (combat_mm_spell = "hideous_laughter")
+      *set combat_current_spell_id "hideous_laughter"
+      *gosub_scene combat_prose flavor_hideous_laughter_two
+      *line_break
+      *gosub_scene combat_spells resolve_cast_hideous_laughter
     *elseif (combat_mm_spell = "eldritch_blast")
       *gosub fight_resolve_eldritch_blast
     *else
@@ -9109,7 +9204,7 @@ ${combat_dw_dmg_banner}
       *gosub_scene combat_spells resolve_magic_missile
     *comment Clear every slot's allocation now that the cast has resolved: the sidebar's (N) tags must not linger once targeting is off.
     *gosub fight_target_multi_clear
-    *if ((combat_mm_spell = "cause_fear") or (combat_mm_spell = "command"))
+    *if (((combat_mm_spell = "cause_fear") or (combat_mm_spell = "command")) or (combat_mm_spell = "hideous_laughter"))
       *goto fight_action_spent
     *goto fight_check_enemy_hp
   # Cancel targeting.
@@ -9680,7 +9775,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     ${combat_ensnare_banner2}
     *line_break
   *if (combat_ensnare_result = 2)
-    [b][🌿 ${combat_enemy_name} is restrained: 1d6 piercing at the start of each of its turns, attacks against it have advantage, until it tears free (up to 10 rounds)][/b]
+    [b][🌿 ${combat_enemy_name} is restrained: ${ensnaring_cast_level}d6 piercing at the start of each of its turns, attacks against it have advantage, until it tears free (up to 10 rounds)][/b]
   *else
     [b][💨 ${combat_enemy_name} tears clear of the vines][/b]
 *if ((check_success) and (combat_weapon_stun_hit))
@@ -9742,6 +9837,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
   *if (not(combat_all_enemies_dead))
     The shot bursts into a spray of thorns that lashes out over ${combat_enemy_epithet} and everyone beside them.
     *line_break
+    *set combat_cast_at_level hail_cast_level
     *gosub_scene combat_spells resolve_spot_burst "hail_of_thorns" "🌵"
 *comment The one and only entry point for both weapon and sidearm attacks -- flagging it here, right before the
 *comment shared fight_check_enemy_hp tail every damage option uses, is how that tail knows to spend an ATTACK
@@ -10356,8 +10452,10 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
   *temp crt_sides spell_fact_dice_sides
   *if (crt_sides < 2)
     *set crt_sides 2
-  *temp crt_die 1
-  *rand crt_die 1 crt_sides
+  *comment UPCASTING (2026-12-09): +1d6 per slot level above 1st (ensnaring_cast_level, set at the cast).
+  *temp crt_n (spell_fact_dice_count + (spell_fact_upcast_dice * (ensnaring_cast_level - 1)))
+  *gosub_scene combat_spells roll_spell_dice crt_n crt_sides
+  *temp crt_die spell_roll_total
   *set combat_player_dmg_type spell_fact_dmg_type
   *set combat_player_dmg_dealt crt_die
   *gosub_scene combat_dice apply_outgoing_damage_resist_vuln

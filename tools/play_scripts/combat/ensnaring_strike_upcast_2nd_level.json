@@ -1,0 +1,71 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Scout Company Ranger",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "_why": "Ensnaring Strike at 2nd level (2026-12-09, upcasting ahead of level 5; PHB'24 +1d6 per slot level): a ranger given a 2nd-level slot arms it, the bow hit binds a mire-rat, and the thorns tear for 2d6 piercing at the start of its turn instead of 1d6. Only the 2nd-level pool drops. Rangers have no 2nd-level slots before level 5, so the script grants the pool. Seeded, with refresh.",
+  "seed": 7,
+  "stats": {
+    "character_level": 2,
+    "fighting_style": "archery",
+    "spell_slots_max_1": 2,
+    "spell_slots_1": 2,
+    "spell_slots_max_2": 2,
+    "spell_slots_2": 2,
+    "ranger_spell_2": "ensnaring_strike",
+    "held_ensnaring_strike": true,
+    "prepared_ensnaring_strike": true,
+    "known_ensnaring_strike": true,
+    "combat_enemy_hp_override": 20,
+    "combat_enemy2_hp_override": 20,
+    "combat_enemy3_hp_override": 20,
+    "combat_is_nonlethal": false,
+    "combat_lib_1": "mire_rat",
+    "combat_enemy_name_override": "Black Mire-Rat (Lead)",
+    "combat_enemy_epithet_override": "the lead mire-rat",
+    "combat_lib_2": "mire_rat",
+    "combat_enemy2_name_override": "Black Mire-Rat (Flank)",
+    "combat_enemy2_epithet_override": "the flanking mire-rat",
+    "combat_lib_3": "mire_rat",
+    "combat_enemy3_name_override": "Black Mire-Rat (Rear)",
+    "combat_enemy3_epithet_override": "the third mire-rat",
+    "combat_enemy3_range": 2
+  },
+  "steps": [
+    {
+      "pick": "[Ensnaring Strike: 2nd level]"
+    },
+    {
+      "pick": "Attack with your"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "spell_slots_1",
+    "spell_slots_2",
+    "ensnaring_cast_level",
+    "combat_enemy1_restrained",
+    "combat_enemy2_restrained",
+    "combat_enemy1_hp",
+    "combat_enemy2_hp"
+  ],
+  "expect": {
+    "text": [
+      "is restrained: 2d6 piercing",
+      "Black Mire-Rat (Lead) takes 4 piercing damage from the thorns"
+    ],
+    "vars": {
+      "spell_slots_1": 2,
+      "spell_slots_2": 1,
+      "ensnaring_cast_level": 2,
+      "combat_enemy1_hp": 12
+    }
+  }
+}
