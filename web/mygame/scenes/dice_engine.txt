@@ -70,6 +70,16 @@
       *set heroic_inspiration - 1
       *set heroic_inspiration_armed false
       *set roll_boon_used "heroic_inspiration"
+  *comment Lucky (the feat, PHB'24; armed from the sidebar like Heroic Inspiration, the designer 2026-12-09): the next d20 roll with no advantage of its own,
+  *comment in a fight or out of one (attacks and checks; saves in combat_dice.txt resolve_save), takes a luck point and rolls with advantage.
+  *temp lucky_used_now false
+  *if ((lucky_armed) and ((lucky_points > 0) and (not(check_silent))))
+    *if (not(advantage))
+      *set lucky_used_now true
+      *set advantage true
+      *set lucky_points - 1
+      *set lucky_armed false
+      *set roll_boon_used "lucky"
   *if (advantage) and (not(disadvantage))
     *set adv_label " (Advantage)"
   *if (disadvantage) and (not(advantage))
@@ -79,6 +89,11 @@
       *set adv_label " (Advantage — Heroic Inspiration)"
     *else
       *set adv_label " (Heroic Inspiration cancels the disadvantage)"
+  *if (lucky_used_now)
+    *if ((advantage) and (not(disadvantage)))
+      *set adv_label " (Advantage — Lucky)"
+    *else
+      *set adv_label " (Lucky cancels the disadvantage)"
   *if (roll_boon_used = "thaumaturgy")
     *if ((advantage) and (not(disadvantage)))
       *set adv_label " (Advantage — Thaumaturgy)"
@@ -114,6 +129,10 @@
   *if ((combat_atk_heavy) and (adv_label = " (Disadvantage)"))
     *set adv_label " (Disadvantage — Heavy)"
   *set combat_atk_heavy false
+  *comment Vex (weapon mastery, 2026-12-08, combat.txt resolve_weapon_attack_choice).
+  *if ((combat_atk_vex) and (adv_label = " (Advantage)"))
+    *set adv_label " (Advantage — Vex)"
+  *set combat_atk_vex false
   *if ((poisoned_minutes_left > 0) and (adv_label = " (Disadvantage)"))
     *set adv_label " (Disadvantage — Poisoned)"
 
@@ -300,6 +319,7 @@
   *set combat_atk_off_balance false
   *set combat_atk_long_range false
   *set combat_atk_heavy false
+  *set combat_atk_vex false
   *set combat_atk_baned false
   *set combat_reach_pinned false
   *set combat_atk_vs_enemy 0
@@ -331,6 +351,7 @@
   *set combat_atk_off_balance false
   *set combat_atk_long_range false
   *set combat_atk_heavy false
+  *set combat_atk_vex false
   *set combat_atk_baned false
   *set combat_reach_pinned false
   *set combat_atk_vs_enemy 0
@@ -375,6 +396,7 @@
 *set combat_atk_off_balance false
 *set combat_atk_long_range false
 *set combat_atk_heavy false
+*set combat_atk_vex false
 *set combat_atk_baned false
 *set combat_reach_pinned false
 *set combat_atk_vs_enemy 0
@@ -629,6 +651,11 @@
 *comment again after the roll, as at every other caller, so a replayed page that skips the roll cannot leave it set for the next one.
 *if ((feature_jack_of_all_trades) and (not(rsc_best_prof)))
   *set check_flat_bonus ((prof_bonus - (prof_bonus modulo 2)) / 2)
+*comment CRAFTER (the feat, 2026-12-09): a crafting check (check_crafting, set by crafting.txt just before the call) adds the proficiency bonus.
+*if ((check_crafting) and (feat_crafter))
+  *set check_flat_bonus + prof_bonus
+  *set check_flat_bonus_label " (Crafter +${prof_bonus})"
+*set check_crafting false
 *set check_skill_id rsc_best_skill
 *comment The winning skill decides which gear applies (see the comment in the loop). The Repair Kit rides on the shared repair task type, which roll_d20_check turns into its normal +1 and label; the Prybar's advantage is cleared by the roll like any other.
 *if (check_gear_context = "leverage_repair")

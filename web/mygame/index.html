@@ -704,6 +704,8 @@ button#statSidebar .turnRow,
 #statSidebar .orb.pact { background: radial-gradient(circle at 35% 30%, #e6b8ff, #8a3fb8 60%, #3b1458); border-color: #25093a; }
 #statSidebar .orb.lvl2 { background: radial-gradient(circle at 35% 30%, #9ff5e0, #1f9e86 60%, #0a3b32); border-color: #06241e; }
 #statSidebar .orb.heroic { background: radial-gradient(circle at 35% 30%, #fff1b8, #d8a521 60%, #6b4a08); border-color: #3e2a03; }
+#statSidebar .orb.lucky { background: radial-gradient(circle at 35% 30%, #d8f7c8, #4aa83a 60%, #1d4a14); border-color: #10300a; }
+#statSidebar .orb.treat { background: radial-gradient(circle at 35% 30%, #f7e3c4, #b9793a 60%, #5a3412); border-color: #331c08; }
 #statSidebar .orb.used { background: #1a1a1a; border-color: var(--ch-line); }
 
 /* the six scores as boxed tiles */
@@ -1734,6 +1736,24 @@ button#statSidebar .turnRow,
       if ((heroicNow > 0 || heroicArmed) && !isTruthy(s.combat_engaged)) {
         resourceHtml += "<button type=\"button\" class=\"spellCast heroicUse\" data-spell-cast=\"codex_heroic_arm\"" + (canOpenDossier() ? "" : " disabled") + " data-tip=\"Your next check that has no advantage rolls with advantage, and takes one point. A check that already has advantage keeps the point.\">" +
           (heroicArmed ? "Armed — put it away" : "Use Heroic Inspiration…") + "</button>";
+      }
+    }
+
+    // The feats' pools (2026-12-09, feats.txt): Lucky's points (Use arms the next roll, codex_lucky_arm; in a fight the battle bar's Lucky does it) and Chef's treats
+    // (Use eats one for temporary hit points, codex_chef_treat; in a fight it is the battle bar's bonus action).
+    if (isTruthy(s.feat_lucky)) {
+      var luckNow = Number(s.lucky_points) || 0, luckArmed = isTruthy(s.lucky_armed);
+      resourceHtml += slotRow("Luck", luckNow, s.prof_bonus, " lucky");
+      if ((luckNow > 0 || luckArmed) && !isTruthy(s.combat_engaged)) {
+        resourceHtml += "<button type=\"button\" class=\"spellCast heroicUse\" data-spell-cast=\"codex_lucky_arm\"" + (canOpenDossier() ? "" : " disabled") + " data-tip=\"Your next roll that has no advantage rolls with advantage, and takes one luck point.\">" +
+          (luckArmed ? "Armed — put it away" : "Use Luck…") + "</button>";
+      }
+    }
+    if (isTruthy(s.feat_chef)) {
+      var treatsNow = Number(s.chef_treats) || 0;
+      resourceHtml += slotRow("Treats", treatsNow, s.prof_bonus, " treat");
+      if (treatsNow > 0 && !isTruthy(s.combat_engaged)) {
+        resourceHtml += "<button type=\"button\" class=\"spellCast heroicUse\" data-spell-cast=\"codex_chef_treat\"" + (canOpenDossier() ? "" : " disabled") + " data-tip=\"Temporary hit points equal to your proficiency bonus.\">Eat a treat…</button>";
       }
     }
 
@@ -2847,9 +2867,10 @@ button#statSidebar .turnRow,
     var seen = {};
     out.forEach(function (o) { seen[o.id] = true; });
     INVOCATION_SPELLS.forEach(function (g) {
-      if (!isTruthy(s[g.flag]) || seen[g.id]) return;
-      var meta = window.spellById && window.spellById(g.id);
-      if (meta) out.push({ id: g.id, meta: meta, desc: g.desc });
+      var gid = g.idStat ? String(s[g.idStat] || "") : g.id;
+      if (!gid || !isTruthy(s[g.flag]) || seen[gid]) return;
+      var meta = window.spellById && window.spellById(gid);
+      if (meta) out.push({ id: gid, meta: meta, desc: g.desc });
     });
     return out;
   }
@@ -2865,7 +2886,12 @@ button#statSidebar .turnRow,
     // Animal Speaker (the Wild Heart barbarian, level 3): a ritual, granted, in no slot.
     { flag: "feature_animal_speaker", id: "speak_with_animals", desc: "Animal Speaker: you can cast Speak with Animals as a ritual, with no spell slot." },
     // Gloom Stalker Spells (the Gloom Stalker ranger, level 3): always prepared, in no slot, but cast with a ranger spell slot (origin overrides the pact line).
-    { flag: "feature_dread_ambusher", id: "disguise_self", desc: "Gloom Stalker Spells: Disguise Self is always prepared and takes no place among your chosen spells.", origin: "Granted by the Gloom Stalker's path. It is always prepared." }
+    { flag: "feature_dread_ambusher", id: "disguise_self", desc: "Gloom Stalker Spells: Disguise Self is always prepared and takes no place among your chosen spells.", origin: "Granted by the Gloom Stalker's path. It is always prepared." },
+    // Fey-Touched and Shadow-Touched (the feats, 2026-12-09): Misty Step or Invisibility, and the spell chosen with the feat (idStat names the stat holding its id).
+    { flag: "feat_fey_touched", id: "misty_step", desc: "Fey-Touched: you know Misty Step, and the feat gave you a slot to cast it with.", origin: "Granted by the Fey-Touched feat." },
+    { flag: "feat_fey_touched", idStat: "feat_fey_spell", desc: "Fey-Touched: you know this spell, and the feat gave you a slot to cast it with.", origin: "Granted by the Fey-Touched feat." },
+    { flag: "feat_shadow_touched", id: "invisibility", desc: "Shadow-Touched: you know Invisibility, and the feat gave you a slot to cast it with.", origin: "Granted by the Shadow-Touched feat." },
+    { flag: "feat_shadow_touched", idStat: "feat_shadow_spell", desc: "Shadow-Touched: you know this spell, and the feat gave you a slot to cast it with.", origin: "Granted by the Shadow-Touched feat." }
   ];
   function spellArt(id) {
     var uri = window.SPELL_ICONS && window.SPELL_ICONS[id];

@@ -113,6 +113,7 @@
     "harwick/addercombe/old_stirrup": "generic_village_inn",
     "harwick/addercombe/reeves_hall": "generic_village_gathering_hall",
     "harwick/caldby/caldby": "generic_village_pasture",
+    "harwick/caldby/caldby_gathering_hall": "generic_village_gathering_hall",
     "harwick/caldby/caldby_market": "generic_village_pasture",
     "harwick/caldby/bellwether": "generic_village_inn",
     "hartwell/hartwell/hartwell": "hartwell",

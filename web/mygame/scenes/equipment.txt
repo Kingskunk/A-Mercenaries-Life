@@ -499,12 +499,18 @@
   *set weapon_type "melee"
   *set weapon_hands "one_handed"
   *set weapon_prose "bare fists"
+*comment Tavern Brawler (the feat, PHB'24): an unarmed strike deals 1d4 (combat_dice.txt rolls a 1 again; combat.txt combat_feat_on_hit shoves). Outside the id table, so
+*comment tools/gen_equipment_data.js stops here; equipment-panel.js equipItem mirrors it.
+*if ((feat_tavern_brawler) and (weapon = "unarmed"))
+  *set weapon_damage "1d4 bludgeoning"
 
 *if (weapon_hands = "two_handed")
   *set shield_equipped false
 *else
   *if (has_shield) and (wants_shield_equipped)
     *set shield_equipped true
+*comment WEAPON MASTERY (2026-12-08): what this hand's weapon does for this character, for the battle bar (weapon_mastery.txt mastery_refresh_hands).
+*gosub_scene weapon_mastery mastery_refresh_hands
 *return
 
 *comment *gosub_scene equipment equip_weapon <id>
@@ -2019,6 +2025,8 @@
   *set sidearm_type "none"
   *set sidearm_hands "one_handed"
   *set sidearm_prose "empty hand"
+*comment WEAPON MASTERY (2026-12-08): what this hand's weapon does for this character, for the battle bar (weapon_mastery.txt mastery_refresh_hands).
+*gosub_scene weapon_mastery mastery_refresh_hands
 *return
 
 *comment A WEAPON WHOSE MAGIC FADES (the Scrapling Claw: a +1 club for a week): once the last day in magic_until_<id> has passed, the weapon in hand (or the sidearm) loses its bonus and its magical property. The block is generated from the
@@ -6416,6 +6424,10 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
   *set shop_tot_cost market_cost
   *set shop_tot_credit market_credit
   *set market_on false
+*elseif ((feat_crafter) and (shop_tot_cost > 0))
+  *comment The Crafter feat (2026-12-09): 20% off a flat-priced shop's goods, rounded up (only the clothiers price this way, and none of their goods is magic). A market's price already has it (trade.js).
+  *set shop_tot_cost (((shop_tot_cost * 80) + 99) / 100)
+  *set shop_tot_cost (shop_tot_cost - (shop_tot_cost modulo 1))
 *set shop_verdict "ok"
 *temp sc_funds (((gold * 100) + (silver * 10)) + copper)
 *if ((shop_tot_bought + shop_tot_sold) = 0)
@@ -6439,8 +6451,12 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
 *comment Base AC and the DEX cap come from the worn armor (apply_armor_loadout: armor_base_ac, armor_dex_cap; 99 = no cap, 0 = heavy).
 *temp base_ac armor_base_ac
 *temp effective_dex_mod dex_mod
-*if (effective_dex_mod > armor_dex_cap)
-  *set effective_dex_mod armor_dex_cap
+*temp rac_dex_cap armor_dex_cap
+*comment Medium Armor Master (the feat, PHB'24): +3 rather than +2 from DEX in medium armor, with DEX 16 or more.
+*if (((feat_medium_armor_master) and (armor_tier = "medium")) and ((dexterity >= 16) and (rac_dex_cap = 2)))
+  *set rac_dex_cap 3
+*if (effective_dex_mod > rac_dex_cap)
+  *set effective_dex_mod rac_dex_cap
 *if (armor_type = "cloth")
   *comment Mage Armor: 13 + DEX while not wearing armor, for as long as the cast lasts (mage_armor_minutes_left, 24 hours from the cast).
   *if ((mage_armor_minutes_left > 0) and (not(head_is_armor)))
@@ -6561,6 +6577,13 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
 *comment Martial Training (the College of Valor bard, level 3): medium armor too.
 *if ((feature_martial_training) and (apc_tier = "medium"))
   *set apc_ok true
+*comment The armor training feats (PHB'24): Lightly, Moderately and Heavily Armored, each its own tier.
+*if ((feat_lightly_armored) and (apc_tier = "light"))
+  *set apc_ok true
+*if ((feat_moderately_armored) and (apc_tier = "medium"))
+  *set apc_ok true
+*if ((feat_heavily_armored) and (apc_tier = "heavy"))
+  *set apc_ok true
 *return
 
 *label recalculate_proficiency
@@ -6647,7 +6670,7 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
   *comment PHB'24: a Rogue is trained in the martial weapons that are Finesse or Light (wpc_light, from the generated list above).
   *if ((character_class = "rogue") and ((wpc_type = "finesse") or (wpc_light)))
     *set wpc_ok true
-  *if (feature_martial_training)
+  *if ((feature_martial_training) or (feat_martial_weapon_training))
     *set wpc_ok true
 *return
 
@@ -6660,5 +6683,8 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
   *set apc_ok true
 *comment Martial Training (the College of Valor bard, level 3).
 *if (feature_martial_training)
+  *set apc_ok true
+*comment Lightly and Moderately Armored (the feats) both train shields.
+*if ((feat_lightly_armored) or (feat_moderately_armored))
   *set apc_ok true
 *return

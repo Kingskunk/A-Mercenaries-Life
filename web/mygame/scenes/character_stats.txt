@@ -90,6 +90,10 @@
 *comment SPELL SCROLLS (the user, 2026-10-19): anyone can read a scroll, so a class with no spells has a default casting ability for the scroll's save DC and any modifier it adds: Fighter and Rogue use Intelligence, Barbarian uses Charisma.
 *if (character_class = "barbarian")
   *set casting_stat "cha"
+*comment Fey- or Shadow-Touched on a class with no spells of its own: the feat's spells use the score the feat raised (feats.txt, feat_cast_stat).
+*if (((character_class = "fighter") or (character_class = "rogue")) or (character_class = "barbarian"))
+  *if (not(feat_cast_stat = ""))
+    *set casting_stat feat_cast_stat
 *temp uds_casting_mod int_mod
 *set casting_stat_name "Intelligence"
 *if (casting_stat = "cha")
@@ -112,12 +116,16 @@
 *comment House rule (solo campaign): every level gives the MAXIMUM of the hit die, so max HP is character_level * (die + CON modifier).
 *comment Level 1 is unchanged. It is derived, so it needs no replay lock, and a CON change applies to every level, as in 5e. The
 *comment else branch moves current HP by the change in max HP, so a level-up (and a CON buff) raises current HP by the same amount.
+*comment The Tough feat (2026-12-08, feats.txt) adds 2 per level on top.
+*temp uds_tough 0
+*if (feat_tough)
+  *set uds_tough (2 * character_level)
 *if (not(loadout_initialized))
-  *set hp_max (character_level * (hit_die_max + con_mod))
+  *set hp_max ((character_level * (hit_die_max + con_mod)) + uds_tough)
   *set hp_current hp_max
 *else
   *temp old_hp_max hp_max
-  *set hp_max (character_level * (hit_die_max + con_mod))
+  *set hp_max ((character_level * (hit_die_max + con_mod)) + uds_tough)
   *set hp_current (hp_current + (hp_max - old_hp_max))
   *if (hp_current > hp_max)
     *set hp_current hp_max

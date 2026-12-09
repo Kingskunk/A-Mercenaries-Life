@@ -260,9 +260,12 @@
         if (truthy(s.ox_yh_asked_dice) || truthy(s.ox_yh_dice_met)) {
           out.push("Once the cattle pens shut at night, she lets wagoners and herders cast small-stakes bone dice by the hearth while watching the slate so nobody slips in a loaded pair.");
         }
+        if (truthy(s.ox_yh_asked_dagna)) {
+          out.push("Her older sister [[dagna_copperpot|Dagna Copperpot]] runs The Bellwether up at [[caldby|Caldby]] after a quarry-road rockslide ended her years driving pack mules. Sigrin laughs at Dagna's claim that hill mutton beats Hartwell beef and still asks after how her sister's stiff knee is holding up.");
+        }
         return out;
       },
-      see: ["oxworth", "bram_tallow"]
+      see: ["oxworth", "bram_tallow", "dagna_copperpot"]
     },
 
     {

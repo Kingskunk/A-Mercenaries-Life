@@ -1197,6 +1197,64 @@ window.CITY_SETTLEMENTS = {
    }
   ]
  },
+ "caldby": {
+  "name": "Caldby",
+  "keys": [
+   "cb_menu:cb_gh",
+   "cb_gh_front:cb_gh_board",
+   "cb_menu:cb_bw",
+   "cb_menu:ow_here"
+  ],
+  "services": [
+   {
+    "id": "board",
+    "name": "Notice Board",
+    "seen": "cb_hall_seen",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the Notice Board.",
+    "steps": [
+     "cb_menu:cb_gh",
+     "cb_gh_front:cb_gh_board"
+    ],
+    "stepMin": [
+     5,
+     5
+    ]
+   },
+   {
+    "id": "inn",
+    "name": "The Bellwether",
+    "seen": "cb_bw_seen",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at The Bellwether.",
+    "steps": [
+     "cb_menu:cb_bw"
+    ],
+    "stepMin": [
+     5
+    ]
+   },
+   {
+    "id": "leave",
+    "name": "Leave Caldby",
+    "seen": "",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You take the road out of Caldby.",
+    "steps": [
+     "cb_menu:ow_here"
+    ],
+    "stepMin": [
+     0
+    ]
+   }
+  ]
+ },
  "dennholt": {
   "name": "Dennholt",
   "keys": [
@@ -1498,7 +1556,7 @@ window.CITY_SETTLEMENTS = {
      "redvein:ow_here"
     ],
     "stepMin": [
-     0
+     540
     ]
    }
   ]

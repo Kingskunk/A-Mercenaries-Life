@@ -45,6 +45,9 @@
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *label spend_spell_slot
 *params ssl_level
+*comment Casting a spell ends the player's Invisibility (RAW). Every leveled spell spends here; a cantrip's attack breaks it through the hidden attack instead.
+*if (combat_player_concentrating = "invisibility")
+  *gosub_scene combat_dice concentration_end "combat_player_"
 *comment SHARED POOLS (2026-11-14): wizard, bard and ranger spend from one pool per slot level; warlocks use spend_pact_slot below.
 *comment A character with Pact Magic has no shared pools, so a spell that calls this for a warlock spends a pact slot (2026-11-20: Scorching Ray and
 *comment Burning Hands, granted to the Fiend, called this and cost a warlock nothing).
@@ -674,6 +677,19 @@
   *set spell_fact_target "one"
   *set spell_fact_reach "long"
   *set spell_fact_npc_lines true
+*if (sfl_id = "misty_step")
+  *set spell_fact_found true
+  *set spell_fact_name "Misty Step"
+  *set spell_fact_resolution "effect"
+  *set spell_fact_slot_level 2
+  *set spell_fact_target "self"
+*if (sfl_id = "invisibility")
+  *set spell_fact_found true
+  *set spell_fact_name "Invisibility"
+  *set spell_fact_resolution "effect"
+  *set spell_fact_slot_level 2
+  *set spell_fact_target "self"
+  *set spell_fact_concentration true
 *return
 *comment GEN:END spell_facts_lookup
 
@@ -691,6 +707,9 @@
 *if (rsdc_i <= rsdc_count)
   *temp rsdc_die 0
   *rand rsdc_die 1 rsdc_s
+  *comment Elemental Adept (combat_dice.txt ea_spell_begin): a 1 counts as a 2 on the spell's own dice.
+  *if ((rsdc_die = 1) and (spell_roll_min2))
+    *set rsdc_die 2
   *comment replay-ok: roll_spell_dice zeroes spell_roll_total before this loop, so the sum is rebuilt on every call.
   *set spell_roll_total + rsdc_die
   *if (rsdc_i = 1)
@@ -771,7 +790,9 @@
   *gosub_scene combat_dice crit_check
   *if (combat_player_crit)
     *set rsd_dice_count (rsd_dice_count * 2)
+*gosub_scene combat_dice ea_spell_begin spell_fact_dmg_type
 *gosub roll_spell_dice rsd_dice_count spell_fact_dice_sides
+*set spell_roll_min2 false
 *temp rsd_total (spell_fact_flat + spell_roll_total)
 *temp rsd_dice_str spell_roll_dice_str
 *temp rsd_mod_part ""

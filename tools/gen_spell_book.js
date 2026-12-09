@@ -545,7 +545,13 @@ var MENUS = [
   { marker: "wizard_lvl2_pick_1", file: PROGRESSION_FILE, cls: "wizard", maxLevel: 1, format: "B", goto: "level_up_wizard_2_spell_second" },
   { marker: "wizard_lvl2_pick_2", file: PROGRESSION_FILE, cls: "wizard", maxLevel: 1, format: "B", goto: "level_up_wizard_2_done" },
   { marker: "wizard_lvl3_pick_1", file: PROGRESSION_FILE, cls: "wizard", maxLevel: 2, format: "B", goto: "level_up_wizard_3_second" },
-  { marker: "wizard_lvl3_pick_2", file: PROGRESSION_FILE, cls: "wizard", maxLevel: 2, format: "B", goto: "level_up_wizard_3_done" }
+  { marker: "wizard_lvl3_pick_2", file: PROGRESSION_FILE, cls: "wizard", maxLevel: 2, format: "B", goto: "level_up_wizard_3_done" },
+  // Level 4 (2026-12-09, RAW class tables): two book spells for a wizard, one for a bard, warlock or ranger (a ranger has no 2nd-level slot until 5).
+  { marker: "wizard_lvl4_pick_1", file: PROGRESSION_FILE, cls: "wizard", maxLevel: 2, format: "B", goto: "level_up_wizard_4_second" },
+  { marker: "wizard_lvl4_pick_2", file: PROGRESSION_FILE, cls: "wizard", maxLevel: 2, format: "B", goto: "level_up_wizard_4_done" },
+  { marker: "bard_lvl4_pick", file: PROGRESSION_FILE, cls: "bard", maxLevel: 2, format: "B", goto: "level_up_bard_4_done" },
+  { marker: "warlock_lvl4_pick", file: PROGRESSION_FILE, cls: "warlock", maxLevel: 2, format: "B", goto: "level_up_warlock_4_done" },
+  { marker: "ranger_lvl4_pick", file: PROGRESSION_FILE, cls: "ranger", maxLevel: 1, format: "B", goto: "level_up_ranger_4_done" }
 ];
 
 // ---------------------------------------------------------------- spell_book_js_slots

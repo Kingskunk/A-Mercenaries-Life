@@ -52,6 +52,9 @@
 
   // The percent a buyer pays this player above the base price: the game's own number (equipment.txt sell_bonus_percent writes it each time it quotes a price), never worked out here.
   function sellBonus() { return Math.max(0, num(statsNow().sell_bonus_pct)); }
+  // The Crafter feat (2026-12-09, feats.txt): 20% off what the player pays for a nonmagical good (TRADE_DATA's magic flag, from the catalog). equipment.txt shop_check
+  // takes the same 20% off a flat-priced shop's total (only clothiers, nothing magic), so both paths agree.
+  function buyDiscountPct(id) { var it = data().items[id]; return truthy(statsNow().feat_crafter) && it && !it.magic ? 20 : 0; }
 
   // What ONE unit fetches from this trade's buyer. Mirrors equipment.txt gear_unit_value (floor of retail * pct, then the sell bonus).
   function unitPrice(id, buyer) {
@@ -73,7 +76,7 @@
    * A merchant listed in PILOT is priced by web/mygame/market.js (finite stock and purse, slippage, buy-back) instead of by the flat prices above. The market is one saved string per merchant
    * (stats.market_<key>); the panel reads it brought up to today, prices the cart against it, and writes the new state only when the trade is confirmed, together with the totals it agreed
    * (market_cost, market_credit, market_on), which equipment.txt shop_check then takes in place of its own. */
-  var PILOT = { halda: true, ambrose: true, hollis: true, inklamp: true, vael: true, works: true, tmstore: true, afstore: true, pawn: true, torvald: true, tailor: true, jeweler: true, trapper: true, hideyard: true, tomlin: true, lgstore: true, htstore: true, htsmith: true, barley_farm: true, tm_market: true, bw_market: true, ah_market: true, mc_market: true, af_market: true, rv_market: true, wf_market: true, pv_market: true, lg_market: true, fm_market: true, ox_market: true, pc_market: true, ml_market: true, eth_market: true, adc_market: true, cb_market: true, dnh_market: true, adc_levy: true, eth_lodge: true, ht_market: true, bm_fair: true, ba_market: true };
+  var PILOT = { halda: true, ambrose: true, hollis: true, inklamp: true, vael: true, works: true, tmstore: true, afstore: true, afdraper: true, pawn: true, torvald: true, tailor: true, jeweler: true, trapper: true, hideyard: true, tomlin: true, lgstore: true, htstore: true, htsmith: true, htclothier: true, barley_farm: true, tm_market: true, bw_market: true, ah_market: true, mc_market: true, af_market: true, rv_market: true, wf_market: true, pv_market: true, lg_market: true, fm_market: true, ox_market: true, pc_market: true, ml_market: true, eth_market: true, adc_market: true, cb_market: true, dnh_market: true, adc_levy: true, eth_lodge: true, ht_market: true, bm_fair: true, ba_market: true };
   function marketOn(trade) { return !!(trade && PILOT[trade.key] && window.Market && window.MARKET_DEFS && window.MARKET_DEFS[trade.key]); }
   // The trade book (stats.trade_seen, "at your last stops", rumors) is about OTHER OPEN MARKETS, never a counter shop's own curated stock (tradebook.js's own words: "what the player remembers of
   // other markets' prices"). marketOn is true for every PILOT shop, counter shops included, so it is not enough on its own: a counter-shop visit must not evict a real market from the remembered 3.
@@ -88,7 +91,7 @@
     var def = marketDef(trade), str = String(statsNow()["market_" + trade.key] || "");
     return window.Market.refresh(str ? window.Market.parse(str) : window.Market.init(def, today()), def, today());
   }
-  function marketQuote(trade, st, c) { return window.Market.quote(st, marketDef(trade), { buy: c.buy, sell: c.sell }, null, { sellBonusPct: sellBonus() }); }
+  function marketQuote(trade, st, c) { return window.Market.quote(st, marketDef(trade), { buy: c.buy, sell: c.sell }, null, { sellBonusPct: sellBonus(), buyDiscountPct: buyDiscountPct }); }
   // What one unit of a good costs or fetches here right now (the first unit of a cart of one).
   function marketUnit(trade, st, kind, id) {
     var q = marketQuote(trade, st, kind === "buy" ? { buy: (function () { var o = {}; o[id] = 1; return o; })(), sell: {} } : { buy: {}, sell: (function () { var o = {}; o[id] = 1; return o; })() });
@@ -103,7 +106,7 @@
     return (t === Math.floor(t) ? String(t) : t.toFixed(1)) + "c";
   }
   function signed(copper) { return (copper < 0 ? "−" : "+") + fmt(Math.abs(copper)); }
-  function ladderOf(mk, kind, id, from, count) { return window.Market.ladder(mk.st, mk.def, id, kind, from, count, { sellBonusPct: sellBonus() }); }
+  function ladderOf(mk, kind, id, from, count) { return window.Market.ladder(mk.st, mk.def, id, kind, from, count, { sellBonusPct: sellBonus(), buyDiscountPct: buyDiscountPct }); }
 
   /* ------------------------------------------------------------------ the trade book (2026-10-24, the user's QoL list)
    * What the player paid for what they hold (stats.trade_basis) and the last prices seen in each market (stats.trade_seen). Both are only ever shown: nothing here changes a price or grants a thing. */
@@ -276,7 +279,7 @@
   function rowFacts(trade, mk, kind, r, s) {
     var it = data().items[r.id], g = mk ? mk.def.goods[r.id] : null, price, base;
     if (mk && g) { var l = ladderOf(mk, kind, r.id, 0, 1)[0]; price = l === undefined ? null : l; base = num(g.base); }
-    else { price = kind === "buy" ? num(it.retail) : num(r.unit); base = num(it.retail); }
+    else { price = kind === "buy" ? num(it.retail) * (1 - buyDiscountPct(r.id) / 100) : num(r.unit); base = num(it.retail); }
     var bs = basisFor(r.id, s), away = null, w = wt(r.id);
     // what the best other market the player has seen pays for it (the resale value of a good bought here)
     if (kind === "buy" && mk && price !== null) { var el = elsewhere("sell", r.id, trade, s); if (el.best) away = el.best; }
@@ -434,6 +437,8 @@
       cost += data().items[id].retail * cart.buy[id];
       buying += cart.buy[id];
     });
+    // The Crafter feat on a flat-priced shop: the same 20% off the whole cost, rounded up, as equipment.txt shop_check takes.
+    if (truthy(statsNow().feat_crafter)) cost = Math.ceil((cost * 80) / 100);
     Object.keys(cart.sell).forEach(function (id) {
       credit += unitPrice(id, trade.def.buyer) * cart.sell[id];
       selling += cart.sell[id];
@@ -681,7 +686,7 @@
             (bs ? '<div class="trd-basis">Paid avg ' + fmtUnit(bs.t / 10, "buy") + "</div>" : "") +
             elsewhereHtml(el, "buy", info ? info.next : null) +
           "</div>" +
-          '<div class="trd-price">' + (mk ? marketPriceHtml(mk, r.id, it, bl, qty, "buy", info) : fmt(it.retail)) + "</div>" +
+          '<div class="trd-price">' + (mk ? marketPriceHtml(mk, r.id, it, bl, qty, "buy", info) : fmt(truthy(statsNow().feat_crafter) ? Math.ceil(num(it.retail) * 0.8) : it.retail)) + "</div>" +
           renderStepper("buy", r.id, qty, bmax, info && info.slip, bfit) +
         "</div>";
       });

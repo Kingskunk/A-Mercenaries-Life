@@ -49,6 +49,15 @@
 *set combat_enemy_dmg_dealt combat_packet_damage
 *set combat_incoming_dmg_suffix combat_packet_suffix
 *set combat_incoming_blocked combat_packet_blocked
+*comment Heavy Armor Master (the feat, PHB'24): an attack's bludgeoning, piercing or slashing damage is cut by the proficiency bonus while heavy armor is worn.
+*comment A saving-throw attack is not an attack roll, so it is left alone (combat_enemy_atk_save_stat names the save).
+*if (((feat_heavy_armor_master) and (armor_tier = "heavy")) and ((combat_enemy_atk_save_stat = "") and (combat_enemy_dmg_dealt > 0)))
+  *if (((combat_enemy_dmg_type = "bludgeoning") or (combat_enemy_dmg_type = "piercing")) or (combat_enemy_dmg_type = "slashing"))
+    *temp aidr_cut prof_bonus
+    *if (aidr_cut > combat_enemy_dmg_dealt)
+      *set aidr_cut combat_enemy_dmg_dealt
+    *set combat_enemy_dmg_dealt - aidr_cut
+    *set combat_incoming_dmg_suffix "${combat_incoming_dmg_suffix} (-${aidr_cut} Heavy Armor Master)"
 *return
 
 *comment Adjusts combat_player_dmg_dealt (damage the player just dealt) by
@@ -238,6 +247,9 @@
 *if (adp_nonmagic = "resist")
   *set adp_resisted true
   *set adp_learned true
+*comment ELEMENTAL ADEPT (the feat, PHB'24): the player's spell of the chosen element (combat_ea_type, set while a spell's damage is dealt) ignores an enemy's resistance to it.
+*if (((not(combat_ea_type = "")) and (adp_type = combat_ea_type)) and (adp_slot > 0))
+  *set adp_resisted false
 *if (adp_nonmagic = "immune")
   *set combat_packet_damage 0
   *set combat_packet_blocked true
@@ -276,6 +288,23 @@
 *return
 
 *comment The enemy as defender: the active target's scratch fields, with its slot for wet and defense_known. Every player attack and spell packet comes through here.
+*comment ELEMENTAL ADEPT (the feat): a player's spell of an element the feat chose. combat_ea_type stays set while the spell's damage is dealt to each target (cleared by
+*comment the next weapon hit and at the round hub); spell_roll_min2 makes the spell's own dice roll count a 1 as a 2, and is cleared after that roll.
+*label ea_spell_begin
+*params esb_type
+*set combat_ea_type ""
+*set spell_roll_min2 false
+*if (feat_elemental_adept <= 0)
+  *return
+*if (((esb_type = "acid") and (feat_ea_acid)) or ((esb_type = "cold") and (feat_ea_cold)))
+  *set combat_ea_type esb_type
+*if (((esb_type = "fire") and (feat_ea_fire)) or ((esb_type = "lightning") and (feat_ea_lightning)))
+  *set combat_ea_type esb_type
+*if ((esb_type = "thunder") and (feat_ea_thunder))
+  *set combat_ea_type esb_type
+*set spell_roll_min2 (not(combat_ea_type = ""))
+*return
+
 *label adjust_outgoing_damage_packet
 *params aodp_amount aodp_type
 *comment PAYBACK (2026-11-03): the enemy the player just hit remembers it, for target scoring (combat_ai.txt combat_score_targets).
@@ -350,13 +379,18 @@
   *temp cph_n combat_player_dmg_dice_count
   *if (combat_player_crit)
     *set cph_n (cph_n * 2)
+  *comment Elemental Adept: a spell (not a weapon) of the chosen element ignores resistance and counts a 1 on its dice as a 2 (ea_spell_begin).
+  *gosub ea_spell_begin combat_player_dmg_type
   *if (cph_n > 1)
     *gosub_scene combat_spells roll_spell_dice cph_n combat_player_dmg_dice_sides
     *set cph_roll spell_roll_total
     *set cph_roll_str spell_roll_dice_str
   *else
     *rand cph_roll 1 combat_player_dmg_dice_sides
+    *if ((cph_roll = 1) and (spell_roll_min2))
+      *set cph_roll 2
     *set cph_roll_str "${cph_roll}"
+  *set spell_roll_min2 false
   *set combat_player_dmg_dealt (cph_roll + combat_player_dmg_bonus)
   *temp cph_bonus_str ""
   *if (combat_player_dmg_bonus >= 0)
@@ -495,6 +529,7 @@ ${combat_player_dmg_roll_banner}
 *return
 
 *label resolve_player_weapon_hit
+*set combat_ea_type ""
 *if (not(combat_weapon_hit_locked)) or (not(locked_combat_weapon_hit_page_id = page_id))
   *comment AN ENEMY'S ARMOR OF AGATHYS (3.9a 5): read before the blow, since the blow may take the temp HP that keeps the ward up.
   *temp cwh_agathys 0
@@ -515,6 +550,9 @@ ${combat_player_dmg_roll_banner}
     *set cwh_roll 1
   *else
     *rand cwh_roll 1 cwh_sides
+  *comment Tavern Brawler (the feat): an unarmed strike's 1 is rolled again (once; the new roll stands).
+  *if (((feat_tavern_brawler) and (weapon = "unarmed")) and ((cwh_roll = 1) and (not(cwh_flat))))
+    *rand cwh_roll 1 cwh_sides
   *if ((((fighting_style = "great_weapon") and ((weapon_hands = "two_handed") or (combat_weapon_two_grip))) and (not(weapon_type = "ranged"))) and (not(cwh_flat)))
     *if (cwh_roll <= 2)
       *rand cwh_roll 1 cwh_sides
@@ -528,6 +566,9 @@ ${combat_player_dmg_roll_banner}
     *set cwh_more ((cwh_more * 2) + 1)
   *set combat_player_dmg_dice_count 1
   *temp cwh_md 0
+  *comment cwh_ndice: how many dice the hit rolled (Savage Attacker rolls the same again); cwh_low: the lowest of them (Piercer rerolls it).
+  *temp cwh_ndice (cwh_more + 1)
+  *temp cwh_low cwh_roll
   *label cwh_more_dice_loop
   *if (cwh_more > 0)
     *rand cwh_md 1 cwh_sides
@@ -536,8 +577,48 @@ ${combat_player_dmg_roll_banner}
         *rand cwh_md 1 cwh_sides
     *set cwh_roll_str "${cwh_roll_str}+${cwh_md}"
     *set cwh_roll + cwh_md
+    *if (cwh_md < cwh_low)
+      *set cwh_low cwh_md
     *set cwh_more - 1
     *goto cwh_more_dice_loop
+  *comment SAVAGE ATTACKER (the feat, PHB'24): once a turn, the weapon's damage dice are rolled again and the higher total kept (each die with Great Weapon Fighting's reroll).
+  *if (((feat_savage_attacker) and (not(cwh_flat))) and (not(combat_savage_round = combat_round)))
+    *set combat_savage_round combat_round
+    *temp cwh_alt 0
+    *temp cwh_alt_low cwh_sides
+    *temp cwh_alt_str ""
+    *temp cwh_alt_n cwh_ndice
+    *label cwh_savage_loop
+    *if (cwh_alt_n > 0)
+      *rand cwh_md 1 cwh_sides
+      *if (((fighting_style = "great_weapon") and ((weapon_hands = "two_handed") or (combat_weapon_two_grip))) and (not(weapon_type = "ranged")))
+        *if (cwh_md <= 2)
+          *rand cwh_md 1 cwh_sides
+      *if (cwh_alt_str = "")
+        *set cwh_alt_str "${cwh_md}"
+      *else
+        *set cwh_alt_str "${cwh_alt_str}+${cwh_md}"
+      *set cwh_alt + cwh_md
+      *if (cwh_md < cwh_alt_low)
+        *set cwh_alt_low cwh_md
+      *set cwh_alt_n - 1
+      *goto cwh_savage_loop
+    *if (cwh_alt > cwh_roll)
+      *set cwh_roll_str "${cwh_alt_str} (Savage Attacker, over ${cwh_roll_str})"
+      *set cwh_roll cwh_alt
+      *set cwh_low cwh_alt_low
+    *else
+      *set cwh_roll_str "${cwh_roll_str} (Savage Attacker, over ${cwh_alt_str})"
+  *comment PIERCER (the feat, PHB'24): once a turn, a piercing hit rerolls its lowest damage die (the new roll stands); a piercing critical hit rolls one more die.
+  *if ((((feat_piercer) and (weapon_damage_type = "piercing")) and (not(cwh_flat))) and (not(combat_piercer_round = combat_round)))
+    *set combat_piercer_round combat_round
+    *rand cwh_md 1 cwh_sides
+    *set cwh_roll ((cwh_roll - cwh_low) + cwh_md)
+    *set cwh_roll_str "${cwh_roll_str} (Piercer: ${cwh_low} rerolled to ${cwh_md})"
+  *if (((feat_piercer) and (weapon_damage_type = "piercing")) and ((combat_player_crit) and (not(cwh_flat))))
+    *rand cwh_md 1 cwh_sides
+    *set cwh_roll + cwh_md
+    *set cwh_roll_str "${cwh_roll_str}+${cwh_md} (Piercer)"
   *set combat_player_dmg_dealt (cwh_roll + combat_player_dmg_bonus)
   *comment Damage-roll banner (2026-09-27): built here, before Sneak/Hex are known, then extended below as each
   *comment one fires -- see the create comment (startup.txt) for why this prints unconditionally after the gate
@@ -549,6 +630,11 @@ ${combat_player_dmg_roll_banner}
     *set cwh_bonus_str "${combat_player_dmg_bonus}"
   *temp cwh_extra_str ""
   *temp cwh_running (cwh_roll + combat_player_dmg_bonus)
+  *comment GREAT WEAPON MASTER (the feat, PHB'24): a Heavy weapon's hit adds the proficiency bonus (not on Hew, which is a bonus action, not the Attack action).
+  *if (((feat_great_weapon_master) and (weapon_heavy)) and (not(combat_hew_on)))
+    *set combat_player_dmg_dealt + prof_bonus
+    *set cwh_extra_str "${cwh_extra_str} +${prof_bonus} (Great Weapon Master)"
+    *set cwh_running + prof_bonus
   *set combat_sneak_attack_triggered false
   *set combat_sneak_via_ally false
   *temp cwh_sneak_ok false
@@ -874,6 +960,12 @@ ${combat_player_dmg_roll_banner}
     *if (condition_result)
       *set combat_enemy_disadvantage true
       *set cea_atk_blinded true
+    *comment SAP (weapon mastery, 2026-12-08): a sapped attacker has disadvantage on this roll, and the Sap is spent (it ends at the player's next turn anyway, combat.txt).
+    *temp cea_atk_sapped false
+    *if ({(("combat_enemy" & combat_active_target) & "_sapped")})
+      *set combat_enemy_disadvantage true
+      *set cea_atk_sapped true
+      *set {(("combat_enemy" & combat_active_target) & "_sapped")} false
     *comment A restrained attacker (a Web, a net, Ensnaring's vines) has disadvantage (RAW).
     *temp cea_atk_restrained false
     *if ({(("combat_enemy" & combat_active_target) & "_restrained")} > 0)
@@ -967,6 +1059,8 @@ ${combat_player_dmg_roll_banner}
         *set cea_adv_label " (Disadvantage — Blinded)"
       *elseif (cea_atk_restrained)
         *set cea_adv_label " (Disadvantage — Restrained)"
+      *elseif (cea_atk_sapped)
+        *set cea_adv_label " (Disadvantage — Sapped)"
       *else
         *set cea_adv_label " (Disadvantage)"
     *if (cea_adv)
@@ -1336,8 +1430,9 @@ ${combat_player_dmg_roll_banner}
         *set hp_current - cea_overflow
     *else
       *set hp_current - cea_post_ward
-    *comment Taking damage gives away a hidden player (combat_player_hidden, startup.txt).
-    *set combat_player_hidden false
+    *comment Taking damage gives away a hidden player (combat_player_hidden, startup.txt), unless the player is invisible (the spell; only lost concentration ends that).
+    *if (not(combat_player_invisible))
+      *set combat_player_hidden false
     *if ((temp_hp <= 0) and (agathys_active))
       *set combat_agathys_shattered true
       *set agathys_active false
@@ -1479,6 +1574,12 @@ ${combat_player_dmg_roll_banner}
     *if (condition_result)
       *set combat_enemy_disadvantage true
       *set reao_atk_blinded true
+    *comment SAP (weapon mastery, 2026-12-08): a sapped attacker has disadvantage on this roll, and the Sap is spent (it ends at the player's next turn anyway, combat.txt).
+    *temp reao_atk_sapped false
+    *if ({(("combat_enemy" & combat_active_target) & "_sapped")})
+      *set combat_enemy_disadvantage true
+      *set reao_atk_sapped true
+      *set {(("combat_enemy" & combat_active_target) & "_sapped")} false
     *comment A restrained attacker (a Web, a net, Ensnaring's vines) has disadvantage (RAW).
     *temp reao_atk_restrained false
     *if ({(("combat_enemy" & combat_active_target) & "_restrained")} > 0)
@@ -1539,6 +1640,8 @@ ${combat_player_dmg_roll_banner}
         *set reao_adv_label " (Disadvantage — Blinded)"
       *elseif (reao_atk_restrained)
         *set reao_adv_label " (Disadvantage — Restrained)"
+      *elseif (reao_atk_sapped)
+        *set reao_adv_label " (Disadvantage — Sapped)"
       *else
         *set reao_adv_label " (Disadvantage)"
     *if ((combat_enemy_advantage) and ((not(combat_enemy_disadvantage)) and (not(reao_pinned))))
@@ -2734,6 +2837,17 @@ ${combat_player_dmg_roll_banner}
     *set save_vs "none"
     *set advantage res_prev_adv
     *set disadvantage res_prev_dis
+  *comment The feats' save advantage (COMBAT_ENGINE_PLAN.md 3.3). War Caster: the caller sets combat_save_adv for a concentration save. Lucky (armed from the
+  *comment sidebar): a player's save with no advantage of its own takes a luck point; it is spent inside this roll's lock, so a refresh cannot spend two.
+  *temp res_adv_why ""
+  *if ((combat_save_adv) and (not(res_adv)))
+    *set res_adv true
+    *set res_adv_why "War Caster"
+  *if (((res_prefix = "combat_player_") and (not(res_adv))) and ((lucky_armed) and (lucky_points > 0)))
+    *set res_adv true
+    *set res_adv_why "Lucky"
+    *set lucky_points - 1
+    *set lucky_armed false
   *temp res_score {(res_prefix & res_stat)}
   *gosub_scene startup score_to_mod res_score
   *temp res_mod sm_mod
@@ -2795,6 +2909,8 @@ ${combat_player_dmg_roll_banner}
     *if (res_roll_b > res_roll)
       *set res_roll res_roll_b
     *set res_dis_note " (advantage)"
+    *if (not(res_adv_why = ""))
+      *set res_dis_note " (advantage, ${res_adv_why})"
   *if ((res_dis) and (not(res_adv)))
     *rand res_roll_b 1 20
     *if (res_roll_b < res_roll)
@@ -2832,6 +2948,13 @@ ${combat_player_dmg_roll_banner}
   *if ((res_paralyzed > 0) and ((res_stat = "strength") or (res_stat = "dexterity")))
     *set check_success true
     *set res_banner "[b][🎲 ${res_name} Saving Throw: ${res_stat_label} (DC ${res_dc}) | Paralyzed — FAILED][/b]"
+  *comment Mage Slayer (the feat, PHB'24; automatic, the designer 2026-12-09): the player's first failed Intelligence, Wisdom or Charisma save after a rest
+  *comment succeeds instead (mage_slayer_ready, set again by every short and long rest). Inside the roll's lock, so a refresh keeps the same answer.
+  *if (((res_prefix = "combat_player_") and (check_success)) and ((feat_mage_slayer) and (mage_slayer_ready)))
+    *if (((res_stat = "intelligence") or (res_stat = "wisdom")) or (res_stat = "charisma"))
+      *set check_success false
+      *set mage_slayer_ready false
+      *set res_banner "[b][🎲 ${res_name} Saving Throw: ${res_stat_label} (DC ${res_dc}) | Roll: ${res_roll}${res_dis_note} ${res_mod_str}${res_bane_str} = ${res_total} — FAILED, then SAVED (Mage Slayer)][/b]"
   *set {(res_successname)} check_success
   *set {(res_bannername)} res_banner
   *set {(res_lockname)} true
@@ -3371,6 +3494,11 @@ ${combat_player_dmg_roll_banner}
     *set hex_target_slot 0
     *set hex_ability ""
   *return
+*if (ce_id = "invisibility")
+  *if (ce_prefix = "combat_player_")
+    *set combat_player_invisible false
+    *set combat_player_hidden false
+  *return
 *if (ce_id = "hunters_mark")
   *if (ce_prefix = "combat_player_")
     *set favored_foe_target_slot 0
@@ -3526,12 +3654,20 @@ ${combat_player_dmg_roll_banner}
 *if (cdc_half > 10)
   *set cdc_dc cdc_half
 *set combat_save_dmg_type ""
-*comment Feat hook: War Caster would grant advantage on this concentration Constitution save.
+*comment War Caster (the feat, PHB'24; only this part, as in BG3, the designer 2026-12-08): advantage on the player's concentration save.
+*comment Mage Slayer (the feat): an enemy the player damaged saves to keep concentration with disadvantage (combat_conc_by_player, set by the player's damage path).
 *set {("combat_save_locked_" & cdc_lock)} false
 *temp cdc_quiet combat_save_quiet
 *if (not(cdc_prefix = "combat_player_"))
   *set combat_save_quiet true
+*if ((cdc_prefix = "combat_player_") and (feat_war_caster))
+  *set combat_save_adv true
+*temp cdc_prev_disadv combat_save_disadv
+*if (((not(cdc_prefix = "combat_player_")) and (feat_mage_slayer)) and (combat_conc_by_player))
+  *set combat_save_disadv true
 *gosub resolve_save cdc_prefix "constitution" "Constitution" cdc_dc cdc_lock
+*set combat_save_adv false
+*set combat_save_disadv cdc_prev_disadv
 *set combat_save_quiet cdc_quiet
 *if (cdc_prefix = "combat_player_")
   *set combat_conc_save_triggered true

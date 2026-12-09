@@ -13,6 +13,7 @@ window.TRADE_DATA = {
    "hint": "Medium Armor: AC 13 + DEX, max +2; cold -20%, rain -10%, heat +20%",
    "slot": "Body armor",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -38,6 +39,7 @@ window.TRADE_DATA = {
    "hint": "Medium Armor: AC 13 + DEX, max +2; cold -10%, rain -5%, heat +15%",
    "slot": "Body armor",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -63,6 +65,7 @@ window.TRADE_DATA = {
    "hint": "Heavy Armor: AC 18, no DEX bonus; cold -15%, rain -20%, heat +35%",
    "slot": "Body armor",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -88,6 +91,7 @@ window.TRADE_DATA = {
    "hint": "1d8 Slashing, Versatile (1d10)",
    "slot": "Weapon",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -113,6 +117,7 @@ window.TRADE_DATA = {
    "hint": "1d4 Piercing, Finesse",
    "slot": "Weapon",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -138,6 +143,7 @@ window.TRADE_DATA = {
    "hint": "+1 AC, Counts as Armor; rain -10%, heat +10%",
    "slot": "Head",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -163,6 +169,7 @@ window.TRADE_DATA = {
    "hint": "Advantage on Force and Pry Checks",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -188,6 +195,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -213,6 +221,7 @@ window.TRADE_DATA = {
    "hint": "1d8 Slashing, Versatile (1d10)",
    "slot": "Weapon",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -238,6 +247,7 @@ window.TRADE_DATA = {
    "hint": "1d6 Piercing, Finesse, One-Handed",
    "slot": "Weapon",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -263,6 +273,7 @@ window.TRADE_DATA = {
    "hint": "1d8 Piercing, Finesse, One-Handed",
    "slot": "Weapon",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -288,6 +299,7 @@ window.TRADE_DATA = {
    "hint": "1d6 Slashing, Finesse, One-Handed",
    "slot": "Weapon",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -313,6 +325,7 @@ window.TRADE_DATA = {
    "hint": "1d8 Bludgeoning, Versatile (1d10)",
    "slot": "Weapon",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -338,6 +351,7 @@ window.TRADE_DATA = {
    "hint": "1d12 Slashing, Two-Handed",
    "slot": "Weapon, two-handed",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -363,6 +377,7 @@ window.TRADE_DATA = {
    "hint": "1d6 Bludgeoning, One-Handed",
    "slot": "Weapon",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -388,6 +403,7 @@ window.TRADE_DATA = {
    "hint": "1d6 Slashing, One-Handed",
    "slot": "Weapon",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -413,6 +429,7 @@ window.TRADE_DATA = {
    "hint": "2d6 Slashing, Two-Handed",
    "slot": "Weapon, two-handed",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -438,6 +455,7 @@ window.TRADE_DATA = {
    "hint": "2d6 Bludgeoning, Two-Handed",
    "slot": "Weapon, two-handed",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -463,6 +481,7 @@ window.TRADE_DATA = {
    "hint": "1d8 Piercing",
    "slot": "Weapon",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -488,6 +507,7 @@ window.TRADE_DATA = {
    "hint": "1d8 Bludgeoning",
    "slot": "Weapon",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -513,6 +533,7 @@ window.TRADE_DATA = {
    "hint": "1d8 Piercing, Versatile (1d10)",
    "slot": "Weapon",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -538,6 +559,7 @@ window.TRADE_DATA = {
    "hint": "1d4 Bludgeoning, Light, Thrown",
    "slot": "Weapon",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -563,6 +585,7 @@ window.TRADE_DATA = {
    "hint": "1d10 Piercing, Reach, Two-Handed",
    "slot": "Weapon, two-handed",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -588,6 +611,7 @@ window.TRADE_DATA = {
    "hint": "1d10 Slashing, Reach, Two-Handed",
    "slot": "Weapon, two-handed",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -613,6 +637,7 @@ window.TRADE_DATA = {
    "hint": "1d10 Slashing, Reach, Two-Handed",
    "slot": "Weapon, two-handed",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -638,6 +663,7 @@ window.TRADE_DATA = {
    "hint": "1d10 Piercing, Ranged, Two-Handed",
    "slot": "Weapon, two-handed",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -663,6 +689,7 @@ window.TRADE_DATA = {
    "hint": "1d8 Slashing, Versatile (1d10), Magic +1, Magic +1",
    "slot": "Weapon",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -688,6 +715,7 @@ window.TRADE_DATA = {
    "hint": "1d8 Piercing, Finesse, Magic +1, Magic +1",
    "slot": "Weapon",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -713,6 +741,7 @@ window.TRADE_DATA = {
    "hint": "1d4 Piercing, Finesse, Thrown, Magic +1, Magic +1",
    "slot": "Weapon",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -738,6 +767,7 @@ window.TRADE_DATA = {
    "hint": "1d6 Bludgeoning, Magic +1, Magic +1",
    "slot": "Weapon",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -763,6 +793,7 @@ window.TRADE_DATA = {
    "hint": "1d6 Piercing, Ranged, Two-Handed, Magic +1, Magic +1",
    "slot": "Weapon, two-handed",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -788,6 +819,7 @@ window.TRADE_DATA = {
    "hint": "1d12 Slashing, Two-Handed, Magic +1, Magic +1",
    "slot": "Weapon, two-handed",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -813,6 +845,7 @@ window.TRADE_DATA = {
    "hint": "1d8 Bludgeoning, Two-Handed, Magic +1, +1d4 Cold, Stuns on a critical hit",
    "slot": "Weapon, two-handed",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -838,6 +871,7 @@ window.TRADE_DATA = {
    "hint": "Heavy Armor: AC 14 (no DEX); cold -15%, rain -15%, heat +25%",
    "slot": "Body armor",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -863,6 +897,7 @@ window.TRADE_DATA = {
    "hint": "Medium Armor: AC 14 + DEX, max +2; cold -5%, rain -15%, heat +15%",
    "slot": "Body armor",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -888,6 +923,7 @@ window.TRADE_DATA = {
    "hint": "Medium Armor: AC 14 + DEX, max +2; cold -15%, rain -15%, heat +20%",
    "slot": "Body armor",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -913,6 +949,7 @@ window.TRADE_DATA = {
    "hint": "Medium Armor: AC 15 + DEX, max +2; cold -10%, rain -20%, heat +25%",
    "slot": "Body armor",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -938,6 +975,7 @@ window.TRADE_DATA = {
    "hint": "Heavy Armor: AC 16 (no DEX); cold -15%, rain -10%, heat +25%",
    "slot": "Body armor",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -963,6 +1001,7 @@ window.TRADE_DATA = {
    "hint": "Heavy Armor: AC 17 (no DEX); cold -15%, rain -15%, heat +30%",
    "slot": "Body armor",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 50,
     "pawn": 35,
@@ -988,6 +1027,7 @@ window.TRADE_DATA = {
    "hint": "+2 Shield AC Bonus",
    "slot": "Off hand",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1013,6 +1053,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1038,6 +1079,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1063,6 +1105,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1088,6 +1131,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1113,6 +1157,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1138,6 +1183,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1163,6 +1209,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1188,6 +1235,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1213,6 +1261,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1238,6 +1287,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1263,6 +1313,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1288,6 +1339,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1313,6 +1365,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1338,6 +1391,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1363,6 +1417,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1388,6 +1443,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1413,6 +1469,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1438,6 +1495,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1463,6 +1521,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1488,6 +1547,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1513,6 +1573,7 @@ window.TRADE_DATA = {
    "hint": "Thrown: 1d4 fire, burns 3 turns, worse on grease",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1538,6 +1599,7 @@ window.TRADE_DATA = {
    "hint": "Grinds herbs for brewing",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1563,6 +1625,7 @@ window.TRADE_DATA = {
    "hint": "One is used up for each potion you brew",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1588,6 +1651,7 @@ window.TRADE_DATA = {
    "hint": "A small flame to brew over, on the road or at camp",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1613,6 +1677,7 @@ window.TRADE_DATA = {
    "hint": "+1 STR for 12h",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1638,6 +1703,7 @@ window.TRADE_DATA = {
    "hint": "+1 WIS for 12h",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1663,6 +1729,7 @@ window.TRADE_DATA = {
    "hint": "Restores 2d4+2 HP",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1688,6 +1755,7 @@ window.TRADE_DATA = {
    "hint": "Resist fire damage for 1h",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1713,6 +1781,7 @@ window.TRADE_DATA = {
    "hint": "Resist cold damage for 1h",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1738,6 +1807,7 @@ window.TRADE_DATA = {
    "hint": "10 temporary HP",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1763,6 +1833,7 @@ window.TRADE_DATA = {
    "hint": "Ends Poisoned",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1788,6 +1859,7 @@ window.TRADE_DATA = {
    "hint": "+1 HP from your next sleep",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1813,6 +1885,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1838,6 +1911,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1863,6 +1937,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1888,6 +1963,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1913,6 +1989,7 @@ window.TRADE_DATA = {
    "hint": "+1 on repair and mechanism checks",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1938,6 +2015,7 @@ window.TRADE_DATA = {
    "hint": "Digs in half the time",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1963,6 +2041,7 @@ window.TRADE_DATA = {
    "hint": "+1 on performance checks",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -1988,6 +2067,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2013,6 +2093,7 @@ window.TRADE_DATA = {
    "hint": "For cooking proper meals at a campfire",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2038,6 +2119,7 @@ window.TRADE_DATA = {
    "hint": "Six chalk marks for a dungeon map",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2063,6 +2145,7 @@ window.TRADE_DATA = {
    "hint": "+1 HP sleeping rough; the tent keeps rain off at camp",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2088,6 +2171,7 @@ window.TRADE_DATA = {
    "hint": "Halves the wear of rain and storms on the road",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2113,6 +2197,7 @@ window.TRADE_DATA = {
    "hint": "Hygiene back to Clean, with water at hand",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2138,6 +2223,7 @@ window.TRADE_DATA = {
    "hint": "Eaten for you on the road when you grow hungry",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2163,6 +2249,7 @@ window.TRADE_DATA = {
    "hint": "Thrown: Dex save or slick, falls when it moves",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2188,6 +2275,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2213,6 +2301,7 @@ window.TRADE_DATA = {
    "hint": "1d4 Piercing, Finesse, Thrown",
    "slot": "Weapon",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2238,6 +2327,7 @@ window.TRADE_DATA = {
    "hint": "Advantage on lock checks",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2263,6 +2353,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2288,6 +2379,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2313,6 +2405,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2338,6 +2431,7 @@ window.TRADE_DATA = {
    "hint": "Weather wear: cold -55%, rain -45%",
    "slot": "Cloak",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2363,6 +2457,7 @@ window.TRADE_DATA = {
    "hint": "Weather wear: cold -30%, rain -75%",
    "slot": "Cloak",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2388,6 +2483,7 @@ window.TRADE_DATA = {
    "hint": "Weather wear: cold -90%, rain -40%, heat +40%",
    "slot": "Cloak",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2413,6 +2509,7 @@ window.TRADE_DATA = {
    "hint": "Weather wear: cold -10%, rain -30%, heat -60%",
    "slot": "Cloak",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2438,6 +2535,7 @@ window.TRADE_DATA = {
    "hint": "Weather wear: rain -15%, heat -25%",
    "slot": "Head",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2463,6 +2561,7 @@ window.TRADE_DATA = {
    "hint": "Weather wear: cold -20%",
    "slot": "Head",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2488,6 +2587,7 @@ window.TRADE_DATA = {
    "hint": "Weather wear: cold -20%",
    "slot": "Hands",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2513,6 +2613,7 @@ window.TRADE_DATA = {
    "hint": "Weather wear: cold -10%, rain -25%",
    "slot": "Feet",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2538,6 +2639,7 @@ window.TRADE_DATA = {
    "hint": "Weather wear: cold -25%",
    "slot": "Feet",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2563,6 +2665,7 @@ window.TRADE_DATA = {
    "hint": "Weather wear: cold -10%",
    "slot": "Neck",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2588,6 +2691,7 @@ window.TRADE_DATA = {
    "hint": "+1 CHA",
    "slot": "Neck",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2613,6 +2717,7 @@ window.TRADE_DATA = {
    "hint": "+1 INT",
    "slot": "Hands",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2638,6 +2743,7 @@ window.TRADE_DATA = {
    "hint": "+1 DEX",
    "slot": "Feet",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2663,6 +2769,7 @@ window.TRADE_DATA = {
    "hint": "+2 INT",
    "slot": "Hands",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2688,6 +2795,7 @@ window.TRADE_DATA = {
    "hint": "Cloth armor: AC 10 + DEX; cold -25%, rain -10%; +2 CHA",
    "slot": "Body armor",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2713,6 +2821,7 @@ window.TRADE_DATA = {
    "hint": "Cloth armor: AC 10 + DEX; +1d4 to the poison damage of your spells; cold -10%, rain -10%",
    "slot": "Body armor",
    "stack": false,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -2738,6 +2847,7 @@ window.TRADE_DATA = {
    "hint": "Cloth armor: AC 10 + DEX; heat -25%",
    "slot": "Body armor",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2763,6 +2873,7 @@ window.TRADE_DATA = {
    "hint": "Cloth armor: AC 10 + DEX; cold -15%, rain -10%",
    "slot": "Body armor",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2788,6 +2899,7 @@ window.TRADE_DATA = {
    "hint": "Weather wear: heat -15%",
    "slot": "Neck",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2813,6 +2925,7 @@ window.TRADE_DATA = {
    "hint": "Read in a fight: three darts of force, none miss",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2838,6 +2951,7 @@ window.TRADE_DATA = {
    "hint": "Read in a fight: a bonus-action heal at range",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2863,6 +2977,7 @@ window.TRADE_DATA = {
    "hint": "Read: base AC 13 + Dexterity for 24 hours, with no armor",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2888,6 +3003,7 @@ window.TRADE_DATA = {
    "hint": "Read in a fight: up to three foes make a Charisma save or fight at a penalty",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2913,6 +3029,7 @@ window.TRADE_DATA = {
    "hint": "Read: 1d4 + 4 temporary hit points for 12 hours",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2938,6 +3055,7 @@ window.TRADE_DATA = {
    "hint": "Read where magic may lie: the place offers it as a spell",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2963,6 +3081,7 @@ window.TRADE_DATA = {
    "hint": "Read where a leap is needed: the place offers it as a spell",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -2988,6 +3107,7 @@ window.TRADE_DATA = {
    "hint": "Read where an animal may answer: the place offers it as a spell",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -3013,6 +3133,7 @@ window.TRADE_DATA = {
    "hint": "Read where a conversation offers the spell: it stands in for it, once",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -3038,6 +3159,7 @@ window.TRADE_DATA = {
    "hint": "Lifts a curse",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -3063,6 +3185,7 @@ window.TRADE_DATA = {
    "hint": "Read in a fight: a slick under a foe and everything beside it, Dexterity save or fall",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -3088,6 +3211,7 @@ window.TRADE_DATA = {
    "hint": "Read in a fight: 2d8 thunder to every foe beside you, Constitution save for half and a shove",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -3113,6 +3237,7 @@ window.TRADE_DATA = {
    "hint": "Read in a fight: 3d8 thunder to a foe and every foe beside them, Constitution save for half",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -3138,6 +3263,7 @@ window.TRADE_DATA = {
    "hint": "Read in a fight: sticky webbing over a foe's ground, Dexterity save or Restrained, for as long as you hold concentration",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -3163,6 +3289,7 @@ window.TRADE_DATA = {
    "hint": "Read in a fight: a person in reach makes a Wisdom save or is Paralyzed, for as long as you hold concentration",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -3188,6 +3315,7 @@ window.TRADE_DATA = {
    "hint": "Read in a fight: three rays of fire, 2d6 each, at the foes you choose",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -3213,6 +3341,7 @@ window.TRADE_DATA = {
    "hint": "Read in a fight: 3d6 fire to every foe beside you, Dexterity save for half",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -3238,6 +3367,7 @@ window.TRADE_DATA = {
    "hint": "Red-orange stone with pale bands",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 40,
@@ -3263,6 +3393,7 @@ window.TRADE_DATA = {
    "hint": "Clear golden stone",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 40,
@@ -3288,6 +3419,7 @@ window.TRADE_DATA = {
    "hint": "Pale transparent crystal",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 40,
@@ -3313,6 +3445,7 @@ window.TRADE_DATA = {
    "hint": "Clear sea-blue stone",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 40,
@@ -3338,6 +3471,7 @@ window.TRADE_DATA = {
    "hint": "Milk-pale stone with rainbow fire",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 40,
@@ -3363,6 +3497,7 @@ window.TRADE_DATA = {
    "hint": "Round pearl with cream lustre",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 40,
@@ -3388,6 +3523,7 @@ window.TRADE_DATA = {
    "hint": "Deep blue oval-cut stone",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 40,
@@ -3413,6 +3549,7 @@ window.TRADE_DATA = {
    "hint": "Deep red stone with steady fire",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 40,
@@ -3438,6 +3575,7 @@ window.TRADE_DATA = {
    "hint": "Rich green step-cut stone",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 40,
@@ -3463,6 +3601,7 @@ window.TRADE_DATA = {
    "hint": "Clear stone with cold facets",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 40,
@@ -3488,6 +3627,7 @@ window.TRADE_DATA = {
    "hint": "Ring slot; plain polished silver",
    "slot": "Ring",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -3513,6 +3653,7 @@ window.TRADE_DATA = {
    "hint": "Ring slot; smooth yellow gold",
    "slot": "Ring",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -3538,6 +3679,7 @@ window.TRADE_DATA = {
    "hint": "Head slot; matched silver crescents",
    "slot": "Head",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -3563,6 +3705,7 @@ window.TRADE_DATA = {
    "hint": "Neck slot; pale cut-glass drop",
    "slot": "Neck",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -3588,6 +3731,7 @@ window.TRADE_DATA = {
    "hint": "Neck slot; fine worked gold",
    "slot": "Neck",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -3613,6 +3757,7 @@ window.TRADE_DATA = {
    "hint": "Neck slot; pearls and emerald drop",
    "slot": "Neck",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -3638,6 +3783,7 @@ window.TRADE_DATA = {
    "hint": "Neck slot; pearls and ruby drop",
    "slot": "Neck",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -3663,6 +3809,7 @@ window.TRADE_DATA = {
    "hint": "Ring slot; blue sapphire in worked gold",
    "slot": "Ring",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -3688,6 +3835,7 @@ window.TRADE_DATA = {
    "hint": "Ring slot; red ruby in worked gold",
    "slot": "Ring",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -3713,6 +3861,7 @@ window.TRADE_DATA = {
    "hint": "Ring slot; clear diamond in worked gold",
    "slot": "Ring",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -3738,6 +3887,7 @@ window.TRADE_DATA = {
    "hint": "Weather wear: cold -10%, rain -5%",
    "slot": "Head",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -3763,6 +3913,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "Ring",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -3788,6 +3939,7 @@ window.TRADE_DATA = {
    "hint": "1d4 Bludgeoning, One-Handed",
    "slot": "Weapon",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -3813,6 +3965,7 @@ window.TRADE_DATA = {
    "hint": "1d6 Piercing, Reach, Versatile (1d8)",
    "slot": "Weapon",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -3838,6 +3991,7 @@ window.TRADE_DATA = {
    "hint": "1d4 Bludgeoning, Ranged, One-Handed",
    "slot": "Weapon",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -3863,6 +4017,7 @@ window.TRADE_DATA = {
    "hint": "1d6 Piercing, Ranged, Two-Handed",
    "slot": "Weapon, two-handed",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -3888,6 +4043,7 @@ window.TRADE_DATA = {
    "hint": "1d8 Piercing, Ranged, Two-Handed",
    "slot": "Weapon, two-handed",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -3913,6 +4069,7 @@ window.TRADE_DATA = {
    "hint": "1d4 Slashing, Light",
    "slot": "Weapon",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -3938,6 +4095,7 @@ window.TRADE_DATA = {
    "hint": "1d6 Piercing, Thrown",
    "slot": "Weapon",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -3963,6 +4121,7 @@ window.TRADE_DATA = {
    "hint": "1d8 Bludgeoning, Two-Handed",
    "slot": "Weapon, two-handed",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -3988,6 +4147,7 @@ window.TRADE_DATA = {
    "hint": "1d8 Piercing, Ranged, Two-Handed",
    "slot": "Weapon, two-handed",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -4013,6 +4173,7 @@ window.TRADE_DATA = {
    "hint": "Needs less food: you starve a day later per point of CON modifier (at least one)",
    "slot": "Waist",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -4038,6 +4199,7 @@ window.TRADE_DATA = {
    "hint": "Medium Armor: AC 12 + DEX, max +2; cold -20%, rain -10%, heat +20%",
    "slot": "Body armor",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -4063,6 +4225,7 @@ window.TRADE_DATA = {
    "hint": "Light Armor: AC 12 + DEX; cold -10%, rain -15%, heat +10%",
    "slot": "Body armor",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -4088,6 +4251,7 @@ window.TRADE_DATA = {
    "hint": "Light Armor: AC 11 + DEX; cold -15%, rain -5%, heat +15%",
    "slot": "Body armor",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -4113,6 +4277,7 @@ window.TRADE_DATA = {
    "hint": "Light Armor: AC 11 + DEX; cold -10%, rain -10%, heat +5%",
    "slot": "Body armor",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 35,
@@ -4138,6 +4303,7 @@ window.TRADE_DATA = {
    "hint": "1d6 Bludgeoning, Versatile (1d8)",
    "slot": "Weapon",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4163,6 +4329,7 @@ window.TRADE_DATA = {
    "hint": "1d6 Piercing, Reach, Versatile (1d8)",
    "slot": "Weapon",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4188,6 +4355,7 @@ window.TRADE_DATA = {
    "hint": "1d6 Piercing, Ranged, Two-Handed",
    "slot": "Weapon, two-handed",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4213,6 +4381,7 @@ window.TRADE_DATA = {
    "hint": "Weather wear: rain -15%",
    "slot": "Feet",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4238,6 +4407,7 @@ window.TRADE_DATA = {
    "hint": "+1 CHA for 4h, until you wash",
    "slot": "",
    "stack": true,
+   "magic": true,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4263,6 +4433,7 @@ window.TRADE_DATA = {
    "hint": "Raw cooking ingredient",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4288,6 +4459,7 @@ window.TRADE_DATA = {
    "hint": "Cooking ingredient",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4313,6 +4485,7 @@ window.TRADE_DATA = {
    "hint": "Raw cooking and milling ingredient",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4338,6 +4511,7 @@ window.TRADE_DATA = {
    "hint": "Cooking ingredient",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4363,6 +4537,7 @@ window.TRADE_DATA = {
    "hint": "Cooking ingredient",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4388,6 +4563,7 @@ window.TRADE_DATA = {
    "hint": "Raw cooking ingredients",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4413,6 +4589,7 @@ window.TRADE_DATA = {
    "hint": "Raw cooking ingredient",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4438,6 +4615,7 @@ window.TRADE_DATA = {
    "hint": "Raw cooking ingredient",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4463,6 +4641,7 @@ window.TRADE_DATA = {
    "hint": "Raw cooking ingredient",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4488,6 +4667,7 @@ window.TRADE_DATA = {
    "hint": "Fresh cooking ingredient",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4513,6 +4693,7 @@ window.TRADE_DATA = {
    "hint": "Raw cooking ingredient",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4538,6 +4719,7 @@ window.TRADE_DATA = {
    "hint": "Raw cooking ingredient",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4563,6 +4745,7 @@ window.TRADE_DATA = {
    "hint": "Fresh cooking ingredient",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4588,6 +4771,7 @@ window.TRADE_DATA = {
    "hint": "Raw cooking ingredient",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4613,6 +4797,7 @@ window.TRADE_DATA = {
    "hint": "Raw cooking ingredient",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4638,6 +4823,7 @@ window.TRADE_DATA = {
    "hint": "Forged metal for smithing and future crafting",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4663,6 +4849,7 @@ window.TRADE_DATA = {
    "hint": "Preserves meat and fish, and seasons a pot",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4688,6 +4875,7 @@ window.TRADE_DATA = {
    "hint": "Slow-burned fuel for forges and future crafting",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4713,6 +4901,7 @@ window.TRADE_DATA = {
    "hint": "Seasoned wood for building and future crafting",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4738,6 +4927,7 @@ window.TRADE_DATA = {
    "hint": "Cooking ingredient",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4763,6 +4953,7 @@ window.TRADE_DATA = {
    "hint": "Raw cooking ingredient",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4788,6 +4979,7 @@ window.TRADE_DATA = {
    "hint": "Cooking ingredient",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4813,6 +5005,7 @@ window.TRADE_DATA = {
    "hint": "Cooking ingredient",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4838,6 +5031,7 @@ window.TRADE_DATA = {
    "hint": "Cooking ingredient",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4863,6 +5057,7 @@ window.TRADE_DATA = {
    "hint": "Cask of vineyard wine for a cellar or a trader's wagon",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4888,6 +5083,7 @@ window.TRADE_DATA = {
    "hint": "Cooking ingredient",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4913,6 +5109,7 @@ window.TRADE_DATA = {
    "hint": "Clay jar of pressed olive oil for cooking or a trader's wagon",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4938,6 +5135,7 @@ window.TRADE_DATA = {
    "hint": "Retted fibre for linen and cord",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4963,6 +5161,7 @@ window.TRADE_DATA = {
    "hint": "Woven linen for a tailor's work",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -4988,6 +5187,7 @@ window.TRADE_DATA = {
    "hint": "Raw ore for a smelter, heavy and cheap",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -5013,6 +5213,7 @@ window.TRADE_DATA = {
    "hint": "Quarry stone for building or burning into lime",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -5038,6 +5239,7 @@ window.TRADE_DATA = {
    "hint": "Clean wax for candles, seals, and waterproofing",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -5063,6 +5265,7 @@ window.TRADE_DATA = {
    "hint": "Dressed pelts for trim and cloaks, a trader's staple",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -5088,6 +5291,7 @@ window.TRADE_DATA = {
    "hint": "Tanned hide for a saddler's or cobbler's work",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -5113,6 +5317,7 @@ window.TRADE_DATA = {
    "hint": "Washed fleece for spinning and felting",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -5138,6 +5343,7 @@ window.TRADE_DATA = {
    "hint": "Retted fibre for rope, cord and coarse cloth",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -5163,6 +5369,7 @@ window.TRADE_DATA = {
    "hint": "Woven cloth for a tailor's work",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -5188,6 +5395,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -5213,6 +5421,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -5238,6 +5447,7 @@ window.TRADE_DATA = {
    "hint": "",
    "slot": "",
    "stack": false,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -5263,6 +5473,7 @@ window.TRADE_DATA = {
    "hint": "Shot: +1d4 fire, burns 2 turns",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -5288,6 +5499,7 @@ window.TRADE_DATA = {
    "hint": "Shot: +1d4 cold, slows the target",
    "slot": "",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -5313,6 +5525,7 @@ window.TRADE_DATA = {
    "hint": "Cloth armor: AC 10 + DEX; cold -30%, rain -15%, heat +25%",
    "slot": "Body armor",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -5338,6 +5551,7 @@ window.TRADE_DATA = {
    "hint": "Cloth armor: AC 10 + DEX; cold -15%, rain -35%, heat +15%",
    "slot": "Body armor",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -5363,6 +5577,7 @@ window.TRADE_DATA = {
    "hint": "Weather wear: rain -5%, heat -35%",
    "slot": "Head",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -5388,6 +5603,7 @@ window.TRADE_DATA = {
    "hint": "Weather wear: cold -10%, rain -25%",
    "slot": "Head",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -5413,6 +5629,7 @@ window.TRADE_DATA = {
    "hint": "Weather wear: cold -10%, rain -15%",
    "slot": "Hands",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -5438,6 +5655,7 @@ window.TRADE_DATA = {
    "hint": "Weather wear: cold -15%, heat +10%",
    "slot": "Waist",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -5463,6 +5681,7 @@ window.TRADE_DATA = {
    "hint": "Weather wear: cold -10%, rain -10%; Sure Footing +1",
    "slot": "Feet",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -5488,6 +5707,7 @@ window.TRADE_DATA = {
    "hint": "Weather wear: cold -60%, rain -25%, heat +15%",
    "slot": "Cloak",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,
@@ -5513,6 +5733,7 @@ window.TRADE_DATA = {
    "hint": "Weather wear: cold -10%",
    "slot": "Head",
    "stack": true,
+   "magic": false,
    "sell": {
     "smith": 0,
     "pawn": 0,

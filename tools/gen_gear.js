@@ -435,6 +435,79 @@ function genMartialNames() {
   return L;
 }
 
+// WEAPON MASTERY (2026-12-08, PHB'24; COMBAT_ENGINE_PLAN.md 3.2c): every catalog weapon has loadout.mastery (one of MASTERIES) and an optional loadout.kind,
+// the kind of weapon a character masters ("dagger" for the Stiletto; otherwise the weapon's own name). The kinds come from the catalog alone; every weapon of
+// one kind must agree on its mastery and on simple or martial. Three blocks go to weapon_mastery.txt: the name lookup (the weapon's name, as weapon_prof_check
+// reads it, to its kind and mastery), each kind's facts, and the pick list.
+var MASTERIES = ["cleave", "graze", "nick", "push", "sap", "slow", "topple", "vex"];
+var MASTERY_TEXT = {
+  cleave: "a hit lets you swing at a second foe beside it",
+  graze: "a miss still deals your ability modifier",
+  nick: "the off-hand attack costs no bonus action",
+  push: "a hit drives the foe back a step",
+  sap: "a hit gives the foe's next attack disadvantage",
+  slow: "a hit keeps the foe from dashing next turn",
+  topple: "a hit can knock the foe prone",
+  vex: "a hit gives your next attack on it advantage"
+};
+function weaponKinds() {
+  var kinds = {}, names = {};
+  items.filter(function (it) { return it.kind === "weapon" && it.loadout; }).forEach(function (it) {
+    var o = it.loadout, m = o.mastery, k = o.kind || o.weapon;
+    if (MASTERIES.indexOf(m) === -1) throw new Error(it.id + ": loadout.mastery must be one of " + MASTERIES.join(", "));
+    var info = { kind: k, mastery: m, martial: !!o.martial, ranged: o.type === "ranged", fineLight: o.type === "finesse" || !!o.light };
+    if (!kinds[k]) kinds[k] = info;
+    else {
+      if (kinds[k].mastery !== m) throw new Error(it.id + ": kind " + k + " has two masteries (" + kinds[k].mastery + ", " + m + ")");
+      if (kinds[k].martial !== info.martial) throw new Error(it.id + ": kind " + k + " is both simple and martial");
+      if (kinds[k].ranged !== info.ranged) throw new Error(it.id + ": kind " + k + " is both ranged and melee");
+      if (info.fineLight) kinds[k].fineLight = true;
+    }
+    if (names[o.weapon] && names[o.weapon] !== k) throw new Error(it.id + ": the name " + o.weapon + " belongs to two kinds");
+    names[o.weapon] = k;
+  });
+  return { kinds: kinds, names: names };
+}
+function kindTitle(k) { return k.split(" ").map(capFirst).join(" "); }
+function genMasteryNames() {
+  var W = weaponKinds(), L = [];
+  Object.keys(W.names).sort().forEach(function (n) {
+    var k = W.names[n];
+    L.push('*if (wml_name = ' + q(n) + ')');
+    L.push('  *set wm_kind ' + q(k));
+    L.push('  *set wm_mastery ' + q(W.kinds[k].mastery));
+  });
+  return L;
+}
+function genMasteryKindInfo() {
+  var W = weaponKinds(), L = [];
+  Object.keys(W.kinds).sort().forEach(function (k) {
+    var i = W.kinds[k];
+    L.push('*if (wmi_kind = ' + q(k) + ')');
+    L.push('  *set wm_kind_title ' + q(kindTitle(k)));
+    L.push('  *set wm_mastery ' + q(i.mastery));
+  });
+  return L;
+}
+// The pick list: one option per kind, in name order. A kind the class cannot master is left off (mp_ranged_ok, mp_martial_ok, set by mastery_pick from the
+// class: a Barbarian masters melee weapons, a Rogue simple weapons and martial ones that are Finesse or Light); a kind already chosen is shown greyed.
+function genMasteryPickOptions() {
+  var W = weaponKinds(), L = [];
+  Object.keys(W.kinds).sort().forEach(function (k) {
+    var i = W.kinds[k], gate = [];
+    if (i.ranged) gate.push("mp_ranged_ok");
+    if (i.martial && !i.fineLight) gate.push("mp_martial_ok");
+    var taken = '(((not(mastery_kind_1 = ' + q(k) + ')) and (not(mastery_kind_2 = ' + q(k) + '))) and ((not(mastery_kind_3 = ' + q(k) + ')) and (not(mastery_kind_4 = ' + q(k) + '))))';
+    var text = kindTitle(k) + ': ' + capFirst(i.mastery) + ', ' + MASTERY_TEXT[i.mastery] + '.';
+    var ind = "";
+    if (gate.length) { L.push('*if ' + (gate.length === 1 ? '(' + gate[0] + ')' : '((' + gate[0] + ') and (' + gate[1] + '))')); ind = "  "; }
+    L.push(ind + '*selectable_if ' + taken + ' # ' + text);
+    L.push(ind + '  *set mastery_picked ' + q(k));
+    L.push(ind + '  *goto mastery_pick_done');
+  });
+  return L;
+}
+
 // The label that switches off the magic of a fading weapon once its last day has passed, without re-applying the whole loadout (a dev fixture or a quest may have set other weapon fields by hand).
 function genTimedMagic() {
   var L = [];
@@ -858,6 +931,8 @@ function genTradeData() {
     data.items[id] = {
       name: it.name, title: it.title || it.name, kind: it.kind, group: it.tradeGroup || "", tier: it.tier || "", retail: it.retail || 0, weight: it.weight || 0,
       minutes: it.minutes || 10, hint: it.tradeHint || it.hint || (it.traits ? traitHint(it) : ""), slot: slotLabel(it), stack: stackable(it),
+      // magic: a magic item (the catalog's own "magic", a +N or enchanted weapon's loadout.magic, or a spell scroll); the Crafter feat's discount skips it (trade.js).
+      magic: !!(it.magic || (it.loadout && it.loadout.magic) || /^scroll_/.test(id)),
       sell: { smith: sl.smith || 0, pawn: sl.pawn || 0, general: sl.general || 0, tailor: sl.tailor || 0, jeweler: sl.jeweler || 0, pawnFixed: sl.pawnFixed || 0, smithPiece: sl.smithPiece || 0, herbalistPiece: sl.herbalistPiece || 0, gamePiece: sl.gamePiece || 0, countVar: sl.countVar || "" }
     };
   });
@@ -895,6 +970,7 @@ var F = {
   startup: path.join(SCENES, "startup_parts", "40_gear_creates_generated.txt"),   // a part of startup.txt; build_startup.js joins the parts (run at the end of this script)
   equipment: path.join(SCENES, "equipment.txt"),
   combat: path.join(SCENES, "combat.txt"),
+  mastery: path.join(SCENES, "weapon_mastery.txt"),
   inventory: path.join(GAME, "inventory-data.js"),
   calendar: path.join(SCENES, "calendar.txt"),
   overworldmap: path.join(GAME, "overworldmap.js")
@@ -907,6 +983,9 @@ setRegion(F.equipment, "weapon_items", loadoutBlock("weapon"));
 setRegion(F.equipment, "sidearm_items", genSidearms());
 setRegion(F.equipment, "timed_weapon_magic", genTimedMagic());
 setRegion(F.equipment, "weapon_martial_names", genMartialNames());
+setRegion(F.mastery, "mastery_names", genMasteryNames());
+setRegion(F.mastery, "mastery_kind_info", genMasteryKindInfo());
+setRegion(F.mastery, "mastery_pick_options", genMasteryPickOptions());
 setRegion(F.equipment, "head_items", loadoutBlock("head"));
 setRegion(F.equipment, "ring_items", loadoutBlock("ring"));
 CLOTHING.forEach(function (k) { setRegion(F.equipment, k + "_items", loadoutBlock(k)); });

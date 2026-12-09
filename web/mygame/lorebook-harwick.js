@@ -4,8 +4,8 @@
  * Same entry format as lorebook-data.js. This file appends to window.LOREBOOK, so it loads after lorebook-data.js.
  * Every entry unlocks when the player reaches the place or learns the person's name, and reveals later facts only when their matching scene flags are set.
  *
- * Places: Esthorpe (incorporating The Gathering Hall, The Bent Bow, Esthorpe Market, and The Archery Lodge).
- * People: Hugh Carver, Petra Larkin, and Orla Finch.
+ * Places: Esthorpe (incorporating The Gathering Hall, The Bent Bow, Esthorpe Market, and The Archery Lodge), Addercombe, Dennholt, and Caldby (incorporating The Gathering Hall, The Bellwether, and Caldby Market).
+ * People: Hugh Carver, Petra Larkin, Orla Finch, Rafe Sutton, Mabel Pryor, Marion Cole, Otis Harrow, Sergeant Merek Corbett, Colm Wetherby, and Dagna Copperpot.
  */
 (function () {
   "use strict";
@@ -348,6 +348,98 @@
         return out;
       },
       see: ["dennholt", "otis_harrow"]
+    },
+
+    {
+      id: "caldby", category: "places", title: "Caldby",
+      sub: "A hill-farming and wool village at the edge of the Azure Lake woods under Harwick",
+      tags: ["Caldby", "Harwick", "Western Vale", "Trade", "Lodging"],
+      aliases: [
+        "Caldby", "The Gathering Hall", "Gathering Hall", "pasture chart",
+        "The Bellwether", "Bellwether", "Caldby Market"
+      ],
+      link: ["Caldby", "The Bellwether", "Bellwether", "Caldby Market"],
+      unlock: function (s) { return truthy(s.cb_seen) || truthy(s.cb_arrival_seen); },
+      body: function (s) {
+        var out = [
+          "A sturdy hill-farming and wool village under the Viscounty of Harwick, tucked into the lee of bare foothills where the road from Harwick bends north toward Oatcroft. Eighty or ninety fieldstone cottages step up the slope around a gravel crossroads and a granite trough fed by a hill stream, with stone sheepfolds on the outer pasture and the Azure Lake woods pressing right up to the western fences.",
+          "Caldby trades raw wool, straight ash staves from the wood-edge, charcoal, hides, and salted hill meat along the Harwick and Oatcroft roads."
+        ];
+        if (truthy(s.cb_hall_seen)) {
+          if (truthy(s.met_cb_head)) {
+            out.push("The Gathering Hall faces the crossroads behind a sheltered plank porch. Inside, village head [[colm_wetherby|Colm Wetherby]] handles flock records and grazing bounds beside a charcoal pasture chart pinned to the timber post, while Harwick road postings and village errands hang on the rear notice rack.");
+          } else {
+            out.push("The Gathering Hall faces the crossroads behind a sheltered plank porch, holding two heavy trestle tables, a charcoal pasture chart pinned to the front post, and a slatted wooden notice rack on the rear wall.");
+          }
+        }
+        if (truthy(s.cb_bw_seen)) {
+          if (truthy(s.met_dagna)) {
+            out.push("The Bellwether is Caldby's squat stone inn on the crossroads, run by [[dagna_copperpot|Dagna Copperpot]] beneath a tarnished brass sheep-bell hung over the door. Its flagstone taproom serves mutton, barley, and turnip stew, dark hill ale, upstairs rooms, evening bone dice, and a cobbled stable yard behind the wall.");
+          } else {
+            out.push("The Bellwether is Caldby's squat stone inn on the crossroads beneath a tarnished brass sheep-bell, serving mutton stew, dark hill ale, upstairs rooms, evening bone dice, and a cobbled stable yard behind the wall.");
+          }
+        }
+        if (truthy(s.cb_market_seen)) {
+          out.push("Caldby Market sets up its plank trestles and weathered awnings on the sloped gravel in front of the broad shearing shed, anchored by a hanging iron weigh-beam where sellers weigh raw fleece sacks, bundled ash staves, charcoal, pelts, and plain highland provisions.");
+        }
+        return out;
+      },
+      see: ["western_vale", "esthorpe", "addercombe", "colm_wetherby", "dagna_copperpot"]
+    },
+
+    {
+      id: "colm_wetherby", category: "people", title: "Colm Wetherby",
+      sub: "Village head of Caldby",
+      role: "Village Head, The Gathering Hall (Caldby)",
+      tags: ["Caldby", "Harwick"],
+      aliases: ["Colm", "Wetherby", "village head", "pasture chart"],
+      link: ["Colm Wetherby", "Colm"],
+      unlock: "met_cb_head",
+      body: function (s) {
+        var out = [
+          "The village head of [[caldby|Caldby]], a stocky, broad human man in his late fifties with rough greying hair, steady hazel eyes, a plain sheepskin waistcoat over coarse grey wool, and a carved horn whistle hanging on a cord at his collar. Plain-spoken and stubborn, he works from the front trestle table in the Gathering Hall beside Caldby's charcoal pasture chart."
+        ];
+        if (truthy(s.cb_gh_asked_pasture)) {
+          out.push("He says Caldby's flocks have grazed the high pasture above the village by custom for four generations, though Viscount Reyner's parchment claims those slopes for Harwick. Every muster season, Harwick's quartermasters demand hill carts and pack mules right during shearing, and the bailiff threatens to cap flock numbers on the ridge if the village holds back its beasts. Without a manor lord like [[addercombe|Addercombe]] has, the village relies on the notched pasture chart as its proof.");
+        }
+        if (truthy(s.cb_gh_asked_woods)) {
+          out.push("He values the Azure Lake timberline for the straight ash staves it sends to [[esthorpe|Esthorpe]]'s bowyers and the charcoal mounds that bring steady silver from Harwick, even though boar and grey wolves test the outer folds after first frost whenever Harwick's muster pulls young shepherds off the ridge.");
+        }
+        if (truthy(s.cb_gh_asked_self)) {
+          out.push("After thirty years working his family's flocks on the ridge, he walked down to Harwick in late autumn sleet five winters ago and sat on the gatehouse steps until the bailiff released six requisitioned pack mules needed to haul winter salt before lambing. The village householders put him in the village head's chair the next spring and would not take no for an answer.");
+        }
+        return out;
+      },
+      see: ["caldby", "dagna_copperpot", "addercombe"]
+    },
+
+    {
+      id: "dagna_copperpot", category: "people", title: "Dagna Copperpot",
+      sub: "Innkeeper of The Bellwether",
+      role: "Innkeeper, The Bellwether (Caldby)",
+      tags: ["Caldby", "Harwick", "Lodging"],
+      aliases: ["Dagna", "Copperpot", "dwarf", "innkeeper", "Bellwether"],
+      link: ["Dagna Copperpot", "Dagna"],
+      unlock: "met_dagna",
+      body: function (s) {
+        var out = [
+          "The stout, broad-shouldered dwarf innkeeper of The [[caldby|Bellwether]] in her late sixties, with ruddy, weathered cheeks, keen brown eyes, grey and dark hair braided tight and pinned with a bone comb, a heavy wool vest over a coarse apron, and a slight limp from an old leg injury."
+        ];
+        if (truthy(s.cb_bw_asked_village)) {
+          out.push("She says Caldby's trade stays steady between raw fleece for Harwick's looms, straight ash staves for [[esthorpe|Esthorpe]]'s bowyers, and charcoal off the wood-edge, with trouble flaring every muster season when Harwick's quartermasters demand carts and pack mules at the same time shepherds need them for the high pasture.");
+        }
+        if (truthy(s.cb_bw_asked_self)) {
+          out.push("She spent thirty years driving pack-mule trains off the southern quarry roads into Harwick's yards until an early-winter rockslide pinned her leg against a boulder and ended her days climbing loose mountain rock. She bought the stone crossroads house so the road would come to her instead, noting that her younger sister runs a drovers' house over east in [[oxworth|Oxworth]].");
+        }
+        if (truthy(s.cb_bw_asked_bell)) {
+          out.push("The brass sheep-bell hung over her lintel came off an old lead ram that guided forty ewes down off the high pasture through an autumn whiteout ten years ago. Whenever mountain fog or snow shuts the village down at dusk, she steps under the eaves and gives the clapper three slow pulls to guide carters and shepherds in toward the hearth.");
+        }
+        if (truthy(s.cb_bw_asked_sigrin)) {
+          out.push("She is the older sister of [[sigrin_copperpot|Sigrin Copperpot]], who left the quarry roads twenty years ago with her husband to open The Yoke & Horn in [[oxworth|Oxworth]]. Dagna jokes that the two of them hold down opposite ends of the hill road and insists Caldby mutton still beats Hartwell beef.");
+        }
+        return out;
+      },
+      see: ["caldby", "colm_wetherby", "sigrin_copperpot"]
     }
 
   ]);

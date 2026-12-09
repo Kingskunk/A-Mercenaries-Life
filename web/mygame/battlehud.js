@@ -77,6 +77,8 @@
     not_humanoid: "No humanoid foe to hold",
     already_greased: "Target's ground is already greased",
     already_temp_hp: "Already have temporary hit points",
+    already_hidden: "Already hidden",
+    no_room: "No room to step back",
     nothing_burning: "No fire to spread",
     wearing_armor: "Cannot cast while wearing armor",
     no_hurt_target: "Nobody needs healing",
@@ -89,7 +91,7 @@
   var WHY_RANK = [
     "armor", "no_slot_1", "no_slot_2", "no_slot", "no_hm_resource", "no_favored_use", "no_free_use",
     "cannot_see", "no_engaged_foe", "already_active", "already_armed", "already_marked",
-    "already_frightened", "not_humanoid", "already_paralyzed", "already_greased", "already_temp_hp", "nothing_burning", "wearing_armor", "no_hurt_target",
+    "already_frightened", "not_humanoid", "already_paralyzed", "already_greased", "already_temp_hp", "already_hidden", "no_room", "nothing_burning", "wearing_armor", "no_hurt_target",
     "no_valid_weapon", "out_of_reach", "no_action", "no_bonus", "no_reaction"
   ];
   // Canonical fight_round_hub option order so seeded unoffered spells land where the hub places them once offered.
@@ -99,11 +101,11 @@
     "push_forward", "fall_back", "dash",
     "control_flames", "blade_ward", "fire_bolt", "ray_of_frost", "ray_of_sickness",
     "shocking_grasp", "eldritch_blast", "chill_touch", "vicious_mockery", "poison_spray",
-    "magic_missile", "hex", "armor_of_agathys", "mage_armor", "false_life",
+    "magic_missile", "hex", "armor_of_agathys", "mage_armor", "false_life", "misty_step", "invisibility",
     "dissonant_whispers", "cause_fear", "command", "blindness", "web", "hold_person", "shatter", "scorching_ray", "grease", "burning_hands",
     "thunderwave", "arms_of_hadar", "bane", "healing_word", "cure_wounds",
     "read", "help", "break_free", "dodge", "intimidate", "hide",
-    "shield", "hellish_rebuke", "absorb_elements", "riposte", "combat_inspiration", "steady_aim", "off_hand_attack", "second_wind", "hunters_mark",
+    "lucky", "hew", "chefs_treat", "shield", "hellish_rebuke", "absorb_elements", "riposte", "combat_inspiration", "steady_aim", "off_hand_attack", "second_wind", "hunters_mark",
     "ensnaring_strike", "action_surge", "rage", "eagles_flight", "arcane_ward", "magical_cunning",
     "throw", "potions", "items", "flee", "end_turn"
   ];
@@ -230,6 +232,8 @@
     },
     { id: "blindness", group: "action", name: "Blindness", whyKey: "combat_why_blindness", blurb: "Strike a foe blind." },
     { id: "scorching_ray", group: "action", name: "Scorching Ray", whyKey: "combat_why_scorching_ray", blurb: "Fling rays of fire, each at a foe you choose." },
+    { id: "misty_step", group: "bonus", name: "Misty Step", whyKey: "combat_why_misty_step", blurb: "Step through silver mist, out of a foe's reach." },
+    { id: "invisibility", group: "action", name: "Invisibility", whyKey: "combat_why_invisibility", blurb: "Fade from every eye until you strike or cast." },
     { id: "web", group: "action", name: "Web", whyKey: "combat_why_web", blurb: "Cast sticky webbing over a foe and the ground around them." },
     { id: "hold_person", group: "action", name: "Hold Person", whyKey: "combat_why_hold_person", blurb: "Lock one person rigid where they stand." },
     { id: "shatter", group: "action", name: "Shatter", whyKey: "combat_why_shatter", blurb: "Burst a crack of sound over a foe and every foe beside them." },
@@ -817,7 +821,26 @@
       "<div class=\"bt-kind\">" + (off ? "Off-hand \u00b7 Bonus action" : (pre === "weapon" ? "Primary weapon" : "Sidearm") + " \u00b7 Action") + "</div>" +
       "<div class=\"bt-text\">" + esc(signed(w.atk) + " to hit \u00b7 " + w.dmgExpr) + "</div>" +
       "<div class=\"bt-text\">" + esc(w.props.concat([w.range]).join(" \u00b7 ")) + "</div>" +
-      (w.notes.length ? "<div class=\"bt-text\">" + esc(w.notes.join(" \u00b7 ")) + "</div>" : "");
+      (w.notes.length ? "<div class=\"bt-text\">" + esc(w.notes.join(" \u00b7 ")) + "</div>" : "") +
+      masteryLine(statsNow()[pre + "_mastery_on"]);
+  }
+  // WEAPON MASTERY (2026-12-08): the property this weapon has for this character (weapon_mastery.txt mastery_refresh_hands sets <pre>_mastery_on), with its icon.
+  var MASTERY_TEXT = {
+    cleave: "A hit lets you swing at a second foe beside it, without your modifier",
+    graze: "A miss still deals your ability modifier",
+    nick: "The off-hand attack costs no bonus action, once a turn",
+    push: "A hit drives a Large or smaller foe back a step",
+    sap: "A hit gives the foe's next attack disadvantage",
+    slow: "A hit keeps the foe from dashing on its next turn",
+    topple: "A hit makes the foe save (Constitution) or fall prone",
+    vex: "A hit gives your next attack on that foe advantage"
+  };
+  function masteryLine(m) {
+    m = String(m || "");
+    if (!MASTERY_TEXT[m]) return "";
+    var art = (window.ACTION_ICONS || {})["mastery_" + m];
+    var img = art ? "<img src=\"" + art + "\" alt=\"\" style=\"width:1.2em;height:1.2em;vertical-align:-0.25em;margin-right:0.3em\">" : "";
+    return "<div class=\"bt-text\">" + img + esc("Mastery: " + m.charAt(0).toUpperCase() + m.slice(1) + ". " + MASTERY_TEXT[m] + ".") + "</div>";
   }
   function spellCard(id, group, variantLabel) {
     var fact = (window.SPELL_FACTS || {})[id];

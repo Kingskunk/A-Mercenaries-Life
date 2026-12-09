@@ -201,7 +201,13 @@
       text: "A painfully loud crack of sound that bursts around one foe and rattles everything standing with them. What braces takes the edge of the noise; what fails takes the full force, and things built rather than born take it worst." },
     { id: "scorching_ray", name: "Scorching Ray", level: 2, schools: "Evocation",
       time: "Action", components: "V, S", duration: "Instantaneous",
-      text: "Three thin lines of fire that leave your hand together and split in the air. Each ray is aimed on its own, at one foe or several, and each one hits or misses by itself." }
+      text: "Three thin lines of fire that leave your hand together and split in the air. Each ray is aimed on its own, at one foe or several, and each one hits or misses by itself." },
+    { id: "misty_step", name: "Misty Step", level: 2, schools: "Conjuration",
+      time: "Bonus action", components: "V", duration: "Instantaneous",
+      text: "A breath of silver mist folds around you, and you step out of it thirty feet away. Nothing that was waiting for you to move gets its blow in." },
+    { id: "invisibility", name: "Invisibility", level: 2, schools: "Illusion",
+      time: "Action", components: "V, S, M", duration: "Concentration, an hour",
+      text: "The light bends round you and slides off, and no eye finds you. It lasts while you hold your focus, and ends the moment you strike or work another spell." }
   ];
 
   // The stat fields that can hold a spell id. The sidebar reads all of them rather than branching on
@@ -213,9 +219,9 @@
   // (the race, an item, the class's picks at creation), so there is nothing to generate from.
   var CANTRIP_SLOTS = [
     "race_cantrip", "race_cantrip_2", "item_cantrip",
-    "warlock_cantrip", "warlock_cantrip_2",
-    "wizard_cantrip", "wizard_cantrip_2", "wizard_cantrip_3",
-    "bard_cantrip", "bard_cantrip_2"
+    "warlock_cantrip", "warlock_cantrip_2", "warlock_cantrip_3",
+    "wizard_cantrip", "wizard_cantrip_2", "wizard_cantrip_3", "wizard_cantrip_4",
+    "bard_cantrip", "bard_cantrip_2", "bard_cantrip_3"
   ];
 
   // BOOK_SLOTS is every leveled-spell slot of every casting class. It used to be hand-written here and
@@ -229,7 +235,7 @@
     "wizard_spell", "wizard_spell_2", "wizard_spell_3", "wizard_spell_4", "wizard_spell_5", "wizard_spell_6", "wizard_spell_7", "wizard_spell_8", "wizard_spell_9", "wizard_spell_10", "wizard_spell_11", "wizard_spell_12",
     "warlock_spell", "warlock_spell_2", "warlock_spell_3", "warlock_spell_4", "warlock_spell_5", "warlock_spell_6",
     "bard_spell", "bard_spell_2", "bard_spell_3", "bard_spell_4", "bard_spell_5", "bard_spell_6", "bard_spell_7", "bard_spell_8",
-    "ranger_spell", "ranger_spell_2", "ranger_spell_3"
+    "ranger_spell", "ranger_spell_2", "ranger_spell_3", "ranger_spell_4"
   ];
   // GEN:END spell_book_js_slots
 
@@ -274,7 +280,9 @@
     "hold_person": ["wizard","bard","warlock"],
     "web": ["wizard"],
     "shatter": ["wizard","bard","warlock"],
-    "scorching_ray": ["wizard"]
+    "scorching_ray": ["wizard"],
+    "misty_step": ["warlock","wizard"],
+    "invisibility": ["bard","warlock","wizard"]
     };
   var SPELL_LEVELS = {
       "absorb_elements": 1,
@@ -312,7 +320,9 @@
     "hold_person": 2,
     "web": 2,
     "shatter": 2,
-    "scorching_ray": 2
+    "scorching_ray": 2,
+    "misty_step": 2,
+    "invisibility": 2
     };
   var SPELL_CONCENTRATION = {
       "blade_ward": true,
@@ -322,7 +332,8 @@
     "ensnaring_strike": true,
     "hunters_mark": true,
     "hold_person": true,
-    "web": true
+    "web": true,
+    "invisibility": true
     };
   // Combat facts and schools generated from tools/spell_book.json (cantrips + learnable).
   var SPELL_FACTS = {
@@ -372,7 +383,9 @@
     "hold_person": {"name":"Hold Person","level":2,"school":"Enchantment","concentration":true,"range":"ranged","reach":"medium","combat":{"cost":"action","slot_level":2,"resolution":"save","save_ability":"wisdom","upcast":{"targets":1},"duration":"Up to 10 rounds","effect":"Paralyzed: loses its turns, attacks against it have advantage, fails Strength and Dexterity saves; humanoids only","target":"one","condition":"paralyzed","only_type":"humanoid","npc_lines":true}},
     "web": {"name":"Web","level":2,"school":"Conjuration","concentration":true,"range":"ranged","reach":"medium","combat":{"cost":"action","slot_level":2,"resolution":"save","save_ability":"dexterity","duration":"While you concentrate","area":"The target's spot, as a lasting patch of difficult terrain","effect":"Restrained on a failed Dexterity save, when cast and when a foe starts its turn in the webs or walks into them; a Strength check against your spell DC tears free","target":"spot","condition":"restrained","npc_lines":true}},
     "shatter": {"name":"Shatter","level":2,"school":"Evocation","range":"ranged","reach":"medium","combat":{"cost":"action","slot_level":2,"resolution":"save","save_ability":"constitution","half_on_save":true,"damage_dice":"3d8","damage_type":"thunder","add_casting_mod":false,"upcast":{"damage_dice":"1d8"},"duration":"Instantaneous","area":"The target and every foe at its spot","effect":"Constructs have disadvantage on the save","target":"spot","npc_lines":true}},
-    "scorching_ray": {"name":"Scorching Ray","level":2,"school":"Evocation","range":"ranged","reach":"long","combat":{"cost":"action","slot_level":2,"resolution":"attack","attack_kind":"ranged_spell","damage_dice":"2d6","damage_type":"fire","add_casting_mod":false,"projectiles":3,"upcast":{"projectiles":1},"duration":"Instantaneous","target":"one","npc_lines":true}}
+    "scorching_ray": {"name":"Scorching Ray","level":2,"school":"Evocation","range":"ranged","reach":"long","combat":{"cost":"action","slot_level":2,"resolution":"attack","attack_kind":"ranged_spell","damage_dice":"2d6","damage_type":"fire","add_casting_mod":false,"projectiles":3,"upcast":{"projectiles":1},"duration":"Instantaneous","target":"one","npc_lines":true}},
+    "misty_step": {"name":"Misty Step","level":2,"school":"Conjuration","combat":{"cost":"bonus","slot_level":2,"resolution":"effect","duration":"Instant","area":"Self","target":"self","effect":"Teleport one range band nearer or farther, provoking no opportunity attack"}},
+    "invisibility": {"name":"Invisibility","level":2,"school":"Illusion","concentration":true,"combat":{"cost":"action","slot_level":2,"resolution":"effect","duration":"Concentration, up to 1 hour","area":"Self","target":"self","effect":"Unseen: hidden until you attack, deal damage or cast a spell"}}
     };
   // A scroll an item grants, keyed by the spell it carries (from tools/gear_catalog.json effect.spell). A spell with no scroll
   // simply never appears among the loose leaves.

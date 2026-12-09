@@ -120,6 +120,7 @@
     *set {(("combat_enemy" & fss_i) & "_off_balance")} 0
     *set {(("combat_enemy" & fss_i) & "_off_balance_dc")} 0
     *set {(("combat_enemy" & fss_i) & "_off_balance_src")} ""
+    *set {(("combat_enemy" & fss_i) & "_sapped")} false
     *set {(("combat_enemy" & fss_i) & "_bleeding")} 0
     *set {(("combat_enemy" & fss_i) & "_bleeding_dc")} 0
     *set {(("combat_enemy" & fss_i) & "_bleeding_src")} ""
@@ -294,6 +295,25 @@
 *set favored_foe_expires_round 0
 *set combat_dual_shot_active false
 *set combat_dual_second_slot 0
+*comment WEAPON MASTERY (2026-12-08): Vex's mark, Cleave's second swing, Nick's turn, the mastery lines.
+*set combat_vex_target 0
+*set combat_hew_on false
+*set combat_hew_round 0
+*set combat_hew_ready_round 0
+*set combat_crusher_round 0
+*set combat_slasher_round 0
+*set combat_piercer_round 0
+*set combat_savage_round 0
+*set combat_brawler_round 0
+*set combat_vex_round 0
+*set combat_cleave_slot 0
+*set combat_cleave_on false
+*set combat_cleave_round 0
+*set combat_nick_round 0
+*set combat_offhand_free false
+*set combat_mastery_text ""
+*comment Each hand's mastery for the battle bar and the off-hand gate (Nick), worked out once as the fight starts.
+*gosub_scene weapon_mastery mastery_refresh_hands
 *set combat_reckless_active false
 *set combat_steady_armed false
 *set combat_steady_round 0
@@ -853,6 +873,9 @@
   *comment Dread Ambusher's Initiative Bonus (the Gloom Stalker, ranger level 3): the Wisdom modifier too. It counts only in an ambush; any other fight opens on the player.
   *if (feature_dread_ambusher)
     *set combat_init_score_1 + wis_mod
+  *comment Alert (the feat, PHB'24): the proficiency bonus too. Its swap with an ally is left out (no ally rolls a choice of order; COMBAT_ENGINE_PLAN.md 3.3).
+  *if (feat_alert)
+    *set combat_init_score_1 + prof_bonus
   *comment THE PLAYER ACTS FIRST UNLESS AMBUSHED (2026-10-02, from the fight log: a level-1 wizard with 7 HP lost 8 of 11 fights, often to damage taken before the first action;
   *comment two bad initiative rolls took the whole HP pool before a turn). A fight the story marks as an ambush (combat_enemy_advantage, set by the calling scene or by the
   *comment dungeon's darkness) keeps the honest roll, so an ambush still hurts; every other fight opens on the player's turn. Allies and enemies still sort among themselves.
@@ -1309,6 +1332,23 @@
 *set favored_foe_expires_round 0
 *set combat_dual_shot_active false
 *set combat_dual_second_slot 0
+*comment WEAPON MASTERY (2026-12-08): Vex's mark, Cleave's second swing, Nick's turn, the mastery lines.
+*set combat_vex_target 0
+*set combat_hew_on false
+*set combat_hew_round 0
+*set combat_hew_ready_round 0
+*set combat_crusher_round 0
+*set combat_slasher_round 0
+*set combat_piercer_round 0
+*set combat_savage_round 0
+*set combat_brawler_round 0
+*set combat_vex_round 0
+*set combat_cleave_slot 0
+*set combat_cleave_on false
+*set combat_cleave_round 0
+*set combat_nick_round 0
+*set combat_offhand_free false
+*set combat_mastery_text ""
 *set combat_reckless_active false
 *set combat_steady_armed false
 *set combat_steady_round 0
@@ -1344,6 +1384,7 @@
 *set combat_nonlethal_slot 0
 *comment Same reason for hiding: cover from one fight must not arm advantage in the next.
 *set combat_player_hidden false
+*set combat_player_invisible false
 *set combat_hide_uses 0
 *set ensnaring_armed false
 *set ensnaring_expires_round 0
@@ -1477,6 +1518,7 @@
 *label fight_cleanup_slot_loop
 *if (fc_i <= combat_enemy_slot_cap)
   *temp fc_p (("combat_enemy" & fc_i) & "_")
+  *set {(fc_p & "sapped")} false
   *set {(fc_p & "inflicts_condition")} false
   *set {(fc_p & "condition_name")} ""
   *set {(fc_p & "condition_icon")} ""
@@ -2092,7 +2134,10 @@
 *if (combat_enemy_hp <= 0)
   *gosub_scene combat_dice concentration_end fsto_p
 *elseif (fsto_dmg > 0)
+  *comment combat_conc_by_player: the player's own damage, for Mage Slayer's disadvantage on the save (combat_dice.txt concentration_damage_check).
+  *set combat_conc_by_player true
   *gosub_scene combat_dice concentration_damage_check fsto_p fsto_dmg 8
+  *set combat_conc_by_player false
 *return
 
 *comment Legacy fights use 0 Engaged, 1 Close, 2 Mid-Range, 3 Long Range; expanded6 uses 0 Engaged, 1 Close,
@@ -2325,6 +2370,10 @@
 *set check_flat_bonus_label combat_high_ground_attack_label
 *set check_dc_label ""
 *gosub_scene combat_movement combat_get_cover_ranged_defense_bonus "enemy" combat_active_target
+*comment Sharpshooter (the feat): the weapon shot ignores the cover (combat_atk_no_cover, set by the weapon attack around this call).
+*if (combat_atk_no_cover)
+  *set combat_cover_ranged_defense_bonus 0
+  *set combat_cover_ranged_defense_label ""
 *set check_dc + combat_cover_ranged_defense_bonus
 *set check_dc_label combat_cover_ranged_defense_label
 *return
@@ -2568,15 +2617,15 @@
 *if ((wizard_cantrip = chc_id) or (wizard_cantrip_2 = chc_id))
   *set combat_has_cantrip_ok true
   *return
-*if (wizard_cantrip_3 = chc_id)
+*if ((wizard_cantrip_3 = chc_id) or (wizard_cantrip_4 = chc_id))
   *set combat_has_cantrip_ok true
   *return
-*if ((warlock_cantrip = chc_id) or (warlock_cantrip_2 = chc_id))
+*if (((warlock_cantrip = chc_id) or (warlock_cantrip_2 = chc_id)) or (warlock_cantrip_3 = chc_id))
   *set combat_has_cantrip_ok true
   *return
 *if (chc_id = "booming_blade")
   *return
-*if ((bard_cantrip = chc_id) or (bard_cantrip_2 = chc_id))
+*if (((bard_cantrip = chc_id) or (bard_cantrip_2 = chc_id)) or (bard_cantrip_3 = chc_id))
   *set combat_has_cantrip_ok true
   *return
 *if (chc_id = "true_strike")
@@ -2876,6 +2925,13 @@
 *set check_skill combat_reaction_skill
 *set check_dc combat_enemy_ac
 *set check_add_prof_bonus true
+*comment WEAPON MASTERY (2026-12-08): the main hand's mastery applies to a reaction too (no Cleave: that is on the player's own turn). Vex's advantage is spent by this roll.
+*gosub_scene weapon_mastery mastery_active weapon
+*temp rrop_vexed false
+*if (((combat_vex_target > 0) and (combat_vex_target = combat_active_target)) and (combat_vex_round >= combat_round))
+  *set advantage true
+  *set combat_atk_vex true
+  *set rrop_vexed true
 *gosub combat_apply_weapon_magic_attack
 *gosub_scene combat_dice combat_attack_edge 0 combat_active_target ""
 *if (combat_edge_adv)
@@ -2903,6 +2959,8 @@
   *set check_silent true
 *gosub_scene dice_engine roll_d20_check
 *set check_flat_bonus 0
+*if (rrop_vexed)
+  *set combat_vex_target 0
 *set combat_roa_last_roll_banner check_last_banner
 *set combat_roa_last_dmg_roll_banner ""
 *if (check_success)
@@ -2958,6 +3016,9 @@
 *else
   *set combat_roa_last_line "$!{combat_enemy_epithet} breaks away before you can make the opening count."
   *set combat_roa_last_banner "[b][💨 Opportunity Attack Misses][/b]"
+*gosub combat_mastery_apply false
+*if (not(combat_mastery_text = ""))
+  *set combat_roa_last_banner "${combat_roa_last_banner}[n/]${combat_mastery_text}"
 *if (not(combat_save_quiet))
   ${combat_roa_last_line}
   *line_break
@@ -4065,6 +4126,7 @@
 *return
 
 *label fight_round_hub
+*set combat_ea_type ""
 *gosub combat_weapon_tags
 *comment A spell scroll's id (combat_scroll_id) lives only from the Read option to the end of its page; the hub clears it, so an ordinary cast never spends a scroll.
 *set combat_scroll_id ""
@@ -4199,6 +4261,9 @@
 *if (rebuke_armed)
   *line_break
   [b][🔥 Hellish Rebuke Armed — will trigger when a foe wounds you][/b]
+*if (lucky_armed)
+  *line_break
+  [b][🍀 Lucky: your next roll has advantage | ${lucky_points} luck left][/b]
 *if (shield_armed)
   *line_break
   [b][✨ Shield Ready — fires only when +5 AC can deflect a hit, then protects you until your next turn][/b]
@@ -4667,6 +4732,14 @@
 *temp combat_can_steady_aim false
 *if ((((feature_steady_aim) and (combat_player_bonus_left > 0)) and (combat_can_attack)) and ((not(combat_steady_armed)) and (not((combat_player_moved_round > 0) and (combat_player_moved_round = combat_round)))))
   *set combat_can_steady_aim true
+*comment HEW (Great Weapon Master, 2026-12-09): a melee critical or kill this turn (combat_hew_ready_round, combat_feat_on_hit) opens one more swing for the bonus action.
+*comment CHEF'S TREAT (Chef): eat one for temporary hit points equal to the proficiency bonus, a bonus action.
+*temp combat_can_hew false
+*if (((feat_great_weapon_master) and (combat_hew_ready_round = combat_round)) and (((combat_player_bonus_left > 0) and (not(combat_hew_round = combat_round))) and (not(weapon_type = "ranged"))))
+  *set combat_can_hew true
+*temp combat_can_chef_treat false
+*if (((feat_chef) and (chef_treats > 0)) and (combat_player_bonus_left > 0))
+  *set combat_can_chef_treat true
 *temp combat_bonus_available false
 *comment Lists every usable bonus-action feature so the auto-end check knows when a bonus action can still be spent.
 *if (((combat_can_hex) or (combat_can_healing_word)) or ((combat_can_second_wind) or (combat_can_rage)))
@@ -4684,6 +4757,8 @@
 *if (combat_can_magical_cunning)
   *set combat_bonus_available true
 *if (combat_can_steady_aim)
+  *set combat_bonus_available true
+*if ((combat_can_hew) or (combat_can_chef_treat))
   *set combat_bonus_available true
 *comment Movement option availability (2026-09-28): whether Push Forward/Fall Back should even show, checked
 *comment against EVERY living enemy, not just whichever one fight_pick_target (kill-priority, above) happened to
@@ -4854,8 +4929,10 @@
     *set combat_reach_epithet {(("combat_enemy" & cmr_best) & "_epithet")}
 *comment LIGHT (2026-11-25, PHB'24): after an attack this turn with a Light weapon in the Attack action (combat_light_attack_round, set in resolve_weapon_attack_choice), a Light sidearm can make one
 *comment off-hand attack as a bonus action: a free hand for it (no shield), and a foe in its reach. It keeps the turn alive like any other bonus-action feature.
+*comment NICK (weapon mastery, 2026-12-08, PHB'24): with Nick on either hand's weapon, the off-hand attack is part of the Attack action instead of a bonus action, once a turn (combat_nick_round).
+*temp combat_offhand_nick (((weapon_mastery_on = "nick") or (sidearm_mastery_on = "nick")) and (not(combat_nick_round = combat_round)))
 *temp combat_can_offhand false
-*if ((((combat_player_bonus_left > 0) and (combat_light_attack_round = combat_round)) and ((sidearm_light) and (not(shield_equipped)))) and ((not(sidearm_type = "ranged")) and (combat_sidearm_reach)))
+*if ((((combat_player_bonus_left > 0) or (combat_offhand_nick)) and (combat_light_attack_round = combat_round)) and ((((sidearm_light) and (not(shield_equipped))) and (not(combat_nick_round = combat_round))) and ((not(sidearm_type = "ranged")) and (combat_sidearm_reach))))
   *set combat_can_offhand true
   *set combat_bonus_available true
 *comment REACH CLASSES (2026-10-12, the user's call): touch, short (up to Close), medium (up to Mid-Range) and long (anywhere). Worked out here once per page: combat_reach_medium is the tier "medium" means in this fight, combat_in_short / combat_in_medium /
@@ -5238,6 +5315,11 @@
   *set combat_has_pool_1 true
 *if (slot_left_2 > 0)
   *set combat_has_pool_2 true
+*comment INVISIBILITY (2026-12-09): the spell holds while the player stays hidden; an attack from hiding (combat_hidden_attack_roll) gives the player away, and that ends it.
+*if ((combat_player_concentrating = "invisibility") and (not(combat_player_hidden)))
+  *gosub_scene combat_dice concentration_end "combat_player_"
+  [b][👁️ Your Invisibility ends][/b]
+  *line_break
 *temp cw_slot_1 ""
 *if (slot_left_1 <= 0)
   *set cw_slot_1 "no_slot_1"
@@ -5506,6 +5588,21 @@
     *set cw_ma_spec "already_active"
   *gosub combat_eval_spell_why "action" cw_ma_slot false cw_ma_spec true
   *set combat_why_mage_armor combat_why_res
+*comment MISTY STEP and INVISIBILITY (2026-12-09; 2nd level, the wizard's and warlock's lists, and the Fey-Touched and Shadow-Touched feats).
+*temp combat_why_misty_step "unowned"
+*if (known_misty_step)
+  *temp cw_ms_spec ""
+  *if (not(combat_can_fall_back))
+    *set cw_ms_spec "no_room"
+  *gosub combat_eval_spell_why "bonus" cw_slot_2 false cw_ms_spec true
+  *set combat_why_misty_step combat_why_res
+*temp combat_why_invisibility "unowned"
+*if (known_invisibility)
+  *temp cw_inv_spec ""
+  *if (combat_player_hidden)
+    *set cw_inv_spec "already_hidden"
+  *gosub combat_eval_spell_why "action" cw_slot_2 false cw_inv_spec true
+  *set combat_why_invisibility combat_why_res
 *temp combat_why_false_life "unowned"
 *temp combat_why_false_life_2 "unowned"
 *temp cw_fl_owned false
@@ -5834,7 +5931,7 @@
       *goto resolve_weapon_attack_choice
 
   *if (combat_can_offhand)
-    # [b][BONUS ACTION][/b] [b][Off-Hand Attack][/b] Strike with your ${sidearm}${combat_sidearm_tag}.
+    # [b]@{combat_offhand_nick [ATTACK]|[BONUS ACTION]}[/b] [b][Off-Hand Attack][/b] Strike with your ${sidearm}${combat_sidearm_tag}.
       *gosub_scene combat_movement fight_sidearm_reach_check
       *if (not(combat_reach_ok))
         ${combat_reach_msg}
@@ -6862,6 +6959,66 @@
       *line_break
       *goto fight_round_hub
 
+  *if (combat_why_misty_step = "")
+    # [b][BONUS ACTION][/b] [b][Misty Step][/b] Step through silver mist, out of reach of ${combat_enemy_epithet}.@{show_stat_hints  [Teleport one band away, no opportunity attack]|}
+      *comment A teleport: one band away from the nearest foe, as Fall Back moves, but no movement spent and nobody gets an opportunity attack (RAW 30 feet, one band here).
+      *gosub_scene combat_spells spend_spell_slot 2
+      *gosub_scene combat_movement fight_pick_nearest_target "fallback"
+      *gosub_scene combat_movement combat_shift_all_ranges "fallback"
+      *gosub fight_sync_target_in
+      *gosub_scene combat_movement combat_range_name combat_enemy_range
+      Silver mist folds around you, and you step out of it well clear of ${combat_enemy_epithet}.
+      *line_break
+      [b][🌫️ Misty Step — ${combat_range_display_name}][/b]
+      *line_break
+      *goto fight_bonus_spent
+
+  *if (combat_why_invisibility = "")
+    # [b][ACTION][/b] [b][Invisibility][/b] Fade from every eye until you strike or cast.@{show_stat_hints  [Concentration; hidden until you attack or cast]|}
+      *comment Unseen: the engine's hidden state (advantage on the next attack, foes cannot find you), held by concentration. Casting a spell ends it
+      *comment (combat_spells.txt spend_spell_slot), so does attacking (the hub check above) or losing concentration (concentration_end).
+      *gosub_scene combat_spells spend_spell_slot 2
+      *gosub_scene combat_dice concentration_begin "combat_player_" "invisibility"
+      *if (not(combat_conc_ended_banner = ""))
+        ${combat_conc_ended_banner}
+        *line_break
+      *set combat_player_hidden true
+      *set combat_player_invisible true
+      The light bends round you and slides away, and you are gone from every eye.
+      *line_break
+      [b][👻 Invisibility | Concentration][/b]
+      *line_break
+      *goto fight_action_spent
+
+  *if (((feat_lucky) and (lucky_points > 0)) and (not(lucky_armed)))
+    # [b][Lucky][/b] Hold a luck point ready, so your next roll has advantage.
+      *set lucky_armed true
+      *goto fight_round_hub
+
+  *if (combat_can_hew)
+    # [b][BONUS ACTION][/b] [b][Hew][/b] Follow the blow through with your ${weapon}.
+      *gosub_scene combat_movement fight_weapon_reach_check
+      *if (not(combat_reach_ok))
+        ${combat_reach_msg}
+        *line_break
+        *goto fight_round_hub
+      *set combat_hew_round combat_round
+      *set combat_hew_on true
+      *goto resolve_weapon_attack_choice
+
+  *if (combat_can_chef_treat)
+    # [b][BONUS ACTION][/b] [b][Chef's Treat][/b] Eat one of the treats you cooked.@{show_stat_hints  [+${prof_bonus} temporary HP | ${chef_treats} left]|}
+      *comment Temporary hit points do not stack: the higher of the two stays (5e). The treat is eaten once per page (a refresh reprints the line).
+      *if (not(combat_treat_locked)) or (not(locked_combat_treat_page_id = page_id))
+        *set combat_treat_locked true
+        *set locked_combat_treat_page_id page_id
+        *set chef_treats - 1
+        *if (temp_hp < prof_bonus)
+          *set temp_hp prof_bonus
+      [b][🍪 Chef's Treat | Temporary HP ${temp_hp} | ${chef_treats} treats left][/b]
+      *line_break
+      *goto fight_bonus_spent
+
   *if (combat_why_hellish_rebuke = "")
     # [b][Hellish Rebuke][/b] Hold a vengeful retort ready, to scorch whoever next wounds you.
       *set rebuke_armed true
@@ -7405,6 +7562,11 @@ You press the gnarled heart to your chest. It beats once against your palm, slow
 *if (not(combat_offhand_locked)) or (not(locked_combat_offhand_page_id = page_id))
   *set combat_throw_main_after equipped_weapon_id
   *set combat_throw_side_after equipped_sidearm_id
+  *comment NICK: the attack rides the Attack action (fight_check_enemy_hp spends nothing for it), once a turn.
+  *set combat_offhand_free false
+  *if (((weapon_mastery_on = "nick") or (sidearm_mastery_on = "nick")) and (not(combat_nick_round = combat_round)))
+    *set combat_offhand_free true
+  *set combat_nick_round combat_round
   *set combat_offhand_locked true
   *set locked_combat_offhand_page_id page_id
 *set equipped_weapon_id combat_throw_side_after
@@ -8899,6 +9061,9 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
   *comment Every targeted option re-syncs the HUD-picked target here, at the moment it's chosen, not just when the
   *comment page was built -- a click made while the page was already open would otherwise land on the stale target.
   *gosub_scene combat_movement fight_pick_target
+  *comment WEAPON MASTERY (2026-12-08): the property the weapon now in the main hand has for this character (mastery_now, "" for none); combat_mastery_apply below uses it.
+  *gosub_scene weapon_mastery mastery_active weapon
+  *set combat_mastery_text ""
   *comment LIGHT: an Attack-action attack with a Light weapon (a throw of one too) opens the off-hand attack for this round. Not the off-hand attack itself, and not a cantrip's weapon attack (True Strike, Booming Blade), which is the Magic action.
   *if (((weapon_light) and (not(combat_offhand_on))) and ((not(true_strike_on)) and (not(booming_armed))))
     *set combat_light_attack_round combat_round
@@ -8957,25 +9122,37 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
   *comment combat_active_target but does not re-sync that scratch -- the penalty would otherwise be decided by a
   *comment range left over from a previous turn (see the combat_target_range block in the hub).
   *comment Close Combat Shooter removes the penalty; Archery adds +2 to the roll (a ranged weapon only, never a spell).
+  *comment SHARPSHOOTER (the feat, PHB'24): a ranged weapon attack ignores cover (combat_atk_no_cover, read by combat_apply_player_ranged_terrain) and anyone in
+  *comment reach. CROSSBOW EXPERT (the feat): a crossbow's shot ignores anyone in reach. (Bows have no long-range penalty here; only a throw has one.)
+  *temp rwa_reach_free (fighting_style = "close_combat")
+  *if (feat_sharpshooter)
+    *set rwa_reach_free true
+  *if ((feat_crossbow_expert) and (((equipped_weapon_id = "light_crossbow") or (equipped_weapon_id = "heavy_crossbow")) or (equipped_weapon_id = "hand_crossbow")))
+    *set rwa_reach_free true
   *if (weapon_type = "ranged")
     *if (fighting_style = "archery")
       *set check_flat_bonus 2
+    *set combat_atk_no_cover feat_sharpshooter
     *gosub combat_apply_player_ranged_terrain
+    *set combat_atk_no_cover false
     *gosub_scene combat_movement combat_check_engaged
-    *if ((combat_any_engaged) and (not(fighting_style = "close_combat")))
+    *if ((combat_any_engaged) and (not(rwa_reach_free)))
       *set disadvantage true
       *comment dice_engine.txt reads this to print " (Disadvantage - in reach)" rather than a bare
       *comment "(Disadvantage)", so the player is told WHY. Cleared inside roll_d20_check on every call.
       *set combat_reach_pinned true
   *comment A throw is a ranged attack (PHB'24): elevation and Cover count, anyone Engaged with you gives disadvantage (Close Combat Shooter and Archery are for ranged weapons only), and so does a target
   *comment past the normal range (combat_throw_normal, worked out in the hub; combat_atk_long_range names it on the roll).
+  *comment Sharpshooter covers a throw too (a ranged weapon attack): no cover, no penalty for anyone in reach or for the long range.
   *if (combat_throw_on)
+    *set combat_atk_no_cover feat_sharpshooter
     *gosub combat_apply_player_ranged_terrain
+    *set combat_atk_no_cover false
     *gosub_scene combat_movement combat_check_engaged
-    *if (combat_any_engaged)
+    *if ((combat_any_engaged) and (not(feat_sharpshooter)))
       *set disadvantage true
       *set combat_reach_pinned true
-    *if ({(("combat_enemy" & combat_active_target) & "_range")} > combat_throw_normal)
+    *if (({(("combat_enemy" & combat_active_target) & "_range")} > combat_throw_normal) and (not(feat_sharpshooter)))
       *set disadvantage true
       *set combat_atk_long_range true
   *comment Reckless Attack: advantage on attack rolls made with Strength (a finesse weapon only when STR was the stat used).
@@ -8987,10 +9164,18 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
   *comment A fire arrow is a fire attack, so a greased target gives advantage (combat_attack_edge reads the tag).
   *if (combat_arrow_used = "fire")
     *set combat_attack_tag "fire"
+  *comment VEX (weapon mastery): advantage on the next attack roll at the foe a Vex hit marked, through the player's next turn; spent by this roll, hit or miss.
+  *temp rwa_vexed false
+  *if (((combat_vex_target > 0) and (combat_vex_target = combat_active_target)) and (combat_vex_round >= combat_round))
+    *set advantage true
+    *set combat_atk_vex true
+    *set rwa_vexed true
   *gosub combat_apply_weapon_magic_attack
   *gosub combat_hidden_attack_roll
   *gosub_scene dice_engine roll_d20_check
   *set check_flat_bonus 0
+  *if (rwa_vexed)
+    *set combat_vex_target 0
   *if (check_success)
     *set combat_player_dmg_type weapon_damage_type
     *comment The weapon's own die (combat_dice.txt weapon_die_sides, from weapon_damage), never its category's.
@@ -9008,6 +9193,9 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
       *set combat_player_dmg_bonus str_mod
     *comment LIGHT: the off-hand attack adds no ability modifier to its damage unless the modifier is negative (PHB'24), or the fighting style is Two-Weapon Fighting (2026-11-25), which keeps it.
     *if (((combat_offhand_on) and (combat_player_dmg_bonus > 0)) and (not(fighting_style = "two_weapon")))
+      *set combat_player_dmg_bonus 0
+    *comment CLEAVE (weapon mastery): the second swing adds no ability modifier to its damage unless the modifier is negative (PHB'24).
+    *if ((combat_cleave_on) and (combat_player_dmg_bonus > 0))
       *set combat_player_dmg_bonus 0
     *comment True Strike: the spellcasting modifier replaces the Strength or Dexterity one, and the player may turn the damage to Radiant. The level 5 Radiant dice are rolled with the hit, in combat_dice.txt.
     *if (true_strike_on)
@@ -9048,6 +9236,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *gosub combat_arrow_apply
     *if ((not(combat_sneak_attack_triggered)) and (combat_enemy_hp <= 0))
       *gosub_scene combat_prose pick_weapon_death_flavor
+  *gosub combat_mastery_apply true
   *set combat_weapon_attack_locked true
   *set locked_combat_weapon_attack_page_id page_id
 *if (check_success)
@@ -9239,6 +9428,10 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
           $!{combat_enemy_epithet} grits their teeth and holds their ground.
         *line_break
         [b][💪 ${combat_enemy_name} holds their nerve][/b]
+*comment WEAPON MASTERY (2026-12-08): what the weapon's mastery did on this attack (combat_mastery_apply, inside the lock above).
+*if (not(combat_mastery_text = ""))
+  *line_break
+  ${combat_mastery_text}
 *comment The attack's last banner ends here with a break, unless this blow ended the fight: fight_victory opens with its own break, so a second one would print an empty line. The sync and the dead check are
 *comment repeated by fight_check_enemy_hp below and change nothing a second time.
 *gosub fight_sync_target_out
@@ -9264,6 +9457,8 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *return
 
 *label fight_check_enemy_hp
+*comment Elemental Adept's marker belongs to the player's own spell, which is done by here (combat_dice.txt ea_spell_begin).
+*set combat_ea_type ""
 *comment Shared tail for every damage-dealing option (weapon/sidearm attacks AND every damage spell/cantrip).
 *comment combat_pending_spend_is_attack is set true by resolve_weapon_attack_choice alone, just above, right
 *comment before it *goto's here -- read and reset immediately so it can never leak into whatever reaches this
@@ -9272,6 +9467,12 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *set combat_pending_spend_is_attack false
 *comment The off-hand attack spends the bonus action, not an attack (read before the hands are put back below clears the flag).
 *temp fceh_offhand combat_offhand_on
+*comment NICK: an off-hand attack that rode the Attack action spends nothing (fight_offhand_attack).
+*temp fceh_offhand_free combat_offhand_free
+*set combat_offhand_free false
+*comment HEW (Great Weapon Master): the extra swing spends the bonus action, not an attack.
+*temp fceh_hew combat_hew_on
+*set combat_hew_on false
 *gosub fight_undead_fortitude
 *gosub fight_sync_target_out
 *gosub fight_check_all_dead
@@ -9309,6 +9510,19 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *goto fight_victory
 *gosub_scene combat_dice concentration_reconcile
 *gosub_scene combat_movement fight_pick_target
+*comment CLEAVE (weapon mastery, 2026-12-08): the hit marked a second foe beside the first (combat_mastery_apply). Swing at it on its own page, as Dual Shot's second
+*comment shot does; the second pass has combat_cleave_on set (no ability modifier, no further Cleave) and falls through to spend the one attack.
+*if (combat_cleave_slot > 0)
+  *temp fceh_cleave_slot combat_cleave_slot
+  *set combat_cleave_slot 0
+  *if ({(("combat_enemy" & fceh_cleave_slot) & "_hp")} > 0)
+    *set combat_cleave_on true
+    *set combat_player_chosen_target fceh_cleave_slot
+    *page_break Carry the swing on…
+    *goto resolve_weapon_attack_choice
+*if (combat_cleave_on)
+  *set combat_cleave_on false
+  *set combat_player_chosen_target 0
 *if (combat_dual_shot_active)
   *comment Dual Shot: the first shot is done. Start the second one, on its own page, at the second target. The shot spends the one attack once the
   *comment second shot comes back through here (the second pass has combat_dual_second_slot cleared and falls through to the spend below).
@@ -9322,7 +9536,9 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
       *goto resolve_weapon_attack_choice
   *set combat_dual_shot_active false
   *set combat_player_chosen_target 0
-*if (fceh_offhand)
+*if ((fceh_offhand) and (fceh_offhand_free))
+  *goto fight_round_hub
+*if ((fceh_offhand) or (fceh_hew))
   *goto fight_bonus_spent
 *if (fceh_is_attack)
   *goto fight_attack_spent
@@ -9457,6 +9673,198 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *set combat_maneuver_result 2
     *gosub_scene combat_dice condition_apply cma_p "frightened" 1 0 "combat_player_menacing_attack"
 *set check_success cma_cs
+*return
+
+*comment WEAPON MASTERY (2026-12-08, PHB'24; weapon_mastery.txt, COMBAT_ENGINE_PLAN.md 3.2c). Called inside the attack's replay lock, after the hit or the miss is
+*comment resolved (resolve_weapon_attack_choice, and the player's opportunity attack and Riposte in resolve_reverse_oa_player), with mastery_now the property the
+*comment weapon has for this character. It does what the property does and writes the attack's report lines to combat_mastery_text, printed after the attack's
+*comment own banners (a replay reprints them without doing anything twice). check_success is the ATTACK's result and is put back. cmap_can_cleave: false on a
+*comment reaction, which is off the player's turn.
+*comment   Sap     a hit: the foe's next attack roll before the player's next turn has disadvantage (combat_enemyN_sapped, combat_dice.txt resolve_enemy_attack).
+*comment   Vex     a hit that deals damage: advantage on the player's next attack roll at that foe through the player's next turn (combat_vex_target, _round).
+*comment   Topple  a hit: a Constitution save against 8 + the attack's ability modifier + proficiency, or Prone.
+*comment   Push    a hit: a Large or smaller foe goes one step away (forced movement, no opportunity attack), the step a Shove makes.
+*comment   Slow    a hit that deals damage: Slowed until its next turn ends (the condition Ray of Frost and the Ice Arrow give: no Dash).
+*comment   Graze   a miss: damage equal to the attack's ability modifier, if above 0, of the weapon's type; resistances apply.
+*comment   Cleave  a melee hit, once a turn: a second foe Engaged with the player (the weakest) is marked for a second swing (combat_cleave_slot, fight_check_enemy_hp).
+*comment   Nick    nothing here; fight_offhand_attack and the hub's off-hand gate read it.
+*label combat_mastery_apply
+*params cmap_can_cleave
+*set combat_mastery_text ""
+*comment The weapon feats ride the same call and the same report (combat_feat_on_hit, below): their lines follow the mastery's.
+*gosub combat_feat_on_hit cmap_can_cleave
+*if (mastery_now = "")
+  *set combat_mastery_text combat_feat_text
+  *return
+*temp cmap_cs check_success
+*temp cmap_p (("combat_enemy" & combat_active_target) & "_")
+*temp cmap_name combat_enemy_name
+*comment The ability modifier the attack used (check_stat; True Strike uses the spellcasting one).
+*temp cmap_mod str_mod
+*if (check_stat = "dex")
+  *set cmap_mod dex_mod
+*if (check_stat = "int")
+  *set cmap_mod int_mod
+*if (check_stat = "wis")
+  *set cmap_mod wis_mod
+*if (check_stat = "cha")
+  *set cmap_mod cha_mod
+*if (cmap_cs)
+  *if ((mastery_now = "sap") and (combat_enemy_hp > 0))
+    *set {(cmap_p & "sapped")} true
+    *set combat_mastery_text "[b][🔨 Sap: ${cmap_name} has disadvantage on its next attack][/b]"
+  *if (((mastery_now = "vex") and (combat_enemy_hp > 0)) and (combat_player_dmg_dealt > 0))
+    *set combat_vex_target combat_active_target
+    *set combat_vex_round (combat_round + 1)
+    *set combat_mastery_text "[b][🎯 Vex: your next attack on ${cmap_name} has advantage][/b]"
+  *if (((mastery_now = "slow") and (combat_enemy_hp > 0)) and (combat_player_dmg_dealt > 0))
+    *gosub_scene combat_dice condition_apply cmap_p "slowed" 1 0 ""
+    *set combat_mastery_text "[b][🐌 Slow: ${cmap_name} can't Dash on its next turn][/b]"
+  *if ((mastery_now = "topple") and (combat_enemy_hp > 0))
+    *if ({(cmap_p & "prone")})
+      *set combat_mastery_text "[b][🦶 Topple: ${cmap_name} is already down][/b]"
+    *else
+      *temp cmap_dc ((8 + cmap_mod) + prof_bonus)
+      *set combat_save_quiet true
+      *gosub_scene combat_dice resolve_save cmap_p "constitution" "Constitution" cmap_dc 0
+      *set combat_save_quiet false
+      *temp cmap_save combat_save_banner_0
+      *if (check_success)
+        *gosub_scene combat_dice prone_apply cmap_p
+        *set combat_mastery_text "${cmap_save}[n/][b][🦶 Topple: ${cmap_name} is knocked Prone][/b]"
+      *else
+        *set combat_mastery_text "${cmap_save}[n/][b][💪 Topple: ${cmap_name} keeps their feet][/b]"
+  *if ((mastery_now = "push") and (combat_enemy_hp > 0))
+    *gosub combat_size_rank combat_enemy_size
+    *if (combat_size_rank_value >= 4)
+      *set combat_mastery_text "[b][💪 Push: ${cmap_name} is too big to drive back][/b]"
+    *else
+      *gosub fight_sync_target_out
+      *temp cmap_before {(cmap_p & "range")}
+      *gosub_scene combat_movement combat_shift_target_range combat_active_target "away"
+      *gosub fight_sync_target_in
+      *if (combat_enemy_range > cmap_before)
+        *gosub_scene combat_movement combat_range_name combat_enemy_range
+        *set combat_mastery_text "[b][💥 Push: ${cmap_name} is driven back to ${combat_range_display_name}][/b]"
+      *else
+        *set combat_mastery_text "[b][💪 Push: ${cmap_name} has nowhere to go][/b]"
+  *if ((((mastery_now = "cleave") and (cmap_can_cleave)) and ((not(combat_cleave_on)) and (not(combat_cleave_round = combat_round)))) and ((not(weapon_type = "ranged")) and (not(combat_throw_on))))
+    *temp cmap_i 1
+    *temp cmap_best 0
+    *temp cmap_best_hp 0
+    *label combat_mastery_cleave_loop
+    *if (cmap_i <= combat_enemy_slot_cap)
+      *temp cmap_hp {(("combat_enemy" & cmap_i) & "_hp")}
+      *temp cmap_range {(("combat_enemy" & cmap_i) & "_range")}
+      *if (((not(cmap_i = combat_active_target)) and (cmap_hp > 0)) and (cmap_range <= 0))
+        *if ((cmap_best = 0) or (cmap_hp < cmap_best_hp))
+          *set cmap_best cmap_i
+          *set cmap_best_hp cmap_hp
+      *set cmap_i + 1
+      *goto combat_mastery_cleave_loop
+    *if (cmap_best > 0)
+      *set combat_cleave_slot cmap_best
+      *set combat_cleave_round combat_round
+      *temp cmap_second {(("combat_enemy" & cmap_best) & "_name")}
+      *set combat_mastery_text "[b][⚔️ Cleave: the swing carries on toward ${cmap_second}][/b]"
+*else
+  *if ((mastery_now = "graze") and ((cmap_mod > 0) and (combat_enemy_hp > 0)))
+    *set combat_player_dmg_type weapon_damage_type
+    *set combat_player_dmg_dealt cmap_mod
+    *gosub_scene combat_dice apply_outgoing_damage_resist_vuln
+    *temp cmap_graze combat_player_dmg_dealt
+    *set combat_enemy_hp - cmap_graze
+    *if (combat_enemy_hp < 0)
+      *set combat_enemy_hp 0
+    *gosub fight_sync_target_out
+    *if (combat_enemy_hp <= 0)
+      *set combat_mastery_text "[b][🩸 Graze: ${cmap_graze} damage${combat_outgoing_dmg_suffix} | @{combat_is_nonlethal 🏳️|💀} ${cmap_name} @{combat_is_nonlethal Beaten|Defeated}][/b]"
+    *else
+      *set combat_mastery_text "[b][🩸 Graze: the edge still bites for ${cmap_graze} damage${combat_outgoing_dmg_suffix}][/b]"
+*if (not(combat_feat_text = ""))
+  *if (combat_mastery_text = "")
+    *set combat_mastery_text combat_feat_text
+  *else
+    *set combat_mastery_text ((combat_mastery_text & "[n/]") & combat_feat_text)
+*set check_success cmap_cs
+*return
+
+*comment THE WEAPON FEATS' ON-HIT EFFECTS (2026-12-09, PHB'24; COMBAT_ENGINE_PLAN.md 3.3). Called by combat_mastery_apply, so inside the attack's replay lock,
+*comment with check_success the attack's result; writes its lines to combat_feat_text. Each is once a turn (its _round stamp), as RAW.
+*comment   Crusher  a bludgeoning hit: a foe no more than one size larger goes one step away (as Push); a critical: the player's next attack on it has advantage (as Vex).
+*comment   Slasher  a slashing hit: the foe is Slowed (as the Slow mastery); a critical: its next attack has disadvantage (as Sap).
+*comment   Great Weapon Master  a melee critical or kill on the player's own turn (cfoh_own_turn): Hew, one more swing for the bonus action (the hub's option).
+*comment The critical-hit riders last to the player's next attack (Vex) or the foe's next attack (Sap), not to the start of the player's next turn: the nearest the engine has.
+*label combat_feat_on_hit
+*params cfoh_own_turn
+*set combat_feat_text ""
+*if (not(check_success))
+  *return
+*temp cfoh_p (("combat_enemy" & combat_active_target) & "_")
+*temp cfoh_name combat_enemy_name
+*temp cfoh_type weapon_damage_type
+*temp cfoh_line ""
+*if ((((feat_crusher) and (cfoh_type = "bludgeoning")) and (combat_enemy_hp > 0)) and (not(combat_crusher_round = combat_round)))
+  *set combat_crusher_round combat_round
+  *gosub combat_size_rank combat_enemy_size
+  *temp cfoh_foe_rank combat_size_rank_value
+  *gosub combat_size_rank player_size
+  *if (cfoh_foe_rank <= (combat_size_rank_value + 1))
+    *gosub fight_sync_target_out
+    *temp cfoh_before {(cfoh_p & "range")}
+    *gosub_scene combat_movement combat_shift_target_range combat_active_target "away"
+    *gosub fight_sync_target_in
+    *if (combat_enemy_range > cfoh_before)
+      *gosub_scene combat_movement combat_range_name combat_enemy_range
+      *set cfoh_line "[b][🔨 Crusher: ${cfoh_name} is knocked back to ${combat_range_display_name}][/b]"
+  *if (combat_player_crit)
+    *set combat_vex_target combat_active_target
+    *set combat_vex_round (combat_round + 1)
+    *if (not(cfoh_line = ""))
+      *set cfoh_line (cfoh_line & "[n/]")
+    *set cfoh_line (cfoh_line & "[b][🔨 Crusher: your next attack on ${cfoh_name} has advantage][/b]")
+  *gosub combat_feat_line cfoh_line
+  *set cfoh_line ""
+*comment Tavern Brawler (the feat): once a turn an unarmed hit shoves the foe one step away (the step a Shove or Push makes), a foe no more than one size larger.
+*if ((((feat_tavern_brawler) and (weapon = "unarmed")) and (combat_enemy_hp > 0)) and (not(combat_brawler_round = combat_round)))
+  *set combat_brawler_round combat_round
+  *gosub combat_size_rank combat_enemy_size
+  *temp cfoh_tb_rank combat_size_rank_value
+  *gosub combat_size_rank player_size
+  *if (cfoh_tb_rank <= (combat_size_rank_value + 1))
+    *gosub fight_sync_target_out
+    *temp cfoh_tb_before {(cfoh_p & "range")}
+    *gosub_scene combat_movement combat_shift_target_range combat_active_target "away"
+    *gosub fight_sync_target_in
+    *if (combat_enemy_range > cfoh_tb_before)
+      *gosub_scene combat_movement combat_range_name combat_enemy_range
+      *set cfoh_line "[b][👊 Tavern Brawler: ${cfoh_name} is shoved back to ${combat_range_display_name}][/b]"
+      *gosub combat_feat_line cfoh_line
+      *set cfoh_line ""
+*if ((((feat_slasher) and (cfoh_type = "slashing")) and (combat_enemy_hp > 0)) and (not(combat_slasher_round = combat_round)))
+  *set combat_slasher_round combat_round
+  *gosub_scene combat_dice condition_apply cfoh_p "slowed" 1 0 ""
+  *set cfoh_line "[b][🗡️ Slasher: ${cfoh_name} is slowed][/b]"
+  *if (combat_player_crit)
+    *set {(cfoh_p & "sapped")} true
+    *set cfoh_line (cfoh_line & "[n/][b][🗡️ Slasher: ${cfoh_name} has disadvantage on its next attack][/b]")
+  *gosub combat_feat_line cfoh_line
+  *set cfoh_line ""
+*if ((((feat_great_weapon_master) and (cfoh_own_turn)) and ((not(weapon_type = "ranged")) and (not(combat_throw_on)))) and ((not(combat_hew_on)) and (not(combat_hew_round = combat_round))))
+  *if ((combat_player_crit) or (combat_enemy_hp <= 0))
+    *set combat_hew_ready_round combat_round
+    *set cfoh_line "[b][🪓 Great Weapon Master: a bonus action can Hew once more][/b]"
+    *gosub combat_feat_line cfoh_line
+*return
+
+*label combat_feat_line
+*params cfl_line
+*if (cfl_line = "")
+  *return
+*if (combat_feat_text = "")
+  *set combat_feat_text cfl_line
+*else
+  *set combat_feat_text ((combat_feat_text & "[n/]") & cfl_line)
 *return
 
 *comment SPECIAL ARROWS (2026-10-15, Fire Arrow and Ice Arrow). Called inside the weapon-hit lock right after the weapon's own hit is resolved. combat_arrow_used is the arrow loosed ("fire", "ice" or ""). On a hit that leaves the target standing it adds 1d4 of its
@@ -10793,6 +11201,11 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *else
   [b][🔎 ${combat_enemy_name} searches for you][/b]
   *line_break
+*if (combat_player_invisible)
+  *comment Invisible (the spell): no foe finds the player by searching; only the player's own attack or cast, or lost concentration, ends it.
+  [b][👻 ${combat_enemy_name} cannot find you][/b]
+  *line_break
+  *return
 *if ((chet_moved) and (combat_enemy_range <= 1))
   *set combat_player_hidden false
   *gosub_scene combat_prose flavor_hidden_found_auto
@@ -11165,6 +11578,13 @@ ${fes_banner}
 *temp cnt_kind {("combat_turn_kind_" & combat_current_turn_index)}
 *temp cnt_slot {("combat_turn_slot_" & combat_current_turn_index)}
 *if (cnt_kind = "player")
+  *comment SAP (weapon mastery, 2026-12-08): a sapped foe's disadvantage lasts until the start of the player's next turn, which is here.
+  *set combat_enemy1_sapped false
+  *set combat_enemy2_sapped false
+  *set combat_enemy3_sapped false
+  *set combat_enemy4_sapped false
+  *set combat_enemy5_sapped false
+  *set combat_enemy6_sapped false
   *comment Reckless Attack lasts until the start of the player's next turn, which is right here. So do both Shield
   *comment states: a fired Shield's +5 expires, and an unused held reaction must be declared again for the new turn.
   *set combat_reckless_active false

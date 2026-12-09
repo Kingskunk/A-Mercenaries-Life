@@ -33,6 +33,7 @@
     *gosub_scene equipment sell_gear "lamp_oil"
     *set burner_fuel 5
     *set cb_poured true
+*set check_crafting true
 *gosub_scene dice_engine roll_skill_check craft_dc "nature" "" "medicine" "" "" ""
 *set craft_ok check_success
 *temp cb_minutes 25
@@ -237,6 +238,7 @@
   *set craft_text "You have no ${craft_b_name} left."
   *return
 *comment The better of Survival and Nature against the dish's DC.
+*set check_crafting true
 *gosub_scene dice_engine roll_skill_check craft_dc "survival" "" "nature" "" "" ""
 *set craft_ok check_success
 *temp cc_flag ("recipe_" & craft_potion)

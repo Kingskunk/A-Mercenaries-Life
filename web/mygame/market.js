@@ -140,6 +140,8 @@
 
   // Price a cart: { buy: {id: qty}, sell: {id: qty} } against a market. opts.sellBonusPct raises every payout by that percent (the player's Charisma earns it; it stays safe while the buy-back share times it is under 1). `base` is the base price of a good in copper (a number map or a function). Returns the lines, the totals, and every
   // reason the cart cannot go through (problems); ok is true only with none. Nothing is changed.
+  // opts.buyDiscountPct(id), when given, takes that percent off what the player pays for one good (the Crafter feat: 20 off a nonmagical good; trade.js).
+  function buyDiscount(opts, id) { var f = opts && opts.buyDiscountPct; return 1 - Math.min(100, Math.max(0, num(typeof f === "function" ? f(id) : 0))) / 100; }
   function quote(state, def, cart, base, opts) {
     var bonus = 1 + Math.max(0, num(opts && opts.sellBonusPct)) / 100;
     var basePrice = typeof base === "function" ? base : (base ? function (id) { return num(base[id]); } : function (id) { var g0 = good(def, id); return g0 ? num(g0.base) : 0; });
@@ -154,7 +156,8 @@
       if (n > S) { problem(id + ": only " + S + " on the shelf"); n = S; }
       if (n <= 0) return;
       var sum = 0, first = 0, last = 0, s = S, i;
-      for (i = 0; i < n; i++) { var p = g.fixed ? b : ask(b, s, g.target, g.mult, g.hi); if (i === 0) first = p; last = p; sum += p; s -= 1; }
+      var disc = buyDiscount(opts, id);
+      for (i = 0; i < n; i++) { var p = (g.fixed ? b : ask(b, s, g.target, g.mult, g.hi)) * disc; if (i === 0) first = p; last = p; sum += p; s -= 1; }
       var total = Math.ceil(sum - 1e-9);
       q.buy.push({ id: id, qty: n, total: total, first: first, last: last });
       q.buyTotal += total;
@@ -189,7 +192,7 @@
     var b = num(g.base), bonus = 1 + Math.max(0, num(opts && opts.sellBonusPct)) / 100, S = num(state.stock[id]), pct = num(g.buyPct, 0.5);
     for (i = 0; i < count; i++) {
       var k = from + i;
-      if (kind === "buy") { if (k >= S) break; out.push(g.fixed ? b : ask(b, S - k, g.target, g.mult, g.hi)); }
+      if (kind === "buy") { if (k >= S) break; out.push((g.fixed ? b : ask(b, S - k, g.target, g.mult, g.hi)) * buyDiscount(opts, id)); }
       else out.push((g.fixed ? b * pct : bid(b, S + k + 1, g.target, pct, g.mult, g.need, g.worldRatio, g.unstocked, g.hi)) * bonus);
     }
     return out;

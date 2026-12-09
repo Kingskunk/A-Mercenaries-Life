@@ -57,7 +57,12 @@
     // Animal Speaker (the Wild Heart barbarian, level 3): a ritual, granted, in no slot.
     { flag: "feature_animal_speaker", id: "speak_with_animals", desc: "Animal Speaker: you can cast Speak with Animals as a ritual, with no spell slot." },
     // Gloom Stalker Spells (the Gloom Stalker ranger, level 3): always prepared, in no slot, but cast with a ranger spell slot (origin overrides the pact line).
-    { flag: "feature_dread_ambusher", id: "disguise_self", desc: "Gloom Stalker Spells: Disguise Self is always prepared and takes no place among your chosen spells.", origin: "Granted by the Gloom Stalker's path. It is always prepared." }
+    { flag: "feature_dread_ambusher", id: "disguise_self", desc: "Gloom Stalker Spells: Disguise Self is always prepared and takes no place among your chosen spells.", origin: "Granted by the Gloom Stalker's path. It is always prepared." },
+    // Fey-Touched and Shadow-Touched (the feats, 2026-12-09): Misty Step or Invisibility, and the spell chosen with the feat (idStat names the stat holding its id).
+    { flag: "feat_fey_touched", id: "misty_step", desc: "Fey-Touched: you know Misty Step, and the feat gave you a slot to cast it with.", origin: "Granted by the Fey-Touched feat." },
+    { flag: "feat_fey_touched", idStat: "feat_fey_spell", desc: "Fey-Touched: you know this spell, and the feat gave you a slot to cast it with.", origin: "Granted by the Fey-Touched feat." },
+    { flag: "feat_shadow_touched", id: "invisibility", desc: "Shadow-Touched: you know Invisibility, and the feat gave you a slot to cast it with.", origin: "Granted by the Shadow-Touched feat." },
+    { flag: "feat_shadow_touched", idStat: "feat_shadow_spell", desc: "Shadow-Touched: you know this spell, and the feat gave you a slot to cast it with.", origin: "Granted by the Shadow-Touched feat." }
   ];
 
   // Spells that can be cast outside a fight, and the dossier label that does it (choicescript_stats.txt).
@@ -79,11 +84,12 @@
         source: slots[i] === "item_cantrip" ? "item" : "own", prepared: truthy(s["prepared_" + id]) });
     }
     INVOCATION_SPELLS.forEach(function (g) {
-      if (!truthy(s[g.flag]) || seen[g.id]) return;
-      var meta = window.spellById && window.spellById(g.id);
+      var gid = g.idStat ? String(s[g.idStat] || "") : g.id;
+      if (!gid || !truthy(s[g.flag]) || seen[gid]) return;
+      var meta = window.spellById && window.spellById(gid);
       if (!meta) return;
-      seen[g.id] = true;
-      out.push({ id: g.id, meta: meta, desc: g.desc, source: "pact", origin: g.origin });
+      seen[gid] = true;
+      out.push({ id: gid, meta: meta, desc: g.desc, source: "pact", origin: g.origin });
     });
     return out;
   }

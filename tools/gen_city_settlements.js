@@ -138,6 +138,16 @@ const SETTLEMENTS = {
       leave: { name: "Leave Addercombe", steps: [S("adc_menu", "ow_here", "harwick/addercombe/addercombe.txt")], done: "You take the road out of Addercombe." }
     }
   },
+  // Caldby: the Notice Board is in the Gathering Hall, the inn is The Bellwether, and the way out is the road out of the village.
+  caldby: {
+    name: "Caldby", start: "caldby", startScene: "harwick/caldby/caldby", hubFile: "harwick/caldby/caldby.txt", hubLabels: ["caldby", "cb_menu", "cb_return"],
+    files: ["harwick/caldby/bellwether.txt", "harwick/caldby/caldby_gathering_hall.txt", "harwick/caldby/caldby_market.txt"],
+    services: {
+      board: { name: "Notice Board", seen: "cb_hall_seen", steps: [S("cb_menu", "cb_gh", "harwick/caldby/caldby.txt"), S("cb_gh_front", "cb_gh_board", "harwick/caldby/caldby_gathering_hall.txt")], done: "You are at the Notice Board." },
+      inn: { name: "The Bellwether", seen: "cb_bw_seen", steps: [S("cb_menu", "cb_bw", "harwick/caldby/caldby.txt")], done: "You are at The Bellwether." },
+      leave: { name: "Leave Caldby", steps: [S("cb_menu", "ow_here", "harwick/caldby/caldby.txt")], done: "You take the road out of Caldby." }
+    }
+  },
   // Dennholt: the Bounty Board is at Dennholt Castle Gate, the inn is The Pick and Bridle, and the way out is the road out of the castle village.
   dennholt: {
     name: "Dennholt", start: "dennholt", startScene: "forts/dennholt/dennholt", hubFile: "forts/dennholt/dennholt.txt", hubLabels: ["dennholt", "dnh_menu", "dnh_return"],

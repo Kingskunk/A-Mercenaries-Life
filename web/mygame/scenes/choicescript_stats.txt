@@ -39,6 +39,12 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
       *goto codex_cast
   # [Abilities & Grimoire: Spells, Traits & Mechanics]
     *goto codex_abilities
+  *if ((mastery_slots > 0) and (not(combat_engaged)))
+    # [Weapon Mastery: The Kinds of Weapon You Have Mastered]
+      *goto_scene weapon_mastery mastery_change
+  *if ((feats_taken < feats_due) and (not(combat_engaged)))
+    # [Feat: Choose the Feat Your Level Has Earned]
+      *goto_scene feats feat_from_dossier
   # @{show_stat_hints [Settings: Disable Numeric Stat Hints]|[Settings: Enable Numeric Stat Hints]}
     *set show_stat_hints not(show_stat_hints)
     *goto_scene choicescript_stats
@@ -534,6 +540,35 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *set spell_cast_toast "Heroic Inspiration: your next check that has no advantage will roll with advantage. It is kept if the check already has advantage."
 *finish
 
+*comment Lucky (the feat, 2026-12-09): the sidebar's Use arms a luck point for the next roll that has no advantage (dice_engine.txt roll_d20_check, combat_dice.txt
+*comment resolve_save); pressing it again puts it away. Fixed-value sets, as Heroic Inspiration's.
+*label codex_lucky_arm
+*if (lucky_armed)
+  *set lucky_armed false
+  *set spell_cast_toast "You put your luck away. It is still yours."
+  *finish
+*if (lucky_points < 1)
+  *set spell_cast_toast "You have no luck left until you sleep."
+  *finish
+*set lucky_armed true
+*set spell_cast_toast "Lucky: your next roll that has no advantage will roll with advantage."
+*finish
+
+*comment Chef (the feat): the sidebar's Use eats one treat for temporary hit points equal to the proficiency bonus (they do not stack; the higher stays).
+*comment The one-shot runs once per page (codex_treat_locked), since the page underneath replays when the dossier closes.
+*label codex_chef_treat
+*if (chef_treats < 1)
+  *set spell_cast_toast "You have no treats left."
+  *finish
+*if (not(combat_treat_locked)) or (not(locked_combat_treat_page_id = page_id))
+  *set combat_treat_locked true
+  *set locked_combat_treat_page_id page_id
+  *set chef_treats - 1
+  *if (temp_hp < prof_bonus)
+    *set temp_hp prof_bonus
+*set spell_cast_toast "You eat one of your treats. Temporary HP ${temp_hp}, ${chef_treats} treats left."
+*finish
+
 *label codex_cast_mage_armor
 *if (combat_engaged)
   You cannot work a spell like this in the middle of a fight.
@@ -673,6 +708,8 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 *set level_up_from character_level
 *temp lu_next (character_level + 1)
 *temp lu_hp_gain (hit_die_max + con_mod)
+*if (feat_tough)
+  *set lu_hp_gain + 2
 *temp lu_hp_after (hp_max + lu_hp_gain)
 [b]LEVEL UP[/b]
 [i]The weeks of drilling and the work behind you have settled into something you can lean on[/i]
@@ -700,6 +737,13 @@ Cast, read your abilities, or change interface settings. Rest and Wait are in th
 [b][⭐ Level ${character_level} | Max HP ${hp_max} | HP ${hp_current} / ${hp_max} | Proficiency +${prof_bonus}][/b]
 *gosub_scene character_progression level_up_banner
 *gosub_scene character_progression level_up_features
+*comment FEATS (2026-12-08, feats.txt): a feat owed is taken last, after the class's own features. *goto_scene, not *gosub_scene, so the feat pages
+*comment begin and end in feats.txt and a refresh replays each cleanly; they come back to the dossier themselves. The feat starts a page of its own (a refresh
+*comment resumes from the start of the scene the page began in), except after the Fighter's mastery pick, which has already turned the page.
+*if (feats_taken < feats_due)
+  *if (not(character_class = "fighter"))
+    *page_break On to the feat…
+  *goto_scene feats feat_from_levelup
 *page_break Back to the dossier…
 *goto_scene choicescript_stats
 
@@ -872,6 +916,14 @@ You change into it and settle the fit.
     *if (not(expertise_1 = "none"))
       *line_break
       • [b]Canny:[/b] Double proficiency bonus on ${expertise_1} checks.
+  *if (feats_taken > 0)
+    *gosub_scene feats feat_list_text
+    *line_break
+    • [b]Feats:[/b] ${feat_list}.
+  *if (mastery_slots > 0)
+    *gosub_scene weapon_mastery mastery_list_text
+    *line_break
+    • [b]Weapon Mastery (${mastery_slots} kinds of weapon; one can be changed after each long rest):[/b] @{(mastery_list = "") none chosen yet|${mastery_list}}. Sap: the foe's next attack has disadvantage. Vex: your next attack on it has advantage. Topple: a Constitution save or Prone. Push: a step back. Slow: no Dash on its next turn. Graze: a miss deals your ability modifier. Cleave: a second swing at a foe beside it, without your modifier. Nick: the off-hand attack costs no bonus action.
   *if (character_class = "bard")
     *line_break
     • [b]Bardic Inspiration (Bonus Action, ${bard_inspiration_uses}/${bard_inspiration_max} uses remaining; a short or long rest returns them): In a group fight, an inspired ally adds 1d${bard_inspiration_die_sides} to their next missed attack. When fighting alone, you add it to your next failed d20 check. The die is spent when rolled.[/b]
@@ -960,14 +1012,20 @@ You change into it and settle the fit.
     *gosub print_ability_card wizard_cantrip_2
   *if (not(wizard_cantrip_3 = "none"))
     *gosub print_ability_card wizard_cantrip_3
+  *if (not(wizard_cantrip_4 = "none"))
+    *gosub print_ability_card wizard_cantrip_4
   *if (not(warlock_cantrip = "none"))
     *gosub print_ability_card warlock_cantrip
   *if (not(warlock_cantrip_2 = "none"))
     *gosub print_ability_card warlock_cantrip_2
+  *if (not(warlock_cantrip_3 = "none"))
+    *gosub print_ability_card warlock_cantrip_3
   *if (not(bard_cantrip = "none"))
     *gosub print_ability_card bard_cantrip
   *if (not(bard_cantrip_2 = "none"))
     *gosub print_ability_card bard_cantrip_2
+  *if (not(bard_cantrip_3 = "none"))
+    *gosub print_ability_card bard_cantrip_3
 
 *temp ab_has_spells false
 *comment Slot 1 is filled first by learn_spell, so a class has spells exactly when its first slot does.
@@ -995,7 +1053,7 @@ You change into it and settle the fit.
   *gosub book_print_cards "wizard_spell" 12
   *gosub book_print_cards "warlock_spell" 6
   *gosub book_print_cards "bard_spell" 8
-  *gosub book_print_cards "ranger_spell" 3
+  *gosub book_print_cards "ranger_spell" 4
   *comment GEN:END spell_book_cards
 
 *comment back-choice: ok the abilities page is a long reference page read on its own; the dossier menu would push it off the screen.

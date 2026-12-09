@@ -76,6 +76,8 @@
   // a two-handed weapon always drops the shield; switching back to a one-handed weapon
   // restores it if the player still wants it up.
   function applyWeaponShieldRule(s) {
+    // Tavern Brawler (the feat): bare fists deal 1d4, as apply_weapon_loadout sets after its id table.
+    if (truthy(s.feat_tavern_brawler) && s.weapon === "unarmed") s.weapon_damage = "1d4 bludgeoning";
     if (s.weapon_hands === "two_handed") {
       s.shield_equipped = false;
     } else if (truthy(s.has_shield) && truthy(s.wants_shield_equipped)) {
@@ -92,6 +94,8 @@
     var baseAc = Number(s.armor_base_ac) || 0;
     var dexCap = Number(s.armor_dex_cap);
     var effectiveDexMod = Number(s.dex_mod) || 0;
+    // Medium Armor Master (the feat): +3 rather than +2 from DEX in medium armor, with DEX 16 or more.
+    if (truthy(s.feat_medium_armor_master) && s.armor_tier === "medium" && (Number(s.dexterity) || 0) >= 16 && dexCap === 2) dexCap = 3;
     if (effectiveDexMod > dexCap) effectiveDexMod = dexCap;
     if (s.armor_type === "cloth") {
       if (num(s.mage_armor_minutes_left) > 0 && !truthy(s.head_is_armor)) baseAc = 13;
@@ -151,6 +155,9 @@
     if (truthy(s.feature_fiend_spells) && !blocked) { s.known_burning_hands = true; s.known_scorching_ray = true; s.known_command = true; }
     if (truthy(s.feature_animal_speaker) && !blocked) s.known_speak_with_animals = true;
     if (truthy(s.feature_dread_ambusher) && !blocked) s.known_disguise_self = true;
+    // Fey-Touched and Shadow-Touched (the feats): the feat's 2nd-level spell and the one chosen with it.
+    if (truthy(s.feat_fey_touched) && !blocked) { s.known_misty_step = true; if (("known_" + s.feat_fey_spell) in s) s["known_" + s.feat_fey_spell] = true; }
+    if (truthy(s.feat_shadow_touched) && !blocked) { s.known_invisibility = true; if (("known_" + s.feat_shadow_spell) in s) s["known_" + s.feat_shadow_spell] = true; }
     if (s.item_cantrip && s.item_cantrip !== "none" && ("known_" + s.item_cantrip) in s) s["known_" + s.item_cantrip] = true;
   };
 

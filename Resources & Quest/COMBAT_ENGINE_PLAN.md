@@ -27,6 +27,7 @@ The 2026-11 refactor had one aim: adding a spell, an enemy, an enemy caster or a
 | Morale by side HP share (the player counts with the allies) | `combat_morale_check`, `tools/test_morale.js` |
 | Late enemies: an `arrives` round and an `enters_at` range tier | `combat_reinforcements_arrive`, `tools/encounter_catalog.json` |
 | Subclasses, one per class at level 3: Abjurer, Fiend, Battle Master, Wild Heart, Valor, Gloom Stalker, Assassin (and the rogue's Steady Aim) | `refresh_features` (`character_progression.txt`); the rules are under "Subclasses" in `GAMEPLAY_MECHANICS_RULES.md` |
+| Weapon masteries: picks, the eight properties, the battle bar card | `weapon_mastery.txt`, `combat_mastery_apply` (combat.txt); rules under "Weapon mastery" in `GAMEPLAY_MECHANICS_RULES.md` |
 | Dev Hub test fights | `dev_hub.txt`, `fight_dev_*` (combat.txt) |
 | Test tooling: the whole script folder in about six to eight minutes, or only the scripts a change can reach | `tools/play_all.js`, `tools/suite_report.js`, `tools/scripted_play.js` |
 
@@ -111,7 +112,7 @@ None open. Add one here when a play-through finds it.
 
 All seven subclasses are built (table in section 1). What each one left behind:
 
-- **Weapon properties (next, the user, 2026-11-24).** Weapon proficiency and the first martial weapons are built (`GAMEPLAY_MECHANICS_RULES.md`, Weapons). Thrown is built (2026-11-25, `GAMEPLAY_MECHANICS_RULES.md`, Thrown weapons). Versatile is built (2026-11-25, `GAMEPLAY_MECHANICS_RULES.md`, Versatile weapons). Heavy is built (2026-11-25, `GAMEPLAY_MECHANICS_RULES.md`, Heavy weapons). Light and the off-hand attack are built (2026-11-25, `GAMEPLAY_MECHANICS_RULES.md`, Light weapons); every weapon property is now in. The Two-Weapon Fighting style is built too (Fighter, Ranger). Not built, if wanted: weapon masteries (2024), enemies and allies throwing or dual-wielding. Later, not built: enemies and allies throwing weapons, the Thrown Weapon Fighting style. Weapons of several dice are built (the Greatsword and the Maul, 2d6). Once Light exists, a Rogue's martial training covers Light weapons too (`weapon_prof_check` reads only Finesse today). Plain arrows and bolts stay uncounted (the user); only special arrows are tracked.
+- **Weapon properties (next, the user, 2026-11-24).** Weapon proficiency and the first martial weapons are built (`GAMEPLAY_MECHANICS_RULES.md`, Weapons). Thrown is built (2026-11-25, `GAMEPLAY_MECHANICS_RULES.md`, Thrown weapons). Versatile is built (2026-11-25, `GAMEPLAY_MECHANICS_RULES.md`, Versatile weapons). Heavy is built (2026-11-25, `GAMEPLAY_MECHANICS_RULES.md`, Heavy weapons). Light and the off-hand attack are built (2026-11-25, `GAMEPLAY_MECHANICS_RULES.md`, Light weapons); every weapon property is now in. The Two-Weapon Fighting style is built too (Fighter, Ranger). Not built, if wanted: enemies and allies throwing or dual-wielding. Weapon masteries (2024) have their own plan in 3.2c. Later, not built: enemies and allies throwing weapons, the Thrown Weapon Fighting style. Weapons of several dice are built (the Greatsword and the Maul, 2d6). Once Light exists, a Rogue's martial training covers Light weapons too (`weapon_prof_check` reads only Finesse today). Plain arrows and bolts stay uncounted (the user); only special arrows are tracked.
 - **Umbral Sight's invisibility in darkness.** It needs a "this fight is in darkness" state (today `dg_dark` means only "you cannot see") and enemy senses (blindsight, truesight).
 - **A disguise kit**, once a scene uses disguises: sold by the Gilt Needle tailor or a fence; the user has an icon.
 
@@ -122,14 +123,102 @@ All seven subclasses are built (table in section 1). What each one left behind:
 ### 3.2b Tabled for later (the user, 2026-11-25)
 
 - **Trace gaps:** the enemy turn's overall branch (close, shoot, flee, surrender), action abilities (the Net), allies' ordinary spell picks.
-- **Weapon extras:** enemies and allies throwing weapons or dual-wielding; 2024 weapon masteries (Nick and the rest).
+- **Weapon extras:** enemies and allies throwing weapons or dual-wielding. (Weapon masteries moved to 3.2c.)
 - **Edge cases:** two forced moves on the player on one page (the second is blocked by combat_shift_all_ranges' page lock while its text still says the player moved); a refresh on a targeting prompt page forgets the clicks; a fight's opening page entered from another scene is outside the replay guard.
 
-### 3.3 Feats (level 4)
+### 3.2c Weapon masteries (PHB'24): built 2026-12-08
 
-After subclasses, once a quest can take a character to level 4. Take one feat as the pilot and write down every hand edit it needs (War Caster's advantage in `concentration_damage_check` is one known place).
+M1 to M5 are built: the data, the picks (class page, dossier, level 4), the battle bar card and all eight properties. The rules are in `GAMEPLAY_MECHANICS_RULES.md` (Weapon mastery); the check is `node tools/check_masteries.js`. Left:
 
-The subclasses' route, the likely list for a feat: `feature_*` flags set in `refresh_features` (`character_progression.txt`), declared in `startup_parts/07_class_path.txt` and `mygame.js`; the level-up page line (`level_up_features`); the Abilities page line (`choicescript_stats.txt`); a per-enemy flag in `startup_parts/31_combat_engine_state.txt` and `mygame.js`, cleared in the stale-slot loop and `fight_cleanup`; an on-kill hook in `fight_check_all_dead`; a granted spell set known in `refresh_known_spells`, mirrored in `equipment-panel.js` and listed by the spellbook panel (`INVOCATION_SPELLS` in `spellbook.js` and `index.html`, both copies); a hub button in `battlehud.js` (`HUB_ORDER`) with its icon in `tools/gen_action_icons.js`; a line printed from a shared check goes through the end-of-action queue (`concentration_pending_add`).
+- **M6, the Weapon Master feat** (PHB'24 general feat, level 4: +1 STR or DEX, one more mastery kind, swapped on a long rest). Its mastery half is wired: `feat_weapon_master` adds a place (`refresh_features`) and opens every kind on the pick page. Not built: a feat page that sets it, and the +1. Take it with 3.3, as the feat pilot.
+- **Not done, on purpose for now:** Cleave from an opportunity attack or a Riposte (RAW allows it on any melee hit; here it is the player's own turn only); masteries for allies and enemies (the designer's call, 2026-12-08: none); Dev Hub fights per property (the play scripts use `fight_library`, which covers the same ground).
+- **The older hand crossbow** (id `hand_crossbow`, name "crossbow") has the Vex mastery but its kind is not on the pick page, since no shop sells one.
+
+### 3.3 Feats (level 4; PHB'24; drafted 2026-12-08; F1 built 2026-12-08; F2 to F4 built 2026-12-09)
+
+**What a feat is here.** In PHB'24 the level-4 Ability Score Improvement is itself a feat: at level 4 (and 8, 12, 16, 19 later) every class takes Ability Score Improvement or another feat it qualifies for. A general feat needs level 4, sometimes a score of 13 or a training, and nearly all of them carry +1 to one of two or three named scores (capped at 20). Origin feats (Alert, Lucky, Tough and the rest) have no prerequisite, so they can be taken here too. The level-1 origin feat a background gives is **not** in this plan: it belongs to character creation and is a separate piece. Epic boons (level 19) and the setting books' feats (dragonmarks, dark gifts, faction and order feats) are left out.
+
+**Storage.** A taken feat is `feat_<id>` true (the reserved prefix, `startup_parts/07_class_path.txt`; never reset by `refresh_features`). A feat's own choice is stored beside it (`feat_elemental_adept_type`, `feat_fey_touched_spell`). The +1 goes straight onto the score and is recorded in `feat_<id>_stat` so the Abilities page can say where it came from. `feats_taken` counts them; `feat_pending` is true while a level-up owes a pick. A feat that changes a derived number (HP, AC, a proficiency) is read in `refresh_features` / `recalculate_proficiency`, so a respec or a reload agrees.
+
+**The page.** `level_up_features` at level 4 (later levels added when the cap rises) sends the player to `feats.txt feat_pick` (a gosub_scene library like `weapon_mastery.txt`, reached by `*goto` with a way back, so a refresh of the page is safe). The list is grouped (Ability Score Improvement first, then the general feats, then the origin feats); a feat the character does not qualify for is shown unselectable with its prerequisite in the hint; a taken feat that is not repeatable is hidden. Picking a feat that needs a choice (which score, which type, which spell) opens that choice on a second page with a back option. Buttons follow the 109-character rule. The Abilities page lists the feats with one short line each; the battle bar needs nothing until a feat has a button (Lucky, Durable).
+
+**Tier 1, built first (simple numbers and one hook each):**
+
+| Feat | What it does here | Hook |
+| --- | --- | --- |
+| Ability Score Improvement | +2 to one score or +1 to two, no score above 20. Repeatable. | The score page; `update_dnd_stats` |
+| Tough | Max HP +2 per level, now and at every later level. | `refresh_features` HP formula |
+| Alert | Proficiency bonus added to initiative. (The swap with an ally: an ally's initiative can be taken instead, if allies roll it; check.) | `combat_roll_initiative` |
+| Martial Weapon Training (+1 STR or DEX) | Martial weapon proficiency. | `weapon_prof_check` |
+| Lightly / Moderately / Heavily Armored (+1) | Light armor and shields / medium / heavy training, each needing the one before. | `armor_prof_check` (equipment.txt) |
+| Medium Armor Master (+1 STR or DEX; medium training) | Dex bonus to AC up to +3 in medium armor with DEX 16+. | The AC formula's Dex cap |
+| Heavy Armor Master (+1 STR or CON; heavy training) | A weapon hit's bludgeoning, piercing and slashing damage cut by the proficiency bonus while in heavy armor. | `resolve_enemy_attack` damage, beside the resistances |
+| Skilled (origin) / Skill Expert (+1 any) | Three skill proficiencies / one proficiency and one Expertise. | `skill_*`, `expertise_*` |
+| War Caster (+1 INT, WIS or CHA; a caster) | Advantage on Constitution saves to keep concentration, and nothing else (as in BG3, the designer 2026-12-08). Reactive Spell and the somatic-components clause are left out: there is no spell-as-reaction page, and the engine never asks for a free hand. | `concentration_damage_check` |
+| Weapon Master (+1 STR or DEX) | One more weapon mastery place; every kind may be picked. Already wired (`feat_weapon_master`, 3.2c); the page only sets the flag and the +1, then opens the mastery pick. | `weapon_mastery.txt mastery_fill_empty` |
+
+**Tier 2, the weapon feats (attack and damage hooks, mastery-sized):**
+
+| Feat | What it does here | Hook |
+| --- | --- | --- |
+| Savage Attacker (origin) | Once a turn on a weapon hit, the damage dice are rolled twice and the higher total kept. | The weapon damage roll |
+| Great Weapon Master (+1 STR; STR 13) | A Heavy weapon hit on the player's turn adds the proficiency bonus to damage. Hew: after a melee critical hit or a kill, one more attack with the same weapon as a bonus action. | Damage roll; `fight_check_enemy_hp` (a bonus-action option, like the Cleave page) |
+| Sharpshooter (+1 DEX; DEX 13) | Ranged weapon attacks ignore half and three-quarters cover, and have no disadvantage at long range or with an enemy in reach. | `combat_attack_edge`, the cover and in-reach labels |
+| Crossbow Expert (+1 DEX; DEX 13) | No loading on crossbows; no disadvantage in reach with a crossbow; the off-hand crossbow shot adds the ability modifier. | The in-reach check; the off-hand damage |
+| Crusher (+1 STR or CON) | Once a turn a bludgeoning hit moves a foe up to one size larger one step; a bludgeoning critical gives attacks at it advantage until the player's next turn. | `combat_mastery_apply`'s neighbour; the Push code |
+| Piercer (+1 STR or DEX) | Once a turn a piercing hit rerolls one damage die (the new roll stands); a piercing critical rolls one more die. | The damage roll |
+| Slasher (+1 STR or DEX) | Once a turn a slashing hit takes the foe's Dash away until the player's next turn (the engine's nearest thing to -10 ft: Slowed, as Slow does); a slashing critical gives the foe disadvantage on its attacks until then. | `condition_apply` |
+| Elemental Adept (+1 INT, WIS or CHA; a caster) | One of acid, cold, fire, lightning, thunder: the player's spells ignore resistance to it, and a 1 on its damage dice counts as 2. Repeatable with a new type. | `apply_outgoing_damage_resist_vuln`; the spell damage roll |
+| Mage Slayer (+1 STR or DEX) | A foe the player damages has disadvantage on its concentration save; once per short rest a failed INT, WIS or CHA save becomes a success (asked, or automatic). | Enemy concentration; `resolve_save` for the player |
+
+**Tier 3, the game's own systems (each needs a look at its system first):**
+
+| Feat | What it does here | Open point |
+| --- | --- | --- |
+| Lucky (origin) | Luck points equal to the proficiency bonus, back on a long rest: spend one for advantage on a d20 test, or for disadvantage on an attack at the player. | A sidebar button like Heroic Inspiration's, and when it can be pressed (before the roll) |
+| Chef (+1 CON or WIS) | Cook's tools proficiency; a short rest meal heals 1d8 more; treats (as many as the proficiency bonus, 8 hours) give temporary HP equal to it as a bonus action. | The cooking system (`crafting.txt`) and how a short rest heals here (no player hit dice) |
+| Crafter (origin) | Three artisan's tools; 20% off nonmagical goods; a free temporary item after a long rest. | The shop price code; the crafting tools |
+| Musician (origin) | House rule (the designer, 2026-12-08): after a short or long rest, the player gains Heroic Inspiration (allies have none here). | The rest pages; `heroic_award` |
+| Tavern Brawler (origin) | Unarmed strike 1d4 + STR, 1s rerolled; improvised weapons; once a turn a push. | The unarmed attack path |
+| Fey-Touched / Shadow-Touched (+1 INT, WIS or CHA) | Misty Step or Invisibility, and one chosen level-1 spell of two schools, each once a long rest free, or from slots. | Misty Step and Invisibility exist? The subclass spell route (`refresh_known_spells`) |
+
+**Left out for now** (no system for them, or little use alone): Durable (the engine has no death saves and no player Hit Dice; the designer, 2026-12-08); Defensive Duelist, Sentinel, Polearm Master, Shield Master, Dual Wielder, Charger, Speedy, Telekinetic, Athlete (they need a reaction prompt or movement rules first); Grappler, Mounted Combatant, Poisoner, Ritual Caster, Spell Sniper, Skulker, Keen Mind, Observant, Telepathic, Actor, Inspiring Leader, Healer, Magic Initiate.
+
+**Build order.**
+
+- **F1 (built 2026-12-08):** the storage, the pick page (`feats.txt`), Ability Score Improvement and Tough; the rules are under "Feats" in `GAMEPLAY_MECHANICS_RULES.md`. Level 4 costs 90 training sessions and 45 finished quests in all (set 2026-12-09 in `refresh_level_up_progress`). The other level-4 class gains are not in (the 2nd-level slots of the Wizard and the Bard go to 3; a new cantrip and a new spell for the casters).
+- **F2, F3, F4 (built 2026-12-09):** every feat in the three tables, with the decisions below. Misty Step and Invisibility are real 2nd-level spells (spell_book.json; Misty Step on the wizard and warlock lists, Invisibility on the bard, warlock and wizard lists), and the level-4 class gains are in (see "Level 4" below). `tools/check_feats.js` checks every feat on the page is created, committed, read somewhere and played by a script.
+- **How the open points were settled (2026-12-09):**
+  - Lucky: a free in-fight option and a sidebar Use button arm it; the next d20 test the player makes rolls with advantage and spends a point (`dice_engine.txt roll_d20_check`, `resolve_save`). Never spent on an enemy's attack.
+  - Chef: the short rest's "a good meal" heals 1d8 more; treats (as many as the proficiency bonus, refilled each rest) are a bonus action in a fight or the sidebar's "Eat a treat…": temporary HP equal to the proficiency bonus (the higher of the two stays). Treats never spoil (no 8-hour clock).
+  - Crafter: 20% off a nonmagical good in every shop (`trade.js buyDiscountPct`, `market.js` `opts.buyDiscountPct`; the two flat-priced clothiers through `equipment.txt shop_check`). Magic is the catalog's `magic` flag (gen_gear.js → `TRADE_DATA` items' `magic`): healing, resistance, heroism and barkskin potions, the philter and phial, the sustaining belt, the amulet of the beast, poisoner's robes, every `loadout.magic` weapon and every spell scroll. A crafting check (brewing, cooking) adds the proficiency bonus (`check_crafting`, "(Crafter +N)").
+  - Tavern Brawler: an unarmed strike's damage is 1d4 (equipment.txt), a 1 rolled again once; once a turn an unarmed hit shoves a foe no more than one size larger one step (`combat_feat_on_hit`).
+  - Fey-Touched / Shadow-Touched: the "once a long rest free" casts are one more 1st-level and one more 2nd-level slot per feat (`refresh_class_resource_maxs`), so a fighter, rogue or barbarian can cast them; such a class casts with the score the feat raised (`feat_cast_stat`). A warlock casts the feat's spells with Pact Magic and gets no extra slot. Approximation: a caster can spend the feat's slots on any spell.
+  - Misty Step: a bonus action and a 2nd-level slot; the player moves one band away from the nearest foe (as Fall Back) with no movement spent and no opportunity attack. Offered only when there is room to step back.
+  - Invisibility: an action, concentration; it sets the engine's hidden state (`combat_player_hidden`) and `combat_player_invisible`. Foes cannot find the player by searching, taking damage does not reveal them (only a failed concentration save ends it), the next attack has advantage and ends it, and any leveled spell ends it (`spend_spell_slot`). A cantrip with a save does not end it (left out). In combat only.
+- **Approximations logged (2026-12-09):** Crusher's and Slasher's critical riders use Vex and Sap (until the player's next attack, not "until your next turn"); Great Weapon Master's damage bonus applies on any heavy-weapon hit, reactions included; Crossbow Expert's off-hand clause does nothing (no ranged off-hand attack); Sharpshooter's long-range clause has nothing to cancel for bows (no long-range penalty exists).
+- **Level 4 (RAW PHB'24, 2026-12-09):** a wizard learns a fourth cantrip (`wizard_cantrip_4`) and writes two spells (up to 2nd level) into the book; a bard learns a third cantrip (`bard_cantrip_3`) and one spell; a warlock a third cantrip (`warlock_cantrip_3`) and one spell; a ranger one 1st-level spell (book slots raised to 4). Wizard and bard gain a third 2nd-level slot. The cantrip menus are each class's creation list (`character_progression.txt level_up_<class>_4`); the spell menus are generated (`gen_spell_book.js MENUS`).
+
+The subclasses' route for a feat with a combat effect is the likely list of files: `feature_*`/`feat_*` flags read in `refresh_features` (`character_progression.txt`), declared in `startup_parts/07_class_path.txt` and `mygame.js`; the level-up line (`level_up_features`); the Abilities line (`choicescript_stats.txt`); a per-enemy flag in `startup_parts/31_combat_engine_state.txt` and `mygame.js`, cleared in the stale-slot loop and `fight_cleanup`; a granted spell set in `refresh_known_spells`, mirrored in `equipment-panel.js` and the spellbook panel; a hub button in `battlehud.js` (`HUB_ORDER`) with its icon in `tools/gen_action_icons.js`; a line from a shared check goes through the end-of-action queue (`concentration_pending_add`).
+
+**Tests.** A play script per feat (`tools/play_scripts/combat/feat_<id>_*.json` for fight effects, `systems/feat_*` for the page): the pick from the level-up page with `"refresh": true`, the +1 on the score, and the effect firing and not firing (a Heavy weapon and a light one for Great Weapon Master). A `tools/check_feats.js` like `check_masteries.js`: every feat on the page has its flag declared, its prerequisite readable and its Abilities line.
+
+**Decisions (the designer, 2026-12-08, the recommendations taken):**
+
+1. The pick comes at level 4 only, until the level cap rises past it; the page is written so 8, 12, 16 and 19 (and the Fighter's 6 and 14, the Rogue's 10) only need adding to `level_up_features`.
+2. Origin feats are on the level-4 list (RAW).
+3. Durable is left out.
+4. Musician gives the player Heroic Inspiration after a rest.
+5. A feat is kept for good; there is no respec.
+6. (2026-12-09) Fey-Touched and Shadow-Touched stay: Misty Step and Invisibility are built as real spells first.
+7. (2026-12-09) New buttons (Lucky, Hew, Chef's treats) get icons made in `tools/gen_action_icons.js`, each unique.
+8. (2026-12-09) A clause with no system behind it is dropped and logged: Alert's initiative swap, Tavern Brawler's improvised weapons, Crafter's free temporary item, Crossbow Expert's no-loading clause.
+9. (2026-12-09) The other level-4 class gains (RAW tables: slots, cantrips, spells known) are built in the same run.
+10. (2026-12-09) Lucky is a sidebar Use toggle like Heroic Inspiration: advantage on the next d20 test; no spend on enemy attacks.
+11. (2026-12-09) Mage Slayer's save is automatic: the first failed INT, WIS or CHA save after a short or long rest becomes a success, with a line.
+12. (2026-12-09) Chef: a short rest heals 1d8 more; treats give temporary HP equal to the proficiency bonus.
+14. (2026-12-09) Crafter: 20% off nonmagical goods in shops, and the proficiency bonus added to crafting checks (the game has no artisan's tools; it replaces the three tool proficiencies).
+13. (2026-12-09) F2 to F4, the two spells, the icons and the level-4 gains run to the end without pausing; one report at the end.
 
 ### 3.4 Optional: the remaining replay locks
 

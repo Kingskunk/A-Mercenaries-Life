@@ -3694,6 +3694,30 @@
 *create combat_philter_stuns false
 *create combat_philter_dc 14
 *create combat_save_disadv false
+*comment combat_save_adv: the next resolve_save rolls with advantage (War Caster's concentration save). combat_conc_by_player: the concentration save
+*comment being rolled is for the player's own damage (Mage Slayer).
+*create combat_save_adv false
+*create combat_conc_by_player false
+*comment The weapon feats' per-fight state (combat.txt combat_feat_on_hit, 2026-12-09): each _round is the round the once-a-turn effect was used. combat_hew_on:
+*comment the attack in flight is Great Weapon Master's Hew; combat_hew_ready_round: the round a critical or kill opened it. combat_feat_text: the report lines.
+*create combat_hew_on false
+*create combat_hew_round 0
+*create combat_hew_ready_round 0
+*create combat_crusher_round 0
+*create combat_slasher_round 0
+*create combat_piercer_round 0
+*create combat_savage_round 0
+*create combat_brawler_round 0
+*comment combat_player_invisible: the Invisibility spell is up (with combat_player_hidden); see combat.txt.
+*create combat_player_invisible false
+*create combat_feat_text ""
+*comment combat_atk_no_cover: the weapon attack being rolled ignores cover (Sharpshooter); set and cleared around combat_apply_player_ranged_terrain.
+*create combat_atk_no_cover false
+*comment Elemental Adept (combat_dice.txt ea_spell_begin): combat_ea_type, the element a spell being dealt ignores resistance to; spell_roll_min2, its dice count a 1 as a 2.
+*create combat_ea_type ""
+*create spell_roll_min2 false
+*create combat_treat_locked false
+*create locked_combat_treat_page_id 0
 *comment OVERLOADED (2026-12-05, the user): fight_setup sets this from calendar.txt calc_load (load_over_pct > 0). The player rolls initiative with disadvantage and does not go first automatically (combat_roll_initiative), and makes Dexterity saves with disadvantage (combat_dice.txt resolve_save). combat_load_banner says so at the start.
 *create combat_player_overloaded false
 *create combat_save_dmg_type ""
@@ -4869,3 +4893,23 @@
 *create combat_riposte_line ""
 *create combat_riposte_banner ""
 *create combat_reaction_skill "Opportunity Attack"
+*comment WEAPON MASTERY in a fight (2026-12-08, combat.txt combat_mastery_apply). Sap: the foe has disadvantage on its next attack roll before the player's next turn
+*comment (combat_enemyN_sapped, cleared at the start of that turn). Vex: advantage on the player's next attack roll at combat_vex_target, through round combat_vex_round.
+*comment Cleave: the second swing's target (combat_cleave_slot), the pass itself (combat_cleave_on) and the round it was used (once a turn). Nick: the round the off-hand attack
+*comment rode the Attack action. combat_mastery_text: the lines the attack prints for whatever its mastery did. combat_atk_vex names the advantage on the roll.
+*create combat_enemy0_sapped false
+*create combat_enemy1_sapped false
+*create combat_enemy2_sapped false
+*create combat_enemy3_sapped false
+*create combat_enemy4_sapped false
+*create combat_enemy5_sapped false
+*create combat_enemy6_sapped false
+*create combat_vex_target 0
+*create combat_vex_round 0
+*create combat_cleave_slot 0
+*create combat_cleave_on false
+*create combat_cleave_round 0
+*create combat_nick_round 0
+*create combat_mastery_text ""
+*create combat_offhand_free false
+*create combat_atk_vex false

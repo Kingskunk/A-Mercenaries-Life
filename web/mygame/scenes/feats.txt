@@ -1,0 +1,1307 @@
+*comment ════════════════════════════════════════════════════════════════════════════
+*comment FEATS (2026-12-08, PHB'24; COMBAT_ENGINE_PLAN.md 3.3, GAMEPLAY_MECHANICS_RULES.md "Feats")
+*comment ════════════════════════════════════════════════════════════════════════════
+*comment A feat is taken at level 4 (the designer, 2026-12-08: later feat levels wait for the level cap). feats_due is derived (character_progression.txt
+*comment refresh_features: 1 from level 4); feats_taken counts the feats taken, so feats_taken < feats_due means one is owed, and it is the guard that keeps a
+*comment replayed page from taking a feat twice. A taken feat is feat_<id> true (never reset by refresh_features); what it changes is read where that number
+*comment is worked out (Tough: character_stats.txt update_dnd_stats's HP formula), except an ability score increase, which goes onto the base score here.
+*comment The pick pages are reached by *goto_scene (feat_from_levelup, feat_from_dossier) and end with a *goto_scene back to the dossier, never through a
+*comment *gosub_scene, so a refresh of any of them replays from its own start. feat_list_text is the one label called by *gosub_scene. Every feat of COMBAT_ENGINE_PLAN.md 3.3.
+
+*comment The level-up page's way in (choicescript_stats.txt codex_levelup_do, by *goto_scene, after the class's own features on the same page).
+*label feat_from_levelup
+*if (feats_taken >= feats_due)
+  *goto_scene choicescript_stats
+[b][⭐ New: Feat][/b] Long work has given you something more to lean on.
+*line_break
+*goto feat_pick
+
+*comment The dossier's way in (a character who reached level 4 before the page existed, or a dev preset).
+*label feat_from_dossier
+*if (combat_engaged)
+  You cannot learn something new in the middle of a fight.
+  *page_break Back to the dossier…
+  *goto_scene choicescript_stats
+*if (feats_taken >= feats_due)
+  *goto_scene choicescript_stats
+[b]FEAT[/b]
+*line_break
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*goto feat_pick
+
+*comment THE PICK PAGE. Every feat the character can still take, Ability Score Improvement first. A feat whose need is unmet (a score, a training,
+*comment spellcasting) is shown greyed; a taken feat is hidden (Elemental Adept stays until all five elements are taken). Nothing changes until the last
+*comment page's pick: the option bodies only set fixed values (which feat, which score, which skill), and feat_commit, behind a page lock, does the rest.
+*comment fpk_*: what the character is trained in now, read from equipment.txt's own checks so a feat and a class agree.
+*label feat_pick
+*temp fpk_light false
+*temp fpk_medium false
+*temp fpk_heavy false
+*temp fpk_martial false
+*gosub_scene equipment armor_prof_check "light"
+*set fpk_light apc_ok
+*gosub_scene equipment armor_prof_check "medium"
+*set fpk_medium apc_ok
+*gosub_scene equipment armor_prof_check "heavy"
+*set fpk_heavy apc_ok
+*gosub_scene equipment weapon_prof_check "longsword" "melee"
+*set fpk_martial wpc_ok
+*choice
+  # Ability Score Improvement: +2 to one ability score, or +1 to two of them.
+    *goto feat_asi_kind
+  *if (not(feat_tough))
+    # Tough: +2 maximum HP for every level you have, now and at every level to come.
+      *set feat_pick_id "tough"
+      *goto feat_route
+  *if (not(feat_alert))
+    # Alert: your proficiency bonus is added to your initiative.
+      *set feat_pick_id "alert"
+      *goto feat_route
+  *if ((not(feat_martial_weapon_training)) and (not(fpk_martial)))
+    # Martial Weapon Training: you are trained in every martial weapon. +1 Strength or Dexterity.
+      *set feat_pick_id "martial_weapon_training"
+      *goto feat_route
+  *if ((not(feat_lightly_armored)) and (not(fpk_light)))
+    # Lightly Armored: training in light armor and shields. +1 Strength or Dexterity.
+      *set feat_pick_id "lightly_armored"
+      *goto feat_route
+  *if ((not(feat_moderately_armored)) and (not(fpk_medium)))
+    *selectable_if (fpk_light) # Moderately Armored: training in medium armor and shields. +1 Str or Dex.@{(not((fpk_light)))  (needs light armor)|}
+      *set feat_pick_id "moderately_armored"
+      *goto feat_route
+  *if ((not(feat_heavily_armored)) and (not(fpk_heavy)))
+    *selectable_if (fpk_medium) # Heavily Armored: training in heavy armor. +1 Strength or Constitution.@{(not((fpk_medium)))  (needs medium armor)|}
+      *set feat_pick_id "heavily_armored"
+      *goto feat_route
+  *if (not(feat_medium_armor_master))
+    *selectable_if (fpk_medium) # Medium Armor Master: medium armor takes +3 from Dexterity 16. +1 Str or Dex.@{(not((fpk_medium)))  (needs medium armor)|}
+      *set feat_pick_id "medium_armor_master"
+      *goto feat_route
+  *if (not(feat_heavy_armor_master))
+    *selectable_if (fpk_heavy) # Heavy Armor Master: heavy armor blunts each blow. +1 Str or Con.@{(not((fpk_heavy)))  (needs heavy armor)|}
+      *set feat_pick_id "heavy_armor_master"
+      *goto feat_route
+  *if (not(feat_skilled))
+    # Skilled: proficiency in three skills of your choice.
+      *set feat_pick_id "skilled"
+      *goto feat_route
+  *if (not(feat_skill_expert))
+    # Skill Expert: one more skill, and double proficiency in one you know. +1 to any score.
+      *set feat_pick_id "skill_expert"
+      *goto feat_route
+  *if (not(feat_war_caster))
+    *selectable_if ((spell_slots_max_1 > 0) or (pact_slots_max > 0)) # War Caster: advantage on saves to hold concentration. +1 Int, Wis or Cha.@{(not(((spell_slots_max_1 > 0) or (pact_slots_max > 0))))  (needs spellcasting)|}
+      *set feat_pick_id "war_caster"
+      *goto feat_route
+  *if (not(feat_weapon_master))
+    # Weapon Master: master one more kind of weapon, any kind at all. +1 Strength or Dexterity.
+      *set feat_pick_id "weapon_master"
+      *goto feat_route
+  *if (not(feat_savage_attacker))
+    # Savage Attacker: once a turn, a weapon hit rolls its damage twice and keeps the higher.
+      *set feat_pick_id "savage_attacker"
+      *goto feat_route
+  *if (not(feat_great_weapon_master))
+    *selectable_if (strength >= 13) # Great Weapon Master: harder heavy blows; a crit or kill earns a swing. +1 Str.@{(not((strength >= 13)))  (needs Strength 13)|}
+      *set feat_pick_id "great_weapon_master"
+      *goto feat_route
+  *if (not(feat_sharpshooter))
+    *selectable_if (dexterity >= 13) # Sharpshooter: shots ignore cover, range and foes in reach. +1 Dex.@{(not((dexterity >= 13)))  (needs Dexterity 13)|}
+      *set feat_pick_id "sharpshooter"
+      *goto feat_route
+  *if (not(feat_crossbow_expert))
+    *selectable_if (dexterity >= 13) # Crossbow Expert: crossbows shoot freely with foes in reach. +1 Dex.@{(not((dexterity >= 13)))  (needs Dexterity 13)|}
+      *set feat_pick_id "crossbow_expert"
+      *goto feat_route
+  *if (not(feat_crusher))
+    # Crusher: bludgeoning hits shove foes, and crits open them up. +1 Strength or Constitution.
+      *set feat_pick_id "crusher"
+      *goto feat_route
+  *if (not(feat_piercer))
+    # Piercer: piercing hits reroll a damage die, and crits roll one more. +1 Strength or Dexterity.
+      *set feat_pick_id "piercer"
+      *goto feat_route
+  *if (not(feat_slasher))
+    # Slasher: slashing hits slow foes, and crits leave them reeling. +1 Strength or Dexterity.
+      *set feat_pick_id "slasher"
+      *goto feat_route
+  *if (feat_elemental_adept < 5)
+    *selectable_if ((spell_slots_max_1 > 0) or (pact_slots_max > 0)) # Elemental Adept: one element's spells pierce resistance. +1 Int, Wis or Cha.@{(not(((spell_slots_max_1 > 0) or (pact_slots_max > 0))))  (needs spellcasting)|}
+      *set feat_pick_id "elemental_adept"
+      *goto feat_route
+  *if (not(feat_mage_slayer))
+    # Mage Slayer: foes you hurt lose concentration easily, and you shrug off a spell. +1 Str or Dex.
+      *set feat_pick_id "mage_slayer"
+      *goto feat_route
+  *if (not(feat_lucky))
+    # Lucky: luck points you can spend for advantage on a roll.
+      *set feat_pick_id "lucky"
+      *goto feat_route
+  *if (not(feat_chef))
+    # Chef: a rest's meal heals more, and you cook treats that steady you. +1 Constitution or Wisdom.
+      *set feat_pick_id "chef"
+      *goto feat_route
+  *if (not(feat_crafter))
+    # Crafter: 20% off ordinary goods, and your proficiency bonus on crafting checks.
+      *set feat_pick_id "crafter"
+      *goto feat_route
+  *if (not(feat_musician))
+    # Musician: after each rest, a tune leaves you with Heroic Inspiration.
+      *set feat_pick_id "musician"
+      *goto feat_route
+  *if (not(feat_tavern_brawler))
+    # Tavern Brawler: your fists hit for 1d4 plus Strength, rerolling 1s, and can shove a foe.
+      *set feat_pick_id "tavern_brawler"
+      *goto feat_route
+  *if (not(feat_fey_touched))
+    # Fey-Touched: Misty Step and a spell of charm or insight, with a slot for each. +1 Int, Wis or Cha.
+      *set feat_pick_id "fey_touched"
+      *goto feat_route
+  *if (not(feat_shadow_touched))
+    # Shadow-Touched: Invisibility and a spell of shadow, with a slot for each. +1 Int, Wis or Cha.
+      *set feat_pick_id "shadow_touched"
+      *goto feat_route
+
+*label feat_asi_kind
+*choice
+  # +2 to one ability score.
+    *set feat_asi_amount 2
+    *goto feat_asi_score
+  # +1 to two different ability scores.
+    *set feat_asi_amount 1
+    *goto feat_asi_score
+  # Choose a different feat.
+    *goto feat_pick
+
+*comment The ability score pages: the score shown is the character's own (base_<score>, without gear or a meal), and none goes above 20 (RAW). The first page
+*comment sets feat_asi_first; with +1 to two, the second page sets feat_asi_pick and cannot repeat the first.
+*label feat_asi_score
+*choice
+  *selectable_if (base_strength < 20) # Strength (${base_strength})
+    *set feat_asi_first "str"
+    *goto feat_asi_next
+  *selectable_if (base_dexterity < 20) # Dexterity (${base_dexterity})
+    *set feat_asi_first "dex"
+    *goto feat_asi_next
+  *selectable_if (base_constitution < 20) # Constitution (${base_constitution})
+    *set feat_asi_first "con"
+    *goto feat_asi_next
+  *selectable_if (base_intelligence < 20) # Intelligence (${base_intelligence})
+    *set feat_asi_first "int"
+    *goto feat_asi_next
+  *selectable_if (base_wisdom < 20) # Wisdom (${base_wisdom})
+    *set feat_asi_first "wis"
+    *goto feat_asi_next
+  *selectable_if (base_charisma < 20) # Charisma (${base_charisma})
+    *set feat_asi_first "cha"
+    *goto feat_asi_next
+  # Choose a different feat.
+    *goto feat_pick
+
+*label feat_asi_next
+*set feat_asi_pick ""
+*set feat_pick_id "asi"
+*if (feat_asi_amount = 2)
+  *goto feat_commit
+*choice
+  *selectable_if ((base_strength < 20) and (not(feat_asi_first = "str"))) # Strength (${base_strength})
+    *set feat_asi_pick "str"
+    *goto feat_commit
+  *selectable_if ((base_dexterity < 20) and (not(feat_asi_first = "dex"))) # Dexterity (${base_dexterity})
+    *set feat_asi_pick "dex"
+    *goto feat_commit
+  *selectable_if ((base_constitution < 20) and (not(feat_asi_first = "con"))) # Constitution (${base_constitution})
+    *set feat_asi_pick "con"
+    *goto feat_commit
+  *selectable_if ((base_intelligence < 20) and (not(feat_asi_first = "int"))) # Intelligence (${base_intelligence})
+    *set feat_asi_pick "int"
+    *goto feat_commit
+  *selectable_if ((base_wisdom < 20) and (not(feat_asi_first = "wis"))) # Wisdom (${base_wisdom})
+    *set feat_asi_pick "wis"
+    *goto feat_commit
+  *selectable_if ((base_charisma < 20) and (not(feat_asi_first = "cha"))) # Charisma (${base_charisma})
+    *set feat_asi_pick "cha"
+    *goto feat_commit
+  # Choose a different feat.
+    *goto feat_pick
+
+*comment Which pages a feat needs after the pick: the +1 to a score (feat_half_*: the scores it may raise), then its own choice. Fixed values only.
+*label feat_route
+*set feat_half_pick ""
+*set feat_skill_1 ""
+*set feat_skill_2 ""
+*set feat_skill_3 ""
+*set feat_expert_pick ""
+*set feat_ea_pick ""
+*set feat_spell_pick ""
+*set feat_half_str false
+*set feat_half_dex false
+*set feat_half_con false
+*set feat_half_int false
+*set feat_half_wis false
+*set feat_half_cha false
+*set feat_half_any false
+*if (feat_pick_id = "martial_weapon_training")
+  *set feat_half_str true
+  *set feat_half_dex true
+  *set feat_half_any true
+*if (feat_pick_id = "lightly_armored")
+  *set feat_half_str true
+  *set feat_half_dex true
+  *set feat_half_any true
+*if (feat_pick_id = "moderately_armored")
+  *set feat_half_str true
+  *set feat_half_dex true
+  *set feat_half_any true
+*if (feat_pick_id = "heavily_armored")
+  *set feat_half_str true
+  *set feat_half_con true
+  *set feat_half_any true
+*if (feat_pick_id = "medium_armor_master")
+  *set feat_half_str true
+  *set feat_half_dex true
+  *set feat_half_any true
+*if (feat_pick_id = "heavy_armor_master")
+  *set feat_half_str true
+  *set feat_half_con true
+  *set feat_half_any true
+*if (feat_pick_id = "skill_expert")
+  *set feat_half_str true
+  *set feat_half_dex true
+  *set feat_half_con true
+  *set feat_half_int true
+  *set feat_half_wis true
+  *set feat_half_cha true
+  *set feat_half_any true
+*if (feat_pick_id = "war_caster")
+  *set feat_half_int true
+  *set feat_half_wis true
+  *set feat_half_cha true
+  *set feat_half_any true
+*if (feat_pick_id = "weapon_master")
+  *set feat_half_str true
+  *set feat_half_dex true
+  *set feat_half_any true
+*if (feat_pick_id = "great_weapon_master")
+  *set feat_half_str true
+  *set feat_half_any true
+*if (feat_pick_id = "sharpshooter")
+  *set feat_half_dex true
+  *set feat_half_any true
+*if (feat_pick_id = "crossbow_expert")
+  *set feat_half_dex true
+  *set feat_half_any true
+*if (feat_pick_id = "crusher")
+  *set feat_half_str true
+  *set feat_half_con true
+  *set feat_half_any true
+*if (feat_pick_id = "piercer")
+  *set feat_half_str true
+  *set feat_half_dex true
+  *set feat_half_any true
+*if (feat_pick_id = "slasher")
+  *set feat_half_str true
+  *set feat_half_dex true
+  *set feat_half_any true
+*if (feat_pick_id = "elemental_adept")
+  *set feat_half_int true
+  *set feat_half_wis true
+  *set feat_half_cha true
+  *set feat_half_any true
+*if (feat_pick_id = "mage_slayer")
+  *set feat_half_str true
+  *set feat_half_dex true
+  *set feat_half_any true
+*if (feat_pick_id = "chef")
+  *set feat_half_con true
+  *set feat_half_wis true
+  *set feat_half_any true
+*if (feat_pick_id = "fey_touched")
+  *set feat_half_int true
+  *set feat_half_wis true
+  *set feat_half_cha true
+  *set feat_half_any true
+*if (feat_pick_id = "shadow_touched")
+  *set feat_half_int true
+  *set feat_half_wis true
+  *set feat_half_cha true
+  *set feat_half_any true
+*if (feat_half_any)
+  *goto feat_half
+*goto feat_extra
+
+*comment The +1 page: only the scores the feat names, none above 20.
+*label feat_half
+*choice
+  *if (feat_half_str)
+    *selectable_if (base_strength < 20) # +1 Strength (${base_strength})
+      *set feat_half_pick "str"
+      *goto feat_extra
+  *if (feat_half_dex)
+    *selectable_if (base_dexterity < 20) # +1 Dexterity (${base_dexterity})
+      *set feat_half_pick "dex"
+      *goto feat_extra
+  *if (feat_half_con)
+    *selectable_if (base_constitution < 20) # +1 Constitution (${base_constitution})
+      *set feat_half_pick "con"
+      *goto feat_extra
+  *if (feat_half_int)
+    *selectable_if (base_intelligence < 20) # +1 Intelligence (${base_intelligence})
+      *set feat_half_pick "int"
+      *goto feat_extra
+  *if (feat_half_wis)
+    *selectable_if (base_wisdom < 20) # +1 Wisdom (${base_wisdom})
+      *set feat_half_pick "wis"
+      *goto feat_extra
+  *if (feat_half_cha)
+    *selectable_if (base_charisma < 20) # +1 Charisma (${base_charisma})
+      *set feat_half_pick "cha"
+      *goto feat_extra
+  # Choose a different feat.
+    *goto feat_pick
+
+*comment The feat's own choice, if it has one, then the commit.
+*label feat_extra
+*if ((feat_pick_id = "skilled") or (feat_pick_id = "skill_expert"))
+  *goto feat_skill_page_1
+*if (feat_pick_id = "elemental_adept")
+  *goto feat_ea_page
+*if (feat_pick_id = "fey_touched")
+  *goto feat_fey_page
+*if (feat_pick_id = "shadow_touched")
+  *goto feat_shadow_page
+*goto feat_commit
+
+*comment Skill page 1: a skill the character is not yet proficient in, and not one already picked on these pages.
+*label feat_skill_page_1
+*choice
+  *if (not(skill_acrobatics))
+    # Acrobatics
+      *set feat_skill_1 "acrobatics"
+      *if (feat_pick_id = "skill_expert")
+        *goto feat_expert_page
+      *goto feat_skill_page_2
+  *if (not(skill_animal_handling))
+    # Animal Handling
+      *set feat_skill_1 "animal_handling"
+      *if (feat_pick_id = "skill_expert")
+        *goto feat_expert_page
+      *goto feat_skill_page_2
+  *if (not(skill_arcana))
+    # Arcana
+      *set feat_skill_1 "arcana"
+      *if (feat_pick_id = "skill_expert")
+        *goto feat_expert_page
+      *goto feat_skill_page_2
+  *if (not(skill_athletics))
+    # Athletics
+      *set feat_skill_1 "athletics"
+      *if (feat_pick_id = "skill_expert")
+        *goto feat_expert_page
+      *goto feat_skill_page_2
+  *if (not(skill_deception))
+    # Deception
+      *set feat_skill_1 "deception"
+      *if (feat_pick_id = "skill_expert")
+        *goto feat_expert_page
+      *goto feat_skill_page_2
+  *if (not(skill_history))
+    # History
+      *set feat_skill_1 "history"
+      *if (feat_pick_id = "skill_expert")
+        *goto feat_expert_page
+      *goto feat_skill_page_2
+  *if (not(skill_insight))
+    # Insight
+      *set feat_skill_1 "insight"
+      *if (feat_pick_id = "skill_expert")
+        *goto feat_expert_page
+      *goto feat_skill_page_2
+  *if (not(skill_intimidation))
+    # Intimidation
+      *set feat_skill_1 "intimidation"
+      *if (feat_pick_id = "skill_expert")
+        *goto feat_expert_page
+      *goto feat_skill_page_2
+  *if (not(skill_investigation))
+    # Investigation
+      *set feat_skill_1 "investigation"
+      *if (feat_pick_id = "skill_expert")
+        *goto feat_expert_page
+      *goto feat_skill_page_2
+  *if (not(skill_medicine))
+    # Medicine
+      *set feat_skill_1 "medicine"
+      *if (feat_pick_id = "skill_expert")
+        *goto feat_expert_page
+      *goto feat_skill_page_2
+  *if (not(skill_nature))
+    # Nature
+      *set feat_skill_1 "nature"
+      *if (feat_pick_id = "skill_expert")
+        *goto feat_expert_page
+      *goto feat_skill_page_2
+  *if (not(skill_perception))
+    # Perception
+      *set feat_skill_1 "perception"
+      *if (feat_pick_id = "skill_expert")
+        *goto feat_expert_page
+      *goto feat_skill_page_2
+  *if (not(skill_performance))
+    # Performance
+      *set feat_skill_1 "performance"
+      *if (feat_pick_id = "skill_expert")
+        *goto feat_expert_page
+      *goto feat_skill_page_2
+  *if (not(skill_persuasion))
+    # Persuasion
+      *set feat_skill_1 "persuasion"
+      *if (feat_pick_id = "skill_expert")
+        *goto feat_expert_page
+      *goto feat_skill_page_2
+  *if (not(skill_religion))
+    # Religion
+      *set feat_skill_1 "religion"
+      *if (feat_pick_id = "skill_expert")
+        *goto feat_expert_page
+      *goto feat_skill_page_2
+  *if (not(skill_sleight_of_hand))
+    # Sleight of Hand
+      *set feat_skill_1 "sleight_of_hand"
+      *if (feat_pick_id = "skill_expert")
+        *goto feat_expert_page
+      *goto feat_skill_page_2
+  *if (not(skill_stealth))
+    # Stealth
+      *set feat_skill_1 "stealth"
+      *if (feat_pick_id = "skill_expert")
+        *goto feat_expert_page
+      *goto feat_skill_page_2
+  *if (not(skill_survival))
+    # Survival
+      *set feat_skill_1 "survival"
+      *if (feat_pick_id = "skill_expert")
+        *goto feat_expert_page
+      *goto feat_skill_page_2
+  # Choose a different feat.
+    *goto feat_pick
+
+*comment Skill page 2: a skill the character is not yet proficient in, and not one already picked on these pages.
+*label feat_skill_page_2
+*choice
+  *if ((not(skill_acrobatics)) and (not(feat_skill_1 = "acrobatics")))
+    # Acrobatics
+      *set feat_skill_2 "acrobatics"
+      *goto feat_skill_page_3
+  *if ((not(skill_animal_handling)) and (not(feat_skill_1 = "animal_handling")))
+    # Animal Handling
+      *set feat_skill_2 "animal_handling"
+      *goto feat_skill_page_3
+  *if ((not(skill_arcana)) and (not(feat_skill_1 = "arcana")))
+    # Arcana
+      *set feat_skill_2 "arcana"
+      *goto feat_skill_page_3
+  *if ((not(skill_athletics)) and (not(feat_skill_1 = "athletics")))
+    # Athletics
+      *set feat_skill_2 "athletics"
+      *goto feat_skill_page_3
+  *if ((not(skill_deception)) and (not(feat_skill_1 = "deception")))
+    # Deception
+      *set feat_skill_2 "deception"
+      *goto feat_skill_page_3
+  *if ((not(skill_history)) and (not(feat_skill_1 = "history")))
+    # History
+      *set feat_skill_2 "history"
+      *goto feat_skill_page_3
+  *if ((not(skill_insight)) and (not(feat_skill_1 = "insight")))
+    # Insight
+      *set feat_skill_2 "insight"
+      *goto feat_skill_page_3
+  *if ((not(skill_intimidation)) and (not(feat_skill_1 = "intimidation")))
+    # Intimidation
+      *set feat_skill_2 "intimidation"
+      *goto feat_skill_page_3
+  *if ((not(skill_investigation)) and (not(feat_skill_1 = "investigation")))
+    # Investigation
+      *set feat_skill_2 "investigation"
+      *goto feat_skill_page_3
+  *if ((not(skill_medicine)) and (not(feat_skill_1 = "medicine")))
+    # Medicine
+      *set feat_skill_2 "medicine"
+      *goto feat_skill_page_3
+  *if ((not(skill_nature)) and (not(feat_skill_1 = "nature")))
+    # Nature
+      *set feat_skill_2 "nature"
+      *goto feat_skill_page_3
+  *if ((not(skill_perception)) and (not(feat_skill_1 = "perception")))
+    # Perception
+      *set feat_skill_2 "perception"
+      *goto feat_skill_page_3
+  *if ((not(skill_performance)) and (not(feat_skill_1 = "performance")))
+    # Performance
+      *set feat_skill_2 "performance"
+      *goto feat_skill_page_3
+  *if ((not(skill_persuasion)) and (not(feat_skill_1 = "persuasion")))
+    # Persuasion
+      *set feat_skill_2 "persuasion"
+      *goto feat_skill_page_3
+  *if ((not(skill_religion)) and (not(feat_skill_1 = "religion")))
+    # Religion
+      *set feat_skill_2 "religion"
+      *goto feat_skill_page_3
+  *if ((not(skill_sleight_of_hand)) and (not(feat_skill_1 = "sleight_of_hand")))
+    # Sleight of Hand
+      *set feat_skill_2 "sleight_of_hand"
+      *goto feat_skill_page_3
+  *if ((not(skill_stealth)) and (not(feat_skill_1 = "stealth")))
+    # Stealth
+      *set feat_skill_2 "stealth"
+      *goto feat_skill_page_3
+  *if ((not(skill_survival)) and (not(feat_skill_1 = "survival")))
+    # Survival
+      *set feat_skill_2 "survival"
+      *goto feat_skill_page_3
+  # Choose a different feat.
+    *goto feat_pick
+
+*comment Skill page 3: a skill the character is not yet proficient in, and not one already picked on these pages.
+*label feat_skill_page_3
+*choice
+  *if (((not(skill_acrobatics)) and (not(feat_skill_1 = "acrobatics"))) and (not(feat_skill_2 = "acrobatics")))
+    # Acrobatics
+      *set feat_skill_3 "acrobatics"
+      *goto feat_commit
+  *if (((not(skill_animal_handling)) and (not(feat_skill_1 = "animal_handling"))) and (not(feat_skill_2 = "animal_handling")))
+    # Animal Handling
+      *set feat_skill_3 "animal_handling"
+      *goto feat_commit
+  *if (((not(skill_arcana)) and (not(feat_skill_1 = "arcana"))) and (not(feat_skill_2 = "arcana")))
+    # Arcana
+      *set feat_skill_3 "arcana"
+      *goto feat_commit
+  *if (((not(skill_athletics)) and (not(feat_skill_1 = "athletics"))) and (not(feat_skill_2 = "athletics")))
+    # Athletics
+      *set feat_skill_3 "athletics"
+      *goto feat_commit
+  *if (((not(skill_deception)) and (not(feat_skill_1 = "deception"))) and (not(feat_skill_2 = "deception")))
+    # Deception
+      *set feat_skill_3 "deception"
+      *goto feat_commit
+  *if (((not(skill_history)) and (not(feat_skill_1 = "history"))) and (not(feat_skill_2 = "history")))
+    # History
+      *set feat_skill_3 "history"
+      *goto feat_commit
+  *if (((not(skill_insight)) and (not(feat_skill_1 = "insight"))) and (not(feat_skill_2 = "insight")))
+    # Insight
+      *set feat_skill_3 "insight"
+      *goto feat_commit
+  *if (((not(skill_intimidation)) and (not(feat_skill_1 = "intimidation"))) and (not(feat_skill_2 = "intimidation")))
+    # Intimidation
+      *set feat_skill_3 "intimidation"
+      *goto feat_commit
+  *if (((not(skill_investigation)) and (not(feat_skill_1 = "investigation"))) and (not(feat_skill_2 = "investigation")))
+    # Investigation
+      *set feat_skill_3 "investigation"
+      *goto feat_commit
+  *if (((not(skill_medicine)) and (not(feat_skill_1 = "medicine"))) and (not(feat_skill_2 = "medicine")))
+    # Medicine
+      *set feat_skill_3 "medicine"
+      *goto feat_commit
+  *if (((not(skill_nature)) and (not(feat_skill_1 = "nature"))) and (not(feat_skill_2 = "nature")))
+    # Nature
+      *set feat_skill_3 "nature"
+      *goto feat_commit
+  *if (((not(skill_perception)) and (not(feat_skill_1 = "perception"))) and (not(feat_skill_2 = "perception")))
+    # Perception
+      *set feat_skill_3 "perception"
+      *goto feat_commit
+  *if (((not(skill_performance)) and (not(feat_skill_1 = "performance"))) and (not(feat_skill_2 = "performance")))
+    # Performance
+      *set feat_skill_3 "performance"
+      *goto feat_commit
+  *if (((not(skill_persuasion)) and (not(feat_skill_1 = "persuasion"))) and (not(feat_skill_2 = "persuasion")))
+    # Persuasion
+      *set feat_skill_3 "persuasion"
+      *goto feat_commit
+  *if (((not(skill_religion)) and (not(feat_skill_1 = "religion"))) and (not(feat_skill_2 = "religion")))
+    # Religion
+      *set feat_skill_3 "religion"
+      *goto feat_commit
+  *if (((not(skill_sleight_of_hand)) and (not(feat_skill_1 = "sleight_of_hand"))) and (not(feat_skill_2 = "sleight_of_hand")))
+    # Sleight of Hand
+      *set feat_skill_3 "sleight_of_hand"
+      *goto feat_commit
+  *if (((not(skill_stealth)) and (not(feat_skill_1 = "stealth"))) and (not(feat_skill_2 = "stealth")))
+    # Stealth
+      *set feat_skill_3 "stealth"
+      *goto feat_commit
+  *if (((not(skill_survival)) and (not(feat_skill_1 = "survival"))) and (not(feat_skill_2 = "survival")))
+    # Survival
+      *set feat_skill_3 "survival"
+      *goto feat_commit
+  # Choose a different feat.
+    *goto feat_pick
+
+*comment Skill Expert's Expertise: a skill the character is proficient in (or just learned), with no Expertise yet.
+*label feat_expert_page
+*choice
+  *if (((skill_acrobatics) or (feat_skill_1 = "acrobatics")) and (((not(expertise_1 = "Acrobatics")) and (not(expertise_2 = "Acrobatics"))) and ((not(expertise_3 = "Acrobatics")) and (not(expertise_4 = "Acrobatics")))))
+    # Expertise in Acrobatics
+      *set feat_expert_pick "acrobatics"
+      *goto feat_commit
+  *if (((skill_animal_handling) or (feat_skill_1 = "animal_handling")) and (((not(expertise_1 = "Animal Handling")) and (not(expertise_2 = "Animal Handling"))) and ((not(expertise_3 = "Animal Handling")) and (not(expertise_4 = "Animal Handling")))))
+    # Expertise in Animal Handling
+      *set feat_expert_pick "animal_handling"
+      *goto feat_commit
+  *if (((skill_arcana) or (feat_skill_1 = "arcana")) and (((not(expertise_1 = "Arcana")) and (not(expertise_2 = "Arcana"))) and ((not(expertise_3 = "Arcana")) and (not(expertise_4 = "Arcana")))))
+    # Expertise in Arcana
+      *set feat_expert_pick "arcana"
+      *goto feat_commit
+  *if (((skill_athletics) or (feat_skill_1 = "athletics")) and (((not(expertise_1 = "Athletics")) and (not(expertise_2 = "Athletics"))) and ((not(expertise_3 = "Athletics")) and (not(expertise_4 = "Athletics")))))
+    # Expertise in Athletics
+      *set feat_expert_pick "athletics"
+      *goto feat_commit
+  *if (((skill_deception) or (feat_skill_1 = "deception")) and (((not(expertise_1 = "Deception")) and (not(expertise_2 = "Deception"))) and ((not(expertise_3 = "Deception")) and (not(expertise_4 = "Deception")))))
+    # Expertise in Deception
+      *set feat_expert_pick "deception"
+      *goto feat_commit
+  *if (((skill_history) or (feat_skill_1 = "history")) and (((not(expertise_1 = "History")) and (not(expertise_2 = "History"))) and ((not(expertise_3 = "History")) and (not(expertise_4 = "History")))))
+    # Expertise in History
+      *set feat_expert_pick "history"
+      *goto feat_commit
+  *if (((skill_insight) or (feat_skill_1 = "insight")) and (((not(expertise_1 = "Insight")) and (not(expertise_2 = "Insight"))) and ((not(expertise_3 = "Insight")) and (not(expertise_4 = "Insight")))))
+    # Expertise in Insight
+      *set feat_expert_pick "insight"
+      *goto feat_commit
+  *if (((skill_intimidation) or (feat_skill_1 = "intimidation")) and (((not(expertise_1 = "Intimidation")) and (not(expertise_2 = "Intimidation"))) and ((not(expertise_3 = "Intimidation")) and (not(expertise_4 = "Intimidation")))))
+    # Expertise in Intimidation
+      *set feat_expert_pick "intimidation"
+      *goto feat_commit
+  *if (((skill_investigation) or (feat_skill_1 = "investigation")) and (((not(expertise_1 = "Investigation")) and (not(expertise_2 = "Investigation"))) and ((not(expertise_3 = "Investigation")) and (not(expertise_4 = "Investigation")))))
+    # Expertise in Investigation
+      *set feat_expert_pick "investigation"
+      *goto feat_commit
+  *if (((skill_medicine) or (feat_skill_1 = "medicine")) and (((not(expertise_1 = "Medicine")) and (not(expertise_2 = "Medicine"))) and ((not(expertise_3 = "Medicine")) and (not(expertise_4 = "Medicine")))))
+    # Expertise in Medicine
+      *set feat_expert_pick "medicine"
+      *goto feat_commit
+  *if (((skill_nature) or (feat_skill_1 = "nature")) and (((not(expertise_1 = "Nature")) and (not(expertise_2 = "Nature"))) and ((not(expertise_3 = "Nature")) and (not(expertise_4 = "Nature")))))
+    # Expertise in Nature
+      *set feat_expert_pick "nature"
+      *goto feat_commit
+  *if (((skill_perception) or (feat_skill_1 = "perception")) and (((not(expertise_1 = "Perception")) and (not(expertise_2 = "Perception"))) and ((not(expertise_3 = "Perception")) and (not(expertise_4 = "Perception")))))
+    # Expertise in Perception
+      *set feat_expert_pick "perception"
+      *goto feat_commit
+  *if (((skill_performance) or (feat_skill_1 = "performance")) and (((not(expertise_1 = "Performance")) and (not(expertise_2 = "Performance"))) and ((not(expertise_3 = "Performance")) and (not(expertise_4 = "Performance")))))
+    # Expertise in Performance
+      *set feat_expert_pick "performance"
+      *goto feat_commit
+  *if (((skill_persuasion) or (feat_skill_1 = "persuasion")) and (((not(expertise_1 = "Persuasion")) and (not(expertise_2 = "Persuasion"))) and ((not(expertise_3 = "Persuasion")) and (not(expertise_4 = "Persuasion")))))
+    # Expertise in Persuasion
+      *set feat_expert_pick "persuasion"
+      *goto feat_commit
+  *if (((skill_religion) or (feat_skill_1 = "religion")) and (((not(expertise_1 = "Religion")) and (not(expertise_2 = "Religion"))) and ((not(expertise_3 = "Religion")) and (not(expertise_4 = "Religion")))))
+    # Expertise in Religion
+      *set feat_expert_pick "religion"
+      *goto feat_commit
+  *if (((skill_sleight_of_hand) or (feat_skill_1 = "sleight_of_hand")) and (((not(expertise_1 = "Sleight of Hand")) and (not(expertise_2 = "Sleight of Hand"))) and ((not(expertise_3 = "Sleight of Hand")) and (not(expertise_4 = "Sleight of Hand")))))
+    # Expertise in Sleight of Hand
+      *set feat_expert_pick "sleight_of_hand"
+      *goto feat_commit
+  *if (((skill_stealth) or (feat_skill_1 = "stealth")) and (((not(expertise_1 = "Stealth")) and (not(expertise_2 = "Stealth"))) and ((not(expertise_3 = "Stealth")) and (not(expertise_4 = "Stealth")))))
+    # Expertise in Stealth
+      *set feat_expert_pick "stealth"
+      *goto feat_commit
+  *if (((skill_survival) or (feat_skill_1 = "survival")) and (((not(expertise_1 = "Survival")) and (not(expertise_2 = "Survival"))) and ((not(expertise_3 = "Survival")) and (not(expertise_4 = "Survival")))))
+    # Expertise in Survival
+      *set feat_expert_pick "survival"
+      *goto feat_commit
+  # Choose a different feat.
+    *goto feat_pick
+
+*comment Elemental Adept's element: one not already taken.
+*label feat_ea_page
+*choice
+  *if (not(feat_ea_acid))
+    # Acid
+      *set feat_ea_pick "acid"
+      *goto feat_commit
+  *if (not(feat_ea_cold))
+    # Cold
+      *set feat_ea_pick "cold"
+      *goto feat_commit
+  *if (not(feat_ea_fire))
+    # Fire
+      *set feat_ea_pick "fire"
+      *goto feat_commit
+  *if (not(feat_ea_lightning))
+    # Lightning
+      *set feat_ea_pick "lightning"
+      *goto feat_commit
+  *if (not(feat_ea_thunder))
+    # Thunder
+      *set feat_ea_pick "thunder"
+      *goto feat_commit
+  # Choose a different feat.
+    *goto feat_pick
+
+*comment Fey-Touched's own spell (with Misty Step): a 1st-level spell of the feat's two schools.
+*label feat_fey_page
+*choice
+  # Command
+    *set feat_spell_pick "command"
+    *goto feat_commit
+  # Charm Person
+    *set feat_spell_pick "charm_person"
+    *goto feat_commit
+  # Dissonant Whispers
+    *set feat_spell_pick "dissonant_whispers"
+    *goto feat_commit
+  # Bane
+    *set feat_spell_pick "bane"
+    *goto feat_commit
+  # Hex
+    *set feat_spell_pick "hex"
+    *goto feat_commit
+  # Comprehend Languages
+    *set feat_spell_pick "comprehend_languages"
+    *goto feat_commit
+  # Detect Magic
+    *set feat_spell_pick "detect_magic"
+    *goto feat_commit
+  # Identify
+    *set feat_spell_pick "identify"
+    *goto feat_commit
+  # Hunter's Mark
+    *set feat_spell_pick "hunters_mark"
+    *goto feat_commit
+  # Speak with Animals
+    *set feat_spell_pick "speak_with_animals"
+    *goto feat_commit
+  # Choose a different feat.
+    *goto feat_pick
+
+*comment Shadow-Touched's own spell (with Invisibility): a 1st-level spell of the feat's two schools.
+*label feat_shadow_page
+*choice
+  # Cause Fear
+    *set feat_spell_pick "cause_fear"
+    *goto feat_commit
+  # False Life
+    *set feat_spell_pick "false_life"
+    *goto feat_commit
+  # Ray of Sickness
+    *set feat_spell_pick "ray_of_sickness"
+    *goto feat_commit
+  # Disguise Self
+    *set feat_spell_pick "disguise_self"
+    *goto feat_commit
+  # Choose a different feat.
+    *goto feat_pick
+
+*comment The feat is taken, once per page (feat_commit_locked: a refresh, or a dossier round trip, replays the page, and every change here is an
+*comment increase). feat_pick_id says which; feat_half_pick, feat_skill_*, feat_expert_pick, feat_ea_pick and feat_spell_pick carry its choices. Then the
+*comment scores are rebuilt from the base ones (with what is worn and eaten on top, as character_buffs.txt does) and every derived number worked out again
+*comment (update_dnd_stats: modifiers, HP with Tough, AC, save DC, features, proficiencies, known spells). The banner prints from what was stored.
+*label feat_commit
+*temp fc_a ""
+*temp fc_b ""
+*if (not((feat_commit_locked) and (locked_feat_commit_page_id = page_id)))
+  *set feat_commit_locked true
+  *set locked_feat_commit_page_id page_id
+  *set feat_last_text ""
+  *if (feat_pick_id = "tough")
+    *set feat_tough true
+    *set feat_last_title "Tough"
+    *set feat_last_text "Your maximum HP rises by 2 for every level you have."
+  *if (feat_pick_id = "asi")
+    *set feat_asi_count + 1
+    *set feat_last_title "Ability Score Improvement"
+    *gosub feat_add_score feat_asi_first feat_asi_amount
+    *set feat_last_text feat_score_line
+    *if (not(feat_asi_pick = ""))
+      *gosub feat_add_score feat_asi_pick 1
+      *set feat_last_text ((feat_last_text & ", ") & feat_score_line)
+    *if (feat_asi_text = "")
+      *set feat_asi_text feat_last_text
+    *else
+      *set feat_asi_text ((feat_asi_text & "; ") & feat_last_text)
+  *if (feat_pick_id = "alert")
+    *set feat_alert true
+    *set feat_last_title "Alert"
+    *set feat_last_text "Your proficiency bonus is added to your initiative."
+  *if (feat_pick_id = "martial_weapon_training")
+    *set feat_martial_weapon_training true
+    *set feat_last_title "Martial Weapon Training"
+    *set feat_last_text "You are trained in every martial weapon."
+  *if (feat_pick_id = "lightly_armored")
+    *set feat_lightly_armored true
+    *set feat_last_title "Lightly Armored"
+    *set feat_last_text "You are trained in light armor and shields."
+  *if (feat_pick_id = "moderately_armored")
+    *set feat_moderately_armored true
+    *set feat_last_title "Moderately Armored"
+    *set feat_last_text "You are trained in medium armor and shields."
+  *if (feat_pick_id = "heavily_armored")
+    *set feat_heavily_armored true
+    *set feat_last_title "Heavily Armored"
+    *set feat_last_text "You are trained in heavy armor."
+  *if (feat_pick_id = "medium_armor_master")
+    *set feat_medium_armor_master true
+    *set feat_last_title "Medium Armor Master"
+    *set feat_last_text "In medium armor, a Dexterity of 16 or more adds up to +3 to your AC."
+  *if (feat_pick_id = "heavy_armor_master")
+    *set feat_heavy_armor_master true
+    *set feat_last_title "Heavy Armor Master"
+    *set feat_last_text "In heavy armor, the bludgeoning, piercing and slashing damage of an attack on you drops by your proficiency bonus."
+  *if (feat_pick_id = "skilled")
+    *set feat_skilled true
+    *gosub feat_skill_grant feat_skill_1
+    *set fc_a feat_skill_name
+    *gosub feat_skill_grant feat_skill_2
+    *set fc_b feat_skill_name
+    *gosub feat_skill_grant feat_skill_3
+    *set feat_skilled_text "${fc_a}, ${fc_b} and ${feat_skill_name}"
+    *set feat_last_title "Skilled"
+    *set feat_last_text "You are now proficient in ${feat_skilled_text}."
+  *if (feat_pick_id = "skill_expert")
+    *set feat_skill_expert true
+    *gosub feat_skill_grant feat_skill_1
+    *set fc_a feat_skill_name
+    *gosub feat_skill_name_of feat_expert_pick
+    *if (expertise_4 = "none")
+      *set expertise_4 feat_skill_name
+    *if ((expertise_3 = "none") and (not(expertise_4 = feat_skill_name)))
+      *set expertise_3 feat_skill_name
+    *set feat_skill_expert_text "${fc_a}; Expertise in ${feat_skill_name}"
+    *set feat_last_title "Skill Expert"
+    *set feat_last_text "You are now proficient in ${fc_a}, and your proficiency bonus counts double on ${feat_skill_name} checks."
+  *if (feat_pick_id = "war_caster")
+    *set feat_war_caster true
+    *set feat_last_title "War Caster"
+    *set feat_last_text "You have advantage on Constitution saves to keep your concentration."
+  *if (feat_pick_id = "weapon_master")
+    *set feat_weapon_master true
+    *set feat_last_title "Weapon Master"
+    *set feat_last_text "You master one more kind of weapon, and every kind is open to you."
+  *if (feat_pick_id = "savage_attacker")
+    *set feat_savage_attacker true
+    *set feat_last_title "Savage Attacker"
+    *set feat_last_text "Once a turn, a weapon hit rolls its damage dice twice and keeps the higher total."
+  *if (feat_pick_id = "great_weapon_master")
+    *set feat_great_weapon_master true
+    *set feat_last_title "Great Weapon Master"
+    *set feat_last_text "A heavy weapon's hit adds your proficiency bonus to its damage, and a critical hit or a kill gives you another swing."
+  *if (feat_pick_id = "sharpshooter")
+    *set feat_sharpshooter true
+    *set feat_last_title "Sharpshooter"
+    *set feat_last_text "Your ranged weapon attacks ignore cover, and neither long range nor a foe in reach puts you at disadvantage."
+  *if (feat_pick_id = "crossbow_expert")
+    *set feat_crossbow_expert true
+    *set feat_last_title "Crossbow Expert"
+    *set feat_last_text "A crossbow shoots without disadvantage with a foe in reach, and your off-hand crossbow shot adds your modifier to its damage."
+  *if (feat_pick_id = "crusher")
+    *set feat_crusher true
+    *set feat_last_title "Crusher"
+    *set feat_last_text "Once a turn, a bludgeoning hit can shove the foe back a step, and a bludgeoning critical hit gives every attack on it advantage until your next turn."
+  *if (feat_pick_id = "piercer")
+    *set feat_piercer true
+    *set feat_last_title "Piercer"
+    *set feat_last_text "Once a turn, a piercing hit rerolls its lowest damage die, and a piercing critical hit rolls one more die."
+  *if (feat_pick_id = "slasher")
+    *set feat_slasher true
+    *set feat_last_title "Slasher"
+    *set feat_last_text "Once a turn, a slashing hit slows the foe, and a slashing critical hit gives its attacks disadvantage until your next turn."
+  *if (feat_pick_id = "elemental_adept")
+    *set feat_elemental_adept + 1
+    *if (feat_ea_pick = "acid")
+      *set feat_ea_acid true
+    *if (feat_ea_pick = "cold")
+      *set feat_ea_cold true
+    *if (feat_ea_pick = "fire")
+      *set feat_ea_fire true
+    *if (feat_ea_pick = "lightning")
+      *set feat_ea_lightning true
+    *if (feat_ea_pick = "thunder")
+      *set feat_ea_thunder true
+    *set feat_last_title "Elemental Adept"
+    *set feat_last_text "Your spells' ${feat_ea_pick} damage ignores resistance, and a 1 on its damage dice counts as a 2."
+  *if (feat_pick_id = "mage_slayer")
+    *set feat_mage_slayer true
+    *set feat_last_title "Mage Slayer"
+    *set feat_last_text "A foe you hurt saves with disadvantage to keep its concentration, and once between rests a failed Intelligence, Wisdom or Charisma save becomes a success."
+    *set mage_slayer_ready true
+  *if (feat_pick_id = "lucky")
+    *set feat_lucky true
+    *set feat_last_title "Lucky"
+    *set feat_last_text "You have luck points equal to your proficiency bonus, back after a long rest. Spend one for advantage on a roll."
+    *set lucky_points prof_bonus
+  *if (feat_pick_id = "chef")
+    *set feat_chef true
+    *set feat_last_title "Chef"
+    *set feat_last_text "A short rest heals you 1d8 more, and each rest leaves you treats that give temporary hit points equal to your proficiency bonus."
+    *set chef_treats prof_bonus
+  *if (feat_pick_id = "crafter")
+    *set feat_crafter true
+    *set feat_last_title "Crafter"
+    *set feat_last_text "Ordinary goods cost you 20% less, and your proficiency bonus is added to your crafting checks."
+  *if (feat_pick_id = "musician")
+    *set feat_musician true
+    *set feat_last_title "Musician"
+    *set feat_last_text "After each short or long rest you gain Heroic Inspiration."
+  *if (feat_pick_id = "tavern_brawler")
+    *set feat_tavern_brawler true
+    *set feat_last_title "Tavern Brawler"
+    *set feat_last_text "Your unarmed strikes deal 1d4 plus your Strength modifier, a 1 on the die is rolled again, and once a turn a hit can shove the foe back a step."
+  *if (feat_pick_id = "fey_touched")
+    *set feat_fey_touched true
+    *set feat_fey_spell feat_spell_pick
+    *gosub feat_spell_name_of feat_spell_pick
+    *set feat_last_title "Fey-Touched"
+    *if (character_class = "warlock")
+      *set feat_last_text "You know Misty Step and ${feat_spell_name}, and cast them with your Pact Magic."
+    *else
+      *set feat_last_text "You know Misty Step and ${feat_spell_name}, and gain a 1st- and a 2nd-level spell slot to cast them, back after each long rest."
+  *if (feat_pick_id = "shadow_touched")
+    *set feat_shadow_touched true
+    *set feat_shadow_spell feat_spell_pick
+    *gosub feat_spell_name_of feat_spell_pick
+    *set feat_last_title "Shadow-Touched"
+    *if (character_class = "warlock")
+      *set feat_last_text "You know Invisibility and ${feat_spell_name}, and cast them with your Pact Magic."
+    *else
+      *set feat_last_text "You know Invisibility and ${feat_spell_name}, and gain a 1st- and a 2nd-level spell slot to cast them, back after each long rest."
+  *if ((feat_pick_id = "fey_touched") or (feat_pick_id = "shadow_touched"))
+    *if (feat_cast_stat = "")
+      *set feat_cast_stat feat_half_pick
+    *comment The feat's two new slots come full (the maxima rise in update_dnd_stats below).
+    *if (not(character_class = "warlock"))
+      *set spell_slots_1 + 1
+      *set spell_slots_2 + 1
+  *if (not(feat_half_pick = ""))
+    *gosub feat_add_score feat_half_pick 1
+    *set feat_last_text ((feat_last_text & " ") & (feat_score_line & "."))
+  *set feats_taken + 1
+  *set strength ((base_strength + buff_str_bonus) + equip_str_bonus)
+  *set dexterity ((base_dexterity + buff_dex_bonus) + equip_dex_bonus)
+  *set constitution ((base_constitution + buff_con_bonus) + equip_con_bonus)
+  *set intelligence ((base_intelligence + buff_int_bonus) + equip_int_bonus)
+  *set wisdom ((base_wisdom + buff_wis_bonus) + equip_wis_bonus)
+  *set charisma ((base_charisma + buff_cha_bonus) + equip_cha_bonus)
+  *gosub_scene character_stats update_dnd_stats
+  *gosub_scene equipment recalculate_proficiency
+[b][⭐ Feat: ${feat_last_title}][/b] ${feat_last_text}
+*if (feat_pick_id = "weapon_master")
+  *page_break Choose the new kind of weapon…
+  *goto_scene weapon_mastery mastery_change
+*page_break Back to the dossier…
+*goto_scene choicescript_stats
+
+*comment +n onto one base score, no higher than 20; feat_score_line says what moved ("Strength 15 to 17").
+*comment replay-ok: called only from feat_commit, inside its page lock (feat_commit_locked).
+*label feat_add_score
+*params fas_stat fas_amt
+*temp fas_name ""
+*temp fas_before 0
+*temp fas_after 0
+*if (fas_stat = "str")
+  *set fas_name "Strength"
+  *set fas_before base_strength
+  *set base_strength + fas_amt
+  *if (base_strength > 20)
+    *set base_strength 20
+  *set fas_after base_strength
+*if (fas_stat = "dex")
+  *set fas_name "Dexterity"
+  *set fas_before base_dexterity
+  *set base_dexterity + fas_amt
+  *if (base_dexterity > 20)
+    *set base_dexterity 20
+  *set fas_after base_dexterity
+*if (fas_stat = "con")
+  *set fas_name "Constitution"
+  *set fas_before base_constitution
+  *set base_constitution + fas_amt
+  *if (base_constitution > 20)
+    *set base_constitution 20
+  *set fas_after base_constitution
+*if (fas_stat = "int")
+  *set fas_name "Intelligence"
+  *set fas_before base_intelligence
+  *set base_intelligence + fas_amt
+  *if (base_intelligence > 20)
+    *set base_intelligence 20
+  *set fas_after base_intelligence
+*if (fas_stat = "wis")
+  *set fas_name "Wisdom"
+  *set fas_before base_wisdom
+  *set base_wisdom + fas_amt
+  *if (base_wisdom > 20)
+    *set base_wisdom 20
+  *set fas_after base_wisdom
+*if (fas_stat = "cha")
+  *set fas_name "Charisma"
+  *set fas_before base_charisma
+  *set base_charisma + fas_amt
+  *if (base_charisma > 20)
+    *set base_charisma 20
+  *set fas_after base_charisma
+*set feat_score_line ((((fas_name & " ") & fas_before) & " to ") & fas_after)
+*return
+
+*comment A skill's id to its name (feat_skill_name), and the grant: proficiency in it. replay-ok: called only from feat_commit, inside its page lock.
+*label feat_skill_grant
+*params fsg_id
+*gosub feat_skill_name_of fsg_id
+*if (fsg_id = "acrobatics")
+  *set skill_acrobatics true
+*if (fsg_id = "animal_handling")
+  *set skill_animal_handling true
+*if (fsg_id = "arcana")
+  *set skill_arcana true
+*if (fsg_id = "athletics")
+  *set skill_athletics true
+*if (fsg_id = "deception")
+  *set skill_deception true
+*if (fsg_id = "history")
+  *set skill_history true
+*if (fsg_id = "insight")
+  *set skill_insight true
+*if (fsg_id = "intimidation")
+  *set skill_intimidation true
+*if (fsg_id = "investigation")
+  *set skill_investigation true
+*if (fsg_id = "medicine")
+  *set skill_medicine true
+*if (fsg_id = "nature")
+  *set skill_nature true
+*if (fsg_id = "perception")
+  *set skill_perception true
+*if (fsg_id = "performance")
+  *set skill_performance true
+*if (fsg_id = "persuasion")
+  *set skill_persuasion true
+*if (fsg_id = "religion")
+  *set skill_religion true
+*if (fsg_id = "sleight_of_hand")
+  *set skill_sleight_of_hand true
+*if (fsg_id = "stealth")
+  *set skill_stealth true
+*if (fsg_id = "survival")
+  *set skill_survival true
+*return
+
+*label feat_skill_name_of
+*params fsn_id
+*set feat_skill_name ""
+*if (fsn_id = "acrobatics")
+  *set feat_skill_name "Acrobatics"
+*if (fsn_id = "animal_handling")
+  *set feat_skill_name "Animal Handling"
+*if (fsn_id = "arcana")
+  *set feat_skill_name "Arcana"
+*if (fsn_id = "athletics")
+  *set feat_skill_name "Athletics"
+*if (fsn_id = "deception")
+  *set feat_skill_name "Deception"
+*if (fsn_id = "history")
+  *set feat_skill_name "History"
+*if (fsn_id = "insight")
+  *set feat_skill_name "Insight"
+*if (fsn_id = "intimidation")
+  *set feat_skill_name "Intimidation"
+*if (fsn_id = "investigation")
+  *set feat_skill_name "Investigation"
+*if (fsn_id = "medicine")
+  *set feat_skill_name "Medicine"
+*if (fsn_id = "nature")
+  *set feat_skill_name "Nature"
+*if (fsn_id = "perception")
+  *set feat_skill_name "Perception"
+*if (fsn_id = "performance")
+  *set feat_skill_name "Performance"
+*if (fsn_id = "persuasion")
+  *set feat_skill_name "Persuasion"
+*if (fsn_id = "religion")
+  *set feat_skill_name "Religion"
+*if (fsn_id = "sleight_of_hand")
+  *set feat_skill_name "Sleight of Hand"
+*if (fsn_id = "stealth")
+  *set feat_skill_name "Stealth"
+*if (fsn_id = "survival")
+  *set feat_skill_name "Survival"
+*return
+
+*comment A Fey- or Shadow-Touched spell's id to its name (feat_spell_name).
+*label feat_spell_name_of
+*params fsp_id
+*set feat_spell_name ""
+*if (fsp_id = "command")
+  *set feat_spell_name "Command"
+*if (fsp_id = "charm_person")
+  *set feat_spell_name "Charm Person"
+*if (fsp_id = "dissonant_whispers")
+  *set feat_spell_name "Dissonant Whispers"
+*if (fsp_id = "bane")
+  *set feat_spell_name "Bane"
+*if (fsp_id = "hex")
+  *set feat_spell_name "Hex"
+*if (fsp_id = "comprehend_languages")
+  *set feat_spell_name "Comprehend Languages"
+*if (fsp_id = "detect_magic")
+  *set feat_spell_name "Detect Magic"
+*if (fsp_id = "identify")
+  *set feat_spell_name "Identify"
+*if (fsp_id = "hunters_mark")
+  *set feat_spell_name "Hunter's Mark"
+*if (fsp_id = "speak_with_animals")
+  *set feat_spell_name "Speak with Animals"
+*if (fsp_id = "cause_fear")
+  *set feat_spell_name "Cause Fear"
+*if (fsp_id = "false_life")
+  *set feat_spell_name "False Life"
+*if (fsp_id = "ray_of_sickness")
+  *set feat_spell_name "Ray of Sickness"
+*if (fsp_id = "disguise_self")
+  *set feat_spell_name "Disguise Self"
+*return
+*comment The Abilities page's line: feat_list ("Ability Score Improvement (Strength 15 to 17), Alert"), "" for none.
+*label feat_list_text
+*set feat_list ""
+*if (feat_asi_count > 0)
+  *set feat_list (("Ability Score Improvement (" & feat_asi_text) & ")")
+*if (feat_tough)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Tough")
+*if (feat_alert)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Alert")
+*if (feat_martial_weapon_training)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Martial Weapon Training")
+*if (feat_lightly_armored)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Lightly Armored")
+*if (feat_moderately_armored)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Moderately Armored")
+*if (feat_heavily_armored)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Heavily Armored")
+*if (feat_medium_armor_master)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Medium Armor Master")
+*if (feat_heavy_armor_master)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Heavy Armor Master")
+*if (feat_skilled)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Skilled (${feat_skilled_text})")
+*if (feat_skill_expert)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Skill Expert (${feat_skill_expert_text})")
+*if (feat_war_caster)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "War Caster")
+*if (feat_weapon_master)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Weapon Master")
+*if (feat_savage_attacker)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Savage Attacker")
+*if (feat_great_weapon_master)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Great Weapon Master")
+*if (feat_sharpshooter)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Sharpshooter")
+*if (feat_crossbow_expert)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Crossbow Expert")
+*if (feat_crusher)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Crusher")
+*if (feat_piercer)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Piercer")
+*if (feat_slasher)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Slasher")
+*if (feat_ea_acid)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Elemental Adept (acid)")
+*if (feat_ea_cold)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Elemental Adept (cold)")
+*if (feat_ea_fire)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Elemental Adept (fire)")
+*if (feat_ea_lightning)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Elemental Adept (lightning)")
+*if (feat_ea_thunder)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Elemental Adept (thunder)")
+*if (feat_mage_slayer)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Mage Slayer")
+*if (feat_lucky)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Lucky")
+*if (feat_chef)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Chef")
+*if (feat_crafter)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Crafter")
+*if (feat_musician)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Musician")
+*if (feat_tavern_brawler)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Tavern Brawler")
+*if (feat_fey_touched)
+  *gosub feat_spell_name_of feat_fey_spell
+*if (feat_fey_touched)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Fey-Touched (Misty Step, ${feat_spell_name})")
+*if (feat_shadow_touched)
+  *gosub feat_spell_name_of feat_shadow_spell
+*if (feat_shadow_touched)
+  *if (not(feat_list = ""))
+    *set feat_list (feat_list & ", ")
+  *set feat_list (feat_list & "Shadow-Touched (Invisibility, ${feat_spell_name})")
+*return

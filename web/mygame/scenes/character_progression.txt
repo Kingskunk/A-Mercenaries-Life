@@ -154,6 +154,9 @@
     *comment 2nd-level slots (2026-11-08), full-caster table: 2 at level 3, alongside the 1st-level pool above
     *comment (not a replacement -- see Warlock's own comment above for the one class where it is).
     *set spell_slots_max_2 2
+  *comment Level 4 (RAW): a third 2nd-level slot.
+  *if (character_level >= 4)
+    *set spell_slots_max_2 3
   *comment Arcane Ward (Abjurer, 2026-11-09): 2x wizard level + INT mod, RAW. Zero for every other wizard, so
   *comment nothing reads arcane_ward_max without also checking wizard_subclass elsewhere.
   *set arcane_ward_max 0
@@ -183,6 +186,9 @@
     *set spell_slots_max_1 4
     *comment 2nd-level slots (2026-11-08), full-caster table: 2 at level 3, alongside the 1st-level pool above.
     *set spell_slots_max_2 2
+  *comment Level 4 (RAW): a third 2nd-level slot.
+  *if (character_level >= 4)
+    *set spell_slots_max_2 3
 *if (character_class = "ranger")
   *comment Hunter's Mark free casts (the 2024 Favored Enemy -- see its *create comment, startup.txt): uses equal to
   *comment proficiency bonus, RAW, so this reads the existing prof_bonus rather than a level-threshold ladder
@@ -202,6 +208,15 @@
     *set spell_slots_max_1 2
   *if (character_level >= 3)
     *set spell_slots_max_1 3
+*comment FEY-TOUCHED and SHADOW-TOUCHED (the feats, 2026-12-09): each feat's two once-a-day casts (its 1st-level spell and its 2nd-level one) are one more
+*comment 1st-level and one more 2nd-level slot, back on a long rest, so a fighter or rogue can cast them too. A warlock casts them with Pact Magic instead.
+*if (not(character_class = "warlock"))
+  *if (feat_fey_touched)
+    *set spell_slots_max_1 + 1
+    *set spell_slots_max_2 + 1
+  *if (feat_shadow_touched)
+    *set spell_slots_max_1 + 1
+    *set spell_slots_max_2 + 1
 *comment The pools are filled once when the class is chosen (creation, or a dev preset that changes it); after that only rests, level-ups and casting move them.
 *comment Safe on a replay: the second pass finds the class already recorded.
 *if (not(spell_slots_class = character_class))
@@ -306,6 +321,24 @@
   *set feature_assassinate true
 *comment 4. From feats, origin and items.
 *comment A grant from a chosen feat is written here as a test of the feat_ variable; this routine never sets or resets a feat_.
+*comment WEAPON MASTERY (2026-12-08, PHB'24, weapon_mastery.txt): the places for chosen kinds. Fighter 3 (4 from level 4), Barbarian, Ranger and Rogue 2,
+*comment and the Weapon Master feat one more. The kinds themselves are chosen and kept, never reset here.
+*set mastery_slots 0
+*if (character_class = "fighter")
+  *set mastery_slots 3
+  *if (character_level >= 4)
+    *set mastery_slots 4
+*if (((character_class = "barbarian") or (character_class = "ranger")) or (character_class = "rogue"))
+  *set mastery_slots 2
+*if (feat_weapon_master)
+  *set mastery_slots + 1
+*if (mastery_slots > 4)
+  *set mastery_slots 4
+*comment FEATS (2026-12-08, PHB'24; feats.txt): one feat at level 4. Later feat levels (8, 12, 16, 19; the Fighter also 6 and 14, the Rogue 10) wait for
+*comment the level cap (the designer, 2026-12-08) and are one *if each here.
+*set feats_due 0
+*if (character_level >= 4)
+  *set feats_due 1
 *return
 
 *comment A long rest: temp hit points go, every pool refills to its maximum, and the Hexblood's Hex is ready again. Hit points are NOT
@@ -321,6 +354,13 @@
 *set false_life_minutes_left 0
 *set false_life_hp 0
 *set short_rests_left short_rests_max
+*comment Weapon mastery (PHB'24): one chosen kind may be changed for another after a long rest (weapon_mastery.txt mastery_change).
+*set mastery_swap_ready true
+*comment The feats' long-rest pools (COMBAT_ENGINE_PLAN.md 3.3): Lucky's points, Chef's treats, Mage Slayer's save and Musician's Heroic Inspiration
+*comment (the Fey- and Shadow-Touched casts are slots, refilled with the rest below). Inside this label's own page lock, so the +1 cannot land twice.
+*gosub feat_rest_pools
+*if (feat_lucky)
+  *set lucky_points prof_bonus
 *if (character_class = "fighter")
   *set fighter_second_wind_uses fighter_second_wind_max
   *set fighter_action_surge_uses fighter_action_surge_max
@@ -404,6 +444,13 @@
 *if (minutes_since_rest > 0)
   *set sr_piece "some energy"
   *gosub short_rest_add_piece
+*comment The feats (COMBAT_ENGINE_PLAN.md 3.3): Chef's meal heals, and a rest gives Chef's treats and Musician's Heroic Inspiration back.
+*if ((feat_chef) and ((hp_current < hp_max) or (chef_treats < prof_bonus)))
+  *set sr_piece "a good meal"
+  *gosub short_rest_add_piece
+*if ((feat_musician) and (heroic_inspiration < heroic_inspiration_max))
+  *set sr_piece "Heroic Inspiration"
+  *gosub short_rest_add_piece
 *return
 
 *comment Joins what a short rest gives back into one phrase: "Second Wind", then "Second Wind and Action Surge", then "... and spell slots". Reads sr_piece, set by short_rest_preview just before.
@@ -478,6 +525,14 @@
     *set sr_ar sr_missing
   *set spell_slots_1 + sr_ar
   *set wizard_arcane_recovery_used true
+*comment Chef (the feat): the meal heals 1d8 more (the designer, 2026-12-09: there are no Hit Dice to spend). chef_rest_healed is the banner's figure.
+*set chef_rest_healed 0
+*if ((feat_chef) and (hp_current < hp_max))
+  *rand chef_rest_healed 1 8
+  *if (chef_rest_healed > (hp_max - hp_current))
+    *set chef_rest_healed (hp_max - hp_current)
+  *set hp_current + chef_rest_healed
+*gosub feat_rest_pools
 *comment FATIGUE RELIEF: turns minutes_since_rest back by one debt-tick (240 min), floored at 0, then rebuilds neglect_damage_fatigue
 *comment and fatigue_stage from that new total exactly as advance_time derives them (calendar.txt), so a replay or a later sleep sees a
 *comment consistent value rather than a one-off adjustment.
@@ -495,6 +550,16 @@
   *else
     *set neglect_damage_fatigue 0
     *set fatigue_stage "Rested"
+*return
+
+*comment The feats' pools that every rest, short or long, gives back (COMBAT_ENGINE_PLAN.md 3.3): Chef's treats (as many as the proficiency bonus),
+*comment Mage Slayer's save, and Musician's Heroic Inspiration (+1, to the usual maximum). Callers hold a page lock or a rest stamp.
+*label feat_rest_pools
+*if (feat_chef)
+  *set chef_treats prof_bonus
+*set mage_slayer_ready true
+*if ((feat_musician) and (heroic_inspiration < heroic_inspiration_max))
+  *set heroic_inspiration + 1
 *return
 
 *comment MAGICAL CUNNING (Warlock level 2, PHB'24 p154, 2026-11-12): once per Long Rest, a 1-minute rite regains
@@ -543,6 +608,12 @@
 *if ((character_class = "ranger") and (spell_slots_max_1 > 0))
   *line_break
   [b][🕐 Short Rest | Spell slots ${spell_slots_1} / ${spell_slots_max_1}][/b]
+*if (feat_chef)
+  *line_break
+  [b][🍲 Chef | @{(chef_rest_healed > 0) +${chef_rest_healed} HP · |}Treats ${chef_treats} / ${prof_bonus}][/b]
+*if (feat_musician)
+  *line_break
+  [b][🎵 Musician | Heroic Inspiration ${heroic_inspiration} / ${heroic_inspiration_max}][/b]
 *return
 
 *label free_short_rest_banner
@@ -614,6 +685,10 @@
 *if (character_level = 2)
   *set level_up_sessions_needed 60
   *set level_up_quests_needed 25
+*comment Level 3 to 4: 90 sessions and 45 quests in all (2026-12-09, the user's design).
+*if (character_level = 3)
+  *set level_up_sessions_needed 90
+  *set level_up_quests_needed 45
 *set level_up_ready false
 *if (level_up_sessions_needed > 0)
   *if ((training_sessions >= level_up_sessions_needed) and (quests_finished >= level_up_quests_needed))
@@ -761,26 +836,26 @@
 *comment and preset), by fight_setup, and at the end of the level-up page's picks. To add a slot, add it to the lists below; no gate that reads a flag needs to change.
 *label refresh_known_spells
 *gosub refresh_invocations
-*set known_blade_ward (((((((((((wizard_cantrip = "blade_ward") or (wizard_cantrip_2 = "blade_ward")) or (wizard_cantrip_3 = "blade_ward")) or (warlock_cantrip = "blade_ward")) or (warlock_cantrip_2 = "blade_ward")) or (bard_cantrip = "blade_ward")) or (bard_cantrip_2 = "blade_ward")) or (race_cantrip = "blade_ward")) or (race_cantrip_2 = "blade_ward"))) and (not(spells_blocked)))
-*set known_booming_blade ((((((wizard_cantrip = "booming_blade") or (wizard_cantrip_2 = "booming_blade")) or (wizard_cantrip_3 = "booming_blade")) or ((warlock_cantrip = "booming_blade") or (warlock_cantrip_2 = "booming_blade")))) and (not(spells_blocked)))
-*set known_true_strike (((((((((wizard_cantrip = "true_strike") or (wizard_cantrip_2 = "true_strike")) or (wizard_cantrip_3 = "true_strike")) or (warlock_cantrip = "true_strike")) or (warlock_cantrip_2 = "true_strike")) or (bard_cantrip = "true_strike")) or (bard_cantrip_2 = "true_strike"))) and (not(spells_blocked)))
-*set known_chill_touch (((((((((((wizard_cantrip = "chill_touch") or (wizard_cantrip_2 = "chill_touch")) or (wizard_cantrip_3 = "chill_touch")) or (warlock_cantrip = "chill_touch")) or (warlock_cantrip_2 = "chill_touch")) or (bard_cantrip = "chill_touch")) or (bard_cantrip_2 = "chill_touch")) or (race_cantrip = "chill_touch")) or (race_cantrip_2 = "chill_touch"))) and (not(spells_blocked)))
-*set known_eldritch_blast (((((((((((wizard_cantrip = "eldritch_blast") or (wizard_cantrip_2 = "eldritch_blast")) or (wizard_cantrip_3 = "eldritch_blast")) or (warlock_cantrip = "eldritch_blast")) or (warlock_cantrip_2 = "eldritch_blast")) or (bard_cantrip = "eldritch_blast")) or (bard_cantrip_2 = "eldritch_blast")) or (race_cantrip = "eldritch_blast")) or (race_cantrip_2 = "eldritch_blast"))) and (not(spells_blocked)))
-*set known_fire_bolt (((((((((((wizard_cantrip = "fire_bolt") or (wizard_cantrip_2 = "fire_bolt")) or (wizard_cantrip_3 = "fire_bolt")) or (warlock_cantrip = "fire_bolt")) or (warlock_cantrip_2 = "fire_bolt")) or (bard_cantrip = "fire_bolt")) or (bard_cantrip_2 = "fire_bolt")) or (race_cantrip = "fire_bolt")) or (race_cantrip_2 = "fire_bolt"))) and (not(spells_blocked)))
-*set known_guidance (((((((((((wizard_cantrip = "guidance") or (wizard_cantrip_2 = "guidance")) or (wizard_cantrip_3 = "guidance")) or (warlock_cantrip = "guidance")) or (warlock_cantrip_2 = "guidance")) or (bard_cantrip = "guidance")) or (bard_cantrip_2 = "guidance")) or (race_cantrip = "guidance")) or (race_cantrip_2 = "guidance"))) and (not(spells_blocked)))
+*set known_blade_ward (((((((((((wizard_cantrip = "blade_ward") or (wizard_cantrip_2 = "blade_ward")) or ((wizard_cantrip_3 = "blade_ward") or (wizard_cantrip_4 = "blade_ward"))) or (warlock_cantrip = "blade_ward")) or ((warlock_cantrip_2 = "blade_ward") or (warlock_cantrip_3 = "blade_ward"))) or (bard_cantrip = "blade_ward")) or ((bard_cantrip_2 = "blade_ward") or (bard_cantrip_3 = "blade_ward"))) or (race_cantrip = "blade_ward")) or (race_cantrip_2 = "blade_ward"))) and (not(spells_blocked)))
+*set known_booming_blade ((((((wizard_cantrip = "booming_blade") or (wizard_cantrip_2 = "booming_blade")) or ((wizard_cantrip_3 = "booming_blade") or (wizard_cantrip_4 = "booming_blade"))) or ((warlock_cantrip = "booming_blade") or ((warlock_cantrip_2 = "booming_blade") or (warlock_cantrip_3 = "booming_blade"))))) and (not(spells_blocked)))
+*set known_true_strike (((((((((wizard_cantrip = "true_strike") or (wizard_cantrip_2 = "true_strike")) or ((wizard_cantrip_3 = "true_strike") or (wizard_cantrip_4 = "true_strike"))) or (warlock_cantrip = "true_strike")) or ((warlock_cantrip_2 = "true_strike") or (warlock_cantrip_3 = "true_strike"))) or (bard_cantrip = "true_strike")) or ((bard_cantrip_2 = "true_strike") or (bard_cantrip_3 = "true_strike")))) and (not(spells_blocked)))
+*set known_chill_touch (((((((((((wizard_cantrip = "chill_touch") or (wizard_cantrip_2 = "chill_touch")) or ((wizard_cantrip_3 = "chill_touch") or (wizard_cantrip_4 = "chill_touch"))) or (warlock_cantrip = "chill_touch")) or ((warlock_cantrip_2 = "chill_touch") or (warlock_cantrip_3 = "chill_touch"))) or (bard_cantrip = "chill_touch")) or ((bard_cantrip_2 = "chill_touch") or (bard_cantrip_3 = "chill_touch"))) or (race_cantrip = "chill_touch")) or (race_cantrip_2 = "chill_touch"))) and (not(spells_blocked)))
+*set known_eldritch_blast (((((((((((wizard_cantrip = "eldritch_blast") or (wizard_cantrip_2 = "eldritch_blast")) or ((wizard_cantrip_3 = "eldritch_blast") or (wizard_cantrip_4 = "eldritch_blast"))) or (warlock_cantrip = "eldritch_blast")) or ((warlock_cantrip_2 = "eldritch_blast") or (warlock_cantrip_3 = "eldritch_blast"))) or (bard_cantrip = "eldritch_blast")) or ((bard_cantrip_2 = "eldritch_blast") or (bard_cantrip_3 = "eldritch_blast"))) or (race_cantrip = "eldritch_blast")) or (race_cantrip_2 = "eldritch_blast"))) and (not(spells_blocked)))
+*set known_fire_bolt (((((((((((wizard_cantrip = "fire_bolt") or (wizard_cantrip_2 = "fire_bolt")) or ((wizard_cantrip_3 = "fire_bolt") or (wizard_cantrip_4 = "fire_bolt"))) or (warlock_cantrip = "fire_bolt")) or ((warlock_cantrip_2 = "fire_bolt") or (warlock_cantrip_3 = "fire_bolt"))) or (bard_cantrip = "fire_bolt")) or ((bard_cantrip_2 = "fire_bolt") or (bard_cantrip_3 = "fire_bolt"))) or (race_cantrip = "fire_bolt")) or (race_cantrip_2 = "fire_bolt"))) and (not(spells_blocked)))
+*set known_guidance (((((((((((wizard_cantrip = "guidance") or (wizard_cantrip_2 = "guidance")) or ((wizard_cantrip_3 = "guidance") or (wizard_cantrip_4 = "guidance"))) or (warlock_cantrip = "guidance")) or ((warlock_cantrip_2 = "guidance") or (warlock_cantrip_3 = "guidance"))) or (bard_cantrip = "guidance")) or ((bard_cantrip_2 = "guidance") or (bard_cantrip_3 = "guidance"))) or (race_cantrip = "guidance")) or (race_cantrip_2 = "guidance"))) and (not(spells_blocked)))
 *comment Light also comes from Moonshard (2026-10-31, the user): while it is the weapon in hand or the sidearm, an item grants the cantrip, so untrained armor (spells_blocked) does not stop it.
-*set known_light (((((((((((((wizard_cantrip = "light") or (wizard_cantrip_2 = "light")) or (wizard_cantrip_3 = "light")) or (warlock_cantrip = "light")) or (warlock_cantrip_2 = "light")) or (bard_cantrip = "light")) or (bard_cantrip_2 = "light")) or (race_cantrip = "light")) or (race_cantrip_2 = "light"))) and (not(spells_blocked)))) or ((equipped_weapon_id = "moonshard") or (equipped_sidearm_id = "moonshard")))
-*set known_mage_hand (((((((((((wizard_cantrip = "mage_hand") or (wizard_cantrip_2 = "mage_hand")) or (wizard_cantrip_3 = "mage_hand")) or (warlock_cantrip = "mage_hand")) or (warlock_cantrip_2 = "mage_hand")) or (bard_cantrip = "mage_hand")) or (bard_cantrip_2 = "mage_hand")) or (race_cantrip = "mage_hand")) or (race_cantrip_2 = "mage_hand"))) and (not(spells_blocked)))
-*set known_message (((((((((((wizard_cantrip = "message") or (wizard_cantrip_2 = "message")) or (wizard_cantrip_3 = "message")) or (warlock_cantrip = "message")) or (warlock_cantrip_2 = "message")) or (bard_cantrip = "message")) or (bard_cantrip_2 = "message")) or (race_cantrip = "message")) or (race_cantrip_2 = "message"))) and (not(spells_blocked)))
-*set known_mending (((((((((((wizard_cantrip = "mending") or (wizard_cantrip_2 = "mending")) or (wizard_cantrip_3 = "mending")) or (warlock_cantrip = "mending")) or (warlock_cantrip_2 = "mending")) or (bard_cantrip = "mending")) or (bard_cantrip_2 = "mending")) or (race_cantrip = "mending")) or (race_cantrip_2 = "mending"))) and (not(spells_blocked)))
-*set known_minor_illusion (((((((((((wizard_cantrip = "minor_illusion") or (wizard_cantrip_2 = "minor_illusion")) or (wizard_cantrip_3 = "minor_illusion")) or (warlock_cantrip = "minor_illusion")) or (warlock_cantrip_2 = "minor_illusion")) or (bard_cantrip = "minor_illusion")) or (bard_cantrip_2 = "minor_illusion")) or (race_cantrip = "minor_illusion")) or (race_cantrip_2 = "minor_illusion"))) and (not(spells_blocked)))
-*set known_prestidigitation (((((((((((wizard_cantrip = "prestidigitation") or (wizard_cantrip_2 = "prestidigitation")) or (wizard_cantrip_3 = "prestidigitation")) or (warlock_cantrip = "prestidigitation")) or (warlock_cantrip_2 = "prestidigitation")) or (bard_cantrip = "prestidigitation")) or (bard_cantrip_2 = "prestidigitation")) or (race_cantrip = "prestidigitation")) or (race_cantrip_2 = "prestidigitation"))) and (not(spells_blocked)))
-*set known_ray_of_frost (((((((((((wizard_cantrip = "ray_of_frost") or (wizard_cantrip_2 = "ray_of_frost")) or (wizard_cantrip_3 = "ray_of_frost")) or (warlock_cantrip = "ray_of_frost")) or (warlock_cantrip_2 = "ray_of_frost")) or (bard_cantrip = "ray_of_frost")) or (bard_cantrip_2 = "ray_of_frost")) or (race_cantrip = "ray_of_frost")) or (race_cantrip_2 = "ray_of_frost"))) and (not(spells_blocked)))
-*set known_shocking_grasp (((((((((((wizard_cantrip = "shocking_grasp") or (wizard_cantrip_2 = "shocking_grasp")) or (wizard_cantrip_3 = "shocking_grasp")) or (warlock_cantrip = "shocking_grasp")) or (warlock_cantrip_2 = "shocking_grasp")) or (bard_cantrip = "shocking_grasp")) or (bard_cantrip_2 = "shocking_grasp")) or (race_cantrip = "shocking_grasp")) or (race_cantrip_2 = "shocking_grasp"))) and (not(spells_blocked)))
-*set known_vicious_mockery (((((((((((wizard_cantrip = "vicious_mockery") or (wizard_cantrip_2 = "vicious_mockery")) or (wizard_cantrip_3 = "vicious_mockery")) or (warlock_cantrip = "vicious_mockery")) or (warlock_cantrip_2 = "vicious_mockery")) or (bard_cantrip = "vicious_mockery")) or (bard_cantrip_2 = "vicious_mockery")) or (race_cantrip = "vicious_mockery")) or (race_cantrip_2 = "vicious_mockery"))) and (not(spells_blocked)))
-*set known_thaumaturgy (((((((((((wizard_cantrip = "thaumaturgy") or (wizard_cantrip_2 = "thaumaturgy")) or (wizard_cantrip_3 = "thaumaturgy")) or (warlock_cantrip = "thaumaturgy")) or (warlock_cantrip_2 = "thaumaturgy")) or (bard_cantrip = "thaumaturgy")) or (bard_cantrip_2 = "thaumaturgy")) or (race_cantrip = "thaumaturgy")) or (race_cantrip_2 = "thaumaturgy"))) and (not(spells_blocked)))
-*set known_control_flames (((((((((((wizard_cantrip = "control_flames") or (wizard_cantrip_2 = "control_flames")) or (wizard_cantrip_3 = "control_flames")) or (warlock_cantrip = "control_flames")) or (warlock_cantrip_2 = "control_flames")) or (bard_cantrip = "control_flames")) or (bard_cantrip_2 = "control_flames")) or (race_cantrip = "control_flames")) or (race_cantrip_2 = "control_flames"))) and (not(spells_blocked)))
-*set known_poison_spray (((((((((((wizard_cantrip = "poison_spray") or (wizard_cantrip_2 = "poison_spray")) or (wizard_cantrip_3 = "poison_spray")) or (warlock_cantrip = "poison_spray")) or (warlock_cantrip_2 = "poison_spray")) or (bard_cantrip = "poison_spray")) or (bard_cantrip_2 = "poison_spray")) or (race_cantrip = "poison_spray")) or (race_cantrip_2 = "poison_spray"))) and (not(spells_blocked)))
+*set known_light (((((((((((((wizard_cantrip = "light") or (wizard_cantrip_2 = "light")) or ((wizard_cantrip_3 = "light") or (wizard_cantrip_4 = "light"))) or (warlock_cantrip = "light")) or ((warlock_cantrip_2 = "light") or (warlock_cantrip_3 = "light"))) or (bard_cantrip = "light")) or ((bard_cantrip_2 = "light") or (bard_cantrip_3 = "light"))) or (race_cantrip = "light")) or (race_cantrip_2 = "light"))) and (not(spells_blocked)))) or ((equipped_weapon_id = "moonshard") or (equipped_sidearm_id = "moonshard")))
+*set known_mage_hand (((((((((((wizard_cantrip = "mage_hand") or (wizard_cantrip_2 = "mage_hand")) or ((wizard_cantrip_3 = "mage_hand") or (wizard_cantrip_4 = "mage_hand"))) or (warlock_cantrip = "mage_hand")) or ((warlock_cantrip_2 = "mage_hand") or (warlock_cantrip_3 = "mage_hand"))) or (bard_cantrip = "mage_hand")) or ((bard_cantrip_2 = "mage_hand") or (bard_cantrip_3 = "mage_hand"))) or (race_cantrip = "mage_hand")) or (race_cantrip_2 = "mage_hand"))) and (not(spells_blocked)))
+*set known_message (((((((((((wizard_cantrip = "message") or (wizard_cantrip_2 = "message")) or ((wizard_cantrip_3 = "message") or (wizard_cantrip_4 = "message"))) or (warlock_cantrip = "message")) or ((warlock_cantrip_2 = "message") or (warlock_cantrip_3 = "message"))) or (bard_cantrip = "message")) or ((bard_cantrip_2 = "message") or (bard_cantrip_3 = "message"))) or (race_cantrip = "message")) or (race_cantrip_2 = "message"))) and (not(spells_blocked)))
+*set known_mending (((((((((((wizard_cantrip = "mending") or (wizard_cantrip_2 = "mending")) or ((wizard_cantrip_3 = "mending") or (wizard_cantrip_4 = "mending"))) or (warlock_cantrip = "mending")) or ((warlock_cantrip_2 = "mending") or (warlock_cantrip_3 = "mending"))) or (bard_cantrip = "mending")) or ((bard_cantrip_2 = "mending") or (bard_cantrip_3 = "mending"))) or (race_cantrip = "mending")) or (race_cantrip_2 = "mending"))) and (not(spells_blocked)))
+*set known_minor_illusion (((((((((((wizard_cantrip = "minor_illusion") or (wizard_cantrip_2 = "minor_illusion")) or ((wizard_cantrip_3 = "minor_illusion") or (wizard_cantrip_4 = "minor_illusion"))) or (warlock_cantrip = "minor_illusion")) or ((warlock_cantrip_2 = "minor_illusion") or (warlock_cantrip_3 = "minor_illusion"))) or (bard_cantrip = "minor_illusion")) or ((bard_cantrip_2 = "minor_illusion") or (bard_cantrip_3 = "minor_illusion"))) or (race_cantrip = "minor_illusion")) or (race_cantrip_2 = "minor_illusion"))) and (not(spells_blocked)))
+*set known_prestidigitation (((((((((((wizard_cantrip = "prestidigitation") or (wizard_cantrip_2 = "prestidigitation")) or ((wizard_cantrip_3 = "prestidigitation") or (wizard_cantrip_4 = "prestidigitation"))) or (warlock_cantrip = "prestidigitation")) or ((warlock_cantrip_2 = "prestidigitation") or (warlock_cantrip_3 = "prestidigitation"))) or (bard_cantrip = "prestidigitation")) or ((bard_cantrip_2 = "prestidigitation") or (bard_cantrip_3 = "prestidigitation"))) or (race_cantrip = "prestidigitation")) or (race_cantrip_2 = "prestidigitation"))) and (not(spells_blocked)))
+*set known_ray_of_frost (((((((((((wizard_cantrip = "ray_of_frost") or (wizard_cantrip_2 = "ray_of_frost")) or ((wizard_cantrip_3 = "ray_of_frost") or (wizard_cantrip_4 = "ray_of_frost"))) or (warlock_cantrip = "ray_of_frost")) or ((warlock_cantrip_2 = "ray_of_frost") or (warlock_cantrip_3 = "ray_of_frost"))) or (bard_cantrip = "ray_of_frost")) or ((bard_cantrip_2 = "ray_of_frost") or (bard_cantrip_3 = "ray_of_frost"))) or (race_cantrip = "ray_of_frost")) or (race_cantrip_2 = "ray_of_frost"))) and (not(spells_blocked)))
+*set known_shocking_grasp (((((((((((wizard_cantrip = "shocking_grasp") or (wizard_cantrip_2 = "shocking_grasp")) or ((wizard_cantrip_3 = "shocking_grasp") or (wizard_cantrip_4 = "shocking_grasp"))) or (warlock_cantrip = "shocking_grasp")) or ((warlock_cantrip_2 = "shocking_grasp") or (warlock_cantrip_3 = "shocking_grasp"))) or (bard_cantrip = "shocking_grasp")) or ((bard_cantrip_2 = "shocking_grasp") or (bard_cantrip_3 = "shocking_grasp"))) or (race_cantrip = "shocking_grasp")) or (race_cantrip_2 = "shocking_grasp"))) and (not(spells_blocked)))
+*set known_vicious_mockery (((((((((((wizard_cantrip = "vicious_mockery") or (wizard_cantrip_2 = "vicious_mockery")) or ((wizard_cantrip_3 = "vicious_mockery") or (wizard_cantrip_4 = "vicious_mockery"))) or (warlock_cantrip = "vicious_mockery")) or ((warlock_cantrip_2 = "vicious_mockery") or (warlock_cantrip_3 = "vicious_mockery"))) or (bard_cantrip = "vicious_mockery")) or ((bard_cantrip_2 = "vicious_mockery") or (bard_cantrip_3 = "vicious_mockery"))) or (race_cantrip = "vicious_mockery")) or (race_cantrip_2 = "vicious_mockery"))) and (not(spells_blocked)))
+*set known_thaumaturgy (((((((((((wizard_cantrip = "thaumaturgy") or (wizard_cantrip_2 = "thaumaturgy")) or ((wizard_cantrip_3 = "thaumaturgy") or (wizard_cantrip_4 = "thaumaturgy"))) or (warlock_cantrip = "thaumaturgy")) or ((warlock_cantrip_2 = "thaumaturgy") or (warlock_cantrip_3 = "thaumaturgy"))) or (bard_cantrip = "thaumaturgy")) or ((bard_cantrip_2 = "thaumaturgy") or (bard_cantrip_3 = "thaumaturgy"))) or (race_cantrip = "thaumaturgy")) or (race_cantrip_2 = "thaumaturgy"))) and (not(spells_blocked)))
+*set known_control_flames (((((((((((wizard_cantrip = "control_flames") or (wizard_cantrip_2 = "control_flames")) or ((wizard_cantrip_3 = "control_flames") or (wizard_cantrip_4 = "control_flames"))) or (warlock_cantrip = "control_flames")) or ((warlock_cantrip_2 = "control_flames") or (warlock_cantrip_3 = "control_flames"))) or (bard_cantrip = "control_flames")) or ((bard_cantrip_2 = "control_flames") or (bard_cantrip_3 = "control_flames"))) or (race_cantrip = "control_flames")) or (race_cantrip_2 = "control_flames"))) and (not(spells_blocked)))
+*set known_poison_spray (((((((((((wizard_cantrip = "poison_spray") or (wizard_cantrip_2 = "poison_spray")) or ((wizard_cantrip_3 = "poison_spray") or (wizard_cantrip_4 = "poison_spray"))) or (warlock_cantrip = "poison_spray")) or ((warlock_cantrip_2 = "poison_spray") or (warlock_cantrip_3 = "poison_spray"))) or (bard_cantrip = "poison_spray")) or ((bard_cantrip_2 = "poison_spray") or (bard_cantrip_3 = "poison_spray"))) or (race_cantrip = "poison_spray")) or (race_cantrip_2 = "poison_spray"))) and (not(spells_blocked)))
 *comment GEN:BEGIN spell_book_refresh -- generated by tools/gen_spell_book.js from tools/spell_book.json; edit the book, not this block
 *comment HELD = the spell is in one of a class's slots (learn_spell fills them). PREPARED = a preparing class is carrying it today. KNOWN = CASTABLE RIGHT NOW:
 *comment held or granted, prepared if this class prepares, and not spells_blocked (untrained armor or a shield).
@@ -823,10 +898,12 @@
 *set held_web false
 *set held_shatter false
 *set held_scorching_ray false
+*set held_misty_step false
+*set held_invisibility false
 *gosub book_scan "wizard_spell" 12
 *gosub book_scan "warlock_spell" 6
 *gosub book_scan "bard_spell" 8
-*gosub book_scan "ranger_spell" 3
+*gosub book_scan "ranger_spell" 4
 *gosub prepare_setup
 *set known_absorb_elements (((((held_absorb_elements) or (race_cantrip = "absorb_elements")) or (race_cantrip_2 = "absorb_elements")) and ((not(class_prepares)) or (prepared_absorb_elements))) and (not(spells_blocked)))
 *set known_ray_of_sickness (((((held_ray_of_sickness) or (race_cantrip = "ray_of_sickness")) or (race_cantrip_2 = "ray_of_sickness")) and ((not(class_prepares)) or (prepared_ray_of_sickness))) and (not(spells_blocked)))
@@ -864,6 +941,8 @@
 *set known_web (((((held_web) or (race_cantrip = "web")) or (race_cantrip_2 = "web")) and ((not(class_prepares)) or (prepared_web))) and (not(spells_blocked)))
 *set known_shatter (((((held_shatter) or (race_cantrip = "shatter")) or (race_cantrip_2 = "shatter")) and ((not(class_prepares)) or (prepared_shatter))) and (not(spells_blocked)))
 *set known_scorching_ray (((((held_scorching_ray) or (race_cantrip = "scorching_ray")) or (race_cantrip_2 = "scorching_ray")) and ((not(class_prepares)) or (prepared_scorching_ray))) and (not(spells_blocked)))
+*set known_misty_step (((((held_misty_step) or (race_cantrip = "misty_step")) or (race_cantrip_2 = "misty_step")) and ((not(class_prepares)) or (prepared_misty_step))) and (not(spells_blocked)))
+*set known_invisibility (((((held_invisibility) or (race_cantrip = "invisibility")) or (race_cantrip_2 = "invisibility")) and ((not(class_prepares)) or (prepared_invisibility))) and (not(spells_blocked)))
 *comment GEN:END spell_book_refresh
 *comment Otherworldly Leap lets the Warlock cast Jump, so the Warlock knows it.
 *if ((inv_otherworldly_leap) and (not(spells_blocked)))
@@ -874,6 +953,40 @@
   *set known_burning_hands true
   *set known_scorching_ray true
   *set known_command true
+*comment FEY-TOUCHED and SHADOW-TOUCHED (the feats, 2026-12-09): Misty Step or Invisibility, and the spell chosen with the feat, are always known (cast with the
+*comment feat's own slots, refresh_class_resource_maxs). The chosen spell is matched one by one, so every set names a real variable.
+*if ((feat_fey_touched) and (not(spells_blocked)))
+  *set known_misty_step true
+  *if (feat_fey_spell = "command")
+    *set known_command true
+  *if (feat_fey_spell = "charm_person")
+    *set known_charm_person true
+  *if (feat_fey_spell = "dissonant_whispers")
+    *set known_dissonant_whispers true
+  *if (feat_fey_spell = "bane")
+    *set known_bane true
+  *if (feat_fey_spell = "hex")
+    *set known_hex true
+  *if (feat_fey_spell = "comprehend_languages")
+    *set known_comprehend_languages true
+  *if (feat_fey_spell = "detect_magic")
+    *set known_detect_magic true
+  *if (feat_fey_spell = "identify")
+    *set known_identify true
+  *if (feat_fey_spell = "hunters_mark")
+    *set known_hunters_mark true
+  *if (feat_fey_spell = "speak_with_animals")
+    *set known_speak_with_animals true
+*if ((feat_shadow_touched) and (not(spells_blocked)))
+  *set known_invisibility true
+  *if (feat_shadow_spell = "cause_fear")
+    *set known_cause_fear true
+  *if (feat_shadow_spell = "false_life")
+    *set known_false_life true
+  *if (feat_shadow_spell = "ray_of_sickness")
+    *set known_ray_of_sickness true
+  *if (feat_shadow_spell = "disguise_self")
+    *set known_disguise_self true
 *comment ANIMAL SPEAKER (the Wild Heart barbarian, level 3, PHB'24; 2026-11-21): Speak with Animals as a ritual, so always known and no slot. Beast Sense is left out (nothing in the game uses it).
 *if ((feature_animal_speaker) and (not(spells_blocked)))
   *set known_speak_with_animals true
@@ -984,6 +1097,10 @@
   *set held_shatter true
 *if (hm_id = "scorching_ray")
   *set held_scorching_ray true
+*if (hm_id = "misty_step")
+  *set held_misty_step true
+*if (hm_id = "invisibility")
+  *set held_invisibility true
 *return
 
 *comment BOOK CLEAR EXTRA: empties every slot after the first of every class (the Dev Hub's reset back to a level 1 loadout; a preset then sets slot 1 itself).
@@ -1013,6 +1130,7 @@
 *set bard_spell_8 "none"
 *set ranger_spell_2 "none"
 *set ranger_spell_3 "none"
+*set ranger_spell_4 "none"
 *gosub prepare_clear
 *return
 
@@ -1075,6 +1193,8 @@
 *set prepared_web false
 *set prepared_shatter false
 *set prepared_scorching_ray false
+*set prepared_misty_step false
+*set prepared_invisibility false
 *set prepared_count 0
 *set prepared_count (prepared_count + 0)
 *return
@@ -1264,6 +1384,16 @@
     *set prepared_count + 1
   *else
     *set prepared_scorching_ray false
+*if (prepared_misty_step)
+  *if (held_misty_step)
+    *set prepared_count + 1
+  *else
+    *set prepared_misty_step false
+*if (prepared_invisibility)
+  *if (held_invisibility)
+    *set prepared_count + 1
+  *else
+    *set prepared_invisibility false
 *return
 
 *comment PREPARE SET: carry one spell, or put it back. prepare_set "magic_missile" true. It refuses to carry what is not in the book, and refuses to go
@@ -1670,6 +1800,28 @@
       *else
         *set prepared_scorching_ray false
         *set prepare_result "cleared"
+  *if (ps_id = "misty_step")
+    *if (held_misty_step)
+      *if (ps_on)
+        *if ((prepared_misty_step) or (prepared_count < prepared_max))
+          *set prepared_misty_step true
+          *set prepare_result "set"
+        *else
+          *set prepare_result "full"
+      *else
+        *set prepared_misty_step false
+        *set prepare_result "cleared"
+  *if (ps_id = "invisibility")
+    *if (held_invisibility)
+      *if (ps_on)
+        *if ((prepared_invisibility) or (prepared_count < prepared_max))
+          *set prepared_invisibility true
+          *set prepare_result "set"
+        *else
+          *set prepare_result "full"
+      *else
+        *set prepared_invisibility false
+        *set prepare_result "cleared"
   *if ((prepare_result = "set") or (prepare_result = "cleared"))
     *gosub prepare_count
     *gosub refresh_known_spells
@@ -1794,6 +1946,12 @@
   *if (((not(prepared_scorching_ray)) and (held_scorching_ray)) and (prepared_count < prepared_max))
     *set prepared_scorching_ray true
     *set prepared_count + 1
+  *if (((not(prepared_misty_step)) and (held_misty_step)) and (prepared_count < prepared_max))
+    *set prepared_misty_step true
+    *set prepared_count + 1
+  *if (((not(prepared_invisibility)) and (held_invisibility)) and (prepared_count < prepared_max))
+    *set prepared_invisibility true
+    *set prepared_count + 1
   *gosub refresh_known_spells
 *return
 
@@ -1873,6 +2031,10 @@
   *set spell_desc_text "Shatter—a sudden, painfully loud crack of sound that bursts around one spot and rattles everything standing there. What braces against it takes the edge of the noise; what fails takes the full force. Things built rather than born, stone and metal given motion, take it worst."
 *if (sd_id = "scorching_ray")
   *set spell_desc_text "Scorching Ray—three thin lines of fire that leave your hand together and split in the air, each one aimed on its own. You can pour all of them into one foe or spread them across several, and each ray hits or misses by itself."
+*if (sd_id = "misty_step")
+  *set spell_desc_text "Misty Step—a breath of silver mist folds around you, and you step out of it thirty feet away, past any blade that was waiting for you to move."
+*if (sd_id = "invisibility")
+  *set spell_desc_text "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
 *return
 
 *comment CAN COPY SPELL: may this character write this spell into their book, and what would it cost? Sets copy_result and copy_cost, and
@@ -1895,7 +2057,7 @@
   *if ((cc_id = "absorb_elements") or ((cc_id = "ray_of_sickness") or ((cc_id = "alarm") or ((cc_id = "cause_fear") or ((cc_id = "comprehend_languages") or ((cc_id = "detect_magic") or ((cc_id = "false_life") or ((cc_id = "feather_fall") or ((cc_id = "grease") or ((cc_id = "identify") or ((cc_id = "jump") or ((cc_id = "mage_armor") or ((cc_id = "magic_missile") or ((cc_id = "shield") or ((cc_id = "burning_hands") or (cc_id = "thunderwave"))))))))))))))))
     *set copy_cost 10
     *set copy_result "ok"
-  *if ((cc_id = "blindness") or ((cc_id = "hold_person") or ((cc_id = "web") or ((cc_id = "shatter") or (cc_id = "scorching_ray")))))
+  *if ((cc_id = "blindness") or ((cc_id = "hold_person") or ((cc_id = "web") or ((cc_id = "shatter") or ((cc_id = "scorching_ray") or ((cc_id = "misty_step") or (cc_id = "invisibility")))))))
     *set copy_cost 20
     *set copy_result "ok"
 *if (copy_result = "ok")
@@ -1962,6 +2124,12 @@
   *if (cc_id = "scorching_ray")
     *if (held_scorching_ray)
       *set copy_result "already_known"
+  *if (cc_id = "misty_step")
+    *if (held_misty_step)
+      *set copy_result "already_known"
+  *if (cc_id = "invisibility")
+    *if (held_invisibility)
+      *set copy_result "already_known"
 *if (copy_result = "ok")
   *if (book_room_left < 1)
     *set copy_result "book_full"
@@ -2001,7 +2169,7 @@
 *if (ls_class = "bard")
   *set ls_cap 8
 *if (ls_class = "ranger")
-  *set ls_cap 3
+  *set ls_cap 4
 *temp ls_prefix (ls_class & "_spell")
 *temp ls_i 1
 *temp ls_name ""
@@ -2088,7 +2256,7 @@
       *set warlock_invocation_2 "agonizing_blast"
       *goto level_up_warlock_2_second
   *if ((not(warlock_invocation_1 = "repelling_blast")) and (((warlock_cantrip = "eldritch_blast") or (warlock_cantrip_2 = "eldritch_blast")) or ((race_cantrip = "eldritch_blast") or (race_cantrip_2 = "eldritch_blast"))))
-    # Repelling Blast. Eldritch Blast pushes Large or smaller foes back a step.@{show_stat_hints  [Invocation: Repelling Blast]|}
+    # Repelling Blast. Your Eldritch Blast knocks Large or smaller foes back.@{show_stat_hints  [Invocation: Repelling Blast]|}
       *set warlock_invocation_2 "repelling_blast"
       *goto level_up_warlock_2_second
   *if (not(warlock_invocation_1 = "armor_of_shadows"))
@@ -2125,7 +2293,7 @@ And the second.
       *set warlock_invocation_3 "agonizing_blast"
       *goto level_up_warlock_2_spell
   *if (((not(warlock_invocation_1 = "repelling_blast")) and (not(warlock_invocation_2 = "repelling_blast"))) and (((warlock_cantrip = "eldritch_blast") or (warlock_cantrip_2 = "eldritch_blast")) or ((race_cantrip = "eldritch_blast") or (race_cantrip_2 = "eldritch_blast"))))
-    # Repelling Blast. Eldritch Blast pushes Large or smaller foes back a step.@{show_stat_hints  [Invocation: Repelling Blast]|}
+    # Repelling Blast. Your Eldritch Blast knocks Large or smaller foes back.@{show_stat_hints  [Invocation: Repelling Blast]|}
       *set warlock_invocation_3 "repelling_blast"
       *goto level_up_warlock_2_spell
   *if ((not(warlock_invocation_1 = "armor_of_shadows")) and (not(warlock_invocation_2 = "armor_of_shadows")))
@@ -2253,7 +2421,15 @@ And the second.
     # Shatter. Burst a ringing crack of sound over one foe and everything beside them.@{show_stat_hints  [Spell: Shatter]|}
       *gosub_scene character_progression learn_spell "warlock" "shatter" "Shatter—a sudden, painfully loud crack of sound that bursts around one spot and rattles everything standing there. What braces against it takes the edge of the noise; what fails takes the full force. Things built rather than born, stone and metal given motion, take it worst."
       *goto level_up_warlock_3_done
-  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and held_shatter))))))))))
+  *if (not(held_misty_step))
+    # Misty Step. Vanish in silver mist and step out elsewhere.@{show_stat_hints  [Bonus action teleport]|}
+      *gosub_scene character_progression learn_spell "warlock" "misty_step" "Misty Step—a breath of silver mist folds around you, and you step out of it thirty feet away, past any blade that was waiting for you to move."
+      *goto level_up_warlock_3_done
+  *if (not(held_invisibility))
+    # Invisibility. Fade from sight until you strike or cast.@{show_stat_hints  [Concentration]|}
+      *gosub_scene character_progression learn_spell "warlock" "invisibility" "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
+      *goto level_up_warlock_3_done
+  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and (held_shatter and (held_misty_step and held_invisibility))))))))))))
     # You have learned all you can for now.
       *goto level_up_warlock_3_done
   *comment GEN:END warlock_lvl3_pick
@@ -2314,6 +2490,11 @@ And the second.
   [b][⭐ New: Reckless Attack][/b] Before your first attack of a turn you can throw caution aside: your Strength attacks have advantage until your next turn, but so do all attacks against you. It appears in a fight as a free option.
   *line_break
   [b][⭐ New: Danger Sense][/b] An uncanny sense of when things are not as they should be gives you advantage on Dexterity saving throws.
+*if ((character_class = "fighter") and (character_level = 4))
+  *line_break
+  [b][⭐ New: Weapon Mastery][/b] You master a fourth kind of weapon.
+  *line_break
+  *gosub_scene weapon_mastery mastery_fill_empty
 *if ((character_class = "rogue") and (character_level = 2))
   *line_break
   [b][⭐ New: Cunning Action][/b] Dash, Disengage and Hide are now bonus actions, so you can slip away or vanish and still strike in the same turn.
@@ -2343,6 +2524,14 @@ And the second.
   [b][⭐ New: Path of the Wild Heart — Rage of the Wilds][/b] Each Rage now takes an animal's heart: the Bear's toughness against almost every kind of harm, the Eagle's speed to Dash and Disengage, or the Wolf's pack sense, which opens the foes beside you to your allies.
   *line_break
   [b][⭐ New: Animal Speaker][/b] You can speak with animals, as the spell, whenever you take the time; it costs nothing.
+*if ((character_class = "wizard") and (character_level = 4))
+  *gosub level_up_wizard_4
+*if ((character_class = "bard") and (character_level = 4))
+  *gosub level_up_bard_4
+*if ((character_class = "warlock") and (character_level = 4))
+  *gosub level_up_warlock_4
+*if ((character_class = "ranger") and (character_level = 4))
+  *gosub level_up_ranger_4
 *if ((character_class = "ranger") and (character_level = 3))
   *line_break
   [b][⭐ New: Gloom Stalker, Dread Ambusher][/b] You strike first and from the dark. Your Wisdom quickens you when a fight opens, you cover extra ground on its first round, and ${ranger_dreadful_max}@{(ranger_dreadful_max = 1)  time| times} between long rests a weapon hit can carry a wash of dread for extra Psychic damage.@{show_stat_hints  [+2d6 Psychic]|}
@@ -2367,7 +2556,7 @@ Two more workings come to you from long hours reading the wild. Choose the first
 *choice
   *comment GEN:BEGIN ranger_lvl2_pick_1 -- generated by tools/gen_spell_book.js from tools/spell_book.json; edit the book, not this block
   *if (not(held_absorb_elements))
-    # Absorb Elements. Turn an element's force back on your foe.@{show_stat_hints  [Reaction: resist, then +1d6 on next melee hit]|}
+    # Absorb Elements. Turn an element back on your foe.@{show_stat_hints  [Reaction: resist it, +1d6 on your next hit]|}
       *gosub_scene character_progression learn_spell "ranger" "absorb_elements" "Absorb Elements—a reflex ward held coiled and ready, waiting for acid, cold, fire, lightning, or thunder to come at you, so you can turn its own energy aside and carry a share of it into your next blow."
       *goto level_up_ranger_2_second
   *if (not(held_alarm))
@@ -2383,7 +2572,7 @@ Two more workings come to you from long hours reading the wild. Choose the first
       *gosub_scene character_progression learn_spell "ranger" "detect_magic" "Detect Magic—a moment's focus, and every active working nearby—wards, curses, blessings, enchanted steel—reveals itself as a faint shimmer only you can see."
       *goto level_up_ranger_2_second
   *if (not(held_ensnaring_strike))
-    # Ensnaring Strike. Thorned vines burst from your next hit and bind the target.@{show_stat_hints  [Bonus action spell]|}
+    # Ensnaring Strike. Vines burst from your next blow and bind the foe.@{show_stat_hints  [Bonus action]|}
       *gosub_scene character_progression learn_spell "ranger" "ensnaring_strike" "Ensnaring Strike—the next weapon blow you land calls up thorned vines from the strike. A foe that cannot tear free is bound where it stands, takes the thorns every turn, and is easy to hit."
       *goto level_up_ranger_2_second
   *if (not(held_hunters_mark))
@@ -2409,7 +2598,7 @@ And a second.
 *choice
   *comment GEN:BEGIN ranger_lvl2_pick_2 -- generated by tools/gen_spell_book.js from tools/spell_book.json; edit the book, not this block
   *if (not(held_absorb_elements))
-    # Absorb Elements. Turn an element's force back on your foe.@{show_stat_hints  [Reaction: resist, then +1d6 on next melee hit]|}
+    # Absorb Elements. Turn an element back on your foe.@{show_stat_hints  [Reaction: resist it, +1d6 on your next hit]|}
       *gosub_scene character_progression learn_spell "ranger" "absorb_elements" "Absorb Elements—a reflex ward held coiled and ready, waiting for acid, cold, fire, lightning, or thunder to come at you, so you can turn its own energy aside and carry a share of it into your next blow."
       *goto level_up_ranger_2_style
   *if (not(held_alarm))
@@ -2425,7 +2614,7 @@ And a second.
       *gosub_scene character_progression learn_spell "ranger" "detect_magic" "Detect Magic—a moment's focus, and every active working nearby—wards, curses, blessings, enchanted steel—reveals itself as a faint shimmer only you can see."
       *goto level_up_ranger_2_style
   *if (not(held_ensnaring_strike))
-    # Ensnaring Strike. Thorned vines burst from your next hit and bind the target.@{show_stat_hints  [Bonus action spell]|}
+    # Ensnaring Strike. Vines burst from your next blow and bind the foe.@{show_stat_hints  [Bonus action]|}
       *gosub_scene character_progression learn_spell "ranger" "ensnaring_strike" "Ensnaring Strike—the next weapon blow you land calls up thorned vines from the strike. A foe that cannot tear free is bound where it stands, takes the thorns every turn, and is easy to hit."
       *goto level_up_ranger_2_style
   *if (not(held_hunters_mark))
@@ -2549,75 +2738,75 @@ And a second.
   *set lbe_n + 1
 *choice
   *if (skill_acrobatics)
-    # Acrobatics. Double your proficiency bonus on Acrobatics checks.@{show_stat_hints  [Expertise: Acrobatics]|}
+    # Acrobatics. Double your proficiency bonus on Acrobatics.@{show_stat_hints  [Expertise: Acrobatics]|}
       *set expertise_1 "Acrobatics"
       *goto level_up_bard_2_second
   *if (skill_animal_handling)
-    # Animal Handling. Double your proficiency bonus on Animal Handling checks.@{show_stat_hints  [Expertise: Animal Handling]|}
+    # Animal Handling. Double your proficiency bonus on Animal Handling.@{show_stat_hints  [Expertise: Animal Handling]|}
       *set expertise_1 "Animal Handling"
       *goto level_up_bard_2_second
   *if (skill_arcana)
-    # Arcana. Double your proficiency bonus on Arcana checks.@{show_stat_hints  [Expertise: Arcana]|}
+    # Arcana. Double your proficiency bonus on Arcana.@{show_stat_hints  [Expertise: Arcana]|}
       *set expertise_1 "Arcana"
       *goto level_up_bard_2_second
   *if (skill_athletics)
-    # Athletics. Double your proficiency bonus on Athletics checks.@{show_stat_hints  [Expertise: Athletics]|}
+    # Athletics. Double your proficiency bonus on Athletics.@{show_stat_hints  [Expertise: Athletics]|}
       *set expertise_1 "Athletics"
       *goto level_up_bard_2_second
   *if (skill_deception)
-    # Deception. Double your proficiency bonus on Deception checks.@{show_stat_hints  [Expertise: Deception]|}
+    # Deception. Double your proficiency bonus on Deception.@{show_stat_hints  [Expertise: Deception]|}
       *set expertise_1 "Deception"
       *goto level_up_bard_2_second
   *if (skill_history)
-    # History. Double your proficiency bonus on History checks.@{show_stat_hints  [Expertise: History]|}
+    # History. Double your proficiency bonus on History.@{show_stat_hints  [Expertise: History]|}
       *set expertise_1 "History"
       *goto level_up_bard_2_second
   *if (skill_insight)
-    # Insight. Double your proficiency bonus on Insight checks.@{show_stat_hints  [Expertise: Insight]|}
+    # Insight. Double your proficiency bonus on Insight.@{show_stat_hints  [Expertise: Insight]|}
       *set expertise_1 "Insight"
       *goto level_up_bard_2_second
   *if (skill_intimidation)
-    # Intimidation. Double your proficiency bonus on Intimidation checks.@{show_stat_hints  [Expertise: Intimidation]|}
+    # Intimidation. Double your proficiency bonus on Intimidation.@{show_stat_hints  [Expertise: Intimidation]|}
       *set expertise_1 "Intimidation"
       *goto level_up_bard_2_second
   *if (skill_investigation)
-    # Investigation. Double your proficiency bonus on Investigation checks.@{show_stat_hints  [Expertise: Investigation]|}
+    # Investigation. Double your proficiency bonus on Investigation.@{show_stat_hints  [Expertise: Investigation]|}
       *set expertise_1 "Investigation"
       *goto level_up_bard_2_second
   *if (skill_medicine)
-    # Medicine. Double your proficiency bonus on Medicine checks.@{show_stat_hints  [Expertise: Medicine]|}
+    # Medicine. Double your proficiency bonus on Medicine.@{show_stat_hints  [Expertise: Medicine]|}
       *set expertise_1 "Medicine"
       *goto level_up_bard_2_second
   *if (skill_nature)
-    # Nature. Double your proficiency bonus on Nature checks.@{show_stat_hints  [Expertise: Nature]|}
+    # Nature. Double your proficiency bonus on Nature.@{show_stat_hints  [Expertise: Nature]|}
       *set expertise_1 "Nature"
       *goto level_up_bard_2_second
   *if (skill_perception)
-    # Perception. Double your proficiency bonus on Perception checks.@{show_stat_hints  [Expertise: Perception]|}
+    # Perception. Double your proficiency bonus on Perception.@{show_stat_hints  [Expertise: Perception]|}
       *set expertise_1 "Perception"
       *goto level_up_bard_2_second
   *if (skill_performance)
-    # Performance. Double your proficiency bonus on Performance checks.@{show_stat_hints  [Expertise: Performance]|}
+    # Performance. Double your proficiency bonus on Performance.@{show_stat_hints  [Expertise: Performance]|}
       *set expertise_1 "Performance"
       *goto level_up_bard_2_second
   *if (skill_persuasion)
-    # Persuasion. Double your proficiency bonus on Persuasion checks.@{show_stat_hints  [Expertise: Persuasion]|}
+    # Persuasion. Double your proficiency bonus on Persuasion.@{show_stat_hints  [Expertise: Persuasion]|}
       *set expertise_1 "Persuasion"
       *goto level_up_bard_2_second
   *if (skill_religion)
-    # Religion. Double your proficiency bonus on Religion checks.@{show_stat_hints  [Expertise: Religion]|}
+    # Religion. Double your proficiency bonus on Religion.@{show_stat_hints  [Expertise: Religion]|}
       *set expertise_1 "Religion"
       *goto level_up_bard_2_second
   *if (skill_sleight_of_hand)
-    # Sleight of Hand. Double your proficiency bonus on Sleight of Hand checks.@{show_stat_hints  [Expertise: Sleight of Hand]|}
+    # Sleight of Hand. Double your proficiency bonus on Sleight of Hand.@{show_stat_hints  [Expertise: Sleight of Hand]|}
       *set expertise_1 "Sleight of Hand"
       *goto level_up_bard_2_second
   *if (skill_stealth)
-    # Stealth. Double your proficiency bonus on Stealth checks.@{show_stat_hints  [Expertise: Stealth]|}
+    # Stealth. Double your proficiency bonus on Stealth.@{show_stat_hints  [Expertise: Stealth]|}
       *set expertise_1 "Stealth"
       *goto level_up_bard_2_second
   *if (skill_survival)
-    # Survival. Double your proficiency bonus on Survival checks.@{show_stat_hints  [Expertise: Survival]|}
+    # Survival. Double your proficiency bonus on Survival.@{show_stat_hints  [Expertise: Survival]|}
       *set expertise_1 "Survival"
       *goto level_up_bard_2_second
   *if (lbe_n = 0)
@@ -2669,75 +2858,75 @@ And a second.
   *set lbe_m + 1
 *choice
   *if ((skill_acrobatics) and (not(expertise_1 = "Acrobatics")))
-    # Acrobatics. Double your proficiency bonus on Acrobatics checks.@{show_stat_hints  [Expertise: Acrobatics]|}
+    # Acrobatics. Double your proficiency bonus on Acrobatics.@{show_stat_hints  [Expertise: Acrobatics]|}
       *set expertise_2 "Acrobatics"
       *goto level_up_bard_2_spell
   *if ((skill_animal_handling) and (not(expertise_1 = "Animal Handling")))
-    # Animal Handling. Double your proficiency bonus on Animal Handling checks.@{show_stat_hints  [Expertise: Animal Handling]|}
+    # Animal Handling. Double your proficiency bonus on Animal Handling.@{show_stat_hints  [Expertise: Animal Handling]|}
       *set expertise_2 "Animal Handling"
       *goto level_up_bard_2_spell
   *if ((skill_arcana) and (not(expertise_1 = "Arcana")))
-    # Arcana. Double your proficiency bonus on Arcana checks.@{show_stat_hints  [Expertise: Arcana]|}
+    # Arcana. Double your proficiency bonus on Arcana.@{show_stat_hints  [Expertise: Arcana]|}
       *set expertise_2 "Arcana"
       *goto level_up_bard_2_spell
   *if ((skill_athletics) and (not(expertise_1 = "Athletics")))
-    # Athletics. Double your proficiency bonus on Athletics checks.@{show_stat_hints  [Expertise: Athletics]|}
+    # Athletics. Double your proficiency bonus on Athletics.@{show_stat_hints  [Expertise: Athletics]|}
       *set expertise_2 "Athletics"
       *goto level_up_bard_2_spell
   *if ((skill_deception) and (not(expertise_1 = "Deception")))
-    # Deception. Double your proficiency bonus on Deception checks.@{show_stat_hints  [Expertise: Deception]|}
+    # Deception. Double your proficiency bonus on Deception.@{show_stat_hints  [Expertise: Deception]|}
       *set expertise_2 "Deception"
       *goto level_up_bard_2_spell
   *if ((skill_history) and (not(expertise_1 = "History")))
-    # History. Double your proficiency bonus on History checks.@{show_stat_hints  [Expertise: History]|}
+    # History. Double your proficiency bonus on History.@{show_stat_hints  [Expertise: History]|}
       *set expertise_2 "History"
       *goto level_up_bard_2_spell
   *if ((skill_insight) and (not(expertise_1 = "Insight")))
-    # Insight. Double your proficiency bonus on Insight checks.@{show_stat_hints  [Expertise: Insight]|}
+    # Insight. Double your proficiency bonus on Insight.@{show_stat_hints  [Expertise: Insight]|}
       *set expertise_2 "Insight"
       *goto level_up_bard_2_spell
   *if ((skill_intimidation) and (not(expertise_1 = "Intimidation")))
-    # Intimidation. Double your proficiency bonus on Intimidation checks.@{show_stat_hints  [Expertise: Intimidation]|}
+    # Intimidation. Double your proficiency bonus on Intimidation.@{show_stat_hints  [Expertise: Intimidation]|}
       *set expertise_2 "Intimidation"
       *goto level_up_bard_2_spell
   *if ((skill_investigation) and (not(expertise_1 = "Investigation")))
-    # Investigation. Double your proficiency bonus on Investigation checks.@{show_stat_hints  [Expertise: Investigation]|}
+    # Investigation. Double your proficiency bonus on Investigation.@{show_stat_hints  [Expertise: Investigation]|}
       *set expertise_2 "Investigation"
       *goto level_up_bard_2_spell
   *if ((skill_medicine) and (not(expertise_1 = "Medicine")))
-    # Medicine. Double your proficiency bonus on Medicine checks.@{show_stat_hints  [Expertise: Medicine]|}
+    # Medicine. Double your proficiency bonus on Medicine.@{show_stat_hints  [Expertise: Medicine]|}
       *set expertise_2 "Medicine"
       *goto level_up_bard_2_spell
   *if ((skill_nature) and (not(expertise_1 = "Nature")))
-    # Nature. Double your proficiency bonus on Nature checks.@{show_stat_hints  [Expertise: Nature]|}
+    # Nature. Double your proficiency bonus on Nature.@{show_stat_hints  [Expertise: Nature]|}
       *set expertise_2 "Nature"
       *goto level_up_bard_2_spell
   *if ((skill_perception) and (not(expertise_1 = "Perception")))
-    # Perception. Double your proficiency bonus on Perception checks.@{show_stat_hints  [Expertise: Perception]|}
+    # Perception. Double your proficiency bonus on Perception.@{show_stat_hints  [Expertise: Perception]|}
       *set expertise_2 "Perception"
       *goto level_up_bard_2_spell
   *if ((skill_performance) and (not(expertise_1 = "Performance")))
-    # Performance. Double your proficiency bonus on Performance checks.@{show_stat_hints  [Expertise: Performance]|}
+    # Performance. Double your proficiency bonus on Performance.@{show_stat_hints  [Expertise: Performance]|}
       *set expertise_2 "Performance"
       *goto level_up_bard_2_spell
   *if ((skill_persuasion) and (not(expertise_1 = "Persuasion")))
-    # Persuasion. Double your proficiency bonus on Persuasion checks.@{show_stat_hints  [Expertise: Persuasion]|}
+    # Persuasion. Double your proficiency bonus on Persuasion.@{show_stat_hints  [Expertise: Persuasion]|}
       *set expertise_2 "Persuasion"
       *goto level_up_bard_2_spell
   *if ((skill_religion) and (not(expertise_1 = "Religion")))
-    # Religion. Double your proficiency bonus on Religion checks.@{show_stat_hints  [Expertise: Religion]|}
+    # Religion. Double your proficiency bonus on Religion.@{show_stat_hints  [Expertise: Religion]|}
       *set expertise_2 "Religion"
       *goto level_up_bard_2_spell
   *if ((skill_sleight_of_hand) and (not(expertise_1 = "Sleight of Hand")))
-    # Sleight of Hand. Double your proficiency bonus on Sleight of Hand checks.@{show_stat_hints  [Expertise: Sleight of Hand]|}
+    # Sleight of Hand. Double your proficiency bonus on Sleight of Hand.@{show_stat_hints  [Expertise: Sleight of Hand]|}
       *set expertise_2 "Sleight of Hand"
       *goto level_up_bard_2_spell
   *if ((skill_stealth) and (not(expertise_1 = "Stealth")))
-    # Stealth. Double your proficiency bonus on Stealth checks.@{show_stat_hints  [Expertise: Stealth]|}
+    # Stealth. Double your proficiency bonus on Stealth.@{show_stat_hints  [Expertise: Stealth]|}
       *set expertise_2 "Stealth"
       *goto level_up_bard_2_spell
   *if ((skill_survival) and (not(expertise_1 = "Survival")))
-    # Survival. Double your proficiency bonus on Survival checks.@{show_stat_hints  [Expertise: Survival]|}
+    # Survival. Double your proficiency bonus on Survival.@{show_stat_hints  [Expertise: Survival]|}
       *set expertise_2 "Survival"
       *goto level_up_bard_2_spell
   *if (lbe_m = 0)
@@ -2862,7 +3051,11 @@ And a second.
     # Shatter. Burst a ringing crack of sound over one foe and everything beside them.@{show_stat_hints  [Spell: Shatter]|}
       *gosub_scene character_progression learn_spell "bard" "shatter" "Shatter—a sudden, painfully loud crack of sound that bursts around one spot and rattles everything standing there. What braces against it takes the edge of the noise; what fails takes the full force. Things built rather than born, stone and metal given motion, take it worst."
       *goto level_up_bard_3_done
-  *if ((held_bane and (held_charm_person and (held_comprehend_languages and (held_cure_wounds and (held_detect_magic and ((held_disguise_self or (race = "hexblood")) and (held_dissonant_whispers and (held_healing_word and (held_speak_with_animals and (held_thunderwave and (held_blindness and (held_hold_person and held_shatter)))))))))))))
+  *if (not(held_invisibility))
+    # Invisibility. Fade from sight until you strike or cast.@{show_stat_hints  [Concentration]|}
+      *gosub_scene character_progression learn_spell "bard" "invisibility" "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
+      *goto level_up_bard_3_done
+  *if ((held_bane and (held_charm_person and (held_comprehend_languages and (held_cure_wounds and (held_detect_magic and ((held_disguise_self or (race = "hexblood")) and (held_dissonant_whispers and (held_healing_word and (held_speak_with_animals and (held_thunderwave and (held_blindness and (held_hold_person and (held_shatter and held_invisibility))))))))))))))
     # You have learned all you can for now.
       *goto level_up_bard_3_done
   *comment GEN:END bard_lvl3_pick
@@ -2891,27 +3084,27 @@ And a second.
   *set lws_n + 1
 *choice
   *if (skill_arcana)
-    # Arcana. Double your proficiency bonus on Arcana checks.@{show_stat_hints  [Expertise: Arcana]|}
+    # Arcana. Double your proficiency bonus on Arcana.@{show_stat_hints  [Expertise: Arcana]|}
       *set expertise_1 "Arcana"
       *goto level_up_wizard_2_spell
   *if (skill_history)
-    # History. Double your proficiency bonus on History checks.@{show_stat_hints  [Expertise: History]|}
+    # History. Double your proficiency bonus on History.@{show_stat_hints  [Expertise: History]|}
       *set expertise_1 "History"
       *goto level_up_wizard_2_spell
   *if (skill_investigation)
-    # Investigation. Double your proficiency bonus on Investigation checks.@{show_stat_hints  [Expertise: Investigation]|}
+    # Investigation. Double your proficiency bonus on Investigation.@{show_stat_hints  [Expertise: Investigation]|}
       *set expertise_1 "Investigation"
       *goto level_up_wizard_2_spell
   *if (skill_medicine)
-    # Medicine. Double your proficiency bonus on Medicine checks.@{show_stat_hints  [Expertise: Medicine]|}
+    # Medicine. Double your proficiency bonus on Medicine.@{show_stat_hints  [Expertise: Medicine]|}
       *set expertise_1 "Medicine"
       *goto level_up_wizard_2_spell
   *if (skill_nature)
-    # Nature. Double your proficiency bonus on Nature checks.@{show_stat_hints  [Expertise: Nature]|}
+    # Nature. Double your proficiency bonus on Nature.@{show_stat_hints  [Expertise: Nature]|}
       *set expertise_1 "Nature"
       *goto level_up_wizard_2_spell
   *if (skill_religion)
-    # Religion. Double your proficiency bonus on Religion checks.@{show_stat_hints  [Expertise: Religion]|}
+    # Religion. Double your proficiency bonus on Religion.@{show_stat_hints  [Expertise: Religion]|}
       *set expertise_1 "Religion"
       *goto level_up_wizard_2_spell
   *if (lws_n = 0)
@@ -2926,11 +3119,11 @@ And a second.
 *choice
   *comment GEN:BEGIN wizard_lvl2_pick_1 -- generated by tools/gen_spell_book.js from tools/spell_book.json; edit the book, not this block
   *if (not(held_absorb_elements))
-    # Absorb Elements. Turn an element's force back on your foe.@{show_stat_hints  [Reaction: resist, then +1d6 on next melee hit]|}
+    # Absorb Elements. Turn an element back on your foe.@{show_stat_hints  [Reaction: resist it, +1d6 on your next hit]|}
       *gosub_scene character_progression learn_spell "wizard" "absorb_elements" "Absorb Elements—a reflex ward held coiled and ready, waiting for acid, cold, fire, lightning, or thunder to come at you, so you can turn its own energy aside and carry a share of it into your next blow."
       *goto level_up_wizard_2_spell_second
   *if (not(held_ray_of_sickness))
-    # Ray of Sickness. A greenish ray that leaves its target sick and reeling.@{show_stat_hints  [2d8 Poison, Poisoned for a turn]|}
+    # Ray of Sickness. A green ray that leaves its target sick.@{show_stat_hints  [Spell attack: 2d8 Poison, Poisoned a turn]|}
       *gosub_scene character_progression learn_spell "wizard" "ray_of_sickness" "Ray of Sickness—a sickly green beam of pure Necromancy, carrying a dose of poison that lingers in whatever it strikes long after the light fades."
       *goto level_up_wizard_2_spell_second
   *if (not(held_alarm))
@@ -3001,11 +3194,11 @@ And a second.
 *choice
   *comment GEN:BEGIN wizard_lvl2_pick_2 -- generated by tools/gen_spell_book.js from tools/spell_book.json; edit the book, not this block
   *if (not(held_absorb_elements))
-    # Absorb Elements. Turn an element's force back on your foe.@{show_stat_hints  [Reaction: resist, then +1d6 on next melee hit]|}
+    # Absorb Elements. Turn an element back on your foe.@{show_stat_hints  [Reaction: resist it, +1d6 on your next hit]|}
       *gosub_scene character_progression learn_spell "wizard" "absorb_elements" "Absorb Elements—a reflex ward held coiled and ready, waiting for acid, cold, fire, lightning, or thunder to come at you, so you can turn its own energy aside and carry a share of it into your next blow."
       *goto level_up_wizard_2_done
   *if (not(held_ray_of_sickness))
-    # Ray of Sickness. A greenish ray that leaves its target sick and reeling.@{show_stat_hints  [2d8 Poison, Poisoned for a turn]|}
+    # Ray of Sickness. A green ray that leaves its target sick.@{show_stat_hints  [Spell attack: 2d8 Poison, Poisoned a turn]|}
       *gosub_scene character_progression learn_spell "wizard" "ray_of_sickness" "Ray of Sickness—a sickly green beam of pure Necromancy, carrying a dose of poison that lingers in whatever it strikes long after the light fades."
       *goto level_up_wizard_2_done
   *if (not(held_alarm))
@@ -3081,11 +3274,11 @@ And a second.
 *choice
   *comment GEN:BEGIN wizard_lvl3_pick_1 -- generated by tools/gen_spell_book.js from tools/spell_book.json; edit the book, not this block
   *if (not(held_absorb_elements))
-    # Absorb Elements. Turn an element's force back on your foe.@{show_stat_hints  [Reaction: resist, then +1d6 on next melee hit]|}
+    # Absorb Elements. Turn an element back on your foe.@{show_stat_hints  [Reaction: resist it, +1d6 on your next hit]|}
       *gosub_scene character_progression learn_spell "wizard" "absorb_elements" "Absorb Elements—a reflex ward held coiled and ready, waiting for acid, cold, fire, lightning, or thunder to come at you, so you can turn its own energy aside and carry a share of it into your next blow."
       *goto level_up_wizard_3_second
   *if (not(held_ray_of_sickness))
-    # Ray of Sickness. A greenish ray that leaves its target sick and reeling.@{show_stat_hints  [2d8 Poison, Poisoned for a turn]|}
+    # Ray of Sickness. A green ray that leaves its target sick.@{show_stat_hints  [Spell attack: 2d8 Poison, Poisoned a turn]|}
       *gosub_scene character_progression learn_spell "wizard" "ray_of_sickness" "Ray of Sickness—a sickly green beam of pure Necromancy, carrying a dose of poison that lingers in whatever it strikes long after the light fades."
       *goto level_up_wizard_3_second
   *if (not(held_alarm))
@@ -3164,7 +3357,15 @@ And a second.
     # Scorching Ray. Fling three rays of fire, each at a foe you choose.@{show_stat_hints  [Spell: Scorching Ray]|}
       *gosub_scene character_progression learn_spell "wizard" "scorching_ray" "Scorching Ray—three thin lines of fire that leave your hand together and split in the air, each one aimed on its own. You can pour all of them into one foe or spread them across several, and each ray hits or misses by itself."
       *goto level_up_wizard_3_second
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_blindness and (held_hold_person and (held_web and (held_shatter and held_scorching_ray)))))))))))))))))))))
+  *if (not(held_misty_step))
+    # Misty Step. Vanish in silver mist and step out elsewhere.@{show_stat_hints  [Bonus action teleport]|}
+      *gosub_scene character_progression learn_spell "wizard" "misty_step" "Misty Step—a breath of silver mist folds around you, and you step out of it thirty feet away, past any blade that was waiting for you to move."
+      *goto level_up_wizard_3_second
+  *if (not(held_invisibility))
+    # Invisibility. Fade from sight until you strike or cast.@{show_stat_hints  [Concentration]|}
+      *gosub_scene character_progression learn_spell "wizard" "invisibility" "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
+      *goto level_up_wizard_3_second
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and held_invisibility)))))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_3_second
   *comment GEN:END wizard_lvl3_pick_1
@@ -3176,11 +3377,11 @@ And a second.
 *choice
   *comment GEN:BEGIN wizard_lvl3_pick_2 -- generated by tools/gen_spell_book.js from tools/spell_book.json; edit the book, not this block
   *if (not(held_absorb_elements))
-    # Absorb Elements. Turn an element's force back on your foe.@{show_stat_hints  [Reaction: resist, then +1d6 on next melee hit]|}
+    # Absorb Elements. Turn an element back on your foe.@{show_stat_hints  [Reaction: resist it, +1d6 on your next hit]|}
       *gosub_scene character_progression learn_spell "wizard" "absorb_elements" "Absorb Elements—a reflex ward held coiled and ready, waiting for acid, cold, fire, lightning, or thunder to come at you, so you can turn its own energy aside and carry a share of it into your next blow."
       *goto level_up_wizard_3_done
   *if (not(held_ray_of_sickness))
-    # Ray of Sickness. A greenish ray that leaves its target sick and reeling.@{show_stat_hints  [2d8 Poison, Poisoned for a turn]|}
+    # Ray of Sickness. A green ray that leaves its target sick.@{show_stat_hints  [Spell attack: 2d8 Poison, Poisoned a turn]|}
       *gosub_scene character_progression learn_spell "wizard" "ray_of_sickness" "Ray of Sickness—a sickly green beam of pure Necromancy, carrying a dose of poison that lingers in whatever it strikes long after the light fades."
       *goto level_up_wizard_3_done
   *if (not(held_alarm))
@@ -3259,12 +3460,575 @@ And a second.
     # Scorching Ray. Fling three rays of fire, each at a foe you choose.@{show_stat_hints  [Spell: Scorching Ray]|}
       *gosub_scene character_progression learn_spell "wizard" "scorching_ray" "Scorching Ray—three thin lines of fire that leave your hand together and split in the air, each one aimed on its own. You can pour all of them into one foe or spread them across several, and each ray hits or misses by itself."
       *goto level_up_wizard_3_done
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_blindness and (held_hold_person and (held_web and (held_shatter and held_scorching_ray)))))))))))))))))))))
+  *if (not(held_misty_step))
+    # Misty Step. Vanish in silver mist and step out elsewhere.@{show_stat_hints  [Bonus action teleport]|}
+      *gosub_scene character_progression learn_spell "wizard" "misty_step" "Misty Step—a breath of silver mist folds around you, and you step out of it thirty feet away, past any blade that was waiting for you to move."
+      *goto level_up_wizard_3_done
+  *if (not(held_invisibility))
+    # Invisibility. Fade from sight until you strike or cast.@{show_stat_hints  [Concentration]|}
+      *gosub_scene character_progression learn_spell "wizard" "invisibility" "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
+      *goto level_up_wizard_3_done
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and held_invisibility)))))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_3_done
   *comment GEN:END wizard_lvl3_pick_2
 
 *label level_up_wizard_3_done
+*return
+
+*comment LEVEL 4 (2026-12-09, RAW PHB'24 class tables): a wizard, bard or warlock learns a cantrip, a wizard writes two spells into the book, a bard,
+*comment warlock or ranger learns one; the wizard and bard gain a third 2nd-level slot (refresh_class_resource_maxs). The cantrip lists are each class's
+*comment own creation lists (prologue/class_select.txt); each option is a plain *set, so a refresh changes nothing.
+*label level_up_wizard_4
+*line_break
+[b][⭐ New: A Fourth Cantrip][/b] One more small working comes to your hand for good. Choose it.
+
+*choice
+  *if ((not(wizard_cantrip = "blade_ward")) and ((not(wizard_cantrip_2 = "blade_ward")) and ((not(wizard_cantrip_3 = "blade_ward")) and ((not(race_cantrip = "blade_ward")) and (not(race_cantrip_2 = "blade_ward"))))))
+    # [b]Blade Ward[/b]: A shifting ward that spoils incoming attacks.
+      *set wizard_cantrip_4 "blade_ward"
+      *set wizard_cantrip_4_desc "Blade Ward: a shifting sigil traced in the air that turns incoming blows wide for as long as you hold focus."
+      *goto level_up_wizard_4_spell
+  *if ((not(wizard_cantrip = "booming_blade")) and ((not(wizard_cantrip_2 = "booming_blade")) and ((not(wizard_cantrip_3 = "booming_blade")) and ((not(race_cantrip = "booming_blade")) and (not(race_cantrip_2 = "booming_blade"))))))
+    # [b]Booming Blade[/b]: A melee strike that thunders if the foe moves.
+      *set wizard_cantrip_4 "booming_blade"
+      *set wizard_cantrip_4_desc "Booming Blade: thunder drawn tight along a melee weapon, ringing around whoever you strike and bursting loud if they try to move."
+      *goto level_up_wizard_4_spell
+  *if ((not(wizard_cantrip = "control_flames")) and ((not(wizard_cantrip_2 = "control_flames")) and ((not(wizard_cantrip_3 = "control_flames")) and ((not(race_cantrip = "control_flames")) and (not(race_cantrip_2 = "control_flames"))))))
+    # [b]Control Flames[/b]: Bend a nearby flame: spread it, bank it, feed it.
+      *set wizard_cantrip_4 "control_flames"
+      *set wizard_cantrip_4_desc "Control Flames: bend an ordinary flame to your will, spreading fire across a fight, banking camp coals, or coaxing a guttering torch on a little longer."
+      *goto level_up_wizard_4_spell
+  *if ((not(wizard_cantrip = "fire_bolt")) and ((not(wizard_cantrip_2 = "fire_bolt")) and ((not(wizard_cantrip_3 = "fire_bolt")) and ((not(race_cantrip = "fire_bolt")) and (not(race_cantrip_2 = "fire_bolt"))))))
+    # [b]Fire Bolt[/b]: A mote of fire hurled at a foe.
+      *set wizard_cantrip_4 "fire_bolt"
+      *set wizard_cantrip_4_desc "Fire Bolt: a small, precise mote of fire flung on command, more a thrown dagger than a fireball, but undeniably real."
+      *goto level_up_wizard_4_spell
+  *if ((not(wizard_cantrip = "guidance")) and ((not(wizard_cantrip_2 = "guidance")) and ((not(wizard_cantrip_3 = "guidance")) and ((not(race_cantrip = "guidance")) and (not(race_cantrip_2 = "guidance"))))))
+    # [b]Guidance[/b]: A murmured boost to your next ability check.
+      *set wizard_cantrip_4 "guidance"
+      *set wizard_cantrip_4_desc "Guidance: a soft, murmured focusing working that steadies your hand or sharpens your mind for one task, if you have breath enough to speak it before you act."
+      *goto level_up_wizard_4_spell
+  *if ((not(wizard_cantrip = "light")) and ((not(wizard_cantrip_2 = "light")) and ((not(wizard_cantrip_3 = "light")) and ((not(race_cantrip = "light")) and (not(race_cantrip_2 = "light"))))))
+    # [b]Light[/b]: A steady light, bright as a torch.
+      *set wizard_cantrip_4 "light"
+      *set wizard_cantrip_4_desc "Light: a small, steady radiance kindled at will, bright as a torch and immune to wind, rain, or a guttering wick."
+      *goto level_up_wizard_4_spell
+  *if ((not(wizard_cantrip = "mage_hand")) and ((not(wizard_cantrip_2 = "mage_hand")) and ((not(wizard_cantrip_3 = "mage_hand")) and ((not(race_cantrip = "mage_hand")) and (not(race_cantrip_2 = "mage_hand"))))))
+    # [b]Mage Hand[/b]: A spectral hand that lifts and carries things.
+      *set wizard_cantrip_4 "mage_hand"
+      *set wizard_cantrip_4_desc "Mage Hand: a spectral hand that can lift, carry, or fumble with small objects at a distance, useful for locks, levers, and things you'd rather not touch yourself."
+      *goto level_up_wizard_4_spell
+  *if ((not(wizard_cantrip = "mending")) and ((not(wizard_cantrip_2 = "mending")) and ((not(wizard_cantrip_3 = "mending")) and ((not(race_cantrip = "mending")) and (not(race_cantrip_2 = "mending"))))))
+    # [b]Mending[/b]: Mends clean breaks and torn cord with a touch.
+      *set wizard_cantrip_4 "mending"
+      *set wizard_cantrip_4_desc "Mending: a slow, tactile working that seals clean breaks, torn leather, or snapped cord with a touch, making ruined gear serviceable again."
+      *goto level_up_wizard_4_spell
+  *if ((not(wizard_cantrip = "poison_spray")) and ((not(wizard_cantrip_2 = "poison_spray")) and ((not(wizard_cantrip_3 = "poison_spray")) and ((not(race_cantrip = "poison_spray")) and (not(race_cantrip_2 = "poison_spray"))))))
+    # [b]Poison Spray[/b]: A puff of poison gas that sickens a foe.
+      *set wizard_cantrip_4 "poison_spray"
+      *set wizard_cantrip_4_desc "Poison Spray: a puff of sour, noxious gas flung from your palm at a nearby foe, sickening anyone who breathes it in."
+      *goto level_up_wizard_4_spell
+  *if ((not(wizard_cantrip = "prestidigitation")) and ((not(wizard_cantrip_2 = "prestidigitation")) and ((not(wizard_cantrip_3 = "prestidigitation")) and ((not(race_cantrip = "prestidigitation")) and (not(race_cantrip_2 = "prestidigitation"))))))
+    # [b]Prestidigitation[/b]: Small tricks: sparks, smoke, a cleaned stain.
+      *set wizard_cantrip_4 "prestidigitation"
+      *set wizard_cantrip_4_desc "Prestidigitation: small, showy magic tricks, harmless sparks, colored smoke, and minor sensory flourishes."
+      *goto level_up_wizard_4_spell
+  *if ((not(wizard_cantrip = "ray_of_frost")) and ((not(wizard_cantrip_2 = "ray_of_frost")) and ((not(wizard_cantrip_3 = "ray_of_frost")) and ((not(race_cantrip = "ray_of_frost")) and (not(race_cantrip_2 = "ray_of_frost"))))))
+    # [b]Ray of Frost[/b]: A ray of cold that chills and slows.
+      *set wizard_cantrip_4 "ray_of_frost"
+      *set wizard_cantrip_4_desc "Ray of Frost: a thin, pale ray of unnatural cold that saps warmth and slows whatever it strikes."
+      *goto level_up_wizard_4_spell
+  *if ((not(wizard_cantrip = "shocking_grasp")) and ((not(wizard_cantrip_2 = "shocking_grasp")) and ((not(wizard_cantrip_3 = "shocking_grasp")) and ((not(race_cantrip = "shocking_grasp")) and (not(race_cantrip_2 = "shocking_grasp"))))))
+    # [b]Shocking Grasp[/b]: A touch of lightning that ignores metal armor.
+      *set wizard_cantrip_4 "shocking_grasp"
+      *set wizard_cantrip_4_desc "Shocking Grasp: a jolt of crackling lightning channeled through your palm, bypassing metal armor and leaving its victim unable to react."
+      *goto level_up_wizard_4_spell
+  *if ((not(wizard_cantrip = "true_strike")) and ((not(wizard_cantrip_2 = "true_strike")) and ((not(wizard_cantrip_3 = "true_strike")) and ((not(race_cantrip = "true_strike")) and (not(race_cantrip_2 = "true_strike"))))))
+    # [b]True Strike[/b]: A weapon attack guided by your casting ability.
+      *set wizard_cantrip_4 "true_strike"
+      *set wizard_cantrip_4_desc "True Strike: a flash of foresight that guides a single strike with your weapon, letting your mind carry the blow in place of raw strength or speed."
+      *goto level_up_wizard_4_spell
+
+*label level_up_wizard_4_spell
+[b][⭐ New: Two More Pages][/b] Your spellbook takes two more spells. Choose the first.
+
+*choice
+  *comment GEN:BEGIN wizard_lvl4_pick_1 -- generated by tools/gen_spell_book.js from tools/spell_book.json; edit the book, not this block
+  *if (not(held_absorb_elements))
+    # Absorb Elements. Turn an element back on your foe.@{show_stat_hints  [Reaction: resist it, +1d6 on your next hit]|}
+      *gosub_scene character_progression learn_spell "wizard" "absorb_elements" "Absorb Elements—a reflex ward held coiled and ready, waiting for acid, cold, fire, lightning, or thunder to come at you, so you can turn its own energy aside and carry a share of it into your next blow."
+      *goto level_up_wizard_4_second
+  *if (not(held_ray_of_sickness))
+    # Ray of Sickness. A green ray that leaves its target sick.@{show_stat_hints  [Spell attack: 2d8 Poison, Poisoned a turn]|}
+      *gosub_scene character_progression learn_spell "wizard" "ray_of_sickness" "Ray of Sickness—a sickly green beam of pure Necromancy, carrying a dose of poison that lingers in whatever it strikes long after the light fades."
+      *goto level_up_wizard_4_second
+  *if (not(held_alarm))
+    # Alarm. A silent ward that wakes you at a breach.@{show_stat_hints  [Spell: Alarm]|}
+      *gosub_scene character_progression learn_spell "wizard" "alarm" "Alarm—a quiet ward laid over a doorway, a tent flap, or a stretch of open ground, silent to everyone but you the instant an uninvited step crosses it."
+      *goto level_up_wizard_4_second
+  *if (not(held_cause_fear))
+    # Cause Fear. Frighten one foe into keeping its distance.@{show_stat_hints  [Spell: Cause Fear]|}
+      *gosub_scene character_progression learn_spell "wizard" "cause_fear" "Cause Fear—a whispered dread planted straight into one mind. The target is frightened for as long as the fear holds: its blows come with disadvantage, and it will not willingly come closer."
+      *goto level_up_wizard_4_second
+  *if (not(held_comprehend_languages))
+    # Comprehend Languages. Understand any tongue, spoken or written.@{show_stat_hints  [Spell: Comprehend Languages]|}
+      *gosub_scene character_progression learn_spell "wizard" "comprehend_languages" "Comprehend Languages—for a short while, every language spoken or written around you becomes as plain as your own tongue."
+      *goto level_up_wizard_4_second
+  *if (not(held_detect_magic))
+    # Detect Magic. Sense the magic nearby.@{show_stat_hints  [Spell: Detect Magic]|}
+      *gosub_scene character_progression learn_spell "wizard" "detect_magic" "Detect Magic—a moment's focus, and every active working nearby—wards, curses, blessings, enchanted steel—reveals itself as a faint shimmer only you can see."
+      *goto level_up_wizard_4_second
+  *if (not(held_false_life))
+    # False Life. Temporary hit points drawn from death itself.@{show_stat_hints  [1d4+4 Temp HP for 12 Hours]|}
+      *gosub_scene character_progression learn_spell "wizard" "false_life" "False Life—a grim, necromantic rite that bolsters your body with a necromantic facsimile of life, granting a temporary shield of extra hit points."
+      *goto level_up_wizard_4_second
+  *if (not(held_feather_fall))
+    # Feather Fall. Soften a fall that would break bone.@{show_stat_hints  [Spell: Feather Fall]|}
+      *gosub_scene character_progression learn_spell "wizard" "feather_fall" "Feather Fall—a word and a gesture slow a fall to a drift, turning what should be broken bones into a soft landing."
+      *goto level_up_wizard_4_second
+  *if (not(held_grease))
+    # Grease. A slick of conjured grease: foes in it fall.@{show_stat_hints  [Spell: Grease]|}
+      *gosub_scene character_progression learn_spell "wizard" "grease" "Grease—a slick of caustic grease conjured across the ground under a foe and everything standing with it. Those that fail to keep their footing go down at once, and every step taken in the slick afterward risks another fall until it wears away."
+      *goto level_up_wizard_4_second
+  *if (not(held_identify))
+    # Identify. Learn what an object or working truly is.@{show_stat_hints  [Spell: Identify]|}
+      *gosub_scene character_progression learn_spell "wizard" "identify" "Identify—hold an object or observe a spell for a moment, and its true properties, function, and nature become plain to you."
+      *goto level_up_wizard_4_second
+  *if (not(held_jump))
+    # Jump. Triple your jump distance.@{show_stat_hints  [Spell: Jump]|}
+      *gosub_scene character_progression learn_spell "wizard" "jump" "Jump—a word and a touch to yourself or another, and a single stride carries three times as far as it should, gravity forgetting the leaper for one heartbeat."
+      *goto level_up_wizard_4_second
+  *if (not(held_mage_armor))
+    # Mage Armor. A shell of force: AC 13 + Dex with no armor.@{show_stat_hints  [Spell: Mage Armor]|}
+      *gosub_scene character_progression learn_spell "wizard" "mage_armor" "Mage Armor—a shell of unseen magical force laid over your skin each morning, standing in for the armor a wizard's training never included."
+      *goto level_up_wizard_4_second
+  *if (not(held_magic_missile))
+    # Magic Missile. Three darts of force that never miss.@{show_stat_hints  [Spell: Magic Missile]|}
+      *gosub_scene character_progression learn_spell "wizard" "magic_missile" "Magic Missile—three luminous darts of unerring magical force that strike with absolute certainty, bypassing armor, cover, and evasive dodges without fail."
+      *goto level_up_wizard_4_second
+  *if (not(held_shield))
+    # Shield. A reflex barrier: +5 AC against one attack.@{show_stat_hints  [Spell: Shield]|}
+      *gosub_scene character_progression learn_spell "wizard" "shield" "Shield—an instinctive, reflexive barrier of invisible arcane force that flares to life in a split second, deflecting incoming arrows and lethal strikes."
+      *goto level_up_wizard_4_second
+  *if (not(held_burning_hands))
+    # Burning Hands. A thin sheet of flame that catches everything close.@{show_stat_hints  [Spell: Burning Hands]|}
+      *gosub_scene character_progression learn_spell "wizard" "burning_hands" "Burning Hands—a thin sheet of flame that leaps from your spread fingers and washes over everything close enough to touch. What fails to flinch away in time carries the burn with it; what braces takes the heat and little more."
+      *goto level_up_wizard_4_second
+  *if (not(held_thunderwave))
+    # Thunderwave. A wave of thunder that throws back what is close.@{show_stat_hints  [Spell: Thunderwave]|}
+      *gosub_scene character_progression learn_spell "wizard" "thunderwave" "Thunderwave—a wave of thunderous force that rolls out from you in every direction, hard enough to lift what it catches off its feet. Those that fail to brace take the full weight of it and are thrown back a step; those that brace take the noise and keep their ground."
+      *goto level_up_wizard_4_second
+  *if (not(held_blindness))
+    # Blindness. Strike one foe blind until they shake it off.@{show_stat_hints  [Spell: Blindness]|}
+      *gosub_scene character_progression learn_spell "wizard" "blindness" "Blindness—a sharp pinch of power across one foe's eyes that drops their world to dark. They swing blind and leave themselves open until they manage to force their sight back."
+      *goto level_up_wizard_4_second
+  *if (not(held_hold_person))
+    # Hold Person. Lock one person rigid where they stand.@{show_stat_hints  [Spell: Hold Person]|}
+      *gosub_scene character_progression learn_spell "wizard" "hold_person" "Hold Person—a binding word that seizes every muscle of one person and locks them in place. While the hold lasts they lose their turns and every blow against them comes easier, until their will breaks it."
+      *goto level_up_wizard_4_second
+  *if (not(held_web))
+    # Web. Cast a mass of sticky webbing over one foe and the ground around them.@{show_stat_hints  [Spell: Web]|}
+      *gosub_scene character_progression learn_spell "wizard" "web" "Web—a mass of thick, sticky strands that spills over one spot and clings to everything standing there. Anything caught is stuck fast until it tears free, and the webbing slows whoever walks through it for as long as you hold the spell."
+      *goto level_up_wizard_4_second
+  *if (not(held_shatter))
+    # Shatter. Burst a ringing crack of sound over one foe and everything beside them.@{show_stat_hints  [Spell: Shatter]|}
+      *gosub_scene character_progression learn_spell "wizard" "shatter" "Shatter—a sudden, painfully loud crack of sound that bursts around one spot and rattles everything standing there. What braces against it takes the edge of the noise; what fails takes the full force. Things built rather than born, stone and metal given motion, take it worst."
+      *goto level_up_wizard_4_second
+  *if (not(held_scorching_ray))
+    # Scorching Ray. Fling three rays of fire, each at a foe you choose.@{show_stat_hints  [Spell: Scorching Ray]|}
+      *gosub_scene character_progression learn_spell "wizard" "scorching_ray" "Scorching Ray—three thin lines of fire that leave your hand together and split in the air, each one aimed on its own. You can pour all of them into one foe or spread them across several, and each ray hits or misses by itself."
+      *goto level_up_wizard_4_second
+  *if (not(held_misty_step))
+    # Misty Step. Vanish in silver mist and step out elsewhere.@{show_stat_hints  [Bonus action teleport]|}
+      *gosub_scene character_progression learn_spell "wizard" "misty_step" "Misty Step—a breath of silver mist folds around you, and you step out of it thirty feet away, past any blade that was waiting for you to move."
+      *goto level_up_wizard_4_second
+  *if (not(held_invisibility))
+    # Invisibility. Fade from sight until you strike or cast.@{show_stat_hints  [Concentration]|}
+      *gosub_scene character_progression learn_spell "wizard" "invisibility" "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
+      *goto level_up_wizard_4_second
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and held_invisibility)))))))))))))))))))))))
+    # You have learned all you can for now.
+      *goto level_up_wizard_4_second
+  *comment GEN:END wizard_lvl4_pick_1
+
+*label level_up_wizard_4_second
+*set spell_learn_result "none"
+And a second.
+
+*choice
+  *comment GEN:BEGIN wizard_lvl4_pick_2 -- generated by tools/gen_spell_book.js from tools/spell_book.json; edit the book, not this block
+  *if (not(held_absorb_elements))
+    # Absorb Elements. Turn an element back on your foe.@{show_stat_hints  [Reaction: resist it, +1d6 on your next hit]|}
+      *gosub_scene character_progression learn_spell "wizard" "absorb_elements" "Absorb Elements—a reflex ward held coiled and ready, waiting for acid, cold, fire, lightning, or thunder to come at you, so you can turn its own energy aside and carry a share of it into your next blow."
+      *goto level_up_wizard_4_done
+  *if (not(held_ray_of_sickness))
+    # Ray of Sickness. A green ray that leaves its target sick.@{show_stat_hints  [Spell attack: 2d8 Poison, Poisoned a turn]|}
+      *gosub_scene character_progression learn_spell "wizard" "ray_of_sickness" "Ray of Sickness—a sickly green beam of pure Necromancy, carrying a dose of poison that lingers in whatever it strikes long after the light fades."
+      *goto level_up_wizard_4_done
+  *if (not(held_alarm))
+    # Alarm. A silent ward that wakes you at a breach.@{show_stat_hints  [Spell: Alarm]|}
+      *gosub_scene character_progression learn_spell "wizard" "alarm" "Alarm—a quiet ward laid over a doorway, a tent flap, or a stretch of open ground, silent to everyone but you the instant an uninvited step crosses it."
+      *goto level_up_wizard_4_done
+  *if (not(held_cause_fear))
+    # Cause Fear. Frighten one foe into keeping its distance.@{show_stat_hints  [Spell: Cause Fear]|}
+      *gosub_scene character_progression learn_spell "wizard" "cause_fear" "Cause Fear—a whispered dread planted straight into one mind. The target is frightened for as long as the fear holds: its blows come with disadvantage, and it will not willingly come closer."
+      *goto level_up_wizard_4_done
+  *if (not(held_comprehend_languages))
+    # Comprehend Languages. Understand any tongue, spoken or written.@{show_stat_hints  [Spell: Comprehend Languages]|}
+      *gosub_scene character_progression learn_spell "wizard" "comprehend_languages" "Comprehend Languages—for a short while, every language spoken or written around you becomes as plain as your own tongue."
+      *goto level_up_wizard_4_done
+  *if (not(held_detect_magic))
+    # Detect Magic. Sense the magic nearby.@{show_stat_hints  [Spell: Detect Magic]|}
+      *gosub_scene character_progression learn_spell "wizard" "detect_magic" "Detect Magic—a moment's focus, and every active working nearby—wards, curses, blessings, enchanted steel—reveals itself as a faint shimmer only you can see."
+      *goto level_up_wizard_4_done
+  *if (not(held_false_life))
+    # False Life. Temporary hit points drawn from death itself.@{show_stat_hints  [1d4+4 Temp HP for 12 Hours]|}
+      *gosub_scene character_progression learn_spell "wizard" "false_life" "False Life—a grim, necromantic rite that bolsters your body with a necromantic facsimile of life, granting a temporary shield of extra hit points."
+      *goto level_up_wizard_4_done
+  *if (not(held_feather_fall))
+    # Feather Fall. Soften a fall that would break bone.@{show_stat_hints  [Spell: Feather Fall]|}
+      *gosub_scene character_progression learn_spell "wizard" "feather_fall" "Feather Fall—a word and a gesture slow a fall to a drift, turning what should be broken bones into a soft landing."
+      *goto level_up_wizard_4_done
+  *if (not(held_grease))
+    # Grease. A slick of conjured grease: foes in it fall.@{show_stat_hints  [Spell: Grease]|}
+      *gosub_scene character_progression learn_spell "wizard" "grease" "Grease—a slick of caustic grease conjured across the ground under a foe and everything standing with it. Those that fail to keep their footing go down at once, and every step taken in the slick afterward risks another fall until it wears away."
+      *goto level_up_wizard_4_done
+  *if (not(held_identify))
+    # Identify. Learn what an object or working truly is.@{show_stat_hints  [Spell: Identify]|}
+      *gosub_scene character_progression learn_spell "wizard" "identify" "Identify—hold an object or observe a spell for a moment, and its true properties, function, and nature become plain to you."
+      *goto level_up_wizard_4_done
+  *if (not(held_jump))
+    # Jump. Triple your jump distance.@{show_stat_hints  [Spell: Jump]|}
+      *gosub_scene character_progression learn_spell "wizard" "jump" "Jump—a word and a touch to yourself or another, and a single stride carries three times as far as it should, gravity forgetting the leaper for one heartbeat."
+      *goto level_up_wizard_4_done
+  *if (not(held_mage_armor))
+    # Mage Armor. A shell of force: AC 13 + Dex with no armor.@{show_stat_hints  [Spell: Mage Armor]|}
+      *gosub_scene character_progression learn_spell "wizard" "mage_armor" "Mage Armor—a shell of unseen magical force laid over your skin each morning, standing in for the armor a wizard's training never included."
+      *goto level_up_wizard_4_done
+  *if (not(held_magic_missile))
+    # Magic Missile. Three darts of force that never miss.@{show_stat_hints  [Spell: Magic Missile]|}
+      *gosub_scene character_progression learn_spell "wizard" "magic_missile" "Magic Missile—three luminous darts of unerring magical force that strike with absolute certainty, bypassing armor, cover, and evasive dodges without fail."
+      *goto level_up_wizard_4_done
+  *if (not(held_shield))
+    # Shield. A reflex barrier: +5 AC against one attack.@{show_stat_hints  [Spell: Shield]|}
+      *gosub_scene character_progression learn_spell "wizard" "shield" "Shield—an instinctive, reflexive barrier of invisible arcane force that flares to life in a split second, deflecting incoming arrows and lethal strikes."
+      *goto level_up_wizard_4_done
+  *if (not(held_burning_hands))
+    # Burning Hands. A thin sheet of flame that catches everything close.@{show_stat_hints  [Spell: Burning Hands]|}
+      *gosub_scene character_progression learn_spell "wizard" "burning_hands" "Burning Hands—a thin sheet of flame that leaps from your spread fingers and washes over everything close enough to touch. What fails to flinch away in time carries the burn with it; what braces takes the heat and little more."
+      *goto level_up_wizard_4_done
+  *if (not(held_thunderwave))
+    # Thunderwave. A wave of thunder that throws back what is close.@{show_stat_hints  [Spell: Thunderwave]|}
+      *gosub_scene character_progression learn_spell "wizard" "thunderwave" "Thunderwave—a wave of thunderous force that rolls out from you in every direction, hard enough to lift what it catches off its feet. Those that fail to brace take the full weight of it and are thrown back a step; those that brace take the noise and keep their ground."
+      *goto level_up_wizard_4_done
+  *if (not(held_blindness))
+    # Blindness. Strike one foe blind until they shake it off.@{show_stat_hints  [Spell: Blindness]|}
+      *gosub_scene character_progression learn_spell "wizard" "blindness" "Blindness—a sharp pinch of power across one foe's eyes that drops their world to dark. They swing blind and leave themselves open until they manage to force their sight back."
+      *goto level_up_wizard_4_done
+  *if (not(held_hold_person))
+    # Hold Person. Lock one person rigid where they stand.@{show_stat_hints  [Spell: Hold Person]|}
+      *gosub_scene character_progression learn_spell "wizard" "hold_person" "Hold Person—a binding word that seizes every muscle of one person and locks them in place. While the hold lasts they lose their turns and every blow against them comes easier, until their will breaks it."
+      *goto level_up_wizard_4_done
+  *if (not(held_web))
+    # Web. Cast a mass of sticky webbing over one foe and the ground around them.@{show_stat_hints  [Spell: Web]|}
+      *gosub_scene character_progression learn_spell "wizard" "web" "Web—a mass of thick, sticky strands that spills over one spot and clings to everything standing there. Anything caught is stuck fast until it tears free, and the webbing slows whoever walks through it for as long as you hold the spell."
+      *goto level_up_wizard_4_done
+  *if (not(held_shatter))
+    # Shatter. Burst a ringing crack of sound over one foe and everything beside them.@{show_stat_hints  [Spell: Shatter]|}
+      *gosub_scene character_progression learn_spell "wizard" "shatter" "Shatter—a sudden, painfully loud crack of sound that bursts around one spot and rattles everything standing there. What braces against it takes the edge of the noise; what fails takes the full force. Things built rather than born, stone and metal given motion, take it worst."
+      *goto level_up_wizard_4_done
+  *if (not(held_scorching_ray))
+    # Scorching Ray. Fling three rays of fire, each at a foe you choose.@{show_stat_hints  [Spell: Scorching Ray]|}
+      *gosub_scene character_progression learn_spell "wizard" "scorching_ray" "Scorching Ray—three thin lines of fire that leave your hand together and split in the air, each one aimed on its own. You can pour all of them into one foe or spread them across several, and each ray hits or misses by itself."
+      *goto level_up_wizard_4_done
+  *if (not(held_misty_step))
+    # Misty Step. Vanish in silver mist and step out elsewhere.@{show_stat_hints  [Bonus action teleport]|}
+      *gosub_scene character_progression learn_spell "wizard" "misty_step" "Misty Step—a breath of silver mist folds around you, and you step out of it thirty feet away, past any blade that was waiting for you to move."
+      *goto level_up_wizard_4_done
+  *if (not(held_invisibility))
+    # Invisibility. Fade from sight until you strike or cast.@{show_stat_hints  [Concentration]|}
+      *gosub_scene character_progression learn_spell "wizard" "invisibility" "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
+      *goto level_up_wizard_4_done
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and held_invisibility)))))))))))))))))))))))
+    # You have learned all you can for now.
+      *goto level_up_wizard_4_done
+  *comment GEN:END wizard_lvl4_pick_2
+
+*label level_up_wizard_4_done
+*return
+
+*label level_up_bard_4
+*line_break
+[b][⭐ New: A Third Trick][/b] One more small working joins your repertoire. Choose it.
+
+*choice
+  *if ((not(bard_cantrip = "blade_ward")) and ((not(bard_cantrip_2 = "blade_ward")) and ((not(race_cantrip = "blade_ward")) and (not(race_cantrip_2 = "blade_ward")))))
+    # [b]Blade Ward[/b]: A shifting ward that spoils incoming attacks.
+      *set bard_cantrip_3 "blade_ward"
+      *set bard_cantrip_3_desc "Blade Ward: a shifting sigil traced in the air that turns incoming blows wide for as long as you hold focus."
+      *goto level_up_bard_4_spell
+  *if ((not(bard_cantrip = "control_flames")) and ((not(bard_cantrip_2 = "control_flames")) and ((not(race_cantrip = "control_flames")) and (not(race_cantrip_2 = "control_flames")))))
+    # [b]Control Flames[/b]: Bend a nearby flame: spread it, bank it, feed it.
+      *set bard_cantrip_3 "control_flames"
+      *set bard_cantrip_3_desc "Control Flames: bend an ordinary flame to your will, spreading fire across a fight, banking camp coals, or coaxing a guttering torch on a little longer."
+      *goto level_up_bard_4_spell
+  *if ((not(bard_cantrip = "mage_hand")) and ((not(bard_cantrip_2 = "mage_hand")) and ((not(race_cantrip = "mage_hand")) and (not(race_cantrip_2 = "mage_hand")))))
+    # [b]Mage Hand[/b]: A spectral hand that lifts and carries things.
+      *set bard_cantrip_3 "mage_hand"
+      *set bard_cantrip_3_desc "Mage Hand: a spectral hand that can lift, carry, or fumble with small objects at a distance."
+      *goto level_up_bard_4_spell
+  *if ((not(bard_cantrip = "mending")) and ((not(bard_cantrip_2 = "mending")) and ((not(race_cantrip = "mending")) and (not(race_cantrip_2 = "mending")))))
+    # [b]Mending[/b]: Mends clean breaks and torn cord with a touch.
+      *set bard_cantrip_3 "mending"
+      *set bard_cantrip_3_desc "Mending: a slow, tactile working that seals clean breaks, torn leather, or snapped cord with a touch, making ruined gear serviceable again."
+      *goto level_up_bard_4_spell
+  *if ((not(bard_cantrip = "message")) and ((not(bard_cantrip_2 = "message")) and ((not(race_cantrip = "message")) and (not(race_cantrip_2 = "message")))))
+    # [b]Message[/b]: A whisper only one chosen listener hears.
+      *set bard_cantrip_3 "message"
+      *set bard_cantrip_3_desc "Message: a whispered word that travels straight into one chosen listener's ear across a room or a battlefield line."
+      *goto level_up_bard_4_spell
+  *if ((not(bard_cantrip = "minor_illusion")) and ((not(bard_cantrip_2 = "minor_illusion")) and ((not(race_cantrip = "minor_illusion")) and (not(race_cantrip_2 = "minor_illusion")))))
+    # [b]Minor Illusion[/b]: A false sound or image to fool the senses.
+      *set bard_cantrip_3 "minor_illusion"
+      *set bard_cantrip_3_desc "Minor Illusion: a small false sound or image conjured from nothing, useful for a distraction, a lie, or a moment's cover."
+      *goto level_up_bard_4_spell
+  *if ((not(bard_cantrip = "true_strike")) and ((not(bard_cantrip_2 = "true_strike")) and ((not(race_cantrip = "true_strike")) and (not(race_cantrip_2 = "true_strike")))))
+    # [b]True Strike[/b]: A weapon attack guided by your casting ability.
+      *set bard_cantrip_3 "true_strike"
+      *set bard_cantrip_3_desc "True Strike: a flash of foresight that guides a single strike with your weapon, letting your will carry the blow in place of raw strength or speed."
+      *goto level_up_bard_4_spell
+  *if ((not(bard_cantrip = "vicious_mockery")) and ((not(bard_cantrip_2 = "vicious_mockery")) and ((not(race_cantrip = "vicious_mockery")) and (not(race_cantrip_2 = "vicious_mockery")))))
+    # [b]Vicious Mockery[/b]: A cutting insult that wounds and rattles a foe.
+      *set bard_cantrip_3 "vicious_mockery"
+      *set bard_cantrip_3_desc "Vicious Mockery: a cruel, well-aimed insult that rattles its target enough to throw off their next strike."
+      *goto level_up_bard_4_spell
+
+*label level_up_bard_4_spell
+[b][⭐ New: A Seventh Verse][/b] Your repertoire widens again. Choose the spell.
+
+*choice
+  *comment GEN:BEGIN bard_lvl4_pick -- generated by tools/gen_spell_book.js from tools/spell_book.json; edit the book, not this block
+  *if (not(held_bane))
+    # Bane. Sour the attacks and saves of up to three foes.@{show_stat_hints  [Spell: Bane]|}
+      *gosub_scene character_progression learn_spell "bard" "bane" "Bane—a thread of ill luck looped around up to three throats at once, souring every blow and every plea they attempt afterward."
+      *goto level_up_bard_4_done
+  *if (not(held_charm_person))
+    # Charm Person. A persuasive spell that makes a listener friendly.@{show_stat_hints  [Spell: Charm Person]|}
+      *gosub_scene character_progression learn_spell "bard" "charm_person" "Charm Person—a warm, persuasive undertone woven into your words, making a listener genuinely inclined to see things your way, at least for a while."
+      *goto level_up_bard_4_done
+  *if (not(held_comprehend_languages))
+    # Comprehend Languages. Understand any tongue, spoken or written.@{show_stat_hints  [Spell: Comprehend Languages]|}
+      *gosub_scene character_progression learn_spell "bard" "comprehend_languages" "Comprehend Languages—for a short while, every language spoken or written around you becomes as plain as your own tongue."
+      *goto level_up_bard_4_done
+  *if (not(held_cure_wounds))
+    # Cure Wounds. A hand on a wound: 2d8 healing at arm’s length.@{show_stat_hints  [Spell: Cure Wounds]|}
+      *gosub_scene character_progression learn_spell "bard" "cure_wounds" "Cure Wounds—a hand laid on a wound and held there while the flesh closes under it. It mends far more than a word shouted across a room does, and it costs your whole action and the walk to get there, because it only works at arm's length."
+      *goto level_up_bard_4_done
+  *if (not(held_detect_magic))
+    # Detect Magic. Sense the magic nearby.@{show_stat_hints  [Spell: Detect Magic]|}
+      *gosub_scene character_progression learn_spell "bard" "detect_magic" "Detect Magic—a moment's focus, and every active working nearby—wards, curses, blessings, enchanted steel—reveals itself as a faint shimmer only you can see."
+      *goto level_up_bard_4_done
+  *if ((not(held_disguise_self) and not(race = "hexblood")))
+    # Disguise Self. Change your face and voice for a while.@{show_stat_hints  [Spell: Disguise Self]|}
+      *gosub_scene character_progression learn_spell "bard" "disguise_self" "Disguise Self—a verse under your breath blurs your face and voice into someone else's for as long as you need to hold the lie."
+      *goto level_up_bard_4_done
+  *if (not(held_dissonant_whispers))
+    # Dissonant Whispers. A whisper of agony that makes a foe flee.@{show_stat_hints  [Spell: Dissonant Whispers]|}
+      *gosub_scene character_progression learn_spell "bard" "dissonant_whispers" "Dissonant Whispers—a whispered dissonance planted directly in one mind, discordant enough that the target flinches and recoils before they even understand why."
+      *goto level_up_bard_4_done
+  *if (not(held_healing_word))
+    # Healing Word. A word that heals and rallies, at range.@{show_stat_hints  [Spell: Healing Word]|}
+      *gosub_scene character_progression learn_spell "bard" "healing_word" "Healing Word—a single, sharp word of command, spoken from a distance, that knits a wound shut and puts fight back into a comrade who needs it."
+      *goto level_up_bard_4_done
+  *if (not(held_speak_with_animals))
+    # Speak with Animals. Understand beasts for a short while.@{show_stat_hints  [Spell: Speak with Animals]|}
+      *gosub_scene character_progression learn_spell "bard" "speak_with_animals" "Speak with Animals—for a short while, every beast's chatter, posture, and warning call resolves into something close enough to words to actually understand."
+      *goto level_up_bard_4_done
+  *if (not(held_thunderwave))
+    # Thunderwave. A wave of thunder that throws back what is close.@{show_stat_hints  [Spell: Thunderwave]|}
+      *gosub_scene character_progression learn_spell "bard" "thunderwave" "Thunderwave—a wave of thunderous force that rolls out from you in every direction, hard enough to lift what it catches off its feet. Those that fail to brace take the full weight of it and are thrown back a step; those that brace take the noise and keep their ground."
+      *goto level_up_bard_4_done
+  *if (not(held_blindness))
+    # Blindness. Strike one foe blind until they shake it off.@{show_stat_hints  [Spell: Blindness]|}
+      *gosub_scene character_progression learn_spell "bard" "blindness" "Blindness—a sharp pinch of power across one foe's eyes that drops their world to dark. They swing blind and leave themselves open until they manage to force their sight back."
+      *goto level_up_bard_4_done
+  *if (not(held_hold_person))
+    # Hold Person. Lock one person rigid where they stand.@{show_stat_hints  [Spell: Hold Person]|}
+      *gosub_scene character_progression learn_spell "bard" "hold_person" "Hold Person—a binding word that seizes every muscle of one person and locks them in place. While the hold lasts they lose their turns and every blow against them comes easier, until their will breaks it."
+      *goto level_up_bard_4_done
+  *if (not(held_shatter))
+    # Shatter. Burst a ringing crack of sound over one foe and everything beside them.@{show_stat_hints  [Spell: Shatter]|}
+      *gosub_scene character_progression learn_spell "bard" "shatter" "Shatter—a sudden, painfully loud crack of sound that bursts around one spot and rattles everything standing there. What braces against it takes the edge of the noise; what fails takes the full force. Things built rather than born, stone and metal given motion, take it worst."
+      *goto level_up_bard_4_done
+  *if (not(held_invisibility))
+    # Invisibility. Fade from sight until you strike or cast.@{show_stat_hints  [Concentration]|}
+      *gosub_scene character_progression learn_spell "bard" "invisibility" "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
+      *goto level_up_bard_4_done
+  *if ((held_bane and (held_charm_person and (held_comprehend_languages and (held_cure_wounds and (held_detect_magic and ((held_disguise_self or (race = "hexblood")) and (held_dissonant_whispers and (held_healing_word and (held_speak_with_animals and (held_thunderwave and (held_blindness and (held_hold_person and (held_shatter and held_invisibility))))))))))))))
+    # You have learned all you can for now.
+      *goto level_up_bard_4_done
+  *comment GEN:END bard_lvl4_pick
+
+*label level_up_bard_4_done
+*return
+
+*label level_up_warlock_4
+*line_break
+[b][⭐ New: A Third Power][/b] Your patron lends you one more small working. Choose it.
+
+*choice
+  *if ((not(warlock_cantrip = "blade_ward")) and ((not(warlock_cantrip_2 = "blade_ward")) and ((not(race_cantrip = "blade_ward")) and (not(race_cantrip_2 = "blade_ward")))))
+    # [b]Blade Ward[/b]: A shifting ward that spoils incoming attacks.
+      *set warlock_cantrip_3 "blade_ward"
+      *set warlock_cantrip_3_desc "Blade Ward: a shifting sigil traced in the air that turns incoming blows wide for as long as you hold focus."
+      *goto level_up_warlock_4_spell
+  *if ((not(warlock_cantrip = "booming_blade")) and ((not(warlock_cantrip_2 = "booming_blade")) and ((not(race_cantrip = "booming_blade")) and (not(race_cantrip_2 = "booming_blade")))))
+    # [b]Booming Blade[/b]: A melee strike that thunders if the foe moves.
+      *set warlock_cantrip_3 "booming_blade"
+      *set warlock_cantrip_3_desc "Booming Blade: thunder drawn tight along a melee weapon, ringing around whoever you strike and bursting loud if they try to move."
+      *goto level_up_warlock_4_spell
+  *if ((not(warlock_cantrip = "chill_touch")) and ((not(warlock_cantrip_2 = "chill_touch")) and ((not(race_cantrip = "chill_touch")) and (not(race_cantrip_2 = "chill_touch")))))
+    # [b]Chill Touch[/b]: A ghostly hand that saps warmth and blocks healing.
+      *set warlock_cantrip_3 "chill_touch"
+      *set warlock_cantrip_3_desc "Chill Touch: a skeletal, ghostly hand of grasping cold that saps warmth and strength from whatever it grips, lingering long enough to stop a wound from closing."
+      *goto level_up_warlock_4_spell
+  *if ((not(warlock_cantrip = "control_flames")) and ((not(warlock_cantrip_2 = "control_flames")) and ((not(race_cantrip = "control_flames")) and (not(race_cantrip_2 = "control_flames")))))
+    # [b]Control Flames[/b]: Bend a nearby flame: spread it, bank it, feed it.
+      *set warlock_cantrip_3 "control_flames"
+      *set warlock_cantrip_3_desc "Control Flames: bend an ordinary flame to your will, spreading fire across a fight, banking camp coals, or coaxing a guttering torch on a little longer."
+      *goto level_up_warlock_4_spell
+  *if ((not(warlock_cantrip = "eldritch_blast")) and ((not(warlock_cantrip_2 = "eldritch_blast")) and ((not(race_cantrip = "eldritch_blast")) and (not(race_cantrip_2 = "eldritch_blast")))))
+    # [b]Eldritch Blast[/b]: A crackling bolt of raw force.
+      *set warlock_cantrip_3 "eldritch_blast"
+      *set warlock_cantrip_3_desc "Eldritch Blast: a crackling bolt of raw force that answers when you reach for it, more instinct than spell."
+      *goto level_up_warlock_4_spell
+  *if ((not(warlock_cantrip = "minor_illusion")) and ((not(warlock_cantrip_2 = "minor_illusion")) and ((not(race_cantrip = "minor_illusion")) and (not(race_cantrip_2 = "minor_illusion")))))
+    # [b]Minor Illusion[/b]: A false sound or image to fool the senses.
+      *set warlock_cantrip_3 "minor_illusion"
+      *set warlock_cantrip_3_desc "Minor Illusion: a small false sound or image conjured from nothing, useful for a distraction, a lie, or a moment's cover."
+      *goto level_up_warlock_4_spell
+  *if ((not(warlock_cantrip = "poison_spray")) and ((not(warlock_cantrip_2 = "poison_spray")) and ((not(race_cantrip = "poison_spray")) and (not(race_cantrip_2 = "poison_spray")))))
+    # [b]Poison Spray[/b]: A puff of poison gas that sickens a foe.
+      *set warlock_cantrip_3 "poison_spray"
+      *set warlock_cantrip_3_desc "Poison Spray: a puff of sour, noxious gas flung from your palm at a nearby foe, sickening anyone who breathes it in."
+      *goto level_up_warlock_4_spell
+  *if ((not(warlock_cantrip = "prestidigitation")) and ((not(warlock_cantrip_2 = "prestidigitation")) and ((not(race_cantrip = "prestidigitation")) and (not(race_cantrip_2 = "prestidigitation")))))
+    # [b]Prestidigitation[/b]: Small tricks: sparks, smoke, a cleaned stain.
+      *set warlock_cantrip_3 "prestidigitation"
+      *set warlock_cantrip_3_desc "Prestidigitation: small, showy magic tricks, harmless sparks, colored smoke, and minor sensory flourishes."
+      *goto level_up_warlock_4_spell
+  *if ((not(warlock_cantrip = "true_strike")) and ((not(warlock_cantrip_2 = "true_strike")) and ((not(race_cantrip = "true_strike")) and (not(race_cantrip_2 = "true_strike")))))
+    # [b]True Strike[/b]: A weapon attack guided by your casting ability.
+      *set warlock_cantrip_3 "true_strike"
+      *set warlock_cantrip_3_desc "True Strike: your patron's sight guides a single strike with your weapon, letting your will carry the blow in place of raw strength or speed."
+      *goto level_up_warlock_4_spell
+
+*label level_up_warlock_4_spell
+[b][⭐ New: A Fifth Spell][/b] Your patron opens one more working to you. Choose it.
+
+*choice
+  *comment GEN:BEGIN warlock_lvl4_pick -- generated by tools/gen_spell_book.js from tools/spell_book.json; edit the book, not this block
+  *if (not(held_arms_of_hadar))
+    # Arms of Hadar. Black arms of force lash every foe beside you.@{show_stat_hints  [Spell: Arms of Hadar]|}
+      *gosub_scene character_progression learn_spell "warlock" "arms_of_hadar" "Arms of Hadar—black, cold arms of force burst out around you and lash every foe within reach, and the ones they catch cannot answer you until their next turn."
+      *goto level_up_warlock_4_done
+  *if (not(held_hellish_rebuke))
+    # Hellish Rebuke. Scorch whoever wounds you, as a reaction.@{show_stat_hints  [Spell: Hellish Rebuke]|}
+      *gosub_scene character_progression learn_spell "warlock" "hellish_rebuke" "Hellish Rebuke—a vengeful retort held ready, so that whoever next wounds you answers for it in hellfire, burned in the moment they hurt you."
+      *goto level_up_warlock_4_done
+  *if (not(held_cause_fear))
+    # Cause Fear. Frighten one foe into keeping its distance.@{show_stat_hints  [Spell: Cause Fear]|}
+      *gosub_scene character_progression learn_spell "warlock" "cause_fear" "Cause Fear—a whispered dread planted straight into one mind. The target is frightened for as long as the fear holds: its blows come with disadvantage, and it will not willingly come closer."
+      *goto level_up_warlock_4_done
+  *if (not(held_armor_of_agathys))
+    # Armor of Agathys. A frost shell that bites back at attackers.@{show_stat_hints  [Spell: Armor of Agathys]|}
+      *gosub_scene character_progression learn_spell "warlock" "armor_of_agathys" "Armor of Agathys—a spectral rime of frost that sheathes your skin, punishing anyone who lands a blow against you with biting, unnatural cold in return."
+      *goto level_up_warlock_4_done
+  *if (not(held_comprehend_languages))
+    # Comprehend Languages. Understand any tongue, spoken or written.@{show_stat_hints  [Spell: Comprehend Languages]|}
+      *gosub_scene character_progression learn_spell "warlock" "comprehend_languages" "Comprehend Languages—for a short while, every language spoken or written around you becomes as plain as your own tongue."
+      *goto level_up_warlock_4_done
+  *if (not(held_false_life))
+    # False Life. Temporary hit points drawn from death itself.@{show_stat_hints  [1d4+4 Temp HP for 12 Hours]|}
+      *gosub_scene character_progression learn_spell "warlock" "false_life" "False Life—a dark surge of unholy vitality drawn straight from the damp earth, granting a temporary shield of extra hit points."
+      *goto level_up_warlock_4_done
+  *if ((not(held_hex) and not(race = "hexblood")))
+    # Hex. Curse a foe so your hits deal extra damage.@{show_stat_hints  [Spell: Hex]|}
+      *gosub_scene character_progression learn_spell "warlock" "hex" "Hex—a murmured curse bound to one target for ten rounds. Each attack-roll hit against it deals another 1d6 necrotic damage, and if it falls you can move the curse with a bonus action."
+      *goto level_up_warlock_4_done
+  *if (not(held_unseen_servant))
+    # Unseen Servant. An invisible servant that fetches and carries.@{show_stat_hints  [Spell: Unseen Servant]|}
+      *gosub_scene character_progression learn_spell "warlock" "unseen_servant" "Unseen Servant—an invisible, mindless force you can summon to fetch, carry, clean, or open things at your spoken command."
+      *goto level_up_warlock_4_done
+  *if (not(held_hold_person))
+    # Hold Person. Lock one person rigid where they stand.@{show_stat_hints  [Spell: Hold Person]|}
+      *gosub_scene character_progression learn_spell "warlock" "hold_person" "Hold Person—a binding word that seizes every muscle of one person and locks them in place. While the hold lasts they lose their turns and every blow against them comes easier, until their will breaks it."
+      *goto level_up_warlock_4_done
+  *if (not(held_shatter))
+    # Shatter. Burst a ringing crack of sound over one foe and everything beside them.@{show_stat_hints  [Spell: Shatter]|}
+      *gosub_scene character_progression learn_spell "warlock" "shatter" "Shatter—a sudden, painfully loud crack of sound that bursts around one spot and rattles everything standing there. What braces against it takes the edge of the noise; what fails takes the full force. Things built rather than born, stone and metal given motion, take it worst."
+      *goto level_up_warlock_4_done
+  *if (not(held_misty_step))
+    # Misty Step. Vanish in silver mist and step out elsewhere.@{show_stat_hints  [Bonus action teleport]|}
+      *gosub_scene character_progression learn_spell "warlock" "misty_step" "Misty Step—a breath of silver mist folds around you, and you step out of it thirty feet away, past any blade that was waiting for you to move."
+      *goto level_up_warlock_4_done
+  *if (not(held_invisibility))
+    # Invisibility. Fade from sight until you strike or cast.@{show_stat_hints  [Concentration]|}
+      *gosub_scene character_progression learn_spell "warlock" "invisibility" "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
+      *goto level_up_warlock_4_done
+  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and (held_shatter and (held_misty_step and held_invisibility))))))))))))
+    # You have learned all you can for now.
+      *goto level_up_warlock_4_done
+  *comment GEN:END warlock_lvl4_pick
+
+*label level_up_warlock_4_done
+*return
+
+*label level_up_ranger_4
+*line_break
+[b][⭐ New: A Fourth Spell][/b] The wilds teach you one more working. Choose it.
+
+*choice
+  *comment GEN:BEGIN ranger_lvl4_pick -- generated by tools/gen_spell_book.js from tools/spell_book.json; edit the book, not this block
+  *if (not(held_absorb_elements))
+    # Absorb Elements. Turn an element back on your foe.@{show_stat_hints  [Reaction: resist it, +1d6 on your next hit]|}
+      *gosub_scene character_progression learn_spell "ranger" "absorb_elements" "Absorb Elements—a reflex ward held coiled and ready, waiting for acid, cold, fire, lightning, or thunder to come at you, so you can turn its own energy aside and carry a share of it into your next blow."
+      *goto level_up_ranger_4_done
+  *if (not(held_alarm))
+    # Alarm. A silent ward that wakes you at a breach.@{show_stat_hints  [Spell: Alarm]|}
+      *gosub_scene character_progression learn_spell "ranger" "alarm" "Alarm—a quiet ward laid over a doorway, a tent flap, or a stretch of open ground, silent to everyone but you the instant an uninvited step crosses it."
+      *goto level_up_ranger_4_done
+  *if (not(held_cure_wounds))
+    # Cure Wounds. A hand on a wound: 2d8 healing at arm’s length.@{show_stat_hints  [Spell: Cure Wounds]|}
+      *gosub_scene character_progression learn_spell "ranger" "cure_wounds" "Cure Wounds—a hand laid on a wound and held there while the flesh closes under it. It mends far more than a word shouted across a room does, and it costs your whole action and the walk to get there, because it only works at arm's length."
+      *goto level_up_ranger_4_done
+  *if (not(held_detect_magic))
+    # Detect Magic. Sense the magic nearby.@{show_stat_hints  [Spell: Detect Magic]|}
+      *gosub_scene character_progression learn_spell "ranger" "detect_magic" "Detect Magic—a moment's focus, and every active working nearby—wards, curses, blessings, enchanted steel—reveals itself as a faint shimmer only you can see."
+      *goto level_up_ranger_4_done
+  *if (not(held_ensnaring_strike))
+    # Ensnaring Strike. Vines burst from your next blow and bind the foe.@{show_stat_hints  [Bonus action]|}
+      *gosub_scene character_progression learn_spell "ranger" "ensnaring_strike" "Ensnaring Strike—the next weapon blow you land calls up thorned vines from the strike. A foe that cannot tear free is bound where it stands, takes the thorns every turn, and is easy to hit."
+      *goto level_up_ranger_4_done
+  *if (not(held_hunters_mark))
+    # Hunter's Mark. Mark one foe as your quarry: your hits on it land truer.@{show_stat_hints  [Spell: Hunter's Mark]|}
+      *gosub_scene character_progression learn_spell "ranger" "hunters_mark" "Hunter's Mark—a long look, and one creature becomes your quarry. For a time every weapon hit on it lands truer, and you can pick the mark up and set it on a new quarry the moment the first one falls."
+      *goto level_up_ranger_4_done
+  *if (not(held_jump))
+    # Jump. Triple your jump distance.@{show_stat_hints  [Spell: Jump]|}
+      *gosub_scene character_progression learn_spell "ranger" "jump" "Jump—a word and a touch to yourself or another, and a single stride carries three times as far as it should, gravity forgetting the leaper for one heartbeat."
+      *goto level_up_ranger_4_done
+  *if (not(held_speak_with_animals))
+    # Speak with Animals. Understand beasts for a short while.@{show_stat_hints  [Spell: Speak with Animals]|}
+      *gosub_scene character_progression learn_spell "ranger" "speak_with_animals" "Speak with Animals—for a short while, every beast's chatter, posture, and warning call resolves into something close enough to words to actually understand."
+      *goto level_up_ranger_4_done
+  *if ((held_absorb_elements and (held_alarm and (held_cure_wounds and (held_detect_magic and (held_ensnaring_strike and (held_hunters_mark and (held_jump and held_speak_with_animals))))))))
+    # You have learned all you can for now.
+      *goto level_up_ranger_4_done
+  *comment GEN:END ranger_lvl4_pick
+
+*label level_up_ranger_4_done
 *return
 
 *label level_up_banner

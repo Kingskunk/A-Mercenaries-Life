@@ -104,6 +104,10 @@ const MAP = {
 
   // Class features.
   second_wind: "Skill/Second_Wind_Icon.webp",
+  // Feats (2026-12-09).
+  lucky: "Passive_feature/Lucky_Feat_Icon.webp",
+  hew: "Passive_feature/Great_Weapon_Master_Bonus_Attack_Icon.webp",
+  chefs_treat: "Item/Consumable/Camp_supply/Food/FOOD_Cinnamon_Roll_Unfaded_Icon.png",
   steady_aim: "Weapon_action/Brace_Ranged_Icon.webp",
   off_hand_attack: "Weapon_action/Off-Hand_Attack_Melee_Unfaded_Icon.webp",   // the Light weapon's off-hand attack (2026-11-25)   // the rogue's Steady Aim (2026-11-22, the user's pick)
   action_surge: "Skill/Action_Surge_Icon.webp",
@@ -140,7 +144,17 @@ const MAP = {
   // The fight's own buttons.
   flee: "Action/Jump_Running_Icon.webp",                  // a figure at a run
   use_item: "Interface/Elixir_Icon.png",
-  end_turn: "HUD/Turn_Controller_UI_Icon.png"
+  end_turn: "HUD/Turn_Controller_UI_Icon.png",
+
+  // WEAPON MASTERY (2026-12-08, the user's picks): not buttons; the battle bar's weapon card shows the mastery a weapon has for this character with its icon (battlehud.js weaponCard).
+  mastery_cleave: "Weapon_action/Cleave_Icon.webp",
+  mastery_graze: "Weapon_action/Lacerate_Icon.webp",
+  mastery_nick: "Weapon_action/Mobile_Flourish_Melee_Icon.webp",
+  mastery_push: "Weapon_action/Pushing_Attack_Melee_Icon.webp",
+  mastery_sap: "Weapon_action/Concussive_Smash_Icon.webp",
+  mastery_slow: "Weapon_action/Hamstring_Shot_Icon.webp",
+  mastery_topple: "Weapon_action/Topple_Icon.webp",
+  mastery_vex: "Weapon_action/Goading_Attack_Melee_Icon.webp"
 };
 
 const MIME = { ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
