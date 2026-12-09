@@ -893,6 +893,16 @@
   *set spell_fact_upcast_dice 1
   *set spell_fact_target "spot"
   *set spell_fact_reach "long"
+*if (sfl_id = "hypnotic_pattern")
+  *set spell_fact_found true
+  *set spell_fact_name "Hypnotic Pattern"
+  *set spell_fact_resolution "save"
+  *set spell_fact_save_ability "wisdom"
+  *set spell_fact_slot_level 3
+  *set spell_fact_target "spot"
+  *set spell_fact_condition "hypnotized"
+  *set spell_fact_reach "long"
+  *set spell_fact_concentration true
 *return
 *comment GEN:END spell_facts_lookup
 
@@ -2493,6 +2503,47 @@ A hush rolls out from your fingers, soft as a held breath, and settles over ${co
   *set rsl_i + 1
   *goto resolve_cast_sleep_loop
 *if (not(rsl_any))
+  *gosub_scene combat_dice concentration_end "combat_player_"
+*gosub_scene combat_prose print_concentration_ended_banner
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment HYPNOTIC PATTERN (Bard, Warlock or Wizard, 3rd level, 2024 rules, 2026-12-09): Action, concentration up to 10 rounds, every foe at the target's
+*comment spot makes a Wisdom save. A failure leaves it Hypnotized (Charmed and Incapacitated, speed 0) for the spell; it loses its turns, and damage ends
+*comment it (concentration_reconcile reads the HP kept in the condition's _dc field). No repeat save. Undead and constructs are taken as immune to charm.
+*comment Shaking a friend free with an action (RAW) is not modeled; see COMBAT_ENGINE_PLAN 3.2a for the AI waking a sleeper, which would cover it too.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label resolve_cast_hypnotic_pattern
+*gosub spend_slot_from 3
+*gosub_scene combat_dice concentration_begin "combat_player_" "hypnotic_pattern"
+You sweep your hand through the air, and a slow, twisting weave of colour unfolds before ${combat_enemy_epithet} and everything near.
+*line_break
+*temp rhp_pos {(("combat_enemy" & combat_active_target) & "_position")}
+*temp rhp_any false
+*temp rhp_i 1
+*label resolve_cast_hypnotic_pattern_loop
+*if (rhp_i <= combat_enemy_count)
+  *temp rhp_p (("combat_enemy" & rhp_i) & "_")
+  *temp rhp_hp {(rhp_p & "hp")}
+  *temp rhp_here {(rhp_p & "position")}
+  *if ((rhp_hp > 0) and (rhp_here = rhp_pos))
+    *temp rhp_name {(rhp_p & "name")}
+    *temp rhp_kind {(rhp_p & "creature_type")}
+    *if ((rhp_kind = "undead") or (rhp_kind = "construct"))
+      [b][🛡️ ${rhp_name} pays the colours no mind][/b]
+    *else
+      *gosub_scene combat_dice resolve_save rhp_p "wisdom" "Wisdom" spell_save_dc rhp_i
+      *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
+      *if (check_success)
+        *set rhp_any true
+        *gosub_scene combat_dice condition_apply rhp_p "hypnotized" 10 rhp_hp "combat_player_hypnotic_pattern"
+        [b][🌀 ${rhp_name} is Spellbound | Charmed, Incapacitated][/b]
+      *else
+        [b][💨 ${rhp_name} tears their eyes away][/b]
+    *line_break
+  *set rhp_i + 1
+  *goto resolve_cast_hypnotic_pattern_loop
+*if (not(rhp_any))
   *gosub_scene combat_dice concentration_end "combat_player_"
 *gosub_scene combat_prose print_concentration_ended_banner
 *return

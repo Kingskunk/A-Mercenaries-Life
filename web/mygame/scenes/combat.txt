@@ -109,6 +109,7 @@
     *set {(("combat_enemy" & fss_i) & "_enfeebled")} 0
     *set {(("combat_enemy" & fss_i) & "_drowsy")} 0
     *set {(("combat_enemy" & fss_i) & "_asleep")} 0
+    *set {(("combat_enemy" & fss_i) & "_hypnotized")} 0
     *set {(("combat_enemy" & fss_i) & "_slowed")} 0
     *set {(("combat_enemy" & fss_i) & "_off_guard")} 0
     *set {(("combat_enemy" & fss_i) & "_off_guard_dc")} 0
@@ -178,6 +179,7 @@
     *set {(("combat_ally" & fss_i) & "_enfeebled")} 0
     *set {(("combat_ally" & fss_i) & "_drowsy")} 0
     *set {(("combat_ally" & fss_i) & "_asleep")} 0
+    *set {(("combat_ally" & fss_i) & "_hypnotized")} 0
     *set {(("combat_ally" & fss_i) & "_slowed")} 0
     *set {(("combat_ally" & fss_i) & "_off_guard")} 0
     *set {(("combat_ally" & fss_i) & "_off_guard_dc")} 0
@@ -1678,14 +1680,17 @@
   *set {(fc_p & "enfeebled")} 0
   *set {(fc_p & "drowsy")} 0
   *set {(fc_p & "asleep")} 0
+  *set {(fc_p & "hypnotized")} 0
   *set {(fc_p & "laughing_dc")} 0
   *set {(fc_p & "enfeebled_dc")} 0
   *set {(fc_p & "drowsy_dc")} 0
   *set {(fc_p & "asleep_dc")} 0
+  *set {(fc_p & "hypnotized_dc")} 0
   *set {(fc_p & "laughing_src")} ""
   *set {(fc_p & "enfeebled_src")} ""
   *set {(fc_p & "drowsy_src")} ""
   *set {(fc_p & "asleep_src")} ""
+  *set {(fc_p & "hypnotized_src")} ""
   *set {(fc_p & "slowed_src")} ""
   *set {(fc_p & "concentrating")} "none"
   *set {(fc_p & "spell_base_applied")} false
@@ -1840,10 +1845,12 @@
   *set {(("combat_ally" & fc_a_i) & "_enfeebled")} 0
   *set {(("combat_ally" & fc_a_i) & "_drowsy")} 0
   *set {(("combat_ally" & fc_a_i) & "_asleep")} 0
+  *set {(("combat_ally" & fc_a_i) & "_hypnotized")} 0
   *set {(("combat_ally" & fc_a_i) & "_laughing_src")} ""
   *set {(("combat_ally" & fc_a_i) & "_enfeebled_src")} ""
   *set {(("combat_ally" & fc_a_i) & "_drowsy_src")} ""
   *set {(("combat_ally" & fc_a_i) & "_asleep_src")} ""
+  *set {(("combat_ally" & fc_a_i) & "_hypnotized_src")} ""
   *set {(("combat_ally" & fc_a_i) & "_slowed")} 0
   *set {(("combat_ally" & fc_a_i) & "_off_guard")} 0
   *set {(("combat_ally" & fc_a_i) & "_off_guard_dc")} 0
@@ -1900,10 +1907,12 @@
 *set combat_player_enfeebled 0
 *set combat_player_drowsy 0
 *set combat_player_asleep 0
+*set combat_player_hypnotized 0
 *set combat_player_laughing_src ""
 *set combat_player_enfeebled_src ""
 *set combat_player_drowsy_src ""
 *set combat_player_asleep_src ""
+*set combat_player_hypnotized_src ""
 *set combat_player_slowed 0
 *set combat_player_off_guard 0
 *set combat_player_off_guard_dc 0
@@ -2359,6 +2368,8 @@
 *if (check_skill = "Heat Metal")
   *set spell_range_tag "ranged"
 *if (check_skill = "Fireball")
+  *set spell_range_tag "ranged"
+*if (check_skill = "Hypnotic Pattern")
   *set spell_range_tag "ranged"
 *if (check_skill = "Ray of Frost")
   *if (spell_range_at > combat_reach_medium)
@@ -5237,6 +5248,7 @@
 *temp spell_reach_ok_cloud_of_daggers combat_in_medium
 *temp spell_reach_ok_heat_metal combat_in_medium
 *temp spell_reach_ok_fireball combat_in_long
+*temp spell_reach_ok_hypnotic_pattern combat_in_long
 *comment GEN:END spell_reach_flags
 *comment Tell the player why a short-reach spell or weapon has gone from the menu, instead of letting it vanish without a word.
 *if ((combat_in_long) and (not(combat_in_medium)))
@@ -5631,6 +5643,12 @@
 *if (((held_sleep) and ((not(class_prepares)) or (prepared_sleep))) or (known_sleep))
   *gosub combat_eval_spell_why "action" cw_slot_any false "" spell_reach_ok_sleep
   *set combat_why_sleep combat_why_res
+*comment HYPNOTIC PATTERN (2026-12-09, 2024 rules): 3rd level, every foe at one spot, as Sleep. No upcast, so one button. Long reach (120 feet).
+*temp combat_why_hypnotic_pattern "unowned"
+*if (((held_hypnotic_pattern) and ((not(class_prepares)) or (prepared_hypnotic_pattern))) or (known_hypnotic_pattern))
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_3 false "" spell_reach_ok_hypnotic_pattern
+    *set combat_why_hypnotic_pattern combat_why_res
 *temp combat_why_hideous_laughter "unowned"
 *temp combat_why_hideous_laughter_2 "unowned"
 *temp combat_why_hideous_laughter_3 "unowned"
@@ -7514,6 +7532,13 @@
       *gosub_scene combat_movement fight_retarget_by_class "medium"
       *set combat_current_spell_id "sleep"
       *gosub_scene combat_spells resolve_cast_sleep
+      *goto fight_action_spent
+
+  *if (combat_why_hypnotic_pattern = "")
+    # [b][ACTION][/b] [b][Hypnotic Pattern][/b] Hang a weave of colour before ${combat_enemy_epithet} and anyone beside them.@{show_stat_hints  [Wisdom Save]|}
+      *gosub_scene combat_movement fight_pick_target
+      *set combat_current_spell_id "hypnotic_pattern"
+      *gosub_scene combat_spells resolve_cast_hypnotic_pattern
       *goto fight_action_spent
 
   *if (combat_why_faerie_fire = "")
@@ -13063,6 +13088,15 @@ ${fes_banner}
           $!{combat_enemy_epithet} sways on their feet, eyelids drooping, fighting to stay awake.
           *line_break
           [b][🥱 ${combat_enemy_name} is Drowsy: turn lost][/b]
+        *line_break
+        *set combat_turn_advanced_this_page true
+        *set cnt_stun_stop true
+    *comment HYPNOTIC PATTERN (2026-12-09): hypnotized is Incapacitated, so the whole turn is lost. It runs down in condition_tick; damage ends it.
+    *if ((not(cnt_stun_stop)) and (not((combat_player_surprise) and (cnt_first_pass))))
+      *if ({(("combat_enemy" & cnt_slot) & "_hypnotized")} > 0)
+        $!{combat_enemy_epithet} stands slack and staring, lost in the drifting colours.
+        *line_break
+        [b][🌀 ${combat_enemy_name} is Spellbound: turn lost][/b]
         *line_break
         *set combat_turn_advanced_this_page true
         *set cnt_stun_stop true

@@ -1,0 +1,64 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "seed": 4,
+  "preset": "Cadre Force-Weaver",
+  "_why": "Hypnotic Pattern (2026-12-09, 2024 rules): a foe that fails its Wisdom save is Spellbound (Charmed, Incapacitated) and loses its turn; damage ends it, and the spell with it once nobody is held.",
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "character_level": 5,
+    "spell_slots_max_1": 4,
+    "spell_slots_1": 4,
+    "spell_slots_max_2": 2,
+    "spell_slots_2": 2,
+    "combat_lib_1": "young_frost_giant",
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "spell_slots_max_3": 2,
+    "spell_slots_3": 2,
+    "wizard_spell_2": "hypnotic_pattern",
+    "held_hypnotic_pattern": true,
+    "prepared_hypnotic_pattern": true
+  },
+  "steps": [
+    {
+      "pick": "[Hypnotic Pattern]"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "[Magic Missile"
+    },
+    {
+      "set": {
+        "combat_mm_darts_1": 3
+      },
+      "pick": "Cast Magic Missile"
+    }
+  ],
+  "watch": [
+    "combat_player_concentrating",
+    "combat_enemy1_hypnotized",
+    "combat_enemy1_hp",
+    "spell_slots_3"
+  ],
+  "expect": {
+    "text": [
+      "is Spellbound | Charmed, Incapacitated",
+      "is Spellbound: turn lost"
+    ],
+    "vars": {
+      "combat_enemy1_hypnotized": 0,
+      "combat_player_concentrating": "none",
+      "spell_slots_3": 1
+    }
+  }
+}

@@ -255,7 +255,10 @@
       text: "The metal a foe holds or wears glows red-hot. It burns them where it touches and spoils their next blow, and on each later turn you can stoke it again." },
     { id: "fireball", name: "Fireball", level: 3, schools: "Evocation",
       time: "Action", components: "V, S, M", duration: "Instantaneous",
-      text: "A bright bead of light flicked from your finger that blossoms into a roaring burst of flame where it lands. Everyone at that spot burns; the quick take only half." }
+      text: "A bright bead of light flicked from your finger that blossoms into a roaring burst of flame where it lands. Everyone at that spot burns; the quick take only half." },
+    { id: "hypnotic_pattern", name: "Hypnotic Pattern", level: 3, schools: "Illusion",
+      time: "Action", components: "S, M", duration: "Concentration, up to 1 minute",
+      text: "A slow, twisting weave of colour hung in the air. Whoever looks into it and fails to tear their eyes away stands slack and staring, charmed and helpless, until a wound breaks the spell." }
   ];
 
   // The stat fields that can hold a spell id. The sidebar reads all of them rather than branching on
@@ -344,7 +347,8 @@
     "sleep": ["bard","wizard"],
     "cloud_of_daggers": ["bard","warlock","wizard"],
     "heat_metal": ["bard"],
-    "fireball": ["wizard"]
+    "fireball": ["wizard"],
+    "hypnotic_pattern": ["bard","warlock","wizard"]
     };
   var SPELL_LEVELS = {
       "absorb_elements": 1,
@@ -398,7 +402,8 @@
     "sleep": 1,
     "cloud_of_daggers": 2,
     "heat_metal": 2,
-    "fireball": 3
+    "fireball": 3,
+    "hypnotic_pattern": 3
     };
   var SPELL_CONCENTRATION = {
       "blade_ward": true,
@@ -419,7 +424,8 @@
     "witch_bolt": true,
     "sleep": true,
     "cloud_of_daggers": true,
-    "heat_metal": true
+    "heat_metal": true,
+    "hypnotic_pattern": true
     };
   // Combat facts and schools generated from tools/spell_book.json (cantrips + learnable).
   var SPELL_FACTS = {
@@ -487,7 +493,8 @@
     "sleep": {"name":"Sleep","level":1,"school":"Enchantment","concentration":true,"range":"ranged","reach":"medium","combat":{"cost":"action","slot_level":1,"resolution":"save","save_ability":"wisdom","duration":"Concentration, up to 10 rounds","area":"The target and every foe at its spot","effect":"Drowsy (Incapacitated) until the end of its next turn, then a second save or Asleep; damage wakes it","target":"spot","condition":"drowsy","npc_lines":false}},
     "cloud_of_daggers": {"name":"Cloud of Daggers","level":2,"school":"Conjuration","concentration":true,"range":"ranged","reach":"medium","combat":{"cost":"action","slot_level":2,"resolution":"effect","damage_dice":"4d4","damage_type":"slashing","add_casting_mod":false,"upcast":{"damage_dice":"2d4"},"duration":"Concentration, up to 10 rounds","effect":"Cuts a foe that ends its turn in it; a bonus action moves it onto another foe","target":"one","npc_lines":false}},
     "heat_metal": {"name":"Heat Metal","level":2,"school":"Transmutation","concentration":true,"range":"ranged","reach":"medium","combat":{"cost":"action","slot_level":2,"resolution":"effect","damage_dice":"2d8","damage_type":"fire","add_casting_mod":false,"upcast":{"damage_dice":"1d8"},"duration":"Concentration, up to 10 rounds","effect":"Constitution save or disadvantage on its next attack; a bonus action burns it again","target":"one","npc_lines":false}},
-    "fireball": {"name":"Fireball","level":3,"school":"Evocation","range":"ranged","reach":"long","combat":{"cost":"action","slot_level":3,"resolution":"save","save_ability":"dexterity","half_on_save":true,"damage_dice":"8d6","damage_type":"fire","add_casting_mod":false,"upcast":{"damage_dice":"1d6"},"duration":"Instantaneous","area":"The target and every foe at its spot","effect":"Half damage on a save","target":"spot","npc_lines":false}}
+    "fireball": {"name":"Fireball","level":3,"school":"Evocation","range":"ranged","reach":"long","combat":{"cost":"action","slot_level":3,"resolution":"save","save_ability":"dexterity","half_on_save":true,"damage_dice":"8d6","damage_type":"fire","add_casting_mod":false,"upcast":{"damage_dice":"1d6"},"duration":"Instantaneous","area":"The target and every foe at its spot","effect":"Half damage on a save","target":"spot","npc_lines":false}},
+    "hypnotic_pattern": {"name":"Hypnotic Pattern","level":3,"school":"Illusion","concentration":true,"range":"ranged","reach":"long","combat":{"cost":"action","slot_level":3,"resolution":"save","save_ability":"wisdom","duration":"Concentration, up to 10 rounds","area":"The target and every foe at its spot","effect":"Charmed and Incapacitated, loses its turns; damage ends it","target":"spot","condition":"hypnotized","npc_lines":false}}
     };
   // A scroll an item grants, keyed by the spell it carries (from tools/gear_catalog.json effect.spell). A spell with no scroll
   // simply never appears among the loose leaves.

@@ -3218,7 +3218,7 @@ ${combat_player_dmg_roll_banner}
   *set {(ca_dc_field)} ca_dc
   *set {(ca_field & "_src")} ca_src
 *comment Paralyzed (3.5) includes incapacitated, which ends the bearer's concentration at once, with no save (as a stun does). Nothing happens when it holds none.
-*if (((((ca_name = "paralyzed") or (ca_name = "laughing")) or (ca_name = "drowsy")) or (ca_name = "asleep")) and (ca_rounds > 0))
+*if ((((((ca_name = "paralyzed") or (ca_name = "laughing")) or (ca_name = "drowsy")) or (ca_name = "asleep")) or (ca_name = "hypnotized")) and (ca_rounds > 0))
   *gosub concentration_end_incapacitated ca_prefix
 *return
 
@@ -3298,6 +3298,14 @@ ${combat_player_dmg_roll_banner}
     *gosub condition_end ct_prefix "asleep"
   *else
     *set {(ct_prefix & "asleep")} ct_as_left
+*comment HYPNOTIZED (Hypnotic Pattern, 2026-12-09): no save; it runs down with the spell's rounds.
+*gosub condition_has ct_prefix "hypnotized"
+*if (condition_result)
+  *temp ct_hy_left ({(ct_prefix & "hypnotized")} - 1)
+  *if (ct_hy_left <= 0)
+    *gosub condition_end ct_prefix "hypnotized"
+  *else
+    *set {(ct_prefix & "hypnotized")} ct_hy_left
 *comment DROWSY (Sleep, 2026-12-09): at the end of its next turn, a second Wisdom save. A success ends it; a failure and it falls Asleep (and Prone) for the rounds left.
 *gosub condition_has ct_prefix "drowsy"
 *if (condition_result)
@@ -3730,6 +3738,9 @@ ${combat_player_dmg_roll_banner}
   *if (combat_terrain4_type = "daggers")
     *set combat_terrain4_type "none"
   *return
+*if (ce_id = "hypnotic_pattern")
+  *gosub condition_end_by_source "hypnotized" (ce_prefix & "hypnotic_pattern")
+  *return
 *if (ce_id = "sleep")
   *gosub condition_end_by_source "drowsy" (ce_prefix & "sleep")
   *gosub condition_end_by_source "asleep" (ce_prefix & "sleep")
@@ -3782,6 +3793,8 @@ ${combat_player_dmg_roll_banner}
   *set cf_name "Witch Bolt"
 *if (cf_spell_id = "sleep")
   *set cf_name "Sleep"
+*if (cf_spell_id = "hypnotic_pattern")
+  *set cf_name "Hypnotic Pattern"
 *if (cf_spell_id = "cloud_of_daggers")
   *set cf_name "Cloud of Daggers"
 *if (cf_spell_id = "heat_metal")
@@ -4084,6 +4097,25 @@ ${combat_conc_pending}
     *set crsl_i + 1
     *goto crsl_loop
   *if (crsl_any)
+    *return
+  *gosub concentration_end "combat_player_"
+  *return
+*comment Hypnotic Pattern (2026-12-09): damage ends it on a foe (its HP is below the HP kept in _dc), and the spell ends once nobody is still under it.
+*if (combat_player_concentrating = "hypnotic_pattern")
+  *temp crhp_any false
+  *temp crhp_i 1
+  *label crhp_loop
+  *if (crhp_i <= combat_enemy_count)
+    *temp crhp_p (("combat_enemy" & crhp_i) & "_")
+    *temp crhp_hp {(crhp_p & "hp")}
+    *if ({(crhp_p & "hypnotized_src")} = "combat_player_hypnotic_pattern")
+      *if ((crhp_hp > 0) and (crhp_hp >= {(crhp_p & "hypnotized_dc")}))
+        *set crhp_any true
+      *else
+        *gosub condition_end crhp_p "hypnotized"
+    *set crhp_i + 1
+    *goto crhp_loop
+  *if (crhp_any)
     *return
   *gosub concentration_end "combat_player_"
   *return

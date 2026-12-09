@@ -946,6 +946,7 @@
 *set held_cloud_of_daggers false
 *set held_heat_metal false
 *set held_fireball false
+*set held_hypnotic_pattern false
 *gosub book_scan "wizard_spell" 12
 *gosub book_scan "warlock_spell" 6
 *gosub book_scan "bard_spell" 8
@@ -1003,6 +1004,7 @@
 *set known_cloud_of_daggers (((((held_cloud_of_daggers) or (race_cantrip = "cloud_of_daggers")) or (race_cantrip_2 = "cloud_of_daggers")) and ((not(class_prepares)) or (prepared_cloud_of_daggers))) and (not(spells_blocked)))
 *set known_heat_metal (((((held_heat_metal) or (race_cantrip = "heat_metal")) or (race_cantrip_2 = "heat_metal")) and ((not(class_prepares)) or (prepared_heat_metal))) and (not(spells_blocked)))
 *set known_fireball (((((held_fireball) or (race_cantrip = "fireball")) or (race_cantrip_2 = "fireball")) and ((not(class_prepares)) or (prepared_fireball))) and (not(spells_blocked)))
+*set known_hypnotic_pattern (((((held_hypnotic_pattern) or (race_cantrip = "hypnotic_pattern")) or (race_cantrip_2 = "hypnotic_pattern")) and ((not(class_prepares)) or (prepared_hypnotic_pattern))) and (not(spells_blocked)))
 *comment GEN:END spell_book_refresh
 *comment Otherworldly Leap lets the Warlock cast Jump, so the Warlock knows it.
 *if ((inv_otherworldly_leap) and (not(spells_blocked)))
@@ -1192,6 +1194,8 @@
   *set held_heat_metal true
 *if (hm_id = "fireball")
   *set held_fireball true
+*if (hm_id = "hypnotic_pattern")
+  *set held_hypnotic_pattern true
 *return
 
 *comment BOOK CLEAR EXTRA: empties every slot after the first of every class (the Dev Hub's reset back to a level 1 loadout; a preset then sets slot 1 itself).
@@ -1300,6 +1304,7 @@
 *set prepared_cloud_of_daggers false
 *set prepared_heat_metal false
 *set prepared_fireball false
+*set prepared_hypnotic_pattern false
 *set prepared_count 0
 *set prepared_count (prepared_count + 0)
 *return
@@ -1569,6 +1574,11 @@
     *set prepared_count + 1
   *else
     *set prepared_fireball false
+*if (prepared_hypnotic_pattern)
+  *if (held_hypnotic_pattern)
+    *set prepared_count + 1
+  *else
+    *set prepared_hypnotic_pattern false
 *return
 
 *comment PREPARE SET: carry one spell, or put it back. prepare_set "magic_missile" true. It refuses to carry what is not in the book, and refuses to go
@@ -2151,6 +2161,17 @@
       *else
         *set prepared_fireball false
         *set prepare_result "cleared"
+  *if (ps_id = "hypnotic_pattern")
+    *if (held_hypnotic_pattern)
+      *if (ps_on)
+        *if ((prepared_hypnotic_pattern) or (prepared_count < prepared_max))
+          *set prepared_hypnotic_pattern true
+          *set prepare_result "set"
+        *else
+          *set prepare_result "full"
+      *else
+        *set prepared_hypnotic_pattern false
+        *set prepare_result "cleared"
   *if ((prepare_result = "set") or (prepare_result = "cleared"))
     *gosub prepare_count
     *gosub refresh_known_spells
@@ -2323,6 +2344,9 @@
   *if (((not(prepared_fireball)) and (held_fireball)) and (prepared_count < prepared_max))
     *set prepared_fireball true
     *set prepared_count + 1
+  *if (((not(prepared_hypnotic_pattern)) and (held_hypnotic_pattern)) and (prepared_count < prepared_max))
+    *set prepared_hypnotic_pattern true
+    *set prepared_count + 1
   *gosub refresh_known_spells
 *return
 
@@ -2426,6 +2450,8 @@
   *set spell_desc_text "Cloud of Daggers: a Conjuration of spinning blades that fills the air around one foe and keeps cutting for as long as you hold it. You can send it onto another foe."
 *if (sd_id = "fireball")
   *set spell_desc_text "Fireball: a bright bead of Evocation flicked from your finger that blossoms into a roaring burst of flame where it lands. Everyone caught in it burns; the quick take only half."
+*if (sd_id = "hypnotic_pattern")
+  *set spell_desc_text "Hypnotic Pattern: a slow, shifting weave of colour hung in the air. Whoever looks into it and fails to tear their eyes away stands slack and staring until a wound breaks the spell."
 *return
 
 *comment CAN COPY SPELL: may this character write this spell into their book, and what would it cost? Sets copy_result and copy_cost, and
@@ -2451,7 +2477,7 @@
   *if ((cc_id = "blindness") or ((cc_id = "hold_person") or ((cc_id = "web") or ((cc_id = "shatter") or ((cc_id = "scorching_ray") or ((cc_id = "misty_step") or ((cc_id = "invisibility") or ((cc_id = "blur") or ((cc_id = "mirror_image") or ((cc_id = "ray_of_enfeeblement") or (cc_id = "cloud_of_daggers")))))))))))
     *set copy_cost 20
     *set copy_result "ok"
-  *if (cc_id = "fireball")
+  *if ((cc_id = "fireball") or (cc_id = "hypnotic_pattern"))
     *set copy_cost 30
     *set copy_result "ok"
 *if (copy_result = "ok")
@@ -2553,6 +2579,9 @@
       *set copy_result "already_known"
   *if (cc_id = "fireball")
     *if (held_fireball)
+      *set copy_result "already_known"
+  *if (cc_id = "hypnotic_pattern")
+    *if (held_hypnotic_pattern)
       *set copy_result "already_known"
 *if (copy_result = "ok")
   *if (book_room_left < 1)
@@ -4915,7 +4944,11 @@ And a second.
     # Fireball. A bead of flame that bursts over a foe and everyone beside them.@{show_stat_hints  [Dexterity save, 8d6 Fire, half on a save]|}
       *gosub_scene character_progression learn_spell "wizard" "fireball" "Fireball: a bright bead of Evocation flicked from your finger that blossoms into a roaring burst of flame where it lands. Everyone caught in it burns; the quick take only half."
       *goto level_up_wizard_5_second
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_sleep and (held_cloud_of_daggers and held_fireball)))))))))))))))))))))))))))))))))
+  *if (not(held_hypnotic_pattern))
+    # Hypnotic Pattern. A twisting weave of colour that holds every foe at one spot spellbound.@{show_stat_hints  [Wisdom save; spellbound until hurt]|}
+      *gosub_scene character_progression learn_spell "wizard" "hypnotic_pattern" "Hypnotic Pattern: a slow, shifting weave of colour hung in the air. Whoever looks into it and fails to tear their eyes away stands slack and staring until a wound breaks the spell."
+      *goto level_up_wizard_5_second
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_sleep and (held_cloud_of_daggers and (held_fireball and held_hypnotic_pattern))))))))))))))))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_5_second
   *comment GEN:END wizard_lvl5_pick_1
@@ -5058,7 +5091,11 @@ And a second.
     # Fireball. A bead of flame that bursts over a foe and everyone beside them.@{show_stat_hints  [Dexterity save, 8d6 Fire, half on a save]|}
       *gosub_scene character_progression learn_spell "wizard" "fireball" "Fireball: a bright bead of Evocation flicked from your finger that blossoms into a roaring burst of flame where it lands. Everyone caught in it burns; the quick take only half."
       *goto level_up_wizard_5_done
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_sleep and (held_cloud_of_daggers and held_fireball)))))))))))))))))))))))))))))))))
+  *if (not(held_hypnotic_pattern))
+    # Hypnotic Pattern. A twisting weave of colour that holds every foe at one spot spellbound.@{show_stat_hints  [Wisdom save; spellbound until hurt]|}
+      *gosub_scene character_progression learn_spell "wizard" "hypnotic_pattern" "Hypnotic Pattern: a slow, shifting weave of colour hung in the air. Whoever looks into it and fails to tear their eyes away stands slack and staring until a wound breaks the spell."
+      *goto level_up_wizard_5_done
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_sleep and (held_cloud_of_daggers and (held_fireball and held_hypnotic_pattern))))))))))))))))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_5_done
   *comment GEN:END wizard_lvl5_pick_2
@@ -5152,7 +5189,11 @@ And a second.
     # Heat Metal. Make a foe's weapon or armor glow red-hot.@{show_stat_hints  [2d8 Fire, Constitution save; again each turn]|}
       *gosub_scene character_progression learn_spell "bard" "heat_metal" "Heat Metal: a Transmutation that sets the metal a foe holds or wears glowing red-hot. It burns them where it touches, and the pain spoils their next blow; you can stoke it again on each later turn."
       *goto level_up_bard_5_done
-  *if ((held_bane and (held_charm_person and (held_comprehend_languages and (held_cure_wounds and (held_detect_magic and ((held_disguise_self or (race = "hexblood")) and (held_dissonant_whispers and (held_healing_word and (held_speak_with_animals and (held_thunderwave and (held_faerie_fire and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_shatter and (held_invisibility and (held_heroism and (held_sleep and (held_cloud_of_daggers and held_heat_metal))))))))))))))))))))
+  *if (not(held_hypnotic_pattern))
+    # Hypnotic Pattern. A twisting weave of colour that holds every foe at one spot spellbound.@{show_stat_hints  [Wisdom save; spellbound until hurt]|}
+      *gosub_scene character_progression learn_spell "bard" "hypnotic_pattern" "Hypnotic Pattern: a slow, shifting weave of colour hung in the air. Whoever looks into it and fails to tear their eyes away stands slack and staring until a wound breaks the spell."
+      *goto level_up_bard_5_done
+  *if ((held_bane and (held_charm_person and (held_comprehend_languages and (held_cure_wounds and (held_detect_magic and ((held_disguise_self or (race = "hexblood")) and (held_dissonant_whispers and (held_healing_word and (held_speak_with_animals and (held_thunderwave and (held_faerie_fire and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_shatter and (held_invisibility and (held_heroism and (held_sleep and (held_cloud_of_daggers and (held_heat_metal and held_hypnotic_pattern)))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_bard_5_done
   *comment GEN:END bard_lvl5_pick
@@ -5230,7 +5271,11 @@ And a second.
     # Cloud of Daggers. A whirl of blades that cuts whoever stands in it.@{show_stat_hints  [4d4 Slashing, again at each turn's end]|}
       *gosub_scene character_progression learn_spell "warlock" "cloud_of_daggers" "Cloud of Daggers: a Conjuration of spinning blades that fills the air around one foe and keeps cutting for as long as you hold it. You can send it onto another foe."
       *goto level_up_warlock_5_done
-  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and (held_shatter and (held_misty_step and (held_invisibility and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and held_cloud_of_daggers))))))))))))))))
+  *if (not(held_hypnotic_pattern))
+    # Hypnotic Pattern. A twisting weave of colour that holds every foe at one spot spellbound.@{show_stat_hints  [Wisdom save; spellbound until hurt]|}
+      *gosub_scene character_progression learn_spell "warlock" "hypnotic_pattern" "Hypnotic Pattern: a slow, shifting weave of colour hung in the air. Whoever looks into it and fails to tear their eyes away stands slack and staring until a wound breaks the spell."
+      *goto level_up_warlock_5_done
+  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and (held_shatter and (held_misty_step and (held_invisibility and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_cloud_of_daggers and held_hypnotic_pattern)))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_warlock_5_done
   *comment GEN:END warlock_lvl5_pick
