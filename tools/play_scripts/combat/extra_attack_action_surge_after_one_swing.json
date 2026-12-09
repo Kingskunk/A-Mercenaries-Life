@@ -1,0 +1,55 @@
+{
+  "_why": "Extra Attack with Action Surge mid-action (2026-12-09): one swing, then the surge, leaves the second swing plus two more, three in all.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 3,
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "character_level": 5,
+    "feature_extra_attack": true,
+    "combat_lib_1": "young_frost_giant",
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "fighter_action_surge_uses": 1,
+    "fighter_action_surge_max": 1
+  },
+  "steps": [
+    {
+      "pick": "[Attack with your"
+    },
+    {
+      "pick": "[Action Surge]"
+    },
+    {
+      "pick": "[Attack with your"
+    },
+    {
+      "pick": "[Attack with your"
+    },
+    {
+      "pick": "[Attack with your"
+    }
+  ],
+  "watch": [
+    "combat_player_attacks_max",
+    "combat_player_attacks_left",
+    "combat_player_actions_left",
+    "combat_enemy1_hp"
+  ],
+  "expect": {
+    "text": [
+      "Attacks used | 1 left this round"
+    ],
+    "vars": {
+      "combat_player_attacks_left": 0,
+      "combat_player_actions_left": 0
+    }
+  }
+}

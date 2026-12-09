@@ -4012,6 +4012,10 @@
   *set temp_hp spell_damage_mod
 *if ((mirror_images > 0) and (combat_round > mirror_expires_round))
   *set mirror_images 0
+*comment EXTRA ATTACK (2026-12-09, PHB'24): two attacks for each Attack action (feature_extra_attack, refresh_features). fight_cleanup puts it back to 1.
+*set combat_player_attacks_max 1
+*if (feature_extra_attack)
+  *set combat_player_attacks_max 2
 *set combat_player_attacks_left combat_player_attacks_max
 *set combat_player_moves_left combat_player_moves_max
 *set combat_move_touched_difficult_terrain false
@@ -4148,9 +4152,11 @@
   *set locked_combat_bonus_grant_page_id page_id
 *return
 
+*comment Grants a whole Attack action's worth of attacks (Action Surge): one, or two with Extra Attack. Left above the maximum, the next swing spends
+*comment no action; the spend that brings it back to the maximum is skipped too, and the one after it spends the new action (combat_spend_attack's rule).
 *label combat_grant_attack
 *if (not(combat_attack_grant_locked)) or (not(locked_combat_attack_grant_page_id = page_id))
-  *set combat_player_attacks_left + 1
+  *set combat_player_attacks_left + combat_player_attacks_max
   *set combat_attack_grant_locked true
   *set locked_combat_attack_grant_page_id page_id
 *return
@@ -4213,6 +4219,9 @@
 *comment Weapon/sidearm attacks end here instead of fight_action_spent (damage attacks arrive through
 *comment fight_check_enemy_hp first, to check for a kill). Always returns to the hub -- see THE TURN BUDGET above.
 *gosub combat_spend_attack
+*comment True Strike and Booming Blade are spells cast with the Magic action (2024), not the Attack action: Extra Attack gives them no second swing.
+*if ((true_strike_on) or (booming_armed))
+  *set combat_player_attacks_left 0
 *comment True Strike's attack ends here like any other, and its two flags are only live until the attack is spent.
 *set true_strike_on false
 *set true_strike_radiant false
@@ -5719,7 +5728,7 @@
   *if ((equipped_weapon_id = "none") or (weapon_type = "ranged"))
     *set cw_bb_spec "no_valid_weapon"
   *gosub combat_eval_spell_why "free" "" false cw_bb_spec combat_primary_reach
-  *if ((combat_why_res = "") and (not(combat_can_attack)))
+  *if ((combat_why_res = "") and ((not(combat_can_attack)) or (not(combat_player_attacks_left = combat_player_attacks_max))))
     *set combat_why_res "no_action"
   *set combat_why_booming_blade combat_why_res
   *if (not(equipped_sidearm_id = "none"))
@@ -5727,7 +5736,7 @@
     *if (sidearm_type = "ranged")
       *set cw_bbs_spec "no_valid_weapon"
     *gosub combat_eval_spell_why "free" "" false cw_bbs_spec combat_sidearm_reach
-    *if ((combat_why_res = "") and (not(combat_can_attack)))
+    *if ((combat_why_res = "") and ((not(combat_can_attack)) or (not(combat_player_attacks_left = combat_player_attacks_max))))
       *set combat_why_res "no_action"
     *set combat_why_booming_blade_side combat_why_res
 *temp combat_why_true_strike "unowned"
@@ -5737,8 +5746,9 @@
   *if (equipped_weapon_id = "none")
     *set cw_ts_spec "no_valid_weapon"
   *temp cw_ts_reach ((combat_wpn_far_ok) or (combat_primary_reach))
+  *comment Not once the Attack action is under way (Extra Attack's second swing): the cantrip is its own action.
   *gosub combat_eval_spell_why "free" "" false cw_ts_spec cw_ts_reach
-  *if ((combat_why_res = "") and (not(combat_can_attack)))
+  *if ((combat_why_res = "") and ((not(combat_can_attack)) or (not(combat_player_attacks_left = combat_player_attacks_max))))
     *set combat_why_res "no_action"
   *set combat_why_true_strike combat_why_res
 *temp combat_why_control_flames "unowned"

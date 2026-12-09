@@ -242,6 +242,23 @@ Not needed until a character can reach level 5 (no quest goes past level 3 yet).
 - **Level 5 spell picks and Fireball (2026-12-09):** level 5 can be taken from the dev hub (the in-game dossier still stops at 4; when it opens, 4 to 5 needs 120 sessions and 70 quests, the user). Level 5 gives two book spells to a wizard and one pick to a bard, warlock or ranger; the first three can take 3rd-level spells, a ranger stays at 2nd. No other level-5 class feature is built. Fireball and Hypnotic Pattern are built. Next: Conjure Barrage (ranger, which needs its own 3rd-level slots at level 9 RAW, so it waits), Lightning Arrow, Fear, Hunger of Hadar, Counterspell.
 - **Harder spells still to build (discussed 2026-12-09), easiest first:** Witch Bolt (a sustained bonus-action follow-up) and Sleep (an Unconscious state for foes and a wake-on-damage hook); then Cloud of Daggers (the first lasting zone on a spot; check whether the Grease and Web surface code can carry it) and Heat Metal (a "wears metal" flag on enemies and enemy disarming).
 
+### 3.5a Level 5 class and subclass features (tracker; the user, 2026-12-09: one at a time, Extra Attack first)
+
+Already working at level 5: proficiency +3, cantrip dice, 3rd-level slots and pact slots, the bard's d8 Inspiration die, the rogue's 3d6 Sneak Attack, the level-5 spell picks and the Fiend's Fireball. Still to build, PHB'24, in order:
+
+- [x] **Extra Attack** (fighter, barbarian, ranger), built 2026-12-09: `feature_extra_attack` (refresh_features) sets `combat_player_attacks_max` to 2 at each round start. Action Surge grants a whole Attack action (two swings; three if surged after the first). True Strike and Booming Blade are Magic actions: they cannot follow a swing and leave no second one. Dual Shot spends one attack, so a level-5 ranger can loose two. The College of Valor (bard 6) only needs to set the flag.
+- [ ] **Fighter, Tactical Shift:** Second Wind also grants a half-speed move that provokes no opportunity attacks.
+- [ ] **Barbarian, Fast Movement:** +10 ft speed when not in heavy armor (what that means on the battle map's spots is to be decided).
+- [ ] **Bard, Font of Inspiration:** Bardic Inspiration comes back on a short rest as well as a long one.
+- [ ] **Rogue, Cunning Strike:** give up Sneak Attack dice for Poison (1d6), Trip (1d6) or Withdraw (1d6); a Constitution or Dexterity save against the rogue's DC.
+- [ ] **Warlock, invocations:** five known at level 5 (a pick on the level-up page), with new level-5 invocations open.
+- [ ] **Wizard, Memorize Spell:** swap one prepared spell on a short rest (needs the deferred preparation step; see the spellbook panel).
+- [ ] **Fiend (warlock subclass), Stinking Cloud:** the second Fiend 3rd-level spell (a lasting zone: Constitution save or lose the action).
+- [ ] **Gloom Stalker (ranger subclass), Rope Trick:** always prepared at level 5. A rest-and-hiding spell, not a fight spell.
+- [ ] **Dossier unlock:** open level 5 in normal play (4 to 5 needs 120 sessions and 70 quests, the user).
+
+The other subclasses (Abjurer, Battle Master, Wild Heart, College of Valor, Assassin) gain nothing at level 5; their next features come at 6 or later.
+
 ---
 
 ## 4. Decisions waiting on the designer
