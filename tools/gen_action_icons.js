@@ -56,6 +56,7 @@ const MAP = {
   command_grovel: "Spell/Command_Grovel_Icon.webp",
   command_halt: "Spell/Command_Halt_Icon.webp",
   reapply_heat_metal: "Spell/Heat_Metal_Reapply_Damage_Icon.webp",   // Heat Metal's bonus-action reapply (2026-12-09)
+  move_cloud_of_daggers: "Spell/Cloud_of_Daggers_Icon.webp",   // Cloud of Daggers' bonus-action move (2026-12-09): the spell's own art, the user's call
   activate_witch_bolt: "Spell/Activate_Witch_Bolt_Icon.webp",   // Witch Bolt's bonus-action zap (2026-12-09)
   // Chromatic Orb (2026-12-09): each element in the fly-out wears its own orb.
   chromatic_orb_acid: "Spell/Chromatic_Orb_Acid_Icon.webp",
