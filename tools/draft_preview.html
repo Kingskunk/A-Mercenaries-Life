@@ -65,9 +65,31 @@
   .sec { display: block; width: 100%; text-align: left; margin: 2px 0; }
   .sec.cur { border-color: var(--ch-brass); color: var(--ch-brass); }
   .sec.unreached { color: var(--ch-dim); font-style: italic; }
-  .warn { margin: 3px 0; color: var(--ch-warn); }
+  .warn { margin: 3px 0; color: var(--ch-warn); cursor: pointer; }
+  .warn:hover { text-decoration: underline; }
   .warn b { color: var(--ch-text); font-weight: normal; }
   .muted { color: var(--ch-dim); }
+  .wc { margin-top: 6px; font-size: 12px; color: var(--ch-dim); }
+  .wc b { color: var(--ch-text); font-weight: 600; }
+  button.on { border-color: var(--ch-brass); color: var(--ch-brass); background: var(--ch-hover); }
+  .status { margin-top: 6px; font-size: 12px; min-height: 16px; color: var(--ch-info); }
+  .status.err { color: var(--ch-warn); }
+
+  body.editing #page p.editable { position: relative; cursor: pointer; border-radius: 3px; padding: 2px 6px; margin-left: -6px; margin-right: -6px; transition: background .12s; }
+  body.editing #page p.editable:hover { background: rgba(196,154,78,.14); outline: 1px dashed var(--ch-brass); }
+  body.editing .choice > label { position: relative; }
+  .edit-btn { display: none; margin-left: auto; flex: none; font: 11px var(--ch-font-ui); padding: 1px 6px; }
+  body.editing .choice > label .edit-btn { display: inline-block; }
+  .ed-box { margin: 0 0 1em; padding: 8px; border: 1px solid var(--ch-brass); border-radius: 3px; background: rgba(0,0,0,.28); font-family: var(--ch-font-ui); }
+  .ed-box textarea { width: 100%; box-sizing: border-box; min-height: 76px; resize: vertical; background: var(--ch-bg-deep); color: var(--ch-text); border: 1px solid var(--ch-line-hi); border-radius: 3px; padding: 6px 8px; font: 14px/1.5 Georgia, serif; }
+  .ed-box .row { align-items: center; }
+  .ed-box .hint { margin-left: auto; font-size: 11px; color: var(--ch-dim); }
+
+  .ledger-item { margin: 6px 0; padding: 6px 7px; border: 1px solid var(--ch-line); border-radius: 3px; background: var(--ch-bg-deep); font-size: 12px; line-height: 1.4; }
+  .ledger-head { display: flex; align-items: center; gap: 6px; color: var(--ch-brass); font-size: 11px; margin-bottom: 3px; }
+  .ledger-head .del { margin-left: auto; padding: 0 5px; font-size: 11px; }
+  .ledger-old { color: var(--ch-dim); text-decoration: line-through; margin-bottom: 2px; word-break: break-word; }
+  .ledger-new { color: var(--ch-text); word-break: break-word; }
   code { color: var(--ch-brass); font-size: 12px; }
 </style>
 </head>
@@ -81,10 +103,19 @@
     <button id="restart" title="Start again from the first section with every flag cleared">Restart</button>
     <button id="reload" title="Read the file again and redraw this page">Reload file</button>
     <button id="theme" title="Switch between the dark page and the parchment page">Page colour</button>
+    <button id="editMode" title="Click any paragraph or choice button to edit the draft live and save">Edit prose</button>
   </div>
+  <div id="wc" class="wc"></div>
+  <div id="status" class="status"></div>
+  <h3>Changes <span id="ledgerCount" class="muted"></span></h3>
+  <div class="row">
+    <button id="copyLedger" title="Copy all recorded edits as Markdown to paste into chat">Copy ledger</button>
+    <button id="clearLedger" title="Clear the change ledger for this draft">Clear</button>
+  </div>
+  <div id="ledger"></div>
   <h3>Flags and words</h3><div id="vars"></div>
   <h3>Sections</h3><div id="secs"></div>
-  <h3>Warnings</h3><div id="warns"></div>
+  <h3>Warnings <span id="warnCount" class="muted"></span></h3><div id="warns"></div>
 </div>
 <script>
 "use strict";
@@ -93,21 +124,141 @@ var hist = [];         // pages so far: { sec, at, vars, used }
 var picked = -1;       // the choice row selected on this page
 var curFile = "";
 var shownVars = null;  // the flags as they stand after this page's own set lines (what the side panel shows)
+var rawLines = [];     // raw source lines of the currently loaded .md file
+var rawEol = "\n";     // line ending style of the loaded file
+var fileVersion = "";  // mtime version from /api/draft for safe saving
+var startupFlags = {}; // known flags from startup.txt (/api/flags)
+var startupLoaded = false;
+var editModeOn = false;
+var activeEditor = false;
+var lastPageWords = 0;
 
-function api(u) { return fetch(u).then(function (r) { return r.json(); }); }
+function api(u, body) {
+  var opts = body !== undefined ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined;
+  return fetch(u, opts).then(function (r) { return r.json(); });
+}
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 function key(s) { return String(s || "").trim().toLowerCase(); }
+function setStatus(msg, err) {
+  var el = document.getElementById("status");
+  if (!el) return;
+  el.textContent = msg || "";
+  el.className = "status" + (err ? " err" : "");
+}
+
+// ---------------------------------------------------------------- lint helpers (matching tools/lint_vocab_overuse.js & tools/lint_weapon_assumption.js)
+var STOPWORDS = {};
+[
+  "a","an","the","and","or","but","nor","so","yet","for",
+  "to","of","in","on","at","by","with","as","from","into","onto",
+  "about","against","between","through","during","before","after",
+  "above","below","under","over","out","off","up","down","again",
+  "i","you","he","she","it","we","they","me","him","her","us","them",
+  "my","your","his","its","our","their","mine","yours","hers","ours","theirs",
+  "this","that","these","those",
+  "is","am","are","was","were","be","been","being",
+  "have","has","had","having","do","does","did","doing",
+  "will","would","shall","should","can","could","may","might","must",
+  "not","n't","no","if","then","than","because","while","when","where","which","who",
+  "whom","whose","what","why","how",
+  "all","any","both","each","few","more","most","other","some","such",
+  "only","own","same","too","very","just","still","even","there","here","now","once",
+  "i'm","i've","i'll","i'd","you're","you've","you'll","you'd",
+  "he's","she's","it's","we're","we've","we'll","they're","they've","they'll",
+  "that's","there's","here's","what's","who's","where's","how's",
+  "don't","doesn't","didn't","won't","wouldn't","can't","couldn't","shouldn't",
+  "isn't","aren't","wasn't","weren't","haven't","hasn't","hadn't","let's",
+  "one","two","three","four","five","six","seven","eight","nine","ten"
+].forEach(function (w) { STOPWORDS[w] = true; });
+
+var EQUIP_RULES = [
+  { mod: "WEAPON", re: /\byour\s+(?:pommel|scabbard|crossguard|quillons)\b/i, gate: /\b(?:weapon|weapon_type|equipped_weapon|equipped_mainhand|equipped_sidearm|weapon_hands|weapon_damage_type|has_blade|has_sword|has_dagger|is_ranged|is_caster)\b/i, ig: /@\{[^{}]*(?:weapon|weapon_type|equipped_weapon)[^{}]*\|/i },
+  { mod: "WEAPON", re: /\b(?:your\s+hilt|hilt\s+of\s+your\s+(?:weapon|blade|sword))\b/i, gate: /\b(?:weapon|weapon_type|equipped_weapon|equipped_mainhand|equipped_sidearm|weapon_hands|weapon_damage_type|has_blade|has_sword|has_dagger|is_ranged|is_caster)\b/i, ig: /@\{[^{}]*(?:weapon|weapon_type|equipped_weapon)[^{}]*\|/i },
+  { mod: "WEAPON", re: /\byour\s+(?:sword|blade|rapier|falchion|broadsword|claymore|sabre|saber)\b/i, gate: /\b(?:weapon|weapon_type|equipped_weapon|equipped_mainhand|equipped_sidearm|weapon_hands|weapon_damage_type|has_blade|has_sword|has_dagger|is_ranged|is_caster)\b/i, ig: /@\{[^{}]*(?:weapon|weapon_type|equipped_weapon)[^{}]*\|/i },
+  { mod: "WEAPON", re: /\b(?:you|you'll|you'd)\s+(?:draw|draws|drawing|drew|unsheathe|unsheathes|unsheathing|sheathe|sheathes|sheathing|slide|sliding)\s+(?:the\s+|your\s+)?(?:sword|blade|steel|scabbard|sheath)\b/i, gate: /\b(?:weapon|weapon_type|equipped_weapon|equipped_mainhand|equipped_sidearm|weapon_hands|weapon_damage_type|has_blade|has_sword|has_dagger|is_ranged|is_caster)\b/i, ig: /@\{[^{}]*(?:weapon|weapon_type|equipped_weapon)[^{}]*\|/i },
+  { mod: "WEAPON", re: /\b(?:drawing|unsheathing|sheathing|sliding)\s+your\s+(?:sword|blade|steel)\b/i, gate: /\b(?:weapon|weapon_type|equipped_weapon|equipped_mainhand|equipped_sidearm|weapon_hands|weapon_damage_type|has_blade|has_sword|has_dagger|is_ranged|is_caster)\b/i, ig: /@\{[^{}]*(?:weapon|weapon_type|equipped_weapon)[^{}]*\|/i },
+  { mod: "WEAPON", re: /\b(?:your\s+)?(?:hand|palm|thumb|fingers)\s+(?:rests?|drops?|drifts?|settles?|tightens?|grips?|closes?)\s+(?:on|upon|around|near|against)\s+(?:the|your)\s+(?:pommel|hilt|crossguard)\b/i, gate: /\b(?:weapon|weapon_type|equipped_weapon|equipped_mainhand|equipped_sidearm|weapon_hands|weapon_damage_type|has_blade|has_sword|has_dagger|is_ranged|is_caster)\b/i, ig: /@\{[^{}]*(?:weapon|weapon_type|equipped_weapon)[^{}]*\|/i },
+  { mod: "WEAPON", re: /\b(?:hand|palm|thumb)\s+to\s+your\s+(?:pommel|hilt|scabbard|blade)\b/i, gate: /\b(?:weapon|weapon_type|equipped_weapon|equipped_mainhand|equipped_sidearm|weapon_hands|weapon_damage_type|has_blade|has_sword|has_dagger|is_ranged|is_caster)\b/i, ig: /@\{[^{}]*(?:weapon|weapon_type|equipped_weapon)[^{}]*\|/i },
+  { mod: "SHIELD", re: /\b(?:your\s+(?:shield|buckler)|angling\s+your\s+shield|behind\s+your\s+shield|plant\s+your\s+shield|rim\s+of\s+your\s+shield|edge\s+of\s+your\s+shield)\b/i, gate: /\b(?:has_shield|equipped_shield|shield_equipped|fighting_style|fighter_fighting_style)\b/i, ig: /@\{[^{}]*(?:has_shield|shield)[^{}]*\|/i },
+  { mod: "ARMOR", re: /\b(?:your\s+(?:breastplate|plate\s+armor|full\s+plate|cuirass|greaves|mail\s+hauberk|chainmail))\b/i, gate: /\b(?:armor_type|equipped_armor|equipped_armor_id|has_heavy_armor|has_mail)\b/i, ig: /@\{[^{}]*(?:armor_type|equipped_armor)[^{}]*\|/i },
+  { mod: "APPAREL", re: /\b(?:your\s+(?:hood|cowl)|pull\s+(?:up\s+)?your\s+hood|lower\s+your\s+hood|tuck\s+(?:your\s+)?face\s+into\s+your\s+hood)\b/i, gate: /\b(?:equipped_head|equipped_head_id|has_hood|has_headgear)\b/i, ig: /@\{[^{}]*(?:equipped_head|equipped_head_id)[^{}]*\|/i },
+  { mod: "APPAREL", re: /\b(?:your|my)\s+(?:cloak|mantle)\b/i, gate: /\b(?:equipped_cloak|equipped_cloak_id|has_cloak)\b/i, ig: /@\{[^{}]*(?:equipped_cloak|equipped_cloak_id)[^{}]*\|/i },
+  { mod: "APPAREL", re: /\b(?:your|my)\s+(?:coat|jacket|vest|pockets?)\b/i, gate: /\b(?:armor_desc|equipped_chest)\b/i, ig: /@\{[^{}]*(?:armor_desc|equipped_chest)[^{}]*\|/i },
+  { mod: "RANGED", re: /\b(?:reach(?:ing)?\s+for\s+your\s+quiver|draw(?:ing)?\s+an\s+arrow|nock(?:ing)?\s+an\s+arrow|your\s+quiver|your\s+bowstring)\b/i, gate: /\b(?:weapon_type|equipped_weapon|weapon|has_bow|has_quiver)\b/i, ig: /@\{[^{}]*(?:weapon|weapon_type|hunting bow)[^{}]*\|/i },
+  { mod: "SIDEARM", re: /\b(?:your\s+boot-dagger|dagger\s+from\s+your\s+boot|draw\s+your\s+sidearm|reach\s+for\s+your\s+sidearm|your\s+secondary\s+dagger)\b/i, gate: /\b(?:equipped_sidearm|equipped_sidearm_id|has_sidearm|has_dagger|has_boot_dagger)\b/i, ig: /@\{[^{}]*(?:equipped_sidearm|equipped_sidearm_id)[^{}]*\|/i },
+  { mod: "JEWELRY", re: /\b(?:the\s+ring\s+on\s+your\s+finger|twist(?:ing)?\s+your\s+ring|amulet\s+(?:at|around)\s+your\s+neck|pendant\s+(?:at|around)\s+your\s+neck)\b/i, gate: /\b(?:equipped_ring1|equipped_ring2|equipped_ring1_id|equipped_ring2_id|equipped_neck|equipped_neck_id|has_ring|has_amulet|has_pendant)\b/i, ig: /@\{[^{}]*(?:equipped_ring|equipped_neck)[^{}]*\|/i },
+  { mod: "APPAREL_SLOTS", re: /\b(?:your\s+iron\s+gauntlets|your\s+archer\s+bracers|the\s+leather\s+of\s+your\s+gloves|your\s+iron\s+greaves)\b/i, gate: /\b(?:equipped_hands|equipped_hands_id|equipped_feet|equipped_feet_id|has_gloves|has_gauntlets|has_bracers)\b/i, ig: /@\{[^{}]*(?:equipped_hands|equipped_feet)[^{}]*\|/i },
+  { mod: "APPAREL_SLOTS", re: /\byour\s+(?:boots?|shoes?|belt)\b/i, gate: /\b(?:equipped_feet|equipped_feet_id|equipped_waist|equipped_waist_id|has_boots)\b/i, ig: /@\{[^{}]*(?:equipped_feet|equipped_feet_id|equipped_waist|equipped_waist_id)[^{}]*\|/i },
+  { mod: "MAGIC_FOCUS", re: /\b(?:your\s+spellbook|your\s+arcane\s+focus|channel(?:ing)?\s+through\s+your\s+focus|your\s+component\s+pouch)\b/i, gate: /\b(?:is_caster|character_class|wizard_spell|warlock_spell|has_spellbook|has_focus)\b/i, ig: /@\{[^{}]*(?:is_caster|wizard|warlock|spellbook)[^{}]*\|/i }
+];
+
+function stripForWords(s) {
+  return String(s || "")
+    .replace(/\[b\][\s\S]*?\[\/b\]/gi, function (m) { return m.slice(3, -4); })
+    .replace(/@\{[^{}]*\}/g, " ")
+    .replace(/\$\{[^}]*\}/g, " ")
+    .replace(/\[[^\[\]]*\]/g, " ")
+    .replace(/\*\*|\*/g, "");
+}
+function countWords(s) {
+  var m = stripForWords(s).match(/[A-Za-z0-9']+/g);
+  return m ? m.length : 0;
+}
+function editDist(a, b) {
+  if (a === b) return 0;
+  var la = a.length, lb = b.length;
+  if (Math.abs(la - lb) > 2) return 3;
+  var prev = [], cur = [];
+  for (var j = 0; j <= lb; j++) prev[j] = j;
+  for (var i = 1; i <= la; i++) {
+    cur[0] = i;
+    var rowMin = i;
+    for (var j2 = 1; j2 <= lb; j2++) {
+      var cost = a[i - 1] === b[j2 - 1] ? 0 : 1;
+      cur[j2] = Math.min(prev[j2] + 1, cur[j2 - 1] + 1, prev[j2 - 1] + cost);
+      if (cur[j2] < rowMin) rowMin = cur[j2];
+    }
+    if (rowMin > 2) return 3;
+    var tmp = prev; prev = cur; cur = tmp;
+  }
+  return prev[lb];
+}
+function closestFlag(name, pool) {
+  var lo = name.toLowerCase(), best = "", bestD = 3;
+  pool.forEach(function (cand) {
+    var clo = cand.toLowerCase();
+    if (clo === lo) return;
+    var dist = editDist(lo, clo);
+    if (dist < bestD && dist <= (lo.length <= 4 ? 1 : 2)) { bestD = dist; best = cand; }
+  });
+  return best;
+}
 
 // ---------------------------------------------------------------- parsing
 function parse(text) {
-  var d = { secs: {}, order: [], lets: {}, names: {}, words: {}, warns: [] };
+  var d = { secs: {}, order: [], lets: {}, names: {}, words: {}, setFlags: {}, readFlags: {}, warns: [], totalWords: 0 };
   var lines = text.split(/\r?\n/), inPlay = false, cur = null;
   function sec(name, ln) {
     var k = key(name);
-    if (d.secs[k]) d.warns.push({ ln: ln, msg: "section <b>" + esc(name) + "</b> appears twice; the second one wins" });
+    if (d.secs[k]) d.warns.push({ ln: ln, sec: k, msg: "section <b>" + esc(name) + "</b> appears twice; the second one wins" });
     cur = d.secs[k] = { name: name.trim(), lines: [], ln: ln }; if (d.order.indexOf(k) < 0) d.order.push(k);
   }
-  function noteCond(c) { condTerms(c).forEach(function (t) { d.names[t.name] = true; if (t.word !== undefined) d.words[t.name] = true; }); }
+  function noteRead(name, ln) {
+    if (!d.readFlags[name]) d.readFlags[name] = ln;
+  }
+  function noteSet(name, ln) {
+    if (!d.setFlags[name]) d.setFlags[name] = ln;
+  }
+  function noteInlineFlags(s, ln) {
+    String(s || "").replace(/@\{(\w+)\s+[^}]*\}/g, function (_, f) { d.names[f] = true; noteRead(f, ln); });
+  }
+  function noteCond(c, ln) {
+    condTerms(c).forEach(function (t) {
+      d.names[t.name] = true;
+      noteRead(t.name, ln);
+      if (t.word !== undefined) d.words[t.name] = true;
+    });
+  }
   lines.forEach(function (raw, i) {
     var ln = i + 1, l = raw.trim(), m;
     if (/^```play\s*$/.test(l)) { inPlay = true; return; }
@@ -118,26 +269,33 @@ function parse(text) {
     if (!l) { if (cur) cur.lines.push({ t: "blank" }); return; }
     if (!cur) sec("start", ln);
     if ((m = l.match(/^set\s+(!?)([\w]+)\s*(?:=\s*(.*))?$/))) {
-      d.names[m[2]] = true; if (m[3] !== undefined) d.words[m[2]] = true;
+      d.names[m[2]] = true; noteSet(m[2], ln); if (m[3] !== undefined) d.words[m[2]] = true;
       return cur.lines.push({ t: "set", name: m[2], val: m[3] !== undefined ? m[3].trim() : !m[1], ln: ln });
     }
-    if ((m = l.match(/^unset\s+([\w]+)$/))) { d.names[m[1]] = true; return cur.lines.push({ t: "set", name: m[1], val: false, ln: ln }); }
+    if ((m = l.match(/^unset\s+([\w]+)$/))) { d.names[m[1]] = true; noteSet(m[1], ln); return cur.lines.push({ t: "set", name: m[1], val: false, ln: ln }); }
     if ((m = l.match(/^->\s*(.+)$/))) return cur.lines.push({ t: "goto", to: key(m[1]), ln: ln });
     if ((m = l.match(/^===\s*(.*)$/))) return cur.lines.push({ t: "break", label: m[1] || "Next", ln: ln });
-    if ((m = l.match(/^\?\s*([^:]+):\s*(.*)$/))) { noteCond(m[1]); return cur.lines.push({ t: "text", cond: m[1], text: m[2], ln: ln }); }
-    if ((m = l.match(/^[-*]\s+(.+)$/))) {
-      var body = m[1], once = false, cond = null, mm;
-      if ((mm = body.match(/^(once\b\s*)?(?:if\s+([^:]+))?:\s*/)) && (mm[1] || mm[2])) { once = !!mm[1]; cond = mm[2] || null; body = body.slice(mm[0].length); }
-      if (cond) noteCond(cond);
-      var arrow = body.lastIndexOf("->"), label = arrow >= 0 ? body.slice(0, arrow).trim() : body.trim(), outs = [];
-      if (arrow < 0) d.warns.push({ ln: ln, msg: "choice <b>" + esc(label) + "</b> has no <code>-&gt;</code> target" });
+    if ((m = l.match(/^(\?\s*([^:]+):\s*)(.*)$/))) {
+      noteCond(m[2], ln); noteInlineFlags(m[3], ln);
+      return cur.lines.push({ t: "text", cond: m[2], text: m[3], prefix: m[1], ln: ln });
+    }
+    if ((m = l.match(/^([-*]\s+)(.+)$/))) {
+      var lead = m[1], body = m[2], once = false, cond = null, mm, pre = lead;
+      if ((mm = body.match(/^(once\b\s*)?(?:if\s+([^:]+))?:\s*/)) && (mm[1] || mm[2])) {
+        once = !!mm[1]; cond = mm[2] || null; pre += mm[0]; body = body.slice(mm[0].length);
+      }
+      if (cond) noteCond(cond, ln);
+      var arrow = body.lastIndexOf("->"), label = arrow >= 0 ? body.slice(0, arrow).trim() : body.trim(), suffix = arrow >= 0 ? " " + body.slice(arrow).trim() : "", outs = [];
+      noteInlineFlags(label, ln);
+      if (arrow < 0) d.warns.push({ ln: ln, sec: key(cur.name), msg: "choice <b>" + esc(label) + "</b> has no <code>-&gt;</code> target" });
       else body.slice(arrow + 2).split("|").forEach(function (p) {
         var om = p.match(/^\s*([^:]+):\s*(.+)$/);
         outs.push(om ? { name: om[1].trim(), to: key(om[2]) } : { name: p.trim(), to: key(p) });
       });
-      return cur.lines.push({ t: "choice", label: label, once: once, cond: cond, outs: outs, ln: ln });
+      return cur.lines.push({ t: "choice", label: label, once: once, cond: cond, outs: outs, prefix: pre, suffix: suffix, ln: ln });
     }
-    cur.lines.push({ t: "text", text: l, ln: ln });
+    noteInlineFlags(l, ln);
+    cur.lines.push({ t: "text", text: l, prefix: "", ln: ln });
   });
   check(d);
   return d;
@@ -166,27 +324,198 @@ function test(c, vars) {
   });
 }
 
+function condsMutex(c1, c2) {
+  if (!c1 || !c2) return false;
+  if (/\s+or\s+|\|\|/.test(c1) || /\s+or\s+|\|\|/.test(c2)) return false;
+  var t1 = condTerms(c1), t2 = condTerms(c2);
+  for (var i = 0; i < t1.length; i++) {
+    for (var j = 0; j < t2.length; j++) {
+      var a = t1[i], b = t2[j];
+      if (a.name.toLowerCase() !== b.name.toLowerCase()) continue;
+      if (a.word !== undefined && b.word !== undefined) {
+        var aw = a.word.toLowerCase(), bw = b.word.toLowerCase();
+        if (a.op !== "!=" && b.op !== "!=" && aw !== bw) return true;
+        if (a.op !== "!=" && b.op === "!=" && aw === bw) return true;
+        if (a.op === "!=" && b.op !== "!=" && aw === bw) return true;
+      } else if (a.word === undefined && b.word === undefined) {
+        if (a.neg !== b.neg) return true;
+      }
+    }
+  }
+  return false;
+}
+function maxCompatibleOccs(win) {
+  var best = 0;
+  var seen = {};
+  var conds = [""];
+  win.forEach(function (o) {
+    var c = o.cond || "";
+    if (c && !seen[c]) { seen[c] = true; conds.push(c); }
+  });
+  conds.forEach(function (anchor) {
+    var kept = [];
+    win.forEach(function (o) {
+      var c = o.cond || "";
+      if (anchor && c && condsMutex(anchor, c)) return;
+      if (kept.some(function (k) { return condsMutex(k.cond || "", c); })) return;
+      kept.push(o);
+    });
+    if (kept.length > best) best = kept.length;
+  });
+  return best;
+}
+
 // Warnings a scene author would want before writing it up.
 function check(d) {
   var reached = {}, first = d.order[0];
+  var wordMap = {}; // lower -> { total, lowerCount, occs: [{ ln, sec }] }
   if (first) reached[first] = true;
   d.order.forEach(function (k) {
     d.secs[k].lines.forEach(function (x) {
       var targets = x.t === "goto" ? [x.to] : x.t === "choice" ? x.outs.map(function (o) { return o.to; }) : [];
       targets.forEach(function (t) {
-        if (!d.secs[t]) d.warns.push({ ln: x.ln, msg: "<b>" + esc(t) + "</b> is not a section" }); else reached[t] = true;
+        if (!d.secs[t]) d.warns.push({ ln: x.ln, sec: k, msg: "<b>" + esc(t) + "</b> is not a section" }); else reached[t] = true;
       });
       if (x.t === "choice") {
         var shown = x.label.replace(/\$\{(\w+)\}/g, function (_, n) { return d.lets[n] || n; });
-        if (shown.length > 109) d.warns.push({ ln: x.ln, msg: "button is " + shown.length + " characters (109 is the most, 100 the aim): <b>" + esc(shown.slice(0, 40)) + "…</b>" });
-        else if (shown.length > 100) d.warns.push({ ln: x.ln, msg: "button is " + shown.length + " characters (aim for 100): <b>" + esc(shown.slice(0, 40)) + "…</b>" });
+        if (shown.length > 109) d.warns.push({ ln: x.ln, sec: k, msg: "button is " + shown.length + " characters (109 is the most, 100 the aim): <b>" + esc(shown.slice(0, 40)) + "…</b>" });
+        else if (shown.length > 100) d.warns.push({ ln: x.ln, sec: k, msg: "button is " + shown.length + " characters (aim for 100): <b>" + esc(shown.slice(0, 40)) + "…</b>" });
       }
-      if ((x.text || x.label || "").indexOf("—") >= 0) d.warns.push({ ln: x.ln, msg: "em dash" });
+      var str = x.t === "text" ? x.text : x.t === "choice" ? x.label : "";
+      if (str) {
+        d.totalWords += countWords(str);
+        if (str.indexOf("—") >= 0) d.warns.push({ ln: x.ln, sec: k, msg: "em dash" });
+        // Equipment assumptions (lint_weapon_assumption.js)
+        var condStr = x.cond || "";
+        for (var ri = 0; ri < EQUIP_RULES.length; ri++) {
+          var rule = EQUIP_RULES[ri], em = rule.re.exec(str);
+          if (!em) continue;
+          if (/\bto\s+the\s+hilt\b/i.test(em[0]) && !/\byour\s+(?:blade|sword|dagger)\b/i.test(str)) continue;
+          if ((condStr && rule.gate.test(condStr)) || rule.ig.test(str)) continue;
+          d.warns.push({ ln: x.ln, sec: k, msg: "equipment assumption (" + rule.mod + "): <b>" + esc(em[0]) + "</b>" });
+          break;
+        }
+        // Collect words for tight-cluster repetition check (lint_vocab_overuse.js)
+        var clean = stripForWords(str), wm, wre = /[A-Za-z']+/g;
+        while ((wm = wre.exec(clean))) {
+          var tok = wm[0];
+          if (tok.length <= 2) continue;
+          var lo = tok.toLowerCase();
+          if (STOPWORDS[lo]) continue;
+          if (!wordMap[lo]) wordMap[lo] = { total: 0, lowerCount: 0, occs: [] };
+          wordMap[lo].total++;
+          if (tok[0] === tok[0].toLowerCase()) wordMap[lo].lowerCount++;
+          wordMap[lo].occs.push({ ln: x.ln, sec: k, cond: x.cond || "" });
+        }
+      }
     });
   });
+
+  // Tight word repetition clusters: 4+ uses within 8 lines in the same section (excluding mutually exclusive ? / if branches)
+  Object.keys(wordMap).forEach(function (w) {
+    var e = wordMap[w];
+    if (e.total < 4 || e.lowerCount / e.total < 0.5) return;
+    var occs = e.occs, i = 0;
+    while (i < occs.length) {
+      var j = i;
+      while (j + 1 < occs.length && occs[j + 1].sec === occs[i].sec && occs[j + 1].ln - occs[i].ln <= 8) j++;
+      var win = occs.slice(i, j + 1);
+      var count = win.length >= 4 ? maxCompatibleOccs(win) : win.length;
+      if (count >= 4) {
+        d.warns.push({
+          ln: occs[i].ln,
+          sec: occs[i].sec,
+          msg: "tight repetition: <b>" + esc(w) + "</b> (" + count + "x across lines " + occs[i].ln + "–" + occs[j].ln + ")"
+        });
+        i = j + 1;
+      } else {
+        i++;
+      }
+    }
+  });
+
+  // Draft flag typos & flags never set / never read
+  var setList = Object.keys(d.setFlags), readList = Object.keys(d.readFlags);
+  var allDraftFlags = setList.concat(readList.filter(function (f) { return !d.setFlags[f]; }));
+  readList.forEach(function (f) {
+    if (d.setFlags[f]) return;
+    var typo = closestFlag(f, setList) || closestFlag(f, allDraftFlags);
+    var inStartup = !!startupFlags[f.toLowerCase()];
+    if (typo) {
+      d.warns.push({ ln: d.readFlags[f], sec: sectionOfLine(d, d.readFlags[f]), msg: "flag <code>" + esc(f) + "</code> is never set — typo for <code>" + esc(typo) + "</code>?" });
+    } else if (!inStartup) {
+      d.warns.push({ ln: d.readFlags[f], sec: sectionOfLine(d, d.readFlags[f]), msg: "flag <code>" + esc(f) + "</code> is never set in this draft" + (startupLoaded ? " (and not in startup.txt)" : "") });
+    }
+  });
+  setList.forEach(function (f) {
+    if (d.readFlags[f]) return;
+    var typo = closestFlag(f, readList);
+    if (typo) {
+      d.warns.push({ ln: d.setFlags[f], sec: sectionOfLine(d, d.setFlags[f]), msg: "flag <code>" + esc(f) + "</code> is set but never read — typo for <code>" + esc(typo) + "</code>?" });
+    }
+  });
+
   d.reached = reached;
-  d.order.forEach(function (k) { if (!reached[k]) d.warns.push({ ln: d.secs[k].ln, msg: "nothing leads to <b>" + esc(d.secs[k].name) + "</b>" }); });
+  d.order.forEach(function (k) { if (!reached[k]) d.warns.push({ ln: d.secs[k].ln, sec: k, msg: "nothing leads to <b>" + esc(d.secs[k].name) + "</b>" }); });
   d.warns.sort(function (a, b) { return a.ln - b.ln; });
+}
+
+function sectionOfLine(d, ln) {
+  var best = d.order[0] || "";
+  for (var i = 0; i < d.order.length; i++) {
+    var k = d.order[i];
+    if (d.secs[k].ln <= ln) best = k;
+  }
+  return best;
+}
+
+// ---------------------------------------------------------------- change ledger (localStorage per draft)
+function ledgerKey() { return "draft_ledger:" + curFile; }
+function loadLedger() {
+  if (!curFile) return [];
+  try { return JSON.parse(localStorage.getItem(ledgerKey()) || "[]") || []; } catch (e) { return []; }
+}
+function saveLedger(items) {
+  if (!curFile) return;
+  try { localStorage.setItem(ledgerKey(), JSON.stringify(items)); } catch (e) {}
+}
+function addLedgerEntry(entry) {
+  var items = loadLedger();
+  items.unshift(entry);
+  if (items.length > 100) items.length = 100;
+  saveLedger(items);
+  renderLedger();
+}
+function renderLedger() {
+  var items = loadLedger(), L = document.getElementById("ledger"), C = document.getElementById("ledgerCount");
+  if (C) C.textContent = items.length ? "(" + items.length + ")" : "";
+  if (!L) return;
+  if (!items.length) { L.innerHTML = '<div class="muted">No edits recorded yet. Turn on <b>Edit prose</b> to tweak lines live.</div>'; return; }
+  L.innerHTML = items.map(function (it, i) {
+    return '<div class="ledger-item"><div class="ledger-head"><span>' + esc(it.sec) + " · line " + it.ln + " (" + esc(it.kind) + ')</span><button class="del" data-i="' + i + '" title="Remove from ledger">×</button></div>' +
+      '<div class="ledger-old">' + esc(it.before) + '</div>' +
+      '<div class="ledger-new">' + esc(it.after) + '</div></div>';
+  }).join("");
+  L.querySelectorAll(".del").forEach(function (b) {
+    b.onclick = function () {
+      var list = loadLedger();
+      list.splice(+b.dataset.i, 1);
+      saveLedger(list);
+      renderLedger();
+    };
+  });
+}
+function formatLedgerMarkdown() {
+  var items = loadLedger();
+  if (!items.length) return "";
+  var chrono = items.slice().reverse();
+  var out = ["Draft edits in `" + curFile + "`:", ""];
+  chrono.forEach(function (it, i) {
+    out.push((i + 1) + ". **[" + it.sec + "]** (line " + it.ln + ", " + it.kind + ")");
+    out.push("   - Before: " + it.before);
+    out.push("   - After: " + it.after);
+  });
+  return out.join("\n");
 }
 
 // ---------------------------------------------------------------- playing
@@ -205,7 +534,18 @@ function inline(s, vars) {
 // Run from a section and line until the page ends. Returns what to draw; vars are changed in place.
 function run(page) {
   var vars = page.vars, sec = page.sec, at = page.at, paras = [], buf = [], steps = 0, out = { choices: [] };
-  function flush() { if (buf.length) { paras.push(buf.join(" ")); buf = []; } }
+  function flush() {
+    if (!buf.length) return;
+    paras.push({
+      html: buf.map(function (b) { return b.html; }).join(" "),
+      raw: buf.map(function (b) { return b.raw; }).join(" "),
+      lns: buf.map(function (b) { return b.ln; }),
+      prefix: buf[0].prefix,
+      secName: buf[0].secName,
+      mixedCond: buf.some(function (b) { return b.prefix !== buf[0].prefix; })
+    });
+    buf = [];
+  }
   while (true) {
     var S = D.secs[sec];
     if (!S) { flush(); out.missing = sec; break; }
@@ -213,9 +553,15 @@ function run(page) {
     var x = S.lines[at++];
     if (++steps > 2000) { flush(); out.loop = true; break; }
     if (x.t === "blank") flush();
-    else if (x.t === "text") { if (test(x.cond, vars)) buf.push(inline(x.text, vars)); }
+    else if (x.t === "text") {
+      if (test(x.cond, vars)) {
+        // Keep conditional (? cond:) lines as their own editable unit if mixed with plain lines
+        if (buf.length && (buf[buf.length - 1].prefix !== x.prefix || buf[buf.length - 1].secName !== S.name)) flush();
+        buf.push({ html: inline(x.text, vars), raw: x.text, ln: x.ln, prefix: x.prefix || "", secName: S.name });
+      }
+    }
     else if (x.t === "set") vars[x.name] = x.val;
-    else if (x.t === "goto") { sec = x.to; at = 0; }
+    else if (x.t === "goto") { flush(); sec = x.to; at = 0; }
     else if (x.t === "break") { flush(); out.brk = { label: x.label, sec: sec, at: at }; break; }
     else if (x.t === "choice") {
       flush();
@@ -224,7 +570,7 @@ function run(page) {
         if (c.t === "blank") continue;
         if (c.t !== "choice") break;
         var id = sec + ":" + j;
-        if (test(c.cond, vars) && !(c.once && page.used[id])) out.choices.push({ c: c, id: id });
+        if (test(c.cond, vars) && !(c.once && page.used[id])) out.choices.push({ c: c, id: id, secName: S.name });
       }
       if (!out.choices.length) out.end = true;
       break;
@@ -238,15 +584,72 @@ function clone(o) { return JSON.parse(JSON.stringify(o)); }
 function startVars() { var v = {}; Object.keys(D.names).forEach(function (n) { v[n] = D.words[n] ? "" : false; }); return v; }
 function go(sec, at, vars, used) { hist.push({ sec: sec, at: at || 0, vars: clone(vars), used: clone(used || {}) }); draw(); }
 
+function saveLineEdit(opts) {
+  var newText = opts.after.replace(/\r?\n+/g, " ").trim();
+  if (!newText || newText === opts.before) { activeEditor = false; draw(); return; }
+  var nextLines = rawLines.slice();
+  if (opts.kind === "prose") {
+    var firstIdx = opts.lns[0] - 1;
+    nextLines[firstIdx] = (opts.prefix || "") + newText;
+    // If a wrapped multi-line paragraph was edited, remove its extra continuation lines in reverse
+    for (var k = opts.lns.length - 1; k >= 1; k--) nextLines.splice(opts.lns[k] - 1, 1);
+  } else {
+    var idx = opts.ln - 1;
+    nextLines[idx] = (opts.prefix || "- ") + newText + (opts.suffix || "");
+  }
+  var fullText = nextLines.join(rawEol);
+  setStatus("Saving…");
+  api("/api/draft-save", { file: curFile, text: fullText, version: fileVersion }).then(function (res) {
+    if (!res || !res.ok) {
+      setStatus("Not saved: " + (res && res.error ? res.error : "unknown error"), true);
+      return;
+    }
+    rawLines = nextLines;
+    fileVersion = res.version || fileVersion;
+    activeEditor = false;
+    D = parse(fullText);
+    var sv = startVars();
+    hist.forEach(function (h) { Object.keys(sv).forEach(function (n) { if (!(n in h.vars)) h.vars[n] = sv[n]; }); });
+    addLedgerEntry({ sec: opts.secName, kind: opts.kind, ln: opts.kind === "prose" ? opts.lns[0] : opts.ln, before: opts.before, after: newText });
+    setStatus("Saved to " + curFile);
+    draw();
+  }).catch(function (err) {
+    setStatus("Save failed: " + err.message, true);
+  });
+}
+
+function openInlineEditor(targetEl, opts) {
+  if (activeEditor) return;
+  activeEditor = true;
+  var box = document.createElement("div");
+  box.className = "ed-box";
+  box.innerHTML = '<textarea></textarea><div class="row"><button class="ed-save">Save</button><button class="ed-cancel">Cancel</button><span class="hint">Ctrl+Enter to save · Esc to cancel</span></div>';
+  var ta = box.querySelector("textarea");
+  ta.value = opts.before;
+  targetEl.replaceWith(box);
+  ta.focus();
+  ta.setSelectionRange(ta.value.length, ta.value.length);
+  box.querySelector(".ed-cancel").onclick = function () { activeEditor = false; draw(); };
+  box.querySelector(".ed-save").onclick = function () { saveLineEdit(Object.assign({}, opts, { after: ta.value })); };
+  ta.onkeydown = function (ev) {
+    if (ev.key === "Escape") { ev.preventDefault(); activeEditor = false; draw(); }
+    else if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); saveLineEdit(Object.assign({}, opts, { after: ta.value })); }
+  };
+}
+
 function draw() {
   var page = hist[hist.length - 1], P = document.getElementById("page");
   picked = -1;
-  if (!page) { shownVars = null; P.innerHTML = '<p class="endnote">This draft has no ```play block.</p>'; side(); return; }
+  activeEditor = false;
+  if (!page) { shownVars = null; lastPageWords = 0; P.innerHTML = '<p class="endnote">This draft has no ```play block.</p>'; side(); return; }
   var live = { sec: page.sec, at: page.at, vars: clone(page.vars), used: page.used };
-  var r = run(live); shownVars = live.vars; var h = r.paras.map(function (p) { return "<p>" + p + "</p>"; }).join("");
+  var r = run(live); shownVars = live.vars;
+  lastPageWords = r.paras.reduce(function (n, p) { return n + countWords(p.raw); }, 0) +
+    r.choices.reduce(function (n, ch) { return n + countWords(ch.c.label); }, 0);
+  var h = r.paras.map(function (p, i) { return '<p class="editable" data-pi="' + i + '">' + p.html + "</p>"; }).join("");
   if (r.choices.length) {
     h += '<form class="choice">' + r.choices.map(function (ch, i) {
-      return '<label data-i="' + i + '"><input type="radio" name="c" value="' + i + '"><span>' + inline(ch.c.label, live.vars) + "</span></label>";
+      return '<label data-i="' + i + '"><input type="radio" name="c" value="' + i + '"><span>' + inline(ch.c.label, live.vars) + '</span><button type="button" class="edit-btn" data-ci="' + i + '" title="Edit this choice button">✎</button></label>';
     }).join("") + '</form><button class="next" id="nextBtn" disabled>Next</button><div id="outcome"></div>';
   } else if (r.brk) h += '<button class="next" id="brkBtn">' + inline(r.brk.label, live.vars) + "</button>";
   else if (r.missing) h += '<p class="endnote">No section called "' + esc(r.missing) + '".</p>';
@@ -254,6 +657,22 @@ function draw() {
   else h += '<p class="endnote">End of the draft here.</p>';
   P.innerHTML = h;
   document.getElementById("stage").scrollTop = 0;
+  P.querySelectorAll("p.editable").forEach(function (el) {
+    el.onclick = function () {
+      if (!editModeOn) return;
+      var p = r.paras[+el.dataset.pi];
+      if (!p) return;
+      openInlineEditor(el, { kind: "prose", secName: p.secName, lns: p.lns, prefix: p.prefix, before: p.raw });
+    };
+  });
+  P.querySelectorAll(".edit-btn").forEach(function (btn) {
+    btn.onclick = function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      var ch = r.choices[+btn.dataset.ci];
+      if (!ch) return;
+      openInlineEditor(btn.closest("label"), { kind: "choice", secName: ch.secName, ln: ch.c.ln, prefix: ch.c.prefix, suffix: ch.c.suffix, before: ch.c.label });
+    };
+  });
   var brk = document.getElementById("brkBtn");
   if (brk) brk.onclick = function () { go(r.brk.sec, r.brk.at, live.vars, page.used); };
   P.querySelectorAll(".choice label").forEach(function (L) {
@@ -280,6 +699,9 @@ function draw() {
 // ---------------------------------------------------------------- side panel
 function side() {
   var page = hist[hist.length - 1], V = document.getElementById("vars");
+  var WC = document.getElementById("wc");
+  if (WC) WC.innerHTML = D ? "Draft: <b>" + D.totalWords.toLocaleString() + "</b> words · This page: <b>" + lastPageWords + "</b>" : "";
+  renderLedger();
   var names = Object.keys(D ? D.names : {}).sort();
   V.innerHTML = names.length ? names.map(function (n) {
     var v = shownVars ? shownVars[n] : "";
@@ -295,8 +717,18 @@ function side() {
     return '<button class="sec' + (page && page.sec === k ? " cur" : "") + (D.reached[k] ? "" : " unreached") + '" data-k="' + esc(k) + '" title="Play from here with the flags as they stand">' + esc(D.secs[k].name) + "</button>";
   }).join("") : "";
   S.querySelectorAll("button").forEach(function (b) { b.onclick = function () { go(b.dataset.k, 0, page ? page.vars : startVars(), page ? page.used : {}); }; });
-  var W = document.getElementById("warns");
-  W.innerHTML = D && D.warns.length ? D.warns.map(function (w) { return '<div class="warn">line ' + w.ln + ": " + w.msg + "</div>"; }).join("") : '<div class="muted">None.</div>';
+  var W = document.getElementById("warns"), WCnt = document.getElementById("warnCount");
+  if (WCnt) WCnt.textContent = D && D.warns.length ? "(" + D.warns.length + ")" : "";
+  W.innerHTML = D && D.warns.length ? D.warns.map(function (w) {
+    var secLabel = w.sec && D.secs[w.sec] ? "<code>[" + esc(D.secs[w.sec].name) + "]</code> " : "";
+    return '<div class="warn" data-sec="' + esc(w.sec || "") + '" title="Jump to this section">' + secLabel + "line " + w.ln + ": " + w.msg + "</div>";
+  }).join("") : '<div class="muted">None.</div>';
+  W.querySelectorAll(".warn").forEach(function (el) {
+    el.onclick = function () {
+      var k = el.dataset.sec;
+      if (k && D && D.secs[k]) go(k, 0, page ? page.vars : startVars(), page ? page.used : {});
+    };
+  });
   document.getElementById("back").disabled = hist.length < 2;
 }
 
@@ -306,6 +738,9 @@ function load(file, keep, startSec) {
   curFile = file; location.hash = "file=" + encodeURIComponent(file);
   return api("/api/draft?file=" + encodeURIComponent(file)).then(function (d) {
     if (d.error) { document.getElementById("page").innerHTML = '<p class="endnote">' + esc(d.error) + "</p>"; return; }
+    rawEol = d.text.indexOf("\r\n") >= 0 ? "\r\n" : "\n";
+    rawLines = d.text.split(/\r?\n/);
+    fileVersion = d.version || "";
     D = parse(d.text);
     if (keep && hist.length && D.secs[hist[hist.length - 1].sec]) {
       // Reload: new flags start cleared, the page redraws from its start.
@@ -314,12 +749,43 @@ function load(file, keep, startSec) {
     } else { hist = []; var s0 = D.secs[key(startSec)] ? key(startSec) : D.order[0]; if (s0) go(s0, 0, startVars(), {}); else draw(); }
   });
 }
-document.getElementById("file").onchange = function () { load(this.value); };
+document.getElementById("file").onchange = function () { setStatus(""); load(this.value); };
 document.getElementById("back").onclick = function () { if (hist.length > 1) { hist.pop(); draw(); } };
 document.getElementById("restart").onclick = function () { if (D && D.order.length) { hist = []; go(D.order[0], 0, startVars(), {}); } };
-document.getElementById("reload").onclick = function () { if (curFile) load(curFile, true); };
+document.getElementById("reload").onclick = function () { if (curFile) { setStatus(""); load(curFile, true); } };
 document.getElementById("theme").onclick = function () { document.body.dataset.theme = document.body.dataset.theme === "a" ? "b" : "a"; };
-window.addEventListener("focus", function () { if (curFile) load(curFile, true); });
+document.getElementById("editMode").onclick = function () {
+  editModeOn = !editModeOn;
+  document.body.classList.toggle("editing", editModeOn);
+  this.classList.toggle("on", editModeOn);
+  setStatus(editModeOn ? "Edit mode on: click any paragraph or ✎ on a choice." : "");
+};
+document.getElementById("copyLedger").onclick = function () {
+  var txt = formatLedgerMarkdown();
+  if (!txt) return setStatus("No edits in ledger yet.");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function () { setStatus("Ledger copied to clipboard."); }).catch(function () { setStatus("Copy failed — select from console.", true); });
+  } else {
+    var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+    setStatus("Ledger copied to clipboard.");
+  }
+};
+document.getElementById("clearLedger").onclick = function () {
+  if (!loadLedger().length) return;
+  if (!confirm("Clear all recorded changes for " + curFile + "?")) return;
+  saveLedger([]);
+  renderLedger();
+  setStatus("Change ledger cleared.");
+};
+window.addEventListener("focus", function () { if (curFile && !activeEditor) load(curFile, true); });
+
+api("/api/flags").then(function (list) {
+  if (Array.isArray(list)) {
+    list.forEach(function (f) { startupFlags[String(f).toLowerCase()] = true; });
+    startupLoaded = true;
+    if (D && rawLines.length) { D = parse(rawLines.join(rawEol)); side(); }
+  }
+}).catch(function () {});
 
 api("/api/drafts").then(function (list) {
   var sel = document.getElementById("file");

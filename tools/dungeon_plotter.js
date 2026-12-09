@@ -559,7 +559,23 @@ const server = http.createServer((req, res) => {
   if (req.method === "GET" && p === "/api/draft") {
     const f = under(RQ_DIR, url.searchParams.get("file") || "");
     if (!f || !f.endsWith(".md") || !fs.existsSync(f)) return sendJson(res, 404, { error: "no draft " + url.searchParams.get("file") });
-    return sendJson(res, 200, { file: url.searchParams.get("file"), text: fs.readFileSync(f, "utf8") });
+    return sendJson(res, 200, { file: url.searchParams.get("file"), text: fs.readFileSync(f, "utf8"), version: String(fs.statSync(f).mtimeMs) });
+  }
+  if (req.method === "POST" && p === "/api/draft-save") {
+    readBody(req).then(d => {
+      const rel = String(d.file || ""), f = under(RQ_DIR, rel);
+      if (!f || !f.endsWith(".md") || !fs.existsSync(f)) throw new Error("no draft " + rel);
+      if (typeof d.text !== "string") throw new Error("missing text");
+      const curVer = String(fs.statSync(f).mtimeMs);
+      if (d.version !== undefined && d.version !== curVer) {
+        const e = new Error("the draft file changed on disk since you loaded it; click Reload file first");
+        e.conflict = true;
+        throw e;
+      }
+      fs.writeFileSync(f, d.text, "utf8");
+      sendJson(res, 200, { ok: true, file: rel, version: String(fs.statSync(f).mtimeMs) });
+    }).catch(e => sendJson(res, e.conflict ? 409 : 400, { ok: false, conflict: !!e.conflict, error: e.message }));
+    return;
   }
   if (req.method === "POST" && p === "/api/path-script") { readBody(req).then(pathScriptRun).then(r => sendJson(res, 200, r)).catch(e => sendJson(res, 400, { error: e.message })); return; }
   if (req.method === "POST" && p === "/api/draft-from-board") { readBody(req).then(d => sendJson(res, 200, draftFromBoard(String(d.name || "")))).catch(e => sendJson(res, 400, { error: e.message })); return; }
