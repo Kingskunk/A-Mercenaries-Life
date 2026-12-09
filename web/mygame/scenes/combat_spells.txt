@@ -903,6 +903,15 @@
   *set spell_fact_condition "hypnotized"
   *set spell_fact_reach "long"
   *set spell_fact_concentration true
+*if (sfl_id = "stinking_cloud")
+  *set spell_fact_found true
+  *set spell_fact_name "Stinking Cloud"
+  *set spell_fact_resolution "save"
+  *set spell_fact_save_ability "constitution"
+  *set spell_fact_slot_level 3
+  *set spell_fact_target "spot"
+  *set spell_fact_reach "long"
+  *set spell_fact_concentration true
 *return
 *comment GEN:END spell_facts_lookup
 
@@ -2739,6 +2748,80 @@ You sweep your hand through the air, and a slow, twisting weave of colour unfold
     *line_break
   *set rmh_pi + 1
   *goto resolve_maddening_hex_print_loop
+*return
+
+*comment STINKING CLOUD (Bard and Wizard, and the Fiend at warlock 5; 3rd level, 2024 rules, 2026-12-09). A 20-foot sphere of gas: here a
+*comment "stinking_cloud" terrain piece at the target's spot, owned by the player, for 10 rounds (combat_begin_round clears it then; concentration_reconcile
+*comment ends the spell when it is gone). Nobody saves when it is cast: a foe that starts its turn there saves then (stinking_cloud_turn). Foes only, as
+*comment the other spot spells. Undead, constructs and anything immune to poison breathe it untroubled.
+*label resolve_cast_stinking_cloud
+*gosub spend_slot_from 3
+*gosub_scene combat_dice concentration_begin "combat_player_" "stinking_cloud"
+*if (not(combat_conc_ended_banner = ""))
+  ${combat_conc_ended_banner}
+  *line_break
+*temp rsc_pos {(("combat_enemy" & combat_active_target) & "_position")}
+*comment The first open terrain slot takes the cloud. Each slot is named outright (quicktest walks every branch, so a slot number built at run time could name a slot that does not exist).
+*if (combat_terrain1_type = "none")
+  *set combat_terrain1_type "stinking_cloud"
+  *set combat_terrain1_owner "combat_player_"
+  *set combat_terrain1_position rsc_pos
+  *set combat_terrain1_until (combat_round + 10)
+  *set combat_terrain1_capacity 0
+  *set combat_terrain1_blocks_los false
+*elseif (combat_terrain2_type = "none")
+  *set combat_terrain2_type "stinking_cloud"
+  *set combat_terrain2_owner "combat_player_"
+  *set combat_terrain2_position rsc_pos
+  *set combat_terrain2_until (combat_round + 10)
+  *set combat_terrain2_capacity 0
+  *set combat_terrain2_blocks_los false
+*elseif (combat_terrain3_type = "none")
+  *set combat_terrain3_type "stinking_cloud"
+  *set combat_terrain3_owner "combat_player_"
+  *set combat_terrain3_position rsc_pos
+  *set combat_terrain3_until (combat_round + 10)
+  *set combat_terrain3_capacity 0
+  *set combat_terrain3_blocks_los false
+*elseif (combat_terrain4_type = "none")
+  *set combat_terrain4_type "stinking_cloud"
+  *set combat_terrain4_owner "combat_player_"
+  *set combat_terrain4_position rsc_pos
+  *set combat_terrain4_until (combat_round + 10)
+  *set combat_terrain4_capacity 0
+  *set combat_terrain4_blocks_los false
+You fling a bead of yellow murk at ${combat_enemy_epithet}, and it swells into a heavy, choking cloud that rolls over everything near.
+*line_break
+[b][🤢 Stinking Cloud | Anyone starting a turn in it must make a Constitution save or lose that turn][/b]
+*line_break
+*return
+
+*comment A foe at sct_pos starting its turn in the player's Stinking Cloud. combat_stinking_retching says whether the turn is lost.
+*label stinking_cloud_turn
+*params sct_slot sct_pos
+*set combat_stinking_retching false
+*temp sct_here ((((combat_terrain1_type = "stinking_cloud") and (combat_terrain1_position = sct_pos)) or ((combat_terrain2_type = "stinking_cloud") and (combat_terrain2_position = sct_pos))) or (((combat_terrain3_type = "stinking_cloud") and (combat_terrain3_position = sct_pos)) or ((combat_terrain4_type = "stinking_cloud") and (combat_terrain4_position = sct_pos))))
+*if (not(sct_here))
+  *return
+*temp sct_p (("combat_enemy" & sct_slot) & "_")
+*temp sct_name {(sct_p & "name")}
+*temp sct_kind {(sct_p & "creature_type")}
+*gosub_scene combat_dice defense_flags sct_p "poison"
+*if (((sct_kind = "undead") or (sct_kind = "construct")) or (combat_def_immune))
+  [b][🛡️ ${sct_name} breathes the gas untroubled][/b]
+  *line_break
+  *return
+*set {("combat_save_locked_" & sct_slot)} false
+*gosub_scene combat_dice resolve_save sct_p "constitution" "Constitution" spell_save_dc sct_slot
+*comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
+*if (check_success)
+  *set combat_stinking_retching true
+  $!{combat_enemy_epithet} doubles over in the yellow fog, retching and helpless.
+  *line_break
+  [b][🤢 ${sct_name} is Retching: turn lost][/b]
+*else
+  [b][💨 ${sct_name} holds their breath through the fog][/b]
+*line_break
 *return
 
 *label resolve_cast_shatter

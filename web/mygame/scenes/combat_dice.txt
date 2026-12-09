@@ -3764,6 +3764,16 @@ ${combat_player_dmg_roll_banner}
   *if (combat_terrain4_type = "daggers")
     *set combat_terrain4_type "none"
   *return
+*if (ce_id = "stinking_cloud")
+  *if (combat_terrain1_type = "stinking_cloud")
+    *set combat_terrain1_type "none"
+  *if (combat_terrain2_type = "stinking_cloud")
+    *set combat_terrain2_type "none"
+  *if (combat_terrain3_type = "stinking_cloud")
+    *set combat_terrain3_type "none"
+  *if (combat_terrain4_type = "stinking_cloud")
+    *set combat_terrain4_type "none"
+  *return
 *if (ce_id = "hypnotic_pattern")
   *gosub condition_end_by_source "hypnotized" (ce_prefix & "hypnotic_pattern")
   *return
@@ -4156,6 +4166,12 @@ ${combat_conc_pending}
 *comment Cloud of Daggers (2026-12-09) ends when its blades are gone (their 10 rounds run out at the start of a round).
 *if (combat_player_concentrating = "cloud_of_daggers")
   *if ((((combat_terrain1_type = "daggers") or (combat_terrain2_type = "daggers")) or (combat_terrain3_type = "daggers")) or (combat_terrain4_type = "daggers"))
+    *return
+  *gosub concentration_end "combat_player_"
+  *return
+*comment Stinking Cloud (2026-12-09) ends when its cloud is gone (its 10 rounds run out at the start of a round).
+*if (combat_player_concentrating = "stinking_cloud")
+  *if ((((combat_terrain1_type = "stinking_cloud") or (combat_terrain2_type = "stinking_cloud")) or (combat_terrain3_type = "stinking_cloud")) or (combat_terrain4_type = "stinking_cloud"))
     *return
   *gosub concentration_end "combat_player_"
   *return

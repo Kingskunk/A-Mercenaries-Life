@@ -1,0 +1,57 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "seed": 3,
+  "preset": "Cadre Dread Warlock",
+  "_why": "Stinking Cloud (2026-12-09, 2024 rules): the Fiend knows it at warlock 5. The cloud settles on the foe's spot with no save on the cast; each foe that starts its turn there makes a Constitution save or loses the turn. Undead (the wight) breathe it untroubled.",
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "character_level": 5,
+    "combat_lib_1": "young_frost_giant",
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "combat_lib_2": "wight",
+    "warlock_patron": "fiend",
+    "warlock_patron_title": "The Fiend",
+    "feature_fiend_spells": true,
+    "pact_slots_max": 2,
+    "pact_slots": 2,
+    "pact_slot_level": 3
+  },
+  "steps": [
+    {
+      "pick": "[Stinking Cloud]"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "known_stinking_cloud",
+    "pact_slots",
+    "combat_player_concentrating",
+    "combat_terrain1_type",
+    "combat_terrain1_position",
+    "combat_stinking_retching"
+  ],
+  "expect": {
+    "text": [
+      "Young Frost Giant is Retching: turn lost",
+      "Wight breathes the gas untroubled"
+    ],
+    "vars": {
+      "known_stinking_cloud": true,
+      "pact_slots": 1
+    }
+  }
+}

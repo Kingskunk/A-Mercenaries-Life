@@ -2374,6 +2374,8 @@
   *set spell_range_tag "ranged"
 *if (check_skill = "Hypnotic Pattern")
   *set spell_range_tag "ranged"
+*if (check_skill = "Stinking Cloud")
+  *set spell_range_tag "ranged"
 *if (check_skill = "Ray of Frost")
   *if (spell_range_at > combat_reach_medium)
     *set spell_in_range false
@@ -5284,6 +5286,7 @@
 *temp spell_reach_ok_heat_metal combat_in_medium
 *temp spell_reach_ok_fireball combat_in_long
 *temp spell_reach_ok_hypnotic_pattern combat_in_long
+*temp spell_reach_ok_stinking_cloud combat_in_long
 *comment GEN:END spell_reach_flags
 *comment Tell the player why a short-reach spell or weapon has gone from the menu, instead of letting it vanish without a word.
 *if ((combat_in_long) and (not(combat_in_medium)))
@@ -5689,6 +5692,13 @@
   *if ((combat_has_pool_3) or (slot_left_3 > 0))
     *gosub combat_eval_spell_why "action" cw_slot_3 false "" spell_reach_ok_hypnotic_pattern
     *set combat_why_hypnotic_pattern combat_why_res
+*comment STINKING CLOUD (2026-12-09, 2024 rules): 3rd level, a lasting cloud on one spot (a "stinking_cloud" terrain piece, 10 rounds). No upcast, so one
+*comment button. Long reach (90 feet). The Fiend knows it from level 5 (refresh_known_spells).
+*temp combat_why_stinking_cloud "unowned"
+*if (((held_stinking_cloud) and ((not(class_prepares)) or (prepared_stinking_cloud))) or (known_stinking_cloud))
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_3 false "" spell_reach_ok_stinking_cloud
+    *set combat_why_stinking_cloud combat_why_res
 *temp combat_why_hideous_laughter "unowned"
 *temp combat_why_hideous_laughter_2 "unowned"
 *temp combat_why_hideous_laughter_3 "unowned"
@@ -7593,6 +7603,13 @@
       *gosub_scene combat_movement fight_pick_target
       *set combat_current_spell_id "hypnotic_pattern"
       *gosub_scene combat_spells resolve_cast_hypnotic_pattern
+      *goto fight_action_spent
+
+  *if (combat_why_stinking_cloud = "")
+    # [b][ACTION][/b] [b][Stinking Cloud][/b] Settle a choking yellow fog over ${combat_enemy_epithet} and anyone beside them.@{show_stat_hints  [Constitution Save]|}
+      *gosub_scene combat_movement fight_pick_target
+      *set combat_current_spell_id "stinking_cloud"
+      *gosub_scene combat_spells resolve_cast_stinking_cloud
       *goto fight_action_spent
 
   *if (combat_why_faerie_fire = "")
@@ -13245,6 +13262,13 @@ ${fes_banner}
         *line_break
         [b][🌀 ${combat_enemy_name} is Spellbound: turn lost][/b]
         *line_break
+        *set combat_turn_advanced_this_page true
+        *set cnt_stun_stop true
+    *comment STINKING CLOUD (2026-12-09): a foe that starts its turn in the cloud makes a Constitution save; on a failure it can take no action or bonus
+    *comment action, so here the whole turn is lost (it does not walk out of the gas either).
+    *if ((not(cnt_stun_stop)) and (not((combat_player_surprise) and (cnt_first_pass))))
+      *gosub_scene combat_spells stinking_cloud_turn cnt_slot cnt_web_from
+      *if (combat_stinking_retching)
         *set combat_turn_advanced_this_page true
         *set cnt_stun_stop true
     *comment COMMAND (2026-11-20): a foe that failed its save obeys the word on this turn, and the word is used up whether it could obey or not (a stunned or
