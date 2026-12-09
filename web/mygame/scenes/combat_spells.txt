@@ -804,6 +804,36 @@
   *set spell_fact_slot_level 2
   *set spell_fact_target "self"
   *set spell_fact_concentration true
+*if (sfl_id = "blur")
+  *set spell_fact_found true
+  *set spell_fact_name "Blur"
+  *set spell_fact_resolution "effect"
+  *set spell_fact_slot_level 2
+  *set spell_fact_target "self"
+  *set spell_fact_concentration true
+*if (sfl_id = "mirror_image")
+  *set spell_fact_found true
+  *set spell_fact_name "Mirror Image"
+  *set spell_fact_resolution "effect"
+  *set spell_fact_slot_level 2
+  *set spell_fact_target "self"
+*if (sfl_id = "heroism")
+  *set spell_fact_found true
+  *set spell_fact_name "Heroism"
+  *set spell_fact_resolution "effect"
+  *set spell_fact_slot_level 1
+  *set spell_fact_target "self"
+  *set spell_fact_concentration true
+*if (sfl_id = "ray_of_enfeeblement")
+  *set spell_fact_found true
+  *set spell_fact_name "Ray of Enfeeblement"
+  *set spell_fact_resolution "save"
+  *set spell_fact_save_ability "constitution"
+  *set spell_fact_slot_level 2
+  *set spell_fact_target "one"
+  *set spell_fact_condition "enfeebled"
+  *set spell_fact_reach "medium"
+  *set spell_fact_concentration true
 *return
 *comment GEN:END spell_facts_lookup
 
@@ -2304,6 +2334,32 @@ ${combat_web_burn_banner}
 *else
   [b][💨 ${combat_enemy_name} shrugs off the hold][/b]
   *line_break
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment RAY OF ENFEEBLEMENT (Warlock and Wizard, 2nd level, 2024 rules, 2026-12-09): Action, concentration up to 10 rounds, Constitution save. A failure
+*comment leaves the foe Enfeebled (combat_enemyN_enfeebled, src "combat_player_ray_of_enfeeblement"): disadvantage on its weapon attacks that are not ranged
+*comment (its Strength attacks) and 1d8 off the damage of every hit it lands on the player (combat_dice.txt). It repeats the save at the end of each of its turns
+*comment (condition_tick). A success gives disadvantage on its next attack (the Sap flag) and the spell ends. No upcast.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label resolve_cast_ray_of_enfeeblement
+*gosub spend_slot_from 2
+*gosub_scene combat_dice concentration_begin "combat_player_" "ray_of_enfeeblement"
+A black beam leaps from your hand to ${combat_enemy_epithet}.
+*line_break
+*temp roe_p (("combat_enemy" & combat_active_target) & "_")
+*gosub_scene combat_dice resolve_save roe_p "constitution" "Constitution" spell_save_dc combat_active_target
+*comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
+*if (check_success)
+  *gosub_scene combat_dice condition_apply roe_p "enfeebled" 10 spell_save_dc "combat_player_ray_of_enfeeblement"
+  [b][🥀 ${combat_enemy_name} is Enfeebled][/b]
+  *line_break
+*else
+  *set {(roe_p & "sapped")} true
+  [b][💨 ${combat_enemy_name} shrugs off the ray, and its next attack falters][/b]
+  *line_break
+  *gosub_scene combat_dice concentration_end "combat_player_"
+*gosub_scene combat_prose print_concentration_ended_banner
 *return
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

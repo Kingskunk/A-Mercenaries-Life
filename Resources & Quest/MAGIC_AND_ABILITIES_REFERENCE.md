@@ -120,6 +120,10 @@ The player-facing card must identify one of these states:
 | Hellish Rebuke | Combat | Free to arm; next damaging enemy attack spends reaction and Pact slot, then deals `2d10` Fire, Dexterity save for half. |
 | Hex | Combat | Bonus action, Medium Reach; attack-roll hits add `1d6` Necrotic for the fight; no concentration system. |
 | Hideous Laughter | Combat | Action, Medium Reach, concentration up to 10 rounds; Wisdom save or Laughing and Prone: loses its turns, no reactions, repeats the save at the end of each turn. The 2024 re-save on taking damage is not built. |
+| Heroism | Combat | Action, self, concentration up to 10 rounds (2026-12-09): immune to Frightened, and temporary HP up to the casting modifier on the cast and at the start of each round. No upcast here (its extra targets would be allies). |
+| Blur | Combat | 2nd level. Action, self, concentration up to 10 rounds (2026-12-09): attack rolls against you have disadvantage ("Blurred"). One button; spends the lowest slot of 2nd level or higher. |
+| Mirror Image | Combat | 2nd level. Action, self, 10 rounds, no concentration (2026-12-09): three duplicates; an attack roll that hits rolls a d6 per duplicate, and any 3 or higher means a duplicate takes the hit and vanishes. |
+| Ray of Enfeeblement | Combat | 2nd level. Action, Medium Reach, concentration up to 10 rounds (2026-12-09): Constitution save or Enfeebled: disadvantage on its melee weapon attacks and 1d8 off each hit on the player; repeats the save at the end of each turn. A save gives disadvantage on its next attack, and the spell ends. |
 | Hunter's Mark | Combat | Bonus action, Medium Reach; weapon hits add `1d6` Force for 10 rounds; orphaned mark moves without another cast. |
 | Ice Knife | Combat | Action, Medium Reach spell attack for `1d10` Piercing; then, hit or miss, the target's spot bursts: Dexterity save each or `2d6` Cold. 1st level only. |
 | Mage Armor | Combat / Exploration | Action; base AC 13 + Dexterity for 24 hours while body gear is cloth and no armored headpiece is worn; sidebar cast supported. |

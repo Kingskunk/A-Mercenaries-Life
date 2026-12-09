@@ -58,6 +58,14 @@
       *set aidr_cut combat_enemy_dmg_dealt
     *set combat_enemy_dmg_dealt - aidr_cut
     *set combat_incoming_dmg_suffix "${combat_incoming_dmg_suffix} (-${aidr_cut} Heavy Armor Master)"
+*comment Enfeebled (Ray of Enfeeblement, 2026-12-09): the attacker's damage loses 1d8, never below 0.
+*if (({(("combat_enemy" & combat_active_target) & "_enfeebled")} > 0) and (combat_enemy_dmg_dealt > 0))
+  *temp aidr_enf 0
+  *rand aidr_enf 1 8
+  *if (aidr_enf > combat_enemy_dmg_dealt)
+    *set aidr_enf combat_enemy_dmg_dealt
+  *set combat_enemy_dmg_dealt - aidr_enf
+  *set combat_incoming_dmg_suffix "${combat_incoming_dmg_suffix} (-${aidr_enf} Enfeebled)"
 *return
 
 *comment Adjusts combat_player_dmg_dealt (damage the player just dealt) by
@@ -969,6 +977,16 @@ ${combat_player_dmg_roll_banner}
       *set combat_enemy_disadvantage true
       *set cea_atk_sapped true
       *set {(("combat_enemy" & combat_active_target) & "_sapped")} false
+    *comment Blur (2026-12-09): while the player concentrates on it, every attack roll against them has disadvantage.
+    *temp cea_def_blurred false
+    *if (combat_player_concentrating = "blur")
+      *set combat_enemy_disadvantage true
+      *set cea_def_blurred true
+    *comment Enfeebled (Ray of Enfeeblement, 2026-12-09): a weapon attack that is not ranged (a Strength attack) has disadvantage.
+    *temp cea_atk_enfeebled false
+    *if ((({(("combat_enemy" & combat_active_target) & "_enfeebled")} > 0) and (combat_enemy_cast_spell = "")) and (not(combat_enemy_weapon_type = "ranged")))
+      *set combat_enemy_disadvantage true
+      *set cea_atk_enfeebled true
     *comment A restrained attacker (a Web, a net, Ensnaring's vines) has disadvantage (RAW).
     *temp cea_atk_restrained false
     *if ({(("combat_enemy" & combat_active_target) & "_restrained")} > 0)
@@ -1064,6 +1082,10 @@ ${combat_player_dmg_roll_banner}
         *set cea_adv_label " (Disadvantage — Restrained)"
       *elseif (cea_atk_sapped)
         *set cea_adv_label " (Disadvantage — Sapped)"
+      *elseif (cea_def_blurred)
+        *set cea_adv_label " (Disadvantage: Blurred)"
+      *elseif (cea_atk_enfeebled)
+        *set cea_adv_label " (Disadvantage: Enfeebled)"
       *else
         *set cea_adv_label " (Disadvantage)"
     *if (cea_adv)
@@ -1208,6 +1230,23 @@ ${combat_player_dmg_roll_banner}
           *rand cea_insp_ac 1 bard_inspiration_die_sides
           *set cea_dc (cea_dc + cea_insp_ac)
           *set combat_enemy_hit_success (combat_enemy_atk_total >= cea_dc)
+    *comment MIRROR IMAGE (2026-12-09, 2024 rules): an attack roll that hits rolls a d6 for each duplicate left; any 3 or higher and a duplicate takes the hit and vanishes.
+    *temp cea_mi_str ""
+    *if ((combat_enemy_hit_success) and ((mirror_images > 0) and (combat_round <= mirror_expires_round)))
+      *temp cea_mi_i 0
+      *temp cea_mi_hit false
+      *label cea_mirror_loop
+      *if (cea_mi_i < mirror_images)
+        *temp cea_mi_d 0
+        *rand cea_mi_d 1 6
+        *if (cea_mi_d >= 3)
+          *set cea_mi_hit true
+        *set cea_mi_i + 1
+        *goto cea_mirror_loop
+      *if (cea_mi_hit)
+        *set mirror_images - 1
+        *set combat_enemy_hit_success false
+        *set cea_mi_str " (a duplicate takes it, ${mirror_images} left)"
     *if (combat_enemy_hit_success)
       *if ((cea_nat20) or ((combat_player_paralyzed > 0) and (combat_enemy_range <= 0)))
         *set combat_enemy_crit true
@@ -1243,7 +1282,7 @@ ${combat_player_dmg_roll_banner}
         *set cea_ac_str " (Shield cannot stop this hit)"
       *else
         *set cea_ac_str " (Shield not needed)"
-    *set {(cea_atk_bannername)} "[b][🎲 ${combat_enemy_name} Attack Roll: ${cea_roll} ${cea_atk_bonus_str}${combat_high_ground_attack_label}${cea_adv_label}${cea_bane_str}${cea_bw_str} = ${combat_enemy_atk_total} vs AC ${cea_dc}${cea_ac_str} — ${cea_atk_verdict}][/b]"
+    *set {(cea_atk_bannername)} "[b][🎲 ${combat_enemy_name} Attack Roll: ${cea_roll} ${cea_atk_bonus_str}${combat_high_ground_attack_label}${cea_adv_label}${cea_bane_str}${cea_bw_str} = ${combat_enemy_atk_total} vs AC ${cea_dc}${cea_ac_str} — ${cea_atk_verdict}${cea_mi_str}][/b]"
   *set combat_enemy_dmg_dealt 0
   *set combat_agathys_triggered false
   *set combat_agathys_shattered false
@@ -3154,6 +3193,9 @@ ${combat_player_dmg_roll_banner}
 
 *label condition_apply
 *params ca_prefix ca_name ca_rounds ca_dc ca_src
+*comment Heroism (2026-12-09): the player is immune to Frightened while they concentrate on it.
+*if (((ca_name = "frightened") and (ca_prefix = "combat_player_")) and (combat_player_concentrating = "heroism"))
+  *return
 *if (ca_name = "poisoned")
   *temp ca_def_p ca_prefix
   *if (ca_prefix = "combat_player_")
@@ -3240,6 +3282,30 @@ ${combat_player_dmg_roll_banner}
       [b][😌 You shake off the fear][/b]
     *else
       [b][😌 ${ct_fr_name} shakes off the fear][/b]
+    *line_break
+*comment ENFEEBLED (Ray of Enfeeblement, 2026-12-09): a Constitution save at the end of each of its turns; a success ends it.
+*gosub condition_has ct_prefix "enfeebled"
+*if (condition_result)
+  *temp ct_en_rounds {(ct_prefix & "enfeebled")}
+  *temp ct_en_dc {(ct_prefix & "enfeebled_dc")}
+  *temp ct_en_name {(ct_prefix & "name")}
+  *temp ct_en_holds true
+  *if (ct_en_dc > 0)
+    *set {("combat_save_locked_" & ct_lock)} false
+    *gosub resolve_save ct_prefix "constitution" "Constitution" ct_en_dc ct_lock
+    *set ct_en_holds check_success
+  *if (ct_en_holds)
+    *temp ct_en_left (ct_en_rounds - 1)
+    *if (ct_en_left <= 0)
+      *gosub condition_end ct_prefix "enfeebled"
+    *else
+      *set {(ct_prefix & "enfeebled")} ct_en_left
+  *else
+    *gosub condition_end ct_prefix "enfeebled"
+    *if (ct_prefix = "combat_player_")
+      [b][💪 Your strength comes back][/b]
+    *else
+      [b][💪 ${ct_en_name}'s strength comes back][/b]
     *line_break
 *comment LAUGHING (Hideous Laughter, 2026-12-09): the same shape as Paralyzed below. A success ends the laughter; the bearer is still Prone and stands on a later turn.
 *gosub condition_has ct_prefix "laughing"
@@ -3613,6 +3679,9 @@ ${combat_player_dmg_roll_banner}
 *if (ce_id = "hideous_laughter")
   *gosub condition_end_by_source "laughing" (ce_prefix & "hideous_laughter")
   *return
+*if (ce_id = "ray_of_enfeeblement")
+  *gosub condition_end_by_source "enfeebled" (ce_prefix & "ray_of_enfeeblement")
+  *return
 *if (ce_id = "blade_ward")
   *if (ce_prefix = "combat_player_")
     *set blade_ward_rounds 0
@@ -3921,6 +3990,20 @@ ${combat_conc_pending}
       *return
     *set crff_i + 1
     *goto crff_loop
+  *gosub concentration_end "combat_player_"
+  *return
+*comment Ray of Enfeeblement (2026-12-09) ends once no living foe still carries its enfeebled: a save, its 10 rounds run out, or the foe dead.
+*if (combat_player_concentrating = "ray_of_enfeeblement")
+  *temp croe_i 1
+  *label croe_loop
+  *if (croe_i <= combat_enemy_count)
+    *temp croe_hp {(("combat_enemy" & croe_i) & "_hp")}
+    *temp croe_c {(("combat_enemy" & croe_i) & "_enfeebled")}
+    *temp croe_src {(("combat_enemy" & croe_i) & "_enfeebled_src")}
+    *if (((croe_hp > 0) and (croe_c > 0)) and (croe_src = "combat_player_ray_of_enfeeblement"))
+      *return
+    *set croe_i + 1
+    *goto croe_loop
   *gosub concentration_end "combat_player_"
   *return
 *comment Hideous Laughter (2026-12-09) ends once no living foe still carries its laughing: a save, its 10 rounds run out, or the foe dead.

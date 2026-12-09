@@ -228,7 +228,19 @@
       text: "A breath of silver mist folds around you, and you step out of it thirty feet away. Nothing that was waiting for you to move gets its blow in." },
     { id: "invisibility", name: "Invisibility", level: 2, schools: "Illusion",
       time: "Action", components: "V, S, M", duration: "Concentration, an hour",
-      text: "The light bends round you and slides off, and no eye finds you. It lasts while you hold your focus, and ends the moment you strike or work another spell." }
+      text: "The light bends round you and slides off, and no eye finds you. It lasts while you hold your focus, and ends the moment you strike or work another spell." },
+    { id: "blur", name: "Blur", level: 2, schools: "Illusion",
+      time: "Action", range: "Self", components: "V", duration: "Concentration, ten rounds",
+      text: "Your outline shimmers and smears, never quite where the eye says it is. Every blow aimed at you has to guess, and most guess badly." },
+    { id: "mirror_image", name: "Mirror Image", level: 2, schools: "Illusion",
+      time: "Action", range: "Self", components: "V, S", duration: "Ten rounds",
+      text: "Three copies of you step out of the air and move as you move. A blow that finds you may find one of them instead, and the copy it strikes is gone." },
+    { id: "heroism", name: "Heroism", level: 1, schools: "Enchantment",
+      time: "Action", range: "Self", components: "V, S", duration: "Concentration, ten rounds",
+      text: "A steadiness that no fear can shake. While you hold it, every turn brings back a little grit, as temporary hit points equal to your casting modifier." },
+    { id: "ray_of_enfeeblement", name: "Ray of Enfeeblement", level: 2, schools: "Necromancy",
+      time: "Action", components: "V, S", duration: "Concentration, ten rounds",
+      text: "A black beam that saps the strength from whatever it touches. A foe that fails to throw it off swings slow and lands soft until it shakes the weakness loose." }
   ];
 
   // The stat fields that can hold a spell id. The sidebar reads all of them rather than branching on
@@ -308,7 +320,11 @@
     "shatter": ["wizard","bard","warlock"],
     "scorching_ray": ["wizard"],
     "misty_step": ["warlock","wizard"],
-    "invisibility": ["bard","warlock","wizard"]
+    "invisibility": ["bard","warlock","wizard"],
+    "blur": ["wizard"],
+    "mirror_image": ["warlock","wizard"],
+    "heroism": ["bard"],
+    "ray_of_enfeeblement": ["warlock","wizard"]
     };
   var SPELL_LEVELS = {
       "absorb_elements": 1,
@@ -353,7 +369,11 @@
     "shatter": 2,
     "scorching_ray": 2,
     "misty_step": 2,
-    "invisibility": 2
+    "invisibility": 2,
+    "blur": 2,
+    "mirror_image": 2,
+    "heroism": 1,
+    "ray_of_enfeeblement": 2
     };
   var SPELL_CONCENTRATION = {
       "blade_ward": true,
@@ -367,7 +387,10 @@
     "hideous_laughter": true,
     "hold_person": true,
     "web": true,
-    "invisibility": true
+    "invisibility": true,
+    "blur": true,
+    "heroism": true,
+    "ray_of_enfeeblement": true
     };
   // Combat facts and schools generated from tools/spell_book.json (cantrips + learnable).
   var SPELL_FACTS = {
@@ -426,7 +449,11 @@
     "shatter": {"name":"Shatter","level":2,"school":"Evocation","range":"ranged","reach":"medium","combat":{"cost":"action","slot_level":2,"resolution":"save","save_ability":"constitution","half_on_save":true,"damage_dice":"3d8","damage_type":"thunder","add_casting_mod":false,"upcast":{"damage_dice":"1d8"},"duration":"Instantaneous","area":"The target and every foe at its spot","effect":"Constructs have disadvantage on the save","target":"spot","npc_lines":true}},
     "scorching_ray": {"name":"Scorching Ray","level":2,"school":"Evocation","range":"ranged","reach":"long","combat":{"cost":"action","slot_level":2,"resolution":"attack","attack_kind":"ranged_spell","damage_dice":"2d6","damage_type":"fire","add_casting_mod":false,"projectiles":3,"upcast":{"projectiles":1},"duration":"Instantaneous","target":"one","npc_lines":true}},
     "misty_step": {"name":"Misty Step","level":2,"school":"Conjuration","combat":{"cost":"bonus","slot_level":2,"resolution":"effect","duration":"Instant","area":"Self","target":"self","effect":"Teleport one range band nearer or farther, provoking no opportunity attack"}},
-    "invisibility": {"name":"Invisibility","level":2,"school":"Illusion","concentration":true,"combat":{"cost":"action","slot_level":2,"resolution":"effect","duration":"Concentration, up to 1 hour","area":"Self","target":"self","effect":"Unseen: hidden until you attack, deal damage or cast a spell"}}
+    "invisibility": {"name":"Invisibility","level":2,"school":"Illusion","concentration":true,"combat":{"cost":"action","slot_level":2,"resolution":"effect","duration":"Concentration, up to 1 hour","area":"Self","target":"self","effect":"Unseen: hidden until you attack, deal damage or cast a spell"}},
+    "blur": {"name":"Blur","level":2,"school":"Illusion","concentration":true,"combat":{"cost":"action","slot_level":2,"resolution":"effect","duration":"Concentration, up to 10 rounds","area":"Self","target":"self","effect":"Blurred: attack rolls against you have disadvantage"}},
+    "mirror_image": {"name":"Mirror Image","level":2,"school":"Illusion","combat":{"cost":"action","slot_level":2,"resolution":"effect","duration":"10 rounds","area":"Self","target":"self","effect":"Three duplicates: when an attack roll hits you, roll a d6 for each; any 3 or higher and a duplicate takes the hit and vanishes"}},
+    "heroism": {"name":"Heroism","level":1,"school":"Enchantment","concentration":true,"combat":{"cost":"action","slot_level":1,"resolution":"effect","duration":"Concentration, up to 10 rounds","area":"Self","target":"self","effect":"Immune to Frightened; temporary hit points equal to your casting modifier at the start of each of your turns"}},
+    "ray_of_enfeeblement": {"name":"Ray of Enfeeblement","level":2,"school":"Necromancy","concentration":true,"range":"ranged","reach":"medium","combat":{"cost":"action","slot_level":2,"resolution":"save","save_ability":"constitution","duration":"Concentration, up to 10 rounds","area":"One creature","target":"one","effect":"Enfeebled: disadvantage on Strength attacks and -1d8 damage; a save gives disadvantage on its next attack","condition":"enfeebled","npc_lines":false}}
     };
   // A scroll an item grants, keyed by the spell it carries (from tools/gear_catalog.json effect.spell). A spell with no scroll
   // simply never appears among the loose leaves.

@@ -937,6 +937,10 @@
 *set held_scorching_ray false
 *set held_misty_step false
 *set held_invisibility false
+*set held_blur false
+*set held_mirror_image false
+*set held_heroism false
+*set held_ray_of_enfeeblement false
 *gosub book_scan "wizard_spell" 12
 *gosub book_scan "warlock_spell" 6
 *gosub book_scan "bard_spell" 8
@@ -985,6 +989,10 @@
 *set known_scorching_ray (((((held_scorching_ray) or (race_cantrip = "scorching_ray")) or (race_cantrip_2 = "scorching_ray")) and ((not(class_prepares)) or (prepared_scorching_ray))) and (not(spells_blocked)))
 *set known_misty_step (((((held_misty_step) or (race_cantrip = "misty_step")) or (race_cantrip_2 = "misty_step")) and ((not(class_prepares)) or (prepared_misty_step))) and (not(spells_blocked)))
 *set known_invisibility (((((held_invisibility) or (race_cantrip = "invisibility")) or (race_cantrip_2 = "invisibility")) and ((not(class_prepares)) or (prepared_invisibility))) and (not(spells_blocked)))
+*set known_blur (((((held_blur) or (race_cantrip = "blur")) or (race_cantrip_2 = "blur")) and ((not(class_prepares)) or (prepared_blur))) and (not(spells_blocked)))
+*set known_mirror_image (((((held_mirror_image) or (race_cantrip = "mirror_image")) or (race_cantrip_2 = "mirror_image")) and ((not(class_prepares)) or (prepared_mirror_image))) and (not(spells_blocked)))
+*set known_heroism (((((held_heroism) or (race_cantrip = "heroism")) or (race_cantrip_2 = "heroism")) and ((not(class_prepares)) or (prepared_heroism))) and (not(spells_blocked)))
+*set known_ray_of_enfeeblement (((((held_ray_of_enfeeblement) or (race_cantrip = "ray_of_enfeeblement")) or (race_cantrip_2 = "ray_of_enfeeblement")) and ((not(class_prepares)) or (prepared_ray_of_enfeeblement))) and (not(spells_blocked)))
 *comment GEN:END spell_book_refresh
 *comment Otherworldly Leap lets the Warlock cast Jump, so the Warlock knows it.
 *if ((inv_otherworldly_leap) and (not(spells_blocked)))
@@ -1153,6 +1161,14 @@
   *set held_misty_step true
 *if (hm_id = "invisibility")
   *set held_invisibility true
+*if (hm_id = "blur")
+  *set held_blur true
+*if (hm_id = "mirror_image")
+  *set held_mirror_image true
+*if (hm_id = "heroism")
+  *set held_heroism true
+*if (hm_id = "ray_of_enfeeblement")
+  *set held_ray_of_enfeeblement true
 *return
 
 *comment BOOK CLEAR EXTRA: empties every slot after the first of every class (the Dev Hub's reset back to a level 1 loadout; a preset then sets slot 1 itself).
@@ -1252,6 +1268,10 @@
 *set prepared_scorching_ray false
 *set prepared_misty_step false
 *set prepared_invisibility false
+*set prepared_blur false
+*set prepared_mirror_image false
+*set prepared_heroism false
+*set prepared_ray_of_enfeeblement false
 *set prepared_count 0
 *set prepared_count (prepared_count + 0)
 *return
@@ -1476,6 +1496,26 @@
     *set prepared_count + 1
   *else
     *set prepared_invisibility false
+*if (prepared_blur)
+  *if (held_blur)
+    *set prepared_count + 1
+  *else
+    *set prepared_blur false
+*if (prepared_mirror_image)
+  *if (held_mirror_image)
+    *set prepared_count + 1
+  *else
+    *set prepared_mirror_image false
+*if (prepared_heroism)
+  *if (held_heroism)
+    *set prepared_count + 1
+  *else
+    *set prepared_heroism false
+*if (prepared_ray_of_enfeeblement)
+  *if (held_ray_of_enfeeblement)
+    *set prepared_count + 1
+  *else
+    *set prepared_ray_of_enfeeblement false
 *return
 
 *comment PREPARE SET: carry one spell, or put it back. prepare_set "magic_missile" true. It refuses to carry what is not in the book, and refuses to go
@@ -1959,6 +1999,50 @@
       *else
         *set prepared_invisibility false
         *set prepare_result "cleared"
+  *if (ps_id = "blur")
+    *if (held_blur)
+      *if (ps_on)
+        *if ((prepared_blur) or (prepared_count < prepared_max))
+          *set prepared_blur true
+          *set prepare_result "set"
+        *else
+          *set prepare_result "full"
+      *else
+        *set prepared_blur false
+        *set prepare_result "cleared"
+  *if (ps_id = "mirror_image")
+    *if (held_mirror_image)
+      *if (ps_on)
+        *if ((prepared_mirror_image) or (prepared_count < prepared_max))
+          *set prepared_mirror_image true
+          *set prepare_result "set"
+        *else
+          *set prepare_result "full"
+      *else
+        *set prepared_mirror_image false
+        *set prepare_result "cleared"
+  *if (ps_id = "heroism")
+    *if (held_heroism)
+      *if (ps_on)
+        *if ((prepared_heroism) or (prepared_count < prepared_max))
+          *set prepared_heroism true
+          *set prepare_result "set"
+        *else
+          *set prepare_result "full"
+      *else
+        *set prepared_heroism false
+        *set prepare_result "cleared"
+  *if (ps_id = "ray_of_enfeeblement")
+    *if (held_ray_of_enfeeblement)
+      *if (ps_on)
+        *if ((prepared_ray_of_enfeeblement) or (prepared_count < prepared_max))
+          *set prepared_ray_of_enfeeblement true
+          *set prepare_result "set"
+        *else
+          *set prepare_result "full"
+      *else
+        *set prepared_ray_of_enfeeblement false
+        *set prepare_result "cleared"
   *if ((prepare_result = "set") or (prepare_result = "cleared"))
     *gosub prepare_count
     *gosub refresh_known_spells
@@ -2104,6 +2188,18 @@
   *if (((not(prepared_invisibility)) and (held_invisibility)) and (prepared_count < prepared_max))
     *set prepared_invisibility true
     *set prepared_count + 1
+  *if (((not(prepared_blur)) and (held_blur)) and (prepared_count < prepared_max))
+    *set prepared_blur true
+    *set prepared_count + 1
+  *if (((not(prepared_mirror_image)) and (held_mirror_image)) and (prepared_count < prepared_max))
+    *set prepared_mirror_image true
+    *set prepared_count + 1
+  *if (((not(prepared_heroism)) and (held_heroism)) and (prepared_count < prepared_max))
+    *set prepared_heroism true
+    *set prepared_count + 1
+  *if (((not(prepared_ray_of_enfeeblement)) and (held_ray_of_enfeeblement)) and (prepared_count < prepared_max))
+    *set prepared_ray_of_enfeeblement true
+    *set prepared_count + 1
   *gosub refresh_known_spells
 *return
 
@@ -2193,6 +2289,12 @@
   *set spell_desc_text "Misty Step—a breath of silver mist folds around you, and you step out of it thirty feet away, past any blade that was waiting for you to move."
 *if (sd_id = "invisibility")
   *set spell_desc_text "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
+*if (sd_id = "blur")
+  *set spell_desc_text "Blur: your body shimmers and smears at the edges, so every blade and arrow aimed at you has to guess where you really are."
+*if (sd_id = "mirror_image")
+  *set spell_desc_text "Mirror Image: three copies of you step out of the air and move as you move, and a foe who swings at you is as likely to cut one of them."
+*if (sd_id = "ray_of_enfeeblement")
+  *set spell_desc_text "Ray of Enfeeblement: a black beam that saps the strength from whatever it touches, so its swings come slow and land soft."
 *return
 
 *comment CAN COPY SPELL: may this character write this spell into their book, and what would it cost? Sets copy_result and copy_cost, and
@@ -2215,7 +2317,7 @@
   *if ((cc_id = "absorb_elements") or ((cc_id = "ray_of_sickness") or ((cc_id = "alarm") or ((cc_id = "cause_fear") or ((cc_id = "comprehend_languages") or ((cc_id = "detect_magic") or ((cc_id = "false_life") or ((cc_id = "feather_fall") or ((cc_id = "grease") or ((cc_id = "identify") or ((cc_id = "jump") or ((cc_id = "mage_armor") or ((cc_id = "magic_missile") or ((cc_id = "shield") or ((cc_id = "burning_hands") or ((cc_id = "thunderwave") or ((cc_id = "chromatic_orb") or ((cc_id = "ice_knife") or (cc_id = "hideous_laughter")))))))))))))))))))
     *set copy_cost 10
     *set copy_result "ok"
-  *if ((cc_id = "blindness") or ((cc_id = "hold_person") or ((cc_id = "web") or ((cc_id = "shatter") or ((cc_id = "scorching_ray") or ((cc_id = "misty_step") or (cc_id = "invisibility")))))))
+  *if ((cc_id = "blindness") or ((cc_id = "hold_person") or ((cc_id = "web") or ((cc_id = "shatter") or ((cc_id = "scorching_ray") or ((cc_id = "misty_step") or ((cc_id = "invisibility") or ((cc_id = "blur") or ((cc_id = "mirror_image") or (cc_id = "ray_of_enfeeblement"))))))))))
     *set copy_cost 20
     *set copy_result "ok"
 *if (copy_result = "ok")
@@ -2296,6 +2398,15 @@
       *set copy_result "already_known"
   *if (cc_id = "invisibility")
     *if (held_invisibility)
+      *set copy_result "already_known"
+  *if (cc_id = "blur")
+    *if (held_blur)
+      *set copy_result "already_known"
+  *if (cc_id = "mirror_image")
+    *if (held_mirror_image)
+      *set copy_result "already_known"
+  *if (cc_id = "ray_of_enfeeblement")
+    *if (held_ray_of_enfeeblement)
       *set copy_result "already_known"
 *if (copy_result = "ok")
   *if (book_room_left < 1)
@@ -2595,7 +2706,15 @@ And the second.
     # Invisibility. Fade from sight until you strike or cast.@{show_stat_hints  [Concentration]|}
       *gosub_scene character_progression learn_spell "warlock" "invisibility" "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
       *goto level_up_warlock_3_done
-  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and (held_shatter and (held_misty_step and held_invisibility))))))))))))
+  *if (not(held_mirror_image))
+    # Mirror Image. Three copies of you share the blows.@{show_stat_hints  [Three duplicates; a hit may strike one]|}
+      *gosub_scene character_progression learn_spell "warlock" "mirror_image" "Mirror Image: three copies of you step out of the air and move as you move, and a foe who swings at you is as likely to cut one of them."
+      *goto level_up_warlock_3_done
+  *if (not(held_ray_of_enfeeblement))
+    # Ray of Enfeeblement. Drain the strength from a foe's blows.@{show_stat_hints  [Constitution save; its blows weaken]|}
+      *gosub_scene character_progression learn_spell "warlock" "ray_of_enfeeblement" "Ray of Enfeeblement: a black beam that saps the strength from whatever it touches, so its swings come slow and land soft."
+      *goto level_up_warlock_3_done
+  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and (held_shatter and (held_misty_step and (held_invisibility and (held_mirror_image and held_ray_of_enfeeblement))))))))))))))
     # You have learned all you can for now.
       *goto level_up_warlock_3_done
   *comment GEN:END warlock_lvl3_pick
@@ -3160,7 +3279,11 @@ And a second.
     # Hideous Laughter. Drop one foe in helpless laughter.@{show_stat_hints  [Wisdom save; Prone, loses its turns]|}
       *gosub_scene character_progression learn_spell "bard" "hideous_laughter" "Hideous Laughter—a joke only the target can hear, and it lands. They fall down laughing, helpless to rise or fight, until their will breaks the spell."
       *goto level_up_bard_2_done
-  *if ((held_bane and (held_charm_person and (held_comprehend_languages and (held_cure_wounds and (held_detect_magic and ((held_disguise_self or (race = "hexblood")) and (held_dissonant_whispers and (held_healing_word and (held_speak_with_animals and (held_thunderwave and (held_faerie_fire and held_hideous_laughter))))))))))))
+  *if (not(held_heroism))
+    # Heroism. Courage, and fresh grit every turn.@{show_stat_hints  [Immune to fear; temporary HP each turn]|}
+      *gosub_scene character_progression learn_spell "bard" "heroism" "Heroism: a steadiness settles into you that no fear can shake, and every breath brings back a little of the grit the fight has worn away."
+      *goto level_up_bard_2_done
+  *if ((held_bane and (held_charm_person and (held_comprehend_languages and (held_cure_wounds and (held_detect_magic and ((held_disguise_self or (race = "hexblood")) and (held_dissonant_whispers and (held_healing_word and (held_speak_with_animals and (held_thunderwave and (held_faerie_fire and (held_hideous_laughter and held_heroism)))))))))))))
     # You have learned all you can for now.
       *goto level_up_bard_2_done
   *comment GEN:END bard_lvl2_pick
@@ -3243,7 +3366,11 @@ And a second.
     # Invisibility. Fade from sight until you strike or cast.@{show_stat_hints  [Concentration]|}
       *gosub_scene character_progression learn_spell "bard" "invisibility" "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
       *goto level_up_bard_3_done
-  *if ((held_bane and (held_charm_person and (held_comprehend_languages and (held_cure_wounds and (held_detect_magic and ((held_disguise_self or (race = "hexblood")) and (held_dissonant_whispers and (held_healing_word and (held_speak_with_animals and (held_thunderwave and (held_faerie_fire and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_shatter and held_invisibility))))))))))))))))
+  *if (not(held_heroism))
+    # Heroism. Courage, and fresh grit every turn.@{show_stat_hints  [Immune to fear; temporary HP each turn]|}
+      *gosub_scene character_progression learn_spell "bard" "heroism" "Heroism: a steadiness settles into you that no fear can shake, and every breath brings back a little of the grit the fight has worn away."
+      *goto level_up_bard_3_done
+  *if ((held_bane and (held_charm_person and (held_comprehend_languages and (held_cure_wounds and (held_detect_magic and ((held_disguise_self or (race = "hexblood")) and (held_dissonant_whispers and (held_healing_word and (held_speak_with_animals and (held_thunderwave and (held_faerie_fire and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_shatter and (held_invisibility and held_heroism)))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_bard_3_done
   *comment GEN:END bard_lvl3_pick
@@ -3589,7 +3716,19 @@ And a second.
     # Invisibility. Fade from sight until you strike or cast.@{show_stat_hints  [Concentration]|}
       *gosub_scene character_progression learn_spell "wizard" "invisibility" "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
       *goto level_up_wizard_3_second
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and held_invisibility))))))))))))))))))))))))))
+  *if (not(held_blur))
+    # Blur. Your outline wavers, hard to strike.@{show_stat_hints  [Attacks against you have disadvantage]|}
+      *gosub_scene character_progression learn_spell "wizard" "blur" "Blur: your body shimmers and smears at the edges, so every blade and arrow aimed at you has to guess where you really are."
+      *goto level_up_wizard_3_second
+  *if (not(held_mirror_image))
+    # Mirror Image. Three copies of you share the blows.@{show_stat_hints  [Three duplicates; a hit may strike one]|}
+      *gosub_scene character_progression learn_spell "wizard" "mirror_image" "Mirror Image: three copies of you step out of the air and move as you move, and a foe who swings at you is as likely to cut one of them."
+      *goto level_up_wizard_3_second
+  *if (not(held_ray_of_enfeeblement))
+    # Ray of Enfeeblement. Drain the strength from a foe's blows.@{show_stat_hints  [Constitution save; its blows weaken]|}
+      *gosub_scene character_progression learn_spell "wizard" "ray_of_enfeeblement" "Ray of Enfeeblement: a black beam that saps the strength from whatever it touches, so its swings come slow and land soft."
+      *goto level_up_wizard_3_second
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and held_ray_of_enfeeblement)))))))))))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_3_second
   *comment GEN:END wizard_lvl3_pick_1
@@ -3704,7 +3843,19 @@ And a second.
     # Invisibility. Fade from sight until you strike or cast.@{show_stat_hints  [Concentration]|}
       *gosub_scene character_progression learn_spell "wizard" "invisibility" "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
       *goto level_up_wizard_3_done
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and held_invisibility))))))))))))))))))))))))))
+  *if (not(held_blur))
+    # Blur. Your outline wavers, hard to strike.@{show_stat_hints  [Attacks against you have disadvantage]|}
+      *gosub_scene character_progression learn_spell "wizard" "blur" "Blur: your body shimmers and smears at the edges, so every blade and arrow aimed at you has to guess where you really are."
+      *goto level_up_wizard_3_done
+  *if (not(held_mirror_image))
+    # Mirror Image. Three copies of you share the blows.@{show_stat_hints  [Three duplicates; a hit may strike one]|}
+      *gosub_scene character_progression learn_spell "wizard" "mirror_image" "Mirror Image: three copies of you step out of the air and move as you move, and a foe who swings at you is as likely to cut one of them."
+      *goto level_up_wizard_3_done
+  *if (not(held_ray_of_enfeeblement))
+    # Ray of Enfeeblement. Drain the strength from a foe's blows.@{show_stat_hints  [Constitution save; its blows weaken]|}
+      *gosub_scene character_progression learn_spell "wizard" "ray_of_enfeeblement" "Ray of Enfeeblement: a black beam that saps the strength from whatever it touches, so its swings come slow and land soft."
+      *goto level_up_wizard_3_done
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and held_ray_of_enfeeblement)))))))))))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_3_done
   *comment GEN:END wizard_lvl3_pick_2
@@ -3905,7 +4056,19 @@ And a second.
     # Invisibility. Fade from sight until you strike or cast.@{show_stat_hints  [Concentration]|}
       *gosub_scene character_progression learn_spell "wizard" "invisibility" "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
       *goto level_up_wizard_4_second
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and held_invisibility))))))))))))))))))))))))))
+  *if (not(held_blur))
+    # Blur. Your outline wavers, hard to strike.@{show_stat_hints  [Attacks against you have disadvantage]|}
+      *gosub_scene character_progression learn_spell "wizard" "blur" "Blur: your body shimmers and smears at the edges, so every blade and arrow aimed at you has to guess where you really are."
+      *goto level_up_wizard_4_second
+  *if (not(held_mirror_image))
+    # Mirror Image. Three copies of you share the blows.@{show_stat_hints  [Three duplicates; a hit may strike one]|}
+      *gosub_scene character_progression learn_spell "wizard" "mirror_image" "Mirror Image: three copies of you step out of the air and move as you move, and a foe who swings at you is as likely to cut one of them."
+      *goto level_up_wizard_4_second
+  *if (not(held_ray_of_enfeeblement))
+    # Ray of Enfeeblement. Drain the strength from a foe's blows.@{show_stat_hints  [Constitution save; its blows weaken]|}
+      *gosub_scene character_progression learn_spell "wizard" "ray_of_enfeeblement" "Ray of Enfeeblement: a black beam that saps the strength from whatever it touches, so its swings come slow and land soft."
+      *goto level_up_wizard_4_second
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and held_ray_of_enfeeblement)))))))))))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_4_second
   *comment GEN:END wizard_lvl4_pick_1
@@ -4020,7 +4183,19 @@ And a second.
     # Invisibility. Fade from sight until you strike or cast.@{show_stat_hints  [Concentration]|}
       *gosub_scene character_progression learn_spell "wizard" "invisibility" "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
       *goto level_up_wizard_4_done
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and held_invisibility))))))))))))))))))))))))))
+  *if (not(held_blur))
+    # Blur. Your outline wavers, hard to strike.@{show_stat_hints  [Attacks against you have disadvantage]|}
+      *gosub_scene character_progression learn_spell "wizard" "blur" "Blur: your body shimmers and smears at the edges, so every blade and arrow aimed at you has to guess where you really are."
+      *goto level_up_wizard_4_done
+  *if (not(held_mirror_image))
+    # Mirror Image. Three copies of you share the blows.@{show_stat_hints  [Three duplicates; a hit may strike one]|}
+      *gosub_scene character_progression learn_spell "wizard" "mirror_image" "Mirror Image: three copies of you step out of the air and move as you move, and a foe who swings at you is as likely to cut one of them."
+      *goto level_up_wizard_4_done
+  *if (not(held_ray_of_enfeeblement))
+    # Ray of Enfeeblement. Drain the strength from a foe's blows.@{show_stat_hints  [Constitution save; its blows weaken]|}
+      *gosub_scene character_progression learn_spell "wizard" "ray_of_enfeeblement" "Ray of Enfeeblement: a black beam that saps the strength from whatever it touches, so its swings come slow and land soft."
+      *goto level_up_wizard_4_done
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and held_ray_of_enfeeblement)))))))))))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_4_done
   *comment GEN:END wizard_lvl4_pick_2
@@ -4143,7 +4318,11 @@ And a second.
     # Invisibility. Fade from sight until you strike or cast.@{show_stat_hints  [Concentration]|}
       *gosub_scene character_progression learn_spell "bard" "invisibility" "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
       *goto level_up_bard_4_done
-  *if ((held_bane and (held_charm_person and (held_comprehend_languages and (held_cure_wounds and (held_detect_magic and ((held_disguise_self or (race = "hexblood")) and (held_dissonant_whispers and (held_healing_word and (held_speak_with_animals and (held_thunderwave and (held_faerie_fire and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_shatter and held_invisibility))))))))))))))))
+  *if (not(held_heroism))
+    # Heroism. Courage, and fresh grit every turn.@{show_stat_hints  [Immune to fear; temporary HP each turn]|}
+      *gosub_scene character_progression learn_spell "bard" "heroism" "Heroism: a steadiness settles into you that no fear can shake, and every breath brings back a little of the grit the fight has worn away."
+      *goto level_up_bard_4_done
+  *if ((held_bane and (held_charm_person and (held_comprehend_languages and (held_cure_wounds and (held_detect_magic and ((held_disguise_self or (race = "hexblood")) and (held_dissonant_whispers and (held_healing_word and (held_speak_with_animals and (held_thunderwave and (held_faerie_fire and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_shatter and (held_invisibility and held_heroism)))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_bard_4_done
   *comment GEN:END bard_lvl4_pick
@@ -4260,7 +4439,15 @@ And a second.
     # Invisibility. Fade from sight until you strike or cast.@{show_stat_hints  [Concentration]|}
       *gosub_scene character_progression learn_spell "warlock" "invisibility" "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
       *goto level_up_warlock_4_done
-  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and (held_shatter and (held_misty_step and held_invisibility))))))))))))
+  *if (not(held_mirror_image))
+    # Mirror Image. Three copies of you share the blows.@{show_stat_hints  [Three duplicates; a hit may strike one]|}
+      *gosub_scene character_progression learn_spell "warlock" "mirror_image" "Mirror Image: three copies of you step out of the air and move as you move, and a foe who swings at you is as likely to cut one of them."
+      *goto level_up_warlock_4_done
+  *if (not(held_ray_of_enfeeblement))
+    # Ray of Enfeeblement. Drain the strength from a foe's blows.@{show_stat_hints  [Constitution save; its blows weaken]|}
+      *gosub_scene character_progression learn_spell "warlock" "ray_of_enfeeblement" "Ray of Enfeeblement: a black beam that saps the strength from whatever it touches, so its swings come slow and land soft."
+      *goto level_up_warlock_4_done
+  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and (held_shatter and (held_misty_step and (held_invisibility and (held_mirror_image and held_ray_of_enfeeblement))))))))))))))
     # You have learned all you can for now.
       *goto level_up_warlock_4_done
   *comment GEN:END warlock_lvl4_pick

@@ -278,6 +278,7 @@
 *set combat_dw_boom_banner ""
 *set blade_ward_rounds 0
 *set blade_ward_just_cast false
+*set mirror_images 0
 *set dodge_active false
 *comment A Rage ending lifts its spell block (equipment.txt recalculate_proficiency); recalculated only then, so other fights are untouched.
 *if (is_raging)
@@ -1318,6 +1319,7 @@
 *set combat_save_quiet false
 *set blade_ward_rounds 0
 *set blade_ward_just_cast false
+*set mirror_images 0
 *set dodge_active false
 *comment A Rage ending lifts its spell block (equipment.txt recalculate_proficiency); recalculated only then, so other fights are untouched.
 *if (is_raging)
@@ -2313,6 +2315,8 @@
   *set spell_range_tag "ranged"
 *if (check_skill = "Scorching Ray")
   *set spell_range_tag "ranged"
+*if (check_skill = "Ray of Enfeeblement")
+  *set spell_range_tag "ranged"
 *if (check_skill = "Ray of Frost")
   *if (spell_range_at > combat_reach_medium)
     *set spell_in_range false
@@ -2371,6 +2375,9 @@
   *if (spell_range_at > combat_reach_medium)
     *set spell_in_range false
 *if (check_skill = "Shatter")
+  *if (spell_range_at > combat_reach_medium)
+    *set spell_in_range false
+*if (check_skill = "Ray of Enfeeblement")
   *if (spell_range_at > combat_reach_medium)
     *set spell_in_range false
 *if (spell_range_tag = "close")
@@ -3931,6 +3938,14 @@
 *comment loses the debuff before that enemy ever actually attacks.
 *set combat_player_actions_left combat_player_actions_max
 *set combat_player_bonus_left combat_player_bonus_max
+*comment Blur and Heroism run up to 10 rounds (combat_player_conc_expires_round, set on the cast). Heroism tops the player's temporary HP up to the casting
+*comment modifier at the start of each round (the player's turn), never stacking: a fixed-value set, so safe to replay.
+*if (((combat_player_concentrating = "blur") or (combat_player_concentrating = "heroism")) and (combat_round > combat_player_conc_expires_round))
+  *gosub_scene combat_dice concentration_end "combat_player_"
+*if ((combat_player_concentrating = "heroism") and (temp_hp < spell_damage_mod))
+  *set temp_hp spell_damage_mod
+*if ((mirror_images > 0) and (combat_round > mirror_expires_round))
+  *set mirror_images 0
 *set combat_player_attacks_left combat_player_attacks_max
 *set combat_player_moves_left combat_player_moves_max
 *set combat_move_touched_difficult_terrain false
@@ -5161,6 +5176,7 @@
 *temp spell_reach_ok_web combat_in_medium
 *temp spell_reach_ok_shatter combat_in_medium
 *temp spell_reach_ok_scorching_ray combat_in_long
+*temp spell_reach_ok_ray_of_enfeeblement combat_in_medium
 *comment GEN:END spell_reach_flags
 *comment Tell the player why a short-reach spell or weapon has gone from the menu, instead of letting it vanish without a word.
 *if ((combat_in_long) and (not(combat_in_medium)))
@@ -5787,6 +5803,37 @@
     *set cw_ms_spec "no_room"
   *gosub combat_eval_spell_why "bonus" cw_slot_2up false cw_ms_spec true
   *set combat_why_misty_step combat_why_res
+*comment BLUR, MIRROR IMAGE and HEROISM (2026-12-09): self-cast spells. Blur and Mirror Image are 2nd level and Heroism 1st, none gains from a higher slot here
+*comment (Heroism's extra targets would be allies), so each has one button and spends the lowest slot it can.
+*temp combat_why_blur "unowned"
+*if (known_blur)
+  *temp cw_blur_spec ""
+  *if (combat_player_concentrating = "blur")
+    *set cw_blur_spec "already_active"
+  *gosub combat_eval_spell_why "action" cw_slot_2up false cw_blur_spec true
+  *set combat_why_blur combat_why_res
+*temp combat_why_mirror_image "unowned"
+*if (known_mirror_image)
+  *temp cw_mi_spec ""
+  *if ((mirror_images > 0) and (combat_round <= mirror_expires_round))
+    *set cw_mi_spec "already_active"
+  *gosub combat_eval_spell_why "action" cw_slot_2up false cw_mi_spec true
+  *set combat_why_mirror_image combat_why_res
+*temp combat_why_heroism "unowned"
+*if (known_heroism)
+  *temp cw_her_spec ""
+  *if (combat_player_concentrating = "heroism")
+    *set cw_her_spec "already_active"
+  *gosub combat_eval_spell_why "action" cw_slot_any false cw_her_spec true
+  *set combat_why_heroism combat_why_res
+*comment RAY OF ENFEEBLEMENT (2026-12-09, 2nd level, no upcast): a beam at one foe in range (no Sight gate: "a creature within range"); a foe already enfeebled is "already_active".
+*temp combat_why_ray_of_enfeeblement "unowned"
+*if (known_ray_of_enfeeblement)
+  *temp cw_roe_spec ""
+  *if ({(("combat_enemy" & combat_active_target) & "_enfeebled")} > 0)
+    *set cw_roe_spec "already_active"
+  *gosub combat_eval_spell_why "action" cw_slot_2up false cw_roe_spec spell_reach_ok_ray_of_enfeeblement
+  *set combat_why_ray_of_enfeeblement combat_why_res
 *temp combat_why_invisibility "unowned"
 *if (known_invisibility)
   *temp cw_inv_spec ""
@@ -7605,6 +7652,56 @@
       The light bends round you and slides away, and you are gone from every eye.
       *line_break
       [b][👻 Invisibility | Concentration][/b]
+      *line_break
+      *goto fight_action_spent
+
+  *if (combat_why_ray_of_enfeeblement = "")
+    # [b][ACTION][/b] [b][Ray of Enfeeblement][/b] Sap the strength from ${combat_med_epithet}'s blows.@{show_stat_hints  [Constitution Save; weaker blows]|}
+      *gosub_scene combat_movement fight_pick_target
+      *gosub_scene combat_spells resolve_cast_ray_of_enfeeblement
+      *goto fight_action_spent
+
+  *if (combat_why_blur = "")
+    # [b][ACTION][/b] [b][Blur][/b] Smear your outline so every blow has to guess where you are.@{show_stat_hints  [Concentration; attacks against you have disadvantage]|}
+      *gosub_scene combat_spells spend_slot_from 2
+      *gosub_scene combat_dice concentration_begin "combat_player_" "blur"
+      *set combat_player_conc_expires_round (combat_round + 9)
+      *if (not(combat_conc_ended_banner = ""))
+        ${combat_conc_ended_banner}
+        *line_break
+      Your body shimmers and smears at the edges, never quite where the eye says it is.
+      *line_break
+      [b][👤 Blurred | Concentration][/b]
+      *line_break
+      *goto fight_action_spent
+
+  *if (combat_why_mirror_image = "")
+    # [b][ACTION][/b] [b][Mirror Image][/b] Call up three copies of yourself to share the blows.@{show_stat_hints  [Three duplicates; a hit may strike one instead]|}
+      *gosub_scene combat_spells spend_slot_from 2
+      *set mirror_images 3
+      *set mirror_expires_round (combat_round + 9)
+      Three copies of you step out of the air and fall into step, each one moving as you move.
+      *line_break
+      [b][👥 Mirror Image | 3 duplicates][/b]
+      *line_break
+      *goto fight_action_spent
+
+  *if (combat_why_heroism = "")
+    # [b][ACTION][/b] [b][Heroism][/b] Steady yourself against fear and draw fresh grit each turn.@{show_stat_hints  [Concentration; immune to Frightened, ${spell_damage_mod} temporary HP each turn]|}
+      *gosub_scene combat_spells spend_slot_from 1
+      *gosub_scene combat_dice concentration_begin "combat_player_" "heroism"
+      *set combat_player_conc_expires_round (combat_round + 9)
+      *if (not(combat_conc_ended_banner = ""))
+        ${combat_conc_ended_banner}
+        *line_break
+      *gosub_scene combat_dice condition_has "combat_player_" "frightened"
+      *if (condition_result)
+        *gosub_scene combat_dice condition_end "combat_player_" "frightened"
+      *if (temp_hp < spell_damage_mod)
+        *set temp_hp spell_damage_mod
+      A steadiness settles into your chest, and the fear that was gathering there has nowhere left to stand.
+      *line_break
+      [b][🦁 Heroism | Concentration | Temporary HP ${temp_hp}][/b]
       *line_break
       *goto fight_action_spent
 

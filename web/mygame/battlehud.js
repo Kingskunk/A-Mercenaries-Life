@@ -306,6 +306,10 @@
     },
     { id: "misty_step", group: "bonus", name: "Misty Step", whyKey: "combat_why_misty_step", blurb: "Step through silver mist, out of a foe's reach." },
     { id: "invisibility", group: "action", name: "Invisibility", whyKey: "combat_why_invisibility", blurb: "Fade from every eye until you strike or cast." },
+    { id: "blur", group: "action", name: "Blur", whyKey: "combat_why_blur", blurb: "Smear your outline so every blow has to guess where you are." },
+    { id: "mirror_image", group: "action", name: "Mirror Image", whyKey: "combat_why_mirror_image", blurb: "Call up three copies of yourself to share the blows." },
+    { id: "heroism", group: "action", name: "Heroism", whyKey: "combat_why_heroism", blurb: "Steady yourself against fear and draw fresh grit each turn." },
+    { id: "ray_of_enfeeblement", group: "action", name: "Ray of Enfeeblement", whyKey: "combat_why_ray_of_enfeeblement", blurb: "Sap the strength from a foe's blows." },
     { id: "web", group: "action", name: "Web", whyKey: "combat_why_web", blurb: "Cast sticky webbing over a foe and the ground around them." },
     {
       id: "hold_person", group: "action", name: "Hold Person", blurb: "Lock one person rigid where they stand.",
