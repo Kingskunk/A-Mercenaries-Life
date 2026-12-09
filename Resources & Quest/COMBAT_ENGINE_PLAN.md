@@ -119,6 +119,7 @@ All seven subclasses are built (table in section 1). What each one left behind:
 ### 3.2a AI work (the user, 2026-11-25)
 
 - **The decision trace is built** (`GAMEPLAY_MECHANICS_RULES.md`, AI decision trace). Enemies set the grease under the player alight (built 2026-11-25); choke points were already held. The Shove into a hazard is built too (2026-11-25). An Engaged enemy on a hazard was checked and needs nothing: a melee one stays to fight, a ranged one already falls back. The Shove, the grease ignition and the terrain step are weighted rolls, not sure things (2026-11-25). A burning enemy uses water too (2026-11-25). The AI terrain list is done; allies use water, set grease alight under foes and shove foes into hazards too (2026-11-25); the trace gaps are tabled (3.2b) (the turn's overall branch, the Net, the chase commit, allies' spells). Trace each new decision as it is added.
+- **To build: waking a sleeping friend (the user, 2026-12-09).** Under Sleep (2024), a creature can spend its action to shake a Drowsy or Asleep ally awake. Enemies and allies should weigh it as risk against reward: wake the sleeper (it fights again, but the waker gives up its attack) or press the attack (the sleeper stays down, and the player gets advantage and critical hits on it). A weighted roll like the Shove and the grease ignition, with a trace line. Today nothing wakes a sleeper but damage or the spell ending.
 
 ### 3.2b Tabled for later (the user, 2026-11-25)
 

@@ -3298,7 +3298,7 @@ ${combat_player_dmg_roll_banner}
     *gosub condition_end ct_prefix "asleep"
   *else
     *set {(ct_prefix & "asleep")} ct_as_left
-*comment DROWSY (Sleep, 2026-12-09): at the end of its next turn, a second Wisdom save. A success ends it; a failure and it falls Asleep for the rounds left.
+*comment DROWSY (Sleep, 2026-12-09): at the end of its next turn, a second Wisdom save. A success ends it; a failure and it falls Asleep (and Prone) for the rounds left.
 *gosub condition_has ct_prefix "drowsy"
 *if (condition_result)
   *temp ct_dr_left ({(ct_prefix & "drowsy")} - 1)
@@ -3311,7 +3311,9 @@ ${combat_player_dmg_roll_banner}
   *gosub condition_end ct_prefix "drowsy"
   *if ((ct_dr_fail) and (ct_dr_left > 0))
     *gosub condition_apply ct_prefix "asleep" ct_dr_left ct_dr_hp ct_dr_src
-    [b][💤 ${ct_dr_name} falls Asleep][/b]
+    *comment Unconscious includes Prone (2024): the sleeper drops, and stands on a later turn once awake, as a laughing foe does.
+    *gosub prone_apply ct_prefix
+    [b][💤 ${ct_dr_name} falls Asleep | Prone][/b]
   *else
     [b][😳 ${ct_dr_name} jerks awake][/b]
   *line_break
