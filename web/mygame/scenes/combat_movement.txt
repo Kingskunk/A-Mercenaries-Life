@@ -535,6 +535,9 @@
   *temp cce_hp {(("combat_enemy" & cce_i) & "_hp")}
   *temp cce_range {(("combat_enemy" & cce_i) & "_range")}
   *temp cce_para {(("combat_enemy" & cce_i) & "_paralyzed")}
+  *comment A laughing foe (Hideous Laughter) is incapacitated as well, so it spoils no shot.
+  *if ({(("combat_enemy" & cce_i) & "_laughing")} > 0)
+    *set cce_para 1
   *temp cce_stun {(("combat_enemy" & cce_i) & "_stunned")}
   *temp cce_stun_last {(("combat_enemy" & cce_i) & "_stun_last_round")}
   *if ((cce_stun > 0) or ((cce_stun_last > 0) and (combat_round <= (cce_stun_last + 1))))

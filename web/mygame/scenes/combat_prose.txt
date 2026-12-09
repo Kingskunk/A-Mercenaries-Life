@@ -709,6 +709,12 @@
   *gosub flavor_spell_dissonant_whispers
 *elseif (combat_current_spell_id = "ray_of_sickness")
   *gosub flavor_spell_ray_of_sickness
+*elseif (combat_current_spell_id = "toll_the_dead")
+  *gosub flavor_spell_toll_the_dead
+*elseif (combat_current_spell_id = "chromatic_orb")
+  *gosub flavor_spell_chromatic_orb
+*elseif (combat_current_spell_id = "ice_knife")
+  *gosub flavor_spell_ice_knife
 *return
 
 *label flavor_spell_fire_bolt
@@ -898,6 +904,18 @@
   You flick your fingers toward ${combat_enemy_epithet}, and a sharp, splitting crash of sound bursts right where they stand.
 *if (fsht_v = 3)
   You throw the spell at ${combat_enemy_epithet}, and the spot they stand on rings like struck metal before the noise breaks apart in a painful burst.
+*return
+
+*label flavor_acid_splash
+*comment Acid Splash cast (2026-12-09). Written for any fight and any foe: no place, light or gear. The bubble bursts on the chosen foe, named through the epithet; the banners that follow say who it caught.
+*temp fas_v 1
+*rand fas_v 1 3
+*if (fas_v = 1)
+  You flick a fat, green bead of acid at ${combat_enemy_epithet}, and it bursts on landing in a hissing spray.
+*if (fas_v = 2)
+  A bubble of acid swells in your palm and you throw it, and it pops over ${combat_enemy_epithet} and spatters everything close by.
+*if (fas_v = 3)
+  You snap your fingers toward ${combat_enemy_epithet}, and a ball of acid bursts out of nothing above them and rains down, smoking where it lands.
 *return
 
 *label flavor_arms_of_hadar
@@ -1135,6 +1153,42 @@
   $!{combat_enemy_epithet} shudders against the hold, every muscle taut and frozen in place.
 *if (fhpt_v = 3)
   A tremor runs through ${combat_enemy_epithet}, held rigid where they stand, breath hissing through clenched teeth.
+*return
+
+*label flavor_faerie_fire
+*comment Faerie Fire cast (2026-12-09). Written for any fight and any foe: no place, light or gear. The banners that follow say who it caught.
+*temp fff_v 1
+*rand fff_v 1 3
+*if (fff_v = 1)
+  You sweep your hand toward ${combat_enemy_epithet}, and pale violet light spills over them and everyone beside them like dust.
+*if (fff_v = 2)
+  A shimmer of soft blue and violet sparks drifts down over ${combat_enemy_epithet}, clinging wherever it settles.
+*if (fff_v = 3)
+  You hum one bright note, and a glow blooms around ${combat_enemy_epithet}, searching for anyone close enough to cling to.
+*return
+
+*label flavor_hideous_laughter
+*comment Hideous Laughter cast (2026-12-09). Written for any fight and any foe: no place, light or gear.
+*temp fhl_v 1
+*rand fhl_v 1 3
+*if (fhl_v = 1)
+  You flick a pinch of nothing at ${combat_enemy_epithet} and whisper a joke only they can hear.
+*if (fhl_v = 2)
+  You catch ${combat_enemy_epithet}'s eye and grin, and the spell slips in behind the grin, looking for something to tickle.
+*if (fhl_v = 3)
+  You murmur the punchline of a joke that was never told, and aim it straight at ${combat_enemy_epithet}.
+*return
+
+*label flavor_hideous_laughter_turn
+*comment A laughing enemy losing its turn to Hideous Laughter.
+*temp fhlt_v 1
+*rand fhlt_v 1 3
+*if (fhlt_v = 1)
+  $!{combat_enemy_epithet} rolls on the ground, shaking with helpless laughter, and cannot get up.
+*if (fhlt_v = 2)
+  $!{combat_enemy_epithet} tries to rise, then folds over again, wheezing and shaking.
+*if (fhlt_v = 3)
+  $!{combat_enemy_epithet} lies curled where they fell, gasping between fits of laughter.
 *return
 
 *label flavor_blindness
@@ -1606,6 +1660,12 @@
   *gosub flavor_spell_end_armor_of_agathys
 *elseif (combat_current_spell_id = "ray_of_sickness")
   *gosub flavor_spell_end_ray_of_sickness
+*elseif (combat_current_spell_id = "toll_the_dead")
+  *gosub flavor_spell_end_toll_the_dead
+*elseif (combat_current_spell_id = "chromatic_orb")
+  *gosub flavor_spell_end_chromatic_orb
+*elseif (combat_current_spell_id = "ice_knife")
+  *gosub flavor_spell_end_ice_knife
 *else
   *gosub flavor_spell_end_generic
 *return
@@ -2202,6 +2262,180 @@
     *set fdh "$!{combat_enemy_epithet} strikes, and the rime on your shoulders answers with a crack like breaking ice, and ${combat_enemy_epithet} falls a white, frozen shape."
   *if (fse_v = 5)
     *set fdh "The frost-shell flares as the blow lands, and the cold that lashes back stills ${combat_enemy_epithet} in a heartbeat."
+*return
+
+*label flavor_spell_toll_the_dead
+*comment Toll the Dead (2026-12-09). A Wisdom save: a miss is the foe shaking off the sound, never a dodge.
+*temp ftd_v 1
+*rand ftd_v 1 8
+*if (ftd_v = 1)
+  *set fsh "You point at ${combat_enemy_epithet}, and a single deep bell note sounds from nowhere, and ${combat_enemy_epithet} sags as the cold of it sinks into the chest."
+  *set fsm "You point at ${combat_enemy_epithet}, and the bell note sounds, but ${combat_enemy_epithet} steadies, and the chill slides off."
+*if (ftd_v = 2)
+  *set fsh "A slow, heavy toll rolls out over ${combat_enemy_epithet}, and they sag as the sound drags at them."
+  *set fsm "A slow, heavy toll rolls out over ${combat_enemy_epithet}, who stands firm against it until the note fades."
+*if (ftd_v = 3)
+  *set fsh "The bell rings once, close and dull, and ${combat_enemy_epithet} doubles over as if struck in the chest."
+  *set fsm "The bell rings once, close and dull, and ${combat_enemy_epithet} flinches, then straightens, unhurt."
+*if (ftd_v = 4)
+  *set fsh "You say a single word, and a funeral bell answers it, and ${combat_enemy_epithet} shudders from head to legs as the note passes through."
+  *set fsm "You say a single word, and a funeral bell answers it, but the note washes past ${combat_enemy_epithet} and dies away."
+*if (ftd_v = 5)
+  *set fsh "The toll lands on ${combat_enemy_epithet} like a weight, and they stagger, breath gone ragged."
+  *set fsm "The toll lands on ${combat_enemy_epithet}, and they brace through it and stand firm."
+*if (ftd_v = 6)
+  *set fsh "A bell you cannot see strikes twice, and the second note bites into ${combat_enemy_epithet}, who reels back a step."
+  *set fsm "A bell you cannot see strikes twice, and ${combat_enemy_epithet} shrugs the sound off before the second note ends."
+*if (ftd_v = 7)
+  *set fsh "The air shivers with one hollow note, and ${combat_enemy_epithet} sags as the cold of it spreads through the chest."
+  *set fsm "The air shivers with one hollow note, and ${combat_enemy_epithet} only blinks, then comes on."
+*if (ftd_v = 8)
+  *set fsh "You let the bell ring for ${combat_enemy_epithet}, and the sound settles into them like frost, and their shoulders drop."
+  *set fsm "You let the bell ring for ${combat_enemy_epithet}, but they refuse to hear it, and the note rings out to nothing."
+*return
+
+*label flavor_spell_end_toll_the_dead
+*comment Finishing blow of Toll the Dead: five lethal lines, five for a foe beaten into surrender.
+*temp fte_v 1
+*rand fte_v 1 5
+*if (combat_is_nonlethal)
+  *if (fte_v = 1)
+    *set fdh "The bell tolls once more, and ${combat_enemy_epithet} sinks to their knees, shaking, and lowers their weapon."
+  *if (fte_v = 2)
+    *set fdh "The note leaves ${combat_enemy_epithet} grey and trembling, and they sit down hard, the fight gone out of them."
+  *if (fte_v = 3)
+    *set fdh "$!{combat_enemy_epithet} curls up as the toll fades, and stays down, beaten."
+  *if (fte_v = 4)
+    *set fdh "The cold of the bell runs through ${combat_enemy_epithet}, and the weapon slips from numb fingers."
+  *if (fte_v = 5)
+    *set fdh "$!{combat_enemy_epithet} sways under the last note and folds, too drained to rise."
+*else
+  *if (fte_v = 1)
+    *set fdh "The bell tolls a last time, and ${combat_enemy_epithet} falls with it and does not rise."
+  *if (fte_v = 2)
+    *set fdh "The note sinks into ${combat_enemy_epithet}, and the breath goes out of them, and they crumple."
+  *if (fte_v = 3)
+    *set fdh "$!{combat_enemy_epithet} stiffens as the toll fades, then topples, still."
+  *if (fte_v = 4)
+    *set fdh "The cold of the bell sinks deep into ${combat_enemy_epithet}, and they drop where they stood."
+  *if (fte_v = 5)
+    *set fdh "One deep note, and ${combat_enemy_epithet} goes down as though the sound itself had struck them dead."
+*return
+
+*label flavor_spell_chromatic_orb
+*comment Chromatic Orb (2026-12-09). The element changes from cast to cast, so the lines name the orb and its colour, never one element; the banner names the damage.
+*temp fco_v 1
+*rand fco_v 1 8
+*if (fco_v = 1)
+  *set fsh "A fist-sized orb of churning colour leaps from your hand and bursts against ${combat_enemy_epithet}'s chest."
+  *set fsm "A fist-sized orb of churning colour leaps from your hand, and ${combat_enemy_epithet} sways aside as it streaks past."
+*if (fco_v = 2)
+  *set fsh "You hurl the orb overhand, and it takes ${combat_enemy_epithet} on the shoulder and breaks open in a blaze of its own colour."
+  *set fsm "You hurl the orb overhand, and it sails high over ${combat_enemy_epithet}'s head and winks out."
+*if (fco_v = 3)
+  *set fsh "The orb swells between your palms and flies straight, and ${combat_enemy_epithet} staggers as it splits open against them."
+  *set fsm "The orb swells between your palms and flies, but ${combat_enemy_epithet} drops low and it whips by."
+*if (fco_v = 4)
+  *set fsh "A bright sphere spins off your fingers and slams into ${combat_enemy_epithet}'s flank, and the force of it turns them half around."
+  *set fsm "A bright sphere spins off your fingers and curves wide of ${combat_enemy_epithet}, bursting harmlessly well clear."
+*if (fco_v = 5)
+  *set fsh "You throw the orb low and hard, and it catches ${combat_enemy_epithet} across the legs and bursts, and they stumble."
+  *set fsm "You throw the orb low and hard, and ${combat_enemy_epithet} steps over it, and it bursts behind them."
+*if (fco_v = 6)
+  *set fsh "The orb crosses the gap in a blink and hits ${combat_enemy_epithet} square, and they reel back from the flash."
+  *set fsm "The orb crosses the gap in a blink, but ${combat_enemy_epithet} twists away from it a heartbeat ahead."
+*if (fco_v = 7)
+  *set fsh "Colour pours into the sphere as it leaves your hand, and it strikes ${combat_enemy_epithet} high and breaks over the head."
+  *set fsm "Colour pours into the sphere as it leaves your hand, and ${combat_enemy_epithet} ducks, and it is gone past them."
+*if (fco_v = 8)
+  *set fsh "You snap your wrist and the orb flies, and ${combat_enemy_epithet} takes it full on and doubles over."
+  *set fsm "You snap your wrist and the orb flies, and ${combat_enemy_epithet} lurches aside, and it bursts on nothing."
+*return
+
+*label flavor_spell_end_chromatic_orb
+*comment Finishing blow of Chromatic Orb: five lethal lines, five for a foe beaten into surrender. No one element named.
+*temp fcoe_v 1
+*rand fcoe_v 1 5
+*if (combat_is_nonlethal)
+  *if (fcoe_v = 1)
+    *set fdh "The orb bursts against ${combat_enemy_epithet}, and they go down on their knees and stay there, beaten."
+  *if (fcoe_v = 2)
+    *set fdh "$!{combat_enemy_epithet} reels away from the flash and sits down hard, the weapon dropped and the fight gone."
+  *if (fcoe_v = 3)
+    *set fdh "The blast knocks ${combat_enemy_epithet} flat, and they raise empty hands rather than get up."
+  *if (fcoe_v = 4)
+    *set fdh "$!{combat_enemy_epithet} folds around the hit and stays folded, too hurt to rise."
+  *if (fcoe_v = 5)
+    *set fdh "The colour fades off ${combat_enemy_epithet}, and they let their weapon fall and slump, done."
+*else
+  *if (fcoe_v = 1)
+    *set fdh "The orb bursts against ${combat_enemy_epithet}, and they drop and do not move again."
+  *if (fcoe_v = 2)
+    *set fdh "$!{combat_enemy_epithet} is thrown back by the blast and lands still."
+  *if (fcoe_v = 3)
+    *set fdh "The sphere breaks open over ${combat_enemy_epithet}, and when the colour clears they are down for good."
+  *if (fcoe_v = 4)
+    *set fdh "$!{combat_enemy_epithet} takes the orb in the chest and crumples where they stood."
+  *if (fcoe_v = 5)
+    *set fdh "The flash swallows ${combat_enemy_epithet}, and they fall out of it, lifeless."
+*return
+
+*label flavor_spell_ice_knife
+*comment Ice Knife (2026-12-09): the shard's hit or miss. The burst that follows prints its own banners (resolve_spot_burst), so a miss still ends with the shard breaking near the foe.
+*temp fik_v 1
+*rand fik_v 1 8
+*if (fik_v = 1)
+  *set fsh "A shard of ice forms in your hand and you throw it, and it sinks into ${combat_enemy_epithet}'s shoulder and cracks apart in a spray of frost."
+  *set fsm "A shard of ice forms in your hand and you throw it, and it skims past ${combat_enemy_epithet} and cracks apart just beyond them in a spray of frost."
+*if (fik_v = 2)
+  *set fsh "The icy blade flies true and bites into ${combat_enemy_epithet}'s chest, then bursts."
+  *set fsm "The icy blade flies wide of ${combat_enemy_epithet} and bursts on the ground at their side."
+*if (fik_v = 3)
+  *set fsh "You flick the shard underhand, and it catches ${combat_enemy_epithet} in the flank before it shatters."
+  *set fsm "You flick the shard underhand, and ${combat_enemy_epithet} sidesteps, and it shatters an arm's length away."
+*if (fik_v = 4)
+  *set fsh "A white sliver of ice whistles out and lodges in ${combat_enemy_epithet}'s leg, and then it bursts like breaking glass."
+  *set fsm "A white sliver of ice whistles out, and ${combat_enemy_epithet} twists clear of it, and it bursts like breaking glass beside them."
+*if (fik_v = 5)
+  *set fsh "The shard strikes ${combat_enemy_epithet} high and sticks, and the cold of it smokes before the whole thing explodes."
+  *set fsm "The shard flies over ${combat_enemy_epithet}'s shoulder and explodes in the air behind them."
+*if (fik_v = 6)
+  *set fsh "You throw the ice knife hard, and it punches into ${combat_enemy_epithet}, and the frost bursts out from the wound."
+  *set fsm "You throw the ice knife hard, but ${combat_enemy_epithet} ducks, and it smashes to frost beside them."
+*if (fik_v = 7)
+  *set fsh "Ice gathers on your palm into a jagged point, and you send it into ${combat_enemy_epithet}'s chest before it breaks apart."
+  *set fsm "Ice gathers on your palm into a jagged point, and you send it at ${combat_enemy_epithet}, and it misses and breaks apart close by."
+*if (fik_v = 8)
+  *set fsh "The shard spins once in the air and slices across ${combat_enemy_epithet}'s flank, then bursts in a cold white cloud."
+  *set fsm "The shard spins once in the air and falls short of ${combat_enemy_epithet}, bursting in a cold white cloud."
+*return
+
+*label flavor_spell_end_ice_knife
+*comment Finishing blow of the Ice Knife shard: five lethal lines, five for a foe beaten into surrender.
+*temp fike_v 1
+*rand fike_v 1 5
+*if (combat_is_nonlethal)
+  *if (fike_v = 1)
+    *set fdh "The shard drives ${combat_enemy_epithet} back a step, and they sink to their knees, frost spreading over them, and give up."
+  *if (fike_v = 2)
+    *set fdh "$!{combat_enemy_epithet} clutches at the ice in their side and sits down, shaking, beaten."
+  *if (fike_v = 3)
+    *set fdh "The cold takes the last strength out of ${combat_enemy_epithet}, and the weapon drops from stiff fingers."
+  *if (fike_v = 4)
+    *set fdh "$!{combat_enemy_epithet} doubles over around the shard and stays down."
+  *if (fike_v = 5)
+    *set fdh "The ice knife staggers ${combat_enemy_epithet}, and they fall back with both hands raised."
+*else
+  *if (fike_v = 1)
+    *set fdh "The shard drives deep into ${combat_enemy_epithet}, and they topple with frost spreading over them."
+  *if (fike_v = 2)
+    *set fdh "$!{combat_enemy_epithet} stiffens around the ice and falls, and does not get up."
+  *if (fike_v = 3)
+    *set fdh "The ice knife finds the chest, and ${combat_enemy_epithet} drops where they stood."
+  *if (fike_v = 4)
+    *set fdh "The cold of the shard spreads fast, and ${combat_enemy_epithet} crumples, still."
+  *if (fike_v = 5)
+    *set fdh "$!{combat_enemy_epithet} takes the shard and goes down in a scatter of frost."
 *return
 
 *label flavor_spell_end_generic

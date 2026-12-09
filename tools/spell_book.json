@@ -413,6 +413,68 @@
         "duration": "Instantaneous",
         "effect": "Spread fire from a burning foe to others on its tile"
       }
+    },
+    "acid_splash": {
+      "name": "Acid Splash",
+      "range": "ranged",
+      "reach": "medium",
+      "school": "Evocation",
+      "combat": {
+        "cost": "action",
+        "slot_level": 0,
+        "resolution": "save",
+        "save_ability": "dexterity",
+        "half_on_save": false,
+        "damage_dice": "1d6",
+        "cantrip_scale": {
+          "5": {
+            "damage_dice": "2d6"
+          },
+          "11": {
+            "damage_dice": "3d6"
+          },
+          "17": {
+            "damage_dice": "4d6"
+          }
+        },
+        "damage_type": "acid",
+        "add_casting_mod": false,
+        "duration": "Instantaneous",
+        "area": "The target and every foe at its spot",
+        "target": "spot",
+        "npc_lines": false
+      }
+    },
+    "toll_the_dead": {
+      "name": "Toll the Dead",
+      "range": "ranged",
+      "reach": "medium",
+      "school": "Necromancy",
+      "combat": {
+        "cost": "action",
+        "slot_level": 0,
+        "resolution": "save",
+        "save_ability": "wisdom",
+        "half_on_save": false,
+        "damage_dice": "1d8",
+        "cantrip_scale": {
+          "5": {
+            "damage_dice": "2d8"
+          },
+          "11": {
+            "damage_dice": "3d8"
+          },
+          "17": {
+            "damage_dice": "4d8"
+          }
+        },
+        "damage_type": "necrotic",
+        "add_casting_mod": false,
+        "duration": "Instantaneous",
+        "effect": "A d12 instead of a d8 against a hurt target",
+        "target": "one",
+        "npc_lines": false
+      }
     }
   },
   "learnable": {
@@ -929,6 +991,36 @@
         "effect": "Next weapon hit forces STR save (Large+ advantage) or Restrained: 1d6 piercing/turn & advantage against it"
       }
     },
+    "hail_of_thorns": {
+      "name": "Hail of Thorns",
+      "level": 1,
+      "lists": [
+        "ranger"
+      ],
+      "concentration": true,
+      "pitch": "Your next shot bursts into a spray of thorns.",
+      "hint": "Bonus action",
+      "desc": "Hail of Thorns—the next shot or throw you land bursts into a spray of thorns, and everyone at that spot is cut unless they dodge clear.",
+      "school": "Conjuration",
+      "combat": {
+        "cost": "bonus",
+        "slot_level": 1,
+        "resolution": "save",
+        "save_ability": "dexterity",
+        "half_on_save": true,
+        "damage_dice": "1d10",
+        "damage_type": "piercing",
+        "add_casting_mod": false,
+        "upcast": {
+          "damage_dice": "1d10"
+        },
+        "duration": "Up to 10 rounds",
+        "area": "The target and every foe at its spot",
+        "effect": "Next ranged weapon hit: Dexterity save for the target and every foe at its spot, half on a save",
+        "target": "spot",
+        "npc_lines": false
+      }
+    },
     "hunters_mark": {
       "name": "Hunter's Mark",
       "level": 1,
@@ -1148,6 +1240,118 @@
         "duration": "1 hour",
         "area": "Far",
         "effect": "Invisible mindless force for simple tasks"
+      }
+    },
+    "chromatic_orb": {
+      "name": "Chromatic Orb",
+      "level": 1,
+      "lists": [
+        "wizard"
+      ],
+      "range": "ranged",
+      "reach": "long",
+      "pitch": "An orb of the element you choose, hurled at one foe.",
+      "hint": "Spell attack: 3d8, six elements",
+      "desc": "Chromatic Orb—a sphere of raw energy, about the size of a fist, thrown at one foe. You choose what it is made of as it leaves your hand: acid, cold, fire, lightning, poison or thunder.",
+      "school": "Evocation",
+      "combat": {
+        "cost": "action",
+        "slot_level": 1,
+        "resolution": "attack",
+        "attack_kind": "ranged_spell",
+        "damage_dice": "3d8",
+        "damage_type": "acid",
+        "add_casting_mod": false,
+        "upcast": {
+          "damage_dice": "1d8"
+        },
+        "duration": "Instantaneous",
+        "effect": "Choose acid, cold, fire, lightning, poison or thunder",
+        "target": "one",
+        "npc_lines": false
+      }
+    },
+    "ice_knife": {
+      "name": "Ice Knife",
+      "level": 1,
+      "lists": [
+        "wizard"
+      ],
+      "range": "ranged",
+      "reach": "medium",
+      "pitch": "A shard of ice that bursts in frost.",
+      "hint": "Spell attack: 1d10, then a 2d6 Cold burst",
+      "desc": "Ice Knife—a shard of ice thrown at one foe. It strikes or misses, then bursts either way, and everyone at that spot takes the frost unless they dodge it.",
+      "school": "Conjuration",
+      "combat": {
+        "cost": "action",
+        "slot_level": 1,
+        "resolution": "save",
+        "save_ability": "dexterity",
+        "half_on_save": false,
+        "damage_dice": "2d6",
+        "damage_type": "cold",
+        "add_casting_mod": false,
+        "upcast": {
+          "damage_dice": "1d6"
+        },
+        "duration": "Instantaneous",
+        "area": "The target and every foe at its spot",
+        "effect": "First a spell attack for 1d10 Piercing on the target; the burst follows, hit or miss",
+        "target": "spot",
+        "npc_lines": false
+      }
+    },
+    "faerie_fire": {
+      "name": "Faerie Fire",
+      "level": 1,
+      "lists": [
+        "bard"
+      ],
+      "range": "ranged",
+      "reach": "medium",
+      "concentration": true,
+      "pitch": "Pale light that clings to foes at one spot.",
+      "hint": "Dexterity save; advantage against them",
+      "desc": "Faerie Fire—a wash of pale violet light that clings to everyone at one spot. Whoever fails to dodge it glows, and every blow aimed at them comes easier for as long as you hold the spell.",
+      "school": "Evocation",
+      "combat": {
+        "cost": "action",
+        "slot_level": 1,
+        "resolution": "save",
+        "save_ability": "dexterity",
+        "duration": "Up to 10 rounds",
+        "area": "The target and every foe at its spot",
+        "effect": "Outlined: attacks against it have advantage",
+        "target": "spot",
+        "condition": "outlined",
+        "npc_lines": false
+      }
+    },
+    "hideous_laughter": {
+      "name": "Hideous Laughter",
+      "level": 1,
+      "lists": [
+        "bard",
+        "wizard"
+      ],
+      "range": "ranged",
+      "reach": "medium",
+      "concentration": true,
+      "pitch": "Drop one foe in helpless laughter.",
+      "hint": "Wisdom save; Prone, loses its turns",
+      "desc": "Hideous Laughter—a joke only the target can hear, and it lands. They fall down laughing, helpless to rise or fight, until their will breaks the spell.",
+      "school": "Enchantment",
+      "combat": {
+        "cost": "action",
+        "slot_level": 1,
+        "resolution": "save",
+        "save_ability": "wisdom",
+        "duration": "Up to 10 rounds",
+        "effect": "Laughing: Prone and Incapacitated, repeats the save at the end of each of its turns",
+        "target": "one",
+        "condition": "laughing",
+        "npc_lines": false
       }
     },
     "blindness": {

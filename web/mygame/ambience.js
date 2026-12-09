@@ -133,6 +133,7 @@
     millstow_lake_landing: "village",     // open-air shore landing & boatwright's shed right on Azure Lake (see OVERLAY for lake water)
     millstow_southern_cove: "village",    // secluded reed-choked southern cove boathouse on Azure Lake (see OVERLAY for lake water)
     esthorpe_market: "village",           // open-air poultry and produce yard beside the road bend
+    caldby_market: "village",             // open-air wool and highland market beside the shearing shed
     pellam_farm: "village",               // the Pellam farmyard at the end of the Barleycross Lane
     esthorpe_archery_lodge: "village",    // the open target banks and the lodge's open rear bay
     palmcote_market: "village",           // the open market lane is open air
@@ -263,6 +264,7 @@
     longshade_fluralainns_bower: [{ all: "river_current_stream", level: 0.28 }],
     janna_hearth_alcove: [{ all: "watermill_ambience_needs_to_be_layered_on_top_water_and_mill_sound_only", level: 0.16 }],
     talia_loft: [{ all: "river_current_stream", level: 0.18 }],
+    caldby: [{ all: "river_current_stream", level: 0.14 }],   // soft hill stream feeding the granite trough at the crossroads
     alderford: [{ all: "watermill_ambience_needs_to_be_layered_on_top_water_and_mill_sound_only", level: 0.34 }],
     millstow: [{ all: "small_waves_river", level: 0.24 }],
     millstow_market: [{ all: "small_waves_river", level: 0.18 }],

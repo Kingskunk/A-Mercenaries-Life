@@ -55,6 +55,13 @@ const MAP = {
   command_flee: "Spell/Command_Flee_Icon.webp",
   command_grovel: "Spell/Command_Grovel_Icon.webp",
   command_halt: "Spell/Command_Halt_Icon.webp",
+  // Chromatic Orb (2026-12-09): each element in the fly-out wears its own orb.
+  chromatic_orb_acid: "Spell/Chromatic_Orb_Acid_Icon.webp",
+  chromatic_orb_cold: "Spell/Chromatic_Orb_Cold_Icon.webp",
+  chromatic_orb_fire: "Spell/Chromatic_Orb_Fire_Icon.webp",
+  chromatic_orb_lightning: "Spell/Chromatic_Orb_Lightning_Icon.webp",
+  chromatic_orb_poison: "Spell/Chromatic_Orb_Poison_Icon.webp",
+  chromatic_orb_thunder: "Spell/Chromatic_Orb_Thunder_Icon.webp",
   shoot: "Action/Arcane_Shot_Piercing_Arrow_Icon.webp",   // the one Shoot button on the bar (the special arrows); its fly-out shows each arrow in its own art (below)
   shoot_fire_arrow: "Item/Consumable/Arrow/Arrow_of_Fire_Unfaded_Icon.png",
   shoot_ice_arrow: "Item/Consumable/Arrow/Arrow_of_Ice_Unfaded_Icon.png",

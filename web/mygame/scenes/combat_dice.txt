@@ -350,6 +350,9 @@
 *set combat_player_dmg_type spell_fact_dmg_type
 *set combat_player_dmg_dice_sides spell_fact_dice_sides
 *set combat_player_dmg_dice_count spell_fact_dice_count
+*comment Toll the Dead (2026-12-09): a d12 instead of a d8 when the target is missing any of its hit points.
+*if ((rsh_id = "toll_the_dead") and (combat_enemy_hp < combat_enemy_max_hp))
+  *set combat_player_dmg_dice_sides 12
 *if (combat_player_dmg_dice_count < 1)
   *set combat_player_dmg_dice_count 1
 *set combat_player_dmg_bonus spell_fact_flat
@@ -2048,6 +2051,12 @@ ${combat_player_dmg_roll_banner}
   *set combat_edge_adv true
   *if (combat_edge_label = "")
     *set combat_edge_label "Blinded"
+*comment Outlined (Faerie Fire, 2026-12-09): attacks against it have advantage from anywhere while the light clings.
+*temp cae_outlined {(("combat_enemy" & cae_slot) & "_outlined")}
+*if (cae_outlined > 0)
+  *set combat_edge_adv true
+  *if (combat_edge_label = "")
+    *set combat_edge_label "Outlined"
 *return
 
 *comment WOLF HEART (2026-11-21): adds advantage to combat_edge_adv (label "Wolf Heart") for an ally attacking enemy awhe_e while the player rages with the Wolf Heart and is
@@ -3158,7 +3167,7 @@ ${combat_player_dmg_roll_banner}
   *set {(ca_dc_field)} ca_dc
   *set {(ca_field & "_src")} ca_src
 *comment Paralyzed (3.5) includes incapacitated, which ends the bearer's concentration at once, with no save (as a stun does). Nothing happens when it holds none.
-*if ((ca_name = "paralyzed") and (ca_rounds > 0))
+*if (((ca_name = "paralyzed") or (ca_name = "laughing")) and (ca_rounds > 0))
   *gosub concentration_end_incapacitated ca_prefix
 *return
 
@@ -3229,6 +3238,31 @@ ${combat_player_dmg_roll_banner}
       [b][😌 You shake off the fear][/b]
     *else
       [b][😌 ${ct_fr_name} shakes off the fear][/b]
+    *line_break
+*comment LAUGHING (Hideous Laughter, 2026-12-09): the same shape as Paralyzed below. A success ends the laughter; the bearer is still Prone and stands on a later turn.
+*gosub condition_has ct_prefix "laughing"
+*if (condition_result)
+  *temp ct_la_rounds {(ct_prefix & "laughing")}
+  *temp ct_la_dc {(ct_prefix & "laughing_dc")}
+  *temp ct_la_name {(ct_prefix & "name")}
+  *temp ct_la_holds true
+  *if (ct_la_dc > 0)
+    *set {("combat_save_locked_" & ct_lock)} false
+    *gosub resolve_save ct_prefix "wisdom" "Wisdom" ct_la_dc ct_lock
+    *comment check_success is inverted: true = the bearer FAILED, so the laughter goes on.
+    *set ct_la_holds check_success
+  *if (ct_la_holds)
+    *temp ct_la_left (ct_la_rounds - 1)
+    *if (ct_la_left <= 0)
+      *gosub condition_end ct_prefix "laughing"
+    *else
+      *set {(ct_prefix & "laughing")} ct_la_left
+  *else
+    *gosub condition_end ct_prefix "laughing"
+    *if (ct_prefix = "combat_player_")
+      [b][😐 You stop laughing][/b]
+    *else
+      [b][😐 ${ct_la_name} stops laughing][/b]
     *line_break
 *comment PARALYZED (Hold Person): the same shape as Frightened. The bearer repeats its Wisdom save at the end of each of its turns and a success breaks the hold; a failure runs it one round down, and it ends silently when the rounds run out (the spell's 10-round ceiling).
 *gosub condition_has ct_prefix "paralyzed"
@@ -3504,6 +3538,11 @@ ${combat_player_dmg_roll_banner}
     *set favored_foe_target_slot 0
     *set favored_foe_expires_round 0
   *return
+*if (ce_id = "hail_of_thorns")
+  *if (ce_prefix = "combat_player_")
+    *set hail_armed false
+    *set hail_expires_round 0
+  *return
 *if (ce_id = "ensnaring_strike")
   *if (ce_prefix = "combat_player_")
     *set ensnaring_armed false
@@ -3567,6 +3606,10 @@ ${combat_player_dmg_roll_banner}
 *comment Only the hold this caster's Hold Person put on.
 *if (ce_id = "hold_person")
   *gosub condition_end_by_source "paralyzed" (ce_prefix & "hold_person")
+*if (ce_id = "faerie_fire")
+  *gosub condition_end_by_source "outlined" (ce_prefix & "faerie_fire")
+*if (ce_id = "hideous_laughter")
+  *gosub condition_end_by_source "laughing" (ce_prefix & "hideous_laughter")
   *return
 *if (ce_id = "blade_ward")
   *if (ce_prefix = "combat_player_")
@@ -3590,6 +3633,14 @@ ${combat_player_dmg_roll_banner}
   *set cf_name "Cause Fear"
 *if (cf_spell_id = "hold_person")
   *set cf_name "Hold Person"
+*if (cf_spell_id = "faerie_fire")
+  *set cf_name "Faerie Fire"
+*if (cf_spell_id = "hideous_laughter")
+  *set cf_name "Hideous Laughter"
+*if (cf_spell_id = "hail_of_thorns")
+  *set cf_name "Hail of Thorns"
+*if (cf_spell_id = "invisibility")
+  *set cf_name "Invisibility"
 *if (cf_spell_id = "web")
   *set cf_name "Web"
 *if (cf_spell_id = "blade_ward")
@@ -3796,6 +3847,11 @@ ${combat_conc_pending}
   *if ((favored_foe_target_slot <= 0) or (combat_round > favored_foe_expires_round))
     *gosub concentration_end "combat_player_"
   *return
+*if (combat_player_concentrating = "hail_of_thorns")
+  *if ((hail_armed) and (hail_expires_round >= combat_round))
+    *return
+  *gosub concentration_end "combat_player_"
+  *return
 *if (combat_player_concentrating = "ensnaring_strike")
   *if ((ensnaring_armed) and (ensnaring_expires_round >= combat_round))
     *return
@@ -3849,6 +3905,34 @@ ${combat_conc_pending}
       *return
     *set crh_i + 1
     *goto crh_hold_loop
+  *gosub concentration_end "combat_player_"
+  *return
+*comment Faerie Fire (2026-12-09) ends once no living foe still carries its outlined: a save, its 10 rounds run out, or the foe dead.
+*if (combat_player_concentrating = "faerie_fire")
+  *temp crff_i 1
+  *label crff_loop
+  *if (crff_i <= combat_enemy_count)
+    *temp crff_hp {(("combat_enemy" & crff_i) & "_hp")}
+    *temp crff_c {(("combat_enemy" & crff_i) & "_outlined")}
+    *temp crff_src {(("combat_enemy" & crff_i) & "_outlined_src")}
+    *if (((crff_hp > 0) and (crff_c > 0)) and (crff_src = "combat_player_faerie_fire"))
+      *return
+    *set crff_i + 1
+    *goto crff_loop
+  *gosub concentration_end "combat_player_"
+  *return
+*comment Hideous Laughter (2026-12-09) ends once no living foe still carries its laughing: a save, its 10 rounds run out, or the foe dead.
+*if (combat_player_concentrating = "hideous_laughter")
+  *temp crhl_i 1
+  *label crhl_loop
+  *if (crhl_i <= combat_enemy_count)
+    *temp crhl_hp {(("combat_enemy" & crhl_i) & "_hp")}
+    *temp crhl_c {(("combat_enemy" & crhl_i) & "_laughing")}
+    *temp crhl_src {(("combat_enemy" & crhl_i) & "_laughing_src")}
+    *if (((crhl_hp > 0) and (crhl_c > 0)) and (crhl_src = "combat_player_hideous_laughter"))
+      *return
+    *set crhl_i + 1
+    *goto crhl_loop
   *gosub concentration_end "combat_player_"
   *return
 *return

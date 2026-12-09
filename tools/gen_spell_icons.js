@@ -48,6 +48,7 @@ const RENAMES = {
   command: "Action/Voice_of_Command_Icon.webp",          // the library has art only for each of Command's five words (the HUD fly-out wears those, gen_action_icons.js)
   hex: "Spell/Hex_Icon.webp",                             // the plain curse; each ability's own art is on the HUD fly-out (gen_action_icons.js)
   disguise_self: "Spell/Disguise_Self_Femme_Dragonborn_Icon.webp",  // library variants are race-specific
+  hideous_laughter: "Spell/Tasha's_Hideous_Laughter_Icon.webp",   // the game drops the caster's name from the spell's title
 
   // The library's newer DDS-derived batch uses a Spell_<School>_<Name> convention, which the fuzzy
   // scorer handles badly -- the school word is extra text, so these would lose to a shorter wrong

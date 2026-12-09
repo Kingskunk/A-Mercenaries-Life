@@ -6598,7 +6598,11 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
     *set shield_nonprof true
 *set spells_blocked false
 *set spells_blocked_why ""
-*if (armor_nonprof)
+*comment Rage (PHB'24): a raging barbarian cannot cast spells (and activate_rage drops concentration). Checked first, so the reason names the rage.
+*if (is_raging)
+  *set spells_blocked true
+  *set spells_blocked_why "Your rage leaves no room for spellcraft."
+*elseif (armor_nonprof)
   *set spells_blocked true
   *set spells_blocked_why "You are not trained in the armor you wear, and it spoils your casting."
 *elseif (shield_nonprof)

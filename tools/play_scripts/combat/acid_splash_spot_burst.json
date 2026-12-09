@@ -1,0 +1,43 @@
+{
+  "scene": "dev_hub",
+  "label": "dev_combat_test_hub",
+  "preset": "Cadre Battle-Abjurer",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "_why": "Acid Splash (2026-12-09, the 2024 cantrip): cast at the lead mire-rat of three. Every living rat at that rat's spot makes a Dexterity save against one shared 1d6 acid roll, nothing on a save; the rear rat stands outside the burst. Seeded, with refresh.",
+  "seed": 7,
+  "stats": {
+    "wizard_cantrip_2": "acid_splash"
+  },
+  "steps": [
+    {
+      "pick": "Granary Rats"
+    },
+    {
+      "pick": "[Acid Splash]"
+    }
+  ],
+  "watch": [
+    "known_acid_splash",
+    "combat_enemy1_position",
+    "combat_enemy2_position",
+    "combat_enemy3_position",
+    "combat_enemy1_hp",
+    "combat_enemy2_hp",
+    "combat_enemy3_hp"
+  ],
+  "expect": {
+    "text": [
+      "Black Mire-Rat (Lead): Dodged",
+      "Black Mire-Rat (Flank): 1 acid damage"
+    ],
+    "vars": {
+      "combat_enemy2_hp": 3,
+      "combat_enemy3_hp": 4
+    }
+  }
+}

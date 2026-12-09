@@ -328,6 +328,38 @@
   *set spell_fact_found true
   *set spell_fact_name "Control Flames"
   *set spell_fact_resolution "effect"
+*if (sfl_id = "acid_splash")
+  *set spell_fact_found true
+  *set spell_fact_name "Acid Splash"
+  *set spell_fact_resolution "save"
+  *set spell_fact_save_ability "dexterity"
+  *set spell_fact_dice_count 1
+  *set spell_fact_dice_sides 6
+  *set spell_fact_dmg_type "acid"
+  *set spell_fact_target "spot"
+  *set spell_fact_reach "medium"
+  *if (character_level >= 5)
+    *set spell_fact_dice_count 2
+  *if (character_level >= 11)
+    *set spell_fact_dice_count 3
+  *if (character_level >= 17)
+    *set spell_fact_dice_count 4
+*if (sfl_id = "toll_the_dead")
+  *set spell_fact_found true
+  *set spell_fact_name "Toll the Dead"
+  *set spell_fact_resolution "save"
+  *set spell_fact_save_ability "wisdom"
+  *set spell_fact_dice_count 1
+  *set spell_fact_dice_sides 8
+  *set spell_fact_dmg_type "necrotic"
+  *set spell_fact_target "one"
+  *set spell_fact_reach "medium"
+  *if (character_level >= 5)
+    *set spell_fact_dice_count 2
+  *if (character_level >= 11)
+    *set spell_fact_dice_count 3
+  *if (character_level >= 17)
+    *set spell_fact_dice_count 4
 *if (sfl_id = "absorb_elements")
   *set spell_fact_found true
   *set spell_fact_name "Absorb Elements"
@@ -531,6 +563,20 @@
   *set spell_fact_dmg_type "piercing"
   *set spell_fact_slot_level 1
   *set spell_fact_concentration true
+*if (sfl_id = "hail_of_thorns")
+  *set spell_fact_found true
+  *set spell_fact_name "Hail of Thorns"
+  *set spell_fact_resolution "save"
+  *set spell_fact_save_ability "dexterity"
+  *set spell_fact_half_on_save true
+  *set spell_fact_dice_count 1
+  *set spell_fact_dice_sides 10
+  *set spell_fact_dmg_type "piercing"
+  *set spell_fact_slot_level 1
+  *set spell_fact_upcast_dice 1
+  *set spell_fact_target "spot"
+  *set spell_fact_reach "long"
+  *set spell_fact_concentration true
 *if (sfl_id = "hunters_mark")
   *set spell_fact_found true
   *set spell_fact_name "Hunter's Mark"
@@ -616,6 +662,49 @@
   *set spell_fact_name "Unseen Servant"
   *set spell_fact_resolution "effect"
   *set spell_fact_slot_level 1
+*if (sfl_id = "chromatic_orb")
+  *set spell_fact_found true
+  *set spell_fact_name "Chromatic Orb"
+  *set spell_fact_resolution "attack"
+  *set spell_fact_dice_count 3
+  *set spell_fact_dice_sides 8
+  *set spell_fact_dmg_type "acid"
+  *set spell_fact_slot_level 1
+  *set spell_fact_upcast_dice 1
+  *set spell_fact_target "one"
+  *set spell_fact_reach "long"
+*if (sfl_id = "ice_knife")
+  *set spell_fact_found true
+  *set spell_fact_name "Ice Knife"
+  *set spell_fact_resolution "save"
+  *set spell_fact_save_ability "dexterity"
+  *set spell_fact_dice_count 2
+  *set spell_fact_dice_sides 6
+  *set spell_fact_dmg_type "cold"
+  *set spell_fact_slot_level 1
+  *set spell_fact_upcast_dice 1
+  *set spell_fact_target "spot"
+  *set spell_fact_reach "medium"
+*if (sfl_id = "faerie_fire")
+  *set spell_fact_found true
+  *set spell_fact_name "Faerie Fire"
+  *set spell_fact_resolution "save"
+  *set spell_fact_save_ability "dexterity"
+  *set spell_fact_slot_level 1
+  *set spell_fact_target "spot"
+  *set spell_fact_condition "outlined"
+  *set spell_fact_reach "medium"
+  *set spell_fact_concentration true
+*if (sfl_id = "hideous_laughter")
+  *set spell_fact_found true
+  *set spell_fact_name "Hideous Laughter"
+  *set spell_fact_resolution "save"
+  *set spell_fact_save_ability "wisdom"
+  *set spell_fact_slot_level 1
+  *set spell_fact_target "one"
+  *set spell_fact_condition "laughing"
+  *set spell_fact_reach "medium"
+  *set spell_fact_concentration true
 *if (sfl_id = "blindness")
   *set spell_fact_found true
   *set spell_fact_name "Blindness"
@@ -777,6 +866,10 @@
 *params rsd_id rsd_is_area
 *gosub spell_facts_load rsd_id
 *set combat_player_dmg_type spell_fact_dmg_type
+*comment Chromatic Orb (2026-12-09): the element the player chose replaces the data's type, for the roll's Elemental Adept check as for the damage.
+*if (rsd_id = "chromatic_orb")
+  *set combat_player_dmg_type combat_orb_element
+  *set spell_fact_dmg_type combat_orb_element
 *temp rsd_upcast 0
 *if (spell_fact_slot_level > 0)
   *set rsd_upcast (combat_cast_at_level - spell_fact_slot_level)
@@ -1007,6 +1100,14 @@ ${fsh}
 *gosub_scene combat_dice concentration_begin "combat_player_" "ensnaring_strike"
 *set ensnaring_armed true
 *set ensnaring_expires_round (combat_round + 9)
+*return
+
+*comment HAIL OF THORNS (2026-12-09): the cast arms it and spends the slot; combat.txt combat_hail_apply fires it on the next ranged or thrown weapon hit.
+*label resolve_cast_hail_of_thorns
+*set spell_slots_1 - 1
+*gosub_scene combat_dice concentration_begin "combat_player_" "hail_of_thorns"
+*set hail_armed true
+*set hail_expires_round (combat_round + 9)
 *return
 
 *label resolve_cast_hunters_mark
@@ -2112,6 +2213,155 @@ ${combat_web_burn_banner}
 *gosub_scene combat_prose print_concentration_ended_banner
 *return
 
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment FAERIE FIRE (Bard, 1st level, 2026-12-09): Action, concentration up to 10 rounds. Every living foe at the chosen foe's spot makes a Dexterity save
+*comment or is Outlined (combat_enemyN_outlined, src "combat_player_faerie_fire"): attacks against it have advantage (combat_attack_edge). No repeat save;
+*comment the light lasts while the concentration holds (concentration_reconcile ends it when no foe still glows). One banner per foe at the spot.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label resolve_cast_faerie_fire
+*gosub spend_spell_slot 1
+*gosub_scene combat_dice concentration_begin "combat_player_" "faerie_fire"
+*temp rff_center combat_active_target
+*temp rff_pos {(("combat_enemy" & rff_center) & "_position")}
+*temp rff_any false
+*temp rff_i 1
+*label resolve_cast_faerie_fire_loop
+*if (rff_i <= combat_enemy_count)
+  *temp rff_p (("combat_enemy" & rff_i) & "_")
+  *temp rff_hp {(rff_p & "hp")}
+  *temp rff_here {(rff_p & "position")}
+  *if ((rff_hp > 0) and (rff_here = rff_pos))
+    *temp rff_name {(rff_p & "name")}
+    *gosub_scene combat_dice resolve_save rff_p "dexterity" "Dexterity" spell_save_dc rff_i
+    *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
+    *if (check_success)
+      *set rff_any true
+      *gosub_scene combat_dice condition_apply rff_p "outlined" 10 0 "combat_player_faerie_fire"
+      [b][✨ ${rff_name} is Outlined][/b]
+    *else
+      [b][💨 ${rff_name}: Dodged][/b]
+    *line_break
+  *set rff_i + 1
+  *goto resolve_cast_faerie_fire_loop
+*if (not(rff_any))
+  *gosub_scene combat_dice concentration_end "combat_player_"
+*gosub_scene combat_prose print_concentration_ended_banner
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment HIDEOUS LAUGHTER (Bard or Wizard, 1st level, 2026-12-09): Action, concentration up to 10 rounds, one foe the caster can see, Wisdom save.
+*comment A failure leaves it Laughing (combat_enemyN_laughing, src "combat_player_hideous_laughter") and Prone: Incapacitated, so it loses its turns
+*comment (combat.txt combat_next_turn), takes no reactions and ends its own concentration; it repeats the save at the end of each of its turns
+*comment (condition_tick) and stays Prone until it stands on a later turn. The 2024 re-save each time it takes damage is not modeled yet.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label resolve_cast_hideous_laughter
+*gosub spend_spell_slot 1
+*gosub_scene combat_dice concentration_begin "combat_player_" "hideous_laughter"
+*temp rhl_p (("combat_enemy" & combat_active_target) & "_")
+*gosub_scene combat_dice resolve_save rhl_p "wisdom" "Wisdom" spell_save_dc combat_active_target
+*comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
+*if (check_success)
+  *temp rhl_conc {(rhl_p & "concentrating")}
+  *temp rhl_keep combat_conc_ended_banner
+  *comment The laughing foe is incapacitated, so a spell it held ends here (condition_apply writes the banner); kept before prone_apply clears it.
+  *gosub_scene combat_dice condition_apply rhl_p "laughing" 10 spell_save_dc "combat_player_hideous_laughter"
+  *temp rhl_cb combat_conc_ended_banner
+  *gosub_scene combat_dice prone_apply rhl_p
+  [b][🤣 ${combat_enemy_name} is Laughing and Prone][/b]
+  *line_break
+  *if (not(rhl_conc = "none"))
+    ${rhl_cb}
+    *line_break
+  *set combat_conc_ended_banner rhl_keep
+*else
+  [b][💨 ${combat_enemy_name} keeps a straight face][/b]
+  *line_break
+  *gosub_scene combat_dice concentration_end "combat_player_"
+*gosub_scene combat_prose print_concentration_ended_banner
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment SPOT BURST (2026-12-09): one save-for-damage burst on the foe combat_active_target names and every living foe at the same spot, from the spell's
+*comment own data (save ability, dice, type, half on a save). One damage roll for all of them, one save each, one banner each, as Shatter does.
+*comment Acid Splash (the 2024 cantrip's 5-foot sphere), Ice Knife's burst and Hail of Thorns call it. sbu_emoji heads each foe's banner.
+*comment The caller has paid for the spell; this only rolls, saves, deals and prints.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label resolve_spot_burst
+*params sbu_id sbu_emoji
+*gosub roll_spell_damage sbu_id true
+*temp sbu_total combat_player_dmg_dealt
+*temp sbu_save spell_fact_save_ability
+*temp sbu_half spell_fact_half_on_save
+*temp sbu_type spell_fact_dmg_type
+*temp sbu_word "Dexterity"
+*if (sbu_save = "constitution")
+  *set sbu_word "Constitution"
+*elseif (sbu_save = "wisdom")
+  *set sbu_word "Wisdom"
+*elseif (sbu_save = "strength")
+  *set sbu_word "Strength"
+*temp sbu_center combat_active_target
+*temp sbu_pos {(("combat_enemy" & sbu_center) & "_position")}
+*set combat_mm_banner_1 ""
+*set combat_mm_banner_2 ""
+*set combat_mm_banner_3 ""
+*set combat_mm_banner_4 ""
+*set combat_mm_banner_5 ""
+*set combat_mm_banner_6 ""
+*temp sbu_i 1
+*label resolve_spot_burst_loop
+*if (sbu_i <= combat_enemy_count)
+  *temp sbu_p (("combat_enemy" & sbu_i) & "_")
+  *temp sbu_hp {(sbu_p & "hp")}
+  *temp sbu_here {(sbu_p & "position")}
+  *if ((sbu_hp > 0) and (sbu_here = sbu_pos))
+    *gosub_scene combat_dice resolve_save sbu_p sbu_save sbu_word spell_save_dc sbu_i
+    *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
+    *temp sbu_failed check_success
+    *set combat_player_dmg_dealt 0
+    *if (sbu_failed)
+      *set combat_player_dmg_dealt sbu_total
+    *elseif (sbu_half)
+      *set combat_player_dmg_dealt ((sbu_total - (sbu_total modulo 2)) / 2)
+    *set combat_active_target sbu_i
+    *gosub_scene combat fight_sync_target_in
+    *if (combat_player_dmg_dealt > 0)
+      *gosub_scene combat_dice apply_outgoing_damage_resist_vuln
+      *set combat_enemy_hp - combat_player_dmg_dealt
+      *if (combat_enemy_hp < 0)
+        *set combat_enemy_hp 0
+    *gosub_scene combat fight_sync_target_out
+    *temp sbu_line ""
+    *if (sbu_failed)
+      *set sbu_line "${combat_enemy_name}: ${combat_player_dmg_dealt} ${sbu_type} damage${combat_outgoing_dmg_suffix}"
+    *elseif (sbu_half)
+      *set sbu_line "${combat_enemy_name}: ${combat_player_dmg_dealt} ${sbu_type} damage${combat_outgoing_dmg_suffix} (half)"
+    *elseif (sbu_save = "dexterity")
+      *set sbu_line "${combat_enemy_name}: Dodged"
+    *else
+      *set sbu_line "${combat_enemy_name}: Resisted"
+    *if (combat_enemy_hp <= 0)
+      *set sbu_line "${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} ${sbu_type} damage${combat_outgoing_dmg_suffix}"
+    *set {(("combat_mm_banner_" & sbu_i))} "[b][${sbu_emoji} ${sbu_line}][/b]"
+  *set sbu_i + 1
+  *goto resolve_spot_burst_loop
+*comment Back on the foe the burst was aimed at, so the page that follows reads the target the player chose.
+*set combat_active_target sbu_center
+*gosub_scene combat fight_sync_target_in
+*if (not(combat_save_quiet))
+  ${combat_player_dmg_roll_banner}
+  *line_break
+*temp sbu_pi 1
+*label resolve_spot_burst_print_loop
+*if (sbu_pi <= combat_enemy_slot_cap)
+  *temp sbu_pval {(("combat_mm_banner_" & sbu_pi))}
+  *if (not(sbu_pval = ""))
+    ${sbu_pval}
+    *line_break
+  *set sbu_pi + 1
+  *goto resolve_spot_burst_print_loop
+*return
+
 *label resolve_cast_shatter
 *comment Read from a scroll (combat.txt fight_read_shatter), the scroll is spent instead of a slot.
 *if (not(combat_scroll_id = ""))
@@ -2920,6 +3170,21 @@ ${combat_save_banner_7}
 *comment roll_spell_damage (loaded from tools/spell_book.json), then runs apply_outgoing_damage_resist_vuln and
 *comment apply_poison_rider (Poisoner's Robes) before printing combat_player_dmg_roll_banner.
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment CHROMATIC ORB (2026-12-09): 3d8 of the chosen element (roll_spell_damage swaps the type in), doubled dice on a critical hit.
+*label resolve_cast_chromatic_orb
+*temp rco_was_quiet combat_save_quiet
+*set combat_save_quiet true
+*gosub roll_spell_damage "chromatic_orb" false
+*set combat_save_quiet rco_was_quiet
+*gosub_scene combat_dice apply_outgoing_damage_resist_vuln
+*set combat_enemy_hp - combat_player_dmg_dealt
+*if (combat_enemy_hp < 0)
+  *set combat_enemy_hp 0
+*if (not(combat_save_quiet))
+  ${combat_player_dmg_roll_banner}
+  *line_break
+*return
+
 *label resolve_cast_ray_of_sickness
 *temp ros_was_quiet combat_save_quiet
 *set combat_save_quiet true

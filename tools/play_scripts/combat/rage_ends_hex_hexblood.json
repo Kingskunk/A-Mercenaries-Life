@@ -1,0 +1,51 @@
+{
+  "_why": "RAGE BLOCKS SPELLS (2026-12-09, the user; PHB'24): a Hexblood berserker lays Hex, then Rages. The Rage ends the Hex (concentration) and the Hex options leave the bar while it lasts. Seeded, with refresh.",
+  "scene": "dev_hub",
+  "label": "dev_combat_test_hub",
+  "preset": "Vanguard Berserker",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "seed": 3,
+  "stats": {
+    "race": "hexblood",
+    "race_cantrip_2": "hex"
+  },
+  "steps": [
+    {
+      "pick": "Silt-Lurker"
+    },
+    {
+      "pick": "[Hex: Strength]"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "[Rage]"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "is_raging",
+    "hex_active",
+    "combat_player_concentrating",
+    "spells_blocked",
+    "hexblood_hex_used"
+  ],
+  "expect": {
+    "text": [
+      "Concentration on Hex ends"
+    ],
+    "vars": {
+      "is_raging": true,
+      "hex_active": false,
+      "combat_player_concentrating": "none",
+      "spells_blocked": true
+    }
+  }
+}

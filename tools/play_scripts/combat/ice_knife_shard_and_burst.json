@@ -1,0 +1,54 @@
+{
+  "scene": "dev_hub",
+  "label": "dev_combat_test_hub",
+  "preset": "Cadre Battle-Abjurer",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "_why": "Ice Knife (2026-12-09): thrown at the lead mire-rat of three. A spell attack for 1d10 piercing, then the burst, hit or miss: each living rat at that spot makes a Dexterity save or takes one shared 2d6 cold roll; the rear rat is outside it. Seeded, with refresh.",
+  "seed": 7,
+  "stats": {
+    "character_level": 1
+  },
+  "steps": [
+    {
+      "pick": "Take Level 2"
+    },
+    {
+      "pick": "Arcana"
+    },
+    {
+      "pick": "Ice Knife"
+    },
+    {
+      "pick": "Chromatic Orb"
+    },
+    {
+      "pick": "Granary Rats"
+    },
+    {
+      "pick": "[Ice Knife]"
+    }
+  ],
+  "watch": [
+    "held_ice_knife",
+    "spell_slots_1",
+    "combat_enemy1_hp",
+    "combat_enemy2_hp",
+    "combat_enemy3_hp"
+  ],
+  "expect": {
+    "text": [
+      "Black Mire-Rat (Lead) Defeated: 10 Piercing damage",
+      "Black Mire-Rat (Flank): Dodged"
+    ],
+    "vars": {
+      "spell_slots_1": 2,
+      "combat_enemy1_hp": 0,
+      "combat_enemy3_hp": 4
+    }
+  }
+}

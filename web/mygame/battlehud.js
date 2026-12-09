@@ -61,6 +61,7 @@
   // Reason texts keyed by combat_why_* codes emitted by fight_round_hub (combat.txt). Short factual phrases only, zero control hints.
   var REASON_TEXT = {
     armor: "Untrained armor blocks spells",
+    raging: "Cannot cast while raging",
     no_slot_1: "No 1st-level slot left",
     no_slot_2: "No 2nd-level slot left",
     no_slot: "No spell slot left",
@@ -99,14 +100,14 @@
     "primary_attack", "shoot", "booming_blade", "true_strike", "trip_attack", "menacing_attack", "dreadful_strike", "bardic_inspiration",
     "swap_weapons", "reckless_attack", "dual_shot", "sidearm_attack", "shove",
     "push_forward", "fall_back", "dash",
-    "control_flames", "blade_ward", "fire_bolt", "ray_of_frost", "ray_of_sickness",
-    "shocking_grasp", "eldritch_blast", "chill_touch", "vicious_mockery", "poison_spray",
+    "control_flames", "blade_ward", "fire_bolt", "ray_of_frost", "ray_of_sickness", "chromatic_orb", "ice_knife",
+    "shocking_grasp", "eldritch_blast", "chill_touch", "vicious_mockery", "poison_spray", "acid_splash", "toll_the_dead",
     "magic_missile", "hex", "armor_of_agathys", "mage_armor", "false_life", "misty_step", "invisibility",
-    "dissonant_whispers", "cause_fear", "command", "blindness", "web", "hold_person", "shatter", "scorching_ray", "grease", "burning_hands",
+    "dissonant_whispers", "cause_fear", "command", "blindness", "web", "hold_person", "faerie_fire", "hideous_laughter", "shatter", "scorching_ray", "grease", "burning_hands",
     "thunderwave", "arms_of_hadar", "bane", "healing_word", "cure_wounds",
     "read", "help", "break_free", "dodge", "intimidate", "hide",
     "lucky", "hew", "chefs_treat", "shield", "hellish_rebuke", "absorb_elements", "riposte", "combat_inspiration", "steady_aim", "off_hand_attack", "second_wind", "hunters_mark",
-    "ensnaring_strike", "action_surge", "rage", "eagles_flight", "arcane_ward", "magical_cunning",
+    "ensnaring_strike", "hail_of_thorns", "action_surge", "rage", "eagles_flight", "arcane_ward", "magical_cunning",
     "throw", "potions", "items", "flee", "end_turn"
   ];
   // The attack buttons name the weapon; no weapon is "unarmed" in the stats, which the button reads as bare fists (combat.txt fight_round_hub).
@@ -158,11 +159,25 @@
         { id: "ray_of_sickness_2nd_level", label: "2nd level", whyKey: "combat_why_ray_of_sickness_2", blurb: "An empowered ray of poison: 3d8 instead of 2d8." }
       ]
     },
+    {
+      id: "chromatic_orb", group: "action", name: "Chromatic Orb", blurb: "Hurl an orb of the element you choose.",
+      variants: [
+        { id: "chromatic_orb_acid", label: "Acid", whyKey: "combat_why_chromatic_orb", blurb: "A hissing orb of acid." },
+        { id: "chromatic_orb_cold", label: "Cold", whyKey: "combat_why_chromatic_orb", blurb: "A frosted orb of cold." },
+        { id: "chromatic_orb_fire", label: "Fire", whyKey: "combat_why_chromatic_orb", blurb: "A roaring orb of fire." },
+        { id: "chromatic_orb_lightning", label: "Lightning", whyKey: "combat_why_chromatic_orb", blurb: "A crackling orb of lightning." },
+        { id: "chromatic_orb_poison", label: "Poison", whyKey: "combat_why_chromatic_orb", blurb: "A sickly orb of poison." },
+        { id: "chromatic_orb_thunder", label: "Thunder", whyKey: "combat_why_chromatic_orb", blurb: "A booming orb of thunder." }
+      ]
+    },
+    { id: "ice_knife", group: "action", name: "Ice Knife", whyKey: "combat_why_ice_knife", blurb: "Throw a shard of ice that bursts in frost." },
     { id: "shocking_grasp", group: "action", name: "Shocking Grasp", whyKey: "combat_why_shocking_grasp", blurb: "Drive a crackling jolt of lightning into a nearby foe." },
     { id: "eldritch_blast", group: "action", name: "Eldritch Blast", whyKey: "combat_why_eldritch_blast", blurb: "Unleash a crackling beam of eldritch force." },
     { id: "chill_touch", group: "action", name: "Chill Touch", whyKey: "combat_why_chill_touch", blurb: "Conjure a skeletal hand of necrotic frost." },
     { id: "vicious_mockery", group: "action", name: "Vicious Mockery", whyKey: "combat_why_vicious_mockery", blurb: "Hurl a barbed, perfectly-aimed insult." },
     { id: "poison_spray", group: "action", name: "Poison Spray", whyKey: "combat_why_poison_spray", blurb: "Fling a bitter puff of poison at the nearest foe." },
+    { id: "acid_splash", group: "action", name: "Acid Splash", whyKey: "combat_why_acid_splash", blurb: "Burst a bubble of acid over a foe and anyone beside them." },
+    { id: "toll_the_dead", group: "action", name: "Toll the Dead", whyKey: "combat_why_toll_the_dead", blurb: "Ring a dolorous bell for a foe, heavier on the hurt." },
     {
       id: "magic_missile", group: "action", name: "Magic Missile", blurb: "Loose darts of force at targets you choose.",
       variants: [
@@ -238,6 +253,8 @@
     { id: "invisibility", group: "action", name: "Invisibility", whyKey: "combat_why_invisibility", blurb: "Fade from every eye until you strike or cast." },
     { id: "web", group: "action", name: "Web", whyKey: "combat_why_web", blurb: "Cast sticky webbing over a foe and the ground around them." },
     { id: "hold_person", group: "action", name: "Hold Person", whyKey: "combat_why_hold_person", blurb: "Lock one person rigid where they stand." },
+    { id: "faerie_fire", group: "action", name: "Faerie Fire", whyKey: "combat_why_faerie_fire", blurb: "Wash a foe and anyone beside them in clinging light." },
+    { id: "hideous_laughter", group: "action", name: "Hideous Laughter", whyKey: "combat_why_hideous_laughter", blurb: "Drop one foe in helpless fits of laughter." },
     { id: "shatter", group: "action", name: "Shatter", whyKey: "combat_why_shatter", blurb: "Burst a crack of sound over a foe and every foe beside them." },
     { id: "grease", group: "action", name: "Grease", whyKey: "combat_why_grease", blurb: "Slick the ground under a foe and whatever is standing with it." },
     {
@@ -286,7 +303,8 @@
       ]
     },
     { id: "hunters_mark", group: "bonus", name: "Hunter's Mark", whyKey: "combat_why_hunters_mark", blurb: "Mark a foe as your quarry." },
-    { id: "ensnaring_strike", group: "bonus", name: "Ensnaring Strike", whyKey: "combat_why_ensnaring_strike", blurb: "Your next weapon hit calls up thorned vines that bind the target." }
+    { id: "ensnaring_strike", group: "bonus", name: "Ensnaring Strike", whyKey: "combat_why_ensnaring_strike", blurb: "Your next weapon hit calls up thorned vines that bind the target." },
+    { id: "hail_of_thorns", group: "bonus", name: "Hail of Thorns", whyKey: "combat_why_hail_of_thorns", blurb: "Your next shot or throw that lands bursts into thorns." }
   ];
   var WHY_KEYS = {};
   SEED_SPELLS.forEach(function (sp) {
@@ -680,6 +698,8 @@
     if (e.id === "hex") return (window.ACTION_ICONS || {})[(truthy(statsNow().combat_hex_orphaned) ? "reapply_hex_" : "hex_") + slug(v.label)] || "";
     // Command: Approach / Drop / Flee / Grovel / Halt -- each word wears its own art (ACTION_ICONS command_<word>).
     if (e.id === "command") return (window.ACTION_ICONS || {})["command_" + slug(v.label)] || "";
+    // Chromatic Orb: Acid .. Thunder -- each element wears its own orb (ACTION_ICONS chromatic_orb_<element>).
+    if (e.id === "chromatic_orb") return (window.ACTION_ICONS || {})["chromatic_orb_" + slug(v.label)] || "";
     // Help: <ally> -- every ally in the fly-out wears the Help art (2026-11-24).
     if (e.id === "help") return (window.ACTION_ICONS || {}).help || "";
     if (e.id === "riposte") return (window.ACTION_ICONS || {}).riposte || "";

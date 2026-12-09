@@ -1,0 +1,58 @@
+{
+  "scene": "dev_hub",
+  "label": "dev_combat_test_hub",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "preset": "Cadre Battle-Abjurer",
+  "_why": "Hideous Laughter (2026-12-09): a wizard learns it at level 2 and casts it at the Silt-Lurker. A failed Wisdom save leaves it Laughing and Prone: it loses its turn, then repeats the save at the end of it. Seeded, with refresh.",
+  "seed": 3,
+  "stats": {
+    "character_level": 1
+  },
+  "steps": [
+    {
+      "pick": "Take Level 2"
+    },
+    {
+      "pick": "Arcana"
+    },
+    {
+      "pick": "Hideous Laughter"
+    },
+    {
+      "pick": "Ice Knife"
+    },
+    {
+      "pick": "Silt-Lurker"
+    },
+    {
+      "pick": "[Hideous Laughter]"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "held_hideous_laughter",
+    "combat_player_concentrating",
+    "spell_slots_1",
+    "combat_enemy1_laughing",
+    "combat_enemy1_prone"
+  ],
+  "expect": {
+    "text": [
+      "Silt-Lurker Lacedon is Laughing and Prone",
+      "Silt-Lurker Lacedon is Laughing: turn lost"
+    ],
+    "vars": {
+      "combat_player_concentrating": "hideous_laughter",
+      "spell_slots_1": 2,
+      "combat_enemy1_laughing": 9,
+      "combat_enemy1_prone": true
+    }
+  }
+}

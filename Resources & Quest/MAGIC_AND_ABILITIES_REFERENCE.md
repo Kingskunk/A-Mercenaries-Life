@@ -48,7 +48,7 @@ Darkvision and Devil's Sight both set `sees_in_dark`. In dungeon travel this pre
 | Fighter | Second Wind | Bonus action; heals `1d10 + level`; a Short Rest returns one use and a Long Rest all uses. |
 | Fighter | Action Surge | From level 2; no action cost; grants one additional action; Short or Long Rest restores uses. |
 | Fighter/Ranger | Fighting Style | `fighting_style_info` is the display source. Styles alter AC, attack, damage, reactions, or attack options as described there. |
-| Barbarian | Rage | Bonus action; eligible Strength-based melee hits gain the rage bonus and incoming bludgeoning, piercing and slashing damage is halved for the fight. Strength-check advantage is not implemented. |
+| Barbarian | Rage | Bonus action; eligible Strength-based melee hits gain the rage bonus and incoming bludgeoning, piercing and slashing damage is halved for the fight. Starting a Rage ends any concentration (a Hexblood's Hex, say), and no spell can be cast while it lasts. Strength-check advantage is not implemented. |
 | Barbarian | Reckless Attack | From level 2; Strength attacks gain advantage until the next turn, while enemy attacks against the Barbarian also gain advantage. |
 | Barbarian | Danger Sense | From level 2; advantage on Dexterity saves when the check is tagged correctly. |
 | Rogue | Sneak Attack | Once per turn on a finesse or ranged weapon hit with advantage, or without disadvantage while a living ally is Engaged with the target. |
@@ -90,6 +90,8 @@ The player-facing card must identify one of these states:
 | Chill Touch | Combat | Medium Reach spell attack for `1d8` Necrotic. No healing-prevention rider is implemented. |
 | Vicious Mockery | Combat | Medium Reach Wisdom save; `1d4` Psychic and disadvantage on the next attack on failure. |
 | Poison Spray | Combat | Medium Reach Constitution save; `1d12` Poison on failure. |
+| Acid Splash | Combat | Medium Reach; bursts at one foe's spot: that foe and every other foe there make a Dexterity save or take `1d6` Acid (one shared roll). No sight needed. |
+| Toll the Dead | Combat | Medium Reach Wisdom save; `1d8` Necrotic on failure, `1d12` if the target is already hurt. |
 | Control Flames | Combat / Exploration | Spreads fire between enemies on one tile, banks campfires, and extends one torch by three dungeon steps. |
 | Guidance | Exploration | Sidebar cast; next eligible ability check within 1 minute gains `1d4`; unavailable in combat. |
 | Light | Exploration | Supplies dungeon light without torch consumption. |
@@ -104,17 +106,22 @@ The player-facing card must identify one of these states:
 
 | Spell | Status | Implemented effect |
 |---|---|---|
-| Arms of Hadar | Combat | Action; every Engaged enemy makes a Strength save against one shared `2d6` Necrotic roll; failed targets also lose reactions. |
 | Armor of Agathys | Combat | Action; 5 temporary HP and 5 Cold retaliation on melee hits while those HP remain in the current fight. |
+| Arms of Hadar | Combat | Action; every Engaged enemy makes a Strength save against one shared `2d6` Necrotic roll; failed targets also lose reactions. |
 | Bane | Combat | Action; first three living enemies make Charisma saves; failures subtract `1d4` from attacks and saves for 10 rounds. |
 | Cause Fear | Combat | Medium Reach Wisdom save; failed target has disadvantage on attacks and will not approach; repeats the save after its turns. |
+| Chromatic Orb | Combat | Action, Long Reach spell attack; `3d8` of the element picked on the option (acid, cold, fire, lightning, poison, thunder). 1st level only; the 2024 leap to a second target is not built. |
 | Dissonant Whispers | Combat | Medium Reach Wisdom save; `3d6 + casting modifier` Psychic, half on success; no forced movement. |
 | Ensnaring Strike | Combat | Bonus action; arms the next weapon hit for up to 10 rounds; failed Strength save restrains and deals recurring `1d6` Piercing. |
+| Faerie Fire | Combat | Action, Medium Reach, concentration up to 10 rounds; every foe at one spot makes a Dexterity save or is Outlined: attacks against it have advantage. No repeat save. |
 | False Life | Combat / Exploration | Action; `1d4+4` temporary HP for 12 hours; sidebar cast supported; Fiendish Vigor removes slot cost. |
+| Hail of Thorns | Combat | Bonus action, concentration up to 10 rounds; the next ranged or thrown weapon hit bursts at the target's spot: Dexterity save each, `1d10` Piercing, half on a save. The spell ends with the burst. |
 | Healing Word | Combat | Bonus action; heals self or sidebar-selected ally for `1d4 + casting modifier`, minimum 1, anywhere in the fight. |
 | Hellish Rebuke | Combat | Free to arm; next damaging enemy attack spends reaction and Pact slot, then deals `2d10` Fire, Dexterity save for half. |
 | Hex | Combat | Bonus action, Medium Reach; attack-roll hits add `1d6` Necrotic for the fight; no concentration system. |
+| Hideous Laughter | Combat | Action, Medium Reach, concentration up to 10 rounds; Wisdom save or Laughing and Prone: loses its turns, no reactions, repeats the save at the end of each turn. The 2024 re-save on taking damage is not built. |
 | Hunter's Mark | Combat | Bonus action, Medium Reach; weapon hits add `1d6` Force for 10 rounds; orphaned mark moves without another cast. |
+| Ice Knife | Combat | Action, Medium Reach spell attack for `1d10` Piercing; then, hit or miss, the target's spot bursts: Dexterity save each or `2d6` Cold. 1st level only. |
 | Mage Armor | Combat / Exploration | Action; base AC 13 + Dexterity for 24 hours while body gear is cloth and no armored headpiece is worn; sidebar cast supported. |
 | Magic Missile | Combat | Action, Long Reach; three sidebar-allocated darts, each `1d4+1` Force, no attack roll. |
 | Shield | Combat | Free to arm; spends Wizard slot and reaction only when +5 AC converts a hit to a miss; remains through the next turn. |

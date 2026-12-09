@@ -1,0 +1,53 @@
+{
+  "scene": "dev_hub",
+  "label": "dev_combat_test_hub",
+  "preset": "Cadre Battle-Abjurer",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "_why": "Chromatic Orb (2026-12-09): a wizard picks it on the generated level-2 menu, then hurls a Thunder orb at the Silt-Lurker: a spell attack, 3d8 of the chosen element (thunder), a 1st-level slot spent. Seeded, with refresh.",
+  "seed": 5,
+  "stats": {
+    "character_level": 1
+  },
+  "steps": [
+    {
+      "pick": "Take Level 2"
+    },
+    {
+      "pick": "Arcana"
+    },
+    {
+      "pick": "Chromatic Orb"
+    },
+    {
+      "pick": "Ice Knife"
+    },
+    {
+      "pick": "Silt-Lurker"
+    },
+    {
+      "pick": "[Chromatic Orb: Thunder]"
+    }
+  ],
+  "watch": [
+    "held_chromatic_orb",
+    "combat_orb_element",
+    "combat_player_dmg_type",
+    "spell_slots_1",
+    "combat_enemy1_hp"
+  ],
+  "expect": {
+    "text": [
+      "Chromatic Orb: Hit | 11 Thunder damage"
+    ],
+    "vars": {
+      "combat_player_dmg_type": "thunder",
+      "spell_slots_1": 2,
+      "combat_enemy1_hp": 1
+    }
+  }
+}

@@ -90,6 +90,9 @@
 *set combat_conc_ended_banner ""
 *set ensnaring_armed false
 *set ensnaring_expires_round 0
+*set hail_armed false
+*set hail_expires_round 0
+*set combat_hail_fire false
 *comment STALE SLOTS (2026-10-21, from the dev hub: summoned Blight Twigs showed in the next fight, and enemies of a fight the player fled did too). A slot beyond this fight's count keeps whatever hit points the last fight left in it, and the sidebar lane and anything that scans every slot see a living combatant there. Zero every ally and enemy slot above the counts before the fight is built; the slots in use are filled by the library or the hand-authored setup as always.
 *temp fss_e combat_enemy_count
 *temp fss_a combat_ally_count
@@ -101,6 +104,8 @@
     *set {(("combat_enemy" & fss_i) & "_max_hp")} 0
     *set {(("combat_enemy" & fss_i) & "_blinded")} 0
     *set {(("combat_enemy" & fss_i) & "_blinded_dc")} 0
+    *set {(("combat_enemy" & fss_i) & "_outlined")} 0
+    *set {(("combat_enemy" & fss_i) & "_laughing")} 0
     *set {(("combat_enemy" & fss_i) & "_slowed")} 0
     *set {(("combat_enemy" & fss_i) & "_off_guard")} 0
     *set {(("combat_enemy" & fss_i) & "_off_guard_dc")} 0
@@ -165,6 +170,8 @@
     *set {(("combat_ally" & fss_i) & "_name")} "none"
     *set {(("combat_ally" & fss_i) & "_blinded")} 0
     *set {(("combat_ally" & fss_i) & "_blinded_dc")} 0
+    *set {(("combat_ally" & fss_i) & "_outlined")} 0
+    *set {(("combat_ally" & fss_i) & "_laughing")} 0
     *set {(("combat_ally" & fss_i) & "_slowed")} 0
     *set {(("combat_ally" & fss_i) & "_off_guard")} 0
     *set {(("combat_ally" & fss_i) & "_off_guard_dc")} 0
@@ -274,6 +281,7 @@
 *set dodge_active false
 *set is_raging false
 *set rage_animal ""
+*gosub_scene equipment recalculate_proficiency
 *set combat_agathys_triggered false
 *set combat_agathys_shattered false
 *set combat_mm_targeting_active false
@@ -1311,6 +1319,7 @@
 *set dodge_active false
 *set is_raging false
 *set rage_animal ""
+*gosub_scene equipment recalculate_proficiency
 *set combat_agathys_triggered false
 *set combat_agathys_shattered false
 *set combat_mm_targeting_active false
@@ -1388,6 +1397,9 @@
 *set combat_hide_uses 0
 *set ensnaring_armed false
 *set ensnaring_expires_round 0
+*set hail_armed false
+*set hail_expires_round 0
+*set combat_hail_fire false
 *set combat_hide_free_round 0
 *set combat_shove_success false
 *set combat_shove_dc 10
@@ -1641,6 +1653,12 @@
   *set {(fc_p & "blinded")} 0
   *set {(fc_p & "blinded_dc")} 0
   *set {(fc_p & "blinded_src")} ""
+  *set {(fc_p & "outlined")} 0
+  *set {(fc_p & "outlined_dc")} 0
+  *set {(fc_p & "outlined_src")} ""
+  *set {(fc_p & "laughing")} 0
+  *set {(fc_p & "laughing_dc")} 0
+  *set {(fc_p & "laughing_src")} ""
   *set {(fc_p & "slowed_src")} ""
   *set {(fc_p & "concentrating")} "none"
   *set {(fc_p & "spell_base_applied")} false
@@ -1789,6 +1807,10 @@
   *set {(("combat_ally" & fc_a_i) & "_bane_expires_round")} 0
   *set {(("combat_ally" & fc_a_i) & "_blinded")} 0
   *set {(("combat_ally" & fc_a_i) & "_blinded_dc")} 0
+  *set {(("combat_ally" & fc_a_i) & "_outlined")} 0
+  *set {(("combat_ally" & fc_a_i) & "_outlined_src")} ""
+  *set {(("combat_ally" & fc_a_i) & "_laughing")} 0
+  *set {(("combat_ally" & fc_a_i) & "_laughing_src")} ""
   *set {(("combat_ally" & fc_a_i) & "_slowed")} 0
   *set {(("combat_ally" & fc_a_i) & "_off_guard")} 0
   *set {(("combat_ally" & fc_a_i) & "_off_guard_dc")} 0
@@ -1839,6 +1861,10 @@
   *goto fight_cleanup_ally_loop
 *set combat_player_blinded 0
 *set combat_player_blinded_dc 0
+*set combat_player_outlined 0
+*set combat_player_outlined_src ""
+*set combat_player_laughing 0
+*set combat_player_laughing_src ""
 *set combat_player_slowed 0
 *set combat_player_off_guard 0
 *set combat_player_off_guard_dc 0
@@ -2243,6 +2269,10 @@
   *set spell_range_tag "ranged"
 *if (check_skill = "Shocking Grasp")
   *set spell_range_tag "touch"
+*if (check_skill = "Acid Splash")
+  *set spell_range_tag "ranged"
+*if (check_skill = "Toll the Dead")
+  *set spell_range_tag "ranged"
 *if (check_skill = "Ray of Sickness")
   *set spell_range_tag "ranged"
 *if (check_skill = "Cause Fear")
@@ -2260,6 +2290,14 @@
 *if (check_skill = "Hunter's Mark")
   *set spell_range_tag "ranged"
 *if (check_skill = "Magic Missile")
+  *set spell_range_tag "ranged"
+*if (check_skill = "Chromatic Orb")
+  *set spell_range_tag "ranged"
+*if (check_skill = "Ice Knife")
+  *set spell_range_tag "ranged"
+*if (check_skill = "Faerie Fire")
+  *set spell_range_tag "ranged"
+*if (check_skill = "Hideous Laughter")
   *set spell_range_tag "ranged"
 *if (check_skill = "Blindness")
   *set spell_range_tag "ranged"
@@ -2283,6 +2321,12 @@
 *if (check_skill = "Poison Spray")
   *if (spell_range_at > combat_reach_medium)
     *set spell_in_range false
+*if (check_skill = "Acid Splash")
+  *if (spell_range_at > combat_reach_medium)
+    *set spell_in_range false
+*if (check_skill = "Toll the Dead")
+  *if (spell_range_at > combat_reach_medium)
+    *set spell_in_range false
 *if (check_skill = "Ray of Sickness")
   *if (spell_range_at > combat_reach_medium)
     *set spell_in_range false
@@ -2305,6 +2349,15 @@
   *if (spell_range_at > combat_reach_medium)
     *set spell_in_range false
 *if (check_skill = "Hunter's Mark")
+  *if (spell_range_at > combat_reach_medium)
+    *set spell_in_range false
+*if (check_skill = "Ice Knife")
+  *if (spell_range_at > combat_reach_medium)
+    *set spell_in_range false
+*if (check_skill = "Faerie Fire")
+  *if (spell_range_at > combat_reach_medium)
+    *set spell_in_range false
+*if (check_skill = "Hideous Laughter")
   *if (spell_range_at > combat_reach_medium)
     *set spell_in_range false
 *if (check_skill = "Hold Person")
@@ -2583,6 +2636,9 @@
 *comment Shared spell-availability reason evaluator (Step 7b): writes combat_why_res in priority order
 *comment (armor > no slot > cannot see > spell-specific > out of reach > budget spent). Empty string means castable now.
 *set combat_why_res ""
+*if (is_raging)
+  *set combat_why_res "raging"
+  *return
 *if (spells_blocked)
   *set combat_why_res "armor"
   *return
@@ -4305,6 +4361,9 @@
 *if ((ensnaring_armed) and (ensnaring_expires_round >= combat_round))
   *line_break
   [b][🌿 Ensnaring Strike ready: your next weapon hit may bind its target][/b]
+*if ((hail_armed) and (hail_expires_round >= combat_round))
+  *line_break
+  [b][🌵 Hail of Thorns ready][/b]
 *if ((feature_combat_superiority) and (riposte_held))
   *line_break
   [b][🤺 Riposte held][/b]
@@ -4673,6 +4732,8 @@
     *set combat_can_dual_shot true
 *temp combat_can_ensnaring false
 *if (((known_ensnaring_strike) and (slot_left_1 > 0)) and (not(ensnaring_armed)))
+  *set combat_can_ensnaring true
+*if (((known_hail_of_thorns) and (slot_left_1 > 0)) and (not(hail_armed)))
   *set combat_can_ensnaring true
 *temp combat_can_hunters_mark false
 *if (character_class = "ranger")
@@ -5071,6 +5132,8 @@
 *temp spell_reach_ok_vicious_mockery combat_in_medium
 *temp spell_reach_ok_poison_spray combat_in_medium
 *temp spell_reach_ok_shocking_grasp combat_melee_reach
+*temp spell_reach_ok_acid_splash combat_in_medium
+*temp spell_reach_ok_toll_the_dead combat_in_medium
 *temp spell_reach_ok_ray_of_sickness combat_in_medium
 *temp spell_reach_ok_cause_fear combat_in_medium
 *temp spell_reach_ok_command combat_in_medium
@@ -5080,6 +5143,10 @@
 *temp spell_reach_ok_hex combat_in_medium
 *temp spell_reach_ok_hunters_mark combat_in_medium
 *temp spell_reach_ok_magic_missile combat_in_long
+*temp spell_reach_ok_chromatic_orb combat_in_long
+*temp spell_reach_ok_ice_knife combat_in_medium
+*temp spell_reach_ok_faerie_fire combat_in_medium
+*temp spell_reach_ok_hideous_laughter combat_in_medium
 *temp spell_reach_ok_blindness combat_in_long
 *temp spell_reach_ok_hold_person combat_in_medium
 *temp spell_reach_ok_web combat_in_medium
@@ -5425,6 +5492,15 @@
   *temp cw_hp_reach (hold_person_slot > 0)
   *gosub combat_eval_spell_why "action" cw_slot_2 true cw_hp_spec cw_hp_reach
   *set combat_why_hold_person combat_why_res
+*comment Faerie Fire (2026-12-09) lights a spot, so it needs no sight of the foe; Hideous Laughter names "one creature you can see".
+*temp combat_why_faerie_fire "unowned"
+*if (((((held_faerie_fire) or (race_cantrip = "faerie_fire")) or (race_cantrip_2 = "faerie_fire")) and ((not(class_prepares)) or (prepared_faerie_fire))) or (known_faerie_fire))
+  *gosub combat_eval_spell_why "action" cw_slot_1 false "" spell_reach_ok_faerie_fire
+  *set combat_why_faerie_fire combat_why_res
+*temp combat_why_hideous_laughter "unowned"
+*if (((((held_hideous_laughter) or (race_cantrip = "hideous_laughter")) or (race_cantrip_2 = "hideous_laughter")) and ((not(class_prepares)) or (prepared_hideous_laughter))) or (known_hideous_laughter))
+  *gosub combat_eval_spell_why "action" cw_slot_1 true "" spell_reach_ok_hideous_laughter
+  *set combat_why_hideous_laughter combat_why_res
 *temp combat_why_shatter "unowned"
 *if (((((held_shatter) or (race_cantrip = "shatter")) or (race_cantrip_2 = "shatter")) and ((not(class_prepares)) or (prepared_shatter))) or (known_shatter))
   *gosub combat_eval_spell_why "action" cw_slot_2 false "" spell_reach_ok_shatter
@@ -5528,6 +5604,17 @@
   *if ((combat_has_pool_2) or (slot_left_2 > 0))
     *gosub combat_eval_spell_why "action" cw_slot_2 false "" spell_reach_ok_ray_of_sickness
     *set combat_why_ray_of_sickness_2 combat_why_res
+*comment Chromatic Orb and Ice Knife (2026-12-09): 1st-level attack spells, offered at 1st level only.
+*temp combat_why_chromatic_orb "unowned"
+*if (((((held_chromatic_orb) or (race_cantrip = "chromatic_orb")) or (race_cantrip_2 = "chromatic_orb")) and ((not(class_prepares)) or (prepared_chromatic_orb))) or (known_chromatic_orb))
+  *if ((combat_has_pool_1) or (pact_slots_max = 0))
+    *gosub combat_eval_spell_why "action" cw_slot_1 false "" spell_reach_ok_chromatic_orb
+    *set combat_why_chromatic_orb combat_why_res
+*temp combat_why_ice_knife "unowned"
+*if (((((held_ice_knife) or (race_cantrip = "ice_knife")) or (race_cantrip_2 = "ice_knife")) and ((not(class_prepares)) or (prepared_ice_knife))) or (known_ice_knife))
+  *if ((combat_has_pool_1) or (pact_slots_max = 0))
+    *gosub combat_eval_spell_why "action" cw_slot_1 false "" spell_reach_ok_ice_knife
+    *set combat_why_ice_knife combat_why_res
 *temp combat_why_shocking_grasp "unowned"
 *gosub combat_has_cantrip "shocking_grasp"
 *if ((combat_has_cantrip_ok) or (known_shocking_grasp))
@@ -5562,6 +5649,17 @@
 *if ((combat_has_cantrip_ok) or (known_poison_spray))
   *gosub combat_eval_spell_why "action" "" true "" spell_reach_ok_poison_spray
   *set combat_why_poison_spray combat_why_res
+*comment Acid Splash (2026-12-09) bursts at a point, so it needs no sight of the foe; Toll the Dead names "one creature you can see".
+*temp combat_why_acid_splash "unowned"
+*gosub combat_has_cantrip "acid_splash"
+*if ((combat_has_cantrip_ok) or (known_acid_splash))
+  *gosub combat_eval_spell_why "action" "" false "" spell_reach_ok_acid_splash
+  *set combat_why_acid_splash combat_why_res
+*temp combat_why_toll_the_dead "unowned"
+*gosub combat_has_cantrip "toll_the_dead"
+*if ((combat_has_cantrip_ok) or (known_toll_the_dead))
+  *gosub combat_eval_spell_why "action" "" true "" spell_reach_ok_toll_the_dead
+  *set combat_why_toll_the_dead combat_why_res
 *temp combat_why_armor_of_agathys "unowned"
 *if (((((held_armor_of_agathys) or (race_cantrip = "armor_of_agathys")) or (race_cantrip_2 = "armor_of_agathys")) and ((not(class_prepares)) or (prepared_armor_of_agathys))) or (known_armor_of_agathys))
   *temp cw_aoa_spec ""
@@ -5765,6 +5863,13 @@
     *set cw_es_spec "already_armed"
   *gosub combat_eval_spell_why "bonus" cw_slot_1 false cw_es_spec true
   *set combat_why_ensnaring_strike combat_why_res
+*temp combat_why_hail_of_thorns "unowned"
+*if (((((held_hail_of_thorns) or (race_cantrip = "hail_of_thorns")) or (race_cantrip_2 = "hail_of_thorns")) and ((not(class_prepares)) or (prepared_hail_of_thorns))) or (known_hail_of_thorns))
+  *temp cw_ht_spec ""
+  *if (hail_armed)
+    *set cw_ht_spec "already_armed"
+  *gosub combat_eval_spell_why "bonus" cw_slot_1 false cw_ht_spec true
+  *set combat_why_hail_of_thorns combat_why_res
 *comment Auto-end: silently loops back to the queue once there's truly nothing left to spend a resource on, not
 *comment just once every pool counter happens to read zero -- attacks_left and bonus_left both sit at their full
 *comment value on a turn that never touched them (a caster who casts instead of swinging, or any turn where no
@@ -6308,6 +6413,37 @@
       *set combat_cast_at_level 2
       *goto fight_cast_ray_of_sickness
 
+  *comment CHROMATIC ORB (2026-12-09): one option per element; fight_cast_chromatic_orb reads combat_orb_element. The 2024 leap to a second foe on matching dice is not modeled.
+  *if (combat_why_chromatic_orb = "")
+    # [b][ACTION][/b] [b][Chromatic Orb: Acid][/b] Hurl a hissing orb of acid at ${combat_enemy_epithet}.
+      *set combat_orb_element "acid"
+      *set combat_orb_title "Acid"
+      *goto fight_cast_chromatic_orb
+    # [b][ACTION][/b] [b][Chromatic Orb: Cold][/b] Hurl a frosted orb of cold at ${combat_enemy_epithet}.
+      *set combat_orb_element "cold"
+      *set combat_orb_title "Cold"
+      *goto fight_cast_chromatic_orb
+    # [b][ACTION][/b] [b][Chromatic Orb: Fire][/b] Hurl a roaring orb of fire at ${combat_enemy_epithet}.
+      *set combat_orb_element "fire"
+      *set combat_orb_title "Fire"
+      *goto fight_cast_chromatic_orb
+    # [b][ACTION][/b] [b][Chromatic Orb: Lightning][/b] Hurl a crackling orb of lightning at ${combat_enemy_epithet}.
+      *set combat_orb_element "lightning"
+      *set combat_orb_title "Lightning"
+      *goto fight_cast_chromatic_orb
+    # [b][ACTION][/b] [b][Chromatic Orb: Poison][/b] Hurl a sickly orb of poison at ${combat_enemy_epithet}.
+      *set combat_orb_element "poison"
+      *set combat_orb_title "Poison"
+      *goto fight_cast_chromatic_orb
+    # [b][ACTION][/b] [b][Chromatic Orb: Thunder][/b] Hurl a booming orb of thunder at ${combat_enemy_epithet}.
+      *set combat_orb_element "thunder"
+      *set combat_orb_title "Thunder"
+      *goto fight_cast_chromatic_orb
+
+  *if (combat_why_ice_knife = "")
+    # [b][ACTION][/b] [b][Ice Knife][/b] Throw a shard of ice at ${combat_med_epithet} that bursts in frost.@{show_stat_hints  [Spell Attack, then Dexterity Save]|}
+      *goto fight_cast_ice_knife
+
   *if (combat_why_shocking_grasp = "")
     *comment TOUCH reach (tools/spell_book.json: "shocking_grasp" is range "touch"), so it is only usable against
     *comment a target you are actually touching -- a spell you cannot reach is not offered at a penalty, it is simply
@@ -6539,6 +6675,45 @@
       *gosub fight_tail_break
       *goto fight_check_enemy_hp
 
+  *if (combat_why_acid_splash = "")
+    *comment ACID SPLASH (2026-12-09, the 2024 cantrip): a bubble of acid bursts at the chosen foe's spot; that foe and every other one there make a Dexterity save or take 1d6 acid (more dice from level 5). The shared spot burst (combat_spells.txt resolve_spot_burst) rolls, saves and prints.
+    # [b][ACTION][/b] [b][Acid Splash][/b] Burst a bubble of acid over ${combat_enemy_epithet} and anyone beside them.@{show_stat_hints  [Dexterity Save]|}
+      *gosub_scene combat_movement fight_pick_target
+      *gosub_scene combat_movement fight_retarget_by_class "medium"
+      *set combat_current_spell_id "acid_splash"
+      *gosub_scene combat_prose flavor_acid_splash
+      *line_break
+      *gosub_scene combat_spells resolve_spot_burst "acid_splash" "🧪"
+      *goto fight_check_enemy_hp
+
+  *if (combat_why_toll_the_dead = "")
+    *comment TOLL THE DEAD (2026-12-09): a Wisdom save, 1d8 necrotic on a failure, or 1d12 when the target is already hurt (resolve_spell_hit swaps the die). More dice from level 5. Nothing on a success.
+    # [b][ACTION][/b] [b][Toll the Dead][/b] Ring a dolorous bell for ${combat_enemy_epithet}.@{show_stat_hints  [Wisdom Save, heavier on the hurt]|}
+      *gosub_scene combat_movement fight_pick_target
+      *gosub_scene combat_movement fight_retarget_by_class "medium"
+      *set combat_current_spell_id "toll_the_dead"
+      *gosub_scene combat_prose pick_spell_flavor
+      *gosub_scene combat_dice resolve_save "combat_enemy_" "wisdom" "Wisdom" spell_save_dc 0
+      *if (check_success)
+        *gosub_scene combat_dice resolve_spell_hit "toll_the_dead" false
+        *if (combat_enemy_hp <= 0)
+          *gosub_scene combat_prose pick_spell_death_flavor
+      *if (check_success)
+        *if (combat_enemy_hp <= 0)
+          ${fdh}
+          *line_break
+          [b][@{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} Necrotic damage${combat_outgoing_dmg_suffix}][/b]
+        *else
+          ${fsh}
+          *line_break
+          [b][🔔 Toll the Dead: Hit | ${combat_player_dmg_dealt} Necrotic damage${combat_outgoing_dmg_suffix}][/b]
+      *else
+        ${fsm}
+        *line_break
+        [b][💨 Resisted][/b]
+      *gosub fight_tail_break
+      *goto fight_check_enemy_hp
+
   *if (combat_why_magic_missile = "")
     # [b][ACTION][/b] [b][Magic Missile: 1st level][/b] Loose ${mm_hub_word_1} darts of force at targets you choose in the sidebar.
       *comment Arms targeting mode instead of casting immediately (2026-09-28) -- RAW lets the three darts be
@@ -6717,6 +6892,26 @@
       *gosub_scene combat_prose flavor_hold_person
       *line_break
       *gosub_scene combat_spells resolve_cast_hold_person
+      *goto fight_action_spent
+
+  *if (combat_why_faerie_fire = "")
+    # [b][ACTION][/b] [b][Faerie Fire][/b] Wash ${combat_med_epithet} and anyone beside them in clinging light.@{show_stat_hints  [Dexterity Save]|}
+      *gosub_scene combat_movement fight_pick_target
+      *gosub_scene combat_movement fight_retarget_by_class "medium"
+      *set combat_current_spell_id "faerie_fire"
+      *gosub_scene combat_prose flavor_faerie_fire
+      *line_break
+      *gosub_scene combat_spells resolve_cast_faerie_fire
+      *goto fight_action_spent
+
+  *if (combat_why_hideous_laughter = "")
+    # [b][ACTION][/b] [b][Hideous Laughter][/b] Drop ${combat_med_epithet} in helpless fits of laughter.@{show_stat_hints  [Wisdom Save]|}
+      *gosub_scene combat_movement fight_pick_target
+      *gosub_scene combat_movement fight_retarget_by_class "medium"
+      *set combat_current_spell_id "hideous_laughter"
+      *gosub_scene combat_prose flavor_hideous_laughter
+      *line_break
+      *gosub_scene combat_spells resolve_cast_hideous_laughter
       *goto fight_action_spent
 
   *if (combat_why_shatter = "")
@@ -7077,6 +7272,14 @@
       *gosub_scene combat_prose print_concentration_ended_banner
       *goto fight_bonus_spent
 
+  *if (combat_why_hail_of_thorns = "")
+    # [b][BONUS ACTION][/b] [b][Hail of Thorns][/b] Your next shot or throw that lands bursts into a spray of thorns.@{show_stat_hints  [Dexterity Save]|}
+      *gosub_scene combat_spells resolve_cast_hail_of_thorns
+      You whisper the word, and a prickle of thorns gathers around your next shot, waiting to burst.
+      *line_break
+      *gosub_scene combat_prose print_concentration_ended_banner
+      *goto fight_bonus_spent
+
   *if (combat_can_action_surge)
     # [b][NO ACTION][/b] [b][Action Surge][/b] Push past your limit and take one more action this turn.
       *gosub_scene character_progression action_surge
@@ -7100,6 +7303,7 @@
       A hot, roaring pressure floods your chest, and with it a bear's heavy, stubborn weight settles into your shoulders.
       *comment No banner: the hub's own Bear Heart status line says it the instant it reopens.
       *line_break
+      *gosub_scene combat_prose print_concentration_ended_banner
       *goto fight_bonus_spent
     # [b][BONUS ACTION][/b] [b][Rage: Eagle][/b] Let the fury take you, light and quick as a hunting bird: you Dash and Disengage as it starts.@{show_stat_hints  [Dash and Disengage now, and as a bonus action while it lasts]|}
       *gosub_scene character_progression activate_rage
@@ -7111,6 +7315,7 @@
         *set combat_player_disengaged true
       A hot, roaring pressure floods your chest, and your feet go light under you, quick to carry you out of reach.
       *line_break
+      *gosub_scene combat_prose print_concentration_ended_banner
       *if ((combat_eagle_dash_ok) and (combat_player_hobbled <= 0))
         [b][🦅 Eagle Heart: you Dash and Disengage — one extra move, and nothing can strike you as you move this round][/b]
         *line_break
@@ -7124,6 +7329,7 @@
       A hot, roaring pressure floods your chest, and you feel the fight around you sharpen, every foe at your side laid open for those who fight with you.
       *comment No banner: the hub's own Wolf Heart status line says it the instant it reopens.
       *line_break
+      *gosub_scene combat_prose print_concentration_ended_banner
       *goto fight_bonus_spent
   *comment EAGLE HEART: while it lasts, a bonus action takes both the Dash and the Disengage.
   *if ((((is_raging) and (rage_animal = "eagle")) and (combat_player_bonus_left > 0)) and (combat_eagle_dash_ok))
@@ -7140,6 +7346,7 @@
       *gosub_scene character_progression activate_rage
       A hot, roaring pressure floods your chest, dulling the pain and the fear to nothing at all.
       *line_break
+      *gosub_scene combat_prose print_concentration_ended_banner
       *goto fight_bonus_spent
 
   *if ((combat_can_arcane_ward) and (combat_player_bonus_left > 0))
@@ -8736,6 +8943,91 @@ ${combat_dw_dmg_banner}
 *gosub fight_tail_break
 *goto fight_check_enemy_hp
 
+*comment CHROMATIC ORB (2026-12-09): a ranged spell attack, 3d8 of the element the option chose (combat_orb_element, which roll_spell_damage reads in
+*comment place of the data's type). The slot is spent on the cast, hit or miss. resolve_cast_chromatic_orb (combat_spells.txt) rolls and deals.
+*label fight_cast_chromatic_orb
+*gosub_scene combat_movement fight_pick_target
+*set combat_current_spell_id "chromatic_orb"
+*set combat_cast_at_level 1
+*gosub_scene combat_prose pick_spell_flavor
+*gosub_scene combat_spells spend_spell_slot 1
+*set check_stat casting_stat
+*set check_dc combat_enemy_ac
+*set check_skill "Chromatic Orb"
+*set check_add_prof_bonus true
+*gosub spell_range_of
+*gosub combat_apply_player_ranged_terrain
+*if (spell_penalty_result)
+  *set disadvantage true
+  *set combat_reach_pinned true
+*gosub combat_hidden_attack_roll
+*gosub_scene dice_engine roll_d20_check
+*if (check_success)
+  *gosub_scene combat_spells resolve_cast_chromatic_orb
+  *if (combat_enemy_hp <= 0)
+    *gosub_scene combat_prose pick_spell_death_flavor
+*if (check_success)
+  *if (combat_enemy_hp <= 0)
+    ${fdh}
+    *line_break
+    [b][@{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} ${combat_orb_title} damage${combat_outgoing_dmg_suffix}][/b]
+  *else
+    ${fsh}
+    *line_break
+    [b][🔮 Chromatic Orb: Hit | ${combat_player_dmg_dealt} ${combat_orb_title} damage${combat_outgoing_dmg_suffix}][/b]
+*else
+  ${fsm}
+  *line_break
+  [b][💨 Miss][/b]
+*gosub fight_tail_break
+*goto fight_check_enemy_hp
+
+*comment ICE KNIFE (2026-12-09): a ranged spell attack with a shard of ice, 1d10 piercing on a hit; then the shard bursts at the target's spot, hit or
+*comment miss, and the target and every other foe there make a Dexterity save or take 2d6 cold (the spell's data, through resolve_spot_burst).
+*label fight_cast_ice_knife
+*gosub_scene combat_movement fight_pick_target
+*gosub_scene combat_movement fight_retarget_by_class "medium"
+*set combat_current_spell_id "ice_knife"
+*set combat_cast_at_level 1
+*gosub_scene combat_prose pick_spell_flavor
+*gosub_scene combat_spells spend_spell_slot 1
+*set check_stat casting_stat
+*set check_dc combat_enemy_ac
+*set check_skill "Ice Knife"
+*set check_add_prof_bonus true
+*gosub spell_range_of
+*gosub combat_apply_player_ranged_terrain
+*if (spell_penalty_result)
+  *set disadvantage true
+  *set combat_reach_pinned true
+*gosub combat_hidden_attack_roll
+*gosub_scene dice_engine roll_d20_check
+*if (check_success)
+  *set combat_player_dmg_type "piercing"
+  *set combat_player_dmg_dice_sides 10
+  *set combat_player_dmg_dice_count 1
+  *set combat_player_dmg_bonus 0
+  *set combat_player_hit_touch false
+  *gosub_scene combat_dice resolve_player_hit true
+  *if (combat_enemy_hp <= 0)
+    *gosub_scene combat_prose pick_spell_death_flavor
+*if (check_success)
+  *if (combat_enemy_hp <= 0)
+    ${fdh}
+    *line_break
+    [b][@{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} Piercing damage${combat_outgoing_dmg_suffix}][/b]
+  *else
+    ${fsh}
+    *line_break
+    [b][🗡️ Ice Knife: Hit | ${combat_player_dmg_dealt} Piercing damage${combat_outgoing_dmg_suffix}][/b]
+*else
+  ${fsm}
+  *line_break
+  [b][💨 Miss][/b]
+*gosub fight_tail_break
+*gosub_scene combat_spells resolve_spot_burst "ice_knife" "❄️"
+*goto fight_check_enemy_hp
+
 *comment THE MULTI-TARGET PAGE (2026-11-17): the Cast/Cancel page shared by every spell that shares itself out in the sidebar
 *comment (combat_mm_darts_1..6, assignMultiTargetDart in index.html). Each spell keeps its own entry label, which names the spell
 *comment in combat_mm_spell and comes here. Cancelling costs nothing: arming and allocating spend no slot, action or scroll; the
@@ -9231,6 +9523,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *if (combat_weapon_blocked)
       *gosub_scene combat_prose pick_weapon_blocked_flavor
     *gosub combat_ensnare_apply
+    *gosub combat_hail_apply
     *gosub combat_maneuver_apply
     *gosub combat_weapon_crit_stun_apply
     *gosub combat_arrow_apply
@@ -9438,6 +9731,14 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *gosub fight_check_all_dead
 *if (not(combat_all_enemies_dead))
   *line_break
+*comment HAIL OF THORNS (2026-12-09): the hit armed the burst (combat_hail_apply); the thorns burst at the target's spot through the shared spot burst,
+*comment after the attack's own last break (each burst banner ends with one). Nothing to burst over once every foe is down.
+*if (combat_hail_fire)
+  *set combat_hail_fire false
+  *if (not(combat_all_enemies_dead))
+    The shot bursts into a spray of thorns that lashes out over ${combat_enemy_epithet} and everyone beside them.
+    *line_break
+    *gosub_scene combat_spells resolve_spot_burst "hail_of_thorns" "🌵"
 *comment The one and only entry point for both weapon and sidearm attacks -- flagging it here, right before the
 *comment shared fight_check_enemy_hp tail every damage option uses, is how that tail knows to spend an ATTACK
 *comment instead of an action for this specific one.
@@ -9580,6 +9881,20 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
   *set combat_fort_shown true
   ${combat_fort_banner}
   *line_break
+*return
+
+*comment HAIL OF THORNS (2026-12-09): called inside the weapon-hit lock beside combat_ensnare_apply. A ranged or thrown weapon hit while the spell is armed
+*comment spends it (and its concentration) and tells the report to burst the thorns (combat_hail_fire). A melee hit leaves it armed.
+*label combat_hail_apply
+*if (not(hail_armed))
+  *return
+*if (not((weapon_type = "ranged") or (combat_throw_on)))
+  *return
+*set hail_armed false
+*if (hail_expires_round >= combat_round)
+  *set combat_hail_fire true
+*if (combat_player_concentrating = "hail_of_thorns")
+  *gosub_scene combat_dice concentration_end "combat_player_"
 *return
 
 *label combat_ensnare_apply
@@ -11800,6 +12115,16 @@ ${fes_banner}
         *gosub_scene combat_prose flavor_hold_person_turn
         *line_break
         [b][🧍 ${combat_enemy_name} is Paralyzed — turn lost][/b]
+        *line_break
+        *set combat_turn_advanced_this_page true
+        *set cnt_stun_stop true
+    *comment LAUGHING (Hideous Laughter, 2026-12-09): incapacitated, so the whole turn is lost as it is to a hold. Its end-of-turn Wisdom save runs in condition_tick below.
+    *if ((not(cnt_stun_stop)) and (not((combat_player_surprise) and (cnt_first_pass))))
+      *temp cnt_laughing {(("combat_enemy" & cnt_slot) & "_laughing")}
+      *if (cnt_laughing > 0)
+        *gosub_scene combat_prose flavor_hideous_laughter_turn
+        *line_break
+        [b][🤣 ${combat_enemy_name} is Laughing: turn lost][/b]
         *line_break
         *set combat_turn_advanced_this_page true
         *set cnt_stun_stop true

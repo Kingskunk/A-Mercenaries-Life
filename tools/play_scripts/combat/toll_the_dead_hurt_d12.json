@@ -1,0 +1,46 @@
+{
+  "scene": "dev_hub",
+  "label": "dev_combat_test_hub",
+  "preset": "Cadre Battle-Abjurer",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "_why": "Toll the Dead (2026-12-09): a Wisdom save, 1d8 necrotic against an unhurt foe, then a d12 once the foe is hurt. Two casts at the Silt-Lurker. Seeded, with refresh.",
+  "seed": 3,
+  "stats": {
+    "wizard_cantrip_2": "toll_the_dead"
+  },
+  "steps": [
+    {
+      "pick": "Silt-Lurker"
+    },
+    {
+      "pick": "[Toll the Dead]"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "[Toll the Dead]"
+    }
+  ],
+  "watch": [
+    "known_toll_the_dead",
+    "combat_enemy1_hp",
+    "combat_enemy_max_hp",
+    "combat_player_dmg_dice_sides",
+    "check_success"
+  ],
+  "expect": {
+    "text": [
+      "Toll the Dead: Hit | 2 Necrotic damage"
+    ],
+    "vars": {
+      "combat_player_dmg_dice_sides": 12,
+      "combat_enemy1_hp": 8
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "scene": "dev_hub",
+  "label": "dev_combat_test_hub",
+  "preset": "Scout Company Ranger",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "_why": "Hail of Thorns (2026-12-09): a ranger learns it at level 2, arms it with a bonus action (a slot and concentration), then a bow hit on the lead mire-rat bursts thorns at that spot: a Dexterity save each, 1d10 piercing, half on a save. The spell and its concentration end with the burst. Seeded, with refresh.",
+  "seed": 7,
+  "stats": {
+    "character_level": 1
+  },
+  "steps": [
+    {
+      "pick": "Take Level 2"
+    },
+    {
+      "pick": "Hail of Thorns"
+    },
+    {
+      "pick": "Jump"
+    },
+    {
+      "pick": "Archery"
+    },
+    {
+      "pick": "Granary Rats"
+    },
+    {
+      "pick": "[Hail of Thorns]"
+    },
+    {
+      "pick": "Attack with your"
+    }
+  ],
+  "watch": [
+    "held_hail_of_thorns",
+    "hail_armed",
+    "combat_player_concentrating",
+    "spell_slots_1",
+    "combat_enemy1_hp",
+    "combat_enemy2_hp",
+    "combat_enemy3_hp"
+  ],
+  "expect": {
+    "text": [
+      "Hail of Thorns ready",
+      "The shot bursts into a spray of thorns",
+      "Black Mire-Rat (Flank): 2 piercing damage"
+    ],
+    "vars": {
+      "hail_armed": false,
+      "combat_player_concentrating": "none",
+      "spell_slots_1": 1,
+      "combat_enemy2_hp": 2,
+      "combat_enemy3_hp": 4
+    }
+  }
+}

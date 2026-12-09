@@ -1,0 +1,65 @@
+{
+  "scene": "dev_hub",
+  "label": "dev_combat_test_hub",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "preset": "Cadre Combat Skald",
+  "_why": "Faerie Fire (2026-12-09): a bard learns it at level 2 and casts it at the lead mire-rat of three. Every living rat at that spot makes a Dexterity save or is Outlined (attacks against it have advantage); the rear rat is outside the light. Concentration holds while one still glows. Seeded, with refresh.",
+  "seed": 7,
+  "stats": {
+    "character_level": 1
+  },
+  "steps": [
+    {
+      "pick": "Take Level 2"
+    },
+    {
+      "pick": "Deception"
+    },
+    {
+      "pick": "History"
+    },
+    {
+      "pick": "Faerie Fire"
+    },
+    {
+      "pick": "Granary Rats"
+    },
+    {
+      "pick": "[Faerie Fire]"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "Swap Weapons"
+    },
+    {
+      "pick": "Attack with your dagger"
+    }
+  ],
+  "watch": [
+    "held_faerie_fire",
+    "combat_player_concentrating",
+    "spell_slots_1",
+    "combat_enemy1_outlined",
+    "combat_enemy2_outlined",
+    "combat_enemy3_outlined"
+  ],
+  "expect": {
+    "text": [
+      "Black Mire-Rat (Lead) is Outlined",
+      "Black Mire-Rat (Flank): Dodged",
+      "Black Mire-Rat (Lead): Outlined. Your attack has advantage."
+    ],
+    "vars": {
+      "combat_player_concentrating": "faerie_fire",
+      "spell_slots_1": 2,
+      "combat_enemy1_outlined": 10,
+      "combat_enemy3_outlined": 0
+    }
+  }
+}
