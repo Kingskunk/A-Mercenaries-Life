@@ -4020,6 +4020,9 @@
   *set combat_player_attacks_max 2
 *set combat_player_attacks_left combat_player_attacks_max
 *set combat_player_moves_left combat_player_moves_max
+*comment FAST MOVEMENT (barbarian 5, 2026-12-09): one extra step each turn while raging, not Slowed or Hobbled, never in heavy armor (difficult ground, Restrained and Pinned take it away in the hub).
+*if (((feature_fast_movement) and (is_raging)) and (((combat_player_slowed <= 0) and (combat_player_hobbled <= 0)) and (not(armor_tier = "heavy"))))
+  *set combat_player_moves_left + 1
 *set combat_move_touched_difficult_terrain false
 *set combat_sneak_spent false
 *comment A timed terrain piece (Grease, 3.9a) is gone once its last round has passed.
@@ -4483,6 +4486,9 @@
 *if ((is_raging) and (rage_animal = "wolf"))
   *line_break
   [b][🐺 Wolf Heart: your allies have advantage against foes beside you][/b]
+*if (((is_raging) and (feature_fast_movement)) and (not(armor_tier = "heavy")))
+  *line_break
+  [b][💨 Fast Movement: one extra step each turn while you rage][/b]
 *if (combat_hex_live)
   *line_break
   *gosub_scene combat_prose hex_ability_name

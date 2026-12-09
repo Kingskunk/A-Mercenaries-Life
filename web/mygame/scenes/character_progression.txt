@@ -66,6 +66,9 @@
   *if ((barbarian_rage_uses > 0) and (not(is_raging)))
     *set barbarian_rage_uses - 1
     *set is_raging true
+    *comment Fast Movement: the turn the Rage starts gets its extra step too (combat_begin_round gives it on later turns). Inside the Rage's own lock, so replay-safe.
+    *if ((feature_fast_movement) and (((combat_player_slowed <= 0) and (combat_player_hobbled <= 0)) and (not(armor_tier = "heavy"))))
+      *set combat_player_moves_left + 1
     *gosub_scene combat_dice concentration_end_incapacitated "combat_player_"
     *gosub_scene equipment recalculate_proficiency
   *set activate_rage_locked true
@@ -274,6 +277,7 @@
 *set feature_dread_ambusher false
 *set feature_extra_attack false
 *set feature_tactical_shift false
+*set feature_fast_movement false
 *set feature_steady_aim false
 *set feature_assassinate false
 *set feature_fiend_spells false
@@ -315,6 +319,8 @@
   *set feature_extra_attack true
 *if ((character_class = "fighter") and (character_level >= 5))
   *set feature_tactical_shift true
+*if ((character_class = "barbarian") and (character_level >= 5))
+  *set feature_fast_movement true
 *if ((character_class = "rogue") and (character_level >= 3))
   *set feature_steady_aim true
 *if ((character_class = "warlock") and (character_level >= 2))
@@ -3014,6 +3020,9 @@ And the second.
 *if ((((character_class = "fighter") or (character_class = "barbarian")) or (character_class = "ranger")) and (character_level = 5))
   *line_break
   [b][⭐ New: Extra Attack][/b] You attack twice, instead of once, whenever you take the Attack action on your turn.
+*if ((character_class = "barbarian") and (character_level = 5))
+  *line_break
+  [b][⭐ New: Fast Movement][/b] While you rage, you cover more ground: one extra step on each of your turns, unless you wear heavy armor.
 *if ((character_class = "fighter") and (character_level = 5))
   *line_break
   [b][⭐ New: Tactical Shift][/b] When you catch your Second Wind, you can also take one step that draws no opportunity attacks.

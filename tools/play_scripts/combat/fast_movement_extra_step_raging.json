@@ -1,0 +1,52 @@
+{
+  "_why": "Fast Movement (2026-12-09, the user's adaptation of +10 ft): a level-5 barbarian who rages gets one extra step that turn and each turn after, while the Rage lasts.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Berserker",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 3,
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "character_level": 5,
+    "combat_lib_1": "young_frost_giant",
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "feature_fast_movement": true,
+    "barbarian_rage_uses": 2
+  },
+  "steps": [
+    {
+      "pick": "[Rage: Bear]"
+    },
+    {
+      "pick": "Fall back"
+    },
+    {
+      "pick": "Fall back"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "is_raging",
+    "combat_player_moves_left",
+    "combat_round"
+  ],
+  "expect": {
+    "text": [
+      "Fast Movement: one extra step",
+      "Mid-Range"
+    ],
+    "vars": {
+      "is_raging": true,
+      "combat_player_moves_left": 2,
+      "combat_round": 2
+    }
+  }
+}
