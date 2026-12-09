@@ -1,0 +1,45 @@
+{
+  "scene": "dev_hub",
+  "label": "dev_combat_test_hub",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 7,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "preset": "Cadre Dread Warlock",
+  "_why": "Scorching Ray at 3rd level (2026-12-09, built ahead of level 5): a level-5 warlock's pact slots are 3rd level, so only the 3rd-level option is offered, and it looses four rays (one more than at 2nd level). Two at the lead rat, two at the middle one; one pact slot spent.",
+  "stats": {
+    "character_level": 5,
+    "hp_max": 60,
+    "hp_current": 60,
+    "spell_slots_class": ""
+  },
+  "steps": [
+    {
+      "pick": "Granary Rats"
+    },
+    {
+      "pick": "[Scorching Ray: 3rd level]"
+    },
+    {
+      "pick": "Cast Scorching Ray",
+      "set": {
+        "combat_mm_darts_1": 2,
+        "combat_mm_darts_2": 2
+      }
+    }
+  ],
+  "watch": [
+    "combat_mm_darts_max",
+    "pact_slots",
+    "combat_enemy1_hp",
+    "combat_enemy2_hp"
+  ],
+  "expect": {
+    "vars": {
+      "pact_slots": 1
+    }
+  }
+}

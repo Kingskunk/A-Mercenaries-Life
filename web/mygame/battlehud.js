@@ -65,6 +65,7 @@
     raging: "Cannot cast while raging",
     no_slot_1: "No 1st-level slot left",
     no_slot_2: "No 2nd-level slot left",
+    no_slot_3: "No 3rd-level slot left",
     no_slot: "No spell slot left",
     no_hm_resource: "No Favored Enemy use or 1st-level slot left",
     no_favored_use: "No Favored Enemy use left",
@@ -91,7 +92,7 @@
     no_reaction: "Reaction already used this round"
   };
   var WHY_RANK = [
-    "armor", "no_slot_1", "no_slot_2", "no_slot", "no_hm_resource", "no_favored_use", "no_free_use",
+    "armor", "no_slot_1", "no_slot_2", "no_slot_3", "no_slot", "no_hm_resource", "no_favored_use", "no_free_use",
     "cannot_see", "no_engaged_foe", "already_active", "already_armed", "already_marked",
     "already_frightened", "not_humanoid", "already_paralyzed", "already_greased", "already_temp_hp", "already_hidden", "no_room", "nothing_burning", "wearing_armor", "no_hurt_target",
     "no_valid_weapon", "out_of_reach", "no_action", "no_bonus", "no_reaction"
@@ -157,7 +158,8 @@
       id: "ray_of_sickness", group: "action", name: "Ray of Sickness", blurb: "Loose a sickly green ray of poison.",
       variants: [
         { id: "ray_of_sickness_1st_level", label: "1st level", whyKey: "combat_why_ray_of_sickness", blurb: "Loose a sickly green ray of poison." },
-        { id: "ray_of_sickness_2nd_level", label: "2nd level", whyKey: "combat_why_ray_of_sickness_2", blurb: "An empowered ray of poison: 3d8 instead of 2d8." }
+        { id: "ray_of_sickness_2nd_level", label: "2nd level", whyKey: "combat_why_ray_of_sickness_2", blurb: "An empowered ray of poison: 3d8 instead of 2d8." },
+        { id: "ray_of_sickness_3rd_level", label: "3rd level", whyKey: "combat_why_ray_of_sickness_3", blurb: "An empowered ray of poison: 4d8 instead of 2d8." }
       ]
     },
     {
@@ -175,14 +177,21 @@
         { id: "chromatic_orb_2nd_level_fire", label: "2nd level, Fire", whyKey: "combat_why_chromatic_orb_2", blurb: "A heavier roaring orb of fire." },
         { id: "chromatic_orb_2nd_level_lightning", label: "2nd level, Lightning", whyKey: "combat_why_chromatic_orb_2", blurb: "A heavier crackling orb of lightning." },
         { id: "chromatic_orb_2nd_level_poison", label: "2nd level, Poison", whyKey: "combat_why_chromatic_orb_2", blurb: "A heavier sickly orb of poison." },
-        { id: "chromatic_orb_2nd_level_thunder", label: "2nd level, Thunder", whyKey: "combat_why_chromatic_orb_2", blurb: "A heavier booming orb of thunder." }
+        { id: "chromatic_orb_2nd_level_thunder", label: "2nd level, Thunder", whyKey: "combat_why_chromatic_orb_2", blurb: "A heavier booming orb of thunder." },
+        { id: "chromatic_orb_3rd_level_acid", label: "3rd level, Acid", whyKey: "combat_why_chromatic_orb_3", blurb: "A still heavier hissing orb of acid." },
+        { id: "chromatic_orb_3rd_level_cold", label: "3rd level, Cold", whyKey: "combat_why_chromatic_orb_3", blurb: "A still heavier frosted orb of cold." },
+        { id: "chromatic_orb_3rd_level_fire", label: "3rd level, Fire", whyKey: "combat_why_chromatic_orb_3", blurb: "A still heavier roaring orb of fire." },
+        { id: "chromatic_orb_3rd_level_lightning", label: "3rd level, Lightning", whyKey: "combat_why_chromatic_orb_3", blurb: "A still heavier crackling orb of lightning." },
+        { id: "chromatic_orb_3rd_level_poison", label: "3rd level, Poison", whyKey: "combat_why_chromatic_orb_3", blurb: "A still heavier sickly orb of poison." },
+        { id: "chromatic_orb_3rd_level_thunder", label: "3rd level, Thunder", whyKey: "combat_why_chromatic_orb_3", blurb: "A still heavier booming orb of thunder." }
       ]
     },
     {
       id: "ice_knife", group: "action", name: "Ice Knife", blurb: "Throw a shard of ice that bursts in frost.",
       variants: [
         { id: "ice_knife_1st_level", label: "1st level", whyKey: "combat_why_ice_knife", blurb: "Throw a shard of ice that bursts in frost." },
-        { id: "ice_knife_2nd_level", label: "2nd level", whyKey: "combat_why_ice_knife_2", blurb: "The same shard, with a fiercer burst of frost: 3d6 Cold instead of 2d6." }
+        { id: "ice_knife_2nd_level", label: "2nd level", whyKey: "combat_why_ice_knife_2", blurb: "The same shard, with a fiercer burst of frost: 3d6 Cold instead of 2d6." },
+        { id: "ice_knife_3rd_level", label: "3rd level", whyKey: "combat_why_ice_knife_3", blurb: "The same shard, with a fiercer still burst of frost: 4d6 Cold instead of 2d6." }
       ]
     },
     { id: "shocking_grasp", group: "action", name: "Shocking Grasp", whyKey: "combat_why_shocking_grasp", blurb: "Drive a crackling jolt of lightning into a nearby foe." },
@@ -196,7 +205,8 @@
       id: "magic_missile", group: "action", name: "Magic Missile", blurb: "Loose darts of force at targets you choose.",
       variants: [
         { id: "magic_missile_1st_level", label: "1st level", whyKey: "combat_why_magic_missile", blurb: "Loose " + dartWord(1) + " darts of force at targets you choose in the sidebar." },
-        { id: "magic_missile_2nd_level", label: "2nd level", whyKey: "combat_why_magic_missile_2", blurb: "Loose " + dartWord(2) + " darts of force, spending a 2nd-level slot." }
+        { id: "magic_missile_2nd_level", label: "2nd level", whyKey: "combat_why_magic_missile_2", blurb: "Loose " + dartWord(2) + " darts of force, spending a 2nd-level slot." },
+        { id: "magic_missile_3rd_level", label: "3rd level", whyKey: "combat_why_magic_missile_3", blurb: "Loose " + dartWord(3) + " darts of force, spending a 3rd-level slot." }
       ]
     },
     {
@@ -217,21 +227,24 @@
       id: "false_life", group: "action", name: "False Life", blurb: "Weave a necromantic shroud over your flesh.",
       variants: [
         { id: "false_life_1st_level", label: "1st level", whyKey: "combat_why_false_life", blurb: "Weave a necromantic shroud over your flesh: 1d4 + 4 temporary hit points for 12 hours." },
-        { id: "false_life_2nd_level", label: "2nd level", whyKey: "combat_why_false_life_2", blurb: "An empowered shroud: 1d4 + 9 temporary hit points for 12 hours." }
+        { id: "false_life_2nd_level", label: "2nd level", whyKey: "combat_why_false_life_2", blurb: "An empowered shroud: 1d4 + 9 temporary hit points for 12 hours." },
+        { id: "false_life_3rd_level", label: "3rd level", whyKey: "combat_why_false_life_3", blurb: "An empowered shroud: 1d4 + 14 temporary hit points for 12 hours." }
       ]
     },
     {
       id: "dissonant_whispers", group: "action", name: "Dissonant Whispers", blurb: "A discordant psychic phrase wracks a foe.",
       variants: [
         { id: "dissonant_whispers_1st_level", label: "1st level", whyKey: "combat_why_dissonant_whispers", blurb: "A discordant psychic phrase wracks a foe." },
-        { id: "dissonant_whispers_2nd_level", label: "2nd level", whyKey: "combat_why_dissonant_whispers_2", blurb: "An empowered phrase: 4d6 instead of 3d6." }
+        { id: "dissonant_whispers_2nd_level", label: "2nd level", whyKey: "combat_why_dissonant_whispers_2", blurb: "An empowered phrase: 4d6 instead of 3d6." },
+        { id: "dissonant_whispers_3rd_level", label: "3rd level", whyKey: "combat_why_dissonant_whispers_3", blurb: "An empowered phrase: 5d6 instead of 3d6." }
       ]
     },
     {
       id: "cause_fear", group: "action", name: "Cause Fear", blurb: "Plant a whispered dread in a foe.",
       variants: [
         { id: "cause_fear_1st_level", label: "1st level", whyKey: "combat_why_cause_fear", blurb: "Plant a whispered dread in a foe." },
-        { id: "cause_fear_2nd_level", label: "2nd level", whyKey: "combat_why_cause_fear_2", blurb: "Plant a whispered dread in up to two creatures you choose in the sidebar." }
+        { id: "cause_fear_2nd_level", label: "2nd level", whyKey: "combat_why_cause_fear_2", blurb: "Plant a whispered dread in up to two creatures you choose in the sidebar." },
+        { id: "cause_fear_3rd_level", label: "3rd level", whyKey: "combat_why_cause_fear_3", blurb: "Plant a whispered dread in up to three creatures you choose in the sidebar." }
       ]
     },
     {
@@ -262,7 +275,13 @@
       ]
     },
     { id: "blindness", group: "action", name: "Blindness", whyKey: "combat_why_blindness", blurb: "Strike a foe blind." },
-    { id: "scorching_ray", group: "action", name: "Scorching Ray", whyKey: "combat_why_scorching_ray", blurb: "Fling rays of fire, each at a foe you choose." },
+    {
+      id: "scorching_ray", group: "action", name: "Scorching Ray", blurb: "Fling rays of fire, each at a foe you choose.",
+      variants: [
+        { id: "scorching_ray_2nd_level", label: "2nd level", whyKey: "combat_why_scorching_ray", blurb: "Fling rays of fire, each at a foe you choose." },
+        { id: "scorching_ray_3rd_level", label: "3rd level", whyKey: "combat_why_scorching_ray_3", blurb: "One more ray of fire, each at a foe you choose." }
+      ]
+    },
     { id: "misty_step", group: "bonus", name: "Misty Step", whyKey: "combat_why_misty_step", blurb: "Step through silver mist, out of a foe's reach." },
     { id: "invisibility", group: "action", name: "Invisibility", whyKey: "combat_why_invisibility", blurb: "Fade from every eye until you strike or cast." },
     { id: "web", group: "action", name: "Web", whyKey: "combat_why_web", blurb: "Cast sticky webbing over a foe and the ground around them." },
@@ -272,23 +291,32 @@
       id: "hideous_laughter", group: "action", name: "Hideous Laughter", blurb: "Drop one foe in helpless fits of laughter.",
       variants: [
         { id: "hideous_laughter_1st_level", label: "1st level", whyKey: "combat_why_hideous_laughter", blurb: "Drop one foe in helpless fits of laughter." },
-        { id: "hideous_laughter_2nd_level", label: "2nd level", whyKey: "combat_why_hideous_laughter_2", blurb: "Drop up to two foes you mark in the sidebar in helpless laughter." }
+        { id: "hideous_laughter_2nd_level", label: "2nd level", whyKey: "combat_why_hideous_laughter_2", blurb: "Drop up to two foes you mark in the sidebar in helpless laughter." },
+        { id: "hideous_laughter_3rd_level", label: "3rd level", whyKey: "combat_why_hideous_laughter_3", blurb: "Drop up to three foes you mark in the sidebar in helpless laughter." }
       ]
     },
-    { id: "shatter", group: "action", name: "Shatter", whyKey: "combat_why_shatter", blurb: "Burst a crack of sound over a foe and every foe beside them." },
+    {
+      id: "shatter", group: "action", name: "Shatter", blurb: "Burst a crack of sound over a foe and every foe beside them.",
+      variants: [
+        { id: "shatter_2nd_level", label: "2nd level", whyKey: "combat_why_shatter", blurb: "Burst a crack of sound over a foe and every foe beside them." },
+        { id: "shatter_3rd_level", label: "3rd level", whyKey: "combat_why_shatter_3", blurb: "An empowered crack of sound: 4d8 instead of 3d8." }
+      ]
+    },
     { id: "grease", group: "action", name: "Grease", whyKey: "combat_why_grease", blurb: "Slick the ground under a foe and whatever is standing with it." },
     {
       id: "burning_hands", group: "action", name: "Burning Hands", blurb: "A thin sheet of flame washes over whatever stands too close.",
       variants: [
         { id: "burning_hands_1st_level", label: "1st level", whyKey: "combat_why_burning_hands", blurb: "A thin sheet of flame washes over whatever stands too close." },
-        { id: "burning_hands_2nd_level", label: "2nd level", whyKey: "combat_why_burning_hands_2", blurb: "An empowered sheet of flame: 4d6 instead of 3d6." }
+        { id: "burning_hands_2nd_level", label: "2nd level", whyKey: "combat_why_burning_hands_2", blurb: "An empowered sheet of flame: 4d6 instead of 3d6." },
+        { id: "burning_hands_3rd_level", label: "3rd level", whyKey: "combat_why_burning_hands_3", blurb: "An empowered sheet of flame: 5d6 instead of 3d6." }
       ]
     },
     {
       id: "thunderwave", group: "action", name: "Thunderwave", blurb: "A wave of thunder rolls out from you and throws back whatever stands too close.",
       variants: [
         { id: "thunderwave_1st_level", label: "1st level", whyKey: "combat_why_thunderwave", blurb: "A wave of thunder rolls out from you and throws back whatever stands too close." },
-        { id: "thunderwave_2nd_level", label: "2nd level", whyKey: "combat_why_thunderwave_2", blurb: "An empowered wave of thunder: 3d8 instead of 2d8." }
+        { id: "thunderwave_2nd_level", label: "2nd level", whyKey: "combat_why_thunderwave_2", blurb: "An empowered wave of thunder: 3d8 instead of 2d8." },
+        { id: "thunderwave_3rd_level", label: "3rd level", whyKey: "combat_why_thunderwave_3", blurb: "An empowered wave of thunder: 4d8 instead of 2d8." }
       ]
     },
     { id: "arms_of_hadar", group: "action", name: "Arms of Hadar", whyKey: "combat_why_arms_of_hadar", blurb: "Black arms lash every foe within reach, and what they catch cannot strike back." },
@@ -296,21 +324,24 @@
       id: "bane", group: "action", name: "Bane", blurb: "Sour the aim and nerve of every foe still standing near you.",
       variants: [
         { id: "bane_1st_level", label: "1st level", whyKey: "combat_why_bane", blurb: "Sour the aim and nerve of every foe still standing near you." },
-        { id: "bane_2nd_level", label: "2nd level", whyKey: "combat_why_bane_2", blurb: "An empowered curse: up to four foes instead of three." }
+        { id: "bane_2nd_level", label: "2nd level", whyKey: "combat_why_bane_2", blurb: "An empowered curse: up to four foes instead of three." },
+        { id: "bane_3rd_level", label: "3rd level", whyKey: "combat_why_bane_3", blurb: "An empowered curse: up to five foes instead of three." }
       ]
     },
     {
       id: "healing_word", group: "bonus", name: "Healing Word", blurb: "Speak a curative word across the fight.",
       variants: [
         { id: "healing_word_1st_level", label: "1st level", whyKey: "combat_why_healing_word", blurb: "Speak a curative word across the fight." },
-        { id: "healing_word_2nd_level", label: "2nd level", whyKey: "combat_why_healing_word_2", blurb: "An empowered word: 4d4 instead of 2d4." }
+        { id: "healing_word_2nd_level", label: "2nd level", whyKey: "combat_why_healing_word_2", blurb: "An empowered word: 4d4 instead of 2d4." },
+        { id: "healing_word_3rd_level", label: "3rd level", whyKey: "combat_why_healing_word_3", blurb: "An empowered word: 6d4 instead of 2d4." }
       ]
     },
     {
       id: "cure_wounds", group: "action", name: "Cure Wounds", blurb: "Lay a hand on a wound and knit it closed with magic.",
       variants: [
         { id: "cure_wounds_1st_level", label: "1st level", whyKey: "combat_why_cure_wounds", blurb: "Lay a hand on a wound and knit it closed with magic." },
-        { id: "cure_wounds_2nd_level", label: "2nd level", whyKey: "combat_why_cure_wounds_2", blurb: "An empowered touch: 4d8 instead of 2d8." }
+        { id: "cure_wounds_2nd_level", label: "2nd level", whyKey: "combat_why_cure_wounds_2", blurb: "An empowered touch: 4d8 instead of 2d8." },
+        { id: "cure_wounds_3rd_level", label: "3rd level", whyKey: "combat_why_cure_wounds_3", blurb: "An empowered touch: 6d8 instead of 2d8." }
       ]
     },
     { id: "shield", group: "free", name: "Shield", whyKey: "combat_why_shield", blurb: "Hold the barrier-spell ready to snap into place when it can deflect a hit." },
@@ -319,7 +350,8 @@
       id: "absorb_elements", group: "free", name: "Absorb Elements", blurb: "Hold a ward ready, to turn an element's own force back into your next blow.",
       variants: [
         { id: "absorb_elements_1st_level", label: "1st level", whyKey: "combat_why_absorb_elements", blurb: "Hold a ward ready, to turn an element's own force back into your next blow." },
-        { id: "absorb_elements_2nd_level", label: "2nd level", whyKey: "combat_why_absorb_elements_2", blurb: "An empowered ward: your next melee hit adds 2d6 instead of 1d6." }
+        { id: "absorb_elements_2nd_level", label: "2nd level", whyKey: "combat_why_absorb_elements_2", blurb: "An empowered ward: your next melee hit adds 2d6 instead of 1d6." },
+        { id: "absorb_elements_3rd_level", label: "3rd level", whyKey: "combat_why_absorb_elements_3", blurb: "An empowered ward: your next melee hit adds 3d6 instead of 1d6." }
       ]
     },
     { id: "hunters_mark", group: "bonus", name: "Hunter's Mark", whyKey: "combat_why_hunters_mark", blurb: "Mark a foe as your quarry." },
@@ -327,14 +359,16 @@
       id: "ensnaring_strike", group: "bonus", name: "Ensnaring Strike", blurb: "Your next weapon hit calls up thorned vines that bind the target.",
       variants: [
         { id: "ensnaring_strike_1st_level", label: "1st level", whyKey: "combat_why_ensnaring_strike", blurb: "Your next weapon hit calls up thorned vines that bind the target." },
-        { id: "ensnaring_strike_2nd_level", label: "2nd level", whyKey: "combat_why_ensnaring_strike_2", blurb: "Heavier, sharper vines: 2d6 a turn instead of 1d6." }
+        { id: "ensnaring_strike_2nd_level", label: "2nd level", whyKey: "combat_why_ensnaring_strike_2", blurb: "Heavier, sharper vines: 2d6 a turn instead of 1d6." },
+        { id: "ensnaring_strike_3rd_level", label: "3rd level", whyKey: "combat_why_ensnaring_strike_3", blurb: "The heaviest, sharpest vines: 3d6 a turn instead of 1d6." }
       ]
     },
     {
       id: "hail_of_thorns", group: "bonus", name: "Hail of Thorns", blurb: "Your next shot or throw that lands bursts into thorns.",
       variants: [
         { id: "hail_of_thorns_1st_level", label: "1st level", whyKey: "combat_why_hail_of_thorns", blurb: "Your next shot or throw that lands bursts into thorns." },
-        { id: "hail_of_thorns_2nd_level", label: "2nd level", whyKey: "combat_why_hail_of_thorns_2", blurb: "A thicker burst of thorns: 2d10 instead of 1d10." }
+        { id: "hail_of_thorns_2nd_level", label: "2nd level", whyKey: "combat_why_hail_of_thorns_2", blurb: "A thicker burst of thorns: 2d10 instead of 1d10." },
+        { id: "hail_of_thorns_3rd_level", label: "3rd level", whyKey: "combat_why_hail_of_thorns_3", blurb: "A dense storm of thorns: 3d10 instead of 1d10." }
       ]
     }
   ];
@@ -526,7 +560,7 @@
         if (c !== null && c !== "") codes.push(c);
       });
       if (!codes.length) return null;
-      if (codes.length > 1 && codes.every(function (c) { return c === "no_slot_1" || c === "no_slot_2"; })) return "no_slot";
+      if (codes.length > 1 && codes.every(function (c) { return c === "no_slot_1" || c === "no_slot_2" || c === "no_slot_3"; })) return "no_slot";
       var best = codes[0], bestRank = WHY_RANK.indexOf(best);
       for (var i = 1; i < codes.length; i++) {
         var r = WHY_RANK.indexOf(codes[i]);

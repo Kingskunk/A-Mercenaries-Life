@@ -891,13 +891,13 @@ ${combat_player_dmg_roll_banner}
     *comment (RAW: the darts strike the shield), spending its slot and the reaction as it does against a hit.
     *gosub_scene combat_spells refresh_slot_left
     *if (shield_armed)
-      *if (((slot_left_1 + slot_left_2) <= 0) or (player_oa_used))
+      *if ((slot_left_any <= 0) or (player_oa_used))
         *set shield_armed false
     *gosub combat_can_react "player" 0
     *set combat_enemy_hit_success true
     *if (shield_active)
       *set combat_enemy_hit_success false
-    *elseif (((shield_armed) and (combat_can_react_ok)) and ((slot_left_1 + slot_left_2) > 0))
+    *elseif (((shield_armed) and (combat_can_react_ok)) and (slot_left_any > 0))
       *set shield_armed false
       *set shield_active true
       *temp cea_mm_shield_level 1
@@ -1162,7 +1162,7 @@ ${combat_player_dmg_roll_banner}
     *comment refresh_slot_left, as the hub's own check reads them, so a Warlock's pact slots count too.
     *gosub_scene combat_spells refresh_slot_left
     *if (shield_armed)
-      *if (((slot_left_1 + slot_left_2) <= 0) or (player_oa_used))
+      *if ((slot_left_any <= 0) or (player_oa_used))
         *set shield_armed false
     *comment Shield is a reaction "when you are hit", but it should only spend its slot when the +5 can actually
     *comment change that hit to a miss. A hit that still meets the Shielded AC (or a natural 20) leaves Shield
@@ -1178,7 +1178,7 @@ ${combat_player_dmg_roll_banner}
         *else
           *set cea_shield_can_block true
     *gosub combat_can_react "player" 0
-    *if (((((cea_shield_can_block) and (shield_armed)) and (not(shield_active))) and (combat_can_react_ok)) and ((slot_left_1 + slot_left_2) > 0))
+    *if (((((cea_shield_can_block) and (shield_armed)) and (not(shield_active))) and (combat_can_react_ok)) and (slot_left_any > 0))
       *set shield_armed false
       *set shield_active true
       *comment UPCASTING (2026-11-08, the user's call): no mechanical difference at 2nd level -- Shield's only
@@ -1340,7 +1340,9 @@ ${combat_player_dmg_roll_banner}
     *comment UPCASTING (2026-11-17): it spends a slot of the level it was armed at (absorb_elements_level, Wizard and Ranger pools), and the rider gains
     *comment +1d6 per level above 1st, from the data.
     *temp cae_slot_ok false
-    *if ((absorb_elements_level >= 2) and (spell_slots_2 > 0))
+    *if ((absorb_elements_level >= 3) and (spell_slots_3 > 0))
+      *set cae_slot_ok true
+    *if ((absorb_elements_level = 2) and (spell_slots_2 > 0))
       *set cae_slot_ok true
     *if ((absorb_elements_level < 2) and (spell_slots_1 > 0))
       *set cae_slot_ok true

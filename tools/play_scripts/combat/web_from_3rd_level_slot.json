@@ -1,0 +1,65 @@
+{
+  "scene": "dev_hub",
+  "label": "dev_combat_test_hub",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 7,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "preset": "Cadre Battle-Abjurer",
+  "_why": "A spell with no upcast spends the lowest slot it can (2026-12-09, built ahead of level 5): a level-5 wizard with no 2nd-level slot left casts Web from a 3rd-level slot. Web has one option, not a level fly-out.",
+  "stats": {
+    "character_level": 1
+  },
+  "steps": [
+    {
+      "pick": "Take Level 2"
+    },
+    {
+      "pick": "Arcana"
+    },
+    {
+      "pick": "Ice Knife"
+    },
+    {
+      "pick": "Chromatic Orb"
+    },
+    {
+      "pick": "Take Level 3"
+    },
+    {
+      "pick": "Shatter"
+    },
+    {
+      "pick": "Web"
+    },
+    {
+      "pick": "Granary Rats",
+      "set": {
+        "character_level": 5,
+        "spell_slots_class": ""
+      }
+    },
+    {
+      "pick": "[Web]",
+      "set": {
+        "spell_slots_2": 0
+      }
+    }
+  ],
+  "watch": [
+    "spell_slots_1",
+    "spell_slots_2",
+    "spell_slots_3",
+    "combat_player_concentrating"
+  ],
+  "expect": {
+    "vars": {
+      "spell_slots_1": 4,
+      "spell_slots_2": 0,
+      "spell_slots_3": 1
+    }
+  }
+}

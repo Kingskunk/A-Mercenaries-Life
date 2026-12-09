@@ -1,0 +1,47 @@
+{
+  "scene": "dev_hub",
+  "label": "dev_combat_test_hub",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 7,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "preset": "Cadre Force-Weaver",
+  "_why": "Magic Missile at 3rd level (2026-12-09, built ahead of level 5): a level-5 wizard looses five darts from a 3rd-level slot. All five at the lead rat; only the 3rd-level pool drops.",
+  "stats": {
+    "character_level": 5,
+    "hp_max": 40,
+    "hp_current": 40,
+    "spell_slots_class": ""
+  },
+  "steps": [
+    {
+      "pick": "Granary Rats"
+    },
+    {
+      "pick": "[Magic Missile: 3rd level]"
+    },
+    {
+      "pick": "Cast Magic Missile",
+      "set": {
+        "combat_mm_darts_1": 5
+      }
+    }
+  ],
+  "watch": [
+    "combat_mm_darts_max",
+    "spell_slots_1",
+    "spell_slots_2",
+    "spell_slots_3",
+    "combat_enemy1_hp"
+  ],
+  "expect": {
+    "vars": {
+      "spell_slots_1": 4,
+      "spell_slots_2": 3,
+      "spell_slots_3": 1
+    }
+  }
+}

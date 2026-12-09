@@ -98,6 +98,7 @@
 *comment below sets them, so a class with no slots has none. Pact Magic (warlock) keeps its own pool (pact_slots / pact_slots_max at pact_slot_level).
 *set spell_slots_max_1 0
 *set spell_slots_max_2 0
+*set spell_slots_max_3 0
 *set pact_slots_max 0
 *set pact_slot_level 1
 *if (character_class = "fighter")
@@ -143,10 +144,12 @@
     *set pact_slots_max 3
   *if (character_level >= 17)
     *set pact_slots_max 4
-  *comment Pact Magic is one pool whose slot level rises with caster level (1 at warlock levels 1-2, 2 at level 3+).
+  *comment Pact Magic is one pool whose slot level rises with caster level (1 at warlock levels 1-2, 2 at levels 3-4, 3 at level 5+).
   *set pact_slot_level 1
   *if (character_level >= 3)
     *set pact_slot_level 2
+  *if (character_level >= 5)
+    *set pact_slot_level 3
 *if (character_class = "rogue")
   *comment Sneak Attack, RAW: 1d6 at levels 1-2, 2d6 at 3-4, and one more d6 every two levels (half the level, rounded up).
   *set rogue_sneak_dice ((character_level + (character_level modulo 2)) / 2)
@@ -163,6 +166,9 @@
   *comment Level 4 (RAW): a third 2nd-level slot.
   *if (character_level >= 4)
     *set spell_slots_max_2 3
+  *comment Level 5 (RAW, built ahead 2026-12-09): two 3rd-level slots.
+  *if (character_level >= 5)
+    *set spell_slots_max_3 2
   *comment Arcane Ward (Abjurer, 2026-11-09): 2x wizard level + INT mod, RAW. Zero for every other wizard, so
   *comment nothing reads arcane_ward_max without also checking wizard_subclass elsewhere.
   *set arcane_ward_max 0
@@ -195,6 +201,9 @@
   *comment Level 4 (RAW): a third 2nd-level slot.
   *if (character_level >= 4)
     *set spell_slots_max_2 3
+  *comment Level 5 (RAW, built ahead 2026-12-09): two 3rd-level slots.
+  *if (character_level >= 5)
+    *set spell_slots_max_3 2
 *if (character_class = "ranger")
   *comment Hunter's Mark free casts (the 2024 Favored Enemy -- see its *create comment, startup.txt): uses equal to
   *comment proficiency bonus, RAW, so this reads the existing prof_bonus rather than a level-threshold ladder
@@ -214,6 +223,10 @@
     *set spell_slots_max_1 2
   *if (character_level >= 3)
     *set spell_slots_max_1 3
+  *comment Level 5 (RAW, built ahead 2026-12-09): a fourth 1st-level slot and two 2nd-level ones.
+  *if (character_level >= 5)
+    *set spell_slots_max_1 4
+    *set spell_slots_max_2 2
 *comment FEY-TOUCHED and SHADOW-TOUCHED (the feats, 2026-12-09): each feat's two once-a-day casts (its 1st-level spell and its 2nd-level one) are one more
 *comment 1st-level and one more 2nd-level slot, back on a long rest, so a fighter or rogue can cast them too. A warlock casts them with Pact Magic instead.
 *if (not(character_class = "warlock"))
@@ -228,6 +241,7 @@
 *if (not(spell_slots_class = character_class))
   *set spell_slots_1 spell_slots_max_1
   *set spell_slots_2 spell_slots_max_2
+  *set spell_slots_3 spell_slots_max_3
   *set pact_slots pact_slots_max
   *set spell_slots_class character_class
 *gosub refresh_features
@@ -378,6 +392,7 @@
   *set magical_cunning_used false
 *set spell_slots_1 spell_slots_max_1
 *set spell_slots_2 spell_slots_max_2
+*set spell_slots_3 spell_slots_max_3
 *if (character_class = "wizard")
   *set wizard_arcane_recovery_used false
   *comment Arcane Ward (Abjurer): the ward itself, and the leftover HP it had, both lapse at a long rest -- it can be created again on the next Abjuration cast.
@@ -436,13 +451,13 @@
 *if ((character_class = "bard") and (bard_inspiration_uses < bard_inspiration_max))
   *set sr_piece "Bardic Inspiration"
   *gosub short_rest_add_piece
-*if ((character_class = "bard") and ((spell_slots_1 < spell_slots_max_1) or (spell_slots_2 < spell_slots_max_2)))
+*if ((character_class = "bard") and (((spell_slots_1 < spell_slots_max_1) or (spell_slots_2 < spell_slots_max_2)) or (spell_slots_3 < spell_slots_max_3)))
   *set sr_piece "spell slots"
   *gosub short_rest_add_piece
-*if ((character_class = "wizard") and ((spell_slots_1 < spell_slots_max_1) or (spell_slots_2 < spell_slots_max_2)))
+*if ((character_class = "wizard") and (((spell_slots_1 < spell_slots_max_1) or (spell_slots_2 < spell_slots_max_2)) or (spell_slots_3 < spell_slots_max_3)))
   *set sr_piece "spell slots"
   *gosub short_rest_add_piece
-*if ((character_class = "ranger") and (spell_slots_1 < spell_slots_max_1))
+*if ((character_class = "ranger") and ((spell_slots_1 < spell_slots_max_1) or (spell_slots_2 < spell_slots_max_2)))
   *set sr_piece "spell slots"
   *gosub short_rest_add_piece
 *comment FATIGUE RELIEF (2026-11-07, the user's call): the one give-back every class gets, since a class with every pool full otherwise had no reason to ever press this button outside a dungeon. minutes_since_rest ticks
@@ -523,6 +538,11 @@
   *if (sr_half > (spell_slots_max_2 - spell_slots_2))
     *set sr_half (spell_slots_max_2 - spell_slots_2)
   *set spell_slots_2 + sr_half
+*if (spell_slots_max_3 > 0)
+  *set sr_half ((spell_slots_max_3 + (spell_slots_max_3 modulo 2)) / 2)
+  *if (sr_half > (spell_slots_max_3 - spell_slots_3))
+    *set sr_half (spell_slots_max_3 - spell_slots_3)
+  *set spell_slots_3 + sr_half
 *if (((character_class = "wizard") and (not(wizard_arcane_recovery_used))) and (spell_slots_1 < spell_slots_max_1))
   *comment Arcane Recovery, on top of the half above: slots whose combined level is up to half the Wizard level, rounded up. Every slot is first level, so that is this many slots, capped at what is still missing.
   *temp sr_ar ((character_level + (character_level modulo 2)) / 2)
@@ -601,19 +621,21 @@
   [b][🕐 Short Rest | Second Wind ${fighter_second_wind_uses} / ${fighter_second_wind_max}@{(fighter_action_surge_max > 0)  · Action Surge ${fighter_action_surge_uses} / ${fighter_action_surge_max}|}@{(fighter_superiority_max > 0)  · Superiority Dice ${fighter_superiority_uses} / ${fighter_superiority_max}|}][/b]
 *if (character_class = "warlock")
   *line_break
-  *if (pact_slot_level >= 2)
+  *if (pact_slot_level >= 3)
+    [b][🕐 Short Rest | Pact Magic slots (3rd) ${pact_slots} / ${pact_slots_max}][/b]
+  *elseif (pact_slot_level = 2)
     [b][🕐 Short Rest | Pact Magic slots (2nd) ${pact_slots} / ${pact_slots_max}][/b]
   *else
     [b][🕐 Short Rest | Pact Magic slots ${pact_slots} / ${pact_slots_max}][/b]
 *if (character_class = "bard")
   *line_break
-  [b][🕐 Short Rest | Bardic Inspiration ${bard_inspiration_uses} / ${bard_inspiration_max} | Spell slots ${spell_slots_1} / ${spell_slots_max_1}@{(spell_slots_max_2 > 0)  · + 2nd ${spell_slots_2} / ${spell_slots_max_2}|}][/b]
+  [b][🕐 Short Rest | Bardic Inspiration ${bard_inspiration_uses} / ${bard_inspiration_max} | Spell slots ${spell_slots_1} / ${spell_slots_max_1}@{(spell_slots_max_2 > 0)  · + 2nd ${spell_slots_2} / ${spell_slots_max_2}|}@{(spell_slots_max_3 > 0)  · + 3rd ${spell_slots_3} / ${spell_slots_max_3}|}][/b]
 *if (character_class = "wizard")
   *line_break
-  [b][🕐 Short Rest | Spell slots ${spell_slots_1} / ${spell_slots_max_1}@{(spell_slots_max_2 > 0)  · + 2nd ${spell_slots_2} / ${spell_slots_max_2}|}][/b]
+  [b][🕐 Short Rest | Spell slots ${spell_slots_1} / ${spell_slots_max_1}@{(spell_slots_max_2 > 0)  · + 2nd ${spell_slots_2} / ${spell_slots_max_2}|}@{(spell_slots_max_3 > 0)  · + 3rd ${spell_slots_3} / ${spell_slots_max_3}|}][/b]
 *if ((character_class = "ranger") and (spell_slots_max_1 > 0))
   *line_break
-  [b][🕐 Short Rest | Spell slots ${spell_slots_1} / ${spell_slots_max_1}][/b]
+  [b][🕐 Short Rest | Spell slots ${spell_slots_1} / ${spell_slots_max_1}@{(spell_slots_max_2 > 0)  · + 2nd ${spell_slots_2} / ${spell_slots_max_2}|}][/b]
 *if (feat_chef)
   *line_break
   [b][🍲 Chef | @{(chef_rest_healed > 0) +${chef_rest_healed} HP · |}Treats ${chef_treats} / ${prof_bonus}][/b]
@@ -815,6 +837,7 @@
 *temp old_pact pact_slots_max
 *temp old_slots_1 spell_slots_max_1
 *temp old_slots_2 spell_slots_max_2
+*temp old_slots_3 spell_slots_max_3
 *set character_level (level_up_from + 1)
 *comment Arcane Tradition (2026-11-09): set BEFORE update_dnd_stats, not after like the other per-level hooks below --
 *comment refresh_class_resource_maxs (called by update_dnd_stats) reads wizard_subclass to size arcane_ward_max, so the
@@ -833,6 +856,7 @@
 *set pact_slots (pact_slots + (pact_slots_max - old_pact))
 *set spell_slots_1 (spell_slots_1 + (spell_slots_max_1 - old_slots_1))
 *set spell_slots_2 (spell_slots_2 + (spell_slots_max_2 - old_slots_2))
+*set spell_slots_3 (spell_slots_3 + (spell_slots_max_3 - old_slots_3))
 *gosub refresh_level_up_progress
 *return
 
@@ -4303,19 +4327,21 @@ And a second.
   [b][Rage ${barbarian_rage_uses} / ${barbarian_rage_max}][/b]
 *if (character_class = "warlock")
   *line_break
-  *if (pact_slot_level >= 2)
+  *if (pact_slot_level >= 3)
+    [b][Pact Magic slots (3rd) ${pact_slots} / ${pact_slots_max}][/b]
+  *elseif (pact_slot_level = 2)
     [b][Pact Magic slots (2nd) ${pact_slots} / ${pact_slots_max}][/b]
   *else
     [b][Pact Magic slots ${pact_slots} / ${pact_slots_max}][/b]
 *if (character_class = "wizard")
   *line_break
-  [b][Spell slots ${spell_slots_1} / ${spell_slots_max_1}@{(spell_slots_max_2 > 0)  · + 2nd ${spell_slots_2} / ${spell_slots_max_2}|}][/b]
+  [b][Spell slots ${spell_slots_1} / ${spell_slots_max_1}@{(spell_slots_max_2 > 0)  · + 2nd ${spell_slots_2} / ${spell_slots_max_2}|}@{(spell_slots_max_3 > 0)  · + 3rd ${spell_slots_3} / ${spell_slots_max_3}|}][/b]
 *if (character_class = "bard")
   *line_break
-  [b][Spell slots ${spell_slots_1} / ${spell_slots_max_1}@{(spell_slots_max_2 > 0)  · + 2nd ${spell_slots_2} / ${spell_slots_max_2}|}][/b]
+  [b][Spell slots ${spell_slots_1} / ${spell_slots_max_1}@{(spell_slots_max_2 > 0)  · + 2nd ${spell_slots_2} / ${spell_slots_max_2}|}@{(spell_slots_max_3 > 0)  · + 3rd ${spell_slots_3} / ${spell_slots_max_3}|}][/b]
 *if ((character_class = "ranger") and (spell_slots_max_1 > 0))
   *line_break
-  [b][Spell slots ${spell_slots_1} / ${spell_slots_max_1}@{(ranger_dreadful_max > 0)  · Dreadful Strike ${ranger_dreadful_uses} / ${ranger_dreadful_max}|}][/b]
+  [b][Spell slots ${spell_slots_1} / ${spell_slots_max_1}@{(spell_slots_max_2 > 0)  · + 2nd ${spell_slots_2} / ${spell_slots_max_2}|}@{(ranger_dreadful_max > 0)  · Dreadful Strike ${ranger_dreadful_uses} / ${ranger_dreadful_max}|}][/b]
 *return
 
 *comment Consumables (the Saint Althea's Water phial, Ambrose's liniment and draught) are catalog items used through

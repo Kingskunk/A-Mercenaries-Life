@@ -4205,16 +4205,18 @@
 *comment be spent after arming (for example, Magic Missile or an opportunity attack), so retire the stale arm before
 *comment the hub advertises +5 AC or decides which free options remain available.
 *if (shield_armed)
-  *if (((slot_left_1 + slot_left_2) <= 0) or (player_oa_used))
+  *if ((slot_left_any <= 0) or (player_oa_used))
     *set shield_armed false
 *comment Hellish Rebuke is the same held reaction: arming reserves nothing, so a Pact slot spent on another spell (Hex, say) or the reaction used on an opportunity attack retires the stale arm before the hub advertises it.
 *if (rebuke_armed)
-  *if (((slot_left_1 + slot_left_2) <= 0) or (player_oa_used))
+  *if ((slot_left_any <= 0) or (player_oa_used))
     *set rebuke_armed false
 *if (absorb_elements_armed)
   *comment It holds while a slot of the level it was armed at is left (absorb_elements_level, set by its hub option).
   *temp cae_still_ok false
-  *if ((absorb_elements_level >= 2) and (slot_left_2 > 0))
+  *if ((absorb_elements_level >= 3) and (slot_left_3 > 0))
+    *set cae_still_ok true
+  *if ((absorb_elements_level = 2) and (slot_left_2 > 0))
     *set cae_still_ok true
   *if ((absorb_elements_level < 2) and (slot_left_1 > 0))
     *set cae_still_ok true
@@ -4545,14 +4547,14 @@
 *comment Hex is castable from a slot by anyone who has it -- a warlock's book or the Hexblood's grant (2024 rules) -- and the grant's one free use needs no slot.
 *if (combat_hex_orphaned)
   *set combat_can_hex true
-*elseif (((((held_hex) or (race_cantrip_2 = "hex")) and ((slot_left_1 + slot_left_2) > 0)) or ((race_cantrip_2 = "hex") and (not(hexblood_hex_used)))) and (not(hex_active)))
+*elseif (((((held_hex) or (race_cantrip_2 = "hex")) and (slot_left_any > 0)) or ((race_cantrip_2 = "hex") and (not(hexblood_hex_used)))) and (not(hex_active)))
   *set combat_can_hex true
 *gosub combat_ally_hurt_check
 *comment Cure Wounds (Bard or Ranger, 2026-11-04): a slot of the caster's own pool and somebody wounded to lay a hand on. Reach is NOT asked here -- the spell is Touch, and
 *comment combat_friendly_validate is what refuses an ally who is standing too far off, so the player is told why rather than finding the option quietly gone.
 *temp combat_can_cure_wounds false
 *temp ccw_slots 0
-*set ccw_slots (slot_left_1 + slot_left_2)
+*set ccw_slots slot_left_any
 *if ((known_cure_wounds) and (ccw_slots > 0))
   *if ((hp_current < hp_max) or (combat_ally_hurt_exists))
     *set combat_can_cure_wounds true
@@ -4563,7 +4565,7 @@
   *set combat_hw_ally combat_ally_alive_exists
   *set combat_hw_ally_hurt combat_ally_hurt_exists
 *temp combat_can_healing_word false
-*if ((known_healing_word) and ((slot_left_1 + slot_left_2) > 0))
+*if ((known_healing_word) and (slot_left_any > 0))
   *if ((hp_current < hp_max) or (combat_hw_ally_hurt))
     *set combat_can_healing_word true
 *comment SPELL SCROLLS (the user, 2026-10-19; generated 2026-10-20): any character with the scroll can read it, with no slot. The catalog (tools/gear_catalog.json, effect.fight) says how each is offered; each Read option is shown only while its spell could be cast: the
@@ -4642,13 +4644,13 @@
 *comment the wizard still knows it and has both a spell slot and their reaction. shield_active is excluded because
 *comment the existing cast already lasts until the start of the wizard's next turn.
 *temp combat_can_shield false
-*if (((((known_shield) and ((slot_left_1 + slot_left_2) > 0)) and (not(shield_armed))) and (not(shield_active))) and (not(player_oa_used)))
+*if (((((known_shield) and (slot_left_any > 0)) and (not(shield_armed))) and (not(shield_active))) and (not(player_oa_used)))
   *set combat_can_shield true
 *comment Absorb Elements (2026-11-08): a reaction like Shield, held for free until an incoming hit of one of its
 *comment five types can actually spend it. Wizard and Ranger share the spell, each off their own slot pool.
 *temp combat_can_absorb_elements false
 *temp cae_slot_ok false
-*if ((slot_left_1 + slot_left_2) > 0)
+*if (slot_left_any > 0)
   *set cae_slot_ok true
 *if ((((known_absorb_elements) and (cae_slot_ok)) and (not(absorb_elements_armed))) and (not(player_oa_used)))
   *set combat_can_absorb_elements true
@@ -4674,7 +4676,7 @@
   *set combat_can_reckless true
 *comment Arms of Hadar (Warlock): a Pact Magic slot, the spell known, and a living enemy within reach.
 *temp combat_can_hadar false
-*if (((known_arms_of_hadar) and ((slot_left_1 + slot_left_2) > 0)) and (combat_player_actions_left > 0))
+*if (((known_arms_of_hadar) and (slot_left_any > 0)) and (combat_player_actions_left > 0))
   *gosub combat_hadar_check
   *if (combat_hadar_ok)
     *set combat_can_hadar true
@@ -4735,9 +4737,9 @@
   *if (combat_dual_pair_ok)
     *set combat_can_dual_shot true
 *temp combat_can_ensnaring false
-*if (((known_ensnaring_strike) and ((slot_left_1 + slot_left_2) > 0)) and (not(ensnaring_armed)))
+*if (((known_ensnaring_strike) and (slot_left_any > 0)) and (not(ensnaring_armed)))
   *set combat_can_ensnaring true
-*if (((known_hail_of_thorns) and ((slot_left_1 + slot_left_2) > 0)) and (not(hail_armed)))
+*if (((known_hail_of_thorns) and (slot_left_any > 0)) and (not(hail_armed)))
   *set combat_can_ensnaring true
 *temp combat_can_hunters_mark false
 *if (character_class = "ranger")
@@ -4787,6 +4789,9 @@
 *temp combat_can_arcane_ward_2 false
 *if (((feature_arcane_ward) and (arcane_ward_hp < arcane_ward_max)) and (spell_slots_2 > 0))
   *set combat_can_arcane_ward_2 true
+*temp combat_can_arcane_ward_3 false
+*if (((feature_arcane_ward) and (arcane_ward_hp < arcane_ward_max)) and (spell_slots_3 > 0))
+  *set combat_can_arcane_ward_3 true
 *comment Magical Cunning (Warlock level 2, PHB'24 p154, 2026-11-12): once per Long Rest, a bonus action regains
 *comment half the current Pact Magic pool -- no slot of its own to spend, so just one gate, not an upcast pair.
 *temp combat_can_magical_cunning false
@@ -5372,20 +5377,27 @@
 *temp combat_why_res ""
 *temp combat_has_pool_1 false
 *temp combat_has_pool_2 false
+*temp combat_has_pool_3 false
 *if (pact_slots_max > 0)
   *if (pact_slot_level = 1)
     *set combat_has_pool_1 true
   *elseif (pact_slot_level = 2)
     *set combat_has_pool_2 true
+  *elseif (pact_slot_level = 3)
+    *set combat_has_pool_3 true
 *else
   *if ((spell_slots_max_1 > 0) or (spell_slots_1 > 0))
     *set combat_has_pool_1 true
   *if ((spell_slots_max_2 > 0) or (spell_slots_2 > 0))
     *set combat_has_pool_2 true
+  *if ((spell_slots_max_3 > 0) or (spell_slots_3 > 0))
+    *set combat_has_pool_3 true
 *if (slot_left_1 > 0)
   *set combat_has_pool_1 true
 *if (slot_left_2 > 0)
   *set combat_has_pool_2 true
+*if (slot_left_3 > 0)
+  *set combat_has_pool_3 true
 *comment INVISIBILITY (2026-12-09): the spell holds while the player stays hidden; an attack from hiding (combat_hidden_attack_roll) gives the player away, and that ends it.
 *if ((combat_player_concentrating = "invisibility") and (not(combat_player_hidden)))
   *gosub_scene combat_dice concentration_end "combat_player_"
@@ -5397,16 +5409,25 @@
 *temp cw_slot_2 ""
 *if (slot_left_2 <= 0)
   *set cw_slot_2 "no_slot_2"
+*temp cw_slot_3 ""
+*if (slot_left_3 <= 0)
+  *set cw_slot_3 "no_slot_3"
+*comment A 2nd-level spell with no upcast (Web, Misty Step) can spend any slot of 2nd level or higher.
+*temp cw_slot_2up ""
+*if ((slot_left_2 + slot_left_3) <= 0)
+  *set cw_slot_2up "no_slot_2"
 *temp cw_slot_any ""
-*if ((slot_left_1 + slot_left_2) <= 0)
+*if (slot_left_any <= 0)
   *set cw_slot_any "no_slot"
 *gosub combat_hadar_check
 *temp combat_why_magic_missile "unowned"
 *temp combat_why_magic_missile_2 "unowned"
+*temp combat_why_magic_missile_3 "unowned"
 *comment The darts each Magic Missile option fires, as words for the option text. Read from the spell data
 *comment (mm_darts_for_level), so a level that adds a dart never needs a typed number here.
 *temp mm_hub_word_1 ""
 *temp mm_hub_word_2 ""
+*temp mm_hub_word_3 ""
 *if (((((held_magic_missile) or (race_cantrip = "magic_missile")) or (race_cantrip_2 = "magic_missile")) and ((not(class_prepares)) or (prepared_magic_missile))) or (known_magic_missile))
   *gosub_scene combat_spells mm_darts_for_level 1
   *gosub_scene combat_prose mm_number_word combat_mm_darts_max
@@ -5414,6 +5435,9 @@
   *gosub_scene combat_spells mm_darts_for_level 2
   *gosub_scene combat_prose mm_number_word combat_mm_darts_max
   *set mm_hub_word_2 combat_mm_count_word
+  *gosub_scene combat_spells mm_darts_for_level 3
+  *gosub_scene combat_prose mm_number_word combat_mm_darts_max
+  *set mm_hub_word_3 combat_mm_count_word
   *set combat_mm_darts_max 0
   *if ((combat_has_pool_1) or (pact_slots_max = 0))
     *gosub combat_eval_spell_why "action" cw_slot_1 true "" true
@@ -5421,11 +5445,14 @@
   *if ((combat_has_pool_2) or (slot_left_2 > 0))
     *gosub combat_eval_spell_why "action" cw_slot_2 true "" true
     *set combat_why_magic_missile_2 combat_why_res
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_3 true "" true
+    *set combat_why_magic_missile_3 combat_why_res
 *temp combat_why_hex "unowned"
 *if ((((((held_hex) or (race_cantrip = "hex")) or (race_cantrip_2 = "hex")) and ((not(class_prepares)) or (prepared_hex))) or (combat_hex_orphaned)) or (hex_active))
   *temp cw_hex_slot ""
   *if ((not(combat_hex_orphaned)) and (not((race_cantrip_2 = "hex") and (not(hexblood_hex_used)))))
-    *if ((slot_left_1 + slot_left_2) <= 0)
+    *if (slot_left_any <= 0)
       *if ((race_cantrip_2 = "hex") and ((not(combat_has_pool_1)) and (not(combat_has_pool_2))))
         *set cw_hex_slot "no_free_use"
       *else
@@ -5437,23 +5464,33 @@
   *set combat_why_hex combat_why_res
 *temp combat_why_blindness "unowned"
 *if (((((held_blindness) or (race_cantrip = "blindness")) or (race_cantrip_2 = "blindness")) and ((not(class_prepares)) or (prepared_blindness))) or (known_blindness))
-  *gosub combat_eval_spell_why "action" cw_slot_2 true "" spell_reach_ok_blindness
+  *gosub combat_eval_spell_why "action" cw_slot_2up true "" spell_reach_ok_blindness
   *set combat_why_blindness combat_why_res
 *comment Shatter targets a point, not "a creature you can see", so it carries no Sight gate (the third argument is false).
 *comment Scorching Ray is an attack-roll spell, so it has no Sight gate either: a Blinded caster rolls each ray with disadvantage instead.
 *temp combat_why_scorching_ray "unowned"
+*temp combat_why_scorching_ray_3 "unowned"
 *temp sr_hub_word ""
+*temp sr_hub_word_3 ""
 *if (((((held_scorching_ray) or (race_cantrip = "scorching_ray")) or (race_cantrip_2 = "scorching_ray")) and ((not(class_prepares)) or (prepared_scorching_ray))) or (known_scorching_ray))
   *gosub_scene combat_spells projectiles_for_level "scorching_ray" 2
   *gosub_scene combat_prose mm_number_word combat_mm_darts_max
   *set sr_hub_word combat_mm_count_word
+  *gosub_scene combat_spells projectiles_for_level "scorching_ray" 3
+  *gosub_scene combat_prose mm_number_word combat_mm_darts_max
+  *set sr_hub_word_3 combat_mm_count_word
   *set combat_mm_darts_max 0
-  *gosub combat_eval_spell_why "action" cw_slot_2 false "" spell_reach_ok_scorching_ray
-  *set combat_why_scorching_ray combat_why_res
+  *if ((combat_has_pool_2) or (pact_slots_max = 0))
+    *gosub combat_eval_spell_why "action" cw_slot_2 false "" spell_reach_ok_scorching_ray
+    *set combat_why_scorching_ray combat_why_res
+  *comment UPCASTING (2026-12-09): one more ray per slot level above 2nd, from the data (projectiles_for_level).
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_3 false "" spell_reach_ok_scorching_ray
+    *set combat_why_scorching_ray_3 combat_why_res
 *temp combat_why_web "unowned"
 *if (((((held_web) or (race_cantrip = "web")) or (race_cantrip_2 = "web")) and ((not(class_prepares)) or (prepared_web))) or (known_web))
   *comment Web fills a point in range, not a creature you must see: no Sight gate.
-  *gosub combat_eval_spell_why "action" cw_slot_2 false "" spell_reach_ok_web
+  *gosub combat_eval_spell_why "action" cw_slot_2up false "" spell_reach_ok_web
   *set combat_why_web combat_why_res
 *temp combat_why_hold_person "unowned"
 *temp hold_person_slot 0
@@ -5494,27 +5531,38 @@
   *if (hold_person_slot > 0)
     *set hold_person_epithet {(("combat_enemy" & hold_person_slot) & "_epithet")}
   *temp cw_hp_reach (hold_person_slot > 0)
-  *gosub combat_eval_spell_why "action" cw_slot_2 true cw_hp_spec cw_hp_reach
+  *gosub combat_eval_spell_why "action" cw_slot_2up true cw_hp_spec cw_hp_reach
   *set combat_why_hold_person combat_why_res
 *comment Faerie Fire (2026-12-09) lights a spot, so it needs no sight of the foe; Hideous Laughter names "one creature you can see".
 *temp combat_why_faerie_fire "unowned"
 *if (((((held_faerie_fire) or (race_cantrip = "faerie_fire")) or (race_cantrip_2 = "faerie_fire")) and ((not(class_prepares)) or (prepared_faerie_fire))) or (known_faerie_fire))
-  *gosub combat_eval_spell_why "action" cw_slot_1 false "" spell_reach_ok_faerie_fire
+  *gosub combat_eval_spell_why "action" cw_slot_any false "" spell_reach_ok_faerie_fire
   *set combat_why_faerie_fire combat_why_res
 *temp combat_why_hideous_laughter "unowned"
 *temp combat_why_hideous_laughter_2 "unowned"
+*temp combat_why_hideous_laughter_3 "unowned"
 *if (((((held_hideous_laughter) or (race_cantrip = "hideous_laughter")) or (race_cantrip_2 = "hideous_laughter")) and ((not(class_prepares)) or (prepared_hideous_laughter))) or (known_hideous_laughter))
   *gosub combat_eval_spell_why "action" cw_slot_1 true "" spell_reach_ok_hideous_laughter
   *set combat_why_hideous_laughter combat_why_res
   *if ((combat_has_pool_2) or (slot_left_2 > 0))
     *gosub combat_eval_spell_why "action" cw_slot_2 true "" true
     *set combat_why_hideous_laughter_2 combat_why_res
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_3 true "" true
+    *set combat_why_hideous_laughter_3 combat_why_res
 *temp combat_why_shatter "unowned"
+*temp combat_why_shatter_3 "unowned"
 *if (((((held_shatter) or (race_cantrip = "shatter")) or (race_cantrip_2 = "shatter")) and ((not(class_prepares)) or (prepared_shatter))) or (known_shatter))
-  *gosub combat_eval_spell_why "action" cw_slot_2 false "" spell_reach_ok_shatter
-  *set combat_why_shatter combat_why_res
+  *if ((combat_has_pool_2) or (pact_slots_max = 0))
+    *gosub combat_eval_spell_why "action" cw_slot_2 false "" spell_reach_ok_shatter
+    *set combat_why_shatter combat_why_res
+  *comment UPCASTING (2026-12-09): +1d8 per slot level above 2nd (resolve_cast_shatter reads combat_cast_at_level).
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_3 false "" spell_reach_ok_shatter
+    *set combat_why_shatter_3 combat_why_res
 *temp combat_why_burning_hands "unowned"
 *temp combat_why_burning_hands_2 "unowned"
+*temp combat_why_burning_hands_3 "unowned"
 *if (((((held_burning_hands) or (race_cantrip = "burning_hands")) or (race_cantrip_2 = "burning_hands")) and ((not(class_prepares)) or (prepared_burning_hands))) or (known_burning_hands))
   *temp cw_bh_spec ""
   *if (not(combat_hadar_ok))
@@ -5525,11 +5573,14 @@
   *if ((combat_has_pool_2) or (slot_left_2 > 0))
     *gosub combat_eval_spell_why "action" cw_slot_2 false cw_bh_spec true
     *set combat_why_burning_hands_2 combat_why_res
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_3 false cw_bh_spec true
+    *set combat_why_burning_hands_3 combat_why_res
 *temp combat_why_hunters_mark "unowned"
 *if (character_class = "ranger")
   *temp cw_hm_slot ""
   *if (not(combat_hm_orphaned))
-    *if ((favored_foe_uses <= 0) and (slot_left_1 <= 0))
+    *if ((favored_foe_uses <= 0) and (slot_left_any <= 0))
       *if (combat_has_pool_1)
         *set cw_hm_slot "no_hm_resource"
       *else
@@ -5605,6 +5656,7 @@
   *set combat_why_ray_of_frost combat_why_res
 *temp combat_why_ray_of_sickness "unowned"
 *temp combat_why_ray_of_sickness_2 "unowned"
+*temp combat_why_ray_of_sickness_3 "unowned"
 *if (((((held_ray_of_sickness) or (race_cantrip = "ray_of_sickness")) or (race_cantrip_2 = "ray_of_sickness")) and ((not(class_prepares)) or (prepared_ray_of_sickness))) or (known_ray_of_sickness))
   *if ((combat_has_pool_1) or (pact_slots_max = 0))
     *gosub combat_eval_spell_why "action" cw_slot_1 false "" spell_reach_ok_ray_of_sickness
@@ -5612,9 +5664,13 @@
   *if ((combat_has_pool_2) or (slot_left_2 > 0))
     *gosub combat_eval_spell_why "action" cw_slot_2 false "" spell_reach_ok_ray_of_sickness
     *set combat_why_ray_of_sickness_2 combat_why_res
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_3 false "" spell_reach_ok_ray_of_sickness
+    *set combat_why_ray_of_sickness_3 combat_why_res
 *comment Chromatic Orb and Ice Knife (2026-12-09): 1st-level attack spells, offered at 1st level only.
 *temp combat_why_chromatic_orb "unowned"
 *temp combat_why_chromatic_orb_2 "unowned"
+*temp combat_why_chromatic_orb_3 "unowned"
 *if (((((held_chromatic_orb) or (race_cantrip = "chromatic_orb")) or (race_cantrip_2 = "chromatic_orb")) and ((not(class_prepares)) or (prepared_chromatic_orb))) or (known_chromatic_orb))
   *if ((combat_has_pool_1) or (pact_slots_max = 0))
     *gosub combat_eval_spell_why "action" cw_slot_1 false "" spell_reach_ok_chromatic_orb
@@ -5623,8 +5679,12 @@
   *if ((combat_has_pool_2) or (slot_left_2 > 0))
     *gosub combat_eval_spell_why "action" cw_slot_2 false "" spell_reach_ok_chromatic_orb
     *set combat_why_chromatic_orb_2 combat_why_res
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_3 false "" spell_reach_ok_chromatic_orb
+    *set combat_why_chromatic_orb_3 combat_why_res
 *temp combat_why_ice_knife "unowned"
 *temp combat_why_ice_knife_2 "unowned"
+*temp combat_why_ice_knife_3 "unowned"
 *if (((((held_ice_knife) or (race_cantrip = "ice_knife")) or (race_cantrip_2 = "ice_knife")) and ((not(class_prepares)) or (prepared_ice_knife))) or (known_ice_knife))
   *if ((combat_has_pool_1) or (pact_slots_max = 0))
     *gosub combat_eval_spell_why "action" cw_slot_1 false "" spell_reach_ok_ice_knife
@@ -5633,6 +5693,9 @@
   *if ((combat_has_pool_2) or (slot_left_2 > 0))
     *gosub combat_eval_spell_why "action" cw_slot_2 false "" spell_reach_ok_ice_knife
     *set combat_why_ice_knife_2 combat_why_res
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_3 false "" spell_reach_ok_ice_knife
+    *set combat_why_ice_knife_3 combat_why_res
 *temp combat_why_shocking_grasp "unowned"
 *gosub combat_has_cantrip "shocking_grasp"
 *if ((combat_has_cantrip_ok) or (known_shocking_grasp))
@@ -5710,17 +5773,18 @@
   *temp cw_ms_spec ""
   *if (not(combat_can_fall_back))
     *set cw_ms_spec "no_room"
-  *gosub combat_eval_spell_why "bonus" cw_slot_2 false cw_ms_spec true
+  *gosub combat_eval_spell_why "bonus" cw_slot_2up false cw_ms_spec true
   *set combat_why_misty_step combat_why_res
 *temp combat_why_invisibility "unowned"
 *if (known_invisibility)
   *temp cw_inv_spec ""
   *if (combat_player_hidden)
     *set cw_inv_spec "already_hidden"
-  *gosub combat_eval_spell_why "action" cw_slot_2 false cw_inv_spec true
+  *gosub combat_eval_spell_why "action" cw_slot_2up false cw_inv_spec true
   *set combat_why_invisibility combat_why_res
 *temp combat_why_false_life "unowned"
 *temp combat_why_false_life_2 "unowned"
+*temp combat_why_false_life_3 "unowned"
 *temp cw_fl_owned false
 *if (((((held_false_life) or (race_cantrip = "false_life")) or (race_cantrip_2 = "false_life")) and ((not(class_prepares)) or (prepared_false_life))) or ((inv_fiendish_vigor) or (known_false_life)))
   *set cw_fl_owned true
@@ -5751,8 +5815,21 @@
     *gosub combat_eval_spell_why "action" cw_fl2_slot false cw_fl_spec true
     *set combat_why_false_life_2 combat_why_res
     *set combat_cast_at_level 1
+  *if ((not(inv_fiendish_vigor)) and ((combat_has_pool_3) or (slot_left_3 > 0)))
+    *set combat_cast_at_level 3
+    *gosub_scene combat_spells false_life_cast_check
+    *temp cw_fl3_slot ""
+    *if (not(false_life_cost = "free"))
+      *if ((character_class = "warlock") and ((not(pact_slot_level = 3)) or (pact_slots <= 0)))
+        *set cw_fl3_slot "no_slot_3"
+      *elseif ((not(character_class = "warlock")) and (spell_slots_3 <= 0))
+        *set cw_fl3_slot "no_slot_3"
+    *gosub combat_eval_spell_why "action" cw_fl3_slot false cw_fl_spec true
+    *set combat_why_false_life_3 combat_why_res
+    *set combat_cast_at_level 1
 *temp combat_why_dissonant_whispers "unowned"
 *temp combat_why_dissonant_whispers_2 "unowned"
+*temp combat_why_dissonant_whispers_3 "unowned"
 *if (((((held_dissonant_whispers) or (race_cantrip = "dissonant_whispers")) or (race_cantrip_2 = "dissonant_whispers")) and ((not(class_prepares)) or (prepared_dissonant_whispers))) or (known_dissonant_whispers))
   *if ((combat_has_pool_1) or (pact_slots_max = 0))
     *gosub combat_eval_spell_why "action" cw_slot_1 true "" spell_reach_ok_dissonant_whispers
@@ -5760,8 +5837,12 @@
   *if ((combat_has_pool_2) or (slot_left_2 > 0))
     *gosub combat_eval_spell_why "action" cw_slot_2 true "" spell_reach_ok_dissonant_whispers
     *set combat_why_dissonant_whispers_2 combat_why_res
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_3 true "" spell_reach_ok_dissonant_whispers
+    *set combat_why_dissonant_whispers_3 combat_why_res
 *temp combat_why_cause_fear "unowned"
 *temp combat_why_cause_fear_2 "unowned"
+*temp combat_why_cause_fear_3 "unowned"
 *if (((((held_cause_fear) or (race_cantrip = "cause_fear")) or (race_cantrip_2 = "cause_fear")) and ((not(class_prepares)) or (prepared_cause_fear))) or (known_cause_fear))
   *if ((combat_has_pool_1) or (pact_slots_max = 0))
     *temp cw_cf_now {(("combat_enemy" & combat_active_target) & "_frightened")}
@@ -5773,6 +5854,9 @@
   *if ((combat_has_pool_2) or (slot_left_2 > 0))
     *gosub combat_eval_spell_why "action" cw_slot_2 true "" true
     *set combat_why_cause_fear_2 combat_why_res
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_3 true "" true
+    *set combat_why_cause_fear_3 combat_why_res
 *comment COMMAND (2026-11-20): one reason for all five words; a warlock casts it at its pact slot's level, anyone else at 1st. Targets are picked in the sidebar.
 *temp combat_why_command "unowned"
 *if (((((held_command) or (race_cantrip = "command")) or (race_cantrip_2 = "command")) and ((not(class_prepares)) or (prepared_command))) or (known_command))
@@ -5787,10 +5871,11 @@
   *temp cw_gr_spec ""
   *if ((combat_grease_here) or (cw_gr_hp <= 0))
     *set cw_gr_spec "already_greased"
-  *gosub combat_eval_spell_why "action" cw_slot_1 false cw_gr_spec spell_reach_ok_grease
+  *gosub combat_eval_spell_why "action" cw_slot_any false cw_gr_spec spell_reach_ok_grease
   *set combat_why_grease combat_why_res
 *temp combat_why_thunderwave "unowned"
 *temp combat_why_thunderwave_2 "unowned"
+*temp combat_why_thunderwave_3 "unowned"
 *if (((((held_thunderwave) or (race_cantrip = "thunderwave")) or (race_cantrip_2 = "thunderwave")) and ((not(class_prepares)) or (prepared_thunderwave))) or (known_thunderwave))
   *temp cw_tw_spec ""
   *if (not(combat_hadar_ok))
@@ -5801,6 +5886,9 @@
   *if ((combat_has_pool_2) or (slot_left_2 > 0))
     *gosub combat_eval_spell_why "action" cw_slot_2 false cw_tw_spec true
     *set combat_why_thunderwave_2 combat_why_res
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_3 false cw_tw_spec true
+    *set combat_why_thunderwave_3 combat_why_res
 *temp combat_why_arms_of_hadar "unowned"
 *comment The hint's dice, from the data at the level the cast would use (a pact slot's own level, see pact_cast_level).
 *temp combat_hadar_dice ""
@@ -5818,6 +5906,7 @@
   *set combat_why_arms_of_hadar combat_why_res
 *temp combat_why_bane "unowned"
 *temp combat_why_bane_2 "unowned"
+*temp combat_why_bane_3 "unowned"
 *if (((((held_bane) or (race_cantrip = "bane")) or (race_cantrip_2 = "bane")) and ((not(class_prepares)) or (prepared_bane))) or (known_bane))
   *comment Medium reach (decision #2, the user, 2026-11-18): offered only while a living foe stands within Mid-Range, and only those foes are Baned (resolve_cast_bane).
   *if ((combat_has_pool_1) or (pact_slots_max = 0))
@@ -5826,8 +5915,12 @@
   *if ((combat_has_pool_2) or (slot_left_2 > 0))
     *gosub combat_eval_spell_why "action" cw_slot_2 true "" combat_in_medium
     *set combat_why_bane_2 combat_why_res
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_3 true "" combat_in_medium
+    *set combat_why_bane_3 combat_why_res
 *temp combat_why_healing_word "unowned"
 *temp combat_why_healing_word_2 "unowned"
+*temp combat_why_healing_word_3 "unowned"
 *if (((((held_healing_word) or (race_cantrip = "healing_word")) or (race_cantrip_2 = "healing_word")) and ((not(class_prepares)) or (prepared_healing_word))) or (known_healing_word))
   *temp cw_hw_sight false
   *temp cw_hw_spec ""
@@ -5841,8 +5934,12 @@
   *if ((combat_has_pool_2) or (slot_left_2 > 0))
     *gosub combat_eval_spell_why "bonus" cw_slot_2 cw_hw_sight cw_hw_spec true
     *set combat_why_healing_word_2 combat_why_res
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "bonus" cw_slot_3 cw_hw_sight cw_hw_spec true
+    *set combat_why_healing_word_3 combat_why_res
 *temp combat_why_cure_wounds "unowned"
 *temp combat_why_cure_wounds_2 "unowned"
+*temp combat_why_cure_wounds_3 "unowned"
 *if (((((held_cure_wounds) or (race_cantrip = "cure_wounds")) or (race_cantrip_2 = "cure_wounds")) and ((not(class_prepares)) or (prepared_cure_wounds))) or (known_cure_wounds))
   *temp cw_cw_spec ""
   *if ((hp_current >= hp_max) and (not(combat_ally_hurt_exists)))
@@ -5853,6 +5950,9 @@
   *if ((combat_has_pool_2) or (slot_left_2 > 0))
     *gosub combat_eval_spell_why "action" cw_slot_2 false cw_cw_spec true
     *set combat_why_cure_wounds_2 combat_why_res
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_3 false cw_cw_spec true
+    *set combat_why_cure_wounds_3 combat_why_res
 *temp combat_why_shield "unowned"
 *if (((((held_shield) or (race_cantrip = "shield")) or (race_cantrip_2 = "shield")) and ((not(class_prepares)) or (prepared_shield))) or (known_shield))
   *temp cw_sh_spec ""
@@ -5864,6 +5964,7 @@
   *set combat_why_shield combat_why_res
 *temp combat_why_absorb_elements "unowned"
 *temp combat_why_absorb_elements_2 "unowned"
+*temp combat_why_absorb_elements_3 "unowned"
 *if (((((held_absorb_elements) or (race_cantrip = "absorb_elements")) or (race_cantrip_2 = "absorb_elements")) and ((not(class_prepares)) or (prepared_absorb_elements))) or (known_absorb_elements))
   *temp cw_ae_spec ""
   *if (absorb_elements_armed)
@@ -5874,8 +5975,12 @@
   *if ((combat_has_pool_2) or (slot_left_2 > 0))
     *gosub combat_eval_spell_why "reaction" cw_slot_2 false cw_ae_spec true
     *set combat_why_absorb_elements_2 combat_why_res
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "reaction" cw_slot_3 false cw_ae_spec true
+    *set combat_why_absorb_elements_3 combat_why_res
 *temp combat_why_ensnaring_strike "unowned"
 *temp combat_why_ensnaring_strike_2 "unowned"
+*temp combat_why_ensnaring_strike_3 "unowned"
 *if (((((held_ensnaring_strike) or (race_cantrip = "ensnaring_strike")) or (race_cantrip_2 = "ensnaring_strike")) and ((not(class_prepares)) or (prepared_ensnaring_strike))) or (known_ensnaring_strike))
   *temp cw_es_spec ""
   *if (ensnaring_armed)
@@ -5885,8 +5990,12 @@
   *if ((combat_has_pool_2) or (slot_left_2 > 0))
     *gosub combat_eval_spell_why "bonus" cw_slot_2 false cw_es_spec true
     *set combat_why_ensnaring_strike_2 combat_why_res
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "bonus" cw_slot_3 false cw_es_spec true
+    *set combat_why_ensnaring_strike_3 combat_why_res
 *temp combat_why_hail_of_thorns "unowned"
 *temp combat_why_hail_of_thorns_2 "unowned"
+*temp combat_why_hail_of_thorns_3 "unowned"
 *if (((((held_hail_of_thorns) or (race_cantrip = "hail_of_thorns")) or (race_cantrip_2 = "hail_of_thorns")) and ((not(class_prepares)) or (prepared_hail_of_thorns))) or (known_hail_of_thorns))
   *temp cw_ht_spec ""
   *if (hail_armed)
@@ -5896,6 +6005,9 @@
   *if ((combat_has_pool_2) or (slot_left_2 > 0))
     *gosub combat_eval_spell_why "bonus" cw_slot_2 false cw_ht_spec true
     *set combat_why_hail_of_thorns_2 combat_why_res
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "bonus" cw_slot_3 false cw_ht_spec true
+    *set combat_why_hail_of_thorns_3 combat_why_res
 *comment Auto-end: silently loops back to the queue once there's truly nothing left to spend a resource on, not
 *comment just once every pool counter happens to read zero -- attacks_left and bonus_left both sit at their full
 *comment value on a turn that never touched them (a caster who casts instead of swinging, or any turn where no
@@ -6438,6 +6550,10 @@
       *comment (combat_spells.txt) reads combat_cast_at_level to decide how many d8 to roll.
       *set combat_cast_at_level 2
       *goto fight_cast_ray_of_sickness
+  *if (combat_why_ray_of_sickness_3 = "")
+    # [b][ACTION][/b] [b][Ray of Sickness: 3rd level][/b] An empowered ray of poison: 4d8 instead of 2d8.
+      *set combat_cast_at_level 3
+      *goto fight_cast_ray_of_sickness
 
   *comment CHROMATIC ORB (2026-12-09): one option per element; fight_cast_chromatic_orb reads combat_orb_element. The 2024 leap to a second foe on matching dice is not modeled.
   *if (combat_why_chromatic_orb = "")
@@ -6502,6 +6618,37 @@
       *set combat_orb_title "Thunder"
       *set combat_cast_at_level 2
       *goto fight_cast_chromatic_orb
+  *if (combat_why_chromatic_orb_3 = "")
+    # [b][ACTION][/b] [b][Chromatic Orb: 3rd level, Acid][/b] Hurl a still heavier hissing orb of acid at ${combat_enemy_epithet}.
+      *set combat_orb_element "acid"
+      *set combat_orb_title "Acid"
+      *set combat_cast_at_level 3
+      *goto fight_cast_chromatic_orb
+    # [b][ACTION][/b] [b][Chromatic Orb: 3rd level, Cold][/b] Hurl a still heavier frosted orb of cold at ${combat_enemy_epithet}.
+      *set combat_orb_element "cold"
+      *set combat_orb_title "Cold"
+      *set combat_cast_at_level 3
+      *goto fight_cast_chromatic_orb
+    # [b][ACTION][/b] [b][Chromatic Orb: 3rd level, Fire][/b] Hurl a still heavier roaring orb of fire at ${combat_enemy_epithet}.
+      *set combat_orb_element "fire"
+      *set combat_orb_title "Fire"
+      *set combat_cast_at_level 3
+      *goto fight_cast_chromatic_orb
+    # [b][ACTION][/b] [b][Chromatic Orb: 3rd level, Lightning][/b] Hurl a still heavier crackling orb of lightning at ${combat_enemy_epithet}.
+      *set combat_orb_element "lightning"
+      *set combat_orb_title "Lightning"
+      *set combat_cast_at_level 3
+      *goto fight_cast_chromatic_orb
+    # [b][ACTION][/b] [b][Chromatic Orb: 3rd level, Poison][/b] Hurl a still heavier sickly orb of poison at ${combat_enemy_epithet}.
+      *set combat_orb_element "poison"
+      *set combat_orb_title "Poison"
+      *set combat_cast_at_level 3
+      *goto fight_cast_chromatic_orb
+    # [b][ACTION][/b] [b][Chromatic Orb: 3rd level, Thunder][/b] Hurl a still heavier booming orb of thunder at ${combat_enemy_epithet}.
+      *set combat_orb_element "thunder"
+      *set combat_orb_title "Thunder"
+      *set combat_cast_at_level 3
+      *goto fight_cast_chromatic_orb
 
   *if (combat_why_ice_knife = "")
     # [b][ACTION][/b] [b][Ice Knife: 1st level][/b] Throw a shard of ice at ${combat_med_epithet} that bursts in frost.@{show_stat_hints  [Spell Attack, then Dexterity Save]|}
@@ -6510,6 +6657,10 @@
   *if (combat_why_ice_knife_2 = "")
     # [b][ACTION][/b] [b][Ice Knife: 2nd level][/b] The same shard, with a fiercer burst of frost.@{show_stat_hints  [Spell Attack, then Dexterity Save, 3d6 Cold]|}
       *set combat_cast_at_level 2
+      *goto fight_cast_ice_knife
+  *if (combat_why_ice_knife_3 = "")
+    # [b][ACTION][/b] [b][Ice Knife: 3rd level][/b] The same shard, with a fiercer still burst of frost.@{show_stat_hints  [Spell Attack, then Dexterity Save, 4d6 Cold]|}
+      *set combat_cast_at_level 3
       *goto fight_cast_ice_knife
 
   *if (combat_why_shocking_grasp = "")
@@ -6818,6 +6969,18 @@
       *set combat_mm_darts_5 0
       *set combat_mm_darts_6 0
       *goto fight_target_magic_missile
+  *if (combat_why_magic_missile_3 = "")
+    # [b][ACTION][/b] [b][Magic Missile: 3rd level][/b] Loose ${mm_hub_word_3} darts of force, spending a 3rd-level slot.
+      *set combat_mm_targeting_active true
+      *gosub_scene combat_spells mm_darts_for_level 3
+      *set combat_cast_at_level 3
+      *set combat_mm_darts_1 0
+      *set combat_mm_darts_2 0
+      *set combat_mm_darts_3 0
+      *set combat_mm_darts_4 0
+      *set combat_mm_darts_5 0
+      *set combat_mm_darts_6 0
+      *goto fight_target_magic_missile
 
   *comment HEX (RAW, the user, 2026-11-20): one option per ability, chosen again when the curse moves (fight_cast_hex).
   *if (combat_why_hex = "")
@@ -6881,6 +7044,15 @@
       [b][✨ False Life: +${combat_cast_result} Temporary Hit Points for 12 hours][/b]
       *line_break
       *goto fight_action_spent
+  *if (combat_why_false_life_3 = "")
+    # [b][ACTION][/b] [b][False Life: 3rd level][/b] An empowered shroud: 1d4 + 14 temporary hit points for 12 hours.
+      *set combat_cast_at_level 3
+      *gosub_scene combat_spells resolve_cast_false_life
+      You murmur a dark necromantic rite, holding the working open a beat longer to draw in more than it would give up freely. A numb, leathery vitality spreads beneath your skin, insulating your muscles against immediate harm.
+      *line_break
+      [b][✨ False Life: +${combat_cast_result} Temporary Hit Points for 12 hours][/b]
+      *line_break
+      *goto fight_action_spent
 
   *if (combat_why_dissonant_whispers = "")
     # [b][ACTION][/b] [b][Dissonant Whispers: 1st level][/b] A discordant psychic phrase wracks ${combat_med_epithet}.
@@ -6893,6 +7065,10 @@
       *comment (combat_spells.txt) reads combat_cast_at_level for the dice count, same shape Ray of Sickness/
       *comment Thunderwave use.
       *set combat_cast_at_level 2
+      *goto fight_cast_dissonant_whispers
+  *if (combat_why_dissonant_whispers_3 = "")
+    # [b][ACTION][/b] [b][Dissonant Whispers: 3rd level][/b] An empowered phrase: 5d6 instead of 3d6.
+      *set combat_cast_at_level 3
       *goto fight_cast_dissonant_whispers
 
   *if (combat_why_cause_fear = "")
@@ -6913,6 +7089,18 @@
       *set combat_mm_targeting_active true
       *set combat_mm_darts_max 2
       *set combat_cast_at_level 2
+      *set combat_mm_darts_1 0
+      *set combat_mm_darts_2 0
+      *set combat_mm_darts_3 0
+      *set combat_mm_darts_4 0
+      *set combat_mm_darts_5 0
+      *set combat_mm_darts_6 0
+      *goto fight_target_cause_fear
+  *if (combat_why_cause_fear_3 = "")
+    # [b][ACTION][/b] [b][Cause Fear: 3rd level][/b] Plant a whispered dread in up to three creatures you choose in the sidebar.
+      *set combat_mm_targeting_active true
+      *set combat_mm_darts_max 3
+      *set combat_cast_at_level 3
       *set combat_mm_darts_1 0
       *set combat_mm_darts_2 0
       *set combat_mm_darts_3 0
@@ -6991,22 +7179,50 @@
       *gosub fight_target_multi_clear
       *set combat_mm_spell "hideous_laughter"
       *goto fight_target_multi
+  *if (combat_why_hideous_laughter_3 = "")
+    # [b][ACTION][/b] [b][Hideous Laughter: 3rd level][/b] Drop up to three foes you mark in the sidebar in helpless laughter.@{show_stat_hints  [Wisdom Save]|}
+      *set combat_mm_targeting_active true
+      *set combat_mm_darts_max 3
+      *set combat_cast_at_level 3
+      *gosub fight_target_multi_clear
+      *set combat_mm_spell "hideous_laughter"
+      *goto fight_target_multi
 
   *if (combat_why_shatter = "")
-    # [b][ACTION][/b] [b][Shatter][/b] Burst a crack of sound over ${combat_enemy_epithet} and every foe beside them.@{show_stat_hints  [Constitution Save, 3d8 Thunder, half on a save]|}
+    # [b][ACTION][/b] [b][Shatter: 2nd level][/b] Burst a crack of sound over ${combat_enemy_epithet} and every foe beside them.@{show_stat_hints  [Constitution Save, 3d8 Thunder, half on a save]|}
       *gosub_scene combat_movement fight_pick_target
       *set combat_cast_at_level 2
       *gosub_scene combat_prose flavor_shatter
       *line_break
       *gosub_scene combat_spells resolve_cast_shatter
       *goto fight_check_enemy_hp
+  *if (combat_why_shatter_3 = "")
+    # [b][ACTION][/b] [b][Shatter: 3rd level][/b] Burst a crack of sound over ${combat_enemy_epithet} and every foe beside them.@{show_stat_hints  [Constitution Save, 4d8 Thunder, half on a save]|}
+      *gosub_scene combat_movement fight_pick_target
+      *set combat_cast_at_level 3
+      *gosub_scene combat_prose flavor_shatter
+      *line_break
+      *gosub_scene combat_spells resolve_cast_shatter
+      *goto fight_check_enemy_hp
 
   *if (combat_why_scorching_ray = "")
-    # [b][ACTION][/b] [b][Scorching Ray][/b] Fling ${sr_hub_word} rays of fire, each at a foe you choose.@{show_stat_hints  [Ranged Spell Attack per ray, 2d6 Fire each]|}
+    # [b][ACTION][/b] [b][Scorching Ray: 2nd level][/b] Fling ${sr_hub_word} rays of fire, each at a foe you choose.@{show_stat_hints  [Ranged Spell Attack per ray, 2d6 Fire each]|}
       *comment Arms the same dart allocation Magic Missile uses (fight_target_scorching_ray): each ray is one "dart" on the enemy it is aimed at.
       *set combat_mm_targeting_active true
       *gosub_scene combat_spells projectiles_for_level "scorching_ray" 2
       *set combat_cast_at_level 2
+      *set combat_mm_darts_1 0
+      *set combat_mm_darts_2 0
+      *set combat_mm_darts_3 0
+      *set combat_mm_darts_4 0
+      *set combat_mm_darts_5 0
+      *set combat_mm_darts_6 0
+      *goto fight_target_scorching_ray
+  *if (combat_why_scorching_ray_3 = "")
+    # [b][ACTION][/b] [b][Scorching Ray: 3rd level][/b] Fling ${sr_hub_word_3} rays of fire, each at a foe you choose.@{show_stat_hints  [Ranged Spell Attack per ray, 2d6 Fire each]|}
+      *set combat_mm_targeting_active true
+      *gosub_scene combat_spells projectiles_for_level "scorching_ray" 3
+      *set combat_cast_at_level 3
       *set combat_mm_darts_1 0
       *set combat_mm_darts_2 0
       *set combat_mm_darts_3 0
@@ -7035,6 +7251,10 @@
       *comment (combat_spells.txt) reads combat_cast_at_level for the dice count, same shape Thunderwave uses.
       *set combat_cast_at_level 2
       *goto fight_aim_burning_hands
+  *if (combat_why_burning_hands_3 = "")
+    # [b][ACTION][/b] [b][Burning Hands: 3rd level][/b] An empowered sheet of flame: 5d6 instead of 3d6.@{show_stat_hints  [Dexterity Save, 5d6 Fire]|}
+      *set combat_cast_at_level 3
+      *goto fight_aim_burning_hands
 
   *if (combat_why_thunderwave = "")
     # [b][ACTION][/b] [b][Thunderwave: 1st level][/b] A wave of thunder rolls out from you and throws back whatever stands too close.@{show_stat_hints  [Constitution Save, 2d8 Thunder, Push]|}
@@ -7046,6 +7266,10 @@
       *comment UPCASTING (2026-11-08, RAW): +1d8 per slot level above 1st -- resolve_cast_thunderwave
       *comment (combat_spells.txt) reads combat_cast_at_level for the dice count, same shape Ray of Sickness uses.
       *set combat_cast_at_level 2
+      *goto fight_aim_thunderwave
+  *if (combat_why_thunderwave_3 = "")
+    # [b][ACTION][/b] [b][Thunderwave: 3rd level][/b] An empowered wave of thunder: 4d8 instead of 2d8.@{show_stat_hints  [Constitution Save, 4d8 Thunder, Push]|}
+      *set combat_cast_at_level 3
       *goto fight_aim_thunderwave
 
   *if (combat_why_arms_of_hadar = "")
@@ -7064,6 +7288,10 @@
     # [b][ACTION][/b] [b][Bane: 2nd level][/b] An empowered curse: up to four foes instead of three.
       *set combat_cast_at_level 2
       *goto fight_cast_bane
+  *if (combat_why_bane_3 = "")
+    # [b][ACTION][/b] [b][Bane: 3rd level][/b] An empowered curse: up to five foes instead of three.
+      *set combat_cast_at_level 3
+      *goto fight_cast_bane
 
   *if (combat_why_healing_word = "")
     # [b][BONUS ACTION][/b] [b][Healing Word: 1st level][/b] @{combat_hw_ally Speak a curative word across the fight, to you or an ally.|Speak a curative syllable to knit your gashes.}@{show_stat_hints  [Heals 2d4 plus your casting modifier]|}
@@ -7074,6 +7302,10 @@
     # [b][BONUS ACTION][/b] [b][Healing Word: 2nd level][/b] An empowered word: 4d4 instead of 2d4.@{show_stat_hints  [Heals 4d4 plus your casting modifier]|}
       *set combat_cast_at_level 2
       *goto fight_cast_healing_word
+  *if (combat_why_healing_word_3 = "")
+    # [b][BONUS ACTION][/b] [b][Healing Word: 3rd level][/b] An empowered word: 6d4 instead of 2d4.@{show_stat_hints  [Heals 6d4 plus your casting modifier]|}
+      *set combat_cast_at_level 3
+      *goto fight_cast_healing_word
 
   *if (combat_why_cure_wounds = "")
     # [b][ACTION][/b] [b][Cure Wounds: 1st level][/b] @{combat_ally_alive_exists Lay a hand on your own wound, or on one beside you.|Lay a hand on the worst of your wounds and hold it there.}@{show_stat_hints  [Heals 2d8 plus your casting modifier, at arm's length]|}
@@ -7083,6 +7315,10 @@
   *if (combat_why_cure_wounds_2 = "")
     # [b][ACTION][/b] [b][Cure Wounds: 2nd level][/b] An empowered touch: 4d8 instead of 2d8.@{show_stat_hints  [Heals 4d8 plus your casting modifier, at arm's length]|}
       *set combat_cast_at_level 2
+      *goto fight_cast_cure_wounds
+  *if (combat_why_cure_wounds_3 = "")
+    # [b][ACTION][/b] [b][Cure Wounds: 3rd level][/b] An empowered touch: 6d8 instead of 2d8.@{show_stat_hints  [Heals 6d8 plus your casting modifier, at arm's length]|}
+      *set combat_cast_at_level 3
       *goto fight_cast_cure_wounds
 
   *comment THE SPELL SCROLLS (the user, 2026-10-19; generated 2026-10-20). "Read: <Title>" options fold into one Read button on the battle bar, like Throw. combat_scroll_id makes the spell's own resolve label spend the scroll where it would spend a slot
@@ -7235,7 +7471,7 @@
   *if (combat_why_misty_step = "")
     # [b][BONUS ACTION][/b] [b][Misty Step][/b] Step through silver mist, out of reach of ${combat_enemy_epithet}.@{show_stat_hints  [Teleport one band away, no opportunity attack]|}
       *comment A teleport: one band away from the nearest foe, as Fall Back moves, but no movement spent and nobody gets an opportunity attack (RAW 30 feet, one band here).
-      *gosub_scene combat_spells spend_spell_slot 2
+      *gosub_scene combat_spells spend_slot_from 2
       *gosub_scene combat_movement fight_pick_nearest_target "fallback"
       *gosub_scene combat_movement combat_shift_all_ranges "fallback"
       *gosub fight_sync_target_in
@@ -7250,7 +7486,7 @@
     # [b][ACTION][/b] [b][Invisibility][/b] Fade from every eye until you strike or cast.@{show_stat_hints  [Concentration; hidden until you attack or cast]|}
       *comment Unseen: the engine's hidden state (advantage on the next attack, foes cannot find you), held by concentration. Casting a spell ends it
       *comment (combat_spells.txt spend_spell_slot), so does attacking (the hub check above) or losing concentration (concentration_end).
-      *gosub_scene combat_spells spend_spell_slot 2
+      *gosub_scene combat_spells spend_slot_from 2
       *gosub_scene combat_dice concentration_begin "combat_player_" "invisibility"
       *if (not(combat_conc_ended_banner = ""))
         ${combat_conc_ended_banner}
@@ -7310,6 +7546,10 @@
     # [b][Absorb Elements: 2nd level][/b] An empowered ward: your next melee hit adds 2d6 instead of 1d6.
       *set absorb_elements_level 2
       *goto fight_arm_absorb_elements
+  *if (combat_why_absorb_elements_3 = "")
+    # [b][Absorb Elements: 3rd level][/b] An empowered ward: your next melee hit adds 3d6 instead of 1d6.
+      *set absorb_elements_level 3
+      *goto fight_arm_absorb_elements
 
   *if (combat_can_steady_aim)
     # [b][BONUS ACTION][/b] [b][Steady Aim][/b] Hold your ground and pick your moment against ${combat_med_epithet}.@{show_stat_hints  [Advantage on your next attack this turn | No more movement this turn]|}
@@ -7356,6 +7596,13 @@
       *line_break
       *gosub_scene combat_prose print_concentration_ended_banner
       *goto fight_bonus_spent
+  *if (combat_why_ensnaring_strike_3 = "")
+    # [b][BONUS ACTION][/b] [b][Ensnaring Strike: 3rd level][/b] Your next weapon hit calls up the heaviest, sharpest vines.@{show_stat_hints  [Strength Save, 3d6 Piercing]|}
+      *gosub_scene combat_spells resolve_cast_ensnaring_strike 3
+      You murmur the word and feel thorns rise along your weapon, waiting for a hit to carry them.
+      *line_break
+      *gosub_scene combat_prose print_concentration_ended_banner
+      *goto fight_bonus_spent
 
   *if (combat_why_hail_of_thorns = "")
     # [b][BONUS ACTION][/b] [b][Hail of Thorns: 1st level][/b] Your next shot or throw that lands bursts into a spray of thorns.@{show_stat_hints  [Dexterity Save]|}
@@ -7367,6 +7614,13 @@
   *if (combat_why_hail_of_thorns_2 = "")
     # [b][BONUS ACTION][/b] [b][Hail of Thorns: 2nd level][/b] Your next shot or throw that lands bursts into a thicker spray.@{show_stat_hints  [Dexterity Save, 2d10]|}
       *gosub_scene combat_spells resolve_cast_hail_of_thorns 2
+      You whisper the word, and a prickle of thorns gathers around your next shot, waiting to burst.
+      *line_break
+      *gosub_scene combat_prose print_concentration_ended_banner
+      *goto fight_bonus_spent
+  *if (combat_why_hail_of_thorns_3 = "")
+    # [b][BONUS ACTION][/b] [b][Hail of Thorns: 3rd level][/b] Your next shot or throw that lands bursts into a dense storm of thorns.@{show_stat_hints  [Dexterity Save, 3d10]|}
+      *gosub_scene combat_spells resolve_cast_hail_of_thorns 3
       You whisper the word, and a prickle of thorns gathers around your next shot, waiting to burst.
       *line_break
       *gosub_scene combat_prose print_concentration_ended_banner
@@ -7455,6 +7709,15 @@
     # [b][BONUS ACTION][/b] [b][Arcane Ward: 2nd level][/b] Expend a 2nd-level slot to mend the ward further.
       *gosub_scene combat_spells spend_spell_slot 2
       *gosub_scene combat_spells arcane_ward_mend 2
+      A strand of warding magic knits back into the ward around you, stronger for the deeper well it was drawn from.
+      *line_break
+      [b][🛡️ Arcane Ward: ${arcane_ward_hp} / ${arcane_ward_max} HP][/b]
+      *line_break
+      *goto fight_bonus_spent
+  *if ((combat_can_arcane_ward_3) and (combat_player_bonus_left > 0))
+    # [b][BONUS ACTION][/b] [b][Arcane Ward: 3rd level][/b] Expend a 3rd-level slot to mend the ward further.
+      *gosub_scene combat_spells spend_spell_slot 3
+      *gosub_scene combat_spells arcane_ward_mend 3
       A strand of warding magic knits back into the ward around you, stronger for the deeper well it was drawn from.
       *line_break
       [b][🛡️ Arcane Ward: ${arcane_ward_hp} / ${arcane_ward_max} HP][/b]

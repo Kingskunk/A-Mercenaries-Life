@@ -54,7 +54,9 @@
 *if (pact_slots_max > 0)
   *gosub spend_pact_slot
   *return
-*if (ssl_level >= 2)
+*if (ssl_level >= 3)
+  *set spell_slots_3 - 1
+*elseif (ssl_level = 2)
   *set spell_slots_2 - 1
 *else
   *set spell_slots_1 - 1
@@ -70,20 +72,36 @@
 *return
 
 *comment SPEND THE LOWEST SLOT: the spending twin of refresh_slot_left, for a spell with no chosen casting level (a gate that asks
-*comment (slot_left_1 + slot_left_2) > 0). Pact Magic spends a pact slot; everyone else spends a 1st-level slot, or a 2nd when no 1st is left.
+*comment slot_left_any > 0). Pact Magic spends a pact slot; everyone else spends the lowest slot level that has one left.
 *comment The caller's own replay lock covers it, as with the two routines above.
 *label spend_lowest_slot
 *if (pact_slots_max > 0)
   *gosub spend_pact_slot
 *elseif (spell_slots_1 > 0)
   *gosub spend_spell_slot 1
-*else
+*elseif (spell_slots_2 > 0)
   *gosub spend_spell_slot 2
+*else
+  *gosub spend_spell_slot 3
+*return
+
+*comment SPEND THE LOWEST SLOT FROM A LEVEL (2026-12-09): for a spell with no upcast (Web, Misty Step, Grease): it can be cast from a slot of its own level
+*comment or any higher one, and gains nothing from the higher one, so it has one option and spends the lowest slot it can. Pact Magic spends a pact slot.
+*label spend_slot_from
+*params ssf_level
+*if (pact_slots_max > 0)
+  *gosub spend_pact_slot
+*elseif ((ssf_level <= 1) and (spell_slots_1 > 0))
+  *gosub spend_spell_slot 1
+*elseif ((ssf_level <= 2) and (spell_slots_2 > 0))
+  *gosub spend_spell_slot 2
+*else
+  *gosub spend_spell_slot 3
 *return
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-*comment REFRESH SLOT LEFT: one pool-neutral count of slots spendable on a 1st-level (slot_left_1) or
-*comment 2nd-level (slot_left_2) casting. Rule: a character with Pact Magic (pact_slots_max > 0) has
+*comment REFRESH SLOT LEFT: one pool-neutral count of slots spendable on a 1st-level (slot_left_1),
+*comment 2nd-level (slot_left_2) or 3rd-level (slot_left_3) casting, and their sum (slot_left_any). Rule: a character with Pact Magic (pact_slots_max > 0) has
 *comment slot_left_N = pact_slots when pact_slot_level = N, otherwise 0; everyone else has
 *comment slot_left_N = spell_slots_N. Fixed-value sets only, so safe to replay and needs no lock.
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -91,13 +109,18 @@
 *if (pact_slots_max > 0)
   *set slot_left_1 0
   *set slot_left_2 0
+  *set slot_left_3 0
   *if (pact_slot_level = 1)
     *set slot_left_1 pact_slots
   *elseif (pact_slot_level = 2)
     *set slot_left_2 pact_slots
+  *elseif (pact_slot_level = 3)
+    *set slot_left_3 pact_slots
 *else
   *set slot_left_1 spell_slots_1
   *set slot_left_2 spell_slots_2
+  *set slot_left_3 spell_slots_3
+*set slot_left_any ((slot_left_1 + slot_left_2) + slot_left_3)
 *return
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1123,7 +1146,7 @@ ${fsh}
   *if (favored_foe_uses > 0)
     *set favored_foe_uses - 1
   *else
-    *set spell_slots_1 - 1
+    *gosub spend_lowest_slot
   *gosub_scene combat_dice concentration_begin "combat_player_" "hunters_mark"
 *else
   *set combat_conc_ended_banner ""
@@ -1386,7 +1409,7 @@ You pull the stopper with your teeth and hurl the flask at ${combat_enemy_epithe
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *label resolve_cast_blindness
 *set combat_blindness_banner ""
-*gosub spend_spell_slot 2
+*gosub spend_slot_from 2
 *gosub_scene combat_prose flavor_blindness
 *temp rcb_p (("combat_enemy" & combat_active_target) & "_")
 *gosub_scene combat_dice spell_effect_condition "combat_player_" rcb_p spell_save_dc combat_active_target "blindness"
@@ -1414,7 +1437,7 @@ ${combat_blindness_banner}
 *if (not(combat_scroll_id = ""))
   *gosub_scene equipment spend_consumable combat_scroll_id
 *else
-  *gosub spend_spell_slot 2
+  *gosub spend_slot_from 2
 *gosub_scene combat_dice concentration_begin "combat_player_" "web"
 *temp rcw_pos {(("combat_enemy" & combat_active_target) & "_position")}
 *comment The first open terrain slot takes the patch. Each slot is named outright (quicktest walks every branch, so a slot number built at run time could name slot 0).
@@ -2194,10 +2217,8 @@ ${combat_web_burn_banner}
 *comment Read from a scroll (combat.txt fight_read_hold_person), the scroll is spent instead of a slot.
 *if (not(combat_scroll_id = ""))
   *gosub_scene equipment spend_consumable combat_scroll_id
-*elseif (character_class = "warlock")
-  *gosub spend_pact_slot
 *else
-  *gosub spend_spell_slot 2
+  *gosub spend_slot_from 2
 *gosub_scene combat_dice concentration_begin "combat_player_" "hold_person"
 *temp rhp_p (("combat_enemy" & combat_active_target) & "_")
 *gosub_scene combat_dice resolve_save rhp_p "wisdom" "Wisdom" spell_save_dc combat_active_target
@@ -2227,7 +2248,7 @@ ${combat_web_burn_banner}
 *comment the light lasts while the concentration holds (concentration_reconcile ends it when no foe still glows). One banner per foe at the spot.
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *label resolve_cast_faerie_fire
-*gosub spend_spell_slot 1
+*gosub spend_slot_from 1
 *gosub_scene combat_dice concentration_begin "combat_player_" "faerie_fire"
 *temp rff_center combat_active_target
 *temp rff_pos {(("combat_enemy" & rff_center) & "_position")}
@@ -3118,7 +3139,9 @@ ${combat_save_banner_7}
   *if (character_class = "warlock")
     *if (pact_slot_level = combat_cast_at_level)
       *set flc_slots pact_slots
-  *elseif (combat_cast_at_level >= 2)
+  *elseif (combat_cast_at_level >= 3)
+    *set flc_slots spell_slots_3
+  *elseif (combat_cast_at_level = 2)
     *set flc_slots spell_slots_2
   *else
     *set flc_slots spell_slots_1
@@ -3593,7 +3616,7 @@ ${combat_grease_land_banner}
 *label resolve_cast_grease
 *comment Since 3.9a (2026-11-19) RAW: the patch is laid at the target's lane position for 10 rounds, and everyone standing there saves, the player included (grease_land).
 *if (combat_scroll_id = "")
-  *set spell_slots_1 - 1
+  *gosub spend_slot_from 1
 *else
   *gosub_scene equipment spend_consumable combat_scroll_id
 *temp rcg_pos {(("combat_enemy" & combat_active_target) & "_position")}
