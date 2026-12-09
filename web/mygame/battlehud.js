@@ -526,6 +526,9 @@
       var st = statsNow();
       if (parsed.group === "action" && st.weapon && parsed.name === "Attack with your " + attackNoun(st.weapon)) parsed.id = "primary_attack";
       else if (parsed.group === "action" && st.sidearm && parsed.name === "Attack with your " + attackNoun(st.sidearm)) parsed.id = "sidearm_attack";
+      // A weapon attack that matches neither name was read while a swap was still landing (2026-12-09): the two weapon boxes already hold both attacks,
+      // so it never gets a grid slot of its own (a remembered one would sit greyed out for the rest of the fight).
+      else if (parsed.group === "action" && /^Attack with your /.test(parsed.name)) continue;
       parsed.radio = radio;
       out.push(parsed);
     }
