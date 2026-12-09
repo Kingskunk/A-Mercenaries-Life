@@ -109,6 +109,8 @@
     "ensnaring_strike", "action_surge", "rage", "eagles_flight", "arcane_ward", "magical_cunning",
     "throw", "potions", "items", "flee", "end_turn"
   ];
+  // The attack buttons name the weapon; no weapon is "unarmed" in the stats, which the button reads as bare fists (combat.txt fight_round_hub).
+  function attackNoun(w) { return w === "unarmed" ? "bare fists" : w; }
   var HUB_RANK = {};
   HUB_ORDER.forEach(function (id, idx) { HUB_RANK[id] = idx; });
 
@@ -377,8 +379,8 @@
       }
       // The drawn weapon and the sidearm swap places when the sidearm is used, so their names move; their buttons do not.
       var st = statsNow();
-      if (parsed.group === "action" && st.weapon && parsed.name === "Attack with your " + st.weapon) parsed.id = "primary_attack";
-      else if (parsed.group === "action" && st.sidearm && parsed.name === "Attack with your " + st.sidearm) parsed.id = "sidearm_attack";
+      if (parsed.group === "action" && st.weapon && parsed.name === "Attack with your " + attackNoun(st.weapon)) parsed.id = "primary_attack";
+      else if (parsed.group === "action" && st.sidearm && parsed.name === "Attack with your " + attackNoun(st.sidearm)) parsed.id = "sidearm_attack";
       parsed.radio = radio;
       out.push(parsed);
     }
@@ -434,7 +436,7 @@
       var e = null;
       for (var k = 0; k < seen.length; k++) if (seen[k].id === w[0]) e = seen[k];
       if (!e) { e = { id: w[0], group: "action", name: "", blurb: "" }; seen.push(e); }
-      if (w[1] && w[1] !== "none") e.name = "Attack with your " + w[1];
+      if (w[1] && w[1] !== "none") e.name = "Attack with your " + attackNoun(w[1]);
     });
     offered = {};
     items.forEach(function (it) {

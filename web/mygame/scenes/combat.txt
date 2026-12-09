@@ -5787,7 +5787,7 @@
 
 *choice
   *if ((combat_can_attack) and ((combat_wpn_far_ok) or (combat_primary_reach)))
-    # [b][ACTION][/b] [b][Attack with your ${weapon}][/b]${combat_weapon_tag}.
+    # [b][ACTION][/b] [b][Attack with your @{(weapon = "unarmed") bare fists|${weapon}}][/b]${combat_weapon_tag}.
       *if (not(weapon_type = "ranged"))
         *gosub_scene combat_movement fight_weapon_reach_check
         *if (not(combat_reach_ok))
@@ -5909,7 +5909,7 @@
       *goto fight_target_dual_shot
 
   *if (((combat_can_attack) and (not(equipped_sidearm_id = "none"))) and ((combat_side_far_ok) or (combat_sidearm_reach)))
-    # [b][ACTION][/b] [b][Attack with your ${sidearm}][/b]${combat_sidearm_tag}.
+    # [b][ACTION][/b] [b][Attack with your @{(sidearm = "unarmed") bare fists|${sidearm}}][/b]${combat_sidearm_tag}.
       *if (not(sidearm_type = "ranged"))
         *gosub_scene combat_movement fight_sidearm_reach_check
         *if (not(combat_reach_ok))
