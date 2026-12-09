@@ -1,0 +1,1312 @@
+{
+  "title": "A Key for Every Door → The Dry Vault",
+  "cards": [
+    {
+      "id": "ak_hook",
+      "x": 710,
+      "y": 80,
+      "w": 340,
+      "title": "A Key for Every Door · Terrace Lodgings",
+      "status": "built",
+      "full": true,
+      "text": "Triggered in Locksmiths' Close by day after meeting Vael and renting at Terrace Lodgings for 3+ days. Hesta Rook (mint plate engraver, 2nd floor) found her room entered with the bolt unmarked, her mint work slips read, and her sister's small seal stolen while her silver purse was untouched. Two other rooms (a customs clerk and Vael's senior apprentice) also had things shifted.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_hook"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_quest_stage",
+          "value": "active"
+        }
+      ]
+    },
+    {
+      "id": "ak_hub",
+      "x": 710,
+      "y": 380,
+      "w": 340,
+      "title": "Investigation Hub · 2+ Clues Needed",
+      "status": "built",
+      "full": true,
+      "text": "4 leads: (1) Lock & key [Invest / Sleight DC 12, Lockpicks Adv] finds lamp soot from wax impressions (`a_key_lock_found`); (2) Tenant notes [Invest / Insight DC 12] finds forged Vael notices and a double-knotted brass wrist cord (`a_key_runner_trust`); (3) Plant rumor bait (`a_key_fast_to_shop`); (4) Ask how the errand passed (`a_key_runner_done`: Kess knows the 3 wharf houses using that cord).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_investigation_hub"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_runner_trust",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_runner_done",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "ak_decoy",
+      "x": 710,
+      "y": 700,
+      "w": 340,
+      "title": "The Decoy · Pattern Book at Risk",
+      "status": "built",
+      "full": true,
+      "text": "Vael realizes his leather pattern book sits under his counter across the yard, naming Hollis's iron vault as the next target. The skinny errand boy bursts in waving a bright key to pull Vael outside while a stranger in a plain wool coat slips into Vael & Son.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_decoy"
+        }
+      ]
+    },
+    {
+      "id": "ak_shop",
+      "x": 220,
+      "y": 1000,
+      "w": 340,
+      "title": "Intercept in Vael's Workshop",
+      "status": "built",
+      "full": true,
+      "text": "Catch the thief with the pattern book inside Vael & Son. Trap them (Padlock, Minor Illusion, Bar door Athletics DC 12, Rush Athletics/Acro DC 13) or confront them (`a_key_turn_thief`). Failed trap/rush drops them out into the tunnel arch.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_shop_intercept"
+        }
+      ]
+    },
+    {
+      "id": "ak_turn",
+      "x": 710,
+      "y": 1000,
+      "w": 340,
+      "title": "Confront the Thief",
+      "status": "built",
+      "full": true,
+      "text": "With `a_key_runner_trust = true`, the errand boy breaks under Kess's grip and blurts out the drop: lion fountain, three knocks on the cover, and 'Hollis keeps his coin dry.' Without trust, the boy stays silent (call Watch or Athletics DC 14 tackle).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_turn_thief"
+        }
+      ]
+    },
+    {
+      "id": "ak_tunnel",
+      "x": 1200,
+      "y": 1000,
+      "w": 340,
+      "title": "Tunnel Arch Finale",
+      "status": "built",
+      "full": true,
+      "text": "The thief reaches the narrow tunnel arch with Vael's pattern book. Call the Watch (clean arrest only with 3+ clues; fewer than 3 clues goes to `a_key_watch_thin`), confront them (`a_key_turn_thief`), or tail them into Conduit Square (loses them -> `a_key_compromised`).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_tunnel_finale"
+        }
+      ]
+    },
+    {
+      "id": "ak_end_strategic",
+      "x": 10,
+      "y": 1340,
+      "w": 310,
+      "title": "Ending · Strategic",
+      "status": "built",
+      "full": true,
+      "text": "Book and waxes recovered; thief walks after naming a grey-coated buyer by the lion fountain after dusk. Kess keeps the boy off the Watch sheet. Vael warns Hollis, starts changing locks, and opens his shop for the hunt. 0 coin. Stamp `a_key_resolved_day`.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_strategic"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_resolution",
+          "value": "strategic"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_buyer_lead",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "ak_end_lawful",
+      "x": 370,
+      "y": 1340,
+      "w": 310,
+      "title": "Ending · Lawful",
+      "status": "built",
+      "full": true,
+      "text": "Book recovered unopened; Watch arrests thief and boy (sergeant notes boy cooperated). Vael re-keys compromised bolts and pays 3 Silver Marks. Kess & Vael favor. Note: do not assume player heard passphrase here.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_lawful"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_resolution",
+          "value": "lawful"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_pattern_book",
+          "value": "recovered"
+        }
+      ]
+    },
+    {
+      "id": "ak_end_pragmatic",
+      "x": 730,
+      "y": 1340,
+      "w": 310,
+      "title": "Ending · Pragmatic",
+      "status": "built",
+      "full": true,
+      "text": "Book and waxes recovered; you took the thief's 4 Silver Marks and let them slip out without naming the buyer. You still heard the boy shout the lion-fountain passphrase. Kess locks her spares in a tin and turns cold; Vael is wary.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_pragmatic"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_resolution",
+          "value": "pragmatic"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_pattern_book",
+          "value": "recovered"
+        }
+      ]
+    },
+    {
+      "id": "ak_end_copied",
+      "x": 1090,
+      "y": 1340,
+      "w": 310,
+      "title": "Ending · Compromised (Copied)",
+      "status": "built",
+      "full": true,
+      "text": "Watch stalled (< 3 clues). Thief tore a fistful of pages out of the pattern book and passed them to a passing pail-carrier before arrest. Vael starts re-keying locks on the missing sheets. 0 coin, no favor.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_watch_thin"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_resolution",
+          "value": "compromised"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_pattern_book",
+          "value": "copied"
+        }
+      ]
+    },
+    {
+      "id": "ak_end_stolen",
+      "x": 1450,
+      "y": 1340,
+      "w": 310,
+      "title": "Ending · Compromised (Stolen)",
+      "status": "built",
+      "full": true,
+      "text": "Thief escaped into Conduit Square with the entire pattern book. Vael re-keys Kess's house first, Hollis's vault next, and every customer who will listen. Chalked '?' sits on Vael's slate. 0 coin, no favor.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/a_key_for_every_door.txt",
+          "label": "a_key_compromised"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_resolution",
+          "value": "compromised"
+        },
+        {
+          "type": "flag",
+          "name": "a_key_pattern_book",
+          "value": "stolen"
+        }
+      ]
+    },
+    {
+      "id": "dv_entry_sting",
+      "x": 10,
+      "y": 1900,
+      "w": 310,
+      "title": "Entry · Strategic (The Sting)",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Locksmiths' Close by day (day +1 or `a_key_resolved_day = 0`). Vael already re-keyed Kess & Hollis, built a dummy leather pattern book (`dv_dummy_book = true`, Adv on fountain sting), and Ned (in Kess's hall) confirms the wharf wrist cord. Thief skipped town. +1 SM honor bonus on clean win.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_hook"
+        },
+        {
+          "type": "flag",
+          "name": "dv_entry_mode",
+          "value": "sting"
+        },
+        {
+          "type": "flag",
+          "name": "dv_dummy_book",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "dv_entry_watch",
+      "x": 370,
+      "y": 1900,
+      "w": 310,
+      "title": "Entry · Lawful (Watch Tip)",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Locksmiths' Close by day. Vael already re-keyed Kess & Hollis; thief is in Watch lockup and silent, while the cooperating boy's testimony linked the brass wrist cord to a wharf house. Sergeant Lund will hold a quay patrol if called (`dv_watch_ready = true`). No passphrase.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_hook"
+        },
+        {
+          "type": "flag",
+          "name": "dv_entry_mode",
+          "value": "watch_tip"
+        },
+        {
+          "type": "flag",
+          "name": "dv_watch_ready",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "dv_entry_cold",
+      "x": 730,
+      "y": 1900,
+      "w": 310,
+      "title": "Entry · Pragmatic (Lantern Lane)",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Lantern Lane by day (outside Hollis & Daughters; Vael's shop points you here if visited first). Kess is cold and Ned bolted. Hollis stays behind his counter and hires you bluntly ('I pay in coin, not speeches') because you heard the boy shout the fountain passphrase. No dummy book.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_hook_lantern"
+        },
+        {
+          "type": "flag",
+          "name": "dv_entry_mode",
+          "value": "cold_lead"
+        }
+      ]
+    },
+    {
+      "id": "dv_entry_copied",
+      "x": 1090,
+      "y": 1900,
+      "w": 310,
+      "title": "Entry · Compromised (Copied)",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Locksmiths' Close by day. Vael already re-keyed Kess & Hollis, but two other clients refused to pay for new locks and a customs cash-box was opened cleanly last night using the torn sheets. Thief is in Watch lockup; the pail-carrier accomplice is still active. No passphrase.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_hook"
+        },
+        {
+          "type": "flag",
+          "name": "dv_entry_mode",
+          "value": "copied_race"
+        }
+      ]
+    },
+    {
+      "id": "dv_entry_stolen",
+      "x": 1450,
+      "y": 1900,
+      "w": 310,
+      "title": "Entry · Compromised (Stolen)",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Locksmiths' Close by day. Vael re-keyed Kess & Hollis, yet a customs cash-box and a ward strongbox were opened cleanly using the stolen book, ruining Vael's name. Original thief got paid and still works for the buyer (present in Beat 3). No passphrase.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_hook"
+        },
+        {
+          "type": "flag",
+          "name": "dv_entry_mode",
+          "value": "stolen_race"
+        }
+      ]
+    },
+    {
+      "id": "dv_briefing",
+      "x": 700,
+      "y": 2340,
+      "w": 360,
+      "title": "Beat 1 · Briefing & Offer",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Place: `◈ VAEL & SON, LOCKSMITHS` (or `◈ HOLLIS & DAUGHTERS: GOODS` on pragmatic; check `mw_store_seen` for Hollis's intro). Ruth Hollis (introduced by look first -> `met_ruth_hollis`) reports someone keeps buying ahead of her quay cart (`mw_rumor_daughters` tie-in) and tried their wooden back shutter; Hesta still wants her sister's seal back. Accept (`active`) or decline (`offered`).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_briefing"
+        },
+        {
+          "type": "flag",
+          "name": "dv_quest_stage",
+          "value": "active"
+        },
+        {
+          "type": "flag",
+          "name": "met_ruth_hollis",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "dv_trail_hub",
+      "x": 700,
+      "y": 2720,
+      "w": 360,
+      "title": "Beat 2 · The Trail Hub",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Calls `calendar ensure_navigable_weather`. Need 1 core lead (`dv_creel_named` or `dv_fountain_traced`) to launch Beat 3; 2+ leads grant leverage and Advantage. Every option rolls BEFORE `advance_time`. Player can wait for dusk, return by day, or leave open.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_trail_hub"
+        }
+      ]
+    },
+    {
+      "id": "dv_lead_wharf",
+      "x": 45,
+      "y": 3088,
+      "w": 350,
+      "title": "Lead A · Cargo Quay Houses [Day, ~30 min]",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Place: `◈ CARGO QUAY`. Trace the brass wrist cord across 3 shipping houses (if `a_key_runner_done` false, Kess/Ruth supplies the list first). Routes: (1) Ask Voss / quay slips [Invest DC 12; Adv if `silt_gate` active/resolved or `mw_rumor_daughters`]; (2) Question errand boys [Pers/Ins DC 12; Adv if `a_key_runner_trust`]; (3) Watch yard [Per/Stl DC 12]. Pass: names **Doran Creel** at **Rudge & Sons** and uncovers his audit shortage (`dv_books_found`). Fail: finds Rudge & Sons, sets `dv_creel_alerted`.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_lead_wharf"
+        },
+        {
+          "type": "flag",
+          "name": "dv_creel_named",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "dv_books_found",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "met_doran_creel",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "dv_lead_sting",
+      "x": 480,
+      "y": 3080,
+      "w": 350,
+      "title": "Lead B1 · Lion Fountain Signal [Dusk/Night]",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Place: `◈ CONDUIT SQUARE` (~45 min). Only on `sting` or `cold_lead` (you heard the passphrase). Three knocks on a leather cover + 'Hollis keeps his coin dry.' [Dec / Perf DC 12; Adv with `dv_dummy_book`; `Disguise Self` via `dg_spell_source`]. Pass: the man in the grey coat steps out at his regular dusk handoff spot and you tail him cleanly to Rudge & Sons' yard (`dv_fountain_traced`, `dv_creel_seen`). Fail: he spots the bluff and retreats (`dv_creel_alerted`).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_lead_fountain_sting"
+        },
+        {
+          "type": "flag",
+          "name": "dv_fountain_traced",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "dv_creel_seen",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "dv_lead_stakeout",
+      "x": 930,
+      "y": 3080,
+      "w": 350,
+      "title": "Lead B2 · Lion Fountain Watch [Dusk/Night]",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Place: `◈ CONDUIT SQUARE` (~45 min). Only on `watch_tip`, `copied_race`, or `stolen_race` (no passphrase). Watch from Marda's eaves or wash-house arch (match vantage: silhouettes, grey coat, small metal handoff, no whispered dialogue). [Stl / Per DC 12; `Minor Illusion` lure]. Pass: spot the man in the grey coat paying a runner (pail-carrier on `copied`, thief on `stolen`) and follow him to Rudge & Sons. Fail: Watch lantern spoils cover (`dv_creel_alerted`).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_lead_fountain_stakeout"
+        },
+        {
+          "type": "flag",
+          "name": "dv_fountain_traced",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "dv_creel_seen",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "dv_lead_vault",
+      "x": 1380,
+      "y": 3080,
+      "w": 350,
+      "title": "Lead C · Hollis's Alley Prep [Optional, ~20m]",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Place: `◈ LANTERN LANE`. Inspect the wooden back shutter behind Hollis & Daughters with Ruth. (1) Study pry marks & chalk signs [Invest / Sleight DC 11; Lockpicks or Repair Kit Adv] -> `dv_vault_prepped` (puts 1 yard guard out of position at Mid-Range in Beat 3); (2) Fit `has_padlock` or `has_door_bolt` on shutter/gate (no roll) -> `dv_alley_secured`; (3) Alert night patrol [Pers DC 12, or auto on `watch_tip`] -> `dv_watch_ready`.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_lead_vault"
+        },
+        {
+          "type": "flag",
+          "name": "dv_vault_prepped",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "dv_alley_secured",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "dv_approach",
+      "x": 700,
+      "y": 3520,
+      "w": 360,
+      "title": "Beat 3 · Rudge & Sons Yard at Night",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Place: `◈ RUDGE & SONS: YARD` (quayside lane landward of the barred customs gate, close enough for the gate Watch sentry to hear a whistle). Two heavy-shouldered men guard the side gate (on `stolen_race`, one is the thief from Locksmiths' Close). Base DC 12 (13 if `dv_creel_alerted`). Fights are a consequence of a failed roll or direct force.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_approach"
+        }
+      ]
+    },
+    {
+      "id": "dv_app_stealth",
+      "x": 30,
+      "y": 3880,
+      "w": 350,
+      "title": "Slip Past the Yard [Stl / Sleight DC 12/13]",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Lockpicks grant Adv on the side shutter latch; `Mage Hand` or `Minor Illusion` (via `dg_spell_source`) offers arcane entry. Pass: drop straight into the back office without alerting the yard (`dv_yard_toughs_up = true`). Fail: shutter scrapes -> `dv_yard_fight` with Enemy Advantage.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_approach_stealth"
+        },
+        {
+          "type": "flag",
+          "name": "dv_yard_toughs_up",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "dv_app_bluff",
+      "x": 480,
+      "y": 3880,
+      "w": 350,
+      "title": "Audit or Signal Bluff [Dec / Pers DC 12/13]",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Adv with `dv_books_found` or `dv_creel_seen`; `Charm Person` option via `dg_spell_source`. Claim Master Rudge sent an early check or call out Creel's missing silver so the hired men wonder if they will be paid. Pass: hired men step aside, leaving Creel alone. Fail: men draw clubs -> `dv_yard_fight`.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_approach_bluff"
+        }
+      ]
+    },
+    {
+      "id": "dv_app_intimidate",
+      "x": 930,
+      "y": 3880,
+      "w": 350,
+      "title": "Warn the Men Off [Intim DC 12/13]",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Posture and voice only (no hand-on-weapon phrasing; branch prose on `roll_boon_used = thaumaturgy` if cast ahead from sidebar). Pass with `dv_watch_ready`: both hired men walk off. Pass without Watch ready: one man bolts, cutting the yard fight to 1 foe. Fail: both attack -> `dv_yard_fight`.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_approach_intimidate"
+        }
+      ]
+    },
+    {
+      "id": "dv_app_force",
+      "x": 1380,
+      "y": 3880,
+      "w": 350,
+      "title": "Kick the Yard Gate In [Direct Fight]",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Go straight through the side gate on your own terms (player acts first). If `dv_vault_prepped` or `dv_alley_secured` is true, the second guard starts out of position at Mid-Range.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_approach_force"
+        }
+      ]
+    },
+    {
+      "id": "dv_yard_fight",
+      "x": 1220,
+      "y": 4260,
+      "w": 380,
+      "title": "Lethal Combat · Rudge's Yard",
+      "status": "planned",
+      "color": "#e0533d",
+      "full": true,
+      "text": "Calls `combat fight_creel_crew` (`combat_open_sky = true`, `combat_player_can_die = true`, scenery `port_valen_cargo_warehouse_watch`). Slot 1: `knifeman` (Close; named the thief from the close on `stolen_race`). Slot 2: `maceman` (Close, or Mid-Range if prepped; omitted if Intimidation split them). Victory -> `dv_reckoning`. Fled/Rescued -> `dv_end_failed`. Dead -> `death_screen`.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_yard_fight"
+        }
+      ]
+    },
+    {
+      "id": "dv_reckoning",
+      "x": 460,
+      "y": 4260,
+      "w": 420,
+      "title": "Beat 4 · Rudge & Sons Back Office",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Place: `◈ RUDGE & SONS: BACK OFFICE` (scenery `generic_warehouse_undercroft`). Cornered at his desk beside his open strongbox: Hesta's sister's seal (which the thief mistook for a mint mark), the carved Vael & Son printing block, two mismatched buying books, and (if `copied`/`stolen`) Vael's missing sheets/book. Creel pushes 8 Silver Marks across the blotter to buy his freedom before dawn.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_reckoning"
+        },
+        {
+          "type": "flag",
+          "name": "met_doran_creel",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "dv_end_watch",
+      "x": 15,
+      "y": 4650,
+      "w": 350,
+      "title": "Ending 1A · Port Watch Arrest",
+      "status": "planned",
+      "color": "#7bbf5e",
+      "full": true,
+      "text": "Hold Creel in the back office (no roll if crew cleared, `dv_watch_ready`, or `has_iron_manacles`; else Athletics/Intim DC 12 to stop a dash -> fail goes to `dv_end_failed`) while the Watch patrol from the customs gate comes in and makes the arrest themselves. Reward: 5 SM pooled by Hollis (3s) & Vael (2s), or 6 SM if `a_key_resolution = strategic`. Counts for level-up.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_end_watch"
+        },
+        {
+          "type": "flag",
+          "name": "dv_resolution",
+          "value": "watch"
+        },
+        {
+          "type": "flag",
+          "name": "dv_success",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "dv_end_rudge",
+      "x": 480,
+      "y": 4700,
+      "w": 350,
+      "title": "Ending 1B · Master Rudge's Books",
+      "status": "planned",
+      "color": "#7bbf5e",
+      "full": true,
+      "text": "Requires `dv_books_found = true`. Confiscate Hesta's seal, the forged block, Vael's patterns, and BOTH mismatched buying books yourself; deliver the books directly to Master Rudge on his counter step at first light (`met_master_rudge`). Rudge sacks and ruins Creel and keeps the Watch off Kess's steps and Ned clear. Reward: 5 SM (6 SM on `strategic`). Counts for level-up.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_end_rudge"
+        },
+        {
+          "type": "flag",
+          "name": "dv_resolution",
+          "value": "rudge_ruined"
+        },
+        {
+          "type": "flag",
+          "name": "dv_success",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "dv_end_hush",
+      "x": 930,
+      "y": 4700,
+      "w": 350,
+      "title": "Ending 2 · Eight Silver & Flight",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "text": "Pocket Creel's 8 Silver Marks (80c) and leave his buying books for him to burn so he can slip onto a downriver barge before dawn. You still recover and return Hesta's seal, the forged block, and Vael's stolen sheets/book. Ward threat ends, but no extra coin from Hollis/Vael and Kess/Vael stay guarded. Counts for level-up.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_end_hush"
+        },
+        {
+          "type": "flag",
+          "name": "dv_resolution",
+          "value": "hush_silver"
+        },
+        {
+          "type": "flag",
+          "name": "dv_success",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "dv_end_failed",
+      "x": 1380,
+      "y": 4700,
+      "w": 350,
+      "title": "Ending 3 · Loss State",
+      "status": "planned",
+      "color": "#e0533d",
+      "full": true,
+      "text": "Reached by fleeing/losing the yard fight or failing to hold Creel in the back office. Creel burns the forged block, drops Hesta's seal in the canal, and bolts; his crew hits Ruth's morning buying cart on the switchbacks (never magically picking Vael's re-keyed vault). On `compromised`, Vael's patterns vanish to a Dredge-End fence. 0 coin, no level-up credit.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/MiddlewardQuest/the_dry_vault.txt",
+          "label": "dv_end_failed"
+        },
+        {
+          "type": "flag",
+          "name": "dv_resolution",
+          "value": "failed"
+        },
+        {
+          "type": "flag",
+          "name": "dv_ward_hit",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "dv_after_close",
+      "x": 20,
+      "y": 5290,
+      "w": 540,
+      "title": "Hub Aftermath · Locksmiths' Close & Lantern Lane",
+      "status": "planned",
+      "color": "#75ac9e",
+      "full": true,
+      "text": "Do NOT mutate historical `a_key_*` flags. In `mw_locksmiths_close` Layer 5, gate `*if (dv_quest_stage = \"resolved\")` BEFORE `*elseif (a_key_quest_stage = \"resolved\")` to avoid contradicting lines. Clean closure restores Vael's clean warranty slate and removes re-keying notices; `hush_silver` clears danger while keeping Kess's spare-key tin locked; `failed` adds an iron bar on Hollis's back shutter (`mw_lantern_lane`) and leaves Hesta's 2nd-floor window dark.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "dv_quest_stage",
+          "value": "resolved"
+        },
+        {
+          "type": "flag",
+          "name": "dv_ward_hit",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "dv_after_people",
+      "x": 610,
+      "y": 5290,
+      "w": 540,
+      "title": "Cast Closure · All Six Threads Shut",
+      "status": "planned",
+      "color": "#75ac9e",
+      "full": true,
+      "text": "On any winning ending: Hesta gets her sister's seal back; Vael smashes the forged block on his anvil (and recovers stolen pages/book); Hollis & Ruth buy freely on the quay again; Kess squares the house (softening toward `pragmatic` players on clean closure); Ned moves on to honest errands (`strategic`) or a light warning (`lawful`). On `failed`: Hesta gives notice and leaves Terrace Lodgings, Ruth's cart sits light, and Vael's shop takes a lasting blow.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "dv_success",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "dv_after_lore",
+      "x": 1200,
+      "y": 5290,
+      "w": 540,
+      "title": "Baths Gossip & Lorebook Updates",
+      "status": "planned",
+      "color": "#75ac9e",
+      "full": true,
+      "text": "Add 1-shot priority rung in `mw_baths_gossip` (`dv_aftermath_heard`) resolving `mw_rumor_daughters` and reflecting all 4 endings. Append gated `dv_*` paragraphs to `vael`, `hollis`, and `kess` in `lorebook-port-valen.js` (keeping Quest 1's `a_key_*` history intact), and add people entries for `doran_creel` and `ruth_hollis` (plus `RESERVED` in `names-data.js`). Add `count_finished_middle_ward` credit on `dv_success`.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "dv_aftermath_heard",
+          "value": "true"
+        }
+      ]
+    }
+  ],
+  "threads": [
+    {
+      "id": "t_ak_hook_hub",
+      "from": "ak_hook",
+      "to": "ak_hub",
+      "label": "accept inquiry",
+      "dashed": false
+    },
+    {
+      "id": "t_ak_hub_decoy",
+      "from": "ak_hub",
+      "to": "ak_decoy",
+      "label": "2+ clues",
+      "dashed": false
+    },
+    {
+      "id": "t_ak_decoy_shop",
+      "from": "ak_decoy",
+      "to": "ak_shop",
+      "label": "spot distraction",
+      "dashed": false
+    },
+    {
+      "id": "t_ak_decoy_tunnel",
+      "from": "ak_decoy",
+      "to": "ak_tunnel",
+      "label": "missed decoy",
+      "dashed": false
+    },
+    {
+      "id": "t_ak_shop_turn",
+      "from": "ak_shop",
+      "to": "ak_turn",
+      "label": "demand buyer",
+      "dashed": false
+    },
+    {
+      "id": "t_ak_shop_tunnel",
+      "from": "ak_shop",
+      "to": "ak_tunnel",
+      "label": "failed trap/rush",
+      "dashed": true
+    },
+    {
+      "id": "t_ak_shop_lawful",
+      "from": "ak_shop",
+      "to": "ak_end_lawful",
+      "label": "trapped / pinned",
+      "dashed": false
+    },
+    {
+      "id": "t_ak_tunnel_turn",
+      "from": "ak_tunnel",
+      "to": "ak_turn",
+      "label": "talk them down",
+      "dashed": false
+    },
+    {
+      "id": "t_ak_turn_strategic",
+      "from": "ak_turn",
+      "to": "ak_end_strategic",
+      "label": "take book + buyer lead",
+      "dashed": false
+    },
+    {
+      "id": "t_ak_turn_lawful",
+      "from": "ak_turn",
+      "to": "ak_end_lawful",
+      "label": "hold for Watch / tackle",
+      "dashed": false
+    },
+    {
+      "id": "t_ak_turn_pragmatic",
+      "from": "ak_turn",
+      "to": "ak_end_pragmatic",
+      "label": "take 4 SM + let walk",
+      "dashed": false
+    },
+    {
+      "id": "t_ak_tunnel_lawful",
+      "from": "ak_tunnel",
+      "to": "ak_end_lawful",
+      "label": "Watch (3+ clues)",
+      "dashed": false
+    },
+    {
+      "id": "t_ak_tunnel_copied",
+      "from": "ak_tunnel",
+      "to": "ak_end_copied",
+      "label": "Watch (< 3 clues)",
+      "dashed": true
+    },
+    {
+      "id": "t_ak_tunnel_stolen",
+      "from": "ak_tunnel",
+      "to": "ak_end_stolen",
+      "label": "lost tail / failed tackle",
+      "dashed": true
+    },
+    {
+      "id": "t_ak_to_dv_sting",
+      "from": "ak_end_strategic",
+      "to": "dv_entry_sting",
+      "label": "day +1",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_ak_to_dv_watch",
+      "from": "ak_end_lawful",
+      "to": "dv_entry_watch",
+      "label": "day +1",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_ak_to_dv_cold",
+      "from": "ak_end_pragmatic",
+      "to": "dv_entry_cold",
+      "label": "day +1",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_ak_to_dv_copied",
+      "from": "ak_end_copied",
+      "to": "dv_entry_copied",
+      "label": "day +1",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_ak_to_dv_stolen",
+      "from": "ak_end_stolen",
+      "to": "dv_entry_stolen",
+      "label": "day +1",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_dv_sting_brief",
+      "from": "dv_entry_sting",
+      "to": "dv_briefing",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_dv_watch_brief",
+      "from": "dv_entry_watch",
+      "to": "dv_briefing",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_dv_cold_brief",
+      "from": "dv_entry_cold",
+      "to": "dv_briefing",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_dv_copied_brief",
+      "from": "dv_entry_copied",
+      "to": "dv_briefing",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_dv_stolen_brief",
+      "from": "dv_entry_stolen",
+      "to": "dv_briefing",
+      "label": "",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_dv_brief_hub",
+      "from": "dv_briefing",
+      "to": "dv_trail_hub",
+      "label": "accept",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_dv_hub_wharf",
+      "from": "dv_trail_hub",
+      "to": "dv_lead_wharf",
+      "label": "Day · Cargo Quay",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_dv_hub_sting",
+      "from": "dv_trail_hub",
+      "to": "dv_lead_sting",
+      "label": "Dusk · Passphrase",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_dv_hub_stakeout",
+      "from": "dv_trail_hub",
+      "to": "dv_lead_stakeout",
+      "label": "Dusk · Watch",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_dv_hub_vault",
+      "from": "dv_trail_hub",
+      "to": "dv_lead_vault",
+      "label": "Optional prep",
+      "dashed": true,
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_dv_wharf_app",
+      "from": "dv_lead_wharf",
+      "to": "dv_approach",
+      "label": "Rudge & Sons found",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_dv_sting_app",
+      "from": "dv_lead_sting",
+      "to": "dv_approach",
+      "label": "tailed to yard",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_dv_stakeout_app",
+      "from": "dv_lead_stakeout",
+      "to": "dv_approach",
+      "label": "followed to yard",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_dv_vault_app",
+      "from": "dv_lead_vault",
+      "to": "dv_approach",
+      "label": "tactical edge",
+      "dashed": true,
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_dv_app_stealth",
+      "from": "dv_approach",
+      "to": "dv_app_stealth",
+      "label": "Finesse / Magic",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_dv_app_bluff",
+      "from": "dv_approach",
+      "to": "dv_app_bluff",
+      "label": "Cunning / Social",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_dv_app_intim",
+      "from": "dv_approach",
+      "to": "dv_app_intimidate",
+      "label": "Presence",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_dv_app_force",
+      "from": "dv_approach",
+      "to": "dv_app_force",
+      "label": "Direct",
+      "dir": "to",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "t_dv_stealth_pass",
+      "from": "dv_app_stealth",
+      "to": "dv_reckoning",
+      "label": "pass (toughs up)",
+      "dir": "to",
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "t_dv_stealth_fail",
+      "from": "dv_app_stealth",
+      "to": "dv_yard_fight",
+      "label": "fail (enemy Adv)",
+      "dashed": true,
+      "dir": "to",
+      "color": "#e0533d"
+    },
+    {
+      "id": "t_dv_bluff_pass",
+      "from": "dv_app_bluff",
+      "to": "dv_reckoning",
+      "label": "pass",
+      "dir": "to",
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "t_dv_bluff_fail",
+      "from": "dv_app_bluff",
+      "to": "dv_yard_fight",
+      "label": "fail",
+      "dashed": true,
+      "dir": "to",
+      "color": "#e0533d"
+    },
+    {
+      "id": "t_dv_intim_pass",
+      "from": "dv_app_intimidate",
+      "to": "dv_reckoning",
+      "label": "pass + Watch ready",
+      "dir": "to",
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "t_dv_intim_fight",
+      "from": "dv_app_intimidate",
+      "to": "dv_yard_fight",
+      "label": "1 foe (pass) / 2 (fail)",
+      "dashed": true,
+      "dir": "to",
+      "color": "#e0533d"
+    },
+    {
+      "id": "t_dv_force_fight",
+      "from": "dv_app_force",
+      "to": "dv_yard_fight",
+      "label": "player first",
+      "dir": "to",
+      "color": "#e0533d"
+    },
+    {
+      "id": "t_dv_fight_win",
+      "from": "dv_yard_fight",
+      "to": "dv_reckoning",
+      "label": "victory",
+      "dir": "to",
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "t_dv_fight_fail",
+      "from": "dv_yard_fight",
+      "to": "dv_end_failed",
+      "label": "flee / rescued",
+      "dashed": true,
+      "dir": "to",
+      "color": "#e0533d"
+    },
+    {
+      "id": "t_dv_reck_watch",
+      "from": "dv_reckoning",
+      "to": "dv_end_watch",
+      "label": "hold for Watch",
+      "dir": "to",
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "t_dv_reck_rudge",
+      "from": "dv_reckoning",
+      "to": "dv_end_rudge",
+      "label": "books to Rudge",
+      "dir": "to",
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "t_dv_reck_hush",
+      "from": "dv_reckoning",
+      "to": "dv_end_hush",
+      "label": "take 8 SM",
+      "dir": "to",
+      "color": "#6fb3d2"
+    },
+    {
+      "id": "t_dv_reck_fail",
+      "from": "dv_reckoning",
+      "to": "dv_end_failed",
+      "label": "failed hold roll",
+      "dashed": true,
+      "dir": "to",
+      "color": "#e0533d"
+    },
+    {
+      "id": "t_dv_watch_after",
+      "from": "dv_end_watch",
+      "to": "dv_after_close",
+      "label": "clean closure",
+      "dashed": true,
+      "dir": "to",
+      "color": "#75ac9e"
+    },
+    {
+      "id": "t_dv_rudge_after",
+      "from": "dv_end_rudge",
+      "to": "dv_after_people",
+      "label": "clean closure",
+      "dashed": true,
+      "dir": "to",
+      "color": "#75ac9e"
+    },
+    {
+      "id": "t_dv_hush_after",
+      "from": "dv_end_hush",
+      "to": "dv_after_people",
+      "label": "items returned",
+      "dashed": true,
+      "dir": "to",
+      "color": "#6fb3d2"
+    },
+    {
+      "id": "t_dv_failed_after",
+      "from": "dv_end_failed",
+      "to": "dv_after_lore",
+      "label": "ward hit",
+      "dashed": true,
+      "dir": "to",
+      "color": "#e0533d"
+    }
+  ],
+  "frames": [
+    {
+      "id": "live",
+      "x": -30,
+      "y": 20,
+      "w": 1840,
+      "h": 1740,
+      "title": "A Key for Every Door · playable quest",
+      "color": "#75ac9e"
+    },
+    {
+      "id": "next",
+      "x": -30,
+      "y": 1830,
+      "w": 1840,
+      "h": 3320,
+      "title": "The Dry Vault · planned quest",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "aftermath",
+      "x": -30,
+      "y": 5220,
+      "w": 1840,
+      "h": 420,
+      "title": "Middle Ward Permanent Aftermath · planned",
+      "color": "#75ac9e"
+    }
+  ]
+}

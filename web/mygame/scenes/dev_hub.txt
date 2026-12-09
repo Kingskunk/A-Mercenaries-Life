@@ -493,8 +493,125 @@ Preset loaded successfully for [b]${name}[/b] (${race_title} ${class_title}, ${s
     *goto dev_menu_quests
   # 🧪 Systems tests 
     *goto dev_menu_systems
+  # 🪞 Customize appearance (Age, Build, Hair & Eyes, Skin)
+    *goto dev_customize_appearance
   # 🔄 Change character preset
     *goto dev_jump_menu
+
+*label dev_customize_appearance
+[b]🛠️ DEVELOPER TESTING: CUSTOMIZE APPEARANCE[/b]
+*line_break
+[b]${name}[/b] (${race_title} ${class_title})
+*line_break
+• [b]Age:[/b] ${age_desc} (${age})
+*line_break
+• [b]Build:[/b] ${build_desc}
+*line_break
+• [b]Hair & Eyes:[/b] ${hair_eyes}
+*line_break
+• [b]Skin:[/b] ${skin_tone}
+
+*choice
+  # Change age
+    *goto dev_appearance_age
+  # Change build
+    *goto dev_appearance_build
+  # Change hair & eyes
+    *goto dev_appearance_hair_eyes
+  # Change skin tone
+    *goto dev_appearance_skin
+  # ⬅️ Back to category menu
+    *goto dev_scene_select
+
+*label dev_appearance_age
+[b]🛠️ APPEARANCE: AGE[/b]
+*line_break
+Current: [b]${age_desc}[/b] (${age})
+
+*choice
+  # Nineteen winters
+    *set age 19
+    *set age_desc "Nineteen"
+    *goto dev_customize_appearance
+  # Twenty-four winters
+    *set age 24
+    *set age_desc "Twenty-four"
+    *goto dev_customize_appearance
+  # Twenty-nine winters
+    *set age 29
+    *set age_desc "Twenty-nine"
+    *goto dev_customize_appearance
+  # ⬅️ Back
+    *goto dev_customize_appearance
+
+*label dev_appearance_build
+[b]🛠️ APPEARANCE: BUILD[/b]
+*line_break
+Current: [b]${build_desc}[/b]
+
+*choice
+  # Broad-shouldered and heavy-set
+    *set build "broad"
+    *set build_desc "Broad-shouldered and heavy-set"
+    *goto dev_customize_appearance
+  # Lean, wiry, and swift
+    *set build "wiry"
+    *set build_desc "Lean, wiry, and swift"
+    *goto dev_customize_appearance
+  # Tall, sharp-featured, and imposing
+    *set build "tall"
+    *set build_desc "Tall, sharp-featured, and imposing"
+    *goto dev_customize_appearance
+  # ⬅️ Back
+    *goto dev_customize_appearance
+
+*label dev_appearance_hair_eyes
+[b]🛠️ APPEARANCE: HAIR & EYES[/b]
+*line_break
+Current: [b]${hair_eyes}[/b]
+
+*choice
+  # Shaved scalp, flint-grey eyes
+    *set hair_eyes "Shaved scalp, flint-grey eyes"
+    *goto dev_customize_appearance
+  # Shaggy dark hair, hollow dark eyes
+    *set hair_eyes "Shaggy dark hair, hollow dark eyes"
+    *goto dev_customize_appearance
+  # Rough ash-brown hair, sharp hazel eyes
+    *set hair_eyes "Rough ash-brown hair, sharp hazel eyes"
+    *goto dev_customize_appearance
+  # Pale blond hair, piercing amber eyes
+    *set hair_eyes "Pale blond hair, piercing amber eyes"
+    *goto dev_customize_appearance
+  # Short black curls, warm brown eyes
+    *set hair_eyes "Short black curls, warm brown eyes"
+    *goto dev_customize_appearance
+  # ⬅️ Back
+    *goto dev_customize_appearance
+
+*label dev_appearance_skin
+[b]🛠️ APPEARANCE: SKIN TONE[/b]
+*line_break
+Current: [b]${skin_tone}[/b]
+
+*choice
+  # Pale, freckled skin
+    *set skin_tone "Pale, freckled skin"
+    *goto dev_customize_appearance
+  # Sun-darkened, weathered skin
+    *set skin_tone "Sun-darkened, weathered skin"
+    *goto dev_customize_appearance
+  # Deep brown skin
+    *set skin_tone "Deep brown skin"
+    *goto dev_customize_appearance
+  # Rich umber skin
+    *set skin_tone "Rich umber skin"
+    *goto dev_customize_appearance
+  # Ashen grey, faintly luminous (Hexblood)
+    *set skin_tone "Ashen grey, faintly luminous"
+    *goto dev_customize_appearance
+  # ⬅️ Back
+    *goto dev_customize_appearance
 
 *label dev_menu_prologue
 [b]🛠️ DEVELOPER TESTING: PROLOGUE AND EARLY CHAPTERS[/b]

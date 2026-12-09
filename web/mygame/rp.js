@@ -1113,6 +1113,7 @@
       "- Let what the player says and does shape the scene. The companion's words and actions follow from what matters to them in the moment.",
       "- Never reuse a description from your earlier replies in this scene (the same laugh, the same look in her eyes, the same gesture): find a new one or leave it out.",
       "- Say it once: when a spoken line has made its point, end it there. Never add a clause that repeats the point through an image or object (after 'One big-talking log rider years back,' do not add 'and nobody else has ever climbed those stairs'). People name the real thing they mean: the room, the bed, themselves ('Nobody else has been in this bed'). If cutting the last clause loses no fact, cut it.",
+      "- No motif refrains or trade metaphors: do not turn a job prop, quest object, or place into a figurative stand-in for what someone means (do not say 'men hiding behind bad ink', 'went up that road with him', or 'that door is closed'). Say the plain thing people actually say ('men sneaking around behind my back', 'hasn't come back', 'I'm not talking about that').",
       "- Do NOT write a list of choices at the end, do NOT speak as an AI assistant, and do NOT summarize or rush to the end of the scene unless the player initiates finishing.",
       "- Write 1 or 2 paragraphs per response, as long as the moment needs, and end on a finished sentence. Write it once and send it: no drafts, no revisions, no counting."
     ];
@@ -1140,6 +1141,7 @@
       "VOICE & DETAIL:",
       "- Write each reply in first person ('I...') as natural, vivid roleplay prose (a brief 2–3 sentence reply blending grounded physical action or body language with spoken dialogue in \"double quotes\" when natural).",
       "- Write the actual reply the player would send—never meta stage directions or summaries like 'Ask her about...'.",
+      "- Plain speech only: say what the player means directly instead of turning a job prop, quest object, or place into a metaphor or motif.",
       "VARIETY GUIDELINES:",
       kind.advisorVariety
     ];

@@ -279,9 +279,11 @@
 *set blade_ward_rounds 0
 *set blade_ward_just_cast false
 *set dodge_active false
-*set is_raging false
+*comment A Rage ending lifts its spell block (equipment.txt recalculate_proficiency); recalculated only then, so other fights are untouched.
+*if (is_raging)
+  *set is_raging false
+  *gosub_scene equipment recalculate_proficiency
 *set rage_animal ""
-*gosub_scene equipment recalculate_proficiency
 *set combat_agathys_triggered false
 *set combat_agathys_shattered false
 *set combat_mm_targeting_active false
@@ -1317,9 +1319,11 @@
 *set blade_ward_rounds 0
 *set blade_ward_just_cast false
 *set dodge_active false
-*set is_raging false
+*comment A Rage ending lifts its spell block (equipment.txt recalculate_proficiency); recalculated only then, so other fights are untouched.
+*if (is_raging)
+  *set is_raging false
+  *gosub_scene equipment recalculate_proficiency
 *set rage_animal ""
-*gosub_scene equipment recalculate_proficiency
 *set combat_agathys_triggered false
 *set combat_agathys_shattered false
 *set combat_mm_targeting_active false
