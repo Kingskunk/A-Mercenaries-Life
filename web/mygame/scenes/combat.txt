@@ -250,6 +250,7 @@
 *set booming_side false
 *set combat_maneuver_armed ""
 *set combat_dreadful_armed false
+*set combat_cunning_armed ""
 *set ranger_dreadful_round 0
 *set combat_leap_granted false
 *set combat_leap_page 0
@@ -1322,6 +1323,7 @@
 *set booming_side false
 *set combat_maneuver_armed ""
 *set combat_dreadful_armed false
+*set combat_cunning_armed ""
 *set ranger_dreadful_round 0
 *set combat_leap_granted false
 *set combat_leap_page 0
@@ -4235,6 +4237,7 @@
 *comment A maneuver (the Battle Master) is armed for one swing only; a miss leaves the die unspent.
 *set combat_maneuver_armed ""
 *set combat_dreadful_armed false
+*set combat_cunning_armed ""
 *goto fight_round_hub
 
 *label fight_bonus_spent
@@ -5288,6 +5291,11 @@
 *comment MANEUVERS (the Battle Master, fighter level 3, PHB'24; 2026-11-21): Trip Attack and Menacing Attack ride on one attack with the weapon in hand, melee or ranged,
 *comment while a superiority die is left. Chosen before the swing; the die is spent only on a hit (combat_dice.txt resolve_player_weapon_hit, combat_maneuver_apply below).
 *temp combat_can_maneuver false
+*comment CUNNING STRIKE (the rogue, level 5, PHB'24; 2026-12-09): armed before the swing, like a maneuver, with a finesse or ranged weapon in hand while no Sneak Attack has landed
+*comment this turn. Its die is paid only if the Sneak Attack lands (combat_dice.txt); otherwise the swing is a plain one.
+*temp combat_can_cunning false
+*if ((((feature_cunning_strike) and (combat_can_attack)) and (not(combat_sneak_spent))) and ((not(equipped_weapon_id = "none")) and ((weapon_type = "finesse") or (weapon_type = "ranged"))))
+  *set combat_can_cunning true
 *comment RIPOSTE'S TOGGLE (2026-11-21, the user): Riposte fires on its own unless held (riposte_held, kept across fights). Two fixed-value options, never a flip, so a replay
 *comment of the page sets the same value. The battle bar folds both into one Riposte fly-out (battlehud.js); the one matching the current setting reads already_active.
 *temp combat_why_riposte_hold "unowned"
@@ -6370,6 +6378,17 @@
     # [b][ACTION][/b] [b][Menacing Attack][/b] Strike to cow ${combat_med_epithet}: a superiority die of extra damage, and they are frightened of you unless they hold their nerve.@{show_stat_hints  [Wisdom Save, Frightened | 1 Superiority Die on a hit]|}
       *set combat_maneuver_armed "menacing"
       *goto fight_maneuver_go
+  *if (combat_can_cunning)
+    *comment CUNNING STRIKE (rogue 5): three variants of one swing; the battle bar folds "Cunning Strike: X" into one slot.
+    # [b][ACTION][/b] [b][Cunning Strike: Poison][/b] Give up a Sneak Attack die to poison ${combat_med_epithet}.@{show_stat_hints  [Constitution Save, Poisoned]|}
+      *set combat_cunning_armed "poison"
+      *goto fight_cunning_go
+    # [b][ACTION][/b] [b][Cunning Strike: Trip][/b] Give up a Sneak Attack die to knock ${combat_med_epithet} down.@{show_stat_hints  [Dexterity Save, Prone]|}
+      *set combat_cunning_armed "trip"
+      *goto fight_cunning_go
+    # [b][ACTION][/b] [b][Cunning Strike: Withdraw][/b] Give up a Sneak Attack die to slip a step away untouched.@{show_stat_hints  [A free step, no strike]|}
+      *set combat_cunning_armed "withdraw"
+      *goto fight_cunning_go
   *if (combat_can_dreadful)
     # [b][ACTION][/b] [b][Dreadful Strike][/b] Strike from the edge of ${combat_med_epithet}'s sight, with a wash of dread that bites at the mind.@{show_stat_hints  [+2d6 Psychic on a hit | ${ranger_dreadful_uses} left]|}
       *set combat_dreadful_armed true
@@ -10286,6 +10305,24 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *line_break
 *goto resolve_weapon_attack_choice
 
+*label fight_cunning_go
+*comment Cunning Strike's entry (2026-12-09): the plain attack's reach test, a line, then the shared weapon attack. A refused reach check leaves the hub untouched.
+*if (not(weapon_type = "ranged"))
+  *gosub_scene combat_movement fight_weapon_reach_check
+  *if (not(combat_reach_ok))
+    ${combat_reach_msg}
+    *line_break
+    *set combat_cunning_armed ""
+    *goto fight_round_hub
+*if (combat_cunning_armed = "poison")
+  You wet the edge with something foul and look for the gap in ${combat_enemy_epithet}'s guard.
+*elseif (combat_cunning_armed = "trip")
+  You watch ${combat_enemy_epithet}'s feet, waiting for the moment their weight shifts.
+*else
+  You pick your moment at ${combat_enemy_epithet}, already marking the way out.
+*line_break
+*goto resolve_weapon_attack_choice
+
 *label fight_dreadful_go
 *comment Dreadful Strike's entry: the plain attack's reach test, a line, then the shared weapon attack. A refused reach check leaves the hub with the action and the use untouched.
 *if (not(weapon_type = "ranged"))
@@ -10495,6 +10532,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *gosub combat_ensnare_apply
     *gosub combat_hail_apply
     *gosub combat_maneuver_apply
+    *gosub combat_cunning_apply
     *gosub combat_weapon_crit_stun_apply
     *gosub combat_arrow_apply
     *if ((not(combat_sneak_attack_triggered)) and (combat_enemy_hp <= 0))
@@ -10691,6 +10729,10 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
           $!{combat_enemy_epithet} grits their teeth and holds their ground.
         *line_break
         [b][💪 ${combat_enemy_name} holds their nerve][/b]
+*comment CUNNING STRIKE (2026-12-09): what the Sneak Attack die bought (combat_cunning_apply, inside the lock above).
+*if ((check_success) and (not(combat_cunning_text = "")))
+  *line_break
+  ${combat_cunning_text}
 *comment WEAPON MASTERY (2026-12-08): what the weapon's mastery did on this attack (combat_mastery_apply, inside the lock above).
 *if (not(combat_mastery_text = ""))
   *line_break
@@ -10921,6 +10963,56 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *comment Stunned is incapacitated: the enemy's concentration ends with no save (3.9), as with the philter.
 *gosub_scene combat_dice concentration_end_incapacitated cwcs_p
 *set combat_weapon_stun_hit true
+*return
+
+*label combat_cunning_apply
+*comment CUNNING STRIKE (the rogue, level 5, PHB'24; 2026-12-09): called inside the weapon-hit lock right after the hit, like combat_maneuver_apply. resolve_player_weapon_hit
+*comment has already taken one Sneak Attack die for it (combat_cunning_used names the effect; empty when no Sneak Attack landed, so nothing happens and nothing is lost).
+*comment The DC is 8 + Dexterity + proficiency. Poison: a Constitution save or Poisoned for 10 rounds, saving again at the end of each of its turns (condition_tick).
+*comment Trip: a Large or smaller foe makes a Dexterity save or falls Prone. Withdraw: one free step that draws no opportunity attack, as Tactical Shift's (combat_shift_free).
+*comment check_success is the ATTACK's result and is put back. The report line goes to combat_cunning_text.
+*set combat_cunning_text ""
+*if (combat_cunning_used = "")
+  *return
+*temp ccu_cs check_success
+*temp ccu_p (("combat_enemy" & combat_active_target) & "_")
+*temp ccu_dc ((8 + prof_bonus) + dex_mod)
+*if (combat_cunning_used = "withdraw")
+  *gosub combat_grant_move
+  *if (not(combat_player_disengaged))
+    *set combat_shift_free true
+    *set combat_player_disengaged true
+  *set combat_cunning_text "[b][👣 Cunning Strike, Withdraw: one more step, and the next one draws no strike][/b]"
+*elseif (combat_enemy_hp <= 0)
+  *set combat_cunning_text ""
+*elseif (combat_cunning_used = "trip")
+  *gosub combat_size_rank combat_enemy_size
+  *if (combat_size_rank_value >= 4)
+    *set combat_cunning_text "[b][🦶 ${combat_enemy_name} is too big to trip][/b]"
+  *else
+    *set combat_save_quiet true
+    *gosub_scene combat_dice resolve_save ccu_p "dexterity" "Dexterity" ccu_dc 0
+    *set combat_save_quiet false
+    *temp ccu_banner {("combat_save_banner_0")}
+    *if (check_success)
+      *gosub_scene combat_dice prone_apply ccu_p
+      *set combat_cunning_text "${ccu_banner}[n/][b][🦶 Cunning Strike, Trip: ${combat_enemy_name} is knocked Prone][/b]"
+    *else
+      *set combat_cunning_text "${ccu_banner}[n/][b][💨 ${combat_enemy_name} keeps their feet][/b]"
+*else
+  *set combat_save_quiet true
+  *gosub_scene combat_dice resolve_save ccu_p "constitution" "Constitution" ccu_dc 0
+  *set combat_save_quiet false
+  *temp ccu_banner_p {("combat_save_banner_0")}
+  *if (check_success)
+    *gosub_scene combat_dice condition_apply ccu_p "poisoned" 10 ccu_dc "combat_player_cunning_strike"
+    *if ({(ccu_p & "poisoned")} > 0)
+      *set combat_cunning_text "${ccu_banner_p}[n/][b][🤢 Cunning Strike, Poison: ${combat_enemy_name} is Poisoned][/b]"
+    *else
+      *set combat_cunning_text "${ccu_banner_p}[n/][b][🛡️ ${combat_enemy_name} is immune to poison][/b]"
+  *else
+    *set combat_cunning_text "${ccu_banner_p}[n/][b][💨 ${combat_enemy_name} fights off the poison][/b]"
+*set check_success ccu_cs
 *return
 
 *label combat_maneuver_apply

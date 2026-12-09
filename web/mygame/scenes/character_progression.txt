@@ -278,6 +278,7 @@
 *set feature_extra_attack false
 *set feature_tactical_shift false
 *set feature_fast_movement false
+*set feature_cunning_strike false
 *set feature_steady_aim false
 *set feature_assassinate false
 *set feature_fiend_spells false
@@ -321,6 +322,8 @@
   *set feature_tactical_shift true
 *if ((character_class = "barbarian") and (character_level >= 5))
   *set feature_fast_movement true
+*if ((character_class = "rogue") and (character_level >= 5))
+  *set feature_cunning_strike true
 *if ((character_class = "rogue") and (character_level >= 3))
   *set feature_steady_aim true
 *if ((character_class = "warlock") and (character_level >= 2))
@@ -3020,6 +3023,9 @@ And the second.
 *if ((((character_class = "fighter") or (character_class = "barbarian")) or (character_class = "ranger")) and (character_level = 5))
   *line_break
   [b][⭐ New: Extra Attack][/b] You attack twice, instead of once, whenever you take the Attack action on your turn.
+*if ((character_class = "rogue") and (character_level = 5))
+  *line_break
+  [b][⭐ New: Cunning Strike][/b] When your Sneak Attack lands, you can give up one of its dice to poison the foe, trip them, or slip away a step without drawing a strike.
 *if ((character_class = "barbarian") and (character_level = 5))
   *line_break
   [b][⭐ New: Fast Movement][/b] While you rage, you cover more ground: one extra step on each of your turns, unless you wear heavy armor.

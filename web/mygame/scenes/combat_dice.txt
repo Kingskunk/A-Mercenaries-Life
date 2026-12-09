@@ -674,6 +674,12 @@ ${combat_player_dmg_roll_banner}
     *if (rogue_sneak_dice > 1)
       *set cwh_sneak_label ("Sneak Attack " & rogue_sneak_attack_die)
     *temp cwh_sneak_n rogue_sneak_dice
+    *comment CUNNING STRIKE (rogue 5, PHB'24; 2026-12-09): an armed effect costs one Sneak Attack die (combat_cunning_used tells combat.txt combat_cunning_apply). Inside the hit lock.
+    *set combat_cunning_used ""
+    *if ((feature_cunning_strike) and (not(combat_cunning_armed = "")))
+      *set combat_cunning_used combat_cunning_armed
+      *set cwh_sneak_n (cwh_sneak_n - 1)
+      *set cwh_sneak_label (("Sneak Attack " & cwh_sneak_n) & "d6, Cunning Strike")
     *if (combat_player_crit)
       *set cwh_sneak_n (cwh_sneak_n * 2)
     *label cwh_sneak_loop
@@ -995,6 +1001,11 @@ ${combat_player_dmg_roll_banner}
     *if ({(("combat_enemy" & combat_active_target) & "_restrained")} > 0)
       *set combat_enemy_disadvantage true
       *set cea_atk_restrained true
+    *comment A poisoned attacker (Cunning Strike's Poison, Ray of Sickness) has disadvantage on attack rolls (RAW; 2026-12-09, it was missing for enemies).
+    *temp cea_atk_poisoned false
+    *if ({(("combat_enemy" & combat_active_target) & "_poisoned")} > 0)
+      *set combat_enemy_disadvantage true
+      *set cea_atk_poisoned true
     *temp cea_def_blinded false
     *gosub condition_has "combat_player_" "blinded"
     *if (condition_result)
@@ -1089,6 +1100,8 @@ ${combat_player_dmg_roll_banner}
         *set cea_adv_label " (Disadvantage: Blurred)"
       *elseif (cea_atk_enfeebled)
         *set cea_adv_label " (Disadvantage: Enfeebled)"
+      *elseif (cea_atk_poisoned)
+        *set cea_adv_label " (Disadvantage: Poisoned)"
       *else
         *set cea_adv_label " (Disadvantage)"
     *if (cea_adv)
@@ -3441,6 +3454,17 @@ ${combat_player_dmg_roll_banner}
 *comment PINNED, HOBBLED, POISONED (3.3): no save; one round off at the end of each of the bearer's turns (Off-Guard ends with its attacker's turn instead).
 *gosub condition_tick_down ct_prefix "pinned"
 *gosub condition_tick_down ct_prefix "hobbled"
+*comment CUNNING STRIKE'S POISON (2026-12-09, PHB'24): a Constitution save against the rogue's DC (kept in _dc) at the end of each of its turns ends it early.
+*if (({(ct_prefix & "poisoned")} > 0) and ({(ct_prefix & "poisoned_src")} = "combat_player_cunning_strike"))
+  *temp ct_cs_dc {(ct_prefix & "poisoned_dc")}
+  *temp ct_cs_name {(ct_prefix & "name")}
+  *set {("combat_save_locked_" & ct_lock)} false
+  *gosub resolve_save ct_prefix "constitution" "Constitution" ct_cs_dc ct_lock
+  *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
+  *if (not(check_success))
+    *gosub condition_end ct_prefix "poisoned"
+    [b][😌 ${ct_cs_name} shakes off the poison][/b]
+    *line_break
 *gosub condition_tick_down ct_prefix "poisoned"
 *comment BLEEDING (3 rounds; its damage is at the start of the bearer's turn, combat.txt). Dazed and Off-Balance end with their attacker's turn instead.
 *gosub condition_tick_down ct_prefix "bleeding"

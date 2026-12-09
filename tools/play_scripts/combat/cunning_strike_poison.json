@@ -1,0 +1,49 @@
+{
+  "_why": "Cunning Strike: Poison (2026-12-09, PHB'24, rogue 5): round 1's Assassinate advantage lands a Sneak Attack, one of its dice is given up for the effect.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Scout Company Rogue",
+  "time": "Morning",
+  "weather": "Clear",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "seed": 2,
+  "stats": {
+    "character_level": 5,
+    "feature_cunning_strike": true,
+    "hp_current": 200,
+    "hp_max": 200,
+    "combat_lib_1": "young_frost_giant",
+    "combat_opens_engaged": true,
+    "combat_is_nonlethal": false,
+    "combat_no_flee": true
+  },
+  "steps": [
+    {
+      "pick": "Swap Weapons"
+    },
+    {
+      "pick": "[Cunning Strike: Poison]"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_hp",
+    "combat_enemy1_prone",
+    "combat_enemy1_poisoned",
+    "combat_player_moves_left",
+    "combat_shift_free",
+    "rogue_sneak_dice"
+  ],
+  "expect": {
+    "text": [
+      "Cunning Strike, Poison: Young Frost Giant is Poisoned",
+      "Disadvantage: Poisoned",
+      "Saving Throw: Constitution"
+    ]
+  }
+}
