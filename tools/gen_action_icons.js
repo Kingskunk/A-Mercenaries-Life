@@ -137,6 +137,7 @@ const MAP = {
   dreadful_strike_ranged: "Weapon_action/Dread_Ambusher_Ranged_Icon.webp",
   // Cunning Strike (the rogue, level 5, 2026-12-09): the user's own art; one slot for Poison, Trip and Withdraw.
   cunning_strike: "Weapon_action/Cunning_Strike_Icon.webp",
+  maddening_hex: "Spell/Maddening_Hex_Icon.webp",
   riposte: "Weapon_action/Riposte_Icon.webp",
   combat_inspiration: "Passive_feature/Bardic_Defence_Icon.webp",   // the College of Valor's Combat Inspiration toggle (BG3's Bardic Defence art)
   // The Wild Heart's Rage of the Wilds (2026-11-21): one heart per animal in the Rage fly-out (battlehud.js variantArt).
