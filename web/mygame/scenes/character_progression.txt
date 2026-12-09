@@ -945,6 +945,7 @@
 *set held_sleep false
 *set held_cloud_of_daggers false
 *set held_heat_metal false
+*set held_fireball false
 *gosub book_scan "wizard_spell" 12
 *gosub book_scan "warlock_spell" 6
 *gosub book_scan "bard_spell" 8
@@ -1001,6 +1002,7 @@
 *set known_sleep (((((held_sleep) or (race_cantrip = "sleep")) or (race_cantrip_2 = "sleep")) and ((not(class_prepares)) or (prepared_sleep))) and (not(spells_blocked)))
 *set known_cloud_of_daggers (((((held_cloud_of_daggers) or (race_cantrip = "cloud_of_daggers")) or (race_cantrip_2 = "cloud_of_daggers")) and ((not(class_prepares)) or (prepared_cloud_of_daggers))) and (not(spells_blocked)))
 *set known_heat_metal (((((held_heat_metal) or (race_cantrip = "heat_metal")) or (race_cantrip_2 = "heat_metal")) and ((not(class_prepares)) or (prepared_heat_metal))) and (not(spells_blocked)))
+*set known_fireball (((((held_fireball) or (race_cantrip = "fireball")) or (race_cantrip_2 = "fireball")) and ((not(class_prepares)) or (prepared_fireball))) and (not(spells_blocked)))
 *comment GEN:END spell_book_refresh
 *comment Otherworldly Leap lets the Warlock cast Jump, so the Warlock knows it.
 *if ((inv_otherworldly_leap) and (not(spells_blocked)))
@@ -1011,6 +1013,9 @@
   *set known_burning_hands true
   *set known_scorching_ray true
   *set known_command true
+  *comment Level 5 (2026-12-09): Fireball, the Fiend's 3rd-level spell (Stinking Cloud, the other, is left out for now).
+  *if (character_level >= 5)
+    *set known_fireball true
 *comment FEY-TOUCHED and SHADOW-TOUCHED (the feats, 2026-12-09): Misty Step or Invisibility, and the spell chosen with the feat, are always known (cast with the
 *comment feat's own slots, refresh_class_resource_maxs). The chosen spell is matched one by one, so every set names a real variable.
 *if ((feat_fey_touched) and (not(spells_blocked)))
@@ -1185,6 +1190,8 @@
   *set held_cloud_of_daggers true
 *if (hm_id = "heat_metal")
   *set held_heat_metal true
+*if (hm_id = "fireball")
+  *set held_fireball true
 *return
 
 *comment BOOK CLEAR EXTRA: empties every slot after the first of every class (the Dev Hub's reset back to a level 1 loadout; a preset then sets slot 1 itself).
@@ -1292,6 +1299,7 @@
 *set prepared_sleep false
 *set prepared_cloud_of_daggers false
 *set prepared_heat_metal false
+*set prepared_fireball false
 *set prepared_count 0
 *set prepared_count (prepared_count + 0)
 *return
@@ -1556,6 +1564,11 @@
     *set prepared_count + 1
   *else
     *set prepared_heat_metal false
+*if (prepared_fireball)
+  *if (held_fireball)
+    *set prepared_count + 1
+  *else
+    *set prepared_fireball false
 *return
 
 *comment PREPARE SET: carry one spell, or put it back. prepare_set "magic_missile" true. It refuses to carry what is not in the book, and refuses to go
@@ -2127,6 +2140,17 @@
       *else
         *set prepared_heat_metal false
         *set prepare_result "cleared"
+  *if (ps_id = "fireball")
+    *if (held_fireball)
+      *if (ps_on)
+        *if ((prepared_fireball) or (prepared_count < prepared_max))
+          *set prepared_fireball true
+          *set prepare_result "set"
+        *else
+          *set prepare_result "full"
+      *else
+        *set prepared_fireball false
+        *set prepare_result "cleared"
   *if ((prepare_result = "set") or (prepare_result = "cleared"))
     *gosub prepare_count
     *gosub refresh_known_spells
@@ -2296,6 +2320,9 @@
   *if (((not(prepared_heat_metal)) and (held_heat_metal)) and (prepared_count < prepared_max))
     *set prepared_heat_metal true
     *set prepared_count + 1
+  *if (((not(prepared_fireball)) and (held_fireball)) and (prepared_count < prepared_max))
+    *set prepared_fireball true
+    *set prepared_count + 1
   *gosub refresh_known_spells
 *return
 
@@ -2397,6 +2424,8 @@
   *set spell_desc_text "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
 *if (sd_id = "cloud_of_daggers")
   *set spell_desc_text "Cloud of Daggers: a Conjuration of spinning blades that fills the air around one foe and keeps cutting for as long as you hold it. You can send it onto another foe."
+*if (sd_id = "fireball")
+  *set spell_desc_text "Fireball: a bright bead of Evocation flicked from your finger that blossoms into a roaring burst of flame where it lands. Everyone caught in it burns; the quick take only half."
 *return
 
 *comment CAN COPY SPELL: may this character write this spell into their book, and what would it cost? Sets copy_result and copy_cost, and
@@ -2421,6 +2450,9 @@
     *set copy_result "ok"
   *if ((cc_id = "blindness") or ((cc_id = "hold_person") or ((cc_id = "web") or ((cc_id = "shatter") or ((cc_id = "scorching_ray") or ((cc_id = "misty_step") or ((cc_id = "invisibility") or ((cc_id = "blur") or ((cc_id = "mirror_image") or ((cc_id = "ray_of_enfeeblement") or (cc_id = "cloud_of_daggers")))))))))))
     *set copy_cost 20
+    *set copy_result "ok"
+  *if (cc_id = "fireball")
+    *set copy_cost 30
     *set copy_result "ok"
 *if (copy_result = "ok")
   *if (cc_id = "absorb_elements")
@@ -2518,6 +2550,9 @@
       *set copy_result "already_known"
   *if (cc_id = "cloud_of_daggers")
     *if (held_cloud_of_daggers)
+      *set copy_result "already_known"
+  *if (cc_id = "fireball")
+    *if (held_fireball)
       *set copy_result "already_known"
 *if (copy_result = "ok")
   *if (book_room_left < 1)
@@ -2940,6 +2975,17 @@ And the second.
   *gosub level_up_warlock_4
 *if ((character_class = "ranger") and (character_level = 4))
   *gosub level_up_ranger_4
+*if ((character_class = "wizard") and (character_level = 5))
+  *gosub level_up_wizard_5
+*if (((character_class = "warlock") and (character_level = 5)) and (feature_fiend_spells))
+  *line_break
+  [b][⭐ New: Fiend Spells, Fireball][/b] Your patron's fire is yours to throw now. Fireball is always known, and takes no place among the spells you choose.
+*if ((character_class = "bard") and (character_level = 5))
+  *gosub level_up_bard_5
+*if ((character_class = "warlock") and (character_level = 5))
+  *gosub level_up_warlock_5
+*if ((character_class = "ranger") and (character_level = 5))
+  *gosub level_up_ranger_5
 *if ((character_class = "ranger") and (character_level = 3))
   *line_break
   [b][⭐ New: Gloom Stalker, Dread Ambusher][/b] You strike first and from the dark. Your Wisdom quickens you when a fight opens, you cover extra ground on its first round, and ${ranger_dreadful_max}@{(ranger_dreadful_max = 1)  time| times} between long rests a weapon hit can carry a wash of dread for extra Psychic damage.@{show_stat_hints  [+2d6 Psychic]|}
@@ -4726,6 +4772,520 @@ And a second.
   *comment GEN:END ranger_lvl4_pick
 
 *label level_up_ranger_4_done
+*return
+
+*comment LEVEL 5 SPELL PICKS (2026-12-09, RAW 2024 class tables): two book spells for a wizard, one more prepared spell for a bard, a warlock or a ranger.
+*comment Wizards, bards and warlocks can now take 3rd-level spells (the 3rd-level slots come with level 5); a ranger's highest is still 2nd. The other
+*comment level-5 class features are not built yet (the user, 2026-12-09: spell picks first). Reached from level_up_features, as level 4's are.
+*label level_up_wizard_5
+*line_break
+[b][⭐ New: Two More Pages][/b] Your spellbook takes two more spells, and the third circle of workings is open to you now. Choose the first.
+
+*choice
+  *comment GEN:BEGIN wizard_lvl5_pick_1 -- generated by tools/gen_spell_book.js from tools/spell_book.json; edit the book, not this block
+  *if (not(held_absorb_elements))
+    # Absorb Elements. Turn an element back on your foe.@{show_stat_hints  [Reaction: resist it, +1d6 on your next hit]|}
+      *gosub_scene character_progression learn_spell "wizard" "absorb_elements" "Absorb Elements—a reflex ward held coiled and ready, waiting for acid, cold, fire, lightning, or thunder to come at you, so you can turn its own energy aside and carry a share of it into your next blow."
+      *goto level_up_wizard_5_second
+  *if (not(held_ray_of_sickness))
+    # Ray of Sickness. A green ray that leaves its target sick.@{show_stat_hints  [Spell attack: 2d8 Poison, Poisoned a turn]|}
+      *gosub_scene character_progression learn_spell "wizard" "ray_of_sickness" "Ray of Sickness—a sickly green beam of pure Necromancy, carrying a dose of poison that lingers in whatever it strikes long after the light fades."
+      *goto level_up_wizard_5_second
+  *if (not(held_alarm))
+    # Alarm. A silent ward that wakes you at a breach.@{show_stat_hints  [Spell: Alarm]|}
+      *gosub_scene character_progression learn_spell "wizard" "alarm" "Alarm—a quiet ward laid over a doorway, a tent flap, or a stretch of open ground, silent to everyone but you the instant an uninvited step crosses it."
+      *goto level_up_wizard_5_second
+  *if (not(held_cause_fear))
+    # Cause Fear. Frighten one foe into keeping its distance.@{show_stat_hints  [Spell: Cause Fear]|}
+      *gosub_scene character_progression learn_spell "wizard" "cause_fear" "Cause Fear—a whispered dread planted straight into one mind. The target is frightened for as long as the fear holds: its blows come with disadvantage, and it will not willingly come closer."
+      *goto level_up_wizard_5_second
+  *if (not(held_comprehend_languages))
+    # Comprehend Languages. Understand any tongue, spoken or written.@{show_stat_hints  [Spell: Comprehend Languages]|}
+      *gosub_scene character_progression learn_spell "wizard" "comprehend_languages" "Comprehend Languages—for a short while, every language spoken or written around you becomes as plain as your own tongue."
+      *goto level_up_wizard_5_second
+  *if (not(held_detect_magic))
+    # Detect Magic. Sense the magic nearby.@{show_stat_hints  [Spell: Detect Magic]|}
+      *gosub_scene character_progression learn_spell "wizard" "detect_magic" "Detect Magic—a moment's focus, and every active working nearby—wards, curses, blessings, enchanted steel—reveals itself as a faint shimmer only you can see."
+      *goto level_up_wizard_5_second
+  *if (not(held_false_life))
+    # False Life. Temporary hit points drawn from death itself.@{show_stat_hints  [1d4+4 Temp HP for 12 Hours]|}
+      *gosub_scene character_progression learn_spell "wizard" "false_life" "False Life—a grim, necromantic rite that bolsters your body with a necromantic facsimile of life, granting a temporary shield of extra hit points."
+      *goto level_up_wizard_5_second
+  *if (not(held_feather_fall))
+    # Feather Fall. Soften a fall that would break bone.@{show_stat_hints  [Spell: Feather Fall]|}
+      *gosub_scene character_progression learn_spell "wizard" "feather_fall" "Feather Fall—a word and a gesture slow a fall to a drift, turning what should be broken bones into a soft landing."
+      *goto level_up_wizard_5_second
+  *if (not(held_grease))
+    # Grease. A slick of conjured grease: foes in it fall.@{show_stat_hints  [Spell: Grease]|}
+      *gosub_scene character_progression learn_spell "wizard" "grease" "Grease—a slick of caustic grease conjured across the ground under a foe and everything standing with it. Those that fail to keep their footing go down at once, and every step taken in the slick afterward risks another fall until it wears away."
+      *goto level_up_wizard_5_second
+  *if (not(held_identify))
+    # Identify. Learn what an object or working truly is.@{show_stat_hints  [Spell: Identify]|}
+      *gosub_scene character_progression learn_spell "wizard" "identify" "Identify—hold an object or observe a spell for a moment, and its true properties, function, and nature become plain to you."
+      *goto level_up_wizard_5_second
+  *if (not(held_jump))
+    # Jump. Triple your jump distance.@{show_stat_hints  [Spell: Jump]|}
+      *gosub_scene character_progression learn_spell "wizard" "jump" "Jump—a word and a touch to yourself or another, and a single stride carries three times as far as it should, gravity forgetting the leaper for one heartbeat."
+      *goto level_up_wizard_5_second
+  *if (not(held_mage_armor))
+    # Mage Armor. A shell of force: AC 13 + Dex with no armor.@{show_stat_hints  [Spell: Mage Armor]|}
+      *gosub_scene character_progression learn_spell "wizard" "mage_armor" "Mage Armor—a shell of unseen magical force laid over your skin each morning, standing in for the armor a wizard's training never included."
+      *goto level_up_wizard_5_second
+  *if (not(held_magic_missile))
+    # Magic Missile. Three darts of force that never miss.@{show_stat_hints  [Spell: Magic Missile]|}
+      *gosub_scene character_progression learn_spell "wizard" "magic_missile" "Magic Missile—three luminous darts of unerring magical force that strike with absolute certainty, bypassing armor, cover, and evasive dodges without fail."
+      *goto level_up_wizard_5_second
+  *if (not(held_shield))
+    # Shield. A reflex barrier: +5 AC against one attack.@{show_stat_hints  [Spell: Shield]|}
+      *gosub_scene character_progression learn_spell "wizard" "shield" "Shield—an instinctive, reflexive barrier of invisible arcane force that flares to life in a split second, deflecting incoming arrows and lethal strikes."
+      *goto level_up_wizard_5_second
+  *if (not(held_burning_hands))
+    # Burning Hands. A thin sheet of flame that catches everything close.@{show_stat_hints  [Spell: Burning Hands]|}
+      *gosub_scene character_progression learn_spell "wizard" "burning_hands" "Burning Hands—a thin sheet of flame that leaps from your spread fingers and washes over everything close enough to touch. What fails to flinch away in time carries the burn with it; what braces takes the heat and little more."
+      *goto level_up_wizard_5_second
+  *if (not(held_thunderwave))
+    # Thunderwave. A wave of thunder that throws back what is close.@{show_stat_hints  [Spell: Thunderwave]|}
+      *gosub_scene character_progression learn_spell "wizard" "thunderwave" "Thunderwave—a wave of thunderous force that rolls out from you in every direction, hard enough to lift what it catches off its feet. Those that fail to brace take the full weight of it and are thrown back a step; those that brace take the noise and keep their ground."
+      *goto level_up_wizard_5_second
+  *if (not(held_chromatic_orb))
+    # Chromatic Orb. An orb of the element you choose, hurled at one foe.@{show_stat_hints  [Spell attack: 3d8, six elements]|}
+      *gosub_scene character_progression learn_spell "wizard" "chromatic_orb" "Chromatic Orb—a sphere of raw energy, about the size of a fist, thrown at one foe. You choose what it is made of as it leaves your hand: acid, cold, fire, lightning, poison or thunder."
+      *goto level_up_wizard_5_second
+  *if (not(held_ice_knife))
+    # Ice Knife. A shard of ice that bursts in frost.@{show_stat_hints  [Spell attack: 1d10, then a 2d6 Cold burst]|}
+      *gosub_scene character_progression learn_spell "wizard" "ice_knife" "Ice Knife—a shard of ice thrown at one foe. It strikes or misses, then bursts either way, and everyone at that spot takes the frost unless they dodge it."
+      *goto level_up_wizard_5_second
+  *if (not(held_hideous_laughter))
+    # Hideous Laughter. Drop one foe in helpless laughter.@{show_stat_hints  [Wisdom save; Prone, loses its turns]|}
+      *gosub_scene character_progression learn_spell "wizard" "hideous_laughter" "Hideous Laughter—a joke only the target can hear, and it lands. They fall down laughing, helpless to rise or fight, until their will breaks the spell."
+      *goto level_up_wizard_5_second
+  *if (not(held_blindness))
+    # Blindness. Strike one foe blind until they shake it off.@{show_stat_hints  [Spell: Blindness]|}
+      *gosub_scene character_progression learn_spell "wizard" "blindness" "Blindness—a sharp pinch of power across one foe's eyes that drops their world to dark. They swing blind and leave themselves open until they manage to force their sight back."
+      *goto level_up_wizard_5_second
+  *if (not(held_hold_person))
+    # Hold Person. Lock one person rigid where they stand.@{show_stat_hints  [Spell: Hold Person]|}
+      *gosub_scene character_progression learn_spell "wizard" "hold_person" "Hold Person—a binding word that seizes every muscle of one person and locks them in place. While the hold lasts they lose their turns and every blow against them comes easier, until their will breaks it."
+      *goto level_up_wizard_5_second
+  *if (not(held_web))
+    # Web. Cast a mass of sticky webbing over one foe and the ground around them.@{show_stat_hints  [Spell: Web]|}
+      *gosub_scene character_progression learn_spell "wizard" "web" "Web—a mass of thick, sticky strands that spills over one spot and clings to everything standing there. Anything caught is stuck fast until it tears free, and the webbing slows whoever walks through it for as long as you hold the spell."
+      *goto level_up_wizard_5_second
+  *if (not(held_shatter))
+    # Shatter. Burst a ringing crack of sound over one foe and everything beside them.@{show_stat_hints  [Spell: Shatter]|}
+      *gosub_scene character_progression learn_spell "wizard" "shatter" "Shatter—a sudden, painfully loud crack of sound that bursts around one spot and rattles everything standing there. What braces against it takes the edge of the noise; what fails takes the full force. Things built rather than born, stone and metal given motion, take it worst."
+      *goto level_up_wizard_5_second
+  *if (not(held_scorching_ray))
+    # Scorching Ray. Fling three rays of fire, each at a foe you choose.@{show_stat_hints  [Spell: Scorching Ray]|}
+      *gosub_scene character_progression learn_spell "wizard" "scorching_ray" "Scorching Ray—three thin lines of fire that leave your hand together and split in the air, each one aimed on its own. You can pour all of them into one foe or spread them across several, and each ray hits or misses by itself."
+      *goto level_up_wizard_5_second
+  *if (not(held_misty_step))
+    # Misty Step. Vanish in silver mist and step out elsewhere.@{show_stat_hints  [Bonus action teleport]|}
+      *gosub_scene character_progression learn_spell "wizard" "misty_step" "Misty Step—a breath of silver mist folds around you, and you step out of it thirty feet away, past any blade that was waiting for you to move."
+      *goto level_up_wizard_5_second
+  *if (not(held_invisibility))
+    # Invisibility. Fade from sight until you strike or cast.@{show_stat_hints  [Concentration]|}
+      *gosub_scene character_progression learn_spell "wizard" "invisibility" "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
+      *goto level_up_wizard_5_second
+  *if (not(held_blur))
+    # Blur. Your outline wavers, hard to strike.@{show_stat_hints  [Attacks against you have disadvantage]|}
+      *gosub_scene character_progression learn_spell "wizard" "blur" "Blur: your body shimmers and smears at the edges, so every blade and arrow aimed at you has to guess where you really are."
+      *goto level_up_wizard_5_second
+  *if (not(held_mirror_image))
+    # Mirror Image. Three copies of you share the blows.@{show_stat_hints  [Three duplicates; a hit may strike one]|}
+      *gosub_scene character_progression learn_spell "wizard" "mirror_image" "Mirror Image: three copies of you step out of the air and move as you move, and a foe who swings at you is as likely to cut one of them."
+      *goto level_up_wizard_5_second
+  *if (not(held_ray_of_enfeeblement))
+    # Ray of Enfeeblement. Drain the strength from a foe's blows.@{show_stat_hints  [Constitution save; its blows weaken]|}
+      *gosub_scene character_progression learn_spell "wizard" "ray_of_enfeeblement" "Ray of Enfeeblement: a black beam that saps the strength from whatever it touches, so its swings come slow and land soft."
+      *goto level_up_wizard_5_second
+  *if (not(held_witch_bolt))
+    # Witch Bolt. An arc of lightning that holds on to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, then 1d12 each turn]|}
+      *gosub_scene character_progression learn_spell "wizard" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
+      *goto level_up_wizard_5_second
+  *if (not(held_sleep))
+    # Sleep. A drowsy hush over every foe at one spot.@{show_stat_hints  [Wisdom save; drowsy, then asleep]|}
+      *gosub_scene character_progression learn_spell "wizard" "sleep" "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
+      *goto level_up_wizard_5_second
+  *if (not(held_cloud_of_daggers))
+    # Cloud of Daggers. A whirl of blades that cuts whoever stands in it.@{show_stat_hints  [4d4 Slashing, again at each turn's end]|}
+      *gosub_scene character_progression learn_spell "wizard" "cloud_of_daggers" "Cloud of Daggers: a Conjuration of spinning blades that fills the air around one foe and keeps cutting for as long as you hold it. You can send it onto another foe."
+      *goto level_up_wizard_5_second
+  *if (not(held_fireball))
+    # Fireball. A bead of flame that bursts over a foe and everyone beside them.@{show_stat_hints  [Dexterity save, 8d6 Fire, half on a save]|}
+      *gosub_scene character_progression learn_spell "wizard" "fireball" "Fireball: a bright bead of Evocation flicked from your finger that blossoms into a roaring burst of flame where it lands. Everyone caught in it burns; the quick take only half."
+      *goto level_up_wizard_5_second
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_sleep and (held_cloud_of_daggers and held_fireball)))))))))))))))))))))))))))))))))
+    # You have learned all you can for now.
+      *goto level_up_wizard_5_second
+  *comment GEN:END wizard_lvl5_pick_1
+
+*label level_up_wizard_5_second
+*set spell_learn_result "none"
+And a second.
+
+*choice
+  *comment GEN:BEGIN wizard_lvl5_pick_2 -- generated by tools/gen_spell_book.js from tools/spell_book.json; edit the book, not this block
+  *if (not(held_absorb_elements))
+    # Absorb Elements. Turn an element back on your foe.@{show_stat_hints  [Reaction: resist it, +1d6 on your next hit]|}
+      *gosub_scene character_progression learn_spell "wizard" "absorb_elements" "Absorb Elements—a reflex ward held coiled and ready, waiting for acid, cold, fire, lightning, or thunder to come at you, so you can turn its own energy aside and carry a share of it into your next blow."
+      *goto level_up_wizard_5_done
+  *if (not(held_ray_of_sickness))
+    # Ray of Sickness. A green ray that leaves its target sick.@{show_stat_hints  [Spell attack: 2d8 Poison, Poisoned a turn]|}
+      *gosub_scene character_progression learn_spell "wizard" "ray_of_sickness" "Ray of Sickness—a sickly green beam of pure Necromancy, carrying a dose of poison that lingers in whatever it strikes long after the light fades."
+      *goto level_up_wizard_5_done
+  *if (not(held_alarm))
+    # Alarm. A silent ward that wakes you at a breach.@{show_stat_hints  [Spell: Alarm]|}
+      *gosub_scene character_progression learn_spell "wizard" "alarm" "Alarm—a quiet ward laid over a doorway, a tent flap, or a stretch of open ground, silent to everyone but you the instant an uninvited step crosses it."
+      *goto level_up_wizard_5_done
+  *if (not(held_cause_fear))
+    # Cause Fear. Frighten one foe into keeping its distance.@{show_stat_hints  [Spell: Cause Fear]|}
+      *gosub_scene character_progression learn_spell "wizard" "cause_fear" "Cause Fear—a whispered dread planted straight into one mind. The target is frightened for as long as the fear holds: its blows come with disadvantage, and it will not willingly come closer."
+      *goto level_up_wizard_5_done
+  *if (not(held_comprehend_languages))
+    # Comprehend Languages. Understand any tongue, spoken or written.@{show_stat_hints  [Spell: Comprehend Languages]|}
+      *gosub_scene character_progression learn_spell "wizard" "comprehend_languages" "Comprehend Languages—for a short while, every language spoken or written around you becomes as plain as your own tongue."
+      *goto level_up_wizard_5_done
+  *if (not(held_detect_magic))
+    # Detect Magic. Sense the magic nearby.@{show_stat_hints  [Spell: Detect Magic]|}
+      *gosub_scene character_progression learn_spell "wizard" "detect_magic" "Detect Magic—a moment's focus, and every active working nearby—wards, curses, blessings, enchanted steel—reveals itself as a faint shimmer only you can see."
+      *goto level_up_wizard_5_done
+  *if (not(held_false_life))
+    # False Life. Temporary hit points drawn from death itself.@{show_stat_hints  [1d4+4 Temp HP for 12 Hours]|}
+      *gosub_scene character_progression learn_spell "wizard" "false_life" "False Life—a grim, necromantic rite that bolsters your body with a necromantic facsimile of life, granting a temporary shield of extra hit points."
+      *goto level_up_wizard_5_done
+  *if (not(held_feather_fall))
+    # Feather Fall. Soften a fall that would break bone.@{show_stat_hints  [Spell: Feather Fall]|}
+      *gosub_scene character_progression learn_spell "wizard" "feather_fall" "Feather Fall—a word and a gesture slow a fall to a drift, turning what should be broken bones into a soft landing."
+      *goto level_up_wizard_5_done
+  *if (not(held_grease))
+    # Grease. A slick of conjured grease: foes in it fall.@{show_stat_hints  [Spell: Grease]|}
+      *gosub_scene character_progression learn_spell "wizard" "grease" "Grease—a slick of caustic grease conjured across the ground under a foe and everything standing with it. Those that fail to keep their footing go down at once, and every step taken in the slick afterward risks another fall until it wears away."
+      *goto level_up_wizard_5_done
+  *if (not(held_identify))
+    # Identify. Learn what an object or working truly is.@{show_stat_hints  [Spell: Identify]|}
+      *gosub_scene character_progression learn_spell "wizard" "identify" "Identify—hold an object or observe a spell for a moment, and its true properties, function, and nature become plain to you."
+      *goto level_up_wizard_5_done
+  *if (not(held_jump))
+    # Jump. Triple your jump distance.@{show_stat_hints  [Spell: Jump]|}
+      *gosub_scene character_progression learn_spell "wizard" "jump" "Jump—a word and a touch to yourself or another, and a single stride carries three times as far as it should, gravity forgetting the leaper for one heartbeat."
+      *goto level_up_wizard_5_done
+  *if (not(held_mage_armor))
+    # Mage Armor. A shell of force: AC 13 + Dex with no armor.@{show_stat_hints  [Spell: Mage Armor]|}
+      *gosub_scene character_progression learn_spell "wizard" "mage_armor" "Mage Armor—a shell of unseen magical force laid over your skin each morning, standing in for the armor a wizard's training never included."
+      *goto level_up_wizard_5_done
+  *if (not(held_magic_missile))
+    # Magic Missile. Three darts of force that never miss.@{show_stat_hints  [Spell: Magic Missile]|}
+      *gosub_scene character_progression learn_spell "wizard" "magic_missile" "Magic Missile—three luminous darts of unerring magical force that strike with absolute certainty, bypassing armor, cover, and evasive dodges without fail."
+      *goto level_up_wizard_5_done
+  *if (not(held_shield))
+    # Shield. A reflex barrier: +5 AC against one attack.@{show_stat_hints  [Spell: Shield]|}
+      *gosub_scene character_progression learn_spell "wizard" "shield" "Shield—an instinctive, reflexive barrier of invisible arcane force that flares to life in a split second, deflecting incoming arrows and lethal strikes."
+      *goto level_up_wizard_5_done
+  *if (not(held_burning_hands))
+    # Burning Hands. A thin sheet of flame that catches everything close.@{show_stat_hints  [Spell: Burning Hands]|}
+      *gosub_scene character_progression learn_spell "wizard" "burning_hands" "Burning Hands—a thin sheet of flame that leaps from your spread fingers and washes over everything close enough to touch. What fails to flinch away in time carries the burn with it; what braces takes the heat and little more."
+      *goto level_up_wizard_5_done
+  *if (not(held_thunderwave))
+    # Thunderwave. A wave of thunder that throws back what is close.@{show_stat_hints  [Spell: Thunderwave]|}
+      *gosub_scene character_progression learn_spell "wizard" "thunderwave" "Thunderwave—a wave of thunderous force that rolls out from you in every direction, hard enough to lift what it catches off its feet. Those that fail to brace take the full weight of it and are thrown back a step; those that brace take the noise and keep their ground."
+      *goto level_up_wizard_5_done
+  *if (not(held_chromatic_orb))
+    # Chromatic Orb. An orb of the element you choose, hurled at one foe.@{show_stat_hints  [Spell attack: 3d8, six elements]|}
+      *gosub_scene character_progression learn_spell "wizard" "chromatic_orb" "Chromatic Orb—a sphere of raw energy, about the size of a fist, thrown at one foe. You choose what it is made of as it leaves your hand: acid, cold, fire, lightning, poison or thunder."
+      *goto level_up_wizard_5_done
+  *if (not(held_ice_knife))
+    # Ice Knife. A shard of ice that bursts in frost.@{show_stat_hints  [Spell attack: 1d10, then a 2d6 Cold burst]|}
+      *gosub_scene character_progression learn_spell "wizard" "ice_knife" "Ice Knife—a shard of ice thrown at one foe. It strikes or misses, then bursts either way, and everyone at that spot takes the frost unless they dodge it."
+      *goto level_up_wizard_5_done
+  *if (not(held_hideous_laughter))
+    # Hideous Laughter. Drop one foe in helpless laughter.@{show_stat_hints  [Wisdom save; Prone, loses its turns]|}
+      *gosub_scene character_progression learn_spell "wizard" "hideous_laughter" "Hideous Laughter—a joke only the target can hear, and it lands. They fall down laughing, helpless to rise or fight, until their will breaks the spell."
+      *goto level_up_wizard_5_done
+  *if (not(held_blindness))
+    # Blindness. Strike one foe blind until they shake it off.@{show_stat_hints  [Spell: Blindness]|}
+      *gosub_scene character_progression learn_spell "wizard" "blindness" "Blindness—a sharp pinch of power across one foe's eyes that drops their world to dark. They swing blind and leave themselves open until they manage to force their sight back."
+      *goto level_up_wizard_5_done
+  *if (not(held_hold_person))
+    # Hold Person. Lock one person rigid where they stand.@{show_stat_hints  [Spell: Hold Person]|}
+      *gosub_scene character_progression learn_spell "wizard" "hold_person" "Hold Person—a binding word that seizes every muscle of one person and locks them in place. While the hold lasts they lose their turns and every blow against them comes easier, until their will breaks it."
+      *goto level_up_wizard_5_done
+  *if (not(held_web))
+    # Web. Cast a mass of sticky webbing over one foe and the ground around them.@{show_stat_hints  [Spell: Web]|}
+      *gosub_scene character_progression learn_spell "wizard" "web" "Web—a mass of thick, sticky strands that spills over one spot and clings to everything standing there. Anything caught is stuck fast until it tears free, and the webbing slows whoever walks through it for as long as you hold the spell."
+      *goto level_up_wizard_5_done
+  *if (not(held_shatter))
+    # Shatter. Burst a ringing crack of sound over one foe and everything beside them.@{show_stat_hints  [Spell: Shatter]|}
+      *gosub_scene character_progression learn_spell "wizard" "shatter" "Shatter—a sudden, painfully loud crack of sound that bursts around one spot and rattles everything standing there. What braces against it takes the edge of the noise; what fails takes the full force. Things built rather than born, stone and metal given motion, take it worst."
+      *goto level_up_wizard_5_done
+  *if (not(held_scorching_ray))
+    # Scorching Ray. Fling three rays of fire, each at a foe you choose.@{show_stat_hints  [Spell: Scorching Ray]|}
+      *gosub_scene character_progression learn_spell "wizard" "scorching_ray" "Scorching Ray—three thin lines of fire that leave your hand together and split in the air, each one aimed on its own. You can pour all of them into one foe or spread them across several, and each ray hits or misses by itself."
+      *goto level_up_wizard_5_done
+  *if (not(held_misty_step))
+    # Misty Step. Vanish in silver mist and step out elsewhere.@{show_stat_hints  [Bonus action teleport]|}
+      *gosub_scene character_progression learn_spell "wizard" "misty_step" "Misty Step—a breath of silver mist folds around you, and you step out of it thirty feet away, past any blade that was waiting for you to move."
+      *goto level_up_wizard_5_done
+  *if (not(held_invisibility))
+    # Invisibility. Fade from sight until you strike or cast.@{show_stat_hints  [Concentration]|}
+      *gosub_scene character_progression learn_spell "wizard" "invisibility" "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
+      *goto level_up_wizard_5_done
+  *if (not(held_blur))
+    # Blur. Your outline wavers, hard to strike.@{show_stat_hints  [Attacks against you have disadvantage]|}
+      *gosub_scene character_progression learn_spell "wizard" "blur" "Blur: your body shimmers and smears at the edges, so every blade and arrow aimed at you has to guess where you really are."
+      *goto level_up_wizard_5_done
+  *if (not(held_mirror_image))
+    # Mirror Image. Three copies of you share the blows.@{show_stat_hints  [Three duplicates; a hit may strike one]|}
+      *gosub_scene character_progression learn_spell "wizard" "mirror_image" "Mirror Image: three copies of you step out of the air and move as you move, and a foe who swings at you is as likely to cut one of them."
+      *goto level_up_wizard_5_done
+  *if (not(held_ray_of_enfeeblement))
+    # Ray of Enfeeblement. Drain the strength from a foe's blows.@{show_stat_hints  [Constitution save; its blows weaken]|}
+      *gosub_scene character_progression learn_spell "wizard" "ray_of_enfeeblement" "Ray of Enfeeblement: a black beam that saps the strength from whatever it touches, so its swings come slow and land soft."
+      *goto level_up_wizard_5_done
+  *if (not(held_witch_bolt))
+    # Witch Bolt. An arc of lightning that holds on to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, then 1d12 each turn]|}
+      *gosub_scene character_progression learn_spell "wizard" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
+      *goto level_up_wizard_5_done
+  *if (not(held_sleep))
+    # Sleep. A drowsy hush over every foe at one spot.@{show_stat_hints  [Wisdom save; drowsy, then asleep]|}
+      *gosub_scene character_progression learn_spell "wizard" "sleep" "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
+      *goto level_up_wizard_5_done
+  *if (not(held_cloud_of_daggers))
+    # Cloud of Daggers. A whirl of blades that cuts whoever stands in it.@{show_stat_hints  [4d4 Slashing, again at each turn's end]|}
+      *gosub_scene character_progression learn_spell "wizard" "cloud_of_daggers" "Cloud of Daggers: a Conjuration of spinning blades that fills the air around one foe and keeps cutting for as long as you hold it. You can send it onto another foe."
+      *goto level_up_wizard_5_done
+  *if (not(held_fireball))
+    # Fireball. A bead of flame that bursts over a foe and everyone beside them.@{show_stat_hints  [Dexterity save, 8d6 Fire, half on a save]|}
+      *gosub_scene character_progression learn_spell "wizard" "fireball" "Fireball: a bright bead of Evocation flicked from your finger that blossoms into a roaring burst of flame where it lands. Everyone caught in it burns; the quick take only half."
+      *goto level_up_wizard_5_done
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_sleep and (held_cloud_of_daggers and held_fireball)))))))))))))))))))))))))))))))))
+    # You have learned all you can for now.
+      *goto level_up_wizard_5_done
+  *comment GEN:END wizard_lvl5_pick_2
+
+*label level_up_wizard_5_done
+*return
+
+*label level_up_bard_5
+*line_break
+[b][⭐ New: An Eighth Verse][/b] Your repertoire widens again, and reaches the third circle now. Choose the spell.
+
+*choice
+  *comment GEN:BEGIN bard_lvl5_pick -- generated by tools/gen_spell_book.js from tools/spell_book.json; edit the book, not this block
+  *if (not(held_bane))
+    # Bane. Sour the attacks and saves of up to three foes.@{show_stat_hints  [Spell: Bane]|}
+      *gosub_scene character_progression learn_spell "bard" "bane" "Bane—a thread of ill luck looped around up to three throats at once, souring every blow and every plea they attempt afterward."
+      *goto level_up_bard_5_done
+  *if (not(held_charm_person))
+    # Charm Person. A persuasive spell that makes a listener friendly.@{show_stat_hints  [Spell: Charm Person]|}
+      *gosub_scene character_progression learn_spell "bard" "charm_person" "Charm Person—a warm, persuasive undertone woven into your words, making a listener genuinely inclined to see things your way, at least for a while."
+      *goto level_up_bard_5_done
+  *if (not(held_comprehend_languages))
+    # Comprehend Languages. Understand any tongue, spoken or written.@{show_stat_hints  [Spell: Comprehend Languages]|}
+      *gosub_scene character_progression learn_spell "bard" "comprehend_languages" "Comprehend Languages—for a short while, every language spoken or written around you becomes as plain as your own tongue."
+      *goto level_up_bard_5_done
+  *if (not(held_cure_wounds))
+    # Cure Wounds. A hand on a wound: 2d8 healing at arm’s length.@{show_stat_hints  [Spell: Cure Wounds]|}
+      *gosub_scene character_progression learn_spell "bard" "cure_wounds" "Cure Wounds—a hand laid on a wound and held there while the flesh closes under it. It mends far more than a word shouted across a room does, and it costs your whole action and the walk to get there, because it only works at arm's length."
+      *goto level_up_bard_5_done
+  *if (not(held_detect_magic))
+    # Detect Magic. Sense the magic nearby.@{show_stat_hints  [Spell: Detect Magic]|}
+      *gosub_scene character_progression learn_spell "bard" "detect_magic" "Detect Magic—a moment's focus, and every active working nearby—wards, curses, blessings, enchanted steel—reveals itself as a faint shimmer only you can see."
+      *goto level_up_bard_5_done
+  *if ((not(held_disguise_self) and not(race = "hexblood")))
+    # Disguise Self. Change your face and voice for a while.@{show_stat_hints  [Spell: Disguise Self]|}
+      *gosub_scene character_progression learn_spell "bard" "disguise_self" "Disguise Self—a verse under your breath blurs your face and voice into someone else's for as long as you need to hold the lie."
+      *goto level_up_bard_5_done
+  *if (not(held_dissonant_whispers))
+    # Dissonant Whispers. A whisper of agony that makes a foe flee.@{show_stat_hints  [Spell: Dissonant Whispers]|}
+      *gosub_scene character_progression learn_spell "bard" "dissonant_whispers" "Dissonant Whispers—a whispered dissonance planted directly in one mind, discordant enough that the target flinches and recoils before they even understand why."
+      *goto level_up_bard_5_done
+  *if (not(held_healing_word))
+    # Healing Word. A word that heals and rallies, at range.@{show_stat_hints  [Spell: Healing Word]|}
+      *gosub_scene character_progression learn_spell "bard" "healing_word" "Healing Word—a single, sharp word of command, spoken from a distance, that knits a wound shut and puts fight back into a comrade who needs it."
+      *goto level_up_bard_5_done
+  *if (not(held_speak_with_animals))
+    # Speak with Animals. Understand beasts for a short while.@{show_stat_hints  [Spell: Speak with Animals]|}
+      *gosub_scene character_progression learn_spell "bard" "speak_with_animals" "Speak with Animals—for a short while, every beast's chatter, posture, and warning call resolves into something close enough to words to actually understand."
+      *goto level_up_bard_5_done
+  *if (not(held_thunderwave))
+    # Thunderwave. A wave of thunder that throws back what is close.@{show_stat_hints  [Spell: Thunderwave]|}
+      *gosub_scene character_progression learn_spell "bard" "thunderwave" "Thunderwave—a wave of thunderous force that rolls out from you in every direction, hard enough to lift what it catches off its feet. Those that fail to brace take the full weight of it and are thrown back a step; those that brace take the noise and keep their ground."
+      *goto level_up_bard_5_done
+  *if (not(held_faerie_fire))
+    # Faerie Fire. Pale light that clings to foes at one spot.@{show_stat_hints  [Dexterity save; advantage against them]|}
+      *gosub_scene character_progression learn_spell "bard" "faerie_fire" "Faerie Fire—a wash of pale violet light that clings to everyone at one spot. Whoever fails to dodge it glows, and every blow aimed at them comes easier for as long as you hold the spell."
+      *goto level_up_bard_5_done
+  *if (not(held_hideous_laughter))
+    # Hideous Laughter. Drop one foe in helpless laughter.@{show_stat_hints  [Wisdom save; Prone, loses its turns]|}
+      *gosub_scene character_progression learn_spell "bard" "hideous_laughter" "Hideous Laughter—a joke only the target can hear, and it lands. They fall down laughing, helpless to rise or fight, until their will breaks the spell."
+      *goto level_up_bard_5_done
+  *if (not(held_blindness))
+    # Blindness. Strike one foe blind until they shake it off.@{show_stat_hints  [Spell: Blindness]|}
+      *gosub_scene character_progression learn_spell "bard" "blindness" "Blindness—a sharp pinch of power across one foe's eyes that drops their world to dark. They swing blind and leave themselves open until they manage to force their sight back."
+      *goto level_up_bard_5_done
+  *if (not(held_hold_person))
+    # Hold Person. Lock one person rigid where they stand.@{show_stat_hints  [Spell: Hold Person]|}
+      *gosub_scene character_progression learn_spell "bard" "hold_person" "Hold Person—a binding word that seizes every muscle of one person and locks them in place. While the hold lasts they lose their turns and every blow against them comes easier, until their will breaks it."
+      *goto level_up_bard_5_done
+  *if (not(held_shatter))
+    # Shatter. Burst a ringing crack of sound over one foe and everything beside them.@{show_stat_hints  [Spell: Shatter]|}
+      *gosub_scene character_progression learn_spell "bard" "shatter" "Shatter—a sudden, painfully loud crack of sound that bursts around one spot and rattles everything standing there. What braces against it takes the edge of the noise; what fails takes the full force. Things built rather than born, stone and metal given motion, take it worst."
+      *goto level_up_bard_5_done
+  *if (not(held_invisibility))
+    # Invisibility. Fade from sight until you strike or cast.@{show_stat_hints  [Concentration]|}
+      *gosub_scene character_progression learn_spell "bard" "invisibility" "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
+      *goto level_up_bard_5_done
+  *if (not(held_heroism))
+    # Heroism. Courage, and fresh grit every turn.@{show_stat_hints  [Immune to fear; temporary HP each turn]|}
+      *gosub_scene character_progression learn_spell "bard" "heroism" "Heroism: a steadiness settles into you that no fear can shake, and every breath brings back a little of the grit the fight has worn away."
+      *goto level_up_bard_5_done
+  *if (not(held_sleep))
+    # Sleep. A drowsy hush over every foe at one spot.@{show_stat_hints  [Wisdom save; drowsy, then asleep]|}
+      *gosub_scene character_progression learn_spell "bard" "sleep" "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
+      *goto level_up_bard_5_done
+  *if (not(held_cloud_of_daggers))
+    # Cloud of Daggers. A whirl of blades that cuts whoever stands in it.@{show_stat_hints  [4d4 Slashing, again at each turn's end]|}
+      *gosub_scene character_progression learn_spell "bard" "cloud_of_daggers" "Cloud of Daggers: a Conjuration of spinning blades that fills the air around one foe and keeps cutting for as long as you hold it. You can send it onto another foe."
+      *goto level_up_bard_5_done
+  *if (not(held_heat_metal))
+    # Heat Metal. Make a foe's weapon or armor glow red-hot.@{show_stat_hints  [2d8 Fire, Constitution save; again each turn]|}
+      *gosub_scene character_progression learn_spell "bard" "heat_metal" "Heat Metal: a Transmutation that sets the metal a foe holds or wears glowing red-hot. It burns them where it touches, and the pain spoils their next blow; you can stoke it again on each later turn."
+      *goto level_up_bard_5_done
+  *if ((held_bane and (held_charm_person and (held_comprehend_languages and (held_cure_wounds and (held_detect_magic and ((held_disguise_self or (race = "hexblood")) and (held_dissonant_whispers and (held_healing_word and (held_speak_with_animals and (held_thunderwave and (held_faerie_fire and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_shatter and (held_invisibility and (held_heroism and (held_sleep and (held_cloud_of_daggers and held_heat_metal))))))))))))))))))))
+    # You have learned all you can for now.
+      *goto level_up_bard_5_done
+  *comment GEN:END bard_lvl5_pick
+
+*label level_up_bard_5_done
+*return
+
+*label level_up_warlock_5
+*line_break
+[b][⭐ New: A Sixth Spell][/b] Your patron opens one more working to you, and the third circle with it. Choose it.
+
+*choice
+  *comment GEN:BEGIN warlock_lvl5_pick -- generated by tools/gen_spell_book.js from tools/spell_book.json; edit the book, not this block
+  *if (not(held_arms_of_hadar))
+    # Arms of Hadar. Black arms of force lash every foe beside you.@{show_stat_hints  [Spell: Arms of Hadar]|}
+      *gosub_scene character_progression learn_spell "warlock" "arms_of_hadar" "Arms of Hadar—black, cold arms of force burst out around you and lash every foe within reach, and the ones they catch cannot answer you until their next turn."
+      *goto level_up_warlock_5_done
+  *if (not(held_hellish_rebuke))
+    # Hellish Rebuke. Scorch whoever wounds you, as a reaction.@{show_stat_hints  [Spell: Hellish Rebuke]|}
+      *gosub_scene character_progression learn_spell "warlock" "hellish_rebuke" "Hellish Rebuke—a vengeful retort held ready, so that whoever next wounds you answers for it in hellfire, burned in the moment they hurt you."
+      *goto level_up_warlock_5_done
+  *if (not(held_cause_fear))
+    # Cause Fear. Frighten one foe into keeping its distance.@{show_stat_hints  [Spell: Cause Fear]|}
+      *gosub_scene character_progression learn_spell "warlock" "cause_fear" "Cause Fear—a whispered dread planted straight into one mind. The target is frightened for as long as the fear holds: its blows come with disadvantage, and it will not willingly come closer."
+      *goto level_up_warlock_5_done
+  *if (not(held_armor_of_agathys))
+    # Armor of Agathys. A frost shell that bites back at attackers.@{show_stat_hints  [Spell: Armor of Agathys]|}
+      *gosub_scene character_progression learn_spell "warlock" "armor_of_agathys" "Armor of Agathys—a spectral rime of frost that sheathes your skin, punishing anyone who lands a blow against you with biting, unnatural cold in return."
+      *goto level_up_warlock_5_done
+  *if (not(held_comprehend_languages))
+    # Comprehend Languages. Understand any tongue, spoken or written.@{show_stat_hints  [Spell: Comprehend Languages]|}
+      *gosub_scene character_progression learn_spell "warlock" "comprehend_languages" "Comprehend Languages—for a short while, every language spoken or written around you becomes as plain as your own tongue."
+      *goto level_up_warlock_5_done
+  *if (not(held_false_life))
+    # False Life. Temporary hit points drawn from death itself.@{show_stat_hints  [1d4+4 Temp HP for 12 Hours]|}
+      *gosub_scene character_progression learn_spell "warlock" "false_life" "False Life—a dark surge of unholy vitality drawn straight from the damp earth, granting a temporary shield of extra hit points."
+      *goto level_up_warlock_5_done
+  *if ((not(held_hex) and not(race = "hexblood")))
+    # Hex. Curse a foe so your hits deal extra damage.@{show_stat_hints  [Spell: Hex]|}
+      *gosub_scene character_progression learn_spell "warlock" "hex" "Hex—a murmured curse bound to one target for ten rounds. Each attack-roll hit against it deals another 1d6 necrotic damage, and if it falls you can move the curse with a bonus action."
+      *goto level_up_warlock_5_done
+  *if (not(held_unseen_servant))
+    # Unseen Servant. An invisible servant that fetches and carries.@{show_stat_hints  [Spell: Unseen Servant]|}
+      *gosub_scene character_progression learn_spell "warlock" "unseen_servant" "Unseen Servant—an invisible, mindless force you can summon to fetch, carry, clean, or open things at your spoken command."
+      *goto level_up_warlock_5_done
+  *if (not(held_hold_person))
+    # Hold Person. Lock one person rigid where they stand.@{show_stat_hints  [Spell: Hold Person]|}
+      *gosub_scene character_progression learn_spell "warlock" "hold_person" "Hold Person—a binding word that seizes every muscle of one person and locks them in place. While the hold lasts they lose their turns and every blow against them comes easier, until their will breaks it."
+      *goto level_up_warlock_5_done
+  *if (not(held_shatter))
+    # Shatter. Burst a ringing crack of sound over one foe and everything beside them.@{show_stat_hints  [Spell: Shatter]|}
+      *gosub_scene character_progression learn_spell "warlock" "shatter" "Shatter—a sudden, painfully loud crack of sound that bursts around one spot and rattles everything standing there. What braces against it takes the edge of the noise; what fails takes the full force. Things built rather than born, stone and metal given motion, take it worst."
+      *goto level_up_warlock_5_done
+  *if (not(held_misty_step))
+    # Misty Step. Vanish in silver mist and step out elsewhere.@{show_stat_hints  [Bonus action teleport]|}
+      *gosub_scene character_progression learn_spell "warlock" "misty_step" "Misty Step—a breath of silver mist folds around you, and you step out of it thirty feet away, past any blade that was waiting for you to move."
+      *goto level_up_warlock_5_done
+  *if (not(held_invisibility))
+    # Invisibility. Fade from sight until you strike or cast.@{show_stat_hints  [Concentration]|}
+      *gosub_scene character_progression learn_spell "warlock" "invisibility" "Invisibility—the light bends round you and slides off, and you are gone from every eye until you strike or work another spell."
+      *goto level_up_warlock_5_done
+  *if (not(held_mirror_image))
+    # Mirror Image. Three copies of you share the blows.@{show_stat_hints  [Three duplicates; a hit may strike one]|}
+      *gosub_scene character_progression learn_spell "warlock" "mirror_image" "Mirror Image: three copies of you step out of the air and move as you move, and a foe who swings at you is as likely to cut one of them."
+      *goto level_up_warlock_5_done
+  *if (not(held_ray_of_enfeeblement))
+    # Ray of Enfeeblement. Drain the strength from a foe's blows.@{show_stat_hints  [Constitution save; its blows weaken]|}
+      *gosub_scene character_progression learn_spell "warlock" "ray_of_enfeeblement" "Ray of Enfeeblement: a black beam that saps the strength from whatever it touches, so its swings come slow and land soft."
+      *goto level_up_warlock_5_done
+  *if (not(held_witch_bolt))
+    # Witch Bolt. An arc of lightning that holds on to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, then 1d12 each turn]|}
+      *gosub_scene character_progression learn_spell "warlock" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
+      *goto level_up_warlock_5_done
+  *if (not(held_cloud_of_daggers))
+    # Cloud of Daggers. A whirl of blades that cuts whoever stands in it.@{show_stat_hints  [4d4 Slashing, again at each turn's end]|}
+      *gosub_scene character_progression learn_spell "warlock" "cloud_of_daggers" "Cloud of Daggers: a Conjuration of spinning blades that fills the air around one foe and keeps cutting for as long as you hold it. You can send it onto another foe."
+      *goto level_up_warlock_5_done
+  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and (held_shatter and (held_misty_step and (held_invisibility and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and held_cloud_of_daggers))))))))))))))))
+    # You have learned all you can for now.
+      *goto level_up_warlock_5_done
+  *comment GEN:END warlock_lvl5_pick
+
+*label level_up_warlock_5_done
+*return
+
+*label level_up_ranger_5
+*line_break
+[b][⭐ New: A Fifth Spell][/b] The wilds teach you one more working. Choose it.
+
+*choice
+  *comment GEN:BEGIN ranger_lvl5_pick -- generated by tools/gen_spell_book.js from tools/spell_book.json; edit the book, not this block
+  *if (not(held_absorb_elements))
+    # Absorb Elements. Turn an element back on your foe.@{show_stat_hints  [Reaction: resist it, +1d6 on your next hit]|}
+      *gosub_scene character_progression learn_spell "ranger" "absorb_elements" "Absorb Elements—a reflex ward held coiled and ready, waiting for acid, cold, fire, lightning, or thunder to come at you, so you can turn its own energy aside and carry a share of it into your next blow."
+      *goto level_up_ranger_5_done
+  *if (not(held_alarm))
+    # Alarm. A silent ward that wakes you at a breach.@{show_stat_hints  [Spell: Alarm]|}
+      *gosub_scene character_progression learn_spell "ranger" "alarm" "Alarm—a quiet ward laid over a doorway, a tent flap, or a stretch of open ground, silent to everyone but you the instant an uninvited step crosses it."
+      *goto level_up_ranger_5_done
+  *if (not(held_cure_wounds))
+    # Cure Wounds. A hand on a wound: 2d8 healing at arm’s length.@{show_stat_hints  [Spell: Cure Wounds]|}
+      *gosub_scene character_progression learn_spell "ranger" "cure_wounds" "Cure Wounds—a hand laid on a wound and held there while the flesh closes under it. It mends far more than a word shouted across a room does, and it costs your whole action and the walk to get there, because it only works at arm's length."
+      *goto level_up_ranger_5_done
+  *if (not(held_detect_magic))
+    # Detect Magic. Sense the magic nearby.@{show_stat_hints  [Spell: Detect Magic]|}
+      *gosub_scene character_progression learn_spell "ranger" "detect_magic" "Detect Magic—a moment's focus, and every active working nearby—wards, curses, blessings, enchanted steel—reveals itself as a faint shimmer only you can see."
+      *goto level_up_ranger_5_done
+  *if (not(held_ensnaring_strike))
+    # Ensnaring Strike. Vines burst from your next blow and bind the foe.@{show_stat_hints  [Bonus action]|}
+      *gosub_scene character_progression learn_spell "ranger" "ensnaring_strike" "Ensnaring Strike—the next weapon blow you land calls up thorned vines from the strike. A foe that cannot tear free is bound where it stands, takes the thorns every turn, and is easy to hit."
+      *goto level_up_ranger_5_done
+  *if (not(held_hail_of_thorns))
+    # Hail of Thorns. Your next shot bursts into a spray of thorns.@{show_stat_hints  [Bonus action]|}
+      *gosub_scene character_progression learn_spell "ranger" "hail_of_thorns" "Hail of Thorns—the next shot or throw you land bursts into a spray of thorns, and everyone at that spot is cut unless they dodge clear."
+      *goto level_up_ranger_5_done
+  *if (not(held_hunters_mark))
+    # Hunter's Mark. Mark one foe as your quarry: your hits on it land truer.@{show_stat_hints  [Spell: Hunter's Mark]|}
+      *gosub_scene character_progression learn_spell "ranger" "hunters_mark" "Hunter's Mark—a long look, and one creature becomes your quarry. For a time every weapon hit on it lands truer, and you can pick the mark up and set it on a new quarry the moment the first one falls."
+      *goto level_up_ranger_5_done
+  *if (not(held_jump))
+    # Jump. Triple your jump distance.@{show_stat_hints  [Spell: Jump]|}
+      *gosub_scene character_progression learn_spell "ranger" "jump" "Jump—a word and a touch to yourself or another, and a single stride carries three times as far as it should, gravity forgetting the leaper for one heartbeat."
+      *goto level_up_ranger_5_done
+  *if (not(held_speak_with_animals))
+    # Speak with Animals. Understand beasts for a short while.@{show_stat_hints  [Spell: Speak with Animals]|}
+      *gosub_scene character_progression learn_spell "ranger" "speak_with_animals" "Speak with Animals—for a short while, every beast's chatter, posture, and warning call resolves into something close enough to words to actually understand."
+      *goto level_up_ranger_5_done
+  *if ((held_absorb_elements and (held_alarm and (held_cure_wounds and (held_detect_magic and (held_ensnaring_strike and (held_hail_of_thorns and (held_hunters_mark and (held_jump and held_speak_with_animals)))))))))
+    # You have learned all you can for now.
+      *goto level_up_ranger_5_done
+  *comment GEN:END ranger_lvl5_pick
+
+*label level_up_ranger_5_done
 *return
 
 *label level_up_banner

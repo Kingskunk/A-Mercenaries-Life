@@ -332,6 +332,7 @@
       ]
     },
     { id: "reapply_heat_metal", group: "bonus", name: "Reapply Heat Metal", whyKey: "combat_why_heat_metal_reapply", blurb: "Stoke the glowing metal again." },
+    { id: "fireball", group: "action", name: "Fireball", whyKey: "combat_why_fireball", blurb: "Burst a ball of flame over a foe and every foe beside them." },
     { id: "sleep", group: "action", name: "Sleep", whyKey: "combat_why_sleep", blurb: "Lay a drowsy hush over a foe and anyone beside them." },
     { id: "blur", group: "action", name: "Blur", whyKey: "combat_why_blur", blurb: "Smear your outline so every blow has to guess where you are." },
     { id: "mirror_image", group: "action", name: "Mirror Image", whyKey: "combat_why_mirror_image", blurb: "Call up three copies of yourself to share the blows." },

@@ -252,7 +252,10 @@
       text: "A whirl of spinning blades around one foe. It cuts them where it appears, and again whenever a foe ends its turn inside it, and with a flick of the hand you can send it onto someone else." },
     { id: "heat_metal", name: "Heat Metal", level: 2, schools: "Transmutation",
       time: "Action", components: "V, S, M", duration: "Concentration, ten rounds",
-      text: "The metal a foe holds or wears glows red-hot. It burns them where it touches and spoils their next blow, and on each later turn you can stoke it again." }
+      text: "The metal a foe holds or wears glows red-hot. It burns them where it touches and spoils their next blow, and on each later turn you can stoke it again." },
+    { id: "fireball", name: "Fireball", level: 3, schools: "Evocation",
+      time: "Action", components: "V, S, M", duration: "Instantaneous",
+      text: "A bright bead of light flicked from your finger that blossoms into a roaring burst of flame where it lands. Everyone at that spot burns; the quick take only half." }
   ];
 
   // The stat fields that can hold a spell id. The sidebar reads all of them rather than branching on
@@ -340,7 +343,8 @@
     "witch_bolt": ["warlock","wizard"],
     "sleep": ["bard","wizard"],
     "cloud_of_daggers": ["bard","warlock","wizard"],
-    "heat_metal": ["bard"]
+    "heat_metal": ["bard"],
+    "fireball": ["wizard"]
     };
   var SPELL_LEVELS = {
       "absorb_elements": 1,
@@ -393,7 +397,8 @@
     "witch_bolt": 1,
     "sleep": 1,
     "cloud_of_daggers": 2,
-    "heat_metal": 2
+    "heat_metal": 2,
+    "fireball": 3
     };
   var SPELL_CONCENTRATION = {
       "blade_ward": true,
@@ -481,7 +486,8 @@
     "witch_bolt": {"name":"Witch Bolt","level":1,"school":"Evocation","concentration":true,"range":"ranged","reach":"medium","combat":{"cost":"action","slot_level":1,"resolution":"attack","attack_kind":"ranged_spell","damage_dice":"2d12","damage_type":"lightning","add_casting_mod":false,"upcast":{"damage_dice":"1d12"},"duration":"Concentration, up to 10 rounds","effect":"Later turns: a bonus action deals 1d12 Lightning","target":"one","npc_lines":false}},
     "sleep": {"name":"Sleep","level":1,"school":"Enchantment","concentration":true,"range":"ranged","reach":"medium","combat":{"cost":"action","slot_level":1,"resolution":"save","save_ability":"wisdom","duration":"Concentration, up to 10 rounds","area":"The target and every foe at its spot","effect":"Drowsy (Incapacitated) until the end of its next turn, then a second save or Asleep; damage wakes it","target":"spot","condition":"drowsy","npc_lines":false}},
     "cloud_of_daggers": {"name":"Cloud of Daggers","level":2,"school":"Conjuration","concentration":true,"range":"ranged","reach":"medium","combat":{"cost":"action","slot_level":2,"resolution":"effect","damage_dice":"4d4","damage_type":"slashing","add_casting_mod":false,"upcast":{"damage_dice":"2d4"},"duration":"Concentration, up to 10 rounds","effect":"Cuts a foe that ends its turn in it; a bonus action moves it onto another foe","target":"one","npc_lines":false}},
-    "heat_metal": {"name":"Heat Metal","level":2,"school":"Transmutation","concentration":true,"range":"ranged","reach":"medium","combat":{"cost":"action","slot_level":2,"resolution":"effect","damage_dice":"2d8","damage_type":"fire","add_casting_mod":false,"upcast":{"damage_dice":"1d8"},"duration":"Concentration, up to 10 rounds","effect":"Constitution save or disadvantage on its next attack; a bonus action burns it again","target":"one","npc_lines":false}}
+    "heat_metal": {"name":"Heat Metal","level":2,"school":"Transmutation","concentration":true,"range":"ranged","reach":"medium","combat":{"cost":"action","slot_level":2,"resolution":"effect","damage_dice":"2d8","damage_type":"fire","add_casting_mod":false,"upcast":{"damage_dice":"1d8"},"duration":"Concentration, up to 10 rounds","effect":"Constitution save or disadvantage on its next attack; a bonus action burns it again","target":"one","npc_lines":false}},
+    "fireball": {"name":"Fireball","level":3,"school":"Evocation","range":"ranged","reach":"long","combat":{"cost":"action","slot_level":3,"resolution":"save","save_ability":"dexterity","half_on_save":true,"damage_dice":"8d6","damage_type":"fire","add_casting_mod":false,"upcast":{"damage_dice":"1d6"},"duration":"Instantaneous","area":"The target and every foe at its spot","effect":"Half damage on a save","target":"spot","npc_lines":false}}
     };
   // A scroll an item grants, keyed by the spell it carries (from tools/gear_catalog.json effect.spell). A spell with no scroll
   // simply never appears among the loose leaves.

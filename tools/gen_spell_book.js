@@ -551,7 +551,14 @@ var MENUS = [
   { marker: "wizard_lvl4_pick_2", file: PROGRESSION_FILE, cls: "wizard", maxLevel: 2, format: "B", goto: "level_up_wizard_4_done" },
   { marker: "bard_lvl4_pick", file: PROGRESSION_FILE, cls: "bard", maxLevel: 2, format: "B", goto: "level_up_bard_4_done" },
   { marker: "warlock_lvl4_pick", file: PROGRESSION_FILE, cls: "warlock", maxLevel: 2, format: "B", goto: "level_up_warlock_4_done" },
-  { marker: "ranger_lvl4_pick", file: PROGRESSION_FILE, cls: "ranger", maxLevel: 1, format: "B", goto: "level_up_ranger_4_done" }
+  { marker: "ranger_lvl4_pick", file: PROGRESSION_FILE, cls: "ranger", maxLevel: 1, format: "B", goto: "level_up_ranger_4_done" },
+  // Level 5 (2026-12-09, RAW 2024 class tables): two book spells for a wizard, one for a bard, warlock or ranger. 3rd-level spells open to the
+  // three full and pact casters; a ranger's highest slot is 2nd until level 9.
+  { marker: "wizard_lvl5_pick_1", file: PROGRESSION_FILE, cls: "wizard", maxLevel: 3, format: "B", goto: "level_up_wizard_5_second" },
+  { marker: "wizard_lvl5_pick_2", file: PROGRESSION_FILE, cls: "wizard", maxLevel: 3, format: "B", goto: "level_up_wizard_5_done" },
+  { marker: "bard_lvl5_pick", file: PROGRESSION_FILE, cls: "bard", maxLevel: 3, format: "B", goto: "level_up_bard_5_done" },
+  { marker: "warlock_lvl5_pick", file: PROGRESSION_FILE, cls: "warlock", maxLevel: 3, format: "B", goto: "level_up_warlock_5_done" },
+  { marker: "ranger_lvl5_pick", file: PROGRESSION_FILE, cls: "ranger", maxLevel: 2, format: "B", goto: "level_up_ranger_5_done" }
 ];
 
 // ---------------------------------------------------------------- spell_book_js_slots

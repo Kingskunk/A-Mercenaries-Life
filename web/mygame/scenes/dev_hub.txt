@@ -1522,6 +1522,17 @@ HP and every class resource are refilled to full before each one, so every fight
         *goto_scene feats feat_from_levelup
       *page_break Back to the combat tests...
       *goto dev_combat_test_hub
+  *if (character_level = 4)
+    # ⭐ Take Level 5 -- runs the real level-up (HP, slots, new spells); other level-5 class features are not built yet
+      *set level_up_from 4
+      *gosub_scene character_progression do_level_up
+      [b]LEVEL ${character_level}[/b]
+      *line_break
+      [b][⭐ Level ${character_level} | Max HP ${hp_max} | Proficiency +${prof_bonus}][/b]
+      *gosub_scene character_progression level_up_banner
+      *gosub_scene character_progression level_up_features
+      *page_break Back to the combat tests...
+      *goto dev_combat_test_hub
   # 🌊 Silt-Lurker (Alderford cellar) -- 1 lacedon
     *set dctest_label "fight_silt_lurker"
     *goto dev_combat_test_run

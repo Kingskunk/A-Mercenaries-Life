@@ -2358,6 +2358,8 @@
   *set spell_range_tag "ranged"
 *if (check_skill = "Heat Metal")
   *set spell_range_tag "ranged"
+*if (check_skill = "Fireball")
+  *set spell_range_tag "ranged"
 *if (check_skill = "Ray of Frost")
   *if (spell_range_at > combat_reach_medium)
     *set spell_in_range false
@@ -5234,6 +5236,7 @@
 *temp spell_reach_ok_sleep combat_in_medium
 *temp spell_reach_ok_cloud_of_daggers combat_in_medium
 *temp spell_reach_ok_heat_metal combat_in_medium
+*temp spell_reach_ok_fireball combat_in_long
 *comment GEN:END spell_reach_flags
 *comment Tell the player why a short-reach spell or weapon has gone from the menu, instead of letting it vanish without a word.
 *if ((combat_in_long) and (not(combat_in_medium)))
@@ -5844,6 +5847,13 @@
   *gosub combat_eval_spell_why "action" "" true "" spell_reach_ok_poison_spray
   *set combat_why_poison_spray combat_why_res
 *comment Acid Splash (2026-12-09) bursts at a point, so it needs no sight of the foe; Toll the Dead names "one creature you can see".
+*comment FIREBALL (2026-12-09): 3rd level, a wizard's book spell and the Fiend warlock's patron spell at level 5 (refresh_known_spells). One button: 3rd is
+*comment the highest slot there is yet. Long reach (150 feet).
+*temp combat_why_fireball "unowned"
+*if (((held_fireball) and ((not(class_prepares)) or (prepared_fireball))) or (known_fireball))
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_3 false "" spell_reach_ok_fireball
+    *set combat_why_fireball combat_why_res
 *temp combat_why_acid_splash "unowned"
 *gosub combat_has_cantrip "acid_splash"
 *if ((combat_has_cantrip_ok) or (known_acid_splash))
@@ -7158,6 +7168,18 @@
       *gosub_scene combat_prose flavor_acid_splash
       *line_break
       *gosub_scene combat_spells resolve_spot_burst "acid_splash" "🧪"
+      *goto fight_check_enemy_hp
+
+  *if (combat_why_fireball = "")
+    # [b][ACTION][/b] [b][Fireball][/b] Burst a ball of flame over ${combat_enemy_epithet} and every foe beside them.@{show_stat_hints  [Dexterity Save, 8d6 Fire, half on a save]|}
+      *gosub_scene combat_movement fight_pick_target
+      *set combat_current_spell_id "fireball"
+      *gosub_scene combat_spells spend_slot_from 3
+      *set combat_cast_at_level 3
+      *gosub_scene combat_prose flavor_fireball
+      *line_break
+      *gosub_scene combat_spells resolve_spot_burst "fireball" "🔥"
+      *set combat_cast_at_level 1
       *goto fight_check_enemy_hp
 
   *if (combat_why_toll_the_dead = "")
