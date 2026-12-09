@@ -4460,6 +4460,17 @@
 *gosub_scene combat_dice concentration_reconcile
 *gosub combat_hm_state
 *gosub combat_hex_state
+*comment MADDENING HEX (the invocation, XGtE, warlock 5; 2026-12-09): a bonus action, while the Hexed foe lives within Medium reach (30 feet).
+*temp combat_can_maddening false
+*if (((inv_maddening_hex) and (combat_hex_live)) and (combat_player_bonus_left > 0))
+  *if ({(("combat_enemy" & hex_target_slot) & "_range")} <= combat_reach_medium)
+    *set combat_can_maddening true
+*temp combat_maddening_epithet "your foe"
+*if (combat_hex_live)
+  *set combat_maddening_epithet {(("combat_enemy" & hex_target_slot) & "_epithet")}
+*temp combat_maddening_dmg cha_mod
+*if (combat_maddening_dmg < 1)
+  *set combat_maddening_dmg 1
 *if (combat_hm_live)
   *line_break
   [b][🎯 Hunter's Mark on ${combat_hm_name}: +1d6 force on your weapon hits][/b]
@@ -6198,7 +6209,9 @@
 *temp combat_why_bane "unowned"
 *temp combat_why_bane_2 "unowned"
 *temp combat_why_bane_3 "unowned"
-*if (((((held_bane) or (race_cantrip = "bane")) or (race_cantrip_2 = "bane")) and ((not(class_prepares)) or (prepared_bane))) or (known_bane))
+*comment THIEF OF FIVE FATES (the invocation, 2026-12-09): one Bane a long rest with a pact slot, at the pact slot's level (thief_five_fates_used, fight_cast_bane).
+*temp cw_bane_thief (((inv_thief_of_five_fates) and (not(thief_five_fates_used))) and (not((((held_bane) or (race_cantrip = "bane")) or (race_cantrip_2 = "bane")) or (known_bane))))
+*if ((((((held_bane) or (race_cantrip = "bane")) or (race_cantrip_2 = "bane")) and ((not(class_prepares)) or (prepared_bane))) or (known_bane)) or (cw_bane_thief))
   *comment Medium reach (decision #2, the user, 2026-11-18): offered only while a living foe stands within Mid-Range, and only those foes are Baned (resolve_cast_bane).
   *if ((combat_has_pool_1) or (pact_slots_max = 0))
     *gosub combat_eval_spell_why "action" cw_slot_1 true "" combat_in_medium
@@ -8079,6 +8092,14 @@
       *line_break
       *goto fight_bonus_spent
 
+  *if (combat_can_maddening)
+    # [b][BONUS ACTION][/b] [b][Maddening Hex][/b] Rack ${combat_maddening_epithet}'s mind through your curse, and every foe beside them.@{show_stat_hints  [${combat_maddening_dmg} Psychic, no save]|}
+      Your curse tightens like a fist, and pain blooms behind ${combat_maddening_epithet}'s eyes and spills into everyone near.
+      *line_break
+      *gosub_scene combat_spells resolve_maddening_hex
+      *set combat_bonus_dmg_on true
+      *goto fight_check_enemy_hp
+
   *if ((combat_can_second_wind) and (combat_player_bonus_left > 0))
     # [b][BONUS ACTION][/b] [b][Second Wind][/b] Grit your teeth through the pain, and keep going.
       *gosub_scene character_progression second_wind
@@ -9118,6 +9139,9 @@ You hold the counter-working coiled at your fingertips, waiting for the air itse
 *goto fight_bonus_spent
 
 *label fight_cast_bane
+*comment Thief of Five Fates: a Bane cast only through the invocation spends its once-a-long-rest use (a fixed-value set, replay-safe).
+*if (((inv_thief_of_five_fates) and (combat_scroll_id = "")) and (not((((held_bane) or (race_cantrip = "bane")) or (race_cantrip_2 = "bane")) or (known_bane))))
+  *set thief_five_fates_used true
 You let the curse spill out low and wide, ill fortune threading itself around throat after throat in the same breath.
 *line_break
 *gosub_scene combat_spells resolve_cast_bane

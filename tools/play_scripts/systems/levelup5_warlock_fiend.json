@@ -6,16 +6,23 @@
   "refreshText": true,
   "followScenes": true,
   "preset": "Cadre Dread Warlock",
-  "_why": "Level 5 Fiend warlock (2026-12-09, RAW): one more spell, pact slots become 3rd level, and Fireball is always known without taking a pick (held_ stays false). The level-4 feat counts as taken (feats_taken 1), so no feat page follows.",
+  "_why": "Level 5 Fiend warlock (2026-12-09, RAW): two more invocations (Maddening Hex needs Hex and level 5), one more spell, pact slots become 3rd level, and Fireball is always known without taking a pick (held_ stays false). The level-4 feat counts as taken (feats_taken 1), so no feat page follows.",
   "stats": {
     "character_level": 4,
     "level_up_from": 4,
     "warlock_patron": "fiend",
     "warlock_patron_title": "The Fiend",
     "feature_fiend_spells": true,
-    "feats_taken": 1
+    "feats_taken": 1,
+    "held_hex": true
   },
   "steps": [
+    {
+      "pick": "Maddening Hex"
+    },
+    {
+      "pick": "Thief of Five Fates"
+    },
     {
       "pick": "Misty Step"
     }
@@ -25,19 +32,28 @@
     "held_misty_step",
     "known_fireball",
     "held_fireball",
-    "pact_slot_level"
+    "pact_slot_level",
+    "warlock_invocation_4",
+    "warlock_invocation_5",
+    "inv_maddening_hex",
+    "inv_thief_of_five_fates"
   ],
   "expect": {
     "text": [
       "New: A Sixth Spell",
-      "New: Fiend Spells, Fireball"
+      "New: Fiend Spells, Fireball",
+      "New: Two More Invocations"
     ],
     "vars": {
       "character_level": 5,
       "held_misty_step": true,
       "known_fireball": true,
       "held_fireball": false,
-      "pact_slot_level": 3
+      "pact_slot_level": 3,
+      "warlock_invocation_4": "maddening_hex",
+      "warlock_invocation_5": "thief_of_five_fates",
+      "inv_maddening_hex": true,
+      "inv_thief_of_five_fates": true
     }
   }
 }

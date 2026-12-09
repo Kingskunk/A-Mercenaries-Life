@@ -1,0 +1,50 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "seed": 7,
+  "preset": "Cadre Dread Warlock",
+  "_why": "Maddening Hex (the invocation, XGtE, warlock 5; 2026-12-09): with Hex on one foe, a bonus action deals Charisma-modifier psychic to it and every foe at its spot. Eldritch Mind (PHB'24) is held too: the concentration save on Hex when the giant hits rolls with advantage.",
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "character_level": 5,
+    "combat_lib_1": "young_frost_giant",
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "combat_lib_2": "wight",
+    "warlock_patron": "fiend",
+    "warlock_patron_title": "The Fiend",
+    "feature_fiend_spells": true,
+    "pact_slots_max": 2,
+    "pact_slots": 2,
+    "pact_slot_level": 3,
+    "warlock_invocation_4": "maddening_hex",
+    "held_hex": true,
+    "warlock_invocation_5": "eldritch_mind"
+  },
+  "steps": [
+    {
+      "pick": "[Hex: Wisdom]"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "[Maddening Hex]"
+    }
+  ],
+  "watch": [
+    "inv_maddening_hex",
+    "hex_target_slot",
+    "combat_enemy1_hp",
+    "combat_enemy2_hp",
+    "combat_player_bonus_left",
+    "cha_mod"
+  ]
+}

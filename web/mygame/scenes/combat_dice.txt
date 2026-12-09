@@ -2913,6 +2913,8 @@ ${combat_player_dmg_roll_banner}
   *if ((combat_save_adv) and (not(res_adv)))
     *set res_adv true
     *set res_adv_why "War Caster"
+    *if (not(feat_war_caster))
+      *set res_adv_why "Eldritch Mind"
   *if (((res_prefix = "combat_player_") and (not(res_adv))) and ((lucky_armed) and (lucky_points > 0)))
     *set res_adv true
     *set res_adv_why "Lucky"
@@ -3889,7 +3891,8 @@ ${combat_player_dmg_roll_banner}
 *temp cdc_quiet combat_save_quiet
 *if (not(cdc_prefix = "combat_player_"))
   *set combat_save_quiet true
-*if ((cdc_prefix = "combat_player_") and (feat_war_caster))
+*comment Eldritch Mind (the invocation, PHB'24; 2026-12-09) gives the same advantage.
+*if ((cdc_prefix = "combat_player_") and ((feat_war_caster) or (inv_eldritch_mind)))
   *set combat_save_adv true
 *temp cdc_prev_disadv combat_save_disadv
 *if (((not(cdc_prefix = "combat_player_")) and (feat_mage_slayer)) and (combat_conc_by_player))

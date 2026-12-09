@@ -2692,6 +2692,55 @@ You sweep your hand through the air, and a slow, twisting weave of colour unfold
   *goto resolve_spot_burst_print_loop
 *return
 
+*comment MADDENING HEX (the warlock invocation, XGtE; 2026-12-09): the Hexed foe and every other living foe at its spot take psychic damage equal to the Charisma
+*comment modifier (at least 1), no roll and no save; each foe's defenses apply. One banner each, as Shatter prints. The caller has checked the Hex and its reach.
+*label resolve_maddening_hex
+*temp rmh_dmg cha_mod
+*if (rmh_dmg < 1)
+  *set rmh_dmg 1
+*temp rmh_center hex_target_slot
+*temp rmh_pos {(("combat_enemy" & rmh_center) & "_position")}
+*set combat_player_dmg_type "psychic"
+*set combat_mm_banner_1 ""
+*set combat_mm_banner_2 ""
+*set combat_mm_banner_3 ""
+*set combat_mm_banner_4 ""
+*set combat_mm_banner_5 ""
+*set combat_mm_banner_6 ""
+*temp rmh_i 1
+*label resolve_maddening_hex_loop
+*if (rmh_i <= combat_enemy_count)
+  *temp rmh_p (("combat_enemy" & rmh_i) & "_")
+  *temp rmh_hp {(rmh_p & "hp")}
+  *temp rmh_here {(rmh_p & "position")}
+  *if ((rmh_hp > 0) and (rmh_here = rmh_pos))
+    *set combat_player_dmg_dealt rmh_dmg
+    *set combat_active_target rmh_i
+    *gosub_scene combat fight_sync_target_in
+    *gosub_scene combat_dice apply_outgoing_damage_resist_vuln
+    *set combat_enemy_hp - combat_player_dmg_dealt
+    *if (combat_enemy_hp < 0)
+      *set combat_enemy_hp 0
+    *gosub_scene combat fight_sync_target_out
+    *temp rmh_line "${combat_enemy_name}: ${combat_player_dmg_dealt} psychic damage${combat_outgoing_dmg_suffix}"
+    *if (combat_enemy_hp <= 0)
+      *set rmh_line "${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} psychic damage${combat_outgoing_dmg_suffix}"
+    *set {(("combat_mm_banner_" & rmh_i))} "[b][🤯 Maddening Hex | ${rmh_line}][/b]"
+  *set rmh_i + 1
+  *goto resolve_maddening_hex_loop
+*set combat_active_target rmh_center
+*gosub_scene combat fight_sync_target_in
+*temp rmh_pi 1
+*label resolve_maddening_hex_print_loop
+*if (rmh_pi <= combat_enemy_slot_cap)
+  *temp rmh_pval {(("combat_mm_banner_" & rmh_pi))}
+  *if (not(rmh_pval = ""))
+    ${rmh_pval}
+    *line_break
+  *set rmh_pi + 1
+  *goto resolve_maddening_hex_print_loop
+*return
+
 *label resolve_cast_shatter
 *comment Read from a scroll (combat.txt fight_read_shatter), the scroll is spent instead of a slot.
 *if (not(combat_scroll_id = ""))

@@ -406,6 +406,7 @@
 *if (character_class = "warlock")
   *set pact_slots pact_slots_max
   *set magical_cunning_used false
+  *set thief_five_fates_used false
 *set spell_slots_1 spell_slots_max_1
 *set spell_slots_2 spell_slots_max_2
 *set spell_slots_3 spell_slots_max_3
@@ -2674,13 +2675,21 @@
 
 *comment ELDRITCH INVOCATIONS: recomputes every inv_<id> flag from the three slots, and sees_in_dark. Fixed-value sets. Called at the top of refresh_known_spells, which update_dnd_stats, fight_setup and the level-up page run.
 *label refresh_invocations
-*set inv_agonizing_blast (((warlock_invocation_1 = "agonizing_blast") or (warlock_invocation_2 = "agonizing_blast")) or (warlock_invocation_3 = "agonizing_blast"))
-*set inv_repelling_blast (((warlock_invocation_1 = "repelling_blast") or (warlock_invocation_2 = "repelling_blast")) or (warlock_invocation_3 = "repelling_blast"))
-*set inv_armor_of_shadows (((warlock_invocation_1 = "armor_of_shadows") or (warlock_invocation_2 = "armor_of_shadows")) or (warlock_invocation_3 = "armor_of_shadows"))
-*set inv_fiendish_vigor (((warlock_invocation_1 = "fiendish_vigor") or (warlock_invocation_2 = "fiendish_vigor")) or (warlock_invocation_3 = "fiendish_vigor"))
-*set inv_mask_of_many_faces (((warlock_invocation_1 = "mask_of_many_faces") or (warlock_invocation_2 = "mask_of_many_faces")) or (warlock_invocation_3 = "mask_of_many_faces"))
-*set inv_devils_sight (((warlock_invocation_1 = "devils_sight") or (warlock_invocation_2 = "devils_sight")) or (warlock_invocation_3 = "devils_sight"))
-*set inv_otherworldly_leap (((warlock_invocation_1 = "otherworldly_leap") or (warlock_invocation_2 = "otherworldly_leap")) or (warlock_invocation_3 = "otherworldly_leap"))
+*set inv_agonizing_blast (((((warlock_invocation_1 = "agonizing_blast") or (warlock_invocation_2 = "agonizing_blast")) or (warlock_invocation_3 = "agonizing_blast")) or (warlock_invocation_4 = "agonizing_blast")) or (warlock_invocation_5 = "agonizing_blast"))
+*set inv_repelling_blast (((((warlock_invocation_1 = "repelling_blast") or (warlock_invocation_2 = "repelling_blast")) or (warlock_invocation_3 = "repelling_blast")) or (warlock_invocation_4 = "repelling_blast")) or (warlock_invocation_5 = "repelling_blast"))
+*set inv_armor_of_shadows (((((warlock_invocation_1 = "armor_of_shadows") or (warlock_invocation_2 = "armor_of_shadows")) or (warlock_invocation_3 = "armor_of_shadows")) or (warlock_invocation_4 = "armor_of_shadows")) or (warlock_invocation_5 = "armor_of_shadows"))
+*set inv_fiendish_vigor (((((warlock_invocation_1 = "fiendish_vigor") or (warlock_invocation_2 = "fiendish_vigor")) or (warlock_invocation_3 = "fiendish_vigor")) or (warlock_invocation_4 = "fiendish_vigor")) or (warlock_invocation_5 = "fiendish_vigor"))
+*set inv_mask_of_many_faces (((((warlock_invocation_1 = "mask_of_many_faces") or (warlock_invocation_2 = "mask_of_many_faces")) or (warlock_invocation_3 = "mask_of_many_faces")) or (warlock_invocation_4 = "mask_of_many_faces")) or (warlock_invocation_5 = "mask_of_many_faces"))
+*set inv_devils_sight (((((warlock_invocation_1 = "devils_sight") or (warlock_invocation_2 = "devils_sight")) or (warlock_invocation_3 = "devils_sight")) or (warlock_invocation_4 = "devils_sight")) or (warlock_invocation_5 = "devils_sight"))
+*set inv_otherworldly_leap (((((warlock_invocation_1 = "otherworldly_leap") or (warlock_invocation_2 = "otherworldly_leap")) or (warlock_invocation_3 = "otherworldly_leap")) or (warlock_invocation_4 = "otherworldly_leap")) or (warlock_invocation_5 = "otherworldly_leap"))
+*set inv_eldritch_mind (((((warlock_invocation_1 = "eldritch_mind") or (warlock_invocation_2 = "eldritch_mind")) or (warlock_invocation_3 = "eldritch_mind")) or (warlock_invocation_4 = "eldritch_mind")) or (warlock_invocation_5 = "eldritch_mind"))
+*set inv_beguiling_influence (((((warlock_invocation_1 = "beguiling_influence") or (warlock_invocation_2 = "beguiling_influence")) or (warlock_invocation_3 = "beguiling_influence")) or (warlock_invocation_4 = "beguiling_influence")) or (warlock_invocation_5 = "beguiling_influence"))
+*set inv_thief_of_five_fates (((((warlock_invocation_1 = "thief_of_five_fates") or (warlock_invocation_2 = "thief_of_five_fates")) or (warlock_invocation_3 = "thief_of_five_fates")) or (warlock_invocation_4 = "thief_of_five_fates")) or (warlock_invocation_5 = "thief_of_five_fates"))
+*set inv_maddening_hex (((((warlock_invocation_1 = "maddening_hex") or (warlock_invocation_2 = "maddening_hex")) or (warlock_invocation_3 = "maddening_hex")) or (warlock_invocation_4 = "maddening_hex")) or (warlock_invocation_5 = "maddening_hex"))
+*comment Beguiling Influence grants Deception and Persuasion (set only on, so a skill held another way is never taken away).
+*if (inv_beguiling_influence)
+  *set skill_deception true
+  *set skill_persuasion true
 *comment A Night-Eye Ring worn in either slot gives it too (2026-10-02), and so does the Gloom Stalker's Umbral Sight (feature_dread_ambusher, ranger level 3; 2026-11-22).
 *set sees_in_dark ((((race_darkvision) or (inv_devils_sight)) or (feature_dread_ambusher)) or ((equipped_ring1_id = "night_eye_ring") or (equipped_ring2_id = "night_eye_ring")))
 *return
@@ -2711,6 +2720,18 @@
 *if (inf_id = "otherworldly_leap")
   *set inv_label "Otherworldly Leap"
   *set inv_desc "You can cast Jump on yourself without expending a spell slot. (Requires level 2.)"
+*if (inf_id = "eldritch_mind")
+  *set inv_label "Eldritch Mind"
+  *set inv_desc "You have advantage on the Constitution saves you make to keep concentrating on a spell."
+*if (inf_id = "beguiling_influence")
+  *set inv_label "Beguiling Influence"
+  *set inv_desc "You gain proficiency in Deception and Persuasion."
+*if (inf_id = "thief_of_five_fates")
+  *set inv_label "Thief of Five Fates"
+  *set inv_desc "You can cast Bane once with a Pact Magic slot, and again after a long rest."
+*if (inf_id = "maddening_hex")
+  *set inv_label "Maddening Hex"
+  *set inv_desc "As a bonus action, the creature you have Hexed takes psychic damage equal to your Charisma modifier (at least 1), and so does every foe beside it. (Requires level 5 and Hex.)"
 *return
 
 *comment WARLOCK LEVEL 2: two more Eldritch Invocations, three in all (5e), then a third bound spell (a level 2 Warlock knows three, level_up_warlock_2_spell). Each pick leaves out what is already known; Agonizing Blast needs Eldritch Blast and Otherworldly Leap needs level 2, which a level 2
@@ -2748,6 +2769,18 @@
     # Otherworldly Leap. You can cast Jump on yourself at will.@{show_stat_hints  [Invocation: Otherworldly Leap]|}
       *set warlock_invocation_2 "otherworldly_leap"
       *goto level_up_warlock_2_second
+  *if ((not(warlock_invocation_1 = "eldritch_mind")))
+    # Eldritch Mind. Your focus holds: concentration is harder to break.@{show_stat_hints  [Advantage on concentration saves]|}
+      *set warlock_invocation_2 "eldritch_mind"
+      *goto level_up_warlock_2_second
+  *if ((not(warlock_invocation_1 = "beguiling_influence")))
+    # Beguiling Influence. Your patron lends you a silver tongue.@{show_stat_hints  [Deception and Persuasion]|}
+      *set warlock_invocation_2 "beguiling_influence"
+      *goto level_up_warlock_2_second
+  *if ((not(warlock_invocation_1 = "thief_of_five_fates")))
+    # Thief of Five Fates. Lay Bane once each long rest with a pact slot.@{show_stat_hints  [Bane, once per long rest]|}
+      *set warlock_invocation_2 "thief_of_five_fates"
+      *goto level_up_warlock_2_second
   # You have learned all you can for now.
     *set warlock_invocation_2 "none"
     *goto level_up_warlock_2_spell
@@ -2783,6 +2816,18 @@ And the second.
   *if ((not(warlock_invocation_1 = "otherworldly_leap")) and (not(warlock_invocation_2 = "otherworldly_leap")))
     # Otherworldly Leap. You can cast Jump on yourself at will.@{show_stat_hints  [Invocation: Otherworldly Leap]|}
       *set warlock_invocation_3 "otherworldly_leap"
+      *goto level_up_warlock_2_spell
+  *if (((not(warlock_invocation_1 = "eldritch_mind")) and (not(warlock_invocation_2 = "eldritch_mind"))))
+    # Eldritch Mind. Your focus holds: concentration is harder to break.@{show_stat_hints  [Advantage on concentration saves]|}
+      *set warlock_invocation_3 "eldritch_mind"
+      *goto level_up_warlock_2_spell
+  *if (((not(warlock_invocation_1 = "beguiling_influence")) and (not(warlock_invocation_2 = "beguiling_influence"))))
+    # Beguiling Influence. Your patron lends you a silver tongue.@{show_stat_hints  [Deception and Persuasion]|}
+      *set warlock_invocation_3 "beguiling_influence"
+      *goto level_up_warlock_2_spell
+  *if (((not(warlock_invocation_1 = "thief_of_five_fates")) and (not(warlock_invocation_2 = "thief_of_five_fates"))))
+    # Thief of Five Fates. Lay Bane once each long rest with a pact slot.@{show_stat_hints  [Bane, once per long rest]|}
+      *set warlock_invocation_3 "thief_of_five_fates"
       *goto level_up_warlock_2_spell
   # You have learned all you can for now.
     *set warlock_invocation_3 "none"
@@ -5230,7 +5275,112 @@ And a second.
 *return
 
 *label level_up_warlock_5
+*comment Two more Eldritch Invocations (PHB'24: five at warlock 5), each leaving out what is already known, then the spell. Plain *sets, so a refresh changes nothing.
 *line_break
+[b][⭐ New: Two More Invocations][/b] Your pact deepens, and two more gifts come with it. Choose the first.
+
+*choice
+  *if ((((not(warlock_invocation_1 = "agonizing_blast")) and (not(warlock_invocation_2 = "agonizing_blast"))) and (not(warlock_invocation_3 = "agonizing_blast"))) and (((warlock_cantrip = "eldritch_blast") or (warlock_cantrip_2 = "eldritch_blast")) or ((race_cantrip = "eldritch_blast") or (race_cantrip_2 = "eldritch_blast"))))
+    # Agonizing Blast. Add your Charisma modifier to Eldritch Blast damage.@{show_stat_hints  [Invocation: Agonizing Blast]|}
+      *set warlock_invocation_4 "agonizing_blast"
+      *goto level_up_warlock_5_second
+  *if ((((not(warlock_invocation_1 = "repelling_blast")) and (not(warlock_invocation_2 = "repelling_blast"))) and (not(warlock_invocation_3 = "repelling_blast"))) and (((warlock_cantrip = "eldritch_blast") or (warlock_cantrip_2 = "eldritch_blast")) or ((race_cantrip = "eldritch_blast") or (race_cantrip_2 = "eldritch_blast"))))
+    # Repelling Blast. Your Eldritch Blast knocks Large or smaller foes back.@{show_stat_hints  [Invocation: Repelling Blast]|}
+      *set warlock_invocation_4 "repelling_blast"
+      *goto level_up_warlock_5_second
+  *if (((not(warlock_invocation_1 = "armor_of_shadows")) and (not(warlock_invocation_2 = "armor_of_shadows"))) and (not(warlock_invocation_3 = "armor_of_shadows")))
+    # Armor of Shadows. You can cast Mage Armor on yourself at will.@{show_stat_hints  [Invocation: Armor of Shadows]|}
+      *set warlock_invocation_4 "armor_of_shadows"
+      *goto level_up_warlock_5_second
+  *if (((not(warlock_invocation_1 = "fiendish_vigor")) and (not(warlock_invocation_2 = "fiendish_vigor"))) and (not(warlock_invocation_3 = "fiendish_vigor")))
+    # Fiendish Vigor. You can cast False Life on yourself at will.@{show_stat_hints  [Invocation: Fiendish Vigor]|}
+      *set warlock_invocation_4 "fiendish_vigor"
+      *goto level_up_warlock_5_second
+  *if (((not(warlock_invocation_1 = "mask_of_many_faces")) and (not(warlock_invocation_2 = "mask_of_many_faces"))) and (not(warlock_invocation_3 = "mask_of_many_faces")))
+    # Mask of Many Faces. You can cast Disguise Self at will.@{show_stat_hints  [Invocation: Mask of Many Faces]|}
+      *set warlock_invocation_4 "mask_of_many_faces"
+      *goto level_up_warlock_5_second
+  *if (((not(warlock_invocation_1 = "devils_sight")) and (not(warlock_invocation_2 = "devils_sight"))) and (not(warlock_invocation_3 = "devils_sight")))
+    # Devil's Sight. Dungeon darkness no longer hinders you or uses up light.@{show_stat_hints  [Invocation: Devil's Sight]|}
+      *set warlock_invocation_4 "devils_sight"
+      *goto level_up_warlock_5_second
+  *if (((not(warlock_invocation_1 = "otherworldly_leap")) and (not(warlock_invocation_2 = "otherworldly_leap"))) and (not(warlock_invocation_3 = "otherworldly_leap")))
+    # Otherworldly Leap. You can cast Jump on yourself at will.@{show_stat_hints  [Invocation: Otherworldly Leap]|}
+      *set warlock_invocation_4 "otherworldly_leap"
+      *goto level_up_warlock_5_second
+  *if (((not(warlock_invocation_1 = "eldritch_mind")) and (not(warlock_invocation_2 = "eldritch_mind"))) and (not(warlock_invocation_3 = "eldritch_mind")))
+    # Eldritch Mind. Your focus holds: concentration is harder to break.@{show_stat_hints  [Advantage on concentration saves]|}
+      *set warlock_invocation_4 "eldritch_mind"
+      *goto level_up_warlock_5_second
+  *if (((not(warlock_invocation_1 = "beguiling_influence")) and (not(warlock_invocation_2 = "beguiling_influence"))) and (not(warlock_invocation_3 = "beguiling_influence")))
+    # Beguiling Influence. Your patron lends you a silver tongue.@{show_stat_hints  [Deception and Persuasion]|}
+      *set warlock_invocation_4 "beguiling_influence"
+      *goto level_up_warlock_5_second
+  *if (((not(warlock_invocation_1 = "thief_of_five_fates")) and (not(warlock_invocation_2 = "thief_of_five_fates"))) and (not(warlock_invocation_3 = "thief_of_five_fates")))
+    # Thief of Five Fates. Lay Bane once each long rest with a pact slot.@{show_stat_hints  [Bane, once per long rest]|}
+      *set warlock_invocation_4 "thief_of_five_fates"
+      *goto level_up_warlock_5_second
+  *if (((((not(warlock_invocation_1 = "maddening_hex")) and (not(warlock_invocation_2 = "maddening_hex"))) and (not(warlock_invocation_3 = "maddening_hex"))) and ((held_hex) or (race = "hexblood"))) and (character_level >= 5))
+    # Maddening Hex. Your Hex racks its victim's mind, and those beside it.@{show_stat_hints  [Bonus action: Psychic]|}
+      *set warlock_invocation_4 "maddening_hex"
+      *goto level_up_warlock_5_second
+  # You have learned all you can for now.
+    *set warlock_invocation_4 "none"
+    *goto level_up_warlock_5_second
+
+*label level_up_warlock_5_second
+And the second.
+
+*choice
+  *if (((((not(warlock_invocation_1 = "agonizing_blast")) and (not(warlock_invocation_2 = "agonizing_blast"))) and (not(warlock_invocation_3 = "agonizing_blast"))) and (not(warlock_invocation_4 = "agonizing_blast"))) and (((warlock_cantrip = "eldritch_blast") or (warlock_cantrip_2 = "eldritch_blast")) or ((race_cantrip = "eldritch_blast") or (race_cantrip_2 = "eldritch_blast"))))
+    # Agonizing Blast. Add your Charisma modifier to Eldritch Blast damage.@{show_stat_hints  [Invocation: Agonizing Blast]|}
+      *set warlock_invocation_5 "agonizing_blast"
+      *goto level_up_warlock_5_spell
+  *if (((((not(warlock_invocation_1 = "repelling_blast")) and (not(warlock_invocation_2 = "repelling_blast"))) and (not(warlock_invocation_3 = "repelling_blast"))) and (not(warlock_invocation_4 = "repelling_blast"))) and (((warlock_cantrip = "eldritch_blast") or (warlock_cantrip_2 = "eldritch_blast")) or ((race_cantrip = "eldritch_blast") or (race_cantrip_2 = "eldritch_blast"))))
+    # Repelling Blast. Your Eldritch Blast knocks Large or smaller foes back.@{show_stat_hints  [Invocation: Repelling Blast]|}
+      *set warlock_invocation_5 "repelling_blast"
+      *goto level_up_warlock_5_spell
+  *if ((((not(warlock_invocation_1 = "armor_of_shadows")) and (not(warlock_invocation_2 = "armor_of_shadows"))) and (not(warlock_invocation_3 = "armor_of_shadows"))) and (not(warlock_invocation_4 = "armor_of_shadows")))
+    # Armor of Shadows. You can cast Mage Armor on yourself at will.@{show_stat_hints  [Invocation: Armor of Shadows]|}
+      *set warlock_invocation_5 "armor_of_shadows"
+      *goto level_up_warlock_5_spell
+  *if ((((not(warlock_invocation_1 = "fiendish_vigor")) and (not(warlock_invocation_2 = "fiendish_vigor"))) and (not(warlock_invocation_3 = "fiendish_vigor"))) and (not(warlock_invocation_4 = "fiendish_vigor")))
+    # Fiendish Vigor. You can cast False Life on yourself at will.@{show_stat_hints  [Invocation: Fiendish Vigor]|}
+      *set warlock_invocation_5 "fiendish_vigor"
+      *goto level_up_warlock_5_spell
+  *if ((((not(warlock_invocation_1 = "mask_of_many_faces")) and (not(warlock_invocation_2 = "mask_of_many_faces"))) and (not(warlock_invocation_3 = "mask_of_many_faces"))) and (not(warlock_invocation_4 = "mask_of_many_faces")))
+    # Mask of Many Faces. You can cast Disguise Self at will.@{show_stat_hints  [Invocation: Mask of Many Faces]|}
+      *set warlock_invocation_5 "mask_of_many_faces"
+      *goto level_up_warlock_5_spell
+  *if ((((not(warlock_invocation_1 = "devils_sight")) and (not(warlock_invocation_2 = "devils_sight"))) and (not(warlock_invocation_3 = "devils_sight"))) and (not(warlock_invocation_4 = "devils_sight")))
+    # Devil's Sight. Dungeon darkness no longer hinders you or uses up light.@{show_stat_hints  [Invocation: Devil's Sight]|}
+      *set warlock_invocation_5 "devils_sight"
+      *goto level_up_warlock_5_spell
+  *if ((((not(warlock_invocation_1 = "otherworldly_leap")) and (not(warlock_invocation_2 = "otherworldly_leap"))) and (not(warlock_invocation_3 = "otherworldly_leap"))) and (not(warlock_invocation_4 = "otherworldly_leap")))
+    # Otherworldly Leap. You can cast Jump on yourself at will.@{show_stat_hints  [Invocation: Otherworldly Leap]|}
+      *set warlock_invocation_5 "otherworldly_leap"
+      *goto level_up_warlock_5_spell
+  *if ((((not(warlock_invocation_1 = "eldritch_mind")) and (not(warlock_invocation_2 = "eldritch_mind"))) and (not(warlock_invocation_3 = "eldritch_mind"))) and (not(warlock_invocation_4 = "eldritch_mind")))
+    # Eldritch Mind. Your focus holds: concentration is harder to break.@{show_stat_hints  [Advantage on concentration saves]|}
+      *set warlock_invocation_5 "eldritch_mind"
+      *goto level_up_warlock_5_spell
+  *if ((((not(warlock_invocation_1 = "beguiling_influence")) and (not(warlock_invocation_2 = "beguiling_influence"))) and (not(warlock_invocation_3 = "beguiling_influence"))) and (not(warlock_invocation_4 = "beguiling_influence")))
+    # Beguiling Influence. Your patron lends you a silver tongue.@{show_stat_hints  [Deception and Persuasion]|}
+      *set warlock_invocation_5 "beguiling_influence"
+      *goto level_up_warlock_5_spell
+  *if ((((not(warlock_invocation_1 = "thief_of_five_fates")) and (not(warlock_invocation_2 = "thief_of_five_fates"))) and (not(warlock_invocation_3 = "thief_of_five_fates"))) and (not(warlock_invocation_4 = "thief_of_five_fates")))
+    # Thief of Five Fates. Lay Bane once each long rest with a pact slot.@{show_stat_hints  [Bane, once per long rest]|}
+      *set warlock_invocation_5 "thief_of_five_fates"
+      *goto level_up_warlock_5_spell
+  *if ((((((not(warlock_invocation_1 = "maddening_hex")) and (not(warlock_invocation_2 = "maddening_hex"))) and (not(warlock_invocation_3 = "maddening_hex"))) and (not(warlock_invocation_4 = "maddening_hex"))) and ((held_hex) or (race = "hexblood"))) and (character_level >= 5))
+    # Maddening Hex. Your Hex racks its victim's mind, and those beside it.@{show_stat_hints  [Bonus action: Psychic]|}
+      *set warlock_invocation_5 "maddening_hex"
+      *goto level_up_warlock_5_spell
+  # You have learned all you can for now.
+    *set warlock_invocation_5 "none"
+    *goto level_up_warlock_5_spell
+
+*label level_up_warlock_5_spell
 [b][⭐ New: A Sixth Spell][/b] Your patron opens one more working to you, and the third circle with it. Choose it.
 
 *choice
