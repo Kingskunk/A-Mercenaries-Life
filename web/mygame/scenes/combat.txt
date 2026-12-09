@@ -2001,6 +2001,7 @@
 *set combat_player_bonus_left 1
 *set combat_player_attacks_max 1
 *set combat_player_attacks_left 1
+*set combat_shift_free false
 *set combat_player_moves_max 1
 *set combat_player_moves_left 1
 *set combat_enemy_hp_override 999
@@ -3995,6 +3996,7 @@
   *set cbr_a_oa_i + 1
   *goto combat_begin_round_ally_oa_loop
 *set combat_player_disengaged false
+*set combat_shift_free false
 *set combat_hide_checked false
 *comment Start of a round: refill the budgets. Enemy disadvantage/advantage (Ray of Frost, Vicious Mockery, Brace,
 *comment pre-fight ambush) is no longer cleared here (2026-09-28) -- now that it's stored per-slot
@@ -4240,6 +4242,10 @@
 *comment Push Forward/Fall Back end here (2026-09-28), not fight_action_spent -- movement is its own budget now,
 *comment not the action. Always returns to the hub, same as every other _spent label.
 *gosub combat_spend_move
+*comment Tactical Shift's free step is this move: Disengage, held on for it alone, goes back off (fixed-value sets, replay-safe).
+*if (combat_shift_free)
+  *set combat_shift_free false
+  *set combat_player_disengaged false
 *comment Steady Aim needs a turn with no movement yet (a fixed-value set, replay-safe).
 *set combat_player_moved_round combat_round
 *comment Difficult Terrain does not prevent the ordinary step that just happened. It consumes the entire movement
@@ -8058,6 +8064,15 @@
       *line_break
       [b][🩸 Hit Points: ${hp_current} / ${hp_max}@{(combat_player_no_heal_slot > 0)  (Chilled)|}][/b]
       *line_break
+      *comment TACTICAL SHIFT (fighter 5, PHB'24; 2026-12-09): one step more, and that step provokes nothing. The bars on a Dash stop it (combat_eagle_dash_ok).
+      *comment Already Disengaged, every move is free anyway, so only the step is granted.
+      *if ((feature_tactical_shift) and (combat_eagle_dash_ok))
+        *gosub combat_grant_move
+        *if (not(combat_player_disengaged))
+          *set combat_shift_free true
+          *set combat_player_disengaged true
+        [b][👣 Tactical Shift: one more step, and the next one draws no strike][/b]
+        *line_break
       *goto fight_bonus_spent
 
   *if (combat_why_hunters_mark = "")

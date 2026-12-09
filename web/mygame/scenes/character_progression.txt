@@ -273,6 +273,7 @@
 *set feature_combat_inspiration false
 *set feature_dread_ambusher false
 *set feature_extra_attack false
+*set feature_tactical_shift false
 *set feature_steady_aim false
 *set feature_assassinate false
 *set feature_fiend_spells false
@@ -312,6 +313,8 @@
 *comment EXTRA ATTACK (2026-12-09, PHB'24): two attacks whenever you take the Attack action. combat_begin_round reads it into combat_player_attacks_max.
 *if ((((character_class = "fighter") or (character_class = "barbarian")) or (character_class = "ranger")) and (character_level >= 5))
   *set feature_extra_attack true
+*if ((character_class = "fighter") and (character_level >= 5))
+  *set feature_tactical_shift true
 *if ((character_class = "rogue") and (character_level >= 3))
   *set feature_steady_aim true
 *if ((character_class = "warlock") and (character_level >= 2))
@@ -3011,6 +3014,9 @@ And the second.
 *if ((((character_class = "fighter") or (character_class = "barbarian")) or (character_class = "ranger")) and (character_level = 5))
   *line_break
   [b][⭐ New: Extra Attack][/b] You attack twice, instead of once, whenever you take the Attack action on your turn.
+*if ((character_class = "fighter") and (character_level = 5))
+  *line_break
+  [b][⭐ New: Tactical Shift][/b] When you catch your Second Wind, you can also take one step that draws no opportunity attacks.
 *if ((character_class = "wizard") and (character_level = 5))
   *gosub level_up_wizard_5
 *if (((character_class = "warlock") and (character_level = 5)) and (feature_fiend_spells))

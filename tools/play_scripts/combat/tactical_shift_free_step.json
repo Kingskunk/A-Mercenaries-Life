@@ -1,0 +1,51 @@
+{
+  "_why": "Tactical Shift (2026-12-09, PHB'24): a level-5 fighter's Second Wind grants one more step, and the next step draws no opportunity attack; the step after it would.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 3,
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "hp_current": 50,
+    "hp_max": 80,
+    "character_level": 5,
+    "feature_extra_attack": true,
+    "combat_lib_1": "young_frost_giant",
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "fighter_action_surge_uses": 1,
+    "fighter_action_surge_max": 1,
+    "feature_tactical_shift": true,
+    "fighter_second_wind_uses": 2
+  },
+  "steps": [
+    {
+      "pick": "[Second Wind]"
+    },
+    {
+      "pick": "Fall back"
+    }
+  ],
+  "watch": [
+    "combat_player_moves_left",
+    "combat_player_disengaged",
+    "combat_shift_free",
+    "hp_current"
+  ],
+  "expect": {
+    "text": [
+      "Tactical Shift: one more step",
+      "You Fall Back"
+    ],
+    "vars": {
+      "combat_player_moves_left": 1,
+      "combat_player_disengaged": false,
+      "combat_shift_free": false,
+      "hp_current": 63
+    }
+  }
+}

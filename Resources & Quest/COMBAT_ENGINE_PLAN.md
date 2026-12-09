@@ -247,7 +247,7 @@ Not needed until a character can reach level 5 (no quest goes past level 3 yet).
 Already working at level 5: proficiency +3, cantrip dice, 3rd-level slots and pact slots, the bard's d8 Inspiration die, the rogue's 3d6 Sneak Attack, the level-5 spell picks and the Fiend's Fireball. Still to build, PHB'24, in order:
 
 - [x] **Extra Attack** (fighter, barbarian, ranger), built 2026-12-09: `feature_extra_attack` (refresh_features) sets `combat_player_attacks_max` to 2 at each round start. Action Surge grants a whole Attack action (two swings; three if surged after the first). True Strike and Booming Blade are Magic actions: they cannot follow a swing and leave no second one. Dual Shot spends one attack, so a level-5 ranger can loose two. The College of Valor (bard 6) only needs to set the flag.
-- [ ] **Fighter, Tactical Shift:** Second Wind also grants a half-speed move that provokes no opportunity attacks.
+- [x] **Fighter, Tactical Shift**, built 2026-12-09 (the user: a free step, since the map has no half move): Second Wind grants one more step (`combat_grant_move`, stopped by a Dash's bars) and holds Disengage on until the next move (`combat_shift_free`, cleared in fight_move_spent), so that step draws no strike and the normal move still does. While the step is pending, the Disengage action is not offered.
 - [ ] **Barbarian, Fast Movement:** +10 ft speed when not in heavy armor (what that means on the battle map's spots is to be decided).
 - [ ] **Bard, Font of Inspiration:** Bardic Inspiration comes back on a short rest as well as a long one.
 - [ ] **Rogue, Cunning Strike:** give up Sneak Attack dice for Poison (1d6), Trip (1d6) or Withdraw (1d6); a Constitution or Dexterity save against the rogue's DC.
