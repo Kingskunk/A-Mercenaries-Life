@@ -1361,7 +1361,7 @@ Jump to a system's test harness:
 *line_break
 HP and every class resource are refilled to full before each one, so every fight starts clean regardless of what the last one did.
 *line_break
-[b]Testing as: ${class_name}, level ${character_level}.[/b] Take level 2, then level 3, below to test their features. To go back to level 1, choose a preset again from the character menu: picking one always starts at level 1.
+[b]Testing as: ${class_name}, level ${character_level}.[/b] Take level 2, then 3, then 4, below to test their features. To go back to level 1, choose a preset again from the character menu: picking one always starts at level 1.
 
 *choice
   *if (character_level < 2)
@@ -1386,6 +1386,23 @@ HP and every class resource are refilled to full before each one, so every fight
       [b][⭐ Level ${character_level} | Max HP ${hp_max} | Proficiency +${prof_bonus}][/b]
       *gosub_scene character_progression level_up_banner
       *gosub_scene character_progression level_up_features
+      *page_break Back to the combat tests...
+      *goto dev_combat_test_hub
+  *if (character_level = 3)
+    # ⭐ Take Level 4 -- runs the real level-up (HP, slots, new spells and cantrips), then the feat
+      *set level_up_from 3
+      *gosub_scene character_progression do_level_up
+      [b]LEVEL ${character_level}[/b]
+      *line_break
+      [b][⭐ Level ${character_level} | Max HP ${hp_max} | Proficiency +${prof_bonus}][/b]
+      *gosub_scene character_progression level_up_banner
+      *gosub_scene character_progression level_up_features
+      *comment The feat (feats.txt) is taken on its own page, as in the dossier's level-up (choicescript_stats.txt codex_levelup_do), and comes back here.
+      *if (feats_taken < feats_due)
+        *set feat_back_to_dev true
+        *if (not(character_class = "fighter"))
+          *page_break On to the feat…
+        *goto_scene feats feat_from_levelup
       *page_break Back to the combat tests...
       *goto dev_combat_test_hub
   # 🌊 Silt-Lurker (Alderford cellar) -- 1 lacedon

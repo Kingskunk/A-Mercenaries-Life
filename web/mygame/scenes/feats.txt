@@ -994,8 +994,15 @@
   *gosub_scene equipment recalculate_proficiency
 [b][⭐ Feat: ${feat_last_title}][/b] ${feat_last_text}
 *if (feat_pick_id = "weapon_master")
+  *comment The weapon page ends at the dossier, wherever the feat began.
+  *set feat_back_to_dev false
   *page_break Choose the new kind of weapon…
   *goto_scene weapon_mastery mastery_change
+*comment A feat taken on the dev hub's level-4 step goes back to the combat tests (dev_hub.txt, feat_back_to_dev).
+*if (feat_back_to_dev)
+  *page_break Back to the combat tests…
+  *set feat_back_to_dev false
+  *goto_scene dev_hub dev_combat_test_hub
 *page_break Back to the dossier…
 *goto_scene choicescript_stats
 
