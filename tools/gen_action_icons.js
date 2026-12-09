@@ -55,6 +55,7 @@ const MAP = {
   command_flee: "Spell/Command_Flee_Icon.webp",
   command_grovel: "Spell/Command_Grovel_Icon.webp",
   command_halt: "Spell/Command_Halt_Icon.webp",
+  activate_witch_bolt: "Spell/Activate_Witch_Bolt_Icon.webp",   // Witch Bolt's bonus-action zap (2026-12-09)
   // Chromatic Orb (2026-12-09): each element in the fly-out wears its own orb.
   chromatic_orb_acid: "Spell/Chromatic_Orb_Acid_Icon.webp",
   chromatic_orb_cold: "Spell/Chromatic_Orb_Cold_Icon.webp",

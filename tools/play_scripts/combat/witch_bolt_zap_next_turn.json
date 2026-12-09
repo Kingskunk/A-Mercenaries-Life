@@ -1,0 +1,46 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "seed": 7,
+  "preset": "Cadre Force-Weaver",
+  "_why": "Witch Bolt (2026-12-09, 2024 rules): a wizard casts it at 1st level (a slot spent, concentration), the arc holds hit or miss, and on the next turn Activate Witch Bolt deals 1d12 lightning as a bonus action with no roll.",
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "character_level": 3,
+    "spell_slots_max_1": 4,
+    "spell_slots_1": 4,
+    "spell_slots_max_2": 2,
+    "spell_slots_2": 2,
+    "combat_lib_1": "swordsman",
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "wizard_spell_2": "witch_bolt",
+    "held_witch_bolt": true,
+    "prepared_witch_bolt": true
+  },
+  "steps": [
+    {
+      "pick": "[Witch Bolt: 1st level]"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "[Activate Witch Bolt]"
+    }
+  ],
+  "watch": [
+    "spell_slots_1",
+    "combat_player_concentrating",
+    "witch_bolt_target",
+    "combat_enemy1_hp",
+    "combat_player_bonus_left"
+  ]
+}

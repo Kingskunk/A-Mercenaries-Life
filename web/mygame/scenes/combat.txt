@@ -106,6 +106,9 @@
     *set {(("combat_enemy" & fss_i) & "_blinded_dc")} 0
     *set {(("combat_enemy" & fss_i) & "_outlined")} 0
     *set {(("combat_enemy" & fss_i) & "_laughing")} 0
+    *set {(("combat_enemy" & fss_i) & "_enfeebled")} 0
+    *set {(("combat_enemy" & fss_i) & "_drowsy")} 0
+    *set {(("combat_enemy" & fss_i) & "_asleep")} 0
     *set {(("combat_enemy" & fss_i) & "_slowed")} 0
     *set {(("combat_enemy" & fss_i) & "_off_guard")} 0
     *set {(("combat_enemy" & fss_i) & "_off_guard_dc")} 0
@@ -172,6 +175,9 @@
     *set {(("combat_ally" & fss_i) & "_blinded_dc")} 0
     *set {(("combat_ally" & fss_i) & "_outlined")} 0
     *set {(("combat_ally" & fss_i) & "_laughing")} 0
+    *set {(("combat_ally" & fss_i) & "_enfeebled")} 0
+    *set {(("combat_ally" & fss_i) & "_drowsy")} 0
+    *set {(("combat_ally" & fss_i) & "_asleep")} 0
     *set {(("combat_ally" & fss_i) & "_slowed")} 0
     *set {(("combat_ally" & fss_i) & "_off_guard")} 0
     *set {(("combat_ally" & fss_i) & "_off_guard_dc")} 0
@@ -279,6 +285,8 @@
 *set blade_ward_rounds 0
 *set blade_ward_just_cast false
 *set mirror_images 0
+*set witch_bolt_target 0
+*set combat_wb_zap_on false
 *set dodge_active false
 *comment A Rage ending lifts its spell block (equipment.txt recalculate_proficiency); recalculated only then, so other fights are untouched.
 *if (is_raging)
@@ -1320,6 +1328,8 @@
 *set blade_ward_rounds 0
 *set blade_ward_just_cast false
 *set mirror_images 0
+*set witch_bolt_target 0
+*set combat_wb_zap_on false
 *set dodge_active false
 *comment A Rage ending lifts its spell block (equipment.txt recalculate_proficiency); recalculated only then, so other fights are untouched.
 *if (is_raging)
@@ -1663,8 +1673,17 @@
   *set {(fc_p & "outlined_dc")} 0
   *set {(fc_p & "outlined_src")} ""
   *set {(fc_p & "laughing")} 0
+  *set {(fc_p & "enfeebled")} 0
+  *set {(fc_p & "drowsy")} 0
+  *set {(fc_p & "asleep")} 0
   *set {(fc_p & "laughing_dc")} 0
+  *set {(fc_p & "enfeebled_dc")} 0
+  *set {(fc_p & "drowsy_dc")} 0
+  *set {(fc_p & "asleep_dc")} 0
   *set {(fc_p & "laughing_src")} ""
+  *set {(fc_p & "enfeebled_src")} ""
+  *set {(fc_p & "drowsy_src")} ""
+  *set {(fc_p & "asleep_src")} ""
   *set {(fc_p & "slowed_src")} ""
   *set {(fc_p & "concentrating")} "none"
   *set {(fc_p & "spell_base_applied")} false
@@ -1816,7 +1835,13 @@
   *set {(("combat_ally" & fc_a_i) & "_outlined")} 0
   *set {(("combat_ally" & fc_a_i) & "_outlined_src")} ""
   *set {(("combat_ally" & fc_a_i) & "_laughing")} 0
+  *set {(("combat_ally" & fc_a_i) & "_enfeebled")} 0
+  *set {(("combat_ally" & fc_a_i) & "_drowsy")} 0
+  *set {(("combat_ally" & fc_a_i) & "_asleep")} 0
   *set {(("combat_ally" & fc_a_i) & "_laughing_src")} ""
+  *set {(("combat_ally" & fc_a_i) & "_enfeebled_src")} ""
+  *set {(("combat_ally" & fc_a_i) & "_drowsy_src")} ""
+  *set {(("combat_ally" & fc_a_i) & "_asleep_src")} ""
   *set {(("combat_ally" & fc_a_i) & "_slowed")} 0
   *set {(("combat_ally" & fc_a_i) & "_off_guard")} 0
   *set {(("combat_ally" & fc_a_i) & "_off_guard_dc")} 0
@@ -1870,7 +1895,13 @@
 *set combat_player_outlined 0
 *set combat_player_outlined_src ""
 *set combat_player_laughing 0
+*set combat_player_enfeebled 0
+*set combat_player_drowsy 0
+*set combat_player_asleep 0
 *set combat_player_laughing_src ""
+*set combat_player_enfeebled_src ""
+*set combat_player_drowsy_src ""
+*set combat_player_asleep_src ""
 *set combat_player_slowed 0
 *set combat_player_off_guard 0
 *set combat_player_off_guard_dc 0
@@ -2317,6 +2348,10 @@
   *set spell_range_tag "ranged"
 *if (check_skill = "Ray of Enfeeblement")
   *set spell_range_tag "ranged"
+*if (check_skill = "Witch Bolt")
+  *set spell_range_tag "ranged"
+*if (check_skill = "Sleep")
+  *set spell_range_tag "ranged"
 *if (check_skill = "Ray of Frost")
   *if (spell_range_at > combat_reach_medium)
     *set spell_in_range false
@@ -2378,6 +2413,12 @@
   *if (spell_range_at > combat_reach_medium)
     *set spell_in_range false
 *if (check_skill = "Ray of Enfeeblement")
+  *if (spell_range_at > combat_reach_medium)
+    *set spell_in_range false
+*if (check_skill = "Witch Bolt")
+  *if (spell_range_at > combat_reach_medium)
+    *set spell_in_range false
+*if (check_skill = "Sleep")
   *if (spell_range_at > combat_reach_medium)
     *set spell_in_range false
 *if (spell_range_tag = "close")
@@ -5177,6 +5218,8 @@
 *temp spell_reach_ok_shatter combat_in_medium
 *temp spell_reach_ok_scorching_ray combat_in_long
 *temp spell_reach_ok_ray_of_enfeeblement combat_in_medium
+*temp spell_reach_ok_witch_bolt combat_in_medium
+*temp spell_reach_ok_sleep combat_in_medium
 *comment GEN:END spell_reach_flags
 *comment Tell the player why a short-reach spell or weapon has gone from the menu, instead of letting it vanish without a word.
 *if ((combat_in_long) and (not(combat_in_medium)))
@@ -5566,6 +5609,11 @@
 *if (((((held_faerie_fire) or (race_cantrip = "faerie_fire")) or (race_cantrip_2 = "faerie_fire")) and ((not(class_prepares)) or (prepared_faerie_fire))) or (known_faerie_fire))
   *gosub combat_eval_spell_why "action" cw_slot_any false "" spell_reach_ok_faerie_fire
   *set combat_why_faerie_fire combat_why_res
+*comment SLEEP (2026-12-09, 2024 rules): every foe at one spot, as Faerie Fire. No upcast in 2024, so one button, the lowest slot.
+*temp combat_why_sleep "unowned"
+*if (((held_sleep) and ((not(class_prepares)) or (prepared_sleep))) or (known_sleep))
+  *gosub combat_eval_spell_why "action" cw_slot_any false "" spell_reach_ok_sleep
+  *set combat_why_sleep combat_why_res
 *temp combat_why_hideous_laughter "unowned"
 *temp combat_why_hideous_laughter_2 "unowned"
 *temp combat_why_hideous_laughter_3 "unowned"
@@ -5695,6 +5743,29 @@
   *if ((combat_has_pool_3) or (slot_left_3 > 0))
     *gosub combat_eval_spell_why "action" cw_slot_3 false "" spell_reach_ok_ray_of_sickness
     *set combat_why_ray_of_sickness_3 combat_why_res
+*comment WITCH BOLT (2026-12-09, 2024 rules): a 1st-level attack spell that upcasts (+1d12 per level above 1st) like Ray of Sickness. While the player concentrates
+*comment on it, each later turn offers the zap: a bonus action, 1d12 lightning at the bolt's foe, no roll. The zap needs that foe alive and within medium reach.
+*temp combat_why_witch_bolt "unowned"
+*temp combat_why_witch_bolt_2 "unowned"
+*temp combat_why_witch_bolt_3 "unowned"
+*if (((held_witch_bolt) and ((not(class_prepares)) or (prepared_witch_bolt))) or (known_witch_bolt))
+  *if ((combat_has_pool_1) or (pact_slots_max = 0))
+    *gosub combat_eval_spell_why "action" cw_slot_1 false "" spell_reach_ok_witch_bolt
+    *set combat_why_witch_bolt combat_why_res
+  *if ((combat_has_pool_2) or (slot_left_2 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_2 false "" spell_reach_ok_witch_bolt
+    *set combat_why_witch_bolt_2 combat_why_res
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_3 false "" spell_reach_ok_witch_bolt
+    *set combat_why_witch_bolt_3 combat_why_res
+*temp combat_why_witch_bolt_zap "unowned"
+*if ((combat_player_concentrating = "witch_bolt") and (witch_bolt_target > 0))
+  *temp cw_wbz_spec ""
+  *if (combat_round <= witch_bolt_round)
+    *set cw_wbz_spec "already_active"
+  *temp cw_wbz_reach ({(("combat_enemy" & witch_bolt_target) & "_range")} <= combat_reach_medium)
+  *gosub combat_eval_spell_why "bonus" "" false cw_wbz_spec cw_wbz_reach
+  *set combat_why_witch_bolt_zap combat_why_res
 *comment Chromatic Orb and Ice Knife (2026-12-09): 1st-level attack spells, offered at 1st level only.
 *temp combat_why_chromatic_orb "unowned"
 *temp combat_why_chromatic_orb_2 "unowned"
@@ -6630,6 +6701,28 @@
       *set combat_cast_at_level 3
       *goto fight_cast_ray_of_sickness
 
+  *if (combat_why_witch_bolt = "")
+    # [b][ACTION][/b] [b][Witch Bolt: 1st level][/b] Fasten an arc of lightning to ${combat_med_epithet}.@{show_stat_hints  [Concentration; 2d12, then 1d12 each turn]|}
+      *set combat_cast_at_level 1
+      *goto fight_cast_witch_bolt
+  *if (combat_why_witch_bolt_2 = "")
+    # [b][ACTION][/b] [b][Witch Bolt: 2nd level][/b] A heavier arc of lightning: 3d12 instead of 2d12.
+      *set combat_cast_at_level 2
+      *goto fight_cast_witch_bolt
+  *if (combat_why_witch_bolt_3 = "")
+    # [b][ACTION][/b] [b][Witch Bolt: 3rd level][/b] A heavier arc of lightning: 4d12 instead of 2d12.
+      *set combat_cast_at_level 3
+      *goto fight_cast_witch_bolt
+  *if (combat_why_witch_bolt_zap = "")
+    # [b][BONUS ACTION][/b] [b][Activate Witch Bolt][/b] Send lightning down the arc again.@{show_stat_hints  [1d12 Lightning, no roll]|}
+      *set combat_player_chosen_target witch_bolt_target
+      *set combat_active_target witch_bolt_target
+      *gosub fight_sync_target_in
+      *set combat_wb_zap_on true
+      *gosub_scene combat_spells resolve_witch_bolt_zap
+      *gosub fight_tail_break
+      *goto fight_check_enemy_hp
+
   *comment CHROMATIC ORB (2026-12-09): one option per element; fight_cast_chromatic_orb reads combat_orb_element. The 2024 leap to a second foe on matching dice is not modeled.
   *if (combat_why_chromatic_orb = "")
     # [b][ACTION][/b] [b][Chromatic Orb: 1st level, Acid][/b] Hurl a hissing orb of acid at ${combat_enemy_epithet}.
@@ -7305,6 +7398,14 @@
       *gosub fight_target_multi_clear
       *set combat_mm_spell "hold_person"
       *goto fight_target_multi
+
+  *if (combat_why_sleep = "")
+    # [b][ACTION][/b] [b][Sleep][/b] Lay a drowsy hush over ${combat_med_epithet} and anyone beside them.@{show_stat_hints  [Wisdom Save]|}
+      *gosub_scene combat_movement fight_pick_target
+      *gosub_scene combat_movement fight_retarget_by_class "medium"
+      *set combat_current_spell_id "sleep"
+      *gosub_scene combat_spells resolve_cast_sleep
+      *goto fight_action_spent
 
   *if (combat_why_faerie_fire = "")
     # [b][ACTION][/b] [b][Faerie Fire][/b] Wash ${combat_med_epithet} and anyone beside them in clinging light.@{show_stat_hints  [Dexterity Save]|}
@@ -9543,6 +9644,52 @@ ${combat_dw_dmg_banner}
 *gosub fight_tail_break
 *goto fight_check_enemy_hp
 
+*comment WITCH BOLT (2026-12-09, 2024 rules): a ranged spell attack, 2d12 lightning (+1d12 per level above 1st) on a hit. The slot is spent and concentration
+*comment begins on the cast, hit or miss: the arc holds even after a miss, so the zap (Activate Witch Bolt) is offered on later turns either way.
+*label fight_cast_witch_bolt
+*gosub_scene combat_movement fight_pick_target
+*gosub_scene combat_movement fight_retarget_by_class "medium"
+*set combat_current_spell_id "witch_bolt"
+*gosub_scene combat_prose pick_spell_flavor
+*gosub_scene combat_spells spend_spell_slot combat_cast_at_level
+*gosub_scene combat_dice concentration_begin "combat_player_" "witch_bolt"
+*set witch_bolt_target combat_active_target
+*set witch_bolt_round combat_round
+*if (not(combat_conc_ended_banner = ""))
+  ${combat_conc_ended_banner}
+  *line_break
+*set check_stat casting_stat
+*set check_dc combat_enemy_ac
+*set check_skill "Witch Bolt"
+*set check_add_prof_bonus true
+*gosub spell_range_of
+*gosub combat_apply_player_ranged_terrain
+*if (spell_penalty_result)
+  *set disadvantage true
+  *set combat_reach_pinned true
+*gosub combat_hidden_attack_roll
+*gosub_scene dice_engine roll_d20_check
+*if (check_success)
+  *gosub_scene combat_spells resolve_cast_witch_bolt
+  *if (combat_enemy_hp <= 0)
+    *gosub_scene combat_prose pick_spell_death_flavor
+*set combat_cast_at_level 1
+*if (check_success)
+  *if (combat_enemy_hp <= 0)
+    ${fdh}
+    *line_break
+    [b][@{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} Lightning damage${combat_outgoing_dmg_suffix}][/b]
+  *else
+    ${fsh}
+    *line_break
+    [b][⚡ Witch Bolt: Hit | ${combat_player_dmg_dealt} Lightning damage${combat_outgoing_dmg_suffix} | Concentration][/b]
+*else
+  ${fsm}
+  *line_break
+  [b][💨 Miss | ⚡ The arc holds | Concentration][/b]
+*gosub fight_tail_break
+*goto fight_check_enemy_hp
+
 *comment ICE KNIFE (2026-12-09): a ranged spell attack with a shard of ice, 1d10 piercing on a hit; then the shard bursts at the target's spot, hit or
 *comment miss, and the target and every other foe there make a Dexterity save or take 2d6 cold (the spell's data, through resolve_spot_burst).
 *label fight_cast_ice_knife
@@ -10418,6 +10565,11 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
   *set combat_player_chosen_target 0
 *if ((fceh_offhand) and (fceh_offhand_free))
   *goto fight_round_hub
+*comment Witch Bolt's zap (Activate Witch Bolt) spends the bonus action.
+*if (combat_wb_zap_on)
+  *set combat_wb_zap_on false
+  *set combat_player_chosen_target 0
+  *goto fight_bonus_spent
 *if ((fceh_offhand) or (fceh_hew))
   *goto fight_bonus_spent
 *if (fceh_is_attack)
@@ -12706,6 +12858,22 @@ ${fes_banner}
         *gosub_scene combat_prose flavor_hideous_laughter_turn
         *line_break
         [b][🤣 ${combat_enemy_name} is Laughing: turn lost][/b]
+        *line_break
+        *set combat_turn_advanced_this_page true
+        *set cnt_stun_stop true
+    *comment SLEEP (2026-12-09): drowsy (Incapacitated) or asleep (Unconscious), so the whole turn is lost. A drowsy foe's second save runs in condition_tick below.
+    *if ((not(cnt_stun_stop)) and (not((combat_player_surprise) and (cnt_first_pass))))
+      *temp cnt_asleep {(("combat_enemy" & cnt_slot) & "_asleep")}
+      *temp cnt_drowsy {(("combat_enemy" & cnt_slot) & "_drowsy")}
+      *if ((cnt_asleep > 0) or (cnt_drowsy > 0))
+        *if (cnt_asleep > 0)
+          $!{combat_enemy_epithet} lies slumped where they fell, breathing slow and deep.
+          *line_break
+          [b][💤 ${combat_enemy_name} is Asleep: turn lost][/b]
+        *else
+          $!{combat_enemy_epithet} sways on their feet, eyelids drooping, fighting to stay awake.
+          *line_break
+          [b][🥱 ${combat_enemy_name} is Drowsy: turn lost][/b]
         *line_break
         *set combat_turn_advanced_this_page true
         *set cnt_stun_stop true

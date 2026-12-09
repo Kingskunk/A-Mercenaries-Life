@@ -941,6 +941,8 @@
 *set held_mirror_image false
 *set held_heroism false
 *set held_ray_of_enfeeblement false
+*set held_witch_bolt false
+*set held_sleep false
 *gosub book_scan "wizard_spell" 12
 *gosub book_scan "warlock_spell" 6
 *gosub book_scan "bard_spell" 8
@@ -993,6 +995,8 @@
 *set known_mirror_image (((((held_mirror_image) or (race_cantrip = "mirror_image")) or (race_cantrip_2 = "mirror_image")) and ((not(class_prepares)) or (prepared_mirror_image))) and (not(spells_blocked)))
 *set known_heroism (((((held_heroism) or (race_cantrip = "heroism")) or (race_cantrip_2 = "heroism")) and ((not(class_prepares)) or (prepared_heroism))) and (not(spells_blocked)))
 *set known_ray_of_enfeeblement (((((held_ray_of_enfeeblement) or (race_cantrip = "ray_of_enfeeblement")) or (race_cantrip_2 = "ray_of_enfeeblement")) and ((not(class_prepares)) or (prepared_ray_of_enfeeblement))) and (not(spells_blocked)))
+*set known_witch_bolt (((((held_witch_bolt) or (race_cantrip = "witch_bolt")) or (race_cantrip_2 = "witch_bolt")) and ((not(class_prepares)) or (prepared_witch_bolt))) and (not(spells_blocked)))
+*set known_sleep (((((held_sleep) or (race_cantrip = "sleep")) or (race_cantrip_2 = "sleep")) and ((not(class_prepares)) or (prepared_sleep))) and (not(spells_blocked)))
 *comment GEN:END spell_book_refresh
 *comment Otherworldly Leap lets the Warlock cast Jump, so the Warlock knows it.
 *if ((inv_otherworldly_leap) and (not(spells_blocked)))
@@ -1169,6 +1173,10 @@
   *set held_heroism true
 *if (hm_id = "ray_of_enfeeblement")
   *set held_ray_of_enfeeblement true
+*if (hm_id = "witch_bolt")
+  *set held_witch_bolt true
+*if (hm_id = "sleep")
+  *set held_sleep true
 *return
 
 *comment BOOK CLEAR EXTRA: empties every slot after the first of every class (the Dev Hub's reset back to a level 1 loadout; a preset then sets slot 1 itself).
@@ -1272,6 +1280,8 @@
 *set prepared_mirror_image false
 *set prepared_heroism false
 *set prepared_ray_of_enfeeblement false
+*set prepared_witch_bolt false
+*set prepared_sleep false
 *set prepared_count 0
 *set prepared_count (prepared_count + 0)
 *return
@@ -1516,6 +1526,16 @@
     *set prepared_count + 1
   *else
     *set prepared_ray_of_enfeeblement false
+*if (prepared_witch_bolt)
+  *if (held_witch_bolt)
+    *set prepared_count + 1
+  *else
+    *set prepared_witch_bolt false
+*if (prepared_sleep)
+  *if (held_sleep)
+    *set prepared_count + 1
+  *else
+    *set prepared_sleep false
 *return
 
 *comment PREPARE SET: carry one spell, or put it back. prepare_set "magic_missile" true. It refuses to carry what is not in the book, and refuses to go
@@ -2043,6 +2063,28 @@
       *else
         *set prepared_ray_of_enfeeblement false
         *set prepare_result "cleared"
+  *if (ps_id = "witch_bolt")
+    *if (held_witch_bolt)
+      *if (ps_on)
+        *if ((prepared_witch_bolt) or (prepared_count < prepared_max))
+          *set prepared_witch_bolt true
+          *set prepare_result "set"
+        *else
+          *set prepare_result "full"
+      *else
+        *set prepared_witch_bolt false
+        *set prepare_result "cleared"
+  *if (ps_id = "sleep")
+    *if (held_sleep)
+      *if (ps_on)
+        *if ((prepared_sleep) or (prepared_count < prepared_max))
+          *set prepared_sleep true
+          *set prepare_result "set"
+        *else
+          *set prepare_result "full"
+      *else
+        *set prepared_sleep false
+        *set prepare_result "cleared"
   *if ((prepare_result = "set") or (prepare_result = "cleared"))
     *gosub prepare_count
     *gosub refresh_known_spells
@@ -2200,6 +2242,12 @@
   *if (((not(prepared_ray_of_enfeeblement)) and (held_ray_of_enfeeblement)) and (prepared_count < prepared_max))
     *set prepared_ray_of_enfeeblement true
     *set prepared_count + 1
+  *if (((not(prepared_witch_bolt)) and (held_witch_bolt)) and (prepared_count < prepared_max))
+    *set prepared_witch_bolt true
+    *set prepared_count + 1
+  *if (((not(prepared_sleep)) and (held_sleep)) and (prepared_count < prepared_max))
+    *set prepared_sleep true
+    *set prepared_count + 1
   *gosub refresh_known_spells
 *return
 
@@ -2295,6 +2343,10 @@
   *set spell_desc_text "Mirror Image: three copies of you step out of the air and move as you move, and a foe who swings at you is as likely to cut one of them."
 *if (sd_id = "ray_of_enfeeblement")
   *set spell_desc_text "Ray of Enfeeblement: a black beam that saps the strength from whatever it touches, so its swings come slow and land soft."
+*if (sd_id = "witch_bolt")
+  *set spell_desc_text "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
+*if (sd_id = "sleep")
+  *set spell_desc_text "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
 *return
 
 *comment CAN COPY SPELL: may this character write this spell into their book, and what would it cost? Sets copy_result and copy_cost, and
@@ -2314,7 +2366,7 @@
 *if (character_class = "wizard")
   *gosub book_free_count "wizard_spell" 12
   *set copy_result "not_on_list"
-  *if ((cc_id = "absorb_elements") or ((cc_id = "ray_of_sickness") or ((cc_id = "alarm") or ((cc_id = "cause_fear") or ((cc_id = "comprehend_languages") or ((cc_id = "detect_magic") or ((cc_id = "false_life") or ((cc_id = "feather_fall") or ((cc_id = "grease") or ((cc_id = "identify") or ((cc_id = "jump") or ((cc_id = "mage_armor") or ((cc_id = "magic_missile") or ((cc_id = "shield") or ((cc_id = "burning_hands") or ((cc_id = "thunderwave") or ((cc_id = "chromatic_orb") or ((cc_id = "ice_knife") or (cc_id = "hideous_laughter")))))))))))))))))))
+  *if ((cc_id = "absorb_elements") or ((cc_id = "ray_of_sickness") or ((cc_id = "alarm") or ((cc_id = "cause_fear") or ((cc_id = "comprehend_languages") or ((cc_id = "detect_magic") or ((cc_id = "false_life") or ((cc_id = "feather_fall") or ((cc_id = "grease") or ((cc_id = "identify") or ((cc_id = "jump") or ((cc_id = "mage_armor") or ((cc_id = "magic_missile") or ((cc_id = "shield") or ((cc_id = "burning_hands") or ((cc_id = "thunderwave") or ((cc_id = "chromatic_orb") or ((cc_id = "ice_knife") or ((cc_id = "hideous_laughter") or ((cc_id = "witch_bolt") or (cc_id = "sleep")))))))))))))))))))))
     *set copy_cost 10
     *set copy_result "ok"
   *if ((cc_id = "blindness") or ((cc_id = "hold_person") or ((cc_id = "web") or ((cc_id = "shatter") or ((cc_id = "scorching_ray") or ((cc_id = "misty_step") or ((cc_id = "invisibility") or ((cc_id = "blur") or ((cc_id = "mirror_image") or (cc_id = "ray_of_enfeeblement"))))))))))
@@ -2407,6 +2459,12 @@
       *set copy_result "already_known"
   *if (cc_id = "ray_of_enfeeblement")
     *if (held_ray_of_enfeeblement)
+      *set copy_result "already_known"
+  *if (cc_id = "witch_bolt")
+    *if (held_witch_bolt)
+      *set copy_result "already_known"
+  *if (cc_id = "sleep")
+    *if (held_sleep)
       *set copy_result "already_known"
 *if (copy_result = "ok")
   *if (book_room_left < 1)
@@ -2634,7 +2692,11 @@ And the second.
     # Unseen Servant. An invisible servant that fetches and carries.@{show_stat_hints  [Spell: Unseen Servant]|}
       *gosub_scene character_progression learn_spell "warlock" "unseen_servant" "Unseen Servant—an invisible, mindless force you can summon to fetch, carry, clean, or open things at your spoken command."
       *goto level_up_warlock_2_done
-  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and held_unseen_servant))))))))
+  *if (not(held_witch_bolt))
+    # Witch Bolt. An arc of lightning that holds on to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, then 1d12 each turn]|}
+      *gosub_scene character_progression learn_spell "warlock" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
+      *goto level_up_warlock_2_done
+  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and held_witch_bolt)))))))))
     # You have learned all you can for now.
       *goto level_up_warlock_2_done
   *comment GEN:END warlock_lvl2_pick
@@ -2714,7 +2776,11 @@ And the second.
     # Ray of Enfeeblement. Drain the strength from a foe's blows.@{show_stat_hints  [Constitution save; its blows weaken]|}
       *gosub_scene character_progression learn_spell "warlock" "ray_of_enfeeblement" "Ray of Enfeeblement: a black beam that saps the strength from whatever it touches, so its swings come slow and land soft."
       *goto level_up_warlock_3_done
-  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and (held_shatter and (held_misty_step and (held_invisibility and (held_mirror_image and held_ray_of_enfeeblement))))))))))))))
+  *if (not(held_witch_bolt))
+    # Witch Bolt. An arc of lightning that holds on to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, then 1d12 each turn]|}
+      *gosub_scene character_progression learn_spell "warlock" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
+      *goto level_up_warlock_3_done
+  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and (held_shatter and (held_misty_step and (held_invisibility and (held_mirror_image and (held_ray_of_enfeeblement and held_witch_bolt)))))))))))))))
     # You have learned all you can for now.
       *goto level_up_warlock_3_done
   *comment GEN:END warlock_lvl3_pick
@@ -3283,7 +3349,11 @@ And a second.
     # Heroism. Courage, and fresh grit every turn.@{show_stat_hints  [Immune to fear; temporary HP each turn]|}
       *gosub_scene character_progression learn_spell "bard" "heroism" "Heroism: a steadiness settles into you that no fear can shake, and every breath brings back a little of the grit the fight has worn away."
       *goto level_up_bard_2_done
-  *if ((held_bane and (held_charm_person and (held_comprehend_languages and (held_cure_wounds and (held_detect_magic and ((held_disguise_self or (race = "hexblood")) and (held_dissonant_whispers and (held_healing_word and (held_speak_with_animals and (held_thunderwave and (held_faerie_fire and (held_hideous_laughter and held_heroism)))))))))))))
+  *if (not(held_sleep))
+    # Sleep. A drowsy hush over every foe at one spot.@{show_stat_hints  [Wisdom save; drowsy, then asleep]|}
+      *gosub_scene character_progression learn_spell "bard" "sleep" "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
+      *goto level_up_bard_2_done
+  *if ((held_bane and (held_charm_person and (held_comprehend_languages and (held_cure_wounds and (held_detect_magic and ((held_disguise_self or (race = "hexblood")) and (held_dissonant_whispers and (held_healing_word and (held_speak_with_animals and (held_thunderwave and (held_faerie_fire and (held_hideous_laughter and (held_heroism and held_sleep))))))))))))))
     # You have learned all you can for now.
       *goto level_up_bard_2_done
   *comment GEN:END bard_lvl2_pick
@@ -3370,7 +3440,11 @@ And a second.
     # Heroism. Courage, and fresh grit every turn.@{show_stat_hints  [Immune to fear; temporary HP each turn]|}
       *gosub_scene character_progression learn_spell "bard" "heroism" "Heroism: a steadiness settles into you that no fear can shake, and every breath brings back a little of the grit the fight has worn away."
       *goto level_up_bard_3_done
-  *if ((held_bane and (held_charm_person and (held_comprehend_languages and (held_cure_wounds and (held_detect_magic and ((held_disguise_self or (race = "hexblood")) and (held_dissonant_whispers and (held_healing_word and (held_speak_with_animals and (held_thunderwave and (held_faerie_fire and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_shatter and (held_invisibility and held_heroism)))))))))))))))))
+  *if (not(held_sleep))
+    # Sleep. A drowsy hush over every foe at one spot.@{show_stat_hints  [Wisdom save; drowsy, then asleep]|}
+      *gosub_scene character_progression learn_spell "bard" "sleep" "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
+      *goto level_up_bard_3_done
+  *if ((held_bane and (held_charm_person and (held_comprehend_languages and (held_cure_wounds and (held_detect_magic and ((held_disguise_self or (race = "hexblood")) and (held_dissonant_whispers and (held_healing_word and (held_speak_with_animals and (held_thunderwave and (held_faerie_fire and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_shatter and (held_invisibility and (held_heroism and held_sleep))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_bard_3_done
   *comment GEN:END bard_lvl3_pick
@@ -3509,7 +3583,15 @@ And a second.
     # Hideous Laughter. Drop one foe in helpless laughter.@{show_stat_hints  [Wisdom save; Prone, loses its turns]|}
       *gosub_scene character_progression learn_spell "wizard" "hideous_laughter" "Hideous Laughter—a joke only the target can hear, and it lands. They fall down laughing, helpless to rise or fight, until their will breaks the spell."
       *goto level_up_wizard_2_spell_second
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and held_hideous_laughter)))))))))))))))))))
+  *if (not(held_witch_bolt))
+    # Witch Bolt. An arc of lightning that holds on to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, then 1d12 each turn]|}
+      *gosub_scene character_progression learn_spell "wizard" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
+      *goto level_up_wizard_2_spell_second
+  *if (not(held_sleep))
+    # Sleep. A drowsy hush over every foe at one spot.@{show_stat_hints  [Wisdom save; drowsy, then asleep]|}
+      *gosub_scene character_progression learn_spell "wizard" "sleep" "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
+      *goto level_up_wizard_2_spell_second
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_witch_bolt and held_sleep)))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_2_spell_second
   *comment GEN:END wizard_lvl2_pick_1
@@ -3596,7 +3678,15 @@ And a second.
     # Hideous Laughter. Drop one foe in helpless laughter.@{show_stat_hints  [Wisdom save; Prone, loses its turns]|}
       *gosub_scene character_progression learn_spell "wizard" "hideous_laughter" "Hideous Laughter—a joke only the target can hear, and it lands. They fall down laughing, helpless to rise or fight, until their will breaks the spell."
       *goto level_up_wizard_2_done
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and held_hideous_laughter)))))))))))))))))))
+  *if (not(held_witch_bolt))
+    # Witch Bolt. An arc of lightning that holds on to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, then 1d12 each turn]|}
+      *gosub_scene character_progression learn_spell "wizard" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
+      *goto level_up_wizard_2_done
+  *if (not(held_sleep))
+    # Sleep. A drowsy hush over every foe at one spot.@{show_stat_hints  [Wisdom save; drowsy, then asleep]|}
+      *gosub_scene character_progression learn_spell "wizard" "sleep" "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
+      *goto level_up_wizard_2_done
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_witch_bolt and held_sleep)))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_2_done
   *comment GEN:END wizard_lvl2_pick_2
@@ -3728,7 +3818,15 @@ And a second.
     # Ray of Enfeeblement. Drain the strength from a foe's blows.@{show_stat_hints  [Constitution save; its blows weaken]|}
       *gosub_scene character_progression learn_spell "wizard" "ray_of_enfeeblement" "Ray of Enfeeblement: a black beam that saps the strength from whatever it touches, so its swings come slow and land soft."
       *goto level_up_wizard_3_second
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and held_ray_of_enfeeblement)))))))))))))))))))))))))))))
+  *if (not(held_witch_bolt))
+    # Witch Bolt. An arc of lightning that holds on to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, then 1d12 each turn]|}
+      *gosub_scene character_progression learn_spell "wizard" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
+      *goto level_up_wizard_3_second
+  *if (not(held_sleep))
+    # Sleep. A drowsy hush over every foe at one spot.@{show_stat_hints  [Wisdom save; drowsy, then asleep]|}
+      *gosub_scene character_progression learn_spell "wizard" "sleep" "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
+      *goto level_up_wizard_3_second
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and held_sleep)))))))))))))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_3_second
   *comment GEN:END wizard_lvl3_pick_1
@@ -3855,7 +3953,15 @@ And a second.
     # Ray of Enfeeblement. Drain the strength from a foe's blows.@{show_stat_hints  [Constitution save; its blows weaken]|}
       *gosub_scene character_progression learn_spell "wizard" "ray_of_enfeeblement" "Ray of Enfeeblement: a black beam that saps the strength from whatever it touches, so its swings come slow and land soft."
       *goto level_up_wizard_3_done
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and held_ray_of_enfeeblement)))))))))))))))))))))))))))))
+  *if (not(held_witch_bolt))
+    # Witch Bolt. An arc of lightning that holds on to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, then 1d12 each turn]|}
+      *gosub_scene character_progression learn_spell "wizard" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
+      *goto level_up_wizard_3_done
+  *if (not(held_sleep))
+    # Sleep. A drowsy hush over every foe at one spot.@{show_stat_hints  [Wisdom save; drowsy, then asleep]|}
+      *gosub_scene character_progression learn_spell "wizard" "sleep" "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
+      *goto level_up_wizard_3_done
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and held_sleep)))))))))))))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_3_done
   *comment GEN:END wizard_lvl3_pick_2
@@ -4068,7 +4174,15 @@ And a second.
     # Ray of Enfeeblement. Drain the strength from a foe's blows.@{show_stat_hints  [Constitution save; its blows weaken]|}
       *gosub_scene character_progression learn_spell "wizard" "ray_of_enfeeblement" "Ray of Enfeeblement: a black beam that saps the strength from whatever it touches, so its swings come slow and land soft."
       *goto level_up_wizard_4_second
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and held_ray_of_enfeeblement)))))))))))))))))))))))))))))
+  *if (not(held_witch_bolt))
+    # Witch Bolt. An arc of lightning that holds on to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, then 1d12 each turn]|}
+      *gosub_scene character_progression learn_spell "wizard" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
+      *goto level_up_wizard_4_second
+  *if (not(held_sleep))
+    # Sleep. A drowsy hush over every foe at one spot.@{show_stat_hints  [Wisdom save; drowsy, then asleep]|}
+      *gosub_scene character_progression learn_spell "wizard" "sleep" "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
+      *goto level_up_wizard_4_second
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and held_sleep)))))))))))))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_4_second
   *comment GEN:END wizard_lvl4_pick_1
@@ -4195,7 +4309,15 @@ And a second.
     # Ray of Enfeeblement. Drain the strength from a foe's blows.@{show_stat_hints  [Constitution save; its blows weaken]|}
       *gosub_scene character_progression learn_spell "wizard" "ray_of_enfeeblement" "Ray of Enfeeblement: a black beam that saps the strength from whatever it touches, so its swings come slow and land soft."
       *goto level_up_wizard_4_done
-  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and held_ray_of_enfeeblement)))))))))))))))))))))))))))))
+  *if (not(held_witch_bolt))
+    # Witch Bolt. An arc of lightning that holds on to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, then 1d12 each turn]|}
+      *gosub_scene character_progression learn_spell "wizard" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
+      *goto level_up_wizard_4_done
+  *if (not(held_sleep))
+    # Sleep. A drowsy hush over every foe at one spot.@{show_stat_hints  [Wisdom save; drowsy, then asleep]|}
+      *gosub_scene character_progression learn_spell "wizard" "sleep" "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
+      *goto level_up_wizard_4_done
+  *if ((held_absorb_elements and (held_ray_of_sickness and (held_alarm and (held_cause_fear and (held_comprehend_languages and (held_detect_magic and (held_false_life and (held_feather_fall and (held_grease and (held_identify and (held_jump and (held_mage_armor and (held_magic_missile and (held_shield and (held_burning_hands and (held_thunderwave and (held_chromatic_orb and (held_ice_knife and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_web and (held_shatter and (held_scorching_ray and (held_misty_step and (held_invisibility and (held_blur and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and held_sleep)))))))))))))))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_wizard_4_done
   *comment GEN:END wizard_lvl4_pick_2
@@ -4322,7 +4444,11 @@ And a second.
     # Heroism. Courage, and fresh grit every turn.@{show_stat_hints  [Immune to fear; temporary HP each turn]|}
       *gosub_scene character_progression learn_spell "bard" "heroism" "Heroism: a steadiness settles into you that no fear can shake, and every breath brings back a little of the grit the fight has worn away."
       *goto level_up_bard_4_done
-  *if ((held_bane and (held_charm_person and (held_comprehend_languages and (held_cure_wounds and (held_detect_magic and ((held_disguise_self or (race = "hexblood")) and (held_dissonant_whispers and (held_healing_word and (held_speak_with_animals and (held_thunderwave and (held_faerie_fire and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_shatter and (held_invisibility and held_heroism)))))))))))))))))
+  *if (not(held_sleep))
+    # Sleep. A drowsy hush over every foe at one spot.@{show_stat_hints  [Wisdom save; drowsy, then asleep]|}
+      *gosub_scene character_progression learn_spell "bard" "sleep" "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break."
+      *goto level_up_bard_4_done
+  *if ((held_bane and (held_charm_person and (held_comprehend_languages and (held_cure_wounds and (held_detect_magic and ((held_disguise_self or (race = "hexblood")) and (held_dissonant_whispers and (held_healing_word and (held_speak_with_animals and (held_thunderwave and (held_faerie_fire and (held_hideous_laughter and (held_blindness and (held_hold_person and (held_shatter and (held_invisibility and (held_heroism and held_sleep))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_bard_4_done
   *comment GEN:END bard_lvl4_pick
@@ -4447,7 +4573,11 @@ And a second.
     # Ray of Enfeeblement. Drain the strength from a foe's blows.@{show_stat_hints  [Constitution save; its blows weaken]|}
       *gosub_scene character_progression learn_spell "warlock" "ray_of_enfeeblement" "Ray of Enfeeblement: a black beam that saps the strength from whatever it touches, so its swings come slow and land soft."
       *goto level_up_warlock_4_done
-  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and (held_shatter and (held_misty_step and (held_invisibility and (held_mirror_image and held_ray_of_enfeeblement))))))))))))))
+  *if (not(held_witch_bolt))
+    # Witch Bolt. An arc of lightning that holds on to its target.@{show_stat_hints  [Spell attack: 2d12 Lightning, then 1d12 each turn]|}
+      *gosub_scene character_progression learn_spell "warlock" "witch_bolt" "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn."
+      *goto level_up_warlock_4_done
+  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and (held_shatter and (held_misty_step and (held_invisibility and (held_mirror_image and (held_ray_of_enfeeblement and held_witch_bolt)))))))))))))))
     # You have learned all you can for now.
       *goto level_up_warlock_4_done
   *comment GEN:END warlock_lvl4_pick

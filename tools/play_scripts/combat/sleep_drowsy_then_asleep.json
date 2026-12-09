@@ -1,0 +1,49 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "seed": 7,
+  "preset": "Cadre Force-Weaver",
+  "_why": "Sleep (2026-12-09, 2024 rules): every foe at the spot makes a Wisdom save; a failure is Drowsy (turn lost), then a second save at the end of that turn, and a failure there is Asleep. Two foes, two enemy turns.",
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "character_level": 3,
+    "spell_slots_max_1": 4,
+    "spell_slots_1": 4,
+    "spell_slots_max_2": 2,
+    "spell_slots_2": 2,
+    "combat_lib_1": "swordsman",
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "wizard_spell_2": "sleep",
+    "held_sleep": true,
+    "prepared_sleep": true,
+    "combat_lib_2": "swordsman"
+  },
+  "steps": [
+    {
+      "pick": "[Sleep]"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "spell_slots_1",
+    "combat_player_concentrating",
+    "combat_enemy1_drowsy",
+    "combat_enemy1_asleep",
+    "combat_enemy2_drowsy",
+    "combat_enemy2_asleep",
+    "hp_current"
+  ]
+}

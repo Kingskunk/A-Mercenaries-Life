@@ -1633,6 +1633,64 @@
         "condition": "enfeebled",
         "npc_lines": false
       }
+    },
+    "witch_bolt": {
+      "name": "Witch Bolt",
+      "level": 1,
+      "lists": [
+        "warlock",
+        "wizard"
+      ],
+      "range": "ranged",
+      "reach": "medium",
+      "concentration": true,
+      "pitch": "An arc of lightning that holds on to its target.",
+      "hint": "Spell attack: 2d12 Lightning, then 1d12 each turn",
+      "desc": "Witch Bolt: a crackling blue arc of Evocation that leaps to one foe and stays fastened there, so you can send more lightning down it turn after turn.",
+      "school": "Evocation",
+      "combat": {
+        "cost": "action",
+        "slot_level": 1,
+        "resolution": "attack",
+        "attack_kind": "ranged_spell",
+        "damage_dice": "2d12",
+        "damage_type": "lightning",
+        "add_casting_mod": false,
+        "upcast": {
+          "damage_dice": "1d12"
+        },
+        "duration": "Concentration, up to 10 rounds",
+        "effect": "Later turns: a bonus action deals 1d12 Lightning",
+        "target": "one",
+        "npc_lines": false
+      }
+    },
+    "sleep": {
+      "name": "Sleep",
+      "level": 1,
+      "lists": [
+        "bard",
+        "wizard"
+      ],
+      "range": "ranged",
+      "reach": "medium",
+      "concentration": true,
+      "pitch": "A drowsy hush over every foe at one spot.",
+      "hint": "Wisdom save; drowsy, then asleep",
+      "desc": "Sleep: a soft Enchantment that settles over everyone at one spot. Whoever fails to fight it off grows heavy and slow, and a second failure drops them into a sleep that only a wound will break.",
+      "school": "Enchantment",
+      "combat": {
+        "cost": "action",
+        "slot_level": 1,
+        "resolution": "save",
+        "save_ability": "wisdom",
+        "duration": "Concentration, up to 10 rounds",
+        "area": "The target and every foe at its spot",
+        "effect": "Drowsy (Incapacitated) until the end of its next turn, then a second save or Asleep; damage wakes it",
+        "target": "spot",
+        "condition": "drowsy",
+        "npc_lines": false
+      }
     }
   }
 }

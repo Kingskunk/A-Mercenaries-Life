@@ -177,7 +177,7 @@ var KNOWN_COMBAT_KEYS = {
 // with the caster, up to combat.targets creatures, the caster itself, or a creature on the caster's own side.
 var VALID_TARGET = { one: true, spot: true, engaged: true, several: true, self: true, ally: true };
 // The shared condition (combat_dice.txt condition_apply) a failed save or a hit puts on the target.
-var VALID_CONDITION = { blinded: true, frightened: true, paralyzed: true, restrained: true, slowed: true, outlined: true, laughing: true, enfeebled: true };
+var VALID_CONDITION = { blinded: true, frightened: true, paralyzed: true, restrained: true, slowed: true, outlined: true, laughing: true, enfeebled: true, drowsy: true };
 var KNOWN_UPCAST_KEYS = { damage_dice: true, projectiles: true, targets: true, temp_hp_flat: true, damage_flat: true };
 
 function parseDice(expr, ctx) {

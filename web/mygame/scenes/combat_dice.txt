@@ -342,6 +342,9 @@
 *label crit_check
 *set combat_player_crit is_nat_20
 *temp cc_para {(("combat_enemy" & combat_active_target) & "_paralyzed")}
+*comment Asleep (Sleep) is Unconscious: a hit from within 5 feet is a critical hit, as on a paralyzed creature.
+*if ({(("combat_enemy" & combat_active_target) & "_asleep")} > 0)
+  *set cc_para 1
 *if ((cc_para > 0) and (combat_enemy_range <= 0))
   *set combat_player_crit true
 *set combat_crit_tag ""
@@ -2075,6 +2078,10 @@ ${combat_player_dmg_roll_banner}
 *if (cae_paralyzed > 0)
   *set combat_edge_adv true
   *set combat_edge_label "Paralyzed"
+*comment An asleep target (Sleep) is Unconscious: attack rolls against it have advantage.
+*if ({(("combat_enemy" & cae_slot) & "_asleep")} > 0)
+  *set combat_edge_adv true
+  *set combat_edge_label "Asleep"
 *comment Grease is fuel: a fire attack (tag "fire": Fire Bolt, Alchemist's Fire) on a creature still slick with it has advantage at any distance.
 *temp cae_greased {(("combat_enemy" & cae_slot) & "_greased")}
 *comment A foe standing on a Grease patch is as slick as a flask-greased one (3.9a, the user: flammable, as in BG3).
@@ -3211,7 +3218,7 @@ ${combat_player_dmg_roll_banner}
   *set {(ca_dc_field)} ca_dc
   *set {(ca_field & "_src")} ca_src
 *comment Paralyzed (3.5) includes incapacitated, which ends the bearer's concentration at once, with no save (as a stun does). Nothing happens when it holds none.
-*if (((ca_name = "paralyzed") or (ca_name = "laughing")) and (ca_rounds > 0))
+*if (((((ca_name = "paralyzed") or (ca_name = "laughing")) or (ca_name = "drowsy")) or (ca_name = "asleep")) and (ca_rounds > 0))
   *gosub concentration_end_incapacitated ca_prefix
 *return
 
@@ -3283,6 +3290,31 @@ ${combat_player_dmg_roll_banner}
     *else
       [b][😌 ${ct_fr_name} shakes off the fear][/b]
     *line_break
+*comment ASLEEP (Sleep, 2026-12-09): no save; it runs down with the spell's rounds. Before DROWSY, so a foe that falls asleep this turn is not counted down at once.
+*gosub condition_has ct_prefix "asleep"
+*if (condition_result)
+  *temp ct_as_left ({(ct_prefix & "asleep")} - 1)
+  *if (ct_as_left <= 0)
+    *gosub condition_end ct_prefix "asleep"
+  *else
+    *set {(ct_prefix & "asleep")} ct_as_left
+*comment DROWSY (Sleep, 2026-12-09): at the end of its next turn, a second Wisdom save. A success ends it; a failure and it falls Asleep for the rounds left.
+*gosub condition_has ct_prefix "drowsy"
+*if (condition_result)
+  *temp ct_dr_left ({(ct_prefix & "drowsy")} - 1)
+  *temp ct_dr_hp {(ct_prefix & "drowsy_dc")}
+  *temp ct_dr_src {(ct_prefix & "drowsy_src")}
+  *temp ct_dr_name {(ct_prefix & "name")}
+  *set {("combat_save_locked_" & ct_lock)} false
+  *gosub resolve_save ct_prefix "wisdom" "Wisdom" spell_save_dc ct_lock
+  *temp ct_dr_fail check_success
+  *gosub condition_end ct_prefix "drowsy"
+  *if ((ct_dr_fail) and (ct_dr_left > 0))
+    *gosub condition_apply ct_prefix "asleep" ct_dr_left ct_dr_hp ct_dr_src
+    [b][💤 ${ct_dr_name} falls Asleep][/b]
+  *else
+    [b][😳 ${ct_dr_name} jerks awake][/b]
+  *line_break
 *comment ENFEEBLED (Ray of Enfeeblement, 2026-12-09): a Constitution save at the end of each of its turns; a success ends it.
 *gosub condition_has ct_prefix "enfeebled"
 *if (condition_result)
@@ -3682,6 +3714,14 @@ ${combat_player_dmg_roll_banner}
 *if (ce_id = "ray_of_enfeeblement")
   *gosub condition_end_by_source "enfeebled" (ce_prefix & "ray_of_enfeeblement")
   *return
+*if (ce_id = "sleep")
+  *gosub condition_end_by_source "drowsy" (ce_prefix & "sleep")
+  *gosub condition_end_by_source "asleep" (ce_prefix & "sleep")
+  *return
+*if (ce_id = "witch_bolt")
+  *if (ce_prefix = "combat_player_")
+    *set witch_bolt_target 0
+  *return
 *if (ce_id = "blade_ward")
   *if (ce_prefix = "combat_player_")
     *set blade_ward_rounds 0
@@ -3716,6 +3756,16 @@ ${combat_player_dmg_roll_banner}
   *set cf_name "Web"
 *if (cf_spell_id = "blade_ward")
   *set cf_name "Blade Ward"
+*if (cf_spell_id = "blur")
+  *set cf_name "Blur"
+*if (cf_spell_id = "heroism")
+  *set cf_name "Heroism"
+*if (cf_spell_id = "ray_of_enfeeblement")
+  *set cf_name "Ray of Enfeeblement"
+*if (cf_spell_id = "witch_bolt")
+  *set cf_name "Witch Bolt"
+*if (cf_spell_id = "sleep")
+  *set cf_name "Sleep"
 *if (cf_prefix = "combat_player_")
   *set combat_conc_ended_banner "[b][🔮 Concentration on ${cf_name} ends][/b]"
 *else
@@ -3990,6 +4040,38 @@ ${combat_conc_pending}
       *return
     *set crff_i + 1
     *goto crff_loop
+  *gosub concentration_end "combat_player_"
+  *return
+*comment Sleep (2026-12-09): damage wakes a drowsy or asleep foe (its HP is below the HP kept in the condition's _dc field), and the spell ends once nobody is
+*comment still under it.
+*if (combat_player_concentrating = "sleep")
+  *temp crsl_any false
+  *temp crsl_i 1
+  *label crsl_loop
+  *if (crsl_i <= combat_enemy_count)
+    *temp crsl_p (("combat_enemy" & crsl_i) & "_")
+    *temp crsl_hp {(crsl_p & "hp")}
+    *if ({(crsl_p & "drowsy_src")} = "combat_player_sleep")
+      *if ((crsl_hp > 0) and (crsl_hp >= {(crsl_p & "drowsy_dc")}))
+        *set crsl_any true
+      *else
+        *gosub condition_end crsl_p "drowsy"
+    *if ({(crsl_p & "asleep_src")} = "combat_player_sleep")
+      *if ((crsl_hp > 0) and (crsl_hp >= {(crsl_p & "asleep_dc")}))
+        *set crsl_any true
+      *else
+        *gosub condition_end crsl_p "asleep"
+    *set crsl_i + 1
+    *goto crsl_loop
+  *if (crsl_any)
+    *return
+  *gosub concentration_end "combat_player_"
+  *return
+*comment Witch Bolt (2026-12-09) ends when its foe falls or is beyond medium reach (2024: "outside the spell's range").
+*if (combat_player_concentrating = "witch_bolt")
+  *if (witch_bolt_target > 0)
+    *if (({(("combat_enemy" & witch_bolt_target) & "_hp")} > 0) and ({(("combat_enemy" & witch_bolt_target) & "_range")} <= combat_reach_medium))
+      *return
   *gosub concentration_end "combat_player_"
   *return
 *comment Ray of Enfeeblement (2026-12-09) ends once no living foe still carries its enfeebled: a save, its 10 rounds run out, or the foe dead.

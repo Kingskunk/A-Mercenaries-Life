@@ -163,6 +163,15 @@
       ]
     },
     {
+      id: "witch_bolt", group: "action", name: "Witch Bolt", blurb: "Fasten an arc of lightning to a foe.",
+      variants: [
+        { id: "witch_bolt_1st_level", label: "1st level", whyKey: "combat_why_witch_bolt", blurb: "Fasten an arc of lightning to a foe." },
+        { id: "witch_bolt_2nd_level", label: "2nd level", whyKey: "combat_why_witch_bolt_2", blurb: "A heavier arc of lightning: 3d12 instead of 2d12." },
+        { id: "witch_bolt_3rd_level", label: "3rd level", whyKey: "combat_why_witch_bolt_3", blurb: "A heavier arc of lightning: 4d12 instead of 2d12." }
+      ]
+    },
+    { id: "activate_witch_bolt", group: "bonus", name: "Activate Witch Bolt", whyKey: "combat_why_witch_bolt_zap", blurb: "Send lightning down the arc again." },
+    {
       id: "chromatic_orb", group: "action", name: "Chromatic Orb", blurb: "Hurl an orb of the element you choose.",
       // Two fly-outs (2026-12-09, the user): the slot level first, then the element. "Chromatic Orb: 2nd level, Fire" (nestedSplit).
       variants: [
@@ -306,6 +315,7 @@
     },
     { id: "misty_step", group: "bonus", name: "Misty Step", whyKey: "combat_why_misty_step", blurb: "Step through silver mist, out of a foe's reach." },
     { id: "invisibility", group: "action", name: "Invisibility", whyKey: "combat_why_invisibility", blurb: "Fade from every eye until you strike or cast." },
+    { id: "sleep", group: "action", name: "Sleep", whyKey: "combat_why_sleep", blurb: "Lay a drowsy hush over a foe and anyone beside them." },
     { id: "blur", group: "action", name: "Blur", whyKey: "combat_why_blur", blurb: "Smear your outline so every blow has to guess where you are." },
     { id: "mirror_image", group: "action", name: "Mirror Image", whyKey: "combat_why_mirror_image", blurb: "Call up three copies of yourself to share the blows." },
     { id: "heroism", group: "action", name: "Heroism", whyKey: "combat_why_heroism", blurb: "Steady yourself against fear and draw fresh grit each turn." },

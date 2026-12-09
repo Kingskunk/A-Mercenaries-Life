@@ -237,7 +237,7 @@ Not needed until a character can reach level 5 (no quest goes past level 3 yet).
 - **Extra targets (2026-12-09):** Hold Person and Blindness at 3rd level mark two foes in the sidebar (`fight_target_multi`); a bard picks Command's slot level, then the word ("Command: 2nd level, Halt"), one target per level; a warlock's Command already casts at its pact level.
 - **Left out of the 3rd-level slots (later):** Invisibility's extra target (no ally targeting yet); (Armor of Agathys, Hellish Rebuke and Arms of Hadar are warlock spells and already cast at the pact slot's level, `pact_cast_level`).
 - **Left out of the 2026-12-09 spells (the user, 2026-12-09: later):** Chromatic Orb's leap to a second foe when two damage dice match (2024 rules); Hideous Laughter's new save each time its target takes damage; Faerie Fire's "the target gains no benefit from being invisible".
-- **Built 2026-12-09:** Blur, Ray of Enfeeblement, Mirror Image and Heroism (see MAGIC_AND_ABILITIES_REFERENCE). Heroism on allies is left out.
+- **Built 2026-12-09:** Blur, Ray of Enfeeblement, Mirror Image, Heroism, Witch Bolt and Sleep (see MAGIC_AND_ABILITIES_REFERENCE). Heroism on allies is left out.
 - **Harder spells still to build (discussed 2026-12-09), easiest first:** Witch Bolt (a sustained bonus-action follow-up) and Sleep (an Unconscious state for foes and a wake-on-damage hook); then Cloud of Daggers (the first lasting zone on a spot; check whether the Grease and Web surface code can carry it) and Heat Metal (a "wears metal" flag on enemies and enemy disarming).
 
 ---

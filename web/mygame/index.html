@@ -2416,6 +2416,9 @@ button#statSidebar .turnRow,
     slot = Number(slot);
     if ((Number(s[p + "restrained"]) || 0) > 0) add("Restrained", "\u2297", "good", "Restrained: held fast by thorny vines");
     if ((Number(s[p + "outlined"]) || 0) > 0) add("Outlined", "✧", "good", "Outlined: attacks against it have advantage");
+    if ((Number(s[p + "enfeebled"]) || 0) > 0) add("Enfeebled", "\u2193", "good", "Enfeebled: disadvantage on its melee attacks, and 1d8 off each hit; repeats its Constitution save at the end of each turn");
+    if ((Number(s[p + "drowsy"]) || 0) > 0) add("Drowsy", "z", "good", "Drowsy: loses its turn; saves again at the end of it, and falls asleep on a failure. Damage wakes it");
+    if ((Number(s[p + "asleep"]) || 0) > 0) add("Asleep", "Z", "good", "Asleep: loses its turns; attacks against it have advantage, and hits from beside it are critical. Damage wakes it");
     if ((Number(s[p + "laughing"]) || 0) > 0) add("Laughing", "☺", "good", "Laughing: Prone, loses its turns, no reactions; repeats its Wisdom save at the end of each turn");
     var bane = Number(s[p + "bane_expires_round"]) || 0;
     if (bane > 0 && bane >= round) add("Baned", "\u2198", "fear", "Bane: -1d4 on its attacks");

@@ -834,6 +834,28 @@
   *set spell_fact_condition "enfeebled"
   *set spell_fact_reach "medium"
   *set spell_fact_concentration true
+*if (sfl_id = "witch_bolt")
+  *set spell_fact_found true
+  *set spell_fact_name "Witch Bolt"
+  *set spell_fact_resolution "attack"
+  *set spell_fact_dice_count 2
+  *set spell_fact_dice_sides 12
+  *set spell_fact_dmg_type "lightning"
+  *set spell_fact_slot_level 1
+  *set spell_fact_upcast_dice 1
+  *set spell_fact_target "one"
+  *set spell_fact_reach "medium"
+  *set spell_fact_concentration true
+*if (sfl_id = "sleep")
+  *set spell_fact_found true
+  *set spell_fact_name "Sleep"
+  *set spell_fact_resolution "save"
+  *set spell_fact_save_ability "wisdom"
+  *set spell_fact_slot_level 1
+  *set spell_fact_target "spot"
+  *set spell_fact_condition "drowsy"
+  *set spell_fact_reach "medium"
+  *set spell_fact_concentration true
 *return
 *comment GEN:END spell_facts_lookup
 
@@ -2398,6 +2420,47 @@ A black beam leaps from your hand to ${combat_enemy_epithet}.
 *return
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment SLEEP (Bard or Wizard, 1st level, 2024 rules, 2026-12-09): Action, concentration up to 10 rounds, every foe at the target's spot makes a Wisdom
+*comment save. A failure leaves it Drowsy (Incapacitated) until the end of its next turn, when it saves again (condition_tick): a second failure and it is
+*comment Asleep (Unconscious) for the rest of the spell. Damage ends either (concentration_reconcile reads the HP kept in the condition's _dc field).
+*comment Undead and constructs (immune to Exhaustion) succeed automatically. No upcast in 2024.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label resolve_cast_sleep
+*gosub spend_slot_from 1
+*gosub_scene combat_dice concentration_begin "combat_player_" "sleep"
+A hush rolls out from your fingers, soft as a held breath, and settles over ${combat_enemy_epithet} and everything near.
+*line_break
+*temp rsl_pos {(("combat_enemy" & combat_active_target) & "_position")}
+*temp rsl_any false
+*temp rsl_i 1
+*label resolve_cast_sleep_loop
+*if (rsl_i <= combat_enemy_count)
+  *temp rsl_p (("combat_enemy" & rsl_i) & "_")
+  *temp rsl_hp {(rsl_p & "hp")}
+  *temp rsl_here {(rsl_p & "position")}
+  *if ((rsl_hp > 0) and (rsl_here = rsl_pos))
+    *temp rsl_name {(rsl_p & "name")}
+    *temp rsl_kind {(rsl_p & "creature_type")}
+    *if ((rsl_kind = "undead") or (rsl_kind = "construct"))
+      [b][🛡️ ${rsl_name} does not sleep][/b]
+    *else
+      *gosub_scene combat_dice resolve_save rsl_p "wisdom" "Wisdom" spell_save_dc rsl_i
+      *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
+      *if (check_success)
+        *set rsl_any true
+        *gosub_scene combat_dice condition_apply rsl_p "drowsy" 10 rsl_hp "combat_player_sleep"
+        [b][🥱 ${rsl_name} is Drowsy][/b]
+      *else
+        [b][💨 ${rsl_name} shakes off the drowsiness][/b]
+    *line_break
+  *set rsl_i + 1
+  *goto resolve_cast_sleep_loop
+*if (not(rsl_any))
+  *gosub_scene combat_dice concentration_end "combat_player_"
+*gosub_scene combat_prose print_concentration_ended_banner
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *comment HIDEOUS LAUGHTER (Bard or Wizard, 1st level, 2026-12-09): Action, concentration up to 10 rounds, one foe the caster can see, Wisdom save.
 *comment A failure leaves it Laughing (combat_enemyN_laughing, src "combat_player_hideous_laughter") and Prone: Incapacitated, so it loses its turns
 *comment (combat.txt combat_next_turn), takes no reactions and ends its own concentration; it repeats the save at the end of each of its turns
@@ -3364,6 +3427,47 @@ ${combat_save_banner_7}
 *if (not(combat_save_quiet))
   ${combat_player_dmg_roll_banner}
   *line_break
+*return
+
+*comment WITCH BOLT (2026-12-09): the hit's 2d12 (+1d12 a level) through roll_spell_damage, as Ray of Sickness.
+*label resolve_cast_witch_bolt
+*temp rwb_was_quiet combat_save_quiet
+*set combat_save_quiet true
+*gosub roll_spell_damage "witch_bolt" false
+*set combat_save_quiet rwb_was_quiet
+*gosub_scene combat_dice apply_outgoing_damage_resist_vuln
+*set combat_enemy_hp - combat_player_dmg_dealt
+*if (combat_enemy_hp < 0)
+  *set combat_enemy_hp 0
+*if (not(combat_save_quiet))
+  ${combat_player_dmg_roll_banner}
+  *line_break
+*return
+
+*comment The zap (2026-12-09): 1d12 lightning at the bolt's foe, already made the active target by the option; no attack roll, so no critical hit.
+*label resolve_witch_bolt_zap
+*set combat_current_spell_id "witch_bolt"
+*set combat_player_crit false
+*set combat_crit_tag ""
+*gosub roll_spell_dice 1 12
+*set combat_player_dmg_dealt spell_roll_total
+*set combat_player_dmg_type "lightning"
+*temp rwz_roll spell_roll_total
+*gosub_scene combat_dice apply_outgoing_damage_resist_vuln
+*set combat_enemy_hp - combat_player_dmg_dealt
+*if (combat_enemy_hp < 0)
+  *set combat_enemy_hp 0
+[b][🎲 Witch Bolt Damage: ${rwz_roll}][/b]
+*line_break
+*if (combat_enemy_hp <= 0)
+  *gosub_scene combat_prose pick_spell_death_flavor
+  ${fdh}
+  *line_break
+  [b][@{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} Lightning damage${combat_outgoing_dmg_suffix}][/b]
+*else
+  Lightning runs down the arc again and lights ${combat_enemy_epithet} up from the inside.
+  *line_break
+  [b][⚡ Witch Bolt | ${combat_player_dmg_dealt} Lightning damage${combat_outgoing_dmg_suffix}][/b]
 *return
 
 *label resolve_cast_ray_of_sickness

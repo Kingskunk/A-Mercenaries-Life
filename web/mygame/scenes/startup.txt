@@ -162,6 +162,8 @@
 *create prepared_mirror_image false
 *create prepared_heroism false
 *create prepared_ray_of_enfeeblement false
+*create prepared_witch_bolt false
+*create prepared_sleep false
 *create held_absorb_elements false
 *create held_ray_of_sickness false
 *create held_alarm false
@@ -209,6 +211,8 @@
 *create held_mirror_image false
 *create held_heroism false
 *create held_ray_of_enfeeblement false
+*create held_witch_bolt false
+*create held_sleep false
 *comment known_<id> for every spell on SOME class's list -- cantrips are not here (they are hand-written: CANTRIP_SLOTS has no tools/spell_book.json entry). Set true by refresh_known_spells, never by hand.
 *create known_absorb_elements false
 *create known_ray_of_sickness false
@@ -257,6 +261,8 @@
 *create known_mirror_image false
 *create known_heroism false
 *create known_ray_of_enfeeblement false
+*create known_witch_bolt false
+*create known_sleep false
 *comment <class>_spell_1 is never used: slot 1 is the bare <class>_spell. The quicktest walker forces every *if both ways, so the slot-name code in book_scan and learn_spell builds this name once with slot 1, and it needs something to read.
 *create wizard_spell_1 "none"
 *create wizard_spell_1_desc "unused"
@@ -5990,6 +5996,86 @@
 *create combat_player_enfeebled 0
 *create combat_player_enfeebled_dc 0
 *create combat_player_enfeebled_src ""
+*comment Sleep (2026-12-09, 2024 rules): drowsy (Incapacitated until the end of its next turn, then a second Wisdom save) and asleep (Unconscious).
+*comment For both, the _dc field holds the bearer's HP when it fell under the spell: any damage below that wakes it (concentration_reconcile).
+*create combat_enemy0_drowsy 0
+*create combat_enemy0_drowsy_dc 0
+*create combat_enemy0_drowsy_src ""
+*create combat_enemy1_drowsy 0
+*create combat_enemy1_drowsy_dc 0
+*create combat_enemy1_drowsy_src ""
+*create combat_enemy2_drowsy 0
+*create combat_enemy2_drowsy_dc 0
+*create combat_enemy2_drowsy_src ""
+*create combat_enemy3_drowsy 0
+*create combat_enemy3_drowsy_dc 0
+*create combat_enemy3_drowsy_src ""
+*create combat_enemy4_drowsy 0
+*create combat_enemy4_drowsy_dc 0
+*create combat_enemy4_drowsy_src ""
+*create combat_enemy5_drowsy 0
+*create combat_enemy5_drowsy_dc 0
+*create combat_enemy5_drowsy_src ""
+*create combat_enemy6_drowsy 0
+*create combat_enemy6_drowsy_dc 0
+*create combat_enemy6_drowsy_src ""
+*create combat_ally0_drowsy 0
+*create combat_ally0_drowsy_dc 0
+*create combat_ally0_drowsy_src ""
+*create combat_ally1_drowsy 0
+*create combat_ally1_drowsy_dc 0
+*create combat_ally1_drowsy_src ""
+*create combat_ally2_drowsy 0
+*create combat_ally2_drowsy_dc 0
+*create combat_ally2_drowsy_src ""
+*create combat_ally3_drowsy 0
+*create combat_ally3_drowsy_dc 0
+*create combat_ally3_drowsy_src ""
+*create combat_ally4_drowsy 0
+*create combat_ally4_drowsy_dc 0
+*create combat_ally4_drowsy_src ""
+*create combat_player_drowsy 0
+*create combat_player_drowsy_dc 0
+*create combat_player_drowsy_src ""
+*create combat_enemy0_asleep 0
+*create combat_enemy0_asleep_dc 0
+*create combat_enemy0_asleep_src ""
+*create combat_enemy1_asleep 0
+*create combat_enemy1_asleep_dc 0
+*create combat_enemy1_asleep_src ""
+*create combat_enemy2_asleep 0
+*create combat_enemy2_asleep_dc 0
+*create combat_enemy2_asleep_src ""
+*create combat_enemy3_asleep 0
+*create combat_enemy3_asleep_dc 0
+*create combat_enemy3_asleep_src ""
+*create combat_enemy4_asleep 0
+*create combat_enemy4_asleep_dc 0
+*create combat_enemy4_asleep_src ""
+*create combat_enemy5_asleep 0
+*create combat_enemy5_asleep_dc 0
+*create combat_enemy5_asleep_src ""
+*create combat_enemy6_asleep 0
+*create combat_enemy6_asleep_dc 0
+*create combat_enemy6_asleep_src ""
+*create combat_ally0_asleep 0
+*create combat_ally0_asleep_dc 0
+*create combat_ally0_asleep_src ""
+*create combat_ally1_asleep 0
+*create combat_ally1_asleep_dc 0
+*create combat_ally1_asleep_src ""
+*create combat_ally2_asleep 0
+*create combat_ally2_asleep_dc 0
+*create combat_ally2_asleep_src ""
+*create combat_ally3_asleep 0
+*create combat_ally3_asleep_dc 0
+*create combat_ally3_asleep_src ""
+*create combat_ally4_asleep 0
+*create combat_ally4_asleep_dc 0
+*create combat_ally4_asleep_src ""
+*create combat_player_asleep 0
+*create combat_player_asleep_dc 0
+*create combat_player_asleep_src ""
 *comment Output of combat_range_name (combat.txt): the display name for whatever range number was just passed in
 *comment (Engaged/Close/Mid-Range/Long Range) -- a durable var instead of a caller-declared *temp, since that
 *comment label sits above its callers in combat.txt's own file order.
@@ -7411,6 +7497,11 @@
 *create blade_ward_rounds 0
 *comment Mirror Image (2026-12-09): the duplicates left (3 on a cast), and the last round they last (cast round + 9). Reset at each fight's start and end.
 *create mirror_images 0
+*comment Witch Bolt (2026-12-09): the foe the bolt is fastened to (0 = none), the round it was cast (the follow-up zap needs a later turn), and the flag that
+*comment sends the zap's damage tail (fight_check_enemy_hp) to the bonus-action spend.
+*create witch_bolt_target 0
+*create witch_bolt_round 0
+*create combat_wb_zap_on false
 *create mirror_expires_round 0
 *comment Blur and Heroism (2026-12-09): the last round of a self-cast concentration spell that runs up to 10 rounds; combat_begin_round ends it after.
 *create combat_player_conc_expires_round 0
