@@ -85,6 +85,7 @@
     nothing_burning: "No fire to spread",
     wearing_armor: "Cannot cast while wearing armor",
     no_hurt_target: "Nobody needs healing",
+    no_metal: "No foe in reach carries metal",
     no_valid_weapon: "No eligible weapon equipped",
     out_of_reach: "Out of reach",
     no_action: "No action left this turn",
@@ -95,7 +96,7 @@
     "armor", "no_slot_1", "no_slot_2", "no_slot_3", "no_slot", "no_hm_resource", "no_favored_use", "no_free_use",
     "cannot_see", "no_engaged_foe", "already_active", "already_armed", "already_marked",
     "already_frightened", "not_humanoid", "already_paralyzed", "already_greased", "already_temp_hp", "already_hidden", "no_room", "nothing_burning", "wearing_armor", "no_hurt_target",
-    "no_valid_weapon", "out_of_reach", "no_action", "no_bonus", "no_reaction"
+    "no_metal", "no_valid_weapon", "out_of_reach", "no_action", "no_bonus", "no_reaction"
   ];
   // Canonical fight_round_hub option order so seeded unoffered spells land where the hub places them once offered.
   var HUB_ORDER = [
@@ -315,6 +316,22 @@
     },
     { id: "misty_step", group: "bonus", name: "Misty Step", whyKey: "combat_why_misty_step", blurb: "Step through silver mist, out of a foe's reach." },
     { id: "invisibility", group: "action", name: "Invisibility", whyKey: "combat_why_invisibility", blurb: "Fade from every eye until you strike or cast." },
+    {
+      id: "cloud_of_daggers", group: "action", name: "Cloud of Daggers", blurb: "Fill the air around a foe with spinning blades.",
+      variants: [
+        { id: "cloud_of_daggers_2nd_level", label: "2nd level", whyKey: "combat_why_cloud_of_daggers", blurb: "Fill the air around a foe with spinning blades." },
+        { id: "cloud_of_daggers_3rd_level", label: "3rd level", whyKey: "combat_why_cloud_of_daggers_3", blurb: "A thicker cloud of blades: 6d4 instead of 4d4." }
+      ]
+    },
+    { id: "move_cloud_of_daggers", group: "bonus", name: "Move Cloud of Daggers", whyKey: "combat_why_cloud_of_daggers_move", blurb: "Send the blades onto another foe." },
+    {
+      id: "heat_metal", group: "action", name: "Heat Metal", blurb: "Make the metal a foe carries glow red-hot.",
+      variants: [
+        { id: "heat_metal_2nd_level", label: "2nd level", whyKey: "combat_why_heat_metal", blurb: "Make the metal a foe carries glow red-hot." },
+        { id: "heat_metal_3rd_level", label: "3rd level", whyKey: "combat_why_heat_metal_3", blurb: "Hotter metal: 3d8 instead of 2d8." }
+      ]
+    },
+    { id: "reapply_heat_metal", group: "bonus", name: "Reapply Heat Metal", whyKey: "combat_why_heat_metal_reapply", blurb: "Stoke the glowing metal again." },
     { id: "sleep", group: "action", name: "Sleep", whyKey: "combat_why_sleep", blurb: "Lay a drowsy hush over a foe and anyone beside them." },
     { id: "blur", group: "action", name: "Blur", whyKey: "combat_why_blur", blurb: "Smear your outline so every blow has to guess where you are." },
     { id: "mirror_image", group: "action", name: "Mirror Image", whyKey: "combat_why_mirror_image", blurb: "Call up three copies of yourself to share the blows." },

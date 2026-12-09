@@ -1,0 +1,51 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "seed": 8,
+  "preset": "Cadre Force-Weaver",
+  "_why": "Cloud of Daggers (2026-12-09): the blades go on the zombie beside the player; the archer is set one spot further off. Move Cloud of Daggers (a bonus action) sends them onto the archer, which is cut at once, and the bonus action is spent.",
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "character_level": 3,
+    "spell_slots_max_1": 4,
+    "spell_slots_1": 4,
+    "spell_slots_max_2": 2,
+    "spell_slots_2": 2,
+    "combat_lib_1": "zombie",
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "wizard_spell_2": "cloud_of_daggers",
+    "held_cloud_of_daggers": true,
+    "prepared_cloud_of_daggers": true,
+    "combat_lib_2": "archer"
+  },
+  "steps": [
+    {
+      "set": {
+        "combat_enemy2_position": 4,
+        "combat_enemy2_range": 1,
+        "combat_player_chosen_target": 1
+      },
+      "pick": "[Cloud of Daggers: 2nd level]"
+    },
+    {
+      "pick": "[Move Cloud of Daggers]"
+    }
+  ],
+  "watch": [
+    "combat_player_concentrating",
+    "daggers_pos",
+    "combat_enemy1_position",
+    "combat_enemy2_position",
+    "combat_enemy1_hp",
+    "combat_enemy2_hp",
+    "combat_player_bonus_left"
+  ]
+}

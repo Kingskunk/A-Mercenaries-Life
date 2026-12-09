@@ -246,7 +246,13 @@
       text: "A crackling blue arc that leaps to one foe and fastens there. It holds even if the first strike goes wide, and on each later turn you can send more lightning down it without aiming again." },
     { id: "sleep", name: "Sleep", level: 1, schools: "Enchantment",
       time: "Action", components: "V, S, M", duration: "Concentration, ten rounds",
-      text: "A drowsy hush over everyone at one spot. Whoever fails to fight it off grows heavy and loses their turn; fail again and they sleep for as long as you hold the spell, until a wound wakes them." }
+      text: "A drowsy hush over everyone at one spot. Whoever fails to fight it off grows heavy and loses their turn; fail again and they sleep for as long as you hold the spell, until a wound wakes them." },
+    { id: "cloud_of_daggers", name: "Cloud of Daggers", level: 2, schools: "Conjuration",
+      time: "Action", components: "V, S, M", duration: "Concentration, ten rounds",
+      text: "A whirl of spinning blades around one foe. It cuts them where it appears, and again whenever a foe ends its turn inside it, and with a flick of the hand you can send it onto someone else." },
+    { id: "heat_metal", name: "Heat Metal", level: 2, schools: "Transmutation",
+      time: "Action", components: "V, S, M", duration: "Concentration, ten rounds",
+      text: "The metal a foe holds or wears glows red-hot. It burns them where it touches and spoils their next blow, and on each later turn you can stoke it again." }
   ];
 
   // The stat fields that can hold a spell id. The sidebar reads all of them rather than branching on
@@ -332,7 +338,9 @@
     "heroism": ["bard"],
     "ray_of_enfeeblement": ["warlock","wizard"],
     "witch_bolt": ["warlock","wizard"],
-    "sleep": ["bard","wizard"]
+    "sleep": ["bard","wizard"],
+    "cloud_of_daggers": ["bard","warlock","wizard"],
+    "heat_metal": ["bard"]
     };
   var SPELL_LEVELS = {
       "absorb_elements": 1,
@@ -383,7 +391,9 @@
     "heroism": 1,
     "ray_of_enfeeblement": 2,
     "witch_bolt": 1,
-    "sleep": 1
+    "sleep": 1,
+    "cloud_of_daggers": 2,
+    "heat_metal": 2
     };
   var SPELL_CONCENTRATION = {
       "blade_ward": true,
@@ -402,7 +412,9 @@
     "heroism": true,
     "ray_of_enfeeblement": true,
     "witch_bolt": true,
-    "sleep": true
+    "sleep": true,
+    "cloud_of_daggers": true,
+    "heat_metal": true
     };
   // Combat facts and schools generated from tools/spell_book.json (cantrips + learnable).
   var SPELL_FACTS = {
@@ -467,7 +479,9 @@
     "heroism": {"name":"Heroism","level":1,"school":"Enchantment","concentration":true,"combat":{"cost":"action","slot_level":1,"resolution":"effect","duration":"Concentration, up to 10 rounds","area":"Self","target":"self","effect":"Immune to Frightened; temporary hit points equal to your casting modifier at the start of each of your turns"}},
     "ray_of_enfeeblement": {"name":"Ray of Enfeeblement","level":2,"school":"Necromancy","concentration":true,"range":"ranged","reach":"medium","combat":{"cost":"action","slot_level":2,"resolution":"save","save_ability":"constitution","duration":"Concentration, up to 10 rounds","area":"One creature","target":"one","effect":"Enfeebled: disadvantage on Strength attacks and -1d8 damage; a save gives disadvantage on its next attack","condition":"enfeebled","npc_lines":false}},
     "witch_bolt": {"name":"Witch Bolt","level":1,"school":"Evocation","concentration":true,"range":"ranged","reach":"medium","combat":{"cost":"action","slot_level":1,"resolution":"attack","attack_kind":"ranged_spell","damage_dice":"2d12","damage_type":"lightning","add_casting_mod":false,"upcast":{"damage_dice":"1d12"},"duration":"Concentration, up to 10 rounds","effect":"Later turns: a bonus action deals 1d12 Lightning","target":"one","npc_lines":false}},
-    "sleep": {"name":"Sleep","level":1,"school":"Enchantment","concentration":true,"range":"ranged","reach":"medium","combat":{"cost":"action","slot_level":1,"resolution":"save","save_ability":"wisdom","duration":"Concentration, up to 10 rounds","area":"The target and every foe at its spot","effect":"Drowsy (Incapacitated) until the end of its next turn, then a second save or Asleep; damage wakes it","target":"spot","condition":"drowsy","npc_lines":false}}
+    "sleep": {"name":"Sleep","level":1,"school":"Enchantment","concentration":true,"range":"ranged","reach":"medium","combat":{"cost":"action","slot_level":1,"resolution":"save","save_ability":"wisdom","duration":"Concentration, up to 10 rounds","area":"The target and every foe at its spot","effect":"Drowsy (Incapacitated) until the end of its next turn, then a second save or Asleep; damage wakes it","target":"spot","condition":"drowsy","npc_lines":false}},
+    "cloud_of_daggers": {"name":"Cloud of Daggers","level":2,"school":"Conjuration","concentration":true,"range":"ranged","reach":"medium","combat":{"cost":"action","slot_level":2,"resolution":"effect","damage_dice":"4d4","damage_type":"slashing","add_casting_mod":false,"upcast":{"damage_dice":"2d4"},"duration":"Concentration, up to 10 rounds","effect":"Cuts a foe that ends its turn in it; a bonus action moves it onto another foe","target":"one","npc_lines":false}},
+    "heat_metal": {"name":"Heat Metal","level":2,"school":"Transmutation","concentration":true,"range":"ranged","reach":"medium","combat":{"cost":"action","slot_level":2,"resolution":"effect","damage_dice":"2d8","damage_type":"fire","add_casting_mod":false,"upcast":{"damage_dice":"1d8"},"duration":"Concentration, up to 10 rounds","effect":"Constitution save or disadvantage on its next attack; a bonus action burns it again","target":"one","npc_lines":false}}
     };
   // A scroll an item grants, keyed by the spell it carries (from tools/gear_catalog.json effect.spell). A spell with no scroll
   // simply never appears among the loose leaves.

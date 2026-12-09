@@ -1,0 +1,46 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "seed": 7,
+  "preset": "Cadre Combat Skald",
+  "_why": "Heat Metal (2026-12-09, 2024 rules): a bard heats a wight's blade (an armed undead carries metal): 2d8 fire and a Constitution save, a failure gives disadvantage on its next attack; on the next turn Reapply Heat Metal burns it again as a bonus action.",
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "character_level": 3,
+    "spell_slots_max_1": 4,
+    "spell_slots_1": 4,
+    "spell_slots_max_2": 2,
+    "spell_slots_2": 2,
+    "combat_lib_1": "wight",
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "bard_spell_6": "heat_metal",
+    "held_heat_metal": true,
+    "prepared_heat_metal": true
+  },
+  "steps": [
+    {
+      "pick": "[Heat Metal: 2nd level]"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "[Reapply Heat Metal]"
+    }
+  ],
+  "watch": [
+    "spell_slots_2",
+    "combat_player_concentrating",
+    "heat_metal_target",
+    "combat_enemy1_hp",
+    "combat_player_bonus_left"
+  ]
+}

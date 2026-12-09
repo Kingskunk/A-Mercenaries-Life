@@ -3714,6 +3714,20 @@ ${combat_player_dmg_roll_banner}
 *if (ce_id = "ray_of_enfeeblement")
   *gosub condition_end_by_source "enfeebled" (ce_prefix & "ray_of_enfeeblement")
   *return
+*if (ce_id = "heat_metal")
+  *if (ce_prefix = "combat_player_")
+    *set heat_metal_target 0
+  *return
+*if (ce_id = "cloud_of_daggers")
+  *if (combat_terrain1_type = "daggers")
+    *set combat_terrain1_type "none"
+  *if (combat_terrain2_type = "daggers")
+    *set combat_terrain2_type "none"
+  *if (combat_terrain3_type = "daggers")
+    *set combat_terrain3_type "none"
+  *if (combat_terrain4_type = "daggers")
+    *set combat_terrain4_type "none"
+  *return
 *if (ce_id = "sleep")
   *gosub condition_end_by_source "drowsy" (ce_prefix & "sleep")
   *gosub condition_end_by_source "asleep" (ce_prefix & "sleep")
@@ -3766,6 +3780,10 @@ ${combat_player_dmg_roll_banner}
   *set cf_name "Witch Bolt"
 *if (cf_spell_id = "sleep")
   *set cf_name "Sleep"
+*if (cf_spell_id = "cloud_of_daggers")
+  *set cf_name "Cloud of Daggers"
+*if (cf_spell_id = "heat_metal")
+  *set cf_name "Heat Metal"
 *if (cf_prefix = "combat_player_")
   *set combat_conc_ended_banner "[b][🔮 Concentration on ${cf_name} ends][/b]"
 *else
@@ -4064,6 +4082,19 @@ ${combat_conc_pending}
     *set crsl_i + 1
     *goto crsl_loop
   *if (crsl_any)
+    *return
+  *gosub concentration_end "combat_player_"
+  *return
+*comment Heat Metal (2026-12-09) ends when its foe falls. Beyond reach, the reapply is only out of reach (2024: "if the object is within range").
+*if (combat_player_concentrating = "heat_metal")
+  *if (heat_metal_target > 0)
+    *if ({(("combat_enemy" & heat_metal_target) & "_hp")} > 0)
+      *return
+  *gosub concentration_end "combat_player_"
+  *return
+*comment Cloud of Daggers (2026-12-09) ends when its blades are gone (their 10 rounds run out at the start of a round).
+*if (combat_player_concentrating = "cloud_of_daggers")
+  *if ((((combat_terrain1_type = "daggers") or (combat_terrain2_type = "daggers")) or (combat_terrain3_type = "daggers")) or (combat_terrain4_type = "daggers"))
     *return
   *gosub concentration_end "combat_player_"
   *return

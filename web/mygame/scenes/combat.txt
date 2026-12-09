@@ -286,7 +286,8 @@
 *set blade_ward_just_cast false
 *set mirror_images 0
 *set witch_bolt_target 0
-*set combat_wb_zap_on false
+*set heat_metal_target 0
+*set combat_bonus_dmg_on false
 *set dodge_active false
 *comment A Rage ending lifts its spell block (equipment.txt recalculate_proficiency); recalculated only then, so other fights are untouched.
 *if (is_raging)
@@ -1329,7 +1330,8 @@
 *set blade_ward_just_cast false
 *set mirror_images 0
 *set witch_bolt_target 0
-*set combat_wb_zap_on false
+*set heat_metal_target 0
+*set combat_bonus_dmg_on false
 *set dodge_active false
 *comment A Rage ending lifts its spell block (equipment.txt recalculate_proficiency); recalculated only then, so other fights are untouched.
 *if (is_raging)
@@ -2352,6 +2354,10 @@
   *set spell_range_tag "ranged"
 *if (check_skill = "Sleep")
   *set spell_range_tag "ranged"
+*if (check_skill = "Cloud of Daggers")
+  *set spell_range_tag "ranged"
+*if (check_skill = "Heat Metal")
+  *set spell_range_tag "ranged"
 *if (check_skill = "Ray of Frost")
   *if (spell_range_at > combat_reach_medium)
     *set spell_in_range false
@@ -2419,6 +2425,12 @@
   *if (spell_range_at > combat_reach_medium)
     *set spell_in_range false
 *if (check_skill = "Sleep")
+  *if (spell_range_at > combat_reach_medium)
+    *set spell_in_range false
+*if (check_skill = "Cloud of Daggers")
+  *if (spell_range_at > combat_reach_medium)
+    *set spell_in_range false
+*if (check_skill = "Heat Metal")
   *if (spell_range_at > combat_reach_medium)
     *set spell_in_range false
 *if (spell_range_tag = "close")
@@ -5220,6 +5232,8 @@
 *temp spell_reach_ok_ray_of_enfeeblement combat_in_medium
 *temp spell_reach_ok_witch_bolt combat_in_medium
 *temp spell_reach_ok_sleep combat_in_medium
+*temp spell_reach_ok_cloud_of_daggers combat_in_medium
+*temp spell_reach_ok_heat_metal combat_in_medium
 *comment GEN:END spell_reach_flags
 *comment Tell the player why a short-reach spell or weapon has gone from the menu, instead of letting it vanish without a word.
 *if ((combat_in_long) and (not(combat_in_medium)))
@@ -5898,6 +5912,79 @@
   *gosub combat_eval_spell_why "action" cw_slot_any false cw_her_spec true
   *set combat_why_heroism combat_why_res
 *comment RAY OF ENFEEBLEMENT (2026-12-09, 2nd level, no upcast): a beam at one foe in range (no Sight gate: "a creature within range"); a foe already enfeebled is "already_active".
+*comment CLOUD OF DAGGERS (2026-12-09, 2024 rules): 2nd level, +2d4 a level. The 2nd-level button follows Blindness's gate (a warlock's pact slot is 3rd at
+*comment level 5, so it gets the 3rd only). The move (a bonus action) needs the spell held and the chosen foe off the cube's spot and within medium reach.
+*temp combat_why_cloud_of_daggers "unowned"
+*temp combat_why_cloud_of_daggers_3 "unowned"
+*if (((held_cloud_of_daggers) and ((not(class_prepares)) or (prepared_cloud_of_daggers))) or (known_cloud_of_daggers))
+  *if ((combat_has_pool_2) or (pact_slots_max = 0))
+    *gosub combat_eval_spell_why "action" cw_slot_2 false "" spell_reach_ok_cloud_of_daggers
+    *set combat_why_cloud_of_daggers combat_why_res
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_3 false "" spell_reach_ok_cloud_of_daggers
+    *set combat_why_cloud_of_daggers_3 combat_why_res
+*temp combat_why_cloud_of_daggers_move "unowned"
+*temp cw_cdm_slot 0
+*temp cw_cdm_epithet ""
+*if (combat_player_concentrating = "cloud_of_daggers")
+  *comment The foe it would move onto: the chosen target if it is alive, off the blades' spot and within medium reach, else the first foe that is.
+  *temp cw_cdm_i 0
+  *label cw_cdm_loop
+  *if (cw_cdm_i <= combat_enemy_count)
+    *temp cw_cdm_try cw_cdm_i
+    *if (cw_cdm_i = 0)
+      *set cw_cdm_try combat_active_target
+    *if ((cw_cdm_try > 0) and (cw_cdm_slot = 0))
+      *temp cw_cdm_p (("combat_enemy" & cw_cdm_try) & "_")
+      *if ((({(cw_cdm_p & "hp")} > 0) and (not({(cw_cdm_p & "position")} = daggers_pos))) and ({(cw_cdm_p & "range")} <= combat_reach_medium))
+        *set cw_cdm_slot cw_cdm_try
+        *set cw_cdm_epithet {(cw_cdm_p & "epithet")}
+    *set cw_cdm_i + 1
+    *goto cw_cdm_loop
+  *temp cw_cdm_spec ""
+  *if (cw_cdm_slot = 0)
+    *set cw_cdm_spec "already_active"
+  *gosub combat_eval_spell_why "bonus" "" false cw_cdm_spec true
+  *set combat_why_cloud_of_daggers_move combat_why_res
+*comment HEAT METAL (2026-12-09, 2024 rules): 2nd level, +1d8 a level. Metal is read from the foe's type (no enemy names its gear): its metal_armor flag, any
+*comment humanoid but the staff-carrying hedge mage, and the armed undead (skeletons, the wight). The foe: the chosen target if it carries metal, is alive and
+*comment within medium reach, else the first foe that is. The reapply (a bonus action) needs a later turn and the same foe alive and within reach.
+*temp cw_hm_slot 0
+*temp cw_hm_epithet ""
+*temp cw_hm_i 0
+*label cw_hm_loop
+*if ((cw_hm_i <= combat_enemy_count) and (cw_hm_slot = 0))
+  *temp cw_hm_try cw_hm_i
+  *if (cw_hm_i = 0)
+    *set cw_hm_try combat_active_target
+  *if (cw_hm_try > 0)
+    *temp cw_hm_p (("combat_enemy" & cw_hm_try) & "_")
+    *if (({(cw_hm_p & "hp")} > 0) and ({(cw_hm_p & "range")} <= combat_reach_medium))
+      *if ((({(cw_hm_p & "metal_armor")}) or (({(cw_hm_p & "creature_type")} = "humanoid") and (not({(cw_hm_p & "type_id")} = "hedge_mage")))) or ((({(cw_hm_p & "type_id")} = "wight") or ({(cw_hm_p & "type_id")} = "skeleton")) or ({(cw_hm_p & "type_id")} = "skeleton_archer")))
+        *set cw_hm_slot cw_hm_try
+        *set cw_hm_epithet {(cw_hm_p & "epithet")}
+  *set cw_hm_i + 1
+  *goto cw_hm_loop
+*temp cw_hm_spec ""
+*if (cw_hm_slot = 0)
+  *set cw_hm_spec "no_metal"
+*temp combat_why_heat_metal "unowned"
+*temp combat_why_heat_metal_3 "unowned"
+*if (((held_heat_metal) and ((not(class_prepares)) or (prepared_heat_metal))) or (known_heat_metal))
+  *if ((combat_has_pool_2) or (pact_slots_max = 0))
+    *gosub combat_eval_spell_why "action" cw_slot_2 false cw_hm_spec true
+    *set combat_why_heat_metal combat_why_res
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_3 false cw_hm_spec true
+    *set combat_why_heat_metal_3 combat_why_res
+*temp combat_why_heat_metal_reapply "unowned"
+*if ((combat_player_concentrating = "heat_metal") and (heat_metal_target > 0))
+  *temp cw_hmr_spec ""
+  *if (combat_round <= heat_metal_round)
+    *set cw_hmr_spec "already_active"
+  *temp cw_hmr_reach ({(("combat_enemy" & heat_metal_target) & "_range")} <= combat_reach_medium)
+  *gosub combat_eval_spell_why "bonus" "" false cw_hmr_spec cw_hmr_reach
+  *set combat_why_heat_metal_reapply combat_why_res
 *temp combat_why_ray_of_enfeeblement "unowned"
 *if (known_ray_of_enfeeblement)
   *temp cw_roe_spec ""
@@ -6718,7 +6805,7 @@
       *set combat_player_chosen_target witch_bolt_target
       *set combat_active_target witch_bolt_target
       *gosub fight_sync_target_in
-      *set combat_wb_zap_on true
+      *set combat_bonus_dmg_on true
       *gosub_scene combat_spells resolve_witch_bolt_zap
       *gosub fight_tail_break
       *goto fight_check_enemy_hp
@@ -7755,6 +7842,44 @@
       [b][👻 Invisibility | Concentration][/b]
       *line_break
       *goto fight_action_spent
+
+  *if (combat_why_cloud_of_daggers = "")
+    # [b][ACTION][/b] [b][Cloud of Daggers: 2nd level][/b] Fill the air around ${combat_med_epithet} with spinning blades.@{show_stat_hints  [Concentration; 4d4 Slashing, again at each turn's end]|}
+      *set combat_cast_at_level 2
+      *goto fight_cast_cloud_of_daggers
+  *if (combat_why_cloud_of_daggers_3 = "")
+    # [b][ACTION][/b] [b][Cloud of Daggers: 3rd level][/b] A thicker cloud of blades: 6d4 instead of 4d4.
+      *set combat_cast_at_level 3
+      *goto fight_cast_cloud_of_daggers
+  *if (combat_why_cloud_of_daggers_move = "")
+    # [b][BONUS ACTION][/b] [b][Move Cloud of Daggers][/b] Send the blades onto ${cw_cdm_epithet}.@{show_stat_hints  [${daggers_level * 2}d4 Slashing]|}
+      *set combat_player_chosen_target cw_cdm_slot
+      *set combat_active_target cw_cdm_slot
+      *gosub fight_sync_target_in
+      *gosub_scene combat_spells daggers_move
+      *set combat_bonus_dmg_on true
+      *gosub fight_tail_break
+      *goto fight_check_enemy_hp
+
+  *if (combat_why_heat_metal = "")
+    # [b][ACTION][/b] [b][Heat Metal: 2nd level][/b] Make the metal ${cw_hm_epithet} carries glow red-hot.@{show_stat_hints  [Concentration; 2d8 Fire, Constitution Save]|}
+      *set combat_cast_at_level 2
+      *goto fight_cast_heat_metal
+  *if (combat_why_heat_metal_3 = "")
+    # [b][ACTION][/b] [b][Heat Metal: 3rd level][/b] Hotter metal: 3d8 instead of 2d8.
+      *set combat_cast_at_level 3
+      *goto fight_cast_heat_metal
+  *if (combat_why_heat_metal_reapply = "")
+    # [b][BONUS ACTION][/b] [b][Reapply Heat Metal][/b] Stoke the glowing metal again.@{show_stat_hints  [${heat_metal_level}d8 Fire, Constitution Save]|}
+      *set combat_player_chosen_target heat_metal_target
+      *set combat_active_target heat_metal_target
+      *gosub fight_sync_target_in
+      *set combat_bonus_dmg_on true
+      The metal on ${combat_enemy_epithet} flares again, hissing.
+      *line_break
+      *gosub_scene combat_spells heat_metal_burn
+      *gosub fight_tail_break
+      *goto fight_check_enemy_hp
 
   *if (combat_why_ray_of_enfeeblement = "")
     # [b][ACTION][/b] [b][Ray of Enfeeblement][/b] Sap the strength from ${combat_med_epithet}'s blows.@{show_stat_hints  [Constitution Save; weaker blows]|}
@@ -9644,6 +9769,48 @@ ${combat_dw_dmg_banner}
 *gosub fight_tail_break
 *goto fight_check_enemy_hp
 
+*comment HEAT METAL (2026-12-09, 2024 rules): no attack roll; the slot is spent and concentration begins on the cast. heat_metal_burn deals the damage and
+*comment the Constitution save. The foe is the one the hub found (cw_hm_slot).
+*label fight_cast_heat_metal
+*set combat_player_chosen_target cw_hm_slot
+*set combat_active_target cw_hm_slot
+*gosub fight_sync_target_in
+*set combat_current_spell_id "heat_metal"
+*gosub_scene combat_spells spend_spell_slot combat_cast_at_level
+*gosub_scene combat_dice concentration_begin "combat_player_" "heat_metal"
+*if (not(combat_conc_ended_banner = ""))
+  ${combat_conc_ended_banner}
+  *line_break
+*set heat_metal_target combat_active_target
+*set heat_metal_round combat_round
+*set heat_metal_level combat_cast_at_level
+*set combat_cast_at_level 1
+You point, and the metal ${combat_enemy_epithet} carries begins to glow, dull red and then bright.
+*line_break
+*gosub_scene combat_spells heat_metal_burn
+*gosub fight_tail_break
+*goto fight_check_enemy_hp
+
+*comment CLOUD OF DAGGERS (2026-12-09, 2024 rules): no attack roll and no save. The cube (a "daggers" terrain piece, 10 rounds) appears on the foe's spot and
+*comment cuts it at once; a foe that ends its turn there is cut again (combat.txt cnt_boom_tail, combat_spells daggers_end_turn).
+*label fight_cast_cloud_of_daggers
+*gosub_scene combat_movement fight_pick_target
+*gosub_scene combat_movement fight_retarget_by_class "medium"
+*set combat_current_spell_id "cloud_of_daggers"
+*gosub_scene combat_spells spend_spell_slot combat_cast_at_level
+*gosub_scene combat_dice concentration_begin "combat_player_" "cloud_of_daggers"
+*if (not(combat_conc_ended_banner = ""))
+  ${combat_conc_ended_banner}
+  *line_break
+*set daggers_level combat_cast_at_level
+*set combat_cast_at_level 1
+*gosub_scene combat_spells daggers_place {(("combat_enemy" & combat_active_target) & "_position")}
+A whirl of conjured blades bursts into being around ${combat_enemy_epithet}, spinning and biting.
+*line_break
+*gosub_scene combat_spells daggers_cut
+*gosub fight_tail_break
+*goto fight_check_enemy_hp
+
 *comment WITCH BOLT (2026-12-09, 2024 rules): a ranged spell attack, 2d12 lightning (+1d12 per level above 1st) on a hit. The slot is spent and concentration
 *comment begins on the cast, hit or miss: the arc holds even after a miss, so the zap (Activate Witch Bolt) is offered on later turns either way.
 *label fight_cast_witch_bolt
@@ -10566,8 +10733,8 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *if ((fceh_offhand) and (fceh_offhand_free))
   *goto fight_round_hub
 *comment Witch Bolt's zap (Activate Witch Bolt) spends the bonus action.
-*if (combat_wb_zap_on)
-  *set combat_wb_zap_on false
+*if (combat_bonus_dmg_on)
+  *set combat_bonus_dmg_on false
   *set combat_player_chosen_target 0
   *goto fight_bonus_spent
 *if ((fceh_offhand) or (fceh_hew))
@@ -13429,6 +13596,12 @@ ${fes_banner}
         *goto fight_player_died
       *if (not(combat_player_can_die)) and (hp_current <= 1)
         *goto fight_rescued
+    *comment CLOUD OF DAGGERS (2026-12-09): a foe that ends its turn in the blades is cut again; it can die of it.
+    *if (combat_enemy_hp > 0)
+      *set combat_active_target cnt_slot
+      *gosub fight_sync_target_in
+      *gosub_scene combat_spells daggers_end_turn cnt_slot
+      *gosub fight_sync_target_out
     *gosub fight_check_all_dead
     *if (combat_all_enemies_dead)
       *goto fight_victory_quiet

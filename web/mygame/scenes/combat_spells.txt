@@ -856,6 +856,30 @@
   *set spell_fact_condition "drowsy"
   *set spell_fact_reach "medium"
   *set spell_fact_concentration true
+*if (sfl_id = "cloud_of_daggers")
+  *set spell_fact_found true
+  *set spell_fact_name "Cloud of Daggers"
+  *set spell_fact_resolution "effect"
+  *set spell_fact_dice_count 4
+  *set spell_fact_dice_sides 4
+  *set spell_fact_dmg_type "slashing"
+  *set spell_fact_slot_level 2
+  *set spell_fact_upcast_dice 2
+  *set spell_fact_target "one"
+  *set spell_fact_reach "medium"
+  *set spell_fact_concentration true
+*if (sfl_id = "heat_metal")
+  *set spell_fact_found true
+  *set spell_fact_name "Heat Metal"
+  *set spell_fact_resolution "effect"
+  *set spell_fact_dice_count 2
+  *set spell_fact_dice_sides 8
+  *set spell_fact_dmg_type "fire"
+  *set spell_fact_slot_level 2
+  *set spell_fact_upcast_dice 1
+  *set spell_fact_target "one"
+  *set spell_fact_reach "medium"
+  *set spell_fact_concentration true
 *return
 *comment GEN:END spell_facts_lookup
 
@@ -3427,6 +3451,122 @@ ${combat_save_banner_7}
 *if (not(combat_save_quiet))
   ${combat_player_dmg_roll_banner}
   *line_break
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment CLOUD OF DAGGERS (Bard, Warlock and Wizard, 2nd level, 2024 rules, 2026-12-09). A 5-foot cube of blades: here a "daggers" terrain piece at one
+*comment lane position, owned by the player, for 10 rounds (combat_begin_round clears it then; concentration_reconcile ends the spell when it is gone).
+*comment A 5-foot cube holds one creature, so it cuts foes only: the one it appears or moves onto, and any foe that ends its turn on its spot.
+*comment The cut is 4d4 slashing at 2nd level, +2d4 a level (daggers_level), once per turn.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label daggers_place
+*params dpl_pos
+*temp dpl_i 1
+*label daggers_place_clear
+*if (dpl_i <= 4)
+  *if (({("combat_terrain" & dpl_i) & "_type"} = "daggers"))
+    *set {(("combat_terrain" & dpl_i) & "_type")} "none"
+    *set {(("combat_terrain" & dpl_i) & "_owner")} ""
+  *set dpl_i + 1
+  *goto daggers_place_clear
+*set daggers_pos dpl_pos
+*set dpl_i 1
+*label daggers_place_loop
+*if (dpl_i <= 4)
+  *if ({(("combat_terrain" & dpl_i) & "_type")} = "none")
+    *set {(("combat_terrain" & dpl_i) & "_type")} "daggers"
+    *set {(("combat_terrain" & dpl_i) & "_owner")} "combat_player_"
+    *set {(("combat_terrain" & dpl_i) & "_position")} dpl_pos
+    *set {(("combat_terrain" & dpl_i) & "_until")} (combat_round + 10)
+    *set {(("combat_terrain" & dpl_i) & "_capacity")} 0
+    *set {(("combat_terrain" & dpl_i) & "_blocks_los")} false
+    *return
+  *set dpl_i + 1
+  *goto daggers_place_loop
+*return
+
+*comment The move (a bonus action): the cube jumps to the active target's spot and cuts it. The spell's 10 rounds run on from the cast.
+*label daggers_move
+*temp dmv_until 0
+*temp dmv_i 1
+*label daggers_move_find
+*if (dmv_i <= 4)
+  *if ({(("combat_terrain" & dmv_i) & "_type")} = "daggers")
+    *set dmv_until {(("combat_terrain" & dmv_i) & "_until")}
+  *set dmv_i + 1
+  *goto daggers_move_find
+*gosub daggers_place {(("combat_enemy" & combat_active_target) & "_position")}
+*set dmv_i 1
+*label daggers_move_keep
+*if (dmv_i <= 4)
+  *if ({(("combat_terrain" & dmv_i) & "_type")} = "daggers")
+    *set {(("combat_terrain" & dmv_i) & "_until")} dmv_until
+  *set dmv_i + 1
+  *goto daggers_move_keep
+The blades wheel away through the air and close around ${combat_enemy_epithet}.
+*line_break
+*gosub daggers_cut
+*return
+
+*comment One cut at the active target (already synced in): the dice, the resistance check, the HP, and the banner.
+*label daggers_cut
+*gosub roll_spell_dice (daggers_level * 2) 4
+*temp dct_roll spell_roll_total
+*set combat_player_dmg_dealt spell_roll_total
+*set combat_player_dmg_type "slashing"
+*set combat_player_crit false
+*set combat_crit_tag ""
+*gosub_scene combat_dice apply_outgoing_damage_resist_vuln
+*set combat_enemy_hp - combat_player_dmg_dealt
+*if (combat_enemy_hp < 0)
+  *set combat_enemy_hp 0
+[b][🎲 Cloud of Daggers Damage: ${spell_roll_dice_str} = ${dct_roll}][/b]
+*line_break
+*if (combat_enemy_hp <= 0)
+  [b][@{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} Slashing damage${combat_outgoing_dmg_suffix}][/b]
+*else
+  [b][🗡️ Cloud of Daggers | ${combat_player_dmg_dealt} Slashing damage${combat_outgoing_dmg_suffix}][/b]
+*return
+
+*comment The end of an enemy's turn (combat.txt cnt_boom_tail): a foe standing in the blades is cut.
+*label daggers_end_turn
+*params det_slot
+*if (not(combat_player_concentrating = "cloud_of_daggers"))
+  *return
+*if (not({(("combat_enemy" & det_slot) & "_position")} = daggers_pos))
+  *return
+*comment The enemy's turn has this foe synced in as the active target already; the caller writes its HP back (fight_sync_target_out).
+$!{combat_enemy_epithet} cannot get clear of the spinning blades.
+*line_break
+*gosub daggers_cut
+*line_break
+*return
+
+*comment HEAT METAL (Bard, 2nd level, 2024 rules, 2026-12-09): one burn at the active target (already synced in): 2d8 fire, +1d8 a level above 2nd
+*comment (heat_metal_level), then a Constitution save. A failure: the foe cannot let go of it here (no enemy drops its gear in this engine), so, as the
+*comment 2024 text says of a creature that does not drop it, it has disadvantage on its next attack (the per-slot disadvantage flag, spent on that attack).
+*label heat_metal_burn
+*set combat_cast_at_level heat_metal_level
+*set combat_save_quiet false
+*gosub roll_spell_damage "heat_metal" false
+*set combat_cast_at_level 1
+*gosub_scene combat_dice apply_outgoing_damage_resist_vuln
+*set combat_enemy_hp - combat_player_dmg_dealt
+*if (combat_enemy_hp < 0)
+  *set combat_enemy_hp 0
+*if (combat_enemy_hp <= 0)
+  [b][@{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} Fire damage${combat_outgoing_dmg_suffix}][/b]
+  *return
+[b][🔥 Heat Metal | ${combat_player_dmg_dealt} Fire damage${combat_outgoing_dmg_suffix}][/b]
+*line_break
+*temp hmb_p (("combat_enemy" & combat_active_target) & "_")
+*gosub_scene combat_dice resolve_save hmb_p "constitution" "Constitution" spell_save_dc combat_active_target
+*comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
+*if (check_success)
+  *set {(hmb_p & "disadvantage")} true
+  [b][🥵 ${combat_enemy_name} clings to the searing metal: disadvantage on its next attack][/b]
+*else
+  [b][💪 ${combat_enemy_name} bears the heat][/b]
 *return
 
 *comment WITCH BOLT (2026-12-09): the hit's 2d12 (+1d12 a level) through roll_spell_damage, as Ray of Sickness.
