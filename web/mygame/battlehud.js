@@ -255,7 +255,23 @@
         { id: "command_drop", label: "Drop", whyKey: "combat_why_command", blurb: "Order a foe to drop what it holds." },
         { id: "command_flee", label: "Flee", whyKey: "combat_why_command", blurb: "Order a foe to run from you." },
         { id: "command_grovel", label: "Grovel", whyKey: "combat_why_command", blurb: "Order a foe to throw itself to the ground." },
-        { id: "command_halt", label: "Halt", whyKey: "combat_why_command", blurb: "Order a foe to stand still." }
+        { id: "command_halt", label: "Halt", whyKey: "combat_why_command", blurb: "Order a foe to stand still." },
+        // Anyone but a warlock picks the slot level first, then the word (2026-12-09): "Command: 2nd level, Halt" (nestedSplit).
+        { id: "command_1st_level_approach", label: "1st level, Approach", whyKey: "combat_why_command_1", blurb: "Order a foe to come to you." },
+        { id: "command_1st_level_drop", label: "1st level, Drop", whyKey: "combat_why_command_1", blurb: "Order a foe to drop what it holds." },
+        { id: "command_1st_level_flee", label: "1st level, Flee", whyKey: "combat_why_command_1", blurb: "Order a foe to run from you." },
+        { id: "command_1st_level_grovel", label: "1st level, Grovel", whyKey: "combat_why_command_1", blurb: "Order a foe to throw itself to the ground." },
+        { id: "command_1st_level_halt", label: "1st level, Halt", whyKey: "combat_why_command_1", blurb: "Order a foe to stand still." },
+        { id: "command_2nd_level_approach", label: "2nd level, Approach", whyKey: "combat_why_command_2", blurb: "Order up to two foes to come to you." },
+        { id: "command_2nd_level_drop", label: "2nd level, Drop", whyKey: "combat_why_command_2", blurb: "Order up to two foes to drop what they hold." },
+        { id: "command_2nd_level_flee", label: "2nd level, Flee", whyKey: "combat_why_command_2", blurb: "Order up to two foes to run from you." },
+        { id: "command_2nd_level_grovel", label: "2nd level, Grovel", whyKey: "combat_why_command_2", blurb: "Order up to two foes to throw themselves to the ground." },
+        { id: "command_2nd_level_halt", label: "2nd level, Halt", whyKey: "combat_why_command_2", blurb: "Order up to two foes to stand still." },
+        { id: "command_3rd_level_approach", label: "3rd level, Approach", whyKey: "combat_why_command_3", blurb: "Order up to three foes to come to you." },
+        { id: "command_3rd_level_drop", label: "3rd level, Drop", whyKey: "combat_why_command_3", blurb: "Order up to three foes to drop what they hold." },
+        { id: "command_3rd_level_flee", label: "3rd level, Flee", whyKey: "combat_why_command_3", blurb: "Order up to three foes to run from you." },
+        { id: "command_3rd_level_grovel", label: "3rd level, Grovel", whyKey: "combat_why_command_3", blurb: "Order up to three foes to throw themselves to the ground." },
+        { id: "command_3rd_level_halt", label: "3rd level, Halt", whyKey: "combat_why_command_3", blurb: "Order up to three foes to stand still." }
       ]
     },
     {
@@ -274,7 +290,13 @@
         { id: "combat_inspiration_hold", label: "Hold", whyKey: "combat_why_insp_hold", blurb: "Keep your inspiration for a roll that fails, and let the blows come." }
       ]
     },
-    { id: "blindness", group: "action", name: "Blindness", whyKey: "combat_why_blindness", blurb: "Strike a foe blind." },
+    {
+      id: "blindness", group: "action", name: "Blindness", blurb: "Strike a foe blind.",
+      variants: [
+        { id: "blindness_2nd_level", label: "2nd level", whyKey: "combat_why_blindness", blurb: "Strike a foe blind." },
+        { id: "blindness_3rd_level", label: "3rd level", whyKey: "combat_why_blindness_3", blurb: "Strike up to two foes you mark in the sidebar blind." }
+      ]
+    },
     {
       id: "scorching_ray", group: "action", name: "Scorching Ray", blurb: "Fling rays of fire, each at a foe you choose.",
       variants: [
@@ -285,7 +307,13 @@
     { id: "misty_step", group: "bonus", name: "Misty Step", whyKey: "combat_why_misty_step", blurb: "Step through silver mist, out of a foe's reach." },
     { id: "invisibility", group: "action", name: "Invisibility", whyKey: "combat_why_invisibility", blurb: "Fade from every eye until you strike or cast." },
     { id: "web", group: "action", name: "Web", whyKey: "combat_why_web", blurb: "Cast sticky webbing over a foe and the ground around them." },
-    { id: "hold_person", group: "action", name: "Hold Person", whyKey: "combat_why_hold_person", blurb: "Lock one person rigid where they stand." },
+    {
+      id: "hold_person", group: "action", name: "Hold Person", blurb: "Lock one person rigid where they stand.",
+      variants: [
+        { id: "hold_person_2nd_level", label: "2nd level", whyKey: "combat_why_hold_person", blurb: "Lock one person rigid where they stand." },
+        { id: "hold_person_3rd_level", label: "3rd level", whyKey: "combat_why_hold_person_3", blurb: "Bind up to two people you mark in the sidebar rigid where they stand." }
+      ]
+    },
     { id: "faerie_fire", group: "action", name: "Faerie Fire", whyKey: "combat_why_faerie_fire", blurb: "Wash a foe and anyone beside them in clinging light." },
     {
       id: "hideous_laughter", group: "action", name: "Hideous Laughter", blurb: "Drop one foe in helpless fits of laughter.",
@@ -793,7 +821,7 @@
     // Hex: Strength .. Charisma -- each ability wears its own art, the Reapply art while the curse waits to be moved (combat_hex_orphaned).
     if (e.id === "hex") return (window.ACTION_ICONS || {})[(truthy(statsNow().combat_hex_orphaned) ? "reapply_hex_" : "hex_") + slug(v.label)] || "";
     // Command: Approach / Drop / Flee / Grovel / Halt -- each word wears its own art (ACTION_ICONS command_<word>).
-    if (e.id === "command") return (window.ACTION_ICONS || {})["command_" + slug(v.label)] || "";
+    if (e.id === "command") { var cs = nestedSplit(v.label); return (window.ACTION_ICONS || {})["command_" + slug(cs ? cs.sub : v.label)] || ""; }
     // Chromatic Orb: Acid .. Thunder -- each element wears its own orb (ACTION_ICONS chromatic_orb_<element>).
     if (e.id === "chromatic_orb") { var ns = nestedSplit(v.label); return (window.ACTION_ICONS || {})["chromatic_orb_" + slug(ns ? ns.sub : v.label)] || ""; }
     // Help: <ally> -- every ally in the fly-out wears the Help art (2026-11-24).

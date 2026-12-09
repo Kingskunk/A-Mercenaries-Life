@@ -1,0 +1,60 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 7,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "preset": "Cadre Combat Skald",
+  "_why": "Command for a bard (2026-12-09): anyone but a warlock picks the slot level, then the word. A level-5 bard casts Command: 3rd level, Halt and marks three swordsmen; one 3rd-level slot is spent.",
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "character_level": 5,
+    "spell_slots_max_1": 4,
+    "spell_slots_1": 4,
+    "spell_slots_max_2": 3,
+    "spell_slots_2": 3,
+    "spell_slots_max_3": 2,
+    "spell_slots_3": 2,
+    "held_command": true,
+    "prepared_command": true,
+    "combat_lib_1": "swordsman",
+    "combat_lib_2": "swordsman",
+    "combat_lib_3": "swordsman",
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "bard_spell_6": "command"
+  },
+  "steps": [
+    {
+      "pick": "[Command: 3rd level, Halt]"
+    },
+    {
+      "pick": "Cast Command",
+      "set": {
+        "combat_mm_darts_1": 1,
+        "combat_mm_darts_2": 1,
+        "combat_mm_darts_3": 1
+      }
+    }
+  ],
+  "watch": [
+    "spell_slots_1",
+    "spell_slots_2",
+    "spell_slots_3",
+    "combat_enemy1_commanded",
+    "combat_enemy2_commanded",
+    "combat_enemy3_commanded"
+  ],
+  "expect": {
+    "vars": {
+      "spell_slots_1": 4,
+      "spell_slots_2": 3,
+      "spell_slots_3": 1
+    }
+  }
+}

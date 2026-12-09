@@ -2433,7 +2433,7 @@ button#statSidebar .turnRow,
   // mark for the spells that pick foes rather than share out shots (Cause Fear, Command, Hideous Laughter). n = 0 gives the tooltip's heading.
   window.mmTargetText = function (s, n) {
     var sp = String((s && s.combat_mm_spell) || "");
-    if (sp === "cause_fear" || sp === "command" || sp === "hideous_laughter") return n > 0 ? n + " marked" : "Marked";
+    if (sp === "cause_fear" || sp === "command" || sp === "hideous_laughter" || sp === "hold_person" || sp === "blindness") return n > 0 ? n + " marked" : "Marked";
     var w = sp === "scorching_ray" ? "ray" : (sp === "eldritch_blast" ? "beam" : "dart");
     if (n <= 0) return w.charAt(0).toUpperCase() + w.slice(1) + "s assigned";
     return n + " " + w + (n === 1 ? "" : "s") + " assigned";

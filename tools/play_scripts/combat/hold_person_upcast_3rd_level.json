@@ -1,0 +1,59 @@
+{
+  "_why": "Hold Person at 3rd level (2026-12-09, built ahead of level 5): a level-5 wizard marks two swordsmen in the sidebar and each makes its own Wisdom save; one 3rd-level slot is spent and the 2nd-level pool is untouched.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Cadre Force-Weaver",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "character_level": 5,
+    "spell_slots_max_1": 4,
+    "spell_slots_1": 4,
+    "spell_slots_max_2": 3,
+    "spell_slots_2": 3,
+    "wizard_spell_2": "hold_person",
+    "wizard_spell_2_desc": "Hold Person, a binding word.",
+    "held_hold_person": true,
+    "prepared_hold_person": true,
+    "held_identify": false,
+    "prepared_identify": false,
+    "combat_lib_1": "swordsman",
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "spell_slots_max_3": 2,
+    "spell_slots_3": 2,
+    "combat_lib_2": "swordsman"
+  },
+  "steps": [
+    {
+      "pick": "[Hold Person: 3rd level]"
+    },
+    {
+      "pick": "Cast Hold Person",
+      "set": {
+        "combat_mm_darts_1": 1,
+        "combat_mm_darts_2": 1
+      }
+    }
+  ],
+  "watch": [
+    "spell_slots_2",
+    "spell_slots_3",
+    "combat_player_concentrating",
+    "combat_enemy1_paralyzed",
+    "combat_enemy2_paralyzed"
+  ],
+  "seed": 7,
+  "expect": {
+    "vars": {
+      "spell_slots_2": 3,
+      "spell_slots_3": 1
+    }
+  }
+}

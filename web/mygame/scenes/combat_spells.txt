@@ -1409,6 +1409,29 @@ You pull the stopper with your teeth and hurl the flask at ${combat_enemy_epithe
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *label resolve_cast_blindness
 *set combat_blindness_banner ""
+*comment UPCASTING (2026-12-09): from a 3rd-level slot it takes one more target, each marked in the sidebar (fight_target_multi), each saving on its own.
+*if (combat_cast_at_level >= 3)
+  *gosub spend_spell_slot 3
+  *gosub_scene combat_prose flavor_blindness_two
+  *line_break
+  *temp rcb_i 1
+  *label resolve_cast_blindness_loop
+  *if (rcb_i <= combat_enemy_slot_cap)
+    *temp rcb_n {(("combat_mm_darts_" & rcb_i))}
+    *if (rcb_n > 0)
+      *set combat_active_target rcb_i
+      *gosub_scene combat fight_sync_target_in
+      *temp rcb_hp {((("combat_enemy" & rcb_i) & "_") & "hp")}
+      *if (rcb_hp > 0)
+        *gosub_scene combat_dice spell_effect_condition "combat_player_" (("combat_enemy" & rcb_i) & "_") spell_save_dc rcb_i "blindness"
+        ${combat_spell_effect_banner}
+      *else
+        [b][🚫 ${combat_enemy_name} is no longer a valid target][/b]
+      *line_break
+    *set rcb_i + 1
+    *goto resolve_cast_blindness_loop
+  *set combat_cast_at_level 1
+  *return
 *gosub spend_slot_from 2
 *gosub_scene combat_prose flavor_blindness
 *temp rcb_p (("combat_enemy" & combat_active_target) & "_")
@@ -1418,6 +1441,7 @@ ${fsh}
 *line_break
 ${combat_blindness_banner}
 *line_break
+*set combat_cast_at_level 1
 *return
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -2217,11 +2241,52 @@ ${combat_web_burn_banner}
 *comment Read from a scroll (combat.txt fight_read_hold_person), the scroll is spent instead of a slot.
 *if (not(combat_scroll_id = ""))
   *gosub_scene equipment spend_consumable combat_scroll_id
+*elseif (combat_cast_at_level >= 3)
+  *gosub spend_spell_slot 3
 *else
   *gosub spend_slot_from 2
 *gosub_scene combat_dice concentration_begin "combat_player_" "hold_person"
-*temp rhp_p (("combat_enemy" & combat_active_target) & "_")
-*gosub_scene combat_dice resolve_save rhp_p "wisdom" "Wisdom" spell_save_dc combat_active_target
+*comment UPCASTING (2026-12-09): from a 3rd-level slot it takes one more humanoid, each marked in the sidebar (fight_target_multi), each saving on its own.
+*if (combat_cast_at_level >= 3)
+  *temp rhp_any false
+  *temp rhp_i 1
+  *label resolve_cast_hold_person_loop
+  *if (rhp_i <= combat_enemy_slot_cap)
+    *temp rhp_n {(("combat_mm_darts_" & rhp_i))}
+    *if (rhp_n > 0)
+      *set combat_active_target rhp_i
+      *gosub_scene combat fight_sync_target_in
+      *temp rhp_q (("combat_enemy" & rhp_i) & "_")
+      *temp rhp_hp {(rhp_q & "hp")}
+      *temp rhp_kind {(rhp_q & "creature_type")}
+      *temp rhp_now {(rhp_q & "paralyzed")}
+      *temp rhp_rng {(rhp_q & "range")}
+      *if ((((rhp_hp > 0) and (rhp_kind = "humanoid")) and (rhp_now <= 0)) and (rhp_rng <= combat_reach_medium))
+        *gosub hold_person_one rhp_i
+        *if (check_success)
+          *set rhp_any true
+      *else
+        [b][🚫 ${combat_enemy_name} is no longer a valid target][/b]
+        *line_break
+    *set rhp_i + 1
+    *goto resolve_cast_hold_person_loop
+  *if (not(rhp_any))
+    *gosub_scene combat_dice concentration_end "combat_player_"
+  *set combat_cast_at_level 1
+  *gosub_scene combat_prose print_concentration_ended_banner
+  *return
+*gosub hold_person_one combat_active_target
+*if (not(check_success))
+  *gosub_scene combat_dice concentration_end "combat_player_"
+*set combat_cast_at_level 1
+*gosub_scene combat_prose print_concentration_ended_banner
+*return
+
+*comment One foe's Wisdom save against Hold Person, and its banners. check_success is left true when the foe is held.
+*label hold_person_one
+*params hpo_slot
+*temp rhp_p (("combat_enemy" & hpo_slot) & "_")
+*gosub_scene combat_dice resolve_save rhp_p "wisdom" "Wisdom" spell_save_dc hpo_slot
 *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
 *if (check_success)
   *comment A held creature is incapacitated, so a spell it was concentrating on ends: condition_apply ends it (3.5) and writes its banner, which prints here; the player's own
@@ -2235,11 +2300,10 @@ ${combat_web_burn_banner}
     ${combat_conc_ended_banner}
     *line_break
   *set combat_conc_ended_banner rhp_keep
+  *set check_success true
 *else
   [b][💨 ${combat_enemy_name} shrugs off the hold][/b]
   *line_break
-  *gosub_scene combat_dice concentration_end "combat_player_"
-*gosub_scene combat_prose print_concentration_ended_banner
 *return
 
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
