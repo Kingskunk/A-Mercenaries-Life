@@ -943,7 +943,7 @@ button#statSidebar .turnRow,
     high_ground: "High Ground",
     open_ground: "Open Ground"
   };
-  // An enemy's Web wears the Web art. Grease has no art yet, so it shows the brass diamond.
+  // An enemy's Web wears the Web art. Cloud of Daggers wears its spell icon (terrainBadgesHtml).
   if (window.BATTLEFIELD_ICONS && !window.BATTLEFIELD_ICONS.foe_web) window.BATTLEFIELD_ICONS.foe_web = window.BATTLEFIELD_ICONS.web;
   if (window.BATTLEFIELD_ICONS && !window.BATTLEFIELD_ICONS.ally_web) window.BATTLEFIELD_ICONS.ally_web = window.BATTLEFIELD_ICONS.web;
   // Water (2026-11-23) wears the Water Terrain art (tools/gen_battlefield_icons.js keys it water_terrain).
@@ -972,6 +972,8 @@ button#statSidebar .turnRow,
     return "<span class=\"terrainBadges\" aria-label=\"" + esc(context + ": " + types.map(terrainLabel).join(", ")) + "\">" +
       types.map(function (type) {
         var label = terrainLabel(type), icon = icons[type], title = esc(context + ": " + label);
+        // Cloud of Daggers' patch (2026-12-09) wears the spell's own icon, the user's call; read here, as spell-icons.js may load after this script.
+        if (!icon && type === "daggers") icon = (window.SPELL_ICONS || {}).cloud_of_daggers;
         return "<span class=\"terrainBadge\" data-tip=\"" + title + "\">" +
           (icon ? "<img src=\"" + icon + "\" alt=\"\">" : "<span class=\"terrainFallback\">◆</span>") + "</span>";
       }).join("") + "</span>";
