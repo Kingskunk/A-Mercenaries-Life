@@ -13101,6 +13101,13 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
   *set combat_enemy_cast_spell "prone"
   *set combat_turn_advanced_this_page true
   *return
+*comment WAKING A SLEEPING FRIEND (2026-12-10): shaking a sleeper awake takes the whole action (combat_ai.txt enemy_wake_pick), marked like an ability.
+*gosub_scene combat_ai enemy_wake_pick cepa_slot hp_current
+*if (combat_wake_slot > 0)
+  *gosub fight_enemy_wake cepa_slot
+  *set combat_enemy_cast_spell "wake"
+  *set combat_turn_advanced_this_page true
+  *return
 *comment ACTION ABILITIES (3.4a): an action ability (the Net) comes before an assigned spell and before a plain attack. It takes the whole attack, so it is marked in combat_enemy_cast_spell
 *comment ("ability") like a cast: the callers' extra-attack check reads that and skips, and they clear it after.
 *gosub_scene combat_abilities ability_pick_action cepa_slot combat_enemy_range
@@ -13145,6 +13152,31 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *gosub_scene combat_ai fight_pick_enemy_move
 *gosub_scene combat_dice resolve_enemy_attack
 *gosub_scene combat_prose fight_narrate_enemy_turn
+*return
+
+*comment WAKING A SLEEPING FRIEND (2026-12-10): the foe spends its action to shake combat_wake_slot out of Sleep or Hypnotic Pattern (combat_ai.txt
+*comment enemy_wake_pick). The conditions end at once; concentration_reconcile ends the player's spell once nobody is left under it. The line is picked from
+*comment the pick's roll, so a replay prints the same one.
+*label fight_enemy_wake
+*params few_slot
+*temp few_p (("combat_enemy" & few_slot) & "_")
+*temp few_sp (("combat_enemy" & combat_wake_slot) & "_")
+*temp few_we {(few_p & "epithet")}
+*temp few_sn {(few_sp & "name")}
+*temp few_hyp ({(few_sp & "hypnotized")} > 0)
+*gosub_scene combat_dice condition_end few_sp "drowsy"
+*gosub_scene combat_dice condition_end few_sp "asleep"
+*gosub_scene combat_dice condition_end few_sp "hypnotized"
+*if (few_hyp)
+  $!{few_we} steps in front of a spellbound comrade and slaps them hard across the face, and they blink and tear their eyes from the colours.
+*elseif (({(few_p & "wake_pick_roll")} modulo 2) = 0)
+  $!{few_we} grabs a sleeping comrade by the shoulder and shakes hard, and the sleeper jerks awake with a grunt.
+*else
+  $!{few_we} kicks a dozing comrade in the shin, and the sleeper startles awake and fumbles for a weapon.
+*line_break
+[b][👋 ${few_sn} is shaken awake][/b]
+*line_break
+*set combat_wake_slot 0
 *return
 
 *comment THE SHOVE (2026-11-25, PHB'24 Shove): the player makes a Strength or Dexterity save, whichever is better, against DC 8 + the shover's STR modifier + its proficiency
@@ -13326,6 +13358,13 @@ ${fes_banner}
 *comment STEPPING IN (3.9a 5), as at the player (combat_enemy_player_action).
 *gosub_scene combat_spells enemy_step_in_check feaa_slot
 *if (combat_enemy_step_fell)
+  *goto feaa_tail
+*comment WAKING A SLEEPING FRIEND (2026-12-10), as at the player, weighed against this ally's hit points.
+*temp feaa_ahp {(("combat_ally" & feaa_ally) & "_hp")}
+*gosub_scene combat_ai enemy_wake_pick feaa_slot feaa_ahp
+*if (combat_wake_slot > 0)
+  *gosub fight_enemy_wake feaa_slot
+  *set combat_enemy_cast_spell "ability"
   *goto feaa_tail
 *comment ACTION ABILITIES (3.4a) at an ally, as at the player: an action ability (the Net) in range of the ally comes before an assigned spell and a plain attack.
 *temp feaa_d ({(feaa_p & "position")} - {(("combat_ally" & feaa_ally) & "_position")})

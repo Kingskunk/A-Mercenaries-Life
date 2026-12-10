@@ -99,6 +99,59 @@
 *gosub ai_trace {(esp_p & "name")} "shove: ${esp_why} → ${esp_pick}"
 *return
 
+*comment WAKING A SLEEPING FRIEND (2026-12-10, the user; Sleep 2024: someone within 5 feet takes an action to shake the creature out of it, and Hypnotic Pattern
+*comment reads the same). A foe sharing a tile with a fellow foe who is Drowsy, Asleep or Spellbound weighs spending its action to shake that one awake against
+*comment pressing the attack: 40, +20 when the player stands on the sleeper's tile (advantage, and every hit a critical), +15 when no other foe is awake, -25 when
+*comment one average hit of its own could finish its target (eaw_hp: the player's or the ally's hit points). The roll is kept per slot against the page
+*comment (wake_pick_page, wake_pick_roll), so a replay makes the same choice. Sets combat_wake_slot (0 for none). The wake itself is combat.txt fight_enemy_wake.
+*label enemy_wake_pick
+*params eaw_slot eaw_hp
+*set combat_wake_slot 0
+*temp eaw_p (("combat_enemy" & eaw_slot) & "_")
+*temp eaw_pos {(eaw_p & "position")}
+*temp eaw_awake 0
+*temp eaw_pick 0
+*temp eaw_i 1
+*label enemy_wake_pick_loop
+*if (eaw_i <= combat_enemy_count)
+  *temp eaw_q (("combat_enemy" & eaw_i) & "_")
+  *if ((not(eaw_i = eaw_slot)) and ({(eaw_q & "hp")} > 0))
+    *if ((({(eaw_q & "drowsy")} > 0) or ({(eaw_q & "asleep")} > 0)) or ({(eaw_q & "hypnotized")} > 0))
+      *if ((eaw_pick = 0) and ({(eaw_q & "position")} = eaw_pos))
+        *set eaw_pick eaw_i
+    *else
+      *set eaw_awake + 1
+  *set eaw_i + 1
+  *goto enemy_wake_pick_loop
+*if (eaw_pick = 0)
+  *return
+*temp eaw_sp (("combat_enemy" & eaw_pick) & "_")
+*temp eaw_sn {(eaw_sp & "name")}
+*temp eaw_chance 40
+*temp eaw_mods ""
+*if ({(eaw_sp & "range")} <= 0)
+  *set eaw_chance + 20
+  *set eaw_mods ", you stand over it +20"
+*if (eaw_awake = 0)
+  *set eaw_chance + 15
+  *set eaw_mods "${eaw_mods}, no other foe awake +15"
+*temp eaw_avg2 ((combat_enemy_dmg_dice_sides + 1) + (2 * combat_enemy_dmg_bonus))
+*if ((eaw_hp * 2) <= eaw_avg2)
+  *set eaw_chance - 25
+  *set eaw_mods "${eaw_mods}, its attack could finish its target -25"
+*temp eaw_roll {(eaw_p & "wake_pick_roll")}
+*if (not({(eaw_p & "wake_pick_page")} = page_id))
+  *set eaw_roll 1
+  *rand eaw_roll 1 100
+  *set {(eaw_p & "wake_pick_roll")} eaw_roll
+  *set {(eaw_p & "wake_pick_page")} page_id
+*temp eaw_to "attack"
+*if (eaw_roll <= eaw_chance)
+  *set combat_wake_slot eaw_pick
+  *set eaw_to "wake"
+*gosub ai_trace {(eaw_p & "name")} "wake: ${eaw_sn} sleeps on its tile; rolled ${eaw_roll} against ${eaw_chance}% (40${eaw_mods}) → ${eaw_to}"
+*return
+
 *comment AN ALLY'S SHOVE (2026-11-25, the user): the twin of enemy_shove_pick for an ally Engaged with its foe (same tile). The step behind the foe (on the foe's own side
 *comment of the player, combat_enemyN_side) being fire, grease or a web inside the lane makes a shove likely, never certain: the ally profile's shove chance, +15 for fire,
 *comment -20 when one average hit of its own could finish the foe. One roll per ally per page (shove_pick_page / _roll). Sets combat_shove_dir to "" or the step's sign

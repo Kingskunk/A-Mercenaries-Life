@@ -1,0 +1,60 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "seed": 1,
+  "preset": "Cadre Force-Weaver",
+  "_why": "Waking a sleeping friend (2026-12-10): one swordsman falls Drowsy under Sleep, and a fellow foe on its tile spends its action to shake it awake (40, +20 with the player on that tile; rolled 37). Sleep ends with nobody left under it.",
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "character_level": 3,
+    "spell_slots_max_1": 4,
+    "spell_slots_1": 4,
+    "spell_slots_max_2": 2,
+    "spell_slots_2": 2,
+    "combat_lib_1": "swordsman",
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "wizard_spell_2": "sleep",
+    "held_sleep": true,
+    "prepared_sleep": true,
+    "combat_lib_2": "swordsman",
+    "combat_lib_3": "swordsman",
+    "combat_ai_trace": true
+  },
+  "steps": [
+    {
+      "pick": "[Sleep]"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_player_concentrating",
+    "combat_enemy1_drowsy",
+    "combat_enemy2_drowsy",
+    "combat_enemy3_drowsy",
+    "combat_enemy3_asleep",
+    "hp_current"
+  ],
+  "expect": {
+    "vars": {
+      "combat_enemy3_drowsy": 0,
+      "combat_enemy3_asleep": 0,
+      "combat_player_concentrating": "none"
+    },
+    "text": [
+      "is shaken awake"
+    ],
+    "trace": [
+      "rolled 37 against 60% (40, you stand over it +20) → wake"
+    ]
+  }
+}
