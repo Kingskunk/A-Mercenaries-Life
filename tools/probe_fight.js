@@ -159,7 +159,7 @@ async function main() {
     const toMenu = async () => { for (let i = 0; i < 12; i++) { const s = await ev(READ); if (s.options.length || !s.button) return s; await pressNext(); } return ev(READ); };
 
     // A big scene (combat.txt) takes a while to fetch and parse: wait until the opening page is gone.
-    for (let i = 0; i < 120; i++) { await sleep(250); const s0 = await ev(READ); if (!s0.options.some((o) => /show me the numbers/.test(o))) break; }
+    for (let i = 0; i < 120; i++) { await sleep(250); const s0 = await ev(READ); if (!s0.options.some((o) => /Begin Campaign from Prologue/.test(o))) break; }
     await sleep(700);
     console.log("== " + NAME + (built ? " (play_game.html)" : " (web/mygame, served from disk)"));
     let shots = [await shot("00_start")];

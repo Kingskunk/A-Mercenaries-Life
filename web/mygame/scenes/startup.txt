@@ -13890,21 +13890,11 @@
 *create met_doran_creel false
 *create met_errand_boy_ned false
 *create met_master_rudge false
-*comment --- GAME SETTINGS ---
-*comment The real first choice of the game, reached the instant the *create preamble above finishes. Everything
-*comment past this point -- the actual "Begin Campaign" vs. "Developer" fork, the 8 character presets, the combat
-*comment dev-test hub -- lives in dev_hub.txt (2026-09-28 split), reached with *goto_scene dev_hub mode_select
-*comment (one-way, no return, same shape as death.txt) since startup.txt can hold nothing past its *create
-*comment preamble except this one settings choice.
-Before the mud and the blood: many choices throughout this game carry mechanical weight—ability scores, dice, DCs, damage. Would you like these shown as numeric hints next to the choices that have them?
-
-*choice
-  # Yes, show me the numbers. (You can toggle this later from the dossier's Settings option.)
-    *set show_stat_hints true
-    *goto_scene dev_hub mode_select
-  # No, keep it immersive—let me discover what a choice does through the story alone.
-    *set show_stat_hints false
-    *goto_scene dev_hub mode_select
+*comment --- GAME START ---
+*comment Reached the instant the *create preamble above finishes. The start menu (Begin Campaign vs. Developer,
+*comment the character presets, the combat dev-test hub) lives in dev_hub.txt, reached one-way with *goto_scene.
+*comment Stat hints start on (01_settings.txt); the dossier's Settings choice toggles them.
+*goto_scene dev_hub mode_select
 
 *comment score_to_mod: the real 2014-rules ability modifier, floor((score-10)/2), uncapped in both directions
 *comment (2026-09-27) -- this used to flatline at -1 below 9 and cap at +3 above 16, an unintentional house rule
