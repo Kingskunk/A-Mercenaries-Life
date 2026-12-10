@@ -132,7 +132,7 @@ All seven subclasses are built (table in section 1). What each one left behind:
 
 M1 to M5 are built: the data, the picks (class page, dossier, level 4), the battle bar card and all eight properties. The rules are in `GAMEPLAY_MECHANICS_RULES.md` (Weapon mastery); the check is `node tools/check_masteries.js`. Left:
 
-- **M6, the Weapon Master feat** (PHB'24 general feat, level 4: +1 STR or DEX, one more mastery kind, swapped on a long rest). Its mastery half is wired: `feat_weapon_master` adds a place (`refresh_features`) and opens every kind on the pick page. Not built: a feat page that sets it, and the +1. Take it with 3.3, as the feat pilot.
+- **M6, the Weapon Master feat** (PHB'24 general feat, level 4: +1 STR or DEX, one more mastery kind, swapped on a long rest). Built with the feats (3.3): `feats.txt` sets `feat_weapon_master` and the +1, then opens the mastery pick for the new place; `feat_weapon_master` adds the place (`refresh_features`) and opens every kind. Script: `feat_pick_weapon_master.json`.
 - **Not done, on purpose for now:** Cleave from an opportunity attack or a Riposte (RAW allows it on any melee hit; here it is the player's own turn only); masteries for allies and enemies (the designer's call, 2026-12-08: none); Dev Hub fights per property (the play scripts use `fight_library`, which covers the same ground).
 - **The older hand crossbow** (id `hand_crossbow`, name "crossbow") has the Vex mastery but its kind is not on the pick page, since no shop sells one.
 
