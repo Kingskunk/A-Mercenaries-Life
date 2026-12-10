@@ -47,7 +47,7 @@
       }
       return "Rides back from Oxworth to Hartwell in the morning, records the Marketday figures at her sideboard, and has the parlor to herself while Daven is out at the counting-house and cattle yards until dusk.";
     },
-    Forgeday: "Meets hide buyers and factor messengers in Hartwell, sends out coin drafts, and stops by the vintner for red wine and cedar soap.",
+    Forgeday: "Meets hide buyers and messengers from the merchant houses in Hartwell, sends out coin drafts, and stops by the vintner for red wine and cedar soap.",
     Greyday: "Quiet accounts day at the townhouse on Stonehouse Lane: balances the week's coin box, reads through next week's grazing contracts, and takes a hot bath.",
     Hallowday: "Rest day behind bolted blue shutters on Stonehouse Lane: sleeps late, drinks red wine by the small coal hearth, and refuses business callers."
   });

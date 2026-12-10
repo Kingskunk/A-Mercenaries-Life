@@ -52,7 +52,7 @@
       },
       {
         id: "stonehouse_lane", title: "Stonehouse Lane", aliases: ["Ferrand House", "Rourke House", "the terrace"],
-        common: "The quiet limestone lane climbing above Hartwell Market toward Hartwell Keep, lined with walled gardens and the townhouses of estate families and well-off factors.",
+        common: "The quiet limestone lane climbing above Hartwell Market toward Hartwell Keep, lined with walled gardens and the townhouses of estate families and well-off merchants.",
         learned: "The quiet upper limestone lane beneath Hartwell Keep. House Ferrand keeps a townhouse there behind a wrought-iron olive-tree gate, dark-shuttered Rourke House sits further up the cobbles, and Vera Marsh's blue-shuttered house stands along the lane."
       }
     ]

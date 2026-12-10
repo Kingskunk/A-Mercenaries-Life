@@ -144,7 +144,7 @@
     "forts/stonewatch": "stonewatch",      // Stonewatch's yard wears the tile picture until a yard picture exists
     "forts/carrowmark": "carrowmark_bailey", // the outer bailey, looking to the far gate
     "forts/black_sinks": "black_sinks_gilded_scales_toll_fort", // the toll yard wears the tile picture until a yard picture exists
-    "forts/bounty_board": "fellgate",      // the bounty board page's fallback; a RULES entry by bty_origin picks another fort's own picture (Stonewatch)
+    "forts/bounty_board": "fellgate",      // Fellgate's board uses this default; other boards resolve by bty_origin.
     "longshade/longshade_dryad": "longshade_fluralainns_grove_regrowth",
     "port_valen/port_valen_silt_conduits": "silt_conduits",
     "port_valen/MiddlewardQuest/the_dry_vault": "middle_ward",
@@ -563,7 +563,9 @@
     function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "sw" ? "stonewatch" : undefined; },
     function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "fn" ? "carrowmark_bailey" : undefined; }, // the Vale board read in Carrowmark's gate passage
     function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "fw" ? "dennholt_gate" : undefined; }, // the Vale board beside Dennholt's guardroom window
-    function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "bs" ? "black_sinks_gilded_scales_toll_fort" : undefined; }, // the Reach board read at the Black Sinks Gatehouse // the Reach board read at Stonewatch // a town jail's page (bounty-data.js BOUNTY_HOLDS scenery: the Port Watch yard)
+    function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "bs" ? "black_sinks_gilded_scales_toll_fort" : undefined; }, // the Reach board read at the Black Sinks Gatehouse
+    function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "ht" ? "hartwell_keep" : undefined; },
+    function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "pv" ? "civic_port_watch" : undefined; },
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_cathedral_exterior" ? "civic_cathedral_exterior" : undefined; }, // cathedral steps and doors
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_cathedral_nave" ? "civic_cathedral_nave" : undefined; }, // cathedral's main hall
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_saint_althea_chapel" ? "civic_saint_althea_chapel" : undefined; }, // Saint Althea's side chapel

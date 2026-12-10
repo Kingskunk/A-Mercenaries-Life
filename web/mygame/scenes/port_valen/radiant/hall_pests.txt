@@ -432,7 +432,7 @@ You tell ${name_first} you will be back. The look that follows you down the stai
   *if (rj_pest_house = 1)
     *set rj_pest_place (name_full & ", a granary cellar")
   *elseif (rj_pest_house = 2)
-    *set rj_pest_place (name_full & ", a factor's storehouse")
+    *set rj_pest_place (name_full & ", a merchant's storehouse")
   *elseif (rj_pest_house = 3)
     *set rj_pest_place (name_full & ", a merchant's townhouse")
   *else
@@ -450,7 +450,7 @@ You tell ${name_first} you will be back. The look that follows you down the stai
   *if (rj_pest_house = 1)
     *set rj_pest_place (name_full & ", a townhouse")
   *elseif (rj_pest_house = 2)
-    *set rj_pest_place (name_full & ", a wine-factor's townhouse")
+    *set rj_pest_place (name_full & ", a wine merchant's townhouse")
   *elseif (rj_pest_house = 3)
     *set rj_pest_place (name_full & ", a retired harbor-master's townhouse")
   *else
@@ -469,7 +469,7 @@ You tell ${name_first} you will be back. The look that follows you down the stai
   *set ps_taken_log "|"
 *if ((rj_pest_stage = "active") and (campaign_day > rj_pest_until))
   *set rj_pest_stage "none"
-*script var org = String(stats.cr_origin || ""), O = window.Overworld, N = O && O.nodes ? O.nodes[org] : null; if (!org || org === "pv" || !N) { stats.psp_on = false; stats.psp_taken = false; } else { var day = Number(stats.campaign_day || 0), blk = Math.floor(day / 5), h = 0; for (var i = 0; i < org.length; i++) h = (h * 31 + org.charCodeAt(i)) % 997; var seed = blk + 2000 + h; var isTown = (N.kind === "town" || N.kind === "city"); var where = isTown ? "town" : "village"; var house = 1 + window.NameGen.roll(seed, 12, 4); var creature = window.NameGen.roll(seed, 13, 3) === 0 ? "snake" : "rat"; var race = window.NameGen.pickRace(seed, "middle_ward"); var made = window.NameGen.make(race, "any", "marches", seed); var labels = isTown ? ["a granary cellar", "a factor's storehouse", "a merchant's townhouse", "a workshop cellar"] : ["a timber barn", "a curing shed", "a cottage cellar", "a yard storehouse"]; var no = 210 + ((blk * 19 + h) % 680); var key = org + ":" + blk + ":" + no; stats.psp_on = true; stats.psp_key = key; stats.psp_taken = String(stats.ps_taken_log || "|").indexOf("|" + key + "|") >= 0; stats.psp_origin = org; stats.psp_origin_name = N.name; stats.psp_where = where; stats.psp_house = house; stats.psp_creature = creature; stats.psp_place = made.full + ", " + labels[house - 1]; stats.psp_fee = isTown ? 20 : 15; stats.psp_fee_text = isTown ? "2 Silver Marks" : "1 Silver Mark, 5 Copper Bits"; stats.psp_no = no; }
+*script var org = String(stats.cr_origin || ""), O = window.Overworld, N = O && O.nodes ? O.nodes[org] : null; if (!org || org === "pv" || !N) { stats.psp_on = false; stats.psp_taken = false; } else { var day = Number(stats.campaign_day || 0), blk = Math.floor(day / 5), h = 0; for (var i = 0; i < org.length; i++) h = (h * 31 + org.charCodeAt(i)) % 997; var seed = blk + 2000 + h; var isTown = (N.kind === "town" || N.kind === "city"); var where = isTown ? "town" : "village"; var house = 1 + window.NameGen.roll(seed, 12, 4); var creature = window.NameGen.roll(seed, 13, 3) === 0 ? "snake" : "rat"; var race = window.NameGen.pickRace(seed, "middle_ward"); var made = window.NameGen.make(race, "any", "marches", seed); var labels = isTown ? ["a granary cellar", "a merchant's storehouse", "a merchant's townhouse", "a workshop cellar"] : ["a timber barn", "a curing shed", "a cottage cellar", "a yard storehouse"]; var no = 210 + ((blk * 19 + h) % 680); var key = org + ":" + blk + ":" + no; stats.psp_on = true; stats.psp_key = key; stats.psp_taken = String(stats.ps_taken_log || "|").indexOf("|" + key + "|") >= 0; stats.psp_origin = org; stats.psp_origin_name = N.name; stats.psp_where = where; stats.psp_house = house; stats.psp_creature = creature; stats.psp_place = made.full + ", " + labels[house - 1]; stats.psp_fee = isTown ? 20 : 15; stats.psp_fee_text = isTown ? "2 Silver Marks" : "1 Silver Mark, 5 Copper Bits"; stats.psp_no = no; }
 *set psp_open ((psp_on) and ((not(psp_taken)) and (not(rj_pest_stage = "active"))))
 *set psp_full ((psp_on) and ((not(psp_taken)) and (rj_pest_stage = "active")))
 *return

@@ -1401,7 +1401,7 @@
           out.push("Rooms are kept one guest to a key.");
         }
         if (truthy(s.mw_inn_talk_road)) {
-          out.push("Its guests are mostly carters, drovers and factors' clerks off the trunk road, and few stay longer than a night.");
+          out.push("Its guests are mostly carters, drovers and merchants' bookkeepers off the trunk road, and few stay longer than a night.");
         }
         return out;
       },
@@ -1473,7 +1473,7 @@
       link: ["Charter Gate"],
       unlock: "mw_charter_gate_seen",
       body: [
-        "The east gate in the landward wall: newer, higher and faced in pale limestone, with a single great arch, an iron grate in the gallery above and oak leaves hung from the towers. Carved across the arch: By the Old Charter. Keep the Road Clear. Beyond it the old paved road passes pilgrim hospices and salt-factors' yards.",
+        "The east gate in the landward wall: newer, higher and faced in pale limestone, with a single great arch, an iron grate in the gallery above and oak leaves hung from the towers. Carved across the arch: By the Old Charter. Keep the Road Clear. Beyond it the old paved road passes pilgrim hospices and salt merchants' yards.",
         "Watch wardens and Council toll-clerks work the arch in shifts. At night one oak leaf is drawn inward and the traffic narrows beneath lanterns, but the gate remains in use."
       ],
       see: ["trunk_road", "river_gate", "port_watch"]

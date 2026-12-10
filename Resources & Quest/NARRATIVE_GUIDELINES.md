@@ -45,6 +45,7 @@
     4. *Does this beat depict an individual NPC performing a specific one-off micro-action or gesture that will look like a broken animatronic loop on subsequent visits?*
 
 ## 4. Prose Craft & Vocabulary Discipline
+* **Factor is a title.** Use it for an established merchant lord or holder of a Factor's office, as described in the Gilded Scales Lorebook entry. For everyday trade, use merchant, buyer, carter, or another word for the person's actual work. Use merchant wagons for the vehicles.
 * **Vary Vocabulary Across Adjacent Text:** Check descriptive vocabulary (verbs, adjectives, sensory words) against the current scene and the last one or two — AI writing reflexively repeats words nearby; if one was just used, pick another.
 * **Substance Over Spice:** Avoid purple prose. Ground scenes in physical sensation — weather, terrain, gear weight, exhaustion, cold — so the player inhabits the moment.
 * **Trust What's Shown:** Don't restate in narration what an action or line of dialogue already made clear. If a beat needs a gloss to land, fix the setup, not a tacked-on explanation.
