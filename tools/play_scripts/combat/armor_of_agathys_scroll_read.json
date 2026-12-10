@@ -1,0 +1,53 @@
+{
+  "_why": "ARMOR OF AGATHYS SCROLL (2026-12-10), read by a warlock whose pact slots are 3rd level: the scroll is spent, no pact slot is, and it casts at the scroll's own 1st level (5 temp HP, 5 cold), not the pact level (pact_cast_level). The dev fight leaves this preset with 1 pact slot before the read; the read must not take it.",
+  "scene": "dev_hub",
+  "label": "dev_scene_select",
+  "preset": "Cadre Dread Warlock",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "has_scroll_armor_of_agathys": true,
+    "spare_scroll_armor_of_agathys": 0,
+    "pact_slots": 2,
+    "pact_slots_max": 2,
+    "pact_slot_level": 3
+  },
+  "rand": "low",
+  "steps": [
+    {
+      "pick": "Systems tests"
+    },
+    {
+      "pick": "Test a Combat Fight"
+    },
+    {
+      "pick": "Squad Test"
+    },
+    {
+      "pick": "Read: Armor of Agathys Scroll"
+    }
+  ],
+  "watch": [
+    "has_scroll_armor_of_agathys",
+    "spell_slots_1",
+    "pact_slots",
+    "hp_current",
+    "temp_hp",
+    "agathys_active",
+    "combat_player_concentrating",
+    "combat_enemy1_hp",
+    "combat_enemy2_hp",
+    "combat_enemy3_hp"
+  ],
+  "expect": {
+    "vars": {
+      "has_scroll_armor_of_agathys": false,
+      "agathys_active": true,
+      "temp_hp": 5,
+      "pact_slots": 1
+    }
+  }
+}

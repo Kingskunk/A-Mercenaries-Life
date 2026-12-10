@@ -1,0 +1,38 @@
+{
+  "_why": "CURE WOUNDS SCROLL (2026-12-10), read by a hurt fighter with no allies: heals the reader 2d8 plus the casting modifier (Intelligence for a fighter); the scroll is spent.",
+  "scene": "combat",
+  "label": "fight_library",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "preset": "Vanguard Line Fighter",
+  "stats": {
+    "name": "Corin",
+    "character_level": 5,
+    "combat_lib_1": "beast",
+    "combat_enemy_hp_override": 60,
+    "combat_enemy_ac_override": 5,
+    "combat_enemy_atk_override": 0,
+    "hp_current": 12,
+    "hp_max": 30,
+    "has_scroll_cure_wounds": true,
+    "spare_scroll_cure_wounds": 0
+  },
+  "steps": [
+    {
+      "pick": "Read: Cure Wounds Scroll"
+    }
+  ],
+  "watch": [
+    "hp_current",
+    "has_scroll_cure_wounds",
+    "combat_cast_result"
+  ],
+  "expect": {
+    "vars": {
+      "has_scroll_cure_wounds": false
+    }
+  }
+}

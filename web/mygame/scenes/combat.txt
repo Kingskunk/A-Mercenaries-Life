@@ -4705,6 +4705,10 @@
 *temp combat_read_ice_knife false
 *temp combat_read_ray_of_sickness false
 *temp combat_read_witch_bolt false
+*temp combat_read_sleep false
+*temp combat_read_hideous_laughter false
+*temp combat_read_cure_wounds false
+*temp combat_read_armor_of_agathys false
 *if ((has_scroll_magic_missile) and (combat_player_actions_left > 0))
   *gosub fight_read_can_magic_missile
   *if (combat_read_ok)
@@ -4769,6 +4773,22 @@
   *gosub fight_read_can_witch_bolt
   *if (combat_read_ok)
     *set combat_read_witch_bolt true
+*if ((has_scroll_sleep) and (combat_player_actions_left > 0))
+  *gosub fight_read_can_sleep
+  *if (combat_read_ok)
+    *set combat_read_sleep true
+*if ((has_scroll_hideous_laughter) and (combat_player_actions_left > 0))
+  *gosub fight_read_can_hideous_laughter
+  *if (combat_read_ok)
+    *set combat_read_hideous_laughter true
+*if ((has_scroll_cure_wounds) and (combat_player_actions_left > 0))
+  *gosub fight_read_can_cure_wounds
+  *if (combat_read_ok)
+    *set combat_read_cure_wounds true
+*if ((has_scroll_armor_of_agathys) and (combat_player_actions_left > 0))
+  *gosub fight_read_can_armor_of_agathys
+  *if (combat_read_ok)
+    *set combat_read_armor_of_agathys true
 *comment GEN:END combat_read_check
 *temp combat_can_second_wind false
 *if ((character_class = "fighter") and (fighter_second_wind_uses > 0))
@@ -7870,6 +7890,22 @@
     # [b][ACTION][/b] [b][Read: Witch Bolt Scroll][/b] Loose an arc of lightning that stays latched to your foe.@{show_stat_hints  [2d12 Lightning, then zap again each turn; concentration]|}
       *set combat_scroll_id "scroll_witch_bolt"
       *goto fight_read_witch_bolt
+  *if (combat_read_sleep)
+    # [b][ACTION][/b] [b][Read: Sleep Scroll][/b] Lay a drowsy hush over a foe and anyone beside them.@{show_stat_hints  [Wisdom save or Drowsy, then Asleep; concentration]|}
+      *set combat_scroll_id "scroll_sleep"
+      *goto fight_read_sleep
+  *if (combat_read_hideous_laughter)
+    # [b][ACTION][/b] [b][Read: Hideous Laughter Scroll][/b] Drop a foe in helpless fits of laughter.@{show_stat_hints  [Wisdom save or Prone and Incapacitated; concentration]|}
+      *set combat_scroll_id "scroll_hideous_laughter"
+      *goto fight_read_hideous_laughter
+  *if (combat_read_cure_wounds)
+    # [b][ACTION][/b] [b][Read: Cure Wounds Scroll][/b] Lay a warm hand on your own wound, or on one beside you.@{show_stat_hints  [Heals 2d8 plus your casting modifier, at arm's length]|}
+      *set combat_scroll_id "scroll_cure_wounds"
+      *goto fight_read_cure_wounds
+  *if (combat_read_armor_of_agathys)
+    # [b][ACTION][/b] [b][Read: Armor of Agathys Scroll][/b] Sheathe yourself in spectral frost that punishes melee strikes.@{show_stat_hints  [5 Temp HP; 5 Cold to a foe that hits you in melee]|}
+      *set combat_scroll_id "scroll_armor_of_agathys"
+      *goto fight_read_armor_of_agathys
   *comment GEN:END combat_read_options
 
   *comment HELP (2026-11-24): "Help: <ally>" so the battle bar gathers every ally who can be helped under one Help button (battlehud.js fly-out).
@@ -9567,6 +9603,58 @@ You unroll the scroll and read the line aloud, and the ink turns a sickly green 
 You unroll the scroll and read the line aloud, and the paper crackles and blackens at the edges as the arc leaps from it.
 *line_break
 *goto fight_cast_witch_bolt
+
+*comment BATCH 3 SCROLLS (2026-12-10): Sleep, Hideous Laughter, Cure Wounds and Armor of Agathys, each the spell's own cast at 1st level; the slot spend takes the scroll.
+*label fight_read_can_sleep
+*gosub fight_read_foe_in_medium
+*return
+
+*label fight_read_can_hideous_laughter
+*gosub fight_read_foe_in_medium
+*return
+
+*comment Someone to heal: the reader, or an ally (Cure Wounds' touch reach is checked on its own targeting page, as the spell's is).
+*label fight_read_can_cure_wounds
+*set combat_read_ok ((hp_current < hp_max) or (combat_ally_hurt_exists))
+*return
+
+*label fight_read_can_armor_of_agathys
+*set combat_read_ok (not(agathys_active))
+*return
+
+*label fight_read_sleep
+*gosub_scene combat_movement fight_pick_target
+*gosub_scene combat_movement fight_retarget_by_class "medium"
+*set combat_current_spell_id "sleep"
+You unroll the scroll and read the line aloud in a low murmur, and the words come out heavy, like a lullaby.
+*line_break
+*gosub_scene combat_spells resolve_cast_sleep
+*goto fight_action_spent
+
+*label fight_read_hideous_laughter
+*set combat_cast_at_level 1
+*gosub_scene combat_movement fight_pick_target
+*gosub_scene combat_movement fight_retarget_by_class "medium"
+*set combat_current_spell_id "hideous_laughter"
+You unroll the scroll and read the line aloud, a silly little rhyme that should not be funny at all.
+*line_break
+*gosub_scene combat_spells resolve_cast_hideous_laughter
+*goto fight_action_spent
+
+*label fight_read_cure_wounds
+*set combat_cast_at_level 1
+You unroll the scroll and read the line aloud, and the paper grows warm as bread between your fingers.
+*line_break
+*goto fight_cast_cure_wounds
+
+*comment pact_cast_level gives a scroll its own 1st level even in a warlock's hands (combat_spells.txt).
+*label fight_read_armor_of_agathys
+You unroll the scroll and read the line aloud, and frost blooms out of the ink and over your hands.
+*line_break
+*gosub_scene combat_spells resolve_cast_agathys
+A brittle casing of translucent, jagged rime coats your shoulders and arms, radiating bone-chilling cold. Any foe foolish enough to strike you will feel the frost shatter back against the blow.
+*line_break
+*goto fight_action_spent
 
 *comment Shatter from a scroll: the scroll's own level (2nd), at the foe the player clicked or the weakest one in reach (fight_pick_target), and the scroll is spent instead of a slot (resolve_cast_shatter).
 *label fight_read_shatter

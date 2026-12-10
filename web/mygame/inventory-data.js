@@ -679,6 +679,34 @@
       badge: "Read in a fight: an arc of lightning, 2d12 on a hit, and it can strike again on later turns while you hold concentration"
     },
     {
+      id: "scroll_sleep", category: "consumables", owned: "has_scroll_sleep",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_sleep) || 0); return "Sleep Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Soft, lavender-scented square of paper.",
+      badge: "Read in a fight: a foe and those beside them make a Wisdom save or grow drowsy, then fall asleep"
+    },
+    {
+      id: "scroll_hideous_laughter", category: "consumables", owned: "has_scroll_hideous_laughter",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_hideous_laughter) || 0); return "Hideous Laughter Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Strip of paper covered in grinning doodles.",
+      badge: "Read in a fight: a foe makes a Wisdom save or falls helpless with laughter, for as long as you hold concentration"
+    },
+    {
+      id: "scroll_cure_wounds", category: "consumables", owned: "has_scroll_cure_wounds",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_cure_wounds) || 0); return "Cure Wounds Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Strip of paper that is warm to the touch.",
+      badge: "Read in a fight: heal yourself or an ally beside you for 2d8"
+    },
+    {
+      id: "scroll_armor_of_agathys", category: "consumables", owned: "has_scroll_armor_of_agathys",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_armor_of_agathys) || 0); return "Armor of Agathys Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Stiff, frost-rimed strip of paper.",
+      badge: "Read in a fight: a casing of frost, 5 temporary hit points, and 5 cold to any foe that strikes you in melee"
+    },
+    {
       id: "cooking_pot", category: "provisions", owned: "has_cooking_pot",
       weight: 4, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_cooking_pot) || 0); return "Iron Cooking Pot" + (n > 1 ? " ×" + n : ""); },

@@ -3511,6 +3511,110 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "scroll_sleep": {
+   "name": "sleep scroll",
+   "title": "Sleep Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 60,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read in a fight: a foe and those beside them make a Wisdom save or grow drowsy, then fall asleep",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "scroll_hideous_laughter": {
+   "name": "hideous laughter scroll",
+   "title": "Hideous Laughter Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 60,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read in a fight: a foe makes a Wisdom save or falls helpless with laughter, for as long as you hold concentration",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "scroll_cure_wounds": {
+   "name": "cure wounds scroll",
+   "title": "Cure Wounds Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 60,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read in a fight: heal yourself or an ally beside you for 2d8",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "scroll_armor_of_agathys": {
+   "name": "armor of agathys scroll",
+   "title": "Armor of Agathys Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 60,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read in a fight: a casing of frost, 5 temporary hit points, and 5 cold to any foe that strikes you in melee",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "gem_agate": {
    "name": "agate",
    "title": "Agate",
@@ -6147,7 +6251,11 @@ window.TRADE_DATA = {
     "scroll_chromatic_orb",
     "scroll_ice_knife",
     "scroll_ray_of_sickness",
-    "scroll_witch_bolt"
+    "scroll_witch_bolt",
+    "scroll_sleep",
+    "scroll_hideous_laughter",
+    "scroll_cure_wounds",
+    "scroll_armor_of_agathys"
    ],
    "sell": [
     "scroll_magic_missile",
@@ -6172,7 +6280,11 @@ window.TRADE_DATA = {
     "scroll_chromatic_orb",
     "scroll_ice_knife",
     "scroll_ray_of_sickness",
-    "scroll_witch_bolt"
+    "scroll_witch_bolt",
+    "scroll_sleep",
+    "scroll_hideous_laughter",
+    "scroll_cure_wounds",
+    "scroll_armor_of_agathys"
    ]
   },
   "jeweler": {

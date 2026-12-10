@@ -112,6 +112,10 @@ const MAP = {
   read_ice_knife_scroll: "Item/Consumable/Scroll/Scroll_of_Ice_Knife_Unfaded_Icon.png",
   read_ray_of_sickness_scroll: "Item/Consumable/Scroll/Scroll_of_Ray_of_Sickness_Unfaded_Icon.png",
   read_witch_bolt_scroll: "Item/Consumable/Scroll/Scroll_of_Witch_Bolt_Unfaded_Icon.png",
+  read_sleep_scroll: "Item/Consumable/Scroll/Scroll_of_Sleep_Unfaded_Icon.png",
+  read_hideous_laughter_scroll: "Item/Consumable/Scroll/Scroll_of_Tasha's_Hideous_Laughter_Unfaded_Icon.png",
+  read_cure_wounds_scroll: "Item/Consumable/Scroll/Scroll_of_Cure_Wounds_Unfaded_Icon.png",
+  read_armor_of_agathys_scroll: "Item/Consumable/Scroll/Scroll_of_Armour_of_Agathys_Unfaded_Icon.png",
   swap_weapons: "Passive_feature/Dual_Wielder_Icon.webp",   // STAND-IN for the Swap Weapons button (the user to choose their own art)
   trade_places: "Action/Benign_Transposition_Swap_Icon.webp",
   call_ally_back: "Action/Benign_Transposition_Swap_Icon.webp",

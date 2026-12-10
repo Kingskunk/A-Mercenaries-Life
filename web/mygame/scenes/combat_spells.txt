@@ -3516,7 +3516,8 @@ ${combat_save_banner_7}
 *comment The casting level of a spell paid from Pact Magic: the pact slot's own level (Warlock), or 1st for anyone without Pact Magic.
 *label pact_cast_level
 *set combat_cast_at_level 1
-*if (pact_slots_max > 0)
+*comment A scroll is always read at its own level, even by a warlock.
+*if ((pact_slots_max > 0) and (combat_scroll_id = ""))
   *set combat_cast_at_level pact_slot_level
 *return
 

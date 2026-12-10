@@ -1,0 +1,48 @@
+{
+  "_why": "HIDEOUS LAUGHTER SCROLL (2026-12-10), read by a fighter with no slots: the 1st-level cast on one foe; concentration; the scroll is spent.",
+  "scene": "dev_hub",
+  "label": "dev_scene_select",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "has_scroll_hideous_laughter": true,
+    "spare_scroll_hideous_laughter": 0
+  },
+  "rand": "low",
+  "steps": [
+    {
+      "pick": "Systems tests"
+    },
+    {
+      "pick": "Test a Combat Fight"
+    },
+    {
+      "pick": "Squad Test"
+    },
+    {
+      "pick": "Read: Hideous Laughter Scroll"
+    }
+  ],
+  "watch": [
+    "has_scroll_hideous_laughter",
+    "spell_slots_1",
+    "pact_slots",
+    "hp_current",
+    "temp_hp",
+    "agathys_active",
+    "combat_player_concentrating",
+    "combat_enemy1_hp",
+    "combat_enemy2_hp",
+    "combat_enemy3_hp"
+  ],
+  "expect": {
+    "vars": {
+      "has_scroll_hideous_laughter": false,
+      "combat_player_concentrating": "hideous_laughter"
+    }
+  }
+}
