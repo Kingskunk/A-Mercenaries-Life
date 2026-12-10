@@ -266,6 +266,16 @@ html body :is(#battleStage .stageToken, #statSidebar .battlefieldPawn, #statSide
 html body.curMM :is(#battleStage .stageToken, #statSidebar .battlefieldPawn, #statSidebar .turnRow)[data-target] { cursor: var(--art-cur_magic) 1 1, crosshair; }
 html body :is(#battleStage .stageToken, #statSidebar .battlefieldPawn, #statSidebar .turnRow)[data-friendly] { cursor: var(--art-cur_heal) 1 1, pointer; }
 html body.curFriendly :is(#battleStage .stageToken, #statSidebar .battlefieldPawn, #statSidebar .turnRow)[data-combatant^="enemy:"] { cursor: var(--art-cur_noaim) 16 16, not-allowed; }
+/* an item or spell that can be dragged (inventory.css, spellbook.css ask for grab). While the drag runs the browser's own drag-and-drop draws the cursor. */
+html body :is(#inventory .inv-slot, #inventory .inv-bagitem, #spellBook .sb-row)[draggable="true"] { cursor: var(--art-cur_pan) 16 16, grab; }
+/* a Pack item or a spell being dragged (pointerdrag.js runs the drag): Move over a place that takes it, Impossible anywhere else, and a copy of its icon follows */
+html.pdrag, html.pdrag * { cursor: var(--art-cur_panning) 16 16, grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
+html.pdrag-no, html.pdrag-no * { cursor: var(--art-cur_nodrop) 1 1, no-drop !important; }
+.pdrag-ghost {
+  position: fixed; z-index: 50; pointer-events: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+  opacity: 0.85; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.7)); font: 600 12px var(--ch-font-ui); color: var(--ch-text); white-space: nowrap;
+}
+.pdrag-ghost img { width: 100%; height: 100%; object-fit: contain; }
 /* the maps pan by dragging (overworldmap.css, dungeonmap.css ask for grab / grabbing) */
 html body :is(#overworldMap .ow-svg, #dungeonPanel .dm-svg) { cursor: var(--art-cur_pan) 16 16, grab; }
 html body :is(#overworldMap .ow-svg, #dungeonPanel .dm-svg).dragging,
