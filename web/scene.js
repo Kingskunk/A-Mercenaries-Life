@@ -1366,6 +1366,12 @@ Scene.prototype.save = function save(slot) {
 // instances shares.
 Scene.prototype.refreshSavedProgress = function refreshSavedProgress() {
     if (this.saveSlot) return;
+    // A page that began in one scene file and pauses inside another, entered with *gosub_scene (the first page of
+    // every fight: a scene calls *gosub_scene combat fight_...), has no start line in THIS file to resume from, and
+    // this.lineNum sits one past the *choice, so a resume fell through into whatever follows it (2026-12-09: Menu,
+    // then "Return to the game", ran the label after the fight hub and summoned Blight Twigs). Leave the "" save
+    // resetPage() wrote when the page began: a refresh then replays the whole page from its start.
+    if (typeof this.stats.choice_page_start_line === "number" && this.stats.choice_page_start_scene && this.stats.choice_page_start_scene !== this.name) return;
     var lineNum = (typeof this.stats.choice_page_start_line === "number" && (!this.stats.choice_page_start_scene || this.stats.choice_page_start_scene === this.name)) ? this.stats.choice_page_start_line : this.lineNum;
     var indent = (typeof this.stats.choice_page_start_indent === "number" && (!this.stats.choice_page_start_scene || this.stats.choice_page_start_scene === this.name)) ? this.stats.choice_page_start_indent : this.indent;
     for (var key in tempStatWrites) {
