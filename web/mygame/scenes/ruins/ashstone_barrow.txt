@@ -1856,6 +1856,13 @@ In the north wall, between the pillars, a shrine is cut deep into the rock. A st
 *else
   Rows of lettering run around the edge of the niche, half hidden under the soot.
 *label ab_r5_menu
+*comment Comprehend Languages (2026-12-10, the designer): a spell or a scroll reads the lettering without the check, any time it has not yet been read (a failed study included).
+*temp ab_r5_cl_can false
+*temp ab_r5_cl_tag ""
+*if (not(ab_shrine_read = "passed"))
+  *gosub_scene dungeon dg_spell_source "comprehend_languages" "Comprehend Languages" 10 "ritual"
+  *set ab_r5_cl_can dg_ss_can
+  *set ab_r5_cl_tag dg_ss_tag
 *choice
   *if (has_camp_kit) # ⛺ Make camp and sleep.
     *goto ab_sleep_camp
@@ -1867,6 +1874,8 @@ In the north wall, between the pillars, a shrine is cut deep into the rock. A st
     *goto ab_move
   *if (ab_shrine_read = "") # Study the lettering around the shrine.@{show_stat_hints  [Religion or History DC 13]|} [~10 min]
     *goto ab_shrine_study
+  *if (ab_r5_cl_can) # [${ab_r5_cl_tag}] Read the lettering around the shrine by magic.
+    *goto ab_shrine_magic
   # ⏳ Wait a while. [dungeon_wait]
     *goto ab_wait
 
@@ -1881,17 +1890,37 @@ In the north wall, between the pillars, a shrine is cut deep into the rock. A st
     *set currency_add_amount 300
     *gosub_scene economy currency_add
   You scrape the soot from the letters with your thumb and work along them line by line. It is the oldest imperial script, the square kind cut on boundary stones, and one name comes up again and again: Azhmerel, the Keeper of the Unrotted.
-
-  The name stirs an old story. Azhmerel was a god of the First Dynasty, older than any empire people remember now. His priests laid the dead in stone with their weapons in their hands and swore that neither flesh nor iron would rot while the Keeper held them. The price was blood, given by the living and poured out on tables like this one. The later emperors called his rites butchery, and cut his face from every wall they found.
-
-  The last line tells the faithful where to leave their gifts: in the Keeper's hands. You look up. The stone hands on the sword hilt are cupped, and the space between them is dark. You reach up into it, and your fingers close on cold metal: three heavy coins, gold, struck with a face that has been out of the mints for a thousand years. A changer will give you 3 gold crowns for them.
-  *line_break
-  [b][🪙 +3 gold crowns][/b]
-
-  *goto ab_r5_menu
+  *goto ab_shrine_lore
 *if (ab_shrine_read = "")
   *set ab_shrine_read "failed"
 The soot has eaten deep into the letters, and the script is older than any you can read with confidence. You make out a word that might be a name, or a curse, and the rest stays a puzzle. The faceless god goes on sitting over its black table.
+
+*goto ab_r5_menu
+
+*comment Comprehend Languages over the lettering: the spell's time (ten minutes more as a ritual), then the same reading a passed study gives.
+*label ab_shrine_magic
+*gosub_scene dungeon dg_spell_source "comprehend_languages" "Comprehend Languages" 10 "ritual"
+*gosub_scene dungeon dg_spell_cast "comprehend_languages"
+*set dg_mins 10
+*if (dg_ss_cost = "ritual")
+  *set dg_mins 20
+*set dg_time_id "ab_shrine_magic"
+*gosub_scene dungeon dg_time
+*if (not(ab_shrine_read = "passed"))
+  *set ab_shrine_read "passed"
+  *set currency_add_amount 300
+  *gosub_scene economy currency_add
+You speak the words over the niche and look again. The letters under the soot are cut in a square script far older than any the empire uses now, but they read as plainly as a shop sign, and one name comes up again and again: Azhmerel, the Keeper of the Unrotted.
+*goto ab_shrine_lore
+
+*comment The reading, shared by a passed study and Comprehend Languages.
+*label ab_shrine_lore
+
+The name stirs an old story. Azhmerel was a god of the First Dynasty, older than any empire people remember now. His priests laid the dead in stone with their weapons in their hands and swore that neither flesh nor iron would rot while the Keeper held them. The price was blood, given by the living and poured out on tables like this one. The later emperors called his rites butchery, and cut his face from every wall they found.
+
+The last line tells the faithful where to leave their gifts: in the Keeper's hands. You look up. The stone hands on the sword hilt are cupped, and the space between them is dark. You reach up into it, and your fingers close on cold metal: three heavy coins, gold, struck with a face that has been out of the mints for a thousand years. A changer will give you 3 gold crowns for them.
+*line_break
+[b][🪙 +3 gold crowns][/b]
 
 *goto ab_r5_menu
 

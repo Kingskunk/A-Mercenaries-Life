@@ -124,6 +124,7 @@ const MAP = {
   read_ray_of_enfeeblement_scroll: "Item/Consumable/Scroll/Scroll_of_Ray_of_Enfeeblement_Unfaded_Icon.png",
   read_cloud_of_daggers_scroll: "Item/Consumable/Scroll/Scroll_of_Cloud_of_Daggers_Unfaded_Icon.png",
   read_heat_metal_scroll: "Item/Consumable/Scroll/Scroll_of_Heat_Metal_Unfaded_Icon.png",
+  read_cause_fear_scroll: "Item/Consumable/Scroll/Scroll_of_Cause_Fear_Unfaded_Icon.png",   // the user's own art (2026-12-10)
   swap_weapons: "Passive_feature/Dual_Wielder_Icon.webp",   // STAND-IN for the Swap Weapons button (the user to choose their own art)
   trade_places: "Action/Benign_Transposition_Swap_Icon.webp",
   call_ally_back: "Action/Benign_Transposition_Swap_Icon.webp",

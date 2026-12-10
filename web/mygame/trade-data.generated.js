@@ -3823,6 +3823,84 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "scroll_alarm": {
+   "name": "alarm scroll",
+   "title": "Alarm Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 40,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read where you make camp: a ward that wakes you if anything crosses it",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "scroll_comprehend_languages": {
+   "name": "comprehend languages scroll",
+   "title": "Comprehend Languages Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 40,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read over writing you cannot make out: the place offers it as a spell",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "scroll_cause_fear": {
+   "name": "cause fear scroll",
+   "title": "Cause Fear Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 60,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read in a fight: a foe makes a Wisdom save or is Frightened",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "gem_agate": {
    "name": "agate",
    "title": "Agate",
@@ -6471,7 +6549,10 @@ window.TRADE_DATA = {
     "scroll_invisibility",
     "scroll_ray_of_enfeeblement",
     "scroll_cloud_of_daggers",
-    "scroll_heat_metal"
+    "scroll_heat_metal",
+    "scroll_alarm",
+    "scroll_comprehend_languages",
+    "scroll_cause_fear"
    ],
    "sell": [
     "scroll_magic_missile",
@@ -6508,7 +6589,10 @@ window.TRADE_DATA = {
     "scroll_invisibility",
     "scroll_ray_of_enfeeblement",
     "scroll_cloud_of_daggers",
-    "scroll_heat_metal"
+    "scroll_heat_metal",
+    "scroll_alarm",
+    "scroll_comprehend_languages",
+    "scroll_cause_fear"
    ]
   },
   "jeweler": {

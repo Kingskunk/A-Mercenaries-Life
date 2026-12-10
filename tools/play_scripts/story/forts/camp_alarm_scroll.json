@@ -1,0 +1,72 @@
+{
+  "note": "Alarm at the camp from a scroll (2026-12-10): a fighter with a prisoner in tow reads the Alarm Scroll; the ward goes up and the scroll is spent.",
+  "scene": "overworld/camp",
+  "label": "camp_hub",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Midday",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "refreshText": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 40,
+    "clock_hour": 12,
+    "clock_minute": 0,
+    "ow_on": true,
+    "bty1_on": true,
+    "bty1_key": "reach:2:1",
+    "bty1_seed": 4242,
+    "bty1_who": "Hal Brenner",
+    "bty1_short": "Hal Brenner",
+    "bty1_crime": "x",
+    "bty1_quarry": "road_thief",
+    "bty1_beast": false,
+    "bty1_area": "sj",
+    "bty1_area_name": "x",
+    "bty1_seen": "mc",
+    "bty1_seen_name": "Marlcross",
+    "bty1_pay": 80,
+    "bty1_pay_text": "8 Silver Marks",
+    "bty1_gov": "scales",
+    "bty1_region": "reach",
+    "bty1_day": 38,
+    "bty1_until": 90,
+    "bty1_ask_day": -1,
+    "bty1_asked": true,
+    "bty1_lead": true,
+    "bty1_found": false,
+    "bty1_done": true,
+    "bty1_alive": true,
+    "bty1_held": "tow",
+    "bty1_rope": true,
+    "ow_pos": "bx",
+    "camp_tile": "bx",
+    "camp_day": 40,
+    "ow_name": "The Brackwater Marshes",
+    "character_class": "fighter",
+    "has_scroll_alarm": true
+  },
+  "steps": [
+    {
+      "pick": "Lay an Alarm ward round the camp.",
+      "expect": {
+        "vars": {
+          "camp_alarm_tile": "bx",
+          "has_scroll_alarm": false
+        },
+        "text": [
+          "You walk a slow ring round the camp"
+        ]
+      }
+    }
+  ],
+  "watch": [
+    "camp_alarm_tile",
+    "camp_alarm_end",
+    "has_scroll_alarm",
+    "clock_time"
+  ]
+}

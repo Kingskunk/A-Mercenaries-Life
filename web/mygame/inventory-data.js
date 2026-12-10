@@ -763,6 +763,27 @@
       badge: "Read in a fight: a foe's metal glows red-hot, 2d8 fire now and again on later turns while you hold concentration"
     },
     {
+      id: "scroll_alarm", category: "consumables", owned: "has_scroll_alarm",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_alarm) || 0); return "Alarm Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Short strip of paper that rings faintly when flicked.",
+      badge: "Read where you make camp: it stands in for Alarm, once"
+    },
+    {
+      id: "scroll_comprehend_languages", category: "consumables", owned: "has_scroll_comprehend_languages",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_comprehend_languages) || 0); return "Comprehend Languages Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Rolled paper whose script changes each time you look.",
+      badge: "Read over writing you cannot make out: it stands in for Comprehend Languages, once"
+    },
+    {
+      id: "scroll_cause_fear", category: "consumables", owned: "has_scroll_cause_fear",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_cause_fear) || 0); return "Cause Fear Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Strip of paper inked in a coiling purple.",
+      badge: "Read in a fight: a foe makes a Wisdom save or is Frightened"
+    },
+    {
       id: "cooking_pot", category: "provisions", owned: "has_cooking_pot",
       weight: 4, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_cooking_pot) || 0); return "Iron Cooking Pot" + (n > 1 ? " ×" + n : ""); },

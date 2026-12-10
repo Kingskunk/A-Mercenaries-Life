@@ -4717,6 +4717,7 @@
 *temp combat_read_ray_of_enfeeblement false
 *temp combat_read_cloud_of_daggers false
 *temp combat_read_heat_metal false
+*temp combat_read_cause_fear false
 *if ((has_scroll_magic_missile) and (combat_player_actions_left > 0))
   *gosub fight_read_can_magic_missile
   *if (combat_read_ok)
@@ -4829,6 +4830,10 @@
   *gosub fight_read_can_heat_metal
   *if (combat_read_ok)
     *set combat_read_heat_metal true
+*if ((has_scroll_cause_fear) and (combat_player_actions_left > 0))
+  *gosub fight_read_can_cause_fear
+  *if (combat_read_ok)
+    *set combat_read_cause_fear true
 *comment GEN:END combat_read_check
 *temp combat_can_second_wind false
 *if ((character_class = "fighter") and (fighter_second_wind_uses > 0))
@@ -6050,6 +6055,9 @@
 *comment The Misty Step scroll needs room to fall back too; combat_can_fall_back is only known by here, after the scroll checks.
 *if (not(combat_can_fall_back))
   *set combat_read_misty_step false
+*comment The Cause Fear scroll, like the spell, is not offered on a target already Frightened.
+*if ({(("combat_enemy" & combat_active_target) & "_frightened")} > 0)
+  *set combat_read_cause_fear false
 *comment BLUR, MIRROR IMAGE and HEROISM (2026-12-09): self-cast spells. Blur and Mirror Image are 2nd level and Heroism 1st, none gains from a higher slot here
 *comment (Heroism's extra targets would be allies), so each has one button and spends the lowest slot it can.
 *temp combat_why_blur "unowned"
@@ -7987,6 +7995,10 @@
     # [b][ACTION][/b] [b][Read: Heat Metal Scroll][/b] Make the metal a foe carries glow red-hot.@{show_stat_hints  [Concentration; 2d8 Fire, Constitution Save]|}
       *set combat_scroll_id "scroll_heat_metal"
       *goto fight_read_heat_metal
+  *if (combat_read_cause_fear)
+    # [b][ACTION][/b] [b][Read: Cause Fear Scroll][/b] Plant a whispered dread in a foe.@{show_stat_hints  [Wisdom save or Frightened]|}
+      *set combat_scroll_id "scroll_cause_fear"
+      *goto fight_read_cause_fear
   *comment GEN:END combat_read_options
 
   *comment HELP (2026-11-24): "Help: <ally>" so the battle bar gathers every ally who can be helped under one Help button (battlehud.js fly-out).
@@ -9780,6 +9792,23 @@ You unroll the scroll and read the line aloud, and the nicks along its edges rin
 You unroll the scroll and read the line aloud, and the scorched edge smoulders as you speak.
 *line_break
 *goto fight_cast_heat_metal
+
+
+*comment CAUSE FEAR SCROLL (2026-12-10): the spell's own 1st-level cast on one foe; the slot spend takes the scroll.
+*label fight_read_can_cause_fear
+*gosub fight_read_foe_in_medium
+*return
+
+*label fight_read_cause_fear
+*set combat_cast_at_level 1
+*gosub_scene combat_movement fight_pick_target
+*gosub_scene combat_movement fight_retarget_by_class "medium"
+You unroll the scroll and read the line aloud in a whisper, and the purple ink seems to writhe as you speak.
+*line_break
+*gosub_scene combat_prose flavor_cause_fear
+*line_break
+*gosub_scene combat_spells resolve_cast_cause_fear
+*goto fight_action_spent
 
 
 *comment Shatter from a scroll: the scroll's own level (2nd), at the foe the player clicked or the weakest one in reach (fight_pick_target), and the scroll is spent instead of a slot (resolve_cast_shatter).
