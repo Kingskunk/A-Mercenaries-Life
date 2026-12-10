@@ -16,8 +16,9 @@ const path = require("path");
 const ROOT = path.join(__dirname, "..");
 const OUT = path.join(ROOT, "web", "mygame", "ui-sounds.generated.js");
 
-// key used by uisound.js -> file in /Sounds
-const SOUNDS = { hover: "MI_SFX 50.wav" };
+// key used by uisound.js -> file in /Sounds. A WAV is trimmed and re-encoded; FLAC, OGG or MP3 is embedded as it is.
+const SOUNDS = { hover: "MI_SFX 17.flac", click: "MI_SFX 25.flac" };
+const AS_IS = { ".flac": "audio/flac", ".ogg": "audio/ogg", ".mp3": "audio/mpeg" };
 
 const SILENCE = 0.001; // about -60 dB
 const FADE_MS = 8;
@@ -73,6 +74,13 @@ function wav16(samples, rate) {
 const lines = [];
 for (const [key, name] of Object.entries(SOUNDS)) {
   const src = path.join(ROOT, "Sounds", name);
+  const mime = AS_IS[path.extname(name).toLowerCase()];
+  if (mime) {
+    const raw = fs.readFileSync(src);
+    lines.push("  " + JSON.stringify(key) + ": \"data:" + mime + ";base64," + raw.toString("base64") + "\"");
+    console.log(key + ": " + name + " -> embedded as is, " + (raw.length / 1024).toFixed(1) + " KB");
+    continue;
+  }
   const { rate, samples } = readWav(src);
   const cut = trim(samples, rate);
   const buf = wav16(cut, rate);

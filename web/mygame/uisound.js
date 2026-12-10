@@ -1,17 +1,18 @@
 /*
- * UI SOUND (2026-12-10, the user's call) -- a soft tick when the pointer moves onto a choice or a button, so the
- * interface feels tactile. The sound comes from ui-sounds.generated.js (tools/gen_ui_sounds.js, from /Sounds).
+ * UI SOUND (2026-12-10, the user's call) -- a soft tick when the pointer moves onto a choice or a button, and a
+ * click sound when one is pressed, so the interface feels tactile. The sounds come from ui-sounds.generated.js
+ * (tools/gen_ui_sounds.js, from /Sounds): "hover" and "click".
  *
- * It plays once per element entered (moving inside the same choice stays quiet), at most once every MIN_GAP ms,
- * and never while the game's sound is muted (S, ambience.js). Arrow keys on the title screen tick too.
+ * The hover sound plays once per element entered (moving inside the same choice stays quiet), at most once every
+ * HOVER_GAP ms. Neither plays while the game's sound is muted (S, ambience.js). Arrow keys on the title screen tick.
  * Browsers hold audio until the first click or key press; the desktop shortcut passes
  * --autoplay-policy=no-user-gesture-required so the title screen ticks from the start.
  */
 (function () {
   "use strict";
 
-  var VOLUME = 0.35;
-  var MIN_GAP = 45;
+  var VOLUME = { hover: 0.35, click: 0.5 };
+  var HOVER_GAP = 45;
   var TARGETS = [
     "#main .choice label",
     "button",
@@ -19,7 +20,7 @@
     "#titleScreen .ts-item"
   ].join(",");
 
-  var ctx = null, buffer = null, gain = null, loading = false, last = null, lastAt = 0;
+  var ctx = null, out = null, buffers = {}, last = null, lastAt = 0, clickAt = 0;
 
   function muted() {
     var a = window.Ambience;
@@ -27,31 +28,31 @@
   }
 
   function load() {
-    if (loading || !window.UI_SOUNDS || !window.UI_SOUNDS.hover) return;
+    var src = window.UI_SOUNDS;
     var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    loading = true;
+    if (!src || !AC) return;
     ctx = new AC();
-    gain = ctx.createGain();
-    gain.gain.value = VOLUME;
-    gain.connect(ctx.destination);
-    fetch(window.UI_SOUNDS.hover)
-      .then(function (r) { return r.arrayBuffer(); })
-      .then(function (data) { return new Promise(function (ok, fail) { ctx.decodeAudioData(data, ok, fail); }); })
-      .then(function (b) { buffer = b; })
-      .catch(function () { buffer = null; });
+    out = ctx.destination;
+    Object.keys(src).forEach(function (key) {
+      fetch(src[key])
+        .then(function (r) { return r.arrayBuffer(); })
+        .then(function (data) { return new Promise(function (ok, fail) { ctx.decodeAudioData(data, ok, fail); }); })
+        .then(function (b) { buffers[key] = b; })
+        .catch(function () { });
+    });
   }
 
-  function tick() {
-    if (!buffer || muted()) return;
-    var now = Date.now();
-    if (now - lastAt < MIN_GAP) return;
-    lastAt = now;
+  function play(key) {
+    var b = buffers[key];
+    if (!b || muted()) return;
     if (ctx.state === "suspended") ctx.resume();
-    var src = ctx.createBufferSource();
-    src.buffer = buffer;
-    src.connect(gain);
-    src.start();
+    var g = ctx.createGain();
+    g.gain.value = VOLUME[key] || 0.4;
+    g.connect(out);
+    var s = ctx.createBufferSource();
+    s.buffer = b;
+    s.connect(g);
+    s.start();
   }
 
   function targetOf(node) {
@@ -65,7 +66,10 @@
   function enter(el) {
     if (!el || el === last) return;
     last = el;
-    tick();
+    var now = Date.now();
+    if (now - lastAt < HOVER_GAP || now - clickAt < 250) return;   // a press can move focus (title Settings/Back): no tick on top of the click
+    lastAt = now;
+    play("hover");
   }
 
   document.addEventListener("mouseover", function (ev) {
@@ -80,10 +84,12 @@
     if (el && el.classList && el.classList.contains("ts-item")) enter(el);
   }, true);
 
-  // Browsers start audio suspended until the page is used; wake it on the first click or key.
-  function wake() { if (ctx && ctx.state === "suspended") ctx.resume(); }
-  document.addEventListener("pointerdown", wake, true);
-  document.addEventListener("keydown", wake, true);
+  // A press on a choice or button; also wakes the audio, which browsers start suspended.
+  document.addEventListener("pointerdown", function (ev) {
+    if (ctx && ctx.state === "suspended") ctx.resume();
+    if (ev.button === 0 && targetOf(ev.target)) { clickAt = Date.now(); play("click"); }
+  }, true);
+  document.addEventListener("keydown", function () { if (ctx && ctx.state === "suspended") ctx.resume(); }, true);
 
   load();
 })();
