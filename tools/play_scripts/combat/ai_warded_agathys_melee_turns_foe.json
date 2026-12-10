@@ -1,0 +1,54 @@
+{
+  "_why": "Target scoring (2026-12-10, both sides): the warlock wears Armor of Agathys, so the swordsman (melee) scores it -10 and goes for the guard instead.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Cadre Dread Warlock",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "character_level": 3,
+    "hp_current": 80,
+    "hp_max": 80,
+    "pact_slots_max": 2,
+    "pact_slots": 2,
+    "pact_slot_level": 2,
+    "warlock_spell_2": "armor_of_agathys",
+    "held_armor_of_agathys": true,
+    "prepared_armor_of_agathys": true,
+    "known_armor_of_agathys": true,
+    "combat_lib_1": "swordsman",
+    "combat_no_flee": true,
+    "combat_enemy_range": 1,
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_range": 1,
+    "combat_ai_trace": true,
+    "combat_enemy_hp_override": 60
+  },
+  "steps": [
+    {
+      "pick": "Armor of Agathys"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "temp_hp",
+    "agathys_active",
+    "pact_slots",
+    "hp_current",
+    "combat_enemy_hp",
+    "combat_agathys_triggered",
+    "combat_agathys_shattered"
+  ],
+  "seed": 3,
+  "expect": {
+    "trace": [
+      "you 6 (close 16, agathys -10); Guard 16 (close 16) → Guard"
+    ]
+  }
+}

@@ -1144,6 +1144,24 @@
 *temp cso_conc 0
 *if (not((cso_conc_id = "none") or (cso_conc_id = "")))
   *set cso_conc 10
+*comment warded (2026-12-10, both sides): a candidate behind Blur or Mirror Image is harder to hit, and one in Armor of Agathys bites back at a melee attacker, so a
+*comment thinking actor is a little less keen on it. The player: Blur, mirror_images, agathys_active. An enemy: Blur, or its Agathys while its temp HP lasts. An ally: Blur.
+*temp cso_warded 0
+*temp cso_ward_why ""
+*if (cso_conc_id = "blur")
+  *set cso_warded 10
+  *set cso_ward_why "blur"
+*if (cso_kind = "player")
+  *if (mirror_images > 0)
+    *set cso_warded 10
+    *set cso_ward_why "mirror image"
+  *if ((agathys_active) and (not(cst_weapon = "ranged")))
+    *set cso_warded 10
+    *set cso_ward_why "agathys"
+*if (cso_kind = "enemy")
+  *if ((({(cso_p & "agathys")} > 0) and ({(cso_p & "temp_hp")} > 0)) and (not(cst_weapon = "ranged")))
+    *set cso_warded 10
+    *set cso_ward_why "agathys"
 *comment The total, each factor times the profile's weight for it.
 *temp cso_t_close (cso_close * combat_behavior_tw_close)
 *temp cso_t_wounded (cso_wounded * combat_behavior_tw_wounded)
@@ -1154,7 +1172,11 @@
 *temp cso_t_current (cso_current * combat_behavior_tw_current)
 *temp cso_t_opening (cso_opening * combat_behavior_tw_opening)
 *temp cso_t_conc (cso_conc * combat_behavior_tw_conc)
-*temp cso_score ((((((cso_t_close + cso_t_wounded) + (cso_t_drop + cso_t_payback)) + (cso_t_soft + cso_t_isolated)) + cso_t_current) + cso_t_opening) + cso_t_conc)
+*temp cso_t_warded (cso_warded * combat_behavior_tw_warded)
+*temp cso_score (((((((cso_t_close + cso_t_wounded) + (cso_t_drop + cso_t_payback)) + (cso_t_soft + cso_t_isolated)) + cso_t_current) + cso_t_opening) + cso_t_conc) - cso_t_warded)
+*comment Never below 0, so a warded candidate is still a pick when it is the only one (the best score starts at -1).
+*if (cso_score < 0)
+  *set cso_score 0
 *comment The factors that counted, in a fixed order: the winner's become combat_score_reason, and every candidate's go in the decision trace.
 *temp cso_sep ""
 *temp cso_reason ""
@@ -1184,6 +1206,9 @@
   *set cso_sep ", "
 *if (cso_t_current > 0)
   *set cso_reason "${cso_reason}${cso_sep}current ${cso_t_current}"
+  *set cso_sep ", "
+*if (cso_t_warded > 0)
+  *set cso_reason "${cso_reason}${cso_sep}${cso_ward_why} -${cso_t_warded}"
 *if (combat_ai_trace)
   *temp cso_who "you"
   *if (not(cso_kind = "player"))
