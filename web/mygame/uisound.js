@@ -11,7 +11,7 @@
 (function () {
   "use strict";
 
-  var VOLUME = { hover: 0.35, click: 0.5 };
+  var VOLUME = { hover: 0.18, click: 0.25 };
   var HOVER_GAP = 45;
   var TARGETS = [
     "#main .choice label",
