@@ -215,15 +215,15 @@ Unlike everything above, this part is **live, not just planned** — the 11 new 
 
 | Settlement | Pop | Tier | Produces |
 |---|---|---|---|
-| Dunmow (city) | 4500 | direct demesne | **Linen** (major, woven from Reedmere's flax), fish (minor, Azure Lake) |
+| Dunmow (city) | 4500 | direct demesne | **Linen** (major, woven from Reedmere's flax), **Pottery** (major, fired from Reedmere's clay), fish (minor, Azure Lake) |
 | Harwick (town) | 2000 | Viscounty seat | **Wool Cloth** (major, woven from Caldby's wool) + **Leather** (major, tanned from the Vale's raw hide) |
 | Hartwell (town) | 2600 | Viscounty seat | **Oil** (major, pressed from Palmcote's olives) |
-| Reedmere | 450 | Dunmow's own | **Flax** (major), fish (minor) |
+| Reedmere | 450 | Dunmow's own | **Flax** (major), **Clay** (major, dug from the lake shallows), fish (minor) |
 | Oatcroft | 600 | Dunmow's own | Grain (major), timber/charcoal/raw hide/furs/boar meat (all minor, forest edge), fish (minor, Azure Lake) |
 | Caldby | 500 | Harwick's | Wool (major), timber/charcoal/raw hide/furs/boar meat (all minor, forest edge) |
-| Esthorpe | 300 | Harwick's | Farm eggs (minor), dressed chicken (minor) — a small hamlet behind Dennholt, kept thin but no longer eggs-with-no-chickens |
-| Addercombe | 350 | Harwick's | Orchard apples (minor), honey (minor) — House Thorne's faded estate |
-| Millstow | 650 | Hartwell's | Grain (major), barley loaf (major), fish/farm eggs/root veg/onions/cheese/butter (all minor) — a lakeside milling village on Azure Lake with a proper mixed-farm tail and small lake fishery |
+| Esthorpe | 300 | Harwick's | **Hemp** (major, bowstring fibre), farm eggs (minor), dressed chicken (minor) — a small hamlet behind Dennholt, kept thin but no longer eggs-with-no-chickens |
+| Addercombe | 350 | Harwick's | **Hemp** (major, the manor fields), orchard apples (minor), honey (minor) — House Thorne's faded estate |
+| Millstow | 650 | Hartwell's | Grain (major), barley loaf (major), **Ale** (major), fish/farm eggs/root veg/onions/cheese/butter (all minor) — a lakeside milling village on Azure Lake with a proper mixed-farm tail and small lake fishery |
 | Oxworth | 550 | Hartwell's | Animal fat (minor), raw hide (minor), cheese/butter/farm eggs/dressed chicken (all minor) — cattle droving brings dairy and poultry with it; no dedicated beef commodity exists so byproducts still stand in for the meat |
 | Palmcote | 500 | Hartwell's | **Olives** (major), honey (minor) — picked and carted off, not pressed on the spot (see below) |
 | Dennholt (castle village) | 150 | Crown marcher, Lady Perrin Hollis | **Limestone** (minor) — a small penal quarry under the castle; Whitefold remains the Vale's main source |

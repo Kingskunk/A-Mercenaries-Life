@@ -198,7 +198,8 @@
     olives: "pots of olives", grapes: "baskets of grapes", tomatoes: "baskets of tomatoes", pumpkin: "pumpkins",
     dressed_chicken: "dressed poultry", cabbage: "heads of cabbage", onions: "sacks of onions",
     potatoes: "sacks of potatoes", farm_eggs: "baskets of eggs", orchard_apple: "baskets of apples",
-    barley_loaf: "barley loaves", root_vegetable_bundle: "bundles of root vegetables"
+    barley_loaf: "barley loaves", root_vegetable_bundle: "bundles of root vegetables",
+    ale: "casks of ale", clay: "sacks of clay", pottery: "sets of pottery"
   };
   function supplyLabel(id) { return SUPPLY_LABELS[id] || String(id || "").replace(/_/g, " "); }
   function supplyHave(stats, id) {

@@ -1545,6 +1545,153 @@ window.MARKET_DEFS = {
     "stock0": 8,
     "buyPct": 0.5,
     "mult": 1
+   },
+   "scroll_feather_fall": {
+    "base": 40,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_disguise_self": {
+    "base": 40,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_chromatic_orb": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_ice_knife": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_ray_of_sickness": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_witch_bolt": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_sleep": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_hideous_laughter": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_cure_wounds": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_armor_of_agathys": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_blindness": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_blur": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_mirror_image": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_misty_step": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_invisibility": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_ray_of_enfeeblement": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_cloud_of_daggers": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_heat_metal": {
+    "base": 90,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_alarm": {
+    "base": 40,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_comprehend_languages": {
+    "base": 40,
+    "target": 12,
+    "stock0": 12,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "scroll_cause_fear": {
+    "base": 60,
+    "target": 8,
+    "stock0": 8,
+    "buyPct": 0.5,
+    "mult": 1
    }
   }
  },
@@ -4708,7 +4855,7 @@ window.MARKET_DEFS = {
     "target": 96,
     "stock0": 96,
     "buyPct": 0.8,
-    "mult": 0.9,
+    "mult": 1.065,
     "world": {
      "tile": "fv"
     },
@@ -4727,10 +4874,10 @@ window.MARKET_DEFS = {
    },
    "cheese": {
     "base": 3,
-    "target": 96,
-    "stock0": 96,
+    "target": 83,
+    "stock0": 83,
     "buyPct": 0.8,
-    "mult": 0.9,
+    "mult": 1,
     "world": {
      "tile": "fv"
     },
@@ -4749,10 +4896,10 @@ window.MARKET_DEFS = {
    },
    "root_vegetable_bundle": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 62,
+    "stock0": 62,
     "buyPct": 0.8,
-    "mult": 0.9,
+    "mult": 1.17,
     "world": {
      "tile": "fv"
     },
@@ -4771,10 +4918,10 @@ window.MARKET_DEFS = {
    },
    "onions": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 79,
+    "stock0": 79,
     "buyPct": 0.8,
-    "mult": 0.9,
+    "mult": 1.065,
     "world": {
      "tile": "fv"
     },
@@ -4782,10 +4929,10 @@ window.MARKET_DEFS = {
    },
    "potatoes": {
     "base": 1,
-    "target": 144,
-    "stock0": 144,
+    "target": 69,
+    "stock0": 69,
     "buyPct": 0.8,
-    "mult": 0.9,
+    "mult": 1.065,
     "world": {
      "tile": "fv"
     },
@@ -4815,10 +4962,10 @@ window.MARKET_DEFS = {
    },
    "cabbage": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 51,
+    "stock0": 51,
     "buyPct": 0.8,
-    "mult": 0.9,
+    "mult": 1.17,
     "world": {
      "tile": "fv"
     },
@@ -4848,8 +4995,8 @@ window.MARKET_DEFS = {
    },
    "boar_meat": {
     "base": 6,
-    "target": 90,
-    "stock0": 90,
+    "target": 81,
+    "stock0": 81,
     "buyPct": 0.8,
     "mult": 0.975,
     "world": {
@@ -4859,8 +5006,8 @@ window.MARKET_DEFS = {
    },
    "venison": {
     "base": 7,
-    "target": 89,
-    "stock0": 89,
+    "target": 70,
+    "stock0": 70,
     "buyPct": 0.8,
     "mult": 0.975,
     "world": {
@@ -4881,10 +5028,10 @@ window.MARKET_DEFS = {
    },
    "butter": {
     "base": 5,
-    "target": 90,
-    "stock0": 90,
+    "target": 78,
+    "stock0": 78,
     "buyPct": 0.8,
-    "mult": 0.9,
+    "mult": 1,
     "world": {
      "tile": "fv"
     },
@@ -4892,10 +5039,10 @@ window.MARKET_DEFS = {
    },
    "animal_fat": {
     "base": 3,
-    "target": 144,
-    "stock0": 144,
+    "target": 133,
+    "stock0": 133,
     "buyPct": 0.8,
-    "mult": 0.975,
+    "mult": 1,
     "world": {
      "tile": "fv"
     },
@@ -5095,10 +5242,43 @@ window.MARKET_DEFS = {
    },
    "hemp": {
     "base": 5,
-    "target": 8,
-    "stock0": 8,
+    "target": 59,
+    "stock0": 59,
     "buyPct": 0.8,
     "mult": 1.27,
+    "world": {
+     "tile": "fv"
+    },
+    "need": 0.5
+   },
+   "ale": {
+    "base": 4,
+    "target": 90,
+    "stock0": 90,
+    "buyPct": 0.8,
+    "mult": 0.9,
+    "world": {
+     "tile": "fv"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 60,
+    "stock0": 60,
+    "buyPct": 0.8,
+    "mult": 1.08,
+    "world": {
+     "tile": "fv"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 23,
+    "stock0": 23,
+    "buyPct": 0.8,
+    "mult": 1.34,
     "world": {
      "tile": "fv"
     },
@@ -5110,7 +5290,7 @@ window.MARKET_DEFS = {
     "stock0": 54,
     "buyPct": 0.8,
     "mult": 0.98,
-    "hi": 1.515,
+    "hi": 1.54,
     "world": {
      "tile": "fv"
     },
@@ -5129,8 +5309,8 @@ window.MARKET_DEFS = {
    },
    "boar_tusk": {
     "base": 10,
-    "target": 89,
-    "stock0": 89,
+    "target": 70,
+    "stock0": 70,
     "buyPct": 0.8,
     "mult": 0.975,
     "world": {
@@ -5140,8 +5320,8 @@ window.MARKET_DEFS = {
    },
    "elk_antler": {
     "base": 7,
-    "target": 89,
-    "stock0": 89,
+    "target": 70,
+    "stock0": 70,
     "buyPct": 0.8,
     "mult": 0.975,
     "world": {
@@ -5193,8 +5373,8 @@ window.MARKET_DEFS = {
    },
    "venison": {
     "base": 7,
-    "target": 120,
-    "stock0": 120,
+    "target": 107,
+    "stock0": 107,
     "buyPct": 0.8,
     "mult": 0.945,
     "world": {
@@ -5215,10 +5395,10 @@ window.MARKET_DEFS = {
    },
    "barley_loaf": {
     "base": 2,
-    "target": 128,
-    "stock0": 128,
+    "target": 125,
+    "stock0": 125,
     "buyPct": 0.8,
-    "mult": 0.93,
+    "mult": 1.095,
     "world": {
      "tile": "tm"
     },
@@ -5237,10 +5417,10 @@ window.MARKET_DEFS = {
    },
    "cheese": {
     "base": 3,
-    "target": 128,
-    "stock0": 128,
+    "target": 109,
+    "stock0": 109,
     "buyPct": 0.8,
-    "mult": 0.93,
+    "mult": 1.03,
     "world": {
      "tile": "tm"
     },
@@ -5248,10 +5428,10 @@ window.MARKET_DEFS = {
    },
    "butter": {
     "base": 5,
-    "target": 120,
-    "stock0": 120,
+    "target": 102,
+    "stock0": 102,
     "buyPct": 0.8,
-    "mult": 0.93,
+    "mult": 1.03,
     "world": {
      "tile": "tm"
     },
@@ -5259,10 +5439,10 @@ window.MARKET_DEFS = {
    },
    "animal_fat": {
     "base": 3,
-    "target": 192,
-    "stock0": 192,
+    "target": 178,
+    "stock0": 178,
     "buyPct": 0.8,
-    "mult": 0.945,
+    "mult": 1.03,
     "world": {
      "tile": "tm"
     },
@@ -5350,10 +5530,10 @@ window.MARKET_DEFS = {
    },
    "root_vegetable_bundle": {
     "base": 2,
-    "target": 192,
-    "stock0": 192,
+    "target": 88,
+    "stock0": 88,
     "buyPct": 0.8,
-    "mult": 0.93,
+    "mult": 1.14,
     "world": {
      "tile": "tm"
     },
@@ -5372,10 +5552,10 @@ window.MARKET_DEFS = {
    },
    "onions": {
     "base": 2,
-    "target": 192,
-    "stock0": 192,
+    "target": 98,
+    "stock0": 98,
     "buyPct": 0.8,
-    "mult": 0.93,
+    "mult": 1.095,
     "world": {
      "tile": "tm"
     },
@@ -5383,10 +5563,10 @@ window.MARKET_DEFS = {
    },
    "potatoes": {
     "base": 1,
-    "target": 192,
-    "stock0": 192,
+    "target": 83,
+    "stock0": 83,
     "buyPct": 0.8,
-    "mult": 0.93,
+    "mult": 1.095,
     "world": {
      "tile": "tm"
     },
@@ -5427,10 +5607,10 @@ window.MARKET_DEFS = {
    },
    "cabbage": {
     "base": 2,
-    "target": 192,
-    "stock0": 192,
+    "target": 74,
+    "stock0": 74,
     "buyPct": 0.8,
-    "mult": 0.93,
+    "mult": 1.14,
     "world": {
      "tile": "tm"
     },
@@ -5561,8 +5741,8 @@ window.MARKET_DEFS = {
    },
    "hemp": {
     "base": 5,
-    "target": 12,
-    "stock0": 12,
+    "target": 84,
+    "stock0": 84,
     "buyPct": 0.8,
     "mult": 1.24,
     "world": {
@@ -5570,12 +5750,46 @@ window.MARKET_DEFS = {
     },
     "need": 0.5
    },
+   "ale": {
+    "base": 4,
+    "target": 120,
+    "stock0": 120,
+    "buyPct": 0.8,
+    "mult": 0.93,
+    "world": {
+     "tile": "tm"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 79,
+    "stock0": 79,
+    "buyPct": 0.8,
+    "mult": 1.11,
+    "world": {
+     "tile": "tm"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 32,
+    "stock0": 32,
+    "buyPct": 0.8,
+    "mult": 1.31,
+    "world": {
+     "tile": "tm"
+    },
+    "need": 0.5
+   },
    "wool_cloth": {
     "base": 15,
-    "target": 72,
-    "stock0": 72,
+    "target": 71,
+    "stock0": 71,
     "buyPct": 0.8,
-    "mult": 1,
+    "mult": 1.01,
+    "hi": 1.555,
     "world": {
      "tile": "tm"
     },
@@ -5594,8 +5808,8 @@ window.MARKET_DEFS = {
    },
    "boar_tusk": {
     "base": 10,
-    "target": 120,
-    "stock0": 120,
+    "target": 107,
+    "stock0": 107,
     "buyPct": 0.8,
     "mult": 0.945,
     "world": {
@@ -5605,8 +5819,8 @@ window.MARKET_DEFS = {
    },
    "elk_antler": {
     "base": 7,
-    "target": 120,
-    "stock0": 120,
+    "target": 107,
+    "stock0": 107,
     "buyPct": 0.8,
     "mult": 0.945,
     "world": {
@@ -5647,8 +5861,8 @@ window.MARKET_DEFS = {
    },
    "boar_meat": {
     "base": 6,
-    "target": 67,
-    "stock0": 67,
+    "target": 56,
+    "stock0": 56,
     "buyPct": 0.8,
     "mult": 1.095,
     "world": {
@@ -5658,8 +5872,8 @@ window.MARKET_DEFS = {
    },
    "venison": {
     "base": 7,
-    "target": 58,
-    "stock0": 58,
+    "target": 46,
+    "stock0": 46,
     "buyPct": 0.8,
     "mult": 1.095,
     "world": {
@@ -5694,7 +5908,7 @@ window.MARKET_DEFS = {
     "target": 144,
     "stock0": 144,
     "buyPct": 0.8,
-    "mult": 1.009,
+    "mult": 1.079,
     "world": {
      "tile": "bw"
     },
@@ -5702,10 +5916,10 @@ window.MARKET_DEFS = {
    },
    "cheese": {
     "base": 3,
-    "target": 95,
-    "stock0": 95,
+    "target": 62,
+    "stock0": 62,
     "buyPct": 0.8,
-    "mult": 1.079,
+    "mult": 1.109,
     "world": {
      "tile": "bw"
     },
@@ -5713,10 +5927,10 @@ window.MARKET_DEFS = {
    },
    "butter": {
     "base": 5,
-    "target": 89,
-    "stock0": 89,
+    "target": 59,
+    "stock0": 59,
     "buyPct": 0.8,
-    "mult": 1.079,
+    "mult": 1.109,
     "world": {
      "tile": "bw"
     },
@@ -5724,10 +5938,10 @@ window.MARKET_DEFS = {
    },
    "animal_fat": {
     "base": 3,
-    "target": 136,
-    "stock0": 136,
+    "target": 98,
+    "stock0": 98,
     "buyPct": 0.8,
-    "mult": 1.095,
+    "mult": 1.109,
     "world": {
      "tile": "bw"
     },
@@ -5815,10 +6029,10 @@ window.MARKET_DEFS = {
    },
    "root_vegetable_bundle": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 48,
+    "stock0": 48,
     "buyPct": 0.8,
-    "mult": 1.009,
+    "mult": 1.29,
     "world": {
      "tile": "bw"
     },
@@ -5837,8 +6051,8 @@ window.MARKET_DEFS = {
    },
    "onions": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 92,
+    "stock0": 92,
     "buyPct": 0.8,
     "mult": 1.009,
     "world": {
@@ -5848,8 +6062,8 @@ window.MARKET_DEFS = {
    },
    "potatoes": {
     "base": 1,
-    "target": 144,
-    "stock0": 144,
+    "target": 83,
+    "stock0": 83,
     "buyPct": 0.8,
     "mult": 1.009,
     "world": {
@@ -5892,10 +6106,10 @@ window.MARKET_DEFS = {
    },
    "cabbage": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 40,
+    "stock0": 40,
     "buyPct": 0.8,
-    "mult": 1.009,
+    "mult": 1.29,
     "world": {
      "tile": "bw"
     },
@@ -6017,7 +6231,7 @@ window.MARKET_DEFS = {
     "target": 90,
     "stock0": 90,
     "buyPct": 0.8,
-    "mult": 1.039,
+    "mult": 1.074,
     "world": {
      "tile": "bw"
     },
@@ -6025,10 +6239,43 @@ window.MARKET_DEFS = {
    },
    "hemp": {
     "base": 5,
-    "target": 6,
-    "stock0": 6,
+    "target": 48,
+    "stock0": 48,
     "buyPct": 0.8,
     "mult": 1.39,
+    "world": {
+     "tile": "bw"
+    },
+    "need": 0.5
+   },
+   "ale": {
+    "base": 4,
+    "target": 62,
+    "stock0": 62,
+    "buyPct": 0.8,
+    "mult": 1.079,
+    "world": {
+     "tile": "bw"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 53,
+    "stock0": 53,
+    "buyPct": 0.8,
+    "mult": 1.084,
+    "world": {
+     "tile": "bw"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 19,
+    "stock0": 19,
+    "buyPct": 0.8,
+    "mult": 1.46,
     "world": {
      "tile": "bw"
     },
@@ -6059,8 +6306,8 @@ window.MARKET_DEFS = {
    },
    "boar_tusk": {
     "base": 10,
-    "target": 58,
-    "stock0": 58,
+    "target": 46,
+    "stock0": 46,
     "buyPct": 0.8,
     "mult": 1.095,
     "world": {
@@ -6070,8 +6317,8 @@ window.MARKET_DEFS = {
    },
    "elk_antler": {
     "base": 7,
-    "target": 58,
-    "stock0": 58,
+    "target": 46,
+    "stock0": 46,
     "buyPct": 0.8,
     "mult": 1.095,
     "world": {
@@ -6145,10 +6392,10 @@ window.MARKET_DEFS = {
    },
    "barley_loaf": {
     "base": 2,
-    "target": 96,
-    "stock0": 96,
+    "target": 83,
+    "stock0": 83,
     "buyPct": 0.8,
-    "mult": 0.975,
+    "mult": 1.14,
     "world": {
      "tile": "fo"
     },
@@ -6167,10 +6414,10 @@ window.MARKET_DEFS = {
    },
    "cheese": {
     "base": 3,
-    "target": 96,
-    "stock0": 96,
+    "target": 71,
+    "stock0": 71,
     "buyPct": 0.8,
-    "mult": 0.975,
+    "mult": 1.075,
     "world": {
      "tile": "fo"
     },
@@ -6178,10 +6425,10 @@ window.MARKET_DEFS = {
    },
    "butter": {
     "base": 5,
-    "target": 90,
-    "stock0": 90,
+    "target": 67,
+    "stock0": 67,
     "buyPct": 0.8,
-    "mult": 0.975,
+    "mult": 1.075,
     "world": {
      "tile": "fo"
     },
@@ -6189,10 +6436,10 @@ window.MARKET_DEFS = {
    },
    "animal_fat": {
     "base": 3,
-    "target": 144,
-    "stock0": 144,
+    "target": 128,
+    "stock0": 128,
     "buyPct": 0.8,
-    "mult": 0.9,
+    "mult": 1,
     "world": {
      "tile": "fo"
     },
@@ -6280,10 +6527,10 @@ window.MARKET_DEFS = {
    },
    "root_vegetable_bundle": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 60,
+    "stock0": 60,
     "buyPct": 0.8,
-    "mult": 0.975,
+    "mult": 1.185,
     "world": {
      "tile": "fo"
     },
@@ -6302,10 +6549,10 @@ window.MARKET_DEFS = {
    },
    "onions": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 65,
+    "stock0": 65,
     "buyPct": 0.8,
-    "mult": 0.975,
+    "mult": 1.14,
     "world": {
      "tile": "fo"
     },
@@ -6313,10 +6560,10 @@ window.MARKET_DEFS = {
    },
    "potatoes": {
     "base": 1,
-    "target": 144,
-    "stock0": 144,
+    "target": 55,
+    "stock0": 55,
     "buyPct": 0.8,
-    "mult": 0.975,
+    "mult": 1.14,
     "world": {
      "tile": "fo"
     },
@@ -6357,10 +6604,10 @@ window.MARKET_DEFS = {
    },
    "cabbage": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 50,
+    "stock0": 50,
     "buyPct": 0.8,
-    "mult": 0.975,
+    "mult": 1.185,
     "world": {
      "tile": "fo"
     },
@@ -6490,8 +6737,8 @@ window.MARKET_DEFS = {
    },
    "hemp": {
     "base": 5,
-    "target": 8,
-    "stock0": 8,
+    "target": 58,
+    "stock0": 58,
     "buyPct": 0.8,
     "mult": 1.285,
     "world": {
@@ -6499,13 +6746,46 @@ window.MARKET_DEFS = {
     },
     "need": 0.5
    },
+   "ale": {
+    "base": 4,
+    "target": 85,
+    "stock0": 85,
+    "buyPct": 0.8,
+    "mult": 0.975,
+    "world": {
+     "tile": "fo"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 53,
+    "stock0": 53,
+    "buyPct": 0.8,
+    "mult": 1.155,
+    "world": {
+     "tile": "fo"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 22,
+    "stock0": 22,
+    "buyPct": 0.8,
+    "mult": 1.355,
+    "world": {
+     "tile": "fo"
+    },
+    "need": 0.5
+   },
    "wool_cloth": {
     "base": 15,
-    "target": 54,
-    "stock0": 54,
+    "target": 46,
+    "stock0": 46,
     "buyPct": 0.8,
-    "mult": 1.045,
-    "hi": 1.523,
+    "mult": 1.055,
+    "hi": 1.578,
     "world": {
      "tile": "fo"
     },
@@ -6577,8 +6857,8 @@ window.MARKET_DEFS = {
    },
    "boar_meat": {
     "base": 6,
-    "target": 60,
-    "stock0": 60,
+    "target": 50,
+    "stock0": 50,
     "buyPct": 0.8,
     "mult": 1.14,
     "world": {
@@ -6588,8 +6868,8 @@ window.MARKET_DEFS = {
    },
    "venison": {
     "base": 7,
-    "target": 51,
-    "stock0": 51,
+    "target": 41,
+    "stock0": 41,
     "buyPct": 0.8,
     "mult": 1.14,
     "world": {
@@ -6624,7 +6904,7 @@ window.MARKET_DEFS = {
     "target": 144,
     "stock0": 144,
     "buyPct": 0.8,
-    "mult": 0.9,
+    "mult": 1,
     "world": {
      "tile": "mc"
     },
@@ -6632,8 +6912,8 @@ window.MARKET_DEFS = {
    },
    "cheese": {
     "base": 3,
-    "target": 96,
-    "stock0": 96,
+    "target": 70,
+    "stock0": 70,
     "buyPct": 0.8,
     "mult": 1,
     "world": {
@@ -6643,8 +6923,8 @@ window.MARKET_DEFS = {
    },
    "butter": {
     "base": 5,
-    "target": 90,
-    "stock0": 90,
+    "target": 66,
+    "stock0": 66,
     "buyPct": 0.8,
     "mult": 1,
     "world": {
@@ -6654,8 +6934,8 @@ window.MARKET_DEFS = {
    },
    "animal_fat": {
     "base": 3,
-    "target": 141,
-    "stock0": 141,
+    "target": 109,
+    "stock0": 109,
     "buyPct": 0.8,
     "mult": 1,
     "world": {
@@ -6745,10 +7025,10 @@ window.MARKET_DEFS = {
    },
    "root_vegetable_bundle": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 45,
+    "stock0": 45,
     "buyPct": 0.8,
-    "mult": 0.9,
+    "mult": 1.335,
     "world": {
      "tile": "mc"
     },
@@ -6822,10 +7102,10 @@ window.MARKET_DEFS = {
    },
    "cabbage": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 37,
+    "stock0": 37,
     "buyPct": 0.8,
-    "mult": 0.9,
+    "mult": 1.335,
     "world": {
      "tile": "mc"
     },
@@ -6956,10 +7236,43 @@ window.MARKET_DEFS = {
    },
    "hemp": {
     "base": 5,
-    "target": 6,
-    "stock0": 6,
+    "target": 45,
+    "stock0": 45,
     "buyPct": 0.8,
     "mult": 1.435,
+    "world": {
+     "tile": "mc"
+    },
+    "need": 0.5
+   },
+   "ale": {
+    "base": 4,
+    "target": 62,
+    "stock0": 62,
+    "buyPct": 0.8,
+    "mult": 1.065,
+    "world": {
+     "tile": "mc"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 51,
+    "stock0": 51,
+    "buyPct": 0.8,
+    "mult": 1.085,
+    "world": {
+     "tile": "mc"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 18,
+    "stock0": 18,
+    "buyPct": 0.8,
+    "mult": 1.5,
     "world": {
      "tile": "mc"
     },
@@ -6990,8 +7303,8 @@ window.MARKET_DEFS = {
    },
    "boar_tusk": {
     "base": 10,
-    "target": 51,
-    "stock0": 51,
+    "target": 41,
+    "stock0": 41,
     "buyPct": 0.8,
     "mult": 1.14,
     "world": {
@@ -7001,8 +7314,8 @@ window.MARKET_DEFS = {
    },
    "elk_antler": {
     "base": 7,
-    "target": 51,
-    "stock0": 51,
+    "target": 41,
+    "stock0": 41,
     "buyPct": 0.8,
     "mult": 1.14,
     "world": {
@@ -7043,8 +7356,8 @@ window.MARKET_DEFS = {
    },
    "boar_meat": {
     "base": 6,
-    "target": 100,
-    "stock0": 100,
+    "target": 83,
+    "stock0": 83,
     "buyPct": 0.8,
     "mult": 1.055,
     "world": {
@@ -7054,8 +7367,8 @@ window.MARKET_DEFS = {
    },
    "venison": {
     "base": 7,
-    "target": 87,
-    "stock0": 87,
+    "target": 70,
+    "stock0": 70,
     "buyPct": 0.8,
     "mult": 1.055,
     "world": {
@@ -7079,7 +7392,7 @@ window.MARKET_DEFS = {
     "target": 128,
     "stock0": 128,
     "buyPct": 0.8,
-    "mult": 0.98,
+    "mult": 0.985,
     "world": {
      "tile": "af"
     },
@@ -7098,10 +7411,10 @@ window.MARKET_DEFS = {
    },
    "cheese": {
     "base": 3,
-    "target": 128,
-    "stock0": 128,
+    "target": 95,
+    "stock0": 95,
     "buyPct": 0.8,
-    "mult": 0.98,
+    "mult": 1.08,
     "world": {
      "tile": "af"
     },
@@ -7109,10 +7422,10 @@ window.MARKET_DEFS = {
    },
    "butter": {
     "base": 5,
-    "target": 120,
-    "stock0": 120,
+    "target": 89,
+    "stock0": 89,
     "buyPct": 0.8,
-    "mult": 0.98,
+    "mult": 1.08,
     "world": {
      "tile": "af"
     },
@@ -7120,10 +7433,10 @@ window.MARKET_DEFS = {
    },
    "animal_fat": {
     "base": 3,
-    "target": 192,
-    "stock0": 192,
+    "target": 150,
+    "stock0": 150,
     "buyPct": 0.8,
-    "mult": 1.055,
+    "mult": 1.08,
     "world": {
      "tile": "af"
     },
@@ -7211,10 +7524,10 @@ window.MARKET_DEFS = {
    },
    "root_vegetable_bundle": {
     "base": 2,
-    "target": 192,
-    "stock0": 192,
+    "target": 69,
+    "stock0": 69,
     "buyPct": 0.8,
-    "mult": 0.98,
+    "mult": 1.25,
     "world": {
      "tile": "af"
     },
@@ -7233,10 +7546,10 @@ window.MARKET_DEFS = {
    },
    "onions": {
     "base": 2,
-    "target": 192,
-    "stock0": 192,
+    "target": 134,
+    "stock0": 134,
     "buyPct": 0.8,
-    "mult": 0.98,
+    "mult": 0.985,
     "world": {
      "tile": "af"
     },
@@ -7244,10 +7557,10 @@ window.MARKET_DEFS = {
    },
    "potatoes": {
     "base": 1,
-    "target": 192,
-    "stock0": 192,
+    "target": 123,
+    "stock0": 123,
     "buyPct": 0.8,
-    "mult": 0.98,
+    "mult": 0.985,
     "world": {
      "tile": "af"
     },
@@ -7288,10 +7601,10 @@ window.MARKET_DEFS = {
    },
    "cabbage": {
     "base": 2,
-    "target": 192,
-    "stock0": 192,
+    "target": 58,
+    "stock0": 58,
     "buyPct": 0.8,
-    "mult": 0.98,
+    "mult": 1.25,
     "world": {
      "tile": "af"
     },
@@ -7414,7 +7727,7 @@ window.MARKET_DEFS = {
     "target": 120,
     "stock0": 120,
     "buyPct": 0.8,
-    "mult": 0.94,
+    "mult": 0.975,
     "world": {
      "tile": "af"
     },
@@ -7422,10 +7735,43 @@ window.MARKET_DEFS = {
    },
    "hemp": {
     "base": 5,
-    "target": 9,
-    "stock0": 9,
+    "target": 69,
+    "stock0": 69,
     "buyPct": 0.8,
     "mult": 1.35,
+    "world": {
+     "tile": "af"
+    },
+    "need": 0.5
+   },
+   "ale": {
+    "base": 4,
+    "target": 108,
+    "stock0": 108,
+    "buyPct": 0.8,
+    "mult": 0.98,
+    "world": {
+     "tile": "af"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 91,
+    "stock0": 91,
+    "buyPct": 0.8,
+    "mult": 1,
+    "world": {
+     "tile": "af"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 27,
+    "stock0": 27,
+    "buyPct": 0.8,
+    "mult": 1.42,
     "world": {
      "tile": "af"
     },
@@ -7455,8 +7801,8 @@ window.MARKET_DEFS = {
    },
    "boar_tusk": {
     "base": 10,
-    "target": 87,
-    "stock0": 87,
+    "target": 70,
+    "stock0": 70,
     "buyPct": 0.8,
     "mult": 1.055,
     "world": {
@@ -7466,8 +7812,8 @@ window.MARKET_DEFS = {
    },
    "elk_antler": {
     "base": 7,
-    "target": 87,
-    "stock0": 87,
+    "target": 70,
+    "stock0": 70,
     "buyPct": 0.8,
     "mult": 1.055,
     "world": {
@@ -7508,8 +7854,8 @@ window.MARKET_DEFS = {
    },
    "boar_meat": {
     "base": 6,
-    "target": 67,
-    "stock0": 67,
+    "target": 56,
+    "stock0": 56,
     "buyPct": 0.8,
     "mult": 1.095,
     "world": {
@@ -7519,8 +7865,8 @@ window.MARKET_DEFS = {
    },
    "venison": {
     "base": 7,
-    "target": 58,
-    "stock0": 58,
+    "target": 46,
+    "stock0": 46,
     "buyPct": 0.8,
     "mult": 1.095,
     "world": {
@@ -7544,7 +7890,7 @@ window.MARKET_DEFS = {
     "target": 96,
     "stock0": 96,
     "buyPct": 0.8,
-    "mult": 1.02,
+    "mult": 1.025,
     "world": {
      "tile": "rv"
     },
@@ -7563,10 +7909,10 @@ window.MARKET_DEFS = {
    },
    "cheese": {
     "base": 3,
-    "target": 96,
-    "stock0": 96,
+    "target": 64,
+    "stock0": 64,
     "buyPct": 0.8,
-    "mult": 1.02,
+    "mult": 1.12,
     "world": {
      "tile": "rv"
     },
@@ -7574,10 +7920,10 @@ window.MARKET_DEFS = {
    },
    "butter": {
     "base": 5,
-    "target": 90,
-    "stock0": 90,
+    "target": 60,
+    "stock0": 60,
     "buyPct": 0.8,
-    "mult": 1.02,
+    "mult": 1.12,
     "world": {
      "tile": "rv"
     },
@@ -7585,10 +7931,10 @@ window.MARKET_DEFS = {
    },
    "animal_fat": {
     "base": 3,
-    "target": 139,
-    "stock0": 139,
+    "target": 100,
+    "stock0": 100,
     "buyPct": 0.8,
-    "mult": 1.095,
+    "mult": 1.12,
     "world": {
      "tile": "rv"
     },
@@ -7676,10 +8022,10 @@ window.MARKET_DEFS = {
    },
    "root_vegetable_bundle": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 48,
+    "stock0": 48,
     "buyPct": 0.8,
-    "mult": 1.02,
+    "mult": 1.29,
     "world": {
      "tile": "rv"
     },
@@ -7698,10 +8044,10 @@ window.MARKET_DEFS = {
    },
    "onions": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 87,
+    "stock0": 87,
     "buyPct": 0.8,
-    "mult": 1.02,
+    "mult": 1.025,
     "world": {
      "tile": "rv"
     },
@@ -7709,10 +8055,10 @@ window.MARKET_DEFS = {
    },
    "potatoes": {
     "base": 1,
-    "target": 144,
-    "stock0": 144,
+    "target": 79,
+    "stock0": 79,
     "buyPct": 0.8,
-    "mult": 1.02,
+    "mult": 1.025,
     "world": {
      "tile": "rv"
     },
@@ -7753,10 +8099,10 @@ window.MARKET_DEFS = {
    },
    "cabbage": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 40,
+    "stock0": 40,
     "buyPct": 0.8,
-    "mult": 1.02,
+    "mult": 1.29,
     "world": {
      "tile": "rv"
     },
@@ -7878,7 +8224,7 @@ window.MARKET_DEFS = {
     "target": 90,
     "stock0": 90,
     "buyPct": 0.8,
-    "mult": 0.9,
+    "mult": 0.945,
     "world": {
      "tile": "rv"
     },
@@ -7886,10 +8232,43 @@ window.MARKET_DEFS = {
    },
    "hemp": {
     "base": 5,
-    "target": 6,
-    "stock0": 6,
+    "target": 48,
+    "stock0": 48,
     "buyPct": 0.8,
     "mult": 1.39,
+    "world": {
+     "tile": "rv"
+    },
+    "need": 0.5
+   },
+   "ale": {
+    "base": 4,
+    "target": 71,
+    "stock0": 71,
+    "buyPct": 0.8,
+    "mult": 1.02,
+    "world": {
+     "tile": "rv"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 59,
+    "stock0": 59,
+    "buyPct": 0.8,
+    "mult": 1.04,
+    "world": {
+     "tile": "rv"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 19,
+    "stock0": 19,
+    "buyPct": 0.8,
+    "mult": 1.46,
     "world": {
      "tile": "rv"
     },
@@ -7920,8 +8299,8 @@ window.MARKET_DEFS = {
    },
    "boar_tusk": {
     "base": 10,
-    "target": 58,
-    "stock0": 58,
+    "target": 46,
+    "stock0": 46,
     "buyPct": 0.8,
     "mult": 1.095,
     "world": {
@@ -7931,8 +8310,8 @@ window.MARKET_DEFS = {
    },
    "elk_antler": {
     "base": 7,
-    "target": 58,
-    "stock0": 58,
+    "target": 46,
+    "stock0": 46,
     "buyPct": 0.8,
     "mult": 1.095,
     "world": {
@@ -7973,8 +8352,8 @@ window.MARKET_DEFS = {
    },
    "boar_meat": {
     "base": 6,
-    "target": 61,
-    "stock0": 61,
+    "target": 51,
+    "stock0": 51,
     "buyPct": 0.8,
     "mult": 1.13,
     "world": {
@@ -7984,8 +8363,8 @@ window.MARKET_DEFS = {
    },
    "venison": {
     "base": 7,
-    "target": 52,
-    "stock0": 52,
+    "target": 42,
+    "stock0": 42,
     "buyPct": 0.8,
     "mult": 1.13,
     "world": {
@@ -8020,7 +8399,7 @@ window.MARKET_DEFS = {
     "target": 144,
     "stock0": 144,
     "buyPct": 0.8,
-    "mult": 0.99,
+    "mult": 1.055,
     "world": {
      "tile": "wf"
     },
@@ -8028,10 +8407,10 @@ window.MARKET_DEFS = {
    },
    "cheese": {
     "base": 3,
-    "target": 96,
-    "stock0": 96,
+    "target": 62,
+    "stock0": 62,
     "buyPct": 0.8,
-    "mult": 1.055,
+    "mult": 1.09,
     "world": {
      "tile": "wf"
     },
@@ -8039,10 +8418,10 @@ window.MARKET_DEFS = {
    },
    "butter": {
     "base": 5,
-    "target": 90,
-    "stock0": 90,
+    "target": 58,
+    "stock0": 58,
     "buyPct": 0.8,
-    "mult": 1.055,
+    "mult": 1.09,
     "world": {
      "tile": "wf"
     },
@@ -8050,8 +8429,8 @@ window.MARKET_DEFS = {
    },
    "animal_fat": {
     "base": 3,
-    "target": 131,
-    "stock0": 131,
+    "target": 97,
+    "stock0": 97,
     "buyPct": 0.8,
     "mult": 1.09,
     "world": {
@@ -8141,10 +8520,10 @@ window.MARKET_DEFS = {
    },
    "root_vegetable_bundle": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 45,
+    "stock0": 45,
     "buyPct": 0.8,
-    "mult": 0.99,
+    "mult": 1.325,
     "world": {
      "tile": "wf"
     },
@@ -8163,8 +8542,8 @@ window.MARKET_DEFS = {
    },
    "onions": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 98,
+    "stock0": 98,
     "buyPct": 0.8,
     "mult": 0.99,
     "world": {
@@ -8174,8 +8553,8 @@ window.MARKET_DEFS = {
    },
    "potatoes": {
     "base": 1,
-    "target": 144,
-    "stock0": 144,
+    "target": 90,
+    "stock0": 90,
     "buyPct": 0.8,
     "mult": 0.99,
     "world": {
@@ -8218,10 +8597,10 @@ window.MARKET_DEFS = {
    },
    "cabbage": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 38,
+    "stock0": 38,
     "buyPct": 0.8,
-    "mult": 0.99,
+    "mult": 1.325,
     "world": {
      "tile": "wf"
     },
@@ -8351,10 +8730,43 @@ window.MARKET_DEFS = {
    },
    "hemp": {
     "base": 5,
-    "target": 6,
-    "stock0": 6,
+    "target": 46,
+    "stock0": 46,
     "buyPct": 0.8,
     "mult": 1.425,
+    "world": {
+     "tile": "wf"
+    },
+    "need": 0.5
+   },
+   "ale": {
+    "base": 4,
+    "target": 64,
+    "stock0": 64,
+    "buyPct": 0.8,
+    "mult": 1.055,
+    "world": {
+     "tile": "wf"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 53,
+    "stock0": 53,
+    "buyPct": 0.8,
+    "mult": 1.075,
+    "world": {
+     "tile": "wf"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 18,
+    "stock0": 18,
+    "buyPct": 0.8,
+    "mult": 1.495,
     "world": {
      "tile": "wf"
     },
@@ -8385,8 +8797,8 @@ window.MARKET_DEFS = {
    },
    "boar_tusk": {
     "base": 10,
-    "target": 52,
-    "stock0": 52,
+    "target": 42,
+    "stock0": 42,
     "buyPct": 0.8,
     "mult": 1.13,
     "world": {
@@ -8396,8 +8808,8 @@ window.MARKET_DEFS = {
    },
    "elk_antler": {
     "base": 7,
-    "target": 52,
-    "stock0": 52,
+    "target": 42,
+    "stock0": 42,
     "buyPct": 0.8,
     "mult": 1.13,
     "world": {
@@ -8438,8 +8850,8 @@ window.MARKET_DEFS = {
    },
    "boar_meat": {
     "base": 6,
-    "target": 131,
-    "stock0": 131,
+    "target": 109,
+    "stock0": 109,
     "buyPct": 0.8,
     "mult": 1.105,
     "world": {
@@ -8449,8 +8861,8 @@ window.MARKET_DEFS = {
    },
    "venison": {
     "base": 7,
-    "target": 112,
-    "stock0": 112,
+    "target": 90,
+    "stock0": 90,
     "buyPct": 0.8,
     "mult": 1.105,
     "world": {
@@ -8485,7 +8897,7 @@ window.MARKET_DEFS = {
     "target": 288,
     "stock0": 288,
     "buyPct": 0.8,
-    "mult": 0.97,
+    "mult": 1.04,
     "world": {
      "tile": "pv"
     },
@@ -8493,10 +8905,10 @@ window.MARKET_DEFS = {
    },
    "cheese": {
     "base": 3,
-    "target": 192,
-    "stock0": 192,
+    "target": 131,
+    "stock0": 131,
     "buyPct": 0.8,
-    "mult": 1.04,
+    "mult": 1.07,
     "world": {
      "tile": "pv"
     },
@@ -8504,10 +8916,10 @@ window.MARKET_DEFS = {
    },
    "butter": {
     "base": 5,
-    "target": 180,
-    "stock0": 180,
+    "target": 123,
+    "stock0": 123,
     "buyPct": 0.8,
-    "mult": 1.04,
+    "mult": 1.07,
     "world": {
      "tile": "pv"
     },
@@ -8515,8 +8927,8 @@ window.MARKET_DEFS = {
    },
    "animal_fat": {
     "base": 3,
-    "target": 279,
-    "stock0": 279,
+    "target": 205,
+    "stock0": 205,
     "buyPct": 0.8,
     "mult": 1.07,
     "world": {
@@ -8606,10 +9018,10 @@ window.MARKET_DEFS = {
    },
    "root_vegetable_bundle": {
     "base": 2,
-    "target": 288,
-    "stock0": 288,
+    "target": 95,
+    "stock0": 95,
     "buyPct": 0.8,
-    "mult": 0.97,
+    "mult": 1.3,
     "world": {
      "tile": "pv"
     },
@@ -8628,8 +9040,8 @@ window.MARKET_DEFS = {
    },
    "onions": {
     "base": 2,
-    "target": 288,
-    "stock0": 288,
+    "target": 213,
+    "stock0": 213,
     "buyPct": 0.8,
     "mult": 0.97,
     "world": {
@@ -8639,8 +9051,8 @@ window.MARKET_DEFS = {
    },
    "potatoes": {
     "base": 1,
-    "target": 288,
-    "stock0": 288,
+    "target": 196,
+    "stock0": 196,
     "buyPct": 0.8,
     "mult": 0.97,
     "world": {
@@ -8683,10 +9095,10 @@ window.MARKET_DEFS = {
    },
    "cabbage": {
     "base": 2,
-    "target": 288,
-    "stock0": 288,
+    "target": 79,
+    "stock0": 79,
     "buyPct": 0.8,
-    "mult": 0.97,
+    "mult": 1.3,
     "world": {
      "tile": "pv"
     },
@@ -8808,7 +9220,7 @@ window.MARKET_DEFS = {
     "target": 180,
     "stock0": 180,
     "buyPct": 0.8,
-    "mult": 1,
+    "mult": 1.035,
     "world": {
      "tile": "pv"
     },
@@ -8816,10 +9228,43 @@ window.MARKET_DEFS = {
    },
    "hemp": {
     "base": 5,
-    "target": 12,
-    "stock0": 12,
+    "target": 95,
+    "stock0": 95,
     "buyPct": 0.8,
     "mult": 1.4,
+    "world": {
+     "tile": "pv"
+    },
+    "need": 0.5
+   },
+   "ale": {
+    "base": 4,
+    "target": 134,
+    "stock0": 134,
+    "buyPct": 0.8,
+    "mult": 1.04,
+    "world": {
+     "tile": "pv"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 115,
+    "stock0": 115,
+    "buyPct": 0.8,
+    "mult": 1.045,
+    "world": {
+     "tile": "pv"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 38,
+    "stock0": 38,
+    "buyPct": 0.8,
+    "mult": 1.47,
     "world": {
      "tile": "pv"
     },
@@ -8849,8 +9294,8 @@ window.MARKET_DEFS = {
    },
    "boar_tusk": {
     "base": 10,
-    "target": 112,
-    "stock0": 112,
+    "target": 90,
+    "stock0": 90,
     "buyPct": 0.8,
     "mult": 1.105,
     "world": {
@@ -8860,8 +9305,8 @@ window.MARKET_DEFS = {
    },
    "elk_antler": {
     "base": 7,
-    "target": 112,
-    "stock0": 112,
+    "target": 90,
+    "stock0": 90,
     "buyPct": 0.8,
     "mult": 1.105,
     "world": {
@@ -8902,8 +9347,8 @@ window.MARKET_DEFS = {
    },
    "boar_meat": {
     "base": 6,
-    "target": 147,
-    "stock0": 147,
+    "target": 129,
+    "stock0": 129,
     "buyPct": 0.8,
     "mult": 1,
     "world": {
@@ -8913,8 +9358,8 @@ window.MARKET_DEFS = {
    },
    "venison": {
     "base": 7,
-    "target": 119,
-    "stock0": 119,
+    "target": 101,
+    "stock0": 101,
     "buyPct": 0.8,
     "mult": 1,
     "world": {
@@ -8935,8 +9380,8 @@ window.MARKET_DEFS = {
    },
    "barley_loaf": {
     "base": 2,
-    "target": 160,
-    "stock0": 160,
+    "target": 158,
+    "stock0": 158,
     "buyPct": 0.8,
     "mult": 1.08,
     "world": {
@@ -8949,7 +9394,7 @@ window.MARKET_DEFS = {
     "target": 240,
     "stock0": 240,
     "buyPct": 0.8,
-    "mult": 0.98,
+    "mult": 1.08,
     "world": {
      "tile": "lg"
     },
@@ -8979,10 +9424,10 @@ window.MARKET_DEFS = {
    },
    "animal_fat": {
     "base": 3,
-    "target": 240,
-    "stock0": 240,
+    "target": 225,
+    "stock0": 225,
     "buyPct": 0.8,
-    "mult": 1.09,
+    "mult": 1.055,
     "world": {
      "tile": "lg"
     },
@@ -9070,8 +9515,8 @@ window.MARKET_DEFS = {
    },
    "root_vegetable_bundle": {
     "base": 2,
-    "target": 240,
-    "stock0": 240,
+    "target": 183,
+    "stock0": 183,
     "buyPct": 0.8,
     "mult": 0.98,
     "world": {
@@ -9092,10 +9537,10 @@ window.MARKET_DEFS = {
    },
    "onions": {
     "base": 2,
-    "target": 240,
-    "stock0": 240,
+    "target": 98,
+    "stock0": 98,
     "buyPct": 0.8,
-    "mult": 0.98,
+    "mult": 1.19,
     "world": {
      "tile": "lg"
     },
@@ -9103,10 +9548,10 @@ window.MARKET_DEFS = {
    },
    "potatoes": {
     "base": 1,
-    "target": 240,
-    "stock0": 240,
+    "target": 71,
+    "stock0": 71,
     "buyPct": 0.8,
-    "mult": 0.98,
+    "mult": 1.255,
     "world": {
      "tile": "lg"
     },
@@ -9147,8 +9592,8 @@ window.MARKET_DEFS = {
    },
    "cabbage": {
     "base": 2,
-    "target": 240,
-    "stock0": 240,
+    "target": 157,
+    "stock0": 157,
     "buyPct": 0.8,
     "mult": 0.98,
     "world": {
@@ -9280,8 +9725,8 @@ window.MARKET_DEFS = {
    },
    "hemp": {
     "base": 5,
-    "target": 24,
-    "stock0": 24,
+    "target": 150,
+    "stock0": 150,
     "buyPct": 0.8,
     "mult": 1.08,
     "world": {
@@ -9289,13 +9734,46 @@ window.MARKET_DEFS = {
     },
     "need": 0.5
    },
+   "ale": {
+    "base": 4,
+    "target": 132,
+    "stock0": 132,
+    "buyPct": 0.8,
+    "mult": 1.09,
+    "world": {
+     "tile": "lg"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 110,
+    "stock0": 110,
+    "buyPct": 0.8,
+    "mult": 1.155,
+    "world": {
+     "tile": "lg"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 56,
+    "stock0": 56,
+    "buyPct": 0.8,
+    "mult": 1.15,
+    "world": {
+     "tile": "lg"
+    },
+    "need": 0.5
+   },
    "wool_cloth": {
     "base": 15,
-    "target": 87,
-    "stock0": 87,
+    "target": 76,
+    "stock0": 76,
     "buyPct": 0.8,
     "mult": 1.115,
-    "hi": 1.58,
+    "hi": 1.608,
     "world": {
      "tile": "lg"
     },
@@ -9314,8 +9792,8 @@ window.MARKET_DEFS = {
    },
    "boar_tusk": {
     "base": 10,
-    "target": 119,
-    "stock0": 119,
+    "target": 101,
+    "stock0": 101,
     "buyPct": 0.8,
     "mult": 1,
     "world": {
@@ -9325,8 +9803,8 @@ window.MARKET_DEFS = {
    },
    "elk_antler": {
     "base": 7,
-    "target": 119,
-    "stock0": 119,
+    "target": 101,
+    "stock0": 101,
     "buyPct": 0.8,
     "mult": 1,
     "world": {
@@ -9367,8 +9845,8 @@ window.MARKET_DEFS = {
    },
    "boar_meat": {
     "base": 6,
-    "target": 75,
-    "stock0": 75,
+    "target": 67,
+    "stock0": 67,
     "buyPct": 0.8,
     "mult": 1.08,
     "world": {
@@ -9378,8 +9856,8 @@ window.MARKET_DEFS = {
    },
    "venison": {
     "base": 7,
-    "target": 54,
-    "stock0": 54,
+    "target": 46,
+    "stock0": 46,
     "buyPct": 0.8,
     "mult": 1.08,
     "world": {
@@ -9414,7 +9892,7 @@ window.MARKET_DEFS = {
     "target": 144,
     "stock0": 144,
     "buyPct": 0.8,
-    "mult": 0.9,
+    "mult": 1,
     "world": {
      "tile": "fm"
     },
@@ -9444,10 +9922,10 @@ window.MARKET_DEFS = {
    },
    "animal_fat": {
     "base": 3,
-    "target": 137,
-    "stock0": 137,
+    "target": 144,
+    "stock0": 144,
     "buyPct": 0.8,
-    "mult": 1.045,
+    "mult": 0.975,
     "world": {
      "tile": "fm"
     },
@@ -9557,10 +10035,10 @@ window.MARKET_DEFS = {
    },
    "onions": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 56,
+    "stock0": 56,
     "buyPct": 0.8,
-    "mult": 0.9,
+    "mult": 1.14,
     "world": {
      "tile": "fm"
     },
@@ -9568,10 +10046,10 @@ window.MARKET_DEFS = {
    },
    "potatoes": {
     "base": 1,
-    "target": 144,
-    "stock0": 144,
+    "target": 37,
+    "stock0": 37,
     "buyPct": 0.8,
-    "mult": 0.9,
+    "mult": 1.335,
     "world": {
      "tile": "fm"
     },
@@ -9746,8 +10224,8 @@ window.MARKET_DEFS = {
    },
    "hemp": {
     "base": 5,
-    "target": 23,
-    "stock0": 23,
+    "target": 90,
+    "stock0": 90,
     "buyPct": 0.8,
     "mult": 1,
     "world": {
@@ -9755,10 +10233,43 @@ window.MARKET_DEFS = {
     },
     "need": 0.5
    },
+   "ale": {
+    "base": 4,
+    "target": 79,
+    "stock0": 79,
+    "buyPct": 0.8,
+    "mult": 1.04,
+    "world": {
+     "tile": "fm"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 72,
+    "stock0": 72,
+    "buyPct": 0.8,
+    "mult": 1.105,
+    "world": {
+     "tile": "fm"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 39,
+    "stock0": 39,
+    "buyPct": 0.8,
+    "mult": 1.1,
+    "world": {
+     "tile": "fm"
+    },
+    "need": 0.5
+   },
    "wool_cloth": {
     "base": 15,
-    "target": 53,
-    "stock0": 53,
+    "target": 48,
+    "stock0": 48,
     "buyPct": 0.8,
     "mult": 1.035,
     "hi": 1.568,
@@ -9780,8 +10291,8 @@ window.MARKET_DEFS = {
    },
    "boar_tusk": {
     "base": 10,
-    "target": 54,
-    "stock0": 54,
+    "target": 46,
+    "stock0": 46,
     "buyPct": 0.8,
     "mult": 1.08,
     "world": {
@@ -9791,8 +10302,8 @@ window.MARKET_DEFS = {
    },
    "elk_antler": {
     "base": 7,
-    "target": 54,
-    "stock0": 54,
+    "target": 46,
+    "stock0": 46,
     "buyPct": 0.8,
     "mult": 1.08,
     "world": {
@@ -9833,8 +10344,8 @@ window.MARKET_DEFS = {
    },
    "boar_meat": {
     "base": 6,
-    "target": 72,
-    "stock0": 72,
+    "target": 65,
+    "stock0": 65,
     "buyPct": 0.8,
     "mult": 1.095,
     "world": {
@@ -9844,8 +10355,8 @@ window.MARKET_DEFS = {
    },
    "venison": {
     "base": 7,
-    "target": 45,
-    "stock0": 45,
+    "target": 38,
+    "stock0": 38,
     "buyPct": 0.8,
     "mult": 1.155,
     "world": {
@@ -9910,10 +10421,10 @@ window.MARKET_DEFS = {
    },
    "animal_fat": {
     "base": 3,
-    "target": 134,
-    "stock0": 134,
+    "target": 144,
+    "stock0": 144,
     "buyPct": 0.8,
-    "mult": 1,
+    "mult": 0.9,
     "world": {
      "tile": "rn2"
     },
@@ -10001,8 +10512,8 @@ window.MARKET_DEFS = {
    },
    "root_vegetable_bundle": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 121,
+    "stock0": 121,
     "buyPct": 0.8,
     "mult": 0.975,
     "world": {
@@ -10023,10 +10534,10 @@ window.MARKET_DEFS = {
    },
    "onions": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 58,
+    "stock0": 58,
     "buyPct": 0.8,
-    "mult": 0.975,
+    "mult": 1.065,
     "world": {
      "tile": "rn2"
     },
@@ -10034,10 +10545,10 @@ window.MARKET_DEFS = {
    },
    "potatoes": {
     "base": 1,
-    "target": 144,
-    "stock0": 144,
+    "target": 33,
+    "stock0": 33,
     "buyPct": 0.8,
-    "mult": 0.975,
+    "mult": 1.41,
     "world": {
      "tile": "rn2"
     },
@@ -10078,8 +10589,8 @@ window.MARKET_DEFS = {
    },
    "cabbage": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 96,
+    "stock0": 96,
     "buyPct": 0.8,
     "mult": 0.975,
     "world": {
@@ -10212,10 +10723,43 @@ window.MARKET_DEFS = {
    },
    "hemp": {
     "base": 5,
-    "target": 15,
-    "stock0": 15,
+    "target": 90,
+    "stock0": 90,
     "buyPct": 0.8,
-    "mult": 1.075,
+    "mult": 0.93,
+    "world": {
+     "tile": "rn2"
+    },
+    "need": 0.5
+   },
+   "ale": {
+    "base": 4,
+    "target": 90,
+    "stock0": 90,
+    "buyPct": 0.8,
+    "mult": 0.965,
+    "world": {
+     "tile": "rn2"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 87,
+    "stock0": 87,
+    "buyPct": 0.8,
+    "mult": 1.03,
+    "world": {
+     "tile": "rn2"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 49,
+    "stock0": 49,
+    "buyPct": 0.8,
+    "mult": 1.025,
     "world": {
      "tile": "rn2"
     },
@@ -10246,8 +10790,8 @@ window.MARKET_DEFS = {
    },
    "boar_tusk": {
     "base": 10,
-    "target": 45,
-    "stock0": 45,
+    "target": 38,
+    "stock0": 38,
     "buyPct": 0.8,
     "mult": 1.155,
     "world": {
@@ -10257,8 +10801,8 @@ window.MARKET_DEFS = {
    },
    "elk_antler": {
     "base": 7,
-    "target": 45,
-    "stock0": 45,
+    "target": 38,
+    "stock0": 38,
     "buyPct": 0.8,
     "mult": 1.155,
     "world": {
@@ -10299,8 +10843,8 @@ window.MARKET_DEFS = {
    },
    "boar_meat": {
     "base": 6,
-    "target": 63,
-    "stock0": 63,
+    "target": 56,
+    "stock0": 56,
     "buyPct": 0.8,
     "mult": 1.16,
     "world": {
@@ -10310,8 +10854,8 @@ window.MARKET_DEFS = {
    },
    "venison": {
     "base": 7,
-    "target": 41,
-    "stock0": 41,
+    "target": 35,
+    "stock0": 35,
     "buyPct": 0.8,
     "mult": 1.19,
     "world": {
@@ -10376,10 +10920,10 @@ window.MARKET_DEFS = {
    },
    "animal_fat": {
     "base": 3,
-    "target": 115,
-    "stock0": 115,
+    "target": 144,
+    "stock0": 144,
     "buyPct": 0.8,
-    "mult": 1.065,
+    "mult": 0.965,
     "world": {
      "tile": "pc"
     },
@@ -10467,8 +11011,8 @@ window.MARKET_DEFS = {
    },
    "root_vegetable_bundle": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 99,
+    "stock0": 99,
     "buyPct": 0.8,
     "mult": 1.04,
     "world": {
@@ -10489,10 +11033,10 @@ window.MARKET_DEFS = {
    },
    "onions": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 56,
+    "stock0": 56,
     "buyPct": 0.8,
-    "mult": 1.04,
+    "mult": 1.07,
     "world": {
      "tile": "pc"
     },
@@ -10500,10 +11044,10 @@ window.MARKET_DEFS = {
    },
    "potatoes": {
     "base": 1,
-    "target": 144,
-    "stock0": 144,
+    "target": 31,
+    "stock0": 31,
     "buyPct": 0.8,
-    "mult": 1.04,
+    "mult": 1.445,
     "world": {
      "tile": "pc"
     },
@@ -10544,8 +11088,8 @@ window.MARKET_DEFS = {
    },
    "cabbage": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 74,
+    "stock0": 74,
     "buyPct": 0.8,
     "mult": 1.04,
     "world": {
@@ -10678,10 +11222,43 @@ window.MARKET_DEFS = {
    },
    "hemp": {
     "base": 5,
-    "target": 12,
-    "stock0": 12,
+    "target": 90,
+    "stock0": 90,
     "buyPct": 0.8,
-    "mult": 1.14,
+    "mult": 0.995,
+    "world": {
+     "tile": "pc"
+    },
+    "need": 0.5
+   },
+   "ale": {
+    "base": 4,
+    "target": 87,
+    "stock0": 87,
+    "buyPct": 0.8,
+    "mult": 0.97,
+    "world": {
+     "tile": "pc"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 105,
+    "stock0": 105,
+    "buyPct": 0.8,
+    "mult": 0.975,
+    "world": {
+     "tile": "pc"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 54,
+    "stock0": 54,
+    "buyPct": 0.8,
+    "mult": 1,
     "world": {
      "tile": "pc"
     },
@@ -10689,8 +11266,8 @@ window.MARKET_DEFS = {
    },
    "wool_cloth": {
     "base": 15,
-    "target": 50,
-    "stock0": 50,
+    "target": 46,
+    "stock0": 46,
     "buyPct": 0.8,
     "mult": 1.025,
     "hi": 1.563,
@@ -10712,8 +11289,8 @@ window.MARKET_DEFS = {
    },
    "boar_tusk": {
     "base": 10,
-    "target": 41,
-    "stock0": 41,
+    "target": 35,
+    "stock0": 35,
     "buyPct": 0.8,
     "mult": 1.19,
     "world": {
@@ -10723,8 +11300,8 @@ window.MARKET_DEFS = {
    },
    "elk_antler": {
     "base": 7,
-    "target": 41,
-    "stock0": 41,
+    "target": 35,
+    "stock0": 35,
     "buyPct": 0.8,
     "mult": 1.19,
     "world": {
@@ -10765,8 +11342,8 @@ window.MARKET_DEFS = {
    },
    "boar_meat": {
     "base": 6,
-    "target": 67,
-    "stock0": 67,
+    "target": 60,
+    "stock0": 60,
     "buyPct": 0.8,
     "mult": 1.1,
     "world": {
@@ -10776,8 +11353,8 @@ window.MARKET_DEFS = {
    },
    "venison": {
     "base": 7,
-    "target": 41,
-    "stock0": 41,
+    "target": 35,
+    "stock0": 35,
     "buyPct": 0.8,
     "mult": 1.19,
     "world": {
@@ -10842,10 +11419,10 @@ window.MARKET_DEFS = {
    },
    "animal_fat": {
     "base": 3,
-    "target": 115,
-    "stock0": 115,
+    "target": 144,
+    "stock0": 144,
     "buyPct": 0.8,
-    "mult": 1.065,
+    "mult": 0.965,
     "world": {
      "tile": "ml"
     },
@@ -10933,8 +11510,8 @@ window.MARKET_DEFS = {
    },
    "root_vegetable_bundle": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 110,
+    "stock0": 110,
     "buyPct": 0.8,
     "mult": 1,
     "world": {
@@ -10955,8 +11532,8 @@ window.MARKET_DEFS = {
    },
    "onions": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 67,
+    "stock0": 67,
     "buyPct": 0.8,
     "mult": 1,
     "world": {
@@ -10966,10 +11543,10 @@ window.MARKET_DEFS = {
    },
    "potatoes": {
     "base": 1,
-    "target": 144,
-    "stock0": 144,
+    "target": 31,
+    "stock0": 31,
     "buyPct": 0.8,
-    "mult": 1.04,
+    "mult": 1.445,
     "world": {
      "tile": "ml"
     },
@@ -11010,8 +11587,8 @@ window.MARKET_DEFS = {
    },
    "cabbage": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 74,
+    "stock0": 74,
     "buyPct": 0.8,
     "mult": 1.04,
     "world": {
@@ -11144,10 +11721,43 @@ window.MARKET_DEFS = {
    },
    "hemp": {
     "base": 5,
-    "target": 12,
-    "stock0": 12,
+    "target": 90,
+    "stock0": 90,
     "buyPct": 0.8,
-    "mult": 1.14,
+    "mult": 0.965,
+    "world": {
+     "tile": "ml"
+    },
+    "need": 0.5
+   },
+   "ale": {
+    "base": 4,
+    "target": 90,
+    "stock0": 90,
+    "buyPct": 0.8,
+    "mult": 0.9,
+    "world": {
+     "tile": "ml"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 109,
+    "stock0": 109,
+    "buyPct": 0.8,
+    "mult": 0.965,
+    "world": {
+     "tile": "ml"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 64,
+    "stock0": 64,
+    "buyPct": 0.8,
+    "mult": 0.96,
     "world": {
      "tile": "ml"
     },
@@ -11155,8 +11765,8 @@ window.MARKET_DEFS = {
    },
    "wool_cloth": {
     "base": 15,
-    "target": 53,
-    "stock0": 53,
+    "target": 49,
+    "stock0": 49,
     "buyPct": 0.8,
     "mult": 0.995,
     "hi": 1.548,
@@ -11178,8 +11788,8 @@ window.MARKET_DEFS = {
    },
    "boar_tusk": {
     "base": 10,
-    "target": 41,
-    "stock0": 41,
+    "target": 35,
+    "stock0": 35,
     "buyPct": 0.8,
     "mult": 1.19,
     "world": {
@@ -11189,8 +11799,8 @@ window.MARKET_DEFS = {
    },
    "elk_antler": {
     "base": 7,
-    "target": 41,
-    "stock0": 41,
+    "target": 35,
+    "stock0": 35,
     "buyPct": 0.8,
     "mult": 1.19,
     "world": {
@@ -11231,8 +11841,8 @@ window.MARKET_DEFS = {
    },
    "boar_meat": {
     "base": 6,
-    "target": 71,
-    "stock0": 71,
+    "target": 65,
+    "stock0": 65,
     "buyPct": 0.8,
     "mult": 1.065,
     "world": {
@@ -11242,8 +11852,8 @@ window.MARKET_DEFS = {
    },
    "venison": {
     "base": 7,
-    "target": 42,
-    "stock0": 42,
+    "target": 35,
+    "stock0": 35,
     "buyPct": 0.8,
     "mult": 1.185,
     "world": {
@@ -11308,10 +11918,10 @@ window.MARKET_DEFS = {
    },
    "animal_fat": {
     "base": 3,
-    "target": 121,
-    "stock0": 121,
+    "target": 144,
+    "stock0": 144,
     "buyPct": 0.8,
-    "mult": 1.03,
+    "mult": 0.93,
     "world": {
      "tile": "es"
     },
@@ -11399,8 +12009,8 @@ window.MARKET_DEFS = {
    },
    "root_vegetable_bundle": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 110,
+    "stock0": 110,
     "buyPct": 0.8,
     "mult": 1.005,
     "world": {
@@ -11421,10 +12031,10 @@ window.MARKET_DEFS = {
    },
    "onions": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 56,
+    "stock0": 56,
     "buyPct": 0.8,
-    "mult": 1.005,
+    "mult": 1.065,
     "world": {
      "tile": "es"
     },
@@ -11432,10 +12042,10 @@ window.MARKET_DEFS = {
    },
    "potatoes": {
     "base": 1,
-    "target": 144,
-    "stock0": 144,
+    "target": 31,
+    "stock0": 31,
     "buyPct": 0.8,
-    "mult": 1.005,
+    "mult": 1.44,
     "world": {
      "tile": "es"
     },
@@ -11476,8 +12086,8 @@ window.MARKET_DEFS = {
    },
    "cabbage": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 85,
+    "stock0": 85,
     "buyPct": 0.8,
     "mult": 1.005,
     "world": {
@@ -11610,10 +12220,43 @@ window.MARKET_DEFS = {
    },
    "hemp": {
     "base": 5,
-    "target": 13,
-    "stock0": 13,
+    "target": 90,
+    "stock0": 90,
     "buyPct": 0.8,
-    "mult": 1.105,
+    "mult": 0.9,
+    "world": {
+     "tile": "es"
+    },
+    "need": 0.5
+   },
+   "ale": {
+    "base": 4,
+    "target": 89,
+    "stock0": 89,
+    "buyPct": 0.8,
+    "mult": 0.965,
+    "world": {
+     "tile": "es"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 86,
+    "stock0": 86,
+    "buyPct": 0.8,
+    "mult": 1.03,
+    "world": {
+     "tile": "es"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 49,
+    "stock0": 49,
+    "buyPct": 0.8,
+    "mult": 1.025,
     "world": {
      "tile": "es"
     },
@@ -11644,8 +12287,8 @@ window.MARKET_DEFS = {
    },
    "boar_tusk": {
     "base": 10,
-    "target": 42,
-    "stock0": 42,
+    "target": 35,
+    "stock0": 35,
     "buyPct": 0.8,
     "mult": 1.185,
     "world": {
@@ -11655,8 +12298,8 @@ window.MARKET_DEFS = {
    },
    "elk_antler": {
     "base": 7,
-    "target": 42,
-    "stock0": 42,
+    "target": 35,
+    "stock0": 35,
     "buyPct": 0.8,
     "mult": 1.185,
     "world": {
@@ -11697,8 +12340,8 @@ window.MARKET_DEFS = {
    },
    "boar_meat": {
     "base": 6,
-    "target": 71,
-    "stock0": 71,
+    "target": 65,
+    "stock0": 65,
     "buyPct": 0.8,
     "mult": 1.065,
     "world": {
@@ -11708,8 +12351,8 @@ window.MARKET_DEFS = {
    },
    "venison": {
     "base": 7,
-    "target": 42,
-    "stock0": 42,
+    "target": 35,
+    "stock0": 35,
     "buyPct": 0.8,
     "mult": 1.185,
     "world": {
@@ -11730,8 +12373,8 @@ window.MARKET_DEFS = {
    },
    "barley_loaf": {
     "base": 2,
-    "target": 96,
-    "stock0": 96,
+    "target": 93,
+    "stock0": 93,
     "buyPct": 0.8,
     "mult": 1.025,
     "world": {
@@ -11774,10 +12417,10 @@ window.MARKET_DEFS = {
    },
    "animal_fat": {
     "base": 3,
-    "target": 112,
-    "stock0": 112,
+    "target": 139,
+    "stock0": 139,
     "buyPct": 0.8,
-    "mult": 1.09,
+    "mult": 0.99,
     "world": {
      "tile": "ad"
     },
@@ -11865,8 +12508,8 @@ window.MARKET_DEFS = {
    },
    "root_vegetable_bundle": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 104,
+    "stock0": 104,
     "buyPct": 0.8,
     "mult": 1.005,
     "world": {
@@ -11887,10 +12530,10 @@ window.MARKET_DEFS = {
    },
    "onions": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 51,
+    "stock0": 51,
     "buyPct": 0.8,
-    "mult": 1.005,
+    "mult": 1.125,
     "world": {
      "tile": "ad"
     },
@@ -11898,10 +12541,10 @@ window.MARKET_DEFS = {
    },
    "potatoes": {
     "base": 1,
-    "target": 144,
-    "stock0": 144,
+    "target": 31,
+    "stock0": 31,
     "buyPct": 0.8,
-    "mult": 1.005,
+    "mult": 1.44,
     "world": {
      "tile": "ad"
     },
@@ -11942,8 +12585,8 @@ window.MARKET_DEFS = {
    },
    "cabbage": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 85,
+    "stock0": 85,
     "buyPct": 0.8,
     "mult": 1.005,
     "world": {
@@ -12076,10 +12719,43 @@ window.MARKET_DEFS = {
    },
    "hemp": {
     "base": 5,
-    "target": 13,
-    "stock0": 13,
+    "target": 90,
+    "stock0": 90,
     "buyPct": 0.8,
-    "mult": 1.105,
+    "mult": 0.9,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.5
+   },
+   "ale": {
+    "base": 4,
+    "target": 75,
+    "stock0": 75,
+    "buyPct": 0.8,
+    "mult": 1.025,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 72,
+    "stock0": 72,
+    "buyPct": 0.8,
+    "mult": 1.09,
+    "world": {
+     "tile": "ad"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 40,
+    "stock0": 40,
+    "buyPct": 0.8,
+    "mult": 1.085,
     "world": {
      "tile": "ad"
     },
@@ -12110,8 +12786,8 @@ window.MARKET_DEFS = {
    },
    "boar_tusk": {
     "base": 10,
-    "target": 42,
-    "stock0": 42,
+    "target": 35,
+    "stock0": 35,
     "buyPct": 0.8,
     "mult": 1.185,
     "world": {
@@ -12121,8 +12797,8 @@ window.MARKET_DEFS = {
    },
    "elk_antler": {
     "base": 7,
-    "target": 42,
-    "stock0": 42,
+    "target": 35,
+    "stock0": 35,
     "buyPct": 0.8,
     "mult": 1.185,
     "world": {
@@ -12163,8 +12839,8 @@ window.MARKET_DEFS = {
    },
    "boar_meat": {
     "base": 6,
-    "target": 78,
-    "stock0": 78,
+    "target": 71,
+    "stock0": 71,
     "buyPct": 0.8,
     "mult": 1,
     "world": {
@@ -12174,8 +12850,8 @@ window.MARKET_DEFS = {
    },
    "venison": {
     "base": 7,
-    "target": 37,
-    "stock0": 37,
+    "target": 31,
+    "stock0": 31,
     "buyPct": 0.8,
     "mult": 1.25,
     "world": {
@@ -12196,8 +12872,8 @@ window.MARKET_DEFS = {
    },
    "barley_loaf": {
     "base": 2,
-    "target": 96,
-    "stock0": 96,
+    "target": 87,
+    "stock0": 87,
     "buyPct": 0.8,
     "mult": 1.03,
     "world": {
@@ -12218,8 +12894,8 @@ window.MARKET_DEFS = {
    },
    "cheese": {
     "base": 3,
-    "target": 96,
-    "stock0": 96,
+    "target": 85,
+    "stock0": 85,
     "buyPct": 0.8,
     "mult": 1.06,
     "world": {
@@ -12229,8 +12905,8 @@ window.MARKET_DEFS = {
    },
    "butter": {
     "base": 5,
-    "target": 90,
-    "stock0": 90,
+    "target": 80,
+    "stock0": 80,
     "buyPct": 0.8,
     "mult": 1.06,
     "world": {
@@ -12240,10 +12916,10 @@ window.MARKET_DEFS = {
    },
    "animal_fat": {
     "base": 3,
-    "target": 101,
-    "stock0": 101,
+    "target": 131,
+    "stock0": 131,
     "buyPct": 0.8,
-    "mult": 1.095,
+    "mult": 0.995,
     "world": {
      "tile": "cb"
     },
@@ -12331,8 +13007,8 @@ window.MARKET_DEFS = {
    },
    "root_vegetable_bundle": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 87,
+    "stock0": 87,
     "buyPct": 0.8,
     "mult": 1.07,
     "world": {
@@ -12353,10 +13029,10 @@ window.MARKET_DEFS = {
    },
    "onions": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 48,
+    "stock0": 48,
     "buyPct": 0.8,
-    "mult": 1.07,
+    "mult": 1.13,
     "world": {
      "tile": "cb"
     },
@@ -12364,10 +13040,10 @@ window.MARKET_DEFS = {
    },
    "potatoes": {
     "base": 1,
-    "target": 133,
-    "stock0": 133,
+    "target": 29,
+    "stock0": 29,
     "buyPct": 0.8,
-    "mult": 1.07,
+    "mult": 1.5,
     "world": {
      "tile": "cb"
     },
@@ -12408,8 +13084,8 @@ window.MARKET_DEFS = {
    },
    "cabbage": {
     "base": 2,
-    "target": 133,
-    "stock0": 133,
+    "target": 68,
+    "stock0": 68,
     "buyPct": 0.8,
     "mult": 1.07,
     "world": {
@@ -12541,10 +13217,43 @@ window.MARKET_DEFS = {
    },
    "hemp": {
     "base": 5,
-    "target": 11,
-    "stock0": 11,
+    "target": 90,
+    "stock0": 90,
     "buyPct": 0.8,
-    "mult": 1.17,
+    "mult": 0.965,
+    "world": {
+     "tile": "cb"
+    },
+    "need": 0.5
+   },
+   "ale": {
+    "base": 4,
+    "target": 71,
+    "stock0": 71,
+    "buyPct": 0.8,
+    "mult": 1.03,
+    "world": {
+     "tile": "cb"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 71,
+    "stock0": 71,
+    "buyPct": 0.8,
+    "mult": 1.095,
+    "world": {
+     "tile": "cb"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 40,
+    "stock0": 40,
+    "buyPct": 0.8,
+    "mult": 1.09,
     "world": {
      "tile": "cb"
     },
@@ -12575,8 +13284,8 @@ window.MARKET_DEFS = {
    },
    "boar_tusk": {
     "base": 10,
-    "target": 37,
-    "stock0": 37,
+    "target": 31,
+    "stock0": 31,
     "buyPct": 0.8,
     "mult": 1.25,
     "world": {
@@ -12586,8 +13295,8 @@ window.MARKET_DEFS = {
    },
    "elk_antler": {
     "base": 7,
-    "target": 37,
-    "stock0": 37,
+    "target": 31,
+    "stock0": 31,
     "buyPct": 0.8,
     "mult": 1.25,
     "world": {
@@ -12628,8 +13337,8 @@ window.MARKET_DEFS = {
    },
    "boar_meat": {
     "base": 6,
-    "target": 71,
-    "stock0": 71,
+    "target": 64,
+    "stock0": 64,
     "buyPct": 0.8,
     "mult": 1.1,
     "world": {
@@ -12639,8 +13348,8 @@ window.MARKET_DEFS = {
    },
    "venison": {
     "base": 7,
-    "target": 45,
-    "stock0": 45,
+    "target": 38,
+    "stock0": 38,
     "buyPct": 0.8,
     "mult": 1.15,
     "world": {
@@ -12675,7 +13384,7 @@ window.MARKET_DEFS = {
     "target": 144,
     "stock0": 144,
     "buyPct": 0.8,
-    "mult": 0.97,
+    "mult": 1,
     "world": {
      "tile": "fw"
     },
@@ -12705,10 +13414,10 @@ window.MARKET_DEFS = {
    },
    "animal_fat": {
     "base": 3,
-    "target": 123,
-    "stock0": 123,
+    "target": 144,
+    "stock0": 144,
     "buyPct": 0.8,
-    "mult": 1.065,
+    "mult": 0.965,
     "world": {
      "tile": "fw"
     },
@@ -12796,8 +13505,8 @@ window.MARKET_DEFS = {
    },
    "root_vegetable_bundle": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 120,
+    "stock0": 120,
     "buyPct": 0.8,
     "mult": 0.97,
     "world": {
@@ -12818,10 +13527,10 @@ window.MARKET_DEFS = {
    },
    "onions": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 55,
+    "stock0": 55,
     "buyPct": 0.8,
-    "mult": 0.97,
+    "mult": 1.1,
     "world": {
      "tile": "fw"
     },
@@ -12829,10 +13538,10 @@ window.MARKET_DEFS = {
    },
    "potatoes": {
     "base": 1,
-    "target": 144,
-    "stock0": 144,
+    "target": 33,
+    "stock0": 33,
     "buyPct": 0.8,
-    "mult": 0.97,
+    "mult": 1.405,
     "world": {
      "tile": "fw"
     },
@@ -12873,8 +13582,8 @@ window.MARKET_DEFS = {
    },
    "cabbage": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 98,
+    "stock0": 98,
     "buyPct": 0.8,
     "mult": 0.97,
     "world": {
@@ -13007,10 +13716,43 @@ window.MARKET_DEFS = {
    },
    "hemp": {
     "base": 5,
-    "target": 15,
-    "stock0": 15,
+    "target": 90,
+    "stock0": 90,
     "buyPct": 0.8,
-    "mult": 1.07,
+    "mult": 0.935,
+    "world": {
+     "tile": "fw"
+    },
+    "need": 0.5
+   },
+   "ale": {
+    "base": 4,
+    "target": 82,
+    "stock0": 82,
+    "buyPct": 0.8,
+    "mult": 1,
+    "world": {
+     "tile": "fw"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 78,
+    "stock0": 78,
+    "buyPct": 0.8,
+    "mult": 1.065,
+    "world": {
+     "tile": "fw"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 44,
+    "stock0": 44,
+    "buyPct": 0.8,
+    "mult": 1.06,
     "world": {
      "tile": "fw"
     },
@@ -13041,8 +13783,8 @@ window.MARKET_DEFS = {
    },
    "boar_tusk": {
     "base": 10,
-    "target": 45,
-    "stock0": 45,
+    "target": 38,
+    "stock0": 38,
     "buyPct": 0.8,
     "mult": 1.15,
     "world": {
@@ -13052,8 +13794,8 @@ window.MARKET_DEFS = {
    },
    "elk_antler": {
     "base": 7,
-    "target": 45,
-    "stock0": 45,
+    "target": 38,
+    "stock0": 38,
     "buyPct": 0.8,
     "mult": 1.15,
     "world": {
@@ -13094,8 +13836,8 @@ window.MARKET_DEFS = {
    },
    "boar_meat": {
     "base": 6,
-    "target": 116,
-    "stock0": 116,
+    "target": 103,
+    "stock0": 103,
     "buyPct": 0.8,
     "mult": 1.125,
     "world": {
@@ -13105,8 +13847,8 @@ window.MARKET_DEFS = {
    },
    "venison": {
     "base": 7,
-    "target": 75,
-    "stock0": 75,
+    "target": 63,
+    "stock0": 63,
     "buyPct": 0.8,
     "mult": 1.155,
     "world": {
@@ -13171,10 +13913,10 @@ window.MARKET_DEFS = {
    },
    "animal_fat": {
     "base": 3,
-    "target": 214,
-    "stock0": 214,
+    "target": 240,
+    "stock0": 240,
     "buyPct": 0.8,
-    "mult": 1.03,
+    "mult": 0.93,
     "world": {
      "tile": "ht"
     },
@@ -13261,8 +14003,8 @@ window.MARKET_DEFS = {
    },
    "root_vegetable_bundle": {
     "base": 2,
-    "target": 240,
-    "stock0": 240,
+    "target": 190,
+    "stock0": 190,
     "buyPct": 0.8,
     "mult": 1.005,
     "world": {
@@ -13283,10 +14025,10 @@ window.MARKET_DEFS = {
    },
    "onions": {
     "base": 2,
-    "target": 240,
-    "stock0": 240,
+    "target": 103,
+    "stock0": 103,
     "buyPct": 0.8,
-    "mult": 1.005,
+    "mult": 1.035,
     "world": {
      "tile": "ht"
     },
@@ -13294,10 +14036,10 @@ window.MARKET_DEFS = {
    },
    "potatoes": {
     "base": 1,
-    "target": 240,
-    "stock0": 240,
+    "target": 55,
+    "stock0": 55,
     "buyPct": 0.8,
-    "mult": 1.005,
+    "mult": 1.41,
     "world": {
      "tile": "ht"
     },
@@ -13338,8 +14080,8 @@ window.MARKET_DEFS = {
    },
    "cabbage": {
     "base": 2,
-    "target": 240,
-    "stock0": 240,
+    "target": 141,
+    "stock0": 141,
     "buyPct": 0.8,
     "mult": 1.005,
     "world": {
@@ -13472,10 +14214,43 @@ window.MARKET_DEFS = {
    },
    "hemp": {
     "base": 5,
-    "target": 22,
-    "stock0": 22,
+    "target": 150,
+    "stock0": 150,
     "buyPct": 0.8,
-    "mult": 1.105,
+    "mult": 0.96,
+    "world": {
+     "tile": "ht"
+    },
+    "need": 0.5
+   },
+   "ale": {
+    "base": 4,
+    "target": 150,
+    "stock0": 150,
+    "buyPct": 0.8,
+    "mult": 0.935,
+    "world": {
+     "tile": "ht"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 160,
+    "stock0": 160,
+    "buyPct": 0.8,
+    "mult": 1,
+    "world": {
+     "tile": "ht"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 92,
+    "stock0": 92,
+    "buyPct": 0.8,
+    "mult": 0.995,
     "world": {
      "tile": "ht"
     },
@@ -13483,8 +14258,8 @@ window.MARKET_DEFS = {
    },
    "wool_cloth": {
     "base": 15,
-    "target": 90,
-    "stock0": 90,
+    "target": 85,
+    "stock0": 85,
     "buyPct": 0.8,
     "mult": 0.99,
     "hi": 1.545,
@@ -13506,8 +14281,8 @@ window.MARKET_DEFS = {
    },
    "boar_tusk": {
     "base": 10,
-    "target": 75,
-    "stock0": 75,
+    "target": 63,
+    "stock0": 63,
     "buyPct": 0.8,
     "mult": 1.155,
     "world": {
@@ -13517,8 +14292,8 @@ window.MARKET_DEFS = {
    },
    "elk_antler": {
     "base": 7,
-    "target": 75,
-    "stock0": 75,
+    "target": 63,
+    "stock0": 63,
     "buyPct": 0.8,
     "mult": 1.155,
     "world": {
@@ -13559,8 +14334,8 @@ window.MARKET_DEFS = {
    },
    "boar_meat": {
     "base": 6,
-    "target": 75,
-    "stock0": 75,
+    "target": 66,
+    "stock0": 66,
     "buyPct": 0.8,
     "mult": 1.09,
     "world": {
@@ -13570,8 +14345,8 @@ window.MARKET_DEFS = {
    },
    "venison": {
     "base": 7,
-    "target": 53,
-    "stock0": 53,
+    "target": 44,
+    "stock0": 44,
     "buyPct": 0.8,
     "mult": 1.09,
     "world": {
@@ -13606,7 +14381,7 @@ window.MARKET_DEFS = {
     "target": 144,
     "stock0": 144,
     "buyPct": 0.8,
-    "mult": 0.945,
+    "mult": 1,
     "world": {
      "tile": "bm"
     },
@@ -13639,7 +14414,7 @@ window.MARKET_DEFS = {
     "target": 144,
     "stock0": 144,
     "buyPct": 0.8,
-    "mult": 1,
+    "mult": 0.965,
     "world": {
      "tile": "bm"
     },
@@ -13727,8 +14502,8 @@ window.MARKET_DEFS = {
    },
    "root_vegetable_bundle": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 132,
+    "stock0": 132,
     "buyPct": 0.8,
     "mult": 0.945,
     "world": {
@@ -13749,10 +14524,10 @@ window.MARKET_DEFS = {
    },
    "onions": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 58,
+    "stock0": 58,
     "buyPct": 0.8,
-    "mult": 0.945,
+    "mult": 1.1,
     "world": {
      "tile": "bm"
     },
@@ -13760,10 +14535,10 @@ window.MARKET_DEFS = {
    },
    "potatoes": {
     "base": 1,
-    "target": 144,
-    "stock0": 144,
+    "target": 36,
+    "stock0": 36,
     "buyPct": 0.8,
-    "mult": 0.945,
+    "mult": 1.345,
     "world": {
      "tile": "bm"
     },
@@ -13804,8 +14579,8 @@ window.MARKET_DEFS = {
    },
    "cabbage": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 111,
+    "stock0": 111,
     "buyPct": 0.8,
     "mult": 0.945,
     "world": {
@@ -13938,10 +14713,43 @@ window.MARKET_DEFS = {
    },
    "hemp": {
     "base": 5,
-    "target": 17,
-    "stock0": 17,
+    "target": 90,
+    "stock0": 90,
     "buyPct": 0.8,
-    "mult": 1.045,
+    "mult": 0.995,
+    "world": {
+     "tile": "bm"
+    },
+    "need": 0.5
+   },
+   "ale": {
+    "base": 4,
+    "target": 85,
+    "stock0": 85,
+    "buyPct": 0.8,
+    "mult": 1,
+    "world": {
+     "tile": "bm"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 79,
+    "stock0": 79,
+    "buyPct": 0.8,
+    "mult": 1.065,
+    "world": {
+     "tile": "bm"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 44,
+    "stock0": 44,
+    "buyPct": 0.8,
+    "mult": 1.06,
     "world": {
      "tile": "bm"
     },
@@ -13949,8 +14757,8 @@ window.MARKET_DEFS = {
    },
    "wool_cloth": {
     "base": 15,
-    "target": 54,
-    "stock0": 54,
+    "target": 49,
+    "stock0": 49,
     "buyPct": 0.8,
     "mult": 1.025,
     "hi": 1.563,
@@ -13972,8 +14780,8 @@ window.MARKET_DEFS = {
    },
    "boar_tusk": {
     "base": 10,
-    "target": 53,
-    "stock0": 53,
+    "target": 44,
+    "stock0": 44,
     "buyPct": 0.8,
     "mult": 1.09,
     "world": {
@@ -13983,8 +14791,8 @@ window.MARKET_DEFS = {
    },
    "elk_antler": {
     "base": 7,
-    "target": 53,
-    "stock0": 53,
+    "target": 44,
+    "stock0": 44,
     "buyPct": 0.8,
     "mult": 1.09,
     "world": {
@@ -14025,8 +14833,8 @@ window.MARKET_DEFS = {
    },
    "boar_meat": {
     "base": 6,
-    "target": 80,
-    "stock0": 80,
+    "target": 70,
+    "stock0": 70,
     "buyPct": 0.8,
     "mult": 1.035,
     "world": {
@@ -14036,8 +14844,8 @@ window.MARKET_DEFS = {
    },
    "venison": {
     "base": 7,
-    "target": 63,
-    "stock0": 63,
+    "target": 53,
+    "stock0": 53,
     "buyPct": 0.8,
     "mult": 1.035,
     "world": {
@@ -14072,7 +14880,7 @@ window.MARKET_DEFS = {
     "target": 144,
     "stock0": 144,
     "buyPct": 0.8,
-    "mult": 0.965,
+    "mult": 1.065,
     "world": {
      "tile": "nv"
     },
@@ -14102,10 +14910,10 @@ window.MARKET_DEFS = {
    },
    "animal_fat": {
     "base": 3,
-    "target": 138,
-    "stock0": 138,
+    "target": 137,
+    "stock0": 137,
     "buyPct": 0.8,
-    "mult": 1.075,
+    "mult": 1.04,
     "world": {
      "tile": "nv"
     },
@@ -14192,8 +15000,8 @@ window.MARKET_DEFS = {
    },
    "root_vegetable_bundle": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 117,
+    "stock0": 117,
     "buyPct": 0.8,
     "mult": 0.965,
     "world": {
@@ -14214,10 +15022,10 @@ window.MARKET_DEFS = {
    },
    "onions": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 57,
+    "stock0": 57,
     "buyPct": 0.8,
-    "mult": 0.965,
+    "mult": 1.175,
     "world": {
      "tile": "nv"
     },
@@ -14225,10 +15033,10 @@ window.MARKET_DEFS = {
    },
    "potatoes": {
     "base": 1,
-    "target": 144,
-    "stock0": 144,
+    "target": 40,
+    "stock0": 40,
     "buyPct": 0.8,
-    "mult": 0.965,
+    "mult": 1.29,
     "world": {
      "tile": "nv"
     },
@@ -14269,8 +15077,8 @@ window.MARKET_DEFS = {
    },
    "cabbage": {
     "base": 2,
-    "target": 144,
-    "stock0": 144,
+    "target": 100,
+    "stock0": 100,
     "buyPct": 0.8,
     "mult": 0.965,
     "world": {
@@ -14403,8 +15211,8 @@ window.MARKET_DEFS = {
    },
    "hemp": {
     "base": 5,
-    "target": 16,
-    "stock0": 16,
+    "target": 90,
+    "stock0": 90,
     "buyPct": 0.8,
     "mult": 1.065,
     "world": {
@@ -14412,13 +15220,46 @@ window.MARKET_DEFS = {
     },
     "need": 0.5
    },
+   "ale": {
+    "base": 4,
+    "target": 78,
+    "stock0": 78,
+    "buyPct": 0.8,
+    "mult": 1.075,
+    "world": {
+     "tile": "nv"
+    },
+    "need": 0.8
+   },
+   "clay": {
+    "base": 2,
+    "target": 67,
+    "stock0": 67,
+    "buyPct": 0.8,
+    "mult": 1.14,
+    "world": {
+     "tile": "nv"
+    },
+    "need": 0.4
+   },
+   "pottery": {
+    "base": 8,
+    "target": 35,
+    "stock0": 35,
+    "buyPct": 0.8,
+    "mult": 1.135,
+    "world": {
+     "tile": "nv"
+    },
+    "need": 0.5
+   },
    "wool_cloth": {
     "base": 15,
-    "target": 51,
-    "stock0": 51,
+    "target": 45,
+    "stock0": 45,
     "buyPct": 0.8,
     "mult": 1.1,
-    "hi": 1.598,
+    "hi": 1.6,
     "world": {
      "tile": "nv"
     },
@@ -14437,8 +15278,8 @@ window.MARKET_DEFS = {
    },
    "boar_tusk": {
     "base": 10,
-    "target": 63,
-    "stock0": 63,
+    "target": 53,
+    "stock0": 53,
     "buyPct": 0.8,
     "mult": 1.035,
     "world": {
@@ -14448,8 +15289,8 @@ window.MARKET_DEFS = {
    },
    "elk_antler": {
     "base": 7,
-    "target": 63,
-    "stock0": 63,
+    "target": 53,
+    "stock0": 53,
     "buyPct": 0.8,
     "mult": 1.035,
     "world": {

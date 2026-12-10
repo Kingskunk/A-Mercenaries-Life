@@ -1194,6 +1194,24 @@
       description: "Bale of retted hemp fibre, for the ropewalk and the loom."
     },
     {
+      id: "ale", category: "provisions", owned: "has_ale",
+      weight: 12, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_ale) || 0); return "Ale Cask" + (n > 1 ? " ×" + n : ""); },
+      description: "Squat cask of brown barley ale, brewed from the village's own grain."
+    },
+    {
+      id: "clay", category: "provisions", owned: "has_clay",
+      weight: 8, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_clay) || 0); return "Potter's Clay" + (n > 1 ? " ×" + n : ""); },
+      description: "Sacked lumps of red-brown clay, for the potter's wheel and kiln."
+    },
+    {
+      id: "pottery", category: "provisions", owned: "has_pottery",
+      weight: 10, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_pottery) || 0); return "Pottery" + (n > 1 ? " ×" + n : ""); },
+      description: "Straw-packed set of earthenware: lidded crock, jug and bowl."
+    },
+    {
       id: "wool_cloth", category: "provisions", owned: "has_wool_cloth",
       weight: 4, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_wool_cloth) || 0); return "Wool Cloth" + (n > 1 ? " ×" + n : ""); },
