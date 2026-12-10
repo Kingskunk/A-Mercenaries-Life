@@ -5930,8 +5930,8 @@ window.TRADE_DATA = {
    }
   },
   "clay": {
-   "name": "potter's clay",
-   "title": "Potter's Clay",
+   "name": "clay",
+   "title": "Clay",
    "kind": "ingredient",
    "group": "raw_material",
    "tier": "",

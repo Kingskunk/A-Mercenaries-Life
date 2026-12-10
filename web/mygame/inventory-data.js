@@ -1202,7 +1202,7 @@
     {
       id: "clay", category: "provisions", owned: "has_clay",
       weight: 8, stow: true, stack: true,
-      name: function (s) { var n = 1 + (Number(s.spare_clay) || 0); return "Potter's Clay" + (n > 1 ? " ×" + n : ""); },
+      name: function (s) { var n = 1 + (Number(s.spare_clay) || 0); return "Clay" + (n > 1 ? " ×" + n : ""); },
       description: "Sacked lumps of red-brown clay, for the potter's wheel and kiln."
     },
     {
