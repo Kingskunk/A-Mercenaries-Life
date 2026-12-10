@@ -853,7 +853,7 @@
       profile: {
         kinks: [
           { id: "quiet_whispered_teasing", label: "Quiet Risk & Whispered Teasing", cue: "Loves the thrill of keeping quiet above her brother's storeroom, biting back a laugh or a gasp while the floorboards creak.", tags: ["tease", "quiet"] },
-          { id: "neck_and_hair_down", label: "Unpinning Hair & Neck Kisses", cue: "Melts when the player pulls the wooden peg from her hair and kisses slowly along her neck and behind her ear.", tags: ["neck", "kisses"] },
+          { id: "neck_and_hair_down", label: "Unpinning Hair, Neck Holds & Kisses", cue: "Melts when the player pulls the wooden peg from her hair, cups or holds the back of her neck, or kisses slowly along her neck and behind her ear.", tags: ["neck", "kisses", "hair"] },
           { id: "giving_oral", label: "Giving Oral", cue: "Takes charge in her own loft by kneeling for the player and setting the pace with her mouth, slow and teasing; it is also the quiet way, with her brother asleep downstairs.", tags: ["oral", "quiet"] }
         ],
         dislikes: [
