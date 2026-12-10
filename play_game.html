@@ -103279,6 +103279,8 @@ html body :is(#battleStage .stageToken, #statSidebar .battlefieldPawn, #statSide
 html body.curFriendly :is(#battleStage .stageToken, #statSidebar .battlefieldPawn, #statSidebar .turnRow)[data-combatant^="enemy:"] { cursor: var(--art-cur_noaim) 16 16, not-allowed; }
 /* an item or spell that can be dragged (inventory.css, spellbook.css ask for grab). While the drag runs the browser's own drag-and-drop draws the cursor. */
 html body :is(#inventory .inv-slot, #inventory .inv-bagitem, #spellBook .sb-row)[draggable="true"] { cursor: var(--art-cur_pan) 16 16, grab; }
+/* pressed but not yet moved: inventory.css asks for the browser's grabbing hand on :active */
+html body :is(#inventory .inv-slot, #inventory .inv-bagitem, #spellBook .sb-row)[draggable="true"]:active { cursor: var(--art-cur_panning) 16 16, grabbing; }
 /* a Pack item or a spell being dragged (pointerdrag.js runs the drag): Move over a place that takes it, Impossible anywhere else, and a copy of its icon follows */
 html.pdrag, html.pdrag * { cursor: var(--art-cur_panning) 16 16, grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
 html.pdrag-no, html.pdrag-no * { cursor: var(--art-cur_nodrop) 1 1, no-drop !important; }
