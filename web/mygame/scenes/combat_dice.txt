@@ -991,6 +991,11 @@ ${combat_player_dmg_roll_banner}
     *if (combat_player_concentrating = "blur")
       *set combat_enemy_disadvantage true
       *set cea_def_blurred true
+    *comment Umbral Sight (the Gloom Stalker; homebrew, 2026-12-10): through round 1, until a hit lands, the ranger is unseen in the shadows.
+    *temp cea_def_umbral false
+    *if (((feature_dread_ambusher) and (combat_round = 1)) and (not(combat_umbral_lost)))
+      *set combat_enemy_disadvantage true
+      *set cea_def_umbral true
     *comment Enfeebled (Ray of Enfeeblement, 2026-12-09): a weapon attack that is not ranged (a Strength attack) has disadvantage.
     *temp cea_atk_enfeebled false
     *if ((({(("combat_enemy" & combat_active_target) & "_enfeebled")} > 0) and (combat_enemy_cast_spell = "")) and (not(combat_enemy_weapon_type = "ranged")))
@@ -1098,6 +1103,8 @@ ${combat_player_dmg_roll_banner}
         *set cea_adv_label " (Disadvantage — Sapped)"
       *elseif (cea_def_blurred)
         *set cea_adv_label " (Disadvantage: Blurred)"
+      *elseif (cea_def_umbral)
+        *set cea_adv_label " (Disadvantage: Unseen)"
       *elseif (cea_atk_enfeebled)
         *set cea_adv_label " (Disadvantage: Enfeebled)"
       *elseif (cea_atk_poisoned)
@@ -1493,6 +1500,8 @@ ${combat_player_dmg_roll_banner}
     *comment Taking damage gives away a hidden player (combat_player_hidden, startup.txt), unless the player is invisible (the spell; only lost concentration ends that).
     *if (not(combat_player_invisible))
       *set combat_player_hidden false
+    *comment A hit finds a Gloom Stalker in the shadows (Umbral Sight).
+    *set combat_umbral_lost true
     *if ((temp_hp <= 0) and (agathys_active))
       *set combat_agathys_shattered true
       *set agathys_active false

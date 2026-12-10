@@ -1416,6 +1416,7 @@
 *comment Same reason for hiding: cover from one fight must not arm advantage in the next.
 *set combat_player_hidden false
 *set combat_player_invisible false
+*set combat_umbral_lost false
 *set combat_hide_uses 0
 *set ensnaring_armed false
 *set ensnaring_expires_round 0
@@ -2557,6 +2558,13 @@
     *if (not(disadvantage))
       [b][🗡️ Assassinate: ${combat_enemy_name} has not acted yet. Your attack has advantage.][/b]
       *line_break
+*comment UMBRAL SIGHT (the Gloom Stalker, ranger level 3; the user's homebrew, 2026-12-10, in place of RAW's darkness rule): through round 1 the ranger is unseen
+*comment in the shadows, so its attacks have advantage, until a hit lands on it (combat_umbral_lost, combat_dice.txt).
+*if (((feature_dread_ambusher) and (combat_round = 1)) and (not(combat_umbral_lost)))
+  *set advantage true
+  *if (not(disadvantage))
+    [b][🌑 Umbral Sight: you strike from the shadows. Your attack has advantage.][/b]
+    *line_break
 *comment STEADY AIM (rogue level 3, PHB'24; 2026-11-22): the steadied attack rolls with advantage, and the aim is spent on it, hit or miss.
 *if (combat_steady_armed)
   *set combat_steady_armed false

@@ -1,0 +1,39 @@
+{
+  "_why": "Umbral Sight (homebrew 2026-12-10): a ranger below level 3 has no Gloom Stalker features, so round 1 brings no shadows.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Scout Company Ranger",
+  "time": "Morning",
+  "weather": "Clear",
+  "day": "Ironday",
+  "refresh": true,
+  "stats": {
+    "character_level": 2,
+    "hp_current": 200,
+    "hp_max": 200,
+    "combat_lib_1": "swordsman",
+    "combat_is_nonlethal": false,
+    "combat_no_flee": true,
+    "combat_opens_engaged": true
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "feature_dread_ambusher",
+    "combat_umbral_lost",
+    "combat_round",
+    "hp_current",
+    "combat_enemy1_hp"
+  ],
+  "seed": 4,
+  "expect": {
+    "noText": [
+      "Umbral Sight",
+      "Unseen"
+    ]
+  }
+}
