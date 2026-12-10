@@ -275,3 +275,46 @@ dialog#ampSLModal, dialog#ttsSettingsModal {
   background-clip: border-box; background-color: var(--ch-bg);   /* the colour runs out under the frame art; padding-box left a gap of the page behind it */
 }
 dialog#ampSLModal header, dialog#ttsSettingsModal header { border-radius: 0; }
+
+/* the Keyboard Shortcuts list (markup in index.html, plain base styles in ../style.css): the bronze frame, a brass title bar and carved key caps */
+dialog#keyboardShortcuts {
+  box-sizing: border-box; border: 24px solid transparent; border-image: var(--art-frame) 55 / 24px stretch; border-radius: 0;
+  background-clip: border-box; background-color: var(--ch-bg);
+  padding: 0; width: min(660px, calc((100vw / var(--z, 1)) - 2rem)); max-height: calc((100vh / var(--z, 1)) - 2rem);
+  color: var(--ch-text); font-family: var(--ch-font-ui);
+  box-shadow: 0 12px 44px var(--ch-shadow);
+  color-scheme: dark; scrollbar-width: thin; scrollbar-color: var(--ch-line-hi) var(--ch-bg-deep);
+}
+dialog#keyboardShortcuts[open] { display: flex; flex-direction: column; }
+dialog#keyboardShortcuts::backdrop { background: var(--ch-overlay); }
+dialog#keyboardShortcuts header {
+  flex: none; display: flex; align-items: center; justify-content: space-between;
+  padding: 0.8em 1.1em; background: var(--ch-head); border-bottom: 2px solid var(--ch-crimson);
+}
+dialog#keyboardShortcuts header span { font: 600 14px var(--ch-font-head); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ch-brass); }
+dialog#keyboardShortcuts header form { margin: 0; }
+dialog#keyboardShortcuts header button {
+  background: none; border: none; padding: 0 0.2em; cursor: pointer; line-height: 1;
+  font-size: 1.25em; color: var(--ch-dim);
+}
+dialog#keyboardShortcuts header button:hover, dialog#keyboardShortcuts header button:focus-visible { color: var(--ch-head-text); }
+dialog#keyboardShortcuts header button:focus { outline: none; }
+dialog#keyboardShortcuts .table {
+  overflow-y: auto; padding: 0.4em 1.1em 0.9em;
+  grid-template-columns: 1fr auto; column-gap: 0;
+}
+dialog#keyboardShortcuts .table > div:nth-child(odd) { padding-right: 1.5em; }
+dialog#keyboardShortcuts .table > div {
+  display: flex; align-items: center; gap: 0.35em;
+  padding: 0.55em 0; border-bottom: 1px solid var(--ch-line); font-size: 15px;
+}
+dialog#keyboardShortcuts .table > div:nth-child(even) { justify-content: flex-end; color: var(--ch-dim); font-size: 13px; }
+dialog#keyboardShortcuts .table > div:nth-last-child(-n+2) { border-bottom: none; }
+dialog#keyboardShortcuts .key {
+  display: inline-block; min-width: 1.6em; box-sizing: border-box; text-align: center;
+  padding: 0.2em 0.5em; border-radius: 4px;
+  background: linear-gradient(var(--ch-card), var(--ch-bg-deep));
+  border: 1px solid var(--ch-line-hi); border-bottom-width: 3px;
+  font: 600 12px var(--ch-font-ui); letter-spacing: 0.05em; color: var(--ch-brass);
+  box-shadow: 0 1px 2px var(--ch-shadow);
+}
