@@ -254,7 +254,7 @@ Already working at level 5: proficiency +3, cantrip dice, 3rd-level slots and pa
 - [x] **Warlock, invocations:** five known at level 5 (two picks on the level-up page, slots `warlock_invocation_4/5`). New (2026-12-09): Eldritch Mind (advantage on concentration saves), Beguiling Influence (Deception and Persuasion), Thief of Five Fates (one Bane a long rest with a pact slot, `thief_five_fates_used`), Maddening Hex (level 5, needs Hex: bonus action, Charisma psychic to the Hexed foe and every foe at its spot, no save). Eldritch Spear skipped: Eldritch Blast already reaches long range.
 - [x] **Wizard, Memorize Spell:** covered by a house rule (the user, 2026-12-09): a wizard can change prepared spells from the spellbook panel at any time outside a fight, so a short-rest swap adds nothing.
 - [x] **Fiend (warlock subclass), Stinking Cloud:** built 2026-12-09, also on the bard and wizard lists. A lasting cloud (terrain piece, 10 rounds); a foe starting its turn in it makes a Constitution save or loses the turn. See MAGIC_AND_ABILITIES_REFERENCE.md.
-- [ ] **Gloom Stalker (ranger subclass), Rope Trick:** always prepared at level 5. A rest-and-hiding spell, not a fight spell.
+- [x] **Gloom Stalker (ranger subclass), Rope Trick:** skipped (the user, 2026-12-09). It is a hidden extradimensional pocket for resting, and short rests carry no risk in this game, so it would do nothing.
 - [ ] **Dossier unlock:** open level 5 in normal play (4 to 5 needs 120 sessions and 70 quests, the user).
 
 The other subclasses (Abjurer, Battle Master, Wild Heart, College of Valor, Assassin) gain nothing at level 5; their next features come at 6 or later.
