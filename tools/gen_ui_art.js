@@ -89,7 +89,12 @@ const ART = [
   // in ICONS/Cursor/32x32px are cut from the 64px pack with ImageMagick (a pointer larger than 32px may be refused near the window edge); the tip is at 1,1.
   ["cur_default", "Cursor/32x32px/Cursor Default.png",         32, 0, 1, "png"],   // everywhere
   ["cur_pointer", "Cursor/32x32px/Cursor Default Friends.png", 32, 0, 1, "png"],   // over anything clickable
-  ["cur_denied",  "Cursor/32x32px/Cursor Cannot Use.png",      32, 0, 1, "png"]    // over a greyed-out choice or button
+  ["cur_denied",  "Cursor/32x32px/Cursor Cannot Use.png",      32, 0, 1, "png"],   // over a greyed-out choice or button
+  // in a fight (shell.css, body classes from cursors.js)
+  ["cur_attack",  "Cursor/32x32px/Cursor Attack Red.png",       32, 0, 1, "png"],  // over an enemy you can pick as your target
+  ["cur_magic",   "Cursor/32x32px/Cursor Magic Use Violet.png", 32, 0, 1, "png"],  // over an enemy while Magic Missile's darts are being given out
+  ["cur_heal",    "Cursor/32x32px/Cursor Magic Use Green.png",  32, 0, 1, "png"],  // over yourself or an ally while a friendly spell is aimed
+  ["cur_noaim",   "Cursor/32x32px/Cursor Cannot Target.png",    32, 0, 1, "png"]   // over an enemy while a friendly spell is aimed (a cross: its hotspot is the centre, 16,16)
 ];
 
 // Place backdrops (web/mygame/scenery.js): every pair <Name>_Day.png / <Name>_Night.png in /Wallpaper (one level above ICONS) becomes scene_<name>_day and scene_<name>_night, so a new place

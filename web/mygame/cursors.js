@@ -39,4 +39,15 @@
   swapAll();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", swapAll);
   window.addEventListener("load", swapAll);
+
+  // In a fight the targets take the attack sword; while Magic Missile's darts are being given out they take the violet orb, and while a friendly
+  // spell is aimed the allies take the green orb and the enemies the cross (shell.css). The sidebar redraws every 400 ms from the same stats.
+  function truthy(v) { return v === true || v === "true"; }
+  window.setInterval(function () {
+    var s = window.stats || {}, b = document.body;
+    if (!b) return;
+    var mm = truthy(s.combat_mm_targeting_active), fr = truthy(s.combat_friendly_targeting_active);
+    if (b.classList.contains("curMM") !== mm) b.classList.toggle("curMM", mm);
+    if (b.classList.contains("curFriendly") !== fr) b.classList.toggle("curFriendly", fr);
+  }, 250);
 })();

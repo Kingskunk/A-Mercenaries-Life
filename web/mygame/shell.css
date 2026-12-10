@@ -260,6 +260,12 @@ html, body { cursor: var(--art-cur_default) 1 1, default; }
 #main .choice label, button, select, summary, [role=button], [role=link], a[href] { cursor: var(--art-cur_pointer) 1 1, pointer; }
 button:disabled, #main .choice label.disabled { cursor: var(--art-cur_denied) 1 1, not-allowed; }
 input[type=text], input[type=number], input[type=search], input:not([type]), textarea, [contenteditable=true] { cursor: text; }
+/* in a fight: the stage tokens, the lane pawns and the turn-order rows are the same targets (data-target = an enemy you can pick, data-friendly = an ally or
+   yourself while a friendly spell is aimed). body.curMM / body.curFriendly come from cursors.js. "html body" outranks the inline sheet in index.html. */
+html body :is(#battleStage .stageToken, #statSidebar .battlefieldPawn, #statSidebar .turnRow)[data-target] { cursor: var(--art-cur_attack) 1 1, crosshair; }
+html body.curMM :is(#battleStage .stageToken, #statSidebar .battlefieldPawn, #statSidebar .turnRow)[data-target] { cursor: var(--art-cur_magic) 1 1, crosshair; }
+html body :is(#battleStage .stageToken, #statSidebar .battlefieldPawn, #statSidebar .turnRow)[data-friendly] { cursor: var(--art-cur_heal) 1 1, pointer; }
+html body.curFriendly :is(#battleStage .stageToken, #statSidebar .battlefieldPawn, #statSidebar .turnRow)[data-combatant^="enemy:"] { cursor: var(--art-cur_noaim) 16 16, not-allowed; }
 
 /* ---------------------------------------------------------------- the dialogs: the same bronze frame, and brass small-caps titles */
 #inventory, #lorebook, #trade, #ampSLModal, #ttsSettingsModal {
