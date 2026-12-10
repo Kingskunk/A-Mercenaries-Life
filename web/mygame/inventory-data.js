@@ -735,6 +735,34 @@
       badge: "Read in a fight: step through silver mist, a band away from the nearest foe, with no opportunity attack"
     },
     {
+      id: "scroll_invisibility", category: "consumables", owned: "has_scroll_invisibility",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_invisibility) || 0); return "Invisibility Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Strip of paper thin enough to see through.",
+      badge: "Read in a fight: you vanish from every eye until you attack or cast, while you hold concentration"
+    },
+    {
+      id: "scroll_ray_of_enfeeblement", category: "consumables", owned: "has_scroll_ray_of_enfeeblement",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_ray_of_enfeeblement) || 0); return "Ray of Enfeeblement Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Limp, greyish strip of paper.",
+      badge: "Read in a fight: a black ray saps a foe's strength, and its blows grow weaker while you hold concentration"
+    },
+    {
+      id: "scroll_cloud_of_daggers", category: "consumables", owned: "has_scroll_cloud_of_daggers",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_cloud_of_daggers) || 0); return "Cloud of Daggers Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Strip of paper nicked all along its edges.",
+      badge: "Read in a fight: spinning blades fill a foe's spot, 4d4 slashing now and again at each turn's end"
+    },
+    {
+      id: "scroll_heat_metal", category: "consumables", owned: "has_scroll_heat_metal",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_heat_metal) || 0); return "Heat Metal Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Scorched strip of paper that smells of a forge.",
+      badge: "Read in a fight: a foe's metal glows red-hot, 2d8 fire now and again on later turns while you hold concentration"
+    },
+    {
       id: "cooking_pot", category: "provisions", owned: "has_cooking_pot",
       weight: 4, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_cooking_pot) || 0); return "Iron Cooking Pot" + (n > 1 ? " ×" + n : ""); },

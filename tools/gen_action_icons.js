@@ -120,6 +120,10 @@ const MAP = {
   read_blur_scroll: "Item/Consumable/Scroll/Scroll_of_Blur_Unfaded_Icon.png",
   read_mirror_image_scroll: "Item/Consumable/Scroll/Scroll_of_Mirror_Image_Unfaded_Icon.png",
   read_misty_step_scroll: "Item/Consumable/Scroll/Scroll_of_Misty_Step_Unfaded_Icon.png",
+  read_invisibility_scroll: "Item/Consumable/Scroll/Scroll_of_Invisibility_Unfaded_Icon.png",
+  read_ray_of_enfeeblement_scroll: "Item/Consumable/Scroll/Scroll_of_Ray_of_Enfeeblement_Unfaded_Icon.png",
+  read_cloud_of_daggers_scroll: "Item/Consumable/Scroll/Scroll_of_Cloud_of_Daggers_Unfaded_Icon.png",
+  read_heat_metal_scroll: "Item/Consumable/Scroll/Scroll_of_Heat_Metal_Unfaded_Icon.png",
   swap_weapons: "Passive_feature/Dual_Wielder_Icon.webp",   // STAND-IN for the Swap Weapons button (the user to choose their own art)
   trade_places: "Action/Benign_Transposition_Swap_Icon.webp",
   call_ally_back: "Action/Benign_Transposition_Swap_Icon.webp",

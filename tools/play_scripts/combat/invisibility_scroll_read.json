@@ -1,0 +1,49 @@
+{
+  "_why": "INVISIBILITY SCROLL (2026-12-10), read by a fighter with no slots: the shared fight_cast_invisibility; hidden and concentrating; the scroll is spent.",
+  "scene": "dev_hub",
+  "label": "dev_scene_select",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "has_scroll_invisibility": true,
+    "spare_scroll_invisibility": 0
+  },
+  "rand": "low",
+  "steps": [
+    {
+      "pick": "Systems tests"
+    },
+    {
+      "pick": "Test a Combat Fight"
+    },
+    {
+      "pick": "Squad Test"
+    },
+    {
+      "pick": "Read: Invisibility Scroll"
+    }
+  ],
+  "watch": [
+    "has_scroll_invisibility",
+    "spell_slots_2",
+    "combat_player_concentrating",
+    "combat_player_hidden",
+    "combat_enemy1_hp",
+    "combat_enemy2_hp",
+    "combat_enemy3_hp",
+    "combat_enemy1_enfeebled",
+    "combat_enemy2_enfeebled",
+    "combat_enemy3_enfeebled"
+  ],
+  "expect": {
+    "vars": {
+      "has_scroll_invisibility": false,
+      "combat_player_concentrating": "invisibility",
+      "combat_player_hidden": true
+    }
+  }
+}

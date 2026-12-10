@@ -3719,6 +3719,110 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "scroll_invisibility": {
+   "name": "invisibility scroll",
+   "title": "Invisibility Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 90,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read in a fight: you vanish from every eye until you attack or cast, while you hold concentration",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "scroll_ray_of_enfeeblement": {
+   "name": "ray of enfeeblement scroll",
+   "title": "Ray of Enfeeblement Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 90,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read in a fight: a black ray saps a foe's strength, and its blows grow weaker while you hold concentration",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "scroll_cloud_of_daggers": {
+   "name": "cloud of daggers scroll",
+   "title": "Cloud of Daggers Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 90,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read in a fight: spinning blades fill a foe's spot, 4d4 slashing now and again at each turn's end",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "scroll_heat_metal": {
+   "name": "heat metal scroll",
+   "title": "Heat Metal Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 90,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read in a fight: a foe's metal glows red-hot, 2d8 fire now and again on later turns while you hold concentration",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "gem_agate": {
    "name": "agate",
    "title": "Agate",
@@ -6363,7 +6467,11 @@ window.TRADE_DATA = {
     "scroll_blindness",
     "scroll_blur",
     "scroll_mirror_image",
-    "scroll_misty_step"
+    "scroll_misty_step",
+    "scroll_invisibility",
+    "scroll_ray_of_enfeeblement",
+    "scroll_cloud_of_daggers",
+    "scroll_heat_metal"
    ],
    "sell": [
     "scroll_magic_missile",
@@ -6396,7 +6504,11 @@ window.TRADE_DATA = {
     "scroll_blindness",
     "scroll_blur",
     "scroll_mirror_image",
-    "scroll_misty_step"
+    "scroll_misty_step",
+    "scroll_invisibility",
+    "scroll_ray_of_enfeeblement",
+    "scroll_cloud_of_daggers",
+    "scroll_heat_metal"
    ]
   },
   "jeweler": {

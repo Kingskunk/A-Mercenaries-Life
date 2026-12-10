@@ -49,7 +49,7 @@
 *if (combat_player_concentrating = "invisibility")
   *gosub_scene combat_dice concentration_end "combat_player_"
 *comment SCROLLS (2026-12-10): a spell read from a scroll (combat_scroll_id, set by its Read option) spends the scroll here instead of a slot, so a cast
-*comment body written for slots needs no scroll branch of its own. This routine and the three below (pact, lowest, from a level) all check it first. The hub clears combat_scroll_id.
+*comment body written for slots needs no scroll branch of its own. The three below (pact, lowest, from a level) hand a scroll to this one, which also ends Invisibility. The hub clears combat_scroll_id.
 *if (not(combat_scroll_id = ""))
   *gosub_scene equipment spend_consumable combat_scroll_id
   *return
@@ -74,7 +74,7 @@
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *label spend_pact_slot
 *if (not(combat_scroll_id = ""))
-  *gosub_scene equipment spend_consumable combat_scroll_id
+  *gosub spend_spell_slot 1
   *return
 *set pact_slots - 1
 *return
@@ -84,7 +84,7 @@
 *comment The caller's own replay lock covers it, as with the two routines above.
 *label spend_lowest_slot
 *if (not(combat_scroll_id = ""))
-  *gosub_scene equipment spend_consumable combat_scroll_id
+  *gosub spend_spell_slot 1
   *return
 *if (pact_slots_max > 0)
   *gosub spend_pact_slot
@@ -101,7 +101,7 @@
 *label spend_slot_from
 *params ssf_level
 *if (not(combat_scroll_id = ""))
-  *gosub_scene equipment spend_consumable combat_scroll_id
+  *gosub spend_spell_slot 1
   *return
 *if (pact_slots_max > 0)
   *gosub spend_pact_slot

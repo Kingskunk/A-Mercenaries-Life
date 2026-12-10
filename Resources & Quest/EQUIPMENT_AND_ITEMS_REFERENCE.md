@@ -498,8 +498,26 @@ Sold at **The Ink & Lamp** (Aldren Saye, Patrician Quarter), always in stock, bo
 | Burning Hands Scroll (`has_scroll_burning_hands`) | 60c | in a fight | 3d6 fire to every foe beside you, Dexterity save for half |
 | Thunderwave Scroll (`has_scroll_thunderwave`) | 60c | in a fight | 2d8 thunder to every foe beside you, Constitution save for half and a shove |
 | Remove Curse Scroll (`has_scroll_remove_curse`) | 120c | where a curse is offered (the Bell in the Beans, Fallowmere) | Lifts a curse |
+| Chromatic Orb Scroll (`has_scroll_chromatic_orb`) | 60c | in a fight | Names an element on a page of its own, then a ranged spell attack for 3d8 of it (2026-12-10) |
+| Ice Knife Scroll (`has_scroll_ice_knife`) | 60c | in a fight | 1d10 piercing on a hit, then 2d6 cold over the foe's spot, Dexterity save (2026-12-10) |
+| Ray of Sickness Scroll (`has_scroll_ray_of_sickness`) | 60c | in a fight | 2d8 poison on a hit, and the foe is Poisoned (2026-12-10) |
+| Witch Bolt Scroll (`has_scroll_witch_bolt`) | 60c | in a fight | 2d12 lightning on a hit; the reader holds the arc and can zap again on later turns (2026-12-10) |
+| Sleep Scroll (`has_scroll_sleep`) | 60c | in a fight | A foe and those beside it, Wisdom save or Drowsy, then Asleep; concentration (2026-12-10) |
+| Hideous Laughter Scroll (`has_scroll_hideous_laughter`) | 60c | in a fight | One foe, Wisdom save or Prone and helpless with laughter; concentration (2026-12-10) |
+| Cure Wounds Scroll (`has_scroll_cure_wounds`) | 60c | in a fight | Heals 2d8 plus the reader's casting modifier, the reader or an ally beside them (2026-12-10) |
+| Armor of Agathys Scroll (`has_scroll_armor_of_agathys`) | 60c | in a fight | 5 temporary hit points and 5 cold to a foe that strikes in melee, always at 1st level, even for a warlock (2026-12-10) |
+| Blindness Scroll (`has_scroll_blindness`) | 90c | in a fight | Read at its 2nd level: a foe the reader can see, Constitution save or Blinded (2026-12-10) |
+| Blur Scroll (`has_scroll_blur`) | 90c | in a fight | Attacks against the reader have disadvantage; concentration (2026-12-10) |
+| Mirror Image Scroll (`has_scroll_mirror_image`) | 90c | in a fight | Three duplicates that may take a hit instead (2026-12-10) |
+| Misty Step Scroll (`has_scroll_misty_step`) | 90c | in a fight (bonus action) | A band away from the nearest foe, with no opportunity attack (2026-12-10) |
+| Invisibility Scroll (`has_scroll_invisibility`) | 90c | in a fight | Hidden until the reader attacks or casts; concentration (2026-12-10) |
+| Ray of Enfeeblement Scroll (`has_scroll_ray_of_enfeeblement`) | 90c | in a fight | A foe, Constitution save or its blows grow weaker; concentration (2026-12-10) |
+| Cloud of Daggers Scroll (`has_scroll_cloud_of_daggers`) | 90c | in a fight | Read at its 2nd level: 4d4 slashing on a foe's spot, again at each turn's end; concentration (2026-12-10) |
+| Heat Metal Scroll (`has_scroll_heat_metal`) | 90c | in a fight | Read at its 2nd level: a foe carrying metal takes 2d8 fire, again on later turns; concentration (2026-12-10) |
 
-Three more scrolls, 40c each, are read from the place that offers the spell, never from a fight or the pack: **Detect Magic Scroll** (`has_scroll_detect_magic`), **Animal Speech Scroll** (`has_scroll_speak_with_animals`, the Speak with Animals scroll), and **Jump Scroll** (`has_scroll_jump`). A character who cannot cast the spell any other way reads it at the relevant site; one who can cast it keeps the scroll. The Jump Scroll clears the Hidden Spring's muddy climb in Longshade.
+**How a scroll pays (2026-12-10):** the scrolls above from Chromatic Orb down run the spell's own cast, and the shared slot routines (`combat_spells.txt` `spend_spell_slot`, `spend_pact_slot`, `spend_lowest_slot`, `spend_slot_from`) spend the scroll instead of a slot whenever `combat_scroll_id` is set. A new fight scroll is a catalog entry, its two labels (`fight_read_can_<spell>`, `fight_read_<spell>`), its icon in `gen_item_icons.js` and `gen_action_icons.js`, and a play script. A gate that needs a fact worked out later on the hub page (Misty Step's room to fall back, Ray of Enfeeblement's target, Heat Metal's metal) clears `combat_read_<spell>` beside that spell's own check.
+
+Three more scrolls, 40c each, are read from the place that offers the spell, never from a fight or the pack: **Detect Magic Scroll** (`has_scroll_detect_magic`), **Animal Speech Scroll** (`has_scroll_speak_with_animals`, the Speak with Animals scroll), and **Jump Scroll** (`has_scroll_jump`). A character who cannot cast the spell any other way reads it at the relevant site; one who can cast it keeps the scroll. The Jump Scroll clears the Hidden Spring's muddy climb in Longshade. Two more work the same way (2026-12-10): the **Feather Fall Scroll** (`has_scroll_feather_fall`, the Ashstone Barrow waterfall drop) and the **Disguise Self Scroll** (`has_scroll_disguise_self`, Short Weight in Palmcote).
 
 A **Charm Person Scroll** (`has_scroll_charm_person`, 50c) is read at the sawyer's pit in Port Valen, where a conversation offers the spell. The bear's Healing Word and the broker's Dissonant Whispers now accept a scroll too (the Healing Word scroll already exists for fights; Dissonant Whispers has no scroll yet).
 

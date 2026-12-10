@@ -4713,6 +4713,10 @@
 *temp combat_read_blur false
 *temp combat_read_mirror_image false
 *temp combat_read_misty_step false
+*temp combat_read_invisibility false
+*temp combat_read_ray_of_enfeeblement false
+*temp combat_read_cloud_of_daggers false
+*temp combat_read_heat_metal false
 *if ((has_scroll_magic_missile) and (combat_player_actions_left > 0))
   *gosub fight_read_can_magic_missile
   *if (combat_read_ok)
@@ -4809,6 +4813,22 @@
   *gosub fight_read_can_misty_step
   *if (combat_read_ok)
     *set combat_read_misty_step true
+*if ((has_scroll_invisibility) and (combat_player_actions_left > 0))
+  *gosub fight_read_can_invisibility
+  *if (combat_read_ok)
+    *set combat_read_invisibility true
+*if ((has_scroll_ray_of_enfeeblement) and (combat_player_actions_left > 0))
+  *gosub fight_read_can_ray_of_enfeeblement
+  *if (combat_read_ok)
+    *set combat_read_ray_of_enfeeblement true
+*if ((has_scroll_cloud_of_daggers) and (combat_player_actions_left > 0))
+  *gosub fight_read_can_cloud_of_daggers
+  *if (combat_read_ok)
+    *set combat_read_cloud_of_daggers true
+*if ((has_scroll_heat_metal) and (combat_player_actions_left > 0))
+  *gosub fight_read_can_heat_metal
+  *if (combat_read_ok)
+    *set combat_read_heat_metal true
 *comment GEN:END combat_read_check
 *temp combat_can_second_wind false
 *if ((character_class = "fighter") and (fighter_second_wind_uses > 0))
@@ -6110,6 +6130,9 @@
 *temp cw_hm_spec ""
 *if (cw_hm_slot = 0)
   *set cw_hm_spec "no_metal"
+*comment The Heat Metal scroll needs a foe carrying metal too; cw_hm_slot is only known by here, after the scroll checks.
+*if (cw_hm_slot = 0)
+  *set combat_read_heat_metal false
 *temp combat_why_heat_metal "unowned"
 *temp combat_why_heat_metal_3 "unowned"
 *if (((held_heat_metal) and ((not(class_prepares)) or (prepared_heat_metal))) or (known_heat_metal))
@@ -6134,6 +6157,9 @@
     *set cw_roe_spec "already_active"
   *gosub combat_eval_spell_why "action" cw_slot_2up false cw_roe_spec spell_reach_ok_ray_of_enfeeblement
   *set combat_why_ray_of_enfeeblement combat_why_res
+*comment The Ray of Enfeeblement scroll, like the spell, is not offered on a foe already enfeebled (known only here, after the scroll checks).
+*if ({(("combat_enemy" & combat_active_target) & "_enfeebled")} > 0)
+  *set combat_read_ray_of_enfeeblement false
 *temp combat_why_invisibility "unowned"
 *if (known_invisibility)
   *temp cw_inv_spec ""
@@ -7945,6 +7971,22 @@
     # [b][BONUS ACTION][/b] [b][Read: Misty Step Scroll][/b] Step through silver mist, out of reach of the nearest foe.@{show_stat_hints  [Teleport one band away, no opportunity attack]|}
       *set combat_scroll_id "scroll_misty_step"
       *goto fight_read_misty_step
+  *if (combat_read_invisibility)
+    # [b][ACTION][/b] [b][Read: Invisibility Scroll][/b] Fade from every eye until you strike or cast.@{show_stat_hints  [Concentration; hidden until you attack or cast]|}
+      *set combat_scroll_id "scroll_invisibility"
+      *goto fight_read_invisibility
+  *if (combat_read_ray_of_enfeeblement)
+    # [b][ACTION][/b] [b][Read: Ray of Enfeeblement Scroll][/b] Sap the strength from a foe's blows.@{show_stat_hints  [Constitution Save; weaker blows; concentration]|}
+      *set combat_scroll_id "scroll_ray_of_enfeeblement"
+      *goto fight_read_ray_of_enfeeblement
+  *if (combat_read_cloud_of_daggers)
+    # [b][ACTION][/b] [b][Read: Cloud of Daggers Scroll][/b] Fill the air around a foe with spinning blades.@{show_stat_hints  [Concentration; 4d4 Slashing, again at each turn's end]|}
+      *set combat_scroll_id "scroll_cloud_of_daggers"
+      *goto fight_read_cloud_of_daggers
+  *if (combat_read_heat_metal)
+    # [b][ACTION][/b] [b][Read: Heat Metal Scroll][/b] Make the metal a foe carries glow red-hot.@{show_stat_hints  [Concentration; 2d8 Fire, Constitution Save]|}
+      *set combat_scroll_id "scroll_heat_metal"
+      *goto fight_read_heat_metal
   *comment GEN:END combat_read_options
 
   *comment HELP (2026-11-24): "Help: <ally>" so the battle bar gathers every ally who can be helped under one Help button (battlehud.js fly-out).
@@ -8047,20 +8089,7 @@
 
   *if (combat_why_invisibility = "")
     # [b][ACTION][/b] [b][Invisibility][/b] Fade from every eye until you strike or cast.@{show_stat_hints  [Concentration; hidden until you attack or cast]|}
-      *comment Unseen: the engine's hidden state (advantage on the next attack, foes cannot find you), held by concentration. Casting a spell ends it
-      *comment (combat_spells.txt spend_spell_slot), so does attacking (the hub check above) or losing concentration (concentration_end).
-      *gosub_scene combat_spells spend_slot_from 2
-      *gosub_scene combat_dice concentration_begin "combat_player_" "invisibility"
-      *if (not(combat_conc_ended_banner = ""))
-        ${combat_conc_ended_banner}
-        *line_break
-      *set combat_player_hidden true
-      *set combat_player_invisible true
-      The light bends round you and slides away, and you are gone from every eye.
-      *line_break
-      [b][👻 Invisibility | Concentration][/b]
-      *line_break
-      *goto fight_action_spent
+      *goto fight_cast_invisibility
 
   *if (combat_why_cloud_of_daggers = "")
     # [b][ACTION][/b] [b][Cloud of Daggers: 2nd level][/b] Fill the air around ${combat_med_epithet} with spinning blades.@{show_stat_hints  [Concentration; 4d4 Slashing, again at each turn's end]|}
@@ -9710,6 +9739,49 @@ You unroll the scroll and speak the single word on it.
 *goto fight_cast_misty_step
 
 
+*comment BATCH 5 SCROLLS (2026-12-10): Invisibility, Ray of Enfeeblement, Cloud of Daggers and Heat Metal, each the spell's own cast at 2nd level; the slot spend takes the scroll.
+*comment Ray of Enfeeblement and Heat Metal finish their gates later on the hub page (an enfeebled target; a foe with metal).
+*label fight_read_can_invisibility
+*set combat_read_ok (not(combat_player_hidden))
+*return
+
+*label fight_read_can_ray_of_enfeeblement
+*gosub fight_read_foe_in_medium
+*return
+
+*label fight_read_can_cloud_of_daggers
+*gosub fight_read_foe_in_medium
+*return
+
+*label fight_read_can_heat_metal
+*set combat_read_ok true
+*return
+
+*label fight_read_invisibility
+You unroll the scroll and read the line aloud, and the paper goes clear as glass in your hands before the light leaves you too.
+*line_break
+*goto fight_cast_invisibility
+
+*label fight_read_ray_of_enfeeblement
+*gosub_scene combat_movement fight_pick_target
+You unroll the scroll and read the line aloud, and the paper goes limp in your fingers.
+*line_break
+*gosub_scene combat_spells resolve_cast_ray_of_enfeeblement
+*goto fight_action_spent
+
+*label fight_read_cloud_of_daggers
+*set combat_cast_at_level 2
+You unroll the scroll and read the line aloud, and the nicks along its edges ring like tiny bells.
+*line_break
+*goto fight_cast_cloud_of_daggers
+
+*label fight_read_heat_metal
+*set combat_cast_at_level 2
+You unroll the scroll and read the line aloud, and the scorched edge smoulders as you speak.
+*line_break
+*goto fight_cast_heat_metal
+
+
 *comment Shatter from a scroll: the scroll's own level (2nd), at the foe the player clicked or the weakest one in reach (fight_pick_target), and the scroll is spent instead of a slot (resolve_cast_shatter).
 *label fight_read_shatter
 *gosub_scene combat_movement fight_pick_target
@@ -10198,6 +10270,23 @@ Silver mist folds around you, and you step out of it well clear of ${combat_enem
 [b][🌫️ Misty Step — ${combat_range_display_name}][/b]
 *line_break
 *goto fight_bonus_spent
+
+*comment INVISIBILITY (moved out of the hub 2026-12-10 so a scroll reads the same cast).
+*label fight_cast_invisibility
+*comment Unseen: the engine's hidden state (advantage on the next attack, foes cannot find you), held by concentration. Casting a spell ends it
+*comment (combat_spells.txt spend_spell_slot), so does attacking (the hub check above) or losing concentration (concentration_end).
+*gosub_scene combat_spells spend_slot_from 2
+*gosub_scene combat_dice concentration_begin "combat_player_" "invisibility"
+*if (not(combat_conc_ended_banner = ""))
+  ${combat_conc_ended_banner}
+  *line_break
+*set combat_player_hidden true
+*set combat_player_invisible true
+The light bends round you and slides away, and you are gone from every eye.
+*line_break
+[b][👻 Invisibility | Concentration][/b]
+*line_break
+*goto fight_action_spent
 
 *comment HEAT METAL (2026-12-09, 2024 rules): no attack roll; the slot is spent and concentration begins on the cast. heat_metal_burn deals the damage and
 *comment the Constitution save. The foe is the one the hub found (cw_hm_slot).
