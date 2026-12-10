@@ -1,0 +1,30 @@
+{
+  "_why": "THE DRY VAULT (2026-12-10): Beat 3 Charm Person spends exactly 1 spell slot (refresh-safe) and clears the yard to dv_reckoning.",
+  "scene": "port_valen/MiddlewardQuest/the_dry_vault",
+  "label": "dv_approach",
+  "preset": "Cadre Battle-Abjurer",
+  "weather": "Clear",
+  "time": "Night",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "dv_quest_stage": "active",
+    "dv_entry_mode": "watch_tip",
+    "dv_rudge_found": true,
+    "known_charm_person": true,
+    "spell_slots_1": 2
+  },
+  "steps": [
+    { "pick": "[Charm Person]" }
+  ],
+  "watch": ["spell_slots_1", "dv_yard_toughs_up"],
+  "expect": {
+    "vars": {
+      "spell_slots_1": 1,
+      "dv_yard_toughs_up": false
+    },
+    "text": ["RUDGE & SONS: BACK OFFICE"]
+  }
+}

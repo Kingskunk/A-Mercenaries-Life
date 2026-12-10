@@ -1060,6 +1060,9 @@ The port city climbs from the tideline in uneven tiers of granite, timber, canal
     *goto pv_poi_drydock
   # [b]The Pier[/b]: walk out the long pier to the wreck-bell over the shoals. [~15 min]
     *goto pv_poi_pier
+  *if (((time_period = "Dusk") or (time_period = "Night")) and ((dv_quest_stage = "active") and ((dv_rudge_found) or (dv_fountain_traced))))
+    # Slip into the quayside lane beside Rudge & Sons.
+      *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_approach
   *if (rj_has_job)
     # [b]Your posting[/b]: read what the insignia holds.
       *set rh_from "harbor"
@@ -1881,6 +1884,9 @@ A wall of black boards is ruled in columns behind the gallery, each headed with 
   *else
     *if ((silt_gate_quest_stage = "unstarted") and (kestrel_silt_briefed))
       *choice
+        *if (((dv_quest_stage = "active") and (not(dv_lead_wharf_done))) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
+          # Trace the knotted brass wrist cord along the shipping houses. [~30 min]
+            *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_lead_wharf
         # Approach the customs desk and ask Dockmaster Voss for paid work.
           *goto pv_quays_voss_briefing
         # Head down to crane three, where the gang-boss works his crew.
@@ -1904,6 +1910,9 @@ A wall of black boards is ruled in columns behind the gallery, each headed with 
             *goto port_valen_walk_picked
     *elseif (silt_gate_quest_stage = "active")
       *choice
+        *if (((dv_quest_stage = "active") and (not(dv_lead_wharf_done))) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
+          # Trace the knotted brass wrist cord along the shipping houses. [~30 min]
+            *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_lead_wharf
         # Check in with Dockmaster Voss regarding the Silt-Gates investigation.
           *goto pv_quays_voss_reminder
         # Head down to crane three, where the gang-boss works his crew.
@@ -1927,6 +1936,9 @@ A wall of black boards is ruled in columns behind the gallery, each headed with 
             *goto port_valen_walk_picked
     *else
       *choice
+        *if (((dv_quest_stage = "active") and (not(dv_lead_wharf_done))) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
+          # Trace the knotted brass wrist cord along the shipping houses. [~30 min]
+            *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_lead_wharf
         # Step up to the customs desk to ask Dockmaster Voss about current shipping traffic.
           *goto pv_quays_voss_chat
         # Head down to crane three, where the gang-boss works his crew.

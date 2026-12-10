@@ -198,10 +198,22 @@
       link: ["Mistress Kess"],
       tags: ["Middle Ward"], aliases: ["Kess", "landlady", "lodgings", "rent"],
       unlock: "mw_lodgings_seen",
-      body: [
-        "A tall, straight-backed human landlady in her late fifties with sharp angular features, thin stern lips, and dark slate eyes behind round iron-rimmed spectacles. Her iron-grey hair is scraped into a severe knot pinned with a carved bone bodkin, and she wears a high-collared black wool dress brushed clean of lint. From behind her sloped writing desk, with a tin rent box at her elbow, she keeps clean straw, a dry roof, quiet stairs, and Master Vael's deadbolts on every door.",
-        "No blood in her hallway, no thieves under her rafters, and no Watchmen asking questions, so long as the coin hits the tin on time."
-      ],
+      body: function (s) {
+        var out = [
+          "A tall, straight-backed human landlady in her late fifties with sharp angular features, thin stern lips, and dark slate eyes behind round iron-rimmed spectacles. Her iron-grey hair is scraped into a severe knot pinned with a carved bone bodkin, and she wears a high-collared black wool dress brushed clean of lint. From behind her sloped writing desk, with a tin rent box at her elbow, she provides clean straw, a dry roof, quiet stairs, and Master Vael's deadbolts on every door.",
+          "No blood in her hallway, no thieves under her rafters, and no Watchmen asking questions, so long as the coin hits the tin on time."
+        ];
+        if (s.dv_resolution === "watch") {
+          out.push("After [[doran_creel|Doran Creel]] was arrested and Hesta Rook got her sister's seal back, order returned to Terrace Lodgings." + (s.a_key_resolution === "pragmatic" ? " Kess even softened toward you for tying off the loose end." : ""));
+        } else if (s.dv_resolution === "rudge_ruined") {
+          out.push("After Master Rudge ruined [[doran_creel|Doran Creel]] quietly and Hesta Rook got her sister's seal back, Kess welcomed having the affair settled without Watch patrols on her porch.");
+        } else if (s.dv_resolution === "hush_silver") {
+          out.push("Hesta Rook got her sister's seal back, though Kess locked her spare keys back inside her iron tin once she heard the buyer walked away.");
+        } else if (s.dv_resolution === "failed") {
+          out.push("With her sister's engraved seal lost for good, Hesta Rook gave notice and moved out of Terrace Lodgings.");
+        }
+        return out;
+      },
       see: ["vael", "middle_ward"]
     },
     {
@@ -325,6 +337,15 @@
             ? "The Watch took the thief, but the pattern book came back missing a fistful of torn pages. He has been pulling sample keys off the wall ever since so he can re-key every lock on those sheets."
             : "The pattern book is gone. He has been pulling sample keys off the wall ever since to re-key every customer in it, Kess's house first and Hollis's next.");
         }
+        if (s.dv_resolution === "watch") {
+          out.push("The buyer behind the copied keys, [[doran_creel|Doran Creel]], was arrested by the Port Watch. Vael split the forged Vael & Son printing block on his anvil" + (s.a_key_pattern_book === "copied" || s.a_key_pattern_book === "stolen" ? ", recovered his missing lock drawings, and wiped the chalked question mark off his slate." : " and put the matter behind him."));
+        } else if (s.dv_resolution === "rudge_ruined") {
+          out.push("Master Rudge stripped [[doran_creel|Doran Creel]] off the quay rolls after reading his mismatched buying books. Vael destroyed the forged printing block" + (s.a_key_pattern_book === "copied" || s.a_key_pattern_book === "stolen" ? ", recovered his missing lock drawings, and wiped the chalked question mark off his slate." : " and returned to his bench."));
+        } else if (s.dv_resolution === "hush_silver") {
+          out.push("You brought back the forged printing block" + (s.a_key_pattern_book === "copied" || s.a_key_pattern_book === "stolen" ? " and his missing lock drawings" : "") + ", though the buyer slipped downriver before dawn. Vael smashed the block on his anvil and stayed cool toward you.");
+        } else if (s.dv_resolution === "failed") {
+          out.push("The buyer burned the forged printing block and vanished" + (s.a_key_pattern_book === "copied" || s.a_key_pattern_book === "stolen" ? " after fencing Vael's stolen lock drawings in Dredge-End, costing him orders across the ward." : ", leaving Vael's customers uneasy."));
+        }
         return out;
       },
       see: ["kess", "middle_ward", "hollis"]
@@ -363,9 +384,67 @@
         if (truthy(s.mw_rumor_daughters)) {
           out.push("Rumor from the baths: his daughters have come back from the quay with an empty cart three times this season, as if someone is buying ahead of them.");
         }
+        if (s.dv_resolution === "watch" || s.dv_resolution === "rudge_ruined") {
+          out.push("Once [[doran_creel|Doran Creel]] was put out of business at Rudge & Sons, the quay squeeze ended and [[ruth_hollis|Ruth Hollis]] brought back full carts again. Hollis pooled silver with Vael to pay you.");
+        } else if (s.dv_resolution === "hush_silver") {
+          out.push("The quay squeeze ended overnight after the buyer fled downriver, though Hollis held his silver box shut when the man escaped justice.");
+        } else if (s.dv_resolution === "failed") {
+          out.push("Two men jumped [[ruth_hollis|Ruth Hollis]]'s morning buying cart on the harbor road and took the store's silver box. Hollis bolted a second iron bar across his rear shutter.");
+        }
         return out;
       },
-      see: ["middle_ward", "vael", "marda", "ambrose", "kess"]
+      see: ["middle_ward", "vael", "marda", "ambrose", "kess", "ruth_hollis"]
+    },
+    {
+      id: "ruth_hollis", category: "people", title: "Ruth Hollis",
+      sub: "Buyer for Hollis & Daughters",
+      role: "Buyer, Hollis & Daughters General Goods (Lantern Lane)",
+      link: ["Ruth Hollis"],
+      tags: ["Middle Ward", "Trade"],
+      aliases: ["Ruth", "Hollis's daughter", "Hollis & Daughters"],
+      unlock: "met_ruth_hollis",
+      body: function (s) {
+        var out = [
+          "The older daughter of [[hollis|Hollis]], a stocky human woman in her thirties with short dark hair tucked under a plain wool cap and a heavy canvas coat. While her father works behind the counter on Lantern Lane, Ruth goes down to the harbor at first light to buy surplus rope, sailcloth, and tin off the quay."
+        ];
+        if (s.dv_resolution === "watch" || s.dv_resolution === "rudge_ruined") {
+          out.push("With [[doran_creel|Doran Creel]] removed from Rudge & Sons, nobody is buying ahead of her on the quay and her morning carts come up the switchbacks full again.");
+        } else if (s.dv_resolution === "hush_silver") {
+          out.push("Once the buyer fled downriver, the quay squeeze ended overnight, though she and her father stayed cool about letting him slip away.");
+        } else if (s.dv_resolution === "failed") {
+          out.push("Two men jumped her morning buying cart on the harbor road and took the store's silver box before she reached the quay.");
+        }
+        return out;
+      },
+      see: ["hollis", "vael", "middle_ward"]
+    },
+    {
+      id: "doran_creel", category: "people", title: "Doran Creel",
+      sub: "Chief buyer, Rudge & Sons",
+      role: "Chief buyer, Rudge & Sons (Cargo Quay)",
+      link: ["Doran Creel", "Creel"],
+      tags: ["Quayside", "Middle Ward", "Trade"],
+      aliases: ["Doran", "Creel", "man in a grey coat", "Rudge & Sons"],
+      unlock: "met_doran_creel",
+      body: function (s) {
+        var out = [
+          "A thin human man in his late thirties, clean-shaven, with pale brown hair combed flat and a grey wool coat with horn buttons. He worked as chief buyer for Rudge & Sons, a shipping house just landward of the Cargo Quay customs gate whose errand boys wear double-knotted brass thread around their wrists."
+        ];
+        if (truthy(s.dv_books_found)) {
+          out.push("Short of silver in his employer's freight purse before a quarterly check, he bought small lots ahead of [[ruth_hollis|Ruth Hollis]] on the quay and hired a key-copying crew to go after [[vael|Vael]]'s patterns and [[hollis|Hollis]]'s vault.");
+        }
+        if (s.dv_resolution === "watch") {
+          out.push("Held in his back office until the customs gate patrol arrived, he was arrested by the Port Watch alongside his forged printing block and mismatched buying books.");
+        } else if (s.dv_resolution === "rudge_ruined") {
+          out.push("When you laid his two mismatched buying books before Master Rudge at first light, Rudge stripped his name off every quay roll in Port Valen.");
+        } else if (s.dv_resolution === "hush_silver") {
+          out.push("He paid you eight silver marks to burn his buying books and slip onto a midnight barge downriver, leaving Hesta Rook's seal, the forged printing block, and Vael's drawings behind.");
+        } else if (s.dv_resolution === "failed") {
+          out.push("He burned the forged printing block in his office stove, dropped Hesta Rook's seal in the canal, and vanished downriver while his men hit Ruth Hollis's morning cart.");
+        }
+        return out;
+      },
+      see: ["vael", "hollis", "ruth_hollis", "kess", "cargo_quay"]
     },
     {
       id: "simeon_penn", category: "people", title: "Simeon Penn",

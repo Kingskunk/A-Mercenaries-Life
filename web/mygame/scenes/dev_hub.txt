@@ -739,6 +739,87 @@ Jump into a quest:
     *set mw_bakehouse_seen true
     *set mw_baths_seen true
     *goto_scene port_valen/port_valen_middle_ward mw_conduit_square
+  # 🔑 The Dry Vault: strategic finish (dummy book, passphrase)
+    *gosub dev_clock_day4_morning
+    *gosub_scene port_valen/MiddlewardQuest/the_dry_vault dev_reset_the_dry_vault
+    *set a_key_resolution "strategic"
+    *set a_key_pattern_book "recovered"
+    *set a_key_runner_done true
+    *set a_key_runner_trust true
+    *set current_district "middle_ward"
+    *set mw_seen true
+    *set mw_vael_seen true
+    *set met_vael true
+    *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_hook
+  # 🔑 The Dry Vault: lawful finish (Watch tip)
+    *gosub dev_clock_day4_morning
+    *gosub_scene port_valen/MiddlewardQuest/the_dry_vault dev_reset_the_dry_vault
+    *set a_key_resolution "lawful"
+    *set a_key_pattern_book "recovered"
+    *set current_district "middle_ward"
+    *set mw_seen true
+    *set mw_vael_seen true
+    *set met_vael true
+    *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_hook
+  # 🔑 The Dry Vault: pragmatic finish (cold lead, Hollis's store)
+    *gosub dev_clock_day4_morning
+    *gosub_scene port_valen/MiddlewardQuest/the_dry_vault dev_reset_the_dry_vault
+    *set a_key_resolution "pragmatic"
+    *set a_key_pattern_book "recovered"
+    *set a_key_runner_trust true
+    *set current_district "middle_ward"
+    *set mw_seen true
+    *set mw_vael_seen true
+    *set met_vael true
+    *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_hook_lantern
+  # 🔑 The Dry Vault: compromised, copied pages
+    *gosub dev_clock_day4_morning
+    *gosub_scene port_valen/MiddlewardQuest/the_dry_vault dev_reset_the_dry_vault
+    *set a_key_resolution "compromised"
+    *set a_key_pattern_book "copied"
+    *set current_district "middle_ward"
+    *set mw_seen true
+    *set mw_vael_seen true
+    *set met_vael true
+    *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_hook
+  # 🔑 The Dry Vault: compromised, stolen book
+    *gosub dev_clock_day4_morning
+    *gosub_scene port_valen/MiddlewardQuest/the_dry_vault dev_reset_the_dry_vault
+    *set a_key_resolution "compromised"
+    *set a_key_pattern_book "stolen"
+    *set current_district "middle_ward"
+    *set mw_seen true
+    *set mw_vael_seen true
+    *set met_vael true
+    *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_hook
+  # 🔑 The Dry Vault: already active, at dusk (Conduit Square)
+    *gosub dev_clock_day4_dusk
+    *gosub_scene port_valen/MiddlewardQuest/the_dry_vault dev_reset_the_dry_vault
+    *set a_key_resolution "strategic"
+    *set a_key_pattern_book "recovered"
+    *gosub_scene port_valen/MiddlewardQuest/the_dry_vault dv_setup_entry
+    *set dv_quest_stage "active"
+    *set met_ruth_hollis true
+    *set current_district "middle_ward"
+    *set mw_seen true
+    *set mw_vael_seen true
+    *goto_scene port_valen/port_valen_middle_ward mw_conduit_square
+  # 🔑 The Dry Vault: Beat 3 yard approach (dusk, Rudge found)
+    *gosub dev_clock_day4_dusk
+    *gosub_scene port_valen/MiddlewardQuest/the_dry_vault dev_reset_the_dry_vault
+    *set a_key_resolution "strategic"
+    *set a_key_pattern_book "recovered"
+    *gosub_scene port_valen/MiddlewardQuest/the_dry_vault dv_setup_entry
+    *set dv_quest_stage "active"
+    *set dv_rudge_found true
+    *set dv_creel_named true
+    *set dv_books_found true
+    *set met_ruth_hollis true
+    *set met_doran_creel true
+    *set current_district "harbor_quayside"
+    *set mw_seen true
+    *set mw_vael_seen true
+    *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_approach
   # 🍷 The Sour Casks (Barolo)
     *gosub dev_clock_day4_morning
     *gosub_scene Langston/barolo/sour_casks dev_reset_barolo_sour_casks

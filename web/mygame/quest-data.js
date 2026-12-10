@@ -871,6 +871,83 @@
       active: function (s) { return s.a_key_quest_stage === "active"; }
     },
     {
+      id: "the_dry_vault",
+      title: "The Dry Vault",
+      place: function (s) {
+        if (truthy(s.dv_rudge_found) || truthy(s.dv_fountain_traced)) {
+          return "Harbor Quayside · Rudge & Sons (Dusk or Night)";
+        }
+        return "Middle Ward & Cargo Quay";
+      },
+      giver: function (s) {
+        if (s.dv_entry_mode === "cold_lead") {
+          return truthy(s.met_ruth_hollis) ? "Hollis & Ruth Hollis, Lantern Lane" : "Hollis, Lantern Lane";
+        }
+        return truthy(s.met_ruth_hollis) ? "Master Vael & Ruth Hollis, Locksmiths' Close" : "Master Vael, Locksmiths' Close";
+      },
+      goal: function (s) {
+        if (truthy(s.dv_rudge_found) || truthy(s.dv_fountain_traced)) {
+          return "Go to Harbor Quayside at dusk or night and slip into the quayside lane beside Rudge & Sons (or finish any remaining leads first).";
+        }
+        if (!truthy(s.dv_lead_wharf_done) && !truthy(s.dv_lead_fountain_done)) {
+          return "Trace the knotted brass wrist cord at Cargo Quay by day, or check the lion fountain in Conduit Square at dusk or night.";
+        }
+        if (!truthy(s.dv_lead_wharf_done)) {
+          return "Trace the knotted brass wrist cord along the shipping houses at Cargo Quay by day.";
+        }
+        return truthy(s.dv_has_passphrase)
+          ? "Go to Conduit Square at dusk or night and try the errand boy's signal by the south lion spout."
+          : "Go to Conduit Square at dusk or night and watch the lion fountain from Mother Marda's eaves.";
+      },
+      clues: function (s) {
+        var c = [];
+        if (s.dv_entry_mode === "sting") {
+          c.push("Vael lent you a dummy leather book for the lion fountain drop, and Ned confirmed the wharf cord clue.");
+        } else if (s.dv_entry_mode === "watch_tip") {
+          c.push("The cooperating errand boy tied the job to a wharf shipping house using brass wrist cord; Sergeant Lund alerted the customs gate patrol.");
+        } else if (s.dv_entry_mode === "cold_lead") {
+          c.push("Hollis hired you to track the buyer using the lion fountain passphrase you heard in Locksmiths' Close.");
+        } else if (s.dv_entry_mode === "copied_race") {
+          c.push("Someone opened a customs cash-box on the quay without a scratch using the torn sheets passed to the pail-carrier.");
+        } else if (s.dv_entry_mode === "stolen_race") {
+          c.push("Someone opened a customs cash-box and a trunk-road strongbox cleanly using Vael's stolen pattern book.");
+        }
+        if (truthy(s.dv_asked_ruth)) {
+          c.push("Someone at the docks has been buying surplus rope and sailcloth ahead of Ruth Hollis's cart all season, and pried at Hollis's rear shutter after dark.");
+        }
+        if (truthy(s.dv_asked_hesta)) {
+          c.push("The three entered rooms in Terrace Lodgings belonged to Vael's apprentice, a customs man, and Hesta Rook; the thief likely mistook her sister's engraved seal for a mint mark.");
+        }
+        if (truthy(s.dv_asked_vael)) {
+          c.push("Three shipping houses just landward of the Cargo Quay customs gate tie double-knotted brass cord on their errand boys: Bell & Quay, Mallow Freight, and Rudge & Sons.");
+        }
+        if (truthy(s.dv_creel_named)) {
+          c.push("Doran Creel, chief buyer at Rudge & Sons, has been buying ahead of Ruth Hollis and is short on his accounts before the owner's quarterly check.");
+        } else if (truthy(s.dv_rudge_found)) {
+          c.push("The knotted brass wrist cord traced back to Rudge & Sons just landward of the Cargo Quay customs gate.");
+        }
+        if (truthy(s.dv_fountain_traced)) {
+          c.push("You traced the man in the grey coat from Conduit Square's lion fountain down to Rudge & Sons' side yard.");
+        }
+        if (truthy(s.dv_vault_prepped)) {
+          c.push("Chalk sighting marks behind Hollis & Daughters showed how the buyer's hired men place their watch.");
+        }
+        if (truthy(s.dv_alley_secured)) {
+          c.push("You fitted extra iron onto the rear shutter behind Hollis & Daughters.");
+        }
+        if (truthy(s.dv_watch_ready) && s.dv_entry_mode !== "watch_tip") {
+          c.push("The Lantern Lane patrol passed word to the customs gate Watch to answer a whistle by Rudge & Sons.");
+        }
+        if (truthy(s.dv_creel_alerted)) {
+          c.push("Word reached Rudge & Sons that someone is asking after their yard; the gate will be watched closely tonight.");
+        }
+        return c;
+      },
+      active: function (s) {
+        return s.dv_quest_stage === "active";
+      }
+    },
+    {
       id: "rotten_rib", title: "The Rotten Rib", place: "Iron Wharves",
       giver: "Ysolde Ostrand, the Carrion Compound",
       goal: function (s) {

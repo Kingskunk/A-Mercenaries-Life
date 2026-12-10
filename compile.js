@@ -387,6 +387,7 @@ function compile(){
   verifyFileName("port_valen/MiddlewardQuest/dry_lion.txt");
   verifyFileName("port_valen/MiddlewardQuest/when_the_water_runs.txt");
   verifyFileName("port_valen/MiddlewardQuest/a_key_for_every_door.txt");
+  verifyFileName("port_valen/MiddlewardQuest/the_dry_vault.txt");
   verifyFileName("port_valen/varren_quests/varren_errand.txt");
   verifyFileName("port_valen/lyra_quests/lyra_nine_court.txt");
   // The Black Oath's Night List: the Dredge-End rope-and-oil house hands the player to it by *goto_scene after dark, once Hask has put their name up, so it is never in *scene_list.

@@ -1,0 +1,1138 @@
+*comment ====================================================================================
+*comment THE DRY VAULT -- Middle Ward Quest Three (A Key for Every Door finale)
+*comment Plan: Resources & Quest/quests/_the_dry_vault.md. Draft prose: Resources & Quest/drafts/the_dry_vault.md.
+*comment LIVE BUILD: all 5 beats and 4 endings wired to the Middle Ward and Harbor Quayside hubs.
+*comment Hub hooks: mw_locksmiths_close (dv_hook, dv_checkin), mw_lantern_lane (dv_hook_lantern, dv_lead_vault),
+*comment mw_conduit_square (dv_lead_fountain_sting / stakeout), pv_poi_quays_menu (dv_lead_wharf),
+*comment port_valen_harbor_pois (dv_approach).
+*comment ====================================================================================
+
+*comment ----------------------------------------------------------------------------------
+*comment ENTRY: which prior ending the player arrives from. Safe to run twice (it only ever sets).
+*comment ----------------------------------------------------------------------------------
+
+*label dv_setup_entry
+*if (a_key_resolution = "strategic")
+  *set dv_entry_mode "sting"
+  *set dv_has_passphrase true
+  *set dv_dummy_book true
+*elseif (a_key_resolution = "lawful")
+  *set dv_entry_mode "watch_tip"
+  *set dv_watch_ready true
+*elseif (a_key_resolution = "pragmatic")
+  *set dv_entry_mode "cold_lead"
+  *set dv_has_passphrase true
+*elseif (a_key_pattern_book = "stolen")
+  *set dv_entry_mode "stolen_race"
+*else
+  *set dv_entry_mode "copied_race"
+*return
+
+*comment ----------------------------------------------------------------------------------
+*comment SKY LINE for the outdoor leads: weather and light only, no people, closing with the ground's memory.
+*comment ----------------------------------------------------------------------------------
+
+*label dv_sky_line
+*if (weather = "Rain")
+  Rain runs off every ledge and gutter and pools between the paving stones.
+*elseif (weather = "Storm")
+  Gusts shove at the shutters and slap loose rope against the posts.
+*elseif (weather = "Fog")
+  Fog hangs low and blurs every lantern and corner into a grey smear.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet flakes drift down and melt on the stones.
+*elseif (weather = "Blizzard")
+  Snow drives sideways across the stones and piles against every wall.
+*elseif (weather = "Clear")
+  *if (time_period = "Dusk")
+    The last copper light drains off the slate roofs and the sky above them turns deep blue.
+  *elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    Stars show in the gaps between the roofs and the stones give back a little of their light.
+  *else
+    Daylight is flat and bright, with no cloud worth the name.
+*else
+  *comment Overcast
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    Heavy cloud hides the stars and the dark sits low over the roofs.
+  *elseif (time_period = "Dusk")
+    The cloud darkens from grey to slate as the light goes.
+  *else
+    A flat grey sky sits low over the roofs.
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  After days of rain, runoff still trickles along every gutter and channel.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The stones are dark and slick from recent rain.
+*return
+
+*comment ----------------------------------------------------------------------------------
+*comment BEAT 1: HOOK AND BRIEFING
+*comment ----------------------------------------------------------------------------------
+
+*label dv_hook
+*gosub dv_setup_entry
+*set scenery_subplace "middle_ward_vael_shop"
+[b]◈ VAEL & SON, LOCKSMITHS[/b]
+*line_break
+The workshop is warm and smells of hot brass. Vael has a ring of blank keys laid out on the counter beside a snapped brass hasp, his jaw set tight. Across from him stands a stocky woman in her thirties in a heavy canvas coat, her short dark hair pushed under a plain wool cap. Hesta Rook stands by the door with one hand on the cord at her throat, and Mistress Kess leans in the frame beside her with her arms folded.
+
+Vael looks up as you cross the sill. "Good. ${name}, this is Ruth Hollis. Her father runs the general store up on Lantern Lane."
+*set met_ruth_hollis true
+
+Ruth gives you one short nod. "Vael re-keyed our iron vault the morning after the business in the close, so nobody's walking through that bolt. They tried the wooden shutter at the back of the store instead, and I came up from the quay with an empty cart again today."
+
+*if (dv_entry_mode = "sting")
+  *set met_errand_boy_ned true
+  Vael slides a thick brown book across the counter. The cover is worn at the spine, and the pages inside are blank mill scrap. "In lantern light that passes for my pattern book," he says. "Whoever's expecting the real one will look at the cover and nothing else."
+
+  Kess shifts against the frame. "The boy, Ned, has talked ever since I sat him down in my hall. He swears the cord on his wrist came from one of the wharf houses."
+*elseif (dv_entry_mode = "watch_tip")
+  Kess unfolds a narrow slip of paper. "The Watch sergeant stopped by after morning bell. Lund, his name is. The thief won't say a word in the cells, but the boy talked. Someone at a wharf shipping house hired him, one of the houses that tie brass cord on their errand boys. Lund says the quay patrol will answer a whistle if you hand them proof."
+*elseif (dv_entry_mode = "copied_race")
+  Vael taps the snapped hasp with two fingers. "I changed Kess's bolts and Hollis's vault the next day. Half my other customers told me they weren't paying for new iron over a rumor." His voice goes flat. "Last night somebody opened a customs cash-box on the quay without a scratch on the teeth. The pages that thief tore out are already turning locks."
+*else
+  Vael taps the snapped hasp with two fingers. "I changed Kess's bolts first and Hollis's vault second, as I said I would. Half my other customers refused to pay for new locks." His mouth twists. "Last night somebody opened a customs cash-box on the quay and a strongbox off the trunk road. Not a mark on either bolt. The whole ward's whispering that my locks are junk."
+
+Hesta speaks from the doorway, quiet and tight. "I saw someone standing under the tunnel arch at dusk, watching the close. Whoever paid for those copies isn't finished, ${name}. They still have my sister's seal."
+
+Vael lays a hand flat on the counter. "Hollis and I will put five silver marks on this between us, and not a copper before it's done."
+
+*goto dv_briefing_menu
+
+*label dv_hook_lantern
+*gosub dv_setup_entry
+*set scenery_subplace "generic_trade_shop"
+[b]◈ HOLLIS & DAUGHTERS: GOODS[/b]
+*line_break
+The smell of hemp rope, lamp oil and cold tin fills the deep shop on Lantern Lane. Rope coils are stacked against the near shelves, and Hesta Rook waits beside the bay window with one hand on the cord at her throat.
+
+*if (not(mw_store_seen))
+  *set mw_store_seen true
+  Behind the long front counter stands a burly, broad-torsoed man in his early seventies, wearing a heavy canvas apron sewn with a dozen tool pockets over a checked wool shirt. His sleeves are rolled to thick elbows, his white hair is cropped close, and a stub of chalk hangs from his apron on a twine cord. Behind him hangs a slate covered in chalk figures.
+
+  "Hollis," he says. "That's on the sign." He raps the counter with the chalk. "You're the one that boy shouted my name at in the close. Sit on a coil if you want. I'll make this short."
+*else
+  Hollis stands behind the long counter in his canvas apron with a stub of chalk in his fist, and he raps it on the wood when you come in. "There you are. You're the one that boy shouted my name at in the close. I'll make this short."
+
+Beside the rope coils stands a stocky woman in her thirties in a heavy canvas coat, her short dark hair pushed under a plain wool cap. She steps forward with a splintered wedge of pine in her hand.
+*set met_ruth_hollis true
+
+"Ruth Hollis," she says. "Vael re-keyed our iron vault the morning after the business in the close, so nobody's walking through that bolt. Last night somebody pried at the wooden shutter at the back of the store instead, and I came up from the quay with an empty cart again this morning."
+
+Hollis folds his thick arms. "Vael tells me you took silver off that thief in Locksmiths' Close and let him walk. Mistress Kess won't say your name. Fine. I don't pay in speeches. I pay in coin."
+
+Hesta glances at you from the window. "Nobody in the close wants to send for you after that, ${name}, so I came up the lane with Ruth. Whoever hired that boy still has my sister's seal. You were the one who heard him shout about the lion fountain."
+
+"Five silver marks, split between me and Vael," Hollis says. "Find the man behind this and shut him down for good. Not a copper before it's done."
+
+*goto dv_briefing_menu
+
+*label dv_briefing_menu
+
+*choice
+  *if (not(dv_asked_ruth))
+    # Ask Ruth about the empty carts on the quay.
+      *set dv_asked_ruth true
+      *if (mw_rumor_daughters)
+        "I heard talk in the Conduit Baths that you've come up the hill with an empty cart three times this season," you say, looking at the splintered pine. "That isn't bad luck, Ruth. Someone knows when you buy."
+      *else
+        "An empty cart doesn't happen by chance," you say, looking at the splintered pine. "Someone on the docks is stepping in front of you."
+
+      Ruth's jaw sets. "Three times in four weeks. I'm on the quay at first light for surplus rope and sailcloth, and every decent lot has been bought ten minutes before I get there. Whoever's doing it knows my hours, and now they're trying our alley."
+
+      *goto dv_briefing_menu
+  *if (not(dv_asked_hesta))
+    # Ask Hesta why her work slips and her seal still matter.
+      *set dv_asked_hesta true
+      "They left your purse and your gravers alone," you say, "but they read every work slip on a mint engraver's table. What were they looking for?"
+
+      Hesta presses her lips together. "That's what keeps me awake. Vael makes the strongroom bolts for the mint and the cash-boxes for the customs wharf. The three rooms they went into belonged to his senior apprentice, a customs man, and me." She lifts a hand to her collar. "I only engrave plates. I carry no strongroom keys. Maybe whoever went through my room took my sister's little seal for a mint stamp."
+
+      *goto dv_briefing_menu
+  *if (not(dv_asked_vael))
+    # Ask who ties brass cord on their errand boys' wrists.
+      *set dv_asked_vael true
+      *if (a_key_runner_done)
+        "Kess told me that double knot is a wharf mark," you say. "Which houses tie it?"
+      *else
+        "That boy had brass cord knotted twice around his wrist," you say. "If it's a wharf mark, who ties it?"
+
+      *if (dv_entry_mode = "cold_lead")
+        Ruth answers before her father can grunt. "Three houses along the quayside lane, just landward of the customs gate. Bell & Quay, Mallow Freight, and Rudge & Sons. Every one of them ties it so the warehouse porters wave their boys through."
+      *else
+        Kess answers before Vael can. "Three houses along the quayside lane, just landward of the customs gate. Bell & Quay, Mallow Freight, and Rudge & Sons. Every one of them ties it so the warehouse porters wave their boys through."
+
+      *goto dv_briefing_menu
+  # "I'll run the buyer down and end this."
+    *goto dv_accept
+  # "Give me a little time before I take this on."
+    *goto dv_decline
+
+*label dv_decline
+*set dv_quest_stage "offered"
+*if (dv_entry_mode = "cold_lead")
+  Hollis rubs a figure off his slate with the heel of his hand. "Suit yourself. The offer holds while the lane does."
+
+  *goto_scene port_valen/port_valen_middle_ward mw_lantern_lane
+*else
+  Vael sets his file down with a short clink. "Don't wait until half my trade is ruined."
+
+  *goto_scene port_valen/port_valen_middle_ward mw_locksmiths_close
+
+*label dv_accept
+*set dv_quest_stage "active"
+*if (dv_entry_mode = "sting")
+  You tuck the dummy book under your arm. "Three wharf houses by day and the lion fountain after dusk," you say. "That's both ends of the string."
+*elseif (dv_entry_mode = "watch_tip")
+  "Three wharf houses by day and the lion fountain after dusk," you say. "Tell the sergeant I'll send for him once I have a name."
+*elseif (dv_entry_mode = "cold_lead")
+  "Five marks when it's done, and Hesta gets her seal back," you say. "I'll start with the wharf houses and the fountain."
+*elseif (dv_entry_mode = "copied_race")
+  "If those torn pages are already turning locks, I won't waste daylight," you say. "I'll trace that brass cord on the quay and watch the square at dusk."
+*else
+  "If the whole book is out, the buyer is moving fast," you say. "I'll trace that brass cord on the quay and watch the square at dusk."
+
+*if (dv_entry_mode = "cold_lead")
+  *page_break Step out into Lantern Lane…
+  *goto_scene port_valen/port_valen_middle_ward mw_lantern_lane
+*else
+  *page_break Step out into Locksmiths' Close…
+  *goto_scene port_valen/port_valen_middle_ward mw_locksmiths_close
+
+*label dv_checkin
+*if (dv_quest_stage = "offered")
+  *if (dv_entry_mode = "cold_lead")
+    *set scenery_subplace "generic_trade_shop"
+    [b]◈ HOLLIS & DAUGHTERS: GOODS[/b]
+    *line_break
+    Hollis looks up from his slate behind the counter. Ruth stands beside the stacked rope coils with her canvas coat buttoned, and Hesta Rook waits by the bay window.
+  *else
+    *set scenery_subplace "middle_ward_vael_shop"
+    [b]◈ VAEL & SON, LOCKSMITHS[/b]
+    *line_break
+    Vael looks up from a half-cut key as you come in. Ruth Hollis stands at the counter beside him with her coat still buttoned, and Hesta Rook sits on the bench by the door.
+
+  *goto dv_briefing_menu
+*goto dv_trail_hub
+
+*comment ----------------------------------------------------------------------------------
+*comment CHECK-IN SUMMARY: Vael's shop recap of gathered leads and remaining open-world hubs.
+*comment ----------------------------------------------------------------------------------
+
+*label dv_trail_hub
+*set scenery_subplace "middle_ward_vael_shop"
+[b]◈ VAEL & SON, LOCKSMITHS[/b]
+*line_break
+Vael sets his file down as you step across the sill. "Any word on the wharf buyer?" he asks, wiping brass filings off his knuckles.
+
+*if (dv_creel_named)
+  You lay out what you have: Doran Creel, chief buyer at Rudge & Sons, has been buying ahead of Ruth and is short on his accounts before the owner's quarterly check.
+*elseif (dv_rudge_found)
+  You tell him the brass wrist cord traced back to Rudge & Sons on the quayside lane, though someone at the gate saw you asking.
+
+*if (dv_fountain_traced)
+  You followed the man in the grey coat from the lion fountain down to Rudge & Sons' side yard.
+
+*if (dv_vault_prepped)
+  The chalk sighting marks behind Hollis & Daughters showed you how the buyer's men place their watch.
+
+*if (dv_alley_secured)
+  You fitted extra iron onto the rear shutter behind Hollis & Daughters.
+
+*if (dv_watch_ready)
+  The Watch at the customs gate knows to answer a whistle by Rudge & Sons.
+
+*if (dv_creel_alerted)
+  Word has reached the buyer that someone is asking after his yard, so the gate will be watched closely tonight.
+
+*if ((dv_rudge_found) or (dv_fountain_traced))
+  Vael nods once. "Then the yard at Harbor Quayside after dusk is where it ends. Finish whatever else you want checked first, and watch your back down there."
+*else
+  Vael nods toward the tunnel arch. "Start with the shipping houses at Cargo Quay by day, or the lion fountain in Conduit Square after dusk. Ruth's rear alley on Lantern Lane is worth a look if you want an edge."
+
+*page_break Step back out into Locksmiths' Close…
+*goto_scene port_valen/port_valen_middle_ward mw_locksmiths_close
+
+*comment ----------------------------------------------------------------------------------
+*comment LEAD A: CARGO QUAY (Morning to Afternoon, ~30 min, one lead for all three approaches)
+*comment ----------------------------------------------------------------------------------
+
+*label dv_lead_wharf
+*temp dv_voss_name "the man on the crate"
+*temp dv_voss_adv (((silt_gate_quest_stage = "active") or (silt_gate_quest_stage = "resolved")) or (mw_rumor_daughters))
+*temp dv_hint_voss ""
+*temp dv_hint_boys ""
+*temp dv_hint_watch ""
+*set dv_lead_wharf_done true
+*if (pv_quays_seen)
+  *set dv_voss_name "Voss"
+*if (show_stat_hints)
+  *if (dv_voss_adv)
+    *set dv_hint_voss " [Adv, Investigation DC 12]"
+  *else
+    *set dv_hint_voss " [Investigation DC 12]"
+  *if (a_key_runner_trust)
+    *set dv_hint_boys " [Adv, Persuasion / Insight DC 12]"
+  *else
+    *set dv_hint_boys " [Persuasion / Insight DC 12]"
+  *set dv_hint_watch " [Perception / Stealth DC 12]"
+*gosub_scene calendar ensure_navigable_weather
+*set scenery_subplace "city_harbour"
+[b]◈ CARGO QUAY[/b]
+*line_break
+Below the switchbacks the air turns to salt, wet hemp and coal smoke. Just landward of the customs gate, three narrow stone and timber shipping houses face the dray road: Bell & Quay, Mallow Freight, and Rudge & Sons. Carts creak past the weigh house, and boys with canvas satchels dart between the loading doors with brass thread knotted twice around their wrists.
+*gosub dv_sky_line
+
+Down by the customs arch, a tall man in an oilskin coat stands on an upturned crate and calls hull numbers down to a runner.
+
+*choice
+  # Ask the man on the crate to show you the clearance sheets. [~30 min]${dv_hint_voss}
+    *goto dv_wharf_voss
+  # Talk to the errand boys by the loading doors. [~30 min]${dv_hint_boys}
+    *goto dv_wharf_boys
+  # Watch the loading doors from across the road. [~30 min]${dv_hint_watch}
+    *goto dv_wharf_watch
+
+*label dv_wharf_voss
+*if (dv_voss_adv)
+  *set advantage true
+You wait behind two draymen, then step up to the crate. "A woman called Ruth Hollis has reached this quay three mornings out of four weeks to find every good lot of rope and sailcloth already bought," you tell him. "Someone's clearing those lots ahead of her. I'd like to see who."
+*gosub_scene dice_engine roll_skill_check 12 "investigation" "" "" "" "" ""
+*if (check_success)
+  *set dv_rudge_found true
+  *set dv_creel_named true
+  *set dv_books_found true
+  *set met_doran_creel true
+  *if (silt_gate_quest_stage = "resolved")
+    $!{dv_voss_name} lowers his quill when he sees your face. "Quickly, then," he grunts, and flips his morning clearance roll open.
+  *else
+    $!{dv_voss_name} looks you over, then flips his morning clearance roll open with an ink-stained thumb. "Quickly, then."
+
+  Every small lot of rope and sailcloth bought ahead of Ruth Hollis was cleared under one name: Doran Creel, chief buyer for Rudge & Sons. A stained thumb points to two crossed-out cash lines in the margin. "The owner's quarterly check is next week," ${dv_voss_name} mutters. "Creel's been shuffling small lots through side slips to cover a hole in his accounts."
+*else
+  *set dv_rudge_found true
+  *set dv_creel_alerted true
+  $!{dv_voss_name} barely spares you a glance before he waves the next drayman forward. You try to read the loading doors yourself instead and walk straight into the yard porter outside Rudge & Sons, who studies your face, sends a boy running indoors, and tells you the yard is closed to strangers. You know which house tied that cord, and now they know someone is asking.
+*goto dv_wharf_end
+
+*label dv_wharf_boys
+*if (a_key_runner_trust)
+  *set advantage true
+You settle beside two boys trading apple cores on a stack of salt barrels, keeping your voice easy. "I'm looking for a skinny lad who ran a job up in the Middle Ward," you say, "wearing the same cord you've got on your wrist. He's in trouble, and the man who sent him is the one who ought to answer for it."
+*gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "insight" "" "" ""
+*if (check_success)
+  *set dv_rudge_found true
+  *set dv_creel_named true
+  *set dv_books_found true
+  *set met_doran_creel true
+  The smaller boy glances at the side door of Rudge & Sons. "That's Mister Creel's side work," he mutters. "Doran Creel. He buys the rope and canvas for the house. Pays extra coppers if you run notes uphill and don't tell the front desk. Yesterday the old bookkeeper was shouting at him about missing silver before the audit."
+*else
+  *set dv_rudge_found true
+  *set dv_creel_alerted true
+  The older boy goes quiet the moment you say Middle Ward and bolts through the side wicket of Rudge & Sons. A moment later a thin man in a grey coat looks out from an upper shutter, sees you standing by the barrels, and pulls the wood closed. You have the right house, and you've lost your surprise.
+*goto dv_wharf_end
+
+*label dv_wharf_watch
+You lean on a mooring post across the dray road and watch the three doorways without hurrying, giving the loaders no reason to look back at you.
+*gosub_scene dice_engine roll_skill_check 12 "perception" "" "stealth" "" "" ""
+*if (check_success)
+  *set dv_rudge_found true
+  *set dv_creel_named true
+  *set dv_books_found true
+  *set met_doran_creel true
+  Bell & Quay and Mallow Freight run ordinary loads. At Rudge & Sons, a thin man in a grey wool coat with horn buttons comes out of the side door, hands a folded note to two big men with oak clubs, and snaps at an older man with a slate. The older man calls him Creel and warns him that the owner wants both buying books balanced by the end of the week.
+*else
+  *set dv_rudge_found true
+  *set dv_creel_alerted true
+  You stay at the post a few minutes too long. One of the big men by the side gate of Rudge & Sons catches your eye, spits in the gutter, and walks straight indoors to tell whoever sits in the back office. You have the house, and the yard will be on edge tonight.
+*goto dv_wharf_end
+
+*label dv_wharf_end
+*set hours_to_pass 0
+*set minutes_to_pass 30
+*set time_advance_call_id "dv_wharf_1"
+*gosub_scene calendar advance_time
+*page_break Head back up the switchbacks…
+*goto dv_wharf_return
+
+*label dv_wharf_return
+*goto_scene port_valen/port_valen pv_poi_quays_menu
+
+*comment ----------------------------------------------------------------------------------
+*comment LEAD B: THE LION FOUNTAIN (Dusk or Night, ~45 min). B1 with the passphrase, B2 without.
+*comment ----------------------------------------------------------------------------------
+
+*label dv_lead_fountain_sting
+*temp dv_can_ds false
+*temp dv_tag_ds ""
+*temp dv_hint_sting ""
+*set dv_lead_fountain_done true
+*if (show_stat_hints)
+  *if (dv_dummy_book)
+    *set dv_hint_sting " [Adv, Deception / Performance DC 12]"
+  *else
+    *set dv_hint_sting " [Deception / Performance DC 12]"
+*gosub_scene dungeon dg_spell_source "disguise_self" "Disguise Self" 0 "spell"
+*set dv_can_ds dg_ss_can
+*set dv_tag_ds dg_ss_tag
+*gosub_scene calendar ensure_navigable_weather
+*set scenery_subplace "middle_ward_conduit_square"
+[b]◈ CONDUIT SQUARE[/b]
+*line_break
+Shutters bang down along the craft lanes, and the night Watch pair splits at the eight-sided fountain before walking off up Lantern Lane and the trunk road. Water splashes steadily from four bronze lion heads into the dark basins.
+*gosub dv_sky_line
+
+*if (dv_dummy_book)
+  Under your arm sits Vael's dummy leather book, heavy enough to pass for the real pattern sheaf in lantern light.
+*else
+  You carry a tied sheaf of folded paper under one arm and hope the dim light around the basin does the rest.
+
+You wait by the south spout, knock three times on the cover, and say low across the running water, "Hollis keeps his coin dry."
+
+*choice
+  # Sell the act and wait for the buyer to step out. [~45 min]${dv_hint_sting}
+    *goto dv_sting_act
+  *if (dv_can_ds)
+    # [Disguise Self] Blur your face and coat into a hired runner's. [${dv_tag_ds}, ~45 min]
+      *goto dv_sting_disguise
+
+*label dv_sting_act
+*if (dv_dummy_book)
+  *set advantage true
+*gosub_scene dice_engine roll_skill_check 12 "deception" "" "performance" "" "" ""
+*if (check_success)
+  *goto dv_sting_pass
+*goto dv_sting_fail
+
+*label dv_sting_disguise
+*gosub_scene dungeon dg_spell_source "disguise_self" "Disguise Self" 0 "spell"
+*gosub_scene dungeon dg_spell_cast "disguise_self"
+You murmur the words of Disguise Self into your collar. Your face loosens and shifts, your coat darkens to a runner's rough canvas, and the cover in your hands looks like it has been carried across half the city.
+*goto dv_sting_pass
+
+*label dv_sting_pass
+*set dv_fountain_traced true
+*set dv_creel_seen true
+A scrape of ${feet_prose} comes from the shadow of the wash-house arch. A thin man in a grey wool coat with horn buttons steps half into the lantern glow, tapping a silver coin against his palm.
+
+"You're late," he says, voice sharp and tight, eyes dropping straight to the cover. "And you're not the one I hired. Did he send you, or did the Watch get him?"
+
+Before he can get close enough to open the pages, you give him half a line about a Watch patrol on the trunk road and step back toward the alley light. He hesitates, sees the square patrol turning back, and curses under his breath. "Not here. Side yard at Rudge & Sons, past midnight. Bring it there or get nothing." He pulls his collar up and hurries down the switchbacks, never noticing you twenty yards behind him until he slips through the side gate of Rudge & Sons.
+*goto dv_fountain_end
+
+*label dv_sting_fail
+*set dv_fountain_traced true
+*set dv_creel_alerted true
+A thin man in a grey wool coat steps out of the wash-house arch, takes one look at the cover in your hands, and stops three paces short of the basin. His eyes go to your face, then down to your ${feet_prose}.
+
+"That's not Vael's binding," he snaps. Two big men step out from the bakehouse wall just long enough to block the lane, and the thin man turns briskly down the harbor switchbacks. You see him turn into the dray road beside Rudge & Sons before the dark takes him. Now he knows someone is running his own signal against him.
+*goto dv_fountain_end
+
+*label dv_lead_fountain_stakeout
+*temp dv_can_mi false
+*temp dv_hint_stake ""
+*set dv_lead_fountain_done true
+*if (show_stat_hints)
+  *set dv_hint_stake " [Stealth / Perception DC 12]"
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*set dv_can_mi dg_ss_can
+*gosub_scene calendar ensure_navigable_weather
+*set scenery_subplace "middle_ward_conduit_square"
+[b]◈ CONDUIT SQUARE[/b]
+*line_break
+Shutters drop along the square and horn lanterns come on along Lantern Lane while the night Watch pair walks off toward the trunk road. You settle deep under the overhang beside Mother Marda's banked bakehouse, where the shadow runs thick, and watch the four bronze lion spouts across the flags.
+*gosub dv_sky_line
+
+*choice
+  # Hold still in the eaves and watch the south basin. [~45 min]${dv_hint_stake}
+    *goto dv_stake_hold
+  *if (dv_can_mi)
+    # [Minor Illusion] Tap three hollow knocks beside the basin. [~45 min]
+      *goto dv_stake_illusion
+
+*label dv_stake_hold
+*gosub_scene dice_engine roll_skill_check 12 "stealth" "" "perception" "" "" ""
+*if (check_success)
+  *goto dv_stake_pass
+*goto dv_stake_fail
+
+*label dv_stake_illusion
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*gosub_scene dungeon dg_spell_cast "minor_illusion"
+You flick two fingers toward the south basin and Minor Illusion lays three hollow knocks against its stone rim, as if someone were rapping a book cover there.
+*goto dv_stake_pass
+
+*label dv_stake_pass
+*set dv_fountain_traced true
+*set dv_creel_seen true
+Half an hour after the evening bell, a thin figure in a grey coat steps out of the wash-house passage and stops by the south spout. From across the square you can't make out his face, only the pale gleam of brass as someone comes up to meet him.
+
+*if (dv_entry_mode = "copied_race")
+  The second figure carries two empty wooden pails on a yoke, the same pail-carrier who ran from the close with a fistful of torn pages.
+*elseif (dv_entry_mode = "stolen_race")
+  The second figure has the build and stride of the thief who ran from the close with Vael's pattern book.
+*elseif (dv_entry_mode = "watch_tip")
+  The second figure is a broad stranger who pockets something small and turns up Lantern Lane.
+
+A coin purse changes hands without a raised voice. When the thin man turns down the switchbacks toward the docks, you stay in the dark and follow him all the way to the side gate of Rudge & Sons, just landward of the customs gate.
+*goto dv_fountain_end
+
+*label dv_stake_fail
+*set dv_fountain_traced true
+*set dv_creel_alerted true
+A passing Watchman swings his lantern under the bakehouse awning to check the shutter chains and lights you up for two seconds. Across the basin, a figure in a grey coat checks his stride by the south spout, turns on his heel without meeting anyone, and walks fast down the switchbacks. You follow far enough to see him slip into the yard of Rudge & Sons, though he looked back twice before the gate shut.
+*goto dv_fountain_end
+
+*label dv_fountain_end
+*set hours_to_pass 0
+*set minutes_to_pass 45
+*set time_advance_call_id "dv_fountain_1"
+*gosub_scene calendar advance_time
+*page_break Walk back to the Locksmiths' Close…
+*goto dv_fountain_return
+
+*label dv_fountain_return
+*goto_scene port_valen/port_valen_middle_ward mw_conduit_square
+
+*comment ----------------------------------------------------------------------------------
+*comment LEAD C: HOLLIS'S REAR ALLEY (Daytime, optional, ~20 min per action). Revisitable until nothing is left to do.
+*comment ----------------------------------------------------------------------------------
+
+*label dv_lead_vault
+*temp dv_hint_inspect ""
+*temp dv_hint_watchman ""
+*temp dv_can_fit false
+*temp dv_more false
+*gosub_scene calendar ensure_navigable_weather
+*set scenery_subplace "generic_city_street"
+[b]◈ LANTERN LANE[/b]
+*line_break
+Ruth leads you through the narrow flagged alley behind Hollis & Daughters, past stacked twine barrels, to the wooden storeroom shutter bolted high in the wall. Fresh pine splinters stick out of its lower edge.
+*gosub dv_sky_line
+
+*goto dv_vault_menu
+
+*label dv_vault_menu
+*set dv_can_fit (((has_padlock) or (has_door_bolt)) and (not(dv_alley_secured)))
+*set dv_hint_inspect ""
+*set dv_hint_watchman ""
+*if (show_stat_hints)
+  *if ((has_lockpick_set) or (has_tool_kit))
+    *set dv_hint_inspect " [Adv, Investigation / Sleight of Hand DC 11]"
+  *else
+    *set dv_hint_inspect " [Investigation / Sleight of Hand DC 11]"
+  *set dv_hint_watchman " [Persuasion DC 12]"
+*set dv_more (((not(dv_vault_inspect_tried)) or (dv_can_fit)) or ((not(dv_watch_ready)) and (not(dv_vault_watch_tried))))
+*if (not(dv_more))
+  *set dv_lead_vault_done true
+
+*choice
+  *if (not(dv_vault_inspect_tried))
+    # Check the pry marks and the alley walls closely. [~20 min]${dv_hint_inspect}
+      *goto dv_vault_inspect
+  *if (dv_can_fit)
+    # Fit extra iron to the rear shutter. [~20 min]
+      *goto dv_vault_fit
+  *if ((not(dv_watch_ready)) and (not(dv_vault_watch_tried)))
+    # Catch the Watch patrol as it comes up the lane. [~20 min]${dv_hint_watchman}
+      *goto dv_vault_watch
+  # Leave the alley.
+    *goto dv_vault_return
+
+*label dv_vault_inspect
+*set dv_vault_inspect_tried true
+*if ((has_lockpick_set) or (has_tool_kit))
+  *set advantage true
+*gosub_scene dice_engine roll_skill_check 11 "investigation" "" "sleight_of_hand" "" "" ""
+*if (check_success)
+  *set dv_vault_prepped true
+  *if (has_lockpick_set)
+    You slide a thin pick under the loose hinge pin and feel how it was lifted and dropped back, then look at the wall around it for what Ruth missed.
+  *else
+    You crouch beside the twine barrels and look at the wall around the shutter for what Ruth missed.
+
+  Three short chalk dashes sit low on the alley corner, a lookout's mark for watching the square patrol, and a cobble is wedged under the side gate so it can't swing shut. You know now how the buyer's hired men place their watch and how they'll move if they're pushed.
+*else
+  The alley stones are scarred from years of handcarts and iron wheel rims. Beyond the fresh splinters on the shutter you find nothing you can hold against anyone.
+*set hours_to_pass 0
+*set minutes_to_pass 20
+*set time_advance_call_id "dv_vault_1"
+*gosub_scene calendar advance_time
+*goto dv_vault_menu
+
+*label dv_vault_fit
+*set dv_alley_secured true
+*if (has_padlock)
+  You snap the padlock through the iron hasp on the shutter and haul on it with both hands. It doesn't give. Ruth lets out a short breath. "That makes them think twice about coming back here tonight."
+*else
+  You screw the door bolt through the shutter frame, throw it, and put your shoulder to the wood. It holds. Ruth lets out a short breath. "That makes them think twice about coming back here tonight."
+*set hours_to_pass 0
+*set minutes_to_pass 20
+*set time_advance_call_id "dv_vault_2"
+*gosub_scene calendar advance_time
+*goto dv_vault_menu
+
+*label dv_vault_watch
+*set dv_vault_watch_tried true
+You catch two Watchmen as their lantern comes round the bend of Lantern Lane and give them the plain facts: forged locksmith notices, a pried shutter, and a wharf house on the dray road.
+*gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
+*if (check_success)
+  *set dv_watch_ready true
+  The older Watchman nods once. "We'll pass word to the pair holding the customs gate. If a whistle goes by Rudge's yard tonight, they'll be inside it in thirty seconds."
+*else
+  The older Watchman hears you out with a hand on his spear shaft and shakes his head. "Without a fresh break-in or a word from Sergeant Lund, the gate pair doesn't leave its post." You'll have to handle the yard yourself.
+*set hours_to_pass 0
+*set minutes_to_pass 20
+*set time_advance_call_id "dv_vault_3"
+*gosub_scene calendar advance_time
+*goto dv_vault_menu
+
+*label dv_vault_return
+*goto_scene port_valen/port_valen_middle_ward mw_lantern_lane
+
+*comment ----------------------------------------------------------------------------------
+*comment BEAT 3: RUDGE & SONS YARD AT NIGHT (dv_approach -> dv_yard_fight / dv_reckoning)
+*comment ----------------------------------------------------------------------------------
+
+*label dv_approach
+*temp dv_app_dc 12
+*temp dv_can_mh false
+*temp dv_can_mi false
+*temp dv_can_cp false
+*temp dv_tag_cp ""
+*temp dv_hint_stealth ""
+*temp dv_hint_bluff ""
+*temp dv_hint_intim ""
+*if (dv_creel_alerted)
+  *set dv_app_dc 13
+*set dv_yard_toughs_up false
+*set dv_one_foe false
+*set dv_enemy_adv false
+*if (show_stat_hints)
+  *if (has_lockpick_set)
+    *set dv_hint_stealth (" [Adv, Stealth / Sleight of Hand DC " & dv_app_dc) & "]"
+  *else
+    *set dv_hint_stealth (" [Stealth / Sleight of Hand DC " & dv_app_dc) & "]"
+  *if ((dv_books_found) or (dv_creel_seen))
+    *set dv_hint_bluff (" [Adv, Deception / Persuasion DC " & dv_app_dc) & "]"
+  *else
+    *set dv_hint_bluff (" [Deception / Persuasion DC " & dv_app_dc) & "]"
+  *set dv_hint_intim (" [Intimidation DC " & dv_app_dc) & "]"
+*gosub_scene dungeon dg_spell_source "mage_hand" "Mage Hand" 0 "cantrip"
+*set dv_can_mh dg_ss_can
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*set dv_can_mi dg_ss_can
+*gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
+*set dv_can_cp dg_ss_can
+*set dv_tag_cp dg_ss_tag
+*gosub_scene calendar ensure_navigable_weather
+*set scenery_subplace "port_valen_cargo_warehouse_watch"
+[b]◈ RUDGE & SONS: YARD[/b]
+*line_break
+Night hangs damp and quiet along the quayside lane. Fifty paces seaward, the customs gate stands barred beneath a single Watch lantern, a sentry in a thick wool greatcoat leaning beside the stone arch. Just landward of it sits Rudge & Sons, a narrow stone and timber shipping house with a plank side yard stacked high with rope coils and salt casks.
+*gosub dv_sky_line
+
+A thin ribbon of yellow lamplight leaks around the closed shutter of the back office on the yard's far side. By the plank gate, two broad men lean against a stack of timber, one turning an oak club slowly in his palms.
+*if (dv_entry_mode = "stolen_race")
+
+  When the nearer man shifts under the hanging lamp, you recognize the plain wool coat from Locksmiths' Close. The thief who ran off with Vael's pattern book is still on the buyer's payroll.
+*if (dv_creel_alerted)
+
+  Neither man looks relaxed. Both scan the mouth of the lane, and the office shutter is hooked tight from inside.
+
+*choice
+  # Slip past the timber and pry the rear window.${dv_hint_stealth}
+    *goto dv_app_stealth
+  *if (dv_can_mh)
+    # [Mage Hand] Lift the rear window hook from outside.
+      *goto dv_app_mage_hand
+  *if (dv_can_mi)
+    # [Minor Illusion] Throw Watch steps down the empty lane.
+      *goto dv_app_minor_illusion
+  # Bluff the gate men into walking off.${dv_hint_bluff}
+    *goto dv_app_bluff
+  *if (dv_can_cp)
+    # [Charm Person] Talk the nearer man into opening the gate. [${dv_tag_cp}]
+      *goto dv_app_charm
+  # Step into the lamp and warn them off.${dv_hint_intim}
+    *goto dv_app_intim
+  # Kick the plank gate open and take them on your terms.
+    *goto dv_app_force
+
+*label dv_app_stealth
+*if (has_lockpick_set)
+  *set advantage true
+*gosub_scene dice_engine roll_skill_check dv_app_dc "stealth" "" "sleight_of_hand" "" "" ""
+*if (check_success)
+  *set dv_yard_toughs_up true
+  *if (has_lockpick_set)
+    You stay low behind the stacked rope coils, slip two slim steel picks under the iron window latch, and ease the frame open without a creak.
+  *else
+    You stay low behind the stacked rope coils, work a thin wedge under the loose window pin, and ease the frame open without a scrape.
+
+  Both hired men remain out by the street gate, unaware as you drop quietly onto the floorboards of the back office.
+  *page_break Confront the man at the desk…
+  *goto dv_reckoning
+*else
+  *set dv_enemy_adv true
+  A dry barrel stave snaps loud under your ${feet_prose} halfway across the yard. Both men spin from the gate at once. "Hoy! In the yard!" The closer man lunges out of the shadow before you can square your footing.
+  *page_break Defend yourself…
+  *goto dv_yard_fight
+
+*label dv_app_mage_hand
+*gosub_scene dungeon dg_spell_source "mage_hand" "Mage Hand" 0 "cantrip"
+*gosub_scene dungeon dg_spell_cast "mage_hand"
+*set dv_yard_toughs_up true
+You crouch behind the salt casks and shape a pale spectral hand through the crack beneath the office shutter. Invisible fingers catch the iron hook on the inside, lift it cleanly from its eye, and swing the frame open without a sound. Both hired men stay by the gate as you slip through onto the floorboards.
+*page_break Confront the man at the desk…
+*goto dv_reckoning
+
+*label dv_app_minor_illusion
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*gosub_scene dungeon dg_spell_cast "minor_illusion"
+*set dv_yard_toughs_up true
+You flick two fingers toward the dark mouth of the dray road and lay down the heavy rhythm of hobnailed boots and a muttered Watch challenge. Both hired men push off the timber stack and edge toward the corner to look, giving you twenty quiet seconds to cross the yard and slip through the unlatched back office shutter.
+*page_break Confront the man at the desk…
+*goto dv_reckoning
+
+*label dv_app_bluff
+*if ((dv_books_found) or (dv_creel_seen))
+  *set advantage true
+*gosub_scene dice_engine roll_skill_check dv_app_dc "deception" "" "persuasion" "" "" ""
+*if (check_success)
+  You walk straight up to the yard gate without hurrying, voice flat and crisp.
+  *if (dv_books_found)
+
+    "The owner's audit man sent me down from the Heights," you tell them evenly. "Your boss's two buying books don't match by fifty marks, and the Watch is already checking the customs gate. If you're waiting on silver tonight, you're standing in the wrong yard."
+  *elseif (dv_has_passphrase)
+
+    "Three knocks and Hollis keeps his coin dry," you say quietly under the lamp. "Your boss's name is already on the Watch's sheet at the gate. Clear off while you can still walk out clean."
+  *else
+
+    "The man in the grey coat is finished," you say quietly under the lamp. "The Watch at the customs gate already has his yard on its sheet. Clear off while you can still walk out clean."
+
+  The man with the oak club looks from your face to the Watch lantern glowing fifty paces seaward at the customs arch, then spits onto the stones. "He told us it was quiet cargo work," he mutters to his partner. "Keep your silver, Creel." Both men shoulder past you and vanish up the switchbacks, leaving the back office door unguarded.
+  *page_break Open the back office door…
+  *goto dv_reckoning
+*else
+  The man with the oak club listens for three seconds, then laughs short and ugly. "Creel told us nobody comes through this gate after the evening bell unless they're carrying a key." He steps forward with his partner flanking wide.
+  *page_break Defend yourself…
+  *goto dv_yard_fight
+
+*label dv_app_charm
+*gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
+*gosub_scene dungeon dg_spell_cast "charm_person"
+You step under the yard lamp with your palms open and weave the quiet cadence of Charm Person beneath an easy greeting. The nearer man's shoulders drop an inch, the suspicion leaving his eyes as if he recognizes an old wharf hand.
+
+"Night's done," you tell him warmly. "Your boss is settling accounts inside and sent me to send you two home before the gate watch makes its round."
+
+He nods without a second thought, nudges his grumbling partner off the timber stack, and latches the plank gate behind them both as they head up the switchbacks. The back office door stands clear.
+*page_break Open the back office door…
+*goto dv_reckoning
+
+*label dv_app_intim
+*gosub_scene dice_engine roll_skill_check dv_app_dc "intimidation" "" "" "" "" ""
+*if (check_success)
+  You step squarely into the yellow pool of the yard lamp and stop two paces off, shoulders level, meeting the nearer man's eyes without blinking.
+  *if (roll_boon_used = "thaumaturgy")
+
+    As you speak, the iron lantern above the gate flares bright white and your voice carries off the brick walls with an unnatural rumble that makes both men flinch back a step.
+
+  "The customs gate Watch is fifty paces behind me," you say quietly. "Walk out now, or bleed in this yard for a man who won't even pay your bail."
+  *if (dv_watch_ready)
+
+    The two men trade one tight glance toward the Watch lantern down the lane, drop their grips, and back out onto the cobbles. The yard clears without a blow struck.
+    *page_break Open the back office door…
+    *goto dv_reckoning
+  *else
+    *set dv_one_foe true
+
+    The leaner man backs away fast and bolts up the street, leaving only the heavy man with the oak club between you and the office door.
+    *page_break Face the last guard in the yard…
+    *goto dv_yard_fight
+*else
+  The man with the oak club does not blink. "Watch stays at its gate till dawn, friend, and there's two of us." Both men step forward to shut you down.
+  *page_break Defend yourself…
+  *goto dv_yard_fight
+
+*label dv_app_force
+You drive your shoulder into the plank side gate, slamming it back against the rope coils before either man can raise a shout. You have the opening step as they scramble off the timber stack.
+*page_break Fight the yard crew…
+*goto dv_yard_fight
+
+*label dv_yard_fight
+*set combat_open_sky true
+*set combat_player_can_die true
+*set scenery_combat_place "port_valen_cargo_warehouse_watch"
+*if (dv_enemy_adv)
+  *set combat_enemy_advantage true
+*if (dv_one_foe)
+  *set combat_enemy_count 1
+  *set combat_lib_1 "maceman"
+  *set combat_enemy_name_override "Heavy Yard Guard"
+  *set combat_enemy_epithet_override "the heavy yard guard"
+  *set combat_enemy_range 1
+*else
+  *set combat_enemy_count 2
+  *set combat_lib_1 "knifeman"
+  *if (dv_entry_mode = "stolen_race")
+    *set combat_enemy_name_override "Close Thief"
+    *set combat_enemy_epithet_override "the thief from the close"
+  *else
+    *set combat_enemy_name_override "Lean Yard Guard"
+    *set combat_enemy_epithet_override "the lean yard guard"
+  *set combat_enemy_range 1
+  *set combat_lib_2 "maceman"
+  *set combat_enemy2_name_override "Heavy Yard Guard"
+  *set combat_enemy2_epithet_override "the heavy yard guard"
+  *if ((dv_vault_prepped) or (dv_alley_secured))
+    *set combat_enemy2_range 2
+  *else
+    *set combat_enemy2_range 1
+*gosub_scene combat fight_library
+*set combat_player_can_die false
+*set scenery_combat_place ""
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_location_name "Rudge & Sons' Yard"
+  *set death_enemy_epithet "the hired men in Rudge & Sons' yard"
+  *goto_scene death death_screen
+*if (combat_outcome = "victory")
+  *if (dv_one_foe)
+    The yard falls quiet except for the slap of harbor water beyond the seawall. The heavy guard lies groaning beside the stacked rope coils, done for the night. Behind the bolted timber door ahead, a chair scrapes hurriedly against floorboards.
+  *else
+    The yard falls quiet except for the slap of harbor water beyond the seawall. Both men lie groaning beside the stacked rope coils, done for the night. Behind the bolted timber door ahead, a chair scrapes hurriedly against floorboards.
+  *page_break Push into the back office…
+  *goto dv_reckoning
+*goto dv_end_failed
+
+*comment ----------------------------------------------------------------------------------
+*comment DAWN CLOCK HELPER: advances to 07:00 next morning. Caller checks hp_current <= 0 at top level.
+*comment ----------------------------------------------------------------------------------
+
+*label dv_advance_to_dawn
+*temp dv_hrs 0
+*temp dv_mins 0
+*if (clock_hour >= 7)
+  *set dv_hrs ((24 - clock_hour) + 7)
+*else
+  *set dv_hrs (7 - clock_hour)
+*if (clock_minute > 0)
+  *set dv_hrs (dv_hrs - 1)
+  *set dv_mins (60 - clock_minute)
+*set hours_to_pass dv_hrs
+*set minutes_to_pass dv_mins
+*set time_advance_call_id "dv_dawn_1"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*return
+
+*comment ----------------------------------------------------------------------------------
+*comment BEAT 4: BACK OFFICE RECKONING (dv_reckoning)
+*comment ----------------------------------------------------------------------------------
+
+*label dv_reckoning
+*temp dv_hint_pin ""
+*if (show_stat_hints)
+  *set dv_hint_pin " [Athletics / Intimidation DC 12]"
+*set scenery_subplace "generic_warehouse_undercroft"
+[b]◈ RUDGE & SONS: BACK OFFICE[/b]
+*line_break
+The narrow back office smells of damp ink, tallow, and cold salt air. A single oil lamp burns on a scarred oak desk beside an open iron strongbox. Behind it stands a thin man in his late thirties, clean-shaven, pale brown hair combed flat, wearing a grey wool coat with horn buttons. His fingers freeze over a stack of papers when you step inside.
+
+On the oak blotter between you sits the whole story in plain view: Hesta Rook's sister's little engraved metal seal next to a dish of blackened wax, a square carved printing block bearing a crude copy of Vael & Son's shop mark, and two mismatched Rudge & Sons buying books lying open side by side with their margin columns crossed out and rewritten in fresh ink.
+*if (a_key_pattern_book = "copied")
+
+  At the desk corner lie a fistful of torn pages covered in Vael's precise lock drawings and two freshly filed blank keys.
+*elseif (a_key_pattern_book = "stolen")
+
+  At the desk corner lies Master Vael's thick leather pattern book, propped open with three freshly filed blank keys.
+
+*if (dv_creel_named)
+  "Creel," you say, stopping a pace clear of the desk. "Doran Creel. Buying ahead of Ruth Hollis on the quay wasn't enough to plug Master Rudge's books before next week's audit."
+*else
+  You stop a pace clear of the desk, your eye catching the name inked inside the front leaf of the open buying book. "Doran Creel," you say evenly. "Buying ahead of Ruth Hollis on the quay wasn't enough to plug your own books, so you went after Vael's locks."
+*set met_doran_creel true
+
+Creel's jaw tightens. His eyes dart once to the shuttered window, then back to you. "That idiot I hired in Locksmiths' Close," he says, voice low and bitter. "I paid for lock patterns, not a woman's worthless trinket. Saw a little metal seal on a mint engraver's table, thought it was a mint coin stamp, and woke the whole close."
+
+He breathes out slowly, reaching into his inside coat pocket with two fingers visible. He sets a heavy leather pouch down on the blotter. It lands with a dull, dense clink.
+
+"Eight silver marks," Creel says quietly, tapping the edge of the pouch. "Every coin I scraped together to get upriver before Rudge checks the shelves. Take the silver. Take the girl's seal, the carved block, and the locksmith's pages. Leave me my two buying books to burn and let me reach the midnight barge. Nobody in the Middle Ward loses another copper."
+
+*choice
+  *if ((dv_yard_toughs_up) and ((not(has_iron_manacles)) and (not(dv_watch_ready))))
+    # Pin him to the desk before he bolts for his men.${dv_hint_pin}
+      *goto dv_reckoning_pin
+  *if ((not(dv_yard_toughs_up)) or ((has_iron_manacles) or (dv_watch_ready)))
+    # Hold him here and blow for the Watch at the customs gate.
+      *goto dv_end_watch
+  *if (dv_books_found)
+    # Take his buying books and hand them to Master Rudge at dawn.
+      *goto dv_end_rudge
+  # Take the eight silver marks and let him run for the barge. [8 SM]
+    *goto dv_end_hush
+
+*label dv_reckoning_pin
+*gosub_scene dice_engine roll_skill_check 12 "athletics" "" "intimidation" "" "" ""
+*if (check_success)
+  *goto dv_end_watch
+*else
+  You lunge across the oak blotter, but Creel shoves the heavy oil lamp straight into your chest and throws himself sideways through the rear canal door, shouting for his yard men as he goes. Glass shatters on the boards and flame licks across the dry papers before you can beat the sparks off your coat.
+  *page_break Get clear of the yard…
+  *goto dv_end_failed
+
+*comment ----------------------------------------------------------------------------------
+*comment BEAT 5: FOUR ENDINGS AND DAWN CLOSURE
+*comment ----------------------------------------------------------------------------------
+
+*label dv_end_watch
+*if (has_iron_manacles)
+  You snap your iron manacles over Creel's wrists before he can reach the lamp, locking him in his chair while you step to the doorway and blow two sharp blasts toward the customs gate.
+*else
+  You kick the office door shut, drop the iron latch, and hold Creel pinned behind his desk while you lean out the side shutter and shout down the lane to the Watch sentry at the customs arch.
+
+Within half a minute, heavy boots pound up the cobbles. Two Port Watch officers step into the office with lanterns raised. One takes in the carved Vael & Son printing block, the mismatched buying books, and Creel's grey coat, and reaches for his own chain. "We'll take him from here," the older officer says flatly. "Leave the lock drawings and the woman's seal on the counter at first light if you're claiming them, or walk up to the close with us now."
+*page_break Return to Locksmiths' Close at first light…
+*goto dv_dawn_watch
+
+*label dv_dawn_watch
+*gosub dv_advance_to_dawn
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *set death_location_name "Port Valen"
+  *goto_scene death death_screen
+*set scenery_subplace "middle_ward_close"
+[b]◈ THE LOCKSMITHS' CLOSE[/b]
+*line_break
+Morning light breaks sharp over the river cobbles. Inside Vael's open workshop, Hesta Rook holds her sister's little engraved seal in both palms for a long moment before sliding the cord back over her neck, her fingers steady at last.
+
+Vael lays the carved printing block on his bench anvil and splits it cleanly in two with one flat strike of his hammer.
+*if (a_key_pattern_book = "copied")
+
+  He checks every torn sheet you brought back, then locks them inside his iron chest. "Every customer on these pages can sleep easy," he says quietly.
+*elseif (a_key_pattern_book = "stolen")
+
+  He runs his thumb down the leather spine of his returned pattern book, then walks outside and wipes the chalked question mark clean off his slate.
+
+Down at the lodging door, Mistress Kess folds her hands over her register.
+*if (dv_entry_mode = "cold_lead")
+  She meets your eyes squarely without looking away. "You left a loose end before," she says dryly. "You tied it off properly tonight. My door stays open to you."
+*elseif (dv_entry_mode = "sting")
+  "With Creel in the cells, Ned can run honest wash-house bundles without looking over his shoulder," Kess says.
+*elseif (dv_entry_mode = "watch_tip")
+  "The Watch sergeant sent word that the boy gets off with a magistrate's warning now that the buyer is caught," Kess says.
+*else
+  "At least the close can sleep through the night again," Kess says with a crisp nod.
+
+Ruth Hollis sets three silver marks onto Vael's counter from her father's purse. "Quay carts ran clean with a full load this morning," she says with a brief grin.
+*if (not(dv_reward_claimed))
+  *set dv_reward_claimed true
+  *if (a_key_resolution = "strategic")
+    *set currency_add_amount 60
+  *else
+    *set currency_add_amount 50
+  *gosub_scene economy currency_add
+*set dv_quest_stage "resolved"
+*set dv_resolution "watch"
+*set dv_success true
+*gosub_scene calendar update_hub_condition
+*if (a_key_resolution = "strategic")
+
+  Vael adds three silver coins of his own. "You took no pay before when you chased the lead instead of a purse," he says plainly. "Take six now. You earned every bit."
+
+  [b][Reward: 6 Silver Marks | Buyer Arrested | Middle Ward Restored][/b]
+*else
+
+  Vael lays two silver coins beside Ruth's share. "My locks held, my trade's clean, and the bastard's answering to a magistrate. Five marks, as agreed."
+
+  [b][Reward: 5 Silver Marks | Buyer Arrested | Middle Ward Restored][/b]
+*page_break Step out into Locksmiths' Close…
+*goto_scene port_valen/port_valen_middle_ward mw_locksmiths_close
+
+*label dv_end_rudge
+You sweep Hesta's seal, the forged printing block, and Vael's papers into your satchel, then pick up both mismatched buying books off the desk. Creel lunges half out of his chair. "Give those back! Rudge will have me on a debtor barge before noon!"
+
+"You've got until first bell," you tell him coldly, backing out through the yard door with the books tucked tight under your arm. "After that, Master Rudge reads every page."
+*page_break Wait for seventh bell at Rudge & Sons…
+*goto dv_dawn_rudge
+
+*label dv_dawn_rudge
+*gosub dv_advance_to_dawn
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *set death_location_name "Port Valen"
+  *goto_scene death death_screen
+*set met_master_rudge true
+*set scenery_subplace "city_harbour"
+[b]◈ CARGO QUAY[/b]
+*line_break
+At seventh bell, a heavy older man with cropped grey whiskers and a thick brass key ring unlocks the front door of Rudge & Sons. You step up and lay both buying books open on his counter step.
+
+Master Rudge checks two columns, his face draining pale under his whiskers. "Fifty-four marks skimmed off my own freight purse," he whispers, slamming the cover shut. "Get my yard men. Strip Creel's name off every quay roll in Port Valen, and send word to Hollis and that locksmith that Rudge & Sons settles its own messes."
+*page_break Return to Locksmiths' Close…
+*goto dv_dawn_rudge_close
+
+*label dv_dawn_rudge_close
+*set scenery_subplace "middle_ward_close"
+[b]◈ THE LOCKSMITHS' CLOSE[/b]
+*line_break
+By mid-morning, word from the quay has already climbed the switchbacks. Hesta Rook slips her sister's seal back onto its cord with a shaky laugh of relief. Vael splits the carved printing block on his anvil and burns the splinters in his charcoal hearth.
+*if (a_key_pattern_book = "copied")
+
+  With the torn sheets back in his iron chest, he wipes the worry off his slate.
+*elseif (a_key_pattern_book = "stolen")
+
+  With his leather pattern book back under his counter, he wipes the chalked question mark off his slate.
+
+Mistress Kess gives a single crisp nod from the lodging step. "No Watch patrols on my porch, no court summons for the boy, and the man who paid for those keys is finished in Port Valen. Clean work, ${name}."
+
+Ruth Hollis counts three silver marks from her father's purse onto Vael's counter. "Master Rudge sent an apology note and cleared our quay buying slots before third bell," she says.
+*if (not(dv_reward_claimed))
+  *set dv_reward_claimed true
+  *if (a_key_resolution = "strategic")
+    *set currency_add_amount 60
+  *else
+    *set currency_add_amount 50
+  *gosub_scene economy currency_add
+*set dv_quest_stage "resolved"
+*set dv_resolution "rudge_ruined"
+*set dv_success true
+*gosub_scene calendar update_hub_condition
+*if (a_key_resolution = "strategic")
+
+  Vael sets three silver coins beside them. "You took no silver before when you chased the trail. Six marks, and my door's always open to you."
+
+  [b][Reward: 6 Silver Marks | Creel Ruined by Master Rudge | Middle Ward Restored][/b]
+*else
+
+  Vael adds two silver coins of his own. "Five marks, clean and settled."
+
+  [b][Reward: 5 Silver Marks | Creel Ruined by Master Rudge | Middle Ward Restored][/b]
+*page_break Step out into Locksmiths' Close…
+*goto_scene port_valen/port_valen_middle_ward mw_locksmiths_close
+
+*label dv_end_hush
+*if (not(dv_reward_claimed))
+  *set dv_reward_claimed true
+  *set currency_add_amount 80
+  *gosub_scene economy currency_add
+You lift the leather pouch off the blotter, weigh the eight silver marks in your palm, and stow it out of sight. With your other hand you sweep Hesta's little seal, the carved Vael & Son printing block, and any stolen lock drawings into your satchel, leaving only the two buying books on the desk.
+
+Creel does not wait for you to change your mind. He drops the two books straight into his cold stove, strikes a spill to the pages, and slips out the back door by the canal toward the midnight barges without looking back.
+*page_break Return to Locksmiths' Close at first light…
+*goto dv_dawn_hush
+
+*label dv_dawn_hush
+*gosub dv_advance_to_dawn
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *set death_location_name "Port Valen"
+  *goto_scene death death_screen
+*set scenery_subplace "middle_ward_close"
+[b]◈ THE LOCKSMITHS' CLOSE[/b]
+*line_break
+Hesta Rook cries out softly when you lay her sister's little seal on Kess's desk, catching it in both hands. Vael takes the carved printing block and smashes it flat on his anvil.
+*if (a_key_pattern_book = "copied")
+
+  He checks every torn page you brought back before locking them away.
+*elseif (a_key_pattern_book = "stolen")
+
+  He runs a hard thumb over his returned pattern book and wipes the question mark off his slate.
+
+"And the man who paid for all of this?" Vael asks, eyes steady on yours.
+
+"Gone onto a downriver barge before dawn," you answer plainly. "He won't be back in Port Valen."
+
+Vael studies your face for two slow seconds, then shuts his iron chest with a sharp clack. "My locks are safe and the girl has her seal. That'll have to do, since I'm not paying full bounty for a buyer who walked away." Up on Lantern Lane, Ruth Hollis nods that the quay squeeze stopped overnight, though Hollis holds his silver box shut. Inside Terrace Lodgings, Mistress Kess drops her spare keys back into her iron tin and snaps the lid down without looking up.
+*set dv_quest_stage "resolved"
+*set dv_resolution "hush_silver"
+*set dv_success true
+*gosub_scene calendar update_hub_condition
+
+[b][Reward: 8 Silver Marks | Stolen Property Returned | Buyer Escaped Justice][/b]
+*page_break Step out into Locksmiths' Close…
+*goto_scene port_valen/port_valen_middle_ward mw_locksmiths_close
+
+*label dv_end_failed
+*set scenery_subplace "port_valen_cargo_warehouse_watch"
+You stumble clear of Rudge & Sons' yard into the dark quayside lane, breath sawing in your ribs. Behind the timber fence, orange smoke curls up through the office chimney as papers and carved wood catch fire in the stove. By the time a Watch lantern turns up from the customs gate, the back office stands empty, the stove full of black ash, and the back door swinging loose in the tide wind.
+*page_break Face the morning in the Middle Ward…
+*goto dv_dawn_failed
+
+*label dv_dawn_failed
+*gosub dv_advance_to_dawn
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *set death_location_name "Port Valen"
+  *goto_scene death death_screen
+*set scenery_subplace "middle_ward_close"
+[b]◈ THE LOCKSMITHS' CLOSE[/b]
+*line_break
+Bad news climbs the switchbacks faster than you do. Before seventh bell, two men jumped Ruth Hollis's morning buying cart on the harbor road and took the store's silver box before she reached the quay. Up on Lantern Lane, Hollis bolts a second iron bar across his rear shutter in stony silence.
+*if (a_key_pattern_book = "copied")
+
+  Worse, Vael's missing pattern sheets never turned up. Word spreads before noon that the buyer fenced them in Dredge-End on his way out of the city.
+*elseif (a_key_pattern_book = "stolen")
+
+  Worse, Vael's leather pattern book never turned up. Word spreads before noon that the buyer fenced it in Dredge-End on his way out of the city, and two more Middle Ward shops cancel their orders before midday.
+
+Inside Terrace Lodgings, Hesta Rook sets her room key neatly on Mistress Kess's register. Her sister's seal is gone for good, and she is packing her trunk before nightfall. Neither Kess nor Vael asks you to stay.
+*set dv_quest_stage "resolved"
+*set dv_resolution "failed"
+*set dv_success false
+*set dv_ward_hit true
+*gosub_scene calendar update_hub_condition
+
+[b][Outcome: Creel Escaped | Hollis's Cart Hit | Hesta's Seal Lost | 0 Coin][/b]
+*page_break Step out into Locksmiths' Close…
+*goto_scene port_valen/port_valen_middle_ward mw_locksmiths_close
+
+*comment ----------------------------------------------------------------------------------
+*comment DEV HUB RESET HELPER: puts the quest back to its unstarted state with A Key for Every Door resolved.
+*comment ----------------------------------------------------------------------------------
+
+*label dev_reset_the_dry_vault
+*set a_key_quest_stage "resolved"
+*set a_key_resolved_day (campaign_day - 3)
+*set dv_quest_stage "unstarted"
+*set dv_resolution "none"
+*set dv_entry_mode ""
+*set dv_success false
+*set dv_reward_claimed false
+*set dv_ward_hit false
+*set dv_aftermath_heard false
+*set dv_has_passphrase false
+*set dv_dummy_book false
+*set dv_watch_ready false
+*set dv_lead_wharf_done false
+*set dv_lead_fountain_done false
+*set dv_lead_vault_done false
+*set dv_rudge_found false
+*set dv_creel_named false
+*set dv_books_found false
+*set dv_creel_seen false
+*set dv_creel_alerted false
+*set dv_fountain_traced false
+*set dv_vault_prepped false
+*set dv_alley_secured false
+*set dv_vault_inspect_tried false
+*set dv_vault_watch_tried false
+*set dv_yard_toughs_up false
+*set dv_one_foe false
+*set dv_enemy_adv false
+*set dv_asked_ruth false
+*set dv_asked_hesta false
+*set dv_asked_vael false
+*set met_ruth_hollis false
+*set met_doran_creel false
+*set met_errand_boy_ned false
+*set met_master_rudge false
+*return

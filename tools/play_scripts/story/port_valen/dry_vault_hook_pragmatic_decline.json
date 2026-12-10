@@ -1,0 +1,34 @@
+{
+  "_why": "THE DRY VAULT (2026-12-10): pragmatic finish. Hesta and Ruth wait in Hollis's store, the player first sees the store through this page (mw_store_seen), and 'give me a little time' leaves the quest offered, not active, and returns to Lantern Lane.",
+  "scene": "port_valen/MiddlewardQuest/the_dry_vault",
+  "label": "dv_hook_lantern",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "a_key_quest_stage": "resolved",
+    "a_key_resolution": "pragmatic",
+    "a_key_pattern_book": "recovered",
+    "mw_vael_seen": true,
+    "mw_store_seen": false
+  },
+  "steps": [
+    { "pick": "Give me a little time" }
+  ],
+  "watch": ["dv_quest_stage", "dv_entry_mode", "dv_has_passphrase", "dv_dummy_book", "met_ruth_hollis", "mw_store_seen"],
+  "expect": {
+    "vars": {
+      "dv_quest_stage": "offered",
+      "dv_entry_mode": "cold_lead",
+      "dv_has_passphrase": true,
+      "dv_dummy_book": false,
+      "met_ruth_hollis": true,
+      "mw_store_seen": true
+    },
+    "text": ["Hollis", "Ruth Hollis"]
+  }
+}

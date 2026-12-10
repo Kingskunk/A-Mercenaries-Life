@@ -147,6 +147,7 @@
     "forts/bounty_board": "fellgate",      // the bounty board page's fallback; a RULES entry by bty_origin picks another fort's own picture (Stonewatch)
     "longshade/longshade_dryad": "longshade_fluralainns_grove_regrowth",
     "port_valen/port_valen_silt_conduits": "silt_conduits",
+    "port_valen/MiddlewardQuest/the_dry_vault": "middle_ward",
     "alderford/wagon_lot": "river_carters_lot",
     "timbermouth/wagon_lot": "timber_wagon_lot",
     "port_valen/radiant/caravan_lot": "vale_gate_wagon_lot",
@@ -524,6 +525,7 @@
     function (s) { return (s.sceneName === "port_valen/port_valen_middle_ward" || /^port_valen\/MiddlewardQuest\//.test(s.sceneName)) && s.scenery_subplace === "middle_ward_lodgings" ? "generic_quiet_lodgings" : undefined; }, // Terrace Lodgings' ground-floor entry hall
     function (s) { return (s.sceneName === "port_valen/port_valen_middle_ward" || /^port_valen\/MiddlewardQuest\//.test(s.sceneName)) && s.scenery_subplace === "middle_ward_vael_shop" ? "generic_workshop_smithy" : undefined; }, // Vael & Son locksmith workshop
     function (s) { return (s.sceneName === "port_valen/port_valen_middle_ward" || /^port_valen\/MiddlewardQuest\//.test(s.sceneName)) && (s.scenery_subplace === "middle_ward_close" || s.scenery_subplace === "middle_ward_conduit_square") ? "middle_ward" : undefined; }, // Locksmiths' Close and Conduit Square
+    function (s) { return s.sceneName === "port_valen/MiddlewardQuest/the_dry_vault" && (s.scenery_subplace === "city_harbour" || s.scenery_subplace === "generic_trade_shop" || s.scenery_subplace === "generic_city_street" || s.scenery_subplace === "port_valen_cargo_warehouse_watch" || s.scenery_subplace === "generic_warehouse_undercroft") ? s.scenery_subplace : undefined; }, // The Dry Vault: Cargo Quay, Hollis's store and alley, Rudge & Sons yard and back office
     function (s) { return s.sceneName === "port_valen/port_valen_middle_ward" && s.scenery_subplace === "middle_ward_tavern" ? "generic_town_inn" : undefined; }, // the Wagoner's Rest hall and rooms
     function (s) { return s.sceneName === "port_valen/port_valen_middle_ward" && s.scenery_subplace === "middle_ward_bakehouse" ? "middle_ward_bakehouse" : undefined; }, // Mother Marda's communal bakehouse
     function (s) { return s.sceneName === "port_valen/port_valen_middle_ward" && s.scenery_subplace === "middle_ward_bathhouse" ? "middle_ward_bathhouse" : undefined; }, // Conduit Baths' tub room

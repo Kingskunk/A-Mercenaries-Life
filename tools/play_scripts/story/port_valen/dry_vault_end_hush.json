@@ -1,0 +1,39 @@
+{
+  "_why": "THE DRY VAULT (2026-12-10): Ending 3 (hush_silver) from cold_lead route. Pays 80c (8 SM), sets dv_success true, advances to 07:00 Morning, refresh-safe.",
+  "scene": "port_valen/MiddlewardQuest/the_dry_vault",
+  "label": "dv_reckoning",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Night",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "a_key_quest_stage": "resolved",
+    "a_key_resolution": "pragmatic",
+    "a_key_pattern_book": "recovered",
+    "dv_quest_stage": "active",
+    "dv_entry_mode": "cold_lead",
+    "copper": 0,
+    "silver": 0,
+    "gold": 0
+  },
+  "steps": [
+    { "pick": "Take the eight silver marks" }
+  ],
+  "watch": ["dv_quest_stage", "dv_resolution", "dv_success", "dv_reward_claimed", "met_doran_creel", "silver", "copper", "clock_time"],
+  "expect": {
+    "vars": {
+      "dv_quest_stage": "resolved",
+      "dv_resolution": "hush_silver",
+      "dv_success": true,
+      "dv_reward_claimed": true,
+      "met_doran_creel": true,
+      "silver": 8,
+      "copper": 0,
+      "clock_time": "07:00"
+    },
+    "text": ["Reward: 8 Silver Marks", "midnight barges"]
+  }
+}

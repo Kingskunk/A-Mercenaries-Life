@@ -1,0 +1,42 @@
+{
+  "_why": "THE DRY VAULT (2026-12-10): Ending 2 (rudge_ruined) from stolen_race route with dv_books_found. Sets met_master_rudge, pays 50c (5 SM), advances to 07:00 Morning, refresh-safe.",
+  "scene": "port_valen/MiddlewardQuest/the_dry_vault",
+  "label": "dv_reckoning",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Night",
+  "day": "Marketday",
+  "followScenes": true,
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "a_key_quest_stage": "resolved",
+    "a_key_resolution": "compromised",
+    "a_key_pattern_book": "stolen",
+    "dv_quest_stage": "active",
+    "dv_entry_mode": "stolen_race",
+    "dv_books_found": true,
+    "dv_creel_named": true,
+    "met_doran_creel": true,
+    "copper": 0,
+    "silver": 0,
+    "gold": 0
+  },
+  "steps": [
+    { "pick": "Take his buying books and hand them to Master Rudge" }
+  ],
+  "watch": ["dv_quest_stage", "dv_resolution", "dv_success", "dv_reward_claimed", "met_master_rudge", "silver", "copper", "clock_time"],
+  "expect": {
+    "vars": {
+      "dv_quest_stage": "resolved",
+      "dv_resolution": "rudge_ruined",
+      "dv_success": true,
+      "dv_reward_claimed": true,
+      "met_master_rudge": true,
+      "silver": 5,
+      "copper": 0,
+      "clock_time": "07:00"
+    },
+    "text": ["Fifty-four marks skimmed off my own freight purse", "Reward: 5 Silver Marks"]
+  }
+}

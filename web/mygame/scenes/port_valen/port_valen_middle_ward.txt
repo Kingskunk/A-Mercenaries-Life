@@ -310,6 +310,13 @@
       *if (vane_independent_operative)
         # ↦ Walk to the district picked on the sidebar. [port_valen:read]
           *goto_scene port_valen/port_valen port_valen_walk_picked
+  *if (((time_period = "Dusk") or (time_period = "Night")) and ((dv_quest_stage = "active") and (not(dv_lead_fountain_done))))
+    *if (dv_has_passphrase)
+      # Try the errand boy's signal by the south lion spout. [~45 min]
+        *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_lead_fountain_sting
+    *else
+      # Watch the lion fountain from Mother Marda's eaves. [~45 min]
+        *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_lead_fountain_stakeout
   # Travel to another district in the city.
     *goto_scene port_valen/port_valen port_valen_travel
   *if (vane_independent_operative)
@@ -457,8 +464,15 @@ An arched stone tunnel from Conduit Square opens onto a quiet, clean courtyard p
 *if ((wisdom >= 13) or (origin = "outlaw"))
   You clock the security of the close, and you clock it fast: whoever is standing at the tunnel mouth is standing where he must be seen and heard, and whoever wants this courtyard emptied has to walk every step of it in the open. The ground-floor windows of Terrace Lodgings aren't fitted with common slide-bolts either; they carry Vael's heavy rim-locks with hardened iron inserts designed specifically to break a thief's wedge.
 
-*comment ── LAYER 5: AFTERMATH (A Key for Every Door; standing lines, no one-shot flag, so a Stats refresh redraws the same page) ──
-*if (a_key_quest_stage = "resolved")
+*comment ── LAYER 5: AFTERMATH (The Dry Vault supersedes A Key for Every Door without altering a_key_* flags) ──
+*if (dv_quest_stage = "resolved")
+  *if ((dv_resolution = "watch") or (dv_resolution = "rudge_ruined"))
+    A hand-lettered card sits propped in the lodging door's window: every key in the house accounted for, each one handed over in person. Across the cobbles, Vael's workshop slate is wiped clean under the warranty line, carrying a fresh chalk note: [i]Keys cut for the holder only.[/i]
+  *elseif (dv_resolution = "hush_silver")
+    Vael's workshop slate is wiped clean under the warranty line, and his benches hum with ordinary work. Across the cobbles, Mistress Kess's lodging window is bare, her ring of spare keys locked away inside an iron tin behind the desk.
+  *else
+    A fresh chalked card hangs in the lodging door's window advertising a second-floor room to let. Across the close, Vael's workshop slate hangs bare beneath the warranty line, and fewer customers stand at his counter.
+*elseif (a_key_quest_stage = "resolved")
   *if (a_key_kess_favor)
     A hand-lettered card is propped in the lodging door's window: every key in the house accounted for, each one handed over in person.
   *if (a_key_vael_favor)
@@ -484,10 +498,18 @@ An arched stone tunnel from Conduit Square opens onto a quiet, clean courtyard p
   *if (day_of_week = "Hallowday")
     *set vael_shut_label "The workshop is shuttered for the holy day. Read the slate sign."
 
+*temp dv_prereq_ok ((a_key_quest_stage = "resolved") and ((a_key_resolved_day = 0) or (campaign_day >= (a_key_resolved_day + 1))))
+
 *choice
   *if (a_key_quest_stage = "active") or (a_key_quest_stage = "offered")
     # Go back to Kess's desk and the matter of Hesta's door.
       *goto_scene port_valen/MiddlewardQuest/a_key_for_every_door a_key_return
+  *if ((vael_open) and ((dv_prereq_ok) and ((dv_quest_stage = "unstarted") and (a_key_resolution != "pragmatic"))))
+    # Step into Vael's shop, where a woman in a canvas coat is talking to Vael.
+      *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_hook
+  *if ((vael_open) and ((dv_quest_stage = "offered") or (dv_quest_stage = "active")))
+    # Check in at Vael's shop about the wharf buyer.
+      *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_checkin
   *if (mw_rent_active) and (campaign_day <= mw_rent_expiry_day)
     # Enter Terrace Lodgings.
       *goto mw_lodgings_entry
@@ -704,6 +726,9 @@ The workshop is one long room, warm from the charcoal hearth at the back. Oak be
   "Vael," he says, his voice quiet, dry, and flat with certainty. He gestures with the tip of his file toward the wall. "Those boards are displays, traveler. A lock worth having is forged for the door it keeps, not bought off a cart. If you want portable security—padlocks, bolts, or cuffs—look through the trays. The price is inked on the tag. Don't haggle with the brass."
 *else
    Vael has a brass padlock clamped in his bench vise. He tests the key with a practiced flick of his wrist, listening to the internal clicks with his head tilted, before setting the file aside as you step up to the counter.
+   *if (((a_key_quest_stage = "resolved") and ((a_key_resolved_day = 0) or (campaign_day >= (a_key_resolved_day + 1)))) and ((a_key_resolution = "pragmatic") and (dv_quest_stage = "unstarted")))
+
+     He glances up from his vise. "Hollis's daughter came through here this morning asking for the man who heard that errand boy shout her father's name. If you want her business, she's up on Lantern Lane."
 
 *gosub mw_vael_open_panel
 
@@ -2073,6 +2098,9 @@ Here the wall is newer and higher, faced in pale limestone, and the trunk road p
 The lane climbs from Conduit Square in a slow curve. Deep slate eaves roof both sides so the goods stay dry, and every shopfront has an iron bracket over its door for a horn lantern.
 
 Hollis & Daughters has the widest front, a bay of small glass panes under a board reading [i]"Hollis & Daughters. General Goods."[/i] Beside it are a cloth-and-boot counter, a candle-and-lamp-oil counter under a copper lantern sign, and a narrow stall selling paper, ink, and sealing wax. At the head of the lane, a gap between two workshops opens into a dead-end close, and the smell of wormwood and pine resin drifts out of it.
+*if (dv_ward_hit)
+
+  A second heavy iron bar is bolted across the rear storeroom shutter of Hollis & Daughters, and the store's loading cart sits chained tight beside the step.
 
 *if (((time_period = "Night") or (time_period = "Pre-Dawn")) or (time_period = "Dusk")) or (((weather_severity >= 3) and (weather_cold)) or (day_of_week = "Hallowday"))
   *comment Closed: Night, Pre-Dawn, Dusk, Hallowday, or a Blizzard
@@ -2087,6 +2115,9 @@ Hollis & Daughters has the widest front, a bay of small glass panes under a boar
     The shutters are barred for the holy day. The lane is quiet except for the cathedral bells carrying down from the Heights.
 
   *choice
+    *if ((not((weather_severity >= 3) and (weather_cold))) and ((dv_quest_stage = "active") and (not(dv_lead_vault_done))))
+      # Check the rear alley behind Hollis & Daughters. [~20 min]
+        *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_lead_vault
     # Read the signs on the shuttered counters.
       Slate boards hang beside each door. The one on the general store reads: [i]"Hollis & Daughters. Open at Seventh Bell. Nothing Sold on Credit."[/i] The candle counter's says only: [i]"Oil by the pint. Wicks by the dozen."[/i]
       *choice
@@ -2147,6 +2178,12 @@ Hollis & Daughters has the widest front, a bay of small glass panes under a boar
     The lane is slow. Shopkeepers sit in their doorways between customers.
 
   *choice
+    *if (((a_key_quest_stage = "resolved") and ((a_key_resolved_day = 0) or (campaign_day >= (a_key_resolved_day + 1)))) and ((a_key_resolution = "pragmatic") and (dv_quest_stage = "unstarted")))
+      # Step into Hollis's store, where Hesta Rook waits by the window.
+        *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_hook_lantern
+    *if ((dv_quest_stage = "active") and (not(dv_lead_vault_done)))
+      # Check the rear alley behind Hollis & Daughters. [~20 min]
+        *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_lead_vault
     *if (mw_store_seen)
       # Go into [b]Hollis & Daughters[/b] to see Hollis.
         *goto mw_hollis_store
@@ -3713,6 +3750,8 @@ You take a bench in the hot room, where the steam is so thick that faces are onl
     *set mw_gossip_pick 9
   *elseif ((wwr_quest_stage = "resolved") and (not(wwr_aftermath_heard)))
     *set mw_gossip_pick 10
+  *elseif ((dv_quest_stage = "resolved") and (not(dv_aftermath_heard)))
+    *set mw_gossip_pick 11
   *elseif (((dry_lion_quest_stage = "unstarted") and dry_lion_hook_seen) and not(dry_lion_rumor_heard))
     *set mw_gossip_pick 1
   *elseif ((dry_lion_quest_stage = "resolved") and (not(dry_lion_aftermath_heard)))
@@ -3754,6 +3793,16 @@ You take a bench in the hot room, where the steam is so thick that faces are onl
     "Somebody signed Keldmer's paper for silver and left forty families carrying buckets," a voice says flatly. Nobody laughs. A wooden ladle clacks hard against a tub rim.
   *else
     "Keldmer walked out of Locksmiths' Close without dropping a copper," a washerwoman sighs. "The yard lost its water for good, and the landlord didn't lose a night's sleep."
+*elseif (mw_gossip_pick = 11)
+  *set dv_aftermath_heard true
+  *if (dv_resolution = "watch")
+    "Heard the Port Watch hauled Rudge's chief buyer out of his own office in irons," a voice says through the steam. "Good," another answers. "Hollis's carts came up the hill full this morning for the first time in a month."
+  *elseif (dv_resolution = "rudge_ruined")
+    "Old Master Rudge struck his own buyer off every quay roll in the city before third bell," someone murmurs. "Fifty marks short in his freight purse, they say, and trying to make it back off Vael's locks."
+  *elseif (dv_resolution = "hush_silver")
+    "That buyer down at Rudge & Sons vanished onto a midnight barge," a voice says low. "Hollis's daughter got her quay lots back, though Vael isn't smiling about the man walking free."
+  *else
+    "Two men jumped Ruth Hollis's buying cart on the switchbacks before seventh bell," someone mutters. "Took the store's silver box, and that mint engraver over at Kess's house is packing her trunk."
 *elseif (mw_gossip_pick = 8)
   *goto_scene port_valen/varren_quests/varren_errand slasher_rumor_baths
 *elseif (mw_gossip_pick = 9)
@@ -3818,6 +3867,8 @@ You take a bench in the hot room, where the steam is so thick that faces are onl
 *if ((wwr_quest_stage = "resolved") and (not(wwr_resolution = "failed")))
   *set quests_finished + 1
 *if ((a_key_quest_stage = "resolved") and (not(a_key_resolution = "compromised")))
+  *set quests_finished + 1
+*if (dv_success)
   *set quests_finished + 1
 *comment Ambrose's Deep-Wood Order (the user, 2026-11-01): ONLY THE FIRST delivered order counts, once. The seasonal repeats are a radiant job and pay silver only (they replace the 2026-10-19 ruling that every repeat added one). amb_orders_done only goes up, so any delivery means the first is done.
 *if (amb_orders_done > 0)

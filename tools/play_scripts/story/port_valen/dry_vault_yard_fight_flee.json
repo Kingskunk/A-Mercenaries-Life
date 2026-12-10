@@ -1,0 +1,33 @@
+{
+  "_why": "THE DRY VAULT (2026-12-10): Beat 3 intimidation pass without Watch ready drops to 1 foe (Heavy Yard Guard), then fleeing routes to dv_end_failed.",
+  "scene": "port_valen/MiddlewardQuest/the_dry_vault",
+  "label": "dv_approach",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Night",
+  "day": "Marketday",
+  "rand": "high",
+  "followScenes": true,
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "dv_quest_stage": "active",
+    "dv_entry_mode": "copied_race",
+    "dv_rudge_found": true,
+    "dv_watch_ready": false
+  },
+  "steps": [
+    { "pick": "Step into the lamp" },
+    { "pick": "Break off and run" }
+  ],
+  "watch": ["combat_outcome", "dv_one_foe", "dv_resolution", "dv_ward_hit"],
+  "expect": {
+    "vars": {
+      "combat_outcome": "fled",
+      "dv_one_foe": true,
+      "dv_resolution": "failed",
+      "dv_ward_hit": true
+    },
+    "text": ["orange smoke curls up through the office chimney"]
+  }
+}
