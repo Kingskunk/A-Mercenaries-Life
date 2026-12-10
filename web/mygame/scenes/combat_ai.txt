@@ -1844,6 +1844,7 @@
   *set combat_ally_cast_place {(fpacs_p & "cast_picked_place")}
   *return
 *temp fpacs_k 1
+*temp fpacs_note ""
 *comment SETTING THE GREASE ALIGHT, ally side (2026-11-25): the enemy it fights stands in a Grease patch that neither the player nor another ally stands in, so a fire spell
 *comment it would cast at that enemy is cast on a roll of its profile's ignite chance (70), as an enemy does (fight_pick_enemy_spell). A miss falls through to the ordinary pick.
 *temp fpacs_epos {(("combat_enemy" & fpacs_e) & "_position")}
@@ -1874,7 +1875,6 @@
       *goto fpacs_fire_loop
     *label fpacs_fire_done
     *set fpacs_k 1
-*temp fpacs_note ""
 *label fpacs_loop
 *if (fpacs_k <= 3)
   *temp fpacs_id {(fpacs_p & ("cast_spell_" & fpacs_k))}
