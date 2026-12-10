@@ -525,7 +525,18 @@
     function (s) { return (s.sceneName === "port_valen/port_valen_middle_ward" || /^port_valen\/MiddlewardQuest\//.test(s.sceneName)) && s.scenery_subplace === "middle_ward_lodgings" ? "generic_quiet_lodgings" : undefined; }, // Terrace Lodgings' ground-floor entry hall
     function (s) { return (s.sceneName === "port_valen/port_valen_middle_ward" || /^port_valen\/MiddlewardQuest\//.test(s.sceneName)) && s.scenery_subplace === "middle_ward_vael_shop" ? "generic_workshop_smithy" : undefined; }, // Vael & Son locksmith workshop
     function (s) { return (s.sceneName === "port_valen/port_valen_middle_ward" || /^port_valen\/MiddlewardQuest\//.test(s.sceneName)) && (s.scenery_subplace === "middle_ward_close" || s.scenery_subplace === "middle_ward_conduit_square") ? "middle_ward" : undefined; }, // Locksmiths' Close and Conduit Square
-    function (s) { return s.sceneName === "port_valen/MiddlewardQuest/the_dry_vault" && (s.scenery_subplace === "city_harbour" || s.scenery_subplace === "generic_trade_shop" || s.scenery_subplace === "generic_city_street" || s.scenery_subplace === "port_valen_cargo_warehouse_watch" || s.scenery_subplace === "generic_warehouse_undercroft") ? s.scenery_subplace : undefined; }, // The Dry Vault: Cargo Quay, Hollis's store and alley, Rudge & Sons yard and back office
+    function (s) {
+      if (s.sceneName !== "port_valen/MiddlewardQuest/the_dry_vault") return;
+      switch (s.scenery_subplace) {
+        case "port_valen_cargo_warehouse_watch": return "rudge_shipping_yard"; // earlier yard saves
+        case "generic_warehouse_undercroft": return "generic_counting_house_office"; // earlier back-office saves
+        case "rudge_shipping_yard":
+        case "generic_counting_house_office":
+        case "city_harbour":
+        case "generic_trade_shop":
+        case "generic_city_street": return s.scenery_subplace;
+      }
+    },
     function (s) { return s.sceneName === "port_valen/port_valen_middle_ward" && s.scenery_subplace === "middle_ward_tavern" ? "generic_town_inn" : undefined; }, // the Wagoner's Rest hall and rooms
     function (s) { return s.sceneName === "port_valen/port_valen_middle_ward" && s.scenery_subplace === "middle_ward_bakehouse" ? "middle_ward_bakehouse" : undefined; }, // Mother Marda's communal bakehouse
     function (s) { return s.sceneName === "port_valen/port_valen_middle_ward" && s.scenery_subplace === "middle_ward_bathhouse" ? "middle_ward_bathhouse" : undefined; }, // Conduit Baths' tub room
