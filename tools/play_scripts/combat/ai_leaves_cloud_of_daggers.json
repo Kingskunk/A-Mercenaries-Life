@@ -1,0 +1,52 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "seed": 2,
+  "preset": "Cadre Force-Weaver",
+  "_why": "AI and Cloud of Daggers (2026-12-10): an archer a step away finds the blades on its spot and steps out of them (leave_daggers), even with the wizard close enough to threaten it.",
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "character_level": 3,
+    "spell_slots_max_1": 4,
+    "spell_slots_1": 4,
+    "spell_slots_max_2": 2,
+    "spell_slots_2": 2,
+    "combat_lib_1": "archer",
+    "combat_no_flee": true,
+    "wizard_spell_2": "cloud_of_daggers",
+    "held_cloud_of_daggers": true,
+    "prepared_cloud_of_daggers": true,
+    "combat_enemy_range": 1,
+    "combat_ai_trace": true,
+    "combat_enemy_hp_override": 60
+  },
+  "steps": [
+    {
+      "pick": "[Cloud of Daggers: 2nd level]"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_position",
+    "combat_terrain1_position",
+    "combat_terrain1_type",
+    "combat_enemy1_hp"
+  ],
+  "expect": {
+    "text": [
+      "Archer Steps Out of the Blades"
+    ],
+    "trace": [
+      "→ away (leave_daggers)"
+    ]
+  }
+}

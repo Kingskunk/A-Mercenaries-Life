@@ -13799,7 +13799,7 @@ ${fes_banner}
       *line_break
       *set combat_turn_advanced_this_page true
     *elseif (cnt_stun_stop)
-      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: a condition takes the turn (stunned, held, laughing, asleep or spellbound)"
+      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: a condition takes the turn (stunned, held, laughing, asleep, spellbound or retching)"
       *comment The stun gate has already printed it; the turn is spent.
       *set combat_turn_advanced_this_page true
     *elseif (cnt_restrain_stop)
@@ -13945,6 +13945,10 @@ ${fes_banner}
           [b][🧊 ${combat_enemy_name} Steps Off the Ice — ${combat_range_display_name}][/b]
         *if (combat_ai_terrain_step_reason = "leave_fire")
           [b][🔥 ${combat_enemy_name} Steps Out of the Flames | ${combat_range_display_name}][/b]
+        *if (combat_ai_terrain_step_reason = "leave_daggers")
+          [b][🗡️ ${combat_enemy_name} Steps Out of the Blades | ${combat_range_display_name}][/b]
+        *if (combat_ai_terrain_step_reason = "leave_stinking_cloud")
+          [b][💨 ${combat_enemy_name} Steps Out of the Gas | ${combat_range_display_name}][/b]
         *if (combat_ai_terrain_step_reason = "douse_in_water")
           [b][💧 ${combat_enemy_name} Steps Into the Water | ${combat_range_display_name}][/b]
         *line_break
@@ -14234,6 +14238,10 @@ ${fes_banner}
           [b][🧊 ${combat_enemy_name} Steps Off the Ice — ${combat_range_display_name}][/b]
         *if (combat_ai_terrain_step_reason = "leave_fire")
           [b][🔥 ${combat_enemy_name} Steps Out of the Flames | ${combat_range_display_name}][/b]
+        *if (combat_ai_terrain_step_reason = "leave_daggers")
+          [b][🗡️ ${combat_enemy_name} Steps Out of the Blades | ${combat_range_display_name}][/b]
+        *if (combat_ai_terrain_step_reason = "leave_stinking_cloud")
+          [b][💨 ${combat_enemy_name} Steps Out of the Gas | ${combat_range_display_name}][/b]
         *if (combat_ai_terrain_step_reason = "douse_in_water")
           [b][💧 ${combat_enemy_name} Steps Into the Water | ${combat_range_display_name}][/b]
         *line_break
@@ -14585,6 +14593,10 @@ ${fes_banner}
               [b][🧊 ${combat_attacker_name} Steps Off the Ice][/b]
             *if (combat_ai_terrain_step_reason = "leave_fire")
               [b][🔥 ${combat_attacker_name} Steps Out of the Flames][/b]
+            *if (combat_ai_terrain_step_reason = "leave_daggers")
+              [b][🗡️ ${combat_attacker_name} Steps Out of the Blades][/b]
+            *if (combat_ai_terrain_step_reason = "leave_stinking_cloud")
+              [b][💨 ${combat_attacker_name} Steps Out of the Gas][/b]
             *line_break
         *if (not(cnt_a_weapon = "ranged"))
           *gosub_scene combat_ai combat_choose_terrain_step "ally" cnt_slot cnt_a_target_position true false

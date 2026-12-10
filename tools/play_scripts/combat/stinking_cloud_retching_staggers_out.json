@@ -1,0 +1,50 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "seed": 5,
+  "preset": "Cadre Dread Warlock",
+  "_why": "Stinking Cloud, 2024 rules (2026-12-10): a swordsman two steps off fails its Constitution save; retching costs its action but not its move, so it staggers one step out of the gas toward the warlock.",
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "character_level": 5,
+    "combat_lib_1": "swordsman",
+    "combat_no_flee": true,
+    "warlock_patron": "fiend",
+    "warlock_patron_title": "The Fiend",
+    "feature_fiend_spells": true,
+    "pact_slots_max": 2,
+    "pact_slots": 2,
+    "pact_slot_level": 3,
+    "combat_enemy_range": 2,
+    "combat_enemy_hp_override": 60,
+    "combat_ai_trace": true
+  },
+  "steps": [
+    {
+      "pick": "[Stinking Cloud]"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_position",
+    "combat_terrain1_position",
+    "combat_stinking_retching"
+  ],
+  "expect": {
+    "text": [
+      "Swordsman is Retching: no action, staggers out of the gas"
+    ],
+    "vars": {
+      "combat_enemy1_position": 4
+    }
+  }
+}

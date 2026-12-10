@@ -292,6 +292,14 @@
     *if (cstd_type = "ice")
       *set combat_ai_terrain_score - 3
       *set combat_ai_terrain_reason "avoid_ice"
+    *comment Cloud of Daggers and Stinking Cloud (2026-12-10): blades that cut whoever ends a turn there, and gas that can take a turn, so both score like grease.
+    *comment The same scoring serves enemies and allies, so neither side walks into them or lingers.
+    *if (cstd_type = "daggers")
+      *set combat_ai_terrain_score - 3
+      *set combat_ai_terrain_reason "avoid_daggers"
+    *if (cstd_type = "stinking_cloud")
+      *set combat_ai_terrain_score - 3
+      *set combat_ai_terrain_reason "avoid_stinking_cloud"
     *if ((cstd_type = "water") and (cstd_burning))
       *set combat_ai_terrain_score + 3
       *set combat_ai_terrain_reason "douse_in_water"
@@ -521,6 +529,10 @@
     *set combat_ai_terrain_step_reason "leave_fire"
   *if (ccts_current_reason = "avoid_ice")
     *set combat_ai_terrain_step_reason "leave_ice"
+  *if (ccts_current_reason = "avoid_daggers")
+    *set combat_ai_terrain_step_reason "leave_daggers"
+  *if (ccts_current_reason = "avoid_stinking_cloud")
+    *set combat_ai_terrain_step_reason "leave_stinking_cloud"
 *comment WEIGHTED (2026-11-25, the user: no predictable robots). A step that scores better than staying is taken on a roll, not always: 50% and 15% more for each point it
 *comment beats staying by, at most 95% (leaving grease or fire, 3 points, is 95; Cover, 1 point, 65; High Ground, 2, 80). A failed roll is a hesitation: the actor stays put.
 *comment A HIGH roll takes the step (it needs more than 100 less the chance), so a play script run with high dice sees the AI act as designed. One roll per actor per page
@@ -666,7 +678,7 @@
         *set ccrts_found_safe_step true
       *comment Leaving a web or grease (2026-11-21) is kept even with no safe tile in reach, as long as it is no more exposed than staying: otherwise a
       *comment threatened archer stood in grease to slip, every turn, because the lane had nowhere a melee foe could not reach.
-      *if ((not(ccrts_keep_terrain_step)) and (((combat_ai_terrain_step_reason = "leave_web") or (combat_ai_terrain_step_reason = "leave_grease")) or ((combat_ai_terrain_step_reason = "leave_fire") or (combat_ai_terrain_step_reason = "leave_ice"))))
+      *if ((not(ccrts_keep_terrain_step)) and (((combat_ai_terrain_step_reason = "leave_web") or (combat_ai_terrain_step_reason = "leave_grease")) or (((combat_ai_terrain_step_reason = "leave_fire") or (combat_ai_terrain_step_reason = "leave_ice")) or ((combat_ai_terrain_step_reason = "leave_daggers") or (combat_ai_terrain_step_reason = "leave_stinking_cloud")))))
         *if (combat_ai_melee_threat_level <= ccrts_current_threat)
           *set ccrts_keep_terrain_step true
           *set ccrts_found_safe_step true
@@ -1123,6 +1135,15 @@
 *comment opening
 *gosub combat_score_opening cso_kind cso_slot cso_d
 *temp cso_opening combat_score_opening_v
+*comment concentration (2026-12-10, the user: both sides): a candidate holding a concentration spell (the player, an ally or an enemy) is worth hitting to break it.
+*temp cso_conc_id "none"
+*if (cso_kind = "player")
+  *set cso_conc_id combat_player_concentrating
+*else
+  *set cso_conc_id {(cso_p & "concentrating")}
+*temp cso_conc 0
+*if (not((cso_conc_id = "none") or (cso_conc_id = "")))
+  *set cso_conc 10
 *comment The total, each factor times the profile's weight for it.
 *temp cso_t_close (cso_close * combat_behavior_tw_close)
 *temp cso_t_wounded (cso_wounded * combat_behavior_tw_wounded)
@@ -1132,7 +1153,8 @@
 *temp cso_t_isolated (cso_isolated * combat_behavior_tw_isolated)
 *temp cso_t_current (cso_current * combat_behavior_tw_current)
 *temp cso_t_opening (cso_opening * combat_behavior_tw_opening)
-*temp cso_score (((((cso_t_close + cso_t_wounded) + (cso_t_drop + cso_t_payback)) + (cso_t_soft + cso_t_isolated)) + cso_t_current) + cso_t_opening)
+*temp cso_t_conc (cso_conc * combat_behavior_tw_conc)
+*temp cso_score ((((((cso_t_close + cso_t_wounded) + (cso_t_drop + cso_t_payback)) + (cso_t_soft + cso_t_isolated)) + cso_t_current) + cso_t_opening) + cso_t_conc)
 *comment The factors that counted, in a fixed order: the winner's become combat_score_reason, and every candidate's go in the decision trace.
 *temp cso_sep ""
 *temp cso_reason ""
@@ -1141,6 +1163,9 @@
   *set cso_sep ", "
 *if (cso_t_drop > 0)
   *set cso_reason "${cso_reason}${cso_sep}can drop ${cso_t_drop}"
+  *set cso_sep ", "
+*if (cso_t_conc > 0)
+  *set cso_reason "${cso_reason}${cso_sep}break ${cso_conc_id} ${cso_t_conc}"
   *set cso_sep ", "
 *if (cso_t_opening > 0)
   *set cso_reason "${cso_reason}${cso_sep}opening ${cso_t_opening}"

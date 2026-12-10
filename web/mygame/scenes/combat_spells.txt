@@ -2830,12 +2830,56 @@ You fling a bead of yellow murk at ${combat_enemy_epithet}, and it swells into a
 *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
 *if (check_success)
   *set combat_stinking_retching true
-  $!{combat_enemy_epithet} doubles over in the yellow fog, retching and helpless.
-  *line_break
-  [b][🤢 ${sct_name} is Retching: turn lost][/b]
+  *comment 2024 rules (2026-12-10): retching costs the action and bonus action, not the move. So a foe with clear ground beside it staggers one step out of the gas
+  *comment (toward you for a melee fighter, away for a ranged one; the other side if that one is gassed too). One sharing a tile with you or an ally stays put.
+  *temp sct_out 0
+  *gosub_scene combat_ai ai_player_side_at sct_pos
+  *if ((not(combat_ai_own_side_here)) and (not(combat_lane_player_position = sct_pos)))
+    *temp sct_dir 1
+    *if (combat_lane_player_position < sct_pos)
+      *set sct_dir (0 - 1)
+    *if ({(sct_p & "weapon_type")} = "ranged")
+      *set sct_dir (0 - sct_dir)
+    *temp sct_try (sct_pos + sct_dir)
+    *gosub stinking_cloud_clear_spot sct_slot sct_try
+    *if (combat_stinking_clear)
+      *set sct_out sct_try
+    *else
+      *set sct_try (sct_pos - sct_dir)
+      *gosub stinking_cloud_clear_spot sct_slot sct_try
+      *if (combat_stinking_clear)
+        *set sct_out sct_try
+  *if (sct_out > 0)
+    *gosub_scene combat_movement combat_lane_move_enemy_to_position sct_slot sct_out
+    $!{combat_enemy_epithet} doubles over in the yellow fog, retching, and staggers blindly out of it.
+    *line_break
+    [b][🤢 ${sct_name} is Retching: no action, staggers out of the gas][/b]
+  *else
+    $!{combat_enemy_epithet} doubles over in the yellow fog, retching and helpless.
+    *line_break
+    [b][🤢 ${sct_name} is Retching: turn lost][/b]
 *else
   [b][💨 ${sct_name} holds their breath through the fog][/b]
 *line_break
+*return
+
+*comment Is lane spot scs_pos one a retching foe (enemy slot scs_slot) can stagger to: inside the lane, open to it (combat_ai_terrain_destination_is_legal), and not in a Stinking Cloud.
+*label stinking_cloud_clear_spot
+*params scs_slot scs_pos
+*set combat_stinking_clear false
+*if ((scs_pos < combat_lane_min_position) or (scs_pos > combat_lane_max_position))
+  *return
+*gosub_scene combat_ai combat_ai_terrain_destination_is_legal "enemy" scs_slot scs_pos
+*if (not(combat_ai_terrain_destination_legal))
+  *return
+*temp scs_i 1
+*label stinking_cloud_clear_spot_loop
+*if (scs_i <= combat_terrain_slot_cap)
+  *if (({(("combat_terrain" & scs_i) & "_type")} = "stinking_cloud") and ({(("combat_terrain" & scs_i) & "_position")} = scs_pos))
+    *return
+  *set scs_i + 1
+  *goto stinking_cloud_clear_spot_loop
+*set combat_stinking_clear true
 *return
 
 *label resolve_cast_shatter
