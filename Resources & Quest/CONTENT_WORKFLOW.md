@@ -398,6 +398,7 @@ To generate Lorebook portraits through the free MemPalace ↔ Perchance bridge (
    - **Keep:** age, skin, hair, eyes, scars, and upper-body clothing/collars.
    - **Strip:** backstory, waist-level gear (belts, aprons with tools, satchels, canes), small props (quills/chalk behind ears, pipes, knives), small faction insignia/badges/emblems/pendants, and surface splatters/particles (salt crystals, flour dust, sparks).
    - **Lighting:** use `"warm low-key amber lighting, dark moody background"` (never `"candlelight"`, which draws literal candles).
+   - **Style wording:** use `"oil portrait style"` and `"rich oil brushwork"` — never the word `"painting"` (`"oil painting"`, `"master oil painting brushwork"`), which triggers faux artist signatures in the bottom corners.
 2. `node tools/gen_portraits.js --batch 3` — generates up to 3 missing `.webp` portraits into `portraits/` (run `node tools/gen_portraits.js --list` to see what is missing).
 3. Review the generated `.webp` files, delete any duds and re-run `--batch` (or `--ids <id> --force` to reroll one), then run `node tools/build_app.js` to pack them into `dist/`.
 
