@@ -40,7 +40,7 @@ The column marches out at first light, four hundred strong, boots churning the f
 
 By early afternoon the road gives out, and the column slogs the last miles along a raised dirt track through flat, half-drowned farmland gone to reed and standing water. The smell changes before the dike comes into view: wet rot, foul mud, and something faintly sweet underneath.
 
-The Black Sinks Causeway is an old imperial dike-road of fitted grey stone, once wide enough for freight wagons and left to rot for decades. Sinking peat and seasonal floods have collapsed its outer shoulders into the marsh, leaving only a crowned centerline where heavy wagons can crawl single-file above the waist-deep bog. On both sides, foul water chokes with dead reeds, rotting stakes, and low crumbling wing-walls. At the far end, where the road widens onto a limestone toll apron, a squat stone gatehouse straddles the breach. Thin, ragged shapes line its parapet, hefting whatever passes for a weapon among former farmers and dockhands.
+The Black Sinks Causeway is an old imperial dike-road of fitted grey stone, once wide enough for freight wagons and left to rot for decades. Sinking peat and seasonal floods have collapsed its outer shoulders into the marsh, leaving only a crowned centerline where heavy wagons can crawl single-file above the waist-deep bog. On both sides, foul water chokes with dead reeds, rotting stakes, and low crumbling wing-walls. At the far end, where the road widens onto a limestone toll apron, a squat stone gatehouse straddles the breach. An Aruaca shaman kneels on the toll apron and lays a palm against the stone. Her voice carries over the water. She calls a name, waits for the archers on the wall to answer, then calls another. When she stands, the last archer takes his place above the gate.
 
 The company splits into its three divisions. The Vanguard forms dead center on the causeway stone, shields locked shoulder to shoulder. Out on the flanks, the Scout Company eases off the track into the waist-deep reeds. Well back by the baggage train, the handful of Cadre casters hold in reserve beneath the quartered raven banner where Captain Joshua Vane sits his horse on a dry peat knoll.
 
@@ -448,7 +448,7 @@ She glances back at you, waiting. Your turn.
   *else
     You move up from the reserve at a steady half-run, close enough to support the breach without getting caught in the crush. Ahead, the Vanguard presses the front timber while Scout Company shapes emerge from the reeds on the left, just as the plan called for.
 
-A gap in the broken gate spills three defenders out to meet you, gaunt and desperate, armed with a rusted billhook, a sharpened broken oar, and a length of chain wrapped around one fist. One is missing two fingers. None look like soldiers, yet all three fight with the flat violence of cornered folk.
+Three Aruaca hold the gap in the broken gate. A woman hooks the first shield with a billhook. Her brother thrusts a fire-hardened ash spear past her hip while a grey-haired fighter swings a length of toll chain to keep the breach clear.
 
 *if ((character_class = "fighter") and (fighter_second_wind_uses > 0)) and ((hp_current * 2) < hp_max)
   Your breath is ragged and your vision swims at the edges, sweat and rain stinging a fresh cut. You still have one hard push left in you if you take it before the melee closes.
@@ -543,7 +543,7 @@ A gap in the broken gate spills three defenders out to meet you, gaunt and despe
         *if (squad = "scouts")
           Off your flank, a scout puts an arrow through a defender's shoulder half a second before he reaches you.
       *else
-        One of them gets inside your guard while you're focused on another, and the broken oar's point finds a gap before you drive them all back with a wide, desperate swing.
+        One of them gets inside your guard while you're focused on another, and the ash spear's point finds a gap before you drive them all back with a wide, desperate swing.
         *if (squad = "vanguard")
           A comrade takes the follow-up blow on his shield rim instead of your ribs, cursing at you to watch your own back next time.
         *if (squad = "scouts")
@@ -579,7 +579,7 @@ A gap in the broken gate spills three defenders out to meet you, gaunt and despe
       *set check_skill "Brutal Melee"
       *gosub_scene dice_engine roll_d20_check
       *if (check_success)
-        You hit the broken gate like an avalanche, your ${weapon} shearing through the broken oar and shattering their makeshift line in one roar. The defenders scatter screaming into the mud.
+        You hit the broken gate like an avalanche, your ${weapon} shearing through the ash spear and shattering their makeshift line in one roar. The defenders scatter screaming into the mud.
       *else
         You charge with reckless fury, but your footing slips on the slick stone, exposing your ribs to a desperate thrust from the chain-wielder before your backswing drives him into the wall.
         *gosub battle_take_damage
@@ -617,7 +617,7 @@ A gap in the broken gate spills three defenders out to meet you, gaunt and despe
         *set check_skill "Crushing Cleave"
         *gosub_scene dice_engine roll_d20_check
         *if (check_success)
-          You commit everything to one crushing, two-handed arc, and the broken oar splinters clean through along with the arm holding it.
+          You commit everything to one crushing, two-handed arc, and the ash spear splinters clean through along with the arm holding it.
         *else
           The swing costs you your balance on the follow-through, and you're a half-second too slow recovering before the counter-blow lands.
           *gosub battle_take_damage
@@ -670,7 +670,7 @@ A gap in the broken gate spills three defenders out to meet you, gaunt and despe
         *if (check_success)
           You throw a second lie into the melee, a shout of pain from behind them, and the defender with the billhook spins to check his back, giving you the opening you need.
         *else
-          The illusion dissolves the instant it's cast, drowned out by screams. A defender lunges through the smoke, driving the broken point of an oar hard into your ribs before you wrench away.
+          The illusion dissolves the instant it's cast, drowned out by screams. A defender lunges through the smoke, driving the point of an ash spear hard into your ribs before you wrench away.
           *gosub battle_take_damage
         *goto beat_moral
     *if ((warlock_cantrip = "chill_touch") or (warlock_cantrip_2 = "chill_touch"))
@@ -730,9 +730,9 @@ A gap in the broken gate spills three defenders out to meet you, gaunt and despe
         *set check_skill "Mage Hand"
         *gosub_scene dice_engine roll_d20_check
         *if (check_success)
-          A spectral hand wrenches the broken oar clean out of a defender's grip mid-swing, and his own momentum carries him stumbling face-first into the mud.
+          A spectral hand wrenches the ash spear clean out of a defender's grip mid-swing, and his own momentum carries him stumbling face-first into the mud.
         *else
-          The spectral hand grasps at empty air, fumbling, and the defender thrusts the jagged point of his oar straight into your side before you can shove him back.
+          The spectral hand grasps at empty air, fumbling, and the defender thrusts the point of his spear straight into your side before you can shove him back.
           *gosub battle_take_damage
         *goto beat_moral
     *if (((wizard_cantrip = "guidance") or (wizard_cantrip_2 = "guidance")) or (wizard_cantrip_3 = "guidance"))
@@ -812,7 +812,7 @@ A gap in the broken gate spills three defenders out to meet you, gaunt and despe
         *if (check_success)
           A phantom shout of "behind you!" in a voice that isn't yours sends the chain-wielder spinning the wrong way at exactly the wrong moment for him.
         *else
-          The illusion drowns in the real noise of the fight; a desperate squatter lunges through the gap, scoring your ribs with a notched iron blade.
+          The illusion drowns in the real noise of the fight; an Aruaca fighter lunges through the gap, scoring your ribs with a notched iron blade.
           *gosub battle_take_damage
         *goto beat_moral
     *if ((bard_cantrip = "message") or (bard_cantrip_2 = "message"))
@@ -834,7 +834,7 @@ A gap in the broken gate spills three defenders out to meet you, gaunt and despe
         *set check_skill "Mage Hand"
         *gosub_scene dice_engine roll_d20_check
         *if (check_success)
-          An invisible hand plucks the broken oar clean out of its owner's grip, and he's left swinging at air while you close the gap.
+          An invisible hand plucks the ash spear clean out of its owner's grip, and he's left swinging at air while you close the gap.
         *else
           The spectral hand fumbles the grab entirely, and the defender's follow-through cuts across your forearm before you step clear.
           *gosub battle_take_damage
@@ -885,7 +885,7 @@ A gap in the broken gate spills three defenders out to meet you, gaunt and despe
         *set check_skill "Flank and Strike"
         *gosub_scene dice_engine roll_d20_check
         *if (check_success)
-          You plant your feet at the edge of the melee and let the spear's reach work: the broken-oar wielder walks straight onto the point before he can swing.
+          You plant your feet at the edge of the melee and let the spear's reach work: the ash-spear wielder walks straight onto the point before he can swing.
         *else
           You misjudge the distance and the spearhead skids off a heavy rivet, leaving you overextended as the defender drives inside your guard and cuts your thigh before you shove him back.
           *gosub battle_take_damage
@@ -926,9 +926,9 @@ A gap in the broken gate spills three defenders out to meet you, gaunt and despe
   *else
     The skirmish on the flank collapses into silence almost as fast as it began. You step through the broken gateway with your ${weapon} ready.
 
-The last defender left standing is a woman in ragged homespun, gaunt-cheeked, shivering in the mud, clutching a rusted hand-sickle in a grip too exhausted to be dangerous anymore. She's on her knees in the churned mire where a blow from someone in your ranks dropped her, one hand pressed uselessly against her bruised ribs, staring up at you with wide, hollow eyes and waiting for the blow to fall.
+The last defender left standing is the shaman you saw on the toll apron. Her hand-sickle hangs loose in her grip. She's on her knees in the churned mire where a blow from someone in your ranks dropped her, one hand pressed uselessly against her bruised ribs, staring up at you with wide, hollow eyes and waiting for the blow to fall.
 
-"Please," she gasps, voice raw, eyes fixed on your boots. "The Scales guards threw us off the grain wagons. We weren't trying to rob anyone, we were trying to eat."
+"Please," she gasps, voice raw, eyes fixed on your boots. "Let me call my brother's name. You heard us up there. We name the dead where they fall so our kin know where to come for them."
 
 *if (origin = "ruined")
   You know that particular flavor of desperate. You watched it happen to your own village once, from the other side of a burning granary, and it looks exactly the same on a stranger's face as it did on your neighbors'.
@@ -941,7 +941,7 @@ The last defender left standing is a woman in ragged homespun, gaunt-cheeked, sh
   Ysolde studies you and the trembling woman without so much as a change in her breathing, exactly as still now as she was back with the reserve.
 
 *choice
-  # [b]Finish it[/b]: take your anger out on the deserter.@{show_stat_hints  [Companion Regard -5]|}
+  # [b]Finish it[/b]: take your anger out on the shaman.@{show_stat_hints  [Companion Regard -5]|}
     *set spared_gate_squatter false
     You look past her face as the blow lands. The kill is swift, but the cold knot of revulsion takes far longer to leave your gut.
     *if (squad = "scouts")
@@ -963,7 +963,7 @@ The last defender left standing is a woman in ragged homespun, gaunt-cheeked, sh
     *set spared_gate_squatter true
     "Run," you tell her, and mean it, close enough now to see the tremor in her jaw. "Don't let the sergeants see you standing when the causeway's called clear."
 
-    The deserter scrambles into the reeds on hands and knees before the words have fully left your mouth.
+    The shaman scrambles into the reeds on hands and knees before the words have fully left your mouth.
     *if (not(stat_bump2_locked)) or (not(locked_stat_bump2_page_id = page_id))
       *if (squad = "vanguard")
         *set lyra_bond +6
@@ -982,9 +982,9 @@ The last defender left standing is a woman in ragged homespun, gaunt-cheeked, sh
       *set spared_gate_squatter true
       You lower your weapon and let your voice drop into a warm, melodic murmur laced with subtle enchantment. The woman's panicked gasps slow, her dilated pupils focusing on you with sudden, tearful trust.
 
-      "Nobody's going to hurt you," you murmur gently. "Who put you up on this wall?"
+      "Nobody's going to hurt you," you murmur gently. "Where did the others go?"
 
-      "The Scales guards from the barge-master's guild," she stammers, spilling everything without hesitation: a cache of smoked fish hidden under the gatehouse floorboards, the safe wading trail through the deep marsh, and the fact that no other armed fighters wait on the road.
+      "Through the reed beds. I sent them home," she stammers, spilling everything without hesitation: a cache of smoked fish hidden under the gatehouse floorboards, the safe wading trail through the deep marsh, and the fact that no other armed fighters wait on the road.
       *set intel_fish_cache true
 
       "Go," you tell her softly. She nods with profound gratitude and slips safely away into the tall reeds.
@@ -1024,7 +1024,7 @@ The last defender left standing is a woman in ragged homespun, gaunt-cheeked, sh
 *set codex_gilded_scales true
 *set codex_marsh_squatters true
 
-By the time the last resistance breaks, the causeway belongs to the Iron Carrion. Squatters who didn't run scatter into the reeds rather than face four hundred hired fighters, and Sergeant Varren's voice rolls hoarse down the stone spine of the road: "CAUSEWAY'S CLEAR! FORM UP AND COUNT YOUR DEAD!"
+By the time the last resistance breaks, the causeway belongs to the Iron Carrion. The surviving Aruaca scatter into the reeds rather than face four hundred hired fighters, and Sergeant Varren's voice rolls hoarse down the stone spine of the road: "CAUSEWAY'S CLEAR! FORM UP AND COUNT YOUR DEAD!"
 
 He turns toward the nearest signalman before the echo dies. "Send word: Black Sinks is clear. Last road on the return. Vane will want the column moving for Valen as soon as the wagons are sorted." Around you, veterans repeat the order with tired relief.
 
@@ -1036,7 +1036,7 @@ He turns toward the nearest signalman before the echo dies. "Send word: Black Si
 *if (squad = "vanguard")
   Lyra limps over, favoring one leg, a fresh graze darkening along her jaw. She wipes marsh water from her bow and sits down heavily beside you, shoulder resting against yours.
 
-  "Road ambushes in the eastern brush were nothing like that," she says. "Storming a choke point against starving people with nowhere to run, nobody tells you how that sits in your gut after."
+  "Road ambushes in the eastern brush were nothing like that," she says. "Storming a choke point and hearing that woman call the names, nobody tells you how that sits in your gut after."
 
 *if (squad = "scouts")
   Kestrel finds you there, dripping bog water, breathing already even. She checks you over once for wounds, then sits down beside you on the step.
@@ -1065,7 +1065,7 @@ The sergeants give you ten breaths to catch your wind before the real work begin
 
 For four grinding afternoon hours under a flat grey sky, four hundred soldiers work in grim order. The gatehouse sits on a broad, raised foundation of crushed limestone and oak pilings built decades ago to keep freight wagons above the marsh floods.
 
-Veterans bark details down the causeway. You spend the first two hours clearing the road: dragging drowned deserter corpses off the paving and rolling them deep into the reeds so the baggage wagons won't foul their axles.
+Veterans bark details down the causeway. You spend the first two hours clearing the road: dragging the bodies of drowned Aruaca off the paving and rolling them deep into the reeds so the baggage wagons won't foul their axles.
 
 By the third hour, the wind off the northern fen turns sharp. Teamsters lead sweating draft horses and mules onto the gravel hardstand of the toll yard, driving iron pegs into the packed ground and filling nose-bags with dry grain rather than letting them drink foul marsh water. Your squad hauls shattered barricade timbers and heavy beams upright with crowbars and hemp rope to shore up the cracked archway. You trudge knee-deep through freezing peat to help draymen lever two supply carts whose wheels sank to their hubs, straining beside sweating mules until grey clay coats your sleeves.
 
@@ -1087,7 +1087,7 @@ Dusk settles cold over the Black Sinks, mist thickening into a shroud that swall
 
 The butcher's bill comes back lighter than anyone braced for: a cracked collarbone from a bad fall, a handful of arrow grazes, plenty of cuts and bruises, and no company dead.
 
-The ruined gatehouse anchors command and triage. Four thick walls and a collapsed upper floor still leave enough slate roof over the lower guardroom to keep the rain off the wounded. In the lee of the south wall, Surgeon Odessa works by firelight under a lashed awning with waxed thread, boiled linen, and grain spirits. "Starving deserters," she mutters, setting a wrist, "don't usually keep me busy past midnight. Small mercies, recruit. Take them where you find them."
+The ruined gatehouse anchors command and triage. Four thick walls and a collapsed upper floor still leave enough slate roof over the lower guardroom to keep the rain off the wounded. In the lee of the south wall, Surgeon Odessa works by firelight under a lashed awning with waxed thread, boiled linen, and grain spirits. "Hold the lamp still," she mutters, setting a wrist. "That woman at the gate was counting her dead. I'd like to send this one home with both hands working."
 
 Outside, the twelve baggage wagons form a tight crescent against the marsh, horses and mules stand blanketed along the picket line, and soldiers huddle under canvas lean-tos. Inside the guardroom, someone has coaxed the old hearth back to life, filling the chamber with dry heat and orange light.
 
@@ -1248,7 +1248,7 @@ You have a little time before the second watch is posted and the camp settles in
       You take a seat and try to work the wax into the bowstring, but the post-battle tremor in your fingers makes your grip clumsy, nearly dropping the wooden core into the dirt. Lyra snatches it back with a sharp click of her tongue. "Steady your hands before you touch the recurve, recruit. Go find some hot broth."
     *goto bivouac_vanguard_wrapup
 
-  # [b]Speak plain[/b]: the Scales paid to clear squatters.${hint_lyra_truth}
+  # [b]Speak plain[/b]: the Scales paid to drive out the Aruaca.${hint_lyra_truth}
     *gosub_scene dice_engine roll_skill_check 11 "persuasion" "" "history" "" "" ""
     *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
       *if (check_success)
@@ -1258,14 +1258,14 @@ You have a little time before the second watch is posted and the camp settles in
       *set stat_bump_locked true
       *set locked_stat_bump_page_id page_id
     *if (check_success)
-      "No point dressing it up," you tell her low beneath the crackle of the fire. "The merchants in Valen paid four hundred fighters to clear starving river folk who had nowhere left to go."
+      "No point dressing it up," you tell her low beneath the crackle of the fire. "The merchants in Valen paid four hundred fighters to take a crossing those families have used for generations."
 
       *if (origin = "outlaw")
         Lyra stops her needle mid-stitch, staring into the flame. "I grew up in Dredge-End," she says softly, her voice hard as river gravel. "I saw watchmen drown squatters in the canal for stealing grain husks. I know where you came from, too, from the way you move in tight alleys. We both took Vane's shilling so we'd be the ones holding the bow instead of begging in the mud." She meets your gaze. "At least you don't pretend it's noble."
       *if (not(origin = "outlaw"))
         Lyra stops her needle mid-stitch, staring into the flame. "I grew up in Dredge-End," she says softly, her voice hard as river gravel. "I saw watchmen drown squatters in the canal for stealing grain husks. I took Vane's iron shilling so I'd be the one holding the bow instead of the one begging in the mud. It's foul work, but it's the only work that pays enough to keep breath in your ribs." She meets your gaze with flinty respect. "At least you don't pretend it's noble."
     *else
-      "The Scales bought us to clear starving squatters," you say.
+      "The Scales bought us to put their toll clerk back in his chair," you say.
 
       "Don't preach to me about morality," Lyra mutters, yanking her thread tight. "Save it for the officers. In the ranks, we bleed or we get paid." She turns her shoulder, ending the talk.
     *goto bivouac_vanguard_wrapup
@@ -1506,14 +1506,14 @@ You pick your way up the gatehouse's collapsed interior stair, boots crunching o
       *if (intel_fish_cache)
         You go straight for the loose board the woman told you about, and there it is: smoked fish wrapped in oilcloth, half a dozen strips of dried meat, and a bundle of rushlights.
       *else
-        A section of floorboard gives under your boot, hollow where the rest rings solid, and beneath it sits a squatters' cache: smoked fish wrapped in oilcloth, dried meat, and a stub of rushlights.
+        A section of floorboard gives under your boot, hollow where the rest rings solid, and beneath it sits an Aruaca provisions cache: smoked fish wrapped in oilcloth, dried meat, and a stub of rushlights.
       *set found_fish_cache true
       *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
         *set currency_add_amount 50
         *gosub_scene economy currency_add
         *set currency_txn_locked true
         *set locked_currency_txn_page_id page_id
-      [b][💰 Found: Squatters' Cache | +5 Silver][/b]
+      [b][💰 Found: Aruaca Provisions Cache | +5 Silver][/b]
     *else
       You tear through the loose boards you can find and come up with nothing but rot, mouse droppings, and a splinter through your palm.
     *goto bivouac_search_done
@@ -1742,7 +1742,7 @@ The hearth in the lower guardroom is roaring now, fed with dry roofing laths tha
 *if (spared_gate_squatter)
   An older archer across the fire, her fingers black with bowstring wax, fixes you with a measuring gaze. "Word is you let the woman on the gate run for the reeds," she says in a dry drawl. "Not saying you're soft, recruit. But mercy's an expensive habit in this outfit, and the paymaster doesn't reimburse it."
 *else
-  A pike-veteran with a notched jaw looks across the flames as you sit, tapping the flat of his knife against his knee. "Heard about the deserter on the gate," he grunts in a low rasp. "Fast work. Out in the Marches, hesitation gets the man behind you killed. Company doesn't pay for second thoughts."
+  A pike-veteran with a notched jaw looks across the flames as you sit, tapping the flat of his knife against his knee. "Heard about the Aruaca shaman on the gate," he grunts in a low rasp. "Fast work. Out in the Marches, hesitation gets the man behind you killed. Company doesn't pay for second thoughts."
 
 A scarred crossbowman spits into the embers, shaking his head. "Four hundred silver marks from the Council's road purse," he snorts. "The Scales count it, the Captain's wagon takes half, Odessa's vinegar barrels take a quarter, and by the time the pay-chest opens in Port Valen, we'll be lucky to see a few shillings each."
 

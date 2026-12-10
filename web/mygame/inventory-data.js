@@ -2422,7 +2422,7 @@
     {
       id: "fish_cache", category: "provisions", owned: "found_fish_cache",
       weight: 5,
-      name: "Squatters' Cache",
+      name: "Aruaca Provisions Cache",
       description: "Smoked river fish, dried meat, and rushlight candle stubs."
     },
     {

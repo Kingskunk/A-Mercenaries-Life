@@ -1186,6 +1186,20 @@
         see: ["valen_reach", "alderford", "port_valen", "imperial_booms", "grey_marches", "alyndra"]
       },
       {
+        id: "first_people", category: "factions", title: "The First People",
+        sub: "The oldest human culture", tags: ["Clans"], aliases: ["First People"],
+        unlock: "codex_black_sinks",
+        body: ["The clans of the First People belong to the oldest known human culture in the world. In the Grey Marshes their history reaches back thousands of years before the first foreign settlers. The Aruaca are one of those clans."],
+        see: ["aruaca", "grey_marches"]
+      },
+      {
+        id: "aruaca", category: "factions", title: "The Aruaca",
+        sub: "A clan of the First People", tags: ["First People"], aliases: ["Aruaca", "Grey Marshes"],
+        unlock: "codex_black_sinks",
+        body: ["Many smaller tribes across the Grey Marshes make up the Aruaca clan. Their ancestors held the marshes for thousands of years before settlers came. The Aruaca regard the settlers and their descendants as usurpers. A toll exacted at an ancestral crossing is a particular grievance.", "Aruaca war parties descend from the mountains to raid forts and villages. Occasionally they test the defenses of a town. Among the tribes that took the Black Sinks Gatehouse, a shaman speaks the names of the dead at the place they fell, so their kin can find them."],
+        see: ["first_people", "black_sinks", "grey_marches"]
+      },
+      {
         id: "black_sinks", category: "places", title: "The Black Sinks Causeway",
         link: ["Black Sinks", "imperial dike-road"],
         sub: "An imperial road gone to rot",
@@ -1196,13 +1210,13 @@
             "An old imperial dike-road across the Sinks. Its raised center is the only ground that still carries wheels between the bog and the range, with a squat gatehouse at the eastern end."
           ];
           if (!truthy(s.codex_marsh_squatters)) {
-            out.push("This autumn the gatehouse is held by deserters and displaced tenants out of the high valleys, with scythes, sickles, and fishing spears, and nowhere else to run. The Gilded Scales hold the debt-paper on the road, and the Council has put its reopening under Valen's war charter.");
+            out.push("This autumn the gatehouse is held by an Aruaca war party that came down from the mountains to reclaim the crossing. The Gilded Scales hold the debt-paper on the road, and the Council has put its reopening under Valen's war charter.");
           } else {
-            out.push("After the Carrion's assault, the company holds the gatehouse for Valen. The squatters who did not run scattered into the reeds rather than face it.");
+            out.push("After the Carrion's assault, the company holds the gatehouse for Valen. The surviving Aruaca withdrew into the reeds.");
           }
           return out;
         },
-        see: ["gilded_scales", "valen_reach", "meridian_empire", "iron_carrion", "grey_river", "alderford", "grey_marches", "great_sedge", "stenmark"]
+        see: ["aruaca", "gilded_scales", "valen_reach", "meridian_empire", "iron_carrion", "grey_river", "alderford", "grey_marches", "great_sedge", "stenmark"]
       },
       {
         id: "broken_crags", category: "places", title: "The Highland Crags",
