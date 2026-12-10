@@ -83,7 +83,13 @@ const ART = [
   ["c_ranger",    "HUD/Class_Ranger_Plain_Icon.png",     96,   96,  0.92],
   ["c_rogue",     "HUD/Class_Rogue_Plain_Icon.png",      96,   96,  0.92],
   ["c_warlock",   "HUD/Class_Warlock_Plain_Icon.png",    96,   96,  0.92],
-  ["c_wizard",    "HUD/Class_Wizard_Plain_Icon.png",     96,   96,  0.92]
+  ["c_wizard",    "HUD/Class_Wizard_Plain_Icon.png",     96,   96,  0.92],
+
+  // mouse pointers (shell.css), named cur_<use>. PNG, not WebP ("png" mode): a cursor image must be a format every browser takes for cursor:. The 32px copies
+  // in ICONS/Cursor/32x32px are cut from the 64px pack with ImageMagick (a pointer larger than 32px may be refused near the window edge); the tip is at 1,1.
+  ["cur_default", "Cursor/32x32px/Cursor Default.png",         32, 0, 1, "png"],   // everywhere
+  ["cur_pointer", "Cursor/32x32px/Cursor Default Friends.png", 32, 0, 1, "png"],   // over anything clickable
+  ["cur_denied",  "Cursor/32x32px/Cursor Cannot Use.png",      32, 0, 1, "png"]    // over a greyed-out choice or button
 ];
 
 // Place backdrops (web/mygame/scenery.js): every pair <Name>_Day.png / <Name>_Night.png in /Wallpaper (one level above ICONS) becomes scene_<name>_day and scene_<name>_night, so a new place
@@ -266,12 +272,12 @@ const getJson = (url, timeoutMs) => new Promise((resolve, reject) => {
           } else {
             g.drawImage(img, 0, 0, ${w}, H);
           }
-          resolve(c.toDataURL("image/webp", ${q}));
+          resolve(c.toDataURL(${mode === "png" ? "\"image/png\"" : "\"image/webp\""}, ${q}));
         };
         img.onerror = () => reject(new Error("could not load " + ${JSON.stringify(src)}));
         img.src = ${JSON.stringify(iconsUrl + src)};
       })`);
-      if (!/^data:image\/webp/.test(uri)) throw new Error(name + ": the browser did not produce a WebP (" + String(uri).slice(0, 30) + ")");
+      if (!(mode === "png" ? /^data:image\/png/ : /^data:image\/webp/).test(uri)) throw new Error(name + ": the browser did not produce a " + (mode === "png" ? "PNG" : "WebP") + " (" + String(uri).slice(0, 30) + ")");
       if (name.indexOf("scene_") === 0) {
         fs.mkdirSync(SCENERY_DIR, { recursive: true });
         fs.writeFileSync(path.join(SCENERY_DIR, name.slice(6) + ".webp"), Buffer.from(uri.split(",")[1], "base64"));
