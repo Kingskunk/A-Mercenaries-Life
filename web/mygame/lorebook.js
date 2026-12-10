@@ -1013,7 +1013,9 @@
           if (!part.id) { frag.appendChild(document.createTextNode(part.text)); return; }
           var a = document.createElement("a");
           a.className = "lb-story";
-          a.href = "#";
+          // No href: a "#" address shows in the browser's status bubble on hover.
+          a.setAttribute("role", "link");
+          a.tabIndex = 0;
           a.setAttribute("data-lore", part.id);
           a.title = "Lorebook: " + (table.titles[part.id] || "");
           a.textContent = part.text;
@@ -1198,6 +1200,12 @@
   document.addEventListener("keydown", function (ev) {
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (dlg && dlg.open) return; // the panel handles its own keys
+    var link = ev.target && ev.target.closest ? ev.target.closest("a.lb-story") : null;
+    if (link && ev.key === "Enter") {
+      ev.preventDefault();
+      open(link.getAttribute("data-lore"));
+      return;
+    }
     if (isTextTarget(ev.target)) return;
     if (document.querySelector("dialog[open]")) return; // another dialog (save/load, shortcuts) is up
     if (ev.key === "l" || ev.key === "L") {
