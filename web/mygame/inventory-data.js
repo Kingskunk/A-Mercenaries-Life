@@ -707,6 +707,34 @@
       badge: "Read in a fight: a casing of frost, 5 temporary hit points, and 5 cold to any foe that strikes you in melee"
     },
     {
+      id: "scroll_blindness", category: "consumables", owned: "has_scroll_blindness",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_blindness) || 0); return "Blindness Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Heavily black-inked strip of paper.",
+      badge: "Read in a fight: a foe you can see makes a Constitution save or is Blinded for up to ten rounds"
+    },
+    {
+      id: "scroll_blur", category: "consumables", owned: "has_scroll_blur",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_blur) || 0); return "Blur Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Strip of paper whose letters swim like heat haze.",
+      badge: "Read in a fight: your outline smears, and attacks against you have disadvantage while you hold concentration"
+    },
+    {
+      id: "scroll_mirror_image", category: "consumables", owned: "has_scroll_mirror_image",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_mirror_image) || 0); return "Mirror Image Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Strip of paper with one line written three times.",
+      badge: "Read in a fight: three copies of you appear, and a blow may strike one of them instead"
+    },
+    {
+      id: "scroll_misty_step", category: "consumables", owned: "has_scroll_misty_step",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_misty_step) || 0); return "Misty Step Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Small slip of paper damp with silver mist.",
+      badge: "Read in a fight: step through silver mist, a band away from the nearest foe, with no opportunity attack"
+    },
+    {
       id: "cooking_pot", category: "provisions", owned: "has_cooking_pot",
       weight: 4, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_cooking_pot) || 0); return "Iron Cooking Pot" + (n > 1 ? " ×" + n : ""); },

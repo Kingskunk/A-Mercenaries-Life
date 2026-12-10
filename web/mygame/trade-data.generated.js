@@ -3615,6 +3615,110 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "scroll_blindness": {
+   "name": "blindness scroll",
+   "title": "Blindness Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 90,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read in a fight: a foe you can see makes a Constitution save or is Blinded for up to ten rounds",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "scroll_blur": {
+   "name": "blur scroll",
+   "title": "Blur Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 90,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read in a fight: your outline smears, and attacks against you have disadvantage while you hold concentration",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "scroll_mirror_image": {
+   "name": "mirror image scroll",
+   "title": "Mirror Image Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 90,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read in a fight: three copies of you appear, and a blow may strike one of them instead",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "scroll_misty_step": {
+   "name": "misty step scroll",
+   "title": "Misty Step Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 90,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read in a fight: step through silver mist, a band away from the nearest foe, with no opportunity attack",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "gem_agate": {
    "name": "agate",
    "title": "Agate",
@@ -6255,7 +6359,11 @@ window.TRADE_DATA = {
     "scroll_sleep",
     "scroll_hideous_laughter",
     "scroll_cure_wounds",
-    "scroll_armor_of_agathys"
+    "scroll_armor_of_agathys",
+    "scroll_blindness",
+    "scroll_blur",
+    "scroll_mirror_image",
+    "scroll_misty_step"
    ],
    "sell": [
     "scroll_magic_missile",
@@ -6284,7 +6392,11 @@ window.TRADE_DATA = {
     "scroll_sleep",
     "scroll_hideous_laughter",
     "scroll_cure_wounds",
-    "scroll_armor_of_agathys"
+    "scroll_armor_of_agathys",
+    "scroll_blindness",
+    "scroll_blur",
+    "scroll_mirror_image",
+    "scroll_misty_step"
    ]
   },
   "jeweler": {

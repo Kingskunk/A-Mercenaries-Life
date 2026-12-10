@@ -4709,6 +4709,10 @@
 *temp combat_read_hideous_laughter false
 *temp combat_read_cure_wounds false
 *temp combat_read_armor_of_agathys false
+*temp combat_read_blindness false
+*temp combat_read_blur false
+*temp combat_read_mirror_image false
+*temp combat_read_misty_step false
 *if ((has_scroll_magic_missile) and (combat_player_actions_left > 0))
   *gosub fight_read_can_magic_missile
   *if (combat_read_ok)
@@ -4789,6 +4793,22 @@
   *gosub fight_read_can_armor_of_agathys
   *if (combat_read_ok)
     *set combat_read_armor_of_agathys true
+*if ((has_scroll_blindness) and (combat_player_actions_left > 0))
+  *gosub fight_read_can_blindness
+  *if (combat_read_ok)
+    *set combat_read_blindness true
+*if ((has_scroll_blur) and (combat_player_actions_left > 0))
+  *gosub fight_read_can_blur
+  *if (combat_read_ok)
+    *set combat_read_blur true
+*if ((has_scroll_mirror_image) and (combat_player_actions_left > 0))
+  *gosub fight_read_can_mirror_image
+  *if (combat_read_ok)
+    *set combat_read_mirror_image true
+*if ((has_scroll_misty_step) and (combat_player_bonus_left > 0))
+  *gosub fight_read_can_misty_step
+  *if (combat_read_ok)
+    *set combat_read_misty_step true
 *comment GEN:END combat_read_check
 *temp combat_can_second_wind false
 *if ((character_class = "fighter") and (fighter_second_wind_uses > 0))
@@ -6007,6 +6027,9 @@
     *set cw_ms_spec "no_room"
   *gosub combat_eval_spell_why "bonus" cw_slot_2up false cw_ms_spec true
   *set combat_why_misty_step combat_why_res
+*comment The Misty Step scroll needs room to fall back too; combat_can_fall_back is only known by here, after the scroll checks.
+*if (not(combat_can_fall_back))
+  *set combat_read_misty_step false
 *comment BLUR, MIRROR IMAGE and HEROISM (2026-12-09): self-cast spells. Blur and Mirror Image are 2nd level and Heroism 1st, none gains from a higher slot here
 *comment (Heroism's extra targets would be allies), so each has one button and spends the lowest slot it can.
 *temp combat_why_blur "unowned"
@@ -7906,6 +7929,22 @@
     # [b][ACTION][/b] [b][Read: Armor of Agathys Scroll][/b] Sheathe yourself in spectral frost that punishes melee strikes.@{show_stat_hints  [5 Temp HP; 5 Cold to a foe that hits you in melee]|}
       *set combat_scroll_id "scroll_armor_of_agathys"
       *goto fight_read_armor_of_agathys
+  *if (combat_read_blindness)
+    # [b][ACTION][/b] [b][Read: Blindness Scroll][/b] Strike a foe blind.@{show_stat_hints  [Constitution save or Blinded, saving again each turn]|}
+      *set combat_scroll_id "scroll_blindness"
+      *goto fight_read_blindness
+  *if (combat_read_blur)
+    # [b][ACTION][/b] [b][Read: Blur Scroll][/b] Smear your outline so every blow has to guess where you are.@{show_stat_hints  [Concentration; attacks against you have disadvantage]|}
+      *set combat_scroll_id "scroll_blur"
+      *goto fight_read_blur
+  *if (combat_read_mirror_image)
+    # [b][ACTION][/b] [b][Read: Mirror Image Scroll][/b] Call up three copies of yourself to share the blows.@{show_stat_hints  [Three duplicates; a hit may strike one instead]|}
+      *set combat_scroll_id "scroll_mirror_image"
+      *goto fight_read_mirror_image
+  *if (combat_read_misty_step)
+    # [b][BONUS ACTION][/b] [b][Read: Misty Step Scroll][/b] Step through silver mist, out of reach of the nearest foe.@{show_stat_hints  [Teleport one band away, no opportunity attack]|}
+      *set combat_scroll_id "scroll_misty_step"
+      *goto fight_read_misty_step
   *comment GEN:END combat_read_options
 
   *comment HELP (2026-11-24): "Help: <ally>" so the battle bar gathers every ally who can be helped under one Help button (battlehud.js fly-out).
@@ -8004,17 +8043,7 @@
 
   *if (combat_why_misty_step = "")
     # [b][BONUS ACTION][/b] [b][Misty Step][/b] Step through silver mist, out of reach of ${combat_enemy_epithet}.@{show_stat_hints  [Teleport one band away, no opportunity attack]|}
-      *comment A teleport: one band away from the nearest foe, as Fall Back moves, but no movement spent and nobody gets an opportunity attack (RAW 30 feet, one band here).
-      *gosub_scene combat_spells spend_slot_from 2
-      *gosub_scene combat_movement fight_pick_nearest_target "fallback"
-      *gosub_scene combat_movement combat_shift_all_ranges "fallback"
-      *gosub fight_sync_target_in
-      *gosub_scene combat_movement combat_range_name combat_enemy_range
-      Silver mist folds around you, and you step out of it well clear of ${combat_enemy_epithet}.
-      *line_break
-      [b][🌫️ Misty Step — ${combat_range_display_name}][/b]
-      *line_break
-      *goto fight_bonus_spent
+      *goto fight_cast_misty_step
 
   *if (combat_why_invisibility = "")
     # [b][ACTION][/b] [b][Invisibility][/b] Fade from every eye until you strike or cast.@{show_stat_hints  [Concentration; hidden until you attack or cast]|}
@@ -8079,28 +8108,11 @@
 
   *if (combat_why_blur = "")
     # [b][ACTION][/b] [b][Blur][/b] Smear your outline so every blow has to guess where you are.@{show_stat_hints  [Concentration; attacks against you have disadvantage]|}
-      *gosub_scene combat_spells spend_slot_from 2
-      *gosub_scene combat_dice concentration_begin "combat_player_" "blur"
-      *set combat_player_conc_expires_round (combat_round + 9)
-      *if (not(combat_conc_ended_banner = ""))
-        ${combat_conc_ended_banner}
-        *line_break
-      Your body shimmers and smears at the edges, never quite where the eye says it is.
-      *line_break
-      [b][👤 Blurred | Concentration][/b]
-      *line_break
-      *goto fight_action_spent
+      *goto fight_cast_blur
 
   *if (combat_why_mirror_image = "")
     # [b][ACTION][/b] [b][Mirror Image][/b] Call up three copies of yourself to share the blows.@{show_stat_hints  [Three duplicates; a hit may strike one instead]|}
-      *gosub_scene combat_spells spend_slot_from 2
-      *set mirror_images 3
-      *set mirror_expires_round (combat_round + 9)
-      Three copies of you step out of the air and fall into step, each one moving as you move.
-      *line_break
-      [b][👥 Mirror Image | 3 duplicates][/b]
-      *line_break
-      *goto fight_action_spent
+      *goto fight_cast_mirror_image
 
   *if (combat_why_heroism = "")
     # [b][ACTION][/b] [b][Heroism][/b] Steady yourself against fear and draw fresh grit each turn.@{show_stat_hints  [Concentration; immune to Frightened, ${spell_damage_mod} temporary HP each turn]|}
@@ -9656,6 +9668,48 @@ A brittle casing of translucent, jagged rime coats your shoulders and arms, radi
 *line_break
 *goto fight_action_spent
 
+*comment BATCH 4 SCROLLS (2026-12-10): Blindness, Blur, Mirror Image and Misty Step, each the spell's own cast at 2nd level; the slot spend takes the scroll.
+*comment Blindness reaches anywhere but needs sight, as the spell does. Misty Step's room to move is checked later on the hub page (after combat_why_misty_step).
+*label fight_read_can_blindness
+*set combat_read_ok combat_player_can_see
+*return
+
+*label fight_read_can_blur
+*set combat_read_ok (not(combat_player_concentrating = "blur"))
+*return
+
+*label fight_read_can_mirror_image
+*set combat_read_ok (not((mirror_images > 0) and (combat_round <= mirror_expires_round)))
+*return
+
+*label fight_read_can_misty_step
+*set combat_read_ok true
+*return
+
+*label fight_read_blindness
+*gosub_scene combat_movement fight_pick_target
+*set combat_cast_at_level 2
+You unroll the scroll and read the line aloud, and the ink goes dull and grey as the words leave it.
+*line_break
+*gosub_scene combat_spells resolve_cast_blindness
+*goto fight_action_spent
+
+*label fight_read_blur
+You unroll the scroll and read the line aloud, and the letters smear on the paper as you speak them.
+*line_break
+*goto fight_cast_blur
+
+*label fight_read_mirror_image
+You unroll the scroll and read the line aloud, and for a moment the paper seems to be in three places at once.
+*line_break
+*goto fight_cast_mirror_image
+
+*label fight_read_misty_step
+You unroll the scroll and speak the single word on it.
+*line_break
+*goto fight_cast_misty_step
+
+
 *comment Shatter from a scroll: the scroll's own level (2nd), at the foe the player clicked or the weakest one in reach (fight_pick_target), and the scroll is spent instead of a slot (resolve_cast_shatter).
 *label fight_read_shatter
 *gosub_scene combat_movement fight_pick_target
@@ -10106,6 +10160,44 @@ ${combat_dw_dmg_banner}
   [b][💨 Miss][/b]
 *gosub fight_tail_break
 *goto fight_check_enemy_hp
+
+*comment BLUR, MIRROR IMAGE and MISTY STEP (moved out of the hub 2026-12-10 so a scroll reads the same cast): each spends the lowest slot from 2nd level up,
+*comment or the scroll when one is being read (combat_spells.txt spend_slot_from).
+*label fight_cast_blur
+*gosub_scene combat_spells spend_slot_from 2
+*gosub_scene combat_dice concentration_begin "combat_player_" "blur"
+*set combat_player_conc_expires_round (combat_round + 9)
+*if (not(combat_conc_ended_banner = ""))
+  ${combat_conc_ended_banner}
+  *line_break
+Your body shimmers and smears at the edges, never quite where the eye says it is.
+*line_break
+[b][👤 Blurred | Concentration][/b]
+*line_break
+*goto fight_action_spent
+
+*label fight_cast_mirror_image
+*gosub_scene combat_spells spend_slot_from 2
+*set mirror_images 3
+*set mirror_expires_round (combat_round + 9)
+Three copies of you step out of the air and fall into step, each one moving as you move.
+*line_break
+[b][👥 Mirror Image | 3 duplicates][/b]
+*line_break
+*goto fight_action_spent
+
+*comment A teleport: one band away from the nearest foe, as Fall Back moves, but no movement spent and nobody gets an opportunity attack (RAW 30 feet, one band here).
+*label fight_cast_misty_step
+*gosub_scene combat_spells spend_slot_from 2
+*gosub_scene combat_movement fight_pick_nearest_target "fallback"
+*gosub_scene combat_movement combat_shift_all_ranges "fallback"
+*gosub fight_sync_target_in
+*gosub_scene combat_movement combat_range_name combat_enemy_range
+Silver mist folds around you, and you step out of it well clear of ${combat_enemy_epithet}.
+*line_break
+[b][🌫️ Misty Step — ${combat_range_display_name}][/b]
+*line_break
+*goto fight_bonus_spent
 
 *comment HEAT METAL (2026-12-09, 2024 rules): no attack roll; the slot is spent and concentration begins on the cast. heat_metal_burn deals the damage and
 *comment the Constitution save. The foe is the one the hub found (cw_hm_slot).
