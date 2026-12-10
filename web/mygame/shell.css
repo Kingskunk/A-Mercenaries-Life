@@ -266,6 +266,10 @@ html body :is(#battleStage .stageToken, #statSidebar .battlefieldPawn, #statSide
 html body.curMM :is(#battleStage .stageToken, #statSidebar .battlefieldPawn, #statSidebar .turnRow)[data-target] { cursor: var(--art-cur_magic) 1 1, crosshair; }
 html body :is(#battleStage .stageToken, #statSidebar .battlefieldPawn, #statSidebar .turnRow)[data-friendly] { cursor: var(--art-cur_heal) 1 1, pointer; }
 html body.curFriendly :is(#battleStage .stageToken, #statSidebar .battlefieldPawn, #statSidebar .turnRow)[data-combatant^="enemy:"] { cursor: var(--art-cur_noaim) 16 16, not-allowed; }
+/* the maps pan by dragging (overworldmap.css, dungeonmap.css ask for grab / grabbing) */
+html body :is(#overworldMap .ow-svg, #dungeonPanel .dm-svg) { cursor: var(--art-cur_pan) 16 16, grab; }
+html body :is(#overworldMap .ow-svg, #dungeonPanel .dm-svg).dragging,
+html body :is(#overworldMap .ow-svg, #dungeonPanel .dm-svg).dragging * { cursor: var(--art-cur_panning) 16 16, grabbing; }   /* a drag across a tile keeps the drag cursor */
 
 /* ---------------------------------------------------------------- the dialogs: the same bronze frame, and brass small-caps titles */
 #inventory, #lorebook, #trade, #ampSLModal, #ttsSettingsModal {

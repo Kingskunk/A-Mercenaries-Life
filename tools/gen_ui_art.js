@@ -94,7 +94,10 @@ const ART = [
   ["cur_attack",  "Cursor/32x32px/Cursor Attack Red.png",       32, 0, 1, "png"],  // over an enemy you can pick as your target
   ["cur_magic",   "Cursor/32x32px/Cursor Magic Use Violet.png", 32, 0, 1, "png"],  // over an enemy while Magic Missile's darts are being given out
   ["cur_heal",    "Cursor/32x32px/Cursor Magic Use Green.png",  32, 0, 1, "png"],  // over yourself or an ally while a friendly spell is aimed
-  ["cur_noaim",   "Cursor/32x32px/Cursor Cannot Target.png",    32, 0, 1, "png"]   // over an enemy while a friendly spell is aimed (a cross: its hotspot is the centre, 16,16)
+  ["cur_noaim",   "Cursor/32x32px/Cursor Cannot Target.png",    32, 0, 1, "png"],  // over an enemy while a friendly spell is aimed (a cross: its hotspot is the centre, 16,16)
+  // the overworld and dungeon maps, which pan by dragging (hotspot at the centre, 16,16)
+  ["cur_pan",     "Cursor/32x32px/Cursor Target Move A.png",    32, 0, 1, "png"],  // over the map, ready to drag
+  ["cur_panning", "Cursor/32x32px/Cursor Target Move B.png",    32, 0, 1, "png"]   // while dragging it
 ];
 
 // Place backdrops (web/mygame/scenery.js): every pair <Name>_Day.png / <Name>_Night.png in /Wallpaper (one level above ICONS) becomes scene_<name>_day and scene_<name>_night, so a new place
