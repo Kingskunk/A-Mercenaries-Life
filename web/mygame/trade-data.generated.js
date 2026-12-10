@@ -3355,6 +3355,58 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "scroll_feather_fall": {
+   "name": "feather fall scroll",
+   "title": "Feather Fall Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 40,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read where a long drop is coming: the place offers it as a spell",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "scroll_disguise_self": {
+   "name": "disguise self scroll",
+   "title": "Disguise Self Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 40,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read where another face would help: the place offers it as a spell",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "gem_agate": {
    "name": "agate",
    "title": "Agate",
@@ -5985,7 +6037,9 @@ window.TRADE_DATA = {
     "scroll_web",
     "scroll_hold_person",
     "scroll_scorching_ray",
-    "scroll_burning_hands"
+    "scroll_burning_hands",
+    "scroll_feather_fall",
+    "scroll_disguise_self"
    ],
    "sell": [
     "scroll_magic_missile",
@@ -6004,7 +6058,9 @@ window.TRADE_DATA = {
     "scroll_web",
     "scroll_hold_person",
     "scroll_scorching_ray",
-    "scroll_burning_hands"
+    "scroll_burning_hands",
+    "scroll_feather_fall",
+    "scroll_disguise_self"
    ]
   },
   "jeweler": {

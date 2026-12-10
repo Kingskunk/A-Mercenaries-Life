@@ -637,6 +637,20 @@
       badge: "Read in a fight: three rays of fire, 2d6 each, at the foes you choose"
     },
     {
+      id: "scroll_feather_fall", category: "consumables", owned: "has_scroll_feather_fall",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_feather_fall) || 0); return "Feather Fall Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Long, thin strip of paper that drifts instead of dropping.",
+      badge: "Read where a long drop is coming: it stands in for Feather Fall, once"
+    },
+    {
+      id: "scroll_disguise_self", category: "consumables", owned: "has_scroll_disguise_self",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_disguise_self) || 0); return "Disguise Self Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Square of paper whose ink changes shade as you look.",
+      badge: "Read where another face would help: it stands in for Disguise Self, once"
+    },
+    {
       id: "cooking_pot", category: "provisions", owned: "has_cooking_pot",
       weight: 4, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_cooking_pot) || 0); return "Iron Cooking Pot" + (n > 1 ? " ×" + n : ""); },
