@@ -346,3 +346,7 @@ dialog#keyboardShortcuts .key {
   font: 600 12px var(--ch-font-ui); letter-spacing: 0.05em; color: var(--ch-brass);
   box-shadow: 0 1px 2px var(--ch-shadow);
 }
+
+/* H hides the interface so only the painted backdrop shows (hideui.js); it fades out, and comes back at once */
+html.uiHidden body > *:not(#scenery) { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.4s ease !important; }
+html.uiHidden body[data-theme]::before { opacity: 0; transition: opacity 0.4s ease; }
