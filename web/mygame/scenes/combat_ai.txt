@@ -1874,6 +1874,7 @@
       *goto fpacs_fire_loop
     *label fpacs_fire_done
     *set fpacs_k 1
+*temp fpacs_note ""
 *label fpacs_loop
 *if (fpacs_k <= 3)
   *temp fpacs_id {(fpacs_p & ("cast_spell_" & fpacs_k))}
@@ -1881,9 +1882,12 @@
   *temp fpacs_chance {(fpacs_p & ("cast_chance_" & fpacs_k))}
   *if ((not(fpacs_id = "")) and ((fpacs_uses > 0) and (fpacs_chance > 0)))
     *gosub spell_worth_casting_at_enemy fpacs_p fpacs_id fpacs_e
+    *if (not(combat_spell_worth_it))
+      *set fpacs_note "${fpacs_note}${fpacs_id}: not worth it (out of reach, or the foe already has it); "
     *if (combat_spell_worth_it)
       *temp fpacs_roll 0
       *rand fpacs_roll 1 100
+      *set fpacs_note "${fpacs_note}${fpacs_id}: rolled ${fpacs_roll} against ${fpacs_chance}%; "
       *if (fpacs_roll <= fpacs_chance)
         *set combat_ally_cast_spell fpacs_id
         *set combat_ally_cast_place fpacs_k
@@ -1891,6 +1895,11 @@
   *set fpacs_k + 1
   *goto fpacs_loop
 *label fpacs_done
+*if (not(fpacs_note = ""))
+  *temp fpacs_pick "attack"
+  *if (not(combat_ally_cast_spell = ""))
+    *set fpacs_pick combat_ally_cast_spell
+  *gosub ai_trace {(fpacs_p & "name")} "spell: ${fpacs_note}→ ${fpacs_pick}"
 *set {(fpacs_p & "cast_picked_spell")} combat_ally_cast_spell
 *set {(fpacs_p & "cast_picked_place")} combat_ally_cast_place
 *set {fpacs_lock} true

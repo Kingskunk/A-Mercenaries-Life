@@ -122,7 +122,6 @@ All seven subclasses are built (table in section 1). What each one left behind:
 
 ### 3.2b Tabled for later (the user, 2026-11-25)
 
-- **Trace gaps:** the enemy turn's overall branch (close, shoot, flee, surrender), action abilities (the Net), allies' ordinary spell picks.
 - **Weapon extras:** enemies and allies throwing weapons or dual-wielding. (Weapon masteries moved to 3.2c.)
 - **The rest of the level-5 spells (the user, 2026-12-10):** Hunger of Hadar (warlock; a lasting zone, the Stinking Cloud terrain pattern), Fear (bard; a cone, the flee branch), Counterspell (wizard; needs a reaction prompt, as Sentinel does). Lightning Arrow and Conjure Barrage (ranger) wait for ranger level 9, when rangers get 3rd-level slots. Cantrips are level-5 ready (checked 2026-12-10: every damage cantrip scales at 5, 11 and 17 in spell_facts_load; Eldritch Blast's beams too).
 - **Edge cases:** two forced moves on the player on one page (the second is blocked by combat_shift_all_ranges' page lock while its text still says the player moved); a refresh on a targeting prompt page forgets the clicks; a fight's opening page entered from another scene is outside the replay guard.

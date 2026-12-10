@@ -13784,6 +13784,7 @@ ${fes_banner}
           *gosub_scene combat_spells enemy_try_blade_ward cnt_slot
           *set cnt_heal_stop combat_enemy_heal_took_action
     *if (combat_player_surprise) and (cnt_first_pass)
+      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: surprised, the turn is lost"
       *comment Three variants, via *rand -- none lead with combat_enemy_epithet (usually a lowercase "the X"),
       *comment so the printed sentence never opens on an uncapitalized word.
       *rand cnt_rv 1 3
@@ -13798,21 +13799,27 @@ ${fes_banner}
       *line_break
       *set combat_turn_advanced_this_page true
     *elseif (cnt_stun_stop)
+      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: a condition takes the turn (stunned, held, laughing, asleep or spellbound)"
       *comment The stun gate has already printed it; the turn is spent.
       *set combat_turn_advanced_this_page true
     *elseif (cnt_restrain_stop)
+      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: restrained, it struggles"
       *comment The thorns tick has already printed it (struggling, or tearing free); the turn is spent.
       *set combat_turn_advanced_this_page true
     *elseif (cnt_grease_stop)
+      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: it fell, or spends the turn getting up"
       *comment The gate has already printed what happened (a fall, or getting up); the turn is spent.
       *set combat_turn_advanced_this_page true
     *elseif (cnt_morale_stop)
+      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: broken by morale: surrenders, flees a step or leaves the field"
       *comment Broken: it surrendered, fled a step, or left the field (combat_enemy_broken_act); the turn is spent.
       *set combat_turn_advanced_this_page true
     *elseif (cnt_heal_stop)
+      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: heals or wards itself"
       *comment Cure Wounds took its action (enemy_try_heal printed it); the turn is spent.
       *set combat_turn_advanced_this_page true
     *elseif (((((combat_enemy_weapon_type = "ranged") and (combat_ranged_cornered)) and (combat_enemy_can_retreat)) and (cnt_e_room)) and (not(combat_cornered_choice = "stay")))
+      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: a cornered ranged fighter backs away"
       *comment (2026-10-11) Cornered now means ANY opponent shares this enemy's lane tile (combat_ranged_cornered, choose_ranged_enemy_target), not "engaged with the player and a player's ally nearby".
       *comment Rows 3-4: a melee ally is already in the shared adjacency bucket (combat_intercepting_ally,
       *comment computed above by find_intercepting_ally) -- normally that claims this enemy's turn outright, the
@@ -13904,6 +13911,7 @@ ${fes_banner}
           *if (combat_all_enemies_dead)
             *goto fight_victory
     *elseif (combat_intercepting_ally > 0)
+      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: fights the ally in its reach"
       *comment Interception (2026-09-28; broadened later the same day): a living melee ally is in melee range --
       *comment any living melee ally at range 0, NOT one that happens to be targeting this enemy. See
       *comment find_intercepting_ally's own header for why the old tiebreak made this branch almost dead, and for
@@ -13946,10 +13954,12 @@ ${fes_banner}
       *comment A cornered ranged enemy (the ally it picked shares its tile) cannot back off, so it draws its sidearm or casts a close-range spell against the intercepting ally (Step 3c-2).
       *gosub fight_enemy_ally_attack cnt_slot
     *elseif ((combat_enemy_goal_ally > 0) and (cnt_cast_at_goal))
+      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: casts at the ally it was closing on"
       *comment Casting at the ally it was closing on, from where it stands (3.6 step 5).
       *set combat_intercepting_ally combat_enemy_goal_ally
       *gosub fight_enemy_ally_attack cnt_slot
     *elseif (combat_enemy_goal_ally > 0)
+      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: closes on the nearest ally"
       *comment NEAREST-TARGET CLOSING (2026-10-11): the nearest opponent is an ally that is not in reach yet, so this enemy closes on IT, not on the player. Same tempo as closing on the player: a free step, and
       *comment a Dash for a second one (unless Slowed or the ground is difficult), attacking this same turn only if the free step alone got there. Nothing here is rolled; the choice was made by distance.
       *temp cnt_g combat_enemy_goal_ally
@@ -14000,11 +14010,13 @@ ${fes_banner}
         *gosub_scene combat_dice resolve_enemy_attack_on_ally cnt_g
         *gosub_scene combat_prose fight_narrate_ally_attack "enemy" cnt_slot "ally" cnt_g combat_enemy_atk_on_ally_hit
     *elseif (combat_player_hidden)
+      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: you are hidden, it searches"
       *comment A hidden player (2026-10-01) is not a target: this enemy does not attack the player at all. It is placed AFTER
       *comment the interception branch above, because an ally in melee reach is still a target whether or not the player is
       *comment hidden. See combat_hidden_enemy_turn for what the enemy does instead.
       *gosub combat_hidden_enemy_turn
     *elseif (combat_enemy_chase_target > 0)
+      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: keeps up its chase"
       *comment Commit-and-chase continuation (2026-09-29, Ranged-AI Position Awareness plan §11.3, "6a") --
       *comment checked ahead of the ordinary closing branch below, since a chasing enemy ignores its own
       *comment combat_enemy_range (distance to the player, frozen and untouched the whole time it's chasing) in
@@ -14038,6 +14050,7 @@ ${fes_banner}
         *if (combat_boom_killed)
           *goto cnt_boom_tail
     *elseif (((cnt_frightened > 0) and (not(combat_enemy_weapon_type = "ranged"))) and (combat_enemy_range > 0))
+      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: frightened, it will not come closer"
       *comment Frightened (Cause Fear): it cannot willingly move closer to the source of its fear, so it spends the turn holding back. (Once it is within reach it can still attack, with disadvantage.)
       *gosub_scene combat_prose flavor_cause_fear_holds
       *line_break
@@ -14045,15 +14058,18 @@ ${fes_banner}
       *line_break
       *set combat_turn_advanced_this_page true
     *elseif ((((not(combat_enemy_weapon_type = "ranged")) and (combat_enemy_range > 0)) and (combat_ai_terrain_hold_position)) and (combat_ai_terrain_step_reason = "chokepoint"))
+      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: holds its chokepoint"
       *comment A guardian/bruiser already occupying a valued chokepoint does not abandon that defensive position
       *comment merely because its ordinary close branch could move it one tier nearer this turn.
       [b][🛡️ ${combat_enemy_name} Holds the Chokepoint][/b]
       *line_break
       *set combat_turn_advanced_this_page true
     *elseif (cnt_throw_place > 0)
+      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: throws from where it stands"
       *comment ACTION ABILITIES (3.4a): thrown from where it stands, instead of closing this turn.
       *gosub_scene combat_abilities ability_use_action cnt_slot cnt_throw_place
     *elseif (cnt_cast_from_range)
+      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: casts from where it stands"
       *comment Cast from where it stands (above), instead of closing this turn.
       *gosub combat_enemy_player_action cnt_slot
       *set combat_enemy_cast_spell ""
@@ -14064,6 +14080,7 @@ ${fes_banner}
       *if (not(combat_player_can_die)) and (hp_current <= 1)
         *goto fight_rescued
     *elseif ((cnt_web_balk) and (combat_enemy_range > 0))
+      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: will not walk into the webs"
       *comment WEB (3.4): its next step toward you would enter the webs, and it will not walk in (combat_ai_web_balk). A ranged foe already within its reach never comes here: it shoots from where it stands.
       *gosub_scene combat_prose flavor_web_balk
       *line_break
@@ -14071,6 +14088,7 @@ ${fes_banner}
       *line_break
       *set combat_turn_advanced_this_page true
     *elseif (cnt_e_out)
+      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: out of its own reach, it closes to shoot"
       *comment A ranged enemy out of its own reach (2026-10-12): it closes one step (a second if it Dashes and is not slowed) and shoots this same turn only if the first step put you within its reach. Placed after the cornered, interception, hidden and chase branches,
       *comment which still win where they apply, and ahead of the melee closing branch and the plain ranged one.
       *temp cnt_o_dashed false
@@ -14109,6 +14127,7 @@ ${fes_banner}
         *if (combat_all_enemies_dead)
           *goto fight_victory
     *elseif ((not(combat_enemy_weapon_type = "ranged")) and (combat_enemy_range > 0))
+      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: closes on you (range ${combat_enemy_range})"
       *comment Free movement + Dash (2026-09-28, mirrors the player's own Push Forward/Dash exactly): closes one
       *comment tier for free. If that's still not enough, it Dashes too -- closes a SECOND tier -- since there's
       *comment no attack to give up by spending its "action" on movement when it couldn't have reached melee range
@@ -14188,6 +14207,7 @@ ${fes_banner}
           *if (combat_all_enemies_dead)
             *goto fight_victory
     *else
+      *gosub_scene combat_ai ai_trace combat_enemy_name "turn: attacks from where it stands (range ${combat_enemy_range})"
       *comment Ranged terrain users can reposition one legal lane step and still take their normal attack. The
       *comment chooser refuses a step into melee range, so this cannot bypass the existing quick-draw/retreat rules.
       *if ((combat_enemy_weapon_type = "ranged") and (combat_ai_terrain_step_direction != "none"))

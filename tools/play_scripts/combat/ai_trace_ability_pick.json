@@ -1,0 +1,45 @@
+{
+  "_why": "Decision trace (2026-12-10): an action ability pick logs its roll and the pick, and the turn logs its branch.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 60,
+    "hp_max": 60,
+    "character_level": 3,
+    "combat_lib_1": "guard",
+    "combat_enemy_ability_1_override": "net",
+    "combat_no_flee": true,
+    "combat_ai_trace": true
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "[Break Free]"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_player_restrained",
+    "combat_player_restrained_src",
+    "combat_enemy1_ability_1",
+    "combat_enemy1_ability_uses_1"
+  ],
+  "seed": 4,
+  "expect": {
+    "trace": [
+      "ability: net: rolled 57 against 100%; → net",
+      "turn: throws from where it stands"
+    ]
+  }
+}

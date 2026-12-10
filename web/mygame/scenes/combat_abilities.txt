@@ -279,6 +279,8 @@
 *temp apa_tp "combat_player_"
 *if (not(ability_target = ""))
   *set apa_tp ability_target
+*comment The decision trace (2026-12-10): each action ability weighed, and why it was or was not used.
+*temp apa_note ""
 *temp apa_k 1
 *label ability_pick_action_loop
 *if ((apa_k <= 3) and (ability_action_place = 0))
@@ -290,17 +292,27 @@
       *temp apa_worth true
       *if ((ability_fact_condition = "restrained") and ({(apa_tp & "restrained")} > 0))
         *set apa_worth false
+        *set apa_note "${apa_note}${apa_id}: its mark is already restrained; "
       *if ((combat_player_hidden) and (apa_tp = "combat_player_"))
         *set apa_worth false
+        *set apa_note "${apa_note}${apa_id}: you are hidden; "
       *if (apa_worth)
         *temp apa_roll 1
         *rand apa_roll 1 100
+        *set apa_note "${apa_note}${apa_id}: rolled ${apa_roll} against ${ability_fact_chance}%; "
         *if (apa_roll <= ability_fact_chance)
           *set ability_action_place apa_k
+    *elseif (ability_fact_kind = "action")
+      *set apa_note "${apa_note}${apa_id}: out of its reach; "
   *set apa_k + 1
   *goto ability_pick_action_loop
 *set {(apa_p & "ability_pick_page")} page_id
 *set {(apa_p & "ability_pick_place")} ability_action_place
+*if (not(apa_note = ""))
+  *temp apa_pick "attack"
+  *if (ability_action_place > 0)
+    *set apa_pick {(apa_p & ("ability_" & ability_action_place))}
+  *gosub_scene combat_ai ai_trace {(apa_p & "name")} "ability: ${apa_note}→ ${apa_pick}"
 *return
 
 *comment Uses the action ability in slot place aua_place of enemy slot aua_slot on the player: one use is spent, an attack roll (d20 + the enemy's attack bonus) against the player's AC
