@@ -5,7 +5,7 @@
  * shell.css sets the plain pointer on the page, which every element inherits. The stylesheets ask for the browser's own cursors in about
  * ninety places (cursor: pointer on a button, not-allowed on a locked choice, default on a label); rather than edit each rule, this swaps
  * them once the sheets have loaded: pointer -> the clickable gem, not-allowed -> the no-entry gem, default -> the plain gem. Each keeps the
- * browser's own cursor as its fallback. help -> the question gem (lore names and other hover-to-read text). Cursors a rule asks for by name for a reason (grab, grabbing, progress, text) are left alone.
+ * browser's own cursor as its fallback. help -> the question gem (lore names and other hover-to-read text), text -> the gold I-beam. Cursors a rule asks for by name for a reason (grab, grabbing, progress) are left alone.
  */
 (function () {
   "use strict";
@@ -14,7 +14,8 @@
     "pointer": "var(--art-cur_pointer) 1 1, pointer",
     "not-allowed": "var(--art-cur_denied) 1 1, not-allowed",
     "default": "var(--art-cur_default) 1 1, default",
-    "help": "var(--art-cur_help) 1 1, help"
+    "help": "var(--art-cur_help) 1 1, help",
+    "text": "var(--art-cur_text) 16 16, text"
   };
 
   function walk(rules) {
