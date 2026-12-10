@@ -48,6 +48,11 @@
 *comment Casting a spell ends the player's Invisibility (RAW). Every leveled spell spends here; a cantrip's attack breaks it through the hidden attack instead.
 *if (combat_player_concentrating = "invisibility")
   *gosub_scene combat_dice concentration_end "combat_player_"
+*comment SCROLLS (2026-12-10): a spell read from a scroll (combat_scroll_id, set by its Read option) spends the scroll here instead of a slot, so a cast
+*comment body written for slots needs no scroll branch of its own. This routine and the three below (pact, lowest, from a level) all check it first. The hub clears combat_scroll_id.
+*if (not(combat_scroll_id = ""))
+  *gosub_scene equipment spend_consumable combat_scroll_id
+  *return
 *comment SHARED POOLS (2026-11-14): wizard, bard and ranger spend from one pool per slot level; warlocks use spend_pact_slot below.
 *comment A character with Pact Magic has no shared pools, so a spell that calls this for a warlock spends a pact slot (2026-11-20: Scorching Ray and
 *comment Burning Hands, granted to the Fiend, called this and cost a warlock nothing).
@@ -68,6 +73,9 @@
 *comment decrements pact_slots here; no level parameter is needed.
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *label spend_pact_slot
+*if (not(combat_scroll_id = ""))
+  *gosub_scene equipment spend_consumable combat_scroll_id
+  *return
 *set pact_slots - 1
 *return
 
@@ -75,6 +83,9 @@
 *comment slot_left_any > 0). Pact Magic spends a pact slot; everyone else spends the lowest slot level that has one left.
 *comment The caller's own replay lock covers it, as with the two routines above.
 *label spend_lowest_slot
+*if (not(combat_scroll_id = ""))
+  *gosub_scene equipment spend_consumable combat_scroll_id
+  *return
 *if (pact_slots_max > 0)
   *gosub spend_pact_slot
 *elseif (spell_slots_1 > 0)
@@ -89,6 +100,9 @@
 *comment or any higher one, and gains nothing from the higher one, so it has one option and spends the lowest slot it can. Pact Magic spends a pact slot.
 *label spend_slot_from
 *params ssf_level
+*if (not(combat_scroll_id = ""))
+  *gosub_scene equipment spend_consumable combat_scroll_id
+  *return
 *if (pact_slots_max > 0)
   *gosub spend_pact_slot
 *elseif ((ssf_level <= 1) and (spell_slots_1 > 0))

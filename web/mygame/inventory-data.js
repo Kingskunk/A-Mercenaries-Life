@@ -651,6 +651,34 @@
       badge: "Read where another face would help: it stands in for Disguise Self, once"
     },
     {
+      id: "scroll_chromatic_orb", category: "consumables", owned: "has_scroll_chromatic_orb",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_chromatic_orb) || 0); return "Chromatic Orb Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Rolled paper ending in a ring of six coloured inks.",
+      badge: "Read in a fight: an orb of the element you name, 3d8 on a hit"
+    },
+    {
+      id: "scroll_ice_knife", category: "consumables", owned: "has_scroll_ice_knife",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_ice_knife) || 0); return "Ice Knife Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Cold strip of paper with frost beaded on its ink.",
+      badge: "Read in a fight: a shard of ice, 1d10 on a hit, then it bursts in 2d6 cold over the foe's spot"
+    },
+    {
+      id: "scroll_ray_of_sickness", category: "consumables", owned: "has_scroll_ray_of_sickness",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_ray_of_sickness) || 0); return "Ray of Sickness Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Yellowed, sour-smelling strip of paper.",
+      badge: "Read in a fight: a sickly ray, 2d8 poison on a hit, and the foe is Poisoned"
+    },
+    {
+      id: "scroll_witch_bolt", category: "consumables", owned: "has_scroll_witch_bolt",
+      weight: 0.05, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_scroll_witch_bolt) || 0); return "Witch Bolt Scroll" + (n > 1 ? " ×" + n : ""); },
+      description: "Strip of paper that lifts the hair on your arm.",
+      badge: "Read in a fight: an arc of lightning, 2d12 on a hit, and it can strike again on later turns while you hold concentration"
+    },
+    {
       id: "cooking_pot", category: "provisions", owned: "has_cooking_pot",
       weight: 4, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_cooking_pot) || 0); return "Iron Cooking Pot" + (n > 1 ? " ×" + n : ""); },

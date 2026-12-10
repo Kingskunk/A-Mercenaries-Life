@@ -108,6 +108,10 @@ const MAP = {
   read_web_scroll: "Item/Consumable/Scroll/Scroll_of_Web_Unfaded_Icon.png",
   read_hold_person_scroll: "Item/Consumable/Scroll/Scroll_of_Hold_Person_Unfaded_Icon.png",
   read_scorching_ray_scroll: "Item/Consumable/Scroll/Scroll_of_Scorching_Ray_Unfaded_Icon.png",
+  read_chromatic_orb_scroll: "Item/Consumable/Scroll/Scroll_of_Chromatic_Orb_Unfaded_Icon.png",
+  read_ice_knife_scroll: "Item/Consumable/Scroll/Scroll_of_Ice_Knife_Unfaded_Icon.png",
+  read_ray_of_sickness_scroll: "Item/Consumable/Scroll/Scroll_of_Ray_of_Sickness_Unfaded_Icon.png",
+  read_witch_bolt_scroll: "Item/Consumable/Scroll/Scroll_of_Witch_Bolt_Unfaded_Icon.png",
   swap_weapons: "Passive_feature/Dual_Wielder_Icon.webp",   // STAND-IN for the Swap Weapons button (the user to choose their own art)
   trade_places: "Action/Benign_Transposition_Swap_Icon.webp",
   call_ally_back: "Action/Benign_Transposition_Swap_Icon.webp",

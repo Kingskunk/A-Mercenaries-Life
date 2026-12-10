@@ -3407,6 +3407,110 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "scroll_chromatic_orb": {
+   "name": "chromatic orb scroll",
+   "title": "Chromatic Orb Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 60,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read in a fight: an orb of the element you name, 3d8 on a hit",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "scroll_ice_knife": {
+   "name": "ice knife scroll",
+   "title": "Ice Knife Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 60,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read in a fight: a shard of ice, 1d10 on a hit, then it bursts in 2d6 cold over the foe's spot",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "scroll_ray_of_sickness": {
+   "name": "ray of sickness scroll",
+   "title": "Ray of Sickness Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 60,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read in a fight: a sickly ray, 2d8 poison on a hit, and the foe is Poisoned",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
+  "scroll_witch_bolt": {
+   "name": "witch bolt scroll",
+   "title": "Witch Bolt Scroll",
+   "kind": "consumable",
+   "group": "",
+   "tier": "",
+   "retail": 60,
+   "weight": 0.05,
+   "minutes": 5,
+   "hint": "Read in a fight: an arc of lightning, 2d12 on a hit, and it can strike again on later turns while you hold concentration",
+   "slot": "",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 0,
+    "general": 50,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "gem_agate": {
    "name": "agate",
    "title": "Agate",
@@ -6039,7 +6143,11 @@ window.TRADE_DATA = {
     "scroll_scorching_ray",
     "scroll_burning_hands",
     "scroll_feather_fall",
-    "scroll_disguise_self"
+    "scroll_disguise_self",
+    "scroll_chromatic_orb",
+    "scroll_ice_knife",
+    "scroll_ray_of_sickness",
+    "scroll_witch_bolt"
    ],
    "sell": [
     "scroll_magic_missile",
@@ -6060,7 +6168,11 @@ window.TRADE_DATA = {
     "scroll_scorching_ray",
     "scroll_burning_hands",
     "scroll_feather_fall",
-    "scroll_disguise_self"
+    "scroll_disguise_self",
+    "scroll_chromatic_orb",
+    "scroll_ice_knife",
+    "scroll_ray_of_sickness",
+    "scroll_witch_bolt"
    ]
   },
   "jeweler": {

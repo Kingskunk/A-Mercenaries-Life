@@ -1,0 +1,46 @@
+{
+  "_why": "RAY OF SICKNESS SCROLL (2026-12-10), read by a wizard with two 1st-level slots: the scroll is spent and both slots stay (spend_spell_slot checks combat_scroll_id first).",
+  "scene": "dev_hub",
+  "label": "dev_scene_select",
+  "preset": "Cadre Force-Weaver",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "has_scroll_ray_of_sickness": true,
+    "spare_scroll_ray_of_sickness": 0,
+    "spell_slots_1": 2
+  },
+  "rand": "low",
+  "steps": [
+    {
+      "pick": "Systems tests"
+    },
+    {
+      "pick": "Test a Combat Fight"
+    },
+    {
+      "pick": "Squad Test"
+    },
+    {
+      "pick": "Read: Ray of Sickness Scroll"
+    }
+  ],
+  "watch": [
+    "has_scroll_ray_of_sickness",
+    "spell_slots_1",
+    "pact_slots",
+    "combat_player_concentrating",
+    "combat_enemy1_hp",
+    "combat_enemy2_hp",
+    "combat_enemy3_hp"
+  ],
+  "expect": {
+    "vars": {
+      "has_scroll_ray_of_sickness": false,
+      "spell_slots_1": 2
+    }
+  }
+}

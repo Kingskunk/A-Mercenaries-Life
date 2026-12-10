@@ -4701,6 +4701,10 @@
 *temp combat_read_web false
 *temp combat_read_hold_person false
 *temp combat_read_scorching_ray false
+*temp combat_read_chromatic_orb false
+*temp combat_read_ice_knife false
+*temp combat_read_ray_of_sickness false
+*temp combat_read_witch_bolt false
 *if ((has_scroll_magic_missile) and (combat_player_actions_left > 0))
   *gosub fight_read_can_magic_missile
   *if (combat_read_ok)
@@ -4749,6 +4753,22 @@
   *gosub fight_read_can_scorching_ray
   *if (combat_read_ok)
     *set combat_read_scorching_ray true
+*if ((has_scroll_chromatic_orb) and (combat_player_actions_left > 0))
+  *gosub fight_read_can_chromatic_orb
+  *if (combat_read_ok)
+    *set combat_read_chromatic_orb true
+*if ((has_scroll_ice_knife) and (combat_player_actions_left > 0))
+  *gosub fight_read_can_ice_knife
+  *if (combat_read_ok)
+    *set combat_read_ice_knife true
+*if ((has_scroll_ray_of_sickness) and (combat_player_actions_left > 0))
+  *gosub fight_read_can_ray_of_sickness
+  *if (combat_read_ok)
+    *set combat_read_ray_of_sickness true
+*if ((has_scroll_witch_bolt) and (combat_player_actions_left > 0))
+  *gosub fight_read_can_witch_bolt
+  *if (combat_read_ok)
+    *set combat_read_witch_bolt true
 *comment GEN:END combat_read_check
 *temp combat_can_second_wind false
 *if ((character_class = "fighter") and (fighter_second_wind_uses > 0))
@@ -7834,6 +7854,22 @@
     # [b][ACTION][/b] [b][Read: Scorching Ray Scroll][/b] Loose three rays of fire at the foes you choose in the sidebar.@{show_stat_hints  [Ranged Spell Attack per ray, 2d6 Fire each]|}
       *set combat_scroll_id "scroll_scorching_ray"
       *goto fight_read_scorching_ray
+  *if (combat_read_chromatic_orb)
+    # [b][ACTION][/b] [b][Read: Chromatic Orb Scroll][/b] Name an element and hurl an orb of it at your foe.@{show_stat_hints  [3d8 of the chosen element, ranged spell attack]|}
+      *set combat_scroll_id "scroll_chromatic_orb"
+      *goto fight_read_chromatic_orb
+  *if (combat_read_ice_knife)
+    # [b][ACTION][/b] [b][Read: Ice Knife Scroll][/b] Fling a shard of ice that bursts where it lands.@{show_stat_hints  [1d10 Piercing, then 2d6 Cold on its spot, Dex save]|}
+      *set combat_scroll_id "scroll_ice_knife"
+      *goto fight_read_ice_knife
+  *if (combat_read_ray_of_sickness)
+    # [b][ACTION][/b] [b][Read: Ray of Sickness Scroll][/b] Loose a sickly green ray at your foe.@{show_stat_hints  [2d8 Poison and Poisoned, ranged spell attack]|}
+      *set combat_scroll_id "scroll_ray_of_sickness"
+      *goto fight_read_ray_of_sickness
+  *if (combat_read_witch_bolt)
+    # [b][ACTION][/b] [b][Read: Witch Bolt Scroll][/b] Loose an arc of lightning that stays latched to your foe.@{show_stat_hints  [2d12 Lightning, then zap again each turn; concentration]|}
+      *set combat_scroll_id "scroll_witch_bolt"
+      *goto fight_read_witch_bolt
   *comment GEN:END combat_read_options
 
   *comment HELP (2026-11-24): "Help: <ally>" so the battle bar gathers every ally who can be helped under one Help button (battlehud.js fly-out).
@@ -9455,6 +9491,82 @@ You unfold the greasy slip and read the smeared line aloud, and the ground under
   *set frcs_i + 1
   *goto fight_read_foe_in_medium_loop
 *return
+
+*comment BATCH 2 SCROLLS (2026-12-10): Chromatic Orb, Ice Knife, Ray of Sickness and Witch Bolt read from a scroll run the spell's own cast at 1st level.
+*comment The cast spends the scroll where it would spend a slot (spend_spell_slot, combat_spells.txt), so these labels only gate, set the level and print the reading.
+*comment Chromatic Orb reaches anywhere (long), as the spell does; the other three need a foe in medium reach.
+*label fight_read_can_chromatic_orb
+*set combat_read_ok true
+*return
+
+*label fight_read_can_ice_knife
+*gosub fight_read_foe_in_medium
+*return
+
+*label fight_read_can_ray_of_sickness
+*gosub fight_read_foe_in_medium
+*return
+
+*label fight_read_can_witch_bolt
+*gosub fight_read_foe_in_medium
+*return
+
+*comment The orb's element is named on a page of its own, as the spell's options name it; putting the scroll away costs nothing (only the hub clears combat_scroll_id).
+*label fight_read_chromatic_orb
+You unroll the scroll. The orb drawn in its last line has no colour of its own yet: it takes whichever one you speak.
+*choice
+  # Acid.
+    *set combat_orb_element "acid"
+    *set combat_orb_title "Acid"
+    *goto fight_read_chromatic_orb_cast
+  # Cold.
+    *set combat_orb_element "cold"
+    *set combat_orb_title "Cold"
+    *goto fight_read_chromatic_orb_cast
+  # Fire.
+    *set combat_orb_element "fire"
+    *set combat_orb_title "Fire"
+    *goto fight_read_chromatic_orb_cast
+  # Lightning.
+    *set combat_orb_element "lightning"
+    *set combat_orb_title "Lightning"
+    *goto fight_read_chromatic_orb_cast
+  # Poison.
+    *set combat_orb_element "poison"
+    *set combat_orb_title "Poison"
+    *goto fight_read_chromatic_orb_cast
+  # Thunder.
+    *set combat_orb_element "thunder"
+    *set combat_orb_title "Thunder"
+    *goto fight_read_chromatic_orb_cast
+  # Roll the scroll back up.
+    You roll the scroll closed again, unread.
+    *line_break
+    *goto fight_round_hub
+
+*label fight_read_chromatic_orb_cast
+*set combat_cast_at_level 1
+You read the line aloud, and the orb gathers in your palm in the colour you named.
+*line_break
+*goto fight_cast_chromatic_orb
+
+*label fight_read_ice_knife
+*set combat_cast_at_level 1
+You unroll the scroll and read the line aloud, and frost creeps across the paper under your thumbs.
+*line_break
+*goto fight_cast_ice_knife
+
+*label fight_read_ray_of_sickness
+*set combat_cast_at_level 1
+You unroll the scroll and read the line aloud, and the ink turns a sickly green as the ray leaves it.
+*line_break
+*goto fight_cast_ray_of_sickness
+
+*label fight_read_witch_bolt
+*set combat_cast_at_level 1
+You unroll the scroll and read the line aloud, and the paper crackles and blackens at the edges as the arc leaps from it.
+*line_break
+*goto fight_cast_witch_bolt
 
 *comment Shatter from a scroll: the scroll's own level (2nd), at the foe the player clicked or the weakest one in reach (fight_pick_target), and the scroll is spent instead of a slot (resolve_cast_shatter).
 *label fight_read_shatter

@@ -349,6 +349,10 @@ const MAP = {
   scroll_scorching_ray: "Scroll_of_Scorching_Ray_Unfaded_Icon.png",
   scroll_feather_fall: "Scroll_of_Feather_Fall_Unfaded_Icon.png",
   scroll_disguise_self: "Scroll_of_Disguise_Self_Unfaded_Icon.png",
+  scroll_chromatic_orb: "Scroll_of_Chromatic_Orb_Unfaded_Icon.png",
+  scroll_ice_knife: "Scroll_of_Ice_Knife_Unfaded_Icon.png",
+  scroll_ray_of_sickness: "Scroll_of_Ray_of_Sickness_Unfaded_Icon.png",
+  scroll_witch_bolt: "Scroll_of_Witch_Bolt_Unfaded_Icon.png",
   silverstar: "../Generic/Silverstar_Generated_Source.png",                    // Chapter 3: Roi's gift from Solaine, a brooch holding one Remove Curse
   water_jug: "../Generic/Filled_Water_Jug_Generated_Source.png",   // the user's own art (2026-10-19): the water jug, one icon for empty and full
   note: "Book_Note_A_Item_Icon.png",

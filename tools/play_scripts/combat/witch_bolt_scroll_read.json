@@ -1,0 +1,45 @@
+{
+  "_why": "WITCH BOLT SCROLL (2026-12-10), read by a fighter with no slots: the reader holds the arc (concentration), so the zap is offered on later turns.",
+  "scene": "dev_hub",
+  "label": "dev_scene_select",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "stats": {
+    "has_scroll_witch_bolt": true,
+    "spare_scroll_witch_bolt": 0
+  },
+  "rand": "low",
+  "steps": [
+    {
+      "pick": "Systems tests"
+    },
+    {
+      "pick": "Test a Combat Fight"
+    },
+    {
+      "pick": "Squad Test"
+    },
+    {
+      "pick": "Read: Witch Bolt Scroll"
+    }
+  ],
+  "watch": [
+    "has_scroll_witch_bolt",
+    "spell_slots_1",
+    "pact_slots",
+    "combat_player_concentrating",
+    "combat_enemy1_hp",
+    "combat_enemy2_hp",
+    "combat_enemy3_hp"
+  ],
+  "expect": {
+    "vars": {
+      "has_scroll_witch_bolt": false,
+      "combat_player_concentrating": "witch_bolt"
+    }
+  }
+}
