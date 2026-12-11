@@ -31,6 +31,8 @@
 *elseif (time_period = "Dusk")
   *set bw_state "dusk"
 *temp bw_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+*if (((cb_hf_ready) and (cb_hf_stage = 0)) and (bw_vignette = 3))
+  *set bw_vignette 4
 *temp bw_talk_open false
 *if (not(cb_bw_asked_village))
   *set bw_talk_open true
@@ -57,6 +59,9 @@
     # [1 Copper Bit] Buy a mug of dark hill ale. [~10 min]@{show_stat_hints  [+1 CHA for 4h]|}
       *set tavern_item_cost_copper 1
       *goto cb_bw_ale
+  *if (((cb_hf_ready) and (cb_hf_stage = 0)) and (not((time_period = "Night") or (time_period = "Pre-Dawn"))))
+    # Walk over to @{(met_ewan_hurst) Ewan Hurst's|the older shepherd's} back table.
+      *goto_scene harwick/caldby/hold_the_fold cb_hf_meet_hursts
   *if (bw_talk_open)
     # Sit by the sideboard and talk with @{(met_dagna) Dagna|the innkeeper}.
       *goto cb_bw_talk
@@ -153,6 +158,23 @@
   A pair of young villagers at a nearby bench argue in low voices over how many mules Harwick's quartermaster asked for this season.
 *else
   An older woodcutter in a patched jacket nurses a mug of ale on a stool near the hearth, warming his shoulders toward the embers.
+*if (((cb_hf_ready) and (cb_hf_stage = 0)) and (not((time_period = "Night") or (time_period = "Pre-Dawn"))))
+
+  At the back plank table farthest from the hearth, @{(met_ewan_hurst) Ewan Hurst sits with his splinted leg propped out while Nolan and Lyle pack stones and gear beside his oak stick|an older shepherd with a splinted leg argues quietly with two flushed young men working over an ash spear and a braided cord sling}.
+*if ((cb_hf_stage = 5) and ((not(cb_hf_dagna_after)) and (campaign_day >= (cb_hf_done_day + 1))))
+  *set cb_hf_dagna_after true
+  *if ((cb_hf_ending = "deterred") or (cb_hf_ending = "both_saved"))
+
+    Dagna gives you an approving nod over the sideboard. "Word is the Hursts' ewes are grazing clean up on the west ridge again, ${name}. Good to see both lads walking through the square."
+  *elseif (cb_hf_ending = "one_lost")
+
+    Dagna's greeting is quieter than usual today. "They laid the Hurst boy to rest up behind the north wall, ${name}. Hard night for a small village."
+  *elseif (cb_hf_ending = "both_lost")
+
+    Dagna glances toward the empty back bench and sets her mug down softly. "Whole house gone quiet in one night. Folk are still talking low around the hearth."
+  *elseif (cb_hf_ending = "fold_lost")
+
+    When Dagna sees who stepped across the threshold, the warmth leaves her face and she turns quietly back to her kettle.
 *return
 
 *label cb_bw_stew

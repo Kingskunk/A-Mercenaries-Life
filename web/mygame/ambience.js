@@ -134,6 +134,7 @@
     millstow_southern_cove: "village",    // secluded reed-choked southern cove boathouse on Azure Lake (see OVERLAY for lake water)
     esthorpe_market: "village",           // open-air poultry and produce yard beside the road bend
     caldby_market: "village",             // open-air wool and highland market beside the shearing shed
+    caldby_west_fold: "forest",
     pellam_farm: "village",               // the Pellam farmyard at the end of the Barleycross Lane
     esthorpe_archery_lodge: "village",    // the open target banks and the lodge's open rear bay
     palmcote_market: "village",           // the open market lane is open air

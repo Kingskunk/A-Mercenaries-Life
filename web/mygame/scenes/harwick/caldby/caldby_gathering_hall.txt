@@ -34,6 +34,9 @@
 [b]◈ THE GATHERING HALL[/b]
 *line_break
 *gosub cb_gh_layers
+*if (((cb_hf_ready) and (cb_hf_stage = 0)) and (cb_gh_asked_woods))
+
+  Colm glances up from the west corner of his charcoal chart. "Before you head out, ${name}: grey wolves out of the woods hit Ewan Hurst's west fold twice this week. Ewan's knee is splinted from a mule kick, and his two boys are over at The Bellwether arguing with him about holding the wall themselves."
 
 *comment Open-world free time: the sidebar's Wait and Rest work on this page.
 *set wait_ok_page page_id
@@ -114,6 +117,22 @@
   A shepherd in a heavy wool cloak finishes marking a grazing line on the post chart beside Colm Wetherby, then nods and heads out to the yard.
 *else
   Colm Wetherby reads through a folded sheet with a wax seal by the light of the left windows, his jaw set as he smooths the corner flat.
+*if ((cb_hf_stage = 5) and (not(cb_hf_colm_after)))
+  *if ((cb_hf_ending = "both_lost") and (campaign_day >= (cb_hf_done_day + 3)))
+    *set cb_hf_colm_after true
+
+    Colm looks up from the grazing ledger, his face grave. "Ewan Hurst sold off his ewes to his neighbors and packed a cart for a cousin's hearth down the Harwick road, ${name}. Nothing left up here to hold him."
+  *elseif ((not(cb_hf_ending = "both_lost")) and (campaign_day >= (cb_hf_done_day + 1)))
+    *set cb_hf_colm_after true
+    *if ((cb_hf_ending = "deterred") or (cb_hf_ending = "both_saved"))
+
+      Colm taps the folded muster sheet on his table with a dry nod. "Harwick's clerk took my flock count, ${name}. Four families kept their ewes intact, and Nolan Hurst's levy slip is pushed back a season. You earned your silver."
+    *elseif (cb_hf_ending = "one_lost")
+
+      Colm's nod is sober as he cuts a clean notch on the grazing peg strip. "Four families still have their ewes because you stood that wall, ${name}, though the village is poorer for losing one of Ewan's boys."
+    *elseif (cb_hf_ending = "fold_lost")
+
+      Colm glances up coolly from a crossed-out line on his flock roll. "Ewan Hurst lost his ridge share after the wolves broke his west fence. Three neighbors are scraping through on short stock now."
 *return
 
 *comment ── TALKING WITH COLM WETHERBY ── Dedicated talk menu; each one-time topic returns here.

@@ -1,0 +1,76 @@
+{
+  "_why": "Hold the Fold (Caldby): fight victory with both sons lost, verify 2 Silver Marks, cb_hf_success = false, quests_finished = 0, no Heroic Inspiration, and Gathering Hall 3-day aftermath where Ewan leaves Caldby.",
+  "scene": "dev_hub",
+  "label": "dev_menu_quests",
+  "preset": "Scout Company Rogue",
+  "weather": "Clear",
+  "day": "Marketday",
+  "rand": "high",
+  "followScenes": true,
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "name": "Corin",
+    "gold": 0,
+    "silver": 0,
+    "copper": 0,
+    "heroic_inspiration": 0,
+    "cb_hall_seen": true,
+    "met_cb_head": true
+  },
+  "watch": [
+    "cb_hf_stage",
+    "cb_hf_ending",
+    "cb_hf_finished",
+    "cb_hf_success",
+    "cb_hf_nolan_alive",
+    "cb_hf_lyle_alive",
+    "cb_hf_colm_after",
+    "silver",
+    "copper",
+    "heroic_inspiration",
+    "quests_finished"
+  ],
+  "steps": [
+    { "pick": "Hold the Fold (Caldby)" },
+    { "set": { "hp_current": 80, "hp_max": 80 }, "pick": "the older shepherd's back table" },
+    { "pick": "Take the job and head out tonight" },
+    { "pick": "Wait until dusk and climb straight up to the fold" },
+    { "pick": "Step into the gap ahead of the boys and meet them" },
+    { "set": { "combat_ally1_hp": 0, "combat_ally2_hp": 0 }, "pick": "Attack with your shortbow" },
+    { "pick": "End your turn", "optional": true },
+    { "pick": "Attack with your shortbow", "whileAvail": true },
+    { "pick": "End your turn", "optional": true },
+    { "pick": "Attack with your shortbow", "whileAvail": true },
+    { "pick": "End your turn", "optional": true },
+    { "pick": "Attack with your shortbow", "whileAvail": true },
+    { "pick": "End your turn", "optional": true },
+    { "pick": "Attack with your shortbow", "whileAvail": true },
+    { "pick": "End your turn", "optional": true },
+    { "pick": "Attack with your shortbow", "whileAvail": true },
+    { "pick": "End your turn", "optional": true },
+    { "set": { "campaign_day": 10, "clock_hour": 10, "clock_minute": 0, "time_period": "Morning", "day_of_week": "Marketday" }, "pick": "The Gathering Hall" },
+    { "pick": "The Gathering Hall" }
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "cb_hf_stage": 5,
+      "cb_hf_ending": "both_lost",
+      "cb_hf_finished": true,
+      "cb_hf_success": false,
+      "cb_hf_nolan_alive": false,
+      "cb_hf_lyle_alive": false,
+      "cb_hf_colm_after": true,
+      "silver": 2,
+      "copper": 0,
+      "heroic_inspiration": 0,
+      "quests_finished": 0
+    },
+    "text": [
+      "I couldn't save your boys, Ewan",
+      "Reward: 2 Silver Marks | Both Sons Lost",
+      "Ewan Hurst sold off his ewes to his neighbors"
+    ]
+  }
+}

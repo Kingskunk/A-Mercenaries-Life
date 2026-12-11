@@ -1207,6 +1207,48 @@
         var st = Number(s.tm_ll_stage) || 0;
         return st >= 1 && st < 5;
       }
+    },
+    {
+      id: "caldby_hold_fold",
+      title: "Hold the Fold",
+      place: "Caldby",
+      giver: function (s) {
+        return truthy(s.met_ewan_hurst) ? "Ewan Hurst, The Bellwether" : "An older shepherd at The Bellwether";
+      },
+      goal: function (s) {
+        var st = Number(s.cb_hf_stage) || 0;
+        if (st === 2) return "Hold the West Slope Fold against the wolf pack and bring Nolan and Lyle Hurst back alive.";
+        return "Prepare for dusk in Caldby or up at the West Slope Fold, then hold the flock with Nolan and Lyle Hurst.";
+      },
+      clues: function (s) {
+        var c = [];
+        if (Number(s.cb_hf_stage) >= 1) {
+          c.push("Grey wolves out of the Azure Lake woods have hit Ewan Hurst's west fold twice in four nights; Ewan pooled five silver marks with three neighbors to hold the ewes and bring both his sons back alive.");
+        }
+        if (truthy(s.cb_hf_prep_colm)) {
+          c.push("Colm Wetherby says three neighbor families share that fold's breeding ewes, Ewan's wool clip is pledged to a Harwick buyer, and Harwick's quartermaster put Nolan on the next levy roll.");
+        }
+        if (truthy(s.cb_hf_prep_dagna)) {
+          c.push("Dagna Copperpot says thick pine smoke and iron clatter turn ordinary wolves, and young Lyle shoots straightest from behind a stone wall.");
+        }
+        if (truthy(s.cb_hf_prep_wall)) {
+          c.push("You mended the broken west hurdle, narrowing the breach into a tight gap.");
+        }
+        if (truthy(s.cb_hf_knows_bait)) {
+          c.push("Nolan secretly dragged a stillborn lamb outside the west gap two nights ago, drawing four wolves led by a massive scarred grey alpha.");
+        }
+        if (truthy(s.cb_hf_prep_fire)) {
+          c.push("You stacked resinous pine brush along the wood edge outside the west gap.");
+        }
+        if (truthy(s.cb_hf_boys_steady)) {
+          c.push("Nolan agreed to hold the stone wall beside you and keep Lyle up on the raised bank with his sling.");
+        }
+        return c;
+      },
+      active: function (s) {
+        var st = Number(s.cb_hf_stage) || 0;
+        return st >= 1 && st < 5;
+      }
     }
 
   ];

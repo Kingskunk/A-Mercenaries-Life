@@ -65,6 +65,23 @@
   *set cb_first_arrival true
 *set cb_arrival_seen true
 *gosub cb_enter
+*comment Distinct-day arrival counter & Level 2+ trigger for Hold the Fold (replay-safe via day stamps).
+*if (not(cb_last_visit_day = campaign_day))
+  *set cb_last_visit_day campaign_day
+  *set cb_visit_days (cb_visit_days + 1)
+*if (((not(cb_hf_ready)) and (cb_hf_stage = 0)) and ((character_level >= 2) and (cb_visit_days >= 2)))
+  *if (not(cb_hf_roll_day = campaign_day))
+    *set cb_hf_roll_day campaign_day
+    *set cb_hf_eligible_days (cb_hf_eligible_days + 1)
+    *temp cb_hf_odds 40
+    *if (cb_hf_eligible_days = 2)
+      *set cb_hf_odds 75
+    *elseif (cb_hf_eligible_days >= 3)
+      *set cb_hf_odds 100
+    *temp cb_hf_rng 100
+    *rand cb_hf_rng 1 100
+    *if (cb_hf_rng <= cb_hf_odds)
+      *set cb_hf_ready true
 *gosub cb_header
 *if (cb_first_arrival)
   *if ((time_period = "Night") or (time_period = "Pre-Dawn"))

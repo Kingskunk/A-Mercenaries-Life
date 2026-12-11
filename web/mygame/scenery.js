@@ -115,6 +115,7 @@
     "harwick/caldby/caldby": "caldby",
     "harwick/caldby/caldby_gathering_hall": "generic_village_gathering_hall",
     "harwick/caldby/caldby_market": "caldby_market",
+    "harwick/caldby/hold_the_fold": "caldby_west_fold",
     "harwick/caldby/bellwether": "generic_village_inn",
     "hartwell/hartwell/hartwell": "hartwell",
     "hartwell/hartwell/hartwell_market": "town_market",
@@ -311,6 +312,7 @@
     function (s) { return s.sceneName === "Langston/wolves_of_langston_chapter_2" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Chapter 2 moves from Langston's streets to Tomlin's cottage and workroom
     function (s) { return (s.sceneName === "Langston/barolo/sour_casks" || s.sceneName === "Langston/barolo/durnell_yard") && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Sour Casks leads and the closed yard gate keep their own locations
     function (s) { return s.sceneName === "Langston/fallowmere/bell_in_the_beans" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // The Bell in the Beans visits the hall, inn and western strip
+    function (s) { return s.sceneName === "harwick/caldby/hold_the_fold" && s.scenery_subplace ? s.scenery_subplace : undefined; },
     function (s) { return (s.sceneName === "Langston/wolves_of_langston_chapter_6" || s.sceneName === "Langston/wolves_of_langston_epilogue") && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Chapter 6 moves between the Hen's table, the mayor's office, the town square, the temple's crimson courtyard and rotunda, the undercroft and the werewolf's lair
     function (s) { return (s.sceneName === "Langston/wolves_of_langston_chapter_5" || s.sceneName === "Langston/true_sun_temple") && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Chapter 5 moves between the temple's exterior, rotunda, library, quarters, kitchen, cemetery and mausoleum
     function (s) { return (s.sceneName === "Langston/wolves_of_langston_chapter_4" || s.sceneName === "Langston/westwood") && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Chapter 4 moves between the mayor's office, the western woods, the nymph's clearing, the bandit camp and the mayor's house

@@ -1095,6 +1095,21 @@ Jump into a quest:
     *set silver 8
     *set copper 5
     *goto_scene alderford/redvein/red_lantern rv_lantern_main
+  # 🐺 Hold the Fold (Caldby) -- Level 2, Morning at The Bellwether
+    *set character_level 2
+    *gosub_scene character_stats update_dnd_stats
+    *set current_district "caldby"
+    *set ow_pos "cb"
+    *set cb_seen true
+    *set cb_arrival_seen true
+    *set clock_hour 10
+    *set clock_minute 0
+    *set time_period "Morning"
+    *set day_of_week "Marketday"
+    *set weather "Clear"
+    *gosub_scene calendar update_hub_condition
+    *gosub_scene harwick/caldby/hold_the_fold dev_reset_caldby_hold_fold
+    *goto_scene harwick/caldby/bellwether cb_bw_hall
   # 🧱 Jump to Whitefold on a clear, wet morning with the Weight of the Road hook ready
     *comment The hook needs: a Morning, Clear weather over wet ground (rain_streak 1), campaign day 30 or later, an Insignia with ten jobs and all four places seen.
     *gosub dev_clock_day4_morning

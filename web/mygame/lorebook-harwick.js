@@ -5,7 +5,7 @@
  * Every entry unlocks when the player reaches the place or learns the person's name, and reveals later facts only when their matching scene flags are set.
  *
  * Places: Esthorpe (incorporating The Gathering Hall, The Bent Bow, Esthorpe Market, and The Archery Lodge), Addercombe, Dennholt, and Caldby (incorporating The Gathering Hall, The Bellwether, and Caldby Market).
- * People: Hugh Carver, Petra Larkin, Orla Finch, Rafe Sutton, Mabel Pryor, Marion Cole, Otis Harrow, Sergeant Merek Corbett, Colm Wetherby, and Dagna Copperpot.
+ * People: Hugh Carver, Petra Larkin, Orla Finch, Rafe Sutton, Mabel Pryor, Marion Cole, Otis Harrow, Sergeant Merek Corbett, Colm Wetherby, Dagna Copperpot, Ewan Hurst, Nolan Hurst, and Lyle Hurst.
  */
 (function () {
   "use strict";
@@ -382,6 +382,17 @@
         if (truthy(s.cb_market_seen)) {
           out.push("Caldby Market sets up its plank trestles and weathered awnings on the sloped gravel in front of the broad shearing shed, anchored by a hanging iron weigh-beam where sellers weigh raw fleece sacks, bundled ash staves, charcoal, pelts, and plain highland provisions.");
         }
+        if (truthy(s.cb_hf_finished)) {
+          if (s.cb_hf_ending === "deterred" || s.cb_hf_ending === "both_saved") {
+            out.push("After grey wolves out of the Azure Lake woods threatened the Hurst fold on the west slope, you stood the wall with Ewan Hurst's sons and brought both boys and all four families' breeding ewes through the night unharmed.");
+          } else if (s.cb_hf_ending === "one_lost") {
+            out.push("During a night wolf attack on the west slope, you helped hold the shared breeding flock at the Hurst fold, though one of Ewan Hurst's sons fell beside the stone wall.");
+          } else if (s.cb_hf_ending === "both_lost") {
+            out.push("After both of Ewan Hurst's sons fell defending the west slope fold, Ewan sold his surviving ewes to neighbors and left Caldby.");
+          } else if (s.cb_hf_ending === "fold_lost") {
+            out.push("Wolves broke the Hurst family's west slope fold in the dark, killing half the breeding ewes and costing Ewan Hurst his pasture share.");
+          }
+        }
         return out;
       },
       see: ["western_vale", "esthorpe", "addercombe", "colm_wetherby", "dagna_copperpot"]
@@ -440,6 +451,94 @@
         return out;
       },
       see: ["caldby", "colm_wetherby", "sigrin_copperpot"]
+    },
+
+    {
+      id: "ewan_hurst", category: "people", title: "Ewan Hurst",
+      sub: "Hill shepherd of Caldby's west slope",
+      role: "Shepherd, Caldby",
+      tags: ["Caldby", "Harwick"],
+      aliases: ["Ewan", "Hurst", "west fold"],
+      link: ["Ewan Hurst"],
+      unlock: "met_ewan_hurst",
+      body: function (s) {
+        var out = [
+          "A weathered human hill shepherd in his late fifties living in [[caldby|Caldby]], wearing a thick grey wool coat and walking with an oak stick after a mule kick left his left knee splinted. Plainspoken and stubborn, he tends sixty breeding ewes shared with three neighbor households whose sons were called up by Harwick's levy."
+        ];
+        if (s.cb_hf_ending === "deterred" || s.cb_hf_ending === "both_saved") {
+          out.push("After you stood the west slope fold and brought both [[nolan_hurst|Nolan]] and [[lyle_hurst|Lyle]] back unharmed, he paid the pooled five silver marks and met his Harwick wool advance on time.");
+        } else if (s.cb_hf_ending === "one_lost") {
+          out.push("Though you saved the shared flock on the west slope, losing one of his sons left him grey and hollowed out; he paid three silver marks out of what remained after the grave.");
+        } else if (s.cb_hf_ending === "both_lost") {
+          out.push("After both his sons died holding the west slope fold, he paid two silver marks for the saved ewes and went quiet." + (Number(s.campaign_day) >= (Number(s.cb_hf_done_day) || 0) + 3 ? " Three days later he sold his surviving flock to neighbors and left Caldby for a cousin's cottage down the Harwick road." : ""));
+        } else if (s.cb_hf_ending === "fold_lost") {
+          out.push("After wolves tore through half the breeding ewes on the west slope, he defaulted on his Harwick wool advance and lost his ridge pasture share.");
+        }
+        return out;
+      },
+      see: ["caldby", "nolan_hurst", "lyle_hurst", "colm_wetherby"]
+    },
+
+    {
+      id: "nolan_hurst", category: "people", title: "Nolan Hurst",
+      sub: "Elder son of Ewan Hurst",
+      role: "Shepherd, Caldby",
+      tags: ["Caldby", "Harwick"],
+      aliases: ["Nolan", "Hurst"],
+      link: ["Nolan Hurst"],
+      unlock: "met_nolan_hurst",
+      body: function (s) {
+        var out = [
+          "The elder son of [[ewan_hurst|Ewan Hurst]] in [[caldby|Caldby]], a stocky, proud young human man in his early twenties with heavy dark brows, a stubbled jaw, and a rough ash spear."
+        ];
+        if (truthy(s.cb_hf_prep_colm)) {
+          out.push("Harwick's quartermaster put his name on the next levy roll after Ewan refused to surrender his best pack mule.");
+        }
+        if (truthy(s.cb_hf_knows_bait)) {
+          out.push("Hoping to kill the pack leader alone and prove the ridge needed him, he secretly dragged a stillborn lamb outside the west fold gap, drawing four wolves led by a massive scarred grey alpha.");
+        }
+        if (s.cb_hf_ending === "deterred" || s.cb_hf_ending === "both_saved") {
+          out.push("He came back off the west slope whole alongside [[lyle_hurst|Lyle]], and [[colm_wetherby|Colm Wetherby]] used the intact four-family flock counts to push his Harwick levy slip back a season." + (truthy(s.cb_hf_nolan_secret_kept) ? " Grateful that you kept his baited lamb quiet from his father, he gave you two sacks of his own clipped wool." : ""));
+        } else if (s.cb_hf_ending === "one_lost" && !truthy(s.cb_hf_nolan_alive)) {
+          out.push("He fell beside the broken west hurdle defending the shared ewes against the wolf pack.");
+        } else if (s.cb_hf_ending === "one_lost" && truthy(s.cb_hf_nolan_alive)) {
+          out.push("After his younger brother [[lyle_hurst|Lyle]] died beside the stone wall, the loud pride drained out of him for good.");
+        } else if (s.cb_hf_ending === "both_lost") {
+          out.push("He fell beside the west fold gap holding off the wolf pack alongside his brother.");
+        } else if (s.cb_hf_ending === "fold_lost") {
+          out.push(truthy(s.cb_hf_nolan_abandoned) ? "After charging alone into the dark gap, he died trying to hold off the wolf pack." : "He survived the broken fold, though the loss of half the breeding ewes left him grim and silent.");
+        }
+        return out;
+      },
+      see: ["caldby", "ewan_hurst", "lyle_hurst", "colm_wetherby"]
+    },
+
+    {
+      id: "lyle_hurst", category: "people", title: "Lyle Hurst",
+      sub: "Younger son of Ewan Hurst",
+      role: "Shepherd, Caldby",
+      tags: ["Caldby", "Harwick"],
+      aliases: ["Lyle", "Hurst"],
+      link: ["Lyle Hurst"],
+      unlock: "met_lyle_hurst",
+      body: function (s) {
+        var out = [
+          "The younger son of [[ewan_hurst|Ewan Hurst]] in [[caldby|Caldby]], a lean, freckled seventeen-year-old human youth carrying a braided leather cord sling. Quieter and more observant than his older brother [[nolan_hurst|Nolan]], he followed Nolan up to the west fold rather than let him face the dark alone."
+        ];
+        if (s.cb_hf_ending === "deterred" || s.cb_hf_ending === "both_saved") {
+          out.push("He walked back into Caldby unharmed beside Nolan after the fold held through the night.");
+        } else if (s.cb_hf_ending === "one_lost" && !truthy(s.cb_hf_lyle_alive)) {
+          out.push("He died beside the stone wall when a flanking wolf broke past the west fold gap.");
+        } else if (s.cb_hf_ending === "one_lost" && truthy(s.cb_hf_lyle_alive)) {
+          out.push("After Nolan fell by the broken hurdle, Lyle set down his sling, took up his brother's iron spearhead, and grew hard overnight.");
+        } else if (s.cb_hf_ending === "both_lost") {
+          out.push("He died beside the stone wall during the night wolf attack on the west slope fold.");
+        } else if (s.cb_hf_ending === "fold_lost") {
+          out.push("He made it down from the broken west fold alive, shaken by the slaughter of the shared flock.");
+        }
+        return out;
+      },
+      see: ["caldby", "ewan_hurst", "nolan_hurst"]
     }
 
   ]);
