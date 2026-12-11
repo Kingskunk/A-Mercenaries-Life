@@ -667,8 +667,26 @@ function genPotionOptions() {
     L.push('    # [b][ACTION][/b] [b][Potions: ' + it.title + '][/b] ' + (it.useVerb || "Use") + ' it.@{show_stat_hints  [' + effectSummary(it) + ']|}' + (it.effect.type === "boon" ? "@{" + boonRunning(it) + "  [Already active: using it refreshes the timer]|}" : ""));
     L.push('      *set use_item_id ' + q(it.id));
     L.push('      *goto fight_use_do');
+    // GIVE TO AN ALLY (2026-12-11): a potion with "allyGive" can be handed to a living ally on the player's tile, for the action. combat_ally_alive_exists comes from the hub;
+    // the sidebar pick and its checks are hand-written in combat.txt (fight_give_potion).
+    if (it.allyGive) {
+      L.push('  *if ((combat_player_actions_left > 0) and (combat_ally_alive_exists))');
+      L.push('    # [b][ACTION][/b] [b][Potions: Give ' + it.title + '][/b] Hand it to an ally beside you.@{show_stat_hints  [' + allyGiveSummary(it) + ']|}');
+      L.push('      *set use_item_id ' + q(it.id));
+      L.push('      *set combat_give_kind ' + q(it.allyGive));
+      L.push('      *goto fight_give_potion');
+    }
   });
   return L;
+}
+function allyGiveSummary(it) {
+  var k = it.allyGive;
+  if (k === "heal") return effectSummary(it);
+  if (k === "antidote") return "Ends the Poisoned condition";
+  if (k === "resist_fire") return "For the rest of the fight: resistance to fire damage";
+  if (k === "resist_cold") return "For the rest of the fight: resistance to cold damage";
+  if (k === "barkskin") return "For the rest of the fight: armor class at least 16";
+  throw new Error("allyGive: unknown kind " + k + " on " + it.id);
 }
 function throwItems() {
   return items.filter(function (it) { return it.kind === "consumable" && it.effect.type === "throw" && it.combat; });

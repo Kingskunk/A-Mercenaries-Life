@@ -8519,11 +8519,21 @@
       # [b][ACTION][/b] [b][Potions: Saint Althea's Water][/b] Drink it.@{show_stat_hints  [Restores 2d4+2 HP]|}
         *set use_item_id "althea_phial"
         *goto fight_use_do
+    *if ((combat_player_actions_left > 0) and (combat_ally_alive_exists))
+      # [b][ACTION][/b] [b][Potions: Give Saint Althea's Water][/b] Hand it to an ally beside you.@{show_stat_hints  [Restores 2d4+2 HP]|}
+        *set use_item_id "althea_phial"
+        *set combat_give_kind "heal"
+        *goto fight_give_potion
   *if (has_potion_barkskin)
     *if (combat_player_actions_left > 0)
       # [b][ACTION][/b] [b][Potions: Potion of Barkskin][/b] Drink it.@{show_stat_hints  [For 1 hour: your armor class is at least 16]|}
         *set use_item_id "potion_barkskin"
         *goto fight_use_do
+    *if ((combat_player_actions_left > 0) and (combat_ally_alive_exists))
+      # [b][ACTION][/b] [b][Potions: Give Potion of Barkskin][/b] Hand it to an ally beside you.@{show_stat_hints  [For the rest of the fight: armor class at least 16]|}
+        *set use_item_id "potion_barkskin"
+        *set combat_give_kind "barkskin"
+        *goto fight_give_potion
   *if (has_brine_antivenom)
     *if (combat_player_actions_left > 0)
       # [b][ACTION][/b] [b][Potions: Brine Antivenom][/b] Drink it.@{show_stat_hints  [For 4 hours: resistance to poison damage and advantage on saves against poison]|}
@@ -8534,16 +8544,31 @@
       # [b][ACTION][/b] [b][Potions: Healing Potion][/b] Drink it.@{show_stat_hints  [Restores 2d4+2 HP]|}
         *set use_item_id "healing_potion"
         *goto fight_use_do
+    *if ((combat_player_actions_left > 0) and (combat_ally_alive_exists))
+      # [b][ACTION][/b] [b][Potions: Give Healing Potion][/b] Hand it to an ally beside you.@{show_stat_hints  [Restores 2d4+2 HP]|}
+        *set use_item_id "healing_potion"
+        *set combat_give_kind "heal"
+        *goto fight_give_potion
   *if (has_fire_resistance_potion)
     *if (combat_player_actions_left > 0)
       # [b][ACTION][/b] [b][Potions: Fire Resistance Potion][/b] Drink it.@{show_stat_hints  [For 1 hour: resistance to fire damage]|}
         *set use_item_id "fire_resistance_potion"
         *goto fight_use_do
+    *if ((combat_player_actions_left > 0) and (combat_ally_alive_exists))
+      # [b][ACTION][/b] [b][Potions: Give Fire Resistance Potion][/b] Hand it to an ally beside you.@{show_stat_hints  [For the rest of the fight: resistance to fire damage]|}
+        *set use_item_id "fire_resistance_potion"
+        *set combat_give_kind "resist_fire"
+        *goto fight_give_potion
   *if (has_cold_resistance_potion)
     *if (combat_player_actions_left > 0)
       # [b][ACTION][/b] [b][Potions: Cold Resistance Potion][/b] Drink it.@{show_stat_hints  [For 1 hour: resistance to cold damage]|}
         *set use_item_id "cold_resistance_potion"
         *goto fight_use_do
+    *if ((combat_player_actions_left > 0) and (combat_ally_alive_exists))
+      # [b][ACTION][/b] [b][Potions: Give Cold Resistance Potion][/b] Hand it to an ally beside you.@{show_stat_hints  [For the rest of the fight: resistance to cold damage]|}
+        *set use_item_id "cold_resistance_potion"
+        *set combat_give_kind "resist_cold"
+        *goto fight_give_potion
   *if (has_heroism_potion)
     *if (combat_player_actions_left > 0)
       # [b][ACTION][/b] [b][Potions: Heroism Potion][/b] Drink it.@{show_stat_hints  [Gain 10 temporary HP (the larger of this and any you hold)]|}
@@ -8554,6 +8579,11 @@
       # [b][ACTION][/b] [b][Potions: Wolfsbane Antidote][/b] Drink it.@{show_stat_hints  [Ends the Poisoned condition]|}
         *set use_item_id "wolfsbane_antidote"
         *goto fight_use_do
+    *if ((combat_player_actions_left > 0) and (combat_ally_alive_exists))
+      # [b][ACTION][/b] [b][Potions: Give Wolfsbane Antidote][/b] Hand it to an ally beside you.@{show_stat_hints  [Ends the Poisoned condition]|}
+        *set use_item_id "wolfsbane_antidote"
+        *set combat_give_kind "antidote"
+        *goto fight_give_potion
   *if (has_fortifying_tonic)
     *if (combat_player_actions_left > 0)
       # [b][ACTION][/b] [b][Potions: Fortifying Tonic][/b] Drink it.@{show_stat_hints  [Gain 4 temporary HP]|}
@@ -9246,6 +9276,135 @@ ${use_text}
   *goto fight_action_spent
 *line_break
 *goto fight_round_hub
+
+*comment ── GIVING A POTION TO AN ALLY (2026-12-11, the user). The generated "Potions: Give <title>" option sets use_item_id and combat_give_kind (the catalog's allyGive) and
+*comment comes here. The player picks the ally in the sidebar, as for Cure Wounds: a touch, so the ally must be on the player's tile (reach 0). Costs the action and one potion.
+*comment Healing: 2d4+2 (the catalog's dice) and ends Bleeding. Antidote: ends Poisoned. Resistance: fire or cold for the rest of the fight. Barkskin: AC at least 16 for the rest
+*comment of the fight. Each refuses an ally it would do nothing for, and then nothing is spent. ──
+*label fight_give_potion
+*gosub combat_inspire_pick
+*set combat_friendly_target combat_inspire_ally_pick
+*if ((combat_give_kind = "heal") and (combat_ally_hurt_first > 0))
+  *set combat_friendly_target combat_ally_hurt_first
+*set combat_friendly_reach 0
+*set combat_friendly_targeting_active true
+*label fight_target_friendly_potion
+*gosub_scene equipment gear_info use_item_id
+*choice
+  # Give the ${gear_title} to the ally you picked in the sidebar.
+    *if (not(combat_give_page = page_id))
+      *gosub combat_give_validate
+      *if (not(combat_friendly_ok))
+        ${combat_friendly_why}
+        *line_break
+        Click an ally standing beside you in the sidebar, then hand it over.
+        *line_break
+        *goto fight_target_friendly_potion
+      *set combat_friendly_targeting_active false
+      *gosub combat_give_apply
+      *set combat_give_page page_id
+    *gosub combat_give_text
+    *goto fight_action_spent
+  # Cancel.
+    *set combat_friendly_targeting_active false
+    You keep the ${gear_title} in your satchel.
+    *line_break
+    *goto fight_round_hub
+
+*label combat_give_validate
+*comment Is the sidebar pick an ally on the player's tile that this potion would help? Sets combat_friendly_ok, combat_friendly_why and combat_friendly_name.
+*set combat_friendly_ok false
+*set combat_friendly_why ""
+*if (combat_friendly_target = 0)
+  *set combat_friendly_why "To drink it yourself, pick it from the Potions button."
+  *return
+*gosub_scene combat_movement combat_refresh_ally_distances
+*temp cgv_p (("combat_ally" & combat_friendly_target) & "_")
+*set combat_friendly_name {(cgv_p & "name")}
+*if ({(cgv_p & "hp")} <= 0)
+  *set combat_friendly_why "${combat_friendly_name} is down and cannot drink."
+*elseif ({(cgv_p & "distance")} > 0)
+  *set combat_friendly_why "${combat_friendly_name} is too far away to hand it to."
+*elseif ((combat_give_kind = "heal") and ({(cgv_p & "hp")} >= {(cgv_p & "max_hp")}))
+  *set combat_friendly_why "${combat_friendly_name} is not wounded."
+*elseif ((combat_give_kind = "antidote") and ({(cgv_p & "poisoned")} <= 0))
+  *set combat_friendly_why "${combat_friendly_name} is not poisoned."
+*elseif ((combat_give_kind = "barkskin") and ({(cgv_p & "ac")} >= 16))
+  *set combat_friendly_why "${combat_friendly_name}'s armor is already as good as bark."
+*else
+  *set combat_friendly_ok true
+  *temp cgv_res {(cgv_p & "resist_types")}
+  *if ((combat_give_kind = "resist_fire") or (combat_give_kind = "resist_cold"))
+    *temp cgv_t "fire"
+    *if (combat_give_kind = "resist_cold")
+      *set cgv_t "cold"
+    *script stats.combat_friendly_ok = (" " + String(temps.cgv_res || "").replace(/\s+/g, " ").trim() + " ").indexOf(" " + temps.cgv_t + " ") < 0;
+    *if (not(combat_friendly_ok))
+      *set combat_friendly_why "${combat_friendly_name} already resists ${cgv_t}."
+*return
+
+*label combat_give_apply
+*comment Applies the potion to the picked ally and spends one.
+*temp cga_p (("combat_ally" & combat_friendly_target) & "_")
+*gosub_scene equipment gear_info use_item_id
+*if (combat_give_kind = "heal")
+  *temp cga_sum gear_heal_bonus
+  *temp cga_i 0
+  *temp cga_die 0
+  *comment Quicktest walks this loop with no item loaded (sides 0); clamp to at least 2 for *rand, as roll_spell_dice does.
+  *temp cga_sides gear_heal_sides
+  *if (cga_sides < 2)
+    *set cga_sides 2
+  *label cga_heal_loop
+  *if (cga_i < gear_heal_n)
+    *rand cga_die 1 cga_sides
+    *set cga_sum + cga_die
+    *set cga_i + 1
+    *goto cga_heal_loop
+  *temp cga_hp ({(cga_p & "hp")} + cga_sum)
+  *if (cga_hp > {(cga_p & "max_hp")})
+    *set cga_hp {(cga_p & "max_hp")}
+  *set {(cga_p & "hp")} cga_hp
+  *set combat_give_heal cga_sum
+  *gosub_scene combat_dice condition_end cga_p "bleeding"
+*if (combat_give_kind = "antidote")
+  *gosub_scene combat_dice condition_end cga_p "poisoned"
+*if (combat_give_kind = "resist_fire")
+  *set {(cga_p & "resist_types")} ({(cga_p & "resist_types")} & " fire")
+*if (combat_give_kind = "resist_cold")
+  *set {(cga_p & "resist_types")} ({(cga_p & "resist_types")} & " cold")
+*if (combat_give_kind = "barkskin")
+  *set {(cga_p & "ac")} 16
+*gosub_scene equipment spend_consumable use_item_id
+*return
+
+*label combat_give_text
+*comment The text after a potion is handed over. Reads the persisted result, so a replay prints the same thing.
+*temp cgt_p (("combat_ally" & combat_friendly_target) & "_")
+*temp cgt_name {(cgt_p & "name")}
+*temp cgt_hp {(cgt_p & "hp")}
+*temp cgt_max {(cgt_p & "max_hp")}
+*if (combat_give_kind = "heal")
+  You press the ${gear_title} into ${cgt_name}'s hand, and they knock it back between blows. Colour comes back into their face.
+  *line_break
+  [b][🧪 ${gear_title} to ${cgt_name}: Restored ${combat_give_heal} HP | HP: ${cgt_hp}/${cgt_max}][/b]
+*if (combat_give_kind = "antidote")
+  You uncork the antidote and hold it to ${cgt_name}'s lips. They swallow, cough, and the grey drains out of their face.
+  *line_break
+  [b][🧪 Wolfsbane Antidote to ${cgt_name}: No Longer Poisoned][/b]
+*if ((combat_give_kind = "resist_fire") or (combat_give_kind = "resist_cold"))
+  You pass the ${gear_title} to ${cgt_name}, who drains it in two swallows.
+  *line_break
+  *if (combat_give_kind = "resist_fire")
+    [b][🧪 ${gear_title} to ${cgt_name}: Resistant to Fire for the Fight][/b]
+  *else
+    [b][🧪 ${gear_title} to ${cgt_name}: Resistant to Cold for the Fight][/b]
+*if (combat_give_kind = "barkskin")
+  You pass the potion to ${cgt_name}. As they drink it, their skin roughens and darkens into something like oak bark.
+  *line_break
+  [b][🧪 Potion of Barkskin to ${cgt_name}: AC 16 for the Fight][/b]
+*line_break
+*return
 
 *comment Sidebar-driven multi-target dart allocation (2026-09-28) -- the first spell built this way, meant as a
 *comment reusable shape for future multi-target spells too (a second one should generalize this, not fork it).

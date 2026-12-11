@@ -1,0 +1,46 @@
+{
+  "_why": "Potions to allies (2026-12-11): the guard is hurt, so Give Healing Potion heals it 2d4+2 and spends the potion.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Cadre Dread Warlock",
+  "weather": "Clear",
+  "time": "Morning",
+  "rand": "mid",
+  "refresh": true,
+  "seed": 3,
+  "stats": {
+    "hp_current": 200,
+    "hp_max": 200,
+    "has_healing_potion": true,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_range": 0,
+    "combat_enemy_hp_override": 80,
+    "combat_enemy_atk_override": 15,
+    "combat_no_flee": true,
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_range": 0,
+    "combat_ally1_hp_override": 40,
+    "combat_opens_engaged": true
+  },
+  "watch": [],
+  "steps": [
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "Give Healing Potion"
+    },
+    {
+      "pick": "Give the"
+    }
+  ],
+  "expect": {
+    "text": [
+      "Healing Potion to Guard: Restored 7 HP"
+    ],
+    "vars": {
+      "has_healing_potion": false,
+      "combat_ally1_hp": 39
+    }
+  }
+}
