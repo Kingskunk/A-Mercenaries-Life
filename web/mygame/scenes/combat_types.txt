@@ -1298,6 +1298,24 @@
 *if (not(aat_epi_ov = ""))
   *set {(aat_p & "epithet")} aat_epi_ov
   *set {(aat_p & "epithet_override")} ""
+*comment STAT OVERRIDES (2026-12-11): a quest that wants a tougher or frailer ally than its type sets combat_allyN_hp_override, _ac_override and
+*comment _atk_override before the fight, the same as the enemy ones. 999 is "not set"; each is put back to 999 once used. The sidearm's to-hit follows
+*comment the new attack bonus when it matched the old one (the archer's and slinger's dagger, Lyra's); a type with no sidearm (0) keeps none.
+*temp aat_hp_ov {(aat_p & "hp_override")}
+*temp aat_ac_ov {(aat_p & "ac_override")}
+*temp aat_atk_ov {(aat_p & "atk_override")}
+*if (not(aat_hp_ov = 999))
+  *set {(aat_p & "hp")} aat_hp_ov
+  *set {(aat_p & "max_hp")} aat_hp_ov
+  *set {(aat_p & "hp_override")} 999
+*if (not(aat_ac_ov = 999))
+  *set {(aat_p & "ac")} aat_ac_ov
+  *set {(aat_p & "ac_override")} 999
+*if (not(aat_atk_ov = 999))
+  *if ({(aat_p & "sidearm_atk_bonus")} = {(aat_p & "atk_bonus")})
+    *set {(aat_p & "sidearm_atk_bonus")} aat_atk_ov
+  *set {(aat_p & "atk_bonus")} aat_atk_ov
+  *set {(aat_p & "atk_override")} 999
 *comment STANCES (2026-11-27): an ally fights by its own judgement unless the player set another stance for it in an earlier fight; the sidebar writes
 *comment ally_stance_memory (a JSON map of ally name to stance) whenever a stance is picked, and it is read back here by the final name.
 *set {(aat_p & "stance")} "judgement"
