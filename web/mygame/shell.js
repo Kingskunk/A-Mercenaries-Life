@@ -143,7 +143,7 @@
     dock.setAttribute("aria-label", "Read aloud");
     // 2026-11-30, the user: the dock is only ever as wide as the Read button, so the banner never shifts. Stop and settings hang below it as an overlay while the reader is on; no status text
     // (the paragraph highlight already shows where the reader is).
-    dock.innerHTML = "<button type=\"button\" class=\"rdBtn rdMain\" data-tts=\"read\" title=\"Read this story aloud\"><i></i><span data-tts-label=\"read\">Read</span></button>" +
+    dock.innerHTML = "<button type=\"button\" class=\"rdBtn rdMain\" data-tts=\"read\" title=\"Read this story aloud\" aria-label=\"Read this story aloud\"><i></i></button>" +
       "<span class=\"rdMore\">" +
       "<button type=\"button\" class=\"rdBtn rdMini\" data-tts=\"stop\" title=\"Stop reading\">&#9632;</button>" +
       "<button type=\"button\" class=\"rdBtn rdMini\" data-tts=\"gear\" title=\"Reader settings\">&#9881;</button></span>";
@@ -167,6 +167,14 @@
     if (!r || !r.width) { if (dock.style.display !== "none") dock.style.display = "none"; root.style.removeProperty("--read-dock-w"); return; }
     dock.style.display = "";
     var z = window.UI_ZOOM || 1, w = Math.ceil(dock.getBoundingClientRect().width / z), h = Math.ceil(dock.getBoundingClientRect().height / z);
+    // 2026-12-11, the user: while the status strip shows, Read sits in its button row, over the slot the strip leaves for it (sidebarstrip.js), and the strip needs no room kept beside it
+    var slot = document.querySelector("#sbStrip:not([style*=\"display: none\"]) .ssRead"), sr = slot ? slot.getBoundingClientRect() : null;
+    if (sr && sr.width && root.classList.contains("sbStripOn")) {
+      dock.style.left = Math.round(sr.left / z - 3) + "px";
+      dock.style.top = Math.round(sr.top / z + (sr.height / z - h) / 2) + "px";
+      root.style.removeProperty("--read-dock-w");
+      return;
+    }
     dock.style.left = Math.round(r.right / z - 22 - w) + "px";
     dock.style.top = Math.round(r.top / z + Math.max(0, (r.height / z - h) / 2)) + "px";
     root.style.setProperty("--read-dock-w", (w + 10) + "px");
@@ -174,15 +182,13 @@
   function syncTts() {
     if (!dock) buildDock();
     var st = ttsState();
-    var btn = dock.querySelector("[data-tts=\"read\"]"), lab = dock.querySelector("[data-tts-label=\"read\"]");
+    var btn = dock.querySelector("[data-tts=\"read\"]");
     setHidden(dock.querySelector("[data-tts=\"stop\"]"), !(st.present && st.on));
     placeDock(st.present);
     if (!st.present) return;
     btn.classList.toggle("back", st.playing);
-    var word = !st.on ? "Read" : (st.playing ? "Pause" : "Play");
-    if (lab.textContent !== word) lab.textContent = word;
     var tip = !st.on ? "Read this story aloud" : (st.playing ? "Pause reading" : "Play reading");
-    if (btn.getAttribute("title") !== tip) btn.setAttribute("title", tip);
+    if (btn.getAttribute("title") !== tip) { btn.setAttribute("title", tip); btn.setAttribute("aria-label", tip); }
     var stopBtn = dock.querySelector("[data-tts=\"stop\"]");
     var stopGlyph = st.idle ? "✕" : "■", stopTip = st.idle ? "Turn the reader off" : "Stop reading";
     if (stopBtn.textContent !== stopGlyph) stopBtn.textContent = stopGlyph;

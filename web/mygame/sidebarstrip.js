@@ -66,6 +66,7 @@
       "<span class=\"ssConds\">" + pillsHtml(s) + "</span>" +
       "<span class=\"ssRight\"><span class=\"ssPurse\" title=\"Your purse\">" + esc(purseText(s)) + "</span>" +
       "<span class=\"ssBtns\">" + proxyBtn("Wait", "data-wait-open", "wait") + proxyBtn("Rest", "data-rest-open", "rest") + proxyBtn("Travel", "data-travel-open", "travel") +
+      (document.getElementById("ttsLauncher") ? "<span class=\"ssRead\" aria-hidden=\"true\"></span>" : "") +   // shell.js lays the Read button over this slot
       "<button type=\"button\" class=\"ssBtn ssOpen\" data-ss-expand=\"1\" title=\"Show the full sidebar\" aria-label=\"Show the full sidebar\">«</button></span></span>";
   }
 
