@@ -148,6 +148,7 @@
 *params adp_prefix adp_amount adp_type adp_slot
 *set combat_packet_damage adp_amount
 *set combat_packet_suffix ""
+*set combat_packet_soak 0
 *set combat_packet_blocked false
 *set combat_packet_defense_text ""
 *gosub defense_flags adp_prefix adp_type
@@ -293,6 +294,38 @@
     *set {(("combat_enemy" & adp_slot) & "_temp_hp")} (adp_thp - adp_soak)
     *set combat_packet_damage - adp_soak
     *set combat_packet_suffix "${combat_packet_suffix} | 🛡️ ${adp_soak} to temp HP"
+*comment TEMP HP on an ally (2026-12-11): the same, from combat_allyN_temp_hp (a Heroism Potion or Fortifying Tonic handed over). Every ally damage path comes through here with slot 0.
+*comment Each ally slot is named outright, not built from adp_prefix: the quicktest walks this with the player's prefix too, where no temp_hp field exists.
+*if ((adp_slot = 0) and (combat_packet_damage > 0))
+  *temp adp_athp 0
+  *if (adp_prefix = "combat_ally0_")
+    *set adp_athp combat_ally0_temp_hp
+  *if (adp_prefix = "combat_ally1_")
+    *set adp_athp combat_ally1_temp_hp
+  *if (adp_prefix = "combat_ally2_")
+    *set adp_athp combat_ally2_temp_hp
+  *if (adp_prefix = "combat_ally3_")
+    *set adp_athp combat_ally3_temp_hp
+  *if (adp_prefix = "combat_ally4_")
+    *set adp_athp combat_ally4_temp_hp
+  *if (adp_athp > 0)
+    *temp adp_asoak combat_packet_damage
+    *if (adp_asoak > adp_athp)
+      *set adp_asoak adp_athp
+    *set adp_athp - adp_asoak
+    *if (adp_prefix = "combat_ally0_")
+      *set combat_ally0_temp_hp adp_athp
+    *if (adp_prefix = "combat_ally1_")
+      *set combat_ally1_temp_hp adp_athp
+    *if (adp_prefix = "combat_ally2_")
+      *set combat_ally2_temp_hp adp_athp
+    *if (adp_prefix = "combat_ally3_")
+      *set combat_ally3_temp_hp adp_athp
+    *if (adp_prefix = "combat_ally4_")
+      *set combat_ally4_temp_hp adp_athp
+    *set combat_packet_soak adp_asoak
+    *set combat_packet_damage - adp_asoak
+    *set combat_packet_suffix "${combat_packet_suffix} | 🛡️ ${adp_asoak} to temp HP"
 *return
 
 *comment The enemy as defender: the active target's scratch fields, with its slot for wet and defense_known. Every player attack and spell packet comes through here.
@@ -1825,6 +1858,8 @@ ${combat_player_dmg_roll_banner}
     *temp reao_tag combat_packet_suffix
     *set combat_ally_blow_blocked combat_packet_blocked
     *set reao_dmg_total combat_packet_damage
+    *comment The banner shows the damage before the ally's temp HP took its share (the "| 🛡️ N to temp HP" tag says how much), as an enemy's banner does.
+    *temp reao_dmg_shown (reao_dmg_total + combat_packet_soak)
     *temp reao_dmg (reao_dmg_pre - combat_enemy_dmg_bonus)
     *temp reao_dmg_bonus_str ""
     *if (combat_enemy_dmg_bonus >= 0)
@@ -1833,9 +1868,9 @@ ${combat_player_dmg_roll_banner}
       *set reao_dmg_bonus_str "${combat_enemy_dmg_bonus}"
     *if ((not(reao_tag = "")) or (not(reao_dmg_total = reao_dmg_pre)))
       *if ((combat_enemy_atk_dmg_dice = 1) and (not(combat_enemy_save_halved)))
-        *set {(reao_bannername)} "[b][🎲 ${combat_enemy_name} Damage${combat_enemy_crit_tag}: ${reao_dmg} ${reao_dmg_bonus_str} = ${reao_dmg_total}${reao_tag}][/b]"
+        *set {(reao_bannername)} "[b][🎲 ${combat_enemy_name} Damage${combat_enemy_crit_tag}: ${reao_dmg} ${reao_dmg_bonus_str} = ${reao_dmg_shown}${reao_tag}][/b]"
       *else
-        *set {(reao_bannername)} "[b][🎲 ${combat_enemy_name} Damage${combat_enemy_crit_tag}: ${reao_dmg_pre} -> ${reao_dmg_total}${reao_tag}][/b]"
+        *set {(reao_bannername)} "[b][🎲 ${combat_enemy_name} Damage${combat_enemy_crit_tag}: ${reao_dmg_pre} -> ${reao_dmg_shown}${reao_tag}][/b]"
     *comment A stunning blow (2026-11-03) stuns an ally just as it stuns the player (resolve_enemy_attack): the ally loses its next turn (combat.txt combat_stun_gate "ally").
     *if (((combat_enemy_inflicts_stun) and (reao_save_failed)) and ({(reao_ap & "hp")} > reao_dmg_total))
       *set {(reao_ap & "stunned")} 1

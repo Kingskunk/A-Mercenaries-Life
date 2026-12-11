@@ -686,6 +686,7 @@ function allyGiveSummary(it) {
   if (k === "resist_fire") return "For the rest of the fight: resistance to fire damage";
   if (k === "resist_cold") return "For the rest of the fight: resistance to cold damage";
   if (k === "barkskin") return "For the rest of the fight: armor class at least 16";
+  if (k === "temp_hp") return "Gain " + it.effect.tempHp + " temporary HP (the larger of this and any they hold)";
   throw new Error("allyGive: unknown kind " + k + " on " + it.id);
 }
 function throwItems() {

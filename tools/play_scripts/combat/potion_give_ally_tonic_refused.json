@@ -1,0 +1,52 @@
+{
+  "_why": "Potions to allies (2026-12-11): temporary HP never stack, so a Fortifying Tonic (4) is refused for a guard already holding 10 from a Heroism Potion, and is kept. The swordsman is set to miss so the guard keeps all 10.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Cadre Dread Warlock",
+  "weather": "Clear",
+  "time": "Morning",
+  "rand": "mid",
+  "refresh": true,
+  "seed": 3,
+  "stats": {
+    "hp_current": 200,
+    "hp_max": 200,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_range": 0,
+    "combat_enemy_hp_override": 80,
+    "combat_enemy_atk_override": -10,
+    "combat_no_flee": true,
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_range": 0,
+    "combat_ally1_hp_override": 40,
+    "combat_opens_engaged": true,
+    "has_heroism_potion": true,
+    "has_fortifying_tonic": true
+  },
+  "watch": [],
+  "steps": [
+    {
+      "pick": "Give Heroism Potion"
+    },
+    {
+      "pick": "Give the"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "Give Fortifying Tonic"
+    },
+    {
+      "pick": "Give the"
+    }
+  ],
+  "expect": {
+    "text": [
+      "Guard already holds as much as this would give."
+    ],
+    "vars": {
+      "has_fortifying_tonic": true
+    }
+  }
+}

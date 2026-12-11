@@ -1788,6 +1788,7 @@
   *set {(("combat_ally" & fc_a_i) & "_target")} 0
   *set {(("combat_ally" & fc_a_i) & "_flavor_type")} ""
   *set {(("combat_ally" & fc_a_i) & "_resist_types")} ""
+  *set {(("combat_ally" & fc_a_i) & "_temp_hp")} 0
   *set {(("combat_ally" & fc_a_i) & "_vulnerable_types")} ""
   *set {(("combat_ally" & fc_a_i) & "_immune_types")} ""
   *set {(("combat_ally" & fc_a_i) & "_magical")} false
@@ -8574,6 +8575,11 @@
       # [b][ACTION][/b] [b][Potions: Heroism Potion][/b] Drink it.@{show_stat_hints  [Gain 10 temporary HP (the larger of this and any you hold)]|}
         *set use_item_id "heroism_potion"
         *goto fight_use_do
+    *if ((combat_player_actions_left > 0) and (combat_ally_alive_exists))
+      # [b][ACTION][/b] [b][Potions: Give Heroism Potion][/b] Hand it to an ally beside you.@{show_stat_hints  [Gain 10 temporary HP (the larger of this and any they hold)]|}
+        *set use_item_id "heroism_potion"
+        *set combat_give_kind "temp_hp"
+        *goto fight_give_potion
   *if (has_wolfsbane_antidote)
     *if (combat_player_actions_left > 0)
       # [b][ACTION][/b] [b][Potions: Wolfsbane Antidote][/b] Drink it.@{show_stat_hints  [Ends the Poisoned condition]|}
@@ -8589,6 +8595,11 @@
       # [b][ACTION][/b] [b][Potions: Fortifying Tonic][/b] Drink it.@{show_stat_hints  [Gain 4 temporary HP]|}
         *set use_item_id "fortifying_tonic"
         *goto fight_use_do
+    *if ((combat_player_actions_left > 0) and (combat_ally_alive_exists))
+      # [b][ACTION][/b] [b][Potions: Give Fortifying Tonic][/b] Hand it to an ally beside you.@{show_stat_hints  [Gain 4 temporary HP (the larger of this and any they hold)]|}
+        *set use_item_id "fortifying_tonic"
+        *set combat_give_kind "temp_hp"
+        *goto fight_give_potion
   *comment GEN:END combat_potion_options
   *comment THE WATER JUG (2026-10-19, the user): a full jug is thrown from the same Throw button. A ranged attack, Dexterity against AC, no damage; a hit leaves the foe Wet for two of its turns (fight_throw_water).
   *if ((has_water_jug) and (jug_full > 0))
@@ -9331,6 +9342,8 @@ ${use_text}
   *set combat_friendly_why "${combat_friendly_name} is not poisoned."
 *elseif ((combat_give_kind = "barkskin") and ({(cgv_p & "ac")} >= 16))
   *set combat_friendly_why "${combat_friendly_name}'s armor is already as good as bark."
+*elseif ((combat_give_kind = "temp_hp") and ({(cgv_p & "temp_hp")} >= gear_eff_temp_hp))
+  *set combat_friendly_why "${combat_friendly_name} already holds as much as this would give."
 *else
   *set combat_friendly_ok true
   *temp cgv_res {(cgv_p & "resist_types")}
@@ -9375,6 +9388,10 @@ ${use_text}
   *set {(cga_p & "resist_types")} ({(cga_p & "resist_types")} & " cold")
 *if (combat_give_kind = "barkskin")
   *set {(cga_p & "ac")} 16
+*comment Temporary hit points never stack (5e): the larger of what the ally holds and the potion's.
+*if (combat_give_kind = "temp_hp")
+  *if (gear_eff_temp_hp > {(cga_p & "temp_hp")})
+    *set {(cga_p & "temp_hp")} gear_eff_temp_hp
 *gosub_scene equipment spend_consumable use_item_id
 *return
 
@@ -9399,6 +9416,11 @@ ${use_text}
     [b][🧪 ${gear_title} to ${cgt_name}: Resistant to Fire for the Fight][/b]
   *else
     [b][🧪 ${gear_title} to ${cgt_name}: Resistant to Cold for the Fight][/b]
+*if (combat_give_kind = "temp_hp")
+  *temp cgt_thp {(cgt_p & "temp_hp")}
+  You pass the ${gear_title} to ${cgt_name}, who drinks it in one go and squares their shoulders.
+  *line_break
+  [b][🧪 ${gear_title} to ${cgt_name}: ${cgt_thp} Temporary HP][/b]
 *if (combat_give_kind = "barkskin")
   You pass the potion to ${cgt_name}. As they drink it, their skin roughens and darkens into something like oak bark.
   *line_break

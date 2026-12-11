@@ -1832,6 +1832,9 @@ button#statSidebar .turnRow,
           var pfx = kind === "enemy" ? "combat_enemy" : "combat_ally";
           var cName = fmt(s[pfx + slot + "_name"]) || (kind === "enemy" ? "Enemy" : "Ally");
           var cHp = Number(s[pfx + slot + "_hp"]) || 0, cMax = Number(s[pfx + slot + "_max_hp"]) || 0;
+          // Temporary hit points (2026-12-11, both sides): "12/20 +10" while a combatant holds some.
+          var cThp = Number(s[pfx + slot + "_temp_hp"]) || 0;
+          var cHpTxt = cHp + "/" + cMax + (cThp > 0 && cHp > 0 ? " +" + cThp : "");
           var cDead = kind === "enemy" && cHp <= 0;
           var cPicked = kind === "enemy" && !cDead && chosen === slot;
           var cPct = cMax > 0 ? Math.max(0, Math.min(100, Math.round(100 * cHp / cMax))) : 0;
@@ -1869,15 +1872,15 @@ button#statSidebar .turnRow,
             "</span>" + (cSub ? "<span class=\"turnSub\">" + cSub + "</span>" : "") + "</span>";
           if (friendlyOn && kind === "ally" && cHp > 0) {
             rows += "<button type=\"button\" class=\"statRow turnRow" + (friendlyPick === slot ? " turnRowPicked" : "") +
-              "\" data-friendly=\"" + slot + "\"" + cBar + combatantAttr(kind, slot) + "><span>" + cNameHtml + "</span><span>" + cHp + "/" + cMax + "</span></button>";
+              "\" data-friendly=\"" + slot + "\"" + cBar + combatantAttr(kind, slot) + "><span>" + cNameHtml + "</span><span>" + cHpTxt + "</span></button>";
           } else if (kind === "enemy" && !cDead) {
             rows += "<button type=\"button\" class=\"statRow turnRow" + (cPicked ? " turnRowPicked" : "") +
-              "\" data-target=\"" + slot + "\"" + cBar + combatantAttr(kind, slot) + "><span>" + cNameHtml + "</span><span>" + cHp + "/" + cMax + "</span></button>";
+              "\" data-target=\"" + slot + "\"" + cBar + combatantAttr(kind, slot) + "><span>" + cNameHtml + "</span><span>" + cHpTxt + "</span></button>";
           } else {
             // A downed enemy still gets the card: its AC/Atk/abilities are what tell you whether the
             // remaining target is worth finishing, and a dead row that shows nothing reads as broken.
             rows += "<div class=\"statRow turnRow" + (cDead ? " turnRowDead" : "") + "\"" + cBar + combatantAttr(kind, slot) + "><span>" + cNameHtml +
-              "</span><span>" + (cDead ? outLabel(s, kind, slot) : (cHp + "/" + cMax)) + "</span></div>";
+              "</span><span>" + (cDead ? outLabel(s, kind, slot) : cHpTxt) + "</span></div>";
           }
         }
       }
