@@ -106,7 +106,7 @@
 *if (cp_fire)
   A small fire burns at the center of the camp.
   *if (known_control_flames)
-    A word and a lowered hand banks it to a steady, even glow that will last the night.
+    A word and a lowered hand banks it to a steady, even glow that will hold for hours.
 *else
   You have no way to light a fire, and the camp is cold.
 *if (has_camp_kit)
@@ -127,7 +127,7 @@
   *elseif (cp_fire)
     ${horse_name} stands picketed at the clearing's margin, cropping at the grass just beyond the firelight.
   *else
-    ${horse_name} stands picketed at the clearing's margin, cropping steadily at the dark grass.
+    ${horse_name} stands picketed at the clearing's margin, cropping steadily at the grass.
   *if (horse_loose_shoe)
     A loose fore-shoe clicks faintly when ${horse_sub} shifts weight.
 *if ((camp_arrive_page = page_id) and (camp_return_text != ""))
@@ -151,10 +151,10 @@
     Nearby on a staked line, ${sts_phrase} waits for the walk home to ${sts_origin_name}.
 
 *choice
-  # Sleep through the night. [~8 Hours]
+  # Sleep. [~8 Hours]
     *set ow_camp_mode "night"
     *goto_scene overworld/overworld ow_camp_pre
-  *comment Not when dawn is eight hours off: it would wake the player at the same time as sleeping through the night.
+  *comment Not when dawn is eight hours off: it would wake the player at the same time as the eight-hour sleep.
   *if ((ow_dawn_ok) and (ow_dawn_hours != 8))
     # Sleep until dawn. [~${ow_dawn_hours} Hours]
       *set ow_camp_mode "dawn"

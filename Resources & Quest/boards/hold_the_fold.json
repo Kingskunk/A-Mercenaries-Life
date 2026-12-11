@@ -1,0 +1,858 @@
+{
+  "title": "Hold the Fold · Caldby",
+  "cards": [
+    {
+      "id": "crumb_colm",
+      "x": 60,
+      "y": 80,
+      "w": 320,
+      "title": "Optional Breadcrumb · Colm Wetherby",
+      "status": "planned",
+      "full": true,
+      "text": "In The Gathering Hall (Morning to Afternoon, once cb_gh_asked_woods is true and cb_hf_stage = 0), Colm mentions that grey wolves out of the Azure Lake woods hit Ewan Hurst's west-slope fold twice this week, and Ewan's boys are too stubborn to wait for help.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/caldby_gathering_hall.txt",
+          "label": "cb_gh_front"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_stage",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "id": "hook_bellwether",
+      "x": 560,
+      "y": 80,
+      "w": 340,
+      "title": "Start · The Back Table at The Bellwether",
+      "status": "planned",
+      "full": true,
+      "text": "Morning through Dusk in The Bellwether (bellwether.txt, hides existing vignette #3 while stage = 0). An older shepherd with a splinted knee (**Ewan Hurst**) argues with his two sons (**Nolan**, 21, ash spear; **Lyle**, 17, cord sling). Ewan promises **5 Silver Marks** (pooled with three neighbor families whose breeding ewes share the fold) to hold the west slope tonight and bring both boys back alive. Declining sets cb_hf_declined and uses a short revisit line.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/hold_the_fold.txt",
+          "label": "cb_hf_meet_hursts"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_stage",
+          "value": "1"
+        },
+        {
+          "type": "flag",
+          "name": "met_ewan_hurst",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "lead_colm",
+      "x": 60,
+      "y": 350,
+      "w": 320,
+      "title": "Optional Lead · Colm Wetherby [~10 min]",
+      "status": "planned",
+      "full": true,
+      "text": "Morning to Afternoon in The Gathering Hall (cb_hf_stage = 1). Colm reveals two hidden stakes: three neighbor households share Ewan's fold (Ewan's wool is pledged against a Harwick advance), and Harwick's quartermaster put Nolan on the next muster slip. Also notes where charcoal burners leave dry pine-pitch brush. Grants Advantage on steadying Nolan.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/hold_the_fold.txt",
+          "label": "cb_hf_lead_colm"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_prep_colm",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "fold_daylight",
+      "x": 560,
+      "y": 350,
+      "w": 340,
+      "title": "Beat 1 · West Slope Fold (Daylight Prep)",
+      "status": "planned",
+      "full": true,
+      "text": "Backdrop: **caldby_west_fold** (new day/night pair). Reached from Caldby's square (~10 min). Nolan and Lyle are already here (removed from The Bellwether table). During Morning to Afternoon, pick up to **2 prep actions** (~20 min each), then either return to Caldby (eat, shop, talk to Colm/Dagna) or wait on the slope until Dusk (clear time/hunger notice). Entering at Dusk or Night jumps straight to Beat 2.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/hold_the_fold.txt",
+          "label": "cb_hf_fold_day"
+        },
+        {
+          "type": "flag",
+          "name": "met_nolan_hurst",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "met_lyle_hurst",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "lead_dagna",
+      "x": 1060,
+      "y": 350,
+      "w": 320,
+      "title": "Optional Lead · Dagna Copperpot [~5 min]",
+      "status": "planned",
+      "full": true,
+      "text": "Any hour at The Bellwether (cb_hf_stage = 1). Dagna stays neutral, speaking as an observant local innkeeper: thick pine smoke and iron clatter turn ordinary wolves, and young Lyle shoots far straighter from behind a stone wall than out in the open grass.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/hold_the_fold.txt",
+          "label": "cb_hf_lead_dagna"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_prep_dagna",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "prep_wall",
+      "x": 20,
+      "y": 640,
+      "w": 320,
+      "title": "Prep · Mend Broken Hurdle [~20 min]",
+      "status": "planned",
+      "full": true,
+      "text": "Athletics DC 12, Investigation / Sleight of Hand DC 12 (Repair Kit +1), or **Mending** cantrip (auto-pass via dg_spell_source). Success: narrows the west gap into a **Chokepoint** in Beat 3 and aids Beat 2 deterrent. Fail: ash rail snaps, 20 min spent, gap stays wide.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/hold_the_fold.txt",
+          "label": "cb_hf_prep_wall_act"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_prep_wall",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "prep_tracks",
+      "x": 380,
+      "y": 640,
+      "w": 320,
+      "title": "Prep · Read Tracks & Bait [~20 min]",
+      "status": "planned",
+      "full": true,
+      "text": "Survival / Nature DC 12, or **Speak with Animals** with the tethered herd dog (dg_spell_source, includes active cost line). Success: uncovers the stillborn lamb Nolan dragged out two nights ago and double-wide pawprints (four wolves + a huge scarred grey alpha). Grants Advantage on steadying Nolan, ambush, and lowers deterrent DC.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/hold_the_fold.txt",
+          "label": "cb_hf_prep_tracks_act"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_knows_bait",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "prep_fire",
+      "x": 740,
+      "y": 640,
+      "w": 320,
+      "title": "Prep · Pitch-Brush Fires [~20 min]",
+      "status": "planned",
+      "full": true,
+      "text": "Spend 1 Lamp Oil or Torch (or Survival DC 13 for pine knots), lit via Tinderbox, Fire Bolt, Prestidigitation, or Control Flames. Dry weather: creates Beat 3 **Fire** patch + Beat 2 deterrent edge. When **weather_wet** is true: warns rain will kill ground flames, packs sheltered oil smudge bundles under the wall lee for Beat 2 smoke edge only. Fail: 20 min spent, no fire.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/hold_the_fold.txt",
+          "label": "cb_hf_prep_fire_act"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_prep_fire",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "prep_boys",
+      "x": 1100,
+      "y": 640,
+      "w": 320,
+      "title": "Prep · Steady Nolan & Lyle [~20 min]",
+      "status": "planned",
+      "full": true,
+      "text": "Persuasion / Intimidation DC 13 (Advantage with Colm's muster slip or Nolan's lamb-bait secret). Default if skipped or failed: Nolan stands exposed outside the gap (range 0), Lyle creeps too close (range 1). Success: Nolan holds the stone wall beside you (range 1) and Lyle takes **High Ground** on the raised bank (range 2). No retry on fail.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/hold_the_fold.txt",
+          "label": "cb_hf_prep_boys_act"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_boys_steady",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "dusk_arrive",
+      "x": 560,
+      "y": 1040,
+      "w": 340,
+      "title": "Beat 2 · Dusk at the West Slope Fold",
+      "status": "planned",
+      "full": true,
+      "text": "Backdrop: **caldby_west_fold** (night). Outdoor exposure via calc_exposure. Four shapes slip out of the black Azure Lake treeline: three lean hill wolves flanking a heavy-shouldered **Scarred Grey Alpha** drawn straight to Nolan's bait spot. Choose your approach before combat begins.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/hold_the_fold.txt",
+          "label": "cb_hf_dusk_pack"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_stage",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "id": "app_deter",
+      "x": 20,
+      "y": 1320,
+      "w": 320,
+      "title": "Break the Pack [No Fight]",
+      "status": "planned",
+      "full": true,
+      "text": "Burn out the bait scent and drive the pack deep back into the hills: Animal Handling / Intimidation DC 14 (DC 12 if cb_hf_knows_bait; Adv if fire + wall; sidebar Thaumaturgy reflected via roll_boon_used), **Control Flames** (DC 11 if fire laid), **Minor Illusion** (Arcana / Deception DC 12), or **Speak with Animals** (DC 13, active cost supported). Pass: pack breaks for good -> Deterred ending. Fail: ewes bolt into hurdle -> Fight with Enemy Advantage.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/hold_the_fold.txt",
+          "label": "cb_hf_app_deter"
+        }
+      ]
+    },
+    {
+      "id": "app_ambush",
+      "x": 380,
+      "y": 1320,
+      "w": 320,
+      "title": "Ambush from the Wall [Stl / Per DC 13]",
+      "status": "planned",
+      "full": true,
+      "text": "Advantage if tracks read or boys steady. Hold quiet behind the dry-stone wall until the Alpha commits to the gap. Pass: opening volley clips the Scarred Grey Alpha down from 24 HP to 18 HP before Round 1 and sets clean spacing. Fail: loose stone or early shout splits the pack -> Fight with Enemy Advantage.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/hold_the_fold.txt",
+          "label": "cb_hf_app_ambush"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_alpha_wounded",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "app_direct",
+      "x": 740,
+      "y": 1320,
+      "w": 320,
+      "title": "Step Into the Gap [Direct Fight]",
+      "status": "planned",
+      "full": true,
+      "text": "No roll. Plant yourself in the opening ahead of Nolan and Lyle (weapon-neutral prose). Enters the lethal night fight cleanly with standard player initiative and honest spacing.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/hold_the_fold.txt",
+          "label": "cb_hf_app_direct"
+        }
+      ]
+    },
+    {
+      "id": "app_retreat",
+      "x": 1100,
+      "y": 1320,
+      "w": 320,
+      "title": "Call the Fold Lost [Pers / Intim DC 11]",
+      "status": "planned",
+      "full": true,
+      "text": "Pull both brothers back toward Caldby before the pack hits. Pass: both boys live, flock is savaged -> Fold Falls ending. Fail: Nolan tears free and charges anyway; choose to jump in behind him (Fight with Enemy Advantage) or walk away alone -> Fold Falls ending.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/hold_the_fold.txt",
+          "label": "cb_hf_app_retreat"
+        }
+      ]
+    },
+    {
+      "id": "night_fight",
+      "x": 380,
+      "y": 1640,
+      "w": 360,
+      "title": "Beat 3 · Lethal Night Fight [Open Sky]",
+      "status": "planned",
+      "full": true,
+      "text": "fight_library, combat_player_can_die true, combat_open_sky true. **Enemies (beast):** Scarred Grey Alpha (24 HP / 18 ambushed, AC 13, +5 atk, r1), 2 Hill Wolves (11 HP, AC 12, +4 atk, r1 & r2), 3rd Hill Wolf arrives Round 2 (enters_at 2). **Allies (new overrides):** Nolan Hurst (guard, ~18 HP, AC 12, r1 or r0 reckless), Lyle Hurst (slinger, ~12 HP, AC 11, r2 High Ground or r1 reckless). **Terrain:** Cover / Chokepoint wall, High Ground bank, optional Fire patch (dry only). Ally Stances & Help shine.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/hold_the_fold.txt",
+          "label": "cb_hf_fight"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_nolan_alive",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_lyle_alive",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "post_fight",
+      "x": 860,
+      "y": 1640,
+      "w": 340,
+      "title": "Slope Reckoning & Optional Skinning",
+      "status": "planned",
+      "full": true,
+      "text": "Snapshot ally survival across fight_cleanup! Handles player_died -> death_screen, fled -> Fold Falls. On victory, optional **Skin the Scarred Alpha** [~15 min, Survival DC 12] grants 1 to 2 raw_hide and 1 to 2 furs before walking down to Caldby. If Nolan lived and you know about the lamb bait, choose whether to keep his secret private or expose him to Ewan.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/hold_the_fold.txt",
+          "label": "cb_hf_after_fight"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_nolan_secret_kept",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "end_deterred",
+      "x": 10,
+      "y": 2080,
+      "w": 280,
+      "title": "Ending · Pack Driven Off",
+      "status": "planned",
+      "full": true,
+      "text": "cb_hf_ending = deterred. Counts toward quests_finished. **Rewards:** 5 Silver Marks, +1 Heroic Inspiration, 2 sacks of Caldby wool if Nolan's secret kept, one free stew from Dagna tonight. Both boys live; Colm praises the bloodless save and backs Nolan's muster delay.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/hold_the_fold.txt",
+          "label": "cb_hf_end_deterred"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_ending",
+          "value": "deterred"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_stage",
+          "value": "5"
+        }
+      ]
+    },
+    {
+      "id": "end_both_saved",
+      "x": 310,
+      "y": 2080,
+      "w": 280,
+      "title": "Ending · Both Sons Saved",
+      "status": "planned",
+      "full": true,
+      "text": "cb_hf_ending = both_saved. Counts toward quests_finished. **Rewards:** 5 Silver Marks, +1 Heroic Inspiration, 2 sacks of Caldby wool if Nolan's secret kept, one free stew from Dagna tonight, plus any Alpha hides/furs harvested. Flock and lease secured; Colm argues Nolan's muster delay.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/hold_the_fold.txt",
+          "label": "cb_hf_end_both_saved"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_ending",
+          "value": "both_saved"
+        }
+      ]
+    },
+    {
+      "id": "end_one_lost",
+      "x": 610,
+      "y": 2080,
+      "w": 280,
+      "title": "Ending · One Son Falls",
+      "status": "planned",
+      "full": true,
+      "text": "cb_hf_ending = one_lost. Counts toward quests_finished (fold held). **Reward:** 3 Silver Marks (burial takes the rest; no Heroic Inspiration or wool). Surviving brother carries the body home; Dagna rings her brass lintel bell three slow strokes (story callback gated on cb_bw_asked_bell). Surviving son permanently changed.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/hold_the_fold.txt",
+          "label": "cb_hf_end_one_lost"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_ending",
+          "value": "one_lost"
+        }
+      ]
+    },
+    {
+      "id": "end_both_lost",
+      "x": 910,
+      "y": 2080,
+      "w": 280,
+      "title": "Ending · Both Sons Lost",
+      "status": "planned",
+      "full": true,
+      "text": "cb_hf_ending = both_lost. Does **not** count toward quests_finished. **Reward:** 2 Silver Marks (for the saved ewes alone; no perks). Ewan goes hollow; 3 days later (campaign_day >= cb_hf_done_day + 3) Colm notes he sold his flock to neighbors and left Caldby.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/hold_the_fold.txt",
+          "label": "cb_hf_end_both_lost"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_ending",
+          "value": "both_lost"
+        }
+      ]
+    },
+    {
+      "id": "end_fold_lost",
+      "x": 1210,
+      "y": 2080,
+      "w": 280,
+      "title": "Ending · The Fold Falls",
+      "status": "planned",
+      "full": true,
+      "text": "cb_hf_ending = fold_lost. Does **not** count toward quests_finished. **Reward:** 0 coin. Half the breeding ewes slaughtered; Nolan badly mauled (or killed if abandoned mid-charge). Ewan defaults on his Harwick wool advance and loses his pasture mark on Colm's chart.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/hold_the_fold.txt",
+          "label": "cb_hf_end_fold_lost"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_ending",
+          "value": "fold_lost"
+        }
+      ]
+    },
+    {
+      "id": "after_colm",
+      "x": 30,
+      "y": 2520,
+      "w": 450,
+      "title": "The Gathering Hall & Pasture Chart",
+      "status": "planned",
+      "full": true,
+      "text": "One-time aftermath talk with Colm Wetherby (cb_hf_colm_after): praises the intact four-family flock and Nolan's muster delay (both_saved / deterred), notes the funeral (one_lost), mentions Ewan selling out and leaving after 3 days (both_lost), or notes the struck pasture mark coolly (fold_lost).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/caldby_gathering_hall.txt",
+          "label": "cb_gh_front"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_colm_after",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "after_dagna",
+      "x": 520,
+      "y": 2520,
+      "w": 450,
+      "title": "The Bellwether (Neutral Innkeeper)",
+      "status": "planned",
+      "full": true,
+      "text": "Hursts leave the back table permanently once stage = 5 (zero animatronic loops). Dagna keeps her normal 3c room rate and locked kitchen for a future Dagna quest. One-time taproom remark (cb_hf_dagna_after) matching the ending; vignette #3 restored.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/bellwether.txt",
+          "label": "cb_bw_hall"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_dagna_after",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "after_hursts",
+      "x": 1010,
+      "y": 2520,
+      "w": 450,
+      "title": "Lorebook & Caldby World Memory",
+      "status": "planned",
+      "full": true,
+      "text": "Add Ewan, Nolan, Lyle, Hurst to RESERVED in names-data.js. People entries in lorebook-harwick.js (ewan_hurst, nolan_hurst, lyle_hurst) grow by ending. Caldby's place entry gains one gated aftermath paragraph; Caldby square gets clean post-quest state.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "harwick/caldby/caldby.txt",
+          "label": "cb_menu"
+        },
+        {
+          "type": "flag",
+          "name": "cb_hf_finished",
+          "value": "true"
+        }
+      ]
+    }
+  ],
+  "threads": [
+    {
+      "id": "t_crumb_hook",
+      "from": "crumb_colm",
+      "to": "hook_bellwether",
+      "label": "points to inn",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_hook_colm",
+      "from": "hook_bellwether",
+      "to": "lead_colm",
+      "label": "optional lead",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_hook_fold",
+      "from": "hook_bellwether",
+      "to": "fold_daylight",
+      "label": "accept (5 SM)",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_hook_dagna",
+      "from": "hook_bellwether",
+      "to": "lead_dagna",
+      "label": "optional lead",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_colm_fold",
+      "from": "lead_colm",
+      "to": "fold_daylight",
+      "label": "muster slip + brush",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_dagna_fold",
+      "from": "lead_dagna",
+      "to": "fold_daylight",
+      "label": "smoke + Lyle tip",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_fold_wall",
+      "from": "fold_daylight",
+      "to": "prep_wall",
+      "label": "prep (max 2)",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_fold_tracks",
+      "from": "fold_daylight",
+      "to": "prep_tracks",
+      "label": "prep (max 2)",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_fold_fire",
+      "from": "fold_daylight",
+      "to": "prep_fire",
+      "label": "prep (max 2)",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_fold_boys",
+      "from": "fold_daylight",
+      "to": "prep_boys",
+      "label": "prep (max 2)",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_wall_dusk",
+      "from": "prep_wall",
+      "to": "dusk_arrive",
+      "label": "Chokepoint",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_tracks_dusk",
+      "from": "prep_tracks",
+      "to": "dusk_arrive",
+      "label": "bait known",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_fire_dusk",
+      "from": "prep_fire",
+      "to": "dusk_arrive",
+      "label": "fire / smoke",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_boys_dusk",
+      "from": "prep_boys",
+      "to": "dusk_arrive",
+      "label": "wall + High Ground",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_fold_dusk",
+      "from": "fold_daylight",
+      "to": "dusk_arrive",
+      "label": "at Dusk / Night",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_dusk_deter",
+      "from": "dusk_arrive",
+      "to": "app_deter",
+      "label": "drive off",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_dusk_ambush",
+      "from": "dusk_arrive",
+      "to": "app_ambush",
+      "label": "ambush",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_dusk_direct",
+      "from": "dusk_arrive",
+      "to": "app_direct",
+      "label": "meet in gap",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_dusk_retreat",
+      "from": "dusk_arrive",
+      "to": "app_retreat",
+      "label": "pull back",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_deter_pass",
+      "from": "app_deter",
+      "to": "end_deterred",
+      "label": "pass (no fight)",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_deter_fail",
+      "from": "app_deter",
+      "to": "night_fight",
+      "label": "fail (Enemy Adv)",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_ambush_fight",
+      "from": "app_ambush",
+      "to": "night_fight",
+      "label": "pass (-6 Alpha HP) / fail (Enemy Adv)",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_direct_fight",
+      "from": "app_direct",
+      "to": "night_fight",
+      "label": "straight fight",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_retreat_fight",
+      "from": "app_retreat",
+      "to": "night_fight",
+      "label": "fail + jump in (Enemy Adv)",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_retreat_lost",
+      "from": "app_retreat",
+      "to": "end_fold_lost",
+      "label": "pass / abandon",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_fight_post",
+      "from": "night_fight",
+      "to": "post_fight",
+      "label": "victory",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_fight_fled",
+      "from": "night_fight",
+      "to": "end_fold_lost",
+      "label": "fled",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_post_both",
+      "from": "post_fight",
+      "to": "end_both_saved",
+      "label": "both alive",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_post_one",
+      "from": "post_fight",
+      "to": "end_one_lost",
+      "label": "1 alive",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_post_none",
+      "from": "post_fight",
+      "to": "end_both_lost",
+      "label": "0 alive",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_deter_colm",
+      "from": "end_deterred",
+      "to": "after_colm",
+      "label": "",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_both_colm",
+      "from": "end_both_saved",
+      "to": "after_colm",
+      "label": "",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_one_dagna",
+      "from": "end_one_lost",
+      "to": "after_dagna",
+      "label": "",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_none_hursts",
+      "from": "end_both_lost",
+      "to": "after_hursts",
+      "label": "leaves after 3d",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_lost_hursts",
+      "from": "end_fold_lost",
+      "to": "after_hursts",
+      "label": "",
+      "dashed": true,
+      "dir": "to"
+    }
+  ],
+  "frames": [
+    {
+      "id": "frame_act1",
+      "x": -20,
+      "y": 20,
+      "w": 1520,
+      "h": 900,
+      "title": "Act I · Hook, Caldby Leads & Daylight Fold Prep",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_act2",
+      "x": -20,
+      "y": 980,
+      "w": 1520,
+      "h": 980,
+      "title": "Act II · Dusk Approach & Night Fight",
+      "color": "#e0533d"
+    },
+    {
+      "id": "frame_act3",
+      "x": -20,
+      "y": 2020,
+      "w": 1520,
+      "h": 380,
+      "title": "Act III · Five Outcomes (4 People-Shaping Endings)",
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "frame_aftermath",
+      "x": -20,
+      "y": 2460,
+      "w": 1520,
+      "h": 320,
+      "title": "Caldby Permanent Aftermath & Lorebook",
+      "color": "#6fb3d2"
+    }
+  ]
+}

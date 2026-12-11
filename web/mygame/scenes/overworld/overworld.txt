@@ -1546,11 +1546,11 @@ Your old camp at ${camp_left} still holds what you cached there: ${camp_stash_li
   [b][⛺ There is no camping in a town.][/b]
   *line_break
   *goto ow_here
-You make camp for the night.
+You settle in to sleep.
 *if ((has_camp_kit) or (not(ow_kit_note = "")))
   You pitch the kit's tent in the best patch of ground, and the bedroll goes down inside it.
 *if (te_company = "guest")
-  You sleep by the fire ${te_first} offered, and in the morning ${te_sub} has gone ahead and left the embers banked.
+  You sleep by the fire ${te_first} offered, and when you wake ${te_sub} has gone ahead and left the embers banked.
 *elseif (has_tinderbox)
   Your flint and tinderbox get a small fire going, and you sleep with your back to it.
 *elseif (known_fire_bolt)
@@ -1560,7 +1560,7 @@ You make camp for the night.
 *else
   You have no way to light a fire, so you sleep without one.
 *if ((known_control_flames) and ((te_company = "guest") or ((has_tinderbox) or ((known_fire_bolt) or (known_prestidigitation)))))
-  Before you lie down you lower a hand to the fire and bank it to a steady, even glow that will last until morning.
+  Before you lie down you lower a hand to the fire and bank it to a steady, even glow that will last while you sleep.
 *if (te_company = "host")
   ${te_first} is gone before you wake, and has left the wood stacked beside the ashes.
 *if ((ow_camp_wet) and (has_waxed_oilcloth))
@@ -1581,7 +1581,7 @@ You make camp for the night.
 *line_break
 *gosub_scene calendar food_note_build
 *if (not(food_eaten_note = ""))
-  [b][🍞 You ate ${food_eaten_note} in the night.][/b]
+  [b][🍞 You ate ${food_eaten_note} at camp.][/b]
   *line_break
 *goto ow_here
 
