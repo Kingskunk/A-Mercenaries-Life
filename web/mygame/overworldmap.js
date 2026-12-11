@@ -41,6 +41,7 @@
   var expanded = false;     // full-viewport expanded map mode (toggled by the corner Expand button; Escape closes)
   var lastPos = null;       // where the player stood when the view was last placed: a move to a new tile clears the selection and recentres
   var lastSig = "";
+  var lastMapSig = "";      // the part of lastSig the drawn map depends on: when only the selection or the card tab changed, scan() patches the map instead of redrawing it
   var pressed = false;      // Travel was pressed and the old page has not gone yet
   var view = null;          // { cx, cy, w }: the middle of the picture and how many SVG units wide it shows
   var drag = null;          // an unfinished drag or click
@@ -224,7 +225,12 @@
     return { minX: minX, maxX: maxX, minY: minY, maxY: maxY };
   }
 
-  function box() { var el = document.getElementById(PANEL_ID); var s = el && el.querySelector(".ow-svg"); return s ? { el: s, w: s.clientWidth || 600, h: s.clientHeight || 300 } : null; }
+  // el is the SVG (for hit tests, pointer capture and its classes), layer the sheet it sits in with the paper (moved by a CSS transform while a pan or zoom is under way),
+  // frame the window onto it. w and h are the FRAME's: the layer is larger than the frame (OVERSCAN, below), so the svg's own size is not what the player sees.
+  function box() {
+    var el = document.getElementById(PANEL_ID), s = el && el.querySelector(".ow-svg"), f = el && el.querySelector(".ow-mapbox"), l = el && el.querySelector(".ow-layer");
+    return (s && f && l) ? { el: s, layer: l, frame: f, w: f.clientWidth || 600, h: f.clientHeight || 300 } : null;
+  }
 
   // The whole map in view, or at most a comfortable stretch of it for a big one.
   function fit() {
@@ -260,24 +266,43 @@
     if (!terrainOn) { paper.style.backgroundImage = "none"; return; }
     paper.style.backgroundImage = "";   // back on: drop the inline override so the CSS rule's var(--art-parchment...) shows again
     var k = bx.w / view.w;                                 // screen pixels to one drawn unit
-    var vx = view.cx - view.w / 2, vy = view.cy - h / 2;   // the corner of what is in view, in drawn units
+    var vx = view.cx - view.w * (0.5 + OVERSCAN), vy = view.cy - h * (0.5 + OVERSCAN);   // the corner of the paper's sheet (the layer, overscan and all), in drawn units
     var t = PAPER_TILE * k, t2 = PAPER_TILE2 * k;
     var x = -vx * k, y = -vy * k;
     paper.style.backgroundSize = t2 + "px " + t2 + "px, " + t + "px " + t + "px";
     paper.style.backgroundPosition = (x + PAPER_SKEW[0] * k) + "px " + (y + PAPER_SKEW[1] * k) + "px, " + x + "px " + y + "px";
   }
 
-  function applyView() {
+  // PANNING BY MOVING A PICTURE (2026-12-11). Writing the viewBox makes the browser repaint the whole SVG, and the terrain in it is one 7106 x 4628 picture
+  // (OVERWORLD_RASTER), resampled on every repaint: that was the lag on a drag or a wheel zoom. So a drag or a wheel zoom (live) does not touch the viewBox: the
+  // layer holding the svg and the paper (.ow-layer, will-change: transform, its own GPU layer) is moved and scaled by a CSS transform, which moves the picture
+  // already painted. When the gesture ends the view is COMMITTED: the viewBox is written once for where the player ended up, and the transform is cleared.
+  // The layer is larger than the frame by OVERSCAN of the frame on every side, drawn too, so a drag has ground to show before it runs out. A gesture that
+  // would show past the layer's edge, or zoom in past 3x (the painted picture would go soft), commits there and then and carries on from the new drawing.
+  // The labels scale with the picture until the commit, which is the one thing a player could notice.
+  var OVERSCAN = 0.5;
+  function applyView(live) {
     var bx = box();
     if (!bx || !view) return;
-    var h = view.w * (bx.h / bx.w);
-    bx.el.setAttribute("viewBox", (view.cx - view.w / 2) + " " + (view.cy - h / 2) + " " + view.w + " " + h);
+    var d = bx.layer.owDrawn;
+    if (live && d && d.bw === bx.w && d.bh === bx.h) {
+      var s = d.w / view.w, ppu = bx.w / d.w;
+      var tx = -(view.cx - d.cx) * ppu * s, ty = -(view.cy - d.cy) * ppu * s, half = (1 + 2 * OVERSCAN) * s / 2;
+      if (s <= 3 && Math.abs(tx) + bx.w / 2 <= half * bx.w && Math.abs(ty) + bx.h / 2 <= half * bx.h) {
+        bx.layer.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + s + ")";
+        return;
+      }
+    }
+    var h = view.w * (bx.h / bx.w), fw = view.w * (1 + 2 * OVERSCAN), fh = h * (1 + 2 * OVERSCAN);
+    bx.el.setAttribute("viewBox", (view.cx - fw / 2) + " " + (view.cy - fh / 2) + " " + fw + " " + fh);
+    bx.layer.style.transform = "";
+    bx.layer.owDrawn = { cx: view.cx, cy: view.cy, w: view.w, bw: bx.w, bh: bx.h };
     applyPaper(bx, h);
     var far = view.w > FAR_W;
     if (bx.el.classList.contains("ow-far") !== far) bx.el.classList.toggle("ow-far", far);
   }
 
-  function zoomAt(factor, px, py) {
+  function zoomAt(factor, px, py, live) {
     var bx = box();
     if (!bx || !view) return;
     var b = bounds(), maxW = Math.max((b.maxX - b.minX + 200) * 1.6, 1200);
@@ -286,7 +311,7 @@
     var wx = view.cx - view.w / 2 + px * view.w, wy = view.cy - h / 2 + py * h;
     var nh = nw * (bx.h / bx.w);
     view = { cx: wx - px * nw + nw / 2, cy: wy - py * nh + nh / 2, w: nw };
-    applyView();
+    applyView(live);
   }
 
   // THE FEATURES ON THE MAP are not listed anywhere by hand. Each one is a named layer or group in an SVG under overworld-art/, and tools/gen_overworld_art.js writes
@@ -392,7 +417,7 @@
       var lockedEdge = (!OW.isOpen(e[0]) || !OW.isOpen(e[1]));
       var a = OW.nodes[e[0]], b = OW.nodes[e[1]], hot = onRoute[e[0] + ">" + e[1]];
       var pa = P(a), pb = P(b), terrain = e[3] || "road";
-      out += "<line class=\"ow-edge" + (terrain !== "road" ? " ow-edge-" + terrain : "") + (lockedEdge ? " ow-edge-locked" : "") + (hot ? " ow-edge-route" : "") + "\" x1=\"" + pa.x + "\" y1=\"" + pa.y + "\" x2=\"" + pb.x + "\" y2=\"" + pb.y + "\"/>";
+      out += "<line class=\"ow-edge" + (terrain !== "road" ? " ow-edge-" + terrain : "") + (lockedEdge ? " ow-edge-locked" : "") + (hot ? " ow-edge-route" : "") + "\" data-ow-e=\"" + esc(e[0] + ">" + e[1]) + "\" x1=\"" + pa.x + "\" y1=\"" + pa.y + "\" x2=\"" + pb.x + "\" y2=\"" + pb.y + "\"/>";
       if (lockedEdge) return;
       if (!milesOn) return;
       // Try the middle of the leg first, then other spots along it, above the line and then below. A near-vertical leg can have no clear vertical position at all, so its last candidates move out to either side of the line.
@@ -426,7 +451,7 @@
       var n = OW.nodes[id], pp = P(n), x = pp.x, y = pp.y, big = n.kind === "city" ? 26 : (n.kind === "town" ? 22 : ((n.kind === "village" || n.kind === "fort") ? 18 : 15));
       out += "<g class=\"ow-node ow-k-" + esc(n.kind) + (!OW.isOpen(id) ? " ow-locked" : "") + (id === here ? " ow-here" : "") + (id === sel ? " ow-sel" : "") + "\" data-ow-tile=\"" + esc(id) + "\" tabindex=\"0\" role=\"button\" aria-label=\"" + esc(n.name) + "\">";
       if (id === here) out += "<circle class=\"ow-ring\" cx=\"" + x + "\" cy=\"" + y + "\" r=\"" + (big + 9) + "\"/>";
-      if (id === sel && id !== here) out += "<circle class=\"ow-selring\" cx=\"" + x + "\" cy=\"" + y + "\" r=\"" + (big + 7) + "\"/>";
+      if (id !== here) out += "<circle class=\"ow-selring\" cx=\"" + x + "\" cy=\"" + y + "\" r=\"" + (big + 7) + "\"/>";
       var isFort = n.kind === "fort", wild = wildShape(n.kind, x, y, big);
       if (isFort) out += "<rect class=\"ow-dot\" x=\"" + (x - big) + "\" y=\"" + (y - big) + "\" width=\"" + (big * 2) + "\" height=\"" + (big * 2) + "\" rx=\"4\"/>";
       else if (wild) out += "<path class=\"ow-dot\" d=\"" + wild + "\"/>" + (n.kind === "cave" ? "<path class=\"ow-mouth\" d=\"" + caveMouth(x, y, big) + "\"/>" : "");
@@ -583,7 +608,23 @@
     if (!OW.nodes[here]) return "";
     var sel = selected && OW.nodes[selected] ? selected : null;
     var feat = selectedFeature ? featureById(selectedFeature) : null;
-    return "<div class=\"ow-main\"><div class=\"ow-mapbox\"><div class=\"ow-paper\"></div>" + svg(here, sel) + compass() + controls() + "</div>" + (feat ? featureCard(feat) : card(here, sel, opts)) + "</div>" + legend();
+    return "<div class=\"ow-main\"><div class=\"ow-mapbox\"><div class=\"ow-layer\"><div class=\"ow-paper\"></div>" + svg(here, sel) + "</div>" + compass() + controls() + "</div>" + (feat ? featureCard(feat) : card(here, sel, opts)) + "</div>" + legend();
+  }
+
+  // A CLICK THAT ONLY PICKS (2026-12-11). Picking a tile or a feature, or changing the card's tab, changes nothing about the drawn map but which tile is ringed, which roads
+  // are the route and which feature is lit. So scan() keeps the svg and calls this to move those marks and redraw the card alone: rewriting the whole map (the terrain
+  // picture, every road, the mileage placement) on every click was the slow part of a click. Everything else that changes goes through build() as before.
+  function patchSelection(svgEl, opts) {
+    var here = statsNow().ow_pos, sel = selected && OW.nodes[selected] ? selected : null, onRoute = {};
+    if (sel && sel !== here) {
+      var r = OW.route(here, sel);
+      for (var i = 0; i < r.path.length - 1; i++) { onRoute[r.path[i] + ">" + r.path[i + 1]] = true; onRoute[r.path[i + 1] + ">" + r.path[i]] = true; }
+    }
+    [].forEach.call(svgEl.querySelectorAll("[data-ow-e]"), function (l) { l.classList.toggle("ow-edge-route", !!onRoute[l.getAttribute("data-ow-e")]); });
+    [].forEach.call(svgEl.querySelectorAll("[data-ow-tile]"), function (g) { g.classList.toggle("ow-sel", g.getAttribute("data-ow-tile") === sel); });
+    [].forEach.call(svgEl.querySelectorAll("[data-ow-feature]"), function (g) { g.classList.toggle("ow-feature-sel", g.getAttribute("data-ow-feature") === selectedFeature); });
+    var feat = selectedFeature ? featureById(selectedFeature) : null;
+    return feat ? featureCard(feat) : card(here, sel, opts);
   }
 
   /* ---------------------------------------------------------------- no page-turn while travelling */
@@ -625,7 +666,7 @@
     if (el && el.parentNode) el.parentNode.removeChild(el);
     document.body.classList.remove("owMapOn");
     document.body.classList.remove("owMapExpanded");
-    lastSig = "";
+    lastSig = ""; lastMapSig = "";
   }
 
   function scan() {
@@ -650,7 +691,8 @@
       }
     }
     if (!(opts.deliver && opts.deliver.length)) cardTab = "place";
-    var sig = [s.ow_pos, String(s.camp_tile) + ":" + num(s.camp_day), String(s.horse_where) + ":" + String(s.horse_state) + ":" + String(s.horse_known) + ":" + String(s.mount_roster || ""), selected, selectedFeature, cardTab, expanded, opts.enter ? opts.enter.text : "", (opts.direct || []).map(function (d) { return d.text; }).join("|"), (opts.deliver || []).map(function (d) { return d.text; }).join("|"), num(s.minutes_since_meal), num(s.minutes_since_rest), rot, terrainOn, milesOn, num(s.ow_exposure_pct), truthy(s.has_trail_rations) ? 1 + num(s.spare_trail_rations) : 0, opts.camp ? "camp" : "", opts.dawn ? opts.dawn.text : "", Object.keys(OW.nodes).length, s.rds_stage, s.rds_to, s.sus_stage, s.wrs_stage, s.wrs_to, s.sts_stage, s.sts_to, s.rj_pest_stage, s.rj_pest_origin, s.rj_perf_stage, s.rj_perf_origin, s.crs1_on, s.crs2_on, s.crs3_on].join("|");
+    var sigA = [s.ow_pos, String(s.camp_tile) + ":" + num(s.camp_day), String(s.horse_where) + ":" + String(s.horse_state) + ":" + String(s.horse_known) + ":" + String(s.mount_roster || ""), selected, selectedFeature, cardTab, expanded, opts.enter ? opts.enter.text : "", (opts.direct || []).map(function (d) { return d.text; }).join("|"), (opts.deliver || []).map(function (d) { return d.text; }).join("|"), num(s.minutes_since_meal), num(s.minutes_since_rest), rot, terrainOn, milesOn, num(s.ow_exposure_pct), truthy(s.has_trail_rations) ? 1 + num(s.spare_trail_rations) : 0, opts.camp ? "camp" : "", opts.dawn ? opts.dawn.text : "", Object.keys(OW.nodes).length, s.rds_stage, s.rds_to, s.sus_stage, s.wrs_stage, s.wrs_to, s.sts_stage, s.sts_to, s.rj_pest_stage, s.rj_pest_origin, s.rj_perf_stage, s.rj_perf_origin, s.crs1_on, s.crs2_on, s.crs3_on];
+    var sig = sigA.join("|"), mapSig = sigA.filter(function (x, k) { return k < 3 || k > 5; }).join("|");   // 3-5 are selected, selectedFeature and cardTab
     var el = document.getElementById(PANEL_ID);
     if (el && sig === lastSig) return;
     if (sig !== lastSig) pressed = false; // a new page of options: the old press is over
@@ -663,7 +705,16 @@
       if (!f || !f.parentNode) return;
       f.parentNode.insertBefore(el, f);
     }
+    var oldSvg = fresh ? null : el.querySelector(".ow-svg"), oldCard = fresh ? null : el.querySelector(".ow-main > .ow-card");
+    if (oldSvg && oldCard && mapSig === lastMapSig) {   // only the pick changed: move the marks, redraw the card (patchSelection, above)
+      var tmp = document.createElement("div");
+      tmp.innerHTML = patchSelection(oldSvg, opts);
+      oldCard.parentNode.replaceChild(tmp.firstChild, oldCard);
+      lastSig = sig;
+      return;
+    }
     el.innerHTML = build(opts);
+    lastMapSig = mapSig;
     el.classList.toggle("ow-expanded", expanded);
     document.body.classList.add("owMapOn");
     document.body.classList.toggle("owMapExpanded", expanded);
@@ -723,13 +774,14 @@
     bx.el.classList.add("dragging");
     var k = view.w / bx.w;
     view.cx = drag.cx - dx * k; view.cy = drag.cy - dy * k;
-    if (panFrame === null) panFrame = requestAnimationFrame(function () { panFrame = null; applyView(); });
+    if (panFrame === null) panFrame = requestAnimationFrame(function () { panFrame = null; applyView(true); });
   });
   function endDrag(ev) {
     if (!drag || ev.pointerId !== drag.id) return;
     var d = drag, bx = box();
     drag = null;
     if (bx) { bx.el.classList.remove("dragging"); try { bx.el.releasePointerCapture(ev.pointerId); } catch (e) {} }
+    if (d.moved) applyView();   // the drag is over: draw the map where it ended (applyView, above)
     if (!d.moved && d.tile) { selected = d.tile.getAttribute("data-ow-tile"); selectedFeature = null; scan(); }
     else if (!d.moved && d.feature) { selectedFeature = d.feature.getAttribute("data-ow-feature"); selected = null; scan(); }
     else if (!d.moved && selectedFeature) { selectedFeature = null; scan(); }   // a click on bare map puts the feature's card away
@@ -739,19 +791,22 @@
 
   // Same coalescing as pointermove above: a fast trackpad fling can fire several wheel events before the next paint. Multiple factors queued for the same
   // frame are multiplied together so a fling still zooms by the right total amount, just applied once.
-  var wheelFrame = null, wheelQueued = null;
+  var wheelFrame = null, wheelQueued = null, wheelIdle = null;
   document.addEventListener("wheel", function (ev) {
     var bx = box();
     if (!bx || !inPanel(ev.target) || !bx.el.contains(ev.target)) return;
     ev.preventDefault();
-    var r = bx.el.getBoundingClientRect();
+    var r = bx.frame.getBoundingClientRect();   // the frame, not the svg: the svg is larger than the frame, and moved while a zoom is under way
     var factor = ev.deltaY > 0 ? 1.18 : 1 / 1.18, px = (ev.clientX - r.left) / r.width, py = (ev.clientY - r.top) / r.height;
     wheelQueued = { factor: wheelQueued ? wheelQueued.factor * factor : factor, px: px, py: py };
     if (wheelFrame === null) wheelFrame = requestAnimationFrame(function () {
       wheelFrame = null;
       var q = wheelQueued; wheelQueued = null;
-      if (q) zoomAt(q.factor, q.px, q.py);
+      if (q) zoomAt(q.factor, q.px, q.py, true);
     });
+    // the wheel has been still for a moment: draw the map at the zoom it settled on
+    if (wheelIdle) clearTimeout(wheelIdle);
+    wheelIdle = setTimeout(function () { wheelIdle = null; applyView(); }, 180);
   }, { passive: false });
 
   document.addEventListener("click", function (ev) {
@@ -769,9 +824,9 @@
     else if (act === "dawn") { if (o && o.dawn) { quiet(true); press(o.dawn.radio); } }
     else if (act === "zoomin") zoomAt(1 / 1.4, 0.5, 0.5);
     else if (act === "zoomout") zoomAt(1.4, 0.5, 0.5);
-    else if (act === "rotate") { rot = (rot + 1) % 4; try { window.localStorage.setItem("owMapRot2", String(rot)); } catch (e2) {} view = null; lastSig = ""; scan(); }
-    else if (act === "terrain") { terrainOn = !terrainOn; if (!terrainOn) selectedFeature = null; try { window.localStorage.setItem("owMapTerrain", terrainOn ? "1" : "0"); } catch (e2) {} lastSig = ""; scan(); }
-    else if (act === "miles") { milesOn = !milesOn; try { window.localStorage.setItem("owMapMiles", milesOn ? "1" : "0"); } catch (e2) {} lastSig = ""; scan(); }
+    else if (act === "rotate") { rot = (rot + 1) % 4; try { window.localStorage.setItem("owMapRot2", String(rot)); } catch (e2) {} view = null; lastSig = ""; lastMapSig = ""; scan(); }
+    else if (act === "terrain") { terrainOn = !terrainOn; if (!terrainOn) selectedFeature = null; try { window.localStorage.setItem("owMapTerrain", terrainOn ? "1" : "0"); } catch (e2) {} lastSig = ""; lastMapSig = ""; scan(); }
+    else if (act === "miles") { milesOn = !milesOn; try { window.localStorage.setItem("owMapMiles", milesOn ? "1" : "0"); } catch (e2) {} lastSig = ""; lastMapSig = ""; scan(); }
     else if (act === "center") toggle();
     else if (act === "unpick") { selectedFeature = null; selected = null; scan(); }
     else if (act === "fit") { fit(); applyView(); }

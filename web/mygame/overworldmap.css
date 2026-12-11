@@ -70,8 +70,12 @@ body[data-theme].owMapExpanded .container { z-index: 1050; }
   background-image: var(--art-parchment, none), var(--art-parchment, none);
   background-repeat: repeat, repeat;
   background-blend-mode: soft-light, normal;
-  box-shadow: inset 0 0 5rem rgba(78, 54, 28, 0.45), inset 0 0 1.4rem rgba(78, 54, 28, 0.3);
 }
+/* THE LAYER (2026-12-11): the paper and the svg together, larger than the frame by overworldmap.js OVERSCAN (half the frame) on every side, on a GPU layer of its own.
+   A drag or a wheel zoom moves and scales this with a CSS transform instead of redrawing the map; the map is redrawn once when the gesture ends (applyView). */
+#overworldMap .ow-layer { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; z-index: 0; will-change: transform; transform-origin: 50% 50%; }
+/* The edge-burn that makes it read as a sheet: on the frame, not the paper, now the paper runs past the frame's edge. Above the drawing, under the buttons. */
+#overworldMap .ow-mapbox::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; box-shadow: inset 0 0 5rem rgba(78, 54, 28, 0.45), inset 0 0 1.4rem rgba(78, 54, 28, 0.3); }
 #overworldMap .ow-svg { position: relative; z-index: 1; display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 #overworldMap .ow-svg.dragging { cursor: grabbing; }
 /* zoomed far out, only the tile you stand on and the one you picked keep their names */
@@ -182,6 +186,7 @@ body[data-theme].owMapExpanded .container { z-index: 1050; }
 #overworldMap .ow-node:hover .ow-dot, #overworldMap .ow-node:focus .ow-dot { stroke: var(--ch-text); }
 #overworldMap .ow-ring { fill: none; stroke: var(--ch-text); stroke-width: 3; stroke-dasharray: 5 5; }
 #overworldMap .ow-selring { fill: none; stroke: var(--ch-brass); stroke-width: 3.5; }
+#overworldMap .ow-node:not(.ow-sel) .ow-selring { display: none; }   /* every tile carries its ring; only the picked one shows it, so a pick moves a class, not the drawing */
 #overworldMap .ow-k-city .ow-dot { fill: var(--ow-city); }
 #overworldMap .ow-k-town .ow-dot { fill: var(--ow-town); }
 #overworldMap .ow-k-village .ow-dot { fill: var(--ow-village); }
