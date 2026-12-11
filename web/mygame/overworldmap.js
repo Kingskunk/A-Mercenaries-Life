@@ -699,6 +699,7 @@
     var fresh = false;
     if (!el) {
       fresh = true;
+      warm();
       el = document.createElement("div");
       el.id = PANEL_ID;
       var forms = document.querySelectorAll("#main form"), f = forms.length ? forms[forms.length - 1] : null;
@@ -872,6 +873,19 @@
     if (!selectedFeature) { var first = cardActions()[0]; if (first) first.click(); }
   }, true);
   window.addEventListener("resize", function () { applyView(); });
+
+  // THE TERRAIN, READY BEFORE IT IS NEEDED (2026-12-11). Decoding the 7106 x 4628 terrain picture takes the better part of a second, so a map opened cold drew its roads
+  // and tiles first and the terrain popped in after. So the picture is decoded once, quietly, a moment after the game loads, and the decoded Image is kept (warmTerrain)
+  // so the map's <image>, which uses the same blob: address (rasterUrl), finds it ready. It is decoded again whenever the map is about to open and the browser may
+  // have thrown it away to save memory (decode() on an image still decoded costs nothing).
+  var warmTerrain = null;
+  function warm() {
+    var rs = window.OVERWORLD_RASTER;
+    if (!rs || !rs.src || !terrainOn) return;
+    if (!warmTerrain) { warmTerrain = new Image(); warmTerrain.src = rasterUrl(rs); }
+    if (warmTerrain.decode) warmTerrain.decode().catch(function () {});
+  }
+  if (window.requestIdleCallback) window.requestIdleCallback(warm, { timeout: 4000 }); else setTimeout(warm, 1500);
 
   window.OverworldMap = { available: available, toggle: toggle, scan: scan };
 
