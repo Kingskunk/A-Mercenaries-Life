@@ -1043,7 +1043,7 @@
         if (s.nine_court_stage === "alderford_lead") return "Travel upriver to Alderford and investigate how Rennick is clearing House Morvath's cargo onto the barges.";
         if (s.nine_court_stage === "rennick_house") return "Go up to Rennick's house on the mill bank after dark: the green door above the sawyards.";
         if (s.nine_court_stage === "barrow") {
-          if (truthy(s.has_morvath_signet)) return "Decide who gets Severin Morvath's ring: Osric Rennick at his house after dark, Corisande at bay eleven by day, or Angel at The Open Hand. Or take it to Lyra and tell her what happened.";
+          if (truthy(s.has_morvath_signet)) return "Decide who gets Severin Morvath's ring: Osric Rennick at his house after dark" + (truthy(s.nc_ring_named) ? ", Corisande at bay eleven by day, or Angel at The Open Hand" : ", or Corisande at bay eleven by day") + ". Or take it to Lyra and tell her what happened.";
           return "Find Severin Morvath in the Ashstone Barrow, off the forest road toward the salt marsh, and his gold signet ring.";
         }
         if (s.nine_court_stage === "ring_done") return "Go down to Angel's cellar at The Open Hand and tell Lyra what happened at the barrow.";
@@ -1066,8 +1066,13 @@
         var part2 = ["alderford_lead", "rennick_house", "barrow", "ring_done", "lyra_papers"].indexOf(s.nine_court_stage) !== -1;
         if (s.nine_court_stage === "rescued" || part2) c.push("Three armed men cornered Simeon in his Lantern Lane shop before you and Lyra pulled him clear.");
         if (part2) c.push("Simeon's manifest scrap logs black myrrh-gum and bone shard to House Morvath, cleared out of Alderford by the wharf tollreeve Rennick.");
-        if (part2 && truthy(s.nc_cori_met)) c.push("Corisande Morvath, Severin's daughter, will pay seven gold crowns for his signet ring at bay eleven on the customs quay in Port Valen.");
-        if (part2 && truthy(s.nc_osric_told)) c.push("Osric Rennick clears the cargo for his uncle, Severin Morvath, and wants him dead. He offered five gold crowns for the ring.");
+        var ringOpen = part2 && !truthy(s.nc_ring_paid); // both offers end when the ring changes hands
+        if (ringOpen && truthy(s.nc_cori_met)) c.push("Corisande Morvath, Severin's daughter, will pay seven gold crowns for his signet ring at bay eleven on the customs quay in Port Valen.");
+        if (part2 && truthy(s.nc_osric_told)) c.push("Osric Rennick clears the cargo for his uncle, Severin Morvath.");
+        if (ringOpen && truthy(s.nc_osric_told)) c.push("Osric wants his uncle dead, and offered five gold crowns for the ring.");
+        if (part2 && s.nc_morvath_head === "osric") c.push("Osric Rennick has Severin's signet ring.");
+        if (part2 && s.nc_morvath_head === "corisande") c.push("Corisande Morvath has her father's signet ring.");
+        if (part2 && s.nc_morvath_head === "sold") c.push("Angel bought the Morvath signet ring.");
         if (s.nine_court_stage === "lyra_papers" && truthy(s.ab_office_papers)) c.push("Severin's accounts list three crowns to someone called Grell for 'the spinner matter, settled.'");
         return c;
       },

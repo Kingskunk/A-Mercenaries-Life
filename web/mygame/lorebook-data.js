@@ -450,13 +450,18 @@
         role: "Merchant, head of House Morvath",
         link: ["Severin Morvath", "Severin"],
         tags: ["Port Valen"], aliases: ["House Morvath", "Morvath"],
-        unlock: ["nc_cori_met", "nc_osric_told"],
+        unlock: ["nc_cori_met", "nc_osric_told", "nc_debriefed"],
         body: function (s) {
           var out = [
-            "The head of House Morvath, a Valen merchant house that smuggles and steals as readily as it trades. Cargo in his name comes down the river under [[rennick|Rennick]]'s seal.",
-            "He hired a sellsword called Rook and his crew, and went with them into the Ashstone Barrow, an old tomb in a rocky hill off the forest road toward the salt marsh."
+            "The head of House Morvath, a Valen merchant house. Cargo in the house's name comes down the river under [[rennick|Rennick]]'s seal."
           ];
-          if (truthy(s.ab_sev_looted)) out.push("He died in the barrow. His gold signet carries the house crest, and whoever holds it decides who comes next.");
+          if (truthy(s.nc_cori_met)) {
+            out.push("His daughter [[corisande_morvath|Corisande]] says the house breaks the law where others bend it, and that he is the worst of them.");
+            out.push("He hired a sellsword called Rook and his crew, and went with them into the Ashstone Barrow, an old tomb in a rocky hill off the forest road toward the salt marsh.");
+          } else {
+            out.push("He hired a crew to dig his way into the Ashstone Barrow.");
+          }
+          if (truthy(s.ab_sev_looted)) out.push("He died in the barrow. His gold signet carries the house crest" + (truthy(s.nc_cori_met) ? ", and whoever holds it decides who comes next." : "."));
           return out;
         },
         see: ["corisande_morvath", "rennick"]

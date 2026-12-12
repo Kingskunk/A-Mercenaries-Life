@@ -142,6 +142,7 @@
     palmcote_pressing_house: "undercroft", // the enclosed stone pressing house
     palmcote_verner_cottage: "village_room", // Verner cottage interior (muffled village day/night)
     marlcross_windmill: "village_room",   // enclosed stone-and-timber windmill loft above Marlcross (muffled village day/night)
+    rennick_house: "village_room",        // Rennick's front room on the Alderford mill bank (muffled village day/night)
     timbermouth_clara_loft: "village_room", // enclosed loft above Marlow's General Store in Timbermouth (muffled village day/night)
     marlcross_cottage: "village",         // Old Bess's southern cottage porch and garden gate
     barolo_market: "village",             // the paved market yard is open air
