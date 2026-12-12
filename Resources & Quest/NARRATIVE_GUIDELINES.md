@@ -92,6 +92,9 @@
 
 ## 7. Describe NPCs on Introduction
 * **Sensory Anchor on First Encounter:** First appearance needs a concrete physical description anchored in what the protagonist observes. Pick two or three details that tell the player who this is (build, face, one piece of clothing or gear, a scar, bearing). Do not list a full outfit or every material; a catalog of garments and trims reads as set dressing and pushes trade vocabulary into the prose.
+* **No Wash-Off Marks on Introduction:** Ink, flour, chalk, soot, sawdust and other marks that wash off are not part of who someone is, so leave them out of a first description. Mention one only when the player sees the work that put it there: flour on a baker's hands while he kneads, ink on someone's fingers after the player watches them write. (The designer's ruling, 2026-12-11.)
+  * **Wrong:** *There's an ink stain along the side of her right hand that looks like it never quite washes out.* (She is sitting in a taphouse, not writing.)
+  * **Right:** *She comes down the ladder with a pen behind her ear and ink still wet on two fingers.* (She was writing in the loft.)
 * **Identity Follows Interaction:** Establish presence and appearance before declaring names; let identity emerge through dialogue, rank insignia, or direct introduction.
 * **Refer to People by Familiarity, Not Invented or Vague Job Titles (Narration & Dialogue):** Never staple a place word onto a broad occupation (*wharf clerk*, *yard factor*, *dock scribe*) or force a vague job title (*a clerk*, *an official*, *a laborer*) where a person wouldn't naturally use one. In both narration and dialogue, match how the person is named to how the protagonist (or speaker) actually knows them:
   * **Known:** by name, relationship, or prior sight (*"Tomas"*, *"my cousin"*, *"the man from the tavern"*).

@@ -10,6 +10,18 @@
  *   node tools/build_planning_bundle.js --interactive          pick groups and remember the last successful selection
  *   node tools/build_planning_bundle.js --out dist/x.txt       choose the output file (default dist/planning_bundle.txt; dist/ is gitignored)
  *
+ * Review mode: a focused bundle for an outside AI to review one draft or scene, instead of planning.
+ *   node tools/build_planning_bundle.js --review drafts/rennick_toll_post.md          writes dist/rennick_toll_post_review_bundle.txt
+ *   node tools/build_planning_bundle.js --review drafts/rennick_toll_post.md --send   also sends it through the AI Studio bridge
+ * It reads a notes file beside the draft (drafts/rennick_toll_post.review.md) with four "## " sections:
+ *   ## Facts    canon the reviewer must take as given
+ *   ## Files    one "- path" or "- path:from-to | why" per line: the built scenes and docs to check continuity against
+ *   ## History  what earlier reviews raised and what was applied or rejected, so they are not raised again
+ *   ## Task     what to report (optional: a default review task is used when it is missing)
+ * NARRATIVE_GUIDELINES.md and QUEST_DESIGN_RULES.md are always included; the draft goes last, before the task.
+ * --send posts to the Mempalace server (localhost:5000, mode "aistudio") and writes the reply to dist/<name>_review_reply.md.
+ * The bridge stops waiting after about 230 s; a slower reply still finishes in the AI Studio tab, so copy it from there.
+ *
  * The groups live in tools/planning_bundle.json. Token counts are estimates (bytes / 4); the real count in AI Studio will differ a little.
  * The bundle opens with a contents list, a map of every scene file and every backdrop picture key, so the AI knows what exists even for files left out.
  */
@@ -24,13 +36,15 @@ const SELECTION_FILE = path.join(__dirname, '.planning-bundle-selection.json');
 const WARN_TOKENS = 400000;
 
 function parseArgs(argv) {
-  const a = { with: [], without: [], add: [], list: false, interactive: false, out: 'dist/planning_bundle.txt' };
+  const a = { with: [], without: [], add: [], list: false, interactive: false, out: 'dist/planning_bundle.txt', outSet: false, review: null, send: false };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     if (k === '--with') a.with.push(...argv[++i].split(',').map(s => s.trim()).filter(Boolean));
     else if (k === '--without') a.without.push(...argv[++i].split(',').map(s => s.trim()).filter(Boolean));
     else if (k === '--add') a.add.push(argv[++i]);
-    else if (k === '--out') a.out = argv[++i];
+    else if (k === '--out') { a.out = argv[++i]; a.outSet = true; }
+    else if (k === '--review') a.review = argv[++i];
+    else if (k === '--send') a.send = true;
     else if (k === '--list') a.list = true;
     else if (k === '--interactive') a.interactive = true;
     else { console.error('Unknown argument: ' + k); process.exit(1); }
@@ -187,8 +201,105 @@ function writeBundle(args, groups) {
   if (total > WARN_TOKENS) console.log(`  Over the ${k(WARN_TOKENS)} target; drop a group or two.`);
 }
 
+// ---------- review mode ----------
+const REVIEW_RULES = ['Resources & Quest/NARRATIVE_GUIDELINES.md', 'Resources & Quest/QUEST_DESIGN_RULES.md'];
+const REVIEW_TASK = `You are a sharp, honest developmental editor for interactive fiction. Review the draft against the house rules, the facts and the built scenes above (use them to check continuity: what the player already knows, how each existing NPC talks, what the built places contain). Look for what is still wrong.
+
+Report under these headings, quoting section names and lines and giving rewrites:
+1. Continuity with the built scenes: contradictions, voice drift for existing NPCs, facts the player could not know.
+2. Dialogue: stiff, expository or cardboard lines; player lines without voice.
+3. Structure and flag logic: dead ends, choices that do not do what they say, flags set but never read or read but never set, paths that contradict each other.
+4. Prose: breaches of NARRATIVE_GUIDELINES.md (quote the rule), repetition along one path.
+5. The three best improvements left, in order of impact.
+Skip praise. Do not repeat points the history says were applied or rejected. Keep it under 1,800 words.`;
+
+function resolveRepoPath(p) {
+  for (const cand of [p, path.join('Resources & Quest', p)]) if (fs.existsSync(path.join(ROOT, cand))) return cand.split(path.sep).join('/');
+  return null;
+}
+
+function readReviewNotes(file) {
+  const out = {};
+  let key = null;
+  for (const line of fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\r\n/g, '\n').split('\n')) {
+    const h = /^## +(\w+)/.exec(line);
+    if (h) { key = h[1].toLowerCase(); out[key] = []; continue; }
+    if (key) out[key].push(line);
+  }
+  for (const k of Object.keys(out)) out[k] = out[k].join('\n').trim();
+  return out;
+}
+
+function reviewFiles(text) {
+  const list = [];
+  for (const line of (text || '').split('\n')) {
+    const m = /^- +([^|]+?)(?::(\d+)-(\d+))?\s*(?:\|\s*(.*))?$/.exec(line.trim());
+    if (!m) continue;
+    const rel = resolveRepoPath(m[1].trim());
+    if (!rel) { console.warn('  missing, skipped: ' + m[1].trim()); continue; }
+    list.push({ rel, from: m[2] ? Number(m[2]) : null, to: m[3] ? Number(m[3]) : null, why: m[4] || '' });
+  }
+  return list;
+}
+
+async function buildReview(args) {
+  const draft = resolveRepoPath(args.review);
+  if (!draft) throw new Error('No such draft: ' + args.review);
+  const notesFile = draft.replace(/\.(md|txt)$/, '') + '.review.md';
+  if (!fs.existsSync(path.join(ROOT, notesFile))) throw new Error('No notes file: ' + notesFile + ' (sections: ## Facts, ## Files, ## History, ## Task)');
+  const notes = readReviewNotes(notesFile);
+  const name = path.basename(draft).replace(/\.(md|txt)$/, '');
+  const out = args.outSet ? args.out : 'dist/' + name + '_review_bundle.txt';
+
+  const read = f => fs.readFileSync(path.join(ROOT, f.rel), 'utf8').replace(/\r\n/g, '\n');
+  const files = [...REVIEW_RULES.map(rel => ({ rel, why: 'house rules' })), ...reviewFiles(notes.files)];
+  const parts = ['REVIEW BUNDLE: a ChoiceScript open-world fantasy life simulator with D&D 5e-style fights. Built ' + new Date().toISOString().slice(0, 10) + ' by tools/build_planning_bundle.js --review.'];
+  if (notes.facts) parts.push('\nESTABLISHED FACTS (treat as canon)\n' + notes.facts);
+  if (notes.history) parts.push('\nEARLIER REVIEWS AND WHAT HAPPENED TO THEM\n' + notes.history);
+  for (const f of files) {
+    let text = read(f);
+    let label = f.rel;
+    if (f.from) { text = text.split('\n').slice(f.from - 1, f.to).join('\n'); label += ', lines ' + f.from + '-' + f.to; }
+    if (f.why) label += ' (' + f.why + ')';
+    parts.push('\n\n===== FILE: ' + label + ' =====\n' + text.trimEnd());
+  }
+  parts.push('\n\n===== FILE: ' + draft + ' (THE DRAFT TO REVIEW) =====\n' + read({ rel: draft }).trimEnd());
+  parts.push('\n\n===== TASK =====\n' + (notes.task || REVIEW_TASK));
+  const bundle = parts.join('\n') + '\n';
+
+  const outAbs = path.join(ROOT, out);
+  fs.mkdirSync(path.dirname(outAbs), { recursive: true });
+  fs.writeFileSync(outAbs, bundle);
+  console.log(`Wrote ${out}: ${files.length + 1} files, ~${k(tokens(Buffer.byteLength(bundle)))} tokens.`);
+  if (!args.send) return;
+
+  console.log('Sending through the AI Studio bridge (it stops waiting after about 230 s)...');
+  const t0 = Date.now();
+  let body;
+  try {
+    const r = await fetch('http://localhost:5000/rp_generate', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'aistudio', system: '', prompt: bundle, timeout: 240 }) });
+    body = await r.json();
+  } catch (e) {
+    throw new Error('Could not reach the Mempalace server on localhost:5000 (' + e.message + ').');
+  }
+  const secs = Math.round((Date.now() - t0) / 1000);
+  if (body.status !== 'SUCCESS' || !body.text) {
+    const why = body.reason || body.error || 'unknown error';
+    console.log(secs < 15
+      ? `The bridge refused the job straight away: ${why}. Nothing was sent; clear the bridge chat in AI Studio and run again.`
+      : `No reply after ${secs} s: ${why}. If AI Studio is still writing, copy the reply from the tab when it finishes.`);
+    process.exitCode = 1;
+    return;
+  }
+  const replyFile = 'dist/' + name + '_review_reply.md';
+  fs.writeFileSync(path.join(ROOT, replyFile), body.text + '\n');
+  console.log(`Reply in ${secs} s, written to ${replyFile}.`);
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  if (args.review) return buildReview(args);
   if (args.list) {
     for (const name of Object.keys(CONFIG.groups)) {
       const files = groupFiles(name);

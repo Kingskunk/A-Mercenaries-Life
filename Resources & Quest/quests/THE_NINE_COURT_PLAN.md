@@ -48,21 +48,22 @@
 * **The coup:** Osric hates his uncle and wants to take over the family's criminal business. He is too much of a coward to fight for it and hides behind the thugs he pays.
 * **Why he hates him: Rook.** Severin made a hired brigand his right hand and gives him the real work while his own nephew stamps barrels on a clerk's wage. Personal, petty and humiliating. Osric voices it in his own words; he never quotes or echoes Rook's rant.
 * **He knows nothing about the Nine Court.** He clears Morvath cargo and takes his cut; who buys it and why is beyond him. No question, check or flag gets Court lore out of him.
-* **Still at his post, moved to the weir lock** in every playthrough, clearing barges (which is why his seal is on the manifest). If the player reported him to Morzan in the prologue (`rennick_reported`), the move was a demotion and a fine that Severin's influence kept from being worse, and he blames the player. If not, it was a quiet promotion.
+* **Still at his post, moved off the curing lofts to the barge berths** in every playthrough, clearing cargo before it is loaded (which is why his seal is on the manifest). No boat passes the weir (Orlov, `factors_hall.txt`): barges load in the lower basin and float down to Port Valen, and upriver cargo goes round the weir by road. (Corrected 2026-12-11: an earlier note put him at a "weir lock", which cannot exist.) If the player reported him to Morzan in the prologue (`rennick_reported`), the move was a demotion and a fine that Severin's influence kept from being worse, and he blames the player. If not, it was a quiet promotion.
 
 ### How the encounter runs (the user's decisions)
 * **Two routes to build now, and every route ends at Rennick's house:**
-  * **The toll-post.** Lean on him at the weir lock. An evening at the Drowned Oar is a second way to start this same route (it absorbs "catch him off the post").
+  * **The toll-post.** Lean on him at his booth at the barge berths. An evening at the Drowned Oar is a second way to start this same route (it absorbs "catch him off the post").
   * **The paper trail.** Orlov's toll books at the Factor's Hall show which barges he clears; Talia and Maren help here rather than being a route of their own. A way in for quieter players, with no violence.
 * **At the toll booth,** the intimidation check has the same result whether it passes or fails: Rennick says "not here" and tells the player to meet him at his house.
 * **At his house,** Rennick tries to convince the player to kill his uncle for him.
-* **The toll-post:** a squat stone hut at the head of the weir lock. Barges wait at a chain boom across the channel. A Scales placard, a shuttered window with a ledger shelf behind it, a smoking brazier, and his two dock-guards on a bench.
+* **The toll-post:** a squat stone hut at the head of the barge berths in the lower basin, a permanent spot in the Lower Wharf Market (the same berths the player sails from on the river transport). Cargo waits on the wharf until he clears it; only then does it go aboard. A Scales placard, a shuttered window with a shelf of account books behind it, a weighing beam, a smoking brazier, and his two dock-guards on a bench. Open by day; at Dusk and Night the booth is shut and he is at the Drowned Oar, which faces the wharves. Passenger fares are separate: the berth clerk sells passage, Rennick clears cargo.
 * **His house:** up on the mill bank, a narrow townhouse he can't really afford, crammed with too much good furniture, no servants, one strongbox.
-* **The handover.** He promises **5 gold crowns** (about three weeks of a labourer's pay, fair for a deadly barrow). Being a cheat, he puts **3** on the table; a Persuasion or Intimidation check gets the full 5. His two dock-guards stand in the room, but he won't risk a fight.
+* **The handover.** He promises **5 gold crowns** (about two months of a labourer's pay, fair for a deadly barrow). Being a cheat, he puts **3** on the table; a Persuasion or Intimidation check gets the full 5. His two dock-guards stand in the room, but he won't risk a fight.
 * **Keeping the ring instead (the user's decision, 2026-12-06).** Whoever holds the ring holds Osric, so no path loses House Morvath as a giver of criminal work. Nothing is built for this now; it shapes later jobs.
   * **Held as leverage.** The player keeps the ring. Osric is furious but can't take the house without the seal, so he swallows it and keeps the offer open, and his criminal work goes to the player. Handing the ring over later pays more than the first offer (coin or a favour).
-  * **Sold to Angel.** Angel pays more for a house seal than Osric would, and she sells it on to a rival Morvath claimant, who takes the house. Osric is finished and blames the player. The rival owes the player for the seal and takes Osric's place as the giver of House Morvath's criminal work.
-  * **One role for later jobs:** "the head of House Morvath", filled by Osric (ring handed over or still held) or the rival (ring sold). Future jobs hang on that role, not on Osric by name.
+  * **Sold to Angel.** Angel pays more for a house seal than Osric would, and she sells it on to **Corisande Morvath** (below), who takes the house. Osric is finished and blames the player. Corisande owes the player for the seal and takes Osric's place as the giver of House Morvath's criminal work.
+  * **Given to Corisande.** The player brings the ring to her in Port Valen instead (below). Same result as the Angel sale, with no middleman.
+  * **One role for later jobs:** "the head of House Morvath", filled by Osric (ring handed over or still held) or Corisande (ring sold or given to her). Future jobs hang on that role, not on either of them by name.
 * **Barrow cleared first:** the house visit plays the same. Osric starts his nervous pitch; the player puts the ring on the table; shock, then greed, then delight; then the handover.
 
 ### The uncle: head of House Morvath, and the barrow's Factor (the user's decisions, 2026-12-06)
@@ -70,11 +71,21 @@
 * **He is the man the brigands call "the Factor." His name is Severin Morvath** (checked unused 2026-12-06). He gives it to almost no one: Rook knows it and would not blurt it, so the brigands only ever say "the Factor." Factor is a rank, used like Lord before a name; the Reach has dozens of factors (Factor Morzan is another), so it is no clash.
 * **His signet ring** is on his body wherever he dies (cut down in the web, caught and fought, or found dead in the Gilded Reliquary). Brought to Osric, it proves the death and is the Morvath seal Osric needs to take the house (the handover is above). Needs its own icon.
 * **A ring found before meeting Osric:** only Angel will take it. She names the House Morvath crest and says it is worth more to the right relative, which points the player to Alderford even without Lyra's quest.
-* **Morvath is a small family.** Osric is next in line, so killing the uncle would make Osric heir of House Morvath and whatever modest wealth it has. That is what he stands to gain.
+* **Morvath is a small family.** Osric is next in line, so killing the uncle would make Osric heir of House Morvath and whatever modest wealth it has. That is what he stands to gain. (Severin's natural daughter Corisande is not in line by blood; see below.)
+* **Morvath owns no barges.** The river barges belong to the great merchant house that holds them; Morvath cargo travels in hired space on them like anyone else's.
 * **Where the uncle is (from the plotter notes on the barrow, 2026-12-06):** he went into the barrow with the amulet and is now cocooned in the giant spider's web in the **Webbed Hall** (`asb_r4`), across the way on. He begs to be cut free and promises gold and power. Freed, he laughs and runs. An Athletics check catches him and starts a fight; he is a weak mage with cantrips only and never surrenders. If he gets away (before or during the fight), he is found dead in the **Gilded Reliquary** (`asb_r6`), killed by skeleton warriors. He carries the amulet if killed in the Webbed Hall. The player must free him, or kill him where he hangs, to go deeper.
 * **The barrow stands alone:** a player can stumble into it without meeting Rennick or doing Lyra's quest, so what the player can ask him changes a lot with what they know.
 * **He is one of the Court's nine leaders** (the user, 2026-12-06). Killing him makes two of the nine the player has killed so far. His death in the Webbed Hall gets its own line for each weapon kind and attack cantrip (`ashstone_webbed_hall_severin_draft.md` §6).
 * **Severin never gives up the Nine Court.** He either dies before he can, or flatly refuses, even when the player holds every flag that makes asking about the Court a real option. He may talk about Osric, Rook, money or the barrow, never the Court.
+
+### The rival claimant: Corisande Morvath (the user's decisions, 2026-12-11)
+* **Who she is:** **Corisande Morvath** (checked unused 2026-12-11), about thirty, Severin's **natural daughter**. Not in line by blood, so Osric is still the heir, but the family follows the seal: whoever holds Severin's ring speaks for the house. That is why both of them want it.
+* **What she does:** she keeps House Morvath's books and its few rented warehouse bays in Port Valen. Cold, exact, better dressed than Osric will ever be. Rook's wages and the barrow's supplies went through her accounts, so she knows where her father went and that he has not come back.
+* **She knows nothing about the Nine Court.** Her books show cargo and payments, never what they are for (guardrail 3).
+* **How she puts herself in:** Lyra and Angel's digging on the city side ("we'll dig into Morvath from this end") reaches her: Angel's runners asking about Morvath warehouse slips. She knows Osric hates her father and guesses he means to hire someone, so she comes up the High Grey Road to Alderford to watch him, and takes a room at the Drowned Oar.
+* **The approach:** she catches the player on the way to Osric's house, outdoors, never at a table. If the player leaned on Osric at the Drowned Oar, she is waiting outside its door and falls into step as he leaves. If he leaned on him at the berths by day, she is waiting on the lane below Osric's house when he goes up after dark. "Before you knock on that door, hear what I'm offering." Every way the talk ends, she presses a brass warehouse token with her bay number into his hand.
+* **Her offer, unlike Osric's:** she does not ask for a killing. "Bring me his ring, whatever state he's in." She pays more than Osric (**7 crowns**, counted out, no haggling), but on delivery at her warehouse bay on the Port Valen customs quay, not coin on the table tonight. She would rather have the house than her father back, and says so plainly.
+* **The end of the quest becomes a three-way choice:** the ring to Osric (Osric heads the house), the ring to Corisande (Osric is finished and blames the player), or keep it (both wait on the player, and neither likes it). The Angel sale ends the same as giving it to Corisande.
 
 ### The supply, and why Severin went into the barrow (the user's decisions, 2026-12-06)
 * **The ingredients come from leyline temples.** The Ashstone Barrow sits on a strong mana leyline (see the Gilded Reliquary note), and First Dynasty builders put their tombs on leylines. Leylines make both of the Court's ingredients:
@@ -105,7 +116,6 @@
 * **The amulet:** what it really is (not now).
 * **The old supply:** where it was (a mystery to connect later).
 * **The assassin:** where in Port Valen he works. His name is **Grell** (built 2026-12-06: Severin's accounts in the Factor's Office read "Grell, the spinner matter, settled. 3 crowns."; the flag is `ab_office_papers`). A first name is still open.
-* **The rival Morvath claimant:** who they are and how they are related (unnamed; needed only once a ring-sold path is built).
 
 ---
 
