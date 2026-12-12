@@ -11,7 +11,7 @@
 stats = {
  "choice_title": "A Mercenary's Path",
  "implicit_control_flow": "true",
- "save_schema_version": "5",
+ "save_schema_version": "6",
  "page_id": "0",
  "mature_content": "true",
  "show_stat_hints": "true",
@@ -1395,7 +1395,7 @@ stats = {
  "short_purse_clue_wire": "false",
  "short_purse_clue_derry": "false",
  "short_purse_clue_orren": "false",
- "black_oath_mara_named": "false",
+ "black_oath_edra_named": "false",
  "black_oath_enforcer_met": "false",
  "black_oath_enforcer_stage": "unstarted",
  "black_oath_enforcer_job": "0",

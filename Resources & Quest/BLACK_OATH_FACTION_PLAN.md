@@ -37,15 +37,15 @@ These are foundations, not a promise that the proposed titles or counters below 
 
 Only the first three rows are represented in the current game. The later names are placeholders. Their important function is the progression of authority: Hask introduces the ward keeper; the keeper introduces the next officer; a higher officer eventually offers access to central leadership.
 
-## Provisional Character: Mara Vey
+## Provisional Character: Edra
 
-**Planning only.** The woman upstairs is not named in the current game, and none of this background is presently player knowledge. Do not add it to her first briefing or her lore entry until there is a specific scene in which the player can learn it.
+**Planning only.** The woman upstairs gives only her first name at the end of The Short Purse. Her background here is planning material. Do not add it to her first briefing or her lore entry until there is a specific scene in which the player can learn it.
 
-Mara Vey is a human woman of about forty: compact and broad-shouldered, with dark hair cut at the jaw and grey beginning at her temples. Her hands are clean but rough at the fingertips, marked by old needle pricks and small burns from lamp wicks and sealing wax. She dresses in plain dark wool suited to a room that smells of oil and hemp. Her authority is quiet. She remembers a name, an amount, and a promise, and does not need to raise her voice to make people take notice.
+Edra is a human woman of about forty: compact and broad-shouldered, with dark hair cut at the jaw and grey beginning at her temples. Her hands are clean but rough at the fingertips, marked by old needle pricks and small burns from lamp wicks and sealing wax. She dresses in plain dark wool suited to a room that smells of oil and hemp. Her authority is quiet. She remembers a name, an amount, and a promise, and does not need to raise her voice to make people take notice.
 
 Her life begins outside the Black Oath. She grew up above a sail-mender's room near the canal. Her mother repaired canvas and her father carried freight for hire; keeping household accounts taught her letters and sums. As an adult, she made legitimate work from settling boat shares, writing debt notes, and helping crews understand what they were signing. Her husband is a river cook who took steady work upriver years ago. They see each other only a few times a year, but their marriage is not a tragedy or a secret. Their adult son is apprenticed to a cooper in another ward; he knows she works late above the rope-and-oil house, not what that work is.
 
-She first became useful to the Black Oath when a boatman's widow asked her to untangle the dead man's debts. Mara proved hard to cheat and fair when fairness was possible. The Oath is now part of her life, not its whole explanation. Her useful flaw is that she tries to solve every practical problem herself—money, food, debts, funeral costs—until she starts treating people as entries that have to balance.
+She first became useful to the Black Oath when a boatman's widow asked her to untangle the dead man's debts. Edra proved hard to cheat and fair when fairness was possible. The Oath is now part of her life, not its whole explanation. Her useful flaw is that she tries to solve every practical problem herself—money, food, debts, funeral costs—until she starts treating people as entries that have to balance.
 
 **Reveal order:** let the player earn her name first, likely after a successful named job. Her family, earlier work, and the widow's debt should emerge in separate later scenes through conversation, neighborhood observation, or a problem that directly involves them. Never deliver her biography in one explanation.
 
@@ -65,7 +65,7 @@ After the first list, this becomes a **radiant contract** rather than a one-off 
 
 ### 2. Second named work: *The Short Purse*
 
-**Giver:** Mara Vey (the woman upstairs above the Duckboard Market rope-and-oil house).
+**Giver:** Edra (the woman upstairs above the Duckboard Market rope-and-oil house).
 **Prerequisites:**
 - `black_oath_status = "associate"`
 - `black_oath_night_list_count >= 3` (at least three successful runs completed)
@@ -74,26 +74,26 @@ After the first list, this becomes a **radiant contract** rather than a one-off 
 **The Premise & Community Stakes:**
 Joram Kell, an unsworn barge-hand and Dredge-End resident, drowned two nights ago when an overloaded cargo barge tipped near the canal water-gates. Joram held a half-share in a two-man cargo boat moored at the Boat-Sheds slipway. By waterfront custom, the Black Oath oversees the boat-shed slip fund, a pooled subscription paid by local boatmen to maintain berths, grease rollers, and buy out dead or injured crew shares so a vessel can keep working without missing a tide.
 
-The fund was supposed to pay out **24 copper bits** to buy out Joram's share for his widow (Tessa Kell), allowing his surviving sixteen-year-old partner, Derry, to assume full ownership under Black Oath convention and keep the vessel working. When Mara opens the lead subscription tin kept behind the net-maker's shed to settle the payout, it is **24 copper bits short**. 
+The fund was supposed to pay out **24 copper bits** to buy out Joram's share for his widow (Tessa Kell), allowing his surviving sixteen-year-old partner, Derry, to assume full ownership under Black Oath convention and keep the vessel working. When Edra opens the lead subscription tin kept behind the net-maker's shed to settle the payout, it is **24 copper bits short**. 
 
 Worse, Orren, a corrupt Gilded Scales collector who impounds boats for missing fees, has posted notice that if the dead man's share and mooring dues aren't cleared with stamped coin, he is seizing the boat as "unregistered abandoned tonnage" to auction at the high wharves.
 
-Mara cannot simply top it off from Black Oath coffers without inviting every crew in Dredge-End to stop paying their subscription and expect free timber, nor can she allow the Gilded Scales to seize a hull and establish a legal foothold in *her* ward. She needs an outside associate hand who is known to be capable (from the Night List) to quietly track down the missing coin.
+Edra cannot simply top it off from Black Oath coffers without inviting every crew in Dredge-End to stop paying their subscription and expect free timber, nor can she allow the Gilded Scales to seize a hull and establish a legal foothold in *her* ward. She needs an outside associate hand who is known to be capable (from the Night List) to quietly track down the missing coin.
 
 **The Outlaw Origin Interrogation Beat (`origin = "outlaw"`):**
 *This beat triggers exclusively for characters with the Port Valen Outlaw background before the main briefing begins.*
 
-When the player enters, Mara bars the door and sits across the slate table, measuring them in the candlelight. She brings up the description that reached Dredge-End months ago: a rogue fleeing an alley behind the canal brothel, two hundred pounds of an Oath collector with gold teeth left dead in the gutter, and six hundred silver marks missing from an upriver strongbox.
+When the player enters, Edra bars the door and sits across the slate table, measuring them in the candlelight. She brings up the description that reached Dredge-End months ago: a rogue fleeing an alley behind the canal brothel, two hundred pounds of an Oath collector with gold teeth left dead in the gutter, and six hundred silver marks missing from an upriver strongbox.
 
 The player faces an immediate test:
-- **Lie to Mara ("You've got the wrong runner. That wasn't me."):**
+- **Lie to Edra ("You've got the wrong runner. That wasn't me."):**
   - Requires a **Deception check [CHA DC 15]**.
-  - *Success (`short_purse_outlaw_lied_passed`):* Mara studies your face, pauses, and lets out a dry breath. She accepts the denial (or decides not to press) and explains why she asked: she needed to know who was sitting in her room. She reveals that the blood bounty was quietly pulled down weeks ago anyway. The dead collector was despised across the water-streets, skimmed off his own crews, and was destined for a knife in the dark regardless; the Oath only posted the bounty because an organization that doesn't put a price on dead collectors looks weak to the other wards.
-  - *Failure (`short_purse_outlaw_lied_failed`):* Mara spots the tell immediately (the involuntary twitch toward your belt, the defensive posture). She calls out the bluff coldly: *"Don't play me for a fool in my own room. The bounty's dead, and nobody shed a tear for that gold-toothed pig, he was skimming from everyone and due for the mud anyway. But if you lie to my face again, you won't walk back down those stairs."*
+  - *Success (`short_purse_outlaw_lied_passed`):* Edra studies your face, pauses, and lets out a dry breath. She accepts the denial (or decides not to press) and explains why she asked: she needed to know who was sitting in her room. She reveals that the blood bounty was quietly pulled down weeks ago anyway. The dead collector was despised across the water-streets, skimmed off his own crews, and was destined for a knife in the dark regardless; the Oath only posted the bounty because an organization that doesn't put a price on dead collectors looks weak to the other wards.
+  - *Failure (`short_purse_outlaw_lied_failed`):* Edra spots the tell immediately (the involuntary twitch toward your belt, the defensive posture). She calls out the bluff coldly: *"Don't play me for a fool in my own room. The bounty's dead, and nobody shed a tear for that gold-toothed pig, he was skimming from everyone and due for the mud anyway. But if you lie to my face again, you won't walk back down those stairs."*
 - **Tell the Truth ("He cornered me with a cleaver. I was faster."):**
-  - *Resolution (`short_purse_outlaw_confessed`):* Mara leans back, respecting the blunt honesty. She confirms the same truth: the collector was widely hated, cheated the brotherhood's own boatmen, and had it coming. The bounty was an institutional formality to save face, quietly allowed to lapse once the noise died down. She appreciates knowing she is dealing with someone dangerous who doesn't waste her time with games.
+  - *Resolution (`short_purse_outlaw_confessed`):* Edra leans back, respecting the blunt honesty. She confirms the same truth: the collector was widely hated, cheated the brotherhood's own boatmen, and had it coming. The bounty was an institutional formality to save face, quietly allowed to lapse once the noise died down. She appreciates knowing she is dealing with someone dangerous who doesn't waste her time with games.
 
-After resolving this beat, the dialogue rejoins the main briefing (`short_purse_premise`), which non-outlaws enter directly. Mara gets straight to the problem at hand without wasting words on small talk: twenty-four coppers missing from the boat-shed slip box, and Orren is already circling the slipway.
+After resolving this beat, the dialogue rejoins the main briefing (`short_purse_premise`), which non-outlaws enter directly. Edra gets straight to the problem at hand without wasting words on small talk: twenty-four coppers missing from the boat-shed slip box, and Orren is already circling the slipway.
 
 **Investigation Beats (Branch-and-Bottleneck):**
 
@@ -114,20 +114,20 @@ After resolving this beat, the dialogue rejoins the main briefing (`short_purse_
    - *The Truth:* Derry didn't steal the money for dice or drink. When Joram drowned, Orren, a collector for the Gilded Scales, demanded an immediate 24-copper "unregistered tonnage fee" and threatened to chain the skiff and tow it to the upper wharves. Panicked that Joram's family would lose their only surviving income, Derry stole the 24 coppers from the slip-fund tin and handed it to Orren as a deposit, only for Orren to pocket the coin and insist on seizing the skiff anyway unless another fee was paid.
    - *The Decision Core (Three Meaningful Solutions):*
      - **Option A: The Cold Reclaim (Enforce the Code):** March Derry straight to Orren's toll-post, intimidate or strong-arm Orren into coughing up the stolen 24 coppers (STR/Intimidation DC 12 or Black Oath muscle). *Outcome:* The slip tin is fully restored. Orren backs down under Oath pressure but harbors a bitter grudge. Joram's surviving partner gets the boat, but Derry is publicly exposed as a thief. Sets `short_purse_resolution = "recovered_enforced"`.
-     - **Option B: The Mercenary Pocket (Personal Subsidy):** The player covers the 24 copper bits out of their own coin pouch (paying 24 coppers, guarded by `currency_txn_locked`). Derry's theft stays hidden, the slip fund is restored for the widow, and Mara receives the full tin. *Outcome:* Solves the problem with zero street friction. Mara notices the clean minting of the coins with a keen eye, respecting the player's discretion while warning that soft hearts don't buy firewood. Sets `short_purse_resolution = "covered_pocket"`, `short_purse_derry_protected = true`.
+     - **Option B: The Mercenary Pocket (Personal Subsidy):** The player covers the 24 copper bits out of their own coin pouch (paying 24 coppers, guarded by `currency_txn_locked`). Derry's theft stays hidden, the slip fund is restored for the widow, and Edra receives the full tin. *Outcome:* Solves the problem with zero street friction. Edra notices the clean minting of the coins with a keen eye, respecting the player's discretion while warning that soft hearts don't buy firewood. Sets `short_purse_resolution = "covered_pocket"`, `short_purse_derry_protected = true`.
      - **Option C: The Leveraged Compromise (Street Fixer):** Use Investigation/Persuasion (DC 12) to catch Orren in an illegal off-the-books extortion of a Black Oath slip. Orren folds, returning 12 coppers and dropping the seizure notice; the player gets Old Vond and the net-makers to cover the remaining 12 as a crew solidarity pool. *Outcome:* No coin lost by the player, the skiff is protected, and the crew solidarity is restored. Sets `short_purse_resolution = "brokered_compromise"`.
 
 **Resolution & Aftermath:**
-- Return to the upper room. Mara receives the 24 copper bits.
-- **The Name Reveal:** Impressed by the player's ability to settle a neighborhood dispute without triggering a riot, a Watch raid, or a crew strike, Mara puts her chalk down and introduces herself properly:
-  *"I am Mara Vey. People around Duckboard bring me their books when the numbers won't lie flat. When there is trouble in this ward that needs quiet iron or cool heads, I decide whose boots walk."*
-- **Direct Associate Access & Mara Vey Reveal:**
+- Return to the upper room. Edra receives the 24 copper bits.
+- **The Name Reveal:** Impressed by the player's ability to settle a neighborhood dispute without triggering a riot, a Watch raid, or a crew strike, Edra puts her chalk down and introduces herself properly:
+  *"You can call me Edra. People around Duckboard bring me their books when the numbers won't lie flat. When there is trouble in this ward that needs quiet iron or cool heads, I decide whose boots walk."*
+- **Direct Associate Access & Edra Reveal:**
   - `black_oath_status = "associate"` (remains a trusted associate; full sworn mob membership/Ward Hand promotion requires 1-2 more contracts)
-  - `black_oath_mara_named = true`
-  - Unlocks Mara as a direct contact in the upper room without needing Hask's vetting.
+  - `black_oath_edra_named = true`
+  - Unlocks Edra as a direct contact in the upper room without needing Hask's vetting.
   - Adds +1 to `quests_finished` pool in `count_finished_dredge_end`.
 - **Hask's Reaction:** When the player next visits the scrap yard, Hask grunts over his scales:
-  *"Heard you settled the Kell business with Mara. Good. You're her runner now. Just remember who put your boots on her stairs."*
+  *"Heard you settled the Kell business with Edra. Good. You're her runner now. Just remember who put your boots on her stairs."*
 
 ### 3. Further ward-level named work
 
@@ -184,7 +184,7 @@ A useful long-term split is:
 
 ## Before Implementing the Next Tier
 
-1. **[RESOLVED in §2]** Define the ward keeper's personality, practical authority, and conflict with Hask's approach: Mara Vey values quiet neighborhood balance, clean tallies, and community stability, contrasting with Hask's purely transactional scrap-and-courier pragmatism.
+1. **[RESOLVED in §2]** Define the ward keeper's personality, practical authority, and conflict with Hask's approach: Edra values quiet neighborhood balance, clean tallies, and community stability, contrasting with Hask's purely transactional scrap-and-courier pragmatism.
 2. **[RESOLVED in §2]** Decide the emotional outcome and branching resolutions of *The Short Purse*: Three meaningful branch resolutions (Cold Enforcement, Mercenary Pocket, and Leveraged Compromise), each tracking concrete consequence flags without relying on deleted numerical reputation counters.
-3. **[RESOLVED in §2]** Opening state reads: Strictly the Outlaw origin (`origin = "outlaw"`) via a dedicated interrogation beat. Avoid gamey callbacks to Silt-Gate or past Night List tallies, Mara gets straight to the immediate ward crisis without conversational bloat.
-4. Add a named-job progression counter only when there are enough named jobs to support it: *The Short Purse* provides direct access to Mara Vey as a vetted associate (`black_oath_mara_named = true`), and registers as a completed quest in `count_finished_dredge_end`. Full promotion to Ward Hand will require 1-2 further ward contracts as the player gets to know more of the syndicate.
+3. **[RESOLVED in §2]** Opening state reads: Strictly the Outlaw origin (`origin = "outlaw"`) via a dedicated interrogation beat. Avoid gamey callbacks to Silt-Gate or past Night List tallies, Edra gets straight to the immediate ward crisis without conversational bloat.
+4. Add a named-job progression counter only when there are enough named jobs to support it: *The Short Purse* provides direct access to Edra as a vetted associate (`black_oath_edra_named = true`), and registers as a completed quest in `count_finished_dredge_end`. Full promotion to Ward Hand will require 1-2 further ward contracts as the player gets to know more of the syndicate.

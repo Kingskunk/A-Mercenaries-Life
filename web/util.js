@@ -318,7 +318,7 @@ function getRemoteEmail(callback) {
 // Save-data format, deliberately independent of the public game version.
 // Each migration transforms version N into N+1 and is never rewritten after
 // release, allowing a player to skip any number of game updates safely.
-var SAVE_SCHEMA_VERSION = 5;
+var SAVE_SCHEMA_VERSION = 6;
 var SAVE_SCHEMA_MIGRATIONS = {
   0: function migrateUnversionedSaveTo1(state) {
     if (!state.temps) state.temps = {};
@@ -357,6 +357,30 @@ var SAVE_SCHEMA_MIGRATIONS = {
     if (_global.nav && typeof _global.nav.repairStats === "function") {
       _global.nav.repairStats(state.stats);
     }
+  },
+  5: function migrateSaveTo6(state) {
+    var stats = state.stats;
+    if (typeof stats.black_oath_mara_named !== "undefined") {
+      stats.black_oath_edra_named = stats.black_oath_mara_named;
+      delete stats.black_oath_mara_named;
+    } else if (typeof stats.black_oath_edra_named === "undefined") {
+      stats.black_oath_edra_named = false;
+    }
+
+    // Saves anchor both the current page and subroutine returns to scene source.
+    function renameAnchor(frame) {
+      if (frame.resumeLabel === "orren_retreat_to_mara") frame.resumeLabel = "orren_retreat_to_edra";
+      if (typeof frame.resumeLineText === "string") {
+        frame.resumeLineText = frame.resumeLineText.replace(/\bblack_oath_mara_named\b/g, "black_oath_edra_named")
+          .replace(/\borren_retreat_to_mara\b/g, "orren_retreat_to_edra");
+      }
+    }
+    function renameSceneAnchors(frame) {
+      renameAnchor(frame);
+      if (frame.temps && Array.isArray(frame.temps.choice_substack)) frame.temps.choice_substack.forEach(renameAnchor);
+    }
+    renameSceneAnchors(state);
+    if (Array.isArray(stats.choice_subscene_stack)) stats.choice_subscene_stack.forEach(renameSceneAnchors);
   }
 };
 

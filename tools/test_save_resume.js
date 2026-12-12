@@ -452,6 +452,22 @@ console.log('save-schema stamping and migrations');
     assert.ok(repairs >= 1);
   });
 
+  check('Edra keeps her discovery state and Short Purse return anchors in older saves', () => {
+    for (const known of [true, false, undefined]) {
+      const oldAnchor = { resumeLabel: 'orren_retreat_to_mara', resumeLineText: '*set black_oath_mara_named true' };
+      const caller = { ...oldAnchor, temps: { choice_substack: [{ ...oldAnchor }] } };
+      const state = { ...oldAnchor, saveSchemaVersion: 5, stats: { sceneName: 'calendar', choice_subscene_stack: [caller] } };
+      if (known !== undefined) state.stats.black_oath_mara_named = known;
+      assert.ok(sandbox.migrateSaveState(state).ok);
+      assert.strictEqual(state.stats.black_oath_edra_named, known === true);
+      assert.ok(!('black_oath_mara_named' in state.stats));
+      for (const frame of [state, caller, caller.temps.choice_substack[0]]) {
+        assert.strictEqual(frame.resumeLabel, 'orren_retreat_to_edra');
+        assert.strictEqual(frame.resumeLineText, '*set black_oath_edra_named true');
+      }
+    }
+  });
+
   check('ordered migrations carry a save across several skipped releases', () => {
     const state = { stats: { sceneName: 'combat' }, temps: {} };
     const result = sandbox.runSaveMigrations(state, 3, {

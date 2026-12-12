@@ -2,7 +2,7 @@
 *comment BLACK OATH: THE NIGHT LIST
 *comment
 *comment First named Black Oath contract, then repeatable night work. Entered only from the Duckboard Market
-*comment rope-and-oil house after dark. Hask puts the player forward; Mara Vey gives the job.
+*comment rope-and-oil house after dark. Hask puts the player forward; Edra gives the job.
 *comment This scene returns to the Dredge-End market hub and lives in its own scene file so
 *comment later Black Oath contracts can live alongside it.
 *comment
@@ -10,7 +10,7 @@
 *comment All approach rolls land on night_list_check; a pass walks straight through, and a failure sets
 *comment combat_enemy_advantage and hands the player a non-lethal fight (night_list_fight). Winning that fight pays
 *comment exactly what a clean pass pays. Losing it (or fleeing, or being floored at 1 HP) lands on
-*comment night_list_failed, where an alley skimmer wrenches a purse away and Mara docks pay.
+*comment night_list_failed, where an alley skimmer wrenches a purse away and Edra docks pay.
 *comment A failed roll is therefore never a dead end: it is a second route to the same errand, priced in blood.
 *comment ====================================================================================================
 
@@ -47,7 +47,7 @@
       She gives a small nod and pulls her papers closer. The person below is waiting when you come down.
       *goto_scene port_valen/port_valen_dredge_end cut_market_page
 *else
-  The person below recognizes you and steps aside. On the upper floor, @{(black_oath_mara_named) Mara Vey|the woman in the dark coat} has another marked strip on the table and a fresh pair of purses next to it.
+  The person below recognizes you and steps aside. On the upper floor, @{(black_oath_edra_named) Edra|the woman in the dark coat} has another marked strip on the table and a fresh pair of purses next to it.
 
   *if ((black_oath_night_list_count >= 3) and (short_purse_stage = "unstarted"))
     She pushes the marked paper aside before you reach the table, her dark-grey eyes measuring you in the candlelight.
@@ -69,7 +69,7 @@
 *label night_list_offer
 
 *if (black_oath_night_list_count > 0)
-  @{(black_oath_mara_named) Mara|She} slides a freshly marked paper strip across the slate without looking up from her chalk columns.
+  @{(black_oath_edra_named) Edra|She} slides a freshly marked paper strip across the slate without looking up from her chalk columns.
 
   "Three drops," she says. "Same tide, same stops. Bring both purses and the sealed packet back before the Watch skiffs row."
 
@@ -366,8 +366,8 @@ Two figures step out from the mouth of a narrow passage ahead, cutting off the l
 "Late for an errand," the taller one says, his voice a gravelly rasp. "You're carrying heavy. Hand over the leather, and you get to walk home on both shins."
 
 *choice
-  # "Step aside, or you'll find out what happens when you touch @{(black_oath_mara_named) Mara's|syndicate} coin."@{show_stat_hints  [CHA DC 11]|}
-    "This coin belongs to the table above Duckboard," you say, your voice dropping to a hard, level rasp. "You take one step closer, and @{(black_oath_mara_named) Mara|the table} will have your ears nailed to the fish wharf before dawn."
+  # "Step aside, or you'll find out what happens when you touch @{(black_oath_edra_named) Edra's|syndicate} coin."@{show_stat_hints  [CHA DC 11]|}
+    "This coin belongs to the table above Duckboard," you say, your voice dropping to a hard, level rasp. "You take one step closer, and @{(black_oath_edra_named) Edra|the table} will have your ears nailed to the fish wharf before dawn."
 
     The taller man blinks. He glances at his partner, then back at you, weighing your stillness against the dark lane.
 
@@ -447,7 +447,7 @@ The nearer one lunges for your shoulder, but loses his footing on the slick plan
 *set scenery_subplace "black_oath_upstairs_room"
 *set black_oath_night_list_stop "completed"
 
-The guard below lets you through the half-door and bolts it behind you. In the room above, @{(black_oath_mara_named) Mara|the woman} checks both leather purses and the small parcel, setting them onto the slate table.
+The guard below lets you through the half-door and bolts it behind you. In the room above, @{(black_oath_edra_named) Edra|the woman} checks both leather purses and the small parcel, setting them onto the slate table.
 
 She cuts the twine with a small horn-handled blade, shakes the coppers out, and tallies them against her chalk columns with dry, rhythmic clicks.
 
@@ -457,7 +457,7 @@ She cuts the twine with a small horn-handled blade, shakes the coppers out, and 
   *if (black_oath_night_list_count = 0)
     "Clean handoff, and the seal on the oilcloth isn't cracked," she murmurs, sliding eighteen copper bits across the slate with a sweep of her palm. "No Watch whistling at the bridge, no blood on the duckboards. Hask said you were neat. That's your pay for clean work. Come back tomorrow night if you want another list."
   *elseif (short_purse_stage = "completed")
-    "Clean and quiet, as expected," @{(black_oath_mara_named) Mara|she} says, counting out the coin onto the timber. "No fuss, no Watch whistles. Well done."
+    "Clean and quiet, as expected," @{(black_oath_edra_named) Edra|she} says, counting out the coin onto the timber. "No fuss, no Watch whistles. Well done."
   *else
     "Tally matches," she observes, pushing the eighteen bits across the timber. "Punctual work. Come back tomorrow night if you're ready for another circuit."
 
@@ -498,7 +498,7 @@ She cuts the twine with a small horn-handled blade, shakes the coppers out, and 
 
 They move faster than you expect on the wet boards. The nearer thug drives you into a timber post while the other wrenches a purse free from your grip. By the time you wrench loose, both have vanished into the maze of drainage cuts with half your load.
 
-The guard below looks at your bruised face and steps aside, letting you up the stair. Upstairs, @{(black_oath_mara_named) Mara|she} listens without interrupting as you lay down the single remaining purse and the parcel.
+The guard below looks at your bruised face and steps aside, letting you up the stair. Upstairs, @{(black_oath_edra_named) Edra|she} listens without interrupting as you lay down the single remaining purse and the parcel.
 
 She dips her sleeve in vinegar, wiping a column from the slate with a single hard stroke.
 

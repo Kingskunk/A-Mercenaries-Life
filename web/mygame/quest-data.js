@@ -1083,7 +1083,7 @@
     },
     {
       id: "black_oath_night_list", title: "The Night List",
-      giver: function (s) { return truthy(s.black_oath_mara_named) ? "Mara Vey" : "The Woman Upstairs"; },
+      giver: function (s) { return truthy(s.black_oath_edra_named) ? "Edra" : "The Woman Upstairs"; },
       place: function (s) {
         if (s.black_oath_night_list_stage === "resolved") return "Completed";
         if (s.black_oath_night_list_stop === "boat_sheds") return "Dredge-End · The Boat-Sheds";
@@ -1116,7 +1116,7 @@
     },
     {
       id: "black_oath_short_purse", title: "The Short Purse",
-      giver: function (s) { return truthy(s.black_oath_mara_named) ? "Mara Vey" : "The Woman Upstairs"; },
+      giver: function (s) { return truthy(s.black_oath_edra_named) ? "Edra" : "The Woman Upstairs"; },
       place: function (s) {
         if (s.short_purse_stage === "completed") return "Completed";
         if (s.short_purse_resolution && s.short_purse_resolution !== "none") return "Dredge-End · Duckboard Market";
@@ -1140,7 +1140,7 @@
         if (s.short_purse_resolution === "recovered_enforced") c.push("You backed down Orren with iron authority, forcing him to return the twenty-four coppers in full.");
         else if (s.short_purse_resolution === "covered_pocket") c.push("You covered the twenty-four coppers from your own pouch, shielding Derry from exposure.");
         else if (s.short_purse_resolution === "brokered_compromise") c.push("You trapped Orren in an illegal shakedown, reclaiming twelve coppers while the boat crew rallied to pool the rest.");
-        else if (s.short_purse_resolution === "failed_muscle") c.push("Orren resisted your demands with armed guards; Mara sent heavy enforcers to break his door, docking your cut for the lack of finesse.");
+        else if (s.short_purse_resolution === "failed_muscle") c.push("Orren resisted your demands with armed guards; the woman upstairs sent heavy enforcers to break his door, docking your cut for the lack of finesse.");
         return c;
       },
       active: function (s) { return s.short_purse_stage === "active"; }

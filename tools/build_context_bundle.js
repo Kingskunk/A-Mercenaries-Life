@@ -14,7 +14,7 @@
  * and the stats named after them. Each is an ITEM that can be off, "part" (only the passages that name them) or "whole" (the full file).
  *
  * NAMES: a strong name (the lorebook entry's title and link names) counts anywhere. A weak name (the first name of someone the lorebook only links by a longer
- * name) counts only in a file where a strong name also appears, so "Mara" finds Mara Vey without pulling in Mara Venn's village.
+ * name) counts only in a file where a strong name also appears, so a shared first name alone does not pull in another character's village.
  * PASSAGES: a scene is cut at its *labels, a document at its headings. A passage over LONG characters is trimmed to the lines round each mention. A short
  * passage between two that match is kept too, since it often only says "he" or "she".
  * BOARDS: a board brings its cards, the scene labels its cards link to (a linked label is never trimmed), its linked drafts and dungeon places, where each of

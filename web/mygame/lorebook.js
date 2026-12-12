@@ -262,6 +262,11 @@
     try { localStorage.setItem(SEEN_KEY, JSON.stringify(o)); } catch (e) { /* private mode etc. */ }
   }
   var seen = loadSeen();
+  if (seen.mara_vey) {
+    seen.edra = 1;
+    delete seen.mara_vey;
+    saveSeen(seen);
+  }
   function markSeen(id) {
     if (seen[id]) return;
     seen[id] = 1;

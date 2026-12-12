@@ -1036,36 +1036,38 @@
           out.push("He has put his own name behind yours. That makes you an associate who may be trusted with named paid work, not a sworn member of the brotherhood.");
         }
         if (Number(s.black_oath_night_list_count) > 0 || truthy(s.black_oath_night_list_resolution === "completed")) {
-          out.push("On his referral, you were admitted to the room above the Duckboard Market rope-and-oil house, where [[mara_vey|" + (truthy(s.black_oath_mara_named) ? "Mara Vey" : "the woman upstairs") + "]] directs the brotherhood's night lists and debt collections.");
+          out.push("On his referral, you were admitted to the room above the Duckboard Market rope-and-oil house, where [[edra|" + (truthy(s.black_oath_edra_named) ? "Edra" : "the woman upstairs") + "]] directs the brotherhood's night lists and debt collections.");
         }
         if (s.short_purse_stage && s.short_purse_stage !== "unstarted") {
           out.push("When twenty-four copper bits vanished from the boat-shed slip fund behind his driftwood fence, his standing as the quarter's gatekeeper brought the theft straight to the brotherhood's attention.");
         }
         return out;
       },
-      see: ["dredge_end", "black_oath", "boat_sheds", "duckboard_market", "mara_vey"]
+      see: ["dredge_end", "black_oath", "boat_sheds", "duckboard_market", "edra"]
     },
     {
-      id: "mara_vey", category: "people",
-      title: function (s) { return truthy(s.black_oath_mara_named) ? "Mara Vey" : "The Woman Upstairs"; },
+      id: "edra", category: "people",
+      title: function (s) { return truthy(s.black_oath_edra_named) ? "Edra" : "The Woman Upstairs"; },
       sub: function (s) {
-        return truthy(s.black_oath_mara_named)
+        return truthy(s.black_oath_edra_named)
           ? "Black Oath keeper above Duckboard Market"
           : "Keeper of the night list above Duckboard Market";
       },
       role: "Black Oath Keeper, Duckboard Market Rope-and-Oil House",
-      link: ["Mara Vey"],
+      link: ["Edra"],
       tags: ["Dredge-End", "Black Oath"],
-      aliases: ["Mara", "Mara Vey", "woman upstairs", "rope-and-oil house", "night list"],
-      unlock: function (s) { return truthy(s.black_oath_keeper_met) || truthy(s.black_oath_mara_named); },
+      aliases: ["woman upstairs", "rope-and-oil house", "night list"],
+      unlock: function (s) { return truthy(s.black_oath_keeper_met) || truthy(s.black_oath_edra_named); },
       body: function (s) {
         var out = [
           "A composed, sharp-featured human woman in her late thirties with dark hair drawn back cleanly, hard angles along her jaw, and unblinking dark-grey eyes that measure visitors across a candlelit slate table. Wearing a plain dark woollen coat with slender fingers and square-cut nails, she works from the upper room above the [[duckboard_market|Duckboard Market]] rope-and-oil house, sorting coin on slate and directing [[black_oath|Black Oath]] night runs without raising her voice."
         ];
-        if (!truthy(s.black_oath_mara_named)) {
+        if (!truthy(s.black_oath_edra_named)) {
           out.push("Admitted on [[hask|Hask]]'s word, you have run night drops from her marked paper strips; she declined to give her name to an outside hand.");
+        } else if (s.short_purse_resolution === "failed_muscle") {
+          out.push("When you brought back the empty box, she sent her own people to collect from Orren. She paid you five coppers for tracing the money and told you to ask for Edra next time.");
         } else {
-          out.push("After you completed three night routes and settled the missing twenty-four coppers from the boat-shed slip fund without drawing the Port Watch, she gave her name as Mara Vey, welcomed you up the stairs without [[hask|Hask]]'s referral, and sent word of you to [[korrigan_vale|Korrigan Vale]].");
+          out.push("After you completed three night routes and settled the missing twenty-four coppers from the boat-shed slip fund without drawing the Port Watch, she gave her name as Edra, welcomed you up the stairs without [[hask|Hask]]'s referral, and sent word of you to [[korrigan_vale|Korrigan Vale]].");
         }
         return out;
       },
@@ -1084,11 +1086,11 @@
           "A hulking, broad-shouldered human enforcer in his early forties with cropped dark hair, a heavy scarred jaw, and cold dark eyes, stationed in a brazier-warmed loft twenty feet above the canal along [[dredge_end|Dredge-End]]'s upper gangways. Wearing a heavy coat patched with greased sailcloth, he rests a spiked iron mace beside his timber workbench and oversees the [[black_oath|Black Oath]]'s muscle."
         ];
         if (Number(s.black_oath_enforcer_count) > 0) {
-          out.push("Sent up on [[mara_vey|Mara Vey]]'s word, you have taken heavier canal assignments from his bench: collecting overdue gaming debts, clearing rogue skimmers off berths, and riding guard on contraband barges.");
+          out.push("Sent up on [[edra|Edra]]'s word, you have taken heavier canal assignments from his bench: collecting overdue gaming debts, clearing rogue skimmers off berths, and riding guard on contraband barges.");
         }
         return out;
       },
-      see: ["black_oath", "mara_vey", "hask", "dredge_end"]
+      see: ["black_oath", "edra", "hask", "dredge_end"]
     },
     {
       id: "dredge_landing", category: "places", title: "Dredge Landing",
