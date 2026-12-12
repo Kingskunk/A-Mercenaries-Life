@@ -27,15 +27,20 @@
 *if (nine_court_stage = "rennick_house")
   *set nc_show_house true
 *if (has_morvath_signet)
-  *if ((nine_court_stage = "alderford_lead") or (nine_court_stage = "rennick_house"))
-    *set nc_show_signet true
-  *if (((nine_court_stage = "barrow") or (nine_court_stage = "lyra_papers")) or (nine_court_stage = "part2_done"))
-    *set nc_show_signet true
+  *comment Angel buys only once Lyra has heard, so after the first look the counter option waits for the report. Rennick's house needs him to have named it.
+  *if (((nine_court_stage = "alderford_lead") or (nine_court_stage = "rennick_house")) or (nine_court_stage = "barrow"))
+    *if (not(nc_ring_named))
+      *set nc_show_signet true
+    *if ((nc_ring_named) or (nc_cori_met))
+      *set nc_show_report true
+  *if (nine_court_stage = "barrow")
     *set nc_show_house true
+  *if ((nine_court_stage = "lyra_papers") or (nine_court_stage = "part2_done"))
+    *set nc_show_signet true
+    *if (not(nc_rn_lean = ""))
+      *set nc_show_house true
   *if (has_morvath_token)
     *set nc_show_bay true
-  *if ((nc_cori_met) and ((nine_court_stage = "rennick_house") or (nine_court_stage = "barrow")))
-    *set nc_show_report true
 *if (nine_court_stage = "ring_done")
   *set nc_show_report true
 *if ((nine_court_stage = "lyra_papers") and (ab_office_papers))
@@ -1092,46 +1097,59 @@ She stacks seven gold crowns in a neat row and pushes them across. Then she slip
 *comment THE RING TO ANGEL (the Open Hand's counter). She is also the only way to learn whose crest it is before meeting Corisande.
 *comment ====================================================================================
 
-*comment nc_ring_named is set by the two options and not on arrival, so a replayed page keeps her first reaction.
+*comment Before the report she sends the player down to Lyra first; after it she buys here. nc_ring_named is set by the options and not on arrival, so a replayed page keeps her first reaction.
 *label rn_ring_angel
 *set scenery_subplace "generic_trade_shop"
-*if (nc_ring_named)
-  "Selling it after all?" Angel takes the ring and weighs it in her palm. "You know this is worth more to the right relative than to me?"
+*if (nc_debriefed)
+  Angel picks the ring up, weighs it in her palm and offers you the same six crowns.
+
+  *choice
+    # Sell it to her. [6 Gold Crowns]
+      *goto rn_angel_sale
+    # Hold on to it.
+      You pick the ring up off the felt and put it away again.
+
+      *goto_scene port_valen/port_valen_dredge_end cut_pawn_hub
+You set the ring on the felt. Angel pulls the lamp closer and turns the ring until she can see the crest. She stops smiling.
+
+"This is Severin Morvath's," she says, lowering her voice. "Where did you get it?"
+
+*if (nc_cori_met)
+  "The Ashstone Barrow," you tell her. "He took a crew in there, digging. He's dead."
 *else
-  Angel turns the ring over under her lamp and her eyebrows go up. "Morvath's crest." She weighs it in her palm. "You know this is worth more to the right relative than to me?"
+  "I took it off a dead man in the Ashstone Barrow," you tell her. "He'd hired a crew to dig the place up. He never gave me his name."
+
+  "Well, that's who he was. He ran House Morvath, and nobody else wears that crest."
+
+Angel glances at the street door. "I've had people asking about him all over the quay, and he's been lying dead in a tomb." She slides the ring back to you. "Put that away and go and tell Lyra. She's downstairs. I'll buy it if you want to sell it, but I'm not doing that before she knows."
+
+"How much?" you ask.
+
+"Six crowns." Her smile comes back a little. "His family might pay you more, if you can stand them."
 
 *choice
-  # Sell it to her. [6 Gold Crowns]
+  # Go down to the cellar and tell Lyra.
     *set nc_ring_named true
-    *goto rn_angel_sale
-  # Take it back for now.
+    *goto rn_lyra
+  # Put the ring away for now.
     *set nc_ring_named true
-    "Then I'd better hold on to it," you say, and put out your hand.
+    "Let me think about what I'm doing with it first," you say, and put the ring away.
 
-    Angel lets the ring drop into it. "It'll be worth the same to me next week," she says. "Just don't wave it about on the quay."
+    "All right. Just don't make her wait too long," Angel says. "And don't go waving that about outside."
 
     *goto_scene port_valen/port_valen_dredge_end cut_pawn_hub
 
+*comment The sale at the counter, after the report. In the cellar it is rn_lyra_sell.
 *label rn_angel_sale
 *temp rn_crowns 6
-*if (nc_cori_met)
-  "I've met them both. I'd rather take your coin and let you deal with them."
+"You can have it," you tell her. "I don't want to deal with that family."
 
-  "Then I'll do it for you." She smiles, dimples and all. "Six crowns. I'll get more for it, and you'll never have to look either of them in the eye."
-*else
-  "I know. I'd rather not go and find the right relative."
-
-  "Then I'll do it for you." She smiles, dimples and all. "Six crowns. I'll get more from his nephew or his daughter, and you'll never have to deal with either of them."
-
-She slides the gold across the counter.
+"I do." She smiles, dimples and all, and counts six crowns out onto the felt. "I'll tell Lyra. She won't be happy with either of us."
 
 *set nc_morvath_head "sold"
 *gosub rn_ring_gone
-*if (nc_debriefed)
-  *page_break Step back from the counter…
-  *goto_scene port_valen/port_valen_dredge_end cut_pawn_hub
-*page_break Go down to the cellar…
-*goto rn_lyra
+*page_break Step back from the counter…
+*goto_scene port_valen/port_valen_dredge_end cut_pawn_hub
 
 *comment ====================================================================================
 *comment BACK TO LYRA (Angel's cellar)
@@ -1144,28 +1162,83 @@ She slides the gold across the counter.
 Down in Angel's cellar, Simeon has a chair at the table, and Lyra sits on its edge. Angel comes down behind you and leans in the doorway.
 
 *if (nc_osric_told)
-  "Rennick clears cargo for his uncle," you tell them. "Severin Morvath, head of House Morvath. Rennick's seal, Severin's orders."
+  "Rennick clears cargo for his uncle," you tell them. "Severin Morvath, head of House Morvath. He signs off on whatever Severin sends him."
 *elseif (nc_cori_met)
-  "Rennick's uncle is Severin Morvath, head of House Morvath," you tell them. "His daughter confirmed he was the one running the barrow crew."
+  "Rennick's uncle is Severin Morvath, head of House Morvath," you tell them. "I met his daughter. She says he took a crew into an old tomb and never came home."
 *else
-  "That ring came off a man who'd hired a crew to dig his way into an old tomb," you tell them. "He's not coming back out."
+  "I ran into the head of House Morvath," you tell them. "Severin Morvath. He'd hired a crew to dig up an old tomb. I didn't even know who he was until Angel saw his ring."
 
-  "Severin Morvath, then," Angel says. "Head of the house. Nobody else wears that crest."
+Then you tell them the rest: the Ashstone Barrow, the crew on the stair, and how Severin died.
 
-Then you tell them the rest: the Ashstone Barrow, the crew on the stair, and how it ended for Severin.
-
-Simeon lets out a breath and leans back in his chair. "Dead," he says. "Good."
+Simeon lets out a breath and leans back in his chair. "I'm not sorry," he says. "His men were going to burn my shop down with me in it."
 
 *if (nc_ring_held)
-  "And the ring that makes someone head of the house," you finish, "is right here with me." Angel laughs out loud.
-*elseif (nc_morvath_head = "osric")
-  "And Osric Rennick has his uncle's ring now," you finish. Angel grimaces. "Him. Well, his money spends the same as anyone's."
-*elseif (nc_morvath_head = "corisande")
-  "And Severin's daughter Corisande has the ring now," you finish. Angel looks thoughtful. "Corisande. Her I can do business with."
-*else
-  "And the ring's in Angel's pocket," you finish. Angel pats it. "Severin's daughter Corisande will have it by the end of the week, at a price she'll grumble about."
+  *goto rn_lyra_ring
+*if (nc_morvath_head = "osric")
+  "His ring went to Osric Rennick," you finish. "So he's head of the house now."
 
-Lyra waits until you've finished. "And the man who killed my aunt?"
+  Angel grimaces. "Him? Well, his money spends the same as anyone's."
+
+  "You gave it to Rennick?" Lyra stares at you. "He put his seal on every load of that stuff, and you gave him the whole house?"
+
+  "He's a coward," you tell her. "If we need something from that family, I'd rather ask him than another Severin."
+
+  "I'd rather he was in a cell." She shakes her head. "But it's done now."
+*else
+  "His ring went to his daughter," you finish. "Corisande. So she's head of the house now."
+
+  Angel looks thoughtful. "Her I can do business with."
+
+  "Did she know about my aunt?" Lyra asks you.
+
+  "If she did, she didn't tell me," you say. "She wanted him dead as much as anyone."
+
+  "She'd better not have known."
+
+*goto rn_lyra_aunt
+
+*comment The ring still in hand: Angel offers for it in front of Lyra.
+*label rn_lyra_ring
+"And I've still got his ring," you finish, and set it on the table. Lyra leans over to look at the crest, her hands tight on the edge of the table.
+
+*if (nc_ring_named)
+  "I'll still give you six crowns for that," Angel says.
+*else
+  Angel laughs out loud. "You walked through my shop carrying that? I'll give you six crowns for it."
+
+Lyra turns round to her. "And then what? You sell it back to his family?"
+
+"For a lot more than six, yes." Angel shrugs. "One of them's going to end up running that house whatever we do, Lyra. We may as well get paid."
+
+"They killed my aunt, Angel." Lyra looks back at you. "You found it, so it's up to you. But I don't like it."
+
+*choice
+  # Sell the ring to Angel. [6 Gold Crowns]
+    *goto rn_lyra_sell
+  # Hold on to the ring.
+    "I'm hanging on to it," you say, and put the ring away. "If his family wants it that badly, they can come and ask me."
+
+    Lyra nods. "I hope it drives them mad."
+
+    "You know where I am if you change your mind," Angel tells you.
+
+    *goto rn_lyra_aunt
+
+*label rn_lyra_sell
+*temp rn_crowns 6
+"I don't want to deal with that family," you tell Lyra. "Angel does." You push the ring across the table.
+
+Angel comes over and counts out six crowns next to the lamp. "I'll try the daughter first. From what I hear, she's smarter than the nephew."
+
+"Then charge her double," Lyra says. "And don't you dare bring her down here."
+
+*set nc_morvath_head "sold"
+*gosub rn_ring_gone
+
+*goto rn_lyra_aunt
+
+*label rn_lyra_aunt
+"So who killed my aunt?" Lyra asks you. "Did you find out?"
 
 *set nc_debriefed true
 *set minutes_to_pass 20
@@ -1174,9 +1247,9 @@ Lyra waits until you've finished. "And the man who killed my aunt?"
 *if (ab_office_papers)
   *goto rn_lyra_grell
 *set nine_court_stage "lyra_papers"
-"I don't know yet," you tell her. "If Severin had a name for him down there, I didn't find it."
+"Not yet," you tell her. "If Severin wrote a name down, I didn't find it."
 
-Lyra breathes out through her nose. "A merchant factor writes everything down. Who he paid, and for what. If he had somewhere to work in that tomb, it's there." She looks up at you, and her eyes are hard and very tired. "Go back for it. Please."
+Lyra breathes out through her nose. "He was a merchant. He'd have written down who he paid, and what for. If he was working out of that tomb, his papers are still in there." She looks up at you, and her eyes are hard and very tired. "Go back for them. Please."
 *page_break Back upstairs to The Open Hand…
 *goto_scene port_valen/port_valen_dredge_end cut_pawn_hub
 
@@ -1202,7 +1275,7 @@ Lyra stares down at her hands, her knuckles white.
 
 "Three crowns," she says. "Five months of a soldier's pay. That's what she cost him." Her voice is steady. "Grell."
 
-"I know of a Grell," Angel says quietly from the doorway. "Not well. I can find out more."
+"I know of a Grell," Angel says quietly. "Not well. I can find out more."
 
 "There was a letter in the case too," you add. "No name on it. Black wax with a knot pressed into it, twisted the wrong way round, like the thread on your aunt's spool. It said the old source is spent, and it wanted the new supply."
 

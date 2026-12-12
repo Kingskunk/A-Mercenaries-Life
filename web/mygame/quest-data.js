@@ -1040,10 +1040,11 @@
         return "Dredge-End · The Open Hand";
       },
       goal: function (s) {
+        if ((s.nine_court_stage === "alderford_lead" || s.nine_court_stage === "rennick_house") && truthy(s.has_morvath_signet) && truthy(s.nc_ring_named)) return "Tell Lyra, in Angel's cellar at The Open Hand, where you found Severin Morvath's ring. Angel will buy it once Lyra has heard.";
         if (s.nine_court_stage === "alderford_lead") return "Travel upriver to Alderford and investigate how Rennick is clearing House Morvath's cargo onto the barges.";
         if (s.nine_court_stage === "rennick_house") return "Go up to Rennick's house on the mill bank after dark: the green door above the sawyards.";
         if (s.nine_court_stage === "barrow") {
-          if (truthy(s.has_morvath_signet)) return "Decide who gets Severin Morvath's ring: Osric Rennick at his house after dark" + (truthy(s.nc_ring_named) ? ", Corisande at bay eleven by day, or Angel at The Open Hand" : ", or Corisande at bay eleven by day") + ". Or take it to Lyra and tell her what happened.";
+          if (truthy(s.has_morvath_signet)) return "Decide who gets Severin Morvath's ring: Osric Rennick at his house after dark, or Corisande at bay eleven by day. Or take it to Lyra in Angel's cellar and tell her what happened" + (truthy(s.nc_ring_named) ? "; Angel will buy it once Lyra has heard." : ".");
           return "Find Severin Morvath in the Ashstone Barrow, off the forest road toward the salt marsh, and his gold signet ring.";
         }
         if (s.nine_court_stage === "ring_done") return "Go down to Angel's cellar at The Open Hand and tell Lyra what happened at the barrow.";
