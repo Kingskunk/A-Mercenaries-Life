@@ -37,7 +37,7 @@
  * read in the scene files, and flags the gaps: read but never set, set but never read, not created, and a card's flag value that no *set gives.
  *
  * CONTEXT BUNDLE (2026-12-12, the designer's request): the boards' Bundle button gathers everything the game holds about the characters, boards and towns picked into
- * dist/<names>_context.txt, to upload beside the planning bundle. The work is in tools/build_context_bundle.js; this server passes it /api/context/people,
+ * dist/<names>_context.txt, with any of the planning files (rules, shared lore, items) in the same file. The work is in tools/build_context_bundle.js; this server passes it /api/context/people,
  * /plan (sizes, nothing written), /build (writes the file) and /show (selects the file in Explorer).
  */
 "use strict";
@@ -608,16 +608,17 @@ const server = http.createServer((req, res) => {
   if (req.method === "GET" && p === "/api/flags") return sendJson(res, 200, flagNames());
   if (req.method === "GET" && p === "/api/coverage") { try { return sendJson(res, 200, boardCoverage(url.searchParams.get("name") || "")); } catch (e) { return sendJson(res, 404, { error: e.message }); } }
   if (req.method === "GET" && p === "/api/context/people") { try { return sendJson(res, 200, bundler.choices()); } catch (e) { return sendJson(res, 500, { error: e.message }); } }
+  if (req.method === "GET" && p === "/api/context/planning") { try { return sendJson(res, 200, bundler.planningSummary()); } catch (e) { return sendJson(res, 500, { error: e.message }); } }
   if (req.method === "POST" && /^\/api\/context\/(plan|build|show)$/.test(p)) {
     readBody(req).then(d => {
       if (p.endsWith("plan")) return sendJson(res, 200, bundler.summary(d.people, d.names));
       if (p.endsWith("show")) {
         const f = under(path.join(ROOT, "dist"), path.basename(String(d.file || "")));
-        if (!f || !/_context\.txt$/.test(f) || !fs.existsSync(f)) throw new Error("no file " + d.file);
+        if (!f || !/(_context|planning_bundle)\.txt$/.test(f) || !fs.existsSync(f)) throw new Error("no file " + d.file);
         if (process.platform === "win32") execFile("explorer", ["/select,", f], () => {});
         return sendJson(res, 200, { ok: true });
       }
-      const r = bundler.build(d.people, d.names, d.modes);
+      const r = bundler.build(d.people, d.names, d.modes, d.planning);
       sendJson(res, 200, { ok: true, file: r.file, tokens: r.tokens, items: r.items, left: r.left });
     }).catch(e => sendJson(res, 400, { error: e.message }));
     return;

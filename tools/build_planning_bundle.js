@@ -22,6 +22,8 @@
  * --send posts to the Mempalace server (localhost:5000, mode "aistudio") and writes the reply to dist/<name>_review_reply.md.
  * It waits up to 15 minutes ("long": true; needs bridge script 1.6); a slower reply still finishes in the AI Studio tab, so copy it from there.
  *
+ * For everyday use the story boards' Bundle window has the same groups and can add characters, boards and towns to the same file.
+ *
  * The groups live in tools/planning_bundle.json. Token counts are estimates (bytes / 4); the real count in AI Studio will differ a little.
  * The bundle opens with a contents list, a map of every scene file and every backdrop picture key, so the AI knows what exists even for files left out.
  */
@@ -338,7 +340,10 @@ async function main() {
   if (args.interactive) saveGroups(groups);
 }
 
-main().catch(error => {
+// The story boards' Bundle window (build_context_bundle.js) offers the same groups and writes the same two lists.
+module.exports = { expand, sceneMap, pictureKeys, readSavedGroups, WARN_TOKENS };
+
+if (require.main === module) main().catch(error => {
   console.error(error.message);
   process.exitCode = 1;
 });

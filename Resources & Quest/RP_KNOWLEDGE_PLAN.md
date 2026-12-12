@@ -150,5 +150,5 @@ It catches "why does a milkmaid know the Countess's debts" before it happens in 
 
 ## Decisions
 
-- **First trade and faction pools** (adopted): only what the current characters need, so each pool is tested by a real character as soon as it exists. `trade.farming` for Lina (Palmcote's terraces and press). `faction.gilded_scales` for Port Valen insiders, and `faction.black_oath` when its characters are built (`BLACK_OATH_FACTION_PLAN.md`).
+- **First trade and faction pools** (adopted): only what the current characters need, so each pool is tested by a real character as soon as it exists. `trade.farming` for Lina (Palmcote's terraces and press). `faction.gilded_scales` for Port Valen insiders, and `faction.black_oath` when its characters are built (`boards/black_oath.json`).
 - **How well-known the four rulers are** (adopted): the realm pool's common text names all four powers by the name folk use ("the Gaults at Dunmow", "the Scales in Port Valen", "the Baron up in the Crags", "the warlord in the bog"), with one line of what each is known for (the grain, the money, the iron, the peat). Names, titles and politics past that line are learned text, or common text in the region's own pool. A Palmcote picker knows "Countess" and "Dunmow" because they are her own region's, and knows of Skell only as "the warlord in the bog".

@@ -1,0 +1,1192 @@
+{
+  "title": "Three Crowns · Lyra's Revenge",
+  "cards": [
+    {
+      "id": "decisions",
+      "x": 20,
+      "y": 90,
+      "w": 480,
+      "title": "Read first · What this quest is",
+      "status": "planned",
+      "full": true,
+      "text": "**Three Crowns.** Lyra finds the man who killed her aunt, and her part of the Silvered Thread ends.\n- **The truth:** Joss Grell clears dead tenants' rooms for the rent office. He has keys. Severin Morvath paid him 3 gold crowns. He smothered Anneth in bed, took her workbox before the morning horn, and wrote a false debt against her rooms so nobody looked twice.\n- **The proof:** the debt was written in **six days before she died**.\n- **Who is next:** Ede Marrick, the neighbour across the landing. Lyra's questions got people talking, and Ede saw him leave that morning. He is covering himself; nobody paid him.\n- **Out of bounds:** no Black Oath, no Nine Court. Grell never knew who wanted Anneth dead and never asked.",
+      "links": []
+    },
+    {
+      "id": "cast",
+      "x": 530,
+      "y": 90,
+      "w": 480,
+      "title": "Cast",
+      "status": "planned",
+      "full": true,
+      "text": "- **Lyra:** decides what happens to him. Blunt, angry, practical.\n- **Joss Grell** (new): human man, about fifty, soft-spoken, tidy, a ring of keys on his belt. Talks about killing as a job of work.\n- **Ede Marrick** (new): human woman, late sixties, net-mender, sharp tongue, bad knees. Has looked after the children since Anneth died.\n- **Cobb** (new name): the steward from *Five Silver*. Tired, careful, not crooked. He trusted the book he was given.\n- **Anneth:** Lyra's aunt, never named until now.\n- **Nell, 9, and Pip, 6** (new): her children, Lyra's cousins. Nell speaks for both of them.\n- **Angel, Simeon:** as they are.\nNames checked free. Add Grell's first name, Ede, Marrick, Cobb, Anneth, Nell and Pip to `RESERVED` in `names-data.js`.",
+      "links": []
+    },
+    {
+      "id": "state",
+      "x": 1040,
+      "y": 90,
+      "w": 480,
+      "title": "State · New variables",
+      "status": "planned",
+      "full": true,
+      "text": "New file `startup_parts/85_three_crowns.txt`, scene `three_crowns.txt`, prefix `tc_`.\n- `tc_stage`: unstarted, leads, ready, caught, home, done\n- `tc_part2_day`: the day Lyra got the name\n- `tc_tried_cobb` / `_ede` / `_lantern`: each lead is played once\n- `tc_knows_next`: the player knows Ede is next\n- `tc_proof_book`, `tc_ede_told`: the two kinds of proof\n- `tc_has_key`: his key to Ede's door is swapped\n- `tc_warned`: Grell knows someone is asking\n- `tc_late`: all three leads failed\n- `tc_edge`, `tc_ede_hurt`, `tc_ending`, `tc_done_day`, `tc_finished`\n- `tc_coin_given`: his purse went to the children",
+      "links": [
+        {
+          "type": "flag",
+          "name": "tc_stage"
+        },
+        {
+          "type": "flag",
+          "name": "tc_part2_day"
+        },
+        {
+          "type": "flag",
+          "name": "tc_knows_next"
+        },
+        {
+          "type": "flag",
+          "name": "tc_proof_book"
+        },
+        {
+          "type": "flag",
+          "name": "tc_ede_told"
+        },
+        {
+          "type": "flag",
+          "name": "tc_warned"
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "x": 20,
+      "y": 553,
+      "w": 340,
+      "title": "Gate · Three days after the name",
+      "status": "planned",
+      "full": true,
+      "text": "At the end of *The Morvath Seal*, the page where Lyra hears Grell's name also sets `tc_part2_day = campaign_day`. From three days later, Angel's counter shows the hook. It never expires and nothing happens if the player stays away.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "nine_court_part2_done",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "tc_part2_day"
+        }
+      ]
+    },
+    {
+      "id": "wait",
+      "x": 20,
+      "y": 816,
+      "w": 340,
+      "title": "Before that · Lyra over the shop",
+      "status": "planned",
+      "full": true,
+      "text": "Right now Lyra can't be found anywhere once Part 2 ends. Days 0 to 2: a counter option, \"Ask after Lyra.\" Described, not quoted, because it repeats: she is out with Angel's runners, or asleep upstairs with her boots on. Hidden once the hook is ready.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "nine_court_part2_done",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "hook",
+      "x": 590,
+      "y": 553,
+      "w": 360,
+      "title": "Start · The room over the Open Hand [~15 min]",
+      "status": "planned",
+      "full": true,
+      "text": "**The Open Hand, by day.** Button: \"Go upstairs. Angel says Lyra's been asking for you.\"\nAngel has found him: Joss Grell drinks and loses at the Black Lantern most nights. She doesn't know where he sleeps. He clears rooms for the rent office when a tenant dies.\nLyra wants to go down there tonight with a knife. The player slows her down: a man like that has a room somewhere, friends, and a reason nobody ever asked questions.\nThe player can ask what she remembers (workbox gone before the morning horn, the debt that turned up after) and how she's holding up. **No way to turn the quest down for good**; \"Not yet\" leaves the option in place.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_hook"
+        },
+        {
+          "type": "flag",
+          "name": "tc_stage",
+          "value": "leads"
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "x": 1180,
+      "y": 553,
+      "w": 340,
+      "title": "The plan · Three places to ask",
+      "status": "planned",
+      "full": true,
+      "text": "Lyra names them herself. The player does them in any order, on any day, and can stop for other work.\n- **Cobb**, who wrote up the debt\n- **Ede Marrick**, who wouldn't look Lyra in the eye\n- **The Black Lantern**, to watch Grell\nAny one success is enough to go on. Doing more buys a better night. Lyra can be found over the shop by day to talk over what has been learned so far, with an option to move to the trap once `tc_knows_next` is true.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_leads_talk"
+        },
+        {
+          "type": "flag",
+          "name": "tc_stage",
+          "value": "leads"
+        }
+      ]
+    },
+    {
+      "id": "lead_cobb",
+      "x": 20,
+      "y": 1169,
+      "w": 440,
+      "title": "Lead 1 · Cobb and the rent book [~20 min]",
+      "status": "planned",
+      "full": true,
+      "text": "**The Upper Gangways at Dusk** (his rounds), not in a storm or blizzard. The same landing as *Five Silver*. Lyra is with you.\nCobb says the debt was in the book when it reached him. Three ways to get him to open it:\n- **Persuasion DC 13:** two children nearly lost their home over it\n- **Intimidation DC 13:** Lyra paid five silver on that page, and you'd like to see it\n- **Insight DC 12:** he's been wondering about it himself\n- **Charm Person** (spell slot): passes; he feels foolish afterwards\n**Pass:** Anneth paid on the day, every month. The debt is in somebody else's writing, dated six days before she died. There is a fresh one in the same writing, three days old: **Ede Marrick**. Cobb lets Lyra take the page.\n**Fail:** he shuts the book and says he'll have to ask the man who clears the rooms. Grell hears.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_cobb"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_cobb_pass"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_cobb_fail"
+        },
+        {
+          "type": "flag",
+          "name": "tc_tried_cobb",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "tc_proof_book",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "tc_knows_next",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "tc_warned",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "lead_ede",
+      "x": 540,
+      "y": 1169,
+      "w": 440,
+      "title": "Lead 2 · Ede across the landing [~20 min]",
+      "status": "planned",
+      "full": true,
+      "text": "**The Upper Gangways, Morning to Afternoon.** First time the player meets Ede, Nell and Pip. The children are in her room, winding twine.\nEde tells Lyra to let it be. Three ways through:\n- **Persuasion DC 12:** she's frightened, so say what you're going to do about him\n- **Insight DC 12:** she looks at the door lock every time somebody climbs the stair\n- **Help with the nets, Sleight of Hand DC 11 or Mending:** she talks while her hands are busy\n**Pass:** she was up before the horn. A man came out with Anneth's workbox under his arm and **locked the door behind him with his own key**. She told one person: the polite man who came about her rent this week. She hasn't worked out that it was the same man. Lyra does.\n**Fail:** she sends you out. Lyra gets no more from her until it's over.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_ede"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_ede_pass"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_ede_fail"
+        },
+        {
+          "type": "flag",
+          "name": "tc_tried_ede",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "tc_ede_told",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "tc_knows_next",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "lead_lantern",
+      "x": 1060,
+      "y": 1169,
+      "w": 440,
+      "title": "Lead 3 · Grell at the Black Lantern [~40 min]",
+      "status": "planned",
+      "full": true,
+      "text": "**The Black Lantern, Dusk or Night**, not on a day the player was thrown out. Grell might know Lyra's face, so she waits on the street.\nHe loses politely and pays up. A ring of keys sits by his cup, each with a chalk mark.\n- **Sleight of Hand DC 14:** lift one key and leave another. Advantage with **Mage Hand**; a Lockpick Set holder knows which blank will pass\n- **Perception DC 13:** read the fresh chalk mark: the sign on Ede's door\n- **Deception DC 13:** buy him a drink and ask about work. He says he has one more room to clear this week, and nobody has died\n**Pass (any):** `tc_knows_next`. The key way also sets `tc_has_key`.\n**Fail:** he puts the keys away, finishes his drink and looks at you properly. `tc_warned`. House says nothing, but you aren't thrown out.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_lantern"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_lantern_pass"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_lantern_fail"
+        },
+        {
+          "type": "flag",
+          "name": "tc_tried_lantern",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "tc_has_key",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "tc_knows_next",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "tc_warned",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "late",
+      "x": 20,
+      "y": 1670,
+      "w": 440,
+      "title": "All three failed · He gets there first",
+      "status": "planned",
+      "full": true,
+      "text": "No replacement clue. At the next Dusk or Night on the Upper Gangways, Nell comes running along the boards: somebody is in Ede's room.\n`tc_late` and `tc_ede_hurt`: Ede is alive but badly hurt, and Grell is already going out of the window. **Straight to the chase** with disadvantage, and with no proof in hand. Short page: the cost of three bad rolls, said plainly by Lyra.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_late_night"
+        },
+        {
+          "type": "flag",
+          "name": "tc_late",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "tc_ede_hurt",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "tc_warned",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "bait",
+      "x": 540,
+      "y": 1670,
+      "w": 440,
+      "title": "The trap · Make him come tonight",
+      "status": "planned",
+      "full": true,
+      "text": "**Over the shop, by day, once `tc_knows_next` is true.** Angel can have it said at the Lantern that Ede Marrick is going to the Watch in the morning. So Grell comes **tonight**, and the player picks the day.\nLyra asks Ede for her room, and she agrees with a lot of swearing. If her lead failed or was never tried, she still won't say what she saw, so this doesn't count as proof. Ede and the children sleep above Angel's shop.\nThe player can ask what Lyra wants to do when they have him. She doesn't know yet, and says so.\nChoices: do it tonight / another day. \"Tonight\" goes straight to Ede's landing at Night, so nobody can start the trap and wander off.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_bait"
+        },
+        {
+          "type": "flag",
+          "name": "tc_stage",
+          "value": "ready"
+        }
+      ]
+    },
+    {
+      "id": "night",
+      "x": 540,
+      "y": 2086,
+      "w": 440,
+      "title": "The night · Ede's room",
+      "status": "planned",
+      "full": true,
+      "text": "**Night, the Upper Gangways, then Ede's room.** Title on arrival: ◈ EDE MARRICK'S ROOM. One room, one bed, one window onto the boards, one door with a lock he has the key to.\nThe player sets the trap. A quick short rest is allowed first. If `tc_warned`, Lyra spots two people on the stair instead of one: the checks below are at **disadvantage**, and a hired man joins any fight.\nNo option may attack him with a spell before the fight; surprise already covers striking first.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_night"
+        },
+        {
+          "type": "flag",
+          "name": "tc_stage",
+          "value": "ready"
+        }
+      ]
+    },
+    {
+      "id": "app_lock",
+      "x": 20,
+      "y": 2390,
+      "w": 350,
+      "title": "Lock him in [no fight]",
+      "status": "planned",
+      "full": true,
+      "text": "Let him in, then shut the door on him.\n- `tc_has_key`: **no roll**; his own key won't turn it\n- **Padlock** (used up): no roll\n- Otherwise **Sleight of Hand DC 14**, or **Athletics DC 14** to hold the door shut\n**Pass:** he tries the door, then the window, finds Lyra's arrow pointing through it, and sits down on the bed. No fight.\n**Fail:** he is through the window first: the chase.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_app_lock"
+        },
+        {
+          "type": "flag",
+          "name": "tc_edge",
+          "value": "locked"
+        }
+      ]
+    },
+    {
+      "id": "app_bed",
+      "x": 400,
+      "y": 2390,
+      "w": 350,
+      "title": "Wait in the dark [Stealth DC 13]",
+      "status": "planned",
+      "full": true,
+      "text": "Lyra lies in Ede's bed with the blanket up. You stand behind the door. **Minor Illusion** (an old woman snoring) gives advantage.\n**Pass:** he leans over the bed with the pillow in his hands and Lyra opens her eyes. Then choose: **Intimidation DC 13** to make him drop it and sit (no fight), or go for him (fight with surprise).\n**Fail:** a board creaks and he bolts: the chase.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_app_bed"
+        },
+        {
+          "type": "flag",
+          "name": "tc_edge",
+          "value": "surprise"
+        }
+      ]
+    },
+    {
+      "id": "app_stair",
+      "x": 780,
+      "y": 2390,
+      "w": 350,
+      "title": "Take him on the stair [Athletics DC 13]",
+      "status": "planned",
+      "full": true,
+      "text": "You wait above the stairhead and Lyra closes the bottom. Athletics or Acrobatics DC 13.\n**Pass:** you have him off his feet before his knife is out: the fight starts with surprise.\n**Fail:** he goes over the rail onto the boards: the chase.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_app_stair"
+        },
+        {
+          "type": "flag",
+          "name": "tc_edge",
+          "value": "surprise"
+        }
+      ]
+    },
+    {
+      "id": "app_direct",
+      "x": 1160,
+      "y": 2390,
+      "w": 340,
+      "title": "Stand in his way [direct fight]",
+      "status": "planned",
+      "full": true,
+      "text": "No roll. Step out onto the landing and say Anneth's name. He remembers it. A straight fight with no edge for either side. Wording must not assume a weapon.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_app_direct"
+        },
+        {
+          "type": "flag",
+          "name": "tc_edge",
+          "value": "none"
+        }
+      ]
+    },
+    {
+      "id": "chase",
+      "x": 20,
+      "y": 2714,
+      "w": 440,
+      "title": "The chase over the boards [the roll that can lose him]",
+      "status": "planned",
+      "full": true,
+      "text": "**The Upper Gangways at Night.** One check, once: **Athletics or Acrobatics DC 13**. Advantage with **Jump** or **Feather Fall**; disadvantage if `tc_late`. Weather changes the page: wet boards, fog, snow.\n**Pass:** you cut him off on the corner landing: the fight, no edge.\n**Fail:** he is gone into the dark. No second roll and no rescue: the *lost* ending.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_chase"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_chase_pass"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_chase_fail"
+        }
+      ]
+    },
+    {
+      "id": "fight",
+      "x": 540,
+      "y": 2714,
+      "w": 440,
+      "title": "The fight · Joss Grell [lethal, level 2+]",
+      "status": "planned",
+      "full": true,
+      "text": "`fight_library`, `combat_player_can_die true`, `combat_open_sky true` on the boards (false inside the room), `combat_no_morale true`.\n- **Grell:** `knifeman`, HP 24, AC 13, +5. He yields at 0 HP: `combat_nonlethal_slot 1` and `combat_leader_slot 1`\n- **Hired man** if `tc_warned`: `maceman`, HP 14, AC 12. He runs when Grell goes down\n- **Ally:** `lyra`, range 2. If she drops she is hurt, not dead\n- **Terrain:** chokepoint (the boards) and cover (chimney stack); in the room, cover (the bed and the net racks)\n`tc_edge = surprise` sets `combat_player_surprise`. Handle every result: won, `player_died` (death screen), `fled` (the *lost* ending).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_fight"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_fight_after"
+        }
+      ]
+    },
+    {
+      "id": "talk",
+      "x": 1060,
+      "y": 2714,
+      "w": 440,
+      "title": "Grell talks",
+      "status": "planned",
+      "full": true,
+      "text": "He is sitting down with his hands tied (rope or **Iron Manacles**). He answers because it's the only thing left to do.\nOne-time questions, the player and Lyra asking in turn:\n- **Who paid?** Morvath. Three crowns. He never said why, and Grell never asked\n- **Why the debt?** People ask about a murder. Nobody asks about rent\n- **Did she wake up?** Lyra's question. No, he says\n- **Why Ede?** She saw him\nNell and Pip were asleep in the next room that night. He knew.\nSearching him: **1 gold crown, 2 silver marks and a Lockpick Set**.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_talk"
+        },
+        {
+          "type": "flag",
+          "name": "tc_stage",
+          "value": "caught"
+        }
+      ]
+    },
+    {
+      "id": "choice",
+      "x": 540,
+      "y": 3140,
+      "w": 440,
+      "title": "Lyra decides",
+      "status": "planned",
+      "full": true,
+      "text": "Lyra says what she's thinking first: she wants him dead, and she doesn't want Nell to hear that she did it. Then the player speaks:\n- **\"Take him to the Watch.\"** She agrees if `lyra_bond >= 30`. Otherwise **Persuasion DC 14** (DC 11 with the page from the rent book). Fail: she kills him\n- **\"I won't stop you.\"** She kills him\n- **\"It's up to you.\"** With any proof she takes him in. With none she kills him, because the Watch would let the murder go\nThe player can't kill him for her. No roll and no bond number is shown beyond the Persuasion hint. Her answer is always her own reason, never \"you talked me into it\".",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_choice"
+        },
+        {
+          "type": "flag",
+          "name": "lyra_bond"
+        },
+        {
+          "type": "flag",
+          "name": "tc_proof_book"
+        },
+        {
+          "type": "flag",
+          "name": "tc_ede_told"
+        }
+      ]
+    },
+    {
+      "id": "end_killed",
+      "x": 20,
+      "y": 3496,
+      "w": 350,
+      "title": "Ending · Lyra kills him",
+      "status": "planned",
+      "full": true,
+      "text": "`tc_ending = killed`. One arrow or the dagger, short and plain, no speech. She sits on the stair afterwards and asks you to stay a minute.\nEde tells the night patrol a man broke into her room to kill her, which is true. They take the body and ask nothing else.\n**Counts** as finished. `lyra_bond +4`.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_end_killed"
+        },
+        {
+          "type": "flag",
+          "name": "tc_ending",
+          "value": "killed"
+        }
+      ]
+    },
+    {
+      "id": "end_court",
+      "x": 400,
+      "y": 3496,
+      "w": 350,
+      "title": "Ending · The Watch, with proof",
+      "status": "planned",
+      "full": true,
+      "text": "`tc_ending = court`. Needs the rent book page **or** Ede's account. You walk him up to the hatch at the Port Watch. The scene takes you there, so it works before Civic Heights opens.\nTwo days later the court gives him hard labour for life. **Lyra tells you about the hearing in the last scene**; there is no playable trial.\n**Counts** as finished. `lyra_bond +6`, **+1 Heroic Inspiration**.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_end_court"
+        },
+        {
+          "type": "flag",
+          "name": "tc_ending",
+          "value": "court"
+        }
+      ]
+    },
+    {
+      "id": "end_court_weak",
+      "x": 780,
+      "y": 3496,
+      "w": 350,
+      "title": "Ending · The Watch, no proof",
+      "status": "planned",
+      "full": true,
+      "text": "`tc_ending = court_weak`. The same walk, but all they can hold him for is breaking into Ede's room. He gets a year, and Anneth's name isn't on the paper. The sentry says so at the hatch, so the player knows why.\nLyra: she'll be waiting when he comes out.\n**Counts** as finished. `lyra_bond +2`.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_end_court"
+        },
+        {
+          "type": "flag",
+          "name": "tc_ending",
+          "value": "court_weak"
+        }
+      ]
+    },
+    {
+      "id": "end_lost",
+      "x": 1160,
+      "y": 3496,
+      "w": 340,
+      "title": "Ending · He gets away",
+      "status": "planned",
+      "full": true,
+      "text": "`tc_ending = lost`. From a failed chase or running from the fight. By morning his room at the rent office is empty and he's on a boat.\nLyra blames herself out loud, then the player, then neither. The false debt stays unless the page was found.\nDoes **not** count as finished. `lyra_bond -2`. He never comes back in a later quest.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_end_lost"
+        },
+        {
+          "type": "flag",
+          "name": "tc_ending",
+          "value": "lost"
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "x": 280,
+      "y": 3818,
+      "w": 470,
+      "title": "Last scene · Anneth's rooms [~30 min]",
+      "status": "planned",
+      "full": true,
+      "text": "**The Upper Gangways, Morning to Dusk, two days later.** Title: ◈ ANNETH'S ROOMS. Lyra, Nell, Pip, and Ede if she isn't hurt. The loom is still there.\n- **The debt:** struck off, and Cobb brings the **five silver** back to Lyra in person (it was her pay). He has been going through the book for others\n- **The workbox:** found in Grell's room. Nell opens it. Scissors, needles, a half-finished child's sleeve\n- **What Nell asks you:** did he say sorry? The player answers: the truth, a kind lie, or \"Ask Lyra\"\n- **Lyra's news:** she is done with the Nine Court. She'll stay on the company's harbour work and sleep here\n- **His purse:** hand it to Lyra for the children (`lyra_bond +2`) or say nothing\nLyra thanks you in her own way. Ends on an ordinary thing: supper, and a place for you.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_home"
+        },
+        {
+          "type": "flag",
+          "name": "tc_stage",
+          "value": "done"
+        },
+        {
+          "type": "flag",
+          "name": "tc_finished",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "tc_coin_given",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "home_lost",
+      "x": 800,
+      "y": 3818,
+      "w": 470,
+      "title": "Last scene · After he got away",
+      "status": "planned",
+      "full": true,
+      "text": "The same rooms, the same day count, much quieter.\n- **With the page:** the debt is struck off and the silver comes back\n- **Without it:** the debt stands at the end of the month, so Lyra is packing. She and the children are moving in above Angel's shop\nEde goes to her sister if she was hurt. Lyra doesn't ask you to keep looking. She asks if you'll carry the loom.\nStill closes her part of the story.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_home_lost"
+        },
+        {
+          "type": "flag",
+          "name": "tc_stage",
+          "value": "done"
+        },
+        {
+          "type": "flag",
+          "name": "tc_ending",
+          "value": "lost"
+        }
+      ]
+    },
+    {
+      "id": "after_lyra",
+      "x": 20,
+      "y": 4319,
+      "w": 350,
+      "title": "Afterwards · Visiting Lyra",
+      "status": "planned",
+      "full": true,
+      "text": "The Upper Gangways menu gains \"Knock at Lyra's door.\" at Dusk. *Lost* without the page: she is above the Open Hand instead, by day.\nA one-time talk first, then a small repeating visit: sit a while, share supper (a normal meal buff), help Pip with his letters. Four rotating details by the clock, all described, not quoted.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_visit"
+        },
+        {
+          "type": "flag",
+          "name": "tc_stage",
+          "value": "done"
+        }
+      ]
+    },
+    {
+      "id": "after_others",
+      "x": 400,
+      "y": 4319,
+      "w": 350,
+      "title": "Afterwards · What others say",
+      "status": "planned",
+      "full": true,
+      "text": "One time each, matched to the ending:\n- **Angel:** at the counter; she lost a lodger and pretends to mind\n- **Cobb:** at Dusk on the landing; he checks the writing on every page now\n- **House:** a chair is empty at the Lantern\nThe black wax letter stays with Simeon. He says he is still reading; nothing more.",
+      "links": []
+    },
+    {
+      "id": "records",
+      "x": 780,
+      "y": 4319,
+      "w": 350,
+      "title": "Quest log, lorebook, level count",
+      "status": "planned",
+      "full": true,
+      "text": "- **Quest log:** its own entry, *Three Crowns*: goal and clues for each lead, the trap, and the outcome\n- **Lorebook:** new entries for Joss Grell, Ede Marrick and Cobb, unlocked when met. Lyra's entry gains Anneth, the children and the ending\n- **Level count:** a `count_finished_three_crowns` label, called from `refresh_quests_finished` in `character_progression.txt`. Counts on killed, court and court_weak\n- **QUESTS.md:** a new row; the Silvered Thread row drops \"Lyra's Revenge (Grell) is not built\"",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "count_finished_three_crowns"
+        },
+        {
+          "type": "flag",
+          "name": "tc_finished"
+        }
+      ]
+    },
+    {
+      "id": "art",
+      "x": 1160,
+      "y": 4319,
+      "w": 340,
+      "title": "Art and sound needed",
+      "status": "planned",
+      "full": true,
+      "text": "- **New picture, day and night:** a small tenement room with a bed, a worktable heaped with thread and line, and one window over the rooftops. No people. Used for Ede's room and Anneth's rooms. Key `dredge_tenement_room`\n- **Portraits:** Joss Grell, Ede Marrick, Cobb. Nell and Pip don't need one\n- **Already there:** `dredge_upper_gangways`, `black_lantern_floor`, `generic_quiet_lodgings` (the room over the shop)\n- **Sound:** the lodgings loop for the room",
+      "links": []
+    },
+    {
+      "id": "build",
+      "x": 20,
+      "y": 4713,
+      "w": 560,
+      "title": "Build list, in order",
+      "status": "planned",
+      "full": true,
+      "text": "1. `85_three_crowns.txt`, then `node tools/build_startup.js`; `verifyFileName` line in `compile.js`\n2. `three_crowns.txt`: hook and leads, then the night, then the endings and last scene\n3. Wire the options into what is built: `port_valen_dredge_end.txt` at `cut_pawn_hub` (hook, Lyra over the shop, Angel's line), `cut_gangways_page` (Cobb, Ede, the late night, the last scene, visits) and `cut_dice_hub` (Grell, House's line); `alderford/rennick.txt` at `rn_lyra_grell` sets `tc_part2_day`\n4. Names, lorebook, quest log, level count, QUESTS.md\n5. Dev hub: a setup menu with each stage, each proof, warned, and each ending\n6. Picture and portraits\n7. Lint, play scripts, quicktest, read every page as a player",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/lyra_quests/three_crowns.txt",
+          "label": "tc_hook"
+        },
+        {
+          "type": "flag",
+          "name": "tc_stage"
+        }
+      ]
+    },
+    {
+      "id": "tests",
+      "x": 620,
+      "y": 4713,
+      "w": 560,
+      "title": "Play scripts to write (all with refresh)",
+      "status": "planned",
+      "full": true,
+      "text": "- Cobb passes, trap, locked in, handed to the Watch with proof\n- Ede passes, waits in the dark, talked down, Lyra kills him\n- Lantern key swapped, locked in with no roll\n- Warned: the hired man joins; fight won; *court_weak*\n- All three fail: late night, chase won, Ede hurt\n- Chase lost: *lost* ending with and without the page\n- Player dies in the fight; player runs from it\n- Bond under 30 and Persuasion failed: she kills him\n- Last scene: purse given and not given; the five silver paid once only\n- Hook hidden before day 3 and shown after",
+      "links": []
+    },
+    {
+      "id": "cmxkcxrlzwxd",
+      "x": 342,
+      "y": 33,
+      "w": 240,
+      "title": "New card",
+      "text": "",
+      "links": []
+    }
+  ],
+  "threads": [
+    {
+      "id": "t_gate_wait",
+      "from": "gate",
+      "to": "wait",
+      "label": "days 0 to 2",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_gate_hook",
+      "from": "gate",
+      "to": "hook",
+      "label": "3 days later",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_hook_plan",
+      "from": "hook",
+      "to": "plan",
+      "label": "\"Where do we start?\"",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_plan_lead_cobb",
+      "from": "plan",
+      "to": "lead_cobb",
+      "label": "any order",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_plan_lead_ede",
+      "from": "plan",
+      "to": "lead_ede",
+      "label": "any order",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_plan_lead_lantern",
+      "from": "plan",
+      "to": "lead_lantern",
+      "label": "any order",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_lead_cobb_late",
+      "from": "lead_cobb",
+      "to": "late",
+      "label": "all three failed",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_lead_ede_late",
+      "from": "lead_ede",
+      "to": "late",
+      "label": "all three failed",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_lead_lantern_late",
+      "from": "lead_lantern",
+      "to": "late",
+      "label": "all three failed",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_lead_cobb_bait",
+      "from": "lead_cobb",
+      "to": "bait",
+      "label": "page",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_lead_ede_bait",
+      "from": "lead_ede",
+      "to": "bait",
+      "label": "witness",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_lead_lantern_bait",
+      "from": "lead_lantern",
+      "to": "bait",
+      "label": "key or chalk mark",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_bait_night",
+      "from": "bait",
+      "to": "night",
+      "label": "tonight",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_night_app_lock",
+      "from": "night",
+      "to": "app_lock",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_night_app_bed",
+      "from": "night",
+      "to": "app_bed",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_night_app_stair",
+      "from": "night",
+      "to": "app_stair",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_night_app_direct",
+      "from": "night",
+      "to": "app_direct",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_late_chase",
+      "from": "late",
+      "to": "chase",
+      "label": "he's already running",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_app_lock_chase",
+      "from": "app_lock",
+      "to": "chase",
+      "label": "fail",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_app_bed_chase",
+      "from": "app_bed",
+      "to": "chase",
+      "label": "fail",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_app_stair_chase",
+      "from": "app_stair",
+      "to": "chase",
+      "label": "fail",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_app_lock_talk",
+      "from": "app_lock",
+      "to": "talk",
+      "label": "pass: no fight",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_app_bed_talk",
+      "from": "app_bed",
+      "to": "talk",
+      "label": "talked down",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_app_bed_fight",
+      "from": "app_bed",
+      "to": "fight",
+      "label": "surprise",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_app_stair_fight",
+      "from": "app_stair",
+      "to": "fight",
+      "label": "surprise",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_app_direct_fight",
+      "from": "app_direct",
+      "to": "fight",
+      "label": "even",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_chase_fight",
+      "from": "chase",
+      "to": "fight",
+      "label": "pass",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_chase_end_lost",
+      "from": "chase",
+      "to": "end_lost",
+      "label": "fail",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_fight_talk",
+      "from": "fight",
+      "to": "talk",
+      "label": "he yields",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_fight_end_lost",
+      "from": "fight",
+      "to": "end_lost",
+      "label": "you run",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_talk_choice",
+      "from": "talk",
+      "to": "choice",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_choice_end_killed",
+      "from": "choice",
+      "to": "end_killed",
+      "label": "she kills him",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_choice_end_court",
+      "from": "choice",
+      "to": "end_court",
+      "label": "the Watch, with proof",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_choice_end_court_weak",
+      "from": "choice",
+      "to": "end_court_weak",
+      "label": "the Watch, no proof",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_end_killed_home",
+      "from": "end_killed",
+      "to": "home",
+      "label": "2 days",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_end_court_home",
+      "from": "end_court",
+      "to": "home",
+      "label": "2 days",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_end_court_weak_home",
+      "from": "end_court_weak",
+      "to": "home",
+      "label": "2 days",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_end_lost_home_lost",
+      "from": "end_lost",
+      "to": "home_lost",
+      "label": "2 days",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_home_after_lyra",
+      "from": "home",
+      "to": "after_lyra",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_home_after_others",
+      "from": "home",
+      "to": "after_others",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_home_lost_after_lyra",
+      "from": "home_lost",
+      "to": "after_lyra",
+      "label": "",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_home_records",
+      "from": "home",
+      "to": "records",
+      "label": "",
+      "dashed": false,
+      "dir": "to"
+    }
+  ],
+  "frames": [
+    {
+      "id": "f0",
+      "x": -30,
+      "y": 20,
+      "w": 1580,
+      "h": 413,
+      "title": "Read first",
+      "color": "#8a8f98"
+    },
+    {
+      "id": "f1",
+      "x": -30,
+      "y": 483,
+      "w": 1580,
+      "h": 566,
+      "title": "Part 1 · Angel finds him",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "f2",
+      "x": -30,
+      "y": 1099,
+      "w": 1580,
+      "h": 867,
+      "title": "Part 2 · Three leads",
+      "color": "#a77bd0"
+    },
+    {
+      "id": "f3",
+      "x": -30,
+      "y": 2016,
+      "w": 1580,
+      "h": 1004,
+      "title": "Part 3 · The night",
+      "color": "#e0533d"
+    },
+    {
+      "id": "f4",
+      "x": -30,
+      "y": 3070,
+      "w": 1580,
+      "h": 1129,
+      "title": "Part 4 · What Lyra does",
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "f5",
+      "x": -30,
+      "y": 4249,
+      "w": 1580,
+      "h": 804,
+      "title": "Part 5 · Afterwards, and building it",
+      "color": "#6fb3d2"
+    }
+  ]
+}

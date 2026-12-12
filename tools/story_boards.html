@@ -132,6 +132,12 @@
   .bunI.off .n { color: var(--dim); }
   .bunI .n { overflow-wrap: anywhere; }
   .bunI .m { display: flex; gap: 3px; }
+  .bunR { display: flex; justify-content: space-between; gap: 8px; width: 100%; margin-top: 3px; padding: 2px 8px; font-size: 12px; text-align: left; }
+  .bunR:not(.on) { color: var(--dim); }
+  .bunR.on .dim { color: inherit; }
+  .bunH { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 4px; }
+  .bunH h3 { margin: 0; font-size: 12px; color: var(--brass); }
+  .bunH button { padding: 0 8px; font-size: 12px; }
   .bunI .m button { padding: 1px 8px; font-size: 12px; white-space: nowrap; }
   #playOver iframe { flex: 1; border: 1px solid var(--line); border-radius: 0 0 6px 6px; background: #0b0a09; }
 </style>
@@ -149,7 +155,7 @@
   <button id="fitBtn" title="Fit the whole board in view (0)">Fit</button>
   <button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button>
   <button id="playBtn" title="Play this board's draft over the board (from the selected card's section if it has one)">▶ Play draft</button>
-  <button id="bunBtn" title="Gather everything the game holds about a character, a board or a town into one file for AI Studio">Bundle</button>
+  <button id="bunBtn" title="Gather the planning files and what the game holds about a character, a board or a town into one file for AI Studio">Bundle</button>
   <span class="sep"></span>
   <span style="position: relative"><input id="search" placeholder="Search all boards…" autocomplete="off"><div id="hits"></div></span>
   <span class="chipbar" id="filters" title="Show only cards with these statuses (none on = all)"></span>
@@ -170,7 +176,7 @@
 <div id="playOver"><div class="bar"><span id="playWhat"></span><button id="playClose" title="Back to the board (Esc)">Close</button></div><iframe id="playFrame" title="Draft preview"></iframe></div>
 <div id="bunOver"><div id="bunBox">
   <div class="bar"><b class="grow">Bundle</b><button id="bunClose" title="Back to the board (Esc)">Close</button></div>
-  <div id="bunCols"><div id="bunWho"><input id="bunFind" placeholder="Add a character, board or town…" autocomplete="off"><div id="bunHits"></div><div id="bunPicked"></div><div id="bunNear"></div></div><div id="bunItems"></div></div>
+  <div id="bunCols"><div id="bunWho"><input id="bunFind" placeholder="Add a character, board or town…" autocomplete="off"><div id="bunHits"></div><div id="bunPicked"></div><div id="bunNear"></div><div id="bunPlan"></div></div><div id="bunItems"></div></div>
   <div class="bar foot"><span class="grow" id="bunTotal"></span><button id="bunShow" style="display:none">Show in folder</button><button id="bunMake">Build the file</button></div>
 </div></div>
 <script>
@@ -654,7 +660,12 @@ document.getElementById("playClose").onclick = closePlay;
 document.getElementById("playBtn").onclick = function () { var l = B ? boardDraft() : null; playDraft(l ? l.file : "", l ? l.section : ""); };
 // ---------- context bundle (tools/build_context_bundle.js through /api/context/*) ----------
 // who: [{ id, title }] in the order picked; names: the edited name lists; modes: the designer's own choice per item, over the plan's default.
-var bun = { people: null, who: [], names: {}, modes: {}, plan: null, made: null, ask: 0, at: 0 };
+var bun = { people: null, who: [], names: {}, modes: {}, plan: null, made: null, ask: 0, at: 0, rows: null, index: 0, warn: Infinity };
+// The planning rows that are on, kept in this browser: { row key: true or false } over the server's first-visit choice.
+var bunOn = {}; try { bunOn = JSON.parse(localStorage.getItem("bundlePlanning") || "{}") || {}; } catch (e) { bunOn = {}; }
+function bunRowOn(r) { return bunOn[r.key] === undefined ? r.on : bunOn[r.key]; }
+function bunRows() { return (bun.rows || []).filter(bunRowOn); }
+function bunSetRows(rows, on) { rows.forEach(function (r) { bunOn[r.key] = on; }); try { localStorage.setItem("bundlePlanning", JSON.stringify(bunOn)); } catch (e) {} bun.made = null; bunDraw(); }
 function bunEl(id) { return document.getElementById(id); }
 function bunOpen() { return bunEl("bunOver").classList.contains("on"); }
 function closeBun() { bunEl("bunOver").classList.remove("on"); }
@@ -704,22 +715,32 @@ function bunDraw() {
   bunEl("bunNear").innerHTML = (offer ? '<p style="margin:10px 0 0"><span class="chip" data-id="' + esc(mine) + '">+ ' + esc(B.title) + ' <span class="dim">(open board)</span></span></p>' : "") + (near.length ? '<h3 style="margin:14px 0 4px;font-size:12px;color:var(--brass)">CONNECTED</h3>' + near.map(function (p) { return '<span class="chip" data-id="' + esc(p.id) + '" title="' + esc(p.sub) + '" style="display:inline-block;margin:0 4px 4px 0">+ ' + esc(p.title) + "</span>"; }).join("") + (near.length > 1 ? '<p><button id="bunAll">Add all ' + near.length + "</button></p>" : "") : "");
   bunEl("bunNear").querySelectorAll(".chip").forEach(function (c) { c.onclick = function () { bunAdd(c.dataset.id); }; });
   if (bunEl("bunAll")) bunEl("bunAll").onclick = function () { near.forEach(function (p) { bun.who.push({ id: p.id, title: p.title }); }); bunPlan(); };
-  var g = "", total = 0, n = 0, I = bunEl("bunItems"), keepAt = I.scrollTop;
+  var files = {}; bunRows().forEach(function (r) { r.files.forEach(function (f) { files[f.file] = f.tokens; }); });
+  var fileN = Object.keys(files).length, g = "", total = fileN ? bun.index : 0, n = 0, I = bunEl("bunItems"), keepAt = I.scrollTop;
+  Object.keys(files).forEach(function (f) { total += files[f]; });
+  bunEl("bunPlan").innerHTML = !bun.rows ? "" : '<div class="bunH"><h3>PLANNING FILES</h3><button id="bunNone">' + (fileN ? "None" : "All") + "</button></div>" + bun.rows.map(function (r, i) {
+    return '<button class="bunR' + (bunRowOn(r) ? " on" : "") + '" data-r="' + i + '" title="' + esc(r.files.slice(0, 12).map(function (f) { return f.file; }).join("\n") + (r.files.length > 12 ? "\nand " + (r.files.length - 12) + " more" : "")) + '"><span>' + esc(r.title) + '</span><span class="dim">' + kTok(r.files.reduce(function (s, f) { return s + f.tokens; }, 0)) + "</span></button>";
+  }).join("");
+  bunEl("bunPlan").querySelectorAll("[data-r]").forEach(function (b) { b.onclick = function () { var r = bun.rows[+b.dataset.r]; bunSetRows([r], !bunRowOn(r)); }; });
+  if (bunEl("bunNone")) bunEl("bunNone").onclick = function () { bunSetRows(bun.rows, !fileN); };
   I.innerHTML = !P ? (bun.error ? '<p class="warn">' + esc(bun.error) + "</p>" : "") : P.items.map(function (i, at) {
     var m = bunMode(i), head = i.group !== g ? "<h3>" + esc(g = i.group) + "</h3>" : "";
+    if (i.src.length && i.src.every(function (f) { return files[f] !== undefined; })) return head + '<div class="bunI off"><span class="n">' + esc(i.title) + ' <span class="dim">' + esc(i.note) + '</span></span><span class="dim">in the planning files</span></div>';
     if (m !== "off") { total += i.sizes[m]; n++; }
     var two = i.sizes.part !== undefined, bt = function (v, t) { return '<button data-at="' + at + '" data-m="' + v + '"' + (m === v ? ' class="on"' : "") + ">" + t + "</button>"; };
     return head + '<div class="bunI' + (m === "off" ? " off" : "") + '"><span class="n">' + esc(i.title) + ' <span class="dim">' + esc(i.note) + '</span></span><span class="m">' + bt("off", "Off") + (two ? bt("part", "Passages " + kTok(i.sizes.part)) : "") + bt("whole", (two ? "Whole " : "In ") + kTok(i.sizes.whole)) + "</span></div>";
   }).join("");
   I.scrollTop = keepAt;
   I.querySelectorAll("button").forEach(function (b) { b.onclick = function () { bun.modes[P.items[+b.dataset.at].key] = b.dataset.m; bun.made = null; bunDraw(); }; });
-  bunEl("bunTotal").textContent = bun.made ? "Saved " + bun.made.file + " · " + kTok(bun.made.tokens) + " tokens" : P ? n + " of " + P.items.length + " items · " + kTok(total) + " tokens → " + P.file : "";
-  bunEl("bunMake").disabled = !P || !n; bunEl("bunShow").style.display = bun.made ? "" : "none";
+  bunEl("bunTotal").textContent = bun.made ? "Saved " + bun.made.file + " · " + kTok(bun.made.tokens) + " tokens" : P || fileN ? [P ? n + " of " + P.items.length + " items" : "", fileN ? fileN + " planning files" : "", kTok(total) + " tokens"].filter(Boolean).join(" · ") + " → " + (P ? P.file : "dist/planning_bundle.txt") : "";
+  bunEl("bunTotal").classList.toggle("warn", (bun.made ? bun.made.tokens : total) > bun.warn);
+  bunEl("bunMake").disabled = bun.who.length ? !P || !(n || fileN) : !fileN; bunEl("bunShow").style.display = bun.made ? "" : "none";
 }
 bunEl("bunBtn").onclick = function () {
   flush();   // an edit still waiting to be saved goes into the bundle too
   bunEl("bunOver").classList.add("on"); bunEl("bunFind").focus();
   if (bun.who.length) bunPlan(); else bunDraw();
+  api("/api/context/planning").then(function (d) { if (d.error) { toast(d.error, true); return; } bun.rows = d.rows; bun.index = d.index; bun.warn = d.warn; bunDraw(); }).catch(function () { toast("The planning files need the server restarted: close its window and start run-story-boards.bat again.", true); });
   api("/api/context/people").then(function (d) { if (d.error) { toast(d.error, true); return; } bun.people = d; bunList(); }).catch(function () { bun.error = "This server was started before the Bundle button was added. Close its window and start run-story-boards.bat again."; bunDraw(); });
 };
 bunEl("bunClose").onclick = closeBun;
@@ -731,9 +752,9 @@ bunEl("bunFind").onkeydown = function (ev) {
   if (to) { ev.preventDefault(); on.classList.remove("on"); to.classList.add("on"); }
 };
 bunEl("bunMake").onclick = function () {
-  var modes = {}; bun.plan.items.forEach(function (i) { modes[i.key] = bunMode(i); });
+  var modes = {}; if (bun.plan) bun.plan.items.forEach(function (i) { modes[i.key] = bunMode(i); });
   bunEl("bunMake").disabled = true;
-  api("/api/context/build", { people: bun.who.map(function (w) { return w.id; }), names: bun.names, modes: modes }).then(function (d) {
+  api("/api/context/build", { people: bun.who.map(function (w) { return w.id; }), names: bun.names, modes: modes, planning: bunRows().map(function (r) { return r.key; }) }).then(function (d) {
     if (d.error) toast(d.error, true); else bun.made = d;
     bunDraw();
   }).catch(function () { toast("No answer from the server", true); bunDraw(); });

@@ -1,0 +1,1580 @@
+{
+  "title": "Black Oath Faction Quests · Dredge-End",
+  "cards": [
+    {
+      "id": "lead_structure",
+      "x": 60,
+      "y": 80,
+      "w": 360,
+      "title": "Command Structure & Oath Custom",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "Self-contained Dredge-End brotherhood ruled by a four-seat **Table**: the First Chair and three Pillar Chairs.\n\n- **Single names only:** Upper leadership leaves family names at the ditch (trim Korrigan's surname in a later rename sweep).\n- **Swearing-in law:** Needs 2 of 3 Pillar Chair approvals (First Chair's vote does not count). An active objection from the 3rd Chair blocks promotion.\n- **Outer gatekeeper:** Hask (Boat-Sheds Scrap Yard).\n- **Ranks:** `outsider` -> `contact` -> `associate` -> `sworn`.",
+      "links": []
+    },
+    {
+      "id": "lead_yara",
+      "x": 580,
+      "y": 80,
+      "w": 360,
+      "title": "Yara · First Chair",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Head of the Table and keeper of the **Burial Purse**, holding court inside **The Blind Arch**, a heavily guarded stone hall behind an ordinary red-lamped seawall door off Lamp Stair. Compact, square-shouldered human woman in her late fifties; iron-grey hair pinned tight with a bone pin, pale scar across the bridge of her nose, steady dark eyes, heavy dark wool coat. Took the First Chair ~6 months ago after **Cedric** died; clashes coolly with Cade over respect and prices in the marshes.",
+      "links": []
+    },
+    {
+      "id": "lead_edra",
+      "x": 60,
+      "y": 400,
+      "w": 360,
+      "title": "Edra · Ledger Chair",
+      "status": "built",
+      "color": "#7bbf5e",
+      "full": true,
+      "text": "Works from the upstairs room above Duckboard Market's rope-and-oil house. Runs the books, slip funds, night lists, neighborhood dues, and Burial Purse accounts. Cool-headed and disciplined; hates sloppy violence and Port Watch heat. Does not get along with Cade.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "black_oath_edra_named",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "lead_korrigan",
+      "x": 580,
+      "y": 400,
+      "w": 360,
+      "title": "Korrigan · Iron Chair",
+      "status": "built",
+      "color": "#7bbf5e",
+      "full": true,
+      "text": "Runs the Gangway Loft on the Upper Gangways, street enforcers, debt crews, berth clearing, and the whistle lookout network. Blunt and pragmatic; respects nerve and steady work. Neutral ally to Cade. *(Remove 'Vale' surname in a later rename sweep.)*",
+      "links": [
+        {
+          "type": "flag",
+          "name": "black_oath_enforcer_met",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "lead_cade",
+      "x": 1100,
+      "y": 400,
+      "w": 360,
+      "title": "Cade · Water Chair",
+      "status": "planned",
+      "color": "#e0533d",
+      "full": true,
+      "text": "Lean, wiry human man in his late thirties; close-cropped dark hair, sharp jaw, pale scar curling under his left ear, oiled-canvas coat over boiled leather. Runs the Silt-Gates, night barges, and smuggling runs for weapons, drugs, and alcohol out of the Great Sedge. Resents Yara since Cedric's death, dislikes Edra, and stays neutral with Korrigan.",
+      "links": []
+    },
+    {
+      "id": "salvage_steps",
+      "x": 60,
+      "y": 840,
+      "w": 310,
+      "title": "Salvage at the flooded steps",
+      "status": "built",
+      "full": true,
+      "text": "Search the exposed lower landings for scrap and sell it at the boat-sheds. The third sale draws a private offer from Hask.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/port_valen_dredge_end.txt",
+          "label": "cut_steps_hub"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/port_valen_dredge_end.txt",
+          "label": "cut_sheds_hub"
+        },
+        {
+          "type": "flag",
+          "name": "cut_scrap_sold_count"
+        }
+      ]
+    },
+    {
+      "id": "hask_satchel",
+      "x": 420,
+      "y": 840,
+      "w": 310,
+      "title": "Hask offers a satchel",
+      "status": "built",
+      "full": true,
+      "text": "Hask offers twelve coppers to make three blind drops before the light turns. Ask about the parcels, take the work, or return to the yard another day.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/port_valen_dredge_end.txt",
+          "label": "scrap_vetting_approach"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/port_valen_dredge_end.txt",
+          "label": "scrap_vetting_pitch"
+        },
+        {
+          "type": "flag",
+          "name": "scrap_vetting_offer_seen",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "hask_circuit",
+      "x": 780,
+      "y": 840,
+      "w": 310,
+      "title": "Run Hask's six-hour circuit",
+      "status": "built",
+      "full": true,
+      "text": "Push the pace, take the narrow alleys, or keep the exchanges brief. A clean round pays 12 coppers and counts toward sponsorship. A short delivery pays 4. The first clean round establishes contact.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/port_valen_dredge_end.txt",
+          "label": "scrap_vetting_run"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/port_valen_dredge_end.txt",
+          "label": "scrap_vetting_resolve"
+        },
+        {
+          "type": "flag",
+          "name": "hask_courier_count"
+        },
+        {
+          "type": "flag",
+          "name": "black_oath_status",
+          "value": "contact"
+        }
+      ]
+    },
+    {
+      "id": "hask_referral",
+      "x": 1140,
+      "y": 840,
+      "w": 310,
+      "title": "Three clean rounds earn a referral",
+      "status": "built",
+      "full": true,
+      "text": "Hask names the Black Oath. Accept his word at Duckboard Market to become an associate, or keep running parcels and ask him again later.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/port_valen_dredge_end.txt",
+          "label": "hask_associate_offer"
+        },
+        {
+          "type": "flag",
+          "name": "hask_associate_joined",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "black_oath_status",
+          "value": "associate"
+        }
+      ]
+    },
+    {
+      "id": "woman_upstairs",
+      "x": 590,
+      "y": 1220,
+      "w": 340,
+      "title": "The woman upstairs",
+      "status": "built",
+      "full": true,
+      "text": "At night, Hask's word gets you past the guard at the rope-and-oil house. The woman at the slate offers a marked strip. She declines to give her name. Take the list or walk away.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_night_list.txt",
+          "label": "night_list_briefing"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_night_list.txt",
+          "label": "night_list_offer"
+        },
+        {
+          "type": "flag",
+          "name": "black_oath_keeper_met",
+          "value": "true"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/port_valen_dredge_end.txt",
+          "label": "cut_market_hub"
+        }
+      ]
+    },
+    {
+      "id": "night_list_drops",
+      "x": 590,
+      "y": 1500,
+      "w": 340,
+      "title": "Three drops through Dredge-End",
+      "status": "built",
+      "full": true,
+      "text": "Collect two purses at the boat-sheds, trade one at the flooded shrine steps, and make the exchange behind the Lamp Stair cookshop. The circuit takes three hours. Later runs condense the familiar handoffs.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_night_list.txt",
+          "label": "night_list_route"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_night_list.txt",
+          "label": "night_list_shrine_stop"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_night_list.txt",
+          "label": "night_list_lamp_stop"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_night_list.txt",
+          "label": "night_list_repeat_circuit"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_night_list.txt",
+          "label": "night_list_time_advance"
+        }
+      ]
+    },
+    {
+      "id": "night_list_skiff",
+      "x": 100,
+      "y": 1800,
+      "w": 340,
+      "title": "The Watch skiff",
+      "status": "built",
+      "full": true,
+      "text": "On the first circuit a lantern comes out of the fog. Distract the patrol or slip past. A poor attempt can send you through the culvert, but you still return with the delivery.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_night_list.txt",
+          "label": "night_list_patrol_check"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_night_list.txt",
+          "label": "night_list_quiet_return"
+        }
+      ]
+    },
+    {
+      "id": "night_list_payout",
+      "x": 590,
+      "y": 1800,
+      "w": 340,
+      "title": "Bring the delivery back",
+      "status": "built",
+      "full": true,
+      "text": "Return both purses and the parcel for 18 coppers and one successful run. Another list is available on a later night. Three successes open the boat-shed job.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_night_list.txt",
+          "label": "night_list_payout"
+        },
+        {
+          "type": "flag",
+          "name": "black_oath_night_list_count"
+        },
+        {
+          "type": "flag",
+          "name": "black_oath_night_list_resolution",
+          "value": "completed"
+        }
+      ]
+    },
+    {
+      "id": "night_list_skimmers",
+      "x": 1080,
+      "y": 1800,
+      "w": 340,
+      "title": "Skimmers on a repeat run",
+      "status": "built",
+      "full": true,
+      "text": "Later circuits may bring a quiet return, another Watch patrol, or skimmers waiting in the lane. Talk or fight your way past the skimmers to keep the coin.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_night_list.txt",
+          "label": "night_list_ambush"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_night_list.txt",
+          "label": "night_list_check"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_night_list.txt",
+          "label": "night_list_fight"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_night_list.txt",
+          "label": "night_list_success"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_night_list.txt",
+          "label": "night_list_fight_won"
+        }
+      ]
+    },
+    {
+      "id": "night_list_short",
+      "x": 1080,
+      "y": 2080,
+      "w": 340,
+      "title": "One purse short",
+      "status": "built",
+      "full": true,
+      "text": "The skimmers take one purse. The keeper docks the entire fee. Return another night to attempt a fresh list.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_night_list.txt",
+          "label": "night_list_failed"
+        },
+        {
+          "type": "flag",
+          "name": "black_oath_night_list_resolution",
+          "value": "failed"
+        }
+      ]
+    },
+    {
+      "id": "short_purse_summons",
+      "x": 590,
+      "y": 2440,
+      "w": 340,
+      "title": "A summons to Duckboard",
+      "status": "built",
+      "full": true,
+      "text": "After three successful lists a runner seeks you in Dredge-End. Upstairs, hear the private matter, take another regular list, or leave. An outlaw faces questions about a dead collector and can deny or admit involvement.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_summons_intercept"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_entry"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_outlaw_beat"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "outlaw_lie_passed"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "outlaw_lie_failed"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "outlaw_truth"
+        },
+        {
+          "type": "flag",
+          "name": "short_purse_summoned",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "short_purse_missing",
+      "x": 100,
+      "y": 2740,
+      "w": 340,
+      "title": "Twenty-four coppers missing",
+      "status": "built",
+      "full": true,
+      "text": "The boat-shed fund is short of the buyout for Joram's widow. Take the lead box, ask what a full return pays, or turn the keeper down. She authorizes you to speak for Duckboard.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_briefing"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_accept_handoff"
+        },
+        {
+          "type": "flag",
+          "name": "short_purse_stage",
+          "value": "active"
+        }
+      ]
+    },
+    {
+      "id": "short_purse_vond",
+      "x": 590,
+      "y": 2740,
+      "w": 340,
+      "title": "Old Vond and the picked lock",
+      "status": "built",
+      "full": true,
+      "text": "Inspect the lock and question Vond about the cubby. Confront him with the evidence. By reassurance, pressure, or threat, learn that Derry took the fund money.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_beat1"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_vond_approach_calm"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_vond_approach_curt"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_vond_approach_direct"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_shed_hub"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_shed_menu"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_inspect_tin"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "tin_inspect_success"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "tin_inspect_fail"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_ask_vond"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_confront_vond"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_vond_confess_calm"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_vond_confess_threat"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_vond_confess_press"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_vond_confession"
+        }
+      ]
+    },
+    {
+      "id": "short_purse_derry",
+      "x": 1080,
+      "y": 2740,
+      "w": 340,
+      "title": "Find Derry at Lamp Stair",
+      "status": "built",
+      "full": true,
+      "text": "Question the cook, read the mud, or scan from the cargo ramp. Catch Derry or corner him after a scramble. He paid Orren to release the skiff. Orren kept the money and posted an impound notice anyway.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_beat2"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_trail_cook"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_trail_stones"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_trail_ramp"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_spot_derry"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "chase_derry_success"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "chase_derry_shout_success"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "chase_derry_fail"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_derry_confront"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_derry_reply_stern"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_derry_reply_reassure"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_derry_reply_direct"
+        }
+      ]
+    },
+    {
+      "id": "short_purse_orren",
+      "x": 590,
+      "y": 3040,
+      "w": 340,
+      "title": "Orren at the high ramp",
+      "status": "built",
+      "full": true,
+      "text": "Demand the coin for the woman upstairs at Duckboard, cover the shortfall from your purse, or challenge the unsealed writ. If Orren stands firm, bargain, fight his guards, or withdraw.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_beat3"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_orren_choice_hub"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "orren_confront_force_fail"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "orren_confront_pivot_leverage"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "orren_confront_leverage_fail"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "orren_confront_brawl"
+        }
+      ]
+    },
+    {
+      "id": "short_purse_recover",
+      "x": 50,
+      "y": 3330,
+      "w": 320,
+      "title": "Recover the full sum",
+      "status": "built",
+      "full": true,
+      "text": "A successful demand, an amplified threat, or victory over the guards makes Orren give up the 24 coppers.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "orren_confront_force_success"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "orren_confront_thaum_success"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "orren_confront_brawl_won"
+        },
+        {
+          "type": "flag",
+          "name": "short_purse_resolution",
+          "value": "recovered_enforced"
+        }
+      ]
+    },
+    {
+      "id": "short_purse_cover",
+      "x": 410,
+      "y": 3330,
+      "w": 320,
+      "title": "Cover Derry's theft",
+      "status": "built",
+      "full": true,
+      "text": "Spend 24 coppers of your own. The skiff is released and Derry keeps his name out of the dispute.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "orren_confront_pay_self"
+        },
+        {
+          "type": "flag",
+          "name": "short_purse_resolution",
+          "value": "covered_pocket"
+        }
+      ]
+    },
+    {
+      "id": "short_purse_split",
+      "x": 770,
+      "y": 3330,
+      "w": 320,
+      "title": "Split the cost",
+      "status": "built",
+      "full": true,
+      "text": "Challenge the writ or take Orren's twelve-copper bargain. Bring half the sum back. The boat-shed crew supplies the balance and takes responsibility for Derry's repayment.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "orren_confront_leverage_success"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "orren_confront_split_pay"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_crew_pool"
+        },
+        {
+          "type": "flag",
+          "name": "short_purse_resolution",
+          "value": "brokered_compromise"
+        }
+      ]
+    },
+    {
+      "id": "short_purse_empty",
+      "x": 1130,
+      "y": 3330,
+      "w": 320,
+      "title": "Return with the empty box",
+      "status": "built",
+      "full": true,
+      "text": "Withdraw or lose the fight. The keeper sends her own crew, pays 5 coppers for tracing the money, and tells you to ask for Edra next time. This also completes the job.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "orren_retreat_to_edra"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "orren_confront_brawl_fail"
+        },
+        {
+          "type": "flag",
+          "name": "short_purse_resolution",
+          "value": "failed_muscle"
+        }
+      ]
+    },
+    {
+      "id": "short_purse_settle",
+      "x": 410,
+      "y": 3620,
+      "w": 360,
+      "title": "Settle the fund at Duckboard",
+      "status": "built",
+      "full": true,
+      "text": "Return with a full box for 20 coppers. The keeper accounts for how you settled the debt, gives her first name, and directs you to Korrigan Vale for heavier work.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "short_purse_resolution"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_short_purse.txt",
+          "label": "count_finished_short_purse"
+        },
+        {
+          "type": "flag",
+          "name": "black_oath_edra_named",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "short_purse_stage",
+          "value": "completed"
+        }
+      ]
+    },
+    {
+      "id": "korrigan_loft",
+      "x": 590,
+      "y": 3980,
+      "w": 340,
+      "title": "Korrigan's loft on the Upper Gangways",
+      "status": "built",
+      "full": true,
+      "text": "Completing The Short Purse opens the loft. Meet Korrigan and choose one of three assignments. Once a job is paid, he tells you to return another day.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_enforcer.txt",
+          "label": "enforcer_entry"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_enforcer.txt",
+          "label": "enforcer_first_meeting"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_enforcer.txt",
+          "label": "enforcer_daily_check"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_enforcer.txt",
+          "label": "enforcer_menu"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_enforcer.txt",
+          "label": "job_intro"
+        },
+        {
+          "type": "flag",
+          "name": "black_oath_enforcer_met",
+          "value": "true"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/port_valen_dredge_end.txt",
+          "label": "cut_gangways_hub"
+        }
+      ]
+    },
+    {
+      "id": "korrigan_debt",
+      "x": 100,
+      "y": 4270,
+      "w": 340,
+      "title": "Collect the gaming debt",
+      "status": "built",
+      "full": true,
+      "text": "Go below to the gaming cellar. Demand the money, spot the hidden coffer, or take it by force or magic. Full fee 28 coppers. A lost fight pays 12.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_enforcer.txt",
+          "label": "job1_scene"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_enforcer.txt",
+          "label": "job1_fight"
+        }
+      ]
+    },
+    {
+      "id": "korrigan_berth",
+      "x": 590,
+      "y": 4270,
+      "w": 340,
+      "title": "Clear the mooring steps",
+      "status": "built",
+      "full": true,
+      "text": "Drive rogue skimmers off the Oath's berths. Threaten their cargo, disrupt their net, or board the punt. Full fee 26 coppers. A lost fight pays 12.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_enforcer.txt",
+          "label": "job2_scene"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_enforcer.txt",
+          "label": "job2_fight"
+        }
+      ]
+    },
+    {
+      "id": "korrigan_barge",
+      "x": 1080,
+      "y": 4270,
+      "w": 340,
+      "title": "Escort the contraband barge",
+      "status": "built",
+      "full": true,
+      "text": "Ride through the conduit cuts. Spot the ambush, use the barge pole, or face the attackers on deck. Full fee 30 coppers. A lost fight pays 14.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_enforcer.txt",
+          "label": "job3_scene"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_enforcer.txt",
+          "label": "job3_fight"
+        }
+      ]
+    },
+    {
+      "id": "korrigan_pay",
+      "x": 590,
+      "y": 4550,
+      "w": 340,
+      "title": "Collect pay at the loft",
+      "status": "built",
+      "full": true,
+      "text": "Korrigan settles the day's contract, including a reduced fee after a nonlethal defeat. From the third settled contract on, he promises to put your name forward. The three assignments remain repeatable.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_enforcer.txt",
+          "label": "job_return"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_enforcer.txt",
+          "label": "job_success"
+        },
+        {
+          "type": "flag",
+          "name": "black_oath_enforcer_count"
+        }
+      ]
+    },
+    {
+      "id": "act2_korrigan_offer",
+      "x": 570,
+      "y": 4920,
+      "w": 380,
+      "title": "Beat 1 · Ready to Be Sworn (Korrigan's Loft)",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Update `job_return` at 3+ contracts (`black_oath_enforcer_count >= 3`): Korrigan says you've bloodied your hands enough — let him know whenever you're ready to be Sworn.\n\n- Choose **Yes** immediately, or step away to prepare and pick the standing option on `enforcer_menu` (and `enforcer_daily_check`, so a same-day return is never blocked).",
+      "links": []
+    },
+    {
+      "id": "act2_walk_lamp_stair",
+      "x": 60,
+      "y": 5230,
+      "w": 360,
+      "title": "Beat 2 · Walk to Lamp Stair [~15 min]",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Korrigan escorts you down to **The Blind Arch**, Yara's base behind an ordinary red-lamped seawall door in a side recess at the end of Lamp Stair *(fits Lamp Stair's red-lamp rule; heavy guards sit inside a barred vestibule behind a spy-slit, invisible from the lane)*.\n\n- Two-way banter on the walk lays out the Table: Yara vs. Cade, Edra's dislike of Cade, Korrigan's neutral footing with him, and **Cedric**, the dead head before Yara.",
+      "links": []
+    },
+    {
+      "id": "act2_table_veto",
+      "x": 550,
+      "y": 5230,
+      "w": 420,
+      "title": "Beat 3 · The Blind Arch: Argument & Veto [~20 min]",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Walk in on **Yara** and **Cade** arguing: Sedge suppliers hiked prices on weapons, drugs, and alcohol (**12 -> 15 gold crowns**) since **Cedric** died. Yara wants to pay the 15 gold to keep peace in the estuary; Cade rages that paying tribute shows weakness.\n\n- **Oath law:** Edra approved by message *(if `failed_muscle`, Yara notes Edra hesitated after Orren until Korrigan backed your 3 gangway jobs)*, Korrigan approves in the room, Yara's vote doesn't count — but Cade vetoes out of spite.\n- **The deal:** Pressed by Yara and Korrigan, Cade agrees to lift his veto if you ride as muscle on his Sedge night pickup (replacing a dead hand). Meet him at **Lamp Stair's seawall water-gate steps** on **Tideday Dusk or Night** (repeating weekly). *Starts quest: The Third Vote. The Blind Arch stays barred until done; Korrigan & Edra stay open with 1-line reactions.*",
+      "links": []
+    },
+    {
+      "id": "act2_ferry_out",
+      "x": 1080,
+      "y": 5230,
+      "w": 360,
+      "title": "Beat 4 · Night Ferry to the Barque [~30 min]",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Triggered from **Lamp Stair (`cut_lamp_hub`, never storm-locked)** on **Tideday Dusk or Night** *(arriving at Dusk waits 20–30 min in the water-gate shadow for the flood tide to float the boat clear into Night; arriving at Night launches at once)*. Prep safety gate before boarding.\n\n- Row out in a **broad, flat-bottomed smuggling boat** (six muffled oars, built for cargo) with **Cade** and **3 unnamed Oath hands** (5 total) to meet the Sedge supplier's **fast barque**.\n- Optional `Perception / Insight DC 12`: catch Cade loosening his blade, passing iron belaying pins under the thwarts, and cutting off a hand who mutters *\"Did you leave Yara's extra three behind?\"* *(grants Advantage on Beat 5's opening move)*.",
+      "links": []
+    },
+    {
+      "id": "act2_barque_standoff",
+      "x": 540,
+      "y": 5720,
+      "w": 440,
+      "title": "Beat 5 · Short Gold on Deck (Pre-Fight Edge)",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Aboard the fast barque *(new backdrop: `sedge_barque_deck`)*, weapons, drugs, and alcohol crates sit amidships. The unnamed **Sedge captain** counts Cade's pouch: **3 gold short** (Cade defied Yara and brought Cedric's 12 gold). **A fight always breaks out**; your opening move sets its difficulty:\n\n- **Jam forward hatch** (`Per / Inv / Athl DC 13` or `Mage Hand`): delays Wave 1 Round 2 arrivals to Round 3 + Cover at lane 3.\n- **Cut lash / spill oil slick** (`SoH / Surv DC 13` or `Grease / Minor Illusion`): rain-safe Grease patch at lane 4 + frontliners start at `-4 HP`.\n- **Rattle their nerve** (`Intim / Dec DC 13`; sidebar `Thaumaturgy` auto-applies): player gets first-turn Advantage and `enemy1`/`enemy2` start shaken (`-1 ATK`).\n- **Step straight in beside Cade:** normal odds. *(Any failed prep gives the Sedge crew `combat_enemy_advantage = true`.)*",
+      "links": []
+    },
+    {
+      "id": "act2_wave1",
+      "x": 60,
+      "y": 6160,
+      "w": 370,
+      "title": "Deck Battle · Wave 1 (Amidships)",
+      "status": "planned",
+      "color": "#e0533d",
+      "full": true,
+      "text": "**5 vs. 6 Lethal Death Match** (`combat_player_can_die = true`, `combat_no_flee = true`, `combat_no_morale = true`, `combat_open_sky = true` — no fleeing; defeat -> `death_screen`):\n\n- **Our side (5, `combat_ally1..4`):** Player + **Cade** (`guard`, 26 HP/AC 14/+5) + 2 Oath Deckhands (`guard`, 18 & 16 HP) + 1 Oath Slinger (`slinger`, 14 HP, range 2).\n- **Their side (6):** 4 Sedge crew on deck (knifeman, axeman, spearman, rigging slinger) + **2 reinforcements on Round 2** (Round 3 if hatch jammed).\n- Surviving allies carry remaining HP into Wave 2. *(Cade at 0 HP = downed/bleeding, not dead; unnamed hands at 0 HP die.)*",
+      "links": []
+    },
+    {
+      "id": "act2_mid_deck",
+      "x": 575,
+      "y": 6160,
+      "w": 370,
+      "title": "Mid-Deck Push (Between Waves)",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "One quick tactical beat as the Sedge captain bellows from the stern and fresh hands pour up the aft stair:\n\n- Duck behind weapon crates (Cover at lane 3 for Wave 2).\n- Shove a heavy cask down the aft stair (`Athl DC 12` or `Mage Hand` -> Wave 2 arrivals enter at `-4 HP`).\n- Rally Cade's survivors (`Pers / Intim DC 12` -> `+1 ATK` via `combat_allyN_atk_override` for Wave 2).\n- Press straight into the stern.",
+      "links": []
+    },
+    {
+      "id": "act2_wave2",
+      "x": 1080,
+      "y": 6160,
+      "w": 370,
+      "title": "Deck Battle · Wave 2 (Stern)",
+      "status": "planned",
+      "color": "#e0533d",
+      "full": true,
+      "text": "**Surviving Oath crew vs. 4 Lethal Death Match** (`combat_player_can_die = true`, `combat_no_flee = true`, `combat_no_morale = true`, `combat_open_sky = true` — **10 enemies total** across both waves):\n\n- **Their side (4):** Unnamed **Sedge Captain** (`swordsman`, 26 HP/AC 14/+5) + **First Mate** (`hookman`, 17 HP/AC 13/+4) + **2 reinforcements on Round 2** (archer + axeman).\n- No fleeing; victory clears the deck, defeat -> `death_screen`.",
+      "links": []
+    },
+    {
+      "id": "act2_breakaway",
+      "x": 520,
+      "y": 6540,
+      "w": 480,
+      "title": "Haul the Shipment & Pull Clear [~30 min]",
+      "status": "planned",
+      "color": "#7bbf5e",
+      "full": true,
+      "text": "You and Cade's survivors load the weapons, drugs, and alcohol crates plus any fallen hands into the broad smuggling boat. Cade strips his **12 Gold Crowns** back off the dead captain's belt (a free 15-gold load) and cuts the barque's anchor line with a loose foresail so the dark hull drifts out on the ebb tide into the outer fog.\n\n- Back at Lamp Stair's water-gate, the watcher fires **Korrigan's gangway whistle relay** (*blood on deck, full shipment — call the Table*) while you unload.\n- **All 4 allies survived both waves:** award **+1 Heroic Inspiration** (`heroic_award \"bo_act2_all_lived\"`).",
+      "links": []
+    },
+    {
+      "id": "act2_swearing_in",
+      "x": 500,
+      "y": 6900,
+      "w": 520,
+      "title": "Beat 6 · Swearing the Oath (Same Night · The Blind Arch)",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Unloading finished and hands rinsed while the whistle relay gathers the Table, all four Chairs (**Yara, Edra, Korrigan, Cade**) convene inside **The Blind Arch**. If any of Cade's 3 hands died on deck, Yara first sets out **Burial Purse** silver for them before turning to you.\n\n- **Pay before Purse:** Cade lifts his objection and counts your **8 Silver Marks** shipment cut onto the Table first.\n- **The Ceremony (gritty & mundane):** Edra opens the cloth-bound **Burial Purse** book. You peel **1 Silver Mark** off your fresh stack into the iron box (**net +7 Silver Marks**, `+70` copper locked), speak the three plain lines of the Oath (*keep the Table's word and the ditch's silence; never rob the Purse or bring the Watch down the stairs; stand with the Sworn when iron is called*), and press a shallow nick from your thumb beside your single name.\n- **Unlocks:** `black_oath_status = sworn`, `+1` level-up quest credit.",
+      "links": []
+    },
+    {
+      "id": "act2_after_arch",
+      "x": 60,
+      "y": 7410,
+      "w": 420,
+      "title": "The Blind Arch Hub (Lamp Stair)",
+      "status": "planned",
+      "color": "#7bbf5e",
+      "full": true,
+      "text": "Unlocks permanently on `cut_lamp_hub` once Sworn (indoors, sheltered in severe weather, `wait_ok_page`).\n\n- **Yara:** 3 initial talk topics (*Cedric*, *the Burial Purse*, *the Table's friction*).\n- **Cade:** Post-run reaction (tracks whether he went down on deck or all 4 hands lived).\n- Home base for future Act III hooks.",
+      "links": []
+    },
+    {
+      "id": "act2_after_dredge",
+      "x": 540,
+      "y": 7410,
+      "w": 420,
+      "title": "Sworn Standing & World Memory",
+      "status": "planned",
+      "color": "#7bbf5e",
+      "full": true,
+      "text": "- **Night Ambushes (`de_night_ambush`):** Once `black_oath_status = sworn`, Dredge-End lane toughs recognize a Sworn hand and wave you through without demanding the 2-silver toll.\n- **NPC Reactions:** One-shot updated greetings from **Hask**, **Edra**, and **Korrigan**.\n- **Lorebook:** Unlock `yara` and `cade`, update `black_oath` for Sworn standing, and add a gated paragraph for **The Blind Arch** inside `dredge_end`.",
+      "links": []
+    },
+    {
+      "id": "act2_after_build",
+      "x": 1020,
+      "y": 7410,
+      "w": 420,
+      "title": "Build, Assets & Cleanup Checklist",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "- **New backdrops (2):** `black_oath_blind_arch`, `sedge_barque_deck`.\n- **`names-data.js` `RESERVED`:** Add `Yara`, `Cade`, `Cedric`.\n- **Rename sweep:** Trim `Vale` from Korrigan across scenes, lorebook, and board.\n- **`black_oath_enforcer.txt`:** Wire Sworn handoff into both `enforcer_menu` and `enforcer_daily_check`.\n- **`quest-data.js`:** Register *The Third Vote* (spoiler-free goal & clues).",
+      "links": []
+    }
+  ],
+  "threads": [
+    {
+      "id": "t_yara_edra",
+      "from": "lead_yara",
+      "to": "lead_edra",
+      "label": "Books & Dues",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_yara_korrigan",
+      "from": "lead_yara",
+      "to": "lead_korrigan",
+      "label": "Turf & Muscle",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_yara_cade",
+      "from": "lead_yara",
+      "to": "lead_cade",
+      "label": "Water & Smuggling",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_edra_cade_friction",
+      "from": "lead_edra",
+      "to": "lead_cade",
+      "label": "Bad blood",
+      "color": "#e0533d",
+      "dashed": true,
+      "dir": "both"
+    },
+    {
+      "id": "t_korrigan_cade_neutral",
+      "from": "lead_korrigan",
+      "to": "lead_cade",
+      "label": "Neutral allies",
+      "color": "#c8c0b0",
+      "dashed": true,
+      "dir": "both"
+    },
+    {
+      "id": "t_salvage_satchel",
+      "from": "salvage_steps",
+      "to": "hask_satchel",
+      "label": "Third sale",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_satchel_circuit",
+      "from": "hask_satchel",
+      "to": "hask_circuit",
+      "label": "Take the satchel",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_circuit_referral",
+      "from": "hask_circuit",
+      "to": "hask_referral",
+      "label": "Third clean round",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_referral_upstairs",
+      "from": "hask_referral",
+      "to": "woman_upstairs",
+      "label": "Accept sponsorship",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_upstairs_drops",
+      "from": "woman_upstairs",
+      "to": "night_list_drops",
+      "label": "Take the list",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_drops_skiff",
+      "from": "night_list_drops",
+      "to": "night_list_skiff",
+      "label": "First run or patrol",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_drops_skimmers",
+      "from": "night_list_drops",
+      "to": "night_list_skimmers",
+      "label": "Repeat run ambush",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_drops_payout",
+      "from": "night_list_drops",
+      "to": "night_list_payout",
+      "label": "Quiet repeat run",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_skiff_payout",
+      "from": "night_list_skiff",
+      "to": "night_list_payout",
+      "label": "Return with the parcel",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_skimmers_payout",
+      "from": "night_list_skimmers",
+      "to": "night_list_payout",
+      "label": "Keep both purses",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_skimmers_short",
+      "from": "night_list_skimmers",
+      "to": "night_list_short",
+      "label": "Lose a purse",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_short_retry",
+      "from": "night_list_short",
+      "to": "woman_upstairs",
+      "label": "Try another night",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_payout_repeat",
+      "from": "night_list_payout",
+      "to": "woman_upstairs",
+      "label": "Take another list",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_payout_summons",
+      "from": "night_list_payout",
+      "to": "short_purse_summons",
+      "label": "Three successful lists",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_summons_missing",
+      "from": "short_purse_summons",
+      "to": "short_purse_missing",
+      "label": "Hear the private matter",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_missing_vond",
+      "from": "short_purse_missing",
+      "to": "short_purse_vond",
+      "label": "Take the box",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_vond_derry",
+      "from": "short_purse_vond",
+      "to": "short_purse_derry",
+      "label": "Follow Vond's lead",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_derry_orren",
+      "from": "short_purse_derry",
+      "to": "short_purse_orren",
+      "label": "Go to the ramp",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_orren_recover",
+      "from": "short_purse_orren",
+      "to": "short_purse_recover",
+      "label": "Demand or fight",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_orren_cover",
+      "from": "short_purse_orren",
+      "to": "short_purse_cover",
+      "label": "Pay 24",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_orren_split",
+      "from": "short_purse_orren",
+      "to": "short_purse_split",
+      "label": "Dispute or bargain",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_orren_empty",
+      "from": "short_purse_orren",
+      "to": "short_purse_empty",
+      "label": "Withdraw or lose",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_recover_settle",
+      "from": "short_purse_recover",
+      "to": "short_purse_settle",
+      "label": "Return the coin",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_cover_settle",
+      "from": "short_purse_cover",
+      "to": "short_purse_settle",
+      "label": "Replace the coin",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_split_settle",
+      "from": "short_purse_split",
+      "to": "short_purse_settle",
+      "label": "Restore the fund",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_settle_korrigan",
+      "from": "short_purse_settle",
+      "to": "korrigan_loft",
+      "label": "Follow Edra's referral",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_empty_korrigan",
+      "from": "short_purse_empty",
+      "to": "korrigan_loft",
+      "label": "Job completed",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_loft_debt",
+      "from": "korrigan_loft",
+      "to": "korrigan_debt",
+      "label": "Overdue purse",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_loft_berth",
+      "from": "korrigan_loft",
+      "to": "korrigan_berth",
+      "label": "Rogue skimmers",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_loft_barge",
+      "from": "korrigan_loft",
+      "to": "korrigan_barge",
+      "label": "Barge muscle",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_debt_pay",
+      "from": "korrigan_debt",
+      "to": "korrigan_pay",
+      "label": "Report back",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_berth_pay",
+      "from": "korrigan_berth",
+      "to": "korrigan_pay",
+      "label": "Report back",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_barge_pay",
+      "from": "korrigan_barge",
+      "to": "korrigan_pay",
+      "label": "Report back",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_pay_repeat",
+      "from": "korrigan_pay",
+      "to": "korrigan_loft",
+      "label": "Next campaign day",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_pay_act2_offer",
+      "from": "korrigan_pay",
+      "to": "act2_korrigan_offer",
+      "label": "3rd contract settled",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_offer_walk",
+      "from": "act2_korrigan_offer",
+      "to": "act2_walk_lamp_stair",
+      "label": "Ready to be Sworn",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_walk_veto",
+      "from": "act2_walk_lamp_stair",
+      "to": "act2_table_veto",
+      "label": "Enter The Blind Arch",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_veto_ferry",
+      "from": "act2_table_veto",
+      "to": "act2_ferry_out",
+      "label": "Lamp Stair water-gate (Tideday Dusk/Night)",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_ferry_standoff",
+      "from": "act2_ferry_out",
+      "to": "act2_barque_standoff",
+      "label": "Board the fast barque",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_standoff_wave1",
+      "from": "act2_barque_standoff",
+      "to": "act2_wave1",
+      "label": "Steel flies (sets difficulty)",
+      "color": "#e0533d",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_wave1_mid",
+      "from": "act2_wave1",
+      "to": "act2_mid_deck",
+      "label": "Wave 1 cleared",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_mid_wave2",
+      "from": "act2_mid_deck",
+      "to": "act2_wave2",
+      "label": "Stern crew charges",
+      "color": "#e0533d",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_wave2_win",
+      "from": "act2_wave2",
+      "to": "act2_breakaway",
+      "label": "Deck taken",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_breakaway_sworn",
+      "from": "act2_breakaway",
+      "to": "act2_swearing_in",
+      "label": "Whistle relay · Table convenes",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_sworn_arch",
+      "from": "act2_swearing_in",
+      "to": "act2_after_arch",
+      "label": "Blind Arch opens",
+      "color": "#7bbf5e",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_sworn_dredge",
+      "from": "act2_swearing_in",
+      "to": "act2_after_dredge",
+      "label": "black_oath_status = sworn",
+      "color": "#7bbf5e",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_sworn_build",
+      "from": "act2_swearing_in",
+      "to": "act2_after_build",
+      "label": "Assets & wiring",
+      "color": "#c8c0b0",
+      "dashed": true,
+      "dir": "to"
+    }
+  ],
+  "frames": [
+    {
+      "id": "frame_leadership",
+      "x": 20,
+      "y": 20,
+      "w": 1480,
+      "h": 690,
+      "title": "The Table · Black Oath Command Structure",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_act1_hask",
+      "x": 20,
+      "y": 780,
+      "w": 1480,
+      "h": 310,
+      "title": "Act I · Part 1 — Hask's Vetting (Built)",
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "frame_act1_night_list",
+      "x": 20,
+      "y": 1150,
+      "w": 1480,
+      "h": 1150,
+      "title": "Act I · Part 2 — Edra: The Night List (Built)",
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "frame_act1_short_purse",
+      "x": 20,
+      "y": 2360,
+      "w": 1480,
+      "h": 1480,
+      "title": "Act I · Part 3 — Edra: The Short Purse (Built)",
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "frame_act1_korrigan",
+      "x": 20,
+      "y": 3900,
+      "w": 1480,
+      "h": 890,
+      "title": "Act I · Part 4 — Korrigan: Enforcer Work (Built)",
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "frame_act2_sworn",
+      "x": 20,
+      "y": 4860,
+      "w": 1480,
+      "h": 2430,
+      "title": "Act II · The Third Vote — Becoming Sworn (Planned)",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_act2_aftermath",
+      "x": 20,
+      "y": 7350,
+      "w": 1480,
+      "h": 360,
+      "title": "Act II · Sworn Aftermath, World Memory & Build Checklist (Planned)",
+      "color": "#7bbf5e"
+    }
+  ]
+}

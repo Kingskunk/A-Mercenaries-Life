@@ -778,7 +778,7 @@
       },
       clues: function (s) {
         var c = [];
-        if (truthy(s.kestrel_silt_briefed)) c.push("Voss confirmed untaxed highland tool-steel and mountain liquor are slipping through the Silt-Gates at full flood tide late at night or pre-dawn.");
+        if (truthy(s.kestrel_silt_briefed)) c.push("Voss confirmed untaxed steel and rum are slipping through the Silt-Gates at full flood tide late at night or pre-dawn.");
         if (truthy(s.silt_gate_lookout_spotted)) c.push("A lookout with a shuttered tin lantern watches the cut from the cross-beams; the far shadow-line along the kerb stays out of his sight.");
         if (truthy(s.silt_gate_winch_jammed)) c.push("You jammed the street-side water-gate winch so the gates will lock shut behind any boat once the tide turns.");
         if (truthy(s.silt_gate_recon_done) && !truthy(s.silt_gate_lookout_spotted) && !truthy(s.silt_gate_winch_jammed)) c.push("Tidemarks and charcoal signs show a flat-bottomed boat can only clear the arch during the two hours around midnight.");

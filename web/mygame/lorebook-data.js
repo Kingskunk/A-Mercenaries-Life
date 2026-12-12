@@ -802,7 +802,7 @@
             "Skell takes tribute in peat, eels and spearmen, since the fen has no coin to give. Outsiders cross the Sedge by brushwood tracks that only Skell's people can find, and the Black Sinks causeway runs along the edge of it."
           ];
           if (s.silt_gate_resolution === "leverage" || truthy(s.has_silt_gate_payout_slip)) {
-            out.push("The peat-spiritus that the Black Oath runs in through the Silt-Gates is a fen drink, made in the Sedge's towns and paid out to Skell in casks.");
+            out.push("The fen towns pay part of their tribute to Skell in casks of rum. The Black Oath carries the same rum into Port Valen through the Silt-Gates.");
           }
           return out;
         },
@@ -893,7 +893,7 @@
             out.push("Their men work the upper walkways and the lane corners with bare knives and no Watch badge, reading the faces that come past. The advice along the quays is simple: do not flash silver past dark in that quarter, unless you mean to donate it.");
           }
           if (s.silt_gate_resolution === "leverage" || truthy(s.has_silt_gate_payout_slip)) {
-            out.push("Their smuggling lines penetrate the city's seawall through the storm flap-valves at the Silt-Gates, moving un-stamped highland shear-steel and illicit peat-spiritus right under the quays by paying off Harbor Watch sergeants six silver marks a week.");
+            out.push("Their smuggling lines penetrate the city's seawall through the storm flap-valves at the Silt-Gates, moving untaxed steel and rum right under the quays by paying off Harbor Watch sergeants six silver marks a week.");
           }
           if (s.black_oath_status === "contact") {
             out.push("Someone in their outer network has begun accepting your work, though nobody has yet named the brotherhood to you as your employer.");
@@ -1349,7 +1349,7 @@
         id: "great_sedge", category: "places", title: "The Great Sedge",
         link: ["Great Sedge"],
         sub: "The bog country east of the causeway",
-        tags: ["Sedge", "Trade"], aliases: ["Sedge", "Gryke", "Sedgefleet", "Wulverston", "bog", "fen", "peat", "eels", "reeds", "bog-iron", "peat-spiritus"],
+        tags: ["Sedge", "Trade"], aliases: ["Sedge", "Gryke", "Sedgefleet", "Wulverston", "bog", "fen", "peat", "eels", "reeds", "bog-iron", "rum"],
         unlock: "codex_great_sedge",
         body: function (s) {
           var warlord = truthy(s.codex_warlord_skell) ? "[[skell|Warlord Skell]]" : "A warlord";
@@ -1357,7 +1357,7 @@
             "A country of peat bog, reed beds and black meres, broken by slow channels and small islands of firm ground. " + warlord + " holds it from Gryke, an old fort sinking into the fen. Its towns stand on piles, and its few dry paths are brushwood tracks known to the fen people."
           ];
           if (s.silt_gate_resolution === "leverage" || truthy(s.has_silt_gate_payout_slip)) {
-            out.push("The fen towns also make a rough spirit called peat-spiritus. What reaches Port Valen comes in un-stamped with the Black Oath's smugglers, through the Silt-Gates.");
+            out.push("The fen towns also make rum. The Black Oath brings it into Port Valen through the Silt-Gates to avoid the duty on the quays.");
           }
           return out;
         },

@@ -83,6 +83,7 @@
   * **Wrong:** *"One big-talking log rider years back, and nobody else has ever climbed those stairs."*
   * **Right:** *"One big-talking log rider years back."* / *"Nobody else has been in this bed."* / *"I haven't been with anyone since."*
 * **No Motif Refrains:** Don't repeat a place or image across a scene so it comes to stand for something (death, loss, a fate). Name a place only where someone needs it as a place: directions, travel, a fact about cargo. When a character means gone, dead or missing, they say gone, dead or missing.
+**Cut all cinematic motifs & vague stand-ins**: Avoid vague stand-ins to pad dialogue or prose "holding the Purse", "run the iron", "runs the water", "the ditch's silence", "when iron is called", "the canal takes its toll", "this wall stops holding", "ghosts away", "tipped her ink"etc just to give an example, use plain plain, direct speech
   * **Wrong:** *"Then whatever he knew went up that road with him."* / *"...and never came down."*
   * **Right:** *"Then whatever he knew went with him."* / *"...and hasn't come back."*
   * **Wrong** (a place picked up from an earlier line and reused as a symbol, and a topic treated like a door): *"Ask me about money. Ask me about this hill. That one's closed."* / *"That's worth more than anything else in this hill."* / *"You left him on the wrong side of a wall."*
@@ -91,10 +92,13 @@
 * **Cut Filler Processing Gestures:** "He files it away" or "let that settle" marks information landing without showing what happens next. Cut it, or write the actual decision/shift that follows.
 
 ## 7. Describe NPCs on Introduction
-* **Sensory Anchor on First Encounter:** First appearance needs a concrete physical description anchored in what the protagonist observes. Pick two or three details that tell the player who this is (build, face, one piece of clothing or gear, a scar, bearing). Do not list a full outfit or every material; a catalog of garments and trims reads as set dressing and pushes trade vocabulary into the prose.
+* **Sensory Anchor on First Encounter:** First appearance needs a concrete physical description anchored in what the protagonist observes. Pick two or three details that tell the player who this is (race, build, face, one piece of clothing or gear, a scar, bearing). Do not list a full outfit or every material; a catalog of garments and trims reads as set dressing and pushes trade vocabulary into the prose.
 * **No Wash-Off Marks on Introduction:** Ink, flour, chalk, soot, sawdust and other marks that wash off are not part of who someone is, so leave them out of a first description. Mention one only when the player sees the work that put it there: flour on a baker's hands while he kneads, ink on someone's fingers after the player watches them write. (The designer's ruling, 2026-12-11.)
   * **Wrong:** *There's an ink stain along the side of her right hand that looks like it never quite washes out.* (She is sitting in a taphouse, not writing.)
   * **Right:** *She comes down the ladder with a pen behind her ear and ink still wet on two fingers.* (She was writing in the loft.)
+* **A Place Name Is Not a Race or a Look:** Never put a region or settlement name in front of a person (*Sedge sailors*, *Vale riders*, *Highland bandits*) to avoid describing them. A place is not an ethnicity, and in a multi-race world it tells the reader nothing about who is standing there. State race (human, elf, half-elf, dwarf, half-orc, halfling, tiefling) and concrete physical or clothing details; use a place name only for where someone came from or works.
+  * **Wrong:** *Four rough Sedge sailors wait around the mast while a Sedge captain watches from the rear deck.*
+  * **Right:** *Four crewmen wait around the mast, two lean humans, a half-elf, and a heavy-jawed half-orc in patched leather coats and greased boots, while a grey-bearded human watches from the rear deck.*
 * **Identity Follows Interaction:** Establish presence and appearance before declaring names; let identity emerge through dialogue, rank insignia, or direct introduction.
 * **Refer to People by Familiarity, Not Invented or Vague Job Titles (Narration & Dialogue):** Never staple a place word onto a broad occupation (*wharf clerk*, *yard factor*, *dock scribe*) or force a vague job title (*a clerk*, *an official*, *a laborer*) where a person wouldn't naturally use one. In both narration and dialogue, match how the person is named to how the protagonist (or speaker) actually knows them:
   * **Known:** by name, relationship, or prior sight (*"Tomas"*, *"my cousin"*, *"the man from the tavern"*).
@@ -172,3 +176,31 @@ A `*page_break` makes the player click once to read on. That click has to buy so
 **The button** names what the player does next. Start with a verb and end with "…": `Approach the hawthorn hedge…`, `Walk back to Durnell Yard…`. Never a bare `Continue…` or `Back…`.
 
 **Check it:** `node tools/lint_page_break.js <file>` (it runs in `tools/lint_all.js`). It warns about a break that ends a page of under 40 words when the next page is not a new place, a fight or a roll, and about a `Continue…` or `Back…` button. The warnings are advisory: a short page can still be a true beat. A break that should stay carries `*comment page-break: ok <why>` on the line above it.
+
+## 14. Profanity & Oaths: Tiers and When to Use Them
+
+The world swears in its own words. Real profanity (*fuck, shit, piss, bitch, arse, dick, cunt, bastard, whoreson, bugger, bloody*) is allowed and sits beside the invented oaths below, in the register of a hard fantasy drama. Invented oaths do most of the everyday work. Real words are saved for tension, brutality and anger. This section names no gods, regions or factions. Use only the generic "the gods" unless the designer supplies names.
+
+### Tiers
+| Tier | Use | Examples |
+| --- | --- | --- |
+| **Mild** (earnest oaths, dismay) | Anyone, including priests, children and nobles. Fear, surprise, relief. | *Gods forbid. By the gods. Gods' teeth. Gods keep us. Cinders!* |
+| **Medium** (anger, contempt) | Soldiers, laborers, merchants, travelers, tavern talk. Not in front of clergy or in formal settings. | *Gods-damned. Ruin take it. Rot and ruin. Bleed that. Piss on that. Bugger all. Piss-poor. Bastard-born. Whoreson. Arse-licker. Boot-lick. Shit. Bastard. Bugger. Bloody.* |
+| **Hard** (rage, brutality, desperation) | Fights, executions, grief, sailors, thieves, mercenaries, the dying. One per beat. | *Fuck. Cunt. Cockless. Shitwight. Shit-eater. Whore's get. Coin-whore. Go fuck a thornbush.* |
+| **Blasphemy** (a deliberate insult to the faith) | Only when the speaker means to offend or is past caring. Always has a consequence. | *Piss on the gods.* Within earshot of the faithful it draws a reaction: silence, a hand on a weapon, a priest's rebuke. |
+
+### Setting-specific words
+- **Money:** *Penniless* (worthless, poor), *clipped* (a cheat), *coin-licker* (a groveler), *boot-lick* (a flatterer), *Ashes and rot!* and *Bleed it!* (mild exclamations).
+- **Word and honor:** *Turncoat!* (a grave insult), *Rot take him* (medium), *Coin-whore* (hard, a person who betrays for pay), *hollow-worded* (worthless word).
+- **Fighting:** *Blunt-wit, rust-brain, cold-iron fool, sheathed coward, spineless as wet rope.*
+- **Trade and class snobbery:** *Hedge-hack* (a bad healer or mage), *spellrot* (an over-reliant mage), *dirt-kneeler* (a peasant, said by snobs).
+- **Other stand-ins:** *Hells and hearthfire, bone and blood* (fight scenes), *wightspit, ghoul-dung, troll-piss* (bad drink or bad luck), *gutterwight, mudsucker, dungwallow* (low insults).
+
+### When to use (rules)
+1. **Match the speaker.** Soldiers, sailors, thieves and drunks swear freely. Nobles insult each other with cold, exact words, and rarely use hard profanity. Priests use only mild oaths.
+2. **Match the moment.** Escalate with the scene: mild when startled, medium when angry, hard only at a peak. A curse at a quiet moment reads as a character tic, so avoid it.
+3. **One strong curse per beat.** Do not stack tiers in one line.
+4. **Invented words first.** Reach for a world curse before a real one. Real profanity is a deliberate choice, not a default.
+5. **No tics.** Rotate phrases. No NPC gets a catchphrase oath unless it is part of their introduction (see section 7), and then it appears at most once per scene. Do not repeat the same curse on one page.
+6. **Blasphemy has a cost.** Do not give a player's character a blasphemy option without a consequence.
+7. **Don't explain the curses.** Players learn them by context. No glossary lines or "he swore, using the old oath."

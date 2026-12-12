@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
- * build_context_bundle.js: gathers everything the game already has about one or more CHARACTERS, STORY BOARDS or TOWNS into one text file, to upload beside the planning
- * bundle (build_planning_bundle.js). The story boards' Bundle button uses it through tools/dungeon_plotter.js; it also runs on its own:
+ * build_context_bundle.js: gathers everything the game already has about one or more CHARACTERS, STORY BOARDS or TOWNS into one text file for an outside AI, together
+ * with any of the planning files (rules, shared lore, items; the groups in planning_bundle.json). The story boards' Bundle button uses it through tools/dungeon_plotter.js; it also runs on its own:
  *
  *   node tools/build_context_bundle.js --people                         every character it can find (lorebook "people" entries)
  *   node tools/build_context_bundle.js rennick corisande_morvath        writes dist/rennick_corisande_morvath_context.txt
@@ -21,17 +21,22 @@
  * its flags is set and read, the quest log entries that read those flags, the documents that name the board or its scenes, and the lorebook entries of
  * everyone and everything its cards name. The people it names are offered as characters to add in full.
  * TOWNS: a town is a scene folder with a file of its own name in it (harwick/esthorpe/esthorpe.txt); the folders inside it are its places unless they are
- * towns too. It brings the hub, a guide to every place file (its page titles and the notes at its head), the lorebook entries of the town and of the people
- * who live there, its map, trade and picture facts, and the quest log entries that name it. The place files, other than the hub, start off. Someone's home is
- * the first town or district among their lorebook tags.
+ * towns too. A picked town starts with its LOCATIONS on and nothing else: the scenes a player walks about in, so an outside AI can see where a quest's choice
+ * could join the open world. Its quests, jobs, dungeons, events and private visits (pieceOf says which file is what), its place guide, lorebook entries, map
+ * facts, quest log entries and documents are listed, off. Someone's home is the first town or district among their lorebook tags. A location file too big to
+ * send whole goes as its place pages and the menus they open (placePages).
  * WHOLE: a file defaults to whole when it is named after them or when its matching passages are most of it.
- * Off by default: files the planning bundle always carries (its "core" group) and a draft whose board is already built (the scene replaces it).
+ * Off by default: the "core" planning files and a draft whose board is already built (the scene replaces it).
+ * PLANNING FILES: a row per core file and per other group, each on or off; with any on, the file also lists every scene and picture key. An item whose source
+ * file is already in as a planning file is left out, so nothing goes in twice (srcOf). With nothing picked, the planning files are built alone.
  * Token counts are estimates (bytes / 4), as in build_planning_bundle.js.
  */
 "use strict";
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+
+const planning = require("./build_planning_bundle.js");
 
 const ROOT = path.resolve(__dirname, "..");
 const GAME = path.join(ROOT, "web", "mygame");
@@ -40,6 +45,11 @@ const RQ = path.join(ROOT, "Resources & Quest");
 const OUT_DIR = path.join(ROOT, "dist");
 const LONG = 6000, AROUND = 12, BRIDGE = 2500, WHOLE_SHARE = 0.45, WHOLE_MAX = 120000, HOME_LINKS = 3, SETS_SHOWN = 12, HEAD_NOTE = 1200;
 const DISTRICTS = ["dredge_end", "middle_ward", "civic_heights", "upper_wharves"];   // Port Valen's wards with a scene file of their own
+// Town files that are not a location but that pieceOf cannot tell from QUESTS.md or their folder.
+const PIECES = {
+  port_valen_silt_conduits: "dungeon", port_valen_random_encounters: "events", milling_fair: "event", pellam_ewe: "quest",
+  janna_alcove: "private visits", talia_loft: "private visits", lina_verner: "private visits", vera_marsh: "private visits", innkeepers_daughter: "private visits"
+};
 const RANKS = new Set(("captain master mistress mother father sister brother deacon cleric factor baron baroness count countess lord lady dame sir steward dockmaster " +
   "commonwarden warden sergeant chief clerk the old mayor reeve marshal commander magistrate doctor viscount viscountess castellan").split(" "));
 
@@ -371,19 +381,41 @@ function townFacts(t) {
   if (pics.length) out.push("Backdrop picture of each scene:\n" + pics.join("\n"));
   return out.join("\n\n");
 }
-// The pages of a file too big to send whole: every label that prints a place title.
-function titledPages(f) {
-  const secs = cut(read(f), "scene"), on = secs.filter(s => s.lines.some(l => l.includes("◈")));
+// What a town's file is when it is not a location, or "". The hub and the districts always are one. A file in a folder of its own inside the town
+// (port_valen/radiant, port_valen/lyra_quests) or named in QUESTS.md is not.
+function pieceOf(t, f) {
+  const n = path.relative(SCENES, f).split(path.sep).join("/"), base = path.basename(f, ".txt");
+  if (f === t.hub || DISTRICTS.includes(base.replace(/^port_valen_/, ""))) return "";
+  if (PIECES[base]) return PIECES[base];
+  if (/\/radiant\//.test(n)) return "Hiring Hall jobs and boards";
+  return t.dir && path.dirname(f) !== t.dir || /_chapter_\d/.test(base) || read(path.join(RQ, "QUESTS.md")).includes("`" + n + "`") ? "quest" : "";
+}
+// The place pages of a file too big to send whole: every label that prints a place title or sets a place's backdrop, and the menu that page opens. The menu is often a label of its
+// own, reached by a *goto above the page's first *choice or by running on into it; it is where a new option would go.
+function placePages(f) {
+  const secs = cut(read(f), "scene"), at = new Map(secs.map((s, i) => [s.name, i])), keep = new Set();
+  const choice = s => s.lines.findIndex(l => /^\s*\*choice\b/.test(l));
+  const follow = (i, depth) => {
+    const c = choice(secs[i]), lines = c < 0 ? secs[i].lines : secs[i].lines.slice(0, c), next = lines.map(l => (l.match(/^\s*\*goto\s+(\S+)/) || [])[1]).filter(n => at.has(n)).map(n => at.get(n));
+    if (c < 0 && secs[i + 1] && !/^\*(goto|goto_scene|return|finish|ending)\b/.test(lines.filter(l => l.trim() && !/^\s*\*comment\b/.test(l)).pop() || "")) next.push(i + 1);
+    next.forEach(n => { if (keep.has(n)) return; if (choice(secs[n]) >= 0) keep.add(n); else if (depth) follow(n, depth - 1); });
+  };
+  const titled = secs.map((s, i) => i).filter(i => secs[i].lines.some(l => l.includes("◈") || /^\s*\*set scenery_subplace "\w/.test(l)));
+  titled.forEach(i => keep.add(i));
+  titled.forEach(i => follow(i, 2));
+  // A page with a *choice of its own for when the place is shut: its real menu is found by name (cut_shrine_page, cut_shrine_hub).
+  titled.forEach(i => ["_menu", "_hub"].forEach(x => { const n = secs[i].name.replace(/_page$/, "") + x; if (at.has(n)) keep.add(at.get(n)); }));
+  const on = secs.filter((s, i) => keep.has(i));
   return on.length ? on.map(s => "--- label: " + s.name + " (from line " + s.from + ") ---\n" + s.lines.join("\n").trimEnd()).join("\n\n") + "\n\n[" + (secs.length - on.length) + " other labels of this file are not included]" : "";
 }
 function addTown(t, items, bs, core, built) {
-  const has = key => items.find(i => i.key === key), short = f => path.relative(SCENES, f).split(path.sep).join("/");
+  const first = items.length, has = key => items.find(i => i.key === key), short = f => path.relative(SCENES, f).split(path.sep).join("/");
   items.push(item("guide:" + t.key, "Town", t.title + ": guide to its places", t.files.length + " scene file" + (t.files.length === 1 ? "" : "s") + ": page titles and what each holds", { whole: placeGuide(t) }, "whole"));
   const facts = townFacts(t);
   if (facts) items.push(item("facts:" + t.key, "Town", t.title + ": map, trade and picture facts", "overworld, world and scenery data", { whole: facts }, "whole"));
   [["places", "places"], ["people", "people"]].forEach(([cat, word]) => {
     const es = townLore(t, cat).filter(e => !has("lore:" + e.id)), text = es.map(loreBlock).filter(Boolean).join("\n");
-    if (text) items.push(item("town" + cat + ":" + t.key, "Town", t.title + ": lorebook, " + word, es.map(e => e.title).join(", "), { whole: text }, "whole"));
+    if (text) items.push(item("town" + cat + ":" + t.key, "Town", t.title + ": lorebook, " + word, es.map(e => e.title).join(", "), { whole: text }, "whole", loreSrc(es)));
   });
   const qs = questBlocks([{ title: t.title, strong: t.strong, weak: [] }]).filter(q => !has("quest:" + q.id));
   if (qs.length) items.push(item("townquests:" + t.key, "Quest log", t.title + ": quests that name it", qs.map(q => q.title).join(", "), { whole: qs.map(q => q.text).join("\n") }, "whole"));
@@ -391,10 +423,17 @@ function addTown(t, items, bs, core, built) {
   const extra = gameScenes().filter(f => !t.files.includes(f) && path.basename(f, ".txt").toLowerCase() === t.key);
   [t.hub].concat(t.files.filter(f => f !== t.hub), extra).forEach(f => {
     const isHub = f === t.hub, text = read(f), old = has(rel(f)), big = text.length > WHOLE_MAX / 2;
-    if (old) { if (isHub && text.length <= WHOLE_MAX) old.mode = "whole"; old.note += " · " + (isHub ? t.title + "'s hub" : "in " + t.title); return; }
-    const modes = { whole: text.trimEnd() }, pages = big ? titledPages(f) : "";
+    const piece = extra.includes(f) ? "outside the town's folder" : pieceOf(t, f), pages = big && !piece ? placePages(f) : "", mode = text.length <= WHOLE_MAX || !pages ? "whole" : "part";
+    // Already here for a character or a board: a location goes in as a location would, with the passages found for them kept in its "part" form.
+    if (old) {
+      old.note += " · " + (isHub ? t.title + "'s hub" : "in " + t.title);
+      if (!piece && mode === "whole") old.mode = "whole";
+      else if (!piece) { old.modes.part = pages + (old.modes.part ? "\n\n--- passages about the other subjects ---\n" + old.modes.part : ""); if (old.mode !== "whole") old.mode = "part"; }
+      return;
+    }
+    const modes = { whole: text.trimEnd() };
     if (pages) modes.part = pages;
-    items.push(item(rel(f), "Scenes", short(f), isHub ? "the hub" : extra.includes(f) ? "outside the town's folder" : "in " + t.title, modes, !isHub ? "off" : text.length <= WHOLE_MAX || !pages ? "whole" : "part"));
+    items.push(item(rel(f), piece ? "Quests, jobs and other pieces" : "Locations", short(f), isHub ? "the hub" : piece || (pages ? "passages: its place pages and their menus" : "location"), modes, piece ? "off" : mode));
   });
   const own = new Set(t.files.map(short));
   bs.forEach(({ abs, name, b }) => {
@@ -408,16 +447,41 @@ function addTown(t, items, bs, core, built) {
     if (!r) return;
     const headed = cut(r.text, "doc").some(x => re.test(x.name)), named = new RegExp("(^|_)" + t.key + "(_|$)").test(slug(path.basename(f, ".md")));
     if (!headed && !named && r.matched < 3) return;
-    const why = core.has(rel(f)) ? "already in the planning bundle" : built[s] ? "built: the scene replaces it" : !headed && !named ? "only mentions it" : "";
+    const why = core.has(rel(f)) ? "one of the planning files" : built[s] ? "built: the scene replaces it" : !headed && !named ? "only mentions it" : "";
     items.push(item(rel(f), "Documents and drafts", s, r.matched + " of " + r.total + " sections" + (why ? " · " + why : ""), { part: r.part, whole: r.text.trimEnd() }, why ? "off" : named && r.text.length <= WHOLE_MAX ? "whole" : "part"));
   });
+  // A picked town brings its locations; the rest is there to switch on.
+  items.slice(first).forEach(i => { if (i.group !== "Locations") i.mode = "off"; });
 }
 
 // ---------- the plan: every item, what each mode costs, and the mode it starts in ----------
 function coreFiles() {
   try { return new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "planning_bundle.json"), "utf8")).groups.core); } catch (e) { return new Set(); }
 }
-function item(key, group, title, note, modes, mode) { return { key, group, title, note, modes, mode }; }
+// The planning files: one row per "core" file, one per other group. on: the rows a first visit starts with (the last choice made in run-planning-bundle.bat).
+function planningRows() {
+  const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, "planning_bundle.json"), "utf8")), saved = new Set(planning.readSavedGroups());
+  const files = list => list.filter(f => fs.existsSync(path.join(ROOT, f))).flatMap(planning.expand).map(f => f.split(path.sep).join("/"));
+  const row = (key, title, fs_, on) => ({ key, title, files: fs_.map(f => ({ file: f, tokens: tokens(read(path.join(ROOT, f))) })), on });
+  return files(cfg.groups.core).map(f => row("core:" + f, path.basename(f), [f], true))
+    .concat(Object.keys(cfg.groups).filter(g => g !== "core").map(g => row(g, cfg.labels[g] || g, files(cfg.groups[g]), saved.has(g))));
+}
+function planningIndex() {
+  return "EVERY SCENE FILE IN THE GAME (names only; contents not included unless listed above)\n  " + planning.sceneMap().join("\n  ") +
+    "\n\nEVERY BACKDROP PICTURE KEY (web/mygame/scenery-data.js). A scenery_subplace, scenery_combat_place or SCENE_PLACES value must be one of these, or a new picture the plan asks the designer to make.\n  " +
+    planning.pictureKeys().join(", ");
+}
+// The page's view of the planning files.
+function planningSummary() { return { rows: planningRows(), index: tokens(planningIndex()), warn: planning.WARN_TOKENS }; }
+// The files an item's text is taken from. When every one of them is in as a planning file, the item would only repeat it.
+function srcOf(i) {
+  if (/^(web\/|Resources)/.test(i.key)) return [i.key];
+  if (/^(quest|townquests):/.test(i.key)) return ["web/mygame/quest-data.js"];
+  if (/^rp:/.test(i.key)) return ["web/mygame/rp-data.js"];
+  return i.src || [];
+}
+function item(key, group, title, note, modes, mode, src) { return { key, group, title, note, modes, mode, src }; }
+const loreSrc = es => [...new Set(es.map(e => rel(e.file)))];
 function fileItem(abs, kind, group, title, who, r, why) {
   const named = who.some(p => (p.board ? p.named : [p.slug]).some(n => new RegExp("(^|_)" + slug(n) + "(_|$)").test(slug(path.basename(abs).replace(/\.\w+$/, "")))));
   const modes = { part: r.part, whole: r.text.trimEnd() };
@@ -432,12 +496,12 @@ function plan(ask, names) {
   subs.forEach(s => {
     const here = new Set(chars.map(p => p.id)), lore = loreEntries().filter(e => !here.has(e.id) && wordRe(e.strong).test(s.cardText));
     const text = lore.map(loreBlock).filter(Boolean).join("\n");
-    if (text) items.push(item("boardlore:" + s.board.name, "Lorebook", s.title + ": entries its cards name", lore.map(e => e.title).join(", "), { whole: text }, "whole"));
+    if (text) items.push(item("boardlore:" + s.board.name, "Lorebook", s.title + ": entries its cards name", lore.map(e => e.title).join(", "), { whole: text }, "whole", loreSrc(lore)));
     if (s.flags.length) items.push(item("flags:" + s.board.name, "Flags", s.title + ": what its flags do", s.flags.length + " flags, where each is set and read", { whole: flagText(s.flags) }, "whole"));
   });
   chars.forEach(p => {
     const lore = loreBlock(p);
-    if (lore) items.push(item("lore:" + p.id, "Character", p.title + ": lorebook entry", rel(p.file), { whole: lore }, "whole"));
+    if (lore) items.push(item("lore:" + p.id, "Character", p.title + ": lorebook entry", rel(p.file), { whole: lore }, "whole", loreSrc([p])));
     rpBlocks(p).forEach(r => items.push(item("rp:" + r.key, "Character", p.title + ": roleplay sheet " + r.key, "web/mygame/rp-data.js", { whole: r.text }, "whole")));
     const st = statLines(p);
     if (st.length) items.push(item("stats:" + p.id, "Character", p.title + ": stats named after them", st.length + " in startup.txt", { whole: st.join("\n") }, "whole"));
@@ -468,7 +532,7 @@ function plan(ask, names) {
   walk(RQ, ".md", (p, e) => /\.review\.md$/.test(e.name)).map(f => ({ f, r: passages(f, "doc", who, null, docNames, subs.map(s => s.title)) || linkedDraft(f) })).filter(x => x.r).sort((a, b) => b.r.matched - a.r.matched).forEach(({ f, r }) => {
     const short = path.relative(RQ, f).split(path.sep).join("/");
     if (isDraft(f).length) { const t = r.text.trimEnd(); items.push(item(rel(f), "Documents and drafts", short, "the board's own draft" + (built[short] ? " · built: the scene replaces it" : ""), { whole: t }, built[short] ? "off" : "whole")); return; }
-    items.push(fileItem(f, "doc", "Documents and drafts", short, who, r, core.has(rel(f)) ? "already in the planning bundle" : built[short] ? "built: the scene replaces it" : ""));
+    items.push(fileItem(f, "doc", "Documents and drafts", short, who, r, core.has(rel(f)) ? "one of the planning files" : built[short] ? "built: the scene replaces it" : ""));
   });
   places.forEach(t => addTown(t, items, bs, core, built));
   // Data files that name them but hold no text worth cutting: listed in the bundle by name.
@@ -482,7 +546,7 @@ function plan(ask, names) {
     towns().filter(x => t.inside.includes(x.key)).forEach(add);
     if (folk.length <= 20) folk.forEach(add);
   });
-  const order = ["Story boards", "Town", "Character", "Lorebook", "Quest log", "Flags", "Scenes", "Dungeon places", "Documents and drafts"], at = i => subs.length || i.group !== "Story boards" ? order.indexOf(i.group) : 5.5;
+  const order = ["Story boards", "Locations", "Character", "Lorebook", "Quest log", "Flags", "Scenes", "Dungeon places", "Documents and drafts", "Town", "Quests, jobs and other pieces"], at = i => subs.length || i.group !== "Story boards" ? order.indexOf(i.group) : 5.5;
   items.sort((a, b) => at(a) - at(b));   // a picked board comes first; boards that only name a character come after their scenes
   return { who, items, also, near };
 }
@@ -491,33 +555,40 @@ function summary(ask, names) {
   const p = plan(ask, names);
   return {
     who: p.who.map(w => ({ id: w.id, title: w.title, sub: w.sub, names: w.board || w.town ? undefined : w.strong.concat(w.weak) })), near: p.near, also: p.also, file: outName(p.who),
-    items: p.items.map(i => ({ key: i.key, group: i.group, title: i.title, note: i.note, mode: i.mode, sizes: Object.keys(i.modes).reduce((o, m) => { o[m] = tokens(i.modes[m]); return o; }, {}) }))
+    items: p.items.map(i => ({ key: i.key, group: i.group, title: i.title, note: i.note, mode: i.mode, src: srcOf(i), sizes: Object.keys(i.modes).reduce((o, m) => { o[m] = tokens(i.modes[m]); return o; }, {}) }))
   };
 }
 function outName(who) {
+  if (!who.length) return "dist/planning_bundle.txt";
   const all = who.map(p => p.slug).join("_");
   return "dist/" + (all.length > 70 ? who[0].slug + "_and_" + (who.length - 1) + "_more" : all) + "_context.txt";
 }
 
 // ---------- writing ----------
-function build(ask, names, modes) {
-  const p = plan(ask, names), chosen = [], left = [];
-  if (!p.who.length) throw new Error("nothing picked");
+// rows: the keys of the planning rows that are on.
+function build(ask, names, modes, rows) {
+  const on = new Set(rows || []), files = [...new Set(planningRows().filter(r => on.has(r.key)).flatMap(r => r.files.map(f => f.file)))], inFiles = new Set(files);
+  const p = ask.length ? plan(ask, names) : { who: [], items: [], also: [], near: [] }, chosen = [], left = [];
+  if (!p.who.length && !files.length) throw new Error("nothing picked");
   p.items.forEach(i => {
+    const src = srcOf(i);
+    if (src.length && src.every(f => inFiles.has(f))) return;
     const m = modes && modes[i.key] !== undefined ? modes[i.key] : i.mode;
     if (m === "off") left.push(i);
     else if (i.modes[m] === undefined) throw new Error('"' + i.title + '" has no "' + m + '" form');
     else chosen.push({ i, m, text: i.modes[m] });
   });
-  if (!chosen.length) throw new Error("nothing is ticked");
+  if (!chosen.length && !files.length) throw new Error("nothing is ticked");
   const how = c => c.m === "part" ? "only the parts that matter here" : "in full", out = [];
-  out.push("CONTEXT BUNDLE: " + p.who.map(w => w.title).join(", "));
-  out.push("What this game (a ChoiceScript open-world fantasy life simulator) already holds about the " + (p.who.length > 1 ? "subjects" : "subject") + " below. It goes with the planning bundle, which has the writing and quest rules.");
+  out.push(p.who.length ? "CONTEXT BUNDLE: " + p.who.map(w => w.title).join(", ") : "PLANNING BUNDLE");
+  out.push("This game is a ChoiceScript open-world fantasy life simulator with D&D 5e-style fights." + (p.who.length ? " This file holds what it already has about the " + (p.who.length > 1 ? "subjects" : "subject") + " below" + (files.length ? ", after the planning files: the rules and shared data to plan with." : ".") : " These are the rules and shared data to plan with."));
+  if (files.length) out.push("Scenes live in web/mygame/scenes/. Data files (*.js) feed the interface panels. Design rules are the .md files.");
   out.push("Scene text is taken from the built game and is canon. Where a document or board disagrees with a scene, the scene is right.");
   out.push("Built " + new Date().toISOString().slice(0, 10) + " by tools/build_context_bundle.js.\n");
-  out.push(p.who.length > 1 ? "SUBJECTS" : "SUBJECT");
-  p.who.forEach(w => out.push("  " + w.title + (w.sub ? " (" + w.sub + ")" : "") + (w.board ? "; cards are marked built, planned, idea, question or cut. A card's mark can be out of date: if a scene shows it, it is built." : w.town ? "; its guide lists every scene file it has, included here or not." : "; looked for: " + w.strong.concat(w.weak).join(", "))));
+  if (p.who.length) out.push(p.who.length > 1 ? "SUBJECTS" : "SUBJECT");
+  p.who.forEach(w => out.push("  " + w.title + (w.sub ? " (" + w.sub + ")" : "") + (w.board ? "; cards are marked built, planned, idea, question or cut. A card's mark can be out of date: if a scene shows it, it is built." : w.town ? "; its locations are the scenes a player walks about in, so a new quest's choice can be placed in one of their menus." : "; looked for: " + w.strong.concat(w.weak).join(", "))));
   out.push("\nCONTENTS");
+  if (files.length) { out.push("  Planning files"); files.forEach(f => out.push("    " + f + " (~" + k(tokens(read(path.join(ROOT, f)))) + " tokens)")); }
   let g = "";
   chosen.forEach(c => { if (c.i.group !== g) { g = c.i.group; out.push("  " + g); } out.push("    " + c.i.title + " (" + how(c) + ", ~" + k(tokens(c.text)) + " tokens)"); });
   if (left.length || p.also.length) {
@@ -526,11 +597,13 @@ function build(ask, names, modes) {
     p.also.forEach(f => out.push("    " + f));
   }
   if (p.near.length) out.push("\nCONNECTED (some may have a lorebook entry below, but their scenes were not gathered)\n    " + p.near.map(n => n.title + (n.sub ? " (" + n.sub + ")" : "")).join("\n    "));
-  chosen.forEach(c => out.push("\n\n===== " + c.i.group.toUpperCase() + ": " + c.i.title + " =====\n" + (c.i.group === "Scenes" || c.i.group === "Documents and drafts" ? "(" + c.i.key + ", " + how(c) + ")\n" : "") + c.text));
+  if (files.length) out.push("\n" + planningIndex());
+  files.forEach(f => out.push("\n\n===== PLANNING FILE: " + f + " =====\n" + read(path.join(ROOT, f)).trimEnd()));
+  chosen.forEach(c => out.push("\n\n===== " + c.i.group.toUpperCase() + ": " + c.i.title + " =====\n" + (/^web\/|^Resources/.test(c.i.key) ? "(" + c.i.key + ", " + how(c) + ")\n" : "") + c.text));
   const text = out.join("\n") + "\n", file = outName(p.who), abs = path.join(ROOT, file);
   fs.mkdirSync(OUT_DIR, { recursive: true });
   fs.writeFileSync(abs, text);
-  return { file, abs, tokens: tokens(text), items: chosen.length, left: left.length };
+  return { file, abs, tokens: tokens(text), items: chosen.length + files.length, left: left.length };
 }
 
 // What the page's picker lists: the towns, every character, then every board.
@@ -538,7 +611,7 @@ function choices() {
   return towns().map(t => ({ id: t.id, title: t.title, sub: t.sub, tags: [] })).concat(people().map(c => ({ id: c.id, title: c.title, sub: c.sub, tags: c.tags }))).concat(boards().map(b => ({ id: "board:" + b.name, title: b.b.title || b.name, sub: "story board, " + (b.b.cards || []).length + " cards", tags: [b.name.replace(/_/g, " ")] })));
 }
 
-module.exports = { people, towns, choices, plan, summary, build };
+module.exports = { people, towns, choices, plan, summary, build, planningSummary };
 
 if (require.main === module) {
   const args = process.argv.slice(2), ask = args.filter(a => !a.startsWith("--"));
