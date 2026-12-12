@@ -1,0 +1,561 @@
+#!/usr/bin/env node
+/*
+ * build_context_bundle.js: gathers everything the game already has about one or more CHARACTERS, STORY BOARDS or TOWNS into one text file, to upload beside the planning
+ * bundle (build_planning_bundle.js). The story boards' Bundle button uses it through tools/dungeon_plotter.js; it also runs on its own:
+ *
+ *   node tools/build_context_bundle.js --people                         every character it can find (lorebook "people" entries)
+ *   node tools/build_context_bundle.js rennick corisande_morvath        writes dist/rennick_corisande_morvath_context.txt
+ *   node tools/build_context_bundle.js rennick --list                   shows what would go in and its size, writes nothing
+ *   node tools/build_context_bundle.js "name:Grell"                     a name with no lorebook entry
+ *   node tools/build_context_bundle.js board:nine_court                 a story board (Resources & Quest/boards/nine_court.json); mixes with characters
+ *   node tools/build_context_bundle.js town:esthorpe                    a town or a Port Valen district; --towns lists them
+ *
+ * What it looks at: the character's lorebook entry, the roleplay sheet (rp-data.js), quest log entries, scene files, .md documents and drafts, story boards
+ * and the stats named after them. Each is an ITEM that can be off, "part" (only the passages that name them) or "whole" (the full file).
+ *
+ * NAMES: a strong name (the lorebook entry's title and link names) counts anywhere. A weak name (the first name of someone the lorebook only links by a longer
+ * name) counts only in a file where a strong name also appears, so "Mara" finds Mara Vey without pulling in Mara Venn's village.
+ * PASSAGES: a scene is cut at its *labels, a document at its headings. A passage over LONG characters is trimmed to the lines round each mention. A short
+ * passage between two that match is kept too, since it often only says "he" or "she".
+ * BOARDS: a board brings its cards, the scene labels its cards link to (a linked label is never trimmed), its linked drafts and dungeon places, where each of
+ * its flags is set and read, the quest log entries that read those flags, the documents that name the board or its scenes, and the lorebook entries of
+ * everyone and everything its cards name. The people it names are offered as characters to add in full.
+ * TOWNS: a town is a scene folder with a file of its own name in it (harwick/esthorpe/esthorpe.txt); the folders inside it are its places unless they are
+ * towns too. It brings the hub, a guide to every place file (its page titles and the notes at its head), the lorebook entries of the town and of the people
+ * who live there, its map, trade and picture facts, and the quest log entries that name it. The place files, other than the hub, start off. Someone's home is
+ * the first town or district among their lorebook tags.
+ * WHOLE: a file defaults to whole when it is named after them or when its matching passages are most of it.
+ * Off by default: files the planning bundle always carries (its "core" group) and a draft whose board is already built (the scene replaces it).
+ * Token counts are estimates (bytes / 4), as in build_planning_bundle.js.
+ */
+"use strict";
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const ROOT = path.resolve(__dirname, "..");
+const GAME = path.join(ROOT, "web", "mygame");
+const SCENES = path.join(GAME, "scenes");
+const RQ = path.join(ROOT, "Resources & Quest");
+const OUT_DIR = path.join(ROOT, "dist");
+const LONG = 6000, AROUND = 12, BRIDGE = 2500, WHOLE_SHARE = 0.45, WHOLE_MAX = 120000, HOME_LINKS = 3, SETS_SHOWN = 12, HEAD_NOTE = 1200;
+const DISTRICTS = ["dredge_end", "middle_ward", "civic_heights", "upper_wharves"];   // Port Valen's wards with a scene file of their own
+const RANKS = new Set(("captain master mistress mother father sister brother deacon cleric factor baron baroness count countess lord lady dame sir steward dockmaster " +
+  "commonwarden warden sergeant chief clerk the old mayor reeve marshal commander magistrate doctor viscount viscountess castellan").split(" "));
+
+const TOP = "(top of the file)";
+const cache = {};
+function read(abs) {
+  const m = fs.statSync(abs).mtimeMs, c = cache[abs];
+  if (c && c.m === m) return c.text;
+  const text = fs.readFileSync(abs, "utf8").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
+  cache[abs] = { m, text };
+  return text;
+}
+const rel = abs => path.relative(ROOT, abs).split(path.sep).join("/");
+const tokens = s => Math.round(Buffer.byteLength(s) / 4);
+const k = n => n < 950 ? String(n) : (n / 1000).toFixed(1) + "k";
+function walk(dir, ext, skip) {
+  return fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1).flatMap(e => {
+    const p = path.join(dir, e.name);
+    if (skip && skip(p, e)) return [];
+    return e.isDirectory() ? walk(p, ext, skip) : e.name.endsWith(ext) ? [p] : [];
+  });
+}
+
+// ---------- the characters ----------
+const loreFiles = () => fs.readdirSync(GAME).filter(f => /^lorebook-.*\.js$/.test(f)).sort().map(f => path.join(GAME, f));
+// Text that may be a function of the save: called with every flag reading as true.
+function textOf(v) {
+  if (typeof v !== "function") return v || "";
+  try { return v(new Proxy({}, { get: () => "true" })) || ""; } catch (e) { return ""; }
+}
+let peopleCache = null;
+function people() {
+  const stamp = loreFiles().map(f => fs.statSync(f).mtimeMs).join();
+  if (peopleCache && peopleCache.stamp === stamp) return peopleCache.list;
+  const box = { console }; box.window = box;
+  vm.createContext(box);
+  const files = loreFiles(), own = {};
+  // lorebook-data.js starts the list the regional files add to.
+  files.sort((a, b) => (b.endsWith("lorebook-data.js") ? 1 : 0) - (a.endsWith("lorebook-data.js") ? 1 : 0)).forEach(f => {
+    vm.runInContext(read(f), box, { filename: f });
+    ((box.LOREBOOK || {}).entries || []).forEach(e => { if (!own[e.id]) own[e.id] = f; });
+  });
+  const every = box.LOREBOOK.entries.map(e => ({ id: e.id, title: String(textOf(e.title) || e.id), strong: [...new Set([String(textOf(e.title) || e.id), ...(e.link || [])])], file: own[e.id], category: e.category, tags: [...(e.tags || [])] }));
+  const all = box.LOREBOOK.entries.filter(e => e.category === "people"), ids = new Set(all.map(e => e.id));
+  const list = all.map(e => {
+    const title = String(textOf(e.title) || e.id), strong = [...new Set([title, ...(e.link || [])].filter(Boolean))];
+    return { id: e.id, title, sub: String(textOf(e.sub)), tags: [...(e.tags || [])], see: [...(e.see || [])].filter(i => ids.has(i)), strong, weak: weakNames(title, strong), file: own[e.id] };
+  }).sort((a, b) => a.title < b.title ? -1 : 1);
+  peopleCache = { stamp, list, every };
+  return list;
+}
+function loreEntries() { people(); return peopleCache.every; }
+function weakNames(title, strong) {
+  const first = title.split(/\s+/).find(w => !RANKS.has(w.toLowerCase()) && /^\p{Lu}/u.test(w));
+  return first && first.length > 2 && !strong.includes(first) ? [first] : [];
+}
+// ask: ["rennick", "name:Grell"]; names: { id: ["Rennick", "Osric"] } replaces the names looked for.
+function resolve(ask, names) {
+  return (ask || []).map(id => {
+    if (/^board:/.test(id)) return boardSubject(id);
+    if (/^town:/.test(id)) {
+      const t = towns().find(x => x.id === id);
+      if (!t) throw new Error('no town "' + id.slice(5) + '" (--towns lists them)');
+      return Object.assign({}, t, { town: true, see: [], strong: t.title.includes(t.tag) && t.tag !== t.title ? [t.title, t.tag] : [t.title], weak: [] });
+    }
+    const own = names && Array.isArray(names[id]) ? names[id].map(s => String(s).trim()).filter(Boolean) : null;
+    if (/^name:/.test(id)) {
+      const n = id.slice(5).trim();
+      if (!n) throw new Error("an empty name");
+      return { id, slug: slug(n), title: n, sub: "", tags: [], see: [], strong: own && own.length ? own : [n], weak: [], file: null };
+    }
+    const p = people().find(x => x.id === id);
+    if (!p) throw new Error('no character "' + id + '" in the lorebook (for a name without an entry, use name:' + id + ")");
+    if (!own || !own.length) return Object.assign({ slug: p.id }, p);
+    // An edited list: names typed in are strong; a name that was weak stays weak.
+    return Object.assign({ slug: p.id }, p, { strong: own.filter(n => !p.weak.includes(n)), weak: own.filter(n => p.weak.includes(n)) });
+  });
+}
+// A board as a subject: its labels by scene file, its flags, drafts and dungeon places, and the names a document would use for it.
+function boardSubject(id) {
+  const name = id.slice(6), b = boards().find(x => x.name === name);
+  if (!b) throw new Error('no board "' + name + '"');
+  const s = { id, slug: slug(name) + "_board", title: b.b.title || name, sub: "story board", board: b, labels: {}, flags: [], drafts: [], maps: {}, tags: [], see: [], strong: [], weak: [] };
+  (b.b.cards || []).forEach(c => (c.links || []).forEach(l => {
+    if (l.type === "scene" && l.file) (s.labels[l.file] = s.labels[l.file] || new Set()).add(String(l.label || TOP).toLowerCase());
+    else if (l.type === "flag" && /^\w+$/.test(l.name || "") && !s.flags.includes(l.name)) s.flags.push(l.name);
+    else if (l.type === "draft" && l.file && !s.drafts.includes(l.file)) s.drafts.push(l.file);
+    else if (l.type === "map" && /^\w+$/.test(l.map || "")) (s.maps[l.map] = s.maps[l.map] || new Set()).add(l.node || "");
+  }));
+  if (!s.drafts.includes("drafts/" + name + ".md")) s.drafts.push("drafts/" + name + ".md");
+  // The scenes that are mostly this quest's, as against a hub it passes through.
+  s.home = Object.keys(s.labels).filter(f => s.labels[f].size >= HOME_LINKS).map(f => path.basename(f, ".txt"));
+  s.cardText = [s.title].concat((b.b.cards || []).filter(c => c.status !== "cut").map(c => [c.title, c.text].join("\n"))).join("\n");
+  s.named = [...new Set([name, ...s.home])];
+  return s;
+}
+const slug = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "name";
+function wordRe(names) {
+  if (!names.length) return null;
+  return new RegExp("(?<![\\p{L}\\p{N}_])(?:" + names.slice().sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+")).join("|") + ")(?![\\p{L}\\p{N}_])", "u");
+}
+// A test for one file's lines: each person's weak names join in only when a strong one is somewhere in that file.
+function matcher(who, text) {
+  const names = [], found = [];
+  who.forEach(p => {
+    const s = wordRe(p.strong);
+    if (s ? !s.test(text) : !(p.weak.length && wordRe(p.weak).test(text))) return;
+    names.push(...p.strong, ...p.weak); found.push(p.title);
+  });
+  const re = wordRe(names);
+  return re ? { re, found } : null;
+}
+
+// ---------- cutting files into passages ----------
+function cut(text, kind) {
+  const lines = text.split("\n"), head = kind === "scene" ? /^\s*\*label\s+(\S+)/ : /^#{1,6}\s+(.+)/;
+  const out = []; let c = { name: TOP, from: 1, lines: [] };
+  lines.forEach((l, i) => {
+    const m = l.match(head);
+    if (m) { if (c.lines.length) out.push(c); c = { name: m[1].trim(), from: i + 1, lines: [] }; }
+    c.lines.push(l);
+  });
+  out.push(c);
+  return out;
+}
+// Only the lines round each mention, for a long passage. The first lines are always kept: they hold the label and the page title.
+function trim(sec, hit) {
+  if (sec.lines.join("\n").length <= LONG) return sec.lines.join("\n").trimEnd();
+  const keep = new Array(sec.lines.length).fill(false);
+  for (let i = 0; i < Math.min(4, keep.length); i++) keep[i] = true;
+  sec.lines.forEach((l, i) => { if (hit(l)) for (let j = Math.max(0, i - AROUND); j <= Math.min(keep.length - 1, i + AROUND); j++) keep[j] = true; });
+  const out = []; let gap = 0;
+  keep.forEach((y, i) => {
+    if (!y) { gap++; return; }
+    if (gap) { out.push("[... " + gap + " lines left out ...]"); gap = 0; }
+    out.push(sec.lines[i]);
+  });
+  if (gap) out.push("[... " + gap + " lines left out ...]");
+  return out.join("\n").trimEnd();
+}
+// The passages of one file that name the characters, or null. A scene's *comment lines do not count as a mention.
+// For a board: labels is the set of linked labels in this scene, docNames the names a document would use for it; boardTitles the boards that asked.
+function passages(abs, kind, who, labels, docNames, boardTitles) {
+  const text = read(abs), m = matcher(who.filter(p => !p.board && !p.town), text), dre = docNames && docNames.length ? wordRe(docNames) : null;
+  if (!m && !labels && !(dre && dre.test(text))) return null;
+  const hit = l => !(kind === "scene" && /^\s*\*comment\b/.test(l)) && ((m && m.re.test(l)) || (dre && dre.test(l)));
+  const linked = s => !!labels && labels.has(s.name.toLowerCase());
+  const secs = cut(text, kind), own = secs.map(s => linked(s) || s.lines.some(hit)), on = own.slice(), matched = own.filter(Boolean).length;
+  if (!matched) return null;
+  for (let i = 1; i < secs.length - 1; i++) if (!own[i] && own[i - 1] && own[i + 1] && secs[i].lines.join("\n").length <= BRIDGE) on[i] = true;
+  const used = secs.filter((s, i) => on[i]);
+  const unit = kind === "scene" ? "label" : "section";
+  const part = used.map(s => "--- " + unit + ": " + s.name + " (from line " + s.from + ") ---\n" + (linked(s) ? s.lines.join("\n").trimEnd() : trim(s, hit))).join("\n\n") +
+    (used.length < secs.length ? "\n\n[" + (secs.length - used.length) + " other " + unit + "s of this file are not included]" : "");
+  const share = part.length / Math.max(1, text.length);
+  return { text, part, matched, total: secs.length, share, found: (m ? m.found : []).concat(labels || (dre && dre.test(text)) ? boardTitles || [] : []), unit };
+}
+
+// ---------- blocks of data files ----------
+// The source of the object that holds the line `id: "x"` (or, for a key, the line `x: {`): from its opening brace to the closing one at the same indent.
+function blockAt(lines, i, open) {
+  let s = i;
+  if (open) { while (s >= 0 && !/^\s*\{\s*(\/\/.*)?$/.test(lines[s]) && !/^\s*\{\s*id:/.test(lines[s])) s--; if (s < 0) return ""; }
+  const ind = lines[s].match(/^\s*/)[0];
+  if (/\},?\s*$/.test(lines[s]) && lines[s].trim().startsWith("{")) return lines[s];
+  let e = s + 1;
+  while (e < lines.length && !(lines[e].startsWith(ind + "}") )) e++;
+  return lines.slice(s, e + 1).join("\n");
+}
+function loreBlock(p) {
+  if (!p.file) return "";
+  const lines = read(p.file).split("\n"), i = lines.findIndex(l => new RegExp('\\bid:\\s*"' + p.id + '"').test(l));
+  return i < 0 ? "" : blockAt(lines, i, true);
+}
+function questBlocks(who) {
+  const lines = read(path.join(GAME, "quest-data.js")).split("\n"), out = [];
+  lines.forEach((l, i) => {
+    const m = l.match(/^\s*(?:\{\s*)?id:\s*"([\w-]+)"/);
+    if (!m) return;
+    const text = blockAt(lines, i, true), mt = text && matcher(who, text);
+    if (mt) out.push({ id: m[1], title: (text.match(/title:\s*"([^"]+)"/) || [])[1] || m[1].replace(/_/g, " "), text, found: mt.found });
+  });
+  return out;
+}
+// rp-data.js: the character's own sheet and the scenes written for them (top-level keys that are, or begin with, their id or first name, or that name them as the character).
+function rpBlocks(p) {
+  if (!p.file) return [];
+  const lines = read(path.join(GAME, "rp-data.js")).split("\n"), first = p.id.split("_")[0], out = [];
+  lines.forEach((l, i) => {
+    const m = l.match(/^ {4}(\w+): \{\s*$/);
+    if (!m) return;
+    const text = blockAt(lines, i, false);
+    if (m[1] === p.id || m[1].startsWith(p.id + "_") || new RegExp('\\b(?:character|char|npc|npcId|who):\\s*"' + p.id + '"').test(text) || (p.id.includes("_") && first.length > 3 && m[1].startsWith(first + "_"))) out.push({ key: m[1], text });
+  });
+  return out;
+}
+function statLines(p) {
+  const words = [...new Set([p.slug, ...p.strong.concat(p.weak).filter(n => !/\s/.test(n)).map(slug)])].filter(w => w.length > 3);
+  if (!words.length) return [];
+  const re = new RegExp("^\\*create\\s+(?:\\w+_)?(?:" + words.join("|") + ")(?:_\\w+)?\\s");
+  return read(path.join(SCENES, "startup.txt")).split("\n").filter(l => re.test(l));
+}
+
+// ---------- boards ----------
+function boardText(b, cards) {
+  const title = {}; (b.cards || []).forEach(c => { title[c.id] = c.title || c.id; });
+  return cards.map(c => {
+    const out = (b.threads || []).filter(t => t.from === c.id || (t.dir === "both" && t.to === c.id)).map(t => "    -> " + (title[t.from === c.id ? t.to : t.from] || "?") + (t.label ? ' ("' + t.label + '")' : ""));
+    const links = (c.links || []).map(l => l.type === "scene" ? "scene " + l.file + " " + (l.label || "") : l.type === "flag" ? "flag " + l.name + (l.value ? " = " + l.value : "") : l.type === "draft" ? "draft " + l.file + " # " + (l.section || "") : l.type === "map" ? "map " + l.map + " " + (l.node || "") : "").filter(Boolean);
+    return "* [" + (c.status || "no status") + "] " + (c.title || "(untitled)") + (c.text ? "\n" + c.text.split("\n").map(l => "    " + l).join("\n") : "") + (links.length ? "\n    links: " + links.join("; ") : "") + (out.length ? "\n" + out.join("\n") : "");
+  }).join("\n\n");
+}
+function boards() {
+  const dir = path.join(RQ, "boards");
+  return (fs.existsSync(dir) ? walk(dir, ".json") : []).map(f => { try { return { abs: f, name: path.basename(f, ".json"), b: JSON.parse(read(f)) }; } catch (e) { return null; } }).filter(Boolean);
+}
+// Drafts whose board is mostly built: { "drafts/x.md": true }.
+function builtDrafts(bs) {
+  const out = {};
+  const mostly = xs => xs.length && xs.filter(s => s === "built").length >= xs.length * 0.7;
+  bs.forEach(({ name, b }) => {
+    // drafts/<board name>.md is that board's draft even when no card links to it.
+    if (mostly((b.cards || []).map(c => c.status).filter(s => s && s !== "cut"))) out["drafts/" + name + ".md"] = true;
+    const cards = (b.cards || []).filter(c => c.status && c.status !== "cut" && (c.links || []).some(l => l.type === "draft")), by = {};
+    cards.forEach(c => c.links.forEach(l => { if (l.type === "draft") (by[l.file] = by[l.file] || []).push(c.status); }));
+    Object.keys(by).forEach(f => { if (mostly(by[f])) out[f] = true; });
+  });
+  return out;
+}
+
+// Where each flag is created, set and read in the scenes (the dev hub left out). Sets are quoted; reads are counted per file, since a stage flag is read everywhere.
+function flagText(flags) {
+  const re = new RegExp("\\b(" + flags.join("|") + ")\\b", "g"), info = {}, inner = /[$@]?!{0,2}\{[^}]*\}/g;
+  flags.forEach(f => { info[f] = { made: "", sets: [], reads: {} }; });
+  read(path.join(SCENES, "startup.txt")).split("\n").forEach(l => { const m = l.match(/^\*create\s+(\w+)\s+(.*)/); if (m && info[m[1]]) info[m[1]].made = m[2].trim(); });
+  gameScenes().forEach(abs => {
+    const text = read(abs), file = path.relative(SCENES, abs).split(path.sep).join("/");
+    if (text.search(re) < 0) return;
+    text.split("\n").forEach((raw, i) => {
+      const t = raw.trim();
+      if (!t || /^\*comment\b/.test(t) || t.search(re) < 0) return;
+      const c = t.match(/^\*(set|rand|input_text|input_number|temp)\s+(\w+)\s*(.*)$/), mine = c && info[c[2]];
+      if (mine) mine.sets.push(file + ":" + (i + 1) + "  " + t);
+      const scan = c ? c[3] : t.startsWith("*") ? t : (t.match(inner) || []).join(" ");
+      new Set(scan.match(re) || []).forEach(n => { if (!(mine && n === c[2])) info[n].reads[file] = (info[n].reads[file] || 0) + 1; });
+    });
+  });
+  return flags.map(f => {
+    const x = info[f], r = Object.keys(x.reads);
+    return f + (x.made ? " (starts as " + x.made + ")" : " (not created in the game yet)") + "\n" +
+      (x.sets.length ? x.sets.slice(0, SETS_SHOWN).map(s => "    set  " + s).join("\n") + (x.sets.length > SETS_SHOWN ? "\n    ... and " + (x.sets.length - SETS_SHOWN) + " more sets" : "") : "    never set in a scene") +
+      "\n    read " + (r.length ? r.map(n => n + " (" + x.reads[n] + ")").join(", ") : "in no scene");
+  }).join("\n");
+}
+// The dungeon places a board links to, with the designer's notes on them.
+function mapItem(name, nodes) {
+  const f = path.join(GAME, "dungeons", name + ".js");
+  if (!fs.existsSync(f)) return null;
+  const lines = read(f).split("\n"), nf = path.join(RQ, "dungeon_notes", name + ".json"), want = [...nodes].filter(Boolean);
+  let notes = {}; try { notes = JSON.parse(read(nf)).places || {}; } catch (e) { /* no notes for this map */ }
+  const part = want.map(n => {
+    const i = lines.findIndex(l => new RegExp('^\\s*"?' + n + '"?:\\s*\\{').test(l));
+    const at = i < 0 ? n + ": not on the map yet" : /\}\s*,?\s*(\/\/.*)?$/.test(lines[i]) ? lines[i].trim() : blockAt(lines, i, false);
+    const note = notes[n]; return at + (note ? "\n    designer's note: " + (typeof note === "string" ? note : JSON.stringify(note)) : "");
+  }).join("\n");
+  const modes = { whole: read(f).trimEnd() }; if (part) modes.part = part;
+  return item("web/mygame/dungeons/" + name + ".js", "Dungeon places", name, want.length ? want.length + " linked places" : "the whole map is linked", modes, part ? "part" : "whole");
+}
+const gameScenes = () => walk(SCENES, ".txt", (p, e) => e.name === "startup_parts" || e.name === "startup.txt" || e.name === "dev_hub.txt" || /\.generated\./.test(e.name));
+
+// ---------- towns ----------
+function towns() {
+  const hubs = [], title = id => (loreEntries().find(e => e.category === "places" && e.id === id) || {});
+  (function look(dir) {
+    fs.readdirSync(dir, { withFileTypes: true }).filter(e => e.isDirectory() && e.name !== "startup_parts").forEach(e => {
+      const d = path.join(dir, e.name), hub = path.join(d, e.name.toLowerCase() + ".txt"), key = e.name.toLowerCase();
+      if (fs.existsSync(hub) && title(key).title) hubs.push({ key, dir: d, hub });
+      look(d);
+    });
+  })(SCENES);
+  const dirs = new Set(hubs.map(h => h.dir)), list = hubs.map(h => ({ key: h.key, hub: h.hub, dir: h.dir, files: walk(h.dir, ".txt", (p, e) => e.isDirectory() && dirs.has(p)), inside: hubs.filter(x => path.dirname(x.dir) === h.dir).map(x => x.key) }));
+  const pv = list.find(t => t.key === "port_valen");
+  if (pv) DISTRICTS.forEach(d => {
+    const f = path.join(pv.dir, "port_valen_" + d + ".txt");
+    if (fs.existsSync(f) && title(d).title) { list.push({ key: d, hub: f, dir: null, files: [f], inside: [], of: "port_valen" }); pv.inside.push(d); }
+  });
+  return list.map(t => {
+    const e = title(t.key), tagged = people().some(p => p.tags.includes(e.title)) ? e.title : e.tags[0] || e.title;
+    return Object.assign(t, { id: "town:" + t.key, slug: t.key + "_town", title: e.title, tag: tagged, tags: [], sub: (t.of ? "district of Port Valen, " : "town, ") + t.files.length + " scene file" + (t.files.length === 1 ? "" : "s"), lore: e });
+  });
+}
+// Who and what belongs to a town: entries whose first town or district tag is its own. Port Valen also takes its file's entries that name no other town.
+function townLore(t, category) {
+  const all = towns(), tagOf = new Map(all.map(x => [x.tag, x]));
+  return loreEntries().filter(e => {
+    if (e.category !== category) return false;
+    if (e.id === t.key) return true;
+    if (category === "places" && all.some(x => x.key === e.id)) return false;
+    const home = e.tags.map(g => tagOf.get(g)).find(Boolean);
+    if (category === "places" && !home) return t.key === "port_valen" && /lorebook-port-valen/.test(e.file) && !e.tags.includes("Regional");
+    if (home) return home.key === t.key || (t.key === "port_valen" && home.of === "port_valen");
+    return t.key === "port_valen" && /lorebook-port-valen/.test(e.file);
+  });
+}
+// The guide to a town's files: page titles and the *comment block at the head of each file, which says what the place is, who keeps it and when it is open.
+function placeGuide(t) {
+  return t.files.map(f => {
+    const lines = read(f).split("\n"), pages = [...new Set(lines.filter(l => l.includes("◈")).map(l => l.replace(/\[\/?[a-z]\]/g, "").replace(/^.*?◈\s*/, "").trim()))], head = [];
+    for (const l of lines) { if (!/^\*comment\b/.test(l)) { if (l.trim() || head.length) break; continue; } const c = l.replace(/^\*comment\s?/, "").trim(); if (c && !/^[=━─-]+$/.test(c)) head.push(c); }
+    const note = head.join(" ");
+    return path.relative(SCENES, f).split(path.sep).join("/") + (f === t.hub ? "  (THE HUB)" : "") + "  ~" + k(tokens(read(f))) + " tokens" +
+      (pages.length ? "\n    pages: " + pages.slice(0, 14).join("; ") + (pages.length > 14 ? "; and " + (pages.length - 14) + " more" : "") : "") +
+      (note ? "\n    " + (note.length > HEAD_NOTE ? note.slice(0, HEAD_NOTE).replace(/\s\S*$/, "") + " ..." : note) : "");
+  }).join("\n\n");
+}
+function townFacts(t) {
+  const out = [], ow = read(path.join(GAME, "overworld-data.js")).split("\n"), at = ow.findIndex((l, i) => /^\s*"?\w+"?:\s*\{/.test(l) && (l + (ow[i + 1] || "")).includes('name: "' + t.title + '"'));
+  if (at >= 0) out.push("On the map (overworld-data.js):\n" + (/\},?\s*$/.test(ow[at]) ? ow[at] : blockAt(ow, at, false)));
+  const box = {}; box.window = box; vm.createContext(box); vm.runInContext(read(path.join(GAME, "world-data.generated.js")), box);
+  const W = box.WORLD_DATA, id = Object.keys(W.tiles).find(x => W.tiles[x].name === t.title);
+  if (id) {
+    const w = W.tiles[id], by = {}, name = g => g.replace(/_/g, " ");
+    Object.keys(W.goods).forEach(g => (W.goods[g].makers || []).forEach(m => { if (m.tile === id) (by[m.tier] = by[m.tier] || []).push(name(g)); }));
+    out.push("Population: " + w.pop + ". Nearest by road: " + w.near.slice(0, 8).map(n => W.tiles[n[0]].name + " " + n[1] + " miles").join(", ") + ".");
+    if (Object.keys(by).length) out.push("Makes for trade: " + Object.keys(by).map(x => by[x].join(", ") + " (" + x + ")").join("; ") + ".");
+  }
+  const files = t.files.map(f => path.relative(SCENES, f).split(path.sep).join("/").replace(/\.txt$/, ""));
+  const pics = read(path.join(GAME, "scenery.js")).split("\n").map(l => l.match(/^\s*"([^"]+)":\s*"([^"]+)",?/)).filter(m => m && files.includes(m[1])).map(m => "    " + m[1] + ": " + m[2]);
+  if (pics.length) out.push("Backdrop picture of each scene:\n" + pics.join("\n"));
+  return out.join("\n\n");
+}
+// The pages of a file too big to send whole: every label that prints a place title.
+function titledPages(f) {
+  const secs = cut(read(f), "scene"), on = secs.filter(s => s.lines.some(l => l.includes("◈")));
+  return on.length ? on.map(s => "--- label: " + s.name + " (from line " + s.from + ") ---\n" + s.lines.join("\n").trimEnd()).join("\n\n") + "\n\n[" + (secs.length - on.length) + " other labels of this file are not included]" : "";
+}
+function addTown(t, items, bs, core, built) {
+  const has = key => items.find(i => i.key === key), short = f => path.relative(SCENES, f).split(path.sep).join("/");
+  items.push(item("guide:" + t.key, "Town", t.title + ": guide to its places", t.files.length + " scene file" + (t.files.length === 1 ? "" : "s") + ": page titles and what each holds", { whole: placeGuide(t) }, "whole"));
+  const facts = townFacts(t);
+  if (facts) items.push(item("facts:" + t.key, "Town", t.title + ": map, trade and picture facts", "overworld, world and scenery data", { whole: facts }, "whole"));
+  [["places", "places"], ["people", "people"]].forEach(([cat, word]) => {
+    const es = townLore(t, cat).filter(e => !has("lore:" + e.id)), text = es.map(loreBlock).filter(Boolean).join("\n");
+    if (text) items.push(item("town" + cat + ":" + t.key, "Town", t.title + ": lorebook, " + word, es.map(e => e.title).join(", "), { whole: text }, "whole"));
+  });
+  const qs = questBlocks([{ title: t.title, strong: t.strong, weak: [] }]).filter(q => !has("quest:" + q.id));
+  if (qs.length) items.push(item("townquests:" + t.key, "Quest log", t.title + ": quests that name it", qs.map(q => q.title).join(", "), { whole: qs.map(q => q.text).join("\n") }, "whole"));
+  // The hub first, then every place, then a scene elsewhere with the town's own name (Alderford's prologue).
+  const extra = gameScenes().filter(f => !t.files.includes(f) && path.basename(f, ".txt").toLowerCase() === t.key);
+  [t.hub].concat(t.files.filter(f => f !== t.hub), extra).forEach(f => {
+    const isHub = f === t.hub, text = read(f), old = has(rel(f)), big = text.length > WHOLE_MAX / 2;
+    if (old) { if (isHub && text.length <= WHOLE_MAX) old.mode = "whole"; old.note += " · " + (isHub ? t.title + "'s hub" : "in " + t.title); return; }
+    const modes = { whole: text.trimEnd() }, pages = big ? titledPages(f) : "";
+    if (pages) modes.part = pages;
+    items.push(item(rel(f), "Scenes", short(f), isHub ? "the hub" : extra.includes(f) ? "outside the town's folder" : "in " + t.title, modes, !isHub ? "off" : text.length <= WHOLE_MAX || !pages ? "whole" : "part"));
+  });
+  const own = new Set(t.files.map(short));
+  bs.forEach(({ abs, name, b }) => {
+    const cards = (b.cards || []).filter(c => (c.links || []).some(l => l.type === "scene" && own.has(l.file)));
+    if (cards.length && !has(rel(abs))) items.push(item(rel(abs), "Story boards", b.title || name, cards.length + " of " + b.cards.length + " cards link to " + t.title, { part: boardText(b, cards), whole: boardText(b, b.cards) }, "off"));
+  });
+  // Documents: one with a heading about the town, or named after it, goes in; one that only mentions it often is listed.
+  const re = wordRe(t.strong);
+  walk(RQ, ".md", (p, e) => /\.review\.md$/.test(e.name)).forEach(f => {
+    const s = path.relative(RQ, f).split(path.sep).join("/"), r = has(rel(f)) ? null : passages(f, "doc", [{ title: t.title, strong: t.strong, weak: [] }]);
+    if (!r) return;
+    const headed = cut(r.text, "doc").some(x => re.test(x.name)), named = new RegExp("(^|_)" + t.key + "(_|$)").test(slug(path.basename(f, ".md")));
+    if (!headed && !named && r.matched < 3) return;
+    const why = core.has(rel(f)) ? "already in the planning bundle" : built[s] ? "built: the scene replaces it" : !headed && !named ? "only mentions it" : "";
+    items.push(item(rel(f), "Documents and drafts", s, r.matched + " of " + r.total + " sections" + (why ? " · " + why : ""), { part: r.part, whole: r.text.trimEnd() }, why ? "off" : named && r.text.length <= WHOLE_MAX ? "whole" : "part"));
+  });
+}
+
+// ---------- the plan: every item, what each mode costs, and the mode it starts in ----------
+function coreFiles() {
+  try { return new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "planning_bundle.json"), "utf8")).groups.core); } catch (e) { return new Set(); }
+}
+function item(key, group, title, note, modes, mode) { return { key, group, title, note, modes, mode }; }
+function fileItem(abs, kind, group, title, who, r, why) {
+  const named = who.some(p => (p.board ? p.named : [p.slug]).some(n => new RegExp("(^|_)" + slug(n) + "(_|$)").test(slug(path.basename(abs).replace(/\.\w+$/, "")))));
+  const modes = { part: r.part, whole: r.text.trimEnd() };
+  const full = r.text.length <= WHOLE_MAX && (named || r.share >= WHOLE_SHARE);
+  // A document that only has a board's name in its title can still be about something else: a scene or document named after it goes whole.
+  const note = r.matched + " of " + r.total + " " + r.unit + (r.total === 1 ? "" : "s") + (who.length > 1 ? " · " + r.found.join(", ") : "") + (why ? " · " + why : "");
+  return item(rel(abs), group, title, note, modes, why ? "off" : full ? "whole" : "part");
+}
+function plan(ask, names) {
+  const who = resolve(ask, names), items = [], core = coreFiles(), bs = boards(), built = builtDrafts(bs);
+  const subs = who.filter(p => p.board), places = who.filter(p => p.town), chars = who.filter(p => !p.board && !p.town);
+  subs.forEach(s => {
+    const here = new Set(chars.map(p => p.id)), lore = loreEntries().filter(e => !here.has(e.id) && wordRe(e.strong).test(s.cardText));
+    const text = lore.map(loreBlock).filter(Boolean).join("\n");
+    if (text) items.push(item("boardlore:" + s.board.name, "Lorebook", s.title + ": entries its cards name", lore.map(e => e.title).join(", "), { whole: text }, "whole"));
+    if (s.flags.length) items.push(item("flags:" + s.board.name, "Flags", s.title + ": what its flags do", s.flags.length + " flags, where each is set and read", { whole: flagText(s.flags) }, "whole"));
+  });
+  chars.forEach(p => {
+    const lore = loreBlock(p);
+    if (lore) items.push(item("lore:" + p.id, "Character", p.title + ": lorebook entry", rel(p.file), { whole: lore }, "whole"));
+    rpBlocks(p).forEach(r => items.push(item("rp:" + r.key, "Character", p.title + ": roleplay sheet " + r.key, "web/mygame/rp-data.js", { whole: r.text }, "whole")));
+    const st = statLines(p);
+    if (st.length) items.push(item("stats:" + p.id, "Character", p.title + ": stats named after them", st.length + " in startup.txt", { whole: st.join("\n") }, "whole"));
+  });
+  const quests = questBlocks(chars), flags = [...new Set(subs.flatMap(s => s.flags))];
+  if (flags.length) questBlocks([{ title: "", strong: flags, weak: [] }]).forEach(q => { if (!quests.some(x => x.id === q.id)) quests.push(q); });
+  quests.forEach(q => items.push(item("quest:" + q.id, "Quest log", q.title, "web/mygame/quest-data.js · " + q.id, { whole: q.text }, "whole")));
+  const asked = f => {
+    const n = path.relative(SCENES, f).split(path.sep).join("/"), by = subs.filter(s => s.labels[n]);
+    return by.length ? { labels: new Set(by.flatMap(s => [...s.labels[n]])), titles: by.map(s => s.title) } : {};
+  };
+  gameScenes().map(f => { const a = asked(f); return { f, r: passages(f, "scene", who, a.labels, null, a.titles) }; }).filter(x => x.r)
+    .sort((a, b) => (b.f.includes(path.sep + "prologue" + path.sep) - a.f.includes(path.sep + "prologue" + path.sep)) || b.r.matched - a.r.matched || (a.f < b.f ? -1 : 1))
+    .forEach(({ f, r }) => items.push(fileItem(f, "scene", "Scenes", path.relative(SCENES, f).split(path.sep).join("/"), who, r)));
+  subs.forEach(s => items.push(item(rel(s.board.abs), "Story boards", s.title, "all " + (s.board.b.cards || []).length + " cards", { whole: boardText(s.board.b, s.board.b.cards || []) }, "whole")));
+  subs.forEach(s => Object.keys(s.maps).forEach(m => { const it = mapItem(m, s.maps[m]); if (it && !items.some(i => i.key === it.key)) items.push(it); }));
+  bs.filter(x => !subs.some(s => s.board.name === x.name)).forEach(({ abs, name, b }) => {
+    const raw = [b.title].concat((b.cards || []).map(c => [c.title, c.text].join("\n"))).join("\n"), m = matcher(chars, raw);
+    if (!m) return;
+    const cards = (b.cards || []).filter(c => m.re.test([c.title, c.text].join("\n")));
+    if (!cards.length && !m.re.test(b.title || "")) return;
+    const all = (b.cards || []).length;
+    items.push(item(rel(abs), "Story boards", b.title || name, cards.length + " of " + all + " cards", { part: boardText(b, cards), whole: boardText(b, b.cards || []) }, cards.length >= all * WHOLE_SHARE ? "whole" : "part"));
+  });
+  const docNames = [...new Set(subs.flatMap(s => s.named.filter(n => n.includes("_")).concat(s.title.split(/[·→]/).map(x => x.trim()).filter(x => /\s/.test(x)))))];
+  const isDraft = f => subs.filter(s => s.drafts.includes(path.relative(RQ, f).split(path.sep).join("/")));
+  const linkedDraft = f => { const by = isDraft(f), text = by.length ? read(f) : ""; return by.length ? { text, part: text.trimEnd(), matched: 1, total: 1, share: 1, found: by.map(s => s.title), unit: "section" } : null; };
+  walk(RQ, ".md", (p, e) => /\.review\.md$/.test(e.name)).map(f => ({ f, r: passages(f, "doc", who, null, docNames, subs.map(s => s.title)) || linkedDraft(f) })).filter(x => x.r).sort((a, b) => b.r.matched - a.r.matched).forEach(({ f, r }) => {
+    const short = path.relative(RQ, f).split(path.sep).join("/");
+    if (isDraft(f).length) { const t = r.text.trimEnd(); items.push(item(rel(f), "Documents and drafts", short, "the board's own draft" + (built[short] ? " · built: the scene replaces it" : ""), { whole: t }, built[short] ? "off" : "whole")); return; }
+    items.push(fileItem(f, "doc", "Documents and drafts", short, who, r, core.has(rel(f)) ? "already in the planning bundle" : built[short] ? "built: the scene replaces it" : ""));
+  });
+  places.forEach(t => addTown(t, items, bs, core, built));
+  // Data files that name them but hold no text worth cutting: listed in the bundle by name.
+  const also = fs.readdirSync(GAME).filter(f => f.endsWith(".js") && !/^(lorebook-|quest-data|rp-data|mygame\.js|names-data)/.test(f)).filter(f => matcher(chars, read(path.join(GAME, f)))).map(f => "web/mygame/" + f);
+  const here = new Set(who.map(p => p.id));
+  const cast = subs.flatMap(s => people().filter(p => matcher([p], s.cardText)).map(p => p.id));
+  const near = [...new Set(cast.concat(chars.flatMap(p => p.see)))].filter(i => !here.has(i)).map(i => people().find(p => p.id === i)).filter(Boolean).map(p => ({ id: p.id, title: p.title, sub: p.sub }));
+  // A town offers the towns or districts inside it and the people who live there; a whole city's people would be too many to offer.
+  places.forEach(t => {
+    const add = x => { if (!here.has(x.id) && !near.some(n => n.id === x.id)) near.push({ id: x.id, title: x.title, sub: x.sub }); }, folk = townLore(t, "people").map(e => people().find(p => p.id === e.id));
+    towns().filter(x => t.inside.includes(x.key)).forEach(add);
+    if (folk.length <= 20) folk.forEach(add);
+  });
+  const order = ["Story boards", "Town", "Character", "Lorebook", "Quest log", "Flags", "Scenes", "Dungeon places", "Documents and drafts"], at = i => subs.length || i.group !== "Story boards" ? order.indexOf(i.group) : 5.5;
+  items.sort((a, b) => at(a) - at(b));   // a picked board comes first; boards that only name a character come after their scenes
+  return { who, items, also, near };
+}
+// The page's view of a plan: sizes instead of text.
+function summary(ask, names) {
+  const p = plan(ask, names);
+  return {
+    who: p.who.map(w => ({ id: w.id, title: w.title, sub: w.sub, names: w.board || w.town ? undefined : w.strong.concat(w.weak) })), near: p.near, also: p.also, file: outName(p.who),
+    items: p.items.map(i => ({ key: i.key, group: i.group, title: i.title, note: i.note, mode: i.mode, sizes: Object.keys(i.modes).reduce((o, m) => { o[m] = tokens(i.modes[m]); return o; }, {}) }))
+  };
+}
+function outName(who) {
+  const all = who.map(p => p.slug).join("_");
+  return "dist/" + (all.length > 70 ? who[0].slug + "_and_" + (who.length - 1) + "_more" : all) + "_context.txt";
+}
+
+// ---------- writing ----------
+function build(ask, names, modes) {
+  const p = plan(ask, names), chosen = [], left = [];
+  if (!p.who.length) throw new Error("nothing picked");
+  p.items.forEach(i => {
+    const m = modes && modes[i.key] !== undefined ? modes[i.key] : i.mode;
+    if (m === "off") left.push(i);
+    else if (i.modes[m] === undefined) throw new Error('"' + i.title + '" has no "' + m + '" form');
+    else chosen.push({ i, m, text: i.modes[m] });
+  });
+  if (!chosen.length) throw new Error("nothing is ticked");
+  const how = c => c.m === "part" ? "only the parts that matter here" : "in full", out = [];
+  out.push("CONTEXT BUNDLE: " + p.who.map(w => w.title).join(", "));
+  out.push("What this game (a ChoiceScript open-world fantasy life simulator) already holds about the " + (p.who.length > 1 ? "subjects" : "subject") + " below. It goes with the planning bundle, which has the writing and quest rules.");
+  out.push("Scene text is taken from the built game and is canon. Where a document or board disagrees with a scene, the scene is right.");
+  out.push("Built " + new Date().toISOString().slice(0, 10) + " by tools/build_context_bundle.js.\n");
+  out.push(p.who.length > 1 ? "SUBJECTS" : "SUBJECT");
+  p.who.forEach(w => out.push("  " + w.title + (w.sub ? " (" + w.sub + ")" : "") + (w.board ? "; cards are marked built, planned, idea, question or cut. A card's mark can be out of date: if a scene shows it, it is built." : w.town ? "; its guide lists every scene file it has, included here or not." : "; looked for: " + w.strong.concat(w.weak).join(", "))));
+  out.push("\nCONTENTS");
+  let g = "";
+  chosen.forEach(c => { if (c.i.group !== g) { g = c.i.group; out.push("  " + g); } out.push("    " + c.i.title + " (" + how(c) + ", ~" + k(tokens(c.text)) + " tokens)"); });
+  if (left.length || p.also.length) {
+    out.push("\nALSO RELATED, NOT INCLUDED (ask for one if you need it)");
+    left.forEach(i => out.push("    " + i.title + (i.note ? " (" + i.note + ")" : "")));
+    p.also.forEach(f => out.push("    " + f));
+  }
+  if (p.near.length) out.push("\nCONNECTED (some may have a lorebook entry below, but their scenes were not gathered)\n    " + p.near.map(n => n.title + (n.sub ? " (" + n.sub + ")" : "")).join("\n    "));
+  chosen.forEach(c => out.push("\n\n===== " + c.i.group.toUpperCase() + ": " + c.i.title + " =====\n" + (c.i.group === "Scenes" || c.i.group === "Documents and drafts" ? "(" + c.i.key + ", " + how(c) + ")\n" : "") + c.text));
+  const text = out.join("\n") + "\n", file = outName(p.who), abs = path.join(ROOT, file);
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  fs.writeFileSync(abs, text);
+  return { file, abs, tokens: tokens(text), items: chosen.length, left: left.length };
+}
+
+// What the page's picker lists: the towns, every character, then every board.
+function choices() {
+  return towns().map(t => ({ id: t.id, title: t.title, sub: t.sub, tags: [] })).concat(people().map(c => ({ id: c.id, title: c.title, sub: c.sub, tags: c.tags }))).concat(boards().map(b => ({ id: "board:" + b.name, title: b.b.title || b.name, sub: "story board, " + (b.b.cards || []).length + " cards", tags: [b.name.replace(/_/g, " ")] })));
+}
+
+module.exports = { people, towns, choices, plan, summary, build };
+
+if (require.main === module) {
+  const args = process.argv.slice(2), ask = args.filter(a => !a.startsWith("--"));
+  try {
+    const odd = args.find(a => a.startsWith("--") && a !== "--people" && a !== "--towns" && a !== "--list");
+    if (odd) throw new Error("unknown argument " + odd);
+    if (args.includes("--people")) people().forEach(p => console.log(p.id.padEnd(26) + p.title + (p.sub ? "  (" + p.sub + ")" : "")));
+    else if (args.includes("--towns")) towns().forEach(t => console.log(t.id.padEnd(26) + t.title + "  (" + t.sub + ")"));
+    else if (!ask.length) throw new Error("name a character, board or town: node tools/build_context_bundle.js rennick   or   board:nine_court   or   town:esthorpe   (--people and --towns list them)");
+    else if (args.includes("--list")) {
+      const s = summary(ask); let g = "", total = 0;
+      s.items.forEach(i => {
+        if (i.group !== g) console.log("\n" + (g = i.group));
+        if (i.mode !== "off") total += i.sizes[i.mode];
+        console.log("  [" + i.mode.padEnd(5) + "] " + i.title + "  " + Object.keys(i.sizes).map(m => m + " " + k(i.sizes[m])).join(", ") + "  (" + i.note + ")");
+      });
+      console.log("\n~" + k(total) + " tokens as it stands. Connected: " + (s.near.map(n => n.id).join(", ") || "none") + (s.also.length ? ". Also named in: " + s.also.join(", ") : ""));
+    } else { const r = build(ask); console.log("Wrote " + r.file + ": " + r.items + " items, ~" + k(r.tokens) + " tokens (" + r.left + " left out)."); }
+  } catch (e) { console.error(e.message); process.exit(1); }
+}

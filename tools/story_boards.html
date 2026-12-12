@@ -110,6 +110,29 @@
   #playOver.on { display: flex; }
   #playOver .bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--panel); border: 1px solid var(--line); border-bottom: none; border-radius: 6px 6px 0 0; }
   #playOver .bar span { flex: 1; color: var(--dim); }
+  #bunOver { position: fixed; inset: 0; z-index: 50; display: none; background: rgba(0,0,0,0.6); padding: 24px 5vw; }
+  #bunOver.on { display: grid; }
+  #bunBox { display: grid; grid-template-rows: auto 1fr auto; min-height: 0; max-width: 1180px; width: 100%; margin: 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+  #bunBox .bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  #bunBox .bar.foot { border-bottom: none; border-top: 1px solid var(--line); }
+  #bunBox .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  #bunCols { display: grid; grid-template-columns: 300px 1fr; min-height: 0; }
+  #bunWho, #bunItems { overflow: auto; padding: 10px 12px; }
+  #bunWho { border-right: 1px solid var(--line); }
+  #bunWho > input { width: 100%; }
+  #bunHits div { padding: 4px 6px; cursor: pointer; border-bottom: 1px solid #2d261d; }
+  #bunHits div:hover, #bunHits div.on { background: #2d261d; }
+  .bunP { margin-top: 8px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; }
+  .bunP .t { display: flex; justify-content: space-between; gap: 6px; font-weight: 600; margin-bottom: 4px; }
+  .bunP .t button { padding: 0 6px; }
+  .bunP input { width: 100%; }
+  #bunItems h3 { margin: 12px 0 4px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brass); }
+  #bunItems h3:first-child { margin-top: 0; }
+  .bunI { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 4px 0; border-bottom: 1px solid #2d261d; }
+  .bunI.off .n { color: var(--dim); }
+  .bunI .n { overflow-wrap: anywhere; }
+  .bunI .m { display: flex; gap: 3px; }
+  .bunI .m button { padding: 1px 8px; font-size: 12px; white-space: nowrap; }
   #playOver iframe { flex: 1; border: 1px solid var(--line); border-radius: 0 0 6px 6px; background: #0b0a09; }
 </style>
 </head>
@@ -126,6 +149,7 @@
   <button id="fitBtn" title="Fit the whole board in view (0)">Fit</button>
   <button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button>
   <button id="playBtn" title="Play this board's draft over the board (from the selected card's section if it has one)">▶ Play draft</button>
+  <button id="bunBtn" title="Gather everything the game holds about a character, a board or a town into one file for AI Studio">Bundle</button>
   <span class="sep"></span>
   <span style="position: relative"><input id="search" placeholder="Search all boards…" autocomplete="off"><div id="hits"></div></span>
   <span class="chipbar" id="filters" title="Show only cards with these statuses (none on = all)"></span>
@@ -144,6 +168,11 @@
 <div id="grip" title="Drag to make the panel wider or narrower"></div>
 <aside id="panel"></aside>
 <div id="playOver"><div class="bar"><span id="playWhat"></span><button id="playClose" title="Back to the board (Esc)">Close</button></div><iframe id="playFrame" title="Draft preview"></iframe></div>
+<div id="bunOver"><div id="bunBox">
+  <div class="bar"><b class="grow">Bundle</b><button id="bunClose" title="Back to the board (Esc)">Close</button></div>
+  <div id="bunCols"><div id="bunWho"><input id="bunFind" placeholder="Add a character, board or town…" autocomplete="off"><div id="bunHits"></div><div id="bunPicked"></div><div id="bunNear"></div></div><div id="bunItems"></div></div>
+  <div class="bar foot"><span class="grow" id="bunTotal"></span><button id="bunShow" style="display:none">Show in folder</button><button id="bunMake">Build the file</button></div>
+</div></div>
 <script>
 "use strict";
 var STATUS = {
@@ -218,7 +247,9 @@ function ledgerOf(n) { return ledger && n ? ledger[String(n).toLowerCase()] || n
 function countWord(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
 function flagCounts(f) {
   var dev = f.sets.concat(f.reads).filter(function (x) { return x.dev; }).length;
-  return countWord(f.sets.length, "set") + ", " + countWord(f.reads.length, "read") + (dev ? " (" + dev + " in the dev hub)" : "");
+  var lore = f.loreReads || 0;
+  return countWord(f.sets.length, "set") + ", " + countWord(f.reads.length + lore, "read") +
+    (lore ? " (" + lore + " in the Lorebook)" : "") + (dev ? " (" + dev + " in the dev hub)" : "");
 }
 function flagItemHtml(f, open) {
   var where = function (head, xs) {
@@ -621,6 +652,93 @@ function playDraft(file, section) {
 function closePlay() { document.getElementById("playOver").classList.remove("on"); document.getElementById("playFrame").src = "about:blank"; }
 document.getElementById("playClose").onclick = closePlay;
 document.getElementById("playBtn").onclick = function () { var l = B ? boardDraft() : null; playDraft(l ? l.file : "", l ? l.section : ""); };
+// ---------- context bundle (tools/build_context_bundle.js through /api/context/*) ----------
+// who: [{ id, title }] in the order picked; names: the edited name lists; modes: the designer's own choice per item, over the plan's default.
+var bun = { people: null, who: [], names: {}, modes: {}, plan: null, made: null, ask: 0, at: 0 };
+function bunEl(id) { return document.getElementById(id); }
+function bunOpen() { return bunEl("bunOver").classList.contains("on"); }
+function closeBun() { bunEl("bunOver").classList.remove("on"); }
+function kTok(n) { return "~" + (n < 950 ? n : (n / 1000).toFixed(1) + "k"); }
+function bunMode(i) { var m = bun.modes[i.key]; return m === "off" || (m && i.sizes[m] !== undefined) ? m : i.mode; }
+function bunList() {
+  var q = bunEl("bunFind").value.trim().toLowerCase(), H = bunEl("bunHits"), ws = q.split(/\s+/);
+  if (!q || !bun.people) { H.innerHTML = ""; return; }
+  var plain = function (s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); };
+  var hits = bun.people.filter(function (p) { var h = plain([p.title, p.sub, p.tags.join(" ")].join(" ")); return !bun.who.some(function (w) { return w.id === p.id; }) && ws.every(function (w) { return h.includes(plain(w)); }); });
+  // A name with a word that starts with what was typed, then a name that holds it, then a match in the description.
+  var rank = function (p) { var n = plain(p.title); return (" " + n).includes(" " + plain(q)) ? 0 : n.includes(plain(q)) ? 1 : 2; };
+  hits.sort(function (a, b) { return rank(a) - rank(b); });
+  var typed = bunEl("bunFind").value.trim();
+  H.innerHTML = hits.slice(0, 12).map(function (p, i) { return '<div data-id="' + esc(p.id) + '"' + (i ? "" : ' class="on"') + ">" + esc(p.title) + ' <span class="dim">' + esc(p.sub) + "</span></div>"; }).join("") +
+    '<div data-id="name:' + esc(typed) + '"' + (hits.length ? "" : ' class="on"') + '>“' + esc(typed) + '” <span class="dim">as a plain name</span></div>';
+  H.querySelectorAll("div").forEach(function (d) { d.onclick = function () { bunAdd(d.dataset.id); }; });
+}
+function bunAdd(id) {
+  if (bun.who.some(function (w) { return w.id === id; })) return;
+  var p = (bun.people || []).find(function (x) { return x.id === id; });
+  bun.who.push({ id: id, title: p ? p.title : id.replace(/^name:/, "") });
+  bunEl("bunFind").value = ""; bunList(); bunPlan();
+}
+function bunPlan() {
+  var n = ++bun.ask; bun.made = null; bun.error = "";
+  if (!bun.who.length) { bun.plan = null; bunDraw(); return; }
+  bunEl("bunTotal").textContent = "Looking…"; bunEl("bunMake").disabled = true;
+  api("/api/context/plan", { people: bun.who.map(function (w) { return w.id; }), names: bun.names }).then(function (d) {
+    if (n !== bun.ask) return;
+    if (d.error) { bun.error = d.error; bun.plan = null; } else bun.plan = d;
+    bunDraw();
+  }).catch(function () { if (n !== bun.ask) return; bun.error = "No answer from the server. Close its window and start run-story-boards.bat again."; bun.plan = null; bunDraw(); });
+}
+function bunDraw() {
+  var P = bun.plan, shown = P ? P.who : bun.who;
+  bunEl("bunPicked").innerHTML = shown.map(function (w, i) {
+    return '<div class="bunP"><div class="t"><span>' + esc(w.title) + '</span><button data-drop="' + i + '" title="Take out">×</button></div>' + (w.names ? '<input data-names="' + i + '" title="Names to look for, with commas between" value="' + esc(w.names.join(", ")) + '">' : "") + "</div>";
+  }).join("");
+  bunEl("bunPicked").querySelectorAll("[data-drop]").forEach(function (b) { b.onclick = function () { var w = bun.who.splice(+b.dataset.drop, 1)[0]; delete bun.names[w.id]; bunPlan(); }; });
+  bunEl("bunPicked").querySelectorAll("[data-names]").forEach(function (f) { f.onchange = function () {
+    var id = bun.who[+f.dataset.names].id, v = f.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+    if (v.length) bun.names[id] = v; else delete bun.names[id];
+    bunPlan();
+  }; });
+  var near = P ? P.near : [], mine = "board:" + cur, offer = B && !bun.who.some(function (w) { return w.id === mine; });
+  bunEl("bunNear").innerHTML = (offer ? '<p style="margin:10px 0 0"><span class="chip" data-id="' + esc(mine) + '">+ ' + esc(B.title) + ' <span class="dim">(open board)</span></span></p>' : "") + (near.length ? '<h3 style="margin:14px 0 4px;font-size:12px;color:var(--brass)">CONNECTED</h3>' + near.map(function (p) { return '<span class="chip" data-id="' + esc(p.id) + '" title="' + esc(p.sub) + '" style="display:inline-block;margin:0 4px 4px 0">+ ' + esc(p.title) + "</span>"; }).join("") + (near.length > 1 ? '<p><button id="bunAll">Add all ' + near.length + "</button></p>" : "") : "");
+  bunEl("bunNear").querySelectorAll(".chip").forEach(function (c) { c.onclick = function () { bunAdd(c.dataset.id); }; });
+  if (bunEl("bunAll")) bunEl("bunAll").onclick = function () { near.forEach(function (p) { bun.who.push({ id: p.id, title: p.title }); }); bunPlan(); };
+  var g = "", total = 0, n = 0, I = bunEl("bunItems"), keepAt = I.scrollTop;
+  I.innerHTML = !P ? (bun.error ? '<p class="warn">' + esc(bun.error) + "</p>" : "") : P.items.map(function (i, at) {
+    var m = bunMode(i), head = i.group !== g ? "<h3>" + esc(g = i.group) + "</h3>" : "";
+    if (m !== "off") { total += i.sizes[m]; n++; }
+    var two = i.sizes.part !== undefined, bt = function (v, t) { return '<button data-at="' + at + '" data-m="' + v + '"' + (m === v ? ' class="on"' : "") + ">" + t + "</button>"; };
+    return head + '<div class="bunI' + (m === "off" ? " off" : "") + '"><span class="n">' + esc(i.title) + ' <span class="dim">' + esc(i.note) + '</span></span><span class="m">' + bt("off", "Off") + (two ? bt("part", "Passages " + kTok(i.sizes.part)) : "") + bt("whole", (two ? "Whole " : "In ") + kTok(i.sizes.whole)) + "</span></div>";
+  }).join("");
+  I.scrollTop = keepAt;
+  I.querySelectorAll("button").forEach(function (b) { b.onclick = function () { bun.modes[P.items[+b.dataset.at].key] = b.dataset.m; bun.made = null; bunDraw(); }; });
+  bunEl("bunTotal").textContent = bun.made ? "Saved " + bun.made.file + " · " + kTok(bun.made.tokens) + " tokens" : P ? n + " of " + P.items.length + " items · " + kTok(total) + " tokens → " + P.file : "";
+  bunEl("bunMake").disabled = !P || !n; bunEl("bunShow").style.display = bun.made ? "" : "none";
+}
+bunEl("bunBtn").onclick = function () {
+  flush();   // an edit still waiting to be saved goes into the bundle too
+  bunEl("bunOver").classList.add("on"); bunEl("bunFind").focus();
+  if (bun.who.length) bunPlan(); else bunDraw();
+  api("/api/context/people").then(function (d) { if (d.error) { toast(d.error, true); return; } bun.people = d; bunList(); }).catch(function () { bun.error = "This server was started before the Bundle button was added. Close its window and start run-story-boards.bat again."; bunDraw(); });
+};
+bunEl("bunClose").onclick = closeBun;
+bunEl("bunFind").oninput = bunList;
+bunEl("bunFind").onkeydown = function (ev) {
+  var H = bunEl("bunHits"), on = H.querySelector(".on"); if (!on) return;
+  if (ev.key === "Enter") { ev.preventDefault(); bunAdd(on.dataset.id); return; }
+  var to = ev.key === "ArrowDown" ? on.nextElementSibling : ev.key === "ArrowUp" ? on.previousElementSibling : null;
+  if (to) { ev.preventDefault(); on.classList.remove("on"); to.classList.add("on"); }
+};
+bunEl("bunMake").onclick = function () {
+  var modes = {}; bun.plan.items.forEach(function (i) { modes[i.key] = bunMode(i); });
+  bunEl("bunMake").disabled = true;
+  api("/api/context/build", { people: bun.who.map(function (w) { return w.id; }), names: bun.names, modes: modes }).then(function (d) {
+    if (d.error) toast(d.error, true); else bun.made = d;
+    bunDraw();
+  }).catch(function () { toast("No answer from the server", true); bunDraw(); });
+};
+bunEl("bunShow").onclick = function () { api("/api/context/show", { file: bun.made.file }).then(function (d) { if (d.error) toast(d.error, true); }); };
 function draftHtml() {
   var linked = B.cards.filter(function (c) { return c.links.some(function (l) { return l.type === "draft"; }); }).length;
   return "<h3>Draft</h3>" + (linked
@@ -828,6 +946,7 @@ document.getElementById("filters").addEventListener("click", function (ev) { var
   document.addEventListener("pointerdown", function (ev) { if (!ev.target.closest("#hits,#search")) hits.style.display = "none"; });
 })();
 document.addEventListener("keydown", function (ev) {
+  if (bunOpen()) { if (ev.key === "Escape") closeBun(); return; }
   if (playOpen()) { if (ev.key === "Escape") closePlay(); return; }   // the board's keys are off while a draft plays over it
   if (pathMode && ev.key === "Escape" && !/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) { endPath(); return; }
   if (/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) { if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "s") { ev.preventDefault(); save(); } return; }

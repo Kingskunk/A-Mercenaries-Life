@@ -35,6 +35,10 @@
  *
  * FLAG LEDGER (2026-12-07, the designer's request): /api/ledger?name=<board> lists every flag the board's cards name, with each *create/*temp, *set and
  * read in the scene files, and flags the gaps: read but never set, set but never read, not created, and a card's flag value that no *set gives.
+ *
+ * CONTEXT BUNDLE (2026-12-12, the designer's request): the boards' Bundle button gathers everything the game holds about the characters, boards and towns picked into
+ * dist/<names>_context.txt, to upload beside the planning bundle. The work is in tools/build_context_bundle.js; this server passes it /api/context/people,
+ * /plan (sizes, nothing written), /build (writes the file) and /show (selects the file in Explorer).
  */
 "use strict";
 const http = require("http");
@@ -42,6 +46,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 const { execFile } = require("child_process");
+const bundler = require("./build_context_bundle.js");
 
 const ROOT = path.resolve(__dirname, "..");
 const GAME = path.join(ROOT, "web", "mygame");
@@ -342,14 +347,28 @@ function sceneFiles() {
 }
 function jsMentions(names) {
   const out = {}, re = new RegExp("\\b(" + names.join("|") + ")\\b", "gi");
+  const loreReads = new Map();
   for (const f of fs.readdirSync(GAME)) {
     if (!f.endsWith(".js")) continue;
     // A line that only lists a default ("name": "false",) is the save-defaults table in mygame.js, not a use.
     const text = fs.readFileSync(path.join(GAME, f), "utf8").split(/\r?\n/).filter(l => !/^\s*"\w+":\s*("[^"]*"|-?[\d.]+|true|false),?\s*$/.test(l)).join("\n");
     const found = new Set((text.match(re) || []).map(s => s.toLowerCase()));
     found.forEach(n => (out[n] = out[n] || []).push(f));
+    // Entries use string unlocks and test player stats when building conditional prose.
+    if (/^lorebook-.*\.js$/.test(f)) {
+      for (const line of text.split("\n")) {
+        const unlock = line.match(/^\s*unlock:\s*["'](\w+)["']\s*,?\s*$/);
+        const condition = line.match(/^\s*(?:}\s*else\s+)?if\s*\((.*)\)\s*\{\s*$/);
+        const keys = new Set();
+        if (unlock) keys.add(unlock[1]);
+        if (condition) {
+          for (const match of condition[1].matchAll(/\btruthy\(s\.(\w+)\)|\bs\.(\w+)\s*(?=[!=]==?)/g)) keys.add(match[1] || match[2]);
+        }
+        for (const key of keys) loreReads.set(key, (loreReads.get(key) || 0) + 1);
+      }
+    }
   }
-  return out;
+  return { files: out, loreReads };
 }
 function flagLedger(name) {
   const b = readBoard(name), flags = {};
@@ -390,12 +409,14 @@ function flagLedger(name) {
     // The dev hub sets and reads everything for testing, so it never counts toward the checks.
     const f = flags[k], sets = f.sets.filter(x => !x.dev), reads = f.reads.filter(x => !x.dev);
     const planned = f.cards.every(c => c.status === "planned" || c.status === "idea" || c.status === "cut");
-    f.js = js[k] || [];
+    f.js = js.files[k] || [];
+    f.loreReads = js.loreReads.get(k) || 0;
     const jsNote = f.js.length ? " (named in " + f.js.join(", ") + ", which may set or read it)" : "";
     if (!made.has(k) && !f.created.length) (sets.length || reads.length ? f.problems : f.notes).push("not created in startup.txt and no *temp");
     else if (!made.has(k) && f.created.every(c => c.kind === "temp")) f.notes.push("only a *temp, so it lasts one scene");
     if (!sets.length && !reads.length) (planned ? f.notes : f.problems).push("in no scene yet" + (f.sets.length + f.reads.length ? " outside the dev hub" : "") + jsNote);
     else if (!sets.length) f.problems.push("read but never set" + (f.sets.length ? " outside the dev hub" : "") + jsNote);
+    else if (!reads.length && f.loreReads) f.notes.push("The Lorebook reads this flag.");
     else if (!reads.length) f.problems.push("set but never read" + (f.reads.length ? " outside the dev hub" : "") + jsNote);
     const vals = sets.map(s => s.value);
     f.cards.forEach(c => {
@@ -586,6 +607,21 @@ const server = http.createServer((req, res) => {
   if (req.method === "GET" && p === "/api/ledger") { try { return sendJson(res, 200, flagLedger(url.searchParams.get("name") || "")); } catch (e) { return sendJson(res, 404, { error: e.message }); } }
   if (req.method === "GET" && p === "/api/flags") return sendJson(res, 200, flagNames());
   if (req.method === "GET" && p === "/api/coverage") { try { return sendJson(res, 200, boardCoverage(url.searchParams.get("name") || "")); } catch (e) { return sendJson(res, 404, { error: e.message }); } }
+  if (req.method === "GET" && p === "/api/context/people") { try { return sendJson(res, 200, bundler.choices()); } catch (e) { return sendJson(res, 500, { error: e.message }); } }
+  if (req.method === "POST" && /^\/api\/context\/(plan|build|show)$/.test(p)) {
+    readBody(req).then(d => {
+      if (p.endsWith("plan")) return sendJson(res, 200, bundler.summary(d.people, d.names));
+      if (p.endsWith("show")) {
+        const f = under(path.join(ROOT, "dist"), path.basename(String(d.file || "")));
+        if (!f || !/_context\.txt$/.test(f) || !fs.existsSync(f)) throw new Error("no file " + d.file);
+        if (process.platform === "win32") execFile("explorer", ["/select,", f], () => {});
+        return sendJson(res, 200, { ok: true });
+      }
+      const r = bundler.build(d.people, d.names, d.modes);
+      sendJson(res, 200, { ok: true, file: r.file, tokens: r.tokens, items: r.items, left: r.left });
+    }).catch(e => sendJson(res, 400, { error: e.message }));
+    return;
+  }
   if (req.method === "POST" && p === "/api/run-scripts") { readBody(req).then(runScripts).then(r => sendJson(res, 200, r)).catch(e => sendJson(res, 400, { ok: false, error: e.message })); return; }
   // Text search over every board: a card matches when every word of q is in its title, text or links.
   if (req.method === "GET" && p === "/api/search") {
