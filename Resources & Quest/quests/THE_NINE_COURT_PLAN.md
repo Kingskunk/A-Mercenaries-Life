@@ -28,7 +28,7 @@
 
 ---
 
-## 4. Alderford: Rennick (Part 2, planned 2026-12-06, not built)
+## 4. Alderford: Rennick (Part 2, planned 2026-12-06, built 2026-12-11 in `alderford/rennick.txt`; the paper trail and the better late price for the ring are not built)
 
 ### Where Part 1 leaves the player
 * Part 1 ends at `nine_court_stage = "alderford_lead"`. Simeon's manifest scrap says the black myrrh-gum and bone shard were logged at the Port Valen customs tower under **House Morvath** and cleared out of Alderford under the seal of a wharf tollreeve named **Rennick**, then sent down on the river barges. Lyra sends the player upriver "to see what Rennick is actually clearing onto those boats."

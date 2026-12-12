@@ -20,7 +20,7 @@
  *   ## Task     what to report (optional: a default review task is used when it is missing)
  * NARRATIVE_GUIDELINES.md and QUEST_DESIGN_RULES.md are always included; the draft goes last, before the task.
  * --send posts to the Mempalace server (localhost:5000, mode "aistudio") and writes the reply to dist/<name>_review_reply.md.
- * The bridge stops waiting after about 230 s; a slower reply still finishes in the AI Studio tab, so copy it from there.
+ * It waits up to 15 minutes ("long": true; needs bridge script 1.6); a slower reply still finishes in the AI Studio tab, so copy it from there.
  *
  * The groups live in tools/planning_bundle.json. Token counts are estimates (bytes / 4); the real count in AI Studio will differ a little.
  * The bundle opens with a contents list, a map of every scene file and every backdrop picture key, so the AI knows what exists even for files left out.
@@ -28,6 +28,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const http = require('http');
 const readline = require('node:readline');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -242,6 +243,24 @@ function reviewFiles(text) {
   return list;
 }
 
+// Plain http instead of fetch: Node's fetch gives up on its own after 300 s without a reply.
+function postJson(url, data) {
+  return new Promise((resolve, reject) => {
+    const payload = Buffer.from(JSON.stringify(data));
+    const req = http.request(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': payload.length } }, res => {
+      const chunks = [];
+      res.on('data', c => chunks.push(c));
+      res.on('error', reject);
+      res.on('end', () => {
+        try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))); }
+        catch (e) { reject(new Error('HTTP ' + res.statusCode + ', not a JSON reply')); }
+      });
+    });
+    req.on('error', reject);
+    req.end(payload);
+  });
+}
+
 async function buildReview(args) {
   const draft = resolveRepoPath(args.review);
   if (!draft) throw new Error('No such draft: ' + args.review);
@@ -273,21 +292,19 @@ async function buildReview(args) {
   console.log(`Wrote ${out}: ${files.length + 1} files, ~${k(tokens(Buffer.byteLength(bundle)))} tokens.`);
   if (!args.send) return;
 
-  console.log('Sending through the AI Studio bridge (it stops waiting after about 230 s)...');
+  console.log('Sending through the AI Studio bridge (it waits up to 15 minutes; leave the bridge tab open)...');
   const t0 = Date.now();
   let body;
   try {
-    const r = await fetch('http://localhost:5000/rp_generate', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode: 'aistudio', system: '', prompt: bundle, timeout: 240 }) });
-    body = await r.json();
+    body = await postJson('http://127.0.0.1:5000/rp_generate', { mode: 'aistudio', system: '', prompt: bundle, timeout: 900, long: true });
   } catch (e) {
-    throw new Error('Could not reach the Mempalace server on localhost:5000 (' + e.message + ').');
+    throw new Error('The request to the Mempalace server on port 5000 failed (' + e.message + ').');
   }
   const secs = Math.round((Date.now() - t0) / 1000);
   if (body.status !== 'SUCCESS' || !body.text) {
     const why = body.reason || body.error || 'unknown error';
     console.log(secs < 15
-      ? `The bridge refused the job straight away: ${why}. Nothing was sent; clear the bridge chat in AI Studio and run again.`
+      ? `The bridge refused the job straight away: ${why}. Check the bridge chat in AI Studio: if nothing is running there, clear it and run again.`
       : `No reply after ${secs} s: ${why}. If AI Studio is still writing, copy the reply from the tab when it finishes.`);
     process.exitCode = 1;
     return;

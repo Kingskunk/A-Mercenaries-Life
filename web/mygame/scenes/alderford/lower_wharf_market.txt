@@ -62,6 +62,8 @@ You step back into the market yard, where the crane chain and the river carry on
   *else
     The river transport's tally board is closed for the day. The next Port Valen passage begins loading after dawn.
 *comment The public market is open through Dusk (af_market_open); Pell's Stores follows private shop hours (af_store_open) and closes on Hallowday. The market panel and its hidden settle option are on this page while the public market is open.
+*comment The Silvered Thread, part 2 (alderford/rennick.txt): the toll booth at the barge berths.
+*gosub_scene alderford/rennick rn_hub_flags
 *if (af_market_open)
   *gosub af_market_open_panel
 *comment Menu label (2026-11-29): answers, look-arounds and finished talks come back here, under the description, so the menu follows them on the same page.
@@ -80,6 +82,10 @@ You step back into the market yard, where the crane chain and the river carry on
   *if (((talia_romanced) or (has_talia_provisions)) and ((af_market_open) and (not(talia_day_checkin_day = campaign_day))))
     # Step over to the curing shed counter to see Talia. [~15 min]
       *goto af_market_talia
+  *if (nc_show_booth)
+    # Walk down to the toll booth at the head of the barge berths.
+      *set shop_open ""
+      *goto_scene alderford/rennick rn_post
   *if (af_river_transport_open)
     *if (has_wagon)
       *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 20) # Take the Grey River Transport to Port Valen with your wagon. [2 Silver Marks | ~8 hours]

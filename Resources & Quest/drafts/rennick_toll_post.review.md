@@ -37,6 +37,8 @@ Round 2, rejected: the hostile greeting ("you left the sheds to me" fits curing_
 
 Designer edits after round 2: Corisande gives the barrow's name and location in her first answer, and her question button asks what he was after; she says she wants him dead too; the ring-holder gets his own lines with her and she asks "Does Osric know?"; "books" cut to one use per scene; the player no longer echoes Maura's words back to Rennick.
 
+Designer rewrite after that (2026-12-11), with a check pass: the house visit is tracked by one state (`nc_house_state`: never_unseen, never_seen, pitched, walked); Corisande's offer can be raised for the first time at the payment, with its own lines if Osric's man already saw them together; he can only be shown the ring at the first meeting if Angel has named the crest, and Angel does not identify it twice; the Oar at Night has its own reactions; every haggle result says when the player lifts his hand off the ring; Rennick is told only that people were hurt over the manifest (Simeon is in hiding); the debrief no longer says Rook's crew is dead; Lyra wants Grell and leaves the wax to Simeon.
+
 ## Task
 
 You are a sharp, honest developmental editor for interactive fiction. Review the current revision of the draft against the house rules, the facts and the built scenes above (use them to check continuity: what the player already knows, how each existing NPC talks, what the built places contain). Look for what is still wrong or newly broken.

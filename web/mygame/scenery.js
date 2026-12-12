@@ -189,6 +189,7 @@
     "alderford/shuttle_and_bolt": "generic_clothing_store",
     "timbermouth/market": "town_market",
     "alderford/lower_wharf_market": "town_market",
+    "alderford/rennick": "tavern",
     "alderford/talia_loft": "talia_loft",
     "alderford/janna_alcove": "janna_hearth_alcove",
     "overworld/river_transport": "grey_river_barge",
@@ -548,6 +549,7 @@
     function (s) { return s.sceneName === "port_valen/port_valen_holdings" && s.scenery_subplace === "mw_holding_floor" ? "7_lantern_lane" : undefined; }, // No. 7 Lantern Lane's own interior
     function (s) { return /^port_valen\/black_oath\//.test(s.sceneName) ? BLACK_OATH_PLACES[s.scenery_subplace] : undefined; }, // the handler's upstairs room and the Black Oath Dredge-End stops
     function (s) { return s.sceneName === "port_valen/lyra_quests/lyra_nine_court" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Lyra's Nine Court quest: uses subplace when set, otherwise falls through to current_district
+    function (s) { return s.sceneName === "alderford/rennick" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // The Morvath Seal: the berths and lanes, Rennick's parlour, bay eleven and Angel's cellar; the Drowned Oar when unset
     function (s) { return s.sceneName === "port_valen/port_valen_dredge_end" && s.scenery_subplace === "dredge_duckboard_market" ? "dredge_duckboard_market" : undefined; }, // market lane and stalls
     function (s) { return s.sceneName === "port_valen/port_valen_dredge_end" && s.scenery_subplace === "dredge_upper_gangways" ? "dredge_upper_gangways" : undefined; }, // elevated tenant walkways
     function (s) { return s.sceneName === "port_valen/port_valen_dredge_end" && s.scenery_subplace === "dredge_boat_sheds" ? "dredge_boat_sheds" : undefined; }, // boatwrights' work-bank and scrap yard

@@ -99,6 +99,12 @@
   *else
     The room has space between its tables, and the hearth heat carries farther than the talk.
 
+*comment The Silvered Thread, part 2 (alderford/rennick.txt): Rennick drinks here at Dusk and Night while Lyra's lead is live.
+*gosub_scene alderford/rennick rn_hub_flags
+*if (nc_show_oar)
+
+  *gosub_scene alderford/rennick rn_oar_room
+
 *comment Menu label (2026-11-29): answers, look-arounds and finished talks come back here, under the description, so the menu follows them on the same page.
 *label af_oar_hall_menu
 *comment Open-world free time: the sidebar's Wait and Rest work on this page (web/mygame/pagegate.js).
@@ -108,6 +114,16 @@
     # [b]Play tonight's booking.[/b] [~10 min]
       *set rj_perf_walked_in true
       *goto_scene port_valen/radiant/hall_perform rj_perf_arrive
+  *if (nc_show_oar)
+    *if ((not(nc_rn_maura_asked)) and ((((gold * 100) + (silver * 10)) + copper) >= 1))
+      *if (met_rennick)
+        # [1 Copper Bit] Buy a cider and ask Maura about Rennick's habits. [~5 min]
+          *goto_scene alderford/rennick rn_maura
+      *if (not(met_rennick))
+        # [1 Copper Bit] Buy a cider and ask Maura about the man in the corner. [~5 min]
+          *goto_scene alderford/rennick rn_maura
+    # Sit down at the corner table.
+      *goto_scene alderford/rennick rn_oar_table
   *if ((((gold * 100) + (silver * 10)) + copper) >= 2)
     # [2 Copper Bits] Buy a bowl of mutton and barley pottage. [~20 min]@{show_stat_hints  [+2 Temp HP, +1 CON for 4h]|}
       *set tavern_item_cost_copper 2

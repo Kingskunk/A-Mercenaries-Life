@@ -56,6 +56,8 @@
 *comment Bounties of the Valen Reach can be handed in at the gatehouse guardroom, at any hour (FORTS_AND_JAILS_PLAN.md step 7, forts/bounty_hold.txt bhd_desk).
 *set bty_origin "af"
 *gosub_scene forts/bounty_board bb_hand_flags
+*comment The Silvered Thread, part 2 (alderford/rennick.txt): Rennick's house on the mill bank, home at Dusk and Night.
+*gosub_scene alderford/rennick rn_hub_flags
 *choice
   *if (((rj_perf_stage = "active") and ((rj_perf_origin = "af") and (campaign_day <= rj_perf_until))) and (time_period = "Dusk"))
     # [b]Your evening booking[/b]: ${rj_perf_place}. [~10 min]
@@ -101,6 +103,13 @@
     *if ((time_period = "Dusk") or (time_period = "Night"))
       # [b]Talia's Curing Loft[/b]: call on her above the lower wharves. [~5 min]
         *goto_scene alderford/talia_loft af_talia_loft
+  *if (nc_show_house)
+    *if ((time_period = "Dusk") or (time_period = "Night"))
+      # [b]Rennick's House[/b]: the green door up on the mill bank. [~10 min]
+        *goto_scene alderford/rennick rn_house_door
+    *if (not((time_period = "Dusk") or (time_period = "Night")))
+      # [b]Rennick's House[/b]: he isn't home until after dark.
+        *goto_scene alderford/rennick rn_house_door
   *if ((bty_in1 or bty_in2) or bty_in3)
     # [b]The gatehouse guardroom[/b]: hand in a bounty to the Scales guard.
       *goto_scene forts/bounty_hold bhd_desk

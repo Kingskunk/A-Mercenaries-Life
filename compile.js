@@ -462,6 +462,7 @@ function compile(){
   verifyFileName("alderford/factors_hall.txt");
   verifyFileName("alderford/lower_wharf_market.txt");
   verifyFileName("alderford/wagon_lot.txt");
+  verifyFileName("alderford/rennick.txt");
   verifyFileName("alderford/timber_smithy.txt");
 verifyFileName("alderford/shuttle_and_bolt.txt");
   verifyFileName("alderford/chapel.txt");

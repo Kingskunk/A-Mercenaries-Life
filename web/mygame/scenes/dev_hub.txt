@@ -751,113 +751,6 @@ Jump into a quest:
     *set mw_vael_seen true
     *set met_vael true
     *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_hook
-  # 🔑 The Dry Vault: lawful finish (Watch tip)
-    *gosub dev_clock_day4_morning
-    *gosub_scene port_valen/MiddlewardQuest/the_dry_vault dev_reset_the_dry_vault
-    *set a_key_resolution "lawful"
-    *set a_key_pattern_book "recovered"
-    *set current_district "middle_ward"
-    *set mw_seen true
-    *set mw_vael_seen true
-    *set met_vael true
-    *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_hook
-  # 🔑 The Dry Vault: pragmatic finish (cold lead, Hollis's store)
-    *gosub dev_clock_day4_morning
-    *gosub_scene port_valen/MiddlewardQuest/the_dry_vault dev_reset_the_dry_vault
-    *set a_key_resolution "pragmatic"
-    *set a_key_pattern_book "recovered"
-    *set a_key_runner_trust true
-    *set current_district "middle_ward"
-    *set mw_seen true
-    *set mw_vael_seen true
-    *set met_vael true
-    *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_hook_lantern
-  # 🔑 The Dry Vault: compromised, copied pages
-    *gosub dev_clock_day4_morning
-    *gosub_scene port_valen/MiddlewardQuest/the_dry_vault dev_reset_the_dry_vault
-    *set a_key_resolution "compromised"
-    *set a_key_pattern_book "copied"
-    *set current_district "middle_ward"
-    *set mw_seen true
-    *set mw_vael_seen true
-    *set met_vael true
-    *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_hook
-  # 🔑 The Dry Vault: compromised, stolen book
-    *gosub dev_clock_day4_morning
-    *gosub_scene port_valen/MiddlewardQuest/the_dry_vault dev_reset_the_dry_vault
-    *set a_key_resolution "compromised"
-    *set a_key_pattern_book "stolen"
-    *set current_district "middle_ward"
-    *set mw_seen true
-    *set mw_vael_seen true
-    *set met_vael true
-    *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_hook
-  # 🔑 The Dry Vault: already active, at dusk (Conduit Square)
-    *gosub dev_clock_day4_dusk
-    *gosub_scene port_valen/MiddlewardQuest/the_dry_vault dev_reset_the_dry_vault
-    *set a_key_resolution "strategic"
-    *set a_key_pattern_book "recovered"
-    *gosub_scene port_valen/MiddlewardQuest/the_dry_vault dv_setup_entry
-    *set dv_quest_stage "active"
-    *set met_ruth_hollis true
-    *set current_district "middle_ward"
-    *set mw_seen true
-    *set mw_vael_seen true
-    *goto_scene port_valen/port_valen_middle_ward mw_conduit_square
-  # 🔑 The Dry Vault: Beat 3 yard approach (dusk, Rudge found)
-    *gosub dev_clock_day4_dusk
-    *gosub_scene port_valen/MiddlewardQuest/the_dry_vault dev_reset_the_dry_vault
-    *set a_key_resolution "strategic"
-    *set a_key_pattern_book "recovered"
-    *gosub_scene port_valen/MiddlewardQuest/the_dry_vault dv_setup_entry
-    *set dv_quest_stage "active"
-    *set dv_rudge_found true
-    *set dv_creel_named true
-    *set dv_books_found true
-    *set met_ruth_hollis true
-    *set met_doran_creel true
-    *set current_district "harbor_quayside"
-    *set mw_seen true
-    *set mw_vael_seen true
-    *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_approach
-  # 🍷 The Sour Casks (Barolo)
-    *gosub dev_clock_day4_morning
-    *gosub_scene Langston/barolo/sour_casks dev_reset_barolo_sour_casks
-    *set current_district "barolo"
-    *set ow_pos "nv"
-    *set wx_zone "vale"
-    *set wx_profile "open_country"
-    *set ba_seen true
-    *set ba_hall_seen true
-    *if (not(has_hall_insignia))
-      *script window.Insignia.issue(stats);
-    *script window.Insignia.register(stats, "gault");
-    *goto_scene Langston/barolo/village_heads_hall ba_hall_board
-  # 🐎 The Mare on the Down (Broadmead stray mare quest)
-    *gosub dev_clock_day4_morning
-    *gosub dev_reset_broadmead_mare
-    *set current_district "broadmead"
-    *set ow_pos "bm"
-    *set wx_zone "vale"
-    *set wx_profile "open_country"
-    *set bm_seen true
-    *set bm_hall_seen true
-    *set has_hall_insignia true
-    *script window.Insignia.register(stats, "gault");
-    *set cr_origin "bm"
-    *set cr_inline false
-    *goto_scene port_valen/radiant/notice_board nb_read
-  # 🔔 The Bell in the Beans (Fallowmere)
-    *gosub dev_clock_day4_morning
-    *gosub_scene Langston/fallowmere/bell_in_the_beans dev_reset_fallowmere_bell
-    *set current_district "fallowmere"
-    *set ow_pos "fm"
-    *set wx_zone "vale"
-    *set wx_profile "open_country"
-    *if (not(has_hall_insignia))
-      *script window.Insignia.issue(stats);
-    *script window.Insignia.register(stats, "gault");
-    *goto_scene Langston/fallowmere/fallowmere fm_return
   # ⚖️ Short Weight (Palmcote) -- walk in at dusk; the chase by the well springs on arrival
     *comment Open-world entry: a repeat walk in from tile pc at dusk, so palmcote.txt pc_arrive fires the quest's hook the way play would.
     *gosub dev_clock_day4_dusk
@@ -971,44 +864,6 @@ Jump into a quest:
     *set silver 7
     *set copper 5
     *goto_scene hartwell/oxworth/yoke_and_horn ox_yh_hall
-  # ⛏️ The Singing Tunnel (Redvein) -- Gather House notice rail ready with Insignia
-    *comment Fresh Redvein mining quest setup: Morning, Clear, Contractor's Insignia held, Gather House + Red Lantern + Eastcut seen, hooded lantern + lamp oil + crowbar + fire arrow/torch in pack for testing branches.
-    *gosub dev_clock_day4_morning
-    *gosub dev_reset_redvein_quests
-    *gosub dev_redvein_seen
-    *set has_hall_insignia true
-    *set gold 0
-    *set silver 2
-    *set copper 5
-    *goto_scene alderford/redvein/gather_house rv_gather_house_main
-  # 🌾 No Early Bird (Marlcross) -- Beat 0: meet Hanna Croft at The Wayfarer's Rest
-    *gosub dev_clock_day4_morning
-    *set clock_hour 15
-    *set clock_time "15:00"
-    *set time_period "Afternoon"
-    *gosub_scene port_valen/marlcross/no_early_bird dev_reset_marlcross_early_bird
-    *set current_district "marlcross"
-    *set ow_pos "mc"
-    *set mc_seen true
-    *set mc_rest_seen true
-    *set mc_sella_met true
-    *set gold 0
-    *set silver 2
-    *set copper 5
-    *goto_scene port_valen/marlcross/wayfarers_rest mc_wayfarers_rest_main
-  # 🌾 No Early Bird (Marlcross) -- Beat 1: walk in at dusk; threshing yard hook springs on arrival
-    *gosub dev_clock_day4_dusk
-    *gosub_scene port_valen/marlcross/no_early_bird dev_reset_marlcross_early_bird
-    *set current_district "marlcross"
-    *set ow_pos "mc"
-    *set mc_seen true
-    *set mc_rest_seen true
-    *set mc_sella_met true
-    *set met_mc_hanna true
-    *set gold 0
-    *set silver 2
-    *set copper 5
-    *goto_scene port_valen/marlcross/marlcross mc_arrive
   # 🌾 No Early Bird (Marlcross) -- Beat 4: first evening at the windmill with cellar wine
     *gosub dev_clock_day4_dusk
     *set campaign_day 5
@@ -1125,61 +980,312 @@ Jump into a quest:
     *set wf_common_seen true
     *set wf_ram_seen true
     *goto_scene alderford/whitefold/whitefold whitefold
-  # 🏹 Lyra: The Nine Court (Vanguard Barracks Hook)
-    *gosub dev_clock_day4_dusk
-    *gosub dev_chapter3_after_vane
-    *set current_district "compound"
-    *set met_lyra true
-    *set lyra_bond 22
-    *set lyra_quest_stage "resolved"
-    *set lyra_resolution "paid"
-    *set lyra_paid true
-    *set lyra_epi_seen true
-    *set lyra_scars_told true
-    *set lyra_repaid true
-    *gosub_scene port_valen/lyra_quests/lyra_nine_court dev_reset_nine_court
-    *set nine_court_dev_mode true
-    *goto_scene port_valen/lyra_quests/lyra_nine_court nine_court_hook
-  # 🏹 Lyra: The Nine Court (Beat 2b: Simeon Penn Rescue)
-    *gosub dev_clock_day4_midday
-    *gosub dev_chapter3_after_vane
-    *set current_district "middle_ward"
-    *set met_lyra true
-    *set lyra_bond 22
-    *set lyra_quest_stage "resolved"
-    *set lyra_resolution "paid"
-    *set lyra_paid true
-    *set lyra_epi_seen true
-    *set lyra_scars_told true
-    *set lyra_repaid true
-    *gosub_scene port_valen/lyra_quests/lyra_nine_court dev_reset_nine_court
-    *set nine_court_hook_seen true
-    *set nine_court_pawn_seen true
-    *set nine_court_lyra_moved_in true
-    *set nine_court_simeon_met true
-    *set nine_court_drop_day (campaign_day - 2)
-    *set nine_court_stage "appraising"
-    *set nine_court_dev_mode true
-    *goto_scene port_valen/lyra_quests/lyra_nine_court nine_court_appraiser_return
-  # 🏹 Lyra: The Nine Court (Open Hand Pawn Shop Meetup)
-    *gosub dev_clock_day4_morning
-    *gosub dev_chapter3_after_vane
-    *set current_district "dredge_end"
-    *set met_lyra true
-    *set lyra_bond 22
-    *set lyra_quest_stage "resolved"
-    *set lyra_resolution "paid"
-    *set lyra_paid true
-    *set lyra_epi_seen true
-    *set lyra_scars_told true
-    *set lyra_repaid true
-    *gosub_scene port_valen/lyra_quests/lyra_nine_court dev_reset_nine_court
-    *set nine_court_stage "active"
-    *set nine_court_hook_seen true
-    *set nine_court_dev_mode true
-    *goto_scene port_valen/lyra_quests/lyra_nine_court nine_court_pawn_meet
+  # 💍 The Morvath Seal (Lyra's Silvered Thread, part 2) -- pick the flags, then where to start
+    *goto dev_morvath_setup
   # ← Back to the categories
     *goto dev_scene_select
+
+*comment Not on the menu: the starting state the Sour Casks play scripts use (tools/play_scripts/story/langston/sour_casks_*.json).
+*label dev_start_sour_casks
+*gosub dev_clock_day4_morning
+*gosub_scene Langston/barolo/sour_casks dev_reset_barolo_sour_casks
+*set current_district "barolo"
+*set ow_pos "nv"
+*set wx_zone "vale"
+*set wx_profile "open_country"
+*set ba_seen true
+*set ba_hall_seen true
+*if (not(has_hall_insignia))
+  *script window.Insignia.issue(stats);
+*script window.Insignia.register(stats, "gault");
+*goto_scene Langston/barolo/village_heads_hall ba_hall_board
+
+*comment Not on the menu: the starting state the Bell in the Beans play scripts use (tools/play_scripts/story/langston/fallowmere_bell_*.json).
+*label dev_start_fallowmere_bell
+*gosub dev_clock_day4_morning
+*gosub_scene Langston/fallowmere/bell_in_the_beans dev_reset_fallowmere_bell
+*set current_district "fallowmere"
+*set ow_pos "fm"
+*set wx_zone "vale"
+*set wx_profile "open_country"
+*if (not(has_hall_insignia))
+  *script window.Insignia.issue(stats);
+*script window.Insignia.register(stats, "gault");
+*goto_scene Langston/fallowmere/fallowmere fm_return
+
+*comment THE MORVATH SEAL (alderford/rennick.txt): the flags are the game's own, set here before a start is picked. Every start runs through the real hubs, so play carries on from there.
+*label dev_morvath_setup
+*gosub dev_town_morning
+*set vane_independent_operative true
+*gosub_scene port_valen/lyra_quests/lyra_nine_court dev_reset_nine_court
+*gosub_scene alderford/rennick dev_reset_morvath_seal
+*gosub dev_barrow_reset
+*set met_lyra true
+*set lyra_bond 22
+*set lyra_quest_stage "resolved"
+*set lyra_resolution "paid"
+*set lyra_paid true
+*set lyra_epi_seen true
+*set lyra_scars_told true
+*set lyra_repaid true
+*set nine_court_hook_seen true
+*set nine_court_pawn_seen true
+*set nine_court_lyra_moved_in true
+*set nine_court_simeon_met true
+*set nine_court_simeon_saved true
+*set nine_court_part1_done true
+*set nine_court_stage "alderford_lead"
+*set cut_pawn_angel_met true
+*set met_maura true
+*set alderford_seen true
+*set af_arrival_seen true
+*set af_market_seen true
+*set af_oar_seen true
+*set pv_quays_seen true
+*set met_rennick false
+*set rennick_reported false
+*set rennick_disposition "unmet"
+*set nc_rn_lean "won"
+*goto dev_menu_morvath
+
+*label dev_menu_morvath
+*temp dm_past rennick_disposition
+*if (rennick_reported)
+  *set dm_past "reported to Morzan"
+*temp dm_ring "not found yet"
+*if (has_morvath_signet)
+  *set dm_ring "in hand, crest unnamed"
+  *if (nc_ring_named)
+    *set dm_ring "in hand, Angel has named the crest"
+*temp dm_sev "alive in the web"
+*if (ab_sev = "dead_here")
+  *set dm_sev "killed in the web"
+*if (ab_sev = "dead_caught")
+  *set dm_sev "ran, caught and killed"
+*if (ab_sev = "fled")
+  *set dm_sev "ran, found dead further in"
+[b]🛠️ DEVELOPER TESTING: THE MORVATH SEAL[/b]
+*line_break
+Set the flags, then pick a start.
+
+*choice
+  # ⚙ Rennick in the prologue: ${dm_past}
+    *goto dev_morvath_past
+  # ⚙ The ring: ${dm_ring}
+    *goto dev_morvath_ring_menu
+  # ⚙ Severin: ${dm_sev}
+    *goto dev_morvath_severin
+  *if (ab_office_papers)
+    # ⚙ Severin's office papers: read
+      *set ab_office_papers false
+      *goto dev_menu_morvath
+  *if (not(ab_office_papers))
+    # ⚙ Severin's office papers: not read
+      *set ab_office_papers true
+      *goto dev_menu_morvath
+  *if (nc_tailed)
+    # ⚙ Leaning on Rennick (house starts only): lost, and his guard follows you
+      *set nc_tailed false
+      *set nc_rn_lean "won"
+      *goto dev_menu_morvath
+  *if (not(nc_tailed))
+    # ⚙ Leaning on Rennick (house starts only): won
+      *set nc_tailed true
+      *set nc_rn_lean "lost"
+      *goto dev_menu_morvath
+  *if (nc_cori_read)
+    # ⚙ Reading Corisande (after-the-barrow starts): passed
+      *set nc_cori_read false
+      *goto dev_menu_morvath
+  *if (not(nc_cori_read))
+    # ⚙ Reading Corisande (after-the-barrow starts): failed
+      *set nc_cori_read true
+      *goto dev_menu_morvath
+  *if (weather = "Rain")
+    # ⚙ Weather: rain
+      *set weather "Clear"
+      *goto dev_menu_morvath
+  *if (not(weather = "Rain"))
+    # ⚙ Weather: ${weather}
+      *set weather "Rain"
+      *goto dev_menu_morvath
+  # ▶ His booth at the barge berths, by day
+    *gosub dev_morvath_fresh
+    *gosub dev_morvath_in_alderford
+    *goto_scene alderford/lower_wharf_market af_market_return
+  # ▶ The Drowned Oar at Dusk
+    *gosub dev_morvath_fresh
+    *gosub dev_morvath_in_alderford
+    *gosub dev_morvath_dusk
+    *goto_scene alderford/drowned_oar af_oar_hall
+  # ▶ The Drowned Oar at Night
+    *gosub dev_morvath_fresh
+    *gosub dev_morvath_in_alderford
+    *gosub dev_morvath_night
+    *goto_scene alderford/drowned_oar af_oar_hall
+  # ▶ Alderford at Dusk, his house named: Corisande is on the lane
+    *set nine_court_stage "rennick_house"
+    *gosub dev_morvath_in_alderford
+    *gosub dev_morvath_dusk
+    *goto_scene alderford/alderford af_return
+  # ▶ Back from the barrow, job taken: Alderford at Dusk with the ring
+    *gosub dev_morvath_after
+    *set nc_took_job true
+    *gosub dev_morvath_in_alderford
+    *gosub dev_morvath_dusk
+    *goto_scene alderford/alderford af_return
+  # ▶ Back from the barrow, job refused: Alderford at Dusk with the ring
+    *gosub dev_morvath_after
+    *gosub dev_morvath_in_alderford
+    *gosub dev_morvath_dusk
+    *goto_scene alderford/alderford af_return
+  # ▶ The cargo quay by day with the ring (Corisande's bay)
+    *gosub dev_morvath_after
+    *set current_district "harbor_quayside"
+    *set scenery_subplace "port_valen_cargo_quay"
+    *goto_scene port_valen/port_valen pv_poi_quays_menu
+  # ▶ The Open Hand by day with the ring (sell it, or report to Lyra)
+    *gosub dev_morvath_after
+    *set current_district "dredge_end"
+    *goto_scene port_valen/port_valen_dredge_end cut_pawn
+  # ▶ The Open Hand, ring found before ever meeting Rennick
+    *gosub dev_morvath_fresh
+    *gosub dev_morvath_ring
+    *set current_district "dredge_end"
+    *goto_scene port_valen/port_valen_dredge_end cut_pawn
+  # ▶ The Open Hand, back with the papers Lyra sent you for
+    *gosub dev_morvath_after
+    *set has_morvath_signet false
+    *set nc_morvath_head "osric"
+    *set nc_ring_paid true
+    *set nc_debriefed true
+    *set ab_office_papers true
+    *set nine_court_stage "lyra_papers"
+    *set current_district "dredge_end"
+    *goto_scene port_valen/port_valen_dredge_end cut_pawn
+  # ↺ Reset every flag here
+    *goto dev_morvath_setup
+  # ← Back to the quests
+    *goto dev_menu_quests
+
+*comment Each of these sets a value outright and never flips one: the menu page replays on a refresh.
+*label dev_morvath_past
+What happened at the curing sheds?
+
+*choice
+  # Never met him.
+    *set met_rennick false
+    *set rennick_disposition "unmet"
+    *set rennick_reported false
+    *goto dev_menu_morvath
+  # Paid the salters' debts.
+    *set met_rennick true
+    *set rennick_disposition "paid_off"
+    *set rennick_reported false
+    *goto dev_menu_morvath
+  # Faced him down.
+    *set met_rennick true
+    *set rennick_disposition "intimidated"
+    *set rennick_reported false
+    *goto dev_menu_morvath
+  # Beat his guards.
+    *set met_rennick true
+    *set rennick_disposition "humiliated"
+    *set rennick_reported false
+    *goto dev_menu_morvath
+  # Walked away.
+    *set met_rennick true
+    *set rennick_disposition "hostile"
+    *set rennick_reported false
+    *goto dev_menu_morvath
+  # Reported him to Morzan.
+    *set met_rennick true
+    *set rennick_disposition "intimidated"
+    *set rennick_reported true
+    *goto dev_menu_morvath
+
+*label dev_morvath_ring_menu
+Where is the gold signet?
+
+*choice
+  # Not found yet. (Severin is alive in the web.)
+    *set has_morvath_signet false
+    *set nc_ring_named false
+    *set ab_sev "hanging"
+    *set ab_sev_looted false
+    *goto dev_menu_morvath
+  # In hand, crest unnamed.
+    *gosub dev_morvath_ring
+    *set nc_ring_named false
+    *goto dev_menu_morvath
+  # In hand, and Angel has named the crest.
+    *gosub dev_morvath_ring
+    *set nc_ring_named true
+    *goto dev_menu_morvath
+
+*label dev_morvath_severin
+How did Severin die? (Each of these puts his ring in hand.)
+
+*choice
+  # Killed in the web.
+    *gosub dev_morvath_ring
+    *set ab_sev "dead_here"
+    *goto dev_menu_morvath
+  # Ran, caught and killed in the passage.
+    *gosub dev_morvath_ring
+    *set ab_sev "dead_caught"
+    *goto dev_menu_morvath
+  # Got away, found dead further in.
+    *gosub dev_morvath_ring
+    *set ab_sev "fled"
+    *goto dev_menu_morvath
+
+*comment Before he has been leaned on: the lean result is what the starts on the house need, so it is cleared here.
+*label dev_morvath_fresh
+*set nine_court_stage "alderford_lead"
+*set nc_rn_lean ""
+*set nc_tailed false
+*set nc_cori_read false
+*return
+
+*label dev_morvath_ring
+*set has_morvath_signet true
+*set ab_sev_looted true
+*if (ab_sev = "hanging")
+  *set ab_sev "dead_here"
+*return
+
+*comment Osric's offer heard, Corisande met, Severin dead and the ring in hand.
+*label dev_morvath_after
+*gosub dev_morvath_ring
+*set nine_court_stage "barrow"
+*set met_rennick true
+*set nc_cori_met true
+*set nc_cori_at "lane"
+*set has_morvath_token true
+*set nc_house_state "pitched"
+*set nc_osric_offered_five true
+*set nc_osric_told true
+*return
+
+*label dev_morvath_in_alderford
+*set current_district "alderford"
+*set ow_pos "af"
+*return
+
+*label dev_morvath_dusk
+*set clock_hour 19
+*set clock_minute 0
+*set clock_time "19:00"
+*set time_period "Dusk"
+*return
+
+*label dev_morvath_night
+*set clock_hour 22
+*set clock_minute 0
+*set clock_time "22:00"
+*set time_period "Night"
+*return
 
 *label dev_menu_systems
 [b]🛠️ DEVELOPER TESTING: SYSTEMS TESTS[/b]

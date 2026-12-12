@@ -1854,6 +1854,8 @@ A wall of black boards is ruled in columns behind the gallery, each headed with 
 *comment finished Voss conversation land back at the quays without re-paying
 *comment the 15-minute entry cost or re-printing the intro text above.
 *label pv_poi_quays_menu
+*comment The Silvered Thread, part 2 (alderford/rennick.txt): Corisande Morvath's bay eleven.
+*gosub_scene alderford/rennick rn_hub_flags
 *temp pv_river_transport_open true
 *if (((((time_period = "Dusk") or (time_period = "Night")) or (time_period = "Pre-Dawn")) or (weather_severity >= 3)) or (weather = "Fog"))
   *set pv_river_transport_open false
@@ -1887,6 +1889,13 @@ A wall of black boards is ruled in columns behind the gallery, each headed with 
         *if (((dv_quest_stage = "active") and (not(dv_lead_wharf_done))) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
           # Trace the knotted brass wrist cord along the shipping houses. [~30 min]
             *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_lead_wharf
+        *if (nc_show_bay)
+          *if (time_period = "Dusk")
+            # Take the gold signet to bay eleven, shut now until morning.
+              *goto_scene alderford/rennick rn_bay_shut
+          *if (not(time_period = "Dusk"))
+            # Take the gold signet to bay eleven, under the customs tower.
+              *goto_scene alderford/rennick rn_ring_cori
         # Approach the customs desk and ask Dockmaster Voss for paid work.
           *goto pv_quays_voss_briefing
         # Head down to crane three, where the gang-boss works his crew.
@@ -1913,6 +1922,13 @@ A wall of black boards is ruled in columns behind the gallery, each headed with 
         *if (((dv_quest_stage = "active") and (not(dv_lead_wharf_done))) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
           # Trace the knotted brass wrist cord along the shipping houses. [~30 min]
             *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_lead_wharf
+        *if (nc_show_bay)
+          *if (time_period = "Dusk")
+            # Take the gold signet to bay eleven, shut now until morning.
+              *goto_scene alderford/rennick rn_bay_shut
+          *if (not(time_period = "Dusk"))
+            # Take the gold signet to bay eleven, under the customs tower.
+              *goto_scene alderford/rennick rn_ring_cori
         # Check in with Dockmaster Voss regarding the Silt-Gates investigation.
           *goto pv_quays_voss_reminder
         # Head down to crane three, where the gang-boss works his crew.
@@ -1939,6 +1955,13 @@ A wall of black boards is ruled in columns behind the gallery, each headed with 
         *if (((dv_quest_stage = "active") and (not(dv_lead_wharf_done))) and (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
           # Trace the knotted brass wrist cord along the shipping houses. [~30 min]
             *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_lead_wharf
+        *if (nc_show_bay)
+          *if (time_period = "Dusk")
+            # Take the gold signet to bay eleven, shut now until morning.
+              *goto_scene alderford/rennick rn_bay_shut
+          *if (not(time_period = "Dusk"))
+            # Take the gold signet to bay eleven, under the customs tower.
+              *goto_scene alderford/rennick rn_ring_cori
         # Step up to the customs desk to ask Dockmaster Voss about current shipping traffic.
           *goto pv_quays_voss_chat
         # Head down to crane three, where the gang-boss works his crew.

@@ -2134,7 +2134,21 @@ Angel waits behind the counter, one finger resting beside the handbell. Her smil
 *comment SELLING: Angel buys anything at 35% of retail and asks no questions (prices in equipment.txt
 *comment gear_sale_value). Nothing she cannot take is listed, and starting gear is never in the table.
 *gosub cut_pawn_open_panel
+*comment The Silvered Thread, part 2 (alderford/rennick.txt): the Morvath ring, the report to Lyra, and the papers fetched after it.
+*gosub_scene alderford/rennick rn_hub_flags
 *choice
+  *if (nc_show_report)
+    # Go down to the cellar and tell them how it went at the barrow.
+      *set shop_open ""
+      *goto_scene alderford/rennick rn_lyra
+  *if (nc_show_papers)
+    # Go down to the cellar and give Lyra the name from Severin's accounts.
+      *set shop_open ""
+      *goto_scene alderford/rennick rn_lyra_return
+  *if (nc_show_signet)
+    # Put the gold signet ring from the barrow on the counter.
+      *set shop_open ""
+      *goto_scene alderford/rennick rn_ring_angel
   *if (nine_court_stage = "appraising")
     # Head upstairs to check in with Lyra.
       *goto_scene port_valen/lyra_quests/lyra_nine_court nine_court_angel_upstairs

@@ -419,9 +419,47 @@
           if (truthy(s.visited_talia_loft)) {
             out.push("Talia sees the false debts as a tool. Squeeze the independent lofts until they sell or drown, and the cartel takes the wharf.");
           }
+          if (truthy(s.nc_osric_told)) {
+            out.push("His given name is Osric, and his mother was a Morvath. He clears cargo through the Alderford berths for his uncle [[severin_morvath|Severin]], the head of the house, and says he never asks what is in the sacks. He lives in a narrow house with a green door on the mill bank.");
+          }
+          if (s.nc_morvath_head === "osric") out.push("He has his uncle's signet ring now, and with it House Morvath.");
           return out;
         },
-        see: ["gilded_scales", "morzan", "alderford", "talia"]
+        see: ["gilded_scales", "morzan", "alderford", "talia", "severin_morvath", "corisande_morvath"]
+      },
+      {
+        id: "corisande_morvath", category: "people", title: "Corisande Morvath",
+        sub: "Severin Morvath's daughter",
+        role: "Bookkeeper of House Morvath, customs quay, Port Valen",
+        link: ["Corisande Morvath", "Corisande"],
+        tags: ["Port Valen"], aliases: ["Corisande", "bay eleven"],
+        unlock: "nc_cori_met",
+        body: function (s) {
+          var out = [
+            "A woman of about thirty with a long face, a thin, straight mouth and black hair pinned up tight. She works from bay eleven, a warehouse under the customs tower in Port Valen.",
+            "Her father [[severin_morvath|Severin]] never married her mother, so she has no place in the line of House Morvath. She has written up its accounts since she was fifteen. Her cousin is [[rennick|Osric Rennick]]."
+          ];
+          if (s.nc_morvath_head === "corisande") out.push("She has her father's signet ring now, and runs the house.");
+          return out;
+        },
+        see: ["severin_morvath", "rennick", "port_valen"]
+      },
+      {
+        id: "severin_morvath", category: "people", title: "Severin Morvath",
+        sub: "Head of House Morvath",
+        role: "Merchant, head of House Morvath",
+        link: ["Severin Morvath", "Severin"],
+        tags: ["Port Valen"], aliases: ["House Morvath", "Morvath"],
+        unlock: ["nc_cori_met", "nc_osric_told"],
+        body: function (s) {
+          var out = [
+            "The head of House Morvath, a Valen merchant house that smuggles and steals as readily as it trades. Cargo in his name comes down the river under [[rennick|Rennick]]'s seal.",
+            "He hired a sellsword called Rook and his crew, and went with them into the Ashstone Barrow, an old tomb in a rocky hill off the forest road toward the salt marsh."
+          ];
+          if (truthy(s.ab_sev_looted)) out.push("He died in the barrow. His gold signet carries the house crest, and whoever holds it decides who comes next.");
+          return out;
+        },
+        see: ["corisande_morvath", "rennick"]
       },
       {
         id: "morzan", category: "people", title: "Factor Morzan",

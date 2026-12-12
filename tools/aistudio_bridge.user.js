@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AI Studio RP bridge
 // @namespace    choicescript-rp
-// @version      1.5
+// @version      1.6
 // @description  Runs roleplay replies for the game in an open Google AI Studio prompt, through the local Mempalace server.
 // @match        https://aistudio.google.com/*
 // @grant        GM_xmlhttpRequest
@@ -14,7 +14,7 @@
 
 /*
  * How it works (see Resources & Quest/ROLEPLAY_SYSTEM.md, the server section):
- *   1. Long-polls SERVER/aistudio_bridge/poll for a job ({ id, system, prompt }).
+ *   1. Long-polls SERVER/aistudio_bridge/poll for a job ({ id, system, prompt }, plus timeout_ms on a long job such as a draft review).
  *   2. Deletes every turn in the open prompt, pastes system + prompt as one message and clicks Run.
  *   3. Waits for the reply to finish, reads the last Model turn (not the Thought turn) and posts it to
  *      SERVER/aistudio_bridge/result, or posts { error } if anything fails.
@@ -37,7 +37,7 @@
 
   var SERVER = "http://127.0.0.1:5000";
   var POLL_TIMEOUT_S = 8;          // server holds a poll this long when idle
-  var REPLY_TIMEOUT_MS = 230000;   // the server gives up at 240 s
+  var REPLY_TIMEOUT_MS = 230000;   // the server gives up at 240 s; a long job brings its own limit (job.timeout_ms)
   var SETTLE_MS = 1500;            // reply text must stay unchanged this long after Run is back
   var STORE_KEY = "rpBridgePromptId";   // id of the one saved chat the bridge runs in; empty = off
 
@@ -209,8 +209,12 @@
       var t = (title ? title.innerText : dlg.innerText).trim().split("\n")[0];
       return "a dialog is blocking the page: " + t + " (check the Google account and model)";
     }
-    var e = document.querySelector(SEL.errorToast);
-    return e && e.innerText.trim() ? e.innerText.trim() : "";
+    var es = document.querySelectorAll(SEL.errorToast);
+    for (var i = 0; i < es.length; i++) {
+      var msg = es[i].innerText.trim();
+      if (msg && !/^info\s/.test(msg)) return msg;   // "info / Thinking level set to MEDIUM / close" is a notice, not an error
+    }
+    return "";
   }
 
   async function runJob(job) {
@@ -233,7 +237,7 @@
     }
     if (!isRunning() && !turns().length) throw new Error("AI Studio: " + pageError());
 
-    var end = Date.now() + REPLY_TIMEOUT_MS;
+    var end = Date.now() + (job.timeout_ms || REPLY_TIMEOUT_MS);
     var last = "", stableSince = 0;
     while (Date.now() < end) {
       await sleep(300);

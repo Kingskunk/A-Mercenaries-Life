@@ -1027,6 +1027,10 @@
       giver: "Lyra",
       place: function (s) {
         if (s.nine_court_stage === "alderford_lead") return "Alderford · The River Wharf";
+        if (s.nine_court_stage === "rennick_house") return "Alderford · The Mill Bank";
+        if (s.nine_court_stage === "barrow") return truthy(s.has_morvath_signet) ? "Alderford · Port Valen" : "The Ashstone Barrow";
+        if (s.nine_court_stage === "ring_done") return "Dredge-End · The Open Hand";
+        if (s.nine_court_stage === "lyra_papers") return truthy(s.ab_office_papers) ? "Dredge-End · The Open Hand" : "The Ashstone Barrow";
         if (s.nine_court_stage === "rescued") return "Dredge-End · The Open Hand";
         if (s.nine_court_stage === "appraising") {
           if (Number(s.campaign_day) >= Number(s.nine_court_drop_day) + 2) return "Middle Ward · Lantern Lane";
@@ -1037,6 +1041,16 @@
       },
       goal: function (s) {
         if (s.nine_court_stage === "alderford_lead") return "Travel upriver to Alderford and investigate how Rennick is clearing House Morvath's cargo onto the barges.";
+        if (s.nine_court_stage === "rennick_house") return "Go up to Rennick's house on the mill bank after dark: the green door above the sawyards.";
+        if (s.nine_court_stage === "barrow") {
+          if (truthy(s.has_morvath_signet)) return "Decide who gets Severin Morvath's ring: Osric Rennick at his house after dark, Corisande at bay eleven by day, or Angel at The Open Hand. Or take it to Lyra and tell her what happened.";
+          return "Find Severin Morvath in the Ashstone Barrow, off the forest road toward the salt marsh, and his gold signet ring.";
+        }
+        if (s.nine_court_stage === "ring_done") return "Go down to Angel's cellar at The Open Hand and tell Lyra what happened at the barrow.";
+        if (s.nine_court_stage === "lyra_papers") {
+          if (truthy(s.ab_office_papers)) return "Take the name in Severin's accounts to Lyra at The Open Hand.";
+          return "Search the Ashstone Barrow for the place Severin Morvath worked, and find who he paid to kill Lyra's aunt.";
+        }
         if (s.nine_court_stage === "rescued") return "Bring Simeon Penn back to Angel's cellar beneath The Open Hand in Dredge-End.";
         if (s.nine_court_stage === "appraising") {
           if (Number(s.campaign_day) >= Number(s.nine_court_drop_day) + 2) return "A runner arrived from Simeon Penn. Go to his shop on Lantern Lane in the Middle Ward.";
@@ -1049,12 +1063,16 @@
         var c = [];
         if (truthy(s.nine_court_backroom_asked_item)) c.push("The spool from Lyra's aunt is woven with silvered copper wire and stiffened with resinous gum and fine ash.");
         if (truthy(s.nine_court_simeon_met)) c.push("Simeon Penn, a former customs clerk on Lantern Lane, agreed to trace the thread's materials.");
-        if (s.nine_court_stage === "rescued" || s.nine_court_stage === "alderford_lead") c.push("Three armed men cornered Simeon in his Lantern Lane shop before you and Lyra pulled him clear.");
-        if (s.nine_court_stage === "alderford_lead") c.push("Simeon's manifest scrap logs black myrrh-gum and bone shard to House Morvath, cleared out of Alderford by the wharf tollreeve Rennick.");
+        var part2 = ["alderford_lead", "rennick_house", "barrow", "ring_done", "lyra_papers"].indexOf(s.nine_court_stage) !== -1;
+        if (s.nine_court_stage === "rescued" || part2) c.push("Three armed men cornered Simeon in his Lantern Lane shop before you and Lyra pulled him clear.");
+        if (part2) c.push("Simeon's manifest scrap logs black myrrh-gum and bone shard to House Morvath, cleared out of Alderford by the wharf tollreeve Rennick.");
+        if (part2 && truthy(s.nc_cori_met)) c.push("Corisande Morvath, Severin's daughter, will pay seven gold crowns for his signet ring at bay eleven on the customs quay in Port Valen.");
+        if (part2 && truthy(s.nc_osric_told)) c.push("Osric Rennick clears the cargo for his uncle, Severin Morvath, and wants him dead. He offered five gold crowns for the ring.");
+        if (s.nine_court_stage === "lyra_papers" && truthy(s.ab_office_papers)) c.push("Severin's accounts list three crowns to someone called Grell for 'the spinner matter, settled.'");
         return c;
       },
       active: function (s) {
-        return s.nine_court_stage && s.nine_court_stage !== "unstarted" && s.nine_court_stage !== "resolved" && s.nine_court_stage !== "failed" && s.nine_court_stage !== "declined";
+        return s.nine_court_stage && s.nine_court_stage !== "unstarted" && s.nine_court_stage !== "part2_done" && s.nine_court_stage !== "resolved" && s.nine_court_stage !== "failed" && s.nine_court_stage !== "declined";
       }
     },
     {
