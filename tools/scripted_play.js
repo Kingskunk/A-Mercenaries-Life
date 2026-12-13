@@ -157,6 +157,20 @@ var origExecute = Scene.prototype.execute;
 Scene.prototype.execute = function () { if (this.targetLabel && this.targetLabel.label) noteLabel(this.name, this.targetLabel.label); return origExecute.apply(this, arguments); };
 var SCENE_CACHE = {};   // "game/scene" -> { crc, lines, labels }, filled on a scene's first load (see loadScene)
 
+// Trampoline scene crossings (matching safeHandOff in web/util.js) so a 6-enemy + 4-ally round + refresh check never overflows Node's call stack.
+var sceneQueue = [], sceneRunning = false;
+function runScene(sc) {
+  sceneQueue.push(sc);
+  if (sceneRunning) return;
+  sceneRunning = true;
+  try {
+    while (sceneQueue.length) { sceneQueue.shift().execute(); }
+  } finally {
+    sceneQueue.length = 0;
+    sceneRunning = false;
+  }
+}
+
 Scene.prototype.loadScene = function () {
   // "simflags" is a virtual scene: it refreshes the derived weather flags the way entering a hub does.
   // "simfeatures" is a virtual scene: it refreshes feature_* flags after stats overrides change class, level or subclass.
@@ -181,7 +195,7 @@ Scene.prototype.loadScene = function () {
     if (!process.env.SCENE_CACHE_OFF) SCENE_CACHE[GAME + "/" + this.name] = { crc: this.crc, lines: this.lines, labels: this.labels };
   }
   this.loaded = true;
-  if (this.executing) this.execute();
+  if (this.executing) runScene(this);
 };
 Scene.prototype.warning = function () {};
 Scene.prototype.save = function () {};
@@ -366,7 +380,10 @@ function refreshCheck(sc, where) {
   rs.temps = deep(snapTemps); rs.lineNum = line; rs.indent = indent;
   // What the engine's restoreGame marks on the scene it resumes from the save (web/util.js), so the page knows it is a replay.
   rs._pageResumed = true;
-  try { rs.execute(); } catch (e) { D.refreshDiffs.push(where + " @ " + startScene + ":" + line + ": EXCEPTION " + e.message); }
+  var prevQ = sceneQueue, prevR = sceneRunning;
+  sceneQueue = []; sceneRunning = false;
+  try { runScene(rs); } catch (e) { D.refreshDiffs.push(where + " @ " + startScene + ":" + line + ": EXCEPTION " + e.message); }
+  finally { sceneQueue = prevQ; sceneRunning = prevR; }
   var replayText = pageText(printed);
   D.mode = savedMode; timeout = savedTimeout; stats = savedStats; SEEDED.a = savedSeed; Math.random = savedRandom;
   printed.length = 0; Array.prototype.push.apply(printed, savedPrinted);

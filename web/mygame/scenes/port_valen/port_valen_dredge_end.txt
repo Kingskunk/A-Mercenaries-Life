@@ -1289,7 +1289,30 @@ A flight of outside stairs climbs the leaning wall of the tenements to a network
   From this height, the district's hidden machinery is laid bare. You clock the lookout arcs: every walkway platform covers the blind spots of the one below it, and a signal whistle sounded at the canal gates can echo across the entire quarter in three breaths. Beneath the third-story overhangs, you can spot where the old drainage channels tunnel under the terraces—routes invisible from the high city walls.
 
 *label cut_gangways_hub
+*comment Three Crowns (port_valen/lyra_quests/three_crowns.txt): Cobb, Ede, the late night, and Anneth's rooms afterwards.
+*gosub_scene port_valen/lyra_quests/three_crowns tc_hub_flags
 *choice
+  *if (tc_show_cobb)
+    # Meet Lyra, and catch Cobb on his rounds. [~20 min]
+      *goto_scene port_valen/lyra_quests/three_crowns tc_cobb
+  *if (tc_show_ede)
+    # Meet Lyra, and knock at Ede Marrick's door. [~20 min]
+      *goto_scene port_valen/lyra_quests/three_crowns tc_ede
+  *if (tc_show_late)
+    # Sit down with Lyra at the top of the stair.
+      *goto_scene port_valen/lyra_quests/three_crowns tc_late_night
+  *if (tc_show_home)
+    # Cross the landing to Anneth's rooms. The door's standing open. [~30 min]
+      *goto_scene port_valen/lyra_quests/three_crowns tc_home
+  *if (tc_show_visit)
+    # [b]Anneth's Rooms[/b]: call on Lyra and the children.
+      *goto_scene port_valen/lyra_quests/three_crowns tc_visit
+  *if (tc_show_visit_shut)
+    # [b]Anneth's Rooms[/b]: the door shut and nobody stirring.
+      *goto_scene port_valen/lyra_quests/three_crowns tc_visit_shut
+  *if (tc_show_cobb_after)
+    # Stop by Cobb, who's reading the rent book at the rail.
+      *goto_scene port_valen/lyra_quests/three_crowns tc_others_cobb
   # Go out to the main lookout landing and survey the district below.
     From the wide corner landing, the entire district spreads out beneath your ${feet_prose}: the narrow lanes, the market, the low barge slips, and the massive granite seawall holding back the bay. Higher up, the city climbs in steep terraces toward the gleaming limestone porticos of Civic Heights.
     *if (((time_period = "Morning") or (time_period = "Midday")) or ((time_period = "Afternoon") or (time_period = "Dusk")))
@@ -1323,7 +1346,7 @@ A flight of outside stairs climbs the leaning wall of the tenements to a network
   # Climb back down the outside stairs to the lanes.
     *goto port_valen_dredge_end
   *if (short_purse_stage = "completed")
-    # Step into the loft to see Korrigan Vale.
+    # Step into the loft to see Korrigan.
       *goto_scene port_valen/black_oath/black_oath_enforcer enforcer_entry
   *if (vane_independent_operative)
     # ↦ Walk to the district picked on the sidebar. [port_valen]
@@ -1979,7 +2002,12 @@ A narrow stone terrace runs between the sheer granite blocks of the seawall and 
 *comment closure page (cut_*_closed, below; Corve's own barred-door page is at the top of cut_corve). The doctor is
 *comment still only ever offered to a wounded player, by day or not, so an unhurt player is never shown her.
 *label cut_lamp_hub
+*comment Three Crowns (port_valen/lyra_quests/three_crowns.txt): Lyra waits here while the player goes down to sit by Grell.
+*gosub_scene port_valen/lyra_quests/three_crowns tc_hub_flags
 *choice
+  *if (tc_show_lantern)
+    # Meet Lyra by the black lamp, and go down to find Grell. [~40 min]
+      *goto_scene port_valen/lyra_quests/three_crowns tc_lantern
   *if ((lamp_day) and (hp_current < hp_max))
     # Let [b]The Hedge-Doctor[/b] look you over. [5 Copper Bits]@{show_stat_hints  [Restores 4 HP]|}
       *goto cut_doctor
@@ -2136,7 +2164,30 @@ Angel waits behind the counter, one finger resting beside the handbell. Her smil
 *gosub cut_pawn_open_panel
 *comment The Silvered Thread, part 2 (alderford/rennick.txt): the Morvath ring, the report to Lyra, and the papers fetched after it.
 *gosub_scene alderford/rennick rn_hub_flags
+*comment Three Crowns (port_valen/lyra_quests/three_crowns.txt): Lyra over the shop, and what Angel and Simeon say when it is over.
+*gosub_scene port_valen/lyra_quests/three_crowns tc_hub_flags
+*temp cut_tc_up "Go upstairs. Angel says Lyra's been asking for you. [~15 min]"
+*if (tc_hook_seen)
+  *set cut_tc_up "Go back up to Lyra. [~15 min]"
 *choice
+  *if (tc_show_hook)
+    # ${cut_tc_up}
+      *set shop_open ""
+      *goto_scene port_valen/lyra_quests/three_crowns tc_hook
+  *if (tc_show_plan)
+    # Go upstairs and talk it over with Lyra.
+      *set shop_open ""
+      *goto_scene port_valen/lyra_quests/three_crowns tc_leads_talk
+  *if (tc_show_wait)
+    # Ask after Lyra.
+      *goto_scene port_valen/lyra_quests/three_crowns tc_wait
+  *if (tc_show_angel)
+    # "How are you getting on without your lodger?"
+      *goto_scene port_valen/lyra_quests/three_crowns tc_others_angel
+  *if (tc_show_simeon)
+    # Go down to the cellar and see how Simeon is doing.
+      *set shop_open ""
+      *goto_scene port_valen/lyra_quests/three_crowns tc_others_simeon
   *if (nc_show_report)
     # Go down to the cellar and tell them how it went at the barrow.
       *set shop_open ""
@@ -2456,7 +2507,11 @@ Angel works down the counter with two fingers, turning each piece once under the
 
   *label cut_dice_hub
   *set scenery_subplace "black_lantern_floor"
+  *gosub_scene port_valen/lyra_quests/three_crowns tc_hub_flags
   *choice
+    *if (tc_show_house)
+      # Nod to the man with the scuffed book.
+        *goto_scene port_valen/lyra_quests/three_crowns tc_others_house
     # Take a seat at the dice ring.
       *goto cut_dice_ring
     # Sit in at the card table.

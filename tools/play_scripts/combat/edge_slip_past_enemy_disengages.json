@@ -1,0 +1,54 @@
+{
+  "_why": "Cornered at lane edge (2026-12-13): a ranged archer pinned at the far end (tile 6) with an open lane behind the player and a lethal OA (11 >= 7 HP) Disengages Past onto tile 5 (flipping to side -1) to restart the kite.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 4,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_no_flee": true,
+    "combat_no_morale": true,
+    "combat_lib_1": "archer",
+    "combat_opens_engaged": true,
+    "combat_ai_trace": true
+  },
+  "steps": [
+    {
+      "pick": "End your turn",
+      "set": {
+        "combat_lane_player_position": 6,
+        "combat_enemy1_position": 6,
+        "combat_enemy1_range": 0,
+        "combat_enemy_range": 0
+      }
+    }
+  ],
+  "watch": [
+    "combat_enemy1_position",
+    "combat_enemy1_side",
+    "combat_enemy1_range",
+    "combat_cornered_choice"
+  ],
+  "expect": {
+    "vars": {
+      "combat_enemy1_position": 5,
+      "combat_enemy1_side": -1,
+      "combat_enemy1_range": 1,
+      "combat_cornered_choice": "disengage"
+    },
+    "text": [
+      "Archer Disengages Past"
+    ],
+    "trace": [
+      "can slip past",
+      "→ disengage"
+    ]
+  }
+}

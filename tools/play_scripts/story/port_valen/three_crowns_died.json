@@ -1,0 +1,69 @@
+{
+  "_why": "The fight can kill the player.",
+  "scene": "dev_hub",
+  "label": "dev_crowns_setup",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "rand": "high",
+  "followScenes": true,
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "gold": 0,
+    "silver": 5,
+    "copper": 0,
+    "hp_current": 1,
+    "hp_max": 13
+  },
+  "steps": [
+    {
+      "pick": "ready to set the trap"
+    },
+    {
+      "pick": "talk it over with Lyra"
+    },
+    {
+      "pick": "how we catch him"
+    },
+    {
+      "pick": "What do you want to do when"
+    },
+    {
+      "pick": "do it tonight"
+    },
+    {
+      "pick": "face him",
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn",
+      "rand": "high",
+      "optional": true
+    }
+  ],
+  "watch": [
+    "tc_stage",
+    "tc_ending",
+    "lyra_bond",
+    "clock_time",
+    "campaign_day",
+    "gold",
+    "silver",
+    "hp_current",
+    "quests_finished"
+  ],
+  "expect": {
+    "status": "finished",
+    "vars": {
+      "tc_stage": "ready",
+      "death_enemy_epithet": "Joss Grell"
+    },
+    "text": [
+      "Joss Grell"
+    ]
+  }
+}

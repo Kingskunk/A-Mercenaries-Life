@@ -2183,6 +2183,14 @@
       equip: { slot: "ring", id: "night_eye_ring" }
     },
     {
+      id: "slipknife_ring", category: "accessories", owned: "has_slipknife_ring",
+      weight: 0.1,
+      name: "Slipknife Ring",
+      description: "A broad, plain ring of dark metal that is always warm. Lyra stole it from the Black Oath and hid it in the frame of her aunt's loom, and she gave it to you. Worn, it turns blades aside: +1 Armor Class and +1 to all saving throws.",
+      badge: function (s) { return (s.equipped_ring1_id === "slipknife_ring" || s.equipped_ring2_id === "slipknife_ring") ? "Worn and attuned" : "Stowed"; },
+      equip: { slot: "ring", id: "slipknife_ring" }
+    },
+    {
       id: "althea_votive_ring", category: "accessories", owned: "has_althea_votive_ring",
       weight: 0.1,
       name: "Althea's Stone Ring",

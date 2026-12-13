@@ -1,0 +1,41 @@
+{
+  "_why": "Chokepoint 1v1 (2026-12-13): a lone guardian standing on a chokepoint with no allies behind them to protect does not camp the doorway; they close and fight.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Cadre Battle-Abjurer",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 7,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 60,
+    "hp_max": 60,
+    "combat_no_flee": true,
+    "combat_no_morale": true,
+    "combat_lib_1": "guard",
+    "combat_opens_engaged": false,
+    "combat_enemy_range": 1,
+    "combat_terrain1_type": "chokepoint",
+    "combat_terrain1_position": 4,
+    "combat_terrain1_capacity": 1
+  },
+  "steps": [
+    { "pick": "End your turn" }
+  ],
+  "watch": [
+    "combat_lane_player_position",
+    "combat_enemy1_position",
+    "combat_enemy1_range"
+  ],
+  "expect": {
+    "vars": {
+      "combat_enemy1_range": 0
+    },
+    "noText": [
+      "Holds the Chokepoint"
+    ]
+  }
+}

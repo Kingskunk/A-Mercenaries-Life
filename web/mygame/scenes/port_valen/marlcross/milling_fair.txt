@@ -201,7 +201,7 @@ Tamsin draws a line beneath the last name and writes yours below it. She gives y
 
 *comment Replay-safe: revisiting this choice page cannot charge the entry fee twice.
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
-  *set currency_add_amount -2
+  *set currency_add_amount (0 - 2)
   *gosub_scene economy currency_add
   *set currency_txn_locked true
   *set locked_currency_txn_page_id page_id

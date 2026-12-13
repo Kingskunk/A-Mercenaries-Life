@@ -40,6 +40,8 @@
 *set combat_behavior_tw_conc 0
 *comment Warded (2026-12-10): how much Blur, Mirror Image or Armor of Agathys puts a foe off. Feral 0, the rest 1, caster and skirmisher 2.
 *set combat_behavior_tw_warded 0
+*comment OA risk (2026-12-13): how much leaving an engaged melee opponent who still has their reaction penalizes switching to a distant target. Feral 0, melee profiles 1, ranged profiles 2.
+*set combat_behavior_tw_oa 0
 *if (rbp_profile = "bruiser")
   *set combat_behavior_shove_chance 30
   *set combat_behavior_tw_close 2
@@ -52,6 +54,7 @@
   *set combat_behavior_tw_guard 0
   *set combat_behavior_tw_conc 1
   *set combat_behavior_tw_warded 1
+  *set combat_behavior_tw_oa 1
   *set combat_behavior_chase_chance 33
   *set combat_behavior_hold_chokepoint 1
   *set combat_behavior_avoid_difficult_terrain 1
@@ -67,6 +70,7 @@
   *set combat_behavior_tw_guard 0
   *set combat_behavior_tw_conc 2
   *set combat_behavior_tw_warded 2
+  *set combat_behavior_tw_oa 1
   *set combat_behavior_seek_cover 2
   *set combat_behavior_seek_high_ground 1
   *set combat_behavior_avoid_difficult_terrain 2
@@ -88,12 +92,14 @@
   *set combat_behavior_tw_guard 0
   *set combat_behavior_tw_conc 2
   *set combat_behavior_tw_warded 1
+  *set combat_behavior_tw_oa 2
   *set combat_behavior_can_retreat true
   *set combat_behavior_flee_hp_pct 33
   *set combat_behavior_seek_cover 3
   *set combat_behavior_seek_high_ground 2
   *set combat_behavior_avoid_difficult_terrain 2
   *set combat_behavior_avoid_melee_threat 1
+  *set combat_behavior_oa_weight 100
 *if (rbp_profile = "caster")
   *set combat_behavior_hold_at_web 1
   *set combat_behavior_tw_close 0
@@ -106,6 +112,7 @@
   *set combat_behavior_tw_guard 0
   *set combat_behavior_tw_conc 3
   *set combat_behavior_tw_warded 2
+  *set combat_behavior_tw_oa 2
   *comment A spellcaster (2026-10-23, the user): holds as far back as its own spells reach and no farther (combat_ai.txt's reach guard), takes cover and high ground, withdraws when cornered or wounded, and answers a melee threat that can Dash into it. The same knobs as the sharpshooter today; the name is where a caster's spell-picking will attach.
   *set combat_behavior_can_retreat true
   *set combat_behavior_flee_hp_pct 33
@@ -127,6 +134,7 @@
   *set combat_behavior_tw_guard 3
   *set combat_behavior_tw_conc 1
   *set combat_behavior_tw_warded 1
+  *set combat_behavior_tw_oa 1
   *set combat_behavior_seek_cover 1
   *set combat_behavior_hold_chokepoint 3
   *set combat_behavior_avoid_difficult_terrain 1
@@ -160,10 +168,6 @@
   *set aeb_profile "bruiser"
 *if (aeb_type = "young_frost_giant")
   *set aeb_profile "bruiser"
-*if (aeb_type = "skeleton")
-  *set aeb_profile "bruiser"
-*if (aeb_type = "skeleton_archer")
-  *set aeb_profile "sharpshooter"
 *comment GEN:END enemy_profile_map
 *comment Slot 0 is the inert placeholder quicktest's branch walk needs: it also walks the else branch below with slot 1, where this prefix would otherwise still be empty. Real slots 2 and up set it before use.
 *temp aeb_p "combat_enemy0_"
@@ -1298,16 +1302,20 @@
 *if (not(aat_epi_ov = ""))
   *set {(aat_p & "epithet")} aat_epi_ov
   *set {(aat_p & "epithet_override")} ""
-*comment STAT OVERRIDES (2026-12-11): a quest that wants a tougher or frailer ally than its type sets combat_allyN_hp_override, _ac_override and
+*comment STAT OVERRIDES (2026-12-11): a quest that wants a tougher or frailer ally than its type sets combat_allyN_hp_override, _max_hp_override, _ac_override and
 *comment _atk_override before the fight, the same as the enemy ones. 999 is "not set"; each is put back to 999 once used. The sidearm's to-hit follows
 *comment the new attack bonus when it matched the old one (the archer's and slinger's dagger, Lyra's); a type with no sidearm (0) keeps none.
 *temp aat_hp_ov {(aat_p & "hp_override")}
+*temp aat_max_hp_ov {(aat_p & "max_hp_override")}
 *temp aat_ac_ov {(aat_p & "ac_override")}
 *temp aat_atk_ov {(aat_p & "atk_override")}
 *if (not(aat_hp_ov = 999))
   *set {(aat_p & "hp")} aat_hp_ov
   *set {(aat_p & "max_hp")} aat_hp_ov
   *set {(aat_p & "hp_override")} 999
+*if (not(aat_max_hp_ov = 999))
+  *set {(aat_p & "max_hp")} aat_max_hp_ov
+  *set {(aat_p & "max_hp_override")} 999
 *if (not(aat_ac_ov = 999))
   *set {(aat_p & "ac")} aat_ac_ov
   *set {(aat_p & "ac_override")} 999

@@ -751,6 +751,39 @@ Jump into a quest:
     *set mw_vael_seen true
     *set met_vael true
     *goto_scene port_valen/MiddlewardQuest/the_dry_vault dv_hook
+  # ⚓ The Third Vote (Black Oath Act II, Beat 1: Korrigan's Loft)
+    *gosub dev_clock_day4_dusk
+    *gosub_scene port_valen/black_oath/black_oath_third_vote dev_reset_third_vote
+    *set current_district "dredge_end"
+    *set dredge_end_seen true
+    *set black_oath_status "associate"
+    *set black_oath_edra_named true
+    *set black_oath_enforcer_met true
+    *set black_oath_enforcer_count 3
+    *set short_purse_stage "completed"
+    *set short_purse_resolution "recovered_enforced"
+    *goto_scene port_valen/black_oath/black_oath_third_vote tv_korrigan_offer
+  # ⚓ The Third Vote (Black Oath Act II, Beat 4: Tideday Night Water-Gate)
+    *gosub dev_clock_day4_dusk
+    *set campaign_day 2
+    *set day_of_week "Tideday"
+    *set clock_hour 21
+    *set clock_minute 15
+    *set clock_time "21:15"
+    *set time_period "Night"
+    *gosub_scene port_valen/black_oath/black_oath_third_vote dev_reset_third_vote
+    *set current_district "dredge_end"
+    *set dredge_end_seen true
+    *set black_oath_status "associate"
+    *set black_oath_edra_named true
+    *set black_oath_enforcer_met true
+    *set black_oath_enforcer_count 3
+    *set short_purse_stage "completed"
+    *set short_purse_resolution "recovered_enforced"
+    *set met_yara true
+    *set met_cade true
+    *set third_vote_stage "active"
+    *goto_scene port_valen/black_oath/black_oath_third_vote tv_watergate_entry
   # ⚖️ Short Weight (Palmcote) -- walk in at dusk; the chase by the well springs on arrival
     *comment Open-world entry: a repeat walk in from tile pc at dusk, so palmcote.txt pc_arrive fires the quest's hook the way play would.
     *gosub dev_clock_day4_dusk
@@ -982,6 +1015,8 @@ Jump into a quest:
     *goto_scene alderford/whitefold/whitefold whitefold
   # 💍 The Morvath Seal (Lyra's Silvered Thread, part 2) -- pick the flags, then where to start
     *goto dev_morvath_setup
+  # 🗝️ Three Crowns (Lyra goes after Grell) -- pick the flags, then where to start
+    *goto dev_crowns_setup
   # ← Back to the categories
     *goto dev_scene_select
 
@@ -1015,6 +1050,10 @@ Jump into a quest:
 
 *comment THE MORVATH SEAL (alderford/rennick.txt): the flags are the game's own, set here before a start is picked. Every start runs through the real hubs, so play carries on from there.
 *label dev_morvath_setup
+*gosub dev_morvath_base
+*goto dev_menu_morvath
+
+*label dev_morvath_base
 *gosub dev_town_morning
 *set vane_independent_operative true
 *gosub_scene port_valen/lyra_quests/lyra_nine_court dev_reset_nine_court
@@ -1046,7 +1085,143 @@ Jump into a quest:
 *set rennick_reported false
 *set rennick_disposition "unmet"
 *set nc_rn_lean "won"
-*goto dev_menu_morvath
+*return
+
+*comment THREE CROWNS (port_valen/lyra_quests/three_crowns.txt): the whole of The Morvath Seal done, and the flags set before a start is picked.
+*label dev_crowns_setup
+*gosub dev_morvath_base
+*gosub_scene port_valen/lyra_quests/three_crowns dev_reset_three_crowns
+*set nine_court_stage "part2_done"
+*set nine_court_part2_done true
+*set ab_office_papers true
+*set nc_debriefed true
+*set campaign_day 24
+*set tc_part2_day 20
+*set cut_seen_gangways true
+*set cut_seen_lamp_stair true
+*set current_district "dredge_end"
+*goto dev_menu_crowns
+
+*label dev_menu_crowns
+[b]🛠️ DEVELOPER TESTING: THREE CROWNS[/b]
+*line_break
+Set the flags, then pick a start.
+
+*choice
+  *if (tc_proof_book)
+    # ⚙ Cobb's rent page: in hand
+      *set tc_proof_book false
+      *goto dev_menu_crowns
+  *if (not(tc_proof_book))
+    # ⚙ Cobb's rent page: not found
+      *set tc_proof_book true
+      *goto dev_menu_crowns
+  *if (tc_ede_told)
+    # ⚙ Ede: has told what she saw
+      *set tc_ede_told false
+      *goto dev_menu_crowns
+  *if (not(tc_ede_told))
+    # ⚙ Ede: has told nothing
+      *set tc_ede_told true
+      *goto dev_menu_crowns
+  *if (tc_has_key)
+    # ⚙ Grell's key: in hand
+      *set tc_has_key false
+      *goto dev_menu_crowns
+  *if (not(tc_has_key))
+    # ⚙ Grell's key: not taken
+      *set tc_has_key true
+      *goto dev_menu_crowns
+  *if (tc_warned)
+    # ⚙ Grell: warned, and bringing a man
+      *set tc_warned false
+      *goto dev_menu_crowns
+  *if (not(tc_warned))
+    # ⚙ Grell: suspects nothing
+      *set tc_warned true
+      *goto dev_menu_crowns
+  *if (lyra_bond >= 22)
+    # ⚙ Lyra's bond: ${lyra_bond}, she takes your word
+      *set lyra_bond 16
+      *goto dev_menu_crowns
+  *if (lyra_bond < 22)
+    # ⚙ Lyra's bond: ${lyra_bond}, the Watch needs a roll
+      *set lyra_bond 22
+      *goto dev_menu_crowns
+  # ▶ The Open Hand, one day after the papers: too soon
+    *set campaign_day 21
+    *goto_scene port_valen/port_valen_dredge_end cut_pawn
+  # ▶ The Open Hand, four days after the papers: the start
+    *goto_scene port_valen/port_valen_dredge_end cut_pawn
+  # ▶ The Upper Gangways at Dusk, to find Cobb
+    *set tc_stage "leads"
+    *gosub dev_morvath_dusk
+    *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
+  # ▶ The Upper Gangways by day, to find Ede
+    *set tc_stage "leads"
+    *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
+  # ▶ Lamp Stair at Dusk, to find Grell
+    *set tc_stage "leads"
+    *gosub dev_morvath_dusk
+    *goto_scene port_valen/port_valen_dredge_end cut_lamp_page
+  # ▶ The Open Hand by day, ready to set the trap
+    *set tc_stage "leads"
+    *set tc_knows_next true
+    *set tc_tried_cobb true
+    *set tc_tried_ede true
+    *set tc_tried_lantern true
+    *set tc_met_cobb true
+    *set tc_met_ede true
+    *goto_scene port_valen/port_valen_dredge_end cut_pawn
+  # ▶ The Upper Gangways at Dusk, all three leads failed
+    *set tc_stage "leads"
+    *set tc_tried_cobb true
+    *set tc_tried_ede true
+    *set tc_tried_lantern true
+    *set tc_met_cobb true
+    *set tc_met_ede true
+    *set tc_warned true
+    *gosub dev_morvath_dusk
+    *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
+  # ▶ Anneth's rooms, two days after the court
+    *gosub dev_crowns_after
+    *set tc_ending "court"
+    *set tc_proof_book true
+    *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
+  # ▶ Anneth's rooms, two days after Lyra killed him
+    *gosub dev_crowns_after
+    *set tc_ending "killed"
+    *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
+  # ▶ All over: the visits and repairs, in the Afternoon
+    *gosub dev_crowns_after
+    *set tc_ending "court"
+    *set tc_proof_book true
+    *set tc_stage "done"
+    *set tc_finished true
+    *set has_slipknife_ring true
+    *set clock_hour 14
+    *set clock_minute 0
+    *set clock_time "14:00"
+    *set time_period "Afternoon"
+    *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
+  # ↺ Reset every flag here
+    *goto dev_crowns_setup
+  # ← Back to the quests
+    *goto dev_menu_quests
+
+*label dev_crowns_after
+*set tc_stage "home"
+*set tc_knows_next true
+*set tc_tried_cobb true
+*set tc_tried_ede true
+*set tc_tried_lantern true
+*set tc_met_cobb true
+*set tc_met_ede true
+*set tc_purse true
+*set tc_done_day 22
+*set currency_add_amount 120
+*gosub_scene economy currency_add
+*return
 
 *label dev_menu_morvath
 *temp dm_past rennick_disposition

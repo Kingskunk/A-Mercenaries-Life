@@ -15,7 +15,7 @@ RPKnowledge.pool("dredge_end", {
       id: "black_oath", title: "The Black Oath", aliases: ["the Oath", "Oath men"], see: "black_oath",
       common: "The oath-bound crew that runs Dredge-End. Their men work the gangways and lane corners with bare knives and no badge, and nothing moves in the quarter without them knowing.",
       learned: "The oath-bound crew that runs Dredge-End. Their men work the gangways and lane corners with bare knives and no badge, and nothing moves in the quarter without them knowing. They smuggle steel and rum into the city through the Silt-Gates and pay the Watch's night sergeants to look the other way. Hask at the scrap pen puts outsiders forward for paid work as associates, not sworn members.",
-      secret: "The night runs are directed from the upper room above the Duckboard Market rope-and-oil house by the woman upstairs, who sorts coin on a slate table and never raises her voice. Korrigan Vale, in a loft on the upper gangways, keeps the muscle."
+      secret: "The night runs are directed from the upper room above the Duckboard Market rope-and-oil house by the woman upstairs, who sorts coin on a slate table and never raises her voice. Korrigan, in a loft on the upper gangways, runs the muscle."
     },
     {
       id: "silt_gates", title: "The Silt-Gates", aliases: ["the conduits", "smugglers"], see: "silt_gates",

@@ -100,6 +100,13 @@
 *create combat_behavior_oa_weight 0
 *comment combat_cornered_decide's answer: "retreat_shoot", "disengage" or "stay" (fight on with the sidearm, or shoot at disadvantage if it has none).
 *create combat_cornered_choice "retreat_shoot"
+*comment Ally counterpart to combat_cornered_choice (combat.txt combat_ally_cornered_decide).
+*create combat_ally_cornered_choice "retreat_shoot"
+*comment Outputs of combat_ai_pick_retreat_tile (combat_ai.txt): whether a cornered ranged actor has a legal escape tile,
+*comment the lane coordinate of that escape tile, and whether it slips past the attacker (opposite direction) at a lane edge.
+*create combat_ai_retreat_ok false
+*create combat_ai_retreat_dest 0
+*create combat_ai_retreat_slip false
 *comment Scratch outputs of combat_score_terrain_destination (combat_ai.txt). Phase 1 only supplies this common
 *comment evaluator; a later movement-intent pass will use the score to choose among legal one-step destinations.
 *create combat_ai_terrain_score 0
@@ -3313,20 +3320,25 @@
 *create combat_ally3_epithet_override ""
 *create combat_ally4_name_override ""
 *create combat_ally4_epithet_override ""
-*comment Ally stat overrides (2026-12-11): HP, AC and attack bonus for an ally slot, applied and cleared in apply_ally_type; 999 is "not set".
+*comment Ally stat overrides (2026-12-11): HP, max HP, AC and attack bonus for an ally slot, applied and cleared in apply_ally_type; 999 is "not set".
 *create combat_ally0_hp_override 999
+*create combat_ally0_max_hp_override 999
 *create combat_ally0_ac_override 999
 *create combat_ally0_atk_override 999
 *create combat_ally1_hp_override 999
+*create combat_ally1_max_hp_override 999
 *create combat_ally1_ac_override 999
 *create combat_ally1_atk_override 999
 *create combat_ally2_hp_override 999
+*create combat_ally2_max_hp_override 999
 *create combat_ally2_ac_override 999
 *create combat_ally2_atk_override 999
 *create combat_ally3_hp_override 999
+*create combat_ally3_max_hp_override 999
 *create combat_ally3_ac_override 999
 *create combat_ally3_atk_override 999
 *create combat_ally4_hp_override 999
+*create combat_ally4_max_hp_override 999
 *create combat_ally4_ac_override 999
 *create combat_ally4_atk_override 999
 *comment Scratch copies fight_narrate_ally_attack (combat_prose.txt) fills via {}-indirection right before printing --
@@ -4050,6 +4062,179 @@
 *create combat_enemy6_stun_last_round 0
 *comment THE GNARLED BRAMBLE HEART (2026-10-20): combat_summon_n: how many Blight Twigs the last summon called (now relies on web/scene.js pageReplayGuard, Step 6a). combat_allyN_flavor_type: the library type of an ally slot, which fight_narrate_ally_attack reads to pick the type's own prose (the enemy side has had this all along).
 *create combat_summon_n 0
+*comment ALLY SLOT RECYCLING (2026-12-13): summons and late allies can reuse a fallen/fled ally slot once combat_ally_count hits combat_ally_slot_cap (preferring empty slots, then fallen summons, then fallen original allies). combat_allyN_is_summon marks a summoned occupant; combat_allyN_orig_down records that an original starting ally fell before its slot was reused, so fight_cleanup restores combat_allyN_hp to 0 for post-fight story survival checks (old_debt.txt, hold_the_fold.txt).
+*create combat_free_ally_slots 0
+*create combat_picked_ally_slot 0
+*create combat_picked_ally_reused false
+*create combat_ally0_is_summon false
+*create combat_ally1_is_summon false
+*create combat_ally2_is_summon false
+*create combat_ally3_is_summon false
+*create combat_ally4_is_summon false
+*create combat_ally0_orig_down false
+*create combat_ally1_orig_down false
+*create combat_ally2_orig_down false
+*create combat_ally3_orig_down false
+*create combat_ally4_orig_down false
+*comment ENEMY WAVE QUEUE & SLOT RECYCLING (2026-12-13): up to combat_wave_cap (8) queued reinforcements that enter on their arrives round whenever an enemy slot is unused or fallen/fled/surrendered (delaying in the queue while all 6 enemy slots stay alive). Banked outcomes from overwritten slots feed combat_record_results.
+*create combat_wave_cap 8
+*create combat_picked_enemy_slot 0
+*create combat_picked_enemy_reused false
+*create combat_recycled_down 0
+*create combat_recycled_fled 0
+*create combat_recycled_surrendered 0
+*create combat_wave0_type ""
+*create combat_wave0_name ""
+*create combat_wave0_epithet ""
+*create combat_wave0_group ""
+*create combat_wave0_hp 999
+*create combat_wave0_ac 999
+*create combat_wave0_atk 999
+*create combat_wave0_resolve 999
+*create combat_wave0_arrives 2
+*create combat_wave0_enters_at 99
+*create combat_wave0_side 1
+*create combat_wave0_done false
+*create combat_wave1_type ""
+*create combat_wave1_name ""
+*create combat_wave1_epithet ""
+*create combat_wave1_group ""
+*create combat_wave1_hp 999
+*create combat_wave1_ac 999
+*create combat_wave1_atk 999
+*create combat_wave1_resolve 999
+*create combat_wave1_arrives 2
+*create combat_wave1_enters_at 99
+*create combat_wave1_side 1
+*create combat_wave1_done false
+*create combat_wave2_type ""
+*create combat_wave2_name ""
+*create combat_wave2_epithet ""
+*create combat_wave2_group ""
+*create combat_wave2_hp 999
+*create combat_wave2_ac 999
+*create combat_wave2_atk 999
+*create combat_wave2_resolve 999
+*create combat_wave2_arrives 2
+*create combat_wave2_enters_at 99
+*create combat_wave2_side 1
+*create combat_wave2_done false
+*create combat_wave3_type ""
+*create combat_wave3_name ""
+*create combat_wave3_epithet ""
+*create combat_wave3_group ""
+*create combat_wave3_hp 999
+*create combat_wave3_ac 999
+*create combat_wave3_atk 999
+*create combat_wave3_resolve 999
+*create combat_wave3_arrives 2
+*create combat_wave3_enters_at 99
+*create combat_wave3_side 1
+*create combat_wave3_done false
+*create combat_wave4_type ""
+*create combat_wave4_name ""
+*create combat_wave4_epithet ""
+*create combat_wave4_group ""
+*create combat_wave4_hp 999
+*create combat_wave4_ac 999
+*create combat_wave4_atk 999
+*create combat_wave4_resolve 999
+*create combat_wave4_arrives 2
+*create combat_wave4_enters_at 99
+*create combat_wave4_side 1
+*create combat_wave4_done false
+*create combat_wave5_type ""
+*create combat_wave5_name ""
+*create combat_wave5_epithet ""
+*create combat_wave5_group ""
+*create combat_wave5_hp 999
+*create combat_wave5_ac 999
+*create combat_wave5_atk 999
+*create combat_wave5_resolve 999
+*create combat_wave5_arrives 2
+*create combat_wave5_enters_at 99
+*create combat_wave5_side 1
+*create combat_wave5_done false
+*create combat_wave6_type ""
+*create combat_wave6_name ""
+*create combat_wave6_epithet ""
+*create combat_wave6_group ""
+*create combat_wave6_hp 999
+*create combat_wave6_ac 999
+*create combat_wave6_atk 999
+*create combat_wave6_resolve 999
+*create combat_wave6_arrives 2
+*create combat_wave6_enters_at 99
+*create combat_wave6_side 1
+*create combat_wave6_done false
+*create combat_wave7_type ""
+*create combat_wave7_name ""
+*create combat_wave7_epithet ""
+*create combat_wave7_group ""
+*create combat_wave7_hp 999
+*create combat_wave7_ac 999
+*create combat_wave7_atk 999
+*create combat_wave7_resolve 999
+*create combat_wave7_arrives 2
+*create combat_wave7_enters_at 99
+*create combat_wave7_side 1
+*create combat_wave7_done false
+*create combat_wave8_type ""
+*create combat_wave8_name ""
+*create combat_wave8_epithet ""
+*create combat_wave8_group ""
+*create combat_wave8_hp 999
+*create combat_wave8_ac 999
+*create combat_wave8_atk 999
+*create combat_wave8_resolve 999
+*create combat_wave8_arrives 2
+*create combat_wave8_enters_at 99
+*create combat_wave8_side 1
+*create combat_wave8_done false
+*comment ALLY WAVE QUEUE (2026-12-13): up to combat_ally_wave_cap (4) late-arriving allies that join on their arrives round whenever an ally slot is unused or fallen (delaying while all 4 ally slots stay live).
+*create combat_ally_wave_cap 4
+*create combat_ally_wave0_type ""
+*create combat_ally_wave0_name ""
+*create combat_ally_wave0_epithet ""
+*create combat_ally_wave0_hp 999
+*create combat_ally_wave0_ac 999
+*create combat_ally_wave0_atk 999
+*create combat_ally_wave0_arrives 2
+*create combat_ally_wave0_done false
+*create combat_ally_wave1_type ""
+*create combat_ally_wave1_name ""
+*create combat_ally_wave1_epithet ""
+*create combat_ally_wave1_hp 999
+*create combat_ally_wave1_ac 999
+*create combat_ally_wave1_atk 999
+*create combat_ally_wave1_arrives 2
+*create combat_ally_wave1_done false
+*create combat_ally_wave2_type ""
+*create combat_ally_wave2_name ""
+*create combat_ally_wave2_epithet ""
+*create combat_ally_wave2_hp 999
+*create combat_ally_wave2_ac 999
+*create combat_ally_wave2_atk 999
+*create combat_ally_wave2_arrives 2
+*create combat_ally_wave2_done false
+*create combat_ally_wave3_type ""
+*create combat_ally_wave3_name ""
+*create combat_ally_wave3_epithet ""
+*create combat_ally_wave3_hp 999
+*create combat_ally_wave3_ac 999
+*create combat_ally_wave3_atk 999
+*create combat_ally_wave3_arrives 2
+*create combat_ally_wave3_done false
+*create combat_ally_wave4_type ""
+*create combat_ally_wave4_name ""
+*create combat_ally_wave4_epithet ""
+*create combat_ally_wave4_hp 999
+*create combat_ally_wave4_ac 999
+*create combat_ally_wave4_atk 999
+*create combat_ally_wave4_arrives 2
+*create combat_ally_wave4_done false
+*comment ALLY OA PROSE (2026-12-13): true only around the two ally opportunity attack calls (resolve_opportunity_attack_on_ally, resolve_reverse_oa_ally) so fight_narrate_ally_attack prints reaction-specific wording.
+*create combat_ally_oa_prose false
 *comment Slot 0 is the placeholder the quicktest and the library walk with (combat_apply_ally_slot starts at 0), so it carries the same fields as slots 1 to 4.
 *create combat_ally0_flavor_type ""
 *create combat_ally0_resist_types ""
@@ -4347,6 +4532,7 @@
 *create combat_behavior_tw_opening 0
 *create combat_behavior_tw_conc 0
 *create combat_behavior_tw_warded 0
+*create combat_behavior_tw_oa 0
 *comment Potions given to an ally (2026-12-11): what the potion does to them (heal, antidote, resist_fire, resist_cold, barkskin), the page that handed it over
 *comment (a replay of that page changes nothing twice) and the result text.
 *comment An ally's temporary hit points (2026-12-11): a Heroism Potion or Fortifying Tonic handed over in a fight; damage comes off them first (adjust_damage_packet), cleared at fight setup.
@@ -5186,6 +5372,8 @@
 *comment Stinking Cloud (2026-12-09): the foe whose turn start was just checked lost that turn (combat_spells stinking_cloud_turn).
 *create combat_stinking_retching false
 *create combat_stinking_clear false
+*comment Hunger of Hadar (2026-12-13): whether a Hunger of Hadar void sits at the queried spot (combat_spells hadar_at).
+*create combat_hadar_here false
 *create combat_cunning_armed ""
 *create combat_cunning_used ""
 *create combat_cunning_text ""

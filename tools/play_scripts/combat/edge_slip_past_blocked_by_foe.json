@@ -1,0 +1,57 @@
+{
+  "_why": "Cornered at lane edge (2026-12-13): an archer pinned at tile 6 with a melee ally standing on tile 5 refuses to slip past into the ally's arms and holds ground in melee instead.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 4,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_no_flee": true,
+    "combat_no_morale": true,
+    "combat_lib_1": "archer",
+    "combat_enemy_hp_override": 30,
+    "combat_opens_engaged": true,
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_name_override": "Ilyra",
+    "combat_ally1_epithet_override": "Ilyra",
+    "ally_stance_memory": "{\"Ilyra\":\"hold\"}",
+    "combat_ai_trace": true
+  },
+  "steps": [
+    {
+      "pick": "End your turn",
+      "set": {
+        "combat_lane_player_position": 6,
+        "combat_enemy1_position": 6,
+        "combat_enemy1_range": 0,
+        "combat_enemy_range": 0,
+        "combat_ally1_position": 5,
+        "combat_ally1_range": 1
+      }
+    }
+  ],
+  "watch": [
+    "combat_enemy1_position",
+    "combat_enemy1_range"
+  ],
+  "expect": {
+    "vars": {
+      "combat_enemy1_position": 6,
+      "combat_enemy1_range": 0
+    },
+    "noText": [
+      "Slips Past",
+      "Disengages Past"
+    ],
+    "trace": [
+      "slip-past blocked (foe on slip tile)"
+    ]
+  }
+}

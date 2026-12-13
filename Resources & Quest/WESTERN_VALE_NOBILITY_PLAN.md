@@ -6,28 +6,11 @@ Planning document only. Nothing below is implemented canon until it is approved 
 
 This file is the structural companion to `WESTERN_VALE_VILLAGES_PLAN.md`. That file covers Langston and its three villages in detail; this file covers everything else in House Gault's holdings, and how all of it fits into one feudal ladder.
 
-## The Political Triangle (background, already partly canon)
+## The Political Triangle & The Broken Promise
 
-Established in `lorebook-data.js` and not to be contradicted:
+Canonical in `web/mygame/lorebook-data.js` (`house_gault`, `iron_bailiffs`, `stenmark`, `gilded_scales`, `grey_rising`; layered in 2026-12-13). See those entries for the Gault-Karr-Scales trade triangle, the Iron Gap border dispute, and Count Renald Gault's unratified promise to House Karr.
 
-- **House Gault** holds the **Western Vale** from the walled city of **Dunmow**. Arms: a golden horse on a deep-blue field. Rich in food, hemp, wool, wine and horses; poor in ore and iron (narrowed from "metal and minerals" on 2026-11-13 — the Vale has plenty of ordinary building stone, just no ore worth mining, which is why Dennholt's limestone quarry below doesn't contradict it). Fields mounted riders and archers; keeps no fleet. Coombe Gap is Gault's road east to the river.
-- **Baron Aldous Karr** holds **Stenmark**, the valleys and furnaces of the southern Crags, from **Karr's Keep** above Brandreth. Rich in iron, steel and coal; poor in food and people. Two tolls close Stenmark: Black Pike Gate (south) and Iron Gap (west, shared with Gault).
-- **The Gilded Scales** are the merchant power at Port Valen. They move what each side cannot sell or buy itself (Gault's goods to the sea, Stenmark's iron inland), and that middleman position is new, explicit lore from this session: **it is why neither side can afford to destroy the Scales, and why the Scales profit from the tension rather than ending it.**
-
-**New this session, to layer onto the above (not yet written into the lorebook):** House Gault holds an old, ancestral casus belli against Stenmark over the mineral-rich ground Karr now holds — the kind of claim every herald remembers and no army has pressed home in a generation. The border sees regular skirmishes, raids and toll disputes, never a real war. Iron Gap is the pressure point: Gault needs Karr's metal, Karr needs Gault's grain, and the Scales broker the trade that keeps both fed while the border stays hot enough to need watching. This is the reason the Vale needs frontier castles at all.
-
-Writing this into `lorebook-data.js` (the `house_gault`, `iron_bailiffs` and `stenmark` entries) is a separate, later step once the structure below is approved — flagged here so it isn't forgotten.
-
-### History: The Broken Promise (decided this session)
-
-The Meridian Empire lost the Marches **thirty years ago** in the **Grey Rising**, an early revolt in the **Broken Crown War**. Count Renald Gault refused to swear allegiance to Emperor Cassivar after Cassivar murdered his brother Tiberan and demanded more taxes and troops. The Lorebook uses the same date for the Empire's fall, the revolts, and the founding of the Iron Carrion (`meridian_empire`, `broken_crown_war`, `grey_rising`, `carrion_founding`).
-
-- **House Karr were the Marches' native nobility**, forced into vassalage under House Gault centuries before the Empire fell — Gault having held the region's authority as the Empire's enfeoffing hand. By the time of the Broken Crown War, Karr was Gault's strongest and most resentful vassal house.
-- As the Empire tore itself apart, **Avelina's father** (then Count Gault) judged that only a united Grey Marches, with Karr's full strength committed rather than grudgingly lent, could hold the region together through the chaos. He promised Karr what centuries of vassalage had denied them: full independence, free of Gault's feudal claim, in exchange for Karr's unreserved support.
-- **Renald died of his wounds** soon after the battle that killed Cassivar and broke his field army. Avelina was still a child or young heir. The court that settled the peace accepted Karr's independence and disputed how much of the mineral-rich border ground the promise had put under Karr's rule. Karr gained independence, and the border remained contested.
-- **Nobody has ever formally settled it**, because there was no higher imperial authority left standing to arbitrate or ratify either side's claim — which is also why Karr's own baronial patent, per existing lore, has never been "renewed since the legions left." Both houses are, legally, making an argument to an empty chair.
-- **Gault's court quietly knows the promise was shorted** and doesn't own it publicly — official Gault history treats the border as settled fact, not a debt. Avelina herself privately carries some of her father's unrepaid word, which colors her preference for leverage over war: pressing Karr costs her nothing she admits to regretting, but she has never found the stomach to press it all the way.
-- **Thirty years of a frozen conflict** since: regular border skirmishes and the odd pitched battle, never resolved and never allowed to become a real war, because each side depends on what only the other has (grain, iron) and neither will buy it from the other directly — only through the Gilded Scales, who profit as the sole channel for a trade neither house will admit it needs from its rival.
+- **Writer-side character note (not in the public Lorebook):** Gault's court quietly knows Renald's promise was shorted, and Countess Avelina privately carries some of her father's unrepaid word. That colors her preference for leverage over war: pressing Karr costs her nothing she admits to regretting, but she has never found the stomach to press it all the way.
 
 ### Noble Blood and Magic (decided 2026-12-03, written into `lorebook-data.js`)
 

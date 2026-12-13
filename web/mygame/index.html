@@ -944,6 +944,7 @@ button#statSidebar .turnRow,
     grease: "Grease",
     daggers: "Cloud of Daggers",
     stinking_cloud: "Stinking Cloud",
+    hunger_of_hadar: "Hunger of Hadar",
     water: "Water",
     fire: "Fire",
     ice: "Ice",
@@ -979,8 +980,10 @@ button#statSidebar .turnRow,
     return "<span class=\"terrainBadges\" aria-label=\"" + esc(context + ": " + types.map(terrainLabel).join(", ")) + "\">" +
       types.map(function (type) {
         var label = terrainLabel(type), icon = icons[type], title = esc(context + ": " + label);
-        // Cloud of Daggers' patch (2026-12-09) wears the spell's own icon, the user's call; read here, as spell-icons.js may load after this script.
+        // Spell-created zones wear their own spell icon when no separate Battlefield art is mapped; read here, as spell-icons.js may load after this script.
         if (!icon && type === "daggers") icon = (window.SPELL_ICONS || {}).cloud_of_daggers;
+        if (!icon && type === "stinking_cloud") icon = (window.SPELL_ICONS || {}).stinking_cloud;
+        if (!icon && type === "hunger_of_hadar") icon = (window.SPELL_ICONS || {}).hunger_of_hadar;
         return "<span class=\"terrainBadge\" data-tip=\"" + title + "\">" +
           (icon ? "<img src=\"" + icon + "\" alt=\"\">" : "<span class=\"terrainFallback\">◆</span>") + "</span>";
       }).join("") + "</span>";
@@ -1013,6 +1016,7 @@ button#statSidebar .turnRow,
     foe_web: "An enemy's sticky webbing. Starting a turn here means a Dexterity save or Restrained, and it slows movement like difficult terrain, so no Dash.",
     ally_web: "An ally's sticky webbing, which holds anyone. Starting a turn here means a Dexterity save or Restrained, and it slows movement like difficult terrain, so no Dash.",
     stinking_cloud: "Choking yellow gas. A foe that starts its turn in it makes a Constitution save or spends the turn retching.",
+    hunger_of_hadar: "Pitch-black void. Difficult terrain that blinds foes inside, deals 2d6 Cold at turn start, and forces a Dexterity save for 2d6 Acid at turn end (half on save).",
     grease: "Slick ground. Landing in it, stepping into it or ending a turn on it means a Dexterity save or falling Prone, and it slows movement like difficult terrain, so no Dash.",
     fire: "Burning ground. Stepping into it or ending a turn in it means a Dexterity save or catching fire, unless you are Wet. Rain puts it out.",
     ice: "Slick ice. Stepping onto it or ending a turn on it means a Dexterity save (DC 10) or falling Prone. Fire melts it to water.",
@@ -2206,7 +2210,7 @@ button#statSidebar .turnRow,
     var step = enemyPos + (playerPos > enemyPos ? 1 : -1);
     var dashStep = step + (playerPos > enemyPos ? 1 : -1);
     // A Web patch (the spell) slows movement the same way.
-    function slow(pos) { var t = terrainTypesAt(s, pos); return t.indexOf("difficult_terrain") >= 0 || t.indexOf("web") >= 0 || t.indexOf("foe_web") >= 0 || t.indexOf("ally_web") >= 0 || t.indexOf("grease") >= 0; }
+    function slow(pos) { var t = terrainTypesAt(s, pos); return t.indexOf("difficult_terrain") >= 0 || t.indexOf("web") >= 0 || t.indexOf("foe_web") >= 0 || t.indexOf("ally_web") >= 0 || t.indexOf("grease") >= 0 || t.indexOf("hunger_of_hadar") >= 0; }
     return slow(enemyPos) || slow(step) || slow(dashStep);
   }
 

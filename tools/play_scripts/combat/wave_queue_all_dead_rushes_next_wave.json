@@ -1,0 +1,66 @@
+{
+  "_why": "Enemy wave queue early arrival when field clears (2026-12-13): clearing the only enemy on Round 1 brings in the earliest waiting wave (arrives 3) immediately so the fight continues, while a later wave (arrives 5) stays queued until its round or the next clear.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Battle-Abjurer",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "seed": 23,
+  "stats": {
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 1,
+    "combat_enemy_ac_override": 5,
+    "combat_enemy_atk_override": -5,
+    "combat_is_nonlethal": false,
+    "combat_no_morale": true,
+    "combat_opens_engaged": true,
+    "hp_current": 200,
+    "hp_max": 200,
+    "combat_wave1_type": "swordsman",
+    "combat_wave1_name": "Early Wave Fighter",
+    "combat_wave1_hp": 12,
+    "combat_wave1_arrives": 3,
+    "combat_wave1_enters_at": 1,
+    "combat_wave2_type": "archer",
+    "combat_wave2_name": "Late Wave Archer",
+    "combat_wave2_hp": 10,
+    "combat_wave2_arrives": 5
+  },
+  "steps": [
+    {
+      "pick": "Attack with your quarterstaff",
+      "rand": "high"
+    }
+  ],
+  "watch": [
+    "combat_round",
+    "combat_enemy_count",
+    "combat_turn_count",
+    "combat_active_target",
+    "combat_enemy1_hp",
+    "combat_enemy2_name",
+    "combat_enemy2_hp",
+    "combat_enemy2_range",
+    "combat_wave1_done",
+    "combat_wave2_done"
+  ],
+  "expect": {
+    "vars": {
+      "combat_enemy1_hp": 0,
+      "combat_enemy_count": 2,
+      "combat_enemy2_name": "Early Wave Fighter",
+      "combat_enemy2_hp": 12,
+      "combat_wave1_done": true,
+      "combat_wave2_done": false
+    },
+    "text": [
+      "Early Wave Fighter Joins the Fight"
+    ],
+    "noText": [
+      "Late Wave Archer Joins the Fight"
+    ]
+  }
+}

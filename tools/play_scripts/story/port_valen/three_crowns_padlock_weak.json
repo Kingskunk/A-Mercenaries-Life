@@ -1,0 +1,69 @@
+{
+  "_why": "Padlock used, no rent page: the court will only hear about Ede.",
+  "scene": "dev_hub",
+  "label": "dev_crowns_setup",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "rand": "high",
+  "followScenes": true,
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "gold": 0,
+    "silver": 5,
+    "copper": 0
+  },
+  "steps": [
+    {
+      "pick": "ready to set the trap"
+    },
+    {
+      "pick": "talk it over with Lyra"
+    },
+    {
+      "pick": "how we catch him"
+    },
+    {
+      "pick": "What do you want to do when"
+    },
+    {
+      "pick": "do it tonight",
+      "set": {
+        "has_padlock": true
+      }
+    },
+    {
+      "pick": "padlock the door"
+    },
+    {
+      "pick": "heard enough"
+    },
+    {
+      "pick": "Take him to the Watch"
+    }
+  ],
+  "watch": [
+    "tc_stage",
+    "tc_ending",
+    "lyra_bond",
+    "clock_time",
+    "campaign_day",
+    "gold",
+    "silver",
+    "hp_current",
+    "quests_finished",
+    "has_padlock"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "tc_ending": "court_weak",
+      "lyra_bond": 24,
+      "has_padlock": false,
+      "tc_purse": false
+    },
+    "text": [
+      "on the fire by breakfast"
+    ]
+  }
+}

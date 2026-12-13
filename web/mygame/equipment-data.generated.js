@@ -10563,6 +10563,21 @@ window.EQUIPMENT_CATALOG = {
     },
     {
       "ids": [
+        "slipknife_ring"
+      ],
+      "fields": {
+        "new_ring_desc": {
+          "type": "literal",
+          "value": "Slipknife Ring"
+        },
+        "new_ring_prose": {
+          "type": "literal",
+          "value": "broad dark ring"
+        }
+      }
+    },
+    {
+      "ids": [
         "jewelry_silver_ring"
       ],
       "fields": {

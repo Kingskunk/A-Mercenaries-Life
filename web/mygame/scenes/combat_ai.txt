@@ -239,21 +239,43 @@
 *temp cstd_profile "feral"
 *temp cstd_weapon "melee"
 *temp cstd_current_position combat_lane_player_position
+*temp cstd_creature_type ""
+*temp cstd_prefix ""
 *if (cstd_actor_kind = "enemy")
-  *set cstd_profile {(("combat_enemy" & cstd_actor_slot) & "_behavior_profile")}
-  *set cstd_weapon {(("combat_enemy" & cstd_actor_slot) & "_weapon_type")}
-  *set cstd_current_position {(("combat_enemy" & cstd_actor_slot) & "_position")}
+  *set cstd_prefix (("combat_enemy" & cstd_actor_slot) & "_")
+  *set cstd_profile {(cstd_prefix & "behavior_profile")}
+  *set cstd_weapon {(cstd_prefix & "weapon_type")}
+  *set cstd_current_position {(cstd_prefix & "position")}
+  *set cstd_creature_type {(cstd_prefix & "creature_type")}
 *if (cstd_actor_kind = "ally")
-  *set cstd_profile {(("combat_ally" & cstd_actor_slot) & "_behavior_profile")}
-  *set cstd_weapon {(("combat_ally" & cstd_actor_slot) & "_weapon_type")}
-  *set cstd_current_position {(("combat_ally" & cstd_actor_slot) & "_position")}
+  *set cstd_prefix (("combat_ally" & cstd_actor_slot) & "_")
+  *set cstd_profile {(cstd_prefix & "behavior_profile")}
+  *set cstd_weapon {(cstd_prefix & "weapon_type")}
+  *set cstd_current_position {(cstd_prefix & "position")}
+  *set cstd_creature_type {(cstd_prefix & "creature_type")}
 *comment Resolve the policy from the profile at score time instead of storing a copied set of four preference values
 *comment on every slot. This prevents a newly added terrain preference from requiring a migration of every actor field.
 *gosub_scene combat_types resolve_behavior_profile cstd_profile cstd_weapon
+*temp cstd_web_walker false
 *if (cstd_actor_kind = "enemy")
   *gosub_scene combat_abilities web_walker_flag cstd_actor_slot
+  *set cstd_web_walker combat_web_walker_step
 *gosub_scene combat_movement combat_difficult_terrain_crossing_query cstd_current_position cstd_candidate_position
 *set combat_web_walker_step false
+*comment MINDLESS & IMMUNITIES (2026-12-13): mindless undead and plants (feral + undead/plant) shamble straight through
+*comment terrain hazards instead of sidestepping them like tacticians; living beasts (feral + beast) still avoid hazards
+*comment that can hurt or trap them. Any actor ignores a hazard it is immune to: Web Walkers ignore webs, poison-immune
+*comment or undead/construct actors ignore Stinking Cloud, and fire-immune actors ignore fire.
+*temp cstd_mindless ((cstd_profile = "feral") and ((cstd_creature_type = "undead") or (cstd_creature_type = "plant")))
+*temp cstd_poison_immune false
+*temp cstd_fire_immune false
+*if (not(cstd_prefix = ""))
+  *gosub_scene combat_dice defense_flags cstd_prefix "poison"
+  *if ((combat_def_immune) or ((cstd_creature_type = "undead") or (cstd_creature_type = "construct")))
+    *set cstd_poison_immune true
+  *gosub_scene combat_dice defense_flags cstd_prefix "fire"
+  *if (combat_def_immune)
+    *set cstd_fire_immune true
 *comment WATER PUTS IT OUT (2026-11-25, the user): a burning enemy that can think of it (not a beast, the feral profile, as with dousing) scores a water patch well, since
 *comment ending its turn there puts the fire out (condition_tick) and costs only its step, where dousing costs its whole action (combat.txt combat_burn_tick).
 *temp cstd_burning false
@@ -274,32 +296,35 @@
       *set combat_ai_terrain_score + combat_behavior_seek_cover
       *if (combat_behavior_seek_cover > 0)
         *set combat_ai_terrain_reason "cover"
-    *comment A Web patch (the spell): the strands can stick anyone who walks in or stays, so every profile, beasts included, scores the spot well below the
-    *comment ground around it, on top of its difficult-terrain cost above. An optional step never enters one, and a free actor standing in one prefers to step out.
+    *comment A Web patch (the spell): the strands can stick anyone who walks in or stays, so thinking foes and beasts score it well below clear ground.
+    *comment Mindless undead/plants shamble through, and Web Walkers (giant spider) cross their own strands unbothered.
     *comment Every caster's web counts (2026-11-21): the player's "web", an enemy's "foe_web", an ally's "ally_web".
-    *if (((cstd_type = "web") or (cstd_type = "foe_web")) or (cstd_type = "ally_web"))
+    *if ((((cstd_type = "web") or (cstd_type = "foe_web")) or (cstd_type = "ally_web")) and ((not(cstd_mindless)) and (not(cstd_web_walker))))
       *set combat_ai_terrain_score - 3
       *set combat_ai_terrain_reason "avoid_web"
     *comment A Grease patch (2026-11-21): stepping in or ending a turn on it is a Dexterity save or Prone, so it scores like a web.
-    *if (cstd_type = "grease")
+    *if ((cstd_type = "grease") and (not(cstd_mindless)))
       *set combat_ai_terrain_score - 3
       *set combat_ai_terrain_reason "avoid_grease"
-    *comment A fire patch (2026-11-23): stepping in or ending a turn there is a Dexterity save or Burning, so it scores like grease.
-    *if (cstd_type = "fire")
+    *comment A fire patch (2026-11-23): stepping in or ending a turn there is a Dexterity save or Burning, so it scores like grease (unless fire-immune).
+    *if ((cstd_type = "fire") and ((not(cstd_mindless)) and (not(cstd_fire_immune))))
       *set combat_ai_terrain_score - 3
       *set combat_ai_terrain_reason "avoid_fire"
     *comment Ice (2026-12-07): stepping on or ending a turn on it is a Dexterity save or Prone, so it scores like grease.
-    *if (cstd_type = "ice")
+    *if ((cstd_type = "ice") and (not(cstd_mindless)))
       *set combat_ai_terrain_score - 3
       *set combat_ai_terrain_reason "avoid_ice"
     *comment Cloud of Daggers and Stinking Cloud (2026-12-10): blades that cut whoever ends a turn there, and gas that can take a turn, so both score like grease.
-    *comment The same scoring serves enemies and allies, so neither side walks into them or lingers.
-    *if (cstd_type = "daggers")
+    *comment Poison-immune / undead / construct actors breathe Stinking Cloud untroubled, so they ignore it.
+    *if ((cstd_type = "daggers") and (not(cstd_mindless)))
       *set combat_ai_terrain_score - 3
       *set combat_ai_terrain_reason "avoid_daggers"
-    *if (cstd_type = "stinking_cloud")
+    *if ((cstd_type = "stinking_cloud") and ((not(cstd_mindless)) and (not(cstd_poison_immune))))
       *set combat_ai_terrain_score - 3
       *set combat_ai_terrain_reason "avoid_stinking_cloud"
+    *if ((cstd_type = "hunger_of_hadar") and (not(cstd_mindless)))
+      *set combat_ai_terrain_score - 3
+      *set combat_ai_terrain_reason "avoid_hadar"
     *if ((cstd_type = "water") and (cstd_burning))
       *set combat_ai_terrain_score + 3
       *set combat_ai_terrain_reason "douse_in_water"
@@ -310,7 +335,7 @@
     *comment A chokepoint is only worth holding while it is doing its job (2026-11-03, the user: Rook held one against a lone archer, who shot
     *comment him and then the player, who could not get past him): see combat_ai_choke_useful below.
     *if ((cstd_type = "chokepoint") and (combat_behavior_hold_chokepoint > 0))
-      *gosub combat_ai_choke_useful cstd_actor_kind cstd_position
+      *gosub combat_ai_choke_useful cstd_actor_kind cstd_actor_slot cstd_position
       *if (combat_ai_choke_useful)
         *set combat_ai_terrain_score + combat_behavior_hold_chokepoint
         *set combat_ai_terrain_reason "chokepoint"
@@ -394,34 +419,57 @@
 *return
 
 *label combat_ai_choke_useful
-*comment IS THIS CHOKEPOINT DOING ITS JOB? (2026-11-03) Holding a narrow gap is worth it only while an opponent who fights hand to hand still has to
-*comment come through it to reach the holder's side: that is the whole point of the gap. Against nobody but archers, slingers and casters it protects
-*comment no one; the holder just stands still to be shot, and on a capacity-1 gap blocks its own side from going after them.
-*comment So: useful while a living MELEE opponent (any weapon but "ranged") stands on the gap or beyond it, on the far side. The lane runs from the
-*comment player's side (low tiles) to the enemies' (high tiles), so for an ally that is an enemy on the gap's tile or higher, and for an enemy a
-*comment player or ally on the gap's tile or lower. A hidden player still counts: they are still there to come through.
+*comment IS THIS CHOKEPOINT DOING ITS JOB? (2026-11-03; tightened 2026-12-13) Holding a narrow gap is worth it only while:
+*comment (1) a living MELEE opponent (any weapon but "ranged") still stands on the gap or beyond it on the far side, AND
+*comment (2) at least one other living teammate stands strictly behind the gap on the holder's side to protect.
+*comment Without a melee threat, the holder just stands still to be shot; without anyone behind them (e.g. a 1v1 duel),
+*comment camping the doorway protects nobody and stalls the fight.
+*comment The lane runs from the player's side (low tiles) to the enemies' (high tiles), so for an ally: melee foes at >= pos,
+*comment protected teammates at < pos; for an enemy: melee foes at <= pos, protected teammates at > pos.
 *comment Output: combat_ai_choke_useful.
-*params ccu_actor_kind ccu_position
+*params ccu_actor_kind ccu_actor_slot ccu_position
 *set combat_ai_choke_useful false
+*temp ccu_has_melee_foe false
+*temp ccu_has_protected false
 *temp ccu_i 1
 *if (ccu_actor_kind = "ally")
   *label combat_ai_choke_useful_enemy_loop
   *if (ccu_i <= combat_enemy_count)
     *temp ccu_p (("combat_enemy" & ccu_i) & "_")
     *if ((({(ccu_p & "hp")} > 0) and (not({(ccu_p & "weapon_type")} = "ranged"))) and ({(ccu_p & "position")} >= ccu_position))
-      *set combat_ai_choke_useful true
+      *set ccu_has_melee_foe true
     *set ccu_i + 1
     *goto combat_ai_choke_useful_enemy_loop
+  *if ((hp_current > 0) and (combat_lane_player_position < ccu_position))
+    *set ccu_has_protected true
+  *set ccu_i 1
+  *label combat_ai_choke_useful_ally_behind_loop
+  *if (ccu_i <= combat_ally_slot_cap)
+    *temp ccu_ab (("combat_ally" & ccu_i) & "_")
+    *if (((not(ccu_i = ccu_actor_slot)) and ({(ccu_ab & "hp")} > 0)) and ({(ccu_ab & "position")} < ccu_position))
+      *set ccu_has_protected true
+    *set ccu_i + 1
+    *goto combat_ai_choke_useful_ally_behind_loop
 *else
   *if (((hp_current > 0) and (not(weapon_type = "ranged"))) and (combat_lane_player_position <= ccu_position))
-    *set combat_ai_choke_useful true
+    *set ccu_has_melee_foe true
   *label combat_ai_choke_useful_ally_loop
   *if (ccu_i <= combat_ally_slot_cap)
     *temp ccu_a (("combat_ally" & ccu_i) & "_")
     *if ((({(ccu_a & "hp")} > 0) and (not({(ccu_a & "weapon_type")} = "ranged"))) and ({(ccu_a & "position")} <= ccu_position))
-      *set combat_ai_choke_useful true
+      *set ccu_has_melee_foe true
     *set ccu_i + 1
     *goto combat_ai_choke_useful_ally_loop
+  *set ccu_i 1
+  *label combat_ai_choke_useful_enemy_behind_loop
+  *if (ccu_i <= combat_enemy_count)
+    *temp ccu_eb (("combat_enemy" & ccu_i) & "_")
+    *if (((not(ccu_i = ccu_actor_slot)) and ({(ccu_eb & "hp")} > 0)) and ({(ccu_eb & "position")} > ccu_position))
+      *set ccu_has_protected true
+    *set ccu_i + 1
+    *goto combat_ai_choke_useful_enemy_behind_loop
+*if ((ccu_has_melee_foe) and (ccu_has_protected))
+  *set combat_ai_choke_useful true
 *return
 
 *label combat_choose_terrain_step
@@ -533,6 +581,8 @@
     *set combat_ai_terrain_step_reason "leave_daggers"
   *if (ccts_current_reason = "avoid_stinking_cloud")
     *set combat_ai_terrain_step_reason "leave_stinking_cloud"
+  *if (ccts_current_reason = "avoid_hadar")
+    *set combat_ai_terrain_step_reason "leave_hadar"
 *comment WEIGHTED (2026-11-25, the user: no predictable robots). A step that scores better than staying is taken on a roll, not always: 50% and 15% more for each point it
 *comment beats staying by, at most 95% (leaving grease or fire, 3 points, is 95; Cover, 1 point, 65; High Ground, 2, 80). A failed roll is a hesitation: the actor stays put.
 *comment A HIGH roll takes the step (it needs more than 100 less the chance), so a play script run with high dice sees the AI act as designed. One roll per actor per page
@@ -678,7 +728,7 @@
         *set ccrts_found_safe_step true
       *comment Leaving a web or grease (2026-11-21) is kept even with no safe tile in reach, as long as it is no more exposed than staying: otherwise a
       *comment threatened archer stood in grease to slip, every turn, because the lane had nowhere a melee foe could not reach.
-      *if ((not(ccrts_keep_terrain_step)) and (((combat_ai_terrain_step_reason = "leave_web") or (combat_ai_terrain_step_reason = "leave_grease")) or (((combat_ai_terrain_step_reason = "leave_fire") or (combat_ai_terrain_step_reason = "leave_ice")) or ((combat_ai_terrain_step_reason = "leave_daggers") or (combat_ai_terrain_step_reason = "leave_stinking_cloud")))))
+      *if ((not(ccrts_keep_terrain_step)) and (((combat_ai_terrain_step_reason = "leave_web") or (combat_ai_terrain_step_reason = "leave_grease")) or (((combat_ai_terrain_step_reason = "leave_fire") or (combat_ai_terrain_step_reason = "leave_ice")) or (((combat_ai_terrain_step_reason = "leave_daggers") or (combat_ai_terrain_step_reason = "leave_stinking_cloud")) or (combat_ai_terrain_step_reason = "leave_hadar")))))
         *if (combat_ai_melee_threat_level <= ccrts_current_threat)
           *set ccrts_keep_terrain_step true
           *set ccrts_found_safe_step true
@@ -965,6 +1015,63 @@
 *if ({(cst_p & "target_page")} = page_id)
   *set cst_cur_kind {(cst_p & "prev_target_kind")}
   *set cst_cur_slot {(cst_p & "prev_target_slot")}
+*comment OA RISK (2026-12-13): if this melee actor shares a tile with a living melee/reach opponent who still has their
+*comment reaction (combat_can_react), switching to a candidate on another tile (cso_d > 0) provokes an opportunity attack.
+*comment 10 normally, 20 if the highest single-hit max damage on the tile could drop this actor (cst_oa_max >= cst_hp).
+*temp cst_oa_threat 0
+*if ((not(cst_weapon = "ranged")) and (combat_behavior_tw_oa > 0))
+  *temp cst_hp {(cst_p & "hp")}
+  *temp cst_oa_max 0
+  *if (cst_kind = "enemy")
+    *gosub_scene combat_dice combat_can_react "player" 0
+    *if ((((hp_current > 0) and (combat_lane_player_position = cst_pos)) and (combat_can_react_ok)) and (((weapon_type = "melee") or (weapon_type = "finesse")) or (weapon_type = "reach")))
+      *temp cst_p_sides 8
+      *temp cst_p_bonus str_mod
+      *if (weapon_type = "finesse")
+        *set cst_p_sides 4
+        *if (dex_mod > str_mod)
+          *set cst_p_bonus dex_mod
+      *elseif (weapon_hands = "two_handed")
+        *set cst_p_sides 12
+      *if ((fighting_style = "dueling") and (not(weapon_hands = "two_handed")))
+        *set cst_p_bonus + 2
+      *if ((character_class = "barbarian") and (is_raging))
+        *set cst_p_bonus + barbarian_rage_damage_bonus
+      *temp cst_p_max (cst_p_sides + cst_p_bonus)
+      *if (cst_p_max < 1)
+        *set cst_p_max 1
+      *set cst_oa_threat 10
+      *if (cst_p_max > cst_oa_max)
+        *set cst_oa_max cst_p_max
+    *temp cst_oi 1
+    *label combat_score_oa_ally_loop
+    *if (cst_oi <= combat_ally_slot_cap)
+      *temp cst_op (("combat_ally" & cst_oi) & "_")
+      *temp cst_ow {(cst_op & "weapon_type")}
+      *gosub_scene combat_dice combat_can_react "ally" cst_oi
+      *if (((({(cst_op & "hp")} > 0) and ({(cst_op & "position")} = cst_pos)) and (combat_can_react_ok)) and ((cst_ow = "melee") or (cst_ow = "reach")))
+        *set cst_oa_threat 10
+        *temp cst_omax ({(cst_op & "dmg_dice_sides")} + {(cst_op & "dmg_bonus")})
+        *if (cst_omax > cst_oa_max)
+          *set cst_oa_max cst_omax
+      *set cst_oi + 1
+      *goto combat_score_oa_ally_loop
+  *else
+    *temp cst_oi 1
+    *label combat_score_oa_enemy_loop
+    *if (cst_oi <= combat_enemy_count)
+      *temp cst_op (("combat_enemy" & cst_oi) & "_")
+      *temp cst_ow {(cst_op & "weapon_type")}
+      *gosub_scene combat_dice combat_can_react "enemy" cst_oi
+      *if (((({(cst_op & "hp")} > 0) and ({(cst_op & "position")} = cst_pos)) and (combat_can_react_ok)) and ((cst_ow = "melee") or (cst_ow = "reach")))
+        *set cst_oa_threat 10
+        *temp cst_omax ({(cst_op & "dmg_dice_sides")} + {(cst_op & "dmg_bonus")})
+        *if (cst_omax > cst_oa_max)
+          *set cst_oa_max cst_omax
+      *set cst_oi + 1
+      *goto combat_score_oa_enemy_loop
+  *if ((cst_oa_threat > 0) and (cst_oa_max >= cst_hp))
+    *set cst_oa_threat 20
 *temp cst_best_score (0 - 1)
 *temp cst_best_hp 0
 *temp cst_i 1
@@ -1173,8 +1280,12 @@
 *temp cso_t_opening (cso_opening * combat_behavior_tw_opening)
 *temp cso_t_conc (cso_conc * combat_behavior_tw_conc)
 *temp cso_t_warded (cso_warded * combat_behavior_tw_warded)
-*temp cso_score (((((((cso_t_close + cso_t_wounded) + (cso_t_drop + cso_t_payback)) + (cso_t_soft + cso_t_isolated)) + cso_t_current) + cso_t_opening) + cso_t_conc) - cso_t_warded)
-*comment Never below 0, so a warded candidate is still a pick when it is the only one (the best score starts at -1).
+*temp cso_oa 0
+*if ((cso_d > 0) and (cst_oa_threat > 0))
+  *set cso_oa cst_oa_threat
+*temp cso_t_oa (cso_oa * combat_behavior_tw_oa)
+*temp cso_score ((((((((cso_t_close + cso_t_wounded) + (cso_t_drop + cso_t_payback)) + (cso_t_soft + cso_t_isolated)) + cso_t_current) + cso_t_opening) + cso_t_conc) - cso_t_warded) - cso_t_oa)
+*comment Never below 0, so a warded or OA-guarded candidate is still a pick when it is the only one (the best score starts at -1).
 *if (cso_score < 0)
   *set cso_score 0
 *comment The factors that counted, in a fixed order: the winner's become combat_score_reason, and every candidate's go in the decision trace.
@@ -1209,6 +1320,12 @@
   *set cso_sep ", "
 *if (cso_t_warded > 0)
   *set cso_reason "${cso_reason}${cso_sep}${cso_ward_why} -${cso_t_warded}"
+  *set cso_sep ", "
+*if (cso_t_oa > 0)
+  *if (cso_oa >= 20)
+    *set cso_reason "${cso_reason}${cso_sep}lethal oa -${cso_t_oa}"
+  *else
+    *set cso_reason "${cso_reason}${cso_sep}oa risk -${cso_t_oa}"
 *if (combat_ai_trace)
   *temp cso_who "you"
   *if (not(cso_kind = "player"))
@@ -2115,4 +2232,114 @@
 *set {fpais_pl_cache} fpais_picked_place
 *set {fpais_lock} true
 *return
+
+*comment ============================================================================
+*comment CORNERED RETREAT / SLIP-PAST PICKER (2026-12-13, the user): picks an escape tile for a cornered ranged
+*comment enemy or ally. Tries the ordinary step back first (in bounds, legal capacity, no living opponent standing
+*comment on that tile). If pinned at the edge of the lane (or blocked behind by a full chokepoint or another foe),
+*comment checks the slip-past tile in the opposite direction so the actor can break past its attacker and restart
+*comment the kite — ONLY when that tile is legal, free of living opponents, free of hazards (ignoring hazards this
+*comment actor is immune to), and not immediately adjacent to another living melee/reach opponent waiting beyond it.
+*comment Outputs: combat_ai_retreat_ok, combat_ai_retreat_dest, combat_ai_retreat_slip.
+*label combat_ai_pick_retreat_tile
+*params cprt_kind cprt_slot
+*set combat_ai_retreat_ok false
+*set combat_ai_retreat_dest 0
+*set combat_ai_retreat_slip false
+*temp cprt_pos 0
+*temp cprt_dir 1
+*temp cprt_name ""
+*if (cprt_kind = "enemy")
+  *set cprt_pos {(("combat_enemy" & cprt_slot) & "_position")}
+  *set cprt_name {(("combat_enemy" & cprt_slot) & "_name")}
+  *if ({(("combat_enemy" & cprt_slot) & "_side")} = (0 - 1))
+    *set cprt_dir (0 - 1)
+*else
+  *set cprt_pos {(("combat_ally" & cprt_slot) & "_position")}
+  *set cprt_name {(("combat_ally" & cprt_slot) & "_name")}
+  *set cprt_dir (0 - 1)
+*temp cprt_back (cprt_pos + cprt_dir)
+*temp cprt_slip (cprt_pos - cprt_dir)
+*temp cprt_slip2 (cprt_slip - cprt_dir)
+*temp cprt_tile_foe false
+*temp cprt_tile_melee_foe false
+*comment 1) Ordinary step back.
+*if ((cprt_back >= combat_lane_min_position) and (cprt_back <= combat_lane_max_position))
+  *gosub combat_ai_terrain_destination_is_legal cprt_kind cprt_slot cprt_back
+  *if (combat_ai_terrain_destination_legal)
+    *gosub cprt_check_tile_foes cprt_kind cprt_back
+    *if (not(cprt_tile_foe))
+      *set combat_ai_retreat_ok true
+      *set combat_ai_retreat_dest cprt_back
+      *set combat_ai_retreat_slip false
+      *return
+*comment 2) Pinned at the lane edge (or blocked behind): weigh slipping past the attacker into the open lane.
+*temp cprt_slip_why ""
+*if ((cprt_slip < combat_lane_min_position) or (cprt_slip > combat_lane_max_position))
+  *set cprt_slip_why "out of bounds"
+*else
+  *gosub combat_ai_terrain_destination_is_legal cprt_kind cprt_slot cprt_slip
+  *if (not(combat_ai_terrain_destination_legal))
+    *set cprt_slip_why "chokepoint full"
+  *else
+    *gosub cprt_check_tile_foes cprt_kind cprt_slip
+    *if (cprt_tile_foe)
+      *set cprt_slip_why "foe on slip tile"
+    *else
+      *temp cprt_beyond_melee false
+      *if ((cprt_slip2 >= combat_lane_min_position) and (cprt_slip2 <= combat_lane_max_position))
+        *gosub cprt_check_tile_foes cprt_kind cprt_slip2
+        *set cprt_beyond_melee cprt_tile_melee_foe
+      *if (cprt_beyond_melee)
+        *set cprt_slip_why "melee foe waiting beyond"
+      *else
+        *gosub combat_score_terrain_destination cprt_kind cprt_slot cprt_slip
+        *if (combat_ai_terrain_score < 0)
+          *set cprt_slip_why "hazard (${combat_ai_terrain_reason})"
+        *else
+          *set combat_ai_retreat_ok true
+          *set combat_ai_retreat_dest cprt_slip
+          *set combat_ai_retreat_slip true
+          *if (combat_ai_trace)
+            *gosub ai_trace cprt_name "cornered at edge: slip-past tile ${cprt_slip} is clear → can slip past"
+          *return
+*if (combat_ai_trace)
+  *gosub ai_trace cprt_name "cornered at edge: slip-past blocked (${cprt_slip_why}) → holds ground"
+*return
+
+*comment Helper for combat_ai_pick_retreat_tile: sets caller's cprt_tile_foe (any living opponent on cctf_pos)
+*comment and cprt_tile_melee_foe (any living melee/finesse/reach opponent on cctf_pos).
+*label cprt_check_tile_foes
+*params cctf_kind cctf_pos
+*set cprt_tile_foe false
+*set cprt_tile_melee_foe false
+*temp cctf_i 1
+*if (cctf_kind = "enemy")
+  *if ((hp_current > 0) and (combat_lane_player_position = cctf_pos))
+    *set cprt_tile_foe true
+    *if (((weapon_type = "melee") or (weapon_type = "finesse")) or (weapon_type = "reach"))
+      *set cprt_tile_melee_foe true
+  *label cctf_ally_loop
+  *if (cctf_i <= combat_ally_slot_cap)
+    *temp cctf_ap (("combat_ally" & cctf_i) & "_")
+    *if (({(cctf_ap & "hp")} > 0) and ({(cctf_ap & "position")} = cctf_pos))
+      *set cprt_tile_foe true
+      *temp cctf_aw {(cctf_ap & "weapon_type")}
+      *if ((cctf_aw = "melee") or (cctf_aw = "reach"))
+        *set cprt_tile_melee_foe true
+    *set cctf_i + 1
+    *goto cctf_ally_loop
+*else
+  *label cctf_enemy_loop
+  *if (cctf_i <= combat_enemy_count)
+    *temp cctf_ep (("combat_enemy" & cctf_i) & "_")
+    *if (({(cctf_ep & "hp")} > 0) and ({(cctf_ep & "position")} = cctf_pos))
+      *set cprt_tile_foe true
+      *temp cctf_ew {(cctf_ep & "weapon_type")}
+      *if ((cctf_ew = "melee") or (cctf_ew = "reach"))
+        *set cprt_tile_melee_foe true
+    *set cctf_i + 1
+    *goto cctf_enemy_loop
+*return
+
 

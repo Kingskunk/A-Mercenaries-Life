@@ -1,0 +1,40 @@
+{
+  "_why": "Mindless skeleton archer (2026-12-13): uses feral profile, so even when cornered at 3/13 HP (<33%) it neither disengages nor retreats; it stays Engaged and draws its shortsword.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 5,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_no_flee": true,
+    "combat_no_morale": true,
+    "combat_lib_1": "skeleton_archer",
+    "combat_enemy_hp_override": 3,
+    "combat_opens_engaged": true,
+    "combat_ai_trace": true
+  },
+  "steps": [
+    { "pick": "End your turn" }
+  ],
+  "watch": [
+    "combat_enemy1_behavior_profile",
+    "combat_enemy1_range"
+  ],
+  "expect": {
+    "vars": {
+      "combat_enemy1_behavior_profile": "feral",
+      "combat_enemy1_range": 0
+    },
+    "noText": [
+      "Disengages",
+      "Falls Back"
+    ]
+  }
+}

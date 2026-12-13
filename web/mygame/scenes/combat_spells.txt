@@ -926,6 +926,19 @@
   *set spell_fact_target "spot"
   *set spell_fact_reach "long"
   *set spell_fact_concentration true
+*if (sfl_id = "hunger_of_hadar")
+  *set spell_fact_found true
+  *set spell_fact_name "Hunger of Hadar"
+  *set spell_fact_resolution "effect"
+  *set spell_fact_save_ability "dexterity"
+  *set spell_fact_half_on_save true
+  *set spell_fact_dice_count 2
+  *set spell_fact_dice_sides 6
+  *set spell_fact_dmg_type "cold"
+  *set spell_fact_slot_level 3
+  *set spell_fact_target "spot"
+  *set spell_fact_reach "long"
+  *set spell_fact_concentration true
 *return
 *comment GEN:END spell_facts_lookup
 
@@ -2875,11 +2888,129 @@ You fling a bead of yellow murk at ${combat_enemy_epithet}, and it swells into a
 *temp scs_i 1
 *label stinking_cloud_clear_spot_loop
 *if (scs_i <= combat_terrain_slot_cap)
-  *if (({(("combat_terrain" & scs_i) & "_type")} = "stinking_cloud") and ({(("combat_terrain" & scs_i) & "_position")} = scs_pos))
+  *temp scs_t {(("combat_terrain" & scs_i) & "_type")}
+  *if (((scs_t = "stinking_cloud") or (scs_t = "hunger_of_hadar")) and ({(("combat_terrain" & scs_i) & "_position")} = scs_pos))
     *return
   *set scs_i + 1
   *goto stinking_cloud_clear_spot_loop
 *set combat_stinking_clear true
+*return
+
+*comment HUNGER OF HADAR (Warlock, 3rd level, 2024 rules, 2026-12-13). A 20-foot sphere of pitch-black void: here a
+*comment "hunger_of_hadar" terrain piece at the target's spot, owned by the player, for 10 rounds (combat_begin_round clears it
+*comment then; concentration_reconcile ends the spell when it is gone). Difficult terrain (no Dash), blinds foes inside
+*comment (combat_dice combat_attack_edge / resolve_enemy_attack / resolve_enemy_attack_on_ally), bites for 2d6 Cold at the start
+*comment of a foe's turn (no save), and forces a Dexterity save for 2d6 Acid (half on save) at the end of a foe's turn.
+*label hadar_at
+*params hat_pos
+*set combat_hadar_here ((((combat_terrain1_type = "hunger_of_hadar") and (combat_terrain1_position = hat_pos)) or ((combat_terrain2_type = "hunger_of_hadar") and (combat_terrain2_position = hat_pos))) or (((combat_terrain3_type = "hunger_of_hadar") and (combat_terrain3_position = hat_pos)) or ((combat_terrain4_type = "hunger_of_hadar") and (combat_terrain4_position = hat_pos))))
+*return
+
+*label resolve_cast_hunger_of_hadar
+*gosub spend_slot_from 3
+*gosub_scene combat_dice concentration_begin "combat_player_" "hunger_of_hadar"
+*if (not(combat_conc_ended_banner = ""))
+  ${combat_conc_ended_banner}
+  *line_break
+*temp rhoh_pos {(("combat_enemy" & combat_active_target) & "_position")}
+*comment The first open terrain slot takes the void. Each slot is named outright (quicktest walks every branch).
+*if (combat_terrain1_type = "none")
+  *set combat_terrain1_type "hunger_of_hadar"
+  *set combat_terrain1_owner "combat_player_"
+  *set combat_terrain1_position rhoh_pos
+  *set combat_terrain1_until (combat_round + 10)
+  *set combat_terrain1_capacity 0
+  *set combat_terrain1_blocks_los false
+*elseif (combat_terrain2_type = "none")
+  *set combat_terrain2_type "hunger_of_hadar"
+  *set combat_terrain2_owner "combat_player_"
+  *set combat_terrain2_position rhoh_pos
+  *set combat_terrain2_until (combat_round + 10)
+  *set combat_terrain2_capacity 0
+  *set combat_terrain2_blocks_los false
+*elseif (combat_terrain3_type = "none")
+  *set combat_terrain3_type "hunger_of_hadar"
+  *set combat_terrain3_owner "combat_player_"
+  *set combat_terrain3_position rhoh_pos
+  *set combat_terrain3_until (combat_round + 10)
+  *set combat_terrain3_capacity 0
+  *set combat_terrain3_blocks_los false
+*elseif (combat_terrain4_type = "none")
+  *set combat_terrain4_type "hunger_of_hadar"
+  *set combat_terrain4_owner "combat_player_"
+  *set combat_terrain4_position rhoh_pos
+  *set combat_terrain4_until (combat_round + 10)
+  *set combat_terrain4_capacity 0
+  *set combat_terrain4_blocks_los false
+A sphere of pitch-black cold tears open around ${combat_enemy_epithet}, swallowing light and filling the air with wet, whispering dark.
+*line_break
+[b][🌑 Hunger of Hadar | Difficult terrain, Blinded; 2d6 Cold at turn start, Dexterity save for 2d6 Acid at turn end][/b]
+*line_break
+*return
+
+*comment Start of an enemy's turn (combat.txt): a foe starting in Hunger of Hadar takes 2d6 Cold damage (no save). Caller syncs target out.
+*label hadar_start_turn
+*params hst_slot hst_pos
+*gosub hadar_at hst_pos
+*if (not(combat_hadar_here))
+  *return
+*gosub_scene combat_dice ea_spell_begin "cold"
+*gosub roll_spell_dice 2 6
+*set spell_roll_min2 false
+*set combat_player_dmg_dealt spell_roll_total
+*set combat_player_dmg_type "cold"
+*gosub_scene combat_dice apply_outgoing_damage_resist_vuln
+*set combat_enemy_hp - combat_player_dmg_dealt
+*if (combat_enemy_hp < 0)
+  *set combat_enemy_hp 0
+*if (combat_enemy_hp <= 0)
+  $!{combat_enemy_epithet} collapses inside the freezing void.
+  *line_break
+  [b][@{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} Cold damage${combat_outgoing_dmg_suffix}][/b]
+*else
+  $!{combat_enemy_epithet} shudders as bitter cold bites through the black void.
+  *line_break
+  [b][❄️ Hunger of Hadar | ${combat_enemy_name}: ${combat_player_dmg_dealt} Cold damage${combat_outgoing_dmg_suffix}][/b]
+*line_break
+*return
+
+*comment End of an enemy's turn (combat.txt cnt_boom_tail): a foe ending in Hunger of Hadar makes a Dexterity save for 2d6 Acid (half on save). Caller syncs target out.
+*label hadar_end_turn
+*params het_slot
+*temp het_pos {(("combat_enemy" & het_slot) & "_position")}
+*gosub hadar_at het_pos
+*if (not(combat_hadar_here))
+  *return
+*temp het_p (("combat_enemy" & het_slot) & "_")
+*set {("combat_save_locked_" & het_slot)} false
+*gosub_scene combat_dice resolve_save het_p "dexterity" "Dexterity" spell_save_dc het_slot
+*comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
+*temp het_failed check_success
+*gosub_scene combat_dice ea_spell_begin "acid"
+*gosub roll_spell_dice 2 6
+*set spell_roll_min2 false
+*temp het_raw spell_roll_total
+*if (not(het_failed))
+  *set het_raw ((het_raw - (het_raw modulo 2)) / 2)
+*set combat_player_dmg_dealt het_raw
+*set combat_player_dmg_type "acid"
+*gosub_scene combat_dice apply_outgoing_damage_resist_vuln
+*set combat_enemy_hp - combat_player_dmg_dealt
+*if (combat_enemy_hp < 0)
+  *set combat_enemy_hp 0
+*if (combat_enemy_hp <= 0)
+  Acidic tendrils drag ${combat_enemy_epithet} down into the dark.
+  *line_break
+  [b][@{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} Acid damage${combat_outgoing_dmg_suffix}][/b]
+*elseif (het_failed)
+  Wet, burning tendrils lash out of the dark across ${combat_enemy_epithet}.
+  *line_break
+  [b][🧪 Hunger of Hadar | ${combat_enemy_name}: ${combat_player_dmg_dealt} Acid damage${combat_outgoing_dmg_suffix}][/b]
+*else
+  $!{combat_enemy_epithet} twists clear of the worst of the acidic dark.
+  *line_break
+  [b][🧪 Hunger of Hadar | ${combat_enemy_name}: ${combat_player_dmg_dealt} Acid damage${combat_outgoing_dmg_suffix} (half)][/b]
+*line_break
 *return
 
 *label resolve_cast_shatter

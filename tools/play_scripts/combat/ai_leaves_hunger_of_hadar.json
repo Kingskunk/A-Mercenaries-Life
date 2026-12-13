@@ -1,0 +1,57 @@
+{
+  "_why": "AI and Hunger of Hadar (2026-12-13): a ranged foe caught in Hunger of Hadar takes 2d6 Cold at the start of its turn, scores the void as a hazard (-3), and steps out of it (leave_hadar), avoiding the end-of-turn Acid save.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Cadre Dread Warlock",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "rand": "high",
+  "stats": {
+    "hp_current": 120,
+    "hp_max": 120,
+    "character_level": 5,
+    "warlock_spell_4": "hunger_of_hadar",
+    "pact_slots_max": 2,
+    "pact_slots": 2,
+    "pact_slot_level": 3,
+    "combat_no_flee": true,
+    "combat_no_morale": true,
+    "combat_lib_1": "archer",
+    "combat_enemy_range": 2,
+    "combat_enemy_hp_override": 80,
+    "combat_ai_trace": true
+  },
+  "steps": [
+    {
+      "pick": "[Hunger of Hadar]"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_position",
+    "combat_terrain1_type",
+    "combat_terrain1_position",
+    "combat_enemy1_hp"
+  ],
+  "expect": {
+    "vars": {
+      "combat_terrain1_type": "hunger_of_hadar"
+    },
+    "text": [
+      "Cold damage",
+      "Steps Out of the Void"
+    ],
+    "noText": [
+      "Acid damage"
+    ],
+    "trace": [
+      "(leave_hadar)"
+    ]
+  }
+}

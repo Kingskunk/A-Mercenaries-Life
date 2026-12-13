@@ -682,6 +682,7 @@
 *gosub_scene port_valen/port_valen count_finished_port_valen
 *gosub_scene port_valen/port_valen_dredge_end count_finished_dredge_end
 *gosub_scene port_valen/lyra_quests/lyra_nine_court count_finished_nine_court
+*gosub_scene port_valen/lyra_quests/three_crowns count_finished_three_crowns
 *gosub_scene port_valen/port_valen_silt_conduits count_finished_silt_conduits
 *gosub_scene port_valen/port_valen_middle_ward count_finished_middle_ward
 *gosub_scene port_valen/marlcross/milling_fair count_finished_marlcross
@@ -970,6 +971,7 @@
 *set held_fireball false
 *set held_hypnotic_pattern false
 *set held_stinking_cloud false
+*set held_hunger_of_hadar false
 *gosub book_scan "wizard_spell" 12
 *gosub book_scan "warlock_spell" 6
 *gosub book_scan "bard_spell" 8
@@ -1029,6 +1031,7 @@
 *set known_fireball (((((held_fireball) or (race_cantrip = "fireball")) or (race_cantrip_2 = "fireball")) and ((not(class_prepares)) or (prepared_fireball))) and (not(spells_blocked)))
 *set known_hypnotic_pattern (((((held_hypnotic_pattern) or (race_cantrip = "hypnotic_pattern")) or (race_cantrip_2 = "hypnotic_pattern")) and ((not(class_prepares)) or (prepared_hypnotic_pattern))) and (not(spells_blocked)))
 *set known_stinking_cloud (((((held_stinking_cloud) or (race_cantrip = "stinking_cloud")) or (race_cantrip_2 = "stinking_cloud")) and ((not(class_prepares)) or (prepared_stinking_cloud))) and (not(spells_blocked)))
+*set known_hunger_of_hadar (((((held_hunger_of_hadar) or (race_cantrip = "hunger_of_hadar")) or (race_cantrip_2 = "hunger_of_hadar")) and ((not(class_prepares)) or (prepared_hunger_of_hadar))) and (not(spells_blocked)))
 *comment GEN:END spell_book_refresh
 *comment Otherworldly Leap lets the Warlock cast Jump, so the Warlock knows it.
 *if ((inv_otherworldly_leap) and (not(spells_blocked)))
@@ -1223,6 +1226,8 @@
   *set held_hypnotic_pattern true
 *if (hm_id = "stinking_cloud")
   *set held_stinking_cloud true
+*if (hm_id = "hunger_of_hadar")
+  *set held_hunger_of_hadar true
 *return
 
 *comment BOOK CLEAR EXTRA: empties every slot after the first of every class (the Dev Hub's reset back to a level 1 loadout; a preset then sets slot 1 itself).
@@ -1333,6 +1338,7 @@
 *set prepared_fireball false
 *set prepared_hypnotic_pattern false
 *set prepared_stinking_cloud false
+*set prepared_hunger_of_hadar false
 *set prepared_count 0
 *set prepared_count (prepared_count + 0)
 *return
@@ -1612,6 +1618,11 @@
     *set prepared_count + 1
   *else
     *set prepared_stinking_cloud false
+*if (prepared_hunger_of_hadar)
+  *if (held_hunger_of_hadar)
+    *set prepared_count + 1
+  *else
+    *set prepared_hunger_of_hadar false
 *return
 
 *comment PREPARE SET: carry one spell, or put it back. prepare_set "magic_missile" true. It refuses to carry what is not in the book, and refuses to go
@@ -2216,6 +2227,17 @@
       *else
         *set prepared_stinking_cloud false
         *set prepare_result "cleared"
+  *if (ps_id = "hunger_of_hadar")
+    *if (held_hunger_of_hadar)
+      *if (ps_on)
+        *if ((prepared_hunger_of_hadar) or (prepared_count < prepared_max))
+          *set prepared_hunger_of_hadar true
+          *set prepare_result "set"
+        *else
+          *set prepare_result "full"
+      *else
+        *set prepared_hunger_of_hadar false
+        *set prepare_result "cleared"
   *if ((prepare_result = "set") or (prepare_result = "cleared"))
     *gosub prepare_count
     *gosub refresh_known_spells
@@ -2393,6 +2415,9 @@
     *set prepared_count + 1
   *if (((not(prepared_stinking_cloud)) and (held_stinking_cloud)) and (prepared_count < prepared_max))
     *set prepared_stinking_cloud true
+    *set prepared_count + 1
+  *if (((not(prepared_hunger_of_hadar)) and (held_hunger_of_hadar)) and (prepared_count < prepared_max))
+    *set prepared_hunger_of_hadar true
     *set prepared_count + 1
   *gosub refresh_known_spells
 *return
@@ -5500,7 +5525,11 @@ And the second.
     # Hypnotic Pattern. A twisting weave of colour that holds every foe at one spot spellbound.@{show_stat_hints  [Wisdom save; spellbound until hurt]|}
       *gosub_scene character_progression learn_spell "warlock" "hypnotic_pattern" "Hypnotic Pattern: a slow, shifting weave of colour hung in the air. Whoever looks into it and fails to tear their eyes away stands slack and staring until a wound breaks the spell."
       *goto level_up_warlock_5_done
-  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and (held_shatter and (held_misty_step and (held_invisibility and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_cloud_of_daggers and held_hypnotic_pattern)))))))))))))))))
+  *if (not(held_hunger_of_hadar))
+    # Hunger of Hadar. A sphere of bitter black void that blinds, slows, freezes, and burns everyone caught inside it.@{show_stat_hints  [Difficult terrain, Blinded; 2d6 Cold at turn start, Dex save for 2d6 Acid at turn end]|}
+      *gosub_scene character_progression learn_spell "warlock" "hunger_of_hadar" "Hunger of Hadar: a tear of black void filled with freezing cold and whispering dark over one spot. It slows and blinds anyone inside, deals 2d6 Cold when a foe starts its turn there, and forces a Dexterity save for 2d6 Acid when a foe ends its turn inside."
+      *goto level_up_warlock_5_done
+  *if ((held_arms_of_hadar and (held_hellish_rebuke and (held_cause_fear and (held_armor_of_agathys and (held_comprehend_languages and (held_false_life and ((held_hex or (race = "hexblood")) and (held_unseen_servant and (held_hold_person and (held_shatter and (held_misty_step and (held_invisibility and (held_mirror_image and (held_ray_of_enfeeblement and (held_witch_bolt and (held_cloud_of_daggers and (held_hypnotic_pattern and held_hunger_of_hadar))))))))))))))))))
     # You have learned all you can for now.
       *goto level_up_warlock_5_done
   *comment GEN:END warlock_lvl5_pick

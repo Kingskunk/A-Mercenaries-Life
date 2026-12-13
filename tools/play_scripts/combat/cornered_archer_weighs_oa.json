@@ -1,0 +1,42 @@
+{
+  "_why": "Cornered sharpshooter OA weighing (2026-12-13): a cornered human Archer (sharpshooter, oa_weight 100) facing a lethal Opportunity Attack (Vanguard sword max 11 >= 7 HP) chooses Disengage instead of eating a fatal OA to shoot.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 4,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_no_flee": true,
+    "combat_no_morale": true,
+    "combat_lib_1": "archer",
+    "combat_opens_engaged": true,
+    "combat_ai_trace": true
+  },
+  "steps": [
+    { "pick": "End your turn" }
+  ],
+  "watch": [
+    "combat_cornered_choice",
+    "combat_enemy1_range"
+  ],
+  "expect": {
+    "vars": {
+      "combat_cornered_choice": "disengage",
+      "combat_enemy1_range": 1
+    },
+    "text": [
+      "Archer Disengages"
+    ],
+    "trace": [
+      "Archer: cornered: retreat and shoot",
+      "→ disengage"
+    ]
+  }
+}

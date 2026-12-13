@@ -356,7 +356,7 @@
   *temp cdtcq_web (((cdtcq_type = "web") or (cdtcq_type = "foe_web")) or (cdtcq_type = "ally_web"))
   *if ((cdtcq_web) and (combat_web_walker_step))
     *set cdtcq_type "none"
-  *if (((((cdtcq_type = "difficult_terrain") or (cdtcq_type = "web")) or (cdtcq_type = "foe_web")) or (cdtcq_type = "ally_web")) or (cdtcq_type = "grease"))
+  *if ((((((cdtcq_type = "difficult_terrain") or (cdtcq_type = "web")) or (cdtcq_type = "foe_web")) or (cdtcq_type = "ally_web")) or (cdtcq_type = "grease")) or (cdtcq_type = "hunger_of_hadar"))
     *if ((cdtcq_position = cdtcq_from) or (cdtcq_position = cdtcq_to))
       *set combat_difficult_terrain_blocks_dash true
   *set cdtcq_i + 1
@@ -769,54 +769,46 @@
 *comment each caller has just picked its narration target with fight_pick_nearest_target, so it re-syncs once
 *comment with fight_sync_target_in after this returns, to pick up the nearest enemy's new value.
 *params csar_direction
-*comment Self-locked (2026-09-30, real bug caught live via refresh_fuzz_test.js): a bare per-slot mutation with
-*comment no guard at all -- Push Forward/Fall Back/Break-off-and-run (its three call sites) are mutually
-*comment exclusive *choice options, so a page-id lock alone is sufficient, no per-call-site id needed the way
-*comment a subroutine genuinely called twice on one page would (see GAMEPLAY_MECHANICS_RULES.md). Without this, a
-*comment refresh replaying the current page from its start re-shifted every living enemy's range a second time --
-*comment found via combat_enemy_range/combat_range_display_name diverging on refresh, symptomatic of the same
-*comment root cause as every other bare *set var +N in this codebase's history.
-*if (not(combat_range_shift_locked)) or (not(locked_combat_range_shift_page_id = page_id))
-  *gosub combat_sync_enemy_positions_from_legacy_ranges
-  *temp csar_from_position combat_lane_player_position
-  *temp csar_delta 1
-  *if (csar_direction = "push")
-    *comment Not "*set csar_delta -1": in ChoiceScript a signed literal after the variable means ADD it, so that line left the delta at 1 - 1 = 0
-    *comment and Push Forward moved nobody at all (found 2026-10-02: the Slinger stayed Close through two pushes). The subtraction is spelled out.
-    *set csar_delta (0 - 1)
-  *comment Range delta is expressed from the enemy's old perspective (push = -1), so the player's lane move is
-  *comment the inverse: advancing raises their coordinate toward the enemy side; falling back lowers it.
-  *set combat_lane_player_position (combat_lane_player_position - csar_delta)
-  *if (combat_lane_player_position < combat_lane_min_position)
-    *set combat_lane_player_position combat_lane_min_position
-  *if (combat_lane_player_position > combat_lane_max_position)
-    *set combat_lane_player_position combat_lane_max_position
-  *gosub combat_difficult_terrain_crossing_query csar_from_position combat_lane_player_position
-  *set combat_move_touched_difficult_terrain combat_difficult_terrain_blocks_dash
-  *comment A step to a new spot is checked for an enemy's Web and for Grease at the next menu (3.9a 5, combat_spells.txt player_step_in_check).
-  *if (not(csar_from_position = combat_lane_player_position))
-    *set combat_player_step_pending true
-  *temp csar_i 1
-  *label combat_shift_all_ranges_loop
-  *if (csar_i <= combat_enemy_count)
-    *temp csar_hp {(("combat_enemy" & csar_i) & "_hp")}
-    *if (csar_hp > 0)
-      *temp csar_pos {(("combat_enemy" & csar_i) & "_position")}
-      *temp csar_to (csar_pos - combat_lane_player_position)
-      *comment Lane step 2: an enemy the step leaves on the far side of the player is now behind them (an enemy on the same tile keeps its last side).
-      *if (csar_to > 0)
-        *set {(("combat_enemy" & csar_i) & "_side")} 1
-      *if (csar_to < 0)
-        *set {(("combat_enemy" & csar_i) & "_side")} (0 - 1)
-      *if (csar_to < 0)
-        *set csar_to (0 - csar_to)
-      *if (csar_to > combat_max_range)
-        *set csar_to combat_max_range
-      *set {(("combat_enemy" & csar_i) & "_range")} csar_to
-    *set csar_i + 1
-    *goto combat_shift_all_ranges_loop
-  *set combat_range_shift_locked true
-  *set locked_combat_range_shift_page_id page_id
+*comment Un-locked inside combat (2026-12-13): web/scene.js pageReplayGuard restores page-start stats on refresh while combat_engaged is true, so removing the old single-move-per-page lock lets two forced moves on the player (e.g. two enemy Shoves, or Shove + Thunderwave) both move the player honestly on the same turn chain.
+*gosub combat_sync_enemy_positions_from_legacy_ranges
+*temp csar_from_position combat_lane_player_position
+*temp csar_delta 1
+*if (csar_direction = "push")
+  *comment Not "*set csar_delta -1": in ChoiceScript a signed literal after the variable means ADD it, so that line left the delta at 1 - 1 = 0
+  *comment and Push Forward moved nobody at all (found 2026-10-02: the Slinger stayed Close through two pushes). The subtraction is spelled out.
+  *set csar_delta (0 - 1)
+*comment Range delta is expressed from the enemy's old perspective (push = -1), so the player's lane move is
+*comment the inverse: advancing raises their coordinate toward the enemy side; falling back lowers it.
+*comment replay-ok: always inside combat_engaged, guarded by web/scene.js pageReplayGuard.
+*set combat_lane_player_position (combat_lane_player_position - csar_delta)
+*if (combat_lane_player_position < combat_lane_min_position)
+  *set combat_lane_player_position combat_lane_min_position
+*if (combat_lane_player_position > combat_lane_max_position)
+  *set combat_lane_player_position combat_lane_max_position
+*gosub combat_difficult_terrain_crossing_query csar_from_position combat_lane_player_position
+*set combat_move_touched_difficult_terrain combat_difficult_terrain_blocks_dash
+*comment A step to a new spot is checked for an enemy's Web and for Grease at the next menu (3.9a 5, combat_spells.txt player_step_in_check).
+*if (not(csar_from_position = combat_lane_player_position))
+  *set combat_player_step_pending true
+*temp csar_i 1
+*label combat_shift_all_ranges_loop
+*if (csar_i <= combat_enemy_count)
+  *temp csar_hp {(("combat_enemy" & csar_i) & "_hp")}
+  *if (csar_hp > 0)
+    *temp csar_pos {(("combat_enemy" & csar_i) & "_position")}
+    *temp csar_to (csar_pos - combat_lane_player_position)
+    *comment Lane step 2: an enemy the step leaves on the far side of the player is now behind them (an enemy on the same tile keeps its last side).
+    *if (csar_to > 0)
+      *set {(("combat_enemy" & csar_i) & "_side")} 1
+    *if (csar_to < 0)
+      *set {(("combat_enemy" & csar_i) & "_side")} (0 - 1)
+    *if (csar_to < 0)
+      *set csar_to (0 - csar_to)
+    *if (csar_to > combat_max_range)
+      *set csar_to combat_max_range
+    *set {(("combat_enemy" & csar_i) & "_range")} csar_to
+  *set csar_i + 1
+  *goto combat_shift_all_ranges_loop
 *return
 
 *label combat_sync_enemy_positions_from_legacy_ranges

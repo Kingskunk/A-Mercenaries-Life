@@ -198,8 +198,8 @@
       {
         id: "lyra", category: "people", title: "Lyra",
         link: ["Lyra"],
-        sub: "Vanguard Scout & Recurve Archer, Rookie Cohort",
-        role: "Iron Carrion — Vanguard Scout & Recurve Archer, Rookie Cohort",
+        sub: function (s) { return truthy(s.tc_finished) ? "At the Open Hand, Lamp Stair" : "Vanguard Scout & Recurve Archer, Rookie Cohort"; },
+        role: function (s) { return truthy(s.tc_finished) ? "Angel's assistant at the Open Hand; once a scout in the Iron Carrion" : "Iron Carrion — Vanguard Scout & Recurve Archer, Rookie Cohort"; },
         tags: ["Iron Carrion"], aliases: ["archer", "rookie"],
         unlock: "met_lyra",
         meter: { stat: "lyra_bond", label: "Comradeship with Lyra" },
@@ -242,11 +242,23 @@
           // flag; the two must not print at once, hence the if/else up there.
           if (truthy(s.lyra_scars_told)) {
             out.push("<i>\"Three winters back I was working for the Black Oath, as a thief. Six months ago, just before the company left Port Valen, I broke their oath. They started collecting. They never finished, and I never told them where I put what I carried out.\"</i>");
-            out.push("She told you because you never asked. She has said it to no one else in the company. There has been a change at the head of the Oath, and after clearing her debt to you she means to return to Dredge-End long enough to learn what the new leadership wants.");
+            out.push("She told you because you never asked. She has said it to no one else in the company." + (truthy(s.tc_finished) ? "" : " There has been a change at the head of the Oath, and after clearing her debt to you she means to return to Dredge-End long enough to learn what the new leadership wants."));
+          }
+          // Three Crowns (port_valen/lyra_quests/three_crowns.txt)
+          if (s.tc_stage && s.tc_stage !== "unstarted" && !truthy(s.tc_finished)) {
+            out.push("Her aunt Anneth was murdered. Severin Morvath paid a man called Joss Grell three crowns to do it, and Lyra is going after him.");
+          }
+          if (truthy(s.tc_finished)) {
+            if (s.tc_ending === "court") out.push("You helped her catch Joss Grell, the man who was paid three crowns to kill her aunt Anneth, and she handed him to the Port Watch with Anneth's page from the rent book. The magistrate read it out, and sentenced him to hard labour for life.");
+            else if (s.tc_ending === "court_weak") out.push("You helped her catch Joss Grell, the man who was paid three crowns to kill her aunt Anneth, and she handed him to the Port Watch. He got fifteen years for what he tried to do to Ede Marrick. The office says the page with Anneth's name on it was never there.");
+            else if (truthy(s.tc_fled)) out.push("Joss Grell, the man who was paid three crowns to kill her aunt Anneth, is dead. You ran, and she finished it by herself. She hasn't forgotten.");
+            else out.push("You helped her catch Joss Grell, the man who was paid three crowns to kill her aunt Anneth, and she killed him with her dagger.");
+            out.push("She has left the company. She lives in Anneth's rooms on the Upper Gangways with her cousins, Nell, who is nine, and Pip, who is six, and she works for Angel at the Open Hand until the afternoon.");
+            out.push("The thing she stole from the Black Oath was a ring, and she gave it to you.");
           }
           return out;
         },
-        see: ["iron_carrion", "black_oath"]
+        see: ["iron_carrion", "black_oath", "angel", "nell", "pip", "ede_marrick", "joss_grell"]
       },
       {
         id: "odessa", category: "people", title: "Surgeon Odessa",
@@ -851,9 +863,10 @@
         unlock: "codex_gilded_scales",
         body: [
           "A cartel of river merchants and guild-masters based in Port Valen, with its head house on Civic Heights beside the Council Hall and its merchant houses' estates in the Patrician Quarter. They hold the timber trade, the grain barges, and the river toll-gates throughout the [[valen_reach|Valen Reach]]. Through the Council, they fund Valen's war charter; their clerks book the Carrion's stores, pay, and road costs, but cannot give the company field orders.",
-          "A <b>Factor</b> is a merchant lord, typically a very wealthy merchant within the Gilded Scales or the head of an established merchant family in the cartel. The cartel is led by a <b>First Factor</b>, who speaks for the Scales on war, treaty, and city policy. The First Factor answers to the Council of Factors, the ruling council of Port Valen, made up of the senior merchant houses. Below them, appointed officers run records, taxes, courts, and the Port Watch. Port Valen holds the old imperial title of a free city, and no crown rules it."
+          "A <b>Factor</b> is a merchant lord, typically a very wealthy merchant within the Gilded Scales or the head of an established merchant family in the cartel. The cartel is led by a <b>First Factor</b>, who speaks for the Scales on war, treaty, and city policy. The First Factor answers to the Council of Factors, the ruling council of Port Valen, made up of the senior merchant houses. Below them, appointed officers run records, taxes, courts, and the Port Watch. Port Valen holds the old imperial title of a free city, and no crown rules it.",
+          "Between the [[western_vale|Western Vale]] and [[stenmark|Stenmark]], the Scales act as the sole trade channel neither rival will open directly. [[house_gault|House Gault]] needs Stenmark's iron and Baron Karr needs the Vale's grain, yet thirty years of border disputes mean neither lord buys straight from the other. Moving what each side cannot sell or grow itself makes the cartel too useful for either house to ruin, and gives the Factors every reason to profit from the tension rather than see it settled."
         ],
-        see: ["valen_reach", "port_valen", "port_watch", "letters_of_credit", "alderford", "council", "upper_wharves", "debtor_crews"]
+        see: ["valen_reach", "port_valen", "port_watch", "letters_of_credit", "alderford", "council", "upper_wharves", "debtor_crews", "house_gault", "stenmark"]
       },
       {
         id: "port_watch", category: "factions", title: "The Port Valen Watch",
@@ -919,11 +932,11 @@
             "Baron Aldous Karr rules through soldiers, guards, mounted riders, and tax collectors. His guards hold the mountain toll passes, his riders patrol the border and pursue runaways, and armed tax collectors seize tenant harvests. Together they enforce Karr's edicts with fire and the noose."
           ];
           if (truthy(s.codex_stenmark)) {
-            out.push("Two tolls close Stenmark, and Karr's guards man both: Black Pike Gate on the south road and Iron Gap on the west. Everything the barony sells goes out through one of them, and everything it cannot grow comes in through the other.");
+            out.push("Two tolls close Stenmark, and Karr's guards man both: Black Pike Gate on the south road and Iron Gap on the west. Everything the barony sells goes out through one of them, and everything it cannot grow comes in through the other. Along Iron Gap, Karr's riders face [[house_gault|House Gault]]'s frontier patrols in a steady run of skirmishes, raids, and toll disputes that never quite turns into open war.");
           }
           return out;
         },
-        see: ["baron_karr", "stenmark", "ashbrook", "torvald"]
+        see: ["baron_karr", "stenmark", "house_gault", "ashbrook", "torvald"]
       },
       {
         id: "house_gault", category: "factions", title: "House Gault",
@@ -934,14 +947,15 @@
         body: function (s) {
           var out = [
           "The noble house that holds the [[western_vale|Western Vale]] from its walled seat at Dunmow, built on the shore of Azure Lake. Its arms show a golden horse on a deep-blue field. When the legions left, Gault kept its storehouses shut and its gates manned, and it has held Dunmow ever since. It fields mounted riders and archers, who are at home on the open grasslands and far less so in forest or bog. Coombe Gap, the road that takes the vale's wagons east toward the river, is Gault's.",
-          "Gault keeps no harbor and no fleet, so its hemp, wool and wine reach the sea on Scales barges or not at all. Its grassland holds plenty of ordinary building stone, but no ore worth the digging, so what iron it needs comes down from Stenmark or in off the Scales' wagons."
+          "Gault keeps no harbor and no fleet, so its hemp, wool and wine reach the sea on Scales barges or not at all. Its grassland holds plenty of ordinary building stone, but no ore worth the digging, so what iron it needs comes down from Stenmark or in off the Scales' wagons.",
+          "House Gault still presses an old claim over the mineral-rich border ground [[baron_karr|Baron Karr]] rules in [[stenmark|Stenmark]], a boundary dispute left unsettled since the [[grey_rising|Grey Rising]]. The frontier sees regular skirmishes, raids, and toll fights around Iron Gap, which is why Gault mans border castles above the downs, yet neither house lets it break into full war. Gault needs Karr's iron and Karr needs Gault's grain, so the [[gilded_scales|Gilded Scales]] broker the trade between them while the border stays hot."
           ];
           if (truthy(s.lg_hall_seen)) {
             out.push("Its arms hang over the doors of Langston Hall, which a newer tablet calls the Countess's hall. The mayor of Langston hears disputes there, and the clerks list the people hired in the Vale.");
           }
           return out;
         },
-        see: ["western_vale", "stenmark", "grey_marches", "meridian_empire", "grey_rising"]
+        see: ["western_vale", "stenmark", "baron_karr", "gilded_scales", "grey_marches", "meridian_empire", "grey_rising"]
       },
       {
         id: "iron_bull", category: "factions", title: "The Iron Bull Free Company",
@@ -1286,14 +1300,15 @@
         unlock: "codex_stenmark",
         body: function (s) {
           var out = [
-            "Baron Karr's southern-Crags barony: high valleys, mountain passes and deep forges. [[karrs_keep|Karr's Keep]] stands above Brandreth, its market town. Karr's guards hold the roads south through Black Pike Gate and west through Iron Gap."
+            "Baron Karr's southern-Crags barony: high valleys, mountain passes and deep forges. [[karrs_keep|Karr's Keep]] stands above Brandreth, its market town. Karr's guards hold the roads south through Black Pike Gate and west through Iron Gap.",
+            "Rich in iron, steel, and coal, Stenmark is short on farmland and people. House Karr were native lords of the Marches before the Empire placed them under [[house_gault|House Gault]], and won their independence during the [[grey_rising|Grey Rising]]. Because no imperial court survived to settle the boundary, Gault still disputes the mineral ground along Iron Gap, and [[gilded_scales|Gilded Scales]] merchants move the grain-for-iron trade that neither house will conduct openly with its rival."
           ];
           if (truthy(s.discussed_smiths_past)) {
             out.push("The steel tax has emptied some of the highland shops. [[torvald|Torvald]] left over it: by his own account, the shops could no longer buy coal, feed their hammer-men or pay the ore carters.");
           }
           return out;
         },
-        see: ["baron_karr", "karrs_keep", "iron_bailiffs", "broken_crags", "ashbrook", "torvald", "house_gault", "great_sedge", "black_sinks", "grey_marches"]
+        see: ["baron_karr", "karrs_keep", "iron_bailiffs", "broken_crags", "ashbrook", "torvald", "house_gault", "gilded_scales", "grey_rising", "great_sedge", "black_sinks", "grey_marches"]
       },
       {
         id: "karrs_keep", category: "places", title: "Karr's Keep",
@@ -1446,10 +1461,10 @@
         unlock: "codex_meridian_empire",
         body: [
           "The [[grey_marches|Grey Marches]] won their independence in the Grey Rising, an early revolt of the [[broken_crown_war|Broken Crown War]]. Cassivar took the throne after murdering his brother, Emperor Tiberan, at the end of a costly war for the crown. To rebuild his army, Emperor Cassivar raised taxes and demanded more troops from his provinces. Count Renald Gault of Dunmow, Avelina's father, refused the oath of allegiance. He asked the lords of the Marches to defend their own people and lands.",
-          "Cassivar led his field legions into the Marches to force Gault to submit. House Karr joined Renald, and [[port_valen|Port Valen]]'s Council of Factors sent coin, barges, and provisions to defend the city's charter and trade. Cassivar died in the battle that broke his field army. The survivors scattered, and isolated imperial garrisons dissolved as pay and orders stopped coming. Renald died of his wounds soon after. House Karr emerged from the war owing no fealty to Gault, and the two houses still dispute the border.",
+          "Cassivar led his field legions into the Marches to force Gault to submit. House Karr, native Marches nobility who had been forced into vassalage under House Gault centuries earlier, were Gault's strongest and most resentful vassals. Judging that only a united Marches could hold, Count Renald promised Karr full independence in exchange for their unreserved strength, and [[port_valen|Port Valen]]'s Council of Factors sent coin, barges, and provisions to defend the city's charter and trade. Cassivar died in the battle that broke his field army, and Renald died of his wounds soon after while his heir Avelina was still young. Gault's court accepted Karr's independence, but disputed how much of the mineral-rich border ground Renald's promise covered. With no imperial authority left to rule on either claim, both houses have been arguing to an empty chair for thirty years, and official Gault history treats the border as settled rather than a debt.",
           "Word of the victory encouraged other territories to rise. In Meridian, Cassivar's death reopened the struggle for the throne. Rival claimants and their backers hunted down people with a claim, including children. The killings nearly wiped out the recognized branches of the imperial dynasty."
         ],
-        see: ["broken_crown_war", "grey_marches", "house_gault", "baron_karr", "port_valen", "meridian_empire", "carrion_founding"]
+        see: ["broken_crown_war", "grey_marches", "house_gault", "baron_karr", "stenmark", "port_valen", "meridian_empire", "carrion_founding"]
       },
       {
         id: "harbor_refusal", category: "history", title: "The Harbor Refusal",

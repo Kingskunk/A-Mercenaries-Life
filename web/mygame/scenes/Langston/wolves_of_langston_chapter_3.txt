@@ -703,7 +703,7 @@ Hornwort is a water plant, so Tomlin cannot grow it himself and has to get it fr
 
 *label wol_ch3_errand_hornwort_pay
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
-  *set currency_add_amount -10
+  *set currency_add_amount (0 - 10)
   *gosub_scene economy currency_add
   *gosub_scene equipment grant_gear "hornwort" 1
   *set currency_txn_locked true

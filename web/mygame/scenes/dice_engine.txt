@@ -175,6 +175,9 @@
 
   *if (check_add_prof_bonus)
     *set check_mod + prof_bonus
+  *comment The Slipknife Ring (Three Crowns): +1 on a saving throw rolled outside a fight. A fight adds its own (combat_dice.txt combat_player_sync).
+  *if (((not(save_vs = "none")) and (not(save_vs = ""))) and ((not(combat_engaged)) and ((equipped_ring1_id = "slipknife_ring") or (equipped_ring2_id = "slipknife_ring"))))
+    *set check_mod + 1
   *set check_mod + check_flat_bonus
   *set check_flat_bonus 0
   *if (not(check_flat_bonus_label = ""))

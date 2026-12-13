@@ -977,9 +977,102 @@
         if (n >= 2) {
           out.push("From a window below the walkways a woman's voice goes through a list of amounts while another voice answers yes to each. The counting stopped at one figure, and nobody answered that one.");
         }
+        if (truthy(s.tc_finished)) {
+          out.push("Anneth's rooms are on the top landing, across from Ede Marrick's door. Lyra lives there with Nell and Pip, and she's at home from the afternoon." + (truthy(s.tc_fix_lock) ? " You have a key." : ""));
+        }
         return out;
       },
       see: ["dredge_end", "duckboard_market", "lamp_stair"]
+    },
+    {
+      id: "ede_marrick", category: "people", title: "Ede Marrick",
+      sub: "Net-mender, Upper Gangways",
+      role: "Net-mender, Upper Gangways (Dredge-End)",
+      link: ["Ede Marrick", "Ede"],
+      tags: ["Dredge-End"], aliases: ["Ede", "net-mender", "nets"],
+      unlock: "tc_met_ede",
+      body: function (s) {
+        var out = [
+          "A human woman close to seventy, with a straight back, swollen knees and a sharp tongue. She mends fishing nets in her one room on the Upper Gangways, across the landing from Anneth's door, and she does the lookouts' nets for free. She took in Lyra's cousins, Nell and Pip, when their mother died."
+        ];
+        if (truthy(s.tc_ede_told)) out.push("She's always up before dawn. On the morning Anneth died she saw a man come out of her neighbour's door with a bundle under his arm, and lock it behind him with his own key.");
+        if (truthy(s.tc_finished)) {
+          if (truthy(s.tc_ede_hurt)) out.push("Joss Grell broke her arm the night he came for her. She runs the whole building from her pillow.");
+          else out.push("She lent you and Lyra her bed to catch Joss Grell in.");
+        }
+        return out;
+      },
+      see: ["upper_gangways", "lyra", "joss_grell"]
+    },
+    {
+      id: "nell", category: "people", title: "Nell",
+      sub: "Lyra's cousin",
+      role: "Lyra's cousin, Upper Gangways (Dredge-End)",
+      link: ["Nell"],
+      tags: ["Dredge-End"], aliases: ["Nell", "cousins", "children"],
+      unlock: function (s) { return truthy(s.tc_met_ede) || truthy(s.tc_finished); },
+      body: function (s) {
+        var out = [
+          "Anneth's daughter, nine years old, with Lyra's black hair cut short. She looks straight at people and asks what she wants to know, and she looks after her little brother, Pip."
+        ];
+        if (truthy(s.tc_finished)) out.push("She lives with Lyra in her mother's rooms again, and she has her mother's workbox. She's learning to weave" + (truthy(s.tc_fix_loom) ? " on the big loom." : " on a little wooden frame."));
+        else out.push("She and Pip have slept at Ede Marrick's, across the landing from their mother's rooms, since she died.");
+        return out;
+      },
+      see: ["lyra", "pip", "ede_marrick", "upper_gangways"]
+    },
+    {
+      id: "pip", category: "people", title: "Pip",
+      sub: "Lyra's cousin",
+      role: "Lyra's cousin, Upper Gangways (Dredge-End)",
+      link: ["Pip"],
+      tags: ["Dredge-End"], aliases: ["Pip", "cousins", "children"],
+      unlock: function (s) { return truthy(s.tc_met_ede) || truthy(s.tc_finished); },
+      body: function (s) {
+        var out = [
+          "Anneth's son, six years old. He wants to know whether you've ever fought a bear."
+        ];
+        if (truthy(s.tc_finished)) out.push("He lives with Lyra and his sister Nell in their mother's rooms again, and he's learning to write." + (truthy(s.tc_fix_bed) ? " He has his own bed, with room left at the end of it." : ""));
+        else out.push("He and Nell have slept at Ede Marrick's, across the landing from their mother's rooms, since she died. He won't go into the old rooms at night.");
+        return out;
+      },
+      see: ["lyra", "nell", "ede_marrick", "upper_gangways"]
+    },
+    {
+      id: "cobb", category: "people", title: "Cobb",
+      sub: "Rent steward, Upper Gangways",
+      role: "Rent steward, Upper Gangways (Dredge-End)",
+      link: ["Cobb"],
+      tags: ["Dredge-End"], aliases: ["Cobb", "steward", "rent book", "rent"],
+      unlock: "tc_met_cobb",
+      body: function (s) {
+        var out = [
+          "The lean man in the steward's apron who collects the rent along the Upper Gangways. He does his rounds at dusk with a fat black rent book under his arm. He came after Lyra for the five silver, and he asked the office to go easy on the children."
+        ];
+        if (truthy(s.tc_proof_book)) out.push("He cut Anneth's page out of the rent book and gave it to Lyra. The debt on it was in another man's writing, and he had never asked whose.");
+        if (truthy(s.tc_finished)) out.push("He checks every line of the book now. If it isn't in his own writing, he goes and asks.");
+        return out;
+      },
+      see: ["upper_gangways", "lyra"]
+    },
+    {
+      id: "joss_grell", category: "people", title: "Joss Grell",
+      sub: "Room-clearer for the rent office",
+      role: "Room-clearer for the rent office (Dredge-End)",
+      link: ["Joss Grell", "Grell"],
+      tags: ["Dredge-End"], aliases: ["Grell", "three crowns"],
+      unlock: function (s) { return truthy(s.tc_tried_lantern) || ["ready", "caught", "home", "done"].indexOf(s.tc_stage) !== -1; },
+      body: function (s) {
+        var out = [
+          "A slim human man of about fifty with grey hair combed flat, a clean collar and lovely manners. The rent office sends him in to clear a room when the tenant dies, and he carries a key to every one of them. He plays cards at the Black Lantern, and loses with a smile."
+        ];
+        if (truthy(s.tc_proof_book) || s.tc_stage === "home" || s.tc_stage === "done") out.push("Severin Morvath paid him three crowns to kill Lyra's aunt Anneth. He writes a false debt against a tenant's name a few days before he kills them, so that everybody talks about the rent.");
+        if (s.tc_ending === "killed") out.push("He's dead.");
+        if (s.tc_ending === "court") out.push(truthy(s.tc_finished) ? "The magistrate gave him hard labour for life." : "The Port Watch has him.");
+        if (s.tc_ending === "court_weak") out.push(truthy(s.tc_finished) ? "The magistrate gave him fifteen years' hard labour, for Ede." : "The Port Watch has him.");
+        return out;
+      },
+      see: ["lyra", "ede_marrick", "upper_gangways"]
     },
     {
       id: "boat_sheds", category: "places", title: "Boat-Sheds and Scrap Yard",
@@ -1067,19 +1160,19 @@
         } else if (s.short_purse_resolution === "failed_muscle") {
           out.push("When you brought back the empty box, she sent her own people to collect from Orren. She paid you five coppers for tracing the money and told you to ask for Edra next time.");
         } else {
-          out.push("After you completed three night routes and settled the missing twenty-four coppers from the boat-shed slip fund without drawing the Port Watch, she gave her name as Edra, welcomed you up the stairs without [[hask|Hask]]'s referral, and sent word of you to [[korrigan_vale|Korrigan Vale]].");
+          out.push("After you completed three night routes and settled the missing twenty-four coppers from the boat-shed slip fund without drawing the Port Watch, she gave her name as Edra, welcomed you up the stairs without [[hask|Hask]]'s referral, and sent word of you to [[korrigan_vale|Korrigan]].");
         }
         return out;
       },
       see: ["black_oath", "hask", "korrigan_vale", "duckboard_market", "dredge_end"]
     },
     {
-      id: "korrigan_vale", category: "people", title: "Korrigan Vale",
+      id: "korrigan_vale", category: "people", title: "Korrigan",
       sub: "Black Oath gangway enforcer",
       role: "Enforcer, the Gangway Loft (Dredge-End)",
-      link: ["Korrigan Vale"],
+      link: ["Korrigan"],
       tags: ["Dredge-End", "Black Oath"],
-      aliases: ["Korrigan", "Vale", "enforcer", "gangway loft"],
+      aliases: ["Korrigan", "enforcer", "gangway loft"],
       unlock: "black_oath_enforcer_met",
       body: function (s) {
         var out = [
@@ -1149,10 +1242,14 @@
       link: ["Angel"],
       tags: ["Dredge-End", "Trade"], aliases: ["Angel", "pawnbroker", "shopkeeper"],
       unlock: "cut_pawn_angel_met",
-      body: [
-        "A graceful half-elf woman in her early thirties with warm olive skin, high cheekbones, and delicate tapered ears with brass drops. Her voluminous raven curls are pinned with a pierced brass comb, and she wears a tailored plum velvet waistcoat over cream silk. Calling herself Angel, she keeps the Open Hand with bright amber-hazel eyes, a warm dimpled smile, and no patience for bad prices. She says she can usually find the right customer for an unusual thing."
-      ],
-      see: ["open_hand", "lamp_stair"]
+      body: function (s) {
+        var out = [
+          "A graceful half-elf woman in her early thirties with warm olive skin, high cheekbones, and delicate tapered ears with brass drops. Her voluminous raven curls are pinned with a pierced brass comb, and she wears a tailored plum velvet waistcoat over cream silk. Calling herself Angel, she keeps the Open Hand with bright amber-hazel eyes, a warm dimpled smile, and no patience for bad prices. She says she can usually find the right customer for an unusual thing."
+        ];
+        if (truthy(s.tc_finished)) out.push("Lyra works for her now, until the afternoon. Angel says she knows good silver from bad.");
+        return out;
+      },
+      see: ["open_hand", "lamp_stair", "lyra"]
     },
     {
       id: "corve", category: "places", title: "Widow Corve's",

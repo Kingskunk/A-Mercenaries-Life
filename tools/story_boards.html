@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Story boards</title>
 <!--
   Story boards (2026-12-06): a mind-map board for quest threads and notes, served at /boards by tools/dungeon_plotter.js (run-story-boards.bat).
@@ -24,7 +25,9 @@
   :root { --bg: #17140f; --panel: #221d16; --line: #4a3f30; --text: #e9e1d2; --dim: #9c8f7a; --brass: #d8a93b; --red: #e0533d; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.4 Segoe UI, Helvetica, Arial, sans-serif; }
-  body { display: grid; grid-template-columns: 1fr 6px 340px; grid-template-rows: auto 1fr; height: 100vh; }
+  body { display: grid; grid-template-columns: 1fr 6px 340px; grid-template-rows: auto 1fr; height: 100vh; height: 100dvh; }
+  body.panel-hide { grid-template-columns: 1fr 0 0 !important; }
+  body.panel-hide #grip, body.panel-hide aside { display: none; }
   header { grid-column: 1 / 4; display: flex; gap: 6px; align-items: center; padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; position: relative; z-index: 5; }
   header .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
   header a.tab { color: var(--dim); text-decoration: none; padding: 3px 8px; border-radius: 4px; border: 1px solid transparent; }
@@ -54,7 +57,21 @@
   .frame { position: absolute; border: 2px dashed; border-radius: 10px; pointer-events: none; }
   .frame.sel { border-style: solid; }
   .frame .ftitle { position: absolute; left: 8px; top: -13px; padding: 1px 8px; border-radius: 4px; background: #0f0d0a; font-weight: 600; letter-spacing: 0.04em; pointer-events: auto; cursor: move; white-space: nowrap; }
-  .frame .fsize { position: absolute; right: -6px; bottom: -6px; width: 14px; height: 14px; pointer-events: auto; cursor: nwse-resize; }
+  /* Resize handles on all four edges and corners. --iz is 1 / zoom, so they stay the same size on screen. */
+  .frame .fsize { --t: calc(12px * var(--iz, 1)); --o: calc(-7px * var(--iz, 1)); position: absolute; pointer-events: auto; border-radius: calc(3px * var(--iz, 1)); color: inherit; }
+  .fsize[data-edge=n], .fsize[data-edge=s] { left: 0; right: 0; height: var(--t); cursor: ns-resize; }
+  .fsize[data-edge=e], .fsize[data-edge=w] { top: 0; bottom: 0; width: var(--t); cursor: ew-resize; }
+  .fsize[data-edge=ne], .fsize[data-edge=nw], .fsize[data-edge=se], .fsize[data-edge=sw] { width: var(--t); height: var(--t); border: 0 solid currentColor; opacity: 0.4; }
+  .fsize[data-edge=nw], .fsize[data-edge=se] { cursor: nwse-resize; }
+  .fsize[data-edge=ne], .fsize[data-edge=sw] { cursor: nesw-resize; }
+  .fsize[data-edge^=n] { top: var(--o); } .fsize[data-edge^=s] { bottom: var(--o); }
+  .fsize[data-edge$=e] { right: var(--o); } .fsize[data-edge$=w] { left: var(--o); }
+  /* Quiet at rest: a thin bracket at each corner. Pointing at the frame's border, or selecting it, brings them up. */
+  .fsize[data-edge=nw], .fsize[data-edge=ne] { border-top-width: calc(2px * var(--iz, 1)); } .fsize[data-edge=sw], .fsize[data-edge=se] { border-bottom-width: calc(2px * var(--iz, 1)); }
+  .fsize[data-edge=nw], .fsize[data-edge=sw] { border-left-width: calc(2px * var(--iz, 1)); } .fsize[data-edge=ne], .fsize[data-edge=se] { border-right-width: calc(2px * var(--iz, 1)); }
+  .frame:hover .fsize, .frame.sel .fsize { opacity: 0.9; }
+  .fsize[data-edge=n]:hover, .fsize[data-edge=s]:hover { background: linear-gradient(currentColor, currentColor) center / 100% calc(2px * var(--iz, 1)) no-repeat; }
+  .fsize[data-edge=e]:hover, .fsize[data-edge=w]:hover { background: linear-gradient(currentColor, currentColor) center / calc(2px * var(--iz, 1)) 100% no-repeat; }
   .card { position: absolute; background: #2a241b; border: 1px solid #5a4d3a; border-left: 6px solid var(--dim); border-radius: 6px; padding: 6px 10px 7px; box-shadow: 0 2px 8px rgba(0,0,0,0.45); cursor: grab; }
   .card.sel { outline: 2px solid #fff; outline-offset: 1px; }
   .card.hit { box-shadow: 0 0 0 3px var(--brass), 0 2px 8px rgba(0,0,0,0.45); }
@@ -72,10 +89,11 @@
   .chip.bad { border-color: var(--red); color: #f0a090; }
   .handle { position: absolute; right: -8px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: var(--brass); border: 2px solid #0f0d0a; cursor: crosshair; opacity: 0; }
   .card:hover .handle, .card.sel .handle { opacity: 1; }
+  @media (pointer: coarse) { .handle { right: -11px; width: 22px; height: 22px; margin-top: -11px; } }
   .rubber { position: absolute; border: 1px dashed var(--brass); background: rgba(216,169,59,0.1); pointer-events: none; }
   #hint { position: absolute; left: 10px; bottom: 8px; color: var(--dim); background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 4px; pointer-events: none; }
   #toast { position: absolute; right: 10px; bottom: 8px; background: rgba(0,0,0,0.75); padding: 5px 10px; border-radius: 4px; display: none; }
-  #grip { cursor: col-resize; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+  #grip { cursor: col-resize; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); touch-action: none; }
   #grip:hover, #grip.on { background: var(--brass); }
   aside { overflow: auto; padding: 10px; background: var(--panel); }
   aside h3 { margin: 14px 0 6px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brass); }
@@ -153,7 +171,10 @@
   <button id="addCardBtn" title="Add a card in the middle of the view (or double-click empty space) (N)">+ Card</button>
   <button id="frameBtn" title="Draw a frame round the selected cards (select several with Shift-click or Shift-drag) (F)">Frame</button>
   <button id="fitBtn" title="Fit the whole board in view (0)">Fit</button>
+  <button id="zoomOutBtn" title="Zoom out">−</button>
+  <button id="zoomInBtn" title="Zoom in">+</button>
   <button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button>
+  <button id="panelBtn" class="on" title="Show or hide the side panel">Panel</button>
   <button id="playBtn" title="Play this board's draft over the board (from the selected card's section if it has one)">▶ Play draft</button>
   <button id="bunBtn" title="Gather the planning files and what the game holds about a character, a board, a town or a dungeon into one file for AI Studio">Bundle</button>
   <span class="sep"></span>
@@ -168,7 +189,7 @@
     <div id="frames"></div>
     <div id="cards"></div>
   </div>
-  <div id="hint">Double-click empty space for a card. Drag a card's gold dot onto another card to thread them. Drag empty space to pan, wheel to zoom, Shift-drag to select several.</div>
+  <div id="hint">Double-click empty space for a card. Drag a card's gold dot onto another card to thread them. Drag empty space to pan, wheel or pinch to zoom, Shift-drag to select several.</div>
   <div id="toast"></div>
 </div>
 <div id="grip" title="Drag to make the panel wider or narrower"></div>
@@ -377,7 +398,7 @@ function flush() { if (dirty) save(); }
 window.addEventListener("beforeunload", function (ev) { if (dirty) { save(); ev.preventDefault(); ev.returnValue = ""; } });
 
 // ---------- view ----------
-function applyView() { world.style.transform = "translate(" + view.x + "px," + view.y + "px) scale(" + view.z + ")"; }
+function applyView() { world.style.transform = "translate(" + view.x + "px," + view.y + "px) scale(" + view.z + ")"; world.style.setProperty("--iz", 1 / view.z); }
 function toWorld(ev) { var r = stage.getBoundingClientRect(); return { x: (ev.clientX - r.left - view.x) / view.z, y: (ev.clientY - r.top - view.y) / view.z }; }
 function bbox() {
   var xs = [], ys = [], xe = [], ye = [];
@@ -434,7 +455,8 @@ function render() {
   framesEl.innerHTML = B.frames.map(function (f) {
     var col = f.color || "#8a7d66";
     return '<div class="frame' + (f.id === selFrame ? " sel" : "") + '" data-frame="' + f.id + '" style="left:' + f.x + "px;top:" + f.y + "px;width:" + f.w + "px;height:" + f.h + "px;border-color:" + col + ';background:' + col + '12">' +
-      '<div class="ftitle" style="color:' + col + '">' + esc(f.title || "Frame") + '</div><div class="fsize"></div></div>';
+      ["n", "s", "e", "w", "ne", "nw", "se", "sw"].map(function (e) { return '<div class="fsize" data-edge="' + e + '" style="color:' + col + '"></div>'; }).join("") +
+      '<div class="ftitle" style="color:' + col + '">' + esc(f.title || "Frame") + '</div></div>';
   }).join("");
   cardsEl.innerHTML = B.cards.map(function (c, ci) {
     var st = STATUS[c.status] || null, cls = "card" + (sel.indexOf(c.id) >= 0 ? " sel" : "") + (c.status === "cut" ? " cut" : "") + (matches(c) ? " hit" : "") + (anyFilter && !filter[c.status || "none"] ? " faded" : "");
@@ -518,7 +540,7 @@ function panel() {
   if (selFrame) {
     var f = B.frames.find(function (x) { return x.id === selFrame; }); if (!f) { selFrame = ""; return panel(); }
     P.innerHTML = '<h3>Frame</h3><div class="row"><label>Title</label><input id="fTitle" value="' + esc(f.title || "") + '"></div>' +
-      '<div class="row"><label>Colour</label>' + swatches(f.color, "fcol") + '</div><p class="help">Drag the title to move the frame and every card inside it. Drag the bottom-right corner to resize.</p><p><button id="fDel">Delete frame (keeps the cards)</button></p>';
+      '<div class="row"><label>Colour</label>' + swatches(f.color, "fcol") + '</div><p class="help">Drag the title to move the frame and every card inside it. Drag any edge or corner to resize it; the cards stay where they are.</p><p><button id="fDel">Delete frame (keeps the cards)</button></p>';
     document.getElementById("fTitle").onfocus = snapshot;
     document.getElementById("fTitle").oninput = function () { f.title = this.value; render(); changed(); };
     document.getElementById("fDel").onclick = deleteSelection;
@@ -846,10 +868,33 @@ function frameSelection() {
 function doUndo() { if (!undo.length) return; B = JSON.parse(undo.pop()); sel = sel.filter(card); if (selThread && !B.threads.some(function (t) { return t.id === selThread; })) selThread = ""; render(); panel(); changed(); }
 
 // ---------- pointer ----------
-var drag = null;
+var drag = null, touches = {};
+function zoomAt(px, py, f) {
+  var z = Math.max(0.12, Math.min(2.5, view.z * f));
+  f = z / view.z;
+  view.x = px - (px - view.x) * f; view.y = py - (py - view.y) * f; view.z = z; applyView();
+}
+function touchList() { return Object.keys(touches).map(function (k) { return touches[k]; }); }
+function startPinch() {
+  var pts = touchList(); if (pts.length < 2) return;
+  var r = stage.getBoundingClientRect();
+  var mx = (pts[0].x + pts[1].x) / 2 - r.left, my = (pts[0].y + pts[1].y) / 2 - r.top;
+  var dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+  drag = { kind: "pinch", mx: mx, my: my, dist: Math.max(1, dist), vx: view.x, vy: view.y, vz: view.z };
+}
 stage.addEventListener("pointerdown", function (ev) {
   if (!B || ev.button === 1 && false) return;
   if (ev.button !== 0) return;
+  if (ev.pointerType === "touch") {
+    touches[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+    if (touchList().length >= 2) {
+      stage.setPointerCapture(ev.pointerId);
+      if (drag && (drag.kind === "cards" || drag.kind === "frame" || drag.kind === "fsize") && drag.moved) endDrag(ev);
+      else { if (drag && drag.kind === "rubber" && drag.el) drag.el.remove(); stage.classList.remove("panning"); }
+      startPinch();
+      return;
+    }
+  }
   var t = ev.target, w = toWorld(ev);
   if (t.closest(".chip")) return;
   if (pathMode && t.closest(".card")) {   // path mode: a click adds the card to the path, or takes it off if it is the last one
@@ -859,28 +904,40 @@ stage.addEventListener("pointerdown", function (ev) {
   }
   var handle = t.closest(".handle"), cEl = t.closest(".card"), fT = t.closest(".ftitle"), fS = t.closest(".fsize"), th = t.getAttribute && t.getAttribute("data-thread");
   stage.setPointerCapture(ev.pointerId);
-  if (handle && cEl) { drag = { kind: "thread", from: cEl.getAttribute("data-card") }; return; }
+  if (handle && cEl) { drag = { kind: "thread", pid: ev.pointerId, from: cEl.getAttribute("data-card") }; return; }
   if (cEl) {
     var id = cEl.getAttribute("data-card");
     if (ev.shiftKey) { var i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else sel.push(id); }
     else if (sel.indexOf(id) < 0) sel = [id];
     selThread = ""; selFrame = "";
-    drag = { kind: "cards", sx: w.x, sy: w.y, ids: sel.slice(), orig: sel.map(function (k) { var c = card(k); return [c.x, c.y]; }), moved: false, clickId: id, shift: ev.shiftKey };
+    drag = { kind: "cards", pid: ev.pointerId, sx: w.x, sy: w.y, ids: sel.slice(), orig: sel.map(function (k) { var c = card(k); return [c.x, c.y]; }), moved: false, clickId: id, shift: ev.shiftKey };
     render(); panel(); return;
   }
   if (fT || fS) {
     var fid = (fT || fS).closest(".frame").getAttribute("data-frame"), f = B.frames.find(function (x) { return x.id === fid; });
     selFrame = fid; sel = []; selThread = "";
     var inside = B.cards.filter(function (c) { var r = rectOf(c), cx = r.x + r.w / 2, cy = r.y + r.h / 2; return cx > f.x && cx < f.x + f.w && cy > f.y && cy < f.y + f.h; }).map(function (c) { return c.id; });
-    drag = { kind: fS ? "fsize" : "frame", f: f, sx: w.x, sy: w.y, of: [f.x, f.y, f.w, f.h], ids: inside, orig: inside.map(function (k) { var c = card(k); return [c.x, c.y]; }), moved: false };
+    drag = { kind: fS ? "fsize" : "frame", pid: ev.pointerId, edge: fS ? fS.getAttribute("data-edge") : "", f: f, sx: w.x, sy: w.y, of: [f.x, f.y, f.w, f.h], ids: inside, orig: inside.map(function (k) { var c = card(k); return [c.x, c.y]; }), moved: false };
     render(); panel(); return;
   }
   if (th) { selThread = th; sel = []; selFrame = ""; render(); panel(); drag = null; return; }
-  if (ev.shiftKey) { drag = { kind: "rubber", sx: w.x, sy: w.y, el: null }; return; }
-  drag = { kind: "pan", cx: ev.clientX, cy: ev.clientY, vx: view.x, vy: view.y, moved: false }; stage.classList.add("panning");
+  if (ev.shiftKey) { drag = { kind: "rubber", pid: ev.pointerId, sx: w.x, sy: w.y, el: null }; return; }
+  drag = { kind: "pan", pid: ev.pointerId, cx: ev.clientX, cy: ev.clientY, vx: view.x, vy: view.y, moved: false }; stage.classList.add("panning");
 });
 stage.addEventListener("pointermove", function (ev) {
-  if (!drag) return; var w = toWorld(ev);
+  if (ev.pointerType === "touch" && touches[ev.pointerId]) touches[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+  if (!drag) return;
+  if (drag.kind === "pinch") {
+    var pts = touchList(); if (pts.length < 2) return;
+    var r = stage.getBoundingClientRect();
+    var mx = (pts[0].x + pts[1].x) / 2 - r.left, my = (pts[0].y + pts[1].y) / 2 - r.top;
+    var dist = Math.max(1, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+    var z = Math.max(0.12, Math.min(2.5, drag.vz * (dist / drag.dist))), f = z / drag.vz;
+    view.x = mx - (drag.mx - drag.vx) * f; view.y = my - (drag.my - drag.vy) * f; view.z = z; applyView();
+    return;
+  }
+  if (drag.pid !== undefined && drag.pid !== ev.pointerId) return;
+  var w = toWorld(ev);
   if (drag.kind === "pan") { var dx = ev.clientX - drag.cx, dy = ev.clientY - drag.cy; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; view.x = drag.vx + dx; view.y = drag.vy + dy; applyView(); return; }
   if (drag.kind === "cards" || drag.kind === "frame") {
     var mx = w.x - drag.sx, my = w.y - drag.sy;
@@ -891,9 +948,14 @@ stage.addEventListener("pointermove", function (ev) {
     renderThreads(); return;
   }
   if (drag.kind === "fsize") {
+    var rx = Math.round(w.x - drag.sx), ry = Math.round(w.y - drag.sy), ed = drag.edge, o = drag.of, g = drag.f;
+    if (!drag.moved && Math.abs(rx) + Math.abs(ry) < 3 / view.z) return;
     if (!drag.moved) { snapshot(); drag.moved = true; }
-    drag.f.w = Math.max(120, Math.round(drag.of[2] + w.x - drag.sx)); drag.f.h = Math.max(80, Math.round(drag.of[3] + w.y - drag.sy));
-    var fe2 = framesEl.querySelector('[data-frame="' + drag.f.id + '"]'); fe2.style.width = drag.f.w + "px"; fe2.style.height = drag.f.h + "px"; return;
+    if (ed.indexOf("e") >= 0) g.w = Math.max(120, o[2] + rx);
+    if (ed.indexOf("s") >= 0) g.h = Math.max(80, o[3] + ry);
+    if (ed.indexOf("w") >= 0) { g.w = Math.max(120, o[2] - rx); g.x = o[0] + o[2] - g.w; }   // the far edge stays put
+    if (ed.indexOf("n") >= 0) { g.h = Math.max(80, o[3] - ry); g.y = o[1] + o[3] - g.h; }
+    var fe2 = framesEl.querySelector('[data-frame="' + g.id + '"]').style; fe2.left = g.x + "px"; fe2.top = g.y + "px"; fe2.width = g.w + "px"; fe2.height = g.h + "px"; return;
   }
   if (drag.kind === "thread") { var r = rectOf(card(drag.from)); var p = edgePt(r, w.x, w.y); renderThreads({ x1: p.x, y1: p.y, x2: w.x, y2: w.y }); return; }
   if (drag.kind === "rubber") {
@@ -920,17 +982,26 @@ function endDrag(ev) {
     if (d.box) { B.cards.forEach(function (c) { var r = rectOf(c); if (r.x < d.box.x2 && r.x + r.w > d.box.x && r.y < d.box.y2 && r.y + r.h > d.box.y && sel.indexOf(c.id) < 0) sel.push(c.id); }); selThread = ""; selFrame = ""; render(); panel(); }
   }
 }
-stage.addEventListener("pointerup", endDrag);
-stage.addEventListener("pointercancel", endDrag);
-stage.addEventListener("dblclick", function (ev) { if (!B || ev.target.closest(".card,.ftitle")) return; var w = toWorld(ev); addCard(w.x - 120, w.y - 20); });
+function finishPointer(ev) {
+  if (ev.pointerType === "touch") delete touches[ev.pointerId];
+  if (drag && drag.kind === "pinch") {
+    if (touchList().length >= 2) startPinch();
+    else drag = null;
+    return;
+  }
+  if (drag && drag.pid !== undefined && drag.pid !== ev.pointerId) return;
+  endDrag(ev);
+}
+stage.addEventListener("pointerup", finishPointer);
+stage.addEventListener("pointercancel", finishPointer);
+stage.addEventListener("dblclick", function (ev) { if (!B || ev.target.closest(".card,.ftitle,.fsize")) return; var w = toWorld(ev); addCard(w.x - 120, w.y - 20); });
 stage.addEventListener("click", function (ev) {
   var ch = ev.target.closest(".chip"); if (!ch) return;
   var p = ch.getAttribute("data-link").split(":").map(Number); openLink(B.cards[p[0]].links[p[1]]);
 });
 stage.addEventListener("wheel", function (ev) {
-  ev.preventDefault(); var r = stage.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top, f = ev.deltaY > 0 ? 1 / 1.12 : 1.12;
-  var z = Math.max(0.12, Math.min(2.5, view.z * f)); f = z / view.z;
-  view.x = px - (px - view.x) * f; view.y = py - (py - view.y) * f; view.z = z; applyView();
+  ev.preventDefault(); var r = stage.getBoundingClientRect();
+  zoomAt(ev.clientX - r.left, ev.clientY - r.top, ev.deltaY > 0 ? 1 / 1.12 : 1.12);
 }, { passive: false });
 
 // ---------- header ----------
@@ -947,7 +1018,10 @@ document.getElementById("newBoardBtn").onclick = function () {
 document.getElementById("addCardBtn").onclick = function () { if (!B) return; var r = stage.getBoundingClientRect(); addCard((r.width / 2 - view.x) / view.z - 120, (r.height / 2 - view.y) / view.z - 30); };
 document.getElementById("frameBtn").onclick = frameSelection;
 document.getElementById("fitBtn").onclick = fit;
+document.getElementById("zoomOutBtn").onclick = function () { var r = stage.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 1 / 1.25); };
+document.getElementById("zoomInBtn").onclick = function () { var r = stage.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 1.25); };
 document.getElementById("undoBtn").onclick = doUndo;
+document.getElementById("panelBtn").onclick = function () { var hide = document.body.classList.toggle("panel-hide"); this.classList.toggle("on", !hide); };
 document.getElementById("filters").innerHTML = Object.keys(STATUS).map(function (k) { return '<button data-filter="' + k + '" title="Show only ' + STATUS[k].label + ' cards (click several)" style="border-left:4px solid ' + STATUS[k].color + '">' + STATUS[k].label + "</button>"; }).join("");
 document.getElementById("filters").addEventListener("click", function (ev) { var b = ev.target.closest("[data-filter]"); if (!b) return; var k = b.getAttribute("data-filter"); filter[k] = !filter[k]; b.classList.toggle("on", filter[k]); render(); });
 (function () {
@@ -989,7 +1063,9 @@ document.addEventListener("keydown", function (ev) {
   var saved = +localStorage.getItem("boardsPanelW"); if (saved) setW(saved);
   grip.addEventListener("pointerdown", function (ev) { on = true; grip.classList.add("on"); grip.setPointerCapture(ev.pointerId); ev.preventDefault(); });
   grip.addEventListener("pointermove", function (ev) { if (on) setW(window.innerWidth - ev.clientX - 3); });
-  grip.addEventListener("pointerup", function (ev) { if (!on) return; on = false; grip.classList.remove("on"); localStorage.setItem("boardsPanelW", setW(window.innerWidth - ev.clientX - 3)); });
+  function stopGrip(ev) { if (!on) return; on = false; grip.classList.remove("on"); localStorage.setItem("boardsPanelW", setW(window.innerWidth - ev.clientX - 3)); }
+  grip.addEventListener("pointerup", stopGrip);
+  grip.addEventListener("pointercancel", stopGrip);
 })();
 window.addEventListener("hashchange", function () { var h = decodeURIComponent(location.hash.slice(1)).split("/"); if (h[0] && (h[0] !== cur || h[1])) openBoard(h[0], h[1]); });
 

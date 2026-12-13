@@ -1,0 +1,57 @@
+{
+  "_why": "Ally cornered at lane edge (2026-12-13): a ranged ally archer (7 HP) pinned at tile 0 by an enemy swordsman (max OA 8 >= 7 HP) with open ground ahead Disengages Past onto tile 1 instead of staying trapped at tile 0.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 5,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_no_flee": true,
+    "combat_no_morale": true,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 40,
+    "combat_opens_engaged": false,
+    "combat_enemy_range": 4,
+    "combat_ally_lib_1": "archer",
+    "combat_ai_trace": true
+  },
+  "steps": [
+    {
+      "pick": "End your turn",
+      "set": {
+        "combat_lane_player_position": 4,
+        "combat_enemy1_position": 0,
+        "combat_enemy1_side": -1,
+        "combat_enemy1_range": 4,
+        "combat_enemy_range": 4,
+        "combat_ally1_position": 0,
+        "combat_ally1_range": 0,
+        "combat_ally1_hp": 6
+      }
+    }
+  ],
+  "watch": [
+    "combat_ally1_position",
+    "combat_ally_cornered_choice"
+  ],
+  "expect": {
+    "vars": {
+      "combat_ally1_position": 1,
+      "combat_ally_cornered_choice": "disengage"
+    },
+    "text": [
+      "Archer Disengages Past"
+    ],
+    "trace": [
+      "can slip past",
+      "→ disengage"
+    ]
+  }
+}

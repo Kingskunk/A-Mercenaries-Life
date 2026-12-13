@@ -1,0 +1,39 @@
+{
+  "_why": "Immunity-aware terrain scoring (2026-12-13): an intelligent Wight (bruiser, undead / poison-immune) standing in Stinking Cloud ignores the gas (stay 0 (none)) instead of scoring avoid_stinking_cloud -3.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Cadre Battle-Abjurer",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 3,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_no_flee": true,
+    "combat_no_morale": true,
+    "combat_lib_1": "wight",
+    "combat_opens_engaged": false,
+    "combat_enemy_range": 1,
+    "combat_terrain1_type": "stinking_cloud",
+    "combat_terrain1_position": 4,
+    "combat_ai_trace": true
+  },
+  "steps": [
+    { "pick": "End your turn" }
+  ],
+  "watch": [
+    "combat_enemy1_position"
+  ],
+  "expect": {
+    "trace": [
+      "Wight: terrain step: stay 0 (none)"
+    ],
+    "text": [
+      "breathes the gas untroubled"
+    ]
+  }
+}

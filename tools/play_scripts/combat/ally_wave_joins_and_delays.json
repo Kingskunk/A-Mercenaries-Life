@@ -1,0 +1,76 @@
+{
+  "_why": "Late-arriving ally waves (2026-12-13): with 4 living guards and two Round-2 ally waves queued, Guard 1 falls in Round 1; at the start of Round 2 Wave 1 (Watch Captain) recycles Slot 1 (keeping combat_ally_count at 4 and combat_turn_count at 6, marking combat_ally1_orig_down true), while Wave 2 (Watch Sergeant) delays because all 4 slots are alive again.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Battle-Abjurer",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "seed": 31,
+  "stats": {
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 200,
+    "combat_enemy_ac_override": 25,
+    "combat_enemy_atk_override": 20,
+    "combat_is_nonlethal": false,
+    "combat_no_morale": true,
+    "combat_opens_engaged": true,
+    "hp_current": 100,
+    "hp_max": 100,
+    "combat_ally_lib_1": "guard",
+    "combat_ally_lib_2": "guard",
+    "combat_ally_lib_3": "guard",
+    "combat_ally_lib_4": "guard",
+    "combat_ally1_hp_override": 1,
+    "combat_ally1_ac_override": 5,
+    "combat_ally2_hp_override": 60,
+    "combat_ally3_hp_override": 60,
+    "combat_ally4_hp_override": 60,
+    "combat_ally_wave1_type": "guard",
+    "combat_ally_wave1_name": "Watch Captain",
+    "combat_ally_wave1_epithet": "the watch captain",
+    "combat_ally_wave1_hp": 22,
+    "combat_ally_wave1_arrives": 2,
+    "combat_ally_wave2_type": "guard",
+    "combat_ally_wave2_name": "Watch Sergeant",
+    "combat_ally_wave2_epithet": "the watch sergeant",
+    "combat_ally_wave2_hp": 18,
+    "combat_ally_wave2_arrives": 2
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_round",
+    "combat_ally_count",
+    "combat_turn_count",
+    "combat_ally_wave1_done",
+    "combat_ally_wave2_done",
+    "combat_ally1_name",
+    "combat_ally1_hp",
+    "combat_ally1_orig_down"
+  ],
+  "expect": {
+    "vars": {
+      "combat_round": 2,
+      "combat_ally_count": 4,
+      "combat_turn_count": 6,
+      "combat_ally_wave1_done": true,
+      "combat_ally_wave2_done": false,
+      "combat_ally1_name": "Watch Captain",
+      "combat_ally1_hp": 22,
+      "combat_ally1_orig_down": true
+    },
+    "text": [
+      "Watch Captain Joins Your Side"
+    ],
+    "noText": [
+      "Watch Sergeant Joins Your Side"
+    ]
+  }
+}

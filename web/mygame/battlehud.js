@@ -335,6 +335,7 @@
     { id: "fireball", group: "action", name: "Fireball", whyKey: "combat_why_fireball", blurb: "Burst a ball of flame over a foe and every foe beside them." },
     { id: "hypnotic_pattern", group: "action", name: "Hypnotic Pattern", whyKey: "combat_why_hypnotic_pattern", blurb: "Hang a weave of colour that holds a foe and anyone beside them spellbound." },
     { id: "stinking_cloud", group: "action", name: "Stinking Cloud", whyKey: "combat_why_stinking_cloud", blurb: "Settle a choking cloud over a foe and anyone beside them." },
+    { id: "hunger_of_hadar", group: "action", name: "Hunger of Hadar", whyKey: "combat_why_hunger_of_hadar", blurb: "Open a tear of black void that slows, blinds, freezes, and burns foes inside it." },
     { id: "sleep", group: "action", name: "Sleep", whyKey: "combat_why_sleep", blurb: "Lay a drowsy hush over a foe and anyone beside them." },
     { id: "blur", group: "action", name: "Blur", whyKey: "combat_why_blur", blurb: "Smear your outline so every blow has to guess where you are." },
     { id: "mirror_image", group: "action", name: "Mirror Image", whyKey: "combat_why_mirror_image", blurb: "Call up three copies of yourself to share the blows." },

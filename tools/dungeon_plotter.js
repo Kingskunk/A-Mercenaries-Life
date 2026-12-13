@@ -600,7 +600,7 @@ const server = http.createServer((req, res) => {
   }
   if (req.method === "POST" && p === "/api/path-script") { readBody(req).then(pathScriptRun).then(r => sendJson(res, 200, r)).catch(e => sendJson(res, 400, { error: e.message })); return; }
   if (req.method === "POST" && p === "/api/draft-from-board") { readBody(req).then(d => sendJson(res, 200, draftFromBoard(String(d.name || "")))).catch(e => sendJson(res, 400, { error: e.message })); return; }
-  if (req.method === "GET" && p === "/api/ping") return sendJson(res, 200, { app: "dungeon_plotter" });
+  if (req.method === "GET" && p === "/api/ping") return sendJson(res, 200, { app: "dungeon_plotter", lan });
   if (req.method === "GET" && p === "/api/boards") return sendJson(res, 200, listBoards());
   if (req.method === "GET" && p === "/api/board") { try { return sendJson(res, 200, readBoard(url.searchParams.get("name") || "")); } catch (e) { return sendJson(res, 404, { error: e.message }); } }
   if (req.method === "GET" && p === "/api/scenes") return sendJson(res, 200, sceneIndex());
@@ -681,23 +681,56 @@ const server = http.createServer((req, res) => {
 });
 
 const wanted = Number((process.argv.find(a => /^--port=\d+$/.test(a)) || "--port=8790").split("=")[1]);
+const lan = process.argv.includes("--lan");
 // --open opens the plotter; --open=/boards opens the story boards.
 const openArg = process.argv.find(a => /^--open(=|$)/.test(a)), openPath = openArg && openArg.includes("=") ? openArg.split("=")[1] : "/";
 function openPage(url) { if (openArg) execFile(process.platform === "win32" ? "cmd" : "xdg-open", process.platform === "win32" ? ["/c", "start", "", url] : [url]); }
+function lanAddresses() {
+  const ifaces = os.networkInterfaces(), list = [];
+  for (const [name, addrs] of Object.entries(ifaces)) {
+    for (const a of addrs || []) {
+      const fam = typeof a.family === "string" ? a.family : (a.family === 4 ? "IPv4" : "");
+      if (fam !== "IPv4" || a.internal || a.address.startsWith("169.254.")) continue;
+      list.push({ name, address: a.address });
+    }
+  }
+  const rank = x => (/wi-?fi|wlan|ethernet/i.test(x.name) && !/vethernet|wsl|virtual|vbox|vmware|hyper-v/i.test(x.name) ? 0 : 1) * 10 + (/^192\.168\./.test(x.address) ? 0 : /^10\./.test(x.address) ? 1 : 2);
+  return list.sort((a, b) => rank(a) - rank(b));
+}
+function printLanUrls(port) {
+  const addrs = lanAddresses();
+  if (!addrs.length) { console.log("LAN mode is on, but no local network IPv4 address was found."); return; }
+  console.log("Tablet / LAN (same Wi-Fi):");
+  addrs.forEach(a => console.log("  http://" + a.address + ":" + port + "/boards   (" + a.name + ")"));
+}
 function start(port) {
   server.once("error", e => {
     if (e.code !== "EADDRINUSE" || port === 0) throw e;
     // Already running (the other launcher, or a window left open): open the page on that server and stop here. Anything else on the port: take a free one.
     http.get("http://127.0.0.1:" + port + "/api/ping", r => {
       let b = ""; r.on("data", c => { b += c; }); r.on("end", () => {
-        if (/dungeon_plotter/.test(b)) { const url = "http://localhost:" + port + openPath; console.log("Already running: " + url + " (this window can be closed)"); openPage(url); process.exit(0); }
+        if (/dungeon_plotter/.test(b)) {
+          let info = {}; try { info = JSON.parse(b); } catch (_) {}
+          if (lan && !info.lan) {
+            console.log("Already running locally on port " + port + " (not reachable from your tablet).");
+            console.log("Close the other Story boards / Dungeon plotter window first, then run this again.");
+            process.exit(1);
+          }
+          const url = "http://localhost:" + port + openPath;
+          console.log("Already running: " + url + " (this window can be closed)");
+          if (info.lan) printLanUrls(port);
+          openPage(url);
+          process.exit(0);
+        }
         start(0);
       });
     }).on("error", () => start(0));
   });
-  server.listen(port, "127.0.0.1", () => {
-    const base = "http://localhost:" + server.address().port;
+  server.listen(port, lan ? "0.0.0.0" : "127.0.0.1", () => {
+    const p = server.address().port;
+    const base = "http://localhost:" + p;
     console.log("Dungeon plotter: " + base + "/   Story boards: " + base + "/boards   (Ctrl+C to stop)");
+    if (lan) printLanUrls(p);
     openPage(base + openPath);
   });
 }

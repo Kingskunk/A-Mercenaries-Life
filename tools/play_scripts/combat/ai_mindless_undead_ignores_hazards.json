@@ -1,0 +1,36 @@
+{
+  "_why": "Mindless undead hazard handling (2026-12-13): a zombie (feral + undead) standing on a Grease patch scores it 0 (none) instead of -3 (avoid_grease) and shambles straight on.",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Cadre Battle-Abjurer",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "seed": 3,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "combat_no_flee": true,
+    "combat_no_morale": true,
+    "combat_lib_1": "zombie",
+    "combat_opens_engaged": false,
+    "combat_enemy_range": 1,
+    "combat_terrain1_type": "grease",
+    "combat_terrain1_position": 4,
+    "combat_ai_trace": true
+  },
+  "steps": [
+    { "pick": "End your turn" }
+  ],
+  "watch": [
+    "combat_enemy1_position"
+  ],
+  "expect": {
+    "trace": [
+      "Zombie: terrain step: stay 0 (none)"
+    ]
+  }
+}

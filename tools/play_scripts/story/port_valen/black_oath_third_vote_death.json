@@ -1,0 +1,38 @@
+{
+  "_why": "BLACK OATH ACT II (LETHAL DEFEAT): Failing Beat 5 prep hands enemy crew opening advantage; losing Wave 1 on the barque deck sends the player to death_screen (no 1-HP rescue).",
+  "scene": "port_valen/black_oath/black_oath_third_vote",
+  "label": "tv_barque_standoff",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Night",
+  "day": "Tideday",
+  "rand": "low",
+  "refresh": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Rowan",
+    "current_district": "dredge_end",
+    "black_oath_status": "associate",
+    "third_vote_stage": "active",
+    "hp_current": 1,
+    "hp_max": 20,
+    "ac": 5,
+    "strength": 8
+  },
+  "steps": [
+    { "pick": "Jam the forward hatch", "rand": "low" },
+    { "pick": "End your turn", "rand": "high", "optional": true, "whileAvail": true }
+  ],
+  "watch": ["third_vote_prep_edge", "hp_current", "death_cause"],
+  "expect": {
+    "vars": {
+      "third_vote_prep_edge": "failed",
+      "death_cause": "combat"
+    },
+    "text": [
+      "Prep Failed: Enemy crew gains opening Advantage",
+      "FINAL RECORD",
+      "Fallen in Battle"
+    ]
+  }
+}

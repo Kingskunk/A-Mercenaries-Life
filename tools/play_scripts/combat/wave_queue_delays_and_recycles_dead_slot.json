@@ -1,0 +1,91 @@
+{
+  "_why": "Enemy wave queue conditional delay & dead-slot recycling (2026-12-13): 6 enemies start alive and 2 queued reinforcements are scheduled for Round 2. On Round 2 both wait because all 6 slots are still alive; once Enemy 1 falls in Round 2, Wave 1 recycles Slot 1 at the start of Round 3 while Wave 2 stays queued, keeping combat_enemy_count at 6 and combat_turn_count at 7, and combat_record_results totals all 8 enemies.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Battle-Abjurer",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "seed": 19,
+  "stats": {
+    "combat_lib_1": "swordsman",
+    "combat_lib_2": "swordsman",
+    "combat_lib_3": "swordsman",
+    "combat_lib_4": "swordsman",
+    "combat_lib_5": "swordsman",
+    "combat_lib_6": "swordsman",
+    "combat_enemy_hp_override": 1,
+    "combat_enemy_ac_override": 5,
+    "combat_enemy_atk_override": -5,
+    "combat_enemy2_hp_override": 100,
+    "combat_enemy2_atk_override": -5,
+    "combat_enemy3_hp_override": 100,
+    "combat_enemy3_atk_override": -5,
+    "combat_enemy4_hp_override": 100,
+    "combat_enemy4_atk_override": -5,
+    "combat_enemy5_hp_override": 100,
+    "combat_enemy5_atk_override": -5,
+    "combat_enemy6_hp_override": 100,
+    "combat_enemy6_atk_override": -5,
+    "combat_is_nonlethal": false,
+    "combat_no_morale": true,
+    "combat_opens_engaged": true,
+    "hp_current": 200,
+    "hp_max": 200,
+    "combat_wave1_type": "swordsman",
+    "combat_wave1_name": "Wave Raider 1",
+    "combat_wave1_epithet": "the first wave raider",
+    "combat_wave1_hp": 14,
+    "combat_wave1_arrives": 2,
+    "combat_wave2_type": "archer",
+    "combat_wave2_name": "Wave Raider 2",
+    "combat_wave2_epithet": "the second wave raider",
+    "combat_wave2_hp": 12,
+    "combat_wave2_arrives": 2
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "Attack with your quarterstaff",
+      "rand": "high"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "Break off and run"
+    }
+  ],
+  "watch": [
+    "combat_outcome",
+    "combat_round",
+    "combat_enemy_count",
+    "combat_turn_count",
+    "combat_wave1_done",
+    "combat_wave2_done",
+    "combat_enemy1_name",
+    "combat_enemy1_hp",
+    "combat_recycled_down",
+    "combat_result_count",
+    "combat_result_down",
+    "combat_result_standing"
+  ],
+  "expect": {
+    "vars": {
+      "combat_outcome": "fled",
+      "combat_result_count": 8,
+      "combat_result_down": 1,
+      "combat_result_standing": 7
+    },
+    "text": [
+      "Wave Raider 1 Joins the Fight"
+    ],
+    "noText": [
+      "Wave Raider 2 Joins the Fight"
+    ]
+  }
+}

@@ -1082,6 +1082,54 @@
       }
     },
     {
+      id: "three_crowns", title: "Three Crowns",
+      giver: "Lyra",
+      place: function (s) {
+        var day = Number(s.campaign_day);
+        if (s.tc_stage === "ready" || s.tc_stage === "caught") return "Dredge-End · Upper Gangways";
+        if (s.tc_stage === "home") return day >= Number(s.tc_done_day) + 2 ? "Dredge-End · Upper Gangways" : "Dredge-End";
+        if (s.tc_stage === "leads" && !truthy(s.tc_knows_next) && truthy(s.tc_tried_cobb) && truthy(s.tc_tried_ede) && truthy(s.tc_tried_lantern)) return "Dredge-End · Upper Gangways";
+        return "Dredge-End · The Open Hand";
+      },
+      goal: function (s) {
+        var day = Number(s.campaign_day);
+        if (s.tc_stage === "ready" || s.tc_stage === "caught") return "Catch Joss Grell in Ede Marrick's room.";
+        if (s.tc_stage === "home") {
+          if (day >= Number(s.tc_done_day) + 2) return "Call on Lyra and the children at Anneth's rooms, on the Upper Gangways, between morning and dusk.";
+          return "Give Lyra and the children a couple of days to settle.";
+        }
+        if (s.tc_stage === "leads") {
+          if (truthy(s.tc_knows_next)) return "Talk to Lyra and Angel over the Open Hand, by day, about how to catch Grell.";
+          if (truthy(s.tc_tried_cobb) && truthy(s.tc_tried_ede) && truthy(s.tc_tried_lantern)) return "Sit with Lyra on Ede Marrick's landing, on the Upper Gangways, at dusk or at night.";
+          return "Find out how Grell works, and who he's going to kill next.";
+        }
+        if (day >= Number(s.tc_part2_day) + 3) return "Go up and see Lyra over the Open Hand, by day. She's been asking for you.";
+        return "Angel is asking around for Grell, the man who was paid three crowns to kill Lyra's aunt. Look in at the Open Hand in a day or two.";
+      },
+      clues: function (s) {
+        var c = [];
+        if (s.tc_stage === "leads" && !truthy(s.tc_knows_next)) {
+          if (!truthy(s.tc_tried_cobb)) c.push("Cobb, the steward, does his rounds on the Upper Gangways at dusk, and he always has the rent book with him.");
+          if (!truthy(s.tc_tried_ede)) c.push("Ede Marrick lives across the landing from Anneth's rooms, on the Upper Gangways. She's in all day.");
+          if (!truthy(s.tc_tried_lantern)) c.push("Grell plays cards at the Black Lantern from dusk. Lyra will meet you on Lamp Stair.");
+        }
+        if (s.tc_stage === "leads" && truthy(s.tc_knows_next)) c.push("Grell is going to kill Ede Marrick next, because she saw him leave Anneth's rooms.");
+        if (truthy(s.tc_proof_book)) c.push("Lyra has Anneth's page from the rent book. The false debt on it is in Grell's writing, dated six days before she died.");
+        if (truthy(s.tc_ede_told)) c.push("Ede saw Grell come out of Anneth's rooms before dawn and lock the door with his own key.");
+        if (truthy(s.tc_has_key)) c.push("You have Grell's key to Ede's door. The one on his ring came out of Angel's jar.");
+        if (truthy(s.tc_warned) && s.tc_stage === "leads") c.push("Grell has heard that somebody is asking about him.");
+        if (s.tc_stage === "home") {
+          if (s.tc_ending === "killed") c.push("Grell is dead.");
+          else c.push("The Port Watch has Grell.");
+        }
+        return c;
+      },
+      active: function (s) {
+        if (s.tc_stage === "unstarted") return s.nine_court_stage === "part2_done";
+        return !!s.tc_stage && s.tc_stage !== "done";
+      }
+    },
+    {
       id: "black_oath_night_list", title: "The Night List",
       giver: function (s) { return truthy(s.black_oath_edra_named) ? "Edra" : "The Woman Upstairs"; },
       place: function (s) {

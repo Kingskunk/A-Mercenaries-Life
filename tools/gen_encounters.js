@@ -25,7 +25,8 @@ var COMBAT_FILE = path.join(SCENES, "combat.txt");
 var DEV_FILE = path.join(SCENES, "dev_hub.txt");
 var CHECK = process.argv.indexOf("--check") !== -1;
 var SLOT_CAP = 6;
-var ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth"];
+var WAVE_CAP = 8;
+var ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth", "thirteenth", "fourteenth"];
 
 var catalog = JSON.parse(fs.readFileSync(path.join(__dirname, "encounter_catalog.json"), "utf8"));
 var enemyTypes = {};
@@ -72,6 +73,7 @@ var encounters = (catalog.encounters || []).map(function (enc) {
     if (e.arrives !== undefined && (!isInt(e.arrives) || e.arrives < 2)) fail(ew, "arrives must be a round number, 2 or later");
     if (e.enters_at !== undefined && e.arrives === undefined) fail(ew, "enters_at is for a reinforcement; give it an arrives round too");
     if (e.enters_at !== undefined && (!isInt(e.enters_at) || e.enters_at < 0 || e.enters_at > 5)) fail(ew, "enters_at must be a range tier, 0 (Engaged) to 3 (Long Range), or up to 5 in an expanded fight");
+    if (e.side !== undefined && e.side !== 1 && e.side !== -1) fail(ew, "side must be 1 (right) or -1 (left)");
     var ranges = Array.isArray(e.range) ? e.range : null;
     if (ranges && ranges.length !== count) fail(ew, "range lists " + ranges.length + " tiers for " + count + " enemies");
     var name = e.name || t.name;
@@ -118,18 +120,27 @@ var encounters = (catalog.encounters || []).map(function (enc) {
       var epithet;
       if (e.epithet) epithet = count > 1 ? e.epithet.replace(/^the /, "the " + ORDINALS[i] + " ") : e.epithet;
       else epithet = count > 1 ? "the " + ORDINALS[i] + " " + name.toLowerCase() : "the " + name.toLowerCase();
-      slots.push({ type: e.type, name: slotName, epithet: epithet, group: group, hp: e.hp, ac: e.ac, atk: e.atk, resolve: e.resolve, range: range, arrives: e.arrives, enters_at: e.enters_at, spells: spells, cast_stat: e.cast_stat, cast_dc: e.cast_dc });
+      slots.push({ type: e.type, name: slotName, epithet: epithet, group: group, hp: e.hp, ac: e.ac, atk: e.atk, resolve: e.resolve, range: range, arrives: e.arrives, enters_at: e.enters_at, side: e.side, spells: spells, cast_stat: e.cast_stat, cast_dc: e.cast_dc });
     }
   });
   if (slots.length && slots[0].arrives !== undefined) fail(where, "the first enemy is there from the start; put a reinforcement later in the list");
-  if (slots.length > SLOT_CAP) fail(where, slots.length + " enemies; a fight holds " + SLOT_CAP + " at most");
+  if (slots.length > SLOT_CAP + WAVE_CAP) fail(where, slots.length + " enemies; a fight holds " + (SLOT_CAP + WAVE_CAP) + " at most (" + SLOT_CAP + " slots + " + WAVE_CAP + " queued waves)");
+  var baseSlots = slots.slice(0, SLOT_CAP);
+  var waveSlots = slots.slice(SLOT_CAP);
+  waveSlots.forEach(function (w, wi) {
+    var ww = where + " wave #" + (wi + 1) + " (enemy #" + (SLOT_CAP + wi + 1) + ")";
+    if (w.arrives === undefined) fail(ww, "beyond the " + SLOT_CAP + " starting slots; give it an arrives round (2 or later)");
+    if (w.spells && w.spells.length) fail(ww, "queued wave enemies do not support spell overrides yet");
+    if (w.cast_stat !== undefined || w.cast_dc !== undefined) fail(ww, "queued wave enemies do not support cast_stat/cast_dc overrides yet");
+    if (w.range !== undefined) fail(ww, "use enters_at instead of range for a queued wave reinforcement");
+  });
   ["leader", "nonlethal_slot"].forEach(function (k) {
-    if (enc[k] !== undefined && (!isInt(enc[k]) || enc[k] < 1 || enc[k] > slots.length)) fail(where, k + " must be a slot from 1 to " + slots.length);
+    if (enc[k] !== undefined && (!isInt(enc[k]) || enc[k] < 1 || enc[k] > baseSlots.length)) fail(where, k + " must be a slot from 1 to " + baseSlots.length);
   });
   ["morale", "nonlethal", "no_flee", "open_sky"].forEach(function (k) {
     if (enc[k] !== undefined && typeof enc[k] !== "boolean") fail(where, k + " must be true or false");
   });
-  return { enc: enc, slots: slots };
+  return { enc: enc, slots: baseSlots, waves: waveSlots };
 });
 if (errors.length) { console.error("gen_encounters: tools/encounter_catalog.json has problems:\n  " + errors.join("\n  ")); process.exit(1); }
 
@@ -171,6 +182,21 @@ function genLabel(x) {
     }
     if (s.cast_stat !== undefined) out.push("*set " + field(n, "cast_stat_override") + " " + quote(s.cast_stat));
     if (s.cast_dc !== undefined) out.push("*set " + field(n, "cast_dc_override") + " " + s.cast_dc);
+    if (s.side !== undefined) out.push("*set combat_enemy" + n + "_side " + (s.side < 0 ? "(0 - 1)" : "1"));
+  });
+  (x.waves || []).forEach(function (w, wi) {
+    var wn = wi + 1;
+    out.push("*set combat_wave" + wn + "_type " + quote(w.type));
+    out.push("*set combat_wave" + wn + "_name " + quote(w.name));
+    out.push("*set combat_wave" + wn + "_epithet " + quote(w.epithet));
+    out.push("*set combat_wave" + wn + "_group " + quote(w.group));
+    if (w.hp !== undefined) out.push("*set combat_wave" + wn + "_hp " + w.hp);
+    if (w.ac !== undefined) out.push("*set combat_wave" + wn + "_ac " + w.ac);
+    if (w.atk !== undefined) out.push("*set combat_wave" + wn + "_atk " + w.atk);
+    if (w.resolve !== undefined) out.push("*set combat_wave" + wn + "_resolve " + w.resolve);
+    out.push("*set combat_wave" + wn + "_arrives " + w.arrives);
+    if (w.enters_at !== undefined) out.push("*set combat_wave" + wn + "_enters_at " + w.enters_at);
+    if (w.side !== undefined) out.push("*set combat_wave" + wn + "_side " + (w.side < 0 ? "(0 - 1)" : "1"));
   });
   out.push("*goto fight_library");
   out.push("");

@@ -226,8 +226,28 @@
     *set {(("combat_ally" & fss_i) & "_cast_dc")} 0
     *set {(("combat_ally" & fss_i) & "_cast_atk_bonus")} 0
   *set {(("combat_ally" & fss_i) & "_concentrating")} "none"
+  *set {(("combat_ally" & fss_i) & "_is_summon")} false
+  *set {(("combat_ally" & fss_i) & "_orig_down")} false
   *set fss_i (fss_i + 1)
   *goto fight_setup_stale_ally_loop
+*set combat_recycled_down 0
+*set combat_recycled_fled 0
+*set combat_recycled_surrendered 0
+*set combat_picked_enemy_slot 0
+*set combat_picked_enemy_reused false
+*temp fss_w 1
+*label fight_setup_wave_loop
+*if (fss_w <= combat_wave_cap)
+  *set {(("combat_wave" & fss_w) & "_done")} false
+  *set fss_w (fss_w + 1)
+  *goto fight_setup_wave_loop
+*temp fss_aw 1
+*label fight_setup_ally_wave_loop
+*if (fss_aw <= combat_ally_wave_cap)
+  *set {(("combat_ally_wave" & fss_aw) & "_done")} false
+  *set fss_aw (fss_aw + 1)
+  *goto fight_setup_ally_wave_loop
+*set combat_ally_oa_prose false
 *gosub_scene character_progression refresh_known_spells
 *comment The current ancestry list has one Small player option. Keep this mapping at the combat boundary so Shove
 *comment always reads a valid size even in dev presets and old saves; new ancestry sizes extend this tiny mapping.
@@ -1901,8 +1921,57 @@
   *set {(("combat_ally" & fc_a_i) & "_cast_chance_3")} 0
   *set {(("combat_ally" & fc_a_i) & "_cast_dc")} 0
   *set {(("combat_ally" & fc_a_i) & "_cast_atk_bonus")} 0
+  *if ({(("combat_ally" & fc_a_i) & "_orig_down")})
+    *set {(("combat_ally" & fc_a_i) & "_hp")} 0
+  *set {(("combat_ally" & fc_a_i) & "_orig_down")} false
+  *set {(("combat_ally" & fc_a_i) & "_is_summon")} false
+  *set {(("combat_ally" & fc_a_i) & "_hp_override")} 999
+  *set {(("combat_ally" & fc_a_i) & "_max_hp_override")} 999
+  *set {(("combat_ally" & fc_a_i) & "_ac_override")} 999
+  *set {(("combat_ally" & fc_a_i) & "_atk_override")} 999
   *set fc_a_i + 1
   *goto fight_cleanup_ally_loop
+*set combat_free_ally_slots 0
+*set combat_picked_ally_slot 0
+*set combat_picked_ally_reused false
+*set combat_picked_enemy_slot 0
+*set combat_picked_enemy_reused false
+*set combat_recycled_down 0
+*set combat_recycled_fled 0
+*set combat_recycled_surrendered 0
+*temp fc_w 1
+*label fight_cleanup_wave_loop
+*if (fc_w <= combat_wave_cap)
+  *temp fc_wp (("combat_wave" & fc_w) & "_")
+  *set {(fc_wp & "type")} ""
+  *set {(fc_wp & "name")} ""
+  *set {(fc_wp & "epithet")} ""
+  *set {(fc_wp & "group")} ""
+  *set {(fc_wp & "hp")} 999
+  *set {(fc_wp & "ac")} 999
+  *set {(fc_wp & "atk")} 999
+  *set {(fc_wp & "resolve")} 999
+  *set {(fc_wp & "arrives")} 2
+  *set {(fc_wp & "enters_at")} 99
+  *set {(fc_wp & "side")} 1
+  *set {(fc_wp & "done")} false
+  *set fc_w (fc_w + 1)
+  *goto fight_cleanup_wave_loop
+*temp fc_aw 1
+*label fight_cleanup_ally_wave_loop
+*if (fc_aw <= combat_ally_wave_cap)
+  *temp fc_awp (("combat_ally_wave" & fc_aw) & "_")
+  *set {(fc_awp & "type")} ""
+  *set {(fc_awp & "name")} ""
+  *set {(fc_awp & "epithet")} ""
+  *set {(fc_awp & "hp")} 999
+  *set {(fc_awp & "ac")} 999
+  *set {(fc_awp & "atk")} 999
+  *set {(fc_awp & "arrives")} 2
+  *set {(fc_awp & "done")} false
+  *set fc_aw (fc_aw + 1)
+  *goto fight_cleanup_ally_wave_loop
+*set combat_ally_oa_prose false
 *set combat_player_blinded 0
 *set combat_player_blinded_dc 0
 *set combat_player_outlined 0
@@ -2377,6 +2446,8 @@
 *if (check_skill = "Hypnotic Pattern")
   *set spell_range_tag "ranged"
 *if (check_skill = "Stinking Cloud")
+  *set spell_range_tag "ranged"
+*if (check_skill = "Hunger of Hadar")
   *set spell_range_tag "ranged"
 *if (check_skill = "Ray of Frost")
   *if (spell_range_at > combat_reach_medium)
@@ -2974,7 +3045,9 @@
   *gosub fight_sync_target_in
   *gosub combat_unlock_attack "enemy" roaa_candidate
   *gosub_scene combat_dice resolve_enemy_attack_on_ally roaa_ally_slot
+  *set combat_ally_oa_prose true
   *gosub_scene combat_prose fight_narrate_ally_attack "enemy" roaa_candidate "ally" roaa_ally_slot combat_enemy_atk_on_ally_hit
+  *set combat_ally_oa_prose false
   *gosub combat_unlock_attack "enemy" roaa_candidate
 *return
 
@@ -3186,7 +3259,9 @@
 *comment math or parallel narration path.
 *gosub combat_unlock_attack "ally" droa_ally_slot
 *gosub_scene combat_dice resolve_ally_attack droa_ally_slot combat_active_target
+*set combat_ally_oa_prose true
 *gosub_scene combat_prose fight_narrate_ally_attack "ally" droa_ally_slot "enemy" combat_active_target combat_ally_atk_hit
+*set combat_ally_oa_prose false
 *gosub combat_unlock_attack "ally" droa_ally_slot
 *return
 
@@ -3465,6 +3540,96 @@
   *set ccd_spell_stay (csv_exp * 100)
 *return
 
+*comment ALLY CORNERED OA WEIGHING (2026-12-13, the user): the ally counterpart to combat_cornered_decide.
+*comment Called for a cornered ranged ally (cacd_slot) that can retreat and has a legal escape tile (back or slip-past).
+*comment Sets combat_ally_cornered_choice to "disengage", "retreat_shoot" or "stay".
+*label combat_ally_cornered_decide
+*params cacd_slot
+*set combat_ally_cornered_choice "retreat_shoot"
+*temp cacd_p (("combat_ally" & cacd_slot) & "_")
+*temp cacd_prof {(cacd_p & "behavior_profile")}
+*temp cacd_weap {(cacd_p & "weapon_type")}
+*gosub_scene combat_types resolve_behavior_profile cacd_prof cacd_weap
+*if (combat_behavior_oa_weight <= 0)
+  *return
+*temp cacd_pos {(cacd_p & "position")}
+*temp cacd_hp {(cacd_p & "hp")}
+*temp cacd_ac {(cacd_p & "ac")}
+*temp cacd_name {(cacd_p & "name")}
+*temp cacd_oa_slot 0
+*temp cacd_oa_best_hp 0
+*temp cacd_foe_ac 12
+*temp cacd_foe_found false
+*temp cacd_i 1
+*label cacd_foe_loop
+*if (cacd_i <= combat_enemy_count)
+  *temp cacd_ep (("combat_enemy" & cacd_i) & "_")
+  *temp cacd_ehp {(cacd_ep & "hp")}
+  *if (cacd_ehp > 0)
+    *temp cacd_epos {(cacd_ep & "position")}
+    *if (not(cacd_foe_found))
+      *set cacd_foe_ac {(cacd_ep & "ac")}
+      *set cacd_foe_found true
+    *if (cacd_epos = cacd_pos)
+      *set cacd_foe_ac {(cacd_ep & "ac")}
+      *temp cacd_ew {(cacd_ep & "weapon_type")}
+      *gosub_scene combat_dice combat_can_react "enemy" cacd_i
+      *if ((combat_can_react_ok) and ((cacd_ew = "melee") or (cacd_ew = "reach")))
+        *if ((cacd_oa_slot = 0) or (cacd_ehp < cacd_oa_best_hp))
+          *set cacd_oa_slot cacd_i
+          *set cacd_oa_best_hp cacd_ehp
+  *set cacd_i + 1
+  *goto cacd_foe_loop
+*temp cacd_p_shot (5 * (21 - (cacd_foe_ac - {(cacd_p & "atk_bonus")})))
+*if (cacd_p_shot < 5)
+  *set cacd_p_shot 5
+*if (cacd_p_shot > 95)
+  *set cacd_p_shot 95
+*temp cacd_avg_shot (((2 * {(cacd_p & "dmg_bonus")}) + {(cacd_p & "dmg_dice_sides")}) + 1)
+*temp cacd_has_sidearm false
+*temp cacd_p_side cacd_p_shot
+*temp cacd_avg_side 0
+*if (not({(cacd_p & "sidearm_weapon_type")} = ""))
+  *set cacd_has_sidearm true
+  *set cacd_p_side (5 * (21 - (cacd_foe_ac - {(cacd_p & "sidearm_atk_bonus")})))
+  *if (cacd_p_side < 5)
+    *set cacd_p_side 5
+  *if (cacd_p_side > 95)
+    *set cacd_p_side 95
+  *set cacd_avg_side (((2 * {(cacd_p & "sidearm_dmg_bonus")}) + {(cacd_p & "sidearm_dmg_dice_sides")}) + 1)
+*temp cacd_oa_p 0
+*temp cacd_oa_avg 0
+*temp cacd_oa_max 0
+*temp cacd_oa_sides 0
+*if (cacd_oa_slot > 0)
+  *temp cacd_op (("combat_enemy" & cacd_oa_slot) & "_")
+  *temp cacd_oa_atk {(cacd_op & "atk_bonus")}
+  *set cacd_oa_sides {(cacd_op & "dmg_dice_sides")}
+  *temp cacd_oa_bonus {(cacd_op & "dmg_bonus")}
+  *set cacd_oa_p (5 * (21 - (cacd_ac - cacd_oa_atk)))
+  *if (cacd_oa_p < 5)
+    *set cacd_oa_p 5
+  *if (cacd_oa_p > 95)
+    *set cacd_oa_p 95
+  *set cacd_oa_avg (((2 * cacd_oa_bonus) + cacd_oa_sides) + 1)
+  *set cacd_oa_max (cacd_oa_sides + cacd_oa_bonus)
+*temp cacd_dealt ((cacd_p_shot * cacd_avg_shot) * 100)
+*temp cacd_taken ((cacd_oa_p * cacd_oa_avg) * combat_behavior_oa_weight)
+*temp cacd_stay ((cacd_p_shot * cacd_p_shot) * cacd_avg_shot)
+*if (cacd_has_sidearm)
+  *set cacd_stay ((cacd_p_side * cacd_avg_side) * 100)
+*if ((cacd_oa_sides > 0) and (cacd_oa_max >= cacd_hp))
+  *set combat_ally_cornered_choice "disengage"
+*elseif ((cacd_dealt - cacd_taken) < cacd_stay)
+  *set combat_ally_cornered_choice "stay"
+*if (combat_ai_trace)
+  *temp cacd_t_shot (round(cacd_dealt / 2000) / 10)
+  *temp cacd_t_taken (round(cacd_taken / 2000) / 10)
+  *temp cacd_t_net (round((cacd_dealt - cacd_taken) / 2000) / 10)
+  *temp cacd_t_stay (round(cacd_stay / 2000) / 10)
+  *gosub_scene combat_ai ai_trace cacd_name "cornered: retreat and shoot ${cacd_t_net} (its shot ${cacd_t_shot}, less the attack it draws ${cacd_t_taken} as the profile weighs it), stay ${cacd_t_stay}; that attack can deal up to ${cacd_oa_max} of its ${cacd_hp} HP → ${combat_ally_cornered_choice}"
+*return
+
 *comment COMMAND, THE TURN IT OBEYS (2026-11-20, 2024 rules). fight_sync_target_in has already loaded this slot. Prints one line and one banner.
 *comment   approach  one step toward the player (its move, no Dash, no attack); none if already beside them
 *comment   drop      drops what it holds; the turn ends (RAW it picks the weapon up for free next turn, so nothing lasts)
@@ -3550,6 +3715,7 @@
 *label fight_check_all_dead
 *comment A bounded loop over combat_enemy_count, via indirection, instead of one hand-written branch per slot.
 *set combat_all_enemies_dead true
+*set combat_reinforcement_arrived false
 *temp fcd_i 1
 *label fight_check_all_dead_loop
 *if (fcd_i <= combat_enemy_count)
@@ -3822,6 +3988,508 @@
     *set combat_turn_advanced_this_page true
   *set cra_i + 1
   *goto combat_reinforcements_arrive_loop
+*comment WAVE QUEUE (2026-12-13): queued reinforcements (combat_wave1..combat_wave_cap) enter on their arrives round into any unused or fallen/fled/surrendered enemy slot (delaying while all 6 enemy slots stay alive). When cra_now is true (everyone on the field is down), the earliest remaining wave round rushes in immediately so the fight continues without dumping later waves early.
+*temp cra_wave_limit combat_round
+*if (cra_now)
+  *set cra_wave_limit 999
+  *temp cra_min_w 1
+  *label cra_wave_min_loop
+  *if (cra_min_w <= combat_wave_cap)
+    *temp cra_mwp (("combat_wave" & cra_min_w) & "_")
+    *if ((not({(cra_mwp & "type")} = "")) and (not({(cra_mwp & "done")})))
+      *temp cra_ma {(cra_mwp & "arrives")}
+      *if (cra_ma < cra_wave_limit)
+        *set cra_wave_limit cra_ma
+    *set cra_min_w (cra_min_w + 1)
+    *goto cra_wave_min_loop
+*temp cra_w 1
+*label cra_wave_loop
+*if (cra_w <= combat_wave_cap)
+  *temp cra_wp (("combat_wave" & cra_w) & "_")
+  *if (((not({(cra_wp & "type")} = "")) and (not({(cra_wp & "done")}))) and ({(cra_wp & "arrives")} <= cra_wave_limit))
+    *gosub fight_claim_enemy_slot
+    *if (combat_picked_enemy_slot > 0)
+      *gosub fight_spawn_wave_enemy cra_w combat_picked_enemy_slot combat_picked_enemy_reused
+      *set {(cra_wp & "done")} true
+      *set combat_reinforcement_arrived true
+      *set combat_turn_advanced_this_page true
+  *set cra_w (cra_w + 1)
+  *goto cra_wave_loop
+*comment ALLY WAVE QUEUE (2026-12-13): late-arriving allies join at the start of their round (not when cra_now is true on an all-enemies-down check) into any unused or fallen ally slot.
+*if (not(cra_now))
+  *temp cra_aw 1
+  *label cra_ally_wave_loop
+  *if (cra_aw <= combat_ally_wave_cap)
+    *temp cra_awp (("combat_ally_wave" & cra_aw) & "_")
+    *if (((not({(cra_awp & "type")} = "")) and (not({(cra_awp & "done")}))) and ({(cra_awp & "arrives")} <= combat_round))
+      *gosub fight_claim_ally_slot false
+      *if (combat_picked_ally_slot > 0)
+        *temp cra_ap (("combat_ally" & combat_picked_ally_slot) & "_")
+        *set {(cra_ap & "name_override")} {(cra_awp & "name")}
+        *set {(cra_ap & "epithet_override")} {(cra_awp & "epithet")}
+        *set {(cra_ap & "hp_override")} {(cra_awp & "hp")}
+        *set {(cra_ap & "ac_override")} {(cra_awp & "ac")}
+        *set {(cra_ap & "atk_override")} {(cra_awp & "atk")}
+        *set combat_apply_ally_slot combat_picked_ally_slot
+        *set combat_apply_ally_type {(cra_awp & "type")}
+        *gosub_scene combat_types apply_ally_type
+        *gosub fight_seat_summoned_ally combat_picked_ally_slot combat_picked_ally_reused
+        *set {(cra_awp & "done")} true
+        *set combat_reinforcement_arrived true
+        *set combat_turn_advanced_this_page true
+        *temp cra_aname {(cra_ap & "name")}
+        *temp cra_aepi {(cra_ap & "epithet")}
+        *temp cra_av (cra_aw modulo 3)
+
+        *if (cra_av = 0)
+          $!{cra_aepi} pushes through to your side, weapon ready.
+        *elseif (cra_av = 1)
+          $!{cra_aepi} arrives at a run and falls in beside you.
+        *else
+          $!{cra_aepi} steps up beside you and turns to face the fight.
+        *line_break
+        [b][🛡️ ${cra_aname} Joins Your Side][/b]
+        *line_break
+    *set cra_aw (cra_aw + 1)
+    *goto cra_ally_wave_loop
+*return
+
+*comment Claims one free enemy slot for a queued reinforcement: unused slot (< combat_enemy_slot_cap) first, then fallen/fled/surrendered slots 2..combat_enemy_count (never a "reserve" slot, never combat_leader_slot), then slot 1 last. Banks a recycled occupant's outcome into combat_recycled_* and fully wipes the slot via fight_reset_enemy_slot. Outputs: combat_picked_enemy_slot (0 if all slots are live/reserved), combat_picked_enemy_reused.
+*label fight_claim_enemy_slot
+*set combat_picked_enemy_slot 0
+*set combat_picked_enemy_reused false
+*if (combat_enemy_count < combat_enemy_slot_cap)
+  *comment replay-ok: called from combat_reinforcements_arrive under pageReplayGuard.
+  *set combat_enemy_count (combat_enemy_count + 1)
+  *set combat_picked_enemy_slot combat_enemy_count
+*else
+  *temp fces_i 2
+  *label fces_loop
+  *if ((fces_i <= combat_enemy_count) and (combat_picked_enemy_slot = 0))
+    *temp fces_p (("combat_enemy" & fces_i) & "_")
+    *if (((not(fces_i = combat_leader_slot)) and ({(fces_p & "hp")} <= 0)) and (not({(fces_p & "out")} = "reserve")))
+      *set combat_picked_enemy_slot fces_i
+      *set combat_picked_enemy_reused true
+    *set fces_i (fces_i + 1)
+    *goto fces_loop
+  *if (((combat_picked_enemy_slot = 0) and (not(combat_leader_slot = 1))) and ((combat_enemy1_hp <= 0) and (not(combat_enemy1_out = "reserve"))))
+    *set combat_picked_enemy_slot 1
+    *set combat_picked_enemy_reused true
+*if (combat_picked_enemy_slot > 0)
+  *if (combat_picked_enemy_reused)
+    *temp fces_rp (("combat_enemy" & combat_picked_enemy_slot) & "_")
+    *temp fces_out {(fces_rp & "out")}
+    *if (fces_out = "fled")
+      *comment replay-ok: banked once when slot is recycled under pageReplayGuard.
+      *set combat_recycled_fled (combat_recycled_fled + 1)
+    *elseif (fces_out = "surrendered")
+      *comment replay-ok: banked once when slot is recycled under pageReplayGuard.
+      *set combat_recycled_surrendered (combat_recycled_surrendered + 1)
+    *else
+      *comment replay-ok: banked once when slot is recycled under pageReplayGuard.
+      *set combat_recycled_down (combat_recycled_down + 1)
+  *gosub fight_reset_enemy_slot combat_picked_enemy_slot
+*return
+
+*comment Fully wipes ephemeral combat state on enemy slot fres_slot before seating a wave reinforcement, and clears global or ally references pointing at the previous occupant.
+*label fight_reset_enemy_slot
+*params fres_slot
+*temp fres_p (("combat_enemy" & fres_slot) & "_")
+*set {(fres_p & "name")} "none"
+*set {(fres_p & "epithet")} "the creature"
+*set {(fres_p & "hp")} 0
+*set {(fres_p & "max_hp")} 0
+*set {(fres_p & "ac")} 10
+*set {(fres_p & "atk_bonus")} 0
+*set {(fres_p & "dmg_dice_sides")} 4
+*set {(fres_p & "dmg_bonus")} 0
+*set {(fres_p & "dmg_type")} "bludgeoning"
+*set {(fres_p & "extra_dmg_dice_sides")} 0
+*set {(fres_p & "extra_dmg_dice_count")} 0
+*set {(fres_p & "extra_dmg_bonus")} 0
+*set {(fres_p & "extra_dmg_type")} ""
+*set {(fres_p & "metal_armor")} false
+*set {(fres_p & "size")} "medium"
+*set {(fres_p & "creature_type")} ""
+*set {(fres_p & "weapon_type")} "melee"
+*set {(fres_p & "behavior_profile")} "feral"
+*set {(fres_p & "sidearm_weapon_type")} ""
+*set {(fres_p & "sidearm_atk_bonus")} 0
+*set {(fres_p & "sidearm_dmg_dice_sides")} 4
+*set {(fres_p & "sidearm_dmg_bonus")} 0
+*set {(fres_p & "sidearm_dmg_type")} "piercing"
+*set {(fres_p & "sidearm_save_stat")} ""
+*set {(fres_p & "sidearm_save_dc")} 0
+*set {(fres_p & "sidearm_save_half")} false
+*set {(fres_p & "sidearm_dmg_dice")} 1
+*set {(fres_p & "strength")} 10
+*set {(fres_p & "dexterity")} 10
+*set {(fres_p & "constitution")} 10
+*set {(fres_p & "intelligence")} 10
+*set {(fres_p & "wisdom")} 10
+*set {(fres_p & "charisma")} 10
+*set {(fres_p & "prof")} 0
+*set {(fres_p & "resolve")} 0
+*set {(fres_p & "range")} 0
+*set {(fres_p & "side")} 1
+*set {(fres_p & "temp_hp")} 0
+*set {(fres_p & "agathys")} 0
+*set {(fres_p & "shield_on")} false
+*set {(fres_p & "shield_page")} ""
+*set {(fres_p & "shield_banner")} ""
+*set {(fres_p & "absorb_type")} ""
+*set {(fres_p & "blade_ward")} false
+*set {(fres_p & "bw_page")} ""
+*set {(fres_p & "bw_banner")} ""
+*set {(fres_p & "heal_page")} ""
+*set {(fres_p & "heal_banner")} ""
+*set {(fres_p & "heal_action")} false
+*set {(fres_p & "chase_target")} 0
+*set {(fres_p & "chase_range")} 0
+*set {(fres_p & "chase_roll_done")} false
+*set {(fres_p & "chase_hp_snapshot")} 0
+*set {(fres_p & "chase_chance")} 0
+*set {(fres_p & "can_retreat")} false
+*set {(fres_p & "flee_hp_pct")} 0
+*set {(fres_p & "greased")} 0
+*set {(fres_p & "grease_until")} 0
+*set {(fres_p & "grease_page")} 0
+*set {(fres_p & "grease_res")} 0
+*set {(fres_p & "grease_roll")} 0
+*set {(fres_p & "grease_v")} 0
+*set {(fres_p & "prone")} false
+*set {(fres_p & "stunned")} 0
+*set {(fres_p & "stun_left")} 0
+*set {(fres_p & "stun_page")} 0
+*set {(fres_p & "stun_kind")} ""
+*set {(fres_p & "stun_v")} 1
+*set {(fres_p & "stun_last_round")} 0
+*set {(fres_p & "shove_round")} 0
+*set {(fres_p & "shove_pick_page")} 0
+*set {(fres_p & "shove_pick_roll")} 0
+*set {(fres_p & "shove_page")} 0
+*set {(fres_p & "shove_failed")} false
+*set {(fres_p & "shove_v")} 1
+*set {(fres_p & "shove_banner")} ""
+*set {(fres_p & "wake_pick_page")} 0
+*set {(fres_p & "wake_pick_roll")} 0
+*set {(fres_p & "last_hit_kind")} ""
+*set {(fres_p & "last_hit_slot")} 0
+*set {(fres_p & "last_hit_round")} 0
+*set {(fres_p & "last_hit_page")} 0
+*set {(fres_p & "prev_hit_kind")} ""
+*set {(fres_p & "prev_hit_slot")} 0
+*set {(fres_p & "prev_hit_round")} 0
+*set {(fres_p & "target_kind")} ""
+*set {(fres_p & "target_slot")} 0
+*set {(fres_p & "target_page")} 0
+*set {(fres_p & "prev_target_kind")} ""
+*set {(fres_p & "prev_target_slot")} 0
+*set {(fres_p & "morale")} "normal"
+*set {(fres_p & "broken")} false
+*set {(fres_p & "morale_bloodied")} false
+*set {(fres_p & "morale_strong")} false
+*set {(fres_p & "morale_half")} false
+*set {(fres_p & "out")} ""
+*set {(fres_p & "arrives")} 0
+*set {(fres_p & "enters_at")} 99
+*set {(fres_p & "reserve_hp")} 0
+*set {(fres_p & "group")} ""
+*set {(fres_p & "type_id")} ""
+*set {(fres_p & "intimidated")} false
+*set {(fres_p & "dodging")} false
+*set {(fres_p & "burning")} 0
+*set {(fres_p & "wet")} 0
+*set {(fres_p & "burn_page")} 0
+*set {(fres_p & "burn_dealt")} 0
+*set {(fres_p & "burn_douse")} false
+*set {(fres_p & "burn_water")} false
+*set {(fres_p & "tstep_page")} 0
+*set {(fres_p & "tstep_roll")} 0
+*set {(fres_p & "booming")} false
+*set {(fres_p & "bane_expires_round")} 0
+*set {(fres_p & "disadvantage")} false
+*set {(fres_p & "advantage")} false
+*set {(fres_p & "oa_used")} false
+*set {(fres_p & "blessed")} false
+*set {(fres_p & "commanded")} ""
+*set {(fres_p & "sapped")} false
+*set {(fres_p & "inflicts_condition")} false
+*set {(fres_p & "condition_name")} ""
+*set {(fres_p & "condition_icon")} ""
+*set {(fres_p & "inflicts_stun")} false
+*set {(fres_p & "stun_name")} ""
+*set {(fres_p & "stun_icon")} ""
+*set {(fres_p & "move2_chance")} 0
+*set {(fres_p & "move2_atk_bonus")} 0
+*set {(fres_p & "move2_dmg_dice_sides")} 4
+*set {(fres_p & "move2_dmg_bonus")} 0
+*set {(fres_p & "move2_dmg_type")} "bludgeoning"
+*set {(fres_p & "move2_inflicts_condition")} false
+*set {(fres_p & "move2_condition_name")} ""
+*set {(fres_p & "move2_condition_icon")} ""
+*set {(fres_p & "reach")} "long"
+*set {(fres_p & "resist_types")} ""
+*set {(fres_p & "vulnerable_types")} ""
+*set {(fres_p & "immune_types")} ""
+*set {(fres_p & "nonmagic")} ""
+*set {(fres_p & "nonmagic_silvered")} false
+*set {(fres_p & "nonmagic_adamantine")} false
+*set {(fres_p & "defense_known")} false
+*set {(fres_p & "flavor_type")} ""
+*set {(fres_p & "blinded")} 0
+*set {(fres_p & "blinded_dc")} 0
+*set {(fres_p & "blinded_src")} ""
+*set {(fres_p & "outlined")} 0
+*set {(fres_p & "outlined_dc")} 0
+*set {(fres_p & "outlined_src")} ""
+*set {(fres_p & "laughing")} 0
+*set {(fres_p & "laughing_dc")} 0
+*set {(fres_p & "laughing_src")} ""
+*set {(fres_p & "enfeebled")} 0
+*set {(fres_p & "enfeebled_dc")} 0
+*set {(fres_p & "enfeebled_src")} ""
+*set {(fres_p & "drowsy")} 0
+*set {(fres_p & "drowsy_dc")} 0
+*set {(fres_p & "drowsy_src")} ""
+*set {(fres_p & "asleep")} 0
+*set {(fres_p & "asleep_dc")} 0
+*set {(fres_p & "asleep_src")} ""
+*set {(fres_p & "hypnotized")} 0
+*set {(fres_p & "hypnotized_dc")} 0
+*set {(fres_p & "hypnotized_src")} ""
+*set {(fres_p & "slowed")} 0
+*set {(fres_p & "slowed_dc")} 0
+*set {(fres_p & "slowed_src")} ""
+*set {(fres_p & "off_guard")} 0
+*set {(fres_p & "off_guard_dc")} 0
+*set {(fres_p & "off_guard_src")} ""
+*set {(fres_p & "pinned")} 0
+*set {(fres_p & "pinned_dc")} 0
+*set {(fres_p & "pinned_src")} ""
+*set {(fres_p & "hobbled")} 0
+*set {(fres_p & "hobbled_dc")} 0
+*set {(fres_p & "hobbled_src")} ""
+*set {(fres_p & "poisoned")} 0
+*set {(fres_p & "poisoned_dc")} 0
+*set {(fres_p & "poisoned_src")} ""
+*set {(fres_p & "dazed")} 0
+*set {(fres_p & "dazed_dc")} 0
+*set {(fres_p & "dazed_src")} ""
+*set {(fres_p & "off_balance")} 0
+*set {(fres_p & "off_balance_dc")} 0
+*set {(fres_p & "off_balance_src")} ""
+*set {(fres_p & "bleeding")} 0
+*set {(fres_p & "bleeding_dc")} 0
+*set {(fres_p & "bleeding_src")} ""
+*set {(fres_p & "frightened")} 0
+*set {(fres_p & "frightened_dc")} 0
+*set {(fres_p & "frightened_src")} ""
+*set {(fres_p & "restrained")} 0
+*set {(fres_p & "restrained_dc")} 0
+*set {(fres_p & "restrained_src")} ""
+*set {(fres_p & "restrain_page")} 0
+*set {(fres_p & "restrain_res")} 0
+*set {(fres_p & "paralyzed")} 0
+*set {(fres_p & "paralyzed_dc")} 0
+*set {(fres_p & "paralyzed_src")} ""
+*set {(fres_p & "concentrating")} "none"
+*set {(fres_p & "spell_base_applied")} false
+*set {(fres_p & "spell_base_id")} ""
+*set {(fres_p & "cantrip")} ""
+*set {(fres_p & "cast_spell_1")} ""
+*set {(fres_p & "cast_spell_2")} ""
+*set {(fres_p & "cast_spell_3")} ""
+*set {(fres_p & "cast_uses_1")} 0
+*set {(fres_p & "cast_uses_2")} 0
+*set {(fres_p & "cast_uses_3")} 0
+*set {(fres_p & "cast_chance_1")} 0
+*set {(fres_p & "cast_chance_2")} 0
+*set {(fres_p & "cast_chance_3")} 0
+*set {(fres_p & "cast_dc")} 0
+*set {(fres_p & "cast_atk_bonus")} 0
+*set {(fres_p & "cast_picked_spell")} ""
+*set {(fres_p & "cast_picked_place")} 0
+*gosub_scene combat_abilities ability_clear_slot fres_p
+*if (favored_foe_target_slot = fres_slot)
+  *set favored_foe_target_slot 0
+  *if (combat_hm_live)
+    *set combat_hm_orphaned true
+*if (hex_target_slot = fres_slot)
+  *set hex_target_slot 0
+*if (combat_nonlethal_slot = fres_slot)
+  *set combat_nonlethal_slot 0
+*temp fres_a 1
+*label fres_ally_loop
+*if (fres_a <= combat_ally_count)
+  *temp fres_ap (("combat_ally" & fres_a) & "_")
+  *if ({(fres_ap & "target")} = fres_slot)
+    *set {(fres_ap & "target")} 0
+  *if ({(fres_ap & "chase_target")} = fres_slot)
+    *set {(fres_ap & "chase_target")} 0
+    *set {(fres_ap & "chase_range")} 0
+    *set {(fres_ap & "chase_roll_done")} false
+  *if (({(fres_ap & "target_kind")} = "enemy") and ({(fres_ap & "target_slot")} = fres_slot))
+    *set {(fres_ap & "target_kind")} ""
+    *set {(fres_ap & "target_slot")} 0
+  *if (({(fres_ap & "last_hit_kind")} = "enemy") and ({(fres_ap & "last_hit_slot")} = fres_slot))
+    *set {(fres_ap & "last_hit_kind")} ""
+    *set {(fres_ap & "last_hit_slot")} 0
+    *set {(fres_ap & "last_hit_round")} 0
+  *set fres_a (fres_a + 1)
+  *goto fres_ally_loop
+*return
+
+*comment Spawns queued wave enemy fswe_w into claimed enemy slot fswe_slot (reused: fswe_reused), places it on the lane, wires turn order, and announces arrival.
+*label fight_spawn_wave_enemy
+*params fswe_w fswe_slot fswe_reused
+*temp fswe_wp (("combat_wave" & fswe_w) & "_")
+*temp fswe_p (("combat_enemy" & fswe_slot) & "_")
+*temp fswe_prev_active combat_active_target
+*gosub fight_sync_target_out
+*set combat_apply_slot fswe_slot
+*set combat_apply_type {(fswe_wp & "type")}
+*if (fswe_slot = 1)
+  *comment Slot 1 builds on bare combat_enemy_* scratch vars; sync clean slot 1 defaults into bare first, apply type and overrides, then snapshot into combat_enemy1_*.
+  *set combat_active_target 1
+  *gosub fight_sync_target_in
+  *gosub_scene combat_types apply_enemy_type
+  *if (not({(fswe_wp & "name")} = ""))
+    *set combat_enemy_name {(fswe_wp & "name")}
+  *if (not({(fswe_wp & "epithet")} = ""))
+    *set combat_enemy_epithet {(fswe_wp & "epithet")}
+  *if (not({(fswe_wp & "hp")} = 999))
+    *set combat_enemy_hp {(fswe_wp & "hp")}
+    *set combat_enemy_max_hp {(fswe_wp & "hp")}
+  *if (not({(fswe_wp & "ac")} = 999))
+    *set combat_enemy_ac {(fswe_wp & "ac")}
+  *if (not({(fswe_wp & "atk")} = 999))
+    *set combat_enemy_atk_bonus {(fswe_wp & "atk")}
+  *if (not({(fswe_wp & "resolve")} = 999))
+    *set combat_enemy1_resolve {(fswe_wp & "resolve")}
+  *set combat_enemy1_name combat_enemy_name
+  *set combat_enemy1_hp combat_enemy_hp
+  *set combat_enemy1_max_hp combat_enemy_max_hp
+  *set combat_enemy1_ac combat_enemy_ac
+  *set combat_enemy1_atk_bonus combat_enemy_atk_bonus
+  *set combat_enemy1_dmg_dice_sides combat_enemy_dmg_dice_sides
+  *set combat_enemy1_dmg_bonus combat_enemy_dmg_bonus
+  *set combat_enemy1_extra_dmg_dice_sides combat_enemy_extra_dmg_dice_sides
+  *set combat_enemy1_extra_dmg_dice_count combat_enemy_extra_dmg_dice_count
+  *set combat_enemy1_extra_dmg_bonus combat_enemy_extra_dmg_bonus
+  *set combat_enemy1_extra_dmg_type combat_enemy_extra_dmg_type
+  *set combat_enemy1_size combat_enemy_size
+  *set combat_enemy1_creature_type combat_enemy_creature_type
+  *set combat_enemy1_epithet combat_enemy_epithet
+  *set combat_enemy1_metal_armor combat_enemy_metal_armor
+  *set combat_enemy1_dmg_type combat_enemy_dmg_type
+  *set combat_enemy1_weapon_type combat_enemy_weapon_type
+  *set combat_enemy1_behavior_profile combat_enemy_behavior_profile
+  *set combat_enemy1_sidearm_weapon_type combat_enemy_sidearm_weapon_type
+  *set combat_enemy1_sidearm_atk_bonus combat_enemy_sidearm_atk_bonus
+  *set combat_enemy1_sidearm_dmg_dice_sides combat_enemy_sidearm_dmg_dice_sides
+  *set combat_enemy1_sidearm_dmg_bonus combat_enemy_sidearm_dmg_bonus
+  *set combat_enemy1_sidearm_dmg_type combat_enemy_sidearm_dmg_type
+  *set combat_enemy1_sidearm_save_stat combat_enemy_sidearm_save_stat
+  *set combat_enemy1_sidearm_save_dc combat_enemy_sidearm_save_dc
+  *set combat_enemy1_sidearm_save_half combat_enemy_sidearm_save_half
+  *set combat_enemy1_sidearm_dmg_dice combat_enemy_sidearm_dmg_dice
+  *set combat_enemy1_chase_chance combat_enemy_chase_chance
+  *set combat_enemy1_can_retreat combat_enemy_can_retreat
+  *set combat_enemy1_flee_hp_pct combat_enemy_flee_hp_pct
+  *set combat_enemy1_strength combat_enemy_strength
+  *set combat_enemy1_dexterity combat_enemy_dexterity
+  *set combat_enemy1_constitution combat_enemy_constitution
+  *set combat_enemy1_intelligence combat_enemy_intelligence
+  *set combat_enemy1_wisdom combat_enemy_wisdom
+  *set combat_enemy1_charisma combat_enemy_charisma
+  *set combat_enemy1_inflicts_condition combat_enemy_inflicts_condition
+  *set combat_enemy1_condition_name combat_enemy_condition_name
+  *set combat_enemy1_condition_icon combat_enemy_condition_icon
+  *set combat_enemy1_inflicts_stun combat_enemy_inflicts_stun
+  *set combat_enemy1_stun_name combat_enemy_stun_name
+  *set combat_enemy1_stun_icon combat_enemy_stun_icon
+  *set combat_enemy1_move2_chance combat_enemy_move2_chance
+  *set combat_enemy1_move2_atk_bonus combat_enemy_move2_atk_bonus
+  *set combat_enemy1_move2_dmg_dice_sides combat_enemy_move2_dmg_dice_sides
+  *set combat_enemy1_move2_dmg_bonus combat_enemy_move2_dmg_bonus
+  *set combat_enemy1_move2_dmg_type combat_enemy_move2_dmg_type
+  *set combat_enemy1_move2_inflicts_condition combat_enemy_move2_inflicts_condition
+  *set combat_enemy1_move2_condition_name combat_enemy_move2_condition_name
+  *set combat_enemy1_move2_condition_icon combat_enemy_move2_condition_icon
+  *set combat_enemy1_resist_types combat_enemy_resist_types
+  *set combat_enemy1_vulnerable_types combat_enemy_vulnerable_types
+  *set combat_enemy1_immune_types combat_enemy_immune_types
+  *set combat_enemy1_nonmagic combat_enemy_nonmagic
+  *set combat_enemy1_nonmagic_silvered combat_enemy_nonmagic_silvered
+  *set combat_enemy1_nonmagic_adamantine combat_enemy_nonmagic_adamantine
+  *gosub compute_cast_dc "combat_enemy1_" "" 0
+  *gosub_scene combat_abilities ability_refresh_variant "combat_enemy1_"
+  *gosub_scene combat_abilities ability_refresh_rider "combat_enemy1_"
+*else
+  *set {(fswe_p & "name_override")} {(fswe_wp & "name")}
+  *set {(fswe_p & "epithet_override")} {(fswe_wp & "epithet")}
+  *set {(fswe_p & "hp_override")} {(fswe_wp & "hp")}
+  *set {(fswe_p & "ac_override")} {(fswe_wp & "ac")}
+  *set {(fswe_p & "atk_override")} {(fswe_wp & "atk")}
+  *set {(fswe_p & "resolve_override")} {(fswe_wp & "resolve")}
+  *gosub_scene combat_types apply_enemy_type
+  *gosub apply_slot_stat_override fswe_slot
+*comment A mid-fight reinforcement never inherits Round 1's pre-fight ambush advantage.
+*set {(fswe_p & "advantage")} false
+*set {(fswe_p & "group")} {(fswe_wp & "group")}
+*set {(fswe_p & "side")} {(fswe_wp & "side")}
+*gosub apply_enemy_spell_base fswe_slot
+*temp fswe_edge combat_lane_max_position
+*if ({(fswe_p & "side")} = (0 - 1))
+  *set fswe_edge combat_lane_min_position
+*temp fswe_at {(fswe_wp & "enters_at")}
+*if (fswe_at < 99)
+  *if (fswe_at > combat_max_range)
+    *set fswe_at combat_max_range
+  *set fswe_edge (combat_lane_player_position + ({(fswe_p & "side")} * fswe_at))
+*gosub_scene combat_movement combat_lane_move_enemy_to_position fswe_slot fswe_edge
+*temp fswe_in_order false
+*if (fswe_reused)
+  *temp fswe_ti 1
+  *label fswe_turn_scan
+  *if (fswe_ti <= combat_turn_count)
+    *if (({("combat_turn_kind_" & fswe_ti)} = "enemy") and ({("combat_turn_slot_" & fswe_ti)} = fswe_slot))
+      *set {("combat_turn_first_pass_" & fswe_ti)} false
+      *set fswe_in_order true
+    *set fswe_ti (fswe_ti + 1)
+    *goto fswe_turn_scan
+*if ((not(fswe_in_order)) and (combat_turn_count < 11))
+  *comment replay-ok: called from combat_reinforcements_arrive under pageReplayGuard.
+  *set combat_turn_count (combat_turn_count + 1)
+  *set {("combat_turn_kind_" & combat_turn_count)} "enemy"
+  *set {("combat_turn_slot_" & combat_turn_count)} fswe_slot
+  *set {("combat_turn_first_pass_" & combat_turn_count)} false
+*comment Keep combat_active_target on a living foe (and sync bare combat_enemy_* if active target was overwritten or dead).
+*if ((fswe_prev_active >= 1) and ({(("combat_enemy" & fswe_prev_active) & "_hp")} > 0))
+  *set combat_active_target fswe_prev_active
+*else
+  *set combat_active_target fswe_slot
+*gosub fight_sync_target_in
+*temp fswe_name {(fswe_p & "name")}
+*temp fswe_epithet {(fswe_p & "epithet")}
+*temp fswe_range {(fswe_p & "range")}
+*gosub_scene combat_movement combat_range_name fswe_range
+*temp fswe_v (fswe_w modulo 3)
+
+*if ((fswe_at < 99) and (fswe_range = 0))
+  $!{fswe_epithet} lunges in from somewhere you were not watching, close enough to strike.
+*elseif ((fswe_at < 99) and (fswe_range = 1))
+  $!{fswe_epithet} appears a few strides off, out of somewhere you were not watching.
+*elseif (fswe_v = 0)
+  $!{fswe_epithet} comes up from behind the others, late but ready to fight.
+*elseif (fswe_v = 1)
+  There is movement at the far edge, and ${fswe_epithet} joins the fight.
+*else
+  $!{fswe_epithet} arrives at a run and throws in with the rest.
+*line_break
+[b][⚔️ ${fswe_name} Joins the Fight | ${combat_range_display_name}][/b]
+*line_break
 *return
 
 *comment ============================================================================
@@ -3843,10 +4511,10 @@
 *comment Morale is off in story fights (MORALE OFF at each call site); leave out *set combat_no_morale true for a fight whose enemies may run.
 *comment ============================================================================
 *label combat_record_results
-*set combat_result_count combat_enemy_count
-*set combat_result_down 0
-*set combat_result_fled 0
-*set combat_result_surrendered 0
+*set combat_result_count ((combat_enemy_count + combat_recycled_down) + (combat_recycled_fled + combat_recycled_surrendered))
+*set combat_result_down combat_recycled_down
+*set combat_result_fled combat_recycled_fled
+*set combat_result_surrendered combat_recycled_surrendered
 *set combat_result_standing 0
 *gosub fight_sync_target_out
 *temp crr_i 1
@@ -3886,6 +4554,17 @@
   *set {(crr_p & "type_id")} ""
   *set crr_i + 1
   *goto combat_record_results_loop
+*temp crr_w 1
+*label combat_record_results_wave_loop
+*if (crr_w <= combat_wave_cap)
+  *temp crr_wp (("combat_wave" & crr_w) & "_")
+  *if ((not({(crr_wp & "type")} = "")) and (not({(crr_wp & "done")})))
+    *comment replay-ok: combat_record_results runs once in fight_cleanup at combat end.
+    *set combat_result_count (combat_result_count + 1)
+    *comment replay-ok: combat_record_results runs once in fight_cleanup at combat end.
+    *set combat_result_standing (combat_result_standing + 1)
+  *set crr_w (crr_w + 1)
+  *goto combat_record_results_wave_loop
 *return
 
 *comment Count the last fight's enemies of one type, name or group (cr_who, "" for any) that ended one way (cr_how, "" for any). Output: combat_result_n.
@@ -5078,11 +5757,13 @@
   *set combat_can_move true
 *comment Dodge itself: an unspent action, and NOT re-offered while already dodging -- a second Dodge would
 *comment only overwrite the first with an identical +5, so charging for it would be a pure trap.
-*comment The Gnarled Bramble Heart (2026-10-20, Dubhar's drop): an ACTION, once a campaign day, while an ally slot is free.
+*comment The Gnarled Bramble Heart (2026-10-20, Dubhar's drop): an ACTION, once a campaign day, while any ally slot is free (unused or fallen/gone, 2026-12-13).
 *temp combat_can_summon_blights false
 *if ((has_bramble_heart) and (combat_player_actions_left > 0))
-  *if ((not(bramble_heart_day = campaign_day)) and (combat_ally_count < combat_ally_slot_cap))
-    *set combat_can_summon_blights true
+  *if (not(bramble_heart_day = campaign_day))
+    *gosub fight_count_free_ally_slots
+    *if (combat_free_ally_slots > 0)
+      *set combat_can_summon_blights true
 *comment INTIMIDATE (2026-11-03, MORALE): an unspent action, morale in play, and a current target that still has a nerve to break: living, not
 *comment fearless, not already broken, and not tried before this fight. Read from the target's own slot (the scratch can be stale at menu time).
 *temp combat_can_intimidate false
@@ -5381,6 +6062,7 @@
 *temp spell_reach_ok_fireball combat_in_long
 *temp spell_reach_ok_hypnotic_pattern combat_in_long
 *temp spell_reach_ok_stinking_cloud combat_in_long
+*temp spell_reach_ok_hunger_of_hadar combat_in_long
 *comment GEN:END spell_reach_flags
 *comment Tell the player why a short-reach spell or weapon has gone from the menu, instead of letting it vanish without a word.
 *if ((combat_in_long) and (not(combat_in_medium)))
@@ -5793,6 +6475,12 @@
   *if ((combat_has_pool_3) or (slot_left_3 > 0))
     *gosub combat_eval_spell_why "action" cw_slot_3 false "" spell_reach_ok_stinking_cloud
     *set combat_why_stinking_cloud combat_why_res
+*comment HUNGER OF HADAR (2026-12-13, 2024 rules): 3rd-level warlock concentration spell, lasting "hunger_of_hadar" void on one spot for 10 rounds. Long reach (150 feet).
+*temp combat_why_hunger_of_hadar "unowned"
+*if (((held_hunger_of_hadar) and ((not(class_prepares)) or (prepared_hunger_of_hadar))) or (known_hunger_of_hadar))
+  *if ((combat_has_pool_3) or (slot_left_3 > 0))
+    *gosub combat_eval_spell_why "action" cw_slot_3 false "" spell_reach_ok_hunger_of_hadar
+    *set combat_why_hunger_of_hadar combat_why_res
 *temp combat_why_hideous_laughter "unowned"
 *temp combat_why_hideous_laughter_2 "unowned"
 *temp combat_why_hideous_laughter_3 "unowned"
@@ -7718,6 +8406,13 @@
       *gosub_scene combat_spells resolve_cast_stinking_cloud
       *goto fight_action_spent
 
+  *if (combat_why_hunger_of_hadar = "")
+    # [b][ACTION][/b] [b][Hunger of Hadar][/b] Tear open a pitch-black void over ${combat_enemy_epithet} and anyone beside them.@{show_stat_hints  [2d6 Cold / Dex Save 2d6 Acid]|}
+      *gosub_scene combat_movement fight_pick_target
+      *set combat_current_spell_id "hunger_of_hadar"
+      *gosub_scene combat_spells resolve_cast_hunger_of_hadar
+      *goto fight_action_spent
+
   *if (combat_why_faerie_fire = "")
     # [b][ACTION][/b] [b][Faerie Fire][/b] Wash ${combat_med_epithet} and anyone beside them in clinging light.@{show_stat_hints  [Dexterity Save]|}
       *gosub_scene combat_movement fight_pick_target
@@ -8671,22 +9366,25 @@
     *set combat_turn_advanced_this_page false
     *goto fight_end_player_turn
 
-*comment THE GNARLED BRAMBLE HEART (the user, 2026-10-20): an ACTION under the HUD's Items fly-out, once a campaign day (bramble_heart_day), that raises 1d2 Blight Twigs as allies for the rest of the fight. Future unique combat items join that fly-out by using "Items: <name>" in their action label and an items_<name> entry in gen_action_icons.js. The Blight Twigs are ordinary ally-library creatures (blight_twig, combat_types.txt) seated into the next free ally slots on the player's own lane tile and added to the END of the turn order (so they act last this round and in their place after it). The count is rolled and the allies built inside one page lock, so a replay (the dossier closing) prints the same page and builds nothing twice. Fewer than the roll arrive if the ally slots run short.
+*comment THE GNARLED BRAMBLE HEART (the user, 2026-10-20): an ACTION under the HUD's Items fly-out, once a campaign day (bramble_heart_day), that raises 1d2 Blight Twigs as allies for the rest of the fight. Future unique combat items join that fly-out by using "Items: <name>" in their action label and an items_<name> entry in gen_action_icons.js. The Blight Twigs are ordinary ally-library creatures (blight_twig, combat_types.txt) seated into the next free ally slots (unused first, then fallen/gone slots via fight_claim_ally_slot, 2026-12-13) on the player's own lane tile and added to the END of the turn order when taking a new slot (or reusing the fallen slot's turn-order entry when recycled). Fewer than the roll arrive if free slots run short.
 *label fight_summon_blights
+*gosub fight_count_free_ally_slots
 *temp fsb_roll 1
 *rand fsb_roll 1 2
-*temp fsb_free (combat_ally_slot_cap - combat_ally_count)
-*if (fsb_roll > fsb_free)
-  *set fsb_roll fsb_free
-*set combat_summon_n fsb_roll
+*if (fsb_roll > combat_free_ally_slots)
+  *set fsb_roll combat_free_ally_slots
+*set combat_summon_n 0
 *temp fsb_i 0
 *label fsb_loop
 *if (fsb_i < fsb_roll)
-  *set combat_ally_count (combat_ally_count + 1)
-  *set combat_apply_ally_slot combat_ally_count
-  *set combat_apply_ally_type "blight_twig"
-  *gosub_scene combat_types apply_ally_type
-  *gosub fight_seat_summoned_ally combat_apply_ally_slot
+  *gosub fight_claim_ally_slot true
+  *if (combat_picked_ally_slot > 0)
+    *set combat_apply_ally_slot combat_picked_ally_slot
+    *set combat_apply_ally_type "blight_twig"
+    *gosub_scene combat_types apply_ally_type
+    *gosub fight_seat_summoned_ally combat_picked_ally_slot combat_picked_ally_reused
+    *comment replay-ok: combat_summon_n is reset to 0 at the top of fight_summon_blights (guarded by pageReplayGuard).
+    *set combat_summon_n (combat_summon_n + 1)
   *set fsb_i (fsb_i + 1)
   *goto fsb_loop
 *set bramble_heart_day campaign_day
@@ -8701,9 +9399,230 @@ You press the gnarled heart to your chest. It beats once against your palm, slow
 *line_break
 *goto fight_action_spent
 
-*comment Seats one summoned ally on the lane and in the turn order. Position: the player's tile. Range: the distance from the player to the nearest living enemy (an ally closes one tier a turn from there). Turn order: appended, with its first-pass flag already spent so it is not mistaken for a first round that never ran.
+*comment Counts how many ally slots can accept a summon or late ally: unused slots above combat_ally_count plus any fallen/fled/surrendered slot within 1..combat_ally_count. Output: combat_free_ally_slots.
+*label fight_count_free_ally_slots
+*set combat_free_ally_slots (combat_ally_slot_cap - combat_ally_count)
+*if (combat_free_ally_slots < 0)
+  *set combat_free_ally_slots 0
+*temp fcfas_i 1
+*label fcfas_loop
+*if ((fcfas_i <= combat_ally_count) and (fcfas_i <= combat_ally_slot_cap))
+  *temp fcfas_p (("combat_ally" & fcfas_i) & "_")
+  *if (({(fcfas_p & "hp")} <= 0) or (not({(fcfas_p & "out")} = "")))
+    *comment replay-ok: combat_free_ally_slots is recomputed from scratch on every call to fight_count_free_ally_slots.
+    *set combat_free_ally_slots (combat_free_ally_slots + 1)
+  *set fcfas_i (fcfas_i + 1)
+  *goto fcfas_loop
+*return
+
+*comment Claims one free ally slot for a summon (fcas_is_summon true) or late ally (false): unused slot first, then a fallen summon slot, then a fallen original-ally slot (marking _orig_down true so fight_cleanup restores _hp 0 for story survival checks). Fully resets the claimed slot via fight_reset_ally_slot. Outputs: combat_picked_ally_slot (0 if none), combat_picked_ally_reused.
+*label fight_claim_ally_slot
+*params fcas_is_summon
+*set combat_picked_ally_slot 0
+*set combat_picked_ally_reused false
+*if (combat_ally_count < combat_ally_slot_cap)
+  *comment replay-ok: called from fight_summon_blights under pageReplayGuard.
+  *set combat_ally_count (combat_ally_count + 1)
+  *set combat_picked_ally_slot combat_ally_count
+*else
+  *temp fcas_i 1
+  *label fcas_summon_loop
+  *if ((fcas_i <= combat_ally_count) and (combat_picked_ally_slot = 0))
+    *temp fcas_p (("combat_ally" & fcas_i) & "_")
+    *if ((({(fcas_p & "hp")} <= 0) or (not({(fcas_p & "out")} = ""))) and ({(fcas_p & "is_summon")}))
+      *set combat_picked_ally_slot fcas_i
+      *set combat_picked_ally_reused true
+    *set fcas_i (fcas_i + 1)
+    *goto fcas_summon_loop
+  *if (combat_picked_ally_slot = 0)
+    *set fcas_i 1
+    *label fcas_orig_loop
+    *if ((fcas_i <= combat_ally_count) and (combat_picked_ally_slot = 0))
+      *temp fcas_p2 (("combat_ally" & fcas_i) & "_")
+      *if (({(fcas_p2 & "hp")} <= 0) or (not({(fcas_p2 & "out")} = "")))
+        *set combat_picked_ally_slot fcas_i
+        *set combat_picked_ally_reused true
+        *set {(fcas_p2 & "orig_down")} true
+      *set fcas_i (fcas_i + 1)
+      *goto fcas_orig_loop
+*if (combat_picked_ally_slot > 0)
+  *gosub fight_reset_ally_slot combat_picked_ally_slot
+  *set {(("combat_ally" & combat_picked_ally_slot) & "_is_summon")} fcas_is_summon
+*return
+
+*comment Fully wipes ephemeral combat state on ally slot fras_slot before seating a replacement occupant, and clears any global or enemy references pointing at the dead previous occupant.
+*label fight_reset_ally_slot
+*params fras_slot
+*temp fras_p (("combat_ally" & fras_slot) & "_")
+*set {(fras_p & "range")} 0
+*set {(fras_p & "behavior_profile")} "guardian"
+*set {(fras_p & "target")} 0
+*set {(fras_p & "flavor_type")} ""
+*set {(fras_p & "resist_types")} ""
+*set {(fras_p & "vulnerable_types")} ""
+*set {(fras_p & "immune_types")} ""
+*set {(fras_p & "magical")} false
+*set {(fras_p & "silvered")} false
+*set {(fras_p & "adamantine")} false
+*set {(fras_p & "temp_hp")} 0
+*set {(fras_p & "prof")} 0
+*set {(fras_p & "sneak_dice")} 0
+*set {(fras_p & "oa_used")} false
+*set {(fras_p & "prone")} false
+*set {(fras_p & "wet")} 0
+*set {(fras_p & "burning")} 0
+*set {(fras_p & "burn_page")} 0
+*set {(fras_p & "burn_dealt")} 0
+*set {(fras_p & "burn_douse")} false
+*set {(fras_p & "burn_water")} false
+*set {(fras_p & "tstep_page")} 0
+*set {(fras_p & "tstep_roll")} 0
+*set {(fras_p & "atk_disadv")} false
+*set {(fras_p & "atk_disadv_name")} ""
+*set {(fras_p & "stunned")} 0
+*set {(fras_p & "stun_left")} 0
+*set {(fras_p & "stun_page")} 0
+*set {(fras_p & "stun_kind")} ""
+*set {(fras_p & "stun_v")} 1
+*set {(fras_p & "stun_last_round")} 0
+*set {(fras_p & "shove_page")} 0
+*set {(fras_p & "shove_failed")} false
+*set {(fras_p & "shove_v")} 1
+*set {(fras_p & "shove_banner")} ""
+*set {(fras_p & "shove_pick_page")} 0
+*set {(fras_p & "shove_pick_roll")} 0
+*set {(fras_p & "last_hit_kind")} ""
+*set {(fras_p & "last_hit_slot")} 0
+*set {(fras_p & "last_hit_round")} 0
+*set {(fras_p & "last_hit_page")} 0
+*set {(fras_p & "prev_hit_kind")} ""
+*set {(fras_p & "prev_hit_slot")} 0
+*set {(fras_p & "prev_hit_round")} 0
+*set {(fras_p & "target_kind")} ""
+*set {(fras_p & "target_slot")} 0
+*set {(fras_p & "target_page")} 0
+*set {(fras_p & "prev_target_kind")} ""
+*set {(fras_p & "prev_target_slot")} 0
+*set {(fras_p & "morale")} "normal"
+*set {(fras_p & "broken")} false
+*set {(fras_p & "morale_bloodied")} false
+*set {(fras_p & "morale_strong")} false
+*set {(fras_p & "morale_half")} false
+*set {(fras_p & "out")} ""
+*set {(fras_p & "intimidated")} false
+*set {(fras_p & "dodging")} false
+*set {(fras_p & "stance")} "judgement"
+*set {(fras_p & "chase_target")} 0
+*set {(fras_p & "chase_range")} 0
+*set {(fras_p & "chase_roll_done")} false
+*set {(fras_p & "chase_hp_snapshot")} 0
+*set {(fras_p & "chase_chance")} 0
+*set {(fras_p & "can_retreat")} false
+*set {(fras_p & "flee_hp_pct")} 0
+*set {(fras_p & "bane_expires_round")} 0
+*set {(fras_p & "blinded")} 0
+*set {(fras_p & "blinded_dc")} 0
+*set {(fras_p & "blinded_src")} ""
+*set {(fras_p & "outlined")} 0
+*set {(fras_p & "outlined_dc")} 0
+*set {(fras_p & "outlined_src")} ""
+*set {(fras_p & "laughing")} 0
+*set {(fras_p & "laughing_dc")} 0
+*set {(fras_p & "laughing_src")} ""
+*set {(fras_p & "enfeebled")} 0
+*set {(fras_p & "enfeebled_dc")} 0
+*set {(fras_p & "enfeebled_src")} ""
+*set {(fras_p & "drowsy")} 0
+*set {(fras_p & "drowsy_dc")} 0
+*set {(fras_p & "drowsy_src")} ""
+*set {(fras_p & "asleep")} 0
+*set {(fras_p & "asleep_dc")} 0
+*set {(fras_p & "asleep_src")} ""
+*set {(fras_p & "hypnotized")} 0
+*set {(fras_p & "hypnotized_dc")} 0
+*set {(fras_p & "hypnotized_src")} ""
+*set {(fras_p & "slowed")} 0
+*set {(fras_p & "slowed_dc")} 0
+*set {(fras_p & "slowed_src")} ""
+*set {(fras_p & "off_guard")} 0
+*set {(fras_p & "off_guard_dc")} 0
+*set {(fras_p & "off_guard_src")} ""
+*set {(fras_p & "pinned")} 0
+*set {(fras_p & "pinned_dc")} 0
+*set {(fras_p & "pinned_src")} ""
+*set {(fras_p & "hobbled")} 0
+*set {(fras_p & "hobbled_dc")} 0
+*set {(fras_p & "hobbled_src")} ""
+*set {(fras_p & "poisoned")} 0
+*set {(fras_p & "poisoned_dc")} 0
+*set {(fras_p & "poisoned_src")} ""
+*set {(fras_p & "dazed")} 0
+*set {(fras_p & "dazed_dc")} 0
+*set {(fras_p & "dazed_src")} ""
+*set {(fras_p & "off_balance")} 0
+*set {(fras_p & "off_balance_dc")} 0
+*set {(fras_p & "off_balance_src")} ""
+*set {(fras_p & "bleeding")} 0
+*set {(fras_p & "bleeding_dc")} 0
+*set {(fras_p & "bleeding_src")} ""
+*set {(fras_p & "bleed_page")} ""
+*set {(fras_p & "bleed_dealt")} 0
+*set {(fras_p & "frightened")} 0
+*set {(fras_p & "frightened_dc")} 0
+*set {(fras_p & "frightened_src")} ""
+*set {(fras_p & "restrained")} 0
+*set {(fras_p & "restrained_dc")} 0
+*set {(fras_p & "restrained_src")} ""
+*set {(fras_p & "restrain_page")} 0
+*set {(fras_p & "restrain_res")} 0
+*set {(fras_p & "restrain_roll")} 0
+*set {(fras_p & "restrain_v")} 1
+*set {(fras_p & "restrain_dc")} 0
+*set {(fras_p & "paralyzed")} 0
+*set {(fras_p & "paralyzed_dc")} 0
+*set {(fras_p & "paralyzed_src")} ""
+*set {(fras_p & "concentrating")} "none"
+*set {(fras_p & "cast_spell_1")} ""
+*set {(fras_p & "cast_spell_2")} ""
+*set {(fras_p & "cast_spell_3")} ""
+*set {(fras_p & "cast_uses_1")} 0
+*set {(fras_p & "cast_uses_2")} 0
+*set {(fras_p & "cast_uses_3")} 0
+*set {(fras_p & "cast_chance_1")} 0
+*set {(fras_p & "cast_chance_2")} 0
+*set {(fras_p & "cast_chance_3")} 0
+*set {(fras_p & "cast_dc")} 0
+*set {(fras_p & "cast_atk_bonus")} 0
+*set {(fras_p & "cast_picked_spell")} ""
+*set {(fras_p & "cast_picked_place")} 0
+*if (combat_inspired_ally = fras_slot)
+  *set combat_inspired_ally 0
+*if (combat_choke_ally_slot = fras_slot)
+  *set combat_choke_ally_slot 0
+*if (combat_flank_ally = fras_slot)
+  *set combat_flank_ally 0
+*if (combat_intercepting_ally = fras_slot)
+  *set combat_intercepting_ally 0
+*if (combat_enemy_goal_ally = fras_slot)
+  *set combat_enemy_goal_ally 0
+*temp fras_e 1
+*label fras_enemy_loop
+*if (fras_e <= combat_enemy_count)
+  *temp fras_ep (("combat_enemy" & fras_e) & "_")
+  *if (({(fras_ep & "last_hit_kind")} = "ally") and ({(fras_ep & "last_hit_slot")} = fras_slot))
+    *set {(fras_ep & "last_hit_kind")} ""
+    *set {(fras_ep & "last_hit_slot")} 0
+    *set {(fras_ep & "last_hit_round")} 0
+  *if (({(fras_ep & "target_kind")} = "ally") and ({(fras_ep & "target_slot")} = fras_slot))
+    *set {(fras_ep & "target_kind")} ""
+    *set {(fras_ep & "target_slot")} 0
+  *set fras_e (fras_e + 1)
+  *goto fras_enemy_loop
+*return
+
+*comment Seats one summoned ally on the lane and in the turn order. Position: the player's tile. Range: the distance from the player to the nearest living enemy (an ally closes one tier a turn from there). Turn order: when fsa_reused is true and the slot already has an entry, reuse that entry (clearing its first-pass flag); otherwise append it (with first-pass false).
 *label fight_seat_summoned_ally
-*params fsa_slot
+*params fsa_slot fsa_reused
 *temp fsa_p (("combat_ally" & fsa_slot) & "_")
 *set {(fsa_p & "position")} combat_lane_player_position
 *temp fsa_best 99
@@ -8725,7 +9644,17 @@ You press the gnarled heart to your chest. It beats once against your palm, slow
   *set fsa_best 0
 *set {(fsa_p & "range")} fsa_best
 *set {(fsa_p & "target")} 0
-*if (combat_turn_count < 11)
+*temp fsa_in_order false
+*if (fsa_reused)
+  *temp fsa_ti 1
+  *label fsa_turn_scan
+  *if (fsa_ti <= combat_turn_count)
+    *if (({("combat_turn_kind_" & fsa_ti)} = "ally") and ({("combat_turn_slot_" & fsa_ti)} = fsa_slot))
+      *set {("combat_turn_first_pass_" & fsa_ti)} false
+      *set fsa_in_order true
+    *set fsa_ti (fsa_ti + 1)
+    *goto fsa_turn_scan
+*if ((not(fsa_in_order)) and (combat_turn_count < 11))
   *comment replay-ok: only called from fight_summon_blights, inside its combat_summon_locked page lock.
   *set combat_turn_count (combat_turn_count + 1)
   *set {("combat_turn_kind_" & combat_turn_count)} "ally"
@@ -11381,7 +12310,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *comment repeated by fight_check_enemy_hp below and change nothing a second time.
 *gosub fight_sync_target_out
 *gosub fight_check_all_dead
-*if (not(combat_all_enemies_dead))
+*if ((not(combat_all_enemies_dead)) and (not(combat_reinforcement_arrived)))
   *line_break
 *comment HAIL OF THORNS (2026-12-09): the hit armed the burst (combat_hail_apply); the thorns burst at the target's spot through the shared spot burst,
 *comment after the attack's own last break (each burst banner ends with one). Nothing to burst over once every foe is down.
@@ -11406,7 +12335,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *gosub fight_undead_fortitude_roll
 *gosub fight_sync_target_out
 *gosub fight_check_all_dead
-*if (not(combat_all_enemies_dead))
+*if ((not(combat_all_enemies_dead)) and (not(combat_reinforcement_arrived)))
   *line_break
 *return
 
@@ -13472,7 +14401,7 @@ ${fas_banner}
 ${fes_banner}
 *line_break
 *if (fes_failed)
-  *comment The move is page-locked in combat_shift_all_ranges, so a replay does not push twice.
+  *comment Replay-safe via web/scene.js pageReplayGuard while combat_engaged is true (two forced moves on one page both move the player).
   *gosub_scene combat_movement combat_shift_all_ranges combat_shove_dir
   *set combat_enemy_range {(fes_p & "range")}
   *if (fes_v = 1)
@@ -13732,16 +14661,17 @@ ${fes_banner}
     *comment cnt_rv: shared by both branches below that roll a 3-way flavor variant, declared once here instead
     *comment of once per branch.
     *temp cnt_rv 0
-    *comment Room to back off (2026-10-12): a cornered ranged enemy can only give ground if the lane has any left behind it. At the far end it cannot, and used to narrate a retreat that moved nothing (then shot at disadvantage anyway, with a free swing taken against it); with no room it now falls through to the dagger like any cornered archer.
+    *comment Room to back off or slip past (2026-10-12; edge slip-past 2026-12-13): checks the ordinary step back
+    *comment first, then (if pinned at a lane edge or blocked behind) checks slipping past the attacker into open,
+    *comment hazard-free ground with no living opponent on or waiting immediately beyond that tile.
     *temp cnt_e_room false
-    *temp cnt_e_back_range {(("combat_enemy" & cnt_slot) & "_range")}
-    *temp cnt_e_side {(("combat_enemy" & cnt_slot) & "_side")}
-    *if (cnt_e_side = (0 - 1))
-      *if ((combat_lane_player_position - cnt_e_back_range) > combat_lane_min_position)
-        *set cnt_e_room true
-    *else
-      *if ((combat_lane_player_position + cnt_e_back_range) < combat_lane_max_position)
-        *set cnt_e_room true
+    *temp cnt_e_retreat_dest 0
+    *temp cnt_e_retreat_slip false
+    *if ((combat_enemy_weapon_type = "ranged") and ((combat_ranged_cornered) and (combat_enemy_can_retreat)))
+      *gosub_scene combat_ai combat_ai_pick_retreat_tile "enemy" cnt_slot
+      *set cnt_e_room combat_ai_retreat_ok
+      *set cnt_e_retreat_dest combat_ai_retreat_dest
+      *set cnt_e_retreat_slip combat_ai_retreat_slip
     *comment Terrain intent is calculated before the ordinary decision tree but only consumed by the eligible
     *comment ranged reposition / melee chokepoint-hold branches below. Surprise, interception, fear, retreats,
     *comment active chases and forced movement retain their existing priority.
@@ -13834,6 +14764,12 @@ ${fes_banner}
           *goto fight_rescued
       *comment Dead of the fire, or the turn spent putting it out: nothing more this turn.
       *if ((combat_burn_killed) or (combat_burn_doused))
+        *goto cnt_boom_tail
+    *comment HUNGER OF HADAR (2026-12-13): a foe starting its turn inside the void takes 2d6 Cold (no save); it can die of it.
+    *if ((combat_enemy_hp > 0) and (not((combat_player_surprise) and (cnt_first_pass))))
+      *gosub_scene combat_spells hadar_start_turn cnt_slot cnt_web_from
+      *gosub fight_sync_target_out
+      *if (combat_enemy_hp <= 0)
         *goto cnt_boom_tail
     *temp cnt_grease_stop false
     *temp cnt_wants_move false
@@ -14015,17 +14951,27 @@ ${fes_banner}
         *comment it entirely, unlike ordinary movement) and gets no shot this turn either -- the whole turn is
         *comment spent surviving, not attacking. No separate "action spent" bookkeeping needed: enemies have no
         *comment explicit action budget in this engine, this IS the whole turn.
-        *gosub_scene combat_movement combat_lane_move_enemy_relative_to_player cnt_slot "away"
+        *gosub_scene combat_movement combat_lane_move_enemy_to_position cnt_slot cnt_e_retreat_dest
         *gosub_scene combat_movement combat_range_name combat_enemy_range
         *rand cnt_rv 1 3
-        *if (cnt_rv = 1)
-          Hurt, ${combat_enemy_epithet} breaks away clean, giving up the shot to put real distance behind it.
-        *if (cnt_rv = 2)
-          $!{combat_enemy_epithet} disengages, more interested in surviving the next few seconds than in another shot.
-        *if (cnt_rv = 3)
-          Too battered to press its luck, ${combat_enemy_epithet} pulls back and leaves the fight to its ally.
-        *line_break
-        [b][🏃💨 ${combat_enemy_name} Disengages to ${combat_range_display_name}][/b]
+        *if (cnt_e_retreat_slip)
+          *if (cnt_rv = 1)
+            Pinned at the edge, ${combat_enemy_epithet} ducks clear and slips past into open ground, giving up the shot to break free.
+          *if (cnt_rv = 2)
+            $!{combat_enemy_epithet} disengages cleanly and slips past into the clear lane behind, trading a shot for breathing room.
+          *if (cnt_rv = 3)
+            With no room left behind it, ${combat_enemy_epithet} pivots past and breaks away into open space.
+          *line_break
+          [b][🏃💨 ${combat_enemy_name} Disengages Past to ${combat_range_display_name}][/b]
+        *else
+          *if (cnt_rv = 1)
+            Hurt, ${combat_enemy_epithet} breaks away clean, giving up the shot to put real distance behind it.
+          *if (cnt_rv = 2)
+            $!{combat_enemy_epithet} disengages, more interested in surviving the next few seconds than in another shot.
+          *if (cnt_rv = 3)
+            Too battered to press its luck, ${combat_enemy_epithet} pulls back and leaves the fight to its ally.
+          *line_break
+          [b][🏃💨 ${combat_enemy_name} Disengages to ${combat_range_display_name}][/b]
         *line_break
         *set combat_turn_advanced_this_page true
         *gosub fight_booming_trigger
@@ -14056,17 +15002,27 @@ ${fes_banner}
         *comment left to retreat or shoot with, and fight_check_all_dead/fight_victory above already handled the
         *comment page. Skip the rest of this branch entirely rather than narrating a dead enemy falling back.
         *if (combat_enemy_hp > 0)
-          *gosub_scene combat_movement combat_lane_move_enemy_relative_to_player cnt_slot "away"
+          *gosub_scene combat_movement combat_lane_move_enemy_to_position cnt_slot cnt_e_retreat_dest
           *gosub_scene combat_movement combat_range_name combat_enemy_range
           *rand cnt_rv 1 3
-          *if (cnt_rv = 1)
-            $!{combat_enemy_epithet} breaks off and falls back a step, out of the press of the fight.
-          *if (cnt_rv = 2)
-            Backing away fast, ${combat_enemy_epithet} opens a step of ground between you.
-          *if (cnt_rv = 3)
-            $!{combat_enemy_epithet} gives ground, retreating just far enough to loose a clean shot.
-          *line_break
-          [b][🏃 ${combat_enemy_name} Falls Back to ${combat_range_display_name}][/b]
+          *if (cnt_e_retreat_slip)
+            *if (cnt_rv = 1)
+              With its back to the edge, ${combat_enemy_epithet} darts past into open ground to line up a shot.
+            *if (cnt_rv = 2)
+              $!{combat_enemy_epithet} weaves past the press and opens a step of clean ground on the far side.
+            *if (cnt_rv = 3)
+              Cornered at the end of the line, ${combat_enemy_epithet} slips past into clear space and readies another shot.
+            *line_break
+            [b][🏃 ${combat_enemy_name} Slips Past to ${combat_range_display_name}][/b]
+          *else
+            *if (cnt_rv = 1)
+              $!{combat_enemy_epithet} breaks off and falls back a step, out of the press of the fight.
+            *if (cnt_rv = 2)
+              Backing away fast, ${combat_enemy_epithet} opens a step of ground between you.
+            *if (cnt_rv = 3)
+              $!{combat_enemy_epithet} gives ground, retreating just far enough to loose a clean shot.
+            *line_break
+            [b][🏃 ${combat_enemy_name} Falls Back to ${combat_range_display_name}][/b]
           *line_break
           *set combat_turn_advanced_this_page true
           *gosub fight_booming_trigger
@@ -14130,6 +15086,8 @@ ${fes_banner}
           [b][🗡️ ${combat_enemy_name} Steps Out of the Blades | ${combat_range_display_name}][/b]
         *if (combat_ai_terrain_step_reason = "leave_stinking_cloud")
           [b][💨 ${combat_enemy_name} Steps Out of the Gas | ${combat_range_display_name}][/b]
+        *if (combat_ai_terrain_step_reason = "leave_hadar")
+          [b][🌑 ${combat_enemy_name} Steps Out of the Void | ${combat_range_display_name}][/b]
         *if (combat_ai_terrain_step_reason = "douse_in_water")
           [b][💧 ${combat_enemy_name} Steps Into the Water | ${combat_range_display_name}][/b]
         *line_break
@@ -14423,6 +15381,8 @@ ${fes_banner}
           [b][🗡️ ${combat_enemy_name} Steps Out of the Blades | ${combat_range_display_name}][/b]
         *if (combat_ai_terrain_step_reason = "leave_stinking_cloud")
           [b][💨 ${combat_enemy_name} Steps Out of the Gas | ${combat_range_display_name}][/b]
+        *if (combat_ai_terrain_step_reason = "leave_hadar")
+          [b][🌑 ${combat_enemy_name} Steps Out of the Void | ${combat_range_display_name}][/b]
         *if (combat_ai_terrain_step_reason = "douse_in_water")
           [b][💧 ${combat_enemy_name} Steps Into the Water | ${combat_range_display_name}][/b]
         *line_break
@@ -14494,6 +15454,12 @@ ${fes_banner}
       *set combat_active_target cnt_slot
       *gosub fight_sync_target_in
       *gosub_scene combat_spells daggers_end_turn cnt_slot
+      *gosub fight_sync_target_out
+    *comment HUNGER OF HADAR (2026-12-13): a foe ending its turn in the void makes a Dexterity save for 2d6 Acid (half on save); it can die of it.
+    *if (combat_enemy_hp > 0)
+      *set combat_active_target cnt_slot
+      *gosub fight_sync_target_in
+      *gosub_scene combat_spells hadar_end_turn cnt_slot
       *gosub fight_sync_target_out
     *gosub fight_check_all_dead
     *if (combat_all_enemies_dead)
@@ -14622,11 +15588,20 @@ ${fes_banner}
     *comment Cornered (2026-10-11): any living enemy shares this ally's lane tile (combat_ai_ally_cornered), whoever it is, not "my own range to my last target is 0 and a melee ally stands nearby".
     *gosub_scene combat_ai combat_ai_ally_cornered cnt_slot
     *temp cnt_ar_cornered combat_ally_cornered
-    *comment Room to back off, ally side (2026-10-12): the same lane-end rule as the enemy's. At the very back of the lane there is nowhere to give ground, so the ally falls through to its dagger instead of narrating a retreat that moves nothing.
+    *comment Room to back off or slip past, ally side (2026-10-12; edge slip-past and OA weighing 2026-12-13):
+    *comment checks the ordinary step back first, then slipping past into open, hazard-free ground when pinned at
+    *comment the lane edge; then weighs Disengage vs. retreat-and-shoot vs. fighting in melee (combat_ally_cornered_decide).
     *temp cnt_ar_room false
-    *temp cnt_ar_back_pos {(("combat_ally" & cnt_slot) & "_position")}
-    *if (cnt_ar_back_pos > combat_lane_min_position)
-      *set cnt_ar_room true
+    *temp cnt_ar_retreat_dest 0
+    *temp cnt_ar_retreat_slip false
+    *set combat_ally_cornered_choice "retreat_shoot"
+    *if ((cnt_ar_weapon = "ranged") and ((cnt_ar_cornered) and (cnt_ar_can_retreat)))
+      *gosub_scene combat_ai combat_ai_pick_retreat_tile "ally" cnt_slot
+      *set cnt_ar_room combat_ai_retreat_ok
+      *set cnt_ar_retreat_dest combat_ai_retreat_dest
+      *set cnt_ar_retreat_slip combat_ai_retreat_slip
+      *if (cnt_ar_room)
+        *gosub combat_ally_cornered_decide cnt_slot
     *if (cnt_a_chase_target > 0)
       *comment Commit-and-chase continuation, ally side (2026-09-29, plan §11.3, "6a" mirror) -- checked before
       *comment select_ally_attack_target even runs, since an active chase overrides its ordinary pick entirely.
@@ -14653,70 +15628,75 @@ ${fes_banner}
         *gosub fight_check_all_dead
         *if (combat_all_enemies_dead)
           *goto fight_victory
-    *elseif ((((cnt_ar_weapon = "ranged") and (cnt_ar_cornered)) and (cnt_ar_can_retreat)) and (cnt_ar_room))
-      *comment Ally-side rows 3-4 mirror (2026-09-29, on request): a cornered ranged ally (weapon_type "ranged",
-      *comment own range <= 0) that opted in (combat_ally<N>_can_retreat) with a melee ally already at range 0 to
-      *comment give whatever's threatening her something else to hit (combat_melee_ally_present, computed above)
-      *comment picks between falling back cleanly or bailing out entirely, gated on her own wounds -- same
-      *comment cross-multiplied percentage comparison as the enemy side (this engine's / and round() have no floor,
-      *comment see GAMEPLAY_MECHANICS_RULES.md), same reused flee_hp_pct shape.
+    *elseif (((((cnt_ar_weapon = "ranged") and (cnt_ar_cornered)) and (cnt_ar_can_retreat)) and (cnt_ar_room)) and (not(combat_ally_cornered_choice = "stay")))
+      *comment Ally-side rows 3-4 mirror (2026-09-29; OA weighing and edge slip-past 2026-12-13).
       *set combat_attacker_name {(("combat_ally" & cnt_slot) & "_name")}
       *set combat_attacker_epithet {(("combat_ally" & cnt_slot) & "_epithet")}
       *temp cnt_ar_maxhp {(("combat_ally" & cnt_slot) & "_max_hp")}
       *temp cnt_ar_flee_pct {(("combat_ally" & cnt_slot) & "_flee_hp_pct")}
       *temp cnt_ar_rv 1
-      *if ((cnt_a_hp * 100) <= (cnt_ar_maxhp * cnt_ar_flee_pct))
+      *if (((cnt_a_hp * 100) <= (cnt_ar_maxhp * cnt_ar_flee_pct)) or (combat_ally_cornered_choice = "disengage"))
         *comment Disengage mirror: no opportunity attack at all (RAW: Disengage suppresses it entirely, a
         *comment stronger guarantee than Retreat's "provokes but the shot is worth it"), and no shot this turn --
         *comment the whole turn spent surviving, same as the enemy side's own Disengage.
-        *temp cnt_ar_back {(("combat_ally" & cnt_slot) & "_position")}
-        *set cnt_ar_back (cnt_ar_back - 1)
-        *gosub_scene combat_movement combat_lane_move_ally_to_position cnt_slot 0 cnt_ar_back
+        *gosub_scene combat_movement combat_lane_move_ally_to_position cnt_slot 0 cnt_ar_retreat_dest
         *set cnt_ar_range {(("combat_ally" & cnt_slot) & "_range")}
         *gosub_scene combat_movement combat_range_name cnt_ar_range
         *rand cnt_ar_rv 1 3
-        *if (cnt_ar_rv = 1)
-          Hurt, ${combat_attacker_epithet} breaks off clean, giving up the shot to make real distance.
-        *if (cnt_ar_rv = 2)
-          $!{combat_attacker_epithet} disengages, more interested in surviving the next few seconds than another shot.
-        *if (cnt_ar_rv = 3)
-          Too battered to press the attack, ${combat_attacker_epithet} pulls back and leaves the field to the others.
-        *line_break
-        [b][🏃💨 ${combat_attacker_name} Disengages to ${combat_range_display_name}][/b]
+        *if (cnt_ar_retreat_slip)
+          *if (cnt_ar_rv = 1)
+            Pinned at the edge, ${combat_attacker_epithet} ducks clear and slips past into open ground, giving up the shot to break free.
+          *if (cnt_ar_rv = 2)
+            $!{combat_attacker_epithet} disengages cleanly and slips past into the clear lane behind, trading a shot for breathing room.
+          *if (cnt_ar_rv = 3)
+            With no room left behind, ${combat_attacker_epithet} pivots past and breaks away into open space.
+          *line_break
+          [b][🏃💨 ${combat_attacker_name} Disengages Past to ${combat_range_display_name}][/b]
+        *else
+          *if (cnt_ar_rv = 1)
+            Hurt, ${combat_attacker_epithet} breaks off clean, giving up the shot to make real distance.
+          *if (cnt_ar_rv = 2)
+            $!{combat_attacker_epithet} disengages, more interested in surviving the next few seconds than another shot.
+          *if (cnt_ar_rv = 3)
+            Too battered to press the attack, ${combat_attacker_epithet} pulls back and leaves the field to the others.
+          *line_break
+          [b][🏃💨 ${combat_attacker_name} Disengages to ${combat_range_display_name}][/b]
         *line_break
         *set combat_turn_advanced_this_page true
       *else
-        *comment Retreat mirror: exactly one opportunity attack against HER, from whichever eligible enemy still
-        *comment has a reaction spare -- find_opportunity_attacker is reused unchanged (see
-        *comment resolve_opportunity_attack_on_ally's own header for why), then she still gets her normal shot
-        *comment this turn if the reaction didn't kill her.
-        *gosub find_opportunity_attacker
-        *gosub resolve_opportunity_attack_on_ally cnt_slot
+        *comment Retreat / slip-past mirror: one opportunity attack from an eligible melee enemy sharing this ally's tile
+        *comment (combat_ally_leave_reach checks the ally's real lane coordinate, not just the player's), then a normal shot
+        *comment if the reaction did not drop the ally.
+        *gosub combat_ally_leave_reach cnt_slot
         *gosub fight_check_all_dead
         *if (combat_all_enemies_dead)
           *goto fight_victory
         *temp cnt_ar_hp_after {(("combat_ally" & cnt_slot) & "_hp")}
         *if (cnt_ar_hp_after > 0)
-          *comment Re-set (2026-09-29, real bug caught live): resolve_opportunity_attack_on_ally just called
-          *comment fight_narrate_ally_attack for the REACTING enemy's swing, which overwrites combat_attacker_name/
-          *comment _epithet with ITS name/epithet as a side effect (that label's own job, shared globally) -- without
-          *comment this re-set the "Falls Back" line below would print the enemy's own name breaking off, not hers.
           *set combat_attacker_name {(("combat_ally" & cnt_slot) & "_name")}
           *set combat_attacker_epithet {(("combat_ally" & cnt_slot) & "_epithet")}
-          *temp cnt_ar_back2 {(("combat_ally" & cnt_slot) & "_position")}
-          *set cnt_ar_back2 (cnt_ar_back2 - 1)
-          *gosub_scene combat_movement combat_lane_move_ally_to_position cnt_slot 0 cnt_ar_back2
+          *gosub_scene combat_movement combat_lane_move_ally_to_position cnt_slot 0 cnt_ar_retreat_dest
           *set cnt_ar_range {(("combat_ally" & cnt_slot) & "_range")}
           *gosub_scene combat_movement combat_range_name cnt_ar_range
           *rand cnt_ar_rv 1 3
-          *if (cnt_ar_rv = 1)
-            $!{combat_attacker_epithet} breaks off, falling back a step to open a clean line.
-          *if (cnt_ar_rv = 2)
-            Backing away fast, ${combat_attacker_epithet} takes a step back and clears room for a shot.
-          *if (cnt_ar_rv = 3)
-            $!{combat_attacker_epithet} gives ground, retreating just far enough to loose a clean shot.
-          *line_break
-          [b][🏃 ${combat_attacker_name} Falls Back to ${combat_range_display_name}][/b]
+          *if (cnt_ar_retreat_slip)
+            *if (cnt_ar_rv = 1)
+              With no room behind, ${combat_attacker_epithet} darts past into open ground to line up a shot.
+            *if (cnt_ar_rv = 2)
+              $!{combat_attacker_epithet} weaves past the press and opens a step of clean ground on the far side.
+            *if (cnt_ar_rv = 3)
+              Cornered at the end of the line, ${combat_attacker_epithet} slips past into clear space and readies another shot.
+            *line_break
+            [b][🏃 ${combat_attacker_name} Slips Past to ${combat_range_display_name}][/b]
+          *else
+            *if (cnt_ar_rv = 1)
+              $!{combat_attacker_epithet} breaks off, falling back a step to open a clean line.
+            *if (cnt_ar_rv = 2)
+              Backing away fast, ${combat_attacker_epithet} takes a step back and clears room for a shot.
+            *if (cnt_ar_rv = 3)
+              $!{combat_attacker_epithet} gives ground, retreating just far enough to loose a clean shot.
+            *line_break
+            [b][🏃 ${combat_attacker_name} Falls Back to ${combat_range_display_name}][/b]
           *line_break
           *set combat_turn_advanced_this_page true
           *comment STEPPING IN (3.9a 5): falling back into an enemy's Web or onto Grease is a save first; a fall to Prone costs the shot.
@@ -14732,7 +15712,8 @@ ${fes_banner}
             *gosub fight_check_all_dead
             *if (combat_all_enemies_dead)
               *goto fight_victory
-            *line_break
+            *if (not(combat_reinforcement_arrived))
+              *line_break
     *else
       *gosub_scene combat_ai select_ally_attack_target cnt_slot
       *if (combat_active_target > 0)
@@ -14778,6 +15759,8 @@ ${fes_banner}
               [b][🗡️ ${combat_attacker_name} Steps Out of the Blades][/b]
             *if (combat_ai_terrain_step_reason = "leave_stinking_cloud")
               [b][💨 ${combat_attacker_name} Steps Out of the Gas][/b]
+            *if (combat_ai_terrain_step_reason = "leave_hadar")
+              [b][🌑 ${combat_attacker_name} Steps Out of the Void][/b]
             *line_break
         *if (not(cnt_a_weapon = "ranged"))
           *gosub_scene combat_ai combat_choose_terrain_step "ally" cnt_slot cnt_a_target_position true false
@@ -14818,7 +15801,8 @@ ${fes_banner}
           *gosub fight_check_all_dead
           *if (combat_all_enemies_dead)
             *goto fight_victory
-          *line_break
+          *if (not(combat_reinforcement_arrived))
+            *line_break
         *elseif ((({(("combat_ally" & cnt_slot) & "_frightened")} > 0) and ({(("combat_ally" & cnt_slot) & "_frightened_src")} = (("combat_enemy" & combat_active_target) & "_cause_fear"))) and ({(("combat_ally" & cnt_slot) & "_blinded")} <= 0))
           *comment Frightened (3.6 step 5): a melee ally will not step closer to the foe that frightened it while it can see that foe (the player's rule, combat.txt's movement gate), so it holds.
           [b][😨 ${combat_attacker_name} Holds Back — Frightened][/b]
@@ -14906,7 +15890,8 @@ ${fes_banner}
               *gosub fight_check_all_dead
               *if (combat_all_enemies_dead)
                 *goto fight_victory
-              *line_break
+              *if (not(combat_reinforcement_arrived))
+                *line_break
       *else
         *gosub combat_ally_stance_idle cnt_slot
     *label cnt_ally_tail

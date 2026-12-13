@@ -1,0 +1,61 @@
+{
+  "_why": "The last scene after running: her arm is bandaged, and she says so. The last of the purse is spent, so it is not offered.",
+  "scene": "dev_hub",
+  "label": "dev_crowns_setup",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "rand": "high",
+  "followScenes": true,
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "gold": 0,
+    "silver": 5,
+    "copper": 0
+  },
+  "steps": [
+    {
+      "pick": "two days after Lyra killed"
+    },
+    {
+      "pick": "Cross the landing",
+      "set": {
+        "tc_fled": true,
+        "tc_purse": false,
+        "tc_ede_hurt": true,
+        "tc_met_cobb": false
+      }
+    },
+    {
+      "pick": "ask Lyra that"
+    },
+    {
+      "pick": "Put the ring on"
+    }
+  ],
+  "watch": [
+    "tc_stage",
+    "tc_ending",
+    "lyra_bond",
+    "clock_time",
+    "campaign_day",
+    "gold",
+    "silver",
+    "hp_current",
+    "quests_finished"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "tc_stage": "done",
+      "tc_finished": true
+    },
+    "text": [
+      "one-handed",
+      "Stay next time",
+      "two splints",
+      "I'm Cobb",
+      "carry a bowl across the landing"
+    ]
+  }
+}

@@ -1,0 +1,2325 @@
+*comment ====================================================================================
+*comment THREE CROWNS: Lyra goes after Joss Grell, the man who was paid three crowns to kill her aunt Anneth.
+*comment Draft: Resources & Quest/drafts/three_crowns.md. Board: boards/three_crowns.json. State: startup_parts/85_three_crowns.txt. It follows The Morvath Seal (alderford/rennick.txt rn_lyra_grell sets tc_part2_day).
+*comment
+*comment Wired into port_valen/port_valen_dredge_end.txt (each hub calls tc_hub_flags, then shows its option while the matching tc_show_ flag is true):
+*comment   cut_pawn_hub       the Open Hand: tc_wait, tc_hook, tc_leads_talk, and afterwards tc_others_angel and tc_others_simeon
+*comment   cut_gangways_hub   the Upper Gangways: tc_cobb, tc_ede, tc_late_night, tc_home, tc_visit, and afterwards tc_others_cobb
+*comment   cut_lamp_hub       Lamp Stair: tc_lantern
+*comment   cut_dice_hub       the Black Lantern: tc_others_house
+*comment
+*comment The night itself (tc_bait_ede to the ending) runs straight through, so nobody can start the trap and wander off.
+*comment ====================================================================================
+
+*label tc_hub_flags
+*set tc_show_wait false
+*set tc_show_hook false
+*set tc_show_plan false
+*set tc_show_cobb false
+*set tc_show_ede false
+*set tc_show_lantern false
+*set tc_show_late false
+*set tc_show_home false
+*set tc_show_visit false
+*set tc_show_visit_shut false
+*set tc_show_angel false
+*set tc_show_cobb_after false
+*set tc_show_house false
+*set tc_show_simeon false
+*temp thf_day (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))
+*temp thf_evening ((time_period = "Dusk") or (time_period = "Night"))
+*if ((tc_stage = "unstarted") and (nine_court_stage = "part2_done"))
+  *if (campaign_day < (tc_part2_day + 3))
+    *set tc_show_wait true
+  *else
+    *set tc_show_hook true
+*if (tc_stage = "leads")
+  *set tc_show_plan true
+  *if ((not(tc_tried_cobb)) and (time_period = "Dusk"))
+    *set tc_show_cobb true
+  *if ((not(tc_tried_ede)) and (thf_day))
+    *set tc_show_ede true
+  *if (((not(tc_tried_lantern)) and (thf_evening)) and (not(black_lantern_ejected_day = campaign_day)))
+    *set tc_show_lantern true
+  *if ((((tc_tried_cobb) and (tc_tried_ede)) and (tc_tried_lantern)) and ((not(tc_knows_next)) and (thf_evening)))
+    *set tc_show_late true
+*if (tc_stage = "home")
+  *if ((campaign_day >= (tc_done_day + 2)) and ((thf_day) or (time_period = "Dusk")))
+    *set tc_show_home true
+*if (tc_stage = "done")
+  *if ((time_period = "Afternoon") or (time_period = "Dusk"))
+    *set tc_show_visit true
+  *else
+    *set tc_show_visit_shut true
+  *if (not(tc_said_angel))
+    *set tc_show_angel true
+  *if (not(tc_said_simeon))
+    *set tc_show_simeon true
+  *if (not(tc_said_house))
+    *set tc_show_house true
+  *if ((not(tc_said_cobb)) and (time_period = "Dusk"))
+    *set tc_show_cobb_after true
+*return
+
+*comment The caller sets minutes_to_pass and time_advance_call_id.
+*label tc_advance
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label tc_to_lanes
+*set scenery_subplace ""
+*goto_scene port_valen/port_valen_dredge_end port_valen_dredge_end
+
+*label tc_to_gangways
+*goto_scene port_valen/port_valen_dredge_end cut_gangways_page
+
+*label tc_to_shop
+*goto_scene port_valen/port_valen_dredge_end cut_pawn_hub
+
+*comment ====================================================================================
+*comment OVER THE OPEN HAND: the hook and the plan
+*comment ====================================================================================
+
+*label tc_wait
+You ask Angel how Lyra is doing. She tips her head toward the ceiling. Lyra spends her days out on the quay with two of Angel's runners, and comes back to fall asleep with her boots on. Angel promises to send you straight up the moment she knows where to find Grell.
+
+*goto tc_to_shop
+
+*label tc_hook
+*set scenery_subplace "generic_town_inn_room"
+*set minutes_to_pass 15
+*set time_advance_call_id "tc_hook"
+*gosub tc_advance
+*temp tc_h_lyra false
+*temp tc_h_morning false
+*if (tc_hook_seen)
+  *goto tc_hook_back
+[b]◈ LYRA'S ROOM: THE OPEN HAND[/b]
+*line_break
+Angel turns the sign in the shop window and follows you up. The loft is small and tidy, with Lyra's pack on one peg and her cased bow on the other. She's sitting on the edge of the pallet, and she gets up as soon as she sees you.
+
+*if (weather_wet)
+  Rain patters on the slates over your heads.
+
+"${name}. She found him," Lyra says.
+
+"I found where he drinks," Angel corrects her. She shuts the door and leans on it. "His name's Joss Grell. He's about fifty, very polite, and he's at the Black Lantern most nights, losing at cards. I don't know where he lives."
+
+"What does he do when he isn't at the Black Lantern?" you ask.
+
+"He works for the rent office. When somebody dies on the gangways, he clears the room out so they can rent it out again. He's got keys to half the doors up there."
+
+Lyra looks at you. "So he had a key to my aunt's door. He just let himself in."
+
+"And Simeon's been all through that letter case you brought us," Angel adds. "He'd swear to the accounts. Grell's name, three crowns, all in Severin's own writing."
+
+*label tc_hook_menu
+*choice
+  *if (not(tc_h_lyra))
+    # "How are you holding up, Lyra?"
+      *set tc_h_lyra true
+      "You look like you haven't slept," you tell her. "How are you doing? Really."
+
+      "Badly." She rubs her eyes with the back of her wrist. "I've got two kids asking me when they can go home, and I don't know what to tell them. They sleep at Ede's, across the landing. Pip won't go in our rooms at night."
+
+      "That's hard on a little boy. How old is he?"
+
+      "Six. Nell's nine. She's stopped crying, and I think that's worse."
+
+      *goto tc_hook_menu
+  *if (not(tc_h_morning))
+    # "Tell me about the morning she died."
+      *set tc_h_morning true
+      "I've only ever had bits of it from you," you say. "Tell me about that morning, if you can stand to. Something in there might help us."
+
+      Lyra sits back down. "I only know what Nell told me. She went to wake her mum, and she was cold. No blood, nothing broken. Her workbox was by the loom with the lid up, empty, and the morning horn hadn't even gone yet." She pulls at a loose thread on the blanket. "And then the steward says Anneth was behind on the rent. Anneth! She used to pay it early, because she was scared she'd forget."
+
+      "So somebody was in there before Nell woke up."
+
+      "He was. And those two were asleep in the next room."
+
+      *goto tc_hook_menu
+  # "So what do you want to do?"
+    *goto tc_hook_plan
+
+*label tc_hook_plan
+"I want to go down to the Lantern tonight and put a knife in him," Lyra says.
+
+"In front of the whole card table?" you ask her. "They'd hang you for it. Who looks after Nell and Pip then?"
+
+She opens her mouth, and shuts it again.
+
+"He killed your aunt and went straight back to work," you go on, "and nobody asked him a single question. I'd like to know how he managed that. If he's done it once, he could be doing it again."
+
+Angel nods. "Listen to him, Lyra. You've waited this long."
+
+"Fine." Lyra lets out a long breath. "We find out how he does it first. Are you coming with me? I don't want to do this by myself."
+
+*choice
+  # "I'm coming with you. Where do we start?"
+    *goto tc_accept
+  # "I will, but I need to see to something first."
+    "You won't be by yourself," you tell her. "But there's something I have to finish first. Can you wait for me?"
+
+    "I can wait a bit." She drops back onto the pallet. "I won't go near him without you."
+
+    "She won't," says Angel. "I'll sit on her if I have to."
+
+    *page_break Back down to the shop…
+    *set tc_hook_seen true
+    *goto tc_to_shop
+
+*label tc_hook_back
+[b]◈ LYRA'S ROOM: THE OPEN HAND[/b]
+*line_break
+Lyra turns round from the window when you come in, and starts lacing up her boots.
+
+*choice
+  # "I'm ready. Where do we start?"
+    *goto tc_accept
+  # "I still need a bit longer."
+    She nods, and starts unlacing the boots again. Angel is waiting at the foot of the stair when you come down.
+
+    *goto tc_to_shop
+
+*label tc_accept
+*set tc_stage "leads"
+"There's three people who might know something," Lyra says. "Cobb, for one. He's the steward, the one who came after me for the five silver. He does his rounds on the gangways at dusk, and he always has the rent book on him. I want to see what's in it."
+
+"He didn't look like he was enjoying himself that day," you say. "He might talk to us. Who else?"
+
+"Ede Marrick. She's good to the kids, but when I ask her about that morning she starts talking about her nets." Lyra frowns. "She's in all day. And then there's Grell. Somebody could go and sit next to him at the Lantern. It can't be me. He might know my face."
+
+"He doesn't know mine."
+
+"No." She almost smiles. "Try not to lose too much money."
+
+*page_break Back down to the shop…
+*goto tc_to_shop
+
+*label tc_leads_talk
+*set scenery_subplace "generic_town_inn_room"
+*temp tc_all_tried (((tc_tried_cobb) and (tc_tried_ede)) and (tc_tried_lantern))
+[b]◈ LYRA'S ROOM: THE OPEN HAND[/b]
+*line_break
+*if ((not(tc_knows_next)) and (not(tc_all_tried)))
+  Lyra goes through it all with you again, on her feet the whole time. There's still somebody left to ask, she says, and she wants to get on with it.
+
+*if ((not(tc_knows_next)) and (tc_all_tried))
+  Lyra goes through it all with you again, on her feet the whole time. There's nobody left to ask. From now on, she says, she's sitting up on Ede's landing every night from dusk, until he comes.
+
+*if (tc_knows_next)
+  Lyra has pulled the crate up to the window, and she shoves the pallet over with her foot so that you and Angel can sit down too.
+
+*if (tc_proof_book)
+  Her aunt's page is inside her jerkin. She touches it now and then while she talks.
+
+*if (not(tc_knows_next))
+  *page_break Back down to the shop…
+  *goto tc_to_shop
+*if (street_life = "empty")
+  Nobody is going to cross the boards in weather like this, she says, and that includes Grell. It will have to be another night.
+
+  *page_break Back down to the shop…
+  *goto tc_to_shop
+*choice
+  # "Let's talk about how we catch him."
+    *goto tc_bait
+  # Leave it for now.
+    *goto tc_to_shop
+
+*label tc_bait
+*temp tc_b_asked false
+"So he's going to kill Ede," Angel says, when you've told her all of it. "When?"
+
+"That's the trouble," you say. "It could be tonight, or it could be next week. We can't sit on that landing for ever."
+
+Lyra sits up. "What if we pick the night? What if he heard she was going to the Watch?"
+
+Angel smiles slowly. "I can have that all over the Lantern before the cards are dealt. Poor old Ede Marrick saw something the night her neighbour died, and she's going to tell the Watch in the morning."
+
+"Then he'd have to come tonight," you say. "And we'd be in her room waiting for him."
+
+"We'd need Ede to lend it to us." Lyra pulls a face. "I'll ask her. You can stand in front of me."
+
+*label tc_bait_menu
+*choice
+  *if (not(tc_b_asked))
+    # "What do you want to do when we've got him?"
+      *set tc_b_asked true
+      "Say it works," you say. "We've got him, and it's just the three of us in there. What do you want to happen then?"
+
+      Lyra leans on the wall by the window. "A month ago I'd have told you I want him dead."
+
+      "And now?"
+
+      "I still want him dead. But I keep thinking about Nell asking me what I did." She shakes her head. "I don't know, ${name}. Ask me again when I'm looking at him."
+
+      *goto tc_bait_menu
+  # "Let's do it tonight." [Goes straight to nightfall]
+    *goto tc_bait_ede
+  # "Let me get ready first. We'll pick another night."
+    "All right. I'll sleep on Ede's floor until you're back," says Lyra. "Don't be too long. She snores."
+
+    "And come and see me before you start," says Angel. "I have to know which night to open my mouth."
+
+    *page_break Back down to the shop…
+    *goto tc_to_shop
+
+*comment ====================================================================================
+*comment LEAD 1: COBB AND THE RENT BOOK (the Upper Gangways at Dusk)
+*comment ====================================================================================
+
+*label tc_cobb
+*set tc_tried_cobb true
+*set scenery_subplace "dredge_upper_gangways"
+[b]◈ THE UPPER GANGWAYS[/b]
+*line_break
+Lyra meets you at the top of the outside stair. Along the landing, the lean man in the steward's apron is knocking at a door with one hand and holding a fat black book against his chest with the other.
+
+He sees her, and his shoulders drop. "You're all settled up, Lyra. I wrote it in myself."
+
+"I know. I want to see what I paid for," she says. "Cobb, this is ${name}."
+
+"Evening." He gives you a tired nod. "What do you mean, what you paid for?"
+
+"Anneth never owed anybody a copper in her life," Lyra tells him. "Show me where it says she did."
+
+"I can't go showing people the book. It belongs to the office, and I'd like to still have a job tomorrow." He tucks it tighter under his arm. "The debt was in there when they handed it to me. I just collect."
+*set tc_met_cobb true
+*gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
+*temp tc_cp_can dg_ss_can
+*temp tc_cp_tag dg_ss_tag
+
+*choice
+  # "Two children nearly lost their home over that."@{show_stat_hints  [Persuasion DC 13]|}
+    *gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      "I heard you that day, on this landing," you say. "You asked the clerk to go easy on those two, and he turned you down. You didn't have to do that. I think you're a decent man, Cobb, and I think somebody's used you. Let her look."
+
+      He glances at the door behind him, where a child is laughing at something. "I've got a girl that age," he says. Then he opens the book on the rail. "Be quick."
+
+      *goto tc_cobb_pass
+    "There are two children living up here who nearly ended up on the street over a line in your book," you say. "Doesn't that bother you?"
+
+    "It bothers me every night," he snaps. "Do you think I like this? I did everything I could for those two."
+
+    *goto tc_cobb_fail
+  # "She paid five silver. She gets to see why."@{show_stat_hints  [Intimidation DC 13]|}
+    *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
+    *if (check_success)
+      "She handed over five silver marks," you say, and you stay exactly where you are, between him and the stair. "That's most of a month's pay. You can show her what it was for, or the two of us can walk you back to the office and you can explain to them why you won't."
+
+      Cobb looks at the stair, and then at Lyra, and swallows. "There's no call for that." He opens the book on the rail. "There. Look, if you're going to."
+
+      *goto tc_cobb_pass
+    "She paid you five silver," you say, stepping closer. "I think that buys her a look."
+
+    Cobb steps back, and his voice goes up. "Are you threatening me? There's people all along here. I've only got to shout." Two doors down, somebody opens a shutter to see what the noise is.
+
+    *goto tc_cobb_fail
+  # "It's been bothering you too, hasn't it?"@{show_stat_hints  [Insight DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "insight" "" "" "" "" ""
+    *if (check_success)
+      He answered too fast, and his thumb is rubbing at the corner of the book.
+
+      "You collected from her for years," you say. "Was she ever late? Even once?"
+
+      Cobb sighs. "No. Never." It seems to hurt him to say it out loud. "I did think it was odd. I thought maybe she'd been ill, and hadn't liked to tell me." He opens the book on the rail and starts turning pages.
+
+      *goto tc_cobb_pass
+    "You don't like this any more than she does," you say. "I can see it on your face."
+
+    "What you can see is a man who wants his supper," Cobb says. "I've got nine more doors to knock on."
+
+    *goto tc_cobb_fail
+  *if (tc_cp_can)
+    # Make him glad to help you. [${tc_cp_tag}]
+      *gosub_scene dungeon dg_spell_source "charm_person" "Charm Person" 0 "spell"
+      *gosub_scene dungeon dg_spell_cast "charm_person"
+      You murmur the words under your breath and hold his eye. Cobb's frown loosens, and he smiles at you as if you'd just bought him a drink.
+
+      "Oh, go on, then. It's only a book," he says, and opens it on the rail. Lyra raises an eyebrow at you behind his back.
+
+      *goto tc_cobb_pass
+
+*label tc_cobb_pass
+Lyra leans in beside him. Her aunt's page is one neat line after another, the same small sum every month, each with Cobb's mark next to it.
+
+"There," Cobb says, and puts his finger under a line near the bottom. "Three silver marks, owing. That's the one. The rest of what you paid was for the months since she died. That part was real."
+
+"That isn't your writing," you point out. "Yours slopes. This is all upright."
+
+"No, it isn't mine." He bends closer. Then he pulls a folded slip from the back of the book and lays it next to the line. "This is a receipt for a room I had cleared. The man signs for his money."
+
+The letters match, down to the hook on the G. [i]J. Grell.[/i]
+
+Lyra is reading the date. "That's six days before she died," she says slowly.
+
+"So he put her down for a debt while she was still alive," you say. "Then when she died, everybody was talking about the rent."
+
+Cobb has gone grey. "Are you telling me he killed her?" He looks at Lyra. "I stood here and told you she was behind. I swear to you, I didn't know."
+
+She's gripping the rail hard. "I know you didn't."
+
+*page_break Let Cobb turn to the newest page…
+Cobb turns to the newest page in the book, and his hand stops. "There's another one," he says. "It's the same writing. Four silver marks, against Ede Marrick."
+
+*if (not(tc_knows_next))
+  "Ede?" Lyra looks round at the door where the child is laughing. "Is she behind?"
+
+  "She pays me on the day, and she calls me names while she does it." He wets his lips. "She's never been late in her life."
+
+  "Then he's going to kill her," you say. "That's what he did last time. The debt goes in first."
+
+*if (tc_knows_next)
+  "We thought he was after her," you say. "Now we know he's already started."
+
+"Give me my aunt's page," Lyra says.
+
+Cobb takes a small knife out of his apron. He cuts the page out along the stitching, very carefully, and holds it out to her. "If they ask me, I'll say I spilled soup on it. What do I do about Ede?"
+
+"Act like you haven't seen it," you tell him. "If he finds out we're looking at him, he'll run, or he'll go to her tonight."
+
+*page_break Walk back down to the lanes with Lyra…
+*set tc_proof_book true
+*set tc_knows_next true
+*set minutes_to_pass 20
+*set time_advance_call_id "tc_cobb"
+*gosub tc_advance
+*goto tc_to_lanes
+
+*label tc_cobb_fail
+*set tc_warned true
+He shuts the book. "Look. I'm sorry about your aunt, Lyra. I am. If you think there's a mistake in here, I'll ask the man who cleared up after her. He might know something."
+
+"Don't ask him," Lyra says sharply.
+
+"It's no trouble. I'll see him tomorrow." He squeezes past you and goes down the stair, shaking his head.
+
+Lyra waits until he's out of earshot. "He means Grell. He's going to walk up to Grell and tell him we were asking."
+
+"Then we'll have to be quick," you tell her.
+
+*page_break Walk back down to the lanes with Lyra…
+*set minutes_to_pass 20
+*set time_advance_call_id "tc_cobb"
+*gosub tc_advance
+*goto tc_to_lanes
+
+*comment ====================================================================================
+*comment LEAD 2: EDE ACROSS THE LANDING (the Upper Gangways, Morning to Afternoon)
+*comment ====================================================================================
+
+*label tc_ede
+*set tc_tried_ede true
+*set scenery_subplace "dredge_ede_room"
+[b]◈ EDE MARRICK'S ROOM[/b]
+*line_break
+Lyra knocks twice and lets you both in. It's one room, with one bed and one window, and fishing nets hang from every beam. A boy and a girl sit on the floor winding twine onto a stick. The girl has Lyra's black hair, cut short, and she looks you up and down before she goes back to her winding. The boy stares at you with his mouth open.
+
+"Wipe your feet," says the old woman by the window. She's human, close to seventy, with a straight back and swollen knees, and she goes on mending the net in her lap while she talks. "Who's this, then?"
+
+"This is ${name}. He's a friend of mine," Lyra says. "${name}, that's Ede. And that's Nell, and Pip."
+
+"Have you ever fought a bear?" Pip asks you.
+
+"Do I look like I'd win?"
+
+He thinks it over. "No," he says, very kindly.
+
+"He's the one who lent us the rent," Nell tells him, and then she looks up at you. "Lyra told me. Thank you."
+
+"You're welcome," you say. "That's good winding. I'd have it round my ears by now."
+
+*page_break Wait while Lyra sends the children out for buns…
+*set tc_met_ede true
+Lyra waits until she can hear their feet on the stair. "Ede. I need to ask you about the morning Anneth died."
+
+"Oh, here we go." Ede jerks a knot tight. "I've told you, I was asleep. Let the poor woman rest, and see to those children."
+
+"You're up before anybody in this building," says Lyra.
+
+"Well, that day I wasn't."
+*gosub_scene dungeon dg_spell_source "mending" "Mending" 0 "cantrip"
+*temp tc_mend_can dg_ss_can
+
+*choice
+  *if (tc_knows_next)
+    # "Ede, he's coming for you next."
+      *if (tc_proof_book)
+        "There's a debt against your name in Cobb's book," you tell her. "Four silver. The man who wrote it in did the same to Anneth, six days before he killed her."
+
+      *if (not(tc_proof_book))
+        "There's a man called Grell who clears rooms for the rent office," you tell her. "He killed Anneth. Your room's the next one he means to clear."
+
+      Ede puts the net down. It takes her a moment to get her voice back. "I've never owed a copper to anyone," she says.
+
+      "Neither did Anneth," says Lyra. "Please, Ede. What did you see?"
+
+      *goto tc_ede_pass
+  # "You're frightened. Let us deal with him."@{show_stat_hints  [Persuasion DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
+    *if (check_success)
+      "I'd be scared too," you say. "You're up here on your own at night, with two children to think about. I can't make you tell us. But if you do, Lyra and I will go after him, and you won't have to do anything else."
+
+      Ede looks at you for a long time. "You mean that, do you?" she says at last.
+
+      "He does," Lyra tells her.
+
+      *goto tc_ede_pass
+    "You don't have to be frightened," you say. "We can help you."
+
+    "Can you?" She jabs the needle through the mesh. "And when you've gone home tonight, who's helping me then? Get out. Go on."
+
+    *goto tc_ede_fail
+  # Watch her while she talks.@{show_stat_hints  [Insight DC 12]|}
+    *gosub_scene dice_engine roll_skill_check 12 "insight" "" "" "" "" ""
+    *if (check_success)
+      Somebody climbs the stair outside. Ede's needle stops, and her eyes go to the lock on the door. She starts sewing again once the footsteps have gone past.
+
+      "Who are you scared of, Ede?" you ask her. "Who do you think has a key to that door?"
+
+      The needle stops again. "You notice a lot, don't you?" she says.
+
+      *goto tc_ede_pass
+    You watch her face, and all you can see is an old woman losing her temper.
+
+    "What are you staring at?" she says. "If you've come here to gawp at me, you can do it from the landing."
+
+    *goto tc_ede_fail
+  # Sit down and help with the nets.@{show_stat_hints  [Sleight of Hand DC 11]|}
+    *gosub_scene dice_engine roll_skill_check 11 "sleight_of_hand" "" "" "" "" ""
+    *if (check_success)
+      You pull up a stool, take the loose end of the net, and find the next hole. She watches your fingers for a few knots and grunts.
+
+      "Who taught you that?" she says.
+
+      "I'm copying you. Is that one tight enough?"
+
+      "It'll do." The two of you work along the tear from both ends, and after a while she starts talking, with her eyes on the twine.
+
+      *goto tc_ede_pass
+    You pull up a stool and pick up the loose end. The first knot slips. The second one pulls the mesh crooked, and Ede takes the whole thing out of your hands.
+
+    "That's an hour I'll spend putting that right," she says. "Leave my nets alone, and leave me alone."
+
+    *goto tc_ede_fail
+  *if (tc_mend_can)
+    # [Mending] Close the long tear in her net.
+      You lay your hand over the long tear in her net and whisper. The broken cords find each other and close up, one after the next, until the mesh hangs whole.
+
+      Ede holds it up to the window. "That was two days' work," she says, and puts it down on the bed. "All right. Sit down. I can't very well throw you out now."
+
+      *goto tc_ede_pass
+
+*label tc_ede_pass
+"I was up," Ede says. "I'm always up. It was still dark, and I heard her door, so I looked out." She nods at the gap beside the hinge. "A man came out with a bundle under his arm. I could hear scissors clinking in it. And then he locked her door behind him, with his own key. I thought, he's from the rent office, they must have sent him for something. And then Nell started screaming."
+
+Lyra has gone very still. "Why didn't you tell me?"
+
+"Because he's got a key, girl!" Ede's voice cracks. "If he's got one for her door, he's got one for mine. What was I going to do, hit him with a net?"
+
+"You should never have had to sit here with that on your own," you say. "Have you told anybody else?"
+
+"Nobody. Only that nice man who came round about my rent." She frowns. "He was ever so kind. He asked if I'd been sleeping badly since Anneth died, and I said yes, and I told him why."
+
+"What did he look like, Ede?"
+
+"Fifty or so. Grey hair, very clean." She looks from you to Lyra. "Why are you looking at me like that?"
+
+"That was him," says Lyra. "That's the same man."
+
+*page_break Give Ede a moment…
+*set tc_ede_told true
+Ede sits with her hands in her lap. Then she says a word that would make a sailor blush, and wipes her eyes with her sleeve. "I made him tea," she says.
+
+"He fooled everybody else as well," you tell her. "Put a chair under that door handle at night, and only open it to Lyra."
+
+"And if he comes back about the rent?"
+
+"You're ill in bed, and he can come back tomorrow," Lyra says.
+
+"I've never been ill in my life." She picks up her needle again.
+
+*page_break Step out onto the landing with Lyra…
+*set scenery_subplace "dredge_upper_gangways"
+*if (not(tc_knows_next))
+  "He knows she saw him," Lyra says, as soon as the door is shut. "He's going to kill her, ${name}. She told him herself."
+
+*if (tc_knows_next)
+  "So that's why he picked her," Lyra says, as soon as the door is shut. "She told him herself, over a cup of tea."
+
+"Would the Watch believe her?" you ask.
+
+"He clears rooms for a living. He'll say the office sent him." She looks back at the door. "We'll have to catch him doing it."
+
+*page_break Walk back down to the lanes with Lyra…
+*set tc_knows_next true
+*set minutes_to_pass 20
+*set time_advance_call_id "tc_ede"
+*gosub tc_advance
+*goto tc_to_lanes
+
+*label tc_ede_fail
+"Ede, please," says Lyra.
+
+"No. I'm feeding those two and minding my own business, and you should try it." She points at the door with her needle. "They'll be washed and in bed by dark, same as always. Goodbye."
+
+Out on the landing, Lyra leans on the rail. "She saw something," she says. "She's never thrown me out before."
+
+"She's scared stiff," you say. "I don't think it's you she's angry with."
+
+*page_break Walk back down to the lanes with Lyra…
+*set minutes_to_pass 20
+*set time_advance_call_id "tc_ede"
+*gosub tc_advance
+*goto tc_to_lanes
+
+*comment ====================================================================================
+*comment LEAD 3: GRELL AT THE CARD TABLE (from Lamp Stair, Dusk or Night)
+*comment ====================================================================================
+
+*label tc_lantern
+*set tc_tried_lantern true
+*set scenery_subplace "dredge_lamp_stair"
+[b]◈ LAMP STAIR[/b]
+*line_break
+Lyra stops you a few doors short of the black lamp. She holds out an old iron door key. "Angel's got a jar of these," she says. "Look at his keys, if you get the chance. And if you can get one off him, leave him this so he doesn't notice."
+
+"Where are you going to be?"
+
+"Right here, hating every minute of it." She pulls her hood up. "Be careful, ${name}."
+
+*page_break Go down the cellar steps to the card table…
+*set scenery_subplace "black_lantern"
+*gosub_scene dungeon dg_spell_source "mage_hand" "Mage Hand" 0 "cantrip"
+*temp tc_mh_can dg_ss_can
+[b]◈ THE BLACK LANTERN[/b]
+*line_break
+You find him at the card table. The others are hunched over their hands, and he sits up straight, a slim human man of about fifty with a clean collar and grey hair combed flat. A big ring of keys lies next to his cup, and every key has a chalk mark on it. He's losing, and he pays up with a smile.
+
+You take the empty stool beside him and put your coppers in.
+
+"You're brave," he says pleasantly. "The man sitting there before you lost his boots."
+
+"Did he at least get to finish his drink?" you ask, and he laughs.
+
+*if ((not(tc_mh_can)) and (not(has_lockpick_set)))
+  You play a few hands. The keys are close enough to touch.
+
+*if (tc_mh_can)
+  You play a few hands. The keys are close enough to touch, and Mage Hand could work one loose under cover of the table.
+
+*if (has_lockpick_set)
+  You know locks. One look at his ring tells you Angel's key is cut close enough to pass, until he tries it in a door.
+*temp tc_h_key ""
+*if (show_stat_hints)
+  *set tc_h_key " [Sleight of Hand DC 14]"
+  *if (tc_mh_can)
+    *set tc_h_key " [Sleight of Hand DC 14, Advantage]"
+
+*choice
+  # Swap the key with the freshest mark for Angel's.${tc_h_key}
+    *if (tc_mh_can)
+      *set advantage true
+    *gosub_scene dice_engine roll_skill_check 14 "sleight_of_hand" "" "" "" "" ""
+    *if (check_success)
+      *set tc_has_key true
+      One chalk mark is brighter than the rest. You wait until he's busy sorting his cards, and reach across for the jug. When your hand comes back, his key is in your palm and Angel's is on his ring.
+
+      "Can I fill that for you?" you ask him, with the jug in your other hand.
+
+      "You're very kind," says Grell, and holds out his cup.
+
+      You lose two more hands so it looks right, and say goodnight.
+
+      *page_break Go back up to Lyra…
+      *goto tc_lantern_street_mark
+    You reach across for the jug, and your sleeve catches the ring. The keys slide off the table and hit the floor. Grell has them back in his hand before you can bend down.
+
+    "Easily done," he says, and hooks the ring onto his belt.
+
+    *goto tc_lantern_fail
+  # Get a good look at the marks on the keys.@{show_stat_hints  [Perception DC 13]|}
+    *gosub_scene dice_engine roll_skill_check 13 "perception" "" "" "" "" ""
+    *if (check_success)
+      He shifts the ring to make room for his cup, and you get a clear look. Most of the marks are old and half rubbed off. One is fresh: a circle with two lines through it.
+
+      You lose two more hands so it looks right, and say goodnight.
+
+      *page_break Go back up to Lyra…
+      *goto tc_lantern_street_mark
+    You lean in to see the marks better. When you look up, Grell is watching you do it.
+
+    "Are you fond of keys?" he asks, and hooks the ring onto his belt.
+
+    *goto tc_lantern_fail
+  # Buy him a drink and ask about his work.@{show_stat_hints  [Deception DC 13]|}
+    *gosub_scene dice_engine roll_skill_check 13 "deception" "" "" "" "" ""
+    *if (check_success)
+      You fill his cup. "That's a lot of keys," you say. "You're either a gaoler or a very popular man."
+
+      That makes him smile. "I clear rooms. When somebody passes on, the rent office sends me in to tidy up."
+
+      "That can't be much fun. Is it busy?"
+
+      "It comes and goes." He sorts his cards into order. "I've one more to do this month, and then I'm having a rest. An old net-mender, up on the gangways."
+
+      "I'm sorry to hear it. When did she die?"
+
+      Grell takes a sip of his drink. "She hasn't been sleeping well," he says. Then he smiles at you. "It's your turn."
+
+      Your mouth has gone dry. You play your turn, lose two more hands so it looks right, and say goodnight.
+
+      *page_break Go back up to Lyra…
+      *set scenery_subplace "dredge_lamp_stair"
+      [b]◈ LAMP STAIR[/b]
+      *line_break
+      Lyra steps out of a doorway. "Are you all right? Did you get anything?"
+
+      "He says he's got one more room to clear this month," you tell her. "An old net-mender's, on the gangways. I asked him when she died, and he told me she hasn't been sleeping well."
+
+      *if (not(tc_knows_next))
+        Lyra stares at you. "That's Ede. Ede's alive, ${name}. The kids are asleep in her bed right now."
+
+      *if (tc_knows_next)
+        "He said that to you? Over a card game?" Lyra looks sick. "He's talking about Ede like she's already dead."
+
+      *goto tc_lantern_pass
+    You fill his cup. "That's a lot of keys. What do you do with them all?"
+
+    "This and that," says Grell. "What about you? Who are you here with?" He listens very politely while you make something up, and then he hooks the ring onto his belt.
+
+    *goto tc_lantern_fail
+
+*label tc_lantern_street_mark
+*set scenery_subplace "dredge_lamp_stair"
+[b]◈ LAMP STAIR[/b]
+*line_break
+Lyra steps out of a doorway. "Are you all right? Did you get anything?"
+
+*if (tc_has_key)
+  You open your hand and show her the key. "I got this. It had the newest mark on his ring, a circle with two lines through it. Have you seen that before?"
+
+*if (not(tc_has_key))
+  "He's got a chalk mark on every key," you tell her. "The newest one's a circle with two lines through it. Have you seen that before?"
+
+Lyra's face changes. "The rent office paints those on the doorframes. That one's on Ede's. I walk past it every day."
+
+*if (not(tc_knows_next))
+  "Is she moving out? Is she ill?"
+
+  "There's nothing wrong with her." She's already looking up at the gangways. "She's not dead, ${name}. Why would he have her key out, if she's not dead?"
+
+  "Because he thinks she's going to be," you say.
+
+*if (tc_knows_next)
+  "Then he's ready to do it," you say.
+
+*label tc_lantern_pass
+
+She takes a step toward the black lamp, and you catch her sleeve.
+
+"He's right there," she says. "He's sitting right there."
+
+"And he'll be there tomorrow, because he thinks he's safe," you tell her. "Get Ede to put a chair under her door tonight. Then let's catch him at it, so he can't talk his way out."
+
+It takes her a while to look away. "You'd better be right about this," she says.
+
+*page_break Walk up Lamp Stair with Lyra…
+*set tc_knows_next true
+*goto tc_lantern_out
+
+*label tc_lantern_fail
+*set tc_warned true
+He finishes his drink, and turns on his stool to take a proper look at you: your face, your hair, how tall you are. "I'll know you again," he says. "Goodnight."
+
+The man with the scuffed book watches him go up the steps. Then he looks at you, and moves on to the next table.
+
+*page_break Go back up to Lyra…
+*set scenery_subplace "dredge_lamp_stair"
+[b]◈ LAMP STAIR[/b]
+*line_break
+Lyra catches your arm. "He went right past me, and he was walking fast. What happened?"
+
+"He knows somebody's interested in him now," you tell her. "I'm sorry. I made a mess of that."
+
+She watches the corner he went round. "You got closer to him than I have," she says after a moment. "Come on. Before he comes back for another look at you."
+
+*page_break Walk up Lamp Stair with Lyra…
+*label tc_lantern_out
+*set minutes_to_pass 40
+*set time_advance_call_id "tc_lantern"
+*gosub tc_advance
+*goto_scene port_valen/port_valen_dredge_end cut_lamp_page
+
+*comment ====================================================================================
+*comment ALL THREE FAILED: he comes early, and alone
+*comment ====================================================================================
+
+*label tc_late_night
+*set tc_stage "ready"
+*set tc_late true
+*set tc_ede_hurt true
+*set scenery_subplace "dredge_upper_gangways"
+[b]◈ THE UPPER GANGWAYS[/b]
+*line_break
+Lyra is sitting on the top step with a heel of bread in her hand. "I've been sitting up here ever since Ede threw us out," she says. "I only went down to get something to eat. Ten minutes. Sit with me, if you want. I could do with..."
+
+Bare feet come pounding along the boards. It's Nell, in her nightshirt. "Lyra! There's a man! There's a man in Ede's room, and he's hurting her!"
+
+Lyra drops the bread and runs.
+
+*page_break Run after her…
+*set tc_outside false
+*set scenery_subplace "dredge_ede_room"
+[b]◈ EDE MARRICK'S ROOM[/b]
+*line_break
+The bed has been dragged crooked, and a pillow lies on the floor. Ede is on her back beside it, breathing hard, with one arm bent the wrong way. Pip is under the table with his hands over his ears. At the window a slim, grey-haired man has one leg over the sill. He gives you a polite little nod, and drops out of sight.
+
+"Go!" Ede gasps. "Don't stand there looking at me! Go and get him!"
+
+Nell is already on her knees beside her. Lyra looks at them, and then at you. "We asked three people, and we still got here too late," she says. "Come on!"
+
+*page_break Go out of the window after him…
+*goto tc_chase
+
+*comment ====================================================================================
+*comment THE NIGHT: Ede lends her room, and Grell comes to it. From here to the ending the scene runs straight through.
+*comment ====================================================================================
+
+*label tc_bait_ede
+*set tc_stage "ready"
+*set scenery_subplace "dredge_ede_room"
+[b]◈ EDE MARRICK'S ROOM[/b]
+*line_break
+*if (not(tc_met_ede))
+  An old woman looks up from the fishing net in her lap. She's human, close to seventy, with a straight back and swollen knees. On the floor beside her, a black-haired girl and a small boy are winding twine onto a stick. "Ede, this is ${name}," says Lyra. "That's Nell, and that's Pip. Kids, go and play on the landing for a bit."
+
+*if (tc_met_ede)
+  Lyra sends the children out to play on the landing, and tells Ede what you want.
+
+"You want to do what?" says Ede.
+
+"Borrow your bed," says Lyra. "Just for tonight."
+
+"So a murderer can come in here and find you in it?"
+
+"That's the idea," you say. "You'll be at the Open Hand with the children, behind a locked door. Angel's making up a bed for you."
+
+*if (not(tc_ede_told))
+  Ede puts her needle down. "It's him, isn't it?" she says in a small voice. "He came out of Anneth's that morning and locked the door after him. I saw him. And then that nice man came round about my rent, and I told him all about it." She looks up at you. "That was him too. Wasn't it?"
+
+  "I think so," you tell her. "He was counting on you being kind to him."
+
+Ede calls Grell several things, and the rent office several more. Then she starts packing the children's nightshirts into a basket. "If he bleeds on those nets," she tells you, "you're buying me new ones."
+
+*page_break Wait for dark…
+*set tc_met_ede true
+*gosub_scene calendar ensure_navigable_weather
+*set minutes_to_pass (1290 - ((clock_hour * 60) + clock_minute))
+*if (minutes_to_pass < 15)
+  *set minutes_to_pass 15
+*set time_advance_call_id "tc_night"
+*gosub tc_advance
+
+*label tc_night
+*set scenery_subplace "dredge_ede_room"
+*set tc_outside false
+*set tc_edge "none"
+[b]◈ EDE MARRICK'S ROOM[/b]
+*line_break
+Lyra has put out the lamp. In the light from the landing you can make out the bed against the wall, the nets hanging from the beams, the door with its old lock, and the window that opens onto the boards.
+
+*if (weather_wet)
+  Rain drips off the eaves outside, loud enough to cover a footstep.
+
+"I talked to the lookouts," she whispers. "Ede mends their nets for free. They're all going to be watching the canal tonight."
+
+*if (not(tc_warned))
+  She puts her eye to the gap beside the hinge. "Nobody yet. Where do you want me?"
+
+*if (tc_warned)
+  She puts her eye to the gap beside the hinge, and swears under her breath. "He's down in the lane, and he's brought somebody. A big man with a club. They're looking at every window, ${name}. He's expecting trouble. Where do you want me?"
+*temp tc_n_sat false
+
+*label tc_night_menu
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*temp tc_mi_can dg_ss_can
+*comment Grell brought a man (tc_warned): the rolls here are at disadvantage, and the snore's advantage only cancels it.
+*temp tc_h_lock ""
+*temp tc_h_bed ""
+*temp tc_h_snore ""
+*temp tc_h_stair ""
+*if (show_stat_hints)
+  *if (tc_warned)
+    *set tc_h_lock " [Sleight of Hand or Athletics DC 14, Disadvantage]"
+    *set tc_h_bed " [Stealth DC 13, Disadvantage]"
+    *set tc_h_snore " [Stealth DC 13]"
+    *set tc_h_stair " [Athletics or Acrobatics DC 13, Disadvantage]"
+  *else
+    *set tc_h_lock " [Sleight of Hand or Athletics DC 14]"
+    *set tc_h_bed " [Stealth DC 13]"
+    *set tc_h_snore " [Stealth DC 13, Advantage]"
+    *set tc_h_stair " [Athletics or Acrobatics DC 13]"
+*choice
+  *if ((not(tc_warned)) and (not(tc_n_sat)))
+    # Sit with Lyra for a while. [~30 min]
+      *set tc_n_sat true
+      *set minutes_to_pass 30
+      *set time_advance_call_id "tc_night_sit"
+      *gosub tc_advance
+      You sit down against the wall under the nets. Lyra slides down next to you with her bow across her knees. Two floors below, somebody's baby is crying.
+
+      "If this goes wrong, get Nell and Pip out of the city," she says. "Angel knows where."
+
+      "You can take them yourself," you tell her. "But yes. I would."
+
+      She bumps your shoulder with hers, and goes back to watching the door.
+      *gosub_scene character_progression free_short_rest
+      *gosub_scene character_progression free_short_rest_banner
+
+      *goto tc_night_menu
+  *if (tc_has_key)
+    # Let him in, then lock him in with his own key.
+      *goto tc_app_lock_wait
+  *if ((has_padlock) and (not(tc_has_key)))
+    # Let him in, then padlock the door behind him. [Uses the Padlock]
+      *set tc_used_padlock true
+      *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+        *gosub_scene equipment sell_gear "padlock"
+        *set currency_txn_locked true
+        *set locked_currency_txn_page_id page_id
+      *goto tc_app_lock_wait
+  *if (not(tc_has_key))
+    # Let him in, then lock it behind him.${tc_h_lock}
+      *set scenery_subplace "dredge_upper_gangways"
+      *if (tc_warned)
+        *set disadvantage true
+      *gosub_scene dice_engine roll_skill_check 14 "sleight_of_hand" "" "athletics" "" "" ""
+      *if (check_success)
+        *set tc_outside true
+        You leave Ede's door on the latch and wait across the landing, in Anneth's doorway. Lyra goes out along the boards to the window and fits an arrow to her string.
+
+        You hear him before you see him. He walks on the edges of the boards, where they creak less. He tries the handle, finds it open, and slips inside.
+
+        You're across the landing in three steps. You haul the door shut, turn Ede's key, and leave it in the lock so that his won't fit. He throws his weight against the wood, and you lean on it until he stops.
+
+        The shutter bangs open on the far side, and then you hear Lyra. "Sit down on the bed," she says. "I can't miss from here."
+
+        The bed creaks.
+
+        *if (tc_warned)
+          Down in the lane, the big man takes one look at Lyra's bow and runs.
+
+        *page_break Open the door…
+        *goto tc_talk
+      You leave Ede's door on the latch and wait across the landing, in Anneth's doorway. He comes at last, walking on the edges of the boards where they creak less, and slips inside.
+
+      You run for the door and shove Ede's key into the lock, and it sticks halfway round. Inside, the footsteps stop. By the time the key turns, the shutter has banged open and Lyra is shouting.
+
+      "He knocked me flat! ${name}, he's on the boards!"
+
+      *page_break Run after him…
+      *goto tc_chase
+  # Put Lyra in the bed and stand behind the door.${tc_h_bed}
+    *temp tc_snore false
+    *if (tc_warned)
+      *set disadvantage true
+    *goto tc_app_bed_roll
+  *if (tc_mi_can)
+    # [Minor Illusion] The same, with Ede's snoring.${tc_h_snore}
+      *temp tc_snore true
+      *set advantage true
+      *if (tc_warned)
+        *set disadvantage true
+      *goto tc_app_bed_roll
+  # Jump him at the top of the stair.${tc_h_stair}
+    *set tc_outside true
+    *set scenery_subplace "dredge_upper_gangways"
+    *if (tc_warned)
+      *set disadvantage true
+    [b]◈ THE UPPER GANGWAYS[/b]
+    *line_break
+    *gosub_scene dice_engine roll_skill_check 13 "athletics" "" "acrobatics" "" "" ""
+    *if (check_success)
+      *set tc_edge "surprise"
+      You lie flat on the little roof over the stairhead, and Lyra waits below, around the corner of the building. Grell climbs slowly, trying each step before he trusts it.
+
+      He's on the last one when you drop on him. The two of you hit the landing together, with him underneath.
+
+      "Have you got him?" Lyra shouts, pounding up the stair. "${name}, have you got him?"
+
+      *if (tc_warned)
+        Along the landing, the big man with the club is hauling himself up over the rail.
+
+      *page_break Hold him down…
+      *goto tc_fight
+    You lie flat on the little roof over the stairhead, and Lyra waits below, around the corner of the building. Grell climbs slowly, trying each step before he trusts it.
+
+    You let go, and a shingle comes away under your hand. He looks up. You land where he was a moment ago, and he's already over the rail and down onto the next walkway.
+
+    "He's going across!" Lyra shouts from below.
+
+    *page_break Run after him…
+    *goto tc_chase
+  # Stand on the landing and face him. [Fight]
+    *set tc_outside true
+    *set scenery_subplace "dredge_upper_gangways"
+    [b]◈ THE UPPER GANGWAYS[/b]
+    *line_break
+    You stand in the middle of the landing and let him come up the stair. He's nearly at the top before he sees you.
+
+    "Joss Grell," you say.
+
+    "Do I know you?" He sounds quite friendly.
+
+    "You knew Anneth. She lived behind that door. Somebody gave you three crowns for her."
+
+    His eyes go to the door, and back to you. "I remember her," he says. "I was pleased with that one. It went very quietly." And he slides a knife out of his sleeve.
+
+    Lyra comes out of Ede's room behind you. "Say that again," she tells him.
+
+    *if (tc_warned)
+      The stair creaks under somebody much heavier. His man is coming up behind him, with the club.
+
+    *page_break Defend yourself…
+    *goto tc_fight
+
+*label tc_app_lock_wait
+*set scenery_subplace "dredge_upper_gangways"
+You leave Ede's door on the latch and wait across the landing, in Anneth's doorway. Lyra goes out along the boards to the window and fits an arrow to her string.
+
+You hear him before you see him. He walks on the edges of the boards, where they creak less. He tries the handle, finds it open, and slips inside.
+
+*page_break Cross the landing and shut the door…
+*set tc_outside true
+*if (tc_used_padlock)
+  You pull the door to, drop the padlock through the two iron rings on the frame, and snap it shut.
+
+*if (not(tc_used_padlock))
+  You pull the door to and turn his own key in the lock.
+
+Inside, the footsteps stop. Then they come back to the door, fast. A key scrapes in the lock, and scrapes again.
+
+*if (not(tc_used_padlock))
+  "That one's out of a jar," you tell him through the wood. "I've got yours."
+
+*if (tc_used_padlock)
+  "Your key won't help you," you tell him through the wood.
+
+The shutter bangs open on the far side, and then you hear Lyra. "Sit down on the bed," she says. "I can't miss from here."
+
+The bed creaks.
+
+*if (tc_warned)
+  Down in the lane, the big man takes one look at Lyra's bow and runs.
+
+*page_break Open the door…
+*goto tc_talk
+
+*label tc_app_bed_roll
+*gosub_scene dice_engine roll_skill_check 13 "stealth" "" "" "" "" ""
+*if (not(check_success))
+  You leave the door on the latch. Lyra gets into Ede's bed with her boots on and pulls the blanket up over her hair, and you stand flat against the wall behind the door.
+
+  The handle turns. The door opens as far as your shoulder. You shift your weight, and the board under your heel cracks like a snapped stick.
+
+  The door slams back into you. By the time you've shoved it off, he's halfway along the landing, and Lyra is fighting her way out of the blanket. "Go!" she yells. "Go, go!"
+
+  *page_break Run after him…
+  *goto tc_chase
+You leave the door on the latch. Lyra gets into Ede's bed with her boots on and pulls the blanket up over her hair, and you stand flat against the wall behind the door.
+
+*if (tc_snore)
+  You give the bed a snore, an old woman's snore with a whistle at the end of it. The blanket shakes. You think Lyra is trying to hold in a laugh.
+
+The handle turns. The door opens as far as your shoulder, and closes again. Grell stands there and listens. Then he picks up the spare pillow from the foot of the bed, plumps it between his hands, and leans over.
+
+"Get off me!" says Lyra, and kicks him in the chest.
+
+*choice
+  # "Drop it, Grell. You're not getting out."@{show_stat_hints  [Intimidation DC 13]|}
+    *gosub_scene dice_engine roll_skill_check 13 "intimidation" "" "" "" "" ""
+    *if (check_success)
+      He jerks round. He looks at you, standing in front of the only door. He looks at the window, and Lyra is already there with a dagger in her hand.
+
+      "You'd have to get past one of us," you tell him. "I wouldn't try her."
+
+      Grell puts the pillow down, squares it up neatly on the blanket, and sits.
+
+      *if (tc_warned)
+        Feet go clattering away down the lane. His friend has decided to go home.
+
+      *page_break Tie his hands…
+      *goto tc_talk
+    He jerks round. He looks at you, and at the door behind you. "I think I am, you know," he says. He throws the pillow in your face, and then there's a knife in his hand.
+
+    *if (tc_warned)
+      Out on the stair, somebody heavy starts to run.
+
+    *page_break Defend yourself…
+    *goto tc_fight
+  # Go for him while his back's turned. [Fight, with surprise]
+    *set tc_edge "surprise"
+    You're on him before he can turn round. The pillow goes one way and the two of you go the other, into the net racks.
+
+    *if (tc_warned)
+      Out on the stair, somebody heavy starts to run.
+
+    *page_break Hold on to him…
+    *goto tc_fight
+
+*comment ====================================================================================
+*comment THE CHASE: one roll. A miss costs 1d6 HP (never the last one); he finds the stair blocked and turns round. He never gets away.
+*comment ====================================================================================
+
+*label tc_chase
+*set scenery_subplace "dredge_upper_gangways"
+*comment The title only when the last page was inside Ede's room or outside her door; the stair page already printed it.
+*if (not(tc_outside))
+  [b]◈ THE UPPER GANGWAYS[/b]
+  *line_break
+Grell runs well for a man of fifty, and he knows these walkways. He goes over a plank bridge, around a chimney, and under somebody's washing line.
+
+*if (weather_wet)
+  The boards are slick with rain, and every corner tries to throw you into the canal.
+
+Ahead of him the walkway bends toward the far stair. If he reaches it, he's down in the lanes and gone. There's a gap between the roofs on your left that would cut off the corner, if you can make it across.
+*gosub_scene dungeon dg_spell_source "jump" "Jump" 0 "spell"
+*temp tc_jump_can dg_ss_can
+*temp tc_jump_tag dg_ss_tag
+*temp tc_h_gap ""
+*if (show_stat_hints)
+  *set tc_h_gap " [Athletics or Acrobatics DC 13]"
+  *if (tc_late)
+    *set tc_h_gap " [Athletics or Acrobatics DC 13, Disadvantage]"
+
+*choice
+  # Jump the gap.${tc_h_gap}
+    *set tc_outside true
+    *if (tc_late)
+      *set disadvantage true
+    *gosub_scene dice_engine roll_skill_check 13 "athletics" "" "acrobatics" "" "" ""
+    *if (check_success)
+      You take the gap at a run. Your chest hits the far edge, your fingers find the gutter, and you roll up onto the walkway just as he comes around the corner.
+
+      He stops so fast he nearly falls. Behind him, Lyra has the other end of the boards.
+
+      "It's a long way down," you tell him, when you've got the breath for it. "Give it up."
+
+      Grell looks over the rail at the canal, and at the two of you. He sighs, and takes out a knife.
+
+      *if ((tc_warned) and (not(tc_late)))
+        The big man with the club hauls himself up over the rail next to him.
+
+      *page_break Defend yourself…
+      *goto tc_fight
+    You take the gap at a run, and your foot goes straight through the edge of the far roof. You hang on. By the time you've pulled your leg out of the hole and crawled up onto the boards, there's blood running down your shin and Grell is at the far stair.
+    *if ((not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id)))
+      *temp tc_fall 3
+      *rand tc_fall 1 6
+      *set hp_current - tc_fall
+      *if (hp_current < 1)
+        *set hp_current 1
+      *set stat_bump_locked true
+      *set locked_stat_bump_page_id page_id
+    [b][🩸 You went through the roof: HP ${hp_current} / ${hp_max}][/b]
+
+    *if (not(tc_late))
+      Two of Ede's lookouts are standing on the top step with a boathook held across it. "Where are you off to in such a hurry?" one of them asks him.
+
+    *if (tc_late)
+      A big man in a nightshirt is standing on the top step with a boathook held across it, and half the building is on the stair behind him. "Was that you, hurting Ede?" he asks.
+
+    "Don't let him past you!" Lyra shouts. She catches up with you, out of breath, and pulls you onto your feet.
+
+    Grell looks at the boathook, and then he turns round and looks at the two of you. A knife slides out of his sleeve.
+
+    *if ((tc_warned) and (not(tc_late)))
+      Behind him, the big man with the club hauls himself up over the rail.
+
+    *page_break Defend yourself…
+    *goto tc_fight
+  *if (tc_jump_can)
+    # Clear the gap in one bound. [${tc_jump_tag}]
+      *set tc_outside true
+      *gosub_scene dungeon dg_spell_source "jump" "Jump" 0 "spell"
+      *gosub_scene dungeon dg_spell_cast "jump"
+      You whisper the spell and run straight at the edge. The gap goes by a long way underneath you, and your feet come down on the walkway just as he comes around the corner.
+
+      He stops so fast he nearly falls. Behind him, Lyra has the other end of the boards.
+
+      "I can do that all night," you tell him. "Give it up."
+
+      Grell looks over the rail at the canal, and at the two of you. He sighs, and takes out a knife.
+
+      *if ((tc_warned) and (not(tc_late)))
+        The big man with the club hauls himself up over the rail next to him.
+
+      *page_break Defend yourself…
+      *goto tc_fight
+
+*comment ====================================================================================
+*comment THE FIGHT: Grell (taken alive) and, if he was warned, his hired man. Lyra fights beside the player. The player can die.
+*comment ====================================================================================
+
+*label tc_fight
+*set scenery_combat_place "dredge_ede_room"
+*set combat_open_sky false
+*if (tc_outside)
+  *set scenery_combat_place "dredge_upper_gangways"
+  *set combat_open_sky true
+*set combat_player_can_die true
+*set combat_is_nonlethal false
+*set combat_nonlethal_slot 1
+*set combat_leader_slot 1
+*set combat_no_morale true
+*set combat_player_surprise (tc_edge = "surprise")
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_type "cover"
+*set combat_terrain1_position 2
+*if (tc_outside)
+  *set combat_terrain2_type "chokepoint"
+  *set combat_terrain2_position 3
+*else
+  *set combat_terrain2_type "difficult_terrain"
+  *set combat_terrain2_position 3
+*set combat_ally_lib_1 "lyra"
+*set combat_ally1_range 3
+*set combat_lib_1 "knifeman"
+*set combat_enemy_name_override "Joss Grell"
+*set combat_enemy_epithet_override "Grell"
+*set combat_enemy_hp_override 24
+*set combat_enemy_ac_override 13
+*set combat_enemy_atk_override 5
+*set combat_enemy_range 1
+*temp tc_two ((tc_warned) and (not(tc_late)))
+*if (tc_two)
+  *set combat_lib_2 "maceman"
+  *set combat_enemy2_name_override "Hired Man"
+  *set combat_enemy2_epithet_override "the hired man"
+  *set combat_enemy2_hp_override 14
+  *set combat_enemy2_ac_override 12
+  *set combat_enemy2_range 2
+*gosub_scene combat fight_library
+*set scenery_combat_place ""
+*set combat_player_can_die false
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_location_name "The Upper Gangways"
+  *set death_enemy_epithet "Joss Grell"
+  *goto_scene death death_screen
+*set tc_man "none"
+*if (tc_two)
+  *set tc_man "ran"
+  *if (combat_enemy2_hp <= 0)
+    *set tc_man "down"
+*set tc_lyra_down (combat_ally1_hp <= 0)
+*if (combat_outcome = "fled")
+  *goto tc_fight_fled
+Grell goes down on his knees with one hand pressed to his side. The other one opens, and the knife drops out of it. "That's enough," he says, breathing hard. "I'm done. That's enough."
+
+*if (tc_man = "ran")
+  His hired man takes one look at him and runs.
+
+*if (tc_man = "down")
+  His hired man is lying on his face behind him, and he isn't getting up.
+
+*if (tc_lyra_down)
+  Lyra drags herself up off the floor, with one arm held tight against her ribs.
+
+Lyra kicks the knife away. Her hands are shaking. "Tie him up," she says to you. "Please. Before I do something."
+
+*if (tc_outside)
+  *page_break Get him into Ede's room and tie his hands…
+  *goto tc_talk
+*page_break Sit him on the bed and tie his hands…
+*goto tc_talk
+
+*comment The player ran: Lyra finishes it alone. No talk, no choice and no purse.
+*label tc_fight_fled
+*set scenery_subplace "dredge_upper_gangways"
+*set tc_fled true
+*set tc_outside true
+*if (tc_ending = "none")
+  *set tc_ending "killed"
+  *set lyra_bond + 1
+You break away and run. Behind you there's a crash, and Lyra cries out.
+
+When you get back to her, she's sitting against the wall with blood running down her sleeve and her dagger in her lap. Grell is lying on his face an arm's length away, and he's dead.
+
+*if (tc_man = "ran")
+  His hired man has run for it.
+
+"I shouted for you," she says. "I turned round, and you'd gone."
+
+"I know. I'm sorry. Let me see that arm."
+
+She holds it out, and looks the other way while you tie it up. "I wanted to ask him if Anneth woke up," she says. "I had it all ready. And then he came at me, and there wasn't time."
+
+*page_break Help her up…
+The lanterns of the night patrol are coming along the canal, and the two of you go down to meet them.
+
+"He came to kill Ede Marrick," Lyra tells them, "and I stopped him." She leaves out the part where you ran. They wrap him in a blanket and carry him away.
+*if (tc_man = "down")
+  They come back for the one with the club.
+
+*goto tc_end_patrol
+
+*comment ====================================================================================
+*comment GRELL TALKS, AND LYRA DECIDES
+*comment ====================================================================================
+
+*label tc_talk
+*set tc_stage "caught"
+*set scenery_subplace "dredge_ede_room"
+*temp tc_t_paid false
+*temp tc_t_debt false
+*temp tc_t_ede false
+*temp tc_t_wake false
+*if (tc_outside)
+  [b]◈ EDE MARRICK'S ROOM[/b]
+  *line_break
+
+Lyra lights the lamp. Grell sits on the edge of the bed with his hands tied, and he has somehow managed to straighten his collar.
+
+*if (tc_ede_hurt)
+  A neighbour has taken the children in. Two more are carrying Ede down to the healer on a door, and you can hear her telling them how to do it.
+
+"You must be the niece," he says to Lyra. "You've got her hair."
+
+She slaps him so hard that the bed shakes. "You don't talk about her hair," she says.
+
+"No. I beg your pardon," says Grell.
+
+*label tc_talk_menu
+*choice
+  *if (not(tc_t_paid))
+    # "Who paid you to kill Anneth?"
+      *set tc_t_paid true
+      "We've seen your name in Severin Morvath's accounts," you say. "Three crowns. I want to hear you say what they were for."
+
+      "For her aunt. He wanted it to look natural." He tells you as if you'd asked him the price of fish. "And I was to bring him whatever thread was in her workbox."
+
+      "Didn't you want to know why?"
+
+      "I've found it's better not to. He said she was a spinner, and she'd become a problem. I thought perhaps she'd stolen from him."
+
+      "She made thread," says Lyra. "She sat up half the night making thread, so her children could eat."
+
+      "Well," says Grell. "He didn't tell me that."
+
+      *goto tc_talk_menu
+  *if (not(tc_t_debt))
+    # "Why did you say she owed money?"
+      *set tc_t_debt true
+      "She never owed that money," you say. "You sat down and made it up, days before you touched her. What for? You'd already been paid."
+
+      "So that nobody would ask." He looks pleased to be asked. "People ask about a murder. Nobody asks about rent. They think she worried herself to death, and then they want to know who's getting the room."
+
+      "You say that like you've had practice. How many others are there?"
+
+      Grell looks at the lamp. "I'd sooner not say," he tells you.
+
+      *goto tc_talk_menu
+  *if (not(tc_t_ede))
+    # "And Ede? What did she ever do to you?"
+      *set tc_t_ede true
+      "She's an old woman who mends nets," you say. "She made you tea."
+
+      "She did. It was very good tea." He sounds sorry about it. "But she'd seen me come out of there, and she told me so herself. I couldn't leave it, could I? She talks to everybody."
+
+      "She's looked after those children every day since you killed their mother," Lyra says. "Where did you think they were going to sleep tomorrow?"
+
+      "I hadn't thought about it," says Grell.
+
+      *if (tc_late)
+        "They were in here," you tell him. "Nell saw you. She's nine."
+
+        For the first time, he looks away.
+
+      *goto tc_talk_menu
+  *if (not(tc_t_wake))
+    # Let Lyra ask him what she wants to know.
+      *set tc_t_wake true
+      You look at Lyra. She's standing with her back against the wall, and it takes her two tries to get it out.
+
+      "Did she wake up?"
+
+      "No," says Grell.
+
+      "Don't you lie to me."
+
+      "I'm not. She was tired. She slept through all of it." He thinks about it. "The little girl turned over in the next room, so I waited until she'd settled. Then I finished, and I went home."
+
+      Lyra turns round and puts her forehead against the wall. You move between her and the bed, so that he can't look at her.
+
+      "You knew they were in there," you say to him. "You heard her, and you carried on."
+
+      "I was very quiet," says Grell.
+
+      *goto tc_talk_menu
+  *if (not(tc_purse))
+    # Search him.
+      *if (not(tc_purse))
+        *set tc_purse true
+        *set currency_add_amount 120
+        *gosub_scene economy currency_add
+        *gosub_scene equipment grant_gear "lockpick_set" 1
+      You go through his clothes while Lyra watches his hands. He's got lockpicks in a leather roll, and a purse with a gold crown and two silver marks in it.
+
+      *if (tc_has_key)
+        You take the key ring off his belt. Angel's old key is still on it.
+
+      *if (not(tc_has_key))
+        You take the key ring off his belt too.
+
+      "Is this what's left of your three crowns?" you ask him.
+
+      [b][💰 Found: 1 Gold Crown, 2 Silver Marks and a Lockpick Set][/b]
+
+      *goto tc_talk_menu
+  # "I've heard enough. Lyra?"
+    *goto tc_choice
+
+*label tc_choice
+Lyra takes you over to the window and lowers her voice.
+
+"I want to kill him," she says. "I've thought about it every night for months. I could do it right now, and go home and sleep." She looks back at the bed. "And then Nell's going to ask me what happened to him. She asks about everything. And I'd have to tell her I killed a man with his hands tied."
+
+*if (tc_proof_book)
+  She touches the folded page inside her jerkin. "And we've got this. They'd have to listen to us."
+
+*if (not(tc_proof_book))
+  "But if we take him in, what have we got?" she says. "They'll have him for Ede. Who's going to believe us about my aunt?"
+
+"What do you think?" she asks you. "Be honest."
+*temp tc_dc 14
+*if (tc_ede_told)
+  *set tc_dc 12
+*if (tc_proof_book)
+  *set tc_dc 11
+*temp tc_sure (lyra_bond >= 22)
+*temp tc_h_watch ""
+*if ((show_stat_hints) and (not(tc_sure)))
+  *set tc_h_watch " [Persuasion DC ${tc_dc}]"
+
+*choice
+  # "Take him to the Watch."${tc_h_watch}
+    *if (not(tc_sure))
+      *gosub_scene dice_engine roll_skill_check tc_dc "persuasion" "" "" "" "" ""
+      *if (not(check_success))
+        "Take him to the Watch," you say. "He's caught. Let them do the rest of it."
+
+        "When she died, they didn't even send anyone." She puts her hand on your arm for a moment. "I did ask you, and I know you mean it. But I can't hand him over and go home and wonder. I'm sorry."
+
+        *goto tc_end_killed
+    "Take him to the Watch," you say. "You asked me, so that's what I think. Nell's lost her mum, and she's going to want to know what you did tonight. I'd like you to be able to tell her."
+
+    Lyra wipes her nose on her wrist. She looks at the bed for a while.
+
+    "She'd know if I lied to her," she says. "She always knows." Then she walks back to him and pulls him up by the arm. "Get up. You're going for a walk."
+
+    *page_break Walk him up to the Port Watch…
+    *goto tc_end_watch
+  # "I won't stop you."
+    "I won't stop you," you tell her. "I heard what he said. If she'd been my family, I'd want to do it too."
+
+    Lyra nods slowly. "You can wait outside, if you want. I won't think any less of you."
+
+    "I'll stay."
+
+    *goto tc_end_killed
+  # "It's up to you. I'm with you either way."
+    "I can't decide that for you," you say. "She was your aunt. Whatever you do, I'm with you, and I'll sit next to you when you tell Nell."
+
+    *if (tc_proof_book)
+      Lyra takes the page out and looks at it. "I want them to read this out," she says. "I want somebody to stand up in front of people and say what he did to her." She folds it up again, and walks back to the bed. "Get up, Grell. We're going to the Watch."
+
+    *if (not(tc_proof_book))
+      "They'd never even say her name," says Lyra. "He'd stand up there and talk about Ede, and nobody would know there was ever anyone else." She shakes her head. "No. I can't do that."
+
+    *if (tc_proof_book)
+      *page_break Walk him up to the Port Watch…
+      *goto tc_end_watch
+    *goto tc_end_killed
+
+*comment ====================================================================================
+*comment THE ENDINGS: killed, court (with the rent page), court_weak (without it). tc_done_day opens the last scene two days later.
+*comment ====================================================================================
+
+*label tc_end_killed
+*if (tc_ending = "none")
+  *set tc_ending "killed"
+  *set lyra_bond + 4
+Grell sees her face when she turns round. "I can pay you," he says. "I can get you more than three crowns."
+
+"Her name was Anneth," says Lyra.
+
+She does it with her dagger, and she does it quickly. Afterwards she cuts the cord off his wrists, and drops it out of the window into the canal.
+
+*page_break Follow her out to the stair…
+*set scenery_subplace "dredge_upper_gangways"
+[b]◈ THE UPPER GANGWAYS[/b]
+*line_break
+She sits down on the top step, and you sit down next to her. She's looking at her hands.
+
+"I thought I'd feel better," she says. "I do, a bit. I feel sick as well."
+
+"I'd worry about you if you didn't."
+
+"Stay here a minute. You don't have to say anything."
+
+You stay until the lanterns of the night patrol come along the canal, and the two of you go down to meet them. A man broke into Ede Marrick's room to kill her, Lyra tells them, and you stopped him. They wrap him in a blanket and carry him away.
+
+*if (tc_man = "down")
+  They come back for the one with the club.
+
+*label tc_end_patrol
+*comment Set once: the clock below can pass midnight, and a replay of this page would stamp the next day.
+*if (not(tc_stage = "home"))
+  *set tc_stage "home"
+  *set tc_done_day campaign_day
+*set minutes_to_pass 45
+*set time_advance_call_id "tc_patrol"
+*gosub tc_advance
+
+*if (tc_ede_hurt)
+  "Is the old lady all right?" one of them asks you. "She will be," you say. "Go and look at what he did to her arm, if you want to know what sort of man he was."
+
+*if (not(tc_ede_hurt))
+  "We'll want a word with the old lady," one of them says. "She'll want one with you," says Lyra.
+
+*page_break Walk Lyra back to the Open Hand…
+*goto tc_to_lanes
+
+*label tc_end_watch
+*set scenery_subplace "civic_port_watch"
+*set minutes_to_pass 45
+*set time_advance_call_id "tc_watch"
+*gosub tc_advance
+*if (not(tc_proof_book))
+  *goto tc_end_court_weak
+*if (tc_ending = "none")
+  *set tc_ending "court"
+  *set lyra_bond + 6
+[b]◈ THE PORT WATCH[/b]
+*line_break
+It's a long walk up to Civic Heights, and Grell says good evening to everybody you pass. At the gatehouse a sentry opens the hatch, holds up his lantern, and looks at the three of you.
+
+"This is Joss Grell," you tell him. "He went to kill an old woman in Dredge-End tonight, and we caught him at it. He's killed another one before her, for money."
+
+*if (tc_man = "down")
+  "There's another one lying up on the gangways," you add. "He came at us with a club."
+
+"That's a lot to say about somebody," says the sentry. "Can you prove it?"
+
+Lyra unfolds the page and holds it up to the lantern. "That's my aunt's rent. Her name was Anneth. That line there is his writing. He put her down for a debt, and six days later he killed her. And there's a man called Simeon Penn who's got the accounts of the one who paid him. He'll come and swear to them."
+
+The sentry reads it twice, moving his lips. Then he looks at Grell. "Is that your writing?"
+
+"It does look like it," Grell admits.
+
+"Sergeant!" the sentry shouts over his shoulder. "Sergeant, you'll want to see this!"
+
+*page_break Wait with Lyra until they take him in…
+*set tc_stage "home"
+*set tc_done_day campaign_day
+Lyra watches until the cell door has closed behind him. Then she lets go of your sleeve.
+
+"They wrote her name down," she says. "He asked me how to spell it."
+
+"I saw. You did that really well."
+
+"I'd have gone down to the Lantern with a knife, if you hadn't talked me out of it." She blows out her cheeks. "Come on. I've got to go and wake Angel up, and she's going to be horrible about it."
+*gosub_scene dice_engine heroic_award "three_crowns_court"
+
+*page_break Walk back down to Dredge-End…
+*goto tc_to_lanes
+
+*label tc_end_court_weak
+*if (tc_ending = "none")
+  *set tc_ending "court_weak"
+  *set lyra_bond + 2
+[b]◈ THE PORT WATCH[/b]
+*line_break
+It's a long walk up to Civic Heights, and Grell says good evening to everybody you pass. At the gatehouse a sentry opens the hatch, holds up his lantern, and looks at the three of you.
+
+"This is Joss Grell," you tell him. "He went to kill an old woman in Dredge-End tonight, and we caught him at it. He's killed another one before her, for money."
+
+*if (tc_man = "down")
+  "There's another one lying up on the gangways," you add. "He came at us with a club."
+
+"The one tonight, I can do," says the sentry, writing. "You both saw it?"
+
+"We both did."
+
+"And the other one?"
+
+"My aunt. Anneth," says Lyra. "He told us. He sat there and told us all about it."
+
+"I was frightened," says Grell. "I'd have said anything."
+
+The sentry scratches his neck. "Have you got something on paper? Anything?"
+
+"He wrote a false debt against her in the rent book," you say. "The office has got it. You'd have to be quick."
+
+"I'll send somebody in the morning," the sentry says, and he seems to mean it.
+
+*page_break Wait with Lyra until they take him in…
+*set tc_stage "home"
+*set tc_done_day campaign_day
+"In the morning," says Lyra, as you walk back down the hill. "The office will have that page on the fire by breakfast."
+
+"Maybe they won't have heard yet."
+
+"They'll have heard." She walks on for a bit. "He'll go down for Ede. That's something. I just wanted them to say my aunt's name."
+
+"We'll say it," you tell her.
+
+She puts her arm through yours, and leaves it there all the way to the bottom.
+
+*page_break Walk back down to Dredge-End…
+*goto tc_to_lanes
+
+*comment ====================================================================================
+*comment THE LAST SCENE: Anneth's rooms, two days later (the Upper Gangways, Morning to Dusk)
+*comment ====================================================================================
+
+*label tc_eat
+*set minutes_since_meal 0
+*set neglect_damage_hunger 0
+*set hunger_stage "Fed"
+*gosub_scene calendar recalc_hp_from_neglect
+*return
+
+*label tc_home
+*set scenery_subplace "dredge_anneth_rooms"
+*set minutes_to_pass 30
+*set time_advance_call_id "tc_home"
+*gosub tc_advance
+[b]◈ ANNETH'S ROOMS[/b]
+*line_break
+The door across the landing from Ede's stands wide open, and so does the window. There's a big loom in the first room, and a pot of something with onions in it on the hearth. Lyra is on her knees, scrubbing the floor.
+
+*if (tc_fled)
+  She's doing it one-handed. Her other arm is wrapped in a clean bandage.
+
+"You came!" says Pip, and runs at your legs.
+
+Lyra gets up and dries her hands. "We've moved back in. All of us. I told Angel she can have her loft back."
+
+*if (not(tc_ede_hurt))
+  "She's scrubbed that bit twice," says Ede, from the good chair. "Sit down, before she starts on you."
+
+*if (tc_ede_hurt)
+  "Ede's in bed across the way," she says. "Her arm's in two splints, and she's running the whole building from her pillow. You're to go in and see her after, and bring something sweet."
+
+*if (tc_ending = "court")
+  "They've had the hearing," she goes on. "Simeon swore to the accounts. He was shaking like a leaf. And then the magistrate read my aunt's page out, all of it, with her name and the date." She has to stop for a moment. "Hard labour, for life. For her and for Ede."
+
+*if (tc_ending = "court_weak")
+  "They've had the hearing," she goes on. "Fifteen years' hard labour, for Ede. They sent for the rent book, and somebody had cut my aunt's page out of it. The office says it was never there." She wrings the cloth out, hard. "He'll be an old man when he gets out. I'll still know his face."
+
+*if ((tc_ending = "killed") and (not(tc_ede_hurt)))
+  "The Watch came and talked to Ede," she says. "She gave them such an earful that they thanked me and left."
+
+*if ((tc_ending = "killed") and (tc_ede_hurt))
+  "The Watch went in to see Ede," she says. "They took one look at her, and then they shook my hand."
+
+*page_break Make room for somebody in the doorway…
+*if (tc_met_cobb)
+  Cobb is standing there with his hat in his hands. "I won't stop long," he says.
+
+*if (not(tc_met_cobb))
+  You've seen him before, on this landing: the lean man in the steward's apron, who came after Lyra for the five silver. He has his hat in his hands. "I'm Cobb," he says to you. "I won't stop long."
+
+*if (tc_proof_book)
+  "This is yours," he tells Lyra, and he counts three silver marks onto the table. "That's what he made up. The other two were rent you really owed, so I can't give you those. I would if I could."
+
+  Lyra looks at the coins. "Did the office send you?"
+
+  "The office doesn't know yet." He turns his hat round. "I've been through the whole book. There's four more in his writing, going back years. I'm going to see those families next. I thought you'd want to know."
+
+  "Thank you," says Lyra. She means it, and he goes red. "Have you eaten?"
+
+*if (not(tc_proof_book))
+  "I went to look for your aunt's page," he tells Lyra. "I was going to bring you back what he made up. Somebody had cut it out, and the office won't hear a word about it." He's talking to his hat. "I had that book in my hands every day, and I never once asked whose writing it was. I'm ashamed of myself."
+
+  Lyra looks at him for a while. "You did ask them to go easy on us," she says. "Have you eaten?"
+
+*page_break Let Lyra find him a bowl…
+*set tc_met_cobb true
+Nell is sitting by the loom with a wooden workbox on her knees. It has stood there empty since the morning her mother died. The Watch found a bundle in Grell's room, and she's putting things back where they go: the scissors, a paper of needles, a child's sleeve, half sewn.
+
+"That was going to be for Pip," she tells you. "It's too small for him now."
+
+"It's lovely work," you say. "Look how tiny those stitches are."
+
+"She was good at it." Nell lays the sleeve in the box, and then she looks straight up at you. "Did he say sorry? The man?"
+
+*choice
+  # "No. He didn't."
+    "No," you tell her. "He didn't. I wish I could tell you he did."
+
+    Nell thinks about that. "Good," she says. "Then I don't have to forgive him." She closes the lid, and moves over to make room for you on the bench.
+
+    *goto tc_home_window
+  # "He did, at the end."
+    "He did," you tell her. "At the end."
+
+    Nell looks at you for a long time. "You're being nice," she decides, and she pats your hand. "It's all right. Lyra does that too."
+
+    *goto tc_home_window
+  # "I think you should ask Lyra that."
+    "You should ask Lyra that one," you tell her. "She was there, and she'll tell you the truth."
+
+    Nell twists round. "Lyra? Did he say sorry?"
+
+    Lyra puts down the ladle. She comes over and sits on the floor in front of her. "No, love," she says. "He wasn't sorry at all."
+
+    Nell nods as if that's what she'd thought, and leans her head on Lyra's shoulder.
+
+    *goto tc_home_window
+
+*label tc_home_window
+*page_break Let Pip show you everything he owns…
+It takes a while. When he's finished, Lyra comes and leans on the windowsill next to you.
+
+"I told Simeon I'm done," she says. "He wants to find out who that thread was for. I hope he does. I only ever wanted the man who did it."
+
+"I think you've earned a rest from it," you say. "What are you going to do now?"
+
+"I'm leaving the company. I've already told Vane." She says it quietly, with one eye on the children. "I only signed up so I could send money home. If I get killed on some march, those two have got nobody."
+
+"What will you live on?"
+
+"Angel's giving me work. She says I know good silver from bad. I ought to, I stole enough of it." She watches Nell push Pip off the bench. "I'm home every night that way. I've got to learn how to cook. Anneth could cook, and weave, and shout at me, all at once. I can just about do the shouting."
+
+"They already do what you tell them. That's half of it."
+
+"They do not."
+
+*comment No purse, or too little left of it to hand over.
+*if ((not(tc_purse)) or ((((gold * 100) + (silver * 10)) + copper) < 120))
+  *page_break Help her lay the table…
+  *goto tc_home_end
+*choice
+  # Give her Grell's purse for the children. [1 Gold Crown, 2 Silver Marks]
+    *if (not(tc_coin_given))
+      *set tc_coin_given true
+      *set currency_add_amount (0 - 120)
+      *gosub_scene economy currency_add
+      *set lyra_bond + 2
+    You put the purse down on the sill between you. "I took that off him," you tell her. "It ought to go to those two."
+
+    Lyra opens it, and then she looks up at you quickly. "${name}, that's two months' pay."
+
+    "Then Pip can have a shirt that fits him."
+
+    She laughs, and has to wipe her eyes halfway through. "I'm not going to argue with you," she says. "I'd only lose."
+
+    *goto tc_home_end
+  # Hold on to Grell's purse.
+    *goto tc_home_end
+
+*label tc_home_end
+*if (not(tc_fled))
+  "I'm no good at this," Lyra says. "So I'm going to say it once, and you can't make a face." She looks at the floor, and then makes herself look at you. "You lent me five silver when you hardly knew me. You went down into Angel's cellar with me, and you came up here with me. I haven't got anyone else who'd do that. So thank you."
+
+  "You'd do the same for me."
+
+  "I would," she says. "I wouldn't have, when we met. But I would now."
+
+*if (tc_fled)
+  "I'm no good at this," Lyra says. "So I'm going to say it once, and you can't make a face." She looks at the floor, and then makes herself look at you. "You ran off and left me with him. I was really angry with you. I still am, a bit. But you lent me five silver when you hardly knew me, and you came up here when I asked you to, and he's dead, and we're home. So thank you."
+
+  "I should have stayed," you tell her.
+
+  "Yes, you should." She gives you a push with her good arm. "Stay next time."
+
+"It's burning!" Nell shouts from the hearth, and it is. There's just enough for everybody once Lyra has scraped the bottom off the pot. Pip has put out a bowl and a spoon for you, and he's very strict about where you sit.
+
+*page_break Stay until the bowls are empty…
+*gosub tc_eat
+*if (not(tc_ede_hurt))
+  Cobb goes off to finish his rounds, and Ede takes the children across the landing to pick out a blanket each.
+
+*if (tc_ede_hurt)
+  Cobb goes off to finish his rounds, and Nell and Pip carry a bowl across the landing to Ede, very slowly.
+
+Lyra shuts the door behind them. Then she lies down on the floor next to the loom, and reaches up inside the frame as far as her shoulder.
+
+"You asked me once what I took from the Oath," she says, with her cheek on the boards.
+
+"You told me it was something they wanted back."
+
+"They did." A peg squeaks and comes loose. She sits up with a twist of waxed cloth in her hand. "I put it in here the night I ran. I never told Anneth. And then she went and hid that thread under the same loom, and she never told me. We were as bad as each other."
+
+She unwraps it on her knee. It's a ring, broad and plain, made of some dark metal, and it's warm when she drops it into your palm, as if somebody had only just taken it off.
+
+"The man I used to steal for wore that," says Lyra. "People said you couldn't put a knife in him. I've met a man who tried. He said the blade just slid off, like he'd stabbed a wet stone."
+
+"And you stole it from him."
+
+"He was asleep in his chair. I was showing off." She rubs one of the scars on her arm. "When Anneth died, I thought they'd come here looking for it. I thought I'd got her killed. I'd lie there every night thinking it, right up until you brought me that letter case."
+
+"It wasn't you, Lyra."
+
+"I know. I only know because of you." She folds your fingers shut over the ring. "So that's yours now."
+*temp tc_r_oath false
+*temp tc_r_sell false
+*temp tc_r_wear false
+
+*label tc_home_ring_menu
+*choice
+  *if (not(tc_r_oath))
+    # "Won't the Oath want it back?"
+      *set tc_r_oath true
+      "You live right on their doorstep," you say. "Won't they want this back?"
+
+      "He told everybody he'd dropped it down a drain. He'd sooner look careless than robbed." She holds up her arm, with the scars on it. "He sent one man after me, on the quiet. They're both dead now. Angel's asked around, and as far as anybody knows, it's still down there."
+
+      "And you?"
+
+      "If anybody wanted me, they'd have knocked by now." Lyra shrugs. "I'm done hiding from them."
+
+      *goto tc_home_ring_menu
+  *if (not(tc_r_sell))
+    # "You could sell this and never work again."
+      *set tc_r_sell true
+      "I nearly did, when Cobb wanted that five silver," she says. "I'd have got a tenth of what it's worth, and all his old friends asking me where I found it. I was sitting in the barracks trying to work out who to take it to. And then you walked in with the money."
+
+      "So I owe Cobb for this."
+
+      She snorts. "Don't tell him. He'll want to write it in the book."
+
+      *goto tc_home_ring_menu
+  *if (not(tc_r_wear))
+    # "Are you sure you don't want to wear it yourself?"
+      *set tc_r_wear true
+      "What for? I'm going to be weighing spoons for Angel," says Lyra. "You're the one who goes down holes with things living in them."
+
+      "You've got a point."
+
+      "I've got lots of points. Put it on."
+
+      *goto tc_home_ring_menu
+  # Put the ring on.
+    *goto tc_home_ring_take
+
+*label tc_home_ring_take
+*comment It goes on a bare finger, or takes the place of the second ring, which stays in the pack.
+*if (not(has_slipknife_ring))
+  *set has_slipknife_ring true
+  *if (equipped_ring1_id = "none")
+    *gosub_scene equipment equip_ring "1" "slipknife_ring"
+  *else
+    *gosub_scene equipment equip_ring "2" "slipknife_ring"
+*set tc_stage "done"
+*set tc_finished true
+*comment The clock already moved on this visit, so the level-up count is taken again now the quest is finished.
+*gosub_scene calendar update_hub_condition
+It's loose when you slide it on. Then the metal closes up, gently, until it fits.
+
+Lyra picks up a spoon from the table and throws it at your head. It turns in the air a hand's width from your face, and clatters into the hearth.
+
+"Good. It still works," she says.
+
+"What if it hadn't?"
+
+"It's a spoon, ${name}." She's grinning. Then she opens the door, and shouts across the landing for the children.
+
+[b][💍 Slipknife Ring worn: +1 Armor Class and +1 to all saving throws][/b]
+
+*page_break Say goodbye to all of them…
+*goto tc_to_gangways
+
+*comment ====================================================================================
+*comment VISITS: Anneth's rooms, Afternoon and Dusk, for good. The nine repairs come in order, and each has its own wait after the last.
+*comment ====================================================================================
+
+*comment tc_fix_next: the next job, 1 to 9, or 10 when all are done. tc_fix_ready: it can be done today.
+*label tc_fix_state
+*temp tfs_wait 0
+*set tc_fix_next 10
+*if (not(tc_fix_loom))
+  *set tc_fix_next 9
+  *set tfs_wait 2
+*if (not(tc_fix_settle))
+  *set tc_fix_next 8
+  *set tfs_wait 2
+*if (not(tc_fix_wash))
+  *set tc_fix_next 7
+  *set tfs_wait 3
+*if (not(tc_fix_loft))
+  *set tc_fix_next 6
+  *set tfs_wait 3
+*if (not(tc_fix_roof))
+  *set tc_fix_next 5
+  *set tfs_wait 3
+*if (not(tc_fix_bed))
+  *set tc_fix_next 4
+  *set tfs_wait 2
+*if (not(tc_fix_kitchen))
+  *set tc_fix_next 3
+  *set tfs_wait 2
+*if (not(tc_fix_lock))
+  *set tc_fix_next 2
+  *set tfs_wait 2
+*if (not(tc_fix_shutter))
+  *set tc_fix_next 1
+  *set tfs_wait 0
+*set tc_fix_ready (campaign_day >= (tc_fix_day + tfs_wait))
+*comment The roof is done from outside, so it wants a dry afternoon.
+*if (tc_fix_next = 5)
+  *if (((weather_wet) or (weather_cold)) or (not(time_period = "Afternoon")))
+    *set tc_fix_ready false
+*return
+
+*comment Each job calls this once: the day is stamped, the coin paid, the time spent.
+*label tc_fix_spend
+*params tfx_cost tfx_mins
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set tc_fix_day campaign_day
+  *if (tfx_cost > 0)
+    *set currency_add_amount (0 - tfx_cost)
+    *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*set minutes_to_pass tfx_mins
+*set time_advance_call_id "tc_fix"
+*gosub tc_advance
+*return
+
+*label tc_visit_shut
+*if ((time_period = "Morning") or (time_period = "Midday"))
+  Nobody answers at Anneth's door. A neighbour leans out along the landing to see who's knocking. "She's at the shop," he says. "Try her in the afternoon."
+*else
+  The shutters are closed at Anneth's, and there isn't a light behind them. The children are asleep, and you leave them to it.
+
+*goto tc_to_gangways
+
+*label tc_visit
+*set scenery_subplace "dredge_anneth_rooms"
+*temp tc_v_letters false
+*temp tc_v_sat false
+*temp tc_v_bath false
+*comment tc_visit_page holds the first visit's page, so a replay of that page shows the first visit again.
+*if ((not(tc_visited)) or (tc_visit_page = page_id))
+  *set tc_visited true
+  *set tc_visit_page page_id
+  [b]◈ ANNETH'S ROOMS[/b]
+  *line_break
+  "It's you," says Lyra, and steps back from the door to let you in. "Good. You can help us eat this. I made far too much."
+
+  "What is it?"
+
+  "Fish. I think." She moves a pile of washing off a stool for you. "Pip can write his name now. The P's backwards, but don't tell him, he's really proud of it."
+
+  "I'll act amazed," you promise. "Are you sleeping any better?"
+
+  "Some nights." She sounds surprised to hear herself say it. "I got all the way through, the other night. Nell had to wake me up." She pushes a bowl across to you. "What about you? Sit down and tell me where you've been. Nell's going to ask anyway, and she likes details."
+
+  *goto tc_visit_menu
+[b]◈ ANNETH'S ROOMS[/b]
+*line_break
+*if ((campaign_day modulo 4) = 0)
+  Nell has a little wooden frame on her knees, and she's weaving a strip of plain cloth on it about as wide as your hand. Lyra is picking burrs out of Pip's hair while he complains.
+*if ((campaign_day modulo 4) = 1)
+  Lyra has an old bowstring in her fingers and is rubbing wax into it. She hooks a stool out for you with her foot.
+*if ((campaign_day modulo 4) = 2)
+  Pip has built a ship out of two chairs and a blanket. You have to ask the captain for permission to come aboard.
+*if ((campaign_day modulo 4) = 3)
+  Something is boiling over. Lyra waves you in with a wet cloth and goes back to swearing at the pot.
+
+*gosub tc_fix_state
+*if (not(tc_fix_ready))
+  *if (tc_fix_next = 2)
+    Vael is still making the new lock. Until it's done, Lyra wedges a chair under the door handle at night.
+  *if (tc_fix_next = 3)
+    The iron arm for the hearth is on order, so the pot still hangs straight over the flames.
+  *if (tc_fix_next = 4)
+    Angel has promised Lyra some planks for Pip's bed. She says she's still finding them.
+  *if (tc_fix_next = 5)
+    There's a hole in the loft roof to see to next. It wants new shingles, a bucket of pitch and a dry afternoon.
+  *if (tc_fix_next = 6)
+    The new boards for the loft are standing along the wall to dry out.
+  *if (tc_fix_next = 7)
+    Lyra is after half a wine barrel to make a tub out of, and the vintner won't be hurried.
+  *if (tc_fix_next = 8)
+    They're breaking up an old ferry down at the Boat-Sheds, and Lyra has asked them for the passengers' bench.
+  *if (tc_fix_next = 9)
+    Nell is winding thread for the big loom. There's a full basket beside her, and another one still to do.
+
+*label tc_visit_menu
+*gosub tc_fix_state
+*temp tc_coin (((gold * 100) + (silver * 10)) + copper)
+*choice
+  *if (not(tc_supper_day = campaign_day))
+    # Eat with them. [~30 min]
+      *set tc_supper_day campaign_day
+      *set minutes_to_pass 30
+      *set time_advance_call_id "tc_supper"
+      *gosub tc_advance
+      *gosub tc_eat
+      The food is hot, and there's plenty of bread to go with it. Nell asks you about everywhere you've been, and Pip asks if there were bears. Lyra pushes the last piece of crust over to your side of the table.
+
+      *goto tc_visit_menu
+  *if (not(tc_v_letters))
+    # Help Pip with his letters. [~30 min]
+      *set tc_v_letters true
+      *set minutes_to_pass 30
+      *set time_advance_call_id "tc_letters"
+      *gosub tc_advance
+      You sit on the floor with Pip and a slate. He leans his whole weight on your arm while he works, with his tongue between his teeth, and holds up each letter for you to admire before he'll start the next one.
+
+      *goto tc_visit_menu
+  *if (not(tc_v_sat))
+    # Sit and talk with Lyra for a while. [~30 min]
+      *set tc_v_sat true
+      *set minutes_to_pass 30
+      *set time_advance_call_id "tc_sit"
+      *gosub tc_advance
+      Nell takes Pip out to fetch water, and you and Lyra sit by the window with your feet on the sill. She tells you about the shop, and the man who tried to pawn his brother's boots while his brother was still looking for them, and what Nell said to the fishmonger. When she runs out, she asks about you, and she listens to the answer.
+
+      *goto tc_visit_menu
+  # Look round the rooms.
+    *if (not(tc_fix_kitchen))
+      The first room is the biggest. The hearth, the table, the good chair and the loom are all in it, and there's just about space to walk between them.
+
+    *if ((tc_fix_kitchen) and (not(tc_fix_settle)))
+      The first room is the biggest. The corner by the hearth is a kitchen now, with a worktable, two shelves, and the iron arm that swings the pot off the fire. The loom takes up the other end.
+
+    *if (tc_fix_settle)
+      The first room is the biggest. There's the kitchen in the corner, with its worktable and shelves. There's the settle, pulled up where it gets the fire on one side and the window on the other. The loom takes up the far end.
+
+    *if (not(tc_fix_bed))
+      Nell and Pip share their mother's bed in the second room.
+
+    *if (tc_fix_bed)
+      Nell has her mother's bed in the second room. Pip has his own, with a bit of space left at the end of it.
+
+    *if (not(tc_fix_roof))
+      There's a hatch in the ceiling of the first room, with a bucket standing under it for the drips. Lyra sleeps on the floor beside the loom.
+
+    *if ((tc_fix_roof) and (not(tc_fix_loft)))
+      A ladder goes up through a hatch to the loft, which is dry and empty. Lyra sleeps on the floor beside the loom.
+
+    *if (tc_fix_loft)
+      A ladder goes up through a hatch to the loft. Lyra's bed stands up there against the warm side of the chimney, between walls packed thick with fleece, and the bolt is on her side of the hatch.
+
+    *if (not(tc_fix_wash))
+      A low door at the back opens on Anneth's old dye room, a narrow lean-to built out over the canal. It's full of stained pots and sacks of old fleece.
+
+    *if (tc_fix_wash)
+      A low door at the back opens on the washroom, a narrow lean-to built out over the canal. The tub is in there, with the copper next to it for hot water, and the floorboards are still blue.
+
+    *goto tc_visit_menu
+  *if ((tc_fix_wash) and (not(tc_v_bath)))
+    # Heat some water and have a bath in the back room. [~30 min]
+      *set tc_v_bath true
+      *set minutes_to_pass 30
+      *set time_advance_call_id "tc_bath"
+      *gosub tc_advance
+      *set minutes_since_wash 0
+      *set hygiene_stage "Clean"
+      *gosub_scene calendar update_hub_condition
+      You light the fire under the copper, and wait for it to steam. There's soap on the sill and a dry cloth on the hook, and the canal laps at the piles underneath you while you scrub. When you pull the plug, the water drops straight down through the floor, and somebody in a passing boat swears at the house.
+
+      [b][🧼 Washed: Hygiene Restored to Clean][/b]
+
+      *goto tc_visit_menu
+  *if ((tc_fix_next = 1) and (tc_fix_ready))
+    # Help Lyra hang the new shutter. [~1 hr]
+      *set tc_fix_shutter true
+      *gosub tc_fix_spend 0 60
+      The old shutter comes off in two pieces. You hold the new one up against the frame while Lyra hammers in the hinges, with three nails in her mouth and one eye shut.
+
+      "Is that straight?" she says round the nails.
+
+      "Straighter than the building is."
+
+      She swings it closed, and then open, and then closed again. "I can't feel the wind," she says. She puts her hand flat against the crack to make sure. "There was always a wind in here. Anneth used to stuff it with rags."
+
+      *goto tc_visit_menu
+  *if ((tc_fix_next = 2) and (tc_fix_ready))
+    *selectable_if (tc_coin >= 10) # Help Lyra fit a new lock. [1 Silver Mark, ~1 hr]
+      *set tc_fix_lock true
+      *gosub tc_fix_spend 10 60
+      The old lock is sunk deep in the door. You dig it out with a chisel, and Lyra carries it to the window and drops it in the canal.
+
+      "He had a key to that," she says.
+
+      The new one came from Vael's in Middle Ward. It's black iron, and as long as your hand. You cut the hole square while she holds the door still with her foot, and when the screws are in she turns the key one way, and then the other, six times. Then she fits a bolt underneath it as well.
+
+      "What about the rent office?" you ask. "Don't they want one?"
+
+      "Cobb can knock." She has three keys on a string. She works one loose and holds it out to you. "One's mine, and one's for Ede. That one's for you. Don't lose it."
+
+      *goto tc_visit_menu
+  *if ((tc_fix_next = 3) and (tc_fix_ready))
+    *selectable_if (tc_coin >= 10) # Help Lyra build a kitchen. [1 Silver Mark, ~1 hr]
+      *set tc_fix_kitchen true
+      *gosub tc_fix_spend 10 60
+      So far the kitchen has been a hook over the fire and a lot of shouting. You put up two shelves, and knock together a worktable out of an old door. Then you and Lyra hang an iron arm in the hearth, one that swings.
+
+      She puts the pot on the end of it, and pushes. It glides out over the hearthstone, away from the flames. She pulls it back in, and pushes it out again.
+
+      "It comes off the fire," she says.
+
+      "That's what it's for."
+
+      "So all this time, I could have just moved it?" She looks at the bottom of the pot, which is black, and then at you. "Don't tell Angel."
+
+      *goto tc_visit_menu
+  *if ((tc_fix_next = 4) and (tc_fix_ready))
+    # Help Lyra build Pip a bed. [~1 hr]
+      *set tc_fix_bed true
+      *gosub tc_fix_spend 0 60
+      Angel has sent round four good planks, and won't say where she got them. You saw, Lyra hammers, and Pip lies down on the floor every few minutes so you can check he still fits.
+
+      "Make it longer," he tells you. "I'm going to be very big."
+
+      "How big?" you ask him.
+
+      "Bigger than you."
+
+      Lyra looks you up and down, and then looks at the planks. "Leave a bit on the end," she says. "Just in case."
+
+      *goto tc_visit_menu
+  *if ((tc_fix_next = 5) and (tc_fix_ready))
+    *selectable_if (tc_coin >= 10) # Help Lyra mend the roof over the loft. [1 Silver Mark, ~2 hrs]
+      *set tc_fix_roof true
+      *gosub tc_fix_spend 10 120
+      There's a loft over the rooms, with a hatch and a ladder. Anneth used to store her wool up there, until the roof went.
+
+      "She asked the office to mend that four years ago," says Lyra. "They said they'd send a man."
+
+      You sit astride the ridge with a bucket of hot pitch, and she hands shingles up to you through the hole. When the last one is down, she has to come out by the hatch and the window to see it. She walks along the roof with her arms out, as easily as if it were the street.
+
+      "What will you do with it?" you ask her, when you're both back inside. It's a good big space, with the brick of the chimney coming up through the middle.
+
+      Lyra lies down flat on the bare boards and looks at the rafters. "I've slept in a barracks, and over a shop, and on that floor down there," she says. "I've never had a door I could shut." She turns her head. "Do you think we could get a bed up that ladder?"
+
+      "In pieces."
+
+      "That'll do."
+
+      *goto tc_visit_menu
+  *if ((tc_fix_next = 6) and (tc_fix_ready))
+    *selectable_if (tc_coin >= 20) # Help Lyra turn the loft into a bedroom. [2 Silver Marks, ~2 hrs]
+      *set tc_fix_loft true
+      *gosub tc_fix_spend 20 120
+      The bed goes up the ladder one leg at a time. You put it against the chimney, where the bricks are warm. Then Lyra drags up the sacks of Anneth's old fleece, and packs it between the rafters and under the floor, armful after armful, while you come along behind her and nail boards over it.
+
+      "That should stop the draught," you say.
+
+      "I want to know if it stops the noise. You can hear everything in this building. I know what the man downstairs says to his cat." She pushes you toward the ladder. "Go and stand with Ede. I'll shout."
+
+      You climb down. The hatch shuts, and the bolt slides across. Ede is in the good chair, and the two of you look at the ceiling and wait. After a while the hatch opens, and Lyra's head comes through it upside down, very red in the face.
+
+      "Well?" she says.
+
+      "Have you started yet?" you ask her.
+
+      "I've been yelling my head off!"
+
+      "I can hear a mouse change its mind on this landing," says Ede, "and I didn't hear that."
+
+      Lyra looks extremely pleased with herself. The hatch shuts again.
+
+      *goto tc_visit_menu
+  *if ((tc_fix_next = 7) and (tc_fix_ready))
+    *selectable_if (tc_coin >= 20) # Help Lyra turn the dye room into a washroom. [2 Silver Marks, ~2 hrs]
+      *set tc_fix_wash true
+      *gosub tc_fix_spend 20 120
+      Anneth did her dyeing in a lean-to at the back, built out over the canal. It has a stone sink, a big copper with a firebox under it, and a drain in the floor. You carry the pots out, and then you and Lyra roll half a wine barrel up the stair, one step at a time.
+
+      "If this goes, jump," she says from underneath.
+
+      It doesn't go. You seal the seams with pitch, fill the copper, and light it. By the time you've hung a proper door, there's steam on the window. Lyra rolls up her sleeve and puts her arm in the tub as far as the elbow.
+
+      "That's hot," she says. "That's hot water, and it's mine, and I don't have to pay anybody three coppers for it."
+
+      "I'm not getting in that," says Pip from the doorway.
+
+      "You're first," Lyra tells him.
+
+      *goto tc_visit_menu
+  *if ((tc_fix_next = 8) and (tc_fix_ready))
+    *selectable_if (tc_coin >= 10) # Help Lyra carry a settle up the stair. [1 Silver Mark, ~1 hr]
+      *set tc_fix_settle true
+      *gosub tc_fix_spend 10 60
+      They've broken up the old ferry down at the Boat-Sheds, and the passengers' bench is Lyra's. It's oak, with a high back, and it's heavier than it looks. You take the bottom end.
+
+      You set it down between the hearth and the window, and Nell covers it with a blanket. Pip gets on it first and lies down flat. Nell sits on his legs. Lyra squeezes in at the end, and pulls you down into the last bit of space beside her.
+
+      "We've got a front room," she says. She sounds as if she's trying it out.
+
+      "Very grand. Should I have wiped my feet?"
+
+      "Yes," says Nell.
+
+      Lyra laughs, and leans back, and puts her heels up on the hearthstone. "I've never had anywhere to just sit," she says.
+
+      *goto tc_visit_menu
+  *if ((tc_fix_next = 9) and (tc_fix_ready))
+    # Help Lyra and Nell string the big loom. [~1 hr]
+      *set tc_fix_loom true
+      *gosub tc_fix_spend 0 60
+      It takes all three of you. Nell calls out the count, you pass the threads through, and Lyra ties them off at the far end and swears under her breath at the ones that slip.
+
+      "Mum did this by herself," says Nell. "In one night."
+
+      "Your mum was a marvel," says Lyra. "Pass me the next one."
+
+      When the last thread is tied, Nell sits down on the bench, and her feet only just reach the treadles. She pushes one. The whole frame lifts and drops with a thump you can feel through the floor. Lyra turns away to the window for a moment.
+
+      "That's what it used to sound like in the mornings," she says.
+
+      *goto tc_visit_menu
+  # Say goodbye.
+    *goto tc_to_gangways
+
+*comment ====================================================================================
+*comment AFTERWARDS: one line each, at that person's own place
+*comment ====================================================================================
+
+*label tc_others_angel
+*set tc_said_angel true
+"She took her pack, her bow and my second-best pillow," says Angel. "I'm delighted to have the room back."
+
+"You look delighted," you tell her.
+
+"I still have to look at her all day. She's told me two of these are brass." She straightens a tray of rings that's already straight. "She could bring those two along with her, if she wanted. I wouldn't mind. The boy can play with the old boots."
+
+*goto tc_to_shop
+
+*label tc_others_simeon
+*set tc_said_simeon true
+*set scenery_subplace "generic_domestic_cellar"
+Simeon has the cellar to himself now. He's bent over the table with the lamp pulled close and a sheet of paper under his loupe, and he puts a hand over it until he sees that it's you.
+
+*if (tc_ending = "court")
+  "The Watch has the accounts now," says Simeon. "I gave them up and I swore to them. I thought I was going to be sick on the magistrate." He lowers his voice. "I didn't mention the letter with the black wax. I've still got that."
+
+  "Lyra told me you were shaking," you say. "You still got up there and did it."
+
+*if (not(tc_ending = "court"))
+  "She's told me she's finished with it," says Simeon. "I don't blame her. I've still got the letter with the black wax."
+
+  "She needs to be home with those two," you say. "Are you all right, doing this on your own?"
+
+He takes off his spectacles and rubs his eyes. "I'm still reading," he says.
+
+*page_break Back upstairs to The Open Hand…
+*goto tc_to_shop
+
+*label tc_others_cobb
+*set tc_said_cobb true
+Cobb has the rent book open on the rail, with his nose almost touching the page.
+
+"I check all of them now," he tells you. "Every line. If it isn't in my writing, I go and ask."
+
+"That must take you half the night," you say.
+
+"It does." He turns the page. "My wife thinks I've got a woman."
+
+*goto_scene port_valen/port_valen_dredge_end cut_gangways_hub
+
+*label tc_others_house
+*set tc_said_house true
+The man with the scuffed book stops next to you and nods toward the card table. "The gentleman who used to sit there," he says in his soft voice. "He owed me eleven silver."
+
+"I don't think you're going to see it," you tell him.
+
+"No. So I hear." He takes out his stub of chalk and draws a line through something. "And he was always so polite."
+
+*goto_scene port_valen/port_valen_dredge_end cut_dice_hub
+
+*comment The level-up pool (character_progression.txt refresh_quests_finished): every ending counts, once Lyra is home.
+*label count_finished_three_crowns
+*if (tc_finished)
+  *set quests_finished + 1
+*return
+
+*comment ====================================================================================
+*comment DEV FLAG RESET (called by dev_hub.txt)
+*comment ====================================================================================
+
+*label dev_reset_three_crowns
+*set tc_stage "unstarted"
+*set tc_part2_day 0
+*set tc_hook_seen false
+*set tc_tried_cobb false
+*set tc_tried_ede false
+*set tc_tried_lantern false
+*set tc_met_cobb false
+*set tc_met_ede false
+*set tc_knows_next false
+*set tc_proof_book false
+*set tc_ede_told false
+*set tc_has_key false
+*set tc_warned false
+*set tc_late false
+*set tc_ede_hurt false
+*set tc_outside false
+*set tc_edge "none"
+*set tc_used_padlock false
+*set tc_man "none"
+*set tc_lyra_down false
+*set tc_fled false
+*set tc_purse false
+*set tc_coin_given false
+*set tc_ending "none"
+*set tc_done_day 0
+*set tc_finished false
+*if ((equipped_ring1_id = "slipknife_ring") and (has_slipknife_ring))
+  *gosub_scene equipment equip_ring "1" "none"
+*if ((equipped_ring2_id = "slipknife_ring") and (has_slipknife_ring))
+  *gosub_scene equipment equip_ring "2" "none"
+*set has_slipknife_ring false
+*set tc_visited false
+*set tc_visit_page 0
+*set tc_supper_day 0
+*set tc_fix_day 0
+*set tc_fix_next 1
+*set tc_fix_ready false
+*set tc_fix_shutter false
+*set tc_fix_lock false
+*set tc_fix_kitchen false
+*set tc_fix_bed false
+*set tc_fix_roof false
+*set tc_fix_loft false
+*set tc_fix_wash false
+*set tc_fix_settle false
+*set tc_fix_loom false
+*set tc_said_angel false
+*set tc_said_cobb false
+*set tc_said_house false
+*set tc_said_simeon false
+*set tc_show_wait false
+*set tc_show_hook false
+*set tc_show_plan false
+*set tc_show_cobb false
+*set tc_show_ede false
+*set tc_show_lantern false
+*set tc_show_late false
+*set tc_show_home false
+*set tc_show_visit false
+*set tc_show_visit_shut false
+*set tc_show_angel false
+*set tc_show_cobb_after false
+*set tc_show_house false
+*set tc_show_simeon false
+*return

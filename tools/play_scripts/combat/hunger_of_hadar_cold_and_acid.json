@@ -1,0 +1,61 @@
+{
+  "_why": "Hunger of Hadar (2026-12-13, 2024 rules): warlock 3rd-level concentration spell places a lasting hunger_of_hadar terrain zone. A melee foe engaged inside takes 2d6 Cold at the start of its turn, attacks with Disadvantage (Blinded inside the void), and makes a Dexterity save for 2d6 Acid (half on save) at the end of its turn; the player also gets Advantage (Blinded) attacking back into the void.",
+  "scene": "combat",
+  "label": "fight_library",
+  "gosub": true,
+  "preset": "Cadre Dread Warlock",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "seed": 11,
+  "stats": {
+    "hp_current": 120,
+    "hp_max": 120,
+    "character_level": 5,
+    "warlock_spell_4": "hunger_of_hadar",
+    "pact_slots_max": 2,
+    "pact_slots": 2,
+    "pact_slot_level": 3,
+    "combat_no_flee": true,
+    "combat_no_morale": true,
+    "combat_opens_engaged": true,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 120,
+    "combat_enemy_atk_override": -5
+  },
+  "steps": [
+    {
+      "pick": "[Hunger of Hadar]"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "Eldritch Blast"
+    }
+  ],
+  "watch": [
+    "known_hunger_of_hadar",
+    "pact_slots",
+    "combat_player_concentrating",
+    "combat_terrain1_type",
+    "combat_terrain1_position",
+    "combat_enemy1_hp"
+  ],
+  "expect": {
+    "vars": {
+      "known_hunger_of_hadar": true,
+      "pact_slots": 1,
+      "combat_player_concentrating": "hunger_of_hadar",
+      "combat_terrain1_type": "hunger_of_hadar"
+    },
+    "text": [
+      "Hunger of Hadar | Difficult terrain, Blinded",
+      "Cold damage",
+      "Disadvantage — Blinded",
+      "Acid damage"
+    ]
+  }
+}

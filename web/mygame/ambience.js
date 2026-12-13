@@ -50,6 +50,7 @@
     boat_travel: { all: "ship_sea_river_boat_travel_anytimeofday_waves_soft_talking_softboatcreaking_rope" },
     dredge_end: { all: "medieval_slums" },
     black_oath_gangway_loft: { all: "medieval_slums", level: 0.18, indoor: true },
+    black_oath_blind_arch: { all: "medieval_slums", level: 0.18, indoor: true },
     black_oath_upstairs_room: { all: "medieval_slums", level: 0.18, indoor: true },
     black_lantern: { all: "ambience_background_coins_shuffling", indoor: true },
     black_lantern_back: { all: "ambience_background_coins_shuffling", indoor: true },
@@ -187,6 +188,7 @@
     rudge_shipping_yard: "harbor",
     port_valen_wreck_bell_pier: "harbor",
     grey_river_barge: "boat_travel",
+    smuggler_barque_deck: "boat_travel",
     port_valen_weigh_house: "civic_indoor",
     alderford: "village", whitefold: "village", redvein: "village", marlcross: "village", brinewick: "village", barleycross: "village", oxworth: "village", esthorpe: "village", addercombe: "village", caldby: "village", dennholt: "village", oxworth_market: "village", oxworth_salting_yard: "village", village: "village",
     redvein_south_tunnel: "mine_tunnel",
@@ -210,6 +212,7 @@
     generic_town_inn_room: "lodgings",
     generic_village_inn: "tavern",
     generic_village_inn_room: "village_room",
+    dredge_ede_room: "lodgings", dredge_anneth_rooms: "lodgings",   // Three Crowns
     generic_quiet_lodgings: "lodgings",
     shared_factors_hall: "factors_hall",
     middle_ward_bathhouse: "bathhouse",

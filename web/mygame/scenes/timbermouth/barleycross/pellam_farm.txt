@@ -435,7 +435,7 @@ You borrow a mattock and a fork from the byre and start at the hedge end, where 
 
 *label pf_clear_pay
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
-  *set currency_add_amount -40
+  *set currency_add_amount (0 - 40)
   *gosub_scene economy currency_add
   *script if (window.Holdings) window.Holdings.clearField(stats, "pellam", stats.campaign_day + 7);
   *set currency_txn_locked true
@@ -449,7 +449,7 @@ You count four silver marks into Merel's hand. She knows two brothers up the Lan
 *comment ── THE DECENT LOFT (FARM_PLAN §7a step 1): a bed frame, a mattress, a chest and a shutter; ready in three days; a private bed from then on ──
 *label pf_loft_order
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
-  *set currency_add_amount -150
+  *set currency_add_amount (0 - 150)
   *gosub_scene economy currency_add
   *set pf_loft_ready_day (campaign_day + 3)
   *set currency_txn_locked true

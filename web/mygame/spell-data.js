@@ -261,7 +261,10 @@
       text: "A slow, twisting weave of colour hung in the air. Whoever looks into it and fails to tear their eyes away stands slack and staring, charmed and helpless, until a wound breaks the spell." },
     { id: "stinking_cloud", name: "Stinking Cloud", level: 3, schools: "Conjuration",
       time: "Action", components: "V, S, M", duration: "Concentration, up to 1 minute",
-      text: "A heavy bank of yellow, nauseating gas that settles over one spot. Whoever starts their turn in it and cannot hold their stomach spends that turn retching." }
+      text: "A heavy bank of yellow, nauseating gas that settles over one spot. Whoever starts their turn in it and cannot hold their stomach spends that turn retching." },
+    { id: "hunger_of_hadar", name: "Hunger of Hadar", level: 3, schools: "Conjuration",
+      time: "Action", components: "V, S, M", duration: "Concentration, up to 1 minute",
+      text: "A tear of pitch-black void filled with bitter cold and acid whispers over one spot. It slows and blinds foes caught inside, bites for 2d6 Cold at the start of their turn, and burns with 2d6 Acid at turn's end unless they twist aside for half." }
   ];
 
   // The stat fields that can hold a spell id. The sidebar reads all of them rather than branching on
@@ -352,7 +355,8 @@
     "heat_metal": ["bard"],
     "fireball": ["wizard"],
     "hypnotic_pattern": ["bard","warlock","wizard"],
-    "stinking_cloud": ["bard","wizard"]
+    "stinking_cloud": ["bard","wizard"],
+    "hunger_of_hadar": ["warlock"]
     };
   var SPELL_LEVELS = {
       "absorb_elements": 1,
@@ -408,7 +412,8 @@
     "heat_metal": 2,
     "fireball": 3,
     "hypnotic_pattern": 3,
-    "stinking_cloud": 3
+    "stinking_cloud": 3,
+    "hunger_of_hadar": 3
     };
   var SPELL_CONCENTRATION = {
       "blade_ward": true,
@@ -431,7 +436,8 @@
     "cloud_of_daggers": true,
     "heat_metal": true,
     "hypnotic_pattern": true,
-    "stinking_cloud": true
+    "stinking_cloud": true,
+    "hunger_of_hadar": true
     };
   // Combat facts and schools generated from tools/spell_book.json (cantrips + learnable).
   var SPELL_FACTS = {
@@ -501,28 +507,50 @@
     "heat_metal": {"name":"Heat Metal","level":2,"school":"Transmutation","concentration":true,"range":"ranged","reach":"medium","combat":{"cost":"action","slot_level":2,"resolution":"effect","damage_dice":"2d8","damage_type":"fire","add_casting_mod":false,"upcast":{"damage_dice":"1d8"},"duration":"Concentration, up to 10 rounds","effect":"Constitution save or disadvantage on its next attack; a bonus action burns it again","target":"one","npc_lines":false}},
     "fireball": {"name":"Fireball","level":3,"school":"Evocation","range":"ranged","reach":"long","combat":{"cost":"action","slot_level":3,"resolution":"save","save_ability":"dexterity","half_on_save":true,"damage_dice":"8d6","damage_type":"fire","add_casting_mod":false,"upcast":{"damage_dice":"1d6"},"duration":"Instantaneous","area":"The target and every foe at its spot","effect":"Half damage on a save","target":"spot","npc_lines":false}},
     "hypnotic_pattern": {"name":"Hypnotic Pattern","level":3,"school":"Illusion","concentration":true,"range":"ranged","reach":"long","combat":{"cost":"action","slot_level":3,"resolution":"save","save_ability":"wisdom","duration":"Concentration, up to 10 rounds","area":"The target and every foe at its spot","effect":"Charmed and Incapacitated, loses its turns; damage ends it","target":"spot","condition":"hypnotized","npc_lines":false}},
-    "stinking_cloud": {"name":"Stinking Cloud","level":3,"school":"Conjuration","concentration":true,"range":"ranged","reach":"long","combat":{"cost":"action","slot_level":3,"resolution":"save","save_ability":"constitution","duration":"Concentration, up to 10 rounds","area":"The target's spot, as a lasting cloud","effect":"A foe that starts its turn in the cloud makes a Constitution save or loses that turn; undead, constructs and the poison-immune are untouched","target":"spot","npc_lines":false}}
+    "stinking_cloud": {"name":"Stinking Cloud","level":3,"school":"Conjuration","concentration":true,"range":"ranged","reach":"long","combat":{"cost":"action","slot_level":3,"resolution":"save","save_ability":"constitution","duration":"Concentration, up to 10 rounds","area":"The target's spot, as a lasting cloud","effect":"A foe that starts its turn in the cloud makes a Constitution save or loses that turn; undead, constructs and the poison-immune are untouched","target":"spot","npc_lines":false}},
+    "hunger_of_hadar": {"name":"Hunger of Hadar","level":3,"school":"Conjuration","concentration":true,"range":"ranged","reach":"long","combat":{"cost":"action","slot_level":3,"resolution":"effect","save_ability":"dexterity","half_on_save":true,"damage_dice":"2d6","damage_type":"cold","add_casting_mod":false,"duration":"Concentration, up to 10 rounds","area":"The target's spot, as a lasting void","effect":"Difficult terrain and Blinded inside; a foe starting its turn in it takes 2d6 Cold, and ending its turn in it makes a Dexterity save for 2d6 Acid (half on save)","target":"spot","npc_lines":false}}
     };
   // A scroll an item grants, keyed by the spell it carries (from tools/gear_catalog.json effect.spell). A spell with no scroll
   // simply never appears among the loose leaves.
   var SPELL_SCROLLS = {
-      "bane": "scroll_bane",
+      "alarm": "scroll_alarm",
+    "armor_of_agathys": "scroll_armor_of_agathys",
+    "bane": "scroll_bane",
+    "blindness": "scroll_blindness",
+    "blur": "scroll_blur",
     "burning_hands": "scroll_burning_hands",
+    "cause_fear": "scroll_cause_fear",
     "charm_person": "scroll_charm_person",
+    "chromatic_orb": "scroll_chromatic_orb",
+    "cloud_of_daggers": "scroll_cloud_of_daggers",
+    "comprehend_languages": "scroll_comprehend_languages",
+    "cure_wounds": "scroll_cure_wounds",
     "detect_magic": "scroll_detect_magic",
+    "disguise_self": "scroll_disguise_self",
     "false_life": "scroll_false_life",
+    "feather_fall": "scroll_feather_fall",
     "grease": "scroll_grease",
     "healing_word": "scroll_healing_word",
+    "heat_metal": "scroll_heat_metal",
+    "hideous_laughter": "scroll_hideous_laughter",
     "hold_person": "scroll_hold_person",
+    "ice_knife": "scroll_ice_knife",
+    "invisibility": "scroll_invisibility",
     "jump": "scroll_jump",
     "mage_armor": "scroll_mage_armor",
     "magic_missile": "scroll_magic_missile",
+    "mirror_image": "scroll_mirror_image",
+    "misty_step": "scroll_misty_step",
+    "ray_of_enfeeblement": "scroll_ray_of_enfeeblement",
+    "ray_of_sickness": "scroll_ray_of_sickness",
     "remove_curse": "scroll_remove_curse",
     "scorching_ray": "scroll_scorching_ray",
     "shatter": "scroll_shatter",
+    "sleep": "scroll_sleep",
     "speak_with_animals": "scroll_speak_with_animals",
     "thunderwave": "scroll_thunderwave",
-    "web": "scroll_web"
+    "web": "scroll_web",
+    "witch_bolt": "scroll_witch_bolt"
     };
   var COPY_COST_PER_LEVEL = 10;
   var COPY_CLASSES = ["wizard"];

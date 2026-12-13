@@ -110,6 +110,7 @@
       s.shield_prose = "free off-hand";
     }
     if (s.fighting_style === "defense") ac += 1;
+    if (s.equipped_ring1_id === "slipknife_ring" || s.equipped_ring2_id === "slipknife_ring") ac += 1;   // the Slipknife Ring
     s.armor_class = ac;
     EQ.recalcProficiency(s);
   };
@@ -186,7 +187,8 @@
     if (bucket === "ring") {
       s["equipped_ring" + ringSlot + "_id"] = id;
       applyCatalogEntry("ring", id, s, ringSlot);
-      return; // rings never affect AC
+      EQ.recalcArmorClass(s);   // the Slipknife Ring is +1 AC
+      return;
     }
     var idStat = ID_STAT[bucket];
     if (!idStat) return;
