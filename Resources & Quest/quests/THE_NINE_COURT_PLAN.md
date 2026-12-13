@@ -100,7 +100,7 @@
 ### Lyra leaves the Nine Court plot (the user's decision, 2026-12-06)
 * **Lyra only wants to even the score with whoever murdered her aunt.** The wider Court plot is not hers to chase.
 * **She can't get that answer until the player reaches the Factor's Office** (`asb_r3`) in the barrow: Severin's papers there name the hired assassin who killed the aunt.
-* **The Factor's Office letter case** holds three papers:
+* **The Factor's Office letter case** holds three papers. The player takes the case and gives it to Simeon in Angel's cellar:
   * **A letter from the Court's broker,** unsigned, sealed with a knot pattern that matches the spool's reverse twist. It pushes Severin for the new supply and says the old source "is spent" without naming it.
   * **Severin's tally of payments,** with a line like "the spinner matter, settled", the assassin's name and his fee. This is Lyra's answer.
   * **His contract with Rook:** mostly flavour, confirming Rook was paid to lead the crew; it rewards a player who met him.

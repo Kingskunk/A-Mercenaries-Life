@@ -36,7 +36,7 @@
  * FLAG LEDGER (2026-12-07, the designer's request): /api/ledger?name=<board> lists every flag the board's cards name, with each *create/*temp, *set and
  * read in the scene files, and flags the gaps: read but never set, set but never read, not created, and a card's flag value that no *set gives.
  *
- * CONTEXT BUNDLE (2026-12-12, the designer's request): the boards' Bundle button gathers everything the game holds about the characters, boards and towns picked into
+ * CONTEXT BUNDLE (2026-12-12, the designer's request): the boards' Bundle button gathers everything the game holds about the characters, boards, towns and dungeons picked into
  * dist/<names>_context.txt, with any of the planning files (rules, shared lore, items) in the same file. The work is in tools/build_context_bundle.js; this server passes it /api/context/people,
  * /plan (sizes, nothing written), /build (writes the file) and /show (selects the file in Explorer).
  */

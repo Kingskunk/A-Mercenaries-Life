@@ -120,9 +120,9 @@ The passage opens into a dry, curved stone hall built straight into the ancient 
 
 Two voices cut across the room before the inner gate clicks shut behind you.
 
-"Fifteen gold crowns," a lean human man snaps, leaning both palms on the oak table. He is in his late thirties with weathered pale skin, short dark hair, a sharp jaw, and a pale scar curling beneath his left ear. He wears a dark oiled canvas coat over boiled leather, with a curved short blade belted at his hip. "Three crowns more than last month for the exact same weapons, drugs, and fen rum. They're squeezing us because they think we're weak!"
+"Fifteen gold crowns," a lean tiefling snaps, leaning both palms on the oak table. He is in his late thirties with weathered ash-grey skin, short dark hair swept back around dark horns with one chipped tip, a sharp jaw, and a pale scar curling beneath his left ear. He wears an oiled canvas coat over boiled leather, with a curved short blade belted at his hip. "Three crowns more than last month for the exact same weapons, drugs, and fen rum. They're squeezing us because they think we're weak!"
 
-At the head of the table sits a solidly built human woman in her late fifties, with sun-weathered skin, grey hair pinned tight at the nape with a bone pin, a pale scar crossing the bridge of her nose, and steady dark eyes. She wears a heavy dark wool coat over plain linen, with a ring of old iron keys at her belt. She does not raise her voice.
+At the head of the table sits a sturdy dwarf woman in her late sixties, with weathered skin, thick grey hair braided and pinned tight at the nape with a bone pin, a pale scar crossing the bridge of her nose, and steady dark eyes. She wears a heavy dark wool coat over plain linen, with a ring of old iron keys at her belt. She does not raise her voice.
 
 "Edra already sent up the extra three gold from Duckboard," she says evenly. "Pay the fifteen this run, bring the crates in dry, and keep the Watch out of our canal. We deal with the marshes once our own house is in order."
 
@@ -270,7 +270,7 @@ A rope ladder drops over the ship's low side. You climb up behind Cade while his
 
 In the middle of the deck, a single hooded lantern lights a neat stack of cargo under tarred canvas: three long iron-bound crates, four dark barrels smelling of cheap rum, and two tight waxcloth bundles tied with black cord.
 
-Four crewmen wait around the mast and cargo: two lean humans, a wiry half-elf, and a heavy-jawed half-orc in patched leather coats and knee-high greased boots, holding short axes, heavy knives, and iron-tipped boat poles. Back on the raised rear deck stand two more watching from above. The taller one is a thick-chested, grey-bearded human man in his fifties wearing a long dark oiled coat, faded blue tattoos across his throat, and a heavy curved sword at his waist. Beside him stands a gaunt, scarred tiefling with clipped horns leaning on a long iron hook.
+Four crewmen wait around the mast and cargo: two lean humans, a wiry half-elf, and a heavy-jawed half-orc in patched leather coats and knee-high greased boots, holding short axes, heavy knives, and iron-tipped boat poles. Back on the raised rear deck stand two more watching from above. The taller one is a thick-chested, grey-bearded human man in his fifties wearing a long dark oiled coat, faded blue tattoos across his throat, and a heavy curved sword at his waist. Beside him stands a gaunt, scarred elf leaning on a long iron hook.
 
 "Fifteen gold crowns," the bearded man calls down in a flat, gravelly voice. "Toss it up, and your boys can lower the crates."
 
@@ -349,7 +349,7 @@ The roll of the deck catches your heel at the worst possible second. The whistle
 # mid_deck
 The last of the middle-deck crew drops heavily onto the blood-slick pine. For three breathless seconds the only sound is ragged breathing and the slap of dark water against the hull.
 
-Up on the raised back deck, the grey-bearded captain steps down the three stairs with his curved sword drawn, the scarred tiefling with the iron hook right beside him. Behind them, the rear deck hatch flies open and fresh boots hammer up the ladder from below.
+Up on the raised back deck, the grey-bearded captain steps down the three stairs with his curved sword drawn, the scarred elf with the iron hook right beside him. Behind them, the rear deck hatch flies open and fresh boots hammer up the ladder from below.
 
 "Gut them!" the captain bellows. "Don't let one of them back into that boat!"
 
@@ -410,7 +410,7 @@ You don't wait for them to form up. You step forward over the fallen bodies to m
 
 **Surviving Crew vs. 4** (`combat_player_can_die = true`, `combat_no_flee = true`, `combat_no_morale = true`, `combat_open_sky = true`, 10 enemies total across both waves)
 
-- **Their Side (4):** Bearded Captain (26 HP, AC 14, +5) + Tiefling Hookman (17 HP, AC 13, +4) + **2 reinforcements arriving Round 2** (archer + axeman).
+- **Their Side (4):** Bearded Captain (26 HP, AC 14, +5) + Elf Hookman (17 HP, AC 13, +4) + **2 reinforcements arriving Round 2** (archer + axeman).
 
 - Resolve Wave 2 -> win: wave2_casualty_pick | die: barque_death
 

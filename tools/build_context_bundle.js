@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * build_context_bundle.js: gathers everything the game already has about one or more CHARACTERS, STORY BOARDS or TOWNS into one text file for an outside AI, together
+ * build_context_bundle.js: gathers everything the game already has about one or more CHARACTERS, STORY BOARDS, TOWNS or DUNGEONS into one text file for an outside AI, together
  * with any of the planning files (rules, shared lore, items; the groups in planning_bundle.json). The story boards' Bundle button uses it through tools/dungeon_plotter.js; it also runs on its own:
  *
  *   node tools/build_context_bundle.js --people                         every character it can find (lorebook "people" entries)
@@ -9,6 +9,7 @@
  *   node tools/build_context_bundle.js "name:Grell"                     a name with no lorebook entry
  *   node tools/build_context_bundle.js board:nine_court                 a story board (Resources & Quest/boards/nine_court.json); mixes with characters
  *   node tools/build_context_bundle.js town:esthorpe                    a town or a Port Valen district; --towns lists them
+ *   node tools/build_context_bundle.js dungeon:ashstone_barrow          a dungeon (web/mygame/dungeons/<name>.js); --dungeons lists them
  *
  * What it looks at: the character's lorebook entry, the roleplay sheet (rp-data.js), quest log entries, scene files, .md documents and drafts, story boards
  * and the stats named after them. Each is an ITEM that can be off, "part" (only the passages that name them) or "whole" (the full file).
@@ -25,6 +26,9 @@
  * could join the open world. Its quests, jobs, dungeons, events and private visits (pieceOf says which file is what), its place guide, lorebook entries, map
  * facts, quest log entries and documents are listed, off. Someone's home is the first town or district among their lorebook tags. A location file too big to
  * send whole goes as its place pages and the menus they open (placePages).
+ * DUNGEONS: discovered from web/mygame/dungeons/*.js. A picked dungeon brings its map file, designer notes (Resources & Quest/dungeon_notes/<name>.json), its
+ * scene file(s) (using placePages as the "part" form when large), startup state flags, overworld/scenery facts, matching lorebook entry, quest log entries,
+ * and related boards and documents (boards off by default).
  * WHOLE: a file defaults to whole when it is named after them or when its matching passages are most of it.
  * Off by default: the "core" planning files and a draft whose board is already built (the scene replaces it).
  * PLANNING FILES: a row per core file and per other group, each on or off; with any on, the file also lists every scene and picture key. An item whose source
@@ -92,7 +96,7 @@ function people() {
     vm.runInContext(read(f), box, { filename: f });
     ((box.LOREBOOK || {}).entries || []).forEach(e => { if (!own[e.id]) own[e.id] = f; });
   });
-  const every = box.LOREBOOK.entries.map(e => ({ id: e.id, title: String(textOf(e.title) || e.id), strong: [...new Set([String(textOf(e.title) || e.id), ...(e.link || [])])], file: own[e.id], category: e.category, tags: [...(e.tags || [])] }));
+  const every = box.LOREBOOK.entries.map(e => ({ id: e.id, title: String(textOf(e.title) || e.id), strong: [...new Set([String(textOf(e.title) || e.id), ...(e.link || [])])], file: own[e.id], category: e.category, tags: [...(e.tags || [])], aliases: [...(e.aliases || [])], see: [...(e.see || [])] }));
   const all = box.LOREBOOK.entries.filter(e => e.category === "people"), ids = new Set(all.map(e => e.id));
   const list = all.map(e => {
     const title = String(textOf(e.title) || e.id), strong = [...new Set([title, ...(e.link || [])].filter(Boolean))];
@@ -114,6 +118,11 @@ function resolve(ask, names) {
       const t = towns().find(x => x.id === id);
       if (!t) throw new Error('no town "' + id.slice(5) + '" (--towns lists them)');
       return Object.assign({}, t, { town: true, see: [], strong: t.title.includes(t.tag) && t.tag !== t.title ? [t.title, t.tag] : [t.title], weak: [] });
+    }
+    if (/^dungeon:/.test(id)) {
+      const d = dungeons().find(x => x.id === id);
+      if (!d) throw new Error('no dungeon "' + id.slice(8) + '" (--dungeons lists them)');
+      return Object.assign({}, d, { dungeon: true, see: [], weak: [] });
     }
     const own = names && Array.isArray(names[id]) ? names[id].map(s => String(s).trim()).filter(Boolean) : null;
     if (/^name:/.test(id)) {
@@ -193,7 +202,7 @@ function trim(sec, hit) {
 // The passages of one file that name the characters, or null. A scene's *comment lines do not count as a mention.
 // For a board: labels is the set of linked labels in this scene, docNames the names a document would use for it; boardTitles the boards that asked.
 function passages(abs, kind, who, labels, docNames, boardTitles) {
-  const text = read(abs), m = matcher(who.filter(p => !p.board && !p.town), text), dre = docNames && docNames.length ? wordRe(docNames) : null;
+  const text = read(abs), m = matcher(who.filter(p => !p.board && !p.town && !p.dungeon), text), dre = docNames && docNames.length ? wordRe(docNames) : null;
   if (!m && !labels && !(dre && dre.test(text))) return null;
   const hit = l => !(kind === "scene" && /^\s*\*comment\b/.test(l)) && ((m && m.re.test(l)) || (dre && dre.test(l)));
   const linked = s => !!labels && labels.has(s.name.toLowerCase());
@@ -454,6 +463,151 @@ function addTown(t, items, bs, core, built) {
   items.slice(first).forEach(i => { if (i.group !== "Locations") i.mode = "off"; });
 }
 
+// ---------- dungeons ----------
+let dungeonCache = null;
+function dungeons() {
+  const dir = path.join(GAME, "dungeons");
+  const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith(".js")).sort().map(f => path.join(dir, f)) : [];
+  const stamp = files.map(f => fs.statSync(f).mtimeMs).join() + "|" + loreFiles().map(f => fs.statSync(f).mtimeMs).join();
+  if (dungeonCache && dungeonCache.stamp === stamp) return dungeonCache.list;
+  const allTowns = towns(), townDirs = new Set(allTowns.map(t => t.dir).filter(Boolean));
+  const placeLore = loreEntries().filter(e => e.category === "places");
+  const list = [];
+  files.forEach(f => {
+    const box = {}; box.window = box; vm.createContext(box);
+    vm.runInContext(read(f), box, { filename: f });
+    const maps = (box.DungeonMap || {}).maps || {}, key = path.basename(f, ".js"), m = maps[key] || maps[Object.keys(maps)[0]];
+    if (!m) return;
+    const title = m.title || key.replace(/_/g, " "), bare = title.replace(/^the\s+/i, "");
+    const main = m.scene ? path.join(SCENES, m.scene) : null, sfiles = [];
+    if (main && fs.existsSync(main)) {
+      sfiles.push(main);
+      const sdir = path.dirname(main), folder = path.basename(sdir).toLowerCase(), base = path.basename(main, ".txt").toLowerCase();
+      fs.readdirSync(sdir, { withFileTypes: true }).filter(e => !e.isDirectory() && e.name.endsWith(".txt")).sort((a, b) => a.name < b.name ? -1 : 1).forEach(e => {
+        const p = path.join(sdir, e.name), eb = path.basename(e.name, ".txt").toLowerCase();
+        if (p === main) return;
+        if ((!townDirs.has(sdir) && (key === folder || key.startsWith(folder + "_"))) || eb.startsWith(base + "_")) sfiles.push(p);
+      });
+    }
+    const lore = placeLore.find(e => e.id === key) ||
+      placeLore.find(e => key.startsWith(e.id + "_")) ||
+      placeLore.find(e => e.strong.some(n => n.toLowerCase() === title.toLowerCase() || n.toLowerCase() === bare.toLowerCase())) ||
+      placeLore.find(e => e.title.replace(/^the\s+/i, "").length >= 5 && title.toLowerCase().includes(e.title.toLowerCase().replace(/s$/, ""))) || null;
+    const nodes = m.nodes || {}, edges = m.edges || {}, places = Object.keys(nodes).length;
+    const rooms = Object.values(nodes).filter(n => n && n.kind === "room").length;
+    const inTown = main ? allTowns.find(t => t.dir && path.dirname(main) === t.dir) : null;
+    const strong = [...new Set([title, bare, ...(lore ? lore.strong : [])].filter(Boolean))];
+    const tags = [...new Set([key.replace(/_/g, " "), m.scene ? path.basename(m.scene, ".txt").replace(/_/g, " ") : "", ...(lore ? [lore.title, ...(lore.aliases || []).slice(0, 6)] : [])].filter(Boolean))];
+    const nf = path.join(RQ, "dungeon_notes", key + ".json");
+    list.push({
+      id: "dungeon:" + key, key, slug: key + "_dungeon", title, bare,
+      sub: "dungeon, " + rooms + " room" + (rooms === 1 ? "" : "s") + " (" + places + " places)",
+      mapFile: f, notesFile: fs.existsSync(nf) ? nf : null, scene: m.scene || "", files: sfiles,
+      idPrefix: m.idPrefix || "", labelPrefix: m.labelPrefix || "", nodes, edges, rooms, places,
+      lore, inTown: inTown ? inTown.key : null, strong, tags
+    });
+  });
+  list.sort((a, b) => a.title < b.title ? -1 : 1);
+  dungeonCache = { stamp, list };
+  return list;
+}
+function dungeonNotes(d) {
+  if (!d.notesFile) return "";
+  let j; try { j = JSON.parse(read(d.notesFile)); } catch (e) { return ""; }
+  const out = [];
+  if (j.map && String(j.map).trim()) out.push("OVERALL MAP NOTES\n" + String(j.map).trim());
+  const pl = j.places || {};
+  Object.keys(pl).forEach(id => {
+    const v = pl[id], nm = d.nodes[id] && d.nodes[id].name ? " (" + d.nodes[id].name + ")" : "";
+    if (v && String(v).trim()) out.push("--- " + id + nm + " ---\n" + (typeof v === "string" ? v.trim() : JSON.stringify(v, null, 2)));
+  });
+  return out.join("\n\n");
+}
+function dungeonFacts(d) {
+  const out = [], ow = read(path.join(GAME, "overworld-data.js")).split("\n");
+  const want = new Set(d.strong.map(s => s.toLowerCase()));
+  ow.forEach((l, i) => {
+    if (!/^\s*"?\w+"?:\s*\{/.test(l)) return;
+    const nm = ((l + (ow[i + 1] || "")).match(/name:\s*"([^"]+)"/) || [])[1];
+    if (nm && want.has(nm.toLowerCase())) out.push("On the overworld map (overworld-data.js):\n" + (/\},?\s*$/.test(l) ? l : blockAt(ow, i, false)));
+  });
+  const scLines = read(path.join(GAME, "scenery.js")).split("\n");
+  const files = d.files.map(f => path.relative(SCENES, f).split(path.sep).join("/").replace(/\.txt$/, ""));
+  const pics = scLines.map(l => l.match(/^\s*"([^"]+)":\s*"([^"]+)",?/)).filter(m => m && files.includes(m[1])).map(m => "    " + m[1] + ": " + m[2]);
+  if (d.idPrefix) {
+    const preRe = new RegExp('^\\s*"?(' + d.idPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + '\\w+)"?:\\s*"([^"]+)",?');
+    scLines.forEach(l => { const m = l.match(preRe); if (m) pics.push("    " + m[1] + ": " + m[2]); });
+  }
+  if (pics.length) out.push("Backdrop pictures (scenery.js):\n" + pics.join("\n"));
+  return out.join("\n\n");
+}
+function dungeonState(d) {
+  const spDir = path.join(SCENES, "startup_parts");
+  if (fs.existsSync(spDir)) {
+    const hit = fs.readdirSync(spDir).filter(f => f.endsWith(".txt") && f.toLowerCase().includes(d.key)).sort()[0];
+    if (hit) {
+      const abs = path.join(spDir, hit);
+      return { key: rel(abs), title: "startup_parts/" + hit, note: "dungeon state flags", text: read(abs).trimEnd() };
+    }
+  }
+  const pats = [d.key];
+  if (d.idPrefix) pats.push("dg_(?:seen|mark|done)_" + d.idPrefix);
+  if (d.lore && d.lore.id && d.lore.id !== d.key) pats.push(d.lore.id.replace(/s$/, ""));
+  const re = new RegExp("^\\*create\\s+(?:\\w*_)?(?:" + pats.join("|") + ")");
+  const lines = read(path.join(SCENES, "startup.txt")).split("\n").filter(l => re.test(l));
+  return lines.length ? { key: "dstate:" + d.key, title: d.title + ": state flags", note: lines.length + " in startup.txt", text: lines.join("\n") } : null;
+}
+function addDungeon(d, items, bs, core, built) {
+  const has = key => items.find(i => i.key === key), short = f => path.relative(SCENES, f).split(path.sep).join("/");
+  const oldMap = has(rel(d.mapFile));
+  if (oldMap) { oldMap.group = "Dungeon"; oldMap.mode = "whole"; oldMap.note += " · whole dungeon picked"; }
+  else items.push(item(rel(d.mapFile), "Dungeon", d.title + ": map layout", d.rooms + " rooms, " + d.places + " places, " + d.edges.length + " links", { whole: read(d.mapFile).trimEnd() }, "whole"));
+  const notes = dungeonNotes(d);
+  if (notes && !has(rel(d.notesFile))) {
+    const nCount = Object.keys((JSON.parse(read(d.notesFile)).places) || {}).length;
+    items.push(item(rel(d.notesFile), "Dungeon", d.title + ": designer notes", nCount + " place notes", { whole: notes }, "whole"));
+  }
+  d.files.forEach((f, idx) => {
+    const text = read(f), old = has(rel(f)), big = text.length > WHOLE_MAX / 2;
+    const pages = big ? placePages(f) : "", mode = text.length <= WHOLE_MAX || !pages ? "whole" : "part";
+    if (old) {
+      old.group = "Dungeon";
+      old.note += " · " + d.title;
+      if (mode === "whole") old.mode = "whole";
+      else { old.modes.part = pages + (old.modes.part ? "\n\n--- passages about the other subjects ---\n" + old.modes.part : ""); if (old.mode !== "whole") old.mode = "part"; }
+      return;
+    }
+    const modes = { whole: text.trimEnd() };
+    if (pages) modes.part = pages;
+    items.push(item(rel(f), "Dungeon", short(f), idx === 0 ? (pages ? "main scene · passages: room pages and menus" : "main dungeon scene") : "companion dungeon scene", modes, mode));
+  });
+  const st = dungeonState(d);
+  if (st && !has(st.key)) items.push(item(st.key, "Dungeon", st.title, st.note, { whole: st.text }, "whole"));
+  const facts = dungeonFacts(d);
+  if (facts && !has("dfacts:" + d.key)) items.push(item("dfacts:" + d.key, "Dungeon", d.title + ": overworld and backdrop facts", "overworld and scenery data", { whole: facts }, "whole"));
+  if (d.lore && !has("lore:" + d.lore.id)) {
+    const lb = loreBlock(d.lore);
+    if (lb) items.push(item("lore:" + d.lore.id, "Lorebook", d.lore.title + ": lorebook entry", rel(d.lore.file), { whole: lb }, "whole", loreSrc([d.lore])));
+  }
+  const qs = questBlocks([{ title: d.title, strong: d.strong, weak: [] }]).filter(q => !has("quest:" + q.id));
+  if (qs.length) items.push(item("dungeonquests:" + d.key, "Quest log", d.title + ": quests that name it", qs.map(q => q.title).join(", "), { whole: qs.map(q => q.text).join("\n") }, "whole"));
+  const own = new Set(d.files.map(short));
+  bs.forEach(({ abs, name, b }) => {
+    const cards = (b.cards || []).filter(c => (c.links || []).some(l => (l.type === "map" && l.map === d.key) || (l.type === "scene" && own.has(l.file))));
+    if (cards.length && !has(rel(abs))) items.push(item(rel(abs), "Story boards", b.title || name, cards.length + " of " + b.cards.length + " cards link to " + d.title, { part: boardText(b, cards), whole: boardText(b, b.cards) }, "off"));
+  });
+  const re = wordRe(d.strong), nameKeys = [...new Set([d.key, d.lore ? d.lore.id : ""].filter(Boolean))];
+  walk(RQ, ".md", (p, e) => /\.review\.md$/.test(e.name)).forEach(f => {
+    const s = path.relative(RQ, f).split(path.sep).join("/"), r = has(rel(f)) ? null : passages(f, "doc", [{ title: d.title, strong: d.strong, weak: [] }]);
+    if (!r) return;
+    const base = slug(path.basename(f, ".md"));
+    const headed = cut(r.text, "doc").some(x => re.test(x.name)), named = nameKeys.some(k_ => new RegExp("(^|_)" + k_ + "(_|$)").test(base));
+    if (!headed && !named && r.matched < 3) return;
+    const why = core.has(rel(f)) ? "one of the planning files" : built[s] ? "built: the scene replaces it" : !headed && !named ? "only mentions it" : "";
+    items.push(item(rel(f), "Documents and drafts", s, r.matched + " of " + r.total + " sections" + (why ? " · " + why : ""), { part: r.part, whole: r.text.trimEnd() }, why ? "off" : named && r.text.length <= WHOLE_MAX ? "whole" : "part"));
+  });
+}
+
 // ---------- the plan: every item, what each mode costs, and the mode it starts in ----------
 function coreFiles() {
   try { return new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "planning_bundle.json"), "utf8")).groups.core); } catch (e) { return new Set(); }
@@ -476,7 +630,7 @@ function planningSummary() { return { rows: planningRows(), index: tokens(planni
 // The files an item's text is taken from. When every one of them is in as a planning file, the item would only repeat it.
 function srcOf(i) {
   if (/^(web\/|Resources)/.test(i.key)) return [i.key];
-  if (/^(quest|townquests):/.test(i.key)) return ["web/mygame/quest-data.js"];
+  if (/^(quest|townquests|dungeonquests):/.test(i.key)) return ["web/mygame/quest-data.js"];
   if (/^rp:/.test(i.key)) return ["web/mygame/rp-data.js"];
   return i.src || [];
 }
@@ -492,7 +646,7 @@ function fileItem(abs, kind, group, title, who, r, why) {
 }
 function plan(ask, names) {
   const who = resolve(ask, names), items = [], core = coreFiles(), bs = boards(), built = builtDrafts(bs);
-  const subs = who.filter(p => p.board), places = who.filter(p => p.town), chars = who.filter(p => !p.board && !p.town);
+  const subs = who.filter(p => p.board), places = who.filter(p => p.town), dgs = who.filter(p => p.dungeon), chars = who.filter(p => !p.board && !p.town && !p.dungeon);
   subs.forEach(s => {
     const here = new Set(chars.map(p => p.id)), lore = loreEntries().filter(e => !here.has(e.id) && wordRe(e.strong).test(s.cardText));
     const text = lore.map(loreBlock).filter(Boolean).join("\n");
@@ -535,18 +689,33 @@ function plan(ask, names) {
     items.push(fileItem(f, "doc", "Documents and drafts", short, who, r, core.has(rel(f)) ? "one of the planning files" : built[short] ? "built: the scene replaces it" : ""));
   });
   places.forEach(t => addTown(t, items, bs, core, built));
+  dgs.forEach(d => addDungeon(d, items, bs, core, built));
   // Data files that name them but hold no text worth cutting: listed in the bundle by name.
   const also = fs.readdirSync(GAME).filter(f => f.endsWith(".js") && !/^(lorebook-|quest-data|rp-data|mygame\.js|names-data)/.test(f)).filter(f => matcher(chars, read(path.join(GAME, f)))).map(f => "web/mygame/" + f);
   const here = new Set(who.map(p => p.id));
   const cast = subs.flatMap(s => people().filter(p => matcher([p], s.cardText)).map(p => p.id));
   const near = [...new Set(cast.concat(chars.flatMap(p => p.see)))].filter(i => !here.has(i)).map(i => people().find(p => p.id === i)).filter(Boolean).map(p => ({ id: p.id, title: p.title, sub: p.sub }));
-  // A town offers the towns or districts inside it and the people who live there; a whole city's people would be too many to offer.
+  const addNear = x => { if (x && !here.has(x.id) && !near.some(n => n.id === x.id)) near.push({ id: x.id, title: x.title, sub: x.sub }); };
+  // A board that links to dungeon maps offers those dungeons.
+  subs.forEach(s => Object.keys(s.maps).forEach(m => addNear(dungeons().find(x => x.key === m))));
+  // A town offers the towns or districts inside it, any dungeon in its folder, and the people who live there; a whole city's people would be too many to offer.
   places.forEach(t => {
-    const add = x => { if (!here.has(x.id) && !near.some(n => n.id === x.id)) near.push({ id: x.id, title: x.title, sub: x.sub }); }, folk = townLore(t, "people").map(e => people().find(p => p.id === e.id));
-    towns().filter(x => t.inside.includes(x.key)).forEach(add);
-    if (folk.length <= 20) folk.forEach(add);
+    const folk = townLore(t, "people").map(e => people().find(p => p.id === e.id));
+    towns().filter(x => t.inside.includes(x.key)).forEach(addNear);
+    dungeons().filter(x => x.inTown === t.key).forEach(addNear);
+    if (folk.length <= 20) folk.forEach(addNear);
   });
-  const order = ["Story boards", "Locations", "Character", "Lorebook", "Quest log", "Flags", "Scenes", "Dungeon places", "Documents and drafts", "Town", "Quests, jobs and other pieces"], at = i => subs.length || i.group !== "Story boards" ? order.indexOf(i.group) : 5.5;
+  // A dungeon offers its town (if inside one) and connected people (from its lorebook see list or its own non-town tag).
+  const townTags = new Set(towns().map(t => t.tag));
+  dgs.forEach(d => {
+    if (d.inTown) addNear(towns().find(t => t.key === d.inTown));
+    if (d.lore) {
+      (d.lore.see || []).map(i => people().find(p => p.id === i)).forEach(addNear);
+      const tag = (d.lore.tags || []).find(g => !townTags.has(g) && (slug(g) === slug(d.lore.id) || d.key.startsWith(slug(g))));
+      if (tag) people().filter(p => p.tags[0] === tag).forEach(addNear);
+    }
+  });
+  const order = ["Story boards", "Locations", "Dungeon", "Character", "Lorebook", "Quest log", "Flags", "Scenes", "Dungeon places", "Documents and drafts", "Town", "Quests, jobs and other pieces"], at = i => subs.length || i.group !== "Story boards" ? order.indexOf(i.group) : 5.5;
   items.sort((a, b) => at(a) - at(b));   // a picked board comes first; boards that only name a character come after their scenes
   return { who, items, also, near };
 }
@@ -554,7 +723,7 @@ function plan(ask, names) {
 function summary(ask, names) {
   const p = plan(ask, names);
   return {
-    who: p.who.map(w => ({ id: w.id, title: w.title, sub: w.sub, names: w.board || w.town ? undefined : w.strong.concat(w.weak) })), near: p.near, also: p.also, file: outName(p.who),
+    who: p.who.map(w => ({ id: w.id, title: w.title, sub: w.sub, names: w.board || w.town || w.dungeon ? undefined : w.strong.concat(w.weak) })), near: p.near, also: p.also, file: outName(p.who),
     items: p.items.map(i => ({ key: i.key, group: i.group, title: i.title, note: i.note, mode: i.mode, src: srcOf(i), sizes: Object.keys(i.modes).reduce((o, m) => { o[m] = tokens(i.modes[m]); return o; }, {}) }))
   };
 }
@@ -586,7 +755,7 @@ function build(ask, names, modes, rows) {
   out.push("Scene text is taken from the built game and is canon. Where a document or board disagrees with a scene, the scene is right.");
   out.push("Built " + new Date().toISOString().slice(0, 10) + " by tools/build_context_bundle.js.\n");
   if (p.who.length) out.push(p.who.length > 1 ? "SUBJECTS" : "SUBJECT");
-  p.who.forEach(w => out.push("  " + w.title + (w.sub ? " (" + w.sub + ")" : "") + (w.board ? "; cards are marked built, planned, idea, question or cut. A card's mark can be out of date: if a scene shows it, it is built." : w.town ? "; its locations are the scenes a player walks about in, so a new quest's choice can be placed in one of their menus." : "; looked for: " + w.strong.concat(w.weak).join(", "))));
+  p.who.forEach(w => out.push("  " + w.title + (w.sub ? " (" + w.sub + ")" : "") + (w.board ? "; cards are marked built, planned, idea, question or cut. A card's mark can be out of date: if a scene shows it, it is built." : w.town ? "; its locations are the scenes a player walks about in, so a new quest's choice can be placed in one of their menus." : w.dungeon ? "; its map, designer notes, scene(s) and state flags show the built layout and rooms." : "; looked for: " + w.strong.concat(w.weak).join(", "))));
   out.push("\nCONTENTS");
   if (files.length) { out.push("  Planning files"); files.forEach(f => out.push("    " + f + " (~" + k(tokens(read(path.join(ROOT, f)))) + " tokens)")); }
   let g = "";
@@ -606,21 +775,25 @@ function build(ask, names, modes, rows) {
   return { file, abs, tokens: tokens(text), items: chosen.length + files.length, left: left.length };
 }
 
-// What the page's picker lists: the towns, every character, then every board.
+// What the page's picker lists: the towns, every dungeon, every character, then every board.
 function choices() {
-  return towns().map(t => ({ id: t.id, title: t.title, sub: t.sub, tags: [] })).concat(people().map(c => ({ id: c.id, title: c.title, sub: c.sub, tags: c.tags }))).concat(boards().map(b => ({ id: "board:" + b.name, title: b.b.title || b.name, sub: "story board, " + (b.b.cards || []).length + " cards", tags: [b.name.replace(/_/g, " ")] })));
+  return towns().map(t => ({ id: t.id, title: t.title, sub: t.sub, tags: [] }))
+    .concat(dungeons().map(d => ({ id: d.id, title: d.title, sub: d.sub, tags: d.tags })))
+    .concat(people().map(c => ({ id: c.id, title: c.title, sub: c.sub, tags: c.tags })))
+    .concat(boards().map(b => ({ id: "board:" + b.name, title: b.b.title || b.name, sub: "story board, " + (b.b.cards || []).length + " cards", tags: [b.name.replace(/_/g, " ")] })));
 }
 
-module.exports = { people, towns, choices, plan, summary, build, planningSummary };
+module.exports = { people, towns, dungeons, choices, plan, summary, build, planningSummary };
 
 if (require.main === module) {
   const args = process.argv.slice(2), ask = args.filter(a => !a.startsWith("--"));
   try {
-    const odd = args.find(a => a.startsWith("--") && a !== "--people" && a !== "--towns" && a !== "--list");
+    const odd = args.find(a => a.startsWith("--") && a !== "--people" && a !== "--towns" && a !== "--dungeons" && a !== "--list");
     if (odd) throw new Error("unknown argument " + odd);
     if (args.includes("--people")) people().forEach(p => console.log(p.id.padEnd(26) + p.title + (p.sub ? "  (" + p.sub + ")" : "")));
     else if (args.includes("--towns")) towns().forEach(t => console.log(t.id.padEnd(26) + t.title + "  (" + t.sub + ")"));
-    else if (!ask.length) throw new Error("name a character, board or town: node tools/build_context_bundle.js rennick   or   board:nine_court   or   town:esthorpe   (--people and --towns list them)");
+    else if (args.includes("--dungeons")) dungeons().forEach(d => console.log(d.id.padEnd(26) + d.title + "  (" + d.sub + ")"));
+    else if (!ask.length) throw new Error("name a character, board, town or dungeon: node tools/build_context_bundle.js rennick   or   board:nine_court   or   town:esthorpe   or   dungeon:ashstone_barrow   (--people, --towns and --dungeons list them)");
     else if (args.includes("--list")) {
       const s = summary(ask); let g = "", total = 0;
       s.items.forEach(i => {

@@ -69,16 +69,39 @@
       id: "longshade", category: "places", title: "The Longshade",
       sub: "The deep forest west of Timbermouth and the Ashrun",
       tags: ["Longshade", "Valen Reach", "Timbermouth"],
-      aliases: ["Longshade", "the Longshade", "West Longshade", "Deep Longshade", "Bark's Glade", "Flùràlainn's Grove"],
+      aliases: ["Longshade", "the Longshade", "West Longshade", "Deep Longshade", "Bark's Glade", "Flùràlainn's Grove", "Watchtower", "Hidden Spring", "Root Hollow", "Trampled Clearing", "Circle of Ferns"],
       link: ["Longshade Forest", "Deep Longshade", "West Longshade", "Longshade"],
       unlock: function (s) {
         return truthy(s.timbermouth_seen) || truthy(s.ah_seen) || truthy(s.bc_seen) ||
+          truthy(s.dg_seen_lsf_x1) || truthy(s.dg_seen_lsf_x2) ||
           truthy(s.lsf_trapper_met) || truthy(s.lsf_bark_met) || truthy(s.lsf_grove_seen);
       },
       body: function (s) {
         var out = [
           "A vast, dense forest stretching west of [[timbermouth|Timbermouth]] and [[barleycross|Barleycross]], fed by the headwaters of the Ashrun. Cutters, charcoal burners, and trappers work its outer edge around [[ashrun_holt|Ashrun Holt]], while narrow animal paths wind beneath a close canopy of pine, oak, and ash where open sky and wind quickly drop away."
         ];
+        if (truthy(s.lsf_trapper_trust) && truthy(s.lsf_tower_viewed)) {
+          out.push("A trapper named Thole lives in a log lodge beneath a thirty-foot timber lookout tower in a cut clearing. From its platform above the canopy you spotted a game trail running north into the deeper woods.");
+        } else if (truthy(s.lsf_tower_viewed)) {
+          out.push("In a cut clearing stands a log lodge with a thirty-foot timber lookout tower rising above the canopy; from its platform you spotted a game trail running north into the deeper woods.");
+        } else if (truthy(s.lsf_trapper_trust)) {
+          out.push("A trapper named Thole lives in a log lodge beneath a timber lookout tower in a cut clearing off the western trail.");
+        } else if (truthy(s.lsf_trapper_met)) {
+          out.push("A wary trapper lives in a log lodge beneath a timber lookout tower in a cut clearing off the western trail.");
+        }
+        if (truthy(s.lsf_spring_reached)) {
+          out.push("Off the southeastern trails, a clear spring spills from a mossy seam of rock into a stone basin whose cold water eases deep fatigue.");
+        }
+        if (truthy(s.lsf_ferns_dug)) {
+          out.push("Among the eastern trails lies a ring of ferns marking an old forest grave you uncovered.");
+        }
+        if (truthy(s.lsf_bear_healed) && truthy(s.lsf_cub_freed)) {
+          out.push("In the northern woods, under the roots of a toppled pine, lives a brown bear you healed and reunited with her cub; the hollow is a safe place to rest.");
+        } else if (truthy(s.lsf_bear_healed)) {
+          out.push("In a hollow under the roots of a toppled pine in the northern woods, you eased a sick brown bear that still paces toward the east.");
+        } else if (truthy(s.lsf_cub_freed)) {
+          out.push("From a panther's tree in the northeastern woods you freed a stranded bear cub and sent it back toward its mother.");
+        }
         if (truthy(s.lsf_bark_met)) {
           out.push("Deep beneath the boughs opens Bark's Glade, a hushed clearing around the ancient speaking oak [[bark|Bark]].");
         }
@@ -90,7 +113,67 @@
         }
         return out;
       },
-      see: ["valen_reach", "timbermouth", "ashrun_holt", "barleycross", "bark", "fluralainn"]
+      see: ["valen_reach", "timbermouth", "ashrun_holt", "barleycross", "bark", "fluralainn", "ashstone_barrow"]
+    },
+
+    {
+      id: "ashstone_barrow", category: "places", title: "The Ashstone Barrow",
+      sub: "A scorched stone tomb in a hill off the forest road",
+      tags: ["Valen Reach", "Longshade"],
+      aliases: ["Ashstone Barrow", "the Ashstone Barrow", "the barrow", "Coffin Hall", "Hall of Guardians", "Forgotten Shrine", "Factor's Office", "Webbed Hall", "Gilded Reliquary", "Weeping Cavern", "Emerald Artery", "Glacier's Spine", "Twin Crypt"],
+      link: ["Ashstone Barrow", "The Ashstone Barrow"],
+      unlock: function (s) {
+        return truthy(s.ab_seen) || truthy(s.ab_x2_found) || truthy(s.nc_cori_met) || truthy(s.nc_osric_told);
+      },
+      body: function (s) {
+        var out;
+        if (truthy(s.ab_seen)) {
+          out = [
+            "An old stone tomb cut into a rocky hill off the forest road between the [[longshade|Longshade]] and the Brackwater Marshes. A broad stair climbs between ruined stone arches to a wall built into the hillside, every stone streaked black as if scorched long ago, with roots hanging over a dark doorway between two square pillars."
+          ];
+        } else if (truthy(s.ab_x2_found)) {
+          out = [
+            "An old stone tomb cut into a rocky hill between the [[longshade|Longshade]] and the Brackwater Marshes, with a hidden cave mouth opening onto a pool on the marsh side."
+          ];
+        } else if (truthy(s.nc_cori_met)) {
+          out = [
+            "An old tomb in a rocky hill up a track off the forest road toward the salt marsh. [[corisande_morvath|Corisande Morvath]] says its stones are black, and that her father [[severin_morvath|Severin]] went inside with a hired crew and has not come back out."
+          ];
+        } else {
+          out = [
+            "An old tomb off the forest road toward the salt marsh. [[rennick|Osric Rennick]] says his uncle [[severin_morvath|Severin Morvath]] went inside with Rook's hired thugs and a stolen amulet, and vanished."
+          ];
+        }
+        if (truthy(s.ab_seen)) {
+          if (s.ab_brigands === "dead") {
+            out.push("Three brigands camped at the top of the stair beside the doorway until you killed them.");
+          } else if (s.ab_brigands === "gone") {
+            out.push("Three brigands camped at the top of the stair beside the doorway until you drove them off the hill.");
+          } else {
+            out.push("Three brigands camp at the top of the stair beside the doorway.");
+          }
+        }
+        if (s.ab_shrine_read === "passed") {
+          out.push("Past a hall of turning statues lies a buried shrine whose lettering under the soot names Azhmerel, the Keeper of the Unrotted, a god of the First Dynasty whose priests laid the dead in stone with their weapons and poured blood on the table so neither flesh nor iron would rot. Later emperors chiselled his face from the rock.");
+        }
+        if (truthy(s.ab_office_journal)) {
+          out.push("In a chamber set up as a camp office, the Factor's green journal states that the barrow sits on a line of power in the ground: the dead laid on it rise and leave shards of bone veined with violet when broken, and deeper in a green growth weeps a black gum where that line runs close under the floor.");
+        }
+        if (truthy(s.dg_seen_asb_r8)) {
+          out.push("Deeper beneath the hill, a cold stream runs through a high mossy cave lit by pale blue glowing mushrooms along the banks that weep a bitter black gum when cut.");
+        }
+        if (truthy(s.dg_seen_asb_r9)) {
+          out.push("Beyond the stream lies a frozen cavern spanned by a natural stone bridge sheathed in pale ice, above a waterfall and a dark pool." + (s.ab_giant === "dead" ? " A young frost giant held the bridge until you killed it." : " A young frost giant sits halfway across the span."));
+        }
+        if (truthy(s.ab_x2_found) && truthy(s.ab_seen)) {
+          out.push("From the pool below the falls, a hidden cave mouth opens out onto the Brackwater Marshes side of the hill.");
+        }
+        if (truthy(s.dg_seen_asb_r10)) {
+          out.push("Past the frozen cavern lies the Twin Crypt, a vaulted hall ending at a pair of tall arched double doors of oak bound in iron, standing closed.");
+        }
+        return out;
+      },
+      see: ["valen_reach", "longshade", "severin_morvath", "corisande_morvath", "rennick"]
     },
 
     {

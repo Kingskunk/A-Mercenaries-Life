@@ -457,14 +457,14 @@
           ];
           if (truthy(s.nc_cori_met)) {
             out.push("His daughter [[corisande_morvath|Corisande]] says the house breaks the law where others bend it, and that he is the worst of them.");
-            out.push("He hired a sellsword called Rook and his crew, and went with them into the Ashstone Barrow, an old tomb in a rocky hill off the forest road toward the salt marsh.");
+            out.push("He hired a sellsword called Rook and his crew, and went with them into the [[ashstone_barrow|Ashstone Barrow]], an old tomb in a rocky hill off the forest road toward the salt marsh.");
           } else {
-            out.push("He hired a crew to dig his way into the Ashstone Barrow.");
+            out.push("He hired a crew to dig his way into the [[ashstone_barrow|Ashstone Barrow]].");
           }
           if (truthy(s.ab_sev_looted)) out.push("He died in the barrow. His gold signet carries the house crest" + (truthy(s.nc_cori_met) ? ", and whoever holds it decides who comes next." : "."));
           return out;
         },
-        see: ["corisande_morvath", "rennick"]
+        see: ["corisande_morvath", "rennick", "ashstone_barrow"]
       },
       {
         id: "morzan", category: "people", title: "Factor Morzan",

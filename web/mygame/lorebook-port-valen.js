@@ -2028,24 +2028,48 @@
     },
     {
       id: "silt_gates", category: "places", title: "The Silt-Gates",
-      sub: "Drainage channels under the slums",
-      tags: ["Dredge-End", "Law"], aliases: ["silt gates", "channels", "channel", "drainage", "contraband", "smuggling"],
-      link: ["Silt-Gates"],
-      unlock: function (s) { return s.silt_gate_quest_stage && s.silt_gate_quest_stage !== "unstarted"; },
+      sub: "Drainage channels beneath Port Valen",
+      tags: ["Dredge-End", "Law"],
+      aliases: ["silt gates", "Silt-Gate Channels", "silt conduits", "channels", "channel", "drainage", "contraband", "smuggling", "Vault", "Service Chamber"],
+      link: ["Silt-Gates", "Silt-Gate Channels", "Silt-Conduits"],
+      unlock: function (s) {
+        return (s.silt_gate_quest_stage && s.silt_gate_quest_stage !== "unstarted") ||
+          truthy(s.dg_seen_silt_x1) || truthy(s.dg_seen_silt_x2) ||
+          truthy(s.dg_seen_silt_x3) || truthy(s.dg_seen_silt_x4) ||
+          truthy(s.mw_cistern_open) || truthy(s.patrician_drain_open) || truthy(s.silt_vault_cleared);
+      },
       body: function (s) {
         var out = [
-          "The canal drainage conduits beneath the Dredge-End slums. The harbor's outer boom chains are locked tight, so the contraband is not coming through the main channel: it slips into the conduits instead. Any patrol the Watch sends into the canals is spotted by rooftop lookouts with tin whistles, and the boatmen dump the crates into ten feet of river sludge before it gets within three hundred paces.",
-          "Half the night sergeants working the stretch are said to take weekly hush-money to walk their beats on the far side of the canal when the tide rises."
+          "The old brick drainage conduits running beneath [[dredge_end|Dredge-End]] and the lower terraces of Port Valen, where river water and runoff slide in and out with the tide."
         ];
+        if (s.silt_gate_quest_stage && s.silt_gate_quest_stage !== "unstarted") {
+          out.push("Because the harbor's outer boom chains are locked tight, contraband slips through these conduits instead of the main channel. Any patrol the Watch sends into the canals is spotted by rooftop lookouts with tin whistles, and the boatmen dump the crates into ten feet of river sludge before the guards get within three hundred paces. Half the night sergeants working the stretch are said to take weekly hush-money to walk their beats on the far side when the tide rises.");
+        }
         if (s.silt_gate_resolution === "leverage") {
-          out.push("You interrupted the drop but did not break the run. The crates stayed on the platform for the tide or the Watch to deal with, and what you carried up the ramp was a strip of wax vellum in the broker's own hand, with a rate written beside each name: six silver marks a Marketday for the north quay.");
+          out.push("You interrupted the drop without breaking the run. The crates stayed on the platform for the tide or the Watch to deal with, and what you carried up the ramp was a waxed slip in the broker's own hand, with a rate written beside each name: six silver marks a Marketday for the north quay.");
           if (truthy(s.kestrel_watch_leverage)) {
             out.push("You took it to [[kestrel|Kestrel]] and not to the dockmaster. She holds the names of the paid sergeants now, and has not used them.");
           }
         }
+        if (truthy(s.dg_seen_silt_x1) || truthy(s.dg_seen_silt_j1) || truthy(s.dg_seen_silt_x3) || truthy(s.dg_seen_silt_x4)) {
+          out.push("Past the iron grating at the channel mouth, a warren of brick passages, sluice gates, and collapsed runs winds beneath the city, rising and falling with the river tide. Mire-rats, vipers, giant centipedes, and worse haunt the dark stretches between junctions.");
+        }
+        if (truthy(s.mw_cistern_open)) {
+          out.push("You knocked the iron bar free from under the stone cistern cover in the [[conduit_baths|Conduit Wash-House]] yard, opening a ladder between the channels and the [[middle_ward|Middle Ward]].");
+        }
+        if (truthy(s.patrician_drain_open)) {
+          out.push("From a dry stone service chamber marked with a three-masted hull, you unbarred the iron hatch up into a walled service court in the [[upper_wharves|Patrician Quarter]].");
+        }
+        if (truthy(s.silt_vault_cleared)) {
+          out.push("Past a muddy nest held by a giant centipede brood lies a dry vaulted storeroom left by old crews. You broke open its rusted strongbox and took the coin and the black horn Night-Eye Ring inside.");
+        } else if (truthy(s.dg_seen_silt_r5)) {
+          out.push("Past a muddy centipede lair lies a dry vaulted storeroom above the reach of the tide, stacked with old crates and a rusted strongbox on a stone shelf.");
+        } else if (truthy(s.dg_seen_silt_r4)) {
+          out.push("Deep in the southeast run, a low chamber churned to mud and bones holds the nest of a giant centipede brood.");
+        }
         return out;
       },
-      see: ["voss", "port_watch", "dredge_end", "black_oath"]
+      see: ["voss", "port_watch", "dredge_end", "middle_ward", "upper_wharves", "black_oath"]
     },
 
     /* ---------------------------------------------- INSTITUTIONS, LAW AND CUSTOM */

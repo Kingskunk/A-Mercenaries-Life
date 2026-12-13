@@ -1049,7 +1049,7 @@
         }
         if (s.nine_court_stage === "ring_done") return "Go down to Angel's cellar at The Open Hand and tell Lyra what happened at the barrow.";
         if (s.nine_court_stage === "lyra_papers") {
-          if (truthy(s.ab_office_papers)) return "Take the name in Severin's accounts to Lyra at The Open Hand.";
+          if (truthy(s.ab_office_papers)) return "Take Severin's letter case to Lyra at The Open Hand.";
           return "Search the Ashstone Barrow for the place Severin Morvath worked, and find who he paid to kill Lyra's aunt.";
         }
         if (s.nine_court_stage === "rescued") return "Bring Simeon Penn back to Angel's cellar beneath The Open Hand in Dredge-End.";
