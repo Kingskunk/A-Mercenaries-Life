@@ -63,7 +63,13 @@
         She gives a small nod and pulls her papers closer.
         *goto_scene port_valen/port_valen_dredge_end cut_market_page
   *else
-    "Ready for tonight's run?" she asks, not looking up from her ledger.
+    *if ((black_oath_status = "sworn") and (not(edra_sworn_greeted)))
+      *set edra_sworn_greeted true
+      Edra sets her chalk down for a moment and meets your eyes across the slate. "Welcome to the Table's roster, ${name}," she says quietly. "Your name is in the book now. Still, if you want a quiet night's copper between heavier work, the list is yours."
+    *elseif (third_vote_stage = "active")
+      Edra pauses over her columns with a cool glance. "Cade made his objection out of spite, not sense. Bring his cargo home on Tideday night and don't let him rattle you. Until then, the usual route is open if you want coin."
+    *else
+      "Ready for tonight's run?" she asks, not looking up from her ledger.
     *goto night_list_offer
 
 *label night_list_offer
@@ -482,9 +488,13 @@ She cuts the twine with a small horn-handled blade, shakes the coppers out, and 
     *goto_scene port_valen/port_valen_dredge_end cut_market_page
   # "The docks were quiet tonight. I'll see you tomorrow."
     *goto_scene port_valen/port_valen_dredge_end cut_market_page
-  # Ask if there is other work for an associate.
-    "Any other business for an associate?" you ask.
-    *if (short_purse_stage = "completed")
+  # Ask if there is other work right now.
+    "Any other business that needs handling?" you ask.
+    *if (black_oath_status = "sworn")
+      "You know the knock for The Blind Arch now," she says evenly. "Yara will pass word there when the Table has real work. Until then, Korrigan's loft and my night list stay open."
+    *elseif (third_vote_stage = "active")
+      "Finish Cade's Tideday pickup first," she says dryly. "Once he drops his objection, the rest opens up."
+    *elseif (short_purse_stage = "completed")
       "For heavier coin and rougher business, go up to the Gangway loft and speak to Korrigan," she says. "For quiet parcel work, the night list is always here."
     *elseif (black_oath_night_list_count >= 3)
       "As a matter of fact, yes," she says, leaning forward over her slate. "There's a slip fund deficit in the boat-sheds that needs a discreet look. Come back when you're ready to hear it."

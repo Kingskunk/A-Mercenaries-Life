@@ -1591,7 +1591,7 @@
       .catch(function () { })
       .then(function () { knowledgeSync.busy = false; });
   }
-  // A search costs the server about 4.5s (it starts the mempalace command each time), so it only runs when the player's
+  // A search takes under a second (Mempalace/search_worker.py), or 6 to 14s when the server falls back to the mempalace command, so it only runs when the player's
   // line sounds like talk about something: a question, or words like know, heard, tell, remember, about.
   var KNOWLEDGE_TALK_WORDS = /\?|\b(know|knew|heard|hear|tell|told|remember|about|who|what|where|why|ever|story|stories|rumou?rs?|news)\b/i;
   // Entry ids found by meaning for this turn, best first; [] when the line is not talk, or the server is down, slow (8s) or mining.

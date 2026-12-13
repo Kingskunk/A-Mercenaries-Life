@@ -31,6 +31,7 @@ How an AI roleplay session works in this game, and the rules for adding or chang
   - Unchecked, Send and the prompt chips post the player's turn without a reply, so the player can have the last word before `/end`.
   - "Get reply", or Send with an empty box, asks for a reply. The last posted turn is the action, as with a regenerate.
 - Clear `rp_active_scene` to `"none"` (and `rp_escalated` to `false`) on the page after the roleplay, never on the roleplay page itself. Opening Stats replays the page, and a value cleared there breaks the replay. The memory is saved when rp.js sees a normal page with `rp_active_scene` set to `"none"`.
+- **Nothing written follows a roleplay (2026-12-13).** A roleplay can end anyhow and anywhere, so the pages after it have no dialogue, place, pose, clothes or mood: only the time, the boon, and stay or go. One-time written scenes with that character must come before her first roleplay, and never play after it. Elsewhere in the world a lover is presence only. `lyra_evenings.txt` does it with `le_rp_eve`.
 - A graded scene (kind `intimate`) writes its grade to `rp_encounter_rating` (0 to 20) when the player accepts the card. Set the variable to 0 before the marker and read it on the next page (`lv_tryst_after`). A companion's `formatBoon(rating)` in rp-data.js must use the same sum as the scene file.
 - **Talk ↔ Intimate bridge (`escalate` & `pillowTalk`):**
   - A `talk` scene may declare `escalate: { target, allowed(s), buttonLabel, promptTitle, confirmLabel, dividerText, nextBtnLabel, transitionNote, subplace, reasonNotNow(s) }`. When `allowed(s)` is true, the narrator may emit `[ESCALATE_INTIMATE]` (showing a 1-click inline confirmation bar) and the player also gets a subtle console button and `/intimate` command. Confirming switches the live console to `target` in the same transcript, sets `rp_escalated = true`, keeps clothing until undressed in prose, starts a fresh cache `session_id`, and grades only the intimate portion (`escalatedAtTurn` onward). On exit, the scene's `*_after` label checks `*if (rp_escalated)`, stamps the same cooldown/time as a direct tryst, and jumps into `*_tryst_after` so there is no double-dipping.
@@ -104,6 +105,8 @@ What a character knows of the world comes from **knowledge pools** (`web/mygame/
   - One pool per region (`western_vale`, `valen_reach`, `stenmark`, `great_sedge`) holds what its own people know beyond that: lords, Port Valen's quarters.
   - Local pools (`hartwell`, `palmcote`, `oxworth`, `dredge_end`, `fallowmere`, `barolo`) hold a place's people and its own business.
   - Trade pools (`trade.farming`).
+  - Faction pools (`faction.iron_carrion`: the company, its officers and the Black Sinks campaign; learned is what anybody in the ranks knows).
+  - A character's own pool (`own.lyra`): her past with the player in detail, each entry following the quests' flags, sent only when it comes up. The always-sent outline stays in `npcKnowledge`. These reach the loft scenes too, so they never name the children.
 - **Places:** a place entry with `commonIn` (its region and local pool) is common knowledge only there. Anyone else needs learned standing to know it. Port Valen and Dunmow have no `commonIn`, so everyone knows them. A character gets their own region's places at their standing in that region. Add faction pools (`faction.<name>`) and new realms the same way. Each pool file needs a `<script>` tag in `index.html`, after `registry.js` and before `rp-data.js`.
 - **Entry texts:**
   - `common` is what an ordinary person knows or believes. An entry with no common text is unknown to common folk.
@@ -125,7 +128,7 @@ knowledge: {
 
 - **Keywords** (`knowledgeMatches`, in the page, so they work with the server down): an entry in reach is sent when its title or an alias appears in the player's latest words, the last reply or the turn before, in that order of weight.
 - **Meaning** (`fetchKnowledgeHits`): the server finds entries by meaning ("the old war").
-  - It is only asked about lines that sound like talk (`KNOWLEDGE_TALK_WORDS`), with an 8 second timeout. A search takes about 4.5 seconds.
+  - It is only asked about lines that sound like talk (`KNOWLEDGE_TALK_WORDS`), with an 8 second timeout. A search takes under a second.
   - It keeps hits scoring at least `KNOWLEDGE_SEMANTIC_THRESHOLD` (0.45).
   - All pools share one room, so it is one search a turn. Hits pass through the character's reach and rank below every keyword match.
 - **Sync:** `syncKnowledgeToServer` sends every entry once per page load when the version hash differs from the server's. After editing a pool, run `node tools/rp_knowledge_search.js --sync`.
@@ -140,6 +143,7 @@ knowledge: {
   - The memory itself: 2-3 sentences for a short scene, 3-4 from 4000 characters, 4-6 from 12000.
   - `Topics:` every subject raised, a few words each. Small talk survives, and a later semantic search has words to find it by.
   - `Open threads:` whatever was left unresolved, left out when there is none.
+- **Which memories are sent:** the last 3 visits always, plus up to 3 older ones, each whole. Up to 6 visits that is all of them; past that the older ones are the best matches for what the player just said (server.py `get_npc_memories`).
 - **Continuity:** the writer is given the memory of the visit before (the highest visit number below this one). It notes a follow-up, carries unsettled threads over, and drops the settled ones.
 - **Long scenes:** `memoryTranscript` sends up to 80000 characters. Past 16000 (`MEMORY_CHUNK_OVER`), the server notes the transcript in parts of about 10000 characters, cut between turns, three at a time. It then writes the memory from the notes. If any part fails, it sends the start and end of the transcript, 24000 characters. Perchance is used only for an unchunked scene. A chunked memory takes about 2-3 minutes; the save runs in the background.
 - **Load:** `fetchMemories` asks `/get_npc_memories` with `max_visit` = `page_id`, so loading an earlier save hides memories from later in that playthrough. Only the last visit's open threads are sent. They are cut from every memory and listed last as "LEFT OPEN AT THE LAST VISIT" (`formatMemoryBlock`, which the test tool uses too).
@@ -151,7 +155,7 @@ knowledge: {
 | --- | --- |
 | `/rp_generate` | A reply, with `mode` `"openrouter"` or `"perchance"`. It passes `session_id` through (`universal_core`). |
 | `/append_memory`, `/get_npc_memories`, `/delete_npc_memory` | Save, load and delete memories |
-| `/sync_knowledge`, `/search_knowledge` | The knowledge room `thread_cs_knowledge`, with its version in `data/cs_knowledge_version.txt`. The old lore room (`cs_lore`) is no longer used. |
+| `/sync_knowledge`, `/search_knowledge` | The knowledge room `thread_cs_knowledge`, with its version in `data/cs_knowledge_version.txt`. The old lore room (`cs_lore`) is no longer used. Searches go through `Mempalace/search_worker.py`, which the server starts once and keeps loaded: under a second each. If it fails, the server falls back to the `mempalace` command (6 to 14 s, past the 8 s the game waits). |
 | `/get_free_models`, `/perchance_bridge/status` | The console's model list and Perchance status |
 | `/aistudio_bridge/poll`, `/result`, `/status` | The Google AI Studio bridge (below) |
 
@@ -175,7 +179,7 @@ knowledge: {
    - `node tools/rp_knowledge_search.js "<line>" --scene <id>` tests search by meaning. It runs locally and calls no model, but run one query at a time.
    - Test that a character receives the right knowledge offline only. Whether a model then uses it is the model's business, not something to test live.
 4. **Live memory:** `node tools/rp_memory_test.js tools/rp_memory_samples/<character>.json --model <OpenRouter id>`. **Run one live test, read it, then decide whether to run another.** Several runs back to back get a free model rate-limited and banned. `lina_verner_long_talk.json` is a long talk full of small topics followed by a visit that settles two of its threads. Add `--chunk-over 4000` to send it through the long-scene path.
-5. The scene file has the usual checks (`lint_all`, `quicktest_parallel --changed`, `play_all`), plus a play script for each roleplay entry point and its written twin.
+5. The scene file has the usual checks (`lint_all`, `quicktest_parallel <scene>` on the edited scenes by name, never `--changed`, `play_all`), plus a play script for each roleplay entry point and its written twin.
 6. Say plainly which live checks were not run (caching, stickiness, the in-browser knowledge sync, a full session). They are the designer's to do in the browser.
 
 ## 9. Adding a roleplay companion or scene

@@ -118,7 +118,7 @@ This file records current mechanics, variables, subroutines, and architectural c
 ## 4. Testing Tools & Verification
 
 * **Structural & Fuzz Harnesses:**
-  * `node quicktest.js web/mygame` (or `node tools/quicktest_parallel.js --changed`, or `node tools/quicktest_scene.js <scene>` for seconds-fast single-scene runs): parses and walks every reachable line.
+  * `node tools/quicktest_parallel.js <scene> <another>` (or `node tools/quicktest_scene.js <scene>` for one): parses and walks every reachable line of the scenes named. Name only the scenes you edited. Never run the whole game (`node quicktest.js web/mygame`, `--changed`, `--since-pass`, or no names) unless the designer asks: it ties up the computer for over ten minutes.
   * `node randomtest.js num=N seed=S` (`showUnreachedLabels=true`, `showDeadSpace=true`, `gotoLoopCap=N`): random playthroughs (`OPEN-WORLD WANDER` marks infinite-loop-free exits).
   * `node refresh_fuzz_test.js num=N seed=S mode=smart archetype=str|dex|con|int|wis|cha|balanced`: detects `[refresh-duplication]` bugs by snapshotting and replaying every pause. Note: ignore `[shadow-diverged]`/`[shadow-no-pause]` at `*gosub_scene` pause points (no `choice_subscene_stack` reconstruction); test cold refresh there directly.
 * **`tools/scripted_play.js` & `tools/play_all.js`:**
@@ -283,7 +283,7 @@ This file records current mechanics, variables, subroutines, and architectural c
 
 ## 8. Verification & Tooling Discipline (Right-Sized Testing)
 
-* **Run `quicktest` after every scene edit** (`node tools/quicktest_scene.js <file>` or `node tools/quicktest_parallel.js --changed`) to verify labels, syntax, and reachability.
+* **Run `quicktest` after every scene edit** (`node tools/quicktest_scene.js <file>` or `node tools/quicktest_parallel.js <scene> <another>`, named scenes only, never `--changed`) to verify labels, syntax, and reachability.
 * **Use targeted linters** (`node tools/lint_all.js <file>` or individual `lint_*.js` scripts) for prose tics, choice format, weather placement, and weapon neutrality.
 * **Reserve heavy fuzzers** (`randomtest` at high counts, 1,000-run coverage, full `play_all.js` sweeps) for cross-system changes and pre-release checks.
 

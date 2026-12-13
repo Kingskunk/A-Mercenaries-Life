@@ -143,6 +143,7 @@ const MAP = {
   hall_insignia: "../Generic/Hall_Insignia_Generated_Source.png",
   althea_votive_ring: "../Generic/Altheas_Votive_Ring_Generated_Source.png",
   night_eye_ring: "../Generic/Night_Eye_Ring_Generated_Source.png",
+  slipknife_ring: "../Generic/Slipknife_Ring_Generated_Source.png",
   janna_forged_ring: "../Generic/Jannas_Forged_Ring_Generated_Source.png",
   talia_cord_ring: "../Generic/Talias_Cord_Ring_Generated_Source.png",
 

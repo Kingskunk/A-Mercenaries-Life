@@ -7,11 +7,22 @@
       "y": 80,
       "w": 360,
       "title": "Command Structure & Oath Custom",
-      "status": "planned",
+      "status": "built",
       "color": "#c8c0b0",
       "full": true,
-      "text": "Self-contained Dredge-End brotherhood ruled by a four-seat **Table**: the First Chair and three Pillar Chairs.\n\n- **Single names only:** Upper leadership leaves family names at the ditch (trim Korrigan's surname in a later rename sweep).\n- **Swearing-in law:** Needs 2 of 3 Pillar Chair approvals (First Chair's vote does not count). An active objection from the 3rd Chair blocks promotion.\n- **Outer gatekeeper:** Hask (Boat-Sheds Scrap Yard).\n- **Ranks:** `outsider` -> `contact` -> `associate` -> `sworn`.",
-      "links": []
+      "text": "Self-contained Dredge-End brotherhood ruled by a four-seat **Table**: the First Chair and three Pillar Chairs.\n\n- **Single names only:** Upper leadership leaves family names at the ditch (Korrigan's old surname trimmed across scenes, lorebook, and board).\n- **Swearing-in law:** Needs 2 of 3 Pillar Chair approvals (First Chair's vote does not count). An active objection from the 3rd Chair blocks promotion.\n- **Outer gatekeeper:** Hask (Boat-Sheds Scrap Yard).\n- **Ranks:** `outsider` -> `contact` -> `associate` -> `sworn`.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "black_oath_status",
+          "value": "sworn"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "tv_table_vote"
+        }
+      ]
     },
     {
       "id": "lead_yara",
@@ -19,11 +30,22 @@
       "y": 80,
       "w": 360,
       "title": "Yara · First Chair",
-      "status": "planned",
+      "status": "built",
       "color": "#d8a93b",
       "full": true,
-      "text": "Head of the Table and keeper of the **Burial Purse**, holding court inside **The Blind Arch**, a heavily guarded stone hall behind an ordinary red-lamped seawall door off Lamp Stair. Sturdy dwarf woman in her late sixties; weathered skin, thick grey hair braided and pinned tight with a bone pin, pale scar across the bridge of her nose, steady dark eyes, heavy dark wool coat. Took the First Chair after **Cedric** died; clashes coolly with Cade over respect and prices in the marshes.",
-      "links": []
+      "text": "Head of the Table who holds the **Burial Purse** inside **The Blind Arch**, a heavily guarded stone hall behind an ordinary red-lamped seawall door off Lamp Stair. Sturdy dwarf woman in her late sixties; weathered skin, thick grey hair braided and pinned tight with a bone pin, pale scar across the bridge of her nose, steady dark eyes, heavy dark wool coat. Took the First Chair after **Cedric** died; clashes coolly with Cade over respect and prices in the marshes.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "met_yara",
+          "value": "true"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "yara_talk_menu"
+        }
+      ]
     },
     {
       "id": "lead_edra",
@@ -52,7 +74,7 @@
       "status": "built",
       "color": "#7bbf5e",
       "full": true,
-      "text": "Runs the Gangway Loft on the Upper Gangways, street enforcers, debt crews, berth clearing, and the whistle lookout network. Blunt and pragmatic; respects nerve and steady work. Neutral ally to Cade. *(Remove 'Vale' surname in a later rename sweep.)*",
+      "text": "Runs the Gangway Loft on the Upper Gangways, street enforcers, debt crews, berth clearing, and the whistle lookout network. Blunt and pragmatic; respects nerve and steady work. Neutral ally to Cade.",
       "links": [
         {
           "type": "flag",
@@ -67,11 +89,22 @@
       "y": 400,
       "w": 360,
       "title": "Cade · Water Chair",
-      "status": "planned",
+      "status": "built",
       "color": "#e0533d",
       "full": true,
       "text": "Lean tiefling man in his late thirties; weathered ash-grey skin, short dark hair around swept-back dark horns with one chipped tip, amber-grey eyes, pale scar curling under his left ear, oiled canvas coat over boiled leather. Runs the Silt-Gates, night barges, and smuggling runs for weapons, drugs, and alcohol out of the Great Sedge. Resents Yara since Cedric's death, dislikes Edra, and stays neutral with Korrigan.",
-      "links": []
+      "links": [
+        {
+          "type": "flag",
+          "name": "met_cade",
+          "value": "true"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "cade_post_run_talk"
+        }
+      ]
     },
     {
       "id": "salvage_steps",
@@ -925,11 +958,37 @@
       "y": 4920,
       "w": 380,
       "title": "Beat 1 · Ready to Be Sworn (Korrigan's Loft)",
-      "status": "planned",
+      "status": "built",
       "color": "#d8a93b",
       "full": true,
-      "text": "Update `job_return` at 3+ contracts (`black_oath_enforcer_count >= 3`): Korrigan says you've bloodied your hands enough — let him know whenever you're ready to be Sworn.\n\n- Choose **Yes** immediately, or step away to prepare and pick the standing option on `enforcer_menu` (and `enforcer_daily_check`, so a same-day return is never blocked).",
-      "links": []
+      "text": "At 3+ contracts (`black_oath_enforcer_count >= 3`), Korrigan says you've bloodied your hands enough and offers to walk you down to the First Chair.\n\n- Choose **Yes** immediately, ask what being Sworn changes, or step away to prepare (`third_vote_stage = ready`) and pick the standing option on `enforcer_menu` or `enforcer_daily_check` (same-day returns are never blocked).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_enforcer.txt",
+          "label": "job_return"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_enforcer.txt",
+          "label": "enforcer_daily_check"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_enforcer.txt",
+          "label": "enforcer_menu"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "tv_korrigan_offer"
+        },
+        {
+          "type": "flag",
+          "name": "third_vote_stage",
+          "value": "ready"
+        }
+      ]
     },
     {
       "id": "act2_walk_lamp_stair",
@@ -937,11 +996,27 @@
       "y": 5230,
       "w": 360,
       "title": "Beat 2 · Walk to Lamp Stair [~15 min]",
-      "status": "planned",
+      "status": "built",
       "color": "#d8a93b",
       "full": true,
       "text": "Korrigan escorts you down to **The Blind Arch**, Yara's base behind an ordinary red-lamped seawall door in a side recess at the end of Lamp Stair *(fits Lamp Stair's red-lamp rule; heavy guards sit inside a barred vestibule behind a spy-slit, invisible from the lane)*.\n\n- Two-way banter on the walk lays out the Table: Yara vs. Cade, Edra's dislike of Cade, Korrigan's neutral footing with him, and **Cedric**, the dead head before Yara.",
-      "links": []
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "tv_walk_start"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "tv_walk_menu"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "tv_lamp_door"
+        }
+      ]
     },
     {
       "id": "act2_table_veto",
@@ -949,11 +1024,47 @@
       "y": 5230,
       "w": 420,
       "title": "Beat 3 · The Blind Arch: Argument & Veto [~20 min]",
-      "status": "planned",
+      "status": "built",
       "color": "#d8a93b",
       "full": true,
-      "text": "Walk in on **Yara** and **Cade** arguing: Sedge suppliers hiked prices on weapons, drugs, and alcohol (**12 -> 15 gold crowns**) since **Cedric** died. Yara wants to pay the 15 gold to keep peace in the estuary; Cade rages that paying tribute shows weakness.\n\n- **Oath law:** Edra approved by message *(if `failed_muscle`, Yara notes Edra hesitated after Orren until Korrigan backed your 3 gangway jobs)*, Korrigan approves in the room, Yara's vote doesn't count — but Cade vetoes out of spite.\n- **The deal:** Pressed by Yara and Korrigan, Cade agrees to lift his veto if you ride as muscle on his Sedge night pickup (replacing a dead hand). Meet him at **Lamp Stair's seawall water-gate steps** on **Tideday Dusk or Night** (repeating weekly). *Starts quest: The Third Vote. The Blind Arch stays barred until done; Korrigan & Edra stay open with 1-line reactions.*",
-      "links": []
+      "text": "Walk in on **Yara** and **Cade** arguing: Sedge suppliers hiked prices on weapons, drugs, and alcohol (**12 -> 15 gold crowns**) since **Cedric** died. Yara wants to pay the 15 gold to preserve peace in the estuary; Cade rages that paying extra shows weakness.\n\n- **Oath law:** Edra approved by message *(if `failed_muscle`, Yara notes Edra hesitated after Orren until Korrigan backed your 3 gangway jobs)*, Korrigan approves in the room, Yara's vote doesn't count, and Cade vetoes out of spite.\n- **The deal:** Pressed by Yara and Korrigan, Cade agrees to drop his objection if you ride as muscle on his marsh night pickup (replacing a dead hand). Meet him at **Lamp Stair's seawall water-gate steps** on **Tideday Dusk or Night** (repeating weekly). *Starts quest: The Third Vote. The Blind Arch stays closed until done; Korrigan & Edra have 1-line active reactions.*",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "tv_blind_arch_argument"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "tv_table_vote"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "tv_table_terms"
+        },
+        {
+          "type": "flag",
+          "name": "third_vote_stage",
+          "value": "active"
+        },
+        {
+          "type": "flag",
+          "name": "met_yara",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "met_cade",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "blind_arch_seen",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "act2_ferry_out",
@@ -961,11 +1072,32 @@
       "y": 5230,
       "w": 360,
       "title": "Beat 4 · Night Ferry to the Barque [~30 min]",
-      "status": "planned",
+      "status": "built",
       "color": "#d8a93b",
       "full": true,
-      "text": "Triggered from **Lamp Stair (`cut_lamp_hub`, never storm-locked)** on **Tideday Dusk or Night** *(arriving at Dusk waits 20–30 min in the water-gate shadow for the flood tide to float the boat clear into Night; arriving at Night launches at once)*. Prep safety gate before boarding.\n\n- Row out in a **broad, flat-bottomed smuggling boat** (six muffled oars, built for cargo) with **Cade** and **3 unnamed Oath hands** (5 total) to meet the Sedge supplier's **fast barque**.\n- Optional `Perception / Insight DC 12`: catch Cade loosening his blade, passing iron belaying pins under the thwarts, and cutting off a hand who mutters *\"Did you leave Yara's extra three behind?\"* *(grants Advantage on Beat 5's opening move)*.",
-      "links": []
+      "text": "Triggered from **Lamp Stair (`cut_lamp_hub`, never storm-locked)** on **Tideday Dusk or Night** *(arriving at Dusk waits under the arch until dark `21:00` plus the 30-min row; arriving at Night launches at once; other days/hours show a 0-time reminder)*. Prep safety gate before boarding.\n\n- Row out in a **broad, flat-bottomed smuggling boat** (six muffled oars) with **Cade** and **3 unnamed Oath hands** (5 total) to meet the marsh supplier's **fast barque**.\n- Optional `Perception / Insight DC 12`: catch Cade loosening his blade, passing weighted clubs along the floorboards, and cutting off a hand who mutters *\"Did you leave Edra's extra three crowns ashore?\"* *(grants Advantage on Beat 5's opening move)*.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/port_valen_dredge_end.txt",
+          "label": "cut_lamp_hub"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "tv_watergate_entry"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "tv_rowing"
+        },
+        {
+          "type": "flag",
+          "name": "third_vote_saw_cade_prep",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "act2_barque_standoff",
@@ -973,11 +1105,26 @@
       "y": 5720,
       "w": 440,
       "title": "Beat 5 · Short Gold on Deck (Pre-Fight Edge)",
-      "status": "planned",
+      "status": "built",
       "color": "#d8a93b",
       "full": true,
-      "text": "Aboard the fast barque *(new backdrop: `sedge_barque_deck`)*, weapons, drugs, and alcohol crates sit amidships. The unnamed **Sedge captain** counts Cade's pouch: **3 gold short** (Cade defied Yara and brought Cedric's 12 gold). **A fight always breaks out**; your opening move sets its difficulty:\n\n- **Jam forward hatch** (`Per / Inv / Athl DC 13` or `Mage Hand`): delays Wave 1 Round 2 arrivals to Round 3 + Cover at lane 3.\n- **Cut lash / spill oil slick** (`SoH / Surv DC 13` or `Grease / Minor Illusion`): rain-safe Grease patch at lane 4 + frontliners start at `-4 HP`.\n- **Rattle their nerve** (`Intim / Dec DC 13`; sidebar `Thaumaturgy` auto-applies): player gets first-turn Advantage and `enemy1`/`enemy2` start shaken (`-1 ATK`).\n- **Step straight in beside Cade:** normal odds. *(Any failed prep gives the Sedge crew `combat_enemy_advantage = true`.)*",
-      "links": []
+      "text": "Aboard the fast barque *(backdrop: `smuggler_barque_deck`)*, weapons, drugs, and rum crates sit amidships. The unnamed **captain** counts Cade's pouch: **3 gold short** (Cade defied Yara and brought Cedric's 12 gold). **A fight always breaks out**; your opening move sets its difficulty:\n\n- **Jam forward hatch** (`Per / Inv / Athl DC 13` or `Mage Hand`): delays Wave 1 Round 2 arrivals to Round 3 + Cover at lane 3.\n- **Cut lash / spill lamp oil** (`SoH / Surv DC 13` or `Grease` via `dg_spell_source`/`dg_spell_cast`): rain-safe Grease patch at lane 4 + frontliners start at `-4 HP`.\n- **Rattle their nerve** (`Intim / Dec DC 13`; sidebar `Thaumaturgy` auto-applies): player gets first-attack Advantage and `enemy1`/`enemy2` start shaken (`atk 3`).\n- **Step straight in beside Cade:** normal odds. *(Any failed prep gives the barque crew `combat_enemy_advantage = true`.)*",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "tv_barque_standoff"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "tv_prep_fail"
+        },
+        {
+          "type": "flag",
+          "name": "third_vote_prep_edge"
+        }
+      ]
     },
     {
       "id": "act2_wave1",
@@ -985,11 +1132,21 @@
       "y": 6160,
       "w": 370,
       "title": "Deck Battle · Wave 1 (Amidships)",
-      "status": "planned",
+      "status": "built",
       "color": "#e0533d",
       "full": true,
-      "text": "**5 vs. 6 Lethal Death Match** (`combat_player_can_die = true`, `combat_no_flee = true`, `combat_no_morale = true`, `combat_open_sky = true` — no fleeing; defeat -> `death_screen`):\n\n- **Our side (5, `combat_ally1..4`):** Player + **Cade** (`guard`, 26 HP/AC 14/+5) + 2 Oath Deckhands (`guard`, 18 & 16 HP) + 1 Oath Slinger (`slinger`, 14 HP, range 2).\n- **Their side (6):** 4 Sedge crew on deck (knifeman, axeman, spearman, rigging slinger) + **2 reinforcements on Round 2** (Round 3 if hatch jammed).\n- Surviving allies carry remaining HP into Wave 2. *(Cade at 0 HP = downed/bleeding, not dead; unnamed hands at 0 HP die.)*",
-      "links": []
+      "text": "**5 vs. 6 Lethal Death Match** (`combat_player_can_die = true`, `combat_no_flee = true`, `combat_no_morale = true`, `combat_open_sky = true` — no fleeing; defeat -> `death_screen`):\n\n- **Our side (5, `combat_ally1..4`):** Player + **Cade** (`guard`, 26 HP/AC 14/+5) + 2 Oath Deckhands (`guard`, 18 & 16 HP) + 1 Oath Slinger (`slinger`, 14 HP, range 2).\n- **Their side (6):** 4 crew on deck (`knifeman`, `axeman`, `spearman`, `slinger`) + **2 hold reinforcements on Round 2** (`knifeman` + `axeman`; Round 3 if hatch jammed).\n- Surviving allies carry exact `current/max` HP into Wave 2 via `combat_allyN_max_hp_override`. *(Cade never dies or carries a permanent injury branch; unnamed hands at 0 HP die.)*",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "tv_wave1_fight"
+        },
+        {
+          "type": "flag",
+          "name": "third_vote_cade_hp"
+        }
+      ]
     },
     {
       "id": "act2_mid_deck",
@@ -997,11 +1154,21 @@
       "y": 6160,
       "w": 370,
       "title": "Mid-Deck Push (Between Waves)",
-      "status": "planned",
+      "status": "built",
       "color": "#d8a93b",
       "full": true,
-      "text": "One quick tactical beat as the Sedge captain bellows from the stern and fresh hands pour up the aft stair:\n\n- Duck behind weapon crates (Cover at lane 3 for Wave 2).\n- Shove a heavy cask down the aft stair (`Athl DC 12` or `Mage Hand` -> Wave 2 arrivals enter at `-4 HP`).\n- Rally Cade's survivors (`Pers / Intim DC 12` -> `+1 ATK` via `combat_allyN_atk_override` for Wave 2).\n- Press straight into the stern.",
-      "links": []
+      "text": "One quick tactical beat as the captain bellows from the stern and fresh hands pour up the rear hatchway:\n\n- Duck behind weapon crates (Cover at lane 3 for Wave 2).\n- Shove a rum cask (`Athl DC 12`) or `[Cantrip: Mage Hand]` yank the wooden chock under a stacked cask -> Wave 2 Round 2 arrivals enter at `-4 HP`.\n- Rally surviving Oath crew (`Pers / Intim DC 12` -> `+1 ATK` via `combat_allyN_atk_override` for Wave 2).\n- Press straight into the captain's charge.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "tv_mid_deck"
+        },
+        {
+          "type": "flag",
+          "name": "third_vote_mid_edge"
+        }
+      ]
     },
     {
       "id": "act2_wave2",
@@ -1009,11 +1176,25 @@
       "y": 6160,
       "w": 370,
       "title": "Deck Battle · Wave 2 (Stern)",
-      "status": "planned",
+      "status": "built",
       "color": "#e0533d",
       "full": true,
-      "text": "**Surviving Oath crew vs. 4 Lethal Death Match** (`combat_player_can_die = true`, `combat_no_flee = true`, `combat_no_morale = true`, `combat_open_sky = true` — **10 enemies total** across both waves):\n\n- **Their side (4):** Unnamed **Sedge Captain** (`swordsman`, 26 HP/AC 14/+5) + **First Mate** (`hookman`, 17 HP/AC 13/+4) + **2 reinforcements on Round 2** (archer + axeman).\n- No fleeing; victory clears the deck, defeat -> `death_screen`.",
-      "links": []
+      "text": "**Surviving Oath crew (packed contiguously with exact `current/max` HP) vs. 4 Lethal Death Match** (`combat_player_can_die = true`, `combat_no_flee = true`, `combat_no_morale = true`, `combat_open_sky = true` — **10 enemies total** across both waves):\n\n- **Their side (4):** **Barque Captain** (`swordsman`, 26 HP/AC 14/+5) + **Scarred Hookman** (`hookman`, 17 HP/AC 13/+4) + **2 reinforcements on Round 2** (`archer` + `axeman`).\n- No fleeing; victory clears the deck, defeat -> `death_screen`.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "tv_wave2_fight"
+        },
+        {
+          "type": "flag",
+          "name": "third_vote_all_lived"
+        },
+        {
+          "type": "flag",
+          "name": "third_vote_hands_dead"
+        }
+      ]
     },
     {
       "id": "act2_breakaway",
@@ -1021,11 +1202,22 @@
       "y": 6540,
       "w": 480,
       "title": "Haul the Shipment & Pull Clear [~30 min]",
-      "status": "planned",
+      "status": "built",
       "color": "#7bbf5e",
       "full": true,
-      "text": "You and Cade's survivors load the weapons, drugs, and alcohol crates plus any fallen hands into the broad smuggling boat. Cade strips his **12 Gold Crowns** back off the dead captain's belt (a free 15-gold load) and cuts the barque's anchor line with a loose foresail so the dark hull drifts out on the ebb tide into the outer fog.\n\n- Back at Lamp Stair's water-gate, the watcher fires **Korrigan's gangway whistle relay** (*blood on deck, full shipment — call the Table*) while you unload.\n- **All 4 allies survived both waves:** award **+1 Heroic Inspiration** (`heroic_award \"bo_act2_all_lived\"`).",
-      "links": []
+      "text": "You and Cade's crew load the weapons, drugs, and rum crates plus any fallen hands (`0..3` handled cleanly) into the broad smuggling boat. Cade strips his **12 Gold Crowns** back off the dead captain's belt (a free 15-gold load) and sets the silent barque adrift on the ebb tide.\n\n- Back at Lamp Stair's water-gate, the watcher fires **Korrigan's gangway whistle relay** (*blood aboard, full load, call the Table*) while you unload.\n- **All 4 allies survived both waves:** awards **+1 Heroic Inspiration** (`heroic_award \"bo_act2_all_lived\"`).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "tv_breakaway"
+        },
+        {
+          "type": "flag",
+          "name": "third_vote_all_lived",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "act2_swearing_in",
@@ -1033,11 +1225,37 @@
       "y": 6900,
       "w": 520,
       "title": "Beat 6 · Swearing the Oath (Same Night · The Blind Arch)",
-      "status": "planned",
+      "status": "built",
       "color": "#d8a93b",
       "full": true,
-      "text": "Unloading finished and hands rinsed while the whistle relay gathers the Table, all four Chairs (**Yara, Edra, Korrigan, Cade**) convene inside **The Blind Arch**. If any of Cade's 3 hands died on deck, Yara first sets out **Burial Purse** silver for them before turning to you.\n\n- **Pay before Purse:** Cade lifts his objection and counts your **8 Silver Marks** shipment cut onto the Table first.\n- **The Ceremony (gritty & mundane):** Edra opens the cloth-bound **Burial Purse** book. You peel **1 Silver Mark** off your fresh stack into the iron box (**net +7 Silver Marks**, `+70` copper locked), speak the three plain lines of the Oath (*keep the Table's word and the ditch's silence; never rob the Purse or bring the Watch down the stairs; stand with the Sworn when iron is called*), and press a shallow nick from your thumb beside your single name.\n- **Unlocks:** `black_oath_status = sworn`, `+1` level-up quest credit.",
-      "links": []
+      "text": "Unloading finished and hands rinsed while the whistle relay gathers the Table, all four Chairs (**Yara, Edra, Korrigan, Cade** — intact, single converged world state) convene inside **The Blind Arch**. If any of Cade's 3 hands died on deck, Yara first counts out **Burial Purse** silver for their family/families before turning to you.\n\n- **Pay before Purse:** Cade lifts his objection and counts your **8 Silver Marks** shipment cut onto the Table first.\n- **The Ceremony (gritty & plain):** Edra opens the cloth-bound **Burial Purse** book. You peel **1 Silver Mark** off your fresh stack into the metal box (**net +7 Silver Marks**, `+70` copper guarded by `third_vote_paid`), speak the three plain lines of the Oath, and press a shallow nick from your thumb beside your single name.\n- **Unlocks:** `black_oath_status = sworn`, `third_vote_completed = true` (`+1` level-up quest credit via `count_finished_dredge_end`).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "tv_ceremony"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "tv_complete"
+        },
+        {
+          "type": "flag",
+          "name": "black_oath_status",
+          "value": "sworn"
+        },
+        {
+          "type": "flag",
+          "name": "third_vote_stage",
+          "value": "completed"
+        },
+        {
+          "type": "flag",
+          "name": "third_vote_completed",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "act2_after_arch",
@@ -1045,11 +1263,32 @@
       "y": 7410,
       "w": 420,
       "title": "The Blind Arch Hub (Lamp Stair)",
-      "status": "planned",
+      "status": "built",
       "color": "#7bbf5e",
       "full": true,
-      "text": "Unlocks permanently on `cut_lamp_hub` once Sworn (indoors, sheltered in severe weather, `wait_ok_page`).\n\n- **Yara:** 3 initial talk topics (*Cedric*, *the Burial Purse*, *the Table's friction*).\n- **Cade:** Post-run reaction (tracks whether he went down on deck or all 4 hands lived).\n- Home base for future Act III hooks.",
-      "links": []
+      "text": "Unlocks permanently on `cut_lamp_hub` once Sworn (indoors, sheltered in severe weather, `wait_ok_page`).\n\n- **Yara:** 3 initial talk topics (*Cedric*, *the Burial Purse*, *the Table's friction*).\n- **Cade:** Post-run reaction (tracks whether all 4 hands lived vs. standard clear).\n- Home base for future Act III hooks.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "blind_arch_entry"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "blind_arch_menu"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "yara_talk_menu"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "cade_post_run_talk"
+        }
+      ]
     },
     {
       "id": "act2_after_dredge",
@@ -1057,11 +1296,37 @@
       "y": 7410,
       "w": 420,
       "title": "Sworn Standing & World Memory",
-      "status": "planned",
+      "status": "built",
       "color": "#7bbf5e",
       "full": true,
-      "text": "- **Night Ambushes (`de_night_ambush`):** Once `black_oath_status = sworn`, Dredge-End lane toughs recognize a Sworn hand and wave you through without demanding the 2-silver toll.\n- **NPC Reactions:** One-shot updated greetings from **Hask**, **Edra**, and **Korrigan**.\n- **Lorebook:** Unlock `yara` and `cade`, update `black_oath` for Sworn standing, and add a gated paragraph for **The Blind Arch** inside `dredge_end`.",
-      "links": []
+      "text": "- **Night Ambushes (`de_night_ambush`):** Once `black_oath_status = sworn`, Dredge-End lane toughs recognize a Sworn hand and wave you through without demanding the 2-silver toll.\n- **NPC Reactions:** One-shot updated Sworn greetings from **Hask**, **Edra**, and **Korrigan**, plus 1-line active reactions from Edra and Korrigan while the quest is in progress.\n- **Lorebook:** Added `yara` and `cade`, updated `black_oath`/`hask`/`korrigan_vale` for Sworn standing, and added a gated paragraph for **The Blind Arch** inside `dredge_end`.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/port_valen_dredge_end.txt",
+          "label": "de_night_ambush"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/port_valen_dredge_end.txt",
+          "label": "cut_sheds_hub"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_night_list.txt",
+          "label": "night_list_briefing"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_enforcer.txt",
+          "label": "enforcer_daily_check"
+        },
+        {
+          "type": "flag",
+          "name": "black_oath_status",
+          "value": "sworn"
+        }
+      ]
     },
     {
       "id": "act2_after_build",
@@ -1069,11 +1334,22 @@
       "y": 7410,
       "w": 420,
       "title": "Build, Assets & Cleanup Checklist",
-      "status": "planned",
+      "status": "built",
       "color": "#c8c0b0",
       "full": true,
-      "text": "- **New backdrops (2):** `black_oath_blind_arch`, `sedge_barque_deck`.\n- **`names-data.js` `RESERVED`:** Add `Yara`, `Cade`, `Cedric`.\n- **Rename sweep:** Trim `Vale` from Korrigan across scenes, lorebook, and board.\n- **`black_oath_enforcer.txt`:** Wire Sworn handoff into both `enforcer_menu` and `enforcer_daily_check`.\n- **`quest-data.js`:** Register *The Third Vote* (spoiler-free goal & clues).",
-      "links": []
+      "text": "- **New backdrops (2):** `black_oath_blind_arch` & `smuggler_barque_deck` saved, registered in `scenery.js`/`scenery-data.js`, and mapped in `ambience.js`.\n- **`names-data.js` `RESERVED`:** Added `Yara`, `Cade`, `Cedric`.\n- **Rename sweep:** Trimmed `Vale` from Korrigan across scenes, lorebook, RP knowledge, portrait prompts, `compile.js`, and board.\n- **Wiring & registration:** Wired `black_oath_enforcer.txt`, `port_valen_dredge_end.txt`, `quest-data.js`, `QUESTS.md`, `compile.js`, and `dev_hub.txt`.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "port_valen/black_oath/black_oath_third_vote.txt",
+          "label": "count_finished_third_vote"
+        },
+        {
+          "type": "scene",
+          "file": "port_valen/port_valen_dredge_end.txt",
+          "label": "count_finished_dredge_end"
+        }
+      ]
     }
   ],
   "threads": [
@@ -1564,8 +1840,8 @@
       "y": 4860,
       "w": 1480,
       "h": 2430,
-      "title": "Act II · The Third Vote — Becoming Sworn (Planned)",
-      "color": "#d8a93b"
+      "title": "Act II · The Third Vote — Becoming Sworn (Built)",
+      "color": "#7bbf5e"
     },
     {
       "id": "frame_act2_aftermath",
@@ -1573,7 +1849,7 @@
       "y": 7350,
       "w": 1480,
       "h": 360,
-      "title": "Act II · Sworn Aftermath, World Memory & Build Checklist (Planned)",
+      "title": "Act II · Sworn Aftermath, World Memory & Build Checklist (Built)",
       "color": "#7bbf5e"
     }
   ]

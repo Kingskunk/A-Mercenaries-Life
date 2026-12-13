@@ -41,18 +41,38 @@ Korrigan eyes you, the scarred line of his jaw tightening. "She did mention that
 *goto enforcer_menu
 
 *label enforcer_daily_check
+*temp eo_sworn_offer ((black_oath_enforcer_count >= 3) and ((third_vote_stage = "unstarted") or (third_vote_stage = "ready")))
+*if ((black_oath_status = "sworn") and (not(korrigan_sworn_greeted)))
+  *set korrigan_sworn_greeted true
+  Korrigan looks up from his bench and gives a short, approving nod. "Sworn hand walking into my loft," he says, setting his whetstone aside. "Good to see your name in Yara's book, ${name}. If you still want coin off the gangways between Table business, my bench is always open."
+*elseif (third_vote_stage = "active")
+  Korrigan glances up from his iron cashbox with a dry grunt. "Cade's boat waits at the foot of Lamp Stair on Tideday after dark, ${name}. Bring his load back whole and shut him up. Meantime, if you want a day's coin off the gangways, pick your job."
 *if (black_oath_enforcer_day = campaign_day)
   "The enforcer work is settled for today," Korrigan grunts, testing the balance of an iron mace against his palm. "The collectors are in and the tide is on the turn. Come back tomorrow if your knuckles are itching."
+  *if (eo_sworn_offer)
 
-  *page_break Return to the Upper Gangways.
-  *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
+    He catches your eye before you turn for the ladder. "Still owe you that walk down to the First Chair, ${name}. Say the word if you're ready to be Sworn."
+    *choice
+      # "I'm ready to be Sworn. Lead the way."
+        *goto_scene port_valen/black_oath/black_oath_third_vote tv_korrigan_offer
+      # "Not yet. I'll head back out onto the gangways."
+        *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
+  *else
+
+    *page_break Return to the Upper Gangways…
+    *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
 *else
-  Korrigan looks up from the workbench, setting down a whetstone with a dry scrape. "Ready to crack some heads, ${name}? The water's busy today."
+  *if (not((black_oath_status = "sworn") or (third_vote_stage = "active")))
+    Korrigan looks up from the workbench, setting down a whetstone with a dry scrape. "Ready to crack some heads, ${name}? The water's busy today."
   *goto enforcer_menu
 
 *label enforcer_menu
 *set black_oath_enforcer_paid false
+*temp eo_can_swear ((black_oath_enforcer_count >= 3) and ((third_vote_stage = "unstarted") or (third_vote_stage = "ready")))
 *choice
+  *if (eo_can_swear)
+    # "I'm ready to be Sworn. Walk me down to the First Chair."
+      *goto_scene port_valen/black_oath/black_oath_third_vote tv_korrigan_offer
   # "Give me an overdue purse that needs collecting."
     *set black_oath_enforcer_job 1
     *set black_oath_enforcer_reward 28
@@ -448,12 +468,21 @@ The task is finished cleanly. You make your way back up the outside timber stair
 
 Korrigan counts out ${black_oath_enforcer_reward} copper bits from his iron box, sliding them across the workbench to you.
 
-*if (black_oath_enforcer_count >= 3)
-  Korrigan leans back against the timber workbench, folding his thick arms across his chest.
+*if ((black_oath_enforcer_count >= 3) and (third_vote_stage = "unstarted"))
+  *set third_vote_stage "ready"
+  Korrigan shuts the iron box and leans against the timber workbench, folding his thick arms across his chest.
 
-  "You've settled three enforcer contracts now without whining or dropping your guard," he says, a rare nod of genuine respect showing on his weathered face. "Keep your footing sure and your weapon ready. Word is coming down from the table for a real piece of work, and when the call comes, I'll be putting your name forward."
+  "You've settled three enforcer contracts now without whining or dropping your guard," he says, a rare nod of respect showing on his weathered face. "Whenever you're ready to be Sworn, say the word. I'll walk you down to the First Chair myself."
+
+  *choice
+    # "Let's talk about swearing the Oath now."
+      *goto_scene port_valen/black_oath/black_oath_third_vote tv_korrigan_offer
+    # "I'll come back once I've squared my gear."
+      "Fair enough," Korrigan says, reaching for his whetstone. "Climb back up whenever you're ready."
+
+      *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
 *else
-  "Good work out there," Korrigan grunts, testing the edge of his mace. "Keep your knuckles hard and check back tomorrow when the tide turns."
+  "Good work out there," Korrigan grunts, testing the edge of his mace. "Stay sharp and check back tomorrow when the tide turns."
 
-*page_break Step back out onto the Upper Gangways.
-*goto_scene port_valen/port_valen_dredge_end cut_gangways_page
+  *page_break Step back out onto the Upper Gangways…
+  *goto_scene port_valen/port_valen_dredge_end cut_gangways_page

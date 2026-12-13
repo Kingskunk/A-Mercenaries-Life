@@ -1204,10 +1204,72 @@ Set the flags, then pick a start.
     *set clock_time "14:00"
     *set time_period "Afternoon"
     *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
+  # ▶ Every repair done: Lyra's invitation, at Dusk
+    *gosub dev_lyra_evening
+    *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
+  # ▶ The Open Hand in the Morning, with Lyra behind the counter
+    *gosub dev_lyra_morning
+    *goto_scene port_valen/port_valen_dredge_end cut_pawn
+  # ▶ A free evening with Lyra, after "not tonight"
+    *gosub dev_lyra_evening
+    *set le_stage "asked"
+    *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
+  # ▶ A free evening with Lyra, after "friends"
+    *gosub dev_lyra_evening
+    *set le_stage "friends"
+    *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
+  # ▶ A free evening with Lyra, after the first night
+    *gosub dev_lyra_evening
+    *set le_stage "lovers"
+    *set le_first_answer "yes"
+    *set le_dish "pie"
+    *set le_planning true
+    *set le_terms true
+    *set le_nights 1
+    *set le_first_day 34
+    *set le_last_night 34
+    *goto_scene port_valen/port_valen_dredge_end cut_gangways_page
   # ↺ Reset every flag here
     *goto dev_crowns_setup
   # ← Back to the quests
     *goto dev_menu_quests
+
+*comment Tideday at 18:30, every repair done and the last of them a week back.
+*label dev_lyra_evening
+*gosub dev_crowns_after
+*set tc_ending "court"
+*set tc_proof_book true
+*set tc_stage "done"
+*set tc_finished true
+*set has_slipknife_ring true
+*set tc_visited true
+*set tc_fix_shutter true
+*set tc_fix_lock true
+*set tc_fix_kitchen true
+*set tc_fix_bed true
+*set tc_fix_roof true
+*set tc_fix_loft true
+*set tc_fix_wash true
+*set tc_fix_settle true
+*set tc_fix_loom true
+*set tc_fix_day 30
+*set campaign_day 37
+*set day_of_week "Tideday"
+*set clock_hour 18
+*set clock_minute 30
+*set clock_time "18:30"
+*set time_period "Dusk"
+*return
+
+*comment The morning of the same Tideday, for the Open Hand.
+*label dev_lyra_morning
+*gosub dev_lyra_evening
+*set cut_pawn_angel_met true
+*set clock_hour 9
+*set clock_minute 0
+*set clock_time "09:00"
+*set time_period "Morning"
+*return
 
 *label dev_crowns_after
 *set tc_stage "home"

@@ -25,6 +25,20 @@
     Hallowday: "Rest day; sleeps in, drops a few coppers near Brother Anselm's Alley Shrine on her morning walk, and spends the afternoon lounging by the fire."
   });
 
+  // Lyra's week at home. Up in the loft (rp_escalated, or lyra_loft straight from the menu) only her work is sent: her family never comes up there.
+  function lyraDay(work, home) {
+    return function (s) { return String(s.rp_escalated) === "true" || s.rp_active_scene === "lyra_loft" ? work : work + " " + home; };
+  }
+  RPSchedules.add("lyra", {
+    Ironday: lyraDay("Opens up the Open Hand with Angel in the morning and sorts what came in.", "Home by afternoon to hear Pip read his letters and cook something."),
+    Tideday: lyraDay("The shop until midday, and then the evening is her own.", "Nell and Pip sleep at Ede's across the landing."),
+    Marketday: lyraDay("The busiest morning at the Open Hand, with everybody selling something before they go to market.", "Home with the children by afternoon, tired and full of stories."),
+    Hearthday: lyraDay("The shop until midday, and a drink with Angel at dusk to complain about customers.", "Ede minds the children while she's out."),
+    Forgeday: lyraDay("Harbor payday, so people come to the Open Hand to buy their things back.", "Home with the children by afternoon, and a bath for Pip whether he likes it or not."),
+    Greyday: lyraDay("The shop until midday, and then the evening is her own.", "Nell and Pip sleep at Ede's across the landing."),
+    Hallowday: lyraDay("Her day off. Angel minds the shop by herself, and she's home all day.", "Washing, mending, and Nell at the loom.")
+  });
+
   RPSchedules.add("hanna_croft", {
     Ironday: "Scrubs down the weekend stew pots at The Wayfarer's Rest, airs out the upstairs straw mattresses for Tamsin, and walks south with fresh soup for Old Bess.",
     Tideday: "Trades empty flour sacks at the Grain Green in the morning, works the midday counter rush for northbound carters, and slips up to the still windmill after dusk.",

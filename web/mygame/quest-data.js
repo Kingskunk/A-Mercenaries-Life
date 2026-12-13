@@ -1194,6 +1194,32 @@
       active: function (s) { return s.short_purse_stage === "active"; }
     },
     {
+      id: "black_oath_third_vote", title: "The Third Vote",
+      giver: function (s) { return truthy(s.met_cade) ? "Cade, the Black Oath" : "Korrigan"; },
+      place: function (s) {
+        if (s.third_vote_stage === "completed") return "Completed";
+        if (s.third_vote_stage === "active") return "Dredge-End · Lamp Stair Water-Gate";
+        return "Dredge-End · Upper Gangways";
+      },
+      goal: function (s) {
+        if (s.third_vote_stage === "completed") return "Cade dropped his objection and you swore into the Black Oath before the Table.";
+        if (s.third_vote_stage === "active") return "Meet Cade at the seawall water-gate steps off Lamp Stair on Tideday at Dusk or Night and ride muscle on his marsh pickup.";
+        return "Tell Korrigan at the Gangway Loft whenever you are ready to be walked down to the First Chair.";
+      },
+      clues: function (s) {
+        var c = [];
+        if (truthy(s.met_yara)) c.push("Edra and Korrigan approved your promotion to Sworn, and First Chair Yara's vote does not count under Oath law.");
+        if (truthy(s.met_cade) && s.third_vote_stage === "active") c.push("Cade used his Chair's objection to block your swearing-in, demanding you ride muscle on his Tideday night pickup off a marsh ship before he drops it.");
+        if (s.third_vote_stage === "completed") {
+          c.push("You survived the ten-man ambush aboard the smuggling barque, brought the cargo back whole, and paid your silver mark into the burial fund.");
+          if (truthy(s.third_vote_all_lived)) c.push("Every one of Cade's crew came off the barque alive.");
+          c.push("You are Sworn to the Black Oath, and The Blind Arch off Lamp Stair opens to your knock.");
+        }
+        return c;
+      },
+      active: function (s) { return s.third_vote_stage === "active"; }
+    },
+    {
       id: "innocent_smile", title: "The Innocent Smile", place: "Valen Reach",
       giver: "Alyndra, the Wanderer",
       goal: function (s) { return "Meet Alyndra at first light and travel the coastal bluffs to the Imperial vault." },

@@ -47,8 +47,7 @@
     esthorpe: "esthorpe",               // Esthorpe tile and district: its own green (Wallpaper/Esthorpe_Day.png, _Night.png)
     addercombe: "addercombe",           // Addercombe tile and district: its own fold (Wallpaper/Addercombe_Day.png, _Night.png)
     caldby: "caldby",                   // Caldby tile and district: its own crossroads (Wallpaper/Caldby_Day.png, _Night.png)
-    dredge_ede_room: "generic_town_inn_room",      // Three Crowns: stand-ins until the two rooms have their own pictures (Dredge_Ede_Room, Dredge_Anneth_Rooms); a picture named for the place beats an alias
-    dredge_anneth_rooms: "generic_town_inn_room",
+    dredge_lyra_loft: "generic_town_inn_room",     // Lyra's loft: a stand-in until it has its own picture (Dredge_Lyra_Loft); a picture named for the place beats an alias
     ashrun_holt: "ashrun_holt_clearing", // match the Ashrun Holt overworld tile to its entered clearing
     fallowmere: "fallowmere_pond_green", // Fallowmere overworld tile uses the village pond green view
     fallowmere_bean_strip: "generic_village_pasture",
@@ -554,7 +553,7 @@
     function (s) { return s.sceneName === "port_valen/port_valen_holdings" && s.scenery_subplace === "mw_holding_floor" ? "7_lantern_lane" : undefined; }, // No. 7 Lantern Lane's own interior
     function (s) { return /^port_valen\/black_oath\//.test(s.sceneName) ? BLACK_OATH_PLACES[s.scenery_subplace] : undefined; }, // the handler's upstairs room and the Black Oath Dredge-End stops
     function (s) { return s.sceneName === "port_valen/lyra_quests/lyra_nine_court" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Lyra's Nine Court quest: uses subplace when set, otherwise falls through to current_district
-    function (s) { return s.sceneName === "port_valen/lyra_quests/three_crowns" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Three Crowns: the loft over the shop, the gangways, the Lantern, the Watch, Ede's room and Anneth's rooms
+    function (s) { return (s.sceneName === "port_valen/lyra_quests/three_crowns" || s.sceneName === "port_valen/lyra_quests/lyra_evenings") && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Three Crowns: the loft over the shop, the gangways, the Lantern, the Watch, Ede's room and Anneth's rooms
     function (s) { return s.sceneName === "alderford/rennick" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // The Morvath Seal: the berths and lanes, Rennick's parlour, bay eleven and Angel's cellar; the Drowned Oar when unset
     function (s) { return s.sceneName === "port_valen/port_valen_dredge_end" && s.scenery_subplace === "dredge_duckboard_market" ? "dredge_duckboard_market" : undefined; }, // market lane and stalls
     function (s) { return s.sceneName === "port_valen/port_valen_dredge_end" && s.scenery_subplace === "dredge_upper_gangways" ? "dredge_upper_gangways" : undefined; }, // elevated tenant walkways

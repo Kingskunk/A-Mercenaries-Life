@@ -22,6 +22,7 @@
 *set tc_show_home false
 *set tc_show_visit false
 *set tc_show_visit_shut false
+*set tc_show_evening false
 *set tc_show_angel false
 *set tc_show_cobb_after false
 *set tc_show_house false
@@ -51,6 +52,16 @@
     *set tc_show_visit true
   *else
     *set tc_show_visit_shut true
+  *comment Lyra's evenings (lyra_evenings.txt): two nights a week the children sleep at Ede's, from two days after the last repair. She asks at Dusk; after that she is
+  *comment in until midnight. Once he has said goodnight the door is shut for the rest of that evening.
+  *if (((tc_fix_loom) and (campaign_day >= (tc_fix_day + 2))) and (((day_of_week = "Tideday") or (day_of_week = "Greyday")) and (clock_hour >= 18)))
+    *if (le_left_day = campaign_day)
+      *set tc_show_visit false
+      *set tc_show_visit_shut true
+    *elseif ((time_period = "Dusk") or (not(le_stage = "none")))
+      *set tc_show_visit false
+      *set tc_show_visit_shut false
+      *set tc_show_evening true
   *if (not(tc_said_angel))
     *set tc_show_angel true
   *if (not(tc_said_simeon))
@@ -832,6 +843,7 @@ Ede calls Grell several things, and the rent office several more. Then she start
 *gosub tc_advance
 
 *label tc_night
+*set tc_catch "none"
 *set scenery_subplace "dredge_ede_room"
 *set tc_outside false
 *set tc_edge "none"
@@ -921,6 +933,7 @@ Lyra has put out the lamp. In the light from the landing you can make out the be
           Down in the lane, the big man takes one look at Lyra's bow and runs.
 
         *page_break Open the door…
+        *set tc_catch "locked"
         *goto tc_talk
       You leave Ede's door on the latch and wait across the landing, in Anneth's doorway. He comes at last, walking on the edges of the boards where they creak less, and slips inside.
 
@@ -995,6 +1008,7 @@ Lyra has put out the lamp. In the light from the landing you can make out the be
     *goto tc_fight
 
 *label tc_app_lock_wait
+*set tc_catch "locked"
 *set scenery_subplace "dredge_upper_gangways"
 You leave Ede's door on the latch and wait across the landing, in Anneth's doorway. Lyra goes out along the boards to the window and fits an arrow to her string.
 
@@ -1060,6 +1074,7 @@ The handle turns. The door opens as far as your shoulder, and closes again. Grel
         Feet go clattering away down the lane. His friend has decided to go home.
 
       *page_break Tie his hands…
+      *set tc_catch "bed"
       *goto tc_talk
     He jerks round. He looks at you, and at the door behind you. "I think I am, you know," he says. He throws the pillow in your face, and then there's a knife in his hand.
 
@@ -1083,6 +1098,7 @@ The handle turns. The door opens as far as your shoulder, and closes again. Grel
 *comment ====================================================================================
 
 *label tc_chase
+*set tc_catch "chase"
 *set scenery_subplace "dredge_upper_gangways"
 *comment The title only when the last page was inside Ede's room or outside her door; the stair page already printed it.
 *if (not(tc_outside))
@@ -1173,6 +1189,8 @@ Ahead of him the walkway bends toward the far stair. If he reaches it, he's down
 *comment ====================================================================================
 
 *label tc_fight
+*if (not(tc_catch = "chase"))
+  *set tc_catch "fight"
 *set scenery_combat_place "dredge_ede_room"
 *set combat_open_sky false
 *if (tc_outside)
@@ -1351,6 +1369,7 @@ She slaps him so hard that the bed shakes. "You don't talk about her hair," she 
   *if (not(tc_t_wake))
     # Let Lyra ask him what she wants to know.
       *set tc_t_wake true
+      *set tc_told_woke true
       You look at Lyra. She's standing with her back against the wall, and it takes her two tries to get it out.
 
       "Did she wake up?"
@@ -1695,7 +1714,7 @@ Nell is sitting by the loom with a wooden workbox on her knees. It has stood the
 *page_break Let Pip show you everything he owns…
 It takes a while. When he's finished, Lyra comes and leans on the windowsill next to you.
 
-"I told Simeon I'm done," she says. "He wants to find out who that thread was for. I hope he does. I only ever wanted the man who did it."
+"I told Simeon I'm done," she says. "Anneth was making thread for some cult, and she never even knew it. He can go looking for them if he likes. I only ever wanted the man who did it."
 
 "I think you've earned a rest from it," you say. "What are you going to do now?"
 
@@ -1904,6 +1923,8 @@ Lyra picks up a spoon from the table and throws it at your head. It turns in the
 *label tc_visit_shut
 *if ((time_period = "Morning") or (time_period = "Midday"))
   Nobody answers at Anneth's door. A neighbour leans out along the landing to see who's knocking. "She's at the shop," he says. "Try her in the afternoon."
+*elseif (le_left_day = campaign_day)
+  The shutters are closed at Anneth's. You've already said goodnight to Lyra once this evening, and you leave her to her sleep.
 *else
   The shutters are closed at Anneth's, and there isn't a light behind them. The children are asleep, and you leave them to it.
 
@@ -2258,6 +2279,7 @@ The man with the scuffed book stops next to you and nods toward the card table. 
 *comment ====================================================================================
 
 *label dev_reset_three_crowns
+*gosub_scene port_valen/lyra_quests/lyra_evenings dev_reset_lyra_evenings
 *set tc_stage "unstarted"
 *set tc_part2_day 0
 *set tc_hook_seen false
@@ -2275,12 +2297,14 @@ The man with the scuffed book stops next to you and nods toward the card table. 
 *set tc_ede_hurt false
 *set tc_outside false
 *set tc_edge "none"
+*set tc_catch "none"
 *set tc_used_padlock false
 *set tc_man "none"
 *set tc_lyra_down false
 *set tc_fled false
 *set tc_purse false
 *set tc_coin_given false
+*set tc_told_woke false
 *set tc_ending "none"
 *set tc_done_day 0
 *set tc_finished false
@@ -2318,6 +2342,7 @@ The man with the scuffed book stops next to you and nods toward the card table. 
 *set tc_show_home false
 *set tc_show_visit false
 *set tc_show_visit_shut false
+*set tc_show_evening false
 *set tc_show_angel false
 *set tc_show_cobb_after false
 *set tc_show_house false

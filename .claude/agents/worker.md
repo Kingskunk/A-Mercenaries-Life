@@ -32,7 +32,7 @@ Run the checks the brief lists. The usual ones:
 
 ```
 node tools/lint_all.js <scene file or folder>
-node tools/quicktest_parallel.js --changed
+node tools/quicktest_parallel.js <scene you edited> <another>   # named scenes only, never --changed
 node tools/play_all.js <part of a script name>
 ```
 

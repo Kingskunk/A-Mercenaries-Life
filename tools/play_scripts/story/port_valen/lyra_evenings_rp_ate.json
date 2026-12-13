@@ -1,0 +1,72 @@
+{
+  "_why": "He ate during the roleplay supper: hunger cleared, and neither meal is offered again tonight.",
+  "scene": "port_valen/lyra_quests/lyra_evenings",
+  "label": "dev_rp_after",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "followScenes": true,
+  "refresh": true,
+  "time": "Dusk",
+  "day": "Tideday",
+  "rand": "high",
+  "stats": {
+    "name": "Corin",
+    "gold": 1,
+    "silver": 5,
+    "copper": 0,
+    "current_district": "dredge_end",
+    "campaign_day": 37,
+    "minutes_since_meal": 1200,
+    "tc_finished": true,
+    "tc_fix_loom": true,
+    "cut_seen_gangways": true,
+    "le_stage": "lovers",
+    "le_nights": 1,
+    "le_eve": 37,
+    "le_mood_eve": 37,
+    "le_talk_eve": 37,
+    "le_supper_menu": 3,
+    "rp_active_scene": "lyra_supper",
+    "rp_ate_meal": true,
+    "hunger_stage": "Hungry"
+  },
+  "steps": [
+    {
+      "absent": [
+        "Eat with her",
+        "talk over supper"
+      ]
+    },
+    {
+      "pick": "Say goodnight"
+    }
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "hunger_stage": "Fed",
+      "rp_ate_meal": false,
+      "rp_active_scene": "none",
+      "le_nights": 1
+    }
+  },
+  "watch": [
+    "le_stage",
+    "le_nights",
+    "le_talk_eve",
+    "le_night_eve",
+    "le_in_mood",
+    "le_left_day",
+    "le_supper_menu",
+    "rp_active_scene",
+    "rp_escalated",
+    "clock_time",
+    "campaign_day",
+    "hunger_stage",
+    "unique_buff1_name",
+    "unique_buff1_minutes_left",
+    "ambience_intimacy",
+    "scenery_subplace",
+    "hp_current"
+  ]
+}

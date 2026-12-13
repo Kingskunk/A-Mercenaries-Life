@@ -1,0 +1,47 @@
+{
+  "_why": "BLACK OATH ACT II LIVE WIRING (SAME-DAY HANDOFF & LAMP STAIR GATES): Verifies enforcer_daily_check does not block a same-day return once 3 contracts are done, and verifies cut_lamp_hub shows the Tideday waiting reminder on Ironday.",
+  "scene": "port_valen/black_oath/black_oath_enforcer",
+  "label": "enforcer_entry",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Afternoon",
+  "day": "Ironday",
+  "rand": "high",
+  "refresh": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Rowan",
+    "current_district": "dredge_end",
+    "dredge_end_seen": true,
+    "black_oath_status": "associate",
+    "black_oath_edra_named": true,
+    "black_oath_enforcer_met": true,
+    "black_oath_enforcer_count": 3,
+    "black_oath_enforcer_day": 1,
+    "short_purse_stage": "completed",
+    "third_vote_stage": "ready",
+    "hp_current": 30,
+    "hp_max": 30
+  },
+  "steps": [
+    { "pick": "I'm ready to be Sworn. Lead the way." },
+    { "pick": "I'm ready now. Lead the way." },
+    { "pick": "Let's get down to Lamp Stair." },
+    { "pick": "Name the night and the spot. I'll be there." },
+    { "pick": "Check the water-gate steps for" }
+  ],
+  "watch": ["third_vote_stage", "met_yara", "met_cade", "blind_arch_seen"],
+  "expect": {
+    "vars": {
+      "third_vote_stage": "active",
+      "met_yara": true,
+      "met_cade": true,
+      "blind_arch_seen": true
+    },
+    "text": [
+      "Still owe you that walk down to the First Chair",
+      "Quest Started: The Third Vote",
+      "Cade's crew only launches on Tideday after dusk."
+    ]
+  }
+}

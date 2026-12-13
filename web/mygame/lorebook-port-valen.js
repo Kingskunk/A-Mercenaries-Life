@@ -921,9 +921,12 @@
           "The city's paving stops at the drainage cut. Past it the lanes are broken stone and packed cinder, with planks laid over the low patches where the ground gives up. Dredge-End is a low, cramped district of leaning terraces, brick and timber shored together with whatever the river gave back, built close enough that you can cross a lane without raising your voice.",
           "It is Black Oath country. The Watch seldom comes into the quarter on a market day, and trade settles with sharp elbows and quick fingers."
         ];
+        if (truthy(s.blind_arch_seen)) {
+          out.push("The Blind Arch: tucked into a narrow granite recess at the far end of Lamp Stair sits an ordinary timber door under a red-shaded lamp, opened by rapping three slow knuckles and one pause-knock against an iron stud by the hinge. Beyond a guarded vestibule lies a dry, barrel-vaulted stone hall cut straight into the ancient seawall, where the four Chairs of the [[black_oath|Black Oath]] meet around a long scarred oak table beside the iron-banded burial fund chest and a barred canal stair.");
+        }
         return out;
       },
-      see: ["black_oath", "silt_gates", "corve", "alley_shrine", "port_valen", "hask"]
+      see: ["black_oath", "silt_gates", "corve", "alley_shrine", "port_valen", "hask", "yara", "cade"]
     },
 
     /* ----------------------------------------------- DREDGE-END: THE SEVEN AREAS */
@@ -1098,12 +1101,12 @@
     {
       id: "hask", category: "people", title: "Hask",
       sub: function (s) {
-        return (truthy(s.hask_associate_joined) || s.black_oath_status === "associate" || truthy(s.hask_associate_offer_seen))
+        return (truthy(s.hask_associate_joined) || s.black_oath_status === "associate" || s.black_oath_status === "sworn" || truthy(s.hask_associate_offer_seen))
           ? "Scrap dealer and Black Oath sponsor, Dredge-End"
           : "Scrap dealer, the Boat-Sheds Scrap Yard";
       },
       role: function (s) {
-        return (truthy(s.hask_associate_joined) || s.black_oath_status === "associate" || truthy(s.hask_associate_offer_seen))
+        return (truthy(s.hask_associate_joined) || s.black_oath_status === "associate" || s.black_oath_status === "sworn" || truthy(s.hask_associate_offer_seen))
           ? "Scrap dealer & Black Oath sponsor (Dredge-End)"
           : "Scrap dealer, Boat-Sheds Scrap Yard (Dredge-End)";
       },
@@ -1112,7 +1115,7 @@
       aliases: ["Hask", "Hask of the Black Oath", "Hask of the Black Oaths", "scrap dealer", "the dealer", "Black Oath", "Black Oaths", "sponsor", "recruiter", "boat-sheds"],
       unlock: function (s) {
         return truthy(s.met_hask) || truthy(s.hask_courier_unlocked) || truthy(s.hask_associate_offer_seen) ||
-          truthy(s.hask_associate_joined) || s.black_oath_status === "associate" ||
+          truthy(s.hask_associate_joined) || s.black_oath_status === "associate" || s.black_oath_status === "sworn" ||
           (Number(s.black_oath_night_list_count) > 0) || (s.short_purse_stage && s.short_purse_stage !== "unstarted");
       },
       body: function (s) {
@@ -1120,12 +1123,14 @@
           "A massive, bull-necked human man in his early fifties with weathered skin, shaggy iron-streaked dark hair, and a heavy jaw darkened by coarse stubble. Dressed in a greased canvas apron and cowhide work smock with cut-off sleeves, he runs the scrap pen at the boat-sheds, weighing salvaged iron by the pound and watching a seller's boots and hands before he ever looks at a face. Some weeks the chain that comes in has the harbor-master's mark rasped off it, and he pays for it the same as anything else."
         ];
         if (truthy(s.hask_courier_unlocked)) {
-          out.push("After enough honest sales, he put your name to a man he does business with, and now sends you out with a satchel of small parcels around the quarter — nothing heavy, nothing that would get you in trouble if you were stopped and asked to open one.");
+          out.push("After enough honest sales, he put your name to a man he does business with, and now sends you out with a satchel of small parcels around the quarter, nothing heavy and nothing that would get you in trouble if you were stopped and asked to open one.");
         }
         if (truthy(s.hask_associate_offer_seen)) {
           out.push("After three clean rounds he finally named the employer: the Black Oath. He said he would put word of a capable runner upstairs.");
         }
-        if (truthy(s.hask_associate_joined) || s.black_oath_status === "associate") {
+        if (s.black_oath_status === "sworn") {
+          out.push("His original referral got your foot in the door above Duckboard Market, and once your name went into [[yara|Yara]]'s book as a sworn hand he took quiet satisfaction in having backed the right runner.");
+        } else if (truthy(s.hask_associate_joined) || s.black_oath_status === "associate") {
           out.push("He has put his own name behind yours. That makes you an associate who may be trusted with named paid work, not a sworn member of the brotherhood.");
         }
         if (Number(s.black_oath_night_list_count) > 0 || truthy(s.black_oath_night_list_resolution === "completed")) {
@@ -1181,9 +1186,57 @@
         if (Number(s.black_oath_enforcer_count) > 0) {
           out.push("Sent up on [[edra|Edra]]'s word, you have taken heavier canal assignments from his bench: collecting overdue gaming debts, clearing rogue skimmers off berths, and riding guard on contraband barges.");
         }
+        if (s.black_oath_status === "sworn") {
+          out.push("After three settled gangway contracts, he backed your name alongside [[edra|Edra]] before the Table and walked you down to The Blind Arch to be sworn in.");
+        }
         return out;
       },
-      see: ["black_oath", "edra", "hask", "dredge_end"]
+      see: ["black_oath", "edra", "hask", "yara", "cade", "dredge_end"]
+    },
+    {
+      id: "yara", category: "people", title: "Yara",
+      sub: "First Chair of the Black Oath",
+      role: "First Chair, The Blind Arch (Dredge-End)",
+      link: ["Yara"],
+      tags: ["Dredge-End", "Black Oath"],
+      aliases: ["First Chair", "Blind Arch", "burial fund", "Cedric"],
+      unlock: "met_yara",
+      body: function (s) {
+        var out = [
+          "A sturdy dwarf woman in her late sixties with weathered skin, thick grey hair braided and pinned tight at the nape with a bone pin, a pale scar across the bridge of her nose, and steady dark eyes. Dressed in a heavy dark wool coat over plain linen with a ring of old iron keys at her belt, she sits at the head of the Table inside The Blind Arch off Lamp Stair.",
+          "Born in [[dredge_end|Dredge-End]], she spent twenty years managing the burial fund and neighborhood collections under old Cedric before taking the First Chair after his death. She holds the burial chest, settles disputes between [[edra|Edra]], [[korrigan_vale|Korrigan]], and [[cade|Cade]], and speaks for the [[black_oath|Black Oath]]."
+        ];
+        if (s.black_oath_status === "sworn") {
+          out.push("Once [[cade|Cade]] dropped his objection after the barque run, she presided over your swearing-in at the oak table and opened The Blind Arch to your knock.");
+        }
+        if (truthy(s.yara_asked_purse)) {
+          out.push("She treats the burial fund as the bedrock of the brotherhood: as long as that box pays out honestly for Dredge-End's boatmen and their families, the district stays loyal and silent when the Watch walks past.");
+        }
+        return out;
+      },
+      see: ["black_oath", "edra", "korrigan_vale", "cade", "dredge_end"]
+    },
+    {
+      id: "cade", category: "people", title: "Cade",
+      sub: "Smuggling Chair of the Black Oath",
+      role: "Water Chair, The Blind Arch (Dredge-End)",
+      link: ["Cade"],
+      tags: ["Dredge-End", "Black Oath"],
+      aliases: ["Water Chair", "smuggling boats", "Silt-Gates"],
+      unlock: "met_cade",
+      body: function (s) {
+        var out = [
+          "A lean tiefling man in his late thirties with weathered ash-grey skin, short dark hair swept past dark horns with one chipped tip, amber-grey eyes, and a pale scar curling beneath his left ear. He wears an oiled canvas coat over boiled leather with a curved short blade belted at his hip.",
+          "One of the three Pillar Chairs of the [[black_oath|Black Oath]], he runs the smuggling boats through the [[silt_gates|Silt-Gates]] and handles suppliers out in the marshes. He clashes sharply with [[yara|Yara]] over paying higher prices since old Cedric died, has bad blood with [[edra|Edra]], and stays on neutral terms with [[korrigan_vale|Korrigan]]."
+        ];
+        if (s.third_vote_stage === "active") {
+          out.push("He used his Chair's objection to hold up your swearing-in, demanding that you ride muscle on his Tideday night pickup off a marsh ship before he lifts it.");
+        } else if (s.black_oath_status === "sworn") {
+          out.push("He defied [[yara|Yara]]'s order on the barque pickup by bringing twelve gold instead of fifteen, turning the exchange into a ten-man deck fight. After you helped clear the ship and bring the whole load home, he dropped his objection and paid your cut before the Table.");
+        }
+        return out;
+      },
+      see: ["black_oath", "yara", "edra", "korrigan_vale", "silt_gates", "dredge_end"]
     },
     {
       id: "dredge_landing", category: "places", title: "Dredge Landing",

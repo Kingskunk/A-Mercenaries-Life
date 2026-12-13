@@ -119,7 +119,7 @@ Writing rules:
 ## Finding entries each turn
 
 - **Keywords** (in the page, with the server down too): an entry inside the character's reach is sent when its title or an alias appears in the latest words. This is how `loreMatches` works now.
-- **Meaning** (Mempalace): all pools share **one** search room, with each entry tagged by its pool. One search a turn (about 4.5 seconds), and the page keeps only hits in the character's pools. One room per pool would cost one search per pool.
+- **Meaning** (Mempalace): all pools share **one** search room, with each entry tagged by its pool. One search a turn (under a second since 2026-12-13), and the page keeps only hits in the character's pools. One room per pool would cost one search per pool.
 - The pools are sent to the server when their version changes, as the lorebook is now (`syncLoreToServer`).
 - At most `max` entries a turn, keyword matches first.
 - They go in the turn's context, never the system message, so the prompt cache keeps working.

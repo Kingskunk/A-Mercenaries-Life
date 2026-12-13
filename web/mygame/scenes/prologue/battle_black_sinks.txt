@@ -943,6 +943,7 @@ The last defender left standing is the shaman you saw on the toll apron. Her han
 *choice
   # [b]Finish it[/b]: take your anger out on the shaman.@{show_stat_hints  [Companion Regard -5]|}
     *set spared_gate_squatter false
+    *set gate_woman_fate "killed"
     You look past her face as the blow lands. The kill is swift, but the cold knot of revulsion takes far longer to leave your gut.
     *if (squad = "scouts")
       *set kestrel_disappointed_mercy true
@@ -961,6 +962,7 @@ The last defender left standing is the shaman you saw on the toll apron. Her han
 
   # [b]Lower your weapon[/b]: killing a cornered woman buys only bad blood.@{show_stat_hints  [Companion Regard +6]|}
     *set spared_gate_squatter true
+    *set gate_woman_fate "spared"
     "Run," you tell her, and mean it, close enough now to see the tremor in her jaw. "Don't let the sergeants see you standing when the causeway's called clear."
 
     The shaman scrambles into the reeds on hands and knees before the words have fully left your mouth.
@@ -980,6 +982,7 @@ The last defender left standing is the shaman you saw on the toll apron. Her han
   *if (((character_class = "bard") and (held_charm_person)))
     # [b]Charm Person[/b]: calm her panic and glean river intel.@{show_stat_hints  [Charm Person, Intel, Companion Regard +6]|}
       *set spared_gate_squatter true
+      *set gate_woman_fate "spared"
       You lower your weapon and let your voice drop into a warm, melodic murmur laced with subtle enchantment. The woman's panicked gasps slow, her dilated pupils focusing on you with sudden, tearful trust.
 
       "Nobody's going to hurt you," you murmur gently. "Where did the others go?"
@@ -1002,6 +1005,7 @@ The last defender left standing is the shaman you saw on the toll apron. Her han
       *goto battle_resolution
 
   # [b]Disarm her[/b]: hand her to the company sergeants.
+    *set gate_woman_fate "prisoner"
     You kick the sickle into the water and haul her upright by the collar. "Prisoner," you shout toward the nearest sergeant, voice rougher than you meant it. "Not worth the paperwork of a corpse."
     *if (squad = "vanguard")
       Lyra studies your face the whole time they drag the woman away, a small crease between her brows, like she's still working out which choice this actually was.

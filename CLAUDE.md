@@ -34,8 +34,10 @@ This file only says where to look. The rules are in the files it names. Read the
 
 ```
 node tools/lint_all.js <scene file or folder>
-node tools/quicktest_parallel.js --changed
+node tools/quicktest_parallel.js <scene you edited> <another>
 node tools/play_all.js <part of a script name>
 ```
+
+Quicktest only the scenes you edited, by name (`port_valen/port_valen_dredge_end`, no `.txt`). Never run it with `--changed`, `--since-pass` or no scene names unless the designer asks: any new startup variable makes those test the whole game, which ties up the computer for over ten minutes.
 
 A new page that changes coin, items, health or a flag needs a play script in `tools/play_scripts/` with `"refresh": true`. Read the printed page as a player would before reporting it done. Say plainly what you did not run.

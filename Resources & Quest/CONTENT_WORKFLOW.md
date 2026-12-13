@@ -162,7 +162,7 @@ A place that takes coin or gives an item needs a second script for that path.
 ```
 node tools/lint_all.js <the place file>
 node tools/lint_all.js <the hub file>
-node tools/quicktest_parallel.js --changed
+node tools/quicktest_parallel.js <scene you edited> <another>
 node tools/play_all.js <settlement name>
 node tools/check_city_settlements.js
 node tools/render_hub.js "" "" "" <scene> <entry label>
@@ -284,7 +284,7 @@ node tools/check_city_settlements.js
 node tools/check_market_loops.js
 node tools/check_freight_routes.js
 node tools/lint_all.js <the settlement's folder>
-node tools/quicktest_parallel.js --changed
+node tools/quicktest_parallel.js <scene you edited> <another>
 node tools/render_hub.js "" "" "" <hub scene> <hub label>
 node tools/play_all.js <settlement name>
 ```
@@ -348,7 +348,7 @@ One script per ending, the losing one included. Use `"refresh": true` on every s
 
 ```
 node tools/lint_all.js <the quest file>
-node tools/quicktest_parallel.js --changed
+node tools/quicktest_parallel.js <scene you edited> <another>
 node tools/play_all.js <quest name>
 ```
 
@@ -449,7 +449,7 @@ node tools/gen_gear.js --check
 node tools/check_market_loops.js
 node tools/check_tradebook.js
 node tools/lint_all.js <the shop file>
-node tools/quicktest_parallel.js --changed
+node tools/quicktest_parallel.js <scene you edited> <another>
 node tools/play_all.js <shop name>
 ```
 
@@ -502,7 +502,7 @@ node tools/gen_gear.js --check
 node tools/gen_item_icons.js --check
 node tools/check_inventory_weights.js
 node tools/audit_discardable.js
-node tools/quicktest_parallel.js --changed
+node tools/quicktest_parallel.js <scene you edited> <another>
 ```
 
 Write a play script that buys the item, uses or wears it, and sells it back, with `"refresh": true`. Prose that mentions a worn piece uses its variable (`${cloak_prose}`), never the item's name.

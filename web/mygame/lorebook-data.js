@@ -255,6 +255,9 @@
             else out.push("You helped her catch Joss Grell, the man who was paid three crowns to kill her aunt Anneth, and she killed him with her dagger.");
             out.push("She has left the company. She lives in Anneth's rooms on the Upper Gangways with her cousins, Nell, who is nine, and Pip, who is six, and she works for Angel at the Open Hand until the afternoon.");
             out.push("The thing she stole from the Black Oath was a ring, and she gave it to you.");
+            // Lyra's evenings (port_valen/lyra_quests/lyra_evenings.txt)
+            if (s.le_stage === "lovers") out.push("You spend the night in her loft now and then. She isn't looking for a husband, and all she asks is that you don't lie to her. Her free evenings are Tideday and Greyday, when Nell and Pip sleep over at Ede's.");
+            else if (s.le_stage === "asked" || s.le_stage === "kissed") out.push("She's asked you to spend an evening with her. She's free on Tideday and Greyday, when Nell and Pip sleep over at Ede's.");
           }
           return out;
         },
@@ -914,12 +917,18 @@
           if (s.black_oath_status === "associate") {
             out.push("Hask has put his name behind yours as an associate of the Black Oath. You may be offered paid work, but you are not sworn and have no claim on the brotherhood's burial purse.");
           }
-          if (truthy(s.black_oath_keeper_met)) {
+          if (s.black_oath_status === "sworn") {
+            out.push("You have sworn the three lines before the Table inside The Blind Arch, dropped your silver mark into the burial fund, and put your single name into Edra's book. Street crews in Dredge-End wave you past after dark, and the seawall hall off Lamp Stair opens to your knock.");
+          }
+          if (truthy(s.met_yara) || truthy(s.met_cade)) {
+            out.push("The brotherhood is run by a four-seat Table: First Chair [[yara|Yara]] holds the burial fund and settles disputes, while three Pillar Chairs divide the work, [[edra|Edra]] over the books and dues, [[korrigan_vale|Korrigan]] over the enforcers and lookouts, and [[cade|Cade]] over the smuggling boats. Becoming Sworn requires two Pillar Chairs in favor and no active objection from the third.");
+          }
+          if (truthy(s.black_oath_keeper_met) && !truthy(s.black_oath_edra_named)) {
             out.push("Above the Duckboard Market rope-and-oil house, you met a woman who handles work in that room. She gave you no name and no explanation beyond the job in front of you.");
           }
           return out;
         },
-        see: ["port_valen", "dredge_end", "gilded_scales", "port_watch", "hask"]
+        see: ["port_valen", "dredge_end", "gilded_scales", "port_watch", "hask", "edra", "korrigan_vale", "yara", "cade"]
       },
       {
         id: "iron_bailiffs", category: "factions", title: "Baron Karr's Forces",

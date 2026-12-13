@@ -1,0 +1,68 @@
+{
+  "_why": "He has eaten, so the roleplay is on the settle instead. She's in the mood, and nothing comes of it: one talk an evening, no loft, no boon.",
+  "scene": "dev_hub",
+  "label": "dev_crowns_setup",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "followScenes": true,
+  "refresh": true,
+  "rand": "low",
+  "stats": {
+    "name": "Corin",
+    "gold": 1,
+    "silver": 5,
+    "copper": 0
+  },
+  "steps": [
+    {
+      "pick": "after the first night"
+    },
+    {
+      "pick": "for the evening"
+    },
+    {
+      "pick": "Eat with her. ["
+    },
+    {
+      "pick": "Share the settle"
+    },
+    {
+      "absent": [
+        "talk over supper",
+        "Share the settle",
+        "up the ladder"
+      ]
+    },
+    {
+      "pick": "Say goodnight"
+    }
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "le_supper_menu": 8,
+      "le_in_mood": true,
+      "le_nights": 1,
+      "rp_active_scene": "none"
+    }
+  },
+  "watch": [
+    "le_stage",
+    "le_nights",
+    "le_talk_eve",
+    "le_night_eve",
+    "le_in_mood",
+    "le_left_day",
+    "le_supper_menu",
+    "rp_active_scene",
+    "rp_escalated",
+    "clock_time",
+    "campaign_day",
+    "hunger_stage",
+    "unique_buff1_name",
+    "unique_buff1_minutes_left",
+    "ambience_intimacy",
+    "scenery_subplace",
+    "hp_current"
+  ]
+}

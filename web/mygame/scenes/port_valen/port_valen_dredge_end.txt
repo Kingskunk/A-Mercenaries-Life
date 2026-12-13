@@ -449,6 +449,13 @@ You get as far as the head of the seawall stair and look down. Brown water is he
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 *label de_night_ambush
+*if (black_oath_status = "sworn")
+  *set dredge_ambush_active false
+  The paving gives a flat tap under your ${feet_prose} as a low two-note whistle drops from the walkways above. Someone steps out of a shadowed doorway across the lane, a weighted club half-raised, while a second figure leans over the rail overhead with a sling cord ready.
+
+  Then the one in the road catches your face in the lantern spill and stops short. A sharp, three-note whistle goes back up to the rail, the club drops to their side, and they step clear of the cobbles with a curt nod. "Walk on, Sworn," they mutter, waving you past without asking for a copper.
+
+  *goto port_valen_dredge_end
 *temp de_savvy_amb ((wisdom >= 13) or (origin = "outlaw"))
 *temp de_purse (((gold * 100) + (silver * 10)) + copper)
 *temp de_can_pay false
@@ -1307,6 +1314,9 @@ A flight of outside stairs climbs the leaning wall of the tenements to a network
   *if (tc_show_visit)
     # [b]Anneth's Rooms[/b]: call on Lyra and the children.
       *goto_scene port_valen/lyra_quests/three_crowns tc_visit
+  *if (tc_show_evening)
+    # [b]Anneth's Rooms[/b]: call on Lyra for the evening.
+      *goto_scene port_valen/lyra_quests/lyra_evenings le_door
   *if (tc_show_visit_shut)
     # [b]Anneth's Rooms[/b]: the door shut and nobody stirring.
       *goto_scene port_valen/lyra_quests/three_crowns tc_visit_shut
@@ -1399,6 +1409,10 @@ The canal bank here is lined with open-fronted timber sheds built out over the s
 
 *label cut_sheds_hub
 *temp scrap_paid 0
+*if ((black_oath_status = "sworn") and (not(hask_sworn_greeted)))
+  *set hask_sworn_greeted true
+  Hask sets his lead weight down on the bench as you walk past the driftwood fence, eyeing you with a rare, approving grunt. "Heard your name went into Yara's book," he says low enough not to carry past the scrap bins. "Good. Means I didn't waste my word sending you up to Duckboard. Scales are still open anytime you haul iron out of the mud."
+
 *if (day_of_week = "Forgeday")
   Barrow wheels rattle over the cinders as the sorter works through fresh salvage. Hask works his scales between callers, barely looking up from the next load.
 *else
@@ -2004,10 +2018,23 @@ A narrow stone terrace runs between the sheer granite blocks of the seawall and 
 *label cut_lamp_hub
 *comment Three Crowns (port_valen/lyra_quests/three_crowns.txt): Lyra waits here while the player goes down to sit by Grell.
 *gosub_scene port_valen/lyra_quests/three_crowns tc_hub_flags
+*temp tv_watergate_open ((third_vote_stage = "active") and ((day_of_week = "Tideday") and ((time_period = "Dusk") or (time_period = "Night"))))
+*temp tv_watergate_wait ((third_vote_stage = "active") and (not(tv_watergate_open)))
 *choice
   *if (tc_show_lantern)
     # Meet Lyra by the black lamp, and go down to find Grell. [~40 min]
       *goto_scene port_valen/lyra_quests/three_crowns tc_lantern
+  *if (tv_watergate_open)
+    # Step down to the seawall water-gate to meet [b]Cade[/b].
+      *goto_scene port_valen/black_oath/black_oath_third_vote tv_watergate_entry
+  *if (tv_watergate_wait)
+    # Check the water-gate steps for [b]Cade[/b] (meets Tideday, Dusk or Night).
+      You glance down the wet stone steps beneath the low granite arch at the far end of Lamp Stair. Brackish water laps against the empty footings, with no cargo boat tied up below. Cade's crew only launches on Tideday after dusk.
+
+      *goto cut_lamp_hub
+  *if (black_oath_status = "sworn")
+    # Knock at the unmarked door to [b]The Blind Arch[/b]. [~10 min]
+      *goto_scene port_valen/black_oath/black_oath_third_vote blind_arch_entry
   *if ((lamp_day) and (hp_current < hp_max))
     # Let [b]The Hedge-Doctor[/b] look you over. [5 Copper Bits]@{show_stat_hints  [Restores 4 HP]|}
       *goto cut_doctor
@@ -2154,6 +2181,20 @@ A small shop opens off Lamp Stair, its floorboards covered by clean woven mats a
 *else
   *if (nine_court_stage = "appraising")
     Angel looks up from her scale, gives the street behind you a quick glance, and inclines her head slightly in the direction of the wool curtain. "Lyra's upstairs," she murmurs.
+  *elseif (((tc_stage = "done") and ((time_period = "Morning") or (time_period = "Midday"))) and (not(day_of_week = "Hallowday")))
+    *comment Lyra works here in the mornings. Presence only, with no talk and no mood toward him: a roleplay with her can end any way at all.
+    *temp cut_lyra_line (campaign_day modulo 4)
+    *if (cut_lyra_line = 0)
+      Lyra is up on a crate behind the counter, tying tags onto a row of boots.
+    *elseif (cut_lyra_line = 1)
+      Lyra is at the far end of the counter with a man who wants more for his kettle than he's going to get.
+    *elseif (cut_lyra_line = 2)
+      Lyra has a drawer of loose buttons tipped out on the counter, and she's sorting them by size.
+    *else
+      Lyra is holding a lamp up to the window to see whether the glass is cracked.
+    *if (weather_wet)
+
+      There's a row of wet footprints from the door to the counter, and a bucket under the one place the ceiling drips.
   *else
     Angel looks up with the same, knowing smile. "Back already? I was hoping so."
 
@@ -4189,5 +4230,8 @@ A broad, steep flight of granite steps is cut directly into the sheer face of th
   *set quests_finished + 1
 *comment The Short Purse: completion of the Black Oath named contract adds +1 to the level-up quest pool.
 *if (short_purse_stage = "completed")
+  *set quests_finished + 1
+*comment The Third Vote: swearing into the Black Oath adds +1 to the level-up quest pool.
+*if (third_vote_completed)
   *set quests_finished + 1
 *return

@@ -212,7 +212,7 @@
     generic_town_inn_room: "lodgings",
     generic_village_inn: "tavern",
     generic_village_inn_room: "village_room",
-    dredge_ede_room: "lodgings", dredge_anneth_rooms: "lodgings",   // Three Crowns
+    dredge_ede_room: "lodgings", dredge_anneth_rooms: "lodgings", dredge_lyra_loft: "lodgings",   // Three Crowns
     generic_quiet_lodgings: "lodgings",
     shared_factors_hall: "factors_hall",
     middle_ward_bathhouse: "bathhouse",
