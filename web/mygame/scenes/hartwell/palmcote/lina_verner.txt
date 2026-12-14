@@ -212,6 +212,7 @@ You look around: whitewashed walls, a pot on the fire, herbs hanging from the be
 *set lv_rp_talk_day campaign_day
 *set rp_ate_meal false
 *set rp_had_drink false
+*set rp_slept false
 *gosub_scene equipment rp_reset_exchange
 *temp lv_supper_fed false
 *if ((not(lv_meal_day = campaign_day)) and (not(time_period = "Pre-Dawn")))
@@ -275,6 +276,8 @@ You look around: whitewashed walls, a pot on the fire, herbs hanging from the be
     *set lv_trysts + 1
   *set lv_tryst_week lv_week
   *goto lv_tryst_after
+*if (rp_slept)
+  *goto lv_sleep_rp
 *set rp_active_scene "none"
 *set rp_escalated false
 Lina sweeps the table clean with the flat of her hand and leans back toward the hearth.
@@ -294,6 +297,7 @@ Lina sweeps the table clean with the flat of her hand and leans back toward the 
 *comment ROLEPLAY (rp-data.js lina_verner): the AI plays the night from here; its grade (rp_encounter_rating, 0 to 20) is read on the next page.
 *if (not(rp_active_scene = "none"))
   *set rp_encounter_rating 0
+  *set rp_slept false
   *comment Rotates by day so a repeat night opens fresh (designer, 2026-11-28).
   *temp lv_open ((campaign_day modulo 3) + 1)
   *if (lv_open = 1)
@@ -344,15 +348,16 @@ Lina sweeps the table clean with the flat of her hand and leans back toward the 
 *temp lv_boon_label "${lv_boon_h} hours"
 *if (lv_boon_m > 0)
   *set lv_boon_label "${lv_boon_h} hours ${lv_boon_m} minutes"
-Afterward the fire burns down low and the cottage goes quiet around you.
+*if (not(rp_slept))
+  Afterward the fire burns down low and the cottage goes quiet around you.
 
-*temp lv_a (lv_trysts modulo 3)
-*if (lv_a = 1)
-  "Stay," she murmurs. "Or go. But stay."
-*elseif (lv_a = 2)
-  "You're not going anywhere," she murmurs. "I'm not finished with you. Give me a minute."
-*else
-  She yawns. "Hearth's warm, road's cold. I'm only saying."
+  *temp lv_a (lv_trysts modulo 3)
+  *if (lv_a = 1)
+    "Stay," she murmurs. "Or go. But stay."
+  *elseif (lv_a = 2)
+    "You're not going anywhere," she murmurs. "I'm not finished with you. Give me a minute."
+  *else
+    She yawns. "Hearth's warm, road's cold. I'm only saying."
 *set unique_buff_input_name "Lina's Warmth"
 *set unique_buff_input_desc "+1 CON (A Night with Lina)"
 *set unique_buff_input_stat "con"
@@ -361,19 +366,54 @@ Afterward the fire burns down low and the cottage goes quiet around you.
 *gosub_scene economy apply_unique_buff
 
 [b][❤️ Lina's Warmth: +1 CON for ${lv_boon_label}][/b]
+*if (rp_slept)
+  *goto lv_sleep_rp
 *choice
   # Stay the night with her. [~8 Hours]
     *set ambience_intimacy false
     *set rp_active_scene "none"
     *set rp_escalated false
+    *set rp_slept false
     *goto lv_sleep
   # Kiss her goodnight and head out onto the lane.
     *set ambience_intimacy false
     *set rp_active_scene "none"
     *set rp_escalated false
+    *set rp_slept false
     You find your clothes by the last of the firelight. Lina watches you go with a lazy smile. "Next week, then. Don't make me come looking."
 
     *goto_scene hartwell/palmcote/palmcote pc_return
+
+*comment Quiet mechanical sleep settlement when the player already went to sleep inside a roleplay (no duplicate bedtime prose).
+*label lv_sleep_rp
+*set scenery_subplace "palmcote_verner_cottage"
+*gosub_scene economy record_visit_log "lv_visit_log" "sleep"
+*set hours_to_pass 8
+*set minutes_to_pass 0
+*set time_advance_call_id "lv_sleep_rp"
+*gosub_scene calendar advance_time
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*set sleep_location_id "palmcote_lina"
+*set sleep_is_shared false
+*set sleep_is_permanent_home false
+*set sleep_is_paid_inn false
+*set sleep_tier_name "none"
+*set sleep_tier_stat1 "none"
+*set sleep_tier_bonus1 0
+*set sleep_tier_stat2 "none"
+*set sleep_tier_bonus2 0
+*gosub_scene calendar resolve_sleep
+*gosub_scene calendar update_hub_condition
+*set lv_woke_day campaign_day
+You wake in Lina's cottage.
+*if (not(sleep_gear_note = ""))
+  *line_break
+  ${sleep_gear_note}
+*goto lv_wake_menu
 
 *label lv_sleep
 *set scenery_subplace "palmcote_verner_cottage"
@@ -418,8 +458,16 @@ Lina pulls the wool over you both and is asleep almost at once, warm against you
 *choice
   *if (not(lv_meal_day = campaign_day))
     # Eat something before you go. [~10 min]
+      *set ambience_intimacy false
+      *set rp_active_scene "none"
+      *set rp_escalated false
+      *set rp_slept false
       *goto lv_breakfast
   # Pull the door to behind you and step out onto the lane.
+    *set ambience_intimacy false
+    *set rp_active_scene "none"
+    *set rp_escalated false
+    *set rp_slept false
     *goto_scene hartwell/palmcote/palmcote pc_return
 
 *label lv_breakfast

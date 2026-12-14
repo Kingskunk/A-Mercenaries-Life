@@ -1,0 +1,58 @@
+{
+  "note": "Lina supper roleplay where end-of-scene outcomes mark meal eaten, 1 Honey given, and slept the night (rp_slept true): settles exchange, applies Lina's Supper, skips Stay the night prompt, runs silent 8-hour sleep (lv_sleep_rp), and lands at morning wake-up (lv_wake_menu) with refresh safety.",
+  "scene": "hartwell/palmcote/lina_verner",
+  "label": "lv_supper_after",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Night",
+  "day": "Ironday",
+  "rand": "low",
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "palmcote",
+    "wx_zone": "vale",
+    "ow_pos": "pc",
+    "campaign_day": 10,
+    "pc_seen": true,
+    "pc_arrival_seen": true,
+    "pc_sw_stage": 5,
+    "pc_sw_finished": true,
+    "pc_sw_success": true,
+    "pc_sw_ending": "exposed",
+    "pc_sw_lina_stays": true,
+    "met_lina_verner": true,
+    "lv_first_visit_done": true,
+    "lv_meal_day": 0,
+    "lv_woke_day": 0,
+    "lv_rp_favor": 0,
+    "has_honey": true,
+    "spare_honey": 0,
+    "rp_active_scene": "lina_supper",
+    "rp_escalated": false,
+    "rp_ate_meal": true,
+    "rp_slept": true,
+    "rp_took_id": "honey",
+    "rp_took_qty": 1,
+    "rp_gave_id": "none",
+    "rp_gave_qty": 0,
+    "rp_gave_earned": false
+  },
+  "steps": [
+    { "pick": "Pull the door to behind you and step out onto the lane." }
+  ],
+  "watch": ["has_honey", "lv_rp_favor", "lv_meal_day", "lv_woke_day", "rp_slept", "rp_active_scene"],
+  "expect": {
+    "vars": {
+      "has_honey": false,
+      "lv_rp_favor": 4,
+      "lv_meal_day": 10,
+      "lv_woke_day": 11,
+      "rp_slept": false,
+      "rp_active_scene": "none"
+    },
+    "text": ["[Gave: Honey]", "You wake in Lina's cottage."],
+    "absent": ["Stay the night in her bed", "Lina pulls the wool over you both"],
+    "status": "exit"
+  }
+}

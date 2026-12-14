@@ -154,6 +154,11 @@
       id: "lina_verner",
       kind: "intimate",
       character: "lina_verner",
+      hospitality: {
+        sleep: function (s) {
+          return s.time_period === "Dusk" || s.time_period === "Night" || (s.time_period === "Pre-Dawn" && Number(s.lv_woke_day) !== (Number(s.campaign_day) || 1));
+        }
+      },
       // This scene's own lines, added after the character's persona and knowledge (rp.js scenePersona / sceneKnowledge).
       scenePersona: function (s) {
         var N = s.name || "the player";
@@ -249,6 +254,9 @@
         meal: function (s) {
           var m = Number(s.lv_supper_menu) || 0;
           return Number(s.lv_meal_day) !== (Number(s.campaign_day) || 1) && s.time_period !== "Pre-Dawn" && m >= 1 && m <= 4;
+        },
+        sleep: function (s) {
+          return s.time_period === "Dusk" || s.time_period === "Night" || (s.time_period === "Pre-Dawn" && Number(s.lv_woke_day) !== (Number(s.campaign_day) || 1));
         }
       },
       exchange: {

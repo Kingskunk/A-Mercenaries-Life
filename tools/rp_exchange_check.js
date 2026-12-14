@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /*
- * rp_exchange_check.js: offline checks of rp.js ITEM EXCHANGE (2026-12-14), curated gift and reward exchanges in roleplay talks.
+ * rp_exchange_check.js: offline checks of rp.js END-OF-SCENE OUTCOMES & ITEM EXCHANGE (2026-12-14).
  * Loads the game's catalog, discard rules, rp-data.js, rp-characters/*.js, and rp.js with the page stubbed and checks:
- *   - [TOOK: <id>] and [GAVE: <id>] tags are parsed (by id, by title, "x2") and stripped from prose
+ *   - live narrator prompts have ZERO [TOOK]/[GAVE]/[ATE_MEAL] bookkeeping tag instructions (outcomes are checked at scene end)
  *   - worn garments (with 0 spares) and keep-tagged items are never counted as giveable
- *   - accepted gifts cap at owned / max, allow at most one distinct item kind per visit, and add TRADE_DATA retail copper to live favor
- *   - cooldown blocks [GAVE: ...] completely; `earned` items require live favor >= retail value (unlocking mid-visit when gifts add favor)
- *   - system prompt stays static while turn context tracks carried items, available parting gifts, and refusals; intimate scenes omit all exchange lines
+ *   - end-of-scene JSON outcome parsing & validation enforces ownership, max qty, cooldown, and favor parity for `earned` items
+ *   - hospitality.meal and hospitality.sleep gate `ateMeal` and `slept` accurately (e.g. sleep disabled in Afternoon, enabled at Dusk/Night)
+ *   - system prompt stays byte-identical regardless of pack or favor (cache-safe)
  * Usage: node tools/rp_exchange_check.js   (exit 1 on any failure; calls no model and no server)
  */
 "use strict";
@@ -42,71 +42,87 @@ const trystCfg = RP.resolveSceneConfig("lina_verner");
 const baseStats = {
   campaign_day: 10,
   time_period: "Dusk",
+  lv_supper_menu: 1,
+  lv_meal_day: 0,
+  lv_woke_day: 0,
   pc_sw_ending: "exposed",
   name: "Corin",
   lv_rp_gift_day: 0,
   lv_rp_favor: 0
 };
-const ex = RP.resolveExchange(supperCfg, baseStats);
-check("lina_supper resolves exchange", !!ex && ex.takes.length === 7 && ex.gives.length === 5);
-check("intimate lina_verner has no exchange", RP.resolveExchange(trystCfg, baseStats) === null);
 
-// Parsing
-const p1 = RP.parseSceneReadyResponse("She sets the jar by the kettle and wraps a twist of olives. [TOOK: honey x2] [GAVE: Olives] [ACT_COMPLETE]");
-check("[TOOK] x2 and [GAVE] parsed", JSON.stringify(p1.took) === JSON.stringify(["honey", "honey"]) && JSON.stringify(p1.gave) === JSON.stringify(["Olives"]), JSON.stringify(p1));
-check("exchange tags stripped cleanly", !/TOOK|GAVE|ACT_COMPLETE/.test(p1.text) && /twist of olives\.$/.test(p1.text), JSON.stringify(p1.text));
+const spec = RP.resolveSceneOutcomesSpec(supperCfg, supperCfg, baseStats);
+check("lina_supper resolves hospitality (meal + sleep) and exchange",
+  !!spec && !!spec.hosp && spec.hosp.meal === true && spec.hosp.sleep === true && !!spec.ex && spec.ex.takes.length === 7 && spec.ex.gives.length === 5);
+
+const afternoonSpec = RP.resolveSceneOutcomesSpec(supperCfg, supperCfg, Object.assign({}, baseStats, { time_period: "Afternoon" }));
+check("afternoon supper allows meal but not sleep", !!afternoonSpec && afternoonSpec.hosp.meal === true && afternoonSpec.hosp.sleep === false);
+
+const trystOnlySpec = RP.resolveSceneOutcomesSpec(trystCfg, trystCfg, baseStats);
+check("direct lina_verner intimate has sleep hospitality and no exchange",
+  !!trystOnlySpec && !!trystOnlySpec.hosp && trystOnlySpec.hosp.sleep === true && trystOnlySpec.ex === null);
 
 // Worn & keep protection
 check("worn scarf with no spare is not giveable", RP.giveableCopies("linen_scarf", { has_linen_scarf: true, spare_linen_scarf: 0, equipped_neck_id: "linen_scarf" }) === 0);
 check("worn scarf with 1 spare exposes 1 giveable copy", RP.giveableCopies("linen_scarf", { has_linen_scarf: true, spare_linen_scarf: 1, equipped_neck_id: "linen_scarf" }) === 1);
 check("keep-tagged quest weapon is not giveable", RP.giveableCopies("moonshard", { has_moonshard: true, wol_chapter_6_complete: false }) === 0);
 
-// Exchange math, favor parity, and mid-visit unlock
-const ai = (took, gave) => ({ role: "ai", text: "...", took: took || [], gave: gave || [] });
-const user = { role: "user", text: "..." };
-
+// End-of-scene JSON outcome parsing & validation
 const sRich = Object.assign({}, baseStats, { has_honey: true, spare_honey: 2, has_salt: true, lv_rp_favor: 12 });
-let r = RP.computeExchange(ex, sRich, []);
-check("before gifts: oil (18c) locked at 12 favor, olives & bandage unlocked",
-  r.availableGives.some((g) => g.id === "olives") &&
-  r.availableGives.some((g) => g.id === "linen_bandage") &&
-  !r.availableGives.some((g) => g.id === "oil"),
-  JSON.stringify(r.availableGives.map((g) => g.id)));
+const richSpec = RP.resolveSceneOutcomesSpec(supperCfg, supperCfg, sRich);
 
-// Honey max is 2 (4c each = +8c -> liveFavor 20 >= 18), 3rd honey refused, second distinct item (salt) refused
-r = RP.computeExchange(ex, sRich, [user, ai(["honey", "honey", "honey", "salt"], [])]);
-check("honey capped at max 2 (+8 favor -> 20) and extra/other items refused",
-  r.tookId === "honey" && r.tookQty === 2 && r.liveFavor === 20 && r.lastRefusedTook.length === 2,
-  JSON.stringify({ tookId: r.tookId, tookQty: r.tookQty, liveFavor: r.liveFavor, refused: r.lastRefusedTook.map((i) => i.id) }));
-check("mid-visit favor >= 18 unlocks Olive Oil", r.availableGives.some((g) => g.id === "oil"));
+// Without honey given, oil (18c) is blocked at 12 favor
+let parsed = RP.parseOutcomeCheckResponse('```json\n{"ate_meal": true, "slept": true, "took_id": "", "took_qty": 0, "gave_id": "oil"}\n```', richSpec, sRich);
+check("without gift, earned Olive Oil (18c) is rejected at 12 favor while meal & sleep pass",
+  !!parsed && parsed.ateMeal === true && parsed.slept === true && parsed.tookId === "" && parsed.gaveId === "",
+  JSON.stringify(parsed));
 
-// Spending earned item deducts from live favor and closes further giving this visit
-r = RP.computeExchange(ex, sRich, [user, ai(["honey", "honey"], []), user, ai([], ["oil", "olives"])]);
-check("giving Olive Oil (18c earned) deducts 18 favor and refuses 2nd gift",
-  r.gaveId === "oil" && r.gaveQty === 1 && r.gaveEarned === true && r.liveFavor === 2 && r.availableGives.length === 0 && r.lastRefusedGave.length === 1,
-  JSON.stringify({ gaveId: r.gaveId, liveFavor: r.liveFavor, refusedGave: r.lastRefusedGave.map((i) => i.id) }));
+// With honey x2 (+8c -> 20c >= 18c), oil (18c earned) unlocks and honey qty is capped at max 2 even if model outputs 5
+parsed = RP.parseOutcomeCheckResponse('Here is the JSON: {"ate_meal": true, "slept": false, "took_id": "honey", "took_qty": 5, "gave_id": "oil"}', richSpec, sRich);
+check("honey x5 capped to max 2 (+8c -> 20c favor) unlocks earned Olive Oil",
+  !!parsed && parsed.tookId === "honey" && parsed.tookQty === 2 && parsed.gaveId === "oil" && parsed.gaveEarned === true && parsed.ateMeal === true && parsed.slept === false,
+  JSON.stringify(parsed));
+
+// Unowned item rejected
+parsed = RP.parseOutcomeCheckResponse('{"ate_meal": false, "slept": false, "took_id": "linen", "took_qty": 1, "gave_id": "olives"}', richSpec, sRich);
+check("unowned linen rejected while token Olives allowed",
+  !!parsed && parsed.tookId === "" && parsed.tookQty === 0 && parsed.gaveId === "olives" && parsed.gaveEarned === false,
+  JSON.stringify(parsed));
 
 // Cooldown blocks giving completely
-const sCooldown = Object.assign({}, baseStats, { campaign_day: 10, lv_rp_gift_day: 9, lv_rp_favor: 25 });
-r = RP.computeExchange(ex, sCooldown, [user, ai([], ["olives"])]);
-check("cooldown blocks [GAVE] even with high favor", !r.canGiveToday && r.gaveQty === 0 && r.lastRefusedGave.length === 1 && r.availableGives.length === 0);
+const sCool = Object.assign({}, sRich, { campaign_day: 10, lv_rp_gift_day: 9, lv_rp_favor: 25 });
+const coolSpec = RP.resolveSceneOutcomesSpec(supperCfg, supperCfg, sCool);
+parsed = RP.parseOutcomeCheckResponse('{"ate_meal": false, "slept": false, "took_id": "salt", "took_qty": 1, "gave_id": "olives"}', coolSpec, sCool);
+check("cooldown blocks giving even for token items with high favor",
+  !!parsed && parsed.tookId === "salt" && parsed.tookQty === 1 && parsed.gaveId === "" && parsed.canGiveToday === false,
+  JSON.stringify(parsed));
 
-// Prompts & caching stability
+// Outcome check prompt builder
+const op = RP.buildOutcomeCheckPrompt(richSpec, supperCfg, sRich, "Player: Offers honey.\nLina: Takes the honey and shares supper.");
+check("outcome check prompt lists enabled keys and carried items",
+  /"ate_meal"/.test(op.system) && /"slept"/.test(op.system) && /"took_id"/.test(op.system) && /"gave_id"/.test(op.system) && /honey \(Honey, max 2\)/.test(op.system),
+  op.system);
+
+// Live narrator prompts: cache-safe AND zero live [TOOK]/[GAVE]/[ATE_MEAL] tag rules
 const sysEmpty = RP.buildSystemPrompt(supperCfg, baseStats);
 const sysCarry = RP.buildSystemPrompt(supperCfg, sRich);
 check("system prompt stays byte-identical regardless of pack or favor (cache-safe)", sysEmpty === sysCarry);
-check("system prompt has exchange rules", /GIFTS & PRACTICAL ITEMS SHE APPRECIATES/.test(sysEmpty) && /\[TOOK: <id>\]/.test(sysEmpty) && /\[GAVE: <id>\]/.test(sysEmpty));
+check("live narrator prompt has NO [TOOK], [GAVE], or [ATE_MEAL] bookkeeping tag rules",
+  !/\[TOOK:|\[GAVE:|\[ATE_MEAL\]/.test(sysEmpty) && /GIFTS & PRACTICAL ITEMS SHE APPRECIATES/.test(sysEmpty));
 const ctxCarry = RP.buildTurnContext(supperCfg, sRich, "", [], []);
-check("turn context lists carried pack items and available parting items",
-  /Carried in the player's pack right now \(can be offered\): Honey \[id honey\] \(up to 2\), Salt \[id salt\]/.test(ctxCarry) &&
+check("turn context lists carried pack items and spareable items without bracket tag rules",
+  /Carried in the player's pack right now \(can be offered\): Honey \(up to 2\), Salt/.test(ctxCarry) &&
   /Items she could spare today/.test(ctxCarry) &&
-  !/Olive Oil \[id oil\]/.test(ctxCarry),
+  !/\[TOOK:|\[GAVE:/.test(ctxCarry),
   ctxCarry);
-const ctxCool = RP.buildTurnContext(supperCfg, sCooldown, "", [], []);
-check("turn context shuts off [GAVE] on cooldown", /nothing set aside to give away today \(never emit \[GAVE: \.\.\.\]\)/.test(ctxCool), ctxCool);
-check("intimate scene has no exchange lines in prompt or turn context",
-  !/ACCEPTING ITEMS TAG/.test(RP.buildSystemPrompt(trystCfg, sRich)) &&
-  !/ITEM EXCHANGE THIS VISIT/.test(RP.buildTurnContext(trystCfg, sRich, "", [], [])));
+const ctxCool = RP.buildTurnContext(supperCfg, sCool, "", [], []);
+check("turn context notes cooldown without bracket tag rules",
+  /nothing set aside to give away today\./.test(ctxCool) && !/\[GAVE:/.test(ctxCool),
+  ctxCool);
+
+// Stray bracket tags still stripped from visible prose if a model ever emits them spontaneously
+const stray = RP.parseSceneReadyResponse("She takes the jar. [TOOK: honey] [ATE_MEAL] [SLEPT] [ACT_COMPLETE]");
+check("stray outcome tags still stripped cleanly from visible prose", stray.text === "She takes the jar." && stray.actComplete === true, JSON.stringify(stray));
 
 console.log(fails ? "\n" + fails + " check(s) failed." : "\nAll checks passed.");
 process.exit(fails ? 1 : 0);

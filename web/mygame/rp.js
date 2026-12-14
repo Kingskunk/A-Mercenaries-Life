@@ -80,6 +80,7 @@
     originId: null,
     pageId: null,
     cfg: null,
+    baseCfg: null,
     phase: "base",         // "base" | "escalated" (talk -> intimate) | "pillow_talk" (intimate -> locked-grade talk)
     escalated: false,
     escalatedAtTurn: 0,
@@ -88,7 +89,7 @@
     hadDrink: false,
     intimacyAudio: false,
     tab: null,             // the house bill (computeTab), for a talk scene with a menu
-    exchange: null,        // item exchange state (computeExchange), for a talk scene with exchange
+    outcomes: null,        // end-of-scene outcomes (meal, drink, slept, took, gave), reviewed before exit
     lockedEvalResult: null,
     sessionNonce: "",      // suffix on sticky session_id when system prompt switches phase so cache re-pins cleanly
     openingText: "",
@@ -127,8 +128,6 @@
     var cleanTurns = session.turns.map(function (t) {
       var c = { role: t.role, text: t.text };
       if (Array.isArray(t.sold) && t.sold.length) c.sold = t.sold.slice(0);
-      if (Array.isArray(t.took) && t.took.length) c.took = t.took.slice(0);
-      if (Array.isArray(t.gave) && t.gave.length) c.gave = t.gave.slice(0);
       return c;
     });
     return {
@@ -161,7 +160,9 @@
         setting: session.memReview.setting || "",
         playerName: session.memReview.playerName || "",
         chunked: !!session.memReview.chunked,
-        fromEval: !!session.memReview.fromEval
+        fromEval: !!session.memReview.fromEval,
+        noMemory: !!session.memReview.noMemory,
+        outcomes: session.memReview.outcomes || null
       } : null,
       sceneReady: !!session.sceneReady,
       naturalComplete: !!session.naturalComplete,
@@ -526,18 +527,8 @@
         var scope = evalField(cfg && cfg.sceneScope, s);
         var talkEnd = "- SCENE END: You decide when this talk is over. End a reply with the tag [ACT_COMPLETE] once the talk reaches a natural close or the player takes their leave; never earlier. That tag ends the scene: the game then offers the player the way out and writes the parting itself, so that reply leaves her where she is, without seeing the player out, tidying up or leaving the room.";
         var scopeLines = scope ? ["- SCENE SCOPE: " + scope, talkEnd] : [talkEnd];
-        var hosp = resolveHospitality(cfg, s);
         scopeLines = scopeLines.concat(menuPromptLines(cfg, s));
         scopeLines = scopeLines.concat(exchangePromptLines(cfg, s));
-        if (hosp) {
-          if (hosp.meal && hosp.drink) {
-            scopeLines.push("- HOSPITALITY TAGS: Food and drink are available in this scene. Only when the player actually eats food served here, append [ATE_MEAL] once at the end of that reply. Only when the player actually drinks what is poured here, append [HAD_DRINK] once at the end of that reply. Never emit a tag before they actually eat or drink, and emit each tag at most once per visit.");
-          } else if (hosp.meal) {
-            scopeLines.push("- MEAL TAG: Food is on the table in this scene. Only when the player actually eats it during the conversation, append [ATE_MEAL] once at the end of that reply. Never emit it if they only talk without eating, and emit it at most once per visit.");
-          } else if (hosp.drink) {
-            scopeLines.push("- DRINK TAG: A drink is poured in this scene. Only when the player actually drinks it during the conversation, append [HAD_DRINK] once at the end of that reply. Never emit it if they only talk without drinking, and emit it at most once per visit.");
-          }
-        }
         var esc = resolveEscalation(cfg, s);
         if (esc && esc.allowed) {
           return [
@@ -565,8 +556,26 @@
     var h = cfg.hospitality;
     var meal = typeof h.meal === "function" ? !!h.meal(s) : !!h.meal;
     var drink = typeof h.drink === "function" ? !!h.drink(s) : !!h.drink;
-    if (!meal && !drink) return null;
-    return { meal: meal, drink: drink };
+    var sleep = typeof h.sleep === "function" ? !!h.sleep(s) : !!h.sleep;
+    if (!meal && !drink && !sleep) return null;
+    return { meal: meal, drink: drink, sleep: sleep };
+  }
+
+  function resolveSceneOutcomesSpec(baseCfg, curCfg, s) {
+    var hBase = resolveHospitality(baseCfg, s);
+    var hCur = (curCfg && curCfg !== baseCfg) ? resolveHospitality(curCfg, s) : null;
+    var hosp = null;
+    if (hBase || hCur) {
+      hosp = {
+        meal: !!((hBase && hBase.meal) || (hCur && hCur.meal)),
+        drink: !!((hBase && hBase.drink) || (hCur && hCur.drink)),
+        sleep: !!((hBase && hBase.sleep) || (hCur && hCur.sleep))
+      };
+      if (!hosp.meal && !hosp.drink && !hosp.sleep) hosp = null;
+    }
+    var ex = resolveExchange(baseCfg, s);
+    if (!hosp && !ex) return null;
+    return { hosp: hosp, ex: ex };
   }
 
   /*
@@ -660,12 +669,13 @@
   }
 
   /*
-   * ITEM EXCHANGE (2026-12-14). A talk scene (or character) with `exchange` lets the player offer curated catalog items from
-   * their pack (`takes`) and lets the companion part with curated items (`gives`, split into free cooldown `token` hospitality
-   * and `earned` items unlocked by favor credit from accepted gifts). All names, retail copper values, and owned counts come
-   * from `window.TRADE_DATA` (and `window.Discard` protects worn gear and keep-tagged items). State is computed from
-   * `session.turns` (`t.took`, `t.gave`) so deleting or regenerating a reply undoes it, and settled on the after page by
-   * `*gosub_scene equipment rp_settle_exchange`.
+   * ITEM EXCHANGE & END-OF-SCENE OUTCOMES (2026-12-14).
+   * Nothing is parsed or applied live during chat (so deleting, editing, or regenerating turns never desyncs inventory,
+   * meals, or sleep). Instead, when the player exits to the Review step, one lightweight end-of-scene check inspects the
+   * final transcript for enabled outcomes (`ate_meal`, `had_drink`, `slept`, `took`, `gave`), validates them against live
+   * pack ownership (excluding worn gear and keep-tagged items via `window.Discard`), cooldown, and favor credit, and displays
+   * an editable "Scene Outcomes" strip on the Review card. Confirmed values are written to `window.stats` right before
+   * advancing onto the `*_after` ChoiceScript page (`equipment.txt rp_settle_exchange`).
    */
   function tradeCatalogItem(id) {
     var td = typeof window !== "undefined" && window.TRADE_DATA && window.TRADE_DATA.items;
@@ -749,94 +759,147 @@
     return null;
   }
 
-  function computeExchange(ex, s, turns) {
+  function exchangeAvailability(ex, s, tookId, tookQty) {
     var st = s || {};
     var day = Math.max(1, Number(st.campaign_day) || 1);
     var lastGiftDay = ex.cooldownVar ? (Number(st[ex.cooldownVar]) || 0) : 0;
     var canGiveToday = !(lastGiftDay > 0 && (day - lastGiftDay) < ex.cooldownDays);
     var baseFavor = ex.favorVar ? Math.max(0, Number(st[ex.favorVar]) || 0) : 0;
-    var res = {
-      tookId: "", tookTitle: "", tookQty: 0, tookValue: 0,
-      gaveId: "", gaveTitle: "", gaveQty: 0, gaveEarned: false, gaveCost: 0,
-      baseFavor: baseFavor, liveFavor: baseFavor, canGiveToday: canGiveToday,
-      availableTakes: [], availableGives: [],
-      lastTook: [], lastGave: [], lastRefusedTook: [], lastRefusedGave: []
-    };
-    var list = Array.isArray(turns) ? turns : [];
-    var lastAi = -1;
-    list.forEach(function (t, i) { if (t && t.role === "ai") lastAi = i; });
-    list.forEach(function (t, i) {
-      if (!t || t.role !== "ai") return;
-      if (Array.isArray(t.took)) {
-        t.took.forEach(function (ref) {
-          var item = exchangeItemFor(ex.takes, ref);
-          if (!item) return;
-          var owned = giveableCopies(item.id, st);
-          var cap = Math.min(item.max, owned);
-          if ((res.tookId && res.tookId !== item.id) || cap <= 0 || res.tookQty >= cap) {
-            if (i === lastAi) res.lastRefusedTook.push(item);
-            return;
-          }
-          res.tookId = item.id;
-          res.tookTitle = item.title;
-          res.tookQty += 1;
-          res.tookValue += item.unitValue;
-          if (i === lastAi) res.lastTook.push(item);
-        });
-      }
-      if (Array.isArray(t.gave)) {
-        t.gave.forEach(function (ref) {
-          var item = exchangeItemFor(ex.gives, ref);
-          if (!item) return;
-          var favorNow = baseFavor + res.tookValue - (res.gaveEarned ? res.gaveCost : 0);
-          var needsFavor = item.tier === "earned" && !!ex.favorVar;
-          if (!canGiveToday || (res.gaveId && res.gaveId !== item.id) || res.gaveQty >= item.max || (needsFavor && favorNow < item.unitValue)) {
-            if (i === lastAi) res.lastRefusedGave.push(item);
-            return;
-          }
-          res.gaveId = item.id;
-          res.gaveTitle = item.title;
-          res.gaveQty += 1;
-          res.gaveEarned = (item.tier === "earned");
-          res.gaveCost += item.unitValue;
-          if (i === lastAi) res.lastGave.push(item);
-        });
-      }
-    });
-    res.liveFavor = Math.max(0, baseFavor + res.tookValue - (res.gaveEarned ? res.gaveCost : 0));
+    var availableTakes = [];
     ex.takes.forEach(function (it) {
-      if (res.tookId && res.tookId !== it.id) return;
       var owned = giveableCopies(it.id, st);
       var cap = Math.min(it.max, owned);
-      var rem = cap - (res.tookId === it.id ? res.tookQty : 0);
-      if (rem > 0) {
-        res.availableTakes.push({ id: it.id, title: it.title, name: it.name, remaining: rem, owned: owned, cue: it.cue });
+      if (cap > 0) {
+        availableTakes.push({ id: it.id, title: it.title, name: it.name, cap: cap, owned: owned, unitValue: it.unitValue, cue: it.cue });
       }
     });
+    var tookItem = tookId ? exchangeItemFor(ex.takes, tookId) : null;
+    var validTookQty = 0;
+    var tookValue = 0;
+    if (tookItem) {
+      var capNow = Math.min(tookItem.max, giveableCopies(tookItem.id, st));
+      validTookQty = Math.max(0, Math.min(capNow, Number(tookQty) || 0));
+      tookValue = validTookQty * tookItem.unitValue;
+    }
+    var liveFavor = baseFavor + tookValue;
+    var availableGives = [];
     if (canGiveToday) {
       ex.gives.forEach(function (it) {
-        if (res.gaveId && res.gaveId !== it.id) return;
-        var rem = it.max - (res.gaveId === it.id ? res.gaveQty : 0);
-        if (rem <= 0) return;
-        if (it.tier === "earned" && ex.favorVar && res.liveFavor < it.unitValue) return;
-        res.availableGives.push(it);
+        if (it.tier === "earned" && ex.favorVar && liveFavor < it.unitValue) return;
+        availableGives.push(it);
       });
     }
-    return res;
+    return {
+      canGiveToday: canGiveToday,
+      baseFavor: baseFavor,
+      liveFavor: liveFavor,
+      tookItem: validTookQty > 0 ? tookItem : null,
+      tookQty: validTookQty,
+      tookValue: tookValue,
+      availableTakes: availableTakes,
+      availableGives: availableGives
+    };
   }
 
-  function syncExchange(cfg) {
-    var s = statsNow();
-    var ex = resolveExchange(cfg, s);
-    if (!ex) { session.exchange = null; return null; }
-    var exch = computeExchange(ex, s, session.turns);
-    session.exchange = exch;
-    s.rp_took_id = exch.tookId || "none";
-    s.rp_took_qty = exch.tookQty || 0;
-    s.rp_gave_id = exch.gaveId || "none";
-    s.rp_gave_qty = exch.gaveQty || 0;
-    s.rp_gave_earned = !!exch.gaveEarned;
-    return exch;
+  function validateSceneOutcomes(raw, spec, s) {
+    var r = (raw && typeof raw === "object") ? raw : {};
+    var hosp = spec && spec.hosp;
+    var ex = spec && spec.ex;
+    var out = {
+      ateMeal: !!(hosp && hosp.meal && (r.ateMeal || r.ate_meal)),
+      hadDrink: !!(hosp && hosp.drink && (r.hadDrink || r.had_drink)),
+      slept: !!(hosp && hosp.sleep && (r.slept || r.stayed_night)),
+      tookId: "",
+      tookTitle: "",
+      tookQty: 0,
+      gaveId: "",
+      gaveTitle: "",
+      gaveQty: 0,
+      gaveEarned: false,
+      canGiveToday: false,
+      availableTakes: [],
+      availableGives: []
+    };
+    if (ex) {
+      var rawTookId = r.tookId || r.took_id || "";
+      var rawTookQty = Number(r.tookQty !== undefined ? r.tookQty : r.took_qty) || (rawTookId ? 1 : 0);
+      var av = exchangeAvailability(ex, s, rawTookId, rawTookQty);
+      out.canGiveToday = av.canGiveToday;
+      out.availableTakes = av.availableTakes;
+      out.availableGives = av.availableGives;
+      if (av.tookItem && av.tookQty > 0) {
+        out.tookId = av.tookItem.id;
+        out.tookTitle = av.tookItem.title;
+        out.tookQty = av.tookQty;
+      }
+      var rawGaveId = r.gaveId || r.gave_id || "";
+      if (rawGaveId && av.canGiveToday) {
+        var gItem = exchangeItemFor(av.availableGives, rawGaveId);
+        if (gItem) {
+          out.gaveId = gItem.id;
+          out.gaveTitle = gItem.title;
+          out.gaveQty = 1;
+          out.gaveEarned = (gItem.tier === "earned");
+        }
+      }
+    }
+    return out;
+  }
+
+  function buildOutcomeCheckPrompt(spec, baseCfg, s, transcript) {
+    var C = companionRef(baseCfg, s);
+    var P = playerRef(baseCfg, s);
+    var hosp = spec && spec.hosp;
+    var ex = spec && spec.ex;
+    var rules = [];
+    var keys = [];
+    if (hosp && hosp.meal) {
+      keys.push('"ate_meal": true|false');
+      rules.push("- ate_meal: true ONLY if " + P + " actually ate food served in this scene (not merely sat beside it or talked).");
+    }
+    if (hosp && hosp.drink) {
+      keys.push('"had_drink": true|false');
+      rules.push("- had_drink: true ONLY if " + P + " actually drank a drink served in this scene.");
+    }
+    if (hosp && hosp.sleep) {
+      keys.push('"slept": true|false');
+      rules.push("- slept: true ONLY if " + P + " and " + C + " actually settled down and went to sleep for the night by the end of the scene (not merely rested briefly, lay in bed talking, or parted ways awake).");
+    }
+    if (ex) {
+      var av = exchangeAvailability(ex, s, "", 0);
+      if (av.availableTakes.length) {
+        keys.push('"took_id": "<id or empty string>"', '"took_qty": <0..max>');
+        rules.push("- took_id / took_qty: ONLY if " + P + " offered or handed over one of these carried items AND " + C + " accepted and kept it (if she refused it or handed it back, use \"\" and 0). Allowed items: " +
+          av.availableTakes.map(function (it) { return it.id + " (" + it.title + ", max " + it.cap + ")"; }).join(", ") + ".");
+      }
+      if (ex.gives.length && av.canGiveToday) {
+        // List all gives items (earned items may unlock if took_id is accepted in this same visit; validateSceneOutcomes enforces final favor).
+        keys.push('"gave_id": "<id or empty string>"');
+        rules.push("- gave_id: ONLY if " + C + " actually handed over one of these items for " + P + " to keep and take away (not merely serving supper at the table). Allowed items: " +
+          ex.gives.map(function (it) { return it.id + " (" + it.title + ")"; }).join(", ") + ".");
+      }
+    }
+    var sys = [
+      "You are a strict RPG state auditor. Read the finished roleplay transcript and determine ONLY which concrete outcomes actually happened in the scene.",
+      "Output ONLY a single JSON object with these keys: { " + keys.join(", ") + " }. No prose, no markdown fences, no commentary.",
+      "RULES:",
+      rules.join("\n")
+    ].join("\n");
+    var user = "FINISHED TRANSCRIPT:\n" + String(transcript || "").slice(-24000) + "\n\nReturn ONLY the JSON object now.";
+    return { system: sys, user: user };
+  }
+
+  function parseOutcomeCheckResponse(rawText, spec, s) {
+    var txt = String(rawText || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+    var m = txt.match(/\{[\s\S]*\}/);
+    if (!m) return null;
+    try {
+      var parsed = JSON.parse(m[0]);
+      if (!parsed || typeof parsed !== "object") return null;
+      return validateSceneOutcomes(parsed, spec, s);
+    } catch (e) {
+      return null;
+    }
   }
 
   function exchangePromptLines(cfg, s) {
@@ -845,13 +908,12 @@
     var lines = [];
     if (ex.takes.length) {
       var takeList = ex.takes.map(function (it) {
-        return it.title + " [id " + it.id + "]" + (it.ask ? " (may mention needing in passing if talk turns to errands or home)" : "") + (it.cue ? ": " + it.cue : "");
+        return it.title + (it.ask ? " (may mention needing in passing if talk turns to errands or home)" : "") + (it.cue ? ": " + it.cue : "");
       }).join("; ");
-      lines.push("- GIFTS & PRACTICAL ITEMS SHE APPRECIATES: " + takeList + "." + (ex.note ? " " + ex.note : "") + " She never badgers the player for items unprompted.");
-      lines.push("- ACCEPTING ITEMS TAG: Only when the player offers or hands over an item that this turn's context lists as carried in their pack, and she accepts it in character, append [TOOK: <id>] at the end of that reply (once per copy accepted, up to the limit shown). If the player claims to hand over something not listed as carried, they do not have it on them. If she declines an offer in character, emit no tag so the player keeps it.");
+      lines.push("- GIFTS & PRACTICAL ITEMS SHE APPRECIATES: " + takeList + "." + (ex.note ? " " + ex.note : "") + " She never badgers the player for items unprompted, and never accepts an item the player does not actually carry (this turn's context lists what they carry).");
     }
     if (ex.gives.length) {
-      lines.push("- PARTING GIFTS & PROVISIONS TAG: She is not a shop counter or dispenser. Only when this turn's context lists items she can spare today AND her mood and the moment genuinely earn it (warm company, sending them off for the road, or fair return for help), she may hand over ONE item from that available list and append [GAVE: <id>] at the end of that reply. Never give anything if the player begs baldly, acts entitled, or the mood is cool, and never emit [GAVE: ...] when this turn's context says she has nothing to give today.");
+      lines.push("- PARTING GIFTS & PROVISIONS: She is not a shop counter or dispenser. Only when this turn's context lists items she can spare today AND her mood and the moment genuinely earn it (warm company, sending them off for the road, or fair return for help), she may hand over ONE item from that available list for the player to take away. Refuse bald begging or entitlement in character, and give nothing away when this turn's context says she has nothing set aside today.");
     }
     return lines;
   }
@@ -1291,39 +1353,26 @@
     }
     var ex = resolveExchange(cfg, s);
     if (ex) {
-      var exch = computeExchange(ex, s, session.turns);
+      var av = exchangeAvailability(ex, s, "", 0);
       var exLines = [];
       if (ex.takes.length) {
-        if (exch.tookQty > 0) {
-          exLines.push("Accepted from the player this visit: " + exch.tookTitle + (exch.tookQty > 1 ? " \u00d7" + exch.tookQty : "") + ".");
-        }
-        if (exch.availableTakes.length) {
-          exLines.push("Carried in the player's pack right now (can be offered): " + exch.availableTakes.map(function (it) {
-            return it.title + " [id " + it.id + "]" + (it.remaining > 1 ? " (up to " + it.remaining + ")" : "");
+        if (av.availableTakes.length) {
+          exLines.push("Carried in the player's pack right now (can be offered): " + av.availableTakes.map(function (it) {
+            return it.title + (it.cap > 1 ? " (up to " + it.cap + ")" : "");
           }).join(", ") + ". Nothing else from her list is in their pack.");
-        } else if (!exch.tookQty) {
-          exLines.push("The player is not carrying any item from her list right now (never emit [TOOK: ...]).");
         } else {
-          exLines.push("Nothing further can be taken from the player's pack this visit.");
-        }
-        if (exch.lastRefusedTook.length) {
-          exLines.push("In the last reply [TOOK] could not be applied for " + exch.lastRefusedTook.map(function (it) { return it.title; }).join(" and ") + " (not carried or over this visit's limit), so nothing was taken.");
+          exLines.push("The player is not carrying any item from her list right now.");
         }
       }
       if (ex.gives.length) {
-        if (exch.gaveQty > 0) {
-          exLines.push("Given to the player this visit: " + exch.gaveTitle + (exch.gaveQty > 1 ? " \u00d7" + exch.gaveQty : "") + ". She gives nothing else this visit (do not emit [GAVE: ...]).");
-        } else if (!exch.canGiveToday) {
-          exLines.push("She already gave the player something recently and has nothing set aside to give away today (never emit [GAVE: ...]).");
-        } else if (exch.availableGives.length) {
-          exLines.push("Items she could spare today if the moment and her mood genuinely earn it (at most one this visit): " + exch.availableGives.map(function (it) {
-            return it.title + " [id " + it.id + "]" + (it.cue ? " (" + it.cue + ")" : "");
+        if (!av.canGiveToday) {
+          exLines.push("She already gave the player something recently and has nothing set aside to give away today.");
+        } else if (av.availableGives.length) {
+          exLines.push("Items she could spare today if the moment and her mood genuinely earn it (at most one this visit): " + av.availableGives.map(function (it) {
+            return it.title + (it.cue ? " (" + it.cue + ")" : "");
           }).join("; ") + ".");
         } else {
-          exLines.push("She has nothing set aside to give away today (never emit [GAVE: ...]).");
-        }
-        if (exch.lastRefusedGave.length) {
-          exLines.push("In the last reply [GAVE] could not be applied for " + exch.lastRefusedGave.map(function (it) { return it.title; }).join(" and ") + " (not available to spare today), so she did not hand it over.");
+          exLines.push("She has nothing set aside to give away today.");
         }
       }
       if (exLines.length) {
@@ -1590,6 +1639,7 @@
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*SOLD\s*[:=\-][^\[\]]*\\?\]{1,2}(?:\*{1,2}|`)?[,;\s]*/gi, "\n")
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*TOOK\s*[:=\-][^\[\]]*\\?\]{1,2}(?:\*{1,2}|`)?[,;\s]*/gi, "\n")
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*GAVE\s*[:=\-][^\[\]]*\\?\]{1,2}(?:\*{1,2}|`)?[,;\s]*/gi, "\n")
+      .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*SLEPT[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
       .trim();
     return { text: cleaned, actComplete: actComplete, escalateIntimate: escalateIntimate, ateMeal: ateMeal, hadDrink: hadDrink, moans: moans, sold: sold, took: took, gave: gave };
   }
@@ -2058,7 +2108,11 @@
   RP.computeTab = computeTab;
   RP.purseCopper = purseCopper;
   RP.resolveExchange = resolveExchange;
-  RP.computeExchange = computeExchange;
+  RP.resolveSceneOutcomesSpec = resolveSceneOutcomesSpec;
+  RP.exchangeAvailability = exchangeAvailability;
+  RP.validateSceneOutcomes = validateSceneOutcomes;
+  RP.buildOutcomeCheckPrompt = buildOutcomeCheckPrompt;
+  RP.parseOutcomeCheckResponse = parseOutcomeCheckResponse;
   RP.giveableCopies = giveableCopies;
 
   if (typeof document === "undefined") return; // node tests stop here
@@ -2231,6 +2285,7 @@
     session.originId = sceneId;
     session.pageId = currentPageKey(sceneId);
     session.cfg = cfg;
+    session.baseCfg = baseCfg;
     session.phase = "base";
     session.escalated = false;
     session.escalatedAtTurn = 0;
@@ -2476,6 +2531,7 @@
       nextCfg._transitionNote = evalField(escInfo.spec.transitionNote, st) || "";
       cfg = nextCfg;
       session.cfg = cfg;
+    session.baseCfg = baseCfg;
       session.id = cfg.id || escInfo.spec.target;
       session.phase = "escalated";
       session.escalated = true;
@@ -2538,6 +2594,7 @@
       nextCfg._transitionNote = evalField(ptInfo.spec.settingNote, st) || "They have just finished being intimate.";
       cfg = nextCfg;
       session.cfg = cfg;
+    session.baseCfg = baseCfg;
       session.id = ptInfo.spec.target;
       session.phase = "pillow_talk";
       session.pendingEscalate = false;
@@ -2641,14 +2698,14 @@
         offersWrap.innerHTML = "";
         return;
       }
-      var exch = computeExchange(ex, statsNow(), session.turns);
-      if (!exch.availableTakes.length) {
+      var av = exchangeAvailability(ex, statsNow(), "", 0);
+      if (!av.availableTakes.length) {
         offersWrap.style.display = "none";
         offersWrap.innerHTML = "";
         return;
       }
       var who = companionRef(cfg, statsNow());
-      offersWrap.innerHTML = '<span class="rp-beats-label">Offer:</span>' + exch.availableTakes.map(function (it) {
+      offersWrap.innerHTML = '<span class="rp-beats-label">Offer:</span>' + av.availableTakes.map(function (it) {
         var prompt = "Take out the " + it.name + " from your pack and offer it to " + who + ".";
         var label = it.title + (it.owned > 1 ? " (" + it.owned + ")" : "");
         return '<button type="button" class="rp-chip rp-chip-beat" data-offer="' + esc(prompt) + '" title="' + esc(prompt) + '"' + (session.busy ? " disabled" : "") + '>' + esc(label) + '</button>';
@@ -3033,6 +3090,30 @@
         getServerUrl() && resolveThreadId(cfg, statsNow()));
     }
 
+    function needsExitReview() {
+      return needsMemoryReview() || !!(session.turns.length > 0 && !session.memoryCommitted &&
+        resolveSceneOutcomesSpec(baseCfg, cfg, statsNow()));
+    }
+
+    function applyOutcomesToStats(outcomes) {
+      var st = statsNow();
+      var spec = resolveSceneOutcomesSpec(baseCfg, cfg, st);
+      if (!spec) return;
+      var o = validateSceneOutcomes(outcomes, spec, st);
+      if (spec.hosp) {
+        if (spec.hosp.meal) st.rp_ate_meal = !!o.ateMeal;
+        if (spec.hosp.drink) st.rp_had_drink = !!o.hadDrink;
+        if (spec.hosp.sleep) st.rp_slept = !!o.slept;
+      }
+      if (spec.ex) {
+        st.rp_took_id = o.tookId || "none";
+        st.rp_took_qty = o.tookQty || 0;
+        st.rp_gave_id = o.gaveId || "none";
+        st.rp_gave_qty = o.gaveQty || 0;
+        st.rp_gave_earned = !!o.gaveEarned;
+      }
+    }
+
     function advanceChoiceScriptPage() {
       session.evalBypass = true;
       var nb = document.querySelector("#main button.next");
@@ -3043,35 +3124,106 @@
       }
     }
 
+    function renderOutcomesStripHtml(outcomes, spec) {
+      if (!spec) return "";
+      var st = statsNow();
+      var o = validateSceneOutcomes(outcomes, spec, st);
+      var hosp = spec.hosp;
+      var ex = spec.ex;
+      var who = companionRef(baseCfg, st);
+      var checks = [];
+      if (hosp && hosp.meal) {
+        checks.push('<label class="rp-outcome-check"><input type="checkbox" data-outcome="ateMeal"' + (o.ateMeal ? ' checked' : '') + '><span>Ate meal</span></label>');
+      }
+      if (hosp && hosp.drink) {
+        checks.push('<label class="rp-outcome-check"><input type="checkbox" data-outcome="hadDrink"' + (o.hadDrink ? ' checked' : '') + '><span>Had drink</span></label>');
+      }
+      if (hosp && hosp.sleep) {
+        checks.push('<label class="rp-outcome-check"><input type="checkbox" data-outcome="slept"' + (o.slept ? ' checked' : '') + '><span>Stayed the night (slept)</span></label>');
+      }
+      var selects = [];
+      if (ex && ex.takes.length) {
+        var curTookVal = (o.tookId && o.tookQty > 0) ? (o.tookId + ":" + o.tookQty) : "";
+        var tookOpts = ['<option value="">None</option>'];
+        o.availableTakes.forEach(function (it) {
+          for (var q = 1; q <= it.cap; q++) {
+            var val = it.id + ":" + q;
+            var lbl = it.title + (q > 1 ? " \u00d7" + q : "");
+            tookOpts.push('<option value="' + esc(val) + '"' + (curTookVal === val ? ' selected' : '') + '>' + esc(lbl) + '</option>');
+          }
+        });
+        selects.push(
+          '<label class="rp-outcome-field"><span>Gave to ' + esc(who) + ':</span>' +
+          '<select class="rp-select rp-outcome-select" data-outcome="took"' + (o.availableTakes.length ? '' : ' disabled') + '>' +
+          (o.availableTakes.length ? tookOpts.join("") : '<option value="">None in pack</option>') +
+          '</select></label>'
+        );
+      }
+      if (ex && ex.gives.length) {
+        var gaveOpts = ['<option value="">None</option>'];
+        o.availableGives.forEach(function (it) {
+          gaveOpts.push('<option value="' + esc(it.id) + '"' + (o.gaveId === it.id ? ' selected' : '') + '>' + esc(it.title) + '</option>');
+        });
+        selects.push(
+          '<label class="rp-outcome-field"><span>Received from ' + esc(who) + ':</span>' +
+          '<select class="rp-select rp-outcome-select" data-outcome="gave"' + (o.availableGives.length ? '' : ' disabled') + '>' +
+          (o.canGiveToday
+            ? (o.availableGives.length ? gaveOpts.join("") : '<option value="">None available</option>')
+            : '<option value="">On cooldown today</option>') +
+          '</select></label>'
+        );
+      }
+      return (
+        '<div class="rp-outcomes-box">' +
+        '<div class="rp-outcomes-title">Scene Outcomes <span class="rp-outcomes-sub">(applied when you leave)</span></div>' +
+        (checks.length ? '<div class="rp-outcomes-row">' + checks.join("") + '</div>' : '') +
+        (selects.length ? '<div class="rp-outcomes-row">' + selects.join("") + '</div>' : '') +
+        '</div>'
+      );
+    }
+
     function renderMemReviewCard(review, nextBtn) {
       if (!memReviewCardEl || !review) return;
+      var st = statsNow();
+      var spec = resolveSceneOutcomesSpec(baseCfg, cfg, st);
+      var noMem = !!review.noMemory;
       var modelShort = String(review.model || memoryModel() || "").split("/").pop();
-      var isErr = !!review.error;
+      var isErr = !noMem && !!review.error;
       var backLabel = (review.fromEval && session.evalResult) ? "\u2190 Back to Grade" : "\u2190 Continue Roleplay";
-      var metaBadge = (review.npcName || "Companion") + (review.dateLabel ? (" \u00B7 " + review.dateLabel) : "");
-      var statusBadge = isErr
-        ? '<span class="rp-eval-boon rp-mem-badge-err">Distill Failed</span>'
-        : '<span class="rp-eval-boon">' + esc(modelShort || "OpenRouter") + (review.chunked ? " \u00B7 chunked" : "") + '</span>';
+      var metaBadge = (review.npcName || companionRef(baseCfg, st) || "Companion") + (review.dateLabel ? (" \u00B7 " + review.dateLabel) : "");
+      var statusBadge = noMem
+        ? '<span class="rp-eval-boon">Outcomes Only</span>'
+        : (isErr
+          ? '<span class="rp-eval-boon rp-mem-badge-err">Distill Failed</span>'
+          : '<span class="rp-eval-boon">' + esc(modelShort || "OpenRouter") + (review.chunked ? " \u00B7 chunked" : "") + '</span>');
+
+      if (spec) {
+        review.outcomes = validateSceneOutcomes(review.outcomes, spec, st);
+      }
+      var outcomesHtml = spec ? renderOutcomesStripHtml(review.outcomes, spec) : "";
 
       memReviewCardEl.innerHTML =
         '<div class="rp-eval-head">' +
-        '<div class="rp-eval-title">\u2726 Visit Memory Review</div>' +
+        '<div class="rp-eval-title">\u2726 ' + (noMem ? 'Scene Outcomes Review' : 'Visit Memory Review') + '</div>' +
         '<div class="rp-eval-badges">' +
         '<span class="rp-eval-boon">' + esc(metaBadge) + '</span>' +
         statusBadge +
         '</div>' +
         '</div>' +
         (isErr ? '<div class="rp-mem-review-error"><strong>Distillation error:</strong> ' + esc(review.error) + ' \u2014 pick another model above and click Re-distill, or write/edit the memory manually below.</div>' : '') +
-        '<textarea class="rp-mem-textarea rp-mem-review-ta" placeholder="Write or edit what this companion should remember from this visit..."></textarea>' +
-        '<div class="rp-mem-review-hint">Review or edit before saving to MemPalace. Switch models in the header above and click <strong>Re-distill</strong> to redo from this visit\u2019s transcript.</div>' +
+        (noMem ? '' : '<textarea class="rp-mem-textarea rp-mem-review-ta" placeholder="Write or edit what this companion should remember from this visit..."></textarea>') +
+        (noMem ? '' : '<div class="rp-mem-review-hint">Review or edit before saving to MemPalace. Switch models in the header above and click <strong>Re-distill</strong> to redo from this visit\u2019s transcript.</div>') +
+        outcomesHtml +
         '<div class="rp-eval-foot">' +
         '<div class="rp-actions-left">' +
         '<button type="button" class="rp-btn" data-act="back-from-mem-review">' + esc(backLabel) + '</button>' +
-        '<button type="button" class="rp-btn" data-act="skip-mem-review" title="Leave this scene without saving a memory">Leave without saving</button>' +
+        (noMem ? '' : '<button type="button" class="rp-btn" data-act="skip-mem-review" title="Leave this scene without saving a memory">Leave without saving</button>') +
         '</div>' +
         '<div class="rp-actions-left">' +
-        '<button type="button" class="rp-btn rp-btn-advise" data-act="redistill-mem-review" title="Re-distill this visit\u2019s memory using the currently selected model">\u21BB Re-distill</button>' +
-        '<button type="button" class="rp-btn rp-btn-primary" data-act="save-mem-review">Save Memory &amp; Continue \u2192</button>' +
+        (noMem ? '' : '<button type="button" class="rp-btn rp-btn-advise" data-act="redistill-mem-review" title="Re-distill this visit\u2019s memory using the currently selected model">\u21BB Re-distill</button>') +
+        (noMem
+          ? '<button type="button" class="rp-btn rp-btn-primary" data-act="skip-mem-review">Confirm &amp; Continue \u2192</button>'
+          : '<button type="button" class="rp-btn rp-btn-primary" data-act="save-mem-review">Save Memory &amp; Continue \u2192</button>') +
         '</div>' +
         '</div>';
 
@@ -3083,6 +3235,32 @@
             session.memReview.text = ta.value;
             saveActiveSession(inputEl.value);
           }
+        });
+      }
+
+      if (spec) {
+        Array.prototype.forEach.call(memReviewCardEl.querySelectorAll("[data-outcome]"), function (el) {
+          el.addEventListener("change", function () {
+            if (!session.memReview) return;
+            var cur = Object.assign({}, session.memReview.outcomes || {});
+            var field = el.getAttribute("data-outcome");
+            if (field === "ateMeal") cur.ateMeal = !!el.checked;
+            else if (field === "hadDrink") cur.hadDrink = !!el.checked;
+            else if (field === "slept") cur.slept = !!el.checked;
+            else if (field === "took") {
+              var parts = String(el.value || "").split(":");
+              cur.tookId = parts[0] || "";
+              cur.tookQty = parts[0] ? (Number(parts[1]) || 1) : 0;
+            } else if (field === "gave") {
+              cur.gaveId = String(el.value || "");
+            }
+            session.memReview.outcomes = validateSceneOutcomes(cur, spec, statsNow());
+            saveActiveSession(inputEl.value);
+            if (field === "took") {
+              // Changing what was given can unlock/lock earned rewards in the Received dropdown.
+              renderMemReviewCard(session.memReview, nextBtn);
+            }
+          });
         });
       }
 
@@ -3098,13 +3276,17 @@
 
     function runMemoryPreview(nextBtn, fromEval) {
       if (session.busy) return;
-      if (!needsMemoryReview()) {
+      var st = statsNow();
+      var wantMem = needsMemoryReview();
+      var spec = resolveSceneOutcomesSpec(baseCfg, cfg, st);
+      if (!wantMem && !spec) {
         session.memoryCommitted = true;
         advanceChoiceScriptPage();
         return;
       }
-      var meta = buildSessionMemoryMeta(cfg, statsNow());
-      if (!meta) {
+      var meta = buildSessionMemoryMeta(cfg, st);
+      if (wantMem && !meta) wantMem = false;
+      if (!wantMem && !spec) {
         session.memoryCommitted = true;
         advanceChoiceScriptPage();
         return;
@@ -3123,37 +3305,82 @@
       if (nextBtn) nextBtn.disabled = true;
       updateButtons();
 
-      var waitMsg = "Recording memory for " + meta.npcName + " (" + shortModel + ")...";
+      var npcLabel = (meta && meta.npcName) || companionRef(baseCfg, st) || "Companion";
+      var waitMsg = wantMem
+        ? ("Recording memory" + (spec ? " & checking outcomes" : "") + " for " + npcLabel + " (" + shortModel + ")...")
+        : ("Checking scene outcomes (" + shortModel + ")...");
       setStatus(waitMsg);
       if (typingTextEl) typingTextEl.textContent = waitMsg;
 
-      fetch(getServerUrl() + "/append_memory", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" },
-        body: JSON.stringify({
-          thread_id: meta.threadId,
-          id: meta.memId,
-          text: meta.transcript,
-          distill: true,
-          preview: true,
-          npc_name: meta.npcName,
-          location: meta.location,
-          setting: meta.setting,
-          date_label: meta.dateLabel,
-          player_name: meta.playerName,
-          character: meta.character,
-          class_name: meta.class_name,
-          device: meta.device,
-          mode: memoryMode(),
-          model: chosenModel,
-          timeout: 120
+      var memPromise = wantMem
+        ? fetch(getServerUrl() + "/append_memory", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" },
+          body: JSON.stringify({
+            thread_id: meta.threadId,
+            id: meta.memId,
+            text: meta.transcript,
+            distill: true,
+            preview: true,
+            npc_name: meta.npcName,
+            location: meta.location,
+            setting: meta.setting,
+            date_label: meta.dateLabel,
+            player_name: meta.playerName,
+            character: meta.character,
+            class_name: meta.class_name,
+            device: meta.device,
+            mode: memoryMode(),
+            model: chosenModel,
+            timeout: 120
+          })
+        }).then(function (r) {
+          return r.json().catch(function () { return { status: "failed", error: "HTTP " + r.status }; });
+        }).catch(function (err) {
+          return { status: "failed", error: (err && err.message) ? err.message : "Could not reach MemPalace server" };
         })
-      }).then(function (r) {
-        return r.json().catch(function () { return { status: "failed", error: "HTTP " + r.status }; });
-      }).then(function (res) {
+        : Promise.resolve(null);
+
+      var transcriptText = (meta && meta.transcript) ? meta.transcript : memoryTranscript(baseCfg, st);
+      var outcomePromise = (spec && getServerUrl())
+        ? (function () {
+          var op = buildOutcomeCheckPrompt(spec, baseCfg, st, transcriptText);
+          return dispatchRpGenerate(
+            memoryMode(),
+            op.system,
+            function () { return op.user; },
+            300,
+            "Outcomes"
+          ).then(function (res) {
+            if (res && res.status === "SUCCESS" && res.text) {
+              return parseOutcomeCheckResponse(res.text, spec, statsNow()) || validateSceneOutcomes(null, spec, statsNow());
+            }
+            return validateSceneOutcomes(null, spec, statsNow());
+          }).catch(function () {
+            return validateSceneOutcomes(null, spec, statsNow());
+          });
+        })()
+        : Promise.resolve(spec ? validateSceneOutcomes(null, spec, st) : null);
+
+      Promise.all([memPromise, outcomePromise]).then(function (both) {
         if (mySeq !== session.memReviewSeq) return;
         session.busy = false;
-        if (res && res.status === "success" && res.memory) {
+        var res = both[0];
+        var outcomes = both[1];
+        if (!wantMem) {
+          session.memReview = {
+            status: "ready",
+            text: "",
+            error: "",
+            model: chosenModel,
+            npcName: npcLabel,
+            dateLabel: formatMemoryDateLabel(statsNow()),
+            fromEval: keepFromEval,
+            noMemory: true,
+            outcomes: outcomes
+          };
+          setStatus("Review scene outcomes below before leaving.");
+        } else if (res && res.status === "success" && res.memory) {
           session.memReview = {
             status: "ready",
             text: res.memory,
@@ -3167,9 +3394,11 @@
             setting: meta.setting,
             playerName: meta.playerName,
             chunked: !!res.chunked,
-            fromEval: keepFromEval
+            fromEval: keepFromEval,
+            noMemory: false,
+            outcomes: outcomes
           };
-          setStatus("Memory drafted \u2014 review, edit, or Re-distill before saving.");
+          setStatus("Memory drafted \u2014 review memory and scene outcomes before saving.");
         } else {
           var errMsg = (res && (res.error || res.reason)) || "Model returned no usable memory";
           session.memReview = {
@@ -3185,36 +3414,15 @@
             setting: meta.setting,
             playerName: meta.playerName,
             chunked: false,
-            fromEval: keepFromEval
+            fromEval: keepFromEval,
+            noMemory: false,
+            outcomes: outcomes
           };
           setStatus("Memory distillation failed \u2014 switch models and Re-distill, or edit manually.");
         }
         saveActiveSession(inputEl.value);
         updateButtons();
         renderMemReviewCard(session.memReview, nextBtn);
-      }).catch(function (err) {
-        if (mySeq !== session.memReviewSeq) return;
-        session.busy = false;
-        var netErr = (err && err.message) ? err.message : "Could not reach MemPalace server";
-        session.memReview = {
-          status: "error",
-          text: prevDraft || (meta.dateLabel ? ("[" + meta.dateLabel + "] ") : ""),
-          error: netErr,
-          model: chosenModel,
-          memId: meta.memId,
-          threadId: meta.threadId,
-          dateLabel: meta.dateLabel,
-          npcName: meta.npcName,
-          location: meta.location,
-          setting: meta.setting,
-          playerName: meta.playerName,
-          chunked: false,
-          fromEval: keepFromEval
-        };
-        saveActiveSession(inputEl.value);
-        updateButtons();
-        renderMemReviewCard(session.memReview, nextBtn);
-        setStatus("Memory server error \u2014 retry or leave without saving.");
       });
     }
 
@@ -3232,6 +3440,7 @@
       var threadId = rev.threadId || (meta && meta.threadId);
       var memId = rev.memId || (meta && meta.memId);
       if (!threadId || !memId) {
+        applyOutcomesToStats(rev.outcomes);
         session.memoryCommitted = true;
         session.memReview = null;
         advanceChoiceScriptPage();
@@ -3275,6 +3484,7 @@
         if (mySeq !== session.memReviewSeq) return;
         session.busy = false;
         if (res.ok && res.data && res.data.status === "success") {
+          applyOutcomesToStats(rev.outcomes);
           session.memoryCommitted = true;
           session.memReview = null;
           if (memReviewCardEl) {
@@ -3319,8 +3529,6 @@
         var turnObj = createTurnBlock(t.role, t.text, box);
         if (turnObj) {
           if (Array.isArray(t.sold)) turnObj.sold = t.sold.slice(0);
-          if (Array.isArray(t.took)) turnObj.took = t.took.slice(0);
-          if (Array.isArray(t.gave)) turnObj.gave = t.gave.slice(0);
           session.turns.push(turnObj);
         }
       });
@@ -3351,7 +3559,6 @@
     statsNow().rp_ate_meal = !!session.ateMeal;
     statsNow().rp_had_drink = !!session.hadDrink;
     syncTab(baseCfg);
-    syncExchange(baseCfg);
     if (restored && restored.sessionNonce) {
       session.sessionNonce = restored.sessionNonce;
     }
@@ -3721,12 +3928,9 @@
           var aiTurn = createTurnBlock("ai", aiTextClean, box);
           if (aiTurn) {
             if (readyInfo.sold && readyInfo.sold.length) aiTurn.sold = readyInfo.sold;
-            if (readyInfo.took && readyInfo.took.length) aiTurn.took = readyInfo.took;
-            if (readyInfo.gave && readyInfo.gave.length) aiTurn.gave = readyInfo.gave;
             session.turns.push(aiTurn);
           }
           var tabNow = syncTab(baseCfg);
-          var exchNow = syncExchange(baseCfg);
           if (readyInfo.actComplete) {
             session.sceneReady = true;
             session.naturalComplete = true;
@@ -3740,27 +3944,10 @@
             session.pendingEscalate = true;
           }
           var hospNotes = [];
-          var hospCheck = (readyInfo.ateMeal || readyInfo.hadDrink) ? resolveHospitality(baseCfg, statsNow()) : null;
-          if (readyInfo.ateMeal && hospCheck && hospCheck.meal && !session.ateMeal) {
-            session.ateMeal = true;
-            statsNow().rp_ate_meal = true;
-            hospNotes.push("Meal shared");
-          }
-          if (readyInfo.hadDrink && hospCheck && hospCheck.drink && !session.hadDrink) {
-            session.hadDrink = true;
-            statsNow().rp_had_drink = true;
-            hospNotes.push("Drink shared");
-          }
           if (tabNow) {
             tabNow.lastSold.forEach(function (it) { hospNotes.push(it.name + " " + formatCopper(Number(it.price) || 0)); });
             tabNow.lastRefused.forEach(function (it) { hospNotes.push("can't afford " + it.name + " (" + formatCopper(Number(it.price) || 0) + "), not sold"); });
             if (tabNow.lastSold.length) hospNotes.push("bill " + formatCopper(tabNow.cost));
-          }
-          if (exchNow) {
-            if (exchNow.lastTook.length) hospNotes.push("Accepted " + exchNow.lastTook.map(function (it) { return it.title; }).join(", "));
-            if (exchNow.lastGave.length) hospNotes.push("Received " + exchNow.lastGave.map(function (it) { return it.title; }).join(", "));
-            exchNow.lastRefusedTook.forEach(function (it) { hospNotes.push(it.title + " not in pack / over limit"); });
-            exchNow.lastRefusedGave.forEach(function (it) { hospNotes.push(it.title + " not given"); });
           }
           var hospSuffix = hospNotes.length ? (" \u00b7 " + hospNotes.join(" & ")) : "";
           saveActiveSession(inputEl.value);
@@ -3949,7 +4136,7 @@
           statsNow().rp_encounter_rating = ratingVal;
           statsNow().rp_escalated = !!session.escalated;
           var nextBtn = document.querySelector("#main button.next");
-          if (needsMemoryReview()) {
+          if (needsExitReview()) {
             runMemoryPreview(nextBtn, true);
           } else {
             session.memoryCommitted = true;
@@ -3991,6 +4178,8 @@
         }
         if (act === "skip-mem-review") {
           if (session.busy) return;
+          var skipOutcomes = session.memReview ? session.memReview.outcomes : null;
+          applyOutcomesToStats(skipOutcomes);
           session.memReviewSeq += 1;
           session.memReview = null;
           session.memoryCommitted = true;
@@ -3998,7 +4187,7 @@
             memReviewCardEl.hidden = true;
             memReviewCardEl.innerHTML = "";
           }
-          setStatus("Leaving without saving memory.");
+          setStatus("Leaving scene.");
           advanceChoiceScriptPage();
           return;
         }
@@ -4074,14 +4263,14 @@
             statsNow().rp_encounter_rating = lVal;
             statsNow().rp_escalated = !!session.escalated;
             session.evalBypass = true;
-            if (needsMemoryReview()) {
+            if (needsExitReview()) {
               runMemoryPreview(endNextBtn, false);
             } else {
               setStatus("Grade locked \u2014 click the Next button below to finish.");
             }
           } else if (session.turns.length > 0 && resolveSceneProfile(cfg, statsNow())) {
             runPostSceneEvaluation(endNextBtn);
-          } else if (needsMemoryReview()) {
+          } else if (needsExitReview()) {
             runMemoryPreview(endNextBtn, false);
           } else {
             setStatus("Ended early \u2014 click the Next button below to continue.");
@@ -4200,7 +4389,6 @@
         if (idx !== -1) session.turns.splice(idx, 1);
         if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
         syncTab(baseCfg);
-    syncExchange(baseCfg);
         saveActiveSession(inputEl.value);
         updateButtons();
         setStatus("Message deleted.");
@@ -4216,7 +4404,6 @@
         session.sceneReady = false;
         session.naturalComplete = false; setSettled(false);
         syncTab(baseCfg);
-    syncExchange(baseCfg);
         saveActiveSession(inputEl.value);
         var promptTurn = session.turns.length ? session.turns[session.turns.length - 1] : null;
         var promptText = (promptTurn && promptTurn.role === "user") ? promptTurn.text : "Continue the moment naturally.";
@@ -4329,7 +4516,10 @@
       return;
     }
     if (!session.memoryCommitted && typeof session.triggerMemReview === "function" &&
-      session.cfg && session.cfg.memory !== false && session.saveMemory !== false && session.turns.length > 0) {
+      session.turns.length > 0 && (
+        (session.cfg && session.cfg.memory !== false && session.saveMemory !== false) ||
+        !!resolveSceneOutcomesSpec(session.baseCfg || session.cfg, session.cfg, statsNow())
+      )) {
       ev.preventDefault();
       ev.stopPropagation();
       ev.stopImmediatePropagation();
