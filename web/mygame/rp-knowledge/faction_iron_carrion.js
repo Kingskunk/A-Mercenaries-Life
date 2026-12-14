@@ -87,11 +87,10 @@
       },
       {
         id: "city_killings", title: "The city killings", aliases: ["Captain Trent", "Trent", "Bronner Trent", "the killings", "the murders", "the slasher", "Ulrich"], see: "bronner_trent",
-        when: function (s) { return s.slasher_resolution === "arrested" || s.slasher_resolution === "escaped"; },
-        common: function (s) { return "Seven people were murdered in Port Valen before it came out that the killer was Captain Bronner Trent of the city militia." + (s.slasher_resolution === "escaped" ? " He got away." : " He was arrested."); },
+        when: function (s) { return s.slasher_resolution === "arrested"; },
+        common: function (s) { return "Seven people were murdered in Port Valen before it came out that the killer was Captain Bronner Trent of the city militia. He was arrested."; },
         learned: function (s) {
-          return "Seven people were murdered in Port Valen. Sergeant Varren asked " + N(s) + " to look into it, and the killer turned out to be Captain Bronner Trent of the city militia, who had been trying to put the blame on a lord called Ulrich of Avir." +
-            (s.slasher_resolution === "escaped" ? " Trent cut his way out of his own post and ran, and people say he is hiding somewhere in Dredge-End." : " Trent was arrested. Lyra knows it the way the whole city does.");
+          return "Seven people were murdered in Port Valen. Sergeant Varren asked " + N(s) + " to look into it, and the killer turned out to be Captain Bronner Trent of the city militia, who had been trying to put the blame on a lord called Ulrich of Avir. Trent was arrested. Lyra knows it the way the whole city does.";
         }
       }
     ]

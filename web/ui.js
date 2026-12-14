@@ -73,7 +73,7 @@ function println(msg, parent) {
 }
 
 function printParagraph(msg, parent) {
-  if (msg === null || msg === undefined || msg === "") return;
+  if (msg === null || msg === undefined || String(msg).trim() === "") return;
   if (!parent) parent = document.getElementById('text');
   msg = replaceBbCode(msg);
   p = document.createElement('p');

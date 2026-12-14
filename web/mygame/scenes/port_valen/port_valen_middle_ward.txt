@@ -1170,10 +1170,10 @@ A long two-storey house of grey stone and dark timber stands on the trunk road, 
       *goto_scene port_valen/radiant/hall_perform rj_perf_arrive
   # Walk through the archway to the stable yard.
     *goto mw_inn_yard
-  *if (((slasher_quest_stage = "unstarted") or (slasher_quest_stage = "active")) and ((not(slasher_rumor_inn_heard)) or (((slasher_quest_stage = "active") and (not(slasher_alibi_known))) and (not(slasher_ask_inn_tried)))))
+  *if (((slasher_quest_stage = "unstarted") or (slasher_quest_stage = "active")) and ((not(slasher_rumor_inn_heard)) or (((slasher_trent_met) and (not(slasher_alibi_known))) and (not(slasher_ask_inn_tried)))))
     # Ask Oswin about the killings in the city. [~10 min]
       *goto_scene port_valen/varren_quests/varren_errand slasher_rumor_inn
-  *if (((slasher_quest_stage = "resolved") or (slasher_quest_stage = "failed")) and (not(slasher_after_inn_heard)))
+  *if ((slasher_quest_stage = "resolved") and (not(slasher_after_inn_heard)))
     # Ask Oswin how the city is taking the news. [~10 min]
       *goto_scene port_valen/varren_quests/varren_errand slasher_after_inn
   *if (not(mw_inn_talk_house))
@@ -3744,9 +3744,9 @@ You take a bench in the hot room, where the steam is so thick that faces are onl
 *comment which one, not by locking each flag individually.
 *temp mw_gossip_pick 0
 *if (not(locked_mw_gossip_page_id = page_id))
-  *if (((slasher_quest_stage = "unstarted") or (slasher_quest_stage = "active")) and ((not(slasher_rumor_baths_heard)) or (((slasher_quest_stage = "active") and (not(slasher_alibi_known))) and (not(slasher_ask_baths_tried)))))
+  *if (((slasher_quest_stage = "unstarted") or (slasher_quest_stage = "active")) and ((not(slasher_rumor_baths_heard)) or (((slasher_trent_met) and (not(slasher_alibi_known))) and (not(slasher_ask_baths_tried)))))
     *set mw_gossip_pick 8
-  *elseif ((((slasher_quest_stage = "resolved") or (slasher_quest_stage = "failed")) and (not(slasher_after_baths_heard))))
+  *elseif (((slasher_quest_stage = "resolved") and (not(slasher_after_baths_heard))))
     *set mw_gossip_pick 9
   *elseif ((wwr_quest_stage = "resolved") and (not(wwr_aftermath_heard)))
     *set mw_gossip_pick 10

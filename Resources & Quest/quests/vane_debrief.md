@@ -15,7 +15,7 @@ A story beat, not a quest: no sidebar entry, no ending to win or lose, no reward
 1. **The three turn-ins.** Each of these, the first time it runs, calls one shared check:
    * The Rotten Rib, Ysolde's workroom (`pv_workroom_timber_turnin`, sets `ysolde_timber_turned_in`). Either ending.
    * Silt-Gate Contraband, Kestrel's watchtower (`pv_tower_silt_turnin`, sets `kestrel_slip_turned_in`).
-   * Varren's Errand, the armory shed (`slasher_report`, sets `slasher_reported`). Arrested or escaped.
+   * Varren's Errand, the armory shed (`slasher_report`, sets `slasher_reported`). Trent is always arrested.
 2. **The shared check** (`vane_debrief_check`): when all three flags are true and `vane_debrief_due_day` is still 0, it sets `vane_debrief_due_day` to `campaign_day + 1`. The order the quests are finished in does not matter. It is a fixed-value set, so a replay changes nothing.
 3. **The escort.** On or after the due day, the next walk between Port Valen districts brings the squad. It hooks in at the top of `pv_re_roll`, the way Ulrich's courier does (`slasher_courier`), and it never depends on the random roll. The courier goes first when both are due on the same walk. Not at Night or Pre-Dawn (the captain keeps office hours); any weather (soldiers on an errand do not wait for the rain). It fires once: `vane_debrief_done` is set at the end of the scene, and a walk that brings the squad does not also roll a random encounter.
 
@@ -28,7 +28,7 @@ A story beat, not a quest: no sidebar entry, no ending to win or lose, no reward
 | --- | --- | --- | --- |
 | The Rotten Rib | Ysolde's report | `rotten_rib_resolution = "blackmail"` with `rotten_rib_strikes = 0`: the oak back with Brant and nobody thrown out | One strike (`rotten_rib_strikes = 1`): won, but the draymen put the player out once first. `"failed"`: the ship launched on green wood. Ysolde still got the paper, and Vane says so. |
 | Silt-Gate Contraband | Kestrel's word | Both names on the slip, face unseen | `silt_gate_face_seen`: the porters saw the player's face, so Dredge-End knows it now. Kestrel still has her names. |
-| Varren's Errand | Varren, and the Watch sergeant who came to the gate | `slasher_resolution = "arrested"`: Trent in the Watch house, and the Watch thanked the company | `"escaped"`: Trent loose in Dredge-End, and two militiamen wounded on his way out. Vane does not soften it. |
+| Varren's Errand | Varren, and the Watch sergeant who came to the gate | `slasher_resolution = "arrested"`: Trent in the Watch house, and the Watch thanked the company | Nothing: the arrest is the only ending, so at least one of the three always went well. |
 
    Optional extra lines, each one sentence, only where a flag shows it:
    * **Silt-Gate prep:** any of `silt_gate_winch_jammed`, `silt_gate_lamp_snuffed`, `silt_gate_illusion_active` or `silt_gate_lookout_spotted`: Kestrel noticed the work done before the work.
@@ -36,8 +36,7 @@ A story beat, not a quest: no sidebar entry, no ending to win or lose, no reward
 
 3. **The verdict.** One line on the whole, from how many of the three went well:
    * **Three:** clean work, the kind he can build on.
-   * **One or two:** mixed. He names a loss first (Trent loose, then the timber still held), or else says people saw the player who shouldn't have.
-   * **None:** he is blunt, but he still sent for the player, and says why.
+   * **One or two:** mixed. He names the lost timber first, or else says people saw the player who shouldn't have.
 4. **The promise.** "When I need you again, I'll send for you." No details: the next main quest is not decided, and this must not commit to one.
 5. **The reply.** One choice, three options, recorded in `vane_debrief_reply`:
    * **"What's the larger work?"** (`"larger_work"`): "When it's ready, you'll hear it from me. Not before."
@@ -63,4 +62,4 @@ A story beat, not a quest: no sidebar entry, no ending to win or lose, no reward
 
 ## Play scripts
 
-`tools/play_scripts/story/port_valen/vane_debrief_*`: one per verdict (`clean`, `mixed_blemish`, `mixed_trent_loose`, `mixed_timber_lost`, `none_clean`, covering all three replies), the hook (`hook_fires`, `hook_waits_night`, `hook_waits_due_day`), and Kestrel's turn-in as the last of three (`last_turnin_sets_due_day`) and as the second (`two_turnins_no_due_day`). All run with refresh.
+`tools/play_scripts/story/port_valen/vane_debrief_*`: one per verdict (`clean`, `mixed_blemish`, `mixed_timber_lost`, `mixed_two_lost`, covering all three replies), the hook (`hook_fires`, `hook_waits_night`, `hook_waits_due_day`), and Kestrel's turn-in as the last of three (`last_turnin_sets_due_day`) and as the second (`two_turnins_no_due_day`). All run with refresh.

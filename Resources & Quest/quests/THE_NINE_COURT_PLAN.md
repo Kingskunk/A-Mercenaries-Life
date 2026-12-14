@@ -120,7 +120,23 @@
 
 ---
 
-## 5. Narrative & Design Guardrails
+## 5. Ulrich and the Fourth Column (the user's idea, 2026-12-13)
+
+This is the truth behind Varren's Errand (`varren_errand.md`). The player is never told it there.
+
+* **The Fourth Column** is the secret intelligence service of the Gilded Scales. Nothing in the game names it yet.
+* **Ulrich of Avir belongs to it.** Timber and stone are a real business and his cover. He would never admit it. His three weeks at Alderford were spent watching the cargo that clears there for House Morvath.
+* **The Court wanted him gone, and disgraced.** A murdered agent would be investigated by his own people. One hanged as the Slasher would be disowned. They also wanted the papers in his desk.
+* **Captain Trent was the tool.** He was already killing, for his own pleasure. Someone found out and used it. He knows only that a nameless person wanted Ulrich gone, never who, so he has nothing to give the Watch but a refusal.
+* **The break-ins served both aims:** the hired men either came back with the papers, or died in the house and made Ulrich look guilty.
+* **The player stepped between them without knowing it.**
+* **The quarrel over money** (the journal, and Ulrich in the parlor) is Ulrich's cover story.
+* **No clue in play.** Nothing in Varren's Errand points at the Court, and Trent is not used again (the user, 2026-12-13).
+* **Open:** how Ulrich comes back through Simeon. The user has a plan for this. Do not write or hint at it until they say.
+
+---
+
+## 6. Narrative & Design Guardrails
 
 1. **No Black Oath Connection:** Lyra's aunt's death and the Nine Court are completely separate from the Black Oath syndicate. The Black Oath are transactional street crooks; the Nine Court are an elite, esoteric bloodline cult.
 2. **Lyra's Agency:** Lyra remains an archer and a survivor driven by protecting her family and discovering the truth behind her aunt's death.

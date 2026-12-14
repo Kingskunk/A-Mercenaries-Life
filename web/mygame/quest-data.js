@@ -754,7 +754,7 @@
       id: "varren_errand", title: "Varren's Errand", place: "Port Valen",
       giver: "Sergeant Varren, the Carrion Compound",
       goal: function (s) {
-        if ((s.slasher_quest_stage === "resolved" || s.slasher_quest_stage === "failed") && !truthy(s.slasher_reported)) return "Return to Sergeant Varren at the Carrion Compound and report what happened.";
+        if (s.slasher_quest_stage === "resolved" && !truthy(s.slasher_reported)) return "Return to Sergeant Varren at the Carrion Compound and tell him Trent has been taken.";
         if (!truthy(s.slasher_trent_met)) return "Speak with Captain Bronner Trent at the militia post on the Trunk Road.";
         if (truthy(s.slasher_alibi_known)) return "Follow the evidence from the militia post and decide what it proves.";
         return "Follow the leads from Captain Trent's post and find out who is behind the killings.";
@@ -766,7 +766,7 @@
         if (truthy(s.slasher_survivor_known)) c.push("A wounded mercenary connected to the case is being tended in the Althea chapel.");
         return c;
       },
-      active: function (s) { return s.slasher_quest_stage === "active" || ((s.slasher_quest_stage === "resolved" || s.slasher_quest_stage === "failed") && !truthy(s.slasher_reported)); }
+      active: function (s) { return s.slasher_quest_stage === "active" || (s.slasher_quest_stage === "resolved" && !truthy(s.slasher_reported)); }
     },
     {
       id: "silt_gate", title: "Silt-Gate Contraband", place: "The Silt-Gates",

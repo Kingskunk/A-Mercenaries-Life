@@ -1390,9 +1390,9 @@ The throw goes hand to hand around the chalk circle, horn dice clattering agains
 *label pv_poi_tavern_rumors
 You find a bench against the wall with your back to it, a watchful habit, and let the taproom wash over you. The waterfront talks.
 
-*if (((slasher_quest_stage = "unstarted") or (slasher_quest_stage = "active")) and ((not(slasher_rumor_keel_heard)) or (((slasher_quest_stage = "active") and (not(slasher_alibi_known))) and (not(slasher_ask_keel_tried)))))
+*if (((slasher_quest_stage = "unstarted") or (slasher_quest_stage = "active")) and ((not(slasher_rumor_keel_heard)) or (((slasher_trent_met) and (not(slasher_alibi_known))) and (not(slasher_ask_keel_tried)))))
   *goto_scene port_valen/varren_quests/varren_errand slasher_rumor_keel
-*if (((slasher_quest_stage = "resolved") or (slasher_quest_stage = "failed")) and (not(slasher_after_keel_heard)))
+*if ((slasher_quest_stage = "resolved") and (not(slasher_after_keel_heard)))
   *goto_scene port_valen/varren_quests/varren_errand slasher_after_keel
 *if ((rotten_rib_quest_stage = "unstarted") and ((ysolde_timber_briefed) and (not(pv_tavern_rumor_rotten_rib))))
   *set pv_tavern_rumor_rotten_rib true
@@ -5795,7 +5795,7 @@ The strap goes back through the rivet, and the grindstone behind the partition s
   *if ((varren_has_shown_trust) and (not(varren_redfort_told)))
     # Ask about Redfort.
       *goto pv_armory_redfort
-  *if (((slasher_quest_stage = "resolved") or (slasher_quest_stage = "failed")) and (not(slasher_reported)))
+  *if ((slasher_quest_stage = "resolved") and (not(slasher_reported)))
     # Tell Varren how it went.
       *goto_scene port_valen/varren_quests/varren_errand slasher_report
   *if ((vane_varren_hint) and (slasher_quest_stage = "unstarted"))

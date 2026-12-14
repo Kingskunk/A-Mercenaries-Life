@@ -34,7 +34,8 @@ const claimed = {};
 
 for (const key of Object.keys(MAPS)) {
   const m = MAPS[key];
-  console.log("map " + key + " (" + m.scene + ")");
+  console.log("map " + key + " (" + (m.scene || "no scene yet, so only plotted: not checked") + ")");
+  if (!m.scene) continue;   // a map the designer is still plotting (scene: ""): there is nothing to compare it with
   if (!m.idPrefix || !m.labelPrefix) { fail(key + " has no idPrefix or labelPrefix"); continue; }
   const text = fs.readFileSync(path.join(GAME, "scenes", m.scene), "utf8").replace(/\r\n/g, "\n");
   const lines = text.split("\n");

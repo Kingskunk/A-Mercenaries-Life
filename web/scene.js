@@ -281,11 +281,16 @@ Scene.prototype.replaceVariables = function (line) {
 };
 
 Scene.prototype.paragraph = function paragraph() {
-    // A paragraph that ends on a *line_break would print as <p>text<br></p>, an empty line under the text before the paragraph gap (2026-11-19, seen after
-    // a fight's Morale banner and turn divider). The trailing break never means anything, so it is dropped.
-    var acc = this.accumulatedParagraph;
-    while (acc.length && (acc[acc.length - 1] === "[n/]" || (String(acc[acc.length - 1]).trim() === "" && acc.length > 1 && acc[acc.length - 2] === "[n/]"))) acc.pop();
-    printParagraph(acc.join(""));
+    // Normalize line breaks inside every paragraph: drop leading and trailing [n/] (including ones embedded in
+    // variables/banners), collapse consecutive [n/] breaks (with only spaces/tabs between) to a single [n/], and
+    // skip whitespace-only paragraphs so no page can render a double blank gap between blocks.
+    var text = this.accumulatedParagraph.join("")
+      .replace(/^(?:[ \t]*\[n\/\])+[ \t]*/g, "")
+      .replace(/(?:[ \t]*\[n\/\])+[ \t]*$/g, "")
+      .replace(/\[n\/\](?:[ \t]*\[n\/\])+/g, "[n/]");
+    if (text.trim() !== "") {
+      printParagraph(text);
+    }
     this.accumulatedParagraph = [];
     this.prevLine = "empty";
 };
@@ -2589,13 +2594,11 @@ Scene.prototype.finish_advertisement = function finishAdvertisement(line) {
 // *line_break
 // single line break in the middle of a paragraph
 Scene.prototype.line_break = function line_break() {
-    // We want to prevent a huge <p><br></p> between blocks
-    // so if there's existing text we'll just toss in a [n/]
-    // and if there's no text yet, we'll directly insert a <br>
+    // Inside an active paragraph, push [n/]. When accumulatedParagraph is empty (after a blank line or
+    // flushed paragraph), do nothing rather than emitting a bare <br> between <p> blocks via println(),
+    // which would add a second blank line on top of normal paragraph spacing.
     if (this.accumulatedParagraph.length) {
       this.accumulatedParagraph.push('[n/]');
-    } else {
-      println();
     }
 };
 

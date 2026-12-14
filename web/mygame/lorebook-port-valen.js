@@ -1812,8 +1812,6 @@
         ];
         if (s.slasher_resolution === "arrested") {
           out.push("The killer was Captain Bronner Trent of the city militia. He was taken by the Port Watch at the Drainage Cut, with a woman's comb and papers from his victims in his coat.");
-        } else if (s.slasher_resolution === "escaped") {
-          out.push("The killer was Captain Bronner Trent of the city militia, who burned his own post and escaped into Dredge-End. The Watch have put out a warrant.");
         }
         return out;
       },
@@ -1834,9 +1832,7 @@
           out.push("A thickset, barrel-chested human man of forty-nine with a heavy square jaw, dark stubble, and a blunt broken nose. He has bristling iron-grey hair cropped close to the scalp, small, deep-set black eyes with an unblinking stare, and ruddy, weathered skin. He wears a faded blue and gold militia coat of stiff boiled leather with the sleeves rolled up over thick, hairy forearms, and two horn-handled daggers at his belt that are cleaner than anything else in his office. He says the Watch leaks, and that Ulrich of Avir is the killer.");
         }
         if (s.slasher_resolution === "arrested") {
-          out.push("He murdered at least seven people and kept something from each. He tried to send hired swords and then a stranger into Avir Manor to have Ulrich killed or framed. The Port Watch took him at the Drainage Cut.");
-        } else if (s.slasher_resolution === "escaped") {
-          out.push("He murdered at least seven people. When he was confronted he set fire to his own post and ran, and he has not been found.");
+          out.push("He murdered at least seven people and kept something from each. He tried to send hired swords and then a stranger into Avir Manor to have Ulrich killed or framed. The Port Watch took him at the Drainage Cut. He would not say why he chose Ulrich.");
         }
         return out;
       },
@@ -1853,7 +1849,7 @@
         var out = [
           "A squat stone building wedged between a wheelwright's and a chandler's on the Trunk Road, older than both, with the city's colors on a pole over the door. A counter and a stove in the front room, and Trent's private office at the back with a lantern hung by the door."
         ];
-        if (s.slasher_resolution === "arrested" || s.slasher_resolution === "escaped") {
+        if (s.slasher_resolution === "arrested") {
           out.push("It burned to its beams the day Trent ran. The Council is still arguing about who pays for it.");
         }
         return out;
@@ -1868,17 +1864,31 @@
       tags: ["Patrician Quarter", "Trade"], aliases: ["Ulrich", "Avir", "Lord Ulrich"],
       unlock: "slasher_trent_met",
       body: function (s) {
+        var ended = s.slasher_resolution === "arrested";
         var out = [
-          "A merchant in timber and stone with a house in the Patrician Quarter and enough money that the watch asks his opinion before it asks for its own. Captain Trent named him as the killer."
+          "A merchant in timber and stone with a manor off the Avenue of Estates in the Patrician Quarter. Captain Trent named him as the Slasher."
         ];
-        if (truthy(s.slasher_alibi_known) || truthy(s.slasher_alibi_proof)) {
-          out.push("He was at Alderford on timber business through the last three killings and came back to the city only afterward. Receipts from the Factor's Hall there put him twenty-four miles from the lanes.");
+        if (truthy(s.slasher_ulrich_met) || truthy(s.slasher_reward_paid)) {
+          out.push("A lean, elegant human patrician in his early sixties with pale skin, hollow cheekbones, and a sharp nose. He has fine silver hair combed straight back, a neatly trimmed spade beard, and dark brown eyes. He dresses in a wine-colored velvet robe lined with dark sable fur and wears a heavy gold signet ring with his house's stone tower crest.");
         }
-        if (truthy(s.slasher_ulrich_met)) {
-          out.push("A lean, elegant human patrician in his early sixties with pale, aristocratic skin, hollow cheekbones, and a sharp, aristocratic nose. He has fine silver hair combed straight back from a high brow, a neatly trimmed silver spade beard, and acute dark brown eyes that weigh everything without hurry. He dresses in a rich, wine-colored velvet robe lined with dark sable fur over ivory linen, wearing a heavy gold signet ring bearing his house's stone tower crest. He says Trent has sent men into his house for a month, and that two of his own letters to the militia command were answered by Trent. He says he will not send for the Port Watch over a housebreaker, if the housebreaker carries his proof to Trent.");
+        if (truthy(s.slasher_alibi_proof)) {
+          out.push("He was at Alderford on timber business through the last three killings. Receipts from the Factor's Hall there, stamped and signed, cover every day of it.");
+        } else if (truthy(s.slasher_alibi_known)) {
+          out.push("People in the city say he was at Alderford on timber business through the last three killings and only came back afterward.");
         }
-        if (s.slasher_resolution === "arrested") {
-          out.push("He has been cleared by Trent's arrest. He says he always has use for capable people.");
+        if (truthy(s.slasher_journal_seen) || truthy(s.slasher_ulrich_met)) {
+          out.push("By his own account, he refused to give Trent money for the militia, and Trent has held it against him since. Trent has sent armed men into his house more than once.");
+        }
+        if (truthy(s.slasher_ulrich_met) && !ended) {
+          out.push("He let you go without calling the Port Watch. In return, he wants you to put his receipts in front of Trent, and he has promised to pay you well if you can put a stop to this.");
+        }
+        if (ended) {
+          out.push("Trent's arrest cleared his name.");
+        }
+        if (truthy(s.slasher_reward_paid)) {
+          out.push("He paid you fifteen silver marks for your part in it.");
+        } else if (truthy(s.slasher_courier_done)) {
+          out.push("He sent you a month's writ for the Patrician Quarter, and has fifteen silver marks waiting for you at Avir Manor.");
         }
         return out;
       },

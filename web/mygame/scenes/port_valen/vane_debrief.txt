@@ -41,14 +41,12 @@ They fall in around you, two ahead and two behind. Carters take one look at the 
 *label vane_debrief_office
 *set scenery_subplace "vane_contract_office"
 *set vane_debrief_done true
-*comment How many of the three came out clean: the Rotten Rib won with no strike, the Silt-Gate slip taken unseen, Trent arrested. The
-*comment mixed verdict names a loss first (Trent loose, then the timber still held) and only then a blemish (a strike, a face seen).
-*temp vd_clean 0
+*comment How many of the three came out clean: the Rotten Rib won with no strike, the Silt-Gate slip taken unseen, Trent arrested (always:
+*comment Varren's Errand has no other ending, so at least one is clean). The mixed verdict names the lost timber first, and only then a blemish (a strike, a face seen).
+*temp vd_clean 1
 *if ((rotten_rib_resolution = "blackmail") and (rotten_rib_strikes = 0))
   *set vd_clean + 1
 *if (not(silt_gate_face_seen))
-  *set vd_clean + 1
-*if (slasher_resolution = "arrested")
   *set vd_clean + 1
 [b]◈ THE CONTRACT OFFICE[/b]
 *line_break
@@ -82,22 +80,14 @@ He moves the folded scrap to the middle of the desk.
 
 The third sheet he leaves where it lies.
 
-*if (slasher_resolution = "arrested")
-  "Varren. And a Watch sergeant, who stood at my gate the morning after Trent was taken and thanked the company." Vane's voice stays flat, but he takes his time over it. "Seven dead, and the man who did it is in a cell because you built the case against him. That one I'll remember."
-*else
-  "Varren brought it to me himself, before the Watch could." He rests two fingers on the page. "Trent's loose in Dredge-End. He cut past two militiamen in the rush out of his own post, and they're lucky to be walking. You found him, which is more than anyone else in this city managed. But he's out there now with a grudge, and he knows our name."
+"Varren. And a Watch sergeant, who stood at my gate the morning after Trent was taken and thanked the company." Vane's voice stays flat, but he takes his time over it. "Seven dead, and the man who did it is in a cell because you built the case against him. That one I'll remember."
 
 *if (vd_clean = 3)
   He gathers the three papers into one pile. "Three jobs, three done clean. That's someone I can build on."
-*elseif (vd_clean > 0)
-  *if (slasher_resolution = "escaped")
-    He squares the three papers together. "Some of it I can use. Some of it cost us, and Trent's the part I'll lose sleep over."
-  *elseif (rotten_rib_resolution = "failed")
-    He squares the three papers together. "Some of it I can use. Some of it cost us, and the timber's the part that hurts."
-  *else
-    He squares the three papers together. "Some of it I can use. Nothing that can't be mended, but people saw you who shouldn't have."
+*elseif (rotten_rib_resolution = "failed")
+  He squares the three papers together. "Some of it I can use. Some of it cost us, and the timber's the part that hurts."
 *else
-  He squares the three papers together anyway. "Three jobs, and not one ended how I'd want." He sets them aside. "I sent for you regardless. You walked into all three and out of all three, which is more than some I've sent can claim. I can use that."
+  He squares the three papers together. "Some of it I can use. Nothing that can't be mended, but people saw you who shouldn't have."
 
 "When I need you again, I'll send for you." He draws the next dispatch toward him. "Anything else?"
 

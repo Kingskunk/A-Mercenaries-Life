@@ -11182,7 +11182,9 @@ You unroll the pale sheet and read it aloud. A numb, leathery vitality spreads b
     *if (((dw_restrained <= 0) and (dw_paralyzed <= 0)) and (dw_cur_range < combat_max_range))
       *gosub_scene combat_ai combat_ai_terrain_destination_is_legal "enemy" combat_active_target dw_dest_pos
       *if (combat_ai_terrain_destination_legal)
+        *gosub_scene combat_abilities web_walker_flag combat_active_target
         *gosub_scene combat_movement combat_difficult_terrain_crossing_query dw_from_pos dw_dest_pos
+        *set combat_web_walker_step false
         *if (not(combat_difficult_terrain_blocks_dash))
           *set dw_can_move true
     *if (dw_can_move)
