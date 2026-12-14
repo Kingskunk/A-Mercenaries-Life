@@ -473,6 +473,22 @@ window.CITY_TRAVEL = {
     ]
    },
    {
+    "id": "simeon_penn",
+    "name": "Simeon Penn's Shop",
+    "district": "middle_ward",
+    "kind": "services",
+    "seen": "sp_shop_seen",
+    "gate": "",
+    "extra": 0,
+    "stepMin": [
+     0
+    ],
+    "steps": [
+     "mw_conduit_square:mw_lantern_lane",
+     "mw_lantern_lane:sp_shop"
+    ]
+   },
+   {
     "id": "halda_forge",
     "name": "Halda's Forge",
     "district": "middle_ward",

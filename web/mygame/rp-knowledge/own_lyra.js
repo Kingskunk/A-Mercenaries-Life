@@ -55,7 +55,10 @@
       },
       {
         id: "ly_thread", title: "The grey thread", aliases: ["the thread", "grey cord", "the spool", "ground bone", "bone thread", "who the thread was for"],
-        learned: "A half-wound spool of stiff grey cord that smelled of resin and cold ash, under a loose floorboard by the loom. Angel said it was flax treated with resin and ground bone, spun with an odd reverse twist, and that she had seen finished work like it twice in five years, among old families up on the Avenue. Simeon tested a piece and said it was a very old way of working, from the First Dynasty, long before the Empire, and not any guild's. Somebody paid Anneth to spin it in small batches and told her nothing. A letter in Severin Morvath's case said the thread was for a rite, so it was for some cult, and Anneth never knew. Lyra doesn't know which cult or what the rite is, and doesn't want to. She left the spool with Simeon and has made her peace with it."
+        learned: function (s) {
+          return "A half-wound spool of stiff grey cord that smelled of resin and cold ash, under a loose floorboard by the loom. Angel said it was flax treated with resin and ground bone, spun with an odd reverse twist, and that she had seen finished work like it twice in five years, among old families up on the Avenue. Simeon tested a piece and said it was a very old way of working, from the First Dynasty, long before the Empire, and not any guild's. Somebody paid Anneth to spin it in small batches and told her nothing. A letter in Severin Morvath's case said the thread was for a rite, so it was for some cult, and Anneth never knew. Lyra doesn't know which cult or what the rite is, and doesn't want to. She left the spool with Simeon and has made her peace with it." +
+            (T(s.sp_card) ? " Nell found a card in with Anneth's needles: a list of sizes in somebody else's neat handwriting, ticked off all but the last, with 'curtains?' written underneath by Anneth. Lyra gave it to " + N(s) + " to take to Simeon, so that she wouldn't start asking about it. She hasn't been told what the sizes were for." : "");
+        }
       },
       {
         id: "ly_simeon", title: "Simeon Penn and the attack on his shop", aliases: ["Simeon", "Simeon Penn", "the appraiser", "the mage", "Simeon's shop"],
@@ -70,7 +73,7 @@
             breach: "They went straight in through the front door together."
           }[s.nine_court_rescue_approach] || "";
           return "Simeon was a customs clerk until he refused to fake a shipping record, and they threw him out twenty years ago. Angel kept him in work. He has a small shop off Lantern Lane in the Middle Ward, thick spectacles and a dry tongue. He asked at the customs tower about the thread, and somebody talked. When Lyra and " + N(s) + " came back for his answer, a mage in a grey coat and two men with blades were in there, about to burn his papers. " + how +
-            " Simeon came out of it with a cut arm. They hid him in the cellar under Angel's shop, and he has worked there since." + (s.tc_ending === "court" ? " He swore to Morvath's accounts in front of the magistrate, shaking like a leaf." : "") + " She worries about him.";
+            " Simeon came out of it with a cut arm. They hid him in the cellar under Angel's shop" + (Number(s.sp_home_day) ? " until Severin Morvath was dead, and now he's back in his own shop, with new glass and a new lock." : ", and he has worked there since.") + (s.tc_ending === "court" ? " He swore to Morvath's accounts in front of the magistrate, shaking like a leaf." : "") + " She worries about him.";
         }
       },
       {
@@ -113,7 +116,7 @@
       },
       {
         id: "ly_black_wax", title: "The letter with the black wax", aliases: ["black wax", "the knot", "the unsigned letter", "the letter"],
-        learned: "An unsigned letter that was in Severin's case, sealed in black wax with a knot twisted the wrong way round, like the thread. It said the old source was spent, and that there must be bone and gum for the thread, and thread enough for the rite. Simeon still has it and is trying to find out who sent it. That's his business now. Lyra told him she is finished with it, and she meant it."
+        learned: "An unsigned letter that was in Severin's case, sealed in black wax with a knot twisted the wrong way round, like the thread. It said the old source was spent, and that there must be bone and gum for the thread, and thread enough for the rite. Simeon is trying to find out who sent it. That's his business now. Lyra told him she is finished with it, and she meant it."
       },
       {
         id: "ly_grell", title: "Joss Grell", aliases: ["Grell", "the Black Lantern", "the man who killed her", "the killer", "the murderer"],

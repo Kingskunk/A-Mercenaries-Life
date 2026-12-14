@@ -1087,6 +1087,7 @@
       place: function (s) {
         var day = Number(s.campaign_day);
         if (s.tc_stage === "ready" || s.tc_stage === "caught") return "Dredge-End · Upper Gangways";
+        if (s.tc_stage === "done") return "Middle Ward · Lantern Lane";
         if (s.tc_stage === "home") return day >= Number(s.tc_done_day) + 2 ? "Dredge-End · Upper Gangways" : "Dredge-End";
         if (s.tc_stage === "leads" && !truthy(s.tc_knows_next) && truthy(s.tc_tried_cobb) && truthy(s.tc_tried_ede) && truthy(s.tc_tried_lantern)) return "Dredge-End · Upper Gangways";
         return "Dredge-End · The Open Hand";
@@ -1094,6 +1095,7 @@
       goal: function (s) {
         var day = Number(s.campaign_day);
         if (s.tc_stage === "ready" || s.tc_stage === "caught") return "Catch Joss Grell in Ede Marrick's room.";
+        if (s.tc_stage === "done") return "Take the card from Anneth's workbox to Simeon, at his shop off Lantern Lane, between morning and afternoon.";
         if (s.tc_stage === "home") {
           if (day >= Number(s.tc_done_day) + 2) return "Call on Lyra and the children at Anneth's rooms, on the Upper Gangways, between morning and dusk.";
           return "Give Lyra and the children a couple of days to settle.";
@@ -1114,11 +1116,13 @@
           if (!truthy(s.tc_tried_lantern)) c.push("Grell plays cards at the Black Lantern from dusk. Lyra will meet you on Lamp Stair.");
         }
         if (s.tc_stage === "leads" && truthy(s.tc_knows_next)) c.push("Grell is going to kill Ede Marrick next, because she saw him leave Anneth's rooms.");
+        if (Number(s.sp_home_day) && !truthy(s.sp_card)) c.push("Simeon would like to know what Grell took out of Anneth's workbox. He's at his shop, off Lantern Lane.");
+        if (truthy(s.sp_card)) c.push("The card is a list of sizes that somebody wanted Anneth's thread for, in neat handwriting that isn't hers. Every size is ticked but the last.");
         if (truthy(s.tc_proof_book)) c.push("Lyra has Anneth's page from the rent book. The false debt on it is in Grell's writing, dated six days before she died.");
         if (truthy(s.tc_ede_told)) c.push("Ede saw Grell come out of Anneth's rooms before dawn and lock the door with his own key.");
         if (truthy(s.tc_has_key)) c.push("You have Grell's key to Ede's door. The one on his ring came out of Angel's jar.");
         if (truthy(s.tc_warned) && s.tc_stage === "leads") c.push("Grell has heard that somebody is asking about him.");
-        if (s.tc_stage === "home") {
+        if (s.tc_stage === "home" || s.tc_stage === "done") {
           if (s.tc_ending === "killed") c.push("Grell is dead.");
           else c.push("The Port Watch has Grell.");
         }
@@ -1126,7 +1130,8 @@
       },
       active: function (s) {
         if (s.tc_stage === "unstarted") return s.nine_court_stage === "part2_done";
-        return !!s.tc_stage && s.tc_stage !== "done";
+        if (s.tc_stage === "done") return truthy(s.sp_card) && !truthy(s.sp_card_shown); // the card from Anneth's workbox is still to go to Simeon
+        return !!s.tc_stage;
       }
     },
     {

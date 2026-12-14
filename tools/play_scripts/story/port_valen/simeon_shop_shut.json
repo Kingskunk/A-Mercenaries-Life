@@ -1,0 +1,64 @@
+{
+  "_why": "The shop is listed and shut at Dusk, and not listed before he is home.",
+  "scene": "port_valen/port_valen_middle_ward",
+  "label": "mw_lantern_lane",
+  "preset": "Vanguard Line Fighter",
+  "rand": "high",
+  "followScenes": true,
+  "refresh": true,
+  "weather": "Clear",
+  "stats": {
+    "name": "Corin",
+    "gold": 0,
+    "silver": 5,
+    "copper": 0,
+    "campaign_day": 24,
+    "sp_home_day": 21,
+    "current_district": "middle_ward",
+    "mw_lantern_seen": true,
+    "vane_independent_operative": true,
+    "clock_hour": 18,
+    "clock_minute": 30,
+    "clock_time": "18:30",
+    "time_period": "Dusk"
+  },
+  "steps": [
+    {
+      "pick": "Simeon Penn's shop"
+    },
+    {
+      "pick": "Return to Conduit Square",
+      "set": {
+        "sp_home_day": 30
+      }
+    },
+    {
+      "pick": "Lantern Lane"
+    },
+    {
+      "absent": [
+        "Simeon Penn's shop"
+      ]
+    }
+  ],
+  "watch": [
+    "sp_shop_seen",
+    "sp_fix_window",
+    "sp_fix_cot",
+    "sp_fix_stove",
+    "sp_tea_day",
+    "campaign_day",
+    "clock_time",
+    "hp_current",
+    "current_district"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "sp_shop_seen": false
+    },
+    "text": [
+      "Closed on the rest day"
+    ]
+  }
+}

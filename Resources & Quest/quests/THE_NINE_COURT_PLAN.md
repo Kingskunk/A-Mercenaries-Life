@@ -96,6 +96,7 @@
 * **So Severin went after a new source:** the Ashstone Barrow. He never got past the spider in the Webbed Hall, so he never reached the gum or the deep dead.
 * **The shortage explains the Court's violence:** killing the aunt and sending a mage to burn Simeon's papers fit a nervous Court with a fragile supply chain.
 * **The amulet is not simply a key.** It opens the pathway, but what it really is stays an open question, not to be answered now.
+* **The player holds on to the amulet; Simeon works from a magical copy** (the designer, 2026-12-14). Built: see "Simeon and the amulet" below.
 
 ### Lyra leaves the Nine Court plot (the user's decision, 2026-12-06)
 * **Lyra only wants to even the score with whoever murdered her aunt.** The wider Court plot is not hers to chase.
@@ -117,6 +118,15 @@
 * **The amulet:** what it really is (not now).
 * **The old supply:** where it was (a mystery to connect later).
 * **The assassin:** where in Port Valen he works. His name is **Grell** (built 2026-12-06: Severin's accounts in the Factor's Office read "Grell, the spinner matter, settled. 3 crowns."; the flag is `ab_office_papers`). A first name is still open.
+
+### Simeon and the amulet (built 2026-12-14, `port_valen/simeon_penn.txt`)
+* **When:** straight after Severin's papers (`rn_lyra_grell`), before Three Crowns. Simeon casts **Identify** from a book (a player who knows it can cast it himself), then copies the writing with **Amanuensis**, the D&D 3.5 copying cantrip. The page never names the second spell.
+* **What he learns:** the amulet opens one door, and something else in it is fading. He can't read the writing, because too much is worn away. He needs the same letters whole, which is what the mural room in the Deep Ashstone Barrow is for.
+* **The player holds on to the amulet** for the way down.
+* **Simeon goes home** the next day (`sp_home_day`). His shop is a place off Lantern Lane, open by day, with three jobs to help with and a daily pot of tea. A friend he won't name looks after it: **who that is belongs to the designer.**
+* **Held back for the Ritual scene:** the Via Secunda, the age of the amulet, and the Circle of Rebirth (board `getting_the_amlet_to_unlock_the_door_in_the_deep_ashstone_barrow.json`).
+* **Anneth's card (built 2026-12-14, `sp_card_scene`).** Lyra hands it over at her window at the end of Three Crowns, and the player takes it to Simeon's shop. It lists the pieces of a robe in the same handwriting as the letter to Severin: **the thread is for garments people wear before they are sacrificed** (the designer, 2026-12-14). Simeon works out that the wearer isn't meant to go home. He doesn't know what the robe binds.
+* **The collar's thread is still on Simeon's spool.** Anneth spun it and hid it, so the first robe can't be finished, and the Court has run out of bone and gum. That gives them a reason to come for it, and nothing uses it yet. The card ends "Then the same again", so more robes were planned, and the cloth Angel saw twice on the Avenue may be two earlier ones.
 
 ---
 

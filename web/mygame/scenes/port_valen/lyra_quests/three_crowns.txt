@@ -3,7 +3,7 @@
 *comment Draft: Resources & Quest/drafts/three_crowns.md. Board: boards/three_crowns.json. State: startup_parts/85_three_crowns.txt. It follows The Morvath Seal (alderford/rennick.txt rn_lyra_grell sets tc_part2_day).
 *comment
 *comment Wired into port_valen/port_valen_dredge_end.txt (each hub calls tc_hub_flags, then shows its option while the matching tc_show_ flag is true):
-*comment   cut_pawn_hub       the Open Hand: tc_wait, tc_hook, tc_leads_talk, and afterwards tc_others_angel and tc_others_simeon
+*comment   cut_pawn_hub       the Open Hand: tc_wait, tc_hook, tc_leads_talk, and afterwards tc_others_angel
 *comment   cut_gangways_hub   the Upper Gangways: tc_cobb, tc_ede, tc_late_night, tc_home, tc_visit, and afterwards tc_others_cobb
 *comment   cut_lamp_hub       Lamp Stair: tc_lantern
 *comment   cut_dice_hub       the Black Lantern: tc_others_house
@@ -26,7 +26,6 @@
 *set tc_show_angel false
 *set tc_show_cobb_after false
 *set tc_show_house false
-*set tc_show_simeon false
 *temp thf_day (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon"))
 *temp thf_evening ((time_period = "Dusk") or (time_period = "Night"))
 *if ((tc_stage = "unstarted") and (nine_court_stage = "part2_done"))
@@ -64,8 +63,6 @@
       *set tc_show_evening true
   *if (not(tc_said_angel))
     *set tc_show_angel true
-  *if (not(tc_said_simeon))
-    *set tc_show_simeon true
   *if (not(tc_said_house))
     *set tc_show_house true
   *if ((not(tc_said_cobb)) and (time_period = "Dusk"))
@@ -1712,11 +1709,23 @@ Nell is sitting by the loom with a wooden workbox on her knees. It has stood the
 
 *label tc_home_window
 *page_break Let Pip show you everything he owns…
+*comment The card of sizes goes to Simeon: simeon_penn.txt sp_card_scene.
+*set sp_card true
 It takes a while. When he's finished, Lyra comes and leans on the windowsill next to you.
 
 "I told Simeon I'm done," she says. "Anneth was making thread for some cult, and she never even knew it. He can go looking for them if he likes. I only ever wanted the man who did it."
 
-"I think you've earned a rest from it," you say. "What are you going to do now?"
+She takes a narrow strip of card out of her pocket. "Nell found this, though. It was in with the needles."
+
+It's a list, in small, neat handwriting. [i]Thread for two at 50 inches by 24. Two at 22 by 16. One at 17 by 3. Mix nothing else in. Then the same again.[/i] There's a tick next to every size but the last one. Underneath, somebody else has written [i]curtains?[/i]
+
+"That bit's Anneth," says Lyra. "I don't know who wrote the rest. I think it's what the thread was for."
+
+"That last one's for a very small window," you say.
+
+"That's what I thought." She holds it out to you. "Will you take it to Simeon? If I do it, he'll start explaining things, and then I'll start asking."
+
+"I'll give it to him," you tell her. "You've earned a rest from it. What are you going to do now?"
 
 "I'm leaving the company. I've already told Vane." She says it quietly, with one eye on the children. "I only signed up so I could send money home. If I get killed on some march, those two have got nobody."
 
@@ -2226,26 +2235,6 @@ Lyra picks up a spoon from the table and throws it at your head. It turns in the
 
 *goto tc_to_shop
 
-*label tc_others_simeon
-*set tc_said_simeon true
-*set scenery_subplace "generic_domestic_cellar"
-Simeon has the cellar to himself now. He's bent over the table with the lamp pulled close and a sheet of paper under his loupe, and he puts a hand over it until he sees that it's you.
-
-*if (tc_ending = "court")
-  "The Watch has the accounts now," says Simeon. "I gave them up and I swore to them. I thought I was going to be sick on the magistrate." He lowers his voice. "I didn't mention the letter with the black wax. I've still got that."
-
-  "Lyra told me you were shaking," you say. "You still got up there and did it."
-
-*if (not(tc_ending = "court"))
-  "She's told me she's finished with it," says Simeon. "I don't blame her. I've still got the letter with the black wax."
-
-  "She needs to be home with those two," you say. "Are you all right, doing this on your own?"
-
-He takes off his spectacles and rubs his eyes. "I'm still reading," he says.
-
-*page_break Back upstairs to The Open Hand…
-*goto tc_to_shop
-
 *label tc_others_cobb
 *set tc_said_cobb true
 Cobb has the rent book open on the rail, with his nose almost touching the page.
@@ -2331,7 +2320,6 @@ The man with the scuffed book stops next to you and nods toward the card table. 
 *set tc_said_angel false
 *set tc_said_cobb false
 *set tc_said_house false
-*set tc_said_simeon false
 *set tc_show_wait false
 *set tc_show_hook false
 *set tc_show_plan false
@@ -2346,5 +2334,4 @@ The man with the scuffed book stops next to you and nods toward the card table. 
 *set tc_show_angel false
 *set tc_show_cobb_after false
 *set tc_show_house false
-*set tc_show_simeon false
 *return

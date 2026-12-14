@@ -1,0 +1,499 @@
+*comment ====================================================================================
+*comment SIMEON PENN: the amulet in Angel's cellar, then his shop off Lantern Lane.
+*comment Draft: Resources & Quest/drafts/simeon_and_the_amulet.md. Board: boards/getting_the_amlet_to_unlock_the_door_in_the_deep_ashstone_barrow.json. State: startup_parts/86_simeon_penn.txt.
+*comment
+*comment Wired in from alderford/rennick.txt rn_lyra_grell (the papers scene runs straight on into sp_amulet) and port_valen/port_valen_middle_ward.txt mw_lantern_lane (sp_shop).
+*comment The player always has the amulet when sp_amulet runs: it comes off Severin with the ring (ab_sev_loot), the report needs the ring, and its keep tag stops it being sold, dropped or stowed.
+*comment He leaves with the amulet, which is for the way down under the Twin Crypt. Simeon has a copy of the writing. The age of the amulet and the Via Secunda are saved for a later scene.
+*comment ====================================================================================
+
+*comment The caller sets minutes_to_pass and time_advance_call_id.
+*label sp_advance
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*comment ====================================================================================
+*comment THE AMULET (Angel's cellar, straight after Severin's papers)
+*comment ====================================================================================
+
+*label sp_amulet
+*set scenery_subplace "generic_domestic_cellar"
+*temp sp_asked_safe false
+*temp sp_asked_letter false
+*temp sp_asked_angel false
+Lyra goes up to the shop with Angel, and you can hear them through the ceiling, arguing about who to ask first. You sit down across from Simeon and put the amulet next to the lamp.
+
+"There's this, too," you say. "Severin was wearing it when he died."
+
+*comment Rook's lackeys say where it came from, and so does the green journal.
+*if ((ab_overheard) or (ab_office_journal))
+  "It came out of a storeroom, from somebody called Marlow," you add. "Severin had it stolen. He wanted it badly."
+
+Simeon picks it up, and puts it down again quickly. "That's cold."
+
+"It never warms up. I've tried."
+
+He wraps his sleeve round his fingers and has another go. He turns it under the lamp for a long time, tilting it one way and then the other.
+
+"There's writing all the way round, in rings," he says. "It's nearly worn flat. Lyra's spool was new work, made an old way. This is the real thing. Somebody cut this when they still spoke the language."
+
+"Can you read it?"
+
+"Not a word. There isn't enough left." He reaches under the table for his satchel. "But I might be able to find out what it's for."
+
+*page_break See what he's got in the satchel…
+He takes out a thin book with a broken spine, and a tin. Inside the tin there's a brown feather and a pearl about the size of a pea.
+
+"You can do magic?" you ask him.
+
+"I know five spells, and I have to read every one of them out of this." He licks his thumb and turns the pages. "When that mage came for me, I'd have burnt to death looking for the right page."
+
+"You never tried this on the thread."
+
+"There's no spell on the thread. It would have told me it was string." He sets the pearl in the middle of the amulet. "Don't mention the pearl to Angel. She'll ask me what I paid for it."
+
+*choice
+  # "I won't say a word. Go on." [~30 min]
+    *gosub sp_amulet_time
+    It takes him ten minutes. He reads out loud with one finger under the line, loses his place, swears, and goes back to the top of the page. The second time through, the pearl starts to glow, very faintly, and he shuts his eyes.
+
+    "It opens something," he says. "A door. Just the one, and it won't open for anybody who hasn't got this."
+
+    "That's what Severin was after, then."
+
+    "That's the easy part, though. There's something else in here, and I can't make it out. It's too weak." He opens his eyes, and the glow goes out of the pearl. "Whatever it is, it's been fading for a very long time. I think that's why it's cold."
+
+    "Is it dangerous?"
+
+    "I don't know," says Simeon. "I wouldn't sleep in it."
+
+    *goto sp_amulet_door
+  *comment The ritual, ten minutes longer and no slot spent. The same answer as Simeon's.
+  *if (known_identify)
+    # [Spell: Identify] "I know that one. Let me do it." [~30 min]
+      *gosub sp_amulet_time
+      Simeon slides the tin across to you, and the book after it. You leave the book shut. You lay your hand over the pearl and say the words slowly, the long way, and ten minutes go by before it starts to glow under your fingers.
+
+      Then you know what the amulet does. It opens a door, one door, and that door won't open for anybody who hasn't got it. There's something else in there too, and it's so faint that it slips away every time you reach for it.
+
+      You tell Simeon. He writes it all down.
+
+      "Fading," he says. "That might be why it's cold." He looks at the book, and then at you. "You did that from memory?"
+
+      "You should see me when I've had some sleep."
+
+      "I'd lose my place," says Simeon.
+
+      *goto sp_amulet_door
+
+*comment He's home from the next day, whatever the player does.
+*label sp_amulet_time
+*set sp_home_day (campaign_day + 1)
+*set minutes_to_pass 30
+*set time_advance_call_id "sp_amulet_identify"
+*gosub sp_advance
+*return
+
+*label sp_amulet_door
+*if (dg_seen_asb_r10)
+  "I think I've seen the door," you tell him. "There's a crypt at the bottom of that place with a big pair of doors at the far end. They were shut."
+*if (not(dg_seen_asb_r10))
+  "If there's a door like that down there, I haven't found it yet," you tell him.
+
+"Then you'll need this more than I do." He picks the amulet up by its cord and holds it out to you.
+
+"Don't you want to study it?"
+
+"I only want the writing." He finds a clean sheet of paper, lays it flat beside the amulet, and turns to the last page of the book. This one is short. He's hardly finished saying it when black marks start to come up on the paper, one ring at a time, until the whole face of the amulet is there. Wherever the metal is worn smooth, there's a gap.
+
+"That's a good trick," you say.
+
+"It's the best one I know. I copied cargo lists by hand for nine years before somebody taught it to me."
+
+You hang on to the amulet, and Simeon pulls the lamp closer to his copy.
+
+*page_break Look at the copy with him…
+"This is still mostly holes," he says. "I need to see the same writing somewhere it hasn't been rubbed away. On a wall, or over a door. If I've got the whole letters, I can fill in the rest."
+
+*if (ab_shrine_read = "passed")
+  "There's a shrine down there to a god called Azhmerel," you tell him. "The Keeper of the Unrotted. Somebody had cut his face off the wall."
+
+  He gets you to say it twice, and writes it along the top of the sheet. "I've never heard of him. But an emperor doesn't go round cutting the face off a god unless he's afraid of the people praying to it."
+*if (not(ab_shrine_read = "passed"))
+  "I'll look out for it when I go back down," you tell him.
+
+"Copy down anything you find. It doesn't have to be neat." He blows on the ink, though it's dry already. "And then come and show me at the shop. I'm going home."
+
+*label sp_amulet_menu
+*choice
+  *if (not(sp_asked_safe))
+    # "Are you sure? They tried to burn that shop down with you in it."
+      *set sp_asked_safe true
+      "Are you sure?" you ask. "They tried to burn that shop down with you in it."
+
+      "Severin sent them, and now he's dead. I was only waiting to hear that." He rubs his arm where they cut him. "And I've asked somebody for a favor. The shop's going to be looked after."
+
+      "Who by?"
+
+      "A friend. I promised I wouldn't say who."
+
+      "That isn't much of an answer, Simeon."
+
+      "I know," he says. "I'd trust them with my life, though. I am doing."
+
+      *goto sp_amulet_menu
+  *if (not(sp_asked_letter))
+    # "Whoever wrote that letter isn't dead."
+      *set sp_asked_letter true
+      "Whoever wrote that letter isn't dead," you remind him. "They might still want to know what you've found out."
+
+      "They might. So the letter's staying here." He taps the book. "I'll make a copy of that too, and Angel can have the real one. She's got a drawer full of bills that nobody ever opens."
+
+      "And if somebody breaks in anyway?"
+
+      "Then they can have the spoons."
+
+      *goto sp_amulet_menu
+  *if (not(sp_asked_angel))
+    # "What does Angel say about it?"
+      *set sp_asked_angel true
+      "What does Angel say about it?" you ask. "She's got used to having you down here."
+
+      "She said it was about time, because I snore." He lowers his voice. "Then she sent somebody to mend my window, and she won't tell me what it cost."
+
+      "I'd leave that alone, if I were you."
+
+      "I'm going to," says Simeon.
+
+      *goto sp_amulet_menu
+  # "All right. What do you need me to do first?"
+    "All right," you say. "What do you need me to do first?"
+
+    "Get through that door, if you can. And help Lyra find Grell."
+
+    "She'd do that without me. She doesn't care about your cult."
+
+    "She doesn't have to. Grell emptied Anneth's workbox the night he killed her." He glances up at the ceiling and drops his voice. "I'd like to know what was in it. They went to a lot of trouble over some thread."
+
+    "I'll look for it," you tell him. "I'll see you at the shop."
+
+    "Any time from tomorrow. Mind the floor when you come in. I don't suppose anybody's scrubbed it."
+
+    *page_break Back upstairs to The Open Hand…
+    *goto_scene port_valen/port_valen_dredge_end cut_pawn_hub
+
+*comment ====================================================================================
+*comment HIS SHOP (off Lantern Lane, by day: the lane's own hours). Three jobs, one on the first visit and the others whenever the player likes.
+*comment ====================================================================================
+
+*label sp_shop
+*set current_district "middle_ward"
+*set scenery_subplace "generic_trade_shop"
+*comment sp_shop_page holds the first visit's page, so a replay of that page shows the first visit again.
+*if ((not(sp_shop_seen)) or (sp_shop_page = page_id))
+  *set sp_shop_seen true
+  *set sp_shop_page page_id
+  *goto sp_shop_first
+[b]◈ SIMEON PENN'S SHOP[/b]
+*line_break
+Silver plate and other people's papers fill the cabinets along the walls, and the big magnifying glass hangs on its arm over the bench.
+*if ((weather = "Rain") or (weather = "Storm"))
+  Rain taps on the new glass in the window.
+*if ((campaign_day modulo 4) = 0)
+  Simeon has four spoons laid out on a cloth, and he's frowning at the third one.
+*if ((campaign_day modulo 4) = 1)
+  Simeon is reading with his nose almost on the page. He holds up a finger until he gets to the end of the line, and then he waves you in.
+*if ((campaign_day modulo 4) = 2)
+  Simeon is standing on a chair, moving boxes from one shelf to another.
+*if ((campaign_day modulo 4) = 3)
+  Simeon has his copy of the amulet under the glass and a pencil behind his ear.
+
+*label sp_shop_menu
+*choice
+  *if ((sp_card) and (not(sp_card_shown)))
+    # Show him the card from Anneth's workbox. [~30 min]
+      *goto sp_card_scene
+  *if (not(sp_fix_window))
+    # Push the heaviest cabinet across the back window. [~45 min]
+      *gosub sp_job_window
+
+      *goto sp_shop_menu
+  *if (not(sp_fix_cot))
+    # Make up the cot in the back room. [~45 min]
+      *gosub sp_job_cot
+
+      *goto sp_shop_menu
+  *if (not(sp_fix_stove))
+    # Light the stove for him. [~45 min]
+      *gosub sp_job_stove
+
+      *goto sp_shop_menu
+  *if ((sp_fix_stove) and (not(sp_tea_day = campaign_day)))
+    # Sit down and have tea with him. [~30 min]
+      *set sp_tea_day campaign_day
+      *set minutes_to_pass 30
+      *set time_advance_call_id "sp_tea"
+      *gosub sp_advance
+      *if ((campaign_day modulo 2) = 0)
+        Simeon makes the tea too strong and forgets to pour his own. He tells you what's wrong with everything on the top shelf, and you find the one thing up there that he's proud of.
+      *if ((campaign_day modulo 2) = 1)
+        You clear two chairs, and Simeon makes the tea. He wants to hear where you've been, and he wants the details: what things cost, what the roads were like, and who was lying to you.
+
+      *goto sp_shop_menu
+  # Go back out to Lantern Lane.
+    *goto_scene port_valen/port_valen_middle_ward mw_lantern_lane
+  *if (vane_independent_operative)
+    # ↦ Walk to the district picked on the sidebar. [port_valen]
+      *goto_scene port_valen/port_valen port_valen_walk_picked
+
+*label sp_shop_first
+[b]◈ SIMEON PENN'S SHOP[/b]
+*line_break
+There's clean new glass in the window, and a heavy new lock under the old one. The sign with the magnifying glass still hangs crooked. You knock.
+
+"Who is it?" says Simeon through the door.
+
+"It's ${name}."
+
+Two locks turn, one after the other, and he lets you in. Somebody has stood the cabinets up again and swept the glass into a bucket. One edge of the table is burnt black, and there's a dark patch on the floorboards.
+
+"I've scrubbed it twice," says Simeon. He looks round at the rest of the room. "It's smaller than I remember."
+
+"It's bigger than the cellar."
+
+"That's true. And it's got a window." He hasn't opened the shutters. "I wasn't sure I wanted anybody to know I was back."
+
+"Severin's dead, and I'm standing right here," you tell him. "Let's have some light in."
+
+*page_break Open the shutters for him…
+You've only just got them open when a bald man with a boot in one hand puts his head round the door. "Penn!" he says. "I thought you were dead!"
+
+"I've been staying with a friend."
+
+"You could have said! I've had my boots on your step for weeks." He looks from Simeon to you, and then down at the dark patch on the floor. "I never told the Watch anything," he adds. "I said I was asleep."
+
+"With all that noise?" you ask him.
+
+"I'm a heavy sleeper," says the cobbler, and he goes to fetch his boots.
+
+Simeon is smiling. He takes off his coat and looks at the mess. "I don't know where to begin," he says.
+
+*choice
+  # Push the heaviest cabinet across the back window. [~45 min]
+    *gosub sp_job_window
+    *goto sp_first_bench
+  # Make up the cot in the back room. [~45 min]
+    *gosub sp_job_cot
+    *goto sp_first_bench
+  # Light the stove for him. [~45 min]
+    *gosub sp_job_stove
+    *goto sp_first_bench
+
+*label sp_job_window
+*set sp_fix_window true
+*set minutes_to_pass 45
+*set time_advance_call_id "sp_job_window"
+*gosub sp_advance
+"That back window's low enough to climb in by," you say. "Let's put something in front of it."
+
+You lean on the biggest cabinet until it starts to move. Simeon walks backwards in front of you, pulling out drawers and telling you to be careful of the silver. It hits the wall under the window with a thump, and something falls over inside.
+
+"That was a soup dish," he says.
+
+"Was it worth anything?"
+
+"Not any more." But he tries the cabinet with his shoulder, and it doesn't move at all, and he looks pleased.
+*return
+
+*label sp_job_cot
+*set sp_fix_cot true
+*set minutes_to_pass 45
+*set time_advance_call_id "sp_job_cot"
+*gosub sp_advance
+The back room has a cot, a washstand, and eleven boxes of other people's papers. You carry the boxes out two at a time, and Simeon finds a reason why each one can't go where you've put it.
+
+"You've been sleeping in here with all this?" you ask him.
+
+"I've been sleeping on that one." He points at the box in your arms. "The cot's got a bad leg."
+
+You fold up some paper and wedge it under the leg, and then you sit down hard to test it. It holds. Simeon shakes out a blanket and sneezes four times.
+*return
+
+*label sp_job_stove
+*set sp_fix_stove true
+*set minutes_to_pass 45
+*set time_advance_call_id "sp_job_stove"
+*gosub sp_advance
+"When did you last have something hot?" you ask him.
+
+Simeon has to think about it. "Angel sent a loaf up," he says.
+
+"That isn't what I asked you."
+
+The stove is full of old ash. You clear it out, find some dry kindling behind the door, and get it going on the second try. Simeon unwraps the loaf, and a small pot rolls out of the cloth.
+
+"She's put butter in here," he says. "She told me she was out of butter."
+
+"Don't tell her I let you see that."
+
+He laughs, tears the loaf in two, and passes you the bigger half.
+*return
+
+*label sp_first_bench
+
+After that you clear the bench together, until there's room on it to work. The clock on the wall has stopped. Simeon opens the glass, winds it up, and looks at you.
+
+"What time do you think it is?"
+
+"I've no idea. Guess."
+
+He guesses. Then he takes his copy of the amulet out of a drawer and leans it against the lamp.
+
+*page_break Sit down at the bench with him…
+"I've been at this every night," he says. "So far, I can tell you four languages it isn't."
+
+"That's four you don't have to worry about."
+
+"It's a very long list." He pushes his spectacles up his nose. "I need more of the writing. Whole letters, if you can find them."
+
+"I'll find you some. Get some sleep in the meantime."
+
+"Come by whenever you like," says Simeon. "If I haven't worked anything out, there'll be @{sp_fix_stove tea|a chair}."
+
+He's already pulled the glass down over the sheet when you leave. On your way out, you stop and set the sign straight.
+
+*page_break Walk back down to Lantern Lane…
+*goto_scene port_valen/port_valen_middle_ward mw_lantern_lane
+
+*comment ====================================================================================
+*comment ANNETH'S CARD (draft: Resources & Quest/drafts/anneths_card.md). Lyra hands it over in three_crowns.txt tc_home_window (sp_card), and the quest log's Three Crowns closes with sp_card_shown.
+*comment The card gives the pieces of a robe, worn for the rite by the person who dies in it. The collar's thread is on the spool Simeon has. What the robe binds is saved for the Ritual scene.
+*comment ====================================================================================
+
+*label sp_card_scene
+*set minutes_to_pass 30
+*set time_advance_call_id "sp_card"
+*gosub sp_advance
+*temp sp_c_burn false
+*temp sp_c_come false
+*temp sp_c_before false
+You put the card down on the bench. "You wanted to know what Grell took," you say. "Nell found this in with her mother's needles. I don't think he ever looked at it."
+
+Simeon reads it twice. Then he opens a drawer, takes out his copy of the letter to Severin, and lays the two side by side under the glass. The spell copied the handwriting along with the words.
+
+"Come and look at this," he says. "Look at the way the letters lean. It's the same hand."
+
+"So whoever wrote to Severin was writing to Anneth too."
+
+"And I still don't know who it is. But that's two bits of their writing I've got now." He taps the card. "What did Lyra say it was?"
+
+"What the thread was for. Anneth thought it might be curtains."
+
+"Curtains," says Simeon. He finds a roll of brown paper, a ruler and a pair of scissors, and he cuts out every size on the card. Then he kneels down and lays the pieces on the floor. The two long ones go next to each other. He puts the shorter ones on either side, near the top. He's still holding the last strip when he stops.
+
+"It isn't curtains," you say.
+
+*page_break Put the last piece down for him…
+It goes at the top, in the middle. Then anybody could see what it is: a front, a back, two sleeves and a collar.
+
+Simeon picks up the front and holds it against his chest. It reaches down to his shins. "It would fit me," he says, and he puts it down again quickly.
+
+"Who'd make a robe with bone in it?"
+
+"Nobody who wanted to be warm." He sits back on his heels. "That letter says the thread's for a rite. So somebody puts this on, and then they do whatever it is they do."
+
+"And then what happens to the person in it?"
+
+He takes a while to answer. "Anneth only made the thread, and they had her killed," he says. "I don't think they'd let the one who wore it go home."
+
+You both look at the paper on the floor.
+
+"She sat there at night making that," you say. "With the children asleep in the next room."
+
+"She can't have known. She'd never have finished it." He pulls the spectacles off and rubs his eyes. "I told you the first day that it was binding work. I thought I was talking about rope."
+
+*page_break Look at the ticks on the card…
+"She didn't tick the last one," you say.
+
+Simeon gets up. He unlocks the bottom drawer, takes out the grey spool that Lyra found under the floorboards, and holds it next to the strip of paper. "That's the collar," he says. "There's about enough here. She spun it, and she never handed it over."
+
+"She hid it under the floor instead. She must have been frightened of them by then."
+
+"So that's what Grell was after, when he emptied her workbox." He puts the spool down next to the card. "They've got the thread for everything else. They haven't got this. And that letter says they've run out of what it's made from."
+
+You read the bottom of the card again. "'Then the same again,'" you say. "They want more than one."
+
+"Yes," says Simeon. "I saw that."
+
+*label sp_card_menu
+*choice
+  *if (not(sp_c_burn))
+    # "Then burn it."
+      *set sp_c_burn true
+      "Then burn it," you say. "Put it in the stove, right now, and they can't have it."
+
+      "I thought about that." He looks at the spool. "It's the only thing of theirs I've got that isn't paper. If I'm ever going to prove what they were doing, I'll need it."
+
+      "You won't prove much if it gets you killed."
+
+      "If they get through that door, it goes in the fire," says Simeon. "I promise."
+
+      *goto sp_card_menu
+  *if (not(sp_c_come))
+    # "What if they come here looking for it?"
+      *set sp_c_come true
+      "What if they come here looking for it?" you ask him. "They've been here once already."
+
+      "Somebody's watching the shop for me. I promised I wouldn't say who." He thinks about it. "I'll tell them about this tonight. They ought to know what they're guarding."
+
+      *goto sp_card_menu
+  *if (not(sp_c_before))
+    # "Have they done this before?"
+      *set sp_c_before true
+      "Have they done this before?" you ask.
+
+      "Angel's seen cloth made out of this. Twice in five years, she told me, and both times it was going to some old family up on the Avenue." He looks down at the paper sleeves. "She never asked what it was for. She thought it was ugly."
+
+      "So that could be two people already."
+
+      "It could. Don't tell her yet. Let me be sure first."
+
+      *goto sp_card_menu
+  # "So what do we do now?"
+    *set sp_card_shown true
+    "So what do we do now?" you say. "You've got a letter, a card, a spool of thread, and a robe made of paper."
+
+    "And I don't know who it's for, or where they'd do it." He nods at his copy of the amulet. "Anneth's thread is a copy of something old. The amulet isn't a copy. If anybody ever wrote down what this was for, I think it's behind that door of yours."
+
+    "Then I'll go and look."
+
+    "Be careful down there." He picks the paper up off the floor, one piece at a time, and folds it small. Then he locks it in the drawer with the spool. "What are you going to tell Lyra?"
+
+    "She said she didn't want to know."
+
+    "Then it was for curtains," says Simeon.
+
+    *goto sp_shop_menu
+
+*comment ====================================================================================
+*comment DEV FLAG RESET (called by dev_hub.txt)
+*comment ====================================================================================
+
+*label dev_reset_simeon
+*set sp_home_day 0
+*set sp_shop_seen false
+*set sp_shop_page 0
+*set sp_fix_window false
+*set sp_fix_cot false
+*set sp_fix_stove false
+*set sp_tea_day 0
+*set sp_card false
+*set sp_card_shown false
+*return

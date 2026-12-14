@@ -453,10 +453,20 @@
       link: ["Simeon Penn", "Simeon"],
       tags: ["Middle Ward", "Trade"], aliases: ["Simeon", "Simeon Penn", "appraiser"],
       unlock: "nine_court_simeon_met",
-      body: [
+      body: function (s) {
+        var home = Number(s.sp_home_day);
+        var out = [
         "A stooped, gaunt human appraiser in his late fifties with weathered pale skin, deep-set squinting grey eyes behind thick brass-rimmed spectacles perched on a crooked nose, thinning sandy-grey hair swept back from a high forehead, and clipped salt-and-pepper stubble. In a frayed brown wool coat with leather elbow patches over a high-collared linen shirt, with a heavy ring of iron keys at his waist, he works behind a faded brass magnifying-glass sign off Lantern Lane.",
         "Twenty years ago he was blackballed from his post as a customs clerk down on the Cargo Quay for refusing to cook a shipping ledger. Now he tests old-empire silver and odd heirlooms for Angel beneath a swing-arm brass loupe without asking where they came from."
-      ],
+        ];
+        if (truthy(s.nine_court_simeon_saved) && !home) out.push("He's been hiding in Angel's cellar, under the Open Hand, since armed men came to burn his shop.");
+        if (home) {
+          out.push(Number(s.campaign_day) >= home ? "After House Morvath sent men to burn his shop, he hid in Angel's cellar under the Open Hand until Severin was dead. Now he's back at his own bench, and a friend he won't name is looking after the place." : "With Severin Morvath dead, he's leaving Angel's cellar and going home to his shop.");
+          out.push("He knows five small spells, and reads every one of them out of a book. One of them showed that the dark amulet Severin wore opens a single door, and that something else in it has been fading for a very long time. He has a copy of the writing on its face, with gaps where the metal is worn smooth, and he needs to see the same letters whole.");
+        }
+        if (truthy(s.sp_card_shown)) out.push("A card from Anneth's workbox showed him what her thread was for: a long robe, with sleeves and a collar, for somebody to wear at the rite. He doesn't think that person is meant to go home afterwards. The thread for the collar is still on the spool in his drawer, because Anneth never handed it over.");
+        return out;
+      },
       see: ["middle_ward", "angel"]
     },
     {
@@ -1485,6 +1495,9 @@
         ];
         if (truthy(s.mw_hollis_lane_talk)) {
           out.push("The name comes from the lanterns. Every shop keeps one lit over its door from dusk to dawn, and each pays a copper a week to the ward lamp-keeper for the oil. That makes it the best-lit street in the ward at night.");
+        }
+        if (truthy(s.sp_shop_seen)) {
+          out.push("[[simeon_penn|Simeon Penn]]'s shop is down the alley past the cobbler's, under a sign with a brass magnifying glass. He opens by day, and shuts on the rest day.");
         }
         return out;
       },

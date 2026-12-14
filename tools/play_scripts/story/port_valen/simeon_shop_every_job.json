@@ -1,0 +1,91 @@
+{
+  "_why": "The first visit to Simeon's shop, then back in for the other two jobs and the tea, which is offered once a day.",
+  "scene": "port_valen/port_valen_middle_ward",
+  "label": "mw_lantern_lane",
+  "preset": "Vanguard Line Fighter",
+  "rand": "high",
+  "followScenes": true,
+  "refresh": true,
+  "weather": "Rain",
+  "stats": {
+    "name": "Corin",
+    "gold": 0,
+    "silver": 5,
+    "copper": 0,
+    "campaign_day": 24,
+    "sp_home_day": 21,
+    "current_district": "middle_ward",
+    "mw_lantern_seen": true,
+    "vane_independent_operative": true,
+    "clock_hour": 9,
+    "clock_minute": 0,
+    "clock_time": "09:00",
+    "time_period": "Morning"
+  },
+  "steps": [
+    {
+      "pick": "Simeon Penn's shop"
+    },
+    {
+      "pick": "heaviest cabinet"
+    },
+    {
+      "pick": "Simeon Penn's shop"
+    },
+    {
+      "absent": [
+        "heaviest cabinet",
+        "have tea with him"
+      ]
+    },
+    {
+      "pick": "Make up the cot"
+    },
+    {
+      "pick": "Light the stove"
+    },
+    {
+      "pick": "have tea with him"
+    },
+    {
+      "absent": [
+        "have tea with him",
+        "Light the stove",
+        "Make up the cot"
+      ]
+    },
+    {
+      "pick": "Go back out to Lantern Lane"
+    }
+  ],
+  "watch": [
+    "sp_shop_seen",
+    "sp_fix_window",
+    "sp_fix_cot",
+    "sp_fix_stove",
+    "sp_tea_day",
+    "campaign_day",
+    "clock_time",
+    "hp_current",
+    "current_district"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "sp_shop_seen": true,
+      "sp_fix_window": true,
+      "sp_fix_cot": true,
+      "sp_fix_stove": true,
+      "sp_tea_day": 24,
+      "clock_time": "11:45"
+    },
+    "text": [
+      "I thought you were dead",
+      "four languages it isn't",
+      "there'll be a chair",
+      "hangs straight over Simeon's door",
+      "sneezes four times",
+      "butter in here"
+    ]
+  }
+}
