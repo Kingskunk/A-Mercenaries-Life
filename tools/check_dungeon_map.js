@@ -8,6 +8,7 @@
  *   4. the direction words in the exit text ("Go north...") agree with where the map puts the place (a way with bends is called by its first leg from each end);
  *   5. startup.txt creates dg_seen_<id>, dg_mark_<id> and dg_done_<id> for every place (and the "none" ones);
  *   6. every id carries the dungeon's idPrefix, so two dungeons' flags cannot collide, and no id is claimed by two dungeons;
+ *      (a place in the map's unbuilt list is plotted with no page yet: it and its ways are left out of every check);
  *   7. the shared engine (dungeon.txt) and the map panel (dungeonmap.js) name no node of any dungeon;
  *   9. no option that starts with "Go" and names a direction fails to move (the in-page map treats every such option as a move);
  *   8. every option that moves to a neighbouring place starts with "Go" and names its direction, because the in-page map (dungeonmap.js) finds a way's option by that word.
@@ -33,7 +34,8 @@ if (!files.length) fail("no dungeon files in web/mygame/dungeons/");
 const claimed = {};
 
 for (const key of Object.keys(MAPS)) {
-  const m = MAPS[key];
+  const m = DM.built(MAPS[key]);   // without the places still marked unbuilt
+  (MAPS[key].unbuilt || []).forEach((id) => { if (!MAPS[key].nodes[id]) fail(key + " lists " + id + " as unbuilt, which is not a place on the map"); });
   console.log("map " + key + " (" + (m.scene || "no scene yet, so only plotted: not checked") + ")");
   if (!m.scene) continue;   // a map the designer is still plotting (scene: ""): there is nothing to compare it with
   if (!m.idPrefix || !m.labelPrefix) { fail(key + " has no idPrefix or labelPrefix"); continue; }

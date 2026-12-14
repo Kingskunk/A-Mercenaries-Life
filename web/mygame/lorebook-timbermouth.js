@@ -120,7 +120,7 @@
       id: "ashstone_barrow", category: "places", title: "The Ashstone Barrow",
       sub: "A scorched stone tomb in a hill off the forest road",
       tags: ["Valen Reach", "Longshade"],
-      aliases: ["Ashstone Barrow", "the Ashstone Barrow", "the barrow", "Coffin Hall", "Hall of Guardians", "Forgotten Shrine", "Factor's Office", "Webbed Hall", "Gilded Reliquary", "Weeping Cavern", "Emerald Artery", "Glacier's Spine", "Twin Crypt"],
+      aliases: ["Ashstone Barrow", "the Ashstone Barrow", "the barrow", "Coffin Hall", "Hall of Guardians", "Forgotten Shrine", "Factor's Office", "Webbed Hall", "Gilded Reliquary", "Weeping Cavern", "Emerald Artery", "Glacier's Spine", "Twin Crypt", "Deep Ashstone Barrow", "the deep barrow"],
       link: ["Ashstone Barrow", "The Ashstone Barrow"],
       unlock: function (s) {
         return truthy(s.ab_seen) || truthy(s.ab_x2_found) || truthy(s.nc_cori_met) || truthy(s.nc_osric_told);
@@ -169,7 +169,10 @@
           out.push("From the pool below the falls, a hidden cave mouth opens out onto the Brackwater Marshes side of the hill.");
         }
         if (truthy(s.dg_seen_asb_r10)) {
-          out.push("Past the frozen cavern lies the Twin Crypt, a vaulted hall ending at a pair of tall arched double doors of oak bound in iron, standing closed.");
+          out.push("Past the frozen cavern lies the Twin Crypt, a vaulted hall ending at a pair of tall arched double doors of oak bound in iron, " + (truthy(s.ab_x3_open) ? "which opened for the dark amulet Severin wore." : "standing closed."));
+        }
+        if (truthy(s.dg_seen_dab_r1)) {
+          out.push("Behind the doors, a warm passage leads into the deep barrow, where coals burn in a round chamber with nobody there to feed them.");
         }
         return out;
       },

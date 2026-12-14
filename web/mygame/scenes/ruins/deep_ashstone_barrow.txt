@@ -1,0 +1,128 @@
+*comment ====================================================================================
+*comment THE DEEP ASHSTONE BARROW (2026-12-14, the designer): the second part of the Ashstone Barrow, behind the arched doors of the Twin Crypt (ruins/ashstone_barrow.txt ab_n_x3).
+*comment A dungeon run of its own (dungeon.txt, dg_table "deep_ashstone_barrow"), drawn over web/mygame/dungeons/deep_ashstone_barrow.js. The label for place dab_r1 is dab_n_r1.
+*comment Built so far: X1, Room 1 and Hallway 1. The other places are plotted and listed as unbuilt in the map file; take each one off that list when its page is written.
+*comment It refills with the barrow (ab_respawn_days). Its flags are in startup_parts/80_ashstone_barrow.txt. Braziers light it, as they do the barrow, so the light rules are not in play.
+*comment ====================================================================================
+
+*comment In from the barrow's X3. dg_dev_entry is left alone, so a Dev Hub run still ends at the hub.
+*label dab_enter
+*set dg_table "deep_ashstone_barrow"
+*set dg_start "dab_x1"
+*set dg_daylit false
+*gosub_scene dungeon dg_run_begin
+*set dg_pos dg_start
+*set dg_from dg_start
+*goto dab_here
+
+*label dab_move
+*if (not(dg_step_locked)) or (not(locked_dg_step_page_id = page_id))
+  *gosub_scene calendar calc_load
+  *if (load_stuck)
+    *gosub_scene calendar load_block_line
+    *goto dab_here
+*comment No encounters yet: no step and no wait here rolls for one.
+*set dg_dest_hall false
+*gosub_scene dungeon dg_step
+*goto dab_here
+
+*label dab_wait
+*set dg_dest dg_pos
+*set dg_wait_roll_ok false
+*gosub_scene dungeon dg_wait
+*goto dab_here
+
+*label dab_here
+*set wait_ok_page 0
+*set dg_lit_here true
+*gosub_scene dungeon dg_note_seen
+*save_checkpoint autosafe_checkpoint
+*if (dg_pos = "dab_r1")
+  *goto dab_n_r1
+*if (dg_pos = "dab_j1")
+  *goto dab_n_j1
+*goto dab_n_x1
+
+*comment X1: the far end of the passage behind the arched doors.
+*label dab_n_x1
+
+[b]◈ THE WARM PASSAGE[/b]
+*line_break
+The passage is short, and cut so evenly that you can't see one chisel mark on the walls. It ends at a second pair of doors, lower and plainer than the first. They stand ajar, and a strip of red light lies across the floor between them.
+
+Behind you, the passage bends back toward the Twin Crypt.
+*choice
+  # Go north, through the doors.
+    *set dg_dest "dab_r1"
+    *goto dab_move
+  # Go back out to the Twin Crypt. [~5 min]
+    *goto dab_out
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto dab_wait
+
+*label dab_out
+*set dg_mins 5
+*set dg_time_id "dab_out"
+*gosub_scene dungeon dg_time
+*goto_scene ruins/ashstone_barrow ab_x3_return
+
+*comment ROOM 1, from the battle map (its name and what it holds are the designer's to settle). The stair in the north wall goes down to Hallway 1.
+*label dab_n_r1
+
+[b]◈ THE ROUND CHAMBER[/b]
+*line_break
+A great iron brazier stands in the middle of a round stone room, heaped with red coals. The floor has cracked and sunk under the weight of it, and old bones lie all around its feet. There's no woodpile anywhere, and no ash.
+
+On the east side, part of the wall has come down in a heap of boulders. The biggest is as long as a rowing boat, pale and almost smooth. Loose stones and dry roots cover the floor along the west wall.
+
+Two smaller braziers burn in the north wall, one on each side of an archway. Beyond it, a stair goes down into the dark.
+*choice
+  # Go north, down the stair.
+    *set dg_dest "dab_j1"
+    *goto dab_move
+  # Go south, back to the passage.
+    *set dg_dest "dab_x1"
+    *goto dab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto dab_wait
+
+*comment HALLWAY 1 (2026-12-14, the designer: nothing lives here). The far end turns south into Room 2, which has no page yet, so it is seen and not offered.
+*label dab_n_j1
+
+[b]◈ HALLWAY 1[/b]
+*line_break
+At the foot of the stair, a long passage runs west. The flagstones are cracked, and roots have pushed in through both walls, so that you have to step over them. It's cooler down here, and the red light from the Round Chamber only reaches the first few paces.
+
+At the far end, two boulders lie in the corner where the passage turns south. A little firelight shows on the wall there.
+*choice
+  # Go east, back up the stair to the Round Chamber.
+    *set dg_dest "dab_r1"
+    *goto dab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto dab_wait
+
+*comment ------------------------------------------------------------------------------------
+*comment DUNGEON HOOKS called from dungeon.txt by dg_table "deep_ashstone_barrow".
+*comment ------------------------------------------------------------------------------------
+*label dab_table
+*set dg_trow_count 0
+*return
+
+*label dab_wake_refill
+*gosub dab_respawn
+*return
+
+*label dab_respawn
+*set dg_done_dab_x1 false
+*set dg_done_dab_r1 false
+*set dg_done_dab_j1 false
+*return
+
+*label dab_forget_map
+*set dg_seen_dab_x1 false
+*set dg_mark_dab_x1 false
+*set dg_seen_dab_r1 false
+*set dg_mark_dab_r1 false
+*set dg_seen_dab_j1 false
+*set dg_mark_dab_j1 false
+*return

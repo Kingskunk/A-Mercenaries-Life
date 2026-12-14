@@ -845,6 +845,8 @@ The last rat goes still, and the scrabbling stops. There is nothing on them wort
   *goto ab_n_r10
 *if (dg_pos = "asb_x2")
   *goto ab_n_x2
+*if (dg_pos = "asb_x3")
+  *goto ab_n_x3
 *goto ab_n_x1
 
 *label ab_n_x1
@@ -3539,13 +3541,13 @@ Toward the north-west the rough rock gives way to cut stone. Squared blocks fram
 *comment THE TWIN CRYPT (asb_r10, 2026-12-08, the designer's notes and battle map): a long, high hall west of Hallway 34. Braziers at the doorway; two square
 *comment pillars; a heap of fallen roof in the middle; a stair with a stone railing up each side wall to a raised platform at the west end, each with a brazier, a
 *comment coffin and a chest, out of sight from the floor. Between the platforms, on the ground floor, the great arched double doors (iron-bound oak, closed): the
-*comment way on to X3 and the Deep Ashstone Barrow, shut until that part is built. Climbing either stair raises a skeleton from each coffin (ab_r10_guards).
+*comment way on to X3 (ab_n_x3) and the Deep Ashstone Barrow, shut until the Dark Amulet opens them (ab_x3_open). Climbing either stair raises a skeleton from each coffin (ab_r10_guards).
 *comment The chests close the first part of the barrow: a matched pair of rings, one in each, with coin and a little more.
 *label ab_n_r10
 
 [b]◈ THE TWIN CRYPT[/b]
 *line_break
-Two braziers burn either side of the doorway, and their light reaches into a long hall vaulted high in stone. Square pillars hold up the roof, and the flagstones are strewn with rubble. In the middle of the floor the ceiling has come down in a great heap of broken blocks and boulders, and beyond it, in the far wall, stand a pair of tall arched doors of oak bound in iron, closed.
+Two braziers burn either side of the doorway, and their light reaches into a long hall vaulted high in stone. Square pillars hold up the roof, and the flagstones are strewn with rubble. In the middle of the floor the ceiling has come down in a great heap of broken blocks and boulders, and beyond it, in the far wall, stand a pair of tall arched doors of oak bound in iron, @{ab_x3_open wide open|closed}.
 
 Along the north and south walls a stair climbs toward the far end, each with a carved stone railing, to a raised platform where another brazier burns.
 *if (ab_r10_guards = "here")
@@ -3557,6 +3559,9 @@ Along the north and south walls a stair climbs toward the far end, each with a c
     # Climb the south stair.
       *set ab_r10_side "south"
       *goto ab_r10_climb
+    # Go west, to the great doors.
+      *set dg_dest "asb_x3"
+      *goto ab_move
     # Go east, into the passage.
       *set dg_dest "asb_j34"
       *goto ab_move
@@ -3572,6 +3577,9 @@ On each platform a stone coffin lies with its lid shoved askew, and beside it st
     *goto ab_r10_open_south
   *if (has_camp_kit) # ⛺ Make camp and sleep.
     *goto ab_sleep_camp
+  # Go west, to the great doors.
+    *set dg_dest "asb_x3"
+    *goto ab_move
   # Go east, into the passage.
     *set dg_dest "asb_j34"
     *goto ab_move
@@ -3659,6 +3667,61 @@ The hinges have rusted stiff, and you have to put your shoulder to the lid befor
 [b][🧪 Found: 1 Healing Potion][/b]
 
 *goto ab_r10_menu
+
+*comment THE ARCHED DOORS (asb_x3, 2026-12-14, the designer's plot): the way on to the Deep Ashstone Barrow (ruins/deep_ashstone_barrow.txt). The Dark Amulet opens them
+*comment (has_factors_amulet, off Severin's body; its keep tag means it is never lost), they stay open, and the player has it back afterwards. Nobody needs to have met
+*comment Simeon first. The hollow is worn smooth on purpose: whole letters like the amulet's are still to be found, deeper in.
+*label ab_n_x3
+
+[b]◈ THE ARCHED DOORS[/b]
+*line_break
+The doors stand at the far end of the hall, between the two platforms. They're black oak, taller than a loaded wagon, with bands of iron across them and hinges as thick as your arm.
+*if (ab_x3_open)
+  Both of them are open, folded back against the rock. A passage runs on behind them and bends away to the north, and the air that comes out of it is warm and smells of hot coals.
+*else
+  There's no handle and no keyhole. You put your shoulder to the wood and push, and it doesn't so much as creak. In the middle of the right-hand door, a shallow round hollow is set into the iron. It's about as wide as your palm, and worn quite smooth.
+*choice
+  *if ((has_factors_amulet) and (not(ab_x3_open))) # Press the dark amulet into the hollow. [~5 min]
+    *goto ab_x3_unlock
+  *if (ab_x3_open) # Go down the passage behind the doors. [~5 min]
+    *goto ab_x3_through
+  # Go east, back into the Twin Crypt.
+    *set dg_dest "asb_r10"
+    *goto ab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto ab_wait
+
+*label ab_x3_unlock
+*set ab_x3_open true
+*set dg_mins 5
+*set dg_time_id "ab_x3_unlock"
+*gosub_scene dungeon dg_time
+It fits. The metal turns so cold that you nearly let go, and you can see your own breath.
+
+Nothing happens for a while. Then something heavy slides back inside the wood, first on one side and then on the other, and the doors begin to move. They swing inward by themselves, slowly, and knock against the rock behind them. Dust runs down from the arch.
+
+The amulet drops out into your hand. Behind the doors there's a passage, and the air that comes out of it is warm.
+
+[b][🚪 The arched doors are open][/b]
+
+*page_break Look through the doorway…
+*goto ab_here
+
+*label ab_x3_through
+*set dg_mins 5
+*set dg_time_id "ab_x3_through"
+*gosub_scene dungeon dg_time
+*goto_scene ruins/deep_ashstone_barrow dab_enter
+
+*comment Back up from the Deep Ashstone Barrow (its X1): the barrow's own run begins again at the doors.
+*label ab_x3_return
+*set dg_table "ashstone_barrow"
+*set dg_start "asb_x3"
+*set dg_daylit false
+*gosub_scene dungeon dg_run_begin
+*set dg_pos dg_start
+*set dg_from "asb_r10"
+*goto ab_here
 
 *comment ------------------------------------------------------------------------------------
 *comment SLEEPING IN THE BARROW (2026-12-08, the designer): five safe rooms, once cleared, with a Camp Kit: the Factor's Office (r3), the Forgotten Shrine (r5), the
@@ -3797,6 +3860,7 @@ The hinges have rusted stiff, and you have to put your shoulder to the lid befor
 *set dg_done_asb_r9 false
 *set dg_done_asb_j34 false
 *set dg_done_asb_r10 false
+*set dg_done_asb_x3 false
 *return
 
 *label ab_forget_map
@@ -3850,6 +3914,8 @@ The hinges have rusted stiff, and you have to put your shoulder to the lid befor
 *set dg_mark_asb_j34 false
 *set dg_seen_asb_r10 false
 *set dg_mark_asb_r10 false
+*set dg_seen_asb_x3 false
+*set dg_mark_asb_x3 false
 *return
 
 *comment The Hall of Guardians puzzle solved adds one to the level-up pool (the designer, 2026-12-06). ab_shrine_open is set once and never cleared in play. replay-ok: refresh_quests_finished zeroes quests_finished before every count.

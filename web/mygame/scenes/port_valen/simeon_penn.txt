@@ -33,8 +33,11 @@ Lyra goes up to the shop with Angel, and you can hear them through the ceiling, 
 "There's this, too," you say. "Severin was wearing it when he died."
 
 *comment Rook's lackeys say where it came from, and so does the green journal.
-*if ((ab_overheard) or (ab_office_journal))
+*if (ab_overheard)
   "It came out of a storeroom, from somebody called Marlow," you add. "Severin had it stolen. He wanted it badly."
+*comment The journal alone never says it was stolen.
+*if ((ab_office_journal) and (not(ab_overheard)))
+  "It came out of a storeroom, from somebody called Marlow," you add. "Severin wrote about it in his journal. He said it was for the way down."
 
 Simeon picks it up, and puts it down again quickly. "That's cold."
 
@@ -102,9 +105,16 @@ He takes out a thin book with a broken spine, and a tin. Inside the tin there's 
 *return
 
 *label sp_amulet_door
-*if (dg_seen_asb_r10)
+*comment The doors can be opened before he ever sees the amulet (ruins/ashstone_barrow.txt ab_x3_open).
+*if (ab_x3_open)
+  "I've opened it," you tell him. "There's a crypt at the bottom of that place with a big pair of doors at the far end. One of them has a hollow in it. I put that in, and they opened by themselves."
+
+  "And you walked away from them?"
+
+  "I came back here first."
+*if ((dg_seen_asb_r10) and (not(ab_x3_open)))
   "I think I've seen the door," you tell him. "There's a crypt at the bottom of that place with a big pair of doors at the far end. They were shut."
-*if (not(dg_seen_asb_r10))
+*if (not((dg_seen_asb_r10) or (ab_x3_open)))
   "If there's a door like that down there, I haven't found it yet," you tell him.
 
 "Then you'll need this more than I do." He picks the amulet up by its cord and holds it out to you.
@@ -123,10 +133,17 @@ You hang on to the amulet, and Simeon pulls the lamp closer to his copy.
 "This is still mostly holes," he says. "I need to see the same writing somewhere it hasn't been rubbed away. On a wall, or over a door. If I've got the whole letters, I can fill in the rest."
 
 *if (ab_shrine_read = "passed")
-  "There's a shrine down there to a god called Azhmerel," you tell him. "The Keeper of the Unrotted. Somebody had cut his face off the wall."
+  "There's a shrine down there to a god called Azhmerel," you tell him. "The Keeper of the Unrotted. One of the old emperors had his face cut off the wall."
 
   He gets you to say it twice, and writes it along the top of the sheet. "I've never heard of him. But an emperor doesn't go round cutting the face off a god unless he's afraid of the people praying to it."
-*if (not(ab_shrine_read = "passed"))
+
+  "There's writing all round him, and I could read that," you say. "But the letters are square. They're nothing like these."
+
+  Simeon looks down at his copy. "Two kinds of writing in one hill," he says, and he writes that down too. "I don't know if it's the same people. But somebody was praying down there, and somebody made this, and I'd like to know if they ever met."
+*comment Been in the shrine, and the lettering not read (never tried, or failed).
+*if ((dg_seen_asb_r5) and (not(ab_shrine_read = "passed")))
+  "There's a shrine down there with writing cut all round it," you tell him. "I couldn't tell you what it says."
+*if (not((dg_seen_asb_r5) or (ab_shrine_read = "passed")))
   "I'll look out for it when I go back down," you tell him.
 
 "Copy down anything you find. It doesn't have to be neat." He blows on the ink, though it's dry already. "And then come and show me at the shop. I'm going home."
@@ -176,7 +193,7 @@ You hang on to the amulet, and Simeon pulls the lamp closer to his copy.
   # "All right. What do you need me to do first?"
     "All right," you say. "What do you need me to do first?"
 
-    "Get through that door, if you can. And help Lyra find Grell."
+    "@{ab_x3_open See where that door goes.|Get through that door, if you can.} And help Lyra find Grell."
 
     "She'd do that without me. She doesn't care about your cult."
 

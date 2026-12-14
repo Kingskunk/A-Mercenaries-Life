@@ -145,9 +145,13 @@ You hang on to the amulet, and Simeon pulls the lamp closer to his copy.
 # am_ask
 "This is still mostly holes," he says. "I need to see the same writing somewhere it hasn't been rubbed away. On a wall, or over a door. If I've got the whole letters, I can fill in the rest."
 
-? shrine: "There's a shrine down there to a god called Azhmerel," you tell him. "The Keeper of the Unrotted. Somebody had cut his face off the wall."
+? shrine: "There's a shrine down there to a god called Azhmerel," you tell him. "The Keeper of the Unrotted. One of the old emperors had his face cut off the wall."
 
 ? shrine: He gets you to say it twice, and writes it along the top of the sheet. "I've never heard of him. But an emperor doesn't go round cutting the face off a god unless he's afraid of the people praying to it."
+
+? shrine: "There's writing all round him, and I could read that," you say. "But the letters are square. They're nothing like these."
+
+? shrine: Simeon looks down at his copy. "Two kinds of writing in one hill," he says, and he writes that down too. "I don't know if it's the same people. But somebody was praying down there, and somebody made this, and I'd like to know if they ever met."
 
 ? not shrine: "I'll look out for it when I go back down," you tell him.
 

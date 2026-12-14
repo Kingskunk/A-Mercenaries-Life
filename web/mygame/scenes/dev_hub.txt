@@ -2591,6 +2591,13 @@ Torches in your pack: ${dbw_torches}.
     *set ab_took_longsword true
     *set ab_shrine_open true
     *goto dev_barrow_inside
+  # Start at the Twin Crypt's arched doors, with the dark amulet
+    *gosub dev_barrow_skel_setup
+    *set ab_giant "dead"
+    *set ab_r10_guards "dead"
+    *set ab_x3_open false
+    *set has_factors_amulet true
+    *goto_scene ruins/ashstone_barrow ab_x3_return
   # Fight the Hallway 12 skeletons (a warrior, an archer, or both)
     *goto dev_barrow_skeletons
   # Age the barrow's bodies (fresh, a few days dead, bones)
@@ -2601,6 +2608,8 @@ Torches in your pack: ${dbw_torches}.
     *goto dev_dungeon_walk_barrow
   # Forget the barrow's map
     *set dg_table "ashstone_barrow"
+    *gosub_scene dungeon dg_forget_map
+    *set dg_table "deep_ashstone_barrow"
     *gosub_scene dungeon dg_forget_map
     *goto dev_dungeon_walk_barrow
   # Back to the picker
@@ -2668,6 +2677,7 @@ Torches in your pack: ${dbw_torches}.
 *set ab_r7_lids_seen false
 *set ab_r7_chest false
 *set ab_r8_picked false
+*set ab_x3_open false
 *return
 
 *comment THE HALLWAY 12 SKELETONS (2026-12-07): the encounter page in Hallway 12 with the chosen pair, both gangs dead and the Factor's doorway open. The meeting is not

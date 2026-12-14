@@ -41,7 +41,8 @@
       asb_j34: { x: 3.91, y: 1.34, kind: "hall" },
       asb_r10: { x: 1.33, y: 1.12, kind: "room", name: "The Twin Crypt", area: [0.11, 0.39, 2.79, 1.38] },
       asb_j2: { x: 6.02, y: 1.63, kind: "hall" },
-      asb_x2: { x: 6.42, y: 0.23, kind: "exit" }
+      asb_x2: { x: 6.42, y: 0.23, kind: "exit" },
+      asb_x3: { x: 0.16, y: 1.08, kind: "exit" }
     },
     edges: [
       ["asb_x1", "asb_r1"],
@@ -68,7 +69,8 @@
       ["asb_j2", "asb_r8", { bends: [[5.43, 1.75], [4.54, 1.99]] }],
       ["asb_j34", "asb_r9", { bends: [[4.41, 1.38], [4.56, 0.82]] }],
       ["asb_r10", "asb_j34", { bends: [[3.24, 1.05], [3.22, 0.43], [3.88, 0.48]] }],
-      ["asb_r9", "asb_x2", { bends: [[5.89, 0.24]] }]
+      ["asb_r9", "asb_x2", { bends: [[5.89, 0.24]] }],
+      ["asb_r10", "asb_x3"]
     ]
   };
 })();

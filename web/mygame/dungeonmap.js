@@ -29,7 +29,19 @@
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function statsNow() { return window.stats || {}; }
 
-  function mapFor(s) { return MAPS[s.dg_table] || null; }
+  // A map may list places with no page yet (unbuilt: [ids]): plotted for the designer, and left out here with every way that touches them.
+  DM.built = function (m) {
+    if (!m || !m.unbuilt || !m.unbuilt.length) return m;
+    var out = {}, nodes = {}, k;
+    for (k in m) out[k] = m[k];
+    for (k in m.nodes) if (m.unbuilt.indexOf(k) < 0) nodes[k] = m.nodes[k];
+    out.nodes = nodes;
+    out.edges = m.edges.filter(function (e) { return nodes[e[0]] && nodes[e[1]]; });
+    out.unbuilt = [];
+    return out;
+  };
+  var builtMaps = {};
+  function mapFor(s) { var k = s.dg_table; if (!MAPS[k]) return null; return builtMaps[k] || (builtMaps[k] = DM.built(MAPS[k])); }
   // An edge may carry a third element, a stat that must be true for the way to exist (a hidden trail revealed by an event): the map neither draws it, nor offers a stub for it, nor walks through it until then.
   // BENDS (2026-12-05, the designer's request): an edge may also end in an object, { bends: [[x, y], ...], smooth: true }, after the flag or in its place. The way is drawn and
   // revealed along the bends (straight legs, or one smooth curve through them when smooth is set), and it is called by the direction of its first leg from each end. So a

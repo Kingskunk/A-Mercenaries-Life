@@ -40,7 +40,7 @@
   *set dgb_last campaign_day
 *comment A dungeon may refill more slowly than dg_respawn_days: one line per dungeon (the Ashstone Barrow, every ab_respawn_days days; the designer, 2026-12-06).
 *temp dgb_days dg_respawn_days
-*if (dg_table = "ashstone_barrow")
+*if ((dg_table = "ashstone_barrow") or (dg_table = "deep_ashstone_barrow"))
   *set dgb_days ab_respawn_days
 *if ((campaign_day - dgb_last) >= dgb_days)
   *gosub dg_respawn
@@ -87,6 +87,8 @@
   *gosub_scene longshade/longshade_forest lsf_respawn
 *if (dg_table = "ashstone_barrow")
   *gosub_scene ruins/ashstone_barrow ab_respawn
+*if (dg_table = "deep_ashstone_barrow")
+  *gosub_scene ruins/deep_ashstone_barrow dab_respawn
 *return
 
 *comment The run is over (the player climbed out): clears the darkness debuff and the run flag.
@@ -195,6 +197,8 @@
   *gosub_scene longshade/longshade_forest lsf_table
 *if (dg_table = "ashstone_barrow")
   *gosub_scene ruins/ashstone_barrow ab_table
+*if (dg_table = "deep_ashstone_barrow")
+  *gosub_scene ruins/deep_ashstone_barrow dab_table
 *temp dgt_i 1
 *temp dgt_id ""
 *temp dgt_lo 0
@@ -776,7 +780,7 @@
   *set dg_slept_refill false
   *temp dgs_last {(("dg_reset_day_" & dg_table))}
   *temp dgs_days dg_respawn_days
-  *if (dg_table = "ashstone_barrow")
+  *if ((dg_table = "ashstone_barrow") or (dg_table = "deep_ashstone_barrow"))
     *set dgs_days ab_respawn_days
   *if ((campaign_day - dgs_last) >= dgs_days)
     *set {(("dg_reset_day_" & dg_table))} campaign_day
@@ -789,6 +793,8 @@
 *label dg_wake_refill
 *if (dg_table = "ashstone_barrow")
   *gosub_scene ruins/ashstone_barrow ab_wake_refill
+*if (dg_table = "deep_ashstone_barrow")
+  *gosub_scene ruins/deep_ashstone_barrow dab_wake_refill
 *if (dg_table = "silt_conduits")
   *gosub_scene port_valen/port_valen_silt_conduits pvsc_wake_refill
 *if (dg_table = "longshade_forest")
@@ -949,6 +955,8 @@
   *gosub_scene longshade/longshade_forest lsf_forget_map
 *if (dg_table = "ashstone_barrow")
   *gosub_scene ruins/ashstone_barrow ab_forget_map
+*if (dg_table = "deep_ashstone_barrow")
+  *gosub_scene ruins/deep_ashstone_barrow dab_forget_map
 *set dg_chalk_left 0
 *return
 
