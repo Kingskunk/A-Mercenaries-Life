@@ -923,7 +923,8 @@
   *comment two bad initiative rolls took the whole HP pool before a turn). A fight the story marks as an ambush (combat_enemy_advantage, set by the calling scene or by the
   *comment dungeon's darkness) keeps the honest roll, so an ambush still hurts; every other fight opens on the player's turn. Allies and enemies still sort among themselves.
   *comment An overloaded player (combat_player_overloaded) keeps the honest roll too: a heavy pack is slow to drop, so the opening turn is not theirs by right.
-  *if ((not(combat_enemy_advantage)) and (not(combat_player_overloaded)))
+  *comment So does a fight whose caller asks for a plain roll (combat_rolled_initiative), which gives the enemies no advantage.
+  *if ((not(combat_enemy_advantage)) and ((not(combat_player_overloaded)) and (not(combat_rolled_initiative))))
     *set combat_init_score_1 99
   *temp cri_i 1
   *label cri_ally_loop
@@ -1553,6 +1554,7 @@
 *comment apply_enemy_type's own comment) -- cleared here so a fight that never sets it doesn't inherit a leftover
 *comment true from whatever earlier fight used it last.
 *set combat_enemy_advantage false
+*set combat_rolled_initiative false
 *set combat_player_dmg_type "bludgeoning"
 *set combat_enemy_resist_types ""
 *set combat_enemy_vulnerable_types ""

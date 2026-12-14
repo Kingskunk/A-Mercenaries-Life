@@ -1,7 +1,7 @@
 *comment ====================================================================================
 *comment THE DEEP ASHSTONE BARROW (2026-12-14, the designer): the second part of the Ashstone Barrow, behind the arched doors of the Twin Crypt (ruins/ashstone_barrow.txt ab_n_x3).
 *comment A dungeon run of its own (dungeon.txt, dg_table "deep_ashstone_barrow"), drawn over web/mygame/dungeons/deep_ashstone_barrow.js. The label for place dab_r1 is dab_n_r1.
-*comment Built so far: X1, Room 1 and Hallway 1. The other places are plotted and listed as unbuilt in the map file; take each one off that list when its page is written.
+*comment Built so far: X1, Room 1, Hallway 1, Rooms 2 and 7 (one large hall, split in two) and Hallway 2. The other places are plotted and listed as unbuilt in the map file; take each one off that list when its page is written.
 *comment It refills with the barrow (ab_respawn_days). Its flags are in startup_parts/80_ashstone_barrow.txt. Braziers light it, as they do the barrow, so the light rules are not in play.
 *comment ====================================================================================
 
@@ -41,6 +41,12 @@
   *goto dab_n_r1
 *if (dg_pos = "dab_j1")
   *goto dab_n_j1
+*if (dg_pos = "dab_r2")
+  *goto dab_n_r2
+*if (dg_pos = "dab_r7")
+  *goto dab_n_r7
+*if (dg_pos = "dab_j2")
+  *goto dab_n_j2
 *goto dab_n_x1
 
 *comment X1: the far end of the passage behind the arched doors.
@@ -86,7 +92,7 @@ Two smaller braziers burn in the north wall, one on each side of an archway. Bey
   # ⏳ Wait a while. [dungeon_wait]
     *goto dab_wait
 
-*comment HALLWAY 1 (2026-12-14, the designer: nothing lives here). The far end turns south into Room 2, which has no page yet, so it is seen and not offered.
+*comment HALLWAY 1 (2026-12-14, the designer: nothing lives here). The far end turns south into Room 2.
 *label dab_n_j1
 
 [b]◈ HALLWAY 1[/b]
@@ -97,6 +103,157 @@ At the far end, two boulders lie in the corner where the passage turns south. A 
 *choice
   # Go east, back up the stair to the Round Chamber.
     *set dg_dest "dab_r1"
+    *goto dab_move
+  # Go west, along the passage.
+    *set dg_dest "dab_r2"
+    *goto dab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto dab_wait
+
+*comment An escape from a fight: back to the place the player came from.
+*label dab_step_back
+*if (not(dg_step_locked)) or (not(locked_dg_step_page_id = page_id))
+  *set dg_dest dg_from
+  *set dg_dest_hall false
+*gosub_scene dungeon dg_step
+*goto dab_here
+
+*comment ROOM 2 (2026-12-14, the designer): the lower floor of one large hall that Room 7 shares. Two stone coffins on a raised step along the east wall, with a skeleton in each
+*comment (dab_r2_guards), who climb out as soon as the player comes in: initiative is rolled, with no advantage to either side (combat_rolled_initiative). Two stone tables stand by
+*comment the west wall behind a thick pillar, with a Healing Potion on one. A wooden stair climbs to the gallery (Room 7), and the bridge crosses overhead once it is down.
+*label dab_n_r2
+
+[b]◈ THE HALL OF SCALES[/b]
+*line_break
+The passage opens into the biggest hall you've seen down here. A brazier burns beside the way in. To your left, along the east wall, two stone coffins stand on a raised step@{(dab_r2_guards = "here") , each with a grey slab for a lid|, and their lids lie broken on the floor}. To your right, behind a pillar as thick as a cottage chimney, two long stone tables stand against the west wall, with a set of brass scales on each.
+
+At the south end, a wooden stair climbs to a stone gallery that looks down over the hall. @{dab_bridge_down A long wooden bridge runs from it, over your head, to an opening high in the west wall.|High in the west wall, level with the gallery, there's an opening with nothing under it but the drop to the floor.}
+*if (dab_r2_guards = "here")
+
+  You're only a few steps in when both lids fly off the coffins and smash on the flagstones. Two skeletons jump down from the step with rusty swords in their hands, and they come straight at you.
+  *goto dab_r2_fight
+*if (dab_r2_guards = "up")
+
+  The two skeletons are still here, standing near the wooden stair. They see you, and they come at you with their swords up.
+  *goto dab_r2_fight
+
+Two heaps of bones lie on the floor near the pillar.
+
+*label dab_r2_menu
+*choice
+  *if (not(dab_r2_potion)) # Look over the stone tables. [~5 min]
+    *goto dab_r2_tables
+  # Go north, into the passage.
+    *set dg_dest "dab_j1"
+    *goto dab_move
+  # Go south, up the wooden stair.
+    *set dg_dest "dab_r7"
+    *goto dab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto dab_wait
+
+*comment THE BATTLEFIELD, from the battle map: the pillar (cover) is behind the player, and the skeletons come from the coffins' side.
+*label dab_r2_fight
+*set combat_rolled_initiative true
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_type "cover"
+*set combat_terrain1_position 2
+*set combat_is_nonlethal false
+*set combat_lib_1 "skeleton"
+*set combat_lib_2 "skeleton"
+*gosub_scene dungeon dg_fight_prep
+*set combat_player_can_die true
+*set combat_no_morale true
+*gosub_scene combat fight_library
+*set combat_player_can_die false
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_enemy_epithet "the skeletons in the barrow"
+  *goto_scene death death_screen
+*if (combat_outcome = "rescued")
+  *set dab_r2_guards "up"
+  You go down hard, and the dark closes over you. When you come to, a long time has passed, and you're lying in the passage outside. You get up slowly.
+  *gosub_scene dungeon dg_blackout
+  *goto dab_here
+*if (combat_outcome = "fled")
+  *set dab_r2_guards "up"
+  You break away and run back up the passage. The skeletons stop at the edge of the hall and don't follow you any further.
+  *goto dab_step_back
+*comment One Bone Shard a skeleton, given with their deaths so a replay never gives it twice.
+*if (not(dab_r2_guards = "dead"))
+  *set dab_r2_guards "dead"
+  *set bone_shard + 2
+The last skeleton falls apart, and its skull rolls away across the flagstones. In each heap of bones you find one splinter shot through with fine violet veins, and you take both.
+
+[b][🦴 Gained: 2 Bone Shards][/b]
+
+*goto dab_r2_menu
+
+*label dab_r2_tables
+*if (not(dab_r2_potion))
+  *set dab_r2_potion true
+  *gosub_scene equipment grant_gear "healing_potion" 1
+*set dg_mins 5
+*set dg_time_id "dab_r2_tables"
+*gosub_scene dungeon dg_time
+The brass scales are green with age, and the pans are stained dark. Sheets of paper lie under them, but they crumble as soon as you touch them, and you can't make out a word.
+
+At the end of the first table there's a small round bottle with red liquid in it. The wax on the cork isn't even cracked. You know a healing potion when you see one.
+
+[b][🧪 Found: 1 Healing Potion][/b]
+
+*goto dab_r2_menu
+
+*comment ROOM 7 (2026-12-14, the designer): the gallery above Room 2. The lever drops the wooden bridge across the hall to the way into Hallway 2, and it stays down
+*comment (dab_bridge_down, which also shows that way on the map).
+*label dab_n_r7
+
+[b]◈ THE GALLERY[/b]
+*line_break
+The wooden stair comes up beside a brazier, onto a stone gallery that runs along the south wall and round to the east side. You can see the whole hall over the railing, with the coffins and the tables down below. Two old writing desks stand against the walls up here, and the dust on them is as thick as felt.
+
+*if (dab_bridge_down)
+  On the east side there's a gap in the railing, and the wooden bridge runs out from it to the opening in the west wall. The lever beside it is pulled all the way down.
+*else
+  On the east side there's a gap in the railing, and a long drop past it. Straight across is an opening in the west wall, much too far to jump. A wooden bridge hangs between the two, but it's up under the roof on four chains. An iron lever as long as your arm stands in the floor beside the gap.
+
+*label dab_r7_menu
+*choice
+  *if (not(dab_bridge_down)) # Pull the lever. [~5 min]
+    *goto dab_r7_lever
+  # Go south, back down to the hall floor.
+    *set dg_dest "dab_r2"
+    *goto dab_move
+  *if (dab_bridge_down) # Go west, across the bridge.
+    *set dg_dest "dab_j2"
+    *goto dab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto dab_wait
+
+*label dab_r7_lever
+*set dab_bridge_down true
+*set dg_mins 5
+*set dg_time_id "dab_r7_lever"
+*gosub_scene dungeon dg_time
+The lever is stuck fast. You have to hang your whole weight on it before it gives, and then it goes all at once.
+
+Chains rattle overhead, and the bridge drops. It lands across the hall with a bang that shakes dust off the roof, one end at your feet and the other in the opening on the far side. You put one foot on the planks, then both. They hold.
+
+[b][🌉 The bridge is down][/b]
+
+*goto dab_r7_menu
+
+*comment HALLWAY 2 (2026-12-14, the designer: nothing lives here). The far end turns north into Room 3, which has no page yet, so it is seen and not offered.
+*label dab_n_j2
+
+[b]◈ HALLWAY 2[/b]
+*line_break
+From the far end of the bridge, a passage goes west, turns south down a rough slope, and turns west again past a heap of boulders. Loose stones cover the floor here, and dry roots hang out of the walls on both sides.
+
+A brazier burns at the west end, where the passage turns north.
+*choice
+  # Go east, back to the bridge.
+    *set dg_dest "dab_r7"
     *goto dab_move
   # ⏳ Wait a while. [dungeon_wait]
     *goto dab_wait
@@ -116,6 +273,9 @@ At the far end, two boulders lie in the corner where the passage turns south. A 
 *set dg_done_dab_x1 false
 *set dg_done_dab_r1 false
 *set dg_done_dab_j1 false
+*set dg_done_dab_r2 false
+*set dg_done_dab_r7 false
+*set dg_done_dab_j2 false
 *return
 
 *label dab_forget_map
@@ -125,4 +285,10 @@ At the far end, two boulders lie in the corner where the passage turns south. A 
 *set dg_mark_dab_r1 false
 *set dg_seen_dab_j1 false
 *set dg_mark_dab_j1 false
+*set dg_seen_dab_r2 false
+*set dg_mark_dab_r2 false
+*set dg_seen_dab_r7 false
+*set dg_mark_dab_r7 false
+*set dg_seen_dab_j2 false
+*set dg_mark_dab_j2 false
 *return

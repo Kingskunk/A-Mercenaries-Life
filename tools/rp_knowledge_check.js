@@ -39,6 +39,7 @@ global.MutationObserver = function () { this.observe = noop; this.disconnect = n
 global.addEventListener = noop;
 const load = require(path.join(__dirname, "rp_knowledge_load.js"))(GAME);
 require(path.join(GAME, "rp-data.js"));
+const charLoad = require(path.join(__dirname, "rp_characters_load.js"))(GAME);
 require(path.join(GAME, "rp.js"));
 const RP = global.RPEngine;
 const K = global.RPKnowledge || { pools: {} };
@@ -98,6 +99,7 @@ Object.keys(chars).forEach((cid) => {
   if (chars[cid].lore) problems.push(cid + ": still has the old `lore` scope, which rp.js no longer reads");
 });
 load.notInIndex.forEach((f) => problems.push(f + " is not loaded by web/mygame/index.html"));
+charLoad.notInIndex.forEach((f) => problems.push(f + " is not loaded by web/mygame/index.html"));
 
 const withK = Object.keys(chars).filter((c) => chars[c].knowledge);
 console.log(Object.keys(K.pools).length + " pools, " + Object.keys(ids).length + " entries; " + withK.length + " character(s) with knowledge: " + withK.join(", "));

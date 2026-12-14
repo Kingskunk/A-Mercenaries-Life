@@ -11,7 +11,7 @@
  *   node tools/build_context_bundle.js town:esthorpe                    a town or a Port Valen district; --towns lists them
  *   node tools/build_context_bundle.js dungeon:ashstone_barrow          a dungeon (web/mygame/dungeons/<name>.js); --dungeons lists them
  *
- * What it looks at: the character's lorebook entry, the roleplay sheet (rp-data.js), quest log entries, scene files, .md documents and drafts, story boards
+ * What it looks at: the character's lorebook entry, the roleplay sheet (rp-characters/*.js), quest log entries, scene files, .md documents and drafts, story boards
  * and the stats named after them. Each is an ITEM that can be off, "part" (only the passages that name them) or "whole" (the full file).
  *
  * NAMES: a strong name (the lorebook entry's title and link names) counts anywhere. A weak name (the first name of someone the lorebook only links by a longer
@@ -243,15 +243,22 @@ function questBlocks(who) {
   });
   return out;
 }
-// rp-data.js: the character's own sheet and the scenes written for them (top-level keys that are, or begin with, their id or first name, or that name them as the character).
+// rp-characters/*.js (and rp-data.js): the character's own sheet and the scenes written for them (top-level keys that are, or begin with, their id or first name, or that name them as the character).
 function rpBlocks(p) {
   if (!p.file) return [];
-  const lines = read(path.join(GAME, "rp-data.js")).split("\n"), first = p.id.split("_")[0], out = [];
-  lines.forEach((l, i) => {
-    const m = l.match(/^ {4}(\w+): \{\s*$/);
-    if (!m) return;
-    const text = blockAt(lines, i, false);
-    if (m[1] === p.id || m[1].startsWith(p.id + "_") || new RegExp('\\b(?:character|char|npc|npcId|who):\\s*"' + p.id + '"').test(text) || (p.id.includes("_") && first.length > 3 && m[1].startsWith(first + "_"))) out.push({ key: m[1], text });
+  const dir = path.join(GAME, "rp-characters");
+  const files = fs.existsSync(dir)
+    ? fs.readdirSync(dir).filter(f => f.endsWith(".js")).sort().map(f => path.join(dir, f))
+    : [path.join(GAME, "rp-data.js")];
+  const first = p.id.split("_")[0], out = [];
+  files.forEach(abs => {
+    const lines = read(abs).split("\n"), src = rel(abs);
+    lines.forEach((l, i) => {
+      const m = l.match(/^ {4}(\w+): \{\s*$/);
+      if (!m || m[1] === "characters" || m[1] === "scenes") return;
+      const text = blockAt(lines, i, false);
+      if (m[1] === p.id || m[1].startsWith(p.id + "_") || new RegExp('\\b(?:character|char|npc|npcId|who):\\s*"' + p.id + '"').test(text) || (p.id.includes("_") && first.length > 3 && m[1].startsWith(first + "_"))) out.push({ key: m[1], text, src });
+    });
   });
   return out;
 }
@@ -631,7 +638,7 @@ function planningSummary() { return { rows: planningRows(), index: tokens(planni
 function srcOf(i) {
   if (/^(web\/|Resources)/.test(i.key)) return [i.key];
   if (/^(quest|townquests|dungeonquests):/.test(i.key)) return ["web/mygame/quest-data.js"];
-  if (/^rp:/.test(i.key)) return ["web/mygame/rp-data.js"];
+  if (/^rp:/.test(i.key)) return i.src || ["web/mygame/rp-data.js"];
   return i.src || [];
 }
 function item(key, group, title, note, modes, mode, src) { return { key, group, title, note, modes, mode, src }; }
@@ -656,7 +663,7 @@ function plan(ask, names) {
   chars.forEach(p => {
     const lore = loreBlock(p);
     if (lore) items.push(item("lore:" + p.id, "Character", p.title + ": lorebook entry", rel(p.file), { whole: lore }, "whole", loreSrc([p])));
-    rpBlocks(p).forEach(r => items.push(item("rp:" + r.key, "Character", p.title + ": roleplay sheet " + r.key, "web/mygame/rp-data.js", { whole: r.text }, "whole")));
+    rpBlocks(p).forEach(r => items.push(item("rp:" + r.key, "Character", p.title + ": roleplay sheet " + r.key, r.src || "web/mygame/rp-data.js", { whole: r.text }, "whole", [r.src || "web/mygame/rp-data.js"])));
     const st = statLines(p);
     if (st.length) items.push(item("stats:" + p.id, "Character", p.title + ": stats named after them", st.length + " in startup.txt", { whole: st.join("\n") }, "whole"));
   });

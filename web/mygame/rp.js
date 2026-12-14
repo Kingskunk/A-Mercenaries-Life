@@ -88,6 +88,7 @@
     hadDrink: false,
     intimacyAudio: false,
     tab: null,             // the house bill (computeTab), for a talk scene with a menu
+    exchange: null,        // item exchange state (computeExchange), for a talk scene with exchange
     lockedEvalResult: null,
     sessionNonce: "",      // suffix on sticky session_id when system prompt switches phase so cache re-pins cleanly
     openingText: "",
@@ -126,6 +127,8 @@
     var cleanTurns = session.turns.map(function (t) {
       var c = { role: t.role, text: t.text };
       if (Array.isArray(t.sold) && t.sold.length) c.sold = t.sold.slice(0);
+      if (Array.isArray(t.took) && t.took.length) c.took = t.took.slice(0);
+      if (Array.isArray(t.gave) && t.gave.length) c.gave = t.gave.slice(0);
       return c;
     });
     return {
@@ -525,6 +528,7 @@
         var scopeLines = scope ? ["- SCENE SCOPE: " + scope, talkEnd] : [talkEnd];
         var hosp = resolveHospitality(cfg, s);
         scopeLines = scopeLines.concat(menuPromptLines(cfg, s));
+        scopeLines = scopeLines.concat(exchangePromptLines(cfg, s));
         if (hosp) {
           if (hosp.meal && hosp.drink) {
             scopeLines.push("- HOSPITALITY TAGS: Food and drink are available in this scene. Only when the player actually eats food served here, append [ATE_MEAL] once at the end of that reply. Only when the player actually drinks what is poured here, append [HAD_DRINK] once at the end of that reply. Never emit a tag before they actually eat or drink, and emit each tag at most once per visit.");
@@ -653,6 +657,203 @@
       "- HOUSE MENU (prices in copper bits; 10 bits make a silver mark): " + listed + ". Nothing else is sold here, and nothing on it is given away" + (hosp && hosp.drink ? ", apart from the drink already poured for the player when the scene began, which is on the house" : "") + ".",
       "- SALE TAG: Only when the player orders something on the menu and can pay for it (this turn's context says what they have left to spend), she takes the coin and serves it, and that reply ends with [SOLD: <id>] once for each item served (two mugs: [SOLD: ridge_ale] [SOLD: ridge_ale]). Never tag what the player did not order or she did not serve. If the player cannot pay, she does not serve it and says so."
     ];
+  }
+
+  /*
+   * ITEM EXCHANGE (2026-12-14). A talk scene (or character) with `exchange` lets the player offer curated catalog items from
+   * their pack (`takes`) and lets the companion part with curated items (`gives`, split into free cooldown `token` hospitality
+   * and `earned` items unlocked by favor credit from accepted gifts). All names, retail copper values, and owned counts come
+   * from `window.TRADE_DATA` (and `window.Discard` protects worn gear and keep-tagged items). State is computed from
+   * `session.turns` (`t.took`, `t.gave`) so deleting or regenerating a reply undoes it, and settled on the after page by
+   * `*gosub_scene equipment rp_settle_exchange`.
+   */
+  function tradeCatalogItem(id) {
+    var td = typeof window !== "undefined" && window.TRADE_DATA && window.TRADE_DATA.items;
+    return (td && td[id]) || null;
+  }
+
+  function exchangeItemInfo(entry) {
+    if (!entry || !entry.id) return null;
+    var id = String(entry.id);
+    var cat = tradeCatalogItem(id);
+    var title = entry.title || (cat && cat.title) || entry.name || (cat && cat.name) || id;
+    var name = entry.name || (cat && cat.name) || String(title).toLowerCase();
+    var rawVal = Number(entry.value) || (cat && Number(cat.retail)) ||
+      (cat && cat.sell && (Number(cat.sell.herbalistPiece) || Number(cat.sell.smithPiece) || Number(cat.sell.gamePiece) || Number(cat.sell.pawnFixed))) || 1;
+    return {
+      id: id,
+      title: title,
+      name: name,
+      unitValue: Math.max(1, Math.round(rawVal)),
+      max: Math.max(1, Number(entry.max) || 1),
+      tier: entry.tier === "earned" ? "earned" : "token",
+      ask: !!entry.ask,
+      cue: entry.cue || "",
+      when: typeof entry.when === "function" ? entry.when : null
+    };
+  }
+
+  function giveableCopies(id, s) {
+    var st = s || {};
+    var D = typeof window !== "undefined" ? window.Discard : null;
+    if (D && typeof D.status === "function") {
+      var dr = D.status(id, st);
+      if (dr && (dr.code === "keep" || dr.code === "story" || dr.code === "unknown")) return 0;
+    }
+    var cat = tradeCatalogItem(id);
+    var owned = 0;
+    if (!cat) {
+      owned = truthy(st["has_" + id]) ? 1 : 0;
+    } else if (cat.kind === "salvage" && cat.sell && cat.sell.countVar) {
+      owned = Math.max(0, Number(st[cat.sell.countVar]) || 0);
+    } else if (truthy(st["has_" + id])) {
+      owned = 1 + (cat.stack ? Math.max(0, Number(st["spare_" + id]) || 0) : 0);
+    }
+    if (owned > 0 && (!cat || cat.kind !== "salvage") && D && typeof D.worn === "function" && D.worn(id, st)) {
+      owned = Math.max(0, owned - 1);
+    }
+    return owned;
+  }
+
+  function resolveExchange(cfg, s) {
+    if (!cfg || sceneKind(cfg) !== SCENE_KINDS.talk || cfg._pillowTalk) return null;
+    var ex = cfg.exchange;
+    if (typeof ex === "function") ex = ex(s);
+    if (!ex || typeof ex !== "object") return null;
+    var st = s || {};
+    var takes = (Array.isArray(ex.takes) ? ex.takes : []).map(exchangeItemInfo).filter(function (it) {
+      return it && (!it.when || it.when(st));
+    });
+    var gives = (Array.isArray(ex.gives) ? ex.gives : []).map(exchangeItemInfo).filter(function (it) {
+      return it && (!it.when || it.when(st));
+    });
+    if (!takes.length && !gives.length) return null;
+    return {
+      cooldownVar: ex.cooldownVar ? String(ex.cooldownVar) : "",
+      cooldownDays: ex.cooldownDays !== undefined ? Math.max(0, Number(ex.cooldownDays) || 0) : 3,
+      favorVar: ex.favorVar ? String(ex.favorVar) : "",
+      favorCap: Math.max(1, Number(ex.favorCap) || 30),
+      note: evalField(ex.note, st) || "",
+      takes: takes,
+      gives: gives
+    };
+  }
+
+  function exchangeItemFor(list, ref) {
+    var key = menuKey(ref);
+    if (!key) return null;
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      if (it && (menuKey(it.id) === key || menuKey(it.name) === key || menuKey(it.title) === key)) return it;
+    }
+    return null;
+  }
+
+  function computeExchange(ex, s, turns) {
+    var st = s || {};
+    var day = Math.max(1, Number(st.campaign_day) || 1);
+    var lastGiftDay = ex.cooldownVar ? (Number(st[ex.cooldownVar]) || 0) : 0;
+    var canGiveToday = !(lastGiftDay > 0 && (day - lastGiftDay) < ex.cooldownDays);
+    var baseFavor = ex.favorVar ? Math.max(0, Number(st[ex.favorVar]) || 0) : 0;
+    var res = {
+      tookId: "", tookTitle: "", tookQty: 0, tookValue: 0,
+      gaveId: "", gaveTitle: "", gaveQty: 0, gaveEarned: false, gaveCost: 0,
+      baseFavor: baseFavor, liveFavor: baseFavor, canGiveToday: canGiveToday,
+      availableTakes: [], availableGives: [],
+      lastTook: [], lastGave: [], lastRefusedTook: [], lastRefusedGave: []
+    };
+    var list = Array.isArray(turns) ? turns : [];
+    var lastAi = -1;
+    list.forEach(function (t, i) { if (t && t.role === "ai") lastAi = i; });
+    list.forEach(function (t, i) {
+      if (!t || t.role !== "ai") return;
+      if (Array.isArray(t.took)) {
+        t.took.forEach(function (ref) {
+          var item = exchangeItemFor(ex.takes, ref);
+          if (!item) return;
+          var owned = giveableCopies(item.id, st);
+          var cap = Math.min(item.max, owned);
+          if ((res.tookId && res.tookId !== item.id) || cap <= 0 || res.tookQty >= cap) {
+            if (i === lastAi) res.lastRefusedTook.push(item);
+            return;
+          }
+          res.tookId = item.id;
+          res.tookTitle = item.title;
+          res.tookQty += 1;
+          res.tookValue += item.unitValue;
+          if (i === lastAi) res.lastTook.push(item);
+        });
+      }
+      if (Array.isArray(t.gave)) {
+        t.gave.forEach(function (ref) {
+          var item = exchangeItemFor(ex.gives, ref);
+          if (!item) return;
+          var favorNow = baseFavor + res.tookValue - (res.gaveEarned ? res.gaveCost : 0);
+          var needsFavor = item.tier === "earned" && !!ex.favorVar;
+          if (!canGiveToday || (res.gaveId && res.gaveId !== item.id) || res.gaveQty >= item.max || (needsFavor && favorNow < item.unitValue)) {
+            if (i === lastAi) res.lastRefusedGave.push(item);
+            return;
+          }
+          res.gaveId = item.id;
+          res.gaveTitle = item.title;
+          res.gaveQty += 1;
+          res.gaveEarned = (item.tier === "earned");
+          res.gaveCost += item.unitValue;
+          if (i === lastAi) res.lastGave.push(item);
+        });
+      }
+    });
+    res.liveFavor = Math.max(0, baseFavor + res.tookValue - (res.gaveEarned ? res.gaveCost : 0));
+    ex.takes.forEach(function (it) {
+      if (res.tookId && res.tookId !== it.id) return;
+      var owned = giveableCopies(it.id, st);
+      var cap = Math.min(it.max, owned);
+      var rem = cap - (res.tookId === it.id ? res.tookQty : 0);
+      if (rem > 0) {
+        res.availableTakes.push({ id: it.id, title: it.title, name: it.name, remaining: rem, owned: owned, cue: it.cue });
+      }
+    });
+    if (canGiveToday) {
+      ex.gives.forEach(function (it) {
+        if (res.gaveId && res.gaveId !== it.id) return;
+        var rem = it.max - (res.gaveId === it.id ? res.gaveQty : 0);
+        if (rem <= 0) return;
+        if (it.tier === "earned" && ex.favorVar && res.liveFavor < it.unitValue) return;
+        res.availableGives.push(it);
+      });
+    }
+    return res;
+  }
+
+  function syncExchange(cfg) {
+    var s = statsNow();
+    var ex = resolveExchange(cfg, s);
+    if (!ex) { session.exchange = null; return null; }
+    var exch = computeExchange(ex, s, session.turns);
+    session.exchange = exch;
+    s.rp_took_id = exch.tookId || "none";
+    s.rp_took_qty = exch.tookQty || 0;
+    s.rp_gave_id = exch.gaveId || "none";
+    s.rp_gave_qty = exch.gaveQty || 0;
+    s.rp_gave_earned = !!exch.gaveEarned;
+    return exch;
+  }
+
+  function exchangePromptLines(cfg, s) {
+    var ex = resolveExchange(cfg, s);
+    if (!ex) return [];
+    var lines = [];
+    if (ex.takes.length) {
+      var takeList = ex.takes.map(function (it) {
+        return it.title + " [id " + it.id + "]" + (it.ask ? " (may mention needing in passing if talk turns to errands or home)" : "") + (it.cue ? ": " + it.cue : "");
+      }).join("; ");
+      lines.push("- GIFTS & PRACTICAL ITEMS SHE APPRECIATES: " + takeList + "." + (ex.note ? " " + ex.note : "") + " She never badgers the player for items unprompted.");
+      lines.push("- ACCEPTING ITEMS TAG: Only when the player offers or hands over an item that this turn's context lists as carried in their pack, and she accepts it in character, append [TOOK: <id>] at the end of that reply (once per copy accepted, up to the limit shown). If the player claims to hand over something not listed as carried, they do not have it on them. If she declines an offer in character, emit no tag so the player keeps it.");
+    }
+    if (ex.gives.length) {
+      lines.push("- PARTING GIFTS & PROVISIONS TAG: She is not a shop counter or dispenser. Only when this turn's context lists items she can spare today AND her mood and the moment genuinely earn it (warm company, sending them off for the road, or fair return for help), she may hand over ONE item from that available list and append [GAVE: <id>] at the end of that reply. Never give anything if the player begs baldly, acts entitled, or the mood is cool, and never emit [GAVE: ...] when this turn's context says she has nothing to give today.");
+    }
+    return lines;
   }
 
   function resolveEscalation(cfg, s) {
@@ -1088,6 +1289,47 @@
       }
       out.push("THE PLAYER'S PURSE AND TAB:\n" + tabLines.map(function (l) { return "- " + l; }).join("\n"));
     }
+    var ex = resolveExchange(cfg, s);
+    if (ex) {
+      var exch = computeExchange(ex, s, session.turns);
+      var exLines = [];
+      if (ex.takes.length) {
+        if (exch.tookQty > 0) {
+          exLines.push("Accepted from the player this visit: " + exch.tookTitle + (exch.tookQty > 1 ? " \u00d7" + exch.tookQty : "") + ".");
+        }
+        if (exch.availableTakes.length) {
+          exLines.push("Carried in the player's pack right now (can be offered): " + exch.availableTakes.map(function (it) {
+            return it.title + " [id " + it.id + "]" + (it.remaining > 1 ? " (up to " + it.remaining + ")" : "");
+          }).join(", ") + ". Nothing else from her list is in their pack.");
+        } else if (!exch.tookQty) {
+          exLines.push("The player is not carrying any item from her list right now (never emit [TOOK: ...]).");
+        } else {
+          exLines.push("Nothing further can be taken from the player's pack this visit.");
+        }
+        if (exch.lastRefusedTook.length) {
+          exLines.push("In the last reply [TOOK] could not be applied for " + exch.lastRefusedTook.map(function (it) { return it.title; }).join(" and ") + " (not carried or over this visit's limit), so nothing was taken.");
+        }
+      }
+      if (ex.gives.length) {
+        if (exch.gaveQty > 0) {
+          exLines.push("Given to the player this visit: " + exch.gaveTitle + (exch.gaveQty > 1 ? " \u00d7" + exch.gaveQty : "") + ". She gives nothing else this visit (do not emit [GAVE: ...]).");
+        } else if (!exch.canGiveToday) {
+          exLines.push("She already gave the player something recently and has nothing set aside to give away today (never emit [GAVE: ...]).");
+        } else if (exch.availableGives.length) {
+          exLines.push("Items she could spare today if the moment and her mood genuinely earn it (at most one this visit): " + exch.availableGives.map(function (it) {
+            return it.title + " [id " + it.id + "]" + (it.cue ? " (" + it.cue + ")" : "");
+          }).join("; ") + ".");
+        } else {
+          exLines.push("She has nothing set aside to give away today (never emit [GAVE: ...]).");
+        }
+        if (exch.lastRefusedGave.length) {
+          exLines.push("In the last reply [GAVE] could not be applied for " + exch.lastRefusedGave.map(function (it) { return it.title; }).join(" and ") + " (not available to spare today), so she did not hand it over.");
+        }
+      }
+      if (exLines.length) {
+        out.push("ITEM EXCHANGE THIS VISIT:\n" + exLines.map(function (l) { return "- " + l; }).join("\n"));
+      }
+    }
     var namedSched = buildNamedWeekdaySchedule(cfg, s, focusParts);
     if (namedSched) {
       out.push("HER USUAL ROUTINE ON THE DAY MENTIONED:\n" + namedSched);
@@ -1319,6 +1561,26 @@
       if (mult) { ref = mult[1].trim(); times = Math.min(5, Math.max(1, Number(mult[2]) || 1)); }
       for (var n = 0; n < times; n++) sold.push(ref);
     }
+    var took = [];
+    var tookRe = /\\?\[{1,2}\s*TOOK\s*[:=\-]\s*([^\[\]]+?)\s*\\?\]{1,2}/gi;
+    var tm;
+    while ((tm = tookRe.exec(s))) {
+      var tref = tm[1].replace(/[*`]/g, "").trim();
+      var ttimes = 1;
+      var tmult = tref.match(/^(.*?)\s*(?:x|\u00d7)\s*(\d+)$/i);
+      if (tmult) { tref = tmult[1].trim(); ttimes = Math.min(5, Math.max(1, Number(tmult[2]) || 1)); }
+      for (var tn = 0; tn < ttimes; tn++) took.push(tref);
+    }
+    var gave = [];
+    var gaveRe = /\\?\[{1,2}\s*GAVE\s*[:=\-]\s*([^\[\]]+?)\s*\\?\]{1,2}/gi;
+    var gm;
+    while ((gm = gaveRe.exec(s))) {
+      var gref = gm[1].replace(/[*`]/g, "").trim();
+      var gtimes = 1;
+      var gmult = gref.match(/^(.*?)\s*(?:x|\u00d7)\s*(\d+)$/i);
+      if (gmult) { gref = gmult[1].trim(); gtimes = Math.min(5, Math.max(1, Number(gmult[2]) || 1)); }
+      for (var gn = 0; gn < gtimes; gn++) gave.push(gref);
+    }
     var cleaned = s
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*ACT[\s_\\-]+COMPLETE[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*ESCALATE[\s_\\-]+INTIMATE[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
@@ -1326,8 +1588,10 @@
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*HAD[\s_\\-]+DRINK[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*MOANS?[\s_:\\-]+(?:ON|OFF)[\s.!]*\\?\]{1,2}(?:\*{1,2}|`)?[,;!\s]*/gi, "\n")
       .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*SOLD\s*[:=\-][^\[\]]*\\?\]{1,2}(?:\*{1,2}|`)?[,;\s]*/gi, "\n")
+      .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*TOOK\s*[:=\-][^\[\]]*\\?\]{1,2}(?:\*{1,2}|`)?[,;\s]*/gi, "\n")
+      .replace(/\s*(?:\*{1,2}|`)?\\?\[{1,2}\s*GAVE\s*[:=\-][^\[\]]*\\?\]{1,2}(?:\*{1,2}|`)?[,;\s]*/gi, "\n")
       .trim();
-    return { text: cleaned, actComplete: actComplete, escalateIntimate: escalateIntimate, ateMeal: ateMeal, hadDrink: hadDrink, moans: moans, sold: sold };
+    return { text: cleaned, actComplete: actComplete, escalateIntimate: escalateIntimate, ateMeal: ateMeal, hadDrink: hadDrink, moans: moans, sold: sold, took: took, gave: gave };
   }
 
   function shortenChipLabel(promptText) {
@@ -1793,6 +2057,9 @@
   RP.resolveMenu = resolveMenu;
   RP.computeTab = computeTab;
   RP.purseCopper = purseCopper;
+  RP.resolveExchange = resolveExchange;
+  RP.computeExchange = computeExchange;
+  RP.giveableCopies = giveableCopies;
 
   if (typeof document === "undefined") return; // node tests stop here
 
@@ -2076,6 +2343,7 @@
       '<div class="rp-composer">' +
       '<div class="rp-starters"></div>' +
       '<div class="rp-beats" style="display:none"></div>' +
+      '<div class="rp-offers rp-beats" style="display:none"></div>' +
       '<textarea class="rp-input" placeholder="Write what you do or say (or click a prompt chip above)..."></textarea>' +
       '<div class="rp-foot">' +
       '<div class="rp-actions-left">' +
@@ -2128,6 +2396,7 @@
     var memReviewCardEl = box.querySelector(".rp-mem-review-card");
     var starterWrap = box.querySelector(".rp-starters");
     var beatsWrap = box.querySelector(".rp-beats");
+    var offersWrap = box.querySelector(".rp-offers");
     var typingEl = box.querySelector(".rp-typing");
     var typingTextEl = box.querySelector(".rp-typing-text");
     var memDrawer = box.querySelector(".rp-mem-drawer");
@@ -2364,11 +2633,35 @@
       }
     }
 
+    function renderOffers() {
+      if (!offersWrap) return;
+      var ex = resolveExchange(cfg, statsNow());
+      if (!ex) {
+        offersWrap.style.display = "none";
+        offersWrap.innerHTML = "";
+        return;
+      }
+      var exch = computeExchange(ex, statsNow(), session.turns);
+      if (!exch.availableTakes.length) {
+        offersWrap.style.display = "none";
+        offersWrap.innerHTML = "";
+        return;
+      }
+      var who = companionRef(cfg, statsNow());
+      offersWrap.innerHTML = '<span class="rp-beats-label">Offer:</span>' + exch.availableTakes.map(function (it) {
+        var prompt = "Take out the " + it.name + " from your pack and offer it to " + who + ".";
+        var label = it.title + (it.owned > 1 ? " (" + it.owned + ")" : "");
+        return '<button type="button" class="rp-chip rp-chip-beat" data-offer="' + esc(prompt) + '" title="' + esc(prompt) + '"' + (session.busy ? " disabled" : "") + '>' + esc(label) + '</button>';
+      }).join("");
+      offersWrap.style.display = "flex";
+    }
+
     function updateChipsVisibility() {
       var hasTurns = session.turns.length > 0;
       var hasStarters = (Array.isArray(session.advisedStarters) && session.advisedStarters.length > 0) || staticStarters.length > 0;
       if (starterWrap) starterWrap.style.display = (!hasTurns && hasStarters) ? "" : "none";
       if (beatsWrap) beatsWrap.style.display = hasTurns ? "flex" : "none";
+      renderOffers();
     }
 
     function syncChoiceScriptNextBtn(nextBtn) {
@@ -3026,6 +3319,8 @@
         var turnObj = createTurnBlock(t.role, t.text, box);
         if (turnObj) {
           if (Array.isArray(t.sold)) turnObj.sold = t.sold.slice(0);
+          if (Array.isArray(t.took)) turnObj.took = t.took.slice(0);
+          if (Array.isArray(t.gave)) turnObj.gave = t.gave.slice(0);
           session.turns.push(turnObj);
         }
       });
@@ -3056,6 +3351,7 @@
     statsNow().rp_ate_meal = !!session.ateMeal;
     statsNow().rp_had_drink = !!session.hadDrink;
     syncTab(baseCfg);
+    syncExchange(baseCfg);
     if (restored && restored.sessionNonce) {
       session.sessionNonce = restored.sessionNonce;
     }
@@ -3425,9 +3721,12 @@
           var aiTurn = createTurnBlock("ai", aiTextClean, box);
           if (aiTurn) {
             if (readyInfo.sold && readyInfo.sold.length) aiTurn.sold = readyInfo.sold;
+            if (readyInfo.took && readyInfo.took.length) aiTurn.took = readyInfo.took;
+            if (readyInfo.gave && readyInfo.gave.length) aiTurn.gave = readyInfo.gave;
             session.turns.push(aiTurn);
           }
           var tabNow = syncTab(baseCfg);
+          var exchNow = syncExchange(baseCfg);
           if (readyInfo.actComplete) {
             session.sceneReady = true;
             session.naturalComplete = true;
@@ -3456,6 +3755,12 @@
             tabNow.lastSold.forEach(function (it) { hospNotes.push(it.name + " " + formatCopper(Number(it.price) || 0)); });
             tabNow.lastRefused.forEach(function (it) { hospNotes.push("can't afford " + it.name + " (" + formatCopper(Number(it.price) || 0) + "), not sold"); });
             if (tabNow.lastSold.length) hospNotes.push("bill " + formatCopper(tabNow.cost));
+          }
+          if (exchNow) {
+            if (exchNow.lastTook.length) hospNotes.push("Accepted " + exchNow.lastTook.map(function (it) { return it.title; }).join(", "));
+            if (exchNow.lastGave.length) hospNotes.push("Received " + exchNow.lastGave.map(function (it) { return it.title; }).join(", "));
+            exchNow.lastRefusedTook.forEach(function (it) { hospNotes.push(it.title + " not in pack / over limit"); });
+            exchNow.lastRefusedGave.forEach(function (it) { hospNotes.push(it.title + " not given"); });
           }
           var hospSuffix = hospNotes.length ? (" \u00b7 " + hospNotes.join(" & ")) : "";
           saveActiveSession(inputEl.value);
@@ -3730,6 +4035,12 @@
         return;
       }
 
+      var offerBtn = target.closest ? target.closest("[data-offer]") : null;
+      if (offerBtn && !session.busy) {
+        fillComposerFromChip(offerBtn, offerBtn.getAttribute("data-offer"));
+        return;
+      }
+
       if (!actBtn) return;
       var actName = actBtn.getAttribute("data-act");
 
@@ -3889,6 +4200,7 @@
         if (idx !== -1) session.turns.splice(idx, 1);
         if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
         syncTab(baseCfg);
+    syncExchange(baseCfg);
         saveActiveSession(inputEl.value);
         updateButtons();
         setStatus("Message deleted.");
@@ -3904,6 +4216,7 @@
         session.sceneReady = false;
         session.naturalComplete = false; setSettled(false);
         syncTab(baseCfg);
+    syncExchange(baseCfg);
         saveActiveSession(inputEl.value);
         var promptTurn = session.turns.length ? session.turns[session.turns.length - 1] : null;
         var promptText = (promptTurn && promptTurn.role === "user") ? promptTurn.text : "Continue the moment naturally.";

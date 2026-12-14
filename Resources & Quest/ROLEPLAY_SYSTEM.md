@@ -1,14 +1,14 @@
 # Roleplay system
 
-How an AI roleplay session works in this game, and the rules for adding or changing one. Read this before touching `web/mygame/rp.js`, `web/mygame/rp-data.js`, a scene that holds an `[RP_SESSION:…]` marker, or the Mempalace server's roleplay routes.
+How an AI roleplay session works in this game, and the rules for adding or changing one. Read this before touching `web/mygame/rp.js`, `web/mygame/rp-data.js`, `web/mygame/rp-characters/*.js`, a scene that holds an `[RP_SESSION:…]` marker, or the Mempalace server's roleplay routes.
 
 | Part | Where |
 | --- | --- |
 | The engine: console, prompts, knowledge, memory calls | `web/mygame/rp.js` |
-| Characters and scenes | `web/mygame/rp-data.js` (`RP_CHARACTERS`, `RP_DATA`) |
+| Characters and scenes | `web/mygame/rp-characters/*.js` (registered via `web/mygame/rp-data.js` into `RP_CHARACTERS`, `RP_DATA`) |
 | World knowledge | `web/mygame/rp-knowledge/*.js` (`window.RPKnowledge`), format in `rp-knowledge/registry.js`, plan in `RP_KNOWLEDGE_PLAN.md`. The lorebook is the player's; the AI never reads it. |
 | The server | `C:\Users\Kwesey\Desktop\Mempalace\server.py`: a separate repo with its own uncommitted work, so read before you edit |
-| Offline and live checks | `tools/rp_prompt_preview.js`, `tools/rp_knowledge_check.js`, `tools/rp_knowledge_search.js`, `tools/rp_memory_test.js` |
+| Offline and live checks | `tools/rp_prompt_preview.js`, `tools/rp_knowledge_check.js`, `tools/rp_knowledge_search.js`, `tools/rp_memory_test.js`, `tools/rp_tab_check.js`, `tools/rp_exchange_check.js`, `tools/rp_characters_load.js` |
 
 ## 1. A session in a scene file
 
@@ -37,11 +37,12 @@ How an AI roleplay session works in this game, and the rules for adding or chang
   - A `talk` scene may declare `escalate: { target, allowed(s), buttonLabel, promptTitle, confirmLabel, dividerText, nextBtnLabel, transitionNote, subplace, reasonNotNow(s) }`. When `allowed(s)` is true, the narrator may emit `[ESCALATE_INTIMATE]` (showing a 1-click inline confirmation bar) and the player also gets a subtle console button and `/intimate` command. Confirming switches the live console to `target` in the same transcript, sets `rp_escalated = true`, keeps clothing until undressed in prose, starts a fresh cache `session_id`, and grades only the intimate portion (`escalatedAtTurn` onward). On exit, the scene's `*_after` label checks `*if (rp_escalated)`, stamps the same cooldown/time as a direct tryst, and jumps into `*_tryst_after` so there is no double-dipping.
   - An `intimate` scene may declare `pillowTalk: { target, buttonLabel, dividerText, settingNote }`. On the post-scene evaluation card, clicking `Accept Grade & Pillow Talk` locks `rp_encounter_rating` permanently (no re-grading), switches the live console to an afterglow `talk` session, and preserves the locked rating on exit (and across Stats round-trips).
 - **House menu (2026-12-04):** a talk scene with `menu` lists it in the system prompt, and each turn's context gives the player's tab and what they have left to spend. A reply that serves an item ends with `[SOLD: <id>]`; rp.js takes the tag out and works the bill out from the turns (each AI turn keeps what it sold, so deleting or regenerating a reply takes its sales with it). A sale the purse cannot cover is not billed, the status line says so, and the next turn tells the AI. The bill goes to the game as `rp_tab_cost`, `rp_tab_food` and `rp_tab_drink` (the last of each, by id) and `rp_tab_summary`. Reset them on the roleplay page, and on the page after it call `*gosub_scene economy rp_settle_tab`: it checks the purse again, takes the coin, applies each item's effect by id (`economy tavern_menu_item`, which must match the place's own menu) and prints the receipt. Ilyra (`ilyra_fen_talk`, `old_debt.txt rv_od_rp_talk`) is the first. Her openings pour nothing and her talk has no free drink (designer, 2026-12-04): an opening that sets a drink in front of the player reads as free, so a scene that sells should not pour one.
-- The game variables are `rp_active_scene`, `rp_encounter_rating`, `rp_escalated` and `rp_world_id`, in `startup_parts/41_gear_shop_and_companion_state.txt`. `rp_world_id` is set once per playthrough and keeps each save's memories apart.
+- **Item exchange (2026-12-14):** a talk scene (or character) with `exchange: { cooldownVar, cooldownDays, favorVar, favorCap, note, takes, gives }` lets the player offer curated catalog items (`takes`: `[{ id, max, ask, cue, when }]`, read from `window.TRADE_DATA` with worn and keep-tagged items excluded via `window.Discard`) and lets the companion part with curated items (`gives`: `[{ id, max, tier: "token"|"earned", cue, when }]`). When the player carries matching items, the console shows an `Offer:` chip row above the input box. The AI tags accepted gifts with `[TOOK: <id>]` and parting items with `[GAVE: <id>]` (at most one item kind taken and one item given per visit); `rp.js` derives `rp_took_id`, `rp_took_qty`, `rp_gave_id`, `rp_gave_qty` and `rp_gave_earned` from `session.turns` so deleting or regenerating a reply undoes them. Free `token` items respect `cooldownDays` on `cooldownVar`; `earned` items also require `favorVar` credit (gained from the retail copper value of accepted `takes` items) to cover the item's retail value, hiding `[GAVE: …]` completely when on cooldown or over budget. Call `*gosub_scene equipment rp_reset_exchange` on the roleplay page, and `*gosub_scene equipment rp_settle_exchange "<cooldownVar>" "<favorVar>" <favorCap>` on the `*_after` page (`lina_supper` in `rp-characters/lina_verner.js` and `lina_verner.txt lv_supper_after` is the first).
+- The game variables are `rp_active_scene`, `rp_encounter_rating`, `rp_escalated`, `rp_took_*`, `rp_gave_*` and `rp_world_id`, in `startup_parts/41_gear_shop_and_companion_state.txt`. `rp_world_id` is set once per playthrough and keeps each save's memories apart.
 
-## 2. Characters and scenes (rp-data.js)
+## 2. Characters and scenes (`rp-characters/*.js` & `rp-data.js`)
 
-A **character** (`RP_CHARACTERS`) is who the companion is in every scene. A **scene** (`RP_DATA`) is one kind of visit and names its character with `character:`. `resolveSceneConfig` merges the two, and scene fields win.
+A **character** (`RP_CHARACTERS`) is who the companion is in every scene. A **scene** (`RP_DATA`) is one kind of visit and names its character with `character:`. `resolveSceneConfig` merges the two, and scene fields win. `web/mygame/rp-data.js` holds the shared registry and helpers (`RP_DATA_HELPERS`); each companion has one file in `web/mygame/rp-characters/<name>.js` holding both their character sheet and their scenes (`RP_DATA_HELPERS.add({ characters, scenes })`), loaded by a `<script>` tag in `web/mygame/index.html` after `rp-data.js` and before `rp.js`.
 
 Write the shared appearance for a return visit, using lasting traits, usual clothing, and established habits. Put a passing smell, stain, or fresh injury in the scene where it occurs. In personal or shared knowledge, tie such a detail to the event only when it matters to the account. See [Writing lore](CONTENT_WORKFLOW.md#8-writing-lore).
 
@@ -63,6 +64,7 @@ Write the shared appearance for a return visit, using lasting traits, usual clot
 | `scenePersona`, `sceneKnowledge` | Lines for this scene only, added after the character's (for example, which supper talks she has already told) |
 | `sceneScope` | Talk scenes: where the scene happens and how the game closes it, sent as `SCENE SCOPE` |
 | `menu` | Talk scenes at an inn: `[{ id, name, type: "food"\|"drink", price, desc }]`, what she can sell (rp.js `HOUSE MENU`; see section 1) |
+| `exchange` | Talk scenes (or character): curated `takes` and `gives` catalog items with cooldown and optional favor parity (rp.js `ITEM EXCHANGE`; see section 1) |
 | `undressed` | Overrides the kind's default for what the player wears in the prompt |
 | `starters`, `beats` | One-tap opening actions, and the moments the scene can move through |
 | `reciprocity`, `formatBoon`, `supportsEvaluation` | Grading, for graded kinds only |
@@ -172,7 +174,7 @@ knowledge: {
 ## 8. Checks
 
 1. **Offline first, always:** `node tools/rp_prompt_preview.js <scene id> --script <play script>`, with `--say "<line>"` to see the knowledge pulled, `--kind`, `--memory`, `--hits`, `--advisor` or `--eval` as needed. Read the system message and the turn's context as the AI will. Look for "undefined", empty sections, "you" for the player, and knowledge that doesn't match the ending.
-2. **House menu:** `node tools/rp_tab_check.js` checks the sale tags, the bill, refusals and the menu lines of the prompt offline. The paying step has play scripts (`redvein_ilyra_talk_tab_paid`, `redvein_ilyra_talk_tab_unpaid`).
+2. **House menu & item exchange:** `node tools/rp_tab_check.js` checks the sale tags, the bill, refusals and the menu lines of the prompt offline. `node tools/rp_exchange_check.js` checks `[TOOK]`/`[GAVE]` parsing, worn/keep protection, cooldowns, favor unlocking for `earned` items, refusals and prompt/turn-context lines offline. The paying and exchange steps have play scripts (`redvein_ilyra_talk_tab_paid`, `redvein_ilyra_talk_tab_unpaid`, `lina_place_roleplay_supper_exchange_*`).
 3. **Knowledge:**
    - `node tools/rp_knowledge_check.js` checks every pool and character.
    - `node tools/rp_knowledge_check.js <character> [--set flag=value] [--say "<line>"]` lists what that character can reach and what a line would send.
@@ -184,8 +186,8 @@ knowledge: {
 
 ## 9. Adding a roleplay companion or scene
 
-1. **Character:** add or reuse an entry in `RP_CHARACTERS` with `npcName`, `memory`/`threadId`, `knowsName`, `companion`, `persona`, `npcKnowledge` (third person, branched on quest flags), `worldKnowledge` (the few facts sent every turn) and `knowledge` (pools and standing). Add `profile` only if a graded scene uses it.
-2. **Scene:** add an `RP_DATA` entry with `kind`, `character`, `title`, `subtitle`, `setting`, `starters` and `beats`, plus `scenePersona`/`sceneKnowledge` for this visit's own facts.
+1. **Character & scene file:** create (or reuse) `web/mygame/rp-characters/<name>.js`, calling `RP_DATA_HELPERS.add({ characters: { ... }, scenes: { ... } })`, and add its `<script src="rp-characters/<name>.js"></script>` tag in `web/mygame/index.html` after `rp-data.js` and before `rp.js`. Give the character `npcName`, `memory`/`threadId`, `knowsName`, `companion`, `persona`, `npcKnowledge` (third person, branched on quest flags), `worldKnowledge` (the few facts sent every turn) and `knowledge` (pools and standing), plus `profile` only if a graded scene uses it.
+2. **Scenes:** in the same file's `scenes`, add each `RP_DATA` entry with `kind`, `character`, `title`, `subtitle`, `setting`, `starters` and `beats`, plus `scenePersona`/`sceneKnowledge` for this visit's own facts.
 3. **Knowledge:** link her pools and standing. Write a local pool for her place if none exists, and put entries her notes already cover in `skip`. Run `node tools/rp_knowledge_check.js <character>`.
 4. **Scene file:** the `[Roleplay]` choice and its written twin, the marker page with its `*page_break`, and the page afterwards that clears `rp_active_scene` (and reads `rp_encounter_rating` if the scene is graded).
 5. **Flags:** any fact she must remember from a quest needs a flag recorded where the quest decides it.

@@ -7799,6 +7799,9 @@
 *create locked_combat_treat_page_id 0
 *comment OVERLOADED (2026-12-05, the user): fight_setup sets this from calendar.txt calc_load (load_over_pct > 0). The player rolls initiative with disadvantage and does not go first automatically (combat_roll_initiative), and makes Dexterity saves with disadvantage (combat_dice.txt resolve_save). combat_load_banner says so at the start.
 *create combat_player_overloaded false
+*comment combat_rolled_initiative (2026-12-14, the designer): a caller sets this true for a fight where everyone rolls for the first turn and nobody has advantage: the player does not go first
+*comment automatically, and the enemies get no advantage on their attacks (combat_enemy_advantage does both). fight_cleanup clears it.
+*create combat_rolled_initiative false
 *create combat_save_dmg_type ""
 *create combat_philter_turns 0
 *create combat_stun_stop false
@@ -11703,6 +11706,17 @@
 *create rp_tab_food "none"
 *create rp_tab_drink "none"
 *create rp_tab_summary ""
+*comment Item exchange of a roleplay talk with `exchange` (rp.js ITEM EXCHANGE writes these; equipment.txt rp_settle_exchange settles them).
+*create rp_took_id "none"
+*create rp_took_qty 0
+*create rp_gave_id "none"
+*create rp_gave_qty 0
+*create rp_gave_earned false
+*create rp_exch_allowed false
+*create rp_exch_worn false
+*create rp_exch_favor_var ""
+*create rp_exch_day_var ""
+*create rp_exch_favor_cur 0
 *create rp_world_id ""
 
 
@@ -12688,6 +12702,9 @@
 *create lv_visit_page 0
 *create lv_woke_day 0
 *create lv_visit_log ""
+*comment lv_rp_gift_day: the day Lina last gave an item during a roleplay supper. lv_rp_favor: copper credit from things brought to her (capped at 30).
+*create lv_rp_gift_day 0
+*create lv_rp_favor 0
 *comment ====================================================================================
 *comment HORN & HIDE (Oxworth village quest, hartwell/oxworth/horn_and_hide.txt)
 *comment Stage 0: not started; 1: met Daven / heard offer; 2: contract active (hunt + Vera);
@@ -14112,6 +14129,20 @@
 *create dg_seen_dab_j1 false
 *create dg_mark_dab_j1 false
 *create dg_done_dab_j1 false
+*create dg_seen_dab_r2 false
+*create dg_mark_dab_r2 false
+*create dg_done_dab_r2 false
+*create dg_seen_dab_r7 false
+*create dg_mark_dab_r7 false
+*create dg_done_dab_r7 false
+*create dg_seen_dab_j2 false
+*create dg_mark_dab_j2 false
+*create dg_done_dab_j2 false
+*comment The Hall of Scales (dab_r2): its two coffin skeletons ("here", "up" once risen and left behind, "dead"; never back at a refill), and the potion taken from its tables.
+*create dab_r2_guards "here"
+*create dab_r2_potion false
+*comment The Gallery (dab_r7): the lever pulled and the bridge down across the hall. It stays down.
+*create dab_bridge_down false
 *comment Caldby's hub (harwick/caldby/caldby.txt): cb_seen is true after the first visit, cb_arrival_seen after the first walk in from overworld tile cb.
 *create cb_seen false
 *create cb_arrival_seen false

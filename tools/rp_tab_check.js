@@ -22,6 +22,7 @@ global.addEventListener = noop;
 require(path.join(__dirname, "rp_knowledge_load.js"))(GAME);
 require(path.join(__dirname, "rp_schedules_load.js"))(GAME);
 require(path.join(GAME, "rp-data.js"));
+require(path.join(__dirname, "rp_characters_load.js"))(GAME);
 require(path.join(GAME, "rp.js"));
 const RP = global.RPEngine;
 

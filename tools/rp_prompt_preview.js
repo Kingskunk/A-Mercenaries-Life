@@ -81,10 +81,14 @@ global.document = { body: null, addEventListener: noop, getElementById: () => nu
 global.MutationObserver = function () { this.observe = noop; this.disconnect = noop; };
 global.addEventListener = noop;
 
-// The knowledge pools and weekly schedules first (rp.js reads window.RPKnowledge and window.RPSchedules), in the page's order.
+// The catalog, discard rules, knowledge pools and weekly schedules first, in the page's order.
+require(path.join(GAME, "discard-data.generated.js"));
+global.Discard = require(path.join(GAME, "discard.js"));
+require(path.join(GAME, "trade-data.generated.js"));
 require(path.join(__dirname, "rp_knowledge_load.js"))(GAME);
 require(path.join(__dirname, "rp_schedules_load.js"))(GAME);
 require(path.join(GAME, "rp-data.js"));
+require(path.join(__dirname, "rp_characters_load.js"))(GAME);
 require(path.join(GAME, "rp.js"));
 const RP = global.RPEngine;
 if (!RP || !RP.buildSystemPrompt) { console.error("rp.js did not expose buildSystemPrompt (RPEngine)."); process.exit(2); }

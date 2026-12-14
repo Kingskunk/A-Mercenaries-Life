@@ -59,7 +59,7 @@ for (const key of Object.keys(MAPS)) {
     if (/^\*label \w+_menu\s*$/.test(ln)) return;   // a place may keep its choices under its own *_menu label (Bark's Glade): still the same place
     if (/^\*label /.test(ln)) { cur = null; return; }
     if (!cur) return;
-    const opt = /^\s*# (.*)$/.exec(ln);
+    const opt = /^\s*(?:\*if\b[^#]*\)\s*)?# (.*)$/.exec(ln);   // an option may carry its *if on the same line
     if (opt) {
       lastOption = opt[1]; lastWasMove = false;
       if (/^Go\b/.test(lastOption) && /\b(north(?:east|west)?|south(?:east|west)?|east|west)\b/i.test(lastOption)) goOptions.push({ place: cur, text: lastOption, move: false });

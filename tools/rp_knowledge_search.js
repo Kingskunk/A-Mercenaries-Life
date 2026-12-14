@@ -38,6 +38,7 @@ global.MutationObserver = function () { this.observe = noop; this.disconnect = n
 global.addEventListener = noop;
 require(path.join(__dirname, "rp_knowledge_load.js"))(GAME);
 require(path.join(GAME, "rp-data.js"));
+require(path.join(__dirname, "rp_characters_load.js"))(GAME);
 require(path.join(GAME, "rp.js"));
 const RP = global.RPEngine;
 if (threshold === null) threshold = RP.KNOWLEDGE_SEMANTIC_THRESHOLD;

@@ -352,7 +352,7 @@ This file records current mechanics, variables, subroutines, and architectural c
 ## 11. Balance Data
 
 * **Fight Log (`fightlog.js`):** Passively records up to 500 fights to `localStorage` (`mp_fightlog`, exported via `fightlog_export_req`). Never writes game state.
-* **Opening Formation & Initiative:** Inside `fight_setup` (before lane seeding) and `combat_roll_initiative`: (1) the player acts first unless `combat_enemy_advantage` is set; (2) any enemy starting at range 0 is stepped to range `1` (Close) unless `combat_enemy_advantage` or `combat_opens_engaged` is set. Keep at least one frontline enemy reachable on turn 1 in standard fights.
+* **Opening Formation & Initiative:** Inside `fight_setup` (before lane seeding) and `combat_roll_initiative`: (1) the player acts first unless `combat_enemy_advantage` is set (an ambush: initiative is rolled and the enemies attack with advantage) or `combat_rolled_initiative` is set (initiative is rolled, no advantage); (2) any enemy starting at range 0 is stepped to range `1` (Close) unless `combat_enemy_advantage` or `combat_opens_engaged` is set. Keep at least one frontline enemy reachable on turn 1 in standard fights.
 * **Shared Lane Terrain & Battlefield Strip:**
   * Scenes may enable `combat_terrain1..3` (`type`, `position`, `capacity`, `blocks_los`; slot 4 exists so a spell's patch always has room, and every reader loops to `combat_terrain_slot_cap`) or set `combat_terrain_layout` (`fixed`, `random_light`, `random_standard`, `hybrid`; previewed via `combat_terrain_layout_preview`):
     * **Chokepoint (capacity 1):** An adjacent melee/reach ally blocks crossing unless the player spends movement to **Trade Places** or **Call Back**.

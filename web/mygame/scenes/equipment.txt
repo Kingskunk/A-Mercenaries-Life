@@ -7062,3 +7062,127 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
 *if ((feat_lightly_armored) or (feat_moderately_armored))
   *set apc_ok true
 *return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment REUSABLE ENGINE PRIMITIVE: SETTLE A ROLEPLAY ITEM EXCHANGE (2026-12-14)
+*comment *gosub_scene equipment rp_reset_exchange
+*comment *gosub_scene equipment rp_settle_exchange <gift_day_var> <favor_var> <favor_cap>
+*comment Inputs: rp_took_id, rp_took_qty, rp_gave_id, rp_gave_qty, rp_gave_earned, written by rp.js during a roleplay talk with
+*comment `exchange`. Re-checks ownership, worn gear and keep tags for what the companion took, adds its copper value to
+*comment <favor_var>, grants what she gave (checking favor for an earned item, stamping <gift_day_var> to campaign_day and
+*comment deducting an earned item's value), prints one receipt line, and clears the rp_* slots so a replayed page settles
+*comment nothing twice. Pass "" for <gift_day_var> or <favor_var> when a companion does not track one.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label rp_reset_exchange
+*set rp_took_id "none"
+*set rp_took_qty 0
+*set rp_gave_id "none"
+*set rp_gave_qty 0
+*set rp_gave_earned false
+*return
+
+*label rp_settle_exchange
+*params rse_day_var rse_favor_var rse_favor_cap
+*set rp_exch_day_var rse_day_var
+*set rp_exch_favor_var rse_favor_var
+*script var fv = String(stats.rp_exch_favor_var || ""); stats.rp_exch_favor_cur = (fv && Object.prototype.hasOwnProperty.call(stats, fv)) ? (Number(stats[fv]) || 0) : 0;
+*temp rse_favor rp_exch_favor_cur
+*temp rse_cap rse_favor_cap
+*if (rse_cap < 1)
+  *set rse_cap 30
+*temp rse_took_label ""
+*temp rse_gave_label ""
+*if ((not(rp_took_id = "none")) and (rp_took_qty > 0))
+  *script var D = (typeof window !== "undefined") ? window.Discard : null; var id = String(stats.rp_took_id); var r = D ? D.status(id, stats) : { ok: true, code: "ok" }; stats.rp_exch_allowed = (r.code !== "keep" && r.code !== "story" && r.code !== "unknown"); stats.rp_exch_worn = !!(D && D.worn(id, stats));
+  *if (rp_exch_allowed)
+    *gosub gear_count rp_took_id
+    *temp rse_have gear_qty
+    *temp rse_salvage (gear_kind = "salvage")
+    *if ((rp_exch_worn) and (not(rse_salvage)))
+      *set rse_have (rse_have - 1)
+    *if (rse_have > 0)
+      *temp rse_tn rp_took_qty
+      *if (rse_tn > rse_have)
+        *set rse_tn rse_have
+      *temp rse_tval gear_retail
+      *if (rse_tval < 1)
+        *set rse_tval gear_piece_herbalist
+      *if (rse_tval < 1)
+        *set rse_tval gear_piece_smith
+      *if (rse_tval < 1)
+        *set rse_tval gear_piece_game
+      *if (rse_tval < 1)
+        *set rse_tval gear_fixed_pawn
+      *if (rse_tval < 1)
+        *set rse_tval 1
+      *temp rse_ttitle gear_title
+      *if (rse_ttitle = "")
+        *set rse_ttitle gear_name
+      *comment replay-ok: rp_reset_exchange zeroes rp_took_* and rp_gave_* at the bottom of rp_settle_exchange, so a replayed page settles nothing twice.
+      *if (rse_salvage)
+        *set {gear_count_var} (gear_qty - rse_tn)
+      *else
+        *temp rse_i 0
+        *label rse_take_each
+        *if (rse_i < rse_tn)
+          *gosub sell_gear rp_took_id
+          *set rse_i (rse_i + 1)
+          *goto rse_take_each
+      *set rse_favor (rse_favor + (rse_tval * rse_tn))
+      *set rse_took_label rse_ttitle
+      *if (rse_tn > 1)
+        *set rse_took_label ((rse_ttitle & " ×") & rse_tn)
+*if ((not(rp_gave_id = "none")) and (rp_gave_qty > 0))
+  *gosub gear_info rp_gave_id
+  *if (not(gear_name = ""))
+    *temp rse_gn rp_gave_qty
+    *if ((not(gear_stack)) and (not(gear_kind = "salvage")))
+      *set rse_gn 1
+      *gosub gear_count rp_gave_id
+      *if (gear_qty > 0)
+        *set rse_gn 0
+      *gosub gear_info rp_gave_id
+    *temp rse_gval gear_retail
+    *if (rse_gval < 1)
+      *set rse_gval gear_piece_herbalist
+    *if (rse_gval < 1)
+      *set rse_gval gear_piece_smith
+    *if (rse_gval < 1)
+      *set rse_gval gear_piece_game
+    *if (rse_gval < 1)
+      *set rse_gval gear_fixed_pawn
+    *if (rse_gval < 1)
+      *set rse_gval 1
+    *temp rse_gcost (rse_gval * rse_gn)
+    *temp rse_can_grant (rse_gn > 0)
+    *if ((rp_gave_earned) and (not(rse_favor_var = "")))
+      *if (rse_favor < rse_gcost)
+        *set rse_can_grant false
+    *if (rse_can_grant)
+      *temp rse_gtitle gear_title
+      *if (rse_gtitle = "")
+        *set rse_gtitle gear_name
+      *gosub grant_gear rp_gave_id rse_gn
+      *if ((rp_gave_earned) and (not(rse_favor_var = "")))
+        *set rse_favor (rse_favor - rse_gcost)
+      *script var dv = String(stats.rp_exch_day_var || ""); if (dv && Object.prototype.hasOwnProperty.call(stats, dv)) stats[dv] = Number(stats.campaign_day) || 1;
+      *set rse_gave_label rse_gtitle
+      *if (rse_gn > 1)
+        *set rse_gave_label ((rse_gtitle & " ×") & rse_gn)
+*if (rse_favor < 0)
+  *set rse_favor 0
+*if (rse_favor > rse_cap)
+  *set rse_favor rse_cap
+*set rp_exch_favor_cur rse_favor
+*script var fv2 = String(stats.rp_exch_favor_var || ""); if (fv2 && Object.prototype.hasOwnProperty.call(stats, fv2)) stats[fv2] = Number(stats.rp_exch_favor_cur) || 0;
+*if ((not(rse_took_label = "")) and (not(rse_gave_label = "")))
+  [b][Gave: ${rse_took_label} | Received: ${rse_gave_label}][/b]
+
+*elseif (not(rse_took_label = ""))
+  [b][Gave: ${rse_took_label}][/b]
+
+*elseif (not(rse_gave_label = ""))
+  [b][Received: ${rse_gave_label}][/b]
+
+*gosub rp_reset_exchange
+*return

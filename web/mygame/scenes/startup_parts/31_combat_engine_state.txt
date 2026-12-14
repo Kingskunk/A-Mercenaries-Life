@@ -4011,6 +4011,9 @@
 *create locked_combat_treat_page_id 0
 *comment OVERLOADED (2026-12-05, the user): fight_setup sets this from calendar.txt calc_load (load_over_pct > 0). The player rolls initiative with disadvantage and does not go first automatically (combat_roll_initiative), and makes Dexterity saves with disadvantage (combat_dice.txt resolve_save). combat_load_banner says so at the start.
 *create combat_player_overloaded false
+*comment combat_rolled_initiative (2026-12-14, the designer): a caller sets this true for a fight where everyone rolls for the first turn and nobody has advantage: the player does not go first
+*comment automatically, and the enemies get no advantage on their attacks (combat_enemy_advantage does both). fight_cleanup clears it.
+*create combat_rolled_initiative false
 *create combat_save_dmg_type ""
 *create combat_philter_turns 0
 *create combat_stun_stop false
