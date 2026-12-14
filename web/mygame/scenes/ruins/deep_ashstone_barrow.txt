@@ -210,10 +210,10 @@ At the end of the first table there's a small round bottle with red liquid in it
 
 [b]◈ THE GALLERY[/b]
 *line_break
-The wooden stair comes up beside a brazier, onto a stone gallery that runs along the south wall and round to the east side. You can see the whole hall over the railing, with the coffins and the tables down below. Two old writing desks stand against the walls up here, and the dust on them is as thick as felt.
+The wooden stair comes up beside a brazier, onto a stone gallery that runs along the south wall and round to the east side. You can see the whole hall over the railing, with the coffins and the tables down below. Two old writing desks stand against the walls up here, and the dust on them is as thick as felt. In the corner between them there's an old chest@{dab_r7_chest  with its lid up|}.
 
 *if (dab_bridge_down)
-  On the east side there's a gap in the railing, and the wooden bridge runs out from it to the opening in the west wall. The lever beside it is pulled all the way down.
+  On the east side there's a gap in the railing, and the bridge runs out from it to the opening in the west wall. The lever beside it is pulled all the way down.
 *else
   On the east side there's a gap in the railing, and a long drop past it. Straight across is an opening in the west wall, much too far to jump. A wooden bridge hangs between the two, but it's up under the roof on four chains. An iron lever as long as your arm stands in the floor beside the gap.
 
@@ -221,6 +221,8 @@ The wooden stair comes up beside a brazier, onto a stone gallery that runs along
 *choice
   *if (not(dab_bridge_down)) # Pull the lever. [~5 min]
     *goto dab_r7_lever
+  *if (not(dab_r7_chest)) # Open the wooden chest. [~5 min]
+    *goto dab_r7_open_chest
   # Go south, back down to the hall floor.
     *set dg_dest "dab_r2"
     *goto dab_move
@@ -240,6 +242,29 @@ The lever is stuck fast. You have to hang your whole weight on it before it give
 Chains rattle overhead, and the bridge drops. It lands across the hall with a bang that shakes dust off the roof, one end at your feet and the other in the opening on the far side. You put one foot on the planks, then both. They hold.
 
 [b][🌉 The bridge is down][/b]
+
+*goto dab_r7_menu
+
+*comment The chest (2026-12-14, agreed with the designer): a Comprehend Languages scroll, 12 silver, and unworn linen robes that hint at the garments worn before a sacrifice. The
+*comment robes are seen and not explained, and there is nothing to take.
+*label dab_r7_open_chest
+*if (not(dab_r7_chest))
+  *set dab_r7_chest true
+  *set currency_add_amount 120
+  *gosub_scene economy currency_add
+  *gosub_scene equipment grant_gear "scroll_comprehend_languages" 1
+*set dg_mins 5
+*set dg_time_id "dab_r7_open_chest"
+*gosub_scene dungeon dg_time
+It isn't locked. On top there's a scroll in a horn case, and a cloth purse so rotten that it splits when you pick it up. You gather the coins off the bottom of the chest.
+
+Underneath, there's a pile of folded linen. It turns out to be six long white robes, all plain, with no pockets and no belts. You shake one out and hold it up. Nobody has ever worn it, and the next one down is cut for somebody a good deal shorter.
+
+You fold them up again and put them back.
+
+[b][📜 Found: 1 Comprehend Languages Scroll][/b]
+*line_break
+[b][💰 Found: 12 Silver Marks][/b]
 
 *goto dab_r7_menu
 

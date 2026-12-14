@@ -837,6 +837,11 @@ Jump into a quest:
     *gosub_scene hartwell/palmcote/lina_verner lv_week_now
     *set lv_mood_week lv_week
     *set lv_in_mood true
+    *comment Sample pack items from lina_supper `exchange.takes` so Offer chips and earned Olive Oil (18c) can be tested straight away.
+    *gosub_scene equipment grant_gear "honey" 2
+    *gosub_scene equipment grant_gear "salt" 1
+    *gosub_scene equipment grant_gear "warming_liniment" 1
+    *gosub_scene equipment grant_gear "linen" 1
     *goto_scene hartwell/palmcote/palmcote pc_return
   # 🐂 Horn & Hide (Oxworth) -- start: afternoon at The Yoke & Horn, Daven Marsh by the hearth
     *comment Open-world player arriving in Oxworth (already knows Sigrin & Bram Tallow, has seen the village places, modest coin). Daven Marsh is loud by the hearth ready to offer the contract.
@@ -1688,6 +1693,9 @@ Jump to a system's test harness:
 *set lv_meal_day 0
 *set lv_visits 0
 *set lv_woke_day 0
+*set lv_rp_talk_day 0
+*set lv_rp_gift_day 0
+*set lv_rp_favor 0
 *set pc_gb_bunk_active false
 *set pc_gb_bunk_until 0
 *set time_advance_locked false
@@ -2681,6 +2689,7 @@ Torches in your pack: ${dbw_torches}.
 *set dab_r2_guards "here"
 *set dab_r2_potion false
 *set dab_bridge_down false
+*set dab_r7_chest false
 *return
 
 *comment THE HALLWAY 12 SKELETONS (2026-12-07): the encounter page in Hallway 12 with the chosen pair, both gangs dead and the Factor's doorway open. The meeting is not
