@@ -15,13 +15,13 @@
     idPrefix: "dab_",
     labelPrefix: "dab_n_",
     backdrop: { src: "deep_ashstone_barrow.webp", x: 0, y: 0, w: 10, h: 13.92, reveal: 0.3, band: 0.4, soft: 0.08 },
-    unbuilt: ["dab_x2", "dab_r3", "dab_r4", "dab_r5", "dab_r6", "dab_j3", "dab_j4", "dab_j5", "dab_j6", "dab_j7"],   // plotted, with no page yet: take a place off this list when its page is written
+    unbuilt: ["dab_x2", "dab_r4", "dab_r5", "dab_r6", "dab_j3", "dab_j4", "dab_j5", "dab_j6", "dab_j7"],   // plotted, with no page yet: take a place off this list when its page is written
     nodes: {
       dab_x1: { x: 8.62, y: 11.13, kind: "exit" },
       dab_x2: { x: 1.95, y: 0.07, kind: "exit" },
       dab_r1: { x: 8.6, y: 10.06, kind: "room", name: "Round Chamber", area: [7.39, 8.93, 2.49, 2.43] },
       dab_r2: { x: 5.28, y: 10.24, kind: "room", name: "Hall of Scales", area: [3.22, 9.28, 3.12, 1.8] },
-      dab_r3: { x: 1.39, y: 10.61, kind: "room", area: [0.33, 8.71, 2, 3.34] },
+      dab_r3: { x: 1.39, y: 10.61, kind: "room", name: "Carved Hall", area: [0.33, 8.71, 2, 3.34] },
       dab_r4: { x: 1.72, y: 5.79, kind: "room", area: [0.03, 4.41, 4.33, 2.69] },
       dab_r5: { x: 7.36, y: 4.77, kind: "room", area: [4.45, 2.35, 5.36, 5.14] },
       dab_r6: { x: 5.16, y: 1.1, kind: "room", area: [4.25, -0.11, 1.95, 2.33] },
@@ -38,7 +38,7 @@
       ["dab_r1", "dab_j1", { bends: [[8.62, 8.05]] }],
       ["dab_r2", "dab_j1", { bends: [[5.27, 9.25], [5.29, 8.04]] }],
       ["dab_r3", "dab_j2", { bends: [[1.39, 11.84], [1.39, 12.77]] }],
-      ["dab_j3", "dab_r3"],
+      ["dab_j3", "dab_r3", "dab_r3_door_open"],
       ["dab_r4", "dab_j3", { bends: [[1.39, 6.65]] }],
       ["dab_j4", "dab_r4"],
       ["dab_j4", "dab_r5", { bends: [[5.16, 5.42], [5.9, 5.42], [6.44, 5.46], [7.13, 5.36]] }],

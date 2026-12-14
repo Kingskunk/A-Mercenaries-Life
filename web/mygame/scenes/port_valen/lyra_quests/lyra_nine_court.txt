@@ -220,6 +220,41 @@ Simeon straightens slowly, pushing his spectacles up his nose. "The flax is reve
       Simeon sets his tweezers down with a dry, wry half-smile. "Twenty years ago, the high houses blackballed me out of the customs tower for refusing to cook a shipping manifest. Angel kept my stove lit when nobody else in this city would look my way." He taps the tin box on his desk. "Besides, if old families are importing banned First Dynasty gum under my nose, I'd like to know which bastard is signing the paper."
       *goto nine_court_appraiser_visit_choice
 
+  *comment The barrow cleared before Lyra ever asked (draft: Resources & Quest/drafts/simeon_barrow_came_first.md): bone from its skeletons, and the gum in the Weeping Cavern.
+  *if ((not(nc_thread_told)) and ((dg_seen_asb_r8) and ((bone_shard > 0) or ((ab_r6_guards = "dead") or (ab_r7_guards = "dead")))))
+    # "I know where you could get both of those."
+      *set nc_thread_told true
+      "I know where you could get both of those," you tell him. "The bone and the gum. There's a place called the Ashstone Barrow, out in the forest."
+
+      Simeon puts his tweezers down. "Both of them? In one place?"
+
+      "The dead get up and walk around in there. When you break one, there's a bit of bone in the heap with violet running through it. And further down there's a cave full of mushrooms that weep black gum."
+
+      *if (bone_shard > 0)
+        You find one of the shards in your pack and put it on the bench. He slides it under the glass, next to the clipped end of the thread, and looks from one to the other for a long time.
+
+        "That's the same," he says, and he gives it back to you.
+
+      Lyra is staring at you. "What were you doing in there?"
+
+      "Having a worse week than I'd planned."
+
+      "Was there anybody else?" asks Simeon. "Anybody digging?"
+
+      *if (has_morvath_signet)
+        "There was a whole crew, and @{((ab_overheard) or ((ab_office_papers) or (ab_sev_factor))) somebody called the Factor|another man} was paying them. He's dead now, and I never got his real name."
+      *else
+        "There was a whole crew. I never got the name of the man who was paying them."
+      *if (ab_office_papers)
+
+        "He left some papers, though," you add. "They're at the bottom of my pack somewhere. I'll dig them out for you."
+
+        "Do. When I've heard from the tower, we'll sit down and go through them together."
+
+      "Somebody has to bring it into the city," says Simeon, "and they'd have to sign for it. If I can find out who signed, I might have a name for you."
+
+      *goto nine_court_appraiser_visit_choice
+
   # "Tell us when you have a name."
     "Do what you need to," you tell him. "Just let us know the moment you have a name."
 
@@ -617,9 +652,13 @@ Lyra glances up at you. "I know Alderford well enough from the march, same as yo
       Simeon rubs his sore forearm with a grimace. "Either my contact at the customs tower panicked when he saw Morvath's name on the slip and sold me out, or Morvath pays someone at the quay to flag anyone pulling their river manifests. Either way, that clerk isn't safe to lean on again."
       *goto nine_court_cellar_choice
 
+  *comment Severin already dead, with his ring in the pack. Angel names it here, and the full report waits for the next day (nc_rescue_day, read by alderford/rennick.txt rn_hub_flags).
+  *if (has_morvath_signet)
+    # "Before I go anywhere, have a look at this."
+      *goto nine_court_cellar_ring
+
   # "Simeon, stay under Angel's roof. I'll head upriver to Alderford and pull Rennick's thread."
-    *set nine_court_stage "alderford_lead"
-    *set nine_court_part1_done true
+    *gosub nine_court_cellar_done
     "You can't go back to Lantern Lane," you tell Simeon. "Stay out of sight here until we know how deep this goes."
 
     Angel gives a crisp nod. "He stays downstairs. Nobody on Lamp Stair knows he's here."
@@ -632,6 +671,69 @@ Lyra glances up at you. "I know Alderford well enough from the march, same as yo
     *page_break Back upstairs to The Open Hand...
     *goto_scene port_valen/port_valen_dredge_end cut_pawn_hub
 
+*comment Part 1 ends here, whichever way the player leaves the cellar.
+*label nine_court_cellar_done
+*set nine_court_stage "alderford_lead"
+*set nine_court_part1_done true
+*set nc_rescue_day campaign_day
+*return
+
+*label nine_court_cellar_ring
+"Before I go anywhere, have a look at this," you say. You put the gold ring down on top of the manifest, next to the name Morvath.
+
+Angel picks it up and holds it close to the lamp. A fish is cut into the black stone. She looks at it, and then she looks at you.
+
+"This is Severin Morvath's," she says. "He runs that house. Nobody else wears this crest."
+
+"He doesn't run it any more. I took that off his body."
+
+*if (nc_thread_told)
+  "The man in your barrow," says Simeon slowly. "The one who was paying for the digging."
+
+  "That's him. He never told me his name."
+*else
+  "Where?" says Lyra.
+
+  "In the Ashstone Barrow, out in the forest. He'd hired a crew to dig the place up. He never told me his name."
+
+Simeon starts to laugh, and then he holds his arm and stops. "I nearly burnt to death getting you that name," he says. "And you've been carrying it around with you."
+
+"I'm sorry, Simeon. I thought it was just a ring."
+
+"I'm an appraiser," he says. "You could have asked me."
+
+*page_break Let Lyra have her turn…
+*set nc_ring_named true
+*set nc_ring_cellar true
+*gosub nine_court_cellar_done
+*set minutes_to_pass 15
+*set time_advance_call_id "nc_cellar_ring"
+*gosub nine_court_advance_time
+Lyra hasn't taken her eyes off the ring. "Did he have my aunt killed?"
+
+*if (ab_office_papers)
+  "I don't know. There might be something in his papers. I want to read them again, now that I know whose they are."
+*else
+  "I don't know. He didn't say anything about her."
+
+"Then sit down and tell us," she says. "All of it, from the start."
+
+"Not now." Angel has her hand on Simeon's shoulder. There's fresh blood coming through his sleeve. "He needs that arm sewn up, and then he needs to sleep. Severin will still be dead tomorrow."
+
+Lyra looks at Simeon's arm. Some of the fight goes out of her. "Tomorrow, then," she tells you. "Don't make me come looking for you."
+
+"You won't have to," you promise her.
+
+*if (nc_thread_told)
+  "It had the bone and the gum, both in the same place," Simeon tells Angel, as she helps him up. "I'd like to see this barrow."
+
+  "You'd hate it," you tell him. "The stairs are terrible."
+
+Angel gives you the ring back on your way out. "I'll give you six crowns for that, when you've told her," she says quietly. "His family might pay you more, if you can stand them. That Rennick up in Alderford is clearing their cargo, so he'd know who to ask."
+
+*page_break Back upstairs to The Open Hand…
+*goto_scene port_valen/port_valen_dredge_end cut_pawn_hub
+
 *comment ====================================================================================
 *comment OPEN HAND CHECK-IN (During alderford_lead)
 *comment ====================================================================================
@@ -641,6 +743,17 @@ Lyra glances up at you. "I know Alderford well enough from the march, same as yo
 *set scenery_subplace "generic_domestic_cellar"
 *temp oh_asked_simeon false
 *temp oh_asked_lyra false
+*comment The same day as the ring: the report opens tomorrow.
+*if (nc_ring_cellar)
+  *set minutes_to_pass 5
+  *set time_advance_call_id "nc_open_hand_check"
+  *gosub nine_court_advance_time
+  The lamp is turned down low in the cellar. Simeon is asleep on a straw mattress with his arm in a clean sling, and he's snoring. Lyra is sitting on the bottom step with her chin on her hands.
+
+  "Tomorrow," she whispers. "Angel will skin us both if we wake him."
+
+  *page_break Leave them to it…
+  *goto_scene port_valen/port_valen_dredge_end cut_pawn_hub
 
 Angel gives a small nod as you slip past the wool curtain and down the steep wooden stairs. Below, Simeon sits at the oak table with a stoneware mug between his hands, his bruised arm resting in a clean sling. Lyra stands across from him, sorting through a thin stack of dockside tallies.
 
@@ -691,6 +804,9 @@ Angel gives a small nod as you slip past the wool curtain and down the steep woo
 *set nine_court_simeon_saved false
 *set nine_court_part1_done false
 *set nine_court_dev_mode false
+*set nc_rescue_day 0
+*set nc_ring_cellar false
+*set nc_thread_told false
 *set combat_player_surprise false
 *return
 

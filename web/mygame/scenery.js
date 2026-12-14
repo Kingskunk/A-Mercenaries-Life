@@ -314,7 +314,8 @@
     dab_j1: "ashstone_barrow_hallway",   // the same picture and sound as the barrow's Hallway 1 (the designer, 2026-12-14)
     dab_j2: "ashstone_barrow_hallway",
     dab_r2: "ashstone_barrow_twin_crypt",   // standing in until Rooms 2 and 7 have a picture of their own
-    dab_r7: "ashstone_barrow_twin_crypt"
+    dab_r7: "ashstone_barrow_twin_crypt",
+    dab_r3: "ashstone_barrow_twin_crypt"   // standing in, the same
   };
   var RULES = [
     function (s) { return s.sceneName === "combat" && s.scenery_combat_place ? s.scenery_combat_place : undefined; }, // a temporary combat scene keeps the location it was entered from

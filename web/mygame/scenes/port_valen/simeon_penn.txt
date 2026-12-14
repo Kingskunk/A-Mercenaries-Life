@@ -4,7 +4,8 @@
 *comment
 *comment Wired in from alderford/rennick.txt rn_lyra_grell (the papers scene runs straight on into sp_amulet) and port_valen/port_valen_middle_ward.txt mw_lantern_lane (sp_shop).
 *comment The player always has the amulet when sp_amulet runs: it comes off Severin with the ring (ab_sev_loot), the report needs the ring, and its keep tag stops it being sold, dropped or stowed.
-*comment He leaves with the amulet, which is for the way down under the Twin Crypt. Simeon has a copy of the writing. The age of the amulet and the Via Secunda are saved for a later scene.
+*comment He leaves with the amulet, which is for the way down under the Twin Crypt. Simeon has a copy of the writing. The Via Secunda come up only if the player has been in the Carved Hall (sp_walls_).
+*comment The age of the amulet and the end of the order are saved for a later scene.
 *comment ====================================================================================
 
 *comment The caller sets minutes_to_pass and time_advance_call_id.
@@ -47,6 +48,9 @@ He wraps his sleeve round his fingers and has another go. He turns it under the 
 
 "There's writing all the way round, in rings," he says. "It's nearly worn flat. Lyra's spool was new work, made an old way. This is the real thing. Somebody cut this when they still spoke the language."
 
+*comment The walls read before he ever saw the amulet: the player can tell him what it is, and he never casts Identify.
+*if (dab_murals = "read")
+  *goto sp_walls_cellar_read
 "Can you read it?"
 
 "Not a word. There isn't enough left." He reaches under the table for his satchel. "But I might be able to find out what it's for."
@@ -109,9 +113,14 @@ He takes out a thin book with a broken spine, and a tin. Inside the tin there's 
 *if (ab_x3_open)
   "I've opened it," you tell him. "There's a crypt at the bottom of that place with a big pair of doors at the far end. One of them has a hollow in it. I put that in, and they opened by themselves."
 
-  "And you walked away from them?"
+  *if (dg_seen_dab_x1)
+    "And then you went in," says Simeon.
 
-  "I came back here first."
+    "Of course I went in."
+  *else
+    "And you walked away from them?"
+
+    "I came back here first."
 *if ((dg_seen_asb_r10) and (not(ab_x3_open)))
   "I think I've seen the door," you tell him. "There's a crypt at the bottom of that place with a big pair of doors at the far end. They were shut."
 *if (not((dg_seen_asb_r10) or (ab_x3_open)))
@@ -130,9 +139,25 @@ He takes out a thin book with a broken spine, and a tin. Inside the tin there's 
 You hang on to the amulet, and Simeon pulls the lamp closer to his copy.
 
 *page_break Look at the copy with him…
-"This is still mostly holes," he says. "I need to see the same writing somewhere it hasn't been rubbed away. On a wall, or over a door. If I've got the whole letters, I can fill in the rest."
+"This is still mostly holes," he says. "I need to see the same writing somewhere it hasn't been rubbed away. On a wall, or over a door."
+
+*if (dab_murals = "seen")
+  *goto sp_walls_cellar_seen
+"And then you could read it?"
+
+"No. I don't know anybody who could. Nobody's spoken it for longer than I can guess." He pushes his spectacles up his nose. "There's a spell for that, Comprehend Languages. It isn't one of my five. But it can't read what isn't there, and most of this isn't there."
+
+*if (known_comprehend_languages)
+  "I know that one," you say. "Find me a wall, and I'll read it to you."
+
+  "I was hoping you'd find the wall," says Simeon.
+*else
+  "So I find you a wall, and somebody to cast the spell."
+
+  "Or a scroll," says Simeon.
 
 *if (ab_shrine_read = "passed")
+  *set sp_shrine_told true
   "There's a shrine down there to a god called Azhmerel," you tell him. "The Keeper of the Unrotted. One of the old emperors had his face cut off the wall."
 
   He gets you to say it twice, and writes it along the top of the sheet. "I've never heard of him. But an emperor doesn't go round cutting the face off a god unless he's afraid of the people praying to it."
@@ -193,7 +218,12 @@ You hang on to the amulet, and Simeon pulls the lamp closer to his copy.
   # "All right. What do you need me to do first?"
     "All right," you say. "What do you need me to do first?"
 
-    "@{ab_x3_open See where that door goes.|Get through that door, if you can.} And help Lyra find Grell."
+    *if (sp_walls_told = "read")
+      "Find the rest of that wall, if there is any. And help Lyra find Grell."
+    *elseif (sp_walls_told = "seen")
+      "Go back and read that wall. And help Lyra find Grell."
+    *else
+      "@{ab_x3_open See where that door goes.|Get through that door, if you can.} And help Lyra find Grell."
 
     "She'd do that without me. She doesn't care about your cult."
 
@@ -205,6 +235,313 @@ You hang on to the amulet, and Simeon pulls the lamp closer to his copy.
 
     *page_break Back upstairs to The Open Hand…
     *goto_scene port_valen/port_valen_dredge_end cut_pawn_hub
+
+*comment ====================================================================================
+*comment THE CARVED WALLS (draft: Resources & Quest/drafts/simeon_and_the_carved_walls.md). What the player found in the Carved Hall of the deep barrow (ruins/deep_ashstone_barrow.txt, dab_murals).
+*comment Four ways in: sp_walls_cellar_read (instead of Identify), sp_walls_cellar_seen (after it), and the shop's two buttons. sp_walls_told is what Simeon has heard ("seen" the pictures, "read" the writing).
+*comment It ends with something missing on purpose: one last mural deeper down, not built, holds what the Court is planning and what Severin was after. The end of the order and the age of
+*comment the amulet are saved for the Ritual scene, so nobody says either here.
+*comment sp_w_place ("cellar" or "shop") and sp_w_read are set by each way in and read by the pages after it.
+*comment ====================================================================================
+
+*label sp_walls_cellar_read
+*set sp_w_place "cellar"
+*set sp_w_read true
+"They called themselves the Via Secunda," you say.
+
+He looks up. "Who did?"
+
+"The people who made that. There's a hall under the barrow with the same writing all over the walls, and I read it."
+
+"Nobody can read this."
+
+"I had a spell for it."
+
+Simeon puts the amulet down. Then he moves the lamp, finds a clean sheet of paper, and sharpens a pencil that didn't need it. "Go on," he says. "Start at the door, and don't leave anything out."
+
+*page_break Start at the door…
+*set sp_amulet_by_walls true
+*gosub sp_amulet_time
+*goto sp_walls_story
+
+*label sp_walls_cellar_seen
+*set sp_w_place "cellar"
+*set sp_w_read false
+"I know a wall," you tell him. "There's a hall down there with this all over it, and you can see every line. I couldn't read it, but there were pictures."
+
+He reaches for another sheet of paper without taking his eyes off you. "What sort of pictures? Start at the door."
+
+*page_break Start at the door…
+*gosub sp_walls_time
+*goto sp_walls_story
+
+*label sp_walls_time
+*set minutes_to_pass 30
+*set time_advance_call_id "sp_walls"
+*gosub sp_advance
+*return
+
+*label sp_walls_shop
+*set sp_w_place "shop"
+*set sp_w_read (dab_murals = "read")
+*gosub sp_walls_time
+*if (sp_w_read)
+  "I found your writing," you tell Simeon. "Two whole walls of it, as sharp as the day it was cut."
+
+  He puts down what he's doing. "Did you copy any?"
+
+  *if (dab_murals_copied)
+    "Two rows." You hand him the sheet. "But I can do better than that. I read it."
+  *else
+    "I did better than that," you say. "I read it."
+
+  Simeon gets up and locks the shop door, both locks. He comes back with a clean sheet of paper and a pencil. "Start at the beginning," he says, "and don't leave anything out."
+*else
+  "I found your writing," you tell Simeon. "Two whole walls of it, as sharp as the day it was cut. I can't read a word, but there are pictures."
+
+  He puts down what he's doing, and he gets up and locks the shop door, both locks. "What sort of pictures?" he says. "Start at the beginning."
+
+*goto sp_walls_story
+
+*label sp_walls_story
+So you go through it one picture at a time: the city with its walls down, the dead soldiers climbing in over the rubble, and the man in the horned crown on his hill with his arms in the air. Then two more cities, and the emperor's army running away. Simeon writes as fast as he can.
+
+"A whole army of them," he says. "What stopped him?"
+
+"More of the same. Some people in hooded robes turned up with dead soldiers of their own, and they dragged him down and killed him."
+
+"Necromancers."
+
+"All of them, as far as I could tell."
+
+He stops writing for a moment. "I'd have thought somebody would mention that. You'd think there'd be a statue."
+
+*page_break Show him where the amulet comes in…
+@{(sp_w_place = "cellar") You tap the amulet.|You get the amulet out and put it on the bench.} "In the last picture on that side, the emperor's thanking them. He hangs one of these on the woman at the front. Nobody else has got one. And it opens their doors. I couldn't have got in there without it."
+
+"So it belonged to whoever was in charge." Simeon turns it over with the end of his pencil. "I suppose you would want the doors to open for her."
+
+*if (sp_amulet_by_walls)
+  He looks at his satchel, a bit sadly. "I've got a spell in there that tells you what a thing's for. I was going to surprise you with it."
+
+  "You've saved yourself the trouble."
+
+  "I've saved myself a headache," says Simeon, and he cheers up. "It takes me ten minutes, and I always lose my place."
+*else
+  "The spell never told us any of that," you say.
+
+  "It told us there was a door." He sighs. "I should have left my pearl in the tin and waited for you to look at the wall."
+
+"What did they do after that?" he asks.
+
+"They hunted people. The whole of the other wall is them breaking in on one necromancer after another, killing them, and putting the dead back in the ground. They used dead soldiers to do it, half the time, and then they buried those as well."
+
+"So they did it themselves, and they killed anybody else who did."
+
+"That's about it. I still don't know if I'd have wanted to meet them."
+
+*if (not(sp_w_read))
+  *page_break Tell him about the writing…
+  *goto sp_walls_spell
+*page_break Tell him what the writing says…
+*goto sp_walls_name
+
+*comment Only the pictures so far: he sends the player back with the right spell.
+*label sp_walls_spell
+*set sp_walls_told "seen"
+"I think the rest is in the writing," you say. "The pictures only get you so far."
+
+*if ((dab_murals_copied) and (sp_w_place = "shop"))
+  You give him the rows you copied. He lays them next to his own sheet and goes along both with the pencil. He fills in a gap, and then another one. "That's the same," he says. "So's that. They've put the same words on the amulet as they put on the wall."
+
+  "What does it say?"
+
+  "I've no idea," says Simeon. He looks delighted.
+
+"You need a spell for it. Comprehend Languages," he tells you. "It isn't one of my five. And you'd have to use it down there, standing in front of the wall."
+
+*if ((known_comprehend_languages) or (has_scroll_comprehend_languages))
+  "I've got that one @{known_comprehend_languages already|with me now}," you say.
+
+  He looks at you over his spectacles. "Then what are you doing here?"
+*else
+  "Where would I get hold of that?"
+
+  "Try the Ink & Lamp, up on the Upper Wharves. Saye sells scrolls, when he's got any. And look around while you're down there. If people worked in that place, they had to read it too."
+
+"I'll go back and read it," you tell him.
+
+*if (sp_w_place = "cellar")
+  "Read all of it. I want the dull parts as well." He blows on the ink of his copy, though it's dry already. "And then come and tell me at the shop. I'm going home."
+
+  *goto sp_amulet_menu
+"Read all of it. I want the dull parts as well."
+
+*goto sp_shop_menu
+
+*comment The second button, for a player who told him the pictures first and has read the writing since.
+*label sp_walls_shop_again
+*set sp_w_place "shop"
+*set sp_w_read true
+*gosub sp_walls_time
+"I went back down," you tell Simeon. "I can read you the wall now."
+
+He gets his notes from last time out of a drawer. He's left a space under every picture.
+
+*goto sp_walls_name
+
+*label sp_walls_name
+*if (not(sp_amulet_by_walls))
+  "They called themselves the Via Secunda," you say. "The Second Road."
+
+  Simeon writes it across the top of the page and underlines it. "I've read old papers all my life," he says, "and I've never once seen that name."
+
+"The one in the horned crown took nineteen cities in two years," you tell him. "Everybody who died in them got up again and fought for him. It won't say who he was, though. Nobody's ever supposed to write his name down."
+
+"Well, that's very helpful of them."
+
+"And they had rules. You could only raise somebody who'd agreed to it while they were alive. You couldn't hurt the living to do it. And when you'd finished, they went back in the ground."
+
+He writes those down one under the other, and he numbers them. "What if somebody broke one?"
+
+"Then they came for you. It didn't matter if you were one of their own."
+
+"I've worked for the customs house," says Simeon. "They could have done with that."
+
+*page_break Watch him read it all back…
+He pulls @{(sp_w_place = "cellar") the|his copy of the} letter to Severin over and lays it beside his notes. "'There must be bone and gum for the thread, and thread enough for the rite,'" he reads. "That sounds like their kind of work. Or it's somebody who wants it to be."
+
+"They weren't allowed to hurt anybody. Anneth's dead, and all she did was spin."
+
+"I know." He looks from the letter to the three rules and back again. "I think somebody's found a piece of this. A page out of a book, perhaps, that tells you how to make the thread. I don't think they've ever seen that wall of yours."
+
+"Would it have stopped them?"
+
+"No," says Simeon. "But I'm only guessing. I'd like them to be fools. It would make me feel better."
+*if (sp_card_shown)
+
+  "And then there's that robe," you say. "If you're raising a dead man, what do you need a live one for?"
+
+  "You don't. You'd only need the dead man." He taps the pencil against his teeth. "So it isn't that. It's something else, and somebody has to be alive for it, and I don't know what it is."
+*if (dab_r7_chest)
+
+  "I found some robes down there," you tell him. "Six of them, folded up in a chest. They were only plain linen. Nobody had ever worn them."
+
+  "What size?"
+
+  "All different sizes."
+
+  He writes that down more slowly than the rest. "The wall says they never hurt the living," you say.
+
+  "That's what they put on the wall," says Simeon.
+
+*page_break Tell him how the hall ends…
+"Was there anything about a rite?" he asks you.
+
+"Nothing. There's a piece of wall right at the end that they left bare, and then there's a stone door."
+
+*if (dab_r3_door_open)
+  "It wanted the amulet as well," you add. "It's open now. There's a stair behind it."
+*else
+  "It's got a hollow in it for the amulet, like the first one," you add. "I haven't tried it yet."
+
+"That's two doors with the same lock." Simeon reads the letter again, with his finger under the line. "Bone and gum. That's all they asked him for. Where did you find the bone?"
+
+"All over the place. There are skeletons from one end of that barrow to the other."
+
+"And the gum?"
+
+*if (dg_seen_asb_r8)
+  "There's mushrooms that weep it, down by a stream." You can see where he's going. "You don't need an amulet to get to either of them."
+*else
+  "I haven't come across any yet." You can see where he's going. "But I never needed the amulet to find bones."
+
+"So Severin could have filled a sack and gone home." He puts the pencil down. "He had no use for the amulet. Not for what's in this letter."
+
+"Then there's something else down there, and he wanted it."
+
+"And he never got to it," says Simeon.
+
+*comment The questions asked, held for this one talk.
+*set sp_w_asked_good false
+*set sp_w_asked_left false
+*set sp_w_asked_god false
+
+*label sp_walls_menu
+*choice
+  *if (not(sp_w_asked_good))
+    # "Do you think they were good people?"
+      *set sp_w_asked_good true
+      "Do you think they were good people?" you ask him. "I can't make up my mind."
+
+      "They stopped a man who was killing whole cities." He thinks about it. "And then they spent the rest of their lives breaking into cellars and killing whoever was there. I expect they'd have told you it was the same job."
+
+      "You don't sound so sure."
+
+      "I'd like to hear it from somebody in one of the cellars," says Simeon.
+
+      *goto sp_walls_menu
+  *if (not(sp_w_asked_left))
+    # "Could there be any of them left?"
+      *set sp_w_asked_left true
+      "Could there be any of them left?" you ask.
+
+      "I don't know. I couldn't even tell you when they lived." He looks @{sp_amulet_by_walls down at his notes|at the name at the top of the page}. "But there were enough of them to carve out half a hill. They must have bought lamp oil. They must have paid somebody to cut the stone."
+
+      "You think there's a bill somewhere."
+
+      "There's always a bill somewhere," he says. "I'll start looking."
+
+      *goto sp_walls_menu
+  *comment The emperor who had the face cut off comes from the shrine's lettering. Simeon may have heard about the shrine in the cellar already.
+  *if ((ab_shrine_read = "passed") and (not(sp_w_asked_god)))
+    # "I've seen their god somewhere else."
+      *set sp_w_asked_god true
+      *if (sp_shrine_told)
+        "That shrine I told you about," you say. "The god in it is theirs. Azhmerel."
+
+        "The one with his face cut off." Simeon goes through his papers until he finds the name. "Has he got a face on your wall?"
+      *else
+        "I've seen their god somewhere else," you tell him. "He's called Azhmerel. There's a shrine to him nearer the top of the barrow, and somebody's cut his face off. One of the old emperors did that."
+
+        "Has he got a face on your wall?"
+
+      "He looks like somebody's grandfather. A tired one."
+
+      Simeon draws a line between two of his notes. "So one emperor hangs a medal on them, and another one takes a chisel to their god. I'd like to know what happened in between."
+
+      *goto sp_walls_menu
+  # "So what do you need now?"
+    *goto sp_walls_end
+
+*label sp_walls_end
+*set sp_walls_told "read"
+"So what do you need now?" you ask him.
+
+"The rest of it." He turns the page round so that you can see how much of it is empty. "They've told you who they were. They haven't said what the thread's for, or what's behind those doors. If I knew that, I'd know what these people are trying to do."
+
+"They left that last bit of wall bare. They might have put the rest somewhere else."
+
+"Then find it. And take that spell down with you again." He hesitates. "If you find whatever it was that Severin wanted, bring it to me. Don't leave it down there."
+
+"You think they'll send somebody else for it?"
+
+"They had Anneth killed over some thread," says Simeon. "I don't think they'll give up because Severin's dead."
+
+*if (sp_w_place = "shop")
+  *goto sp_shop_menu
+*page_break Ask him about the amulet…
+"Do you want to hang on to the amulet, then?"
+
+"No. You'll need it more than I do." He picks it up by its cord and holds it out to you. "I only want the writing."
+
+He lays a clean sheet of paper where it was, takes a thin book with a broken spine out of his satchel, and turns to the last page. He reads a few words out loud, and black marks start to come up on the paper, one ring at a time, until the whole face of the amulet is there. Wherever the metal is worn smooth, there's a gap.
+
+"That's a good trick," you say.
+
+"It's the best one I know. I copied cargo lists by hand for nine years before somebody taught it to me." He blows on the ink, though it's dry already. "Come and see me at the shop when you've been back down. I'm going home."
+
+*goto sp_amulet_menu
 
 *comment ====================================================================================
 *comment HIS SHOP (off Lantern Lane, by day: the lane's own hours). Three jobs, one on the first visit and the others whenever the player likes.
@@ -237,6 +574,12 @@ Silver plate and other people's papers fill the cabinets along the walls, and th
   *if ((sp_card) and (not(sp_card_shown)))
     # Show him the card from Anneth's workbox. [~30 min]
       *goto sp_card_scene
+  *if ((sp_walls_told = "") and (not(dab_murals = "")))
+    # Tell him about the carved walls in the barrow. [~30 min]
+      *goto sp_walls_shop
+  *if ((sp_walls_told = "seen") and (dab_murals = "read"))
+    # Tell him what the writing on the walls says. [~30 min]
+      *goto sp_walls_shop_again
   *if (not(sp_fix_window))
     # Push the heaviest cabinet across the back window. [~45 min]
       *gosub sp_job_window
@@ -374,13 +717,27 @@ After that you clear the bench together, until there's room on it to work. The c
 He guesses. Then he takes his copy of the amulet out of a drawer and leans it against the lamp.
 
 *page_break Sit down at the bench with him…
-"I've been at this every night," he says. "So far, I can tell you four languages it isn't."
+*if (sp_walls_told = "read")
+  "I've been through every book in the place," he says. "There's no Via Secunda in any of them."
 
-"That's four you don't have to worry about."
+  "Maybe you've got the wrong books."
 
-"It's a very long list." He pushes his spectacles up his nose. "I need more of the writing. Whole letters, if you can find them."
+  "I've got eleven boxes of papers that I haven't opened yet." He pushes his spectacles up his nose. "And I still need the rest of that wall."
 
-"I'll find you some. Get some sleep in the meantime."
+  "I'll find it for you. Get some sleep in the meantime."
+*else
+  "I've been at this every night," he says. "So far, I can tell you four languages it isn't."
+
+  "That's four you don't have to worry about."
+
+  *if (sp_walls_told = "seen")
+    "It's a very long list." He pushes his spectacles up his nose. "I'd sooner you went and read me that wall."
+
+    "I will. Get some sleep in the meantime."
+  *else
+    "It's a very long list." He pushes his spectacles up his nose. "I need more of the writing. Whole letters, if you can find them."
+
+    "I'll find you some. Get some sleep in the meantime."
 
 "Come by whenever you like," says Simeon. "If I haven't worked anything out, there'll be @{sp_fix_stove tea|a chair}."
 
@@ -487,7 +844,12 @@ You read the bottom of the card again. "'Then the same again,'" you say. "They w
     *set sp_card_shown true
     "So what do we do now?" you say. "You've got a letter, a card, a spool of thread, and a robe made of paper."
 
-    "And I don't know who it's for, or where they'd do it." He nods at his copy of the amulet. "Anneth's thread is a copy of something old. The amulet isn't a copy. If anybody ever wrote down what this was for, I think it's behind that door of yours."
+    *temp sp_c_where "I think it's behind that door of yours."
+    *if (sp_walls_told = "seen")
+      *set sp_c_where "I'd start with that wall of yours."
+    *if (sp_walls_told = "read")
+      *set sp_c_where "it must be further in than that hall of yours."
+    "And I don't know who it's for, or where they'd do it." He nods at his copy of the amulet. "Anneth's thread is a copy of something old. The amulet isn't a copy. If anybody ever wrote down what this was for, ${sp_c_where}"
 
     "Then I'll go and look."
 
@@ -513,4 +875,12 @@ You read the bottom of the card again. "'Then the same again,'" you say. "They w
 *set sp_tea_day 0
 *set sp_card false
 *set sp_card_shown false
+*set sp_walls_told ""
+*set sp_amulet_by_walls false
+*set sp_shrine_told false
+*set sp_w_place ""
+*set sp_w_read false
+*set sp_w_asked_good false
+*set sp_w_asked_left false
+*set sp_w_asked_god false
 *return

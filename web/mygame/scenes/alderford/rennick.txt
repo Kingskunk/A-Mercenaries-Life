@@ -28,7 +28,8 @@
   *set nc_show_house true
 *if (has_morvath_signet)
   *comment Angel buys only once Lyra has heard, so after the first look the counter option waits for the report. Rennick's house needs him to have named it.
-  *if (((nine_court_stage = "alderford_lead") or (nine_court_stage = "rennick_house")) or (nine_court_stage = "barrow"))
+  *comment Nothing on the day of the rescue: Simeon is hurt, and the report runs on into his amulet scene, where he's had time to settle in the cellar.
+  *if ((campaign_day > nc_rescue_day) and (((nine_court_stage = "alderford_lead") or (nine_court_stage = "rennick_house")) or (nine_court_stage = "barrow")))
     *if (not(nc_ring_named))
       *set nc_show_signet true
     *if ((nc_ring_named) or (nc_cori_met))
@@ -1161,7 +1162,17 @@ Angel glances at the street door. "I've had people asking about him all over the
   *set nc_ring_held true
 Down in Angel's cellar, Simeon has a chair at the table, and Lyra sits on its edge. Angel comes down behind you and leans in the doorway.
 
-*if (nc_osric_told)
+*comment They already know whose ring it was when Angel named it in front of them (lyra_nine_court.txt nine_court_cellar_ring).
+*if (nc_ring_cellar)
+  "Well?" says Lyra. "Nobody's bleeding today. Talk."
+
+  *if (nc_osric_told)
+    "Rennick is Severin's nephew," you tell them. "He clears the cargo, and he signs off on whatever Severin sends him."
+  *elseif (nc_cori_met)
+    "Rennick is Severin's nephew," you tell them. "And Severin had a daughter. I met her. She says he took a crew into an old tomb and never came home."
+  *else
+    "All right," you say. "From the start, then."
+*elseif (nc_osric_told)
   "Rennick clears cargo for his uncle," you tell them. "Severin Morvath, head of House Morvath. He signs off on whatever Severin sends him."
 *elseif (nc_cori_met)
   "Rennick's uncle is Severin Morvath, head of House Morvath," you tell them. "I met his daughter. She says he took a crew into an old tomb and never came home."

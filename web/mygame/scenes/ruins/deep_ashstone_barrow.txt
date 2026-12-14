@@ -1,7 +1,7 @@
 *comment ====================================================================================
 *comment THE DEEP ASHSTONE BARROW (2026-12-14, the designer): the second part of the Ashstone Barrow, behind the arched doors of the Twin Crypt (ruins/ashstone_barrow.txt ab_n_x3).
 *comment A dungeon run of its own (dungeon.txt, dg_table "deep_ashstone_barrow"), drawn over web/mygame/dungeons/deep_ashstone_barrow.js. The label for place dab_r1 is dab_n_r1.
-*comment Built so far: X1, Room 1, Hallway 1, Rooms 2 and 7 (one large hall, split in two) and Hallway 2. The other places are plotted and listed as unbuilt in the map file; take each one off that list when its page is written.
+*comment Built so far: X1, Room 1, Hallway 1, Rooms 2 and 7 (one large hall, split in two), Hallway 2 and Room 3. The other places are plotted and listed as unbuilt in the map file; take each one off that list when its page is written.
 *comment It refills with the barrow (ab_respawn_days). Its flags are in startup_parts/80_ashstone_barrow.txt. Braziers light it, as they do the barrow, so the light rules are not in play.
 *comment ====================================================================================
 
@@ -47,6 +47,8 @@
   *goto dab_n_r7
 *if (dg_pos = "dab_j2")
   *goto dab_n_j2
+*if (dg_pos = "dab_r3")
+  *goto dab_n_r3
 *goto dab_n_x1
 
 *comment X1: the far end of the passage behind the arched doors.
@@ -268,7 +270,7 @@ You fold them up again and put them back.
 
 *goto dab_r7_menu
 
-*comment HALLWAY 2 (2026-12-14, the designer: nothing lives here). The far end turns north into Room 3, which has no page yet, so it is seen and not offered.
+*comment HALLWAY 2 (2026-12-14, the designer: nothing lives here). The far end turns north into Room 3.
 *label dab_n_j2
 
 [b]◈ HALLWAY 2[/b]
@@ -280,8 +282,186 @@ A brazier burns at the west end, where the passage turns north.
   # Go east, back to the bridge.
     *set dg_dest "dab_r7"
     *goto dab_move
+  # Go west, past the brazier.
+    *set dg_dest "dab_r3"
+    *goto dab_move
   # ⏳ Wait a while. [dungeon_wait]
     *goto dab_wait
+
+*comment ROOM 3 (2026-12-14, the designer): the mural room of the board getting_the_amlet_to_unlock_the_door_in_the_deep_ashstone_barrow. Two skeletons walk up and down it in
+*comment plain sight (dab_r3_guards). The player may creep up on them (Stealth DC 12): a pass takes the first strike, and a fail only loses the surprise, so in every other case
+*comment the player acts first as usual. The walls tell the story of the Via Secunda: the pictures to anyone, the hieroglyphs to Comprehend Languages (a scroll lies in the
+*comment Gallery's chest). The writing is the dark amulet's own script, whole, which is what Simeon asked for. The north end is shut by a stone door that the dark
+*comment amulet opens (dab_r3_door_open); the stair behind it leads to J3, which has no page yet.
+*label dab_n_r3
+
+[b]◈ THE CARVED HALL[/b]
+*line_break
+*if (dab_r3_guards = "here")
+  Around the corner, a pair of doors stands open on a long hall. Braziers light it from end to end. Great panels of dark stone line both walls, rounded at the top and carved from edge to edge with figures, and there are rows of hieroglyphs cut underneath. The far end is closed off by one great slab of stone.
+
+  Two skeletons are walking up and down the middle of the room, one behind the other, with rusty swords on their shoulders. They go as far as the slab, turn round, and come back. They haven't noticed you.
+  *choice
+    # Wait for them to turn, then creep up behind them.@{show_stat_hints  [DEX (Stealth) DC 12]|}
+      *goto dab_r3_creep
+    # Walk in and fight them.
+      You walk in through the doors. Both skulls turn round to look at you, and the swords come down off their shoulders.
+      *goto dab_r3_fight
+    # Go south, back into the passage.
+      *set dg_dest "dab_j2"
+      *goto dab_move
+    # ⏳ Wait a while. [dungeon_wait]
+      *goto dab_wait
+Braziers light the long hall from end to end. Great panels of dark stone line both walls, carved from edge to edge with figures, and there are rows of hieroglyphs cut underneath.
+
+*if (dab_r3_door_open)
+  At the far end, the stone door stands open in two halves, with a stair behind it.
+*else
+  A slab of stone twice your height closes off the far end. Lines are cut all over it, winding round each other like a maze, and every one of them leads in to a round hollow in the middle.
+*if (dab_r3_guards = "up")
+
+  The two skeletons have stopped walking up and down. They're standing just inside the doors, facing you, and they lift their swords.
+  *goto dab_r3_fight
+
+The bones of the two skeletons lie where they fell, in the middle of the floor.
+
+*label dab_r3_menu
+*comment The same hollow and the same amulet as the arched doors of the Twin Crypt.
+*temp dab_r3_cl_can false
+*temp dab_r3_cl_tag ""
+*if (dab_murals = "seen")
+  *gosub_scene dungeon dg_spell_source "comprehend_languages" "Comprehend Languages" 20 "ritual"
+  *set dab_r3_cl_can dg_ss_can
+  *set dab_r3_cl_tag dg_ss_tag
+*choice
+  *if (dab_murals = "") # Study the carvings on the walls. [~20 min]
+    *goto dab_r3_study
+  *if (dab_r3_cl_can) # [${dab_r3_cl_tag}] Read the hieroglyphs by magic.
+    *goto dab_r3_read
+  *if ((sp_home_day > 0) and ((not(dab_murals = "")) and (not(dab_murals_copied)))) # Copy some of the writing for Simeon. [~20 min]
+    *goto dab_r3_copy
+  *if ((has_factors_amulet) and (not(dab_r3_door_open))) # Press the amulet into the hollow in the slab. [~5 min]
+    *goto dab_r3_door
+  # Go south, back into the passage.
+    *set dg_dest "dab_j2"
+    *goto dab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto dab_wait
+
+*label dab_r3_creep
+*gosub_scene dice_engine roll_skill_check 12 "stealth" "" "" "" "" ""
+*if (check_success)
+  You wait by the door until they turn their backs, and you follow them up the hall, stepping when they step. Neither of them looks round. You're right behind the second one when it reaches the slab.
+
+  *set advantage true
+  *set combat_player_surprise true
+  [b][🗡️ Unnoticed: the skeletons lose the first turn and you strike with advantage][/b]
+*else
+  You wait by the door until they turn their backs, and you follow them up the hall. Halfway there, you kick a loose stone, and it goes skipping across the floor. Both of them stop, and turn round.
+*goto dab_r3_fight
+
+*comment THE BATTLEFIELD, from the battle map: the alcoves down both sides give cover where the player stands.
+*label dab_r3_fight
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_type "cover"
+*set combat_terrain1_position 3
+*set combat_is_nonlethal false
+*set combat_lib_1 "skeleton"
+*set combat_lib_2 "skeleton"
+*gosub_scene dungeon dg_fight_prep
+*set combat_player_can_die true
+*set combat_no_morale true
+*gosub_scene combat fight_library
+*set combat_player_can_die false
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_enemy_epithet "the skeletons in the barrow"
+  *goto_scene death death_screen
+*if (combat_outcome = "rescued")
+  *set dab_r3_guards "up"
+  You go down hard, and the dark closes over you. When you come to, a long time has passed, and you're lying in the passage outside. You get up slowly.
+  *gosub_scene dungeon dg_blackout
+  *goto dab_here
+*if (combat_outcome = "fled")
+  *set dab_r3_guards "up"
+  You break away and run for the passage. They come after you as far as the doors, and there they stop.
+  *goto dab_step_back
+*comment One Bone Shard a skeleton, given with their deaths so a replay never gives it twice.
+*if (not(dab_r3_guards = "dead"))
+  *set dab_r3_guards "dead"
+  *set bone_shard + 2
+The last skeleton goes down in a clatter of bones, and the hall is quiet. You pick the two violet-veined splinters out of what's left of them.
+
+[b][🦴 Gained: 2 Bone Shards][/b]
+
+*goto dab_r3_menu
+
+*comment The carvings (the designer's story, 2026-12-14): relief cut into the stone itself, with no paint and no color anywhere, so nothing here is told apart by its color. The player always has the dark amulet by now: it opened the doors.
+*label dab_r3_study
+*if (dab_murals = "")
+  *set dab_murals "seen"
+*set dg_mins 20
+*set dg_time_id "dab_r3_study"
+*gosub_scene dungeon dg_time
+You start at the doors and work your way up the right-hand side. The figures stand right out from the stone, and some of them are cut so deep that you could get your fingers in behind them. Old cobwebs hang across the corners.
+
+The first panel is a city with its walls knocked down. Dead soldiers are climbing in over the rubble, hundreds of them, each one no bigger than your thumb. A tall man in a horned crown stands on a hill behind them with his arms in the air. In the next one he's doing it to another city, and then to another. An emperor's army runs away from him in all three.
+
+Then a small band of men and women in hooded robes come over the hill, with dead soldiers of their own. They drag the man in the crown down and kill him. In the last panel on this wall, the emperor has got down off his horse to thank them, and he's hanging something over the head of the woman in front, a disc on a cord. You take out the amulet and hold it up next to hers. It's the same, right down to the rings of tiny marks.
+
+*page_break Look at the other wall…
+The left-hand wall is about what they did next. First they kneel in front of a god, who sits with a sword across his knees. @{dg_seen_asb_r5 You've seen him before, in the shrine upstairs, but nobody has taken a chisel to this one. He has an old man's face, and he looks tired.|He has an old man's face, and he looks tired.}
+
+After that they go hunting. It's a different place every time, in the mountains, or a desert, or down in the hold of a ship, and there's always somebody there with a crowd of corpses on their feet. The people in robes break in and kill whoever it is. Then they put the corpses back in the ground. In some of the panels they've brought dead soldiers along to help, and those get buried again too.
+
+So they were necromancers, and they spent their lives killing other necromancers. You aren't sure whose side that puts them on.
+
+The last panel has been smoothed flat and left bare. The hieroglyphs run under all the rest, and they're the same ones that go round the amulet. Here they're as sharp as the day they were cut. You can't read any of it, though.
+
+*goto dab_r3_menu
+
+*label dab_r3_read
+*gosub_scene dungeon dg_spell_source "comprehend_languages" "Comprehend Languages" 20 "ritual"
+*gosub_scene dungeon dg_spell_cast "comprehend_languages"
+*set dg_mins 20
+*if (dg_ss_cost = "ritual")
+  *set dg_mins 30
+*set dg_time_id "dab_r3_read"
+*gosub_scene dungeon dg_time
+*set dab_murals "read"
+You say the words and look at the wall again, and now you can read it.
+
+They called themselves the Via Secunda, the Second Road, and they served Azhmerel, the Keeper of the Unrotted.@{(ab_shrine_read = "passed")  That's the name from the shrine upstairs.|} They were founded after the man in the horned crown was dead. He took nineteen cities in two years, and everybody who died in them got up again and fought for him. The wall doesn't give his name. It says that nobody is ever to write it down.
+
+The emperor let them go on raising the dead, as long as they hunted down anyone else who tried it. They had three rules, carved larger than everything else. They could only raise people who had agreed to it while they were alive. They couldn't hurt the living to do it. And when the work was finished, the dead went back in the ground. If you broke a rule they came for you, even if you were one of their own.
+
+They must have been good at it. The last line says there isn't a rogue necromancer left alive anywhere in Caldren.
+
+*goto dab_r3_menu
+
+*label dab_r3_door
+*set dab_r3_door_open true
+*set dg_mins 5
+*set dg_time_id "dab_r3_door"
+*gosub_scene dungeon dg_time
+The amulet goes in with a click. Blue light comes up all round the edge of it and runs out along the lines, turning every corner, until the whole maze is shining so brightly that you have to squint. The floor starts to shake. Grit comes down off the ceiling, and the coals jump in the braziers.
+
+Then the slab splits straight down the middle. You grab the amulet as it drops out, and the two halves swing back on hinges, as easily as a pair of wooden doors. The rumbling stops. The blue light fades out of the lines, and behind the door there's a stair.
+
+[b][🚪 The stone door is open][/b]
+
+*goto dab_r3_menu
+
+*label dab_r3_copy
+*set dab_murals_copied true
+*set dg_mins 20
+*set dg_time_id "dab_r3_copy"
+*gosub_scene dungeon dg_time
+You copy out the row under the emperor and the amulet, one sign at a time, and then the row under the god as well, to be on the safe side. It isn't neat. Simeon said it didn't have to be.
+
+[b][📜 You have a copy of the writing for Simeon][/b]
+
+*goto dab_r3_menu
 
 *comment ------------------------------------------------------------------------------------
 *comment DUNGEON HOOKS called from dungeon.txt by dg_table "deep_ashstone_barrow".
@@ -301,6 +481,7 @@ A brazier burns at the west end, where the passage turns north.
 *set dg_done_dab_r2 false
 *set dg_done_dab_r7 false
 *set dg_done_dab_j2 false
+*set dg_done_dab_r3 false
 *return
 
 *label dab_forget_map
@@ -316,4 +497,6 @@ A brazier burns at the west end, where the passage turns north.
 *set dg_mark_dab_r7 false
 *set dg_seen_dab_j2 false
 *set dg_mark_dab_j2 false
+*set dg_seen_dab_r3 false
+*set dg_mark_dab_r3 false
 *return

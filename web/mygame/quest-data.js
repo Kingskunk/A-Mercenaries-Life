@@ -1040,7 +1040,7 @@
         return "Dredge-End · The Open Hand";
       },
       goal: function (s) {
-        if ((s.nine_court_stage === "alderford_lead" || s.nine_court_stage === "rennick_house") && truthy(s.has_morvath_signet) && truthy(s.nc_ring_named)) return "Tell Lyra, in Angel's cellar at The Open Hand, where you found Severin Morvath's ring. Angel will buy it once Lyra has heard.";
+        if ((s.nine_court_stage === "alderford_lead" || s.nine_court_stage === "rennick_house") && truthy(s.has_morvath_signet) && truthy(s.nc_ring_named)) return (Number(s.campaign_day) <= Number(s.nc_rescue_day) ? "Come back tomorrow and tell" : "Tell") + " Lyra, in Angel's cellar at The Open Hand, where you found Severin Morvath's ring. Angel will buy it once Lyra has heard.";
         if (s.nine_court_stage === "alderford_lead") return "Travel upriver to Alderford and investigate how Rennick is clearing House Morvath's cargo onto the barges.";
         if (s.nine_court_stage === "rennick_house") return "Go up to Rennick's house on the mill bank after dark: the green door above the sawyards.";
         if (s.nine_court_stage === "barrow") {

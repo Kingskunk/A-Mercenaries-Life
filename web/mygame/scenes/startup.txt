@@ -14145,6 +14145,17 @@
 *create dab_bridge_down false
 *comment The Gallery's wooden chest opened (a scroll, 12 silver, and the folded linen robes, which are only to be seen). It never refills.
 *create dab_r7_chest false
+*create dg_seen_dab_r3 false
+*create dg_mark_dab_r3 false
+*create dg_done_dab_r3 false
+*comment The Carved Hall (dab_r3): its two patrolling skeletons ("here", "up" once they have met the player and he got away, "dead"; never back at a refill).
+*comment dab_murals: "" (not studied), "seen" (the pictures), "read" (the hieroglyphs too, by Comprehend Languages). dab_murals_copied: a copy of the writing made for Simeon.
+*comment These two are the evidence the Ritual scene reads (board getting_the_amlet_to_unlock_the_door_in_the_deep_ashstone_barrow).
+*create dab_r3_guards "here"
+*create dab_murals ""
+*create dab_murals_copied false
+*comment The stone door at the north end of the Carved Hall, opened with the dark amulet. It stays open, and it is what shows the way to J3 on the map.
+*create dab_r3_door_open false
 *comment Caldby's hub (harwick/caldby/caldby.txt): cb_seen is true after the first visit, cb_arrival_seen after the first walk in from overworld tile cb.
 *create cb_seen false
 *create cb_arrival_seen false
@@ -14311,6 +14322,11 @@
 *comment The ring. nc_ring_named: Angel has named the Morvath crest. nc_morvath_head: who holds House Morvath ("osric", "corisande", or "sold" through Angel).
 *comment nc_ring_held: reported to Lyra with the ring still in hand.
 *create nc_ring_named false
+*comment nc_ring_cellar: she named it in the cellar on the day of the rescue (lyra_nine_court.txt). nc_rescue_day: that day; the report opens the day after. nc_thread_told: Simeon has heard where
+*comment the bone and the gum come from.
+*create nc_ring_cellar false
+*create nc_rescue_day 0
+*create nc_thread_told false
 *create nc_ring_paid false
 *create nc_ring_held false
 *create nc_morvath_head "none"
@@ -14439,6 +14455,16 @@
 *create sp_tea_day 0
 *create sp_card false
 *create sp_card_shown false
+*comment The carved walls of the deep barrow. sp_walls_told: what Simeon has heard ("", "seen" the pictures, "read" the writing). sp_amulet_by_walls: the player told him what the amulet was before he
+*comment cast Identify, so he never did. sp_shrine_told: he has heard about the shrine to Azhmerel. sp_w_: where this telling happens, whether the writing was read, and the questions asked in it.
+*create sp_walls_told ""
+*create sp_amulet_by_walls false
+*create sp_shrine_told false
+*create sp_w_place ""
+*create sp_w_read false
+*create sp_w_asked_good false
+*create sp_w_asked_left false
+*create sp_w_asked_god false
 *comment --- GAME START ---
 *comment Reached the instant the *create preamble above finishes. The start menu (Begin Campaign vs. Developer,
 *comment the character presets, the combat dev-test hub) lives in dev_hub.txt, reached one-way with *goto_scene.

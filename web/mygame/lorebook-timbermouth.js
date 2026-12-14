@@ -174,6 +174,11 @@
         if (truthy(s.dg_seen_dab_r1)) {
           out.push("Behind the doors, a warm passage leads into the deep barrow, where coals burn in a round chamber with nobody there to feed them.");
         }
+        if (s.dab_murals === "seen") {
+          out.push("The carved walls of a long hall in the deep barrow tell a story. A necromancer almost brought down an emperor, until a small band in hooded robes stopped him with dead soldiers of their own. Afterward they hunted others like him. The hieroglyphs match the ones on Severin's amulet.");
+        } else if (s.dab_murals === "read") {
+          out.push("The carved walls of a long hall in the deep barrow tell the story of the Via Secunda, the Second Road, an order of necromancers who served Azhmerel. They were founded after a necromancer almost destroyed the empire, and they hunted down anyone else who raised the dead. Their leaders wore amulets like Severin's.");
+        }
         return out;
       },
       see: ["valen_reach", "longshade", "severin_morvath", "corisande_morvath", "rennick"]
