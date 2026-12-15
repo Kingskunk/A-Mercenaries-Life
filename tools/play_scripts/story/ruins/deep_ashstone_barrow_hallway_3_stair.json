@@ -1,0 +1,43 @@
+{
+ "scene": "ruins/deep_ashstone_barrow",
+ "label": "dab_here",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "requireNoDeadSpace": true,
+ "followScenes": true,
+ "note": "Hallway 3: no way north while the stone door is shut; open it with the amulet, go through to the stair, and come back. The stair down to Room 4 is tested in the overgrown_cavern scripts.",
+ "stats": {
+  "name": "Corin",
+  "campaign_day": 4,
+  "current_district": "ashstone_barrow",
+  "dg_in_run": true,
+  "dg_table": "deep_ashstone_barrow",
+  "dg_lit_here": true,
+  "hp_max": 200,
+  "hp_current": 200,
+  "dg_pos": "dab_r3",
+  "dg_from": "dab_j2",
+  "character_level": 2,
+  "ab_x3_open": true,
+  "has_factors_amulet": true,
+  "dab_bridge_down": true,
+  "dab_r2_guards": "dead",
+  "dab_r3_guards": "dead"
+ },
+ "steps": [
+  { "absent": ["through the stone door"] },
+  { "pick": "Press the amulet into the hollow" },
+  { "pick": "Go north, through the stone door" },
+  { "absent": ["Go east", "Go west"] },
+  { "pick": "Go south, back through the stone door" },
+  { "pick": "Go north, through the stone door" }
+ ],
+ "watch": ["dg_pos", "dab_r3_door_open", "dg_seen_dab_j3", "clock_time"],
+ "expect": {
+  "vars": { "dg_pos": "dab_j3", "dab_r3_door_open": true, "dg_seen_dab_j3": true },
+  "text": ["HALLWAY 3", "firelight at the bottom", "the stone door stands open in two halves"]
+ }
+}

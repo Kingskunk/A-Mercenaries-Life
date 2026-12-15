@@ -1,0 +1,47 @@
+{
+ "scene": "choicescript_stats",
+ "label": "codex_use_now",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "stats": {
+  "name": "Corin",
+  "combat_engaged": false,
+  "use_item_id": "soul_gem_filled",
+  "has_soul_gem_filled": true,
+  "spare_soul_gem_filled": 0,
+  "has_soul_gem_empty": true,
+  "spare_soul_gem_empty": 0,
+  "campaign_day": 40,
+  "fighter_second_wind_uses": 0,
+  "fighter_action_surge_uses": 0,
+  "minutes_since_rest": 600,
+  "clock_time": "09:00"
+ },
+ "steps": [],
+ "watch": [
+  "use_result",
+  "use_banner",
+  "spell_cast_toast",
+  "has_soul_gem_filled",
+  "has_soul_gem_empty",
+  "spare_soul_gem_empty",
+  "fighter_second_wind_uses",
+  "fighter_action_surge_uses",
+  "minutes_since_rest",
+  "clock_time",
+  "short_rest_uses"
+ ],
+ "note": "A filled Soul Gem used from the inventory: a fighter with Second Wind spent and tired gets Second Wind and some energy back at once, no time passes, and the gem is left as a second empty gem.",
+ "expect": {
+  "vars": {
+   "use_result": "ok",
+   "has_soul_gem_filled": false,
+   "has_soul_gem_empty": true,
+   "spare_soul_gem_empty": 1,
+   "clock_time": "09:00"
+  }
+ }
+}

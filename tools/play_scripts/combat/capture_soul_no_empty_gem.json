@@ -1,0 +1,122 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "character_level": 3,
+    "knows_capture_soul": true,
+    "has_soul_gem_empty": false,
+    "spare_soul_gem_empty": 0,
+    "combat_lib_1": "swordsman",
+    "combat_no_flee": true,
+    "combat_opens_engaged": true,
+    "combat_lib_2": "swordsman",
+    "combat_enemy2_name_override": "Big Swordsman",
+    "combat_enemy2_epithet_override": "the big swordsman",
+    "combat_enemy2_hp_override": 300
+  },
+  "watch": [
+    "combat_enemy1_soul_captured",
+    "combat_enemy1_hp",
+    "has_soul_gem_empty",
+    "spare_soul_gem_empty",
+    "has_soul_gem_filled",
+    "spare_soul_gem_filled"
+  ],
+  "_why": "Capture Soul with no empty Soul Gem: the swordsman's soul is caught, he dies, and the soul is lost. A second, very tough swordsman keeps the fight going after the first dies. Seeded, with refresh.",
+  "steps": [
+    {
+      "pick": "[Capture Soul]"
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true
+    },
+    {
+      "pick": "End your turn",
+      "optional": true
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true
+    },
+    {
+      "pick": "End your turn",
+      "optional": true
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true
+    },
+    {
+      "pick": "End your turn",
+      "optional": true
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true
+    },
+    {
+      "pick": "End your turn",
+      "optional": true
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true
+    },
+    {
+      "pick": "End your turn",
+      "optional": true
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true
+    },
+    {
+      "pick": "End your turn",
+      "optional": true
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true
+    },
+    {
+      "pick": "End your turn",
+      "optional": true
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true
+    },
+    {
+      "pick": "End your turn",
+      "optional": true
+    }
+  ],
+  "seed": 2,
+  "expect": {
+    "vars": {
+      "has_soul_gem_filled": false
+    },
+    "text": [
+      "is Soul Captured",
+      "soul slips away: no empty Soul Gem"
+    ]
+  }
+}

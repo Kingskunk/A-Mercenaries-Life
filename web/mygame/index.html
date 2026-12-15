@@ -2384,7 +2384,7 @@ button#statSidebar .turnRow,
   }
   // Active conditions on one combatant, read from per-slot "rounds left" variables (0 = none). To show a new
   // condition, add its variable suffix and label here; the game writes the value, this only reads it.
-  var CONDITION_KEYS = [["slowed", "Slowed"], ["frightened", "Frightened"], ["greased", "Greased"], ["prone", "Prone"], ["burning", "Burning"], ["wet", "Wet"], ["blinded", "Blinded"], ["paralyzed", "Paralyzed"], ["off_guard", "Off-Guard"], ["pinned", "Pinned"], ["hobbled", "Hobbled"], ["poisoned", "Poisoned"], ["dazed", "Dazed"], ["off_balance", "Off-Balance"], ["bleeding", "Bleeding"]];
+  var CONDITION_KEYS = [["slowed", "Slowed"], ["frightened", "Frightened"], ["greased", "Greased"], ["prone", "Prone"], ["burning", "Burning"], ["wet", "Wet"], ["blinded", "Blinded"], ["paralyzed", "Paralyzed"], ["off_guard", "Off-Guard"], ["pinned", "Pinned"], ["hobbled", "Hobbled"], ["poisoned", "Poisoned"], ["dazed", "Dazed"], ["off_balance", "Off-Balance"], ["bleeding", "Bleeding"], ["soul_captured", "Soul Captured"]];
   // ── Statuses (2026-11-04): every condition and effect on a combatant, for the stage's token icons and the hover card's condition line,
   // so the two never disagree. Each reads the state combat.txt keeps; nothing here decides a rule. A round-limited effect counts while
   // combat_round has not passed its last round (bane_expires_round, favored_foe_expires_round), as the hub reads them. Restrained is a
@@ -2399,7 +2399,8 @@ button#statSidebar .turnRow,
     off_guard: ["\u2020", "fear", "Off-Guard: the next attack against it has advantage"], pinned: ["\u2295", "grey", "Pinned: cannot move on its next turn"],
     hobbled: ["\u2193", "cold", "Hobbled: no Dash or Disengage"], poisoned: ["\u2620", "good", "Poisoned: disadvantage on attacks and checks"],
     dazed: ["\u2042", "gold", "Dazed: no reactions, no Dexterity to AC, disadvantage on Wisdom saves"], off_balance: ["\u21af", "amber", "Off-Balance: attacks against it have advantage"],
-    bleeding: ["\u25bc", "fire", "Bleeding: takes damage at the start of each turn"]
+    bleeding: ["\u25bc", "fire", "Bleeding: takes damage at the start of each turn"],
+    soul_captured: ["\u25c9", "fear", "Soul Captured: if it dies, its soul fills an empty Soul Gem"]
   };
   // How a combatant at 0 HP left the fight: "Fled" or "Surrendered" when its morale broke (combat.txt MORALE), "Not arrived" for a reinforcement still on its way (REINFORCEMENTS), else "Down".
   function outLabel(s, kind, slot) {
@@ -2939,6 +2940,8 @@ button#statSidebar .turnRow,
     { flag: "feature_fiend_spells", id: "burning_hands", desc: "Fiend Spells: your patron grants you Burning Hands. It is always known and takes no place among your chosen spells." },
     { flag: "feature_fiend_spells", id: "scorching_ray", desc: "Fiend Spells: your patron grants you Scorching Ray. It is always known and takes no place among your chosen spells." },
     { flag: "feature_fiend_spells", id: "command", desc: "Fiend Spells: your patron grants you Command. It is always known and takes no place among your chosen spells." },
+    // Capture Soul (2026-12-15): innate, taken from the standing stones in the Deep Ashstone Barrow; in no slot.
+    { flag: "knows_capture_soul", id: "capture_soul", desc: "Capture Soul: you took this whole from the standing stones in the Deep Ashstone Barrow. It needs no slot, no words and nothing in your hands.", origin: "Innate, from the standing stones in the Deep Ashstone Barrow." },
     // Animal Speaker (the Wild Heart barbarian, level 3): a ritual, granted, in no slot.
     { flag: "feature_animal_speaker", id: "speak_with_animals", desc: "Animal Speaker: you can cast Speak with Animals as a ritual, with no spell slot." },
     // Gloom Stalker Spells (the Gloom Stalker ranger, level 3): always prepared, in no slot, but cast with a ranger spell slot (origin overrides the pact line).

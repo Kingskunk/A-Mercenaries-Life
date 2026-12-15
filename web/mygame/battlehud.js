@@ -78,6 +78,8 @@
     already_frightened: "Target is already Frightened",
     already_paralyzed: "Every foe it can hold is already Paralyzed",
     not_humanoid: "No humanoid foe to hold",
+    no_soul_target: "No living humanoid foe",
+    already_captured: "Every foe it can take is already Soul Captured",
     already_greased: "Target's ground is already greased",
     already_temp_hp: "Already have temporary hit points",
     already_hidden: "Already hidden",
@@ -95,7 +97,7 @@
   var WHY_RANK = [
     "armor", "no_slot_1", "no_slot_2", "no_slot_3", "no_slot", "no_hm_resource", "no_favored_use", "no_free_use",
     "cannot_see", "no_engaged_foe", "already_active", "already_armed", "already_marked",
-    "already_frightened", "not_humanoid", "already_paralyzed", "already_greased", "already_temp_hp", "already_hidden", "no_room", "nothing_burning", "wearing_armor", "no_hurt_target",
+    "already_frightened", "not_humanoid", "already_paralyzed", "no_soul_target", "already_captured", "already_greased", "already_temp_hp", "already_hidden", "no_room", "nothing_burning", "wearing_armor", "no_hurt_target",
     "no_metal", "no_valid_weapon", "out_of_reach", "no_action", "no_bonus", "no_reaction"
   ];
   // Canonical fight_round_hub option order so seeded unoffered spells land where the hub places them once offered.
@@ -106,7 +108,7 @@
     "control_flames", "blade_ward", "fire_bolt", "ray_of_frost", "ray_of_sickness", "chromatic_orb", "ice_knife",
     "shocking_grasp", "eldritch_blast", "chill_touch", "vicious_mockery", "poison_spray", "acid_splash", "toll_the_dead",
     "magic_missile", "hex", "armor_of_agathys", "mage_armor", "false_life", "misty_step", "invisibility",
-    "dissonant_whispers", "cause_fear", "command", "blindness", "web", "hold_person", "faerie_fire", "hideous_laughter", "shatter", "scorching_ray", "grease", "burning_hands",
+    "dissonant_whispers", "cause_fear", "command", "blindness", "web", "hold_person", "capture_soul", "faerie_fire", "hideous_laughter", "shatter", "scorching_ray", "grease", "burning_hands",
     "thunderwave", "arms_of_hadar", "bane", "healing_word", "cure_wounds",
     "read", "help", "break_free", "dodge", "intimidate", "hide",
     "lucky", "hew", "chefs_treat", "shield", "hellish_rebuke", "absorb_elements", "riposte", "combat_inspiration", "steady_aim", "off_hand_attack", "second_wind", "hunters_mark",
@@ -349,6 +351,7 @@
         { id: "hold_person_3rd_level", label: "3rd level", whyKey: "combat_why_hold_person_3", blurb: "Bind up to two people you mark in the sidebar rigid where they stand." }
       ]
     },
+    { id: "capture_soul", group: "bonus", name: "Capture Soul", whyKey: "combat_why_capture_soul", blurb: "Take hold of a person's soul, to keep if they die." },
     { id: "faerie_fire", group: "action", name: "Faerie Fire", whyKey: "combat_why_faerie_fire", blurb: "Wash a foe and anyone beside them in clinging light." },
     {
       id: "hideous_laughter", group: "action", name: "Hideous Laughter", blurb: "Drop one foe in helpless fits of laughter.",
@@ -1090,7 +1093,9 @@
       if (up > 0 && c.upcast && c.upcast.damage_dice) svDice = scaleDice(svDice, c.upcast.damage_dice, up);
       var svFlat = c.add_casting_mod ? cmod : 0;
       if (svDice) mainBits.push(formatDiceAndMod(svDice, svFlat) + (c.damage_type ? " " + c.damage_type : ""));
-      if (c.save_ability) mainBits.push(capFirst(c.save_ability) + " save DC " + spellSaveDc(s));
+      // Capture Soul is innate, not a class spell: its DC uses the best of the three mental scores (combat_spells.txt resolve_cast_capture_soul).
+      var svDc = id === "capture_soul" ? 8 + num(s.prof_bonus) + Math.max(num(s.int_mod), num(s.wis_mod), num(s.cha_mod)) : spellSaveDc(s);
+      if (c.save_ability) mainBits.push(capFirst(c.save_ability) + " save DC " + svDc);
       if (c.half_on_save) mainBits.push("half on a save");
     } else if (c.resolution === "auto") {
       var proj = (c.projectiles || 0) + (up > 0 && c.upcast && c.upcast.projectiles ? c.upcast.projectiles * up : 0);

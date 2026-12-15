@@ -397,6 +397,15 @@
     *set spell_fact_dice_count 3
   *if (character_level >= 17)
     *set spell_fact_dice_count 4
+*if (sfl_id = "capture_soul")
+  *set spell_fact_found true
+  *set spell_fact_name "Capture Soul"
+  *set spell_fact_resolution "save"
+  *set spell_fact_save_ability "wisdom"
+  *set spell_fact_target "one"
+  *set spell_fact_condition "soul_captured"
+  *set spell_fact_only_type "humanoid"
+  *set spell_fact_reach "medium"
 *if (sfl_id = "absorb_elements")
   *set spell_fact_found true
   *set spell_fact_name "Absorb Elements"
@@ -2415,6 +2424,33 @@ ${combat_web_burn_banner}
   *gosub_scene combat_dice concentration_end "combat_player_"
 *set combat_cast_at_level 1
 *gosub_scene combat_prose print_concentration_ended_banner
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment CAPTURE SOUL (2026-12-15; THE_NINE_COURT_PLAN.md section 4): innate, from the standing stones in the Deep Ashstone Barrow (knows_capture_soul). Bonus action, no
+*comment slot, at will. One living humanoid makes a Wisdom save against 8 + proficiency + the best of the player's Intelligence, Wisdom and Charisma modifiers. A failure
+*comment leaves it Soul Captured for 10 rounds (combat_enemyN_soul_captured, src "combat_player_capture_soul"), with no repeat save. If it dies while captured, its soul
+*comment fills an empty Soul Gem (combat.txt soul_capture_check).
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*label resolve_cast_capture_soul
+*temp rcs_best int_mod
+*if (wis_mod > rcs_best)
+  *set rcs_best wis_mod
+*if (cha_mod > rcs_best)
+  *set rcs_best cha_mod
+*temp rcs_dc ((8 + prof_bonus) + rcs_best)
+You reach for ${combat_enemy_epithet} with something that isn't your hand, and close it.
+*line_break
+*temp rcs_p (("combat_enemy" & combat_active_target) & "_")
+*gosub_scene combat_dice resolve_save rcs_p "wisdom" "Wisdom" rcs_dc combat_active_target
+*comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
+*if (check_success)
+  *gosub_scene combat_dice condition_apply rcs_p "soul_captured" 10 rcs_dc "combat_player_capture_soul"
+  [b][👻 ${combat_enemy_name} is Soul Captured][/b]
+  *line_break
+*else
+  [b][💨 ${combat_enemy_name} pulls free][/b]
+  *line_break
 *return
 
 *comment One foe's Wisdom save against Hold Person, and its banners. check_success is left true when the foe is held.

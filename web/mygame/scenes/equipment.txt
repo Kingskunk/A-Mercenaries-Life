@@ -5422,6 +5422,28 @@
   *set gear_hint "Taken from the dead man in the Ashstone Barrow"
   *set gear_blurb "A disc of dark, dull metal the width of your palm, hung on a waxed cord. Its face is cut with tight rings of small marks around a hollow centre, worn nearly flat, and it stays cold however long it lies against your skin."
   *set gear_minutes 5
+*if (gi_item = "soul_gem_empty")
+  *set gear_name "empty soul gem"
+  *set gear_retail 1
+  *set gear_kind "valuable"
+  *set gear_title "Empty Soul Gem"
+  *set gear_stack true
+  *set gear_hint "Found in the Deep Ashstone Barrow"
+  *set gear_blurb "A clear stone the size of a hen's egg, cut all over with small flat faces. It's dark inside, and colder than any stone should be."
+  *set gear_minutes 5
+*if (gi_item = "soul_gem_filled")
+  *set gear_name "soul gem"
+  *set gear_retail 1
+  *set gear_kind "consumable"
+  *set gear_title "Filled Soul Gem"
+  *set gear_stack true
+  *set gear_effect "soul_rest"
+  *set gear_use_text "You close your hand round the gem and draw on what's inside it. The cold runs up your arm and out through the rest of you, and you feel as if you'd been resting for an hour. When you open your hand, the blue light is gone."
+  *set gear_use_verb "Use"
+  *set gear_eff_summary "A short rest at once, with no time passing; the gem is left empty"
+  *set gear_hint "Found in the Deep Ashstone Barrow"
+  *set gear_blurb "A clear stone the size of a hen's egg, cut all over with small flat faces. A deep blue light turns slowly inside it, and it's colder than any stone should be."
+  *set gear_minutes 5
 *if (gi_item = "pickled_hen_tankard")
   *set gear_name "damaged tankard"
   *set gear_retail 1
@@ -6464,6 +6486,15 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
         *set heartwood_last_day campaign_day
         *set training_sessions (training_sessions + 1)
         *set use_banner (((("🌰 Heartwood Fruit: +1 training session | Training " & training_sessions) & " / ") & level_up_sessions_needed))
+    *comment A filled Soul Gem (2026-12-15; THE_NINE_COURT_PLAN.md section 4): a short rest's give-back at once, with no hour passing and no short-rest use spent (free_short_rest). Refused, and kept,
+    *comment when there is nothing to give back. Once used it is an empty gem again (below, after the spend).
+    *if (gear_effect = "soul_rest")
+      *gosub_scene character_progression free_short_rest
+      *if (short_rest_gave_text = "")
+        *set use_result "full"
+        *set use_text "You're as rested as you can be. Whatever is in the gem would only go to waste."
+      *else
+        *set use_banner ("💎 Soul Gem: " & short_rest_gave_text)
     *comment A spell scroll read outside a fight (the user's scrolls, 2026-10-19): only the two that make sense out of one. The cast routines spend the scroll themselves (combat_scroll_id), inside their own replay locks, so the generic spend below is skipped for a scroll.
     *if (gear_effect = "scroll")
       *set combat_scroll_id uc_item
@@ -6490,6 +6521,8 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
       *set combat_scroll_id ""
     *if ((use_result = "ok") and (not(gear_effect = "scroll")))
       *gosub spend_consumable uc_item
+    *if ((use_result = "ok") and (gear_effect = "soul_rest"))
+      *gosub grant_gear "soul_gem_empty" 1
   *set use_locked true
   *set locked_use_page_id page_id
 *return

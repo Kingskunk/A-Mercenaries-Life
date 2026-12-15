@@ -3543,6 +3543,8 @@ ${combat_player_dmg_roll_banner}
 *comment PINNED, HOBBLED, POISONED (3.3): no save; one round off at the end of each of the bearer's turns (Off-Guard ends with its attacker's turn instead).
 *gosub condition_tick_down ct_prefix "pinned"
 *gosub condition_tick_down ct_prefix "hobbled"
+*comment SOUL CAPTURED (Capture Soul, 2026-12-15): no save; it runs down over the minute. A captured foe that dies fills an empty Soul Gem (combat.txt soul_capture_check).
+*gosub condition_tick_down ct_prefix "soul_captured"
 *comment CUNNING STRIKE'S POISON (2026-12-09, PHB'24): a Constitution save against the rogue's DC (kept in _dc) at the end of each of its turns ends it early.
 *if (({(ct_prefix & "poisoned")} > 0) and ({(ct_prefix & "poisoned_src")} = "combat_player_cunning_strike"))
   *temp ct_cs_dc {(ct_prefix & "poisoned_dc")}

@@ -253,6 +253,8 @@ window.DISCARD_DATA = {
   "iron_gap_warrant": {"kind":"valuable","keep":{"reason":"This may matter when the killer is named, and you have not settled what it means.","until":"wol_chapter_6_complete"}},
   "morvath_signet": {"kind":"valuable","keep":"A house seal like this is proof of a death, and worth something to the right person."},
   "factors_amulet": {"kind":"valuable","keep":"You mean to find out why he wore this into the barrow."},
+  "soul_gem_empty": {"kind":"valuable","keep":"A thing made to hold a soul isn't something to leave lying about."},
+  "soul_gem_filled": {"kind":"consumable","keep":"There's a soul inside it."},
   "pickled_hen_tankard": {"kind":"valuable","keep":{"reason":"This may matter when the killer is named, and you have not settled what it means.","until":"wol_chapter_6_complete"}},
   "gem_agate": {"kind":"valuable"},
   "gem_citrine": {"kind":"valuable"},

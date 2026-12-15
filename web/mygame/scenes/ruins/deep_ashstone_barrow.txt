@@ -1,7 +1,7 @@
 *comment ====================================================================================
 *comment THE DEEP ASHSTONE BARROW (2026-12-14, the designer): the second part of the Ashstone Barrow, behind the arched doors of the Twin Crypt (ruins/ashstone_barrow.txt ab_n_x3).
 *comment A dungeon run of its own (dungeon.txt, dg_table "deep_ashstone_barrow"), drawn over web/mygame/dungeons/deep_ashstone_barrow.js. The label for place dab_r1 is dab_n_r1.
-*comment Built so far: X1, Room 1, Hallway 1, Rooms 2 and 7 (one large hall, split in two), Hallway 2 and Room 3. The other places are plotted and listed as unbuilt in the map file; take each one off that list when its page is written.
+*comment Built so far: X1, Room 1, Hallway 1, Rooms 2 and 7 (one large hall, split in two), Hallway 2, Room 3, Hallway 3, Room 4, Hallway 4 and Room 5. The other places are plotted and listed as unbuilt in the map file; take each one off that list when its page is written.
 *comment It refills with the barrow (ab_respawn_days). Its flags are in startup_parts/80_ashstone_barrow.txt. Braziers light it, as they do the barrow, so the light rules are not in play.
 *comment ====================================================================================
 
@@ -49,6 +49,14 @@
   *goto dab_n_j2
 *if (dg_pos = "dab_r3")
   *goto dab_n_r3
+*if (dg_pos = "dab_j3")
+  *goto dab_n_j3
+*if (dg_pos = "dab_r4")
+  *goto dab_n_r4
+*if (dg_pos = "dab_j4")
+  *goto dab_n_j4
+*if (dg_pos = "dab_r5")
+  *goto dab_n_r5
 *goto dab_n_x1
 
 *comment X1: the far end of the passage behind the arched doors.
@@ -292,7 +300,7 @@ A brazier burns at the west end, where the passage turns north.
 *comment plain sight (dab_r3_guards). The player may creep up on them (Stealth DC 12): a pass takes the first strike, and a fail only loses the surprise, so in every other case
 *comment the player acts first as usual. The walls tell the story of the Via Secunda: the pictures to anyone, the hieroglyphs to Comprehend Languages (a scroll lies in the
 *comment Gallery's chest). The writing is the dark amulet's own script, whole, which is what Simeon asked for. The north end is shut by a stone door that the dark
-*comment amulet opens (dab_r3_door_open); the stair behind it leads to J3, which has no page yet.
+*comment amulet opens (dab_r3_door_open); the stair behind it is J3.
 *label dab_n_r3
 
 [b]◈ THE CARVED HALL[/b]
@@ -342,6 +350,9 @@ The bones of the two skeletons lie where they fell, in the middle of the floor.
     *goto dab_r3_copy
   *if ((has_factors_amulet) and (not(dab_r3_door_open))) # Press the amulet into the hollow in the slab. [~5 min]
     *goto dab_r3_door
+  *if (dab_r3_door_open) # Go north, through the stone door.
+    *set dg_dest "dab_j3"
+    *goto dab_move
   # Go south, back into the passage.
     *set dg_dest "dab_j2"
     *goto dab_move
@@ -463,6 +474,278 @@ You copy out the row under the emperor and the amulet, one sign at a time, and t
 
 *goto dab_r3_menu
 
+*comment HALLWAY 3 (2026-12-15, the designer: a plain stair, nothing lives here). Behind the Carved Hall's stone door, the stair goes down to Room 4.
+*label dab_n_j3
+
+[b]◈ HALLWAY 3[/b]
+*line_break
+Behind the stone door, a narrow passage runs north between walls of huge, rough blocks, fitted together without any mortar. Roots have pushed in through the joins and crawl along the bottom of both walls.
+
+After a few steps, the floor drops away into a flight of stairs. They go a long way down, and there's firelight at the bottom.
+*choice
+  # Go north, down the stair.
+    *set dg_dest "dab_r4"
+    *goto dab_move
+  # Go south, back through the stone door.
+    *set dg_dest "dab_r3"
+    *goto dab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto dab_wait
+
+*comment ROOM 4 (2026-12-15, the designer): a large cavern, its flagstones mostly overgrown with dirt and grass, pillars up to the roof, one of them fallen. Two stone coffins on
+*comment separate stepped platforms (west and north walls), with a brazier between them. As in Room 2, the skeletons in the coffins (dab_r4_guards) climb out as soon as the player comes
+*comment in, and initiative is rolled for everyone (combat_rolled_initiative). The cavern goes on east to Hallway 4.
+*comment The name is a stand-in (not the designer's).
+*label dab_n_r4
+
+[b]◈ THE OVERGROWN CAVERN[/b]
+*line_break
+At the bottom of the stair, the passage opens into a long cavern. Dirt and grass have spread over most of the flagstones, and only a few grey slabs still show through. Thick stone pillars stand here and there, reaching right up to the rock overhead. One of them has fallen, and it lies broken across the floor in three pieces.
+
+In the far corner to your left, a brazier burns between two stepped platforms of stone. A stone coffin lies on top of each one@{(dab_r4_guards = "here") , with its lid still on|, and their lids lie broken at the foot of the steps}. To the east, the cavern goes on into the dark.
+*if (dab_r4_guards = "here")
+
+  You've only gone a few steps when both lids slide off and crash down the steps. Two skeletons climb out of the coffins with rusty swords in their hands, and they come at you across the grass.
+  *goto dab_r4_fight
+*if (dab_r4_guards = "up")
+
+  The two skeletons are still here, standing among the pillars. They turn toward the stair as soon as they see you, and they come at you with their swords up.
+  *goto dab_r4_fight
+
+The bones of the two skeletons are scattered through the grass between the pillars.
+
+*label dab_r4_menu
+*choice
+  # Go east, deeper into the cavern.
+    *set dg_dest "dab_j4"
+    *goto dab_move
+  # Go south, back up the stair.
+    *set dg_dest "dab_j3"
+    *goto dab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto dab_wait
+
+*comment HALLWAY 4 (2026-12-15, the designer: nothing lives here yet). A slab bridge over a stream, then a ledge looking across at Room 5: a high cave with a waterfall on each
+*comment side, and a stone bridge stepping up to a raised platform with a brazier and curved standing stones carved with pictures and writing, too far off to make out. The
+*comment bridge leads up to Room 5.
+*label dab_n_j4
+
+[b]◈ HALLWAY 4[/b]
+*line_break
+At the east end of the cavern, a flat slab of stone lies across a stream. The water runs fast and clear underneath it and pours away into a black hole in the floor, where you can hear it falling for a long time.
+
+Past the stream, the ground climbs to a ledge, and you come out into a cave so high that its roof is lost in the dark. Two white waterfalls roar down the rock, one on each side, into a channel that runs all the way round the middle of the cave. Inside it stands a great rise of pale rock, like an island, and a stone bridge climbs up to it from your ledge in short, steep steps.
+
+At the top, a brazier burns beside a half circle of tall standing stones. Every one of them is carved all over with figures and rows of writing, but from down here the firelight only catches pieces of them, and you can't make out what they show.
+*choice
+  # Go east, up the bridge.
+    *set dg_dest "dab_r5"
+    *goto dab_move
+  # Go west, back across the stream.
+    *set dg_dest "dab_r4"
+    *goto dab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto dab_wait
+
+*comment ROOM 5 (2026-12-15, the designer; THE_NINE_COURT_PLAN.md section 4, "The last mural"): the island in the waterfall cave. A draugr breaks out of the stone slab
+*comment (dab_r5_draugr) and on round 2 opens grey and purple portals for two skeleton warriors. Its stats are placeholders (the wight's, 40 HP) until the designer
+*comment settles them. The fight ends when the draugr falls (combat_leader_slot), and whatever it summoned falls to dust with it, so they leave no Bone Shards.
+*comment Afterwards: the chest (coin and two empty Soul Gems; a magic item is still to be chosen), the filled Soul Gem on its stand, and the standing stones, the last mural,
+*comment which pour the spell Capture Soul into the player (knows_capture_soul). The spell itself is a later piece. The stair north goes to Hallway 5, which has no page yet.
+*comment The name is a stand-in (not the designer's).
+*label dab_n_r5
+
+[b]◈ THE STANDING STONES[/b]
+*line_break
+*if (dab_r5_draugr = "dead")
+  The bridge brings you up onto the pale rock, into the roar of the waterfalls. The braziers are still burning. The slab lies in pieces where the draugr broke out of it, and the standing stones stand behind it in a half circle@{dab_r5_stones , dark and silent|}.
+
+  To the north, a stair goes up into the dark.
+  *goto dab_r5_menu
+The bridge rises in short, wet steps, and spray from the waterfalls drifts across it. At the top, the rock is flat and pale, and the roar of the water fills your ears.
+
+Two braziers burn near the edges. In the middle lies a long slab of stone, as big as a bed, and past it there's a wooden chest, and a short stone stand with something on it that glows a deep blue. Behind them all, the tall standing stones curve in a half circle. To the north, a stair climbs away into the dark.
+*if (dab_r5_draugr = "here")
+
+  You're halfway to the chest when the stone cracks straight across. A hand comes up through the crack, then an arm, and something pushes the broken halves apart and sits up. It's a dead man in rusted mail, his skin dried tight and brown over the bones, and his eyes burn a cold blue. He reaches down beside him, comes up with a long, notched sword, and steps out to meet you.
+  *goto dab_r5_fight
+*if (dab_r5_draugr = "up")
+
+  The draugr is standing by the broken slab with his notched sword in his hand. As soon as you reach the top of the bridge, he comes at you.
+  *goto dab_r5_fight
+
+*label dab_r5_menu
+*choice
+  *if (not(dab_r5_chest)) # Open the wooden chest. [~5 min]
+    *goto dab_r5_open_chest
+  *if (not(dab_r5_gem)) # Take the glowing stone off the stand.
+    *goto dab_r5_take_gem
+  *if (not(dab_r5_stones)) # Walk over to the standing stones. [~10 min]
+    *goto dab_r5_stones_scene
+  *if ((dab_r5_stones) and (not(dab_r5_history))) # Think over what happened to you at the stones.@{show_stat_hints  [INT (History) DC 15]|}
+    *goto dab_r5_think
+  # Go south, back down the bridge.
+    *set dg_dest "dab_j4"
+    *goto dab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto dab_wait
+
+*comment THE BATTLEFIELD: the draugr alone at first; on round 2 its two skeletons step out of portals a few strides off. The fight is won when the draugr falls.
+*label dab_r5_fight
+*set combat_rolled_initiative true
+*set combat_is_nonlethal false
+*set combat_leader_slot 1
+*set combat_lib_1 "wight"
+*set combat_enemy_name_override "Draugr"
+*set combat_enemy_epithet_override "the draugr"
+*set combat_enemy_hp_override 40
+*set combat_lib_2 "skeleton"
+*set combat_enemy2_name_override "Skeleton Warrior"
+*set combat_enemy2_epithet_override "the first skeleton warrior"
+*set combat_enemy2_hp_override 10
+*set combat_enemy2_arrives 2
+*set combat_enemy2_enters_at 1
+*set combat_enemy2_arrive_line "The draugr throws out a hand. Two portals tear open in the air beside him, grey at the edges and purple in the middle, and a skeleton warrior steps out of the first one."
+*set combat_lib_3 "skeleton"
+*set combat_enemy3_name_override "Skeleton Warrior"
+*set combat_enemy3_epithet_override "the second skeleton warrior"
+*set combat_enemy3_hp_override 10
+*set combat_enemy3_arrives 2
+*set combat_enemy3_enters_at 1
+*set combat_enemy3_arrive_line "A second skeleton warrior comes out of the other portal, and both portals close behind them."
+*gosub_scene dungeon dg_fight_prep
+*set combat_player_can_die true
+*set combat_no_morale true
+*gosub_scene combat fight_library
+*set combat_player_can_die false
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_enemy_epithet "the draugr in the barrow"
+  *goto_scene death death_screen
+*if (combat_outcome = "rescued")
+  *set dab_r5_draugr "up"
+  You go down hard, and the dark closes over you. When you come to, a long time has passed, and you're lying on the ledge at the foot of the bridge. You get up slowly.
+  *gosub_scene dungeon dg_blackout
+  *goto dab_here
+*if (combat_outcome = "fled")
+  *set dab_r5_draugr "up"
+  You turn and run back down the bridge, slipping on the wet steps. The draugr stops at the top and watches you go.
+  *goto dab_step_back
+*comment The portals open as round 2 begins, so a fight that reached round 2 had its skeleton warriors (combat_round is not reset until the next fight).
+*set dab_r5_draugr "dead"
+The blue light goes out of the draugr's eyes, and this time he stays down.
+*if (combat_round > 1)
+  Every bone of the skeleton warriors he called crumbles into grey dust.
+
+*goto dab_r5_menu
+
+*label dab_r5_open_chest
+*if (not(dab_r5_chest))
+  *set dab_r5_chest true
+  *set currency_add_amount 450
+  *gosub_scene economy currency_add
+  *gosub_scene equipment grant_gear "soul_gem_empty" 2
+*set dg_mins 5
+*set dg_time_id "dab_r5_open_chest"
+*gosub_scene dungeon dg_time
+The wood has gone soft with the damp, and the lid comes up with a creak. Inside there's a heap of old coins, dark with age, and a bundle of rag that falls apart as you lift it.
+
+Two stones roll out of the rag into your hand. They're the size of hen's eggs, clear, and cut all over with small flat faces, like the one on the stand. Except that these are dark inside, and so cold that they hurt to hold.
+*if (dab_r5_stones)
+
+  You know what they are now. They're soul gems, and they're empty.
+
+[b][💰 Found: 4 Gold Crowns and 5 Silver Marks][/b]
+*line_break
+[b][💎 Found: 2 Empty Soul Gems][/b]
+
+*goto dab_r5_menu
+
+*label dab_r5_take_gem
+*if (not(dab_r5_gem))
+  *set dab_r5_gem true
+  *gosub_scene equipment grant_gear "soul_gem_filled" 1
+The stand is a short pillar of stone with a cup cut into the top. In the cup sits a clear stone the size of a hen's egg, cut all over with small flat faces, and a deep blue light turns slowly inside it.
+
+When you pick it up, it's so cold that your fingers ache. For a moment you think you feel something move against your palm, the way a bird does when you close your hand round it.
+*if (dab_r5_stones)
+
+  You know what it is now. It's a soul gem, and there's a soul inside it.
+
+[b][💎 Found: 1 Filled Soul Gem][/b]
+
+*goto dab_r5_menu
+
+*comment The last mural. Whatever is written on the stones no longer matters: the player takes in the spell itself, and the practice of centuries.
+*label dab_r5_stones_scene
+*set dab_r5_stones true
+*set knows_capture_soul true
+*set dg_mins 10
+*set dg_time_id "dab_r5_stones"
+*gosub_scene dungeon dg_time
+You walk round the broken slab toward the standing stones. Close up, they're taller than you thought, and every one is cut from top to bottom with figures and rows of writing, too worn and too strange to follow.
+
+Then you hear whispering. It's soft at first, like voices in the next room, and you can't tell where it's coming from. With every step closer it grows louder, until it's all round you, more voices than you could ever count, and you can't make out a word of it.
+
+The letters start to glow. Blue and purple light lifts off them in long streams, and every stream bends toward you. They come from all sides at once, as if you were standing in the middle of a whirlpool and everything in the cave was pouring down into you.
+
+The light hits you, and you know things. It isn't like reading. It's like remembering. You remember casting a spell for the first time, clumsily, with bone ground to powder, while the one who was dying wore a robe sewn with thread spun from bone and gum. You remember casting it again, for years, and then decades, and then hundreds of years, until there was nothing left to get wrong. In the end you didn't need the bone, or the thread, or even the words. You only had to want it.
+
+The whispering stops. The light fades out of the stones, and you're standing in front of them on your own, breathing hard. The cave looks just as it did before. But you know how to take a soul, as surely as you can make a fist.
+
+[b][✨ Learned: Capture Soul][/b]
+
+*goto dab_r5_menu
+
+*label dab_r5_think
+*set dab_r5_history true
+*gosub_scene dice_engine roll_skill_check 15 "history" "" "" "" "" ""
+*if (check_success)
+  You've heard of people learning a spell from a book, or from a teacher, after years of study. You've never heard of anyone taking one in whole, the way you just did, as if it had always been theirs.
+
+  There are old stories of it happening in the imperial bloodlines. Outside them, you can only think of a handful of accounts that anyone has ever believed.
+*else
+  You turn it over in your head, but nothing you've ever heard of comes close. You can't think of anyone it's happened to before.
+
+*goto dab_r5_menu
+
+*comment THE BATTLEFIELD: the pillars give cover, and the skeletons come from the coffins' side.
+*label dab_r4_fight
+*set combat_rolled_initiative true
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_type "cover"
+*set combat_terrain1_position 2
+*set combat_is_nonlethal false
+*set combat_lib_1 "skeleton"
+*set combat_lib_2 "skeleton"
+*gosub_scene dungeon dg_fight_prep
+*set combat_player_can_die true
+*set combat_no_morale true
+*gosub_scene combat fight_library
+*set combat_player_can_die false
+*if (combat_outcome = "player_died")
+  *set death_cause "combat"
+  *set death_enemy_epithet "the skeletons in the barrow"
+  *goto_scene death death_screen
+*if (combat_outcome = "rescued")
+  *set dab_r4_guards "up"
+  You go down hard, and the dark closes over you. When you come to, a long time has passed, and you're lying on the stair. You get up slowly.
+  *gosub_scene dungeon dg_blackout
+  *goto dab_here
+*if (combat_outcome = "fled")
+  *set dab_r4_guards "up"
+  You break away and run back up the stair. The skeletons stop at the bottom and don't come up after you.
+  *goto dab_step_back
+*comment One Bone Shard a skeleton, given with their deaths so a replay never gives it twice.
+*if (not(dab_r4_guards = "dead"))
+  *set dab_r4_guards "dead"
+  *set bone_shard + 2
+The second skeleton comes apart and drops into the grass. In each heap of bones you find one splinter shot through with fine violet veins, and you take both.
+
+[b][🦴 Gained: 2 Bone Shards][/b]
+
+*goto dab_r4_menu
+
 *comment ------------------------------------------------------------------------------------
 *comment DUNGEON HOOKS called from dungeon.txt by dg_table "deep_ashstone_barrow".
 *comment ------------------------------------------------------------------------------------
@@ -482,6 +765,10 @@ You copy out the row under the emperor and the amulet, one sign at a time, and t
 *set dg_done_dab_r7 false
 *set dg_done_dab_j2 false
 *set dg_done_dab_r3 false
+*set dg_done_dab_j3 false
+*set dg_done_dab_r4 false
+*set dg_done_dab_j4 false
+*set dg_done_dab_r5 false
 *return
 
 *label dab_forget_map
@@ -499,4 +786,12 @@ You copy out the row under the emperor and the amulet, one sign at a time, and t
 *set dg_mark_dab_j2 false
 *set dg_seen_dab_r3 false
 *set dg_mark_dab_r3 false
+*set dg_seen_dab_j3 false
+*set dg_mark_dab_j3 false
+*set dg_seen_dab_r4 false
+*set dg_mark_dab_r4 false
+*set dg_seen_dab_j4 false
+*set dg_mark_dab_j4 false
+*set dg_seen_dab_r5 false
+*set dg_mark_dab_r5 false
 *return

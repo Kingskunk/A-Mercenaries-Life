@@ -54,6 +54,8 @@
     { flag: "feature_fiend_spells", id: "burning_hands", desc: "Fiend Spells: your patron grants you Burning Hands. It is always known and takes no place among your chosen spells." },
     { flag: "feature_fiend_spells", id: "scorching_ray", desc: "Fiend Spells: your patron grants you Scorching Ray. It is always known and takes no place among your chosen spells." },
     { flag: "feature_fiend_spells", id: "command", desc: "Fiend Spells: your patron grants you Command. It is always known and takes no place among your chosen spells." },
+    // Capture Soul (2026-12-15): innate, taken from the standing stones in the Deep Ashstone Barrow; in no slot.
+    { flag: "knows_capture_soul", id: "capture_soul", desc: "Capture Soul: you took this whole from the standing stones in the Deep Ashstone Barrow. It needs no slot, no words and nothing in your hands.", origin: "Innate, from the standing stones in the Deep Ashstone Barrow." },
     // Animal Speaker (the Wild Heart barbarian, level 3): a ritual, granted, in no slot.
     { flag: "feature_animal_speaker", id: "speak_with_animals", desc: "Animal Speaker: you can cast Speak with Animals as a ritual, with no spell slot." },
     // Gloom Stalker Spells (the Gloom Stalker ranger, level 3): always prepared, in no slot, but cast with a ranger spell slot (origin overrides the pact line).

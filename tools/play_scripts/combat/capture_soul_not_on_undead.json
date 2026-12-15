@@ -1,0 +1,48 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 80,
+    "hp_max": 80,
+    "character_level": 3,
+    "knows_capture_soul": true,
+    "has_soul_gem_empty": true,
+    "spare_soul_gem_empty": 1,
+    "combat_lib_1": "skeleton",
+    "combat_no_flee": true,
+    "combat_opens_engaged": true
+  },
+  "watch": [
+    "combat_enemy1_soul_captured",
+    "combat_enemy1_hp",
+    "has_soul_gem_empty",
+    "spare_soul_gem_empty",
+    "has_soul_gem_filled",
+    "spare_soul_gem_filled"
+  ],
+  "_why": "Capture Soul works only on the living humanoid: against a skeleton it is never offered.",
+  "steps": [
+    {
+      "absent": [
+        "[Capture Soul]"
+      ]
+    },
+    {
+      "pick": "Attack with your",
+      "whileAvail": true,
+      "optional": true
+    },
+    {
+      "pick": "End your turn",
+      "optional": true
+    }
+  ],
+  "seed": 3
+}

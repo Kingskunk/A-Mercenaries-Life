@@ -1,0 +1,99 @@
+{
+  "_why": "Told at the shop after the walls, with the gem, the chest, Anneth's card and the six robes; every question asked. Nothing changes hands.",
+  "scene": "port_valen/port_valen_middle_ward",
+  "label": "mw_lantern_lane",
+  "preset": "Vanguard Line Fighter",
+  "rand": "high",
+  "followScenes": true,
+  "refresh": true,
+  "weather": "Clear",
+  "stats": {
+    "name": "Corin",
+    "gold": 0,
+    "silver": 5,
+    "copper": 0,
+    "campaign_day": 24,
+    "sp_home_day": 21,
+    "sp_shop_seen": true,
+    "current_district": "middle_ward",
+    "mw_lantern_seen": true,
+    "vane_independent_operative": true,
+    "clock_hour": 9,
+    "clock_minute": 0,
+    "clock_time": "09:00",
+    "time_period": "Morning",
+    "has_factors_amulet": true,
+    "sp_card": true,
+    "sp_card_shown": true,
+    "dab_r7_chest": true,
+    "dab_murals": "read",
+    "sp_walls_told": "read",
+    "dab_r3_door_open": true,
+    "dab_r5_stones": true,
+    "knows_capture_soul": true,
+    "dab_r5_gem": true,
+    "dab_r5_chest": true,
+    "has_soul_gem_filled": true,
+    "has_soul_gem_empty": true,
+    "spare_soul_gem_empty": 1
+  },
+  "steps": [
+    {
+      "pick": "Simeon Penn's shop"
+    },
+    {
+      "pick": "Tell him about the standing stones"
+    },
+    {
+      "pick": "What do they want the souls for"
+    },
+    {
+      "pick": "Is it wrong, me having this"
+    },
+    {
+      "pick": "Should we tell Lyra"
+    },
+    {
+      "pick": "What should I do with the gems"
+    },
+    {
+      "pick": "Go back out to Lantern Lane",
+      "absent": [
+        "Tell him about the standing stones"
+      ]
+    }
+  ],
+  "watch": [
+    "sp_stones_told",
+    "has_soul_gem_filled",
+    "has_soul_gem_empty",
+    "spare_soul_gem_empty",
+    "clock_time",
+    "campaign_day"
+  ],
+  "expect": {
+    "status": "menu",
+    "vars": {
+      "sp_stones_told": true,
+      "has_soul_gem_filled": true,
+      "clock_time": "09:30"
+    },
+    "text": [
+      "Past that second door",
+      "Do you know how rare that is",
+      "There's somebody in there",
+      "Yet,\" says Simeon",
+      "The robe on Anneth's card",
+      "Six people",
+      "a lot of people in this city",
+      "You can't give somebody their soul back",
+      "Lyra included",
+      "You told me to bring you whatever he was after",
+      "They're safest with you"
+    ],
+    "absent": [
+      "I never opened it",
+      "Clear, the size of an egg"
+    ]
+  }
+}

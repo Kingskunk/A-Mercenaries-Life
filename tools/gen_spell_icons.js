@@ -76,6 +76,9 @@ const RENAMES = {
   // a spell whose whole point is projecting a message. Another deliberate stand-in, not a match.
   message: "Action/Talk_to_the_Sentient_Amulet_Icon.webp",   // relative to ICONS/, not ICONS/Spell/
 
+  // The user's pick (2026-12-15): the library's Soul Offering art, in place of the generated Spell/Capture_Soul_Icon.png the fuzzy match would find.
+  capture_soul: "Spell/Soul_Offering_Icon.webp",
+
   // The three spells added alongside the narrative-only abilities (2026-09-28). Each needs naming
   // explicitly because there is no art in ICONS/Spell for any of them, so the fuzzy scorer in step 3
   // has nothing to match against and returns null -- the initials chip, not a wrong picture.

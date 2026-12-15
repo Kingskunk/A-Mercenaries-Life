@@ -313,16 +313,31 @@
     dab_r1: "deep_ashstone_barrow_round_chamber",
     dab_j1: "ashstone_barrow_hallway",   // the same picture and sound as the barrow's Hallway 1 (the designer, 2026-12-14)
     dab_j2: "ashstone_barrow_hallway",
-    dab_r2: "ashstone_barrow_twin_crypt",   // standing in until Rooms 2 and 7 have a picture of their own
-    dab_r7: "ashstone_barrow_twin_crypt",
-    dab_r3: "ashstone_barrow_twin_crypt"   // standing in, the same
+    dab_r2: "deep_ashstone_barrow_hall_of_scales",
+    dab_r7: "deep_ashstone_barrow_gallery",
+    dab_r3: "deep_ashstone_barrow_carved_hall",
+    dab_j3: "ashstone_barrow_stair_down",   // the same stair picture as the barrow's Hallway 7
+    dab_r4: "deep_ashstone_barrow_overgrown_cavern",
+    dab_j4: "deep_ashstone_barrow_waterfall_cave",
+    dab_r5: "deep_ashstone_barrow_standing_stones"
   };
+  // A room's picture once something in it has changed (the designer's alternates, 2026-12-15): the coffin lids broken once their skeletons are out, the bridge
+  // down, the Gallery's chest open, and the Standing Stones cleared (gem taken, chest open, stones gone dark). A state the art doesn't cover keeps the first picture.
+  function deepAshstoneKey(s) {
+    var on = function (v) { return v === true || v === "true"; };
+    var pos = s.dg_pos, base = DEEP_ASHSTONE_ROOMS[pos];
+    if (pos === "dab_r2" && s.dab_r2_guards !== "here") return on(s.dab_bridge_down) ? base + "_broken_lids_bridge_down" : base + "_broken_lids";
+    if (pos === "dab_r4" && s.dab_r4_guards !== "here") return base + "_broken_lids";
+    if (pos === "dab_r7" && on(s.dab_bridge_down) && on(s.dab_r7_chest)) return base + "_bridge_down_chest_open";
+    if (pos === "dab_r5" && on(s.dab_r5_gem) && on(s.dab_r5_chest) && on(s.dab_r5_stones)) return base + "_cleared";
+    return base;
+  }
   var RULES = [
     function (s) { return s.sceneName === "combat" && s.scenery_combat_place ? s.scenery_combat_place : undefined; }, // a temporary combat scene keeps the location it was entered from
     function (s) { return s.sceneName === "longshade/longshade_dryad" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Flùràlainn's secluded bower subplace when staying the night
     function (s) { var k = s.dg_in_run && s.dg_table === "ashstone_barrow" ? s.scenery_subplace : undefined; return k && (window.SCENERY_ART || {})[k] ? k : undefined; }, // a passing view inside a barrow room (the dive into the pool at the hidden cave mouth: ashstone_barrow_underwater_pool); without its art the room's own picture stays
     function (s) { var k = s.dg_in_run && s.dg_table === "ashstone_barrow" ? ASHSTONE_ROOMS[s.dg_pos] : undefined; return k && (window.SCENERY_ART || {})[k] ? k : undefined; }, // the Ashstone Barrow's own rooms (Coffin Hall, Hallways 1, 5, 6, 7, 9 and 12, the Webbed Hall, the Hall of Guardians, the Forgotten Shrine, the Factor's Office, the Gilded Reliquary, the crypts in Hallways 16, 18, 20 and 23, the Weeping Cavern, Hallway 25, the Emerald Artery)
-    function (s) { if (!s.dg_in_run || s.dg_table !== "deep_ashstone_barrow") return undefined; var k = DEEP_ASHSTONE_ROOMS[s.dg_pos]; return k && (window.SCENERY_ART || {})[k] ? k : "ashstone_barrow_hallway"; }, // the Deep Ashstone Barrow
+    function (s) { if (!s.dg_in_run || s.dg_table !== "deep_ashstone_barrow") return undefined; var art = window.SCENERY_ART || {}, k = deepAshstoneKey(s); if (k && !art[k]) k = DEEP_ASHSTONE_ROOMS[s.dg_pos]; return k && art[k] ? k : "ashstone_barrow_hallway"; }, // the Deep Ashstone Barrow
     function (s) { return s.dg_in_run && s.dg_table === "longshade_forest" && s.dg_pos === "lsf_r12" && (window.SCENERY_ART || {}).longshade_trampled_clearing ? "longshade_trampled_clearing" : undefined; }, // Room 12, the Trampled Clearing where Aldis lies (the forest pair until Longshade_Trampled_Clearing_Day/_Night are in /Wallpaper)
     function (s) { return s.dg_in_run && s.dg_table === "longshade_forest" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Longshade's landmark rooms and the Burning Grove's state variants; ordinary trails fall through to the forest pair
     function (s) { return s.sceneName === "Langston/wolves_of_langston_chapter_1" && s.scenery_subplace ? s.scenery_subplace : undefined; }, // Chapter 1 moves between the forest road, Langston streets, the Pickled Hen funeral and the mayor's office

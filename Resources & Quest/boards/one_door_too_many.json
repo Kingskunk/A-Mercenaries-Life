@@ -1,0 +1,2217 @@
+{
+  "title": "One Door Too Many · Hartwell",
+  "cards": [
+    {
+      "id": "notice",
+      "x": 770,
+      "y": 78,
+      "w": 490,
+      "title": "01 · One storehouse, two cellar doors",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "**Hartwell Hall → Read the Contract Board → Examine the notice about the second cellar door.**\nLevel 3+. Missing goods and a door the owner never ordered. No injury or deadline yet. Offer once on Hartwell’s board only. Respect Hall hours and its existing return path. Reading alone takes no job.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "ht_od_stage",
+          "value": "posted"
+        }
+      ]
+    },
+    {
+      "id": "leave_notice",
+      "x": 55,
+      "y": 78,
+      "w": 390,
+      "title": "Leave the sheet on the board",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "Return to the same board with no extra time, reward or journal entry. The posting stays available. Do not consume a courier slot or start a bounty.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "ht_od_stage",
+          "value": "posted"
+        }
+      ]
+    },
+    {
+      "id": "registration",
+      "x": 1585,
+      "y": 78,
+      "w": 390,
+      "title": "The counterseal requires registration",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "Check Insignia.canTake before issuing the address. On refusal, show needText and return to the board. Hartwell’s clerks register an existing disc or sell a registered one for 1 Silver Mark. Recheck on the next visit. No lead until eligible.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "ht_od_stage",
+          "value": "posted"
+        }
+      ]
+    },
+    {
+      "id": "address",
+      "x": 770,
+      "y": 416,
+      "w": 490,
+      "title": "02 · Copy the address",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "text": "With a Gault-registered Insignia, follow the lead now or later. Record the address once. Replace the posting with **Visit the oil storehouse** on Hartwell’s main street. The lead has no expiry. Osbert can still trade from the upper floor while the suspect cellar is barred.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_address"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_stage",
+          "value": "lead"
+        },
+        {
+          "type": "flag",
+          "name": "has_hall_insignia",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "hall_gault_registered",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "closed",
+      "x": 1585,
+      "y": 416,
+      "w": 390,
+      "title": "The loading doors are shut",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "Use ht_hours and ht_ok_market. Show the reason on the town button at Night, Pre-Dawn, on Hallowday or when street_life is empty. A closed visit costs nothing. Check again after the walk. Keep the lead for the next open period.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "ht_od_stage",
+          "value": "lead"
+        }
+      ]
+    },
+    {
+      "id": "offer",
+      "x": 770,
+      "y": 764,
+      "w": 490,
+      "title": "03 · Agree on the work",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "**Morning through Dusk while open.** Call calendar ensure_navigable_weather before the 5-minute local walk. Osbert Waddon offers 8 Silver Marks to make the cellar safe by capture or killing. Show the reinforced oil-jar crate, freight hoist and locked stair grille. Explain the contained visit before acceptance.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_offer"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_stage",
+          "value": "lead"
+        }
+      ]
+    },
+    {
+      "id": "later",
+      "x": 55,
+      "y": 764,
+      "w": 390,
+      "title": "Decline for now",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "Return to town with the address. A later visit gives a short reminder. Ellis has not been introduced as injured and Wilf has not been summoned. No advance payment, preparation or change of stage.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "ht_od_stage",
+          "value": "lead"
+        }
+      ]
+    },
+    {
+      "id": "commit",
+      "x": 765,
+      "y": 1152,
+      "w": 500,
+      "title": "04 · Take the job",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "**Commit here only.** Hide the address and stay inside [55–95 min on success, plus combat and any ritual]. Osbert admits a day porter was hurt on the last shift. Ellis Thacker comes from the office with a dressed arm. He sends a runner for the former night porter. The outside hour can change without closing this scene.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_commit"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_stage",
+          "value": "active"
+        }
+      ]
+    },
+    {
+      "id": "ellis",
+      "x": 55,
+      "y": 1470,
+      "w": 390,
+      "title": "Inspect the torn sleeve",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "text": "**Optional · 10 min.** Ellis shows how his sleeve stuck to the latch and tore free. He heard two taps on metal before the latch moved. Learn how to time the tally throw or the sound lure. Grant advantage on those checks. No roll and no deduction for skipping.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_ellis"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_heard_taps",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "x": 770,
+      "y": 1470,
+      "w": 490,
+      "title": "05 · See the room from safety",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "text": "At the foot of the stairs a heavy, close-barred gate separates the crew from the aisle. Two doors stand side by side just beyond it. Ellis grabbed one before the crew barred the gate. Something behind the doors scratches once, then stops. A wall lamp, a dropped tally and the gaps between the bars allow tests from safety.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_gate"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_stage",
+          "value": "doors"
+        }
+      ]
+    },
+    {
+      "id": "magic",
+      "x": 1585,
+      "y": 1470,
+      "w": 390,
+      "title": "Check for an enchantment",
+      "status": "planned",
+      "color": "#b48ce0",
+      "full": true,
+      "text": "**Optional · Detect Magic.** Both visible doors are within reach of the spell through the bars. Neither has an aura. This mimic changes shape naturally. Rule out a spell on the doors without identifying the creature. Honour an active casting for free. Otherwise use the shared cost and timing. Observe once.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_magic"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_aura_checked",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "doors",
+      "x": 770,
+      "y": 1828,
+      "w": 490,
+      "title": "06 · Which latch moved?",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "text": "Choose one test. Show the physical clues before each choice. A clean result tells you how far and how quickly the imitation moves. A miss exposes it as it retreats but costs time and the movement advantage. Apply any spell or tool at the moment of the test.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_doors"
+        }
+      ]
+    },
+    {
+      "id": "hinges",
+      "x": 55,
+      "y": 2146,
+      "w": 390,
+      "title": "Mortar in the joint",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "text": "**Investigation DC 12.** Light along the stone reveals a hinge that flexes instead of turning. A carried Hooded Lantern gives advantage with a narrow side beam. On a miss, your shadow falls across the imitation and it retreats.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_hinges"
+        }
+      ]
+    },
+    {
+      "id": "tally",
+      "x": 565,
+      "y": 2146,
+      "w": 390,
+      "title": "A handle that catches",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "text": "**Sleight of Hand DC 11.** Bounce the wooden tally through the bars. Time how long it clings. For a visible mark, dust it with Chalk Sticks. The chalk or the sleeve lesson grants advantage. On a miss the tally hits a jar, startling the mimic into cover.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_tally"
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "x": 1075,
+      "y": 2146,
+      "w": 390,
+      "title": "Reconstruct the attack",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "text": "**Persuasion DC 12.** From behind the gate, help Ellis retrace his steps and point out the latch that turned before he touched it. On a miss, he looks away and you both miss the first movement.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_account"
+        }
+      ]
+    },
+    {
+      "id": "hand",
+      "x": 1585,
+      "y": 2146,
+      "w": 390,
+      "title": "A hand it cannot hold",
+      "status": "planned",
+      "color": "#b48ce0",
+      "full": true,
+      "text": "**Mage Hand.** Both light latches are within reach. Lift each in turn from safety. The imitation snaps at empty air. A safe read, no check. Never use the hand to lift a door, crate or partition.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_hand"
+        }
+      ]
+    },
+    {
+      "id": "track",
+      "x": 770,
+      "y": 2464,
+      "w": 490,
+      "title": "07 · The second door folds away",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "text": "Every test exposes the mimic. Switch the backdrop as it pulls away from the wall. **Resolve the chosen test once.** A pass or Mage Hand leads to a clean read. A failed roll loses sight of the creature. No second door test. The crew keeps the gate shut.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_track"
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "x": 458,
+      "y": 2762,
+      "w": 450,
+      "title": "Clean read · Know its reach",
+      "status": "planned",
+      "color": "#7bbf5e",
+      "full": true,
+      "text": "You follow its retreat to the jar racks. Keep advantage on bait, the sound lure’s fastening or one partition timing check. A direct fight also allows a choice of safe starting cover. Never stack two sources of advantage.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_read"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_read",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "lost",
+      "x": 1122,
+      "y": 2762,
+      "w": 450,
+      "title": "Lost sight · Find it again",
+      "status": "planned",
+      "color": "#e0533d",
+      "full": true,
+      "text": "Spend 10 minutes watching from behind the bars until the jars shift. Its position is known, its reach is not. Keep the sleeve clue and all equipment benefits. No repeat check, bonus or forced fight.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_lost"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_read",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "id": "landing",
+      "x": 765,
+      "y": 3110,
+      "w": 500,
+      "title": "08 · A strongbox that went missing",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "During a 20-minute survey, map the aisle, partition and crate route. A spoon hangs over a bowl with two dents. A worn feeding card by the gate confirms the two-tap call and the dealer’s return terms. Upstairs, Wilf Henshaw arrives after hearing about Ellis. He recognises the bowl. Osbert claims his missing strongbox has nothing to do with this.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_landing"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_stage",
+          "value": "proof"
+        }
+      ]
+    },
+    {
+      "id": "choose",
+      "x": 770,
+      "y": 3448,
+      "w": 490,
+      "title": "09 · Choose the first lead",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Osbert’s purchase book is open beside a dealer’s bill. The crew can hear him. Wilf has seen the dealer before. Investigate or go straight to the job. Stop on the first proof. A miss leaves one independent lead. The bowl alone proves somebody fed it. It cannot prove Osbert bought it.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_choose"
+        }
+      ]
+    },
+    {
+      "id": "papers",
+      "x": 55,
+      "y": 3766,
+      "w": 390,
+      "title": "The dealer’s invoice",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "**Investigation DC 12 · 15 min.** Match the bowl’s stamp to a guard mimic sold in the shape of a strongbox. Copy the entry. On a miss Osbert locks his desk and cuts off questions. Wilf alone remains willing to talk.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_papers"
+        }
+      ]
+    },
+    {
+      "id": "admission",
+      "x": 565,
+      "y": 3766,
+      "w": 390,
+      "title": "A public admission",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "**Intimidation DC 13.** Press him about the matching stamp on the bowl and bill. He admits buying the mimic, dismissing Wilf and cutting its feed. The crew hears him. On a miss he refuses to speak and locks the book. Wilf remains.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_admission"
+        }
+      ]
+    },
+    {
+      "id": "witness",
+      "x": 1075,
+      "y": 3766,
+      "w": 390,
+      "title": "The last night shift",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "**Persuasion DC 11.** Wilf saw the dealer feed the living box before Osbert dismissed him. Secure his testimony. On a miss he leaves to check on Ellis’s household. The desk is still open, but Osbert has heard enough to refuse questions.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_witness"
+        }
+      ]
+    },
+    {
+      "id": "skip",
+      "x": 1585,
+      "y": 3766,
+      "w": 390,
+      "title": "Keep to the contract",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "No investigation. Keep the crew behind the gate and start the clearance. Keep all earned advantages and the agreed payment. You have no leverage over Osbert.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_skip"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_proof",
+          "value": "none"
+        }
+      ]
+    },
+    {
+      "id": "first",
+      "x": 540,
+      "y": 4084,
+      "w": 440,
+      "title": "10 · What remains open?",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "**Resolve once, no extra menu.** Success secures the specific receipt, admission or testimony. On a miss, close the failed lead for good. The player can stop or try the single remaining source. No second intimidation after losing the room.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_first"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_attempts",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "id": "try_wilf",
+      "x": 55,
+      "y": 4402,
+      "w": 390,
+      "title": "Only Wilf remains",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "text": "After the book or confrontation fails, the desk stays locked. Ask Wilf privately to stand witness **[Persuasion DC 11]** or leave it. If he refuses, he goes. No further leads.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_try_wilf"
+        }
+      ]
+    },
+    {
+      "id": "try_book",
+      "x": 1075,
+      "y": 4402,
+      "w": 390,
+      "title": "Only the book remains",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "text": "After Wilf leaves, copy the dealer’s invoice **[Investigation DC 12 · 15 min]** or stop. On a miss Osbert locks the book. No further leads. If you secure compensation later, send Wilf the offer in writing.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_try_book"
+        }
+      ]
+    },
+    {
+      "id": "proved",
+      "x": 565,
+      "y": 4402,
+      "w": 390,
+      "title": "Proof secured on the first attempt",
+      "status": "planned",
+      "color": "#7bbf5e",
+      "full": true,
+      "text": "Keep exactly one source. Record receipt for the invoice, admission for the public confession or witness for Wilf. Return directly to the cellar. Do not spend another check on better evidence.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_proved"
+        }
+      ]
+    },
+    {
+      "id": "wilf_result",
+      "x": 55,
+      "y": 4720,
+      "w": 390,
+      "title": "Wilf’s final answer",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "text": "**Pass** — Wilf agrees to repeat his account to Osbert. Keep witness. **Miss** — He leaves. Keep no proof. Both outcomes end the inquiry.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_wilf_result"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_attempts",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "id": "book_result",
+      "x": 1075,
+      "y": 4720,
+      "w": 390,
+      "title": "The last page",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "text": "**Pass** — Retain a copy with the dealer’s stamp. Keep receipt. **Miss** — The book shuts before you can copy it. Keep no proof. Both outcomes end the inquiry.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_book_result"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_attempts",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "id": "proof_done",
+      "x": 550,
+      "y": 4720,
+      "w": 420,
+      "title": "11 · Close the inquiry",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "Keep the first successful source. A declined fallback or two misses leaves proof at none. Record ht_od_proof as receipt, admission, witness or none. Wilf is absent only if he refused. Osbert still owes the original fee if the cellar is made safe.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_proof_done"
+        }
+      ]
+    },
+    {
+      "id": "setup",
+      "x": 1352,
+      "y": 5088,
+      "w": 500,
+      "title": "12 · Make a way back",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "text": "**All routes meet behind the bars.** The crew prepares the landing [15 min]. Fit the storehouse’s lifting sling around the player and take up the slack at the winch. Test the quick-closing gate and clear the exit. The crew can haul a fallen player back before dropping it. Osbert supplies scraps. The workers never enter combat.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_setup"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_stage",
+          "value": "clear"
+        }
+      ]
+    },
+    {
+      "id": "gear",
+      "x": 770,
+      "y": 5426,
+      "w": 490,
+      "title": "13 · Set the equipment",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "text": "Set the oil-jar crate on its rails behind the gate. The crew can roll it forward after opening. The bay’s release cord runs back to the grille, snapped at this end. The lower catches still work. Choose any gear before entering.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_gear"
+        }
+      ]
+    },
+    {
+      "id": "repair",
+      "x": 55,
+      "y": 5426,
+      "w": 390,
+      "title": "Optional · Restore the pull cord",
+      "status": "planned",
+      "color": "#b48ce0",
+      "full": true,
+      "text": "Repair Kit splices the cord [5 min]. Mending joins its clean break [1 min]. Either restores the remote release for the partition. Take one method once. The ordinary catches still work without a repair. Tools remain in the pack.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_repair"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_cord",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "x": 770,
+      "y": 5744,
+      "w": 490,
+      "title": "14 · Open the gate",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "text": "**Pick the approach before entering.** The mimic is lying still behind the jars. On your signal the crew raises the gate, rolls the crate through and steps back. Lure it into the crate, draw it into the stone bay or face it directly. No time jump while the creature is moving. A failed capture goes straight to the fight.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_plan"
+        }
+      ]
+    },
+    {
+      "id": "bait",
+      "x": 55,
+      "y": 6062,
+      "w": 390,
+      "title": "Lay a trail of scraps",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "text": "**Survival DC 14.** Judge when the whole mimic has entered the crate. A clean read or Hemp Rope rigged to the lid gives advantage. Recover the rope after the attempt. On a miss it surges back out beside you and gets the opening advantage.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_bait"
+        }
+      ]
+    },
+    {
+      "id": "sound",
+      "x": 565,
+      "y": 6062,
+      "w": 390,
+      "title": "Make the bowl ring inside the crate",
+      "status": "planned",
+      "color": "#b48ce0",
+      "full": true,
+      "text": "**Minor Illusion → DEX DC 12.** Put the two taps inside the empty crate and close it from outside. The feeding card supplies the call. Ellis’s clue, Hemp Rope or a clean read grants advantage. A miss puts the mimic between you and cover.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_sound"
+        }
+      ]
+    },
+    {
+      "id": "direct",
+      "x": 1075,
+      "y": 6062,
+      "w": 390,
+      "title": "Take the open aisle",
+      "status": "planned",
+      "color": "#e0533d",
+      "full": true,
+      "text": "No check. Draw the mimic clear and act first at Close. A clean read lets you start at the crate cover instead of the bare aisle. No other approach is resolved first.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_direct"
+        }
+      ]
+    },
+    {
+      "id": "screen",
+      "x": 1585,
+      "y": 6062,
+      "w": 390,
+      "title": "Draw it into the stone bay",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "text": "Toss scraps into the bay to draw it inside. The partition drops into a floor catch. Choose one way to release it. No Stealth prerequisite. A clean read grants advantage. The Iron Prybar helps force the rail. The Repair Kit helps with the catch or counterweight. A miss ends the attempt.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_screen"
+        }
+      ]
+    },
+    {
+      "id": "drop",
+      "x": 1585,
+      "y": 6400,
+      "w": 390,
+      "title": "One release, one check",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "text": "**Slip to the lever** [Stealth DC 13]. Miss → roll initiative.\n**Force the rail, trip the catch or time the counterweight** [Athletics, Sleight of Hand or Investigation DC 13]. Miss → Engaged.\n**Mage Hand** pulls the light pin at the right instant [Arcana DC 12]. Miss → roll initiative. Restored cord [DEX DC 12] has the same miss.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_drop"
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "x": 234,
+      "y": 6778,
+      "w": 460,
+      "title": "15A · Back in the box",
+      "status": "planned",
+      "color": "#7bbf5e",
+      "full": true,
+      "text": "**Capture.** For a bay capture, dock the freight crate against the transfer hatch. Slide the movable back wall forward with the freight winch. Bolt the crate before undocking. For either lure, bolt it in the aisle. Move the crate to a locked loading room. Osbert pays for collection under the dealer’s return terms. The real door works again.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_live"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_fate",
+          "value": "contained"
+        }
+      ]
+    },
+    {
+      "id": "fight",
+      "x": 1066,
+      "y": 6778,
+      "w": 460,
+      "title": "15B · Fight in the storage aisle",
+      "status": "planned",
+      "color": "#e0533d",
+      "full": true,
+      "text": "One mimic. Carry only the opening earned by the chosen route. Fixed indoor terrain. Existing eligible allies can join. Crew stay at the winch. Keep the exit available. No second capture attempt. Wounds persist.\n- Victory clears the threat.\n- Retreat or rescue closes the job as failed.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_fight"
+        },
+        {
+          "type": "flag",
+          "name": "combat_open_sky",
+          "value": "false"
+        },
+        {
+          "type": "flag",
+          "name": "combat_player_can_die",
+          "value": "false"
+        },
+        {
+          "type": "flag",
+          "name": "combat_no_flee",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "id": "dead",
+      "x": 856,
+      "y": 7196,
+      "w": 420,
+      "title": "15C · The real latch",
+      "status": "planned",
+      "color": "#7bbf5e",
+      "full": true,
+      "text": "**Victory.** The imitation collapses. Check the remaining door before calling the crew back. Osbert arranges disposal. Keep evidence from upstairs. No harvesting or additional bounty.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_dead"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_fate",
+          "value": "killed"
+        }
+      ]
+    },
+    {
+      "id": "loss",
+      "x": 1585,
+      "y": 7196,
+      "w": 390,
+      "title": "Ending · A Hungry Cellar",
+      "status": "planned",
+      "color": "#e0533d",
+      "full": true,
+      "text": "**Fled** — Retreat through the open gate. **Rescued** — The crew winches you back on the freight sling. Drop the gate once everyone is clear. Osbert shuts down. Stamp the resolution day and remove the posting. No coin, Gault job, Inspiration or pool credit. Return to town.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_loss"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_stage",
+          "value": "failed"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_ending",
+          "value": "hungry_cellar"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_resolved_day"
+        }
+      ]
+    },
+    {
+      "id": "after_hungry_cellar",
+      "x": 1585,
+      "y": 7564,
+      "w": 390,
+      "title": "Seven days of closed doors",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "Days 0–6 show chained doors and idle workers when the street is busy. From day 7 a different contractor has cleared the cellar. Osbert sold stock to pay. Wilf found other work. Ellis was never compensated. Osbert will not hire you again. Never reopen this contract.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "ht_od_ending",
+          "value": "hungry_cellar"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_resolved_day"
+        }
+      ]
+    },
+    {
+      "id": "settle",
+      "x": 520,
+      "y": 7564,
+      "w": 480,
+      "title": "16 · Osbert counts out the fee",
+      "status": "planned",
+      "color": "#d8a93b",
+      "full": true,
+      "text": "**Contained or killed.** Finish the site check [20 min]. Osbert sets aside 8 Silver Marks. Record the creature’s fate separately. No transfer yet. With no proof, settle for eight. With proof, show the relevant copy, cite the crew’s account or have Wilf speak. Resolve the terms before granting anything.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_settle"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_stage",
+          "value": "terms"
+        }
+      ]
+    },
+    {
+      "id": "deal",
+      "x": 872,
+      "y": 7902,
+      "w": 460,
+      "title": "17 · Two extra marks",
+      "status": "planned",
+      "color": "#e08fb8",
+      "full": true,
+      "text": "**Proof required.** Osbert knows a complaint could cost him business. He offers two more marks for your silence. If he admitted it in public, he wants the contractor to keep it out of the Hall’s record. The crew can still speak for themselves.\n- Keep the ordinary fee, accept his offer or demand redress. No reroll.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_deal"
+        }
+      ]
+    },
+    {
+      "id": "ordinary",
+      "x": 55,
+      "y": 8260,
+      "w": 390,
+      "title": "Ending · The agreed price",
+      "status": "planned",
+      "color": "#6fb3d2",
+      "full": true,
+      "text": "**8 Silver Marks.** No proof, or refuse the extra coin and leave the dispute to the workers. Osbert suspends night storage to save wages. Ellis loses pay while recovering. Wilf looks elsewhere. The same outcome applies to a living or dead mimic.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_ordinary"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_ending",
+          "value": "ordinary"
+        }
+      ]
+    },
+    {
+      "id": "hush",
+      "x": 565,
+      "y": 8260,
+      "w": 390,
+      "title": "Ending · A quiet ten marks",
+      "status": "planned",
+      "color": "#e08fb8",
+      "full": true,
+      "text": "**10 Silver Marks, total.** Promise to leave the purchase out of your report. Osbert can afford the extra two to avoid a formal complaint. He hires a different night porter rather than bring back a witness. Ellis receives no compensation. The crew sees the extra coins.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_hush"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_ending",
+          "value": "silence"
+        }
+      ]
+    },
+    {
+      "id": "demand",
+      "x": 1075,
+      "y": 8260,
+      "w": 390,
+      "title": "Demand restitution directly",
+      "status": "planned",
+      "color": "#7bbf5e",
+      "full": true,
+      "text": "Keep your fee at eight. Use the evidence to insist Osbert cover Ellis’s lost shifts and reinstate Wilf. Osbert wants his experienced hands back and the dispute settled before word spreads. No extra payment to the player.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_demand"
+        }
+      ]
+    },
+    {
+      "id": "hall",
+      "x": 1585,
+      "y": 8260,
+      "w": 390,
+      "title": "Raise a complaint at the Hall",
+      "status": "planned",
+      "color": "#7bbf5e",
+      "full": true,
+      "text": "Tell Osbert you will take the evidence to Hartwell Hall. Without a paper copy, name the available witnesses. Faced with a complaint, he agrees to the same terms immediately. No trip, hearing or additional quest. The Hall may already be shut.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_hall"
+        }
+      ]
+    },
+    {
+      "id": "cost",
+      "x": 1290,
+      "y": 8598,
+      "w": 470,
+      "title": "Ending · The Cost of Cheap Labour",
+      "status": "planned",
+      "color": "#7bbf5e",
+      "full": true,
+      "text": "Osbert accepts either demand. **8 Silver Marks to you.** He separately commits 3 Silver Marks to Ellis for recovery and lost shifts. Wilf receives his old shift back. If he left, a runner takes a written offer. Record compensation and Inspiration only at the common payout.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_cost"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_ending",
+          "value": "restitution"
+        }
+      ]
+    },
+    {
+      "id": "pay",
+      "x": 500,
+      "y": 8916,
+      "w": 520,
+      "title": "18 · Settle the contract once",
+      "status": "planned",
+      "color": "#7bbf5e",
+      "full": true,
+      "text": "**One guarded transaction.** Pay 8 marks, or 10 total for silence, via economy currency_add. Credit the originating Gault registration once and give one level-up pool success. Restitution alone pays Ellis separately and grants one Heroic Inspiration. Stamp the resolution day. Remove notice and address. Return to Hartwell.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/one_door_too_many.txt",
+          "label": "ht_od_pay"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_stage",
+          "value": "settled"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_success",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_paid",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_resolved_day"
+        },
+        {
+          "type": "flag",
+          "name": "hall_jobs_gault"
+        }
+      ]
+    },
+    {
+      "id": "after_ordinary",
+      "x": 55,
+      "y": 9344,
+      "w": 390,
+      "title": "Day work only",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "Oil carts return in working hours. No lamp hangs on the night hook. Ellis loses shifts. Wilf seeks work elsewhere. If the street is empty, show only the bare hook.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "ht_od_ending",
+          "value": "ordinary"
+        }
+      ]
+    },
+    {
+      "id": "after_silence",
+      "x": 565,
+      "y": 9344,
+      "w": 390,
+      "title": "A different face on watch",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "From the next working night a stranger carries the lantern. Ellis returns after recovering without back pay. Wilf has heard from the crew why the posting vanished. On empty streets show only light behind shutters.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "ht_od_ending",
+          "value": "silence"
+        }
+      ]
+    },
+    {
+      "id": "after_restitution",
+      "x": 1075,
+      "y": 9344,
+      "w": 390,
+      "title": "Wilf’s answer",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "Wilf accepts in person or by runner. On the next working night he returns to the gate. Ellis rests on paid leave for the first week and returns after recovery. Use the lit night lamp alone in empty streets.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "ht_od_ending",
+          "value": "restitution"
+        },
+        {
+          "type": "flag",
+          "name": "ht_od_compensated",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "fate_memory",
+      "x": 1585,
+      "y": 9344,
+      "w": 390,
+      "title": "Crate or carcass",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "Combine the worker detail with the fate on any success. A contained mimic leaves the locked loading room when the dealer collects it. A slain one leaves a scraped patch where the false door stood. Neither outcome determines who works nights. No permanent crate or carcass.",
+      "links": []
+    },
+    {
+      "id": "cast",
+      "x": 55,
+      "y": 9712,
+      "w": 390,
+      "title": "Osbert · What he suspects",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "Months ago Osbert bought a guard mimic to replace a night wage. The dealer demonstrated boxes. Osbert believed it could copy only containers. As it grew, he cut its feed. The strongbox vanished before the second door appeared. He suspects the truth but wants an outsider to prove him wrong. Reveal facts only as earned.",
+      "links": []
+    },
+    {
+      "id": "workers",
+      "x": 565,
+      "y": 9712,
+      "w": 390,
+      "title": "Ellis and Wilf · Separate stakes",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "Ellis is the day porter injured touching the latch on the last shift. Wilf was dismissed months ago and returns on hearing of the injury. A runner can reach him nearby. He saw the sale, never the attack. Introduce people by role until named. Reserve Osbert Waddon, Ellis Thacker and Wilf Henshaw at build time.",
+      "links": []
+    },
+    {
+      "id": "site",
+      "x": 1075,
+      "y": 9712,
+      "w": 390,
+      "title": "The two doors and the third barrier",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "The stair ends at an iron grille with bars narrow enough to hold this creature. Beyond it, a real oak door to the oil room stands beside the imitation on a blank wall. The stone bay and freight crate are in the outer aisle. The bay has a transfer hatch and a sliding back wall. The dealer takes returns for a fee. The creature waits for prey at a latch.",
+      "links": []
+    },
+    {
+      "id": "art",
+      "x": 1585,
+      "y": 9712,
+      "w": 390,
+      "title": "Scenery · Exact keys",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "**Existing**\n- langston_hall · Hartwell Hall\n- hartwell · street\n- town_warehouse_loft · offer and terms\n- generic_warehouse_undercroft · after reveal, including combat\n**New Day/Night pair**\n- hartwell_mimic_cellar · grille in front of two oak doors. Swap as soon as the imitation moves.",
+      "links": []
+    },
+    {
+      "id": "clock",
+      "x": 55,
+      "y": 10080,
+      "w": 390,
+      "title": "Clock · Pay only for actions",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "5 min walk. After acceptance, 20 min survey, 15 min setup and 20 min successful clearance. Add sleeve 10, lost sight 10, ledger 15 and repair 1 or 5 when used. Each at most once. No time for menus or dialogue. Spell costs follow the shared rules. No final clearance charge on defeat. One advance per page after its roll.",
+      "links": []
+    },
+    {
+      "id": "time_world",
+      "x": 565,
+      "y": 10080,
+      "w": 390,
+      "title": "Calendar and local memory",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "Use calendar advance_time, food and fatigue clocks and neglect checks. No automatic ration use for bait. No season gate or closure after commitment. Use campaign_day ≥ resolution day + 7 for recovery and failure. Track the next working night even when the player skips days. No stock, price, harvest or townwide changes.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "ht_od_resolved_day"
+        }
+      ]
+    },
+    {
+      "id": "supply",
+      "x": 1075,
+      "y": 10080,
+      "w": 390,
+      "title": "Equipment · Reachable gear only",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "Use has_hooded_lantern on hinges. With Chalk Sticks, dust the tally to leave a visible mark on the imitation and gain advantage on its throw. Hemp Rope helps either crate check. An Iron Prybar helps Athletics. Repair Kit restores the cord or grants +1 to Investigation or Sleight of Hand on the mechanism. Reusable tools stay. Spend consumables only as catalogued.",
+      "links": []
+    },
+    {
+      "id": "magic_rules",
+      "x": 1585,
+      "y": 10080,
+      "w": 390,
+      "title": "Magic · Check at the action",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "Use dg_spell_source and dg_spell_cast. Recheck before spending. Detect Magic supports active, slot or ritual when available. Cast Mage Hand again for the pin after the survey. Minor Illusion creates sound only. Mending joins the broken cord. Apply Guidance, Thaumaturgy and armed Inspiration through the normal roll. Never stack advantages.",
+      "links": []
+    },
+    {
+      "id": "mimic",
+      "x": 55,
+      "y": 10488,
+      "w": 390,
+      "title": "Proposed level 3 encounter",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "One Medium monstrosity, new mimic type. Feral, no morale retreat. Initial tuning **24 HP, AC 12, +4 to hit, one 1d8 bite**. No multiattack, spells or automatic restraint. Adhesive behaviour is shown before the fight. Nonfatal defeat and escape enabled. Confirm with solo level 3 builds in the engine before shipping.",
+      "links": []
+    },
+    {
+      "id": "terrain",
+      "x": 565,
+      "y": 10488,
+      "w": 390,
+      "title": "Storage aisle · Fixed lane",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "Player at 3. Mimic Close at 4 except Engaged at 3. Chokepoint at 1. Rack at 5 and cover at 2. A clean direct read can move cover to 3. For a sound miss, swap rack and cover so the mimic cuts off cover. No sky, rain soak or water patch. Reserve distinct ally positions. No free crew allies.",
+      "links": []
+    },
+    {
+      "id": "openings",
+      "x": 1075,
+      "y": 10488,
+      "w": 390,
+      "title": "Fight openings · Use one only",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "Direct gives the player first action. Bait miss sets combat_enemy_advantage. Stealth, remote release and sound misses use combat_rolled_initiative. Physical catch miss sets range 0 and combat_opens_engaged. Clear each override after use. If the gate is needed for rescue, wait until the last ally crosses.",
+      "links": []
+    },
+    {
+      "id": "guard",
+      "x": 1585,
+      "y": 10488,
+      "w": 390,
+      "title": "State · Stop leakage between visits",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "Default ht_od_proof and ht_od_fate to none. Attempts start at zero. All optional clues start false. A miss never sets read or proof. Set ht_od_wilf_left only on his refusal. Preserve proof and fate separately. No returning to a failed lead. Seal the final choice before settlement. Clear hooks on success and loss. No outcome flag before the relevant choice.",
+      "links": []
+    },
+    {
+      "id": "credit",
+      "x": 55,
+      "y": 10836,
+      "w": 390,
+      "title": "Gault · One full job",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "Use the posting’s Gault authority for Insignia.canTake, needText and Insignia.credit. Never increment hall_jobs_gault by hand. Refresh rank via credit. No courier progress, other faction credit or extra trip. Protect the reward block against replay. Keep rewards and rank out of the unfinished journal.",
+      "links": [
+        {
+          "type": "flag",
+          "name": "hall_jobs_gault"
+        }
+      ]
+    },
+    {
+      "id": "rewards",
+      "x": 565,
+      "y": 10836,
+      "w": 390,
+      "title": "What a success changes",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "One success via count_finished_ht_doors in refresh_quests_finished. Refresh hub condition if needed after advancing time. Set compensated only for restitution. Grant heroic_award once with ht_od_restitution. Ellis’s three marks are Osbert’s expense. They never enter or leave the player’s purse. No success effects on loss.",
+      "links": []
+    },
+    {
+      "id": "trial",
+      "x": 1075,
+      "y": 10836,
+      "w": 390,
+      "title": "Solo tuning · First estimate",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "Against this proposal, a basic 20 HP, AC 13 caster model wins about 66% with first action or 55% when ambushed. A 24 HP, AC 15 fighter wins about 94% or 90%. Model assumes +5, one 1d10 or 1d8+3 attack respectively. No extra abilities, terrain or allies. Check wounded characters and retreat in the engine.",
+      "links": []
+    },
+    {
+      "id": "qa",
+      "x": 1585,
+      "y": 10836,
+      "w": 390,
+      "title": "In-engine checks before release",
+      "status": "planned",
+      "color": "#c8c0b0",
+      "full": true,
+      "text": "Test registration, closed hours and delayed returns. Force each check both ways. Replay every payout and check day 6, day 7 and a late return. Test the five combat openings solo and with allies. Verify rescue, flight and victory. A board review can check paths. Combat balance and refresh behaviour require the built game.",
+      "links": []
+    }
+  ],
+  "threads": [
+    {
+      "id": "t_notice_leave_notice",
+      "from": "notice",
+      "to": "leave_notice",
+      "label": "Leave it",
+      "color": "#c8c0b0",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_notice_registration",
+      "from": "notice",
+      "to": "registration",
+      "label": "Unregistered",
+      "color": "#c8c0b0",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_notice_address",
+      "from": "notice",
+      "to": "address",
+      "label": "Copy address",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_address_closed",
+      "from": "address",
+      "to": "closed",
+      "label": "Shut",
+      "color": "#c8c0b0",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_address_offer",
+      "from": "address",
+      "to": "offer",
+      "label": "Visit when open",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_offer_later",
+      "from": "offer",
+      "to": "later",
+      "label": "Not today",
+      "color": "#c8c0b0",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_offer_commit",
+      "from": "offer",
+      "to": "commit",
+      "label": "Accept 8 marks",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_commit_ellis",
+      "from": "commit",
+      "to": "ellis",
+      "label": "Inspect sleeve",
+      "color": "#6fb3d2",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_commit_gate",
+      "from": "commit",
+      "to": "gate",
+      "label": "Take the stairs",
+      "color": "#6fb3d2",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_ellis_gate",
+      "from": "ellis",
+      "to": "gate",
+      "label": "Join the crew",
+      "color": "#6fb3d2",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_gate_magic",
+      "from": "gate",
+      "to": "magic",
+      "label": "Scan the doors",
+      "color": "#b48ce0",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_gate_doors",
+      "from": "gate",
+      "to": "doors",
+      "label": "Study the pair",
+      "color": "#6fb3d2",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_magic_doors",
+      "from": "magic",
+      "to": "doors",
+      "label": "Test one clue",
+      "color": "#b48ce0",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_doors_hinges",
+      "from": "doors",
+      "to": "hinges",
+      "label": "Inspect the hinges",
+      "color": "#6fb3d2",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_doors_tally",
+      "from": "doors",
+      "to": "tally",
+      "label": "Toss the tally",
+      "color": "#6fb3d2",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_doors_account",
+      "from": "doors",
+      "to": "account",
+      "label": "Ask Ellis",
+      "color": "#6fb3d2",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_doors_hand",
+      "from": "doors",
+      "to": "hand",
+      "label": "Try Mage Hand",
+      "color": "#b48ce0",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_hinges_track",
+      "from": "hinges",
+      "to": "track",
+      "label": "Resolve",
+      "color": "#6fb3d2",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_tally_track",
+      "from": "tally",
+      "to": "track",
+      "label": "Resolve",
+      "color": "#6fb3d2",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_account_track",
+      "from": "account",
+      "to": "track",
+      "label": "Resolve",
+      "color": "#6fb3d2",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_hand_track",
+      "from": "hand",
+      "to": "track",
+      "label": "Safe read",
+      "color": "#6fb3d2",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_track_read",
+      "from": "track",
+      "to": "read",
+      "label": "Pass or spell",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_track_lost",
+      "from": "track",
+      "to": "lost",
+      "label": "Miss · 10 min",
+      "color": "#e0533d",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_read_landing",
+      "from": "read",
+      "to": "landing",
+      "label": "Survey the room",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_lost_landing",
+      "from": "lost",
+      "to": "landing",
+      "label": "Survey the room",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_landing_choose",
+      "from": "landing",
+      "to": "choose",
+      "label": "Question the sale",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_choose_papers",
+      "from": "choose",
+      "to": "papers",
+      "label": "Check the book",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_choose_admission",
+      "from": "choose",
+      "to": "admission",
+      "label": "Press Osbert",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_choose_witness",
+      "from": "choose",
+      "to": "witness",
+      "label": "Hear Wilf out",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_choose_skip",
+      "from": "choose",
+      "to": "skip",
+      "label": "Skip the inquiry",
+      "color": "#c8c0b0",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_papers_first",
+      "from": "papers",
+      "to": "first",
+      "label": "First result",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_admission_first",
+      "from": "admission",
+      "to": "first",
+      "label": "First result",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_witness_first",
+      "from": "witness",
+      "to": "first",
+      "label": "First result",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_first_try_wilf",
+      "from": "first",
+      "to": "try_wilf",
+      "label": "Desk shut",
+      "color": "#e0533d",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_first_proved",
+      "from": "first",
+      "to": "proved",
+      "label": "Pass",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_first_try_book",
+      "from": "first",
+      "to": "try_book",
+      "label": "Wilf left",
+      "color": "#e0533d",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_try_wilf_wilf_result",
+      "from": "try_wilf",
+      "to": "wilf_result",
+      "label": "Ask Wilf",
+      "color": "#6fb3d2",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_try_wilf_proof_done",
+      "from": "try_wilf",
+      "to": "proof_done",
+      "label": "Stop here",
+      "color": "#c8c0b0",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_try_book_book_result",
+      "from": "try_book",
+      "to": "book_result",
+      "label": "Search the book",
+      "color": "#6fb3d2",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_try_book_proof_done",
+      "from": "try_book",
+      "to": "proof_done",
+      "label": "Stop here",
+      "color": "#c8c0b0",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_proved_proof_done",
+      "from": "proved",
+      "to": "proof_done",
+      "label": "Keep proof",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_wilf_result_proof_done",
+      "from": "wilf_result",
+      "to": "proof_done",
+      "label": "Final result",
+      "color": "#6fb3d2",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_book_result_proof_done",
+      "from": "book_result",
+      "to": "proof_done",
+      "label": "Final result",
+      "color": "#6fb3d2",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_proof_done_setup",
+      "from": "proof_done",
+      "to": "setup",
+      "label": "Return downstairs",
+      "color": "#d8a93b",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_skip_setup",
+      "from": "skip",
+      "to": "setup",
+      "label": "Straight to work",
+      "color": "#c8c0b0",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_setup_gear",
+      "from": "setup",
+      "to": "gear",
+      "label": "Check the fittings",
+      "color": "#6fb3d2",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_gear_repair",
+      "from": "gear",
+      "to": "repair",
+      "label": "Fix the cord",
+      "color": "#b48ce0",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_gear_plan",
+      "from": "gear",
+      "to": "plan",
+      "label": "Ready",
+      "color": "#6fb3d2",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_repair_plan",
+      "from": "repair",
+      "to": "plan",
+      "label": "Cord restored",
+      "color": "#b48ce0",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_plan_bait",
+      "from": "plan",
+      "to": "bait",
+      "label": "Bait the crate",
+      "color": "#6fb3d2",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_plan_sound",
+      "from": "plan",
+      "to": "sound",
+      "label": "Mimic the call",
+      "color": "#b48ce0",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_plan_direct",
+      "from": "plan",
+      "to": "direct",
+      "label": "Fight now",
+      "color": "#e0533d",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_plan_screen",
+      "from": "plan",
+      "to": "screen",
+      "label": "Use the bay",
+      "color": "#6fb3d2",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_screen_drop",
+      "from": "screen",
+      "to": "drop",
+      "label": "Choose release",
+      "color": "#6fb3d2",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_bait_live",
+      "from": "bait",
+      "to": "live",
+      "label": "Crated",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_sound_live",
+      "from": "sound",
+      "to": "live",
+      "label": "Latched",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_drop_live",
+      "from": "drop",
+      "to": "live",
+      "label": "Bay sealed",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_bait_fight",
+      "from": "bait",
+      "to": "fight",
+      "label": "Ambush",
+      "color": "#e0533d",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_sound_fight",
+      "from": "sound",
+      "to": "fight",
+      "label": "Cover blocked",
+      "color": "#e0533d",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_drop_fight",
+      "from": "drop",
+      "to": "fight",
+      "label": "Release fails",
+      "color": "#e0533d",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_direct_fight",
+      "from": "direct",
+      "to": "fight",
+      "label": "Act first",
+      "color": "#e0533d",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_loss_after_hungry_cellar",
+      "from": "loss",
+      "to": "after_hungry_cellar",
+      "label": "Later visits",
+      "color": "#c8c0b0",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_fight_dead",
+      "from": "fight",
+      "to": "dead",
+      "label": "Victory",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_fight_loss",
+      "from": "fight",
+      "to": "loss",
+      "label": "Flee or rescue",
+      "color": "#e0533d",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_live_settle",
+      "from": "live",
+      "to": "settle",
+      "label": "Safe to reopen",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_dead_settle",
+      "from": "dead",
+      "to": "settle",
+      "label": "Safe to reopen",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_settle_deal",
+      "from": "settle",
+      "to": "deal",
+      "label": "Proof held",
+      "color": "#e08fb8",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_settle_ordinary",
+      "from": "settle",
+      "to": "ordinary",
+      "label": "No proof",
+      "color": "#6fb3d2",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_deal_ordinary",
+      "from": "deal",
+      "to": "ordinary",
+      "label": "Take eight",
+      "color": "#6fb3d2",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_deal_hush",
+      "from": "deal",
+      "to": "hush",
+      "label": "Accept ten",
+      "color": "#e08fb8",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_deal_demand",
+      "from": "deal",
+      "to": "demand",
+      "label": "Help the crew",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_deal_hall",
+      "from": "deal",
+      "to": "hall",
+      "label": "Mention the Hall",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_demand_cost",
+      "from": "demand",
+      "to": "cost",
+      "label": "Agree terms",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_hall_cost",
+      "from": "hall",
+      "to": "cost",
+      "label": "Settle locally",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_ordinary_pay",
+      "from": "ordinary",
+      "to": "pay",
+      "label": "8 marks",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_hush_pay",
+      "from": "hush",
+      "to": "pay",
+      "label": "10 total",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_cost_pay",
+      "from": "cost",
+      "to": "pay",
+      "label": "8 + worker relief",
+      "color": "#7bbf5e",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_pay_after_ordinary",
+      "from": "pay",
+      "to": "after_ordinary",
+      "label": "Ordinary",
+      "color": "#c8c0b0",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_pay_after_silence",
+      "from": "pay",
+      "to": "after_silence",
+      "label": "Silence",
+      "color": "#c8c0b0",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_pay_after_restitution",
+      "from": "pay",
+      "to": "after_restitution",
+      "label": "Restitution",
+      "color": "#c8c0b0",
+      "dashed": true,
+      "dir": "to"
+    }
+  ],
+  "frames": [
+    {
+      "id": "frame_notice",
+      "x": 0,
+      "y": 16,
+      "w": 2030,
+      "h": 1030,
+      "title": "I   ·   Hartwell Hall     /     A standing notice, a private offer and a clear point of commitment",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_gate",
+      "x": 10,
+      "y": 1090,
+      "w": 2020,
+      "h": 1914,
+      "title": "II   ·   Behind the grille     /     Establish the attack, then choose one test",
+      "color": "#6fb3d2"
+    },
+    {
+      "id": "frame_proof",
+      "x": 0,
+      "y": 3048,
+      "w": 2030,
+      "h": 1934,
+      "title": "III   ·   What did Osbert know?     /     One lead, then one independent fallback",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_approach",
+      "x": 0,
+      "y": 5026,
+      "w": 2030,
+      "h": 2064,
+      "title": "IV   ·   Clear the aisle     /     Prepare behind the gate, then choose one approach",
+      "color": "#6fb3d2"
+    },
+    {
+      "id": "frame_settlement",
+      "x": 0,
+      "y": 7134,
+      "w": 2030,
+      "h": 2104,
+      "title": "V   ·   The price of silence     /     Creature fate and worker outcomes are independent",
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "frame_memory",
+      "x": 0,
+      "y": 9282,
+      "w": 2030,
+      "h": 324,
+      "title": "VI   ·   Later visits     /     Street details only, no extra quest pages",
+      "color": "#c8c0b0"
+    },
+    {
+      "id": "frame_notes",
+      "x": 0,
+      "y": 9650,
+      "w": 2030,
+      "h": 732,
+      "title": "Review notes   ·   Cast, timing and physical layout     /     Reference cards only",
+      "color": "#c8c0b0"
+    },
+    {
+      "id": "frame_checks",
+      "x": 0,
+      "y": 10426,
+      "w": 2030,
+      "h": 712,
+      "title": "Review notes   ·   Combat, credits and replay checks     /     Planned for implementation",
+      "color": "#c8c0b0"
+    }
+  ]
+}

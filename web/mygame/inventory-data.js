@@ -1843,6 +1843,20 @@
       description: "Palm-wide disc of dark metal on a waxed cord, cut with rings of small marks."
     },
     {
+      id: "soul_gem_empty", category: "valuables", owned: "has_soul_gem_empty",
+      weight: 0.1, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_soul_gem_empty) || 0); return "Empty Soul Gem" + (n > 1 ? " ×" + n : ""); },
+      description: "Clear stone the size of an egg, dark inside and cold."
+    },
+    {
+      id: "soul_gem_filled", category: "valuables", owned: "has_soul_gem_filled",
+      weight: 0.1, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_soul_gem_filled) || 0); return "Filled Soul Gem" + (n > 1 ? " ×" + n : ""); },
+      description: "Clear stone the size of an egg, with a deep blue light turning inside.",
+      badge: "A short rest at once, with no time passing; the gem is left empty",
+      use: true
+    },
+    {
       id: "pickled_hen_tankard", category: "valuables", owned: "has_pickled_hen_tankard",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_pickled_hen_tankard) || 0); return "Damaged Tankard" + (n > 1 ? " ×" + n : ""); },

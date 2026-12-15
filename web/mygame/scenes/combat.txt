@@ -118,8 +118,11 @@
     *set {(("combat_enemy" & fss_i) & "_pinned_dc")} 0
     *set {(("combat_enemy" & fss_i) & "_pinned_src")} ""
     *set {(("combat_enemy" & fss_i) & "_hobbled")} 0
+    *set {(("combat_enemy" & fss_i) & "_soul_captured")} 0
     *set {(("combat_enemy" & fss_i) & "_hobbled_dc")} 0
+    *set {(("combat_enemy" & fss_i) & "_soul_captured_dc")} 0
     *set {(("combat_enemy" & fss_i) & "_hobbled_src")} ""
+    *set {(("combat_enemy" & fss_i) & "_soul_captured_src")} ""
     *set {(("combat_enemy" & fss_i) & "_poisoned")} 0
     *set {(("combat_enemy" & fss_i) & "_poisoned_dc")} 0
     *set {(("combat_enemy" & fss_i) & "_poisoned_src")} ""
@@ -188,8 +191,11 @@
     *set {(("combat_ally" & fss_i) & "_pinned_dc")} 0
     *set {(("combat_ally" & fss_i) & "_pinned_src")} ""
     *set {(("combat_ally" & fss_i) & "_hobbled")} 0
+    *set {(("combat_ally" & fss_i) & "_soul_captured")} 0
     *set {(("combat_ally" & fss_i) & "_hobbled_dc")} 0
+    *set {(("combat_ally" & fss_i) & "_soul_captured_dc")} 0
     *set {(("combat_ally" & fss_i) & "_hobbled_src")} ""
+    *set {(("combat_ally" & fss_i) & "_soul_captured_src")} ""
     *set {(("combat_ally" & fss_i) & "_poisoned")} 0
     *set {(("combat_ally" & fss_i) & "_poisoned_dc")} 0
     *set {(("combat_ally" & fss_i) & "_poisoned_src")} ""
@@ -1052,7 +1058,7 @@
 *comment One line, once, right after combat_roll_initiative builds the order -- the only player-visible
 *comment confirmation the turn queue exists at all. A real name per position (bare "You" for the player, matching
 *comment how the banner already says "You:" not the character's own name). Printed once because the order never
-*comment changes for the rest of the fight -- a defeated combatant's turn is simply skipped when reached.
+*comment changes for the rest of the fight -- a defeated combatant's turn is simply skipped when reached. A reinforcement still held back is left off it (2026-12-15).
 *temp ato_line ""
 *temp ato_i 1
 *label announce_turn_order_loop
@@ -1064,9 +1070,12 @@
     *set ato_name {(("combat_ally" & ato_slot) & "_name")}
   *if (ato_kind = "enemy")
     *set ato_name {(("combat_enemy" & ato_slot) & "_name")}
-  *if (ato_line = "")
+    *comment A reinforcement still on its way (combat_reinforcements_hold, which runs first) is left out: the player hasn't seen it yet, and its arrival line names it.
+    *if ({(("combat_enemy" & ato_slot) & "_out")} = "reserve")
+      *set ato_name ""
+  *if ((not(ato_name = "")) and (ato_line = ""))
     *set ato_line ato_name
-  *else
+  *elseif (not(ato_name = ""))
     *set ato_line ((ato_line & ", ") & ato_name)
   *set ato_i + 1
   *goto announce_turn_order_loop
@@ -1647,6 +1656,7 @@
   *set {(fc_p & "out")} ""
   *set {(fc_p & "arrives")} 0
   *set {(fc_p & "enters_at")} 99
+  *set {(fc_p & "arrive_line")} ""
   *set {(fc_p & "reserve_hp")} 0
   *set {(fc_p & "intimidated")} false
   *set {(fc_p & "dodging")} false
@@ -1885,8 +1895,11 @@
   *set {(("combat_ally" & fc_a_i) & "_pinned_dc")} 0
   *set {(("combat_ally" & fc_a_i) & "_pinned_src")} ""
   *set {(("combat_ally" & fc_a_i) & "_hobbled")} 0
+  *set {(("combat_ally" & fc_a_i) & "_soul_captured")} 0
   *set {(("combat_ally" & fc_a_i) & "_hobbled_dc")} 0
+  *set {(("combat_ally" & fc_a_i) & "_soul_captured_dc")} 0
   *set {(("combat_ally" & fc_a_i) & "_hobbled_src")} ""
+  *set {(("combat_ally" & fc_a_i) & "_soul_captured_src")} ""
   *set {(("combat_ally" & fc_a_i) & "_poisoned")} 0
   *set {(("combat_ally" & fc_a_i) & "_poisoned_dc")} 0
   *set {(("combat_ally" & fc_a_i) & "_poisoned_src")} ""
@@ -1996,8 +2009,11 @@
 *set combat_player_pinned_dc 0
 *set combat_player_pinned_src ""
 *set combat_player_hobbled 0
+*set combat_player_soul_captured 0
 *set combat_player_hobbled_dc 0
+*set combat_player_soul_captured_dc 0
 *set combat_player_hobbled_src ""
+*set combat_player_soul_captured_src ""
 *set combat_player_poisoned 0
 *set combat_player_poisoned_dc 0
 *set combat_player_poisoned_src ""
@@ -2397,6 +2413,8 @@
   *set spell_range_tag "ranged"
 *if (check_skill = "Toll the Dead")
   *set spell_range_tag "ranged"
+*if (check_skill = "Capture Soul")
+  *set spell_range_tag "ranged"
 *if (check_skill = "Ray of Sickness")
   *set spell_range_tag "ranged"
 *if (check_skill = "Cause Fear")
@@ -2467,6 +2485,9 @@
   *if (spell_range_at > combat_reach_medium)
     *set spell_in_range false
 *if (check_skill = "Toll the Dead")
+  *if (spell_range_at > combat_reach_medium)
+    *set spell_in_range false
+*if (check_skill = "Capture Soul")
   *if (spell_range_at > combat_reach_medium)
     *set spell_in_range false
 *if (check_skill = "Ray of Sickness")
@@ -3726,6 +3747,7 @@
     *set combat_all_enemies_dead false
   *else
     *gosub fiend_blessing_check fcd_i
+    *gosub soul_capture_check fcd_i
   *set fcd_i + 1
   *goto fight_check_all_dead_loop
 *comment A fight with a leader (combat_leader_slot) is won when the leader falls, whoever else is still on their feet.
@@ -3777,6 +3799,34 @@
   *set temp_hp fbc_amount
   *temp fbc_line "[b][😈 Dark One's Blessing: ${fbc_amount} temp HP${fbc_ends}][/b]"
   *gosub_scene combat_dice concentration_pending_add fbc_line
+*return
+
+*comment CAPTURE SOUL (2026-12-15): a foe that dies while Soul Captured, by anyone's blow, fills one empty Soul Gem the player carries; with none, the soul is lost.
+*comment The condition is cleared here, so it is seen once. The line waits in the end-of-action queue, as Dark One's Blessing's does.
+*label soul_capture_check
+*params scc_slot
+*temp scc_p (("combat_enemy" & scc_slot) & "_")
+*if ({(scc_p & "soul_captured")} <= 0)
+  *return
+*gosub_scene combat_dice condition_end scc_p "soul_captured"
+*temp scc_out {(scc_p & "out")}
+*if ((scc_out = "surrendered") or (scc_out = "fled"))
+  *return
+*temp scc_name {(scc_p & "name")}
+*temp scc_line ""
+*if (has_soul_gem_empty)
+  *if (spare_soul_gem_empty > 0)
+    *set spare_soul_gem_empty - 1
+  *else
+    *set has_soul_gem_empty false
+  *if (has_soul_gem_filled)
+    *set spare_soul_gem_filled + 1
+  *else
+    *set has_soul_gem_filled true
+  *set scc_line "[b][💎 ${scc_name}'s soul fills a Soul Gem][/b]"
+*else
+  *set scc_line "[b][💨 ${scc_name}'s soul slips away: no empty Soul Gem][/b]"
+*gosub_scene combat_dice concentration_pending_add scc_line
 *return
 
 *label do_enemy_chase_step
@@ -3928,6 +3978,7 @@
 *comment     lane with its HP back. ENTERS AT (2026-11-22, the user): combat_enemyN_enters_at, a range tier from the player (0 Engaged to the fight's
 *comment     combat_max_range; an encounter template's "enters_at"), puts it there on its own side instead; 99 (the default) keeps the edge. If everyone else on its side is down first (fight_check_all_dead), every one still on its way arrives at
 *comment     once and the fight goes on, unless the fight's leader fell (that still ends it).
+*comment   ARRIVE LINE (2026-12-15): combat_enemyN_arrive_line, when set, is printed instead of the generic entry sentence (the draugr's portals).
 *comment   A reinforcement that never arrived (you fled first) counts as "standing" in the FIGHT RESULTS.
 *comment ============================================================================
 *label combat_reinforcements_hold
@@ -3973,7 +4024,10 @@
     *temp cra_v (cra_i modulo 3)
     *comment A paragraph break, not a *line_break: the turn before ends on a line break, so a *line_break here printed an empty line (dead space).
 
-    *if ((cra_at < 99) and (cra_range = 0))
+    *temp cra_line {(cra_p & "arrive_line")}
+    *if (not(cra_line = ""))
+      ${cra_line}
+    *elseif ((cra_at < 99) and (cra_range = 0))
       $!{cra_epithet} lunges in from somewhere you were not watching, close enough to strike.
     *elseif ((cra_at < 99) and (cra_range = 1))
       $!{cra_epithet} appears a few strides off, out of somewhere you were not watching.
@@ -4195,6 +4249,7 @@
 *set {(fres_p & "out")} ""
 *set {(fres_p & "arrives")} 0
 *set {(fres_p & "enters_at")} 99
+*set {(fres_p & "arrive_line")} ""
 *set {(fres_p & "reserve_hp")} 0
 *set {(fres_p & "group")} ""
 *set {(fres_p & "type_id")} ""
@@ -4270,8 +4325,11 @@
 *set {(fres_p & "pinned_dc")} 0
 *set {(fres_p & "pinned_src")} ""
 *set {(fres_p & "hobbled")} 0
+*set {(fres_p & "soul_captured")} 0
 *set {(fres_p & "hobbled_dc")} 0
+*set {(fres_p & "soul_captured_dc")} 0
 *set {(fres_p & "hobbled_src")} ""
+*set {(fres_p & "soul_captured_src")} ""
 *set {(fres_p & "poisoned")} 0
 *set {(fres_p & "poisoned_dc")} 0
 *set {(fres_p & "poisoned_src")} ""
@@ -5703,11 +5761,59 @@
 *temp combat_can_chef_treat false
 *if (((feat_chef) and (chef_treats > 0)) and (combat_player_bonus_left > 0))
   *set combat_can_chef_treat true
+*comment CAPTURE SOUL (2026-12-15; the standing stones in the Deep Ashstone Barrow, knows_capture_soul): an innate bonus-action cantrip on one living humanoid you can see
+*comment in medium reach. The target is the clicked foe when it qualifies, otherwise the weakest one that does. No living humanoid at all is "no_soul_target"; every
+*comment one already caught is "already_captured".
+*comment combat_why_res is declared again, empty, with the other spells below (SPELL AVAILABILITY REASONS); this block runs first, for the bonus-action check.
+*temp combat_why_res ""
+*temp combat_why_capture_soul "unowned"
+*temp capture_soul_slot 0
+*temp capture_soul_epithet combat_enemy_epithet
+*temp combat_can_capture_soul false
+*if (knows_capture_soul)
+  *temp cw_cs_best_hp 0
+  *temp cw_cs_any false
+  *temp cw_cs_free false
+  *temp cw_cs_chosen false
+  *temp cw_cs_i 1
+  *label cw_capture_soul_scan
+  *if (cw_cs_i <= combat_enemy_count)
+    *temp cw_cs_p (("combat_enemy" & cw_cs_i) & "_")
+    *temp cw_cs_hp {(cw_cs_p & "hp")}
+    *temp cw_cs_kind {(cw_cs_p & "creature_type")}
+    *if ((cw_cs_hp > 0) and (cw_cs_kind = "humanoid"))
+      *set cw_cs_any true
+      *temp cw_cs_now {(cw_cs_p & "soul_captured")}
+      *if (cw_cs_now <= 0)
+        *set cw_cs_free true
+        *temp cw_cs_rng {(cw_cs_p & "range")}
+        *if (cw_cs_rng <= combat_reach_medium)
+          *if (cw_cs_i = combat_player_chosen_target)
+            *set capture_soul_slot cw_cs_i
+            *set cw_cs_chosen true
+          *elseif ((not(cw_cs_chosen)) and ((capture_soul_slot = 0) or (cw_cs_hp < cw_cs_best_hp)))
+            *set capture_soul_slot cw_cs_i
+            *set cw_cs_best_hp cw_cs_hp
+    *set cw_cs_i + 1
+    *goto cw_capture_soul_scan
+  *temp cw_cs_spec ""
+  *if (not(cw_cs_any))
+    *set cw_cs_spec "no_soul_target"
+  *elseif (not(cw_cs_free))
+    *set cw_cs_spec "already_captured"
+  *if (capture_soul_slot > 0)
+    *set capture_soul_epithet {(("combat_enemy" & capture_soul_slot) & "_epithet")}
+  *temp cw_cs_reach (capture_soul_slot > 0)
+  *gosub combat_eval_spell_why "bonus" "" true cw_cs_spec cw_cs_reach
+  *set combat_why_capture_soul combat_why_res
+  *set combat_can_capture_soul (combat_why_capture_soul = "")
 *temp combat_bonus_available false
 *comment Lists every usable bonus-action feature so the auto-end check knows when a bonus action can still be spent.
 *if (((combat_can_hex) or (combat_can_healing_word)) or ((combat_can_second_wind) or (combat_can_rage)))
   *set combat_bonus_available true
 *if (combat_can_hunters_mark)
+  *set combat_bonus_available true
+*if (combat_can_capture_soul)
   *set combat_bonus_available true
 *if (combat_can_ensnaring)
   *set combat_bonus_available true
@@ -6038,6 +6144,7 @@
 *temp spell_reach_ok_shocking_grasp combat_melee_reach
 *temp spell_reach_ok_acid_splash combat_in_medium
 *temp spell_reach_ok_toll_the_dead combat_in_medium
+*temp spell_reach_ok_capture_soul combat_in_medium
 *temp spell_reach_ok_ray_of_sickness combat_in_medium
 *temp spell_reach_ok_cause_fear combat_in_medium
 *temp spell_reach_ok_command combat_in_medium
@@ -8386,6 +8493,13 @@
       *set combat_mm_spell "hold_person"
       *goto fight_target_multi
 
+  *if (combat_why_capture_soul = "")
+    # [b][BONUS ACTION][/b] [b][Capture Soul][/b] Reach for the soul of ${capture_soul_epithet}, and take hold of it.@{show_stat_hints  [Wisdom Save]|}
+      *set combat_active_target capture_soul_slot
+      *gosub fight_sync_target_in
+      *gosub_scene combat_spells resolve_cast_capture_soul
+      *goto fight_bonus_spent
+
   *if (combat_why_sleep = "")
     # [b][ACTION][/b] [b][Sleep][/b] Lay a drowsy hush over ${combat_med_epithet} and anyone beside them.@{show_stat_hints  [Wisdom Save]|}
       *gosub_scene combat_movement fight_pick_target
@@ -9553,8 +9667,11 @@ You press the gnarled heart to your chest. It beats once against your palm, slow
 *set {(fras_p & "pinned_dc")} 0
 *set {(fras_p & "pinned_src")} ""
 *set {(fras_p & "hobbled")} 0
+*set {(fras_p & "soul_captured")} 0
 *set {(fras_p & "hobbled_dc")} 0
+*set {(fras_p & "soul_captured_dc")} 0
 *set {(fras_p & "hobbled_src")} ""
+*set {(fras_p & "soul_captured_src")} ""
 *set {(fras_p & "poisoned")} 0
 *set {(fras_p & "poisoned_dc")} 0
 *set {(fras_p & "poisoned_src")} ""

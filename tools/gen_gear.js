@@ -189,7 +189,7 @@ function effectSummary(it) {
   if (ef.type === "dressing") return "+" + ef.bonus + " HP from your next sleep";
   if (ef.type === "ration") return ef.food && ef.food < 2160 ? "Holds off about " + Math.round(ef.food / 60) + " hours of hunger" : "Clears hunger, like a meal";
   if (ef.type === "meal") return "A full meal: +" + ef.bonus + " " + ef.stat.toUpperCase() + " for " + ef.minutes / 60 + " hours, +" + ef.tempHp + " temporary HP";
-  if (ef.type === "throw" || ef.type === "arrow" || ef.type === "scroll" || ef.type === "training" || ef.type === "brew" || ef.type === "draught" || ef.type === "brewed") return ef.summary;
+  if (ef.type === "throw" || ef.type === "arrow" || ef.type === "scroll" || ef.type === "training" || ef.type === "brew" || ef.type === "draught" || ef.type === "brewed" || ef.type === "soul_rest") return ef.summary;
   var h = ef.minutes % 60 === 0 ? (ef.minutes / 60) + " hours" : ef.minutes + " minutes";
   return "+" + ef.bonus + " " + ef.stat.toUpperCase() + " for " + h;
 }
@@ -253,6 +253,8 @@ function genGearInfo() {
         // a brewed potion: a timer (a stat counted down by calendar.txt advance_time) with its minutes, or temporary hit points; the rest is by item id in use_consumable
         if (ef.timer) { L.push('  *set gear_eff_timer ' + q(ef.timer)); L.push('  *set gear_eff_minutes ' + ef.minutes); }
         if (ef.tempHp) L.push('  *set gear_eff_temp_hp ' + ef.tempHp);
+      } else if (ef.type === "soul_rest") {
+        // no fields: a filled Soul Gem (2026-12-15) gives a free short rest, and use_consumable (equipment.txt) hands back an empty gem
       } else if (ef.type === "brew") {
         // no fields: a brewed potion is made in the crafting view and carried; its effect is written one potion at a time
       } else if (ef.type === "throw" || ef.type === "arrow") {

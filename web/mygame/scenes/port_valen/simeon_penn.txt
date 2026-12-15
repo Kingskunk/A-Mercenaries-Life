@@ -544,6 +544,182 @@ He lays a clean sheet of paper where it was, takes a thin book with a broken spi
 *goto sp_amulet_menu
 
 *comment ====================================================================================
+*comment THE STANDING STONES (draft: Resources & Quest/drafts/simeon_and_the_standing_stones.md). What the player took from the stones in Room 5 of the deep barrow (ruins/deep_ashstone_barrow.txt,
+*comment dab_r5): Capture Soul and the soul gems. Simeon is the only one who ever hears about either. One way in, the shop's button once dab_r5_stones is set. No item changes hands.
+*comment Nothing here says what the souls are for or whose soul is in the filled gem.
+*comment ====================================================================================
+
+*label sp_stones
+*set minutes_to_pass 30
+*set time_advance_call_id "sp_stones"
+*gosub sp_advance
+*if (sp_walls_told = "read")
+  "I went back down," you tell Simeon. "Past that second door, all the way to the bottom. I think I found what Severin wanted."
+
+  He's on his feet before you've finished. He locks the shop door, both locks, and then he gets his notes out of the drawer and finds the empty page at the back.
+*else
+  "There's a barrow out past the city wall, the Ashstone," you tell Simeon. "I went all the way to the bottom of it. Something happened to me down there, and I don't know who else I could tell."
+
+  He looks at you for a moment. Then he gets up and locks the shop door, both locks, and pulls a chair out for you. "Sit down," he says. "Start at the top."
+
+You start with the cave at the bottom, with the two waterfalls and the bridge up to the island. Then the slab, and the dead man in rusted mail who climbed out of it, and the two skeletons he called up out of the air.
+
+"Out of the air," says Simeon.
+
+"Through holes in it. Grey at the edges and purple in the middle."
+
+He writes that down and draws a box round it.
+
+"Then there were the stones," you say. "There's a half circle of them behind the slab, with writing all over them. When I walked up to them, they started whispering."
+
+"What did they say?"
+
+"I couldn't make out a word. There were too many voices. Then the writing lit up, and all the light came off it and into me."
+
+Simeon has stopped writing. "Into you."
+
+"I remembered things. Not like reading. Like they'd happened to me." You try to find a way to put it. "I remember learning a spell, and getting it wrong, and doing it again for hundreds of years. And now I can do it. I don't need a book or the words or anything in my hands. It's just there, like making a fist."
+
+"What spell?"
+
+"It takes hold of somebody's soul. If they die while I've got hold of it, it goes into a stone."
+
+*page_break Wait for him to say something…
+For a long moment Simeon doesn't say anything at all. He takes his spectacles off and cleans them on his shirt, and he puts them back on.
+
+"Do you know how rare that is?" he says. "People spend their whole lives on one spell. They study for it, and they practise, and most of them never get it right. Nobody gets one handed to them whole."
+
+"I'd worked that out."
+
+"There are old stories about the imperial families. A child who could do something nobody had taught them." He shakes his head. "Outside those families, I could count the people I believe on one hand, and I'd have fingers left over. And you got it from a wall."
+
+"From some stones. And I didn't ask for it."
+
+"No. I don't suppose anybody asks for that." He looks at you as if he's checking you're still the same person. "How do you feel?"
+
+"The same. That's the strange part."
+
+*page_break Show him what else you found…
+*if (dab_r5_gem)
+  "There's more," you say, and you put the glowing stone on the bench between you. The blue light turns slowly inside it.
+
+  Simeon leans in until his nose is nearly on it, but he doesn't touch it. "There's somebody in there."
+
+  "It was on a stand by the stones. Whoever it is, they've been in there a long time. Nobody's been down there for a thousand years."
+
+*else
+  "There was a stone on a stand by the slab," you say. "Clear, the size of an egg, with a blue light turning inside it. I didn't take it. I wasn't sure I wanted to carry it."
+
+  "That was the right thing to be unsure about," says Simeon.
+
+*if (dab_r5_chest)
+  You set the two empty ones down next to it. "And these were in a chest by the slab. They're the same, only there's nothing in them yet."
+
+  "Yet," says Simeon.
+
+*else
+  "There was a chest by the slab as well. I never opened it."
+
+He looks at the @{dab_r5_gem gem|bench} for a long time, and then at his notes.
+
+"So that's it," he says. "That's what Severin wanted. The stones, so he could learn it, and the gems, to put the souls in. Not bone. Not gum. He wanted to know how to do it properly."
+
+"Properly?"
+
+*if (sp_walls_told = "read")
+  "Your wall said they never hurt the living. But you've just told me how the spell started." He turns back through his notes to the letter. "Bone ground to powder, and a man dying in a robe sewn with that thread. That's the old way, the clumsy way. That's what the thread's for."
+*else
+  "You said it started with ground bone, and somebody dying in a robe sewn with thread." He finds his copy of the letter to Severin and lays it out. "'There must be bone and gum for the thread, and thread enough for the rite.' That's the old way, the clumsy way. That's what the thread's for."
+
+*if (sp_card_shown)
+  "The robe on Anneth's card," you say.
+
+  "Yes." Simeon's voice has gone quiet. "Somebody has to be alive in it, because somebody has to die in it. That's the part that didn't fit."
+
+*if (dab_r7_chest)
+  "Six of them, folded in a chest," you say. "All different sizes."
+
+  "Six people," says Simeon, and he doesn't write it down.
+
+"So they've got the old way already," you say. "Why go down there?"
+
+"Because the old way's no good. You need a robe for every soul, and you need somebody to spin the thread, and they had Anneth killed over that." He looks up at you. "What you've got, you don't need any of it. You only have to want it."
+
+*comment The questions asked, held for this one talk.
+*set sp_s_asked_for false
+*set sp_s_asked_wrong false
+*set sp_s_asked_lyra false
+
+*label sp_stones_menu
+*choice
+  *if (not(sp_s_asked_for))
+    # "What do they want the souls for?"
+      *set sp_s_asked_for true
+      "What do they want the souls for?" you ask him.
+
+      "I don't know." He picks his pencil up and puts it down again. "There's power in them. There must be, or nobody would go to this much trouble. If you wanted to do something very big, and you needed more than you had, I think you'd fill a lot of those stones."
+
+      "Something big, like what?"
+
+      "I don't know that either. But they're doing it here, in this city. And there are a lot of people in this city."
+
+      *goto sp_stones_menu
+  *if (not(sp_s_asked_wrong))
+    # "Is it wrong, me having this?"
+      *set sp_s_asked_wrong true
+      "Is it wrong, me having this?" you ask. "I keep thinking it ought to feel worse than it does."
+
+      Simeon thinks about it properly before he answers. "A knife isn't wrong. It depends who you put it in." He looks at you over his spectacles. "But I'd want to be very sure about who, before I did it with this one. You can't give somebody their soul back."
+
+      "I hadn't thought of it like that."
+
+      "I'll worry about it for you," says Simeon. "I'm better at worrying."
+
+      *goto sp_stones_menu
+  *if (not(sp_s_asked_lyra))
+    # "Should we tell Lyra?"
+      *set sp_s_asked_lyra true
+      "Should we tell Lyra?"
+
+      "No." He says it straight away, and then he looks a bit embarrassed by how fast. "I like her. But she's got her own people, and they've got their own people. Every person who knows about this is somebody who can be asked about it." He closes his notes. "Don't tell anybody else, Lyra included. Leave it with me."
+
+      "All right."
+
+      "And I'll be very careful who I talk to," says Simeon. "Which is nobody."
+
+      *goto sp_stones_menu
+  # "What should I do with the gems?"
+    *goto sp_stones_end
+
+*label sp_stones_end
+*set sp_stones_told true
+*if ((dab_r5_gem) or (dab_r5_chest))
+  *if (sp_walls_told = "read")
+    "What should I do with the gems?" you ask. "You told me to bring you whatever he was after."
+
+    "I did, didn't I." Simeon looks at them and doesn't move his hands from the bench. "I've changed my mind. Somebody broke into this shop once already. I'm not having those under the counter."
+
+    "So I carry them about?"
+
+  *else
+    "What should I do with the gems?" you ask. "I don't want to carry them about."
+
+    Simeon looks at them and doesn't move his hands from the bench. "Well, I'm not having them. Somebody broke into this shop once already. I'm not putting those under the counter."
+
+  "You're the only one who can fill them. They're safest with you." He hesitates. "If you have to use them, use them. Just don't let anybody see you do it."
+
+*else
+  "Should I go back for the stones in that chest? And the one on the stand?"
+
+  Simeon thinks about it. "Better you have them than whoever they send next," he says. "Leave them down there, and they'll only send another man to fetch them."
+
+"And you?"
+
+"I'm going to find out what you do with a great many souls." He turns to a clean page. "It's written down somewhere. It always is."
+
+*goto sp_shop_menu
+
+*comment ====================================================================================
 *comment HIS SHOP (off Lantern Lane, by day: the lane's own hours). Three jobs, one on the first visit and the others whenever the player likes.
 *comment ====================================================================================
 
@@ -580,6 +756,9 @@ Silver plate and other people's papers fill the cabinets along the walls, and th
   *if ((sp_walls_told = "seen") and (dab_murals = "read"))
     # Tell him what the writing on the walls says. [~30 min]
       *goto sp_walls_shop_again
+  *if ((dab_r5_stones) and (not(sp_stones_told)))
+    # Tell him about the standing stones, and what they did to you. [~30 min]
+      *goto sp_stones
   *if (not(sp_fix_window))
     # Push the heaviest cabinet across the back window. [~45 min]
       *gosub sp_job_window
@@ -883,4 +1062,8 @@ You read the bottom of the card again. "'Then the same again,'" you say. "They w
 *set sp_w_asked_good false
 *set sp_w_asked_left false
 *set sp_w_asked_god false
+*set sp_stones_told false
+*set sp_s_asked_for false
+*set sp_s_asked_wrong false
+*set sp_s_asked_lyra false
 *return
