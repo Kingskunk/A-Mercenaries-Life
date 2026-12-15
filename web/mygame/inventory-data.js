@@ -991,6 +991,15 @@
       equip: { slot: "waist", id: "sustaining_belt" }
     },
     {
+      id: "grave_mantle", category: "apparel", owned: "has_grave_mantle", slot: "Cloak",
+      weight: 4.5, stow: true, stack: true,
+      name: function (s) { var n = 1 + (Number(s.spare_grave_mantle) || 0); return "Draugr's Grave-Mantle" + (n > 1 ? " ×" + n : ""); },
+      description: "Dark burial mantle, frost along the folds; once a day it holds you up when a blow should drop you.",
+      traits: "Once a day, when a blow drops you to 0 HP: a CON save (DC 5 + the damage) leaves you standing at 1 HP",
+      badge: function (s) { return s.equipped_cloak_id === "grave_mantle" ? "Worn" : "Stowed"; },
+      equip: { slot: "cloak", id: "grave_mantle" }
+    },
+    {
       id: "lined_gloves", category: "apparel", owned: "has_lined_gloves", slot: "Hands",
       weight: 0.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_lined_gloves) || 0); return "Lined Gloves" + (n > 1 ? " ×" + n : ""); },

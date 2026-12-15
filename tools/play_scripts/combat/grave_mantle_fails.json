@@ -1,0 +1,45 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "_why": "GRAVE-MANTLE (2026-12-15): the save fails, the line says so, and the player drops as he would have anyway (a fight he can't die in, so he's rescued).",
+  "stats": {
+    "hp_current": 2,
+    "hp_max": 40,
+    "campaign_day": 5,
+    "combat_no_morale": true,
+    "combat_no_flee": true,
+    "combat_player_can_die": false,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 60,
+    "has_grave_mantle": true,
+    "equipped_cloak_id": "grave_mantle",
+    "constitution": 3,
+    "con_mod": -4
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "hp_current",
+    "grave_mantle_day",
+    "combat_outcome"
+  ],
+  "expect": {
+    "text": [
+      "Grave-Mantle: you fail a Constitution save"
+    ],
+    "vars": {
+      "grave_mantle_day": 5
+    }
+  },
+  "seed": 1,
+  "gosub": true
+}

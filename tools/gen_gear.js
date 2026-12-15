@@ -92,6 +92,14 @@ items.forEach(function (it) {
   });
 });
 
+// A trade marked "allItems" (the Dev Store, dev_hub.txt, 2026-12-15) sells every item in the catalog: its buy shop is filled here on every run, so a new item is on its shelf with no edit.
+(CATALOG.trades || []).forEach(function (t) {
+  if (!t.allItems) return;
+  var sh = (CATALOG.shops || []).filter(function (x) { return x.name === t.buyShop; })[0];
+  if (!sh) throw new Error("trade " + t.name + ": unknown buyShop " + t.buyShop);
+  items.forEach(function (it) { if (!sh.items.some(function (r) { return r.id === it.id; })) sh.items.push({ id: it.id }); });
+});
+
 // ---------------------------------------------------------------- helpers
 function q(s) { return JSON.stringify(String(s)); }            // a ChoiceScript string literal ("\"" escapes work)
 function flag(it) { return "has_" + it.id; }
@@ -879,7 +887,7 @@ var shopByName = {};
 function genCartPass(trade) {
   var L = [];
   // An open market (commodities) needs no line per good: one call to the shared routine (equipment.txt shop_cart_run), which walks the goods the panel put in the cart.
-  if (trade.commodities) {
+  if (trade.commodities || trade.allItems) {
     var sh = trade.sellShop ? shopByName[trade.sellShop] : null;
     L.push('*gosub_scene equipment shop_cart_run ' + q(sh ? sh.buyer : '') + ' ' + q(trade.sellKey || '') + ' ' + q(trade.buyKey || ''));
     return L;
@@ -917,6 +925,8 @@ function genPanelRows(trade) {
   var L = [];
   // an open market's rows come from the trade data (trade.js buyRows), not from the scene; this region only asks for the day's rumor (equipment.txt market_rumor_check), so a new open market takes part with no edit
   if (trade.commodities) { L.push('*gosub_scene equipment market_rumor_check ' + q(trade.name)); return L; }
+  // every item, listed from the trade data by the panel (trade.js buyRows), so the scene writes no row per item
+  if (trade.allItems) { L.push('*comment Every catalog item: the panel lists them from trade-data.generated.js.'); return L; }
   shopByName[trade.buyShop].items.forEach(function (r) {
     // Only armor, a shield or an item with a warn rule can have a warning the scene must work out; every other good is listed in place, and the panel adds the load note itself (trade.js buyRows).
     var it = byId[r.id], plain = it && !it.warn && it.kind !== "armor" && it.kind !== "shield";
@@ -942,6 +952,8 @@ function genTradeData() {
     data.trades[t.name] = {
       title: t.title,
       commodities: !!t.commodities,
+      all: !!t.allItems,
+      free: !!t.free,
       buyer: sell ? sell.buyer : "",
       buy: buy ? buy.items.map(function (r) { return r.id; }) : [],
       sell: sell ? sell.items.map(function (r) { return r.id; }) : []

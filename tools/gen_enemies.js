@@ -75,6 +75,7 @@ types.forEach(function (t) {
   // A type's special move or rule is an assigned ability (COMBAT_ENGINE_PLAN.md 3.4a): default_ability names a tools/ability_book.json id, which goes into ability slot 3.
   if (t.move2 !== undefined) bad(t, "move2 is retired: name an attack_variant in tools/ability_book.json as default_ability");
   if (t.default_ability !== undefined && !ABILITY_BOOK[t.default_ability]) bad(t, "default_ability '" + t.default_ability + "' is not in tools/ability_book.json");
+  if (t.second_ability !== undefined && !ABILITY_BOOK[t.second_ability]) bad(t, "second_ability '" + t.second_ability + "' is not in tools/ability_book.json");
   if (t.sidearm) {
     var s = t.sidearm;
     var SAVE_ABILITIES = ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"];
@@ -98,6 +99,7 @@ types.forEach(function (t) {
   if (t.stun !== undefined && (!t.stun || !t.stun.name || !t.stun.icon)) bad(t, "stun needs a name and an icon");
   if (t.vulnerable !== undefined) String(t.vulnerable).split(/\s+/).forEach(function (v) { dmgType(t, "vulnerable", v); });
   if (t.immune !== undefined) String(t.immune).split(/\s+/).forEach(function (v) { dmgType(t, "immune", v); });
+  if (t.resist !== undefined) String(t.resist).split(/\s+/).forEach(function (v) { dmgType(t, "resist", v); });
   // The type's own hit, miss and special-move lines: fight_narrate_enemy_turn finds them by flavor_type.
   if (prose.indexOf("*label flavor_type_" + t.id + "\n") === -1 && prose.indexOf("*label flavor_type_" + t.id + "\r\n") === -1) {
     bad(t, "has no *label flavor_type_" + t.id + " in combat_prose.txt (write its hit and miss lines first)");
@@ -131,6 +133,7 @@ function genTypeLabel(t) {
     if (ABILITY_BOOK[t.default_ability].kind === "attack_variant") L.push("*comment Its special move is an assigned ability (3.4a): the type default in ability slot 3, loaded into move2_* by combat_abilities ability_refresh_variant.");
     L.push("*gosub_scene combat_abilities ability_type_default " + q(t.default_ability));
   }
+  if (t.second_ability !== undefined) L.push("*gosub_scene combat_abilities ability_type_second " + q(t.second_ability));
   // Proficiency before the derived bonuses (apply_derived_combat_bonuses adds it to the attack roll). Slot 1's is also written to its numbered
   // combat_enemy1_ slot, where Intimidate reads it, like resolve.
   L.push(set("prof", t.proficiency));
@@ -162,6 +165,7 @@ function genTypeLabel(t) {
   }
   if (t.vulnerable) L.push(set("vulnerable_types", q(t.vulnerable)));
   if (t.immune) L.push(set("immune_types", q(t.immune)));
+  if (t.resist) L.push(set("resist_types", q(t.resist)));
   if (t.stun) {
     L.push(set("inflicts_stun", "true"));
     L.push(set("stun_name", q(t.stun.name)));

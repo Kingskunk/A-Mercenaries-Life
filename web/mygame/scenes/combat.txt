@@ -5049,6 +5049,7 @@
 *comment OTHER re-entry (a bonus/extra action, or the hub reopening because the player still has more to do this
 *comment turn) leaves the flag false and falls straight through to the banner below, exactly as before.
 *if (combat_turn_needs_advance)
+  *save_checkpoint auto_combat
   *set combat_turn_needs_advance false
   *gosub combat_chain_begin
   *goto combat_next_turn
@@ -5086,12 +5087,11 @@
 *gosub_scene combat_movement combat_refresh_chokepoint
 *gosub_scene combat_movement combat_difficult_terrain_crossing_query combat_lane_player_position combat_lane_player_position
 *temp combat_player_on_difficult_terrain combat_difficult_terrain_blocks_dash
-*comment A semantic recovery checkpoint belongs only at the settled round hub. Target-picking pages are transient;
-*comment if an old save somehow reaches this hub with either sidebar mode still armed, retire it before persisting.
-*comment The named slot is hidden from the manual save list and is the fallback after the three rolling autosaves.
+*comment Target-picking pages are transient; if an old save somehow reaches this hub with either sidebar mode still
+*comment armed, retire it here. The fight-start milestone (auto_combat) is saved once at the start of the fight above
+*comment so mid-fight rounds never overwrite your pre-fight safety net.
 *set combat_mm_targeting_active false
 *set combat_friendly_targeting_active false
-*save_checkpoint autosafe_checkpoint
 *comment (combat_enemy_disadvantage is cleared by combat_begin_round, once per round, not here: the hub is entered again
 *comment after a bonus action or an extra action, and that must not undo a Ray of Frost cast earlier in the same round.)
 *comment Every [b][...] banner below sits on its own line (*line_break): ChoiceScript
@@ -5104,7 +5104,16 @@
 *if (not(combat_hub_shown_once))
   *set combat_hub_shown_once true
   *comment When the player acts first nothing has printed since the Turn Order line (announce_turn_order ends on a blank line), so a break here would be an empty line. The same holds after an ambush: the enemies' opening turns end in the "Hold your ground..." page break, which leaves the hub at the top of a fresh page.
-  *if ((not(combat_turn_kind_1 = "player")) and (not(combat_turn_advanced_this_page)))
+  *comment A reinforcement still held back (_out "reserve") takes no turn and prints nothing, so the first actor is the first entry that isn't one (2026-12-15).
+  *temp fhs_i 1
+  *temp fhs_kind combat_turn_kind_1
+  *label fight_hub_first_actor_loop
+  *if ((fhs_kind = "enemy") and (fhs_i < combat_turn_count))
+    *if ({(("combat_enemy" & {("combat_turn_slot_" & fhs_i)}) & "_out")} = "reserve")
+      *set fhs_i + 1
+      *set fhs_kind {("combat_turn_kind_" & fhs_i)}
+      *goto fight_hub_first_actor_loop
+  *if ((not(fhs_kind = "player")) and (not(combat_turn_advanced_this_page)))
     *line_break
 *comment An enemy's concentration save and "ends" line from the action just taken (3.9; concentration_pending_print, combat_dice.txt).
 *gosub_scene combat_dice concentration_pending_print
@@ -12625,6 +12634,51 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *set combat_fort_tail (" " & combat_fort_text)
 *return
 
+*comment THE DRAUGR'S GRAVE-MANTLE (2026-12-15, the designer's draft drafts/draugr_grave_mantle.md): the player's twin of enemy_fortitude_check. Worn (equipped_cloak_id), once a
+*comment campaign day (grave_mantle_day), when damage drops the player in a fight that isn't non-lethal: a Constitution save, DC 5 + the damage, and on a success he keeps standing.
+*comment "Dropped" is 0 HP where he can die, and 1 HP where he can't (the engine floors him at 1 there and 1 is its rescue line), so a success leaves him one above
+*comment it: 1 HP, or 2. Radiant damage or a critical hit beats it without using it up. Called by each of the five places the player loses HP (resolve_enemy_attack,
+*comment the bleed and burn ticks, enemy_agathys_bite, foe_web_burn_check) right after the HP is written and clamped. The page it rolled on, the line and whether it
+*comment held are kept (player_fort_page, _text, _saved): a second call on that page after a FAILED save or an unbeatable blow gives the same line back, while a
+*comment second drop after it held finds the day's use spent. Out: player_fort_note (plain words) and player_fort_tail (" " and the banner, or "").
+*label player_fortitude_check
+*params pfc_dmg pfc_type pfc_crit
+*set player_fort_note ""
+*set player_fort_tail ""
+*if ((not(equipped_cloak_id = "grave_mantle")) or (combat_is_nonlethal))
+  *return
+*temp pfc_floor 0
+*if (not(combat_player_can_die))
+  *set pfc_floor 1
+*if (hp_current > pfc_floor)
+  *return
+*if ((player_fort_page = page_id) and (not(player_fort_saved)))
+  *set player_fort_note player_fort_text
+  *goto player_fortitude_words
+*if ((pfc_crit) or (pfc_type = "radiant"))
+  *set player_fort_note "The Grave-Mantle can't hold you up against that blow"
+  *set player_fort_saved false
+*else
+  *if (grave_mantle_day = campaign_day)
+    *return
+  *set grave_mantle_day campaign_day
+  *temp pfc_dc (5 + pfc_dmg)
+  *temp pfc_roll 0
+  *rand pfc_roll 1 20
+  *temp pfc_total (pfc_roll + con_mod)
+  *if (pfc_total >= pfc_dc)
+    *set hp_current (pfc_floor + 1)
+    *set player_fort_saved true
+    *set player_fort_note "Grave-Mantle: you make a Constitution save (DC ${pfc_dc}, total ${pfc_total}) and keep standing with ${hp_current} HP"
+  *else
+    *set player_fort_saved false
+    *set player_fort_note "Grave-Mantle: you fail a Constitution save (DC ${pfc_dc}, total ${pfc_total})"
+*set player_fort_page page_id
+*set player_fort_text player_fort_note
+*label player_fortitude_words
+*set player_fort_tail " [b][🧥 ${player_fort_note}][/b]"
+*return
+
 *comment A second damage packet on the player's own attack (a Graze on a miss, a special arrow's 1d4) can drop the target after the hit itself left it standing. The
 *comment save uses that packet's damage, and its line waits in combat_fort_banner for the attack's shared tail (fight_undead_fortitude) to print after the report.
 *label fight_fortitude_pending
@@ -13444,6 +13498,8 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *set hp_current 0
   *if ((not(combat_player_can_die)) and (hp_current < 1))
     *set hp_current 1
+  *gosub player_fortitude_check combat_player_bleed_dealt "slashing" false
+  *set combat_player_bleed_fort player_fort_tail
   *set combat_player_bleed_conc ""
   *if (combat_player_bleed_dealt > 0)
     *gosub_scene combat_dice condition_end "combat_player_" "off_balance"
@@ -13459,7 +13515,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *if (not(combat_conc_ended_banner = ""))
       *set combat_player_bleed_conc ((combat_player_bleed_conc & "[n/]") & combat_conc_ended_banner)
   *set combat_player_bleed_page page_id
-[b][🩸 You bleed: ${combat_player_bleed_dealt} Slashing damage | HP: ${hp_current} / ${hp_max}][/b]
+[b][🩸 You bleed: ${combat_player_bleed_dealt} Slashing damage | HP: ${hp_current} / ${hp_max}][/b]${combat_player_bleed_fort}
 *line_break
 *if (not(combat_player_bleed_conc = ""))
   ${combat_player_bleed_conc}
@@ -13481,6 +13537,8 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *set hp_current 0
   *if ((not(combat_player_can_die)) and (hp_current < 1))
     *set hp_current 1
+  *gosub player_fortitude_check combat_player_burn_dealt "fire" false
+  *set combat_player_burn_fort player_fort_tail
   *set combat_player_burning - 1
   *set combat_player_burn_conc ""
   *if (combat_player_burn_dealt > 0)
@@ -13499,7 +13557,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *temp cpbn_out ""
 *if (combat_player_burning <= 0)
   *set cpbn_out " | The flames die out"
-[b][🔥 You burn: ${combat_player_burn_dealt} Fire damage${combat_player_burn_suffix} | HP: ${hp_current} / ${hp_max}${cpbn_out}][/b]
+[b][🔥 You burn: ${combat_player_burn_dealt} Fire damage${combat_player_burn_suffix} | HP: ${hp_current} / ${hp_max}${cpbn_out}][/b]${combat_player_burn_fort}
 *line_break
 *if (not(combat_player_burn_conc = ""))
   ${combat_player_burn_conc}

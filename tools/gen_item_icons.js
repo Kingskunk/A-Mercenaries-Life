@@ -264,6 +264,7 @@ const MAP = {
   morvath_signet: "../Generic/Gold_Signet_Ring_Generated_Source.png",   // the user's own art (2026-12-06): the Factor's gold signet, a fish in black stone
   factors_amulet: "../Generic/Dark_Amulet_Generated_Source.png",        // the user's own art (2026-12-06): the amulet from Marlow's storeroom
   soul_gem_empty: "../Generic/Empty_Soul_Gem_Generated_Source.png",     // the user's own art (2026-12-15): the deep barrow's chest
+  grave_mantle: "../Generic/Grave_Mantle.png",   // the user's own art (2026-12-15): the draugr's burial mantle, Deep Ashstone Barrow
   soul_gem_filled: "../Generic/Filled_Soul_Gem_Generated_Source.png",   // the user's own art (2026-12-15): the stand by the standing stones
   sustaining_belt: "Equipment/Clothing/Sustaining_Belt.png",   // the user's own art (2026-12-08): the fur-faced belt from the Ashstone Barrow's pool
   sluice_moss: "Weavemoss_Item_Icon.png",

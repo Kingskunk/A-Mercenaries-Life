@@ -101,6 +101,13 @@
   *set ability_fact_src "spider_web"
   *set ability_fact_save "dexterity"
   *set ability_fact_save_dc 13
+*if (afl_id = "grave_frost")
+  *set ability_fact_name "Grave Frost"
+  *set ability_fact_kind "on_hit_rider"
+  *set ability_fact_uses (0 - 1)
+  *set ability_fact_dmg_dice_sides 4
+  *set ability_fact_dmg_bonus 0
+  *set ability_fact_dmg_type "cold"
 *if (afl_id = "hobbling_shot")
   *set ability_fact_name "Hobbling Shot"
   *set ability_fact_kind "attack_variant"
@@ -457,6 +464,15 @@
 *gosub ability_facts_load atd_id
 *set {(atd_p & "ability_3")} atd_id
 *set {(atd_p & "ability_uses_3")} ability_fact_uses
+*return
+
+*comment A type's second ability (enemy_catalog.json second_ability, 2026-12-15), in slot 2: the draugr holds Grave Frost here and Undead Fortitude in slot 3.
+*label ability_type_second
+*params ats_id
+*temp ats_p (("combat_enemy" & combat_apply_slot) & "_")
+*gosub ability_facts_load ats_id
+*set {(ats_p & "ability_2")} ats_id
+*set {(ats_p & "ability_uses_2")} ability_fact_uses
 *return
 
 *comment ATTACK VARIANT (3.4a step 3): loads the first attack_variant ability this enemy slot holds into the slot's special-move fields (move2_*), which the rest of the

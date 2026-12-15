@@ -55,6 +55,10 @@
 *script var O = window.Overworld; for (var j = 1; j <= 3; j++) { var p = "bty" + j + "_", live = !!stats[p + "on"] && Number(stats.campaign_day) <= Number(stats[p + "until"]); stats["ow_bty" + j + "_ask"] = live && !stats[p + "done"] && stats[p + "seen"] === stats.ow_pos && !stats[p + "lead"] && Number(stats[p + "ask_day"]) !== Number(stats.campaign_day); stats["ow_bty" + j + "_hunt"] = live && !stats[p + "done"] && !!stats[p + "asked"] && !stats[p + "found"] && O.bountyIsGround(String(stats[p + "region"]), String(stats.ow_pos)); stats["ow_bty" + j + "_close"] = live && !stats[p + "done"] && !!stats[p + "found"] && stats[p + "area"] === stats.ow_pos; }
 *comment Prisoners (PRISONER_CAMP_PLAN.md, Phase B): who walks on the rope, whether this place's gates are shut to them (ow_entry_pos is "" then, which hides every way in below), who is tied at the camp.
 *script var t = window.Overworld.bountyTowState(stats, String(stats.ow_pos)); stats.bty_towing = t.towing; stats.bty_tow_text = t.text; stats.ow_entry_pos = t.shut ? "" : String(stats.ow_pos); stats.bty_tow_hold = t.hold; stats.ow_tow_shut_text = t.shutText; stats.bty_camp_tied = t.campTied; stats.bty_camp_tied_names = t.campNames;
+*if (ow_can_camp)
+  *save_checkpoint auto_travel
+*else
+  *save_checkpoint auto_safe
 [b]◈ ${ow_name}[/b]
 *line_break
 ${ow_here_text}

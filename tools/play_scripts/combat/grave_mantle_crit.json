@@ -1,0 +1,42 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "_why": "GRAVE-MANTLE (2026-12-15): a critical hit drops the player, and the mantle can't hold him up against it; it isn't used up (grave_mantle_day stays 0).",
+  "stats": {
+    "hp_current": 2,
+    "hp_max": 40,
+    "campaign_day": 5,
+    "combat_no_morale": true,
+    "combat_no_flee": true,
+    "combat_player_can_die": false,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 60,
+    "has_grave_mantle": true,
+    "equipped_cloak_id": "grave_mantle"
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "hp_current",
+    "grave_mantle_day"
+  ],
+  "expect": {
+    "text": [
+      "The Grave-Mantle can't hold you up against that blow"
+    ],
+    "vars": {
+      "grave_mantle_day": 0
+    }
+  },
+  "rand": "high",
+  "gosub": true
+}

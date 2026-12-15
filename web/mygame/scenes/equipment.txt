@@ -903,6 +903,9 @@
 *if (equipped_cloak_id = "summer_duster")
   *set cloak_desc "Summer Duster"
   *set cloak_prose "linen duster"
+*if (equipped_cloak_id = "grave_mantle")
+  *set cloak_desc "Draugr's Grave-Mantle"
+  *set cloak_prose "grave-mantle"
 *if (equipped_cloak_id = "wool_cloak")
   *set cloak_desc "Wool Cloak"
   *set cloak_prose "wool cloak"
@@ -1038,6 +1041,11 @@
 *if (gt_id = "fur_cap")
   *set garment_cold 20
   *set garment_hint "Weather wear: cold -20%"
+*if (gt_id = "grave_mantle")
+  *set garment_cold 60
+  *set garment_wet 25
+  *set garment_heat 0 - 15
+  *set garment_hint "Weather wear: cold -60%, rain -25%, heat +15%"
 *if (gt_id = "lined_gloves")
   *set garment_cold 20
   *set garment_hint "Weather wear: cold -20%"
@@ -3952,6 +3960,17 @@
   *set gear_hint "Needs less food: you starve a day later per point of CON modifier (at least one)"
   *set gear_blurb "A wide belt faced inside and out with short, soft grey fur, on a long strap punched with far more holes than any ordinary belt needs."
   *set gear_minutes 5
+  *set gear_pct_pawn 35
+*if (gi_item = "grave_mantle")
+  *set gear_name "grave-mantle"
+  *set gear_retail 1000
+  *set gear_kind "cloak"
+  *set gear_slot "Cloak"
+  *set gear_title "Draugr's Grave-Mantle"
+  *set gear_stack true
+  *set gear_hint "Once a day, when a blow drops you to 0 HP: a CON save (DC 5 + the damage) leaves you standing at 1 HP"
+  *set gear_blurb "A long burial mantle of heavy dark wool, worn thin at the hem, fastened with a clasp of black iron. A fine white frost lies along every fold and never melts."
+  *set gear_minutes 15
   *set gear_pct_pawn 35
 *if (gi_item = "lined_gloves")
   *set gear_name "pair of lined gloves"

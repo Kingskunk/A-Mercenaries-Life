@@ -54,6 +54,9 @@
   function sellBonus() { return Math.max(0, num(statsNow().sell_bonus_pct)); }
   // The Crafter feat (2026-12-09, feats.txt): 20% off what the player pays for a nonmagical good (TRADE_DATA's magic flag, from the catalog). equipment.txt shop_check
   // takes the same 20% off a flat-priced shop's total (only clothiers, nothing magic), so both paths agree.
+  // A free trade (trade.def.free, the Dev Store, 2026-12-15) shows Free and totals nothing; equipment.txt never charges either (dev_hub.txt dev_store_settle zeroes the cost).
+  // It also opens by itself once on each page that offers it (autoOpened holds that page's settle option).
+  var autoOpened = null;
   function buyDiscountPct(id) { var it = data().items[id]; return truthy(statsNow().feat_crafter) && it && !it.magic ? 20 : 0; }
 
   // What ONE unit fetches from this trade's buyer. Mirrors equipment.txt gear_unit_value (floor of retail * pct, then the sell bonus).
@@ -214,7 +217,7 @@
   function buyRows(trade, s) {
     var out = [];
     // An open market lists every good in its trade data (nothing is written per good in its scene); the panel's own stock filter then hides what the shelf lacks.
-    if (trade.def.commodities) {
+    if (trade.def.commodities || trade.def.all) {
       var P0 = IP();
       trade.def.buy.forEach(function (id) { if (data().items[id]) out.push({ id: id, warn: P0 && P0.overloadNote ? P0.overloadNote(s, id) : "" }); });
       return out;
@@ -280,6 +283,7 @@
     var it = data().items[r.id], g = mk ? mk.def.goods[r.id] : null, price, base;
     if (mk && g) { var l = ladderOf(mk, kind, r.id, 0, 1)[0]; price = l === undefined ? null : l; base = num(g.base); }
     else { price = kind === "buy" ? num(it.retail) * (1 - buyDiscountPct(r.id) / 100) : num(r.unit); base = num(it.retail); }
+    if (kind === "buy" && trade.def.free) price = 0;
     var bs = basisFor(r.id, s), away = null, w = wt(r.id);
     // what the best other market the player has seen pays for it (the resale value of a good bought here)
     if (kind === "buy" && mk && price !== null) { var el = elsewhere("sell", r.id, trade, s); if (el.best) away = el.best; }
@@ -444,6 +448,7 @@
       selling += cart.sell[id];
     });
     if (q) { cost = q.buyTotal; credit = q.sellTotal; }
+    if (trade.def.free) cost = 0;
     var funds = purse(s);
     return { cost: cost, credit: credit, buying: buying, selling: selling, funds: funds, short: Math.max(0, cost - credit - funds) };
   }
@@ -686,7 +691,7 @@
             (bs ? '<div class="trd-basis">Paid avg ' + fmtUnit(bs.t / 10, "buy") + "</div>" : "") +
             elsewhereHtml(el, "buy", info ? info.next : null) +
           "</div>" +
-          '<div class="trd-price">' + (mk ? marketPriceHtml(mk, r.id, it, bl, qty, "buy", info) : fmt(truthy(statsNow().feat_crafter) ? Math.ceil(num(it.retail) * 0.8) : it.retail)) + "</div>" +
+          '<div class="trd-price">' + (mk ? marketPriceHtml(mk, r.id, it, bl, qty, "buy", info) : trade.def.free ? "Free" : fmt(truthy(statsNow().feat_crafter) ? Math.ceil(num(it.retail) * 0.8) : it.retail)) + "</div>" +
           renderStepper("buy", r.id, qty, bmax, info && info.slip, bfit) +
         "</div>";
       });
@@ -905,6 +910,7 @@
     if (btn) btn.style.display = active ? "" : "none";
     if (!s.shop_open) reopen = false;
     if (active && reopen && settle !== confirmedLabel && !(dlg && dlg.open)) { reopen = false; confirmedLabel = null; open(); }
+    else if (active && currentTrade().def.free && settle !== autoOpened && settle !== confirmedLabel && !(dlg && dlg.open)) { autoOpened = settle; open(); }
     if (!active && dlg && dlg.open) close();
     var bar = document.getElementById("invTradeBar");
     if (bar) bar.style.display = active ? "" : "none";

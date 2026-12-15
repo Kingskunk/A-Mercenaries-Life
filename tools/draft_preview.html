@@ -54,6 +54,16 @@
 
   #side { flex: none; width: 330px; overflow-y: auto; background: var(--ch-bg); border-left: 1px solid var(--ch-line-hi); padding: 10px 12px; font-size: 13px; }
   #side h3 { margin: 14px 0 6px; font: 600 12px var(--ch-font-head); letter-spacing: .12em; text-transform: uppercase; color: var(--ch-brass); }
+  #side h3:first-child { margin-top: 0; }
+  #side h3.fold-h { display: flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; }
+  #side h3.fold-h:hover { color: var(--ch-text); }
+  #side h3.fold-h::before { content: "▾"; font-size: 10px; width: 10px; text-align: center; opacity: .8; flex: none; }
+  #side h3.fold-h.folded::before { content: "▸"; }
+  .fold-hide { display: none !important; }
+  #trail { max-height: 200px; overflow-y: auto; }
+  .trail-step { display: block; width: 100%; text-align: left; margin: 2px 0; padding: 3px 7px; }
+  .trail-step.cur { border-color: var(--ch-brass); color: var(--ch-brass); cursor: default; }
+  .trail-via { display: block; font-size: 11px; color: var(--ch-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #side select, #side input[type=text] { background: var(--ch-bg-deep); color: var(--ch-text); border: 1px solid var(--ch-line); border-radius: 3px; padding: 3px 5px; }
   #side select { width: 100%; }
   button { background: var(--ch-card); color: var(--ch-text); border: 1px solid var(--ch-line-hi); border-radius: 3px; padding: 3px 9px; cursor: pointer; font: 12px var(--ch-font-ui); }
@@ -107,6 +117,8 @@
   </div>
   <div id="wc" class="wc"></div>
   <div id="status" class="status"></div>
+  <h3>Trail <span id="trailCount" class="muted"></span></h3>
+  <div id="trail"></div>
   <h3>Changes <span id="ledgerCount" class="muted"></span></h3>
   <div class="row">
     <button id="copyLedger" title="Copy all recorded edits as Markdown to paste into chat">Copy ledger</button>
@@ -115,7 +127,9 @@
   <div id="ledger"></div>
   <h3>Flags and words</h3><div id="vars"></div>
   <h3>Sections</h3><div id="secs"></div>
-  <h3>Warnings <span id="warnCount" class="muted"></span></h3><div id="warns"></div>
+  <h3>Warnings <span id="warnCount" class="muted"></span></h3>
+  <div class="row"><button id="copyWarns" title="Copy all warnings to clipboard">Copy warnings</button></div>
+  <div id="warns"></div>
 </div>
 <script>
 "use strict";
@@ -505,6 +519,32 @@ function renderLedger() {
     };
   });
 }
+function copyText(txt, onOk, onErr) {
+  function fallback() {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand("copy");
+      ta.remove();
+      if (ok) onOk(); else onErr();
+    } catch (e) { onErr(); }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(onOk, fallback);
+  } else fallback();
+}
+function formatWarningsText() {
+  if (!D || !D.warns.length) return "";
+  var tmp = document.createElement("div");
+  var out = ["Warnings in `" + curFile + "` (" + D.warns.length + "):", ""];
+  D.warns.forEach(function (w) {
+    tmp.innerHTML = w.msg;
+    var secLabel = w.sec && D.secs[w.sec] ? "[" + D.secs[w.sec].name + "] " : "";
+    out.push("- " + secLabel + "line " + w.ln + ": " + tmp.textContent);
+  });
+  return out.join("\n");
+}
 function formatLedgerMarkdown() {
   var items = loadLedger();
   if (!items.length) return "";
@@ -582,7 +622,7 @@ function run(page) {
 
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
 function startVars() { var v = {}; Object.keys(D.names).forEach(function (n) { v[n] = D.words[n] ? "" : false; }); return v; }
-function go(sec, at, vars, used) { hist.push({ sec: sec, at: at || 0, vars: clone(vars), used: clone(used || {}) }); draw(); }
+function go(sec, at, vars, used, via) { hist.push({ sec: sec, at: at || 0, vars: clone(vars), used: clone(used || {}), via: via || "" }); draw(); }
 
 function saveLineEdit(opts) {
   var newText = opts.after.replace(/\r?\n+/g, " ").trim();
@@ -637,11 +677,24 @@ function openInlineEditor(targetEl, opts) {
   };
 }
 
+function progressKey(f) { return "draft_progress:" + (f || curFile); }
+function saveProgress() {
+  if (!curFile || !hist.length) return;
+  try { localStorage.setItem(progressKey(), JSON.stringify(hist.slice(-200))); } catch (e) {}
+}
+function loadProgress(file) {
+  if (!file) return null;
+  try {
+    var arr = JSON.parse(localStorage.getItem(progressKey(file)) || "null");
+    return Array.isArray(arr) && arr.length ? arr : null;
+  } catch (e) { return null; }
+}
 function draw() {
   var page = hist[hist.length - 1], P = document.getElementById("page");
   picked = -1;
   activeEditor = false;
   if (!page) { shownVars = null; lastPageWords = 0; P.innerHTML = '<p class="endnote">This draft has no ```play block.</p>'; side(); return; }
+  saveProgress();
   var live = { sec: page.sec, at: page.at, vars: clone(page.vars), used: page.used };
   var r = run(live); shownVars = live.vars;
   lastPageWords = r.paras.reduce(function (n, p) { return n + countWords(p.raw); }, 0) +
@@ -674,7 +727,7 @@ function draw() {
     };
   });
   var brk = document.getElementById("brkBtn");
-  if (brk) brk.onclick = function () { go(r.brk.sec, r.brk.at, live.vars, page.used); };
+  if (brk) brk.onclick = function () { go(r.brk.sec, r.brk.at, live.vars, page.used, r.brk.label); };
   P.querySelectorAll(".choice label").forEach(function (L) {
     L.onclick = function () {
       picked = +L.dataset.i;
@@ -687,13 +740,57 @@ function draw() {
     if (picked < 0) return;
     var ch = r.choices[picked], used = clone(page.used);
     if (ch.c.once) used[ch.id] = true;
-    if (ch.c.outs.length < 2) return ch.c.outs.length ? go(ch.c.outs[0].to, 0, live.vars, used) : null;
+    if (ch.c.outs.length < 2) return ch.c.outs.length ? go(ch.c.outs[0].to, 0, live.vars, used, ch.c.label) : null;
     var O = document.getElementById("outcome");
     O.innerHTML = '<div class="dev">Which way did it go?<br>' + ch.c.outs.map(function (o, i) { return '<button data-o="' + i + '">' + esc(o.name) + "</button>"; }).join("") + "</div>";
-    O.querySelectorAll("button").forEach(function (b) { b.onclick = function () { go(ch.c.outs[+b.dataset.o].to, 0, live.vars, used); }; });
+    O.querySelectorAll("button").forEach(function (b) { b.onclick = function () { var o = ch.c.outs[+b.dataset.o]; go(o.to, 0, live.vars, used, ch.c.label + " (" + o.name + ")"); }; });
     nb.disabled = true;
   };
   side();
+}
+
+function renderTrail() {
+  var T = document.getElementById("trail"), C = document.getElementById("trailCount");
+  if (C) C.textContent = hist.length ? "(" + hist.length + ")" : "";
+  if (!T) return;
+  if (!hist.length) { T.innerHTML = '<div class="muted">No pages yet.</div>'; return; }
+  T.innerHTML = hist.map(function (h, i) {
+    var secName = D && D.secs[h.sec] ? D.secs[h.sec].name : h.sec;
+    var isCur = i === hist.length - 1;
+    var via = h.via ? '<span class="trail-via" title="' + esc(h.via) + '">↳ ' + esc(h.via) + "</span>" : "";
+    return '<button class="trail-step' + (isCur ? " cur" : "") + '" data-hi="' + i + '"' +
+      (isCur ? ' title="Current page"' : ' title="Jump back here and restore flags to this page"') + ">" +
+      (i + 1) + ". " + esc(secName) + (h.at ? ' <span class="muted">(cont.)</span>' : "") + via + "</button>";
+  }).join("");
+  T.querySelectorAll("button").forEach(function (b) {
+    b.onclick = function () {
+      var idx = +b.dataset.hi;
+      if (idx >= 0 && idx < hist.length - 1) { hist = hist.slice(0, idx + 1); draw(); }
+    };
+  });
+  T.scrollTop = T.scrollHeight;
+}
+
+function wireFold(root, storeKey) {
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(storeKey) || "{}") || {}; } catch (e) { saved = {}; }
+  function persist() { try { localStorage.setItem(storeKey, JSON.stringify(saved)); } catch (e) {} }
+  Array.prototype.slice.call(root.children).forEach(function (h) {
+    if (h.tagName !== "H3") return;
+    var cloneH = h.cloneNode(true);
+    cloneH.querySelectorAll("span").forEach(function (s) { s.remove(); });
+    var k = h.dataset.fold || cloneH.textContent.trim().toLowerCase();
+    var body = [], n = h.nextElementSibling;
+    while (n && n.tagName !== "H3" && !n.classList.contains("panel-foot")) { body.push(n); n = n.nextElementSibling; }
+    h.classList.add("fold-h");
+    function apply() {
+      var off = !!saved[k];
+      h.classList.toggle("folded", off);
+      body.forEach(function (el) { el.classList.toggle("fold-hide", off); });
+    }
+    h.onclick = function () { saved[k] = !saved[k]; persist(); apply(); };
+    apply();
+  });
 }
 
 // ---------------------------------------------------------------- side panel
@@ -701,6 +798,7 @@ function side() {
   var page = hist[hist.length - 1], V = document.getElementById("vars");
   var WC = document.getElementById("wc");
   if (WC) WC.innerHTML = D ? "Draft: <b>" + D.totalWords.toLocaleString() + "</b> words · This page: <b>" + lastPageWords + "</b>" : "";
+  renderTrail();
   renderLedger();
   var names = Object.keys(D ? D.names : {}).sort();
   V.innerHTML = names.length ? names.map(function (n) {
@@ -716,9 +814,10 @@ function side() {
   S.innerHTML = D ? D.order.map(function (k) {
     return '<button class="sec' + (page && page.sec === k ? " cur" : "") + (D.reached[k] ? "" : " unreached") + '" data-k="' + esc(k) + '" title="Play from here with the flags as they stand">' + esc(D.secs[k].name) + "</button>";
   }).join("") : "";
-  S.querySelectorAll("button").forEach(function (b) { b.onclick = function () { go(b.dataset.k, 0, page ? page.vars : startVars(), page ? page.used : {}); }; });
-  var W = document.getElementById("warns"), WCnt = document.getElementById("warnCount");
+  S.querySelectorAll("button").forEach(function (b) { b.onclick = function () { go(b.dataset.k, 0, page ? page.vars : startVars(), page ? page.used : {}, "jumped"); }; });
+  var W = document.getElementById("warns"), WCnt = document.getElementById("warnCount"), CW = document.getElementById("copyWarns");
   if (WCnt) WCnt.textContent = D && D.warns.length ? "(" + D.warns.length + ")" : "";
+  if (CW) CW.disabled = !(D && D.warns.length);
   W.innerHTML = D && D.warns.length ? D.warns.map(function (w) {
     var secLabel = w.sec && D.secs[w.sec] ? "<code>[" + esc(D.secs[w.sec].name) + "]</code> " : "";
     return '<div class="warn" data-sec="' + esc(w.sec || "") + '" title="Jump to this section">' + secLabel + "line " + w.ln + ": " + w.msg + "</div>";
@@ -726,7 +825,7 @@ function side() {
   W.querySelectorAll(".warn").forEach(function (el) {
     el.onclick = function () {
       var k = el.dataset.sec;
-      if (k && D && D.secs[k]) go(k, 0, page ? page.vars : startVars(), page ? page.used : {});
+      if (k && D && D.secs[k]) go(k, 0, page ? page.vars : startVars(), page ? page.used : {}, "warning jump");
     };
   });
   document.getElementById("back").disabled = hist.length < 2;
@@ -746,12 +845,31 @@ function load(file, keep, startSec) {
       // Reload: new flags start cleared, the page redraws from its start.
       var sv = startVars(); hist.forEach(function (h) { Object.keys(sv).forEach(function (n) { if (!(n in h.vars)) h.vars[n] = sv[n]; }); });
       draw();
-    } else { hist = []; var s0 = D.secs[key(startSec)] ? key(startSec) : D.order[0]; if (s0) go(s0, 0, startVars(), {}); else draw(); }
+    } else {
+      var saved = loadProgress(file), reqSec = key(startSec), sv2 = startVars();
+      if (saved) {
+        saved = saved.filter(function (h) { return h && h.sec && D.secs[h.sec]; }).map(function (h) {
+          var v = h.vars && typeof h.vars === "object" ? h.vars : {};
+          Object.keys(sv2).forEach(function (n) { if (!(n in v)) v[n] = sv2[n]; });
+          var maxAt = Math.max(0, D.secs[h.sec].lines.length - 1);
+          return { sec: h.sec, at: Math.min(h.at || 0, maxAt), vars: v, used: h.used && typeof h.used === "object" ? h.used : {}, via: h.via || "" };
+        });
+      }
+      if (saved && saved.length && (!reqSec || !D.secs[reqSec] || saved[0].sec === reqSec || saved[saved.length - 1].sec === reqSec)) {
+        hist = saved;
+        draw();
+        if (hist.length > 1) setStatus("Resumed at " + D.secs[hist[hist.length - 1].sec].name + " (step " + hist.length + ").");
+      } else {
+        hist = [];
+        var s0 = D.secs[reqSec] ? reqSec : D.order[0];
+        if (s0) go(s0, 0, sv2, {}); else draw();
+      }
+    }
   });
 }
 document.getElementById("file").onchange = function () { setStatus(""); load(this.value); };
 document.getElementById("back").onclick = function () { if (hist.length > 1) { hist.pop(); draw(); } };
-document.getElementById("restart").onclick = function () { if (D && D.order.length) { hist = []; go(D.order[0], 0, startVars(), {}); } };
+document.getElementById("restart").onclick = function () { if (D && D.order.length) { hist = []; setStatus("Restarted from the beginning."); go(D.order[0], 0, startVars(), {}); } };
 document.getElementById("reload").onclick = function () { if (curFile) { setStatus(""); load(curFile, true); } };
 document.getElementById("theme").onclick = function () { document.body.dataset.theme = document.body.dataset.theme === "a" ? "b" : "a"; };
 document.getElementById("editMode").onclick = function () {
@@ -763,12 +881,12 @@ document.getElementById("editMode").onclick = function () {
 document.getElementById("copyLedger").onclick = function () {
   var txt = formatLedgerMarkdown();
   if (!txt) return setStatus("No edits in ledger yet.");
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(function () { setStatus("Ledger copied to clipboard."); }).catch(function () { setStatus("Copy failed — select from console.", true); });
-  } else {
-    var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
-    setStatus("Ledger copied to clipboard.");
-  }
+  copyText(txt, function () { setStatus("Ledger copied to clipboard."); }, function () { setStatus("Copy failed — select from console.", true); });
+};
+document.getElementById("copyWarns").onclick = function () {
+  var txt = formatWarningsText();
+  if (!txt) return setStatus("No warnings to copy.");
+  copyText(txt, function () { setStatus("Copied " + D.warns.length + " warning" + (D.warns.length === 1 ? "" : "s") + " to clipboard."); }, function () { setStatus("Copy failed.", true); });
 };
 document.getElementById("clearLedger").onclick = function () {
   if (!loadLedger().length) return;
@@ -779,6 +897,7 @@ document.getElementById("clearLedger").onclick = function () {
 };
 window.addEventListener("focus", function () { if (curFile && !activeEditor) load(curFile, true); });
 
+wireFold(document.getElementById("side"), "draft_folded");
 api("/api/flags").then(function (list) {
   if (Array.isArray(list)) {
     list.forEach(function (f) { startupFlags[String(f).toLowerCase()] = true; });

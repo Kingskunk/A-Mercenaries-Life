@@ -122,6 +122,7 @@ window.DISCARD_DATA = {
   "felt_hat": {"kind":"head"},
   "fur_cap": {"kind":"head"},
   "sustaining_belt": {"kind":"waist"},
+  "grave_mantle": {"kind":"cloak"},
   "lined_gloves": {"kind":"hands"},
   "scholar_gloves": {"kind":"hands"},
   "masters_gloves": {"kind":"hands"},

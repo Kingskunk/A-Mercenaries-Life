@@ -474,6 +474,12 @@ function saveMigrationError(result) {
 
 function saveCookie(callback, slot, stats, temps, lineNum, indent, deleted, undeleted) {
     var value = computeCookie(stats, temps, lineNum, indent, deleted, undeleted);
+    if (slot && SAFE_MILESTONE_SLOTS.indexOf(slot) !== -1) {
+      recordAutosaveSlotMeta(slot, {
+        ts: Date.now(),
+        note: (temps && temps._autosave_note) ? String(temps._autosave_note) : ""
+      });
+    }
     return writeCookie(value, slot, callback);
 }
 
@@ -522,18 +528,68 @@ function writeCookie(value, slot, callback) {
 }
 
 // Rolling page-start snapshots. The ordinary "" slot is still the live
-// autosave; these three are its last successfully rendered predecessors and
+// autosave; these eight are its last successfully rendered predecessors and
 // are intentionally absent from the player's manual save-slot list.
-var SAFE_AUTOSAVE_SLOTS = ["autosafe1", "autosafe2", "autosafe3"];
-// A scene-authored checkpoint is less recent than the rolling page history,
-// but more trustworthy after a large update: it resumes from a deliberately
-// stable gameplay hub rather than an arbitrary rendered page. It is tried
-// only after all three rolling snapshots and before the chapter backup.
+var SAFE_AUTOSAVE_SLOTS = [
+  "autosafe1", "autosafe2", "autosafe3", "autosafe4",
+  "autosafe5", "autosafe6", "autosafe7", "autosafe8"
+];
+// Scene-authored milestone autosaves written at meaningful gameplay moments
+// (rest, safe settlement hub, combat start, dungeon entry, overworld travel)
+// so clicking through menus or combat rounds never pushes them out. Tried
+// during automatic crash recovery after the rolling page history.
 var SAFE_CHECKPOINT_SLOT = "autosafe_checkpoint";
-var SAFE_RECOVERY_SLOTS = SAFE_AUTOSAVE_SLOTS.concat([SAFE_CHECKPOINT_SLOT]);
+var SAFE_MILESTONE_SLOTS = [
+  "auto_rest",
+  "auto_safe",
+  "auto_combat",
+  "auto_dungeon",
+  "auto_travel",
+  SAFE_CHECKPOINT_SLOT
+];
+var SAFE_RECOVERY_SLOTS = SAFE_AUTOSAVE_SLOTS.concat(SAFE_MILESTONE_SLOTS);
+var SAFE_AUTOSAVE_META_KEY = "amp_autosave_meta_v1";
 var safeAutosaveWriteBusy = false;
 var pendingSafeAutosave = null;
 var safeAutosaveRecoveryCursor = 0;
+
+function readAutosaveMetaMap() {
+  if (typeof localStorage === "undefined") return {};
+  try {
+    var raw = localStorage.getItem(SAFE_AUTOSAVE_META_KEY);
+    if (!raw) return {};
+    var parsed = JSON.parse(raw);
+    return (parsed && typeof parsed === "object") ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function writeAutosaveMetaMap(map) {
+  if (typeof localStorage === "undefined") return;
+  try {
+    localStorage.setItem(SAFE_AUTOSAVE_META_KEY, JSON.stringify(map));
+  } catch (e) {}
+}
+
+function recordAutosaveSlotMeta(slot, entry) {
+  if (!slot) return;
+  var map = readAutosaveMetaMap();
+  map[slot] = entry || { ts: Date.now() };
+  writeAutosaveMetaMap(map);
+}
+
+function shiftRollingAutosaveMeta() {
+  var map = readAutosaveMetaMap();
+  for (var i = SAFE_AUTOSAVE_SLOTS.length - 1; i >= 1; i--) {
+    var prevKey = SAFE_AUTOSAVE_SLOTS[i - 1];
+    var curKey = SAFE_AUTOSAVE_SLOTS[i];
+    if (map[prevKey]) map[curKey] = map[prevKey];
+    else delete map[curKey];
+  }
+  map[SAFE_AUTOSAVE_SLOTS[0]] = { ts: Date.now() };
+  writeAutosaveMetaMap(map);
+}
 
 function readStateSlot(slot, callback) {
   if (_global.pseudoSave && Object.prototype.hasOwnProperty.call(_global.pseudoSave, slot)) {
@@ -565,13 +621,19 @@ function recordSafeAutosave(value) {
         });
       }
       // Replaying or refreshing the same safe page should not consume the
-      // whole history with three identical snapshots.
+      // whole history with identical snapshots.
       if (previous[0] === nextValue) return finish();
-      writeCookie(previous[1] || "", SAFE_AUTOSAVE_SLOTS[2], function () {
-        writeCookie(previous[0] || "", SAFE_AUTOSAVE_SLOTS[1], function () {
-          writeCookie(nextValue, SAFE_AUTOSAVE_SLOTS[0], finish);
+      // Shift oldest-first so no slot is overwritten before it is copied down.
+      function writeAt(i) {
+        if (i < 1) {
+          shiftRollingAutosaveMeta();
+          return writeCookie(nextValue, SAFE_AUTOSAVE_SLOTS[0], finish);
+        }
+        writeCookie(previous[i - 1] || "", SAFE_AUTOSAVE_SLOTS[i], function () {
+          writeAt(i - 1);
         });
-      });
+      }
+      writeAt(SAFE_AUTOSAVE_SLOTS.length - 1);
     }
 
     function finish() {

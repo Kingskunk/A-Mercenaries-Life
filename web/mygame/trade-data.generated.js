@@ -4733,6 +4733,32 @@ window.TRADE_DATA = {
     "countVar": ""
    }
   },
+  "grave_mantle": {
+   "name": "grave-mantle",
+   "title": "Draugr's Grave-Mantle",
+   "kind": "cloak",
+   "group": "",
+   "tier": "",
+   "retail": 1000,
+   "weight": 4.5,
+   "minutes": 15,
+   "hint": "Once a day, when a blow drops you to 0 HP: a CON save (DC 5 + the damage) leaves you standing at 1 HP",
+   "slot": "Cloak",
+   "stack": true,
+   "magic": true,
+   "sell": {
+    "smith": 0,
+    "pawn": 35,
+    "general": 0,
+    "tailor": 0,
+    "jeweler": 0,
+    "pawnFixed": 0,
+    "smithPiece": 0,
+    "herbalistPiece": 0,
+    "gamePiece": 0,
+    "countVar": ""
+   }
+  },
   "hide_armor": {
    "name": "hide armor",
    "title": "Hide Armor",
@@ -6793,6 +6819,7 @@ window.TRADE_DATA = {
     "greataxe_plus1",
     "ice_spiked_greatclub",
     "sustaining_belt",
+    "grave_mantle",
     "hide_armor",
     "studded_leather",
     "ring_mail",

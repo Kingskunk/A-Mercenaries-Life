@@ -166,6 +166,8 @@
   *set aeb_profile "caster"
 *if (aeb_type = "wight")
   *set aeb_profile "bruiser"
+*if (aeb_type = "draugr")
+  *set aeb_profile "bruiser"
 *if (aeb_type = "young_frost_giant")
   *set aeb_profile "bruiser"
 *comment GEN:END enemy_profile_map
@@ -238,6 +240,8 @@
   *set aem_morale "fearless"
 *if (aem_type = "wight")
   *set aem_morale "fearless"
+*if (aem_type = "draugr")
+  *set aem_morale "fearless"
 *if (aem_type = "young_frost_giant")
   *set aem_morale "steady"
 *if (aem_type = "skeleton")
@@ -304,6 +308,8 @@
 *if (aect_type = "twig_blight")
   *set aect_value "plant"
 *if (aect_type = "wight")
+  *set aect_value "undead"
+*if (aect_type = "draugr")
   *set aect_value "undead"
 *if (aect_type = "young_frost_giant")
   *set aect_value "giant"
@@ -582,6 +588,8 @@
   *gosub apply_type_twig_blight
 *if (combat_apply_type = "wight")
   *gosub apply_type_wight
+*if (combat_apply_type = "draugr")
+  *gosub apply_type_draugr
 *if (combat_apply_type = "young_frost_giant")
   *gosub apply_type_young_frost_giant
 *if (combat_apply_type = "skeleton")
@@ -1085,6 +1093,37 @@
 *gosub apply_ability_score_range apt_p "charisma" 10 12
 *gosub apply_derived_combat_bonuses apt_p
 *set {(apt_p & "immune_types")} "poison"
+*return
+
+*label apply_type_draugr
+*comment A barrow lord risen from his slab (the Deep Ashstone Barrow's Standing Stones, ruins/deep_ashstone_barrow.txt dab_r5_fight; the designer, 2026-12-15). 40 HP, AC 15 rusted mail,
+*comment STR 16 DEX 10 CON 16. Notched sword +5 for 1d8+3 slashing plus 1d4 cold (Grave Frost, slot 2). Undead Fortitude in slot 3. Resists cold, immune to poison. One attack a turn on purpose:
+*comment his two skeleton warriors join on round 2, and a second sword blow on top of them could kill a lone level 3-4 player in two rounds. Meant for levels 3-4.
+*comment One block for every slot: apt_p is the bare combat_enemy_ prefix for slot 1 and combat_enemyN_ for the rest.
+*temp apt_p "combat_enemy_"
+*if (combat_apply_slot > 1)
+  *set apt_p (("combat_enemy" & combat_apply_slot) & "_")
+*set {(apt_p & "name")} "Draugr"
+*set {(apt_p & "hp")} 40
+*set {(apt_p & "max_hp")} 40
+*set {(apt_p & "ac")} 15
+*set {(apt_p & "dmg_dice_sides")} 8
+*set {(apt_p & "epithet")} "the draugr"
+*set {(apt_p & "dmg_type")} "slashing"
+*gosub_scene combat_abilities ability_type_default "undead_fortitude"
+*gosub_scene combat_abilities ability_type_second "grave_frost"
+*set {(apt_p & "prof")} 2
+*set {(("combat_enemy" & combat_apply_slot) & "_prof")} 2
+*set {(("combat_enemy" & combat_apply_slot) & "_resolve")} 3
+*gosub apply_ability_score_range apt_p "strength" 16 16
+*gosub apply_ability_score_range apt_p "dexterity" 10 10
+*gosub apply_ability_score_range apt_p "constitution" 16 16
+*gosub apply_ability_score_range apt_p "intelligence" 10 10
+*gosub apply_ability_score_range apt_p "wisdom" 12 12
+*gosub apply_ability_score_range apt_p "charisma" 12 12
+*gosub apply_derived_combat_bonuses apt_p
+*set {(apt_p & "immune_types")} "poison"
+*set {(apt_p & "resist_types")} "cold"
 *return
 
 *label apply_type_young_frost_giant

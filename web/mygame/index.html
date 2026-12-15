@@ -3656,8 +3656,25 @@ if (window.location.hostname === 'localhost') {
 }
 .ampRecovery .ampSlotList { padding-top: 0.65em; }
 .ampRecovery .ampSlotNum {
-  min-width: 4.4em;
+  min-width: 5.2em;
   text-align: left;
+}
+.ampRecoverySub {
+  margin: 0.9em 1.1em 0;
+  padding-top: 0.7em;
+  border-top: 1px solid var(--ch-line);
+}
+.ampRecoverySub h4 {
+  margin: 0;
+  font-size: 0.84em;
+  color: var(--ch-head-text);
+  letter-spacing: 0.03em;
+}
+.ampRecoverySub p {
+  margin: 0.25em 0 0;
+  color: var(--ch-dim);
+  font-size: 0.75em;
+  line-height: 1.35;
 }
 #ampSLModal footer {
   display: flex;
@@ -4010,7 +4027,7 @@ if (window.location.hostname === 'localhost') {
   <nav class="ampTabs" role="tablist">
     <button type="button" class="ampTabBtn active" data-tab="slots" onclick="ampSaveLoad.setTab('slots')">💾 Local Slots (6)</button>
     <button type="button" class="ampTabBtn" data-tab="server" onclick="ampSaveLoad.setTab('server')">☁ Server Saves (10)</button>
-    <button type="button" class="ampTabBtn" data-tab="recovery" onclick="ampSaveLoad.setTab('recovery')">🛡 Recovery Saves</button>
+    <button type="button" class="ampTabBtn" data-tab="recovery" onclick="ampSaveLoad.setTab('recovery')">🛡 Autosaves</button>
     <button type="button" class="ampTabBtn" data-tab="worlds" onclick="ampSaveLoad.setTab('worlds')">🧠 RP Worlds</button>
   </nav>
   <div class="ampTabBody">
@@ -4038,8 +4055,13 @@ if (window.location.hostname === 'localhost') {
     </section>
     <section class="ampRecovery" id="ampTabRecovery" style="display:none" aria-labelledby="ampRecoveryHeading">
       <div class="ampRecoveryHead">
-        <h3 id="ampRecoveryHeading">Recovery Saves</h3>
-        <p>Automatic snapshots are replaced as you play. Use these when your latest save cannot be loaded safely.</p>
+        <h3 id="ampRecoveryHeading">Milestone Autosaves</h3>
+        <p>Saved automatically at major moments (rest, safe towns, fight start, dungeons, travel) so clicking through menus never pushes them out.</p>
+      </div>
+      <div class="ampSlotList ampSlotGrid" id="ampMilestoneList"></div>
+      <div class="ampRecoverySub">
+        <h4>Recent Pages (Crash Recovery)</h4>
+        <p>Rolling history of your last 8 rendered pages. Click <b>Pin</b> on any autosave to copy it into a manual Local Slot.</p>
       </div>
       <div class="ampSlotList ampSlotGrid" id="ampRecoveryList"></div>
     </section>
@@ -4079,11 +4101,23 @@ if (window.location.hostname === 'localhost') {
   var KEY_META   = 'amp_save_v1_meta_';
   var DEVICE_KEY = 'amp_device_name_v1';
   var MIRROR_KEY = 'amp_auto_mirror_v1';
+  var MILESTONE_SLOTS = [
+    { key: 'auto_rest', short: 'Rest', title: 'Last Rest', description: 'After sleeping or taking a long rest' },
+    { key: 'auto_safe', short: 'Safe Hub', title: 'Last Safe Town', description: 'Last settlement or safe hub visited' },
+    { key: 'auto_combat', short: 'Combat', title: 'Start of Combat', description: 'Right before a fight begins' },
+    { key: 'auto_dungeon', short: 'Dungeon', title: 'Dungeon Entry', description: 'Threshold of a dungeon or setpiece' },
+    { key: 'auto_travel', short: 'Travel', title: 'Start of Travel', description: 'Before departing on overworld travel' },
+    { key: 'autosafe_checkpoint', short: 'Hub', title: 'Combat / Hub Checkpoint', description: 'Scene-authored checkpoint', onlyIfPresent: true }
+  ];
   var RECOVERY_SLOTS = [
-    { key: 'autosafe1', short: 'Newest', title: 'Newest autosave', description: 'Most recent successful page' },
-    { key: 'autosafe2', short: 'Previous', title: 'Previous autosave', description: 'One successful page earlier' },
-    { key: 'autosafe3', short: 'Oldest', title: 'Oldest autosave', description: 'Two successful pages earlier' },
-    { key: 'autosafe_checkpoint', short: 'Stable', title: 'Stable checkpoint', description: 'A deliberately safe gameplay hub' }
+    { key: 'autosafe1', short: '#1 Latest', title: 'Recent page #1', description: 'Most recent successful page' },
+    { key: 'autosafe2', short: '#2', title: 'Recent page #2', description: '1 page earlier' },
+    { key: 'autosafe3', short: '#3', title: 'Recent page #3', description: '2 pages earlier' },
+    { key: 'autosafe4', short: '#4', title: 'Recent page #4', description: '3 pages earlier' },
+    { key: 'autosafe5', short: '#5', title: 'Recent page #5', description: '4 pages earlier' },
+    { key: 'autosafe6', short: '#6', title: 'Recent page #6', description: '5 pages earlier' },
+    { key: 'autosafe7', short: '#7', title: 'Recent page #7', description: '6 pages earlier' },
+    { key: 'autosafe8', short: '#8 Oldest', title: 'Recent page #8', description: '7 pages earlier' }
   ];
   var recoveryRenderId = 0;
   var serverSavesCache = {};
@@ -4391,6 +4425,7 @@ if (window.location.hostname === 'localhost') {
   }
 
   function recoveryLocation(state) {
+    var s = (state && state.stats) || {};
     var labels = {
       fight_round_hub: 'Combat - Round Hub',
       alder_hub: 'Alderford',
@@ -4398,32 +4433,39 @@ if (window.location.hostname === 'localhost') {
       pvsc_here: 'Silt-Gate Channels'
     };
     if (state.resumeLabel && labels[state.resumeLabel]) return labels[state.resumeLabel];
-    return friendlyWords(state.stats && state.stats.sceneName) || 'Unknown location';
+    var parts = [];
+    if (s.dg_title) parts.push(s.dg_title);
+    else if (s.dg_name) parts.push(friendlyWords(s.dg_name));
+    if (s.current_district) parts.push(friendlyWords(s.current_district));
+    else if (s.current_settlement) parts.push(friendlyWords(s.current_settlement));
+    if (parts.length) return parts.join(' · ');
+    return friendlyWords(s.sceneName) || 'Unknown location';
   }
 
-  function recoveryDetails(state, entry) {
+  function recoveryDetails(state, entry, slotMeta) {
     var s = state.stats || {};
-    var gameTime = [s.calendar_date, s.clock_time].filter(Boolean).join(' - ');
+    var gameTime = [s.calendar_date, s.clock_time].filter(Boolean).join(' · ');
     var hp = (s.hp_current !== undefined && s.hp_max !== undefined) ?
       (s.hp_current + '/' + s.hp_max + ' HP') : '';
-    var character = [s.name, s.class_name || s.character_class, hp].filter(Boolean).join(' - ');
+    var character = [s.name, s.class_name || s.character_class, hp].filter(Boolean).join(' · ');
+    var ago = (slotMeta && slotMeta.ts) ? formatAgo(slotMeta.ts) : '';
+    var desc = (slotMeta && slotMeta.note) ? slotMeta.note : entry.description;
     return {
       label: recoveryLocation(state),
-      sub: [gameTime, character].filter(Boolean).join(' - ') || entry.description
+      sub: [gameTime, character].filter(Boolean).join(' — ') || entry.description,
+      metaLine: [desc, ago].filter(Boolean).join(' · ')
     };
   }
 
-  function renderRecovery() {
-    var list = document.getElementById('ampRecoveryList');
-    if (!list) return;
-    var renderId = ++recoveryRenderId;
-    var rows = new Array(RECOVERY_SLOTS.length);
-    var remaining = RECOVERY_SLOTS.length;
-    list.innerHTML = '<div class="ampSlot"><span class="ampSlotLabel empty">Checking recovery saves...</span></div>';
+  function renderRecoveryGroup(container, entries, renderId, metaMap) {
+    if (!container) return;
+    var rows = new Array(entries.length);
+    var remaining = entries.length;
+    container.innerHTML = '<div class="ampSlot"><span class="ampSlotLabel empty">Checking autosaves...</span></div>';
 
     function finishRow(index, raw) {
       if (renderId !== recoveryRenderId) return;
-      var entry = RECOVERY_SLOTS[index];
+      var entry = entries[index];
       var state = null;
       var unavailable = false;
       if (raw) {
@@ -4439,31 +4481,47 @@ if (window.location.hostname === 'localhost') {
         }
       }
 
-      var html = '<div class="ampSlot">';
-      html += '<span class="ampSlotNum">' + esc(entry.short) + '</span>';
-      if (state && !unavailable) {
-        var details = recoveryDetails(state, entry);
-        html += '<span class="ampSlotLabel"><b>' + esc(details.label) + '</b><small>' +
-                esc(details.sub) + '</small><small>' + esc(entry.description) + '</small></span>';
-        html += '<span class="ampSlotBtns"><button class="ampBtnLoad" onclick="ampSaveLoad.loadRecovery(\'' +
-                entry.key + '\', \'' + entry.title + '\')" title="Load ' + esc(entry.title) + '">Load</button></span>';
-      } else if (unavailable) {
-        html += '<span class="ampSlotLabel empty">Unavailable or incompatible</span>';
+      if (entry.onlyIfPresent && (!state || unavailable)) {
+        rows[index] = '';
       } else {
-        html += '<span class="ampSlotLabel empty">Not created yet</span>';
+        var html = '<div class="ampSlot">';
+        html += '<span class="ampSlotNum">' + esc(entry.short) + '</span>';
+        if (state && !unavailable) {
+          var details = recoveryDetails(state, entry, metaMap[entry.key] || null);
+          html += '<span class="ampSlotLabel"><b>' + esc(details.label) + '</b><small>' +
+                  esc(details.sub) + '</small><small>' + esc(details.metaLine) + '</small></span>';
+          html += '<span class="ampSlotBtns">' +
+                  '<button class="ampBtnSave" onclick="ampSaveLoad.pinRecovery(\'' +
+                  entry.key + '\', \'' + esc(entry.title).replace(/'/g, "\\'") + '\')" title="Copy this autosave into a manual Local Slot">Pin</button>' +
+                  '<button class="ampBtnLoad" onclick="ampSaveLoad.loadRecovery(\'' +
+                  entry.key + '\', \'' + esc(entry.title).replace(/'/g, "\\'") + '\')" title="Load ' + esc(entry.title) + '">Load</button>' +
+                  '</span>';
+        } else if (unavailable) {
+          html += '<span class="ampSlotLabel empty">Unavailable or incompatible</span>';
+        } else {
+          html += '<span class="ampSlotLabel empty">Not created yet — ' + esc(entry.description) + '</span>';
+        }
+        rows[index] = html + '</div>';
       }
-      rows[index] = html + '</div>';
+
       remaining--;
-      if (!remaining && renderId === recoveryRenderId) list.innerHTML = rows.join('');
+      if (!remaining && renderId === recoveryRenderId) container.innerHTML = rows.join('');
     }
 
     if (typeof readStateSlot !== 'function') {
-      list.innerHTML = '<div class="ampSlot"><span class="ampSlotLabel empty">Recovery saves are unavailable in this build.</span></div>';
+      container.innerHTML = '<div class="ampSlot"><span class="ampSlotLabel empty">Autosaves are unavailable in this build.</span></div>';
       return;
     }
-    RECOVERY_SLOTS.forEach(function(entry, index) {
+    entries.forEach(function(entry, index) {
       readStateSlot(entry.key, function(raw) { finishRow(index, raw); });
     });
+  }
+
+  function renderRecovery() {
+    var renderId = ++recoveryRenderId;
+    var metaMap = (typeof readAutosaveMetaMap === 'function') ? readAutosaveMetaMap() : {};
+    renderRecoveryGroup(document.getElementById('ampMilestoneList'), MILESTONE_SLOTS, renderId, metaMap);
+    renderRecoveryGroup(document.getElementById('ampRecoveryList'), RECOVERY_SLOTS, renderId, metaMap);
   }
 
   function esc(str) {
@@ -4668,6 +4726,50 @@ if (window.location.hostname === 'localhost') {
       try { state = JSON.parse(slot.cookie); } catch(e) { toast('Save data corrupted.'); return; }
       prepRpForLoad(slot.rpSession || null);
       clearScreen(function() { restoreGame(state, null, true); });
+    },
+
+    pinRecovery: function(slot, title) {
+      if (typeof readStateSlot !== 'function') {
+        toast('Autosaves are unavailable in this build.');
+        return;
+      }
+      readStateSlot(slot, function(raw) {
+        if (!raw) { toast(title + ' is no longer available.'); renderRecovery(); return; }
+        var state;
+        try { state = JSON.parse(raw); } catch (e) { toast('Autosave data is corrupted.'); return; }
+        var target = 0;
+        for (var i = 1; i <= SLOTS; i++) {
+          if (!readSlot(i)) { target = i; break; }
+        }
+        if (!target) {
+          var pick = prompt('All ' + SLOTS + ' Local Slots are full.\nEnter a slot number (1-' + SLOTS + ') to overwrite with "' + title + '":', '1');
+          if (!pick) return;
+          target = parseInt(pick, 10);
+          if (!(target >= 1 && target <= SLOTS)) { toast('Invalid slot number.'); return; }
+        }
+        var s = state.stats || {};
+        var name = s.name || 'Unknown';
+        var cls = s.class_name || s.character_class || '';
+        var hp = (s.hp_current !== undefined && s.hp_max !== undefined) ? (s.hp_current + '/' + s.hp_max + ' HP') : '';
+        var gameTime = s.calendar_date ? (s.calendar_date + (s.clock_time ? ' · ' + s.clock_time : '')) : '';
+        var loc = recoveryLocation(state);
+        var meta = {
+          label: [name, cls ? ('· ' + cls) : '', hp ? ('· ' + hp) : ''].filter(Boolean).join(' '),
+          sub: [gameTime, loc, '(' + title + ')'].filter(Boolean).join(' — '),
+          saved: new Date().toLocaleString(),
+          saved_ts: Date.now(),
+          device: getDeviceName(),
+          world_id: s.rp_world_id || ''
+        };
+        try {
+          writeSlot(target, raw, meta, null);
+        } catch (e) {
+          toast('Local storage is full — delete an old local slot first.', 3500);
+          return;
+        }
+        render();
+        toast('Pinned "' + title + '" to Local Slot ' + target + '.');
+      });
     },
 
     loadRecovery: function(slot, title) {

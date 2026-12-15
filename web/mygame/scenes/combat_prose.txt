@@ -2679,6 +2679,8 @@
   *gosub flavor_type_zombie
 *if (fft_type = "wight")
   *gosub flavor_type_wight
+*if (fft_type = "draugr")
+  *gosub flavor_type_draugr
 *if (fft_type = "skeleton")
   *gosub flavor_type_skeleton
 *if (fft_type = "young_frost_giant")
@@ -3153,6 +3155,34 @@
 *if (fft_v = 8)
   *set fft_hit "$!{combat_enemy_epithet} rocks forward and drives a slow, heavy swing into your chest."
   *set fft_miss "$!{combat_enemy_epithet} lumbers in with a heavy swing, but you duck, and the knuckles scrape the air above your head."
+*return
+
+*label flavor_type_draugr
+*comment The Deep Ashstone Barrow's draugr (2026-12-15): a notched sword rimed with grave frost, and a dead man's strength.
+*if (fft_v = 1)
+  *set fft_hit "$!{combat_enemy_epithet} brings the notched sword down across your shoulder, and the cold of it bites deeper than the edge."
+  *set fft_miss "$!{combat_enemy_epithet} hacks down at your shoulder, but you twist aside and the notched blade rings off the stone."
+*if (fft_v = 2)
+  *set fft_hit "$!{combat_enemy_epithet} sweeps the notched blade low and opens a cold line across your thigh."
+  *set fft_miss "$!{combat_enemy_epithet} sweeps low for your legs, and you step back as frost scatters off the blade."
+*if (fft_v = 3)
+  *set fft_hit "$!{combat_enemy_epithet} batters your guard aside with a dead man's strength and cuts into your ribs."
+  *set fft_miss "$!{combat_enemy_epithet} hammers at your guard, but you give ground and the follow-up cut finds only air."
+*if (fft_v = 4)
+  *set fft_hit "A cold hand clamps on your arm, and ${combat_enemy_epithet} drags you onto the notched edge."
+  *set fft_miss "A cold hand grabs for your arm, but you tear free before the blade can follow."
+*if (fft_v = 5)
+  *set fft_hit "$!{combat_enemy_epithet} drives the broken point into your side, and frost spreads out from the wound."
+  *set fft_miss "$!{combat_enemy_epithet} thrusts at your side, and you turn so the notched point slides past."
+*if (fft_v = 6)
+  *set fft_hit "Blue light flares in ${combat_enemy_epithet}'s eyes as the sword comes down two-handed on your forearm."
+  *set fft_miss "$!{combat_enemy_epithet} raises the sword two-handed, and you're already clear when it falls."
+*if (fft_v = 7)
+  *set fft_hit "$!{combat_enemy_epithet} steps in silently and slashes across your chest, cold as a winter river."
+  *set fft_miss "$!{combat_enemy_epithet} slashes at your chest, but you see the stiff shoulder turn and lean back in time."
+*if (fft_v = 8)
+  *set fft_hit "$!{combat_enemy_epithet} swings backhanded, and the notched edge catches your collarbone with a dull, cold crack."
+  *set fft_miss "You duck a backhanded swing, and the frosted blade passes close enough to chill your ear."
 *return
 
 *label flavor_type_wight

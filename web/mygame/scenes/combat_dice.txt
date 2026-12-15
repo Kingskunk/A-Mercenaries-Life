@@ -528,11 +528,12 @@ ${combat_player_dmg_roll_banner}
   *set hp_current 0
 *if ((not(combat_player_can_die)) and (hp_current < 1))
   *set hp_current 1
+*gosub_scene combat player_fortitude_check eab_dmg "cold" false
 *if (not(combat_enemy_agathys_page = page_id))
   *set combat_enemy_agathys_banner ""
   *set combat_enemy_agathys_site ""
 *set combat_enemy_agathys_page page_id
-*temp eab_line "[b][❄️ ${combat_enemy_name}'s Armor of Agathys bites back: ${eab_dmg} cold damage${combat_packet_suffix} | HP: ${hp_current} / ${hp_max}][/b]"
+*temp eab_line "[b][❄️ ${combat_enemy_name}'s Armor of Agathys bites back: ${eab_dmg} cold damage${combat_packet_suffix} | HP: ${hp_current} / ${hp_max}][/b]${player_fort_tail}"
 *if (combat_enemy_agathys_banner = "")
   *set combat_enemy_agathys_banner eab_line
 *else
@@ -1567,6 +1568,11 @@ ${combat_player_dmg_roll_banner}
     *else
       *if (hp_current < 1)
         *set hp_current 1
+    *comment The Draugr's Grave-Mantle (combat.txt player_fortitude_check): its line goes after this hit's damage banner.
+    *gosub_scene combat player_fortitude_check cea_post_ward combat_enemy_dmg_type combat_enemy_crit
+    *if (not(player_fort_tail = ""))
+      *temp cea_fort_b {(cea_bannername)}
+      *set {(cea_bannername)} (cea_fort_b & player_fort_tail)
     *comment A hit that stuns (2026-11-15, the user, 2024 rules): Stunned includes Incapacitated, which ends concentration outright, so no save is rolled. A blow that also ends the fight
     *comment (0 HP, or 1 HP in a non-lethal fight) falls through to the damage check, which skips itself.
     *temp cea_conc_down ((hp_current <= 0) or ((not(combat_player_can_die)) and (hp_current <= 1)))

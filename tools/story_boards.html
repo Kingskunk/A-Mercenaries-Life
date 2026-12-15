@@ -98,6 +98,11 @@
   aside { overflow: auto; padding: 10px; background: var(--panel); }
   aside h3 { margin: 14px 0 6px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brass); }
   aside h3:first-child { margin-top: 0; }
+  aside h3.fold-h { display: flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; }
+  aside h3.fold-h:hover { color: var(--text); }
+  aside h3.fold-h::before { content: "▾"; font-size: 10px; width: 10px; text-align: center; opacity: 0.8; flex: none; }
+  aside h3.fold-h.folded::before { content: "▸"; }
+  .fold-hide { display: none !important; }
   .row { display: grid; grid-template-columns: 64px 1fr; gap: 6px; align-items: center; margin-bottom: 5px; }
   .row input, .row select { width: 100%; }
   .swatches { display: flex; gap: 4px; flex-wrap: wrap; }
@@ -170,9 +175,6 @@
   <span class="sep"></span>
   <button id="addCardBtn" title="Add a card in the middle of the view (or double-click empty space) (N)">+ Card</button>
   <button id="frameBtn" title="Draw a frame round the selected cards (select several with Shift-click or Shift-drag) (F)">Frame</button>
-  <button id="fitBtn" title="Fit the whole board in view (0)">Fit</button>
-  <button id="zoomOutBtn" title="Zoom out">−</button>
-  <button id="zoomInBtn" title="Zoom in">+</button>
   <button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button>
   <button id="panelBtn" class="on" title="Show or hide the side panel">Panel</button>
   <button id="playBtn" title="Play this board's draft over the board (from the selected card's section if it has one)">▶ Play draft</button>
@@ -223,6 +225,21 @@ function api(url, body) {
   return fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined).then(function (r) { return r.json(); });
 }
 function toast(msg, bad) { var t = document.getElementById("toast"); t.textContent = msg; t.style.color = bad ? "var(--red)" : ""; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { t.style.display = "none"; }, 3500); }
+function copyText(txt, okMsg) {
+  function ok() { toast(okMsg || "Copied to clipboard."); }
+  function bad() { toast("Copy failed.", true); }
+  function fallback() {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var r = document.execCommand("copy"); ta.remove();
+      if (r) ok(); else bad();
+    } catch (e) { bad(); }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fallback);
+  else fallback();
+}
 
 // ---------- loading and saving ----------
 function loadList(then) {
@@ -292,19 +309,36 @@ function flagItemHtml(f, open) {
     where("Created", f.created) + where("Set", f.sets) + where("Read", f.reads) +
     (f.js.length ? '<p class="help">Also named in ' + esc(f.js.join(", ")) + ".</p>" : "") + "</details>";
 }
+function boardFlagWarningsText() {
+  if (!ledger) return "";
+  var bad = Object.keys(ledger).map(function (k) { return ledger[k]; }).filter(function (f) { return f.problems.length; });
+  if (!bad.length) return "";
+  var out = ["Flag warnings on board `" + (B ? B.title : cur) + "` (" + bad.length + "):", ""];
+  bad.forEach(function (f) { out.push("- `" + f.name + "`: " + f.problems.join("; ")); });
+  return out.join("\n");
+}
+function cardFlagWarningsText(c) {
+  var bad = c.links.filter(function (l) { return l.type === "flag"; }).map(function (l) { return ledgerOf(l.name); }).filter(function (f) { return f && f.problems.length; });
+  if (!bad.length) return "";
+  var out = ["Flag warnings on card `" + (c.title || "Untitled") + "` (" + bad.length + "):", ""];
+  bad.forEach(function (f) { out.push("- `" + f.name + "`: " + f.problems.join("; ")); });
+  return out.join("\n");
+}
 function boardFlagsHtml() {
   if (!ledger) return '<h3>Flags</h3><p class="dim">Loading…</p>';
   var all = Object.keys(ledger).map(function (k) { return ledger[k]; });
   if (!all.length) return '<h3>Flags</h3><p class="dim">No card names a game flag yet.</p>';
   var bad = all.filter(function (f) { return f.problems.length; });
-  return "<h3>Flags</h3><p class=\"dim\">" + all.length + " flags named on cards; " + (bad.length ? '<span class="warn">' + bad.length + " with a problem</span>" : "no problems") + '.</p><p><button id="ledgerRefresh" title="Read the scene files again">Refresh flags</button></p>' +
+  return "<h3>Flags</h3><p class=\"dim\">" + all.length + " flags named on cards; " + (bad.length ? '<span class="warn">' + bad.length + " with a problem</span>" : "no problems") + '.</p><p><button id="ledgerRefresh" title="Read the scene files again">Refresh flags</button>' +
+    (bad.length ? ' <button id="copyBoardFlags" title="Copy all flag warnings to clipboard">Copy warnings</button>' : "") + "</p>" +
     all.map(function (f) { return flagItemHtml(f, false); }).join("");
 }
 function cardFlagsHtml(c) {
   var fs = c.links.filter(function (l) { return l.type === "flag"; }).map(function (l) { return ledgerOf(l.name); }).filter(Boolean);
-  return fs.length ? "<h3>Flags</h3>" + fs.map(function (f) { return flagItemHtml(f, f.problems.length > 0); }).join("") : "";
+  var hasBad = fs.some(function (f) { return f.problems.length > 0; });
+  return fs.length ? "<h3>Flags</h3>" + (hasBad ? '<p><button id="copyCardFlags" title="Copy this card\'s flag warnings to clipboard">Copy warnings</button></p>' : "") + fs.map(function (f) { return flagItemHtml(f, f.problems.length > 0); }).join("") : "";
 }
-function wireFlags(P) {
+function wireFlags(P, c) {
   P.querySelectorAll("[data-open]").forEach(function (el) {
     el.onclick = function () {
       var v = el.getAttribute("data-open"), i = v.lastIndexOf(":");
@@ -313,6 +347,8 @@ function wireFlags(P) {
   });
   P.querySelectorAll("[data-gocard]").forEach(function (el) { el.onclick = function () { focusCard(el.getAttribute("data-gocard")); }; });
   var lr = document.getElementById("ledgerRefresh"); if (lr) lr.onclick = function () { loadLedger(); };
+  var cbf = document.getElementById("copyBoardFlags"); if (cbf) cbf.onclick = function () { var t = boardFlagWarningsText(); if (t) copyText(t, "Flag warnings copied."); };
+  var ccf = document.getElementById("copyCardFlags"); if (ccf && c) ccf.onclick = function () { var t = cardFlagWarningsText(c); if (t) copyText(t, "Flag warnings copied."); };
 }
 function cardTests(c) { return cov && cov.cards[c.id] ? cov.cards[c.id] : null; }
 function hasLabelLink(c) { return c.links.some(function (l) { return l.type === "scene" && l.label; }); }
@@ -339,12 +375,41 @@ function lastRunHtml() {
   var d = runTests.last; if (!d) return "";
   return '<p class="' + (d.ok ? "dim" : "warn") + '">' + esc(d.summary) + "</p>" + (d.failures.length ? '<pre class="help" style="white-space:pre-wrap">' + esc(d.failures.join("\n")) + "</pre>" : "");
 }
+function boardTestWarningsText() {
+  if (!cov || !B) return "";
+  var built = B.cards.filter(function (c) { return c.status === "built" && hasLabelLink(c); });
+  var untested = built.filter(function (c) { var t = cardTests(c); return !t || !t.scripts.length; });
+  var failing = B.cards.filter(function (c) { var t = cardTests(c); return t && t.scripts.some(function (s) { return !s.ok; }); });
+  var drift = B.cards.filter(function (c) { var t = cardTests(c); return t && t.drift.length; });
+  var unlinked = Object.keys(cov.unlinked || {}).filter(function (f) { return cov.unlinked[f].length; });
+  var lastFails = runTests.last && runTests.last.failures && runTests.last.failures.length ? runTests.last.failures : [];
+  if (!failing.length && !untested.length && !drift.length && !unlinked.length && !lastFails.length) return "";
+  var out = ["Test warnings on board `" + B.title + "`:"];
+  if (failing.length) { out.push("", "Failing:"); failing.forEach(function (c) { out.push("- " + (c.title || "Untitled")); }); }
+  if (drift.length) { out.push("", "Card and scene disagree:"); drift.forEach(function (c) { out.push("- " + (c.title || "Untitled") + ": " + cardTests(c).drift.join("; ")); }); }
+  if (untested.length) { out.push("", "Built, untested:"); untested.forEach(function (c) { out.push("- " + (c.title || "Untitled")); }); }
+  if (unlinked.length) { out.push("", "Labels on no card:"); unlinked.forEach(function (f) { out.push("- " + f + ": " + cov.unlinked[f].join(", ")); }); }
+  if (lastFails.length) { out.push("", "Last run failures:", lastFails.join("\n")); }
+  return out.join("\n");
+}
+function cardTestWarningsText(c) {
+  var t = cardTests(c); if (!t) return "";
+  var failing = t.scripts.filter(function (s) { return !s.ok; });
+  var lastFails = runTests.last && runTests.last.failures && runTests.last.failures.length ? runTests.last.failures : [];
+  if (!t.drift.length && !failing.length && !lastFails.length) return "";
+  var out = ["Test warnings on card `" + (c.title || "Untitled") + "`:"];
+  t.drift.forEach(function (d) { out.push("- Drift: " + d); });
+  failing.forEach(function (s) { out.push("- Failing script: " + s.name + " (tools/play_scripts/" + s.path + ".json)"); });
+  if (lastFails.length) { out.push("", "Last run failures:", lastFails.join("\n")); }
+  return out.join("\n");
+}
 function boardTestsHtml() {
   if (!cov) return '<h3>Tests</h3><p class="dim">Loading…</p>';
   var built = B.cards.filter(function (c) { return c.status === "built" && hasLabelLink(c); });
   var untested = built.filter(function (c) { var t = cardTests(c); return !t || !t.scripts.length; });
   var failing = B.cards.filter(function (c) { var t = cardTests(c); return t && t.scripts.some(function (s) { return !s.ok; }); });
   var drift = B.cards.filter(function (c) { var t = cardTests(c); return t && t.drift.length; });
+  var hasWarns = !!boardTestWarningsText();
   var li = function (c, extra) { return '<li class="go" data-gocard="' + c.id + '"><span>' + esc(c.title || "Untitled") + (extra ? ' <span class="dim">' + esc(extra) + "</span>" : "") + "</span></li>"; };
   var h = "<h3>Tests</h3>";
   if (!cov.hasData) h += '<p class="warn">No test runs recorded yet. Run this board\'s scripts (or the full play_all) to fill the badges.</p>';
@@ -356,21 +421,25 @@ function boardTestsHtml() {
     var ls = cov.unlinked[f]; if (!ls.length) return;
     h += "<details><summary>" + ls.length + " label(s) in " + esc(f) + " on no card</summary><p class=\"help\">" + ls.map(esc).join(", ") + "</p></details>";
   });
-  h += '<p style="margin-top:8px"><button id="runBoard"' + (covRunning || !cov.files.length ? " disabled" : "") + ' title="Every play script whose last run entered one of this board\'s scene files">' + (covRunning ? "Running…" : "Run this board's scripts") + '</button> <button id="covRefresh">Refresh</button></p>' + lastRunHtml();
+  h += '<p style="margin-top:8px"><button id="runBoard"' + (covRunning || !cov.files.length ? " disabled" : "") + ' title="Every play script whose last run entered one of this board\'s scene files">' + (covRunning ? "Running…" : "Run this board's scripts") + '</button> <button id="covRefresh">Refresh</button>' +
+    (hasWarns ? ' <button id="copyBoardTests" title="Copy all test warnings to clipboard">Copy warnings</button>' : "") + "</p>" + lastRunHtml();
   return h;
 }
 function wireBoardTests(P) {
   P.querySelectorAll("[data-gocard]").forEach(function (el) { el.onclick = function () { focusCard(el.getAttribute("data-gocard")); }; });
   var rb = document.getElementById("runBoard"); if (rb) rb.onclick = function () { runTests({ files: cov.files }, "this board's scripts"); };
   var rf = document.getElementById("covRefresh"); if (rf) rf.onclick = loadCoverage;
+  var ct = document.getElementById("copyBoardTests"); if (ct) ct.onclick = function () { var t = boardTestWarningsText(); if (t) copyText(t, "Test warnings copied."); };
 }
 function cardTestsHtml(c) {
   var t = cardTests(c); if (!t || !c.links.some(function (l) { return l.type === "scene"; })) return "";
+  var hasWarns = !!cardTestWarningsText(c);
   var h = "<h3>Tests</h3>";
   t.drift.forEach(function (d) { h += '<p class="warn">⚠ ' + esc(d) + "</p>"; });
   h += t.scripts.length ? '<ul class="list">' + t.scripts.map(function (s) { return '<li><span title="tools/play_scripts/' + esc(s.path) + '.json">' + (s.ok ? "✓ " : '<b class="warn">✗</b> ') + esc(s.name) + '</span><span class="dim" style="flex:none">' + ago(s.at) + "</span></li>"; }).join("") + "</ul>"
     : '<p class="dim">' + (cov && cov.hasData ? "No play script reached this card's label on its last run." : "No test runs recorded yet.") + "</p>";
-  if (t.scripts.length) h += '<p><button id="runCard"' + (covRunning ? " disabled" : "") + ">" + (covRunning ? "Running…" : "Run these " + t.scripts.length) + "</button></p>";
+  if (t.scripts.length || hasWarns) h += "<p>" + (t.scripts.length ? '<button id="runCard"' + (covRunning ? " disabled" : "") + ">" + (covRunning ? "Running…" : "Run these " + t.scripts.length) + "</button>" : "") +
+    (hasWarns ? (t.scripts.length ? " " : "") + '<button id="copyCardTests" title="Copy this card\'s test warnings to clipboard">Copy warnings</button>' : "") + "</p>";
   return h + lastRunHtml();
 }
 function snapshot() { undo.push(JSON.stringify(B)); if (undo.length > 200) undo.shift(); }
@@ -507,6 +576,27 @@ function renderThreads(temp) {
 }
 
 // ---------- side panel ----------
+function wireFold(root) {
+  var storeKey = "boards_folded", saved = {};
+  try { saved = JSON.parse(localStorage.getItem(storeKey) || "{}") || {}; } catch (e) { saved = {}; }
+  function persist() { try { localStorage.setItem(storeKey, JSON.stringify(saved)); } catch (e) {} }
+  Array.prototype.slice.call(root.children).forEach(function (h) {
+    if (h.tagName !== "H3") return;
+    var cloneH = h.cloneNode(true);
+    cloneH.querySelectorAll("span").forEach(function (s) { s.remove(); });
+    var k = h.dataset.fold || cloneH.textContent.trim().toLowerCase();
+    var body = [], n = h.nextElementSibling;
+    while (n && n.tagName !== "H3" && !n.classList.contains("panel-foot")) { body.push(n); n = n.nextElementSibling; }
+    h.classList.add("fold-h");
+    function apply() {
+      var off = !!saved[k];
+      h.classList.toggle("folded", off);
+      body.forEach(function (el) { el.classList.toggle("fold-hide", off); });
+    }
+    h.onclick = function () { saved[k] = !saved[k]; persist(); apply(); };
+    apply();
+  });
+}
 function swatches(curColor, attr) {
   return '<div class="swatches">' + COLORS.map(function (c) { return '<span data-' + attr + '="' + c + '" class="' + ((curColor || "") === c ? "on" : "") + '" style="background:' + (c || "repeating-linear-gradient(45deg,#3a3226 0 4px,#2a241b 4px 8px)") + '" title="' + (c ? c : "status colour") + '"></span>'; }).join("") + "</div>";
 }
@@ -535,6 +625,7 @@ function panel() {
     document.getElementById("tSwap").onclick = function () { snapshot(); var f = t.from; t.from = t.to; t.to = f; renderThreads(); panel(); changed(); };
     document.getElementById("tDel").onclick = deleteSelection;
     P.querySelectorAll("[data-tcol]").forEach(function (s) { s.onclick = function () { snapshot(); t.color = s.getAttribute("data-tcol"); renderThreads(); panel(); changed(); }; });
+    wireFold(P);
     return;
   }
   if (selFrame) {
@@ -545,13 +636,15 @@ function panel() {
     document.getElementById("fTitle").oninput = function () { f.title = this.value; render(); changed(); };
     document.getElementById("fDel").onclick = deleteSelection;
     P.querySelectorAll("[data-fcol]").forEach(function (s) { s.onclick = function () { snapshot(); f.color = s.getAttribute("data-fcol"); render(); panel(); changed(); }; });
+    wireFold(P);
     return;
   }
   if (sel.length > 1) {
-    P.innerHTML = "<h3>" + sel.length + ' cards selected</h3><p><button id="mFrame">Frame them</button> <button id="mDel">Delete them</button></p><div class="row"><label>Status</label><select id="mStatus"><option value="">(leave)</option>' +
+    P.innerHTML = '<h3 data-fold="multi">' + sel.length + ' cards selected</h3><p><button id="mFrame">Frame them</button> <button id="mDel">Delete them</button></p><div class="row"><label>Status</label><select id="mStatus"><option value="">(leave)</option>' +
       Object.keys(STATUS).map(function (k) { return '<option value="' + k + '">' + STATUS[k].label + "</option>"; }).join("") + '<option value="none">none</option></select></div>';
     document.getElementById("mFrame").onclick = frameSelection; document.getElementById("mDel").onclick = deleteSelection;
     document.getElementById("mStatus").onchange = function () { if (!this.value) return; snapshot(); var v = this.value; sel.forEach(function (id) { var c = card(id); if (v === "none") delete c.status; else c.status = v; }); render(); changed(); };
+    wireFold(P);
     return;
   }
   var c = sel.length === 1 ? card(sel[0]) : null;
@@ -561,11 +654,12 @@ function panel() {
       '<p><b>Shift-click</b> or <b>Shift-drag</b> to select several, then <b>F</b> or Frame to box them.</p><p><b>Delete</b> removes the selection, <b>Ctrl+Z</b> undoes, <b>0</b> fits the board.</p>' +
       '<p>A card can link to a <b>scene label</b> (opens your editor), a <b>dungeon map place</b> (opens the plotter, which lists the cards that point at that place) and <b>game flags</b> (red if not in startup.txt).</p>' +
       '<p>Card text takes <b>**bold**</b>, <i>*italic*</i> and "- " lists.</p></div>' + draftHtml() + boardTestsHtml() + boardFlagsHtml() +
-      '<p><button id="startPath" title="Click cards in the order the player meets them; it writes a play-script skeleton with the buttons between them and runs it">Make a test from a path</button></p>';
+      '<p class="panel-foot"><button id="startPath" title="Click cards in the order the player meets them; it writes a play-script skeleton with the buttons between them and runs it">Make a test from a path</button></p>';
     wireBoardTests(P); wireFlags(P); wireDraft();
     document.getElementById("startPath").onclick = function () { pathMode = []; pathResult = null; sel = []; stage.classList.add("pathing"); render(); panel(); };
     document.getElementById("bTitle").onfocus = snapshot;
     document.getElementById("bTitle").oninput = function () { B.title = this.value; changed(); };
+    wireFold(P);
     return;
   }
   var threads = B.threads.filter(function (t) { return t.from === c.id || t.to === c.id; });
@@ -579,9 +673,10 @@ function panel() {
     '<div class="addlink"><select id="lType"><option value="scene">Add a scene label…</option><option value="map">Add a dungeon map place…</option><option value="flag">Add a game flag…</option><option value="draft">Add a draft section…</option></select><div id="lFields"></div><button id="lAdd">Add link</button></div>' +
     "<h3>Threads</h3><ul class=\"list\">" + (threads.map(function (t) { var o = card(t.from === c.id ? t.to : t.from); return '<li data-gothread="' + t.id + '" style="cursor:pointer"><span>' + (t.from === c.id ? "→ " : "← ") + esc(o ? o.title : "?") + (t.label ? ' <span class="dim">(' + esc(t.label) + ")</span>" : "") + "</span></li>"; }).join("") || '<li class="dim">None. Drag the gold dot onto another card.</li>') + "</ul>" +
     cardTestsHtml(c) + cardFlagsHtml(c) +
-    '<p style="margin-top:12px"><button id="cDup">Duplicate</button> <button id="cDel">Delete card</button></p>';
-  wireFlags(P);
+    '<p class="panel-foot" style="margin-top:12px"><button id="cDup">Duplicate</button> <button id="cDel">Delete card</button></p>';
+  wireFlags(P, c);
   var rc = document.getElementById("runCard"); if (rc) rc.onclick = function () { runTests({ names: cardTests(c).scripts.map(function (s) { return s.name; }) }, "this card's scripts"); };
+  var cct = document.getElementById("copyCardTests"); if (cct) cct.onclick = function () { var t = cardTestWarningsText(c); if (t) copyText(t, "Test warnings copied."); };
   document.getElementById("cStatus").value = c.status || "";
   ["cTitle", "cText"].forEach(function (id) { document.getElementById(id).onfocus = snapshot; });
   document.getElementById("cTitle").oninput = function () { c.title = this.value; render(); changed(); };
@@ -608,6 +703,7 @@ function panel() {
     if (lType.value === "draft") { if (!v("lDraft")) return toast("Pick a draft first.", true); l = { type: "draft", file: v("lDraft") }; if (v("lSec")) l.section = v("lSec"); }
     snapshot(); c.links.push(l); render(); panel(); changed();
   };
+  wireFold(P);
 }
 function linkFields() {
   var t = document.getElementById("lType").value, F = document.getElementById("lFields");
@@ -837,6 +933,7 @@ function pathPanel(P) {
       pathBusy = false; pathResult = d; if (!d.error) loadCoverage(); panel();
     }).catch(function (e) { pathBusy = false; pathResult = { error: e.message }; panel(); });
   };
+  wireFold(P);
 }
 
 // ---------- editing ----------
@@ -1017,9 +1114,6 @@ document.getElementById("newBoardBtn").onclick = function () {
 };
 document.getElementById("addCardBtn").onclick = function () { if (!B) return; var r = stage.getBoundingClientRect(); addCard((r.width / 2 - view.x) / view.z - 120, (r.height / 2 - view.y) / view.z - 30); };
 document.getElementById("frameBtn").onclick = frameSelection;
-document.getElementById("fitBtn").onclick = fit;
-document.getElementById("zoomOutBtn").onclick = function () { var r = stage.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 1 / 1.25); };
-document.getElementById("zoomInBtn").onclick = function () { var r = stage.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 1.25); };
 document.getElementById("undoBtn").onclick = doUndo;
 document.getElementById("panelBtn").onclick = function () { var hide = document.body.classList.toggle("panel-hide"); this.classList.toggle("on", !hide); };
 document.getElementById("filters").innerHTML = Object.keys(STATUS).map(function (k) { return '<button data-filter="' + k + '" title="Show only ' + STATUS[k].label + ' cards (click several)" style="border-left:4px solid ' + STATUS[k].color + '">' + STATUS[k].label + "</button>"; }).join("");

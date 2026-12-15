@@ -9833,6 +9833,21 @@ window.EQUIPMENT_CATALOG = {
     },
     {
       "ids": [
+        "grave_mantle"
+      ],
+      "fields": {
+        "cloak_desc": {
+          "type": "literal",
+          "value": "Draugr's Grave-Mantle"
+        },
+        "cloak_prose": {
+          "type": "literal",
+          "value": "grave-mantle"
+        }
+      }
+    },
+    {
+      "ids": [
         "wool_cloak"
       ],
       "fields": {
@@ -10674,6 +10689,7 @@ window.GARMENT_HINTS = {
   "summer_duster": "Weather wear: cold -10%, rain -30%, heat -60%",
   "felt_hat": "Weather wear: rain -15%, heat -25%",
   "fur_cap": "Weather wear: cold -20%",
+  "grave_mantle": "Weather wear: cold -60%, rain -25%, heat +15%",
   "lined_gloves": "Weather wear: cold -20%",
   "scholar_gloves": "+1 INT",
   "masters_gloves": "+2 INT",

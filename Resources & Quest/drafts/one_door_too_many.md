@@ -10,11 +10,18 @@ let name = Rowan
 # start
 [b]One Door Too Many · Draft controls[/b]
 
-All three starts use a level 3 character. For the shortest route, take the standard start, follow the notice and go straight to the cellar after meeting the former porter.
+? with_allies: [b][Companions present][/b]
 
+All three starts use a level 3 character. For a quick run, take the standard start, skip the sleeve and go straight to the cellar after meeting the former night watchman.
+
+- if not with_allies: [Preview] Bring eligible companions along for the cellar visit. -> party
 - Standard. Gault registration, no special equipment or spells. -> standard
-- Equipped. Gault registration, all five tools and all four spells. -> equipped
+- Equipped. Gault registration, all four tools and all four spells. -> equipped
 - Test the Hall counter, closed hours and returning to an offer. -> access
+
+# party
+set with_allies
+-> start
 
 # standard
 set has_hall_insignia
@@ -23,7 +30,6 @@ set hall_gault_registered
 
 # equipped
 set has_hooded_lantern
-set has_chalk_sticks
 set has_hemp_rope
 set has_iron_crowbar
 set has_tool_kit
@@ -75,9 +81,9 @@ You step through the doors of Hartwell Hall and out onto the climbing street.
 [b][No contract taken. The posting remains available.][/b]
 
 # registration
-"There's a job here that seems to have cost one man a day's work already," you say. "What do you need from me?"
+"I'd like to take a look at those doors," you say. "What do you need from me?"
 
-A clerk with close cropped grey hair turns the bottom corner of the sheet up so you can see the horse stamped in the wax.
+A human clerk with narrow spectacles and close-cropped grey hair turns the bottom corner of the sheet up so you can see the horse stamped in the wax.
 
 ? has_hall_insignia: "Your disc will do. I have to put you down in the House Gault register before you take the address. There's no charge for that."
 ? not has_hall_insignia: "A Contractor's Insignia, registered here in the Vale. One silver buys you the disc and I'll enter your name while you're here."
@@ -145,19 +151,23 @@ The loading doors are braced from within. A loose corner of the awning snaps aga
 set met_osbert
 [b]◈ THE OIL STOREHOUSE[/b]
 
-The smell of crushed olives gives way to old straw as you step inside. Two men, a tall human and a dwarf with a forked beard, are testing the wheels of an empty crate on a pair of iron rails. It's big enough to take a row of oil jars standing upright. The rails run down a shallow slope beside a flight of stairs to a barred gate.
+The smell of crushed olives gives way to old straw as you step inside. Two men, a tall human with a shaved head and a broad dwarf with a forked beard, are testing the wheels of a low trolley on a pair of iron rails. It carries an iron-bound crate big enough to take a row of oil jars. The rails run down a shallow slope beside a flight of stairs to a barred gate.
 
-At a desk above the stairs, a stout human man of about fifty is working a splinter out of his thumb. He has a narrow fringe of sandy hair and a deep cleft in his chin.
+At a desk outside a little office above the stairs, a stout human man of about fifty is working a splinter out of his thumb. He has a narrow fringe of sandy hair and a deep cleft in his chin.
 
 "Osbert Waddon. I own the place. Have you come about the door?"
 
-"${name}," you say. "I saw the notice. What did the carpenter have to say for himself?"
+"${name}," you say. "I saw the notice. You paid for one door and somehow ended up with two?"
 
-"That he fitted one oak door, just as I paid him to. Then he asked which of the two I'd like him to take off its hinges."
+"That's about the size of it. I even had the carpenter back to look at them."
 
-"And which did you pick?"
+"That sounds strange, what exactly is the issue here?"
 
-"I told him to look for his mark. He cut a little fish above the latch when he hung the door." Osbert works the splinter free. "He found his fish on both of them."
+"He swore he fitted one oak door, just as I paid him to. Then he asked which of the two I'd like him to take off its hinges."
+
+"And?"
+
+"I had him look through the bars for his mark. He cut a little fish above the latch when he hung the door." Osbert works the splinter free. "He found his mark fish on both of them, same spot."
 
 === Look down the cellar steps…
 
@@ -178,6 +188,7 @@ Osbert remembers you. He has the same terms for the work. Eight silver marks for
 
 # terms
 Once you start, the men will have to stay at the winch until you're clear.
+? with_allies: "Your friends can go down with you," Osbert says. "My two stay up here."
 
 - "I'll take the job. Tell me what's happened down there." [~55–95 min, plus combat or rituals] -> commit
 - "I'll leave you to it for now." -> later
@@ -189,7 +200,7 @@ You leave the men to their work. The address stays in your journal.
 
 # commit
 set ht_od_stage = active
-"I'll take the job," you say. "Before anybody raises that gate, I want to know what happened to the last man who went through it."
+"I'll take the job," you say. "Who was the last man through that gate?"
 
 "I'd sooner he told you himself." Osbert turns towards the little room behind his desk. "Will you come out here a moment?"
 
@@ -197,26 +208,25 @@ A young human man ducks beneath the door frame. He's long in the arms, with a no
 
 "Ellis Thacker. I carry the jars up here. Usually get a bit of help with the big ones." He looks down at his arm. "Took four of them to get me up."
 
-=== Give him a seat by the stairs…
+"I'm ${name}, Ellis." You pull a stool over for him. "Give that arm a rest. How far did you get?"
 
-"I'm ${name}." You pull a stool over with your foot. "How far did you get?"
-
-"Put my hand on the latch. Next thing I knew my arm was in its mouth up to here." He touches the inside of his elbow. "The lads got a sling round me and wound me back up the slope. We dropped the gate as soon as I was through."
+"Put my hand on the latch. Next thing I knew it had my arm in its mouth up to here." He touches the inside of his elbow. "The lads got a sling round me and wound me back up the slope. Dropped the gate as soon as I was through."
 
 "That was on his last shift," Osbert says. "Nobody's been below since."
 
-Ellis calls over a freckled human boy stacking empty baskets. "Go down to the bakehouse and ask for the man who used to work nights here. Tell him what's happened to me. He'll come." He pulls a wad of cloth out of his pocket. It's what's left of his sleeve.
+Ellis calls over a freckled human boy stacking empty baskets. "Go round to the bakehouse. The man who used to work nights here lodges upstairs. Tell him what's happened to me. He'll come." Ellis pulls a wad of cloth out of his pocket. It's what's left of his sleeve.
 
 - "May I see what's left of that sleeve?" [10 min] -> ellis
 - "Stay this side of the bars and show me where it happened." -> gate
 
 # ellis
+set ht_od_sleeve
 set ht_od_heard_taps
 "May I see what's left of that sleeve?" you ask. "I want to know how it held on to you."
 
-Ellis spreads the cloth over his knee. A clear strip of slime runs across the wool. When you lift a fold with a sliver of wood, the whole sleeve comes up with it. After a few breaths the wood comes loose all at once.
+Ellis spreads the cloth over his knee. A clear strip of slime runs across the wool. When you lift a fold with a splinter from the stool, the whole sleeve comes up with it. After a few breaths the wood comes loose all at once.
 
-"That happened to me," he says. "Slack for a moment, then it had me again. I can tell you what I heard just before it caught me, too. The spoon in my dinner pail hit the rim twice. Ting, ting."
+"That happened to me," he says. "Slack for a moment, then it had me again. I can tell you what I heard just before it caught me, too. The spoon in my dinner pail hit the rim twice. Ting, ting. The latch turned towards the sound."
 
 You try the wood in two more places. Each time you feel the grip ease just before the slime draws tight again.
 
@@ -229,18 +239,31 @@ set ht_od_stage = doors
 
 Ellis follows you down to the last broad step. Light from a lamp on the wall falls through the bars onto two oak doors a few paces away. Both have a dark thumbprint above the latch. Both bear a little carved fish.
 
-"That's his mark," Ellis says. "Fish for luck. He reckons his father could carve one in a single cut."
+Ellis points to a crack in the stonework. "There was only one door when I came down," Ellis says.
 
-The doors stand close enough together for you to compare the hinges. A flat wooden tally lies at your feet. It would fit through the bars easily.
+"You're certain?"
+
+"I've been opening the bloody thing six times a day for the better part of three years. I'd have noticed another one."
+
+He points through the bars.
+
+"When the lads pulled me loose, the whole door came away from the wall. There was another one underneath it. Same hinges, same handle, even that little fish."
+
+"And the one that bit you?"
+
+"Moved over there. Hasn't gone far since."
+
+"Then one can move. Before I go near either of them I'd like to know how far it can reach."
+
+Ellis opens his dinner pail. "It got a taste of this before it got a taste of me." He hands you a strip of bacon. There's a gap between the bars just wide enough to flick it through.
 -> doors
 
 # doors
 - if known_detect_magic and not ht_od_aura_checked: [Detect Magic] Look for a spell on the oak. -> detect_source
 - if not has_hooded_lantern: Compare the hinges in the lamplight. [Investigation DC 12] -> pass: hinges | fail: hinges_miss
 - if has_hooded_lantern: [Hooded Lantern] Shine light along the hinges. [Investigation DC 12, advantage] -> pass: hinges | fail: hinges_miss
-- if has_chalk_sticks: [Chalk Sticks] Dust the tally and bounce it at the doors. [Sleight of Hand DC 11, advantage] -> pass: tally | fail: tally_miss
-- if not has_chalk_sticks and ht_od_heard_taps: Throw the tally just under the latch. [Sleight of Hand DC 11, advantage] -> pass: tally | fail: tally_miss
-- if not has_chalk_sticks and not ht_od_heard_taps: Bounce the tally at the latches. [Sleight of Hand DC 11] -> pass: tally | fail: tally_miss
+- if not ht_od_aura_checked: Toss the bacon between the doors and watch which latch moves. [Sleight of Hand DC 11] -> pass: bacon | fail: bacon_miss
+- if ht_od_aura_checked: Flick the bacon just beyond the moving latch. [Sleight of Hand DC 11, advantage] -> pass: bacon | fail: bacon_miss
 - Help Ellis retrace his steps. [Persuasion DC 12] -> pass: account | fail: account_miss
 - if known_mage_hand: [Mage Hand] Lift the latches in turn. -> hand
 
@@ -257,7 +280,7 @@ The spell is still on you. You turn your attention from the iron bars to the oak
 -> magic
 
 # detect_cast
-You speak the words under your breath. The edges of the bars grow sharp enough for you to make out every nick the chain has cut in them.
+You cast the spell and look past the bars at the two doors.
 -> magic
 
 # detect_ritual
@@ -270,14 +293,16 @@ You search the grain of the oak, the carved fish and the iron fittings. Neither 
 
 "Then we can go in?" Ellis asks.
 
-"I'd like to see what happens when something touches one of those handles first."
+"Something with a mouth got hold of you. If it's alive, we might get it to follow its nose."
+
+You rub the bacon between your fingers. A drop of fat lands on the step. The right latch tilts towards it. Now you have a clear target.
 -> doors
 
 # hinges
 ? has_hooded_lantern: You draw the shutter of your lantern down to a slit and turn the beam across the door frames.
 ? not has_hooded_lantern: You move down a step until the wall lamp shines across the hinges.
 
-Grit lies in the joint between the left frame and the wall. On the right, a screw slowly sinks into the iron. The whole hinge bends towards a beetle crawling over the stone.
+Grit lies in the joint between the left frame and the wall. On the right, a nail slowly sinks into the iron. The whole hinge bends towards a beetle crawling over the stone.
 -> read
 
 # hinges_miss
@@ -287,34 +312,26 @@ Grit lies in the joint between the left frame and the wall. On the right, a scre
 By the time you catch sight of the lower hinge again it's halfway up the wall.
 -> lost
 
-# tally
-? has_chalk_sticks: You rub chalk over the tally and send it skimming through the bars. It grazes the wood beneath the right latch, leaving a white streak.
-? not has_chalk_sticks: You flick the tally through the bars. It strikes the left door edge on and spins towards the other latch.
-
-The handle on the right curls down over the wood. For a moment it holds the tally flat against the oak. Then the tip lifts to get a better grip.
+# bacon
+You flick the bacon through the bars. It lands halfway between the two doors. The right latch stretches down to the floor, hooks the strip by one end and feeds it into a crack in the oak.
 -> read
 
-# tally_miss
-? has_chalk_sticks: You chalk the tally and send it through the bars. It catches an edge and skips sideways, leaving a white dash on a jar.
-? not has_chalk_sticks: You send the tally spinning through the gap. It clips a bar and strikes a jar with a hollow knock.
-
-At the sound the right door jerks clean out of its frame.
+# bacon_miss
+You flick the bacon through the gap. It clips a bar and lands short, beside the nearest jar. The right door comes away from the wall in one piece.
 -> lost
 
 # account
-"Forget the doors for a moment," you say. "You'd have had a hand free for the latch. What were you carrying in the other one?"
+"You said it got some of your dinner first. Show me where you held the pail. We can try it again from here."
 
-"My dinner pail." Ellis lifts his good arm. "I had it up here, out of the way. I'd had a bit of the bacon on the way down. Got grease all over my fingers."
+Ellis lifts his good arm and turns sideways on the step. "Up here, out of the way. It got a piece of bacon clean over the rim before I even touched the wood."
 
-He turns sideways on the step. "The one on the right. I was still wiping my hand when the latch turned."
-
-You watch the latch. The end of it has stretched a hand's breadth beyond the edge of the door.
+You lift the strip of bacon to the same height. The right latch rises with your hand. You lower the bacon and the latch follows it down.
 -> read
 
 # account_miss
-"Take it as far as you can, Ellis. Which way did you turn when you reached the bottom?"
+"Show me how you held the pail when you went for the latch, Ellis. We'll see if we can get it to reach for the bacon again."
 
-He takes one step down and stops. "I can tell you which hand I used. I know that much." His good hand is shaking against the bars. You help him sit down.
+He takes one step down and stops. "I had it in this hand. That's as much as I can tell you." His good hand is shaking against the bars. You help him sit down.
 
 Behind you something heavy drags across the floor.
 -> lost
@@ -322,7 +339,7 @@ Behind you something heavy drags across the floor.
 # hand
 A pale hand takes shape inside the gate. You curl a finger and it lifts the left latch. Iron clicks against iron. The door stays shut.
 
-You move the hand across to the other latch. Two rows of small teeth close through its fingers. The pale hand comes away whole, trailing a long clear thread that snaps above the flags.
+You move the hand across to the other latch. Two rows of small teeth close through its fingers. The pale hand comes away whole, leaving a long, clear thread dangling from the teeth above the flagstones.
 -> read
 
 # read
@@ -336,25 +353,29 @@ Behind it is a blank stretch of wall.
 unset ht_od_read
 You catch a glimpse of oak folding over itself and a wet, pink underside. Then there's bare wall where the right door stood.
 
-You spend the next ten minutes watching the gaps between the jars. A patch of wood grain shifts at the foot of the first rack. You know where it is now. How far it can reach is anybody's guess.
+=== Watch the gaps between the jars… [10 min]
+
+You stay behind the bars until you see it move again. A patch of wood grain shifts at the foot of the first rack. You know where it is now. How far it can reach is anybody's guess.
 -> track
 
 # track
 "That's a mimic," you say. "Ever see anything down here that looked different from one day to the next?"
 
-Ellis starts to laugh and catches himself. "You'd best ask him upstairs about his bloody money box."
+"His bloody money box," Ellis says. "Went missing two or three days before that second door turned up. Osbert had us looking under every jar in the place."
 
-=== Look over the cellar from behind the gate… [20 min]
+=== Survey the cellar from behind the bars… [20 min]
 
-From the landing you trace the rails past the first rack to an empty stone bay. A heavy wooden partition hangs above its mouth. A smaller hatch in the side faces the rails.
+You follow the rails with your eye. They end in the aisle beside the first rack. Across from it there's an empty storeroom with a heavy sliding door raised clear of the floor.
 
-"We roll a crate up to that hatch for the big jars," Ellis explains. "See the plank wall at the back? Wind it forward and it'll push a whole row into the crate."
+"Could we shut it in there?" you ask.
 
-A dented brass bowl hangs on a hook on your side of the gate. A spoon on a string knocks against its rim as Ellis takes it down. Tucked behind it is a slip of stiff paper stamped with a running hare.
+"We used to lock the good wine in there. Stone all round. There's a bar you can drop across the door once it's down."
 
-[i]Two taps for feeding. For collection, secure in a closed crate. Send this slip to the dealer. Carriage at the buyer's expense.[/i]
+On the step under the lamp sits a shallow brass bowl. You turn it over. A running hare is stamped into the base. There are deep tooth marks all round the rim.
 
-=== Take the bowl and the slip upstairs…
+"I've washed that out for him a hundred times," Ellis says. "He told me he had a dog down here at night."
+
+=== Take the bowl upstairs…
 -> landing
 
 # landing
@@ -365,23 +386,28 @@ set ht_od_attempts = 0
 
 A thickset human man with grey curls and a deep notch in one ear is waiting at the head of the steps. At the sight of the dressing he takes Ellis by the wrist.
 
-"Show me you can move those fingers."
+He looks down at the bandages around Ellis's arm.
 
-Ellis wiggles them. "Wilf Henshaw, meet ${name}. He's taken the job." Ellis turns to you. "Wilf used to work nights here."
+"Gods, Ellis. The boy said you'd been bitten. How bad is it?"
 
-"That's a nasty bite," Wilf says. "Let me have a look at that bowl, ${name}." He turns it over. There's a running hare on the bottom too. "I saw the fellow who brought this. That was months ago, on my last shift."
+"Hurts like hell, but I can still move my fingers." He opens and closes his hand to demonstrate.
 
-=== Set the bowl on Osbert's desk…
+"Well, that's something. Have you had anyone look at it?"
 
-"Your man tells me you lost a money box," you say. "I've just watched a door crawl away on its belly. How long between the box going missing and that door turning up?"
+"Already seen to." Ellis nods towards you. "This is Rowan. He's taken the job."
 
-"Two days, perhaps three." Osbert moves the bowl off a pile of bills. "It was a little thing. I could carry it under one arm. You're talking about a door."
+He turns to you. "Wilf Henshaw. Used to work nights here."
+Wilf lets go of Ellis's wrist. "Where'd you get that bowl?" He turns it over to look at the hare. "I saw the fellow bring this in with a little oak box. Months ago now. Osbert paid me off that very night, halfway through my shift."
+
+You set the bowl on Osbert's desk. "Ellis says your money box went missing a few days before the second door showed up. There's a mimic down there big enough to pass for a door."
+
+"That box fit under my arm," Osbert says. "You're talking about a door."
 
 "Did you ever have to feed a money box?" Wilf asks.
 
-Osbert turns to you. "I hired you to clear my cellar. I'll thank you to get on with it."
+Osbert sets the bowl down on a stack of papers. One bears the same running hare stamped into the bottom of the bowl."I hired you to clear my cellar. I'll thank you to get on with it."
 
-A bill beneath his hand bears the same hare as the bowl. His purchase book lies open beside it. The two men at the winch are close enough to hear every word.
+One bill bears the same running hare as the bowl. Osbert's purchase book lies open beside it. The two men at the winch are close enough to hear every word.
 -> choose
 
 # choose
@@ -397,29 +423,27 @@ set ht_od_attempts = 1
 # papers
 set ht_od_proof = receipt
 set proof_held
-? not ht_od_wilf_left: "Here, let me see that bill. If the fellow takes returns I want to know what he'll take back." Osbert slides it across.
-? ht_od_wilf_left: With Osbert's back to you, you work the bill out from under the bowl and turn the book round.
+? not ht_od_wilf_left: "Let me see that bill. If we're going to catch this thing, I'd like to know who supplied the bowl." Osbert slides it across.
+? ht_od_wilf_left: While Osbert's outside, you work the bill out from under the bowl and turn the book round.
 
-The bill lists a bowl, a spoon and a charge for carriage. You work back through the book until you find a second entry against the same number, tucked in with the cost of locks.
+The bill lists a brass bowl and a charge for carriage. You work back through the book until you find a second entry against the same number, tucked in with the cost of locks.
 
 [i]One young guard mimic, delivered in the form of an oak strongbox. Received in good order, Osbert Waddon.[/i]
 
-You copy the entry and its number onto the back of the directions from the Hall. Osbert reaches across to close the book just as you finish the last figure.
+You copy the entry and its number onto the back of the directions from the Hall. As you finish the last figure, Osbert reaches across the desk and closes the book.
 
-=== Fold the copy away…
-
-"I saw it do three boxes," he says. "Oak, pine, even the little tin one I carried my change in. I thought that was all it did."
+"He showed me three different boxes it could turn into," Osbert says. "Oak, pine, even the little tin one I carried my change in. I thought that was all it did."
 
 "You might have mentioned the teeth to Ellis."
 
-"I thought somebody had stolen it." He looks down the stairs. "Then the carpenter came up asking about the second door."
+"I thought somebody had stolen it. Ellis was the first one to see two doors."
 -> proof_done
 
 # papers_miss
 set ht_od_attempts = 1
 "Let me see what else came with that bowl," you say, turning the book round.
 
-You spend a quarter of an hour matching the little numbers in the margin to the bills on the desk. Two pages have come loose. By the time you put them in order, Osbert has his hand out for the book.
+You spend a quarter of an hour matching the numbers in the margin to the bills on the desk. Two pages have come loose. By the time you put them in order, Osbert has his hand out for the book.
 
 "That's enough of my accounts." He sweeps the lot into a drawer and turns the key.
 -> try_wilf
@@ -428,25 +452,23 @@ You spend a quarter of an hour matching the little numbers in the margin to the 
 set ht_od_attempts = 1
 set ht_od_proof = admission
 set proof_held
-You lay the bill beside the bowl and call the men over from the winch. "Take a look at these two little hares. If either of you is going down there after me, you deserve to hear what he paid for."
+You lay the bill beside the bowl and call the men over from the winch. "Same hare on both. Before you have to pull me out too, ask him what he paid for."
 
 "Send them back to work," Osbert says.
 
-"They're waiting for you to tell them it's safe. Go on. Tell them what was in the box."
+"They pulled Ellis out. Go on. Tell them what was in the box."
 
-"The box [i]was[/i] the damn thing!" His fist comes down on the desk. "I bought a mimic to guard the oil. The man showed me how it could change from one box to another. I thought all it could do was boxes."
-
-=== Let the men hear the rest…
+"The box [i]was[/i] the damn thing!" His fist comes down on the desk. "I bought a mimic to guard the oil. The man showed me three kinds of box it could turn into. I thought that was all it did."
 
 "Was it cheaper than paying Wilf?" you ask.
 
 "For a while. Then it ate more in a week than I'd counted on for a month. I cut the feed. It went missing."
 
-"And when the second door turned up?"
+"And you let them carry on working down there?"
 
-Osbert looks from you to the two men beside him. "I hoped the carpenter had made a mistake."
+"I thought somebody had stolen it." Osbert looks from you to the two men beside him. "Then they brought Ellis up."
 
-One of the men pushes the bill back across the desk to him. "I heard that, Osbert. So did he."
+The dwarf pushes the bill back. "I had my hands in its mouth getting Ellis out, Osbert."
 -> proof_done
 
 # admission_miss
@@ -455,7 +477,7 @@ You set the bowl over the hare on the bill. "Shall we call the men over and let 
 
 "By all means. Then you can explain to them how you expect to get paid after you've accused me of feeding a man to a beast."
 
-Osbert locks the book and the bills in his desk. "Ask me again when you've got something better than a picture of a rabbit."
+Osbert locks the book and the bills in his desk. "Ask me again when you've got something better than a picture of a hare."
 -> try_wilf
 
 # try_wilf
@@ -474,22 +496,17 @@ set ht_od_attempts = 2
 
 # witness
 set ht_od_proof = witness
+set ht_od_heard_taps
 set proof_held
 You step behind the baskets with Wilf. "He'll have an answer for everything if we ask him out there. What did you see the night he sent you home?"
 
-"Dealer put a box on that desk. Osbert laid out the money. Then the fellow took the bowl, tapped it twice and dropped in a bit of liver. I watched the box grow a tongue long enough to lick the bottom clean."
+"Dealer put a box on that desk. Osbert paid him. Then the fellow tapped the bowl twice with a spoon and dropped in a bit of liver. I watched the box grow a tongue long enough to lick the bottom clean."
 
-He picks a loose strip of willow off a basket. "Osbert asked me what it'd cost to feed the thing instead of paying me to watch the stock. I told him. Then he asked how much he owed me for the week."
+"Osbert reckoned he could feed it for half my wages. Asked how much he owed me for the week."
 
 "You saw him pay for it. Ellis might get something for that arm if you'll say so in front of the others."
 
-=== Bring Wilf over to the desk…
-
-"All right. But I'll do the talking."
-
-Wilf puts both hands on the desk. "I was standing where you are now when you bought that mimic. You sent me home the same night. I'll tell that to whoever wants to hear it."
-
-Osbert starts to speak. Wilf raises one finger. "And if you fed it on what you told me you were going to, I'm surprised it took this long."
+"I'll do the talking." Wilf walks back to the desk and plants both hands on it. "I stood right here when you bought that mimic, Osbert. You sent me home the same night. I'll tell that to whoever wants to hear it."
 -> proof_done
 
 # witness_miss
@@ -499,7 +516,7 @@ You draw Wilf aside. "You saw the fellow who brought the bowl. If you tell the o
 
 "I came to see if he still had a hand. I've got to go tell his wife he has. You can do your own arguing."
 
-Wilf leaves by the loading doors. Osbert has heard enough to turn his back on you. His book still lies open, and the bill with the hare on it is sticking out from under the bowl.
+Wilf leaves by the loading doors. Osbert follows him out to speak to a carter. His book still lies open, and the bill with the hare on it is sticking out from under the bowl.
 -> try_book
 
 # try_book
@@ -528,7 +545,7 @@ He slips out through the loading doors.
 -> stop_inquiry
 
 # stop_inquiry
-You fold the slip and put it beside the bowl. "I can get it out of your cellar, Osbert. You'll have to see to the carriage yourself."
+You turn to the men at the winch. "Let's get that thing away from the oil room before anybody else gets hurt."
 -> proof_done
 
 # skip
@@ -536,9 +553,10 @@ You fold the slip and put it beside the bowl. "I can get it out of your cellar, 
 -> proof_done
 
 # proof_done
-Osbert sends for a pan of meat scraps. Ellis points out the two separate handles on the winch. "Big one for the gate. Little one for hauling up the jars. That's the one that got me out."
+Osbert fills a pan with scraps from the men's baskets. Ellis points to the winch. "Big handle for the gate. Little one for the sling."
 
-"Show your lads how you want it done," you say. "If you see me go down, I want them just as quick about it."
+"Give me slack as I go," you tell the men. "If I go down, wind me straight back up."
+? with_allies: "Watch for my friends on the way out. Everybody through before you drop the gate."
 
 === Set up the landing… [15 min]
 -> setup
@@ -547,185 +565,231 @@ Osbert sends for a pan of meat scraps. Ellis points out the two separate handles
 set ht_od_stage = clear
 [b]◈ THE CELLAR STEPS[/b]
 
-The men fit the broad sling under your arms. One of them shows you the peg that holds the gate up. "If we have to haul you out, I'll drop the gate behind you." His mate winds in the slack. You lean back to test the rope. In half a turn of the handle your heels lift off the step.
+You lean back in the canvas sling. Half a turn of the handle lifts your heels off the step. "Easy! I'd like a look round before you pull me out again." The dwarf lowers you and pays out the rope.
 
-"Easy!" you call. "I'd like to have a look round before you pull me out again."
+The freight crate lies on its side on the trolley. The rails sink into the floor at the bottom of the slope so the mimic can crawl straight in. The lid hangs from hinges at the top. Kick out the stick propping it open and it'll fall shut, ready to bolt.
 
-The men ease you down. They roll the empty crate up to the gate. Its lid is propped open, with a sliding bolt ready to fasten it. Beyond the bars the patch of wood grain still lies against the bottom row of jars.
+A cord runs from the catch holding up the storeroom door, over a pulley and back to a hook beside the gate. It's snapped near the hook. You can reach both ends.
 
-=== Check the partition above the stone bay…
+"Join those ends and you can drop the door from here," Ellis says. "Otherwise you'll have to get at the catch beside the doorway."
 
-A cord runs from the partition along the wall to a little ring on your side of the gate. It has snapped a hand's breadth short of the ring. Both ends hang within reach.
-
-"If that were whole you could drop the partition from here," Ellis says. "There's a lever by the bay too. You'll have to get close to use it."
-
-Through the bars you can see the lever, a light pin above it and a stone weight hanging from a wheel.
-
-Beyond the gate, a pink tongue slips out from under the bottom jar.
-
-The crate can go straight down the rails. There's room to lay a trail of scraps up to it or to drive the creature into the bay. A stack of smaller crates offers cover on the near side of the aisle.
-
+A pink tongue slips out from under a jar beside a broken rack.
 -> plan
 
 # repair
 set ht_od_cord
-You open the tool roll, work the two frayed ends apart and weave the strands back through one another. The join holds when you put a little tension on the cord. You put the tools away and slip the ring over a peg within reach.
+You open your tool roll, trim the frayed ends and weave the strands back through one another. The join holds under a gentle pull. You lay the loop of cord over a hook beside the gate and put your tools away.
 -> plan
 
 # mend
 set ht_od_cord
-You press the broken ends together between your palms. As you finish the spell the loose fibres wind back into the cord. You run a thumb over the spot where it parted and feel the same rough twist all the way along.
+You press the broken ends together. As you finish the spell the loose fibres wind back into the cord. You run a thumb over the spot where it parted and feel the same rough twist all the way along.
 -> plan
 
 # catch_info
-"Suppose that lever sticks," you say. "Where can I get at the catch?"
+"Show me how you'd get that door down if the cord broke while you were inside."
 
-"Under the rail. Lift the little tooth out of the notch, or shove the rail itself if you've got the back for it. Mind the weight. Once it starts down, everything moves at once."
+Ellis points between the jars. "There's a lever behind that rack. Press it down and it pulls the catch out. Or you can lift the door a touch and the catch falls free on its own."
+
+You follow the cord back to the catch. A small iron pin holds the two together. There's room to get your fingers round it.
 -> plan
 
 # plan
-? ht_od_read: [b][You know its reach. Advantage on a capture check or a choice of cover in a direct fight.][/b]
-? ht_od_heard_taps and known_minor_illusion: [b][Ellis's sleeve · Advantage on the sound lure.][/b]
-? has_hemp_rope: [b][Hemp Rope · Advantage on either crate check.][/b]
-? ht_od_cord: [b][Partition cord restored · Remote release available][/b]
+? ht_od_read: [b][Known reach · Advantage on any capture check. You can also start a fight at Mid-Range.][/b]
+? ht_od_sleeve: [b][You know when its grip eases · Advantage on either crate check.][/b]
+? has_hemp_rope: [b][Hemp Rope · Pull the prop clear from the side for advantage on either crate check.][/b]
+? ht_od_heard_taps and known_minor_illusion: [b][You know the feeding call · Sound lure available.][/b]
+? ht_od_cord: [b][Cord restored · You can drop the storeroom door from the steps.][/b]
 
-- once: "What if that lever sticks?" -> catch_info
-- if has_tool_kit and not ht_od_cord: [Repair Kit] Splice the ends of the pull cord. [5 min] -> repair
+- once: "How else can I drop the storeroom door?" -> catch_info
+- if has_tool_kit and not ht_od_cord: [Repair Kit] Splice the pull cord. [5 min] -> repair
 - if known_mending and not ht_od_cord: [Mending] Join the broken cord. [1 min] -> mend
-- Lay a trail of scraps into the crate. [Survival DC 14] -> pass: bait | fail: bait_miss
-- if known_minor_illusion: [Minor Illusion] Sound two taps inside the crate. [DEX DC 12] -> pass: sound | fail: sound_miss
-- Draw it into the stone bay and use the partition. -> screen
-- if ht_od_read: Take it head on in the aisle. -> direct
-- if not ht_od_read: Draw it into the open with the scraps. -> direct_open
+- Lure it into the crate with scraps and drop the lid. [Survival DC 14] -> pass: bait | fail: bait_miss
+- if known_minor_illusion and ht_od_heard_taps: [Minor Illusion] Sound two taps inside the crate and drop the lid. [DEX DC 12] -> pass: sound | fail: sound_miss
+- Lure it into the empty storeroom and drop the door behind it. -> screen
+- Draw it into the aisle and fight it up close. [Close, you act first] -> aisle
+- if ht_od_read: Stay beyond its reach and start the fight at a distance. [Mid-Range, you act first] -> distance
 
 # bait
-You signal for the gate. The men roll the crate through as the bars rise. You follow, laying scraps all the way to the far end of the crate.
-? has_hemp_rope: You take your rope round the ring on the lid and move off to the side.
-? not has_hemp_rope: You crouch beside the crate with your fingers on the prop.
+? has_hemp_rope: You tie your rope to the bottom of the prop and take the loose end in hand.
+You spread a few scraps just inside the crate and push the pan to the back.
 
-The first scraps vanish under a flat slab of oak. A brass keyhole slides up the side of the crate and over the edge. The last bit of wood lies still across the lip.
-? ht_od_read: You've seen it stretch farther than that. You wait for the piece on the lip to let go.
-? not ht_od_read: You watch the straw below it. One long strand is still drawing tight. You wait until it drops.
+You signal for the gate to rise. The men ease the trolley down the slope until the wheels meet the stops. You follow it into the aisle.
+? with_allies: Your companions come through behind you and leave a clear path for the sling.
+? has_hemp_rope: You move well to one side and take up the slack in your rope.
+? not has_hemp_rope: You crouch beside the crate, one foot close to the prop.
 
-? has_hemp_rope: The instant the lip is clear you pull the rope. The lid slams down. You drive the bolt home and gather up your rope.
-? not has_hemp_rope: The instant the lip is clear you knock the prop away. The lid slams down. You drive the bolt home.
--> live
+A long tongue sweeps the scraps off the floor of the crate. A broad slab of oak follows it in. The pan rattles against the back wall.
+? ht_od_sleeve: Threads of slime stretch across the opening. You watch for the moment they go slack, just as they did on Ellis's sleeve.
+? not ht_od_sleeve and ht_od_read: A strip of oak stretches across the sill. You've seen how far it can reach. You wait for it to draw back.
+? not ht_od_sleeve and not ht_od_read: A wisp of straw clings to the last fold of hide at the edge of the crate. You watch for it to disappear.
+
+? has_hemp_rope: You give your rope a sharp pull. The prop flies clear.
+? not has_hemp_rope: You kick the prop away.
+-> lid_shut
 
 # bait_miss
-You have the gate raised and follow the rolling crate into the aisle. You drop scraps in a line from the first jar up over the rim.
-? has_hemp_rope: You loop your rope through the ring. The last scrap disappears. You pull hard, but the lid bucks and you snatch your line back.
-? not has_hemp_rope: As the last scrap disappears you knock the prop away. The lid stops a finger's width short of closing.
+? has_hemp_rope: You tie your rope to the bottom of the prop and take the loose end in hand.
+You spread a few scraps just inside the crate and push the pan to the back.
 
-A strip of oak springs out beneath the lid and sticks to the floor beside you. The whole creature comes hurtling out along it.
+You signal for the gate to rise. The men ease the trolley down the slope until the wheels meet the stops. You follow it into the aisle.
+? with_allies: Your companions come through behind you and leave a clear path for the sling.
+? has_hemp_rope: You move well to one side and take up the slack in your rope.
+? not has_hemp_rope: You crouch beside the crate, one foot close to the prop.
+
+A long tongue sweeps the scraps off the floor of the crate. A broad slab of oak follows it in. The pan rattles against the back wall.
+? ht_od_sleeve: Threads of slime stretch across the opening. You watch for the moment they go slack, just as they did on Ellis's sleeve.
+? not ht_od_sleeve and ht_od_read: A strip of oak stretches across the sill. You've seen how far it can reach. You wait for it to draw back.
+? not ht_od_sleeve and not ht_od_read: A wisp of straw clings to the last fold of hide at the edge of the crate. You watch for it to disappear.
+
+? has_hemp_rope: You give your rope a sharp pull. The prop flies clear.
+? not has_hemp_rope: You kick the prop away.
+-> bait_out
+
+# sound
+? has_hemp_rope: You tie your rope to the bottom of the prop and take the loose end in hand.
+
+You signal for the gate to rise. The men ease the trolley down the slope until the wheels meet the stops. You follow it into the aisle.
+? with_allies: Your companions come through behind you and leave a clear path for the sling.
+? has_hemp_rope: You move well to one side and take up the slack in your rope.
+? not has_hemp_rope: You crouch beside the crate, one foot close to the prop.
+
+You cast the sound of a spoon striking brass twice, deep inside the crate. The mimic rushes in so fast the wheels jump against their stops. A tongue searches the back wall for the bowl.
+? ht_od_sleeve: Threads of slime stretch across the opening. You watch for the moment they go slack, just as they did on Ellis's sleeve.
+? not ht_od_sleeve and ht_od_read: A strip of oak stretches across the sill. You've seen how far it can reach. You wait for it to draw back.
+? not ht_od_sleeve and not ht_od_read: A wisp of straw clings to the last fold of hide at the edge of the crate. You watch for it to disappear.
+
+? has_hemp_rope: You give your rope a sharp pull. The prop flies clear.
+? not has_hemp_rope: You kick the prop away.
+-> lid_shut
+
+# sound_miss
+? has_hemp_rope: You tie your rope to the bottom of the prop and take the loose end in hand.
+
+You signal for the gate to rise. The men ease the trolley down the slope until the wheels meet the stops. You follow it into the aisle.
+? with_allies: Your companions come through behind you and leave a clear path for the sling.
+? has_hemp_rope: You move well to one side and take up the slack in your rope.
+? not has_hemp_rope: You crouch beside the crate, one foot close to the prop.
+
+You cast the sound of a spoon striking brass twice, deep inside the crate. The mimic rushes in so fast the wheels jump against their stops. A tongue searches the back wall for the bowl.
+? ht_od_sleeve: Threads of slime stretch across the opening. You watch for the moment they go slack, just as they did on Ellis's sleeve.
+? not ht_od_sleeve and ht_od_read: A strip of oak stretches across the sill. You've seen how far it can reach. You wait for it to draw back.
+? not ht_od_sleeve and not ht_od_read: A wisp of straw clings to the last fold of hide at the edge of the crate. You watch for it to disappear.
+
+? has_hemp_rope: You give your rope a sharp pull. The prop flies clear.
+? not has_hemp_rope: You kick the prop away.
+-> sound_out
+
+# lid_shut
+set ht_od_crated
+The lid slams shut. You drive the bolt home. A blow from inside sends a shiver through the planks.
+? has_hemp_rope: You untie your rope from the fallen prop and coil it up.
+
+"If anybody hears a voice in there asking to be let out, come and fetch me first," you call.
+
+The dwarf peers down from the steps. "It can do that?"
+
+"I'd rather find out with the lid shut."
+-> live
+
+# bait_out
+The lid stops a finger's width short. A strip of oak sticks to the floor beside you. The creature hauls itself out along it, mouth wide open.
+? has_hemp_rope: You drop the rope clear of your feet.
 
 [b][Ambush · Roll initiative. The mimic has opening advantage.][/b]
 set opening = ambush
 -> fight
 
-# sound
-You signal for the gate to rise and move up alongside the crate.
-? has_hemp_rope: You thread your rope through the ring in the lid before the men let the crate roll.
-You shape the sound of a spoon striking brass twice, low down inside the crate.
+# sound_out
+A grey tongue catches the falling lid and flings it wide. As the mimic spills out you stumble backwards into a broken rack. A loose slat catches your heel.
+? has_hemp_rope: You let the rope fall clear.
 
-You follow close behind. The mimic hits the open box so hard the wheels squeal against their stops. A tongue goes searching round the bottom for the bowl.
-? ht_od_heard_taps: The clear threads on the rim go slack, just as they did on the cloth.
-? not ht_od_heard_taps: The last strip of oak curls into the box after the tongue.
-
-? has_hemp_rope: You jerk the lid down with your rope and slide the bolt across. The crate rocks as you ease the line out of the ring.
-? not has_hemp_rope: You sweep the prop out and throw the bolt before the lid can bounce back.
--> live
-
-# sound_miss
-You call for the gate and take your place beside the crate.
-? has_hemp_rope: You pass your rope through the ring on the lid and step to the side.
-You walk the crate into the aisle and send two bright taps ringing from inside it. A long grey tongue darts over the lip.
-? has_hemp_rope: You pull your rope. The tongue braces against the lid and flips it wide. You snatch the rope back as the creature spills over the rim.
-? not has_hemp_rope: You drop the lid a moment too soon. The tongue jerks back, flinging the lid wide.
-
-The mimic lands between you and the stack of crates. A broken rack catches the back of your leg as you step away.
-
-[b][Roll initiative · The mimic blocks the way to cover.][/b]
+[b][Roll initiative · You start in difficult terrain.][/b]
 set opening = blocked
 -> fight
 
 # screen
-You point to the empty bay. "As soon as the gate's up, send the crate past me. Stop it by the little hatch."
+The empty storeroom opens straight onto the aisle. You can see the catch on the near post, a small pin joining it to the cord and a lever behind the jars. Two loose ends of rope hang behind the rack. One seems to run up to the lever.
 
-The gate rattles up. You pitch a handful of scraps against the back wall of the bay. Something broad and flat skims past the turning wheels and folds itself around the meat.
-
-From the gate you can just see the tip of the lever behind the jars. Under the rail a little iron tooth sits in a notch. Above it, a light pin holds the wheel still. If you can judge which way the weight will swing, you can let it do the work.
+"When the gate goes up, I'll throw the meat right to the back of that room," you tell Ellis. "I want the whole thing inside before the door comes down."
 
 ? ht_od_read: [b][Known reach · Advantage on the release check.][/b]
 ? has_iron_crowbar: [b][Iron Prybar · Advantage on Athletics.][/b]
 ? has_tool_kit: [b][Repair Kit · +1 to Sleight of Hand or Investigation.][/b]
 
-- Slip behind the jars to the lever. [Stealth DC 13] -> pass: lever | fail: lever_miss
-- Force the rail up out of its catch. [Athletics DC 13] -> pass: rail | fail: rail_miss
-- Ease the iron tooth out of its notch. [Sleight of Hand DC 13] -> pass: tooth | fail: tooth_miss
-- Time the release to the swing of the weight. [Investigation DC 13] -> pass: weight | fail: weight_miss
-- if known_mage_hand: [Mage Hand] Pull the light pin from above. [Arcana DC 12] -> pass: pin | fail: pin_miss
-- if ht_od_cord: Drop the partition from the gate. [DEX DC 12] -> pass: cord | fail: cord_miss
+- Slip behind the jars to reach the lever. [Stealth DC 13] -> pass: lever | fail: lever_miss
+- Lift the door just enough to free the catch. [Athletics DC 13] -> pass: rail | fail: rail_miss
+- Work the catch loose by hand. [Sleight of Hand DC 13] -> pass: tooth | fail: tooth_miss
+- Trace the ropes to find another way to release the door. [Investigation DC 13] -> pass: weight | fail: weight_miss
+- if known_mage_hand: [Mage Hand] Watch for the last fold of hide, then pull the catch. [Perception DC 12] -> pass: pin | fail: pin_miss
+- if ht_od_cord: Pull the repaired cord from the steps as it clears the doorway. [DEX DC 12] -> pass: cord | fail: cord_miss
+- Leave the gate shut and try another approach. -> plan
 
 # lever
-You slip through the gate and turn sideways between two jars. The sling brushes the straw packed round their necks. You catch the loose strands before they fall and reach the lever just as the mimic lifts itself over the last scrap. You press down with both hands.
+You signal for the gate and pitch the scraps into the storeroom. The mimic skims across the floor after them. You slip between the rack and the wall. The dwarf feeds you slack as you guide the line past the jar handles. You press the lever down with both hands.
 -> drop
 
 # lever_miss
-A loop of the sling catches a wicker handle. The empty jar tips against its neighbour with a sharp clack. By the time you get a hand to the lever, the mimic has already come round the end of the rack.
+As the gate rises you toss the scraps into the room and slip behind the jars. A loop of rope catches a wicker handle. You free it, but the jar knocks against its neighbour. The mimic leaves the meat and comes round the rack towards you.
 -> spotted
 
 # rail
-? has_iron_crowbar: You slip the flat end of your prybar under the rail and lean on it until the iron tooth comes clear. You pull the bar free.
-? not has_iron_crowbar: You squat beneath the end of the rail and lift with both legs. The iron tooth grinds against the lip of the notch and slips free.
+You have the gate raised and throw the meat to the back of the storeroom. You follow the mimic as far as the doorway.
+? has_iron_crowbar: You wedge your prybar beneath the raised door, brace it against the top of the post and lever the door up an inch. The catch swings clear. You whip the bar away.
+? not has_iron_crowbar: You brace both hands under the edge of the raised door and straighten your legs. The catch swings free. You step clear and let go.
 -> drop
 
 # rail_miss
-? has_iron_crowbar: The wood gives under the tip of your prybar. You wrench it free as the rail drops back against the catch.
-? not has_iron_crowbar: You lift the rail a fraction. The full weight of the partition settles into your hands and forces it back down.
+You throw the meat through the rising gate. As the mimic goes after it you hurry to the storeroom.
+? has_iron_crowbar: The tip of your prybar slips off the edge of the door. You pull it free as the door settles back onto the catch.
+? not has_iron_crowbar: You lift until the edge bites into your palms. The door settles back onto the catch.
 
-The mimic slides under the rail and rises against you.
+The mimic is already at your feet.
 -> engaged
 
 # tooth
-? has_tool_kit: A thin hook from the kit fits behind the little tooth. You turn your wrist and draw the tooth out without touching the rail.
-? not has_tool_kit: You press the rail inward with your shoulder to take the weight off the tooth. A quick flick of a finger lifts it clear.
+You signal for the gate, toss the scraps into the room and follow the mimic to the near post.
+? has_tool_kit: A thin hook from your kit fits behind the catch. One turn of your wrist draws it clear.
+? not has_tool_kit: You get your fingertips behind the catch and rock it back and forth until it slips free.
 -> drop
 
 # tooth_miss
-? has_tool_kit: The hook from your kit slides past the tooth. When you draw it back the point catches the wheel and sets it rattling.
-? not has_tool_kit: The tooth slips off your fingertip and snaps back into the notch.
+The men raise the gate. You throw the meat into the room and follow the mimic to the near post.
+? has_tool_kit: Your little hook slips off the catch. The iron snaps back against the post.
+? not has_tool_kit: The catch slips off your fingertip and snaps against the post.
 
-A strip of wood slides up the post beside your hand. You tear yourself away as a mouth opens beside your elbow.
+A strip of hide curls round the post beside your hand. You pull away as a mouth opens beside your elbow.
 -> engaged
 
 # weight
-? has_tool_kit: You hold the straight edge from your kit against the frame. The weight hangs a little to the left of the wheel.
-? not has_tool_kit: You sight along the edge of the frame. The weight hangs a little to the left of the wheel.
+? has_tool_kit: You use a small mirror from the kit to look behind the rack.
+? not has_tool_kit: You crouch until you can see beneath the rack.
+One rope runs through a hole in the back of the lever. Its loose end hangs beside the first jar, well short of the doorway.
 
-A nudge to the right brings the weight swinging back across the gap. You let the chain tug the catch out for you.
+You call for the gate, throw the scraps into the room and go straight to the jar. When the last fold of oak slides inside you haul down on the rope.
 -> drop
 
 # weight_miss
-? has_tool_kit: You use the straight edge from your kit to line up the weight with the wheel. A twist in the chain throws the weight off as it swings back.
-? not has_tool_kit: You set the weight swinging towards the catch. A twist in the chain turns it just short of the mark.
+? has_tool_kit: In the little mirror from your kit one rope seems to run round the back of the lever.
+? not has_tool_kit: Between the jars you can see a loop of rope hanging below the lever.
 
-The stone strikes the post with a thud. The mimic flattens itself against the floor and shoots out between your feet.
+You have the gate raised and toss the scraps into the room. You dash to the rack and pull the loop. You've caught the cord binding a bundle of empty sacks. They tumble at your feet as the mimic charges out.
 -> engaged
 
 # pin
-You send a hand of pale light up to the wheel. Its fingers close round the head of the pin. You turn it once to free it and draw it straight out as the last scrap of meat disappears. The wheel spins.
+You summon a pale hand beside the catch. The men raise the gate and you toss the meat into the room. A strip of oak lies across the threshold, thin as a shaving. As soon as it slips inside, you have the hand pull the catch free by its pin.
 -> drop
 
 # pin_miss
-The fingers of your spell close over the pin and pull it crooked. It sticks halfway out. The wheel squeaks and the creature swings round towards the sound, already halfway out of the bay.
+You send a pale hand to the catch and pitch the meat through the rising gate. What looks like the last fold of hide slips inside. As the hand pulls the catch, the mimic springs back into the aisle and the door slams shut behind it.
 -> spotted
 
 # cord
-You hook two fingers through the ring. As the creature draws its hindmost fold over the threshold, you pull. The join holds. The pin jumps out of the wheel.
+You hook two fingers through the loop, signal for the gate and throw the meat. As the mimic draws its last fold of hide into the room, you pull. The join holds. The catch swings clear.
 -> drop
 
 # cord_miss
-You pull the ring. The repaired cord holds, but the mimic turns at the scrape of the pin. The partition crashes down behind it as it slides into the aisle.
+You signal for the gate and throw the meat. The mimic darts inside and turns so fast it's coming out again when you pull the loop. The cord holds. The door crashes down behind the creature.
 -> spotted
 
 # spotted
@@ -735,60 +799,45 @@ set opening = initiative
 
 # engaged
 set opening = engaged
-[b][Combat starts Engaged.][/b]
+[b][Combat starts Engaged · You act first.][/b]
 -> fight
 
 # drop
-The partition falls into its iron sockets. A heavy blow from inside shakes dust out of the joints. You wait for the next one with your hand on the frame. The posts hold.
+set ht_od_bayed
+The storeroom door drops into a groove in the stone floor. You go to the door, slide the iron bar across it and snap the open padlock shut. A heavy blow from the other side shakes dust out of the joints. The bar holds.
 
-=== Bring the crate up against the hatch…
+"Who has the key?" you call up the steps.
 
-You raise the lid, lock the wheels and open the hatch directly over the mouth of the crate. At your signal the men wind the back wall forward. Something scrapes along the planks, first slowly, then all at once.
-
-The sides of the crate bulge. You slide the hatch shut and bolt the lid before you free the wheels.
+"Osbert," Ellis calls back. "He used to make me turn out my pockets every time a bottle went missing."
 -> live
 
 # live
 set ht_od_fate = contained
-The crate heaves once. The bolt holds. You wave the men back to the winch.
+=== Check the oil room and secure the cellar… [20 min]
 
-"Easy going up," you call. "If anybody hears a voice in there asking to be let out, come and fetch me first."
-
-One of the men laughs. "It can do that?"
-
-"I'd rather find out with the lid shut."
-
-=== Check the oil room and secure the crate… [20 min]
-
-You try the remaining latch. The oak swings inward on a room full of oil jars. You walk the floor with the two men, then help them roll the crate into the loading room. Osbert locks it and sends the dealer's slip out with a request for collection at his own expense.
+You try the remaining latch. The oak swings inward on a room full of oil jars. You walk the aisles with the two men to make sure there's a clear route to the stairs.
+? ht_od_crated: You slip out of the sling. The men hook the winch rope to the trolley, wind it up the slope and lock the crate in the loading room.
+? not ht_od_crated: The dwarf tugs at the bar once more and heads up the steps with his mate.
+? with_allies: Your companions pass through the gate ahead of you. Once everyone is clear the men lower it.
+? not with_allies: You follow the men through the gate. They lower it behind you.
 -> settle
 
-# direct_open
-You signal for the gate. The men roll the crate forward and you step past it into the open aisle.
--> aisle
+# distance
+set opening = distance
+You signal for the gate. Once you're through, you throw the scraps well down the aisle. The mimic stretches for them, just as it did at the door. You stop a pace beyond its reach.
 
-# direct
-You tell the men to raise the gate and send the crate down. You follow it into the aisle. A stack of empty crates stands off to one side. Close by, the side of an oil jar begins to wrinkle.
-
-- if ht_od_read: Use what you saw of its reach to get behind the stack. -> cover
-- Draw it into the open with a handful of scraps. -> aisle
-
-# cover
-set opening = cover
-You skirt the edge of its reach and slap the side of the nearest crate. The mimic lunges round the corner straight into the gap you left for it.
-
-[b][You act first · Close · Cover.][/b]
+[b][You act first · Mid-Range.][/b]
 -> fight
 
 # aisle
 set opening = direct
-You throw the scraps into the middle of the aisle. The mimic comes after them in a long, low rush. You step in while its mouth is still full.
+You signal for the gate and throw the scraps into the middle of the aisle. The mimic comes after them in a long, low rush. You step in while its mouth is still full.
 
 [b][You act first · Close.][/b]
 -> fight
 
 # fight
-=== Face the mimic…
+? with_allies: Your companions move into position with you, clear of the line to the winch.
 
 The carved fish stretches across a broad patch of hide. At one end of it a pair of yellow eyes open, close together, just above the floor.
 
@@ -796,7 +845,7 @@ The carved fish stretches across a broad patch of hide. At one end of it a pair 
 
 # dead
 set ht_od_fate = killed
-The mimic sags against the rack. The ridges along its back soften and run together until the last trace of oak is gone. You watch the last ripple pass along the folds. The teeth settle against the stone.
+The mimic sags to the floor. The ridges along its back soften and run together until the last trace of oak is gone. You watch the last ripple pass along the folds. The teeth settle against the stone.
 
 "Can we come through?" Ellis calls from the stairs.
 
@@ -804,16 +853,24 @@ The mimic sags against the rack. The ridges along its back soften and run togeth
 
 === Check the oil room and clear the aisle… [20 min]
 
-You lift the remaining latch and push. The door opens onto rows of jars, each packed round with straw. Two men come down with a handcart to take the remains away. One of them scrapes the last of the sticky threads off the stone where the second door stood.
+You lift the remaining latch and push. The door opens onto rows of jars, each packed round with straw. The two men come down with a handcart to take the remains away. The dwarf scrapes the sticky threads off the stone where the second door stood.
+? with_allies: Your companions help guide the cart up the slope. You follow them through the gate and the men lower it.
+? not with_allies: You follow the cart up the slope. Once you're clear the men lower the gate.
 -> settle
 
 # fled
 set retreat
-You give the rope a sharp tug and back towards the steps. As soon as you're through the opening, the men drop the gate. The latch slams into place just ahead of a long, searching tongue.
+You give the rope a sharp tug and back towards the steps.
+? with_allies: The dwarf takes up the slack while your companions fall back through the gate. You duck through after them.
+? not with_allies: The dwarf takes up the slack until you're close enough to duck through.
+
+The men drop the gate. The latch slams into place just ahead of a long, searching tongue.
 -> loss
 
 # rescued
-The canvas bites under your arms. You come round on your back, sliding over the last few feet of stone towards the gate. The man at the gate leans down, takes you by the shoulders and hauls you through.
+The canvas bites under your arms. You come round on your back, sliding over the last few feet of stone towards the gate.
+? with_allies: Your companions drag you the last stretch and scramble through beside you. Ellis counts heads.
+? not with_allies: The tall man reaches down and hauls you through by the shoulders.
 
 "Down with it!" Ellis shouts. The bars strike the stone beside your feet.
 -> loss
@@ -823,7 +880,7 @@ set ht_od_stage = failed
 set ht_od_ending = hungry_cellar
 Osbert comes halfway down the stairs. The thing behind the bars slowly flattens out. The grain of oak comes up through its skin again.
 
-"Get everybody out," he says. "Chain the loading doors. I'll have to sell what's upstairs to pay another man to go in there."
+"Chain the loading doors," he says. "The last fellow I asked wanted twice the eight if it turned out to be a mimic. I'll have to sell what's upstairs for whatever I can get."
 
 "What do I tell the lads about their shifts?" Ellis asks.
 
@@ -836,28 +893,54 @@ Osbert comes halfway down the stairs. The thing behind the bars slowly flattens 
 
 # settle
 set ht_od_stage = terms
-=== Return to Osbert's desk…
+=== Settle up at Osbert's desk…
 
 [b]◈ THE OIL STOREHOUSE[/b]
 
+? ht_od_bayed: "Leave the storeroom locked until someone comes with a cage," you tell Osbert. "Your men can get at every jar without going near it."
+? ht_od_fate = contained: You point to the hare on the bowl. "Can the man who sells these take a live mimic off your hands?"
+? ht_od_fate = contained: "For a fee. He'll send his own men and a wagon." Osbert writes a request for collection and leaves it for the next delivery cart.
+
 Osbert counts eight silver marks onto the desk. He puts his copy of the contract beside them and dips his pen.
 
-? ht_od_fate = contained: "I'll have to pay carriage on that thing twice now. Still, you did what I asked."
+? ht_od_fate = contained: "I'll see to the carriage." Osbert nudges the coins towards you. "There's your eight."
 ? ht_od_fate = killed: "That's a long way to go to open a door. I suppose you've earned the eight."
 
 "Before you sign," Ellis says, "can you put down what I'm owed for the days I'll miss?"
 
 Osbert blots the end of the pen on his cuff. "You get paid for every jar you bring up, Ellis. You know how it works."
 
-? not proof_held: You have the dealer's mark on a bowl and Osbert's word that a strongbox went missing. Neither tells you who bought the creature.
+? not proof_held: The same hare appears on a bowl and a bill. You still have no proof that Osbert bought the creature.
 ? ht_od_proof = receipt: The copy of the purchase entry is still folded inside your directions.
 ? ht_od_proof = admission: The two men who heard Osbert admit what he'd done are standing by the winch.
 ? ht_od_proof = witness: Wilf pulls up a stool beside Ellis and turns it so he can face Osbert.
+-> settle_options
 
-- if not proof_held: Take the agreed eight marks and leave Osbert to argue wages with his men. -> ordinary
+# settle_options
+- once: "Ellis, how much work will you miss?" -> lost_wages
+- Take the agreed eight marks and leave the men to settle their wages. -> ordinary
+- if not proof_held: Ask Osbert to cover Ellis's wages on the strength of the injury alone. -> appeal
 - if ht_od_proof = receipt: Put your copy of the purchase entry beside the coins. -> show_receipt
 - if ht_od_proof = admission: Remind Osbert who heard him confess. -> cite_crew
 - if ht_od_proof = witness: Ask Wilf to stand by his account of the sale. -> call_wilf
+
+# lost_wages
+"How long before you can put weight on that arm, Ellis?"
+
+"A week, they reckon. Three silver marks, if the carts come in as usual." He tries to close his right hand. "I could sit here and count the jars. He'd have to trust me with a pen, though."
+
+"I can count them myself," Osbert says.
+-> settle_options
+
+# appeal
+"That bite's going to cost him his wages," you say. "He went down there on your orders. The least you can do is pay him while he heals."
+
+"Show me I had anything to do with that beast getting in and I'll pay him. Otherwise I owe him for every jar he carried and you for one safe cellar."
+
+You turn to Ellis. "Will you let me check what he's paying you for the last shift?"
+
+"Six jars," Ellis says. "The big ones." You count five strokes on his slip. Osbert looks over your shoulder, takes the pen and adds the sixth.
+-> ordinary
 
 # show_receipt
 You flatten the copy beside the eight marks. "Read that last line to Ellis. The one with your name on it."
@@ -876,21 +959,21 @@ One of the men steps up beside the desk. "I'll go with you."
 # call_wilf
 "Wilf, would you tell the clerks what you told me about that night?"
 
-"Love to. I can give them the date as well. My last week's wages are in that book. Same page as the box."
+"Gladly. I can give them the date as well. I've still got the slip for my last week's wages."
 
-Osbert pulls the book against his chest.
+Osbert closes his hand round the desk key on his belt.
 -> deal
 
 # deal
-Osbert tips two more marks out of his purse, shields them with his hand and pushes them over to your side of the desk.
+Osbert gathers up the silver and the contract. "Come into the office a moment, will you?"
+
+He shuts the door behind you. He lays the eight marks on a narrow shelf, takes two more from his purse and sets them apart.
 
 "Eight for the cellar," he says quietly. "Another two if all the clerks hear from you is that the work's done."
 
-He glances past you. One of the men at the winch has a clear view of the money.
+"I can speak for myself. What about the men outside?"
 
-"I can speak for myself," you say. "What about them?"
-
-"You're the man who took the contract. It's your word I'm paying for."
+"You're the one who took the contract. It's your word I'm paying for."
 
 - "Put those two away. Pay Ellis for the time he loses and offer Wilf his shift back." -> demand
 - "I'd like to hear you explain this at Hartwell Hall." -> hall
@@ -900,18 +983,17 @@ He glances past you. One of the men at the winch has a clear view of the money.
 # neutral
 "I earned eight," you say, pushing the extra coins back. "Your business with the men is your own."
 
-Osbert drops the two marks into his purse.
+Osbert pockets the two and brings the contract and the rest of the silver back out to the desk.
 -> ordinary
 
 # ordinary
 set ht_od_ending = ordinary
-? not proof_held: You pull the eight marks towards you. "The oil room's safe. I'll leave the two of you to settle the matter of wages."
-? proof_held: You take the eight marks from the desk.
+You take the eight marks from the desk. "The oil room's safe. That's my part done."
 
 "All the jars come up while the shop's open from now on," Osbert tells the men. "We'll lock up as soon as the last cart goes. I can't afford a man here all night."
 
 ? not ht_od_wilf_left: Wilf reaches for his cap. "I'll try the press down the street, then. Come on, Ellis. I'll walk you home."
-? ht_od_wilf_left: Ellis starts to roll up his torn sleeve with his good hand. One of the men takes it from him and finishes the job.
+? ht_od_wilf_left: Ellis starts to roll up his torn sleeve with his good hand. The dwarf takes it from him and finishes the job.
 
 "And when can I come back?" Ellis asks.
 
@@ -922,14 +1004,18 @@ set ht_od_ending = ordinary
 set ht_od_ending = silence
 "Ten marks," you say, "and all they hear from me is that the cellar's clear."
 
-You draw the extra two out from under his hand and pocket the lot. The man beside the winch turns to his mate. "Ten," you hear him say.
+You pocket the silver. Osbert opens the office door and takes the contract back to his desk.
 
-? not ht_od_wilf_left: "You'll be wanting a night man," Wilf says. Osbert hands the keys to one of the younger men. "I've got one."
-? ht_od_wilf_left: Osbert hands the keys to one of the younger men. "Take the night shift. If Wilf comes asking, the place is filled."
+"Did you get him to pay me for the days I'll miss?" Ellis asks.
 
-Ellis reaches across the desk for the slip with his jar count on it. "I carried six up before it got me. You've got five here."
+"I said I'd tell the clerks the cellar's safe. That's all."
 
-Osbert scratches out the five. He draws a line under the six and closes the book.
+? not ht_od_wilf_left: "You'll be wanting a night man," Wilf says. Osbert hands the keys to the tall man from the winch. "I've got one."
+? ht_od_wilf_left: Osbert hands the keys to the tall man from the winch. "Take the night shift. If Wilf comes asking, the place is filled."
+
+Ellis reaches for the slip with his jar count on it. "I carried six up before it got me. You've got five here."
+
+Osbert adds the sixth stroke and hands the slip back.
 -> pay
 
 # demand
@@ -939,7 +1025,7 @@ Osbert scratches out the five. He draws a line under the six and closes the book
 
 "You knew his wage down to the copper. Did you allow for paying me when you worked out what you'd save?"
 
-Osbert shuts his purse, opens the wages book and reaches for a clean slip.
+Osbert puts the two marks back in his purse. "Fetch me a couple of clean slips off the desk."
 -> cost
 
 # hall
@@ -948,7 +1034,7 @@ Osbert shuts his purse, opens the wages book and reaches for a clean slip.
 ? ht_od_proof = admission: "We can take both men from the winch along. Let them give their accounts separately."
 ? ht_od_proof = witness: "Wilf can give them the date. You can bring the book and show them what you bought."
 
-"Wait." Osbert catches the edge of the sheet before you can pick it up. "What would it take to settle this here?"
+"Wait." Osbert pockets the extra two marks. "What would it take to settle this here?"
 
 "Pay Ellis for the days he loses. Offer Wilf his old shift at the same wage."
 -> cost
@@ -956,15 +1042,18 @@ Osbert shuts his purse, opens the wages book and reaches for a clean slip.
 # cost
 set ht_od_ending = restitution
 set ht_od_compensated
-Osbert opens his purse again. "Three silver marks ought to see you through the week, Ellis. Come and see me then, even if you're still on the mend."
+You return to the desk with Osbert. He puts down the contract and your eight marks. You lay two clean slips in front of him.
 
-He counts the money into Ellis's good hand. Ellis closes his fingers over it. "Put that down on paper for me, will you? The bit about coming back."
+"Three silver marks for the week, Ellis," Osbert says. "Come back when you can lift a jar. Your place is yours."
 
-? not ht_od_wilf_left: "And you, Wilf. Same money. Next night we're open. Will you take it?"
-? not ht_od_wilf_left: "I'll take it. Write mine down too." Wilf moves the ink within reach of Osbert's hand.
-? ht_od_wilf_left: "Wilf's gone," Osbert says. You slide a second slip across the desk. "You know where to send it." Osbert writes out the hours and the old wage and sends the boy to find him.
+He counts three marks into Ellis's good hand. "Put that last bit on paper for me," Ellis says. "About coming back."
 
-Osbert writes out the promise and hands it to Ellis. You pick up your eight marks.
+Osbert writes out the promise, signs it and hands it to Ellis. On the second slip he writes Wilf's old hours and wage. You wait until he signs that one too.
+
+? not ht_od_wilf_left: "Next night we're open, Wilf. Will you take it?" Wilf reads the offer through twice. "I'll be here." He folds it into his cap.
+? ht_od_wilf_left: "Wilf's gone," Osbert says. "Then send someone after him," you say. Osbert gives the signed offer to the boy. "Find Wilf and wait for his answer."
+
+You pick up your eight marks.
 -> pay
 
 # pay
@@ -981,7 +1070,7 @@ Osbert signs the contract and presses his seal into the wax. "There you are, ${n
 - if ht_od_ending = ordinary: [Preview] Pass the storehouse on a later working day. -> after_ordinary
 - if ht_od_ending = silence: [Preview] Pass the storehouse on the next working night. -> after_silence
 - if ht_od_ending = restitution: [Preview] See who takes the next night shift. -> after_restitution
-- if ht_od_fate = contained: [Preview] Pass the loading bay when the dealer collects the crate. -> crate_visit
+- if ht_od_fate = contained: [Preview] Pass the loading bay when the dealer collects the mimic. -> crate_visit
 - if ht_od_fate = killed: [Preview] Look in through the open loading doors. -> cleared_visit
 - [Preview] Pass the shuttered storehouse on a quiet night. -> after_empty
 - [Preview] Meet Ellis back at work after the first week. -> recovered
@@ -996,9 +1085,9 @@ Down by the press, Wilf is asking a carter whether he's heard of anybody hiring.
 # after_silence
 [b]◈ HARTWELL[/b]
 
-A young human man with a shaved head and the storehouse keys on a cord is hanging a lamp over the blue doors. Across the lane Wilf stands beside a cart with a rolled blanket under his arm.
+The tall man from the winch hangs a lamp over the blue doors. The storehouse keys swing from a cord round his neck. Across the lane Wilf stands beside a cart with a rolled blanket under his arm.
 
-"One of the lads told me how much the job paid," he calls over. "You did better out of him than I ever did."
+"Ellis says all you're telling the clerks is that the job's done," he calls over. "He's going to have to borrow for the week. I'll see what I can spare."
 
 He climbs up beside the driver.
 
@@ -1024,11 +1113,15 @@ Wilf opens the small door beside the loading bay. Light from the lamp picks out 
 # crate_visit
 [b]◈ HARTWELL[/b]
 
-A wagon bearing a running hare stands outside the loading bay. Two drivers have the crate roped down tight. One hands Osbert a receipt. The other taps the projecting end of the bolt with a long stick.
+A wagon bearing a running hare stands outside the loading bay.
+? ht_od_crated: The iron-bound crate sits on the wagon bed, the bolt still in place.
+? not ht_od_crated: Two broad-shouldered dwarves have brought the mimic up from the storeroom in an iron cage. They fasten the cage to the wagon bed.
 
-"Will it travel all right?" you ask.
+A wiry human woman with her hair in a long braid measures the load with a length of knotted cord. She draws the cord tight between her hands.
 
-"Better than last time." The driver moves his hand a little farther up the stick. "Last time they let it ride on the seat."
+"Will it fit through your yard gate?" you ask.
+
+"With an inch to spare." She winds the cord round her hand. "I hope it's finished growing."
 
 # cleared_visit
 [b]◈ HARTWELL[/b]
@@ -1038,11 +1131,11 @@ Through the open loading doors you can see straight down the slope. The gate is 
 # recovered
 [b]◈ HARTWELL[/b]
 
-A familiar tall figure steps out of the loading bay with a full jar balanced against his shoulder. Ellis sets it down on a cart and flexes his right hand.
+Ellis steps out of the loading bay with a full jar balanced against his shoulder. He sets it down on a cart and flexes his right hand.
 
 "How's it holding up?" you ask.
 
-? ht_od_ending = restitution: "Well enough. He paid me right through till I could lift one of these. I'd have been trying it days too soon otherwise."
+? ht_od_ending = restitution: "Well enough. Those three marks got me through the week. I'd have been trying it days too soon otherwise."
 ? ht_od_ending != restitution: "Better than my purse. Took me a week before I could lift one again. Didn't earn a bit of copper in all that time."
 
 # after_hungry_cellar
@@ -1055,13 +1148,13 @@ A length of chain runs through the iron rings on the blue doors. Two men you rec
 # after_week
 [b]◈ HARTWELL[/b]
 
-A new price has been painted over the old one on the board outside the oil storehouse. Wilf comes up the lane with a sack of flour on his shoulder and sets it down to speak to you.
+The chain is gone from the blue doors. A carter is loading the last jars off the upper floor. Wilf comes up the lane with a sack of flour on his shoulder and sets it down to speak to you.
 
-"Somebody else took the job in the end. Osbert had to sell half his stock cheap to pay for it. He says he'll never hire you again."
+"Another man cleared the cellar. Charged sixteen marks. Osbert sold the oil upstairs at half price to pay him. Says he'll never hire you again."
 
-"And Ellis?"
+"How did Ellis get on?"
 
-"Back on the jars. Never got a copper for the days he missed." Wilf gives the sack a pat. "I've got work at the bakehouse now. They let me take a loaf home."
+"Back on the jars. Never got a copper for the days he missed." Wilf gives the sack a pat. "The baker downstairs took me on. They let me take a loaf home."
 ```
 
 ## Handoff to the game

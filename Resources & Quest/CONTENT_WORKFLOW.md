@@ -471,6 +471,11 @@ Items are data. One entry in `tools/gear_catalog.json` replaces about ten hand e
 - **Who buys it back.**
 - **Its weight** in pounds, in steps of 0.05.
 - **Its icon.** Every item has its own. If nothing in `ICONS/` matches the item's description, stop and ask the designer for one. Leave the item without art meanwhile.
+- **Its icon prompt**, when you ask the designer for new art. The icons are square, so write the prompt to fill the square:
+  - Say "square 1:1, transparent background", and "fills the square from edge to edge".
+  - Match the set: a realistic, detailed game inventory icon in soft studio light, with no text, no border and no person.
+  - **Clothing** (cloaks, coats, robes, dresses): show it as if worn by an invisible person, in a three-quarter front view, with the hem or skirt flared out wide. Never ask for it folded, laid flat or hanging straight, which comes out as a tall, thin shape or a small bundle with empty space round it. The Greatcoat, Talia's Oiled Cloak and the Grave-Mantle in `ICONS/Generic/` are the models.
+  - **Long, thin things** (spears, staffs, bows): lay them corner to corner across the square.
 
 A bonus to an ability score is ordinary for equipment. A bonus to a d20 roll is rare. An item with a score bonus is unique: it cannot stack or be bought twice.
 
@@ -480,7 +485,7 @@ A bonus to an ability score is ordinary for equipment. A bonus to a d20 roll is 
    - `title` is three words or fewer, with no treatment words (boiled, waxed, riveted). Those go in `blurb`.
    - `id` never changes once it exists. The ownership flag is always `has_<id>`.
 2. **The shop that stocks it**, in the same file.
-3. **The icon**: a line in `MAP` in `tools/gen_item_icons.js`. Check the path is used by no other entry there or in `tools/gen_action_icons.js`.
+3. **The icon**: a line in `MAP` in `tools/gen_item_icons.js`. Check the path is used by no other entry there or in `tools/gen_action_icons.js`. Then add the id to `ID_ICON` in `web/mygame/inventory.js`, or the pack shows a stand-in in its place.
 4. **A quest item** gets a `keep` tag in its catalog entry, with the reason shown to the player, so it cannot be thrown away. The header of `web/mygame/discard.js` gives the format.
 5. **The reference file**: a line in `Resources & Quest/EQUIPMENT_AND_ITEMS_REFERENCE.md`.
 

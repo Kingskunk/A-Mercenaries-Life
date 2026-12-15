@@ -548,9 +548,9 @@ At the top, a brazier burns beside a half circle of tall standing stones. Every 
     *goto dab_wait
 
 *comment ROOM 5 (2026-12-15, the designer; THE_NINE_COURT_PLAN.md section 4, "The last mural"): the island in the waterfall cave. A draugr breaks out of the stone slab
-*comment (dab_r5_draugr) and on round 2 opens grey and purple portals for two skeleton warriors. Its stats are placeholders (the wight's, 40 HP) until the designer
-*comment settles them. The fight ends when the draugr falls (combat_leader_slot), and whatever it summoned falls to dust with it, so they leave no Bone Shards.
-*comment Afterwards: the chest (coin and two empty Soul Gems; a magic item is still to be chosen), the filled Soul Gem on its stand, and the standing stones, the last mural,
+*comment (dab_r5_draugr) and on round 2 opens grey and purple portals for two skeleton warriors. Its stats are the draugr library type's (tools/enemy_catalog.json,
+*comment 2026-12-15). The fight ends when the draugr falls (combat_leader_slot), and whatever it summoned falls to dust with it, so they leave no Bone Shards.
+*comment Afterwards: the draugr's Grave-Mantle, taken off his body (dab_r5_mantle; the designer's draft drafts/draugr_grave_mantle.md), the chest (coin and two empty Soul Gems), the filled Soul Gem on its stand, and the standing stones, the last mural,
 *comment which pour the spell Capture Soul into the player (knows_capture_soul). The spell itself is a later piece. The stair north goes to Hallway 5, which has no page yet.
 *comment The name is a stand-in (not the designer's).
 *label dab_n_r5
@@ -567,7 +567,7 @@ The bridge rises in short, wet steps, and spray from the waterfalls drifts acros
 Two braziers burn near the edges. In the middle lies a long slab of stone, as big as a bed, and past it there's a wooden chest, and a short stone stand with something on it that glows a deep blue. Behind them all, the tall standing stones curve in a half circle. To the north, a stair climbs away into the dark.
 *if (dab_r5_draugr = "here")
 
-  You're halfway to the chest when the stone cracks straight across. A hand comes up through the crack, then an arm, and something pushes the broken halves apart and sits up. It's a dead man in rusted mail, his skin dried tight and brown over the bones, and his eyes burn a cold blue. He reaches down beside him, comes up with a long, notched sword, and steps out to meet you.
+  You're halfway to the chest when the stone cracks straight across. A hand comes up through the crack, then an arm, and something pushes the broken halves apart and sits up. It's a dead man in rusted mail under a long, dark mantle, his skin dried tight and brown over the bones, and his eyes burn a cold blue. Frost glitters along the folds of the mantle as he moves. He reaches down beside him, comes up with a long, notched sword, and steps out to meet you.
   *goto dab_r5_fight
 *if (dab_r5_draugr = "up")
 
@@ -576,6 +576,8 @@ Two braziers burn near the edges. In the middle lies a long slab of stone, as bi
 
 *label dab_r5_menu
 *choice
+  *if (not(dab_r5_mantle)) # Take the mantle off the draugr. [~5 min]
+    *goto dab_r5_take_mantle
   *if (not(dab_r5_chest)) # Open the wooden chest. [~5 min]
     *goto dab_r5_open_chest
   *if (not(dab_r5_gem)) # Take the glowing stone off the stand.
@@ -595,12 +597,8 @@ Two braziers burn near the edges. In the middle lies a long slab of stone, as bi
 *set combat_rolled_initiative true
 *set combat_is_nonlethal false
 *set combat_leader_slot 1
-*set combat_lib_1 "wight"
-*set combat_enemy_name_override "Draugr"
-*set combat_enemy_epithet_override "the draugr"
-*set combat_enemy_hp_override 40
-*comment The draugr holds on like a zombie (Undead Fortitude, 2026-12-15): a blow that drops him makes him save, unless it is radiant or a critical hit.
-*set combat_enemy_ability_3_override "undead_fortitude"
+*comment The draugr is his own library type (tools/enemy_catalog.json draugr, 2026-12-15): 40 HP, AC 15, a notched sword with Grave Frost, Undead Fortitude, resists cold.
+*set combat_lib_1 "draugr"
 *set combat_lib_2 "skeleton"
 *set combat_enemy2_name_override "Skeleton Warrior"
 *set combat_enemy2_epithet_override "the first skeleton warrior"
@@ -638,6 +636,26 @@ Two braziers burn near the edges. In the middle lies a long slab of stone, as bi
 The blue light goes out of the draugr's eyes, and this time he stays down.
 *if (combat_round > 1)
   Every bone of the skeleton warriors he called crumbles into grey dust.
+
+*goto dab_r5_menu
+
+*comment THE GRAVE-MANTLE (2026-12-15): the draugr's own Undead Fortitude, once a day, for whoever wears it (combat.txt player_fortitude_check).
+*label dab_r5_take_mantle
+*if (not(dab_r5_mantle))
+  *set dab_r5_mantle true
+  *gosub_scene equipment grant_gear "grave_mantle" 1
+*set dg_mins 5
+*set dg_time_id "dab_r5_take_mantle"
+*gosub_scene dungeon dg_time
+The draugr lies on his back beside the broken slab, with the mantle spread under him. It's heavy, dark wool, worn thin at the hem, and fastened at the throat with a clasp of black iron.
+
+You have to roll him onto his side to work it free. He's lighter than he looks, like a bundle of sticks in a sack.
+
+You shake it out, and the frost along the folds stays where it is. You brush at it with your hand. The cloth underneath is dry, and it's no colder than any old wool, but the frost is still there when you take your hand away.
+
+When you hold it up against yourself, it looks as if it was cut for you. For a moment you feel what sat him up out of that slab. It isn't strength. It's something much more stubborn than that.
+
+[b][🧥 Found: Draugr's Grave-Mantle][/b]
 
 *goto dab_r5_menu
 

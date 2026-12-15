@@ -62,6 +62,9 @@
     "  label prefix, a buyShop (optional) and a sellShop from `shops`, and the quote keys ('buyKey', 'sellKey') the shop",
     "  sets in gear_shop. The generator writes <name>_cart_pass (and <name>_panel_rows for a buy side) and the",
     "  trade-data.generated.js the panel reads.",
+    "  allItems: true  the trade sells EVERY item in this catalog (the generator fills its buyShop each run, so a new item is stocked with no edit). The Dev Store",
+    "            (dev_hub.txt dev_store, 2026-12-15) is the one. Its cart runs through equipment.txt shop_cart_run, so it has no per-item lines.",
+    "  free: true  the trade charges nothing and takes no time: the panel shows Free and the scene zeroes the cost (dev_hub.txt dev_store_settle). Dev only.",
     "",
     "  loadout.reach  OPTIONAL, a ranged weapon: how far it shoots, as a reach class (touch | short | medium | long). Default long. A sling is medium (the user, 2026-10-12). Written to weapon_reach / sidearm_reach.",
     "  loadout.martial  OPTIONAL true for a martial weapon (PHB'24); anything else is simple. A class not trained in it rolls its attacks without the proficiency bonus (equipment.txt weapon_prof_check, from a generated list of these names), and gen_gear.js adds a \"Not proficient\" warning to its buy option. Simple: every class. Martial: Fighter, Barbarian, Ranger, a Rogue for a Finesse one, a Valor bard.",
@@ -3461,6 +3464,34 @@
       "dossier": {
         "line": "Wide belt faced with soft grey fur",
         "equipText": "Wear the Sustaining Belt instead."
+      }
+    },
+    {
+      "id": "grave_mantle",
+      "magic": true,
+      "kind": "cloak",
+      "name": "grave-mantle",
+      "title": "Draugr's Grave-Mantle",
+      "retail": 1000,
+      "weight": 4.5,
+      "minutes": 15,
+      "hint": "Once a day, when a blow drops you to 0 HP: a CON save (DC 5 + the damage) leaves you standing at 1 HP",
+      "blurb": "A long burial mantle of heavy dark wool, worn thin at the hem, fastened with a clasp of black iron. A fine white frost lies along every fold and never melts.",
+      "sell": {
+        "pawn": 35
+      },
+      "traits": {
+        "cold": 60,
+        "wet": 25,
+        "heat": -15
+      },
+      "loadout": {
+        "desc": "Draugr's Grave-Mantle",
+        "prose": "grave-mantle"
+      },
+      "dossier": {
+        "line": "Dark burial mantle, frost along the folds; once a day it holds you up when a blow should drop you",
+        "equipText": "Wear the Grave-Mantle instead."
       }
     },
     {
@@ -8384,6 +8415,16 @@
       "buyKey": "afdraper",
       "sellShop": "afdraper_sell",
       "sellKey": "afdraper_sell"
+    },
+    {
+      "name": "dev_store",
+      "title": "Dev Store",
+      "file": "dev_hub.txt",
+      "labelPrefix": "dev_store",
+      "buyShop": "dev_store_buy",
+      "buyKey": "dev_store",
+      "allItems": true,
+      "free": true
     }
   ],
   "shops": [
@@ -9563,6 +9604,9 @@
         },
         {
           "id": "sustaining_belt"
+        },
+        {
+          "id": "grave_mantle"
         },
         {
           "id": "hide_armor"
@@ -11941,6 +11985,14 @@
           "id": "poisoners_robes"
         }
       ]
+    },
+    {
+      "name": "dev_store_buy",
+      "type": "buy",
+      "file": "dev_hub.txt",
+      "prefix": "dsb",
+      "menu": false,
+      "items": []
     }
   ],
   "starting_weights": {

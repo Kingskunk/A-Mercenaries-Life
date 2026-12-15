@@ -4140,7 +4140,10 @@ Scene.prototype.save_checkpoint = function saveCheckpoint(slot) {
     slot = "checkpoint";
     stat = "choice_saved_checkpoint";
   }
-  if (this.secondaryMode) throw new Error(this.lineMsg() + "Cannot *save_checkpoint in " + this.secondaryMode + " mode");
+  if (this.secondaryMode) {
+    if (typeof SAFE_MILESTONE_SLOTS !== "undefined" && SAFE_MILESTONE_SLOTS.indexOf(slot) !== -1) return;
+    throw new Error(this.lineMsg() + "Cannot *save_checkpoint in " + this.secondaryMode + " mode");
+  }
   this.stats[stat] = true;
   this.temps.choice_just_restored_checkpoint = false;
   saveCookie(function () {}, slot, this.stats, this.temps, this.lineNum + 1, this.indent, this.debugMode, this.nav);

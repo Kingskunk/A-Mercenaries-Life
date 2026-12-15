@@ -1,0 +1,43 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "_why": "GRAVE-MANTLE (2026-12-15): a swordsman's ordinary blow drops the player from 1 HP; the mantle's Constitution save holds and he keeps standing at 1 HP, and the day's use is spent.",
+  "stats": {
+    "hp_current": 1,
+    "hp_max": 40,
+    "campaign_day": 5,
+    "combat_no_morale": true,
+    "combat_no_flee": true,
+    "combat_player_can_die": true,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 60,
+    "has_grave_mantle": true,
+    "equipped_cloak_id": "grave_mantle"
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "hp_current",
+    "grave_mantle_day"
+  ],
+  "expect": {
+    "text": [
+      "Grave-Mantle: you make a Constitution save",
+      "keep standing with 1 HP"
+    ],
+    "vars": {
+      "hp_current": 1,
+      "grave_mantle_day": 5
+    }
+  },
+  "seed": 1
+}

@@ -34,6 +34,11 @@
   textarea { font: inherit; color: var(--text); background: #2d261d; border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; width: 100%; min-height: 110px; resize: vertical; }
   aside h3 { margin: 14px 0 6px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brass); }
   aside h3:first-child { margin-top: 0; }
+  aside h3.fold-h { display: flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; }
+  aside h3.fold-h:hover { color: var(--text); }
+  aside h3.fold-h::before { content: "▾"; font-size: 10px; width: 10px; text-align: center; opacity: 0.8; flex: none; }
+  aside h3.fold-h.folded::before { content: "▸"; }
+  .fold-hide { display: none !important; }
   .row { display: grid; grid-template-columns: 70px 1fr; gap: 6px; align-items: center; margin-bottom: 5px; }
   .row input, .row select { width: 100%; }
   .area { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
@@ -112,6 +117,7 @@
   <h3>All places <span id="count" class="dim"></span></h3>
   <ul id="nodeList"></ul>
   <h3>Check</h3>
+  <div style="margin-bottom:6px"><button id="copyCheck" title="Copy compass clashes and Check output to clipboard" disabled>Copy warnings</button></div>
   <pre id="out" class="dim">Save runs tools/check_dungeon_map.js and shows what it says here.</pre>
 </aside>
 <script>
@@ -344,6 +350,7 @@ function panel() {
   backlinks();
   var ed = document.getElementById("nodeEdit"), el = document.getElementById("edgeList"), nl = document.getElementById("nodeList");
   var ids = Object.keys(m.nodes), bad = clashes();
+  syncCopyCheck();
   document.getElementById("count").textContent = "(" + ids.length + " places, " + m.edges.length + " ways)";
   nl.innerHTML = ids.map(function (id) { var n = m.nodes[id]; return '<li data-pick="' + esc(id) + '" class="' + (id === sel ? "sel" : "") + '"><span>' + esc(id) + ' <span class="dim">' + esc(n.kind || "hall") + (n.name ? " · " + esc(n.name) : "") + (notes.places[id] ? ' <span title="Has notes">✎</span>' : "") + '</span></span><span class="dim">' + r2(n.x) + ", " + r2(n.y) + "</span></li>"; }).join("");
   var pn = document.getElementById("placeNotes");
@@ -533,17 +540,64 @@ document.getElementById("mapNotes").addEventListener("input", function () { note
   grip.addEventListener("pointermove", function (ev) { if (drag) { setW(window.innerWidth - ev.clientX - 3); render(); } });
   grip.addEventListener("pointerup", function (ev) { if (!drag) return; drag = false; grip.classList.remove("on"); localStorage.setItem("plotterPanelW", setW(window.innerWidth - ev.clientX - 3)); render(); });
 })();
+function copyText(txt, onOk, onErr) {
+  function fallback() {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand("copy"); ta.remove();
+      if (ok) onOk(); else onErr();
+    } catch (e) { onErr(); }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(onOk, fallback);
+  else fallback();
+}
+var OUT_DEFAULT = "Save runs tools/check_dungeon_map.js and shows what it says here.";
+function plotterWarningsText() {
+  var parts = [];
+  if (m && m.nodes) {
+    var lines = [];
+    Object.keys(m.nodes).forEach(function (id) {
+      var byDir = {};
+      waysOf(id).forEach(function (w) { var k = wordOn(w.e, id); (byDir[k] = byDir[k] || []).push(w.to); });
+      Object.keys(byDir).forEach(function (k) {
+        if (byDir[k].length > 1) lines.push("- " + id + ": multiple ways called " + k + " (" + byDir[k].join(", ") + ")");
+      });
+    });
+    if (lines.length) parts.push("Compass clashes in `" + cur + "`:\n" + lines.join("\n"));
+  }
+  var out = document.getElementById("out"), outTxt = out ? out.textContent.trim() : "";
+  if (outTxt && outTxt !== OUT_DEFAULT && outTxt !== "Saving…") parts.push("Check output for `" + cur + "`:\n" + outTxt);
+  return parts.join("\n\n");
+}
+function syncCopyCheck() {
+  var b = document.getElementById("copyCheck");
+  if (b) b.disabled = !plotterWarningsText();
+}
+document.getElementById("copyCheck").onclick = function () {
+  var b = this, txt = plotterWarningsText();
+  if (!txt) return;
+  copyText(txt, function () {
+    var prev = b.textContent; b.textContent = "Copied!";
+    clearTimeout(b._t); b._t = setTimeout(function () { b.textContent = prev; }, 1500);
+  }, function () {
+    var prev = b.textContent; b.textContent = "Copy failed";
+    clearTimeout(b._t); b._t = setTimeout(function () { b.textContent = prev; }, 1500);
+  });
+};
 function save() {
   var out = document.getElementById("out"); out.textContent = "Saving…"; out.className = "dim";
   fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: cur, nodes: m.nodes, edges: m.edges, notes: notesToSave() }) })
     .then(function (r) { return r.json(); }).then(function (d) {
-      if (!d.ok) { out.textContent = "Not saved: " + d.error; out.className = "warn"; return; }
+      if (!d.ok) { out.textContent = "Not saved: " + d.error; out.className = "warn"; syncCopyCheck(); return; }
       maps[cur].map.nodes = clone(m.nodes); maps[cur].map.edges = clone(m.edges); setDirty(false);
       if (d.notesSaved) { try { localStorage.removeItem(draftKey(cur)); } catch (e) {} }
       out.textContent = (d.notesSaved ? "" : "THE NOTES WERE NOT SAVED: the plotter server is older than this page. Stop it, start it again, then press Save. Your notes are kept in this browser until then.\n\n") +
         "Saved " + d.file + ".\n\n" + d.check;
       out.className = d.notesSaved && /OK: every/.test(d.check) ? "" : "warn";
-    }).catch(function (e) { out.textContent = "Not saved: " + e.message; out.className = "warn"; });
+      syncCopyCheck();
+    }).catch(function (e) { out.textContent = "Not saved: " + e.message; out.className = "warn"; syncCopyCheck(); });
 }
 document.addEventListener("keydown", function (ev) {
   if (/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) return;
@@ -560,6 +614,28 @@ document.addEventListener("keydown", function (ev) {
     render(); panel();
   }
 });
+(function () {
+  var root = document.querySelector("aside"), storeKey = "plotter_folded", saved = {};
+  if (!root) return;
+  try { saved = JSON.parse(localStorage.getItem(storeKey) || "{}") || {}; } catch (e) { saved = {}; }
+  function persist() { try { localStorage.setItem(storeKey, JSON.stringify(saved)); } catch (e) {} }
+  Array.prototype.slice.call(root.children).forEach(function (h) {
+    if (h.tagName !== "H3") return;
+    var cloneH = h.cloneNode(true);
+    cloneH.querySelectorAll("span").forEach(function (s) { s.remove(); });
+    var k = h.dataset.fold || cloneH.textContent.trim().toLowerCase();
+    var body = [], n = h.nextElementSibling;
+    while (n && n.tagName !== "H3") { body.push(n); n = n.nextElementSibling; }
+    h.classList.add("fold-h");
+    function apply() {
+      var off = !!saved[k];
+      h.classList.toggle("folded", off);
+      body.forEach(function (el) { el.classList.toggle("fold-hide", off); });
+    }
+    h.onclick = function () { saved[k] = !saved[k]; persist(); apply(); };
+    apply();
+  });
+})();
 window.addEventListener("beforeunload", function (ev) { if (dirty) { ev.preventDefault(); ev.returnValue = ""; } });
 load();
 </script>

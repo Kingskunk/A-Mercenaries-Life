@@ -2136,8 +2136,11 @@ ${combat_enemy_agathys_banner}
       *set hp_current 0
     *if ((not(combat_player_can_die)) and (hp_current < 1))
       *set hp_current 1
+    *gosub_scene combat player_fortitude_check fwb_pdmg "fire" false
     *set combat_foe_web_burn_hit_player (fwb_pdmg > 0)
     *set combat_foe_web_burn_lines "${combat_foe_web_burn_lines} | You: ${fwb_pdmg} Fire damage${combat_packet_suffix}"
+    *if (not(player_fort_note = ""))
+      *set combat_foe_web_burn_lines "${combat_foe_web_burn_lines} | 🧥 ${player_fort_note}"
   *gosub foe_web_burn_allies fwb_pos
   *gosub foe_web_burn_enemies fwb_pos
   *set combat_web_burning false
