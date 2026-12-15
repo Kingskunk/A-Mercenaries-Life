@@ -1186,12 +1186,14 @@ ${fsh}
     *set combat_enemy_hp - combat_player_dmg_dealt
     *if (combat_enemy_hp < 0)
       *set combat_enemy_hp 0
+    *gosub_scene combat fight_fortitude_here combat_player_dmg_type
     *gosub_scene combat fight_sync_target_out
     *temp mm_banner_val ""
     *if (combat_enemy_hp <= 0)
       *set mm_banner_val "[b][@{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${mm_dice_str} +${mm_flat} = ${combat_player_dmg_dealt} damage${combat_outgoing_dmg_suffix}][/b]"
     *else
       *set mm_banner_val "[b][✨ ${combat_enemy_name}: ${mm_dice_str} +${mm_flat} = ${combat_player_dmg_dealt} damage${combat_outgoing_dmg_suffix}][/b]"
+    *set mm_banner_val "${mm_banner_val}${combat_fort_tail}"
     *set {(("combat_mm_banner_" & mm_i))} mm_banner_val
   *set mm_i + 1
   *goto resolve_magic_missile_dmg_loop
@@ -1351,6 +1353,7 @@ ${fsh}
     *set combat_enemy_hp - combat_player_dmg_dealt
     *if (combat_enemy_hp < 0)
       *set combat_enemy_hp 0
+    *gosub_scene combat fight_fortitude_here combat_player_dmg_type
     *gosub_scene combat fight_sync_target_out
     *temp aoh_line ""
     *if (aoh_failed)
@@ -1359,6 +1362,8 @@ ${fsh}
       *set aoh_line "${combat_enemy_name}: ${combat_player_dmg_dealt} necrotic damage${combat_outgoing_dmg_suffix} (saved, half)"
     *if (combat_enemy_hp <= 0)
       *set aoh_line "${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} necrotic damage${combat_outgoing_dmg_suffix}"
+    *if (not(combat_fort_note = ""))
+      *set aoh_line "${aoh_line} | 💀 ${combat_fort_note}"
     *set {(("combat_mm_banner_" & aoh_i))} "[b][🖤 ${aoh_line}][/b]"
   *set aoh_i + 1
   *goto resolve_arms_of_hadar_loop
@@ -2195,10 +2200,13 @@ ${combat_foe_web_burn_banner}
     *set combat_enemy_hp - combat_player_dmg_dealt
     *if (combat_enemy_hp < 0)
       *set combat_enemy_hp 0
+    *gosub_scene combat fight_fortitude_here combat_player_dmg_type
     *gosub_scene combat fight_sync_target_out
     *temp fwbe_line "${combat_enemy_name}: ${combat_player_dmg_dealt} Fire damage${combat_outgoing_dmg_suffix}"
     *if (combat_enemy_hp <= 0)
       *set fwbe_line "${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} Fire damage${combat_outgoing_dmg_suffix}"
+    *if (not(combat_fort_note = ""))
+      *set fwbe_line "${fwbe_line} | 💀 ${combat_fort_note}"
     *set combat_foe_web_burn_lines "${combat_foe_web_burn_lines} | ${fwbe_line}"
   *set fwbe_i + 1
   *goto foe_web_burn_enemies_loop
@@ -2328,10 +2336,13 @@ The ice hisses under the heat and slumps into a spreading sheet of meltwater.
       *set combat_enemy_hp - combat_player_dmg_dealt
       *if (combat_enemy_hp < 0)
         *set combat_enemy_hp 0
+      *gosub_scene combat fight_fortitude_here combat_player_dmg_type
       *gosub_scene combat fight_sync_target_out
       *temp wbc_line "${combat_enemy_name}: ${combat_player_dmg_dealt} Fire damage${combat_outgoing_dmg_suffix}"
       *if (combat_enemy_hp <= 0)
         *set wbc_line "${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} Fire damage${combat_outgoing_dmg_suffix}"
+      *if (not(combat_fort_note = ""))
+        *set wbc_line "${wbc_line} | 💀 ${combat_fort_note}"
       *set wbc_lines "${wbc_lines} | ${wbc_line}"
     *set wbc_i + 1
     *goto web_burn_check_loop
@@ -2732,6 +2743,7 @@ You sweep your hand through the air, and a slow, twisting weave of colour unfold
       *set combat_enemy_hp - combat_player_dmg_dealt
       *if (combat_enemy_hp < 0)
         *set combat_enemy_hp 0
+    *gosub_scene combat fight_fortitude_here combat_player_dmg_type
     *gosub_scene combat fight_sync_target_out
     *temp sbu_line ""
     *if (sbu_failed)
@@ -2744,6 +2756,8 @@ You sweep your hand through the air, and a slow, twisting weave of colour unfold
       *set sbu_line "${combat_enemy_name}: Resisted"
     *if (combat_enemy_hp <= 0)
       *set sbu_line "${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} ${sbu_type} damage${combat_outgoing_dmg_suffix}"
+    *if (not(combat_fort_note = ""))
+      *set sbu_line "${sbu_line} | 💀 ${combat_fort_note}"
     *set {(("combat_mm_banner_" & sbu_i))} "[b][${sbu_emoji} ${sbu_line}][/b]"
   *set sbu_i + 1
   *goto resolve_spot_burst_loop
@@ -2793,10 +2807,13 @@ You sweep your hand through the air, and a slow, twisting weave of colour unfold
     *set combat_enemy_hp - combat_player_dmg_dealt
     *if (combat_enemy_hp < 0)
       *set combat_enemy_hp 0
+    *gosub_scene combat fight_fortitude_here combat_player_dmg_type
     *gosub_scene combat fight_sync_target_out
     *temp rmh_line "${combat_enemy_name}: ${combat_player_dmg_dealt} psychic damage${combat_outgoing_dmg_suffix}"
     *if (combat_enemy_hp <= 0)
       *set rmh_line "${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} psychic damage${combat_outgoing_dmg_suffix}"
+    *if (not(combat_fort_note = ""))
+      *set rmh_line "${rmh_line} | 💀 ${combat_fort_note}"
     *set {(("combat_mm_banner_" & rmh_i))} "[b][🤯 Maddening Hex | ${rmh_line}][/b]"
   *set rmh_i + 1
   *goto resolve_maddening_hex_loop
@@ -2999,14 +3016,15 @@ A sphere of pitch-black cold tears open around ${combat_enemy_epithet}, swallowi
 *set combat_enemy_hp - combat_player_dmg_dealt
 *if (combat_enemy_hp < 0)
   *set combat_enemy_hp 0
+*gosub_scene combat fight_fortitude_here combat_player_dmg_type
 *if (combat_enemy_hp <= 0)
   $!{combat_enemy_epithet} collapses inside the freezing void.
   *line_break
-  [b][@{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} Cold damage${combat_outgoing_dmg_suffix}][/b]
+  [b][@{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} Cold damage${combat_outgoing_dmg_suffix}][/b]${combat_fort_tail}
 *else
   $!{combat_enemy_epithet} shudders as bitter cold bites through the black void.
   *line_break
-  [b][❄️ Hunger of Hadar | ${combat_enemy_name}: ${combat_player_dmg_dealt} Cold damage${combat_outgoing_dmg_suffix}][/b]
+  [b][❄️ Hunger of Hadar | ${combat_enemy_name}: ${combat_player_dmg_dealt} Cold damage${combat_outgoing_dmg_suffix}][/b]${combat_fort_tail}
 *line_break
 *return
 
@@ -3034,14 +3052,15 @@ A sphere of pitch-black cold tears open around ${combat_enemy_epithet}, swallowi
 *set combat_enemy_hp - combat_player_dmg_dealt
 *if (combat_enemy_hp < 0)
   *set combat_enemy_hp 0
+*gosub_scene combat fight_fortitude_here combat_player_dmg_type
 *if (combat_enemy_hp <= 0)
   Acidic tendrils drag ${combat_enemy_epithet} down into the dark.
   *line_break
-  [b][@{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} Acid damage${combat_outgoing_dmg_suffix}][/b]
+  [b][@{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} Acid damage${combat_outgoing_dmg_suffix}][/b]${combat_fort_tail}
 *elseif (het_failed)
   Wet, burning tendrils lash out of the dark across ${combat_enemy_epithet}.
   *line_break
-  [b][🧪 Hunger of Hadar | ${combat_enemy_name}: ${combat_player_dmg_dealt} Acid damage${combat_outgoing_dmg_suffix}][/b]
+  [b][🧪 Hunger of Hadar | ${combat_enemy_name}: ${combat_player_dmg_dealt} Acid damage${combat_outgoing_dmg_suffix}][/b]${combat_fort_tail}
 *else
   $!{combat_enemy_epithet} twists clear of the worst of the acidic dark.
   *line_break
@@ -3094,6 +3113,7 @@ A sphere of pitch-black cold tears open around ${combat_enemy_epithet}, swallowi
     *set combat_enemy_hp - combat_player_dmg_dealt
     *if (combat_enemy_hp < 0)
       *set combat_enemy_hp 0
+    *gosub_scene combat fight_fortitude_here combat_player_dmg_type
     *gosub_scene combat fight_sync_target_out
     *temp sh_line ""
     *if (sh_failed)
@@ -3102,6 +3122,8 @@ A sphere of pitch-black cold tears open around ${combat_enemy_epithet}, swallowi
       *set sh_line "${combat_enemy_name}: ${combat_player_dmg_dealt} thunder damage${combat_outgoing_dmg_suffix} (braced, half)"
     *if (combat_enemy_hp <= 0)
       *set sh_line "${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} thunder damage${combat_outgoing_dmg_suffix}"
+    *if (not(combat_fort_note = ""))
+      *set sh_line "${sh_line} | 💀 ${combat_fort_note}"
     *set {(("combat_mm_banner_" & sh_i))} "[b][💥 ${sh_line}][/b]"
   *set sh_i + 1
   *goto resolve_cast_shatter_loop
@@ -3942,12 +3964,13 @@ The blades wheel away through the air and close around ${combat_enemy_epithet}.
 *set combat_enemy_hp - combat_player_dmg_dealt
 *if (combat_enemy_hp < 0)
   *set combat_enemy_hp 0
+*gosub_scene combat fight_fortitude_here combat_player_dmg_type
 [b][🎲 Cloud of Daggers Damage: ${spell_roll_dice_str} = ${dct_roll}][/b]
 *line_break
 *if (combat_enemy_hp <= 0)
-  [b][@{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} Slashing damage${combat_outgoing_dmg_suffix}][/b]
+  [b][@{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} Slashing damage${combat_outgoing_dmg_suffix}][/b]${combat_fort_tail}
 *else
-  [b][🗡️ Cloud of Daggers | ${combat_player_dmg_dealt} Slashing damage${combat_outgoing_dmg_suffix}][/b]
+  [b][🗡️ Cloud of Daggers | ${combat_player_dmg_dealt} Slashing damage${combat_outgoing_dmg_suffix}][/b]${combat_fort_tail}
 *return
 
 *comment The end of an enemy's turn (combat.txt cnt_boom_tail): a foe standing in the blades is cut.
@@ -3976,10 +3999,11 @@ $!{combat_enemy_epithet} cannot get clear of the spinning blades.
 *set combat_enemy_hp - combat_player_dmg_dealt
 *if (combat_enemy_hp < 0)
   *set combat_enemy_hp 0
+*gosub_scene combat fight_fortitude_here combat_player_dmg_type
 *if (combat_enemy_hp <= 0)
-  [b][@{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} Fire damage${combat_outgoing_dmg_suffix}][/b]
+  [b][@{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} Fire damage${combat_outgoing_dmg_suffix}][/b]${combat_fort_tail}
   *return
-[b][🔥 Heat Metal | ${combat_player_dmg_dealt} Fire damage${combat_outgoing_dmg_suffix}][/b]
+[b][🔥 Heat Metal | ${combat_player_dmg_dealt} Fire damage${combat_outgoing_dmg_suffix}][/b]${combat_fort_tail}
 *line_break
 *temp hmb_p (("combat_enemy" & combat_active_target) & "_")
 *gosub_scene combat_dice resolve_save hmb_p "constitution" "Constitution" spell_save_dc combat_active_target
@@ -4019,17 +4043,18 @@ $!{combat_enemy_epithet} cannot get clear of the spinning blades.
 *set combat_enemy_hp - combat_player_dmg_dealt
 *if (combat_enemy_hp < 0)
   *set combat_enemy_hp 0
+*gosub_scene combat fight_fortitude_here combat_player_dmg_type
 [b][🎲 Witch Bolt Damage: ${rwz_roll}][/b]
 *line_break
 *if (combat_enemy_hp <= 0)
   *gosub_scene combat_prose pick_spell_death_flavor
   ${fdh}
   *line_break
-  [b][@{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} Lightning damage${combat_outgoing_dmg_suffix}][/b]
+  [b][@{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} Lightning damage${combat_outgoing_dmg_suffix}][/b]${combat_fort_tail}
 *else
   Lightning runs down the arc again and lights ${combat_enemy_epithet} up from the inside.
   *line_break
-  [b][⚡ Witch Bolt | ${combat_player_dmg_dealt} Lightning damage${combat_outgoing_dmg_suffix}][/b]
+  [b][⚡ Witch Bolt | ${combat_player_dmg_dealt} Lightning damage${combat_outgoing_dmg_suffix}][/b]${combat_fort_tail}
 *return
 
 *label resolve_cast_ray_of_sickness
@@ -4567,6 +4592,7 @@ ${combat_grease_land_banner}
     *set combat_enemy_hp - combat_player_dmg_dealt
     *if (combat_enemy_hp < 0)
       *set combat_enemy_hp 0
+    *gosub_scene combat fight_fortitude_here combat_player_dmg_type
     *gosub_scene combat fight_sync_target_out
     *temp bh_line ""
     *if (bh_failed)
@@ -4575,6 +4601,8 @@ ${combat_grease_land_banner}
       *set bh_line "${combat_enemy_name}: ${combat_player_dmg_dealt} ${combat_player_dmg_type} damage${combat_outgoing_dmg_suffix} (braced, half)"
     *if (combat_enemy_hp <= 0)
       *set bh_line "${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}: ${combat_player_dmg_dealt} ${combat_player_dmg_type} damage${combat_outgoing_dmg_suffix}"
+    *if (not(combat_fort_note = ""))
+      *set bh_line "${bh_line} | 💀 ${combat_fort_note}"
     *set {(("combat_mm_banner_" & bh_i))} "[b][🔥 ${bh_line}][/b]"
   *set bh_i + 1
   *goto resolve_cast_burning_hands_loop
@@ -4733,6 +4761,7 @@ ${combat_grease_land_banner}
     *set combat_enemy_hp - combat_player_dmg_dealt
     *if (combat_enemy_hp < 0)
       *set combat_enemy_hp 0
+    *gosub_scene combat fight_fortitude_here combat_player_dmg_type
     *gosub_scene combat fight_sync_target_out
     *comment The push comes AFTER the damage is written back, so the sync-out never carries a stale range, and only a creature that both failed and is still standing is moved.
     *temp tw_shove ""

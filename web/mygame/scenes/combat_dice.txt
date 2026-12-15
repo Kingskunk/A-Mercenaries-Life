@@ -1530,6 +1530,8 @@ ${combat_player_dmg_roll_banner}
       *set combat_enemy_hp - combat_player_dmg_dealt
       *if (combat_enemy_hp < 0)
         *set combat_enemy_hp 0
+      *gosub_scene combat fight_fortitude_here combat_player_dmg_type
+      *set combat_agathys_fort combat_fort_tail
     *comment ARCANE WARD (Abjurer, 2026-11-09): absorbs ahead of temp_hp, per the user's call -- it is the
     *comment character's own passive defense, where temp_hp (Agathys, False Life) reads as the extra layer on
     *comment top. combat_enemy_dmg_dealt itself is left untouched below: Hellish Rebuke's own gate further down
@@ -1610,15 +1612,16 @@ ${combat_player_dmg_roll_banner}
       *set combat_enemy_hp - combat_player_dmg_dealt
       *if (combat_enemy_hp < 0)
         *set combat_enemy_hp 0
+      *gosub_scene combat fight_fortitude_here combat_player_dmg_type
       *temp rb_note ""
       *if (rb_failed)
         *set rb_note ""
       *else
         *set rb_note " (saved, half)"
       *if (combat_enemy_hp <= 0)
-        *set combat_rebuke_banner "[b][🔥 Hellish Rebuke: ${rb_dice} = ${rb_total}, ${combat_player_dmg_dealt} fire damage${combat_outgoing_dmg_suffix}${rb_note} | @{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}][/b]"
+        *set combat_rebuke_banner "[b][🔥 Hellish Rebuke: ${rb_dice} = ${rb_total}, ${combat_player_dmg_dealt} fire damage${combat_outgoing_dmg_suffix}${rb_note} | @{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}][/b]${combat_fort_tail}"
       *else
-        *set combat_rebuke_banner "[b][🔥 Hellish Rebuke: ${rb_dice} = ${rb_total}, ${combat_player_dmg_dealt} fire damage${combat_outgoing_dmg_suffix}${rb_note}][/b]"
+        *set combat_rebuke_banner "[b][🔥 Hellish Rebuke: ${rb_dice} = ${rb_total}, ${combat_player_dmg_dealt} fire damage${combat_outgoing_dmg_suffix}${rb_note}][/b]${combat_fort_tail}"
   *set {cea_lockname} true
 *temp cea_atk_banner_text {(cea_atk_bannername)}
 *if (not(cea_atk_banner_text = ""))
@@ -2472,11 +2475,17 @@ ${combat_player_dmg_roll_banner}
     *set {(raa_ep & "hp")} - raa_dmg_after
     *if ({(raa_ep & "hp")} <= 0)
       *set {(raa_ep & "hp")} 0
+    *comment Undead Fortitude holds for an ally's blow too (2026-12-15): the save, then its line after the damage banner.
+    *gosub_scene combat enemy_fortitude_check raa_e_slot raa_dmg_after raa_type raa_crit
+    *temp raa_fort_tail combat_fort_tail
+    *if ({(raa_ep & "hp")} <= 0)
       *gosub concentration_end raa_ep
       *gosub ally_kill_tag raa_ep raa_dmg_bannername
     *else
       *comment An enemy hit by an ally makes its concentration save (3.9), lock 8.
       *gosub concentration_damage_check raa_ep raa_dmg_after 8
+    *temp raa_fort_b {(raa_dmg_bannername)}
+    *set {(raa_dmg_bannername)} (raa_fort_b & raa_fort_tail)
     *if (raa_agathys > 0)
       *gosub ally_agathys_bite raa_ap raa_ep raa_agathys raa_dmg_bannername
   *set {(raa_lockname)} true
@@ -2617,6 +2626,10 @@ ${combat_player_dmg_roll_banner}
     *set {(racd_ep & "hp")} - racd_after
     *if ({(racd_ep & "hp")} <= 0)
       *set {(racd_ep & "hp")} 0
+    *gosub_scene combat enemy_fortitude_check racd_e racd_after spell_fact_dmg_type false
+    *temp racd_fort_b {(racd_dmg_bannername)}
+    *set {(racd_dmg_bannername)} (racd_fort_b & combat_fort_tail)
+    *if ({(racd_ep & "hp")} <= 0)
       *gosub concentration_end racd_ep
       *gosub ally_kill_tag racd_ep racd_dmg_bannername
     *else
@@ -2739,6 +2752,9 @@ ${combat_player_dmg_roll_banner}
 *set {(eco_p & "hp")} - eco_after
 *if ({(eco_p & "hp")} <= 0)
   *set {(eco_p & "hp")} 0
+*gosub_scene combat enemy_fortitude_check eco_x eco_after combat_enemy_dmg_type false
+*temp eco_fort_note combat_fort_note
+*if ({(eco_p & "hp")} <= 0)
   *gosub concentration_end eco_p
 *else
   *gosub concentration_damage_check eco_p eco_after 8
@@ -2759,6 +2775,8 @@ ${combat_player_dmg_roll_banner}
   *set eco_line "${eco_line} (braced, half)"
 *if ({(eco_p & "hp")} <= 0)
   *set eco_line "${eco_name} @{combat_is_nonlethal Beaten|Defeated}: ${eco_after} ${combat_enemy_dmg_type} damage${eco_tag}, caught in ${echo_cname}'s ${echo_what}"
+*if (not(eco_fort_note = ""))
+  *set eco_line "${eco_line} | 💀 ${eco_fort_note}"
 [b][${echo_icon} ${eco_line}][/b]
 *line_break
 *return
@@ -2829,10 +2847,12 @@ ${combat_player_dmg_roll_banner}
       *set {(racd_xp & "hp")} - racd_xafter
       *if ({(racd_xp & "hp")} <= 0)
         *set {(racd_xp & "hp")} 0
+      *gosub_scene combat enemy_fortitude_check racd_x racd_xafter spell_fact_dmg_type false
+      *if ({(racd_xp & "hp")} <= 0)
         *gosub concentration_end racd_xp
       *else
         *gosub concentration_damage_check racd_xp racd_xafter 8
-      *set racd_xline "${racd_xline}[n/][b][💥 ${racd_xname}: ${racd_xafter} ${spell_fact_dmg_type} damage${combat_packet_suffix}][/b]"
+      *set racd_xline "${racd_xline}[n/][b][💥 ${racd_xname}: ${racd_xafter} ${spell_fact_dmg_type} damage${combat_packet_suffix}][/b]${combat_fort_tail}"
       *if ({(racd_xp & "hp")} <= 0)
         *set racd_xline "${racd_xline} [b][@{combat_is_nonlethal 🏳️|💀} ${racd_xname} @{combat_is_nonlethal Beaten|Defeated}][/b]"
       *comment Thunderwave throws back each foe that failed and still stands, as it does the main target.

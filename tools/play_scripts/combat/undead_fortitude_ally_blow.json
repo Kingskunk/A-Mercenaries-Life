@@ -1,0 +1,43 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "preset": "Vanguard Line Fighter",
+  "_why": "UNDEAD FORTITUDE FOR ANY SOURCE (2026-12-15): an ally's blow drops the zombie to 0 and it makes the Constitution save like it would against the player's; high rolls keep it up at 1 HP. A maceman with 60 HP keeps the fight going either way.",
+  "stats": {
+    "hp_current": 200,
+    "hp_max": 200,
+    "combat_no_morale": true,
+    "combat_no_flee": true,
+    "combat_lib_1": "zombie",
+    "combat_enemy_hp_override": 1,
+    "combat_lib_2": "maceman",
+    "combat_enemy2_hp_override": 60,
+    "combat_ally_lib_1": "archer",
+    "combat_ally1_hp_override": 60,
+    "combat_ally1_max_hp_override": 60
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_hp",
+    "combat_enemy1_fort_saved"
+  ],
+  "expect": {
+    "text": [
+      "Undead Fortitude:",
+      "keeps standing with 1 HP"
+    ],
+    "vars": {
+      "combat_enemy1_hp": 1
+    }
+  },
+  "seed": 3
+}

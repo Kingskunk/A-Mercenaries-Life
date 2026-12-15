@@ -1,0 +1,51 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "high",
+  "refresh": true,
+  "refreshText": true,
+  "preset": "Cadre Force-Weaver",
+  "_why": "UNDEAD FORTITUDE FOR ANY SOURCE (2026-12-15): Burning Hands drops two zombies at once, and each makes its own save, not only the last one the cone reached. High rolls keep both up at 1 HP, and each line carries its own save.",
+  "stats": {
+    "name": "Corin",
+    "character_level": 3,
+    "hp_current": 300,
+    "hp_max": 300,
+    "wizard_spell_4": "burning_hands",
+    "held_burning_hands": true,
+    "prepared_burning_hands": true,
+    "spell_slots_max_1": 4,
+    "spell_slots_1": 4,
+    "combat_no_flee": true,
+    "combat_no_morale": true,
+    "combat_lib_1": "zombie",
+    "combat_enemy_hp_override": 1,
+    "combat_lib_2": "zombie",
+    "combat_enemy2_hp_override": 1,
+    "combat_lib_3": "guard",
+    "combat_enemy3_hp_override": 60,
+    "combat_opens_engaged": true
+  },
+  "steps": [
+    {
+      "pick": "Burning Hands: 1st level"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_hp",
+    "combat_enemy2_hp",
+    "combat_cone_names"
+  ],
+  "expect": {
+    "text": [
+      "keeps standing with 1 HP"
+    ],
+    "vars": {
+      "combat_enemy1_hp": 1,
+      "combat_enemy2_hp": 1
+    }
+  }
+}

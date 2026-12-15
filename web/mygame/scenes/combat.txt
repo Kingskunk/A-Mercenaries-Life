@@ -1114,14 +1114,15 @@
     *set combat_enemy_hp - combat_player_dmg_dealt
     *if (combat_enemy_hp < 0)
       *set combat_enemy_hp 0
+    *gosub fight_fortitude_here combat_player_dmg_type
     *gosub fight_sync_target_out
     *if (combat_enemy_hp <= 0)
       *set combat_boom_last_text "$!{combat_enemy_epithet} moves, and the thunder along them breaks loose in a hammering crack that finishes the work."
-      *set combat_boom_last_banner "[b][⚡ Booming Blade: ${combat_player_dmg_dealt} Thunder damage${combat_outgoing_dmg_suffix} | @{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}][/b]"
+      *set combat_boom_last_banner "[b][⚡ Booming Blade: ${combat_player_dmg_dealt} Thunder damage${combat_outgoing_dmg_suffix} | @{combat_is_nonlethal 🏳️|💀} ${combat_enemy_name} @{combat_is_nonlethal Beaten|Defeated}][/b]${combat_fort_tail}"
       *set combat_boom_killed true
     *else
       *set combat_boom_last_text "$!{combat_enemy_epithet} moves, and the thunder along them breaks loose in a hammering crack."
-      *set combat_boom_last_banner "[b][⚡ Booming Blade: ${combat_player_dmg_dealt} Thunder damage${combat_outgoing_dmg_suffix}][/b]"
+      *set combat_boom_last_banner "[b][⚡ Booming Blade: ${combat_player_dmg_dealt} Thunder damage${combat_outgoing_dmg_suffix}][/b]${combat_fort_tail}"
     *if (not(combat_save_quiet))
       ${combat_boom_last_text}
       *line_break
@@ -12555,31 +12556,102 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 
 *comment UNDEAD FORTITUDE (2026-10-31, the user: RAW). When the player's damage drops an enemy holding the undead_fortitude trait (the zombie type's default ability) to 0 HP it makes a Constitution save with a DC of 5 + the damage taken, and on a success stays up at 1 HP instead. It is skipped when the damage is radiant or the
 *comment attack roll was a natural 20 (combat_hit_nat20; the engine has no extra critical-hit damage, so a natural 20 is the critical hit here). It triggers every time the zombie reaches 0 HP. Called from fight_check_enemy_hp, the shared tail of every player damage option, before the HP is
-*comment synced out, so the one hook covers weapons, sidearms and every damage spell. NOT covered yet: damage from an ally, a thrown item or a start-of-turn effect (they do not pass through that tail). The save is guarded by a once-per-page lock; the one line of text it prints is combat_fort_banner.
+*comment synced out, so the one hook covers weapons, sidearms and every damage spell. Every other way an enemy drops to 0 HP (area spells, ticks, reactions, allies, an enemy hurting its own side) calls enemy_fortitude_check below (2026-12-15). The save is guarded by a once-per-page lock; the one line of text it prints is combat_fort_banner.
 *label fight_undead_fortitude_roll
 *if (not(combat_fort_locked)) or (not(locked_combat_fort_page_id = page_id))
   *set combat_fort_banner ""
   *set combat_fort_shown false
-  *comment The rule belongs to whoever holds the undead_fortitude trait (3.4a step 5; the zombie type's default), not to the zombie type itself.
-  *gosub_scene combat_abilities ability_has_trait combat_active_target "undead_fortitude"
-  *if ((ability_has_trait_result) and (combat_enemy_hp <= 0))
-    *if ((combat_hit_nat20) or ((combat_player_dmg_type = "radiant") or (combat_player_extra_dmg_type = "radiant")))
-      *set combat_fort_banner "[b][💀 Undead Fortitude cannot save ${combat_enemy_epithet} from that blow.][/b]"
-    *else
-      *temp uf_dc (5 + combat_player_dmg_dealt)
-      *gosub_scene startup score_to_mod combat_enemy_constitution
-      *temp uf_mod sm_mod
-      *temp uf_roll 0
-      *rand uf_roll 1 20
-      *temp uf_total (uf_roll + uf_mod)
-      *if (uf_total >= uf_dc)
-        *set combat_enemy_hp 1
-        *set combat_fort_banner "[b][💀 Undead Fortitude: ${combat_enemy_epithet} makes a Constitution save (DC ${uf_dc}, total ${uf_total}) and keeps standing with 1 HP.][/b]"
-      *else
-        *set combat_fort_banner "[b][💀 Undead Fortitude: ${combat_enemy_epithet} fails a Constitution save (DC ${uf_dc}, total ${uf_total}).][/b]"
+  *if (combat_enemy_hp <= 0)
+    *temp ufr_p (("combat_enemy" & combat_active_target) & "_")
+    *set {(ufr_p & "hp")} combat_enemy_hp
+    *temp ufr_type combat_player_dmg_type
+    *if (combat_player_extra_dmg_type = "radiant")
+      *set ufr_type "radiant"
+    *gosub enemy_fortitude_check combat_active_target combat_player_dmg_dealt ufr_type combat_hit_nat20
+    *set combat_enemy_hp {(ufr_p & "hp")}
+    *set combat_fort_banner combat_fort_text
   *set combat_hit_nat20 false
   *set combat_fort_locked true
   *set locked_combat_fort_page_id page_id
+*return
+
+*comment UNDEAD FORTITUDE FOR ANY SOURCE (2026-12-15, the user: "fix all of it"). Every way an enemy can drop to 0 HP calls this for that slot with the blow's damage
+*comment and type: the player's own attacks (through fight_undead_fortitude_roll above), every target of an area spell, start- and end-of-turn damage, the player's
+*comment reactions, allies and summons, and enemies hurting their own side. The rule belongs to whoever holds the undead_fortitude trait (3.4a step 5; the
+*comment zombie type's default), not to a type. RAW: a Constitution save, DC 5 + the damage taken; a success leaves it at 1 HP. Radiant damage or a critical hit
+*comment (efc_nat20) beats it. Each slot keeps the page it last rolled on, the line and whether it saved (_fort_page, _fort_text, _fort_saved): a second call
+*comment on the same page for a slot that FAILED gives the same line back and rolls nothing (a refresh, or the turn's shared tail asking again), while one that
+*comment SAVED and is dropped again by a later blow on the same page (a second Magic Missile dart) rolls again, as the rule says. Out: combat_fort_text (the
+*comment banner, "" when the rule has nothing to say), combat_fort_note (the same words with no brackets, for a line that is joined into a bigger banner with
+*comment " | "), combat_fort_tail (" " and the banner, or "", to add to the end of a printed hit banner) and combat_fort_saved. The slot's own HP field is the one read and written: a caller working on the
+*comment active target's copy (combat_enemy_hp) syncs it out first and back in after.
+*label enemy_fortitude_check
+*params efc_slot efc_dmg efc_type efc_nat20
+*temp efc_p (("combat_enemy" & efc_slot) & "_")
+*set combat_fort_saved false
+*set combat_fort_text ""
+*set combat_fort_note ""
+*set combat_fort_tail ""
+*if ({(efc_p & "hp")} > 0)
+  *return
+*if (({(efc_p & "fort_page")} = page_id) and (not({(efc_p & "fort_saved")})))
+  *set combat_fort_note {(efc_p & "fort_text")}
+  *goto enemy_fortitude_words
+*gosub_scene combat_abilities ability_has_trait efc_slot "undead_fortitude"
+*if (not(ability_has_trait_result))
+  *return
+*temp efc_epi {(efc_p & "epithet")}
+*if ((efc_nat20) or (efc_type = "radiant"))
+  *set combat_fort_note "Undead Fortitude cannot save ${efc_epi} from that blow"
+*else
+  *temp efc_dc (5 + efc_dmg)
+  *temp efc_con {(efc_p & "constitution")}
+  *gosub_scene startup score_to_mod efc_con
+  *temp efc_mod sm_mod
+  *temp efc_roll 0
+  *rand efc_roll 1 20
+  *temp efc_total (efc_roll + efc_mod)
+  *if (efc_total >= efc_dc)
+    *set {(efc_p & "hp")} 1
+    *set combat_fort_saved true
+    *set combat_fort_note "Undead Fortitude: ${efc_epi} makes a Constitution save (DC ${efc_dc}, total ${efc_total}) and keeps standing with 1 HP"
+  *else
+    *set combat_fort_note "Undead Fortitude: ${efc_epi} fails a Constitution save (DC ${efc_dc}, total ${efc_total})"
+*set {(efc_p & "fort_page")} page_id
+*set {(efc_p & "fort_text")} combat_fort_note
+*set {(efc_p & "fort_saved")} combat_fort_saved
+*label enemy_fortitude_words
+*set combat_fort_text "[b][💀 ${combat_fort_note}.][/b]"
+*set combat_fort_tail (" " & combat_fort_text)
+*return
+
+*comment A second damage packet on the player's own attack (a Graze on a miss, a special arrow's 1d4) can drop the target after the hit itself left it standing. The
+*comment save uses that packet's damage, and its line waits in combat_fort_banner for the attack's shared tail (fight_undead_fortitude) to print after the report.
+*label fight_fortitude_pending
+*params ffp_dmg ffp_type
+*temp ffp_p (("combat_enemy" & combat_active_target) & "_")
+*set {(ffp_p & "hp")} combat_enemy_hp
+*gosub enemy_fortitude_check combat_active_target ffp_dmg ffp_type false
+*set combat_enemy_hp {(ffp_p & "hp")}
+*set combat_fort_banner combat_fort_text
+*set combat_fort_shown false
+*set combat_fort_locked true
+*set locked_combat_fort_page_id page_id
+*return
+
+*comment The same check for the active target's working copy (combat_enemy_hp), for a player damage loop that moves combat_active_target from slot to slot (an area
+*comment spell, Magic Missile's darts). It syncs the HP out and back, and sets the page lock fight_undead_fortitude_roll reads, so the turn's shared tail neither
+*comment rolls again nor prints the line a second time: the loop carries it on that target's own line.
+*label fight_fortitude_here
+*params ffh_type
+*temp ffh_p (("combat_enemy" & combat_active_target) & "_")
+*set {(ffh_p & "hp")} combat_enemy_hp
+*gosub enemy_fortitude_check combat_active_target combat_player_dmg_dealt ffh_type false
+*set combat_enemy_hp {(ffh_p & "hp")}
+*set combat_fort_banner ""
+*set combat_fort_shown true
+*set combat_fort_locked true
+*set locked_combat_fort_page_id page_id
 *return
 
 *comment The tail's call: the save for any damage source that did not roll it earlier (a spell with its own damage code), and the line of text if no hit banner has carried it yet.
@@ -12849,6 +12921,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *set combat_enemy_hp - cmap_graze
     *if (combat_enemy_hp < 0)
       *set combat_enemy_hp 0
+    *gosub fight_fortitude_pending cmap_graze combat_player_dmg_type
     *gosub fight_sync_target_out
     *if (combat_enemy_hp <= 0)
       *set combat_mastery_text "[b][🩸 Graze: ${cmap_graze} damage${combat_outgoing_dmg_suffix} | @{combat_is_nonlethal 🏳️|💀} ${cmap_name} @{combat_is_nonlethal Beaten|Defeated}][/b]"
@@ -12979,6 +13052,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *set combat_enemy_hp - combat_arrow_dealt
 *if (combat_enemy_hp < 0)
   *set combat_enemy_hp 0
+*gosub fight_fortitude_pending combat_arrow_dealt combat_player_dmg_type
 *gosub fight_sync_target_out
 *if (combat_enemy_hp > 0)
   *if (combat_arrow_used = "fire")
@@ -13124,6 +13198,8 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
   *if (combat_enemy_hp < 0)
     *set combat_enemy_hp 0
   *gosub fight_sync_target_out
+  *gosub enemy_fortitude_check combat_active_target crt_dealt combat_player_dmg_type false
+  *gosub fight_sync_target_in
   *if (combat_enemy_hp > 0)
     *if (crt_wants)
       *temp crt_str {(crt_p & "strength")}
@@ -13184,11 +13260,11 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *elseif (combat_enemy_hp <= 0)
   The thorns close tight, and ${combat_enemy_epithet} goes still in the vines.
   *line_break
-  [b][🌿 ${combat_enemy_name} takes ${crt_dealt} piercing damage from the thorns${combat_outgoing_dmg_suffix} | @{combat_is_nonlethal 🏳️ Beaten|💀 Defeated}][/b]
+  [b][🌿 ${combat_enemy_name} takes ${crt_dealt} piercing damage from the thorns${combat_outgoing_dmg_suffix} | @{combat_is_nonlethal 🏳️ Beaten|💀 Defeated}][/b]${combat_fort_tail}
   *line_break
   *set combat_burn_killed true
 *else
-  [b][🌿 ${combat_enemy_name} takes ${crt_dealt} piercing damage from the thorns${combat_outgoing_dmg_suffix}][/b]
+  [b][🌿 ${combat_enemy_name} takes ${crt_dealt} piercing damage from the thorns${combat_outgoing_dmg_suffix}][/b]${combat_fort_tail}
   *line_break
   *if (crt_res = 1)
     *if (crt_v = 1)
@@ -13285,6 +13361,8 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
   *if (combat_enemy_hp < 0)
     *set combat_enemy_hp 0
   *gosub fight_sync_target_out
+  *gosub enemy_fortitude_check combat_active_target cb_dealt "fire" false
+  *gosub fight_sync_target_in
   *set cb_left (cb_left - 1)
   *set {(cb_p & "burning")} cb_left
   *set {(cb_p & "burn_dealt")} cb_dealt
@@ -13335,11 +13413,11 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
 *if (combat_enemy_hp <= 0)
   The fire finishes ${combat_enemy_epithet}, and they drop, still burning.
   *line_break
-  [b][🔥 ${combat_enemy_name} burns: ${cb_dealt} Fire damage${combat_outgoing_dmg_suffix} | @{combat_is_nonlethal 🏳️ Beaten|💀 Defeated}][/b]
+  [b][🔥 ${combat_enemy_name} burns: ${cb_dealt} Fire damage${combat_outgoing_dmg_suffix} | @{combat_is_nonlethal 🏳️ Beaten|💀 Defeated}][/b]${combat_fort_tail}
   *line_break
   *set combat_burn_killed true
 *else
-  [b][🔥 ${combat_enemy_name} burns: ${cb_dealt} Fire damage${combat_outgoing_dmg_suffix}@{((cb_left <= 0) and (not(cb_douse)))  — the flames die out|}][/b]
+  [b][🔥 ${combat_enemy_name} burns: ${cb_dealt} Fire damage${combat_outgoing_dmg_suffix}@{((cb_left <= 0) and (not(cb_douse)))  — the flames die out|}][/b]${combat_fort_tail}
   *line_break
   *if (cb_douse)
     *set combat_burn_doused true
