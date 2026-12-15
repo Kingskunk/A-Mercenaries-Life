@@ -26,7 +26,7 @@
         ],
         dislikes: [
           { id: "loud_boasting", label: "Loud Boasting & Bragging", cue: "Had enough of Callum Mercer's tavern bragging; shuts down fast if the player acts arrogant or loud." },
-          { id: "waking_marlow", label: "Careless Noise", cue: "Her brother sleeps downstairs; shushes sharply and pulls back if the player makes reckless noise." }
+          { id: "waking_marlow", label: "Careless Noise", cue: "On nights when her brother sleeps downstairs, she shushes sharply and pulls back if the player makes reckless noise; on nights Jonas is out late at The Split Pine, they have the store to themselves and she stops worrying about sound." }
         ],
         positiveTraits: [
           { id: "sharp_eyed", label: "Sharp-Eyed & Observant", cue: "Spots small lies and details immediately, and teases the player when they try to hide something." },
@@ -117,16 +117,27 @@
         return "Clara's Loft, Timbermouth · " + ((s.time_period === "Night" || s.time_period === "Pre-Dawn") ? "Night" : "Evening");
       },
       undressed: false,
-      reciprocity: "She invited the player up the side stair herself because she wanted honest company; she is warm, teasing, and attentive, keeping the pace quiet enough not to wake Marlow downstairs.",
+      reciprocity: function (s) {
+        if (truthy(s.cm_marlow_out)) {
+          return "She invited the player up the side stair herself because she wanted honest company; with Jonas out late at The Split Pine, she is warm, teasing, and uninhibited, laughing and speaking freely without worrying about the floorboards.";
+        }
+        return "She invited the player up the side stair herself because she wanted honest company; she is warm, teasing, and attentive, keeping the pace quiet enough not to wake Marlow downstairs.";
+      },
       scenePersona: function (s) {
         var N = s.name || "the player";
+        if (truthy(s.cm_marlow_out)) {
+          return "Tonight Jonas is out late at The Split Pine with the wagoners and the store below is dark and empty. Clara is affectionate, sharp-witted, and unhurried with " + N + ", enjoying having the whole building to themselves with no need to whisper or watch the floorboards.";
+        }
         return "Tonight is a quiet stolen hour in Clara's loft above the general store. She is affectionate, sharp-witted, and playful with " + N + ", pressing a hand to " + N + "'s mouth with a grin whenever the floorboards creak.";
       },
       setting: function (s) {
         var weather = "";
         if (s.weather === "Rain" || s.weather === "Storm") weather = " Rain patters steadily against the steep eaves above the store.";
         else if (s.weather === "Snow" || s.weather === "Sleet") weather = " Cold drafts curl around the shuttered window while sleet ticks on the shingles.";
-        return "A narrow loft under the eaves above Marlow's General Store in Timbermouth, smelling of dried apples, clean wool, and beeswax. A brass lamp glows low on a small table with two chairs beside a shuttered window overlooking the square, and a low bed sits tucked beneath the rafters." + weather + " Marlow is asleep downstairs and the front shutters are barred.";
+        var downstairs = truthy(s.cm_marlow_out)
+          ? " Jonas is out late at The Split Pine for the evening, so the store below is dark and empty and the front shutters are barred."
+          : " Marlow is asleep downstairs and the front shutters are barred.";
+        return "A narrow loft under the eaves above Marlow's General Store in Timbermouth, smelling of dried apples, clean wool, and beeswax. A brass lamp glows low on a small table with two chairs beside a shuttered window overlooking the square, and a low bed sits tucked beneath the rafters." + weather + downstairs;
       },
       formatBoon: function (rating) {
         var r = Math.max(0, Math.min(20, Math.round(Number(rating) || 0)));
@@ -148,10 +159,10 @@
         "Catch her waist by the window sill and lift her onto the edge of the mattress."
       ],
       beats: [
-        { label: "▸ Let Clara lead", prompt: "Match her quiet, teasing pace and let Clara take the lead." },
+        { label: "▸ Let Clara lead", prompt: "Match her teasing pace and let Clara take the lead." },
         { label: "Kiss her neck", prompt: "Brush her hair aside and press slow kisses along her throat and collarbone." },
-        { label: "Keep it quiet", prompt: "Hold her close and steady the rhythm whenever the floorboards creak above the storeroom." },
-        { label: "Finish together", prompt: "Bring both of you to release quietly under the wool blanket." }
+        { label: "Hold her close", prompt: "Hold her close under the eaves and steady the rhythm together." },
+        { label: "Finish together", prompt: "Bring both of you to release under the wool blanket." }
       ]
     },
 
@@ -165,6 +176,32 @@
           var m = Number(s.cm_rp_menu) || 0;
           return Number(s.cm_meal_day) !== (Number(s.campaign_day) || 1) && m >= 1 && m <= 3;
         }
+      },
+      exchange: {
+        cooldownVar: "cm_rp_gift_day",
+        cooldownDays: 3,
+        favorVar: "cm_rp_favor",
+        favorCap: 30,
+        note: "She keeps score and hates feeling beholden: if the player brings something useful or thoughtful for the loft, her tea, or her carrier's-post plans, she takes it warmly and looks for a fair way to answer it from her own pocket or the back shelves.",
+        takes: [
+          { id: "orchard_apple", max: 2, cue: "fresh apples from the road to go with her dried loft stock" },
+          { id: "grapes", max: 2, cue: "sweet fruit for the loft table" },
+          { id: "honey", max: 2, ask: true, cue: "for her oatcakes and evening tea" },
+          { id: "butter", max: 1, cue: "fresh butter to go with her rye bread" },
+          { id: "sage", max: 2, cue: "dried herb for tea or tucking into her linen chest" },
+          { id: "beeswax", max: 1, ask: true, cue: "good sealing wax for her carrier's-post plans and loft lamps" },
+          { id: "wool_muffler", max: 1, cue: "practical warmth against the drafty loft eaves" },
+          { id: "linen", max: 1, cue: "good town cloth she can sew or put by" }
+        ],
+        gives: [
+          { id: "trail_rations", max: 1, tier: "token", cue: "a twine-tied parcel of trail rations from the back shelf for the road" },
+          { id: "pitch_torch", max: 1, tier: "token", cue: "a fresh pitch torch from the store's crate for dark lanes" },
+          { id: "chalk_sticks", max: 1, tier: "token", cue: "a couple of chalk sticks from her counter tray" },
+          { id: "lamp_oil", max: 1, tier: "token", cue: "a small tin of lamp oil from the back shelf" },
+          { id: "linen_bandage", max: 1, tier: "earned", cue: "clean rolled linen binding tied with hemp twine" },
+          { id: "waxed_oilcloth", max: 1, tier: "earned", cue: "a waxed oilcloth sheet cut from the store's rolls to keep rain off gear" },
+          { id: "hemp_rope", max: 1, tier: "earned", cue: "a neat coil of hemp rope off the store rafters" }
+        ]
       },
       escalate: {
         target: "clara_loft",
@@ -207,7 +244,10 @@
       scenePersona: function (s) {
         var N = s.name || "the player";
         var canBed = root.RP_DATA.clara_talk.escalate.allowed(s);
-        return "Relaxed, observant, and warmly teasing, sharing quiet company with " + N + " above her brother's store. " + (canBed ? ("She is in the mood tonight: if " + N + " flirts or draws her toward the bed, she welcomes it eagerly.") : "She enjoys trading stories and quiet banter at the table, while keeping tonight to talk.");
+        var house = truthy(s.cm_marlow_out)
+          ? "Jonas is out late at The Split Pine tonight, so she is completely at ease with the whole store to themselves and no need to whisper."
+          : "She is sharing quiet company with " + N + " above her brother's store.";
+        return "Relaxed, observant, and warmly teasing. " + house + " " + (canBed ? ("She is in the mood tonight: if " + N + " flirts or draws her toward the bed, she welcomes it eagerly.") : "She enjoys trading stories and banter at the table, while keeping tonight to talk.");
       },
       sceneKnowledge: function (s) {
         var N = s.name || "the player";

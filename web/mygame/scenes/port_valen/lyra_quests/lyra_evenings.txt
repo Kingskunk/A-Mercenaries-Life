@@ -587,6 +587,9 @@ You stay the night, and sleep until morning.
   ${sleep_gear_note}
 
 *page_break Wake up in the morning…
+*set rp_slept false
+*set rp_active_scene "none"
+*set rp_escalated false
 *set scenery_subplace "dredge_anneth_rooms"
 *gosub le_fed
 [b]◈ ANNETH'S ROOMS[/b]
@@ -724,6 +727,8 @@ Lyra can make six things now, and there's enough in the house for three of them.
 *set rp_encounter_rating 0
 *set rp_ate_meal false
 *set rp_had_drink false
+*set rp_slept false
+*gosub_scene equipment rp_reset_exchange
 *set le_talk_eve le_eve
 *set le_rp_eve le_eve
 *set minutes_to_pass 60
@@ -752,6 +757,7 @@ Lyra can make six things now, and there's enough in the house for three of them.
 
 *comment The roleplay is cleared here and on the pages after it, never on the roleplay page itself (a Stats round trip replays that page).
 *label le_rp_after
+*gosub_scene equipment rp_settle_exchange "le_rp_gift_day" "le_rp_favor" 30
 *if (rp_ate_meal)
   *gosub le_fed
   *set le_ate true
@@ -759,6 +765,9 @@ Lyra can make six things now, and there's enough in the house for three of them.
 *set rp_had_drink false
 *if (rp_escalated)
   *goto le_rp_night
+*if (rp_slept)
+  *goto le_sleep_only
+*set rp_slept false
 *set rp_active_scene "none"
 *set scenery_subplace "dredge_anneth_rooms"
 The evening has moved on, and the fire has burned a little lower.
@@ -809,7 +818,9 @@ The evening has moved on, and the fire has burned a little lower.
 *set rp_active_scene "lyra_loft"
 *set le_rp_eve le_eve
 *set rp_escalated false
+*set rp_slept false
 *set rp_encounter_rating 0
+*gosub_scene equipment rp_reset_exchange
 *temp le_o (le_eve modulo 3)
 *if (le_o = 0)
   Lyra goes up the ladder ahead of you, two rungs at a time. By the time you're through the hatch she has hung up the lamp, and she's standing on the bed with her hands on her hips, waiting.
@@ -836,9 +847,12 @@ The evening has moved on, and the fire has burned a little lower.
   *set le_stage "lovers"
   *set le_first_day campaign_day
 *gosub le_count_night
-*set minutes_to_pass 60
-*set time_advance_call_id "le_rp_night"
-*gosub le_advance
+*if (rp_slept)
+  *gosub le_sleep_time
+*else
+  *set minutes_to_pass 60
+  *set time_advance_call_id "le_rp_night"
+  *gosub le_advance
 *temp le_rating rp_encounter_rating
 *if (rp_active_scene = "none")
   *set le_rating 0
@@ -877,24 +891,31 @@ The evening has moved on, and the fire has burned a little lower.
 *label le_rp_boon
 [b][❤️ A Night with Lyra: +1 DEX for ${le_boon_label}][/b]
 
+*if (rp_slept)
+  *goto le_sleep_plain
+
 *choice
   *if (le_plain)
     # Stay the night. [Until Morning]
+      *set rp_slept false
       *set rp_active_scene "none"
       *set rp_escalated false
       *goto le_sleep
   *if (le_plain)
     # Go home.
+      *set rp_slept false
       *set rp_active_scene "none"
       *set rp_escalated false
       *goto le_leave
   *if (not(le_plain))
     # Stay the night with her. [Until Morning]
+      *set rp_slept false
       *set rp_active_scene "none"
       *set rp_escalated false
       *goto le_sleep
   *if (not(le_plain))
     # Kiss her goodnight and find your clothes.
+      *set rp_slept false
       *set rp_active_scene "none"
       *set rp_escalated false
       *goto le_go
@@ -917,6 +938,8 @@ The evening has moved on, and the fire has burned a little lower.
 *set le_in_mood false
 *set le_talk_eve 0
 *set le_rp_eve 0
+*set le_rp_gift_day 0
+*set le_rp_favor 0
 *set le_supper_menu 0
 *set le_night_eve 0
 *set le_nights 0

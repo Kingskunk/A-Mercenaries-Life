@@ -211,6 +211,33 @@
           return Number(s.dryad_meal_day) !== (Number(s.campaign_day) || 1) && m >= 1 && m <= 3;
         }
       },
+      exchange: {
+        cooldownVar: "dryad_rp_gift_day",
+        cooldownDays: 3,
+        favorVar: "dryad_rp_favor",
+        favorCap: 30,
+        note: "She has never set foot in a human town and has no use for coin or cold iron; she is delighted by sweet mortal fruit, honey, woven cloth, glazed pottery, and bright smooth stones to hang in the oak boughs for her sprites, and gladly gathers forest herbs, wild berries, or grove-steeped balsam in return.",
+        takes: [
+          { id: "orchard_apple", max: 2, cue: "cultivated valley orchard fruit, sweeter and stranger than wild crabapples" },
+          { id: "grapes", max: 2, cue: "plump vineyard fruit she has never seen growing in the Longshade" },
+          { id: "honey", max: 2, ask: true, cue: "strained golden honey from mortal hives" },
+          { id: "beeswax", max: 1, cue: "warm, fragrant beeswax shaped by mortal hands" },
+          { id: "pottery", max: 1, cue: "a glazed mortal clay vessel; she drinks from hollowed bark cups and finds mortal craft fascinating" },
+          { id: "linen_scarf", max: 1, cue: "soft woven town cloth, curious to feel against her skin" },
+          { id: "gem_agate", max: 1, ask: true, cue: "a smooth banded stone to hang in the oak boughs for the Briarvine and Thornbranch sprites" },
+          { id: "gem_citrine", max: 1, cue: "a warm sun-colored stone that catches the light through the oak leaves" }
+        ],
+        gives: [
+          { id: "silverleaf", max: 1, tier: "token", cue: "pale silverleaf sprigs plucked beside her spring stream" },
+          { id: "oakheart_balsam", max: 1, tier: "token", cue: "fragrant resin wept by the ancient Longshade oaks" },
+          { id: "brambleberry", max: 1, tier: "token", cue: "dark wild brambleberries gathered from the briar ring" },
+          { id: "shadefern", max: 1, tier: "token", cue: "cool shadefern fronds tucked beneath the limestone overhang" },
+          { id: "acorn_truffle", max: 1, tier: "token", cue: "an earthy acorn truffle dug from around the oak's deep roots" },
+          { id: "sage", max: 1, tier: "earned", cue: "wild silver-grey sage bound with grass stems" },
+          { id: "hornwort", max: 1, tier: "earned", cue: "fresh hornwort pulled from the clear spring stream" },
+          { id: "restful_balsam", title: "Restful Balsam", value: 25, max: 1, tier: "earned", cue: "a soothing woodland balsam steeped in moss and root-sap for the road" }
+        ]
+      },
       escalate: {
         target: "fluralainn_grove",
         subplace: "longshade_fluralainns_bower",

@@ -1,0 +1,50 @@
+{
+  "_why": "Lyra escalated RP where the player already stayed the night / fell asleep (rp_slept = true): grants A Night with Lyra boon, skips the duplicate Stay the night / Go home choice, and routes straight through le_sleep_time -> le_sleep_plain to morning (refresh-safe).",
+  "scene": "port_valen/lyra_quests/lyra_evenings",
+  "label": "dev_rp_after",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "followScenes": false,
+  "refresh": true,
+  "time": "Night",
+  "day": "Tideday",
+  "rand": "high",
+  "stats": {
+    "name": "Corin",
+    "current_district": "dredge_end",
+    "campaign_day": 37,
+    "tc_finished": true,
+    "tc_fix_loom": true,
+    "cut_seen_gangways": true,
+    "le_stage": "lovers",
+    "le_nights": 1,
+    "le_eve": 37,
+    "le_mood_eve": 37,
+    "le_talk_eve": 37,
+    "le_supper_menu": 3,
+    "rp_active_scene": "lyra_supper",
+    "rp_escalated": true,
+    "rp_encounter_rating": 12,
+    "rp_ate_meal": false,
+    "rp_slept": true
+  },
+  "steps": [
+    { "absent": ["Stay the night", "Go home"] },
+    { "pick": "Wake up in the morning" },
+    { "pick": "Go out onto the landing" }
+  ],
+  "watch": ["le_nights", "le_sleeps", "rp_slept", "rp_active_scene", "rp_escalated", "campaign_day", "time_period"],
+  "expect": {
+    "status": "exit",
+    "text": ["A Night with Lyra: +1 DEX", "You stay the night, and sleep until morning.", "Lyra has gone across the landing to Ede's."],
+    "vars": {
+      "le_nights": 2,
+      "le_sleeps": 1,
+      "rp_slept": false,
+      "rp_active_scene": "none",
+      "rp_escalated": false,
+      "campaign_day": 38,
+      "time_period": "Morning"
+    }
+  }
+}

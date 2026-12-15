@@ -156,7 +156,35 @@
       kind: "talk",
       character: "lyra",
       hospitality: {
-        meal: function (s) { var m = Number(s.le_supper_menu) || 0; return m >= 1 && m <= 6; }
+        meal: function (s) { var m = Number(s.le_supper_menu) || 0; return m >= 1 && m <= 6; },
+        sleep: true
+      },
+      exchange: {
+        cooldownVar: "le_rp_gift_day",
+        cooldownDays: 3,
+        favorVar: "le_rp_favor",
+        favorCap: 30,
+        note: "She is proud and hates owing anybody: she refuses anything offered like charity or repayment, but gladly takes plain, practical things brought casually for the supper pot, Anneth's loom, Nell and Pip, or her bowstring, and looks for a fair way to send something useful back.",
+        takes: [
+          { id: "onions", max: 2, cue: "for her onion pie and stew pot" },
+          { id: "cheese", max: 2, cue: "for her onion and cheese pie or supper bread" },
+          { id: "fish", max: 2, cue: "fresh fish for her peppery fish stew" },
+          { id: "boar_meat", max: 1, cue: "good meat for the pot" },
+          { id: "honey", max: 2, cue: "a sweet treat for Nell and Pip's morning porridge or tea" },
+          { id: "wool", max: 2, cue: "fleece for Anneth's big loom that Nell is learning on" },
+          { id: "beeswax", max: 1, ask: true, cue: "for waxing her old bowstring" },
+          { id: "linen", max: 1, cue: "plain cloth for the house or Nell's work" }
+        ],
+        gives: [
+          { id: "barley_loaf", max: 1, tier: "token", cue: "bread from her board wrapped in a cloth for the road" },
+          { id: "trail_rations", max: 1, tier: "token", cue: "supper scraps and dry rations tied up for the road" },
+          { id: "pitch_torch", max: 1, tier: "token", cue: "a pitch torch from by the door for the dark gangways" },
+          { id: "tinderbox", max: 1, tier: "token", cue: "a spare flint and tinderbox she picked up cheap from Angel's junk tray" },
+          { id: "linen_bandage", max: 1, tier: "earned", cue: "clean rolled linen binding from her chest for the road" },
+          { id: "fire_arrow", max: 1, tier: "earned", cue: "a pitch-tipped arrow she fletched herself" },
+          { id: "hemp_rope", max: 1, tier: "earned", cue: "a neat coil of climbing rope from her old rooftop days" },
+          { id: "clear_head_draught", max: 1, tier: "earned", cue: "a stoppered vial of Clear-Head Draught she set aside from Angel's shelf at the Open Hand" }
+        ]
       },
       sceneScope: "The whole scene happens in her main room, at the table, the hearth or the settle. When it ends the game tidies up and the player chooses what to do next, so never have her see the player out, go to bed, or leave the room. Nobody else comes in.",
       escalate: {
@@ -234,6 +262,7 @@
       id: "lyra_loft",
       kind: "intimate",
       character: "lyra",
+      hospitality: { sleep: true },
       // This scene's own short notes in place of the character's (scene fields win): her family never comes up in the loft.
       persona: [
         "Lyra is quick, dry, stubborn and warm underneath it. She is proud and hates owing anybody.",
@@ -311,6 +340,7 @@
       id: "lyra_afterglow",
       kind: "talk",
       character: "lyra",
+      hospitality: { sleep: true },
       persona: [
         "Lyra is quick, dry, stubborn and warm underneath it. She is proud and hates owing anybody.",
         "SPEECH & VOICE: plain, quick city speech in short sentences. Teasing, blunt, swears a little. She uses the player's name. No modern slang, no poetry, no speeches.",

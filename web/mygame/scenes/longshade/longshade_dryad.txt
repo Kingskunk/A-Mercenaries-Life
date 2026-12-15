@@ -991,6 +991,7 @@ When you stir, she tightens her arm around you for a moment before letting go wi
 *set dryad_rp_talk_day campaign_day
 *set rp_ate_meal false
 *set rp_had_drink false
+*gosub_scene equipment rp_reset_exchange
 *temp ld_talk_fed false
 *if (not(dryad_meal_day = campaign_day))
   *set ld_talk_fed true
@@ -1020,6 +1021,7 @@ When you stir, she tightens her arm around you for a moment before letting go wi
 *goto ld_talk_rp_after
 
 *label ld_talk_rp_after
+*gosub_scene equipment rp_settle_exchange "dryad_rp_gift_day" "dryad_rp_favor" 30
 *temp ld_rp_week ((((campaign_day - 1) - ((campaign_day - 1) modulo 7)) / 7) + 1)
 *if (not(dryad_bond_week = ld_rp_week)) and ((not(dryad_bond_award_locked)) or (not(locked_dryad_bond_page_id = page_id)))
   *set dryad_bond (dryad_bond + 3)

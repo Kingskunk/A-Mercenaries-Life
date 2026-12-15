@@ -382,7 +382,7 @@
       id: "olives", category: "consumables", owned: "has_olives",
       weight: 0.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_olives) || 0); return "Olives" + (n > 1 ? " ×" + n : ""); },
-      description: "Small clay pot of brined green olives.",
+      description: "Small basket of brined green olives.",
       badge: "Holds off about 4 hours of hunger",
       use: true
     },
