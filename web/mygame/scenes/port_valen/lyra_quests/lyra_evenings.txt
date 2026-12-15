@@ -728,6 +728,7 @@ Lyra can make six things now, and there's enough in the house for three of them.
 *set rp_ate_meal false
 *set rp_had_drink false
 *set rp_slept false
+*set rp_extra_minutes 0
 *gosub_scene equipment rp_reset_exchange
 *set le_talk_eve le_eve
 *set le_rp_eve le_eve
@@ -757,6 +758,7 @@ Lyra can make six things now, and there's enough in the house for three of them.
 
 *comment The roleplay is cleared here and on the pages after it, never on the roleplay page itself (a Stats round trip replays that page).
 *label le_rp_after
+*gosub_scene equipment rp_apply_extra_time
 *gosub_scene equipment rp_settle_exchange "le_rp_gift_day" "le_rp_favor" 30
 *if (rp_ate_meal)
   *gosub le_fed

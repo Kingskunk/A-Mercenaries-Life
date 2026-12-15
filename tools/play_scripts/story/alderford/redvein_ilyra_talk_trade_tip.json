@@ -1,0 +1,38 @@
+{
+  "note": "Ilyra Fen Redvein RP trade tip settlement (rp.js TRADE TIP -> equipment.txt rp_settle_trade_tip): stamps if_rp_tip_day, prints Tradebook receipt, clears rp_trade_tip_* slots, and returns to The Red Lantern (refresh-safe).",
+  "scene": "alderford/redvein/old_debt",
+  "label": "rv_od_rp_talk_after",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Night",
+  "day": "Tideday",
+  "rand": "high",
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "redvein",
+    "wx_zone": "marches",
+    "ow_pos": "rv",
+    "campaign_day": 12,
+    "world_seed": 7,
+    "rv_od_ending": "soren_dead",
+    "if_rp_tip_day": 0,
+    "rp_active_scene": "ilyra_fen_talk",
+    "rp_escalated": false,
+    "rp_tab_cost": 0,
+    "rp_trade_tip_key": "af_market",
+    "rp_trade_tip_place": "Alderford"
+  },
+  "steps": [],
+  "watch": ["if_rp_tip_day", "rp_trade_tip_key", "rp_trade_tip_place", "rp_active_scene"],
+  "expect": {
+    "vars": {
+      "if_rp_tip_day": 12,
+      "rp_trade_tip_key": "none",
+      "rp_trade_tip_place": "",
+      "rp_active_scene": "none"
+    },
+    "text": ["[Tradebook updated: Alderford prices]"],
+    "status": "exit"
+  }
+}

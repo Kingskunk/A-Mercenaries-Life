@@ -1,0 +1,45 @@
+{
+  "note": "Lina supper adaptive extra time (rp.js Time spent -> equipment.txt rp_apply_extra_time): rp_extra_minutes = 60 advances clock_hour by +1 hour (19 -> 20) and resets rp_extra_minutes to 0 cleanly (refresh-safe).",
+  "scene": "hartwell/palmcote/lina_verner",
+  "label": "lv_supper_after",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Dusk",
+  "day": "Ironday",
+  "rand": "high",
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "palmcote",
+    "wx_zone": "vale",
+    "ow_pos": "pc",
+    "campaign_day": 10,
+    "clock_hour": 19,
+    "clock_minute": 0,
+    "pc_seen": true,
+    "pc_arrival_seen": true,
+    "pc_sw_stage": 5,
+    "pc_sw_finished": true,
+    "pc_sw_success": true,
+    "pc_sw_ending": "exposed",
+    "pc_sw_lina_stays": true,
+    "met_lina_verner": true,
+    "lv_first_visit_done": true,
+    "rp_active_scene": "lina_supper",
+    "rp_escalated": false,
+    "rp_ate_meal": false,
+    "rp_slept": false,
+    "rp_extra_minutes": 60
+  },
+  "steps": [],
+  "watch": ["clock_hour", "rp_extra_minutes", "rp_active_scene"],
+  "expect": {
+    "vars": {
+      "clock_hour": 20,
+      "rp_extra_minutes": 0,
+      "rp_active_scene": "none"
+    },
+    "text": ["Lina sweeps the table clean"],
+    "status": "menu"
+  }
+}

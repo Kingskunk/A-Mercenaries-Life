@@ -376,6 +376,8 @@ Both of you still smell of pine smoke, sweat, and dried blood. Ilyra pours two t
 *set rp_tab_food "none"
 *set rp_tab_drink "none"
 *set rp_tab_summary ""
+*set rp_extra_minutes 0
+*gosub_scene equipment rp_reset_trade_tip
 *set minutes_to_pass 30
 *set time_advance_call_id "rv_od_rp_talk"
 *gosub rv_od_advance_time
@@ -399,7 +401,9 @@ Both of you still smell of pine smoke, sweat, and dried blood. Ilyra pours two t
 *goto rv_od_rp_talk_after
 
 *label rv_od_rp_talk_after
+*gosub_scene equipment rp_apply_extra_time
 *gosub_scene economy rp_settle_tab
+*gosub_scene equipment rp_settle_trade_tip "if_rp_tip_day"
 *set rp_ate_meal false
 *set rp_had_drink false
 *if (rp_escalated)

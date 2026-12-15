@@ -24,6 +24,11 @@ global.addEventListener = noop;
 require(path.join(GAME, "discard-data.generated.js"));
 global.Discard = require(path.join(GAME, "discard.js"));
 require(path.join(GAME, "trade-data.generated.js"));
+require(path.join(GAME, "market-data.generated.js"));
+require(path.join(GAME, "world-data.generated.js"));
+global.World = require(path.join(GAME, "world.js"));
+global.Market = require(path.join(GAME, "market.js"));
+global.TradeBook = require(path.join(GAME, "tradebook.js"));
 require(path.join(__dirname, "rp_knowledge_load.js"))(GAME);
 require(path.join(__dirname, "rp_schedules_load.js"))(GAME);
 require(path.join(GAME, "rp-data.js"));
@@ -123,6 +128,64 @@ check("turn context notes cooldown without bracket tag rules",
 // Stray bracket tags still stripped from visible prose if a model ever emits them spontaneously
 const stray = RP.parseSceneReadyResponse("She takes the jar. [TOOK: honey] [ATE_MEAL] [SLEPT] [ACT_COMPLETE]");
 check("stray outcome tags still stripped cleanly from visible prose", stray.text === "She takes the jar." && stray.actComplete === true, JSON.stringify(stray));
+
+// Live Trade Tips (Vera Marsh & Ilyra Fen): dynamic via TradeBook + World, excludes current town & skips known markets
+const veraCfg = RP.resolveSceneConfig("vera_marsh_talk");
+const ilyraCfg = RP.resolveSceneConfig("ilyra_fen_talk");
+const sVeraOx = { campaign_day: 12, world_seed: 7, current_district: "oxworth", time_period: "Night", name: "Corin", vm_rp_tip_day: 0, trade_seen: "" };
+const tipOx = RP.resolveTradeTip(veraCfg, sVeraOx);
+check("Vera in Oxworth resolves a live neighboring market (never ox_market)",
+  !!tipOx && !tipOx.onCooldown && tipOx.key !== "ox_market" && !!tipOx.place && !!tipOx.line,
+  JSON.stringify(tipOx));
+
+const sVeraOxSeen = Object.assign({}, sVeraOx, { trade_seen: tipOx.key + "@12#1:grain=20/10" });
+const tipOxNext = RP.resolveTradeTip(veraCfg, sVeraOxSeen);
+check("Vera skips a market already in trade_seen and picks the next unknown neighbor",
+  !!tipOxNext && tipOxNext.key !== "ox_market" && tipOxNext.key !== tipOx.key,
+  JSON.stringify({ first: tipOx && tipOx.key, second: tipOxNext && tipOxNext.key }));
+
+const sVeraHt = Object.assign({}, sVeraOx, { current_district: "hartwell" });
+const tipHt = RP.resolveTradeTip(veraCfg, sVeraHt);
+check("Vera in Hartwell resolves a neighbor of ht_market (never ht_market)",
+  !!tipHt && tipHt.fromKey === "ht_market" && tipHt.key !== "ht_market",
+  JSON.stringify(tipHt));
+
+const sIlyra = { campaign_day: 12, world_seed: 7, current_district: "redvein", time_period: "Night", name: "Corin", if_rp_tip_day: 0, trade_seen: "" };
+const ilyraSpec = RP.resolveSceneOutcomesSpec(ilyraCfg, ilyraCfg, sIlyra);
+const ilyraPrompt = RP.buildOutcomeCheckPrompt(ilyraSpec, ilyraCfg, sIlyra, "Ilyra mentions prices at the next town.");
+const ilyraParsed = RP.parseOutcomeCheckResponse('{"shared_trade_tip": true}', ilyraSpec, sIlyra);
+check("Ilyra trade tip wires into outcome check prompt and parses shared_trade_tip",
+  !!ilyraSpec && !!ilyraSpec.tip && ilyraSpec.tip.key !== "rv_market" &&
+  /"shared_trade_tip"/.test(ilyraPrompt.system) &&
+  !!ilyraParsed && ilyraParsed.sharedTradeTip === true,
+  JSON.stringify({ tip: ilyraSpec && ilyraSpec.tip, parsed: ilyraParsed }));
+
+const sIlyraCool = Object.assign({}, sIlyra, { if_rp_tip_day: 11 });
+const ilyraCoolSpec = RP.resolveSceneOutcomesSpec(ilyraCfg, ilyraCfg, sIlyraCool);
+check("Ilyra trade tip cooldown disables shared_trade_tip outcome while keeping adaptive time",
+  !!ilyraCoolSpec && ilyraCoolSpec.tip === null && !!ilyraCoolSpec.time && ilyraCoolSpec.time.baseMinutes === 30,
+  JSON.stringify(ilyraCoolSpec));
+
+// Adaptive RP time spent (30m base vs 60m base, turn-count suggestion, slept zeroes extraMinutes)
+check("adaptive time suggests 0/30/90 for 30m-base talks and 0/60/120 for 60m-base talks",
+  RP.suggestExtraMinutes(ilyraCoolSpec.time, 3) === 0 &&
+  RP.suggestExtraMinutes(ilyraCoolSpec.time, 8) === 30 &&
+  RP.suggestExtraMinutes(ilyraCoolSpec.time, 16) === 90 &&
+  RP.suggestExtraMinutes(spec.time, 5) === 0 &&
+  RP.suggestExtraMinutes(spec.time, 12) === 60 &&
+  RP.suggestExtraMinutes(spec.time, 22) === 120);
+
+const sleptZero = RP.validateSceneOutcomes({ slept: true, extraMinutes: 60 }, spec, baseStats);
+const awakeExtra = RP.validateSceneOutcomes({ slept: false, extraMinutes: 60 }, spec, baseStats);
+const bogusExtra = RP.validateSceneOutcomes({ slept: false, extraMinutes: 999 }, spec, baseStats);
+check("validateSceneOutcomes enforces allowed extraMinutes values and zeroes when slept",
+  sleptZero.extraMinutes === 0 && awakeExtra.extraMinutes === 60 && bogusExtra.extraMinutes === 0,
+  JSON.stringify({ sleptZero: sleptZero.extraMinutes, awakeExtra: awakeExtra.extraMinutes, bogusExtra: bogusExtra.extraMinutes }));
+
+const sysIlyra1 = RP.buildSystemPrompt(ilyraCfg, sIlyra);
+const sysIlyra2 = RP.buildSystemPrompt(ilyraCfg, Object.assign({}, sIlyra, { trade_seen: "af_market@12#1:grain=20/10", if_rp_tip_day: 11 }));
+check("tradeTip system prompt stays byte-identical regardless of trade_seen or cooldown (cache-safe)",
+  sysIlyra1 === sysIlyra2 && /ROAD & MARKET WORD/.test(sysIlyra1));
 
 console.log(fails ? "\n" + fails + " check(s) failed." : "\nAll checks passed.");
 process.exit(fails ? 1 : 0);

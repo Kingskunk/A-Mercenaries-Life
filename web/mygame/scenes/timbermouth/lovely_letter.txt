@@ -846,6 +846,7 @@ The narrow loft under the eaves smells of dried apples, clean wool, and beeswax,
 *set cm_rp_talk_day campaign_day
 *set rp_ate_meal false
 *set rp_had_drink false
+*set rp_extra_minutes 0
 *gosub_scene equipment rp_reset_exchange
 *temp cm_talk_fed false
 *if (not(cm_meal_day = campaign_day))
@@ -878,6 +879,7 @@ The narrow loft under the eaves smells of dried apples, clean wool, and beeswax,
 
 *label cm_talk_rp_after
 *set scenery_subplace "timbermouth_clara_loft"
+*gosub_scene equipment rp_apply_extra_time
 *gosub_scene equipment rp_settle_exchange "cm_rp_gift_day" "cm_rp_favor" 30
 *if (rp_ate_meal) and (not(cm_meal_day = campaign_day))
   *set cm_meal_day campaign_day

@@ -7186,3 +7186,49 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
 
 *gosub rp_reset_exchange
 *return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment ROLEPLAY TRADE TIP (2026-12-15)
+*comment rp.js writes rp_trade_tip_key / rp_trade_tip_place on confirm exit;
+*comment this settler updates stats.trade_seen via TradeBook, stamps the cooldown day, prints a receipt, and clears the slots.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label rp_reset_trade_tip
+*set rp_trade_tip_key "none"
+*set rp_trade_tip_place ""
+*return
+
+*label rp_settle_trade_tip
+*params rst_day_var
+*if ((rp_trade_tip_key = "none") or (rp_trade_tip_key = ""))
+  *return
+*set rp_exch_day_var rst_day_var
+*set rp_exch_allowed false
+*script var k = String(stats.rp_trade_tip_key || ""), dv = String(stats.rp_exch_day_var || ""), day = Number(stats.campaign_day) || 1, TB = (typeof window !== "undefined" && window.TradeBook) ? window.TradeBook : (typeof globalThis !== "undefined" ? globalThis.TradeBook : null); if (k && k !== "none") { if (TB && TB.parseSeen && TB.priceEntry && TB.markHeard && TB.serializeSeen) { var seen = TB.parseSeen(stats.trade_seen); var p = TB.priceEntry(k, day, stats); TB.markHeard(seen, k, day, p); stats.trade_seen = TB.serializeSeen(seen); if (TB.placeName) stats.rp_trade_tip_place = TB.placeName(k); } if (dv && Object.prototype.hasOwnProperty.call(stats, dv)) stats[dv] = day; stats.rp_exch_allowed = true; }
+*if ((rp_exch_allowed) and (not(rp_trade_tip_place = "")))
+  [b][Tradebook updated: ${rp_trade_tip_place} prices][/b]
+
+*gosub rp_reset_trade_tip
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment ROLEPLAY ADAPTIVE EXTRA TIME (2026-12-15)
+*comment rp.js writes rp_extra_minutes (0, 30, 60, 90, 120) on confirm exit;
+*comment this helper advances the clock once (skipped when rp_slept is true) and resets to 0 for refresh safety.
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+*label rp_apply_extra_time
+*if (rp_extra_minutes <= 0)
+  *return
+*if (rp_slept)
+  *set rp_extra_minutes 0
+  *return
+*temp raet_m rp_extra_minutes
+*if (raet_m > 180)
+  *set raet_m 180
+*set rp_extra_minutes 0
+*set hours_to_pass 0
+*set minutes_to_pass raet_m
+*set time_advance_call_id "rp_extra_time"
+*gosub_scene calendar advance_time
+*return

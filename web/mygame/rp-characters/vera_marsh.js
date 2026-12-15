@@ -217,8 +217,17 @@
     vera_marsh_talk: {
       id: "vera_marsh_talk",
       kind: "talk",
+      baseMinutes: 30,
       hospitality: {
         drink: true
+      },
+      tradeTip: {
+        fromKey: function (s) {
+          return s.current_district === "hartwell" ? "ht_market" : "ox_market";
+        },
+        cooldownVar: "vm_rp_tip_day",
+        cooldownDays: 3,
+        note: "she runs a hide and tallow brokerage and hears fresh freight rates from Hartwell counting-houses and cattle drovers"
       },
       character: "vera_marsh",
       // Location-aware scope: Hartwell parlor (hartwell_terrace.txt) vs Oxworth loft room (vera_marsh.txt).

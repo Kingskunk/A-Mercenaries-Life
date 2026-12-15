@@ -184,6 +184,32 @@
           return Number(s.hc_meal_day) !== (Number(s.campaign_day) || 1) && m >= 1 && m <= 3;
         }
       },
+      exchange: {
+        cooldownVar: "hc_rp_gift_day",
+        cooldownDays: 3,
+        favorVar: "hc_rp_favor",
+        favorCap: 30,
+        note: "She hates anything that feels like a tavern-patron coin transaction; she warmly accepts small kitchen comforts, remedies for Old Bess, or town cloth brought casually, and loves sending the player off with Old Bess's baking, kitchen scraps, or useful mill supplies.",
+        takes: [
+          { id: "grapes", max: 2, cue: "sweet road fruit she rarely sees in Marlcross" },
+          { id: "honey", max: 2, ask: true, cue: "for Old Bess's evening tea and Hanna's baking" },
+          { id: "salt", max: 2, cue: "good kitchen salt for Old Bess's pantry" },
+          { id: "sage", max: 2, cue: "dried kitchen herb for Old Bess's stove and tea" },
+          { id: "warming_liniment", max: 1, ask: true, cue: "for Old Bess's seventy-year-old joints and Hanna's sore shoulders after hauling trays" },
+          { id: "linen_scarf", max: 1, cue: "clean town cloth to wear over her shoulders" },
+          { id: "wool_sash", max: 1, cue: "warm woven sash from down the road" },
+          { id: "linen", max: 1, cue: "good town linen for shifts or kitchen aprons" }
+        ],
+        gives: [
+          { id: "orchard_apple", max: 1, tier: "token", cue: "a crisp orchard apple from Old Bess's garden wicket" },
+          { id: "barley_loaf", max: 1, tier: "token", cue: "a warm country loaf from Old Bess's oven wrapped in linen" },
+          { id: "trail_rations", max: 1, tier: "token", cue: "a cold meat pasty and rye bread wrapped in kitchen cloth for the road" },
+          { id: "cheese", max: 1, tier: "token", cue: "a wedge of hard Marlcross farm cheese" },
+          { id: "butter", max: 1, tier: "earned", cue: "a small crock of fresh salted Marlcross butter" },
+          { id: "linen_bandage", max: 1, tier: "earned", cue: "clean kitchen linen torn and rolled neat for road scrapes" },
+          { id: "hemp_rope", max: 1, tier: "earned", cue: "a sturdy length of hemp rope from the mill loft" }
+        ]
+      },
       character: "hanna_croft",
       sceneScope: "The whole scene happens up in the windmill's sack loft beside the loading shutter and the stacked grain sacks. When it ends, the player steps away from the shutter and Hanna folds her linen cloth into her basket, so never have her climb down the ladder, walk the player down the ridge, or leave the loft during the talk.",
       escalate: {

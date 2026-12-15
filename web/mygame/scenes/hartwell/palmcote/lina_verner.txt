@@ -213,6 +213,7 @@ You look around: whitewashed walls, a pot on the fire, herbs hanging from the be
 *set rp_ate_meal false
 *set rp_had_drink false
 *set rp_slept false
+*set rp_extra_minutes 0
 *gosub_scene equipment rp_reset_exchange
 *temp lv_supper_fed false
 *if ((not(lv_meal_day = campaign_day)) and (not(time_period = "Pre-Dawn")))
@@ -251,6 +252,7 @@ You look around: whitewashed walls, a pot on the fire, herbs hanging from the be
 *comment The scene is cleared here, on the page after the roleplay, never on the roleplay page itself (a Stats round trip replays that page).
 *label lv_supper_after
 *set scenery_subplace "palmcote_verner_cottage"
+*gosub_scene equipment rp_apply_extra_time
 *gosub_scene equipment rp_settle_exchange "lv_rp_gift_day" "lv_rp_favor" 30
 *if ((rp_ate_meal) and (not(lv_meal_day = campaign_day)))
   *set lv_meal_day campaign_day

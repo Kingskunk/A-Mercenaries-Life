@@ -529,6 +529,7 @@
         var scopeLines = scope ? ["- SCENE SCOPE: " + scope, talkEnd] : [talkEnd];
         scopeLines = scopeLines.concat(menuPromptLines(cfg, s));
         scopeLines = scopeLines.concat(exchangePromptLines(cfg, s));
+        scopeLines = scopeLines.concat(tradeTipPromptLines(cfg, s));
         var esc = resolveEscalation(cfg, s);
         if (esc && esc.allowed) {
           return [
@@ -574,8 +575,124 @@
       if (!hosp.meal && !hosp.drink && !hosp.sleep) hosp = null;
     }
     var ex = resolveExchange(baseCfg, s);
-    if (!hosp && !ex) return null;
-    return { hosp: hosp, ex: ex };
+    var tip = resolveTradeTip(baseCfg, s);
+    var activeTip = (tip && !tip.onCooldown) ? tip : null;
+    var time = resolveAdaptiveTime(baseCfg, s);
+    if (!hosp && !ex && !activeTip && !time) return null;
+    return { hosp: hosp, ex: ex, tip: activeTip, time: time };
+  }
+
+  /*
+   * ADAPTIVE RP TIME SPENT (2026-12-15). Keeps each scene's existing base entry duration untouched (30m or 60m)
+   * and suggests extra minutes from user turn count (editable in Scene Outcomes; defaults to 0 on any fallback
+   * or when slept is checked). equipment.txt rp_apply_extra_time applies it once on *_after.
+   */
+  function resolveAdaptiveTime(cfg, s) {
+    if (!cfg || cfg.kind !== "talk" || cfg.adaptiveTime === false || cfg.id === "lyra_afterglow") return null;
+    var baseMin = Number(cfg.baseMinutes) === 30 ? 30 : 60;
+    var options = baseMin === 30
+      ? [
+        { extra: 0, label: "Short (~30 min)" },
+        { extra: 30, label: "Normal (~1 hour)" },
+        { extra: 90, label: "Long (~2 hours)" }
+      ]
+      : [
+        { extra: 0, label: "Normal (~1 hour)" },
+        { extra: 60, label: "Long (~2 hours)" },
+        { extra: 120, label: "Very long (~3 hours)" }
+      ];
+    return { baseMinutes: baseMin, options: options };
+  }
+
+  function suggestExtraMinutes(timeSpec, userTurnCount) {
+    if (!timeSpec) return 0;
+    var n = Math.max(0, Number(userTurnCount) || 0);
+    if (timeSpec.baseMinutes === 30) {
+      if (n >= 14) return 90;
+      if (n >= 6) return 30;
+      return 0;
+    }
+    if (n >= 20) return 120;
+    if (n >= 10) return 60;
+    return 0;
+  }
+
+  /*
+   * LIVE TRADE TIP (2026-12-15). A talk scene with `tradeTip: { fromKey, cooldownVar, cooldownDays, note }`
+   * queries window.TradeBook + window.World dynamically for the nearest neighboring open market the player
+   * does not hold in stats.trade_seen (never the current settlement, and automatically picks up any new
+   * markets or trade goods with zero manual lists). Confirmed in Scene Outcomes at exit; equipment.txt
+   * rp_settle_trade_tip writes the fresh prices into stats.trade_seen and stamps the cooldown day.
+   */
+  function resolveTradeTip(cfg, s) {
+    var raw = cfg && cfg.tradeTip;
+    if (typeof raw === "function") raw = raw(s);
+    if (!raw || typeof raw !== "object") return null;
+    var fromKey = typeof raw.fromKey === "function" ? raw.fromKey(s) : raw.fromKey;
+    if (!fromKey) return null;
+    var cooldownVar = raw.cooldownVar ? String(raw.cooldownVar) : "";
+    var cooldownDays = Math.max(0, Number(raw.cooldownDays !== undefined ? raw.cooldownDays : 3) || 0);
+    var today = Math.max(1, Number(s && s.campaign_day) || 1);
+    var lastDay = cooldownVar ? (Number(s && s[cooldownVar]) || 0) : 0;
+    var onCooldown = cooldownDays > 0 && lastDay > 0 && (today - lastDay) < cooldownDays;
+    var G = typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : {});
+    var TB = G.TradeBook || null;
+    var Wd = G.World || null;
+    var MD = G.MARKET_DEFS || null;
+    var TD = G.TRADE_DATA || null;
+    if (!TB || !TB.parseSeen || !TB.choose) return null;
+    var seen = TB.parseSeen(s && s.trade_seen);
+    var picks = TB.choose(seen, fromKey, 1);
+    if (!picks || !picks.length) return null;
+    var pick = picks[0];
+    var key = pick.key;
+    var place = TB.placeName ? TB.placeName(key) : key;
+    var line = TB.tidbit ? TB.tidbit(key, today, s || {}) : "";
+    if (!line && Wd && Wd.derive && MD && MD[key]) {
+      var seed = Number(s && s.world_seed) || 1;
+      var def = Wd.derive(MD[key], today, seed);
+      var items = (TD && TD.items) || {};
+      var bestId = "";
+      var bestMove = 0;
+      Object.keys(def.goods || {}).sort().forEach(function (id) {
+        var g = def.goods[id];
+        if (!g || g.fixed || g.unstocked || !items[id]) return;
+        var r = Number(g.worldRatio) || 1;
+        var move = Math.log(r > 0 ? r : 1);
+        if (Math.abs(move) > Math.abs(bestMove)) { bestMove = move; bestId = id; }
+      });
+      if (bestId && Math.abs(bestMove) >= 0.08) {
+        var nm = String(items[bestId].title || bestId).toLowerCase();
+        line = bestMove > 0
+          ? ("At " + place + ", the price of " + nm + " is running high right now.")
+          : ("At " + place + ", the price of " + nm + " is running low right now.");
+      } else {
+        line = "Wagoners coming through from " + place + " have been trading fresh road prices.";
+      }
+    }
+    return {
+      fromKey: fromKey,
+      cooldownVar: cooldownVar,
+      cooldownDays: cooldownDays,
+      onCooldown: onCooldown,
+      key: key,
+      place: place,
+      mode: pick.mode,
+      line: line,
+      note: raw.note ? String(raw.note) : ""
+    };
+  }
+
+  function tradeTipPromptLines(cfg, s) {
+    var raw = cfg && cfg.tradeTip;
+    if (typeof raw === "function") raw = raw(s);
+    if (!raw || typeof raw !== "object") return [];
+    var note = raw.note ? String(raw.note) : "";
+    return [
+      "- ROAD & MARKET WORD: She hears fresh prices and road news from nearby settlements" +
+      (note ? " (" + note + ")" : "") +
+      ". If this turn's context includes a trade tip she heard, she may share it naturally in character if talk turns to roads, prices, or business — never as a guidebook recital or game prompt, and never invent market prices that are not in this turn's context."
+    ];
   }
 
   /*
@@ -805,10 +922,22 @@
     var r = (raw && typeof raw === "object") ? raw : {};
     var hosp = spec && spec.hosp;
     var ex = spec && spec.ex;
+    var tip = spec && spec.tip;
+    var time = spec && spec.time;
+    var sleptVal = !!(hosp && hosp.sleep && (r.slept || r.stayed_night));
+    var extraMin = 0;
+    if (time && !sleptVal) {
+      var rawExtra = Number(r.extraMinutes !== undefined ? r.extraMinutes : r.extra_minutes) || 0;
+      for (var ti = 0; ti < time.options.length; ti++) {
+        if (time.options[ti].extra === rawExtra) { extraMin = rawExtra; break; }
+      }
+    }
     var out = {
       ateMeal: !!(hosp && hosp.meal && (r.ateMeal || r.ate_meal)),
       hadDrink: !!(hosp && hosp.drink && (r.hadDrink || r.had_drink)),
-      slept: !!(hosp && hosp.sleep && (r.slept || r.stayed_night)),
+      slept: sleptVal,
+      sharedTradeTip: !!(tip && !tip.onCooldown && (r.sharedTradeTip || r.shared_trade_tip)),
+      extraMinutes: extraMin,
       tookId: "",
       tookTitle: "",
       tookQty: 0,
@@ -851,6 +980,7 @@
     var P = playerRef(baseCfg, s);
     var hosp = spec && spec.hosp;
     var ex = spec && spec.ex;
+    var tip = spec && spec.tip;
     var rules = [];
     var keys = [];
     if (hosp && hosp.meal) {
@@ -878,6 +1008,10 @@
         rules.push("- gave_id: ONLY if " + C + " actually handed over one of these items for " + P + " to keep and take away (not merely serving supper at the table). Allowed items: " +
           ex.gives.map(function (it) { return it.id + " (" + it.title + ")"; }).join(", ") + ".");
       }
+    }
+    if (tip && !tip.onCooldown) {
+      keys.push('"shared_trade_tip": true|false');
+      rules.push("- shared_trade_tip: true ONLY if " + C + " actually shared road or market news/prices about " + tip.place + " during this scene.");
     }
     var sys = [
       "You are a strict RPG state auditor. Read the finished roleplay transcript and determine ONLY which concrete outcomes actually happened in the scene.",
@@ -1377,6 +1511,14 @@
       }
       if (exLines.length) {
         out.push("ITEM EXCHANGE THIS VISIT:\n" + exLines.map(function (l) { return "- " + l; }).join("\n"));
+      }
+    }
+    var tip = resolveTradeTip(cfg, s);
+    if (tip) {
+      if (tip.onCooldown) {
+        out.push("TRADE TIP SHE HEARD THIS VISIT:\n- She already passed along her latest road and market word recently and has no fresh prices to report today.");
+      } else {
+        out.push("TRADE TIP SHE HEARD THIS VISIT:\n- About " + tip.place + " (she may share this naturally in character if talk turns to roads, prices, or business; sharing it updates the player's Tradebook): " + tip.line);
       }
     }
     var namedSched = buildNamedWeekdaySchedule(cfg, s, focusParts);
@@ -2108,6 +2250,9 @@
   RP.computeTab = computeTab;
   RP.purseCopper = purseCopper;
   RP.resolveExchange = resolveExchange;
+  RP.resolveTradeTip = resolveTradeTip;
+  RP.resolveAdaptiveTime = resolveAdaptiveTime;
+  RP.suggestExtraMinutes = suggestExtraMinutes;
   RP.resolveSceneOutcomesSpec = resolveSceneOutcomesSpec;
   RP.exchangeAvailability = exchangeAvailability;
   RP.validateSceneOutcomes = validateSceneOutcomes;
@@ -3112,6 +3257,18 @@
         st.rp_gave_qty = o.gaveQty || 0;
         st.rp_gave_earned = !!o.gaveEarned;
       }
+      if (spec.tip) {
+        if (!spec.tip.onCooldown && o.sharedTradeTip) {
+          st.rp_trade_tip_key = spec.tip.key;
+          st.rp_trade_tip_place = spec.tip.place;
+        } else {
+          st.rp_trade_tip_key = "none";
+          st.rp_trade_tip_place = "";
+        }
+      }
+      if (spec.time) {
+        st.rp_extra_minutes = o.slept ? 0 : (Number(o.extraMinutes) || 0);
+      }
     }
 
     function advanceChoiceScriptPage() {
@@ -3130,6 +3287,7 @@
       var o = validateSceneOutcomes(outcomes, spec, st);
       var hosp = spec.hosp;
       var ex = spec.ex;
+      var tip = spec.tip;
       var who = companionRef(baseCfg, st);
       var checks = [];
       if (hosp && hosp.meal) {
@@ -3140,6 +3298,9 @@
       }
       if (hosp && hosp.sleep) {
         checks.push('<label class="rp-outcome-check"><input type="checkbox" data-outcome="slept"' + (o.slept ? ' checked' : '') + '><span>Stayed the night (slept)</span></label>');
+      }
+      if (tip && !tip.onCooldown) {
+        checks.push('<label class="rp-outcome-check"><input type="checkbox" data-outcome="sharedTradeTip"' + (o.sharedTradeTip ? ' checked' : '') + '><span>Trade tip: ' + esc(tip.place) + ' (update Tradebook)</span></label>');
       }
       var selects = [];
       if (ex && ex.takes.length) {
@@ -3170,6 +3331,17 @@
           (o.canGiveToday
             ? (o.availableGives.length ? gaveOpts.join("") : '<option value="">None available</option>')
             : '<option value="">On cooldown today</option>') +
+          '</select></label>'
+        );
+      }
+      if (spec.time && spec.time.options && spec.time.options.length) {
+        var timeOpts = spec.time.options.map(function (opt) {
+          return '<option value="' + esc(String(opt.extra)) + '"' + (o.extraMinutes === opt.extra ? ' selected' : '') + '>' + esc(opt.label) + '</option>';
+        });
+        selects.push(
+          '<label class="rp-outcome-field"><span>Time spent:</span>' +
+          '<select class="rp-select rp-outcome-select" data-outcome="extraMinutes"' + (o.slept ? ' disabled' : '') + '>' +
+          (o.slept ? '<option value="0">Until morning (slept)</option>' : timeOpts.join("")) +
           '</select></label>'
         );
       }
@@ -3247,6 +3419,8 @@
             if (field === "ateMeal") cur.ateMeal = !!el.checked;
             else if (field === "hadDrink") cur.hadDrink = !!el.checked;
             else if (field === "slept") cur.slept = !!el.checked;
+            else if (field === "sharedTradeTip") cur.sharedTradeTip = !!el.checked;
+            else if (field === "extraMinutes") cur.extraMinutes = Number(el.value) || 0;
             else if (field === "took") {
               var parts = String(el.value || "").split(":");
               cur.tookId = parts[0] || "";
@@ -3256,8 +3430,8 @@
             }
             session.memReview.outcomes = validateSceneOutcomes(cur, spec, statsNow());
             saveActiveSession(inputEl.value);
-            if (field === "took") {
-              // Changing what was given can unlock/lock earned rewards in the Received dropdown.
+            if (field === "took" || field === "slept") {
+              // Changing what was given can unlock/lock earned rewards; toggling slept disables/enables Time spent.
               renderMemReviewCard(session.memReview, nextBtn);
             }
           });
@@ -3342,7 +3516,10 @@
         : Promise.resolve(null);
 
       var transcriptText = (meta && meta.transcript) ? meta.transcript : memoryTranscript(baseCfg, st);
-      var outcomePromise = (spec && getServerUrl())
+      var userTurns = (session.turns || []).filter(function (t) { return t && t.role === "user"; }).length;
+      var defaultExtra = (spec && spec.time) ? suggestExtraMinutes(spec.time, userTurns) : 0;
+      var needsLlmAudit = !!(spec && (spec.hosp || spec.ex || spec.tip));
+      var outcomePromise = (needsLlmAudit && getServerUrl())
         ? (function () {
           var op = buildOutcomeCheckPrompt(spec, baseCfg, st, transcriptText);
           return dispatchRpGenerate(
@@ -3352,15 +3529,17 @@
             300,
             "Outcomes"
           ).then(function (res) {
-            if (res && res.status === "SUCCESS" && res.text) {
-              return parseOutcomeCheckResponse(res.text, spec, statsNow()) || validateSceneOutcomes(null, spec, statsNow());
-            }
-            return validateSceneOutcomes(null, spec, statsNow());
+            var parsed = (res && res.status === "SUCCESS" && res.text)
+              ? parseOutcomeCheckResponse(res.text, spec, statsNow())
+              : null;
+            var out = parsed || validateSceneOutcomes(null, spec, statsNow());
+            if (spec && spec.time && !out.slept) out.extraMinutes = defaultExtra;
+            return validateSceneOutcomes(out, spec, statsNow());
           }).catch(function () {
-            return validateSceneOutcomes(null, spec, statsNow());
+            return validateSceneOutcomes({ extraMinutes: defaultExtra }, spec, statsNow());
           });
         })()
-        : Promise.resolve(spec ? validateSceneOutcomes(null, spec, st) : null);
+        : Promise.resolve(spec ? validateSceneOutcomes({ extraMinutes: defaultExtra }, spec, st) : null);
 
       Promise.all([memPromise, outcomePromise]).then(function (both) {
         if (mySeq !== session.memReviewSeq) return;

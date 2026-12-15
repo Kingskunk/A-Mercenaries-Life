@@ -93,6 +93,8 @@
 *set vm_rp_talk_day campaign_day
 *set rp_ate_meal false
 *set rp_had_drink false
+*set rp_extra_minutes 0
+*gosub_scene equipment rp_reset_trade_tip
 *set minutes_to_pass 30
 *set time_advance_call_id "vm_rp_talk"
 *gosub_scene hartwell/oxworth/oxworth ox_walk_time
@@ -114,6 +116,8 @@
 
 *label vm_rp_talk_after
 *set scenery_subplace "village_inn_room"
+*gosub_scene equipment rp_apply_extra_time
+*gosub_scene equipment rp_settle_trade_tip "vm_rp_tip_day"
 *if (rp_had_drink)
   *set tavern_item_cost_copper 0
   *set tavern_item_hp_heal 0

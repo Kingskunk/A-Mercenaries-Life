@@ -1159,6 +1159,8 @@ She hooks the shutter half open over the nighttime grainfields and nods to a clo
 *set hc_rp_talk_day campaign_day
 *set rp_ate_meal false
 *set rp_had_drink false
+*set rp_extra_minutes 0
+*gosub_scene equipment rp_reset_exchange
 *temp hc_talk_fed false
 *if (not(hc_meal_day = campaign_day))
   *set hc_talk_fed true
@@ -1188,6 +1190,8 @@ She hooks the shutter half open over the nighttime grainfields and nods to a clo
 
 *label hc_talk_after
 *set scenery_subplace "marlcross_windmill"
+*gosub_scene equipment rp_apply_extra_time
+*gosub_scene equipment rp_settle_exchange "hc_rp_gift_day" "hc_rp_favor" 30
 *if ((rp_ate_meal) and (not(hc_meal_day = campaign_day)))
   *set hc_meal_day campaign_day
   *set tavern_item_cost_copper 0
@@ -1379,6 +1383,8 @@ The brass lantern burns low on the bushel measure, and the stone loft stays quie
 *set hc_tryst_week 0
 *set hc_tryst_eve 0
 *set hc_rp_talk_day 0
+*set hc_rp_gift_day 0
+*set hc_rp_favor 0
 *set hc_rp_menu 0
 *set hc_rp_page 0
 *set wait_lock_reason ""

@@ -1,0 +1,40 @@
+{
+  "note": "Vera Marsh Oxworth RP trade tip settlement (rp.js TRADE TIP -> equipment.txt rp_settle_trade_tip): stamps vm_rp_tip_day, prints Tradebook receipt, and clears rp_trade_tip_* slots (refresh-safe).",
+  "scene": "hartwell/oxworth/vera_marsh",
+  "label": "vm_rp_talk_after",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Night",
+  "day": "Marketday",
+  "rand": "high",
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "current_district": "oxworth",
+    "wx_zone": "vale",
+    "ow_pos": "rn2",
+    "campaign_day": 12,
+    "world_seed": 7,
+    "ox_hh_finished": true,
+    "ox_hh_ending": "exposed_to_bram",
+    "vm_here": true,
+    "vm_rp_tip_day": 0,
+    "rp_active_scene": "vera_marsh_talk",
+    "rp_escalated": false,
+    "rp_had_drink": false,
+    "rp_trade_tip_key": "ht_market",
+    "rp_trade_tip_place": "Hartwell"
+  },
+  "steps": [],
+  "watch": ["vm_rp_tip_day", "rp_trade_tip_key", "rp_trade_tip_place", "rp_active_scene"],
+  "expect": {
+    "vars": {
+      "vm_rp_tip_day": 12,
+      "rp_trade_tip_key": "none",
+      "rp_trade_tip_place": "",
+      "rp_active_scene": "none"
+    },
+    "text": ["[Tradebook updated: Hartwell prices]", "Vera sets her empty cup beside the candle"],
+    "status": "menu"
+  }
+}
