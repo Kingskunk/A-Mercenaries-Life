@@ -1,0 +1,44 @@
+{
+ "scene": "ruins/deep_ashstone_barrow",
+ "label": "dab_r5_fight",
+ "preset": "Vanguard Line Fighter",
+ "weather": "Clear",
+ "time": "Morning",
+ "day": "Ironday",
+ "refresh": true,
+ "seed": 6,
+ "_why": "THE DRAUGR'S UNDEAD FORTITUDE (2026-12-15): the Standing Stones fight gives the draugr the zombie's trait. Dropped to 0 by an ordinary hit, he makes the Constitution save and, on this seed, stays up at 1 HP.",
+ "stats": {
+  "name": "Corin",
+  "hp_max": 250,
+  "hp_current": 250,
+  "character_level": 4,
+  "dg_in_run": true,
+  "dg_table": "deep_ashstone_barrow",
+  "dg_lit_here": true,
+  "dg_pos": "dab_r5",
+  "combat_opens_engaged": true
+ },
+ "steps": [
+  {
+   "pick": "Attack with your",
+   "set": {
+    "combat_enemy1_hp": 1,
+    "combat_enemy_hp": 1
+   }
+  }
+ ],
+ "watch": [
+  "combat_enemy1_hp",
+  "combat_enemy1_ability_3"
+ ],
+ "expect": {
+  "text": [
+   "Undead Fortitude: the draugr makes a Constitution save",
+   "keeps standing with 1 HP"
+  ],
+  "vars": {
+   "combat_enemy1_hp": 1
+  }
+ }
+}
