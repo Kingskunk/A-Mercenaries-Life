@@ -248,6 +248,8 @@
   *set aem_morale "fearless"
 *if (aem_type = "skeleton_archer")
   *set aem_morale "fearless"
+*if (aem_type = "young_mimic")
+  *set aem_morale "fearless"
 *comment GEN:END enemy_morale_map
 *set {(("combat_enemy" & aem_slot) & "_morale")} aem_morale
 *return
@@ -317,6 +319,8 @@
   *set aect_value "undead"
 *if (aect_type = "skeleton_archer")
   *set aect_value "undead"
+*if (aect_type = "young_mimic")
+  *set aect_value "monstrosity"
 *comment GEN:END enemy_creature_type_map
 *if (aect_slot = 1)
   *set combat_enemy_creature_type aect_value
@@ -596,6 +600,8 @@
   *gosub apply_type_skeleton
 *if (combat_apply_type = "skeleton_archer")
   *gosub apply_type_skeleton_archer
+*if (combat_apply_type = "young_mimic")
+  *gosub apply_type_young_mimic
 *comment GEN:END enemy_type_dispatch
 *gosub assign_enemy_behavior_profile combat_apply_slot combat_apply_type
 *gosub assign_enemy_size combat_apply_slot combat_apply_type
@@ -1215,6 +1221,37 @@
 *set {(apt_p & "sidearm_dmg_type")} "piercing"
 *set {(apt_p & "vulnerable_types")} "bludgeoning"
 *set {(apt_p & "immune_types")} "poison"
+*return
+
+*label apply_type_young_mimic
+*comment Young Mimic (level 3 solo tuning, 2026-12-16): 39 HP, AC 12, +4 to hit. Opens with Pseudopod (1d8+2 bludgeoning + Grapple DC 12, no escape disadvantage), then prioritises Bite (1d8+2 piercing + 1d4 acid) with Advantage from Grappler while the target is grappled. Acid and Prone Immunity.
+*comment One block for every slot: apt_p is the bare combat_enemy_ prefix for slot 1 and combat_enemyN_ for the rest.
+*temp apt_p "combat_enemy_"
+*if (combat_apply_slot > 1)
+  *set apt_p (("combat_enemy" & combat_apply_slot) & "_")
+*set {(apt_p & "name")} "Young Mimic"
+*set {(apt_p & "hp")} 39
+*set {(apt_p & "max_hp")} 39
+*set {(apt_p & "ac")} 12
+*set {(apt_p & "dmg_dice_sides")} 8
+*set {(apt_p & "epithet")} "the mimic"
+*set {(apt_p & "dmg_type")} "piercing"
+*comment Its special move is an assigned ability (3.4a): the type default in ability slot 3, loaded into move2_* by combat_abilities ability_refresh_variant.
+*gosub_scene combat_abilities ability_type_default "mimic_pseudopod"
+*gosub_scene combat_abilities ability_type_second "mimic_acid_bite"
+*gosub_scene combat_abilities ability_type_third "grappler"
+*set {(apt_p & "prof")} 2
+*set {(("combat_enemy" & combat_apply_slot) & "_prof")} 2
+*set {(("combat_enemy" & combat_apply_slot) & "_resolve")} 0
+*gosub apply_ability_score_range apt_p "strength" 15 15
+*gosub apply_ability_score_range apt_p "dexterity" 12 12
+*gosub apply_ability_score_range apt_p "constitution" 15 15
+*gosub apply_ability_score_range apt_p "intelligence" 5 5
+*gosub apply_ability_score_range apt_p "wisdom" 13 13
+*gosub apply_ability_score_range apt_p "charisma" 8 8
+*gosub apply_derived_combat_bonuses apt_p
+*set {(apt_p & "immune_types")} "acid"
+*set {(apt_p & "immune_prone")} true
 *return
 *comment GEN:END enemy_type_labels
 

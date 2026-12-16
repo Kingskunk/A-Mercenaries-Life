@@ -34,6 +34,7 @@
 *set ability_fact_cond_name ""
 *set ability_fact_cond_icon ""
 *set ability_fact_effect ""
+*set ability_fact_full_atk false
 *if (afl_id = "bleeding_cut")
   *set ability_fact_name "Bleeding Cut"
   *set ability_fact_kind "attack_variant"
@@ -101,6 +102,10 @@
   *set ability_fact_src "spider_web"
   *set ability_fact_save "dexterity"
   *set ability_fact_save_dc 13
+*if (afl_id = "grappler")
+  *set ability_fact_name "Grappler"
+  *set ability_fact_kind "trait"
+  *set ability_fact_uses (0 - 1)
 *if (afl_id = "grave_frost")
   *set ability_fact_name "Grave Frost"
   *set ability_fact_kind "on_hit_rider"
@@ -128,6 +133,25 @@
   *set ability_fact_dmg_type "bludgeoning"
   *set ability_fact_cond_name "Off-Balance"
   *set ability_fact_cond_icon "🌀"
+*if (afl_id = "mimic_acid_bite")
+  *set ability_fact_name "Acidic Bite"
+  *set ability_fact_kind "on_hit_rider"
+  *set ability_fact_uses (0 - 1)
+  *set ability_fact_dmg_dice_sides 4
+  *set ability_fact_dmg_bonus 0
+  *set ability_fact_dmg_type "acid"
+*if (afl_id = "mimic_pseudopod")
+  *set ability_fact_name "Pseudopod"
+  *set ability_fact_kind "attack_variant"
+  *set ability_fact_uses (0 - 1)
+  *set ability_fact_chance 100
+  *set ability_fact_dmg_dice_sides 8
+  *set ability_fact_dmg_bonus 2
+  *set ability_fact_dmg_type "bludgeoning"
+  *set ability_fact_cond_name "Grappled"
+  *set ability_fact_cond_icon "✊"
+  *set ability_fact_escape_dc 12
+  *set ability_fact_full_atk true
 *if (afl_id = "multiattack")
   *set ability_fact_name "Multiattack"
   *set ability_fact_kind "extra_attack"
@@ -475,6 +499,15 @@
 *set {(ats_p & "ability_uses_2")} ability_fact_uses
 *return
 
+*comment A type's third ability (enemy_catalog.json third_ability, 2026-12-16), in slot 1: e.g. the Young Mimic's Grappler trait alongside Pseudopod (slot 3) and Acid Bite (slot 2).
+*label ability_type_third
+*params att_id
+*temp att_p (("combat_enemy" & combat_apply_slot) & "_")
+*gosub ability_facts_load att_id
+*set {(att_p & "ability_1")} att_id
+*set {(att_p & "ability_uses_1")} ability_fact_uses
+*return
+
 *comment ATTACK VARIANT (3.4a step 3): loads the first attack_variant ability this enemy slot holds into the slot's special-move fields (move2_*), which the rest of the
 *comment engine reads as it always has (combat_ai.txt fight_pick_enemy_move rolls the chance; the sync, the sidearm and the prose are unchanged). The to-hit is the body's
 *comment attack bonus without its ability modifier (atk_bonus minus dmg_bonus: proficiency, plus any attack override), so it follows the body and its overrides. With no
@@ -493,13 +526,17 @@
     *if (ability_fact_kind = "attack_variant")
       *set arv_done true
       *set {(arv_p & "move2_chance")} ability_fact_chance
-      *set {(arv_p & "move2_atk_bonus")} ({(arv_p & "atk_bonus")} - {(arv_p & "dmg_bonus")})
+      *if (ability_fact_full_atk)
+        *set {(arv_p & "move2_atk_bonus")} {(arv_p & "atk_bonus")}
+      *else
+        *set {(arv_p & "move2_atk_bonus")} ({(arv_p & "atk_bonus")} - {(arv_p & "dmg_bonus")})
       *set {(arv_p & "move2_dmg_dice_sides")} ability_fact_dmg_dice_sides
       *set {(arv_p & "move2_dmg_bonus")} ability_fact_dmg_bonus
       *set {(arv_p & "move2_dmg_type")} ability_fact_dmg_type
       *set {(arv_p & "move2_inflicts_condition")} true
       *set {(arv_p & "move2_condition_name")} ability_fact_cond_name
       *set {(arv_p & "move2_condition_icon")} ability_fact_cond_icon
+      *set {(arv_p & "move2_escape_dc")} ability_fact_escape_dc
   *set arv_k + 1
   *goto ability_refresh_variant_loop
 *return

@@ -29,7 +29,7 @@ var ABILITY_BOOK = JSON.parse(fs.readFileSync(path.join(__dirname, "ability_book
 
 // ---------------------------------------------------------------- validation
 var ABILITIES = ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"];
-var CREATURE_TYPES = { humanoid: 1, beast: 1, plant: 1, undead: 1, giant: 1 };
+var CREATURE_TYPES = { humanoid: 1, beast: 1, plant: 1, undead: 1, giant: 1, monstrosity: 1 };
 var SIZES = { small: 1, medium: 1, large: 1 };
 var REACH = { touch: 1, short: 1, medium: 1, long: 1 };
 var MORALE = { fearless: 1, steady: 1, normal: 1, skittish: 1 };
@@ -76,6 +76,7 @@ types.forEach(function (t) {
   if (t.move2 !== undefined) bad(t, "move2 is retired: name an attack_variant in tools/ability_book.json as default_ability");
   if (t.default_ability !== undefined && !ABILITY_BOOK[t.default_ability]) bad(t, "default_ability '" + t.default_ability + "' is not in tools/ability_book.json");
   if (t.second_ability !== undefined && !ABILITY_BOOK[t.second_ability]) bad(t, "second_ability '" + t.second_ability + "' is not in tools/ability_book.json");
+  if (t.third_ability !== undefined && !ABILITY_BOOK[t.third_ability]) bad(t, "third_ability '" + t.third_ability + "' is not in tools/ability_book.json");
   if (t.sidearm) {
     var s = t.sidearm;
     var SAVE_ABILITIES = ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"];
@@ -134,6 +135,7 @@ function genTypeLabel(t) {
     L.push("*gosub_scene combat_abilities ability_type_default " + q(t.default_ability));
   }
   if (t.second_ability !== undefined) L.push("*gosub_scene combat_abilities ability_type_second " + q(t.second_ability));
+  if (t.third_ability !== undefined) L.push("*gosub_scene combat_abilities ability_type_third " + q(t.third_ability));
   // Proficiency before the derived bonuses (apply_derived_combat_bonuses adds it to the attack roll). Slot 1's is also written to its numbered
   // combat_enemy1_ slot, where Intimidate reads it, like resolve.
   L.push(set("prof", t.proficiency));
@@ -166,6 +168,7 @@ function genTypeLabel(t) {
   if (t.vulnerable) L.push(set("vulnerable_types", q(t.vulnerable)));
   if (t.immune) L.push(set("immune_types", q(t.immune)));
   if (t.resist) L.push(set("resist_types", q(t.resist)));
+  if (t.immune_prone) L.push(set("immune_prone", "true"));
   if (t.stun) {
     L.push(set("inflicts_stun", "true"));
     L.push(set("stun_name", q(t.stun.name)));

@@ -1,0 +1,50 @@
+{
+  "_why": "YOUNG MIMIC + GRAPPLED (2026-12-16): launches the Young Mimic from the Dev Hub at level 3 (39 HP, AC 12, +4, Acid & Prone Immunity, Pseudopod Grapple DC 12, Bite +1d4 acid, Grappler advantage), verifies stats, grapple movement lock, Break Free, and refresh safety.",
+  "scene": "dev_hub",
+  "label": "dev_combat_test_hub",
+  "preset": "Vanguard Line Fighter",
+  "seed": 3,
+  "refresh": true,
+  "stats": {
+    "name": "Corin",
+    "armor_class": 12
+  },
+  "steps": [
+    { "pick": "Take Level 2" },
+    { "pick": "Take Level 3" },
+    { "pick": "History", "optional": true },
+    { "pick": "Young Mimic" },
+    { "pick": "End your turn", "optional": true },
+    { "pick": "End your turn", "optional": true },
+    { "pick": "[Break Free]", "optional": true },
+    { "pick": "Attack with your", "optional": true },
+    { "pick": "End your turn", "optional": true }
+  ],
+  "watch": [
+    "combat_enemy1_name",
+    "combat_enemy1_max_hp",
+    "combat_enemy1_ac",
+    "combat_enemy1_immune_types",
+    "combat_enemy1_immune_prone",
+    "combat_enemy1_ability_1",
+    "combat_enemy1_ability_2",
+    "combat_enemy1_ability_3",
+    "combat_player_grappled",
+    "combat_player_grappled_dc"
+  ],
+  "expect": {
+    "text": [
+      "Young Mimic: HP 39/39 (AC 12)"
+    ],
+    "vars": {
+      "combat_enemy1_name": "Young Mimic",
+      "combat_enemy1_max_hp": 39,
+      "combat_enemy1_ac": 12,
+      "combat_enemy1_immune_types": "acid",
+      "combat_enemy1_immune_prone": true,
+      "combat_enemy1_ability_1": "grappler",
+      "combat_enemy1_ability_2": "mimic_acid_bite",
+      "combat_enemy1_ability_3": "mimic_pseudopod"
+    }
+  }
+}

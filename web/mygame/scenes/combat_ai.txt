@@ -1623,30 +1623,34 @@
   *set combat_enemy_inflicts_condition false
   *set combat_enemy_condition_name ""
   *set combat_enemy_condition_icon ""
-  *if (combat_active_target > 0)
-    *temp fpm_lockname (("combat_enemy_move2_locked_" & combat_active_target))
-    *if (not(locked_combat_enemy_move2_page_id = page_id))
-      *set combat_enemy_move2_locked_1 false
-      *set combat_enemy_move2_locked_2 false
-      *set combat_enemy_move2_locked_3 false
-      *set combat_enemy_move2_locked_4 false
-      *set combat_enemy_move2_locked_5 false
-      *set combat_enemy_move2_locked_6 false
-      *set locked_combat_enemy_move2_page_id page_id
-    *temp fpm_already_locked {fpm_lockname}
-    *temp fpm_vname (("combat_enemy" & combat_active_target) & "_move2_picked")
-    *if (fpm_already_locked)
-      *set combat_enemy_move2_used {fpm_vname}
+  *temp fpm_skip_grapple false
+  *if ((combat_enemy_move2_condition_name = "Grappled") and (combat_player_grappled > 0))
+    *set fpm_skip_grapple true
+  *if (not(fpm_skip_grapple))
+    *if (combat_active_target > 0)
+      *temp fpm_lockname (("combat_enemy_move2_locked_" & combat_active_target))
+      *if (not(locked_combat_enemy_move2_page_id = page_id))
+        *set combat_enemy_move2_locked_1 false
+        *set combat_enemy_move2_locked_2 false
+        *set combat_enemy_move2_locked_3 false
+        *set combat_enemy_move2_locked_4 false
+        *set combat_enemy_move2_locked_5 false
+        *set combat_enemy_move2_locked_6 false
+        *set locked_combat_enemy_move2_page_id page_id
+      *temp fpm_already_locked {fpm_lockname}
+      *temp fpm_vname (("combat_enemy" & combat_active_target) & "_move2_picked")
+      *if (fpm_already_locked)
+        *set combat_enemy_move2_used {fpm_vname}
+      *else
+        *temp fpm_roll 0
+        *rand fpm_roll 1 100
+        *set combat_enemy_move2_used (fpm_roll <= combat_enemy_move2_chance)
+        *set {fpm_vname} combat_enemy_move2_used
+        *set {fpm_lockname} true
     *else
       *temp fpm_roll 0
       *rand fpm_roll 1 100
       *set combat_enemy_move2_used (fpm_roll <= combat_enemy_move2_chance)
-      *set {fpm_vname} combat_enemy_move2_used
-      *set {fpm_lockname} true
-  *else
-    *temp fpm_roll 0
-    *rand fpm_roll 1 100
-    *set combat_enemy_move2_used (fpm_roll <= combat_enemy_move2_chance)
   *if (combat_enemy_move2_used)
     *set combat_enemy_atk_bonus combat_enemy_move2_atk_bonus
     *set combat_enemy_dmg_dice_sides combat_enemy_move2_dmg_dice_sides
@@ -1655,6 +1659,9 @@
     *set combat_enemy_inflicts_condition combat_enemy_move2_inflicts_condition
     *set combat_enemy_condition_name combat_enemy_move2_condition_name
     *set combat_enemy_condition_icon combat_enemy_move2_condition_icon
+    *comment A grapple attack variant (e.g. Mimic Pseudopod) does not carry the primary Bite's on-hit acid rider.
+    *if (combat_enemy_move2_condition_name = "Grappled")
+      *set combat_enemy_extra_dmg_dice_sides 0
 *return
 
 *comment ============================================================================

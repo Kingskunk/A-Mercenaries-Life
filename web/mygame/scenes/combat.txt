@@ -145,6 +145,9 @@
     *set {(("combat_enemy" & fss_i) & "_restrained")} 0
     *set {(("combat_enemy" & fss_i) & "_restrained_dc")} 0
     *set {(("combat_enemy" & fss_i) & "_restrained_src")} ""
+    *set {(("combat_enemy" & fss_i) & "_grappled")} 0
+    *set {(("combat_enemy" & fss_i) & "_grappled_dc")} 0
+    *set {(("combat_enemy" & fss_i) & "_grappled_src")} ""
     *set {(("combat_enemy" & fss_i) & "_paralyzed")} 0
     *set {(("combat_enemy" & fss_i) & "_paralyzed_dc")} 0
     *set {(("combat_enemy" & fss_i) & "_paralyzed_src")} ""
@@ -217,6 +220,9 @@
     *set {(("combat_ally" & fss_i) & "_restrained")} 0
     *set {(("combat_ally" & fss_i) & "_restrained_dc")} 0
     *set {(("combat_ally" & fss_i) & "_restrained_src")} ""
+    *set {(("combat_ally" & fss_i) & "_grappled")} 0
+    *set {(("combat_ally" & fss_i) & "_grappled_dc")} 0
+    *set {(("combat_ally" & fss_i) & "_grappled_src")} ""
     *set {(("combat_ally" & fss_i) & "_paralyzed")} 0
     *set {(("combat_ally" & fss_i) & "_paralyzed_dc")} 0
     *set {(("combat_ally" & fss_i) & "_paralyzed_src")} ""
@@ -574,12 +580,14 @@
 *set combat_enemy1_move2_inflicts_condition combat_enemy_move2_inflicts_condition
 *set combat_enemy1_move2_condition_name combat_enemy_move2_condition_name
 *set combat_enemy1_move2_condition_icon combat_enemy_move2_condition_icon
+*set combat_enemy1_move2_escape_dc combat_enemy_move2_escape_dc
 *comment Slot 1's special move comes from its abilities (3.4a), now that its attack bonus and overrides are final.
 *gosub_scene combat_abilities ability_refresh_variant "combat_enemy1_"
 *gosub_scene combat_abilities ability_refresh_rider "combat_enemy1_"
 *set combat_enemy1_resist_types combat_enemy_resist_types
 *set combat_enemy1_vulnerable_types combat_enemy_vulnerable_types
 *set combat_enemy1_immune_types combat_enemy_immune_types
+*set combat_enemy1_immune_prone combat_enemy_immune_prone
 *set combat_enemy1_nonmagic combat_enemy_nonmagic
 *set combat_enemy1_nonmagic_silvered combat_enemy_nonmagic_silvered
 *set combat_enemy1_nonmagic_adamantine combat_enemy_nonmagic_adamantine
@@ -1512,6 +1520,7 @@
 *set combat_enemy_move2_inflicts_condition false
 *set combat_enemy_move2_condition_name ""
 *set combat_enemy_move2_condition_icon ""
+*set combat_enemy_move2_escape_dc 0
 *set combat_enemy_move2_used false
 *set combat_enemy_used_sidearm false
 *set combat_flavor_enemy_move2_hit ""
@@ -1568,6 +1577,7 @@
 *set combat_enemy_resist_types ""
 *set combat_enemy_vulnerable_types ""
 *set combat_enemy_immune_types ""
+*set combat_enemy_immune_prone false
 *set combat_enemy_nonmagic ""
 *set combat_enemy_nonmagic_silvered false
 *set combat_enemy_nonmagic_adamantine false
@@ -1678,6 +1688,11 @@
   *set {(fc_p & "restrained")} 0
   *set {(fc_p & "restrained_dc")} 0
   *set {(fc_p & "restrained_src")} ""
+  *set {(fc_p & "grappled")} 0
+  *set {(fc_p & "grappled_dc")} 0
+  *set {(fc_p & "grappled_src")} ""
+  *set {(fc_p & "move2_escape_dc")} 0
+  *set {(fc_p & "immune_prone")} false
   *set {(fc_p & "paralyzed")} 0
   *set {(fc_p & "paralyzed_dc")} 0
   *set {(fc_p & "paralyzed_src")} ""
@@ -1921,6 +1936,9 @@
   *set {(("combat_ally" & fc_a_i) & "_restrained")} 0
   *set {(("combat_ally" & fc_a_i) & "_restrained_dc")} 0
   *set {(("combat_ally" & fc_a_i) & "_restrained_src")} ""
+  *set {(("combat_ally" & fc_a_i) & "_grappled")} 0
+  *set {(("combat_ally" & fc_a_i) & "_grappled_dc")} 0
+  *set {(("combat_ally" & fc_a_i) & "_grappled_src")} ""
   *set {(("combat_ally" & fc_a_i) & "_paralyzed")} 0
   *set {(("combat_ally" & fc_a_i) & "_paralyzed_dc")} 0
   *set {(("combat_ally" & fc_a_i) & "_paralyzed_src")} ""
@@ -2041,6 +2059,9 @@
 *set combat_player_restrained 0
 *set combat_player_restrained_dc 0
 *set combat_player_restrained_src ""
+*set combat_player_grappled 0
+*set combat_player_grappled_dc 0
+*set combat_player_grappled_src ""
 *set combat_player_prone false
 *set combat_player_stood_round 0
 *set combat_player_fell_round 0
@@ -2256,9 +2277,11 @@
 *set combat_enemy_move2_inflicts_condition {(fti_p & "move2_inflicts_condition")}
 *set combat_enemy_move2_condition_name {(fti_p & "move2_condition_name")}
 *set combat_enemy_move2_condition_icon {(fti_p & "move2_condition_icon")}
+*set combat_enemy_move2_escape_dc {(fti_p & "move2_escape_dc")}
 *set combat_enemy_resist_types {(fti_p & "resist_types")}
 *set combat_enemy_vulnerable_types {(fti_p & "vulnerable_types")}
 *set combat_enemy_immune_types {(fti_p & "immune_types")}
+*set combat_enemy_immune_prone {(fti_p & "immune_prone")}
 *set combat_enemy_nonmagic {(fti_p & "nonmagic")}
 *set combat_enemy_nonmagic_silvered {(fti_p & "nonmagic_silvered")}
 *set combat_enemy_nonmagic_adamantine {(fti_p & "nonmagic_adamantine")}
@@ -4348,6 +4371,11 @@
 *set {(fres_p & "restrained")} 0
 *set {(fres_p & "restrained_dc")} 0
 *set {(fres_p & "restrained_src")} ""
+*set {(fres_p & "grappled")} 0
+*set {(fres_p & "grappled_dc")} 0
+*set {(fres_p & "grappled_src")} ""
+*set {(fres_p & "move2_escape_dc")} 0
+*set {(fres_p & "immune_prone")} false
 *set {(fres_p & "restrain_page")} 0
 *set {(fres_p & "restrain_res")} 0
 *set {(fres_p & "paralyzed")} 0
@@ -4477,9 +4505,11 @@
   *set combat_enemy1_move2_inflicts_condition combat_enemy_move2_inflicts_condition
   *set combat_enemy1_move2_condition_name combat_enemy_move2_condition_name
   *set combat_enemy1_move2_condition_icon combat_enemy_move2_condition_icon
+  *set combat_enemy1_move2_escape_dc combat_enemy_move2_escape_dc
   *set combat_enemy1_resist_types combat_enemy_resist_types
   *set combat_enemy1_vulnerable_types combat_enemy_vulnerable_types
   *set combat_enemy1_immune_types combat_enemy_immune_types
+  *set combat_enemy1_immune_prone combat_enemy_immune_prone
   *set combat_enemy1_nonmagic combat_enemy_nonmagic
   *set combat_enemy1_nonmagic_silvered combat_enemy_nonmagic_silvered
   *set combat_enemy1_nonmagic_adamantine combat_enemy_nonmagic_adamantine
@@ -5076,7 +5106,7 @@
   *if ((not(cae_still_ok)) or (player_oa_used))
     *set absorb_elements_armed false
 *comment RESTRAINED (3.4): a restrained player's speed is 0. The movement left this round is held, not spent, and Break Free hands it back.
-*if ((combat_player_restrained > 0) and (combat_player_moves_left > 0))
+*if (((combat_player_restrained > 0) or (combat_player_grappled > 0)) and (combat_player_moves_left > 0))
   *set combat_player_moves_held combat_player_moves_left
   *set combat_player_moves_left 0
 *comment Re-syncs the HUD-picked target here too, not just at turn start or after a kill (fight_check_enemy_hp) --
@@ -5136,7 +5166,7 @@
 *comment granted it (combat_leap_page), so a replay of that page prints it again without granting twice.
 *if (((feature_dread_ambusher) and (combat_round = 1)) and (not(combat_leap_granted)))
   *set combat_leap_granted true
-  *if (((((not(combat_player_on_difficult_terrain)) and (combat_player_restrained <= 0)) and (combat_player_slowed <= 0)) and ((combat_player_pinned <= 0) and (combat_player_hobbled <= 0))) and (not(combat_player_stood_round = combat_round)))
+  *if (((((not(combat_player_on_difficult_terrain)) and ((combat_player_restrained <= 0) and (combat_player_grappled <= 0))) and (combat_player_slowed <= 0)) and ((combat_player_pinned <= 0) and (combat_player_hobbled <= 0))) and (not(combat_player_stood_round = combat_round)))
     *set combat_player_moves_left + 1
     *set combat_leap_page page_id
 *if (combat_leap_page = page_id)
@@ -5148,7 +5178,7 @@
 *comment STEADY AIM (rogue level 3, PHB'24; 2026-11-22): after it, Speed 0 until the turn ends, so this round's movement is gone.
 *if ((combat_steady_round > 0) and (combat_steady_round = combat_round))
   *set combat_player_moves_left 0
-*if ((combat_player_restrained > 0) and (combat_player_moves_left > 0))
+*if (((combat_player_restrained > 0) or (combat_player_grappled > 0)) and (combat_player_moves_left > 0))
   *set combat_player_moves_held combat_player_moves_left
   *set combat_player_moves_left 0
 *comment Shield's +5 reaches the player's printed AC only after the reaction has actually fired. While it is
@@ -5343,6 +5373,9 @@
 *if (combat_player_restrained > 0)
   *line_break
   [b][⛓️ Restrained — you cannot move][/b]
+*elseif (combat_player_grappled > 0)
+  *line_break
+  [b][✊ Grappled (DC ${combat_player_grappled_dc}): you cannot move][/b]
 *elseif ((combat_steady_round > 0) and (combat_steady_round = combat_round))
   *line_break
   [b][🎯 Holding your ground: no movement this turn][/b]
@@ -5719,7 +5752,7 @@
   *set chm_cost_text ", spending a spell slot (${spell_slots_1} left)"
 *temp combat_can_rage false
 *comment EAGLE HEART (the Wild Heart, 2026-11-21): whether a Dash is allowed right now (the plain Dash's own bars, less its action cost), for the Eagle Rage and its bonus action.
-*temp combat_eagle_dash_ok (((((not(combat_player_on_difficult_terrain)) and (combat_player_restrained <= 0)) and (combat_player_slowed <= 0)) and ((combat_player_pinned <= 0) and (combat_player_hobbled <= 0))) and (not(combat_player_stood_round = combat_round)))
+*temp combat_eagle_dash_ok (((((not(combat_player_on_difficult_terrain)) and ((combat_player_restrained <= 0) and (combat_player_grappled <= 0))) and (combat_player_slowed <= 0)) and ((combat_player_pinned <= 0) and (combat_player_hobbled <= 0))) and (not(combat_player_stood_round = combat_round)))
 *if (((character_class = "barbarian") and (not(is_raging))) and (barbarian_rage_uses > 0))
   *set combat_can_rage true
 *comment Blade Ward (2024 rules): an action cantrip with concentration up to 1 minute (10 rounds).
@@ -5860,7 +5893,7 @@
 *comment and a flat three-way `and` chain is a parse error, not a wrong answer.
 *comment Restrained (3.4): no Disengage while held, since there is no movement to protect.
 *comment Pinned and Hobbled (3.3): no Disengage either.
-*if ((((combat_player_actions_left > 0) or (combat_cunning)) and (not(combat_player_disengaged))) and (((combat_player_restrained <= 0) and (combat_player_pinned <= 0)) and (combat_player_hobbled <= 0)))
+*if ((((combat_player_actions_left > 0) or (combat_cunning)) and (not(combat_player_disengaged))) and ((((combat_player_restrained <= 0) and (combat_player_grappled <= 0)) and (combat_player_pinned <= 0)) and (combat_player_hobbled <= 0)))
   *set combat_can_disengage true
 *temp combat_can_break_off false
 *comment A fight that cannot be left (combat_no_flee, the Burning Grove) never offers Break off.
@@ -7439,6 +7472,23 @@
       *line_break
       *goto fight_action_spent
 
+  *if ((combat_player_actions_left > 0) and ((combat_player_grappled > 0) and (combat_player_restrained <= 0)))
+    # [b][ACTION][/b] [b][Break Free][/b] Wrench loose from the grapple.@{show_stat_hints  [Athletics / Acrobatics vs. DC ${combat_player_grappled_dc}]|}
+      *if (not(combat_break_free_locked)) or (not(locked_combat_break_free_page_id = page_id))
+        *set combat_break_free_v 1
+        *rand combat_break_free_v 1 3
+        *gosub_scene dice_engine roll_skill_check combat_player_grappled_dc "athletics" "" "acrobatics" "" "" ""
+        *set combat_break_free_success check_success
+        *if (combat_break_free_success)
+          *gosub_scene combat_dice condition_end "combat_player_" "grappled"
+          *set combat_player_moves_left combat_player_moves_held
+          *set combat_player_moves_held 0
+        *set combat_break_free_locked true
+        *set locked_combat_break_free_page_id page_id
+      *gosub_scene combat_prose flavor_break_free
+      *line_break
+      *goto fight_action_spent
+
   *if ((combat_player_actions_left > 0) and (combat_player_burning > 0))
     # [b][ACTION][/b] [b][Put Out the Flames][/b] Beat out the fire on you.
       *comment BURNING (2026-11-23): the action ends the fire, no roll, as an enemy's or an ally's choice to douse does. A fixed-value set, so a replay changes nothing.
@@ -7486,6 +7536,10 @@
         *set combat_shove_success check_success
         *if (combat_shove_success)
           *gosub_scene combat_movement combat_shift_target_range combat_active_target "away"
+          *if (combat_player_grappled_src = (("combat_enemy" & combat_active_target) & "_"))
+            *gosub_scene combat_dice condition_end "combat_player_" "grappled"
+            *set combat_player_moves_left combat_player_moves_held
+            *set combat_player_moves_held 0
           *gosub fight_sync_target_in
           *gosub_scene combat_movement combat_range_name combat_enemy_range
           *set combat_shove_to_name combat_range_display_name
@@ -7649,7 +7703,7 @@
       *goto fight_move_spent
 
   *comment Slowed (an enemy's Ray of Frost, 3.6 step 2): no Dash until the player has taken their next turn, as for an enemy.
-  *if ((((((combat_player_actions_left > 0) or (combat_cunning)) and (not(combat_player_on_difficult_terrain))) and (combat_player_restrained <= 0)) and (((combat_player_slowed <= 0) and (combat_player_pinned <= 0)) and (combat_player_hobbled <= 0))) and ((not(combat_player_stood_round = combat_round)) and (not((combat_steady_round > 0) and (combat_steady_round = combat_round)))))
+  *if ((((((combat_player_actions_left > 0) or (combat_cunning)) and (not(combat_player_on_difficult_terrain))) and ((combat_player_restrained <= 0) and (combat_player_grappled <= 0))) and (((combat_player_slowed <= 0) and (combat_player_pinned <= 0)) and (combat_player_hobbled <= 0))) and ((not(combat_player_stood_round = combat_round)) and (not((combat_steady_round > 0) and (combat_steady_round = combat_round)))))
     # [b][@{combat_cunning BONUS ACTION|ACTION}][/b] [b][Dash][/b] Push yourself for extra ground this turn@{combat_cunning .|, giving up anything else.}
       *comment Dash, RAW (2026-09-28): spends the action, grants ONE extra combat_player_moves_left, so a player
       *comment starting more than one tier out can close/open two tiers this turn -- at the cost of the action, so
@@ -15806,8 +15860,9 @@ ${fes_banner}
         *line_break
         *set combat_turn_advanced_this_page true
         *goto cnt_ally_tail
-      *elseif (combat_player_restrained > 0)
+      *elseif ((combat_player_restrained > 0) or (combat_player_grappled > 0))
         *gosub_scene combat_dice condition_end "combat_player_" "restrained"
+        *gosub_scene combat_dice condition_end "combat_player_" "grappled"
         $!{cnt_h_ep} tears at what holds you until it gives.
         *line_break
         [b][🤝 ${cnt_h_name} helps — you are free][/b]
@@ -16799,6 +16854,22 @@ ${fes_banner}
 *set combat_enemy2_name_override "Swordsman (Rear)"
 *set combat_enemy2_epithet_override "the rear swordsman"
 *set combat_enemy2_range 2
+*goto fight_library
+
+*label fight_dev_young_mimic_test
+*comment Dev-hub only (dev_hub.txt dev_combat_test_hub). Young Mimic (39 HP, AC 12, +4): Pseudopod (1d8+2 bludgeoning + Grapple DC 12), Bite (1d8+2 piercing + 1d4 acid), Grappler, Acid and Prone Immunity. Indoor fixed lane matching One Door Too Many.
+*set combat_is_nonlethal false
+*set combat_open_sky false
+*set combat_player_can_die false
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_type "chokepoint"
+*set combat_terrain1_position 1
+*set combat_terrain2_type "cover"
+*set combat_terrain2_position 2
+*set combat_terrain3_type "difficult"
+*set combat_terrain3_position 5
+*set combat_lib_1 "young_mimic"
+*set combat_enemy_range 1
 *goto fight_library
 
 *label fight_dev_frost_giant_test

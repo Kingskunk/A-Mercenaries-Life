@@ -1069,6 +1069,13 @@ ${combat_player_dmg_roll_banner}
     *if (combat_player_restrained > 0)
       *set combat_enemy_advantage true
       *set cea_def_restrained true
+    *comment Grappler trait (2026-12-16): advantage on attacks against a grappled target (e.g. Young Mimic).
+    *temp cea_def_grappled false
+    *if ((combat_player_grappled > 0) and (combat_active_target > 0))
+      *gosub_scene combat_abilities ability_has_trait combat_active_target "grappler"
+      *if (ability_has_trait_result)
+        *set combat_enemy_advantage true
+        *set cea_def_grappled true
     *comment Paralyzed (3.5): attacks against a paralyzed creature have advantage (and a hit from within reach is a critical hit, below).
     *temp cea_def_paralyzed false
     *if (combat_player_paralyzed > 0)
@@ -1172,6 +1179,8 @@ ${combat_player_dmg_roll_banner}
         *set cea_adv_label " (Advantage — Prone)"
       *elseif (cea_def_restrained)
         *set cea_adv_label " (Advantage — Restrained)"
+      *elseif (cea_def_grappled)
+        *set cea_adv_label " (Advantage: Grappler)"
       *elseif (cea_def_metal)
         *set cea_adv_label " (Advantage — Metal Armor)"
       *elseif (cea_def_off_guard)
@@ -1733,6 +1742,13 @@ ${combat_player_dmg_roll_banner}
     *if ({(reao_ap & "restrained")} > 0)
       *set combat_enemy_advantage true
       *set reao_def_restrained true
+    *comment Grappler trait (2026-12-16): advantage on attacks against a grappled ally.
+    *temp reao_def_grappled false
+    *if (({(reao_ap & "grappled")} > 0) and (combat_active_target > 0))
+      *gosub_scene combat_abilities ability_has_trait combat_active_target "grappler"
+      *if (ability_has_trait_result)
+        *set combat_enemy_advantage true
+        *set reao_def_grappled true
     *comment Paralyzed (3.5): advantage against a paralyzed ally, and a melee hit on one is a critical hit (below).
     *temp reao_def_paralyzed false
     *if ({(reao_ap & "paralyzed")} > 0)
@@ -1793,6 +1809,8 @@ ${combat_player_dmg_roll_banner}
         *set reao_adv_label " (Advantage — Paralyzed)"
       *elseif (reao_def_prone)
         *set reao_adv_label " (Advantage — Prone)"
+      *elseif (reao_def_grappled)
+        *set reao_adv_label " (Advantage: Grappler)"
       *elseif (reao_def_restrained)
         *set reao_adv_label " (Advantage — Restrained)"
       *elseif (reao_def_off_guard)
@@ -2114,6 +2132,8 @@ ${combat_player_dmg_roll_banner}
 
 *label prone_apply
 *params pra_prefix
+*if ({(pra_prefix & "immune_prone")})
+  *return
 *set {(pra_prefix & "prone")} true
 *set combat_conc_ended_banner ""
 *gosub concentration_end_incapacitated pra_prefix
@@ -3278,6 +3298,10 @@ ${combat_player_dmg_roll_banner}
   *comment The shared Blinded condition (as the Blindness spell's, with no save to end it early): one round off at the end of the bearer's turn.
   *set move_cond_id "blinded"
   *set move_cond_rounds 1
+*elseif (mcl_name = "Grappled")
+  *comment Grappled (2026-12-16): holds until Break Free (Athletics/Acrobatics vs escape DC), shove, or the grappler falls.
+  *set move_cond_id "grappled"
+  *set move_cond_rounds 99
 *return
 
 *comment Applies a condition-on-hit to the bearer mca_prefix, from enemy slot mca_slot. Sets move_cond_applied (false for a name not converted yet).
@@ -3292,6 +3316,10 @@ ${combat_player_dmg_roll_banner}
   *set mca_dc combat_round
   *comment A fresh hit restarts it: the old copy (and its round and attacker) goes first, since condition_apply keeps the longer of two.
   *gosub condition_end mca_prefix move_cond_id
+*elseif (move_cond_id = "grappled")
+  *set mca_dc combat_enemy_move2_escape_dc
+  *if (mca_dc <= 0)
+    *set mca_dc 12
 *gosub condition_apply mca_prefix move_cond_id move_cond_rounds mca_dc (("combat_enemy" & mca_slot) & "_")
 *return
 
@@ -3314,6 +3342,8 @@ ${combat_player_dmg_roll_banner}
 *gosub move_cond_clear_one mct_p "off_guard" mct_src mct_dead
 *gosub move_cond_clear_one mct_p "dazed" mct_src mct_dead
 *gosub move_cond_clear_one mct_p "off_balance" mct_src mct_dead
+*if (mct_dead)
+  *gosub move_cond_clear_one mct_p "grappled" mct_src mct_dead
 *return
 
 *label move_cond_clear_one

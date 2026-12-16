@@ -272,6 +272,8 @@
         [b][${combat_enemy_condition_icon} Bleeding — 2 damage at the start of each of your turns][/b]
       *elseif (combat_enemy_condition_name = "Blinded")
         [b][${combat_enemy_condition_icon} Blinded][/b]
+      *elseif (combat_enemy_condition_name = "Grappled")
+        [b][${combat_enemy_condition_icon} Grappled (DC ${combat_player_grappled_dc}): you cannot move, Break Free to escape][/b]
       *else
         [b][${combat_enemy_condition_icon} ${combat_enemy_condition_name} — disadvantage on your next attack][/b]
     *if (combat_stun_inflicted)
@@ -2689,6 +2691,8 @@
   *gosub flavor_type_skeleton_archer
 *if (fft_type = "skeleton_archer_dagger")
   *gosub flavor_type_skeleton_archer_dagger
+*if (fft_type = "young_mimic")
+  *gosub flavor_type_young_mimic
 *return
 
 *label flavor_ally_dagger
@@ -3238,6 +3242,43 @@
 *if (fft_v = 8)
   *set fft_hit "$!{combat_enemy_epithet} chops the club down at an angle, and it glances off your raised arm into your collarbone, so cold it burns."
   *set fft_miss "$!{combat_enemy_epithet} chops the club down at an angle, but you turn your shoulder and it scrapes past, leaving a white streak of frost on your sleeve."
+*return
+
+*label flavor_type_young_mimic
+*comment Young Mimic (2026-12-16): Bite (primary attack, 1d8+2 piercing + 1d4 acid) in fft_v 1..8, and Pseudopod (adhesive lash, 1d8+2 bludgeoning + Grapple DC 12) in fft_m2 1..3.
+*if (fft_v = 1)
+  *set fft_hit "A jagged seam splits across ${combat_enemy_epithet}, and rows of teeth clamp down on your forearm with a sharp, burning sting."
+  *set fft_miss "A jagged seam snaps open across ${combat_enemy_epithet}, and you wrench your arm back just ahead of the closing teeth."
+*if (fft_v = 2)
+  *set fft_hit "$!{combat_enemy_epithet} lunges forward, wide jaws snapping shut on your shoulder as stinging spit burns into the cut."
+  *set fft_miss "$!{combat_enemy_epithet} surges in with jaws snapping wide, and you twist clear as teeth click shut on empty air."
+*if (fft_v = 3)
+  *set fft_hit "A thick grey tongue whips out to pull you closer, and ${combat_enemy_epithet} sinks its teeth into your side."
+  *set fft_miss "A thick grey tongue snaps toward your ribs, and you pivot aside before the jaws can follow it in."
+*if (fft_v = 4)
+  *set fft_hit "$!{combat_enemy_epithet} folds around your guard and bites hard into your hip, leaving a hot hiss of acid along the wound."
+  *set fft_miss "$!{combat_enemy_epithet} folds forward in a low lunge, and you step clear as its jaws snap shut where you stood."
+*if (fft_v = 5)
+  *set fft_hit "Rows of pale teeth erupt from the shifting hide, and ${combat_enemy_epithet} worries at your thigh before tearing back."
+  *set fft_miss "Rows of pale teeth split the shifting hide, and you draw your leg back as the bite whistles short."
+*if (fft_v = 6)
+  *set fft_hit "$!{combat_enemy_epithet} rears and drops its weight onto you, jaws catching your shoulder in a wet, stinging crunch."
+  *set fft_miss "$!{combat_enemy_epithet} rears and lunges at your shoulder, and you duck under the snapping mouth."
+*if (fft_v = 7)
+  *set fft_hit "A second mouth splits low along ${combat_enemy_epithet}'s flank and clamps onto your calf, burning where the teeth sink in."
+  *set fft_miss "A mouth splits low along ${combat_enemy_epithet}'s flank, and you hop back as the jaws snap shut inches short."
+*if (fft_v = 8)
+  *set fft_hit "$!{combat_enemy_epithet} drives in fast, tearing into your ribs with a wet crunch and a flare of biting acid."
+  *set fft_miss "$!{combat_enemy_epithet} drives at your ribs, and you lean back as the snapping jaws scrape past."
+*if (fft_m2 = 1)
+  *set fft_m2hit "A heavy, glistening limb shoots out from ${combat_enemy_epithet} and slams into your chest, sticking fast as it drags you in."
+  *set fft_m2miss "A heavy, glistening limb lashes out from ${combat_enemy_epithet}, and you twist aside before the sticky mass can catch hold."
+*if (fft_m2 = 2)
+  *set fft_m2hit "$!{combat_enemy_epithet} whips a thick pseudopod across your ribs, the bruising slap gluing itself tight to your side."
+  *set fft_m2miss "$!{combat_enemy_epithet} whips a thick pseudopod at your ribs, and you lean back as the sticky club whistles past."
+*if (fft_m2 = 3)
+  *set fft_m2hit "A blunt tendril of shifting hide clubs your shoulder and clings hard, pulling tight against your weight."
+  *set fft_m2miss "A blunt tendril of shifting hide swings at your shoulder, and you duck clear before it can latch on."
 *return
 
 *label flavor_type_skeleton

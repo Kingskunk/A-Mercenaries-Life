@@ -25,7 +25,7 @@ var CHECK = process.argv.indexOf("--check") !== -1;
 var COMMON_KEYS = { name: true, kind: true, uses: true, desc: true };
 var KIND_KEYS = {
   extra_attack: { extra_attacks: true, weapon: true, damage_dice_sides: true, damage_type: true },
-  attack_variant: { chance: true, damage_dice_sides: true, damage_bonus: true, damage_type: true, condition_name: true, condition_icon: true },
+  attack_variant: { chance: true, damage_dice_sides: true, damage_bonus: true, damage_type: true, condition_name: true, condition_icon: true, escape_dc: true, full_atk_bonus: true },
   action: { chance: true, range_min: true, range_max: true, condition: true, escape_dc: true, src: true, save: true, save_dc: true },
   on_hit_rider: { damage_dice_sides: true, damage_dice_count: true, damage_bonus: true, damage_type: true, effect: true, effect_name: true, effect_icon: true },
   trait: {}
@@ -63,6 +63,7 @@ L.push("*set ability_fact_dmg_bonus 0");
 L.push("*set ability_fact_cond_name \"\"");
 L.push("*set ability_fact_cond_icon \"\"");
 L.push("*set ability_fact_effect \"\"");
+L.push("*set ability_fact_full_atk false");
 var EFFECTS = { stun: 1 };
 var CONDITIONS = { restrained: 1 };
 var SAVES = { strength: 1, dexterity: 1, constitution: 1, intelligence: 1, wisdom: 1, charisma: 1 };
@@ -110,6 +111,8 @@ Object.keys(abilities).sort().forEach(function (id) {
     L.push("  *set ability_fact_dmg_type \"" + a.damage_type + "\"");
     L.push("  *set ability_fact_cond_name \"" + csString(id, "condition_name", a.condition_name) + "\"");
     L.push("  *set ability_fact_cond_icon \"" + csString(id, "condition_icon", a.condition_icon) + "\"");
+    if (a.escape_dc !== undefined) L.push("  *set ability_fact_escape_dc " + posInt(id, "escape_dc", a.escape_dc));
+    if (a.full_atk_bonus === true) L.push("  *set ability_fact_full_atk true");
   }
   if (a.kind === "on_hit_rider") {
     // Damage, an effect, or both; the fields of each come as a set.
