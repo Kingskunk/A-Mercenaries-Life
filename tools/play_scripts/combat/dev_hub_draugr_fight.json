@@ -1,0 +1,75 @@
+{
+ "_why": "DEV HUB DRAUGR (2026-12-15): the Room 5 fight from the dev fights menu, at level 3 with a Dev Store potion. The draugr opens alone; the two skeleton warriors step out of the portals; a dev-hub loss is a rescue, never a death.",
+ "scene": "dev_hub",
+ "label": "dev_store",
+ "preset": "Vanguard Line Fighter",
+ "seed": 2,
+ "refresh": true,
+ "stats": {
+  "name": "Corin",
+  "dev_store_back": "fights"
+ },
+ "steps": [
+  {
+   "pick": "Settle up",
+   "set": {
+    "cart_buy_ids": "|healing_potion|",
+    "cart_buy_healing_potion": 2
+   }
+  },
+  {
+   "pick": "Done"
+  },
+  {
+   "pick": "Take Level 2"
+  },
+  {
+   "pick": "Take Level 3"
+  },
+  {
+   "pick": "History",
+   "optional": true
+  },
+  {
+   "pick": "Draugr (Deep Ashstone Barrow)"
+  },
+  {
+   "pick": "close the distance",
+   "optional": true
+  },
+  {
+   "pick": "Attack with your",
+   "optional": true
+  },
+  {
+   "pick": "End your turn",
+   "optional": true
+  },
+  {
+   "pick": "Attack with your",
+   "optional": true
+  },
+  {
+   "pick": "End your turn",
+   "optional": true
+  }
+ ],
+ "watch": [
+  "combat_enemy1_name",
+  "combat_enemy1_ac",
+  "combat_enemy1_ability_2",
+  "combat_enemy2_name",
+  "has_healing_potion"
+ ],
+ "expect": {
+  "text": [
+   "Draugr: HP",
+   "Skeleton Warrior Joins the Fight"
+  ],
+  "vars": {
+   "combat_enemy1_ac": 15,
+   "combat_enemy1_ability_2": "grave_frost",
+   "has_healing_potion": true
+  }
+ }
+}

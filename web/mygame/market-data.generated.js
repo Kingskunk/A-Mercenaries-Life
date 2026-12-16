@@ -82,6 +82,23 @@ window.MARKET_DEFS = {
      ]
     }
    },
+   "steel_shield": {
+    "base": 200,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
+    "buys": false,
+    "world": {
+     "tile": "pv",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.3
+      }
+     ]
+    }
+   },
    "timber_axe": {
     "base": 55,
     "target": 6,
@@ -690,8 +707,8 @@ window.MARKET_DEFS = {
   "goods": {
    "warming_liniment": {
     "base": 10,
-    "target": 36,
-    "stock0": 36,
+    "target": 24,
+    "stock0": 24,
     "buyPct": 0.5,
     "mult": 1,
     "buys": false
@@ -1938,11 +1955,11 @@ window.MARKET_DEFS = {
     "mult": 1,
     "sells": false
    },
-   "rough_spear": {
-    "base": 12,
+   "longshade_spear": {
+    "base": 20,
     "target": 9,
     "stock0": 9,
-    "buyPct": 0.333,
+    "buyPct": 0.35,
     "mult": 1,
     "sells": false
    },
@@ -2379,6 +2396,14 @@ window.MARKET_DEFS = {
     "mult": 1,
     "sells": false
    },
+   "grave_mantle": {
+    "base": 1000,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.35,
+    "mult": 1,
+    "sells": false
+   },
    "hide_armor": {
     "base": 30,
     "target": 7,
@@ -2624,23 +2649,6 @@ window.MARKET_DEFS = {
     "buyPct": 0.4,
     "mult": 1,
     "sells": false
-   },
-   "rough_spear": {
-    "base": 12,
-    "target": 6,
-    "stock0": 6,
-    "buyPct": 0.5,
-    "mult": 1,
-    "sells": false,
-    "world": {
-     "tile": "tm",
-     "inputs": [
-      {
-       "good": "iron_bar",
-       "share": 0.35
-      }
-     ]
-    }
    },
    "cord_sling": {
     "base": 4,
@@ -3719,8 +3727,8 @@ window.MARKET_DEFS = {
    },
    "warming_liniment": {
     "base": 10,
-    "target": 33,
-    "stock0": 33,
+    "target": 22,
+    "stock0": 22,
     "buyPct": 0.5,
     "mult": 1,
     "buys": false,
@@ -4253,7 +4261,22 @@ window.MARKET_DEFS = {
     "stock0": 5,
     "buyPct": 0.5,
     "mult": 1,
-    "buys": false,
+    "world": {
+     "tile": "ht",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.3
+      }
+     ]
+    }
+   },
+   "steel_shield": {
+    "base": 200,
+    "target": 3,
+    "stock0": 3,
+    "buyPct": 0.5,
+    "mult": 1,
     "world": {
      "tile": "ht",
      "inputs": [
@@ -15631,18 +15654,18 @@ window.MARKET_DEFS = {
      ]
     }
    },
-   "rough_spear": {
-    "base": 12,
+   "longshade_spear": {
+    "base": 20,
     "target": 5,
     "stock0": 5,
-    "buyPct": 0.333,
+    "buyPct": 0.35,
     "mult": 1,
     "world": {
      "tile": "ad",
      "inputs": [
       {
        "good": "iron_bar",
-       "share": 0.35
+       "share": 0.15
       }
      ]
     }

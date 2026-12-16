@@ -101,7 +101,8 @@ const MAP = {
   a_generic: "../RPGIcons/armor_icon.png",                      // STAND-IN
 
   // ---- the rest of the paper doll
-  shield: "Wooden_Shield_Unfaded_Icon.png",
+  shield: "Studded_Shield_Unfaded_Icon.png",
+  steel_shield: "Item_WPN_HUM_Shield_E_2_Unfaded_Icon.png",
   h_cap: "Frumpy_Hat_Unfaded_Icon.png",
   torvald_hide_cap: "../Generic/Torvalds_Hide_Cap_Generated_Source.png",
   fur_cap: "../Generic/Fur_Cap_Generated_Source.png",

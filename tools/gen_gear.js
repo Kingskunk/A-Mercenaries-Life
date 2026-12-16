@@ -107,7 +107,7 @@ function has(it, key) { return it[key] !== undefined && it[key] !== null && it[k
 function isHand(it) { return !!(it.flags && it.flags.hand); }
 function makesFlag(it) { return !(it.flags && it.flags.create === false); }
 
-var STACKABLE_KINDS = ["armor", "shield", "weapon", "head", "tool", "ingredient", "consumable", "cloak", "hands", "waist", "feet", "neck", "valuable"];
+var STACKABLE_KINDS = ["armor", "shield", "weapon", "head", "tool", "ingredient", "consumable", "cloak", "hands", "waist", "feet", "neck", "valuable", "misc"];
 // Clothing kinds worn in their own slot. Each has equipped_<kind>_id, <kind>_desc and <kind>_prose in equipment.txt.
 var CLOTHING = ["cloak", "hands", "waist", "feet", "neck"];
 function isClothing(it) { return CLOTHING.indexOf(it.kind) !== -1; }
@@ -563,7 +563,7 @@ function capFirst(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
 function listed() { return items.filter(function (it) { return it.dossier && !isHand(it); }); }
 
 var INV_CATEGORY = {
-  weapon: "weapons", armor: "apparel", head: "apparel", tool: "provisions", ingredient: "provisions", consumable: "consumables", valuable: "valuables",
+  weapon: "weapons", armor: "apparel", head: "apparel", tool: "provisions", ingredient: "provisions", consumable: "consumables", valuable: "valuables", misc: "misc",
   cloak: "apparel", hands: "apparel", waist: "apparel", feet: "apparel", neck: "apparel", ring: "accessories"
 };
 // The load rules the pack reads (inventory.js): capacity, coin weights and the starting gear that is not catalog stock. Weights are per ONE item; a stack weighs weight x quantity.

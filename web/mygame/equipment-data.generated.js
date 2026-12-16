@@ -364,93 +364,6 @@ window.EQUIPMENT_CATALOG = {
     },
     {
       "ids": [
-        "rough_spear"
-      ],
-      "fields": {
-        "weapon": {
-          "type": "literal",
-          "value": "rough spear"
-        },
-        "weapon_desc": {
-          "type": "literal",
-          "value": "Rough Spear"
-        },
-        "weapon_damage": {
-          "type": "literal",
-          "value": "1d6 piercing"
-        },
-        "weapon_damage_type": {
-          "type": "literal",
-          "value": "piercing"
-        },
-        "weapon_type": {
-          "type": "literal",
-          "value": "reach"
-        },
-        "weapon_hands": {
-          "type": "literal",
-          "value": "one_handed"
-        },
-        "weapon_prose": {
-          "type": "literal",
-          "value": "rough spear"
-        },
-        "weapon_versatile": {
-          "type": "literal",
-          "value": "1d8"
-        },
-        "weapon_magic": {
-          "type": "literal",
-          "value": 0
-        },
-        "weapon_magical": {
-          "type": "literal",
-          "value": false
-        },
-        "weapon_silvered": {
-          "type": "literal",
-          "value": false
-        },
-        "weapon_adamantine": {
-          "type": "literal",
-          "value": false
-        },
-        "weapon_flimsy": {
-          "type": "literal",
-          "value": false
-        },
-        "weapon_bonus_dmg_sides": {
-          "type": "literal",
-          "value": 0
-        },
-        "weapon_bonus_dmg_type": {
-          "type": "literal",
-          "value": ""
-        },
-        "weapon_crit_stun": {
-          "type": "literal",
-          "value": false
-        },
-        "weapon_reach": {
-          "type": "literal",
-          "value": "long"
-        },
-        "weapon_ammo": {
-          "type": "literal",
-          "value": ""
-        },
-        "weapon_heavy": {
-          "type": "literal",
-          "value": false
-        },
-        "weapon_light": {
-          "type": "literal",
-          "value": false
-        }
-      }
-    },
-    {
-      "ids": [
         "cord_sling"
       ],
       "fields": {
@@ -4959,89 +4872,6 @@ window.EQUIPMENT_CATALOG = {
     },
     {
       "ids": [
-        "rough_spear"
-      ],
-      "fields": {
-        "sidearm": {
-          "type": "literal",
-          "value": "rough spear"
-        },
-        "sidearm_desc": {
-          "type": "literal",
-          "value": "Slung Rough Spear"
-        },
-        "sidearm_damage": {
-          "type": "literal",
-          "value": "1d6 piercing"
-        },
-        "sidearm_damage_type": {
-          "type": "literal",
-          "value": "piercing"
-        },
-        "sidearm_type": {
-          "type": "literal",
-          "value": "reach"
-        },
-        "sidearm_hands": {
-          "type": "literal",
-          "value": "one_handed"
-        },
-        "sidearm_prose": {
-          "type": "literal",
-          "value": "rough spear"
-        },
-        "sidearm_versatile": {
-          "type": "literal",
-          "value": "1d8"
-        },
-        "sidearm_magic": {
-          "type": "literal",
-          "value": 0
-        },
-        "sidearm_magical": {
-          "type": "literal",
-          "value": false
-        },
-        "sidearm_silvered": {
-          "type": "literal",
-          "value": false
-        },
-        "sidearm_adamantine": {
-          "type": "literal",
-          "value": false
-        },
-        "sidearm_flimsy": {
-          "type": "literal",
-          "value": false
-        },
-        "sidearm_bonus_dmg_sides": {
-          "type": "literal",
-          "value": 0
-        },
-        "sidearm_bonus_dmg_type": {
-          "type": "literal",
-          "value": ""
-        },
-        "sidearm_crit_stun": {
-          "type": "literal",
-          "value": false
-        },
-        "sidearm_reach": {
-          "type": "literal",
-          "value": "long"
-        },
-        "sidearm_heavy": {
-          "type": "literal",
-          "value": false
-        },
-        "sidearm_light": {
-          "type": "literal",
-          "value": false
-        }
-      }
-    },
-    {
-      "ids": [
         "cord_sling"
       ],
       "fields": {
@@ -9390,6 +9220,65 @@ window.EQUIPMENT_CATALOG = {
         "armor_tier": {
           "type": "literal",
           "value": "none"
+        }
+      }
+    }
+  ],
+  "shield": [
+    {
+      "ids": [
+        "none"
+      ],
+      "fields": {
+        "shield_ac": {
+          "type": "literal",
+          "value": 0
+        },
+        "shield_desc": {
+          "type": "literal",
+          "value": "None"
+        },
+        "shield_prose": {
+          "type": "literal",
+          "value": "free off-hand"
+        }
+      }
+    },
+    {
+      "ids": [
+        "shield"
+      ],
+      "fields": {
+        "shield_ac": {
+          "type": "literal",
+          "value": 1
+        },
+        "shield_desc": {
+          "type": "literal",
+          "value": "Studded Shield"
+        },
+        "shield_prose": {
+          "type": "literal",
+          "value": "studded shield"
+        }
+      }
+    },
+    {
+      "ids": [
+        "steel_shield"
+      ],
+      "fields": {
+        "shield_ac": {
+          "type": "literal",
+          "value": 2
+        },
+        "shield_desc": {
+          "type": "literal",
+          "value": "Steel Shield"
+        },
+        "shield_prose": {
+          "type": "literal",
+          "value": "steel shield"
         }
       }
     }

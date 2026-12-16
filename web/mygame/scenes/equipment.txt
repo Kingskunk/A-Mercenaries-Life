@@ -81,15 +81,6 @@
   *set weapon_type "melee"
   *set weapon_hands "one_handed"
   *set weapon_prose "club"
-*if (equipped_weapon_id = "rough_spear")
-  *set weapon "rough spear"
-  *set weapon_desc "Rough Spear"
-  *set weapon_damage "1d6 piercing"
-  *set weapon_damage_type "piercing"
-  *set weapon_type "reach"
-  *set weapon_hands "one_handed"
-  *set weapon_prose "rough spear"
-  *set weapon_versatile "1d8"
 *if (equipped_weapon_id = "cord_sling")
   *set weapon "cord sling"
   *set weapon_desc "Cord Sling"
@@ -507,7 +498,13 @@
 *if (weapon_hands = "two_handed")
   *set shield_equipped false
 *else
-  *if (has_shield) and (wants_shield_equipped)
+  *if (((has_shield) or (has_steel_shield)) and (wants_shield_equipped))
+    *if (equipped_shield_id = "none")
+      *if (has_steel_shield)
+        *set equipped_shield_id "steel_shield"
+      *elseif (has_shield)
+        *set equipped_shield_id "shield"
+      *gosub apply_shield_loadout
     *set shield_equipped true
 *comment WEAPON MASTERY (2026-12-08): what this hand's weapon does for this character, for the battle bar (weapon_mastery.txt mastery_refresh_hands).
 *gosub_scene weapon_mastery mastery_refresh_hands
@@ -527,11 +524,54 @@
 *gosub recalculate_armor_class
 *return
 
+*label apply_shield_loadout
+*if (equipped_shield_id = "none")
+  *set shield_ac 0
+  *set shield_desc "None"
+  *set shield_prose "free off-hand"
+*if (equipped_shield_id = "shield")
+  *set shield_ac 1
+  *set shield_desc "Studded Shield"
+  *set shield_prose "studded shield"
+*if (equipped_shield_id = "steel_shield")
+  *set shield_ac 2
+  *set shield_desc "Steel Shield"
+  *set shield_prose "steel shield"
+*return
+
+*comment *gosub_scene equipment equip_shield <id>
+*label equip_shield
+*params new_shield_id
+*set equipped_shield_id new_shield_id
+*gosub apply_shield_loadout
+*if (new_shield_id = "none")
+  *set shield_equipped false
+  *set wants_shield_equipped false
+*elseif (not(weapon_hands = "two_handed"))
+  *set shield_equipped true
+  *set wants_shield_equipped true
+*else
+  *set shield_equipped false
+  *set wants_shield_equipped true
+*gosub recalculate_armor_class
+*return
+
 *comment *gosub_scene equipment toggle_shield_equipped
 *label toggle_shield_equipped
 *if (not(weapon_hands = "two_handed"))
-  *set shield_equipped not(shield_equipped)
-  *set wants_shield_equipped shield_equipped
+  *if (shield_equipped)
+    *set shield_equipped false
+    *set wants_shield_equipped false
+  *else
+    *if (equipped_shield_id = "none")
+      *if (has_steel_shield)
+        *set equipped_shield_id "steel_shield"
+      *elseif (has_shield)
+        *set equipped_shield_id "shield"
+      *gosub apply_shield_loadout
+    *if (not(equipped_shield_id = "none"))
+      *set shield_equipped true
+      *set wants_shield_equipped true
 *gosub recalculate_armor_class
 *return
 
@@ -1247,6 +1287,10 @@
 *comment weapon" is this one); the sidearm is a plain id. Dagger, Spear and Crossbow each have ONE name now (the ids matched_dagger, ash_spear and hand_crossbow are only internal).
 *label grant_class_weapons
 *set has_shield false
+*set has_steel_shield false
+*set equipped_shield_id "none"
+*set shield_ac 0
+*set shield_desc "None"
 *set shield_equipped false
 *set weapon "dagger"
 *set weapon_desc "Dagger"
@@ -1278,7 +1322,9 @@
   *set weapon_type "melee"
   *set weapon_hands "one_handed"
   *set has_shield true
+  *set equipped_shield_id "shield"
   *set shield_equipped true
+  *gosub apply_shield_loadout
   *set equipped_sidearm_id "ash_spear"
 *if ((character_class = "wizard") or (character_class = "warlock"))
   *set weapon "quarterstaff"
@@ -1655,15 +1701,6 @@
   *set sidearm_type "melee"
   *set sidearm_hands "one_handed"
   *set sidearm_prose "club"
-*if (equipped_sidearm_id = "rough_spear")
-  *set sidearm "rough spear"
-  *set sidearm_desc "Slung Rough Spear"
-  *set sidearm_damage "1d6 piercing"
-  *set sidearm_damage_type "piercing"
-  *set sidearm_type "reach"
-  *set sidearm_hands "one_handed"
-  *set sidearm_prose "rough spear"
-  *set sidearm_versatile "1d8"
 *if (equipped_sidearm_id = "cord_sling")
   *set sidearm "cord sling"
   *set sidearm_desc "Coiled Cord Sling"
@@ -2298,18 +2335,6 @@
   *set gear_minutes 5
   *set gear_pct_pawn 35
   *set gear_pct_general 50
-*if (gi_item = "rough_spear")
-  *set gear_name "rough spear"
-  *set gear_retail 12
-  *set gear_kind "weapon"
-  *set gear_slot "Weapon"
-  *set gear_title "Rough Spear"
-  *set gear_stack true
-  *set gear_hint "1d6 Piercing, Reach, Versatile (1d8)"
-  *set gear_blurb "A straight ash pole with an iron head bound on with wire and cord."
-  *set gear_minutes 5
-  *set gear_pct_pawn 35
-  *set gear_pct_general 50
 *if (gi_item = "cord_sling")
   *set gear_name "cord sling"
   *set gear_retail 4
@@ -2416,15 +2441,31 @@
   *if (gear_shop = "halda")
     *set gear_quote "\"Good for a bad day,\" she says. \"Bad for a long walk.\""
 *if (gi_item = "shield")
-  *set gear_name "oak shield"
+  *set gear_name "studded shield"
   *set gear_retail 30
   *set gear_kind "shield"
   *set gear_slot "Off hand"
-  *set gear_title "Oak Shield"
+  *set gear_title "Studded Shield"
+  *set gear_stack true
+  *set gear_tier "shield"
+  *set gear_hint "+1 Shield AC Bonus"
+  *set gear_blurb "A round wooden shield faced with iron studs and a hammered boss."
+  *set gear_pct_smith 50
+  *set gear_pct_pawn 40
+  *if (gear_shop = "halda")
+    *set gear_quote "\"Light enough to keep up all afternoon,\" she says."
+*if (gi_item = "steel_shield")
+  *set gear_name "steel shield"
+  *set gear_retail 200
+  *set gear_kind "shield"
+  *set gear_slot "Off hand"
+  *set gear_title "Steel Shield"
   *set gear_stack true
   *set gear_tier "shield"
   *set gear_hint "+2 Shield AC Bonus"
-  *set gear_blurb "A round oak shield with an iron boss, oak from the valley and iron from the harbor wagons."
+  *set gear_blurb "A forged steel heater shield, rolled at the rim and strapped in heavy leather."
+  *set gear_pct_smith 50
+  *set gear_pct_pawn 40
   *if (gear_shop = "halda")
     *set gear_quote "\"It'll take a hit that would break a wrist,\" she says."
 *if (gi_item = "toll_seal_ring")
@@ -2436,9 +2477,19 @@
 *if (gi_item = "warming_liniment")
   *set gear_name "warming liniment"
   *set gear_retail 10
-  *set gear_kind "ingredient"
+  *set gear_kind "consumable"
   *set gear_title "Warming Liniment"
   *set gear_stack true
+  *set gear_effect "boon"
+  *set gear_use_text "You work the grey tallow into your wrists and knees. It smells of camphor and thyme, and it warms them within a few breaths. The stiffness goes out."
+  *set gear_use_verb "Rub in"
+  *set gear_combat true
+  *set gear_eff_summary "+1 STR for 12 hours"
+  *set gear_eff_name "Warming Liniment"
+  *set gear_eff_desc "+1 STR (Loose Joints)"
+  *set gear_eff_stat "str"
+  *set gear_eff_bonus 1
+  *set gear_eff_minutes 720
   *set gear_hint "+1 STR for 12h"
   *set gear_blurb "A thumb-length of grey camphor-and-thyme tallow twisted in waxed paper."
   *if (gear_shop = "ambrose")
@@ -4133,6 +4184,7 @@
   *set gear_stack true
   *set gear_hint "1d6 Piercing, Reach, Versatile (1d8)"
   *set gear_blurb "A seven-foot ash shaft with a leaf-bladed iron head pinned through a socket, the grain running true from butt to point."
+  *set gear_pct_pawn 35
   *set gear_pct_general 50
 *if (gi_item = "longshade_shortbow")
   *set gear_name "shortbow"
@@ -4583,7 +4635,7 @@
     *set gear_quote "\"Small enough for a pack and steady enough for a pot,\" Master Ambrose says, turning the little brass pan in his hands. \"Trim the wick low and it will hold a simmer all evening.\""
 *if (gi_item = "herbalists_field_notes")
   *set gear_name "herbalist's field notes"
-  *set gear_kind "valuable"
+  *set gear_kind "misc"
   *set gear_title "Herbalist's Field Notes"
   *set gear_hint "Records three Longshade formulas"
   *set gear_blurb "A weathered little notebook, its oil-spotted pages held closed by a fraying green cord."
@@ -5372,7 +5424,7 @@
 *if (gi_item = "iron_gap_poster")
   *set gear_name "Iron Gap wanted poster"
   *set gear_retail 1
-  *set gear_kind "valuable"
+  *set gear_kind "misc"
   *set gear_title "Iron Gap Wanted Poster"
   *set gear_stack true
   *set gear_hint "A wanted poster for the Wolf of the Road"
@@ -5381,7 +5433,7 @@
 *if (gi_item = "solaines_unfinished_letter")
   *set gear_name "Solaine's unfinished letter"
   *set gear_retail 1
-  *set gear_kind "valuable"
+  *set gear_kind "misc"
   *set gear_title "Solaine's Unfinished Letter"
   *set gear_stack true
   *set gear_hint "A tear-stained letter to Tomlin that stops mid-sentence"
@@ -5390,7 +5442,7 @@
 *if (gi_item = "bloodstained_lavender_ribbon")
   *set gear_name "bloodstained lavender ribbon"
   *set gear_retail 1
-  *set gear_kind "valuable"
+  *set gear_kind "misc"
   *set gear_title "Bloodstained Lavender Ribbon"
   *set gear_stack true
   *set gear_hint "A lavender silk hair ribbon, tied in a double bow"
@@ -5399,7 +5451,7 @@
 *if (gi_item = "burnt_holy_vestments")
   *set gear_name "burnt holy vestments"
   *set gear_retail 1
-  *set gear_kind "valuable"
+  *set gear_kind "misc"
   *set gear_title "Burnt Holy Vestments"
   *set gear_stack true
   *set gear_hint "Charred white vestments with fresh stitches and a blood-stained cuff"
@@ -5408,7 +5460,7 @@
 *if (gi_item = "mayors_letter")
   *set gear_name "mayor's letter"
   *set gear_retail 1
-  *set gear_kind "valuable"
+  *set gear_kind "misc"
   *set gear_title "The Mayor's Letter"
   *set gear_stack true
   *set gear_hint "Anathram's note to show Solaine at the chapel"
@@ -5417,7 +5469,7 @@
 *if (gi_item = "iron_gap_warrant")
   *set gear_name "Iron Gap warrant"
   *set gear_retail 1
-  *set gear_kind "valuable"
+  *set gear_kind "misc"
   *set gear_title "Iron Gap Warrant"
   *set gear_stack true
   *set gear_hint "A bounty warrant for the Wolf of the Road"
@@ -5466,7 +5518,7 @@
 *if (gi_item = "pickled_hen_tankard")
   *set gear_name "damaged tankard"
   *set gear_retail 1
-  *set gear_kind "valuable"
+  *set gear_kind "misc"
   *set gear_title "Damaged Tankard"
   *set gear_stack true
   *set gear_hint "Warped pewter, \"The Pickled Hen\" stamped on the side"
@@ -6069,11 +6121,14 @@
     *gosub equip_armor gg_item
   *if (gear_kind = "shield")
     *if (not(weapon_hands = "two_handed"))
-      *set shield_equipped true
+      *gosub equip_shield gg_item
       *set gear_grant_note "You slip your arm through the leather straps and it is tightened until the shield sits solid against your forearm."
     *else
+      *set equipped_shield_id gg_item
+      *gosub apply_shield_loadout
+      *set wants_shield_equipped true
       *set gear_grant_note "Both your hands are busy, so you sling the shield across your back. It can come onto your arm from the dossier once a hand is free."
-    *gosub recalculate_armor_class
+      *gosub recalculate_armor_class
 *return
 
 *comment *gosub_scene equipment sell_gear <item_id>   (gives up ONE copy: a spare first, which touches nothing worn;
@@ -6134,6 +6189,17 @@
       *gosub equip_ring "1" "none"
     *if (equipped_ring2_id = sg_item)
       *gosub equip_ring "2" "none"
+  *if (gear_kind = "shield")
+    *if (equipped_shield_id = sg_item)
+      *if ((sg_item = "steel_shield") and (has_shield))
+        *gosub equip_shield "shield"
+        *set gear_sold_note "You strap on your Studded Shield instead."
+      *elseif ((sg_item = "shield") and (has_steel_shield))
+        *gosub equip_shield "steel_shield"
+        *set gear_sold_note "You strap on your Steel Shield instead."
+      *else
+        *gosub equip_shield "none"
+        *set gear_sold_note "Your off-hand is free again."
 *return
 
 *comment THE WATER JUG (2026-10-19): jug_full never counts more jugs than are carried, so a sale, which takes the empty ones first, only touches the full ones when they are all that is left.
@@ -6888,8 +6954,12 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
   *set armor_class + head_ac
 
 *if (shield_equipped)
-  *set armor_class + 1
-  *set shield_prose "boss shield"
+  *if (shield_prose = "free off-hand")
+    *gosub apply_shield_loadout
+  *if (shield_ac > 0)
+    *set armor_class + shield_ac
+  *else
+    *set armor_class + 1
 *else
   *set shield_prose "free off-hand"
 

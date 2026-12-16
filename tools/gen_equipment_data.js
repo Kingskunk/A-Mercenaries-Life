@@ -36,6 +36,7 @@ var LABELS = {
   apply_weapon_loadout:  { bucket: "weapon",  idVar: "equipped_weapon_id" },
   apply_sidearm_loadout: { bucket: "sidearm", idVar: "equipped_sidearm_id" },
   apply_armor_loadout:   { bucket: "armor",   idVar: "equipped_armor_id" },
+  apply_shield_loadout:  { bucket: "shield",  idVar: "equipped_shield_id" },
   apply_head_loadout:    { bucket: "head",    idVar: "equipped_head_id" },
   apply_cloak_loadout:   { bucket: "cloak",   idVar: "equipped_cloak_id" },
   apply_hands_loadout:   { bucket: "hands",   idVar: "equipped_hands_id" },

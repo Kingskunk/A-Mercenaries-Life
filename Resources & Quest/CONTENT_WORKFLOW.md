@@ -500,6 +500,8 @@ node tools/gen_markets.js     only for a trade good
 
 For a trade good, search the mechanics rules for "Adding a trade good".
 
+`gen_gear.js` also puts every catalog item in the Dev Store (Developer Scene Select, or the dev fights menu: every item, free, in the trade panel), so a new item can be taken there for testing with no other edit.
+
 ### 6.4 Check
 
 ```

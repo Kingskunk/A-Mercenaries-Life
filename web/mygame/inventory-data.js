@@ -23,7 +23,8 @@
     { id: "valuables", label: "Valuables" },
     { id: "provisions", label: "Provisions & Trail Gear" },
     { id: "documents", label: "Documents & Leverage" },
-    { id: "consumables", label: "Consumables" }
+    { id: "consumables", label: "Consumables" },
+    { id: "misc", label: "Misc" }
   ],
 
   // Always-present gear slots, shown regardless of any has_x flag. `stat` names the
@@ -149,15 +150,6 @@
       equip: { slot: "weapon", id: "road_club" }
     },
     {
-      id: "rough_spear", category: "weapons", owned: "has_rough_spear", slot: "Weapon",
-      weight: 3, stow: true, stack: true,
-      name: function (s) { var n = 1 + (Number(s.spare_rough_spear) || 0); return "Rough Spear" + (n > 1 ? " ×" + n : ""); },
-      description: "Straight ash pole with a wired-on iron head.",
-      traits: "1d6 Piercing, Reach, Versatile (1d8)",
-      badge: function (s) { return s.equipped_weapon_id === "rough_spear" ? "Equipped" : ""; },
-      equip: { slot: "weapon", id: "rough_spear" }
-    },
-    {
       id: "cord_sling", category: "weapons", owned: "has_cord_sling", slot: "Weapon",
       weight: 0.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_cord_sling) || 0); return "Cord Sling" + (n > 1 ? " ×" + n : ""); },
@@ -227,10 +219,13 @@
       equip: { slot: "armor", id: "plate_harness" }
     },
     {
-      id: "warming_liniment", category: "provisions", owned: "has_warming_liniment",
+      id: "warming_liniment", category: "consumables", owned: "has_warming_liniment",
       weight: 0.5, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_warming_liniment) || 0); return "Warming Liniment" + (n > 1 ? " ×" + n : ""); },
-      description: "Pot of grey camphor-and-thyme tallow for stiff joints."
+      description: "Pot of grey camphor-and-thyme tallow for stiff joints.",
+      badge: function (s) { return "+1 STR for 12 hours" + (function (s) { for (var n = 1; n <= 3; n++) { var a = s["unique_buff" + n + "_active"]; if ((a === true || a === "true") && s["unique_buff" + n + "_name"] === "Warming Liniment") return true; } return false; }(s) ? " · active, using it refreshes" : ""); },
+      useLabel: function (s) { return function (s) { for (var n = 1; n <= 3; n++) { var a = s["unique_buff" + n + "_active"]; if ((a === true || a === "true") && s["unique_buff" + n + "_name"] === "Warming Liniment") return true; } return false; }(s) ? "Refresh" : "Use"; },
+      use: true
     },
     {
       id: "clear_head_draught", category: "consumables", owned: "has_clear_head_draught",
@@ -1291,7 +1286,7 @@
       description: "Squat brass burner with an oil well and a lipped pan, for brewing on the road."
     },
     {
-      id: "herbalists_field_notes", category: "documents", owned: "has_herbalists_field_notes",
+      id: "herbalists_field_notes", category: "misc", owned: "has_herbalists_field_notes",
       weight: 0.5, stow: true, stack: false,
       name: "Herbalist's Field Notes",
       description: "Weathered herbal notes recording Green Honey Mash (shadefern and honeycomb), Restful Balsam, and Winterward Tea."
@@ -1804,37 +1799,37 @@
       equip: { slot: "neck", id: "lesser_amulet_of_the_beast" }
     },
     {
-      id: "iron_gap_poster", category: "valuables", owned: "has_iron_gap_poster",
+      id: "iron_gap_poster", category: "misc", owned: "has_iron_gap_poster",
       weight: 0.1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_iron_gap_poster) || 0); return "Iron Gap Wanted Poster" + (n > 1 ? " ×" + n : ""); },
       description: "Singed wanted poster for the Wolf of the Road, Iron Gap constabulary."
     },
     {
-      id: "solaines_unfinished_letter", category: "valuables", owned: "has_solaines_unfinished_letter",
+      id: "solaines_unfinished_letter", category: "misc", owned: "has_solaines_unfinished_letter",
       weight: 0.1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_solaines_unfinished_letter) || 0); return "Solaine's Unfinished Letter" + (n > 1 ? " ×" + n : ""); },
       description: "Tear-stained letter in a looping hand, addressed to Tomlin."
     },
     {
-      id: "bloodstained_lavender_ribbon", category: "valuables", owned: "has_bloodstained_lavender_ribbon",
+      id: "bloodstained_lavender_ribbon", category: "misc", owned: "has_bloodstained_lavender_ribbon",
       weight: 0.05, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_bloodstained_lavender_ribbon) || 0); return "Bloodstained Lavender Ribbon" + (n > 1 ? " ×" + n : ""); },
       description: "Lavender silk hair ribbon in a double bow, stained with blood."
     },
     {
-      id: "burnt_holy_vestments", category: "valuables", owned: "has_burnt_holy_vestments",
+      id: "burnt_holy_vestments", category: "misc", owned: "has_burnt_holy_vestments",
       weight: 0.8, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_burnt_holy_vestments) || 0); return "Burnt Holy Vestments" + (n > 1 ? " ×" + n : ""); },
       description: "Charred white vestments, restitched in places."
     },
     {
-      id: "mayors_letter", category: "valuables", owned: "has_mayors_letter",
+      id: "mayors_letter", category: "misc", owned: "has_mayors_letter",
       weight: 0.1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_mayors_letter) || 0); return "The Mayor's Letter" + (n > 1 ? " ×" + n : ""); },
       description: "Short letter from Mayor Anathram, sealed with plain Hall wax."
     },
     {
-      id: "iron_gap_warrant", category: "valuables", owned: "has_iron_gap_warrant",
+      id: "iron_gap_warrant", category: "misc", owned: "has_iron_gap_warrant",
       weight: 0.1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_iron_gap_warrant) || 0); return "Iron Gap Warrant" + (n > 1 ? " ×" + n : ""); },
       description: "Rolled bounty warrant for the Wolf of the Road, Iron Gap constabulary."
@@ -1866,7 +1861,7 @@
       use: true
     },
     {
-      id: "pickled_hen_tankard", category: "valuables", owned: "has_pickled_hen_tankard",
+      id: "pickled_hen_tankard", category: "misc", owned: "has_pickled_hen_tankard",
       weight: 1, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_pickled_hen_tankard) || 0); return "Damaged Tankard" + (n > 1 ? " ×" + n : ""); },
       description: "Chewed pewter tankard stamped with the Pickled Hen's name."
@@ -2256,11 +2251,19 @@
     },
     {
       id: "shield", category: "accessories", owned: "has_shield",
-      weight: 6,
-      name: "Oak Shield",
-      description: "Heavy oak-and-iron shield with cold-hammered boss.",
-      badge: function (s) { return truthy(s.shield_equipped) ? "Equipped, +2 AC" : "Stowed"; },
-      equip: { slot: "shield" }
+      weight: 5,
+      name: "Studded Shield",
+      description: "A round wooden shield faced with iron studs and a hammered boss.",
+      badge: function (s) { return (truthy(s.shield_equipped) && (s.equipped_shield_id || "shield") === "shield") ? "Equipped, +1 AC" : "Stowed, +1 AC"; },
+      equip: { slot: "shield", id: "shield" }
+    },
+    {
+      id: "steel_shield", category: "accessories", owned: "has_steel_shield",
+      weight: 8,
+      name: "Steel Shield",
+      description: "A forged steel heater shield, rolled at the rim and strapped in heavy leather.",
+      badge: function (s) { return (truthy(s.shield_equipped) && s.equipped_shield_id === "steel_shield") ? "Equipped, +2 AC" : "Stowed, +2 AC"; },
+      equip: { slot: "shield", id: "steel_shield" }
     },
 
     // ---- provisions & trail gear ----

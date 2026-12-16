@@ -254,17 +254,17 @@
   // filter choices represented by its current Buy or Sell list.
   var CATEGORY_LABEL = {
     weapon: "Weapons", armor: "Body armor", shield: "Shields & off-hand", head: "Headwear",
-    cloak: "Cloaks", hands: "Gloves", feet: "Footwear", neck: "Neckwear", ring: "Rings",
-    tool: "Tools", consumable: "Consumables", valuable: "Valuables", salvage: "Salvage", other: "Other",
+    cloak: "Cloaks", hands: "Gloves", waist: "Belts", feet: "Footwear", neck: "Neckwear", ring: "Rings",
+    tool: "Tools", consumable: "Consumables", valuable: "Valuables", salvage: "Salvage", misc: "Misc",
     meats: "Meats", dairy: "Dairy", produce: "Produce", pantry: "Pantry", raw_material: "Raw materials", worked_material: "Worked materials"
   };
-  var CATEGORY_ORDER = ["weapon", "armor", "shield", "head", "cloak", "hands", "feet", "neck", "ring", "tool", "consumable", "valuable", "salvage", "other", "meats", "dairy", "produce", "pantry", "raw_material", "worked_material"];
+  var CATEGORY_ORDER = ["weapon", "armor", "shield", "head", "cloak", "hands", "waist", "feet", "neck", "ring", "tool", "consumable", "valuable", "salvage", "misc", "meats", "dairy", "produce", "pantry", "raw_material", "worked_material"];
   function categoryOf(it) {
     var kind = String(it && it.kind || "").toLowerCase();
     var group = String(it && it.group || "").toLowerCase();
     if (CATEGORY_LABEL[group]) return group;
     if (kind === "valuable") return "valuable";
-    return CATEGORY_LABEL[kind] ? kind : "other";
+    return CATEGORY_LABEL[kind] ? kind : "misc";
   }
   /* ------------------------------------------------------------------ finding things (2026-10-25, the user: a long list needs navigating)
    * The rows of one tab are filtered by the search box, the flag chips and the category chip, sorted, and (when sorted by group with no category picked) split under folding group headers.
@@ -731,7 +731,7 @@
 
     var t = totals(trade, s, q), lines = "";
     // The footer is a short summary (what the cart costs or fetches, the purse after, the load) beside the buttons; the market's own purse is in the header and the counts are on the tabs.
-    if (t.buying) lines += '<div class="trd-line"><span>Buying</span><span>−' + fmt(t.cost) + "</span></div>";
+    if (t.buying) lines += '<div class="trd-line"><span>Buying</span><span>' + (trade.def.free ? "Free" : "−" + fmt(t.cost)) + "</span></div>";
     if (t.selling) lines += '<div class="trd-line"><span>Selling</span><span>+' + fmt(t.credit) + "</span></div>";
     if (t.selling && profitN) lines += '<div class="trd-line trd-line-profit"><span>Profit on the ' + profitN + ' you bought</span><span class="' + (sumProfit >= 0 ? "trd-profit-pos" : "trd-profit-neg") + '">' + signed(sumProfit) + "</span></div>";
     if (!t.buying && !t.selling) lines = '<div class="trd-line trd-line-idle trd-wide"><span>Set some items aside to trade.</span></div>';

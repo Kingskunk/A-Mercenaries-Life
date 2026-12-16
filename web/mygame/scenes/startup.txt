@@ -568,6 +568,9 @@
 *create weapon_prose "falchion"
 *create equipped_armor_id "starting"
 *create armor_prose "linen shirt"
+*create equipped_shield_id "shield"
+*create shield_ac 1
+*create shield_desc "Studded Shield"
 *create shield_prose "free off-hand"
 *create loadout_initialized false
 
@@ -5206,6 +5209,8 @@
 *comment preamble regardless of which file reads it -- this engine only accepts *create before the first real
 *comment command, and only in startup.txt (see GAMEPLAY_MECHANICS_RULES.md).
 *create dctest_label ""
+*comment Where the Dev Store's Done goes (dev_hub.txt dev_store): "select" or "fights".
+*create dev_store_back ""
 *comment fightlog_export_req: set by the Developer menu's "Export the fight log" option; fightlog.js turns it into a download and clears it.
 *create fightlog_export_req false
 *comment Dungeon engine (2026-10-02, dungeon.txt): the random-encounter picker. dg_table and dg_call_id are set by the caller; dg_encounter is the result
@@ -9508,7 +9513,6 @@
 *create has_timber_axe false
 *create has_stiletto false
 *create has_road_club false
-*create has_rough_spear false
 *create has_cord_sling false
 *create has_hunting_bow false
 *create has_iron_crowbar false
@@ -9517,6 +9521,7 @@
 *create has_brigandine false
 *create has_chain_jack false
 *create has_plate_harness false
+*create has_steel_shield false
 *create has_warming_liniment false
 *create has_clear_head_draught false
 *create has_philter_of_remembrance false
@@ -9769,7 +9774,6 @@
 *create spare_timber_axe 0
 *create spare_stiletto 0
 *create spare_road_club 0
-*create spare_rough_spear 0
 *create spare_cord_sling 0
 *create spare_hunting_bow 0
 *create spare_iron_crowbar 0
@@ -9779,6 +9783,7 @@
 *create spare_chain_jack 0
 *create spare_plate_harness 0
 *create spare_shield 0
+*create spare_steel_shield 0
 *create spare_warming_liniment 0
 *create spare_clear_head_draught 0
 *create spare_philter_of_remembrance 0
@@ -10019,7 +10024,6 @@
 *create spare_wool_sash 0
 *create magic_until_scrapling_claw_weapon 0
 *create combat_thrown_stiletto 0
-*create combat_thrown_rough_spear 0
 *create combat_thrown_longshade_spear 0
 *create combat_thrown_flimsy_jeweled_dagger 0
 *create combat_thrown_handaxe 0
@@ -10068,7 +10072,6 @@
 *create stow_saddlebags_timber_axe 0
 *create stow_saddlebags_stiletto 0
 *create stow_saddlebags_road_club 0
-*create stow_saddlebags_rough_spear 0
 *create stow_saddlebags_cord_sling 0
 *create stow_saddlebags_hunting_bow 0
 *create stow_saddlebags_iron_crowbar 0
@@ -10331,7 +10334,6 @@
 *create stow_lead_bags_timber_axe 0
 *create stow_lead_bags_stiletto 0
 *create stow_lead_bags_road_club 0
-*create stow_lead_bags_rough_spear 0
 *create stow_lead_bags_cord_sling 0
 *create stow_lead_bags_hunting_bow 0
 *create stow_lead_bags_iron_crowbar 0
@@ -10594,7 +10596,6 @@
 *create stow_lantern_lane_timber_axe 0
 *create stow_lantern_lane_stiletto 0
 *create stow_lantern_lane_road_club 0
-*create stow_lantern_lane_rough_spear 0
 *create stow_lantern_lane_cord_sling 0
 *create stow_lantern_lane_hunting_bow 0
 *create stow_lantern_lane_iron_crowbar 0
@@ -10857,7 +10858,6 @@
 *create stow_camp_timber_axe 0
 *create stow_camp_stiletto 0
 *create stow_camp_road_club 0
-*create stow_camp_rough_spear 0
 *create stow_camp_cord_sling 0
 *create stow_camp_hunting_bow 0
 *create stow_camp_iron_crowbar 0
@@ -11119,7 +11119,7 @@
 *create stow_camp_wool_sash 0
 *create cart_buy_timber_axe 0
 *create cart_buy_stiletto 0
-*create cart_buy_rough_spear 0
+*create cart_buy_road_club 0
 *create cart_buy_cord_sling 0
 *create cart_buy_hunting_bow 0
 *create cart_buy_iron_crowbar 0
@@ -11129,13 +11129,18 @@
 *create cart_buy_chain_jack 0
 *create cart_buy_plate_harness 0
 *create cart_buy_shield 0
+*create cart_buy_steel_shield 0
+*create cart_buy_toll_seal_ring 0
 *create cart_buy_warming_liniment 0
 *create cart_buy_clear_head_draught 0
 *create cart_buy_philter_of_remembrance 0
+*create cart_buy_althea_phial 0
 *create cart_buy_linen_bandage 0
 *create cart_buy_lye_soap 0
 *create cart_buy_trail_rations 0
+*create cart_buy_heartwood_fruit 0
 *create cart_buy_honey 0
+*create cart_buy_honeycomb 0
 *create cart_buy_boar_meat 0
 *create cart_buy_venison 0
 *create cart_buy_beef 0
@@ -11208,6 +11213,18 @@
 *create cart_buy_scroll_comprehend_languages 0
 *create cart_buy_scroll_cause_fear 0
 *create cart_buy_cooking_pot 0
+*create cart_buy_dripping_roasted_boar 0
+*create cart_buy_onion_seared_venison 0
+*create cart_buy_pot_braised_chicken 0
+*create cart_buy_riverfish_barley_pottage 0
+*create cart_buy_tomato_riverfish_broth 0
+*create cart_buy_smoked_sausage_braise 0
+*create cart_buy_pumpkin_onion_soup 0
+*create cart_buy_field_garden_stew 0
+*create cart_buy_honeyed_barley_porridge 0
+*create cart_buy_apple_barley_porridge 0
+*create cart_buy_acorn_truffle_pottage 0
+*create cart_buy_brambleberry_barley_pudding 0
 *create cart_buy_chalk_sticks 0
 *create cart_buy_camp_kit 0
 *create cart_buy_waxed_oilcloth 0
@@ -11221,6 +11238,8 @@
 *create cart_buy_summer_duster 0
 *create cart_buy_felt_hat 0
 *create cart_buy_fur_cap 0
+*create cart_buy_sustaining_belt 0
+*create cart_buy_grave_mantle 0
 *create cart_buy_lined_gloves 0
 *create cart_buy_scholar_gloves 0
 *create cart_buy_masters_gloves 0
@@ -11230,6 +11249,8 @@
 *create cart_buy_wool_muffler 0
 *create cart_buy_silk_neckcloth 0
 *create cart_buy_court_coat 0
+*create cart_buy_bramble_heart 0
+*create cart_buy_poisoners_robes 0
 *create cart_buy_longshade_quarterstaff 0
 *create cart_buy_longshade_spear 0
 *create cart_buy_longshade_shortbow 0
@@ -11249,12 +11270,33 @@
 *create cart_buy_clay 0
 *create cart_buy_pottery 0
 *create cart_buy_wool_cloth 0
+*create cart_buy_scrap_steel 0
+*create cart_buy_frog_slime 0
+*create cart_buy_centipede_gland 0
+*create cart_buy_viper_venom 0
+*create cart_buy_scrapling_claw 0
 *create cart_buy_sage 0
 *create cart_buy_hornwort 0
 *create cart_buy_wolfsbane 0
+*create cart_buy_flimsy_jeweled_dagger 0
+*create cart_buy_scrapling_claw_weapon 0
+*create cart_buy_grave_ichor 0
+*create cart_buy_giant_spider_venom 0
+*create cart_buy_bone_shard 0
+*create cart_buy_myrrhcap 0
 *create cart_buy_raw_hide 0
 *create cart_buy_boar_tusk 0
 *create cart_buy_elk_antler 0
+*create cart_buy_sluice_moss 0
+*create cart_buy_brinecap 0
+*create cart_buy_pale_crackroot 0
+*create cart_buy_cistern_spores 0
+*create cart_buy_glowmold 0
+*create cart_buy_silverleaf 0
+*create cart_buy_oakheart_balsam 0
+*create cart_buy_shadefern 0
+*create cart_buy_acorn_truffle 0
+*create cart_buy_brambleberry 0
 *create cart_buy_grease_flask 0
 *create cart_buy_alchemists_fire 0
 *create cart_buy_fire_arrow 0
@@ -11262,11 +11304,23 @@
 *create cart_buy_mortar_pestle 0
 *create cart_buy_empty_potion_vial 0
 *create cart_buy_portable_burner 0
+*create cart_buy_herbalists_field_notes 0
+*create cart_buy_mending_draught 0
+*create cart_buy_potion_barkskin 0
+*create cart_buy_brine_antivenom 0
 *create cart_buy_healing_potion 0
 *create cart_buy_fire_resistance_potion 0
 *create cart_buy_cold_resistance_potion 0
 *create cart_buy_heroism_potion 0
 *create cart_buy_wolfsbane_antidote 0
+*create cart_buy_tidebreath_elixir 0
+*create cart_buy_darksight_tonic 0
+*create cart_buy_fortifying_tonic 0
+*create cart_buy_restful_balsam 0
+*create cart_buy_clearhead_tea 0
+*create cart_buy_winterward_tea 0
+*create cart_buy_surestep_cordial 0
+*create cart_buy_moonshard 0
 *create cart_buy_longsword 0
 *create cart_buy_shortsword 0
 *create cart_buy_rapier 0
@@ -11291,6 +11345,13 @@
 *create cart_buy_glaive 0
 *create cart_buy_halberd 0
 *create cart_buy_heavy_crossbow 0
+*create cart_buy_longsword_plus1 0
+*create cart_buy_rapier_plus1 0
+*create cart_buy_dagger_plus1 0
+*create cart_buy_mace_plus1 0
+*create cart_buy_shortbow_plus1 0
+*create cart_buy_greataxe_plus1 0
+*create cart_buy_ice_spiked_greatclub 0
 *create cart_buy_hide_armor 0
 *create cart_buy_padded_armor 0
 *create cart_buy_leather_armor 0
@@ -11301,6 +11362,18 @@
 *create cart_buy_half_plate 0
 *create cart_buy_chain_mail 0
 *create cart_buy_splint_mail 0
+*create cart_buy_lesser_amulet_of_the_beast 0
+*create cart_buy_iron_gap_poster 0
+*create cart_buy_solaines_unfinished_letter 0
+*create cart_buy_bloodstained_lavender_ribbon 0
+*create cart_buy_burnt_holy_vestments 0
+*create cart_buy_mayors_letter 0
+*create cart_buy_iron_gap_warrant 0
+*create cart_buy_morvath_signet 0
+*create cart_buy_factors_amulet 0
+*create cart_buy_soul_gem_empty 0
+*create cart_buy_soul_gem_filled 0
+*create cart_buy_pickled_hen_tankard 0
 *create cart_buy_gem_agate 0
 *create cart_buy_gem_citrine 0
 *create cart_buy_gem_quartz 0
@@ -11336,7 +11409,6 @@
 *create cart_sell_timber_axe 0
 *create cart_sell_stiletto 0
 *create cart_sell_road_club 0
-*create cart_sell_rough_spear 0
 *create cart_sell_cord_sling 0
 *create cart_sell_hunting_bow 0
 *create cart_sell_iron_crowbar 0
@@ -11346,6 +11418,7 @@
 *create cart_sell_chain_jack 0
 *create cart_sell_plate_harness 0
 *create cart_sell_shield 0
+*create cart_sell_steel_shield 0
 *create cart_sell_toll_seal_ring 0
 *create cart_sell_lye_soap 0
 *create cart_sell_trail_rations 0

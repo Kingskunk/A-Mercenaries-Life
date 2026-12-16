@@ -125,11 +125,14 @@
     } else if (slot.shape === "headwear") {
       if (truthy(s[slot.isArmor]) && Number(s[slot.ac]) > 0) meta = "+" + s[slot.ac] + " AC";
     } else if (slot.shape === "shield") {
-      var hasShield = truthy(s.has_shield);
+      var hasAnyShield = truthy(s.has_shield) || truthy(s.has_steel_shield);
       var shieldOn = truthy(s.shield_equipped);
-      desc = hasShield ? "Oak Shield" : "No shield carried";
-      empty = !hasShield || !shieldOn;
-      meta = hasShield ? (shieldOn ? "Equipped, +2 AC" : "Stowed") : "";
+      var shId = s.equipped_shield_id || (truthy(s.has_shield) ? "shield" : "none");
+      var shAc = Number(s.shield_ac) || (shId === "steel_shield" ? 2 : (shId === "shield" ? 1 : 0));
+      var shName = (s.shield_desc && s.shield_desc !== "None") ? String(s.shield_desc) : (shId === "steel_shield" ? "Steel Shield" : "Studded Shield");
+      desc = (hasAnyShield && shieldOn) ? shName : (hasAnyShield ? "Stowed" : "No shield carried");
+      empty = !hasAnyShield || !shieldOn;
+      meta = (hasAnyShield && shieldOn && shAc > 0) ? ("Equipped, +" + shAc + " AC") : (hasAnyShield ? "Stowed" : "");
     }
     // A worn piece with no weather cut or score bonus says so, so a plain slot reads as a choice, not as missing data.
     var traits = wornTraits(slot.bucket, s), noBonus = false;
@@ -144,9 +147,9 @@
   // so a new item always shows something. Replace a stand-in by editing MAP in that generator, not here.
   var ID_ICON = {
     timber_axe: "w_battleaxe", stiletto: "w_dagger", longsword: "w_sword", shortsword: "w_shortsword", rapier: "w_rapier", scimitar: "w_scimitar", warhammer: "w_hammer", greataxe: "w_greataxe", longbow: "w_longbow", mace: "w_mace", handaxe: "w_axe", greatsword: "w_greatsword", maul: "w_maul", morningstar: "w_morningstar", flail: "w_flail", war_pick: "w_warpick", sickle: "w_sickle", light_hammer: "w_lighthammer", javelin: "w_javelin", greatclub: "w_greatclub", dart: "w_dart", light_crossbow: "w_lightxbow", pike: "w_pike", glaive: "w_glaive", halberd: "w_halberd", heavy_crossbow: "w_heavyxbow", longsword_plus1: "w_longsword_p1", rapier_plus1: "w_rapier_p1", dagger_plus1: "w_dagger_p1", mace_plus1: "w_mace_p1", shortbow_plus1: "w_shortbow_p1", greataxe_plus1: "w_greataxe_p1", ice_spiked_greatclub: "w_ice_greatclub", iron_crowbar: "tool", torvald_iron_sallet: "h_helm", torvald_hide_cap: "torvald_hide_cap",
-    brigandine: "a_brig", chain_jack: "a_chain", plate_harness: "a_plate", ring_mail: "a_ringmail", hide_armor: "a_hide", padded_armor: "a_padded", leather_armor: "a_leather", studded_leather: "a_studded", breastplate: "a_breastplate", scale_mail: "a_scale", half_plate: "a_halfplate", chain_mail: "a_chainmail", splint_mail: "a_splint", buff_coat: "a_scalecoat", court_coat: "a_coat", poisoners_robes: "poisoners_robes", bramble_heart: "bramble_heart", shield: "shield", toll_seal_ring: "toll_seal_ring",
+    brigandine: "a_brig", chain_jack: "a_chain", plate_harness: "a_plate", ring_mail: "a_ringmail", hide_armor: "a_hide", padded_armor: "a_padded", leather_armor: "a_leather", studded_leather: "a_studded", breastplate: "a_breastplate", scale_mail: "a_scale", half_plate: "a_halfplate", chain_mail: "a_chainmail", splint_mail: "a_splint", buff_coat: "a_scalecoat", court_coat: "a_coat", poisoners_robes: "poisoners_robes", bramble_heart: "bramble_heart", shield: "shield", steel_shield: "steel_shield", toll_seal_ring: "toll_seal_ring",
     warming_liniment: "warming_liniment", clear_head_draught: "clear_head_draught", althea_phial: "althea_phial", grease_flask: "grease", alchemists_fire: "alch_fire", mortar_pestle: "mortar_pestle", empty_potion_vial: "empty_potion_vial", portable_burner: "portable_burner", linen_bandage: "linen_bandage", lye_soap: "soap", trail_rations: "rations", barley_loaf: "barley_loaf", grain: "grain", furs: "furs", leather: "leather", wool: "wool", wool_cloth: "wool_cloth", cheese: "cheese", orchard_apple: "orchard_apple", root_vegetable_bundle: "root_vegetable_bundle", farm_eggs: "farm_eggs", onions: "onions", potatoes: "potatoes", tomatoes: "tomatoes", dressed_chicken: "dressed_chicken", fish: "fish_whole", cabbage: "cabbage", pumpkin: "pumpkin",
-    hemp_rope: "rope", pitch_torch: "torch", lamp_oil: "oil", oil: "olive_oil", olives: "olives", flax: "flax", linen: "linen", hooded_lantern: "lantern", tool_kit: "toolkit", shovel: "shovel", cooking_pot: "cooking_pot", fire_arrow: "arrow_fire", ice_arrow: "arrow_ice", lute: "lute", tinderbox: "tinder", water_jug: "water_jug", scroll_magic_missile: "scroll_magic_missile", scroll_healing_word: "scroll_healing_word", scroll_mage_armor: "scroll_mage_armor", scroll_bane: "scroll_bane", scroll_false_life: "scroll_false_life", scroll_detect_magic: "scroll_detect_magic", scroll_jump: "scroll_jump", scroll_charm_person: "scroll_charm_person", scroll_speak_with_animals: "scroll_speak_with_animals", scroll_remove_curse: "scroll_remove_curse", scroll_grease: "scroll_grease", scroll_thunderwave: "scroll_thunderwave", scroll_burning_hands: "scroll_burning_hands", chalk_sticks: "chalk",
+    hemp_rope: "rope", pitch_torch: "torch", lamp_oil: "oil", oil: "olive_oil", olives: "olives", flax: "flax", linen: "linen", hooded_lantern: "lantern", tool_kit: "toolkit", shovel: "shovel", cooking_pot: "cooking_pot", fire_arrow: "arrow_fire", ice_arrow: "arrow_ice", lute: "lute", tinderbox: "tinder", water_jug: "water_jug", chalk_sticks: "chalk",
     camp_kit: "blanket", waxed_oilcloth: "waxed_oilcloth", lockpick_set: "lockpicks", padlock: "padlock", door_bolt: "door_bolt", iron_manacles: "iron_manacles",
     broadcloth_cloak: "cloak_traveler", storm_cape: "cloak_storm", winter_cloak: "cloak_winter", summer_duster: "cloak_duster", wool_cloak: "wool_cloak", felt_hat: "h_hat", fur_cap: "fur_cap", straw_hat: "straw_hat", wool_cap: "wool_cap", rain_hood: "rain_hood",
     lined_gloves: "gloves_lined", scholar_gloves: "gloves_scholar", masters_gloves: "gloves_master", leather_gloves: "leather_gloves", waxed_boots: "boots_rain", winter_boots: "boots_winter", hobnailed_boots: "hobnailed_boots", dancing_slippers: "shoes_dancing",
@@ -212,7 +215,7 @@
   // The picture on one doll slot: the worn piece's own icon, or a dim stand-in for the kind of slot when nothing is worn.
   function slotIconKey(bucket, ringSlot, s) {
     var EQ = window.EquipmentEngine, id = "";
-    if (EQ && bucket !== "shield") { try { id = EQ.getEquippedId(bucket, ringSlot) || ""; } catch (e) { id = ""; } }
+    if (EQ) { try { id = EQ.getEquippedId(bucket, ringSlot) || ""; } catch (e) { id = ""; } }
     if (id && ID_ICON[id]) return ID_ICON[id];
     if (bucket === "weapon") return weaponIcon(s.weapon_desc);
     if (bucket === "sidearm") return weaponIcon(s.sidearm_desc);
@@ -227,9 +230,14 @@
     for (i = 0; i < kinds.length; i++) for (j = 0; j < all[kinds[i]].length; j++) if (all[kinds[i]][j].id === id) return all[kinds[i]][j].icon || "";
     return "";
   }
+  // Scroll art uses the inventory ID directly. Keep pack and trade on the same fallback.
+  function itemArtKey(id) {
+    if (ID_ICON[id]) return ID_ICON[id];
+    if (/^scroll_/.test(id)) return (ROOT.ITEM_ICONS || {})[id] ? id : "scroll";
+    return recipeIcon(id);
+  }
   function itemIconKey(r) {
-    if (ID_ICON[r.id]) return ID_ICON[r.id];
-    var rk = recipeIcon(r.id); if (rk) return rk;
+    var key = itemArtKey(r.id); if (key) return key;
     var slot = r.equip && r.equip.slot;
     if (slot === "weapon") return weaponIcon(r.name);
     if (slot === "head") return headIcon(r.name);
@@ -247,8 +255,7 @@
   // does not quietly diverge between the two panels.
   ROOT.ItemIconResolver = {
     keyFor: function (id, item) {
-      if (ID_ICON[id]) return ID_ICON[id];
-      var rk = recipeIcon(id); if (rk) return rk;
+      var key = itemArtKey(id); if (key) return key;
       var kind = String(item && item.kind || "").toLowerCase();
       if (kind === "weapon") return weaponIcon(item && (item.title || item.name));
       if (kind === "head") return headIcon(item && (item.title || item.name));
@@ -607,7 +614,7 @@
   function takeOffTarget(bucket, ringSlot) {
     var EQ = window.EquipmentEngine, d = slotDesc(bucket, ringSlot), s = statsNow();
     if (!EQ || !d || bucket === "sidearm") return "";
-    if (bucket === "shield") return truthy(s.shield_equipped) ? "shield" : "";
+    if (bucket === "shield") return truthy(s.shield_equipped) ? "none" : "";
     if (!d.swappable) return "";
     var cur = EQ.getEquippedId(bucket, ringSlot), defs = d.always ? evalField(d.always, s) : [];
     if (!defs || !defs.length || defs.indexOf(cur) >= 0) return "";
@@ -647,8 +654,8 @@
     if (!EQ) return;
     if (!slotSwappable(bucket, ringSlot)) { note("This slot is changed from the dossier's Equipment menu."); render(); return; }
     if (bucket === "shield") {
-      if (statsNow().weapon_hands === "two_handed") { note("Your weapon needs both hands, so there is no hand free for a shield."); render(); return; }
-      EQ.equipItem("shield");
+      if (id !== "none" && statsNow().weapon_hands === "two_handed") { note("Your weapon needs both hands, so there is no hand free for a shield."); render(); return; }
+      EQ.equipItem("shield", id);
       view.slot = null; view.sel = null; note(""); render();
       return;
     }
@@ -738,7 +745,7 @@
     if (!d) return "";
     var v = renderSlotValue(d, s), off = takeOffTarget(sl.bucket, sl.ring), acts = "";
     if (sl.bucket === "shield") {
-      if (truthy(s.has_shield)) acts += '<button type="button" class="inv-use" data-pop-shield>' + (truthy(s.shield_equipped) ? "Stow the shield" : "Take up the shield") + "</button>";
+      if (truthy(s.shield_equipped)) acts += '<button type="button" class="inv-use" data-takeoff>Stow the shield</button>';
     } else if (d.bucket === "neck" && truthy(s.hearthstone_attuned)) {
       acts += '<button type="button" class="inv-use" data-attune="break">Break the attunement</button>';
     } else if (off) {
@@ -746,8 +753,7 @@
     }
     var line = !d.swappable && sl.bucket !== "sidearm" && sl.bucket !== "shield" ? "This slot is changed from the dossier’s Equipment menu."
       : (sl.bucket === "sidearm" ? "The sidearm is changed by swapping it with the weapon."
-        : (sl.bucket === "shield" ? "The shield is stowed or taken up here."
-          : (lit ? "Pick one of the lit pieces in your pack to wear it here." : "Nothing in your pack fits this slot.")));
+        : (lit ? "Pick one of the lit pieces in your pack to wear it here." : "Nothing in your pack fits this slot."));
     return '<div class="inv-detail-main"><div class="inv-detail-name">' + esc(d.label) + '<span class="inv-item-slot">' + esc(v.empty ? "Nothing worn" : v.desc) + "</span></div>" +
       '<div class="inv-item-desc">' + esc(line) + "</div></div>" +
       (acts ? '<div class="inv-detail-acts">' + acts + "</div>" : "");

@@ -80,7 +80,11 @@
     if (truthy(s.feat_tavern_brawler) && s.weapon === "unarmed") s.weapon_damage = "1d4 bludgeoning";
     if (s.weapon_hands === "two_handed") {
       s.shield_equipped = false;
-    } else if (truthy(s.has_shield) && truthy(s.wants_shield_equipped)) {
+    } else if ((truthy(s.has_shield) || truthy(s.has_steel_shield)) && truthy(s.wants_shield_equipped)) {
+      if (!s.equipped_shield_id || s.equipped_shield_id === "none") {
+        s.equipped_shield_id = truthy(s.has_steel_shield) ? "steel_shield" : "shield";
+        applyCatalogEntry("shield", s.equipped_shield_id, s);
+      }
       s.shield_equipped = true;
     }
   }
@@ -104,8 +108,8 @@
     var ac = baseAc + effectiveDexMod;
     if (truthy(s.head_is_armor) && Number(s.head_ac) > 0) ac += Number(s.head_ac);
     if (truthy(s.shield_equipped)) {
-      ac += 1;
-      s.shield_prose = "boss shield";
+      if (s.shield_prose === "free off-hand") applyCatalogEntry("shield", s.equipped_shield_id || "shield", s);
+      ac += (Number(s.shield_ac) > 0 ? Number(s.shield_ac) : 1);
     } else {
       s.shield_prose = "free off-hand";
     }
@@ -159,6 +163,13 @@
     // Fey-Touched and Shadow-Touched (the feats): the feat's 2nd-level spell and the one chosen with it.
     if (truthy(s.feat_fey_touched) && !blocked) { s.known_misty_step = true; if (("known_" + s.feat_fey_spell) in s) s["known_" + s.feat_fey_spell] = true; }
     if (truthy(s.feat_shadow_touched) && !blocked) { s.known_invisibility = true; if (("known_" + s.feat_shadow_spell) in s) s["known_" + s.feat_shadow_spell] = true; }
+    // Worn items that grant a cantrip (mirrors refresh_known_spells in character_progression.txt).
+    s.item_cantrip = "none";
+    s.item_cantrip_desc = "";
+    if ((s.equipped_ring1_id === "toll_seal_ring" || s.equipped_ring2_id === "toll_seal_ring") && !s.known_guidance) {
+      s.item_cantrip = "guidance";
+      s.item_cantrip_desc = "Guidance, from the Officer's Signet Ring: a soft, murmured working that steadies your hand or sharpens your mind for one task. It lasts only while you wear the ring.";
+    }
     if (s.item_cantrip && s.item_cantrip !== "none" && ("known_" + s.item_cantrip) in s) s["known_" + s.item_cantrip] = true;
   };
 
@@ -176,10 +187,32 @@
     var s = window.stats;
     if (!s) return;
     if (bucket === "shield") {
-      // toggle_shield_equipped (equipment.txt lines ~114-120)
-      if (s.weapon_hands !== "two_handed") {
-        s.shield_equipped = !truthy(s.shield_equipped);
-        s.wants_shield_equipped = s.shield_equipped;
+      if (id === "none") {
+        s.equipped_shield_id = "none";
+        applyCatalogEntry("shield", "none", s);
+        s.shield_equipped = false;
+        s.wants_shield_equipped = false;
+      } else if (id) {
+        if (s.weapon_hands !== "two_handed") {
+          s.equipped_shield_id = id;
+          applyCatalogEntry("shield", id, s);
+          s.shield_equipped = true;
+          s.wants_shield_equipped = true;
+        }
+      } else if (s.weapon_hands !== "two_handed") {
+        if (truthy(s.shield_equipped)) {
+          s.shield_equipped = false;
+          s.wants_shield_equipped = false;
+        } else {
+          if (!s.equipped_shield_id || s.equipped_shield_id === "none") {
+            s.equipped_shield_id = truthy(s.has_steel_shield) ? "steel_shield" : (truthy(s.has_shield) ? "shield" : "none");
+            applyCatalogEntry("shield", s.equipped_shield_id, s);
+          }
+          if (s.equipped_shield_id && s.equipped_shield_id !== "none") {
+            s.shield_equipped = true;
+            s.wants_shield_equipped = true;
+          }
+        }
       }
       EQ.recalcArmorClass(s);
       return;
@@ -236,7 +269,7 @@
 
   EQ.getEquippedId = function getEquippedId(bucket, ringSlot) {
     var s = window.stats || {};
-    if (bucket === "shield") return truthy(s.shield_equipped) ? "shield" : "none";
+    if (bucket === "shield") return truthy(s.shield_equipped) ? (s.equipped_shield_id || "shield") : "none";
     if (bucket === "ring") return s["equipped_ring" + ringSlot + "_id"] || "none";
     var idStat = ID_STAT[bucket];
     return idStat ? s[idStat] : undefined;
