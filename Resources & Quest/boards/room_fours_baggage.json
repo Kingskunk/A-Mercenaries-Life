@@ -1,0 +1,950 @@
+{
+  "title": "Room Four's Baggage · Hartwell",
+  "cards": [
+    {
+      "id": "trigger_gate",
+      "x": 547,
+      "y": 49,
+      "w": 360,
+      "title": "Trigger Gate · Level 3+ & Distinct-Day Visits",
+      "status": "planned",
+      "full": true,
+      "text": "Checked on overworld arrival (`hartwell.txt`, `ht_arrive`), never twice on the same `campaign_day` (replay-safe via `ht_last_visit_day` and `ht_rb_roll_day`). Never fires below **Level 3** or before meeting Renata Dray (`met_renata`). Once `character_level >= 3`, `met_renata = true`, and (`ht_visit_days >= 3` or `ht_gp_bunk_until > 0`), rolls once per distinct arrival day: **50%** on 1st eligible return, **100%** on 2nd. Sets `ht_rb_ready = true`.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/hartwell.txt",
+          "label": "ht_arrive"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_ready",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ht_visit_days"
+        }
+      ]
+    },
+    {
+      "id": "hook_delay",
+      "x": 60,
+      "y": 410,
+      "w": 340,
+      "title": "Delay or Decline · Open Hartwell",
+      "status": "planned",
+      "full": true,
+      "text": "Player can ask for time to gear up or turn Renata down (`ht_rb_declined = true`) and stay in open Hartwell. `ht_rb_stage` stays `0`, so nothing locks out the town. Returning to The Golden Press at **Dusk or Night** offers a short re-entry option (`ht_rb_revisit`) until the player takes Room Four's key.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/room_fours_baggage.txt",
+          "label": "ht_rb_revisit"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_revisit"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_declined",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "hook_hall",
+      "x": 564,
+      "y": 377,
+      "w": 360,
+      "title": "Start · Watching the Hall [Dusk / Night]",
+      "status": "planned",
+      "full": true,
+      "text": "Fires in `golden_press.txt` (`ht_gp_hall`) strictly at **Dusk or Night** (never Pre-Dawn) when `ht_rb_ready = true` and `ht_rb_stage = 0` (suppresses rotating vignette while live). Tell: **Renata Dray** has locked her cashbox and set one iron room key apart on the counter, watching a woman by the hearth and three men near the stable arch. Player initiates (`# Ask Renata why she's watching those people.`). Renata explains: 3 nights ago a quiet man signed her book as **\"Lukas\"** (no surname, no trade given), paid a week's silver, hauled an iron-banded wooden tool chest to Room Four, and was found dead in a ditch outside the north gate two mornings ago (written off as a drunk's fall). Tomorrow at noon **the steward's man from Hartwell Hall** comes to claim his things. **Martin Crake** (bogus 40 SM debt note, no witness signature or steward's mark) and **Greta Brent** (claims to be Lukas's sister from Dunmow; says the chest holds their late father's engraving chisels) both walked in describing Lukas and his chest. Renata offers **8 Silver Marks** to check Room Four quietly and get all of them out before dawn.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/golden_press.txt",
+          "label": "ht_gp_hall"
+        },
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/room_fours_baggage.txt",
+          "label": "ht_rb_briefing"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_briefing"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_stage",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "id": "beat1_room4",
+      "x": 560,
+      "y": 960,
+      "w": 360,
+      "title": "Beat 1 · Room Four & The Locked Tool Chest [~25 min]",
+      "status": "planned",
+      "full": true,
+      "text": "Backdrop: `generic_town_inn_room`. Contained evening-to-dawn loop starts once player takes Room Four's key (`ht_rb_stage = 1`). Room Four is distinct from the player's own rented room and never touches `ht_gp_bunk_until`. Inside sit Lukas's **canvas travel pack** and **one locked wooden tool chest banded with iron**. Inspect both before heading downstairs.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/room_fours_baggage.txt",
+          "label": "ht_rb_room4"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_room4"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_stage",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "id": "b1_chest",
+      "x": 60,
+      "y": 1280,
+      "w": 360,
+      "title": "Open & Search the Wooden Tool Chest",
+      "status": "planned",
+      "full": true,
+      "text": "Open latch: **Sleight of Hand DC 14** (Adv with `lockpick_set`), **Athletics DC 14** (Adv with `iron_crowbar`; leaves pry marks, `ht_rb_chest_pried = true`), or **Detect Magic** (`dg_spell_source`, confirms no magical ward). Top removable wooden tray holds worn **steel engraving chisels** and **3 Silver Marks**. Search beneath tray: **Investigation DC 13** lifts the **loose bottom board** and uncovers an **oilcloth bundle**: two heavy **steel coin-stamps** carved backward with House Gault's horse plus six silver-washed copper blanks (`ht_rb_found_stamps = true`). Fail-forward: jammed keyhole forces loud pry (`ht_rb_crake_alerted = true`), or missed loose board leaves you noticing odd weight.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/room_fours_baggage.txt",
+          "label": "ht_rb_chest"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_search_pass"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_found_stamps",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_chest_pried",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_crake_alerted",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "b1_pack",
+      "x": 560,
+      "y": 1280,
+      "w": 360,
+      "title": "Search Lukas's Travel Pack",
+      "status": "planned",
+      "full": true,
+      "text": "**Investigation or Perception DC 13**: under a spare shirt and dry bread, folded inside an oily sharpening rag, sits a creased **work slip** in sharp ink: *\"Two steel stamps, horse on both sides. Fifty silver on delivery, ten paid up front. M.C.\"* (`ht_rb_found_slip = true`). Proves Martin Crake hired Lukas to make fake coin-stamps and invented the 40-silver debt as cover. Fail-forward: ordinary road kit only.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/room_fours_baggage.txt",
+          "label": "ht_rb_pack"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_pack_pass"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_found_slip",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "b1_leave",
+      "x": 1060,
+      "y": 1280,
+      "w": 360,
+      "title": "Lock Room Four & Head Downstairs",
+      "status": "planned",
+      "full": true,
+      "text": "Choose whether to carry the oilcloth bundle in your pack (`ht_rb_holding_stamps = true`) or leave it locked beneath the tray, then go back down to the common hall to sound out Greta and Crake before closing time.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/room_fours_baggage.txt",
+          "label": "ht_rb_beat2_hub"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_beat2_hub"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_holding_stamps",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "b2_greta",
+      "x": 60,
+      "y": 1700,
+      "w": 360,
+      "title": "Beat 2a · Greta Brent by the Fire [~15 min]",
+      "status": "planned",
+      "full": true,
+      "text": "Backdrop: `generic_town_inn`. Sets `met_greta_brent = true`. **Persuasion or Insight DC 13** (Adv if `ht_rb_found_stamps` or `ht_rb_found_slip`). Pass (`ht_rb_read_letter = true`, `ht_rb_greta_safe = true`): she shows Lukas's hasty note sent via northbound carter from Hartwell (he planned to catch an eastbound wagon to Port Valen and board a ship to the Southlands, and asked her to wait a week, claim Father's chest, lift the loose board under the tray, and hide or throw away the oilcloth bundle). Explains Crake's men knocked on her Dunmow door yesterday, so she rode a supply cart south to warn Lukas. Locks herself inside Renata's kitchen pantry. (If stamps were missed in Beat 1, unlocks re-check upstairs; forcing a jammed lock still alerts Crake.) Fail: stays out in the open hall during Beat 3.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/room_fours_baggage.txt",
+          "label": "ht_rb_greta"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_greta"
+        },
+        {
+          "type": "flag",
+          "name": "met_greta_brent",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_read_letter",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_greta_safe",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "b2_crake",
+      "x": 560,
+      "y": 1700,
+      "w": 360,
+      "title": "Beat 2b · Martin Crake & The Myriad Reveal [~15 min]",
+      "status": "planned",
+      "full": true,
+      "text": "Backdrop: `generic_town_inn`. Sets `met_martin_crake = true`. **Investigation or Insight DC 13**: catches the bogus note (matching `\"M.C.\"` handwriting if `ht_rb_found_slip`) and **three raw two-day-old fingernail scratches** on Crake's wrist -> pushes him into `ht_rb_crake_threat`. Fail: Crake stays smoothly in cover, reveals nothing, and goes on alert (`ht_rb_crake_alerted`). **Stealth DC 14** (or separate **Minor Illusion** / **Message** sections): overhears Crake say **The Myriad** paid 50 silver for the stamps and they will return via the yard after closing (`ht_rb_knows_myriad`, `codex_myriad`, `ht_rb_heard_plan`). Fail Stealth: Crake catches you on the stairs, warns you off with **The Myriad's** name (`ht_rb_crake_alerted`), and only enters `ht_rb_crake_threat` if you push back with proof from upstairs.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/room_fours_baggage.txt",
+          "label": "ht_rb_crake"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_crake"
+        },
+        {
+          "type": "flag",
+          "name": "met_martin_crake",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_knows_myriad",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "codex_myriad",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_heard_plan",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "b2_buyout_offer",
+      "x": 1060,
+      "y": 1700,
+      "w": 360,
+      "title": "Crake's Offer · 15 Silver Marks in the Yard",
+      "status": "planned",
+      "full": true,
+      "text": "Reached only when Crake is pressed with real proof (`ht_rb_crake_read_pass` or direct confrontation with stamps/work slip). Sets `ht_rb_knows_myriad`, `codex_myriad`, and `ht_rb_offered_buyout = true`. Crake offers **15 Silver Marks (1 GC, 5 SM)** for the oilcloth bundle in the yard after midnight. Player can pretend to agree (`ht_rb_feigned_deal`), accept (`ht_rb_deal_open`), or refuse to his face.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/room_fours_baggage.txt",
+          "label": "ht_rb_crake_threat"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_crake_threat"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_offered_buyout",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_feigned_deal",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "beat3_yard",
+      "x": 560,
+      "y": 2260,
+      "w": 360,
+      "title": "Beat 3 · Closing Time & The Empty Stable Yard",
+      "status": "planned",
+      "full": true,
+      "text": "Backdrop: `generic_town_stable`. Sets `ht_rb_stage = 2`. At midnight, Renata puts Crake's crew out the street door, bolts the front door, and tells you the **stable yard and back door behind the arch** are the only way back in. You step out into the **still-empty yard** with a few minutes to prepare before Crake returns (no time rewind). When `weather_severity >= 3`, shutters are barred and Crake enters via the narrow postern door.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/room_fours_baggage.txt",
+          "label": "ht_rb_yard"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_closing"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_stage",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "id": "app_ambush",
+      "x": 20,
+      "y": 2580,
+      "w": 340,
+      "title": "Ambush in the Yard [Stl / Surv DC 14 or Spell]",
+      "status": "planned",
+      "full": true,
+      "text": "Advantage if `ht_rb_heard_plan` or `ht_rb_feigned_deal` (lost if `ht_rb_crake_alerted`). Or cast **Grease**, **Web**, or **Alarm** (each its own section via `dg_spell_source`). Pass (`ht_rb_ambush_ok = true`): player acts first, bowman kept off High Ground ledge (starts r1) and Crake starts down 6 HP (28/34 on mundane ambush). Fail: noise tips them off -> Fight with `combat_enemy_advantage`.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/room_fours_baggage.txt",
+          "label": "ht_rb_app_ambush"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_ambush_pass"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_ambush_ok",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "app_watch",
+      "x": 390,
+      "y": 2580,
+      "w": 340,
+      "title": "Fetch North Gate Watch [Pers DC 12 proof / DC 15 bare]",
+      "status": "planned",
+      "full": true,
+      "text": "Slip out the back lane to the north cart gate before Crake enters: **Persuasion DC 12** if holding `ht_rb_found_stamps` or `ht_rb_found_slip` (real proof), or **DC 15** on your word alone. Sidebar *Thaumaturgy* supported via `roll_boon_used`. Pass: sets `ht_rb_crake_alive = true`, halberdiers seal both ends of the yard, Crake surrenders -> **Watch Ending (no fight)**. Fail: lantern glare warns Crake -> Fight with `combat_enemy_advantage`. Yard prose warns upfront that bringing the watch means Room Four gets searched, Lukas's chest impounded, and Greta summoned.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/room_fours_baggage.txt",
+          "label": "ht_rb_app_watch"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_watch_pass"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_crake_alive",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "app_direct",
+      "x": 760,
+      "y": 2580,
+      "w": 340,
+      "title": "Block the Yard Arch [Direct Fight]",
+      "status": "planned",
+      "full": true,
+      "text": "No roll. Stand cleanly under the stone arch in front of the inn's back door (weapon-neutral prose; never leaks The Myriad if undiscovered). Enters the lethal Level 3-4 yard fight with standard player initiative.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/room_fours_baggage.txt",
+          "label": "ht_rb_app_direct"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_app_direct"
+        }
+      ]
+    },
+    {
+      "id": "app_sell",
+      "x": 1130,
+      "y": 2580,
+      "w": 340,
+      "title": "Hand Over the Bundle [15 SM, No Fight]",
+      "status": "planned",
+      "full": true,
+      "text": "Requires `ht_rb_found_stamps` AND `ht_rb_offered_buyout` (fetches bundle down from Room Four if `not ht_rb_holding_stamps`). Pass the wrapped steel coin-stamps across the stone trough in the dark for **15 Silver Marks**. Crake slips out of Hartwell before dawn -> **Sold Ending**.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/room_fours_baggage.txt",
+          "label": "ht_rb_end_sold"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_end_sold"
+        }
+      ]
+    },
+    {
+      "id": "yard_fight",
+      "x": 240,
+      "y": 2960,
+      "w": 440,
+      "title": "Lethal Yard Showdown [Lvl 3-4, Open Sky]",
+      "status": "planned",
+      "full": true,
+      "text": "`fight_library`, `combat_player_can_die true`, `combat_open_sky true`, `scenery_combat_place \"generic_town_stable\"`. **Enemies (strict POV names):** **Martin Crake** (`knifeman` leader, 34 HP / 28 ambushed, AC 15, +6 atk, `offhand_knife`, r1), **Crake's Bruiser** (`maceman`, 24 HP, AC 13, +5 atk, r1), **Crake's Bowman** (`archer`, 18 HP, AC 13, +5 atk, r2 High Ground or r1 ambushed). **Weather-Safe Terrain:** `chokepoint` stone arch, `cover` trough/wagon, `high_ground` hay-loft ledge (no dry-only fire traps; rain applies Wet natively). If `not ht_rb_greta_safe`, Greta hovers exposed near the back door. Handles `player_died` -> `death_screen`; `fled` -> **Loss Ending**.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/room_fours_baggage.txt",
+          "label": "ht_rb_fight"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_fight"
+        }
+      ]
+    },
+    {
+      "id": "post_fight",
+      "x": 800,
+      "y": 2960,
+      "w": 440,
+      "title": "Before Dawn · The Stamps' Fate",
+      "status": "planned",
+      "full": true,
+      "text": "On victory (Crake and his two men killed in the yard). If `not ht_rb_found_stamps`, you test the chest's odd weight upstairs and pry up the loose bottom board to uncover the oilcloth bundle. Choose: **Hammer the carved faces flat on the stable shoeing anvil** (destroys the stamps and protects Greta -> **Stamps Ruined Ending**) OR **Turn Crake and the intact stamps over to Hartwell's morning watch** (4 SM bonus, but impounds Lukas's whole chest -> **Watch Ending**).",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/room_fours_baggage.txt",
+          "label": "ht_rb_after_fight"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_after_fight"
+        }
+      ]
+    },
+    {
+      "id": "end_smashed",
+      "x": 20,
+      "y": 3480,
+      "w": 340,
+      "title": "Ending · Stamps Ruined, Greta Free",
+      "status": "planned",
+      "full": true,
+      "text": "`ht_rb_ending = \"smashed\"`, `ht_rb_stage = 5`, `ht_rb_success = true`. Counts toward `quests_finished`. Stamps hammered flat and dropped in scrap bin; morning watch hauls Crake's crew out as armed break-in intruders with no tie to Room Four. You bring the wooden chest down for Greta; she leaves at dawn with her father's chisels and 3 SM. **Rewards:** **8 SM** (Renata) + **2 SM** (Greta) = **10 Silver Marks**, **+1 Heroic Inspiration**, Renata trims 1c off your Golden Press room rate permanently.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/room_fours_baggage.txt",
+          "label": "ht_rb_end_smashed"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_end_smashed"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_ending",
+          "value": "smashed"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_success",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_stage",
+          "value": "5"
+        }
+      ]
+    },
+    {
+      "id": "end_watch",
+      "x": 390,
+      "y": 3480,
+      "w": 340,
+      "title": "Ending · Turned Over to the Watch",
+      "status": "planned",
+      "full": true,
+      "text": "`ht_rb_ending = \"watch\"`, `ht_rb_stage = 5`, `ht_rb_success = true`. Counts toward `quests_finished`. Crake (bound or dead) and the intact stamps go to the watch sergeant at dawn. **Cost to people:** the sergeant takes Lukas's whole tool chest as evidence until the steward closes the matter; Greta leaves empty-handed and bitter with a midday summons to Hartwell Hall. **Rewards:** **8 SM** (Renata) + **4 SM** (watch counterfeiting bonus) = **12 Silver Marks**, **+1 Heroic Inspiration**.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/room_fours_baggage.txt",
+          "label": "ht_rb_end_watch"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_end_watch"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_ending",
+          "value": "watch"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_success",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "end_sold",
+      "x": 760,
+      "y": 3480,
+      "w": 340,
+      "title": "Ending · Sold to Crake",
+      "status": "planned",
+      "full": true,
+      "text": "`ht_rb_ending = \"sold\"`, `ht_rb_stage = 5`, `ht_rb_success = false`. Does **not** count toward `quests_finished`. **Reward:** **15 Silver Marks** (from Crake, no Heroic Inspiration). Crake slips out the gate before dawn. Renata unlocks Room Four for Greta at dawn; Greta leaves unsettled and suspicious. Renata pieces it together when Crake leaves smiling, pays **0 coin**, and treats you coldly. Fake silver rumors ripple through Hartwell Market.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/room_fours_baggage.txt",
+          "label": "ht_rb_end_sold"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_end_sold"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_ending",
+          "value": "sold"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_success",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "id": "end_loss",
+      "x": 1130,
+      "y": 3480,
+      "w": 340,
+      "title": "Ending · Room Four Ransacked",
+      "status": "planned",
+      "full": true,
+      "text": "`ht_rb_ending = \"blood\"`, `ht_rb_stage = 5`, `ht_rb_success = false`. Does **not** count toward `quests_finished`. **Reward:** **0 coin**. You flee the yard; Crake's men break Room Four's oak door, tear up the landing, and vanish with the chest. Watchmen question Renata at dawn, Greta leaves weeping with nothing, and Renata locks her upstairs rooms to you for **3 days** (`ht_rb_room_lock_until = campaign_day + 3`) while the carpenter fixes the door.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/room_fours_baggage.txt",
+          "label": "ht_rb_end_loss"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_end_loss"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_ending",
+          "value": "blood"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_room_lock_until"
+        }
+      ]
+    },
+    {
+      "id": "spec_scenery",
+      "x": 20,
+      "y": 3980,
+      "w": 460,
+      "title": "Scenery & Ambience Plan (0 New Backdrops Required)",
+      "status": "planned",
+      "full": true,
+      "text": "Every beat maps cleanly to existing `web/mygame/scenery-data.js` keys (register `scenery_subplace` rule for `hartwell/hartwell/room_fours_baggage` in `web/mygame/scenery.js` and `ambience.js`):\n- **Common Hall / Hook / Beat 2** (`ht_rb_briefing`, `ht_rb_revisit`, `ht_rb_beat2_hub`, `ht_rb_greta`, `ht_rb_crake`, `ht_rb_crake_threat`, `ht_rb_closing`): **`generic_town_inn`** (ambience: `inn`).\n- **Room Four** (`ht_rb_room4`, `ht_rb_chest`, `ht_rb_pack`): **`generic_town_inn_room`** (ambience: `inn`).\n- **Stable Yard / Beat 3 / Fight / Dawn** (`ht_rb_yard`, `ht_rb_app_*`, `ht_rb_fight`, `ht_rb_after_fight`): **`generic_town_stable`** (`scenery_combat_place \"generic_town_stable\"`; ambience: outdoor/town).\n- **New Backdrops Needed:** **None required.** *(Optional bespoke Day/Night pair later: `golden_press_room_four` showing a shuttered timber inn room with an iron-banded wooden tool chest beside the bedstead.)*",
+      "links": []
+    },
+    {
+      "id": "spec_lorebook",
+      "x": 520,
+      "y": 3980,
+      "w": 460,
+      "title": "New Lorebook Data & RESERVED Names",
+      "status": "planned",
+      "full": true,
+      "text": "**`web/mygame/names-data.js` (`RESERVED`):** add `\"Greta\"`, `\"Brent\"`, `\"Martin\"`, `\"Crake\"`, `\"Lukas\"` (all verified unused).\n**`web/mygame/lorebook-hartwell.js` (3 new entries + 2 updates):**\n- **Faction `the_myriad`** (Title: *The Myriad*, sub: *A crime guild out of Dunmow*, unlock: `codex_myriad`, link: `[\"The Myriad\", \"Myriad\"]`): Strictly gated to Hartwell knowledge: an organized crime guild operating out of Dunmow whose enforcers run counterfeiting and debt work across the Western Vale. Gated paragraph logs Crake's defeat, arrest, or escape.\n- **Person `greta_brent`** (Title: *Greta Brent*, sub: *Sister of Lukas Brent, from Dunmow*, unlock: `met_greta_brent`): Late-20s human woman in a brown wool cloak; came south after Crake's men knocked on her door. Gated outcome paragraph by `ht_rb_ending`.\n- **Person `martin_crake`** (Title: *Martin Crake*, sub: *Claimant at The Golden Press* -> switches to *Enforcer for The Myriad* once `ht_rb_knows_myriad`, unlock: `met_martin_crake`): Lean half-elf in his late 30s, pale jaw scar, neat dark wool coat with brass buttons. Gated outcome paragraph by `ht_rb_ending`.\n- **Updates:** `renata_dray` (gated paragraph by `ht_rb_ending`) and `hartwell` (gated fake-silver rumor note if `ht_rb_ending = \"sold\"`).",
+      "links": [
+        {
+          "type": "flag",
+          "name": "codex_myriad",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "met_greta_brent",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "met_martin_crake",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "spec_wiring",
+      "x": 1020,
+      "y": 3980,
+      "w": 460,
+      "title": "Hub Wiring, Quest Log & World Memory",
+      "status": "planned",
+      "full": true,
+      "text": "- **`hartwell.txt`:** Track `ht_visit_days`, `ht_last_visit_day`, `ht_rb_roll_day` in `ht_arrive`. Add 1 gated street-memory line on `sold` (fake silver talk) or `watch` (counterfeiters taken in the yard).\n- **`golden_press.txt`:** Dusk/Night hook in `ht_gp_hall` (hides rotating vignette while `ht_rb_ready` and `ht_rb_stage = 0`). Permanent -1c room rate on `smashed`. 3-day upstairs room lock (`campaign_day < ht_rb_room_lock_until`) on `blood`. One-time Renata aftermath remark (`ht_rb_renata_after`) and cool greeting on `sold`.\n- **`hartwell_market.txt`:** 1 gated seller rumor line if `ht_rb_ending = \"sold\"` (merchants biting Silver Marks at the beam-scale).\n- **`quest-data.js`:** Add `hartwell_room_fours_baggage` (spoiler-free: never names The Myriad or coin-stamps before `ht_rb_knows_myriad` / `ht_rb_found_stamps`).\n- **`character_progression.txt` & `compile.js` & `startup_parts/`:** Add `count_finished_ht_baggage` reading `ht_rb_success`, `verifyFileName`, and `ht_rb_*` flags.",
+      "links": [
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/golden_press.txt",
+          "label": "ht_gp_hall"
+        },
+        {
+          "type": "scene",
+          "file": "hartwell/hartwell/hartwell_market.txt",
+          "label": "ht_mk_street"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_renata_after",
+          "value": "true"
+        }
+      ]
+    }
+  ],
+  "threads": [
+    {
+      "id": "t_gate_hook",
+      "from": "trigger_gate",
+      "to": "hook_hall",
+      "label": "ht_rb_ready (Dusk / Night)",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_hook_delay",
+      "from": "hook_hall",
+      "to": "hook_delay",
+      "label": "delay / decline",
+      "dashed": true,
+      "dir": "both"
+    },
+    {
+      "id": "t_hook_b1",
+      "from": "hook_hall",
+      "to": "beat1_room4",
+      "label": "take Room Four's key (8 SM)",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_b1_chest",
+      "from": "beat1_room4",
+      "to": "b1_chest",
+      "label": "open & search chest",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_b1_pack",
+      "from": "beat1_room4",
+      "to": "b1_pack",
+      "label": "search travel pack",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_b1_leave",
+      "from": "beat1_room4",
+      "to": "b1_leave",
+      "label": "head downstairs",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_chest_leave",
+      "from": "b1_chest",
+      "to": "b1_leave",
+      "label": "coin-stamps / alert",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_pack_leave",
+      "from": "b1_pack",
+      "to": "b1_leave",
+      "label": "M.C. work slip",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_leave_greta",
+      "from": "b1_leave",
+      "to": "b2_greta",
+      "label": "talk to Greta",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_leave_crake",
+      "from": "b1_leave",
+      "to": "b2_crake",
+      "label": "sound out Crake",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_crake_buyout",
+      "from": "b2_crake",
+      "to": "b2_buyout_offer",
+      "label": "pressed with proof -> 15 SM offer",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_greta_yard",
+      "from": "b2_greta",
+      "to": "beat3_yard",
+      "label": "closing time",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_crake_yard",
+      "from": "b2_crake",
+      "to": "beat3_yard",
+      "label": "closing time",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_buyout_yard",
+      "from": "b2_buyout_offer",
+      "to": "beat3_yard",
+      "label": "closing time",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_yard_ambush",
+      "from": "beat3_yard",
+      "to": "app_ambush",
+      "label": "ambush",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_yard_watch",
+      "from": "beat3_yard",
+      "to": "app_watch",
+      "label": "fetch watch",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_yard_direct",
+      "from": "beat3_yard",
+      "to": "app_direct",
+      "label": "block arch",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_yard_sell",
+      "from": "beat3_yard",
+      "to": "app_sell",
+      "label": "take 15 SM",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_ambush_fight",
+      "from": "app_ambush",
+      "to": "yard_fight",
+      "label": "pass (edge) / fail (Enemy Adv)",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_watch_pass",
+      "from": "app_watch",
+      "to": "end_watch",
+      "label": "pass (no fight)",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_watch_fail",
+      "from": "app_watch",
+      "to": "yard_fight",
+      "label": "fail (Enemy Adv)",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_direct_fight",
+      "from": "app_direct",
+      "to": "yard_fight",
+      "label": "straight fight",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_sell_end",
+      "from": "app_sell",
+      "to": "end_sold",
+      "label": "hand over bundle",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_fight_post",
+      "from": "yard_fight",
+      "to": "post_fight",
+      "label": "victory",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_fight_fled",
+      "from": "yard_fight",
+      "to": "end_loss",
+      "label": "fled",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_post_smashed",
+      "from": "post_fight",
+      "to": "end_smashed",
+      "label": "ruin stamps on anvil",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_post_watch",
+      "from": "post_fight",
+      "to": "end_watch",
+      "label": "hand stamps to watch",
+      "dashed": false,
+      "dir": "to"
+    }
+  ],
+  "frames": [
+    {
+      "id": "frame_act1",
+      "x": -20,
+      "y": 20,
+      "w": 1523,
+      "h": 876,
+      "title": "Act I · Trigger Gate & Hook (The Golden Press)",
+      "color": "#d8a93b"
+    },
+    {
+      "id": "frame_act2",
+      "x": -20,
+      "y": 931,
+      "w": 1520,
+      "h": 1209,
+      "title": "Act II · Room Four & Sounding Out Both Claimants",
+      "color": "#b48ce0"
+    },
+    {
+      "id": "frame_act3",
+      "x": -20,
+      "y": 2200,
+      "w": 1520,
+      "h": 1160,
+      "title": "Act III · Closing Time & The Stable Yard",
+      "color": "#e0533d"
+    },
+    {
+      "id": "frame_act4",
+      "x": -20,
+      "y": 3420,
+      "w": 1520,
+      "h": 440,
+      "title": "Act IV · Four Endings",
+      "color": "#7bbf5e"
+    },
+    {
+      "id": "frame_assets",
+      "x": -20,
+      "y": 3920,
+      "w": 1520,
+      "h": 540,
+      "title": "Scenery, Lorebook Data & Hartwell Wiring",
+      "color": "#6fb3d2"
+    }
+  ]
+}
