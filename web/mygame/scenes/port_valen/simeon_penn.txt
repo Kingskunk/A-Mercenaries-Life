@@ -71,7 +71,7 @@ He takes out a thin book with a broken spine, and a tin. Inside the tin there's 
     *gosub sp_amulet_time
     It takes him ten minutes. He reads out loud with one finger under the line, loses his place, swears, and goes back to the top of the page. The second time through, the pearl starts to glow, very faintly, and he shuts his eyes.
 
-    "It opens something," he says. "A door. Just the one, and it won't open for anybody who hasn't got this."
+    "It's a key," he says. "I can feel a lock giving way. A door, I think."
 
     "That's what Severin was after, then."
 
@@ -88,7 +88,7 @@ He takes out a thin book with a broken spine, and a tin. Inside the tin there's 
       *gosub sp_amulet_time
       Simeon slides the tin across to you, and the book after it. You leave the book shut. You lay your hand over the pearl and say the words slowly, the long way, and ten minutes go by before it starts to glow under your fingers.
 
-      Then you know what the amulet does. It opens a door, one door, and that door won't open for anybody who hasn't got it. There's something else in there too, and it's so faint that it slips away every time you reach for it.
+      Then you know what the amulet does. It's a key. For a moment you can feel a lock giving way and a door swinging open. There's something else in there too, and it's so faint that it slips away every time you reach for it.
 
       You tell Simeon. He writes it all down.
 
@@ -102,7 +102,6 @@ He takes out a thin book with a broken spine, and a tin. Inside the tin there's 
 
 *comment He's home from the next day, whatever the player does.
 *label sp_amulet_time
-*set sp_home_day (campaign_day + 1)
 *set minutes_to_pass 30
 *set time_advance_call_id "sp_amulet_identify"
 *gosub sp_advance
@@ -117,6 +116,8 @@ He takes out a thin book with a broken spine, and a tin. Inside the tin there's 
     "And then you went in," says Simeon.
 
     "Of course I went in."
+    *if (dab_r3_door_open)
+      "It opened another door down there, too. Stone this time, with a stair behind it."
   *else
     "And you walked away from them?"
 
@@ -158,7 +159,7 @@ You hang on to the amulet, and Simeon pulls the lamp closer to his copy.
 
 *if (ab_shrine_read = "passed")
   *set sp_shrine_told true
-  "There's a shrine down there to a god called Azhmerel," you tell him. "The Keeper of the Unrotted. One of the old emperors had his face cut off the wall."
+  "There's a shrine down there to Azhmerel, the Keeper of the Unrotted," you tell him. "Somebody's cut his face off the wall. When I read the name I remembered an old story about him. They say the later emperors called his rites butchery and had his face cut off every wall they could find."
 
   He gets you to say it twice, and writes it along the top of the sheet. "I've never heard of him. But an emperor doesn't go round cutting the face off a god unless he's afraid of the people praying to it."
 
@@ -192,9 +193,9 @@ You hang on to the amulet, and Simeon pulls the lamp closer to his copy.
 
       *goto sp_amulet_menu
   *if (not(sp_asked_letter))
-    # "Whoever wrote that letter isn't dead."
+    # "Whoever wrote that letter might still come looking for you."
       *set sp_asked_letter true
-      "Whoever wrote that letter isn't dead," you remind him. "They might still want to know what you've found out."
+      "Whoever wrote that letter might still come looking for you," you remind him. "They might want to know what you've found out."
 
       "They might. So the letter's staying here." He taps the book. "I'll make a copy of that too, and Angel can have the real one. She's got a drawer full of bills that nobody ever opens."
 
@@ -222,6 +223,8 @@ You hang on to the amulet, and Simeon pulls the lamp closer to his copy.
       "Find the rest of that wall, if there is any. And help Lyra find Grell."
     *elseif (sp_walls_told = "seen")
       "Go back and read that wall. And help Lyra find Grell."
+    *elseif (dg_seen_dab_x1)
+      "Look for that writing on the other side of the doors. And help Lyra find Grell."
     *else
       "@{ab_x3_open See where that door goes.|Get through that door, if you can.} And help Lyra find Grell."
 
@@ -233,6 +236,7 @@ You hang on to the amulet, and Simeon pulls the lamp closer to his copy.
 
     "Any time from tomorrow. Mind the floor when you come in. I don't suppose anybody's scrubbed it."
 
+    *set sp_home_day (campaign_day + 1)
     *page_break Back upstairs to The Open Hand…
     *goto_scene port_valen/port_valen_dredge_end cut_pawn_hub
 
@@ -295,11 +299,11 @@ He reaches for another sheet of paper without taking his eyes off you. "What sor
   *else
     "I did better than that," you say. "I read it."
 
-  Simeon gets up and locks the shop door, both locks. He comes back with a clean sheet of paper and a pencil. "Start at the beginning," he says, "and don't leave anything out."
+  Simeon gets up and checks both locks on the shop door. He comes back with a clean sheet of paper and a pencil. "Start at the beginning," he says, "and don't leave anything out."
 *else
   "I found your writing," you tell Simeon. "Two whole walls of it, as sharp as the day it was cut. I can't read a word, but there are pictures."
 
-  He puts down what he's doing, and he gets up and locks the shop door, both locks. "What sort of pictures?" he says. "Start at the beginning."
+  He puts down what he's doing, and he gets up and checks both locks on the shop door. "What sort of pictures?" he says. "Start at the beginning."
 
 *goto sp_walls_story
 
@@ -384,7 +388,7 @@ He stops writing for a moment. "I'd have thought somebody would mention that. Yo
 *set sp_w_place "shop"
 *set sp_w_read true
 *gosub sp_walls_time
-"I went back down," you tell Simeon. "I can read you the wall now."
+"I've got the rest for you," you tell Simeon. "I can read you the wall now."
 
 He gets his notes from last time out of a drawer. He's left a space under every picture.
 
@@ -418,12 +422,12 @@ He pulls @{(sp_w_place = "cellar") the|his copy of the} letter to Severin over a
 "Would it have stopped them?"
 
 "No," says Simeon. "But I'm only guessing. I'd like them to be fools. It would make me feel better."
-*if (sp_card_shown)
+*if ((sp_card_shown) and (not(sp_stones_told)))
 
   "And then there's that robe," you say. "If you're raising a dead man, what do you need a live one for?"
 
   "You don't. You'd only need the dead man." He taps the pencil against his teeth. "So it isn't that. It's something else, and somebody has to be alive for it, and I don't know what it is."
-*if (dab_r7_chest)
+*if ((dab_r7_chest) and (not(sp_stones_told)))
 
   "I found some robes down there," you tell him. "Six of them, folded up in a chest. They were only plain linen. Nobody had ever worn them."
 
@@ -445,24 +449,32 @@ He pulls @{(sp_w_place = "cellar") the|his copy of the} letter to Severin over a
 *else
   "It's got a hollow in it for the amulet, like the first one," you add. "I haven't tried it yet."
 
+*if (sp_stones_told)
+  "So the same key gets you into their hall and down to the stones." Simeon turns back to his notes. "And the very thing they say you mustn't do, hurt a living soul, is the first thing I thought of when you told me about that robe."
+  *goto sp_walls_questions
+
 "That's two doors with the same lock." Simeon reads the letter again, with his finger under the line. "Bone and gum. That's all they asked him for. Where did you find the bone?"
 
 "All over the place. There are skeletons from one end of that barrow to the other."
 
 "And the gum?"
 
-*if (dg_seen_asb_r8)
+*comment The harvest count survives the mushroom beds growing back.
+*if (ab_r8_take > 0)
   "There's mushrooms that weep it, down by a stream." You can see where he's going. "You don't need an amulet to get to either of them."
+*elseif (ab_office_journal)
+  "Severin wrote about something green that weeps black gum. He thought it grew down there." You can see where he's going. "But I never needed the amulet to find bones."
 *else
   "I haven't come across any yet." You can see where he's going. "But I never needed the amulet to find bones."
 
-"So Severin could have filled a sack and gone home." He puts the pencil down. "He had no use for the amulet. Not for what's in this letter."
+"Then what did he want with a key?" Simeon puts the pencil down. "There's nothing in the letter about going through those doors."
 
 "Then there's something else down there, and he wanted it."
 
 "And he never got to it," says Simeon.
 
 *comment The questions asked, held for this one talk.
+*label sp_walls_questions
 *set sp_w_asked_good false
 *set sp_w_asked_left false
 *set sp_w_asked_god false
@@ -474,11 +486,11 @@ He pulls @{(sp_w_place = "cellar") the|his copy of the} letter to Severin over a
       *set sp_w_asked_good true
       "Do you think they were good people?" you ask him. "I can't make up my mind."
 
-      "They stopped a man who was killing whole cities." He thinks about it. "And then they spent the rest of their lives breaking into cellars and killing whoever was there. I expect they'd have told you it was the same job."
+      "They stopped a man who was killing whole cities." He thinks about it. "And then they went hunting people who did what they did. I expect they'd have told you it was the same job."
 
       "You don't sound so sure."
 
-      "I'd like to hear it from somebody in one of the cellars," says Simeon.
+      "I'd like to hear it from somebody they hunted," says Simeon.
 
       *goto sp_walls_menu
   *if (not(sp_w_asked_left))
@@ -493,7 +505,7 @@ He pulls @{(sp_w_place = "cellar") the|his copy of the} letter to Severin over a
       "There's always a bill somewhere," he says. "I'll start looking."
 
       *goto sp_walls_menu
-  *comment The emperor who had the face cut off comes from the shrine's lettering. Simeon may have heard about the shrine in the cellar already.
+  *comment Reading the shrine recalls an old story. It doesn't identify who defaced this particular carving.
   *if ((ab_shrine_read = "passed") and (not(sp_w_asked_god)))
     # "I've seen their god somewhere else."
       *set sp_w_asked_god true
@@ -502,13 +514,13 @@ He pulls @{(sp_w_place = "cellar") the|his copy of the} letter to Severin over a
 
         "The one with his face cut off." Simeon goes through his papers until he finds the name. "Has he got a face on your wall?"
       *else
-        "I've seen their god somewhere else," you tell him. "He's called Azhmerel. There's a shrine to him nearer the top of the barrow, and somebody's cut his face off. One of the old emperors did that."
+        "There's a shrine to Azhmerel nearer the top of the barrow," you tell him. "Somebody's cut his face off. When I read his name up there I remembered a story. They say the later emperors called his rites butchery and had his face cut off every wall they could find."
 
         "Has he got a face on your wall?"
 
       "He looks like somebody's grandfather. A tired one."
 
-      Simeon draws a line between two of his notes. "So one emperor hangs a medal on them, and another one takes a chisel to their god. I'd like to know what happened in between."
+      Simeon draws a line between two of his notes. "One emperor hangs a medal on them, and if that story's true, the ones who came after him couldn't stand the sight of their god. I'd like to know what happened in between."
 
       *goto sp_walls_menu
   # "So what do you need now?"
@@ -517,6 +529,10 @@ He pulls @{(sp_w_place = "cellar") the|his copy of the} letter to Severin over a
 *label sp_walls_end
 *set sp_walls_told "read"
 "So what do you need now?" you ask him.
+
+*if (sp_stones_told)
+  "A name to go with that letter. Now I know who carved your wall, but I still don't know who's after those souls." He folds the letter away. "I'll keep looking."
+  *goto sp_shop_menu
 
 "The rest of it." He turns the page round so that you can see how much of it is empty. "They've told you who they were. They haven't said what the thread's for, or what's behind those doors. If I knew that, I'd know what these people are trying to do."
 
@@ -554,19 +570,19 @@ He lays a clean sheet of paper where it was, takes a thin book with a broken spi
 *set time_advance_call_id "sp_stones"
 *gosub sp_advance
 *if (sp_walls_told = "read")
-  "I went back down," you tell Simeon. "Past that second door, all the way to the bottom. I think I found what Severin wanted."
+  "There's more," you tell Simeon. "Past that second door, all the way to the bottom. I think I found what Severin wanted."
 
-  He's on his feet before you've finished. He locks the shop door, both locks, and then he gets his notes out of the drawer and finds the empty page at the back.
+  He's on his feet before you've finished. He checks both locks on the shop door, and then he gets his notes out of the drawer and finds the empty page at the back.
 *else
-  "There's a barrow out past the city wall, the Ashstone," you tell Simeon. "I went all the way to the bottom of it. Something happened to me down there, and I don't know who else I could tell."
+  "You know the amulet you copied?" you say. "I went all the way down to the bottom of the barrow. Something happened to me down there, and I don't know who else I could tell."
 
-  He looks at you for a moment. Then he gets up and locks the shop door, both locks, and pulls a chair out for you. "Sit down," he says. "Start at the top."
+  He looks at you for a moment. Then he gets up and checks both locks on the shop door, and pulls a chair out for you. "Sit down," he says. "Start at the top."
 
-You start with the cave at the bottom, with the two waterfalls and the bridge up to the island. Then the slab, and the dead man in rusted mail who climbed out of it, and the two skeletons he called up out of the air.
+You take him through the hall, past the stone door with its hollow for the amulet and down the stair behind it. Then you come to the cave with the two waterfalls, the bridge up to the island and the dead man in rusted mail who climbed out of the slab.
 
-"Out of the air," says Simeon.
+"He was lying there all that time?" says Simeon.
 
-"Through holes in it. Grey at the edges and purple in the middle."
+"I don't know. Long enough for his mail to rust."
 
 He writes that down and draws a box round it.
 
@@ -578,11 +594,15 @@ He writes that down and draws a box round it.
 
 Simeon has stopped writing. "Into you."
 
-"I remembered things. Not like reading. Like they'd happened to me." You try to find a way to put it. "I remember learning a spell, and getting it wrong, and doing it again for hundreds of years. And now I can do it. I don't need a book or the words or anything in my hands. It's just there, like making a fist."
+"I remembered things. Not like reading. Like they'd happened to me." You try to find a way to put it. "The first time I did it, I had bone ground up fine as flour. There was somebody dying in front of me, wearing a robe sewn with thread spun from bone and gum."
 
-"What spell?"
+Simeon's pencil stops. "Anneth's thread?"
 
-"It takes hold of somebody's soul. If they die while I've got hold of it, it goes into a stone."
+"Just like it. And I remember casting that spell over and over for hundreds of years. By the end I didn't need any of that. I only had to want it."
+
+"Want what?"
+
+"Somebody's soul. If they die while I've got hold of it, it goes into a stone."
 
 *page_break Wait for him to say something…
 For a long moment Simeon doesn't say anything at all. He takes his spectacles off and cleans them on his shirt, and he puts them back on.
@@ -599,35 +619,41 @@ For a long moment Simeon doesn't say anything at all. He takes his spectacles of
 
 "The same. That's the strange part."
 
-*page_break Show him what else you found…
-*if (dab_r5_gem)
+*page_break Tell him about the stand…
+*if ((dab_r5_gem) and (has_soul_gem_filled))
   "There's more," you say, and you put the glowing stone on the bench between you. The blue light turns slowly inside it.
 
   Simeon leans in until his nose is nearly on it, but he doesn't touch it. "There's somebody in there."
 
-  "It was on a stand by the stones. Whoever it is, they've been in there a long time. Nobody's been down there for a thousand years."
+  "That's what I thought when I saw that light on the stand by the slab."
+*elseif (dab_r5_gem)
+  "I took a stone off a stand by the slab. I haven't got it on me. There was a blue light turning inside it."
+
+  "A soul?" says Simeon.
+
+  "I think so."
 
 *else
-  "There was a stone on a stand by the slab," you say. "Clear, the size of an egg, with a blue light turning inside it. I didn't take it. I wasn't sure I wanted to carry it."
+  "There was something glowing blue on a little stone stand by the slab. I didn't take it. I wasn't sure I wanted to touch it."
 
   "That was the right thing to be unsure about," says Simeon.
 
 *if (dab_r5_chest)
-  You set the two empty ones down next to it. "And these were in a chest by the slab. They're the same, only there's nothing in them yet."
+  "I found two stones in a chest by the slab. Clear as glass, both of them. When I picked them up there was nothing in them yet."
 
   "Yet," says Simeon.
 
 *else
   "There was a chest by the slab as well. I never opened it."
 
-He looks at the @{dab_r5_gem gem|bench} for a long time, and then at his notes.
+He looks at the @{((dab_r5_gem) and (has_soul_gem_filled)) gem|bench} for a long time, and then at his notes.
 
-"So that's it," he says. "That's what Severin wanted. The stones, so he could learn it, and the gems, to put the souls in. Not bone. Not gum. He wanted to know how to do it properly."
+"I think that's what Severin wanted," he says. "The standing stones, so he could learn it, and a gem to put a soul in. He wanted to know how to do it properly."
 
 "Properly?"
 
 *if (sp_walls_told = "read")
-  "Your wall said they never hurt the living. But you've just told me how the spell started." He turns back through his notes to the letter. "Bone ground to powder, and a man dying in a robe sewn with that thread. That's the old way, the clumsy way. That's what the thread's for."
+  "Your wall said they never hurt the living. But you've just told me how the spell started." He turns back through his notes to the letter. "Bone ground to powder, and somebody dying in a robe sewn with that thread. That's the old way, the clumsy way. That's what the thread's for."
 *else
   "You said it started with ground bone, and somebody dying in a robe sewn with thread." He finds his copy of the letter to Severin and lays it out. "'There must be bone and gum for the thread, and thread enough for the rite.' That's the old way, the clumsy way. That's what the thread's for."
 
@@ -637,7 +663,7 @@ He looks at the @{dab_r5_gem gem|bench} for a long time, and then at his notes.
   "Yes." Simeon's voice has gone quiet. "Somebody has to be alive in it, because somebody has to die in it. That's the part that didn't fit."
 
 *if (dab_r7_chest)
-  "Six of them, folded in a chest," you say. "All different sizes."
+  "Six white robes, folded in a chest," you say. "All different sizes."
 
   "Six people," says Simeon, and he doesn't write it down.
 
@@ -693,25 +719,29 @@ He looks at the @{dab_r5_gem gem|bench} for a long time, and then at his notes.
 
 *label sp_stones_end
 *set sp_stones_told true
-*if ((dab_r5_gem) or (dab_r5_chest))
+*if ((has_soul_gem_filled) or (has_soul_gem_empty))
   *if (sp_walls_told = "read")
-    "What should I do with the gems?" you ask. "You told me to bring you whatever he was after."
+    "What should I do with what I've got?" you ask. "You told me to bring you whatever he was after."
 
-    "I did, didn't I." Simeon looks at them and doesn't move his hands from the bench. "I've changed my mind. Somebody broke into this shop once already. I'm not having those under the counter."
+    "I did, didn't I." Simeon keeps his hands flat on the bench. "I've changed my mind. Somebody broke into this shop once already. I'm not keeping so much as one soul gem under the counter."
 
-    "So I carry them about?"
+    "So I keep what I've got?"
 
   *else
-    "What should I do with the gems?" you ask. "I don't want to carry them about."
+    "What should I do about soul gems?" you ask. "I don't want to carry them about."
 
-    Simeon looks at them and doesn't move his hands from the bench. "Well, I'm not having them. Somebody broke into this shop once already. I'm not putting those under the counter."
+    Simeon keeps his hands flat on the bench. "Well, I'm not having them. Somebody broke into this shop once already. I'm not putting those under the counter."
 
-  "You're the only one who can fill them. They're safest with you." He hesitates. "If you have to use them, use them. Just don't let anybody see you do it."
+  "Keep any you find," says Simeon. "They're safest with you. @{has_soul_gem_empty If you have to use one, don't let anybody see you do it.|Don't let anybody see what you've got.}"
+*elseif ((dab_r5_gem) or (dab_r5_chest))
+  "What about the stones I took out of there?"
+
+  "Keep them somewhere safe. And don't tell me where."
 
 *else
-  "Should I go back for the stones in that chest? And the one on the stand?"
+  "Should I go back for the thing on the stand? Have a look in that chest?"
 
-  Simeon thinks about it. "Better you have them than whoever they send next," he says. "Leave them down there, and they'll only send another man to fetch them."
+  Simeon thinks about it. "Better you have it," he says. "Leave it down there, and they'll only send another man to fetch it."
 
 "And you?"
 
@@ -745,7 +775,40 @@ Silver plate and other people's papers fill the cabinets along the walls, and th
 *if ((campaign_day modulo 4) = 3)
   Simeon has his copy of the amulet under the glass and a pencil behind his ear.
 
+*if ((sp_research_day > 0) and (not(sp_research_page = page_id)))
+  *temp sp_days_left (sp_research_day - campaign_day)
+  *if (sp_days_left > 1)
+    Simeon's still working through the papers. He asked you to come back in ${sp_days_left} days.
+  *elseif (sp_days_left = 1)
+    Simeon's still working through the papers. He asked you to come back tomorrow.
+  *else
+    *comment Future act can open here. Until then there is no new quest or rolling deadline.
+    The week's up. Simeon's still looking for a name to put to the handwriting.
+
 *label sp_shop_menu
+*comment All three reports meet here in any order, including an older save with all three already given.
+*if (((sp_walls_told = "read") and sp_stones_told) and sp_card_shown)
+  *if ((sp_research_day = 0) or (sp_research_page = page_id))
+    *if (sp_research_day = 0)
+      *set sp_research_day (campaign_day + 7)
+      *set sp_research_page page_id
+    *gosub_scene character_progression refresh_level_up_progress
+
+    Simeon clears a space on the bench. He gets Anneth's card out of the locked drawer and lays it beside the letter to Severin. His notes on the Via Secunda fill the rest of the bench.
+
+    "Same hand on these two," he says, touching the card and the letter. "And the thread Anneth spun matches the thread in that robe you remember from the stones."
+
+    "So who wrote them?"
+
+    "That's where I keep getting stuck." He turns the card over. "I've been looking for someone who paid Anneth. Suppose I ought to be looking for someone who paid Severin as well? There must be a link we've both missed."
+
+    He takes off his spectacles and rubs the bridge of his nose. "I want to go back through the accounts, and I've got eleven boxes of old papers in here. Come back in a week and I'll tell you what I've found."
+
+    "You're going to read all eleven?"
+
+    "I was rather hoping I'd find it in the first one."
+
+    [b]Quest complete: The Second Road[/b]
 *choice
   *if ((sp_card) and (not(sp_card_shown)))
     # Show him the card from Anneth's workbox. [~30 min]
@@ -903,7 +966,7 @@ He guesses. Then he takes his copy of the amulet out of a drawer and leans it ag
 
   "I've got eleven boxes of papers that I haven't opened yet." He pushes his spectacles up his nose. "And I still need the rest of that wall."
 
-  "I'll find it for you. Get some sleep in the meantime."
+  "@{dab_r5_stones There's more to tell you about that place. It'll keep a little longer.|I'll keep looking.} Get some sleep in the meantime."
 *else
   "I've been at this every night," he says. "So far, I can tell you four languages it isn't."
 
@@ -912,11 +975,11 @@ He guesses. Then he takes his copy of the amulet out of a drawer and leans it ag
   *if (sp_walls_told = "seen")
     "It's a very long list." He pushes his spectacles up his nose. "I'd sooner you went and read me that wall."
 
-    "I will. Get some sleep in the meantime."
+    "@{(dab_murals = "read") I've read it. It'll take a while to tell you, though.|I will.} Get some sleep in the meantime."
   *else
     "It's a very long list." He pushes his spectacles up his nose. "I need more of the writing. Whole letters, if you can find them."
 
-    "I'll find you some. Get some sleep in the meantime."
+    "@{(dab_murals = "") I'll find you some.|I've found two walls full. I'll come back and tell you about them.} Get some sleep in the meantime."
 
 "Come by whenever you like," says Simeon. "If I haven't worked anything out, there'll be @{sp_fix_stove tea|a chair}."
 
@@ -958,19 +1021,24 @@ It goes at the top, in the middle. Then anybody could see what it is: a front, a
 
 Simeon picks up the front and holds it against his chest. It reaches down to his shins. "It would fit me," he says, and he puts it down again quickly.
 
-"Who'd make a robe with bone in it?"
+*if (sp_stones_told)
+  "That's the robe," you say. "The one I remember from the stones."
 
-"Nobody who wanted to be warm." He sits back on his heels. "That letter says the thread's for a rite. So somebody puts this on, and then they do whatever it is they do."
+  "And there's the collar." Simeon lays the strip across the neck of the robe. "I was hoping for curtains."
+*else
+  "Who'd make a robe with bone in it?"
 
-"And then what happens to the person in it?"
+  "Nobody who wanted to be warm." He sits back on his heels. "That letter says the thread's for a rite. So somebody puts this on, and then they do whatever it is they do."
 
-He takes a while to answer. "Anneth only made the thread, and they had her killed," he says. "I don't think they'd let the one who wore it go home."
+  "And then what happens to the person in it?"
+
+  He takes a while to answer. "Anneth only made the thread, and they had her killed," he says. "I don't think they'd let the one who wore it go home."
 
 You both look at the paper on the floor.
 
 "She sat there at night making that," you say. "With the children asleep in the next room."
 
-"She can't have known. She'd never have finished it." He pulls the spectacles off and rubs his eyes. "I told you the first day that it was binding work. I thought I was talking about rope."
+"She can't have known. She'd never have finished it." He pulls the spectacles off and rubs his eyes. "I told you the first day that it was binding work. It never occurred to me what they meant to bind."
 
 *page_break Look at the ticks on the card…
 "She didn't tick the last one," you say.
@@ -1023,16 +1091,23 @@ You read the bottom of the card again. "'Then the same again,'" you say. "They w
     *set sp_card_shown true
     "So what do we do now?" you say. "You've got a letter, a card, a spool of thread, and a robe made of paper."
 
-    *temp sp_c_where "I think it's behind that door of yours."
+    *temp sp_c_where "I'd look behind that door of yours."
     *if (sp_walls_told = "seen")
       *set sp_c_where "I'd start with that wall of yours."
     *if (sp_walls_told = "read")
-      *set sp_c_where "it must be further in than that hall of yours."
-    "And I don't know who it's for, or where they'd do it." He nods at his copy of the amulet. "Anneth's thread is a copy of something old. The amulet isn't a copy. If anybody ever wrote down what this was for, ${sp_c_where}"
+      *set sp_c_where "I'd look beyond that hall of yours."
+    *if (sp_stones_told)
+      "And now we know what the robe's for." He smooths out a crease in the paper. "What I want to know is whose measurements these are."
 
-    "Then I'll go and look."
+      "You said it would fit you."
 
-    "Be careful down there." He picks the paper up off the floor, one piece at a time, and folds it small. Then he locks it in the drawer with the spool. "What are you going to tell Lyra?"
+      "It'd fit half the men on this street." He takes his hand off the paper.
+    *else
+      "And I don't know who it's for, or where they'd do it." He nods at his copy of the amulet. "Anneth's thread is a copy of something old. The amulet isn't a copy. Somebody might have written down what it was for. ${sp_c_where}"
+
+      "@{dab_r5_stones There's something else I need to tell you about that place.|Then I'll go and look.}"
+
+    He picks the paper up off the floor, one piece at a time, and folds it small. Then he locks it in the drawer with the spool. "What are you going to tell Lyra?"
 
     "She said she didn't want to know."
 
@@ -1046,6 +1121,8 @@ You read the bottom of the card again. "'Then the same again,'" you say. "They w
 
 *label dev_reset_simeon
 *set sp_home_day 0
+*set sp_research_day 0
+*set sp_research_page 0
 *set sp_shop_seen false
 *set sp_shop_page 0
 *set sp_fix_window false
@@ -1066,4 +1143,10 @@ You read the bottom of the card again. "'Then the same again,'" you say. "They w
 *set sp_s_asked_for false
 *set sp_s_asked_wrong false
 *set sp_s_asked_lyra false
+*return
+
+*comment replay-ok: refresh_quests_finished rebuilds the total from permanent completion flags.
+*label count_finished_second_road
+*if (sp_research_day > 0)
+  *set quests_finished + 1
 *return

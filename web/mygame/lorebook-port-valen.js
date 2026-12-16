@@ -461,10 +461,13 @@
         ];
         if (truthy(s.nine_court_simeon_saved) && !home) out.push("He's been hiding in Angel's cellar, under the Open Hand, since armed men came to burn his shop.");
         if (home) {
-          out.push(Number(s.campaign_day) >= home ? "After House Morvath sent men to burn his shop, he hid in Angel's cellar under the Open Hand until Severin was dead. Now he's back at his own bench, and a friend he won't name is looking after the place." : "With Severin Morvath dead, he's leaving Angel's cellar and going home to his shop.");
-          out.push("He knows five small spells, and reads every one of them out of a book. " + (truthy(s.sp_amulet_by_walls) ? "" : "One of them showed that the dark amulet Severin wore opens a single door, and that something else in it has been fading for a very long time. ") + "He has a copy of the writing on " + (truthy(s.sp_amulet_by_walls) ? "the dark amulet Severin wore" : "its face") + ", with gaps where the metal is worn smooth. It's a language he can't read, and neither can anybody he knows, so it takes the Comprehend Languages spell.");
+          out.push(Number(s.campaign_day) >= home ? "After House Morvath sent men to burn his shop, he hid in Angel's cellar under the Open Hand until Severin was dead. Now he's back at his own bench." : "With Severin Morvath dead, he's leaving Angel's cellar and going home to his shop.");
+          if (!truthy(s.sp_amulet_by_walls)) out.push("Simeon knows five spells and reads them out of a book. Identify showed that Severin's amulet is a key, with a second enchantment too faint to make out.");
+          out.push("Simeon copied the writing on Severin's amulet. There are gaps where the metal is worn smooth.");
           if (s.sp_walls_told === "seen") out.push("You've told him about the carved walls in the deep barrow, and he wants to know what the writing on them says.");
-          if (s.sp_walls_told === "read") out.push("He'd never heard of the Via Secunda until you told him. He thinks the people who wrote to Severin found some scrap of that order's work and never knew its rules. Severin didn't need the amulet to get bone and gum, so Simeon thinks he was after something else, deeper down. He wants to see the rest of the writing, and whatever it was that Severin wanted.");
+          if (s.sp_walls_told === "read") out.push("He'd never heard of the Via Secunda until you told him. He thinks the people who wrote to Severin found some scrap of the order's work without ever learning its rules.");
+          if (truthy(s.sp_stones_told)) out.push("You told Simeon what happened at the standing stones. He thinks Severin wanted to learn how to capture souls.");
+          if (Number(s.sp_research_day) > 0) out.push(Number(s.campaign_day) < Number(s.sp_research_day) ? "Simeon asked for a week to look through the accounts and his old papers. He wants you to come back to his shop on Lantern Lane then." : "The week Simeon asked for has passed.");
         }
         if (truthy(s.sp_card_shown)) out.push("A card from Anneth's workbox showed him what her thread was for: a long robe, with sleeves and a collar, for somebody to wear at the rite. He doesn't think that person is meant to go home afterwards. The thread for the collar is still on the spool in his drawer, because Anneth never handed it over.");
         return out;

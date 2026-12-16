@@ -24,6 +24,38 @@
 
   function truthy(v) { return v === true || v === "true"; }
 
+  // Discoveries and reports can happen in different orders. Keep the destination and goal together.
+  function secondRoadLead(s) {
+    var barrow = "The Ashstone Barrow", shop = "Middle Ward · Lantern Lane";
+    var visit = Number(s.campaign_day) < Number(s.sp_home_day)
+      ? "Simeon will be back at his shop off Lantern Lane tomorrow. "
+      : "Visit Simeon's shop off Lantern Lane by day. ";
+    if (s.sp_walls_told !== "read" && s.dab_murals === "read")
+      return [shop, visit + "Tell him what the writing in the carved hall says."];
+    if (truthy(s.dab_r5_stones) && !truthy(s.sp_stones_told))
+      return [shop, visit + "Tell him what happened to you at the standing stones."];
+    if (truthy(s.sp_card) && !truthy(s.sp_card_shown))
+      return [shop, visit + "Show him the card from Anneth's workbox."];
+    if (s.sp_walls_told !== "read") {
+      if (s.sp_walls_told === "seen")
+        return [barrow, "Use Comprehend Languages to read the writing in the carved hall. A scroll will do."];
+      if (s.dab_murals === "seen")
+        return [shop, visit + "Tell him about the carvings and the writing beneath them."];
+      if (truthy(s.dg_seen_dab_r3)) return [barrow, "Study the carvings on the walls of the long hall."];
+      if (truthy(s.ab_x3_open)) return [barrow, "Look beyond the doors you opened for writing like the marks on Severin's amulet."];
+      if (truthy(s.dg_seen_asb_r10)) return [barrow, "Try Severin's amulet at the arched doors in the crypt."];
+      return [barrow, "Search the barrow for a door that Severin's amulet might open."];
+    }
+    if (!truthy(s.sp_stones_told)) {
+      if (truthy(s.dg_seen_dab_r5)) return [barrow, "Examine the standing stones behind the slab."];
+      if (truthy(s.dab_r3_door_open)) return [barrow, "Follow the stairs beyond the carved hall and look for what Severin wanted."];
+      return [barrow, "Try the amulet in the hollow at the far end of the carved hall."];
+    }
+    if (!truthy(s.sp_card_shown))
+      return ["Port Valen", "Follow up with Lyra about Grell. Simeon wants to know what was in Anneth's workbox."];
+    return [shop, visit + "Go over the evidence together."];
+  }
+
   // The season, as the game counts it for Ambrose's order and the Old Grove: year x 4 + season, three months a season (calendar.txt).
   function ambSeason(s) { return Number(s.calendar_year) * 4 + Math.floor((Number(s.calendar_month_num) - 1) / 3); }
   // The second line of a Hiring Hall job: where to go, then how long is left. Every job keeps its last day in rj_<job>_until; the term is the days up to and including it.
@@ -1062,8 +1094,8 @@
       },
       clues: function (s) {
         var c = [];
-        if (truthy(s.nine_court_backroom_asked_item)) c.push("The spool from Lyra's aunt is woven with silvered copper wire and stiffened with resinous gum and fine ash.");
-        if (truthy(s.nine_court_simeon_met)) c.push("Simeon Penn, a former customs clerk on Lantern Lane, agreed to trace the thread's materials.");
+        if (truthy(s.nine_court_backroom_asked_item)) c.push("Angel identified the thread as flax spun with a reverse twist and treated with resin and ground bone.");
+        if (truthy(s.nine_court_simeon_met) && s.nine_court_stage !== "active") c.push("Simeon Penn identified the resin as bitter myrrh-gum and agreed to trace the materials.");
         var part2 = ["alderford_lead", "rennick_house", "barrow", "ring_done", "lyra_papers"].indexOf(s.nine_court_stage) !== -1;
         if (s.nine_court_stage === "rescued" || part2) c.push("Three armed men cornered Simeon in his Lantern Lane shop before you and Lyra pulled him clear.");
         if (part2) c.push("Simeon's manifest scrap logs black myrrh-gum and bone shard to House Morvath, cleared out of Alderford by the wharf tollreeve Rennick.");
@@ -1080,6 +1112,28 @@
       active: function (s) {
         return s.nine_court_stage && s.nine_court_stage !== "unstarted" && s.nine_court_stage !== "part2_done" && s.nine_court_stage !== "resolved" && s.nine_court_stage !== "failed" && s.nine_court_stage !== "declined";
       }
+    },
+    {
+      id: "second_road", giver: "Simeon Penn",
+      title: function (s) { return s.dab_murals === "read" ? "The Second Road" : "Severin's Amulet"; },
+      place: function (s) { return secondRoadLead(s)[0]; },
+      goal: function (s) { return secondRoadLead(s)[1]; },
+      clues: function (s) {
+        var c = ["Simeon copied the marks on Severin's amulet. Much of the writing has worn away."];
+        if (truthy(s.ab_overheard)) c.push("You heard Severin's crew say they stole the amulet from Marlow's storeroom.");
+        else if (truthy(s.ab_office_journal)) c.push("Severin's journal calls the piece from Marlow's storeroom his way down.");
+        if (truthy(s.ab_x3_open)) c.push("The amulet opened the arched doors in the crypt.");
+        if (s.ab_shrine_read === "passed") c.push("The shrine bears Azhmerel's name. An old story says later emperors had his face cut from the walls.");
+        if (s.dab_murals === "seen" || s.dab_murals === "read") c.push("A carving shows an emperor giving a woman an amulet just like Severin's.");
+        if (s.dab_murals === "read") {
+          c.push("The Via Secunda served Azhmerel. They could raise only those who had agreed in life. They had to spare the living any harm in the raising and bury the dead again afterwards.");
+        }
+        if (truthy(s.sp_card_shown)) c.push("The hand on Anneth's card matches the letter to Severin. The measurements fit a robe. The last strip is the collar.");
+        if (truthy(s.dab_r5_stones)) c.push("The stones left you with a memory of a dying person in a robe sewn with bone and gum, and the power to capture a soul.");
+        if (truthy(s.dab_r5_stones) && (truthy(s.dab_r5_chest) || truthy(s.dab_r5_gem))) c.push("A soul gem can hold a captive soul.");
+        return c;
+      },
+      active: function (s) { return Number(s.sp_home_day) > 0 && !(Number(s.sp_research_day) > 0); }
     },
     {
       id: "three_crowns", title: "Three Crowns",
@@ -1116,7 +1170,7 @@
           if (!truthy(s.tc_tried_lantern)) c.push("Grell plays cards at the Black Lantern from dusk. Lyra will meet you on Lamp Stair.");
         }
         if (s.tc_stage === "leads" && truthy(s.tc_knows_next)) c.push("Grell is going to kill Ede Marrick next, because she saw him leave Anneth's rooms.");
-        if (Number(s.sp_home_day) && !truthy(s.sp_card)) c.push("Simeon would like to know what Grell took out of Anneth's workbox. He's at his shop, off Lantern Lane.");
+        if (Number(s.sp_home_day) && !truthy(s.sp_card)) c.push("Simeon would like to know what Grell took out of Anneth's workbox.");
         if (truthy(s.sp_card)) c.push("The card is a list of sizes that somebody wanted Anneth's thread for, in neat handwriting that isn't hers. Every size is ticked but the last.");
         if (truthy(s.tc_proof_book)) c.push("Lyra has Anneth's page from the rent book. The false debt on it is in Grell's writing, dated six days before she died.");
         if (truthy(s.tc_ede_told)) c.push("Ede saw Grell come out of Anneth's rooms before dawn and lock the door with his own key.");
