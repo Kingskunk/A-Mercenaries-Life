@@ -1400,7 +1400,7 @@
       weight: 0.3, stow: true, stack: true,
       name: function (s) { var n = 1 + (Number(s.spare_winterward_tea) || 0); return "Winterward Tea" + (n > 1 ? " ×" + n : ""); },
       description: "A stoppered vial of dark red-brown tea, warm to hold even when cold.",
-      badge: "For 4 hours: cold exposure is cut by half",
+      badge: "For 12 hours: cold exposure is cut by half",
       use: true
     },
     {

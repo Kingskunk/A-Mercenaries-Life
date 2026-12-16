@@ -111,6 +111,14 @@
     ashstone_barrow_coffin_hall: "temple_crypt", ashstone_barrow_hallway: "mine_tunnel", ashstone_barrow_stair_down: "mine_tunnel", ashstone_barrow_webbed_passage: "mine_tunnel", ashstone_barrow_webbed_hall: "mine_tunnel", ashstone_barrow_hall_of_guardians: "temple_hall", ashstone_barrow_forgotten_shrine: "temple_crypt", ashstone_barrow_factors_office: "temple_hall", ashstone_barrow_underwater_pool: "underwater",
     ashstone_barrow_gilded_reliquary: "temple_crypt", ashstone_barrow_twin_crypt: "temple_crypt", ashstone_barrow_crypt_passage: "mine_tunnel", ashstone_barrow_crypt_hall: "mine_tunnel", ashstone_barrow_weeping_cavern: "mine_tunnel", ashstone_barrow_mossy_tunnel: "mine_tunnel", ashstone_barrow_emerald_artery: "mine_tunnel", ashstone_barrow_root_tunnel: "mine_tunnel",   // the deeper barrow (2026-12-08): the heavy underground quiet, the reliquary a crypt's hush
     ashstone_barrow_glacier_spine: "ice_cave", ashstone_barrow_hidden_cave_mouth: "ice_cave_water", ashstone_barrow_waterfall_lip: "waterfall",   // the frozen caves under the barrow (2026-12-08)   // inside the barrow (2026-12-06): near silence in the hall, heavy underground quiet in the passages
+    // The Deep Ashstone Barrow (2026-12-15, the designer: the sound matches the room): cut-stone halls get the near silence, caves the heavy underground quiet,
+    // the waterfall caves the falls. Hallway 5 and the back door add a layer through OVERLAY (the falls below the ledge; the marsh outside).
+    deep_ashstone_barrow_round_chamber: "temple_hall", deep_ashstone_barrow_gallery: "temple_hall", deep_ashstone_barrow_gallery_bridge_down_chest_open: "temple_hall", deep_ashstone_barrow_carved_hall: "temple_hall",
+    deep_ashstone_barrow_hall_of_scales: "temple_crypt", deep_ashstone_barrow_hall_of_scales_broken_lids: "temple_crypt", deep_ashstone_barrow_hall_of_scales_broken_lids_bridge_down: "temple_crypt",
+    deep_ashstone_barrow_horned_shrine: "temple_crypt", deep_ashstone_barrow_horned_shrine_chest_open: "temple_crypt",
+    deep_ashstone_barrow_overgrown_cavern: "mine_tunnel", deep_ashstone_barrow_overgrown_cavern_broken_lids: "mine_tunnel", deep_ashstone_barrow_hallway_5: "mine_tunnel",
+    deep_ashstone_barrow_lever_hall: "mine_tunnel", deep_ashstone_barrow_lever_hall_slab_up: "mine_tunnel", deep_ashstone_barrow_ledge_cavern: "mine_tunnel", deep_ashstone_barrow_back_door: "mine_tunnel",
+    deep_ashstone_barrow_waterfall_cave: "waterfall", deep_ashstone_barrow_standing_stones: "waterfall", deep_ashstone_barrow_standing_stones_cleared: "waterfall",
     the_splitjaw_ravines: "open_road", grey_gorge_rim_camp: "open_road", grey_river_gorge_arch: "open_road", grey_gorge_outlaw_camp: "open_road",
     greybank_cottage_outside: "open_road", greybank_cottage_inside: "village_room",
     generic_town_street: "village",
@@ -263,6 +271,8 @@
   // a battle approach its marsh, and exposed forts their wind without replacing the useful base
   // ambience beneath them. Each level is deliberately below a full bed.
   var OVERLAY = {
+    deep_ashstone_barrow_hallway_5: [{ all: "waterfall_ambience", level: 0.3 }],   // the falls of the Standing Stones below, faded to a rumble, and the thin fall into the pool
+    deep_ashstone_barrow_back_door: [{ day: "marshland_ambience_wind_birds_shallowwater_reeds", night: "marshland_night_crickets_shallowwater_ambience", level: 0.3 }],   // the marsh through the roots
     ashrun_mouth: [{ all: "river_current_stream", level: 0.3 }],
     the_gullet_gorge: [{ all: "river_current_stream", level: 0.35 }],   // the stream along the gorge floor
     grey_river_gorge_arch: [{ all: "river_current_stream", level: 0.3 }],

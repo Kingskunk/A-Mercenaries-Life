@@ -1,7 +1,7 @@
 *comment ====================================================================================
 *comment THE DEEP ASHSTONE BARROW (2026-12-14, the designer): the second part of the Ashstone Barrow, behind the arched doors of the Twin Crypt (ruins/ashstone_barrow.txt ab_n_x3).
 *comment A dungeon run of its own (dungeon.txt, dg_table "deep_ashstone_barrow"), drawn over web/mygame/dungeons/deep_ashstone_barrow.js. The label for place dab_r1 is dab_n_r1.
-*comment Built so far: X1, Room 1, Hallway 1, Rooms 2 and 7 (one large hall, split in two), Hallway 2, Room 3, Hallway 3, Room 4, Hallway 4 and Room 5. The other places are plotted and listed as unbuilt in the map file; take each one off that list when its page is written.
+*comment Built: every place on the map (2026-12-15): X1, Rooms 1 to 7, Hallways 1 to 7 and X2, the back door out to the Brackwater Marshes.
 *comment It refills with the barrow (ab_respawn_days). Its flags are in startup_parts/80_ashstone_barrow.txt. Braziers light it, as they do the barrow, so the light rules are not in play.
 *comment ====================================================================================
 
@@ -57,6 +57,16 @@
   *goto dab_n_j4
 *if (dg_pos = "dab_r5")
   *goto dab_n_r5
+*if (dg_pos = "dab_j5")
+  *goto dab_n_j5
+*if (dg_pos = "dab_j6")
+  *goto dab_n_j6
+*if (dg_pos = "dab_j7")
+  *goto dab_n_j7
+*if (dg_pos = "dab_r6")
+  *goto dab_n_r6
+*if (dg_pos = "dab_x2")
+  *goto dab_n_x2
 *goto dab_n_x1
 
 *comment X1: the far end of the passage behind the arched doors.
@@ -551,7 +561,7 @@ At the top, a brazier burns beside a half circle of tall standing stones. Every 
 *comment (dab_r5_draugr) and on round 2 opens grey and purple portals for two skeleton warriors. Its stats are the draugr library type's (tools/enemy_catalog.json,
 *comment 2026-12-15). The fight ends when the draugr falls (combat_leader_slot), and whatever it summoned falls to dust with it, so they leave no Bone Shards.
 *comment Afterwards: the draugr's Grave-Mantle, taken off his body (dab_r5_mantle; the designer's draft drafts/draugr_grave_mantle.md), the chest (coin and two empty Soul Gems), the filled Soul Gem on its stand, and the standing stones, the last mural,
-*comment which pour the spell Capture Soul into the player (knows_capture_soul). The spell itself is a later piece. The stair north goes to Hallway 5, which has no page yet.
+*comment which pour the spell Capture Soul into the player (knows_capture_soul). The spell itself is a later piece. The stair north goes to Hallway 5.
 *comment The name is a stand-in (not the designer's).
 *label dab_n_r5
 
@@ -586,6 +596,9 @@ Two braziers burn near the edges. In the middle lies a long slab of stone, as bi
     *goto dab_r5_stones_scene
   *if ((dab_r5_stones) and (not(dab_r5_history))) # Think over what happened to you at the stones.@{show_stat_hints  [INT (History) DC 15]|}
     *goto dab_r5_think
+  # Go north, up the stair.
+    *set dg_dest "dab_j5"
+    *goto dab_move
   # Go south, back down the bridge.
     *set dg_dest "dab_j4"
     *goto dab_move
@@ -665,6 +678,11 @@ When you hold it up against yourself, it looks as if it was cut for you. For a m
   *set currency_add_amount 450
   *gosub_scene economy currency_add
   *gosub_scene equipment grant_gear "soul_gem_empty" 2
+  *comment Four potions the game hands out nowhere else (the designer, 2026-12-15): the Tidebreath Elixir, the Heroism Potion, the Darksight Tonic and the Fortifying Tonic.
+  *gosub_scene equipment grant_gear "tidebreath_elixir" 1
+  *gosub_scene equipment grant_gear "heroism_potion" 1
+  *gosub_scene equipment grant_gear "darksight_tonic" 1
+  *gosub_scene equipment grant_gear "fortifying_tonic" 1
 *set dg_mins 5
 *set dg_time_id "dab_r5_open_chest"
 *gosub_scene dungeon dg_time
@@ -675,9 +693,13 @@ Two stones roll out of the rag into your hand. They're the size of hen's eggs, c
 
   You know what they are now. They're soul gems, and they're empty.
 
+At the bottom of the chest, four small bottles lie in straw that has gone to dust. Each one is stoppered with lead and sealed with wax, and when you tip them to the light, they still slosh.
+
 [b][💰 Found: 4 Gold Crowns and 5 Silver Marks][/b]
 *line_break
 [b][💎 Found: 2 Empty Soul Gems][/b]
+*line_break
+[b][🧪 Found: Tidebreath Elixir, Heroism Potion, Darksight Tonic and Fortifying Tonic][/b]
 
 *goto dab_r5_menu
 
@@ -728,6 +750,345 @@ The whispering stops. The light fades out of the stones, and you're standing in 
   You turn it over in your head, but nothing you've ever heard of comes close. You can't think of anyone it's happened to before.
 
 *goto dab_r5_menu
+
+*comment HALLWAY 5 (2026-12-15, the designer's map): north of the Standing Stones, two flights of stone steps climb over a ridge of rock onto a sandy ledge, where
+*comment a six-sided fire bowl burns. The passage goes on north along the east wall to Hallway 6.
+*label dab_n_j5
+
+[b]◈ HALLWAY 5[/b]
+*line_break
+The stair from the standing stones climbs in two flights of worn stone steps, up over a ridge of rock, and comes out on a ledge of pale sand. Behind you, the roar of the waterfalls fades to a low rumble. Off to the south-east, a thinner fall spills down the rock into a green pool.
+
+At the end of the ledge, a six-sided bowl of black iron stands on squat legs, full of fire. There's nothing in it to burn, only the bare iron, and the flames come up out of it all the same. Past it, a passage turns north along the east wall and climbs away over loose grey stones.
+*choice
+  # Go east, along the passage.
+    *set dg_dest "dab_j6"
+    *goto dab_move
+  # Go west, back down the steps.
+    *set dg_dest "dab_r5"
+    *goto dab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto dab_wait
+
+*comment HALLWAY 6 (2026-12-15, the designer): the passage climbs north along the east wall over mossy rubble and turns west. A lever box with an iron ring on a chain
+*comment is fixed to the north wall, and a great slab of pale stone closes the tunnel west. Pulling the ring raises it for good (dab_slab_up), and the way west opens on
+*comment the map (a hidden edge). The lever is only on this side, so the back door is no way in until the player has come through from here.
+*label dab_n_j6
+
+[b]◈ HALLWAY 6[/b]
+*line_break
+The passage climbs north over loose grey stones, with yellow moss in the cracks between them, and then turns hard to the west. On the north wall, at chest height, a small wooden box is fixed to the rock. An iron ring hangs under it on a short chain, rusted dark.
+*if (dab_slab_up)
+  Just past the corner, the slab that closed the tunnel hangs up in the roof, and the passage runs on west underneath it.
+*else
+  Just past the corner, a great squared slab of pale stone fills the tunnel from wall to wall. There's no gap round it anywhere, not even enough to slip a knife into.
+*choice
+  *if (not(dab_slab_up)) # Pull the iron ring.
+    *goto dab_j6_lever
+  *if (dab_slab_up)
+    # Go northwest, under the slab.
+      *set dg_dest "dab_j7"
+      *goto dab_move
+  # Go southeast, back down the passage.
+    *set dg_dest "dab_j5"
+    *goto dab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto dab_wait
+
+*label dab_j6_lever
+*set dab_slab_up true
+You take the ring in both hands and pull. For a moment nothing moves. Then the chain gives a hand's width, something knocks inside the box, and a deep grinding starts up in the rock all round you.
+
+The slab lifts. It rises slowly, shedding dust and grit, until its bottom edge is above your head, and there it stops with a heavy thud. Cold air comes through underneath it, smelling of earth.
+*choice
+  # Go northwest, under the slab.
+    *set dg_dest "dab_j7"
+    *goto dab_move
+  # Go southeast, back down the passage.
+    *set dg_dest "dab_j5"
+    *goto dab_move
+
+*comment HALLWAY 7 (2026-12-15, the designer): a winding mossy tunnel west from the slab opens into a small cavern with a pale, dusty floor. Its west side drops in
+*comment broken ledges into the Horned Shrine. The climb is Athletics or Acrobatics (the better), DC 12, both ways; a slip costs 1d6 and you still get there.
+*label dab_n_j7
+
+[b]◈ HALLWAY 7[/b]
+*line_break
+A long tunnel winds through the rock from the slab, over mossy stones, and opens out into a small cavern with a dusty floor. On its west side the floor just stops.
+
+At the edge, a drop about three times your own height falls away in broken ledges of rock, down into a room lit orange. The warmth of it comes up over the edge and onto your face.
+*choice
+  # Go west, climbing down the ledges.@{show_stat_hints  [Athletics or Acrobatics DC 12]|}
+    *set dg_dest "dab_r6"
+    *goto dab_j7_climb
+  # Go east, back under the slab.
+    *set dg_dest "dab_j6"
+    *goto dab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto dab_wait
+
+*comment The climb, down (dab_j7_climb) or up (dab_r6_climb); the option has set dg_dest already, so the map checker sees the way. replay-ok: one roll on this page; the damage sits inside the stat_bump page lock, and the step inside dg_step's own.
+*label dab_j7_climb
+*gosub_scene dice_engine roll_skill_check 12 "athletics" "" "acrobatics" "" "" ""
+*if (check_success)
+  You find the first ledge with your foot, then the next, and lower yourself from one to the other until you drop the last little way onto the floor.
+  *line_break
+  *goto dab_j7_climb_land
+*gosub dab_climb_hurt 6
+*if (hp_current <= 0)
+  *set death_cause "fall"
+  *goto_scene death death_screen
+Halfway down, a ledge crumbles under your boot. You drop, hit the next one hard with your hip, and slide the rest of the way to the bottom in a rush of dust.
+*line_break
+[b][💥 Fall: -${dab_climb_dmg} HP | HP: ${hp_current} / ${hp_max}][/b]
+*line_break
+*label dab_j7_climb_land
+*set dg_dest_hall false
+*gosub_scene dungeon dg_step
+*goto dab_here
+
+*label dab_r6_climb
+*gosub_scene dice_engine roll_skill_check 12 "athletics" "" "acrobatics" "" "" ""
+*if (check_success)
+  You go up the ledges one at a time, testing each one before you trust it, and pull yourself over the edge into the dust.
+  *line_break
+  *goto dab_r6_climb_land
+*gosub dab_climb_hurt 6
+*if (hp_current <= 0)
+  *set death_cause "fall"
+  *goto_scene death death_screen
+A ledge crumbles under your hand near the top, and you drop back onto the one below and bark your shin. You get a grip on the second try and haul yourself over the edge.
+*line_break
+[b][💥 Fall: -${dab_climb_dmg} HP | HP: ${hp_current} / ${hp_max}][/b]
+*line_break
+*label dab_r6_climb_land
+*set dg_dest_hall false
+*gosub_scene dungeon dg_step
+*goto dab_here
+
+*comment 1d(sides) bludgeoning, halved by resistance, none with immunity. Taken once per page (stat_bump lock); dab_climb_dmg holds it for the banner.
+*label dab_climb_hurt
+*params dch_sides
+*if ((not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id)))
+  *set stat_bump_locked true
+  *set locked_stat_bump_page_id page_id
+  *temp dch_roll 1
+  *rand dch_roll 1 dch_sides
+  *set dab_climb_dmg dch_roll
+  *gosub_scene combat_dice defense_flags "player_" "bludgeoning"
+  *if (combat_def_resist)
+    *set dab_climb_dmg ((dab_climb_dmg - (dab_climb_dmg modulo 2)) / 2)
+  *if (combat_def_immune)
+    *set dab_climb_dmg 0
+  *set hp_current (hp_current - dab_climb_dmg)
+  *if (hp_current < 0)
+    *set hp_current 0
+*return
+
+*comment ROOM 6, THE HORNED SHRINE (2026-12-15, the designer; drafts/deep_ashstone_barrow_last_rooms.md): an oval cave below the Hallway 7 ledges, lit orange. A great horned
+*comment skull on the north wall, a round dais below it with a smaller skull in a red glow, and a six-pointed fire circle on each side. The leyline runs close here and feeds
+*comment the fires (the player feels it, nobody names it). No fight, no trap. The builders' shrine to their herd-god, where the dead were carried past and given gifts.
+*comment The locked chest (dab_r6_chest): pick it (Sleight of Hand DC 12, a Lockpick Set gives advantage, 10 minutes, a fail costs the time) or force it (Athletics DC 12,
+*comment 5 minutes; a fail still opens it, after 10 more minutes and 1d4 to the shoulder): 120c, an Opal and a Misty Step scroll. Pale Crackroot grows by the fires
+*comment (dab_r6_picked, back at the refill). The dais (dab_r6_dais): Religion or History DC 12, for understanding only. A warm, dry camp. West goes to the back door.
+*label dab_n_r6
+
+[b]◈ THE HORNED SHRINE[/b]
+*line_break
+The room at the bottom of the ledges is warmer than anywhere else you've been down here, and lit orange from end to end. The floor is rough cobbles, with yellow moss spread across them in patches.
+
+A huge horned skull is fixed high on the north wall, white and as broad across the horns as a cart wheel. Below it, on a low round dais, sits a smaller skull in a shallow bowl of stone, with a red glow lying in the bowl beneath it. On either side of the dais, a six-pointed figure is cut into the floor and filled with fire. Neither has any wood or oil in it. The flames come straight up out of the stone.
+
+You can feel the warmth through the soles of your boots, and a faint hum, like a held note, that you feel more in your teeth than hear.
+
+*if (dab_r6_picked)
+  The white roots that grew in the cracks by the fires have been pulled.
+*else
+  In the cracks beside the fires, where the stone is warmest, thin white roots have pushed up through the cobbles.
+*if (dab_r6_chest)
+  A wooden chest stands open against the east wall, below the ledges.
+*else
+  A wooden chest stands against the east wall, below the ledges, bound with iron straps and shut with a heavy iron lock, rusted brown but whole.
+To the west, the cave goes on into the dark.
+*label dab_r6_menu
+*choice
+  *if ((not(dab_r6_chest)) and (has_lockpick_set)) # Pick the chest's lock. [~10 min]@{show_stat_hints  [Sleight of Hand DC 12, Lockpick Set: advantage]|}
+    *goto dab_r6_pick
+  *if (not(dab_r6_chest)) # Force the chest open. [~5 min]@{show_stat_hints  [Athletics DC 12]|}
+    *goto dab_r6_force
+  *if (not(dab_r6_dais)) # Look at the carvings round the dais. [~10 min]@{show_stat_hints  [Religion or History DC 12]|}
+    *goto dab_r6_dais_look
+  *if (not(dab_r6_picked)) # Pull the white roots from the cracks. [~15 min]@{show_stat_hints  [Nature or Survival DC 11]|}
+    *goto dab_r6_roots
+  *if (has_camp_kit) # ⛺ Make camp and sleep.
+    *goto dab_sleep_camp
+  # Go east, climbing back up the ledges.@{show_stat_hints  [Athletics or Acrobatics DC 12]|}
+    *set dg_dest "dab_j7"
+    *goto dab_r6_climb
+  # Go west, into the dark.
+    *set dg_dest "dab_x2"
+    *goto dab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto dab_wait
+
+*label dab_r6_pick
+*set advantage true
+*gosub_scene dice_engine roll_skill_check 12 "sleight_of_hand" "" "" "" "" ""
+*set dg_mins 10
+*set dg_time_id "dab_r6_pick"
+*gosub_scene dungeon dg_time
+*if (check_success)
+  You kneel in front of the chest and work at the lock with your picks. The last pin gives with a gritty click, and the lock drops open in your hand.
+
+  *goto dab_r6_loot
+The pins inside are thick with rust, and they won't sit. After a while you have to give up and take your picks out.
+
+*goto dab_r6_menu
+
+*comment replay-ok: one roll on this page; the shoulder's damage sits inside the stat_bump page lock (dab_climb_hurt).
+*label dab_r6_force
+*gosub_scene dice_engine roll_skill_check 12 "athletics" "" "" "" "" ""
+*if (check_success)
+  *set dg_mins 5
+  *set dg_time_id "dab_r6_force"
+  *gosub_scene dungeon dg_time
+  You get your fingers under the lid, brace a foot against the chest and heave. The old wood splits round the lock with a crack that echoes off the walls, and the lid comes up.
+
+  *goto dab_r6_loot
+*set dg_mins 15
+*set dg_time_id "dab_r6_force"
+*gosub_scene dungeon dg_time
+*gosub dab_climb_hurt 4
+*if (hp_current <= 0)
+  *set death_cause "combat"
+  *goto_scene death death_screen
+The lid won't give. You heave and twist at it until the wood finally splits round the lock, but something pulls in your shoulder as it goes.
+*line_break
+[b][💥 Strain: -${dab_climb_dmg} HP | HP: ${hp_current} / ${hp_max}][/b]
+
+*label dab_r6_loot
+*if (not(dab_r6_chest))
+  *set dab_r6_chest true
+  *set currency_add_amount 120
+  *gosub_scene economy currency_add
+  *gosub_scene equipment grant_gear "gem_opal" 1
+  *gosub_scene equipment grant_gear "scroll_misty_step" 1
+Inside, packed in dry rushes, there's a little heap of coins, a scroll in a case of hard leather, and a milky stone the size of your thumbnail. When you turn it, colours move inside it, green and red and blue, like light on oil.
+
+[b][💰 Found: 1 Gold Crown and 2 Silver Marks][/b]
+*line_break
+[b][📜 Found: Misty Step scroll][/b]
+*line_break
+[b][💎 Found: 1 Opal][/b]
+
+*goto dab_r6_menu
+
+*label dab_r6_dais_look
+*set dab_r6_dais true
+*gosub_scene dice_engine roll_skill_check 12 "religion" "" "history" "" "" ""
+*set dg_mins 10
+*set dg_time_id "dab_r6_dais"
+*gosub_scene dungeon dg_time
+You crouch by the dais. Round its edge, worn almost smooth, runs a line of carved cattle, one behind the other, all walking the same way. Small clay bowls lie broken in the dust at its foot, dozens of them, and a few still hold a crust of something that might once have been grain.
+*if (check_success)
+
+  You know this from old stories. The people who built barrows like this one carried their dead in past a shrine to their herd-god, and left gifts there, food for the road and something of value, so the dead wouldn't go down into the dark with nothing.
+*else
+
+  Whatever it all meant to the people who carved it, you can't work it out.
+
+*goto dab_r6_menu
+
+*label dab_r6_roots
+*set dg_fg_plant "pale_crackroot"
+*gosub_scene dungeon dg_forage
+*set dab_r6_picked true
+*goto dab_r6_menu
+
+*comment The camp: warm and dry by the fires (dungeon.txt dg_sleep, the same as the Ashstone Barrow's braziered rooms).
+*label dab_sleep_camp
+*set dg_sleep_temp 2
+*set dg_sleep_wet false
+*gosub_scene dungeon dg_sleep
+You make your bed on the cobbles between the two fires, with your pack under your head. The stone is warm under the blanket, and the hum in it is the last thing you notice before you sleep.
+*if (dg_sleep_extra > 0)
+  You wake stiff and sore, hungrier and wearier than one night ought to leave you.
+*if (not(ow_kit_note = ""))
+  ${ow_kit_note}
+*if (dg_slept_refill)
+  The white roots in the cracks have pushed up again while you slept.
+*line_break
+[b][⛺ You slept until ${clock_time}. Fatigue cleared.][/b]
+*gosub_scene calendar food_note_build
+*if (not(food_eaten_note = ""))
+  *line_break
+  [b][🍞 You ate ${food_eaten_note} in the night.][/b]
+*page_break Get up…
+*goto dab_here
+
+*comment X2, THE BACK DOOR (2026-12-15, the designer): the cave runs west from the shrine, climbs and fills with mist, to a crack in the hillside above the Brackwater
+*comment Marshes (overworld tile bx), the same tile as the Ashstone Barrow's hidden cave mouth. Coming here at all sets dab_x2_found, which opens the climb up from the marsh.
+*label dab_n_x2
+*if (not(dab_x2_found))
+  *set dab_x2_found true
+  *gosub_scene calendar update_hub_condition
+
+[b]◈ THE BARROW'S BACK DOOR[/b]
+*line_break
+The cave climbs west here toward the open air. A white mist creeps in along the floor, cold and damp, smelling of mud and rotting reeds, and roots hang so thick from the roof that you have to push through them like a curtain. Back to the east, the passage drops away toward an orange glow and the warmth of the shrine.
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  At the end of the passage, night sky shows through the tangle, pricked with stars, and far below, the marsh lies dark under its own sheet of mist.
+*else
+  At the end of the passage, daylight shows grey and green through the tangle, and through the gap you can see open sky and, far below, the reeds of a marsh.
+*choice
+  # Climb out of the cave, down to the marsh.
+    *goto dab_x2_out
+  # Go southeast, back to the shrine.
+    *set dg_dest "dab_r6"
+    *goto dab_move
+  # ⏳ Wait a while. [dungeon_wait]
+    *goto dab_wait
+
+*label dab_x2_out
+*gosub_scene dungeon dg_run_end
+*if (dg_dev_entry)
+  *goto_scene dev_hub dev_dungeon_test_hub
+*set minutes_to_pass 20
+*set time_advance_call_id "dab_x2_out_1"
+*gosub dab_walk_time
+You push through the roots into the open air. The cave mouth is a low crack in a steep face of the barrow's hill, hidden behind a fall of rock and a mat of roots, and you'd never have seen it from below. You pick your way down the slope over loose stones and wet turf until the ground levels out among the reeds.
+*page_break Into the marsh…
+*set ow_pos "bx"
+*goto_scene overworld/overworld ow_here
+
+*comment THE WAY IN FROM THE MARSH (2026-12-15, the designer): once the back door has been found from inside (dab_x2_found), the Brackwater Marshes tile offers the
+*comment climb up to it (overworld.txt), and the run starts at X2.
+*label dab_x2_enter
+*set minutes_to_pass 20
+*set time_advance_call_id "dab_x2_enter_1"
+*gosub dab_walk_time
+*set current_district "ashstone_barrow"
+You leave the reeds and pick your way up the steep side of the hill, over loose stones and wet turf, to the fall of rock that hides the crack. You push through the roots and duck inside.
+*line_break
+*set dg_table "deep_ashstone_barrow"
+*set dg_start "dab_x2"
+*set dg_daylit false
+*set dg_dev_entry false
+*gosub_scene dungeon dg_run_begin
+*set dg_pos dg_start
+*set dg_from dg_start
+*goto dab_here
+
+*label dab_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
 
 *comment THE BATTLEFIELD: the pillars give cover, and the skeletons come from the coffins' side.
 *label dab_r4_fight
@@ -789,6 +1150,12 @@ The second skeleton comes apart and drops into the grass. In each heap of bones 
 *set dg_done_dab_r4 false
 *set dg_done_dab_j4 false
 *set dg_done_dab_r5 false
+*set dg_done_dab_j5 false
+*set dg_done_dab_j6 false
+*set dg_done_dab_j7 false
+*set dg_done_dab_r6 false
+*set dg_done_dab_x2 false
+*set dab_r6_picked false
 *return
 
 *label dab_forget_map
@@ -814,4 +1181,21 @@ The second skeleton comes apart and drops into the grass. In each heap of bones 
 *set dg_mark_dab_j4 false
 *set dg_seen_dab_r5 false
 *set dg_mark_dab_r5 false
+*set dg_seen_dab_j5 false
+*set dg_mark_dab_j5 false
+*set dg_seen_dab_j6 false
+*set dg_mark_dab_j6 false
+*set dg_seen_dab_j7 false
+*set dg_mark_dab_j7 false
+*set dg_seen_dab_r6 false
+*set dg_mark_dab_r6 false
+*set dg_seen_dab_x2 false
+*set dg_mark_dab_x2 false
+*return
+
+*comment The deep barrow's point in the level-up pool (2026-12-15, the designer): one, for the draugr. The back door and the standing stones give none.
+*comment replay-ok: refresh_quests_finished zeroes quests_finished before every count.
+*label count_finished_deep_ashstone_barrow
+*if (dab_r5_draugr = "dead")
+  *set quests_finished + 1
 *return

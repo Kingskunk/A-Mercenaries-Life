@@ -319,10 +319,15 @@
     dab_j3: "ashstone_barrow_stair_down",   // the same stair picture as the barrow's Hallway 7
     dab_r4: "deep_ashstone_barrow_overgrown_cavern",
     dab_j4: "deep_ashstone_barrow_waterfall_cave",
-    dab_r5: "deep_ashstone_barrow_standing_stones"
+    dab_r5: "deep_ashstone_barrow_standing_stones",
+    dab_j5: "deep_ashstone_barrow_hallway_5",
+    dab_j6: "deep_ashstone_barrow_lever_hall",
+    dab_j7: "deep_ashstone_barrow_ledge_cavern",
+    dab_r6: "deep_ashstone_barrow_horned_shrine",
+    dab_x2: "deep_ashstone_barrow_back_door"   // a day and night pair: the way out shows the marsh sky
   };
   // A room's picture once something in it has changed (the designer's alternates, 2026-12-15): the coffin lids broken once their skeletons are out, the bridge
-  // down, the Gallery's chest open, and the Standing Stones cleared (gem taken, chest open, stones gone dark). A state the art doesn't cover keeps the first picture.
+  // down, the Gallery's chest open, the Standing Stones cleared (gem taken, chest open, stones gone dark), Hallway 6's slab raised and the Horned Shrine's chest open (2026-12-15). A state the art doesn't cover keeps the first picture.
   function deepAshstoneKey(s) {
     var on = function (v) { return v === true || v === "true"; };
     var pos = s.dg_pos, base = DEEP_ASHSTONE_ROOMS[pos];
@@ -330,6 +335,8 @@
     if (pos === "dab_r4" && s.dab_r4_guards !== "here") return base + "_broken_lids";
     if (pos === "dab_r7" && on(s.dab_bridge_down) && on(s.dab_r7_chest)) return base + "_bridge_down_chest_open";
     if (pos === "dab_r5" && on(s.dab_r5_gem) && on(s.dab_r5_chest) && on(s.dab_r5_stones)) return base + "_cleared";
+    if (pos === "dab_j6" && on(s.dab_slab_up)) return base + "_slab_up";
+    if (pos === "dab_r6" && on(s.dab_r6_chest)) return base + "_chest_open";
     return base;
   }
   var RULES = [

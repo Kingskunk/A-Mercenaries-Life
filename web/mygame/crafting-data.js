@@ -34,7 +34,7 @@ window.CRAFT_RECIPES = {
     { id: "clearhead_tea", name: "Clearhead Tea", ingredients: ["silverleaf", "brambleberry"], dc: 16, property: "clear_mind", icon: "potion_clearhead",
       summary: "Clears a clouded mind, then +2 to your next INT or WIS check within 4 hours." },
     { id: "winterward_tea", name: "Winterward Tea", ingredients: ["oakheart_balsam", "shadefern"], dc: 16, property: "resist_cold", icon: "potion_winterward",
-      summary: "For 4 hours: cold exposure is cut by half." },
+      summary: "For 12 hours: cold exposure is cut by half." },
     { id: "surestep_cordial", name: "Surestep Cordial", ingredients: ["acorn_truffle", "brambleberry"], dc: 17, property: "surefooted", icon: "potion_surestep",
       summary: "For 8 hours: +3 to footing checks on slick stone, fords, wet timber and loose scree." }
   ],

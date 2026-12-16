@@ -7134,7 +7134,7 @@ window.TRADE_DATA = {
    "retail": 25,
    "weight": 0.3,
    "minutes": 5,
-   "hint": "Half the cold for 4h",
+   "hint": "Half the cold for 12h",
    "slot": "",
    "stack": true,
    "magic": false,
