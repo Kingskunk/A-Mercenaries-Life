@@ -1,50 +1,53 @@
 {
- "_why": "DEV STORE INTO A FIGHT (2026-12-15; was the prep menu's arrows): three fire and three ice arrows from the free store, back to the fights, and an ice arrow shot at Captain Trent.",
- "scene": "dev_hub",
- "label": "dev_store",
- "preset": "Scout Company Rogue",
- "stats": {
-  "name": "Corin",
-  "hp_max": 300,
-  "hp_current": 300,
-  "dev_store_back": "fights"
- },
- "refresh": true,
- "steps": [
-  {
-   "pick": "Settle up",
-   "set": {
-    "cart_buy_ids": "|fire_arrow|ice_arrow|",
-    "cart_buy_fire_arrow": 3,
-    "cart_buy_ice_arrow": 3
-   }
+  "_why": "DEV STORE INTO A FIGHT (2026-12-15; was the prep menu's arrows): three fire and three ice arrows from the free store, back to the fights, and an ice arrow shot at Captain Trent.",
+  "scene": "dev_hub",
+  "label": "dev_store",
+  "preset": "Scout Company Rogue",
+  "stats": {
+    "name": "Corin",
+    "hp_max": 300,
+    "hp_current": 300,
+    "dev_store_back": "fights"
   },
-  {
-   "pick": "Done"
+  "refresh": true,
+  "steps": [
+    {
+      "pick": "Settle up",
+      "set": {
+        "cart_buy_ids": "|fire_arrow|ice_arrow|",
+        "cart_buy_fire_arrow": 3,
+        "cart_buy_ice_arrow": 3
+      }
+    },
+    {
+      "pick": "Done"
+    },
+    {
+      "pick": "Story Fights"
+    },
+    {
+      "pick": "Captain Trent"
+    },
+    {
+      "pick": "Shoot: Ice Arrow",
+      "rand": "high"
+    }
+  ],
+  "watch": [
+    "has_fire_arrow",
+    "spare_fire_arrow",
+    "has_ice_arrow",
+    "spare_ice_arrow",
+    "combat_enemy1_slowed"
+  ],
+  "expect": {
+    "vars": {
+      "has_fire_arrow": true,
+      "has_ice_arrow": true
+    },
+    "text": [
+      "Taken:"
+    ]
   },
-  {
-   "pick": "Captain Trent"
-  },
-  {
-   "pick": "Shoot: Ice Arrow",
-   "rand": "high"
-  }
- ],
- "watch": [
-  "has_fire_arrow",
-  "spare_fire_arrow",
-  "has_ice_arrow",
-  "spare_ice_arrow",
-  "combat_enemy1_slowed"
- ],
- "expect": {
-  "vars": {
-   "has_fire_arrow": true,
-   "has_ice_arrow": true
-  },
-  "text": [
-   "Taken:"
-  ]
- },
- "rand": "low"
+  "rand": "low"
 }

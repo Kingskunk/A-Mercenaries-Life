@@ -20,7 +20,7 @@
   var TERRAINS = [
     { id: "", label: "None" },
     { id: "cover", label: "Cover" },
-    { id: "difficult", label: "Difficult Terrain" },
+    { id: "difficult_terrain", label: "Difficult Terrain" },
     { id: "chokepoint", label: "Chokepoint" },
     { id: "high_ground", label: "High Ground" },
     { id: "fire", label: "Fire Patch" },
@@ -53,7 +53,7 @@
         terrains: [
           { type: "chokepoint", pos: 1 },
           { type: "cover", pos: 2 },
-          { type: "difficult", pos: 5 }
+          { type: "difficult_terrain", pos: 5 }
         ],
         openSky: false,
         weather: "Clear",
@@ -71,11 +71,29 @@
         terrains: [
           { type: "chokepoint", pos: 1 },
           { type: "cover", pos: 2 },
-          { type: "difficult", pos: 5 }
+          { type: "difficult_terrain", pos: 5 }
         ],
         openSky: false,
         weather: "Clear",
         opening: "ambush",
+        nonlethal: false,
+        canDie: false,
+        noFlee: false
+      }
+    },
+    {
+      name: "Young Frost Giant (Ice Bridge)",
+      cfg: {
+        enemies: [{ id: "young_frost_giant", range: 1, hp: "", ac: "", ability1: "" }],
+        layout: "fixed",
+        terrains: [
+          { type: "ice", pos: 3 },
+          { type: "ice", pos: 4 },
+          { type: "ice", pos: 5 }
+        ],
+        openSky: true,
+        weather: "Snow",
+        opening: "player_first",
         nonlethal: false,
         canDie: false,
         noFlee: false
@@ -152,7 +170,11 @@
       var raw = window.localStorage && window.localStorage.getItem(STORAGE_LAST);
       if (raw) {
         var parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.enemies) && parsed.enemies.length) return parsed;
+        if (parsed && Array.isArray(parsed.enemies) && parsed.enemies.length) {
+          // Migrate old terrain key if saved earlier
+          (parsed.terrains || []).forEach(function (t) { if (t && t.type === "difficult") t.type = "difficult_terrain"; });
+          return parsed;
+        }
       }
     } catch (e) {}
     return defaultConfig();
@@ -178,7 +200,6 @@
     var enemies = (cfg.enemies || []).slice(0, 6);
     if (!enemies.length) enemies = defaultConfig().enemies;
 
-    // Reset all 6 slots & overrides cleanly first
     for (var i = 1; i <= 6; i++) {
       s["combat_lib_" + i] = "";
       var p = i === 1 ? "combat_enemy_" : ("combat_enemy" + i + "_");
@@ -219,7 +240,6 @@
       }
     });
 
-    // Terrain
     for (var t = 1; t <= 3; t++) {
       s["combat_terrain" + t + "_type"] = "";
       s["combat_terrain" + t + "_position"] = 0;
@@ -233,9 +253,10 @@
       var webCount = 0;
       activeT.forEach(function (item, idx) {
         var k = idx + 1;
-        s["combat_terrain" + k + "_type"] = item.type;
+        var ttype = item.type === "difficult" ? "difficult_terrain" : item.type;
+        s["combat_terrain" + k + "_type"] = ttype;
         s["combat_terrain" + k + "_position"] = Math.max(1, Math.min(5, Number(item.pos) || 2));
-        if (item.type === "foe_web") {
+        if (ttype === "foe_web") {
           webCount++;
           s["combat_terrain" + k + "_owner"] = "lair" + webCount;
           s.combat_lair_web_dc = 13;
@@ -245,14 +266,12 @@
       s.combat_terrain_layout = "fixed";
     }
 
-    // Environment & rules
     s.combat_open_sky = !!cfg.openSky;
     if (cfg.openSky && cfg.weather) s.weather = cfg.weather;
     s.combat_is_nonlethal = !!cfg.nonlethal;
     s.combat_player_can_die = !!cfg.canDie;
     s.combat_no_flee = !!cfg.noFlee;
 
-    // Opening
     s.combat_rolled_initiative = false;
     s.combat_enemy_advantage = false;
     s.combat_opens_engaged = false;
@@ -271,7 +290,7 @@
   FB.applyConfig = applyConfig;
   FB.defaultConfig = defaultConfig;
 
-  if (typeof document === "undefined") return; // Node tests stop here
+  if (typeof document === "undefined") return;
 
   /* ------------------------------------------------------------------ styles */
 
@@ -282,7 +301,7 @@
     st.textContent = [
       "#fightBuilder {",
       "  border: none; padding: 0; margin: auto;",
-      "  width: min(920px, calc((100vw / var(--z, 1)) - 1.5rem));",
+      "  width: min(980px, calc((100vw / var(--z, 1)) - 1.5rem));",
       "  max-height: calc((100vh / var(--z, 1)) - 2rem);",
       "  border-radius: 12px; overflow: hidden;",
       "  color: var(--ch-text, #eee); background: var(--ch-bg, #1b1a18);",
@@ -292,27 +311,38 @@
       "#fightBuilder::backdrop { background: rgba(0,0,0,0.62); }",
       "#fightBuilder[open] { display: flex; flex-direction: column; }",
       "#fightBuilder * { box-sizing: border-box; }",
-      "#fightBuilder .fb-head { display: flex; align-items: center; gap: 0.6em; padding: 0.75em 1.1em; background: var(--ch-head, #2a241e); color: var(--ch-head-text, #f5e6c8); }",
+      "#fightBuilder .fb-head { display: flex; align-items: center; gap: 0.6em; padding: 0.72em 1.1em; background: var(--ch-head, #2a241e); color: var(--ch-head-text, #f5e6c8); }",
       "#fightBuilder .fb-head h2 { margin: 0; font-size: 1.08em; font-weight: 600; letter-spacing: 0.03em; }",
       "#fightBuilder .fb-head .fb-meta { font-size: 0.85em; opacity: 0.8; }",
       "#fightBuilder .fb-spacer { flex: 1; }",
       "#fightBuilder .fb-close { background: none; border: 1px solid rgba(255,255,255,0.2); color: inherit; border-radius: 6px; padding: 0.15em 0.55em; font-size: 1.15em; cursor: pointer; }",
       "#fightBuilder .fb-close:hover { background: rgba(255,255,255,0.1); }",
-      "#fightBuilder .fb-body { padding: 1em 1.15em; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 1em; }",
-      "#fightBuilder .fb-sec { background: var(--ch-bg-deep, rgba(0,0,0,0.16)); border: 1px solid var(--ch-line, rgba(255,255,255,0.12)); border-radius: 8px; padding: 0.75em 0.9em; }",
-      "#fightBuilder .fb-sec-head { display: flex; align-items: center; gap: 0.6em; margin-bottom: 0.6em; flex-wrap: wrap; }",
-      "#fightBuilder .fb-sec-title { font-weight: 700; font-size: 0.9em; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ch-brass, #d8a93b); }",
-      "#fightBuilder .fb-row { display: flex; gap: 0.5em; align-items: center; flex-wrap: wrap; }",
-      "#fightBuilder .fb-enemy { border: 1px solid var(--ch-line, rgba(255,255,255,0.1)); border-radius: 6px; padding: 0.55em 0.65em; margin-bottom: 0.5em; background: var(--ch-bg, rgba(255,255,255,0.03)); }",
-      "#fightBuilder .fb-enemy-info { font-size: 0.82em; color: var(--ch-dim, #aaa); margin-top: 0.3em; }",
+      "#fightBuilder .fb-body { padding: 0.9em 1.1em; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 0.85em; }",
+      "#fightBuilder .fb-sec { background: var(--ch-bg-deep, rgba(0,0,0,0.16)); border: 1px solid var(--ch-line, rgba(255,255,255,0.12)); border-radius: 8px; padding: 0.7em 0.85em; }",
+      "#fightBuilder .fb-sec-head { display: flex; align-items: center; gap: 0.55em; margin-bottom: 0.55em; flex-wrap: wrap; }",
+      "#fightBuilder .fb-sec-title { font-weight: 700; font-size: 0.88em; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ch-brass, #d8a93b); }",
+      "#fightBuilder .fb-row { display: flex; gap: 0.45em; align-items: center; flex-wrap: wrap; }",
+      "#fightBuilder .fb-enemy { border: 1px solid var(--ch-line, rgba(255,255,255,0.12)); border-radius: 6px; padding: 0.5em 0.65em; margin-bottom: 0.45em; background: var(--ch-bg, rgba(255,255,255,0.03)); cursor: pointer; }",
+      "#fightBuilder .fb-enemy.fb-active { border-color: var(--ch-brass, #d8a93b); box-shadow: 0 0 0 1px var(--ch-brass, #d8a93b) inset; }",
+      "#fightBuilder .fb-enemy-name { font-weight: 700; min-width: 145px; }",
+      "#fightBuilder .fb-enemy-info { font-size: 0.8em; color: var(--ch-dim, #aaa); margin-top: 0.25em; }",
+      "#fightBuilder .fb-chips { display: flex; gap: 0.35em; flex-wrap: wrap; margin-bottom: 0.5em; }",
+      "#fightBuilder .fb-chip { background: var(--ch-bg, #222); color: var(--ch-text, #eee); border: 1px solid var(--ch-line, rgba(255,255,255,0.18)); border-radius: 999px; padding: 0.18em 0.65em; font-size: 0.82em; cursor: pointer; text-transform: capitalize; }",
+      "#fightBuilder .fb-chip.fb-chip-on { background: var(--ch-brass, #c9972c); color: #16120c; border-color: transparent; font-weight: 700; }",
+      "#fightBuilder .fb-lib { max-height: 195px; overflow-y: auto; border: 1px solid var(--ch-line, rgba(255,255,255,0.12)); border-radius: 6px; background: var(--ch-bg, rgba(0,0,0,0.2)); }",
+      "#fightBuilder .fb-lib-row { display: flex; align-items: center; gap: 0.55em; padding: 0.38em 0.6em; border-bottom: 1px solid var(--ch-line, rgba(255,255,255,0.06)); }",
+      "#fightBuilder .fb-lib-row:last-child { border-bottom: none; }",
+      "#fightBuilder .fb-lib-row:hover { background: var(--ch-hover, rgba(255,255,255,0.06)); }",
+      "#fightBuilder .fb-lib-name { font-weight: 600; min-width: 150px; }",
+      "#fightBuilder .fb-lib-meta { font-size: 0.82em; color: var(--ch-dim, #aaa); flex: 1; }",
       "#fightBuilder select, #fightBuilder input[type=text], #fightBuilder input[type=number] {",
       "  background: var(--ch-bg, #151412); color: var(--ch-text, #eee);",
-      "  border: 1px solid var(--ch-line, rgba(255,255,255,0.2)); border-radius: 5px; padding: 0.3em 0.45em; font: inherit;",
+      "  border: 1px solid var(--ch-line, rgba(255,255,255,0.2)); border-radius: 5px; padding: 0.28em 0.45em; font: inherit;",
       "}",
       "#fightBuilder input[type=number] { width: 4.8em; }",
-      "#fightBuilder .fb-btn { background: var(--ch-bg, #222); color: var(--ch-text, #eee); border: 1px solid var(--ch-line, rgba(255,255,255,0.2)); border-radius: 6px; padding: 0.32em 0.7em; cursor: pointer; font: inherit; }",
+      "#fightBuilder .fb-btn { background: var(--ch-bg, #222); color: var(--ch-text, #eee); border: 1px solid var(--ch-line, rgba(255,255,255,0.2)); border-radius: 6px; padding: 0.26em 0.62em; cursor: pointer; font: inherit; font-size: 0.9em; }",
       "#fightBuilder .fb-btn:hover { background: var(--ch-hover, rgba(255,255,255,0.1)); }",
-      "#fightBuilder .fb-btn-primary { background: var(--ch-brass, #c9972c); color: #16120c; border-color: transparent; font-weight: 700; padding: 0.45em 1.15em; }",
+      "#fightBuilder .fb-btn-primary { background: var(--ch-brass, #c9972c); color: #16120c; border-color: transparent; font-weight: 700; padding: 0.45em 1.15em; font-size: 0.98em; }",
       "#fightBuilder .fb-btn-primary:hover { filter: brightness(1.08); }",
       "#fightBuilder .fb-btn-danger { color: var(--ch-bad, #e06c6c); }",
       "#fightBuilder label.fb-chk { display: inline-flex; align-items: center; gap: 0.35em; cursor: pointer; }",
@@ -328,6 +358,8 @@
 
   var dlg = null;
   var state = loadLast();
+  var activeSlot = 0;
+  var typeFilter = "all";
   var searchText = "";
   var autoOpenedFor = null;
   var confirmedLabel = null;
@@ -385,11 +417,20 @@
     if (!dlg) return;
     var cat = catalog();
     var s = statsNow();
+    if (activeSlot >= state.enemies.length) activeSlot = Math.max(0, state.enemies.length - 1);
+
+    // Collect creature types dynamically so future types appear automatically
+    var typeMap = {};
+    cat.enemies.forEach(function (e) { typeMap[e.creature_type] = true; });
+    var types = ["all"].concat(Object.keys(typeMap).sort());
+
     var q = searchText.trim().toLowerCase();
     var filteredEnemies = cat.enemies.filter(function (e) {
+      if (typeFilter !== "all" && e.creature_type !== typeFilter) return false;
       if (!q) return true;
       return (e.name + " " + e.id + " " + e.creature_type).toLowerCase().indexOf(q) >= 0;
     });
+
     var abKeys = Object.keys(cat.abilities || {}).sort();
     var savedPresets = loadSavedPresets();
     var allPresets = BUILTIN_PRESETS.concat(savedPresets);
@@ -399,34 +440,26 @@
       return '<option value="' + i + '">' + esc(p.name + tag) + '</option>';
     }).join("");
 
-    var enemiesHtml = state.enemies.map(function (e, idx) {
-      var list = filteredEnemies.slice();
+    var rosterHtml = state.enemies.map(function (e, idx) {
       var cur = enemyById(e.id);
-      if (cur && list.indexOf(cur) === -1) list.unshift(cur);
-
-      var enemyOpts = list.map(function (item) {
-        var sel = item.id === e.id ? " selected" : "";
-        return '<option value="' + esc(item.id) + '"' + sel + '>' + esc(item.name + " (" + item.hp + " HP, AC " + item.ac + " · " + item.creature_type + ")") + '</option>';
-      }).join("");
-
       var rangeOpts = RANGES.map(function (r) {
         return '<option value="' + r.v + '"' + (Number(e.range) === r.v ? " selected" : "") + '>' + esc(r.label) + '</option>';
       }).join("");
-
       var abOpts = '<option value="">Default abilities</option>' + abKeys.map(function (k) {
         var a = cat.abilities[k];
-        return '<option value="' + esc(k) + '"' + (e.ability1 === k ? " selected" : "") + '>' + esc(a.name + " (" + a.kind + ")") + '</option>';
+        return '<option value="' + esc(k) + '"' + (e.ability1 === k ? " selected" : "") + '>' + esc(a.name) + '</option>';
       }).join("");
-
+      var cls = idx === activeSlot ? "fb-enemy fb-active" : "fb-enemy";
       return (
-        '<div class="fb-enemy">' +
+        '<div class="' + cls + '" data-select-slot="' + idx + '">' +
           '<div class="fb-row">' +
             '<strong>#' + (idx + 1) + '</strong>' +
-            '<select data-enemy-field="id" data-idx="' + idx + '" style="flex:1;min-width:210px;">' + enemyOpts + '</select>' +
+            '<span class="fb-enemy-name">' + esc(cur ? cur.name : e.id) + '</span>' +
             '<select data-enemy-field="range" data-idx="' + idx + '" title="Starting range">' + rangeOpts + '</select>' +
             '<input type="number" min="1" max="500" data-enemy-field="hp" data-idx="' + idx + '" value="' + esc(e.hp) + '" placeholder="HP ' + (cur ? cur.hp : "") + '" title="HP override (blank = default)">' +
             '<input type="number" min="1" max="30" data-enemy-field="ac" data-idx="' + idx + '" value="' + esc(e.ac) + '" placeholder="AC ' + (cur ? cur.ac : "") + '" title="AC override (blank = default)">' +
-            '<select data-enemy-field="ability1" data-idx="' + idx + '" title="Override ability slot 1" style="max-width:170px;">' + abOpts + '</select>' +
+            '<select data-enemy-field="ability1" data-idx="' + idx + '" title="Override ability slot 1" style="max-width:155px;">' + abOpts + '</select>' +
+            '<span class="fb-spacer"></span>' +
             (state.enemies.length < 6 ? '<button type="button" class="fb-btn" data-act="dup-enemy" data-idx="' + idx + '" title="Duplicate slot">+</button>' : '') +
             (state.enemies.length > 1 ? '<button type="button" class="fb-btn fb-btn-danger" data-act="del-enemy" data-idx="' + idx + '" title="Remove">×</button>' : '') +
           '</div>' +
@@ -435,9 +468,26 @@
       );
     }).join("");
 
+    var chipsHtml = types.map(function (tp) {
+      var cls = tp === typeFilter ? "fb-chip fb-chip-on" : "fb-chip";
+      return '<button type="button" class="' + cls + '" data-filter="' + esc(tp) + '">' + esc(tp) + '</button>';
+    }).join("");
+
+    var libHtml = filteredEnemies.length ? filteredEnemies.map(function (item) {
+      var defInfo = item.hp + " HP · AC " + item.ac + " · " + item.creature_type + " · 1d" + item.dmg_dice + " " + item.dmg_type;
+      return (
+        '<div class="fb-lib-row">' +
+          '<span class="fb-lib-name">' + esc(item.name) + '</span>' +
+          '<span class="fb-lib-meta">' + esc(defInfo) + '</span>' +
+          '<button type="button" class="fb-btn" data-act="set-slot" data-id="' + esc(item.id) + '">Set #' + (activeSlot + 1) + '</button>' +
+          (state.enemies.length < 6 ? '<button type="button" class="fb-btn" data-act="pick-add" data-id="' + esc(item.id) + '">+ Add</button>' : '') +
+        '</div>'
+      );
+    }).join("") : '<div class="fb-lib-row"><span class="fb-lib-meta">No creatures match that filter.</span></div>';
+
     var terrainsHtml = "";
     if (state.layout === "fixed") {
-      terrainsHtml = '<div style="margin-top:0.55em;display:flex;flex-direction:column;gap:0.4em;">' +
+      terrainsHtml = '<div style="margin-top:0.5em;display:flex;flex-direction:column;gap:0.4em;">' +
         (state.terrains || []).map(function (t, idx) {
           var tOpts = TERRAINS.map(function (o) {
             return '<option value="' + esc(o.id) + '"' + (t.type === o.id ? " selected" : "") + '>' + esc(o.label) + '</option>';
@@ -465,7 +515,7 @@
     dlg.innerHTML =
       '<div class="fb-head">' +
         '<h2>⚔️ Custom Fight Builder</h2>' +
-        '<span class="fb-meta">' + esc((s.class_name || "Adventurer") + " · Level " + (s.character_level || 1) + " · " + cat.enemies.length + " creatures in library") + '</span>' +
+        '<span class="fb-meta">' + esc((s.class_name || "Adventurer") + " · Level " + (s.character_level || 1) + " · " + cat.enemies.length + " creatures") + '</span>' +
         '<span class="fb-spacer"></span>' +
         '<button type="button" class="fb-close" data-act="close" aria-label="Close">×</button>' +
       '</div>' +
@@ -473,7 +523,7 @@
         '<div class="fb-sec">' +
           '<div class="fb-sec-head">' +
             '<span class="fb-sec-title">Presets</span>' +
-            '<select data-act="load-preset" style="min-width:220px;">' + presetOpts + '</select>' +
+            '<select data-act="load-preset" style="min-width:230px;">' + presetOpts + '</select>' +
             '<button type="button" class="fb-btn" data-act="save-preset">Save Current…</button>' +
             (savedPresets.length ? '<button type="button" class="fb-btn fb-btn-danger" data-act="clear-presets">Clear Saved</button>' : '') +
           '</div>' +
@@ -481,11 +531,16 @@
 
         '<div class="fb-sec">' +
           '<div class="fb-sec-head">' +
-            '<span class="fb-sec-title">Enemies (' + state.enemies.length + ' / 6)</span>' +
-            '<input type="text" data-act="search" value="' + esc(searchText) + '" placeholder="Filter creatures (name, type)…" style="flex:1;min-width:170px;">' +
-            (state.enemies.length < 6 ? '<button type="button" class="fb-btn" data-act="add-enemy">+ Add Enemy</button>' : '') +
+            '<span class="fb-sec-title">Encounter Roster (' + state.enemies.length + ' / 6)</span>' +
+            '<span class="fb-meta" style="font-size:0.82em;opacity:0.75;">Click a slot to select it, then pick from the library below</span>' +
           '</div>' +
-          enemiesHtml +
+          rosterHtml +
+          '<div class="fb-sec-head" style="margin-top:0.7em;">' +
+            '<span class="fb-sec-title">Creature Library</span>' +
+            '<input type="text" data-act="search" value="' + esc(searchText) + '" placeholder="Search creatures…" style="flex:1;min-width:170px;">' +
+          '</div>' +
+          '<div class="fb-chips">' + chipsHtml + '</div>' +
+          '<div class="fb-lib">' + libHtml + '</div>' +
         '</div>' +
 
         '<div class="fb-sec">' +
@@ -541,26 +596,56 @@
 
   function onClick(ev) {
     var t = ev.target;
-    while (t && t !== dlg && !(t.getAttribute && t.hasAttribute("data-act"))) t = t.parentNode;
+    while (t && t !== dlg && !(t.getAttribute && (t.hasAttribute("data-act") || t.hasAttribute("data-filter") || t.hasAttribute("data-select-slot")))) t = t.parentNode;
     if (!t || t === dlg) return;
+
+    if (t.hasAttribute("data-filter")) {
+      typeFilter = t.getAttribute("data-filter");
+      render();
+      return;
+    }
+
+    if (t.hasAttribute("data-select-slot")) {
+      // Do not steal focus when clicking inputs/selects inside the row
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+      if (tag === "select" || tag === "input" || tag === "button") return;
+      activeSlot = Number(t.getAttribute("data-select-slot")) || 0;
+      render();
+      return;
+    }
+
     var act = t.getAttribute("data-act");
     var idx = Number(t.getAttribute("data-idx"));
+    var id = t.getAttribute("data-id");
     if (act === "close") return close();
     if (act === "start") return launch();
-    if (act === "reset") { state = defaultConfig(); searchText = ""; render(); return; }
-    if (act === "add-enemy" && state.enemies.length < 6) {
-      var last = state.enemies[state.enemies.length - 1] || defaultConfig().enemies[0];
-      state.enemies.push({ id: last.id, range: last.range, hp: "", ac: "", ability1: "" });
+    if (act === "reset") { state = defaultConfig(); activeSlot = 0; typeFilter = "all"; searchText = ""; render(); return; }
+    if (act === "set-slot" && id && state.enemies[activeSlot]) {
+      var def = enemyById(id);
+      state.enemies[activeSlot].id = id;
+      state.enemies[activeSlot].hp = "";
+      state.enemies[activeSlot].ac = "";
+      if (def && def.weapon_type === "ranged" && state.enemies[activeSlot].range === 0) state.enemies[activeSlot].range = 2;
+      render();
+      return;
+    }
+    if (act === "pick-add" && id && state.enemies.length < 6) {
+      var def2 = enemyById(id);
+      var rng = def2 && def2.weapon_type === "ranged" ? 2 : 1;
+      state.enemies.push({ id: id, range: rng, hp: "", ac: "", ability1: "" });
+      activeSlot = state.enemies.length - 1;
       render();
       return;
     }
     if (act === "dup-enemy" && state.enemies.length < 6 && state.enemies[idx]) {
       state.enemies.splice(idx + 1, 0, clone(state.enemies[idx]));
+      activeSlot = idx + 1;
       render();
       return;
     }
     if (act === "del-enemy" && state.enemies.length > 1) {
       state.enemies.splice(idx, 1);
+      if (activeSlot >= state.enemies.length) activeSlot = state.enemies.length - 1;
       render();
       return;
     }
@@ -597,7 +682,7 @@
     if (t.getAttribute("data-act") === "load-preset" && t.value !== "") {
       var all = BUILTIN_PRESETS.concat(loadSavedPresets());
       var p = all[Number(t.value)];
-      if (p && p.cfg) { state = clone(p.cfg); render(); }
+      if (p && p.cfg) { state = clone(p.cfg); activeSlot = 0; render(); }
       return;
     }
     var ef = t.getAttribute("data-enemy-field");

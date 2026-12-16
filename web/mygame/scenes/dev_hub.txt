@@ -1995,9 +1995,9 @@ HP and every class resource are refilled to full before each one, so every fight
   # 💀 Draugr (Deep Ashstone Barrow) -- 40 HP, AC 15, frost sword, Undead Fortitude; two skeleton warriors on round 2
     *set dctest_label "fight_dev_draugr_test"
     *goto dev_combat_test_run
-  # 👾 Monsters & Bosses -- Giant Spider, Zombie, Young Frost Giant, Draugr, Young Mimic
+  # 👾 Monsters & Bosses -- Giant Spider, Zombie (use Fight Builder for all other library creatures)
     *goto dev_combat_monsters
-  # 🧪 Mechanics & Terrain -- Grease, Ice, Defenses, Cursed Wolf, Squad & Caster tests
+  # 🧪 Mechanics & Terrain -- Grease, Warded/Cursed Wolf, Squad & Caster tests
     *goto dev_combat_mechanics
   # 📖 Story Fights -- Alderford, Port Valen, and Burning Grove fights
     *goto dev_combat_story
@@ -2032,18 +2032,9 @@ Configure any combination of creatures from the enemy library, starting ranges, 
 *label dev_combat_monsters
 [b]👾 DEVELOPER TESTING: MONSTERS & BOSSES[/b]
 *line_break
-Monster and boss showcases. Every fight starts at full HP and class resources.
+Special monster fixtures not yet in the enemy library (or used by play scripts). Use Custom Fight Builder for all 21 library creatures.
 
 *choice
-  # 📦 Young Mimic -- 39 HP, AC 12, Pseudopod (Grapple DC 12), Bite (+1d4 acid), Acid & Prone Immunity
-    *set dctest_label "fight_dev_young_mimic_test"
-    *goto dev_combat_test_run
-  # 💀 Draugr (Deep Ashstone Barrow) -- 40 HP, AC 15, frost sword, Undead Fortitude; two skeleton warriors on round 2
-    *set dctest_label "fight_dev_draugr_test"
-    *goto dev_combat_test_run
-  # 🧊 Young Frost Giant -- the Glacier's Spine fight: 59 HP, a frost club, on the ice bridge
-    *set dctest_label "fight_dev_frost_giant_test"
-    *goto dev_combat_test_run
   # 🕷️ Giant Spider -- 2d6 poison bite, Web twice (DEX DC 13), Web Walker, two webs on the floor (26 HP, AC 14)
     *set dctest_label "fight_dev_giant_spider_test"
     *goto dev_combat_test_run
@@ -2062,20 +2053,11 @@ Targeted fixtures for surfaces, defenses, curses, and multi-combatant AI.
   # 🧴 Grease & Fire Test -- swordsman + archer + mire-rat, with randomized terrain
     *set dctest_label "fight_dev_fire_test"
     *goto dev_combat_test_run
-  # 🧊 Ice Floor -- two swordsmen on ice, where every step and every turn's end risks a fall
-    *set dctest_label "fight_dev_ice_test"
-    *goto dev_combat_test_run
   # 🐺 Warded Wolf -- immune to nonmagical weapons unless silvered (24 HP)
     *set dctest_label "fight_dev_warded_wolf_test"
     *goto dev_combat_test_run
   # 🌙 Cursed Wolf -- the Silverstar's touch and the Philter of Remembrance
     *set dctest_label "fight_dev_curse_test"
-    *goto dev_combat_test_run
-  # 👻 Hollow Shade -- resists nonmagical weapons with no exception, immune to poison and cold (24 HP)
-    *set dctest_label "fight_dev_hollow_shade_test"
-    *goto dev_combat_test_run
-  # 🔥 Ember Colossus -- immune to five damage types, resistant to three, vulnerable to radiant (40 HP)
-    *set dctest_label "fight_dev_many_defenses_test"
     *goto dev_combat_test_run
   # 👥 Squad Test -- 3 enemies vs you + 2 allies, with randomized terrain
     *set dctest_label "fight_dev_squad_test"
