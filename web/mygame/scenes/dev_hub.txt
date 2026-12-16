@@ -1987,6 +1987,114 @@ HP and every class resource are refilled to full before each one, so every fight
       *gosub_scene character_progression level_up_features
       *page_break Back to the combat tests...
       *goto dev_combat_test_hub
+  # ⚔️ Custom Fight Builder -- pick any library creatures, range, terrain, and rules
+    *goto dev_fight_builder
+  # 📦 Young Mimic -- 39 HP, AC 12, Pseudopod (Grapple DC 12), Bite (+1d4 acid), Acid & Prone Immunity
+    *set dctest_label "fight_dev_young_mimic_test"
+    *goto dev_combat_test_run
+  # 💀 Draugr (Deep Ashstone Barrow) -- 40 HP, AC 15, frost sword, Undead Fortitude; two skeleton warriors on round 2
+    *set dctest_label "fight_dev_draugr_test"
+    *goto dev_combat_test_run
+  # 👾 Monsters & Bosses -- Giant Spider, Zombie, Young Frost Giant, Draugr, Young Mimic
+    *goto dev_combat_monsters
+  # 🧪 Mechanics & Terrain -- Grease, Ice, Defenses, Cursed Wolf, Squad & Caster tests
+    *goto dev_combat_mechanics
+  # 📖 Story Fights -- Alderford, Port Valen, and Burning Grove fights
+    *goto dev_combat_story
+  # 📜 Encounter templates -- the fights written as data in tools/encounter_catalog.json
+    *goto dev_encounter_hub
+  # 🛒 Dev Store -- every item in the game, free
+    *set dev_store_back "fights"
+    *goto dev_store
+  # 🍖 Prepare for the fight -- food, drink and temporary HP
+    *goto dev_combat_prep
+  # 📊 Export the fight log (fightlog.js: every fight you have played, as a .json file)
+    *set fightlog_export_req true
+    *goto dev_combat_test_hub
+  # Return to Developer Scene Select
+    *goto dev_scene_select
+
+*label dev_fight_builder
+[b]⚔️ DEVELOPER TESTING: CUSTOM FIGHT BUILDER[/b]
+*line_break
+Configure any combination of creatures from the enemy library, starting ranges, terrain tiles, and fight rules in the Fight Builder panel.
+
+*choice
+  # ⚒ Launch custom fight.
+    *if (combat_lib_1 = "")
+      *set combat_lib_1 "young_mimic"
+      *set combat_enemy_range 1
+    *set dctest_label "fight_dev_custom_builder"
+    *goto dev_combat_test_run
+  # Back to the combat tests
+    *goto dev_combat_test_hub
+
+*label dev_combat_monsters
+[b]👾 DEVELOPER TESTING: MONSTERS & BOSSES[/b]
+*line_break
+Monster and boss showcases. Every fight starts at full HP and class resources.
+
+*choice
+  # 📦 Young Mimic -- 39 HP, AC 12, Pseudopod (Grapple DC 12), Bite (+1d4 acid), Acid & Prone Immunity
+    *set dctest_label "fight_dev_young_mimic_test"
+    *goto dev_combat_test_run
+  # 💀 Draugr (Deep Ashstone Barrow) -- 40 HP, AC 15, frost sword, Undead Fortitude; two skeleton warriors on round 2
+    *set dctest_label "fight_dev_draugr_test"
+    *goto dev_combat_test_run
+  # 🧊 Young Frost Giant -- the Glacier's Spine fight: 59 HP, a frost club, on the ice bridge
+    *set dctest_label "fight_dev_frost_giant_test"
+    *goto dev_combat_test_run
+  # 🕷️ Giant Spider -- 2d6 poison bite, Web twice (DEX DC 13), Web Walker, two webs on the floor (26 HP, AC 14)
+    *set dctest_label "fight_dev_giant_spider_test"
+    *goto dev_combat_test_run
+  # 🧟 Zombie -- Undead Fortitude: a Constitution save (DC 5 + damage)
+    *set dctest_label "fight_dev_zombie_test"
+    *goto dev_combat_test_run
+  # Back to the combat tests
+    *goto dev_combat_test_hub
+
+*label dev_combat_mechanics
+[b]🧪 DEVELOPER TESTING: MECHANICS & TERRAIN[/b]
+*line_break
+Targeted fixtures for surfaces, defenses, curses, and multi-combatant AI.
+
+*choice
+  # 🧴 Grease & Fire Test -- swordsman + archer + mire-rat, with randomized terrain
+    *set dctest_label "fight_dev_fire_test"
+    *goto dev_combat_test_run
+  # 🧊 Ice Floor -- two swordsmen on ice, where every step and every turn's end risks a fall
+    *set dctest_label "fight_dev_ice_test"
+    *goto dev_combat_test_run
+  # 🐺 Warded Wolf -- immune to nonmagical weapons unless silvered (24 HP)
+    *set dctest_label "fight_dev_warded_wolf_test"
+    *goto dev_combat_test_run
+  # 🌙 Cursed Wolf -- the Silverstar's touch and the Philter of Remembrance
+    *set dctest_label "fight_dev_curse_test"
+    *goto dev_combat_test_run
+  # 👻 Hollow Shade -- resists nonmagical weapons with no exception, immune to poison and cold (24 HP)
+    *set dctest_label "fight_dev_hollow_shade_test"
+    *goto dev_combat_test_run
+  # 🔥 Ember Colossus -- immune to five damage types, resistant to three, vulnerable to radiant (40 HP)
+    *set dctest_label "fight_dev_many_defenses_test"
+    *goto dev_combat_test_run
+  # 👥 Squad Test -- 3 enemies vs you + 2 allies, with randomized terrain
+    *set dctest_label "fight_dev_squad_test"
+    *goto dev_combat_test_run
+  # 🔮 Caster War -- a battle-mage and a field healer behind a swordsman, vs you + an ally caster + an archer
+    *set dctest_label "fight_dev_caster_war"
+    *goto dev_combat_test_run
+  # 🧴 Grease Brawl -- an oil-mage (Grease, Thunderwave, Arms of Hadar) and two swordsmen, vs you + a guard
+    *set dctest_label "fight_dev_grease_brawl"
+    *goto dev_combat_test_run
+  # Back to the combat tests
+    *goto dev_combat_test_hub
+
+*label dev_combat_story
+[b]📖 DEVELOPER TESTING: STORY FIGHTS[/b]
+*line_break
+Early story encounters archived here for retesting.
+
+*choice
   # 🌊 Silt-Lurker (Alderford cellar) -- 1 lacedon
     *set dctest_label "fight_silt_lurker"
     *goto dev_combat_test_run
@@ -2011,27 +2119,6 @@ HP and every class resource are refilled to full before each one, so every fight
   # 🗡️ Captain Trent -- 1 swordsman with a second strike, non-lethal, with randomized terrain
     *set dctest_label "fight_trent_test"
     *goto dev_combat_test_run
-  # 🧴 Grease & Fire Test -- swordsman + archer + mire-rat, with randomized terrain
-    *set dctest_label "fight_dev_fire_test"
-    *goto dev_combat_test_run
-  # 🐺 Warded Wolf -- immune to nonmagical weapons unless silvered (24 HP)
-    *set dctest_label "fight_dev_warded_wolf_test"
-    *goto dev_combat_test_run
-  # 🌙 Cursed Wolf -- the Silverstar's touch and the Philter of Remembrance
-    *set dctest_label "fight_dev_curse_test"
-    *goto dev_combat_test_run
-  # 🕷️ Giant Spider -- 2d6 poison bite, Web twice (DEX DC 13), Web Walker, two webs on the floor (26 HP, AC 14)
-    *set dctest_label "fight_dev_giant_spider_test"
-    *goto dev_combat_test_run
-  # 🧟 Zombie -- Undead Fortitude: a Constitution save (DC 5 + damage)
-    *set dctest_label "fight_dev_zombie_test"
-    *goto dev_combat_test_run
-  # 👻 Hollow Shade -- resists nonmagical weapons with no exception, immune to poison and cold (24 HP)
-    *set dctest_label "fight_dev_hollow_shade_test"
-    *goto dev_combat_test_run
-  # 🔥 Ember Colossus -- immune to five damage types, resistant to three, vulnerable to radiant (40 HP)
-    *set dctest_label "fight_dev_many_defenses_test"
-    *goto dev_combat_test_run
   # 🌿 The Grey-Cloaked Man (Burning Grove) -- the evil mage with two Twig Blights (nobody helped)
     *set dctest_label "fight_dubhar_full"
     *goto dev_combat_test_run
@@ -2041,39 +2128,8 @@ HP and every class resource are refilled to full before each one, so every fight
   # 🌿 The Grey-Cloaked Man alone (the dryad and the bear both helped)
     *set dctest_label "fight_dubhar_alone"
     *goto dev_combat_test_run
-  # 👥 Squad Test -- 3 enemies vs you + 2 allies, with randomized terrain
-    *set dctest_label "fight_dev_squad_test"
-    *goto dev_combat_test_run
-  # 🔮 Caster War -- a battle-mage and a field healer behind a swordsman, vs you + an ally caster + an archer
-    *set dctest_label "fight_dev_caster_war"
-    *goto dev_combat_test_run
-  # 🧴 Grease Brawl -- an oil-mage (Grease, Thunderwave, Arms of Hadar) and two swordsmen, vs you + a guard
-    *set dctest_label "fight_dev_grease_brawl"
-    *goto dev_combat_test_run
-  # 🧊 Ice Floor -- two swordsmen on ice, where every step and every turn's end risks a fall
-    *set dctest_label "fight_dev_ice_test"
-    *goto dev_combat_test_run
-  # 🧊 Young Frost Giant -- the Glacier's Spine fight: 59 HP, a frost club, on the ice bridge
-    *set dctest_label "fight_dev_frost_giant_test"
-    *goto dev_combat_test_run
-  # 💀 Draugr (Deep Ashstone Barrow) -- 40 HP, AC 15, frost sword, Undead Fortitude; two skeleton warriors on round 2
-    *set dctest_label "fight_dev_draugr_test"
-    *goto dev_combat_test_run
-  # 📦 Young Mimic -- 39 HP, AC 12, Pseudopod (Grapple DC 12), Bite (+1d4 acid), Acid & Prone Immunity
-    *set dctest_label "fight_dev_young_mimic_test"
-    *goto dev_combat_test_run
-  # 📜 Encounter templates -- the fights written as data in tools/encounter_catalog.json
-    *goto dev_encounter_hub
-  # 🛒 Dev Store -- every item in the game, free
-    *set dev_store_back "fights"
-    *goto dev_store
-  # 🍖 Prepare for the fight -- food, drink and temporary HP
-    *goto dev_combat_prep
-  # 📊 Export the fight log (fightlog.js: every fight you have played, as a .json file)
-    *set fightlog_export_req true
+  # Back to the combat tests
     *goto dev_combat_test_hub
-  # Return to Developer Scene Select
-    *goto dev_scene_select
 
 *label dev_reset_level_state
 *set mage_armor_minutes_left 0
@@ -2176,6 +2232,8 @@ HP and every class resource are refilled to full before each one, so every fight
   *gosub_scene combat fight_dev_draugr_test
 *if (dctest_label = "fight_dev_young_mimic_test")
   *gosub_scene combat fight_dev_young_mimic_test
+*if (dctest_label = "fight_dev_custom_builder")
+  *gosub_scene combat fight_library
 *comment GEN:BEGIN encounter_run -- generated by tools/gen_encounters.js from tools/encounter_catalog.json; edit the catalog, not this block
 *if (dctest_label = "fight_boar_pack")
   *gosub_scene combat fight_boar_pack
