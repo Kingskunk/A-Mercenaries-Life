@@ -118,6 +118,7 @@
     "harwick/caldby/caldby_market": "caldby_market",
     "harwick/caldby/hold_the_fold": "caldby_west_fold",
     "harwick/caldby/bellwether": "generic_village_inn",
+    "hartwell/hartwell/one_door_too_many": "hartwell",
     "hartwell/hartwell/hartwell": "hartwell",
     "hartwell/hartwell/hartwell_market": "town_market",
     "hartwell/hartwell/golden_press": "generic_town_inn",
@@ -497,6 +498,15 @@
     function (s) { return s.sceneName === "timbermouth/split_pine_inn" && s.scenery_subplace === "town_inn_room" ? "generic_town_inn_room" : undefined; }, // Split Pine guest room
     function (s) { return s.sceneName === "timbermouth/lovely_letter" && s.scenery_subplace === "timbermouth_clara_loft" ? "timbermouth_clara_loft" : undefined; }, // Clara Marlow's loft above Marlow's General Store
     function (s) { return s.sceneName === "Langston/pickled_hen" && s.scenery_subplace === "pickled_hen_room" ? "generic_town_inn_room" : undefined; }, // Pickled Hen guest room
+    function (s) {
+      if (s.sceneName !== "hartwell/hartwell/one_door_too_many") return undefined;
+      switch (s.scenery_subplace) {
+        case "langston_hall":
+        case "town_warehouse_loft":
+        case "hartwell_mimic_cellar":
+        case "generic_warehouse_undercroft": return s.scenery_subplace;
+      }
+    },
     function (s) { return s.sceneName === "hartwell/hartwell/golden_press" && s.scenery_subplace === "golden_press_room" ? "generic_town_inn_room" : undefined; }, // Golden Press guest room
     function (s) { return s.sceneName === "hartwell/hartwell/golden_press" && s.scenery_subplace === "ht_gp_yard" ? "generic_town_stable" : undefined; }, // Golden Press stable yard
     function (s) { return s.sceneName === "hartwell/hartwell/hartwell_terrace" && s.scenery_subplace === "ht_marsh_parlor" ? "generic_parlour" : undefined; }, // Vera Marsh's stone townhouse parlor on Stonehouse Lane

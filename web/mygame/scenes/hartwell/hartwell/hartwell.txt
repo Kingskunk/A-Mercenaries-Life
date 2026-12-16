@@ -145,6 +145,13 @@
   *else
     # [b]Hartwell Hall[/b] (${ht_hall_closed_reason}).
       *goto_scene hartwell/hartwell/hartwell_hall ht_hall_closed
+  *if ((ht_od_stage = "lead") or (ht_od_stage = "terms"))
+    *if (ht_ok_market)
+      # [b]@{(met_osbert) Osbert's Oil Storehouse|The oil storehouse}[/b]: blue loading doors off the climbing street. [~5 min]
+        *goto_scene hartwell/hartwell/one_door_too_many ht_od_visit
+    *else
+      # [b]@{(met_osbert) Osbert's Oil Storehouse|The oil storehouse}[/b] (${ht_market_closed_reason}).
+        *goto_scene hartwell/hartwell/one_door_too_many ht_od_closed
   # [b]The Golden Press[/b]: hot meals, a private room upstairs, and a word with the innkeeper. [~5 min]
     *goto_scene hartwell/hartwell/golden_press ht_gp
   *if (ht_ok_market)
@@ -251,9 +258,11 @@
     The lingering, warm smell of pressed olives drifts down from the banked press-houses beside the quiet water conduit.
   *else
     Footsteps ring crisp across the cobbles and fade into a side alley, leaving only the steady drip of the central conduit.
+  *gosub ht_od_street_memory
   *return
 *if (time_period = "Dusk")
   Press-hands wipe oil from their forearms as they lock the arched timber doors near the gate, carters unhitch tired teams for the evening, and iron lamps brighten along the climbing street.
+  *gosub ht_od_street_memory
   *return
 *if (day_of_week = "Hallowday")
   The olive presses stand silent behind bolted arches and the storehouse doors remain shut for the rest day. Townsfolk in brushed wool stroll unhurriedly past the central conduit, stopping in small knots to trade news from the surrounding villages.
@@ -281,4 +290,64 @@
   A baker's boy weaves quickly between two parked drays carrying a wicker tray of warm Millstow barley loaves.
 *else
   A cooper hammers a fresh iron hoop tight around an oil barrel beside a storehouse door, the sharp rings carrying cleanly up the lane.
+*gosub ht_od_street_memory
+*return
+
+*comment ── STREET MEMORY: ONE DOOR TOO MANY ──
+*label ht_od_street_memory
+*if ((ht_od_stage != "settled") and (ht_od_stage != "failed"))
+  *return
+*if (ht_od_stage = "settled")
+  *if (ht_is_night)
+    *if ((street_life = "empty") or ((day_of_week = "Hallowday") or (campaign_day < (ht_od_resolved_day + 1))))
+      *if (ht_od_ending = "ordinary")
+
+        Up past the first olive press, the storehouse's blue loading doors are bolted fast, a bare iron hook projecting from the stone above them.
+      *elseif (ht_od_ending = "silence")
+
+        Up past the first olive press, a narrow line of lamplight shows under the side door of the oil storehouse.
+      *elseif (ht_od_ending = "restitution")
+
+        Up past the first olive press, behind the shutters of the oil storehouse, the night lamp burns in its old place.
+    *else
+      *if (ht_od_ending = "silence")
+
+        Outside the oil storehouse's blue doors, the tall man from the cranks hangs a lamp on the hook, storehouse keys swinging from a cord round his neck.
+      *elseif (ht_od_ending = "restitution")
+
+        Beside the oil storehouse's loading bay, Wilf Henshaw steps out with a lantern to check the latch, lamplight catching the notch in his ear.
+      *else
+
+        Up past the first olive press, the oil storehouse's blue doors are bolted for the night and the iron hook for the night lamp stands bare.
+    *return
+  *if (not(ht_ok_market))
+    *return
+  *if ((ht_od_fate = "contained") and (not(ht_od_dealer_seen)))
+    *set ht_od_dealer_seen true
+
+    A wagon painted with a running hare stands outside the oil storehouse's loading bay.
+    *if (ht_od_crated)
+      The iron-bound crate sits lashed to the wagon bed with its bolt still home while a wiry woman with a long braid measures the clearance with a length of knotted cord.
+    *else
+      Two broad-shouldered dwarves fasten a heavy iron cage to the wagon bed while a wiry woman with a long braid measures the load with a length of knotted cord.
+    *return
+  *if (campaign_day >= (ht_od_resolved_day + 7))
+
+    Outside the oil storehouse, Ellis Thacker steps out of the loading bay with a full jar balanced against his shoulder, sets it cleanly onto a cart, and flexes his healed right hand.
+  *elseif (ht_od_ending = "ordinary")
+
+    Two carts stand nose to tail outside the oil storehouse's blue doors while the men call for another pair of hands to get the last jars loaded before closing.
+  *if (ht_od_fate = "killed")
+
+    Through the open blue loading doors, you catch a clear view down the cellar slope: the barred gate stands up, and pale scrape marks on the far wall still trace the outline of the second door.
+  *return
+*comment Failed ending (A Hungry Cellar): days 0-6 chained doors, day 7+ another contractor cleared it.
+*if ((ht_is_night) or ((street_life = "empty") or (day_of_week = "Hallowday")))
+  *return
+*if (campaign_day < (ht_od_resolved_day + 7))
+
+  A heavy length of chain runs through the iron rings on the oil storehouse's blue doors. Two men from the cellar cranks wait by the water conduit, asking each empty cart that passes if the driver needs another hand.
+*else
+
+  The chain is gone from the oil storehouse's blue doors, where a carter is loading the last jars off the upper floor. Down the lane, Wilf Henshaw walks past with a baker's flour sack over his shoulder.
 *return

@@ -38,7 +38,8 @@
 *if ((cr_origin = "rv") and ((rv_st_stage = 0) and ((character_level >= 2) and ((rv_hall_seen) and (rv_lantern_seen)))))
   *set nb_rv_tunnel_open true
 *temp nb_bell_open ((cr_origin = "fm") and (fm_bell_stage = 0))
-*temp nb_any_quest (((((((nb_peddler_open) or (nb_forge_open)) or (nb_mare_open)) or (nb_rv_tunnel_open)) or (nb_farm_sale_open)) or (nb_casks_open)) or (nb_bell_open))
+*temp nb_ht_doors_open ((cr_origin = "ht") and ((ht_od_stage = "") and (character_level >= 2)))
+*temp nb_any_quest ((((((((nb_peddler_open) or (nb_forge_open)) or (nb_mare_open)) or (nb_rv_tunnel_open)) or (nb_farm_sale_open)) or (nb_casks_open)) or (nb_bell_open)) or (nb_ht_doors_open))
 *temp cr_lot_here false
 *if ((((cr_origin = "lg") or (cr_origin = "ht")) or ((cr_origin = "tm") or (cr_origin = "af"))) and (cr_lot_link))
   *set cr_lot_here true
@@ -145,6 +146,11 @@
 
   [i]"EASTCUT CLEARANCE. Beasts or worse broke into the Old South Tunnel three days back and killed two haulers. Eight silver marks on proof the passage is clear. Licensed bearers only. Apply at the Eastcut gate. Overseer Berek."[/i]
 
+*if (nb_ht_doors_open)
+  A sheet of good writing paper hangs among the road contracts, [i]For a carpenter[/i] crossed out and a smaller hand squeezed beneath it: [i]Read the whole thing before you take it.[/i]
+
+  [i]"ONE CELLAR DOOR FITTED AT MY EXPENSE. THERE ARE NOW TWO. Goods missing from an oil storehouse off the climbing street. Eight silver marks upon completion. The carpenter has been paid in full."[/i]
+
 *if (cr_any)
   ${cr_where}, a few sheets are ruled like forms, each headed with a posting number and sealed twice, the patron's in wax and ${cr_seal} pressed beside it.
 *elseif (not(nb_any_quest))
@@ -205,6 +211,9 @@
   *if ((nb_rv_tunnel_open) and (not(cr_can)))
     # Take Overseer Berek's Eastcut tunnel notice.
       *goto_scene alderford/redvein/singing_tunnel rv_st_notice_need
+  *if (nb_ht_doors_open)
+    # Examine the notice about the second cellar door.
+      *goto_scene hartwell/hartwell/one_door_too_many ht_od_notice
   *if ((crp1_open) and (cr_can))
     # Press your insignia to the posting and take the courier job to ${crp1_to_name}.
       *set cr_pick 1

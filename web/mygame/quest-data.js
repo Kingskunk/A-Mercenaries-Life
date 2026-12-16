@@ -737,6 +737,48 @@
       }
     },
     {
+      id: "hartwell_one_door_too_many",
+      title: "One Door Too Many",
+      place: "Hartwell",
+      giver: function (s) {
+        return truthy(s.met_osbert) ? "Osbert Waddon, the oil storehouse" : "Hartwell Hall Contract Board";
+      },
+      goal: function (s) {
+        var st = String(s.ht_od_stage || "");
+        if (st === "lead" || st === "terms") {
+          return truthy(s.met_osbert)
+            ? "Return to Osbert Waddon's oil storehouse off Hartwell's climbing street during working hours if you decide to take the cellar contract."
+            : "Visit the oil storehouse with the blue loading doors off Hartwell's climbing street during working hours.";
+        }
+        if (st === "active" || st === "doors") return "Investigate the two identical cellar doors beyond the barred gate and find out what attacked Ellis.";
+        if (st === "proof") return "Look into the brass bowl marked with a running hare before heading back down to clear the cellar.";
+        if (st === "clear") {
+          return (s.ht_od_fate === "contained" || s.ht_od_fate === "killed")
+            ? "Settle up at Osbert Waddon's desk upstairs."
+            : "Contain or kill the mimic in the oil cellar so the storehouse crew can safely reach the jars.";
+        }
+        return "Finish the oil storehouse contract in Hartwell.";
+      },
+      clues: function (s) {
+        var c = [];
+        if (truthy(s.met_osbert)) c.push("Osbert Waddon paid for one oak cellar door marked with a carved fish; there are now two identical doors beyond the barred gate.");
+        if (truthy(s.ht_od_sleeve)) c.push("The clear slime on Ellis Thacker's torn sleeve eases its grip briefly before drawing tight again.");
+        if (truthy(s.ht_od_heard_taps)) c.push("The creature responds to two sharp metal taps, like a spoon striking a brass bowl.");
+        if (truthy(s.ht_od_read)) c.push("You saw how far the mimic can stretch across the stone floor before it has to let go.");
+        if (s.ht_od_proof === "receipt") c.push("You copied Osbert's purchase-book entry proving he bought a young guard mimic delivered as an oak strongbox.");
+        if (s.ht_od_proof === "admission") c.push("Osbert admitted in front of his own men that he bought the mimic to guard the oil and cut its feed before it vanished.");
+        if (s.ht_od_proof === "witness") c.push("Wilf Henshaw agreed to testify that he watched Osbert buy the mimic the same night Osbert dismissed him.");
+        if (truthy(s.ht_od_cord)) c.push("You restored the pull cord to the empty storeroom's sliding door.");
+        if (s.ht_od_fate === "contained") c.push("You trapped the mimic alive and made the oil room safe.");
+        if (s.ht_od_fate === "killed") c.push("You killed the mimic in the storage aisle and opened the real oil-room door.");
+        return c;
+      },
+      active: function (s) {
+        var st = String(s.ht_od_stage || "");
+        return st === "lead" || st === "terms" || st === "active" || st === "doors" || st === "proof" || st === "clear";
+      }
+    },
+    {
       id: "redvein_singing_tunnel",
       title: "The Singing Tunnel",
       place: "Redvein",

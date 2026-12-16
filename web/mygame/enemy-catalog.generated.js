@@ -548,6 +548,146 @@
       "kind": "trait",
       "desc": "Webs never hold it: no save in any Web (the player's spell, an enemy's, or a room's own strands) and no slowing in one, and it never waits at a web's edge. (The Ashstone Barrow giant spider, MM'25 p359. Knowing where anyone in the web stands is left out for now.)"
     }
-  }
+  },
+  "spells": [
+    {
+      "id": "chill_touch",
+      "name": "Chill Touch",
+      "level": 0,
+      "resolution": "attack"
+    },
+    {
+      "id": "eldritch_blast",
+      "name": "Eldritch Blast",
+      "level": 0,
+      "resolution": "attack"
+    },
+    {
+      "id": "fire_bolt",
+      "name": "Fire Bolt",
+      "level": 0,
+      "resolution": "attack"
+    },
+    {
+      "id": "poison_spray",
+      "name": "Poison Spray",
+      "level": 0,
+      "resolution": "save"
+    },
+    {
+      "id": "ray_of_frost",
+      "name": "Ray of Frost",
+      "level": 0,
+      "resolution": "attack"
+    },
+    {
+      "id": "shocking_grasp",
+      "name": "Shocking Grasp",
+      "level": 0,
+      "resolution": "attack"
+    },
+    {
+      "id": "vicious_mockery",
+      "name": "Vicious Mockery",
+      "level": 0,
+      "resolution": "save"
+    },
+    {
+      "id": "arms_of_hadar",
+      "name": "Arms of Hadar",
+      "level": 1,
+      "resolution": "save"
+    },
+    {
+      "id": "bane",
+      "name": "Bane",
+      "level": 1,
+      "resolution": "save"
+    },
+    {
+      "id": "burning_hands",
+      "name": "Burning Hands",
+      "level": 1,
+      "resolution": "save"
+    },
+    {
+      "id": "cause_fear",
+      "name": "Cause Fear",
+      "level": 1,
+      "resolution": "save"
+    },
+    {
+      "id": "cure_wounds",
+      "name": "Cure Wounds",
+      "level": 1,
+      "resolution": "heal"
+    },
+    {
+      "id": "dissonant_whispers",
+      "name": "Dissonant Whispers",
+      "level": 1,
+      "resolution": "save"
+    },
+    {
+      "id": "grease",
+      "name": "Grease",
+      "level": 1,
+      "resolution": "save"
+    },
+    {
+      "id": "healing_word",
+      "name": "Healing Word",
+      "level": 1,
+      "resolution": "heal"
+    },
+    {
+      "id": "magic_missile",
+      "name": "Magic Missile",
+      "level": 1,
+      "resolution": "auto"
+    },
+    {
+      "id": "ray_of_sickness",
+      "name": "Ray of Sickness",
+      "level": 1,
+      "resolution": "attack"
+    },
+    {
+      "id": "thunderwave",
+      "name": "Thunderwave",
+      "level": 1,
+      "resolution": "save"
+    },
+    {
+      "id": "blindness",
+      "name": "Blindness",
+      "level": 2,
+      "resolution": "save"
+    },
+    {
+      "id": "hold_person",
+      "name": "Hold Person",
+      "level": 2,
+      "resolution": "save"
+    },
+    {
+      "id": "scorching_ray",
+      "name": "Scorching Ray",
+      "level": 2,
+      "resolution": "attack"
+    },
+    {
+      "id": "shatter",
+      "name": "Shatter",
+      "level": 2,
+      "resolution": "save"
+    },
+    {
+      "id": "web",
+      "name": "Web",
+      "level": 2,
+      "resolution": "save"
+    }
+  ]
 };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -496,7 +496,7 @@ Preset loaded successfully for [b]${name}[/b] (${race_title} ${class_title}, ${s
   # 🛒 Dev Store -- every item in the game, free
     *set dev_store_back "select"
     *goto dev_store
-  # 🪞 Customize appearance (Age, Build, Hair & Eyes, Skin)
+  # 👤 Customize appearance (Age, Build, Hair & Eyes, Skin)
     *goto dev_customize_appearance
   # 🔄 Change character preset
     *goto dev_jump_menu
@@ -873,6 +873,22 @@ Jump into a quest:
     *set silver 2
     *set copper 5
     *goto_scene hartwell/millstow/lake_landing ml_landing_front
+  # 🚪 One Door Too Many (Hartwell) -- Hartwell Hall Board (Lvl 2, Gault)
+    *gosub dev_clock_day4_morning
+    *set day_of_week "Ironday"
+    *gosub dev_reset_hartwell_one_door_too_many
+    *set ht_seen true
+    *set ht_arrival_seen true
+    *set ht_hall_seen true
+    *set met_ht_steward true
+    *set current_district "Hartwell"
+    *if (character_level < 2)
+      *set character_level 2
+    *script window.Insignia.issue(stats); window.Insignia.register(stats, "gault");
+    *set gold 0
+    *set silver 2
+    *set copper 5
+    *goto_scene hartwell/hartwell/hartwell_hall ht_hall_board
   # 🐂 Vera Marsh (Oxworth) -- Marketday dusk after best long-term romance ending (exposed_to_bram)
     *comment Best long-term Vera romance state: killed the burrower, bedded Vera the first night and slipped out the window with Daven's engraved silver hip flask (still unshown/unsold), exposed Daven's double tax books to Bram Tallow so cattlemen hauled him off to Hartwell (no blood in Sigrin's yard, Bram's goodwill + Sigrin's 1-copper room discount active). Marketday (day 10) at Dusk, Vera is in the mood and staying alone upstairs so both tryst and overnight stay work.
     *gosub dev_clock_day4_dusk
@@ -1814,6 +1830,36 @@ Jump to a system's test harness:
 *set time_advance_locked false
 *return
 
+*comment ONE DOOR TOO MANY (hartwell/hartwell/one_door_too_many.txt, startup_parts/87_one_door_too_many.txt): every quest flag back to its start.
+*label dev_reset_hartwell_one_door_too_many
+*set met_osbert false
+*set met_ellis false
+*set met_wilf false
+*set ht_od_stage ""
+*set ht_od_success false
+*set ht_od_paid false
+*set ht_od_ending ""
+*set ht_od_fate ""
+*set ht_od_resolved_day 0
+*set ht_od_dealer_seen false
+*set ht_od_sleeve false
+*set ht_od_heard_taps false
+*set ht_od_aura_checked false
+*set ht_od_read false
+*set ht_od_proof ""
+*set ht_od_attempts 0
+*set ht_od_wilf_left false
+*set ht_od_cord false
+*set ht_od_bayed false
+*set ht_od_crated false
+*set ht_od_opening ""
+*set ht_od_retreat false
+*set ht_od_lost_sight false
+*set ht_od_book_searched false
+*set ht_od_repair_done false
+*set time_advance_locked false
+*return
+
 *label dev_millstow_seen
 *set vane_independent_operative true
 *set ow_pos "ml"
@@ -1992,7 +2038,7 @@ HP and every class resource are refilled to full before each one, so every fight
   # 📦 Young Mimic -- 39 HP, AC 12, Pseudopod (Grapple DC 12), Bite (+1d4 acid), Acid & Prone Immunity
     *set dctest_label "fight_dev_young_mimic_test"
     *goto dev_combat_test_run
-  # 💀 Draugr (Deep Ashstone Barrow) -- 40 HP, AC 15, frost sword, Undead Fortitude; two skeleton warriors on round 2
+  # 💀 Draugr (Deep Ashstone Barrow) -- 40 HP, AC 15, frost sword, Undead Fortitude; 2 skeletons Rd 2
     *set dctest_label "fight_dev_draugr_test"
     *goto dev_combat_test_run
   # 👾 Monsters & Bosses -- Giant Spider, Zombie (use Fight Builder for all other library creatures)
@@ -2150,6 +2196,11 @@ Early story encounters archived here for retesting.
 *temp dctest_fl_mins false_life_minutes_left
 *temp dctest_fl_hp false_life_hp
 *set hp_current hp_max
+*if ((dctest_start_hp_pct > 0) and (dctest_start_hp_pct < 100))
+  *set hp_current round((hp_max * dctest_start_hp_pct) / 100)
+  *if (hp_current < 1)
+    *set hp_current 1
+*set dctest_start_hp_pct 100
 *gosub_scene character_progression restore_class_resources
 *comment A False Life taken in the prep menu keeps its timer too (2026-10-20), so it is the same effect the player would carry in.
 *set temp_hp dctest_temp
@@ -2983,42 +3034,6 @@ Food: @{food_buff_active ${food_buff_name} (${food_buff_desc}, ${food_buff_minut
     *set tavern_item_buff_bonus 1
     *set tavern_item_buff_minutes 240
     *gosub_scene economy buy_tavern_item
-    *goto dev_combat_prep
-  # Rub in Warming Liniment -- +1 STR for 12 hours 
-    *if (not(use_locked)) or (not(locked_use_page_id = page_id))
-      *gosub_scene equipment grant_gear "warming_liniment" 1
-    *gosub_scene equipment use_consumable "warming_liniment"
-    ${use_text}
-    *line_break
-    [b]${use_banner}[/b]
-    *page_break Back to the preparations...
-    *goto dev_combat_prep
-  # Drink Clear-Head Draught -- +1 WIS for 12 hours 
-    *if (not(use_locked)) or (not(locked_use_page_id = page_id))
-      *gosub_scene equipment grant_gear "clear_head_draught" 1
-    *gosub_scene equipment use_consumable "clear_head_draught"
-    ${use_text}
-    *line_break
-    [b]${use_banner}[/b]
-    *page_break Back to the preparations...
-    *goto dev_combat_prep
-  # Take the Gnarled Bramble Heart, charged for today -- in a fight, "Bramble Heart" calls up one or two Blight Twigs
-    *set has_bramble_heart true
-    *set bramble_heart_day 0
-    You hang the heart of black bramble round your neck on its cord of root. It is warm, and it beats once against your chest.
-    *line_break
-    *page_break Back to the preparations...
-    *goto dev_combat_prep
-  # ⚔️ Take the Scrapling Claw -- a +1 magical club (good for a week)
-    *if (not(stat_bump_locked)) or (not(locked_stat_bump_page_id = page_id))
-      *gosub_scene equipment grant_gear "scrapling_claw_weapon" 1
-      *set magic_until_scrapling_claw_weapon (campaign_day + 7)
-      *set equipped_sidearm_id "scrapling_claw_weapon"
-      *gosub_scene equipment apply_sidearm_loadout
-      *set stat_bump_locked true
-      *set locked_stat_bump_page_id page_id
-    The Scrapling Claw hangs at your hip, its bound claws still faintly warm.
-    *page_break Back to the preparations...
     *goto dev_combat_prep
   # Go in with nothing: clear the food, the drink, the boons and any temporary HP
     *set food_buff_active false

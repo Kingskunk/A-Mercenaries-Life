@@ -347,13 +347,26 @@ function sceneFiles() {
 }
 function jsMentions(names) {
   const out = {}, re = new RegExp("\\b(" + names.join("|") + ")\\b", "gi");
+  const nameSet = new Set(names), sets = {};
   const loreReads = new Map();
+  const addSet = (key, f) => {
+    const k = key.toLowerCase();
+    if (!nameSet.has(k)) return;
+    const arr = sets[k] = sets[k] || [];
+    if (!arr.includes(f)) arr.push(f);
+  };
   for (const f of fs.readdirSync(GAME)) {
     if (!f.endsWith(".js")) continue;
     // A line that only lists a default ("name": "false",) is the save-defaults table in mygame.js, not a use.
     const text = fs.readFileSync(path.join(GAME, f), "utf8").split(/\r?\n/).filter(l => !/^\s*"\w+":\s*("[^"]*"|-?[\d.]+|true|false),?\s*$/.test(l)).join("\n");
     const found = new Set((text.match(re) || []).map(s => s.toLowerCase()));
     found.forEach(n => (out[n] = out[n] || []).push(f));
+    // Direct stat assignments in game JS (e.g. s.has_hall_insignia = true, stats.foo = ...).
+    for (const m of text.matchAll(/\b(?:s|stats)\.(\w+)\s*(?:[+\-*/]?=(?!=)|\+\+|--)/g)) addSet(m[1], f);
+    // Insignia registration table in inventory-data.js writes these stat keys indirectly via s[p.jobs] / s[p.rank] / s[p.creditVar].
+    if (f === "inventory-data.js") {
+      for (const m of text.matchAll(/\b(?:jobs|rank|creditVar|registeredVar):\s*["'](\w+)["']/g)) addSet(m[1], f);
+    }
     // Entries use string unlocks and test player stats when building conditional prose.
     if (/^lorebook-.*\.js$/.test(f)) {
       for (const line of text.split("\n")) {
@@ -368,7 +381,7 @@ function jsMentions(names) {
       }
     }
   }
-  return { files: out, loreReads };
+  return { files: out, sets, loreReads };
 }
 function flagLedger(name) {
   const b = readBoard(name), flags = {};
@@ -410,11 +423,17 @@ function flagLedger(name) {
     const f = flags[k], sets = f.sets.filter(x => !x.dev), reads = f.reads.filter(x => !x.dev);
     const planned = f.cards.every(c => c.status === "planned" || c.status === "idea" || c.status === "cut");
     f.js = js.files[k] || [];
+    f.jsSets = js.sets[k] || [];
     f.loreReads = js.loreReads.get(k) || 0;
     const jsNote = f.js.length ? " (named in " + f.js.join(", ") + ", which may set or read it)" : "";
     if (!made.has(k) && !f.created.length) (sets.length || reads.length ? f.problems : f.notes).push("not created in startup.txt and no *temp");
     else if (!made.has(k) && f.created.every(c => c.kind === "temp")) f.notes.push("only a *temp, so it lasts one scene");
-    if (!sets.length && !reads.length) (planned ? f.notes : f.problems).push("in no scene yet" + (f.sets.length + f.reads.length ? " outside the dev hub" : "") + jsNote);
+    if (!sets.length && !reads.length && !f.jsSets.length) (planned ? f.notes : f.problems).push("in no scene yet" + (f.sets.length + f.reads.length ? " outside the dev hub" : "") + jsNote);
+    else if (!sets.length && f.jsSets.length) {
+      f.notes.push("Set in JS (" + f.jsSets.join(", ") + ").");
+      if (!reads.length && f.loreReads) f.notes.push("The Lorebook reads this flag.");
+      else if (!reads.length) f.problems.push("set in JS but never read" + (f.reads.length ? " outside the dev hub" : "") + jsNote);
+    }
     else if (!sets.length) f.problems.push("read but never set" + (f.sets.length ? " outside the dev hub" : "") + jsNote);
     else if (!reads.length && f.loreReads) f.notes.push("The Lorebook reads this flag.");
     else if (!reads.length) f.problems.push("set but never read" + (f.reads.length ? " outside the dev hub" : "") + jsNote);

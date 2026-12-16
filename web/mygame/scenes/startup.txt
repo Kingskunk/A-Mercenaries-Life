@@ -5209,6 +5209,7 @@
 *comment preamble regardless of which file reads it -- this engine only accepts *create before the first real
 *comment command, and only in startup.txt (see GAMEPLAY_MECHANICS_RULES.md).
 *create dctest_label ""
+*create dctest_start_hp_pct 100
 *comment Where the Dev Store's Done goes (dev_hub.txt dev_store): "select" or "fights".
 *create dev_store_back ""
 *comment fightlog_export_req: set by the Developer menu's "Export the fight log" option; fightlog.js turns it into a download and clears it.
@@ -14777,6 +14778,39 @@
 *comment The Second Road. A positive return day permanently counts the completed investigation. The next act can open from that day onward.
 *create sp_research_day 0
 *create sp_research_page 0
+*comment ONE DOOR TOO MANY (hartwell/hartwell/one_door_too_many.txt). Hartwell Hall contract at Osbert Waddon's oil storehouse (level 2+).
+*comment met_osbert / met_ellis / met_wilf: NPC intro flags (Osbert Waddon, Ellis Thacker, Wilf Henshaw).
+*create met_osbert false
+*create met_ellis false
+*create met_wilf false
+*comment ht_od_stage: "" | "lead" | "terms" | "active" | "doors" | "proof" | "clear" | "settled" | "failed".
+*comment ht_od_success: set once on settled completion, counted by count_finished_ht_doors in character_progression.txt.
+*comment ht_od_paid: once-only payout guard. ht_od_ending: "" | "ordinary" | "silence" | "restitution" | "hungry_cellar".
+*comment ht_od_fate: "" | "contained" | "killed". ht_od_resolved_day: campaign_day stamped once on success or failure.
+*comment ht_od_dealer_seen: once-only guard for the dealer wagon street memory after a contained ending.
+*create ht_od_stage ""
+*create ht_od_success false
+*create ht_od_paid false
+*create ht_od_ending ""
+*create ht_od_fate ""
+*create ht_od_resolved_day 0
+*create ht_od_dealer_seen false
+*comment Investigation, setup, capture, combat opening, and once-only time-charge guards.
+*create ht_od_sleeve false
+*create ht_od_heard_taps false
+*create ht_od_aura_checked false
+*create ht_od_read false
+*create ht_od_proof ""
+*create ht_od_attempts 0
+*create ht_od_wilf_left false
+*create ht_od_cord false
+*create ht_od_bayed false
+*create ht_od_crated false
+*create ht_od_opening ""
+*create ht_od_retreat false
+*create ht_od_lost_sight false
+*create ht_od_book_searched false
+*create ht_od_repair_done false
 *comment --- GAME START ---
 *comment Reached the instant the *create preamble above finishes. The start menu (Begin Campaign vs. Developer,
 *comment the character presets, the combat dev-test hub) lives in dev_hub.txt, reached one-way with *goto_scene.

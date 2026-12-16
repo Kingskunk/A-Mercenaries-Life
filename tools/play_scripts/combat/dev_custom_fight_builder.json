@@ -1,5 +1,5 @@
 {
-  "_why": "CUSTOM FIGHT BUILDER (2026-12-16): enters dev_fight_builder from dev_combat_test_hub, sets a custom 2-enemy encounter (Young Mimic HP 30 + Skeleton Archer at Mid-Range + Cover at tile 2), launches via the hidden ⚒ choice, and verifies fight_library loads both slots and overrides cleanly with refresh safety.",
+  "_why": "CUSTOM FIGHT BUILDER (2026-12-16): enters dev_fight_builder from dev_combat_test_hub, sets a custom encounter with HP/atk overrides, 50% player start HP, No Morale, Leader slot 1, and a Round-2 reinforcement skeleton, launches via the hidden ⚒ choice, and verifies fight_library applies every knob cleanly with refresh safety.",
   "scene": "dev_hub",
   "label": "dev_combat_test_hub",
   "preset": "Vanguard Line Fighter",
@@ -21,37 +21,50 @@
         "combat_enemy1_range": 1,
         "combat_enemy_hp_override": 30,
         "combat_enemy1_hp_override": 30,
-        "combat_lib_2": "skeleton_archer",
-        "combat_enemy2_range": 2,
+        "combat_lib_2": "skeleton",
+        "combat_enemy2_range": 1,
+        "combat_enemy2_hp_override": 10,
+        "combat_enemy2_arrives": 2,
+        "combat_enemy2_enters_at": 1,
         "combat_terrain_layout": "fixed",
         "combat_terrain1_type": "cover",
         "combat_terrain1_position": 2,
+        "combat_terrain2_type": "difficult_terrain",
+        "combat_terrain2_position": 5,
         "combat_open_sky": false,
         "combat_is_nonlethal": false,
         "combat_player_can_die": false,
-        "combat_no_flee": false
+        "combat_no_flee": false,
+        "combat_no_morale": true,
+        "combat_leader_slot": 1,
+        "dctest_start_hp_pct": 50
       }
     },
+    { "pick": "End your turn", "optional": true },
     { "pick": "End your turn", "optional": true }
   ],
   "watch": [
     "combat_enemy1_name",
     "combat_enemy1_max_hp",
     "combat_enemy2_name",
-    "combat_enemy2_range",
-    "combat_enemy_count"
+    "combat_enemy2_arrives",
+    "combat_no_morale",
+    "combat_leader_slot",
+    "dctest_start_hp_pct"
   ],
   "expect": {
     "text": [
       "CUSTOM FIGHT BUILDER",
       "Young Mimic",
-      "Skeleton Archer"
+      "HP 20/39"
     ],
     "vars": {
       "combat_enemy1_name": "Young Mimic",
       "combat_enemy1_max_hp": 30,
-      "combat_enemy2_name": "Skeleton Archer",
-      "combat_enemy_count": 2
+      "combat_enemy2_name": "Skeleton",
+      "combat_no_morale": true,
+      "combat_leader_slot": 1,
+      "dctest_start_hp_pct": 100
     }
   }
 }

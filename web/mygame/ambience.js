@@ -235,6 +235,7 @@
     town_warehouse_loft: "lodgings",
     generic_curing_shed: "shop",
     generic_domestic_cellar: "undercroft",
+    hartwell_mimic_cellar: "undercroft",
     generic_warehouse_undercroft: "undercroft",
     talia_loft: "lodgings",
     janna_hearth_alcove: "lodgings",

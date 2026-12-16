@@ -360,6 +360,7 @@ function compile(){
   verifyFileName("hartwell/hartwell/hartwell_trades_row.txt");
   verifyFileName("hartwell/hartwell/hartwell_terrace.txt");
   verifyFileName("hartwell/hartwell/hartwell_keep.txt");
+  verifyFileName("hartwell/hartwell/one_door_too_many.txt");
   verifyFileName("Langston/market.txt");
   verifyFileName("Langston/cord_and_kettle.txt");
   verifyFileName("Langston/pickled_hen.txt");

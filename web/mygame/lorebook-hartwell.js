@@ -57,6 +57,9 @@
             out.push("Hartwell Keep crowns the upper town wall behind twin limestone drum-towers and an iron gate-grille flying House Falwick's forest-green and gold standard beside House Gault's blue banner.");
           }
         }
+        if (truthy(s.met_osbert)) {
+          out.push("Past the first olive press up from the water conduit, a pair of blue loading doors marked with a painted oil jar open into [[osbert_waddon|Osbert Waddon]]'s oil storehouse, where iron trolley rails and a barred cellar gate descend to the lower vaults.");
+        }
         return out;
       },
       see: ["western_vale", "oxworth", "palmcote", "millstow", "renata_dray"]
@@ -698,6 +701,77 @@
         return out;
       },
       see: ["hartwell", "harland_kemp"]
+    },
+
+    {
+      id: "osbert_waddon", category: "people", title: "Osbert Waddon",
+      sub: "Owner of the oil storehouse off Hartwell's climbing street",
+      role: "Oil merchant, Hartwell",
+      tags: ["Hartwell", "Trade"],
+      aliases: ["Osbert", "Waddon", "oil storehouse"],
+      link: ["Osbert Waddon"],
+      unlock: "met_osbert",
+      body: function (s) {
+        var out = [
+          "A stout human merchant of about fifty with a narrow fringe of sandy hair and a deep cleft in his chin, who runs the blue-doored oil storehouse above the first press in [[hartwell|Hartwell]]."
+        ];
+        if (s.ht_od_proof === "receipt" || s.ht_od_proof === "admission" || s.ht_od_proof === "witness") {
+          out.push("To save on night-watchman wages, he bought a young guard mimic disguised as an oak strongbox, cut its feed when it ate too much, and said nothing after it vanished into his cellar.");
+        }
+        if (s.ht_od_ending === "restitution") {
+          out.push("Confronted with proof of the purchase, he paid [[ellis_thacker|Ellis Thacker]] three silver marks for his recovery and put [[wilf_henshaw|Wilf Henshaw]]'s night shift back in writing.");
+        } else if (s.ht_od_ending === "silence") {
+          out.push("He paid two extra silver marks to keep the purchase out of Hartwell Hall's records, leaving Ellis without sick pay and handing the night keys to one of his loaders.");
+        } else if (s.ht_od_ending === "hungry_cellar") {
+          out.push("After the cellar contract failed, he chained the blue loading doors and sold off his upper-floor oil stock at half price to hire a dearer hand.");
+        }
+        return out;
+      },
+      see: ["hartwell", "ellis_thacker", "wilf_henshaw"]
+    },
+
+    {
+      id: "ellis_thacker", category: "people", title: "Ellis Thacker",
+      sub: "Jar carrier at Osbert Waddon's oil storehouse",
+      role: "Storehouse carrier, Hartwell",
+      tags: ["Hartwell", "Trade"],
+      aliases: ["Ellis", "Thacker"],
+      link: ["Ellis Thacker"],
+      unlock: "met_ellis",
+      body: function (s) {
+        var out = [
+          "A long-armed young human loader at [[osbert_waddon|Osbert Waddon]]'s oil storehouse in [[hartwell|Hartwell]], with a nose broken well over to one side. He was mauled from wrist to elbow when he reached for the cellar latch and had to be hauled up the slope in the canvas sling."
+        ];
+        if (s.ht_od_ending === "restitution") {
+          out.push("Osbert paid him three silver marks and put his place back in writing so he could let his arm heal for a full week without rushing back to the heavy jars.");
+        } else if (s.ht_od_stage === "settled") {
+          out.push("Paid strictly by the jar, he had to sit out a week without wages while his right arm healed.");
+        }
+        return out;
+      },
+      see: ["hartwell", "osbert_waddon", "wilf_henshaw"]
+    },
+
+    {
+      id: "wilf_henshaw", category: "people", title: "Wilf Henshaw",
+      sub: "Former night watchman at Hartwell's oil storehouse",
+      role: "Night watchman, Hartwell",
+      tags: ["Hartwell", "Trade"],
+      aliases: ["Wilf", "Henshaw"],
+      link: ["Wilf Henshaw"],
+      unlock: "met_wilf",
+      body: function (s) {
+        var out = [
+          "A thickset human man with grey curls and a deep notch in one ear who worked the night shift at [[osbert_waddon|Osbert Waddon]]'s oil storehouse in [[hartwell|Hartwell]] until Osbert paid him off mid-shift the night a dealer brought in a brass feeding bowl and an oak box."
+        ];
+        if (s.ht_od_ending === "restitution") {
+          out.push("With Osbert's signed offer in his cap, he returned to his old night shift beside the loading bay.");
+        } else if (s.ht_od_ending === "hungry_cellar") {
+          out.push("After the storehouse shut its cellar, he took on work carrying flour for the baker downstairs from his lodging.");
+        }
+        return out;
+      },
+      see: ["hartwell", "osbert_waddon", "ellis_thacker"]
     }
 
   ]);
