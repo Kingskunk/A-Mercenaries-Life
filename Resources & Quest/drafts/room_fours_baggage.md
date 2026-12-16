@@ -383,7 +383,9 @@ You slip into the shadow at the top of the stairs above the arch, holding your b
 
 "The Myriad paid fifty silver for those stamps," Crake mutters sharply to his two men. "I'm not riding back to Dunmow empty-handed because some terrified carver left his key at the desk. Soon as Renata puts us out at midnight, we slip back through the stable yard, put the bowman up on the hay-loft ledge, and break Room Four's bolt."
 
-You slip back downstairs unseen before any of them glances up. [b](The Myriad uncovered; exact yard plan overheard, Adv. on yard ambush)[/b]
+You slip back downstairs unseen before any of them glances up.
+? not ht_rb_crake_alerted: [b](The Myriad uncovered; exact yard plan overheard, Adv. on yard ambush)[/b]
+? ht_rb_crake_alerted: [b](The Myriad uncovered; exact yard plan overheard, but Crake is on guard)[/b]
 -> ht_rb_beat2_hub
 
 # ht_rb_crake_mi_pass
@@ -394,7 +396,9 @@ From the dark upper landing you flick a silent finger, conjuring the sharp scrap
 
 All three heads snap up at once. "Easy, you idiot," Crake hisses, catching his man's arm before he can stand. "The Myriad paid fifty silver for those stamps, and I'm not riding back to Dunmow with watchmen on my tail. Wait till Renata locks up. Put the bowman on the hay-loft ledge in the yard, then we come in the back door and break Room Four's bolt."
 
-You drift back clear of the landing, having caught every word. [b](The Myriad uncovered; exact yard plan overheard, Adv. on yard ambush)[/b]
+You drift back clear of the landing, having caught every word.
+? not ht_rb_crake_alerted: [b](The Myriad uncovered; exact yard plan overheard, Adv. on yard ambush)[/b]
+? ht_rb_crake_alerted: [b](The Myriad uncovered; exact yard plan overheard, but Crake is on guard)[/b]
 -> ht_rb_beat2_hub
 
 # ht_rb_crake_msg_pass
@@ -405,7 +409,9 @@ From the shadow of the stair you murmur a low, urgent whisper straight into the 
 
 The thug jerks around toward the steps, knocking his stool loud on the flags. "Sit down, you idiot," Crake hisses under his breath. "The Myriad paid fifty silver for those stamps, and I'm not drawing watchmen before closing. Wait till Renata puts us out. Put the bowman on the hay-loft ledge in the yard, then we come in the back door and break Room Four's bolt."
 
-You slip clear of the stairs, having heard every word. [b](The Myriad uncovered; exact yard plan overheard, Adv. on yard ambush)[/b]
+You slip clear of the stairs, having heard every word.
+? not ht_rb_crake_alerted: [b](The Myriad uncovered; exact yard plan overheard, Adv. on yard ambush)[/b]
+? ht_rb_crake_alerted: [b](The Myriad uncovered; exact yard plan overheard, but Crake is on guard)[/b]
 -> ht_rb_beat2_hub
 
 # ht_rb_crake_stealth_fail
@@ -463,7 +469,9 @@ He meets your eyes levelly. "You've got two choices, friend. Walk away fifteen s
 set ht_rb_feigned_deal
 "Fifteen silver beats bleeding for an innkeeper," you say evenly, keeping your face calm. "Meet me by the water trough in the yard after midnight. I'll bring the oilcloth bundle down."
 
-Crake studies you, then gives a short nod. "Smart man. Don't try anything cute in the dark." [b](Crake expects a handover in the yard; Adv. on Beat 3 ambush)[/b]
+Crake studies you, then gives a short nod. "Smart man. Don't try anything cute in the dark."
+? not ht_rb_crake_alerted: [b](Crake expects a handover in the yard; Adv. on Beat 3 ambush)[/b]
+? ht_rb_crake_alerted: [b](Crake expects a handover in the yard, but he is on guard)[/b]
 -> ht_rb_beat2_hub
 
 # ht_rb_buyout_real
@@ -486,7 +494,9 @@ You slip out through the kitchen while Crake's men are busy with their mugs. The
 
 # ht_rb_walk_pass
 set ht_rb_yard_scouted
-You step out through the kitchen and pace the court by lamplight. One cobble rocks loose beside the water trough, and the unhitched travel cart by the wagon bay throws a shadow deep enough to hide a crouching fighter. You mark both and go back inside. [b](Yard scouted: Adv. on yard ambush)[/b]
+You step out through the kitchen and pace the court by lamplight. One cobble rocks loose beside the water trough, and the unhitched travel cart by the wagon bay throws a shadow deep enough to hide a crouching fighter. You mark both and go back inside.
+? not ht_rb_crake_alerted: [b](Yard scouted: Adv. on yard ambush)[/b]
+? ht_rb_crake_alerted: [b](Yard scouted, but Crake is on guard: no Adv. on an ambush)[/b]
 -> ht_rb_closing
 
 # ht_rb_walk_fail
@@ -519,8 +529,8 @@ The cobbled stable court lies quiet and empty for the moment. Horses shift insid
 
 You have a few quiet minutes before Crake and his two men make their move. How do you meet them?
 
-- if not ht_rb_yard_scouted and not ht_rb_heard_plan and not ht_rb_feigned_deal: Hide behind the cart and ambush them as they enter. [Stl / Surv DC 14] -> pass: ht_rb_ambush_pass | fail: ht_rb_ambush_fail
-- if ht_rb_yard_scouted or ht_rb_heard_plan or ht_rb_feigned_deal: Hide behind the cart and ambush them as they enter. [Stl / Surv DC 14, adv.] -> pass: ht_rb_ambush_pass | fail: ht_rb_ambush_fail
+- if not ht_rb_yard_scouted and not ht_rb_heard_plan and not ht_rb_feigned_deal or ht_rb_crake_alerted: Hide behind the cart and ambush them as they enter. [Stl / Surv DC 14] -> pass: ht_rb_ambush_pass | fail: ht_rb_ambush_fail
+- if ht_rb_yard_scouted and not ht_rb_crake_alerted or ht_rb_heard_plan and not ht_rb_crake_alerted or ht_rb_feigned_deal and not ht_rb_crake_alerted: Hide behind the cart and ambush them as they enter. [Stl / Surv DC 14, adv.] -> pass: ht_rb_ambush_pass | fail: ht_rb_ambush_fail
 - if known_grease: [Grease] Coat the narrow entry in slick grease before they arrive. -> ht_rb_ambush_grease
 - if known_web: [Web] Fill the narrow entry with sticky strands when they step in. -> ht_rb_ambush_web
 - if known_alarm: [Alarm] Lay an alarm ward across the entry to catch them off guard. -> ht_rb_ambush_alarm
@@ -531,6 +541,7 @@ You have a few quiet minutes before Crake and his two men make their move. How d
 
 # ht_rb_ambush_pass
 set ht_rb_ambush_ok
+set ht_rb_cart_ambush
 You settle quiet behind an unhitched travel cart beside the wagon bay. Ten minutes later,
 ? weather_storm: iron scrapes softly on the narrow postern door and Crake slips through with his two men hunched against the storm.
 ? not weather_storm: three dark figures file quietly through the outer yard arch onto the cobbles.
@@ -629,7 +640,8 @@ Crake's pale eyes go cold. He draws a second narrow blade from his sleeve and no
 
 ? weather_wet: **Weather:** Open cobbled yard in rain/storm (everyone starts Wet; fire patches quenched).
 ? not weather_wet: **Weather:** Open cobbled yard, dry night air.
-? ht_rb_ambush_ok: **Enemies:** Martin Crake (28/34 HP, AC 15, +6 atk, offhand knife, r1), Crake's Bruiser (24 HP, AC 13, +5 atk, r1), Crake's Bowman (18 HP, AC 13, +5 atk, r1 on cobbles).
+? ht_rb_cart_ambush: **Enemies:** Martin Crake (28/34 HP, AC 15, +6 atk, offhand knife, r1), Crake's Bruiser (24 HP, AC 13, +5 atk, r1), Crake's Bowman (18 HP, AC 13, +5 atk, r1 on cobbles).
+? ht_rb_ambush_ok and not ht_rb_cart_ambush: **Enemies:** Martin Crake (34 HP, AC 15, +6 atk, offhand knife, r1), Crake's Bruiser (24 HP, AC 13, +5 atk, r1), Crake's Bowman (18 HP, AC 13, +5 atk, r1 on cobbles).
 ? not ht_rb_ambush_ok and not ht_rb_ladder_pulled: **Enemies:** Martin Crake (34 HP, AC 15, +6 atk, offhand knife, r1), Crake's Bruiser (24 HP, AC 13, +5 atk, r1), Crake's Bowman (18 HP, AC 13, +5 atk, r2 on High Ground).
 ? not ht_rb_ambush_ok and ht_rb_ladder_pulled: **Enemies:** Martin Crake (34 HP, AC 15, +6 atk, offhand knife, r1), Crake's Bruiser (24 HP, AC 13, +5 atk, r1), Crake's Bowman (18 HP, AC 13, +5 atk, r2 on cobbles).
 ? not ht_rb_ladder_pulled: **Terrain (weather-safe):** Chokepoint stone arch, Cover stone trough and wagon, High Ground hay-loft ledge.

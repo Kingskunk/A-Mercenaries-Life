@@ -316,6 +316,38 @@
       ]
     },
     {
+      "id": "b2_prep",
+      "x": 1060,
+      "y": 2000,
+      "w": 360,
+      "title": "Before Closing · Ladder or Yard Walk",
+      "status": "planned",
+      "full": true,
+      "text": "Offered in the common hall beside plain waiting; each leads straight to closing time. **Pull the hay-loft ladder** (only with `ht_rb_heard_plan`, no roll, `ht_rb_ladder_pulled = true`): Crake's Bowman starts on the cobbles and the loft gives no High Ground. **Walk the stable yard** (only without `ht_rb_heard_plan`): **Perception DC 13**; pass sets `ht_rb_yard_scouted = true` for advantage on the cart ambush. Fail: nothing gained.",
+      "links": [
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_ladder"
+        },
+        {
+          "type": "draft",
+          "file": "drafts/room_fours_baggage.md",
+          "section": "ht_rb_walk_pass"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_ladder_pulled",
+          "value": "true"
+        },
+        {
+          "type": "flag",
+          "name": "ht_rb_yard_scouted",
+          "value": "true"
+        }
+      ]
+    },
+    {
       "id": "beat3_yard",
       "x": 560,
       "y": 2260,
@@ -350,7 +382,7 @@
       "title": "Ambush in the Yard [Stl / Surv DC 14 or Spell]",
       "status": "planned",
       "full": true,
-      "text": "Advantage if `ht_rb_heard_plan` or `ht_rb_feigned_deal` (lost if `ht_rb_crake_alerted`). Or cast **Grease**, **Web**, or **Alarm** (each its own section via `dg_spell_source`). Pass (`ht_rb_ambush_ok = true`): player acts first, bowman kept off High Ground ledge (starts r1) and Crake starts down 6 HP (28/34 on mundane ambush). Fail: noise tips them off -> Fight with `combat_enemy_advantage`.",
+      "text": "Advantage if `ht_rb_heard_plan`, `ht_rb_feigned_deal` or `ht_rb_yard_scouted` (lost if `ht_rb_crake_alerted`). Or cast **Grease**, **Web**, or **Alarm** (each its own section via `dg_spell_source`). Pass (`ht_rb_ambush_ok = true`): player acts first, bowman kept off High Ground ledge (starts r1) and Crake starts down 6 HP (28/34 on mundane ambush). Fail: noise tips them off -> Fight with `combat_enemy_advantage`.",
       "links": [
         {
           "type": "scene",
@@ -448,7 +480,7 @@
       "title": "Lethal Yard Showdown [Lvl 3-4, Open Sky]",
       "status": "planned",
       "full": true,
-      "text": "`fight_library`, `combat_player_can_die true`, `combat_open_sky true`, `scenery_combat_place \"generic_town_stable\"`. **Enemies (strict POV names):** **Martin Crake** (`knifeman` leader, 34 HP / 28 ambushed, AC 15, +6 atk, `offhand_knife`, r1), **Crake's Bruiser** (`maceman`, 24 HP, AC 13, +5 atk, r1), **Crake's Bowman** (`archer`, 18 HP, AC 13, +5 atk, r2 High Ground or r1 ambushed). **Weather-Safe Terrain:** `chokepoint` stone arch, `cover` trough/wagon, `high_ground` hay-loft ledge (no dry-only fire traps; rain applies Wet natively). If `not ht_rb_greta_safe`, Greta hovers exposed near the back door. Handles `player_died` -> `death_screen`; `fled` -> **Loss Ending**.",
+      "text": "`fight_library`, `combat_player_can_die true`, `combat_open_sky true`, `scenery_combat_place \"generic_town_stable\"`. **Enemies (strict POV names):** **Martin Crake** (`knifeman` leader, 34 HP / 28 after a cart ambush only, AC 15, +6 atk, `offhand_knife`, r1), **Crake's Bruiser** (`maceman`, 24 HP, AC 13, +5 atk, r1), **Crake's Bowman** (`archer`, 18 HP, AC 13, +5 atk, r2 High Ground, r1 ambushed, or r2 on the cobbles if `ht_rb_ladder_pulled`). **Weather-Safe Terrain:** `chokepoint` stone arch, `cover` trough/wagon, `high_ground` hay-loft ledge (gone if the ladder was pulled) (no dry-only fire traps; rain applies Wet natively). If `not ht_rb_greta_safe`, Greta hovers exposed near the back door. Handles `player_died` -> `death_screen`; `fled` -> **Loss Ending**.",
       "links": [
         {
           "type": "scene",
@@ -896,6 +928,22 @@
       "from": "post_fight",
       "to": "end_watch",
       "label": "hand stamps to watch",
+      "dashed": false,
+      "dir": "to"
+    },
+    {
+      "id": "t_crake_prep",
+      "from": "b2_crake",
+      "to": "b2_prep",
+      "label": "ladder (plan overheard) / walk",
+      "dashed": true,
+      "dir": "to"
+    },
+    {
+      "id": "t_prep_yard",
+      "from": "b2_prep",
+      "to": "beat3_yard",
+      "label": "closing time",
       "dashed": false,
       "dir": "to"
     }
