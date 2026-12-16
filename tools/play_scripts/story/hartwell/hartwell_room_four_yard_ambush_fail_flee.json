@@ -1,0 +1,61 @@
+{
+  "scene": "hartwell/hartwell/room_fours_baggage",
+  "label": "ht_rb_yard",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Night",
+  "day": "Ironday",
+  "rand": "high",
+  "refresh": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Rowan",
+    "current_district": "Hartwell",
+    "wx_zone": "vale",
+    "wx_profile": "open_country",
+    "campaign_day": 5,
+    "clock_hour": 0,
+    "character_level": 3,
+    "ht_seen": true,
+    "ht_arrival_seen": true,
+    "ht_gp_seen": true,
+    "met_renata": true,
+    "ht_rb_ready": true,
+    "ht_rb_stage": 1,
+    "ht_rb_found_slip": true,
+    "hp_current": 200,
+    "hp_max": 200
+  },
+  "steps": [
+    {
+      "pick": "Hide behind the cart",
+      "rand": "low"
+    },
+    {
+      "pick": "Break off and run",
+      "rand": "mid",
+      "optional": true
+    }
+  ],
+  "watch": [
+    "ht_rb_stage",
+    "ht_rb_opening",
+    "ht_rb_crake_alive",
+    "ht_rb_holding_stamps",
+    "ht_rb_web_paid",
+    "spell_slots_1",
+    "spell_slots_2",
+    "combat_outcome",
+    "clock_time"
+  ],
+  "expect": {
+    "vars": {
+      "ht_rb_opening": "failed",
+      "combat_outcome": "fled"
+    },
+    "text": [
+      "Enemy Advantage",
+      "You vault past the stone trough"
+    ]
+  }
+}

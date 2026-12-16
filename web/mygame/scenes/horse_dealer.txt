@@ -2,7 +2,7 @@
 *comment THE HORSE DEALER (the first mount). One library scene, entered with *goto_scene from two places that each set horse_place first: "bc" is the rail of the pens at the Barleycross common pasture (30 silver marks,
 *comment 27 on a good bargain) and "mw" is the stalls of the Wagoner's Rest stable yard in Port Valen's Middle Ward (36, 32 on a good bargain: the yard feeds and shoes it, so it asks more). hd_buy is the sale, hd_sell the
 *comment sale back (always 15 silver marks, at any place, so no one can buy at one and sell at another for a profit). A third place, "bm", is the Countess's Remount Yard in Broadmead (2026-11-02, Langston/broadmead/remount_yard.txt): the seller is always
-*comment Sergeant Dagny Marren (no seller is drawn from the seed), the horse is a cull of the Countess's string (34 silver marks, a fixed price with no bargaining), and the way back is the yard. DORMANT since the same day: the yard is barred to the player (the Countess's horses are not sold to strangers), so nothing sets horse_place "bm" yet; the branch is kept for the hook the user will add.
+*comment Knight-Sergeant Dagny Marren (no seller is drawn from the seed), the horse is a cull of the Countess's string (34 silver marks, a fixed price with no bargaining), and the way back is the yard. DORMANT since the same day: the yard is barred to the player (the Countess's horses are not sold to strangers), so nothing sets horse_place "bm" yet; the branch is kept for the hook the user will add.
 *comment A fourth place, "bf", is the horse line at Longfold Fair in Broadmead (Marketday only, Morning through Afternoon; Langston/broadmead/longfold_fair.txt): a seller drawn from the day's seed (town names, the marches), a horse the Remount Yard looked at and passed over, 32 silver marks, 29 on a good bargain, and the way back is the fair ground. Not in *scene_list: compile.js lists it with verifyFileName.
 *comment
 *comment Who sells and which horse is for sale come from the five-day block's seed (horse_seed, stored under the page's lock so the hours the page costs cannot change the answer on a replay); each place has its own
@@ -27,7 +27,7 @@
 *set name_seed horse_seed
 *if (horse_place = "bm")
   *set sel_first "Dagny"
-  *set sel_look "Sergeant Dagny Marren"
+  *set sel_look "Knight-Sergeant Dagny Marren"
   *set sel_sub "she"
   *set sel_sub_cap "She"
   *set sel_pos "her"
@@ -153,7 +153,7 @@
 *if (horse_place = "bm")
   "I'm looking for a horse," you say.
 
-  Sergeant Marren turns from the picket line and looks at you for a moment, the way she looked at the horse beside her. "The yard doesn't sell horses," she says. "It sells culls." She walks you along the stable range without hurry and opens the third half-door with the flat of her hand.
+  Knight-Sergeant Marren turns from the picket line and looks at you for a moment, the way she looked at the horse beside her. "The yard doesn't sell horses," she says. "It sells culls." She walks you along the stable range without hurry and opens the third half-door with the flat of her hand.
 
   In the stall stands a ${pen_coat} ${pen_sex}, quiet in the straw, with the yard's ring brand on ${pen_pos} near shoulder and a bar struck through it to show a cull.
 *elseif (horse_place = "bf")
@@ -359,7 +359,7 @@ ${horse_name} follows you out without being asked, and when you put a foot in th
   [b]◈ THE COMMON PASTURE: THE RAIL[/b]
 *line_break
 *if (horse_place = "bm")
-  Sergeant Marren is at the picket line with a hoof-pick in her hand, and looks up as you lead ${horse_name} across the gravel.
+  Knight-Sergeant Marren is at the picket line with a hoof-pick in her hand, and looks up as you lead ${horse_name} across the gravel.
 *elseif (horse_place = "bf")
   ${sel_look} is at the rope line with a bucket, and looks up as you lead ${horse_name} along the lane between the pens.
 *elseif (horse_place = "mw")

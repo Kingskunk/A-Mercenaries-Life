@@ -1,7 +1,7 @@
 *comment ====================================================================================
 *comment THE COUNTESS'S REMOUNT YARD (Broadmead): House Gault's stable, smithy and muster field across the stream from the village. Plan: Resources & Quest/WESTERN_VALE_VILLAGES_PLAN.md, Village Three, place 2.
 *comment Built so far (2026-11-02): the three description layers (place, sky, street), a way back, and nothing else. While not(bm_ry_open), the yard is barred to strangers (Countess's military encampment): the player stops at the iron gate in the wall and troopers turn strangers away in the street layer.
-*comment After bringing Magpie home cleanly in The Mare on the Down (Langston/broadmead/bolted_mare.txt), bm_ry_open becomes true: gate sentries admit the player inside the wall with daytime/dusk access to Sergeant Dagny Marren (bm_ry_sgt, bm_ry_sgt_menu, bm_ry_sgt_self) and her retired mount sales in horse_dealer.txt (horse_place "bm": 34 silver marks, no bargaining, buy-back 15, returns to bm_ry_hub).
+*comment After bringing Magpie home cleanly in The Mare on the Down (Langston/broadmead/bolted_mare.txt), bm_ry_open becomes true: gate sentries admit the player inside the wall with daytime/dusk access to Knight-Sergeant Dagny Marren (bm_ry_sgt, bm_ry_sgt_menu, bm_ry_sgt_self) and her retired mount sales in horse_dealer.txt (horse_place "bm": 34 silver marks, no bargaining, buy-back 15, returns to bm_ry_hub).
 *comment The yard is the one tidy place in the village: grey stone, slate, raked gravel, and a tall navy banner with a single gold horse. Backdrop: Wallpaper/Remount_Yard_day.png and Remount_Yard_Night.png (scenery.js SCENE_PLACES), ambience "village" (ambience.js ALIAS).
 *comment ====================================================================================
 
@@ -33,7 +33,7 @@
     # Show your Contractor's Insignia at the gate and step back into the yard.
       *goto_scene Langston/broadmead/bolted_mare bm_mare_yard_return
   *if ((bm_ry_open) and (not((time_period = "Night") or (time_period = "Pre-Dawn"))))
-    # Speak with @{(bm_know_sergeant) Sergeant Dagny Marren|the sergeant}. [~5 min]
+    # Speak with @{(bm_know_sergeant) Knight-Sergeant Dagny Marren|the sergeant}. [~5 min]
       *goto bm_ry_sgt
   # Walk back to the village lane.
     *goto_scene Langston/broadmead/broadmead bm_return
@@ -157,14 +157,14 @@
 *elseif (ry_vignette = 3)
   A groom walks a lame horse the length of the yard and back while another watches its feet.
 *elseif (ry_vignette = 4)
-  A rider takes the spinning target post at a brisk gallop, and the straw sack at the end of its arm swings round empty.
+  A knight with three white stars on his red surcoat gallops past the spinning post. The straw sack swings round just behind his gilded spurs.
 *elseif (ry_vignette = 5)
   A trooper sweeps the gravel by the lodge door into neat lines and then stands back to check them.
 *else
   A short horn call sounds from the lodge, and the grooms stop to listen before they go back to work.
 *return
 
-*comment ── SERGEANT DAGNY MARREN ── Reached once bm_ry_open is true (see the header). Human, forty-odd; calm, level and economical, never raises her voice; speaks to a horse before she speaks to a person; fair the way a good farrier is fair (Olof's words). She is the yard's only seller. Her one free topic is her own story; no tenant, holding or family is named.
+*comment ── KNIGHT-SERGEANT DAGNY MARREN ── Reached once bm_ry_open is true (see the header). Human, forty-odd; calm, level and economical, never raises her voice; speaks to a horse before she speaks to a person; fair the way a good farrier is fair (Olof's words). She is the yard's only seller. Her one free topic is her own story; no tenant, holding or family is named.
 *label bm_ry_sgt
 *set minutes_to_pass 5
 *set time_advance_call_id "bm_ry_sgt_walk"
@@ -172,17 +172,17 @@
 *if (not(bm_ry_met))
   *set bm_ry_met true
   *set bm_know_sergeant true
-  You cross the gravel. The woman at the hitching rail finishes with the horse first: a low murmur, a firm palm run along its neck, and a practiced check of the front leg. She is tall and lean in her early forties, with short greying brown hair tucked behind her ears. She turns toward you with a weathered face, grey eyes, and an old scar cutting through her left eyebrow. She wears a dark blue tunic under a leather vest, and pale grooves run across her calloused palms from years on the reins.
+  You cross the gravel. The woman at the hitching rail finishes with the horse first: a low murmur, a firm palm run along its neck, and a practiced check of the front leg. She is tall and lean in her early forties, with short greying brown hair tucked behind her ears. She turns toward you with a weathered face, grey eyes, and an old scar cutting through her left eyebrow. She wears a dark blue tunic under a leather vest. The gilt has worn thin on her spurs, and years on the reins have left pale grooves across her palms.
 
-  "Sergeant Dagny Marren," she says. Her voice is low and level, and she does not raise it to be heard. "Most people who walk over here have lost something or been sent. Which are you?"
+  "Knight-Sergeant Dagny Marren," she says. Her voice is low and level, and she does not raise it to be heard. "Most people who walk over here have lost something or been sent. Which are you?"
 
   "Neither," you say. "I'm new to Broadmead, and I wanted to see the yard."
 
   "It isn't for seeing." She looks you over, then gives a small nod. "But you crossed the gravel without startling a horse. Stand there, and ask what you like."
 *elseif (street_life = "empty")
-  Under the dry overhang of the stables, Sergeant Marren passes a bridle to a groom and gives you her attention.
+  Under the dry overhang of the stables, Knight-Sergeant Marren passes a bridle to a groom and gives you her attention.
 *else
-  Sergeant Marren hands the horse's lead to a groom and gives you her attention.
+  Knight-Sergeant Marren hands the horse's lead to a groom and gives you her attention.
 *goto bm_ry_sgt_menu
 
 *label bm_ry_sgt_menu

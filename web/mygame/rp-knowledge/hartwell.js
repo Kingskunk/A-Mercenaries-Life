@@ -38,14 +38,14 @@
         learned: "Gavin Holt, who spent twelve years shoeing chargers and riveting mail for House Falwick's riders before leasing The Anvil & Bit. Because House Gault has no local iron mines, every bar on his rack comes from Stenmark on Gilded Scales wagons, so he pays fair coin for sound scrap steel and second-hand weapons."
       },
       {
-        id: "rowland_shaw", title: "Captain Rowland Shaw", aliases: ["Rowland", "Shaw", "Captain Shaw", "Hartwell Keep", "the Keep", "Gate Captain", "the garrison", "Milo Falwick", "Wren Falwick"], see: "rowland_shaw",
+        id: "rowland_shaw", title: "Knight-Captain Rowland Shaw", aliases: ["Rowland", "Shaw", "Knight-Captain Shaw", "Captain Shaw", "Captain Rowland Shaw", "Hartwell Keep", "the Keep", "Gate Captain", "the garrison", "Milo Falwick", "Wren Falwick"], see: "rowland_shaw",
         common: function (s) {
-          var t = "The Gate Captain of Hartwell Keep above Stonehouse Lane, a lean, weathered soldier in House Falwick's forest-green and gold surcoat who commands the forty-man household company patrolling the Palmcote, Oxworth and Millstow roads.";
+          var t = "The Knight-Captain of the gate at Hartwell Keep above Stonehouse Lane, a lean, weathered soldier in House Falwick's forest-green and gold surcoat who commands the forty-man household company patrolling the Palmcote, Oxworth and Millstow roads.";
           if (s.ox_hh_ending === "exposed_to_bram" && !truthy(s.ox_hh_daven_dead)) return t + " His gatehouse cells are holding Daven Marsh while he awaits Viscountess Odile's magistrate.";
           return t;
         },
         learned: function (s) {
-          var t = "Captain Rowland Shaw, Gate Captain of Hartwell Keep, overseeing House Falwick's forty-man household company of riders and halberdiers. He guards the press-house tax chests and answers directly to Viscountess Odile Falwick, her merchant-connected consort Milo Falwick, and their hard-riding heir Wren Falwick.";
+          var t = "Knight-Captain Rowland Shaw, Gate Captain of Hartwell Keep, overseeing House Falwick's forty-man household company of riders and halberdiers. He guards the press-house tax chests and answers directly to Viscountess Odile Falwick, her merchant-connected consort Milo Falwick, and their hard-riding heir Wren Falwick.";
           if (s.ox_hh_ending === "exposed_to_bram" && !truthy(s.ox_hh_daven_dead)) return t + " His gatehouse cells are currently holding Daven Marsh on crooked tax charges out of Oxworth.";
           return t;
         }

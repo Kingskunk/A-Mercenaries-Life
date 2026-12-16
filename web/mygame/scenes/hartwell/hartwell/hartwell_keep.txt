@@ -3,7 +3,7 @@
 *comment Features:
 *comment   - Gatehouse approach with Place / Sky / Activity layers and open-world free time.
 *comment   - Outer bailey view through the raised iron gate-grille (daylight/dusk).
-*comment   - Captain Rowland Shaw (Captain of the Gate): grounded non-recognition, audience gate
+*comment   - Knight-Captain Rowland Shaw (Captain of the Gate): grounded non-recognition, audience gate
 *comment     directing unscheduled petitions to Steward Harland Kemp at Hartwell Hall, garrison lore,
 *comment     House Falwick family overview (Viscountess Odile, Milo, Wren), and reactive reports on
 *comment     Oxworth, Palmcote, and Millstow.
@@ -42,7 +42,7 @@
 *gosub_scene forts/bounty_board bb_hand_flags
 *choice
   *if (not(kp_is_night))
-    # Speak with @{(met_ht_captain) Captain Rowland Shaw|the gatehouse captain} beside the arch.
+    # Speak with @{(met_ht_captain) Knight-Captain Rowland Shaw|the gatehouse captain} beside the arch.
       *goto ht_kp_captain
   *if (kp_is_night)
     # Approach the iron-barred postern wicket at the gatehouse.
@@ -139,7 +139,7 @@
   The outer apron stands deserted save for two cloaked sentries sheltered under the deep stone vault of the entry.
   *return
 *if (kp_vignette = 1)
-  A pair of household riders in polished mail lead sweat-streaked bays under the arch, returning from a circuit of the village lanes.
+  A knight and a man-at-arms in household livery lead two sweat-streaked bays under the arch. The knight stops to pick a clump of wet clay from one of his gilded spurs.
 *elseif (kp_vignette = 2)
   A clerk from Hartwell Hall hurries out through the entry cradling a leather-strapped box of sealed weigh-rolls.
 *elseif (kp_vignette = 3)
@@ -187,9 +187,9 @@ He steps back into the shadow of the arch, resting his polearm neatly against th
   *set met_ht_captain true
   Beside the watch-box stands a lean, square-shouldered human officer in his late forties with close-cropped grey-streaked brown hair, cool slate-blue eyes, and a weathered jaw. He wears a plain steel gorget over a forest-green wool surcoat trimmed in gold, a short sword at his hip, and a clipped dispatch board under one arm.
 
-  He looks you over with practiced, unhurried appraisal before giving a crisp nod. "Captain Rowland Shaw, Gate Captain for House Falwick," he says evenly. "If you have sealed correspondence for the Viscountess, hand it here. Otherwise, state your business."
+  He shifts his weight and a gilded spur rings against the stone. "Knight-Captain Rowland Shaw," he says with a nod. "I hold the gate for House Falwick. If you have sealed correspondence for the Viscountess, hand it here. Otherwise, state your business."
 *else
-  Captain Rowland Shaw lowers his wooden board as you step up beside the watch-box, cool grey-blue eyes steady and businesslike.
+  Knight-Captain Rowland Shaw lowers his wooden board as you step up beside the watch-box, cool grey-blue eyes steady and businesslike.
   *if (ht_kp_gave_name)
     "${name}," he greets you with a brief nod. "What brings you up the rise?"
   *else
@@ -262,6 +262,6 @@ He steps back into the shadow of the arch, resting his polearm neatly against th
       *else
         "And up by Millstow, a few skiff-hands have been muttering about something big snapping oars near Azure Lake's southern cove, though nothing has touched the main track."
       *goto ht_kp_captain_menu
-  # Leave Captain Shaw to his watch.
-    You nod to Captain Shaw and step back onto the flagged apron.
+  # Leave Knight-Captain Shaw to his watch.
+    You nod to Knight-Captain Shaw and step back onto the flagged apron.
     *goto ht_keep_front

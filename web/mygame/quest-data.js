@@ -624,7 +624,7 @@
       id: "broadmead_mare",
       title: "The Mare on the Down",
       place: "Broadmead",
-      giver: "Sergeant Dagny Marren, the Remount Yard",
+      giver: "Knight-Sergeant Dagny Marren, the Remount Yard",
       goal: function (s) {
         var st = Number(s.bm_mare_stage) || 0;
         if (st === 1) return "Report to the Remount Yard gate across Broadmead's stream.";
@@ -790,6 +790,9 @@
         var c = ["A guest who signed in as Lukas was found dead outside the north gate. His tool chest is still in Room Four."];
         if (truthy(s.ht_rb_found_slip)) c.push("A work slip signed M.C., found in Lukas's pack, offers fifty silver for two steel stamps with a horse on both sides.");
         if (truthy(s.ht_rb_found_stamps)) c.push("Two coin-stamps carved with House Gault's horse and six silver-washed copper blanks were hidden under the chisel tray.");
+        if (truthy(s.ht_rb_read_letter)) c.push("Lukas wrote to Greta: claim the chest, keep the chisels, and get rid of the oilcloth bundle under the tray.");
+        if (truthy(s.ht_rb_knows_myriad)) c.push("Martin Crake works for The Myriad out of Dunmow.");
+        if (truthy(s.ht_rb_heard_plan)) c.push("Crake means to come back through the stable yard after closing, with a bowman on the hay-loft ledge.");
         return c;
       },
       active: function (s) {

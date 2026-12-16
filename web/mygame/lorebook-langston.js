@@ -134,16 +134,16 @@
           out.push("Longfold Fair occupies a narrowing fold of the meadow below the village, filled with hurdle pens, an open-sided wool hall with a weigh-master's scale, and stone dairy stalls stacked with cheese wheels. At its far end, a weathered standing stone called the Sun Pillar rises from a low mound, its ancient sun disc worn smooth.");
         }
         if (truthy(s.bm_ry_seen)) {
-          out.push("The Remount Yard stands across the stream on a slight rise, behind a wall of dressed grey stone and a shut iron gate. Marked by a tall navy banner bearing a single golden horse, it is a fortified post of [[house_gault|House Gault]] where troopers and grooms under Sergeant [[dagny_marren|Dagny Marren]] train and stable cavalry mounts. The gate remains barred to strangers without business or a writ from [[langston|Langston Hall]].");
+          out.push("The Remount Yard stands across the stream on a slight rise, behind a wall of dressed grey stone and a shut iron gate. Marked by a tall navy banner bearing a single golden horse, it is a fortified post of [[house_gault|House Gault]] where troopers and grooms under Knight-Sergeant [[dagny_marren|Dagny Marren]] train and stable cavalry mounts. The gate remains barred to strangers without business or a writ from [[langston|Langston Hall]].");
         }
         if (truthy(s.bm_hl_asked_holders) || truthy(s.bm_hl_asked_commons) || truthy(s.bm_hl_asked_sides)) {
           out.push("Tension runs quietly through the village: eight or nine tenant families hold leases from Langston Hall to raise the Countess's mares on fenced meadows, while thrice as many common shepherds and dairy folk graze the open downs by ancient custom without a scrap of paper.");
         }
         if (truthy(s.bm_ry_open)) {
           if (String(s.bm_mare_how) === "settled") {
-            out.push("After you settled the ridge pound claim over the stray mare Magpie at [[mardred_birchstone|Mardred Birchstone]]'s counter, the gate guards admit you inside the Remount Yard on Sergeant [[dagny_marren|Dagny Marren]]'s word.");
+            out.push("After you settled the ridge pound claim over the stray mare Magpie at [[mardred_birchstone|Mardred Birchstone]]'s counter, the gate guards admit you inside the Remount Yard on Knight-Sergeant [[dagny_marren|Dagny Marren]]'s word.");
           } else {
-            out.push("After you brought the stray mare Magpie back unharmed from the ridge pound, the gate guards admit you inside the Remount Yard on Sergeant [[dagny_marren|Dagny Marren]]'s word.");
+            out.push("After you brought the stray mare Magpie back unharmed from the ridge pound, the gate guards admit you inside the Remount Yard on Knight-Sergeant [[dagny_marren|Dagny Marren]]'s word.");
           }
           if (truthy(s.bm_mare_commons_cold)) {
             out.push("Taking the mare from the commons pound without answering the shepherds' grazing grievance left a cool reception among the hill folk.");
@@ -152,7 +152,7 @@
           if (String(s.bm_mare_ending) === "lost") {
             out.push("The Remount Yard's stray mare bolted hurt off the ridge before you could bring her home, leaving the yard gate shut to you and costing " + (truthy(s.bm_mare_prep_groom) ? "the young groom [[myles_buckman|Myles Buckman]]" : "a young stable groom") + " his job.");
           } else if (String(s.bm_mare_how) === "brawled") {
-            out.push("You recovered the Remount Yard's stray mare by fighting the shepherd [[thistle|Thistle]] at the ridge pound; Sergeant [[dagny_marren|Dagny Marren]] paid three marks for the horse, though the yard gate remains shut to you and the hill folk stay cool toward you.");
+            out.push("You recovered the Remount Yard's stray mare by fighting the shepherd [[thistle|Thistle]] at the ridge pound; Knight-Sergeant [[dagny_marren|Dagny Marren]] paid three marks for the horse, though the yard gate remains shut to you and the hill folk stay cool toward you.");
           }
         }
         return out;
@@ -581,7 +581,7 @@
           out.push("He spent twenty-two years on the road as a drover, driving wool to Langston and cattle to the river, until a mare put her hoof through his hip outside Dunmow. Unable to walk the roads, he bought the Halter with his savings and his second-best horse when the previous owner wanted to sit down.");
         }
         if (truthy(s.bm_ch_asked_sergeant)) {
-          out.push("He pointed you toward Sergeant [[dagny_marren|Dagny Marren]] at the Remount Yard, saying she is fair like a good farrier is fair, and trusts her because she speaks to the horse before looking at the rider.");
+          out.push("He pointed you toward Knight-Sergeant [[dagny_marren|Dagny Marren]] at the Remount Yard, saying she is fair like a good farrier is fair, and trusts her because she speaks to the horse before looking at the rider.");
         }
         return out;
       },
@@ -589,15 +589,15 @@
     },
     {
       id: "dagny_marren", category: "people", title: "Dagny Marren",
-      sub: "Sergeant of the Remount Yard",
-      role: "Sergeant & Horse Trainer, the Remount Yard (Broadmead)",
-      tags: ["Broadmead", "House Gault", "Military"], aliases: ["Dagny", "Marren", "Sergeant Marren", "trainer", "sergeant"],
-      link: ["Sergeant Dagny Marren", "Dagny Marren", "Sergeant Marren", "Dagny", "Marren"],
+      sub: "Knight-Sergeant of the Remount Yard",
+      role: "Knight-Sergeant & Horse Trainer, the Remount Yard (Broadmead)",
+      tags: ["Broadmead", "House Gault", "Military"], aliases: ["Dagny", "Marren", "Knight-Sergeant Marren", "Sergeant Marren", "Sergeant Dagny Marren", "trainer", "sergeant"],
+      link: ["Knight-Sergeant Dagny Marren", "Dagny Marren", "Knight-Sergeant Marren", "Dagny", "Marren"],
       unlock: function (s) { return truthy(s.bm_know_sergeant) || truthy(s.bm_ry_met); },
       body: function (s) {
         var out = [
-          "A tall, wiry human woman in her early forties who commands the [[broadmead|Remount Yard]] across the stream from Broadmead, managing the Countess's warhorses and schooling mounts under [[house_gault|House Gault]]. She possesses a wind-hardened, highland complexion, a calm and unblinking gaze in cool grey-hazel eyes, and a pale scar cleaving cleanly through her left eyebrow. Her steel-brown hair is cut short to the jawline and tucked behind her ears.",
-          "Dressed in a navy-blue cavalry tunic bearing the golden horse crest of House Gault beneath a buff leather riding brigandine, tall polished riding boots with dulled brass spurs, and rein-calloused palms, she walks with an easy equestrian stride touched by a slight stiffness in her right knee. She speaks to horses with quiet authority before speaking to people, and counts every foal raised for the yard herself.",
+          "A tall, wiry human knight in her early forties who commands the [[broadmead|Remount Yard]] across the stream from Broadmead, managing the Countess's warhorses and schooling mounts under [[house_gault|House Gault]]. She has a weathered face, grey eyes and an old scar through her left eyebrow. She wears her short, greying brown hair tucked behind her ears.",
+          "She wears a dark blue tunic under a leather vest and a pair of gilded spurs worn thin with use. Years on the reins have left pale grooves across her palms. She walks with a slight stiffness in her right knee. She speaks to horses with quiet authority before speaking to people, and counts every foal raised for the yard herself.",
           "The yard's gate remains barred to strangers without business or a writ from [[langston|Langston Hall]]."
         ];
         if (truthy(s.bm_ry_asked_self)) {
@@ -623,14 +623,14 @@
       unlock: "bm_mare_prep_groom",
       body: function (s) {
         var out = [
-          "A lean, freckled human lad in his late teens from [[broadmead|Broadmead]]'s commons, taken on for the season as a junior groom at the Remount Yard under Sergeant [[dagny_marren|Dagny Marren]]. He has sandy brown hair and hazel eyes and works the stalls in a coarse undyed wool shirt under a scuffed leather apron.",
+          "A lean, freckled human lad in his late teens from [[broadmead|Broadmead]]'s commons, taken on for the season as a junior groom at the Remount Yard under Knight-Sergeant [[dagny_marren|Dagny Marren]]. He has sandy brown hair and hazel eyes and works the stalls in a coarse undyed wool shirt under a scuffed leather apron.",
           "He was leading the spotted mare Magpie back from the stream crossing when a rattling farm cart tipped a wooden pen fence beside them. The wet lead rope ran through his hands as she bolted uphill onto the open slopes, blistering both palms. He warned you that banging wood spooks her and advised coming up low by her left shoulder."
         ];
         if (truthy(s.bm_mare_finished)) {
           if (String(s.bm_mare_ending) === "returned") {
-            out.push("After you brought Magpie back unharmed to the Remount Yard, Sergeant Marren let him retain his place at the stables.");
+            out.push("After you brought Magpie back unharmed to the Remount Yard, Knight-Sergeant Marren let him retain his place at the stables.");
           } else if (String(s.bm_mare_ending) === "lost") {
-            out.push("After Magpie bolted hurt off the ridge, Sergeant Marren dismissed him from the Remount Yard before supper.");
+            out.push("After Magpie bolted hurt off the ridge, Knight-Sergeant Marren dismissed him from the Remount Yard before supper.");
           }
         }
         return out;

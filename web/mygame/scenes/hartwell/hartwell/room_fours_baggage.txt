@@ -2,14 +2,19 @@
 *comment ROOM FOUR'S BAGGAGE (Hartwell, The Golden Press, level 3+).
 *comment Entry from golden_press.txt (ht_gp_hall) at Dusk or Night while ht_rb_ready and ht_rb_stage = 0.
 *comment Draft: Resources & Quest/drafts/room_fours_baggage.md. Board: Resources & Quest/boards/room_fours_baggage.json.
-*comment BUILT: the hook, the briefing and Room Four.
-*comment NOT BUILT: the common hall with Greta Brent and Martin Crake, the stable yard, the fight, the endings, and the arrival
-*comment   trigger in hartwell.txt that sets ht_rb_ready. Until that trigger exists only dev_hub.txt can reach this file.
-*comment Scenery: generic_town_inn (hall), rb_room4 -> generic_town_inn_room.
+*comment BUILT: the hook, the briefing, Room Four, the common hall with Greta Brent and Martin Crake, the stable yard and the fight.
+*comment The offer lasts the night Renata makes it (ht_rb_night); golden_press.txt lapses it after that.
+*comment NOT BUILT: the endings (after the fight, watch, sold, loss), the town's reactions, and the arrival trigger in hartwell.txt that sets
+*comment   ht_rb_ready. Until that trigger exists only dev_hub.txt can reach this file.
+*comment Scenery: generic_town_inn (hall), rb_room4 -> generic_town_inn_room, rb_yard and the fight -> generic_town_stable.
 *comment ====================================================================================
 
 *label ht_rb_briefing
 *set scenery_subplace ""
+*comment The night of the offer: hours before noon belong to the evening before.
+*set ht_rb_night campaign_day
+*if (clock_hour < 12)
+  *set ht_rb_night - 1
 You step up to the oak counter and glance from the woman by the hearth to the three men by the arch. "Quiet crowd tonight, Renata," you say, keeping your voice low. "Looks like you're waiting for trouble."
 
 Renata keeps her eyes on the half-elf. "Three nights ago a quiet man signed my book as Lukas," she says evenly. "No family name, didn't say his trade. Paid a week's silver up front and hauled a heavy wooden tool chest banded with iron up to Room Four."
@@ -242,6 +247,7 @@ You study the brass hasp and the oak planks. No shimmer, no ward, and no hidden 
   [b](Chest open; visible pry marks left on the hasp)[/b]
 *else
   *set ht_rb_crake_alerted true
+  *set ht_rb_pry_heard true
   The iron staple resists, then gives way all at once with a sharp crack that rings loud through the floorboards. Outside the door, someone's boot scrapes on the landing, then footsteps hurry back downstairs. Somebody heard that.
 
   Inside the cracked lid sits a tray holding worn steel engraving chisels, a sharpening strop, and a small pouch of three silver marks.
@@ -276,11 +282,719 @@ You study the brass hasp and the oak planks. No shimmer, no ward, and no hidden 
 *page_break Head back down to the common hall…
 *goto ht_rb_beat2_arrive
 
-*comment PLACEHOLDER: the next piece replaces this page with the common hall (draft ht_rb_beat2_arrive and ht_rb_beat2_hub).
+*comment ── THE COMMON HALL ── Greta, Crake and closing time.
 *label ht_rb_beat2_arrive
 *set scenery_subplace ""
 [b]◈ THE GOLDEN PRESS[/b]
 *line_break
+Downstairs, the common hall has thinned out for the night. The other guests have gone up to bed.
+
+*goto ht_rb_beat2_hub
+
+*label ht_rb_beat2_hub
+*if (ht_rb_greta_safe)
+  The bench by the fire is empty now.
+*else
+  By the low fire, Greta Brent sits stiffly over her cold mug of tea.
+*if (ht_rb_crake_done)
+  Across the room by the stable arch, Martin Crake leans back and watches the room settle toward closing time.
+*else
+  Across the room by the stable arch, Martin Crake watches the staircase while his two companions nurse untouched cups.
+
+*choice
+  *if (not(ht_rb_greta_done))
+    # Walk over to the fire and talk with Greta Brent. [~15 min]
+      *goto ht_rb_greta
+  *if (not(ht_rb_crake_done))
+    # Sound out Martin Crake and his men by the arch. [~15 min]
+      *goto ht_rb_crake
+  *if ((ht_rb_read_letter) and ((ht_rb_chest_open) and (not(ht_rb_found_stamps))))
+    # Slip back upstairs and lift the loose board. [~10 min]
+      *goto ht_rb_recheck_board
+  *if ((ht_rb_read_letter) and ((not(ht_rb_chest_open)) and (not(ht_rb_found_stamps))))
+    # Slip back upstairs and force the chest for the bundle. [~10 min]
+      *goto ht_rb_recheck_force
+  # Wait for closing time and see Crake's men out.
+    *goto ht_rb_closing
+  *if (ht_rb_heard_plan)
+    # Slip out and pull the hay-loft ladder before closing.
+      *goto ht_rb_ladder
+  *if (not(ht_rb_heard_plan))
+    # Walk the stable yard while there's still lamplight.@{show_stat_hints  [Perception DC 13]|}
+      *goto ht_rb_walk
+
+*comment One clock advance for this quest. rb_mins: minutes to pass. rb_call: the replay guard's id.
+*label ht_rb_clock
+*params rb_mins rb_call
+*set hours_to_pass 0
+*set minutes_to_pass rb_mins
+*set time_advance_call_id rb_call
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label ht_rb_greta
+*set met_greta_brent true
+*gosub ht_rb_clock 15 "ht_rb_greta"
+*if (ht_rb_greta_seen)
+  Greta looks up from her mug as you take the bench across from her again.
+*else
+  *set ht_rb_greta_seen true
+  Up close, Greta Brent is a spare human woman in her late twenties with tired brown eyes, dark hair braided tight under a plain wool kerchief, and hands chapped red from the road. She pulls her mug closer as you sit across from her.
+
+  "Renata tells me you came all the way down from Dunmow for your brother's tool chest," you say quietly. "Sorry about Lukas. That's rough news to walk into after a day on a cart."
+
+  Her fingers tighten around the stoneware. "He wasn't a drunk," she says, voice low and clipped. "Lukas didn't even drink. All I want is our father's chisels out of Room Four so I can take them home before the steward auctions them off."
+
+  *if (ht_rb_found_stamps)
+    "I've been up in Room Four, Greta," you tell her softly. "Your father's chisels are on the top tray. It's what Lukas hid under the bottom board that probably got him killed."
+  *elseif (ht_rb_found_slip)
+    "Your brother didn't owe Crake money, Greta," you say quietly, showing her the folded work slip. "Someone signed 'M.C.' paid him ten silver up front for two steel coin-stamps. Tell me what brought you down here tonight."
+  *else
+    "Three men across the room are ready to break doors for that chest," you say evenly. "Nobody rides down from Dunmow with two hired toughs over a tray of old chisels. Tell me the whole of it."
+
+*choice
+  # Appeal to her gently to trust you, so she gets home safe.@{show_stat_hints  [Persuasion DC 13]|}
+    *goto ht_rb_greta_pers
+  # Watch her hands and call out what she's hiding in her cuff.@{show_stat_hints  [Insight DC 13]|}
+    *goto ht_rb_greta_ins
+  # Tell her bluntly Crake's men will kill her next if she stays stubborn.@{show_stat_hints  [Intimidation DC 14]|}
+    *goto ht_rb_greta_intim
+  # Leave her to her tea for now.
+    "Take a minute to think it over," you say, standing up from the bench. "I'll be right across the room."
+
+    *goto ht_rb_beat2_hub
+
+*label ht_rb_greta_pers
+*set ht_rb_greta_done true
+*gosub_scene dice_engine roll_skill_check 13 "persuasion" "" "" "" "" ""
+*if (check_success)
+  "I'm not here to steal your father's tools," you tell her quietly. "Renata hired me to stop Crake's men from tearing this place apart. If you tell me what you know, I'll get you and that chest out of Hartwell whole."
+
+  Greta looks at you for a long moment, then lets out a shaky breath and draws a folded, creased slip of paper from inside her cuff.
+
+  *goto ht_rb_greta_letter
+*goto ht_rb_greta_fail
+
+*label ht_rb_greta_ins
+*set ht_rb_greta_done true
+*gosub_scene dice_engine roll_skill_check 13 "insight" "" "" "" "" ""
+*if (check_success)
+  You don't argue. You watch her left thumb brush the inside of her wool cuff twice, checking the stiff edge of folded paper tucked against her wrist.
+
+  "You've got a letter in your sleeve," you say softly. "From Lukas, isn't it? Show me before Crake notices your hands shaking."
+
+  Greta freezes, her breath catching, then slowly draws the creased slip of paper from her cuff and lays it between you.
+
+  *goto ht_rb_greta_letter
+*goto ht_rb_greta_fail
+
+*label ht_rb_greta_intim
+*set ht_rb_greta_done true
+*gosub_scene dice_engine roll_skill_check 14 "intimidation" "" "" "" "" ""
+*if (check_success)
+  You lean forward, keeping your voice low and flat. "Look over your shoulder, Greta. Those three men left your brother in a ditch outside the gate. If you keep playing deaf, they won't stop at taking the chest. Tell me what brought you here before tonight gets us both killed."
+
+  Color drains from her cheeks. After a sharp breath, she pulls a folded, creased slip of paper out of her cuff and pushes it across the oak.
+
+  *goto ht_rb_greta_letter
+*goto ht_rb_greta_fail
+
+*label ht_rb_greta_letter
+*set ht_rb_read_letter true
+*set ht_rb_greta_safe true
+"A northbound grain carter slipped this under my door yesterday morning," she whispers. "Two hours earlier, Crake's men had come banging on my street asking where Lukas went. I didn't wait a week. I rode the next supply cart south to warn him, and walked in two days too late."
+
+You smooth the hasty handwriting open:
+
+[i]Greta, I took bad work from dangerous men in Dunmow. I'm lying low at The Golden Press in Hartwell till an eastbound wagon rolls past, then I'm heading to Port Valen to board a ship to the Southlands. Don't come after me. Wait a week till I'm clear, then go to Hartwell and claim Father's chest from Room Four. Keep his chisels, lift the loose board under the tray, and hide or throw away the oilcloth bundle before those men or the bailiffs ever see it.[/i]
+
+"I don't even know what's wrapped in that cloth," Greta says, blinking back tears. "Only that it got him killed."
+
+"Then stay out of sight tonight," you tell her. "Renata has a pantry behind the kitchen with a bolt on the door. Lock yourself in until I knock."
+
+Greta folds the note away and nods once. Minutes later she slips behind Renata's counter and out of sight.
+
+[b](Lukas's letter read; Greta safely out of harm's way)[/b]
+
+*goto ht_rb_beat2_hub
+
+*label ht_rb_greta_fail
+"I don't know you at all," Greta says coldly, her jaw set and her cloak pulled tighter round her shoulders. "You're just another stranger asking after my brother's things. I'll wait right here until morning."
+
+She turns her face back toward the embers and refuses to say another word.
+
+[b](Greta stays out in the open hall)[/b]
+
+*goto ht_rb_beat2_hub
+
+*label ht_rb_recheck_board
+*set ht_rb_found_stamps true
+*set ht_rb_holding_stamps true
+*gosub ht_rb_clock 10 "ht_rb_recheck_board"
+Knowing where to look from Lukas's note, you slip back upstairs, lift the chisel tray out of the open chest, and work the thin bottom board clear. Inside lies the heavy oilcloth bundle: two thick steel coin-stamps carved backward with House Gault's horse, wrapped beside six silver-washed copper blanks. You tuck the bundle into your pack and go back downstairs.
+
+[b](Contraband uncovered and in your pack)[/b]
+
+*goto ht_rb_beat2_hub
+
+*label ht_rb_recheck_force
+*set ht_rb_chest_open true
+*set ht_rb_chest_pried true
+*set ht_rb_crake_alerted true
+*set ht_rb_pry_heard true
+*set ht_rb_found_stamps true
+*set ht_rb_holding_stamps true
+*gosub ht_rb_clock 10 "ht_rb_recheck_force"
+Knowing what Lukas hid from Greta's note, you slip back upstairs and heave the brass hasp clean off the chest with a sharp crack that carries through the floor. Footsteps pause out on the landing before retreating downstairs. Quickly, you lift the chisel tray, pry up the loose bottom board, and tuck the oilcloth bundle of carved steel coin-stamps and copper blanks into your pack before locking the room behind you.
+
+[b](Contraband in your pack; Crake alerted to tampering)[/b]
+
+*goto ht_rb_beat2_hub
+
+*label ht_rb_crake
+*set met_martin_crake true
+*set ht_rb_crake_done true
+*gosub ht_rb_clock 15 "ht_rb_crake"
+Near the stable arch sits Martin Crake: a lean half-elf in his late thirties with pale skin, a thin white scar running down his jaw, and straight dark hair tied at the collar. He wears a dark wool coat with brass buttons. Beside him sit two broad-shouldered human toughs in scarred leather coats, one eyeing the front door and the other watching the stairs.
+
+How do you play him?
+
+*choice
+  # Sit down, ask to see his debt paper, and study him.@{show_stat_hints  [Investigation / Insight DC 13]|}
+    *goto ht_rb_crake_read
+  # Slip up the landing and eavesdrop.@{show_stat_hints  [Stealth DC 14]|}
+    *goto ht_rb_crake_stealth
+  *if (known_minor_illusion)
+    # [Minor Illusion] Toss a noise upstairs to make them talk.@{show_stat_hints  [Arcana DC 12]|}
+      *goto ht_rb_crake_mi
+  *if (known_message)
+    # [Message] Rattle the guard with a whisper to make them talk.@{show_stat_hints  [Arcana DC 12]|}
+      *goto ht_rb_crake_msg
+  *if ((ht_rb_found_stamps) or (ht_rb_found_slip))
+    # Confront him straight out with what you found upstairs.
+      *goto ht_rb_crake_threat
+
+*label ht_rb_crake_read
+*gosub_scene dice_engine roll_skill_check 13 "investigation" "" "insight" "" "" ""
+*if (check_success)
+  You pull out a stool near the arch. "Renata says you've got a forty-silver claim on Room Four," you say easily. "Mind if I look at the paper?"
+
+  Crake gives a tight smile and slides a folded sheet across the wood. One glance confirms Renata's doubt: no steward's mark, no witness signature, just forty silver marks written in fresh ink.
+  *if (ht_rb_found_slip)
+    The sharp, slanted handwriting matches the "M.C." work slip from Lukas's pack letter for letter.
+
+  As Crake reaches back for his cup, his dark wool cuff rides up an inch, showing three raw, scabbing fingernail scratches across the back of his wrist, about two days old.
+
+  *if (ht_rb_found_slip)
+    "Same hand as the work slip in Lukas's pack," you say evenly, pushing the note across to him. "Fifty silver on delivery, ten up front. And those look like fresh nail marks on your wrist."
+  *else
+    "Bogus paper for forty silver," you remark, letting it drop on the table. "And those look like two-day-old fingernail scratches on your wrist."
+
+  The smile drops off Crake's face. He glances once at his two men, then leans in close.
+
+  *goto ht_rb_crake_threat
+*set ht_rb_crake_alerted true
+You pull out a stool and ask to see his debt paper. Crake folds the sheet before your eyes can settle on a single line and tucks it smoothly into his coat, his sleeves drawn neat over both wrists.
+
+"My business is with the innkeeper, friend," he says smoothly, taking a slow measure of your face and hands. "Unless you've got forty silver marks to settle Lukas's debt yourself, go back to your supper."
+
+He gives you nothing, and his two men don't take their eyes off you as you stand up.
+
+[b](Crake stays in cover and is now watching you closely)[/b]
+
+*goto ht_rb_beat2_hub
+
+*label ht_rb_crake_stealth
+*gosub_scene dice_engine roll_skill_check 14 "stealth" "" "" "" "" ""
+*if (check_success)
+  You slip into the shadow at the top of the stairs above the arch, holding your breath while the lanterns hiss below. Crake's voice carries clean up the stairwell.
+
+  "The Myriad paid fifty silver for those stamps," Crake mutters sharply to his two men. "I'm not riding back to Dunmow empty-handed because some terrified carver left his key at the desk. Soon as Renata puts us out at midnight, we slip back through the stable yard, put the bowman up on the hay-loft ledge, and break Room Four's bolt."
+
+  You slip back downstairs unseen before any of them glances up.
+
+  *goto ht_rb_plan_heard
+*goto ht_rb_crake_caught
+
+*label ht_rb_crake_mi
+*gosub_scene dungeon dg_spell_source "minor_illusion" "Minor Illusion" 0 "cantrip"
+*gosub_scene dungeon dg_spell_cast "minor_illusion"
+*gosub_scene dice_engine roll_skill_check 12 "arcana" "" "" "" "" ""
+*if (check_success)
+  From the dark upper landing you flick a silent finger, conjuring the sharp scrape of a heavy chest dragging across the floorboards inside Room Four.
+
+  All three heads snap up at once. "Easy, you idiot," Crake hisses, catching his man's arm before he can stand. "The Myriad paid fifty silver for those stamps, and I'm not riding back to Dunmow with watchmen on my tail. Wait till Renata locks up. Put the bowman on the hay-loft ledge in the yard, then we come in the back door and break Room Four's bolt."
+
+  You drift back clear of the landing, having caught every word.
+
+  *goto ht_rb_plan_heard
+*goto ht_rb_crake_caught
+
+*label ht_rb_crake_msg
+*gosub_scene dungeon dg_spell_source "message" "Message" 0 "cantrip"
+*gosub_scene dungeon dg_spell_cast "message"
+*gosub_scene dice_engine roll_skill_check 12 "arcana" "" "" "" "" ""
+*if (check_success)
+  From the shadow of the stair you murmur a low, urgent whisper straight into the bigger thug's ear with Message, warning him someone is at the door upstairs.
+
+  The thug jerks around toward the steps, knocking his stool loud on the flags. "Sit down, you idiot," Crake hisses under his breath. "The Myriad paid fifty silver for those stamps, and I'm not drawing watchmen before closing. Wait till Renata puts us out. Put the bowman on the hay-loft ledge in the yard, then we come in the back door and break Room Four's bolt."
+
+  You slip clear of the stairs, having heard every word.
+
+  *goto ht_rb_plan_heard
+*goto ht_rb_crake_caught
+
+*label ht_rb_plan_heard
+*set ht_rb_knows_myriad true
+*set ht_rb_heard_plan true
+*if (ht_rb_crake_alerted)
+  [b](The Myriad uncovered; exact yard plan overheard, but Crake is on guard)[/b]
+*else
+  [b](The Myriad uncovered; exact yard plan overheard, advantage on a yard ambush)[/b]
+
+*goto ht_rb_beat2_hub
+
+*label ht_rb_crake_caught
+*set ht_rb_knows_myriad true
+A floorboard groans sharply underfoot on the landing. Crake's head snaps up at once, pale eyes locking straight onto you in the shadow. He rises unhurriedly and meets you at the foot of the stairs while his two men shift to block the arch.
+
+"Listening on stairs is a quick way to break a rib," Crake says softly, his polite act gone. "I work for The Myriad out of Dunmow, friend. Stay out of our business in Hartwell tonight, and we'll pretend we never saw your face."
+
+[b](Crake spotted you on the stairs; The Myriad uncovered)[/b]
+
+*choice
+  *if ((ht_rb_found_stamps) or (ht_rb_found_slip))
+    # Push back with what you found in Room Four.
+      *set ht_rb_crake_alerted true
+      *goto ht_rb_crake_threat
+  # Play dumb and claim you were heading to your own room.@{show_stat_hints  [Deception DC 13]|}
+    *goto ht_rb_crake_bluff
+  # Step back without giving anything away.
+    *set ht_rb_crake_alerted true
+    You hold his stare for a beat, then turn toward the hall without another word. Crake's eyes follow you until you sit down.
+
+    [b](Crake is now on guard)[/b]
+
+    *goto ht_rb_beat2_hub
+
+*label ht_rb_crake_bluff
+*gosub_scene dice_engine roll_skill_check 13 "deception" "" "" "" "" ""
+*if (check_success)
+  "Easy," you say, showing him two empty hands. "My room's down the hall and I left my oil flask upstairs. Keep your Dunmow business to yourself."
+
+  Crake holds your gaze for a moment, then lets his shoulders drop a fraction and steps aside from the stairs. "See that you keep walking, then."
+
+  [b](Bluff worked: Crake takes you for a passing guest)[/b]
+
+  *goto ht_rb_beat2_hub
+*set ht_rb_crake_alerted true
+"Just checking on my room," you say smoothly, keeping your voice light.
+
+Crake doesn't buy a word of it. "Sure you were," he murmurs, nodding once to his two men before stepping back toward the arch. All three keep their eyes on you for the rest of the evening.
+
+[b](Crake is now on guard)[/b]
+
+*goto ht_rb_beat2_hub
+
+*label ht_rb_crake_threat
+*set ht_rb_knows_myriad true
+*set ht_rb_offered_buyout true
+Crake drops every trace of his debt-collector act. His voice stays low so the rest of the room hears nothing.
+
+"Let's stop wasting each other's evening," Crake says flatly. "You're standing between The Myriad and property we paid for in Dunmow. Lukas took our advance, tried to run off with two steel coin-stamps belonging to my employers, and found out what happens when you cheat the guild."
+*if (ht_rb_pry_heard)
+  He tilts his head slightly toward the ceiling. "And my man on the landing already heard someone working that chest upstairs."
+
+He meets your eyes levelly. "You've got two choices, friend. Walk away fifteen silver marks richer when you hand me that oilcloth bundle in the stable yard after midnight. Nobody gets hurt, and Renata stays out of it. Or make yourself The Myriad's problem, and see how long you stay healthy in the Vale."
+
+[b](The Myriad uncovered; Crake offers 15 Silver Marks for the coin-stamps)[/b]
+
+*choice
+  # Pretend to agree so you can spring a trap in the yard.
+    *set ht_rb_feigned_deal true
+    "Fifteen silver beats bleeding for an innkeeper," you say evenly, keeping your face calm. "Meet me by the water trough in the yard after midnight. I'll bring the oilcloth bundle down."
+
+    Crake studies you, then gives a short nod. "Smart man. Don't try anything cute in the dark."
+
+    *if (ht_rb_crake_alerted)
+      [b](Crake expects a handover in the yard, but he is on guard)[/b]
+    *else
+      [b](Crake expects a handover in the yard; advantage on a yard ambush)[/b]
+
+    *goto ht_rb_beat2_hub
+  # Tell him you'll bring the bundle out to the yard for 15 marks.
+    "Fifteen silver marks in clean coin," you tell him flatly. "After midnight, I'll meet you beside the water trough in the yard with the bundle."
+
+    Crake gives a thin smile. "Good. You'll walk out richer and whole."
+
+    *goto ht_rb_beat2_hub
+  # Tell him to take his guild threats back to Dunmow.
+    "Your guild paid for fake coin and left a man dead in a ditch," you say, looking him straight in the eye. "You aren't getting that chest."
+
+    Crake's mouth tightens along his white scar. "Suit yourself," he murmurs, stepping back toward his two men. "Long night ahead."
+
+    *goto ht_rb_beat2_hub
+
+*label ht_rb_ladder
+*set ht_rb_ladder_pulled true
+You slip out through the kitchen while Crake's men are busy with their mugs. The hay-loft ladder is heavier than it looks, but you lift it off its hooks and lay it flat behind the straw bales at the far end of the stalls. Anyone who wants that ledge tonight will have to find it first.
+
+[b](Ladder pulled: Crake's bowman starts on the cobbles)[/b]
+
+*goto ht_rb_closing
+
+*label ht_rb_walk
+*gosub_scene dice_engine roll_skill_check 13 "perception" "" "" "" "" ""
+*if (check_success)
+  *set ht_rb_yard_scouted true
+  You step out through the kitchen and pace the court by lamplight. One cobble rocks loose beside the water trough, and the unhitched travel cart by the wagon bay throws a shadow deep enough to hide a crouching fighter. You mark both and go back inside.
+
+  *if (ht_rb_crake_alerted)
+    [b](Yard scouted, but Crake is on guard: no advantage on an ambush)[/b]
+  *else
+    [b](Yard scouted: advantage on a yard ambush)[/b]
+*else
+  You step out through the kitchen and take a turn round the court. A bay gelding snorts at you from the nearest stall, and the shadows past the lamp all look much alike. You go back inside knowing little more than before.
+
+*goto ht_rb_closing
+
+*label ht_rb_closing
+*comment Closing time is just after midnight. A clock already past midnight only moves on a quarter hour.
+*temp rb_close_mins 15
+*if (clock_hour >= 12)
+  *set rb_close_mins ((((24 - clock_hour) * 60) - clock_minute) + 15)
+*gosub ht_rb_clock rb_close_mins "ht_rb_closing"
+Past midnight, the taproom fire burns down to ash and Renata calls closing time. Crake and his two men finish their mugs without argument and file out onto Hartwell's quiet cobbles. Renata drops the heavy oak bar across the street door and turns to you, pale-grey eyes sharp.
+
+"Front door's barred and the shutters are latched," she says low. "The only way into my house tonight is through the stable yard and the kitchen entry behind the arch. If Crake is coming for Room Four, that's where he'll come."
+
+*if (not(ht_rb_greta_safe))
+  Behind you by the dead hearth, Greta Brent refuses to move, watching every step you take toward the yard door.
+
+*page_break Step out into the stable yard…
+*goto ht_rb_yard
+
+*comment ── THE STABLE YARD ── Meeting Crake's crew, and the fight.
+*comment ht_rb_opening: how the fight starts. cart (Crake down 6 HP), grease, web, alarm: the crew is caught at the arch and the bowman never takes the loft.
+*comment failed: the crew has Enemy Advantage. direct: a plain start.
+*label ht_rb_yard
+*set ht_rb_stage 2
+*set scenery_subplace "rb_yard"
+[b]◈ THE GOLDEN PRESS: STABLE YARD[/b]
+*line_break
+The cobbled stable court lies quiet and empty for the moment. Horses shift inside the covered timber stalls beside the long stone water trough and the roofed wagon bay, with the hay-loft ledge running above the stalls.
+*if (ht_rb_ladder_pulled)
+  The ladder lies hidden behind the straw bales, leaving the ledge out of easy reach.
+*else
+  A narrow ladder climbs up to the ledge.
+
+*if (weather_severity >= 3)
+  Gale wind hammers over the limestone walls. The heavy yard shutters stand barred tight, leaving only the narrow postern door in the side wall as a way in from the alley.
+*elseif (weather = "Rain")
+  Steady rain drums across the cobbles and ripples the water trough while dark alley shadows press right up to the outer yard arch.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow ticks on the cobbles and skins the water trough, and the outer arch is a black gap onto the side lane.
+*elseif (weather = "Fog")
+  Fog lies low across the court and swallows the far stalls, the outer arch no more than a darker patch within it.
+*elseif (weather = "Clear")
+  Cold starlight lays crisp shadows across the court and the dark outer arch opening on the side lane.
+*else
+  Cloud hides the stars, and one lamp by the kitchen door lights the court as far as the outer arch.
+
+*temp rb_proof false
+*if ((ht_rb_found_stamps) or (ht_rb_found_slip))
+  *set rb_proof true
+*if (rb_proof)
+  Calling the north gate watch would spare you a three-on-one fight, though once the sergeant sees what came out of Room Four, he will take Lukas's chest as evidence and haul Greta into Hartwell Hall for questioning.
+*else
+  Calling the north gate watch would spare you a three-on-one fight, though once watchmen enter the yard, they will search Room Four, take Lukas's chest as evidence, and haul Greta into Hartwell Hall for questioning.
+
+You have a few quiet minutes before Crake and his two men make their move. How do you meet them?
+
+*temp rb_amb_adv false
+*if (((ht_rb_yard_scouted) or ((ht_rb_heard_plan) or (ht_rb_feigned_deal))) and (not(ht_rb_crake_alerted)))
+  *set rb_amb_adv true
+*gosub_scene dungeon dg_spell_source "grease" "Grease" 0 "spell"
+*temp rb_gr_can dg_ss_can
+*temp rb_gr_tag dg_ss_tag
+*comment Web is a 2nd-level spell and the shared helper only pays with 1st-level slots, so it is gated and paid here.
+*gosub_scene combat_spells refresh_slot_left
+*temp rb_web_can false
+*if ((known_web) and (slot_left_2 > 0))
+  *set rb_web_can true
+*gosub_scene dungeon dg_spell_source "alarm" "Alarm" 0 "ritual"
+*temp rb_al_can dg_ss_can
+*temp rb_al_tag dg_ss_tag
+
+*choice
+  *if (rb_amb_adv)
+    # Hide behind the cart and ambush them as they enter.@{show_stat_hints  [Stealth / Survival DC 14, advantage]|}
+      *set advantage true
+      *goto ht_rb_ambush
+  *if (not(rb_amb_adv))
+    # Hide behind the cart and ambush them as they enter.@{show_stat_hints  [Stealth / Survival DC 14]|}
+      *goto ht_rb_ambush
+  *if (rb_gr_can)
+    # Coat the narrow entry in slick grease before they arrive. [${rb_gr_tag}]
+      *goto ht_rb_grease
+  *if (rb_web_can)
+    # Fill the narrow entry with sticky strands when they step in. [Web, uses a 2nd-level spell slot]
+      *goto ht_rb_web
+  *if (rb_al_can)
+    # Lay an alarm ward across the entry to catch them off guard. [${rb_al_tag}]
+      *goto ht_rb_alarm
+  *if (rb_proof)
+    # Fetch the north gate watch with your proof. [~20 min]@{show_stat_hints  [Persuasion DC 12]|}
+      *goto ht_rb_watch
+  *if (not(rb_proof))
+    # Fetch the north gate watch on your word alone. [~20 min]@{show_stat_hints  [Persuasion DC 15]|}
+      *goto ht_rb_watch
+  # Wait openly under the stone arch and block the back door.
+    *goto ht_rb_direct
+  *if ((ht_rb_found_stamps) and (ht_rb_offered_buyout))
+    # Wait by the trough with the bundle for 15 marks. [No Fight]
+      *goto ht_rb_sold
+
+*label ht_rb_ambush
+*gosub_scene dice_engine roll_skill_check 14 "stealth" "" "survival" "" "" ""
+*if (check_success)
+  *set ht_rb_opening "cart"
+  You settle quiet behind an unhitched travel cart beside the wagon bay. Ten minutes later,
+  *if (weather_severity >= 3)
+    iron scrapes softly on the narrow postern door and Crake slips through with his two men hunched against the storm.
+  *else
+    three dark figures file quietly through the outer yard arch onto the cobbles.
+  *if (not(ht_rb_greta_safe))
+    Behind you, the inn's back door cracks open an inch as Greta peers out into the court.
+
+  *if (ht_rb_ladder_pulled)
+    You hold still while the bowman casts about for the missing ladder. With his back turned, you strike cleanly out of the shadow.
+  *else
+    You hold still until the bowman sets one boot on the hay-loft ladder. Before he can climb, you strike cleanly out of the shadow.
+  You catch Crake across the shoulder and send the bowman sprawling onto the cobbles. Crake curses fiercely and draws his knives as his bruiser charges in.
+
+  [b](Ambush succeeded: Crake starts down 6 HP, bowman kept off High Ground, you act first)[/b]
+
+  *page_break Fight Crake and his men…
+  *goto ht_rb_fight
+*set ht_rb_opening "failed"
+You crouch beside the stone water trough waiting for them. Ten minutes later,
+*if (weather_severity >= 3)
+  the postern door eases open and Crake's crew slips in against the wind.
+*else
+  Crake and his two men slip through the outer arch onto the cobbles.
+A loose cobble shifts beneath your heel, and a bay gelding in the nearest stall stamps loud against its planks. Crake snaps round without hesitating. "On the trough! Drop him!" He and the man with the mace charge straight across the court.
+*if (ht_rb_ladder_pulled)
+  Behind them, the bowman looks for the ladder, curses, and draws from the open cobbles.
+*else
+  Behind them, the bowman swarms up the ladder onto the hay-loft ledge.
+
+[b](Combat begins with Enemy Advantage)[/b]
+
+*page_break Defend yourself…
+*goto ht_rb_fight
+
+*label ht_rb_grease
+*set ht_rb_opening "grease"
+*comment The last source call above was Alarm, so ask again before paying.
+*gosub_scene dungeon dg_spell_source "grease" "Grease" 0 "spell"
+*gosub_scene dungeon dg_spell_cast "grease"
+Minutes later,
+*if (weather_severity >= 3)
+  the narrow postern door eases inward and Crake steps into the court with his two men right behind him.
+*else
+  Crake and his two men step quietly under the outer stone arch onto the cobbles.
+The moment their boots clear the threshold, you speak a sharp word and flick your fingers across the ground. Slick grease spreads instantly under their heels, and Crake staggers back cursing.
+*if (ht_rb_ladder_pulled)
+  The bowman slides about with no ladder to reach for.
+*else
+  The bowman skids to a stop well short of the ladder.
+
+[b](Grease underfoot where they stand; bowman kept off High Ground, you act first)[/b]
+
+*page_break Press your advantage…
+*goto ht_rb_fight
+
+*label ht_rb_web
+*set ht_rb_opening "web"
+*if (not(ht_rb_web_paid))
+  *set ht_rb_web_paid true
+  *gosub_scene combat_spells spend_slot_from 2
+Minutes later,
+*if (weather_severity >= 3)
+  the narrow postern door eases inward and Crake steps into the court with his two men right behind him.
+*else
+  Crake and his two men step quietly under the outer stone arch onto the cobbles.
+The instant they crowd the entry, you cast Web across the narrow gap. Thick sticky strands erupt around all three and break their formation wide open.
+*if (not(ht_rb_ladder_pulled))
+  The bowman's ladder is on the far side of the mess.
+
+[b](Web across the entry where they stand; bowman kept off High Ground, you act first)[/b]
+
+*page_break Press your advantage…
+*goto ht_rb_fight
+
+*label ht_rb_alarm
+*set ht_rb_opening "alarm"
+*temp rb_al_cost ""
+*gosub_scene dungeon dg_spell_source "alarm" "Alarm" 0 "ritual"
+*set rb_al_cost dg_ss_cost
+*gosub_scene dungeon dg_spell_cast "alarm"
+*if (rb_al_cost = "ritual")
+  *gosub ht_rb_clock 10 "ht_rb_alarm_ritual"
+You trace the quiet ward of Alarm across the entry stones and step back into the shadow of the wagon bay. Minutes later,
+*if (weather_severity >= 3)
+  the postern latch lifts and Crake slips inside with his two men.
+*else
+  Crake and his two men step softly through the outer arch.
+Your ward snaps awake with a sharp chime in your mind while you knock an iron bucket off the cart rail at the exact same instant. Horses stamp loud in the stalls, the bowman stumbles back in surprise, and you move before Crake can set his feet.
+
+[b](Alarm ambush succeeded: bowman kept off High Ground, you act first)[/b]
+
+*page_break Press your advantage…
+*goto ht_rb_fight
+
+*label ht_rb_watch
+*gosub ht_rb_clock 20 "ht_rb_watch"
+*temp rb_watch_dc 15
+*if ((ht_rb_found_stamps) or (ht_rb_found_slip))
+  *set rb_watch_dc 12
+*gosub_scene dice_engine roll_skill_check rb_watch_dc "persuasion" "" "" "" "" ""
+*if (check_success)
+  *set ht_rb_crake_alive true
+  You slip quickly down the back lane to the north cart gate.
+  *if (ht_rb_found_stamps)
+    One look at the carved steel coin-stamps in your oilcloth bundle brings the watch sergeant straight off his stool.
+  *elseif (ht_rb_found_slip)
+    One look at the "M.C." work slip for counterfeit coin-stamps brings the watch sergeant straight off his stool.
+  *else
+    You lay out the dead guest from the north gate ditch and three armed strangers prowling The Golden Press, talking hard until the watch sergeant grunts and waves four halberdiers into line.
+
+  You lead the patrol quietly back around the alley wall just as Crake's crew slips into the yard. Stepping into the lamplight under the arch, you keep Crake talking long enough for iron boots to close off the lane behind him.
+  *if (roll_boon_used = "thaumaturgy")
+    Your voice rolls booming off the limestone yard walls, pinning all three men in their tracks as hooded lanterns flare from both ends of the court.
+
+  "Drop the steel, Crake," the watch sergeant barks, four halberd points leveling across the cobbles. "Now."
+
+  Crake glances from the hay-loft ledge to the halberds sealing the arch. Slowly, jaw clenched tight along his scar, he opens his fingers and lets his knives clatter onto the stone. His two men follow a moment later. Nobody draws a blade, and the yard stays quiet.
+
+  *goto ht_rb_unbuilt
+*set ht_rb_opening "failed"
+You hurry down the back lane to the north gate and talk two skeptical watchmen into walking back with you, arriving just as Crake's crew enters the stable court. You step under the arch to stall them, but a watch lantern glints too early through the alley slats. Crake catches the light at once. "Watch! Cut him down and break for the gate!" His bowman draws and Crake lunges straight at you before the watchmen can reach the yard.
+
+[b](Combat begins with Enemy Advantage)[/b]
+
+*page_break Hold the arch…
+*goto ht_rb_fight
+
+*label ht_rb_direct
+*set ht_rb_opening "direct"
+You plant yourself squarely under the stone arch in front of the inn's back door, your ${weapon_prose} ready. Minutes later,
+*if (weather_severity >= 3)
+  iron scrapes on the narrow postern door and Crake slips through with his two men hunched against the storm.
+*else
+  Crake and his two men step through the outer arch onto the cobbles and stop short when they see you waiting.
+*if (not(ht_rb_greta_safe))
+  Behind you, the back door cracks open as Greta peers out with wide eyes.
+
+"Room Four stays shut," you tell Crake evenly. "Turn around and walk out the gate while you still can."
+
+Crake's pale eyes go cold. He slides a second narrow blade from his sleeve and nods once to his men. "Take him."
+
+*page_break Face Crake and his men…
+*goto ht_rb_fight
+
+*label ht_rb_sold
+*if (not(ht_rb_holding_stamps))
+  *set ht_rb_holding_stamps true
+  Before stepping into the dark court, you slip back up to Room Four and fetch the wrapped oilcloth bundle out from beneath the loose board.
+
+*comment PLACEHOLDER: the endings piece replaces this with draft ht_rb_end_sold.
+*goto ht_rb_unbuilt
+
+*comment The fight. Lane: the player starts at 3, the crew at Close is 4, the hay-loft ledge is 5, the trough and wagon are 2.
+*label ht_rb_fight
+*set scenery_combat_place "generic_town_stable"
+*set combat_player_can_die true
+*set combat_is_nonlethal false
+*set combat_open_sky true
+*set combat_no_morale true
+*set combat_no_flee false
+*set combat_terrain_layout "fixed"
+*set combat_terrain1_type "chokepoint"
+*set combat_terrain1_position 3
+*set combat_terrain2_type "cover"
+*set combat_terrain2_position 2
+*comment Caught at the arch: the bowman starts beside the others. Otherwise he opens at Mid-Range, on the ledge while the ladder is up.
+*temp rb_caught false
+*if (((ht_rb_opening = "cart") or (ht_rb_opening = "grease")) or ((ht_rb_opening = "web") or (ht_rb_opening = "alarm")))
+  *set rb_caught true
+*if ((not(rb_caught)) and (not(ht_rb_ladder_pulled)))
+  *set combat_terrain3_type "high_ground"
+  *set combat_terrain3_position 5
+*if (ht_rb_opening = "grease")
+  *set combat_terrain4_type "grease"
+  *set combat_terrain4_position 4
+  *set combat_terrain4_owner "combat_player_"
+  *set combat_terrain4_until 11
+*if (ht_rb_opening = "web")
+  *set combat_terrain4_type "web"
+  *set combat_terrain4_position 4
+*if (ht_rb_opening = "failed")
+  *set combat_enemy_advantage true
+*set combat_lib_1 "knifeman"
+*set combat_enemy_name_override "Martin Crake"
+*set combat_enemy_epithet_override "Crake"
+*set combat_enemy_hp_override 34
+*if (ht_rb_opening = "cart")
+  *set combat_enemy_hp_override 28
+*set combat_enemy_max_hp_override 34
+*set combat_enemy_ac_override 15
+*set combat_enemy_atk_override 6
+*set combat_enemy_ability_1_override "offhand_knife"
+*set combat_enemy_range 1
+*set combat_lib_2 "maceman"
+*set combat_enemy2_name_override "Crake's Bruiser"
+*set combat_enemy2_epithet_override "the bruiser"
+*set combat_enemy2_hp_override 24
+*set combat_enemy2_ac_override 13
+*set combat_enemy2_atk_override 5
+*set combat_enemy2_range 1
+*set combat_lib_3 "archer"
+*set combat_enemy3_name_override "Crake's Bowman"
+*set combat_enemy3_epithet_override "the bowman"
+*set combat_enemy3_hp_override 18
+*set combat_enemy3_ac_override 13
+*set combat_enemy3_atk_override 5
+*set combat_enemy3_range 2
+*if (rb_caught)
+  *set combat_enemy3_range 1
+*gosub_scene combat fight_library
+*set scenery_combat_place ""
+*if (combat_outcome = "victory")
+  *goto ht_rb_after_fight
+*if (combat_outcome = "fled")
+  *goto ht_rb_fled
+*set death_cause "combat"
+*goto_scene death death_screen
+
+*label ht_rb_after_fight
+Stillness settles back over the cobbled yard save for the nervous stamping of the horses in their stalls. Martin Crake lies motionless beside the stone water trough, his dark wool coat torn open, both of his hired toughs down beside the arch.
+
+*comment PLACEHOLDER: the endings piece carries on from here (draft ht_rb_after_fight).
+*goto ht_rb_unbuilt
+
+*label ht_rb_fled
+You vault past the stone trough and break hard down the dark alley toward Hartwell's main street as boots hammer through the back door behind you and a sharp wooden crack echoes from Room Four.
+
+*comment PLACEHOLDER: the endings piece carries on to draft ht_rb_end_loss.
+*goto ht_rb_unbuilt
+
+*label ht_rb_unbuilt
 [i]The rest of this quest is not built yet.[/i]
 
 *choice

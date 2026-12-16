@@ -31,13 +31,25 @@
   *set gp_state "dusk"
 *temp gp_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
 *comment ROOM FOUR'S BAGGAGE hook (hartwell/hartwell/room_fours_baggage.txt): the tell replaces the street layer while the offer is live.
+*comment Renata's offer lasts the night she makes it. Hours before noon belong to the evening before.
+*temp gp_rb_night campaign_day
+*if (clock_hour < 12)
+  *set gp_rb_night - 1
+*temp gp_rb_lapse_now false
+*if ((ht_rb_night > 0) and ((ht_rb_stage = 0) and (not(ht_rb_lapsed))))
+  *if ((not(ht_rb_night = gp_rb_night)) or (((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")))
+    *set ht_rb_lapsed true
+    *set gp_rb_lapse_now true
 *temp gp_rb_live false
-*if (((ht_rb_ready) and (ht_rb_stage = 0)) and ((time_period = "Dusk") or (time_period = "Night")))
+*if (((ht_rb_ready) and ((ht_rb_stage = 0) and (not(ht_rb_lapsed)))) and ((time_period = "Dusk") or (time_period = "Night")))
   *set gp_rb_live true
 
 [b]◈ THE GOLDEN PRESS[/b]
 *line_break
 *gosub ht_gp_layers
+
+*if (gp_rb_lapse_now)
+  Renata catches your eye across the counter. "Too late for Room Four, ${name}," she says. "It's out of my hands now."
 
 *comment Open-world free time: the sidebar's Wait and Rest work on this page. The glazed pitcher on the oak counter holds fresh water.
 *set wait_ok_page page_id

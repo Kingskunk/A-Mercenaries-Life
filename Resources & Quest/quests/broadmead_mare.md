@@ -23,7 +23,7 @@
 ## Cast
 
 ### Existing NPCs (reuse existing flags; no re-introductions)
-- **Sergeant Dagny Marren** (`bm_know_sergeant`, `bm_ry_met`): commands the Countess's Remount Yard across the stream. Gives the contract, pays out on completion, and grants permanent gate access (`bm_ry_open = true`, opening her talk and `horse_dealer.txt` `"bm"` sale) on any clean return (`settled`, `law`, or `paid`).
+- **Knight-Sergeant Dagny Marren** (`bm_know_sergeant`, `bm_ry_met`): commands the Countess's Remount Yard across the stream. Gives the contract, pays out on completion, and grants permanent gate access (`bm_ry_open = true`, opening her talk and `horse_dealer.txt` `"bm"` sale) on any clean return (`settled`, `law`, or `paid`).
 - **Mardred Birchstone** (`bm_know_head`, `bm_hl_asked_sides`): Broadmead's village head. Reads brands by touch and adjudicates brand vs. grazing custom at her counter in the `settled` route; remembers the outcome on later visits.
 - **Olof** (`bm_ch_talk_opened`): innkeeper at The Crooked Halter. Sides with neither camp and judges people by how they treat animals; remembers the outcome in a short aftermath line.
 
@@ -41,7 +41,7 @@
 
 ### Beat 1: The Notice (`notice_board.txt nb_read` -> `bm_mare_notice_take` / `bm_mare_notice_need`, 0 min to sign)
 - Appears on Broadmead's board (`cr_origin = "bm"`, `bm_mare_stage = 0`) under `STRAYS AND BRANDS`:
-  > *"STRAYED: spotted black and white mare out of the Remount Yard, Countess's brand on the left shoulder, wearing shoes with our forge mark. Four silver marks for her return unharmed. Apply at the Remount Yard gate. Sgt. Dagny Marren."*
+  > *"STRAYED: spotted black and white mare out of the Remount Yard, Countess's brand on the left shoulder, wearing shoes with our forge mark. Four silver marks for her return unharmed. Apply at the Remount Yard gate. Knight-Sergeant Dagny Marren."*
 - Gated by `cr_can`. Without House Gault registration, `bm_mare_notice_need` explains the registration requirement and returns to `notice_board nb_read`.
 - Taking the posting sets `bm_mare_stage = 1` and offers either walking straight to the Remount Yard (`+15 min` including briefing) or stepping back to the Village Head's Hall.
 

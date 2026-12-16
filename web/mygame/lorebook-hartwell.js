@@ -52,7 +52,7 @@
         }
         if (truthy(s.ht_keep_seen)) {
           if (truthy(s.met_ht_captain)) {
-            out.push("Hartwell Keep crowns the upper town wall behind twin limestone drum-towers and an iron gate-grille watched by [[rowland_shaw|Captain Rowland Shaw]] and House Falwick's forest-green and gold garrison.");
+            out.push("Hartwell Keep crowns the upper town wall behind twin limestone drum-towers and an iron gate-grille watched by [[rowland_shaw|Knight-Captain Rowland Shaw]] and House Falwick's forest-green and gold garrison.");
           } else {
             out.push("Hartwell Keep crowns the upper town wall behind twin limestone drum-towers and an iron gate-grille flying House Falwick's forest-green and gold standard beside House Gault's blue banner.");
           }
@@ -682,15 +682,15 @@
 
     {
       id: "rowland_shaw", category: "people", title: "Rowland Shaw",
-      sub: "Gate Captain of Hartwell Keep",
-      role: "Gate Captain, Hartwell Keep (Hartwell)",
+      sub: "Knight-Captain of Hartwell Keep",
+      role: "Knight-Captain of the Gate, Hartwell Keep (Hartwell)",
       tags: ["Hartwell", "House Falwick"],
-      aliases: ["Rowland", "Shaw", "Captain Shaw", "Gate Captain"],
-      link: ["Captain Rowland Shaw", "Rowland Shaw"],
+      aliases: ["Rowland", "Shaw", "Knight-Captain Shaw", "Captain Shaw", "Captain Rowland Shaw", "Gate Captain"],
+      link: ["Knight-Captain Rowland Shaw", "Knight-Captain Shaw", "Rowland Shaw"],
       unlock: "met_ht_captain",
       body: function (s) {
         var out = [
-          "The lean, square-shouldered Gate Captain of [[hartwell|Hartwell Keep]], in his late forties with close-cropped grey-streaked brown hair, cool slate-blue eyes, a weathered jaw, and a plain steel gorget over House Falwick's forest-green and gold surcoat."
+          "The lean, square-shouldered knight who commands the gate at [[hartwell|Hartwell Keep]], in his late forties with close-cropped grey-streaked brown hair, cool slate-blue eyes, a weathered jaw, and a plain steel gorget over House Falwick's forest-green and gold surcoat."
         ];
         if (truthy(s.ht_kp_asked_garrison)) {
           out.push("He oversees House Falwick's forty-man household company of riders and halberdiers, keeping the Palmcote, Oxworth, and Millstow roads patrolled and the press-house tax chests guarded.");

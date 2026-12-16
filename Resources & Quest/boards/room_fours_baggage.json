@@ -35,7 +35,7 @@
       "title": "Delay or Decline · Open Hartwell",
       "status": "built",
       "full": true,
-      "text": "Player can ask for time to gear up or turn Renata down (`ht_rb_declined = true`) and stay in open Hartwell. `ht_rb_stage` stays `0`, so nothing locks out the town. Returning to The Golden Press at **Dusk or Night** offers a short re-entry option (`ht_rb_revisit`) until the player takes Room Four's key.",
+      "text": "Player can ask for time to gear up or turn Renata down (`ht_rb_declined = true`) and stay in open Hartwell. `ht_rb_stage` stays `0`, so nothing locks out the town. Returning to The Golden Press at **Dusk or Night** offers a short re-entry option (`ht_rb_revisit`) until the player takes Room Four's key. The offer lasts that one night (`ht_rb_night`): a later visit after dawn sets `ht_rb_lapsed` and Renata says it is too late.",
       "links": [
         {
           "type": "scene",
@@ -210,9 +210,9 @@
       "y": 1700,
       "w": 360,
       "title": "Beat 2a · Greta Brent by the Fire [~15 min]",
-      "status": "planned",
+      "status": "built",
       "full": true,
-      "text": "Backdrop: `generic_town_inn`. Sets `met_greta_brent = true`. **Persuasion or Insight DC 13** (Adv if `ht_rb_found_stamps` or `ht_rb_found_slip`). Pass (`ht_rb_read_letter = true`, `ht_rb_greta_safe = true`): she shows Lukas's hasty note sent via northbound carter from Hartwell (he planned to catch an eastbound wagon to Port Valen and board a ship to the Southlands, and asked her to wait a week, claim Father's chest, lift the loose board under the tray, and hide or throw away the oilcloth bundle). Explains Crake's men knocked on her Dunmow door yesterday, so she rode a supply cart south to warn Lukas. Locks herself inside Renata's kitchen pantry. (If stamps were missed in Beat 1, unlocks re-check upstairs; forcing a jammed lock still alerts Crake.) Fail: stays out in the open hall during Beat 3.",
+      "text": "Backdrop: `generic_town_inn`. Sets `met_greta_brent = true`. Three approaches or leave her: **Persuasion DC 13**, **Insight DC 13**, **Intimidation DC 14**. Pass (`ht_rb_read_letter = true`, `ht_rb_greta_safe = true`): she shows Lukas's hasty note sent via northbound carter from Hartwell (he planned to catch an eastbound wagon to Port Valen and board a ship to the Southlands, and asked her to wait a week, claim Father's chest, lift the loose board under the tray, and hide or throw away the oilcloth bundle). Explains Crake's men knocked on her Dunmow door yesterday, so she rode a supply cart south to warn Lukas. Locks herself inside Renata's kitchen pantry. (If stamps were missed in Beat 1, unlocks re-check upstairs; forcing a jammed lock still alerts Crake.) Fail: stays out in the open hall during Beat 3.",
       "links": [
         {
           "type": "scene",
@@ -247,7 +247,7 @@
       "y": 1700,
       "w": 360,
       "title": "Beat 2b · Martin Crake & The Myriad Reveal [~15 min]",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "Backdrop: `generic_town_inn`. Sets `met_martin_crake = true`. **Investigation or Insight DC 13**: catches the bogus note (matching `\"M.C.\"` handwriting if `ht_rb_found_slip`) and **three raw two-day-old fingernail scratches** on Crake's wrist -> pushes him into `ht_rb_crake_threat`. Fail: Crake stays smoothly in cover, reveals nothing, and goes on alert (`ht_rb_crake_alerted`). **Stealth DC 14** (or separate **Minor Illusion** / **Message** sections): overhears Crake say **The Myriad** paid 50 silver for the stamps and they will return via the yard after closing (`ht_rb_knows_myriad`, `codex_myriad`, `ht_rb_heard_plan`). Fail Stealth: Crake catches you on the stairs, warns you off with **The Myriad's** name (`ht_rb_crake_alerted`), and only enters `ht_rb_crake_threat` if you push back with proof from upstairs.",
       "links": [
@@ -289,7 +289,7 @@
       "y": 1700,
       "w": 360,
       "title": "Crake's Offer · 15 Silver Marks in the Yard",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "Reached only when Crake is pressed with real proof (`ht_rb_crake_read_pass` or direct confrontation with stamps/work slip). Sets `ht_rb_knows_myriad`, `codex_myriad`, and `ht_rb_offered_buyout = true`. Crake offers **15 Silver Marks (1 GC, 5 SM)** for the oilcloth bundle in the yard after midnight. Player can pretend to agree (`ht_rb_feigned_deal`), accept (`ht_rb_deal_open`), or refuse to his face.",
       "links": [
@@ -321,7 +321,7 @@
       "y": 2000,
       "w": 360,
       "title": "Before Closing · Ladder or Yard Walk",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "Offered in the common hall beside plain waiting; each leads straight to closing time. **Pull the hay-loft ladder** (only with `ht_rb_heard_plan`, no roll, `ht_rb_ladder_pulled = true`): Crake's Bowman starts on the cobbles and the loft gives no High Ground. **Walk the stable yard** (only without `ht_rb_heard_plan`): **Perception DC 13**; pass sets `ht_rb_yard_scouted = true` for advantage on the cart ambush. Fail: nothing gained.",
       "links": [
@@ -353,7 +353,7 @@
       "y": 2260,
       "w": 360,
       "title": "Beat 3 · Closing Time & The Empty Stable Yard",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "Backdrop: `generic_town_stable`. Sets `ht_rb_stage = 2`. At midnight, Renata puts Crake's crew out the street door, bolts the front door, and tells you the **stable yard and back door behind the arch** are the only way back in. You step out into the **still-empty yard** with a few minutes to prepare before Crake returns (no time rewind). When `weather_severity >= 3`, shutters are barred and Crake enters via the narrow postern door.",
       "links": [
@@ -380,14 +380,14 @@
       "y": 2580,
       "w": 340,
       "title": "Ambush in the Yard [Stl / Surv DC 14 or Spell]",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "Advantage if `ht_rb_heard_plan`, `ht_rb_feigned_deal` or `ht_rb_yard_scouted` (lost if `ht_rb_crake_alerted`). Or cast **Grease**, **Web**, or **Alarm** (each its own section via `dg_spell_source`). Pass (`ht_rb_ambush_ok = true`): player acts first, bowman kept off High Ground ledge (starts r1) and Crake starts down 6 HP (28/34 on mundane ambush). Fail: noise tips them off -> Fight with `combat_enemy_advantage`.",
       "links": [
         {
           "type": "scene",
           "file": "hartwell/hartwell/room_fours_baggage.txt",
-          "label": "ht_rb_app_ambush"
+          "label": "ht_rb_ambush"
         },
         {
           "type": "draft",
@@ -407,14 +407,14 @@
       "y": 2580,
       "w": 340,
       "title": "Fetch North Gate Watch [Pers DC 12 proof / DC 15 bare]",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "Slip out the back lane to the north cart gate before Crake enters: **Persuasion DC 12** if holding `ht_rb_found_stamps` or `ht_rb_found_slip` (real proof), or **DC 15** on your word alone. Sidebar *Thaumaturgy* supported via `roll_boon_used`. Pass: sets `ht_rb_crake_alive = true`, halberdiers seal both ends of the yard, Crake surrenders -> **Watch Ending (no fight)**. Fail: lantern glare warns Crake -> Fight with `combat_enemy_advantage`. Yard prose warns upfront that bringing the watch means Room Four gets searched, Lukas's chest impounded, and Greta summoned.",
       "links": [
         {
           "type": "scene",
           "file": "hartwell/hartwell/room_fours_baggage.txt",
-          "label": "ht_rb_app_watch"
+          "label": "ht_rb_watch"
         },
         {
           "type": "draft",
@@ -434,14 +434,14 @@
       "y": 2580,
       "w": 340,
       "title": "Block the Yard Arch [Direct Fight]",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "No roll. Stand cleanly under the stone arch in front of the inn's back door (weapon-neutral prose; never leaks The Myriad if undiscovered). Enters the lethal Level 3-4 yard fight with standard player initiative.",
       "links": [
         {
           "type": "scene",
           "file": "hartwell/hartwell/room_fours_baggage.txt",
-          "label": "ht_rb_app_direct"
+          "label": "ht_rb_direct"
         },
         {
           "type": "draft",
@@ -456,14 +456,14 @@
       "y": 2580,
       "w": 340,
       "title": "Hand Over the Bundle [15 SM, No Fight]",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "Requires `ht_rb_found_stamps` AND `ht_rb_offered_buyout` (fetches bundle down from Room Four if `not ht_rb_holding_stamps`). Pass the wrapped steel coin-stamps across the stone trough in the dark for **15 Silver Marks**. Crake slips out of Hartwell before dawn -> **Sold Ending**.",
       "links": [
         {
           "type": "scene",
           "file": "hartwell/hartwell/room_fours_baggage.txt",
-          "label": "ht_rb_end_sold"
+          "label": "ht_rb_sold"
         },
         {
           "type": "draft",
@@ -478,7 +478,7 @@
       "y": 2960,
       "w": 440,
       "title": "Lethal Yard Showdown [Lvl 3-4, Open Sky]",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "`fight_library`, `combat_player_can_die true`, `combat_open_sky true`, `scenery_combat_place \"generic_town_stable\"`. **Enemies (strict POV names):** **Martin Crake** (`knifeman` leader, 34 HP / 28 after a cart ambush only, AC 15, +6 atk, `offhand_knife`, r1), **Crake's Bruiser** (`maceman`, 24 HP, AC 13, +5 atk, r1), **Crake's Bowman** (`archer`, 18 HP, AC 13, +5 atk, r2 High Ground, r1 ambushed, or r2 on the cobbles if `ht_rb_ladder_pulled`). **Weather-Safe Terrain:** `chokepoint` stone arch, `cover` trough/wagon, `high_ground` hay-loft ledge (gone if the ladder was pulled) (no dry-only fire traps; rain applies Wet natively). If `not ht_rb_greta_safe`, Greta hovers exposed near the back door. Handles `player_died` -> `death_screen`; `fled` -> **Loss Ending**.",
       "links": [

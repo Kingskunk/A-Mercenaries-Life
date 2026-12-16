@@ -72,12 +72,12 @@ Inside, the compound is swept clean: a stone lodge under a slate roof with a tal
 *if (not(bm_ry_met))
   *set bm_ry_met true
   *set bm_know_sergeant true
-  By the hitching rail, a tall woman in her early forties finishes checking a brown mount before turning to face you. She murmurs to the animal, runs a palm down its neck, and sets its front hoof down. Short greying brown hair is tucked behind her ears above a weathered face, grey eyes, and an old scar cutting through her left eyebrow. She wears a dark blue tunic under a leather vest, and pale grooves run across her calloused palms from years on the reins.
+  By the hitching rail, a tall woman in her early forties finishes checking a brown mount before turning to face you. She murmurs to the animal, runs a palm down its neck, and sets its front hoof down. Short greying brown hair is tucked behind her ears above a weathered face, grey eyes, and an old scar cutting through her left eyebrow. She wears a dark blue tunic under a leather vest. The gilt has worn thin on her spurs, and years on the reins have left pale grooves across her palms.
 
-  "Sergeant Dagny Marren," she says in a level voice that carries without rising. "The troopers sent word you took the card off the board."
+  "Knight-Sergeant Dagny Marren," she says in a level voice that carries without rising. "The troopers sent word you took the card off the board."
 *else
   *set bm_know_sergeant true
-  Sergeant Dagny Marren hands a horse's rein to a stable hand by the hitching rail, steps across the gravel, and gives your insignia a single nod.
+  Knight-Sergeant Dagny Marren hands a horse's rein to a stable hand by the hitching rail, steps across the gravel, and gives your insignia a single nod.
 
 "She bolted at the stream crossing below the yard while being led to water," Marren says. "A young black and white mare called Magpie. She carries House Gault's golden horse branded on her left shoulder and shoes forged here. Four silver marks if you bring her back unharmed, and before dark if you can manage it. A loose horse on the down breaks a leg after nightfall if a fox or sheepdog drives her onto loose rock."
 *if (time_period = "Dusk")
@@ -94,7 +94,7 @@ Marren nods at the buildings without raising her voice or her temper. "The junio
 *set scenery_subplace "remount_yard"
 [b]◈ THE COUNTESS'S REMOUNT YARD[/b]
 *line_break
-The gate trooper knows your brass at a glance, taps its rim once with the silver chime-key, and draws the heavy bolt. Inside the wall, the swept yard opens between the stables, the smithy, and the gear shed, and Sergeant Marren gives you a single nod from the steps.
+The gate trooper knows your brass at a glance, taps its rim once with the silver chime-key, and draws the heavy bolt. Inside the wall, the swept yard opens between the stables, the smithy, and the gear shed, and Knight-Sergeant Marren gives you a single nod from the steps.
 *goto bm_mare_yard_prep_menu
 
 *label bm_mare_yard_prep_menu
@@ -142,7 +142,7 @@ He lowers his hands, glancing at the empty stall. "She spooks easily at raised s
 *line_break
 Under the smithy's open eaves, glowing coals warm an anvil seated on an oak block. A stocky blacksmith in a heavy apron pauses with a metal file as you step closer.
 
-"Sergeant Marren said your shop stamps its own mark on our shoes," you say. "What am I looking for in the mud?"
+"Knight-Sergeant Marren said your shop stamps its own mark on our shoes," you say. "What am I looking for in the mud?"
 
 The smith sets the file down, reaches onto a shelf of spare iron, and holds up a new horseshoe, turning the toe into the light. Right at the center of the front rim, a small curved notch is punched cleanly into the metal.
 
@@ -436,9 +436,9 @@ Leaning in front of the wooden bar is a lean, weatherbeaten shepherd in his late
 
 "If you've walked up from the sergeant's stables, save your breath about honest mistakes," he says as you stop on the path. "I'm Thistle. Found this mare loose and trampling our grass with nobody minding her. By Broadmead custom, stray livestock stays in the pound until one silver mark is paid for the pasture."
 
-"That's Magpie, out of the Countess's Remount Yard," you tell him. "Sergeant Marren sent me to bring her home."
+"That's Magpie, out of the Countess's Remount Yard," you tell him. "Knight-Sergeant Marren sent me to bring her home."
 
-Thistle does not move an inch from the bar. "Countess's rails down in the Home Meadow have Hall paper behind them. Up here, village custom is older than her stables. Put one silver mark in my palm, or walk down and tell Sergeant Marren why her mount is eating pound hay."
+Thistle does not move an inch from the bar. "Countess's rails down in the Home Meadow have Hall paper behind them. Up here, village custom is older than her stables. Put one silver mark in my palm, or walk down and tell Knight-Sergeant Marren why her mount is eating pound hay."
 *choice
   # Propose walking down together so Mardred Birchstone can rule on it at the Hall.@{show_stat_hints  [Persuasion DC 12]|}
     *goto bm_mare_pound_settle
@@ -458,10 +458,10 @@ Thistle does not move an inch from the bar. "Countess's rails down in the Home M
 *label bm_mare_pound_settle
 *set scenery_subplace "generic_village_pasture"
 *if ((bm_mare_clue_grievance) or (bm_hl_asked_sides))
-  "A coin handed over on an empty hillside proves nothing down below," you say evenly. "You want the Remount Yard to admit the commons' grazing custom still stands. Walk Magpie down to the Village Head's Hall with me right now and put the claim before Mardred Birchstone. Whatever she enters in the village record, Sergeant Marren has to respect."
+  "A coin handed over on an empty hillside proves nothing down below," you say evenly. "You want the Remount Yard to admit the commons' grazing custom still stands. Walk Magpie down to the Village Head's Hall with me right now and put the claim before Mardred Birchstone. Whatever she enters in the village record, Knight-Sergeant Marren has to respect."
   *set advantage true
 *else
-  "Standing on a windy hill settles nothing between you and Sergeant Marren," you tell him plainly. "Walk down to the Village Head's Hall with me and let Mardred Birchstone rule between the brand and the pound fee."
+  "Standing on a windy hill settles nothing between you and Knight-Sergeant Marren," you tell him plainly. "Walk down to the Village Head's Hall with me and let Mardred Birchstone rule between the brand and the pound fee."
 *gosub_scene dice_engine roll_skill_check 12 "persuasion" "" "" "" "" ""
 *if (check_success)
   Thistle studies your face in the wind, his thumb rubbing the worn bend of his staff. Slowly, he nods once.
@@ -491,7 +491,7 @@ Thistle does not move an inch from the bar. "Countess's rails down in the Home M
 
 Mardred steps up to Magpie's left shoulder, rubs away the dried crust of mud with a damp rag, and presses her broad thumb directly over the scar of the horse brand to read it by touch. Then she holds up one hand and folds her thick fingers down one by one.
 
-"One, that's House Gault's mark, plain under my thumb," Mardred rumbles. "Two, she was loose on common pasture with no groom in sight, so Thistle was within village custom to pen her. Three, Sergeant Marren owes the commons one silver mark for the pound fee, and I'll deduct it from the stables' hay account myself so nobody calls it charity."
+"One, that's House Gault's mark, plain under my thumb," Mardred rumbles. "Two, she was loose on common pasture with no groom in sight, so Thistle was within village custom to pen her. Three, Knight-Sergeant Marren owes the commons one silver mark for the pound fee, and I'll deduct it from the stables' hay account myself so nobody calls it charity."
 
 Thistle lets out a slow breath, satisfied, and presses Magpie's lead cord cleanly into your hand. "That's all we asked," he says, touching two fingers to his brow before turning up the lane.
 
@@ -867,7 +867,7 @@ Keeping an easy, unhurried slack in the line, you walk beside Magpie's left shou
 [b]◈ RECKONING AT THE YARD[/b]
 *line_break
 *if (bm_mare_ending = "returned")
-  The guards at the gate draw the bolt as you bring Magpie onto the swept gravel. @{(bm_mare_prep_groom) Myles Buckman|A young stable groom} hurries out from the stalls, relief washing over his face as he takes the line gently near her neck. Sergeant Dagny Marren steps up beside him, runs a firm hand down each of Magpie's legs first, and gives a single nod when she finds every joint cool and unhurt.
+  The guards at the gate draw the bolt as you bring Magpie onto the swept gravel. @{(bm_mare_prep_groom) Myles Buckman|A young stable groom} hurries out from the stalls, relief washing over his face as he takes the line gently near her neck. Knight-Sergeant Dagny Marren steps up beside him, runs a firm hand down each of Magpie's legs first, and gives a single nod when she finds every joint cool and unhurt.
 
   *if (bm_mare_how = "settled")
     You relay Mardred Birchstone's ruling from the Hall: the mare was penned under village custom, and one mark has been entered against the stables' hay account to settle the pound fee.
@@ -902,7 +902,7 @@ Keeping an easy, unhurried slack in the line, you walk beside Magpie's left shou
 *else
   You walk inside the gate with empty hands. Over by the stalls, @{(bm_mare_prep_groom) Myles Buckman|a young stable groom} stops with a water bucket in his grip, the color draining out of his face before you say a word.
 
-  When Sergeant Dagny Marren hears how Magpie scrambled over the broken pound corner and bolted hurt into the far valley, she does not raise her voice. Turning toward the stables, she orders two troopers to saddle mounts with ropes and lanterns to search the valley floor before night or ditches finish the mare, then tells @{(bm_mare_prep_groom) Myles|the young groom} quietly to pack his bundle before supper.
+  When Knight-Sergeant Dagny Marren hears how Magpie scrambled over the broken pound corner and bolted hurt into the far valley, she does not raise her voice. Turning toward the stables, she orders two troopers to saddle mounts with ropes and lanterns to search the valley floor before night or ditches finish the mare, then tells @{(bm_mare_prep_groom) Myles|the young groom} quietly to pack his bundle before supper.
 
   "The posting was four marks for a horse brought home unharmed," Marren tells you, her gaze cool and final. "The troopers will see you out."
 
