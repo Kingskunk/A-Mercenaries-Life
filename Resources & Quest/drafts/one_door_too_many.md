@@ -10,18 +10,11 @@ let name = Rowan
 # start
 [b]One Door Too Many · Draft controls[/b]
 
-? with_allies: [b][Companions present][/b]
-
 All three starts use a level 3 character. For a quick run, take the standard start, skip the sleeve and go straight to the cellar after meeting the former night watchman.
 
-- if not with_allies: [Preview] Bring eligible companions along for the cellar visit. -> party
 - Standard. Gault registration, no special equipment or spells. -> standard
 - Equipped. Gault registration, all four tools and all four spells. -> equipped
 - Test the Hall counter, closed hours and returning to an offer. -> access
-
-# party
-set with_allies
--> start
 
 # standard
 set has_hall_insignia
@@ -171,7 +164,7 @@ At a desk outside a little office above the stairs, a stout human man of about f
 
 === Look down the cellar steps…
 
-The gate below is shut. A thick chain runs up from its top bar to a winch bolted to the floor. Above it, a second drum carries a coil of rope and a wide canvas sling.
+The gate below is shut. A thick chain runs up from its top bar to a winding drum bolted to the floor, fitted with a large iron crank. Above it, a smaller drum and crank hold a coil of rope tied to a wide canvas sling.
 
 "We can still sell what's up here," Osbert says. "Down there I've got most of a season's oil and something that's been helping itself to the food in the men's baskets."
 
@@ -187,8 +180,7 @@ Osbert remembers you. He has the same terms for the work. Eight silver marks for
 -> terms
 
 # terms
-Once you start, the men will have to stay at the winch until you're clear.
-? with_allies: "Your friends can go down with you," Osbert says. "My two stay up here."
+Once you start, the men will have to stay at the cranks until you're clear.
 
 - "I'll take the job. Tell me what's happened down there." [~55–95 min, plus combat or rituals] -> commit
 - "I'll leave you to it for now." -> later
@@ -397,24 +389,25 @@ He looks down at the bandages around Ellis's arm.
 "Already seen to." Ellis nods towards you. "This is Rowan. He's taken the job."
 
 He turns to you. "Wilf Henshaw. Used to work nights here."
-Wilf lets go of Ellis's wrist. "Where'd you get that bowl?" He turns it over to look at the hare. "I saw the fellow bring this in with a little oak box. Months ago now. Osbert paid me off that very night, halfway through my shift."
+Wilf lets go of Ellis's wrist. "Where'd you get that bowl?" He turns it over to look at the hare. "I saw the fellow bring this in with a little oak chest. Months ago now. Osbert paid me off that very night, halfway through my shift."
 
 You set the bowl on Osbert's desk. "Ellis says your money box went missing a few days before the second door showed up. There's a mimic down there big enough to pass for a door."
 
-"That box fit under my arm," Osbert says. "You're talking about a door."
+"That thing fit under my arm," Osbert says. "You're talking about a door."
 
 "Did you ever have to feed a money box?" Wilf asks.
 
-Osbert sets the bowl down on a stack of papers. One bears the same running hare stamped into the bottom of the bowl."I hired you to clear my cellar. I'll thank you to get on with it."
+Osbert sets the bowl down on a stack of papers. "I hired you to clear my cellar. I'll thank you to get on with it."
 
-One bill bears the same running hare as the bowl. Osbert's purchase book lies open beside it. The two men at the winch are close enough to hear every word.
+One of the papers looks like a bill of sale and bears the same running hare as the bowl. Osbert's purchase book lies open beside it. The two men at the cranks are close enough to hear every word.
+
 -> choose
 
 # choose
 - Match the dealer's bill to the purchase book. [Investigation DC 12, 15 min] -> pass: first_paper | fail: papers_miss
 - Make Osbert explain the mark in front of his men. [Intimidation DC 13] -> pass: admission | fail: admission_miss
 - Ask Wilf to tell you privately what he saw. [Persuasion DC 11] -> pass: first_wilf | fail: witness_miss
-- "What you bought is your business. I want the men at the winch." -> skip
+- "What you bought is your business. I want the men at the cranks." -> skip
 
 # first_paper
 set ht_od_attempts = 1
@@ -423,7 +416,7 @@ set ht_od_attempts = 1
 # papers
 set ht_od_proof = receipt
 set proof_held
-? not ht_od_wilf_left: "Let me see that bill. If we're going to catch this thing, I'd like to know who supplied the bowl." Osbert slides it across.
+? not ht_od_wilf_left: "Let me see that bill. If we're going to catch this thing, I'd like to know who supplied the bowl." Osbert picks up the bill of sale and hands it to you.
 ? ht_od_wilf_left: While Osbert's outside, you work the bill out from under the bowl and turn the book round.
 
 The bill lists a brass bowl and a charge for carriage. You work back through the book until you find a second entry against the same number, tucked in with the cost of locks.
@@ -436,7 +429,7 @@ You copy the entry and its number onto the back of the directions from the Hall.
 
 "You might have mentioned the teeth to Ellis."
 
-"I thought somebody had stolen it. Ellis was the first one to see two doors."
+"I thought somebody had stolen it. Ellis was the first one to notice we had an extra door."
 -> proof_done
 
 # papers_miss
@@ -452,7 +445,7 @@ You spend a quarter of an hour matching the numbers in the margin to the bills o
 set ht_od_attempts = 1
 set ht_od_proof = admission
 set proof_held
-You lay the bill beside the bowl and call the men over from the winch. "Same hare on both. Before you have to pull me out too, ask him what he paid for."
+You lay the bill beside the bowl and call the men over from the cranks. "Same hare on both. Before you have to pull me out too, ask him what he paid for."
 
 "Send them back to work," Osbert says.
 
@@ -545,27 +538,30 @@ He slips out through the loading doors.
 -> stop_inquiry
 
 # stop_inquiry
-You turn to the men at the winch. "Let's get that thing away from the oil room before anybody else gets hurt."
+You turn to the men at the cranks. "Let's get down there and clear that cellar before anybody else gets hurt. Give me whatever scraps you can spare for bait."
 -> proof_done
 
 # skip
-"What you bought is your business," you say. "I want the men at the winch. And whatever you'd be willing to spare from your dinner."
+"What you bought is your business," you say. "I want the men at the cranks. And whatever you'd be willing to spare from your dinner for bait."
 -> proof_done
 
 # proof_done
-Osbert fills a pan with scraps from the men's baskets. Ellis points to the winch. "Big handle for the gate. Little one for the sling."
+? proof_held: "We'll settle what you owe Ellis once the cellar's clear," you tell Osbert. "Right now I'm going down there to deal with it. Get me some food scraps for bait, and put your two men on the cranks."
 
-"Give me slack as I go," you tell the men. "If I go down, wind me straight back up."
-? with_allies: "Watch for my friends on the way out. Everybody through before you drop the gate."
+Osbert fills a pan with meat and bread from the men's baskets. While Ellis checks the knots, you step into the canvas sling and cinch it around your chest so the men can pull you back up the stairs if the mimic catches you.
 
-=== Set up the landing… [15 min]
+Ellis nods at the two men taking their places beside the drums. "The big crank raises the gate. The little one hauls the sling."
+
+"Feed me slack once I'm through the gate," you tell them. "If I go down, wind me straight back out."
+
+=== Get set up at the cellar steps… [15 min]
 -> setup
 
 # setup
 set ht_od_stage = clear
 [b]◈ THE CELLAR STEPS[/b]
 
-You lean back in the canvas sling. Half a turn of the handle lifts your heels off the step. "Easy! I'd like a look round before you pull me out again." The dwarf lowers you and pays out the rope.
+You walk down to the bottom step and lean back against the canvas sling to test the line. Up at the top of the stairs, half a turn of the crank tugs you a pace backwards up the steps. "Easy! I'd like a look round before you drag me out." The dwarf eases off and feeds you slack.
 
 The freight crate lies on its side on the trolley. The rails sink into the floor at the bottom of the slope so the mimic can crawl straight in. The lid hangs from hinges at the top. Kick out the stick propping it open and it'll fall shut, ready to bolt.
 
@@ -604,9 +600,9 @@ You follow the cord back to the catch. A small iron pin holds the two together. 
 - once: "How else can I drop the storeroom door?" -> catch_info
 - if has_tool_kit and not ht_od_cord: [Repair Kit] Splice the pull cord. [5 min] -> repair
 - if known_mending and not ht_od_cord: [Mending] Join the broken cord. [1 min] -> mend
-- Lure it into the crate with scraps and drop the lid. [Survival DC 14] -> pass: bait | fail: bait_miss
-- if known_minor_illusion and ht_od_heard_taps: [Minor Illusion] Sound two taps inside the crate and drop the lid. [DEX DC 12] -> pass: sound | fail: sound_miss
-- Lure it into the empty storeroom and drop the door behind it. -> screen
+- Lure it into the crate with scraps and slam the lid. [Survival DC 14] -> pass: bait | fail: bait_miss
+- if known_minor_illusion and ht_od_heard_taps: [Minor Illusion] Sound two taps inside the crate and shut the lid. [DEX DC 12] -> pass: sound | fail: sound_miss
+- Lure it into the empty storeroom and shut it inside. -> screen
 - Draw it into the aisle and fight it up close. [Close, you act first] -> aisle
 - if ht_od_read: Stay beyond its reach and start the fight at a distance. [Mid-Range, you act first] -> distance
 
@@ -615,7 +611,6 @@ You follow the cord back to the catch. A small iron pin holds the two together. 
 You spread a few scraps just inside the crate and push the pan to the back.
 
 You signal for the gate to rise. The men ease the trolley down the slope until the wheels meet the stops. You follow it into the aisle.
-? with_allies: Your companions come through behind you and leave a clear path for the sling.
 ? has_hemp_rope: You move well to one side and take up the slack in your rope.
 ? not has_hemp_rope: You crouch beside the crate, one foot close to the prop.
 
@@ -633,7 +628,6 @@ A long tongue sweeps the scraps off the floor of the crate. A broad slab of oak 
 You spread a few scraps just inside the crate and push the pan to the back.
 
 You signal for the gate to rise. The men ease the trolley down the slope until the wheels meet the stops. You follow it into the aisle.
-? with_allies: Your companions come through behind you and leave a clear path for the sling.
 ? has_hemp_rope: You move well to one side and take up the slack in your rope.
 ? not has_hemp_rope: You crouch beside the crate, one foot close to the prop.
 
@@ -650,7 +644,6 @@ A long tongue sweeps the scraps off the floor of the crate. A broad slab of oak 
 ? has_hemp_rope: You tie your rope to the bottom of the prop and take the loose end in hand.
 
 You signal for the gate to rise. The men ease the trolley down the slope until the wheels meet the stops. You follow it into the aisle.
-? with_allies: Your companions come through behind you and leave a clear path for the sling.
 ? has_hemp_rope: You move well to one side and take up the slack in your rope.
 ? not has_hemp_rope: You crouch beside the crate, one foot close to the prop.
 
@@ -667,7 +660,6 @@ You cast the sound of a spoon striking brass twice, deep inside the crate. The m
 ? has_hemp_rope: You tie your rope to the bottom of the prop and take the loose end in hand.
 
 You signal for the gate to rise. The men ease the trolley down the slope until the wheels meet the stops. You follow it into the aisle.
-? with_allies: Your companions come through behind you and leave a clear path for the sling.
 ? has_hemp_rope: You move well to one side and take up the slack in your rope.
 ? not has_hemp_rope: You crouch beside the crate, one foot close to the prop.
 
@@ -816,10 +808,9 @@ set ht_od_fate = contained
 === Check the oil room and secure the cellar… [20 min]
 
 You try the remaining latch. The oak swings inward on a room full of oil jars. You walk the aisles with the two men to make sure there's a clear route to the stairs.
-? ht_od_crated: You slip out of the sling. The men hook the winch rope to the trolley, wind it up the slope and lock the crate in the loading room.
+? ht_od_crated: You slip out of the sling. The men hook the rope to the trolley, crank it up the slope and lock the crate in the loading room.
 ? not ht_od_crated: The dwarf tugs at the bar once more and heads up the steps with his mate.
-? with_allies: Your companions pass through the gate ahead of you. Once everyone is clear the men lower it.
-? not with_allies: You follow the men through the gate. They lower it behind you.
+You follow the men through the gate. They lower it behind you.
 -> settle
 
 # distance
@@ -837,8 +828,6 @@ You signal for the gate and throw the scraps into the middle of the aisle. The m
 -> fight
 
 # fight
-? with_allies: Your companions move into position with you, clear of the line to the winch.
-
 The carved fish stretches across a broad patch of hide. At one end of it a pair of yellow eyes open, close together, just above the floor.
 
 - Fight the mimic in the storage aisle. -> victory: dead | retreat: fled | defeated: rescued
@@ -854,23 +843,20 @@ The mimic sags to the floor. The ridges along its back soften and run together u
 === Check the oil room and clear the aisle… [20 min]
 
 You lift the remaining latch and push. The door opens onto rows of jars, each packed round with straw. The two men come down with a handcart to take the remains away. The dwarf scrapes the sticky threads off the stone where the second door stood.
-? with_allies: Your companions help guide the cart up the slope. You follow them through the gate and the men lower it.
-? not with_allies: You follow the cart up the slope. Once you're clear the men lower the gate.
+You follow the cart up the slope. Once you're clear the men lower the gate.
 -> settle
 
 # fled
 set retreat
 You give the rope a sharp tug and back towards the steps.
-? with_allies: The dwarf takes up the slack while your companions fall back through the gate. You duck through after them.
-? not with_allies: The dwarf takes up the slack until you're close enough to duck through.
+The dwarf takes up the slack until you're close enough to duck through.
 
 The men drop the gate. The latch slams into place just ahead of a long, searching tongue.
 -> loss
 
 # rescued
 The canvas bites under your arms. You come round on your back, sliding over the last few feet of stone towards the gate.
-? with_allies: Your companions drag you the last stretch and scramble through beside you. Ellis counts heads.
-? not with_allies: The tall man reaches down and hauls you through by the shoulders.
+The tall man reaches down and hauls you through by the shoulders.
 
 "Down with it!" Ellis shouts. The bars strike the stone beside your feet.
 -> loss
@@ -901,18 +887,18 @@ set ht_od_stage = terms
 ? ht_od_fate = contained: You point to the hare on the bowl. "Can the man who sells these take a live mimic off your hands?"
 ? ht_od_fate = contained: "For a fee. He'll send his own men and a wagon." Osbert writes a request for collection and leaves it for the next delivery cart.
 
-Osbert counts eight silver marks onto the desk. He puts his copy of the contract beside them and dips his pen.
+Osbert counts eight silver marks onto the desk and lifts the small brass chime-key issued by Hartwell Hall from his drawer.
 
 ? ht_od_fate = contained: "I'll see to the carriage." Osbert nudges the coins towards you. "There's your eight."
 ? ht_od_fate = killed: "That's a long way to go to open a door. I suppose you've earned the eight."
 
-"Before you sign," Ellis says, "can you put down what I'm owed for the days I'll miss?"
+"Before you close it out," Ellis says, "can you put down what I'm owed for the days I'll miss?"
 
-Osbert blots the end of the pen on his cuff. "You get paid for every jar you bring up, Ellis. You know how it works."
+Osbert sets the chime-key down beside the silver. "You get paid for every jar you bring up, Ellis. You know how it works."
 
 ? not proof_held: The same hare appears on a bowl and a bill. You still have no proof that Osbert bought the creature.
 ? ht_od_proof = receipt: The copy of the purchase entry is still folded inside your directions.
-? ht_od_proof = admission: The two men who heard Osbert admit what he'd done are standing by the winch.
+? ht_od_proof = admission: The two men who heard Osbert admit what he'd done are standing by the cranks.
 ? ht_od_proof = witness: Wilf pulls up a stool beside Ellis and turns it so he can face Osbert.
 -> settle_options
 
@@ -945,7 +931,7 @@ You turn to Ellis. "Will you let me check what he's paying you for the last shif
 # show_receipt
 You flatten the copy beside the eight marks. "Read that last line to Ellis. The one with your name on it."
 
-"I know what it says." Osbert lays the pen down. "How many copies did you make?"
+"I know what it says." Osbert's hand stills over the coins. "How many copies did you make?"
 
 "How many do you think I'll need?"
 -> deal
@@ -965,7 +951,7 @@ Osbert closes his hand round the desk key on his belt.
 -> deal
 
 # deal
-Osbert gathers up the silver and the contract. "Come into the office a moment, will you?"
+Osbert scoops up the silver and the chime-key. "Come into the office a moment, will you?"
 
 He shuts the door behind you. He lays the eight marks on a narrow shelf, takes two more from his purse and sets them apart.
 
@@ -983,7 +969,7 @@ He shuts the door behind you. He lays the eight marks on a narrow shelf, takes t
 # neutral
 "I earned eight," you say, pushing the extra coins back. "Your business with the men is your own."
 
-Osbert pockets the two and brings the contract and the rest of the silver back out to the desk.
+Osbert pockets the two and brings the chime-key and the rest of the silver back out to the desk.
 -> ordinary
 
 # ordinary
@@ -1004,14 +990,14 @@ You take the eight marks from the desk. "The oil room's safe. That's my part don
 set ht_od_ending = silence
 "Ten marks," you say, "and all they hear from me is that the cellar's clear."
 
-You pocket the silver. Osbert opens the office door and takes the contract back to his desk.
+You pocket the silver. Osbert opens the office door and brings the chime-key back to his desk.
 
 "Did you get him to pay me for the days I'll miss?" Ellis asks.
 
 "I said I'd tell the clerks the cellar's safe. That's all."
 
-? not ht_od_wilf_left: "You'll be wanting a night man," Wilf says. Osbert hands the keys to the tall man from the winch. "I've got one."
-? ht_od_wilf_left: Osbert hands the keys to the tall man from the winch. "Take the night shift. If Wilf comes asking, the place is filled."
+? not ht_od_wilf_left: "You'll be wanting a night man," Wilf says. Osbert hands the keys to the tall man from the cranks. "I've got one."
+? ht_od_wilf_left: Osbert hands the keys to the tall man from the cranks. "Take the night shift. If Wilf comes asking, the place is filled."
 
 Ellis reaches for the slip with his jar count on it. "I carried six up before it got me. You've got five here."
 
@@ -1031,7 +1017,7 @@ Osbert puts the two marks back in his purse. "Fetch me a couple of clean slips o
 # hall
 "I'd like to hear you explain this at Hartwell Hall," you say.
 ? ht_od_proof = receipt: "I've got the entry number. The clerk can ask you for the book."
-? ht_od_proof = admission: "We can take both men from the winch along. Let them give their accounts separately."
+? ht_od_proof = admission: "We can take both men from the cranks along. Let them give their accounts separately."
 ? ht_od_proof = witness: "Wilf can give them the date. You can bring the book and show them what you bought."
 
 "Wait." Osbert pockets the extra two marks. "What would it take to settle this here?"
@@ -1042,7 +1028,7 @@ Osbert puts the two marks back in his purse. "Fetch me a couple of clean slips o
 # cost
 set ht_od_ending = restitution
 set ht_od_compensated
-You return to the desk with Osbert. He puts down the contract and your eight marks. You lay two clean slips in front of him.
+You return to the desk with Osbert. He sets down the chime-key and your eight marks. You lay two clean slips in front of him.
 
 "Three silver marks for the week, Ellis," Osbert says. "Come back when you can lift a jar. Your place is yours."
 
@@ -1060,7 +1046,7 @@ You pick up your eight marks.
 set ht_od_stage = settled
 set ht_od_success
 set ht_od_paid
-Osbert signs the contract and presses his seal into the wax. "There you are, ${name}. Paid in full."
+Osbert holds out his hand for your Contractor's Insignia and lays the flat of the chime-key across the brass. The disc rings once, closing the posting. "There you are, ${name}. Paid in full."
 
 ? ht_od_ending = ordinary: [b][8 Silver Marks · House Gault +1 job · Level-up pool +1][/b]
 ? ht_od_ending = silence: [b][10 Silver Marks · House Gault +1 job · Level-up pool +1][/b]
@@ -1085,7 +1071,7 @@ Down by the press, Wilf is asking a carter whether he's heard of anybody hiring.
 # after_silence
 [b]◈ HARTWELL[/b]
 
-The tall man from the winch hangs a lamp over the blue doors. The storehouse keys swing from a cord round his neck. Across the lane Wilf stands beside a cart with a rolled blanket under his arm.
+The tall man from the cranks hangs a lamp over the blue doors. The storehouse keys swing from a cord round his neck. Across the lane Wilf stands beside a cart with a rolled blanket under his arm.
 
 "Ellis says all you're telling the clerks is that the job's done," he calls over. "He's going to have to borrow for the week. I'll see what I can spare."
 
@@ -1141,7 +1127,7 @@ Ellis steps out of the loading bay with a full jar balanced against his shoulder
 # after_hungry_cellar
 [b]◈ HARTWELL[/b]
 
-A length of chain runs through the iron rings on the blue doors. Two men you recognise from the winch are waiting by the conduit. Each time an empty cart comes by, one of them asks the driver if he needs another man.
+A length of chain runs through the iron rings on the blue doors. Two men you recognise from the cellar cranks are waiting by the conduit. Each time an empty cart comes by, one of them asks the driver if he needs another man.
 
 - [Preview] Return after the first week. -> after_week
 
@@ -1164,8 +1150,8 @@ The board remains the design record. This preview uses local flags. The draft co
 - **Availability.** Keep the lead and suppress duplicate notices until the contract closes. At the storehouse, use `ht_hours` and `ht_ok_market`, including the check after walking. Keep the reason visible on closure. A closed button costs nothing. Honour navigable weather on approach. Start the contained visit only on acceptance.
 - **Time.** The local walk is 5 minutes. Charge 20 minutes for the survey, 15 for setup and 20 for successful clearance. Add 10 for the sleeve, 10 for lost sight, 15 for searching the book and 1 or 5 for a repair. Each can occur once at most. Ritual or combat time is separate. Roll before advancing time, one advance per page, with normal food, fatigue and neglect checks. No charge for dialogue, preview controls or a second walk on the same arrival.
 - **Evidence.** Derive `proof_held` from `ht_od_proof` in the game. Receipt, admission and witness are alternatives. The fallback is Wilf after the desk closes, or the book after Wilf leaves. Record the first proof only. The Hall threat settles locally. It needs no open Hall or return trip.
-- **Equipment and spells.** The equipped preset enables `has_hooded_lantern`, `has_chalk_sticks`, `has_hemp_rope`, `has_iron_crowbar`, `has_tool_kit`, `known_mage_hand`, `known_mending`, `known_detect_magic` and `known_minor_illusion`. In game, check reachable gear, use the shared spell source and casting routines and honour active Detect Magic. Only show available costs. Mage Hand must be cast anew for the pin. Handle cast-ahead boons normally. Advantages never stack. Osbert supplies the food, sling and crate.
-- **Combat.** Provisional single level 3 encounter. One Medium mimic, monstrosity, feral, 24 HP, AC 12, +4 to hit, one 1d8 bite. No morale retreat. Use the indoor fixed lane, existing eligible allies only, no weather soak, no crew combatants. Player at 3, mimic at 4 unless Engaged. Chokepoint at 1, cover at 2, broken rack at 5. For `cover` move cover to 3. For `blocked` exchange cover and rack and roll initiative. Use rolled initiative for `initiative`, enemy advantage for `ambush`, range zero and `combat_opens_engaged` for `engaged`. Direct and cover give the player first action. Permit flight and nonfatal rescue. Clear the crew's gate only after allies are through.
+- **Equipment and spells.** The equipped preset enables `has_hooded_lantern`, `has_hemp_rope`, `has_iron_crowbar`, `has_tool_kit`, `known_mage_hand`, `known_mending`, `known_detect_magic` and `known_minor_illusion`. In game, check reachable gear, use the shared spell source and casting routines and honour active Detect Magic. Only show available costs. Mage Hand must be cast anew for the pin. Handle cast-ahead boons normally. Advantages never stack. Osbert supplies the food, sling and crate.
+- **Combat.** Provisional single level 3 encounter. One Medium mimic, monstrosity, feral, 24 HP, AC 12, +4 to hit, one 1d8 bite. No morale retreat. Use the indoor fixed lane, solo player only, no weather soak, no crew combatants. Player at 3, mimic at 4 unless Engaged. Chokepoint at 1, cover at 2, broken rack at 5. For `cover` move cover to 3. For `blocked` exchange cover and rack and roll initiative. Use rolled initiative for `initiative`, enemy advantage for `ambush`, range zero and `combat_opens_engaged` for `engaged`. Direct and cover give the player first action. Permit flight and nonfatal rescue.
 - **Payment.** Resolve the ending before making a single guarded payout. Pass 80 Copper Bits for ordinary or restitution, 100 for silence, through the economy service. Call `Insignia.credit` once for Gault, count the permanent success once through `count_finished_ht_doors`, and refresh the hub condition if necessary. Restitution alone calls `heroic_award` with `ht_od_restitution`. Respect the cap. Ellis's 30 bits come directly from Osbert. Preview reward lines assume room for Inspiration. A failed contract grants nothing.
 - **Street memory.** Stamp `ht_od_resolved_day` once on success or failure. Remove the notice and destination. Combine a staffing detail with the appropriate creature outcome only when eligible. Show the dealer collection once and the scraped stone only with a sightline through open doors. Gate workers by actual shifts, weather and recovery. The first night shift starts on the next working night. Use `campaign_day >= ht_od_resolved_day + 7` for the failure transition and later recovery. Keep the street empty when required. Preserve existing place, sky and street layers.
 - **Scenery.** Use `langston_hall`, `hartwell`, `town_warehouse_loft`, the proposed Day/Night pair `hartwell_mimic_cellar` while both doors are visible, then `generic_warehouse_undercroft` from the reveal through combat. The quest scene is planned as `hartwell/hartwell/one_door_too_many.txt`.

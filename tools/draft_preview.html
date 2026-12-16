@@ -30,6 +30,15 @@
   buttons past 109 characters (100 is the aim), em dashes, jumps to sections that do not exist, and sections nothing reaches.
 -->
 <style>
+  html { color-scheme: dark; }
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: var(--ch-line-hi) var(--ch-bg-deep); }
+  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--ch-bg-deep); }
+  ::-webkit-scrollbar-thumb { background: var(--ch-line-hi); border-radius: 4px; border: 1px solid var(--ch-bg-deep); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ch-brass); }
+  ::-webkit-scrollbar-corner { background: var(--ch-bg-deep); }
   html, body { margin: 0; height: 100%; }
   body { display: flex; background: #0b0a09; color: var(--ch-text); font-family: var(--ch-font-ui); }
   #stage { flex: 1 1 auto; min-width: 0; display: flex; justify-content: center; overflow-y: auto; padding: 28px 24px; }
@@ -85,21 +94,41 @@
   .status { margin-top: 6px; font-size: 12px; min-height: 16px; color: var(--ch-info); }
   .status.err { color: var(--ch-warn); }
 
-  body.editing #page p.editable { position: relative; cursor: pointer; border-radius: 3px; padding: 2px 6px; margin-left: -6px; margin-right: -6px; transition: background .12s; }
-  body.editing #page p.editable:hover { background: rgba(196,154,78,.14); outline: 1px dashed var(--ch-brass); }
-  body.editing .choice > label { position: relative; }
-  .edit-btn { display: none; margin-left: auto; flex: none; font: 11px var(--ch-font-ui); padding: 1px 6px; }
+  body.editing #page p.editable, body.noting #page p.editable { position: relative; cursor: pointer; border-radius: 3px; padding: 2px 6px; margin-left: -6px; margin-right: -6px; transition: background .12s; }
+  body.editing #page p.editable:hover, body.noting #page p.editable:hover { background: rgba(196,154,78,.14); outline: 1px dashed var(--ch-brass); }
+  body.editing .choice > label, body.noting .choice > label, .choice > label.has-note { position: relative; }
+  .edit-btn, .note-btn { display: none; margin-left: auto; flex: none; font: 11px var(--ch-font-ui); padding: 1px 6px; }
   body.editing .choice > label .edit-btn { display: inline-block; }
-  .ed-box { margin: 0 0 1em; padding: 8px; border: 1px solid var(--ch-brass); border-radius: 3px; background: rgba(0,0,0,.28); font-family: var(--ch-font-ui); }
-  .ed-box textarea { width: 100%; box-sizing: border-box; min-height: 76px; resize: vertical; background: var(--ch-bg-deep); color: var(--ch-text); border: 1px solid var(--ch-line-hi); border-radius: 3px; padding: 6px 8px; font: 14px/1.5 Georgia, serif; }
-  .ed-box .row { align-items: center; }
-  .ed-box .hint { margin-left: auto; font-size: 11px; color: var(--ch-dim); }
+  body.noting .choice > label .note-btn, .choice > label.has-note .note-btn { display: inline-block; }
+  .choice > label.has-note .note-btn { border-color: var(--ch-brass); color: var(--ch-brass); }
+  #page p.has-note { background: rgba(216,169,59,.13); border-left: 3px solid var(--ch-brass); border-radius: 3px; padding: 4px 8px; margin-left: -11px; margin-right: -6px; }
+  .choice > label.has-note { background: rgba(216,169,59,.14); border-left-color: var(--ch-brass); }
+  .note-badge { display: inline-flex; align-items: center; gap: 5px; margin: -6px 0 1em; padding: 3px 8px; max-width: 100%; border: 1px solid var(--ch-brass); border-radius: 3px; background: var(--ch-bg-deep); color: var(--ch-text); font: 12px/1.35 var(--ch-font-ui); cursor: pointer; }
+  .note-badge:hover { background: var(--ch-card); }
+  .note-badge .nb-tag { color: var(--ch-brass); flex: none; }
+  .note-badge .nb-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ed-box, .note-box { margin: 0 0 1em; padding: 8px; border: 1px solid var(--ch-brass); border-radius: 3px; background: rgba(0,0,0,.28); font-family: var(--ch-font-ui); }
+  .ed-box textarea, .note-box textarea { width: 100%; box-sizing: border-box; min-height: 76px; resize: vertical; background: var(--ch-bg-deep); color: var(--ch-text); border: 1px solid var(--ch-line-hi); border-radius: 3px; padding: 6px 8px; font: 14px/1.5 Georgia, serif; }
+  .note-box textarea { font: 13px/1.45 var(--ch-font-ui); min-height: 64px; }
+  .note-box .nb-quote { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 12px; color: var(--ch-brass); background: var(--ch-bg-deep); border: 1px solid var(--ch-line); border-radius: 3px; padding: 3px 7px; }
+  .note-box .nb-quote button { margin-left: auto; padding: 0 5px; font-size: 11px; }
+  .ed-box .row, .note-box .row { align-items: center; }
+  .ed-box .ed-del, .note-box .nb-del { color: var(--ch-warn); border-color: var(--ch-warn); }
+  .ed-box .hint, .note-box .hint { margin-left: auto; font-size: 11px; color: var(--ch-dim); }
+
+  .note-item { margin: 6px 0; padding: 6px 7px; border: 1px solid var(--ch-line); border-left: 3px solid var(--ch-brass); border-radius: 3px; background: var(--ch-bg-deep); font-size: 12px; line-height: 1.4; cursor: pointer; }
+  .note-item:hover { border-color: var(--ch-brass); }
+  .note-head { display: flex; align-items: center; gap: 6px; color: var(--ch-brass); font-size: 11px; margin-bottom: 3px; }
+  .note-head .del { margin-left: auto; padding: 0 5px; font-size: 11px; }
+  .note-quote { color: var(--ch-dim); font-style: italic; margin-bottom: 3px; word-break: break-word; }
+  .note-hl { color: var(--ch-brass); font-size: 11px; margin-bottom: 3px; word-break: break-word; }
+  .note-body { color: var(--ch-text); word-break: break-word; white-space: pre-wrap; }
 
   .ledger-item { margin: 6px 0; padding: 6px 7px; border: 1px solid var(--ch-line); border-radius: 3px; background: var(--ch-bg-deep); font-size: 12px; line-height: 1.4; }
   .ledger-head { display: flex; align-items: center; gap: 6px; color: var(--ch-brass); font-size: 11px; margin-bottom: 3px; }
   .ledger-head .del { margin-left: auto; padding: 0 5px; font-size: 11px; }
-  .ledger-old { color: var(--ch-dim); text-decoration: line-through; margin-bottom: 2px; word-break: break-word; }
-  .ledger-new { color: var(--ch-text); word-break: break-word; }
+  .ledger-old { color: var(--ch-dim); text-decoration: line-through; margin-bottom: 2px; word-break: break-word; white-space: pre-wrap; }
+  .ledger-new { color: var(--ch-text); word-break: break-word; white-space: pre-wrap; }
   code { color: var(--ch-brass); font-size: 12px; }
 </style>
 </head>
@@ -114,11 +143,18 @@
     <button id="reload" title="Read the file again and redraw this page">Reload file</button>
     <button id="theme" title="Switch between the dark page and the parchment page">Page colour</button>
     <button id="editMode" title="Click any paragraph or choice button to edit the draft live and save">Edit prose</button>
+    <button id="noteMode" title="Click any paragraph or choice button to highlight it and add a review note">Notes</button>
   </div>
   <div id="wc" class="wc"></div>
   <div id="status" class="status"></div>
   <h3>Trail <span id="trailCount" class="muted"></span></h3>
   <div id="trail"></div>
+  <h3>Review Notes <span id="notesCount" class="muted"></span></h3>
+  <div class="row">
+    <button id="copyNotes" title="Copy all review notes as Markdown to paste into chat">Copy notes</button>
+    <button id="clearNotes" title="Clear all review notes for this draft">Clear</button>
+  </div>
+  <div id="notes"></div>
   <h3>Changes <span id="ledgerCount" class="muted"></span></h3>
   <div class="row">
     <button id="copyLedger" title="Copy all recorded edits as Markdown to paste into chat">Copy ledger</button>
@@ -144,6 +180,7 @@ var fileVersion = "";  // mtime version from /api/draft for safe saving
 var startupFlags = {}; // known flags from startup.txt (/api/flags)
 var startupLoaded = false;
 var editModeOn = false;
+var noteModeOn = false;
 var activeEditor = false;
 var lastPageWords = 0;
 
@@ -552,10 +589,105 @@ function formatLedgerMarkdown() {
   var out = ["Draft edits in `" + curFile + "`:", ""];
   chrono.forEach(function (it, i) {
     out.push((i + 1) + ". **[" + it.sec + "]** (line " + it.ln + ", " + it.kind + ")");
-    out.push("   - Before: " + it.before);
-    out.push("   - After: " + it.after);
+    out.push("   - Before: " + it.before.replace(/\n/g, "\n     "));
+    out.push("   - After: " + it.after.replace(/\n/g, "\n     "));
   });
   return out.join("\n");
+}
+
+// ---------------------------------------------------------------- review notes
+function notesKey() { return "draft_notes:" + curFile; }
+function loadNotes() {
+  if (!curFile) return [];
+  try { return JSON.parse(localStorage.getItem(notesKey()) || "[]") || []; } catch (e) { return []; }
+}
+function saveNotes(items) {
+  if (!curFile) return;
+  try { localStorage.setItem(notesKey(), JSON.stringify(items)); } catch (e) {}
+}
+function findNoteFor(kind, secName, lineText, ln) {
+  var items = loadNotes(), sk = key(secName);
+  for (var i = 0; i < items.length; i++) {
+    if (items[i].kind === kind && items[i].sec === sk && items[i].line === lineText) return items[i];
+  }
+  for (var j = 0; j < items.length; j++) {
+    if (items[j].kind === kind && items[j].sec === sk && items[j].ln === ln) return items[j];
+  }
+  return null;
+}
+function upsertNote(entry) {
+  var items = loadNotes(), found = false;
+  for (var i = 0; i < items.length; i++) {
+    if (items[i].id === entry.id) { items[i] = entry; found = true; break; }
+  }
+  if (!found) items.push(entry);
+  saveNotes(items);
+  renderNotes();
+}
+function deleteNoteById(id) {
+  var items = loadNotes().filter(function (n) { return n.id !== id; });
+  saveNotes(items);
+  renderNotes();
+}
+function findPageAtForLine(secKey, ln) {
+  var S = D && D.secs[secKey];
+  if (!S || !ln) return 0;
+  var at = 0;
+  for (var i = 0; i < S.lines.length; i++) {
+    var x = S.lines[i];
+    if (x.ln && x.ln >= ln) break;
+    if (x.t === "break") at = i + 1;
+  }
+  return at;
+}
+function formatNotesMarkdown() {
+  var items = loadNotes();
+  if (!items.length) return "";
+  var out = ["Review notes for `" + curFile + "` (" + items.length + "):", ""];
+  items.forEach(function (n, i) {
+    out.push((i + 1) + ". **[" + n.secName + "]** (line " + n.ln + ", " + n.kind + ")");
+    out.push('   - Line: "' + n.line.replace(/\s+/g, " ").trim() + '"');
+    if (n.quote) out.push('   - Highlight: "' + n.quote.replace(/\s+/g, " ").trim() + '"');
+    out.push("   - Note: " + n.comment.replace(/\n/g, "\n     "));
+  });
+  return out.join("\n");
+}
+function renderNotes() {
+  var items = loadNotes(), N = document.getElementById("notes"), C = document.getElementById("notesCount"), CN = document.getElementById("copyNotes");
+  if (C) C.textContent = items.length ? "(" + items.length + ")" : "";
+  if (CN) CN.disabled = !items.length;
+  if (!N) return;
+  if (!items.length) { N.innerHTML = '<div class="muted">No notes yet. Turn on <b>Notes</b> and click any line to highlight &amp; comment.</div>'; return; }
+  N.innerHTML = items.map(function (n) {
+    var snippet = n.line.length > 90 ? n.line.slice(0, 88) + "…" : n.line;
+    var hl = n.quote ? '<div class="note-hl">Highlight: “' + esc(n.quote) + '”</div>' : "";
+    return '<div class="note-item" data-id="' + esc(n.id) + '" title="Jump to this section to review or expand note">' +
+      '<div class="note-head"><span>' + esc(n.secName) + " · line " + n.ln + " (" + esc(n.kind) + ')</span><button class="del" data-id="' + esc(n.id) + '" title="Delete note">×</button></div>' +
+      '<div class="note-quote">“' + esc(snippet) + '”</div>' + hl +
+      '<div class="note-body">' + esc(n.comment) + "</div></div>";
+  }).join("");
+  N.querySelectorAll(".del").forEach(function (b) {
+    b.onclick = function (ev) {
+      ev.stopPropagation();
+      deleteNoteById(b.dataset.id);
+      draw(true);
+    };
+  });
+  N.querySelectorAll(".note-item").forEach(function (el) {
+    el.onclick = function () {
+      var n = loadNotes().filter(function (x) { return x.id === el.dataset.id; })[0];
+      if (!n || !D || !D.secs[n.sec]) return;
+      var page = hist[hist.length - 1];
+      var targetAt = findPageAtForLine(n.sec, n.ln);
+      if (!page || page.sec !== n.sec || page.at !== targetAt) {
+        go(n.sec, targetAt, page ? page.vars : startVars(), page ? page.used : {}, "note jump");
+      }
+      setTimeout(function () {
+        var hit = document.querySelector('#page [data-note-id="' + n.id + '"]');
+        if (hit) hit.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 20);
+    };
+  });
 }
 
 // ---------------------------------------------------------------- playing
@@ -625,17 +757,45 @@ function startVars() { var v = {}; Object.keys(D.names).forEach(function (n) { v
 function go(sec, at, vars, used, via) { hist.push({ sec: sec, at: at || 0, vars: clone(vars), used: clone(used || {}), via: via || "" }); draw(); }
 
 function saveLineEdit(opts) {
-  var newText = opts.after.replace(/\r?\n+/g, " ").trim();
-  if (!newText || newText === opts.before) { activeEditor = false; draw(); return; }
   var nextLines = rawLines.slice();
+  var newText;
+  var deleting = !!opts.del;
   if (opts.kind === "prose") {
-    var firstIdx = opts.lns[0] - 1;
-    nextLines[firstIdx] = (opts.prefix || "") + newText;
-    // If a wrapped multi-line paragraph was edited, remove its extra continuation lines in reverse
-    for (var k = opts.lns.length - 1; k >= 1; k--) nextLines.splice(opts.lns[k] - 1, 1);
+    var paras = deleting ? [] : opts.after.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!paras.length) {
+      if (!confirm("Delete this paragraph?")) return;
+      deleting = true;
+      newText = "(deleted)";
+      var firstIdx = opts.lns[0] - 1;
+      for (var d = opts.lns.length - 1; d >= 0; d--) nextLines.splice(opts.lns[d] - 1, 1);
+      if (firstIdx < nextLines.length && !nextLines[firstIdx].trim() && firstIdx > 0 && !nextLines[firstIdx - 1].trim()) {
+        nextLines.splice(firstIdx, 1);
+      }
+    } else {
+      newText = paras.join("\n\n");
+      if (newText === opts.before) { activeEditor = false; draw(); return; }
+      var replacement = [];
+      paras.forEach(function (p, i) {
+        if (i > 0) replacement.push("");
+        replacement.push((opts.prefix || "") + p);
+      });
+      var firstIdx = opts.lns[0] - 1;
+      // Remove extra continuation lines in reverse before replacing the first line
+      for (var k = opts.lns.length - 1; k >= 1; k--) nextLines.splice(opts.lns[k] - 1, 1);
+      Array.prototype.splice.apply(nextLines, [firstIdx, 1].concat(replacement));
+    }
   } else {
-    var idx = opts.ln - 1;
-    nextLines[idx] = (opts.prefix || "- ") + newText + (opts.suffix || "");
+    newText = deleting ? "" : opts.after.replace(/\r?\n+/g, " ").trim();
+    if (!newText) {
+      if (!confirm("Delete this choice?")) return;
+      deleting = true;
+      newText = "(deleted)";
+      nextLines.splice(opts.ln - 1, 1);
+    } else {
+      if (newText === opts.before) { activeEditor = false; draw(); return; }
+      var idx = opts.ln - 1;
+      nextLines[idx] = (opts.prefix || "- ") + newText + (opts.suffix || "");
+    }
   }
   var fullText = nextLines.join(rawEol);
   setStatus("Saving…");
@@ -652,7 +812,7 @@ function saveLineEdit(opts) {
     hist.forEach(function (h) { Object.keys(sv).forEach(function (n) { if (!(n in h.vars)) h.vars[n] = sv[n]; }); });
     addLedgerEntry({ sec: opts.secName, kind: opts.kind, ln: opts.kind === "prose" ? opts.lns[0] : opts.ln, before: opts.before, after: newText });
     setStatus("Saved to " + curFile);
-    draw();
+    draw(true);
   }).catch(function (err) {
     setStatus("Save failed: " + err.message, true);
   });
@@ -661,19 +821,92 @@ function saveLineEdit(opts) {
 function openInlineEditor(targetEl, opts) {
   if (activeEditor) return;
   activeEditor = true;
+  var hint = opts.kind === "prose"
+    ? "Enter for new paragraph · Ctrl+Enter to save · Esc to cancel"
+    : "Ctrl+Enter to save · Esc to cancel";
   var box = document.createElement("div");
   box.className = "ed-box";
-  box.innerHTML = '<textarea></textarea><div class="row"><button class="ed-save">Save</button><button class="ed-cancel">Cancel</button><span class="hint">Ctrl+Enter to save · Esc to cancel</span></div>';
+  box.innerHTML = '<textarea></textarea><div class="row"><button class="ed-save">Save</button><button class="ed-cancel">Cancel</button><button class="ed-del" title="Delete from draft">Delete</button><span class="hint">' + hint + '</span></div>';
   var ta = box.querySelector("textarea");
   ta.value = opts.before;
+  function fitHeight() {
+    ta.style.height = "auto";
+    ta.style.height = Math.min(360, Math.max(76, ta.scrollHeight + 4)) + "px";
+  }
   targetEl.replaceWith(box);
+  fitHeight();
+  ta.addEventListener("input", fitHeight);
   ta.focus();
   ta.setSelectionRange(ta.value.length, ta.value.length);
-  box.querySelector(".ed-cancel").onclick = function () { activeEditor = false; draw(); };
+  box.querySelector(".ed-cancel").onclick = function () { activeEditor = false; draw(true); };
   box.querySelector(".ed-save").onclick = function () { saveLineEdit(Object.assign({}, opts, { after: ta.value })); };
+  box.querySelector(".ed-del").onclick = function () { saveLineEdit(Object.assign({}, opts, { del: true, after: "" })); };
   ta.onkeydown = function (ev) {
-    if (ev.key === "Escape") { ev.preventDefault(); activeEditor = false; draw(); }
+    if (ev.key === "Escape") { ev.preventDefault(); activeEditor = false; draw(true); }
     else if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); saveLineEdit(Object.assign({}, opts, { after: ta.value })); }
+  };
+}
+
+function openNoteEditor(anchorEl, opts) {
+  if (activeEditor) return;
+  activeEditor = true;
+  var existing = opts.note || null;
+  var quote = opts.quote || (existing ? existing.quote : "") || "";
+  var box = document.createElement("div");
+  box.className = "note-box";
+  box.innerHTML =
+    '<div class="nb-quote" style="display:' + (quote ? "flex" : "none") + '"><span>Highlight: “<span class="nb-qtxt">' + esc(quote) + '</span>”</span><button type="button" class="nb-qclr" title="Remove phrase highlight">×</button></div>' +
+    '<textarea placeholder="Write your review note for this line…"></textarea>' +
+    '<div class="row"><button type="button" class="nb-save">Save note</button><button type="button" class="nb-cancel">Cancel</button>' +
+    (existing ? '<button type="button" class="nb-del" title="Remove this note">Delete</button>' : "") +
+    '<span class="hint">Ctrl+Enter to save · Esc to cancel</span></div>';
+  var ta = box.querySelector("textarea");
+  ta.value = existing ? existing.comment : "";
+  function fitHeight() {
+    ta.style.height = "auto";
+    ta.style.height = Math.min(280, Math.max(64, ta.scrollHeight + 4)) + "px";
+  }
+  anchorEl.insertAdjacentElement("afterend", box);
+  fitHeight();
+  ta.addEventListener("input", fitHeight);
+  ta.focus();
+  ta.setSelectionRange(ta.value.length, ta.value.length);
+  var qclr = box.querySelector(".nb-qclr");
+  if (qclr) qclr.onclick = function () { quote = ""; box.querySelector(".nb-quote").style.display = "none"; };
+  function commit() {
+    var txt = ta.value.trim();
+    if (!txt) {
+      if (existing && confirm("Delete this note?")) deleteNoteById(existing.id);
+      activeEditor = false;
+      draw(true);
+      return;
+    }
+    upsertNote({
+      id: existing ? existing.id : ("n_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+      sec: key(opts.secName),
+      secName: opts.secName,
+      kind: opts.kind,
+      ln: opts.ln,
+      line: opts.line,
+      quote: quote,
+      comment: txt
+    });
+    activeEditor = false;
+    setStatus(existing ? "Note updated." : "Note added.");
+    draw(true);
+  }
+  box.querySelector(".nb-cancel").onclick = function () { activeEditor = false; draw(true); };
+  box.querySelector(".nb-save").onclick = commit;
+  var delBtn = box.querySelector(".nb-del");
+  if (delBtn) delBtn.onclick = function () {
+    deleteNoteById(existing.id);
+    activeEditor = false;
+    setStatus("Note deleted.");
+    draw(true);
+  };
+  ta.onkeydown = function (ev) {
+    if (ev.key === "Escape") { ev.preventDefault(); activeEditor = false; draw(true); }
+    else if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); commit(); }
   };
 }
 
@@ -689,7 +922,9 @@ function loadProgress(file) {
     return Array.isArray(arr) && arr.length ? arr : null;
   } catch (e) { return null; }
 }
-function draw() {
+function draw(keepScroll) {
+  var stageEl = document.getElementById("stage");
+  var prevScroll = keepScroll && stageEl ? stageEl.scrollTop : 0;
   var page = hist[hist.length - 1], P = document.getElementById("page");
   picked = -1;
   activeEditor = false;
@@ -699,23 +934,53 @@ function draw() {
   var r = run(live); shownVars = live.vars;
   lastPageWords = r.paras.reduce(function (n, p) { return n + countWords(p.raw); }, 0) +
     r.choices.reduce(function (n, ch) { return n + countWords(ch.c.label); }, 0);
-  var h = r.paras.map(function (p, i) { return '<p class="editable" data-pi="' + i + '">' + p.html + "</p>"; }).join("");
+  var h = r.paras.map(function (p, i) {
+    var note = findNoteFor("prose", p.secName, p.raw, p.lns[0]);
+    var cls = "editable" + (note ? " has-note" : "");
+    var attr = note ? ' data-note-id="' + esc(note.id) + '"' : "";
+    var badge = note
+      ? '<div class="note-badge" data-pi="' + i + '" title="' + esc(note.comment) + '"><span class="nb-tag">Note:</span><span class="nb-txt">' + esc(note.comment.replace(/\s+/g, " ")) + "</span></div>"
+      : "";
+    return '<p class="' + cls + '" data-pi="' + i + '"' + attr + ">" + p.html + "</p>" + badge;
+  }).join("");
   if (r.choices.length) {
     h += '<form class="choice">' + r.choices.map(function (ch, i) {
-      return '<label data-i="' + i + '"><input type="radio" name="c" value="' + i + '"><span>' + inline(ch.c.label, live.vars) + '</span><button type="button" class="edit-btn" data-ci="' + i + '" title="Edit this choice button">✎</button></label>';
+      var note = findNoteFor("choice", ch.secName, ch.c.label, ch.c.ln);
+      var lcls = note ? ' class="has-note" data-note-id="' + esc(note.id) + '"' : "";
+      var nTitle = note ? "View / edit note: " + note.comment : "Add a review note to this choice";
+      return '<label data-i="' + i + '"' + lcls + '><input type="radio" name="c" value="' + i + '"><span>' + inline(ch.c.label, live.vars) + '</span><button type="button" class="edit-btn" data-ci="' + i + '" title="Edit this choice button">✎</button><button type="button" class="note-btn" data-ci="' + i + '" title="' + esc(nTitle) + '">Note</button></label>';
     }).join("") + '</form><button class="next" id="nextBtn" disabled>Next</button><div id="outcome"></div>';
   } else if (r.brk) h += '<button class="next" id="brkBtn">' + inline(r.brk.label, live.vars) + "</button>";
   else if (r.missing) h += '<p class="endnote">No section called "' + esc(r.missing) + '".</p>';
   else if (r.loop) h += '<p class="endnote">The jumps go round in a circle; stopped.</p>';
   else h += '<p class="endnote">End of the draft here.</p>';
   P.innerHTML = h;
-  document.getElementById("stage").scrollTop = 0;
+  if (stageEl) stageEl.scrollTop = keepScroll ? prevScroll : 0;
+  function selectedTextInside(el) {
+    var sel = window.getSelection && window.getSelection();
+    if (!sel || sel.isCollapsed) return "";
+    if (!el.contains(sel.anchorNode) || !el.contains(sel.focusNode)) return "";
+    return sel.toString().trim();
+  }
   P.querySelectorAll("p.editable").forEach(function (el) {
     el.onclick = function () {
-      if (!editModeOn) return;
       var p = r.paras[+el.dataset.pi];
       if (!p) return;
-      openInlineEditor(el, { kind: "prose", secName: p.secName, lns: p.lns, prefix: p.prefix, before: p.raw });
+      if (editModeOn) {
+        openInlineEditor(el, { kind: "prose", secName: p.secName, lns: p.lns, prefix: p.prefix, before: p.raw });
+      } else if (noteModeOn) {
+        var note = findNoteFor("prose", p.secName, p.raw, p.lns[0]);
+        var badge = el.nextElementSibling && el.nextElementSibling.classList.contains("note-badge") ? el.nextElementSibling : el;
+        openNoteEditor(badge, { kind: "prose", secName: p.secName, ln: p.lns[0], line: p.raw, note: note, quote: selectedTextInside(el) });
+      }
+    };
+  });
+  P.querySelectorAll(".note-badge").forEach(function (badge) {
+    badge.onclick = function () {
+      var p = r.paras[+badge.dataset.pi];
+      if (!p) return;
+      var note = findNoteFor("prose", p.secName, p.raw, p.lns[0]);
+      openNoteEditor(badge, { kind: "prose", secName: p.secName, ln: p.lns[0], line: p.raw, note: note });
     };
   });
   P.querySelectorAll(".edit-btn").forEach(function (btn) {
@@ -724,6 +989,15 @@ function draw() {
       var ch = r.choices[+btn.dataset.ci];
       if (!ch) return;
       openInlineEditor(btn.closest("label"), { kind: "choice", secName: ch.secName, ln: ch.c.ln, prefix: ch.c.prefix, suffix: ch.c.suffix, before: ch.c.label });
+    };
+  });
+  P.querySelectorAll(".note-btn").forEach(function (btn) {
+    btn.onclick = function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      var ch = r.choices[+btn.dataset.ci];
+      if (!ch) return;
+      var note = findNoteFor("choice", ch.secName, ch.c.label, ch.c.ln);
+      openNoteEditor(btn.closest("label"), { kind: "choice", secName: ch.secName, ln: ch.c.ln, line: ch.c.label, note: note });
     };
   });
   var brk = document.getElementById("brkBtn");
@@ -799,6 +1073,7 @@ function side() {
   var WC = document.getElementById("wc");
   if (WC) WC.innerHTML = D ? "Draft: <b>" + D.totalWords.toLocaleString() + "</b> words · This page: <b>" + lastPageWords + "</b>" : "";
   renderTrail();
+  renderNotes();
   renderLedger();
   var names = Object.keys(D ? D.names : {}).sort();
   V.innerHTML = names.length ? names.map(function (n) {
@@ -874,9 +1149,39 @@ document.getElementById("reload").onclick = function () { if (curFile) { setStat
 document.getElementById("theme").onclick = function () { document.body.dataset.theme = document.body.dataset.theme === "a" ? "b" : "a"; };
 document.getElementById("editMode").onclick = function () {
   editModeOn = !editModeOn;
+  if (editModeOn && noteModeOn) {
+    noteModeOn = false;
+    document.body.classList.remove("noting");
+    document.getElementById("noteMode").classList.remove("on");
+  }
   document.body.classList.toggle("editing", editModeOn);
   this.classList.toggle("on", editModeOn);
   setStatus(editModeOn ? "Edit mode on: click any paragraph or ✎ on a choice." : "");
+};
+document.getElementById("noteMode").onclick = function () {
+  noteModeOn = !noteModeOn;
+  if (noteModeOn && editModeOn) {
+    editModeOn = false;
+    document.body.classList.remove("editing");
+    document.getElementById("editMode").classList.remove("on");
+  }
+  document.body.classList.toggle("noting", noteModeOn);
+  this.classList.toggle("on", noteModeOn);
+  setStatus(noteModeOn ? "Notes mode on: click any paragraph (or highlight a phrase) or Note on a choice." : "");
+};
+document.getElementById("copyNotes").onclick = function () {
+  var txt = formatNotesMarkdown();
+  if (!txt) return setStatus("No review notes yet.");
+  var count = loadNotes().length;
+  copyText(txt, function () { setStatus("Copied " + count + " review note" + (count === 1 ? "" : "s") + " to clipboard."); }, function () { setStatus("Copy failed.", true); });
+};
+document.getElementById("clearNotes").onclick = function () {
+  if (!loadNotes().length) return;
+  if (!confirm("Clear all review notes for " + curFile + "?")) return;
+  saveNotes([]);
+  renderNotes();
+  draw(true);
+  setStatus("Review notes cleared.");
 };
 document.getElementById("copyLedger").onclick = function () {
   var txt = formatLedgerMarkdown();

@@ -24,6 +24,15 @@
 <style>
   :root { --bg: #17140f; --panel: #221d16; --line: #4a3f30; --text: #e9e1d2; --dim: #9c8f7a; --brass: #d8a93b; --red: #e0533d; }
   * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: var(--line) var(--bg); }
+  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; border: 1px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--brass); }
+  ::-webkit-scrollbar-corner { background: var(--bg); }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.4 Segoe UI, Helvetica, Arial, sans-serif; }
   body { display: grid; grid-template-columns: 1fr 6px 340px; grid-template-rows: auto 1fr; height: 100vh; height: 100dvh; }
   body.panel-hide { grid-template-columns: 1fr 0 0 !important; }
