@@ -119,6 +119,7 @@
     "harwick/caldby/hold_the_fold": "caldby_west_fold",
     "harwick/caldby/bellwether": "generic_village_inn",
     "hartwell/hartwell/one_door_too_many": "hartwell",
+    "hartwell/hartwell/room_fours_baggage": "generic_town_inn",
     "hartwell/hartwell/hartwell": "hartwell",
     "hartwell/hartwell/hartwell_market": "town_market",
     "hartwell/hartwell/golden_press": "generic_town_inn",
@@ -507,6 +508,7 @@
         case "generic_warehouse_undercroft": return s.scenery_subplace;
       }
     },
+    function (s) { return s.sceneName === "hartwell/hartwell/room_fours_baggage" && s.scenery_subplace === "rb_room4" ? "generic_town_inn_room" : undefined; }, // Room Four at the Golden Press
     function (s) { return s.sceneName === "hartwell/hartwell/golden_press" && s.scenery_subplace === "golden_press_room" ? "generic_town_inn_room" : undefined; }, // Golden Press guest room
     function (s) { return s.sceneName === "hartwell/hartwell/golden_press" && s.scenery_subplace === "ht_gp_yard" ? "generic_town_stable" : undefined; }, // Golden Press stable yard
     function (s) { return s.sceneName === "hartwell/hartwell/hartwell_terrace" && s.scenery_subplace === "ht_marsh_parlor" ? "generic_parlour" : undefined; }, // Vera Marsh's stone townhouse parlor on Stonehouse Lane

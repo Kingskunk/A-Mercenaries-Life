@@ -779,6 +779,25 @@
       }
     },
     {
+      id: "hartwell_room_fours_baggage",
+      title: "Room Four's Baggage",
+      place: "Hartwell",
+      giver: function (s) { return "Renata Dray, The Golden Press"; },
+      goal: function (s) {
+        return "Check what is inside the tool chest in Room Four, and get Renata Dray's unwanted visitors out of The Golden Press before dawn.";
+      },
+      clues: function (s) {
+        var c = ["A guest who signed in as Lukas was found dead outside the north gate. His tool chest is still in Room Four."];
+        if (truthy(s.ht_rb_found_slip)) c.push("A work slip signed M.C., found in Lukas's pack, offers fifty silver for two steel stamps with a horse on both sides.");
+        if (truthy(s.ht_rb_found_stamps)) c.push("Two coin-stamps carved with House Gault's horse and six silver-washed copper blanks were hidden under the chisel tray.");
+        return c;
+      },
+      active: function (s) {
+        var st = Number(s.ht_rb_stage);
+        return st >= 1 && st < 5;
+      }
+    },
+    {
       id: "redvein_singing_tunnel",
       title: "The Singing Tunnel",
       place: "Redvein",

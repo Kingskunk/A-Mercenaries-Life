@@ -30,6 +30,10 @@
 *elseif (time_period = "Dusk")
   *set gp_state "dusk"
 *temp gp_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+*comment ROOM FOUR'S BAGGAGE hook (hartwell/hartwell/room_fours_baggage.txt): the tell replaces the street layer while the offer is live.
+*temp gp_rb_live false
+*if (((ht_rb_ready) and (ht_rb_stage = 0)) and ((time_period = "Dusk") or (time_period = "Night")))
+  *set gp_rb_live true
 
 [b]◈ THE GOLDEN PRESS[/b]
 *line_break
@@ -39,6 +43,12 @@
 *set wait_ok_page page_id
 *set fresh_water_page page_id
 *choice
+  *if ((gp_rb_live) and (not(ht_rb_declined)))
+    # Ask Renata why she's watching those people.
+      *goto_scene hartwell/hartwell/room_fours_baggage ht_rb_briefing
+  *if ((gp_rb_live) and (ht_rb_declined))
+    # Go back to Renata about Room Four.
+      *goto_scene hartwell/hartwell/room_fours_baggage ht_rb_revisit
   *if (((rj_perf_stage = "active") and ((rj_perf_origin = "ht") and (campaign_day <= rj_perf_until))) and ((rj_perf_venue = 1) and (time_period = "Dusk")))
     # [b]Play tonight's booking.[/b] [~10 min]
       *set rj_perf_walked_in true
@@ -123,6 +133,11 @@
 
 *comment ── LAYER 3: STREET ── Renata Dray introduces herself once on first visit.
 *label ht_gp_street
+*if (gp_rb_live)
+  Renata Dray stands at her counter with her brass cashbox locked and a single iron room key set out on the wood. Her pale-grey eyes move from a woman by the hearth to three men sitting near the stable arch.
+
+  The woman is in her late twenties, wearing a dusty brown wool cloak, both hands wrapped around a cold mug of tea she has barely touched. Across the room, a lean half-elf in a dark wool coat with brass buttons talks low with two heavy-shouldered men whose knuckles rest flat on the table.
+  *return
 *if (gp_first)
   *set met_renata true
   Behind the oak counter stands a composed tiefling woman in her mid-thirties with warm bronze-red skin, swept-back dark horns, sleek black hair pinned neatly behind her ears, and cool pale-grey eyes. She wears a tailored dark plum wool waistcoat over crisp cream linen, resting one ringed hand lightly beside her ledger and cashbox.

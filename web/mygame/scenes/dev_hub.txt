@@ -889,6 +889,22 @@ Jump into a quest:
     *set silver 2
     *set copper 5
     *goto_scene hartwell/hartwell/hartwell_hall ht_hall_board
+  # 🧰 Room Four's Baggage (Hartwell) -- Golden Press at dusk (hook and Room Four only)
+    *gosub dev_clock_day4_dusk
+    *set day_of_week "Ironday"
+    *gosub dev_reset_hartwell_room_fours_baggage
+    *set ht_seen true
+    *set ht_arrival_seen true
+    *set ht_gp_seen true
+    *set met_renata true
+    *set current_district "Hartwell"
+    *if (character_level < 3)
+      *set character_level 3
+    *set ht_rb_ready true
+    *set gold 0
+    *set silver 2
+    *set copper 5
+    *goto_scene hartwell/hartwell/golden_press ht_gp_hall
   # 🐂 Vera Marsh (Oxworth) -- Marketday dusk after best long-term romance ending (exposed_to_bram)
     *comment Best long-term Vera romance state: killed the burrower, bedded Vera the first night and slipped out the window with Daven's engraved silver hip flask (still unshown/unsold), exposed Daven's double tax books to Bram Tallow so cattlemen hauled him off to Hartwell (no blood in Sigrin's yard, Bram's goodwill + Sigrin's 1-copper room discount active). Marketday (day 10) at Dusk, Vera is in the mood and staying alone upstairs so both tryst and overnight stay work.
     *gosub dev_clock_day4_dusk
@@ -1828,6 +1844,26 @@ Jump to a system's test harness:
 *set ml_tt_aftermath_merrit false
 *set met_sabine_kess false
 *set time_advance_locked false
+*return
+
+*comment ROOM FOUR'S BAGGAGE (hartwell/hartwell/room_fours_baggage.txt, startup_parts/88_room_fours_baggage.txt): every quest flag back to its start.
+*label dev_reset_hartwell_room_fours_baggage
+*set ht_rb_ready false
+*set ht_rb_stage 0
+*set ht_rb_declined false
+*set ht_rb_asked_lukas false
+*set ht_rb_asked_crake false
+*set ht_rb_asked_greta false
+*set ht_rb_pack_tried false
+*set ht_rb_dm_checked false
+*set ht_rb_pick_tried false
+*set ht_rb_search_tried false
+*set ht_rb_found_slip false
+*set ht_rb_chest_open false
+*set ht_rb_chest_pried false
+*set ht_rb_crake_alerted false
+*set ht_rb_found_stamps false
+*set ht_rb_holding_stamps false
 *return
 
 *comment ONE DOOR TOO MANY (hartwell/hartwell/one_door_too_many.txt, startup_parts/87_one_door_too_many.txt): every quest flag back to its start.

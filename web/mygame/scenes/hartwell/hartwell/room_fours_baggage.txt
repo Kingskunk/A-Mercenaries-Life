@@ -1,0 +1,290 @@
+*comment ====================================================================================
+*comment ROOM FOUR'S BAGGAGE (Hartwell, The Golden Press, level 3+).
+*comment Entry from golden_press.txt (ht_gp_hall) at Dusk or Night while ht_rb_ready and ht_rb_stage = 0.
+*comment Draft: Resources & Quest/drafts/room_fours_baggage.md. Board: Resources & Quest/boards/room_fours_baggage.json.
+*comment BUILT: the hook, the briefing and Room Four.
+*comment NOT BUILT: the common hall with Greta Brent and Martin Crake, the stable yard, the fight, the endings, and the arrival
+*comment   trigger in hartwell.txt that sets ht_rb_ready. Until that trigger exists only dev_hub.txt can reach this file.
+*comment Scenery: generic_town_inn (hall), rb_room4 -> generic_town_inn_room.
+*comment ====================================================================================
+
+*label ht_rb_briefing
+*set scenery_subplace ""
+You step up to the oak counter and glance from the woman by the hearth to the three men by the arch. "Quiet crowd tonight, Renata," you say, keeping your voice low. "Looks like you're waiting for trouble."
+
+Renata keeps her eyes on the half-elf. "Three nights ago a quiet man signed my book as Lukas," she says evenly. "No family name, didn't say his trade. Paid a week's silver up front and hauled a heavy wooden tool chest banded with iron up to Room Four."
+
+"Let me guess. He isn't upstairs anymore."
+
+"They pulled him out of the ditch outside the north gate two mornings ago," Renata says, tapping the loose iron key on the counter. "Broken neck, empty pockets. The watch called it a drunk's fall. Tomorrow at noon, the steward's man comes down from Hartwell Hall to claim whatever he left behind."
+
+She tips her chin at the woman, then at the half-elf. "Since dusk, both of them have walked in describing Lukas and that exact tool chest. By the hearth is Greta Brent, claiming to be his sister from Dunmow. Says the chest holds their late father's engraving chisels. Over there is Martin Crake, waving a debt paper for forty silver marks."
+
+"Forty silver is steep for a dead traveler," you say. "And collectors don't usually bring two heavies along after sundown."
+
+*if (ht_gp_asked_self)
+  "Ten years keeping books taught me what honest paper looks like, ${name}," Renata replies dryly. "His note has no witness signature and no mark from a steward's desk. And honest collectors go to Hartwell Hall in daylight."
+*else
+  "I've read enough debt notes to spot a bogus one, ${name}," Renata replies dryly. "No witness signature, no mark from a steward's desk. And honest collectors go to Hartwell Hall in daylight."
+
+"So why not lock the door and wait for him?" you ask.
+
+"Because if I hand that chest to the wrong stranger tonight, the steward holds me liable for it tomorrow," Renata says, her jaw tight. "And if Crake's friends draw knives in my taproom, my regular guests leave and the watch padlocks my doors for a week taking statements. I'll pay you eight silver marks to go up to Room Four quietly, see what is actually inside that chest, and get all of them out of my inn before dawn."
+
+*goto ht_rb_briefing_menu
+
+*label ht_rb_briefing_menu
+*choice
+  *if (not(ht_rb_asked_lukas))
+    # Ask what Lukas did before he ended up in the ditch.
+      *set ht_rb_asked_lukas true
+      "Did Lukas talk to anyone while he stayed here?" you ask. "Or leave anything else at the desk?"
+
+      "Hardly said ten words," Renata answers. "Paid in clean silver, asked when the next eastbound wagons rolled out past Langston, and stayed locked in his room. Two nights ago he dropped Room Four's key on my peg when he stepped out toward the cart gate, and never came back for it. His travel pack is still sitting beside the chest."
+
+      *goto ht_rb_briefing_menu
+  *if (not(ht_rb_asked_crake))
+    # Find out what Martin Crake said when he showed up.
+      *set ht_rb_asked_crake true
+      "And Crake? Did he make a scene when you told him no?" you say.
+
+      "Hardly raised his voice," Renata says. "That's what worries me. He smiled, showed me that bogus debt note, and sat right by the arch where he can watch the stairs. His two men haven't finished a cup of ale in an hour."
+
+      *goto ht_rb_briefing_menu
+  *if (not(ht_rb_asked_greta))
+    # Hear how Greta Brent knew her brother was here.
+      *set ht_rb_asked_greta true
+      "What about the woman by the hearth?" you ask. "If Lukas died two mornings ago, she got down from Dunmow awfully fast."
+
+      "She looked half-sick when I told her he was dead," Renata says, her voice dropping a little. "She didn't come here for a funeral, ${name}. She walked in asking if Lukas Brent was still in Room Four, and went white when I told her about the ditch. Either she's a fine actor or she rode down to warn him too late."
+
+      *goto ht_rb_briefing_menu
+  # Take Room Four's key and handle it tonight.@{show_stat_hints  [8 Silver Marks]|}
+    *goto ht_rb_accept
+  # Take a little time to sort your gear first.
+    *goto ht_rb_delay
+  # Turn the offer down and step back.
+    *goto ht_rb_decline
+
+*label ht_rb_delay
+*set ht_rb_declined true
+"Give me a bit to check my pack first," you tell her, stepping back from the counter. "If Crake and his men mean trouble, I want to be ready."
+
+Renata nods once and slips Room Four's iron key back into her waistcoat pocket. "Don't take till sunrise, ${name}. Once the hall empties out, I don't think Crake plans to stay polite."
+
+*goto_scene hartwell/hartwell/golden_press ht_gp_hall
+
+*label ht_rb_decline
+*set ht_rb_declined true
+"Sounds like someone else's trouble," you say, stepping clear of the counter. "Call the gate watch if they start breaking chairs."
+
+Renata's mouth flattens into a thin line, though she only dips her head. "Fair enough. Nobody's forcing you upstairs."
+
+*goto_scene hartwell/hartwell/golden_press ht_gp_hall
+
+*label ht_rb_revisit
+*set scenery_subplace ""
+Renata still stands behind the oak counter with her cashbox locked, watching Greta and Crake's men. When you walk over, she lays Room Four's iron key back on the wood.
+
+"Changed your mind, ${name}? Eight silver marks still stands if you sort Room Four out before dawn."
+
+*choice
+  # Take Room Four's key and handle it tonight.@{show_stat_hints  [8 Silver Marks]|}
+    *goto ht_rb_accept
+  # Step away and leave it alone.
+    *goto_scene hartwell/hartwell/golden_press ht_gp_hall
+
+*label ht_rb_accept
+*set ht_rb_stage 1
+"Eight silver marks, and I want a head start upstairs before any of them notice," you say.
+
+Renata slides the iron key across the oak under her palm. "Fourth door on the left, right above the stable arch. None of them have gone upstairs. Once you take that key, ${name}, we see this through till morning. Don't leave me holding half a mess."
+
+You palm the key, wait until Crake's men glance toward the kitchen door, and head upstairs.
+
+*page_break Go up to Room Four…
+*goto ht_rb_room4
+
+*label ht_rb_room4
+*set scenery_subplace "rb_room4"
+*set hours_to_pass 0
+*set minutes_to_pass 25
+*set time_advance_call_id "ht_rb_room4"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "exhaustion"
+  *goto_scene death death_screen
+[b]◈ ROOM FOUR: THE GOLDEN PRESS[/b]
+*line_break
+Room Four is quiet and cool behind its oak bolt, a narrow shuttered window overlooking the cobbled stable yard below. The bed stands neatly made, untouched since two nights ago. Beside the foot rests a heavy wooden tool chest banded with iron, its brass hasp locked tight, with a worn canvas travel pack leaned beside it.
+
+*goto ht_rb_room4_menu
+
+*label ht_rb_room4_menu
+*temp rb_dm_can false
+*temp rb_dm_tag ""
+*gosub_scene dungeon dg_spell_source "detect_magic" "Detect Magic" 0 "ritual"
+*set rb_dm_can dg_ss_can
+*set rb_dm_tag dg_ss_tag
+*choice
+  *if (not(ht_rb_pack_tried))
+    # Search Lukas's canvas travel pack.@{show_stat_hints  [Investigation / Perception DC 13]|}
+      *goto ht_rb_pack
+  *if ((rb_dm_can) and ((not(ht_rb_chest_open)) and (not(ht_rb_dm_checked))))
+    # Check the tool chest for magical traps. [${rb_dm_tag}]
+      *goto ht_rb_chest_dm
+  *if ((not(ht_rb_chest_open)) and ((not(ht_rb_pick_tried)) and (has_lockpick_set)))
+    # [Lockpick Set] Pick the chest lock.@{show_stat_hints  [Sleight of Hand DC 14, advantage]|}
+      *goto ht_rb_pick
+  *if ((not(ht_rb_chest_open)) and ((not(ht_rb_pick_tried)) and (not(has_lockpick_set))))
+    # Pick the chest lock.@{show_stat_hints  [Sleight of Hand DC 14]|}
+      *goto ht_rb_pick
+  *if ((not(ht_rb_chest_open)) and (has_iron_crowbar))
+    # [Iron Prybar] Pry the hasp open.@{show_stat_hints  [Athletics DC 14, advantage]|}
+      *goto ht_rb_pry
+  *if ((not(ht_rb_chest_open)) and (not(has_iron_crowbar)))
+    # Force the brass hasp open.@{show_stat_hints  [Athletics DC 14]|}
+      *goto ht_rb_pry
+  *if ((ht_rb_chest_open) and ((not(ht_rb_search_tried)) and (not(ht_rb_found_stamps))))
+    # Search under the tool tray.@{show_stat_hints  [Investigation DC 13]|}
+      *goto ht_rb_search
+  *if (ht_rb_found_stamps)
+    # Wrap the stamps into your pack and head downstairs.
+      *set ht_rb_holding_stamps true
+      You roll the steel coin-stamps tight inside the oilcloth, tuck them out of sight in your pack, and settle the empty tray back in place before locking Room Four behind you.
+
+      *page_break Head back down to the common hall…
+      *goto ht_rb_beat2_arrive
+  *if (ht_rb_found_stamps)
+    # Hide them under the loose board and close the chest.
+      You return everything to its place beneath the loose board, fit the wooden chisel tray on top, close the chest, and lock Room Four behind you.
+
+      *page_break Head back down to the common hall…
+      *goto ht_rb_beat2_arrive
+  *if (not(ht_rb_found_stamps))
+    # Lock Room Four and head back downstairs.
+      *goto ht_rb_leave_empty
+
+*label ht_rb_pack
+*set ht_rb_pack_tried true
+*gosub_scene dice_engine roll_skill_check 13 "investigation" "" "perception" "" "" ""
+*if (check_success)
+  *set ht_rb_found_slip true
+  You unbuckle the canvas pack and go through it carefully. Under a spare shirt and half a hard loaf sits an oily sharpening rag wrapped around a folded slip of paper, written in sharp, neat ink:
+
+  [i]Two steel stamps, horse on both sides. Fifty silver on delivery, ten paid up front. M.C.[/i]
+
+  Martin Crake didn't lend Lukas forty silver. He hired him to carve fake coin-stamps, and now he's calling the unpaid balance a debt.
+
+  [b](Work slip found: signed "M.C.", proving Crake's debt note is a lie)[/b]
+*else
+  You go through the canvas pack quickly, turning over a spare shirt, dry bread, and a dented tin mug. Everything looks like ordinary road kit, with nothing left behind to explain why three armed men want the chest beside it.
+
+*goto ht_rb_room4_menu
+
+*label ht_rb_chest_dm
+*gosub_scene dungeon dg_spell_source "detect_magic" "Detect Magic" 0 "ritual"
+*temp rb_dm_cost dg_ss_cost
+*gosub_scene dungeon dg_spell_cast "detect_magic"
+*if (rb_dm_cost = "ritual")
+  *set hours_to_pass 0
+  *set minutes_to_pass 10
+  *set time_advance_call_id "ht_rb_dm_ritual"
+  *gosub_scene calendar advance_time
+  *gosub_scene calendar recalc_hp_from_neglect
+  *if (hp_current <= 0)
+    *set death_cause "exhaustion"
+    *goto_scene death death_screen
+*set ht_rb_dm_checked true
+*if (rb_dm_cost = "active")
+  The spell is still on you. You turn your attention to the lid.
+*elseif (rb_dm_cost = "ritual")
+  You sit on the edge of the bed and work through the slow form of the spell, then study the box.
+*elseif (rb_dm_cost = "scroll")
+  You unroll the scroll on the bed, read the lines through, and look it over.
+*else
+  You cast the spell and let it settle over the chest.
+
+You study the brass hasp and the oak planks. No shimmer, no ward, and no hidden enchantment answers you. Whatever Lukas hid in this box is plain metal and wood.
+
+[b](No magical ward on the chest)[/b]
+
+*goto ht_rb_room4_menu
+
+*label ht_rb_pick
+*set ht_rb_pick_tried true
+*if (has_lockpick_set)
+  *set advantage true
+*gosub_scene dice_engine roll_skill_check 14 "sleight_of_hand" "" "" "" "" ""
+*if (check_success)
+  *set ht_rb_chest_open true
+  You work the lock patiently until the brass pin clicks back without scratching the hasp. Inside rests a removable wooden tray packed with worn steel engraving chisels, a small leather sharpening strop, and a cloth pouch holding three silver marks.
+*else
+  The brass pin sticks halfway and snaps back with a sharp click, jamming the narrow keyhole. No picking it clean now. If you want inside before heading downstairs, you will have to force the iron hasp.
+
+*goto ht_rb_room4_menu
+
+*label ht_rb_pry
+*set ht_rb_chest_open true
+*set ht_rb_chest_pried true
+*if (has_iron_crowbar)
+  *set advantage true
+*gosub_scene dice_engine roll_skill_check 14 "athletics" "" "" "" "" ""
+*if (check_success)
+  *if (has_iron_crowbar)
+    You set your prybar behind the brass hasp and lever the staple free with a dull wooden creak, keeping the noise low.
+  *else
+    You brace your weight against the brass hasp and wrench the staple free with a dull wooden creak, keeping the noise low.
+
+  The pry marks show clearly along the oak edge. Inside sits a removable tray holding worn steel engraving chisels, a sharpening strop, and a small pouch of three silver marks.
+
+  [b](Chest open; visible pry marks left on the hasp)[/b]
+*else
+  *set ht_rb_crake_alerted true
+  The iron staple resists, then gives way all at once with a sharp crack that rings loud through the floorboards. Outside the door, someone's boot scrapes on the landing, then footsteps hurry back downstairs. Somebody heard that.
+
+  Inside the cracked lid sits a tray holding worn steel engraving chisels, a sharpening strop, and a small pouch of three silver marks.
+
+  [b](Chest open; Crake alerted to tampering)[/b]
+
+*goto ht_rb_room4_menu
+
+*label ht_rb_search
+*set ht_rb_search_tried true
+*gosub_scene dice_engine roll_skill_check 13 "investigation" "" "" "" "" ""
+*if (check_success)
+  *set ht_rb_found_stamps true
+  You lift the wooden chisel tray out and set it on the bed. The chest still feels far too heavy for empty planks. Running a thumb along the inner rim, you catch fresh pry-scratches on the lip of the bottom board and work a thin chisel edge under the seam.
+
+  The loose board lifts clean. Tucked inside lies a tight oilcloth bundle. You fold the cloth back to find two heavy steel coin-stamps, their flat faces carved backward with House Gault's running horse, resting beside six thin copper discs washed pale with silver.
+
+  Fake Silver Marks. No wonder nobody went to Hartwell Hall.
+
+  [b](Contraband uncovered: carved steel coin-stamps and silver-washed blanks)[/b]
+*else
+  You lift the chisel tray out and tap along the dark wood beneath it. The chest feels strangely heavy for empty oak, and the bottom board sits a finger's width higher than the outer trim, yet the wood won't budge under your fingers. Something is tucked under there, though you haven't found how it opens.
+
+*goto ht_rb_room4_menu
+
+*label ht_rb_leave_empty
+*if (ht_rb_chest_open)
+  You close the chest lid, step out onto the landing, and turn Room Four's iron key in the lock.
+*else
+  You step out onto the landing and turn Room Four's iron key in the lock.
+
+*page_break Head back down to the common hall…
+*goto ht_rb_beat2_arrive
+
+*comment PLACEHOLDER: the next piece replaces this page with the common hall (draft ht_rb_beat2_arrive and ht_rb_beat2_hub).
+*label ht_rb_beat2_arrive
+*set scenery_subplace ""
+[b]◈ THE GOLDEN PRESS[/b]
+*line_break
+[i]The rest of this quest is not built yet.[/i]
+
+*choice
+  # Step back into the hall of The Golden Press.
+    *goto_scene hartwell/hartwell/golden_press ht_gp_hall
+  # Return to Dev Hub.
+    *goto_scene dev_hub

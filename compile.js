@@ -361,6 +361,7 @@ function compile(){
   verifyFileName("hartwell/hartwell/hartwell_terrace.txt");
   verifyFileName("hartwell/hartwell/hartwell_keep.txt");
   verifyFileName("hartwell/hartwell/one_door_too_many.txt");
+  verifyFileName("hartwell/hartwell/room_fours_baggage.txt");
   verifyFileName("Langston/market.txt");
   verifyFileName("Langston/cord_and_kettle.txt");
   verifyFileName("Langston/pickled_hen.txt");
