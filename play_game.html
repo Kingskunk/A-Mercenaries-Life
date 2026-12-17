@@ -97759,6 +97759,12 @@ window.COMBAT_CLIPS = {
     "attack_bow_2.ogg?v=162d034959",
     "attack_bow_3.ogg?v=aa6bf0f480"
   ],
+  "attack_canine": [
+    "attack_canine_1.ogg?v=edcc019db6",
+    "attack_canine_2.ogg?v=ebc87f11ed",
+    "attack_canine_3.ogg?v=eec055b4af",
+    "attack_canine_4.ogg?v=d42cc4f0eb"
+  ],
   "attack_claws": [
     "attack_claws_1.ogg?v=fff4197a9a",
     "attack_claws_2.ogg?v=3cb3fccbab",
@@ -97818,6 +97824,10 @@ window.COMBAT_CLIPS = {
     "combat_beast_snarls_growls_2.ogg?v=798ae3f346",
     "combat_beast_snarls_growls_3.ogg?v=ce70c1d353",
     "combat_beast_snarls_growls_4.ogg?v=0587643564"
+  ],
+  "combat_canine_movement": [
+    "combat_canine_movement_1.ogg?v=abb593a0d8",
+    "combat_canine_movement_2.ogg?v=12a6e3bda2"
   ],
   "combat_creature_melee": [
     "combat_creature_melee_1.ogg?v=97ee03fa92",
@@ -98149,6 +98159,7 @@ window.COMBAT_CLIPS = {
   const yes = v => v === true || v === "true";
   const lower = v => String(v || "").toLowerCase();
   const human = a => a.kind === "human";
+  const canine = a => a.kind === "beast" && /\b(wolf|wolves|dogs?|hounds?|scarred grey alpha)\b/.test(a.name);
   function species(id) {
     if (/skeleton|skeletal/.test(id)) return "skeleton";
     if (/undead|lacedon|ghoul|draugr|wight|zombie|corpse|shade/.test(id)) return "undead";
@@ -98208,7 +98219,8 @@ window.COMBAT_CLIPS = {
     }
     if (close.some(a => !human(a))) {
       const heavy = close.some(a => /burrower|colossus|frost[_ ]giant|lake jaw/.test(a.id));
-      const movement = heavy ? "combat_heavy_movement" : "combat_creature_melee";
+      const movement = heavy ? "combat_heavy_movement" :
+        close.some(canine) ? "combat_canine_movement" : "combat_creature_melee";
       if (humanMelee) {
         want[movement] = .25;
         want[live.some(a => human(a) && a.armored) ? "combat_metal" : "combat_humanoid"] = .34;
@@ -98251,7 +98263,8 @@ window.COMBAT_CLIPS = {
       /javelin|dart|thrown/.test(a.id) ? "attack_thrown" : "attack_bow";
     if (/\b(elk|deer|horse|goat|boar)\b|colossus|frost_giant/.test(a.id)) return "attack_whoosh";
     if (a.kind === "plant") return a.damage === "slashing" ? "attack_claws" : "attack_whoosh";
-    if (/snake|viper|spider|centipede|wolf|hound|dog|stirge|frog|mimic|lake jaw/.test(a.id) ||
+    if (canine(a)) return "attack_canine";
+    if (/snake|viper|spider|centipede|stirge|frog|mimic|lake jaw/.test(a.id) ||
         a.kind === "vermin" || a.kind === "serpentine") return "attack_bite";
     if (/ghoul|lacedon|bear|lion/.test(a.id)) return "attack_claws";
     if (!human(a) && a.kind !== "skeleton" && a.kind !== "undead")
@@ -98332,6 +98345,7 @@ window.COMBAT_CLIPS = {
   // One representative attack per actor per page, even for multi-ray spells.
   // Resolve reactions from the committed roster after fortitude, surrender and rescue.
   const actors = new Set(), reactions = new Set(), critical = new Set(), effects = new Set();
+  const biteContact = new Map();
   let spellPending = false;
   function newPage(s, resumed) {
     page = s.page_id;
@@ -98339,6 +98353,7 @@ window.COMBAT_CLIPS = {
     actors.clear();
     reactions.clear();
     critical.clear();
+    biteContact.clear();
     effects.clear();
     spellPending = false;
     if (resumed) { previous = null; queue = []; }
@@ -98414,7 +98429,10 @@ window.COMBAT_CLIPS = {
     const thrown = pc && !roll.reaction && yes(s.combat_throw_on);
     const ranged = thrown || (a.ranged && !sidearm && !roll.reaction);
     const motion = swing(a, ranged, thrown);
-    cue(motion, at, .74, 0, yes(hit) ? victim : "");
+    const bite = motion === "attack_canine";
+    const contact = at + (bite ? 550 : ranged ? 300 : 150);
+    if (bite && yes(hit)) biteContact.set(victim, Date.now() + contact);
+    cue(motion, at, bite ? .6 : .74, 0, yes(hit) ? victim : "");
     let impact;
     if (!yes(hit)) {
       impact = miss(s, a, target, ranged, thrown, roll);
@@ -98425,8 +98443,8 @@ window.COMBAT_CLIPS = {
     else if (target && target.armored) impact = "impact_armor";
     else if (a.damage === "bludgeoning") impact = "impact_blunt";
     else impact = /attack_(bow|crossbow)/.test(motion) ? "bow_impact_hit" : "impact_flesh";
-    if (impact === "magic_barrier") effect(s, impact, at + 200);
-    else if (impact) cue(impact, at + (ranged ? 300 : 150), impact === "attack_whoosh" ? .32 : .74, 0, yes(hit) ? victim : "");
+    if (impact === "magic_barrier") effect(s, impact, bite ? contact : at + 200);
+    else if (impact) cue(impact, contact, impact === "attack_whoosh" ? .32 : .74, 0, yes(hit) ? victim : "");
   }
   function voice(a) {
     if (!human(a)) return a.kind;
@@ -98455,6 +98473,7 @@ window.COMBAT_CLIPS = {
         if (reactions.has(key)) continue;
         reactions.add(key);
         let time = 300 + Math.min(2, reactions.size - 1) * 200;
+        if (biteContact.has(a.key)) time = Math.max(time, biteContact.get(a.key) - Date.now() + 100);
         if (down) {
           for (const c of queue) if (c.page === page && (c.victim === a.key ||
               (c.victim === "playerSpell" && a.side === "enemy"))) {
