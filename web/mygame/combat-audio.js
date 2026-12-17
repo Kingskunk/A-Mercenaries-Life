@@ -17,19 +17,64 @@
   const yes = v => v === true || v === "true";
   const lower = v => String(v || "").toLowerCase();
   const human = a => a.kind === "human";
-  const canine = a => a.kind === "beast" && /\b(wolf|wolves|dogs?|hounds?|scarred grey alpha)\b/.test(a.name);
-  function species(id) {
-    if (/skeleton|skeletal/.test(id)) return "skeleton";
-    if (/undead|lacedon|ghoul|draugr|wight|zombie|corpse|shade/.test(id)) return "undead";
-    if (/spider|centipede|scorpion|insect|beetle|wasp/.test(id)) return "insectoid";
-    if (/viper|snake|serpent/.test(id)) return "serpentine";
-    if (/\brats?\b|mire_rat|vermin|rodent/.test(id)) return "vermin";
-    if (/blight|plant|vine|treant/.test(id)) return "plant";
-    if (/stirge|\bbat\b|hawk|raven/.test(id)) return "flying";
-    if (/mimic|burrower|colossus|frost_giant|monster|lake jaw/.test(id)) return "monster";
-    if (/\b(elk|deer|frog|horse|goat)\b/.test(id)) return "quiet";
-    if (/beast|wolf|wolves|boar|dog|bear|hound|lion|fox/.test(id)) return "beast";
-    return "human";
+  // These profiles are independent of the rules' creature types. A profile may
+  // omit a layer or voice. Never substitute generic skittering for missing motion.
+  const profiles = {
+    canine: { presence:"canine", movement:"canine_movement", attack:"canine", contact:550, voice:"canine" },
+    fox: { movement:"canine_movement", attack:"fox", contact:200, voice:"canine", light:true },
+    boar: { presence:"boar", movement:"boar_movement", attack:"boar", contact:250, voice:"boar" },
+    rat: { presence:"vermin", movement:"rat_movement", attack:"rat", contact:350, voice:"vermin", light:true },
+    snake: { presence:"serpentine", movement:"snake_movement", attack:"snake", contact:200, voice:"serpentine", light:true },
+    spider: { presence:"spider", attack:"spider", contact:200, voice:"spider", collapse:true },
+    centipede: { presence:"centipede", attack:"centipede", contact:250, voice:"insectoid", light:true },
+    insect: { presence:"insect", attack:"bite", voice:"insectoid", light:true },
+    stirge: { presence:"flying", attack:"stirge", contact:350, voice:"flying", light:true },
+    zombie: { presence:"undead", movement:"shamble", attack:"zombie", contact:250, voice:"undead" },
+    ghoul: { presence:"ghoul", attack:"ghoul", contact:300, voice:"ghoul" },
+    skeleton: { presence:"skeletal", movement:"bone_steps", attack:"rusted_blade", contact:200, voice:"skeleton", collapse:true },
+    draugr: { presence:"draugr", attack:"draugr", contact:250, pain:"undead", death:"draugr", armored:true },
+    wight: { presence:"undead", attack:"rusted_blade", contact:200, voice:"undead" },
+    undead: { presence:"undead", attack:"whoosh", voice:"undead" },
+    plant: { presence:"plant", attack:"plant", contact:250, death:"plant", collapse:true },
+    frog: { presence:"frog", attack:"frog", contact:350, voice:"frog", light:true },
+    elk: { presence:"elk", attack:"elk", contact:250, voice:"elk" },
+    werewolf: { presence:"werewolf", attack:"werewolf", contact:250, pain:"werewolf", death:"canine" },
+    mimic: { presence:"mimic", attack:"mimic", contact:200, pain:"monster", death:"mimic", collapse:true },
+    burrower: { presence:"burrower", attack:"burrower", contact:200, voice:"monster" },
+    lake_jaw: { presence:"lake_jaw", attack:"lake_jaw", contact:150, pain:"monster", death:"lake_jaw", collapse:true },
+    frost_giant: { presence:"frost_giant", movement:"heavy_movement", attack:"frost_giant", contact:250, voice:"monster" },
+    colossus: { presence:"monstrous", movement:"heavy_movement", attack:"whoosh", voice:"monster" },
+    monster: { presence:"monstrous", voice:"monster" },
+    beast: { presence:"beast_snarls_growls", voice:"beast" },
+    quiet: { attack:"whoosh" }
+  };
+  // Explicit library identities beat generic categories. Named variants sharing
+  // a template (e.g. beast) can be mapped here without changing encounter text.
+  const byType = {
+    skeleton_archer:"skeleton", mire_rat:"rat", twig_blight:"plant", young_mimic:"mimic",
+    young_frost_giant:"frost_giant", lacedon:"ghoul", zombie:"zombie", draugr:"draugr",
+    wight:"wight", skeleton:"skeleton"
+  };
+  const byName = [
+    [/\b(werewolf|solaine)\b/, "werewolf"],
+    [/\b(wolf|wolves|dogs?|hounds?|scarred grey alpha)\b/, "canine"],
+    [/\bfox\b/, "fox"], [/\bboars?\b/, "boar"], [/\b(rats?|vermin|rodent)\b/, "rat"],
+    [/\b(viper|snake|serpent)\b/, "snake"], [/\bspider\b/, "spider"],
+    [/\bcentipede\b/, "centipede"], [/\b(scorpion|insect|beetle|wasp)\b/, "insect"],
+    [/\b(stirge|bat)\b/, "stirge"], [/\b(skeleton|skeletal)\b/, "skeleton"],
+    [/\b(lacedon|ghoul|silt-lurker)\b/, "ghoul"], [/\b(zombie|risen corpse)\b/, "zombie"],
+    [/\bdraugr\b/, "draugr"], [/\bwight\b/, "wight"], [/\b(undead|shade)\b/, "undead"],
+    [/\b(blight|plant|treant)\b/, "plant"], [/\bfrog\b/, "frog"], [/\b(elk|deer)\b/, "elk"],
+    [/\bmimic\b/, "mimic"], [/\bburrower\b/, "burrower"], [/\blake jaw\b/, "lake_jaw"],
+    [/\bfrost giant\b/, "frost_giant"], [/\bcolossus\b/, "colossus"],
+    [/\b(horse|goat|hawk|raven)\b/, "quiet"], [/\b(bear|lion|beast)\b/, "beast"]
+  ];
+  function species(name, type, category) {
+    if (Object.prototype.hasOwnProperty.call(byType, type)) return byType[type];
+    for (const [pattern, key] of byName) if (pattern.test(name)) return key;
+    if (type === "beast" || category === "beast") return "beast";
+    if (category === "undead" || category === "plant") return category;
+    return /^(giant|monster|monstrosity)$/.test(category) ? "monster" : "human";
   }
   function actor(s, side, i) {
     const pc = side === "player", p = "combat_" + side + i + "_";
@@ -37,9 +82,10 @@
     const name = lower(pc ? s.name : get("name"));
     const id = pc ? lower(s.equipped_weapon_id + " " + s.weapon) : [name, get("type_id"), get("flavor_type"), get("creature_type")].join(" ").toLowerCase();
     const gender = pc ? lower(s.gender) : voices[name] || (/\b(woman|girl)\b/.test(name) ? "f" : /\b(man|boy)\b/.test(name) ? "m" : "");
-    const kind = pc ? "human" : species(id);
+    const kind = pc ? "human" : species(name, lower(get("type_id") || get("flavor_type")), lower(get("creature_type")));
+    const profile = profiles[kind];
     const armored = pc ? /chain|plate|scale|breastplate|splint|ring_mail/.test(s.equipped_armor_id) : yes(get("metal_armor"));
-    return { key: side + i, side, i, name, id, kind, armored, gender,
+    return { key: side + i, side, i, name, id, kind, profile, armored, gender,
       hp: Number(pc ? s.hp_current : get("hp")), max: Number(pc ? s.hp_max : get("max_hp")),
       out: !pc && get("out"), close: Number(get("range")) <= 0, cantrip: !pc && get("spell_base_id"),
       dodging: yes(pc ? s.dodge_active : get("dodging")),
@@ -58,8 +104,7 @@
     }
     return list;
   }
-  const textures = { skeleton:"skeletal", insectoid:"insect", beast:"beast_snarls_growls", monster:"monstrous", human:"humanoid" };
-  function mix(list, siege) {
+  function mix(list, siege, selected) {
     const live = list.filter(a => a.hp > 0 && !a.out);
     const enemies = live.filter(a => a.side === "enemy");
     const want = {};
@@ -67,24 +112,21 @@
     const close = enemies.filter(a => a.close);
     const archers = live.filter(a => a.ranged && !a.cantrip && !/mage|caster|wizard|sling|javelin|dart/.test(a.id));
     const unarmed = /unarmed|fists/.test(list[0].id) && enemies.every(a => human(a) && a.damage === "bludgeoning" && !a.armored);
-    // One creature texture at a time. Prefer an engaged foe to a distant one.
-    const audible = a => !human(a) && a.kind !== "quiet";
-    const creature = close.find(audible) || enemies.find(audible);
+    // Keep presence and movement paired to one living foe. Prefer a selected
+    // target in reach, then another engaged creature, then a distant one.
+    const creatures = enemies.filter(a => a.profile);
+    const focus = creatures.find(a => a.i === Number(selected));
+    const creature = focus && focus.close ? focus : creatures.find(a => a.close) || focus || creatures[0];
     const humanMelee = close.some(human);
     if (creature) {
-      const key = "combat_" + (textures[creature.kind] || creature.kind);
-      want[key] = creature.close ? (humanMelee ? .28 : .38) : creature.kind === "beast" ? .22 : .16;
-    }
-    if (close.some(a => !human(a))) {
-      const heavy = close.some(a => /burrower|colossus|frost[_ ]giant|lake jaw/.test(a.id));
-      const movement = heavy ? "combat_heavy_movement" :
-        close.some(canine) ? "combat_canine_movement" : "combat_creature_melee";
-      if (humanMelee) {
-        want[movement] = .25;
-        want[live.some(a => human(a) && a.armored) ? "combat_metal" : "combat_humanoid"] = .34;
-      } else {
-        want[!heavy && creature && creature.close && creature.kind === "skeleton" ? "combat_duel" : movement] = .46;
+      const p = creature.profile;
+      if (p.presence) want["combat_" + p.presence] = creature.close ? (humanMelee ? .28 : .38) : .16;
+      if (creature.close && p.movement) {
+        want["combat_" + p.movement] = humanMelee || p.light ? .23 : .34;
       }
+    }
+    if (creature && creature.close) {
+      if (humanMelee) want[live.some(a => human(a) && a.armored) ? "combat_metal" : "combat_humanoid"] = .34;
     } else if (humanMelee) {
       if (unarmed) want.combat_unarmed = .46;
       else {
@@ -95,14 +137,18 @@
           want[texture] = .4;
           want[fighters.length >= 6 ? "combat_group" : "combat_skirmish"] = .16;
         } else {
-          want.combat_duel = .46;
-          want[texture] = .24;
+          want.combat_duel = .36;
+          want[texture] = .20;
         }
       }
     }
     if (archers.length && enemies.some(a => !a.close)) {
       want[archers.length >= 3 ? "combat_archery_volley" : "combat_archery"] = .32;
     }
+    // Count both sides. A duel stays audible and even a full roster can't
+    // exceed the original mix. Recompute on resume and as reserves enter.
+    const intensity = Math.min(1, .68 + .09 * Math.log2(Math.max(1, live.length - 1)));
+    for (const key in want) want[key] *= intensity;
     return want;
   }
   function magic(id) {
@@ -119,14 +165,10 @@
     if (thrown) return "attack_thrown";
     if (ranged) return /crossbow/.test(a.id) ? "attack_crossbow" : /sling/.test(a.id) ? "attack_sling" :
       /javelin|dart|thrown/.test(a.id) ? "attack_thrown" : "attack_bow";
-    if (/\b(elk|deer|horse|goat|boar)\b|colossus|frost_giant/.test(a.id)) return "attack_whoosh";
-    if (a.kind === "plant") return a.damage === "slashing" ? "attack_claws" : "attack_whoosh";
-    if (canine(a)) return "attack_canine";
-    if (/snake|viper|spider|centipede|stirge|frog|mimic|lake jaw/.test(a.id) ||
-        a.kind === "vermin" || a.kind === "serpentine") return "attack_bite";
-    if (/ghoul|lacedon|bear|lion/.test(a.id)) return "attack_claws";
-    if (!human(a) && a.kind !== "skeleton" && a.kind !== "undead")
+    if (a.profile) {
+      if (a.profile.attack) return "attack_" + a.profile.attack;
       return a.damage === "slashing" ? "attack_claws" : a.damage === "piercing" ? "attack_bite" : "attack_whoosh";
+    }
     return /sword|blade|rapier|scimitar|knife|dagger|axeman/.test(a.id) ? "sword_attack" : "attack_whoosh";
   }
   const last = {}, loops = new Map(), playing = new Set();
@@ -146,28 +188,74 @@
     if (!gain || !clips[key] || replay) return;
     queue.push({key, at: Date.now() + delay, level: level * (.9 + .2 * random()), priority, victim, page});
   }
-  function playback(want) {
+  let duckUntil = 0, duckLevel = 1;
+  const rotateAt = now => now + 24000 + random() * 16000;
+  function startLoop(key) {
+    const el = clip(key);
+    if (!el) return;
+    el.loop = true;
+    el.take = last[key];
+    el.volume = 0;
+    el.onerror = () => { el.failed = true; };
+    const p = el.play();
+    if (p && p.catch) p.catch(el.onerror);
+    return el;
+  }
+  function audible(el) {
+    return !el.failed && !el.paused && el.readyState >= 3;
+  }
+  function updateLoops(want, now) {
+    let rotating = Array.from(loops.values()).some(layer => layer.next);
     for (const key in want) {
       if (loops.has(key) || !gain) continue;
-      const el = clip(key);
-      if (!el) continue;
-      el.loop = true;
-      el.volume = 0;
-      loops.set(key, el);
-      play(el);
+      const el = startLoop(key);
+      if (el) loops.set(key, { el, level: 0, rotateAt: rotateAt(now) });
     }
-    for (const [key, el] of loops) {
-      let target = (want[key] || 0) * gain;
+    for (const [key, layer] of loops) {
+      const target = want[key] || 0;
+      // Smooth roster changes separately from master volume and foreground cues.
+      layer.level += (target - layer.level) * (target ? .22 : .4);
+      if (!gain || (!target && layer.level < .001)) {
+        layer.el.pause();
+        if (layer.next) layer.next.pause();
+        loops.delete(key);
+        continue;
+      }
+      let volume = layer.level * gain * duckLevel;
       if (key === "combat_skirmish" || key === "combat_group") {
         // Wait for the companion audio to start, including on slow loads.
         const backing = loops.get(want.combat_metal ? "combat_metal" : "combat_humanoid");
-        const level = backing && !backing.paused && backing.readyState >= 3 ? backing.volume : 0;
-        target = Math.min(target, level * .4);
-        if (!level && want[key] && gain) { el.volume = 0; continue; }
+        volume = Math.min(volume, backing && audible(backing.el) ? backing.level * gain * duckLevel * .4 : 0);
       }
-      el.volume = Math.max(0, Math.min(1, el.volume + Math.max(-.07, Math.min(.045, target - el.volume))));
-      if (!target && (!gain || el.volume < .001)) { el.pause(); loops.delete(key); }
+      // Only one extra stream at a time. Keep the old take until the new
+      // one can actually play, then crossfade over two seconds.
+      if (!rotating && target && volume && clips[key].length > 1 && now >= layer.rotateAt) {
+        layer.next = startLoop(key);
+        layer.deadline = now + 8000;
+        layer.fade = 0;
+        rotating = true;
+      }
+      if (layer.next) {
+        if (layer.next.failed || now >= layer.deadline) {
+          layer.next.pause();
+          layer.next = null;
+          last[key] = layer.el.take;
+          layer.rotateAt = rotateAt(now);
+        } else if (audible(layer.next)) {
+          layer.fade = Math.min(1, layer.fade + .05);
+          layer.next.volume = volume * Math.sqrt(layer.fade);
+          if (layer.fade >= 1) {
+            layer.el.pause();
+            layer.el = layer.next;
+            layer.next = null;
+            layer.rotateAt = rotateAt(now);
+          }
+        }
+      }
+      layer.el.volume = volume * Math.sqrt(layer.next ? 1 - layer.fade : 1);
     }
+  }
+  function playback(want) {
     const now = Date.now();
     queue.sort((a, b) => b.priority - a.priority);
     queue = queue.filter(c => {
@@ -190,11 +278,20 @@
         el.onended = el.onerror = () => playing.delete(el);
         playing.add(el);
         play(el);
+        // Overlapping attacks extend the dip without multiplying it.
+        const finish = c.priority === 3;
+        duckLevel = Math.min(duckLevel, finish ? .46 : .66);
+        duckUntil = Math.max(duckUntil, now + (finish ? 800 : 350));
         recent.push(c.key);
         if (recent.length > 30) recent.shift();
       }
       return false;
     });
+    if (!gain || !Object.keys(want).length) {
+      duckLevel = 1;
+      duckUntil = 0;
+    } else if (now >= duckUntil) duckLevel = Math.min(1, duckLevel + .05);
+    updateLoops(want, now);
     for (const el of playing) {
       el.volume = gain * el.level;
       if (!gain) { el.pause(); playing.delete(el); }
@@ -203,7 +300,7 @@
   // One representative attack per actor per page, even for multi-ray spells.
   // Resolve reactions from the committed roster after fortitude, surrender and rescue.
   const actors = new Set(), reactions = new Set(), critical = new Set(), effects = new Set();
-  const biteContact = new Map();
+  const contactTimes = new Map();
   let spellPending = false;
   function newPage(s, resumed) {
     page = s.page_id;
@@ -211,7 +308,7 @@
     actors.clear();
     reactions.clear();
     critical.clear();
-    biteContact.clear();
+    contactTimes.clear();
     effects.clear();
     spellPending = false;
     if (resumed) { previous = null; queue = []; }
@@ -288,8 +385,8 @@
     const ranged = thrown || (a.ranged && !sidearm && !roll.reaction);
     const motion = swing(a, ranged, thrown);
     const bite = motion === "attack_canine";
-    const contact = at + (bite ? 550 : ranged ? 300 : 150);
-    if (bite && yes(hit)) biteContact.set(victim, Date.now() + contact);
+    const contact = at + (ranged ? 300 : (a.profile && a.profile.contact) || 150);
+    if (a.profile && yes(hit)) contactTimes.set(victim, Date.now() + contact);
     cue(motion, at, bite ? .6 : .74, 0, yes(hit) ? victim : "");
     let impact;
     if (!yes(hit)) {
@@ -301,11 +398,11 @@
     else if (target && target.armored) impact = "impact_armor";
     else if (a.damage === "bludgeoning") impact = "impact_blunt";
     else impact = /attack_(bow|crossbow)/.test(motion) ? "bow_impact_hit" : "impact_flesh";
-    if (impact === "magic_barrier") effect(s, impact, bite ? contact : at + 200);
+    if (impact === "magic_barrier") effect(s, impact, contact);
     else if (impact) cue(impact, contact, impact === "attack_whoosh" ? .32 : .74, 0, yes(hit) ? victim : "");
   }
-  function voice(a) {
-    if (!human(a)) return a.kind;
+  function voice(a, event) {
+    if (!human(a)) return a.profile[event] || a.profile.voice;
     if (/^(woman|female|f)$/.test(a.gender)) return "human_female";
     if (/^(man|male|m)$/.test(a.gender)) return "human_male";
     // Stable fallback for anonymous opponents, including after reload.
@@ -331,7 +428,7 @@
         if (reactions.has(key)) continue;
         reactions.add(key);
         let time = 300 + Math.min(2, reactions.size - 1) * 200;
-        if (biteContact.has(a.key)) time = Math.max(time, biteContact.get(a.key) - Date.now() + 100);
+        if (contactTimes.has(a.key)) time = Math.max(time, contactTimes.get(a.key) - Date.now() + 100);
         if (down) {
           for (const c of queue) if (c.page === page && (c.victim === a.key ||
               (c.victim === "playerSpell" && a.side === "enemy"))) {
@@ -341,14 +438,16 @@
           const ko = pc ? rescued || !yes(s.combat_player_can_die) :
             a.side === "ally" || (Number(s.combat_nonlethal_slot) > 0 ?
             Number(s.combat_nonlethal_slot) === a.i : yes(s.combat_is_nonlethal));
-          if (!ko || human(a)) cue((ko ? "knockout_" : "death_") + voice(a), time, .83, 3);
-          if (a.kind !== "skeleton" && (a.kind !== "plant" || ko)) {
-            cue(a.armored ? "body_fall_armored" : "body_fall", time + 300, a.kind === "flying" ? .24 : .56, 1);
+          const death = voice(a, "death");
+          if (death && (!ko || human(a))) cue((ko ? "knockout_" : "death_") + death, time, .83, 3);
+          if (ko || !a.profile || !a.profile.collapse) {
+            cue(a.armored || (a.profile && a.profile.armored) ? "body_fall_armored" : "body_fall", time + 300, a.profile && a.profile.light ? .24 : .56, 1);
           }
         } else {
           const severity = (old.hp - a.hp) / Math.max(1, a.max);
           const chance = severity >= .5 ? .9 : severity >= .25 ? .65 : severity >= .1 ? .35 : .15;
-          if (critical.has(a.key) || random() < chance) cue("pain_" + voice(a), time, .66);
+          const pain = voice(a, "pain");
+          if (pain && (critical.has(a.key) || random() < chance)) cue("pain_" + pain, time, .66);
         }
       }
     }
@@ -362,7 +461,7 @@
     const list = active ? roster(s) : null;
     if (active) settle(s, list, false);
     else previous = null;
-    playback(active ? mix(list, siege) : {});
+    playback(active ? mix(list, siege, s.combat_player_chosen_target) : {});
   }
   window.CombatAudio = {
     tick, attack, shove, item, effect, webBreak,
@@ -375,7 +474,7 @@
       const match = /^combat_(ally|enemy)(\d+)_$/.exec(prefix);
       if (match) attack(s, match[1], Number(match[2]), "", false, id, false);
     },
-    targets(s) { return yes(s.combat_engaged) ? mix(roster(s), false) : {}; },
-    debug() { return { loops: Array.from(loops.keys()), recent: recent.slice(), playing: playing.size, pending: queue.length }; }
+    targets(s) { return yes(s.combat_engaged) ? mix(roster(s), false, s.combat_player_chosen_target) : {}; },
+    debug() { return { loops: Array.from(loops.keys()), takes: { ...last }, recent: recent.slice(), playing: playing.size, pending: queue.length }; }
   };
 })();

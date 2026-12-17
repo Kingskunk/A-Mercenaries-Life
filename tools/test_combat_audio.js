@@ -73,12 +73,52 @@ reset();
 const opening = play({scene:"combat", label:"fight_wolf_pair", preset:"Vanguard Line Fighter",
   seed:1, steps:[], stats:{hp_current:50, hp_max:50}});
 assert.deepEqual(opening.errors, []);
-assert.deepEqual(Object.keys(audio.targets(opening.s)), ["combat_beast_snarls_growls"]);
+assert.deepEqual(Object.keys(audio.targets(opening.s)), ["combat_canine"]);
 const wolves = {...opening.s, combat_enemy1_range:0};
+// A roster change softens the same loops, even with no death cue.
+const pairLevel = audio.targets(wolves).combat_canine;
+const solo = {...wolves, combat_enemy2_out:"fled"};
+const soloLevel = audio.targets(solo).combat_canine;
+assert.ok(soloLevel > 0 && soloLevel < pairLevel);
+for (const out of ["reserve", "surrendered"]) {
+  assert.equal(audio.targets({...wolves, combat_enemy2_out:out}).combat_canine, soloLevel);
+}
+assert.equal(audio.targets({...wolves, combat_enemy2_hp:0}).combat_canine, soloLevel);
+assert.ok(audio.targets({...wolves,combat_ally_count:1,combat_ally1_name:"Guard",combat_ally1_hp:8}).combat_canine > pairLevel);
+tick(wolves,1,40);
+const growl = media.find(el => /combat_canine_\d/.test(el.file));
+tick(solo,1,1);
+assert.ok(growl.volume > soloLevel && growl.volume < pairLevel);
+tick(wolves,1,20);
+audio.effect(wolves,"attack_canine");
+audio.effect(wolves,"impact_heavy");
+tick(wolves,1,1);
+assert.ok(growl.volume > pairLevel*.6 && growl.volume < pairLevel*.7);
 tick(wolves);
-assert.deepEqual(audio.debug().loops.sort(), ["combat_beast_snarls_growls","combat_canine_movement"]);
+assert.ok(Math.abs(growl.volume-pairLevel) < .001);
+// Slow load, equal-power handoff, then mute during another transition.
+for (const el of media) el.readyState = 4;
+now += 41000;
+tick(wolves,1,2);
+assert.equal(media.length,3);
+const incoming = media[2];
+assert.equal(incoming.volume,0);
+assert.notEqual(incoming.file,growl.file);
+incoming.readyState = 4;
+tick(wolves,1,10);
+assert.ok(incoming.volume > 0 && growl.volume > 0);
+assert.ok(Math.abs(Math.hypot(incoming.volume,growl.volume)-pairLevel)<.001);
+tick(wolves,1,10);
+assert.ok(growl.paused && !incoming.paused);
+tick(wolves,1,1);
+assert.equal(media.length,4);
+tick(wolves,0,1);
+assert.ok(media.every(el=>el.paused));
+reset();
+tick(wolves);
+assert.deepEqual(audio.debug().loops.sort(), ["combat_canine","combat_canine_movement"]);
 tick({...wolves, combat_enemy2_hp:0});
-assert.deepEqual(audio.debug().loops.sort(), ["combat_beast_snarls_growls","combat_canine_movement"]);
+assert.deepEqual(audio.debug().loops.sort(), ["combat_canine","combat_canine_movement"]);
 reset();
 const attacked = play({scene:"combat",label:"fight_wolf_pair",preset:"Vanguard Line Fighter",
   seed:1,steps:[{pick:"End your turn"}],stats:{hp_current:50,hp_max:50}});
@@ -125,8 +165,8 @@ assert.ok(audio.debug().loops.includes("combat_skeletal"));
 tick({...base, combat_enemy1_name:"Skeleton Warrior",combat_enemy1_hp:0});
 assert.deepEqual(heard, ["death_skeleton"]);
 assert.equal(audio.debug().loops.length, 0);
-for (const [name, family] of [["Giant Spider","insect"],["Giant Viper","serpentine"],
-  ["Lacedon","undead"],["Elderly Stirge","flying"],["Skeleton Warrior","skeletal"]]) {
+for (const [name, family] of [["Giant Spider","spider"],["Giant Viper","serpentine"],
+  ["Lacedon","ghoul"],["Elderly Stirge","flying"],["Skeleton Warrior","skeletal"]]) {
   const s = {...base, combat_enemy1_range:1, combat_enemy1_name:name};
   const key = "combat_" + family;
   const far = audio.targets(s);
@@ -134,15 +174,56 @@ for (const [name, family] of [["Giant Spider","insect"],["Giant Viper","serpenti
   assert.ok(far[key] < audio.targets({...s,combat_enemy1_range:0})[key]);
 }
 const mixed = audio.targets({...two,combat_enemy2_name:"Grey Wolf"});
-assert.ok(mixed.combat_beast_snarls_growls && mixed.combat_humanoid && mixed.combat_canine_movement);
-for (const [name, expected] of [["Elk","attack_whoosh"],["Giant Viper","attack_bite"],
-  ["Lacedon","attack_claws"],["Giant Spider","attack_bite"],["Wild Boar","attack_whoosh"],
-  ["Feral Dog","attack_canine"],["Estate Hound","attack_canine"]]) {
+assert.ok(mixed.combat_canine && mixed.combat_humanoid && mixed.combat_canine_movement);
+// Check all new families in use, including the death/pain split and shared templates.
+const used = new Set();
+for (const [name,type,attack,voice] of [
+  ["Feral Dog","beast","canine","canine"],["Estate Hound","beast","canine","canine"],
+  ["Scarred Grey Alpha","beast","canine","canine"],["Solaine","beast","werewolf","werewolf"],
+  ["Fox","beast","fox","canine"],["Wild Boar","beast","boar","boar"],
+  ["Black Mire-Rat (Lead)","mire_rat","rat","vermin"],["Giant Viper","beast","snake","serpentine"],
+  ["Giant Spider","beast","spider","spider"],["Young Centipede","beast","centipede","insectoid"],
+  ["Elderly Stirge","beast","stirge","flying"],["Risen Soldier","zombie","zombie","undead"],
+  ["Second Silt-Lurker","lacedon","ghoul","ghoul"],["Sentry","skeleton","rusted_blade","skeleton"],
+  ["Old Guard","draugr","draugr","undead"],["Malkin","wight","rusted_blade","undead"],
+  ["Scrapling","twig_blight","plant",null],["Giant Frog","beast","frog","frog"],
+  ["Elk","beast","elk","elk"],["Chest","young_mimic","mimic","monster"],
+  ["Giant Burrower","beast","burrower","monster"],["Lake Jaw","beast","lake_jaw","monster"],
+  ["Huge Guard","young_frost_giant","frost_giant","monster"]
+]) {
   reset();
-  audio.attack({...base,combat_enemy1_name:name}, "enemy",1,"player0",true,"",false);
-  tick(base);
-  assert.equal(heard[0],expected);
+  const s = {...base,combat_enemy1_name:name,combat_enemy1_type_id:type,weapon:"longsword"};
+  audio.begin(s);
+  audio.attack(s,"enemy",1,"player0",true,"",false);
+  tick(s);
+  assert.equal(heard[0],"attack_"+attack,name);
+  for (const key of Object.keys(audio.targets(s))) {
+    assert.ok(window.COMBAT_CLIPS[key],key);
+    assert.notEqual(key,"combat_creature_melee");
+    used.add(key);
+  }
+  const hurtFoe = {...s,page_id:3,combat_enemy1_hp:3};
+  audio.attack(hurtFoe,"player",0,"enemy1",true,"",true);
+  tick(hurtFoe);
+  if (voice) assert.ok(heard.includes("pain_"+voice),name+" "+heard);
+  tick({...hurtFoe,page_id:4,combat_enemy1_hp:0});
+  assert.ok(heard.some(k=>k.startsWith("death_")),name+" "+heard);
+  heard.forEach(key=>used.add(key));
 }
+for (const line of fs.readFileSync(path.join(__dirname,"../Resources & Quest/CREATURE_AUDIO.txt"),"utf8").trim().split(/\r?\n/)) {
+  if (line.startsWith("#")) continue;
+  const [family,count] = line.toLowerCase().split("|");
+  assert.equal(window.COMBAT_CLIPS[family].length,Number(count),family);
+  assert.ok(used.has(family),"Unused creature sound "+family);
+}
+const pair = {...two,combat_enemy1_name:"Grey Wolf",combat_enemy2_name:"Wild Boar",combat_player_chosen_target:2};
+assert.deepEqual(Object.keys(audio.targets(pair)),["combat_boar","combat_boar_movement"]);
+assert.deepEqual(Object.keys(audio.targets({...pair,combat_enemy2_hp:0})),["combat_canine","combat_canine_movement"]);
+assert.deepEqual(Object.keys(audio.targets({...base,combat_enemy1_name:"Unknown",combat_enemy1_type_id:"beast"})),["combat_beast_snarls_growls"]);
+reset();
+audio.attack({...base,combat_enemy1_type_id:"skeleton_archer",combat_enemy1_weapon_type:"ranged"},"enemy",1,"player0",true,"",false);
+tick(base);
+assert.equal(heard[0],"attack_bow");
 for (const [extra, gap, expected] of [
   [{shield_equipped:true,shield_ac:2}, 2, "impact_shield"],
   [{shield_equipped:true,shield_ac:2}, 6, undefined],
@@ -186,7 +267,7 @@ audio.attack(bones,"player",0,"enemy1",true,"",true);
 tick({...bones,combat_enemy1_hp:5});
 assert.ok(heard.includes("pain_skeleton"));
 const giant = {...base,combat_enemy1_name:"Giant Burrower"};
-assert.ok(audio.targets(giant).combat_heavy_movement);
+assert.deepEqual(Object.keys(audio.targets(giant)),["combat_burrower"]);
 assert.ok(!audio.targets({...giant,combat_enemy1_range:1}).combat_heavy_movement);
 for (const source of ["net","spider_web","combat_enemy1_web"]) {
   reset();
@@ -234,7 +315,7 @@ for (const [name, required] of Object.entries({
   ally_caster_fire_bolt:["fire_spell"],
   fiend_blessing_fight_ending_kill:["death_vermin","body_fall"],
   ally_finishing_blow_nonlethal:["knockout_human_male"],
-  giant_spider_bite_venom:["attack_bite"],
+  giant_spider_bite_venom:["attack_spider"],
   ability_multiattack_archer:["attack_bow"],
   replay_chosen_target_kill:["death_vermin"],
   crit_weapon_hunters_mark_doubles:["impact_heavy"]
@@ -247,6 +328,6 @@ for (const [name, required] of Object.entries({
   for (const family of required) assert.ok(heard.includes(family), name + ": " + heard);
   if (name === "combat_potion_antidote_not_poisoned") assert.ok(!heard.includes("potion_drink"));
   if (name === "water_throw_hit") assert.ok(!heard.includes("glass_shatter"));
-  if (name === "giant_spider_bite_venom") assert.ok(audio.debug().loops.includes("combat_insect"));
+  if (name === "giant_spider_bite_venom") assert.ok(audio.debug().loops.includes("combat_spider"));
   console.log(name, heard.join(", "));
 }
