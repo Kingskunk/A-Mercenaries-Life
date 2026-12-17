@@ -165,6 +165,7 @@
 *label arcane_ward_mend
 *params awm_level
 *if (feature_arcane_ward)
+  *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.effect(stats, "magic_barrier");
   *set arcane_ward_hp (arcane_ward_hp + (2 * awm_level))
   *if (arcane_ward_hp > arcane_ward_max)
     *set arcane_ward_hp arcane_ward_max
@@ -1115,7 +1116,6 @@
 *return
 
 *label resolve_magic_missile
-*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, "magic_missile");
 *comment How many DISTINCT enemies have at least one dart -- decides which flavor line prints -- and how many darts
 *comment in all, which the flavor and finishing-blow prose name (combat_mm_darts_total).
 *temp mm_targets 0
@@ -1174,6 +1174,7 @@ ${fsh}
 *if (mm_i <= combat_enemy_slot_cap)
   *temp mm_n {(("combat_mm_darts_" & mm_i))}
   *if (mm_n > 0)
+    *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.projectile(stats, "player0", "magic_missile", "enemy" + temps.mm_i, true, temps.mm_n);
     *set combat_active_target mm_i
     *gosub_scene combat fight_sync_target_in
     *gosub roll_spell_dice mm_n mm_sides
@@ -1311,6 +1312,7 @@ ${fsh}
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *label resolve_bardic_inspiration
 *set bard_inspiration_uses - 1
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.effect(stats, "bard_inspire");
 *if (combat_inspire_ally_pick > 0)
   *set combat_inspired_ally combat_inspire_ally_pick
 *else
@@ -3627,6 +3629,7 @@ ${combat_save_banner_7}
 *set combat_enemy_move2_chance 0
 *set combat_enemy_atk_auto false
 *gosub spell_facts_load lesp_spell_id
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.enemyVolley(stats, temps.lesp_spell_id, stats.spell_fact_projectiles);
 *comment An always-hitting spell (3.6 step 5: Magic Missile), from the data: every dart lands, so the darts are one packet, the dice and flat bonus times the dart count
 *comment (three darts of 1d4+1 are 3d4+3), on one page. The caller casts it at the 1st level.
 *if (spell_fact_resolution = "auto")

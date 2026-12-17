@@ -6323,6 +6323,7 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
 *comment Uses up one copy of a consumable: a spare if there is one, otherwise the item itself. The caller owns the replay lock (use_consumable's use_locked, or a thrown item's combat_cast_locked in combat_spells.txt resolve_throw_item).
 *label spend_consumable
 *params sc_item
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.scroll(stats, temps.sc_item);
 *comment Through a script, not built variable names: several callers hand this a variable that is still empty when the quicktest walks them (an unset scroll or item id would build "has_" and "spare_", which do not exist), and an id that is no item simply spends nothing.
 *set gear_id sc_item
 *script var k = String(stats.gear_id); var sp = Number(stats["spare_" + k]); if (sp > 0) { stats["spare_" + k] = sp - 1; } else if (stats["has_" + k] !== undefined) { stats["has_" + k] = false; }

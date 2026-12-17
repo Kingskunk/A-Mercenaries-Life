@@ -4,10 +4,15 @@ Open play_game.html with the ambience folder beside it. The existing S shortcut 
 
 ## Listen for these first
 
+- In Wolf Pair, wait at range, then let one wolf close. With a living enemy in reach, the player occasionally adjusts a weapon, shield or metal armor and breathes between actions. A guard adjustment is quiet and has no hit. Try a sword, a staff and a crossbow. A swap has its own draw sound.
+- Drop to 35 percent HP or less to check strained breathing. Rage takes precedence over wounds and uses a single battle yell when activated. Second Wind uses a recovery breath and Action Surge a burst of effort. These player recordings are male. NPC voices are independent.
+- Hide, fall asleep, become stunned or paralyzed, or leave melee. Player guard and breathing sounds should stop. While reading, expect several seconds between movements and longer gaps between breaths.
+
 - Start a bow fight at a distance, then close. Check the transition from archery to movement and armor. Several archers can produce a volley. An unengaged melee duel has no clash loop until someone closes.
 - Try Wolf Pair. With a melee weapon, expect low growls at a distance and canine movement when a wolf closes. Wolves, dogs and hounds have a 1.2-second bite with contact at 0.55 seconds. Compare the warning growl and yelp with a boar snort and squeal. A giant spider has slower leg taps and a paired fang strike. A centipede has rippling feet and pincers.
 - Try two armed bandits. Skirmish should enter quietly under humanoid or metal sounds once engaged, then give way to Duel when only one bandit remains.
-- Cast Fire Bolt and Magic Missile. An entire cast shares one cue, even if several darts hit. Try a large fight with allies and check whether the printed action and the most prominent sound agree.
+- Try Push Forward, Fall Back, taking an ally's place in a narrow opening and breaking off. Listen for one short pair of steps when the player changes position. An attempted move at the lane boundary, a shove and Misty Step should not play those steps.
+- Compare three, four and five Magic Missile darts. Each cast starts once. Each assigned dart flies and strikes unless Shield deflects the volley. Scorching Ray and Eldritch Blast play one flight per attack roll, with an impact only on a hit. A target already down gets no further rolls. For an enemy casting across several pages, listen for the next ray as that page resolves. A player volley shares a single damage reaction per target.
 - Try a protected enemy alongside lethal foes. A protected human gets a knockout and a fall. Surrender, flight and reserves stay silent. A skeleton has its own collapse. Allies who go down use the knockout rule.
 - Open the dossier, return, refresh, mute, unmute and leave combat. Listen for repeated impacts or a battle loop continuing after the exit.
 
@@ -26,7 +31,22 @@ In web/mygame/combat-audio.js, profiles defines each creature's sounds independe
 
 ### Human voices and other effects
 
-The voices table at the top of web/mygame/combat-audio.js uses lower-case display names and m or f. The player uses gender. Anonymous humans get a stable voice based on name and slot. Creature families use the name, type and creature category. Plant and skeleton deaths include their own collapse. Flying creatures have a short death cry and a softer fall. Quiet animals use a fall alone.
+The player uses gender. For human NPCs, use lower-case display names and m or f in web/mygame/combat-audio.js. Use voices for unique names and sceneVoices for local roles and aliases. If two fights in one scene use the same role for different people, check the caller label in humanVoice as well. Keep tags out of the displayed name. Check introductions, dialogue, alternate approaches, reinforcements and aftermath before assigning a voice. Never assign one from the weapon template alone.
+
+During combat, run CombatAudio.humanVoices(window.stats) in the browser console to see each human slot, its display name, tag and resolved voice. NPC pain, knockout and death share that selection. Unspecified humans get a stable fallback based on name and slot. Named bounty targets use the same seed as their notice. Their companions keep their own voices.
+
+The player has separate male pain recordings. On a surviving hit, the chance of a reaction is 50 percent below 10 percent of maximum HP lost, 75 percent from 10 percent, 90 percent from 25 percent and certain from 50 percent. A critical hit always qualifies. Critical hits and losses of at least a quarter of maximum HP use the heavy take. Other hits use the light take.
+
+Ready Blade and Ready Shield are low-volume guard adjustments. Check the isolated swish and strap sounds separately from actual parries and blocks. Try Bardic Inspiration, Intimidate, Steady Aim, Hide and Reckless Attack. Hellish Rebuke and Absorb Elements sound when triggered. A consumed scroll rustles before its spell, and cancelled targeting stays quiet. Compare Toll the Dead, Dissonant Whispers, Misty Step, Shatter and Cloud of Daggers. Check a spider launching silk separately from tearing free.
+
+The story audit covered 82 combat calls in 47 scene files, including creature encounters and alternate routes. These are useful checks when adding a fight.
+
+- Lyra in Nine Court and Three Crowns, Ilyra in Old Debt, Alyndra in Valen Reach and Sabine Kess in Tar and Teeth use female voices. Check the Crossbow Woman and Axe Woman in Ashstone as well.
+- In Ashstone, Gang Leader and Sefton Rook share a male voice family. The Factor and Man from the Web do too. In The Third Vote, check the returning crew after the surviving allies change slots.
+- The two Stolen Shroud thieves use male voices. The random Dredge-End ambush leaves both unspecified. The lead Canal Skimmer is identified in the second enforcer job. The third job reuses the label for a different ambusher.
+- Leave the road robbers, road-cutters, Sneak Thief, Second Friend, Wagon Hand, Debtor Dice-Sharp, Skiff Slinger and anonymous bounty companions on fallback unless the writing establishes more.
+
+Creature families use the name, type and creature category. Solaine and Malkin retain their werewolf and wight sounds. Plant and skeleton deaths include their own collapse. Flying creatures have a short death cry and a softer fall. Quiet animals use a fall alone.
 
 Check a successful drink against a refused potion. A thrown flask should shatter, while the water jug stays intact. Compare physical shield blocks with magical barriers and unarmed hits with club blows. A web snaps when someone tears free. Acid Splash sizzles on damage. Listen for grinding soil around a burrower, heavy steps around a frost giant and water displacement around Lake Jaw.
 

@@ -190,6 +190,7 @@
           *set {(adp_ep & ("cast_uses_" & adp_ae))} ({(adp_ep & ("cast_uses_" & adp_ae))} - 1)
           *set {(adp_ep & "oa_used")} true
           *set {(adp_ep & "absorb_type")} adp_type
+          *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.effect(stats, "magic_barrier", 300);
           *set adp_resisted true
           *set adp_absorbed true
 *temp adp_wet 0
@@ -1468,6 +1469,7 @@ ${combat_player_dmg_roll_banner}
       *set cae_slot_ok true
     *if ((((absorb_elements_armed) and (not(cae_absorb_type = ""))) and (combat_can_react_ok)) and (cae_slot_ok))
       *set combat_absorb_triggered true
+      *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.effect(stats, "magic_barrier", 300);
       *set absorb_elements_armed false
       *set absorb_elements_dmg_type cae_absorb_type
       *gosub_scene combat_spells spend_spell_slot absorb_elements_level
@@ -1604,6 +1606,7 @@ ${combat_player_dmg_roll_banner}
       *gosub_scene combat_spells spend_pact_slot
       *set player_oa_used true
       *set combat_rebuke_triggered true
+      *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.effect(stats, "fire_spell", 350);
       *comment The 2d10 is the shared roll (spell_book.json via roll_spell_damage). Its own banner is not printed here; the rebuke's banner below names the dice from spell_roll_dice_str.
       *comment UPCASTING (2026-11-17): the pact slot it spent sets the level (+1d10 per level above 1st, from the data). The level in hand is put back after.
       *temp rb_prev_level combat_cast_at_level
@@ -2604,6 +2607,7 @@ ${combat_player_dmg_roll_banner}
     *set {(racd_atk_bannername)} racd_lines
   *elseif (spell_fact_resolution = "auto")
     *set combat_ally_atk_hit true
+    *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.projectile(stats, "ally" + temps.racd_a, stats.combat_ally_cast_spell, "enemy" + temps.racd_e, true, temps.racd_n);
     *gosub_scene combat_spells roll_spell_dice (spell_fact_dice_count * racd_n) spell_fact_dice_sides
     *set racd_dmg (spell_roll_total + (spell_fact_flat * racd_n))
     *temp racd_flat (spell_fact_flat * racd_n)
@@ -2903,6 +2907,7 @@ ${combat_player_dmg_roll_banner}
   *rand racd_roll 1 20
   *temp racd_total (racd_roll + racd_atkb)
   *temp racd_hit (((racd_total >= racd_ac) or (racd_roll = 20)) and (not(racd_roll = 1)))
+  *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.projectile(stats, "ally" + temps.racd_a, stats.combat_ally_cast_spell, "enemy" + temps.racd_e, temps.racd_hit);
   *temp racd_verdict "MISS"
   *if (racd_hit)
     *set racd_verdict "HIT"

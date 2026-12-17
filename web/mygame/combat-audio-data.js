@@ -147,6 +147,30 @@ window.COMBAT_CLIPS = {
     "attack_zombie_2.ogg?v=09906af23e",
     "attack_zombie_3.ogg?v=2846b53010"
   ],
+  "bard_inspire": [
+    "bard_inspire_1.ogg?v=3a7d2c7bd6",
+    "bard_inspire_2.ogg?v=64a1b5ba40",
+    "bard_inspire_3.ogg?v=1a91a8812c",
+    "bard_inspire_4.ogg?v=7ae17f3722"
+  ],
+  "blast_charge": [
+    "blast_charge_1.ogg?v=99793d62ec",
+    "blast_charge_2.ogg?v=1c08fb8e0c",
+    "blast_charge_3.ogg?v=37e4946054",
+    "blast_charge_4.ogg?v=b5cd21f769"
+  ],
+  "blast_flight": [
+    "blast_flight_1.ogg?v=455c6e99d4",
+    "blast_flight_2.ogg?v=ca181b2357",
+    "blast_flight_3.ogg?v=4bd2d1deca",
+    "blast_flight_4.ogg?v=7a59de7150"
+  ],
+  "blast_hit": [
+    "blast_hit_1.ogg?v=39cf25c148",
+    "blast_hit_2.ogg?v=409b83beee",
+    "blast_hit_3.ogg?v=b7285c3c77",
+    "blast_hit_4.ogg?v=300148567f"
+  ],
   "body_fall": [
     "body_fall_1.ogg?v=1b7bc73a2e",
     "body_fall_2.ogg?v=c5b233dd7e",
@@ -313,6 +337,24 @@ window.COMBAT_CLIPS = {
   ],
   "combat_werewolf": [
     "combat_werewolf_1.ogg?v=569eb2fc2e"
+  ],
+  "dart_charge": [
+    "dart_charge_1.ogg?v=b30992c491",
+    "dart_charge_2.ogg?v=6a4412f230",
+    "dart_charge_3.ogg?v=abb08b1b81",
+    "dart_charge_4.ogg?v=82e1f4375d"
+  ],
+  "dart_flight": [
+    "dart_flight_1.ogg?v=cc00b438a7",
+    "dart_flight_2.ogg?v=23ca5da65c",
+    "dart_flight_3.ogg?v=c46cce2254",
+    "dart_flight_4.ogg?v=371fbd337e"
+  ],
+  "dart_hit": [
+    "dart_hit_1.ogg?v=8a621c32a9",
+    "dart_hit_2.ogg?v=71698624d4",
+    "dart_hit_3.ogg?v=60c5702742",
+    "dart_hit_4.ogg?v=23f4514866"
   ],
   "death_beast": [
     "death_beast_1.ogg?v=1e161d01cd",
@@ -510,6 +552,18 @@ window.COMBAT_CLIPS = {
     "magic_storm_2.ogg?v=95c71f5cf1",
     "magic_storm_3.ogg?v=9fe63be16c"
   ],
+  "move_advance": [
+    "move_advance_1.ogg?v=88b78ccd0f",
+    "move_advance_2.ogg?v=82408e3e5d",
+    "move_advance_3.ogg?v=d526a6d32c",
+    "move_advance_4.ogg?v=3ce403d734"
+  ],
+  "move_retreat": [
+    "move_retreat_1.ogg?v=7780b4bca1",
+    "move_retreat_2.ogg?v=2e780ac2d6",
+    "move_retreat_3.ogg?v=d712e1464b",
+    "move_retreat_4.ogg?v=2fc08ae906"
+  ],
   "pain_beast": [
     "pain_beast_1.ogg?v=f2c17d6b05",
     "pain_beast_2.ogg?v=f94e5424ad",
@@ -610,16 +664,187 @@ window.COMBAT_CLIPS = {
     "pain_werewolf_1.ogg?v=342ae75b02",
     "pain_werewolf_2.ogg?v=2c5f4103ea"
   ],
+  "player_breath": [
+    "player_breath_1.ogg?v=3f68734564",
+    "player_breath_2.ogg?v=4100832b63",
+    "player_breath_4.ogg?v=30701ecd48"
+  ],
+  "player_effort": [
+    "player_effort_1.ogg?v=5a3108dc95",
+    "player_effort_2.ogg?v=9c970673a7",
+    "player_effort_3.ogg?v=ba84a7cd8e",
+    "player_effort_4.ogg?v=1246ff07cf"
+  ],
+  "player_fury": [
+    "player_fury_1.ogg?v=38d00769f6",
+    "player_fury_2.ogg?v=f4226f4a62",
+    "player_fury_3.ogg?v=5a30e1bcc0",
+    "player_fury_4.ogg?v=0bca5e5a2b"
+  ],
+  "player_intimidate": [
+    "player_intimidate_1.ogg?v=8038d6d3ae",
+    "player_intimidate_2.ogg?v=0fdedd6513",
+    "player_intimidate_3.ogg?v=bab856c713",
+    "player_intimidate_4.ogg?v=e5a3cf70f4"
+  ],
+  "player_pain_heavy": [
+    "player_pain_heavy_1.ogg?v=e8d8cc3ec3",
+    "player_pain_heavy_2.ogg?v=1b27eca97b",
+    "player_pain_heavy_3.ogg?v=a44a48fdab",
+    "player_pain_heavy_4.ogg?v=793521df2a"
+  ],
+  "player_pain_light": [
+    "player_pain_light_1.ogg?v=941511de20",
+    "player_pain_light_2.ogg?v=af7880e8fe",
+    "player_pain_light_3.ogg?v=cad16f954d",
+    "player_pain_light_4.ogg?v=4c6db17161"
+  ],
+  "player_rage": [
+    "player_rage_1.ogg?v=44e724297f",
+    "player_rage_2.ogg?v=863e160d3e",
+    "player_rage_3.ogg?v=acdee2b139",
+    "player_rage_4.ogg?v=dae119cab1"
+  ],
+  "player_surge": [
+    "player_surge_1.ogg?v=75c872d4d2",
+    "player_surge_2.ogg?v=9694584267",
+    "player_surge_3.ogg?v=d429a62d5f",
+    "player_surge_4.ogg?v=fdf7f8e433"
+  ],
+  "player_wind": [
+    "player_wind_1.ogg?v=b49d69cb9c",
+    "player_wind_2.ogg?v=2736dbed96",
+    "player_wind_3.ogg?v=41e397e62e",
+    "player_wind_4.ogg?v=6381f1726a"
+  ],
+  "player_wounded": [
+    "player_wounded_1.ogg?v=6bca059038",
+    "player_wounded_2.ogg?v=2e53814972",
+    "player_wounded_3.ogg?v=0080ec0b52",
+    "player_wounded_4.ogg?v=72d05c8d18"
+  ],
   "potion_drink": [
     "potion_drink_1.ogg?v=1bf4aca2a6",
     "potion_drink_2.ogg?v=db1b3ba9e2",
     "potion_drink_3.ogg?v=41e16f120d",
     "potion_drink_4.ogg?v=7283304b61"
   ],
+  "ray_flight": [
+    "ray_flight_1.ogg?v=51de88cce1",
+    "ray_flight_2.ogg?v=f52443248f",
+    "ray_flight_3.ogg?v=2111a1aacb",
+    "ray_flight_4.ogg?v=f65a09c53c"
+  ],
+  "ray_hit": [
+    "ray_hit_1.ogg?v=832bc0b10f",
+    "ray_hit_2.ogg?v=863fc7d50c",
+    "ray_hit_3.ogg?v=4ea70820e0",
+    "ray_hit_4.ogg?v=d5f34f448d"
+  ],
+  "ray_ignite": [
+    "ray_ignite_1.ogg?v=d04d6ee2e3",
+    "ray_ignite_2.ogg?v=0e5c41ba31",
+    "ray_ignite_3.ogg?v=513904a0d6",
+    "ray_ignite_4.ogg?v=257c636492"
+  ],
+  "read_scroll": [
+    "read_scroll_1.ogg?v=3010ea2061",
+    "read_scroll_2.ogg?v=7967e0af6b",
+    "read_scroll_3.ogg?v=46a9bd60f1",
+    "read_scroll_4.ogg?v=41df5d27ca"
+  ],
+  "ready_armor": [
+    "ready_armor_1.ogg?v=5c81c1b213",
+    "ready_armor_2.ogg?v=94beefe6d2",
+    "ready_armor_3.ogg?v=b15cc51ef1",
+    "ready_armor_4.ogg?v=38d5adb5dc"
+  ],
+  "ready_blade": [
+    "ready_blade_1.ogg?v=18fdd6d68c",
+    "ready_blade_2.ogg?v=3b2592a38a",
+    "ready_blade_3.ogg?v=dfa46c4311",
+    "ready_blade_4.ogg?v=de1d29f5c1"
+  ],
+  "ready_bow": [
+    "ready_bow_1.ogg?v=cdecb353a4",
+    "ready_bow_2.ogg?v=bde1dddfc5",
+    "ready_bow_4.ogg?v=b89bca8827"
+  ],
+  "ready_cloth": [
+    "ready_cloth_1.ogg?v=b102fc999b",
+    "ready_cloth_2.ogg?v=9553e20def",
+    "ready_cloth_3.ogg?v=a64cc3af82",
+    "ready_cloth_4.ogg?v=8abd87124d"
+  ],
+  "ready_crossbow": [
+    "ready_crossbow_1.ogg?v=48a558c084",
+    "ready_crossbow_2.ogg?v=27f72da114",
+    "ready_crossbow_3.ogg?v=4bdc108ccb",
+    "ready_crossbow_4.ogg?v=2e88994c2c"
+  ],
+  "ready_haft": [
+    "ready_haft_1.ogg?v=b0c77acd34",
+    "ready_haft_2.ogg?v=759a20d445",
+    "ready_haft_3.ogg?v=b0f6f797aa",
+    "ready_haft_4.ogg?v=331c3b05cc"
+  ],
+  "ready_heavy": [
+    "ready_heavy_1.ogg?v=204b7d349c",
+    "ready_heavy_2.ogg?v=481e30df44",
+    "ready_heavy_3.ogg?v=cd77253a21",
+    "ready_heavy_4.ogg?v=7f4a03f9f1"
+  ],
+  "ready_shield": [
+    "ready_shield_1.ogg?v=282d6e17cd",
+    "ready_shield_2.ogg?v=eabc89b4ce",
+    "ready_shield_3.ogg?v=449192fc6a",
+    "ready_shield_4.ogg?v=5eb706878f"
+  ],
   "spell_impact": [
     "spell_impact_1.ogg?v=e01cb6572f",
     "spell_impact_2.ogg?v=1260d99a2c",
     "spell_impact_3.ogg?v=29b0417d4b"
+  ],
+  "spell_bell": [
+    "spell_bell_1.ogg?v=f38c66d721",
+    "spell_bell_2.ogg?v=2dc2958e43",
+    "spell_bell_3.ogg?v=3d0eef1260",
+    "spell_bell_4.ogg?v=c91589f99e"
+  ],
+  "spell_daggers": [
+    "spell_daggers_1.ogg?v=854869e3f5",
+    "spell_daggers_2.ogg?v=1c467ebcf1",
+    "spell_daggers_3.ogg?v=32ee5c6454",
+    "spell_daggers_4.ogg?v=68b6591fa8"
+  ],
+  "spell_mist": [
+    "spell_mist_1.ogg?v=5f827b2131",
+    "spell_mist_2.ogg?v=da43be1a01",
+    "spell_mist_3.ogg?v=19e4eb24fe",
+    "spell_mist_4.ogg?v=cdbc21b823"
+  ],
+  "spell_shatter": [
+    "spell_shatter_1.ogg?v=eb0e014350",
+    "spell_shatter_2.ogg?v=b56c4519f8",
+    "spell_shatter_3.ogg?v=d0333e37f3",
+    "spell_shatter_4.ogg?v=5e964196c7"
+  ],
+  "spell_whispers": [
+    "spell_whispers_1.ogg?v=19adfc5bce",
+    "spell_whispers_2.ogg?v=f6ea468c0a",
+    "spell_whispers_3.ogg?v=6f6076df79",
+    "spell_whispers_4.ogg?v=93f2a11599"
+  ],
+  "swap_gear": [
+    "swap_gear_1.ogg?v=d2ae069a0e",
+    "swap_gear_2.ogg?v=1469c000a1",
+    "swap_gear_4.ogg?v=a28ec71685"
+  ],
+  "swap_steel": [
+    "swap_steel_1.ogg?v=b7911b5496",
+    "swap_steel_2.ogg?v=cc1a604ba6",
+    "swap_steel_3.ogg?v=20c94d3294",
+    "swap_steel_4.ogg?v=5a9c56b40b"
   ],
   "sword_attack": [
     "sword_attack_1.ogg?v=39e1cf865a",
@@ -631,11 +856,23 @@ window.COMBAT_CLIPS = {
     "sword_parry_2.ogg?v=fb9d91f68a",
     "sword_parry_3.ogg?v=bed2672095"
   ],
+  "water_splash": [
+    "water_splash_1.ogg?v=f78de748cc",
+    "water_splash_2.ogg?v=fdc393a690",
+    "water_splash_3.ogg?v=1a0868b126",
+    "water_splash_4.ogg?v=c526d6642a"
+  ],
   "web_break": [
     "web_break_1.ogg?v=599b9299ab",
     "web_break_2.ogg?v=8541db6962",
     "web_break_3.ogg?v=8d9a60cc1f",
     "web_break_4.ogg?v=ed54b65f04"
+  ],
+  "web_launch": [
+    "web_launch_1.ogg?v=760a2b7dde",
+    "web_launch_2.ogg?v=902686911e",
+    "web_launch_3.ogg?v=aac78d1006",
+    "web_launch_4.ogg?v=addc742015"
   ],
   "wind_spell_impact": [
     "wind_spell_impact.ogg?v=41798b97a6"

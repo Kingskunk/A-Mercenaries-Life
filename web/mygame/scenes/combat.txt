@@ -7396,6 +7396,7 @@
       *if (not(combat_swap_locked)) or (not(locked_combat_swap_page_id = page_id))
         *set combat_swap_old_prose weapon_prose
         *gosub_scene equipment swap_active_sidearm
+        *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.swap(stats);
         *set combat_swap_locked true
         *set locked_combat_swap_page_id page_id
       You put away your ${combat_swap_old_prose} and take up your ${weapon_prose}.
@@ -7407,6 +7408,7 @@
   *if (combat_can_reckless)
     # [b][NO COST][/b] [b][Reckless Attack][/b] Strength attacks have advantage until your next turn, but attacks against you do too.
       *set combat_reckless_active true
+      *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.effect(stats, "player_effort", 0, 0.48);
       You throw aside every thought of guarding yourself and put everything you have into the next blow.
       *line_break
       *goto fight_round_hub
@@ -7574,7 +7576,7 @@
       *comment stepped back to Close. No path grid or per-pair position system is required.
       *if (not(combat_choke_swap_locked)) or (not(locked_combat_choke_swap_page_id = page_id))
         *gosub_scene combat_movement fight_pick_target
-        *gosub_scene combat_movement combat_shift_all_ranges "push"
+        *gosub_scene combat_movement combat_walk "push"
         *set {(("combat_ally" & combat_choke_ally_slot) & "_range")} 1
         *comment The player has just advanced through the fixed crossing; the relieved ally occupies the lane
         *comment position immediately behind them. Keeping this absolute position current is what lets the later
@@ -7638,7 +7640,7 @@
       *comment per-row range tags contradict each other. The nearest eligible enemy is still what gets NARRATED
       *comment (fight_pick_nearest_target above), so the epithet and the "now Engaged" banner below read exactly
       *comment as before; fight_sync_target_in then refreshes the scratch off that same slot.
-      *gosub_scene combat_movement combat_shift_all_ranges "push"
+      *gosub_scene combat_movement combat_walk "push"
       *gosub fight_sync_target_in
       *if (combat_pushpast_flag)
         You go in under ${combat_pushpast_name}'s guard and past them, and for a moment they are at your back.
@@ -7685,7 +7687,7 @@
       *comment Symmetric with Push Forward: the tier change is GLOBAL (combat_shift_all_ranges), for the same
       *comment reason -- backing off from one enemy is backing off from all of them, and the nearest eligible one
       *comment is still what the epithet below names, so the narration is unchanged.
-      *gosub_scene combat_movement combat_shift_all_ranges "fallback"
+      *gosub_scene combat_movement combat_walk "fallback"
       *gosub fight_sync_target_in
       *if (not(combat_move_opens))
         *gosub_scene combat_movement combat_range_name combat_enemy_range
@@ -8066,7 +8068,6 @@
       *comment has the full explanation) -- same bug shape, same one-action-per-page exclusivity.
       *gosub_scene combat_movement fight_pick_target
       *set combat_current_spell_id "eldritch_blast"
-      *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, stats.combat_current_spell_id);
       *gosub_scene combat_prose pick_spell_flavor
       *set check_stat casting_stat
       *set check_dc combat_enemy_ac
@@ -8079,6 +8080,7 @@
         *set combat_reach_pinned true
       *gosub combat_hidden_attack_roll
       *gosub_scene dice_engine roll_d20_check
+      *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.projectile(stats, "player0", "eldritch_blast", "enemy" + stats.combat_active_target, stats.check_success);
       *if (check_success)
         *comment Agonizing Blast (Warlock invocation) adds the Charisma modifier here: resolve_spell_hit (combat_dice.txt) applies it.
         *gosub_scene combat_dice resolve_spell_hit "eldritch_blast" true
@@ -8946,6 +8948,7 @@
         *set combat_intimidate_locked true
         *set locked_combat_intimidate_page_id page_id
       *set {(("combat_enemy" & cin_slot) & "_intimidated")} true
+      *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.effect(stats, "player_intimidate", 0, 0.68);
       *gosub_scene dice_engine roll_skill_check (combat_intim_dc + 0) "intimidation" "" "" "" "" ""
       *if (check_success)
         *gosub_scene combat_prose flavor_intimidate_success
@@ -8970,6 +8973,7 @@
       *comment failure still spends the action: you tried and were seen. roll_skill_check applies proficiency and
       *comment Rogue Expertise to Stealth like any other check.
       *gosub_scene dice_engine roll_skill_check combat_hide_dc_value "stealth" "" "" "" "" ""
+      *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.effect(stats, "ready_cloth", 0, 0.22);
       *if (check_success)
         *set combat_player_hidden true
         *gosub_scene combat_prose flavor_hide_success
@@ -9127,6 +9131,7 @@
   *if (combat_can_steady_aim)
     # [b][BONUS ACTION][/b] [b][Steady Aim][/b] Hold your ground and pick your moment against ${combat_med_epithet}.@{show_stat_hints  [Advantage on your next attack this turn | No more movement this turn]|}
       *set combat_steady_armed true
+      *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.effect(stats, "player_breath", 0, 0.32);
       *set combat_steady_round combat_round
       You plant your feet, let your breathing slow, and wait for the opening.
       *line_break
@@ -9543,7 +9548,7 @@
       *comment eat the swing to escape, or accept you can't break contact on your own.
       *if (not(combat_player_disengaged))
         *gosub find_opportunity_attacker
-      *gosub_scene combat_movement combat_shift_all_ranges "fallback"
+      *gosub_scene combat_movement combat_walk "fallback"
       *label break_off_resolve_oa
       *gosub resolve_opportunity_attack
       *goto fight_fled
@@ -11885,7 +11890,6 @@ A whirl of conjured blades bursts into being around ${combat_enemy_epithet}, spi
 *comment SCORCHING RAY (Wizard, 2nd level, 2026-11-17): spends its slot and prints its opening, then looses its rays through the
 *comment shared projectile loop below.
 *label fight_resolve_scorching_ray
-*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, "scorching_ray");
 *if (not(combat_scroll_id = ""))
   *gosub_scene equipment spend_consumable combat_scroll_id
   You read the line aloud, and the paper browns and curls in your hand as the fire leaves it.
@@ -11976,6 +11980,7 @@ ${fsh}
       *set combat_attack_tag frpa_type
       *gosub combat_hidden_attack_roll
       *gosub_scene dice_engine roll_d20_check
+      *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.projectile(stats, "player0", temps.frpa_id, "enemy" + temps.frpa_i, stats.check_success);
       *if (check_success)
         *gosub_scene combat_dice resolve_spell_hit frpa_id true
         *gosub fight_sync_target_out

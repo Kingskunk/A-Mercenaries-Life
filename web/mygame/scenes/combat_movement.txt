@@ -756,6 +756,14 @@
   *gosub_scene combat fight_sync_target_in
 *return
 
+*comment Only deliberate steps use this entry point. Teleports and forced movement use the primitive directly.
+*label combat_walk
+*params cw_direction
+*temp cw_start combat_lane_player_position
+*gosub combat_shift_all_ranges cw_direction
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.walk(stats, temps.cw_start);
+*return
+
 *label combat_shift_all_ranges
 *comment Player movement primitive. The old implementation directly shifted every enemy's relative range; this
 *comment now moves the player's shared lane coordinate and derives every enemy range from that common position.

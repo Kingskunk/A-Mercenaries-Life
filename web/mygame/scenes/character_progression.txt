@@ -26,6 +26,7 @@
 *if (not(second_wind_locked)) or (not(locked_second_wind_page_id = page_id))
   *if (fighter_second_wind_uses > 0)
     *set fighter_second_wind_uses - 1
+    *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.effect(stats, "player_wind", 0, 0.64);
     *rand second_wind_roll 1 10
     *comment Chilled (an enemy's Chill Touch, combat_player_no_heal_slot): the use is spent and no HP comes back.
     *if (combat_player_no_heal_slot <= 0)
@@ -47,6 +48,7 @@
 *if (not(action_surge_locked)) or (not(locked_action_surge_page_id = page_id))
   *if (fighter_action_surge_uses > 0)
     *set fighter_action_surge_uses - 1
+    *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.effect(stats, "player_surge", 0, 0.68);
   *set action_surge_locked true
   *set locked_action_surge_page_id page_id
 *return
@@ -66,6 +68,7 @@
   *if ((barbarian_rage_uses > 0) and (not(is_raging)))
     *set barbarian_rage_uses - 1
     *set is_raging true
+    *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.effect(stats, "player_rage", 0, 0.79);
     *comment Fast Movement: the turn the Rage starts gets its extra step too (combat_begin_round gives it on later turns). Inside the Rage's own lock, so replay-safe.
     *if ((feature_fast_movement) and (((combat_player_slowed <= 0) and (combat_player_hobbled <= 0)) and (not(armor_tier = "heavy"))))
       *set combat_player_moves_left + 1
