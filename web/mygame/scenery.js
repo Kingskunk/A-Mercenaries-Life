@@ -883,6 +883,7 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   window.Scenery = {
     update: update, daylight: daylight, placeNames: placeNames,
+    storyScene: function (s) { return storyContext(s, s.choice_subscene_stack || []).sceneName; },
     key: function () { return window.stats ? sceneKey(window.stats) : null; },
     setOff: function (b) { off = !!b; try { window.localStorage.setItem("scenery", b ? "off" : "on"); } catch (e) { } update(); },
     getEffectsOff: function () { return effectsOff; },
