@@ -1272,6 +1272,7 @@ Scene.prototype.pageReplayGuard = function pageReplayGuard() {
   // mid-page, at any line, whenever a *gosub_scene returns, and that must never be mistaken for one.
   if (this._pageResumed && S.page_replay_snap && S.page_replay_page === S.page_id && this.name === S.choice_page_start_scene &&
       this.lineNum === S.choice_page_start_line) {
+    if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.resume(S);
     delete this._pageResumed;
     var note = JSON.parse(S.page_replay_snap), start = note.start, end = note.end;
     if (note.at !== this.name + ":" + this.lineNum) return;

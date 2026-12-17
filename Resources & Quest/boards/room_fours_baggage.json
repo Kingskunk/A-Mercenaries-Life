@@ -7,7 +7,7 @@
       "y": 49,
       "w": 360,
       "title": "Trigger Gate · Level 3+ & Distinct-Day Visits",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "Checked on overworld arrival (`hartwell.txt`, `ht_arrive`), never twice on the same `campaign_day` (replay-safe via `ht_last_visit_day` and `ht_rb_roll_day`). Never fires below **Level 3** or before meeting Renata Dray (`met_renata`). Once `character_level >= 3`, `met_renata = true`, and (`ht_visit_days >= 3` or `ht_gp_bunk_until > 0`), rolls once per distinct arrival day: **50%** on 1st eligible return, **100%** on 2nd. Sets `ht_rb_ready = true`.",
       "links": [
@@ -382,7 +382,7 @@
       "title": "Ambush in the Yard [Stl / Surv DC 14 or Spell]",
       "status": "built",
       "full": true,
-      "text": "Advantage if `ht_rb_heard_plan`, `ht_rb_feigned_deal` or `ht_rb_yard_scouted` (lost if `ht_rb_crake_alerted`). Or cast **Grease**, **Web**, or **Alarm** (each its own section via `dg_spell_source`). Pass (`ht_rb_ambush_ok = true`): player acts first, bowman kept off High Ground ledge (starts r1) and Crake starts down 6 HP (28/34 on mundane ambush). Fail: noise tips them off -> Fight with `combat_enemy_advantage`.",
+      "text": "Advantage if `ht_rb_heard_plan`, `ht_rb_feigned_deal` or `ht_rb_yard_scouted` (lost if `ht_rb_crake_alerted`). Or cast **Grease**, **Web**, or **Alarm** (each its own section via `dg_spell_source`). Pass (`ht_rb_ambush_ok = true`): player acts first, bowman kept off High Ground ledge (starts r2), bruiser held back at r3, and Crake starts down 6 HP (28/34 on mundane ambush). Fail: noise tips them off -> Fight with `combat_enemy_advantage`.",
       "links": [
         {
           "type": "scene",
@@ -480,7 +480,7 @@
       "title": "Lethal Yard Showdown [Lvl 3-4, Open Sky]",
       "status": "built",
       "full": true,
-      "text": "`fight_library`, `combat_player_can_die true`, `combat_open_sky true`, `scenery_combat_place \"generic_town_stable\"`. **Enemies (strict POV names):** **Martin Crake** (`knifeman` leader, 34 HP / 28 after a cart ambush only, AC 15, +6 atk, `offhand_knife`, r1), **Crake's Bruiser** (`maceman`, 24 HP, AC 13, +5 atk, r1), **Crake's Bowman** (`archer`, 18 HP, AC 13, +5 atk, r2 High Ground, r1 ambushed, or r2 on the cobbles if `ht_rb_ladder_pulled`). **Weather-Safe Terrain:** `chokepoint` stone arch, `cover` trough/wagon, `high_ground` hay-loft ledge (gone if the ladder was pulled) (no dry-only fire traps; rain applies Wet natively). If `not ht_rb_greta_safe`, Greta hovers exposed near the back door. Handles `player_died` -> `death_screen`; `fled` -> **Loss Ending**.",
+      "text": "`fight_library`, `combat_player_can_die true`, `combat_open_sky true`, `scenery_combat_place \"generic_town_stable\"`. **Enemies (strict POV names):** **Martin Crake** (`knifeman` leader, 34 HP / 28 after a cart ambush only, AC 15, +6 atk, `offhand_knife`, r1), **Crake's Bruiser** (`maceman`, 12 HP, AC 13, +5 atk, r2, r3 ambushed), **Crake's Bowman** (`archer`, 10 HP, AC 13, +5 atk, r3 High Ground, r2 ambushed, or r3 on the cobbles if `ht_rb_ladder_pulled`). **Weather-Safe Terrain:** `chokepoint` stone arch, `cover` trough/wagon, `high_ground` hay-loft ledge (gone if the ladder was pulled) (no dry-only fire traps; rain applies Wet natively). If `not ht_rb_greta_safe`, Greta hovers exposed near the back door. Handles `player_died` -> `death_screen`; `fled` -> **Loss Ending**.",
       "links": [
         {
           "type": "scene",
@@ -500,7 +500,7 @@
       "y": 2960,
       "w": 440,
       "title": "Before Dawn · The Stamps' Fate",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "On victory (Crake and his two men killed in the yard). If `not ht_rb_found_stamps`, you test the chest's odd weight upstairs and pry up the loose bottom board to uncover the oilcloth bundle. Choose: **Hammer the carved faces flat on the stable shoeing anvil** (destroys the stamps and protects Greta -> **Stamps Ruined Ending**) OR **Turn Crake and the intact stamps over to Hartwell's morning watch** (4 SM bonus, but impounds Lukas's whole chest -> **Watch Ending**).",
       "links": [
@@ -522,7 +522,7 @@
       "y": 3480,
       "w": 340,
       "title": "Ending · Stamps Ruined, Greta Free",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "`ht_rb_ending = \"smashed\"`, `ht_rb_stage = 5`, `ht_rb_success = true`. Counts toward `quests_finished`. Stamps hammered flat and dropped in scrap bin; morning watch hauls Crake's crew out as armed break-in intruders with no tie to Room Four. You bring the wooden chest down for Greta; she leaves at dawn with her father's chisels and 3 SM. **Rewards:** **8 SM** (Renata) + **2 SM** (Greta) = **10 Silver Marks**, **+1 Heroic Inspiration**, Renata trims 1c off your Golden Press room rate permanently.",
       "links": [
@@ -559,7 +559,7 @@
       "y": 3480,
       "w": 340,
       "title": "Ending · Turned Over to the Watch",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "`ht_rb_ending = \"watch\"`, `ht_rb_stage = 5`, `ht_rb_success = true`. Counts toward `quests_finished`. Crake (bound or dead) and the intact stamps go to the watch sergeant at dawn. **Cost to people:** the sergeant takes Lukas's whole tool chest as evidence until the steward closes the matter; Greta leaves empty-handed and bitter with a midday summons to Hartwell Hall. **Rewards:** **8 SM** (Renata) + **4 SM** (watch counterfeiting bonus) = **12 Silver Marks**, **+1 Heroic Inspiration**.",
       "links": [
@@ -591,7 +591,7 @@
       "y": 3480,
       "w": 340,
       "title": "Ending · Sold to Crake",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "`ht_rb_ending = \"sold\"`, `ht_rb_stage = 5`, `ht_rb_success = false`. Does **not** count toward `quests_finished`. **Reward:** **15 Silver Marks** (from Crake, no Heroic Inspiration). Crake slips out the gate before dawn. Renata unlocks Room Four for Greta at dawn; Greta leaves unsettled and suspicious. Renata pieces it together when Crake leaves smiling, pays **0 coin**, and treats you coldly. Fake silver rumors ripple through Hartwell Market.",
       "links": [
@@ -623,7 +623,7 @@
       "y": 3480,
       "w": 340,
       "title": "Ending · Room Four Ransacked",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "`ht_rb_ending = \"blood\"`, `ht_rb_stage = 5`, `ht_rb_success = false`. Does **not** count toward `quests_finished`. **Reward:** **0 coin**. You flee the yard; Crake's men break Room Four's oak door, tear up the landing, and vanish with the chest. Watchmen question Renata at dawn, Greta leaves weeping with nothing, and Renata locks her upstairs rooms to you for **3 days** (`ht_rb_room_lock_until = campaign_day + 3`) while the carpenter fixes the door.",
       "links": [
@@ -654,7 +654,7 @@
       "y": 3980,
       "w": 460,
       "title": "Scenery & Ambience Plan (0 New Backdrops Required)",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "Every beat maps cleanly to existing `web/mygame/scenery-data.js` keys (register `scenery_subplace` rule for `hartwell/hartwell/room_fours_baggage` in `web/mygame/scenery.js` and `ambience.js`):\n- **Common Hall / Hook / Beat 2** (`ht_rb_briefing`, `ht_rb_revisit`, `ht_rb_beat2_hub`, `ht_rb_greta`, `ht_rb_crake`, `ht_rb_crake_threat`, `ht_rb_closing`): **`generic_town_inn`** (ambience: `inn`).\n- **Room Four** (`ht_rb_room4`, `ht_rb_chest`, `ht_rb_pack`): **`generic_town_inn_room`** (ambience: `inn`).\n- **Stable Yard / Beat 3 / Fight / Dawn** (`ht_rb_yard`, `ht_rb_app_*`, `ht_rb_fight`, `ht_rb_after_fight`): **`generic_town_stable`** (`scenery_combat_place \"generic_town_stable\"`; ambience: outdoor/town).\n- **New Backdrops Needed:** **None required.** *(Optional bespoke Day/Night pair later: `golden_press_room_four` showing a shuttered timber inn room with an iron-banded wooden tool chest beside the bedstead.)*",
       "links": []
@@ -665,7 +665,7 @@
       "y": 3980,
       "w": 460,
       "title": "New Lorebook Data & RESERVED Names",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "**`web/mygame/names-data.js` (`RESERVED`):** add `\"Greta\"`, `\"Brent\"`, `\"Martin\"`, `\"Crake\"`, `\"Lukas\"` (all verified unused).\n**`web/mygame/lorebook-hartwell.js` (3 new entries + 2 updates):**\n- **Faction `the_myriad`** (Title: *The Myriad*, sub: *A crime guild out of Dunmow*, unlock: `codex_myriad`, link: `[\"The Myriad\", \"Myriad\"]`): Strictly gated to Hartwell knowledge: an organized crime guild operating out of Dunmow whose enforcers run counterfeiting and debt work across the Western Vale. Gated paragraph logs Crake's defeat, arrest, or escape.\n- **Person `greta_brent`** (Title: *Greta Brent*, sub: *Sister of Lukas Brent, from Dunmow*, unlock: `met_greta_brent`): Late-20s human woman in a brown wool cloak; came south after Crake's men knocked on her door. Gated outcome paragraph by `ht_rb_ending`.\n- **Person `martin_crake`** (Title: *Martin Crake*, sub: *Claimant at The Golden Press* -> switches to *Enforcer for The Myriad* once `ht_rb_knows_myriad`, unlock: `met_martin_crake`): Lean half-elf in his late 30s, pale jaw scar, neat dark wool coat with brass buttons. Gated outcome paragraph by `ht_rb_ending`.\n- **Updates:** `renata_dray` (gated paragraph by `ht_rb_ending`) and `hartwell` (gated fake-silver rumor note if `ht_rb_ending = \"sold\"`).",
       "links": [
@@ -692,7 +692,7 @@
       "y": 3980,
       "w": 460,
       "title": "Hub Wiring, Quest Log & World Memory",
-      "status": "planned",
+      "status": "built",
       "full": true,
       "text": "- **`hartwell.txt`:** Track `ht_visit_days`, `ht_last_visit_day`, `ht_rb_roll_day` in `ht_arrive`. Add 1 gated street-memory line on `sold` (fake silver talk) or `watch` (counterfeiters taken in the yard).\n- **`golden_press.txt`:** Dusk/Night hook in `ht_gp_hall` (hides rotating vignette while `ht_rb_ready` and `ht_rb_stage = 0`). Permanent -1c room rate on `smashed`. 3-day upstairs room lock (`campaign_day < ht_rb_room_lock_until`) on `blood`. One-time Renata aftermath remark (`ht_rb_renata_after`) and cool greeting on `sold`.\n- **`hartwell_market.txt`:** 1 gated seller rumor line if `ht_rb_ending = \"sold\"` (merchants biting Silver Marks at the beam-scale).\n- **`quest-data.js`:** Add `hartwell_room_fours_baggage` (spoiler-free: never names The Myriad or coin-stamps before `ht_rb_knows_myriad` / `ht_rb_found_stamps`).\n- **`character_progression.txt` & `compile.js` & `startup_parts/`:** Add `count_finished_ht_baggage` reading `ht_rb_success`, `verifyFileName`, and `ht_rb_*` flags.",
       "links": [

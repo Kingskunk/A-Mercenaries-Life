@@ -60,6 +60,7 @@
         if (truthy(s.met_osbert)) {
           out.push("Past the first olive press up from the water conduit, a pair of blue loading doors marked with a painted oil jar open into [[osbert_waddon|Osbert Waddon]]'s oil storehouse, where iron trolley rails and a barred cellar gate descend to the lower vaults.");
         }
+        if (s.ht_rb_ending === "sold") out.push("Talk of false silver has sellers in the market testing their coins.");
         return out;
       },
       see: ["western_vale", "oxworth", "palmcote", "millstow", "renata_dray"]
@@ -583,9 +584,68 @@
         if (truthy(s.ht_gp_asked_town)) {
           out.push("She points travelers cleanly between Hartwell Market, Hartwell Hall, Hartwell Keep, Tradesmen's Row for town shops, and Stonehouse Lane beneath the keep wall.");
         }
+        if (s.ht_rb_ending === "smashed") out.push("You cleared Room Four's trouble out of her hall before dawn, and she takes a copper off your room.");
+        if (s.ht_rb_ending === "watch") out.push("You cleared Room Four's trouble out of her hall, with the watch sergeant on her doorstep by sunrise.");
+        if (s.ht_rb_ending === "sold") out.push("She watched Crake walk out smiling, and has been cold with you since.");
+        if (s.ht_rb_ending === "blood") out.push("Crake's men broke her upstairs door, and she shut her rooms to you while it was mended.");
         return out;
       },
       see: ["hartwell", "harland_kemp"]
+    },
+
+    {
+      id: "the_myriad", category: "factions", title: "The Myriad",
+      sub: "A crime guild out of Dunmow",
+      tags: ["Western Vale", "Crime"],
+      aliases: ["The Myriad", "Myriad"],
+      link: ["The Myriad", "Myriad"],
+      unlock: function (s) { return truthy(s.ht_rb_knows_myriad); },
+      body: function (s) {
+        var out = ["An organized crime guild operating out of Dunmow. Its enforcers run counterfeiting and debt work across the Western Vale."];
+        if (s.ht_rb_ending === "smashed") out.push("Its man [[martin_crake|Martin Crake]] died in the stable yard of The Golden Press, and the coin-stamps he came for were hammered flat.");
+        if (s.ht_rb_ending === "watch") out.push("Hartwell's watch took its coin-stamps as evidence, and [[martin_crake|Martin Crake]] left The Golden Press yard " + (truthy(s.ht_rb_crake_alive) ? "in irons." : "on a handcart."));
+        if (s.ht_rb_ending === "sold") out.push("[[martin_crake|Martin Crake]] left Hartwell with the coin-stamps you sold him.");
+        if (s.ht_rb_ending === "blood") out.push("[[martin_crake|Martin Crake]]'s crew left Hartwell with the tool chest.");
+        return out;
+      },
+      see: ["martin_crake", "greta_brent"]
+    },
+
+    {
+      id: "greta_brent", category: "people", title: "Greta Brent",
+      sub: "Sister of Lukas Brent, from Dunmow",
+      tags: ["Hartwell"],
+      aliases: ["Greta", "Brent", "Greta Brent"],
+      link: ["Greta Brent", "Greta"],
+      unlock: function (s) { return truthy(s.met_greta_brent); },
+      body: function (s) {
+        var out = ["A human woman in her late twenties in a dusty brown wool cloak. Her brother Lukas took a room at The Golden Press and was found dead outside the north gate."];
+        if (s.ht_rb_ending === "smashed") out.push("She went home to Dunmow with her father's chisels, and her brother's name stayed out of Hartwell Hall's books.");
+        if (s.ht_rb_ending === "watch") out.push("The watch took her father's tool chest as evidence and summoned her to Hartwell Hall.");
+        if (s.ht_rb_ending === "sold") out.push("She collected the chest from Room Four after Crake left, and wanted to know why he had gone so quietly.");
+        if (s.ht_rb_ending === "blood") out.push("Crake's men carried off the chest, and she was left with nothing.");
+        return out;
+      },
+      see: ["renata_dray"]
+    },
+
+    {
+      id: "martin_crake", category: "people", title: "Martin Crake",
+      sub: "Claimant at The Golden Press",
+      tags: ["Hartwell"],
+      aliases: ["Martin", "Crake", "Martin Crake"],
+      link: ["Martin Crake", "Crake"],
+      unlock: function (s) { return truthy(s.met_martin_crake); },
+      body: function (s) {
+        var out = ["A lean half-elf in his late thirties with a pale scar along his jaw, in a neat dark wool coat with brass buttons. He came to The Golden Press claiming a dead guest's tool chest against a debt."];
+        if (truthy(s.ht_rb_knows_myriad)) out.push("He is an enforcer for [[the_myriad|The Myriad]].");
+        if (s.ht_rb_ending === "smashed") out.push("He died in the stable yard of The Golden Press.");
+        if (s.ht_rb_ending === "watch") out.push(truthy(s.ht_rb_crake_alive) ? "Hartwell's watch took him away in irons." : "He died in the stable yard of The Golden Press.");
+        if (s.ht_rb_ending === "sold") out.push("He paid you fifteen silver marks for the coin-stamps and left before dawn.");
+        if (s.ht_rb_ending === "blood") out.push("His crew broke open Room Four and left with the chest.");
+        return out;
+      },
+      see: ["greta_brent", "renata_dray"]
     },
 
     {

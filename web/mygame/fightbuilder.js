@@ -26,7 +26,9 @@
     { id: "fire", label: "Fire Patch" },
     { id: "water", label: "Water" },
     { id: "ice", label: "Ice" },
-    { id: "foe_web", label: "Web (DC 13)" }
+    { id: "foe_web", label: "Web (enemy's, DC 13)" },
+    { id: "web", label: "Web (yours)" },
+    { id: "grease", label: "Grease (yours)" }
   ];
 
   var RANGES = [
@@ -49,7 +51,8 @@
     { v: 2, label: "Tile 2 (Near Back)" },
     { v: 3, label: "Tile 3 (Player)" },
     { v: 4, label: "Tile 4 (Close)" },
-    { v: 5, label: "Tile 5 (Mid)" }
+    { v: 5, label: "Tile 5 (Mid)" },
+    { v: 6, label: "Tile 6 (Long)" }
   ];
 
   var NONMAGIC_OPTS = [
@@ -73,6 +76,9 @@
   function blankEnemy(id, range) {
     return {
       id: id || "swordsman",
+      name: "",
+      epithet: "",
+      maxHp: "",
       range: range === undefined ? 1 : range,
       hp: "",
       ac: "",
@@ -95,6 +101,9 @@
   function normalizeEnemy(e) {
     var out = blankEnemy(e && e.id, e && e.range !== undefined ? Number(e.range) : 1);
     if (!e) return out;
+    out.name = e.name || "";
+    out.epithet = e.epithet || "";
+    out.maxHp = e.maxHp == null ? "" : String(e.maxHp);
     out.hp = e.hp == null ? "" : String(e.hp);
     out.ac = e.ac == null ? "" : String(e.ac);
     out.atk = e.atk == null ? "" : String(e.atk);
@@ -119,7 +128,39 @@
     return out;
   }
 
+  /* Room Four's Baggage, the yard fight (hartwell/hartwell/room_fours_baggage.txt ht_rb_fight): the same numbers as the quest. Change them there too. */
+  function roomFourYard(name, crakeHp, bruiserRange, bowmanRange, opening, loft) {
+    var who = function (n, ep) { return { name: n, epithet: ep }; };
+    var terrains = [{ type: "chokepoint", pos: 3 }, { type: "cover", pos: 2 }];
+    if (loft) terrains.push({ type: "high_ground", pos: 6 });
+    return {
+      name: name,
+      cfg: {
+        enemies: [
+          normalizeEnemy(Object.assign(who("Martin Crake", "Crake"), { id: "knifeman", range: 1, hp: crakeHp, maxHp: 34, ac: 15, atk: 6, ability1: "offhand_knife" })),
+          normalizeEnemy(Object.assign(who("Crake's Bruiser", "the bruiser"), { id: "maceman", range: bruiserRange, hp: 12, ac: 13, atk: 5 })),
+          normalizeEnemy(Object.assign(who("Crake's Bowman", "the bowman"), { id: "archer", range: bowmanRange, hp: 10, ac: 13, atk: 5 }))
+        ],
+        layout: "fixed",
+        terrains: terrains,
+        scenery: "generic_town_stable",
+        openSky: true,
+        weather: "Clear",
+        opening: opening,
+        nonlethal: false,
+        canDie: false,
+        noFlee: false,
+        noMorale: true,
+        leaderSlot: 0,
+        startHpPct: 100
+      }
+    };
+  }
+
   var BUILTIN_PRESETS = [
+    roomFourYard("Room Four Yard: Direct", 34, 2, 3, "player_first", true),
+    roomFourYard("Room Four Yard: Ambush Won", 28, 3, 2, "player_first", false),
+    roomFourYard("Room Four Yard: Caught Off Guard", 34, 2, 3, "ambush", true),
     {
       name: "Young Mimic (Cellar)",
       cfg: {
@@ -275,6 +316,7 @@
       enemies: [blankEnemy(first ? first.id : "swordsman", 1)],
       layout: "plain",
       terrains: [{ type: "cover", pos: 2 }],
+      scenery: "",
       openSky: false,
       weather: "Clear",
       opening: "player_first",
@@ -296,6 +338,7 @@
       terrains: (Array.isArray(raw.terrains) ? raw.terrains : []).map(function (t) {
         return { type: t && t.type === "difficult" ? "difficult_terrain" : (t ? t.type : ""), pos: Number(t && t.pos) || 2 };
       }),
+      scenery: raw.scenery || "",
       openSky: !!raw.openSky,
       weather: raw.weather || "Clear",
       opening: raw.opening || "player_first",
@@ -333,7 +376,7 @@
 
   function hasAdvanced(e, idx) {
     if (!e) return false;
-    if (e.ability1 || e.nonmagic || e.immune || e.resist || e.vulnerable) return true;
+    if (e.name || e.epithet || e.maxHp || e.ability1 || e.nonmagic || e.immune || e.resist || e.vulnerable) return true;
     if (idx > 0 && Number(e.arrives) >= 2) return true;
     return (e.spells || []).some(function (sp) { return sp && sp.id; });
   }
@@ -356,6 +399,9 @@
       s["combat_lib_" + i] = "";
       setBoth(s, i, "range", 0);
       setBoth(s, i, "hp_override", 999);
+      setBoth(s, i, "max_hp_override", 999);
+      setBoth(s, i, "name_override", "");
+      setBoth(s, i, "epithet_override", "");
       setBoth(s, i, "ac_override", 999);
       setBoth(s, i, "atk_override", 999);
       setBoth(s, i, "ability_1_override", "");
@@ -381,6 +427,10 @@
 
       var hp = parseInt(e.hp, 10);
       if (hp > 0) setBoth(s, slot, "hp_override", hp);
+      var maxHp = parseInt(e.maxHp, 10);
+      if (maxHp > 0) setBoth(s, slot, "max_hp_override", maxHp);
+      if (e.name && e.name.trim()) setBoth(s, slot, "name_override", e.name.trim());
+      if (e.epithet && e.epithet.trim()) setBoth(s, slot, "epithet_override", e.epithet.trim());
       var ac = parseInt(e.ac, 10);
       if (ac > 0) setBoth(s, slot, "ac_override", ac);
       var atk = parseInt(e.atk, 10);
@@ -410,31 +460,40 @@
     });
 
     // Terrain
-    for (var t = 1; t <= 3; t++) {
+    for (var t = 1; t <= 4; t++) {
       s["combat_terrain" + t + "_type"] = "";
       s["combat_terrain" + t + "_position"] = 0;
-      if (("combat_terrain" + t + "_owner") in s) s["combat_terrain" + t + "_owner"] = "";
+      s["combat_terrain" + t + "_owner"] = "";
+      s["combat_terrain" + t + "_until"] = 0;
     }
     if (cfg.layout === "random") {
       s.combat_terrain_layout = "random";
     } else if (cfg.layout === "fixed") {
       s.combat_terrain_layout = "fixed";
-      var activeT = (cfg.terrains || []).filter(function (x) { return x && x.type; }).slice(0, 3);
+      var activeT = (cfg.terrains || []).filter(function (x) { return x && x.type; }).slice(0, 4);
       var webCount = 0;
       activeT.forEach(function (item, idx) {
         var k = idx + 1;
         var ttype = item.type === "difficult" ? "difficult_terrain" : item.type;
         s["combat_terrain" + k + "_type"] = ttype;
-        s["combat_terrain" + k + "_position"] = Math.max(1, Math.min(5, Number(item.pos) || 2));
+        s["combat_terrain" + k + "_position"] = Math.max(1, Math.min(6, Number(item.pos) || 2));
         if (ttype === "foe_web") {
           webCount++;
           s["combat_terrain" + k + "_owner"] = "lair" + webCount;
           s.combat_lair_web_dc = 13;
         }
+        // Grease as the player's spell leaves it: owned, and gone after ten rounds (the same as the story fights that open with it).
+        if (ttype === "grease") {
+          s["combat_terrain" + k + "_owner"] = "combat_player_";
+          s["combat_terrain" + k + "_until"] = 11;
+        }
       });
     } else {
       s.combat_terrain_layout = "fixed";
     }
+
+    // Backdrop for the fight (dev_hub.txt dev_combat_test_run shows it, and clears it afterwards)
+    s.scenery_combat_place = cfg.scenery || "";
 
     // Environment & rules
     s.combat_open_sky = !!cfg.openSky;
@@ -568,7 +627,7 @@
     var def = enemyById(e.id);
     if (!def) return "";
     var parts = [
-      (e.hp ? e.hp + " HP (base " + def.hp + ")" : def.hp + " HP"),
+      (e.maxHp ? (e.hp || e.maxHp) + " / " + e.maxHp + " HP (base " + def.hp + ")" : (e.hp ? e.hp + " HP (base " + def.hp + ")" : def.hp + " HP")),
       (e.ac ? "AC " + e.ac + " (base " + def.ac + ")" : "AC " + def.ac),
       def.creature_type
     ];
@@ -590,7 +649,7 @@
     var names = state.enemies.map(function (e, idx) {
       var def = enemyById(e.id);
       var tag = idx > 0 && Number(e.arrives) >= 2 ? "Rd" + e.arrives : "r" + e.range;
-      return (def ? def.name : e.id) + " [" + tag + "]";
+      return (e.name || (def ? def.name : e.id)) + " [" + tag + "]";
     });
     var extras = [];
     if (state.noMorale) extras.push("No morale");
@@ -647,6 +706,12 @@
 
     return (
       '<div class="fb-adv">' +
+        '<div class="fb-row">' +
+          '<span class="fb-adv-lbl">Identity:</span>' +
+          '<input type="text" data-enemy-field="name" data-idx="' + idx + '" value="' + esc(e.name) + '" placeholder="Name (e.g. Martin Crake)" style="width:210px;">' +
+          '<input type="text" data-enemy-field="epithet" data-idx="' + idx + '" value="' + esc(e.epithet) + '" placeholder="Called in combat text (e.g. the bruiser)" style="width:260px;">' +
+          '<label>Max HP: <input type="number" min="1" max="500" data-enemy-field="maxHp" data-idx="' + idx + '" value="' + esc(e.maxHp) + '" placeholder="= HP"></label>' +
+        '</div>' +
         '<div class="fb-row">' +
           '<span class="fb-adv-lbl">Extra Ability:</span>' +
           '<select data-enemy-field="ability1" data-idx="' + idx + '" style="min-width:210px;">' + abOpts + '</select>' +
@@ -706,7 +771,7 @@
         '<div class="' + cls + '" data-select-slot="' + idx + '">' +
           '<div class="fb-row">' +
             '<strong>#' + (idx + 1) + '</strong>' +
-            '<span class="fb-enemy-name">' + esc(cur ? cur.name : e.id) + '</span>' +
+            '<span class="fb-enemy-name">' + esc(e.name || (cur ? cur.name : e.id)) + '</span>' +
             '<select data-enemy-field="range" data-idx="' + idx + '" title="Starting range">' + rangeOpts + '</select>' +
             '<input type="number" min="1" max="500" data-enemy-field="hp" data-idx="' + idx + '" value="' + esc(e.hp) + '" placeholder="HP ' + (cur ? cur.hp : "") + '" title="HP override">' +
             '<input type="number" min="1" max="30" data-enemy-field="ac" data-idx="' + idx + '" value="' + esc(e.ac) + '" placeholder="AC ' + (cur ? cur.ac : "") + '" title="AC override">' +
@@ -758,9 +823,14 @@
             '</div>'
           );
         }).join("") +
-        ((state.terrains || []).length < 3 ? '<div><button type="button" class="fb-btn" data-act="add-terrain">+ Add Terrain Tile</button></div>' : '') +
+        ((state.terrains || []).length < 4 ? '<div><button type="button" class="fb-btn" data-act="add-terrain">+ Add Terrain Tile</button></div>' : '') +
       '</div>';
     }
+
+    var sceneryOpts = '<option value="">None (plain)</option>' + Object.keys(window.SCENERY_ART || {}).sort().map(function (k) {
+      return '<option value="' + esc(k) + '"' + (state.scenery === k ? " selected" : "") + '>' + esc(k.replace(/_/g, " ")) + '</option>';
+    }).join("");
+    if (state.scenery && !(window.SCENERY_ART || {})[state.scenery]) sceneryOpts += '<option value="' + esc(state.scenery) + '" selected>' + esc(state.scenery) + '</option>';
 
     var weatherOpts = ["Clear", "Overcast", "Rain", "Storm", "Fog", "Snow"].map(function (w) {
       return '<option value="' + w + '"' + (state.weather === w ? " selected" : "") + '>' + w + '</option>';
@@ -812,9 +882,10 @@
           '<div class="fb-row">' +
             '<label>Terrain: <select data-cfg="layout">' +
               '<option value="plain"' + (state.layout === "plain" ? " selected" : "") + '>Plain (no terrain)</option>' +
-              '<option value="fixed"' + (state.layout === "fixed" ? " selected" : "") + '>Fixed Tiles (1–3)</option>' +
+              '<option value="fixed"' + (state.layout === "fixed" ? " selected" : "") + '>Fixed Tiles (1–4)</option>' +
               '<option value="random"' + (state.layout === "random" ? " selected" : "") + '>Random Terrain</option>' +
             '</select></label>' +
+            '<label>Backdrop: <select data-cfg="scenery" style="max-width:240px;">' + sceneryOpts + '</select></label>' +
             '<label class="fb-chk"><input type="checkbox" data-cfg="openSky"' + (state.openSky ? " checked" : "") + '> Open Sky</label>' +
             (state.openSky ? '<label>Weather: <select data-cfg="weather">' + weatherOpts + '</select></label>' : '') +
           '</div>' +
@@ -894,6 +965,9 @@
       var def = enemyById(id);
       state.enemies[activeSlot].id = id;
       state.enemies[activeSlot].hp = "";
+      state.enemies[activeSlot].maxHp = "";
+      state.enemies[activeSlot].name = "";
+      state.enemies[activeSlot].epithet = "";
       state.enemies[activeSlot].ac = "";
       state.enemies[activeSlot].atk = "";
       if (def && def.weapon_type === "ranged" && state.enemies[activeSlot].range === 0) state.enemies[activeSlot].range = 2;
@@ -921,7 +995,7 @@
       render();
       return;
     }
-    if (act === "add-terrain" && (state.terrains || []).length < 3) {
+    if (act === "add-terrain" && (state.terrains || []).length < 4) {
       state.terrains = state.terrains || [];
       state.terrains.push({ type: "cover", pos: 2 });
       render();
@@ -1007,7 +1081,7 @@
       return;
     }
     var ef = t.getAttribute("data-enemy-field");
-    if (ef === "hp" || ef === "ac" || ef === "atk" || ef === "immune" || ef === "resist" || ef === "vulnerable") {
+    if (ef === "hp" || ef === "ac" || ef === "atk" || ef === "name" || ef === "epithet" || ef === "maxHp" || ef === "immune" || ef === "resist" || ef === "vulnerable") {
       var i = Number(t.getAttribute("data-idx"));
       if (state.enemies[i]) state.enemies[i][ef] = t.value;
       return;

@@ -390,7 +390,7 @@
     // travel: hooves for a rider, softer footsteps for a walker, on open ground on the overworld. Camp deliberately
     // retains ow_on so its weather and supplies resolve against the tile, but the player is stationary there.
     var O = window.Overworld, n = s.ow_on && O && O.nodes ? O.nodes[s.ow_pos] : null;
-    var travelling = !!(n && OVERWORLD_OPEN[n.kind] && s.sceneName !== "overworld/camp"), riding = travelling && !!s.has_horse;
+    var travelling = !s.combat_engaged && !!(n && OVERWORLD_OPEN[n.kind] && s.sceneName !== "overworld/camp"), riding = travelling && !!s.has_horse;
     if (riding) put("horseback_travel", 0.9);
     else if (travelling) put("footsteps_or_wagon_or_horse_pc_layered", 0.35);
     // weather: where there is a bed to hear it in, or on open ground; muffled indoors and underground
@@ -407,6 +407,7 @@
         else put("weather_wind", (s.weather === "Blizzard" ? 0.9 : 0.35) * k);
       }
     }
+    if (s.combat_engaged && !siege) Object.keys(t).forEach(function (key) { t[key] *= 0.45; });
     return t;
   }
 
@@ -432,6 +433,11 @@
   function tick() {
     var want = ttsPlaying() ? DUCK : 1;
     duck += Math.max(want < duck ? -0.08 : -0.02, Math.min(want < duck ? 0.08 : 0.02, want - duck));   // 0.5 s down, 2 s back up
+    if (window.CombatAudio) {
+      var volume = unlocked && !cfg.mute && !document.hidden ? duck * cfg.vol * cfg.vol : 0;
+      var siege = (layers.siege_battle && layers.siege_battle.target) || (layers.siege_with_magic && layers.siege_with_magic.target);
+      window.CombatAudio.tick(window.stats, base, volume, siege);
+    }
     for (var n in layers) if (layers.hasOwnProperty(n)) {
       var L = layers[n], step = 0.1 / FADE;
       L.level += Math.max(-step, Math.min(step, L.target - L.level));

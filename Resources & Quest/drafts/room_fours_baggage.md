@@ -640,10 +640,10 @@ Crake's pale eyes go cold. He draws a second narrow blade from his sleeve and no
 
 ? weather_wet: **Weather:** Open cobbled yard in rain/storm (everyone starts Wet; fire patches quenched).
 ? not weather_wet: **Weather:** Open cobbled yard, dry night air.
-? ht_rb_cart_ambush: **Enemies:** Martin Crake (28/34 HP, AC 15, +6 atk, offhand knife, r1), Crake's Bruiser (24 HP, AC 13, +5 atk, r1), Crake's Bowman (18 HP, AC 13, +5 atk, r1 on cobbles).
-? ht_rb_ambush_ok and not ht_rb_cart_ambush: **Enemies:** Martin Crake (34 HP, AC 15, +6 atk, offhand knife, r1), Crake's Bruiser (24 HP, AC 13, +5 atk, r1), Crake's Bowman (18 HP, AC 13, +5 atk, r1 on cobbles).
-? not ht_rb_ambush_ok and not ht_rb_ladder_pulled: **Enemies:** Martin Crake (34 HP, AC 15, +6 atk, offhand knife, r1), Crake's Bruiser (24 HP, AC 13, +5 atk, r1), Crake's Bowman (18 HP, AC 13, +5 atk, r2 on High Ground).
-? not ht_rb_ambush_ok and ht_rb_ladder_pulled: **Enemies:** Martin Crake (34 HP, AC 15, +6 atk, offhand knife, r1), Crake's Bruiser (24 HP, AC 13, +5 atk, r1), Crake's Bowman (18 HP, AC 13, +5 atk, r2 on cobbles).
+? ht_rb_cart_ambush: **Enemies:** Martin Crake (28/34 HP, AC 15, +6 atk, offhand knife, r1), Crake's Bruiser (12 HP, AC 13, +5 atk, r3), Crake's Bowman (10 HP, AC 13, +5 atk, r2 on cobbles).
+? ht_rb_ambush_ok and not ht_rb_cart_ambush: **Enemies:** Martin Crake (34 HP, AC 15, +6 atk, offhand knife, r1), Crake's Bruiser (12 HP, AC 13, +5 atk, r3), Crake's Bowman (10 HP, AC 13, +5 atk, r2 on cobbles).
+? not ht_rb_ambush_ok and not ht_rb_ladder_pulled: **Enemies:** Martin Crake (34 HP, AC 15, +6 atk, offhand knife, r1), Crake's Bruiser (12 HP, AC 13, +5 atk, r2), Crake's Bowman (10 HP, AC 13, +5 atk, r3 on High Ground).
+? not ht_rb_ambush_ok and ht_rb_ladder_pulled: **Enemies:** Martin Crake (34 HP, AC 15, +6 atk, offhand knife, r1), Crake's Bruiser (12 HP, AC 13, +5 atk, r2), Crake's Bowman (10 HP, AC 13, +5 atk, r3 on cobbles).
 ? not ht_rb_ladder_pulled: **Terrain (weather-safe):** Chokepoint stone arch, Cover stone trough and wagon, High Ground hay-loft ledge.
 ? ht_rb_ladder_pulled: **Terrain (weather-safe):** Chokepoint stone arch, Cover stone trough and wagon (ladder pulled: no High Ground).
 ? enemy_adv: **Initiative:** Crake's crew strikes first (Enemy Advantage).

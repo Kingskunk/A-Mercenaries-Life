@@ -1439,6 +1439,7 @@ ${combat_player_dmg_roll_banner}
         *set combat_cantrip_rider combat_enemy_cast_spell
   *comment RIPOSTE (the Battle Master, 2026-11-21): a melee weapon attack that misses the player draws the counter, inside this attack's own lock (player_riposte_check).
   *if (not(combat_enemy_hit_success))
+    *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.attack(stats, "enemy", stats.combat_active_target, "player0", stats.combat_enemy_hit_success, stats.combat_enemy_cast_spell, stats.combat_enemy_crit, {total:stats.combat_enemy_atk_total, dc:temps.cea_dc, nat1:temps.cea_nat1});
     *gosub player_riposte_check
   *set {(cea_bannername)} ""
   *if (combat_enemy_hit_success)
@@ -1638,6 +1639,7 @@ ${combat_player_dmg_roll_banner}
       *else
         *set combat_rebuke_banner "[b][🔥 Hellish Rebuke: ${rb_dice} = ${rb_total}, ${combat_player_dmg_dealt} fire damage${combat_outgoing_dmg_suffix}${rb_note}][/b]${combat_fort_tail}"
   *set {cea_lockname} true
+  *script if (typeof window !== "undefined" && window.CombatAudio && stats.combat_enemy_hit_success) window.CombatAudio.attack(stats, "enemy", stats.combat_active_target, "player0", true, stats.combat_enemy_cast_spell, stats.combat_enemy_crit, {ward:temps.cea_post_ward < stats.combat_enemy_dmg_dealt});
 *temp cea_atk_banner_text {(cea_atk_bannername)}
 *if (not(cea_atk_banner_text = ""))
   *comment Layout per attacker: a genuine blank source line, not *line_break, leads the whole attacker block --
@@ -1990,6 +1992,7 @@ ${combat_player_dmg_roll_banner}
       *temp reao_rb {(reao_bannername)}
       *set {(reao_bannername)} (reao_rb & " [b][${reao_rider}][/b]")
   *set {(reao_lockname)} true
+  *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.attack(stats, "enemy", stats.combat_active_target, "ally" + temps.reao_a_slot, stats.combat_enemy_atk_on_ally_hit, stats.combat_enemy_cast_spell, stats.combat_enemy_crit, {total:temps.reao_total, dc:temps.reao_target_ac, nat1:temps.reao_roll === 1});
 *temp reao_atk_banner_text {(reao_atk_bannername)}
 *temp reao_dmg_banner_text {(reao_bannername)}
 *if (not(reao_atk_banner_text = ""))
@@ -2515,6 +2518,7 @@ ${combat_player_dmg_roll_banner}
     *if (raa_agathys > 0)
       *gosub ally_agathys_bite raa_ap raa_ep raa_agathys raa_dmg_bannername
   *set {(raa_lockname)} true
+  *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.attack(stats, "ally", temps.raa_a_slot, "enemy" + temps.raa_e_slot, stats.combat_ally_atk_hit, "", temps.raa_roll === 20, {total:temps.raa_total, dc:temps.raa_target_ac, nat1:temps.raa_roll === 1});
 *comment No trailing *line_break after the last banner here, deliberately -- fight_narrate_ally_attack (combat.txt),
 *comment the only caller, already opens with its own leading break. A break here too would stack into a full
 *comment blank line between the last banner and the narration, the same "empty buffer" class of gap this session
@@ -2699,6 +2703,7 @@ ${combat_player_dmg_roll_banner}
       *temp racd_x 1
       *gosub racd_area_loop
   *set {racd_lockname} true
+  *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.attack(stats, "ally", temps.racd_a, "enemy" + temps.racd_e, stats.combat_ally_atk_hit, stats.combat_ally_cast_spell, false);
 *temp racd_atk_text {(racd_atk_bannername)}
 *temp racd_dmg_text {(racd_dmg_bannername)}
 *if (not(racd_atk_text = ""))

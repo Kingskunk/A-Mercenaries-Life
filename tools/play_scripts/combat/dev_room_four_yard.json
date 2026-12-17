@@ -1,0 +1,22 @@
+{
+  "_why": "Dev Hub entry for the quest's own yard fight: the cart opening starts Crake at 28 of 34 HP with the quest's names.",
+  "scene": "dev_hub",
+  "label": "dev_combat_test_hub",
+  "preset": "Vanguard Line Fighter",
+  "seed": 4,
+  "refresh": true,
+  "followScenes": true,
+  "stats": { "name": "Corin" },
+  "steps": [
+    { "pick": "Take Level 2" },
+    { "pick": "Take Level 3" },
+    { "pick": "History", "optional": true },
+    { "pick": "Room Four yard fight" },
+    { "pick": "Cart ambush won" }
+  ],
+  "watch": ["ht_rb_stage", "ht_rb_opening", "combat_enemy1_name", "combat_enemy1_max_hp", "combat_enemy2_name", "combat_enemy2_max_hp", "combat_enemy3_max_hp"],
+  "expect": {
+    "text": ["Martin Crake: HP 28/34"],
+    "vars": { "ht_rb_opening": "cart", "combat_enemy1_max_hp": 34, "combat_enemy2_max_hp": 12, "combat_enemy3_max_hp": 10 }
+  }
+}

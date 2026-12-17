@@ -641,6 +641,7 @@
 *gosub combat_roll_initiative
 *comment Reinforcements (REINFORCEMENTS) take their place in the turn order above, then step off the field until their round.
 *gosub combat_reinforcements_hold
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.begin(stats);
 *set combat_current_turn_index 0
 *set combat_turn_needs_advance true
 *set combat_turn_advanced_this_page false
@@ -1320,6 +1321,7 @@
 *return
 
 *label fight_cleanup
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.end(stats);
 *gosub combat_record_results
 *comment Reaction asymmetry (2026-09-29, plan §4.5/Phase 5): same leftover-state reason as the enemy-side
 *comment oa_used reset below -- combat_begin_round already covers this at the start of every fight (via
@@ -3282,6 +3284,7 @@
 *else
   *set combat_roa_last_line "$!{combat_enemy_epithet} breaks away before you can make the opening count."
   *set combat_roa_last_banner "[b][💨 Opportunity Attack Misses][/b]"
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.attack(stats, "player", 0, "enemy" + stats.combat_active_target, stats.check_success, "", stats.combat_player_crit, {reaction:true, total:stats.check_total, dc:stats.check_dc, nat1:stats.is_nat_1});
 *gosub combat_mastery_apply false
 *if (not(combat_mastery_text = ""))
   *set combat_roa_last_banner "${combat_roa_last_banner}[n/]${combat_mastery_text}"
@@ -4173,6 +4176,7 @@
 *comment Fully wipes ephemeral combat state on enemy slot fres_slot before seating a wave reinforcement, and clears global or ally references pointing at the previous occupant.
 *label fight_reset_enemy_slot
 *params fres_slot
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.snapshot(stats);
 *temp fres_p (("combat_enemy" & fres_slot) & "_")
 *set {(fres_p & "name")} "none"
 *set {(fres_p & "epithet")} "the creature"
@@ -7463,6 +7467,7 @@
         *gosub_scene dice_engine roll_skill_check combat_player_restrained_dc "athletics" "" "" "" "" ""
         *set combat_break_free_success check_success
         *if (combat_break_free_success)
+          *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.webBreak(stats, "combat_player_");
           *gosub_scene combat_dice condition_end "combat_player_" "restrained"
           *set combat_player_moves_left combat_player_moves_held
           *set combat_player_moves_held 0
@@ -7534,6 +7539,7 @@
           *set combat_shove_dc csh_dex_dc
         *gosub_scene dice_engine roll_skill_check combat_shove_dc "athletics" "" "" "" "" ""
         *set combat_shove_success check_success
+        *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.shove(stats, "player0", stats.combat_shove_success);
         *if (combat_shove_success)
           *gosub_scene combat_movement combat_shift_target_range combat_active_target "away"
           *if (combat_player_grappled_src = (("combat_enemy" & combat_active_target) & "_"))
@@ -7754,6 +7760,7 @@
       *comment for the wrong enemy, even though roll_d20_check/resolve_player_hit already lock their own dice math.
       *gosub_scene combat_movement fight_pick_target
       *set combat_current_spell_id "fire_bolt"
+      *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, stats.combat_current_spell_id);
       *gosub_scene combat_prose pick_spell_flavor
       *set check_stat casting_stat
       *set check_dc combat_enemy_ac
@@ -7794,6 +7801,7 @@
       *gosub_scene combat_movement fight_pick_target
       *gosub_scene combat_movement fight_retarget_by_class "medium"
       *set combat_current_spell_id "ray_of_frost"
+      *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, stats.combat_current_spell_id);
       *gosub_scene combat_prose pick_spell_flavor
       *set check_stat casting_stat
       *set check_dc combat_enemy_ac
@@ -8000,6 +8008,7 @@
       *gosub_scene combat_movement fight_pick_target
       *gosub_scene combat_movement fight_retarget_to_reach
       *set combat_current_spell_id "shocking_grasp"
+      *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, stats.combat_current_spell_id);
       *gosub_scene combat_prose pick_spell_flavor
       *comment RAW: advantage on the attack roll if the target wears metal
       *comment armor. combat_enemy_metal_armor defaults false (see startup.txt)
@@ -8057,6 +8066,7 @@
       *comment has the full explanation) -- same bug shape, same one-action-per-page exclusivity.
       *gosub_scene combat_movement fight_pick_target
       *set combat_current_spell_id "eldritch_blast"
+      *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, stats.combat_current_spell_id);
       *gosub_scene combat_prose pick_spell_flavor
       *set check_stat casting_stat
       *set check_dc combat_enemy_ac
@@ -8101,6 +8111,7 @@
       *gosub_scene combat_movement fight_pick_target
       *gosub_scene combat_movement fight_retarget_by_class "medium"
       *set combat_current_spell_id "chill_touch"
+      *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, stats.combat_current_spell_id);
       *gosub_scene combat_prose pick_spell_flavor
       *set check_stat casting_stat
       *set check_dc combat_enemy_ac
@@ -8151,6 +8162,7 @@
       *gosub_scene combat_movement fight_pick_target
       *gosub_scene combat_movement fight_retarget_by_class "medium"
       *set combat_current_spell_id "vicious_mockery"
+      *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, stats.combat_current_spell_id);
       *gosub_scene combat_prose pick_spell_flavor
       *comment Enemy saving throw against the player's own spell_save_dc -- Vicious Mockery is a Wisdom save, RAW.
       *comment The target rolls here (resolve_save, combat_dice.txt), not the player.
@@ -8184,6 +8196,7 @@
       *gosub_scene combat_movement fight_pick_target
       *gosub_scene combat_movement fight_retarget_by_class "medium"
       *set combat_current_spell_id "poison_spray"
+      *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, stats.combat_current_spell_id);
       *gosub_scene combat_prose pick_spell_flavor
       *gosub_scene combat_dice resolve_save "combat_enemy_" "constitution" "Constitution" spell_save_dc 0
       *if (check_success)
@@ -8212,6 +8225,7 @@
       *gosub_scene combat_movement fight_pick_target
       *gosub_scene combat_movement fight_retarget_by_class "medium"
       *set combat_current_spell_id "acid_splash"
+      *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, stats.combat_current_spell_id);
       *gosub_scene combat_prose flavor_acid_splash
       *line_break
       *gosub_scene combat_spells resolve_spot_burst "acid_splash" "🧪"
@@ -8221,6 +8235,7 @@
     # [b][ACTION][/b] [b][Fireball][/b] Burst a ball of flame over ${combat_enemy_epithet} and every foe beside them.@{show_stat_hints  [Dexterity Save, 8d6 Fire, half on a save]|}
       *gosub_scene combat_movement fight_pick_target
       *set combat_current_spell_id "fireball"
+      *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, stats.combat_current_spell_id);
       *gosub_scene combat_spells spend_slot_from 3
       *set combat_cast_at_level 3
       *gosub_scene combat_prose flavor_fireball
@@ -8235,6 +8250,7 @@
       *gosub_scene combat_movement fight_pick_target
       *gosub_scene combat_movement fight_retarget_by_class "medium"
       *set combat_current_spell_id "toll_the_dead"
+      *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, stats.combat_current_spell_id);
       *gosub_scene combat_prose pick_spell_flavor
       *gosub_scene combat_dice resolve_save "combat_enemy_" "wisdom" "Wisdom" spell_save_dc 0
       *if (check_success)
@@ -9626,6 +9642,7 @@ You press the gnarled heart to your chest. It beats once against your palm, slow
 *comment Fully wipes ephemeral combat state on ally slot fras_slot before seating a replacement occupant, and clears any global or enemy references pointing at the dead previous occupant.
 *label fight_reset_ally_slot
 *params fras_slot
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.snapshot(stats);
 *temp fras_p (("combat_ally" & fras_slot) & "_")
 *set {(fras_p & "range")} 0
 *set {(fras_p & "behavior_profile")} "guardian"
@@ -10172,6 +10189,7 @@ You pull the stopper and hurl the philter at ${combat_enemy_epithet}.
 *set combat_save_disadv false
 *set spell_save_dc ftp_old
 *set combat_throw_failed check_success
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.item(stats, "philter_of_remembrance");
 *set combat_philter_turns 0
 *if (combat_throw_failed)
   *rand combat_philter_turns 1 4
@@ -10244,6 +10262,7 @@ You pull the stopper and hurl the philter at ${combat_enemy_epithet}.
 *comment The flask bursts where the target stands, hit or miss, and leaves fire on the ground (combat_spells.txt fire_flask_patch, 2026-11-23).
 *temp ftf_pos {(ftf_p & "position")}
 *gosub_scene combat_spells fire_flask_patch ftf_pos
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.item(stats, "alchemists_fire");
 *if (check_success)
   *if (combat_throw_wet = "soaked")
     *comment A soaked target (the water jug, 2026-10-19): the mixture lands and finds nothing it can hold.
@@ -10340,6 +10359,7 @@ You pull the stopper and hurl the philter at ${combat_enemy_epithet}.
   *else
     *set combat_throw_wet "soaked"
     *set {(ftw_p & "wet")} 2
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.item(stats, "water_jug");
 *if (check_success)
   *if (combat_throw_wet = "steam")
     *if (combat_throw_v = 1)
@@ -10376,6 +10396,7 @@ You pull the stopper and hurl the philter at ${combat_enemy_epithet}.
 *gosub_scene equipment use_consumable use_item_id
 ${use_text}
 *if (use_result = "ok")
+  *script if (typeof window !== "undefined" && window.CombatAudio && stats.use_item_id !== "warming_liniment") window.CombatAudio.effect(stats, "potion_drink");
   *line_break
   [b][${use_banner}][/b]
   *line_break
@@ -10408,6 +10429,7 @@ ${use_text}
         *goto fight_target_friendly_potion
       *set combat_friendly_targeting_active false
       *gosub combat_give_apply
+      *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.effect(stats, "potion_drink");
       *set combat_give_page page_id
     *gosub combat_give_text
     *goto fight_action_spent
@@ -11280,6 +11302,7 @@ You unroll the pale sheet and read it aloud. A numb, leathery vitality spreads b
 *comment combat_dissonant_whispers_locked (combat_spells.txt) guards only its damage math -- the same two-layer
 *comment lock shape Ray of Sickness uses just below.
 *label fight_cast_dissonant_whispers
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, "dissonant_whispers");
 *gosub_scene combat_movement fight_pick_target
 *gosub_scene combat_movement fight_retarget_by_class "medium"
 *set combat_current_spell_id "dissonant_whispers"
@@ -11514,6 +11537,7 @@ ${combat_dw_dmg_banner}
 *label fight_cast_chromatic_orb
 *gosub_scene combat_movement fight_pick_target
 *set combat_current_spell_id "chromatic_orb"
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, stats.combat_orb_element);
 *comment combat_cast_at_level was set by the option (1st or 2nd level).
 *gosub_scene combat_prose pick_spell_flavor
 *gosub_scene combat_spells spend_spell_slot combat_cast_at_level
@@ -11551,6 +11575,7 @@ ${combat_dw_dmg_banner}
 *comment BLUR, MIRROR IMAGE and MISTY STEP (moved out of the hub 2026-12-10 so a scroll reads the same cast): each spends the lowest slot from 2nd level up,
 *comment or the scroll when one is being read (combat_spells.txt spend_slot_from).
 *label fight_cast_blur
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, "blur");
 *gosub_scene combat_spells spend_slot_from 2
 *gosub_scene combat_dice concentration_begin "combat_player_" "blur"
 *set combat_player_conc_expires_round (combat_round + 9)
@@ -11564,6 +11589,7 @@ Your body shimmers and smears at the edges, never quite where the eye says it is
 *goto fight_action_spent
 
 *label fight_cast_mirror_image
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, "mirror_image");
 *gosub_scene combat_spells spend_slot_from 2
 *set mirror_images 3
 *set mirror_expires_round (combat_round + 9)
@@ -11575,6 +11601,7 @@ Three copies of you step out of the air and fall into step, each one moving as y
 
 *comment A teleport: one band away from the nearest foe, as Fall Back moves, but no movement spent and nobody gets an opportunity attack (RAW 30 feet, one band here).
 *label fight_cast_misty_step
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, "misty_step");
 *gosub_scene combat_spells spend_slot_from 2
 *gosub_scene combat_movement fight_pick_nearest_target "fallback"
 *gosub_scene combat_movement combat_shift_all_ranges "fallback"
@@ -11588,6 +11615,7 @@ Silver mist folds around you, and you step out of it well clear of ${combat_enem
 
 *comment INVISIBILITY (moved out of the hub 2026-12-10 so a scroll reads the same cast).
 *label fight_cast_invisibility
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, "invisibility");
 *comment Unseen: the engine's hidden state (advantage on the next attack, foes cannot find you), held by concentration. Casting a spell ends it
 *comment (combat_spells.txt spend_spell_slot), so does attacking (the hub check above) or losing concentration (concentration_end).
 *gosub_scene combat_spells spend_slot_from 2
@@ -11606,6 +11634,7 @@ The light bends round you and slides away, and you are gone from every eye.
 *comment HEAT METAL (2026-12-09, 2024 rules): no attack roll; the slot is spent and concentration begins on the cast. heat_metal_burn deals the damage and
 *comment the Constitution save. The foe is the one the hub found (cw_hm_slot).
 *label fight_cast_heat_metal
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, "heat_metal");
 *set combat_player_chosen_target cw_hm_slot
 *set combat_active_target cw_hm_slot
 *gosub fight_sync_target_in
@@ -11628,6 +11657,7 @@ You point, and the metal ${combat_enemy_epithet} carries begins to glow, dull re
 *comment CLOUD OF DAGGERS (2026-12-09, 2024 rules): no attack roll and no save. The cube (a "daggers" terrain piece, 10 rounds) appears on the foe's spot and
 *comment cuts it at once; a foe that ends its turn there is cut again (combat.txt cnt_boom_tail, combat_spells daggers_end_turn).
 *label fight_cast_cloud_of_daggers
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, "cloud_of_daggers");
 *gosub_scene combat_movement fight_pick_target
 *gosub_scene combat_movement fight_retarget_by_class "medium"
 *set combat_current_spell_id "cloud_of_daggers"
@@ -11694,6 +11724,7 @@ A whirl of conjured blades bursts into being around ${combat_enemy_epithet}, spi
 *comment ICE KNIFE (2026-12-09): a ranged spell attack with a shard of ice, 1d10 piercing on a hit; then the shard bursts at the target's spot, hit or
 *comment miss, and the target and every other foe there make a Dexterity save or take 2d6 cold (the spell's data, through resolve_spot_burst).
 *label fight_cast_ice_knife
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, "ice_knife");
 *gosub_scene combat_movement fight_pick_target
 *gosub_scene combat_movement fight_retarget_by_class "medium"
 *set combat_current_spell_id "ice_knife"
@@ -11854,6 +11885,7 @@ A whirl of conjured blades bursts into being around ${combat_enemy_epithet}, spi
 *comment SCORCHING RAY (Wizard, 2nd level, 2026-11-17): spends its slot and prints its opening, then looses its rays through the
 *comment shared projectile loop below.
 *label fight_resolve_scorching_ray
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, "scorching_ray");
 *if (not(combat_scroll_id = ""))
   *gosub_scene equipment spend_consumable combat_scroll_id
   You read the line aloud, and the paper browns and curls in your hand as the fire leaves it.
@@ -12277,6 +12309,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
   *gosub combat_mastery_apply true
   *set combat_weapon_attack_locked true
   *set locked_combat_weapon_attack_page_id page_id
+  *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.attack(stats, "player", 0, "enemy" + stats.combat_active_target, stats.check_success, "", stats.combat_player_crit, {total:stats.check_total, dc:stats.check_dc, nat1:stats.is_nat_1});
 *if (check_success)
   *if ((combat_sneak_attack_triggered) and (not(combat_weapon_blocked)))
     *comment Sneak Attack RAW requires finesse or ranged (see the gate in
@@ -13228,6 +13261,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
   *set {(cart_p & "restrain_dc")} cart_dc
   *set {(cart_p & "restrain_page")} page_id
   *if (cart_res = 2)
+    *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.webBreak(stats, temps.cart_p);
     *gosub_scene combat_dice condition_end cart_p "restrained"
 *gosub_scene combat_prose flavor_ally_break_free cart_v cart_res
 *line_break
@@ -13306,6 +13340,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
       *set crt_roll (crt_roll + sm_mod)
       *if (crt_roll >= crt_dc)
         *set crt_res 2
+        *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.webBreak(stats, temps.crt_p);
         *gosub_scene combat_dice condition_end crt_p "restrained"
       *else
         *set crt_res 1
@@ -14628,6 +14663,7 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
   *gosub_scene combat_dice resolve_save fas_ep fas_stat fas_label fas_dc fas_e
   *set combat_save_quiet false
   *set fas_failed check_success
+  *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.shove(stats, "ally" + temps.fas_a, temps.fas_failed);
   *set {(fas_p & "shove_banner")} {("combat_save_banner_" & fas_e)}
   *set {(fas_p & "shove_failed")} fas_failed
   *set {(fas_p & "shove_v")} fas_v
@@ -14681,6 +14717,7 @@ ${fas_banner}
   *gosub_scene combat_dice resolve_save "combat_player_" fes_stat fes_label fes_dc 7
   *set combat_save_quiet false
   *set fes_failed check_success
+  *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.shove(stats, "enemy" + temps.fes_slot, temps.fes_failed);
   *set {(fes_p & "shove_banner")} combat_save_banner_7
   *set {(fes_p & "shove_failed")} fes_failed
   *set {(fes_p & "shove_v")} fes_v
@@ -15861,6 +15898,7 @@ ${fes_banner}
         *set combat_turn_advanced_this_page true
         *goto cnt_ally_tail
       *elseif ((combat_player_restrained > 0) or (combat_player_grappled > 0))
+        *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.webBreak(stats, "combat_player_");
         *gosub_scene combat_dice condition_end "combat_player_" "restrained"
         *gosub_scene combat_dice condition_end "combat_player_" "grappled"
         $!{cnt_h_ep} tears at what holds you until it gives.

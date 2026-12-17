@@ -51,6 +51,19 @@
 *if (gp_rb_lapse_now)
   Renata catches your eye across the counter. "Too late for Room Four, ${name}," she says. "It's out of my hands now."
 
+*comment ROOM FOUR'S BAGGAGE aftermath: Renata speaks to it once, on a later day. A sold room gets no remark, only the cool greeting in ht_gp_street.
+*if (((ht_rb_stage = 5) and (not(ht_rb_renata_after))) and ((campaign_day > ht_rb_resolved_day) and (campaign_day >= ht_rb_room_lock_until)))
+  *set ht_rb_renata_after true
+  *if (ht_rb_ending = "smashed")
+
+    "The steward's man came for Lukas's things," Renata says, low, as you pass the counter. "I gave him a travel pack and half a loaf. He looked glad of the light load."
+  *elseif (ht_rb_ending = "watch")
+
+    "The watch sergeant has been back twice with questions," Renata says as you pass the counter. "He got the same answers both times. My taps are still running, so I'll take it."
+  *elseif (ht_rb_ending = "blood")
+
+    "New door's hung," Renata says, without any warmth. "You can have a bed again if you pay for it. I won't be asking you for favors."
+
 *comment Open-world free time: the sidebar's Wait and Rest work on this page. The glazed pitcher on the oak counter holds fresh water.
 *set wait_ok_page page_id
 *set fresh_water_page page_id
@@ -79,7 +92,7 @@
   *if (ht_gp_bunk_active)
     # Climb the broad stair to your room.
       *goto ht_gp_bunk
-  *elseif ((((gold * 100) + (silver * 10)) + copper) >= ht_gp_rate_copper)
+  *elseif (((((gold * 100) + (silver * 10)) + copper) >= ht_gp_rate_copper) and (campaign_day >= ht_rb_room_lock_until))
     # [${ht_gp_rate_copper} Copper Bits] Take a private room upstairs for 24 hours.
       *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
         *set currency_add_amount (0 - ht_gp_rate_copper)
@@ -92,6 +105,9 @@
 
       @{(met_renata) Renata|The tiefling innkeeper} sweeps the coins into her cashbox and lifts a heavy iron key off the wall rack. "Up the wide stair, third door on the right. Clean linen, solid bolt, yours until this hour tomorrow."
       *goto ht_gp_bunk
+  *if (campaign_day < ht_rb_room_lock_until)
+    *selectable_if (false) # Take a room upstairs. (Renata has shut them to you while the door is mended.)
+      *goto ht_gp_hall
   # Take a seat at the dice table.
     *goto ht_gp_dice
   # Step through the stone arch into the stable yard.
@@ -155,6 +171,8 @@
   Behind the oak counter stands a composed tiefling woman in her mid-thirties with warm bronze-red skin, swept-back dark horns, sleek black hair pinned neatly behind her ears, and cool pale-grey eyes. She wears a tailored dark plum wool waistcoat over crisp cream linen, resting one ringed hand lightly beside her ledger and cashbox.
 
   "Renata Dray," she says with a wry, unhurried nod. "Welcome to The Golden Press. Tables are open on the left, mutton and spiced perry come up hot from the kitchen, and the upstairs keys are right behind me if you want a dry bed."
+*elseif ((ht_rb_ending = "sold") or (campaign_day < ht_rb_room_lock_until))
+  Renata stands behind the oak counter beneath the iron key-rack. She looks up as you come in, and goes back to her ledger without a nod.
 *else
   Renata stands behind the oak counter beneath the iron key-rack, checking a guest ledger and glancing up with a cool, welcoming nod as you come in.
 
@@ -235,7 +253,7 @@ A kitchen hand brings a glazed platter of tender mutton roasted with pressed Har
   *if (ht_gp_bunk_active)
     # Climb the broad stair to your room.
       *goto ht_gp_bunk
-  *if ((not(ht_gp_bunk_active)) and ((((gold * 100) + (silver * 10)) + copper) >= ht_gp_rate_copper))
+  *if (((not(ht_gp_bunk_active)) and ((((gold * 100) + (silver * 10)) + copper) >= ht_gp_rate_copper)) and (campaign_day >= ht_rb_room_lock_until))
     # [${ht_gp_rate_copper} Copper Bits] Take a private room upstairs for 24 hours.
       *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
         *set currency_add_amount (0 - ht_gp_rate_copper)
@@ -248,6 +266,9 @@ A kitchen hand brings a glazed platter of tender mutton roasted with pressed Har
 
       @{(met_renata) Renata|The tiefling innkeeper} sweeps the coins into her cashbox and lifts a heavy iron key off the wall rack. "Up the wide stair, third door on the right. Clean linen, solid bolt, yours until this hour tomorrow."
       *goto ht_gp_bunk
+  *if (campaign_day < ht_rb_room_lock_until)
+    *selectable_if (false) # Take a room upstairs. (Renata has shut them to you while the door is mended.)
+      *goto ht_gp_hall
   # Take a seat at the dice table.
     *goto ht_gp_dice
   # Step through the stone arch into the stable yard.

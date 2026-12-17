@@ -77,6 +77,7 @@
 *if (not(ht_arrival_seen))
   *set ht_first_arrival true
 *set ht_arrival_seen true
+*gosub ht_rb_arrival
 *gosub ht_enter
 *gosub ht_header
 *if (ht_first_arrival)
@@ -259,10 +260,12 @@
   *else
     Footsteps ring crisp across the cobbles and fade into a side alley, leaving only the steady drip of the central conduit.
   *gosub ht_od_street_memory
+  *gosub ht_rb_street_memory
   *return
 *if (time_period = "Dusk")
   Press-hands wipe oil from their forearms as they lock the arched timber doors near the gate, carters unhitch tired teams for the evening, and iron lamps brighten along the climbing street.
   *gosub ht_od_street_memory
+  *gosub ht_rb_street_memory
   *return
 *if (day_of_week = "Hallowday")
   The olive presses stand silent behind bolted arches and the storehouse doors remain shut for the rest day. Townsfolk in brushed wool stroll unhurriedly past the central conduit, stopping in small knots to trade news from the surrounding villages.
@@ -291,6 +294,41 @@
 *else
   A cooper hammers a fresh iron hoop tight around an oil barrel beside a storehouse door, the sharp rings carrying cleanly up the lane.
 *gosub ht_od_street_memory
+*gosub ht_rb_street_memory
+*return
+
+*comment ── ROOM FOUR'S BAGGAGE: ARRIVAL TRIGGER ── One roll per arrival day once the player is level 3, knows Renata, and has been here on three days or taken a room.
+*comment Half a chance on the first such day, certain on the second. The counters are keyed on campaign_day, so a replayed arrival adds nothing.
+*label ht_rb_arrival
+*if (not(ht_last_visit_day = campaign_day))
+  *set ht_last_visit_day campaign_day
+  *set ht_visit_days + 1
+*if ((ht_rb_ready) or (not(ht_rb_stage = 0)))
+  *return
+*if (((character_level < 3) or (not(met_renata))) or ((ht_visit_days < 3) and (ht_gp_bunk_until <= 0)))
+  *return
+*if (ht_rb_roll_day = campaign_day)
+  *return
+*set ht_rb_roll_day campaign_day
+*set ht_rb_rolls + 1
+*temp ht_rb_roll 0
+*rand ht_rb_roll 1 100
+*if ((ht_rb_rolls >= 2) or (ht_rb_roll <= 50))
+  *set ht_rb_ready true
+*return
+
+*comment ── STREET MEMORY: ROOM FOUR'S BAGGAGE ── The week after the yard, by day.
+*label ht_rb_street_memory
+*if (((not(ht_rb_stage = 5)) or (campaign_day <= ht_rb_resolved_day)) or (campaign_day > (ht_rb_resolved_day + 7)))
+  *return
+*if (((time_period = "Night") or (time_period = "Pre-Dawn")) or (street_life = "empty"))
+  *return
+*if (ht_rb_ending = "sold")
+
+  Outside a press-house door, a woman bites a silver mark before she drops it into her apron.
+*elseif (ht_rb_ending = "watch")
+
+  By the cart gate, one watchman is telling another about the coin-stamps that came out of The Golden Press.
 *return
 
 *comment ── STREET MEMORY: ONE DOOR TOO MANY ──

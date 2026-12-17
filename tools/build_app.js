@@ -60,7 +60,8 @@ function copyDir(from, to, exts) {
   fs.readdirSync(from).forEach((f) => { if (exts.indexOf(path.extname(f).toLowerCase()) >= 0) { fs.copyFileSync(path.join(from, f), path.join(to, f)); n++; } });
   return n;
 }
-const nSound = copyDir(path.join(ROOT, "ambience"), path.join(OUT, "ambience"), [".ogg"]);
+const nSound = copyDir(path.join(ROOT, "ambience"), path.join(OUT, "ambience"), [".ogg"]) +
+  copyDir(path.join(ROOT, "ambience/combat"), path.join(OUT, "ambience/combat"), [".ogg"]);
 const nArt = copyDir(path.join(ROOT, "scenery"), path.join(OUT, "scenery"), [".webp"]);
 const nPortraits = copyDir(path.join(ROOT, "portraits"), path.join(OUT, "portraits"), [".webp"]);
 copyDir(path.join(ROOT, "dungeon-art"), path.join(OUT, "dungeon-art"), [".webp"]);   // the pictures under dungeon maps (dungeonmap.js backdropSvg)

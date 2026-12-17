@@ -1883,6 +1883,16 @@ Jump to a system's test harness:
 *set ht_rb_opening ""
 *set ht_rb_crake_alive false
 *set ht_rb_web_paid false
+*set ht_visit_days 0
+*set ht_last_visit_day 0
+*set ht_rb_roll_day 0
+*set ht_rb_rolls 0
+*set ht_rb_ending ""
+*set ht_rb_success false
+*set ht_rb_resolved_day 0
+*set ht_rb_room_lock_until 0
+*set ht_rb_renata_after false
+*set ht_gp_rate_copper 4
 *return
 
 *comment ONE DOOR TOO MANY (hartwell/hartwell/one_door_too_many.txt, startup_parts/87_one_door_too_many.txt): every quest flag back to its start.
@@ -2090,6 +2100,8 @@ HP and every class resource are refilled to full before each one, so every fight
       *goto dev_combat_test_hub
   # ⚔️ Custom Fight Builder -- pick any library creatures, range, terrain, and rules
     *goto dev_fight_builder
+  # 🧰 Room Four yard fight -- the quest's own fight, pick the opening (you can die)
+    *goto dev_room_four_yard
   # 📦 Young Mimic -- 39 HP, AC 12, Pseudopod (Grapple DC 12), Bite (+1d4 acid), Acid & Prone Immunity
     *set dctest_label "fight_dev_young_mimic_test"
     *goto dev_combat_test_run
@@ -2129,6 +2141,50 @@ Configure any combination of creatures from the enemy library, starting ranges, 
     *goto dev_combat_test_run
   # Back to the combat tests
     *goto dev_combat_test_hub
+
+*comment The real ht_rb_fight, so it can never drift from the quest. A win carries on into the quest's endings. Quest flags are reset first.
+*label dev_room_four_yard
+[b]🧰 DEVELOPER TESTING: ROOM FOUR YARD FIGHT[/b]
+*line_break
+The quest's own fight, as ${class_name}, level ${character_level}. HP and class resources are refilled, and Web or Grease costs no spell slot here. This one can kill you, as in the quest, and a win carries on into the endings.
+
+*temp dev_rb_opening ""
+*choice
+  # Direct: you wait under the arch. Bowman in the loft, you act first.
+    *set dev_rb_opening "direct"
+  # Cart ambush won: Crake starts at 28 of 34 HP, bowman on the ground.
+    *set dev_rb_opening "cart"
+  # Grease ambush: your grease across the entry.
+    *set dev_rb_opening "grease"
+  # Web ambush: your web across the entry.
+    *set dev_rb_opening "web"
+  # Alarm ambush: bowman on the ground, you act first.
+    *set dev_rb_opening "alarm"
+  # Caught off guard: the crew has Enemy Advantage.
+    *set dev_rb_opening "failed"
+  # Back to the combat tests
+    *goto dev_combat_test_hub
+*gosub dev_clock_day4_dusk
+*gosub dev_reset_hartwell_room_fours_baggage
+*set ht_seen true
+*set ht_arrival_seen true
+*set ht_gp_seen true
+*set met_renata true
+*set met_greta_brent true
+*set met_martin_crake true
+*set current_district "hartwell"
+*set ht_rb_ready true
+*set ht_rb_stage 2
+*set ht_rb_opening dev_rb_opening
+*temp dev_rb_temp temp_hp
+*temp dev_rb_fl_mins false_life_minutes_left
+*temp dev_rb_fl_hp false_life_hp
+*set hp_current hp_max
+*gosub_scene character_progression restore_class_resources
+*set temp_hp dev_rb_temp
+*set false_life_minutes_left dev_rb_fl_mins
+*set false_life_hp dev_rb_fl_hp
+*goto_scene hartwell/hartwell/room_fours_baggage ht_rb_fight
 
 *label dev_combat_monsters
 [b]👾 DEVELOPER TESTING: MONSTERS & BOSSES[/b]
@@ -2241,6 +2297,9 @@ Early story encounters archived here for retesting.
 *label dev_combat_test_run
 *comment Keep the Dev Hub's mechanical fixtures visually neutral throughout the cross-scene combat subroutine, including turn redraws.
 *set scenery_suppressed true
+*comment A Fight Builder fight with a backdrop picked shows it; every other fixture stays neutral.
+*if ((dctest_label = "fight_dev_custom_builder") and (not(scenery_combat_place = "")))
+  *set scenery_suppressed false
 *comment Healed BEFORE the fight (so every test starts clean, no matter what the last one did) and again AFTER
 *comment it (2026-09-27, on request) -- so the Result line itself reads full HP too, not just the next fight's
 *comment start. dctest_hp_after keeps the raw, un-healed HP the fight actually ended at, for the tester's own
@@ -2334,6 +2393,7 @@ Early story encounters archived here for retesting.
 *comment GEN:END encounter_run
 *temp dctest_hp_after hp_current
 *set scenery_suppressed false
+*set scenery_combat_place ""
 *set hp_current hp_max
 *gosub_scene character_progression restore_class_resources
 *comment Every ending already closes its last line: fight_victory and fight_cured with their own break, a flight and a rescue with the break under the last banner of the

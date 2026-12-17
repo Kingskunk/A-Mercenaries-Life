@@ -2,10 +2,9 @@
 *comment ROOM FOUR'S BAGGAGE (Hartwell, The Golden Press, level 3+).
 *comment Entry from golden_press.txt (ht_gp_hall) at Dusk or Night while ht_rb_ready and ht_rb_stage = 0.
 *comment Draft: Resources & Quest/drafts/room_fours_baggage.md. Board: Resources & Quest/boards/room_fours_baggage.json.
-*comment BUILT: the hook, the briefing, Room Four, the common hall with Greta Brent and Martin Crake, the stable yard and the fight.
+*comment Parts: the hook, the briefing, Room Four, the common hall with Greta Brent and Martin Crake, the stable yard and fight, four endings (smashed, watch, sold, blood).
 *comment The offer lasts the night Renata makes it (ht_rb_night); golden_press.txt lapses it after that.
-*comment NOT BUILT: the endings (after the fight, watch, sold, loss), the town's reactions, and the arrival trigger in hartwell.txt that sets
-*comment   ht_rb_ready. Until that trigger exists only dev_hub.txt can reach this file.
+*comment The arrival trigger (hartwell.txt ht_rb_arrival) sets ht_rb_ready. Town reactions: golden_press.txt, hartwell.txt, hartwell_market.txt, lorebook-hartwell.js.
 *comment Scenery: generic_town_inn (hall), rb_room4 -> generic_town_inn_room, rb_yard and the fight -> generic_town_stable.
 *comment ====================================================================================
 
@@ -705,6 +704,11 @@ The cobbled stable court lies quiet and empty for the moment. Horses shift insid
 *else
   Cloud hides the stars, and one lamp by the kitchen door lights the court as far as the outer arch.
 
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Mud still sits thick between the cobbles.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The cobbles are still damp underfoot.
+
 *temp rb_proof false
 *if ((ht_rb_found_stamps) or (ht_rb_found_slip))
   *set rb_proof true
@@ -814,7 +818,7 @@ The moment their boots clear the threshold, you speak a sharp word and flick you
 *else
   The bowman skids to a stop well short of the ladder.
 
-[b](Grease underfoot where they stand; bowman kept off High Ground, you act first)[/b]
+[b](Grease across the entry; bowman kept off High Ground, you act first)[/b]
 
 *page_break Press your advantage…
 *goto ht_rb_fight
@@ -833,7 +837,7 @@ The instant they crowd the entry, you cast Web across the narrow gap. Thick stic
 *if (not(ht_rb_ladder_pulled))
   The bowman's ladder is on the far side of the mess.
 
-[b](Web across the entry where they stand; bowman kept off High Ground, you act first)[/b]
+[b](Web across the entry; bowman kept off High Ground, you act first)[/b]
 
 *page_break Press your advantage…
 *goto ht_rb_fight
@@ -882,7 +886,8 @@ Your ward snaps awake with a sharp chime in your mind while you knock an iron bu
 
   Crake glances from the hay-loft ledge to the halberds sealing the arch. Slowly, jaw clenched tight along his scar, he opens his fingers and lets his knives clatter onto the stone. His two men follow a moment later. Nobody draws a blade, and the yard stays quiet.
 
-  *goto ht_rb_unbuilt
+  *page_break Settle matters at dawn…
+  *goto ht_rb_end_watch
 *set ht_rb_opening "failed"
 You hurry down the back lane to the north gate and talk two skeptical watchmen into walking back with you, arriving just as Crake's crew enters the stable court. You step under the arch to stall them, but a watch lantern glints too early through the alley slats. Crake catches the light at once. "Watch! Cut him down and break for the gate!" His bowman draws and Crake lunges straight at you before the watchmen can reach the yard.
 
@@ -913,10 +918,27 @@ Crake's pale eyes go cold. He slides a second narrow blade from his sleeve and n
   *set ht_rb_holding_stamps true
   Before stepping into the dark court, you slip back up to Room Four and fetch the wrapped oilcloth bundle out from beneath the loose board.
 
-*comment PLACEHOLDER: the endings piece replaces this with draft ht_rb_end_sold.
-*goto ht_rb_unbuilt
+Before long,
+*if (weather_severity >= 3)
+  the postern door eases open and Crake steps inside with his two men hunched against the wind.
+*else
+  Crake and his two men step quietly under the outer arch onto the cobbles.
+You set the heavy oilcloth bundle on the lip of the stone water trough. Martin Crake unfolds one corner, runs a thumb over the carved steel horse, and nods once. He drops a heavy leather pouch of fifteen silver marks into your palm.
 
-*comment The fight. Lane: the player starts at 3, the crew at Close is 4, the hay-loft ledge is 5, the trough and wagon are 2.
+"Pleasure dealing with a practical man," Crake murmurs. Seconds later he and his two toughs slip out through the yard gate into the dark, leaving the cobbles silent.
+
+*set ht_rb_ending "sold"
+*set ht_rb_stage 5
+*set ht_rb_holding_stamps false
+*set ht_rb_resolved_day campaign_day
+*set currency_add_amount 150
+*gosub ht_rb_pay
+[b][💰 Received: 15 Silver Marks][/b]
+
+*page_break Wait for morning…
+*goto ht_rb_end_sold
+
+*comment The fight. Lane: the player starts at 3, the trough and wagon are 2, the entry is 4, the hay-loft ledge is 6. No two of the crew open on one tile.
 *label ht_rb_fight
 *set scenery_combat_place "generic_town_stable"
 *set combat_player_can_die true
@@ -929,13 +951,14 @@ Crake's pale eyes go cold. He slides a second narrow blade from his sleeve and n
 *set combat_terrain1_position 3
 *set combat_terrain2_type "cover"
 *set combat_terrain2_position 2
-*comment Caught at the arch: the bowman starts beside the others. Otherwise he opens at Mid-Range, on the ledge while the ladder is up.
+*comment Crake opens at Close. Plain start: the bruiser at Mid-Range, the bowman at Long Range (on the ledge while the ladder is up).
+*comment Caught at the arch: the bowman is on the cobbles at Mid-Range and the bruiser is the one left at Long Range.
 *temp rb_caught false
 *if (((ht_rb_opening = "cart") or (ht_rb_opening = "grease")) or ((ht_rb_opening = "web") or (ht_rb_opening = "alarm")))
   *set rb_caught true
 *if ((not(rb_caught)) and (not(ht_rb_ladder_pulled)))
   *set combat_terrain3_type "high_ground"
-  *set combat_terrain3_position 5
+  *set combat_terrain3_position 6
 *if (ht_rb_opening = "grease")
   *set combat_terrain4_type "grease"
   *set combat_terrain4_position 4
@@ -960,19 +983,20 @@ Crake's pale eyes go cold. He slides a second narrow blade from his sleeve and n
 *set combat_lib_2 "maceman"
 *set combat_enemy2_name_override "Crake's Bruiser"
 *set combat_enemy2_epithet_override "the bruiser"
-*set combat_enemy2_hp_override 24
+*set combat_enemy2_hp_override 12
 *set combat_enemy2_ac_override 13
 *set combat_enemy2_atk_override 5
-*set combat_enemy2_range 1
+*set combat_enemy2_range 2
 *set combat_lib_3 "archer"
 *set combat_enemy3_name_override "Crake's Bowman"
 *set combat_enemy3_epithet_override "the bowman"
-*set combat_enemy3_hp_override 18
+*set combat_enemy3_hp_override 10
 *set combat_enemy3_ac_override 13
 *set combat_enemy3_atk_override 5
-*set combat_enemy3_range 2
+*set combat_enemy3_range 3
 *if (rb_caught)
-  *set combat_enemy3_range 1
+  *set combat_enemy2_range 3
+  *set combat_enemy3_range 2
 *gosub_scene combat fight_library
 *set scenery_combat_place ""
 *if (combat_outcome = "victory")
@@ -983,22 +1007,156 @@ Crake's pale eyes go cold. He slides a second narrow blade from his sleeve and n
 *goto_scene death death_screen
 
 *label ht_rb_after_fight
+*set scenery_subplace "rb_yard"
 Stillness settles back over the cobbled yard save for the nervous stamping of the horses in their stalls. Martin Crake lies motionless beside the stone water trough, his dark wool coat torn open, both of his hired toughs down beside the arch.
 
-*comment PLACEHOLDER: the endings piece carries on from here (draft ht_rb_after_fight).
-*goto ht_rb_unbuilt
+*if (ht_rb_holding_stamps)
+  You draw the wrapped oilcloth bundle of coin-stamps out of your pack.
+*elseif (ht_rb_found_stamps)
+  You go up to Room Four and bring the oilcloth bundle down from beneath the loose bottom board.
+*elseif (ht_rb_chest_open)
+  You go up to Room Four and test why the empty tool chest still weighs so much, until the loose bottom board lifts free under a chisel edge. Beneath it lies an oilcloth bundle holding two heavy steel coin-stamps, carved backward with House Gault's horse, and six silver-washed copper blanks.
+*else
+  You go up to Room Four, force the tool chest open, and test why the empty box still weighs so much, until the loose bottom board lifts free under a chisel edge. Beneath it lies an oilcloth bundle holding two heavy steel coin-stamps, carved backward with House Gault's horse, and six silver-washed copper blanks.
+
+Gray first light begins to touch the limestone wall above the stable roof. Beside the timber stalls sits a small shoeing anvil and a heavy farrier's hammer.
+
+If you ruin the carved faces right here, nobody can ever strike fake silver with them or trace Lukas's work to Greta. If you hand them intact to the morning watch, the watch pays a bounty on coiners' tools, though they will take the whole tool chest as evidence and summon Greta for questioning.
+
+*choice
+  # Hammer the carved steel flat on the shoeing anvil.
+    *goto ht_rb_end_smashed
+  # Keep the stamps whole and hand them to the morning watch.
+    *goto ht_rb_end_watch
+
+*comment ── ENDINGS ── Each sets ht_rb_stage 5 and ht_rb_resolved_day; the town reads ht_rb_ending.
+*label ht_rb_end_smashed
+*gosub ht_rb_dawn "ht_rb_dawn_smashed"
+*set ht_rb_ending "smashed"
+*set ht_rb_stage 5
+*set ht_rb_success true
+*set ht_rb_found_stamps true
+*set ht_rb_holding_stamps false
+*set ht_rb_resolved_day campaign_day
+*set ht_gp_rate_copper 3
+Five heavy blows with the farrier's hammer mash House Gault's carved horse into unreadable bent steel. You drop the ruined metal and copper blanks deep into the yard scrap bin before sunrise.
+
+At first light, the watch hauls Crake's crew out of the yard as armed intruders cut down during a midnight break-in, with nothing left to tie them to Room Four or Lukas.
+
+*page_break Carry the tool chest to the counter…
+*set scenery_subplace ""
+[b]◈ THE GOLDEN PRESS[/b]
+*line_break
+Once the yard clears, you carry the wooden tool chest down from Room Four and set it on the oak counter for Greta Brent, the honest chisels and three silver marks still safe in the tray. She looks worn out, though the panic has gone out of her face.
+
+"The watch has it down as a night break-in, and your brother's name stays out of Hartwell Hall's books," you tell her quietly. "Get back to Dunmow and keep your head down."
+
+Greta presses two silver marks from her own purse into your palm. "Thank you, ${name}. For bringing my father's tools home, and for letting Lukas rest clean."
+
+Once the street door shuts behind her, Renata Dray unlocks her brass cashbox and counts eight bright silver marks across the oak counter. "My hall stays open, my guests slept through it, and nobody is pounding on my door at noon," she says with a wry, genuine nod. "And whenever you need a bed upstairs, ${name}, take a copper off my usual rate. You've earned it."
+
+*set currency_add_amount 100
+*gosub ht_rb_pay
+*gosub_scene character_progression refresh_level_up_progress
+[b][💰 Received: 10 Silver Marks (8 Renata, 2 Greta) | Golden Press rooms now ${ht_gp_rate_copper} Copper Bits][/b]
+*gosub_scene dice_engine heroic_award_footer "ht_rb_smashed"
+
+*page_break Settle back into the hall…
+*goto_scene hartwell/hartwell/golden_press ht_gp_hall
+
+*label ht_rb_end_watch
+*gosub ht_rb_dawn "ht_rb_dawn_watch"
+*set scenery_subplace ""
+*set ht_rb_ending "watch"
+*set ht_rb_stage 5
+*set ht_rb_success true
+*set ht_rb_holding_stamps false
+*set ht_rb_resolved_day campaign_day
+[b]◈ THE GOLDEN PRESS[/b]
+*line_break
+*if ((ht_rb_crake_alive) and (not(ht_rb_found_stamps)))
+  First you take the watch sergeant up to Room Four, where he lifts the loose bottom board beneath the chisel tray and pulls out an oilcloth bundle of carved steel coin-stamps and copper blanks.
+By sunrise, the watch sergeant and two halberdiers have packed the steel coin-stamps and copper blanks into a canvas sack.
+*if (ht_rb_crake_alive)
+  Martin Crake goes out the yard arch in iron cuffs, staring straight ahead without a word.
+*else
+  Watchmen haul Crake's body away on a handcart.
+
+A halberdier lifts Lukas's entire wooden tool chest off the counter, chisels and all. Greta Brent steps forward, face flushed with anger and dismay. "Those chisels were my father's! They've got nothing to do with fake coin!"
+
+"Evidence until the steward closes the matter, mistress," the sergeant says flatly, handing her a folded summons slip. "Report to Hartwell Hall at midday." Greta turns one bitter, silent look toward you before following the cart out into the street.
+
+A watchman counts four silver marks into your palm for turning up the coin-stamps. Behind the counter, Renata Dray exhales slowly and slides eight silver marks across the oak. "Clean work, ${name}," she says quietly, watching the empty doorway. "Hard on the girl, though my taproom opens on time this morning. Here's your eight."
+
+*set currency_add_amount 120
+*gosub ht_rb_pay
+*gosub_scene character_progression refresh_level_up_progress
+[b][💰 Received: 12 Silver Marks (8 Renata, 4 watch bounty)][/b]
+*gosub_scene dice_engine heroic_award_footer "ht_rb_watch"
+
+*page_break Settle back into the hall…
+*goto_scene hartwell/hartwell/golden_press ht_gp_hall
+
+*label ht_rb_end_sold
+*gosub ht_rb_dawn "ht_rb_dawn_sold"
+*set scenery_subplace ""
+[b]◈ THE GOLDEN PRESS[/b]
+*line_break
+By morning, Renata unlocks Room Four so Greta Brent can collect her brother's things. Greta walks downstairs hugging her father's wooden chest, glancing back at you with hollow, suspicious eyes. "They left," she whispers, looking straight at your face. "Why did they just leave?"
+
+Behind the oak counter, Renata Dray watches the front door swing shut behind Greta, then puts her brass cashbox back under the wood without opening it. Her cool pale-grey eyes stay flat on yours. "Crake walked out smiling, ${name}, and there wasn't even a shout from the yard. Keep whatever he paid you. Don't expect silver from my till, and pay up front when you drink in my hall."
+
+*page_break Leave the counter…
+*goto_scene hartwell/hartwell/golden_press ht_gp_hall
 
 *label ht_rb_fled
 You vault past the stone trough and break hard down the dark alley toward Hartwell's main street as boots hammer through the back door behind you and a sharp wooden crack echoes from Room Four.
 
-*comment PLACEHOLDER: the endings piece carries on to draft ht_rb_end_loss.
-*goto ht_rb_unbuilt
+*page_break Return to The Golden Press at dawn…
+*goto ht_rb_end_loss
 
-*label ht_rb_unbuilt
-[i]The rest of this quest is not built yet.[/i]
+*label ht_rb_end_loss
+*gosub ht_rb_dawn "ht_rb_dawn_loss"
+*set scenery_subplace ""
+*set ht_rb_ending "blood"
+*set ht_rb_stage 5
+*set ht_rb_resolved_day campaign_day
+*set ht_rb_room_lock_until (campaign_day + 3)
+*set ht_gp_bunk_active false
+*set ht_gp_bunk_until 0
+[b]◈ THE GOLDEN PRESS[/b]
+*line_break
+When you get back to The Golden Press after sunrise, two watchmen are standing on the street steps taking notes while a carpenter carries fresh pine planks upstairs. Room Four's oak door lies splintered beside the landing, and the tool chest is gone.
 
-*choice
-  # Step back into the hall of The Golden Press.
-    *goto_scene hartwell/hartwell/golden_press ht_gp_hall
-  # Return to Dev Hub.
-    *goto_scene dev_hub
+Greta Brent sits on the curb outside with her face in her hands, empty-handed and weeping quietly as a watchman waves her toward Hartwell Hall.
+
+Inside, Renata Dray stands behind her counter with her arms folded over her plum waistcoat. "Crake's men broke my upstairs door, tore up the landing, and walked clean out with the chest," she says coldly. "My paying guests packed before breakfast. There's no coin for you here, ${name}, and my upstairs rooms are closed to you for three days while I pay a carpenter to put my inn back together."
+
+[b][No reward | Golden Press rooms closed to you for 3 days][/b]
+
+*page_break Leave the counter…
+*goto_scene hartwell/hartwell/golden_press ht_gp_hall
+
+*comment Run the clock to 7 in the morning, when time_period turns to Morning. Already past it (a replay, or a late start): nothing to add.
+*label ht_rb_dawn
+*params rb_dawn_call
+*temp rb_to_dawn (420 - ((clock_hour * 60) + clock_minute))
+*if ((rb_to_dawn <= 0) and (clock_hour < 12))
+  *return
+*if (rb_to_dawn <= 0)
+  *set rb_to_dawn + 1440
+*gosub ht_rb_clock rb_to_dawn rb_dawn_call
+*return
+
+*label ht_rb_pay
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*return
+
+*comment ── LEVEL-UP POOL COUNTER (called by character_progression.txt refresh_quests_finished) ──
+*label count_finished_ht_baggage
+*if (ht_rb_success)
+  *set quests_finished + 1
+*return
