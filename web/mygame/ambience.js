@@ -55,17 +55,24 @@
     black_lantern: { all: "ambience_background_coins_shuffling", indoor: true },
     black_lantern_back: { all: "ambience_background_coins_shuffling", indoor: true },
     village: { day: "generic_village", night: "generic_village_town_night" },
+    generic_town_stable: { day: "city_day", night: "city_night", level: 0.29,
+      accentPrefix: "stable_", accents: ["horse", "hooves", "tack"], nightAccents: ["tack", "hooves"] },
+    village_stable_yard: { day: "generic_village", night: "generic_village_town_night", level: 0.31,
+      accentPrefix: "stable_", accents: ["horse", "tack"], nightAccents: ["tack"] },
+    cathedral: { all: "sacred_nave", indoor: true, accentPrefix: "sacred_", accents: ["steps", "pew"], quietNight: true },
+    chapel: { all: "sacred_nave", indoor: true },
     village_room: { day: "generic_village", night: "generic_village_town_night", level: 0.18, indoor: true },
     woodland: { day: "woodland_village", night: "generic_village_town_night" },
     shop: { all: "city_indoor", indoor: true },
+    warehouse: { all: "warehouse_room", level: 0.68, indoor: true },
     civic_indoor: { all: "city_indoor", indoor: true },
     vane_contract_office: { all: "city_indoor", level: 0.45, indoor: true },
     ysolde_workroom: { all: "city_indoor", level: 0.40, indoor: true },
     varren_armory_shed: { all: "village_blacksmith_ambience", level: 0.38, indoor: true },
-    kestrel_watchtower_room: { all: "military_camp_ambience", level: 0.28, indoor: false },
+    kestrel_watchtower_room: { all: "home_room", level: 0.35, indoor: true },
     lodgings: { all: "city_indoor", indoor: true },
     factors_hall: { all: "city_indoor", indoor: true },
-    "7_lantern_lane": { all: "city_indoor", indoor: true },   // No. 7 Lantern Lane: an empty room off a Middle Ward street, same quiet indoor bed as a shop or lodgings
+    "7_lantern_lane": { all: "city_indoor", indoor: true },
     langston_hall: { all: "city_indoor", level: 0.45, indoor: true },
     bathhouse: { all: "bathhouse_ambience", indoor: true },
     blacksmith: { all: "village_blacksmith_ambience", indoor: true },
@@ -73,7 +80,11 @@
     wedding_hall: { all: "noble_gala_party_talking_glassclinking_softlaughter_nomusic", level: 0.72, indoor: true },
     patrician_gala: { all: "interior_palace_or_lage_noblehouse_distantalking_guardpatrol_crackling_fire", level: 0.50, indoor: true },
     warcamp: { all: "military_camp_ambience", indoor: false },
-    bivouac: { all: "military_camp_ambience", indoor: false },
+    hartwell_keep: { day: "city_day", night: "hill_breeze_stone", level: 0.18,
+      accentPrefix: "town_", accents: ["steps"], quietNight: true },
+    quiet_dwelling: { all: "home_room", indoor: true, level: 0.48 },
+    bivouac: { all: "camp_fire", level: 0.36 },
+    fort: { all: "fort_courtyard", level: 0.56 },
     marshland: { day: "marshland_ambience_wind_birds_shallowwater_reeds", night: "marshland_night_crickets_shallowwater_ambience" },
     undercroft: { all: "city_indoor", indoor: true },
     tavern: { day: "quiet_tavern", night: "crowded_tavern", indoor: true },   // it fills up as the day ends
@@ -99,6 +110,19 @@
   };
   // a place name (from Scenery.placeNames) that plays another kind of place's sound
   var ALIAS = {
+    civic_port_watch: "city", port_valen_river_gate: "city", generic_city_street: "city",
+    generic_city_slum_street: "dredge_end", dredge_boat_sheds: "dredge_end",
+    dredge_duckboard_market: "dredge_end", dredge_flooded_lower_steps: "dredge_end",
+    dredge_lamp_stair: "dredge_end", dredge_upper_gangways: "dredge_end",
+    middle_ward_bakehouse: "shop", port_valen_middle_ward_house_move: "city",
+    patrician_avenue: "city", patrician_inner_gate: "city", patrician_terrace_walk: "city",
+    patrician_gilt_needle: "shop", generic_parlour: "quiet_dwelling",
+    langston_mayors_house: "city", langston_mayors_parlor: "quiet_dwelling",
+    langston_bandit_camp: "forest", langston_dryads_clearing: "forest",
+    rois_grove: "forest", rois_grove_shelter: "quiet_dwelling",
+    generic_camp_tent_interior: "quiet_dwelling", village_shrine: "village_room",
+    forrest_village_stable: "village_stable_yard",
+    whitefold_cut_road_collapse: "highland", whitefold_fleecefold: "warehouse",
     longshade_forest: "forest", woodroad: "open_road", forest: "forest",
     longshade_watchtower: "forest", longshade_barks_glade: "forest", longshade_root_hollow: "forest", longshade_trampled_clearing: "forest",
     longshade_burning_grove_burning: "forest", longshade_burning_grove_charred: "forest", longshade_fluralainns_grove_regrowth: "forest", longshade_fluralainns_bower: "forest",
@@ -119,7 +143,8 @@
     deep_ashstone_barrow_overgrown_cavern: "mine_tunnel", deep_ashstone_barrow_overgrown_cavern_broken_lids: "mine_tunnel", deep_ashstone_barrow_hallway_5: "mine_tunnel",
     deep_ashstone_barrow_lever_hall: "mine_tunnel", deep_ashstone_barrow_lever_hall_slab_up: "mine_tunnel", deep_ashstone_barrow_ledge_cavern: "mine_tunnel", deep_ashstone_barrow_back_door: "mine_tunnel",
     deep_ashstone_barrow_waterfall_cave: "waterfall", deep_ashstone_barrow_standing_stones: "waterfall", deep_ashstone_barrow_standing_stones_cleared: "waterfall",
-    the_splitjaw_ravines: "open_road", grey_gorge_rim_camp: "open_road", grey_river_gorge_arch: "open_road", grey_gorge_outlaw_camp: "open_road",
+    the_splitjaw_ravines: "highland", grey_gorge_rim_camp: "highland", grey_river_gorge_arch: "highland", grey_gorge_outlaw_camp: "highland",
+    heather_moors: "open_road", ashrun_mouth: "open_road", greybank_rise: "open_road",
     greybank_cottage_outside: "open_road", greybank_cottage_inside: "village_room",
     generic_town_street: "village",
     langston: "city",
@@ -145,7 +170,7 @@
     esthorpe_market: "village",           // open-air poultry and produce yard beside the road bend
     caldby_market: "village",             // open-air wool and highland market beside the shearing shed
     caldby_west_fold: "forest",
-    pellam_farm: "village",               // the Pellam farmyard at the end of the Barleycross Lane
+    pellam_farm: "village", pellam_cottage: "village_room",
     esthorpe_archery_lodge: "village",    // the open target banks and the lodge's open rear bay
     palmcote_market: "village",           // the open market lane is open air
     palmcote_olive_yard: "village",       // the open olive-weighing yard
@@ -184,14 +209,10 @@
     langston_true_sun_cemetery: "open_road",
     compound: "city", middle_ward: "city", civic_heights: "city", upper_wharves: "city", port_valen: "city", city: "city",
     carrion_compound: "warcamp",
-    prologue_camp_night: "warcamp",
+    prologue_camp_night: "bivouac",
     black_sinks_captured_gatehouse_bivouac: "bivouac",
-    black_sinks_gilded_scales_toll_fort: "warcamp",
-    stonewatch: "warcamp",
-    carrowmark: "warcamp",   // the map tile, which wears the castle-yard picture (Dennholt's tile keeps its village bed, below, with the castle wind on top)
-    carrowmark_bailey: "warcamp", dennholt_gate: "warcamp",   // the Vale's castle yard and gatehouse: the same garrison bed as the Scales forts
-    fellgate: "warcamp",   // the Scales' border fort at the foot of the Coldspine: the same garrison bed as Stonewatch (see OVERLAY for its wind)
-    hartwell_keep: "warcamp",   // House Falwick's hilltop stone castle above Hartwell: garrison bed + ridge wind (see OVERLAY)
+    black_sinks_gilded_scales_toll_fort: "fort", stonewatch: "fort", fellgate: "fort",
+    carrowmark: "fort", carrowmark_bailey: "fort", dennholt_gate: "fort",
     city_harbour: "harbor",
     brinewick_tide_house: "civic_indoor",
     port_valen_fishmongers_slip: "harbor",
@@ -206,7 +227,6 @@
     redvein_stone_lookout: "open_road",
     redvein_red_lantern: "tavern",
     village_green: "village", barleycross_harvest_home: "village", dennholt_village: "village", dennholt_market: "village",
-    village_stable_yard: "village",
     town_market: "village",
     generic_village_pasture: "village",
     generic_village_gathering_hall: "lodgings",
@@ -230,27 +250,28 @@
     generic_workshop_smithy: "blacksmith",
     generic_tavern_inn: "tavern",
     generic_trade_shop: "shop",
-    generic_counting_house_office: "shop",
+    generic_counting_house_office: "civic_indoor",
     rudge_shipping_yard: "harbor",
-    generic_counting_house_office: "shop",
     generic_clothing_store: "shop",
     generic_trade_shop_open: "shop",   // the same room with the trade panel open (a scene that is a place of its own, like the Cord & Kettle, stops at this name and never falls through to "shop")
-    town_warehouse_loft: "lodgings",
+    town_warehouse_loft: "warehouse",
+    port_valen_cargo_warehouse_watch: "warehouse",
     generic_curing_shed: "shop",
     generic_domestic_cellar: "undercroft",
     hartwell_mimic_cellar: "undercroft",
-    generic_warehouse_undercroft: "undercroft",
+    generic_warehouse_undercroft: "warehouse",
     talia_loft: "lodgings",
     janna_hearth_alcove: "lodgings",
     dredge_corve_parlor: "lodgings",
     dredge_corve_private_chamber: "lodgings",
-    saint_althea_chapel: "civic_indoor",
+    saint_althea_chapel: "chapel",
     black_sinks_causeway_before: "siege",
     civic_council_hall: "civic_indoor",
     civic_hiring_hall: "civic_indoor",
     civic_gilded_scales: "civic_indoor",
-    civic_cathedral_nave: "civic_indoor",
-    civic_saint_althea_chapel: "civic_indoor",
+    civic_cathedral_exterior: "city",
+    civic_cathedral_nave: "cathedral",
+    civic_saint_althea_chapel: "chapel",
     civic_tax_windows: "civic_indoor",
     civic_magistrates_court: "civic_indoor",
     civic_council_gallery: "civic_indoor",
@@ -294,6 +315,7 @@
     millstow_lake_landing: [{ all: "small_waves_river", level: 0.30 }],
     millstow_southern_cove: [{ all: "small_waves_river", level: 0.32 }],
     prologue_camp_night: [{ all: "marshland_night_crickets_shallowwater_ambience", level: 0.24 }],
+    kestrel_watchtower_room: [{ all: "shore_tide", level: 0.12 }, { all: "hill_breeze_stone", level: 0.22 }],
     black_sinks_causeway_before: [{ day: "marshland_ambience_wind_birds_shallowwater_reeds", night: "marshland_night_crickets_shallowwater_ambience", level: 0.24 }],
     black_sinks_captured_gatehouse_bivouac: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.22 }],
     black_sinks_gilded_scales_toll_fort: [{ all: "wind_against_stone_creeking_timber_distantsound_needstobelayerd", level: 0.18 }],
@@ -423,11 +445,33 @@
   var trades = street("medieval_town_day", "city_night", ["steps", "smith", "trade"]);
   var quietStreet = street("generic_village", "generic_village_town_night", ["steps", "patrol"]);
   var yard = street("small_town_or_large_village_day", "generic_village_town_night", ["steps", "wagon"]);
-  var garrison = street("military_camp_ambience", "military_camp_ambience", ["patrol", "steps"]);
-  var forts = { stonewatch: 1, fellgate: 1, carrowmark: 1, carrowmark_bailey: 1, dennholt_gate: 1,
-    black_sinks_gilded_scales_toll_fort: 1, hartwell_keep: 1 };
+  // The four yard descriptions in forts/*.txt use (campaign_day * 24 + clock_hour) modulo 4.
+  // Only the yard itself describes a drill. Never carry it onto a board or map tile.
+  var foot = { accentPrefix: "town_", accents: ["steps"], nightAccents: ["steps"] };
+  var convoy = { accentPrefix: "town_", accents: ["wagon", "steps"] };
+  var farrier = { accentPrefix: "town_", accents: ["smith", "steps"] };
+  var mounts = { accentPrefix: "stable_", accents: ["tack", "hooves"], nightAccents: ["hooves"] };
+  var drill = { accentPrefix: "fort_", accents: ["shield_drill", "steps"] };
+  var fortScenes = {
+    "forts/stonewatch": [convoy, foot, convoy, foot],
+    "forts/black_sinks": [convoy, foot, foot, convoy],
+    "forts/fellgate": [drill, mounts, convoy, foot],
+    "forts/carrowmark": [convoy, farrier, convoy, drill],
+    "forts/dennholt/dennholt_gate": [mounts, convoy, foot, foot]
+  };
+  function fortActivity(s, name, context, daylight) {
+    if (!context || s.combat_engaged || s.street_life === "empty" || Number(s.weather_severity) >= 3) return;
+    var scene = window.Scenery.storyScene(s), yard = fortScenes[scene];
+    if (!yard && scene !== "forts/bounty_board") return;
+    var slot = Number(s.clock_hour) % 4;
+    context.day = s.time_period ? !/^(Night|Pre-Dawn)$/.test(s.time_period) : daylight >= 0.5;
+    if (!context.day) {
+      if (name !== "dennholt_gate") context.profile = name === "fellgate" && slot >= 2 ? mounts : foot;
+    } else {
+      context.profile = yard && s.time_period !== "Dusk" ? yard[slot] : foot;
+    }
+  }
   function townView(s, name) {
-    if (forts[name]) return garrison;
     var hour = Number(s.clock_hour), rest = s.day_of_week === "Hallowday";
     var open = hour >= 7 && hour < 21 && (!rest || s.sceneName === "alderford/lower_wharf_market");
     var work = !rest && hour >= 7 && hour < 18;
@@ -447,7 +491,7 @@
   // Resolve the matched terrain key, including when the named tile or camp picture
   // comes first. Leave authored quest locations, dungeons and burning groves alone.
   function wildBed(base, layer, level, day, night) {
-    return { day: base.day, night: base.night, foliage: layer, foliageLevel: level,
+    return { day: base.day, night: base.night, texture: layer, textureLevel: level,
       accentPrefix: "wild_", accents: day, nightAccents: night, quietNight: !night };
   }
   var deepWood = wildBed(SOUND.forest, "wood_holt", 0.24, ["woodpecker", "brush", "wings"], ["owl", "brush", "branch"]);
@@ -455,8 +499,21 @@
   var openTrack = wildBed(SOUND.open_road, "wild_verge", 0.15, ["lark", "wings"]);
   var plain = wildBed(SOUND.open_road, "wild_meadow", 0.28, ["lark", "wings"]);
   var upland = wildBed(SOUND.open_road, "hill_breeze_grass", 0.22, ["lark", "wings", "brush"], ["brush"]);
+  var ridge = wildBed(SOUND.highland, "wild_ridge", 0.35, ["raven", "scree", "wings"], ["scree"]);
+  var ravine = wildBed(SOUND.highland, "wild_ravine", 0.29, ["scree", "raven"], ["scree"]);
+  var moor = wildBed(SOUND.open_road, "hill_breeze_grass", 0.32, ["sheep"], null);
+  var marsh = wildBed(SOUND.marshland, null, 0, ["ducks", "reeds", "wings"], ["frogs", "reeds"]);
+  var riverbank = wildBed(SOUND.open_road, "wild_verge", 0.15, ["ducks", "wings", "reeds"], ["reeds", "frogs"]);
+  var riverRise = wildBed(SOUND.open_road, "hill_breeze_grass", 0.22, ["raven", "wings", "lark"], ["brush"]);
   function wildernessView(s, name) {
     if (s.dg_in_run) return null;
+    if (name === "the_scar_hills" || name === "the_rattlestone_foothills" || name === "grey_gorge_rim_camp") return ridge;
+    if (name === "the_splitjaw_ravines" || name === "the_gullet_gorge" ||
+        name === "grey_river_gorge_arch" || name === "grey_gorge_outlaw_camp") return ravine;
+    if (name === "heather_moors") return moor;
+    if (name === "marsh") return marsh;
+    if (name === "ashrun_mouth") return riverbank;
+    if (name === "greybank_rise") return riverRise;
     if (name === "woodroad" || name === "overworld_forest_road") return woodTrack;
     if (name === "forest") return deepWood;
     if (name === "plains") return plain;
@@ -464,10 +521,71 @@
     if (name === "overworld_hilly_road" || name === "hills") return upland;
     return null;
   }
+  // Only staffed counters. The same shop backdrop also covers offices, yards and quest rooms.
+  var counters = {
+    goods: { room: 0.68, street: 0.34, accentPrefix: "shop_", accents: ["parcel", "drawer"] },
+    herbs: { room: 0.8, street: 0.12, accentPrefix: "shop_", accents: ["glass_vials", "mortar"] },
+    cloth: { room: 0.56, street: 0.21, accentPrefix: "shop_", accents: ["cloth", "shears"] },
+    forge: { accentPrefix: "shop_", accents: ["bellows", "quench"] }
+  };
+  function counterSounds(kind, id) {
+    if (kind === "blacksmith" && ["halda", "torvald", "htsmith", "works"].indexOf(id) >= 0) return counters.forge;
+    if (kind !== "shop") return null;
+    if (id === "tomlin" || id === "ambrose") return counters.herbs;
+    if (id === "afdraper" || id === "htclothier" || id === "tailor") return counters.cloth;
+    if (["lgstore", "afstore", "htstore", "tmstore", "adc_levy", "hollis", "pawn", "inklamp", "jeweler"].indexOf(id) >= 0) return counters.goods;
+    return null;
+  }
+  // Match the actual room, never all civic interiors (chapels share their base).
+  var accounts = { accentPrefix: "office_", accents: ["quill", "ledger", "papers"], street: 0.51 };
+  var desk = { accentPrefix: "office_", accents: ["ledger", "papers"], street: 0.25 };
+  var watchDesk = { accentPrefix: "guard_", accents: ["keys", "mail"], street: 0.41 };
+  var storeroom = { accentPrefix: "warehouse_", nightAccents: ["beam"] };
+  var workrooms = {
+    shared_factors_hall: accounts, civic_hiring_hall: accounts, civic_gilded_scales: accounts,
+    civic_tax_windows: accounts, port_valen_weigh_house: accounts, civic_magistrates_court: desk,
+    generic_counting_house_office: desk, vane_contract_office: desk, langston_meeting_hall_office: desk,
+    alderford_gatehouse_guardroom: watchDesk, timbermouth_watch_post: watchDesk,
+    langston_watch_room: watchDesk, generic_watch_captain_office: watchDesk,
+    town_warehouse_loft: storeroom, port_valen_cargo_warehouse_watch: storeroom
+  };
+  // Keep private rooms separate from rented inn rooms even when they share artwork.
+  // A hearth upgrade alone doesn't mean someone has lit a fire.
+  var quietBedroom = { level: 0.39, street: 0.08 };
+  var boards = { accentPrefix: "home_", nightAccents: ["floorboard"] };
+  var table = { accentPrefix: "home_", accents: ["chair", "crockery"] };
+  var homes = {
+    greybank_cottage_inside: { level: 0.52 },
+    pellam_cottage: { level: 0.45, fire: 0.26, fields: 0.09 },
+    palmcote_verner_cottage: { level: 0.44, fire: 0.32, fields: 0.12, activity: table },
+    rennick_house: { level: 0.54, street: 0.19, activity: boards },
+    timbermouth_clara_loft: { level: 0.4, street: 0.12, activity: boards },
+    talia_loft: { level: 0.38, fire: 0.15, activity: table },
+    janna_hearth_alcove: { level: 0.36, fire: 0.32 },
+    generic_quiet_lodgings: { level: 0.47, street: 0.15, activity: boards },
+    "7_lantern_lane": { level: 0.55, activity: boards },
+    dredge_ede_room: quietBedroom, dredge_anneth_rooms: quietBedroom,
+    dredge_lyra_loft: quietBedroom, dredge_corve_private_chamber: quietBedroom,
+    dredge_corve_parlor: { level: 0.46, street: 0.22, activity: table },
+    generic_manor_study: { level: 0.52, manor: 0.08 },
+    generic_fireside_parlor: { level: 0.42, manor: 0.18, fire: 0.29 }
+  };
+  // Camp art and named roads normally inherit the tile's more specific terrain profile.
+  // Use these only if the scene supplies no other playable location.
+  var terrainFallback = {
+    camp_forest: "forest", camp_hill_road: "hills", camp_moor: "hills", camp_marsh: "marsh",
+    camp_plains: "plains", camp_reach_road: "road", camp_vale_road: "road",
+    the_brackwater_marshes: "marsh", the_chalk_plains: "plains",
+    the_river_road: "hills", the_high_grey_road: "hills", the_northwest_road: "road",
+    the_downs_road: "road", the_west_downs_road: "road", fold_crossing: "road",
+    verdant_way: "road", mossy_road: "road", maple_turn: "road"
+  };
   function place(s, names) {
     names = names || placeNames(s);
     for (var i = 0; i < names.length; i++) {
-      var kind = ALIAS[names[i]] || names[i], spec = SOUND[kind];
+      // Scenery falls back to the yard when the cottage picture is unavailable.
+      var name = names[i] === "pellam_farm" && s.scenery_subplace === "pellam_cottage" ? "pellam_cottage" : names[i];
+      var kind = ALIAS[name] || name, spec = SOUND[kind];
       if (!spec) continue;
       var terrain = wildernessView(s, names[i]);
       if (terrain && has(terrain.day) && has(terrain.night)) spec = terrain;
@@ -476,7 +594,14 @@
         if (local && has(local.day) && has(local.night)) spec = local;
       }
       var d = spec.day || spec.all, n = spec.night || spec.all;
-      if (has(d) || has(n)) return { kind: kind, spec: spec };
+      if (has(d) || has(n)) {
+        var result = { kind: kind, spec: spec };
+        if (homes[name] && has("home_room")) result.home = homes[name];
+        return result;
+      }
+    }
+    for (var j = 0; j < names.length; j++) {
+      if (terrainFallback[names[j]]) return place(s, [terrainFallback[names[j]]]);
     }
     return null;
   }
@@ -529,12 +654,30 @@
     function put(name, v) { if (name && has(name) && v > 0) t[name] = Math.max(t[name] || 0, v); }
     if (p) {
       var sp = p.spec, siege = p.kind === "siege";
+      var counter = !forced && counterSounds(p.kind, s.shop_open);
+      var room = !forced && !counter && workrooms[names[0]];
+      if (room) {
+        var staffed = room === watchDesk || room === storeroom ||
+          (d >= 0.5 && !/^(Dusk|Night|Pre-Dawn)$/.test(s.time_period));
+        if (context && staffed && !s.combat_engaged && !s.ambience_lute_active && !s.ambience_intimacy) {
+          context.profile = room;
+          // A lone settling beam uses the longer night intervals even during the day.
+          context.day = room !== storeroom;
+        }
+        if (names[0] === "port_valen_cargo_warehouse_watch") put("shore_pilings", 0.34);
+      }
+      if (context && counter && !s.combat_engaged && !s.ambience_lute_active && !s.ambience_intimacy) {
+        context.profile = counter;
+        context.day = true; // The script controls trading hours. An open counter is staffed.
+      }
       var upstairs = names[0] === "generic_village_inn_room" || names[0] === "generic_town_inn_room";
       var inn = !forced && (p.kind === "tavern" || upstairs);
       var house = inn && "inn_" + innStyle(s, names[0]) + (upstairs ? "_upstairs" : "");
       if (sp.water) put("river_current_stream", sp.water);
-      if (sp.foliage && Number(s.weather_severity || 0) < 3) {
-        put(sp.foliage, sp.foliageLevel * (s.weather_wet || s.weather_cold ? 0.4 : 1));
+      // The yard is outdoors. Horses in the stalls belong to the inn or other travellers too.
+      if (sp.accentPrefix === "stable_") put("stable_stalls", 0.42 + 0.24 * d);
+      if (sp.texture && Number(s.weather_severity || 0) < 3) {
+        put(sp.texture, sp.textureLevel * (s.weather_wet || s.weather_cold ? 0.4 : 1));
         if (sp === woodTrack) put("grassland_openfields_meadows_daytime", d * 0.17);
       }
       if (sp.stream) put("river_current_stream", sp.stream + 0.10 * (1 - d));
@@ -545,11 +688,37 @@
       var town = sp.accentPrefix === "town_";
       var empty = town && (s.street_life === "empty" || Number(s.weather_severity) >= 3);
       var activeDay = town ? Number(s.clock_hour) >= 7 && d >= 0.5 : d >= 0.5;
-      if (context && sp.accents && (activeDay || !sp.quietNight) && !empty && !s.combat_engaged && Number(s.weather_severity || 0) < 3) {
+      if (sp === SOUND.cathedral) activeDay = s.time_period ? !/^(Night|Pre-Dawn)$/.test(s.time_period) : d >= 0.5;
+      if (context && sp.accents && (activeDay || !sp.quietNight) && !empty && !s.combat_engaged && (sp.indoor || Number(s.weather_severity || 0) < 3)) {
         context.profile = sp;
         context.day = activeDay;
       }
-      if (house && has(house)) {
+      if (sp === SOUND.cathedral) {
+        put(sp.all, activeDay ? (s.day_of_week === "Hallowday" ? 0.84 : 0.66) : 0.34);
+      }
+      else if (sp === SOUND.chapel) {
+        var riverside = names[0] === "saint_althea_chapel";
+        put(sp.all, (riverside ? 0.15 : 0.28) * (0.65 + 0.35 * d));
+        put("home_room", 0.3);
+        if (riverside) put("river_current_stream", 0.13);
+      }
+      else if (p.home) {
+        var home = p.home;
+        put("home_room", home.level);
+        if (home.fire) put("home_hearth", home.fire);
+        if (home.street) put("city_indoor", home.street * (0.5 + 0.5 * d));
+        if (home.manor) put(SOUND.private_supper.all, home.manor);
+        if (home.fields) {
+          put("farm_outdoor_day", home.fields * d);
+          put("nature_outdoors_night", home.fields * (1 - d));
+        }
+        if (context && home.activity && (home.activity === boards || d >= 0.5) &&
+            !s.combat_engaged && !s.ambience_lute_active && !s.ambience_intimacy) {
+          context.profile = home.activity;
+          context.day = home.activity !== boards;
+        }
+      }
+      else if (house && has(house)) {
         // The supper crowd disperses after midnight. Bring back only the quiet layer at dawn.
         var hour = (Number(s.clock_hour) || 0) + (Number(s.clock_minute) || 0) / 60;
         var hush = hour < 7 ? Math.min(1, hour / 2, 7 - hour) : 0;
@@ -575,7 +744,18 @@
       else if (siege) put(s.squad === "cadre" && has("siege_with_magic") ? "siege_with_magic" : "siege_battle", 1);
       else {
         var placeLevel = Number(sp.level) || 1;
-        if (sp === garrison) put(sp.day, empty ? 0.2 : 0.32 + 0.68 * d);
+        if (room && room.street && has("shop_room")) {
+          put("shop_room", room === watchDesk ? 0.23 : 0.36);
+          put(sp.all, room.street);
+        }
+        else if (counter && counter.room && has("shop_room")) {
+          put("shop_room", counter.room);
+          put(sp.all, counter.street);
+        }
+        else if (sp === SOUND.fort) {
+          put(sp.all, 0.34 + 0.22 * d);
+          if (!forced) fortActivity(s, names[0], context, d);
+        }
         else if (empty) put(sp.night, 0.22);
         else if (sp.all) put(sp.all, placeLevel);
         else { put(sp.day, d * placeLevel); put(sp.night, (1 - d) * placeLevel); }
@@ -606,8 +786,27 @@
     // retains ow_on so its weather and supplies resolve against the tile, but the player is stationary there.
     var O = window.Overworld, n = s.ow_on && O && O.nodes ? O.nodes[s.ow_pos] : null;
     var story = window.Scenery.storyScene ? window.Scenery.storyScene(s) : s.sceneName;
+    var camping = story === "overworld/camp" ||
+      (story === "overworld/travel_events" && /^(share_fire|camp_beasts)$/.test(s.ow_event_id)) ||
+      (story === "forts/bounty_hunt" && /^prisoner_(ropes|bribe|mates)$/.test(s.ow_event_id)) ||
+      (story === "overworld/overworld" && s.ow_camp_locked && s.ow_camp_ok && s.page_id != null && s.page_id === s.locked_ow_camp_page_id);
+    if (camping && n && !forced && !s.combat_engaged && !s.scenery_suppressed && !s.dg_in_run) {
+      // Match cp_fire in overworld/camp.txt. Control Flames can bank an existing fire only.
+      var lit = s.has_tinderbox || s.known_fire_bolt || s.known_prestidigitation || s.ow_camp_fire_shared;
+      if (lit) put("camp_fire", s.known_control_flames ? 0.29 : 0.42);
+      if (context) {
+        var details = [];
+        if (lit) details.push("hearth");
+        if (s.has_camp_kit) details.push("canvas", "bedding");
+        if (s.has_horse) {
+          details.push("horse_breath");
+          if (!s.weather_wet && Number(s.weather_severity || 0) < 3) details.push("horse_graze");
+        }
+        if (details.length) context.camp = details.join(",");
+      }
+    }
     var travelling = !s.combat_engaged && !s.dg_in_run && forced !== "none" && !(p && p.spec.indoor) &&
-      !!(n && OVERWORLD_OPEN[n.kind] && story !== "overworld/camp"), riding = travelling && !!s.has_horse;
+      !!(n && OVERWORLD_OPEN[n.kind] && !camping), riding = travelling && !!s.has_horse;
     if (riding) put("horseback_travel", 0.9);
     else if (travelling) put("footsteps_or_wagon_or_horse_pc_layered", 0.35);
     // weather: where there is a bed to hear it in, or on open ground; muffled indoors and underground
@@ -634,28 +833,36 @@
     seed = (1664525 * seed + 1013904223) >>> 0;
     return seed / 4294967296;
   }
+  var campDue = 0, lastCamp = "";
   function setSurroundings(next) {
-    if (next.profile === surroundings.profile && next.day === surroundings.day && next.evening === surroundings.evening) return;
+    if (next.profile === surroundings.profile && next.day === surroundings.day && next.evening === surroundings.evening && next.camp === surroundings.camp) return;
     surroundings = next;
     if (accent) accent.el.pause();
     accent = null;
     previous = "";
+    campDue = 0;
+    lastCamp = "";
     due = Date.now() + (next.day ? 9000 : 24000) + randomUnit() * 15000;
   }
   function tickAccent(volume) {
     var profile = surroundings.profile, hall = profile && profile.accentPrefix === "hall_";
-    if (!volume || !profile || !window.stats || window.stats.combat_engaged || (hall && window.stats.ambience_lute_active)) {
+    if (!volume || (!profile && !surroundings.camp) || !window.stats || window.stats.combat_engaged || (hall && window.stats.ambience_lute_active)) {
       if (accent) accent.el.pause();
       accent = null;
       due = 0;
+      campDue = 0;
       return;
     }
     var now = Date.now(), day = surroundings.day;
     if (!due) due = now + (day ? 9000 : 24000) + randomUnit() * 15000;
     if (accent && (accent.el.ended || accent.el.error)) accent = null;
-    if (!accent && now >= due) {
-      var choices = day ? profile.accents : (profile.nightAccents || ["dog"]);
-      if (surroundings.evening) {
+    // Independent timers, one shared player. Leave at least 12 seconds between camp and wildlife cues.
+    if (surroundings.camp && !campDue) campDue = now + 12000 + randomUnit() * 14000;
+    var campCue = surroundings.camp && now >= campDue && (!profile || campDue <= due);
+    if (!accent && (campCue || (profile && now >= due))) {
+      var choices = campCue ? surroundings.camp.split(",") : day ? profile.accents : (profile.nightAccents || ["dog"]);
+      if (!campCue && !day && window.stats.weather_cold && (profile === marsh || profile === riverbank)) choices = ["reeds"];
+      if (!campCue && surroundings.evening) {
         choices = profile.evening;
         if (now < nextLaugh) choices = choices.filter(function (x) { return x !== "laugh"; });
       }
@@ -663,22 +870,40 @@
       if (choices.indexOf("fall") >= 0 && (now < nextFall || randomUnit() < 0.7)) {
         choices = choices.filter(function (x) { return x !== "fall"; });
       }
-      if (choices.length > 1) choices = choices.filter(function (x) { return x !== previous; });
+      if (choices.length > 1) choices = choices.filter(function (x) { return x !== (campCue ? lastCamp : previous); });
       var key = choices[Math.floor(randomUnit() * choices.length)];
       var take = 1 + Math.floor(randomUnit() * (lastTake[key] ? 3 : 4));
       if (take >= lastTake[key]) take++;
-      var prefix = profile.accentPrefix || "farm_";
+      var prefix = campCue ? (key === "hearth" ? "hall_" : "camp_") : profile.accentPrefix || "farm_";
       if (prefix === "wild_" && (key === "bird" || key === "branch")) prefix = "wood_";
+      if (prefix === "wild_" && key === "ducks") prefix = "shore_";
+      if (prefix === "wild_" && key === "sheep") prefix = "farm_";
+      if (prefix === "stable_" && key === "horse") prefix = "farm_";
+      if (profile === drill && key === "steps") prefix = "town_";
       var name = prefix + key + "_" + take;
-      if (surroundings.evening) due = now + 20000 + randomUnit() * 25000;
-      else due = now + (day ? 30000 + randomUnit() * 40000 : 75000 + randomUnit() * 65000);
+      if (campCue) {
+        campDue = now + 35000 + randomUnit() * 40000;
+        due = Math.max(due, now + 12000);
+        lastCamp = key;
+      } else {
+        if (campDue) campDue = Math.max(campDue, now + 12000);
+        if (surroundings.evening) due = now + 20000 + randomUnit() * 25000;
+        else due = now + (day ? 30000 + randomUnit() * 40000 : 75000 + randomUnit() * 65000);
+        previous = key;
+      }
       if (!has(name)) return;
       if (key === "fall") nextFall = now + 300000;
       if (key === "laugh") nextLaugh = now + 120000;
-      previous = key;
       lastTake[key] = take;
       var el = new Audio();
       var gain = hall ? HALL_GAIN[key] * (day ? 1 : 0.55) : (day ? 0.19 : 0.12);
+      if (campCue) gain = key === "hearth" ? 0.13 : 0.16;
+      else if (prefix === "shop_") gain = profile === counters.forge ? 0.21 : 0.15;
+      else if (profile === storeroom || profile === watchDesk) gain = 0.13;
+      else if (prefix === "office_") gain = 0.14;
+      else if (prefix === "home_") gain = profile === boards ? 0.09 : 0.12;
+      else if (prefix === "sacred_") gain = 0.11;
+      else if (key === "shield_drill") gain = 0.085;
       accent = { el: el, gain: gain * (0.85 + randomUnit() * 0.3) };
       el.volume = volume * accent.gain;
       el.src = base + name + ".ogg?v=" + (window.AMBIENCE_V || {})[name];

@@ -45,6 +45,13 @@ if (typeof process != "undefined") {
       if (r.status !== 0) console.log('WARNING: tools/' + job[0] + ' failed; the game keeps the old copies.');
     }
   });
+  // Fail before writing HTML or packaging dist if a backdrop could be silent.
+  try {
+    console.log(require('./tools/check_ambience.js')(path.resolve(rootDir, 'mygame')));
+  } catch (e) {
+    console.error(e.message);
+    process.exit(1);
+  }
   load = function(file) {
     vm.runInThisContext(fs.readFileSync(file), file);
   };

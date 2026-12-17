@@ -1,5 +1,7 @@
 # Backdrop Art Workflow
 
+Before choosing sound, check the [generated ambience catalogue](AMBIENCE_CATALOGUE.md) for reusable loops, individual sounds and listening notes.
+
 How a place gets its backdrop picture. It covers the house style, the two ways to make the pictures (with an image tool, and by handing a prompt to the designer), and the steps to register them. `CONTENT_WORKFLOW.md` 1.4 and 2.6 point here for the "Backdrop picture" row.
 
 Nothing here is canon until the designer approves it.
@@ -82,7 +84,8 @@ If a run times out, ChatGPT has probably changed its page. The selectors are at 
 3. A hub tile name is matched by `ALIAS` as well (`oxworth: "village_green"` is the example), so give the Palmcote tile its own line when the hub gets a picture of its own.
 4. **Sound (`web/mygame/ambience.js`):** Add the place key to `ALIAS` pointing at its chosen bed (e.g. `palmcote: "village"`), or add a new `SOUND` entry and run `node tools/make_ambience.js` if a new `.mp3` was placed in `Sounds/`.
 5. Run `node tools/gen_ui_art.js --scenery`, which writes `scenery/*.webp` and `scenery-data.js`. Then `node compile.js` (ask the designer first, compiling is their step).
-6. Check: open the place and watch the day, dusk and night blend, and listen that the right sound bed plays. A key with no pictures or sound is silently ignored, so a typo shows or plays nothing.
+6. Run `node tools/check_ambience.js` for a quick sound check. The compiler also runs it before publishing. Every registered backdrop and scenery alias needs a playable background at midday and night, even without a district, weather or travel sounds. Map new keys in `web/mygame/ambience.js`. For an intentionally silent story beat use `ambience_force_kind "none"` and clear it on exit.
+7. Open the place, watch the transition through dusk and listen for the intended sound. The build checks file availability and mixer output. It cannot judge whether a recording suits the scene.
 
 ---
 

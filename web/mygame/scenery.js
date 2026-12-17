@@ -882,6 +882,8 @@
   function start() { hookPageRender(); update(); setInterval(update, 1000); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   window.Scenery = {
+    // Art keys and the additional location names that share their pictures.
+    backdropNames: function () { return Object.keys(have()).concat(Object.keys(ALIAS)); },
     update: update, daylight: daylight, placeNames: placeNames,
     storyScene: function (s) { return storyContext(s, s.choice_subscene_stack || []).sceneName; },
     key: function () { return window.stats ? sceneKey(window.stats) : null; },

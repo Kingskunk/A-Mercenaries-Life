@@ -1,7 +1,7 @@
 *comment ====================================================================================
-*comment HARTWELL HALL (Hartwell): House Falwick's town hall beneath House Gault's banners, housing the Contract Board, clerks' counters, and Steward Harland Kemp's road-warrant desk.
+*comment HARTWELL HALL (Hartwell): House Falwick's town hall beneath House Gault's banners, housing the Contract Board, clerks' counters, and Steward Harland Kemp's upstairs office.
 *comment Open Morning through Afternoon; shut at dusk, at night, in dangerous weather, and on the rest day (hours helper: hartwell.txt ht_hall_hours).
-*comment NPC: Steward Harland Kemp (human man, early 50s, lean, brisk, silver-streaked dark hair combed flat, pale blue eyes, dark slate-blue wool coat with House Falwick's brass clasp, ink-stained right thumb). Introduces himself on first visit (met_ht_steward).
+*comment NPC: Steward Harland Kemp (human man, early 50s, lean, brisk, silver-streaked dark hair combed flat, pale blue eyes, dark slate-blue wool coat with House Falwick's brass clasp). Screened by the clerks on the ground floor and met upstairs in his office (met_ht_steward).
 *comment Backdrop: langston_hall (shared Gault town hall backdrop in scenery.js SCENE_PLACES); ambience: "langston_hall".
 *comment ====================================================================================
 
@@ -26,6 +26,11 @@
 *temp hl_show false
 *if (((not(ht_hl_asked_duties)) or (not(ht_hl_asked_villages))) or (not(ht_hl_asked_langston)))
   *set hl_show true
+*temp hl_priority false
+*if ((hall_insignia_rank_gault = "proven") or ((hall_insignia_rank_gault = "vouched") or (hall_insignia_rank_gault = "commissioned")))
+  *set hl_priority true
+*if (((pc_sw_ending = "exposed") or (pc_sw_ending = "raided")) or (((ox_hh_ending = "exposed_to_bram") or (ox_hh_daven_dead)) or ((ml_tt_ending = "village_clean") or (ml_tt_ending = "double_cross_blood"))))
+  *set hl_priority true
 
 [b]◈ HARTWELL HALL[/b]
 *line_break
@@ -34,8 +39,11 @@
 *comment Open-world free time: the sidebar's Wait and Rest work on this page.
 *set wait_ok_page page_id
 *choice
-  *if (hl_show)
-    # Step up to the main counter and speak with @{(met_ht_steward) Steward Harland Kemp|the town steward}.
+  *if ((hl_show) and (hl_priority))
+    # Ask a clerk to see @{(met_ht_steward) Steward Harland Kemp|the town steward}. [~15 min]
+      *goto ht_hall_talk
+  *if ((hl_show) and (not(hl_priority)))
+    # Ask a clerk to see @{(met_ht_steward) Steward Harland Kemp|the town steward}. [~40 min]
       *goto ht_hall_talk
   # Go to the clerks' counter.
     *goto ht_hall_counters
@@ -74,9 +82,9 @@
 *comment ── LAYER 1: PLACE ── Fixed geography only.
 *label ht_hall_place
 *if (hl_first)
-  Hartwell Hall opens into a high-raftered timber-and-stone public chamber floored in worn grey flags laid with a long patterned runner down the center. On the left wall, beneath House Gault's deep-blue banners bearing the golden horse, hangs a broad timber Contract Board ruled neatly into columns above low waiting benches. Along the right wall stretches a long oak clerks' counter backed by pigeonholed shelves stacked with tied parchment rolls, brass weights, wax seals, and open ledgers beneath tall diamond-leaded windows. The room smells of gall ink, sealing wax, dry parchment, and lamp oil.
+  Hartwell Hall opens into a high-raftered timber-and-stone public chamber floored in worn grey flags laid with a long patterned runner down the center. On the left wall, beneath House Gault's deep-blue banners bearing the golden horse, hangs a broad timber Contract Board ruled neatly into columns above low waiting benches. Along the right wall stretches a long oak clerks' counter backed by pigeonholed shelves stacked with tied parchment rolls, brass weights, wax seals, and open account books beneath tall diamond-leaded windows. At the back of the chamber, a timber staircase climbs past a closed landing door toward the steward's upstairs office. The room smells of gall ink, sealing wax, dry parchment, and lamp oil.
 *else
-  Hartwell Hall stretches across its flagged chamber between the ruled Contract Board beneath House Gault's banners on the left and the long oak clerks' counter backed by parchment shelves on the right.
+  Hartwell Hall stretches across its flagged chamber between the ruled Contract Board beneath House Gault's banners on the left and the long oak clerks' counter backed by parchment shelves on the right, with the back stair climbing toward the steward's office.
 *return
 
 *comment ── LAYER 2: SKY ── One muffled indoor weather line plus damp threshold memory.
@@ -98,36 +106,71 @@
   A few wet tracks mark the threshold stones inside the doorway.
 *return
 
-*comment ── LAYER 3: STREET ── Steward Harland Kemp introduces himself once on first visit.
+*comment ── LAYER 3: STREET ── Clerks run the ground floor; Steward Kemp stays upstairs in his office.
 *label ht_hall_street
 *if (hl_first)
-  *set met_ht_steward true
-  Behind the central oak counter stands a lean, brisk human man in his early fifties with silver-streaked dark hair combed flat, observant pale-blue eyes, and an ink-stained right thumb. He wears a neatly cut slate-blue wool coat fastened with House Falwick's brass clasp, while two junior clerks sort tied parchment rolls beside him.
-
-  He glances up from a wax-sealed weigh-bill and gives a crisp, professional nod. "Harland Kemp, Town Steward for House Falwick. If you are looking for road postings or courier dispatches, the Contract Board hangs on the left wall. If you have Viscounty business, step up to the counter."
+  Behind the long counter, three clerks work through stacks of folded dispatches and open account books while merchants and townspeople wait along the benches for their turn. A young assistant comes down the rear steps with a ribboned bundle of papers, hands it across the desk, and calls the next name on his slate.
   *return
 *elseif (hl_vignette = 1)
-  Steward Harland Kemp checks an oil-press weigh-roll with a junior clerk, marking clean figures in red ink down the margin.
+  Two clerks check an oil-press weigh-roll side by side at the long desk, marking clean figures in red ink down the margin.
 *elseif (hl_vignette = 2)
-  A merchant waits at the oak counter while Steward Harland Kemp presses House Falwick's brass seal into warm wax on a road charter.
+  A merchant waits at the front desk while a senior official presses House Falwick's brass seal into warm wax on a road charter.
 *elseif (hl_vignette = 3)
-  Steward Harland Kemp walks over to the Contract Board, unpins an outdated courier slip, and returns briskly behind the counter.
+  A young assistant crosses to the Contract Board, unpins an outdated courier slip, and returns behind the rail.
 *else
-  Steward Harland Kemp reads through a sealed village dispatch by the light of the tall windows, tapping his quill lightly against the blotter.
+  An attendant comes down from the upper landing, calls a waiting carter off the benches, and leads him upstairs.
 *return
 
-*comment ── TALKING WITH STEWARD HARLAND KEMP ── Dedicated talk menu; each one-time topic returns here.
+*comment ── TALKING WITH STEWARD HARLAND KEMP ── Clerks screen callers and escort the player upstairs to his office.
 *label ht_hall_talk
-*if (not(ht_hl_gave_name))
-  *set ht_hl_gave_name true
-  You step up to the central oak counter. "${name}," you say in return.
-
-  Harland Kemp sets his quill neatly in the glass stand and inclines his head. "${name}. Well met. What business brings you to Hartwell Hall?"
+*temp hl_has_gault_rank false
+*if ((hall_insignia_rank_gault = "proven") or ((hall_insignia_rank_gault = "vouched") or (hall_insignia_rank_gault = "commissioned")))
+  *set hl_has_gault_rank true
+*temp hl_has_village_news false
+*if (((pc_sw_ending = "exposed") or (pc_sw_ending = "raided")) or (((ox_hh_ending = "exposed_to_bram") or (ox_hh_daven_dead)) or ((ml_tt_ending = "village_clean") or (ml_tt_ending = "double_cross_blood"))))
+  *set hl_has_village_news true
+*if ((hl_has_gault_rank) or (hl_has_village_news))
+  *set minutes_to_pass 15
 *else
-  You step up to the oak counter. Harland Kemp folds his hands over his blotter and waits attentively.
+  *set minutes_to_pass 40
+*set time_advance_call_id "ht_hall_steward_wait"
+*gosub_scene hartwell/hartwell/hartwell ht_walk_time
+*gosub_scene hartwell/hartwell/hartwell ht_hall_hours
+*if (not(ht_ok_hall))
+  You give your name at the desk and take a seat on the waiting benches, but the line of merchants and village riders moves slowly. By the time the last caller comes down the steps, the staff are setting their inkwells aside and sliding the wooden boxes shut. "The Steward's finished with callers for the day," the head clerk tells you. "Come in tomorrow morning and we'll put you on the list early."
+
+  *goto ht_hall_closed
+
+*if ((hl_has_gault_rank) or (hl_has_village_news))
+  You step up to the front desk and ask to see @{(met_ht_steward) Steward Kemp|the town steward}, giving your name.
+  *if (hl_has_gault_rank)
+    The head clerk glances at your House Gault standing and taps his slate with the butt of his pen. "I can move you ahead of the ordinary petitions, ${name}. Take a seat on the bench while he finishes with a grain buyer."
+  *else
+    The head clerk pauses at your name, glancing over a stack of folded village dispatches beside his elbow. "The Steward will want a word with you, ${name}. Take a seat on the bench while he finishes with the caller upstairs."
+
+  You wait a short quarter-hour on the benches before a merchant comes down the steps. An assistant waves you over and leads you up to the landing, knocking once before opening the heavy door.
+*else
+  You step up to the front desk and ask to see @{(met_ht_steward) Steward Kemp|the town steward}. The man behind the slate takes your name without looking up and nods toward the wooden benches. "Two oil merchants and a village carter ahead of you. Sit down and wait until your name is called."
+
+  The wait stretches on while callers descend one by one and messengers carry folded sheets up and down the landing. At last an assistant steps down from the stair, calls "${name}," and leads you up to the closed door.
+*page_break Follow him upstairs…
+
+[b]◈ HARTWELL HALL: THE STEWARD'S OFFICE[/b]
+*line_break
+*if (not(met_ht_steward))
+  *set met_ht_steward true
+  *set ht_hl_gave_name true
+  The upstairs office is quieter than the chamber below, panelled in dark wood with a tall window overlooking the street and the limestone keep on the rise. House Falwick's green-and-gold banner hangs beside the shelves of bound village accounts.
+
+  Behind a wide writing table sits a lean, brisk human man in his early fifties with silver-streaked dark hair combed flat and observant pale-blue eyes, wearing a neatly cut slate-blue wool coat fastened with House Falwick's brass clasp. He sets his pen in its glass stand as the attendant announces you and pulls the door shut.
+
+  "${name}," he says with a crisp nod. "Harland Kemp, Town Steward for House Falwick. Take a seat. What Viscounty business brings you upstairs?"
+*else
+  The attendant announces you at the door of the quiet, panelled office and leaves you inside. Steward Harland Kemp sets his pen aside across his blotter, folds his hands, and gestures to the chair opposite. "Welcome back, ${name}. What brings you upstairs?"
 *label ht_hall_talk_menu
 *if ((ht_hl_asked_duties) and ((ht_hl_asked_villages) and (ht_hl_asked_langston)))
-  Harland Kemp gives a crisp nod and returns to his weigh-rolls.
+  Harland Kemp gives a crisp nod and draws his next weigh-roll across the desk. You take your leave and head back down the stair to the main chamber.
+
   *goto ht_hall_front
 *choice
   *if (not(ht_hl_asked_duties))
@@ -138,9 +181,9 @@
       *gosub_scene calendar advance_time
       "What business runs through Hartwell Hall?" you ask.
 
-      "Every road warrant, oil-press weigh-roll, and contract posting in the Viscounty, ${name}," Kemp replies smoothly. "My clerks handle trade charters, courier slips, and dispatches from our three villages: Palmcote, Oxworth, and Millstow."
+      "Every road warrant, oil-press weigh-roll, and contract posting in the Viscounty, ${name}," Kemp replies smoothly. "My clerks downstairs handle trade charters, courier slips, and dispatches from our three villages: Palmcote, Oxworth, and Millstow."
 
-      He gestures briefly upward toward the high windows. "Higher petitions, noble disputes, and Viscounty decrees go up the rise to Viscountess Odile Falwick at Hartwell Keep. Down here we keep the wheels turning."
+      He gestures briefly toward the leaded window overlooking the keep on the rise. "Higher petitions, noble disputes, and Viscounty decrees go up the hill to Viscountess Odile Falwick at Hartwell Keep. Down here we keep the wheels turning."
 
       *goto ht_hall_talk_menu
   *if (not(ht_hl_asked_villages))
@@ -175,10 +218,11 @@
       "Langston sits on the Countess's direct demesne, so it holds the senior regional market charter by old custom. Meanwhile Hartwell presses the Vale's oil, feeds three thriving villages, and fills its square every Marketday. Viscountess Odile merely believes a town doing half the Vale's trade deserves the standing to match."
 
       *goto ht_hall_talk_menu
-  # Thank him and step back from the counter.
-    "Thank you," you say, stepping back from the oak counter.
+  # Thank him and head back downstairs.
+    "Thank you," you say, rising from the chair.
 
-    Harland Kemp inclines his head briskly and picks up his quill again.
+    Harland Kemp inclines his head briskly and picks up his pen again. You let yourself out onto the landing and head back down the stair to the main hall.
+
     *goto ht_hall_front
 
 *comment ── THE CLERKS' COUNTER (Contractor's Insignia & House Gault rank) ──
@@ -320,7 +364,7 @@ The clerk touches his silver chime-key to the rim. It rings once, and your rank 
 *gosub_scene hartwell/hartwell/hartwell ht_walk_time
 [b]◈ HARTWELL HALL: CONTRACT BOARD[/b]
 *line_break
-Beneath House Gault's golden-horse banners on the left wall, the broad ruled timber board holds wax-sealed courier dispatches and road contracts bound across the Western Vale. From behind the oak counter, Steward Harland Kemp looks over briefly. "Every sheet carries the Hall's counterseal," he says briskly. "Take what fits your road and settle with the clerk named on the slip."
+Beneath House Gault's golden-horse banners on the left wall, the broad ruled timber board holds wax-sealed courier dispatches and road contracts bound across the Western Vale. Every sheet carries the Hall's counterseal and names the clerk who settles the slip.
 *set cr_origin "ht"
 *set cr_inline true
 *script stats.cr_lot_link = window.Overworld.lotShows(stats, "ht");

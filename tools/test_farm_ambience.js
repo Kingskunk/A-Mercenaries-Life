@@ -17,6 +17,15 @@ w.window = w;
 for (const script of ["scenery", "ambience-data", "ambience"]) {
   vm.runInNewContext(fs.readFileSync(path.join(root,"web/mygame",script+".js"),"utf8"), w);
 }
+const catalogue = fs.readFileSync(path.join(root,"Resources & Quest","AMBIENCE_CATALOGUE.md"),"utf8");
+const generated = new Set(w.AMBIENCE_FILES
+  .filter(name => /^(camp|farm|fort|guard|hall|hill|home|inn|office|sacred|shop|shore|stable|town|warehouse|wild|wood)_/.test(name)
+    && !["farm_interior_day","farm_outdoor_day"].includes(name))
+  .map(name => name.replace(/_\d+$/, "")));
+for (const stem of generated) {
+  assert(catalogue.includes("`"+stem+"`"), "Missing ambience catalogue entry for "+stem);
+}
+console.log("Checked "+generated.size+" generated ambience entries");
 events.DOMContentLoaded();
 events.pointerdown();
 function enter(sceneName, clock_hour=12, extra={}) {
@@ -30,6 +39,121 @@ function advance(seconds) {
     if (now%1000===0) timers[1000]();
     timers[100]();
   }
+}
+{
+  const farm="timbermouth/barleycross/pellam_farm", cottage={scenery_subplace:"pellam_cottage"};
+  for(const art of [false,true]){
+    w.SCENERY_ART={pellam_cottage:art};
+    const mix=enter(farm,23,{...cottage,weather_wet:true});
+    assert(mix.home_hearth && mix.home_room && mix.nature_outdoors_night && mix.weather_rain===0.18);
+    assert(!enter(farm,12).home_room);
+  }
+  delete w.SCENERY_ART;
+  assert(enter("alderford/talia_loft").river_current_stream);
+  assert(enter("alderford/janna_alcove").home_hearth);
+  const manor="port_valen/varren_quests/varren_errand";
+  assert(enter(manor,21,{scenery_subplace:"varren_fireside_parlor"}).home_hearth);
+  assert(!enter(manor,21,{scenery_subplace:"varren_manor_grounds"}).home_room);
+  for(const [scene,scenery_subplace] of [
+    ["overworld/greybank_frying_pan","greybank_cottage_inside"],
+    ["port_valen/lyra_quests/lyra_evenings","dredge_lyra_loft"],
+    ["port_valen/port_valen_dredge_end","dredge_corve_private_chamber"]
+  ]){
+    const n=played.length, mix=enter(scene,12,{scenery_subplace});
+    assert(mix.home_room && !mix.home_hearth && !mix.quiet_tavern);
+    advance(145);
+    assert.strictEqual(played.length,n);
+  }
+  const lane=enter("port_valen/port_valen_holdings",23,{scenery_subplace:"mw_holding_floor",mw_holding_hearth_upgrade:true});
+  assert(lane.home_room && !lane.home_hearth && !lane.city_indoor);
+  advance(40);
+  assert(played.at(-1).url.includes("home_floorboard_"));
+  const lina="hartwell/palmcote/lina_verner", state={scenery_subplace:"palmcote_verner_cottage"};
+  assert(enter(lina,12,state).home_hearth && played.at(-1).paused);
+  advance(25);
+  assert(/home_(chair|crockery)_/.test(played.at(-1).url));
+  for(const extra of [{combat_engaged:true},{ambience_intimacy:true},{ambience_force_kind:"none"}]){
+    const n=played.length;
+    enter(lina,12,{...state,...extra});
+    assert(played.at(-1).paused);
+    advance(90);
+    assert.strictEqual(played.length,n);
+  }
+  for(const key of ["floorboard","chair","crockery"]) for(let i=1;i<=4;i++){
+    const name="home_"+key+"_"+i;
+    assert(w.AMBIENCE_FILES.includes(name) && fs.existsSync(path.join(root,"ambience",name+".ogg")));
+  }
+}
+for (const [scene,scenery_subplace,hour,pattern] of [
+  ["alderford/factors_hall","",12,/office_(ledger|papers|quill)/],
+  ["port_valen/vane_debrief","vane_contract_office",11,/office_(ledger|papers)/],
+  ["alderford/rennick","generic_counting_house_office",12,/office_(ledger|papers)/],
+  ["forts/bounty_hold","alderford_gatehouse_guardroom",23,/guard_(keys|mail)/],
+  ["forts/bounty_hold","timbermouth_watch_post",12,/guard_(keys|mail)/],
+  ["forts/bounty_hold","langston_watch_room",2,/guard_(keys|mail)/],
+  ["port_valen/radiant/hall_watch","",23,/warehouse_beam/],
+  ["hartwell/hartwell/one_door_too_many","town_warehouse_loft",12,/warehouse_beam/]
+]){
+  const state={scenery_subplace,weather_wet:true};
+  const mix=enter(scene,hour,state), start=played.length;
+  assert.strictEqual(mix.weather_rain,0.18);
+  assert.strictEqual(!!mix.shore_pilings,scene.endsWith("/hall_watch"));
+  assert(mix.warehouse_room || mix.shop_room);
+  advance(40);
+  assert.strictEqual(played.length,start+1);
+  assert(pattern.test(played.at(-1).url),scene);
+  enter(scene,hour,{...state,combat_engaged:true});
+  assert(played.at(-1).paused);
+}
+for (const [scene,scenery_subplace,hour,extra] of [
+  ["alderford/factors_hall","",23],
+  ["port_valen/port_valen","port_valen_weigh_house",18,{time_period:"Dusk"}],
+  ["port_valen/port_valen_civic_heights","civic_saint_althea_chapel",12],
+  ["port_valen/radiant/hall_watch","",22,{ambience_force_kind:"none"}],
+  ["hartwell/hartwell/one_door_too_many","generic_warehouse_undercroft",12],
+  ["hartwell/hartwell/one_door_too_many","hartwell_mimic_cellar",12]
+]){
+  const start=played.length, mix=enter(scene,hour,{scenery_subplace,...extra});
+  if(extra && extra.ambience_force_kind) assert(!Object.keys(mix).length);
+  if(scenery_subplace==="hartwell_mimic_cellar") assert(!mix.warehouse_room);
+  advance(100);
+  assert.strictEqual(played.length,start,scene);
+}
+for(const stem of ["office_ledger","office_papers","office_quill","guard_keys","guard_mail","warehouse_beam"]) for(let i=1;i<=4;i++){
+  const name=stem+"_"+i;
+  assert(w.AMBIENCE_FILES.includes(name) && fs.existsSync(path.join(root,"ambience",name+".ogg")));
+}
+for (const [scene,shop_open,room,keys,scenery_subplace] of [
+  ["Langston/cord_and_kettle","lgstore",0.68,"drawer|parcel"],
+  ["Langston/tomlin_shop","tomlin",0.8,"glass_vials|mortar"],
+  ["port_valen/port_valen_middle_ward","ambrose",0.8,"glass_vials|mortar"],
+  ["hartwell/hartwell/hartwell_trades_row","htclothier",0.56,"cloth|shears"],
+  ["alderford/shuttle_and_bolt","afdraper",0.56,"cloth|shears"],
+  ["timbermouth/workshops","works",0,"bellows|quench"],
+  ["port_valen/port_valen_middle_ward","halda",0,"bellows|quench","middle_ward_halda_forge"]
+]) {
+  const state={shop_open,scenery_subplace,weather_wet:true,weather_severity:3};
+  const mix=enter(scene,12,state);
+  if(room) assert.strictEqual(mix.shop_room,room);
+  else assert(mix.village_blacksmith_ambience && !mix.shop_room);
+  const start=played.length;
+  advance(25);
+  assert.strictEqual(played.length,start+1);
+  assert(new RegExp("shop_("+keys+")_[1-4]\\.ogg").test(played.at(-1).url));
+  enter(scene,12,{...state,combat_engaged:true});
+  assert(played.at(-1).paused);
+  advance(75);
+  assert.strictEqual(played.length,start+1);
+}
+for(const state of [{},{shop_open:"tomlin",ambience_force_kind:"shop"},{shop_open:"tomlin",ambience_force_kind:"none"}]){
+  const start=played.length;
+  assert(!enter("Langston/tomlin_shop",23,state).shop_room);
+  advance(80);
+  assert.strictEqual(played.length,start);
+}
+for(const key of ["parcel","drawer","glass_vials","mortar","cloth","shears","bellows","quench"]) for(let i=1;i<=4;i++){
+  const name="shop_"+key+"_"+i;
+  assert(w.AMBIENCE_FILES.includes(name) && fs.existsSync(path.join(root,"ambience",name+".ogg")));
 }
 for (const [id,town,scene,bed,keys] of [
   ["fv","Barleycross","timbermouth/barleycross/barleycross","small_town_or_large_village_day","cart,hens,cow"],
@@ -196,12 +320,58 @@ for(const scene of ["Langston/market",ht+"hartwell_market","alderford/lower_whar
   enter(scene,10,{day_of_week:"Hallowday"});
   assert.strictEqual(w.Ambience.place().spec.accents.includes("trade"),scene==="alderford/lower_wharf_market");
 }
-for(const bty_origin of ["fg","sw","fn","fw","bs","ht"]){
+for(const bty_origin of ["fg","sw","fn","fw","bs"]){
   const day=enter("forts/bounty_board",11,{bty_origin});
-  assert.strictEqual(day.military_camp_ambience,1);
-  assert.strictEqual(enter("forts/bounty_board",23,{bty_origin}).military_camp_ambience,0.32);
+  assert(day.fort_courtyard && !day.military_camp_ambience);
+  advance(25);
+  assert(played.at(-1).url.includes("town_steps_"));
+  const night=enter("forts/bounty_board",23,{bty_origin}), n=played.length;
+  assert(night.fort_courtyard < day.fort_courtyard && !night.military_camp_ambience);
   advance(40);
-  assert(played.at(-1).url.includes("town_patrol_"));
+  assert.strictEqual(played.length,n+Number(bty_origin!=="fw"));
+  if(played.length>n) assert(/town_steps_|stable_hooves_/.test(played.at(-1).url));
+}
+for(const [yardName,hour,cue] of [
+  ["fellgate",12,"fort_shield_drill"],["carrowmark",11,"fort_shield_drill"],
+  ["stonewatch",10,"town_wagon"],["black_sinks",11,"town_wagon"],
+  ["carrowmark",9,"town_smith"],["dennholt/dennholt_gate",12,"stable_tack"]
+]){
+  const scene="forts/"+yardName;
+  assert(enter(scene,hour).fort_courtyard);
+  const start=played.length;
+  advance(25);
+  played.at(-1).ended=true;
+  advance(71);
+  const sounds=played.slice(start).map(a=>a.url);
+  assert(sounds.some(u=>u.includes(cue)),scene+" "+sounds);
+  for(const state of [{street_life:"empty"},{weather_severity:3},{combat_engaged:true}]){
+    enter(scene,hour,state);
+    const n=played.length;
+    advance(100);
+    assert.strictEqual(played.length,n);
+  }
+}
+for(const [scene,scenery_subplace,key] of [
+  ["prologue/camp_night","prologue_carrion_compound","camp_fire"],
+  ["prologue/battle_black_sinks","black_sinks_bivouac","camp_fire"],
+  ["port_valen/port_valen","kestrel_watchtower_room","shore_tide"]
+]){
+  const mix=enter(scene,23,{scenery_subplace});
+  assert(mix[key] && !mix.military_camp_ambience,scene);
+}
+assert(enter("prologue/dawn_trial",7).military_camp_ambience);
+for(let i=1;i<=4;i++) assert(w.AMBIENCE_FILES.includes("fort_shield_drill_"+i));
+for(const scene of [ht+"hartwell_keep","forts/bounty_board"]){
+  const state={bty_origin:"ht"};
+  const day=enter(scene,12,state);
+  assert(day.city_day && !day.military_camp_ambience);
+  assert(day.wind_against_stone_creeking_timber_distantsound_needstobelayerd);
+  advance(25);
+  assert(played.at(-1).url.includes("town_steps_"));
+  const night=enter(scene,23,state), count=played.length;
+  assert(night.hill_breeze_stone && !night.military_camp_ambience && !night.city_day);
+  advance(150);
+  assert.strictEqual(played.length,count);
 }
 for(const [scene,extra] of [["Langston/pickled_hen",{}],["alderford/factors_hall",{}],[ht+"hartwell_trades_row",{shop_open:"htsmith"}],[ht+"one_door_too_many",{scenery_subplace:"hartwell_mimic_cellar"}]]){
   enter(scene,10,extra);
@@ -244,7 +414,46 @@ for(const [origin,style] of [["ht","merchant"],["af","rough"],["nv","coaching"],
 }
 assert(enter(port,22,{scenery_subplace:"generic_tavern_inn"}).inn_rough);
 assert(enter("Langston/wolves_of_langston_chapter_1",10,{scenery_subplace:"langston_pickled_hen_funeral"}).crowded_tavern===1);
-assert(!enter(ht+"golden_press",10,{scenery_subplace:"ht_gp_yard"}).inn_merchant);
+for (const [scene,scenery_subplace] of [
+  [ht+"golden_press","ht_gp_yard"],[ht+"room_fours_baggage","rb_yard"],
+  ["timbermouth/split_pine_inn","tm_inn_yard"],["alderford/drowned_oar","af_oar_stable_yard"],
+  ["port_valen/port_valen_middle_ward","mw_inn_stable_yard"],["stable_yard",""]
+]){
+  const state={scenery_subplace,weather_wet:true,horse_rate:2};
+  const mix=enter(scene,10,state);
+  assert(mix.stable_stalls && mix.city_day && !mix.inn_merchant && !mix.quiet_tavern,scene);
+  assert.strictEqual(mix.weather_rain,0.6);
+  const night=enter(scene,23,state);
+  assert(night.city_night && night.stable_stalls>0 && night.stable_stalls<mix.stable_stalls);
+}
+assert(enter("stable_yard",12,{horse_rate:1}).generic_village);
+assert(enter("Langston/fallowmere/grey_gander",12,{scenery_subplace:"fallowmere_grey_gander_yard"}).stable_stalls);
+enter(ht+"golden_press",12,{scenery_subplace:"ht_gp_yard"});
+advance(25);
+assert(/stable_(hooves|tack)|farm_horse/.test(played.at(-1).url));
+assert(enter(ht+"golden_press",12).inn_merchant && played.at(-1).paused);
+{
+  const civic="port_valen/port_valen_civic_heights", nave={scenery_subplace:"civic_cathedral_nave"};
+  const day=enter(civic,12,nave);
+  assert(day.sacred_nave && !day.city_indoor);
+  assert(enter(civic,12,{...nave,day_of_week:"Hallowday"}).sacred_nave>day.sacred_nave);
+  advance(25);
+  assert(/sacred_(steps|pew)/.test(played.at(-1).url));
+  const n=played.length;
+  assert(enter(civic,23,nave).sacred_nave<day.sacred_nave && played.at(-1).paused);
+  advance(150);
+  assert.strictEqual(played.length,n);
+  const side=enter(civic,12,{scenery_subplace:"civic_saint_althea_chapel"});
+  assert(side.sacred_nave && !side.river_current_stream);
+  assert(enter("alderford/chapel").river_current_stream);
+  assert(enter("prologue/alderford",12,{scenery_subplace:"prologue_chapel"}).sacred_nave);
+  assert(enter(civic,12,{scenery_subplace:"civic_cathedral_exterior"}).city_day);
+  assert(!enter("Langston/wolves_of_langston_chapter_6",12,{scenery_subplace:"langston_true_sun_temple_rotunda"}).sacred_nave);
+}
+for(const key of ["stable_tack","stable_hooves","sacred_pew","sacred_steps"]) for(let i=1;i<=4;i++){
+  const name=key+"_"+i;
+  assert(w.AMBIENCE_FILES.includes(name) && fs.existsSync(path.join(root,"ambience",name+".ogg")));
+}
 assert(!enter(ht+"golden_press",10,{ambience_force_kind:"none"}).inn_merchant);
 const hallKeys=["tankard","bench","dishes","laugh","hearth","door","dice","steps"];
 for(const key of hallKeys) for(let i=1;i<=4;i++){
@@ -295,9 +504,10 @@ vm.runInNewContext(fs.readFileSync(path.join(root,"web/mygame/overworld-data.js"
 const walk="footsteps_or_wagon_or_horse_pc_layered", world="overworld/overworld", camp="overworld/camp";
 let routes=0;
 for(const [ow_pos,node] of Object.entries(w.Overworld.nodes)){
-  if(!["road","woodroad","forest","plains"].includes(node.kind)) continue;
+  if(!["road","woodroad","forest","plains","hills"].includes(node.kind)) continue;
   const state={ow_pos,ow_on:true,current_district:"overworld"};
-  const layer={road:node.also==="hills"?"hill_breeze_grass":"wild_verge",woodroad:"wood_edge",forest:"wood_holt",plains:"wild_meadow"}[node.kind];
+  const hills={sj:"wild_ravine",gg:"wild_ravine",rf:"wild_ridge",sh:"wild_ridge",hm:"hill_breeze_grass"};
+  const layer={road:node.also==="hills"?"hill_breeze_grass":"wild_verge",woodroad:"wood_edge",forest:"wood_holt",plains:"wild_meadow",hills:hills[ow_pos]}[node.kind];
   const day=enter(world,11,state);
   assert(day[layer] && day[walk] && !day.horseback_travel,node.name);
   if(node.kind==="woodroad") assert(day.forest_day>day.grassland_openfields_meadows_daytime);
@@ -305,7 +515,7 @@ for(const [ow_pos,node] of Object.entries(w.Overworld.nodes)){
   assert(ride[layer] && ride.horseback_travel && !ride[walk],node.name);
   const rest=enter(camp,22,{...state,has_horse:true});
   assert(rest[layer] && !rest.horseback_travel && !rest[walk],node.name);
-  if(["r2","ar2","ua","ln","dl"].includes(ow_pos)) assert(rest.river_current_stream,node.name);
+  if(["r2","ar2","ua","ln","dl","gg"].includes(ow_pos)) assert(rest.river_current_stream,node.name);
   assert.deepStrictEqual(enter("calendar",22,{...state,choice_subscene_stack:[{name:camp}]}),rest);
   const storm=enter(world,11,{...state,weather_severity:3,weather_wet:true});
   assert(!storm[layer] && storm.weather_storm);
@@ -324,15 +534,85 @@ for(const [pos,h,keys] of [["lf",10,["woodpecker","brush","wings"]],["ln",22,["o
   advance(80);
   assert.strictEqual(played.length,start+1);
 }
-for(const key of ["lark","wings","brush","owl","woodpecker"]) for(let i=1;i<=4;i++){
+const swamp={ow_on:true,ow_pos:"bx"};
+assert(enter(world,10,swamp).marshland_ambience_wind_birds_shallowwater_reeds);
+assert(enter(camp,22,swamp).marshland_night_crickets_shallowwater_ambience);
+for(const [pos,hour,cold,allowed] of [
+  ["bx",11,false,/shore_ducks|wild_(reeds|wings)/],["bx",22,false,/wild_(frogs|reeds)/],
+  ["r2",23,true,/wild_reeds/],["hm",10,false,/farm_sheep/],
+  ["sj",12,false,/wild_(raven|scree)/],["rf",22,false,/wild_scree/]
+]){
+  const state={ow_on:true,ow_pos:pos,weather_cold:cold};
+  const start=played.length;
+  enter(camp,hour,state);
+  advance(40);
+  assert.strictEqual(played.length,start+1,pos);
+  assert(allowed.test(played.at(-1).url),pos);
+  enter(camp,hour,{...state,weather_severity:3,weather_wet:true});
+  assert(played.at(-1).paused);
+  advance(80);
+  assert.strictEqual(played.length,start+1);
+}
+const arch=enter("overworld/valen_reach_alyndra",12,{scenery_subplace:"grey_river_gorge_arch"});
+assert(arch.wild_ravine && arch.river_current_stream);
+for(const key of ["lark","wings","brush","owl","woodpecker","frogs","reeds","raven","scree"]) for(let i=1;i<=4;i++){
   const name="wild_"+key+"_"+i;
+  assert(w.AMBIENCE_FILES.includes(name) && fs.existsSync(path.join(root,"ambience",name+".ogg")));
+}
+const pitch={ow_on:true,ow_pos:"cp",has_horse:true,has_camp_kit:true,has_tinderbox:true};
+for(const flag of ["has_tinderbox","known_fire_bolt","known_prestidigitation","ow_camp_fire_shared"]){
+  const fire={ow_on:true,ow_pos:"cp",[flag]:true};
+  assert.strictEqual(enter(camp,22,fire).camp_fire,0.42);
+  assert.strictEqual(enter(camp,22,{...fire,known_control_flames:true}).camp_fire,0.29);
+}
+assert(!enter(camp,22,{ow_on:true,ow_pos:"cp",known_control_flames:true}).camp_fire);
+for(const [scene,extra] of [
+  ["calendar",{choice_subscene_stack:[{name:camp}]}],
+  ["overworld/travel_events",{ow_event_id:"share_fire"}],
+  ["overworld/travel_events",{ow_event_id:"camp_beasts"}],
+  [world,{ow_camp_locked:true,ow_camp_ok:true,locked_ow_camp_page_id:8,page_id:8}]
+]){
+  const mix=enter(scene,22,{...pitch,...extra});
+  assert(mix.camp_fire && !mix.horseback_travel && !mix[walk]);
+}
+for (const [state,allowed] of [
+  [{has_tinderbox:true},/hall_hearth/],
+  [{has_camp_kit:true},/camp_(canvas|bedding)/],
+  [{has_horse:true,weather_wet:true},/camp_horse_breath/],
+  [{has_horse:true},/camp_horse_(breath|graze)/]
+]){
+  enter(camp,22,{ow_on:true,ow_pos:"cp",...state});
+  const start=played.length;
+  advance(27);
+  assert.strictEqual(played.length,start+1);
+  assert(allowed.test(played.at(-1).url));
+  const road=enter(world,22,pitch);
+  assert(played.at(-1).paused && !road.camp_fire && road.horseback_travel);
+}
+const forestStart=played.length;
+enter(camp,22,{...pitch,ow_pos:"lf"});
+let lastCue=-Infinity;
+for(let i=0;i<180;i++){
+  const before=played.length;
+  advance(1);
+  if(played.length>before){
+    assert(now-lastCue>=12000);
+    lastCue=now;
+    played.at(-1).ended=true;
+  }
+}
+const heard=played.slice(forestStart).map(el=>el.url);
+assert(heard.some(u=>/camp_|hall_hearth/.test(u)) && heard.some(u=>/wild_|wood_branch/.test(u)));
+assert(!enter(camp,22,{...pitch,combat_engaged:true}).camp_fire);
+for(const key of ["canvas","bedding","horse_graze","horse_breath"]) for(let i=1;i<=4;i++){
+  const name="camp_"+key+"_"+i;
   assert(w.AMBIENCE_FILES.includes(name) && fs.existsSync(path.join(root,"ambience",name+".ogg")));
 }
 const count=played.length;
 enter(camp,23,{ow_on:true,ow_pos:"cp"});
 advance(150);
 assert.strictEqual(played.length,count);
-for(const args of [["Langston/fallowmere/grey_gander",12,{combat_engaged:true}],["Langston/wolves_of_langston_chapter_1",12,{scenery_subplace:"langston_pickled_hen_funeral"}],[ht+"golden_press",12,{scenery_subplace:"ht_gp_yard"}],["harwick/esthorpe/esthorpe",12,{weather_severity:3,weather_wet:true}],["hartwell/oxworth/oxworth",12,{ambience_force_kind:"village"}],["timbermouth/barleycross/pellam_farm",12,{scenery_subplace:"pellam_cottage"}]]) {
+for(const args of [["Langston/fallowmere/grey_gander",12,{combat_engaged:true}],["Langston/wolves_of_langston_chapter_1",12,{scenery_subplace:"langston_pickled_hen_funeral"}],[ht+"golden_press",12,{scenery_subplace:"ht_gp_yard",weather_severity:3}],["harwick/esthorpe/esthorpe",12,{weather_severity:3,weather_wet:true}],["hartwell/oxworth/oxworth",12,{ambience_force_kind:"village"}],["timbermouth/barleycross/pellam_farm",12,{scenery_subplace:"pellam_cottage"}]]) {
   enter(...args);
   advance(150);
   assert.strictEqual(played.length,count);

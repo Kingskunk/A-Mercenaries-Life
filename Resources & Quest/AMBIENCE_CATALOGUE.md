@@ -1,0 +1,162 @@
+# Generated scenery ambience
+
+Search this list before commissioning another recording. The names are stems in `ambience/`. A loop uses `.ogg` directly. Each one-shot has four alternative takes, `_1.ogg` through `_4.ogg`. Play a single take at a time.
+
+These descriptions give the intended source and reuse context. Only explicit listening notes describe player feedback. Audition all four takes before assigning a new meaning, especially if the sound could imply an unseen character, danger or player action. For older backgrounds, weather and travel loops see `SOUND` and `OVERLAY` in `web/mygame/ambience.js`. Combat has its own [guide](COMBAT_AUDIO.md).
+
+## Camp
+
+| Stem | Use |
+|---|---|
+| `camp_fire` | Loop of a small outdoor fire. Only while lit. Lower for a banked fire. Use hall_hearth for occasional pops. |
+| `camp_horse_breath` | Resting mount exhaling. **Listening note** ? can sound like a person breathing. Only use with an established horse. Avoid for player exertion, sleepers or as the sole clue that a horse is nearby. |
+| `camp_horse_graze` | Horse feeding on grass. Requires a horse and dry, mild conditions. |
+| `camp_bedding` | Bedroll shifting. Requires camp kit. |
+| `camp_canvas` | Shelter fabric moving. Requires camp kit. |
+
+## Outdoor loops
+
+| Stem | Use |
+|---|---|
+| `hill_breeze_grass` | Wind over grassy uplands and moors. |
+| `hill_breeze_stone` | Exposed stone and quarry settlements. |
+| `shore_pilings` | Water at timber supports. Prefer built waterfronts. |
+| `shore_tide` | Tidal water along the shore. |
+| `wood_edge` | Light canopy near woodland roads and settlements. |
+| `wood_holt` | Denser overhead foliage in deep woods or logging country. |
+| `wild_verge` | Roadside vegetation in open country or on a riverbank. |
+| `wild_meadow` | Open grassland and plains. |
+| `wild_ridge` | Wind on exposed rocky heights. |
+| `wild_ravine` | Air moving through enclosed gorges. |
+
+## Outdoor one-shots
+
+| Stem | Use |
+|---|---|
+| `farm_cart` | Passing rural cart on a lane. |
+| `farm_cow` | Cattle lowing near pasture. |
+| `farm_dog` | Distant domestic barking around inhabited farms, including at night. |
+| `farm_hens` | Daytime poultry in a yard. |
+| `farm_horse` | Horse activity near stables or remount yards. Independent of player ownership. |
+| `farm_quarry` | Stoneworking at an active quarry. |
+| `farm_sheep` | Bleating over grazing land, including the moors. |
+| `shore_ducks` | Waterfowl on sheltered water, rivers or marshes. |
+| `shore_gull` | Gull calls at the coast. |
+| `shore_mooring` | Strain and movement of moored boats at a landing. |
+| `shore_nets` | Fishing gear being handled at a working shore. |
+| `town_patrol` | Passing watch, including night rounds. |
+| `town_smith` | Distant metalwork near an active smithy. |
+| `town_steps` | Passing pedestrians. Avoid syncing to player travel. |
+| `town_trade` | Trading activity on a busy street. |
+| `town_wagon` | Wagon traffic on town streets. |
+| `wood_axe` | Chopping at a working timber site. |
+| `wood_bird` | Daytime woodland bird call, also used on forest roads. |
+| `wood_branch` | Branch movement, suitable after dark. |
+| `wood_fall` | A tree coming down. Rare, restricted to active logging. |
+| `wood_saw` | Sawing during timber work. Respect work breaks. |
+| `wild_brush` | Underbrush rustling. Leaves the source unidentified. |
+| `wild_frogs` | Night calls at marshes and riverbanks. Skip in cold weather. |
+| `wild_lark` | Daytime birdsong over open fields. |
+| `wild_owl` | Nocturnal woodland call. |
+| `wild_raven` | Daytime calls above rocky ground. |
+| `wild_reeds` | Waterside vegetation rustling, including cold nights. |
+| `wild_scree` | Loose stones shifting on steep slopes. |
+| `wild_wings` | Brief wingbeats across multiple habitats. |
+| `wild_woodpecker` | Daytime drumming in wooded terrain. |
+
+## Inns
+
+Each pair gives a common-room loop and its muffled guest-room counterpart. Choose the same establishment upstairs and downstairs.
+
+| Hall | Upstairs | Setting |
+|---|---|---|
+| `inn_rural` | `inn_rural_upstairs` | Village inn |
+| `inn_coaching` | `inn_coaching_upstairs` | Roadside stop or town inn |
+| `inn_merchant` | `inn_merchant_upstairs` | Merchant clientele, including Hartwell |
+| `inn_rough` | `inn_rough_upstairs` | Rougher taverns and working districts |
+
+| One-shot | Use |
+|---|---|
+| `hall_bench` | Wooden seating shifting. |
+| `hall_dice` | Dice rolling at a table. |
+| `hall_dishes` | Crockery during meal service. |
+| `hall_door` | Door movement in a public room. |
+| `hall_hearth` | Short fire detail. Also used over a lit campfire. |
+| `hall_laugh` | Occasional laughter among patrons. Avoid solemn scenes. |
+| `hall_steps` | Indoor footsteps, including late at night. |
+| `hall_tankard` | Drinking vessels at a table or bar. |
+
+## Shops and trades
+
+Use the active counter ID and resolved interior together. Several offices and outdoor stalls share shop artwork. Leave those alone. The script controls opening hours. These sounds imply ongoing work, so never use them to signal a successful purchase.
+
+| Stem | Use |
+|---|---|
+| `shop_room` | Loop of a small timber interior with muffled street noise. Mix with city_indoor for goods, herbalist and clothier counters. Forges keep their existing hammering. |
+| `shop_parcel` | Wrapping paper folded round goods on a counter. |
+| `shop_drawer` | Small wooden drawer sliding and closing. Also suitable for a staffed office. |
+| `shop_glass_vials` | Small apothecary bottles touching on a bench. |
+| `shop_mortar` | Pestle grinding dried herbs in a stone bowl. |
+| `shop_cloth` | Wool unfolding across a tailor's table. |
+| `shop_shears` | Tailoring scissors cutting fabric. |
+| `shop_bellows` | A forge bellows pushing air into coals. |
+| `shop_quench` | Hot iron briefly hissing in a water trough. Reserve for active forges. |
+
+## Offices, watch rooms and warehouses
+
+Offices and guardrooms mix the timber interior (`shop_room`) with `city_indoor`. Match the specific room because chapels and other public buildings share the civic background. Office work stops after hours. The watch keeps a night shift.
+
+| Stem | Use |
+|---|---|
+| `office_quill` | A pen scratching out a few lines on parchment. Use at active clerks' desks and public counters. |
+| `office_ledger` | A thick account book page turning. Also suits quiet private offices. |
+| `office_papers` | A stack of documents tapped square on a desk. |
+| `guard_keys` | Iron keys shifting on a guard's belt. Avoid using as confirmation that a lock opened. |
+| `guard_mail` | Chainmail rings and leather shifting as a guard moves. Avoid empty posts and outdoor notice boards. |
+| `warehouse_room` | Hollow storeroom loop with faint air in the rafters. Suitable for empty lofts and storage vaults. The Cargo Quay night watch adds shore_pilings for water under the dock. |
+| `warehouse_beam` | Occasional timber creak as a building settles. Use sparingly overhead in stores and lofts. Keep out of underground and pre-reveal rooms where noises could hint at danger. |
+
+## Homes and private rooms
+
+Choose a profile in `homes` by the room the story actually shows. Retain local details such as Talia's river and Janna's waterwheel. Private bedrooms stay quiet and rented inn rooms keep their own upstairs mix. The manor layers the existing distant household recording at low volume.
+
+| Stem | Use |
+|---|---|
+| `home_room` | Loop of still air in a small enclosed room. Suitable on its own for a deserted cottage or with faint outdoor sound in occupied homes. |
+| `home_hearth` | Loop of low embers in a domestic fireplace or warm stove. Use only with evidence of a fire. Greybank has cold ash, Rennick's grate is cold and a fitted grate at Lantern Lane alone does not imply a lit fire. |
+| `home_floorboard` | One board settling. Sparse structural creak, including at night. Avoid earthen floors and scenes where an unexplained sound could signal danger. |
+| `home_crockery` | A single earthenware cup set on a table. Daytime detail for inhabited rooms, quieter than tavern dishes. |
+| `home_chair` | A wooden kitchen chair shifting across the floor. Use around occupied tables only. |
+
+## Stable yards
+
+Town yards use city day and night backgrounds. Village yards use village backgrounds. Both remain outdoors in rain. Horses can belong to other guests. Reserve camp_horse sounds for the player's own mount.
+
+| Stem | Use |
+|---|---|
+| `stable_stalls` | Covered stalls with straw rustling and horses feeding. Continuous background under the open yard, quieter at night. |
+| `stable_hooves` | Stationary horse shifting weight on cobbles. Town yards only. Avoid for riding or walking travel. |
+| `stable_tack` | Hanging bridle leather and a small buckle moving. Suitable for town and village stalls. Reuse farm_horse for daytime horse activity. |
+
+## Cathedral and chapels
+
+Port Valen's side chapel carries a little of the nave through the arch. Alderford's smaller chapel adds the muffled river instead. Keep the True Sun temple and Ashstone Barrow on their intentionally quiet backgrounds.
+
+| Stem | Use |
+|---|---|
+| `sacred_nave` | Spacious, hushed stone interior with distant movement. Strongest during Hallowday services, subdued overnight. |
+| `sacred_steps` | Distant shoes echoing on stone in the occupied cathedral. Avoid for player movement. |
+| `sacred_pew` | A wooden pew shifting under a worshipper. Keep out of sleeping areas, overnight vigils and empty ruins. |
+
+## Fort yards and watches
+
+| Stem | Use |
+|---|---|
+| `fort_courtyard` | Quiet open courtyard with air against walls and banners. Layer local wind at staffed forts, gatehouses and their boards. Reduce at night. |
+| `fort_shield_drill` | A few soft practice blows on a wooden shield at a distance. Only during the militia drill at Fellgate or the men-at-arms drill at Carrowmark. Avoid night watches, maps and bounty boards. |
+
+The four daytime yard descriptions rotate by hour. Keep `fortScenes` in sync with the fort scenes. The original `military_camp_ambience` has prominent sword clashes. Reserve it for active military settings such as the Carrion training compound. Overnight bivouacs use camp_fire with the local marsh or gatehouse wind. Hartwell Keep keeps its quieter ridge and distant town mix.
+
+## Adding or reusing sounds
+
+Name the audible source before its action when ambiguous. Record the setting, prerequisites and listening concerns here. Reuse the existing stem across settings via the prefix selection in `tickAccent`. Check the scene profile and time pools before enabling it. After adding or renaming runtime files, run `node tools/make_ambience.js --manifest-only` and `node tools/test_farm_ambience.js`. Update any local listening pages that construct the old name.

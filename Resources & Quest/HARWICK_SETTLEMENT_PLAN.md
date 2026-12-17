@@ -1,0 +1,159 @@
+# Harwick Settlement Plan
+
+**Status: DRAFT, 2026-12-17. Nothing here is canon until the designer approves it.**
+
+Harwick is the seat of the Viscounty of Harwick (House Reyner) under Countess Avelina Gault. It is a town of about 2,000, the second Vale town after Hartwell. Its map tile `hk` already exists, but nothing can be entered from it yet. Sources: `WESTERN_VALE_NOBILITY_PLAN.md` (House Reyner, Thorne, the villages, trade table), `overworld-data.js` (`hk`), and the village scenes in `scenes/harwick/`.
+
+Lines marked **(invented)** are new detail proposed here. Lines marked **(decide)** are questions for the designer.
+
+---
+
+## 1. What is already fixed
+
+- **Size and rank:** town, pop. 2,000, viscounty seat. `market_defs.json` lists it as "a border market town".
+- **Trade:** wool cloth (major, woven from Caldby's fleece) and leather (major, tanned from Vale hides, including Oxworth's).
+- **Map text:** a plain, solidly walled market town on rising ground. Timber and grey stone, little ornament, tannery smell on the wind, yards busy with weavers and tanners.
+- **Roads:** Caldby 7 mi, Esthorpe 6 mi, Addercombe 6 mi, the Mossway junction (`rn7`) 6 mi, the Scar Hills 4 mi of rough ground to the south.
+- **House Reyner:**
+  - Viscount Baldric Reyner: soldierly, three generations of border service. His grievance is that the Crown castles (Carrowmark, Dennholt) are filled with his levies but answer to Dunmow.
+  - Viscountess Isabel Reyner, born Veyre of Barolo, Lucan's sister.
+  - Garreth Reyner, the unmarried heir. The Falwick match is the obvious one; Baldric privately prefers Elinor Thorne.
+  - Lord Aldric Penn of Pennborough, Baldric's cousin and castellan. The Crown castles draw their men from his garrison.
+- **Already said in other scenes, so Harwick must match it:**
+  - The town has a quartermaster who takes carts and mules from Caldby at shearing time, a clerk who keeps the muster rolls and levy slips, and a bailiff who works at the gatehouse. Colm Wetherby once sat on the gatehouse steps until the bailiff gave back six mules.
+  - The Viscount's court hears serious crime sent up from Addercombe's manor court.
+  - Harwick wool buyers take pledged clips. Raw hides come up from Oxworth to Harwick's tanneries.
+  - A Harwick bowyer trained Orla Finch.
+  - "Corby of Harwick" won the last Esthorpe archery tourney.
+  - Dennholt's old taproom landlord retired to Harwick.
+  - Courier dispatches and road work for the three villages come out of Harwick.
+
+### Border correction
+
+The Vale has one mountain pass, the Iron Gap. Carrowmark guards it, and Carrowmark answers to Dunmow, not to Reyner. So Harwick holds no pass. Its role is to raise and train the men the Crown castles use. That is the whole of Baldric's grievance.
+
+Captain Shaw's line in `hartwell_keep.txt:229` ("holding mountain passes against Stenmark") contradicts this and needs a one-line fix (see section 7).
+
+---
+
+## 2. Identity: what makes Harwick not Hartwell
+
+| | Hartwell | Harwick |
+| --- | --- | --- |
+| Money | Rich, trade money, oil pressing | Cash-poor, proud, in debt |
+| Look | Climbing cobbled streets, a compact keep, merchant townhouses | Plain wall, low timber and grey stone, working yards, little ornament |
+| Who runs the town | The Hall and its steward, contracts and road warrants | The muster: quartermaster, clerk, bailiff. Town business is levy business. |
+| Smell and noise | Oil presses, market bustle | Tan pits, looms, drill calls from the muster field |
+| Attitude | Looks down on Harwick's debt-ridden pride | Looks down on Hartwell's trade money |
+
+**(invented)** The town's rhythm follows the muster calendar. In muster season the streets fill with recruits from the villages, the inn is full, and carts and mules crowd the gate. Out of season it is a quiet wool-and-leather town with too few young men in it.
+
+---
+
+## 3. Places (a town has a handful)
+
+Six places, one fewer than Hartwell. Every town needs a notice board, an inn and a way out (`CONTENT_WORKFLOW.md` 2.1). Here those are Harwick Hall, the Grey Ram and the road gate.
+
+### 3.1 Harwick Hall (the civic hall: notice board, clerks, bailiff, muster office)
+
+The town's civic hall, the same role as Hartwell Hall and Langston Hall. Anything a town hall does elsewhere happens here too: the Contract Board, clerks' business and future civic services such as property. Harwick's own flavour is that much of the hall's business is levy business.
+
+- **Look (invented):** a plain two-storey hall of grey stone on the market square, with little ornament.
+- **Main chamber:** the clerks' counter and the Contract Board (courier dispatches and road work for the villages).
+- **The bailiff's desk:** **Bailiff Mabry Hadley (invented)**, a human woman in her fifties, keeps the town's order, its lockup and its board. She is the bailiff Colm faced down over the mules.
+- **The muster office (a side room):** the muster clerk (unnamed) and **Quartermaster Bertram Heddle (invented)**, a dwarf and retired sergeant who counts carts, mules and men. He isn't a villain: Reyner gives him a muster quota and too few beasts to fill it. He gives his name once if the player goes in.
+- **The lockup:** a short row of cells under the hall. The Forts and Jails plan's town jail (prisoners and proof for full pay) would go here when that engine is built.
+- Indoors. Open Morning to Afternoon; shut at dusk, at night, in dangerous weather and on the rest day, the same as Hartwell Hall.
+- **The gatehouse** stays scenery: guards at the arch and the steps where Colm sat. It isn't a place on the menu.
+
+### 3.2 The Grey Ram (inn): **(invented)**
+
+A long, low inn inside the gate, with a big yard for carters and wool wagons. Packed at muster time, half empty in the off season.
+
+- Always open. It is the storm shelter (`QUEST_DESIGN_RULES.md`, Severe Weather Shelter).
+- Rooms, meals, water, waiting. The kitchen opens to the player after the keeper's quest, if one is ever written (**decide**).
+- **Innkeeper Agnes Ashby (invented):** human woman, forties, a weaver's widow who married into the inn. Blunt, and fond of the levy boys, whom she feeds on credit the Viscount is slow to repay.
+- **Background regulars, not new people:** Dennholt's retired landlord drinks here; Corby of Harwick could be met here (**decide** whether Corby becomes a named person).
+
+### 3.3 Harwick Market (trade hub `hk_market`)
+
+A market square inside the wall with a covered cloth hall on one side, where wool cloth is measured and sealed, and hide wagons unloading at the other end.
+
+- Outdoors. Shut at night, on the rest day and in severe weather, button still shown with the reason.
+- The trade hub already exists as data (`market_defs.json` `hk`); this place gives it a door.
+- Unnamed stallholders and a cloth-sealer. **(invented):** the cloth-sealer stamps every bolt with the Reyner seal for a fee, one of the Viscount's few reliable incomes.
+
+### 3.4 The Yards (trades lane, sub-hub like Hartwell's Tradesmen's Row): **(invented)**
+
+The lane below the wall where the tan pits and weaving sheds sit, downwind of the rest of the town. Three shops to start, each with its own named keeper, and room for more later. Shops are spread so that each sells its own kind of goods, and each buys what it sells.
+
+| Shop | Sells | Keeper (invented) |
+| --- | --- | --- |
+| **Coyle's bow shop** | Bows, bowstrings, arrows | **Ned Coyle**, old human bowyer, the man who trained Orla Finch. Speaks of her as "the one who left". |
+| **The saddlery** | Leather armour, belts, pouches, saddlery, tack | **Joan Prowse**, half-orc leatherworker who buys hide straight off the tan-yard. |
+| **The cloth shed** | Wool cloaks, blankets, heavy wool clothing | **Hal Kettering**, halfling master weaver with more looms than hands to work them, because the muster takes his apprentices. |
+
+**(decide)** Which gear each shop stocks is a separate step: check `*_REFERENCE.md` for what already exists, and price it by labour and materials.
+
+### 3.5 Reyner Hall (the Viscount's seat and court): **(invented)**
+
+An old fortified hall on the high ground at the top of the town. Not a castle: a thick-walled stone hall with a tower at one end and a walled yard. Plainer than Hartwell Keep, and in need of repair (patched roof, empty stalls).
+
+- The great hall is the Viscount's court: serious crime, levy disputes, appeals.
+- The player can reach the outer yard and the court on court days. The family rooms are closed until a quest or standing opens them.
+- **People:** Baldric, Isabel and Garreth live here. **(decide)** Does any of them meet the player on a first visit, or only a steward at the door? Recommend a steward at first (unnamed), with the family reserved for a quest.
+
+### 3.6 The Muster Field (outside the wall): **(invented)**
+
+Open ground below the town where the levy drills: archery butts, a pike line, a horse ring. Busy in muster season, used by the town's young men and archers the rest of the year.
+
+- Outdoors, with the full sky layer. Shut at night and in severe weather.
+- A place to watch, not a shop. It is the natural home for a future training or sparring hook, and where Corby could be found practising.
+- **(decide)** Keep it, or fold it into the hub's street layer and drop to five places.
+
+---
+
+## 4. Lord Aldric Penn and Pennborough (decide)
+
+Pennborough appears only in the nobility plan, with no tile or place. Options:
+
+1. **Recommended:** Penn commands Harwick's own garrison and walls; Pennborough is his family's land a short ride away, not a map tile. He is met in the town (at Harwick Hall or Reyner Hall), not at a separate seat.
+2. Pennborough is a separate fort tile near Harwick (more map work; it would compete with Carrowmark and Dennholt for the same role).
+
+---
+
+## 5. Technical setup (from `CONTENT_WORKFLOW.md` section 2)
+
+- Tile `hk` (exists). Scene folder `web/mygame/scenes/harwick/harwick/`. Label prefix `hk_` (unused).
+- Weather: add `harwick: "vale"` to `DISTRICT_ZONE` in `overworld-data.js`.
+- Door from the map: an option under `*if (ow_pos = "hk")` in `overworld/overworld.txt`.
+- Hub: copy `hartwell/oxworth/oxworth.txt`'s shape (`hk_arrive`, `hk_enter`, `hk_header`, `hk_layers`, `hk_return`, `hk_menu`, `hk_walk_time`).
+- Lorebook: a Harwick place entry and an entry per keeper, in `lorebook-harwick.js`. There is no lorebook entry yet for Harwick, House Reyner or Baldric, so those need writing too.
+- **Art:** there is no `Harwick_Day/Night` art. Until there is, the tile and hub need an `ALIAS` in `scenery.js` and `ambience.js` (Hartwell's hub currently borrows Langston's). **(decide)** Generate Harwick art (town wall, Harwick Hall, Reyner Hall, the Yards), or alias to the generic town street for now.
+
+---
+
+## 6. Suggested build order (one piece at a time)
+
+1. Approve this plan (places, names, Pennborough).
+2. Hub + map door + weather zone (`harwick.txt`, the place, sky and street layers).
+3. The Grey Ram (inn: needed for the storm shelter rule).
+4. Harwick Hall (notice board: the third required service).
+5. Harwick Market.
+6. The Yards and its three shops (gear lists decided first).
+7. Reyner Hall.
+8. The Muster Field (if kept).
+9. Lorebook entries, written alongside each place.
+
+Quests are not in this plan. Natural hooks for later, noted only:
+- The levy's cost to the villages (Caldby's mules, Toby Barker).
+- The cloth seal as income.
+- Agnes Ashby's unpaid credit.
+- Ned Coyle and Orla Finch.
+- The Garreth match.
+
+---
+
+## 7. Fix outside this plan
+
+`web/mygame/scenes/hartwell/hartwell/hartwell_keep.txt:229`: Captain Shaw says Reyner is "holding mountain passes against Stenmark". Proposed replacement for that sentence: "We aren't Viscount Reyner up at Harwick, drilling levies for the Crown castles." It keeps Shaw's contrast (Harwick is about soldiers, Hartwell about wheels) and drops the pass.
