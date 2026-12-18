@@ -1,0 +1,526 @@
+*comment ====================================================================================
+*comment THE GREY RAM (Harwick): a long, low inn just inside the road gate, with a big cobbled yard for carters and wool wagons and a bath house out back. Plan: Resources & Quest/HARWICK_SETTLEMENT_PLAN.md section 3.2.
+*comment Innkeeper: Elspeth Ashby (human woman, forties, a weaver's widow who married into the inn; blunt, fond of the levy boys, whom she feeds on credit the Viscount is slow to repay).
+*comment Always open (severe-weather shelter). Indoors: one muffled weather line only.
+*comment THE BATH (decided 2026-12-18): a soak works like Port Valen's Conduit Baths (port_valen_middle_ward.txt mw_baths_inside): 3 copper, 45 minutes, hygiene reset, Freshly Bathed (+1 CHA for 8h).
+*comment   The bath fires burn Morning to Dusk; at Night and Pre-Dawn the bath button stays on the menu, shut, with the reason. The inn itself never shuts.
+*comment   A night's room includes one free soak: sleeping in a paid room earns it (hk_gr_free_soak), once per room bought (hk_gr_soak_room holds that room's expiry). It lapses when the room does.
+*comment The kitchen stays closed to guests (crafting cook_site_eval "grey_ram"); no quest opens it yet.
+*comment Backdrops: generic_village_inn (hall), generic_village_inn_room (room, hk_gr_room), middle_ward_bathhouse (bath, hk_gr_bath), generic_town_stable (yard, hk_gr_yard).
+*comment ====================================================================================
+
+*label hk_gr
+*set minutes_to_pass 5
+*set time_advance_call_id "hk_gr_walk_1"
+*gosub_scene harwick/harwick/harwick hk_walk_time
+*goto hk_gr_hall
+
+*comment The room and its free soak run out together. Called at the top of every page here, so a lapsed room never shows as live.
+*label hk_gr_expire
+*temp gr_exp_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
+*if (gr_exp_now >= hk_gr_bunk_until)
+  *set hk_gr_bunk_active false
+  *set hk_gr_free_soak false
+*return
+
+*label hk_gr_hall
+*set scenery_subplace "hk_gr_hall"
+*gosub_scene crafting cook_site_set "grey_ram"
+*gosub hk_gr_expire
+*temp gr_first false
+*if (not(hk_gr_seen))
+  *set gr_first true
+*set hk_gr_seen true
+*temp gr_state "day"
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set gr_state "night"
+*elseif (time_period = "Morning")
+  *set gr_state "morning"
+*elseif (time_period = "Dusk")
+  *set gr_state "dusk"
+*temp gr_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
+
+[b]◈ THE GREY RAM[/b]
+*line_break
+*gosub hk_gr_layers
+
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. The water butt by the kitchen door holds fresh water.
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  *if ((((gold * 100) + (silver * 10)) + copper) >= 3)
+    # [3 Copper Bits] Buy a pork and leek pie with mashed turnip. [~20 min]@{show_stat_hints  [+3 Temp HP, +1 CON for 4h]|}
+      *set tavern_item_cost_copper 3
+      *goto hk_gr_pie
+  *if ((((gold * 100) + (silver * 10)) + copper) >= 2)
+    # [2 Copper Bits] Buy a jug of brown ale. [~10 min]@{show_stat_hints  [+1 CHA for 4h]|}
+      *set tavern_item_cost_copper 2
+      *goto hk_gr_ale
+  *if ((((not(hk_gr_asked_self)) or (not(hk_gr_asked_levy))) or (not(hk_gr_asked_town))) or (not(hk_gr_asked_bath)))
+    # Go over to the hearth and talk with @{(met_elspeth) Elspeth|the innkeeper}.
+      *goto hk_gr_talk
+  *if (hk_gr_bunk_active)
+    # Climb the stair to your room.
+      *goto hk_gr_bunk
+  *elseif ((((gold * 100) + (silver * 10)) + copper) >= hk_gr_rate_copper)
+    # [${hk_gr_rate_copper} Copper Bits] Take a room upstairs for 24 hours, with a soak in the morning.
+      *gosub hk_gr_take_room
+      *goto hk_gr_bunk
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    *selectable_if (false) # Go out back to the bath house. (The bath fires are out until morning.)
+      *goto hk_gr_hall
+  *else
+    # Go out back to the bath house.
+      *goto hk_gr_bath
+  # Step out into the yard.
+    *goto hk_gr_yard
+  # Step back out onto Harwick's main street.
+    *goto_scene harwick/harwick/harwick hk_return
+
+*comment Paying for a room. Shared by the hall and the after-meal menu.
+*label hk_gr_take_room
+*temp gr_room_now (((campaign_day * 1440) + (clock_hour * 60)) + clock_minute)
+*if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+  *set currency_add_amount (0 - hk_gr_rate_copper)
+  *gosub_scene economy currency_add
+  *set currency_txn_locked true
+  *set locked_currency_txn_page_id page_id
+*set hk_gr_bunk_active true
+*set hk_gr_bunk_until (gr_room_now + 1440)
+*set hk_gr_free_soak false
+You put the copper on the end of the nearest table. "A room for the night."
+
+@{(met_elspeth) Elspeth|The innkeeper} scoops the coins into her apron pocket and takes an iron key off a nail by the stair. "Top of the stair, second door. It's yours until this hour tomorrow. Sleep in it and the bath's free in the morning. You'll want it, by the look of you."
+*return
+
+*comment ── LAYERS: matches Generic_Village_Inn_Day.png.
+*label hk_gr_layers
+*gosub hk_gr_place
+*gosub hk_gr_sky
+*gosub hk_gr_street
+*return
+
+*comment ── LAYER 1: PLACE ── Fixed geography and smell.
+*label hk_gr_place
+*if (gr_first)
+  The Grey Ram's common room runs long and low under dark beams, its walls plastered between the timbers. Heavy plank tables and benches stand in rows on a floor of worn flagstones. On the left a wide stone hearth holds a fire and a black iron pot hanging over it. Small leaded windows let in a little light, cloaks hang drying on pegs along the wall, and a timber stair climbs to the rooms at the back. At the far end, a door that mostly stands open looks out on the yard. The room smells of woodsmoke, wet wool, and pork fat, with a faint warm dampness drifting in from the bath house out back.
+*else
+  The Grey Ram's long common room stretches from the hearth and its hanging pot past the plank tables to the stair and the door onto the yard.
+*return
+
+*comment ── LAYER 2: SKY ── One muffled indoor weather line plus damp floor memory.
+*label hk_gr_sky
+*if (weather_severity >= 3)
+  The yard door is barred and the shutters are fastened. Wind booms in the chimney, and the fire leans and roars with every gust.
+*elseif (weather = "Rain")
+  Rain runs down the small leaded panes, and wet cloaks steam on the pegs by the fire.
+*elseif (weather = "Fog")
+  Fog stands grey against the leaded windows, and the hearth gives most of the light.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Snow gathers in the corners of the leaded panes, and the benches nearest the fire are taken first.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  The windows are black. The firelight reaches halfway down the room and leaves the far tables in shadow.
+*elseif (time_period = "Dusk")
+  The last daylight comes thin through the leaded windows, and someone is lighting the candles on the tables.
+*else
+  Daylight comes through the yard door and the small windows and lies in pale squares across the flagstones.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  The flagstones by the door are tracked with mud from the yard.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  A few wet bootprints lead in from the yard door.
+*return
+
+*comment ── LAYER 3: STREET ── Elspeth Ashby introduces herself once on the first visit.
+*label hk_gr_street
+*if (gr_first)
+  *set met_elspeth true
+  A broad, solid human woman in her forties is stirring the pot at the hearth. She has a weathered, freckled face, brown hair going grey under a linen cap, and sharp hazel eyes. Her brown wool dress has its sleeves pushed past the elbow, and a leather apron hangs to her knees.
+
+  She looks you over without stopping the spoon. "Elspeth Ashby. This is my house. Pie and ale are three and two copper. A room is four, and it comes with a soak in the morning. The bath house is out the back and runs while it's light. Don't start a fight in here, and don't bring a blade into the water."
+*else
+  Elspeth is at the hearth with a ladle in her hand. She looks up when you come in and gives you a short nod.
+
+*if (street_life = "empty")
+  Carters and wool men sit close around the fire in damp coats, saying little and waiting for the weather to pass.
+*elseif (gr_state = "morning")
+  Carters eat bread and dripping at the long tables while they argue about the road, and a girl carries towels out the yard door toward the bath house.
+*elseif (gr_state = "dusk")
+  Men from the tanning yards come in with their sleeves still damp, and a few of them go straight out the back to the bath house before they sit.
+*elseif (gr_state = "night")
+  A few carters and levy men drink quietly at the tables near the fire. Elspeth has chalk marks along the end of one beam, and she adds one when a young soldier waves for another jug.
+*elseif (gr_vignette = 1)
+  Two wool merchants sit over a slate covered in chalk figures, counting fleece weights and disagreeing about every number.
+*elseif (gr_vignette = 2)
+  Three young levy men in plain grey tunics share one pie between them and laugh too loudly at a joke none of them will repeat.
+*elseif (gr_vignette = 3)
+  An old man by the hearth tells anyone who will listen about the taproom he used to have up at Dennholt and how nobody there could pour a jug properly after he left.
+*else
+  A carter stamps in from the yard, shouts for ale, and drops onto a bench with his hat still dripping.
+*return
+
+*label hk_gr_pie
+*set tavern_item_hp_heal 0
+*set tavern_item_temp_hp 3
+*set tavern_item_type "food"
+*set tavern_item_buff_name "Pork and Leek Pie"
+*set tavern_item_buff_desc "+1 CON"
+*set tavern_item_buff_stat "con"
+*set tavern_item_buff_bonus 1
+*set tavern_item_buff_minutes 240
+*gosub_scene economy buy_tavern_item
+*set hours_to_pass 0
+*set minutes_to_pass 20
+*set time_advance_call_id "hk_gr_pie"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "exhaustion"
+  *goto_scene death death_screen
+@{(met_elspeth) Elspeth|The innkeeper} sets down a thick wedge of pie on a wooden board, with a heap of mashed turnip beside it. The crust is dark and heavy, and inside it the pork and leeks are hot, salty, and swimming in gravy. It fills you to the belt.
+
+[b][Hearty Meal Eaten: +3 Temporary HP | Pork and Leek Pie (+1 CON for 4 Hours) | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+*goto hk_gr_after_meal
+
+*label hk_gr_ale
+*set tavern_item_hp_heal 0
+*set tavern_item_temp_hp 0
+*set tavern_item_type "drink"
+*set tavern_item_buff_name "Grey Ram Brown Ale"
+*set tavern_item_buff_desc "+1 CHA"
+*set tavern_item_buff_stat "cha"
+*set tavern_item_buff_bonus 1
+*set tavern_item_buff_minutes 240
+*gosub_scene economy buy_tavern_item
+*set hours_to_pass 0
+*set minutes_to_pass 10
+*set time_advance_call_id "hk_gr_ale"
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "exhaustion"
+  *goto_scene death death_screen
+@{(met_elspeth) Elspeth|The innkeeper} fills a clay jug from the cask by the stair and puts it down in front of you. The ale is brown and a little sweet, with a nutty bite at the end, and it goes down easily.
+
+[b][Grey Ram Brown Ale Drunk: +1 CHA for 4 Hours | HP: ${hp_current} / ${hp_max}@{(temp_hp > 0)  (+${temp_hp} Temp HP)|}][/b]
+*goto hk_gr_after_meal
+
+*label hk_gr_after_meal
+*gosub hk_gr_expire
+*choice
+  # Order something else.
+    *goto hk_gr_hall
+  *if ((((not(hk_gr_asked_self)) or (not(hk_gr_asked_levy))) or (not(hk_gr_asked_town))) or (not(hk_gr_asked_bath)))
+    # Go over to the hearth and talk with @{(met_elspeth) Elspeth|the innkeeper}.
+      *goto hk_gr_talk
+  *if (hk_gr_bunk_active)
+    # Climb the stair to your room.
+      *goto hk_gr_bunk
+  *elseif ((((gold * 100) + (silver * 10)) + copper) >= hk_gr_rate_copper)
+    # [${hk_gr_rate_copper} Copper Bits] Take a room upstairs for 24 hours, with a soak in the morning.
+      *gosub hk_gr_take_room
+      *goto hk_gr_bunk
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    *selectable_if (false) # Go out back to the bath house. (The bath fires are out until morning.)
+      *goto hk_gr_hall
+  *else
+    # Go out back to the bath house.
+      *goto hk_gr_bath
+  # Step back out onto Harwick's main street.
+    *goto_scene harwick/harwick/harwick hk_return
+
+*comment ── THE ROOM ── Matches Generic_Village_Inn_Room_Day.png.
+*label hk_gr_bunk
+*set scenery_subplace "hk_gr_room"
+*gosub_scene crafting cook_site_set "grey_ram"
+*gosub hk_gr_expire
+*if (not(hk_gr_bunk_active))
+  *goto hk_gr_hall
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+
+[b]◈ YOUR ROOM: THE GREY RAM[/b]
+*line_break
+The room under the eaves is small and plain. A wooden bed strung with rope stands on the bare plank floor, made up with a rough green wool blanket. A jug and a basin sit on a stand by the little shuttered window, with a stool beside it, a banded chest at the foot of the bed, and pegs on the wall for a cloak.
+
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  Through the floor you can hear the low talk from the common room and, now and then, a bench scraping on the stones.
+*elseif (time_period = "Dusk")
+  The light through the shutter slats is going orange, and smoke from the yard chimneys drifts past outside.
+*else
+  Thin daylight comes through the shutter slats, along with the creak and rumble of wagons in the yard below.
+
+*if (weather_severity >= 3)
+  Wind shoves at the shutter and whistles through the gaps in the eaves.
+*elseif (weather = "Rain")
+  Rain drums on the slates just over your head.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Cold seeps in around the shutter, and the green blanket looks better every minute.
+
+*if (hk_gr_free_soak)
+  Your soak at the bath house is paid for. Tell the man at the desk there that you have a room.
+
+*choice
+  # Train in your room. [~${training_hours} Hours]
+    *gosub_scene character_progression inn_room_training "grey_ram"
+
+    *goto hk_gr_bunk
+  # Bar the door and sleep. [~8 Hours]
+    *goto hk_gr_sleep
+  # Wash at the basin. [~10 min]
+    *goto hk_gr_wash
+  # Go back down to the common room.
+    *goto hk_gr_hall
+  # Step back out onto Harwick's main street.
+    *goto_scene harwick/harwick/harwick hk_return
+
+*label hk_gr_sleep
+*set hours_to_pass 8
+*set minutes_to_pass 0
+*set time_advance_call_id "hk_gr_sleep"
+*gosub_scene calendar advance_time
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*set sleep_location_id "harwick_grey_ram"
+*set sleep_is_shared false
+*set sleep_is_permanent_home false
+*set sleep_is_paid_inn true
+*set sleep_tier_name "none"
+*set sleep_tier_stat1 "none"
+*set sleep_tier_bonus1 0
+*set sleep_tier_stat2 "none"
+*set sleep_tier_bonus2 0
+*gosub_scene calendar resolve_sleep
+*comment A night's room earns one free soak. Fixed-value sets, so a refreshed page cannot earn a second one.
+*if (not(hk_gr_soak_room = hk_gr_bunk_until))
+  *set hk_gr_soak_room hk_gr_bunk_until
+  *set hk_gr_free_soak true
+You drop the bar across the door, pull the green blanket up to your chin, and the rope bed creaks under you as you settle. The noise from below fades, and you sleep.
+*if ((time_period = "Morning") or (time_period = "Pre-Dawn"))
+  You wake to wagon wheels in the yard and someone below stoking the bath house fires. You feel rested.
+*elseif (time_period = "Dusk")
+  You wake to the sound of the common room filling up for the evening. The stiffness of the road is gone.
+*elseif (time_period = "Night")
+  You wake in the dark to a quiet house and the call of the watch on the wall. Your tiredness has cleared.
+*else
+  Daylight is coming through the shutter when you wake, and the yard below is busy. Your head is clear.
+*if (not(sleep_gear_note = ""))
+  *line_break
+  ${sleep_gear_note}
+The room is yours until this hour tomorrow.
+*goto hk_gr_bunk
+
+*label hk_gr_wash
+*set hours_to_pass 0
+*set minutes_to_pass 10
+*set time_advance_call_id "hk_gr_wash"
+*gosub_scene calendar advance_time
+*set minutes_since_wash 0
+*set hygiene_stage "Clean"
+*gosub_scene calendar update_hub_condition
+You pour cold water from the jug into the basin and scrub the road off your face, neck, and hands with a lump of grey soap.
+*line_break
+[b][🧼 Washed Up: Hygiene Restored to Clean][/b]
+*goto hk_gr_bunk
+
+*comment ── THE BATH HOUSE ── Out back across the yard. Matches Middle_Ward_Bathhouse_Day.png (shared with Port Valen's Conduit Baths).
+*comment The fires burn Morning to Dusk. A soak can run past dusk into the night, so the page checks the hour every time it is shown.
+*label hk_gr_bath
+*gosub hk_gr_expire
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  The young man who minds the bath house is raking out the boiler fires. "Fires are out," he says. "Come back in the morning." You go back across the yard to the common room.
+
+  *goto hk_gr_hall
+*set scenery_subplace "hk_gr_bath"
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*temp gr_bath_first false
+*if (not(hk_gr_bath_seen))
+  *set gr_bath_first true
+*set hk_gr_bath_seen true
+
+[b]◈ THE GREY RAM: BATH HOUSE[/b]
+*line_break
+*if (gr_bath_first)
+  Across the yard, a low door opens into a long whitewashed room full of steam. Wooden tubs stand in a row, each behind a hanging linen screen, and brass spouts over them carry hot water from big copper boilers at the far end. Stone benches line the walls, the flagstone floor is wet and slopes to iron drains, and clean towels are stacked on a shelf by the door. Beside a small desk, a wooden rack holds the knives and belts of the people in the water. The room smells of hot copper, wet wood, and lye soap.
+*else
+  The long whitewashed bath house is warm and wet with steam, its tubs in a row behind their linen screens and the copper boilers ticking at the far end.
+
+*if (time_period = "Dusk")
+  The tubs are nearly all taken. Tannery men scrub at their arms, and the steam is thick with talk.
+*elseif (time_period = "Morning")
+  A couple of carters soak with their eyes shut, and steam rolls off the fresh water.
+*else
+  Only one or two tubs are in use, and the boilers hiss quietly to themselves.
+
+*if (weather_cold)
+  Every time the door opens, cold air from the yard turns to fog and disappears.
+
+*if (gr_bath_first)
+  A broad young man with red forearms sits at the desk by the door with a pile of towels. "Three copper for a tub, a towel, and soap," he says. "If you've got a room upstairs, it's free in the morning. Blades go on the rack."
+*else
+  The young man at the desk is folding towels and keeping an eye on the boilers.
+
+*temp gr_soak_cost 3
+*temp gr_soak_cost_label "3 Copper Bits"
+*if (hk_gr_free_soak)
+  *set gr_soak_cost 0
+  *set gr_soak_cost_label "Paid with your room"
+*choice
+  *if ((((gold * 100) + (silver * 10)) + copper) >= gr_soak_cost)
+    # [${gr_soak_cost_label}] Take a hot soak with a towel and soap. [~45 min]
+      *temp gr_soak_was_grimy false
+      *if (not(hygiene_stage = "Clean"))
+        *set gr_soak_was_grimy true
+      *temp gr_soak_free (gr_soak_cost = 0)
+      *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
+        *if (gr_soak_cost > 0)
+          *set currency_add_amount (0 - gr_soak_cost)
+          *gosub_scene economy currency_add
+        *set currency_txn_locked true
+        *set locked_currency_txn_page_id page_id
+      *set hk_gr_free_soak false
+      *set minutes_to_pass 45
+      *set time_advance_call_id "hk_gr_soak_1"
+      *gosub_scene harwick/harwick/harwick hk_walk_time
+      *comment Reset after the clock runs: advance_time re-derives the stage from minutes_since_wash.
+      *comment Fixed-value sets, so a refreshed page cannot double-apply them.
+      *set minutes_since_wash 0
+      *set hygiene_stage "Clean"
+      *set unique_buff_input_name "Freshly Bathed"
+      *set unique_buff_input_desc "+1 CHA (Scrubbed & Presentable)"
+      *set unique_buff_input_stat "cha"
+      *set unique_buff_input_bonus 1
+      *set unique_buff_input_minutes 480
+      *comment Shares a rule with Carnal Warmth (Corve parlor): the two bathing boons never stack.
+      *gosub_scene economy apply_grooming_buff
+      *gosub_scene calendar update_hub_condition
+      *if (gr_soak_free)
+        "Room upstairs," you tell the young man. He nods, hands you a towel and a cake of grey soap, and points you to an empty tub.
+      *else
+        The young man takes your three coppers, hands you a towel and a cake of grey soap, and points you to an empty tub.
+      Behind the linen screen the water is hot enough to make you hiss. You scrub until your skin stings, then lean back against the wooden side and let the heat work into your shoulders.
+      *if (gr_soak_was_grimy)
+        By the time you climb out, the water is grey and the road smell has gone with it. You towel off by the boilers and feel lighter for it.
+      *else
+        There isn't much to wash off, but the heat is worth it. You towel off by the boilers, warm all the way through.
+
+      *if (grooming_boon_applied)
+        [b][🛁 Bathed: Hygiene Restored to Clean | Freshly Bathed (+1 CHA for 8 Hours)][/b]
+      *else
+        [b][🛁 Bathed: Hygiene Restored to Clean | Your Carnal Warmth still has longer to run, so it carries on][/b]
+      *choice
+        # Get dressed and go back to the desk by the door.
+          *goto hk_gr_bath
+        # Get dressed and go back across the yard to the common room.
+          *goto hk_gr_hall
+        # Get dressed and step back out onto Harwick's main street.
+          *goto_scene harwick/harwick/harwick hk_return
+  # Go back across the yard to the common room.
+    *goto hk_gr_hall
+  # Step back out onto Harwick's main street.
+    *goto_scene harwick/harwick/harwick hk_return
+
+*comment ── THE YARD ── Outdoors through the yard door. Matches Generic_Town_Stable_Day.png.
+*label hk_gr_yard
+*set scenery_subplace "hk_gr_yard"
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+
+[b]◈ THE GREY RAM: YARD[/b]
+*line_break
+Behind the inn lies a wide cobbled yard, puddled where the stones have sunk. Timber stalls with half doors run down one side under a slate roof, and a long wooden trough stands by a hitching rail. Across the yard a wagon waits unhitched against the grey stone wall of the inn, beside stacked firewood and a row of grain sacks. Saddles hang on a rack under a lean-to roof, and a low door next to the woodpile leads to the bath house. It smells of straw, horse, and woodsmoke.
+*if (weather_severity >= 3)
+  The horses are shut deep in their stalls, and the weather sweeps across the empty cobbles.
+*elseif (weather = "Rain")
+  Rain spatters the puddles between the cobbles and runs off the stall roof in strings.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow lies along the hitching rail and the rim of the trough.
+*elseif ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  A lantern by the stall roof throws a little yellow light over the wet cobbles.
+*elseif (time_period = "Morning")
+  A carter is backing two horses into the shafts of his wagon, swearing at them quietly and steadily.
+*choice
+  *if ((has_horse) or ((sts_stage = "ready") and (sts_beast)))
+    # Go over to the stalls to check on @{(has_horse) ${horse_name}|the recovered animal}.
+      *gosub_scene stable_yard st_stall_menu
+      *goto hk_gr_yard
+  # Go back inside to the common room.
+    *goto hk_gr_hall
+  # Step back out onto Harwick's main street.
+    *goto_scene harwick/harwick/harwick hk_return
+
+*comment ── TALKING WITH ELSPETH ASHBY ── Dedicated talk menu; each one-time topic returns here.
+*label hk_gr_talk
+*if (not(hk_gr_gave_name))
+  *set hk_gr_gave_name true
+  You go over to the hearth. "${name}," you say.
+
+  Elspeth knocks the ladle against the rim of the pot. "${name}. Well, you've found the right house. What do you want to know?"
+*else
+  You go over to the hearth. Elspeth hangs the ladle on its hook and turns to you.
+*label hk_gr_talk_menu
+*if (((hk_gr_asked_self) and (hk_gr_asked_levy)) and ((hk_gr_asked_town) and (hk_gr_asked_bath)))
+  Elspeth nods and goes back to her pot.
+  *goto hk_gr_hall
+*choice
+  *if (not(hk_gr_asked_self))
+    # "How did you come to run the Grey Ram?"
+      *set hk_gr_asked_self true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "hk_gr_talk_self"
+      *gosub_scene calendar advance_time
+      "How did you come to run the Grey Ram?" you ask.
+
+      "I wove cloth for twenty years," Elspeth says. "My first husband was a weaver too, and the damp in the sheds got into his chest and took him. Then I married the man who had this house, because he asked and I was tired of looms."
+
+      "He's four winters dead now, and the Ram is mine. It turns out I'm better at this than he was."
+
+      *goto hk_gr_talk_menu
+  *if (not(hk_gr_asked_levy))
+    # "You feed a lot of soldiers in here."
+      *set hk_gr_asked_levy true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "hk_gr_talk_levy"
+      *gosub_scene calendar advance_time
+      "You feed a lot of soldiers in here," you say.
+
+      "Levy boys," Elspeth says, and her face softens a little. "Farm lads from the villages, most of them too young to grow a beard. The castle pays them late and feeds them badly, so they come here."
+
+      She points her chin at the chalk marks along the end of a beam. "That's what they owe me. The Viscount's man says it'll be paid when the levy money comes in. He's been saying that for two years." She shrugs. "I'm not going to turn a hungry boy out into the street over a pie."
+
+      *goto hk_gr_talk_menu
+  *if (not(hk_gr_asked_town))
+    # "What should a stranger know about Harwick?"
+      *set hk_gr_asked_town true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "hk_gr_talk_town"
+      *gosub_scene calendar advance_time
+      "What should a stranger know about Harwick?" you ask.
+
+      "That it's poor and proud of it," Elspeth says. "Harwick Hall on the square has the notice board and the clerks, and the market's beside it if you want wool, hides, or anything else that smells. The castle up on the rock belongs to the Viscount, and nobody goes up there without business."
+
+      "Under the castle rock there's the old arena. Fighters still take bouts there for coin, and the whole town turns out when there's a big one." She sniffs. "I get the ones who lose. They drink more."
+
+      *goto hk_gr_talk_menu
+  *if (not(hk_gr_asked_bath))
+    # "Why does an inn have a bath house?"
+      *set hk_gr_asked_bath true
+      *set minutes_to_pass 5
+      *set time_advance_call_id "hk_gr_talk_bath"
+      *gosub_scene calendar advance_time
+      "Why does an inn have a bath house?" you ask.
+
+      "Because this is a wool and leather town," Elspeth says. "Fleece men come in greasy to the elbows and tanners come in stinking. I got tired of scrubbing my benches, so I bought the boilers off a dyer who was closing his shop."
+
+      "Now they wash first and drink after, and they pay me for both. The fires go out at dark, though. Wood costs money."
+
+      *goto hk_gr_talk_menu
+  # Step away from the hearth.
+    "Thanks," you say.
+
+    Elspeth grunts, picks up her ladle, and goes back to stirring.
+    *goto hk_gr_hall

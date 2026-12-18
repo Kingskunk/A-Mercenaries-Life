@@ -408,7 +408,8 @@ const venues=[
   ["hartwell/oxworth/yoke_and_horn","rough","village_inn_room"],
   ["alderford/redvein/red_lantern","rough","village_inn_room"],
   [ht+"golden_press","merchant","golden_press_room"],
-  [ht+"room_fours_baggage","merchant","rb_room4"]
+  [ht+"room_fours_baggage","merchant","rb_room4"],
+  ["harwick/harwick/grey_ram","coaching","hk_gr_room"]
 ];
 for(const [scene,style,room] of venues){
   const key="inn_"+style;
@@ -431,7 +432,7 @@ for(const [origin,style] of [["ht","merchant"],["af","rough"],["nv","coaching"],
 assert(enter(port,22,{scenery_subplace:"generic_tavern_inn"}).inn_rough);
 assert(enter("Langston/wolves_of_langston_chapter_1",10,{scenery_subplace:"langston_pickled_hen_funeral"}).crowded_tavern===1);
 for (const [scene,scenery_subplace] of [
-  [ht+"golden_press","ht_gp_yard"],[ht+"room_fours_baggage","rb_yard"],
+  [ht+"golden_press","ht_gp_yard"],[ht+"room_fours_baggage","rb_yard"],["harwick/harwick/grey_ram","hk_gr_yard"],
   ["timbermouth/split_pine_inn","tm_inn_yard"],["alderford/drowned_oar","af_oar_stable_yard"],
   ["port_valen/port_valen_middle_ward","mw_inn_stable_yard"],["stable_yard",""]
 ]){
@@ -441,6 +442,10 @@ for (const [scene,scenery_subplace] of [
   assert.strictEqual(mix.weather_rain,0.6);
   const night=enter(scene,23,state);
   assert(night.city_night && night.stable_stalls>0 && night.stable_stalls<mix.stable_stalls);
+}
+{ // the Grey Ram's bath house shares Port Valen's Conduit Baths picture and its steam loop, not the inn hall
+  const bath=enter("harwick/harwick/grey_ram",12,{scenery_subplace:"hk_gr_bath"});
+  assert(bath.bathhouse_ambience && !bath.inn_coaching && !bath.quiet_tavern);
 }
 assert(enter("stable_yard",12,{horse_rate:1}).generic_village);
 assert(enter("Langston/fallowmere/grey_gander",12,{scenery_subplace:"fallowmere_grey_gander_yard"}).stable_stalls);

@@ -1,8 +1,8 @@
 *comment ====================================================================================
 *comment HARWICK: a walled wool and leather town on rising ground, seat of the Viscounty of Harwick under House Reyner (overworld tile "hk"). Plan: Resources & Quest/HARWICK_SETTLEMENT_PLAN.md.
-*comment Built so far: the town hub with its three description layers (place, sky, street), rotating vignettes, arrival from overworld tile "hk" (hk_arrive), the water trough, and the road back out.
+*comment Built so far: the town hub with its three description layers (place, sky, street), rotating vignettes, arrival from overworld tile "hk" (hk_arrive), the water trough, the road back out,
+*comment   and grey_ram.txt (The Grey Ram: Elspeth Ashby's inn and bath house, always open, the storm shelter).
 *comment Planned stops (to be wired into hk_menu as each file is built, plan section 6):
-*comment   - grey_ram.txt (The Grey Ram: inn and bath, always open, the storm shelter)
 *comment   - harwick_hall.txt (Harwick Hall: clerks' counter, Contract Board, bailiff's desk, steward upstairs)
 *comment   - harwick_market.txt (Harwick Market: trade hub hk_market, cloth hall)
 *comment   - the general store and the blacksmith (off the market square)
@@ -96,6 +96,8 @@
 *set wait_ok_page page_id
 *set fresh_water_page page_id
 *choice
+  # [b]The Grey Ram[/b]: hot food, a room upstairs, and a bath house out back. [~5 min]
+    *goto_scene harwick/harwick/grey_ram hk_gr
   # [b]The road gate[/b]: leave Harwick.
     *set ow_pos "hk"
     *goto_scene overworld/overworld ow_here

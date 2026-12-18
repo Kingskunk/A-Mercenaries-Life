@@ -164,7 +164,7 @@ Pennborough is dropped, as Rourkethwaite became Rourke House in Hartwell (2026-1
 
 1. ~~Approve this plan (places, names).~~ Done 2026-12-18.
 2. ~~Hub + map door + weather zone (`harwick.txt`, the place, sky and street layers).~~ Done 2026-12-18. The hub's only button is the road gate until the places are built.
-3. The Grey Ram (inn and bath: the inn is needed for the storm shelter rule).
+3. ~~The Grey Ram (inn and bath: the inn is needed for the storm shelter rule).~~ Built 2026-12-18 on branch `grey-ram` (`harwick/harwick/grey_ram.txt`): common room, room, bath house and yard. The free soak is earned by a night's sleep in the room and can be used any time the fires are lit while the room lasts. Harwick joins the sidebar's Town card once Harwick Hall gives it a notice board.
 4. Harwick Hall (notice board: the third required service).
 5. Harwick Market.
 6. The general store and the blacksmith (gear lists decided first).

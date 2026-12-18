@@ -122,6 +122,7 @@
     "hartwell/hartwell/room_fours_baggage": "generic_town_inn",
     "hartwell/hartwell/hartwell": "hartwell",
     "harwick/harwick/harwick": "harwick",
+    "harwick/harwick/grey_ram": "generic_village_inn",
     "hartwell/hartwell/hartwell_market": "town_market",
     "hartwell/hartwell/golden_press": "generic_town_inn",
     "hartwell/hartwell/hartwell_hall": "langston_hall",
@@ -513,6 +514,9 @@
     function (s) { return s.sceneName === "hartwell/hartwell/room_fours_baggage" && s.scenery_subplace === "rb_yard" ? "generic_town_stable" : undefined; }, // the Golden Press stable yard
     function (s) { return s.sceneName === "hartwell/hartwell/golden_press" && s.scenery_subplace === "golden_press_room" ? "generic_town_inn_room" : undefined; }, // Golden Press guest room
     function (s) { return s.sceneName === "hartwell/hartwell/golden_press" && s.scenery_subplace === "ht_gp_yard" ? "generic_town_stable" : undefined; }, // Golden Press stable yard
+    function (s) { return s.sceneName === "harwick/harwick/grey_ram" && s.scenery_subplace === "hk_gr_room" ? "generic_village_inn_room" : undefined; }, // a room at the Grey Ram
+    function (s) { return s.sceneName === "harwick/harwick/grey_ram" && s.scenery_subplace === "hk_gr_bath" ? "middle_ward_bathhouse" : undefined; }, // the Grey Ram's bath house (Port Valen's Conduit Baths picture)
+    function (s) { return s.sceneName === "harwick/harwick/grey_ram" && s.scenery_subplace === "hk_gr_yard" ? "generic_town_stable" : undefined; }, // the Grey Ram's cobbled yard
     function (s) { return s.sceneName === "hartwell/hartwell/hartwell_terrace" && s.scenery_subplace === "ht_marsh_parlor" ? "generic_parlour" : undefined; }, // Vera Marsh's stone townhouse parlor on Stonehouse Lane
     function (s) { return s.scenery_subplace === "village_inn_room" && (s.sceneName === "alderford/drowned_oar" || s.sceneName === "alderford/redvein/red_lantern" || s.sceneName === "alderford/whitefold/white_ram" || s.sceneName === "Langston/barolo/red_stave" || s.sceneName === "Langston/broadmead/crooked_halter" || s.sceneName === "port_valen/brinewick/reedhouse" || s.sceneName === "Langston/fallowmere/grey_gander" || s.sceneName === "hartwell/oxworth/yoke_and_horn" || s.sceneName === "hartwell/palmcote/green_branch" || s.sceneName === "hartwell/millstow/turning_sail" || s.sceneName === "harwick/esthorpe/bent_bow" || s.sceneName === "harwick/addercombe/old_stirrup" || s.sceneName === "harwick/caldby/bellwether" || s.sceneName === "forts/dennholt/pick_and_bridle" || s.sceneName === "port_valen/marlcross/wayfarers_rest") ? "generic_village_inn_room" : undefined; }, // village inns and Maura's Drowned Oar rooms
     function (s) { return s.sceneName === "Langston/fallowmere/grey_gander" && s.scenery_subplace === "fallowmere_grey_gander_yard" ? "village_stable_yard" : undefined; }, // the Grey Gander's open cart yard (the taproom keeps its own picture)

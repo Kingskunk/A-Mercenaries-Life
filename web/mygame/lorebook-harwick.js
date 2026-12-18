@@ -4,8 +4,8 @@
  * Same entry format as lorebook-data.js. This file appends to window.LOREBOOK, so it loads after lorebook-data.js.
  * Every entry unlocks when the player reaches the place or learns the person's name, and reveals later facts only when their matching scene flags are set.
  *
- * Places: Esthorpe (incorporating The Gathering Hall, The Bent Bow, Esthorpe Market, and The Archery Lodge), Addercombe, Dennholt, and Caldby (incorporating The Gathering Hall, The Bellwether, and Caldby Market).
- * People: Hugh Carver, Petra Larkin, Orla Finch, Rafe Sutton, Mabel Pryor, Marion Cole, Otis Harrow, Sergeant Merek Corbett, Colm Wetherby, Dagna Copperpot, Ewan Hurst, Nolan Hurst, and Lyle Hurst.
+ * Places: Harwick (incorporating The Grey Ram), Esthorpe (incorporating The Gathering Hall, The Bent Bow, Esthorpe Market, and The Archery Lodge), Addercombe, Dennholt, and Caldby (incorporating The Gathering Hall, The Bellwether, and Caldby Market).
+ * People: Hugh Carver, Petra Larkin, Orla Finch, Rafe Sutton, Mabel Pryor, Marion Cole, Otis Harrow, Sergeant Merek Corbett, Colm Wetherby, Dagna Copperpot, Ewan Hurst, Nolan Hurst, Lyle Hurst, and Elspeth Ashby.
  */
 (function () {
   "use strict";
@@ -539,6 +539,61 @@
         return out;
       },
       see: ["caldby", "ewan_hurst", "nolan_hurst"]
+    },
+
+    /* ------------------------------------------------------------------ HARWICK (the town) */
+
+    {
+      id: "harwick", category: "places", title: "Harwick",
+      sub: "A walled wool and leather town, seat of the Viscounty of Harwick",
+      tags: ["Harwick", "Western Vale", "Lodging"],
+      aliases: ["Harwick", "Harwick Castle", "The Grey Ram", "Grey Ram"],
+      link: ["Harwick", "Grey Ram"],
+      unlock: function (s) { return truthy(s.hk_seen) || truthy(s.hk_arrival_seen); },
+      body: function (s) {
+        var out = [
+          "A walled town on rising ground in the Western Vale, seat of the Viscounty of Harwick under House Reyner. Its main street climbs from the road gate between low houses of timber and grey stone, past working yards where hides dry on frames and fleece waits in bales for the wool wagons, to an arch in the upper wall. Above it all, on a crag of its own, stands Harwick Castle: old, scarred by sieges, and patched in newer stone wherever its lord could afford it.",
+          "Harwick is poorer than Hartwell and prouder of it. It lives on wool, leather, and the levy, and the smell of the tan pits reaches the gate."
+        ];
+        if (truthy(s.hk_gr_seen)) {
+          if (truthy(s.met_elspeth)) {
+            out.push("The Grey Ram is a long, low inn just inside the road gate, run by [[elspeth_ashby|Elspeth Ashby]]. Its common room serves pork and leek pie and brown ale, with rooms up the stair and a big cobbled yard for carters and wool wagons.");
+          } else {
+            out.push("The Grey Ram is a long, low inn just inside the road gate, serving pork and leek pie and brown ale, with rooms up the stair and a big cobbled yard for carters and wool wagons.");
+          }
+          if (truthy(s.hk_gr_bath_seen)) {
+            out.push("Out back, the Grey Ram keeps a bath house of wooden tubs and copper boilers. A soak costs three copper while the fires burn, from morning to dusk, and a night in one of the rooms upstairs pays for one.");
+          }
+        }
+        return out;
+      },
+      see: ["western_vale", "elspeth_ashby", "dennholt"]
+    },
+
+    {
+      id: "elspeth_ashby", category: "people", title: "Elspeth Ashby",
+      sub: "Innkeeper of The Grey Ram",
+      role: "Innkeeper, The Grey Ram (Harwick)",
+      tags: ["Harwick", "Lodging"],
+      aliases: ["Elspeth", "Ashby", "innkeeper", "Grey Ram"],
+      link: ["Elspeth Ashby", "Elspeth"],
+      unlock: "met_elspeth",
+      body: function (s) {
+        var out = [
+          "The blunt, solidly built human innkeeper of [[harwick|The Grey Ram]] in Harwick, in her forties, with a weathered, freckled face, brown hair going grey under a linen cap, and sharp hazel eyes. She runs her house from the hearth with a ladle in her hand."
+        ];
+        if (truthy(s.hk_gr_asked_self)) {
+          out.push("She wove cloth for twenty years. Her first husband, a weaver, died of the damp in the weaving sheds, and she then married the man who owned the Grey Ram. He has been dead four winters, and the inn is hers.");
+        }
+        if (truthy(s.hk_gr_asked_levy)) {
+          out.push("She feeds the young levy men from the villages on credit, chalking what they owe along the end of a beam. The Viscount's man has promised for two years that it will be paid when the levy money comes in.");
+        }
+        if (truthy(s.hk_gr_asked_bath)) {
+          out.push("She bought the bath house boilers from a dyer who was closing his shop, so that fleece men and tanners would wash before they sat on her benches. The fires go out at dark to save wood.");
+        }
+        return out;
+      },
+      see: ["harwick"]
     }
 
   ]);

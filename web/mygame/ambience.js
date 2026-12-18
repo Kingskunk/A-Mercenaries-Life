@@ -691,7 +691,7 @@
     }
     if (/^hartwell\/hartwell\//.test(scene)) return "merchant";
     if (/^(alderford\/(drowned_oar|rennick|redvein\/)|hartwell\/oxworth\/|forts\/dennholt\/)/.test(scene)) return "rough";
-    if (/^(Langston\/(barolo|broadmead)\/|port_valen\/(marlcross|brinewick)\/|harwick\/addercombe\/)/.test(scene)) return "coaching";
+    if (/^(Langston\/(barolo|broadmead)\/|port_valen\/(marlcross|brinewick)\/|harwick\/addercombe\/|harwick\/harwick\/grey_ram)/.test(scene)) return "coaching";
     if (name === "generic_tavern_inn" || name === "tavern" || name === "redvein_red_lantern" || name === "oxworth_yoke_and_horn") return "rough";
     if (name === "generic_town_inn" || name === "generic_town_inn_room" || name === "barolo_red_stave" || name === "the_crooked_halter") return "coaching";
     return "rural";
