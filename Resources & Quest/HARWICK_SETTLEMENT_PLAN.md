@@ -55,7 +55,7 @@ Captain Shaw's line in `hartwell_keep.txt:229` ("holding mountain passes against
 
 ## 3. Places (a town has a handful)
 
-Seven places, the same as Hartwell: six if the Muster Field is folded into the hub, eight if the bathhouse is added. Every town needs a notice board, an inn and a way out (`CONTENT_WORKFLOW.md` 2.1). Here those are Harwick Hall, the Grey Ram and the road gate.
+Seven places, the same as Hartwell, or six if the Muster Field is folded into the hub. The bath is part of the Grey Ram, not a place of its own. Every town needs a notice board, an inn and a way out (`CONTENT_WORKFLOW.md` 2.1). Here those are Harwick Hall, the Grey Ram and the road gate.
 
 ### 3.1 Harwick Hall (the civic hall: notice board, clerks, bailiff, steward)
 
@@ -70,12 +70,14 @@ The town's civic hall, the same role as Hartwell Hall and Langston Hall. Anythin
 - Indoors. Open Morning to Afternoon; shut at dusk, at night, in dangerous weather and on the rest day, the same as Hartwell Hall.
 - **The gatehouse** stays scenery: guards at the arch and the steps where Colm sat. It isn't a place on the menu.
 
-### 3.2 The Grey Ram (inn): **(invented)**
+### 3.2 The Grey Ram (inn and bath): **(invented)**
 
-A long, low inn inside the gate, with a big yard for carters and wool wagons. Packed at muster time, half empty in the off season.
+A long, low inn inside the gate, with a big yard for carters and wool wagons, and a bath house out back. Packed at muster time, half empty in the off season. **(decided 2026-12-18)** No other town has an inn and bath in one.
 
 - Always open. It is the storm shelter (`QUEST_DESIGN_RULES.md`, Severe Weather Shelter).
 - Rooms, meals, water, waiting.
+- **The bath (decided 2026-12-18):** a soak works like Port Valen's Conduit Baths (`port_valen_middle_ward.txt`, mw_baths_inside): 3 copper and 45 minutes, it resets the hygiene clock (`minutes_since_wash`, `hygiene_stage`) and grants Freshly Bathed (+1 CHA for 8 hours). A night's room includes a free soak the next morning. The bath fires are lit from Morning to Dusk; the inn itself stays open all night.
+- **Art and sound:** the inn rooms use the generic village inn pictures; the bath room reuses `middle_ward_bathhouse` and the `bathhouse_ambience` loop.
 - **Innkeeper Agnes Ashby (invented):** human woman, forties, a weaver's widow who married into the inn. Blunt, and fond of the levy boys, whom she feeds on credit the Viscount is slow to repay.
 - **Background regulars, not new people:** Dennholt's retired landlord drinks here.
 
@@ -93,6 +95,7 @@ A market square inside the wall with a covered cloth hall on one side, where woo
 
 - Indoors, on the square. Same hours as the market, shut on the rest day.
 - **Keeper: Joan Prowse (invented)**, a half-orc woman who keeps the castle supplied on credit she doubts she'll see paid. It ties her to the Viscount's debts the way Agnes Ashby's levy credit does.
+- **Stock (decided 2026-12-18):** the travel kit every general store carries (rope, torches, lamp oil, lantern, tool kit, shovel, tinderbox, water jug, cooking pot, chalk, camp kit, oilcloth, lye soap, trail rations), without the lute, plus three goods for recruits from a wool town: `wool_cloak`, `wool_cap` and `linen_bandage`. All are existing items.
 - Art exists already: the generic shop pictures (`generic_trade_shop`, `generic_trade_shop_open`).
 
 ### 3.5 The blacksmith: **(invented)**
@@ -101,29 +104,23 @@ A market square inside the wall with a covered cloth hall on one side, where woo
 
 - Indoors, off the square. Same hours as the general store; the forge is cold on the rest day.
 - **How it differs from the other smiths:** Hartwell's Anvil & Bit works imported Scales iron into fine arms and armour, and Port Valen's Halda's Forge sells heavy plate. Harwick's smith does plain levy work: spear and pike heads, arrowheads, iron caps, mending mail for recruits, and shoeing the castle's horses. **(invented)** Most of that is done for the castle on the Viscount's slow credit, so the forge is busy and short of coin at once.
+- **Stock (proposed 2026-12-18):** existing items only, no new ones. The designer wants a distinct selection, not new equipment. Polearms and plain iron for the levy: `pike`, `halberd`, `glaive`, `shield`, `ring_mail`, `torvald_iron_sallet` (Iron Skullcap), `light_hammer`, `war_pick`, `handaxe`, `iron_crowbar`. Each item is sold elsewhere too, but no other smith has this mix: Torvald's leans to axes and hammers, the Anvil & Bit to swords and plate, Halda's Forge to heavy arms and armour, and Addercombe's Old Levy Store to second-hand leather and spears.
 - **Keeper: Ivo Thwaite (proposed, invented)**, a broad human smith in his fifties who loses his strikers to the muster every season and won't take the levy's slips as payment any more.
 - Art and sound exist already: `generic_workshop_smithy` (used by Torvald's, the Anvil & Bit and Halda's Forge) and the `blacksmith` ambience loop.
 
-**(decide)** Which gear each shop stocks: check `EQUIPMENT_AND_ITEMS_REFERENCE.md` for what already exists, and price it by labour and materials.
+**(decide)** Approve the blacksmith's list above. Both shops use the existing items' prices.
 
-### 3.6 A bathhouse: **(decide)**
-
-The designer may want one (2026-12-18). A small public bathhouse near the gate would suit a town that smells of tan pits and fills with dusty recruits at muster time.
-
-- **(decide)** Build it or not, and if so: a place of its own, or a service inside the Grey Ram.
-- If built: art and sound already exist from Port Valen's Conduit Baths (`middle_ward_bathhouse` picture, `bathhouse_ambience` loop). No keeper named yet.
-
-### 3.7 Harwick Castle (the Viscount's seat, court and garrison): **(invented)**
+### 3.6 Harwick Castle (the Viscount's seat, court and garrison): **(invented)**
 
 An old castle on the high ground at the top of the town, built for a richer age and now kept up on too little money. A curtain wall with a gatehouse of its own, a square keep, a barracks yard, and a postern gate that opens down onto the Muster Field. Bigger and older than Hartwell Keep, and plainly worse kept: patched roofs, one tower shut up, half-empty stables, and a barracks that only fills at muster time.
 
 - **The keep's great hall** is the Viscount's court: serious crime, levy disputes, appeals.
 - **The garrison:** Lord Aldric Penn, the castellan, commands the castle, its garrison and the town walls from here (see section 4). The levies drill under his officers.
 - **Access:** the player can reach the outer bailey and the court on court days. The keep's family rooms are closed until a quest or standing opens them.
-- **People:** Baldric, Isabel and Garreth live in the keep. **(decide)** Does any of them meet the player on a first visit, or only a household officer at the gate? Recommend an unnamed household officer at first (not called a steward, so he isn't confused with Garside), with the family reserved for a quest.
+- **People:** Baldric, Isabel and Garreth live in the keep. **(decided 2026-12-18) Out of scope:** like Hartwell, the player doesn't meet the town's lords or ladies in this plan. Who greets the player at the castle is left for later.
 - **(decide)** Name: plain "Harwick Castle", or an older name taken from the hill it stands on.
 
-### 3.8 The Muster Field (outside the wall): **(invented)**
+### 3.7 The Muster Field (outside the wall): **(invented)**
 
 Open ground below the town where the levy drills: archery butts, a pike line, a horse ring. Busy in muster season, used by the town's young men and archers the rest of the year.
 
@@ -140,6 +137,10 @@ Pennborough appears only in the nobility plan, with no tile or place. Options:
 1. **Recommended:** Penn is castellan of Harwick Castle and commands its garrison and the town walls; Pennborough is his family's land a short ride away, not a map tile. He is met at the castle, not at a separate seat.
 2. Pennborough is a separate fort tile near Harwick (more map work; it would compete with Carrowmark and Dennholt for the same role).
 
+3. **Proposed 2026-12-18:** drop Pennborough, as Rourkethwaite became Rourke House in Hartwell (2026-11-28). Penn lives at Harwick Castle as its castellan, or in a Penn house inside the town, and stays offstage like the town's other nobility. One line in `WESTERN_VALE_NOBILITY_PLAN.md` changes.
+
+**(designer, 2026-12-18)** Not keen on land that exists only off the map, so option 1 as written is unlikely.
+
 ---
 
 ## 5. Technical setup (from `CONTENT_WORKFLOW.md` section 2)
@@ -149,7 +150,7 @@ Pennborough appears only in the nobility plan, with no tile or place. Options:
 - Door from the map: an option under `*if (ow_pos = "hk")` in `overworld/overworld.txt`.
 - Hub: copy `hartwell/oxworth/oxworth.txt`'s shape (`hk_arrive`, `hk_enter`, `hk_header`, `hk_layers`, `hk_return`, `hk_menu`, `hk_walk_time`).
 - Lorebook: a Harwick place entry and an entry per keeper, in `lorebook-harwick.js`. There is no lorebook entry yet for Harwick, House Reyner or Baldric, so those need writing too.
-- **Art:** there is no `Harwick_Day/Night` art. Until there is, the tile and hub need an `ALIAS` in `scenery.js` and `ambience.js` (Hartwell's hub currently borrows Langston's). **(decide)** Generate Harwick art (town wall, Harwick Hall, Harwick Castle), or alias to the generic town street for now. The general store, the blacksmith and the bathhouse can use generic pictures that already exist (3.4 to 3.6).
+- **Art:** there is no `Harwick_Day/Night` art. Until there is, the tile and hub need an `ALIAS` in `scenery.js` and `ambience.js` (Hartwell's hub currently borrows Langston's). **(decided 2026-12-18)** Generate one new day and night picture for the hub: Harwick's walled street. Every indoor place reuses existing art (inn, bath, shop, smithy, hall). Castle art waits until a quest needs it. Until the hub picture exists, alias the tile and hub to the generic town street.
 
 ---
 
@@ -157,14 +158,13 @@ Pennborough appears only in the nobility plan, with no tile or place. Options:
 
 1. Approve this plan (places, names, Pennborough).
 2. Hub + map door + weather zone (`harwick.txt`, the place, sky and street layers).
-3. The Grey Ram (inn: needed for the storm shelter rule).
+3. The Grey Ram (inn and bath: the inn is needed for the storm shelter rule).
 4. Harwick Hall (notice board: the third required service).
 5. Harwick Market.
 6. The general store and the blacksmith (gear lists decided first).
-7. The bathhouse (if built).
-8. Harwick Castle.
-9. The Muster Field (if kept).
-10. Lorebook entries, written alongside each place.
+7. Harwick Castle.
+8. The Muster Field (if kept).
+9. Lorebook entries, written alongside each place.
 
 Quests are not in this plan. Natural hooks for later, noted only:
 - The levy's cost to the villages (Caldby's mules, Toby Barker).
