@@ -19,7 +19,7 @@ for (const script of ["scenery", "ambience-data", "ambience"]) {
 }
 const catalogue = fs.readFileSync(path.join(root,"Resources & Quest","AMBIENCE_CATALOGUE.md"),"utf8");
 const generated = new Set(w.AMBIENCE_FILES
-  .filter(name => /^(cave_stream$|cave_(drip|draught|grit)_|crypt_stone_settle_|(camp|farm|fort|guard|hall|hill|home|inn|office|rain|sacred|shop|shore|silt|stable|town|warehouse|wild|wood)_)/.test(name)
+  .filter(name => /^(cave_stream$|cave_(drip|draught|grit)_|crypt_stone_settle_|mine_pick_taps_|(camp|cellar|farm|fort|guard|hall|hill|home|inn|office|rain|sacred|shop|shore|silt|stable|town|warehouse|wild|wood)_)/.test(name)
     && !["farm_interior_day","farm_outdoor_day"].includes(name))
   .map(name => name.replace(/_\d+$/, "")));
 for (const stem of generated) {
@@ -115,7 +115,8 @@ for (const [scene,scenery_subplace,hour,extra] of [
 ]){
   const start=played.length, mix=enter(scene,hour,{scenery_subplace,...extra});
   if(extra && extra.ambience_force_kind) assert(!Object.keys(mix).length);
-  if(scenery_subplace==="hartwell_mimic_cellar") assert(!mix.warehouse_room);
+  if(scenery_subplace==="hartwell_mimic_cellar") assert(mix.cellar_room && !mix.warehouse_room);
+  if(scenery_subplace==="generic_warehouse_undercroft") assert(mix.cellar_room && mix.warehouse_room);
   advance(100);
   assert.strictEqual(played.length,start,scene);
 }
@@ -729,6 +730,38 @@ for(const key of ["canvas","bedding","horse_graze","horse_breath"]) for(let i=1;
   const state={dg_in_run:true,dg_table:"silt_conduits",dg_pos:"silt_r1",time_period:"Night"};
   assert.deepStrictEqual(Object.keys(enter(scene,22,{...state,ambience_force_kind:"none"})),[]);
   assert.strictEqual(enter("prologue/alderford",22,{scenery_subplace:"prologue_sewer"}).sewer,1);
+}
+{
+  for(const [scene,scenery_subplace,pattern] of [
+    ["Langston/barolo/sour_casks","barolo_wine_cellar",/warehouse_beam/],
+    ["port_valen/simeon_penn","generic_domestic_cellar",/home_floorboard/],
+    ["prologue/alderford","prologue_granary_undercroft",/cave_drip/]
+  ]){
+    const mix=enter(scene,12,{scenery_subplace,weather_wet:true});
+    assert(mix.cellar_room && !mix.city_indoor && !mix.rain_roof && !mix.weather_rain,scene);
+    assert.strictEqual(!!mix.river_current_stream,scene==="prologue/alderford");
+    const start=played.length;
+    advance(40);
+    assert.strictEqual(played.length,start+1);
+    assert.match(played.at(-1).url,pattern);
+  }
+  const scene="alderford/redvein/singing_tunnel";
+  const state={scenery_subplace:"redvein_south_tunnel",rv_st_stage:2};
+  const start=played.length;
+  enter(scene,12,state);
+  advance(2);
+  assert.strictEqual(played.length,start+1);
+  assert.match(played.at(-1).url,/mine_pick_taps_[1-4]/);
+  played.at(-1).ended=true;
+  advance(26);
+  assert.strictEqual(played.length,start+2);
+  assert.notStrictEqual(played.at(-1).url,played.at(-2).url);
+  for(const extra of [{rv_st_found_wall:true},{rv_st_gas_burned_player:true},{rv_st_undead_dead:true},{rv_st_stage:3}]){
+    enter(scene,12,{...state,...extra});
+    assert(played[start+1].paused);
+    advance(26);
+  }
+  assert(played.slice(start+2).every(a=>a.url.includes("cave_drip")));
 }
 const count=played.length;
 enter(camp,23,{ow_on:true,ow_pos:"cp"});

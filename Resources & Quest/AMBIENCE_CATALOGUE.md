@@ -194,6 +194,13 @@ Dry cues first play after 24–39 seconds, then every 75–140 seconds regardles
 
 Match `dg_tide_check` in dungeon.txt. Night and Pre-Dawn mean high water. The 18 positions share one backdrop, so follow `dg_pos` in `siltRooms`. Use cave drips and small streams in wet passages, grit near rubble and draughts near shafts. The prologue sewer has its own mix.
 
+## Cellars and the Singing Tunnel
+
+| Recording | Sound and use |
+| --- | --- |
+| `cellar_room` | 28-second enclosed stone room tone beneath timber floors. Add muffled floorboards in domestic cellars, warehouse air and occasional beams in storage, or spillway water and drips in the prologue granary. Keep Hartwell's two door states free of random knocks. |
+| `mine_pick_taps` | Four short sequences of three slow iron pick strikes, assembled from individual taps. Only in Redvein's Old South Tunnel during the investigation before the broken wall. Stop at the wall, gas explosion or combat. Leave only drips after clearance. Avoid generic mine use because this sound is a clue. |
+
 ## Adding or reusing sounds
 
 Name the audible source before its action when ambiguous. Record the setting, prerequisites and listening concerns here. Reuse the existing stem across settings via the prefix selection in `tickAccent`. Check the scene profile and time pools before enabling it. After adding or renaming runtime files, run `node tools/make_ambience.js --manifest-only` and `node tools/test_farm_ambience.js`. Update any local listening pages that construct the old name.

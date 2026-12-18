@@ -364,6 +364,7 @@ function compile(){
   verifyFileName("hartwell/hartwell/hartwell_market.txt");
   verifyFileName("hartwell/hartwell/golden_press.txt");
   verifyFileName("hartwell/hartwell/hartwell_hall.txt");
+  verifyFileName("harwick/harwick/harwick_hall.txt");
   verifyFileName("hartwell/hartwell/hartwell_trades_row.txt");
   verifyFileName("hartwell/hartwell/hartwell_terrace.txt");
   verifyFileName("hartwell/hartwell/hartwell_keep.txt");

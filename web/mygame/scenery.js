@@ -123,6 +123,7 @@
     "hartwell/hartwell/hartwell": "hartwell",
     "harwick/harwick/harwick": "harwick",
     "harwick/harwick/grey_ram": "generic_coaching_inn",
+    "harwick/harwick/harwick_hall": "langston_hall",   // the shared Gault town hall picture, as Hartwell Hall
     "hartwell/hartwell/hartwell_market": "town_market",
     "hartwell/hartwell/golden_press": "generic_town_inn",
     "hartwell/hartwell/hartwell_hall": "langston_hall",

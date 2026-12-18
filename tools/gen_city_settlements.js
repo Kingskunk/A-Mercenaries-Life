@@ -148,6 +148,16 @@ const SETTLEMENTS = {
       leave: { name: "Leave Caldby", steps: [S("cb_menu", "ow_here", "harwick/caldby/caldby.txt")], done: "You take the road out of Caldby." }
     }
   },
+  // Harwick: the Contract Board is in Harwick Hall, the inn is The Grey Ram, and the way out is the road gate.
+  harwick: {
+    name: "Harwick", start: "harwick", startScene: "harwick/harwick/harwick", hubFile: "harwick/harwick/harwick.txt", hubLabels: ["harwick", "hk_menu", "hk_return"],
+    files: ["harwick/harwick/grey_ram.txt", "harwick/harwick/harwick_hall.txt"],
+    services: {
+      board: { name: "Contract Board", seen: "hk_hall_seen", steps: [S("hk_menu", "hk_hall", "harwick/harwick/harwick.txt"), S("hk_hall_menu", "hk_hall_board", "harwick/harwick/harwick_hall.txt")], done: "You are at the Contract Board." },
+      inn: { name: "The Grey Ram", seen: "hk_gr_seen", steps: [S("hk_menu", "hk_gr", "harwick/harwick/harwick.txt")], done: "You are at The Grey Ram." },
+      leave: { name: "Leave Harwick", steps: [S("hk_menu", "ow_here", "harwick/harwick/harwick.txt")], done: "You take the road gate out of Harwick." }
+    }
+  },
   // Dennholt: the Bounty Board is at Dennholt Castle Gate, the inn is The Pick and Bridle, and the way out is the road out of the castle village.
   dennholt: {
     name: "Dennholt", start: "dennholt", startScene: "forts/dennholt/dennholt", hubFile: "forts/dennholt/dennholt.txt", hubLabels: ["dennholt", "dnh_menu", "dnh_return"],

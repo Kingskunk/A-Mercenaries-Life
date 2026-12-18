@@ -650,6 +650,17 @@
     var s = statsNow();
     if (e.group === "move") {
       if (e.id === "push_forward") return "Nothing to advance on, the chokepoint is held, or you cannot move now";
+      // Fall Back opens distance, so with every living enemy already at the fight's widest range (combat.txt caps it at combat_max_range) there is nothing to gain.
+      var fbMax = num(s.combat_max_range), fbAny = false, fbAllFar = true;
+      for (var fb = 1; fb <= num(s.combat_enemy_count); fb++) {
+        if (num(s["combat_enemy" + fb + "_hp"]) <= 0) continue;
+        fbAny = true;
+        if (num(s["combat_enemy" + fb + "_range"]) < fbMax) fbAllFar = false;
+      }
+      if (e.id === "fall_back") {
+        if (fbAny && fbAllFar && fbMax > 0) return "Already as far from the enemy as this fight goes";
+        return "No room to fall back, or you cannot move now";
+      }
       return "You are not in melee reach, or you cannot move now";
     }
     if (e.group === "tactic") return "No ally is holding a chokepoint, or you cannot move now";

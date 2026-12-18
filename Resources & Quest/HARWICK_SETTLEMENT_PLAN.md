@@ -77,7 +77,7 @@ A long, low inn inside the gate, with a big yard for carters and wool wagons, an
 - Always open. It is the storm shelter (`QUEST_DESIGN_RULES.md`, Severe Weather Shelter).
 - Rooms, meals, water, waiting.
 - **The bath (decided 2026-12-18):** a soak works like Port Valen's Conduit Baths (`port_valen_middle_ward.txt`, mw_baths_inside): 3 copper and 45 minutes, it resets the hygiene clock (`minutes_since_wash`, `hygiene_stage`) and grants Freshly Bathed (+1 CHA for 8 hours). A night's room includes a free soak the next morning. The bath fires are lit from Morning to Dusk; the inn itself stays open all night.
-- **Art and sound:** the inn rooms use the generic village inn pictures; the bath room reuses `middle_ward_bathhouse` and the `bathhouse_ambience` loop.
+- **Art and sound:** the common room and the room use the coaching inn pictures (`generic_coaching_inn`, `generic_coaching_inn_room`, 2026-12-18), with the tavern and village-room sounds; the bath room reuses `middle_ward_bathhouse` and the `bathhouse_ambience` loop.
 - **Innkeeper Elspeth Ashby (invented, name decided 2026-12-18):** human woman, forties, a weaver's widow who married into the inn. Blunt, and fond of the levy boys, whom she feeds on credit the Viscount is slow to repay.
 - **Background regulars, not new people:** Dennholt's retired landlord drinks here.
 

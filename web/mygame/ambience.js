@@ -555,6 +555,7 @@
   var storeroom = { accentPrefix: "warehouse_", nightAccents: ["beam"] };
   // Keep the same timer across connected wet passages, independent of surface light.
   var caveDrips = { accentPrefix: "cave_", accents: ["drip"] };
+  var minePick = { accentPrefix: "mine_", accents: ["pick_taps"] };
   var dampRooms = {
     ashstone_barrow_mossy_tunnel: true, ashstone_barrow_emerald_artery: true,
     ashstone_barrow_hidden_cave_mouth: true, deep_ashstone_barrow_hallway_5: true,
@@ -629,6 +630,13 @@
   // A hearth upgrade alone doesn't mean someone has lit a fire.
   var quietBedroom = { level: 0.39, street: 0.08 };
   var boards = { accentPrefix: "home_", nightAccents: ["floorboard"] };
+  // Keep Hartwell's two door states free of incidental knocks or movement.
+  var cellars = {
+    generic_domestic_cellar: { level: 0.42, cue: boards },
+    barolo_wine_cellar: { level: 0.37, storage: 0.13, cue: storeroom },
+    hartwell_mimic_cellar: { level: 0.36 },
+    generic_warehouse_undercroft: { level: 0.39, storage: 0.26, cue: storeroom }
+  };
   var table = { accentPrefix: "home_", accents: ["chair", "crockery"] };
   var homes = {
     greybank_cottage_inside: { level: 0.52 },
@@ -739,6 +747,10 @@
       }
       if (context && !forced && (dry || dampRooms[names[0]]) && !s.combat_engaged) {
         context.profile = dry || caveDrips;
+        if (names[0] === "redvein_south_tunnel" && s.rv_st_stage === 2 &&
+            !s.rv_st_found_wall && !s.rv_st_gas_burned_player && !s.rv_st_undead_dead && !s.rv_st_finished) {
+          context.profile = minePick;
+        }
         context.day = !dry;
       }
       if (room) {
@@ -755,7 +767,7 @@
         context.profile = counter;
         context.day = true; // The script controls trading hours. An open counter is staffed.
       }
-      var upstairs = names[0] === "generic_village_inn_room" || names[0] === "generic_town_inn_room";
+      var upstairs = /^generic_(village|town|coaching)_inn_room$/.test(names[0]);
       var inn = !forced && (p.kind === "tavern" || upstairs);
       var house = inn && "inn_" + innStyle(s, names[0]) + (upstairs ? "_upstairs" : "");
       if (sp.water) put("river_current_stream", sp.water);
@@ -780,7 +792,19 @@
       }
       var channel = !forced && sp === SOUND.silt_conduits && s.dg_in_run &&
         s.dg_table === "silt_conduits" && siltRooms[s.dg_pos];
-      if (channel) siltMix(s, channel, put, context);
+      var cellar = !forced && cellars[names[0]];
+      if (cellar && has("cellar_room")) {
+        put("cellar_room", cellar.level);
+        if (cellar.storage) put("warehouse_room", cellar.storage);
+        var granary = s.scenery_subplace === "prologue_granary_undercroft";
+        if (granary) put("river_current_stream", 0.19);
+        if (context && !s.combat_engaged && !s.ambience_intimacy &&
+            window.Scenery.storyScene(s) !== "hartwell/hartwell/one_door_too_many") {
+          context.profile = granary ? caveDrips : cellar.cue;
+          context.day = granary;
+        }
+      }
+      else if (channel) siltMix(s, channel, put, context);
       else if (sp === SOUND.cathedral) {
         put(sp.all, activeDay ? (s.day_of_week === "Hallowday" ? 0.84 : 0.66) : 0.34);
       }
@@ -940,6 +964,10 @@
     return seed / 4294967296;
   }
   var campDue = 0, lastCamp = "";
+  function firstAccentDelay(state) {
+    if (state.profile === minePick) return 1200;
+    return (state.day ? 9000 : 24000) + randomUnit() * 15000;
+  }
   function setSurroundings(next) {
     if (next.profile === surroundings.profile && next.day === surroundings.day && next.evening === surroundings.evening && next.camp === surroundings.camp) return;
     surroundings = next;
@@ -948,7 +976,7 @@
     previous = "";
     campDue = 0;
     lastCamp = "";
-    due = Date.now() + (next.day ? 9000 : 24000) + randomUnit() * 15000;
+    due = Date.now() + firstAccentDelay(next);
   }
   function tickAccent(volume) {
     var profile = surroundings.profile, hall = profile && profile.accentPrefix === "hall_";
@@ -960,7 +988,7 @@
       return;
     }
     var now = Date.now(), day = surroundings.day;
-    if (!due) due = now + (day ? 9000 : 24000) + randomUnit() * 15000;
+    if (!due) due = now + firstAccentDelay(surroundings);
     if (accent && (accent.el.ended || accent.el.error)) accent = null;
     // Independent timers, one shared player. Leave at least 12 seconds between camp and wildlife cues.
     if (surroundings.camp && !campDue) campDue = now + 12000 + randomUnit() * 14000;
@@ -994,7 +1022,8 @@
         lastCamp = key;
       } else {
         if (campDue) campDue = Math.max(campDue, now + 12000);
-        if (surroundings.evening) due = now + 20000 + randomUnit() * 25000;
+        if (profile === minePick) due = now + 16000 + randomUnit() * 10000;
+        else if (surroundings.evening) due = now + 20000 + randomUnit() * 25000;
         else due = now + (day ? 30000 + randomUnit() * 40000 : 75000 + randomUnit() * 65000);
         previous = key;
       }
@@ -1011,6 +1040,7 @@
       else if (prefix === "home_") gain = profile === boards ? 0.09 : 0.12;
       else if (prefix === "sacred_") gain = 0.11;
       else if (profile === caveDrips) gain = 0.14;
+      else if (profile === minePick) gain = 0.18;
       else if (prefix === "crypt_") gain = 0.085;
       else if (prefix === "cave_") gain = key === "draught" ? 0.13 : 0.095;
       else if (key === "shield_drill") gain = 0.085;

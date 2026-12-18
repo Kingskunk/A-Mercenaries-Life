@@ -1271,6 +1271,64 @@ window.CITY_SETTLEMENTS = {
    }
   ]
  },
+ "harwick": {
+  "name": "Harwick",
+  "keys": [
+   "hk_menu:hk_hall",
+   "hk_hall_menu:hk_hall_board",
+   "hk_menu:hk_gr",
+   "hk_menu:ow_here"
+  ],
+  "services": [
+   {
+    "id": "board",
+    "name": "Contract Board",
+    "seen": "hk_hall_seen",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at the Contract Board.",
+    "steps": [
+     "hk_menu:hk_hall",
+     "hk_hall_menu:hk_hall_board"
+    ],
+    "stepMin": [
+     5,
+     5
+    ]
+   },
+   {
+    "id": "inn",
+    "name": "The Grey Ram",
+    "seen": "hk_gr_seen",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You are at The Grey Ram.",
+    "steps": [
+     "hk_menu:hk_gr"
+    ],
+    "stepMin": [
+     5
+    ]
+   },
+   {
+    "id": "leave",
+    "name": "Leave Harwick",
+    "seen": "",
+    "show": "",
+    "lock": "",
+    "lockReason": "",
+    "done": "You take the road gate out of Harwick.",
+    "steps": [
+     "hk_menu:ow_here"
+    ],
+    "stepMin": [
+     0
+    ]
+   }
+  ]
+ },
  "dennholt": {
   "name": "Dennholt",
   "keys": [
@@ -1572,7 +1630,7 @@ window.CITY_SETTLEMENTS = {
      "redvein:ow_here"
     ],
     "stepMin": [
-     540
+     0
     ]
    }
   ]

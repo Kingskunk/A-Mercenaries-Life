@@ -547,8 +547,8 @@
       id: "harwick", category: "places", title: "Harwick",
       sub: "A walled wool and leather town, seat of the Viscounty of Harwick",
       tags: ["Harwick", "Western Vale", "Lodging"],
-      aliases: ["Harwick", "Harwick Castle", "The Grey Ram", "Grey Ram"],
-      link: ["Harwick", "Grey Ram"],
+      aliases: ["Harwick", "Harwick Castle", "The Grey Ram", "Grey Ram", "Harwick Hall"],
+      link: ["Harwick", "Grey Ram", "Harwick Hall"],
       unlock: function (s) { return truthy(s.hk_seen) || truthy(s.hk_arrival_seen); },
       body: function (s) {
         var out = [
@@ -564,6 +564,9 @@
           if (truthy(s.hk_gr_bath_seen)) {
             out.push("Out back, the Grey Ram keeps a bath house of wooden tubs and copper boilers. A soak costs three copper while the fires burn, from morning to dusk, and a night in one of the rooms upstairs pays for one.");
           }
+        }
+        if (truthy(s.hk_hall_seen)) {
+          out.push("Harwick Hall is the town's plain grey stone civic hall, one long room under House Gault's banners. Its clerks sell and mark the Contractor's Insignia, read a contractor's standing with House Gault, and write up the muster rolls and what each yard owes toward the levy. The Contract Board on its left wall carries letters and road work for the villages. The hall is open from morning to the end of the afternoon, and shut on the rest day.");
         }
         return out;
       },

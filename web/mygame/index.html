@@ -487,6 +487,29 @@ button#statSidebar .turnRow,
   max-width: 280px;
   white-space: nowrap;
 }
+
+#csTip:has(.enemySheet) {
+  width: 322px; max-width: none; white-space: normal; overflow-wrap: anywhere;
+  padding: 12px 14px; border-color: var(--ch-bad);
+}
+#csTip .enemySheet .tHd { font-size: 16px; line-height: 1.25; max-width: none; margin: 0; }
+#csTip .eIdentity { margin-top: 2px; color: var(--ch-brass); font-weight: 600; }
+#csTip .eStats {
+  display: flex; justify-content: space-between; gap: 8px; padding: 8px 0;
+  margin-top: 9px; border-block: 1px solid rgba(255,255,255,.15); font-variant-numeric: tabular-nums;
+}
+#csTip .eStats small { display: block; font-weight: bold; color: var(--ch-dim); text-transform: uppercase; letter-spacing: .08em; }
+#csTip .eStats strong { font-size: 13px; color: white; }
+#csTip .eGroup { padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.15); }
+#csTip .eRow { display: grid; grid-template-columns: 82px 1fr; line-height: 1.5; }
+#csTip .eRow + .eRow { margin-top: 3px; }
+#csTip .eRow b { color: var(--ch-brass); }
+#csTip .eRow.weak b { color: var(--ch-good); }
+#csTip .eRow.active { margin-top: 7px; color: var(--ch-info); }
+#csTip .enemySheet .tGrid {
+  grid-template-columns: repeat(3, 1fr); margin: 0; padding: 9px 0 0; border: 0; gap: 5px 8px;
+}
+#csTip .enemySheet .tAb { white-space: nowrap; }
 #csTip.on { opacity: 1; }
 #csTip .tHd {                    /* the combatant's name */
   font-weight: 700;
@@ -2483,22 +2506,9 @@ button#statSidebar .turnRow,
   function extraLines(s, kind, slot) {
     var out = [], darts = kind === "enemy" ? (Number(s["combat_mm_darts_" + slot]) || 0) : 0;
     if (darts > 0) out.push("<div class=\"tExtra darts\">" + window.mmTargetText(s, darts) + "</div>");
-    var sub = combatantSubLine(s, kind, slot);
-    if (sub) out.push("<div class=\"tExtra\">" + sub + "</div>");
-    // DEFENSES (2026-10-31): once a blow has met one of an enemy's defenses (defense_known), its card says what it is immune to, resists and is vulnerable to, so the player can plan the next swing.
-    if (kind === "enemy" && (s["combat_enemy" + slot + "_defense_known"] === true || s["combat_enemy" + slot + "_defense_known"] === "true")) {
-      var dp = "combat_enemy" + slot + "_", dl = [];
-      function words(k) { return String(s[dp + k] || "").replace(/\s+/g, " ").trim(); }
-      function yes(k) { return s[dp + k] === true || s[dp + k] === "true"; }
-      var nm = String(s[dp + "nonmagic"] || "");
-      if (nm === "immune" || nm === "resist") {
-        var ex = (yes("nonmagic_silvered") ? (yes("nonmagic_adamantine") ? ", unless silvered or adamantine" : ", unless silvered") : (yes("nonmagic_adamantine") ? ", unless adamantine" : ""));
-        dl.push((nm === "immune" ? "Immune to" : "Resists") + " nonmagical weapons" + ex);
-      }
-      if (words("immune_types")) dl.push("Immune: " + words("immune_types").split(" ").join(", "));
-      if (words("resist_types")) dl.push("Resists: " + words("resist_types").split(" ").join(", "));
-      if (words("vulnerable_types")) dl.push("Vulnerable: " + words("vulnerable_types").split(" ").join(", "));
-      for (var di = 0; di < dl.length; di++) out.push("<div class=\"tExtra defenses\">" + esc(dl[di]) + "</div>");
+    if (kind === "ally") {
+      var sub = combatantSubLine(s, kind, slot);
+      if (sub) out.push('<div class="tExtra">' + sub + '</div>');
     }
     return out;
   }
@@ -2526,6 +2536,7 @@ button#statSidebar .turnRow,
     }
     var sides = num("dmg_dice_sides"), bonus = num("dmg_bonus");
     var info = {
+      enemyPrefix: kind === "enemy" ? p : null,
       name: fmt(s[p + "name"]),
       ac: num("ac"),
       atk: num("atk_bonus"),
@@ -2538,6 +2549,75 @@ button#statSidebar .turnRow,
     return (info.ac !== null || info.atk !== null || info.dmg !== null || abilities.length) ? info : null;
   }
   // Every value is escaped: the name and epithets come from game data, and this is innerHTML.
+  // Read resolved slots, including encounter overrides and expended uses. The
+  // catalogue supplies display names only. Discovery messages stay in combat.txt.
+  function enemyCard(info, grid, s) {
+    var catalog = window.ENEMY_CATALOG || {}, p = info.enemyPrefix;
+    function get(k) { return s[p + k]; }
+    function title(id) {
+      return String(id || "").replace(/_/g, " ").replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+    }
+    var id = get("type_id") || get("flavor_type");
+    var template = (catalog.enemies || []).find(function (e) { return e.id === id; });
+    var role = template ? template.name : title(id);
+    if (id === "beast" || (!id && get("creature_type") === "beast")) {
+      // Generic beast templates can cover many species. Only use explicit clues.
+      var clue = [get("group"), get("epithet"), info.name].join(" ");
+      var species = clue.match(/\b(werewolf|wolf|boar|spider|hound|dog|centipede|frog|viper|snake|elk|stirge|burrower|lion|tiger|bear|rat)\b/i);
+      role = species ? title(species[1].toLowerCase()) : "";
+      if (info.name === "Scarred Grey Alpha") role = "Wolf";
+      if (info.name === "Solaine") role = "Werewolf";
+    }
+    var identity = [role, [title(get("size")), title(get("creature_type"))].filter(Boolean).join(" "), title(get("weapon_type"))];
+    if (role === info.name) identity.shift();
+    function stat(label, value) {
+      return value == null ? "" : '<div><small>' + label + '</small><strong>' + esc(value) + '</strong></div>';
+    }
+    function row(label, items, tone) {
+      return items.length ? '<div class="eRow ' + (tone || "") + '"><b>' + label + '</b><span>' +
+        items.map(esc).join(" &middot; ") + '</span></div>' : "";
+    }
+    function types(k) { return String(get(k) || "").trim().split(/\s+/).filter(Boolean).map(title); }
+    var immune = types("immune_types"), resist = types("resist_types"), weak = types("vulnerable_types");
+    if (isTruthy(get("immune_prone"))) immune.push("Prone");
+    var nm = get("nonmagic"), exceptions = [];
+    if (isTruthy(get("nonmagic_silvered"))) exceptions.push("silvered");
+    if (isTruthy(get("nonmagic_adamantine"))) exceptions.push("adamantine");
+    if (nm === "immune" || nm === "resist") {
+      (nm === "immune" ? immune : resist).push("Nonmagical weapons" + (exceptions.length ? " unless " + exceptions.join(" or ") : ""));
+    }
+    var defenses = row("Immune", immune) + row("Resists", resist) + row("Vulnerable", weak, "weak");
+    var skills = [], spells = [], cantrips = [], base = get("spell_base_id") || get("cantrip");
+    function spell(key) { return (catalog.spells || []).find(function (sp) { return sp.id === key; }); }
+    function remaining(name, uses) {
+      return name + (Number(uses) === 0 ? " (spent)" : Number(uses) > 0 ? " \u00d7" + uses : "");
+    }
+    if (base) cantrips.push((spell(base) || {}).name || title(base));
+    for (var i = 1; i <= 3; i++) {
+      var a = get("ability_" + i), sp = get("cast_spell_" + i);
+      if (a) {
+        var name = ((catalog.abilities || {})[a] || {}).name || title(a);
+        if (a === "multiattack") name += " (2 attacks)";
+        skills.push(remaining(name, get("ability_uses_" + i)));
+      }
+      if (sp && sp !== base) {
+        var data = spell(sp);
+        (data && data.level === 0 ? cantrips : spells).push(remaining(data && data.name || title(sp), get("cast_uses_" + i)));
+      }
+    }
+    var actions = row("Abilities", skills) + row("Cantrip", cantrips) + row("Spells", spells);
+    var save = base && spell(base) && spell(base).resolution === "save";
+    var damage = [info.dmg, get("dmg_type")].filter(Boolean).join(" ");
+    return '<div class="enemySheet"><div class="tHd">' + esc(info.name) + '</div>' +
+      '<div class="eIdentity">' + identity.filter(Boolean).map(esc).join(" &middot; ") + '</div>' +
+      '<div class="eStats">' + stat("HP", info.maxHp ? info.hp + "/" + info.maxHp : info.hp) + stat("AC", info.ac) +
+      (save ? stat("Save DC", get("cast_dc")) : stat("Atk", info.atk === null ? null : modStr(info.atk))) +
+      stat("Damage", damage) + '</div>' +
+      (defenses ? '<div class="eGroup">' + defenses + '</div>' : '') +
+      (actions ? '<div class="eGroup">' + actions + '</div>' : '') +
+      (grid ? '<div class="tGrid">' + grid + '</div>' : '') +
+      row("Active", info.conditions, "active") + info.extra.join("") + '</div>';
+  }
   function tipHtml(info) {
     var meta = [];
     if (info.hp !== null && info.maxHp) meta.push("<b>HP</b> " + esc(info.hp) + "/" + esc(info.maxHp));
@@ -2551,6 +2631,7 @@ button#statSidebar .turnRow,
       grid += "<div class=\"tAb\"><b>" + esc(a.label) + "</b><s>" + esc(a.score) +
               "</s><i class=\"" + cls + "\">(" + esc(modStr(a.mod)) + ")</i></div>";
     }
+    if (info.enemyPrefix) return enemyCard(info, grid, window.stats);
     return "<div class=\"tHd\">" + esc(info.name) + "</div>" +
            (meta.length ? "<div class=\"tMeta\">" + meta.join("&nbsp;&nbsp;·&nbsp;&nbsp;") + "</div>" : "") +
            (grid ? "<div class=\"tGrid\">" + grid + "</div>" : "") +
@@ -2589,7 +2670,18 @@ button#statSidebar .turnRow,
     return tipEl;
   }
   function placeTip() {
-    var t = tipNode(), r = t.getBoundingClientRect();
+    var t = tipNode(), z = window.UI_ZOOM || 1;
+    // Fit even a fully equipped caster on short screens. A hover card cannot scroll.
+    t.style.transform = "";
+    var r = t.getBoundingClientRect();
+    if (t.querySelector(".enemySheet")) {
+      var scale = Math.min(1, (window.innerHeight - 16) / r.height, (window.innerWidth - 16) / r.width);
+      if (scale < 1) {
+        t.style.transformOrigin = "top left";
+        t.style.transform = "scale(" + scale + ")";
+        r = t.getBoundingClientRect();
+      }
+    }
     var vw = window.innerWidth, vh = window.innerHeight, left, top;
     left = tipX + 16;
     if (left + r.width > vw - 8) left = tipX - r.width - 14;   // flip to the cursor's left near the edge
@@ -2598,7 +2690,6 @@ button#statSidebar .turnRow,
     if (top + r.height > vh - 8) top = tipY - r.height - 12;   // flip above near the bottom
     if (top < 8) top = 8;
     // left/top are in viewport pixels here (rects and mouse coordinates are); the card is positioned in CSS pixels, which the screen-fit zoom scales.
-    var z = window.UI_ZOOM || 1;
     t.style.left = (left / z) + "px";
     t.style.top = (top / z) + "px";
   }
@@ -2879,6 +2970,7 @@ button#statSidebar .turnRow,
       }
       return;
     }
+    if (key.indexOf("enemy:") === 0) return showTip(key, tipX, tipY);
     if (isSpell && !paintSpellCard(key)) return hideTip();
     placeTip();
   }
