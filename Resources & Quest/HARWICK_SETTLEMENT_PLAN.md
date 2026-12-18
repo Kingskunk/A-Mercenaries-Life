@@ -1,10 +1,10 @@
 # Harwick Settlement Plan
 
-**Status: DRAFT, 2026-12-17. Nothing here is canon until the designer approves it.**
+**Status: APPROVED by the designer, 2026-12-18. Ready to build, one piece at a time (section 6). Nothing is built yet.**
 
 Harwick is the seat of the Viscounty of Harwick (House Reyner) under Countess Avelina Gault. It is a town of about 2,000, the second Vale town after Hartwell. Its map tile `hk` already exists, but nothing can be entered from it yet. Sources: `WESTERN_VALE_NOBILITY_PLAN.md` (House Reyner, Thorne, the villages, trade table), `overworld-data.js` (`hk`), and the village scenes in `scenes/harwick/`.
 
-Lines marked **(invented)** are new detail proposed here. Lines marked **(decide)** are questions for the designer.
+Lines marked **(invented)** are new detail first proposed here, now approved. No **(decide)** questions remain.
 
 ---
 
@@ -162,7 +162,7 @@ Pennborough is dropped, as Rourkethwaite became Rourke House in Hartwell (2026-1
 
 ## 6. Suggested build order (one piece at a time)
 
-1. Approve this plan (places, names).
+1. ~~Approve this plan (places, names).~~ Done 2026-12-18.
 2. Hub + map door + weather zone (`harwick.txt`, the place, sky and street layers).
 3. The Grey Ram (inn and bath: the inn is needed for the storm shelter rule).
 4. Harwick Hall (notice board: the third required service).
