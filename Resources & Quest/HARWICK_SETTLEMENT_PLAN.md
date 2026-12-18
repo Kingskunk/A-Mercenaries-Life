@@ -104,11 +104,11 @@ A market square inside the wall with a covered cloth hall on one side, where woo
 
 - Indoors, off the square. Same hours as the general store; the forge is cold on the rest day.
 - **How it differs from the other smiths:** Hartwell's Anvil & Bit works imported Scales iron into fine arms and armour, and Port Valen's Halda's Forge sells heavy plate. Harwick's smith does plain levy work: spear and pike heads, arrowheads, iron caps, mending mail for recruits, and shoeing the castle's horses. **(invented)** Most of that is done for the castle on the Viscount's slow credit, so the forge is busy and short of coin at once.
-- **Stock (proposed 2026-12-18):** existing items only, no new ones. The designer wants a distinct selection, not new equipment. Polearms and plain iron for the levy: `pike`, `halberd`, `glaive`, `shield`, `ring_mail`, `torvald_iron_sallet` (Iron Skullcap), `light_hammer`, `war_pick`, `handaxe`, `iron_crowbar`. Each item is sold elsewhere too, but no other smith has this mix: Torvald's leans to axes and hammers, the Anvil & Bit to swords and plate, Halda's Forge to heavy arms and armour, and Addercombe's Old Levy Store to second-hand leather and spears.
+- **Stock (decided 2026-12-18):** existing items only, no new ones. The designer wants a distinct selection, not new equipment. Polearms and plain iron for the levy: `pike`, `halberd`, `glaive`, `shield`, `ring_mail`, `torvald_iron_sallet` (Iron Skullcap), `light_hammer`, `war_pick`, `handaxe`, `iron_crowbar`. Each item is sold elsewhere too, but no other smith has this mix: Torvald's leans to axes and hammers, the Anvil & Bit to swords and plate, Halda's Forge to heavy arms and armour, and Addercombe's Old Levy Store to second-hand leather and spears.
 - **Keeper: Ivo Thwaite (invented, name decided 2026-12-18)**, a broad human smith in his fifties who loses his strikers to the muster every season and won't take the levy's slips as payment any more.
 - Art and sound exist already: `generic_workshop_smithy` (used by Torvald's, the Anvil & Bit and Halda's Forge) and the `blacksmith` ambience loop.
 
-**(decide)** Approve the blacksmith's list above. Both shops use the existing items' prices.
+Both shops use the existing items' prices.
 
 ### 3.6 Harwick Castle (the Viscount's seat, court and garrison): **(invented)**
 
