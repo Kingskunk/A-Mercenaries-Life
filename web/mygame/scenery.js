@@ -122,7 +122,7 @@
     "hartwell/hartwell/room_fours_baggage": "generic_town_inn",
     "hartwell/hartwell/hartwell": "hartwell",
     "harwick/harwick/harwick": "harwick",
-    "harwick/harwick/grey_ram": "generic_village_inn",
+    "harwick/harwick/grey_ram": "generic_coaching_inn",
     "hartwell/hartwell/hartwell_market": "town_market",
     "hartwell/hartwell/golden_press": "generic_town_inn",
     "hartwell/hartwell/hartwell_hall": "langston_hall",
@@ -514,7 +514,7 @@
     function (s) { return s.sceneName === "hartwell/hartwell/room_fours_baggage" && s.scenery_subplace === "rb_yard" ? "generic_town_stable" : undefined; }, // the Golden Press stable yard
     function (s) { return s.sceneName === "hartwell/hartwell/golden_press" && s.scenery_subplace === "golden_press_room" ? "generic_town_inn_room" : undefined; }, // Golden Press guest room
     function (s) { return s.sceneName === "hartwell/hartwell/golden_press" && s.scenery_subplace === "ht_gp_yard" ? "generic_town_stable" : undefined; }, // Golden Press stable yard
-    function (s) { return s.sceneName === "harwick/harwick/grey_ram" && s.scenery_subplace === "hk_gr_room" ? "generic_village_inn_room" : undefined; }, // a room at the Grey Ram
+    function (s) { return s.sceneName === "harwick/harwick/grey_ram" && s.scenery_subplace === "hk_gr_room" ? "generic_coaching_inn_room" : undefined; }, // a room at the Grey Ram
     function (s) { return s.sceneName === "harwick/harwick/grey_ram" && s.scenery_subplace === "hk_gr_bath" ? "middle_ward_bathhouse" : undefined; }, // the Grey Ram's bath house (Port Valen's Conduit Baths picture)
     function (s) { return s.sceneName === "harwick/harwick/grey_ram" && s.scenery_subplace === "hk_gr_yard" ? "generic_town_stable" : undefined; }, // the Grey Ram's cobbled yard
     function (s) { return s.sceneName === "hartwell/hartwell/hartwell_terrace" && s.scenery_subplace === "ht_marsh_parlor" ? "generic_parlour" : undefined; }, // Vera Marsh's stone townhouse parlor on Stonehouse Lane
