@@ -18,7 +18,7 @@ Lines marked **(invented)** are new detail proposed here. Lines marked **(decide
   - Viscount Baldric Reyner: soldierly, three generations of border service. His grievance is that the Crown castles (Carrowmark, Dennholt) are filled with his levies but answer to Dunmow.
   - Viscountess Isabel Reyner, born Veyre of Barolo, Lucan's sister.
   - Garreth Reyner, the unmarried heir. The Falwick match is the obvious one; Baldric privately prefers Elinor Thorne.
-  - Lord Aldric Penn of Pennborough, Baldric's cousin and castellan. The Crown castles draw their men from his garrison.
+  - Lord Aldric Penn, Baldric's cousin and castellan of Harwick Castle. The Crown castles draw their men from his garrison.
 - **Already said in other scenes, so Harwick must match it:**
   - The village scenes mention "Harwick's quartermaster", who takes carts and mules from Caldby at shearing time; a clerk who keeps the muster rolls and levy slips; and a bailiff. Colm Wetherby once sat on the gatehouse steps until the bailiff gave back six mules.
   - How this plan reads them: the quartermaster is the Viscount's levy officer, working for House Reyner out of the castle, not a town officer, and stays offstage and unnamed. The clerk is one of the Harwick Hall clerks. The bailiff is Mabry Hadley at Harwick Hall; Colm waited on the gatehouse steps, which doesn't mean she works there. No village line needs changing.
@@ -44,7 +44,7 @@ Captain Shaw's line in `hartwell_keep.txt:229` ("holding mountain passes against
 | Money | Rich, trade money, oil pressing | Cash-poor, proud, in debt |
 | Look | Climbing cobbled streets, a compact keep, merchant townhouses | Plain wall, low timber and grey stone, working yards, little ornament |
 | Who runs the town | The Hall and its steward, contracts and road warrants | The Hall and its steward too, but under a debt-pressed Viscount: much of the steward's work is levy business. |
-| Smell and noise | Oil presses, market bustle | Tan pits, looms, drill calls from the muster field |
+| Smell and noise | Oil presses, market bustle | Tan pits, looms, drill calls from the castle yard |
 | Attitude | Looks down on Harwick's debt-ridden pride | Looks down on Hartwell's trade money |
 
 **(decided 2026-12-18)** No named trade streets or one-trade lanes. The tan pits and weaving sheds are background in the hub's street layer (the smell on the wind, wool wagons at the gate), not places the player enters.
@@ -55,7 +55,7 @@ Captain Shaw's line in `hartwell_keep.txt:229` ("holding mountain passes against
 
 ## 3. Places (a town has a handful)
 
-Seven places, the same as Hartwell, or six if the Muster Field is folded into the hub. The bath is part of the Grey Ram, not a place of its own. Every town needs a notice board, an inn and a way out (`CONTENT_WORKFLOW.md` 2.1). Here those are Harwick Hall, the Grey Ram and the road gate.
+Seven places, the same as Hartwell. The bath is part of the Grey Ram, not a place of its own. Every town needs a notice board, an inn and a way out (`CONTENT_WORKFLOW.md` 2.1). Here those are Harwick Hall, the Grey Ram and the road gate.
 
 ### 3.1 Harwick Hall (the civic hall: notice board, clerks, bailiff, steward)
 
@@ -112,34 +112,37 @@ A market square inside the wall with a covered cloth hall on one side, where woo
 
 ### 3.6 Harwick Castle (the Viscount's seat, court and garrison): **(invented)**
 
-An old castle on the high ground at the top of the town, built for a richer age and now kept up on too little money. A curtain wall with a gatehouse of its own, a square keep, a barracks yard, and a postern gate that opens down onto the Muster Field. Bigger and older than Hartwell Keep, and plainly worse kept: patched roofs, one tower shut up, half-empty stables, and a barracks that only fills at muster time.
+An old castle on the high ground at the top of the town, built for a richer age and now kept up on too little money. A curtain wall with a gatehouse of its own, a square keep, a barracks yard, and a postern gate that opens down onto the old arena. Bigger and older than Hartwell Keep, and plainly worse kept: patched roofs, one tower shut up, half-empty stables, and a barracks that only fills at muster time.
 
 - **The keep's great hall** is the Viscount's court: serious crime, levy disputes, appeals.
 - **The garrison:** Lord Aldric Penn, the castellan, commands the castle, its garrison and the town walls from here (see section 4). The levies drill under his officers.
 - **Access:** the player can reach the outer bailey and the court on court days. The keep's family rooms are closed until a quest or standing opens them.
 - **People:** Baldric, Isabel and Garreth live in the keep. **(decided 2026-12-18) Out of scope:** like Hartwell, the player doesn't meet the town's lords or ladies in this plan. Who greets the player at the castle is left for later.
-- **(decide)** Name: plain "Harwick Castle", or an older name taken from the hill it stands on.
+- **Name (decided 2026-12-18):** plain "Harwick Castle".
 
-### 3.7 The Muster Field (outside the wall): **(invented)**
+### 3.7 The old arena (below the castle): **(invented)**
 
-Open ground below the town where the levy drills: archery butts, a pike line, a horse ring. Busy in muster season, used by the town's young men and archers the rest of the year.
+**(decided 2026-12-18)** An old arena replaces the Muster Field, which had no gameplay of its own. No other town has one.
+
+A ring of worn stone tiers below the castle, built when the Reyners still held tourneys. The levy's sergeants now use it to try fighters, and the town bets on the bouts.
 
 - Outdoors, with the full sky layer. Shut at night and in severe weather.
-- A place to watch, not a shop. It is the natural home for a future training or sparring hook, and where Harwick's levy archers practise.
-- **(decide)** Keep it, or fold it into the hub's street layer and drop to six places.
+- **The loop, built from systems that already exist, with no new items:**
+  - **Bouts:** each fight comes from the enemy library with `combat_is_nonlethal` and `combat_player_can_die false`, like the Rowdy Carter brawl at Marlcross (`no_early_bird.txt`). The loser yields; a lost bout costs the fee and hit points, never a life.
+  - **Betting:** stakes go through the shared wager system (`economy.txt`), with a house purse that refills daily, as at Port Valen's dice tables.
+  - **Season contest:** once a season, following the Esthorpe archery lodge: an entry fee, a rival from the name generator, a nemesis who comes back after beating you, a champions' board, and the paid-season lock so a refresh changes nothing. Prizes are coin.
+- **(decide)** Who runs it: a new invented keeper (a garrison sergeant, or an old arena master).
+- **(decide)** Weapons: the player's own gear to first yield, or fists only (the Tavern Brawler feat already covers unarmed fighting).
+- **(decide)** The season contest's shape: one bout, or a short ladder of bouts in a day against harder foes.
+- **(decide)** Between seasons: open bouts any day for a small purse, betting only, or nothing.
+- **(decide)** Entry fee, prize and betting stakes.
+- **(decide)** Art: no arena picture exists. Generate one, or alias to an existing outdoor picture for now.
 
 ---
 
-## 4. Lord Aldric Penn and Pennborough (decide)
+## 4. Lord Aldric Penn (decided 2026-12-18)
 
-Pennborough appears only in the nobility plan, with no tile or place. Options:
-
-1. **Recommended:** Penn is castellan of Harwick Castle and commands its garrison and the town walls; Pennborough is his family's land a short ride away, not a map tile. He is met at the castle, not at a separate seat.
-2. Pennborough is a separate fort tile near Harwick (more map work; it would compete with Carrowmark and Dennholt for the same role).
-
-3. **Proposed 2026-12-18:** drop Pennborough, as Rourkethwaite became Rourke House in Hartwell (2026-11-28). Penn lives at Harwick Castle as its castellan, or in a Penn house inside the town, and stays offstage like the town's other nobility. One line in `WESTERN_VALE_NOBILITY_PLAN.md` changes.
-
-**(designer, 2026-12-18)** Not keen on land that exists only off the map, so option 1 as written is unlikely.
+Pennborough is dropped, as Rourkethwaite became Rourke House in Hartwell (2026-11-28). The designer doesn't want land that exists only off the map. Penn is plain Lord Aldric Penn, Baldric's cousin and castellan of Harwick Castle. He lives at the castle, commands its garrison and the town walls, and stays offstage like the town's other nobility. `WESTERN_VALE_NOBILITY_PLAN.md` is updated to match.
 
 ---
 
@@ -156,14 +159,14 @@ Pennborough appears only in the nobility plan, with no tile or place. Options:
 
 ## 6. Suggested build order (one piece at a time)
 
-1. Approve this plan (places, names, Pennborough).
+1. Approve this plan (places, names).
 2. Hub + map door + weather zone (`harwick.txt`, the place, sky and street layers).
 3. The Grey Ram (inn and bath: the inn is needed for the storm shelter rule).
 4. Harwick Hall (notice board: the third required service).
 5. Harwick Market.
 6. The general store and the blacksmith (gear lists decided first).
 7. Harwick Castle.
-8. The Muster Field (if kept).
+8. The old arena.
 9. Lorebook entries, written alongside each place.
 
 Quests are not in this plan. Natural hooks for later, noted only:

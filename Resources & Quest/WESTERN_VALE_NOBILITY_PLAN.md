@@ -108,7 +108,7 @@ All placeholder, all open to change — the point of this pass is to get names a
 
 Their heir, **Garreth Reyner**, is unmarried and a live piece on the board (see below).
 
-Harwick's own castellan: **Lord Aldric Penn** of **Pennborough**, Baldric's cousin and most loyal bannerman — and the man who feels the levy-poaching problem worst of all, since it's literally his garrison the Crown castles draw from.
+Harwick's own castellan: **Lord Aldric Penn** of Harwick Castle, Baldric's cousin and most loyal bannerman — and the man who feels the levy-poaching problem worst of all, since it's literally his garrison the Crown castles draw from.
 
 **Harwick's three villages:**
 
@@ -259,7 +259,7 @@ Flagging these rather than guessing past them, since they're creative calls:
 2. ~~Names for the two new towns and their houses~~ — **settled:** Viscounty of Harwick (House Reyner, martial) and Viscounty of Hartwell (House Falwick, mercantile). See The Peerage above.
 3. ~~Whether the two viscounties should contrast~~ — **settled:** Harwick is border-facing and proud but cash-poor and under-commanded; Hartwell is wealthy and trade-connected but status-starved next to Langston.
 4. ~~Names for the villages~~ — **settled:** Harwick holds Caldby, Esthorpe and Addercombe (House Thorne); Hartwell holds Millstow, Oxworth and Palmcote (House Ferrand); Dunmow holds Reedmere and Oatcroft. One minor-nobility village per cluster (Veyre/Thorne/Ferrand), the rest plain tenants. See The Peerage above. Full G.U.A.R.D.S.-depth writeups (places of interest, named NPCs beyond the noble family, trade identity) are a later pass, same as `WESTERN_VALE_VILLAGES_PLAN.md` did for Langston's three.
-5. ~~Names and houses for the 4 castellan Lords/Ladies~~ — **settled:** Lord Aldric Penn (Pennborough, Harwick's own), Lady Fenella Rourke (originally Rourkethwaite; now seated at Rourke House in Hartwell after the 2026-11-28 Hartwell Keep retcon), Lord Corin Ashdown (Carrowmark, Crown, hawkish) and Lady Perrin Hollis (Dennholt, Crown, dovish). See The Peerage above.
+5. ~~Names and houses for the 4 castellan Lords/Ladies~~ — **settled:** Lord Aldric Penn (Harwick Castle, Harwick's own; Pennborough dropped 2026-12-18), Lady Fenella Rourke (originally Rourkethwaite; now seated at Rourke House in Hartwell after the 2026-11-28 Hartwell Keep retcon), Lord Corin Ashdown (Carrowmark, Crown, hawkish) and Lady Perrin Hollis (Dennholt, Crown, dovish). See The Peerage above.
 6. **How the broken promise reads in play** — is it common knowledge, tavern rumor, something only nobility discuss openly while commoners get a simpler story, or a hook reserved for a later quest/codex unlock (following the existing `codex_house_gault`/`codex_baron_karr` flag pattern)?
 7. **Whether the Garreth Reyner / Wren Falwick match actually happens eventually**, and if so, on what timescale relative to the player's own story — a slow-burn background thread, or something a quest can hang off of directly.
 
