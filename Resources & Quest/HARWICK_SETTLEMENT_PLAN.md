@@ -95,13 +95,14 @@ A market square inside the wall with a covered cloth hall on one side, where woo
 - **Keeper: Joan Prowse (invented)**, a half-orc woman who keeps the castle supplied on credit she doubts she'll see paid. It ties her to the Viscount's debts the way Agnes Ashby's levy credit does.
 - Art exists already: the generic shop pictures (`generic_trade_shop`, `generic_trade_shop_open`).
 
-### 3.5 The clothing store: **(invented)**
+### 3.5 The blacksmith: **(invented)**
 
-**(decided 2026-12-18)** A clothier's shop on the market square, like Alderford's Shuttle and Bolt. It sells clothing and buys what it sells.
+**(decided 2026-12-18)** A blacksmith's forge off the market square, in place of a clothing store, since Hartwell already has one. It sells smith's goods and buys what it sells.
 
-- Indoors, on the square. Same hours as the general store.
-- **Keeper: Hal Kettering (invented)**, a halfling clothier who is always short of hands, because the muster takes his apprentices.
-- Art exists already: `generic_clothing_store`.
+- Indoors, off the square. Same hours as the general store; the forge is cold on the rest day.
+- **How it differs from the other smiths:** Hartwell's Anvil & Bit works imported Scales iron into fine arms and armour, and Port Valen's Halda's Forge sells heavy plate. Harwick's smith does plain levy work: spear and pike heads, arrowheads, iron caps, mending mail for recruits, and shoeing the castle's horses. **(invented)** Most of that is done for the castle on the Viscount's slow credit, so the forge is busy and short of coin at once.
+- **Keeper: Ivo Thwaite (proposed, invented)**, a broad human smith in his fifties who loses his strikers to the muster every season and won't take the levy's slips as payment any more.
+- Art and sound exist already: `generic_workshop_smithy` (used by Torvald's, the Anvil & Bit and Halda's Forge) and the `blacksmith` ambience loop.
 
 **(decide)** Which gear each shop stocks: check `EQUIPMENT_AND_ITEMS_REFERENCE.md` for what already exists, and price it by labour and materials.
 
@@ -148,7 +149,7 @@ Pennborough appears only in the nobility plan, with no tile or place. Options:
 - Door from the map: an option under `*if (ow_pos = "hk")` in `overworld/overworld.txt`.
 - Hub: copy `hartwell/oxworth/oxworth.txt`'s shape (`hk_arrive`, `hk_enter`, `hk_header`, `hk_layers`, `hk_return`, `hk_menu`, `hk_walk_time`).
 - Lorebook: a Harwick place entry and an entry per keeper, in `lorebook-harwick.js`. There is no lorebook entry yet for Harwick, House Reyner or Baldric, so those need writing too.
-- **Art:** there is no `Harwick_Day/Night` art. Until there is, the tile and hub need an `ALIAS` in `scenery.js` and `ambience.js` (Hartwell's hub currently borrows Langston's). **(decide)** Generate Harwick art (town wall, Harwick Hall, Harwick Castle), or alias to the generic town street for now. The two shops and the bathhouse can use generic pictures that already exist (3.4 to 3.6).
+- **Art:** there is no `Harwick_Day/Night` art. Until there is, the tile and hub need an `ALIAS` in `scenery.js` and `ambience.js` (Hartwell's hub currently borrows Langston's). **(decide)** Generate Harwick art (town wall, Harwick Hall, Harwick Castle), or alias to the generic town street for now. The general store, the blacksmith and the bathhouse can use generic pictures that already exist (3.4 to 3.6).
 
 ---
 
@@ -159,7 +160,7 @@ Pennborough appears only in the nobility plan, with no tile or place. Options:
 3. The Grey Ram (inn: needed for the storm shelter rule).
 4. Harwick Hall (notice board: the third required service).
 5. Harwick Market.
-6. The general store and the clothing store (gear lists decided first).
+6. The general store and the blacksmith (gear lists decided first).
 7. The bathhouse (if built).
 8. Harwick Castle.
 9. The Muster Field (if kept).
