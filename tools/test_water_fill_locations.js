@@ -110,6 +110,8 @@ const expectedScenes = [
   // Hartwell
   { file: 'web/mygame/scenes/hartwell/hartwell/hartwell.txt', label: 'Hartwell town conduit' },
   { file: 'web/mygame/scenes/hartwell/hartwell/golden_press.txt', label: 'Golden Press counter, room, and stable yard' },
+  // Harwick
+  { file: 'web/mygame/scenes/harwick/harwick/harwick.txt', label: 'Harwick street trough and pump' },
   // Caldby
   { file: 'web/mygame/scenes/harwick/caldby/caldby.txt', label: 'Caldby hill-runnel trough' },
   { file: 'web/mygame/scenes/harwick/caldby/bellwether.txt', label: 'The Bellwether counter, yard & room' },

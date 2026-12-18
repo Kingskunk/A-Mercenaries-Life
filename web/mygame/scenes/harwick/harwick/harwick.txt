@@ -1,0 +1,199 @@
+*comment ====================================================================================
+*comment HARWICK: a walled wool and leather town on rising ground, seat of the Viscounty of Harwick under House Reyner (overworld tile "hk"). Plan: Resources & Quest/HARWICK_SETTLEMENT_PLAN.md.
+*comment Built so far: the town hub with its three description layers (place, sky, street), rotating vignettes, arrival from overworld tile "hk" (hk_arrive), the water trough, and the road back out.
+*comment Planned stops (to be wired into hk_menu as each file is built, plan section 6):
+*comment   - grey_ram.txt (The Grey Ram: inn and bath, always open, the storm shelter)
+*comment   - harwick_hall.txt (Harwick Hall: clerks' counter, Contract Board, bailiff's desk, steward upstairs)
+*comment   - harwick_market.txt (Harwick Market: trade hub hk_market, cloth hall)
+*comment   - the general store and the blacksmith (off the market square)
+*comment   - harwick_castle.txt (Harwick Castle: gate only, like hartwell_keep.txt)
+*comment   - the old arena below the castle (ARENA_TOURNAMENT_ENGINE_PLAN.md)
+*comment Backdrop: Harwick_Day / Harwick_Night, key "harwick" (scenery.js SCENE_PLACES); sound: hillTown in ambience.js (ALIAS harwick -> village).
+*comment The picture looks up the main street past the yards to the upper gate arch in the town wall, with the castle on its crag above. Keep the prose matching it.
+*comment ====================================================================================
+
+*label harwick
+*gosub hk_enter
+*gosub hk_header
+*gosub hk_layers
+*goto hk_menu
+
+*comment Shared setup so a direct visit and a later return land in the same state. hk_first_hub is true only on the first visit.
+*label hk_enter
+*temp hk_first_hub false
+*if (not(hk_seen))
+  *set hk_first_hub true
+*set current_district "harwick"
+*set scenery_subplace ""
+*set hk_seen true
+*gosub_scene calendar update_hub_condition
+*return
+
+*comment The overworld's Harwick tile (hk) enters here. The walk in under the road gate costs five minutes once per arrival.
+*label hk_arrive
+*set minutes_to_pass 5
+*set time_advance_call_id "hk_arrive_1"
+*gosub hk_walk_time
+*temp hk_first_arrival false
+*if (not(hk_arrival_seen))
+  *set hk_first_arrival true
+*set hk_arrival_seen true
+*gosub hk_enter
+*gosub hk_header
+*if (hk_first_arrival)
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    The road climbs the last of the open ground to Harwick's wall, a plain dark line with torches burning along the top. The gate is shut, but a lantern hangs over the small door cut into it. A guard looks you over through the grille before he lifts the bar and lets you step through.
+  *elseif (time_period = "Dusk")
+    The road climbs to Harwick's wall as the light goes. A last wool wagon grinds in ahead of you, and a guard on the gatehouse steps is already reaching up to light the lamp over the entrance.
+  *else
+    The road rises across open ground to Harwick's wall, grey stone and plain, with no carving on it anywhere. Two guards lean on their spears under the gatehouse, and a few carters sit on its steps waiting for their loads to be counted. A sour smell of tan pits drifts out to meet you.
+*else
+  *if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+    A guard checks your face at the grille and lets you in through the small door in Harwick's gate.
+  *elseif (time_period = "Dusk")
+    You come in past the gatehouse as a guard lights the lamp over the entrance.
+  *else
+    You pass the guards at Harwick's gatehouse and step inside.
+*gosub hk_layers
+*goto hk_menu
+
+*label hk_walk_time
+*set hours_to_pass 0
+*gosub_scene calendar advance_time
+*gosub_scene calendar recalc_hp_from_neglect
+*if (hp_current <= 0)
+  *set death_cause "starvation"
+  *if (neglect_damage_fatigue > neglect_damage_hunger)
+    *set death_cause "exhaustion"
+  *goto_scene death death_screen
+*return
+
+*label hk_header
+[b]◈ HARWICK[/b]
+*line_break
+*return
+
+*label hk_layers
+*gosub hk_place
+*gosub hk_sky
+*gosub hk_street
+*return
+
+*comment Places return here without repeating the full town description.
+*label hk_return
+*gosub hk_enter
+*gosub hk_header
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  You step back out into the dark, where a lone lantern burns on its post by the trough.
+*elseif (time_period = "Dusk")
+  You step back outside as the shutters come down along the yards.
+*else
+  You come back out among Harwick's carts and the smells of the yards.
+*goto hk_menu
+
+*label hk_menu
+*comment Open-world free time: the sidebar's Wait and Rest work on this page. The pump at the head of the stone trough gives fresh water at hand.
+*set wait_ok_page page_id
+*set fresh_water_page page_id
+*choice
+  # [b]The road gate[/b]: leave Harwick.
+    *set ow_pos "hk"
+    *goto_scene overworld/overworld ow_here
+
+*comment ── LAYER 1: PLACE ── Fixed geography only. The long description prints once. Nothing here changes with the season or the hour.
+*label hk_place
+*if (hk_first_hub)
+  Inside the gate, Harwick's main street climbs between low houses of timber and grey stone, roofed in slate and built close together. There's little paint and no carving. Between the houses, gates stand open onto working yards: hides stretched on wooden frames to dry, bales of fleece stacked under lean-to roofs, and a wool wagon backed against a loading door. A long stone trough runs along the way, with an iron pump at its head and a lantern on a post next to it.
+
+  Higher up, the town wall crosses the hill, and a stone gate arch lets the road through toward the high ground. Above it all, on its own crag of rock, sits Harwick Castle. Its walls are old and scarred, patched in newer stone where sieges and weather have broken them, and the patches don't match. The air smells of wet fleece, the tan pits behind the yards, horse dung, and woodsmoke.
+*else
+  Harwick climbs past its tanning and wool yards and the long trough to the arch in the upper wall, with the old castle patched and grey on its crag above.
+*return
+
+*comment ── LAYER 2: SKY ── Weather and light only, followed by the ground's recent-weather state. No people here.
+*label hk_sky
+*temp hk_night_sky false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set hk_night_sky true
+*if (weather = "Rain")
+  Rain drips from the slate roofs, darkens the castle walls on their crag, and beats on the lean-to roofs over the yards.
+*elseif (weather = "Storm")
+  Wind drives the rain hard uphill. The hide frames in the yards rattle, and the castle on its crag is only a grey shape behind the weather.
+*elseif (weather = "Fog")
+  Fog fills the town from wall to wall. The upper arch is a faint shadow, and the castle above it is gone.
+*elseif ((weather = "Snow") or (weather = "Sleet"))
+  Wet snow lies on the slate roofs and along the top of the wall, and a skin of slush has formed on the trough.
+*elseif (weather = "Blizzard")
+  Snow pours over the wall and blows blind between the houses, hiding the upper arch and the castle above it.
+*elseif (weather = "Clear")
+  *if (hk_night_sky)
+    The sky is clear and full of stars. Moonlight picks out the broken edges of the castle walls above the dark roofs.
+  *elseif (time_period = "Dusk")
+    The low sun lights the castle's patched walls a warm grey, while the houses below are already in shadow.
+  *else
+    Clear daylight lies on the grey stone and dries the hides on their frames, and the castle stands sharp against the sky.
+*else
+  *if (hk_night_sky)
+    Low cloud hides the stars. The lantern by the trough and a few lit windows are the only light below the wall.
+  *else
+    Flat grey cloud hangs low over the town and seems to rest on the castle towers.
+
+*if ((ground_state = "sodden") and (not(weather_wet)))
+  Water stands in the cart ruts, and the yards are thick with mud.
+*elseif ((ground_state = "wet") and (not(weather_wet)))
+  The paving is still wet from recent rain, and the yards smell strongly of damp fleece.
+*return
+
+*comment ── LAYER 3: STREET ── Current town activity. Daytime work follows the season; the rotating vignette follows the clock.
+*label hk_street
+*temp hk_vignette (((campaign_day * 24) + clock_hour) modulo 6) + 1
+*temp hk_is_night false
+*if ((time_period = "Night") or (time_period = "Pre-Dawn"))
+  *set hk_is_night true
+*if ((street_life = "empty") and (not(hk_is_night)))
+  Hardly anyone is out. The yard gates are barred, the hides have been taken down off their frames, and the only people in sight are two guards huddled inside the gate arch.
+  *return
+*if (hk_is_night)
+  *if (hk_vignette = 1)
+    Two watchmen walk slowly uphill with a lantern, trying each yard gate as they pass.
+  *elseif (hk_vignette = 2)
+    Torchlight moves along the top of the wall where a sentry walks his round, then stops by the upper arch.
+  *elseif (hk_vignette = 3)
+    A dog barks behind one of the yard gates until a man's voice tells it to be quiet.
+  *elseif (hk_vignette = 4)
+    Somewhere up at the castle a horn sounds once for the changing of the watch, faint and thin over the roofs.
+  *elseif (hk_vignette = 5)
+    Water drips from the pump spout into the trough, loud in the quiet.
+  *else
+    A man with a sack over his shoulder hurries downhill and lets himself into a yard by a side door.
+  *return
+*if (time_period = "Dusk")
+  Tanners scrub their arms at the trough, yard hands drag the hide frames under cover, and the last carts creak down toward the road gate before it shuts.
+  *return
+*if (day_of_week = "Hallowday")
+  The yards are quiet for the rest day and the tan pits sit still. Townsfolk in their good wool stand in small groups by the trough, trading news from the villages.
+  *return
+*if (day_of_week = "Marketday")
+  The way is crowded from the road gate to the upper arch. Wool carts from the hill farms and hide wagons from the downs wait in a long line, while buyers in heavy coats walk among them, pulling at the fleeces and arguing prices.
+  *return
+*if (current_season = "Spring")
+  Fresh fleece comes down from the hill farms by the cartload, and the yards are full of it, stacked in bales and spread on the cobbles to be sorted.
+*elseif (current_season = "Summer")
+  The yard gates stand wide in the heat, and the smell of the tan pits hangs heavy over the houses. Girls carry buckets back and forth between the trough and the yards.
+*elseif (current_season = "Autumn")
+  Hide wagons from the downs crowd the way, and men carry the raw skins into the yards on their shoulders, two and three at a time.
+*else
+  Smoke hangs low over the roofs, the hide frames stand empty, and the sound of looms comes from behind closed shutters.
+*if (hk_vignette = 1)
+  A loom clatters behind an open window, stops while someone swears at a broken thread, then starts up again.
+*elseif (hk_vignette = 2)
+  Three young men from the villages, bundles on their backs, ask a carter the way to the castle and then trudge off uphill toward the upper arch.
+*elseif (hk_vignette = 3)
+  A tanner's boy hauls a dripping hide out of a yard on a handcart, and people step aside to keep it off their clothes.
+*elseif (hk_vignette = 4)
+  From somewhere above the town, faint drill calls carry down from the castle, followed by the clatter of many spear shafts at once.
+*elseif (hk_vignette = 5)
+  A carter waters his two horses at the trough while he works the pump handle with his free hand.
+*else
+  Two soldiers in plain mail come down through the upper arch and walk on toward the road gate.
+*return

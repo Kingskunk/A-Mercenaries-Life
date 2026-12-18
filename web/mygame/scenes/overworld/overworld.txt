@@ -608,6 +608,12 @@ ${ow_here_text}
       # The Bellwether [10m]
         *set ow_direct_entry "cb_inn"
         *goto ow_direct_entry
+  *comment Harwick (hk): walled wool and leather town on rising ground, seat of the Viscounty of Harwick under House Reyner.
+  *if (ow_entry_pos = "hk")
+    # Go into Harwick.
+      *set ow_on false
+      *set climate_shift 0
+      *goto_scene harwick/harwick/harwick hk_arrive
   *comment Hartwell (ht): walled castle and market town, seat of the Viscounty of Hartwell under House Falwick.
   *comment A prisoner in tow at Hartwell (FORTS_AND_JAILS_PLAN.md): the one way in is up to the keep, whose door is forts/bounty_hold.txt bhd_door.
   *if ((bty_tow_hold) and (ow_entry_pos = "ht"))
