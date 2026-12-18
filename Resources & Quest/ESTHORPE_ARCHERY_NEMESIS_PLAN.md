@@ -1,10 +1,10 @@
 # Esthorpe Archery Nemesis Plan
 
-**Status: DRAFT, 2026-12-17. Nothing here is canon until the designer approves it.**
+**Status: APPROVED by the designer, 2026-12-17. One point is still open: `eth_tourney_rival_score` (section 3.5). Not built yet.**
 
 **Depends on the branch `esthorpe-generated-season-winner`, which is not merged yet.** That branch gives every spring, summer and autumn match a generated rival, picked from the season number by `eth_season_winner` in `scenes/harwick/esthorpe/archery_lodge.txt`, and removes Corby, Tove, Halden and Rina. This plan builds on it. Merge that branch first.
 
-Lines marked **(invented)** are new detail proposed here. Lines marked **(decide)** are questions for the designer.
+Lines marked **(invented)** are new detail proposed here. Lines marked **(decided 2026-12-17)** record the designer's choice. Lines marked **(decide)** are still open.
 
 ---
 
@@ -28,14 +28,14 @@ It stays inside the archery lodge. No new place, no new quest, no lorebook entry
 ### 3.1 How one is made
 
 - A rival who beats the player becomes the nemesis, if there is no nemesis already.
-- **(decide)** Any loss, or only a close one (second place, 2 marks)? Recommend **second place only**: a rival who edged the player is worth a grudge; a rout at 0 or 1 marks is not.
+- **(decided 2026-12-17)** Only a close loss (second place, 2 marks) makes a nemesis: a rival who edged the player is worth a grudge; a rout at 0 or 1 marks is not.
 - The nemesis keeps the season they first appeared in (`eth_nem_season`). Their name, race and look are rebuilt from that season's seed whenever they are needed, the same way the board rebuilds a winner, so no name string is stored.
 
 ### 3.2 When they come back
 
 - While a nemesis is active, they take the rival's place in every match the player enters, instead of that season's generated archer.
 - They keep their own description from the table (section 4), not the season's.
-- **(decide)** Does a nemesis drift away if the player stays away? Recommend: after **three match seasons in a row** without the player entering (about a year), Orla mentions they've stopped coming, and the slot clears. Without this, a nemesis made in the first spring could wait for years.
+- **(decided 2026-12-17)** A nemesis drifts away after **three match seasons in a row** without the player entering (about a year). Orla mentions they've stopped coming, and the slot clears. Without this, a nemesis made in the first spring could wait for years.
 
 ### 3.3 How it ends
 
@@ -44,7 +44,7 @@ It stays inside the archery lodge. No new place, no new quest, no lorebook entry
   - **Clean win (3 marks):** a bow of respect. They touch two fingers to their brow and say a line about the player's eye.
   - **Win by rattling them:** a sour exit. They say something about the player not having the eye to win straight.
 - After the farewell the slot is empty, and the next rival who beats the player can become a new nemesis.
-- **(decide)** Should a beaten nemesis ever come back, for example as a one-off rematch a year later? Recommend **no** for the first build.
+- **(decided 2026-12-17)** A beaten nemesis does not come back in the first build.
 
 ### 3.4 What they remember
 
@@ -60,16 +60,13 @@ These are the first words any rival speaks. One line before round 1, one after t
 
 ### 3.5 How hard they shoot
 
-- **(decide)** Should a nemesis be harder to beat than a normal rival? Options:
-  1. **Recommended:** no change to the numbers. The nemesis is a story layer, and the match stays as fair as it is now.
-  2. A nemesis who has been rattled once can't be rattled again: the round 3 rattle option is shown with a refusal line. The player then needs 3 clean marks.
-  3. The rattle DC rises from 14 to 16 against a nemesis.
-- `eth_tourney_rival_score` stays unused either way. **(decide)** Remove it, or keep it for option 2 or 3.
+- **(decided 2026-12-17)** A nemesis shoots no harder than a normal rival. The numbers don't change: the nemesis is a story layer, and the match stays as fair as it is now. (Options not taken: a nemesis can't be rattled twice, or the rattle DC rises from 14 to 16.)
+- **(decide)** `eth_tourney_rival_score` is set to 2 and never read. Remove it, or keep it in case a harder rival is wanted later.
 
 ### 3.6 The Champions' Board
 
 - Today the board shows the player's own result for a season they shot, and otherwise that season's generated archer.
-- **(decide)** When the player skips a match while a nemesis is active, who won it? Recommend: **the nemesis**. The board shows the nemesis's name for that season, so the player sees them winning while they're away.
+- **(decided 2026-12-17)** When the player skips a match while a nemesis is active, the nemesis won it. The board shows the nemesis's name for that season, so the player sees them winning while they're away.
 
 ## 4. Description table (invented)
 
@@ -93,7 +90,7 @@ The game's name tool already gives a look from the same seed: `name_look` sets `
 6. counts their steps to the chalk aloud
 7. checks the wind with a wet thumb
 
-That gives 49 combinations before the look. **(decide)** Should ordinary rivals use the table too, replacing the three fixed season descriptions? Recommend **yes**, so no two seasons sound the same.
+That gives 49 combinations before the look. **(decided 2026-12-17)** Ordinary rivals use the table too, replacing the three fixed season descriptions, so no two seasons sound the same.
 
 Example result: "Wystan Roper, a broad-shouldered human man from the Oxworth tan-yards, who hums the same three notes before loosing."
 
@@ -107,16 +104,15 @@ All go in `web/mygame/scenes/startup_parts/66_esthorpe.txt` beside the other `et
 | `eth_nem_streak` | `0` | Player wins in a row against the current nemesis. Two ends it. |
 | `eth_nem_met` | `0` | Matches against the current nemesis. |
 | `eth_nem_lost` | `0` | Of those, how many the player lost. |
-| `eth_nem_count` | `0` | How many nemeses the player has seen off, for one line from Orla. **(decide)** keep or drop. |
 
-Five numbers, no strings. The name, look, home and habit are rebuilt from `eth_nem_season` each time. Old saves need no support (`CLAUDE.md`).
+Four numbers, no strings. **(decided 2026-12-17)** No tally of nemeses seen off. The name, look, home and habit are rebuilt from `eth_nem_season` each time. Old saves need no support (`CLAUDE.md`).
 
 ## 6. Where the code goes
 
 - **`eth_tourney_enter`:** after the season's rival is picked, if `eth_nem_season > 0`, rebuild the rival from `eth_nem_season` instead, and set the pre-match tone line.
 - **`eth_tourney_finish`:** inside the existing `eth_tourney_paid_season` lock only, update the streak, the record, the new nemesis or the farewell. Nothing outside the lock, so a refresh changes nothing (`GAMEPLAY_MECHANICS_RULES.md` section 1, refresh safety).
 - **`eth_season_winner`:** gains the home and habit rolls, and sets one more temp for the description.
-- **`eth_lg_board`:** the skipped-season rule from 3.6, if chosen.
+- **`eth_lg_board`:** the skipped-season rule from 3.6.
 - **Drift (3.2):** checked when the player enters a match, from `eth_tourney_entered_season` and the current season. No calendar hook needed.
 
 ## 7. Tests
@@ -127,16 +123,16 @@ New play scripts in `tools/play_scripts/story/harwick/`, each with `"refresh": t
 2. Two wins in a row end it with the clean farewell.
 3. A win, a loss, then two wins: the streak resets and ends later.
 4. The rattle farewell.
-5. Drift after three skipped match seasons, if chosen.
-6. The board in a skipped season with a nemesis active, if chosen.
+5. Drift after three skipped match seasons.
+6. The board in a skipped season with a nemesis active.
 
 Then `node tools/lint_all.js`, `node tools/quicktest_parallel.js harwick/esthorpe/archery_lodge`, and `node tools/play_all.js esthorpe_archery`.
 
 ## 8. Build order
 
 1. Merge `esthorpe-generated-season-winner`.
-2. Approve this plan and settle the **(decide)** points.
+2. Settle `eth_tourney_rival_score` (section 3.5).
 3. The description table for all rivals (section 4), since it stands alone.
 4. The nemesis rules and variables (sections 3 and 5).
-5. The board rule (3.6) and drift (3.2), if chosen.
+5. The board rule (3.6) and drift (3.2).
 6. The play scripts (section 7).
