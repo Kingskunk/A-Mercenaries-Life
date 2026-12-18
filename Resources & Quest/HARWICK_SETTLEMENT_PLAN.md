@@ -132,14 +132,14 @@ A ring of worn stone tiers below the castle, built when the Reyners still held t
 
 - Outdoors, with the full sky layer. Shut at night and in severe weather.
 - **Keeper (decided 2026-12-18):** Royce Bellamy, an old Arena Master, invented.
-- **The loop (decided 2026-12-18), built from systems that already exist, with no new items:**
-  - **Gear:** fighters bring their own weapons and armour.
-  - **Bouts:** each fight comes from the enemy library with `combat_is_nonlethal` and `combat_player_can_die false`, like the Rowdy Carter brawl at Marlcross (`no_early_bird.txt`). The loser yields; a lost bout costs hit points, never a life.
-  - **Everyday bouts:** open any day, for a small purse. A bout also counts as the day's training session (`character_progression.txt`, `training_preview` and `do_training_session`, one a day), so the arena is a place to train as well as earn.
-  - **Seasonal tournament:** the designer's model is the tournaments in Mount & Blade. Once a season, following the Esthorpe archery lodge's pattern: an entry fee, a rival from the name generator, a nemesis who comes back after beating you, a champions' board, and the paid-season lock so a refresh changes nothing. The prize is a larger coin purse.
-  - **Betting:** only the seasonal tournament takes bets, through the shared wager system (`economy.txt`) with a house purse, as at Port Valen's dice tables. Everyday bouts take none.
+- **The loop (decided 2026-12-18):** the arena runs on the reusable tournament engine, `ARENA_TOURNAMENT_ENGINE_PLAN.md`, which holds the rules for bouts, tournaments and betting. In short:
+  - **Gear:** fighters bring their own weapons and armour; companions sit out.
+  - **Fights:** the loser yields, and the player yields at 1 hit point, so a loss never costs a life.
+  - **Everyday bouts:** 1 vs 1 for a small purse, easy, fair or hard, and one a day counts as the day's training session.
+  - **Seasonal tournament:** 32 places, team rounds of 4v4, 4v4, 2v2, 2v2, then a 1 vs 1 final, once a season by day and not in winter. The winner takes a larger purse and goes on the champions' board, and a rival who beats the player returns.
+  - **Betting:** on the seasonal tournament only, joined or not, on any fighter or on yourself.
 - **Art (decided 2026-12-18):** generate one arena picture; alias to an existing outdoor picture until it exists.
-- **(decide, last)** How bouts and tournaments work: format, rules, rounds, the tournament's shape, the entry fee, the purse sizes and the betting stakes. To be discussed after everything else in this plan is settled.
+- **(decide)** The arena's remaining open points (numbers, entry requirements and a few rules) are listed in `ARENA_TOURNAMENT_ENGINE_PLAN.md` section 9.
 
 ---
 

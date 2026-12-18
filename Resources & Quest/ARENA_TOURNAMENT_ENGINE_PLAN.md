@@ -1,0 +1,116 @@
+# Arena Tournament Engine (plan)
+
+**Status: DESIGN, 2026-12-18. Approved by the designer in outline; nothing is built yet.**
+
+A reusable engine for arena tournaments. Harwick's old arena (`HARWICK_SETTLEMENT_PLAN.md` 3.7) is the first user. Smaller or larger arenas reuse it by passing different settings. The designer's model is the tournaments in Mount & Blade.
+
+Lines marked **(decide)** are still open.
+
+---
+
+## 1. Settings each arena passes in
+
+| Setting | Harwick | Notes |
+| --- | --- | --- |
+| Field size | 32 | 8, 16, 32 or 64. Must halve cleanly down to 2. |
+| Team size per round | 4, 4, 2, 2, 1 | One entry per round. Each round's field must split evenly into matches of two teams of that size. |
+| Entrant range | 30 to 40 | How many sign up this season, rolled from the seed. |
+| Enemy types and level band | levy and sellsword library types | What the fighters are built from. |
+| Entry fee and purse by place | see section 6 | Silver or gold, any amount per arena. |
+| Betting | on | Off for a small arena that takes no bets. |
+| Season lock and board | the arena's own names | Like `eth_tourney_paid_season` and the champions' board at the Esthorpe archery lodge. |
+
+A small arena could run 8 places as 2v2, 2v2, then 1 vs 1.
+
+---
+
+## 2. The bracket
+
+- **The winning team moves on whole,** so the field halves every round. 32 places gives five rounds: 4v4 (4 matches), 4v4 (2 matches), 2v2 (2 matches), one 2v2, then the two winning teammates meet in the 1 vs 1 final.
+- **Why not 5v5:** only team sizes of 4, 2 and 1 halve cleanly. Fives leave an odd count a round or two later. 4v4 also sits well inside the fight limit (the player's side holds at most 5, `combat_ally_slot_cap` 4; the other side at most 6, `combat_enemy_slot_cap`).
+- **Fewer entrants than places:** the Arena Master fills the gaps with house fighters.
+- **More entrants than places:** the lowest-ranked fight off-screen 1 vs 1 qualifying bouts until the field is full. The board still shows the real entrant count.
+- **Seeding:** every fighter has a rating (section 4). Strong fighters are split into opposite halves. The season's rival, or a returning nemesis, is placed to meet the player as late as possible, ideally in the final.
+- **Teams are redrawn each round** from the fighters still in, so the player's teammates change round to round.
+
+---
+
+## 3. Running a tournament
+
+- **One seed per tournament** decides the field, names, ratings, teams and every off-screen result, like `NameGen` (`names-data.js`). Saving the seed and the round is enough, and a page refresh changes nothing.
+- **Off-screen matches:** each team's strength is the sum of its fighters' ratings, and one roll weighted by strength picks the winner.
+- **The player's matches:** the player fights only their own match each round. Teammates join as allies and the other team as enemies, built from the enemy library (`combat.txt` `fight_library`) with stats set from their ratings.
+- **How a fight ends:** foes yield (`combat_is_nonlethal`), and the player yields at 1 hit point (`combat_player_can_die false`, `fight_rescued`), as in the Marlcross brawl (`no_early_bird.txt`). A loss knocks the player out; the rest plays out off-screen and the player sees the winner.
+- **Health:** hit points carry over between rounds. Potions are allowed between rounds, and there is one short rest before the semi-final so the final isn't decided by wear alone.
+- **What's allowed:** the player's own gear, spells and abilities. Companions sit out.
+- **What the player sees:** a short results page after each round: the round, how many are left, one line for the player's match, and the next teammates and foes. The full bracket hangs on the arena board.
+- **When:** once a season, by day, not in winter, like the archery lodge.
+- **What carries over:** winners go on the champions' board. A rival who beats the player comes back as next season's top seed, as the Esthorpe nemesis does.
+
+---
+
+## 4. Fighters and their names
+
+- **Rating:** from an enemy library type, a level band and a tier. The rating sets the fighter's health, armour and attack overrides when the player meets them.
+- **Names:** a real name from `NameGen`, plus a ring name for some.
+  - Historically both happened. Roman gladiators often fought under stage names. Medieval tourney knights mostly fought under their own names and arms, though some rode incognito under an invented device or title. Later prize-fighters were often billed by nickname.
+  - **Proposed:** visiting sellswords and levy men fight under their own generated names. Arena regulars and the Arena Master's house fighters add a ring name, shown as "Dove Salter, called the Ram". Ring names come from a short new word list kept beside `NameGen`, picked by the same seed.
+
+---
+
+## 5. Betting
+
+- **Who can bet:** anyone, joined or not. One bet per tournament, placed before round one.
+- **On whom:** any fighter on the board. A player who has joined may also bet on themself, and collects both the prize and the bet if they win.
+- **Payout:** if the fighter wins the tournament, the player gets their stake times a multiplier. The multiplier is rolled from the seed when the bet is placed and shown before the player commits: favourites roll the low end, long shots the high end. If the fighter is knocked out, the stake is lost.
+- **Limits by field size (proposed):**
+
+| Field | Least stake | Most stake | Multiplier |
+| --- | --- | --- | --- |
+| 8 | 5 copper | 2 silver | 2x to 4x |
+| 16 | 5 copper | 4 silver | 2x to 5x |
+| 32 | 5 copper | 8 silver | 2x to 6x |
+| 64 | 5 copper | 16 silver | 2x to 7x |
+
+  The most stake is a quarter of the field size in silver. The highest multiplier is the number of rounds plus one. The top stake at a 32 field (8 silver) sits just under the Black Lantern's highest dice table (10 silver).
+- **Code:** reuses the stake handling of the dice tables (`economy.txt`, `resolve_wager`), but the result comes from the tournament, not a dice roll. That part is new.
+- **Watching without joining:** the player places a bet, watches the afternoon go by, and sees the results page with the bracket.
+
+---
+
+## 6. Fees and purses (proposed)
+
+Measured against `QUEST_DESIGN_RULES.md` section 4: a soldier earns about 6 silver a month, and the Esthorpe archery match costs 1 silver to enter and pays up to 3.
+
+- **Tournament:** entry is one silver per 8 places (4 silver at 32). The winner takes one silver per place (32 silver, a little over 3 gold crowns), the runner-up a third of that (1 gold crown), and each losing semi-finalist gets the entry fee back.
+- **Everyday bouts:** no fee. A win pays 5 copper on easy, 1 silver on fair and 2 silver on hard. One bout a day counts as the day's training session (`character_progression.txt` `do_training_session`), win or lose.
+
+---
+
+## 7. Everyday bouts
+
+- 1 vs 1 only, against a recruit or sellsword with a generated name, built from the enemy library and scaled to the player's level.
+- The player picks easy, fair or hard. The same yield rules apply.
+- Open any day the arena is open, winter included, but not at night or in severe weather. No betting.
+
+---
+
+## 8. New code
+
+- A seeded bracket and match simulator in JavaScript, built like `NameGen`, and a ring-name list.
+- A tournament scene: the round loop, the results pages and the board.
+- Betting that pays out on the tournament's result.
+
+Everything else exists: library fights with allies, yielding fights, the name generator, the stake handling, the season lock and the champions' board.
+
+---
+
+## 9. Still open
+
+- **(decide)** The fees, purses, stakes and multipliers above.
+- **(decide)** Entry requirements: anyone, or a minimum level or the mercenary insignia.
+- **(decide)** Fleeing a bout: counts as a loss, or not allowed.
+- **(decide)** Whether a tournament win counts toward the level-up quest total (`quests_finished`).
+- **(decide)** Whether a win raises standing anywhere. Harwick has no standing variable of its own (`12_faction_settlement_standing.txt`).
+- **(decide)** A tournament day with severe weather: postponed to the next fair day, or lost for the season.
+- **(decide)** How long the rest before the semi-final lasts.
