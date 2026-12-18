@@ -1345,25 +1345,22 @@
     render();
   }
 
+  // Two compact groups, Fill and Empty, each a joined pair "1 | All (n)" when more than one jug can take it (2026-12-18: four full-size buttons wrapped
+  // onto two rows in a narrow panel). A group with only one jug to act on is a single button.
   function jugActionButtons(s) {
     if (!truthy(s.has_water_jug)) return "";
     var total = 1 + (Number(s.spare_water_jug) || 0);
     var full = Math.max(0, Math.min(total, Number(s.jug_full) || 0));
     var empty = total - full;
     var dis = canUse() && !view.pending ? "" : " disabled";
+    function btn(cls, act, label, aria) {
+      return '<button type="button" class="inv-use' + cls + '" data-use="water_jug" data-jug-act="' + act + '"' + (aria ? ' aria-label="' + aria + '"' : "") + dis + ">" + label + "</button>";
+    }
     var out = "";
-    if (empty === 1) {
-      out += '<button type="button" class="inv-use" data-use="water_jug" data-jug-act="fill_one"' + dis + '>Fill</button>';
-    } else if (empty > 1) {
-      out += '<button type="button" class="inv-use" data-use="water_jug" data-jug-act="fill_one"' + dis + '>Fill 1</button>';
-      out += '<button type="button" class="inv-use" data-use="water_jug" data-jug-act="fill_all"' + dis + '>Fill All (' + empty + ')</button>';
-    }
-    if (full === 1) {
-      out += '<button type="button" class="inv-use inv-use-empty" data-use="water_jug" data-jug-act="empty_one"' + dis + '>Empty</button>';
-    } else if (full > 1) {
-      out += '<button type="button" class="inv-use inv-use-empty" data-use="water_jug" data-jug-act="empty_one"' + dis + '>Empty 1</button>';
-      out += '<button type="button" class="inv-use inv-use-empty" data-use="water_jug" data-jug-act="empty_all"' + dis + '>Empty All</button>';
-    }
+    if (empty === 1) out += btn("", "fill_one", "Fill");
+    else if (empty > 1) out += '<span class="inv-seg">' + btn("", "fill_one", "Fill 1") + btn("", "fill_all", "All (" + empty + ")", "Fill all " + empty) + "</span>";
+    if (full === 1) out += btn(" inv-use-empty", "empty_one", "Empty");
+    else if (full > 1) out += '<span class="inv-seg">' + btn(" inv-use-empty", "empty_one", "Empty 1") + btn(" inv-use-empty", "empty_all", "All (" + full + ")", "Empty all " + full) + "</span>";
     return out;
   }
 

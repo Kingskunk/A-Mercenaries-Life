@@ -264,19 +264,24 @@
 #inventory .inv-bagitem[draggable="true"]:active { cursor: grabbing; }
 
 /* the selected item's details and actions, under the grid */
+/* The text takes the full width on top; the buttons sit in a row along the bottom with the purse beside them on the right (2026-12-18: buttons beside
+   the text squeezed it into a thin column when an item had several, the water jug's four). Dense flow lets the purse, last in the markup, move up beside them. */
 #inventory .inv-detail {
-  flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; min-height: 112px; padding-top: 10px; border-top: 1px solid var(--inv-line);
+  flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: row dense; gap: 8px 14px; align-items: start; align-content: space-between;
+  min-height: 112px; padding-top: 10px; border-top: 1px solid var(--inv-line);
 }
-/* a lit slot's card: one column, the hint under the name and the buttons in a row beneath, so nothing is squeezed beside them */
+#inventory .inv-detail-main { grid-column: 1 / -1; }
+/* a lit slot's card: one column, the hint under the name and the buttons in a row beneath */
 #inventory .inv-detail-slot { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-#inventory .inv-detail-slot .inv-detail-acts { flex-wrap: wrap; align-self: start; }
+#inventory .inv-detail-slot .inv-purse { grid-column: 1 / -1; }
 #inventory .inv-detail-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-weight: 700; }
-#inventory .inv-detail-acts { display: flex; gap: 8px; align-self: start; flex-wrap: wrap; }
+#inventory .inv-detail-acts { grid-column: 1; display: flex; gap: 8px; align-self: end; flex-wrap: wrap; }
+#inventory .inv-detail-acts:empty { display: none; }
 #inventory .inv-note { grid-column: 1 / -1; color: var(--inv-muted); font-size: 0.88em; align-self: start; }
 #inventory .inv-note-warn { color: #e6b35a; font-weight: 600; }
 /* the result of a Use sits across the whole detail grid, like any other note (2026-10-26) */
 #inventory .inv-detail .inv-craft-done { grid-column: 1 / -1; align-self: start; }
-#inventory .inv-purse { grid-column: 1 / -1; text-align: right; font-size: 0.85em; color: var(--inv-accent); align-self: end; }
+#inventory .inv-purse { grid-column: 2; text-align: right; font-size: 0.85em; color: var(--inv-accent); align-self: end; padding-bottom: 2px; }
 #inventory .inv-item-slot {
   padding: 0 0.5em;
   border: 1px solid var(--inv-line, currentColor);
@@ -326,10 +331,17 @@
   border: none;
   border-radius: 8px;
   font-weight: 600;
-  /* The 44px minimum is a deliberate touch target for tablets and is NOT to be trimmed for looks. */
+  /* 44px by default; the item detail strip and the Move strip use a compact 32px (below), at the user's request 2026-12-18. */
   transition: filter 0.14s ease, transform 0.14s ease;
 }
+/* the detail strip's buttons are compact (2026-12-18, the user: desktop only, the 44px touch size made the strip bulky) */
 #inventory .inv-detail-acts .inv-use { margin-left: 0; }
+#inventory .inv-detail-acts .inv-use, #inventory .inv-xfer .inv-use { min-height: 32px; padding: 0 0.9em; border-radius: 6px; font-size: 0.92em; }
+/* a joined pair: "Fill 1 | All (2)" reads as one control */
+#inventory .inv-seg { display: inline-flex; gap: 1px; }
+#inventory .inv-seg .inv-use:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+#inventory .inv-seg .inv-use:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+#inventory .inv-seg .inv-use.inv-use-empty + .inv-use-empty { border-left-width: 0; }
 #inventory .inv-use.inv-use-empty {
   background: var(--ch-bg-deep, #1a202c);
   color: var(--inv-text, #e2e8f0);

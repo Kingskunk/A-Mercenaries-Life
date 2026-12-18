@@ -54249,25 +54249,22 @@ window.CRAFT_RECIPES = {
     render();
   }
 
+  // Two compact groups, Fill and Empty, each a joined pair "1 | All (n)" when more than one jug can take it (2026-12-18: four full-size buttons wrapped
+  // onto two rows in a narrow panel). A group with only one jug to act on is a single button.
   function jugActionButtons(s) {
     if (!truthy(s.has_water_jug)) return "";
     var total = 1 + (Number(s.spare_water_jug) || 0);
     var full = Math.max(0, Math.min(total, Number(s.jug_full) || 0));
     var empty = total - full;
     var dis = canUse() && !view.pending ? "" : " disabled";
+    function btn(cls, act, label, aria) {
+      return '<button type="button" class="inv-use' + cls + '" data-use="water_jug" data-jug-act="' + act + '"' + (aria ? ' aria-label="' + aria + '"' : "") + dis + ">" + label + "</button>";
+    }
     var out = "";
-    if (empty === 1) {
-      out += '<button type="button" class="inv-use" data-use="water_jug" data-jug-act="fill_one"' + dis + '>Fill</button>';
-    } else if (empty > 1) {
-      out += '<button type="button" class="inv-use" data-use="water_jug" data-jug-act="fill_one"' + dis + '>Fill 1</button>';
-      out += '<button type="button" class="inv-use" data-use="water_jug" data-jug-act="fill_all"' + dis + '>Fill All (' + empty + ')</button>';
-    }
-    if (full === 1) {
-      out += '<button type="button" class="inv-use inv-use-empty" data-use="water_jug" data-jug-act="empty_one"' + dis + '>Empty</button>';
-    } else if (full > 1) {
-      out += '<button type="button" class="inv-use inv-use-empty" data-use="water_jug" data-jug-act="empty_one"' + dis + '>Empty 1</button>';
-      out += '<button type="button" class="inv-use inv-use-empty" data-use="water_jug" data-jug-act="empty_all"' + dis + '>Empty All</button>';
-    }
+    if (empty === 1) out += btn("", "fill_one", "Fill");
+    else if (empty > 1) out += '<span class="inv-seg">' + btn("", "fill_one", "Fill 1") + btn("", "fill_all", "All (" + empty + ")", "Fill all " + empty) + "</span>";
+    if (full === 1) out += btn(" inv-use-empty", "empty_one", "Empty");
+    else if (full > 1) out += '<span class="inv-seg">' + btn(" inv-use-empty", "empty_one", "Empty 1") + btn(" inv-use-empty", "empty_all", "All (" + full + ")", "Empty all " + full) + "</span>";
     return out;
   }
 
@@ -114105,19 +114102,24 @@ a.lb-story:hover, a.lb-story:focus-visible { border-bottom-style: solid; color: 
 #inventory .inv-bagitem[draggable="true"]:active { cursor: grabbing; }
 
 /* the selected item's details and actions, under the grid */
+/* The text takes the full width on top; the buttons sit in a row along the bottom with the purse beside them on the right (2026-12-18: buttons beside
+   the text squeezed it into a thin column when an item had several, the water jug's four). Dense flow lets the purse, last in the markup, move up beside them. */
 #inventory .inv-detail {
-  flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; min-height: 112px; padding-top: 10px; border-top: 1px solid var(--inv-line);
+  flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: row dense; gap: 8px 14px; align-items: start; align-content: space-between;
+  min-height: 112px; padding-top: 10px; border-top: 1px solid var(--inv-line);
 }
-/* a lit slot's card: one column, the hint under the name and the buttons in a row beneath, so nothing is squeezed beside them */
+#inventory .inv-detail-main { grid-column: 1 / -1; }
+/* a lit slot's card: one column, the hint under the name and the buttons in a row beneath */
 #inventory .inv-detail-slot { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-#inventory .inv-detail-slot .inv-detail-acts { flex-wrap: wrap; align-self: start; }
+#inventory .inv-detail-slot .inv-purse { grid-column: 1 / -1; }
 #inventory .inv-detail-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-weight: 700; }
-#inventory .inv-detail-acts { display: flex; gap: 8px; align-self: start; flex-wrap: wrap; }
+#inventory .inv-detail-acts { grid-column: 1; display: flex; gap: 8px; align-self: end; flex-wrap: wrap; }
+#inventory .inv-detail-acts:empty { display: none; }
 #inventory .inv-note { grid-column: 1 / -1; color: var(--inv-muted); font-size: 0.88em; align-self: start; }
 #inventory .inv-note-warn { color: #e6b35a; font-weight: 600; }
 /* the result of a Use sits across the whole detail grid, like any other note (2026-10-26) */
 #inventory .inv-detail .inv-craft-done { grid-column: 1 / -1; align-self: start; }
-#inventory .inv-purse { grid-column: 1 / -1; text-align: right; font-size: 0.85em; color: var(--inv-accent); align-self: end; }
+#inventory .inv-purse { grid-column: 2; text-align: right; font-size: 0.85em; color: var(--inv-accent); align-self: end; padding-bottom: 2px; }
 #inventory .inv-item-slot {
   padding: 0 0.5em;
   border: 1px solid var(--inv-line, currentColor);
@@ -114167,10 +114169,17 @@ a.lb-story:hover, a.lb-story:focus-visible { border-bottom-style: solid; color: 
   border: none;
   border-radius: 8px;
   font-weight: 600;
-  /* The 44px minimum is a deliberate touch target for tablets and is NOT to be trimmed for looks. */
+  /* 44px by default; the item detail strip and the Move strip use a compact 32px (below), at the user's request 2026-12-18. */
   transition: filter 0.14s ease, transform 0.14s ease;
 }
+/* the detail strip's buttons are compact (2026-12-18, the user: desktop only, the 44px touch size made the strip bulky) */
 #inventory .inv-detail-acts .inv-use { margin-left: 0; }
+#inventory .inv-detail-acts .inv-use, #inventory .inv-xfer .inv-use { min-height: 32px; padding: 0 0.9em; border-radius: 6px; font-size: 0.92em; }
+/* a joined pair: "Fill 1 | All (2)" reads as one control */
+#inventory .inv-seg { display: inline-flex; gap: 1px; }
+#inventory .inv-seg .inv-use:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+#inventory .inv-seg .inv-use:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+#inventory .inv-seg .inv-use.inv-use-empty + .inv-use-empty { border-left-width: 0; }
 #inventory .inv-use.inv-use-empty {
   background: var(--ch-bg-deep, #1a202c);
   color: var(--inv-text, #e2e8f0);
@@ -116602,7 +116611,7 @@ html[data-combat-fx="off"] #battleStage .stageToken.fxFrightened .stageMedal { a
 
 /* Poisoned: a faint green haze. */
 #battleStage .a-poisoned { inset: -3px; background: radial-gradient(closest-side, rgba(130, 225, 90, 0.6), rgba(130, 225, 90, 0) 100%);
-  filter: blur(1.5px); animation: auraHaze 2.8s ease-in-out infinite; }
+  animation: auraHaze 2.8s ease-in-out infinite; }
 @keyframes auraHaze { 0%, 100% { transform: scale(0.92); opacity: 0.55; } 50% { transform: scale(1.1); opacity: 0.95; } }
 
 /* Bleeding: a crimson rim and an occasional drop. */
@@ -116688,19 +116697,19 @@ html[data-combat-fx="reduced"] #battleStage .stageGround b::before, html[data-co
 html[data-combat-fx="reduced"] #battleStage .stageWeather::before, html[data-combat-fx="reduced"] #battleStage .stageWeather::after { animation: none !important; }
 
 /* Fire: a low glow, flickering tongues and drifting embers. */
-#battleStage .gr-fire { background: radial-gradient(ellipse 70% 38% at 50% 100%, rgba(255, 110, 30, 0.34), transparent 75%); }
+#battleStage .gr-fire { background: radial-gradient(ellipse 70% 38% at 50% 100%, rgba(255, 110, 30, 0.34), transparent 75%); overflow: hidden;
+  -webkit-mask: linear-gradient(transparent, #000 55%); mask: linear-gradient(transparent, #000 55%); }
 #battleStage .gr-fire::before { content: ""; position: absolute; left: 6%; right: 6%; bottom: 0; height: 34%; transform-origin: 50% 100%;
   background: radial-gradient(ellipse 9% 70% at 18% 100%, rgba(255, 150, 50, 0.5), transparent 70%),
               radial-gradient(ellipse 8% 90% at 45% 100%, rgba(255, 190, 80, 0.5), transparent 70%),
               radial-gradient(ellipse 9% 65% at 72% 100%, rgba(255, 120, 40, 0.5), transparent 70%),
               radial-gradient(ellipse 7% 80% at 90% 100%, rgba(255, 170, 70, 0.45), transparent 70%);
   animation: grFlicker 0.9s ease-in-out infinite alternate; }
-#battleStage .gr-fire::after { content: ""; position: absolute; inset: 0;
+#battleStage .gr-fire::after { content: ""; position: absolute; inset: 0 0 -46px 0; will-change: transform;
   background-image: radial-gradient(circle, rgba(255, 190, 90, 0.9) 0 1px, transparent 1.6px), radial-gradient(circle, rgba(255, 130, 50, 0.8) 0 1px, transparent 1.6px);
-  background-size: 34px 46px, 51px 63px; background-position: 0 0, 17px 20px; opacity: 0.7;
-  -webkit-mask: linear-gradient(transparent, #000 55%); mask: linear-gradient(transparent, #000 55%); animation: grEmbers 3.2s linear infinite; }
+  background-size: 34px 46px, 34px 46px; background-position: 0 0, 17px 20px; opacity: 0.7; animation: grEmbers 3.2s linear infinite; }
 @keyframes grFlicker { 0% { transform: scaleY(0.82); opacity: 0.75; } 100% { transform: scaleY(1.1); opacity: 1; } }
-@keyframes grEmbers { to { background-position: 8px -46px, 25px -43px; } }
+@keyframes grEmbers { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -46px, 0); } }
 
 /* Water: a cool sheen with slow ripples. */
 #battleStage .gr-water { background: linear-gradient(transparent 45%, rgba(60, 140, 190, 0.22)); }
@@ -116719,10 +116728,11 @@ html[data-combat-fx="reduced"] #battleStage .stageWeather::before, html[data-com
 
 /* Grease: a dark slick with a slow glint. */
 #battleStage .gr-grease { background: radial-gradient(ellipse 60% 26% at 50% 86%, rgba(120, 105, 40, 0.42), transparent 80%); }
-#battleStage .gr-grease::after { content: ""; position: absolute; left: 15%; right: 15%; bottom: 8%; height: 18%; border-radius: 50%;
-  background: linear-gradient(100deg, transparent 35%, rgba(255, 244, 200, 0.22) 50%, transparent 65%) 0 0 / 220% 100%;
+#battleStage .gr-grease::after { content: ""; position: absolute; left: 15%; width: 30%; bottom: 8%; height: 18%; will-change: transform;
+  background: linear-gradient(100deg, transparent, rgba(255, 244, 200, 0.22) 50%, transparent);
+  -webkit-mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, transparent 100%); mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, transparent 100%);
   animation: grGlint 4.5s ease-in-out infinite; }
-@keyframes grGlint { from { background-position: 120% 0; } to { background-position: -20% 0; } }
+@keyframes grGlint { from { transform: translate3d(190%, 0, 0); opacity: 0; } 20%, 80% { opacity: 1; } to { transform: translate3d(-10%, 0, 0); opacity: 0; } }
 
 /* Ice: a pale frost. */
 #battleStage .gr-ice { background: linear-gradient(transparent 40%, rgba(180, 225, 255, 0.18)),
@@ -116745,7 +116755,7 @@ html[data-combat-fx="reduced"] #battleStage .stageWeather::before, html[data-com
 /* Spell zones: a sickly cloud, a pool of darkness, spinning blades. */
 #battleStage .gr-miasma::before { content: ""; position: absolute; inset: -20%;
   background: radial-gradient(ellipse at 35% 60%, rgba(190, 200, 70, 0.28), transparent 55%), radial-gradient(ellipse at 68% 45%, rgba(150, 190, 60, 0.24), transparent 55%);
-  filter: blur(3px); animation: grDrift 5s ease-in-out infinite alternate; }
+  animation: grDrift 5s ease-in-out infinite alternate; }
 @keyframes grDrift { from { transform: translateX(-6%) scale(1); } to { transform: translateX(6%) scale(1.08); } }
 #battleStage .gr-void { background: radial-gradient(ellipse at 50% 60%, rgba(25, 6, 40, 0.72), rgba(60, 20, 90, 0.25) 60%, transparent 85%);
   animation: auraShimmer 3s ease-in-out infinite; }
@@ -116759,25 +116769,33 @@ html[data-combat-fx="reduced"] #battleStage .stageWeather::before, html[data-com
 /* ── Weather over an exposed fight (index.html stageWeatherHtml). ── */
 #battleStage .stageLane { position: relative; }
 #battleStage .stageWeather { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; border-radius: 0 0 8px 8px; }
-#battleStage .stageWeather::before, #battleStage .stageWeather::after { content: ""; position: absolute; inset: -40px 0 0 0; }
+#battleStage .stageWeather::before, #battleStage .stageWeather::after { content: ""; position: absolute; inset: -80px -40px 0 -40px; will-change: transform; }
+/* Each layer is larger than the lane and slides by exactly one tile of its own pattern, so the loop is seamless. Moving the layer (a transform)
+   rather than its background keeps the browser from repainting the lane every frame (the performance review, 2026-12-18). */
 #battleStage .w-rain::before, #battleStage .w-storm::before, #battleStage .w-sleet::before {
   background: repeating-linear-gradient(104deg, transparent 0 17px, rgba(175, 205, 235, 0.2) 17px 18px) 0 0 / 60px 40px;
   animation: wRain 0.55s linear infinite; }
 #battleStage .w-rain::after, #battleStage .w-storm::after {
   background: repeating-linear-gradient(104deg, transparent 0 29px, rgba(175, 205, 235, 0.12) 29px 30px) 0 0 / 90px 46px;
   animation: wRain2 0.8s linear infinite; }
-#battleStage .w-storm::before { background-size: 40px 30px; filter: brightness(1.3); animation-duration: 0.38s; }
+#battleStage .w-storm::before { background-size: 40px 30px; filter: brightness(1.3); animation-name: wStorm; animation-duration: 0.38s; }
 #battleStage .w-storm { background: rgba(10, 16, 26, 0.18); }
-@keyframes wRain { to { background-position: -10px 40px; } }
-@keyframes wRain2 { to { background-position: -12px 46px; } }
+@keyframes wRain { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 40px, 0); } }
+@keyframes wRain2 { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 46px, 0); } }
+@keyframes wStorm { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 30px, 0); } }
 #battleStage .w-snow::before, #battleStage .w-blizzard::before, #battleStage .w-sleet::after {
-  background-image: radial-gradient(circle, rgba(240, 245, 255, 0.7) 0 1.2px, transparent 1.8px), radial-gradient(circle, rgba(240, 245, 255, 0.45) 0 0.9px, transparent 1.4px);
-  background-size: 37px 37px, 23px 23px; background-position: 0 0, 11px 7px; animation: wSnow 7s linear infinite; }
+  background-image: radial-gradient(circle, rgba(240, 245, 255, 0.7) 0 1.2px, transparent 1.8px);
+  background-size: 37px 37px; animation: wSnow 7s linear infinite; }
+#battleStage .w-snow::after, #battleStage .w-blizzard::after {
+  background-image: radial-gradient(circle, rgba(240, 245, 255, 0.45) 0 0.9px, transparent 1.4px);
+  background-size: 23px 23px; background-position: 11px 7px; animation: wSnow2 5.5s linear infinite; }
 #battleStage .w-blizzard::before { animation-duration: 2.6s; }
+#battleStage .w-blizzard::after { animation-duration: 2s; }
 #battleStage .w-blizzard { background: rgba(220, 230, 245, 0.06); }
-@keyframes wSnow { to { background-position: 30px 74px, 18px 46px; } }
+@keyframes wSnow { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(37px, 74px, 0); } }
+@keyframes wSnow2 { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(23px, 46px, 0); } }
 #battleStage .w-fog::before { background: radial-gradient(ellipse at 30% 50%, rgba(200, 205, 210, 0.12), transparent 60%),
-  radial-gradient(ellipse at 75% 60%, rgba(200, 205, 210, 0.1), transparent 60%); filter: blur(4px); animation: grDrift 9s ease-in-out infinite alternate; }
+  radial-gradient(ellipse at 75% 60%, rgba(200, 205, 210, 0.1), transparent 60%); animation: grDrift 9s ease-in-out infinite alternate; }
 
 /* ── One-off ground effects (index.html stageGroundPlay), in the #stageFx layer. ── */
 #stageFx .fxRipple, #stageFx .fxDust, #stageFx .fxIgnite, #stageFx .fxSteam, #stageFx .fxWebBreak { position: absolute; width: 0; height: 0; }
@@ -116786,8 +116804,8 @@ html[data-combat-fx="reduced"] #battleStage .stageWeather::before, html[data-com
 #stageFx .fxRipple i + i { animation-delay: 0.22s; opacity: 0; }
 @keyframes fxRipple { 0% { transform: scale(0.3); opacity: 0.95; } 100% { transform: scale(1.6); opacity: 0; } }
 #stageFx .fxDust i { position: absolute; left: -6px; top: 6px; width: 12px; height: 8px; border-radius: 50%;
-  background: rgba(170, 150, 120, 0.55); filter: blur(1px); animation: fxDust 0.85s ease-out forwards; }
-#stageFx .fxDust.frost i { background: rgba(215, 238, 255, 0.6); }
+  background: radial-gradient(closest-side, rgba(170, 150, 120, 0.6), rgba(170, 150, 120, 0)); animation: fxDust 0.85s ease-out forwards; }
+#stageFx .fxDust.frost i { background: radial-gradient(closest-side, rgba(215, 238, 255, 0.65), rgba(215, 238, 255, 0)); }
 #stageFx .fxDust i:nth-child(1) { --dx: -16px; } #stageFx .fxDust i:nth-child(2) { --dx: 16px; animation-delay: 0.05s; }
 #stageFx .fxDust i:nth-child(3) { --dx: -8px; animation-delay: 0.1s; } #stageFx .fxDust i:nth-child(4) { --dx: 9px; animation-delay: 0.14s; }
 @keyframes fxDust { 0% { transform: translate(0, 0) scale(0.5); opacity: 0.9; } 100% { transform: translate(var(--dx), -6px) scale(1.8); opacity: 0; } }
