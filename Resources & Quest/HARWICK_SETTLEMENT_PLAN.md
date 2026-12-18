@@ -139,7 +139,7 @@ A ring of worn stone tiers below the castle, built when the Reyners still held t
   - **Seasonal tournament:** 32 places, team rounds of 4v4, 4v4, 2v2, 2v2, then a 1 vs 1 final, once a season by day and not in winter. The winner takes a larger purse and goes on the champions' board, and a rival who beats the player returns.
   - **Betting:** on the seasonal tournament only, joined or not, on any fighter or on yourself.
 - **Art (decided 2026-12-18):** generate one arena picture; alias to an existing outdoor picture until it exists.
-- **(decide)** The arena's remaining open points (numbers, entry requirements and a few rules) are listed in `ARENA_TOURNAMENT_ENGINE_PLAN.md` section 9.
+- **Rules (decided 2026-12-18):** every arena rule, number and edge case is settled in `ARENA_TOURNAMENT_ENGINE_PLAN.md`.
 
 ---
 

@@ -1,10 +1,8 @@
 # Arena Tournament Engine (plan)
 
-**Status: DESIGN, 2026-12-18. Approved by the designer in outline; nothing is built yet.**
+**Status: APPROVED, 2026-12-18, apart from ring names (section 9). Nothing is built yet.**
 
 A reusable engine for arena tournaments. Harwick's old arena (`HARWICK_SETTLEMENT_PLAN.md` 3.7) is the first user. Smaller or larger arenas reuse it by passing different settings. The designer's model is the tournaments in Mount & Blade.
-
-Lines marked **(decide)** are still open.
 
 ---
 
@@ -41,12 +39,15 @@ A small arena could run 8 places as 2v2, 2v2, then 1 vs 1.
 - **Off-screen matches:** each team's strength is the sum of its fighters' ratings, and one roll weighted by strength picks the winner.
 - **The player's matches:** the player fights only their own match each round. Teammates join as allies and the other team as enemies, built from the enemy library (`combat.txt` `fight_library`) with stats set from their ratings.
 - **How a fight ends:** foes yield (`combat_is_nonlethal`), and the player yields at 1 hit point (`combat_player_can_die false`, `fight_rescued`), as in the Marlcross brawl (`no_early_bird.txt`). A loss knocks the player out; the rest plays out off-screen and the player sees the winner.
-- **Health:** hit points carry over between rounds. Potions are allowed between rounds, and there is one short rest before the semi-final so the final isn't decided by wear alone.
+- **Health:** hit points carry over between rounds. Potions are allowed between rounds. Before the semi-final there is one hour's break that counts as the game's normal short rest (`character_progression.txt` `do_short_rest`): it brings back class abilities such as Second Wind and spell slots, but gives no free healing (decided 2026-12-18).
 - **What's allowed:** the player's own gear, spells and abilities. Companions sit out.
 - **No fleeing (decided 2026-12-18):** the flee option is not offered in arena bouts or tournament matches. The only way out is to win or yield.
 - **Level-up credit (decided 2026-12-18):** a player's first tournament win at an arena adds one to the level-up quest pool, once per arena. Each arena keeps its own first-win flag, counted in `character_progression.txt` `refresh_quests_finished` like any finished quest.
 - **What the player sees:** a short results page after each round: the round, how many are left, one line for the player's match, and the next teammates and foes. The full bracket hangs on the arena board.
 - **When:** once a season, by day, not in winter, like the archery lodge.
+- **Bad weather (decided 2026-12-18):** in severe weather the tournament doesn't run that day, but it stays open for the rest of the season, on any fair day.
+- **Who can enter (decided 2026-12-18):** anyone. Opponents scale to the player's level, so no level or insignia is needed.
+- **No standing (decided 2026-12-18):** a win raises no reputation score. The game removed its town and faction reputation counters because nothing read them (`12_faction_settlement_standing.txt`). The champions' board records the win.
 - **What carries over:** winners go on the champions' board. A rival who beats the player comes back as next season's top seed, as the Esthorpe nemesis does.
 
 ---
@@ -109,7 +110,4 @@ Everything else exists: library fights with allies, yielding fights, the name ge
 
 ## 9. Still open
 
-- **(decide)** Entry requirements: anyone, or a minimum level or the mercenary insignia.
-- **(decide)** Whether a win raises standing anywhere. Harwick has no standing variable of its own (`12_faction_settlement_standing.txt`).
-- **(decide)** A tournament day with severe weather: postponed to the next fair day, or lost for the season.
-- **(decide)** How long the rest before the semi-final lasts.
+- **(decide)** Ring names for arena regulars (section 4): approve the proposal, and the short word list it needs.
