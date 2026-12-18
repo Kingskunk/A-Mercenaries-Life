@@ -14832,6 +14832,330 @@ window.MARKET_DEFS = {
   "tile": "hk",
   "rumorDc": 12
  },
+ "hkstore": {
+  "id": "hkstore",
+  "title": "Prowse's General Store",
+  "tier": "town shop",
+  "purseTarget": 1000,
+  "regen": {
+   "stock": 0.1,
+   "purse": 0.1
+  },
+  "goods": {
+   "hemp_rope": {
+    "base": 8,
+    "target": 18,
+    "stock0": 18,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "pitch_torch": {
+    "base": 2,
+    "target": 29,
+    "stock0": 29,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "lamp_oil": {
+    "base": 3,
+    "target": 29,
+    "stock0": 29,
+    "buyPct": 0.333,
+    "mult": 1
+   },
+   "hooded_lantern": {
+    "base": 12,
+    "target": 11,
+    "stock0": 11,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "tool_kit": {
+    "base": 20,
+    "target": 11,
+    "stock0": 11,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "shovel": {
+    "base": 8,
+    "target": 18,
+    "stock0": 18,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "tinderbox": {
+    "base": 4,
+    "target": 18,
+    "stock0": 18,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "water_jug": {
+    "base": 5,
+    "target": 18,
+    "stock0": 18,
+    "buyPct": 0.4,
+    "mult": 1
+   },
+   "cooking_pot": {
+    "base": 6,
+    "target": 18,
+    "stock0": 18,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "chalk_sticks": {
+    "base": 2,
+    "target": 29,
+    "stock0": 29,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "camp_kit": {
+    "base": 30,
+    "target": 11,
+    "stock0": 11,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "waxed_oilcloth": {
+    "base": 6,
+    "target": 18,
+    "stock0": 18,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "lye_soap": {
+    "base": 2,
+    "target": 38,
+    "stock0": 38,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "hk",
+     "inputs": [
+      {
+       "good": "animal_fat",
+       "share": 0.5
+      }
+     ]
+    }
+   },
+   "trail_rations": {
+    "base": 2,
+    "target": 38,
+    "stock0": 38,
+    "buyPct": 0.5,
+    "mult": 1
+   },
+   "wool_cloak": {
+    "base": 35,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.5,
+    "mult": 1,
+    "buys": false,
+    "world": {
+     "tile": "hk",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.55
+      }
+     ]
+    }
+   },
+   "wool_cap": {
+    "base": 12,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.5,
+    "mult": 1,
+    "buys": false,
+    "world": {
+     "tile": "hk",
+     "inputs": [
+      {
+       "good": "wool_cloth",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "linen_bandage": {
+    "base": 5,
+    "target": 24,
+    "stock0": 24,
+    "buyPct": 0.5,
+    "mult": 1,
+    "buys": false
+   }
+  }
+ },
+ "hksmith": {
+  "id": "hksmith",
+  "title": "Thwaite's Forge",
+  "tier": "town shop",
+  "purseTarget": 1200,
+  "regen": {
+   "stock": 0.1,
+   "purse": 0.1
+  },
+  "goods": {
+   "pike": {
+    "base": 30,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "hk",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "halberd": {
+    "base": 80,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "hk",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "glaive": {
+    "base": 70,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "hk",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "shield": {
+    "base": 30,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "hk",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.3
+      }
+     ]
+    }
+   },
+   "ring_mail": {
+    "base": 140,
+    "target": 4,
+    "stock0": 4,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "hk",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.45
+      }
+     ]
+    }
+   },
+   "torvald_iron_sallet": {
+    "base": 30,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.5,
+    "mult": 1,
+    "world": {
+     "tile": "hk",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.4
+      }
+     ]
+    }
+   },
+   "light_hammer": {
+    "base": 15,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.467,
+    "mult": 1,
+    "world": {
+     "tile": "hk",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "war_pick": {
+    "base": 45,
+    "target": 5,
+    "stock0": 5,
+    "buyPct": 0.489,
+    "mult": 1,
+    "world": {
+     "tile": "hk",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "handaxe": {
+    "base": 15,
+    "target": 7,
+    "stock0": 7,
+    "buyPct": 0.467,
+    "mult": 1,
+    "world": {
+     "tile": "hk",
+     "inputs": [
+      {
+       "good": "iron_bar",
+       "share": 0.35
+      }
+     ]
+    }
+   },
+   "iron_crowbar": {
+    "base": 18,
+    "target": 11,
+    "stock0": 11,
+    "buyPct": 0.5,
+    "mult": 1
+   }
+  }
+ },
  "bm_fair": {
   "id": "bm_fair",
   "title": "Longfold Fair",

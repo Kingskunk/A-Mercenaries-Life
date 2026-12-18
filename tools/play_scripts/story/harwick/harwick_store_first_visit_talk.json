@@ -1,0 +1,53 @@
+{
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "day": "Ironday",
+  "time": "Midday",
+  "refresh": true,
+  "requireNoDeadSpace": true,
+  "_why": "First visit to Prowse's General Store: Joan introduces herself, all three topics are asked once, then the talk option is gone.",
+  "scene": "harwick/harwick/general_store",
+  "label": "hk_store",
+  "stats": {
+    "name": "Lucius",
+    "current_district": "harwick",
+    "wx_zone": "vale",
+    "campaign_day": 10,
+    "silver": 2
+  },
+  "steps": [
+    {
+      "pick": "Talk with Joan Prowse"
+    },
+    {
+      "pick": "Does the castle pay you"
+    },
+    {
+      "pick": "Who buys wool caps"
+    },
+    {
+      "pick": "How long have you had this shop"
+    },
+    {
+      "pick": "Step back out into Harwick."
+    }
+  ],
+  "watch": [
+    "met_joan",
+    "hk_store_seen",
+    "hk_st_gave_name",
+    "hk_st_asked_credit",
+    "hk_st_asked_levy",
+    "hk_st_asked_self",
+    "shop_open"
+  ],
+  "expect": {
+    "status": "exit",
+    "vars": {
+      "met_joan": true,
+      "hk_st_asked_credit": true,
+      "hk_st_asked_levy": true,
+      "hk_st_asked_self": true
+    }
+  }
+}

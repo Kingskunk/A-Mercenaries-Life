@@ -26,9 +26,9 @@
       territory: "gault", gov: "gault", lanes: 5, salt: 23, name: "the Western Vale",
       areas: ["cp", "sh", "tf", "gg"],   // the Western Vale's hunting grounds (The Chalk Plains, The Scar Hills, The Tangled Forest, The Gullet Gorge)
       words: { roads: "the Vale roads", militia: "the Vale's patrols", lockup: "a Vale lockup" },
-      payAt: "Dennholt, Carrowmark, Langston Hall or Hartwell Keep",
+      payAt: "Dennholt, Carrowmark, Langston Hall, Hartwell Keep or Harwick Castle",
       boards: ["fw", "fn"],
-      holds: ["lg", "ht"],
+      holds: ["lg", "ht", "hk"],
       needText: "The notices are marked for bearers of a Contractor's Insignia registered with House Gault. The clerks at any town hall in the Western Vale can register a disc you carry or issue one already registered."
     }
   };
@@ -628,6 +628,17 @@
       payerNight: "The serjeant holds your Insignia to the lantern through the wicket, sees the notice marked done, and passes the reward out between the bars a coin at a time.",
       takeDay: "Two halberdiers take {short} off your rope and march them in under the gate-grille to the keep's lower lockup.",
       takeNight: "The postern opens on its chain, and two of the night watch take {short} off your rope and lead them through to the keep's lower lockup."
+    },
+    hk: {
+      title: "HARWICK CASTLE", place: "Harwick Castle", town: "Harwick", walk: 15, scenery: "hartwell_keep",
+      deskDay: "You show your Insignia at the guardroom door beside the arch, and the sentry sends in for the gate sergeant.",
+      deskNight: "You step up to the postern wicket, and the sentry behind the bars holds his lantern up to your Insignia.",
+      lookDay: "You lead {who} in through Harwick's road gate on the rope and up the main street, past the yards where the tanners stop work to watch, then up the steps of the crag road. The pikemen at the castle gate send for the gate sergeant before you reach the top.",
+      lookNight: "You lead {who} up through Harwick's dark streets on the rope and climb the crag road to the castle. The grate is down across the arch, and the sentry at the postern wicket raises his lantern and calls down the sergeant.",
+      payerDay: "The gate sergeant turns your Insignia over, sees the notice marked done, and counts the reward out of a strongbox in the guardroom.",
+      payerNight: "The sergeant holds your Insignia to the lantern through the wicket, sees the notice marked done, and passes the reward out between the bars.",
+      takeDay: "Two pikemen take {short} off your rope and march them in under the grate to the cells beneath the gatehouse.",
+      takeNight: "The postern opens on its chain, and two of the night watch take {short} off your rope and lead them down to the cells beneath the gatehouse."
     }
   };
   function bountyHoldTiles() { var t = []; for (var r in BOUNTY_REGIONS) (BOUNTY_REGIONS[r].holds || []).forEach(function (h) { t.push(h); }); return t; }

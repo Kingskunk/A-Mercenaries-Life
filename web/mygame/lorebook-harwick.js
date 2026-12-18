@@ -547,8 +547,8 @@
       id: "harwick", category: "places", title: "Harwick",
       sub: "A walled wool and leather town, seat of the Viscounty of Harwick",
       tags: ["Harwick", "Western Vale", "Lodging"],
-      aliases: ["Harwick", "Harwick Castle", "The Grey Ram", "Grey Ram", "Harwick Hall", "Harwick Market"],
-      link: ["Harwick", "Grey Ram", "Harwick Hall", "Harwick Market"],
+      aliases: ["Harwick", "Harwick Castle", "The Grey Ram", "Grey Ram", "Harwick Hall", "Harwick Market", "Prowse's General Store", "Thwaite's Forge"],
+      link: ["Harwick", "Grey Ram", "Harwick Hall", "Harwick Market", "Prowse's General Store", "Thwaite's Forge", "Harwick Castle"],
       unlock: function (s) { return truthy(s.hk_seen) || truthy(s.hk_arrival_seen); },
       body: function (s) {
         var out = [
@@ -570,6 +570,15 @@
         }
         if (truthy(s.hk_market_seen)) {
           out.push("Harwick Market fills a sloping square of grey setts below the upper wall. Plain stalls sell food and everyday goods beside Harwick Hall, and hide wagons unload at the top of the square. Its cloth hall is where the town's wool is measured, and every bolt is stamped with the Reyner seal for a fee, one of the Viscount's few steady incomes. The market is open from morning to dusk, and empty on the rest day.");
+        }
+        if (truthy(s.hk_store_seen)) {
+          out.push("Prowse's General Store is a narrow shop on the market square, run by [[joan_prowse|Joan Prowse]]. It sells rope, lanterns, oil, pots, camp kits and rations, with wool caps, wool cloaks and linen bandages by the door for the levy boys.");
+        }
+        if (truthy(s.hk_smith_seen)) {
+          out.push("Thwaite's Forge stands in a yard off the market square, run by [[ivo_thwaite|Ivo Thwaite]]. He makes plain levy work: pikes and halberds, iron skullcaps, shields, ring mail and tools, and he shoes the castle's horses.");
+        }
+        if (truthy(s.hk_castle_seen)) {
+          out.push("Harwick Castle stands on its own crag above the upper wall, older and bigger than any keep in the Vale and patched in newer stone, with one tower bricked up. Its gate is held by [[ralf_cotter|Sergeant Ralf Cotter]] for the castellan, Lord Aldric Penn. Petitions go through Harwick Hall, not the gate. The Western Vale's wanted notices hang beside the arch, and bounties are paid out there by day and through the postern wicket by night.");
         }
         return out;
       },
@@ -596,6 +605,81 @@
         }
         if (truthy(s.hk_gr_asked_bath)) {
           out.push("She bought the bath house boilers from a dyer who was closing his shop, so that fleece men and tanners would wash before they sat on her benches. The fires go out at dark to save wood.");
+        }
+        return out;
+      },
+      see: ["harwick"]
+    },
+
+    {
+      id: "joan_prowse", category: "people", title: "Joan Prowse",
+      sub: "Keeper of Prowse's General Store",
+      role: "Shopkeeper, Prowse's General Store (Harwick)",
+      tags: ["Harwick", "Shop"],
+      aliases: ["Joan", "Prowse", "Prowse's General Store"],
+      link: ["Joan Prowse", "Joan"],
+      unlock: "met_joan",
+      body: function (s) {
+        var out = [
+          "A tall, heavy-shouldered half-orc woman in her forties who runs [[harwick|Prowse's General Store]] on Harwick's market square, with grey-green skin, short lower tusks and black hair tied back under a kerchief."
+        ];
+        if (truthy(s.hk_st_asked_self)) {
+          out.push("The shop was her mother's before her, and she has run it for nineteen years. The town was slow to accept a half-orc behind the counter, until it learned she gives honest weight and no credit to anyone but the castle.");
+        }
+        if (truthy(s.hk_st_asked_credit)) {
+          out.push("House Reyner owes her eleven Gold Crowns for flour, lamp oil and rope going back to last spring. She still sends goods up to the castle, because if she stopped, the castle would buy from Hartwell and she would lose the trade as well as the debt.");
+        }
+        if (truthy(s.hk_st_asked_levy)) {
+          out.push("Her wool caps and bandages are bought by the levy boys from the villages, who come in at each muster with a few coppers each. The castle gives them a spear and a coat, and nothing else.");
+        }
+        return out;
+      },
+      see: ["harwick"]
+    },
+
+    {
+      id: "ivo_thwaite", category: "people", title: "Ivo Thwaite",
+      sub: "Smith of Thwaite's Forge",
+      role: "Blacksmith, Thwaite's Forge (Harwick)",
+      tags: ["Harwick", "Shop"],
+      aliases: ["Ivo", "Thwaite", "Thwaite's Forge"],
+      link: ["Ivo Thwaite", "Ivo"],
+      unlock: "met_ivo",
+      body: function (s) {
+        var out = [
+          "A broad human smith in his fifties who runs [[harwick|Thwaite's Forge]] off Harwick's market square, with a short grey beard, a bald head and thick forearms marked with old burn scars. He asks for coin up front."
+        ];
+        if (truthy(s.hk_sm_asked_coin)) {
+          out.push("For six years he took the castle's levy slips as payment, and nobody in Harwick will give him a copper for the box of them he still has. Now everyone pays coin first, though he still shoes the castle's horses.");
+        }
+        if (truthy(s.hk_sm_asked_strikers)) {
+          out.push("He works alone. It takes him a year to train a lad to strike for him, and every muster calls his strikers up. He has trained six, and none came back to the forge.");
+        }
+        if (truthy(s.hk_sm_asked_stock)) {
+          out.push("He makes what the levy buys: pike heads, iron caps and shields for farm lads who will stand in a line. He sends anyone who wants a sword to Hartwell.");
+        }
+        return out;
+      },
+      see: ["harwick"]
+    },
+
+    {
+      id: "ralf_cotter", category: "people", title: "Ralf Cotter",
+      sub: "Sergeant at the gate of Harwick Castle",
+      role: "Levy sergeant, Harwick Castle",
+      tags: ["Harwick", "Garrison"],
+      aliases: ["Ralf", "Cotter", "Sergeant Cotter"],
+      link: ["Ralf Cotter", "Sergeant Cotter"],
+      unlock: "met_cotter",
+      body: function (s) {
+        var out = [
+          "A lean human levy sergeant in his forties with a greying brown beard and a broken nose, who holds the gate of [[harwick|Harwick Castle]] for Lord Aldric Penn. He is a soldier who came up through the levy, not a knight."
+        ];
+        if (truthy(s.hk_kc_asked_garrison)) {
+          out.push("The castle keeps about thirty paid men. At each muster he drills the village lads all season, and then the Crown takes the trained ones for Carrowmark and Dennholt and leaves him new recruits.");
+        }
+        if (truthy(s.hk_kc_asked_audience)) {
+          out.push("He lets no one in to see the Viscount without a summons or a noble seal, and sends everyone else to Steward Garside at Harwick Hall.");
         }
         return out;
       },

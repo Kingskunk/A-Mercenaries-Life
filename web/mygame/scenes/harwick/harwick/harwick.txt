@@ -3,11 +3,11 @@
 *comment Built so far: the town hub with its three description layers (place, sky, street), rotating vignettes, arrival from overworld tile "hk" (hk_arrive), the water trough, the road back out,
 *comment   grey_ram.txt (The Grey Ram: Elspeth Ashby's inn and bath house, always open, the storm shelter),
 *comment   harwick_hall.txt (Harwick Hall: clerks' counter and Contract Board; open Morning to Afternoon, hours in hk_hall_hours),
-*comment   and harwick_market.txt (Harwick Market: trade hub hk_market and the cloth hall; open Morning to Dusk, hours in hk_market_hours).
+*comment   harwick_market.txt (Harwick Market: trade hub hk_market and the cloth hall; open Morning to Dusk, hours in hk_market_hours),
+*comment   general_store.txt (Prowse's General Store, Joan Prowse, trade key hkstore) and forge.txt (Thwaite's Forge, Ivo Thwaite, trade key hksmith); both keep the market's hours.
+*comment   harwick_castle.txt (Harwick Castle: the gate only, Sergeant Ralf Cotter, the Vale's wanted board and a bounty hand-in, bty_origin "hk").
 *comment Planned stops (to be wired into hk_menu as each file is built, plan section 6):
 *comment   - Harwick Hall, piece B: the bailiff's desk and the steward upstairs
-*comment   - the general store and the blacksmith (off the market square)
-*comment   - harwick_castle.txt (Harwick Castle: gate only, like hartwell_keep.txt)
 *comment   - the old arena below the castle (ARENA_TOURNAMENT_ENGINE_PLAN.md)
 *comment Backdrop: Harwick_Day / Harwick_Night, key "harwick" (scenery.js SCENE_PLACES); sound: hillTown in ambience.js (ALIAS harwick -> village).
 *comment The picture looks up the main street past the yards to the upper gate arch in the town wall, with the castle on its crag above. Keep the prose matching it.
@@ -145,6 +145,18 @@
   *if (not(hk_ok_market))
     # [b]Harwick Market[/b] (${hk_market_closed_reason}).
       *goto_scene harwick/harwick/harwick_market hk_market_closed
+  *if (hk_ok_market)
+    # [b]Prowse's General Store[/b]: @{(met_joan) Joan Prowse's|a} shop on the market square. [~5 min]
+      *goto_scene harwick/harwick/general_store hk_store
+    # [b]Thwaite's Forge[/b]: @{(met_ivo) Ivo Thwaite's|the town} forge off the market square. [~5 min]
+      *goto_scene harwick/harwick/forge hk_smith
+  *if (not(hk_ok_market))
+    # [b]Prowse's General Store[/b] (${hk_market_closed_reason}).
+      *goto_scene harwick/harwick/general_store hk_store_closed
+    # [b]Thwaite's Forge[/b] (${hk_market_closed_reason}).
+      *goto_scene harwick/harwick/forge hk_smith_closed
+  # [b]Harwick Castle[/b]: up the crag to the castle gate. [~10 min]
+    *goto_scene harwick/harwick/harwick_castle hk_castle
   # [b]The road gate[/b]: leave Harwick.
     *set ow_pos "hk"
     *goto_scene overworld/overworld ow_here

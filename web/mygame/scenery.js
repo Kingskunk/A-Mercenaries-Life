@@ -123,8 +123,11 @@
     "hartwell/hartwell/hartwell": "hartwell",
     "harwick/harwick/harwick": "harwick",
     "harwick/harwick/grey_ram": "generic_coaching_inn",
-    "harwick/harwick/harwick_hall": "harwick_hall",
-    "harwick/harwick/harwick_market": "harwick_market",   // its own day/night pair (Harwick_Market_Day/_Night.png, 2026-12-18)   // its own plain, worn hall picture (Harwick_Hall.png, 2026-12-18)
+    "harwick/harwick/harwick_hall": "harwick_hall",   // its own plain, worn hall picture (Harwick_Hall.png, 2026-12-18)
+    "harwick/harwick/harwick_market": "harwick_market",   // its own day/night pair (Harwick_Market_Day/_Night.png, 2026-12-18)
+    "harwick/harwick/general_store": "generic_trade_shop",   // Joan Prowse's shop
+    "harwick/harwick/forge": "generic_workshop_smithy",   // Ivo Thwaite's forge
+    "harwick/harwick/harwick_castle": "hartwell_keep",   // Harwick Castle's gate: Hartwell Keep's gate picture until its own art is made (plan 3.6)
     "hartwell/hartwell/hartwell_market": "town_market",
     "hartwell/hartwell/golden_press": "generic_town_inn",
     "hartwell/hartwell/hartwell_hall": "langston_hall",
@@ -250,8 +253,15 @@
     return s;
   }
 
+  // The Dev Hub's "Take Level 4" leaves dev_hub by *goto_scene feats, so no dev_hub frame is on the stack; this flag is
+  // the only sign that the feat page belongs to the developer flow. (A save/restore may hand the boolean back as a string.)
+  function devFeat(s) { return String(s.sceneName || "") === "feats" && String(s.feat_back_to_dev) === "true"; }
+
   function isStatsOverlay(s, subscenes) {
     if (String(s.sceneName || "") === "choicescript_stats") return true;
+    // The level-up feat pages (feats.txt) are the dossier's own pages, reached by *goto_scene from choicescript_stats and
+    // back to it. Like the dossier, they keep the backdrop already showing instead of falling through to current_district.
+    if (String(s.sceneName || "") === "feats" && !devFeat(s)) return true;
     for (var i = 0; i < subscenes.length; i++) {
       if (String(subscenes[i].name || "") === "choicescript_stats") return true;
     }
@@ -450,6 +460,7 @@
     function (s) { return s.sceneName === "alderford/timber_smithy" && s.shop_open === "torvald" ? "generic_workshop_smithy" : undefined; }, // Torvald trades from the Timber Smithy's waterwheel forge, not a generic shop counter
     function (s) { return s.sceneName === "alderford/shuttle_and_bolt" ? "generic_clothing_store" : undefined; }, // Tobias Selby's Shuttle & Bolt clothier in Alderford
     function (s) { return s.sceneName === "hartwell/hartwell/hartwell_trades_row" && (s.shop_open === "htsmith" || s.scenery_subplace === "ht_anvil_bit") ? "generic_workshop_smithy" : undefined; }, // Gavin Holt's Anvil & Bit forge in Hartwell's Tradesmen's Row
+    function (s) { return s.sceneName === "harwick/harwick/forge" ? "generic_workshop_smithy" : undefined; }, // Ivo Thwaite's forge stays a forge with the trade panel open (counterShop below would otherwise show a shop counter)
     function (s) { return s.sceneName === "hartwell/hartwell/hartwell_trades_row" && (s.shop_open === "htclothier" || s.scenery_subplace === "ht_awl_fleece") ? "generic_clothing_store" : undefined; }, // Ilsa Darrow's Awl & Fleece clothier in Hartwell's Tradesmen's Row
     function (s) { return s.sceneName === "port_valen/port_valen_middle_ward" && s.scenery_subplace === "middle_ward_halda_forge" && s.shop_open === "halda" ? "generic_workshop_smithy" : undefined; }, // Halda trades from a working forge, not a goods shop
     function (s) { return s.sceneName === "port_valen/port_valen_upper_wharves" && s.scenery_subplace === "patrician_inner_gate" ? "patrician_inner_gate" : undefined; }, // the Patrician Quarter's writ gate
@@ -629,6 +640,7 @@
     function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "fw" ? "dennholt_gate" : undefined; }, // the Vale board beside Dennholt's guardroom window
     function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "bs" ? "black_sinks_gilded_scales_toll_fort" : undefined; }, // the Reach board read at the Black Sinks Gatehouse
     function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "ht" ? "hartwell_keep" : undefined; },
+    function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "hk" ? "hartwell_keep" : undefined; }, // Harwick Castle's board (its gate uses Hartwell Keep's picture for now)
     function (s) { return s.sceneName === "forts/bounty_board" && s.bty_origin === "pv" ? "civic_port_watch" : undefined; },
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_cathedral_exterior" ? "civic_cathedral_exterior" : undefined; }, // cathedral steps and doors
     function (s) { return s.sceneName === "port_valen/port_valen_civic_heights" && s.scenery_subplace === "civic_cathedral_nave" ? "civic_cathedral_nave" : undefined; }, // cathedral's main hall
@@ -670,7 +682,7 @@
     // has to run before EVERY location rule, not merely before the final district fallback below. Combat tests
     // enter combat.txt with *gosub_scene, so they need the same exemption without muting real story combat.
     var sn = String(s.sceneName || "");
-    if (/^dev_hub(?:\/|$)/.test(sn) || (sn === "combat" && /^fight_/.test(String(s.dctest_label || "")))) return [];
+    if (/^dev_hub(?:\/|$)/.test(sn) || (sn === "combat" && /^fight_/.test(String(s.dctest_label || ""))) || devFeat(s)) return [];
     // Mechanics helpers have no world location of their own.  Keep their caller's backdrop during the
     // transaction/calculation, including nested helpers such as economy -> calendar -> character_buffs.
     s = storyContext(s, subscenes);

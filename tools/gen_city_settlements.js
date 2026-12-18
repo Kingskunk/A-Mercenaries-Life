@@ -151,7 +151,7 @@ const SETTLEMENTS = {
   // Harwick: the Contract Board is in Harwick Hall, the inn is The Grey Ram, and the way out is the road gate.
   harwick: {
     name: "Harwick", start: "harwick", startScene: "harwick/harwick/harwick", hubFile: "harwick/harwick/harwick.txt", hubLabels: ["harwick", "hk_menu", "hk_return"],
-    files: ["harwick/harwick/grey_ram.txt", "harwick/harwick/harwick_hall.txt", "harwick/harwick/harwick_market.txt"],
+    files: ["harwick/harwick/grey_ram.txt", "harwick/harwick/harwick_hall.txt", "harwick/harwick/harwick_market.txt", "harwick/harwick/general_store.txt", "harwick/harwick/forge.txt", "harwick/harwick/harwick_castle.txt"],
     services: {
       board: { name: "Contract Board", seen: "hk_hall_seen", steps: [S("hk_menu", "hk_hall", "harwick/harwick/harwick.txt"), S("hk_hall_menu", "hk_hall_board", "harwick/harwick/harwick_hall.txt")], done: "You are at the Contract Board." },
       inn: { name: "The Grey Ram", seen: "hk_gr_seen", steps: [S("hk_menu", "hk_gr", "harwick/harwick/harwick.txt")], done: "You are at The Grey Ram." },

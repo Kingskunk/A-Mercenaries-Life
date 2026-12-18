@@ -609,7 +609,14 @@ ${ow_here_text}
         *set ow_direct_entry "cb_inn"
         *goto ow_direct_entry
   *comment Harwick (hk): walled wool and leather town on rising ground, seat of the Viscounty of Harwick under House Reyner.
-  *if (ow_entry_pos = "hk")
+  *comment A prisoner in tow at Harwick: the one way in is up to the castle gate, whose door is forts/bounty_hold.txt bhd_door.
+  *if ((bty_tow_hold) and (ow_entry_pos = "hk"))
+    # Take your prisoner up to Harwick Castle. [~15m]
+      *set ow_on false
+      *set climate_shift 0
+      *set bty_origin "hk"
+      *goto_scene forts/bounty_hold bhd_door
+  *if ((ow_entry_pos = "hk") and (not(bty_tow_hold)))
     # Go into Harwick.
       *set ow_on false
       *set climate_shift 0

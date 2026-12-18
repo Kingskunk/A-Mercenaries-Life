@@ -1,0 +1,82 @@
+{
+  "note": "A Vale prisoner in tow at Harwick by night goes up to the castle's postern wicket, is handed over to the night watch, and the player walks on into the town.",
+  "scene": "overworld/overworld",
+  "label": "ow_here",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Night",
+  "day": "Marketday",
+  "rand": "low",
+  "refresh": true,
+  "refreshText": true,
+  "followScenes": true,
+  "stats": {
+    "name": "Corin",
+    "campaign_day": 40,
+    "clock_hour": 23,
+    "clock_minute": 0,
+    "ow_on": true,
+    "bty1_on": true,
+    "bty1_key": "vale:2:1",
+    "bty1_seed": 4242,
+    "bty1_who": "Arlos Leagallow",
+    "bty1_short": "Arlos Leagallow",
+    "bty1_crime": "x",
+    "bty1_quarry": "road_thief",
+    "bty1_beast": false,
+    "bty1_area": "cp",
+    "bty1_area_name": "x",
+    "bty1_seen": "bm",
+    "bty1_seen_name": "Broadmead",
+    "bty1_pay": 80,
+    "bty1_pay_text": "8 Silver Marks",
+    "bty1_gov": "gault",
+    "bty1_region": "vale",
+    "bty1_day": 38,
+    "bty1_until": 90,
+    "bty1_ask_day": -1,
+    "bty1_asked": true,
+    "bty1_lead": true,
+    "bty1_found": false,
+    "bty1_done": true,
+    "bty1_alive": true,
+    "bty1_held": "tow",
+    "bty1_rope": true,
+    "ow_pos": "hk",
+    "has_hemp_rope": false,
+    "hk_arrival_seen": true,
+    "hk_seen": true
+  },
+  "steps": [
+    {
+      "pick": "Take your prisoner up to Harwick Castle."
+    },
+    {
+      "pick": "Hand over Arlos Leagallow."
+    },
+    {
+      "pick": "Go on into Harwick."
+    }
+  ],
+  "watch": [
+    "bty1_held",
+    "bty1_on",
+    "has_hemp_rope",
+    "silver",
+    "clock_time",
+    "current_district"
+  ],
+  "expect": {
+    "vars": {
+      "bty1_on": false,
+      "bty1_held": "",
+      "has_hemp_rope": true,
+      "current_district": "harwick"
+    },
+    "text": [
+      "the sentry at the postern wicket raises his lantern",
+      "The sergeant holds your Insignia to the lantern",
+      "lead them down to the cells beneath the gatehouse"
+    ]
+  }
+}

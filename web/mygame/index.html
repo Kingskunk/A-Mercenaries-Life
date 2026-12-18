@@ -1186,9 +1186,67 @@ button#statSidebar .turnRow,
     if (el) { el.innerHTML = ""; el.hidden = true; }
     stageLastHtml = null;
     stageFxLast = {};
+    stageGroundLast = null;
     stagePreview = null;
     if (stageH) { stageH = 0; document.documentElement.style.setProperty("--bstage-h", "0px"); }
     document.body.classList.remove("battleStageOn");
+  }
+  // ── Lasting condition visuals (3A, 2026-12-18) ──────────────────────────────────────────────────────────
+  // A layer over each medal for the conditions and auras the token is under, read from the same statuses as its icons plus a few states
+  // the icons leave out (rage, the player's own slowed/frightened/restrained/paralyzed, an enemy's raised Shield). Being state, a refresh
+  // shows what is still going on and nothing replays. A token shows at most three layers, in this priority. A busy field animates only the
+  // first STAGE_AURA_BUDGET layers; the rest stand still (class "still"). Reduced and Off (combat-vfx.js) are handled in battlestage.css.
+  var STAGE_AURA_ORDER = ["stunned", "bound", "burning", "frightened", "enraged", "shielded", "frosted", "poisoned", "bleeding", "hexed", "marked",
+    "outlined", "asleep", "spellbound", "concentrating"];
+  var STAGE_AURA_LABELS = { Burning: "burning", Poisoned: "poisoned", Bleeding: "bleeding", Slowed: "frosted", Stunned: "stunned", Dazed: "stunned",
+    Frightened: "frightened", Broken: "frightened", Restrained: "bound", Paralyzed: "bound", Pinned: "bound", Hexed: "hexed", Marked: "marked",
+    Shield: "shielded", "Blade Ward": "shielded", Concentrating: "concentrating", Outlined: "outlined", Asleep: "asleep", Drowsy: "asleep",
+    Spellbound: "spellbound" };
+  var STAGE_AURA_BUDGET = 10, stageAuraLeft = STAGE_AURA_BUDGET;
+  function stageAuras(s, kind, slot, sts) {
+    var on = {};
+    sts.forEach(function (c) { if (STAGE_AURA_LABELS[c.label]) on[STAGE_AURA_LABELS[c.label]] = true; });
+    if (kind === "player") {
+      if (isTruthy(s.is_raging)) on.enraged = true;
+      if ((Number(s.combat_player_slowed) || 0) > 0) on.frosted = true;
+      if ((Number(s.combat_player_frightened) || 0) > 0) on.frightened = true;
+      if ((Number(s.combat_player_restrained) || 0) > 0 || (Number(s.combat_player_paralyzed) || 0) > 0) on.bound = true;
+    } else {
+      var p = (kind === "enemy" ? "combat_enemy" : "combat_ally") + slot + "_";
+      if (isTruthy(s[p + "shield_on"])) on.shielded = true;
+      if ((Number(s[p + "restrained"]) || 0) > 0) on.bound = true;
+    }
+    return STAGE_AURA_ORDER.filter(function (k) { return on[k]; }).slice(0, 3);
+  }
+  function stageAuraHtml(auras) {
+    if (!auras.length) return "";
+    return "<span class=\"stageAura\" aria-hidden=\"true\">" + auras.map(function (k) {
+      var still = stageAuraLeft-- > 0 ? "" : " still";
+      return "<b class=\"a-" + k + still + "\">" + (k === "stunned" ? "<i>\u2726</i><i>\u2726</i><i>\u2726</i>" : "") + "</b>";
+    }).join("") + "</span>";
+  }
+  // ── Ground and weather (3B, 2026-12-18) ────────────────────────────────────────────────────────────────
+  // Each tile's terrain gets a lasting layer under its tokens (battlestage.css .gr-*): flames, water, a web, a grease slick, ice, rough ground,
+  // a spell's cloud. A chokepoint with someone standing in it is "held" and its walls stand out. Exposed fights (combat_open_sky) show the day's
+  // weather drifting across the lane. All of it follows state, so a redraw or a refresh shows only what is there now.
+  var STAGE_GROUND = { fire: "fire", fire_terrain: "fire", water: "water", water_terrain: "water", web: "web", foe_web: "web", grease: "grease",
+    ice: "ice", ice_terrain: "ice", difficult_terrain: "rough", chokepoint: "choke", stinking_cloud: "miasma", hunger_of_hadar: "void", daggers: "daggers" };
+  function stageGroundOf(types) {
+    var out = [];
+    types.forEach(function (t) { var g = STAGE_GROUND[t]; if (g && out.indexOf(g) < 0) out.push(g); });
+    return out;
+  }
+  function stageGroundHtml(types, held) {
+    var g = stageGroundOf(types);
+    if (!g.length) return "";
+    return "<span class=\"stageGround\" aria-hidden=\"true\">" + g.map(function (k) {
+      return "<b class=\"gr-" + k + (k === "choke" && held ? " held" : "") + "\"></b>";
+    }).join("") + "</span>";
+  }
+  function stageWeatherHtml(s) {
+    if (!isTruthy(s.combat_open_sky)) return "";
+    var w = String(s.weather || ""), k = { Rain: "rain", Storm: "storm", Sleet: "sleet", Snow: "snow", Blizzard: "blizzard", Fog: "fog" }[w];
+    return k ? "<span class=\"stageWeather w-" + k + "\" aria-hidden=\"true\"></span>" : "";
   }
   // One token: a medallion (its ring is its HP, as on the sidebar pawns), the name, and an HP bar.
   function stageTokenHtml(s, o) {
@@ -1223,9 +1281,13 @@ button#statSidebar .turnRow,
         (sts.length > 2 ? "<i class=\"stagePip t-grey count\" data-pip=\"more\">+" + (sts.length - 2) + "</i>" : "") + "</span>";
       cls += " hasPips";
     }
+    var auras = o.down ? [] : stageAuras(s, o.kind, o.slot, sts);
+    if (auras.indexOf("frightened") >= 0) cls += " fxFrightened";
+    var aim = !o.down && stagePreview && stagePreview.hits ? stagePreview.hits[key] : "";
+    if (aim) cls += " pv-" + aim;
     return "<div class=\"" + cls + "\" style=\"--hp:" + pct + "\"" + attrs + ">" + pips +
       (actingNextKey === key && !o.down ? "<em class=\"stageTag\">Acts next</em>" : "") +
-      "<span class=\"stageMedal\"><i>" + esc(o.chip) + "</i>" + badge + "</span>" +
+      "<span class=\"stageMedal\"><i>" + esc(o.chip) + "</i>" + badge + stageAuraHtml(auras) + (aim ? "<span class=\"pvMark\" aria-hidden=\"true\"></span>" : "") + "</span>" +
       "<span class=\"stageName\">" + stageNameHtml(o.name) + "</span>" +
       "<span class=\"stageHp" + (temp ? " buffered" : "") + "\"><span style=\"width:" + pct + "%\"></span>" + buffer + "</span>" +
       "<span class=\"stageNum\">" + (o.down ? outLabel(s, o.kind, o.slot) : hp + " / " + max + (temp ? ' <b>+' + temp + '</b>' : "")) + "</span>" +
@@ -1255,6 +1317,7 @@ button#statSidebar .turnRow,
     var min = Number(s.combat_lane_min_position), max = Number(s.combat_lane_max_position), player = Number(s.combat_lane_player_position);
     if (max < min) return "";
     var icons = window.BATTLEFIELD_ICONS || {}, seenTypes = [], tiles = "", prevTier = "", tierRun = 0;
+    stageAuraLeft = STAGE_AURA_BUDGET;
     // The far end is drawn only as far as anything is there, never short of Long Range; past that there is nothing to see or to step to.
     // The near end is never trimmed: those are the places you can fall back to.
     var hi = Math.min(max, player + (String(s.combat_range_mode || "legacy4") === "expanded6" ? 5 : 3));
@@ -1279,6 +1342,7 @@ button#statSidebar .turnRow,
       // a crowded tile is given room for its medals in one row (up to four), so it does not wrap while empty tiles sit wide beside it
       var room = here.length > 1 ? " style=\"min-width:" + (Math.min(4, here.length) * 37 + 12) + "px\"" : "";
       tiles += "<div class=\"" + cls + "\" data-node=\"" + pos + "\"" + room + "><span class=\"stageLabel\">" + esc(label) + "</span>" + art +
+        stageGroundHtml(types, here.some(function (o) { return !o.down; })) +
         "<div class=\"stageToks\">" + toks + "</div>" + tags + "</div>";
     }
     var present = seenTypes.length ? seenTypes.map(terrainLabel).join(" · ") : "Open ground";
@@ -1287,7 +1351,7 @@ button#statSidebar .turnRow,
       (stagePreview ? "<span class=\"stageDir stagePreviewNote\">" + esc(stagePreview.note) + "</span>"
                     : "<span class=\"stageDir\"><span>← Retreat</span><span>Advance →</span></span>") +
       "<span class=\"stageField\">" + esc(present) + "</span></div>" +
-      "<div class=\"stageLane\">" + tiles + "</div>";
+      "<div class=\"stageLane\">" + tiles + stageWeatherHtml(s) + "</div>";
   }
   function renderBattleStage(s) {
     if (!stageWanted(s)) return hideStage();
@@ -1317,7 +1381,65 @@ button#statSidebar .turnRow,
       if (t) t.scrollTop = tileY[pos];
     });
     fitStage(el);
+    stageDrawAimLine(el);
     stageFxPlay(el, s, before);
+    stageGroundPlay(el, s);
+  }
+  // One-off ground effects (3B), from what changed since the last drawing: a ripple where someone steps into water, dust where they cross
+  // rough ground, a web tearing apart, grease catching fire, fire flaring up or hissing out. The memory starts empty after a reload and on a
+  // new stage, so nothing replays; a redraw with no change in state plays nothing. Full effects only.
+  var stageGroundLast = null;
+  function stageGroundSnap(s) {
+    var snap = { ground: {}, pos: {} }, min = Number(s.combat_lane_min_position), max = Number(s.combat_lane_max_position);
+    for (var q = min; q <= max; q++) snap.ground[q] = stageGroundOf(terrainTypesAt(s, q));
+    snap.pos["player:0"] = Number(s.combat_lane_player_position);
+    ["enemy", "ally"].forEach(function (kind) {
+      var cap = Number(s["combat_" + kind + "_slot_cap"]) || Number(s["combat_" + kind + "_count"]) || 6;
+      for (var i = 1; i <= cap; i++) {
+        if ((Number(s["combat_" + kind + i + "_hp"]) || 0) > 0) snap.pos[kind + ":" + i] = Number(s["combat_" + kind + i + "_position"]);
+      }
+    });
+    return snap;
+  }
+  function stageGroundPlay(el, s) {
+    var fx = window.CombatVFX, last = stageGroundLast, now = stageGroundSnap(s), SLIDE = 420;
+    stageGroundLast = now;
+    if (!last || (fx && fx.mode() !== "full")) return;
+    var generation = fx && fx.generation();
+    function later(ms, fn) { setTimeout(function () { if (stageShowing() && (!fx || generation === fx.generation())) fn(); }, ms); }
+    function tileRect(pos) {
+      var t = el.querySelector('.stageTile[data-node="' + pos + '"]');
+      if (!t) return null;
+      // the ground: a thin band along the tile's foot, where the lasting ground layers sit
+      var r = t.getBoundingClientRect(), z = window.UI_ZOOM || 1;
+      return { left: r.left / z, top: r.top / z + r.height / z * 0.8, width: r.width / z, height: r.height / z * 0.1 };
+    }
+    Object.keys(now.pos).forEach(function (key) {
+      var from = last.pos[key], to = now.pos[key];
+      if (!isFinite(from) || !isFinite(to) || from === to) return;
+      var g = now.ground[to] || [];
+      var tok = el.querySelector('.stageToken[data-link="' + key + '"]');
+      if (!tok) return;
+      later(SLIDE - 40, function () {
+        var live = el.querySelector('.stageToken[data-link="' + key + '"]');
+        if (!live) return;
+        // at the token's feet: under its medal, at the foot of its card
+        var m = stageMedalRect(live), c = live.getBoundingClientRect(), z = window.UI_ZOOM || 1;
+        var r = { left: m.left, width: m.width, top: c.bottom / z - 4, height: 0 };
+        if (g.indexOf("water") >= 0) stageFxAdd("fxRipple", r, "<i></i><i></i>", 1000);
+        if (g.indexOf("rough") >= 0 || g.indexOf("ice") >= 0) stageFxAdd(g.indexOf("ice") >= 0 ? "fxDust frost" : "fxDust", r, "<i></i><i></i><i></i><i></i>", 900);
+      });
+    });
+    Object.keys(now.ground).forEach(function (pos) {
+      var was = last.ground[pos] || [], is = now.ground[pos] || [];
+      function lost(k) { return was.indexOf(k) >= 0 && is.indexOf(k) < 0; }
+      function gained(k) { return is.indexOf(k) >= 0 && was.indexOf(k) < 0; }
+      var r = tileRect(pos);
+      if (!r) return;
+      if (gained("fire")) later(150, function () { stageFxAdd(was.indexOf("grease") >= 0 || was.indexOf("web") >= 0 ? "fxIgnite big" : "fxIgnite", r, "<i></i><i></i><i></i>", 1100); });
+      if (lost("fire")) later(150, function () { stageFxAdd("fxSteam", r, "<i></i><i></i><i></i>", 1300); });
+      if (lost("web") && !gained("fire")) later(150, function () { stageFxAdd("fxWebBreak", r, "<i></i><i></i><i></i><i></i><i></i><i></i>", 800); });
+    });
   }
   // The round and HP lines combat.txt prints over the hub ("[⚔️ Round 2]", "[Name: HP 4/4 (AC 9)]", "[You: HP 3/7 (AC 12)]") repeat what the stage
   // shows, so while it is up they are hidden (battlestage.css, .stageStatusLine). Each line goes with one <br> beside it, so no blank line is left,
@@ -1429,11 +1551,119 @@ button#statSidebar .turnRow,
     var how = steps === 0 ? "reaches your own tile only (Engaged)" : (steps === Infinity ? "reaches the whole field" : "reaches up to " + rangeTierName(steps, s));
     return { lo: steps === Infinity ? -Infinity : player - steps, hi: player + steps, note: label + " " + how };
   }
+  // ── Targeting preview (4, 2026-12-18) ──
+  // On top of the reach, the tokens the action would land on: a reticle on the one foe it goes to (and a dashed aim line to it when it is
+  // not on your tile), every foe caught by an area (Fireball's tile, Burning Hands' engaged foes), the ally a heal goes to, or you for a
+  // self spell. A target out of reach is marked greyed with a note. Who it goes to mirrors fight_pick_target: the foe you clicked if it is
+  // alive, else combat_active_target, which the hub has already resolved for the next action; with no click and that foe out of reach, the
+  // hub retargets to the nearest foe in reach (fight_retarget_to_reach), and so does this. Magic Missile marks the foes holding its darts.
+  // Who a spell lands on comes from spell_book.json (combat.target, SPELL_TARGET in spell-reach.generated.js); weapons and the hub's fixed
+  // actions hit one foe. Like the reach, this only previews: combat.txt still decides.
+  function stageFoes(s) {
+    var out = [], cap = Number(s.combat_enemy_slot_cap) || Number(s.combat_enemy_count) || 0;
+    for (var i = 1; i <= cap; i++) {
+      if ((Number(s["combat_enemy" + i + "_hp"]) || 0) > 0) out.push({ slot: i, pos: Number(s["combat_enemy" + i + "_position"]), hp: Number(s["combat_enemy" + i + "_hp"]) || 0, name: fmt(s["combat_enemy" + i + "_name"]) || "Enemy" });
+    }
+    return out;
+  }
+  function stageAddTargets(s, p, id, parent, name) {
+    if (!s || (p && p.moveTo !== undefined)) return p;
+    var targets = window.SPELL_TARGET || {}, kind = targets[id] || targets[parent];
+    if (!kind) kind = id === "arms_of_hadar" ? "engaged" : (STAGE_REACH_FIXED[id] || STAGE_REACH_FIXED[parent] || parent === "throw" ? "one" : "");
+    if (!kind) return p;
+    var player = Number(s.combat_lane_player_position), foes = stageFoes(s), hits = {}, extra = "";
+    // Self spells and the cones and bursts around you (Shield, Burning Hands, Thunderwave) have no reach class: their reach is your own tile.
+    if (!p) {
+      if (!isFinite(player) || (kind !== "self" && kind !== "engaged")) return p;
+      p = { lo: player, hi: player, note: String(name || id).replace(/_/g, " ") + (kind === "self" ? " on you" : " hits your own tile") };
+    }
+    function inReach(pos) { return pos >= p.lo && pos <= p.hi; }
+    function dist(f) { return Math.abs(f.pos - player); }
+    function byNear(a, b) { return dist(a) - dist(b) || a.hp - b.hp || a.slot - b.slot; }
+    function tile(pos) { return stageTileName(s, pos - player); }
+    function pickOne() {
+      var chosen = Number(s.combat_player_chosen_target) || 0, active = Number(s.combat_active_target) || 0, f = null;
+      foes.forEach(function (x) { if (x.slot === chosen) f = x; });
+      if (f) return f;
+      foes.forEach(function (x) { if (x.slot === active) f = x; });
+      if (f && inReach(f.pos)) return f;
+      var near = foes.filter(function (x) { return inReach(x.pos); }).sort(byNear)[0];
+      return near || f || foes.slice().sort(byNear)[0] || null;
+    }
+    if (kind === "self") {
+      hits["player:0"] = "self";
+    } else if (kind === "ally") {
+      var pick = isTruthy(s.combat_friendly_targeting_active) ? (Number(s.combat_friendly_target) || 0) : 0;
+      hits[pick > 0 ? "ally:" + pick : "player:0"] = "heal";
+    } else if (kind === "engaged") {
+      var near = foes.filter(function (x) { return x.pos === player; });
+      // Burning Hands and Thunderwave point one way and catch at most 3 (combat_spells.txt cone_pick): the clicked foe first when it is
+      // there, then the rest by slot. The side is the clicked foe's, else the last aim (combat_cone_side), else ahead. Arms of Hadar takes all.
+      if (id === "burning_hands" || id === "thunderwave") {
+        var picked = Number(s.combat_player_chosen_target) || 0, behind = function (x) { return Number(s["combat_enemy" + x.slot + "_side"]) === -1; };
+        var pf = near.filter(function (x) { return x.slot === picked; })[0];
+        var back = pf ? behind(pf) : Number(s.combat_cone_side) === -1;
+        near = near.filter(function (x) { return behind(x) === back; })
+          .sort(function (x, y) { return (y.slot === picked) - (x.slot === picked) || x.slot - y.slot; }).slice(0, 3);
+      }
+      near.forEach(function (x) { hits["enemy:" + x.slot] = "area"; });
+      extra = near.length ? (near.length === 1 ? "1 foe" : near.length + " foes") + " caught" : "no foe on your tile";
+    } else if (kind === "several") {
+      var chosenSlot = Number(s.combat_player_chosen_target) || 0;
+      var some = foes.filter(function (x) { return inReach(x.pos); }).sort(function (a, b) { return (b.slot === chosenSlot) - (a.slot === chosenSlot) || byNear(a, b); }).slice(0, 3);
+      some.forEach(function (x) { hits["enemy:" + x.slot] = "target"; });
+      extra = some.length ? (some.length === 1 ? "1 foe" : some.length + " foes") : "no foe in reach";
+    } else {
+      var darted = id === "magic_missile" ? foes.filter(function (x) { return (Number(s["combat_mm_darts_" + x.slot]) || 0) > 0; }) : [];
+      if (darted.length) {
+        darted.forEach(function (x) { hits["enemy:" + x.slot] = "target"; });
+      } else {
+        var t = pickOne();
+        if (!t) return p;
+        if (!inReach(t.pos)) {
+          hits["enemy:" + t.slot] = "far";
+          extra = t.name + " is out of reach";
+        } else if (kind === "spot") {
+          var caught = foes.filter(function (x) { return x.pos === t.pos; });
+          caught.forEach(function (x) { hits["enemy:" + x.slot] = x.slot === t.slot ? "target" : "area"; });
+          p.spot = t.pos;
+          extra = caught.length > 1 ? caught.length + " foes at " + tile(t.pos) : t.name;
+        } else {
+          hits["enemy:" + t.slot] = "target";
+          if (t.pos !== player) p.line = "enemy:" + t.slot;
+          extra = t.name;
+        }
+      }
+    }
+    p.hits = hits;
+    if (extra) p.note += " \u00b7 " + extra;
+    return p;
+  }
   function stagePreviewTileClass(s, pos, player) {
     var p = stagePreview;
     if (!p) return "";
     if (p.moveTo !== undefined) return pos === p.moveTo ? " moveTo" : "";
-    return pos >= p.lo && pos <= p.hi ? " inReach" + (p.friendly ? " friendly" : "") : " outReach";
+    return (pos >= p.lo && pos <= p.hi ? " inReach" + (p.friendly ? " friendly" : "") : " outReach") + (p.spot === pos ? " pvSpot" : "");
+  }
+  // The dashed aim line from your medal to the target's, drawn inside the stage (rebuilt with it, so it never lingers).
+  function stageDrawAimLine(el) {
+    var p = stagePreview;
+    if (!p || !p.line) return;
+    var a = el.querySelector('.stageToken[data-link="player:0"] .stageMedal'), b = el.querySelector('.stageToken[data-link="' + p.line + '"] .stageMedal');
+    if (!a || !b) return;
+    var z = window.UI_ZOOM || 1, box = el.getBoundingClientRect(), ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    var x1 = (ra.left + ra.width / 2 - box.left) / z - el.clientLeft, y1 = (ra.top + ra.height / 2 - box.top) / z - el.clientTop;
+    var x2 = (rb.left + rb.width / 2 - box.left) / z - el.clientLeft, y2 = (rb.top + rb.height / 2 - box.top) / z - el.clientTop;
+    var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy), gap = ra.width / z / 2 + 3, gap2 = rb.width / z / 2 + 5;
+    if (len <= gap + gap2) return;
+    var line = document.createElement("span");
+    line.className = "pvLine";
+    line.setAttribute("aria-hidden", "true");
+    line.style.left = (x1 + dx / len * gap) + "px";
+    line.style.top = (y1 + dy / len * gap) + "px";
+    line.style.width = (len - gap - gap2) + "px";
+    line.style.transform = "rotate(" + Math.atan2(dy, dx) + "rad)";
+    el.appendChild(line);
   }
   function stageSetPreview(p) {
     if ((p && p.note) === (stagePreview && stagePreview.note)) return;
@@ -1446,7 +1676,8 @@ button#statSidebar .turnRow,
   function stagePreviewFromSlot(slot) {
     if (!slot || !window.stats) return stageSetPreview(null);
     var id = slot.getAttribute("data-id") || "", parent = slot.getAttribute("data-parent") || "";
-    stageSetPreview(stagePreviewFor(window.stats, id, parent, slot.getAttribute("aria-label") || id.replace(/_/g, " ")));
+    var name = slot.getAttribute("aria-label") || id.replace(/_/g, " ");
+    stageSetPreview(stageAddTargets(window.stats, stagePreviewFor(window.stats, id, parent, name), id, parent, name));
   }
   document.addEventListener("mouseover", function (ev) { stagePreviewFromSlot(stageSlotAt(ev.target)); });
   document.addEventListener("focusin", function (ev) { var sl = stageSlotAt(ev.target); if (sl) stagePreviewFromSlot(sl); });
