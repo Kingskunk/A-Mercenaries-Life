@@ -259,10 +259,21 @@ Orla steps behind the wide oak counter under the bow pegs and rests her resin-st
 *line_break
 A broad plank of darkened cedar hangs beside the lodge doorway, notched with narrow carved lines recording the winners of Esthorpe's seasonal bow matches from spring through autumn.
 
-*if (not(eth_tourney_champ_name = ""))
+*comment The newest name is this season's match if the player shot it, otherwise the last match season (winter has none). A season the player shot keeps its real winner; any other goes to a generated archer (eth_season_winner).
+*temp lb_cur ((calendar_year * 4) + (((calendar_month_num - 1) - ((calendar_month_num - 1) modulo 3)) / 3))
+*temp lb_prev (lb_cur - 1)
+*if ((lb_cur modulo 4) = 0)
+  *set lb_prev (lb_cur - 2)
+*if ((eth_tourney_entered_season = lb_cur) and (not(eth_tourney_champ_name = "")))
   At the top of the newest column stands the latest match winner: [b]${eth_tourney_champ_name}[/b] (${eth_tourney_champ_season}).
+*elseif ((eth_tourney_entered_season = lb_prev) and (not(eth_tourney_champ_name = "")))
+  At the top of the newest column stands last season's winner: [b]${eth_tourney_champ_name}[/b] (${eth_tourney_champ_season}).
 *else
-  At the top of the newest column stands last season's winner: [b]Corby of Harwick[/b].
+  *temp eth_sw_first ""
+  *temp eth_sw_full ""
+  *temp eth_sw_label ""
+  *gosub eth_season_winner lb_prev
+  At the top of the newest column stands last season's winner: [b]${eth_sw_full}[/b] (${eth_sw_label}).
 *if (eth_tourney_wins > 0)
 
   Your own name appears carved cleanly into the cedar: [b]${eth_tourney_wins}[/b] seasonal @{(eth_tourney_wins = 1) win|wins} (best round: ${eth_tourney_best_score} of 3 marks).
@@ -349,22 +360,18 @@ Below the fresh cuts run older names from Harwick, Caldby, Addercombe, Oxworth, 
 *set eth_tourney_rattled false
 *set eth_tourney_score 0
 *temp te_rival_pick (te_season_id modulo 4)
+*comment Spring, summer and autumn: the season's generated archer, the same one who takes the board if the player skips this match. Winter has no match.
+*temp eth_sw_first ""
+*temp eth_sw_full ""
+*temp eth_sw_label ""
+*gosub eth_season_winner te_season_id
+*set eth_tourney_rival_name eth_sw_first
 *if (te_rival_pick = 0)
-  *set eth_tourney_rival_name "Corby"
   *set eth_tourney_rival_origin "a quiet levy archer out of Harwick"
-  *set eth_tourney_rival_score 2
 *elseif (te_rival_pick = 1)
-  *set eth_tourney_rival_name "Tove"
   *set eth_tourney_rival_origin "a weathered hill-shepherd from Caldby"
-  *set eth_tourney_rival_score 2
-*elseif (te_rival_pick = 2)
-  *set eth_tourney_rival_name "Halden"
-  *set eth_tourney_rival_origin "a broad-shouldered bowman from Addercombe"
-  *set eth_tourney_rival_score 2
 *else
-  *set eth_tourney_rival_name "Rina"
-  *set eth_tourney_rival_origin "an off-duty marksman up from Dennholt"
-  *set eth_tourney_rival_score 2
+  *set eth_tourney_rival_origin "a broad-shouldered bowman from Addercombe"
 *set eth_tourney_using_lodge_bow true
 *set eth_tourney_bow_name "borrowed ash bow"
 *set eth_tourney_longbow false
@@ -695,6 +702,12 @@ Orla Finch walks back from the far bank carrying the snapped shafts, checks the 
     *if (tf_score > eth_tourney_best_score)
       *set eth_tourney_best_score tf_score
     *set eth_tourney_champ_name eth_tourney_rival_name
+    *if ((eth_tourney_entered_season modulo 4) < 3)
+      *temp eth_sw_first ""
+      *temp eth_sw_full ""
+      *temp eth_sw_label ""
+      *gosub eth_season_winner eth_tourney_entered_season
+      *set eth_tourney_champ_name eth_sw_full
     *set eth_tourney_champ_season "${current_season}, ${calendar_year} IR"
     *set currency_add_amount 15
     *gosub_scene economy currency_add
@@ -709,6 +722,12 @@ Orla Finch walks back from the far bank carrying the snapped shafts, checks the 
     *if (tf_score > eth_tourney_best_score)
       *set eth_tourney_best_score tf_score
     *set eth_tourney_champ_name eth_tourney_rival_name
+    *if ((eth_tourney_entered_season modulo 4) < 3)
+      *temp eth_sw_first ""
+      *temp eth_sw_full ""
+      *temp eth_sw_label ""
+      *gosub eth_season_winner eth_tourney_entered_season
+      *set eth_tourney_champ_name eth_sw_full
     *set eth_tourney_champ_season "${current_season}, ${calendar_year} IR"
   "${eth_tourney_rival_name} takes the ${current_season} match," Orla announces, handing the winner's purse across the rope before collecting your arrows back into the quiver.
 
@@ -717,3 +736,27 @@ Orla Finch walks back from the far bank carrying the snapped shafts, checks the 
   [b][Tourney Complete: ${tf_score} of 3 Marks | No Prize Purse][/b]
 *page_break Step back inside the Archery Lodge…
 *goto eth_lg_front
+
+*comment ── SEASON WINNER ── The match winner for a season the player did not shoot, and that season's rival: one person from the name generator per season,
+*comment the same every time (seeded by the season number), so a refresh or a second look never changes the name. Sets eth_sw_first, eth_sw_full and eth_sw_label ("Spring, 428 IR").
+*label eth_season_winner
+*params esw_season
+*set name_seed ((esw_season * 97) + 41)
+*set name_setting "town"
+*gosub_scene names name_pick_race
+*set name_gender "any"
+*set name_region "any"
+*gosub_scene names name_make
+*set eth_sw_first name_first
+*set eth_sw_full name_full
+*temp esw_q (esw_season modulo 4)
+*temp esw_year ((esw_season - esw_q) / 4)
+*set eth_sw_label "Spring"
+*if (esw_q = 1)
+  *set eth_sw_label "Summer"
+*elseif (esw_q = 2)
+  *set eth_sw_label "Autumn"
+*elseif (esw_q = 3)
+  *set eth_sw_label "Winter"
+*set eth_sw_label "${eth_sw_label}, ${esw_year} IR"
+*return
