@@ -63,8 +63,8 @@ The town's civic hall, the same role as Hartwell Hall and Langston Hall. Anythin
 
 - **Look (invented):** a plain two-storey hall of grey stone on the market square, with little ornament.
 - **Main chamber:** the clerks' counter and the Contract Board (courier dispatches and road work for the villages). The clerks also keep the muster rolls and levy slips.
-- **The bailiff's desk:** **Bailiff Mabry Hadley (invented)**, a human woman in her fifties, keeps the town's order, its lockup and its board. She is the bailiff Colm faced down over the mules.
-- **The steward's office (upstairs):** **Steward Edwin Garside (invented)**, Town Steward for House Reyner and the man in charge of the town. Same pattern as Hartwell's Harland Kemp: the player asks a clerk, waits on the benches, and is shown up the back stair (a `met_hk_steward` flag, closed to callers late in the day). He can speak for the player toward Vouched, as Kemp does. **(invented)** Middle-aged, careful with coin because there is none to spare; much of his desk is the Viscount's levy quotas and the debts that come with them.
+- **The bailiff's desk:** **Bailiff Mabry Hadley (invented, name decided 2026-12-18)**, a human woman in her fifties, keeps the town's order, its lockup and its board. She is the bailiff Colm faced down over the mules.
+- **The steward's office (upstairs):** **Steward Edwin Garside (invented, name decided 2026-12-18)**, Town Steward for House Reyner and the man in charge of the town. Same pattern as Hartwell's Harland Kemp: the player asks a clerk, waits on the benches, and is shown up the back stair (a `met_hk_steward` flag, closed to callers late in the day). He can speak for the player toward Vouched, as Kemp does. **(invented)** Middle-aged, careful with coin because there is none to spare; much of his desk is the Viscount's levy quotas and the debts that come with them.
 - **No quartermaster on the menu.** The "Harwick's quartermaster" the village scenes mention is the Viscount's levy officer, who works for House Reyner out of Harwick Castle, not for the town. He stays offstage and unnamed; those village lines need no change.
 - **The lockup:** a short row of cells under the hall. The Forts and Jails plan's town jail (prisoners and proof for full pay) would go here when that engine is built.
 - Indoors. Open Morning to Afternoon; shut at dusk, at night, in dangerous weather and on the rest day, the same as Hartwell Hall.
@@ -78,7 +78,7 @@ A long, low inn inside the gate, with a big yard for carters and wool wagons, an
 - Rooms, meals, water, waiting.
 - **The bath (decided 2026-12-18):** a soak works like Port Valen's Conduit Baths (`port_valen_middle_ward.txt`, mw_baths_inside): 3 copper and 45 minutes, it resets the hygiene clock (`minutes_since_wash`, `hygiene_stage`) and grants Freshly Bathed (+1 CHA for 8 hours). A night's room includes a free soak the next morning. The bath fires are lit from Morning to Dusk; the inn itself stays open all night.
 - **Art and sound:** the inn rooms use the generic village inn pictures; the bath room reuses `middle_ward_bathhouse` and the `bathhouse_ambience` loop.
-- **Innkeeper Agnes Ashby (invented):** human woman, forties, a weaver's widow who married into the inn. Blunt, and fond of the levy boys, whom she feeds on credit the Viscount is slow to repay.
+- **Innkeeper Elspeth Ashby (invented, name decided 2026-12-18):** human woman, forties, a weaver's widow who married into the inn. Blunt, and fond of the levy boys, whom she feeds on credit the Viscount is slow to repay.
 - **Background regulars, not new people:** Dennholt's retired landlord drinks here.
 
 ### 3.3 Harwick Market (trade hub `hk_market`)
@@ -94,7 +94,7 @@ A market square inside the wall with a covered cloth hall on one side, where woo
 **(decided 2026-12-18)** A general store on the market square, like Marlow's General Store in Timbermouth. It sells everyday travel and household goods, and buys what it sells.
 
 - Indoors, on the square. Same hours as the market, shut on the rest day.
-- **Keeper: Joan Prowse (invented)**, a half-orc woman who keeps the castle supplied on credit she doubts she'll see paid. It ties her to the Viscount's debts the way Agnes Ashby's levy credit does.
+- **Keeper: Joan Prowse (invented, name decided 2026-12-18)**, a half-orc woman who keeps the castle supplied on credit she doubts she'll see paid. It ties her to the Viscount's debts the way Elspeth Ashby's levy credit does.
 - **Stock (decided 2026-12-18):** the travel kit every general store carries (rope, torches, lamp oil, lantern, tool kit, shovel, tinderbox, water jug, cooking pot, chalk, camp kit, oilcloth, lye soap, trail rations), without the lute, plus three goods for recruits from a wool town: `wool_cloak`, `wool_cap` and `linen_bandage`. All are existing items.
 - Art exists already: the generic shop pictures (`generic_trade_shop`, `generic_trade_shop_open`).
 
@@ -105,7 +105,7 @@ A market square inside the wall with a covered cloth hall on one side, where woo
 - Indoors, off the square. Same hours as the general store; the forge is cold on the rest day.
 - **How it differs from the other smiths:** Hartwell's Anvil & Bit works imported Scales iron into fine arms and armour, and Port Valen's Halda's Forge sells heavy plate. Harwick's smith does plain levy work: spear and pike heads, arrowheads, iron caps, mending mail for recruits, and shoeing the castle's horses. **(invented)** Most of that is done for the castle on the Viscount's slow credit, so the forge is busy and short of coin at once.
 - **Stock (proposed 2026-12-18):** existing items only, no new ones. The designer wants a distinct selection, not new equipment. Polearms and plain iron for the levy: `pike`, `halberd`, `glaive`, `shield`, `ring_mail`, `torvald_iron_sallet` (Iron Skullcap), `light_hammer`, `war_pick`, `handaxe`, `iron_crowbar`. Each item is sold elsewhere too, but no other smith has this mix: Torvald's leans to axes and hammers, the Anvil & Bit to swords and plate, Halda's Forge to heavy arms and armour, and Addercombe's Old Levy Store to second-hand leather and spears.
-- **Keeper: Ivo Thwaite (proposed, invented)**, a broad human smith in his fifties who loses his strikers to the muster every season and won't take the levy's slips as payment any more.
+- **Keeper: Ivo Thwaite (invented, name decided 2026-12-18)**, a broad human smith in his fifties who loses his strikers to the muster every season and won't take the levy's slips as payment any more.
 - Art and sound exist already: `generic_workshop_smithy` (used by Torvald's, the Anvil & Bit and Halda's Forge) and the `blacksmith` ambience loop.
 
 **(decide)** Approve the blacksmith's list above. Both shops use the existing items' prices.
@@ -118,7 +118,7 @@ An old castle on the high ground at the top of the town, built for a richer age 
 - **Shape (decided 2026-12-18): gate only, like Hartwell Keep** (`hartwell/hartwell/hartwell_keep.txt`). The player reaches the gatehouse and no further: no bailey entry, no court days. The Viscount's court and the family rooms stay offstage, like the nobility (out of scope for this plan).
 - **By day:** the gate officer by the arch, a look through the raised grate into the bailey, and the wanted board.
 - **By night:** the grate is down and a sentry at the postern wicket turns the player away.
-- **Gate officer (invented):** a levy sergeant under Penn, not a knight-captain. Worn down by drilling recruits that the Crown castles keep drawing off. Name to come. Like Captain Shaw, he sends petitions on to Harwick Hall.
+- **Gate officer (invented):** a levy sergeant under Penn, not a knight-captain. **Sergeant Ralf Cotter (name decided 2026-12-18).** Worn down by drilling recruits that the Crown castles keep drawing off. Like Captain Shaw, he sends petitions on to Harwick Hall.
 - **Bailey view:** the opposite of Hartwell's well-kept yard: patched roofs, one tower shut up, half-empty stables, and barracks that only fill at muster time.
 - **Bounties:** the same wanted board and bounty hand-in as Hartwell Keep (`forts/bounty_board`, `forts/bounty_hold` `bhd_desk`), giving the Vale a second hand-in place. It needs its own entry in `bounty-data.js`, like Hartwell Keep's `ht` entry.
 - **Sound:** reuse Hartwell Keep's wind-against-stone loop (`ambience.js`, `hartwell_keep`). Art waits, as decided in section 5.
@@ -131,7 +131,7 @@ An old castle on the high ground at the top of the town, built for a richer age 
 A ring of worn stone tiers below the castle, built when the Reyners still held tourneys. The levy's sergeants now use it to try fighters, and the town bets on the season's tournament.
 
 - Outdoors, with the full sky layer. Shut at night and in severe weather.
-- **Keeper (decided 2026-12-18):** an old Arena Master, invented. Name to come.
+- **Keeper (decided 2026-12-18):** Royce Bellamy, an old Arena Master, invented.
 - **The loop (decided 2026-12-18), built from systems that already exist, with no new items:**
   - **Gear:** fighters bring their own weapons and armour.
   - **Bouts:** each fight comes from the enemy library with `combat_is_nonlethal` and `combat_player_can_die false`, like the Rowdy Carter brawl at Marlcross (`no_early_bird.txt`). The loser yields; a lost bout costs hit points, never a life.
@@ -175,12 +175,12 @@ Pennborough is dropped, as Rourkethwaite became Rourke House in Hartwell (2026-1
 Quests are not in this plan. Natural hooks for later, noted only:
 - The levy's cost to the villages (Caldby's mules, Toby Barker).
 - The cloth seal as income.
-- Agnes Ashby's unpaid credit.
+- Elspeth Ashby's unpaid credit.
 - The Harwick bowyer who trained Orla Finch (offstage).
 - The Garreth match.
 
 ---
 
-## 7. Fix outside this plan
+## 7. Fix outside this plan (done)
 
-`web/mygame/scenes/hartwell/hartwell/hartwell_keep.txt:229`: Captain Shaw says Reyner is "holding mountain passes against Stenmark". Proposed replacement for that sentence: "We aren't Viscount Reyner up at Harwick, drilling levies for the Crown castles." It keeps Shaw's contrast (Harwick is about soldiers, Hartwell about wheels) and drops the pass.
+`web/mygame/scenes/hartwell/hartwell/hartwell_keep.txt:229`: Captain Shaw said Reyner is "holding mountain passes against Stenmark", but Harwick holds no pass. **Done:** the line now reads "We aren't Viscount Reyner up at Harwick, drilling levies for the Crown castles." (commit f803b5c)
