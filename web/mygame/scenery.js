@@ -121,6 +121,7 @@
     "hartwell/hartwell/one_door_too_many": "hartwell",
     "hartwell/hartwell/room_fours_baggage": "generic_town_inn",
     "hartwell/hartwell/hartwell": "hartwell",
+    "harwick/harwick/harwick": "harwick",
     "hartwell/hartwell/hartwell_market": "town_market",
     "hartwell/hartwell/golden_press": "generic_town_inn",
     "hartwell/hartwell/hartwell_hall": "langston_hall",

@@ -450,7 +450,8 @@
   }
   var workingTown = street("small_town_or_large_village_day", "generic_village_town_night", ["wagon", "steps", "smith"]);
   var valeTown = street("medieval_town_day", "generic_village_town_night", ["patrol", "wagon", "steps"]);
-  var hillTown = street("small_town_or_large_village_day", "generic_village_night", ["steps", "trade", "wagon"]);
+  // Harwick, a walled garrison town under its castle (approved art 2026-12-18): yards, a smithy and the gate watch.
+  var hillTown = street("small_town_or_large_village_day", "generic_village_town_night", ["steps", "wagon", "smith", "trade"], ["patrol", "steps"]);
   var busyTown = street("city_day", "city_night", ["steps", "wagon", "trade", "patrol"], ["patrol", "steps"]);
   var market = street("medieval_town_day", "city_night", ["trade", "steps", "wagon"]);
   var trades = street("medieval_town_day", "city_night", ["steps", "smith", "trade"]);

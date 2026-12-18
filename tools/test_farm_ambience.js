@@ -311,7 +311,7 @@ for(const [id,name,scene,bed,night] of [
   ["af","Alderford","alderford/alderford","small_town_or_large_village_day","generic_village_town_night"],
   ["lg","Langston","Langston/langston","medieval_town_day","generic_village_town_night"],
   ["ht","Hartwell",ht+"hartwell","city_day","city_night"],
-  ["hk","Harwick",null,"small_town_or_large_village_day","generic_village_night"]
+  ["hk","Harwick",null,"small_town_or_large_village_day","generic_village_town_night"]
 ]){
   w.Overworld.nodes[id]={name,kind:"town"};
   const tile=enter("overworld",10,{ow_on:true,ow_pos:id});
