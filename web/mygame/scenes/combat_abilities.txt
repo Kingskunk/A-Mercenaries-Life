@@ -454,6 +454,7 @@
   *set {(aua_p & "ability_act_note")} aua_note
   *set {(aua_p & "ability_act_page")} page_id
   *script if (typeof window !== "undefined" && window.CombatAudio && temps.aua_id === "giant_spider_web") window.CombatAudio.effect(stats, "web_launch");
+  *script if (typeof window !== "undefined" && window.CombatVFX && temps.aua_id === "giant_spider_web") window.CombatVFX.spell(stats, "web_launch", temps.aua_p, temps.aua_tp, {burst:false, hit:temps.aua_hit});
 *if (aua_ally)
   *set combat_defender_epithet {(aua_tp & "epithet")}
   *gosub_scene combat_prose flavor_ability_action_at_ally aua_id aua_v aua_hit

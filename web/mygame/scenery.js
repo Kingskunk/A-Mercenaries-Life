@@ -123,7 +123,8 @@
     "hartwell/hartwell/hartwell": "hartwell",
     "harwick/harwick/harwick": "harwick",
     "harwick/harwick/grey_ram": "generic_coaching_inn",
-    "harwick/harwick/harwick_hall": "langston_hall",   // the shared Gault town hall picture, as Hartwell Hall
+    "harwick/harwick/harwick_hall": "harwick_hall",
+    "harwick/harwick/harwick_market": "harwick_market",   // its own day/night pair (Harwick_Market_Day/_Night.png, 2026-12-18)   // its own plain, worn hall picture (Harwick_Hall.png, 2026-12-18)
     "hartwell/hartwell/hartwell_market": "town_market",
     "hartwell/hartwell/golden_press": "generic_town_inn",
     "hartwell/hartwell/hartwell_hall": "langston_hall",
@@ -263,7 +264,7 @@
   var ESCORT_YARD_PLACES = { pv: "city_wagon_yard", tm: "timber_wagon_lot", af: "river_carters_lot", lg: "vale_gate_wagon_lot", ht: "vale_gate_wagon_lot" };
   var BOARD_PLACES = {
     pv: "civic_hiring_hall", tm: "shared_factors_hall", af: "shared_factors_hall",
-    lg: "langston_hall", ht: "langston_hall", nv: "barolo_village_heads_hall", bm: "broadmead_villageheadhall",
+    lg: "langston_hall", ht: "langston_hall", hk: "harwick_hall", nv: "barolo_village_heads_hall", bm: "broadmead_villageheadhall",
     fm: "generic_village_gathering_hall", rn2: "generic_village_gathering_hall", pc: "generic_village_gathering_hall",
     ml: "generic_village_gathering_hall",
     bw: "brinewick_tide_house", mc: "generic_village_gathering_hall", rv: "generic_village_gathering_hall",

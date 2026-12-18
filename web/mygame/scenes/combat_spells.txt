@@ -166,6 +166,7 @@
 *params awm_level
 *if (feature_arcane_ward)
   *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.effect(stats, "magic_barrier");
+  *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "arcane_ward", "player0");
   *set arcane_ward_hp (arcane_ward_hp + (2 * awm_level))
   *if (arcane_ward_hp > arcane_ward_max)
     *set arcane_ward_hp arcane_ward_max
@@ -1247,6 +1248,7 @@ ${fsh}
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *label resolve_cast_hex
 *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, "hex");
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "hex", "player0", "enemy" + stats.combat_active_target);
 *comment Moving Hex after its target falls costs a bonus action, not another use or spell slot, and keeps existing concentration intact.
 *if (not(combat_hex_orphaned))
   *comment Payment (2026-11-14, the user: 2024 rules): a granted spell's free use goes first; after that it is cast from the caster's own slots, whatever their class.
@@ -1294,6 +1296,7 @@ ${fsh}
 
 *label resolve_cast_hunters_mark
 *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, "hunters_mark");
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "hunters_mark", "player0", "enemy" + stats.combat_active_target);
 *if (not(combat_hm_orphaned))
   *if (favored_foe_uses > 0)
     *set favored_foe_uses - 1
@@ -1313,6 +1316,7 @@ ${fsh}
 *label resolve_bardic_inspiration
 *set bard_inspiration_uses - 1
 *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.effect(stats, "bard_inspire");
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "bardic_inspiration", "player0", stats.combat_inspire_ally_pick > 0 ? "ally" + stats.combat_inspire_ally_pick : "player0");
 *if (combat_inspire_ally_pick > 0)
   *set combat_inspired_ally combat_inspire_ally_pick
 *else
@@ -1347,6 +1351,7 @@ ${fsh}
   *temp aoh_range {(aoh_p & "range")}
   *if ((aoh_hp > 0) and (aoh_range <= 0))
     *gosub_scene combat_dice resolve_save aoh_p "strength" "Strength" spell_save_dc aoh_i
+    *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "arms_of_hadar", "player0", "enemy" + temps.aoh_i);
     *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
     *temp aoh_failed check_success
     *if (aoh_failed)
@@ -1618,6 +1623,7 @@ ${combat_blindness_banner}
 *comment with no thorn damage. Ending concentration clears the patch and every restraint it made (concentration_end). Fire on a webbed enemy burns the patch away (web_burn_check).
 *label resolve_cast_web
 *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, "web");
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "web", "player0", "enemy" + stats.combat_active_target, {burst:false});
 *comment Read from a scroll (combat.txt fight_read_web), the scroll is spent instead of a slot.
 *if (not(combat_scroll_id = ""))
   *gosub_scene equipment spend_consumable combat_scroll_id
@@ -2519,6 +2525,7 @@ A black beam leaps from your hand to ${combat_enemy_epithet}.
 *line_break
 *temp roe_p (("combat_enemy" & combat_active_target) & "_")
 *gosub_scene combat_dice resolve_save roe_p "constitution" "Constitution" spell_save_dc combat_active_target
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "ray_of_enfeeblement", "player0", "enemy" + stats.combat_active_target, {hit:stats.check_success, save:true});
 *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
 *if (check_success)
   *gosub_scene combat_dice condition_apply roe_p "enfeebled" 10 spell_save_dc "combat_player_ray_of_enfeeblement"
@@ -2751,6 +2758,7 @@ You sweep your hand through the air, and a slow, twisting weave of colour unfold
   *temp sbu_here {(sbu_p & "position")}
   *if ((sbu_hp > 0) and (sbu_here = sbu_pos))
     *gosub_scene combat_dice resolve_save sbu_p sbu_save sbu_word spell_save_dc sbu_i
+    *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, temps.sbu_id, "player0", "enemy" + temps.sbu_i, {burst:temps.sbu_i !== temps.sbu_center || temps.sbu_id === "ice_knife" || temps.sbu_id === "hail_of_thorns"});
     *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
     *temp sbu_failed check_success
     *set combat_player_dmg_dealt 0
@@ -3126,6 +3134,7 @@ A sphere of pitch-black cold tears open around ${combat_enemy_epithet}, swallowi
     *temp sh_kind {(sh_p & "creature_type")}
     *set combat_save_disadv (sh_kind = "construct")
     *gosub_scene combat_dice resolve_save sh_p sh_save "Constitution" spell_save_dc sh_i
+    *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "shatter", "player0", "enemy" + temps.sh_i);
     *set combat_save_disadv false
     *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
     *temp sh_failed check_success
@@ -3389,6 +3398,7 @@ A sphere of pitch-black cold tears open around ${combat_enemy_epithet}, swallowi
 *if (eth_roll > {(eth_p & ("cast_chance_" & eth_place))})
   *return
 *set {(eth_p & ("cast_uses_" & eth_place))} ({(eth_p & ("cast_uses_" & eth_place))} - 1)
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, temps.eth_spell, "enemy" + temps.eth_slot, "enemy" + temps.eth_best);
 *temp eth_mod (({(eth_p & "cast_dc")} - 8) - {(eth_p & "prof")})
 *if (eth_mod < 0)
   *set eth_mod 0
@@ -3453,6 +3463,7 @@ ${eth_banner}
 *set {(esc_p & "shield_on")} true
 *set {(esc_p & "shield_page")} page_id
 *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.effect(stats, "magic_barrier", 250);
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "shield", temps.esc_p, temps.esc_p, {delay:250});
 *temp esc_name {(esc_p & "name")}
 *set {(esc_p & "shield_banner")} "[b][🛡️ ${esc_name} raises a Shield — +5 AC until its turn][/b]"
 *temp esc_new {(esc_p & "shield_banner")}
@@ -3758,6 +3769,7 @@ ${combat_save_banner_7}
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *label resolve_cast_blade_ward
 *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, "blade_ward");
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "blade_ward", "player0");
 *gosub_scene combat_dice concentration_begin "combat_player_" "blade_ward"
 *set blade_ward_rounds 10
 *set blade_ward_just_cast true
@@ -3768,6 +3780,7 @@ ${combat_save_banner_7}
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *label resolve_cast_agathys
 *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, "agathys");
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "agathys", "player0");
 *gosub spend_pact_slot
 *comment UPCASTING (2026-11-17): cast at the pact slot's level, so a 2nd-level slot gives 10 and 10.
 *gosub pact_cast_level
@@ -3868,6 +3881,7 @@ ${combat_save_banner_7}
 
 *label resolve_cast_false_life
 *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, "false_life");
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "false_life", "player0");
 *gosub cast_false_life
 *return
 
@@ -3876,6 +3890,7 @@ ${combat_save_banner_7}
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *label resolve_cast_healing_word
 *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, "healing_word");
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "healing_word", "player0", stats.combat_friendly_target > 0 ? "ally" + stats.combat_friendly_target : "player0");
 *comment Heals the player when combat_friendly_target is 0, otherwise the ally in that slot (chosen in the sidebar, see fight_target_friendly_healing_word).
 *comment The slot comes from the pool combat_cast_at_level names (set by the hub's 1st or 2nd level option); a scroll is always read at 1st level.
 *if (combat_scroll_id = "")
@@ -3991,6 +4006,7 @@ The blades wheel away through the air and close around ${combat_enemy_epithet}.
 
 *comment One cut at the active target (already synced in): the dice, the resistance check, the HP, and the banner.
 *label daggers_cut
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "cloud_of_daggers", "player0", "enemy" + stats.combat_active_target);
 *gosub roll_spell_dice (daggers_level * 2) 4
 *temp dct_roll spell_roll_total
 *set combat_player_dmg_dealt spell_roll_total
@@ -4028,6 +4044,7 @@ $!{combat_enemy_epithet} cannot get clear of the spinning blades.
 *comment (heat_metal_level), then a Constitution save. A failure: the foe cannot let go of it here (no enemy drops its gear in this engine), so, as the
 *comment 2024 text says of a creature that does not drop it, it has disadvantage on its next attack (the per-slot disadvantage flag, spent on that attack).
 *label heat_metal_burn
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "heat_metal", "player0", "enemy" + stats.combat_active_target);
 *set combat_cast_at_level heat_metal_level
 *set combat_save_quiet false
 *gosub roll_spell_damage "heat_metal" false
@@ -4070,6 +4087,7 @@ $!{combat_enemy_epithet} cannot get clear of the spinning blades.
 
 *comment The zap (2026-12-09): 1d12 lightning at the bolt's foe, already made the active target by the option; no attack roll, so no critical hit.
 *label resolve_witch_bolt_zap
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "witch_bolt", "player0", "enemy" + stats.combat_active_target);
 *set combat_current_spell_id "witch_bolt"
 *set combat_player_crit false
 *set combat_crit_tag ""
@@ -4435,6 +4453,7 @@ $!{combat_enemy_epithet} cannot get clear of the spinning blades.
 *label resolve_npc_cast_grease
 *params rncg_caster rncg_place rncg_target
 *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.npcSpell(stats, temps.rncg_caster, "grease");
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "grease", temps.rncg_caster, temps.rncg_target);
 *gosub spend_npc_spell_use rncg_caster rncg_place
 *set combat_caster_name {(rncg_caster & "name")}
 *set combat_caster_epithet {(rncg_caster & "epithet")}
@@ -4466,6 +4485,7 @@ ${combat_grease_land_banner}
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *label resolve_cast_grease
 *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, "grease");
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "grease", "player0", "enemy" + stats.combat_active_target);
 *comment Since 3.9a (2026-11-19) RAW: the patch is laid at the target's lane position for 10 rounds, and everyone standing there saves, the player included (grease_land).
 *if (combat_scroll_id = "")
   *gosub spend_slot_from 1
@@ -4622,6 +4642,7 @@ ${combat_grease_land_banner}
   *temp bh_p (("combat_enemy" & bh_i) & "_")
   *if ({("combat_cone_caught_" & bh_i)})
     *gosub_scene combat_dice resolve_save bh_p spell_fact_save_ability "Dexterity" spell_save_dc bh_i
+    *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "burning_hands", "player0", "enemy" + temps.bh_i);
     *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
     *temp bh_failed check_success
     *if ((bh_failed) or (not(spell_fact_half_on_save)))
@@ -4690,6 +4711,7 @@ ${combat_grease_land_banner}
 *params rca_slot rca_total rca_stat rca_label rca_icon rca_what rca_push
 *temp rca_p (("combat_ally" & rca_slot) & "_")
 *gosub_scene combat_dice resolve_save rca_p rca_stat rca_label spell_save_dc (8 + rca_slot)
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, temps.rca_push ? "thunderwave" : "burning_hands", "player0", "ally" + temps.rca_slot);
 *temp rca_failed check_success
 *temp rca_dmg rca_total
 *if (not(rca_failed))
@@ -4725,6 +4747,7 @@ ${combat_grease_land_banner}
 *params bha_slot bha_total
 *temp bha_p (("combat_ally" & bha_slot) & "_")
 *gosub_scene combat_dice resolve_save bha_p spell_fact_save_ability "Dexterity" spell_save_dc (8 + bha_slot)
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "burning_hands", "player0", "ally" + temps.bha_slot);
 *temp bha_failed check_success
 *temp bha_dmg bha_total
 *if ((not(bha_failed)) and (spell_fact_half_on_save))
@@ -4792,6 +4815,7 @@ ${combat_grease_land_banner}
   *temp tw_p (("combat_enemy" & tw_i) & "_")
   *if ({("combat_cone_caught_" & tw_i)})
     *gosub_scene combat_dice resolve_save tw_p "constitution" "Constitution" spell_save_dc tw_i
+    *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "thunderwave", "player0", "enemy" + temps.tw_i);
     *comment check_success is inverted here (resolve_save: true = the enemy FAILED the save).
     *temp tw_failed check_success
     *if (tw_failed)
@@ -4864,6 +4888,7 @@ ${combat_player_dmg_roll_banner}
 *comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 *label resolve_cast_cure_wounds
 *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.spell(stats, "cure_wounds");
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "cure_wounds", "player0", stats.combat_friendly_target > 0 ? "ally" + stats.combat_friendly_target : "player0");
 *comment Heals the player when combat_friendly_target is 0, otherwise the ally in that slot (chosen in the sidebar, see fight_target_friendly_cure_wounds).
 *comment UPCASTING (2026-11-17, 2024 rules): +2d8 per slot level above 1st. The slot comes from the pool combat_cast_at_level names.
 *gosub spend_spell_slot combat_cast_at_level

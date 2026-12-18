@@ -441,7 +441,7 @@
     if (resumed) {
       previous = null;
       queue = [];
-      if (window.CombatVFX) window.CombatVFX.clear();
+      if (window.CombatVFX) window.CombatVFX.resume(s);
     }
   }
   function action(s, key, priority = false) {
@@ -473,10 +473,11 @@
     if (page !== s.page_id) newPage(s, false);
     if (volleys.has(caster)) return volleys.get(caster);
     const at = action(s, caster);
-    if (at === undefined) return;
-    const volley = {next:at + (opening ? 150 : 0), barrier:false};
+    // Overflow casters still resolve visually when the mixer's voice budget is full.
+    if (at === undefined && (replay || !window.CombatVFX || actors.has(caster))) return;
+    const volley = {next:(at ?? 600) + (opening ? 150 : 0), barrier:false, index:0, silent:at === undefined};
     volleys.set(caster, volley);
-    if (opening) cue(spec.opening, at, .46);
+    if (opening && !volley.silent) cue(spec.opening, at, .46);
     return volley;
   }
   function enemyVolley(s, id, count) {
@@ -491,6 +492,10 @@
     for (let i = 0; i < count; i++) {
       const launch = volley.next, contact = launch + 150;
       volley.next += spec.gap;
+      if (window.CombatVFX) window.CombatVFX.spell(s,id,caster,victim,{
+        hit:yes(hit), blocked, roll:caster === "player0", index:volley.index++, delay:launch, travel:150
+      });
+      if (volley.silent) continue;
       cue(spec.type + "_flight", launch, .44, 1, victim);
       if (blocked) {
         if (!volley.barrier) cue("magic_barrier", contact, .63, 1, victim);
@@ -551,6 +556,18 @@
   function attack(s, side, slot, victim, hit, spell, crit, roll = {}) {
     const a = actor(s, side, slot), pc = side === "player";
     const target = roster(s).find(b => b.key === victim);
+    const sidearm = !pc && yes(side === "enemy" ? s.combat_enemy_used_sidearm : s.combat_ally_atk_used_sidearm);
+    // A cantrip can replace the basic attack. Resolve it before dispatching
+    // volleys so an enemy's at-will Eldritch Blast also gets its beam.
+    if (!spell && !sidearm) spell = a.cantrip;
+    const fx = window.CombatVFX;
+    if (fx && victim && (!replay || page !== s.page_id)) {
+      if (yes(hit) && yes(crit)) fx.result(s, victim, "critical");
+      if (roll.ward) fx.result(s, victim, "ward");
+      if (!yes(hit) && (spell || a.cantrip) && !roll.save && side === "enemy" && !yes(s.combat_enemy_used_sidearm)) {
+        fx.result(s, victim, spell === "magic_missile" ? "shield" : fx.missReason(s, target, roll));
+      }
+    }
     // Enemy rays are resolved on separate pages. Magic Missile is a single
     // damage packet with one d4 per dart, even when Shield negates it.
     if (side === "enemy" && projectiles[spell]) {
@@ -564,14 +581,20 @@
     const lethal = yes(hit) && target && (target.hp <= 0 || (pc && s.combat_enemy_hp <= 0));
     const key = roll.reaction ? "reaction" + a.key : a.key;
     const at = action(s, key, lethal || roll.reaction);
-    const sidearm = !pc && yes(side === "enemy" ? s.combat_enemy_used_sidearm : s.combat_ally_atk_used_sidearm);
-    if (!spell && !sidearm) spell = a.cantrip;
+    // Player spells have target-specific hooks after their roll. Ally volleys
+    // already emitted each projectile, so skip the end-of-cast summary.
+    if (spell && !pc && victim && !projectiles[spell] && fx && !replay) {
+      fx.spell(s,spell,a.key,victim,{hit:yes(hit),save:!!roll.save,delay:at ?? 600,
+        blocked:!yes(hit) && fx.missReason(s,target,roll) === "shield"});
+    }
     const thrown = pc && !roll.reaction && yes(s.combat_throw_on);
     const ranged = thrown || (a.ranged && !sidearm && !roll.reaction);
     const travel = ranged ? 300 : (a.profile && a.profile.contact) || 150;
     // The mixer limits simultaneous voices. Silent and overflow strikes still have a visual.
-    if (!spell && victim && window.CombatVFX && yes(s.combat_engaged) && !replay) {
-      window.CombatVFX.strike(s, {key, actor:a, victim, hit:yes(hit), sidearm, thrown, ranged,
+    const missSound = !spell && !yes(hit) && miss(s, a, target, ranged, thrown, roll);
+    if (!spell && victim && fx && yes(s.combat_engaged) && !replay) {
+      fx.strike(s, {key, actor:a, victim, hit:yes(hit), sidearm, thrown, ranged,
+        outcome:yes(hit) ? null : fx.missReason(s, target, roll), parry:missSound === "sword_parry",
         delay:at === undefined ? 600 : at, travel});
     }
     if (at === undefined) return;
@@ -592,7 +615,7 @@
     cue(motion, at, bite ? .6 : .74, 0, yes(hit) ? victim : "");
     let impact;
     if (!yes(hit)) {
-      impact = miss(s, a, target, ranged, thrown, roll);
+      impact = missSound;
       if (impact === motion) return;
     } else if (roll.ward) impact = "magic_barrier";
     else if (pc && !ranged && /unarmed|fists/.test(a.id)) impact = "impact_punch";

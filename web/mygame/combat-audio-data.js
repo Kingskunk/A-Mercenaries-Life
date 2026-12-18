@@ -154,22 +154,22 @@ window.COMBAT_CLIPS = {
     "bard_inspire_4.ogg?v=7ae17f3722"
   ],
   "blast_charge": [
-    "blast_charge_1.ogg?v=99793d62ec",
-    "blast_charge_2.ogg?v=1c08fb8e0c",
-    "blast_charge_3.ogg?v=37e4946054",
-    "blast_charge_4.ogg?v=b5cd21f769"
+    "blast_charge_1.ogg?v=076a5d6eee",
+    "blast_charge_2.ogg?v=d157ee127a",
+    "blast_charge_3.ogg?v=0aa79f7b0d",
+    "blast_charge_4.ogg?v=05a28e9f83"
   ],
   "blast_flight": [
-    "blast_flight_1.ogg?v=455c6e99d4",
-    "blast_flight_2.ogg?v=ca181b2357",
-    "blast_flight_3.ogg?v=4bd2d1deca",
-    "blast_flight_4.ogg?v=7a59de7150"
+    "blast_flight_1.ogg?v=fc9b8637a0",
+    "blast_flight_2.ogg?v=c3aecd0965",
+    "blast_flight_3.ogg?v=ceda590d79",
+    "blast_flight_4.ogg?v=f82931e359"
   ],
   "blast_hit": [
-    "blast_hit_1.ogg?v=39cf25c148",
-    "blast_hit_2.ogg?v=409b83beee",
-    "blast_hit_3.ogg?v=b7285c3c77",
-    "blast_hit_4.ogg?v=300148567f"
+    "blast_hit_1.ogg?v=aa9ca231d8",
+    "blast_hit_2.ogg?v=5056849407",
+    "blast_hit_3.ogg?v=362b2f3ead",
+    "blast_hit_4.ogg?v=9ee98322ee"
   ],
   "body_fall": [
     "body_fall_1.ogg?v=1b7bc73a2e",

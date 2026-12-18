@@ -195,6 +195,7 @@
     vale_gate_wagon_lot: "village",
     langston_pickled_hen_funeral: "funeral_tavern",
     langston_meeting_hall_office: "langston_hall",
+    harwick_hall: "langston_hall",   // Harwick Hall: the same soft room tone as the other town halls
     langston_town_square_accusation: "city",
     langston_true_sun_temple_rotunda: "temple_hall",
     langston_true_sun_temple_library: "temple_hall",
@@ -229,6 +230,7 @@
     redvein_red_lantern: "tavern",
     village_green: "village", barleycross_harvest_home: "village", dennholt_village: "village", dennholt_market: "village",
     town_market: "village",
+    harwick_market: "village",   // Harwick Market's own picture; townView plays the market bed while it is open
     generic_village_pasture: "village",
     generic_village_gathering_hall: "lodgings",
     generic_farm_hayloft: "lodgings",
@@ -491,6 +493,7 @@
     var work = !rest && hour >= 7 && hour < 18;
     if (name === "town_market" && (s.sceneName === "Langston/market" || s.sceneName === "hartwell/hartwell/hartwell_market" ||
         s.sceneName === "alderford/lower_wharf_market")) return open ? market : quietStreet;
+    if (name === "harwick_market") return open ? market : quietStreet;
     if (name === "stonehouse_lane") return quietStreet;
     if (name === "generic_town_street" && s.sceneName === "hartwell/hartwell/hartwell_trades_row") return open ? trades : quietStreet;
     if (name === "alderford") return work ? workingTown : quietStreet;

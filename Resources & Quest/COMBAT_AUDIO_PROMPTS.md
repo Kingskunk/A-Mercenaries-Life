@@ -62,3 +62,13 @@ Turn looping on. Keep long quiet gaps for reading. Start with one take each.
 | Combat_Skirmish | 30 s | A handful of opponents shifting around each other at different distances. Uneven footwork, leather straps pulling taut, brief scuffles, then several seconds of stillness. Seamless quiet close combat ambience. No voices, weapon clashes, weather or music. |
 | Combat_Creature_Melee | 20 s | Close irregular bursts of movement as a creature lunges and pulls back. Soft scrapes, sudden air movement and weight shifting on firm ground, separated by quiet pauses. Seamless dry loop without vocalizations, metal, music or scenery. |
 | Combat_Archery | 20 s | A few widely spaced bow releases at varying distances, soft string snaps and arrows passing through the air. Long irregular pauses. Seamless quiet loop, no impacts, voices, music or scenery. |
+
+## 6. Eldritch Blast
+
+These replace the earlier zappy placeholders. Keep the force dark and resonant, never electric. Generated 2026-12-18 with eleven_text_to_sound_v3, prompt influence 0.3, looping off.
+
+| File stem | Length | Takes | Prompt |
+|---|---|---|---|
+| Blast_Charge | 0.6 s | 4 | Dark otherworldly power gathers in an open hand. A low resonant hum swells under a hollow, breathy rush drawn inward, with a faint whispering undertone. Close and dry. No electric crackle, buzzing, sparks, words, music or background. |
+| Blast_Flight | 0.5 s | 4 | A beam of dark force tears past. A deep rushing thrum with a warped, phasing edge, quick and dense. No electric zap, crackle, laser tone, music or background. |
+| Blast_Hit | 0.6 s | 4 | A bolt of dark force slams into a body. A heavy concussive thump with a hollow resonant boom that collapses inward and fades fast. No electricity, glass, debris, voice, music or background. |

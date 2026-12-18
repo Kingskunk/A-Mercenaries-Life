@@ -7037,6 +7037,7 @@ You fill the empty @{(jug_fill_n = 1) jug|jugs} from ${jug_refill_source}, then 
     *if (mage_armor_cost = "scroll")
       *gosub spend_consumable combat_scroll_id
     *set mage_armor_minutes_left 1440
+    *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "mage_armor", "player0");
     *gosub recalculate_armor_class
     *set mage_armor_cast_locked true
     *set locked_mage_armor_cast_page_id page_id

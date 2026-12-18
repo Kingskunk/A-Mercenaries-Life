@@ -164,8 +164,21 @@ body.battleStageOn #main #text br.turnRuleBr { display: none; }
 }
 #battleStage .stageToken.enemy .stageName { color: #e8a7a0; }
 #battleStage .stageName b { font-weight: 800; }
-#battleStage .stageHp { grid-area: hp; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.10); overflow: hidden; }
-#battleStage .stageHp > span { display: block; height: 100%; border-radius: 2px; background: var(--tok); transition: width 0.3s; }
+#battleStage .stageHp { grid-area: hp; position:relative; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.10); overflow: hidden; }
+#battleStage .stageHp > span { display: block; height: 4px; border-radius: 2px; background: var(--tok); }
+#battleStage .stageHp.buffered, #battleStage .stageTile.crowd .stageHp.buffered { height: 8px; }
+#battleStage .stageHp i { display:block; height:3px; margin-top:1px; border-radius:2px; background:#77ceff; min-width:2px; }
+#battleStage .stageNum b, #stageFx .fxFloat b { color:#86d9ff; text-shadow:0 1px 3px #000; }
+#battleStage .stageHp em {
+  position:absolute; top:0; height:4px; background:#ffdb9c; transform-origin:left;
+  animation:stageDrain .88s ease-in-out both;
+}
+@keyframes stageDrain {
+  0%, 28% { transform:scaleX(1); opacity:.95; }
+  100% { transform:scaleX(0); opacity:.35; }
+}
+#battleStage .stageToken.justDodged .stageMedal { animation:stageDodge .38s ease-out; }
+@keyframes stageDodge { 38% { transform:translateY(7px) rotate(-12deg); } }
 #battleStage .stageNum { grid-area: num; font: 600 11px/1.1 var(--ch-font-ui); color: var(--ch-dim); white-space: nowrap; }
 #battleStage .stageToken.isDown .stageNum { text-transform: uppercase; letter-spacing: 0.06em; }
 /* "Acts next" sits on the token's top edge, at the left; "Target" (below) at the right */
@@ -313,6 +326,7 @@ body.battleStageOn #main #text br.turnRuleBr { display: none; }
   animation: fxFloat 1.4s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
 }
 #stageFx .fxFloat.heal { color: #7fe08a; text-shadow: 0 1px 0 #000, 0 0 6px rgba(0, 0, 0, 0.9), 0 0 12px rgba(90, 220, 110, 0.4); }
+#stageFx .fxFloat.critical { font-size:22px; color:#ffac90; text-shadow:0 2px 2px #000,0 0 8px #f03722; }
 @keyframes fxFloat {
   0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
   12%  { opacity: 1; transform: translate(-50%, -80%) scale(1.25); }

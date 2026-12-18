@@ -2,10 +2,10 @@
 *comment HARWICK: a walled wool and leather town on rising ground, seat of the Viscounty of Harwick under House Reyner (overworld tile "hk"). Plan: Resources & Quest/HARWICK_SETTLEMENT_PLAN.md.
 *comment Built so far: the town hub with its three description layers (place, sky, street), rotating vignettes, arrival from overworld tile "hk" (hk_arrive), the water trough, the road back out,
 *comment   grey_ram.txt (The Grey Ram: Elspeth Ashby's inn and bath house, always open, the storm shelter),
-*comment   and harwick_hall.txt (Harwick Hall: clerks' counter and Contract Board; open Morning to Afternoon, hours in hk_hall_hours).
+*comment   harwick_hall.txt (Harwick Hall: clerks' counter and Contract Board; open Morning to Afternoon, hours in hk_hall_hours),
+*comment   and harwick_market.txt (Harwick Market: trade hub hk_market and the cloth hall; open Morning to Dusk, hours in hk_market_hours).
 *comment Planned stops (to be wired into hk_menu as each file is built, plan section 6):
 *comment   - Harwick Hall, piece B: the bailiff's desk and the steward upstairs
-*comment   - harwick_market.txt (Harwick Market: trade hub hk_market, cloth hall)
 *comment   - the general store and the blacksmith (off the market square)
 *comment   - harwick_castle.txt (Harwick Castle: gate only, like hartwell_keep.txt)
 *comment   - the old arena below the castle (ARENA_TOURNAMENT_ENGINE_PLAN.md)
@@ -29,6 +29,7 @@
 *set hk_seen true
 *gosub_scene calendar update_hub_condition
 *gosub hk_hall_hours
+*gosub hk_market_hours
 *return
 
 *comment Harwick Hall hours: Morning through Afternoon, shut at dusk, at night, on the rest day and while dangerous weather has emptied the street.
@@ -46,6 +47,21 @@
   *set hk_hall_closed_reason ""
 *elseif (time_period = "Dusk")
   *set hk_hall_closed_reason "closed for the evening"
+*return
+
+*comment Harwick Market hours: Morning through Dusk, shut at night, on the rest day and while dangerous weather has emptied the street.
+*label hk_market_hours
+*set hk_ok_market false
+*set hk_market_closed_reason "cleared for the night"
+*if (day_of_week = "Hallowday")
+  *set hk_market_closed_reason "empty for the rest day"
+  *return
+*if (street_life = "empty")
+  *set hk_market_closed_reason "empty in the weather"
+  *return
+*if ((((time_period = "Morning") or (time_period = "Midday")) or (time_period = "Afternoon")) or (time_period = "Dusk"))
+  *set hk_ok_market true
+  *set hk_market_closed_reason ""
 *return
 
 *comment The overworld's Harwick tile (hk) enters here. The walk in under the road gate costs five minutes once per arrival.
@@ -123,6 +139,12 @@
   *if (not(hk_ok_hall))
     # [b]Harwick Hall[/b] (${hk_hall_closed_reason}).
       *goto_scene harwick/harwick/harwick_hall hk_hall_closed
+  *if (hk_ok_market)
+    # [b]Harwick Market[/b]: the cloth hall and the stalls on the square. [~5 min]
+      *goto_scene harwick/harwick/harwick_market hk_market
+  *if (not(hk_ok_market))
+    # [b]Harwick Market[/b] (${hk_market_closed_reason}).
+      *goto_scene harwick/harwick/harwick_market hk_market_closed
   # [b]The road gate[/b]: leave Harwick.
     *set ow_pos "hk"
     *goto_scene overworld/overworld ow_here

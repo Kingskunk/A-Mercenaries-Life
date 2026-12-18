@@ -547,8 +547,8 @@
       id: "harwick", category: "places", title: "Harwick",
       sub: "A walled wool and leather town, seat of the Viscounty of Harwick",
       tags: ["Harwick", "Western Vale", "Lodging"],
-      aliases: ["Harwick", "Harwick Castle", "The Grey Ram", "Grey Ram", "Harwick Hall"],
-      link: ["Harwick", "Grey Ram", "Harwick Hall"],
+      aliases: ["Harwick", "Harwick Castle", "The Grey Ram", "Grey Ram", "Harwick Hall", "Harwick Market"],
+      link: ["Harwick", "Grey Ram", "Harwick Hall", "Harwick Market"],
       unlock: function (s) { return truthy(s.hk_seen) || truthy(s.hk_arrival_seen); },
       body: function (s) {
         var out = [
@@ -567,6 +567,9 @@
         }
         if (truthy(s.hk_hall_seen)) {
           out.push("Harwick Hall is the town's plain grey stone civic hall, one long room under House Gault's banners. Its clerks sell and mark the Contractor's Insignia, read a contractor's standing with House Gault, and write up the muster rolls and what each yard owes toward the levy. The Contract Board on its left wall carries letters and road work for the villages. The hall is open from morning to the end of the afternoon, and shut on the rest day.");
+        }
+        if (truthy(s.hk_market_seen)) {
+          out.push("Harwick Market fills a sloping square of grey setts below the upper wall. Plain stalls sell food and everyday goods beside Harwick Hall, and hide wagons unload at the top of the square. Its cloth hall is where the town's wool is measured, and every bolt is stamped with the Reyner seal for a fee, one of the Viscount's few steady incomes. The market is open from morning to dusk, and empty on the rest day.");
         }
         return out;
       },

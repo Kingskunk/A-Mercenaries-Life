@@ -1195,6 +1195,8 @@ button#statSidebar .turnRow,
     var key = o.kind + ":" + o.slot, cls = "stageToken " + o.kind, attrs = " data-link=\"" + key + "\"", badge = "";
     var hp = o.kind === "player" ? (Number(s.hp_current) || 0) : o.hp, max = o.kind === "player" ? (Number(s.hp_max) || 0) : o.max;
     var pct = max > 0 ? Math.max(0, Math.min(100, Math.round(100 * hp / max))) : 100;
+    var temp = o.down ? 0 : stageTempHp(s, key);
+    var buffer = temp ? '<i style="width:' + Math.min(100, 100 * temp / Math.max(1, max)) + '%"></i>' : "";
     var friendlyOn = isTruthy(s.combat_friendly_targeting_active);
     if (linkKey === key) cls += " isLinked";
     if (actingNextKey === key) cls += " isNext";
@@ -1225,8 +1227,8 @@ button#statSidebar .turnRow,
       (actingNextKey === key && !o.down ? "<em class=\"stageTag\">Acts next</em>" : "") +
       "<span class=\"stageMedal\"><i>" + esc(o.chip) + "</i>" + badge + "</span>" +
       "<span class=\"stageName\">" + stageNameHtml(o.name) + "</span>" +
-      "<span class=\"stageHp\"><span style=\"width:" + pct + "%\"></span></span>" +
-      "<span class=\"stageNum\">" + (o.down ? outLabel(s, o.kind, o.slot) : hp + " / " + max) + "</span>" +
+      "<span class=\"stageHp" + (temp ? " buffered" : "") + "\"><span style=\"width:" + pct + "%\"></span>" + buffer + "</span>" +
+      "<span class=\"stageNum\">" + (o.down ? outLabel(s, o.kind, o.slot) : hp + " / " + max + (temp ? ' <b>+' + temp + '</b>' : "")) + "</span>" +
       "</div>";
   }
   // The name fits one line. In a pack ("Black Mire-Rat (Lead)", "(Flank)", "(Rear)") the part that tells them apart is the role in brackets,
@@ -1456,6 +1458,9 @@ button#statSidebar .turnRow,
   // out by comparing window.stats with the previous drawing, so the game's rules are untouched. The effects live in #stageFx, a layer of
   // their own over the stage, because the stage itself is rebuilt whenever anything on it changes (a hover is enough) and would cut them off.
   var stageFxLast = {};   // "kind:slot" -> { hp, pos } as of the last drawing
+  function stageTempHp(s, key) {
+    return Math.max(0, Number(s[key === "player:0" ? "temp_hp" : "combat_" + key.replace(":", "") + "_temp_hp"]) || 0);
+  }
   function stageFxLayer() {
     var fx = document.getElementById("stageFx");
     if (!fx) { fx = document.createElement("div"); fx.id = "stageFx"; fx.setAttribute("aria-hidden", "true"); document.body.appendChild(fx); }
@@ -1494,6 +1499,7 @@ button#statSidebar .turnRow,
     var fx = window.CombatVFX, now = {}, reduce = fx && fx.mode() !== "full", SLIDE = 420;
     Array.prototype.forEach.call(el.querySelectorAll(".stageToken[data-link]"), function (tok) {
       var key = tok.getAttribute("data-link"), cur = stageFxNow(s, key), last = stageFxLast[key], old = before[key];
+      cur.temp = stageTempHp(s, key);
       now[key] = cur;
       if (!last || (fx && fx.mode() === "off")) return;
       var moved = isFinite(last.pos) && isFinite(cur.pos) && last.pos !== cur.pos && old && !reduce;
@@ -1508,20 +1514,36 @@ button#statSidebar .turnRow,
         tok.style.transition = "opacity 0.18s";
         setTimeout(function () { tok.style.opacity = ""; }, SLIDE - 60);
       }
-      var delta = cur.hp - last.hp;
-      if (delta) {
+      var delta = cur.hp - last.hp, absorbed = Math.max(0, last.temp - cur.temp);
+      var critical = fx && fx.critical(key);
+      if (delta || absorbed) {
         var heal = delta > 0, contact = !heal && fx && fx.contact(key);
         var wait = Math.max(moved ? SLIDE : 0, contact || 0), generation = fx && fx.generation();
+        if (delta < 0 && !reduce) {
+          var max = Number(key === "player:0" ? s.hp_max : s["combat_" + key.replace(":", "") + "_max_hp"]);
+          if (max > 0) cur.trail = {from:last.hp / max, to:cur.hp / max, start:performance.now() + wait};
+        }
         setTimeout(function () {
           if (!stageShowing() || (fx && generation !== fx.generation())) return;
           var live = el.querySelector('.stageToken[data-link="' + key + '"]');
           if (!live) return;
           var r = stageMedalRect(live);
-          stageFxAdd("fxFloat" + (heal ? " heal" : ""), r, (heal ? "+" : "\u2212") + Math.abs(delta), 1400);
-          if (!reduce && !contact) stageFxAdd("fxBurst" + (heal ? " heal" : ""), r, "", 700);
-          if (!reduce && !heal) live.classList.add(cur.hp <= 0 && live.classList.contains("isDown") ? "justDown" : "justHit");
+          var amount = delta ? (heal ? "+" : "\u2212") + Math.abs(delta) : "";
+          if (absorbed) amount += (amount ? " " : "") + '<b>\u2212' + absorbed + '</b>';
+          stageFxAdd("fxFloat" + (heal ? " heal" : critical ? " critical" : ""), r, amount, 1400);
+          if (!reduce && !contact && delta) stageFxAdd("fxBurst" + (heal ? " heal" : ""), r, "", 700);
+          if (!reduce && delta < 0) live.classList.add(cur.hp <= 0 && live.classList.contains("isDown") ? "justDown" : "justHit");
         }, wait);
       }
+      // A hover replaces the DOM. Carry the draining segment's original clock across it.
+      if (!delta && !reduce) cur.trail = last.trail;
+      if (cur.trail && cur.hp > 0 && performance.now() < cur.trail.start + 880) {
+        var bar = tok.querySelector(".stageHp"), trail = document.createElement("em");
+        trail.style.left = 100 * cur.trail.to + "%";
+        trail.style.width = 100 * (cur.trail.from - cur.trail.to) + "%";
+        trail.style.animationDelay = (cur.trail.start - performance.now()) + "ms";
+        bar.appendChild(trail);
+      } else cur.trail = null;
     });
     stageFxLast = now;
   }

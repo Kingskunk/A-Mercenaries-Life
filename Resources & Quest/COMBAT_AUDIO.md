@@ -10,7 +10,15 @@ Try Wolf Pair with sound muted, end the turn, then attack the second wolf. Check
 
 The resolved weapon hook in `combat-audio.js` sends the attacker, target, launch delay and travel time to `combat-vfx.js` before sound volume and voice limits apply. Map new weapon or creature styles in `style()` there. Use the actor's existing species and the actual equipped or thrown weapon. Avoid triggering effects from prose or hover redraws. HP numbers still reflect the net change between battlefield renders, so multiple hits can share one number.
 
+Spell and class-feature visuals are listed in `magic` in `combat-vfx.js`, by spell id: a shape and a colour. Heals, wards, Misty Step, Web, Grease, Rage, Action Surge, Bardic Inspiration, Hex and Hunter's Mark use shapes that settle on the recipient and linger (`lingering`). Scene hooks call `CombatVFX.spell(stats, id, caster, recipient)` right where the rules resolve, with slot keys or stat prefixes. A potion that is refused at full health shows nothing.
+
 Run `node tools/test_combat_vfx.js` and `node tools/test_combat_audio.js` when changing the shared hook.
+
+### Reading combat results
+
+The pale trailing segment marks regular HP just lost. Blue marks temporary HP, including the blue part of a floating damage number. When several hits resolve between renders the bar shows their net change. A defense label names the damage type of its packet. A target immune to a necrotic rider may still take the weapon's physical damage.
+
+`combat_dice.txt` reports defenses after modifiers, saves after rerolls and overrides, and concentration lost to damage. In `resolve_save`, a false `check_success` means the defender saved. `dice_engine.txt` reports missed player attack rolls. `combat-vfx.js` combines repeated labels on the same target and page. The crossed blades accompany the existing parry sound on a close miss. The rules still record a miss. Reduced mode keeps result labels and HP values. Off keeps the bars and values only.
 
 ## Listen for these first
 

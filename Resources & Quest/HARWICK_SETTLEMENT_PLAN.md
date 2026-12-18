@@ -166,7 +166,7 @@ Pennborough is dropped, as Rourkethwaite became Rourke House in Hartwell (2026-1
 2. ~~Hub + map door + weather zone (`harwick.txt`, the place, sky and street layers).~~ Done 2026-12-18. The hub's only button is the road gate until the places are built.
 3. ~~The Grey Ram (inn and bath: the inn is needed for the storm shelter rule).~~ Built 2026-12-18 on branch `grey-ram` (`harwick/harwick/grey_ram.txt`): common room, room, bath house and yard. The free soak is earned by a night's sleep in the room and can be used any time the fires are lit while the room lasts. Harwick joins the sidebar's Town card once Harwick Hall gives it a notice board.
 4. Harwick Hall (notice board: the third required service). **Piece A built 2026-12-18** (`harwick/harwick/harwick_hall.txt`): the clerks' counter (buy, mark and read the Contractor's Insignia under House Gault) and the Contract Board (`COURIER_TILES` `hk`); Harwick is now on the sidebar's Town card. **Piece B next:** Bailiff Mabry Hadley's desk and Steward Edwin Garside upstairs. Garside speaks for the player toward Vouched once they are Proven (designer, 2026-12-18); no quest condition for now.
-5. Harwick Market.
+5. Harwick Market. **Built 2026-12-18** (`harwick/harwick/harwick_market.txt`): trade hub `hk_market` (purse 3000, depth 4: smaller than Hartwell's), the cloth hall and its sealer in the street layer, open Morning to Dusk; own day/night pair `Harwick_Market_Day/_Night.png` with the market sound bed.
 6. The general store and the blacksmith (gear lists decided first).
 7. Harwick Castle.
 8. The old arena.
