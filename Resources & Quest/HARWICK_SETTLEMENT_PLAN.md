@@ -114,10 +114,14 @@ A market square inside the wall with a covered cloth hall on one side, where woo
 
 An old castle on the high ground at the top of the town, built for a richer age and now kept up on too little money. A curtain wall with a gatehouse of its own, a square keep, a barracks yard, and a postern gate that opens down onto the old arena. Bigger and older than Hartwell Keep, and plainly worse kept: patched roofs, one tower shut up, half-empty stables, and a barracks that only fills at muster time.
 
-- **The keep's great hall** is the Viscount's court: serious crime, levy disputes, appeals.
-- **The garrison:** Lord Aldric Penn, the castellan, commands the castle, its garrison and the town walls from here (see section 4). The levies drill under his officers.
-- **Access:** the player can reach the outer bailey and the court on court days. The keep's family rooms are closed until a quest or standing opens them.
-- **People:** Baldric, Isabel and Garreth live in the keep. **(decided 2026-12-18) Out of scope:** like Hartwell, the player doesn't meet the town's lords or ladies in this plan. Who greets the player at the castle is left for later.
+- **The garrison:** Lord Aldric Penn, the castellan, commands the castle, its garrison and the town walls from here (see section 4). The levies drill under his officers in the castle yard.
+- **Shape (decided 2026-12-18): gate only, like Hartwell Keep** (`hartwell/hartwell/hartwell_keep.txt`). The player reaches the gatehouse and no further: no bailey entry, no court days. The Viscount's court and the family rooms stay offstage, like the nobility (out of scope for this plan).
+- **By day:** the gate officer by the arch, a look through the raised grate into the bailey, and the wanted board.
+- **By night:** the grate is down and a sentry at the postern wicket turns the player away.
+- **Gate officer (invented):** a levy sergeant under Penn, not a knight-captain. Worn down by drilling recruits that the Crown castles keep drawing off. Name to come. Like Captain Shaw, he sends petitions on to Harwick Hall.
+- **Bailey view:** the opposite of Hartwell's well-kept yard: patched roofs, one tower shut up, half-empty stables, and barracks that only fill at muster time.
+- **Bounties:** the same wanted board and bounty hand-in as Hartwell Keep (`forts/bounty_board`, `forts/bounty_hold` `bhd_desk`), giving the Vale a second hand-in place. It needs its own entry in `bounty-data.js`, like Hartwell Keep's `ht` entry.
+- **Sound:** reuse Hartwell Keep's wind-against-stone loop (`ambience.js`, `hartwell_keep`). Art waits, as decided in section 5.
 - **Name (decided 2026-12-18):** plain "Harwick Castle".
 
 ### 3.7 The old arena (below the castle): **(invented)**
