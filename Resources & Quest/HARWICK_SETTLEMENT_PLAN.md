@@ -24,7 +24,7 @@ Lines marked **(invented)** are new detail proposed here. Lines marked **(decide
   - How this plan reads them: the quartermaster is the Viscount's levy officer, working for House Reyner out of the castle, not a town officer, and stays offstage and unnamed. The clerk is one of the Harwick Hall clerks. The bailiff is Mabry Hadley at Harwick Hall; Colm waited on the gatehouse steps, which doesn't mean she works there. No village line needs changing.
   - The Viscount's court hears serious crime sent up from Addercombe's manor court.
   - Harwick wool buyers take pledged clips. Raw hides come up from Oxworth to Harwick's tanneries.
-  - A Harwick bowyer trained Orla Finch.
+  - A Harwick bowyer trained Orla Finch. The bowyer stays offstage and unnamed; Harwick needs no bow shop for this.
   - Esthorpe's spring archery match is led by "a quiet levy archer out of Harwick". The archer's name is generated fresh each season, so Harwick has no fixed champion to match.
   - Dennholt's old taproom landlord retired to Harwick.
   - Courier dispatches and road work for the three villages come out of Harwick.
@@ -47,13 +47,15 @@ Captain Shaw's line in `hartwell_keep.txt:229` ("holding mountain passes against
 | Smell and noise | Oil presses, market bustle | Tan pits, looms, drill calls from the muster field |
 | Attitude | Looks down on Harwick's debt-ridden pride | Looks down on Hartwell's trade money |
 
+**(decided 2026-12-18)** No named trade streets or one-trade lanes. The tan pits and weaving sheds are background in the hub's street layer (the smell on the wind, wool wagons at the gate), not places the player enters.
+
 **(invented)** The town's rhythm follows the muster calendar. In muster season the streets fill with recruits from the villages, the inn is full, and carts and mules crowd the gate. Out of season it is a quiet wool-and-leather town with too few young men in it.
 
 ---
 
 ## 3. Places (a town has a handful)
 
-Six places, one fewer than Hartwell. Every town needs a notice board, an inn and a way out (`CONTENT_WORKFLOW.md` 2.1). Here those are Harwick Hall, the Grey Ram and the road gate.
+Seven places, the same as Hartwell: six if the Muster Field is folded into the hub, eight if the bathhouse is added. Every town needs a notice board, an inn and a way out (`CONTENT_WORKFLOW.md` 2.1). Here those are Harwick Hall, the Grey Ram and the road gate.
 
 ### 3.1 Harwick Hall (the civic hall: notice board, clerks, bailiff, steward)
 
@@ -85,19 +87,32 @@ A market square inside the wall with a covered cloth hall on one side, where woo
 - The trade hub already exists as data (`market_defs.json` `hk`); this place gives it a door.
 - Unnamed stallholders and a cloth-sealer. **(invented):** the cloth-sealer stamps every bolt with the Reyner seal for a fee, one of the Viscount's few reliable incomes.
 
-### 3.4 The Yards (trades lane, sub-hub like Hartwell's Tradesmen's Row): **(invented)**
+### 3.4 The general store: **(invented)**
 
-The lane below the wall where the tan pits and weaving sheds sit, downwind of the rest of the town. Three shops to start, each with its own named keeper, and room for more later. Shops are spread so that each sells its own kind of goods, and each buys what it sells.
+**(decided 2026-12-18)** A general store on the market square, like Marlow's General Store in Timbermouth. It sells everyday travel and household goods, and buys what it sells.
 
-| Shop | Sells | Keeper (invented) |
-| --- | --- | --- |
-| **Coyle's bow shop** | Bows, bowstrings, arrows | **Ned Coyle**, old human bowyer, the man who trained Orla Finch. Speaks of her as "the one who left". |
-| **The saddlery** | Leather armour, belts, pouches, saddlery, tack | **Joan Prowse**, half-orc leatherworker who buys hide straight off the tan-yard. |
-| **The cloth shed** | Wool cloaks, blankets, heavy wool clothing | **Hal Kettering**, halfling master weaver with more looms than hands to work them, because the muster takes his apprentices. |
+- Indoors, on the square. Same hours as the market, shut on the rest day.
+- **Keeper: Joan Prowse (invented)**, a half-orc woman who keeps the castle supplied on credit she doubts she'll see paid. It ties her to the Viscount's debts the way Agnes Ashby's levy credit does.
+- Art exists already: the generic shop pictures (`generic_trade_shop`, `generic_trade_shop_open`).
 
-**(decide)** Which gear each shop stocks is a separate step: check `*_REFERENCE.md` for what already exists, and price it by labour and materials.
+### 3.5 The clothing store: **(invented)**
 
-### 3.5 Harwick Castle (the Viscount's seat, court and garrison): **(invented)**
+**(decided 2026-12-18)** A clothier's shop on the market square, like Alderford's Shuttle and Bolt. It sells clothing and buys what it sells.
+
+- Indoors, on the square. Same hours as the general store.
+- **Keeper: Hal Kettering (invented)**, a halfling clothier who is always short of hands, because the muster takes his apprentices.
+- Art exists already: `generic_clothing_store`.
+
+**(decide)** Which gear each shop stocks: check `EQUIPMENT_AND_ITEMS_REFERENCE.md` for what already exists, and price it by labour and materials.
+
+### 3.6 A bathhouse: **(decide)**
+
+The designer may want one (2026-12-18). A small public bathhouse near the gate would suit a town that smells of tan pits and fills with dusty recruits at muster time.
+
+- **(decide)** Build it or not, and if so: a place of its own, or a service inside the Grey Ram.
+- If built: art and sound already exist from Port Valen's Conduit Baths (`middle_ward_bathhouse` picture, `bathhouse_ambience` loop). No keeper named yet.
+
+### 3.7 Harwick Castle (the Viscount's seat, court and garrison): **(invented)**
 
 An old castle on the high ground at the top of the town, built for a richer age and now kept up on too little money. A curtain wall with a gatehouse of its own, a square keep, a barracks yard, and a postern gate that opens down onto the Muster Field. Bigger and older than Hartwell Keep, and plainly worse kept: patched roofs, one tower shut up, half-empty stables, and a barracks that only fills at muster time.
 
@@ -107,13 +122,13 @@ An old castle on the high ground at the top of the town, built for a richer age 
 - **People:** Baldric, Isabel and Garreth live in the keep. **(decide)** Does any of them meet the player on a first visit, or only a household officer at the gate? Recommend an unnamed household officer at first (not called a steward, so he isn't confused with Garside), with the family reserved for a quest.
 - **(decide)** Name: plain "Harwick Castle", or an older name taken from the hill it stands on.
 
-### 3.6 The Muster Field (outside the wall): **(invented)**
+### 3.8 The Muster Field (outside the wall): **(invented)**
 
 Open ground below the town where the levy drills: archery butts, a pike line, a horse ring. Busy in muster season, used by the town's young men and archers the rest of the year.
 
 - Outdoors, with the full sky layer. Shut at night and in severe weather.
 - A place to watch, not a shop. It is the natural home for a future training or sparring hook, and where Harwick's levy archers practise.
-- **(decide)** Keep it, or fold it into the hub's street layer and drop to five places.
+- **(decide)** Keep it, or fold it into the hub's street layer and drop to six places.
 
 ---
 
@@ -133,7 +148,7 @@ Pennborough appears only in the nobility plan, with no tile or place. Options:
 - Door from the map: an option under `*if (ow_pos = "hk")` in `overworld/overworld.txt`.
 - Hub: copy `hartwell/oxworth/oxworth.txt`'s shape (`hk_arrive`, `hk_enter`, `hk_header`, `hk_layers`, `hk_return`, `hk_menu`, `hk_walk_time`).
 - Lorebook: a Harwick place entry and an entry per keeper, in `lorebook-harwick.js`. There is no lorebook entry yet for Harwick, House Reyner or Baldric, so those need writing too.
-- **Art:** there is no `Harwick_Day/Night` art. Until there is, the tile and hub need an `ALIAS` in `scenery.js` and `ambience.js` (Hartwell's hub currently borrows Langston's). **(decide)** Generate Harwick art (town wall, Harwick Hall, Harwick Castle, the Yards), or alias to the generic town street for now.
+- **Art:** there is no `Harwick_Day/Night` art. Until there is, the tile and hub need an `ALIAS` in `scenery.js` and `ambience.js` (Hartwell's hub currently borrows Langston's). **(decide)** Generate Harwick art (town wall, Harwick Hall, Harwick Castle), or alias to the generic town street for now. The two shops and the bathhouse can use generic pictures that already exist (3.4 to 3.6).
 
 ---
 
@@ -144,16 +159,17 @@ Pennborough appears only in the nobility plan, with no tile or place. Options:
 3. The Grey Ram (inn: needed for the storm shelter rule).
 4. Harwick Hall (notice board: the third required service).
 5. Harwick Market.
-6. The Yards and its three shops (gear lists decided first).
-7. Harwick Castle.
-8. The Muster Field (if kept).
-9. Lorebook entries, written alongside each place.
+6. The general store and the clothing store (gear lists decided first).
+7. The bathhouse (if built).
+8. Harwick Castle.
+9. The Muster Field (if kept).
+10. Lorebook entries, written alongside each place.
 
 Quests are not in this plan. Natural hooks for later, noted only:
 - The levy's cost to the villages (Caldby's mules, Toby Barker).
 - The cloth seal as income.
 - Agnes Ashby's unpaid credit.
-- Ned Coyle and Orla Finch.
+- The Harwick bowyer who trained Orla Finch (offstage).
 - The Garreth match.
 
 ---
