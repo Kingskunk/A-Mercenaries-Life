@@ -183,6 +183,22 @@ for (const [id,town,scene,bed,keys] of [
   advance(150);
   assert.strictEqual(played.length,start+3);
 }
+{
+  // The archery lodge: open meadow and a grass breeze, faint hens from the green, the outdoor night after dark.
+  const lodge="harwick/esthorpe/archery_lodge", district={current_district:"esthorpe"};
+  const day=enter(lodge,12,district);
+  assert(day.grassland_openfields_meadows_daytime && day.hill_breeze_grass && !day.generic_village && !day.farm_outdoor_day, "lodge day");
+  assert.strictEqual(String(w.Ambience.place().spec.accents),"hens");
+  const start=played.length;
+  advance(25);
+  assert.strictEqual(played.length,start+1);
+  assert(played[start].url.includes("farm_hens_"));
+  played[start].ended=true;
+  const night=enter(lodge,23,district);
+  assert(night.nature_outdoors_night && !night.generic_village_night && !night.generic_village_town_night, "lodge night");
+  advance(150);
+  assert.strictEqual(played.length,start+1, "no cues at night");
+}
 for (const [scene,keys,extra] of [
   ["Langston/broadmead/broadmead","horse,sheep,cart","river_current_stream"],
   ["Langston/broadmead/remount_yard","horse"],
