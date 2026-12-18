@@ -242,6 +242,8 @@
     ashrun_holt_longhouse: "lodgings",
     generic_town_inn: "tavern",
     generic_town_inn_room: "lodgings",
+    generic_coaching_inn: "tavern",          // a long carters' and coaching hall (the Grey Ram, Harwick)
+    generic_coaching_inn_room: "lodgings",
     generic_village_inn: "tavern",
     generic_village_inn_room: "village_room",
     dredge_ede_room: "lodgings", dredge_anneth_rooms: "lodgings", dredge_lyra_loft: "lodgings",   // Three Crowns
@@ -693,7 +695,7 @@
     if (/^(alderford\/(drowned_oar|rennick|redvein\/)|hartwell\/oxworth\/|forts\/dennholt\/)/.test(scene)) return "rough";
     if (/^(Langston\/(barolo|broadmead)\/|port_valen\/(marlcross|brinewick)\/|harwick\/addercombe\/|harwick\/harwick\/grey_ram)/.test(scene)) return "coaching";
     if (name === "generic_tavern_inn" || name === "tavern" || name === "redvein_red_lantern" || name === "oxworth_yoke_and_horn") return "rough";
-    if (name === "generic_town_inn" || name === "generic_town_inn_room" || name === "barolo_red_stave" || name === "the_crooked_halter") return "coaching";
+    if (name === "generic_town_inn" || name === "generic_town_inn_room" || name === "generic_coaching_inn" || name === "generic_coaching_inn_room" || name === "barolo_red_stave" || name === "the_crooked_halter") return "coaching";
     return "rural";
   }
 
@@ -753,7 +755,7 @@
         context.profile = counter;
         context.day = true; // The script controls trading hours. An open counter is staffed.
       }
-      var upstairs = names[0] === "generic_village_inn_room" || names[0] === "generic_town_inn_room";
+      var upstairs = names[0] === "generic_village_inn_room" || names[0] === "generic_town_inn_room" || names[0] === "generic_coaching_inn_room";
       var inn = !forced && (p.kind === "tavern" || upstairs);
       var house = inn && "inn_" + innStyle(s, names[0]) + (upstairs ? "_upstairs" : "");
       if (sp.water) put("river_current_stream", sp.water);
