@@ -99507,7 +99507,7 @@ window.COMBAT_CLIPS = {
     caldby_market: "village",             // open-air wool and highland market beside the shearing shed
     caldby_west_fold: "forest",
     pellam_farm: "village", pellam_cottage: "village_room",
-    esthorpe_archery_lodge: "village",    // the open target banks and the lodge's open rear bay
+    esthorpe_archery_lodge: "village",    // the open target banks and the lodge's open rear bay (its own open-field sound: FARMS below)
     palmcote_market: "village",           // the open market lane is open air
     palmcote_olive_yard: "village",       // the open olive-weighing yard
     palmcote_pressing_house: "undercroft", // the enclosed stone pressing house
@@ -99712,6 +99712,10 @@ window.COMBAT_CLIPS = {
     whitefold: { day: "generic_village", night: "generic_village_night", accents: ["sheep", "quarry", "cart"], breeze: "hill_breeze_stone", quietNight: true },
     dennholt: { day: "generic_village", night: "generic_village_town_night", accents: ["quarry", "cart"], quietNight: true },
     esthorpe: { day: "farm_outdoor_day", night: "generic_village_night", accents: ["hens", "cart"] },
+    // The lodge's shooting turf at the green's northern edge (2026-12-18, the designer's pick): open meadow and a light grass breeze
+    // by day, the soft outdoor night after dark, and only faint hens carrying over from the green (faint: a quieter cue).
+    esthorpe_archery_lodge: { day: "grassland_openfields_meadows_daytime", night: "nature_outdoors_night", accents: ["hens"],
+      breeze: "hill_breeze_grass", quietNight: true, faint: true },
     oxworth: { day: "generic_village", night: "generic_village_night", accents: ["cow", "cart"] },
     barleycross: { day: "small_town_or_large_village_day", night: "generic_village_town_night", accents: ["cart", "hens", "cow"] },
     fallowmere: { day: "generic_village", night: "generic_village_night", accents: ["cart"] },
@@ -100342,6 +100346,7 @@ window.COMBAT_CLIPS = {
       else if (prefix === "crypt_") gain = 0.085;
       else if (prefix === "cave_") gain = key === "draught" ? 0.13 : 0.095;
       else if (key === "shield_drill") gain = 0.085;
+      else if (profile.faint) gain = 0.1;
       accent = { el: el, gain: gain * (0.85 + randomUnit() * 0.3) };
       el.volume = volume * accent.gain;
       el.src = base + name + ".ogg?v=" + (window.AMBIENCE_V || {})[name];
