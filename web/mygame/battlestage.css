@@ -356,11 +356,15 @@ body.battleStageOn #main #text br.turnRuleBr { display: none; }
   100% { opacity: 0.5; filter: grayscale(1); transform: none; }
 }
 
+html[data-combat-fx="off"] #stageFx { display: none; }
+html[data-combat-fx="off"] #battleStage *,
+html[data-combat-fx="reduced"] #battleStage * { transition: none !important; animation: none !important; }
+html[data-combat-fx="reduced"] #stageFx .fxFloat { animation-name: fxFade; }
+@keyframes fxFade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   #battleStage .stageToken, #battleStage .stageHp > span { transition: none; }
   #battleStage .stageToken.isNext, #battleStage .stageToken.isLow .stageHp > span, #battleStage .stageTile.crowd .stageToken.isNext .stageMedal { animation: none; }
   #battleStage .stageToken.justHit, #battleStage .stageToken.isDown.justDown,
   #battleStage .stageTile.crowd .stageToken.justHit, #battleStage .stageTile.crowd .stageToken.isDown.justDown { animation: none; }
   #stageFx .fxFloat { animation-name: fxFade; }
-  @keyframes fxFade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
 }

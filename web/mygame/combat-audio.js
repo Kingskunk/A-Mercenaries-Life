@@ -438,7 +438,11 @@
     volleys.clear();
     effects.clear();
     spellPending = false;
-    if (resumed) { previous = null; queue = []; }
+    if (resumed) {
+      previous = null;
+      queue = [];
+      if (window.CombatVFX) window.CombatVFX.clear();
+    }
   }
   function action(s, key, priority = false) {
     if (!yes(s.combat_engaged)) return;
@@ -558,11 +562,20 @@
       return;
     }
     const lethal = yes(hit) && target && (target.hp <= 0 || (pc && s.combat_enemy_hp <= 0));
-    const at = action(s, roll.reaction ? "reaction" + a.key : a.key, lethal || roll.reaction);
-    if (at === undefined) return;
-    if (yes(hit) && yes(crit)) critical.add(victim);
+    const key = roll.reaction ? "reaction" + a.key : a.key;
+    const at = action(s, key, lethal || roll.reaction);
     const sidearm = !pc && yes(side === "enemy" ? s.combat_enemy_used_sidearm : s.combat_ally_atk_used_sidearm);
     if (!spell && !sidearm) spell = a.cantrip;
+    const thrown = pc && !roll.reaction && yes(s.combat_throw_on);
+    const ranged = thrown || (a.ranged && !sidearm && !roll.reaction);
+    const travel = ranged ? 300 : (a.profile && a.profile.contact) || 150;
+    // The mixer limits simultaneous voices. Silent and overflow strikes still have a visual.
+    if (!spell && victim && window.CombatVFX && yes(s.combat_engaged) && !replay) {
+      window.CombatVFX.strike(s, {key, actor:a, victim, hit:yes(hit), sidearm, thrown, ranged,
+        delay:at === undefined ? 600 : at, travel});
+    }
+    if (at === undefined) return;
+    if (yes(hit) && yes(crit)) critical.add(victim);
     if (spell) {
       cue(magic(lower(spell)), at, .85, 0, pc ? "playerSpell" : victim);
       if (pc) spellPending = /acid/.test(spell) ? "acid_sizzle" : "spell_impact";
@@ -572,11 +585,9 @@
       else if (yes(hit)) cue("spell_impact", at + 300, .48, 0, victim);
       return;
     }
-    const thrown = pc && !roll.reaction && yes(s.combat_throw_on);
-    const ranged = thrown || (a.ranged && !sidearm && !roll.reaction);
     const motion = swing(a, ranged, thrown);
     const bite = motion === "attack_canine";
-    const contact = at + (ranged ? 300 : (a.profile && a.profile.contact) || 150);
+    const contact = at + travel;
     if (a.profile && yes(hit)) contactTimes.set(victim, Date.now() + contact);
     cue(motion, at, bite ? .6 : .74, 0, yes(hit) ? victim : "");
     let impact;

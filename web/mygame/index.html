@@ -98,6 +98,7 @@ either express or implied.
 <script src="scenery.js"></script>
 <script src="ambience-data.js"></script>
 <script src="combat-audio-data.js"></script>
+<script src="combat-vfx.js"></script>
 <script src="combat-audio.js"></script>
 <script src="ambience.js"></script>
 <script src="rp-knowledge/registry.js"></script>
@@ -1180,6 +1181,7 @@ button#statSidebar .turnRow,
   }
   function stageShowing() { return document.body.classList.contains("battleStageOn"); }
   function hideStage() {
+    if (stageShowing() && window.CombatVFX) window.CombatVFX.clear();
     var el = document.getElementById("battleStage");
     if (el) { el.innerHTML = ""; el.hidden = true; }
     stageLastHtml = null;
@@ -1306,7 +1308,6 @@ button#statSidebar .turnRow,
     });
     var before = stageFxSnapshot(el);
     el.innerHTML = html;
-    stageFxPlay(el, s, before);
     lane = el.querySelector(".stageLane");
     if (lane && laneX) lane.scrollLeft = laneX;
     Object.keys(tileY).forEach(function (pos) {
@@ -1314,6 +1315,7 @@ button#statSidebar .turnRow,
       if (t) t.scrollTop = tileY[pos];
     });
     fitStage(el);
+    stageFxPlay(el, s, before);
   }
   // The round and HP lines combat.txt prints over the hub ("[⚔️ Round 2]", "[Name: HP 4/4 (AC 9)]", "[You: HP 3/7 (AC 12)]") repeat what the stage
   // shows, so while it is up they are hidden (battlestage.css, .stageStatusLine). Each line goes with one <br> beside it, so no blank line is left,
@@ -1464,7 +1466,8 @@ button#statSidebar .turnRow,
     if (kind === "player") return { hp: Number(s.hp_current) || 0, pos: Number(s.combat_lane_player_position) };
     return { hp: Number(s["combat_" + kind + slot + "_hp"]) || 0, pos: Number(s["combat_" + kind + slot + "_position"]) };
   }
-  function stageReducedMotion() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  // Resolve the final lane layout before drawing an attack, even between sidebar polls.
+  document.addEventListener("combat-strike", function () { renderBattleStage(window.stats); });
   // Where each medal is on screen, in CSS pixels (the page may be zoomed to fit the window; see UI_ZOOM).
   function stageMedalRect(tok) {
     var m = tok.querySelector(".stageMedal"), r = (m || tok).getBoundingClientRect(), z = window.UI_ZOOM || 1;
@@ -1488,11 +1491,11 @@ button#statSidebar .turnRow,
     return d;
   }
   function stageFxPlay(el, s, before) {
-    var now = {}, reduce = stageReducedMotion(), SLIDE = 420;
+    var fx = window.CombatVFX, now = {}, reduce = fx && fx.mode() !== "full", SLIDE = 420;
     Array.prototype.forEach.call(el.querySelectorAll(".stageToken[data-link]"), function (tok) {
       var key = tok.getAttribute("data-link"), cur = stageFxNow(s, key), last = stageFxLast[key], old = before[key];
       now[key] = cur;
-      if (!last) return;   // first sight of this combatant (or of the stage): nothing to compare with
+      if (!last || (fx && fx.mode() === "off")) return;
       var moved = isFinite(last.pos) && isFinite(cur.pos) && last.pos !== cur.pos && old && !reduce;
       var rect = stageMedalRect(tok);
       if (moved) {
@@ -1507,14 +1510,17 @@ button#statSidebar .turnRow,
       }
       var delta = cur.hp - last.hp;
       if (delta) {
-        var heal = delta > 0, wait = moved ? SLIDE : 0;
+        var heal = delta > 0, contact = !heal && fx && fx.contact(key);
+        var wait = Math.max(moved ? SLIDE : 0, contact || 0), generation = fx && fx.generation();
         setTimeout(function () {
-          var r = tok.isConnected ? stageMedalRect(tok) : rect;
+          if (!stageShowing() || (fx && generation !== fx.generation())) return;
+          var live = el.querySelector('.stageToken[data-link="' + key + '"]');
+          if (!live) return;
+          var r = stageMedalRect(live);
           stageFxAdd("fxFloat" + (heal ? " heal" : ""), r, (heal ? "+" : "\u2212") + Math.abs(delta), 1400);
-          if (!reduce) stageFxAdd("fxBurst" + (heal ? " heal" : ""), r, "", 700);
+          if (!reduce && !contact) stageFxAdd("fxBurst" + (heal ? " heal" : ""), r, "", 700);
+          if (!reduce && !heal) live.classList.add(cur.hp <= 0 && live.classList.contains("isDown") ? "justDown" : "justHit");
         }, wait);
-        if (!heal && cur.hp <= 0 && last.hp > 0 && tok.classList.contains("isDown")) tok.classList.add("justDown");
-        else if (!heal) tok.classList.add("justHit");
       }
     });
     stageFxLast = now;

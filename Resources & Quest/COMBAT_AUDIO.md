@@ -2,6 +2,16 @@
 
 Open play_game.html with the ambience folder beside it. The existing S shortcut and Menu > Change settings control the whole mix. Read-aloud lowers combat and location sound together. No API key, network call or new choice is involved in playback.
 
+## Checking weapon effects alongside sound
+
+Menu > Change settings offers Full, Reduced and Off for combat effects. The preference is local to the browser. Reduced keeps a stationary attacker highlight and fading HP numbers. Off keeps the combat information and removes effects. The Classic list and short windows without a battlefield have no strike overlay.
+
+Try Wolf Pair with sound muted, end the turn, then attack the second wolf. Check that the two wolves light separately and the return strike reaches the selected medal. Try an archer on either side of the player and a ranged opponent forced to draw a sidearm. Hover during the attack and refresh after it. Neither should repeat the strike.
+
+The resolved weapon hook in `combat-audio.js` sends the attacker, target, launch delay and travel time to `combat-vfx.js` before sound volume and voice limits apply. Map new weapon or creature styles in `style()` there. Use the actor's existing species and the actual equipped or thrown weapon. Avoid triggering effects from prose or hover redraws. HP numbers still reflect the net change between battlefield renders, so multiple hits can share one number.
+
+Run `node tools/test_combat_vfx.js` and `node tools/test_combat_audio.js` when changing the shared hook.
+
 ## Listen for these first
 
 - In Wolf Pair, wait at range, then let one wolf close. With a living enemy in reach, the player occasionally adjusts a weapon, shield or metal armor and breathes between actions. A guard adjustment is quiet and has no hit. Try a sword, a staff and a crossbow. A swap has its own draw sound.

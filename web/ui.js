@@ -352,6 +352,13 @@ function textOptionsMenu(categories) {
       if (snd.vol <= 0) options[options.length-1].unselectable = true;
       options.push({name: snd.mute ? "Unmute the sound." : "Mute the sound.", group:"choice", sound:"toggleMute"});
     }
+    if (categories.scenery && window.CombatVFX) {
+      var vfx = window.CombatVFX.mode();
+      text.innerHTML += "<p>Combat effects are " + vfx + ".</p>";
+      ["full", "reduced", "off"].forEach(function (level) {
+        if (level !== vfx) options.push({name:"Set combat effects to " + level + ".", group:"choice", combatEffects:level});
+      });
+    }
     // The backdrop's lighting/weather overlay (web/mygame/scenery.js): on by default, off leaves the backdrop
     // picture and its day/night crossfade alone but freezes the glow/haze/dim/saturation/brightness layer that
     // rides on top of it, in case that layer's own per-page updates are what someone is seeing as a flicker.
@@ -417,6 +424,8 @@ function textOptionsMenu(categories) {
         changeFontFamily(option.family);
       } else if (option.sound) {
         window.Ambience[option.sound]();
+      } else if (option.combatEffects) {
+        window.CombatVFX.setMode(option.combatEffects);
       } else if (option.sceneryEffectsOff !== undefined) {
         window.Scenery.setEffectsOff(option.sceneryEffectsOff);
       } else {
