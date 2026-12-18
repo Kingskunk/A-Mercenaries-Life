@@ -1,10 +1,10 @@
 # Esthorpe Archery Nemesis Plan
 
-**Status: APPROVED by the designer, 2026-12-17. One point is still open: `eth_tourney_rival_score` (section 3.5). Not built yet.**
+**Status: APPROVED by the designer, 2026-12-17. All points decided. Not built yet.**
 
 **Depends on the branch `esthorpe-generated-season-winner`, which is not merged yet.** That branch gives every spring, summer and autumn match a generated rival, picked from the season number by `eth_season_winner` in `scenes/harwick/esthorpe/archery_lodge.txt`, and removes Corby, Tove, Halden and Rina. This plan builds on it. Merge that branch first.
 
-Lines marked **(invented)** are new detail proposed here. Lines marked **(decided 2026-12-17)** record the designer's choice. Lines marked **(decide)** are still open.
+Lines marked **(invented)** are new detail proposed here. Lines marked **(decided 2026-12-17)** record the designer's choice.
 
 ---
 
@@ -20,7 +20,6 @@ It stays inside the archery lodge. No new place, no new quest, no lorebook entry
 - The rival comes from `eth_season_winner <season>`: seed `(season * 97) + 41`, race from the `"town"` mix, any gender, any region. It sets `eth_sw_first`, `eth_sw_full` and `eth_sw_label`.
 - The rival's description is fixed per season: spring "a quiet levy archer out of Harwick", summer "a weathered hill-shepherd from Caldby", autumn "a broad-shouldered bowman from Addercombe".
 - Three rounds. The player places first with 3 marks, or with 2 marks after rattling the rival in round 3 (Intimidation or Performance DC 14). Two marks is second, fewer is third. The rival wins in both of those.
-- `eth_tourney_rival_score` is set to 2 and never read.
 - All results are written once, inside the `eth_tourney_paid_season` lock on `eth_tourney_finish`, so a refresh never pays or counts twice.
 
 ## 3. The nemesis rules
@@ -61,7 +60,7 @@ These are the first words any rival speaks. One line before round 1, one after t
 ### 3.5 How hard they shoot
 
 - **(decided 2026-12-17)** A nemesis shoots no harder than a normal rival. The numbers don't change: the nemesis is a story layer, and the match stays as fair as it is now. (Options not taken: a nemesis can't be rattled twice, or the rattle DC rises from 14 to 16.)
-- **(decide)** `eth_tourney_rival_score` is set to 2 and never read. Remove it, or keep it in case a harder rival is wanted later.
+- **(decided 2026-12-17)** `eth_tourney_rival_score` was set to 2 and never read, so it is deleted (on the branch `esthorpe-generated-season-winner`).
 
 ### 3.6 The Champions' Board
 
@@ -131,8 +130,7 @@ Then `node tools/lint_all.js`, `node tools/quicktest_parallel.js harwick/esthorp
 ## 8. Build order
 
 1. Merge `esthorpe-generated-season-winner`.
-2. Settle `eth_tourney_rival_score` (section 3.5).
-3. The description table for all rivals (section 4), since it stands alone.
-4. The nemesis rules and variables (sections 3 and 5).
-5. The board rule (3.6) and drift (3.2).
-6. The play scripts (section 7).
+2. The description table for all rivals (section 4), since it stands alone.
+3. The nemesis rules and variables (sections 3 and 5).
+4. The board rule (3.6) and drift (3.2).
+5. The play scripts (section 7).
