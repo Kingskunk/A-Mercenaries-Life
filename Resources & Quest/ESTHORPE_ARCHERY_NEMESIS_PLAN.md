@@ -1,8 +1,8 @@
 # Esthorpe Archery Nemesis Plan
 
-**Status: APPROVED by the designer, 2026-12-17. All points decided. Not built yet.**
+**Status: APPROVED by the designer, 2026-12-17. All points decided. Built 2026-12-18 on the branch `esthorpe-archery-nemesis`, not merged yet.**
 
-**Depends on the branch `esthorpe-generated-season-winner`, which is not merged yet.** That branch gives every spring, summer and autumn match a generated rival, picked from the season number by `eth_season_winner` in `scenes/harwick/esthorpe/archery_lodge.txt`, and removes Corby, Tove, Halden and Rina. This plan builds on it. Merge that branch first.
+**Builds on `esthorpe-generated-season-winner`, merged into main on 2026-12-18.** That work gives every spring, summer and autumn match a generated rival, picked from the season number by `eth_season_winner` in `scenes/harwick/esthorpe/archery_lodge.txt`, and removes Corby, Tove, Halden and Rina.
 
 Lines marked **(invented)** are new detail proposed here. Lines marked **(decided 2026-12-17)** record the designer's choice.
 
@@ -14,7 +14,7 @@ Today each match has a new rival with no memory: a name, a one-line description 
 
 It stays inside the archery lodge. No new place, no new quest, no lorebook entry: a nemesis is a generated person, not a named character, so nothing goes on the `RESERVED` list in `names-data.js`.
 
-## 2. How the match works now (from the branch)
+## 2. How the match worked before the nemesis
 
 - One match per season in spring, summer and autumn (`eth_tourney_last_season` stops a second entry). Winter has none.
 - The rival comes from `eth_season_winner <season>`: seed `(season * 97) + 41`, race from the `"town"` mix, any gender, any region. It sets `eth_sw_first`, `eth_sw_full` and `eth_sw_label`.
@@ -75,23 +75,23 @@ The game's name tool already gives a look from the same seed: `name_look` sets `
 1. out of Harwick's levy
 2. from the Caldby hills
 3. from Addercombe
-4. from the Oxworth tan-yards
+4. from the Oxworth tanneries
 5. from Esthorpe itself
 6. up from the Dennholt garrison
 7. off a Vale wool wagon
 
 **Habit at the line (salt 202):**
 1. spits before every draw
-2. never looks at the target until the last breath
+2. closes both eyes for a long breath before every draw
 3. hums the same three notes before loosing
-4. talks to the arrow
-5. stands so still the crowd goes quiet
-6. counts their steps to the chalk aloud
+4. talks quietly to each arrow
+5. stands so still at the chalk that the crowd goes quiet
+6. counts each step to the chalk out loud
 7. checks the wind with a wet thumb
 
 That gives 49 combinations before the look. **(decided 2026-12-17)** Ordinary rivals use the table too, replacing the three fixed season descriptions, so no two seasons sound the same.
 
-Example result: "Wystan Roper, a broad-shouldered human man from the Oxworth tan-yards, who hums the same three notes before loosing."
+Example result: "Wystan Roper, a broad-shouldered human man from the Oxworth tanneries, who hums the same three notes before loosing."
 
 ## 5. New variables
 
@@ -112,7 +112,8 @@ Four numbers, no strings. **(decided 2026-12-17)** No tally of nemeses seen off.
 - **`eth_tourney_finish`:** inside the existing `eth_tourney_paid_season` lock only, update the streak, the record, the new nemesis or the farewell. Nothing outside the lock, so a refresh changes nothing (`GAMEPLAY_MECHANICS_RULES.md` section 1, refresh safety).
 - **`eth_season_winner`:** gains the home and habit rolls, and sets one more temp for the description.
 - **`eth_lg_board`:** the skipped-season rule from 3.6.
-- **Drift (3.2):** checked when the player enters a match, from `eth_tourney_entered_season` and the current season. No calendar hook needed.
+- **Drift (3.2):** worked out in `eth_rival_pick` from `eth_tourney_paid_season` (the last finished match) and the season asked about, so the entry page and the board agree. No calendar hook needed.
+- **`eth_rival_pick`** (built): the one place that decides whether a season's rival is the nemesis. Once that season's match is recorded, it reads the rival back from the record, so a refresh of the finish page shows the same archer.
 
 ## 7. Tests
 
@@ -129,7 +130,7 @@ Then `node tools/lint_all.js`, `node tools/quicktest_parallel.js harwick/esthorp
 
 ## 8. Build order
 
-1. Merge `esthorpe-generated-season-winner`.
+1. Merge `esthorpe-generated-season-winner`. Done 2026-12-18.
 2. The description table for all rivals (section 4), since it stands alone.
 3. The nemesis rules and variables (sections 3 and 5).
 4. The board rule (3.6) and drift (3.2).
