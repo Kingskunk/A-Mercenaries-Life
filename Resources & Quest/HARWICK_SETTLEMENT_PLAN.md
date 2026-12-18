@@ -124,19 +124,18 @@ An old castle on the high ground at the top of the town, built for a richer age 
 
 **(decided 2026-12-18)** An old arena replaces the Muster Field, which had no gameplay of its own. No other town has one.
 
-A ring of worn stone tiers below the castle, built when the Reyners still held tourneys. The levy's sergeants now use it to try fighters, and the town bets on the bouts.
+A ring of worn stone tiers below the castle, built when the Reyners still held tourneys. The levy's sergeants now use it to try fighters, and the town bets on the season's tournament.
 
 - Outdoors, with the full sky layer. Shut at night and in severe weather.
-- **The loop, built from systems that already exist, with no new items:**
-  - **Bouts:** each fight comes from the enemy library with `combat_is_nonlethal` and `combat_player_can_die false`, like the Rowdy Carter brawl at Marlcross (`no_early_bird.txt`). The loser yields; a lost bout costs the fee and hit points, never a life.
-  - **Betting:** stakes go through the shared wager system (`economy.txt`), with a house purse that refills daily, as at Port Valen's dice tables.
-  - **Season contest:** once a season, following the Esthorpe archery lodge: an entry fee, a rival from the name generator, a nemesis who comes back after beating you, a champions' board, and the paid-season lock so a refresh changes nothing. Prizes are coin.
-- **(decide)** Who runs it: a new invented keeper (a garrison sergeant, or an old arena master).
-- **(decide)** Weapons: the player's own gear to first yield, or fists only (the Tavern Brawler feat already covers unarmed fighting).
-- **(decide)** The season contest's shape: one bout, or a short ladder of bouts in a day against harder foes.
-- **(decide)** Between seasons: open bouts any day for a small purse, betting only, or nothing.
-- **(decide)** Entry fee, prize and betting stakes.
-- **(decide)** Art: no arena picture exists. Generate one, or alias to an existing outdoor picture for now.
+- **Keeper (decided 2026-12-18):** an old Arena Master, invented. Name to come.
+- **The loop (decided 2026-12-18), built from systems that already exist, with no new items:**
+  - **Gear:** fighters bring their own weapons and armour.
+  - **Bouts:** each fight comes from the enemy library with `combat_is_nonlethal` and `combat_player_can_die false`, like the Rowdy Carter brawl at Marlcross (`no_early_bird.txt`). The loser yields; a lost bout costs hit points, never a life.
+  - **Everyday bouts:** open any day, for a small purse. A bout also counts as the day's training session (`character_progression.txt`, `training_preview` and `do_training_session`, one a day), so the arena is a place to train as well as earn.
+  - **Seasonal tournament:** the designer's model is the tournaments in Mount & Blade. Once a season, following the Esthorpe archery lodge's pattern: an entry fee, a rival from the name generator, a nemesis who comes back after beating you, a champions' board, and the paid-season lock so a refresh changes nothing. The prize is a larger coin purse.
+  - **Betting:** only the seasonal tournament takes bets, through the shared wager system (`economy.txt`) with a house purse, as at Port Valen's dice tables. Everyday bouts take none.
+- **Art (decided 2026-12-18):** generate one arena picture; alias to an existing outdoor picture until it exists.
+- **(decide, last)** How bouts and tournaments work: format, rules, rounds, the tournament's shape, the entry fee, the purse sizes and the betting stakes. To be discussed after everything else in this plan is settled.
 
 ---
 
@@ -153,7 +152,7 @@ Pennborough is dropped, as Rourkethwaite became Rourke House in Hartwell (2026-1
 - Door from the map: an option under `*if (ow_pos = "hk")` in `overworld/overworld.txt`.
 - Hub: copy `hartwell/oxworth/oxworth.txt`'s shape (`hk_arrive`, `hk_enter`, `hk_header`, `hk_layers`, `hk_return`, `hk_menu`, `hk_walk_time`).
 - Lorebook: a Harwick place entry and an entry per keeper, in `lorebook-harwick.js`. There is no lorebook entry yet for Harwick, House Reyner or Baldric, so those need writing too.
-- **Art:** there is no `Harwick_Day/Night` art. Until there is, the tile and hub need an `ALIAS` in `scenery.js` and `ambience.js` (Hartwell's hub currently borrows Langston's). **(decided 2026-12-18)** Generate one new day and night picture for the hub: Harwick's walled street. Every indoor place reuses existing art (inn, bath, shop, smithy, hall). Castle art waits until a quest needs it. Until the hub picture exists, alias the tile and hub to the generic town street.
+- **Art:** there is no `Harwick_Day/Night` art. Until there is, the tile and hub need an `ALIAS` in `scenery.js` and `ambience.js` (Hartwell's hub currently borrows Langston's). **(decided 2026-12-18)** Generate one new day and night picture for the hub: Harwick's walled street. Every indoor place reuses existing art (inn, bath, shop, smithy, hall). The old arena gets one new picture of its own (3.7). Castle art waits until a quest needs it. Until the hub picture exists, alias the tile and hub to the generic town street.
 
 ---
 
