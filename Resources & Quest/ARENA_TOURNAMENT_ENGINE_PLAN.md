@@ -43,6 +43,8 @@ A small arena could run 8 places as 2v2, 2v2, then 1 vs 1.
 - **How a fight ends:** foes yield (`combat_is_nonlethal`), and the player yields at 1 hit point (`combat_player_can_die false`, `fight_rescued`), as in the Marlcross brawl (`no_early_bird.txt`). A loss knocks the player out; the rest plays out off-screen and the player sees the winner.
 - **Health:** hit points carry over between rounds. Potions are allowed between rounds, and there is one short rest before the semi-final so the final isn't decided by wear alone.
 - **What's allowed:** the player's own gear, spells and abilities. Companions sit out.
+- **No fleeing (decided 2026-12-18):** the flee option is not offered in arena bouts or tournament matches. The only way out is to win or yield.
+- **Level-up credit (decided 2026-12-18):** a player's first tournament win at an arena adds one to the level-up quest pool, once per arena. Each arena keeps its own first-win flag, counted in `character_progression.txt` `refresh_quests_finished` like any finished quest.
 - **What the player sees:** a short results page after each round: the round, how many are left, one line for the player's match, and the next teammates and foes. The full bracket hangs on the arena board.
 - **When:** once a season, by day, not in winter, like the archery lodge.
 - **What carries over:** winners go on the champions' board. A rival who beats the player comes back as next season's top seed, as the Esthorpe nemesis does.
@@ -63,7 +65,7 @@ A small arena could run 8 places as 2v2, 2v2, then 1 vs 1.
 - **Who can bet:** anyone, joined or not. One bet per tournament, placed before round one.
 - **On whom:** any fighter on the board. A player who has joined may also bet on themself, and collects both the prize and the bet if they win.
 - **Payout:** if the fighter wins the tournament, the player gets their stake times a multiplier. The multiplier is rolled from the seed when the bet is placed and shown before the player commits: favourites roll the low end, long shots the high end. If the fighter is knocked out, the stake is lost.
-- **Limits by field size (proposed):**
+- **Limits by field size (decided 2026-12-18):**
 
 | Field | Least stake | Most stake | Multiplier |
 | --- | --- | --- | --- |
@@ -78,7 +80,7 @@ A small arena could run 8 places as 2v2, 2v2, then 1 vs 1.
 
 ---
 
-## 6. Fees and purses (proposed)
+## 6. Fees and purses (decided 2026-12-18)
 
 Measured against `QUEST_DESIGN_RULES.md` section 4: a soldier earns about 6 silver a month, and the Esthorpe archery match costs 1 silver to enter and pays up to 3.
 
@@ -107,10 +109,7 @@ Everything else exists: library fights with allies, yielding fights, the name ge
 
 ## 9. Still open
 
-- **(decide)** The fees, purses, stakes and multipliers above.
 - **(decide)** Entry requirements: anyone, or a minimum level or the mercenary insignia.
-- **(decide)** Fleeing a bout: counts as a loss, or not allowed.
-- **(decide)** Whether a tournament win counts toward the level-up quest total (`quests_finished`).
 - **(decide)** Whether a win raises standing anywhere. Harwick has no standing variable of its own (`12_faction_settlement_standing.txt`).
 - **(decide)** A tournament day with severe weather: postponed to the next fair day, or lost for the season.
 - **(decide)** How long the rest before the semi-final lasts.
