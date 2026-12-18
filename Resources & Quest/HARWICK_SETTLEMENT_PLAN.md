@@ -20,7 +20,8 @@ Lines marked **(invented)** are new detail proposed here. Lines marked **(decide
   - Garreth Reyner, the unmarried heir. The Falwick match is the obvious one; Baldric privately prefers Elinor Thorne.
   - Lord Aldric Penn of Pennborough, Baldric's cousin and castellan. The Crown castles draw their men from his garrison.
 - **Already said in other scenes, so Harwick must match it:**
-  - The town has a quartermaster who takes carts and mules from Caldby at shearing time, a clerk who keeps the muster rolls and levy slips, and a bailiff who works at the gatehouse. Colm Wetherby once sat on the gatehouse steps until the bailiff gave back six mules.
+  - The village scenes mention "Harwick's quartermaster", who takes carts and mules from Caldby at shearing time; a clerk who keeps the muster rolls and levy slips; and a bailiff. Colm Wetherby once sat on the gatehouse steps until the bailiff gave back six mules.
+  - How this plan reads them: the quartermaster is the Viscount's levy officer, working for House Reyner out of the castle, not a town officer, and stays offstage and unnamed. The clerk is one of the Harwick Hall clerks. The bailiff is Mabry Hadley at Harwick Hall; Colm waited on the gatehouse steps, which doesn't mean she works there. No village line needs changing.
   - The Viscount's court hears serious crime sent up from Addercombe's manor court.
   - Harwick wool buyers take pledged clips. Raw hides come up from Oxworth to Harwick's tanneries.
   - A Harwick bowyer trained Orla Finch.
@@ -42,7 +43,7 @@ Captain Shaw's line in `hartwell_keep.txt:229` ("holding mountain passes against
 | --- | --- | --- |
 | Money | Rich, trade money, oil pressing | Cash-poor, proud, in debt |
 | Look | Climbing cobbled streets, a compact keep, merchant townhouses | Plain wall, low timber and grey stone, working yards, little ornament |
-| Who runs the town | The Hall and its steward, contracts and road warrants | The muster: quartermaster, clerk, bailiff. Town business is levy business. |
+| Who runs the town | The Hall and its steward, contracts and road warrants | The Hall and its steward too, but under a debt-pressed Viscount: much of the steward's work is levy business. |
 | Smell and noise | Oil presses, market bustle | Tan pits, looms, drill calls from the muster field |
 | Attitude | Looks down on Harwick's debt-ridden pride | Looks down on Hartwell's trade money |
 
@@ -54,14 +55,15 @@ Captain Shaw's line in `hartwell_keep.txt:229` ("holding mountain passes against
 
 Six places, one fewer than Hartwell. Every town needs a notice board, an inn and a way out (`CONTENT_WORKFLOW.md` 2.1). Here those are Harwick Hall, the Grey Ram and the road gate.
 
-### 3.1 Harwick Hall (the civic hall: notice board, clerks, bailiff, muster office)
+### 3.1 Harwick Hall (the civic hall: notice board, clerks, bailiff, steward)
 
 The town's civic hall, the same role as Hartwell Hall and Langston Hall. Anything a town hall does elsewhere happens here too: the Contract Board, clerks' business and future civic services such as property. Harwick's own flavour is that much of the hall's business is levy business.
 
 - **Look (invented):** a plain two-storey hall of grey stone on the market square, with little ornament.
-- **Main chamber:** the clerks' counter and the Contract Board (courier dispatches and road work for the villages).
+- **Main chamber:** the clerks' counter and the Contract Board (courier dispatches and road work for the villages). The clerks also keep the muster rolls and levy slips.
 - **The bailiff's desk:** **Bailiff Mabry Hadley (invented)**, a human woman in her fifties, keeps the town's order, its lockup and its board. She is the bailiff Colm faced down over the mules.
-- **The muster office (a side room):** the muster clerk (unnamed) and **Quartermaster Bertram Heddle (invented)**, a dwarf and retired sergeant who counts carts, mules and men. He isn't a villain: Reyner gives him a muster quota and too few beasts to fill it. He gives his name once if the player goes in.
+- **The steward's office (upstairs):** **Steward Edwin Garside (invented)**, Town Steward for House Reyner and the man in charge of the town. Same pattern as Hartwell's Harland Kemp: the player asks a clerk, waits on the benches, and is shown up the back stair (a `met_hk_steward` flag, closed to callers late in the day). He can speak for the player toward Vouched, as Kemp does. **(invented)** Middle-aged, careful with coin because there is none to spare; much of his desk is the Viscount's levy quotas and the debts that come with them.
+- **No quartermaster on the menu.** The "Harwick's quartermaster" the village scenes mention is the Viscount's levy officer, who works for House Reyner out of Harwick Castle, not for the town. He stays offstage and unnamed; those village lines need no change.
 - **The lockup:** a short row of cells under the hall. The Forts and Jails plan's town jail (prisoners and proof for full pay) would go here when that engine is built.
 - Indoors. Open Morning to Afternoon; shut at dusk, at night, in dangerous weather and on the rest day, the same as Hartwell Hall.
 - **The gatehouse** stays scenery: guards at the arch and the steps where Colm sat. It isn't a place on the menu.
@@ -95,13 +97,15 @@ The lane below the wall where the tan pits and weaving sheds sit, downwind of th
 
 **(decide)** Which gear each shop stocks is a separate step: check `*_REFERENCE.md` for what already exists, and price it by labour and materials.
 
-### 3.5 Reyner Hall (the Viscount's seat and court): **(invented)**
+### 3.5 Harwick Castle (the Viscount's seat, court and garrison): **(invented)**
 
-An old fortified hall on the high ground at the top of the town. Not a castle: a thick-walled stone hall with a tower at one end and a walled yard. Plainer than Hartwell Keep, and in need of repair (patched roof, empty stalls).
+An old castle on the high ground at the top of the town, built for a richer age and now kept up on too little money. A curtain wall with a gatehouse of its own, a square keep, a barracks yard, and a postern gate that opens down onto the Muster Field. Bigger and older than Hartwell Keep, and plainly worse kept: patched roofs, one tower shut up, half-empty stables, and a barracks that only fills at muster time.
 
-- The great hall is the Viscount's court: serious crime, levy disputes, appeals.
-- The player can reach the outer yard and the court on court days. The family rooms are closed until a quest or standing opens them.
-- **People:** Baldric, Isabel and Garreth live here. **(decide)** Does any of them meet the player on a first visit, or only a steward at the door? Recommend a steward at first (unnamed), with the family reserved for a quest.
+- **The keep's great hall** is the Viscount's court: serious crime, levy disputes, appeals.
+- **The garrison:** Lord Aldric Penn, the castellan, commands the castle, its garrison and the town walls from here (see section 4). The levies drill under his officers.
+- **Access:** the player can reach the outer bailey and the court on court days. The keep's family rooms are closed until a quest or standing opens them.
+- **People:** Baldric, Isabel and Garreth live in the keep. **(decide)** Does any of them meet the player on a first visit, or only a household officer at the gate? Recommend an unnamed household officer at first (not called a steward, so he isn't confused with Garside), with the family reserved for a quest.
+- **(decide)** Name: plain "Harwick Castle", or an older name taken from the hill it stands on.
 
 ### 3.6 The Muster Field (outside the wall): **(invented)**
 
@@ -117,7 +121,7 @@ Open ground below the town where the levy drills: archery butts, a pike line, a 
 
 Pennborough appears only in the nobility plan, with no tile or place. Options:
 
-1. **Recommended:** Penn commands Harwick's own garrison and walls; Pennborough is his family's land a short ride away, not a map tile. He is met in the town (at Harwick Hall or Reyner Hall), not at a separate seat.
+1. **Recommended:** Penn is castellan of Harwick Castle and commands its garrison and the town walls; Pennborough is his family's land a short ride away, not a map tile. He is met at the castle, not at a separate seat.
 2. Pennborough is a separate fort tile near Harwick (more map work; it would compete with Carrowmark and Dennholt for the same role).
 
 ---
@@ -129,7 +133,7 @@ Pennborough appears only in the nobility plan, with no tile or place. Options:
 - Door from the map: an option under `*if (ow_pos = "hk")` in `overworld/overworld.txt`.
 - Hub: copy `hartwell/oxworth/oxworth.txt`'s shape (`hk_arrive`, `hk_enter`, `hk_header`, `hk_layers`, `hk_return`, `hk_menu`, `hk_walk_time`).
 - Lorebook: a Harwick place entry and an entry per keeper, in `lorebook-harwick.js`. There is no lorebook entry yet for Harwick, House Reyner or Baldric, so those need writing too.
-- **Art:** there is no `Harwick_Day/Night` art. Until there is, the tile and hub need an `ALIAS` in `scenery.js` and `ambience.js` (Hartwell's hub currently borrows Langston's). **(decide)** Generate Harwick art (town wall, Harwick Hall, Reyner Hall, the Yards), or alias to the generic town street for now.
+- **Art:** there is no `Harwick_Day/Night` art. Until there is, the tile and hub need an `ALIAS` in `scenery.js` and `ambience.js` (Hartwell's hub currently borrows Langston's). **(decide)** Generate Harwick art (town wall, Harwick Hall, Harwick Castle, the Yards), or alias to the generic town street for now.
 
 ---
 
@@ -141,7 +145,7 @@ Pennborough appears only in the nobility plan, with no tile or place. Options:
 4. Harwick Hall (notice board: the third required service).
 5. Harwick Market.
 6. The Yards and its three shops (gear lists decided first).
-7. Reyner Hall.
+7. Harwick Castle.
 8. The Muster Field (if kept).
 9. Lorebook entries, written alongside each place.
 

@@ -19,7 +19,7 @@ for (const script of ["scenery", "ambience-data", "ambience"]) {
 }
 const catalogue = fs.readFileSync(path.join(root,"Resources & Quest","AMBIENCE_CATALOGUE.md"),"utf8");
 const generated = new Set(w.AMBIENCE_FILES
-  .filter(name => /^(camp|farm|fort|guard|hall|hill|home|inn|office|sacred|shop|shore|stable|town|warehouse|wild|wood)_/.test(name)
+  .filter(name => /^(cave_stream$|cave_(drip|draught|grit)_|crypt_stone_settle_|(camp|farm|fort|guard|hall|hill|home|inn|office|rain|sacred|shop|shore|silt|stable|town|warehouse|wild|wood)_)/.test(name)
     && !["farm_interior_day","farm_outdoor_day"].includes(name))
   .map(name => name.replace(/_\d+$/, "")));
 for (const stem of generated) {
@@ -45,7 +45,7 @@ function advance(seconds) {
   for(const art of [false,true]){
     w.SCENERY_ART={pellam_cottage:art};
     const mix=enter(farm,23,{...cottage,weather_wet:true});
-    assert(mix.home_hearth && mix.home_room && mix.nature_outdoors_night && mix.weather_rain===0.18);
+    assert(mix.home_hearth && mix.home_room && mix.nature_outdoors_night && mix.rain_roof===0.18 && !mix.weather_rain);
     assert(!enter(farm,12).home_room);
   }
   delete w.SCENERY_ART;
@@ -96,7 +96,7 @@ for (const [scene,scenery_subplace,hour,pattern] of [
 ]){
   const state={scenery_subplace,weather_wet:true};
   const mix=enter(scene,hour,state), start=played.length;
-  assert.strictEqual(mix.weather_rain,0.18);
+  assert.strictEqual(mix.rain_roof,0.18);
   assert.strictEqual(!!mix.shore_pilings,scene.endsWith("/hall_watch"));
   assert(mix.warehouse_room || mix.shop_room);
   advance(40);
@@ -404,7 +404,7 @@ for(const [scene,style,room] of venues){
   const upstairs=enter(scene,22,{scenery_subplace:room});
   assert(upstairs[key+"_upstairs"] && !upstairs[key] && !upstairs.crowded_tavern,scene);
   assert.deepStrictEqual(enter("economy",10,{choice_subscene_stack:[{name:scene}]}),day);
-  assert(enter(scene,10,{weather_wet:true}).weather_rain<0.2);
+  assert.strictEqual(enter(scene,10,{weather_wet:true}).rain_roof,0.18);
 }
 for(const [origin,style] of [["ht","merchant"],["af","rough"],["nv","coaching"],["ml","rural"]]){
   const s={rj_perf_venue:1,rj_perf_origin:origin,rj_perf_where:origin==="ml"?"village":"town"};
@@ -519,9 +519,32 @@ for(const [ow_pos,node] of Object.entries(w.Overworld.nodes)){
   assert.deepStrictEqual(enter("calendar",22,{...state,choice_subscene_stack:[{name:camp}]}),rest);
   const storm=enter(world,11,{...state,weather_severity:3,weather_wet:true});
   assert(!storm[layer] && storm.weather_storm);
+  const wooded=["forest","woodroad"].includes(node.kind);
+  assert.strictEqual(!!storm.rain_canopy,wooded,node.name);
+  const rain=enter(camp,22,{...state,weather_wet:true});
+  assert.strictEqual(!!rain.rain_canopy,wooded,node.name);
+  assert(Math.abs(Math.hypot(rain.weather_rain,rain.rain_canopy||0)-0.6)<1e-6);
+  const sleet=enter(world,11,{...state,weather_wet:true,weather_cold:true,weather_severity:2});
+  assert(sleet.weather_wind && sleet.weather_rain && !sleet.weather_thunder);
+  const snow=enter(world,11,{...state,weather_cold:true,weather:"Snow"});
+  assert(snow.weather_wind && !snow.weather_rain && !snow.rain_canopy);
+  if(["wild_ridge","wild_ravine"].includes(layer)) assert.strictEqual(snow[layer],day[layer]);
+  const whiteout=enter(world,11,{...state,weather_cold:true,weather:"Blizzard",weather_severity:3});
+  assert(whiteout.weather_blizzard && !whiteout.weather_wind && !whiteout[layer]);
   routes++;
 }
 assert(routes>0);
+{
+  const storm={weather_wet:true,weather_severity:3};
+  const room=enter("Langston/fallowmere/grey_gander",12,storm);
+  assert(room.rain_roof>room.weather_storm && room.weather_thunder);
+  for(const ambience_force_kind of ["mine_tunnel","undercroft","temple_crypt","underwater","none"]){
+    const mix=enter(world,12,{...storm,ambience_force_kind});
+    assert(!mix.weather_storm && !mix.rain_roof && !mix.rain_canopy);
+    if(["underwater","none"].includes(ambience_force_kind)) assert(!mix.weather_thunder);
+    else assert(mix.weather_thunder>0 && mix.weather_thunder<room.weather_thunder);
+  }
+}
 console.log("Checked walking, riding and camping on",routes,"map tiles");
 for(const [pos,h,keys] of [["lf",10,["woodpecker","brush","wings"]],["ln",22,["owl","branch","brush"]],["cp",11,["lark","wings"]]]){
   const state={ow_on:true,ow_pos:pos}, start=played.length;
@@ -607,6 +630,84 @@ assert(!enter(camp,22,{...pitch,combat_engaged:true}).camp_fire);
 for(const key of ["canvas","bedding","horse_graze","horse_breath"]) for(let i=1;i<=4;i++){
   const name="camp_"+key+"_"+i;
   assert(w.AMBIENCE_FILES.includes(name) && fs.existsSync(path.join(root,"ambience",name+".ogg")));
+}
+{
+  vm.runInNewContext(fs.readFileSync(path.join(root,"web/mygame/scenery-data.js"),"utf8"),w);
+  function underground(dg_pos,extra={}){
+    const dg_table=dg_pos.startsWith("dab_")?"deep_ashstone_barrow":"ashstone_barrow";
+    return enter("ruins/"+dg_table,23,{dg_in_run:true,dg_table,dg_pos,...extra});
+  }
+  const pool=underground("asb_r7"), tunnel=underground("asb_j25"), artery=underground("asb_r8");
+  assert(pool.waterfall_ambience>artery.waterfall_ambience && artery.waterfall_ambience>tunnel.waterfall_ambience);
+  assert(tunnel.cave_stream>artery.cave_stream && artery.cave_stream>pool.cave_stream);
+  let start=played.length;
+  advance(25);
+  assert.strictEqual(played.length,start+1);
+  assert.match(played.at(-1).url,/cave_drip_[1-4]/);
+  assert.strictEqual(underground("asb_r8",{combat_engaged:true}).cave_stream,artery.cave_stream*0.45);
+  assert(played.at(-1).paused);
+  assert(underground("asb_x2").waterfall_ambience);
+  assert.deepStrictEqual(Object.keys(underground("asb_x2",{scenery_subplace:"ashstone_barrow_underwater_pool"})),["ambience_undewater"]);
+  advance(80);
+  for(const pos of ["asb_r5","asb_r6","dab_j6"]){
+    const dry=underground(pos);
+    assert(!dry.waterfall_ambience && !dry.cave_stream);
+    advance(80);
+  }
+  assert.strictEqual(played.length,start+1);
+  assert(underground("dab_j4").cave_stream && !underground("dab_r5").cave_stream);
+  enter("alderford/redvein/singing_tunnel",12,{scenery_subplace:"redvein_south_tunnel"});
+  advance(25);
+  assert.strictEqual(played.length,start+2);
+  assert.match(played.at(-1).url,/cave_drip_[1-4]/);
+  assert.notStrictEqual(played.at(-1).url,played.at(-2).url);
+  for(const [pos,extra,pattern] of [
+    ["asb_j27",{},/cave_(grit|draught)/],["asb_j34",{},/cave_grit/],
+    ["asb_r1",{},/crypt_stone_settle|cave_draught/],["asb_r10",{},/crypt_stone_settle/],
+    ["dab_r1",{},/cave_grit/],["dab_j6",{dab_slab_up:true},/cave_draught/],
+    ["dab_r2",{dab_bridge_down:true},/crypt_stone_settle/]
+  ]){
+    const before=played.length, mix=underground(pos,extra);
+    if(pos==="asb_j27") assert(mix.cave_stream>0 && mix.cave_stream<artery.cave_stream);
+    else assert(!mix.cave_stream);
+    advance(23);
+    assert.strictEqual(played.length,before);
+    advance(17);
+    assert.strictEqual(played.length,before+1,pos);
+    assert.match(played.at(-1).url,pattern);
+    played.at(-1).ended=true;
+    advance(58);
+    assert.strictEqual(played.length,before+1);
+    underground(pos,{...extra,combat_engaged:true});
+    advance(150);
+    assert.strictEqual(played.length,before+1);
+  }
+  delete w.SCENERY_ART;
+}
+{
+  const scene="port_valen/port_valen_silt_conduits";
+  const source=fs.readFileSync(path.join(root,"web/mygame/scenes",scene+".txt"),"utf8");
+  const positions=Array.from(source.matchAll(/^\*label pvsc_n_([jrx]\d+)\b/gm),m=>m[1]);
+  assert.strictEqual(positions.length,18);
+  for(const pos of positions){
+    const state={dg_in_run:true,dg_table:"silt_conduits",dg_pos:"silt_"+pos};
+    const low=enter(scene,18,{...state,time_period:"Dusk",dg_tide:"high"});
+    const high=enter(scene,22,{...state,time_period:"Night",dg_tide:"low"});
+    assert.notDeepStrictEqual(low,high,pos);
+    assert.deepStrictEqual(enter("dungeon",4,{...state,time_period:"Pre-Dawn",choice_subscene_stack:[{name:scene}]}),high);
+    assert.deepStrictEqual(enter(scene,10,{...state,time_period:"Morning",dg_dark:true}),low);
+    if(["j4","r3","r5","r6","x2","x3","x4"].includes(pos)){
+      assert(!low.silt_tide_below && high.silt_tide_below,pos);
+      for(const mix of [low,high]) assert(!mix.sewer && !mix.silt_tide && !mix.cave_stream,pos);
+    }
+    if(pos==="r2") assert(low.silt_tide_below && !high.silt_tide_below && high.silt_tide>0.5);
+    if(pos==="r1") assert(high.silt_tide>low.silt_tide);
+    const combat=enter(scene,22,{...state,dg_tide:"high",combat_engaged:true});
+    for(const key of Object.keys(high)) assert.strictEqual(combat[key],high[key]*0.45);
+  }
+  const state={dg_in_run:true,dg_table:"silt_conduits",dg_pos:"silt_r1",time_period:"Night"};
+  assert.deepStrictEqual(Object.keys(enter(scene,22,{...state,ambience_force_kind:"none"})),[]);
+  assert.strictEqual(enter("prologue/alderford",22,{scenery_subplace:"prologue_sewer"}).sewer,1);
 }
 const count=played.length;
 enter(camp,23,{ow_on:true,ow_pos:"cp"});

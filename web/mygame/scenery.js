@@ -125,7 +125,7 @@
     "hartwell/hartwell/golden_press": "generic_town_inn",
     "hartwell/hartwell/hartwell_hall": "langston_hall",
     "hartwell/hartwell/hartwell_trades_row": "generic_town_street",
-    "hartwell/hartwell/hartwell_terrace": "generic_town_street",
+    "hartwell/hartwell/hartwell_terrace": "stonehouse_lane",
     "hartwell/hartwell/hartwell_keep": "hartwell_keep",
     "hartwell/oxworth/oxworth_market": "oxworth_market",
     "hartwell/oxworth/yoke_and_horn": "oxworth_yoke_and_horn",

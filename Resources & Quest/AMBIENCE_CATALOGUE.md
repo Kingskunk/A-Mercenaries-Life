@@ -157,6 +157,43 @@ Port Valen's side chapel carries a little of the nave through the arch. Alderfor
 
 The four daytime yard descriptions rotate by hour. Keep `fortScenes` in sync with the fort scenes. The original `military_camp_ambience` has prominent sword clashes. Reserve it for active military settings such as the Carrion training compound. Overnight bivouacs use camp_fire with the local marsh or gatehouse wind. Hartwell Keep keeps its quieter ridge and distant town mix.
 
+## Weather and shelter
+
+| Loop | Sound and use |
+| --- | --- |
+| `rain_roof` | Muted patter on wooden shingles heard from inside. Use in above-ground rooms during rain, sleet and storms. Keep open yards and underground spaces free of roof noise. |
+| `rain_canopy` | Fine rainfall across broad leaves with heavier drops. Strong in forests and woodland camps, lighter around wooded settlements. Mix with the open rain or storm loop. |
+
+Each 36-second loop blends four takes. Open terrain retains weather_rain. Sleet shares the mix with weather_wind. Snow brings out the existing ridge and ravine winds, while blizzards take over. Storm thunder recedes under shelter and is the only weather heard below ground. Underwater scenes exclude all weather.
+
+## Underground water
+
+| Recording | Sound and use |
+| --- | --- |
+| `cave_stream` | 36-second loop of shallow fast water over rock in an enclosed passage. Follow the Weeping Cavern stream through Hallway 25 into the Emerald Artery. Use a quieter layer beneath the slab bridge in Deep Ashstone. |
+| `cave_drip` | Four individual drops into a puddle with a short cave echo. Use intermittently in damp passages, by sheltered pools and in Redvein's south tunnel. Keep dry tombs, submerged scenes and loud waterfall rooms free of this cue. |
+
+The existing `waterfall_ambience` supplies the roar at the source. Reduce it for distant falls and thin cascades. The hidden cave mouth already has flowing water in the ice recording. Avoid doubling its stream.
+
+## Dry caves and crypts
+
+| One-shot | Sound and use |
+| --- | --- |
+| `cave_draught` | Brief air through a fissure. Use at the Coffin Hall roof gap, Hallway 27, the Deep Ashstone back door and the lever hall only after the slab rises. |
+| `cave_grit` | A small scattering of grit onto stone. Use near rubble, broken ledges and dry roots. Keep separate from scripted collapses and footsteps. |
+| `crypt_stone_settle` | A distant settling stone with a hollow echo. Use in vaulted tombs, burial passages, Coffin Hall and Hall of Scales. Avoid implying an encounter. |
+
+Dry cues first play after 24–39 seconds, then every 75–140 seconds regardless of daylight. The Forgotten Shrine and Gilded Reliquary retain their hush. Hallways 27 and 34 share artwork. Only 27 carries faint sound from the stream behind it.
+
+## Silt-Gate Channels
+
+| Loop | Sound and use |
+| --- | --- |
+| `silt_tide` | Water slapping stone steps inside brick channels. Four takes blended into a 20-second loop. Use at exposed channel edges, especially the Landing and Gate Hall at high tide. |
+| `silt_tide_below` | The same water filtered through masonry. Use for the low Gate Hall basin and the high tide beneath dry floors. Keep the Vault silent of water at low tide. |
+
+Match `dg_tide_check` in dungeon.txt. Night and Pre-Dawn mean high water. The 18 positions share one backdrop, so follow `dg_pos` in `siltRooms`. Use cave drips and small streams in wet passages, grit near rubble and draughts near shafts. The prologue sewer has its own mix.
+
 ## Adding or reusing sounds
 
 Name the audible source before its action when ambiguous. Record the setting, prerequisites and listening concerns here. Reuse the existing stem across settings via the prefix selection in `tickAccent`. Check the scene profile and time pools before enabling it. After adding or renaming runtime files, run `node tools/make_ambience.js --manifest-only` and `node tools/test_farm_ambience.js`. Update any local listening pages that construct the old name.

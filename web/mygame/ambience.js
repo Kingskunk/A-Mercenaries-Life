@@ -5,8 +5,8 @@
  *   place plays. A place has a day loop and/or a night loop (the day one fading in through the dawn and out through the dusk, the night one the other way, on the same curve as the
  *   backdrop) or one loop for every hour ("all"). A side with no loop is quiet at that hour.
  * LAYER 2, the weather on top: weather_rain (wet), weather_storm (a storm; the rain loop if there is none), weather_thunder (a storm, over the rain), weather_wind (snow) and
- *   weather_blizzard (a blizzard; the wind loop if there is none). They play where a place bed plays, so rain is not heard in a town shop, and an indoor place (an inn, a shop, a
- *   dungeon that is not open air) hears them muffled. A missing file is skipped, so the layers can be added one at a time.
+ *   weather_blizzard (a blizzard; the wind loop if there is none). Rain changes under leaves and roofs.
+ *   Below ground only distant thunder carries through. A missing surface recording falls back to open rain.
  * LAYER 3, travel: on the overworld, on open ground, horseback_travel (hooves) plays for a player who has a horse and a softer footsteps loop for one on foot. Weather plays over it.
  * Roads: wildernessView distinguishes woodland tracks, open grassland and hills. A tile with a stream or river
  *   (ashrun_mouth, greybank_rise, upper_longshade, west_longshade, deep_longshade) lays river_current_stream softly over it through OVERLAY, so the water is a layer and not part of the bed.
@@ -147,6 +147,7 @@
     heather_moors: "open_road", ashrun_mouth: "open_road", greybank_rise: "open_road",
     greybank_cottage_outside: "open_road", greybank_cottage_inside: "village_room",
     generic_town_street: "village",
+    stonehouse_lane: "village",
     langston: "city",
     harwick: "village",                  // hillside market town on the overworld
     hartwell: "city",                     // walled castle and market town: busy town street by day, quiet lamps at night
@@ -296,6 +297,12 @@
   // a battle approach its marsh, and exposed forts their wind without replacing the useful base
   // ambience beneath them. Each level is deliberately below a full bed.
   var OVERLAY = {
+    // Follow the same stream from the roaring pool through the narrow passage into the wider cave.
+    ashstone_barrow_weeping_cavern: [{ all: "waterfall_ambience", level: 0.78 }, { all: "cave_stream", level: 0.18 }],
+    ashstone_barrow_mossy_tunnel: [{ all: "cave_stream", level: 0.65 }, { all: "waterfall_ambience", level: 0.12 }],
+    ashstone_barrow_emerald_artery: [{ all: "cave_stream", level: 0.36 }, { all: "waterfall_ambience", level: 0.20 }],
+    ashstone_barrow_hidden_cave_mouth: [{ all: "waterfall_ambience", level: 0.12 }],
+    deep_ashstone_barrow_waterfall_cave: [{ all: "cave_stream", level: 0.24 }],
     deep_ashstone_barrow_hallway_5: [{ all: "waterfall_ambience", level: 0.3 }],   // the falls of the Standing Stones below, faded to a rumble, and the thin fall into the pool
     deep_ashstone_barrow_back_door: [{ day: "marshland_ambience_wind_birds_shallowwater_reeds", night: "marshland_night_crickets_shallowwater_ambience", level: 0.3 }],   // the marsh through the roots
     ashrun_mouth: [{ all: "river_current_stream", level: 0.3 }],
@@ -477,10 +484,8 @@
     var work = !rest && hour >= 7 && hour < 18;
     if (name === "town_market" && (s.sceneName === "Langston/market" || s.sceneName === "hartwell/hartwell/hartwell_market" ||
         s.sceneName === "alderford/lower_wharf_market")) return open ? market : quietStreet;
-    if (name === "generic_town_street") {
-      if (s.sceneName === "hartwell/hartwell/hartwell_trades_row") return open ? trades : quietStreet;
-      if (s.sceneName === "hartwell/hartwell/hartwell_terrace") return quietStreet;
-    }
+    if (name === "stonehouse_lane") return quietStreet;
+    if (name === "generic_town_street" && s.sceneName === "hartwell/hartwell/hartwell_trades_row") return open ? trades : quietStreet;
     if (name === "alderford") return work ? workingTown : quietStreet;
     if (name === "hartwell") return rest ? quietStreet : busyTown;
     if (name === "langston") return rest ? quietStreet : valeTown;
@@ -541,6 +546,70 @@
   var desk = { accentPrefix: "office_", accents: ["ledger", "papers"], street: 0.25 };
   var watchDesk = { accentPrefix: "guard_", accents: ["keys", "mail"], street: 0.41 };
   var storeroom = { accentPrefix: "warehouse_", nightAccents: ["beam"] };
+  // Keep the same timer across connected wet passages, independent of surface light.
+  var caveDrips = { accentPrefix: "cave_", accents: ["drip"] };
+  var dampRooms = {
+    ashstone_barrow_mossy_tunnel: true, ashstone_barrow_emerald_artery: true,
+    ashstone_barrow_hidden_cave_mouth: true, deep_ashstone_barrow_hallway_5: true,
+    redvein_south_tunnel: true
+  };
+  // The two root tunnels share art. Only Hallway 27 has a draught and a stream audible behind it.
+  // Use the longer night intervals at every hour in dry rooms.
+  var stoneEcho = { accentPrefix: "crypt_", nightAccents: ["stone_settle"] };
+  var looseRock = { accentPrefix: "cave_", nightAccents: ["grit"] };
+  var draught = { accentPrefix: "cave_", nightAccents: ["draught"] };
+  var dryRooms = {
+    ashstone_barrow_coffin_hall: { accentPrefix: "crypt_", nightAccents: ["stone_settle", "draught"] },
+    ashstone_barrow_webbed_hall: looseRock,
+    ashstone_barrow_crypt_passage: stoneEcho, ashstone_barrow_crypt_hall: stoneEcho,
+    ashstone_barrow_twin_crypt: stoneEcho,
+    ashstone_barrow_root_tunnel: { accentPrefix: "cave_", nightAccents: ["grit", "draught"] },
+    deep_ashstone_barrow_round_chamber: looseRock,
+    deep_ashstone_barrow_hall_of_scales: stoneEcho,
+    deep_ashstone_barrow_hall_of_scales_broken_lids: stoneEcho,
+    deep_ashstone_barrow_hall_of_scales_broken_lids_bridge_down: stoneEcho,
+    deep_ashstone_barrow_lever_hall_slab_up: draught,
+    deep_ashstone_barrow_ledge_cavern: looseRock,
+    deep_ashstone_barrow_back_door: draught
+  };
+  // The Silt-Gate Channels share a backdrop. Follow dg_pos, since dg_wet belongs to
+  // the last hallway description and several rooms write their own tide text.
+  // Each pair is [low, high]. Water below a dry floor uses the muffled recording.
+  var siltRooms = {
+    silt_x1: { sewer: 0.28, tide: [0.34, 0.63], cue: draught }, // channel mouth
+    silt_j1: { sewer: 0.46, tide: [0.10, 0.40], cue: caveDrips },
+    silt_r1: { sewer: 0.29, tide: [0.07, 0.62], cue: caveDrips }, // landing
+    silt_j2: { sewer: 0.36, tide: [0, 0.34], stream: 0.20, cue: caveDrips },
+    silt_j3: { sewer: 0.31, below: [0.05, 0.20], cue: draught },
+    silt_r2: { sewer: 0.27, below: [0.16, 0], tide: [0, 0.68], cue: caveDrips }, // gate basin
+    silt_j4: { hush: 0.39, below: [0, 0.12], cue: looseRock },
+    silt_x2: { hush: 0.25, storage: 0.22, below: [0, 0.09], cue: storeroom },
+    silt_j5: { sewer: 0.25, stream: 0.08, below: [0, 0.16], cue: looseRock },
+    silt_r3: { hush: 0.47, below: [0, 0.13], cue: looseRock }, // collapsed run
+    silt_j6: { sewer: 0.30, stream: 0.16, below: [0, 0.15], cue: caveDrips },
+    silt_x3: { hush: 0.32, below: [0, 0.12], cue: draught },
+    silt_j7: { sewer: 0.25, stream: 0.07, below: [0, 0.13], cue: draught },
+    silt_r6: { hush: 0.28, below: [0, 0.09] }, // dry service chamber
+    silt_x4: { hush: 0.23, below: [0, 0.06], cue: draught },
+    silt_j8: { sewer: 0.37, stream: 0.08, below: [0, 0.18], cue: caveDrips },
+    silt_r4: { sewer: 0.35, tide: [0, 0.13], cue: caveDrips }, // muddy lair
+    silt_r5: { hush: 0.25, storage: 0.17, below: [0, 0.29] } // vault above the channels
+  };
+  function siltMix(s, room, put, context) {
+    // Match dungeon.txt dg_tide_check even when waiting has advanced time on the same page.
+    var high = s.time_period ? /^(Night|Pre-Dawn)$/.test(s.time_period) : s.dg_tide === "high";
+    var index = high ? 1 : 0;
+    if (room.sewer) put("sewer", room.sewer);
+    if (room.hush) put(SOUND.mine_tunnel.all, room.hush);
+    if (room.storage) put("warehouse_room", room.storage);
+    if (room.stream) put("cave_stream", room.stream);
+    if (room.tide) put("silt_tide", room.tide[index]);
+    if (room.below) put("silt_tide_below", room.below[index]);
+    if (context && room.cue && !s.combat_engaged) {
+      context.profile = room.cue;
+      context.day = room.cue === caveDrips;
+    }
+  }
   var workrooms = {
     shared_factors_hall: accounts, civic_hiring_hall: accounts, civic_gilded_scales: accounts,
     civic_tax_windows: accounts, port_valen_weigh_house: accounts, civic_magistrates_court: desk,
@@ -656,6 +725,15 @@
       var sp = p.spec, siege = p.kind === "siege";
       var counter = !forced && counterSounds(p.kind, s.shop_open);
       var room = !forced && !counter && workrooms[names[0]];
+      var dry = !forced && dryRooms[names[0]];
+      if (dry && names[0] === "ashstone_barrow_root_tunnel") {
+        if (s.dg_pos === "asb_j27") put("cave_stream", 0.055);
+        else dry = looseRock;
+      }
+      if (context && !forced && (dry || dampRooms[names[0]]) && !s.combat_engaged) {
+        context.profile = dry || caveDrips;
+        context.day = !dry;
+      }
       if (room) {
         var staffed = room === watchDesk || room === storeroom ||
           (d >= 0.5 && !/^(Dusk|Night|Pre-Dawn)$/.test(s.time_period));
@@ -693,7 +771,10 @@
         context.profile = sp;
         context.day = activeDay;
       }
-      if (sp === SOUND.cathedral) {
+      var channel = !forced && sp === SOUND.silt_conduits && s.dg_in_run &&
+        s.dg_table === "silt_conduits" && siltRooms[s.dg_pos];
+      if (channel) siltMix(s, channel, put, context);
+      else if (sp === SOUND.cathedral) {
         put(sp.all, activeDay ? (s.day_of_week === "Hallowday" ? 0.84 : 0.66) : 0.34);
       }
       else if (sp === SOUND.chapel) {
@@ -809,18 +890,36 @@
       !!(n && OVERWORLD_OPEN[n.kind] && !camping), riding = travelling && !!s.has_horse;
     if (riding) put("horseback_travel", 0.9);
     else if (travelling) put("footsteps_or_wagon_or_horse_pc_layered", 0.35);
-    // weather: where there is a bed to hear it in, or on open ground; muffled indoors and underground
-    if (p || travelling) {
-      var wet = !!s.weather_wet, cold = !!s.weather_cold && !wet, storm = Number(s.weather_severity) >= 3;
-      var indoor = !!(p && p.spec.indoor) || !!(s.dg_in_run && p && p.kind !== "forest" && !p.spec.indoor), k = indoor ? 0.3 : 1;
+    // Use the resolved location, including camp and helper pages, rather than the underlying map tile.
+    if ((p || travelling) && !(p && p.kind === "underwater")) {
+      var wet = !!s.weather_wet, storm = Number(s.weather_severity) >= 3;
+      var below = p && (/^(undercroft|sewer|silt_conduits|temple_crypt|mine_tunnel|ice_cave|ice_cave_water|waterfall)$/.test(p.kind) ||
+        names[0] === "generic_warehouse_undercroft" || (s.dg_in_run && p.kind !== "forest") ||
+        /^(deep_)?ashstone_barrow_/.test(names[0]) && p.kind === "temple_hall");
+      var indoor = p && p.spec.indoor;
+      var trees = p && (p.kind === "forest" || p.spec === woodTrack || p.spec === deepWood || p.spec.canopy);
+      var exposed = p && (p.spec === ridge || p.spec === ravine);
+      var k = indoor ? 0.3 : 1;
       if (wet) {
-        if (storm && has("weather_storm")) put("weather_storm", 0.9 * k);
-        else put("weather_rain", (storm ? 1 : 0.6) * k);
-        if (storm) put("weather_thunder", 0.8 * k);   // three minutes of thunder alone, on top of the storm
+        var surface = indoor ? "rain_roof" : trees ? "rain_canopy" : null;
+        var rain = storm && has("weather_storm") ? "weather_storm" : "weather_rain";
+        var level = (storm ? 0.9 : s.weather_cold ? 0.51 : 0.6) * k;
+        if (!below) {
+          // Share the rain level between independent loops at roughly equal combined power.
+          if (surface && has(surface)) {
+            var share = indoor ? (storm ? 0.91 : 1) : p.spec.canopy ? 0.48 : storm ? 0.65 : 0.85;
+            put(surface, level * share);
+            level *= Math.sqrt(1 - share * share);
+          }
+          put(rain, level);
+        }
+        if (storm) put("weather_thunder", below ? 0.05 : indoor ? 0.17 : trees ? 0.65 : 0.8);
       }
-      if (cold) {
-        if (s.weather === "Blizzard" && has("weather_blizzard")) put("weather_blizzard", 0.9 * k);
-        else put("weather_wind", (s.weather === "Blizzard" ? 0.9 : 0.35) * k);
+      if (s.weather_cold && !below) {
+        var blizzard = s.weather === "Blizzard";
+        var wind = blizzard && has("weather_blizzard") ? "weather_blizzard" : "weather_wind";
+        put(wind, (blizzard ? 0.9 : wet ? 0.29 : 0.35) * k * (trees ? 0.76 : 1));
+        if (exposed && !blizzard) put(p.spec.texture, p.spec.textureLevel);
       }
     }
     if (s.combat_engaged && !siege) Object.keys(t).forEach(function (key) { t[key] *= 0.45; });
@@ -879,6 +978,7 @@
       if (prefix === "wild_" && key === "ducks") prefix = "shore_";
       if (prefix === "wild_" && key === "sheep") prefix = "farm_";
       if (prefix === "stable_" && key === "horse") prefix = "farm_";
+      if (key === "draught") prefix = "cave_";
       if (profile === drill && key === "steps") prefix = "town_";
       var name = prefix + key + "_" + take;
       if (campCue) {
@@ -903,6 +1003,9 @@
       else if (prefix === "office_") gain = 0.14;
       else if (prefix === "home_") gain = profile === boards ? 0.09 : 0.12;
       else if (prefix === "sacred_") gain = 0.11;
+      else if (profile === caveDrips) gain = 0.14;
+      else if (prefix === "crypt_") gain = 0.085;
+      else if (prefix === "cave_") gain = key === "draught" ? 0.13 : 0.095;
       else if (key === "shield_drill") gain = 0.085;
       accent = { el: el, gain: gain * (0.85 + randomUnit() * 0.3) };
       el.volume = volume * accent.gain;
