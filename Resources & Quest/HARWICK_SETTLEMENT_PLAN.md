@@ -25,7 +25,7 @@ Lines marked **(invented)** are new detail proposed here. Lines marked **(decide
   - The Viscount's court hears serious crime sent up from Addercombe's manor court.
   - Harwick wool buyers take pledged clips. Raw hides come up from Oxworth to Harwick's tanneries.
   - A Harwick bowyer trained Orla Finch.
-  - "Corby of Harwick" won the last Esthorpe archery tourney.
+  - Esthorpe's spring archery match is led by "a quiet levy archer out of Harwick". The archer's name is generated fresh each season, so Harwick has no fixed champion to match.
   - Dennholt's old taproom landlord retired to Harwick.
   - Courier dispatches and road work for the three villages come out of Harwick.
 
@@ -75,7 +75,7 @@ A long, low inn inside the gate, with a big yard for carters and wool wagons. Pa
 - Always open. It is the storm shelter (`QUEST_DESIGN_RULES.md`, Severe Weather Shelter).
 - Rooms, meals, water, waiting.
 - **Innkeeper Agnes Ashby (invented):** human woman, forties, a weaver's widow who married into the inn. Blunt, and fond of the levy boys, whom she feeds on credit the Viscount is slow to repay.
-- **Background regulars, not new people:** Dennholt's retired landlord drinks here; Corby of Harwick could be met here (**decide** whether Corby becomes a named person).
+- **Background regulars, not new people:** Dennholt's retired landlord drinks here.
 
 ### 3.3 Harwick Market (trade hub `hk_market`)
 
@@ -112,7 +112,7 @@ An old castle on the high ground at the top of the town, built for a richer age 
 Open ground below the town where the levy drills: archery butts, a pike line, a horse ring. Busy in muster season, used by the town's young men and archers the rest of the year.
 
 - Outdoors, with the full sky layer. Shut at night and in severe weather.
-- A place to watch, not a shop. It is the natural home for a future training or sparring hook, and where Corby could be found practising.
+- A place to watch, not a shop. It is the natural home for a future training or sparring hook, and where Harwick's levy archers practise.
 - **(decide)** Keep it, or fold it into the hub's street layer and drop to five places.
 
 ---
