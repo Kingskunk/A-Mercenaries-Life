@@ -73,7 +73,7 @@ The town's civic hall, the same role as Hartwell Hall and Langston Hall. Anythin
 A long, low inn inside the gate, with a big yard for carters and wool wagons. Packed at muster time, half empty in the off season.
 
 - Always open. It is the storm shelter (`QUEST_DESIGN_RULES.md`, Severe Weather Shelter).
-- Rooms, meals, water, waiting. The kitchen opens to the player after the keeper's quest, if one is ever written (**decide**).
+- Rooms, meals, water, waiting.
 - **Innkeeper Agnes Ashby (invented):** human woman, forties, a weaver's widow who married into the inn. Blunt, and fond of the levy boys, whom she feeds on credit the Viscount is slow to repay.
 - **Background regulars, not new people:** Dennholt's retired landlord drinks here; Corby of Harwick could be met here (**decide** whether Corby becomes a named person).
 
