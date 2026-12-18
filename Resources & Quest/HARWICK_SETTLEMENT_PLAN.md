@@ -137,7 +137,7 @@ A ring of worn stone tiers below the castle, built when the Reyners still held t
   - **Fights:** the loser yields, and the player yields at 1 hit point, so a loss never costs a life.
   - **Everyday bouts:** 1 vs 1 for a small purse, easy, fair or hard, and one a day counts as the day's training session.
   - **Seasonal tournament:** 32 places, team rounds of 4v4, 4v4, 2v2, 2v2, then a 1 vs 1 final, once a season by day and not in winter. The winner takes a larger purse and goes on the champions' board, and a rival who beats the player returns.
-  - **Betting:** on the seasonal tournament only, joined or not, on any fighter or on yourself.
+  - **Betting:** on the seasonal tournament only, joined or not, on any named fighter or on yourself.
 - **Art (decided 2026-12-18):** generate one arena picture; alias to an existing outdoor picture until it exists.
 - **Rules (decided 2026-12-18):** every arena rule, number and edge case is settled in `ARENA_TOURNAMENT_ENGINE_PLAN.md`.
 

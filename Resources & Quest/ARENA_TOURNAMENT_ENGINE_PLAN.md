@@ -1,6 +1,6 @@
 # Arena Tournament Engine (plan)
 
-**Status: APPROVED, 2026-12-18, apart from ring names (section 9). Nothing is built yet.**
+**Status: APPROVED, 2026-12-18. Every design choice is settled; nothing is built yet.**
 
 A reusable engine for arena tournaments. Harwick's old arena (`HARWICK_SETTLEMENT_PLAN.md` 3.7) is the first user. Smaller or larger arenas reuse it by passing different settings. The designer's model is the tournaments in Mount & Blade.
 
@@ -55,16 +55,19 @@ A small arena could run 8 places as 2v2, 2v2, then 1 vs 1.
 ## 4. Fighters and their names
 
 - **Rating:** from an enemy library type, a level band and a tier. The rating sets the fighter's health, armour and attack overrides when the player meets them.
-- **Names:** a real name from `NameGen`, plus a ring name for some.
-  - Historically both happened. Roman gladiators often fought under stage names. Medieval tourney knights mostly fought under their own names and arms, though some rode incognito under an invented device or title. Later prize-fighters were often billed by nickname.
-  - **Proposed:** visiting sellswords and levy men fight under their own generated names. Arena regulars and the Arena Master's house fighters add a ring name, shown as "Dove Salter, called the Ram". Ring names come from a short new word list kept beside `NameGen`, picked by the same seed.
+- **Names (decided 2026-12-18), as in Mount & Blade:** only a handful of fighters are named; the rest go by a plain label. No ring names and no new word list.
+  - **Named fighters:** a quarter of the field, at most 8: 2 at 8 places, 4 at 16, 8 at 32 and 8 at 64. They are the top seeds, so the fighters most likely to go deep have names. Names come from `NameGen` with the tournament's seed. The season's rival and any returning nemesis are always among them.
+  - **Everyone else:** a plain label from their library type and where they come from, such as "Levy recruit", "Sellsword" or "House fighter". When two in one match share a label, the fight tells them apart with a number, as the Marlcross brawl does with its two carters.
+  - **On the board and results pages:** named fighters by name, everyone else as a count ("and 24 others"). The player's own match lists teammates and foes by name or label.
+  - **If an unnamed fighter wins:** the champions' board records the label, such as "a Sellsword".
+  - **Betting:** only named fighters (and the player, if entered) can be bet on.
 
 ---
 
 ## 5. Betting
 
 - **Who can bet:** anyone, joined or not. One bet per tournament, placed before round one.
-- **On whom:** any fighter on the board. A player who has joined may also bet on themself, and collects both the prize and the bet if they win.
+- **On whom:** any named fighter on the board (section 4). A player who has joined may also bet on themself, and collects both the prize and the bet if they win.
 - **Payout:** if the fighter wins the tournament, the player gets their stake times a multiplier. The multiplier is rolled from the seed when the bet is placed and shown before the player commits: favourites roll the low end, long shots the high end. If the fighter is knocked out, the stake is lost.
 - **Limits by field size (decided 2026-12-18):**
 
@@ -100,7 +103,7 @@ Measured against `QUEST_DESIGN_RULES.md` section 4: a soldier earns about 6 silv
 
 ## 8. New code
 
-- A seeded bracket and match simulator in JavaScript, built like `NameGen`, and a ring-name list.
+- A seeded bracket and match simulator in JavaScript, built like `NameGen`.
 - A tournament scene: the round loop, the results pages and the board.
 - Betting that pays out on the tournament's result.
 
@@ -110,4 +113,4 @@ Everything else exists: library fights with allies, yielding fights, the name ge
 
 ## 9. Still open
 
-- **(decide)** Ring names for arena regulars (section 4): approve the proposal, and the short word list it needs.
+Nothing. Every design choice is settled (2026-12-18).
