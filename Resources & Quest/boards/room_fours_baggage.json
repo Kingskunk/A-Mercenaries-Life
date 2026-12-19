@@ -249,7 +249,7 @@
       "title": "Beat 2b · Martin Crake & The Myriad Reveal [~15 min]",
       "status": "built",
       "full": true,
-      "text": "Backdrop: `generic_town_inn`. Sets `met_martin_crake = true`. **Investigation or Insight DC 13**: catches the bogus note (matching `\"M.C.\"` handwriting if `ht_rb_found_slip`) and **three raw two-day-old fingernail scratches** on Crake's wrist -> pushes him into `ht_rb_crake_threat`. Fail: Crake stays smoothly in cover, reveals nothing, and goes on alert (`ht_rb_crake_alerted`). **Stealth DC 14** (or separate **Minor Illusion** / **Message** sections): overhears Crake say **The Myriad** paid 50 silver for the stamps and they will return via the yard after closing (`ht_rb_knows_myriad`, `codex_myriad`, `ht_rb_heard_plan`). Fail Stealth: Crake catches you on the stairs, warns you off with **The Myriad's** name (`ht_rb_crake_alerted`), and only enters `ht_rb_crake_threat` if you push back with proof from upstairs.",
+      "text": "Backdrop: `generic_town_inn`. Sets `met_martin_crake = true`. **Investigation or Insight DC 13**: catches the bogus note (matching `\"M.C.\"` handwriting if `ht_rb_found_slip`) and **three raw two-day-old fingernail scratches** on Crake's wrist -> pushes him into `ht_rb_crake_threat`. Fail: Crake stays smoothly in cover, reveals nothing, and goes on alert (`ht_rb_crake_alerted`). **Stealth DC 14** (or separate **Minor Illusion** / **Message** sections): overhears Crake say **The Myriad** paid 50 silver for the stamps and they will return via the yard after closing (`ht_rb_knows_myriad`, `ht_rb_heard_plan`). Fail Stealth: Crake catches you on the stairs, warns you off with **The Myriad's** name (`ht_rb_crake_alerted`), and only enters `ht_rb_crake_threat` if you push back with proof from upstairs.",
       "links": [
         {
           "type": "scene",
@@ -273,11 +273,6 @@
         },
         {
           "type": "flag",
-          "name": "codex_myriad",
-          "value": "true"
-        },
-        {
-          "type": "flag",
           "name": "ht_rb_heard_plan",
           "value": "true"
         }
@@ -291,7 +286,7 @@
       "title": "Crake's Offer · 15 Silver Marks in the Yard",
       "status": "built",
       "full": true,
-      "text": "Reached only when Crake is pressed with real proof (`ht_rb_crake_read_pass` or direct confrontation with stamps/work slip). Sets `ht_rb_knows_myriad`, `codex_myriad`, and `ht_rb_offered_buyout = true`. Crake offers **15 Silver Marks (1 GC, 5 SM)** for the oilcloth bundle in the yard after midnight. Player can pretend to agree (`ht_rb_feigned_deal`), accept (`ht_rb_deal_open`), or refuse to his face.",
+      "text": "Reached only when Crake is pressed with real proof (`ht_rb_crake_read_pass` or direct confrontation with stamps/work slip). Sets `ht_rb_knows_myriad` and `ht_rb_offered_buyout = true`. Crake offers **15 Silver Marks (1 GC, 5 SM)** for the oilcloth bundle in the yard after midnight. Player can pretend to agree (`ht_rb_feigned_deal`), accept (`ht_rb_deal_open`), or refuse to his face.",
       "links": [
         {
           "type": "scene",
@@ -382,7 +377,7 @@
       "title": "Ambush in the Yard [Stl / Surv DC 14 or Spell]",
       "status": "built",
       "full": true,
-      "text": "Advantage if `ht_rb_heard_plan`, `ht_rb_feigned_deal` or `ht_rb_yard_scouted` (lost if `ht_rb_crake_alerted`). Or cast **Grease**, **Web**, or **Alarm** (each its own section via `dg_spell_source`). Pass (`ht_rb_ambush_ok = true`): player acts first, bowman kept off High Ground ledge (starts r2), bruiser held back at r3, and Crake starts down 6 HP (28/34 on mundane ambush). Fail: noise tips them off -> Fight with `combat_enemy_advantage`.",
+      "text": "Advantage if `ht_rb_heard_plan`, `ht_rb_feigned_deal` or `ht_rb_yard_scouted` (lost if `ht_rb_crake_alerted`). Or cast **Grease**, **Web**, or **Alarm** (each its own section via `dg_spell_source`). Pass (`ht_rb_opening = \"cart\"`): player acts first, bowman kept off High Ground ledge (starts r2), bruiser held back at r3, and Crake starts down 6 HP (28/34 on mundane ambush). Fail (`ht_rb_opening = \"failed\"`): noise tips them off -> Fight with `combat_enemy_advantage`.",
       "links": [
         {
           "type": "scene",
@@ -396,8 +391,8 @@
         },
         {
           "type": "flag",
-          "name": "ht_rb_ambush_ok",
-          "value": "true"
+          "name": "ht_rb_opening",
+          "value": "cart"
         }
       ]
     },
@@ -667,11 +662,11 @@
       "title": "New Lorebook Data & RESERVED Names",
       "status": "built",
       "full": true,
-      "text": "**`web/mygame/names-data.js` (`RESERVED`):** add `\"Greta\"`, `\"Brent\"`, `\"Martin\"`, `\"Crake\"`, `\"Lukas\"` (all verified unused).\n**`web/mygame/lorebook-hartwell.js` (3 new entries + 2 updates):**\n- **Faction `the_myriad`** (Title: *The Myriad*, sub: *A crime guild out of Dunmow*, unlock: `codex_myriad`, link: `[\"The Myriad\", \"Myriad\"]`): Strictly gated to Hartwell knowledge: an organized crime guild operating out of Dunmow whose enforcers run counterfeiting and debt work across the Western Vale. Gated paragraph logs Crake's defeat, arrest, or escape.\n- **Person `greta_brent`** (Title: *Greta Brent*, sub: *Sister of Lukas Brent, from Dunmow*, unlock: `met_greta_brent`): Late-20s human woman in a brown wool cloak; came south after Crake's men knocked on her door. Gated outcome paragraph by `ht_rb_ending`.\n- **Person `martin_crake`** (Title: *Martin Crake*, sub: *Claimant at The Golden Press* -> switches to *Enforcer for The Myriad* once `ht_rb_knows_myriad`, unlock: `met_martin_crake`): Lean half-elf in his late 30s, pale jaw scar, neat dark wool coat with brass buttons. Gated outcome paragraph by `ht_rb_ending`.\n- **Updates:** `renata_dray` (gated paragraph by `ht_rb_ending`) and `hartwell` (gated fake-silver rumor note if `ht_rb_ending = \"sold\"`).",
+      "text": "**`web/mygame/names-data.js` (`RESERVED`):** add `\"Greta\"`, `\"Brent\"`, `\"Martin\"`, `\"Crake\"`, `\"Lukas\"` (all verified unused).\n**`web/mygame/lorebook-hartwell.js` (3 new entries + 2 updates):**\n- **Faction `the_myriad`** (Title: *The Myriad*, sub: *A crime guild out of Dunmow*, unlock: `ht_rb_knows_myriad`, link: `[\"The Myriad\", \"Myriad\"]`): Strictly gated to Hartwell knowledge: an organized crime guild operating out of Dunmow whose enforcers run counterfeiting and debt work across the Western Vale. Gated paragraph logs Crake's defeat, arrest, or escape.\n- **Person `greta_brent`** (Title: *Greta Brent*, sub: *Sister of Lukas Brent, from Dunmow*, unlock: `met_greta_brent`): Late-20s human woman in a brown wool cloak; came south after Crake's men knocked on her door. Gated outcome paragraph by `ht_rb_ending`.\n- **Person `martin_crake`** (Title: *Martin Crake*, sub: *Claimant at The Golden Press* -> switches to *Enforcer for The Myriad* once `ht_rb_knows_myriad`, unlock: `met_martin_crake`): Lean half-elf in his late 30s, pale jaw scar, neat dark wool coat with brass buttons. Gated outcome paragraph by `ht_rb_ending`.\n- **Updates:** `renata_dray` (gated paragraph by `ht_rb_ending`) and `hartwell` (gated fake-silver rumor note if `ht_rb_ending = \"sold\"`).",
       "links": [
         {
           "type": "flag",
-          "name": "codex_myriad",
+          "name": "ht_rb_knows_myriad",
           "value": "true"
         },
         {

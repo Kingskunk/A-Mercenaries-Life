@@ -367,15 +367,14 @@ function jsMentions(names) {
     if (f === "inventory-data.js") {
       for (const m of text.matchAll(/\b(?:jobs|rank|creditVar|registeredVar):\s*["'](\w+)["']/g)) addSet(m[1], f);
     }
-    // Entries use string unlocks and test player stats when building conditional prose.
+    // Entries use string or function unlocks and test player stats when building conditional prose.
     if (/^lorebook-.*\.js$/.test(f)) {
       for (const line of text.split("\n")) {
-        const unlock = line.match(/^\s*unlock:\s*["'](\w+)["']\s*,?\s*$/);
-        const condition = line.match(/^\s*(?:}\s*else\s+)?if\s*\((.*)\)\s*\{\s*$/);
         const keys = new Set();
-        if (unlock) keys.add(unlock[1]);
-        if (condition) {
-          for (const match of condition[1].matchAll(/\btruthy\(s\.(\w+)\)|\bs\.(\w+)\s*(?=[!=]==?)/g)) keys.add(match[1] || match[2]);
+        const unlock = line.match(/^\s*unlock:\s*["'](\w+)["']\s*,?\s*$/);
+        if (unlock) keys.add(unlock[1].toLowerCase());
+        for (const match of line.matchAll(/\btruthy\(s\.(\w+)\)|\bNumber\(s\.(\w+)\)|\bs\.(\w+)\s*(?=[!=]==?|[<>]=?)/g)) {
+          keys.add((match[1] || match[2] || match[3]).toLowerCase());
         }
         for (const key of keys) loreReads.set(key, (loreReads.get(key) || 0) + 1);
       }
@@ -404,7 +403,7 @@ function flagLedger(name) {
       let readPart = t;
       if (cmd && flags[cmd[2].toLowerCase()]) {
         const f = flags[cmd[2].toLowerCase()], kind = cmd[1].toLowerCase();
-        if (kind === "create" || kind === "temp") f.created.push(Object.assign({ kind }, at));
+        if (kind === "create" || kind === "temp") f.created.push(Object.assign({ kind, value: cmd[3] }, at));
         else f.sets.push(Object.assign({ value: kind === "set" ? cmd[3] : "" }, at));
         readPart = cmd[3];
         if (kind === "set") readPart = readPart.replace(new RegExp("\\b" + cmd[2] + "\\b", "gi"), ""); // *set x x+1 is not a read of x by anyone else
@@ -438,10 +437,12 @@ function flagLedger(name) {
     else if (!reads.length && f.loreReads) f.notes.push("The Lorebook reads this flag.");
     else if (!reads.length) f.problems.push("set but never read" + (f.reads.length ? " outside the dev hub" : "") + jsNote);
     const vals = sets.map(s => s.value);
+    const createdVals = f.created.filter(c => c.kind === "create" && !c.dev && plain(c.value)).map(c => c.value);
+    const allVals = vals.concat(createdVals);
     f.cards.forEach(c => {
       const want = String(c.value || "").trim().split(/[\s(]/)[0]; // card values carry notes: "true (fail)"
       if (!want || !sets.length || !vals.every(plain)) return;
-      if (!vals.some(v => lit(v) === lit(want))) f.problems.push("card \"" + (c.title || "Untitled") + "\" wants " + want + ", but no *set outside the dev hub gives it that");
+      if (!allVals.some(v => lit(v) === lit(want))) f.problems.push("card \"" + (c.title || "Untitled") + "\" wants " + want + ", but no *set outside the dev hub gives it that");
     });
   });
   return { flags: names.map(k => flags[k]).sort((a, b2) => (b2.problems.length > 0) - (a.problems.length > 0) || (a.name < b2.name ? -1 : 1)) };

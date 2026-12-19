@@ -1,6 +1,6 @@
 # Arena Tournament Engine (plan)
 
-**Status: APPROVED, 2026-12-18. Every design choice is settled; nothing is built yet.**
+**Status: APPROVED, 2026-12-18. Piece C1 built 2026-12-18: the seeded bracket and match simulator, `web/mygame/arena-data.js` (`window.ArenaTourney`), checked by `node tools/check_arena_tourney.js` (`--sample` prints one tournament). Next: C2, the tournament scene; then D, betting.** Harwick's everyday bouts and arena place are built (`harwick/harwick/harwick_arena.txt`).
 
 A reusable engine for arena tournaments. Harwick's old arena (`HARWICK_SETTLEMENT_PLAN.md` 3.7) is the first user. Smaller or larger arenas reuse it by passing different settings. The designer's model is the tournaments in Mount & Blade.
 
@@ -41,10 +41,11 @@ A small arena could run 8 places as 2v2, 2v2, then 1 vs 1.
 - **How a fight ends:** foes yield (`combat_is_nonlethal`), and the player yields at 1 hit point (`combat_player_can_die false`, `fight_rescued`), as in the Marlcross brawl (`no_early_bird.txt`). A loss knocks the player out; the rest plays out off-screen and the player sees the winner.
 - **Health:** hit points carry over between rounds. Potions are allowed between rounds. Before the semi-final there is one hour's break that counts as the game's normal short rest (`character_progression.txt` `do_short_rest`): it brings back class abilities such as Second Wind and spell slots, but gives no free healing (decided 2026-12-18).
 - **What's allowed:** the player's own gear, spells and abilities. Companions sit out.
+- **Withdrawing (decided 2026-12-18):** between rounds the player may drink potions or withdraw. Withdrawing counts as a loss: out, no refund, the rest plays out off-screen. The player cannot leave for the town mid-tournament and come back.
 - **No fleeing (decided 2026-12-18):** the flee option is not offered in arena bouts or tournament matches. The only way out is to win or yield.
 - **Level-up credit (decided 2026-12-18):** a player's first tournament win at an arena adds one to the level-up quest pool, once per arena. Each arena keeps its own first-win flag, counted in `character_progression.txt` `refresh_quests_finished` like any finished quest.
 - **What the player sees:** a short results page after each round: the round, how many are left, one line for the player's match, and the next teammates and foes. The full bracket hangs on the arena board.
-- **When:** once a season, by day, not in winter, like the archery lodge.
+- **When:** once a season, by day, not in winter, like the archery lodge. **Sign-up is open Morning and Midday only (decided 2026-12-18)**, so the five rounds and the rest end by late afternoon or dusk.
 - **Bad weather (decided 2026-12-18):** in severe weather the tournament doesn't run that day, but it stays open for the rest of the season, on any fair day.
 - **Who can enter (decided 2026-12-18):** anyone. Opponents scale to the player's level, so no level or insignia is needed.
 - **No standing (decided 2026-12-18):** a win raises no reputation score. The game removed its town and faction reputation counters because nothing read them (`12_faction_settlement_standing.txt`). The champions' board records the win.
@@ -110,6 +111,13 @@ Measured against `QUEST_DESIGN_RULES.md` section 4: a soldier earns about 6 silv
 Everything else exists: library fights with allies, yielding fights, the name generator, the stake handling, the season lock and the champions' board.
 
 ---
+
+## 8a. How C1 works (built 2026-12-18)
+
+- A scene saves only the seed and the player's results so far (a string of W and L); `ArenaTourney.run` rebuilds the field and every result from them, so a refresh changes nothing.
+- Ratings run 1 to 10 by kind (Harwick: levy recruit 1-3, brawler 2-4, hired bow 3-5, sellsword 3-6, veteran sellsword 5-8, house fighter 2-4). The rival is raised to 9, a returning nemesis to 10. `fighterStats` turns a rating and the player's level into hit points, armour and attack on the everyday bouts' scale.
+- Teams are snake-drafted by rating inside each half, so matches are close; an off-screen match weighs each side's summed ratings cubed (the stronger side won 64% of uneven matches over 8000 test tournaments).
+- The player never fights a qualifier. In the round before the final the player and the rival are teammates if both are still in, so they meet in the final.
 
 ## 9. Still open
 

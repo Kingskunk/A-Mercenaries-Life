@@ -127,6 +127,7 @@
     "harwick/harwick/harwick_market": "harwick_market",   // its own day/night pair (Harwick_Market_Day/_Night.png, 2026-12-18)
     "harwick/harwick/general_store": "generic_trade_shop",   // Joan Prowse's shop
     "harwick/harwick/forge": "generic_workshop_smithy",   // Ivo Thwaite's forge
+    "harwick/harwick/harwick_arena": "harwick_arena",   // the old arena's own day/night pair (Harwick_Arena_Day/_Night.png, 2026-12-18); its bouts use it too
     "harwick/harwick/harwick_castle": "hartwell_keep",   // Harwick Castle's gate: Hartwell Keep's gate picture until its own art is made (plan 3.6)
     "hartwell/hartwell/hartwell_market": "town_market",
     "hartwell/hartwell/golden_press": "generic_town_inn",

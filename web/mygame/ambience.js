@@ -231,6 +231,7 @@
     village_green: "village", barleycross_harvest_home: "village", dennholt_village: "village", dennholt_market: "village",
     town_market: "village",
     harwick_market: "village",   // Harwick Market's own picture; townView plays the market bed while it is open
+    harwick_arena: "village",   // Harwick's old arena: the town's own day and night sound
     generic_village_pasture: "village",
     generic_village_gathering_hall: "lodgings",
     generic_farm_hayloft: "lodgings",

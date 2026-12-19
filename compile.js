@@ -369,6 +369,7 @@ function compile(){
   verifyFileName("harwick/harwick/general_store.txt");
   verifyFileName("harwick/harwick/forge.txt");
   verifyFileName("harwick/harwick/harwick_castle.txt");
+  verifyFileName("harwick/harwick/harwick_arena.txt");
   verifyFileName("hartwell/hartwell/hartwell_trades_row.txt");
   verifyFileName("hartwell/hartwell/hartwell_terrace.txt");
   verifyFileName("hartwell/hartwell/hartwell_keep.txt");

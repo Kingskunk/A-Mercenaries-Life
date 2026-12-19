@@ -548,7 +548,7 @@
       sub: "A walled wool and leather town, seat of the Viscounty of Harwick",
       tags: ["Harwick", "Western Vale", "Lodging"],
       aliases: ["Harwick", "Harwick Castle", "The Grey Ram", "Grey Ram", "Harwick Hall", "Harwick Market", "Prowse's General Store", "Thwaite's Forge"],
-      link: ["Harwick", "Grey Ram", "Harwick Hall", "Harwick Market", "Prowse's General Store", "Thwaite's Forge", "Harwick Castle"],
+      link: ["Harwick", "Grey Ram", "Harwick Hall", "Harwick Market", "Prowse's General Store", "Thwaite's Forge", "Harwick Castle", "old arena"],
       unlock: function (s) { return truthy(s.hk_seen) || truthy(s.hk_arrival_seen); },
       body: function (s) {
         var out = [
@@ -579,6 +579,9 @@
         }
         if (truthy(s.hk_castle_seen)) {
           out.push("Harwick Castle stands on its own crag above the upper wall, older and bigger than any keep in the Vale and patched in newer stone, with one tower bricked up. Its gate is held by [[ralf_cotter|Sergeant Ralf Cotter]] for the castellan, Lord Aldric Penn. Petitions go through Harwick Hall, not the gate. The Western Vale's wanted notices hang beside the arch, and bounties are paid out there by day and through the postern wicket by night.");
+        }
+        if (truthy(s.hk_arena_seen)) {
+          out.push("Below the castle crag lies the old arena, a ring of worn stone tiers that the Viscount's grandfather built for tourneys when House Reyner was rich. [[royce_bellamy|Royce Bellamy]] runs it now. The castle's sergeants try their recruits there, anyone may fight a bout for a small purse once a day, and once a season, outside winter, the town fills the tiers for a tournament.");
         }
         return out;
       },
@@ -680,6 +683,29 @@
         }
         if (truthy(s.hk_kc_asked_audience)) {
           out.push("He lets no one in to see the Viscount without a summons or a noble seal, and sends everyone else to Steward Garside at Harwick Hall.");
+        }
+        return out;
+      },
+      see: ["harwick"]
+    },
+
+    {
+      id: "royce_bellamy", category: "people", title: "Royce Bellamy",
+      sub: "Arena Master of Harwick's old arena",
+      role: "Arena Master, Harwick",
+      tags: ["Harwick", "Arena"],
+      aliases: ["Royce", "Bellamy", "Arena Master"],
+      link: ["Royce Bellamy", "Bellamy"],
+      unlock: "met_bellamy",
+      body: function (s) {
+        var out = [
+          "A heavy-set, bald human in his sixties who runs [[harwick|Harwick's]] old arena and walks with a limp. He matches fighters for bouts, holds the season's tournament, and lets nobody die on his sand: a beaten fighter yields."
+        ];
+        if (truthy(s.hk_ar_asked_self)) {
+          out.push("He fought in the ring as a young sellsword and won the tournament two seasons running, until a pike wound to the knee ended it. The old Viscount gave him the arena to run rather than turn him out, twenty years ago.");
+        }
+        if (truthy(s.hk_ar_asked_magic)) {
+          out.push("Bows and magic are allowed in his ring, but the first rows stay empty, and a fighter who shoots or casts into the crowd is out for the season.");
         }
         return out;
       },
