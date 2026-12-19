@@ -17,7 +17,7 @@
 *label af_hall_floor
 *gosub_scene alderford/alderford af_hours
 *if (not(af_ok_hall))
-  A hand bell rings from the front steps. The clerks draw the iron grilles across the public counter while a porter opens the door for the last people in the room and the doorkeeper turns new callers away.
+  A hand bell rings from the front steps. The iron grilles slide across the public counter while a porter opens the door for the last people in the room and the doorkeeper turns new callers away.
 
   *goto_scene alderford/alderford alderford
 
@@ -78,9 +78,9 @@
   Orlov works through a column at the counter, spectacles low on his nose. The office door behind him stays closed, with only the occasional scratch of a second quill from the room beyond.
 
 *if (hall_roll = 1)
-  A barge captain waits at the rail with a damp packet held under one hand, while a clerk compares its stamp with a mark in a register.
+  A barge captain waits at the rail with a damp packet held under one hand, while a recorder compares its stamp with a mark in a register.
 *elseif (hall_roll = 2)
-  Two carters stand side by side at the counter as a junior clerk weighs their tied purses, then writes the result in separate columns.
+  Two carters stand side by side at the counter as a teller weighs their tied purses, then writes the result in separate columns.
 *else
   The public floor is nearly empty. A porter carries a bundle of tied papers through the side door, while the lower rush of the weir reaches the room only as a dull vibration.
 
@@ -242,7 +242,7 @@ Orlov strikes a firm line through your entry, counts the coin onto the rail and 
 *gosub_scene alderford/alderford af_pass_time
 [b]◈ THE FACTOR'S HALL: THE SEALS[/b]
 *line_break
-At the second grille, a junior clerk lifts a blank brass disc from its dish. "Your name?" she asks, setting the silver stylus ready.
+At the second grille, a young recorder lifts a blank brass disc from its dish. "Your name?" she asks, setting the silver stylus ready.
 
 You give your name.
 
@@ -259,7 +259,7 @@ She writes it into the air over the brass with a silver stylus. The disc clouds 
 *goto af_hall_counter_menu
 
 *label af_hall_seals_show
-You hold the brass up to the grille. The junior clerk taps the rim with her chime-key; the insignia chimes once.
+You hold the brass up to the grille. She taps the rim with her chime-key; the insignia chimes once.
 *comment The clerk registers an existing disc with the Gilded Scales for free or reads its current rank.
 *temp af_registration_new false
 *if (not(hall_scales_registered))
@@ -316,13 +316,13 @@ The board beside the door has three columns: weather and water, road and customs
 
 *label af_hall_forecast_slip
 *if (tomorrow_severity >= 3)
-  [i]"FROM THE FACTOR'S CLERKS. Expect ${forecast_str} tomorrow. Keep carts clear of the lower bank."[/i]
+  [i]"BY ORDER OF THE FACTOR'S HALL. Expect ${forecast_str} tomorrow. Keep carts clear of the lower bank."[/i]
 *elseif (tomorrow_severity = 2)
-  [i]"FROM THE FACTOR'S CLERKS. Expect ${forecast_str} tomorrow. The High Grey Road will be slick above the river."[/i]
+  [i]"BY ORDER OF THE FACTOR'S HALL. Expect ${forecast_str} tomorrow. The High Grey Road will be slick above the river."[/i]
 *elseif (weather_tomorrow = "Fog")
-  [i]"FROM THE FACTOR'S CLERKS. Expect ${forecast_str} tomorrow. Keep to the road posts."[/i]
+  [i]"BY ORDER OF THE FACTOR'S HALL. Expect ${forecast_str} tomorrow. Keep to the road posts."[/i]
 *else
-  [i]"FROM THE FACTOR'S CLERKS. Expect ${forecast_str} tomorrow."[/i]
+  [i]"BY ORDER OF THE FACTOR'S HALL. Expect ${forecast_str} tomorrow."[/i]
 *if (forecast_missed)
   An older forecast beside it has been crossed through in a single firm line.
 *return

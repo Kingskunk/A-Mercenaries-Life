@@ -44,12 +44,12 @@
 *set wait_ok_page page_id
 *choice
   *if ((hl_show) and (hl_priority))
-    # Ask a clerk to see @{(met_ht_steward) Steward Harland Kemp|the town steward}. [~15 min]
+    # Ask at the desk to see @{(met_ht_steward) Steward Harland Kemp|the town steward}. [~15 min]
       *goto ht_hall_talk
   *if ((hl_show) and (not(hl_priority)))
-    # Ask a clerk to see @{(met_ht_steward) Steward Harland Kemp|the town steward}. [~40 min]
+    # Ask at the desk to see @{(met_ht_steward) Steward Harland Kemp|the town steward}. [~40 min]
       *goto ht_hall_talk
-  # Go to the clerks' counter.
+  # Go to the public counter.
     *goto ht_hall_counters
   # Read the Contract Board beneath House Gault's banner. [~5 min]
     *goto ht_hall_board
@@ -72,7 +72,7 @@
 *elseif (day_of_week = "Hallowday")
   The oak doors remain closed for the rest day, with a neatly lettered board hung beside the iron ring: HARTWELL HALL CLOSED UNTIL MORNING.
 *else
-  A clerk slides the heavy oak bolt home as dusk settles over the cobbles. "Counters are closed for the evening," he calls through the gap. "Come back in the morning."
+  A hall hand slides the heavy oak bolt home as dusk settles over the cobbles. "Counters are closed for the evening," he calls through the gap. "Come back in the morning."
 
 *goto_scene hartwell/hartwell/hartwell ht_return
 
@@ -86,9 +86,9 @@
 *comment ── LAYER 1: PLACE ── Fixed geography only.
 *label ht_hall_place
 *if (hl_first)
-  Hartwell Hall opens into a high-raftered timber-and-stone public chamber floored in worn grey flags laid with a long patterned runner down the center. On the left wall, beneath House Gault's deep-blue banners bearing the golden horse, hangs a broad timber Contract Board ruled neatly into columns above low waiting benches. Along the right wall stretches a long oak clerks' counter backed by pigeonholed shelves stacked with tied parchment rolls, brass weights, wax stamps, and open account books beneath tall diamond-leaded windows. At the back of the chamber, a timber staircase climbs past a closed landing door toward the steward's upstairs office. The room smells of gall ink, warm wax, dry parchment, and lamp oil.
+  Hartwell Hall opens into a high-raftered timber-and-stone public chamber floored in worn grey flags laid with a long patterned runner down the center. On the left wall, beneath House Gault's deep-blue banners bearing the golden horse, hangs a broad timber Contract Board ruled neatly into columns above low waiting benches. Along the right wall stretches a long oak public counter backed by pigeonholed shelves stacked with tied parchment rolls, brass weights, wax stamps, and open account books beneath tall diamond-leaded windows. At the back of the chamber, a timber staircase climbs past a closed landing door toward the steward's upstairs office. The room smells of gall ink, warm wax, dry parchment, and lamp oil.
 *else
-  Hartwell Hall stretches across its flagged chamber between the ruled Contract Board beneath House Gault's banners on the left and the long oak clerks' counter backed by parchment shelves on the right, with the back stair climbing toward the steward's office.
+  Hartwell Hall stretches across its flagged chamber between the ruled Contract Board beneath House Gault's banners on the left and the long oak public counter backed by parchment shelves on the right, with the back stair climbing toward the steward's office.
 *return
 
 *comment ── LAYER 2: SKY ── One muffled indoor weather line plus damp threshold memory.
@@ -102,10 +102,10 @@
 *elseif (weather = "Clear")
   Bright daylight slants through the tall right-hand windows and lays crisp pale squares across the stone floor and benches.
 *else
-  Even overcast daylight fills the high windows, keeping the parchment shelves and clerks' desks evenly lit.
+  Even overcast daylight fills the high windows, keeping the parchment shelves and writing desks evenly lit.
 
 *if ((ground_state = "sodden") and (not(weather_wet)))
-  Damp footprints lead from the oak doors across the runner toward the nearest clerk's counter.
+  Damp footprints lead from the oak doors across the runner toward the nearest counter.
 *elseif ((ground_state = "wet") and (not(weather_wet)))
   A few wet tracks mark the threshold stones inside the doorway.
 *return
@@ -113,10 +113,10 @@
 *comment ── LAYER 3: STREET ── Clerks run the ground floor; Steward Kemp stays upstairs in his office.
 *label ht_hall_street
 *if (hl_first)
-  Behind the long counter, three clerks work through stacks of folded dispatches and open account books while merchants and townspeople wait along the benches for their turn. A young assistant comes down the rear steps with a ribboned bundle of papers, hands it across the desk, and calls the next name on his slate.
+  Behind the long counter, three recorders work through stacks of folded dispatches and open account books while merchants and townspeople wait along the benches for their turn. A young assistant comes down the rear steps with a ribboned bundle of papers, hands it across the desk, and calls the next name on his slate.
   *return
 *elseif (hl_vignette = 1)
-  Two clerks check an oil-press weigh-roll side by side at the long desk, marking clean figures in red ink down the margin.
+  Two bookkeepers check an oil-press weigh-roll side by side at the long desk, marking clean figures in red ink down the margin.
 *elseif (hl_vignette = 2)
   A merchant waits at the front desk while a senior official presses House Falwick's brass signet into warm wax on a road charter.
 *elseif (hl_vignette = 3)
@@ -141,16 +141,16 @@
 *gosub_scene hartwell/hartwell/hartwell ht_walk_time
 *gosub_scene hartwell/hartwell/hartwell ht_hall_hours
 *if (not(ht_ok_hall))
-  You give your name at the desk and take a seat on the waiting benches, but the line of merchants and village riders moves slowly. By the time the last caller comes down the steps, the staff are setting their inkwells aside and sliding the wooden boxes shut. "The Steward's finished with callers for the day," the head clerk tells you. "Come in tomorrow morning and we'll put you on the list early."
+  You give your name at the desk and take a seat on the waiting benches, but the line of merchants and village riders moves slowly. By the time the last caller comes down the steps, the staff are setting their inkwells aside and sliding the wooden boxes shut. "The Steward's finished with callers for the day," the head usher tells you. "Come in tomorrow morning and we'll put you on the list early."
 
   *goto ht_hall_closed
 
 *if ((hl_has_gault_rank) or (hl_has_village_news))
   You step up to the front desk and ask to see @{(met_ht_steward) Steward Kemp|the town steward}, giving your name.
   *if (hl_has_gault_rank)
-    The head clerk glances at your House Gault standing and taps his slate with the butt of his pen. "I can move you ahead of the ordinary petitions, ${name}. Take a seat on the bench while he finishes with a grain buyer."
+    The usher glances at your House Gault standing and taps his slate with the butt of his pen. "I can move you ahead of the ordinary petitions, ${name}. Take a seat on the bench while he finishes with a grain buyer."
   *else
-    The head clerk pauses at your name, glancing over a stack of folded village dispatches beside his elbow. "The Steward will want a word with you, ${name}. Take a seat on the bench while he finishes with the caller upstairs."
+    The usher pauses at your name, glancing over a stack of folded village dispatches beside his elbow. "The Steward will want a word with you, ${name}. Take a seat on the bench while he finishes with the caller upstairs."
 
   You wait a short quarter-hour on the benches before a merchant comes down the steps. An assistant waves you over and leads you up to the landing, knocking once before opening the heavy door.
 *else
@@ -188,7 +188,7 @@
       *gosub_scene calendar advance_time
       "What business runs through Hartwell Hall?" you ask.
 
-      "Every road warrant, oil-press weigh-roll, and contract posting in the Viscounty, ${name}," Kemp replies smoothly. "My clerks downstairs handle trade charters, courier slips, and dispatches from our three villages: Palmcote, Oxworth, and Millstow."
+      "Every road warrant, oil-press weigh-roll, and contract posting in the Viscounty, ${name}," Kemp replies smoothly. "My staff downstairs handle trade charters, courier slips, and dispatches from our three villages: Palmcote, Oxworth, and Millstow."
 
       He gestures briefly toward the leaded window overlooking the keep on the rise. "Higher petitions, noble disputes, and Viscounty decrees go up the hill to Viscountess Odile Falwick at Hartwell Keep. Down here we keep the wheels turning."
 
@@ -261,14 +261,14 @@
 
 *comment ── THE CLERKS' COUNTER (Contractor's Insignia & House Gault rank) ──
 *label ht_hall_counters
-[b]◈ HARTWELL HALL: THE CLERKS' COUNTER[/b]
+[b]◈ HARTWELL HALL: THE PUBLIC COUNTER[/b]
 *line_break
-Along the far side of the room under the leaded casements, junior clerks sit behind the long wooden desk with open books, inkwells, and shallow trays.
+Along the far side of the room under the leaded casements, scribes sit behind the long wooden desk with open books, inkwells, and shallow trays.
 
 *label ht_hall_counters_menu
 *gosub_scene hartwell/hartwell/hartwell ht_hall_hours
 *if (not(ht_ok_hall))
-  The clerks set their quills down and slide the wooden boxes shut as the hall closes for the day.
+  The staff set their quills down and slide the wooden boxes shut as the hall closes for the day.
 
   *goto ht_hall_closed
 *choice
@@ -279,10 +279,10 @@ Along the far side of the room under the leaded casements, junior clerks sit beh
     *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 10) # Buy a Contractor's Insignia. [1 Silver Mark]
       *goto ht_hall_buy
   *if (not(has_hall_insignia))
-    # Ask a clerk what the Hall wants in a contractor.
+    # Ask at the counter what a Contractor's Insignia is for.
       *goto ht_hall_no_insignia
   *if (hall_gault_registered)
-    # Ask a clerk about your House Gault rank. [~5 min]
+    # Ask at the counter about your House Gault rank. [~5 min]
       *goto ht_hall_read_rank
   # Step back into the main chamber.
     *goto ht_hall_front
@@ -297,9 +297,9 @@ Along the far side of the room under the leaded casements, junior clerks sit beh
 *set time_advance_call_id "ht_hall_present_1"
 *gosub_scene hartwell/hartwell/hartwell ht_walk_time
 *script window.Insignia.register(stats, "gault");
-[b]◈ HARTWELL HALL: THE CLERKS' COUNTER[/b]
+[b]◈ HARTWELL HALL: THE PUBLIC COUNTER[/b]
 *line_break
-You lay your Contractor's Insignia on the sloped desk in front of the nearest clerk. "I'm looking for work in the Vale," you tell him. "Can Hartwell put me on House Gault's roll?"
+You lay your Contractor's Insignia on the sloped desk at the counter. "I'm looking for work in the Vale," you tell the recorder behind it. "Can Hartwell put me on House Gault's roll?"
 
 He turns the badge over with ink-dark fingers and taps its rim with a short silver chime-key. The metal rings once, and a thin line of script gathers on its face.
 *if (hall_scales_registered)
@@ -320,9 +320,9 @@ You pocket the Insignia and glance toward the Contract Board across the chamber.
 *set minutes_to_pass 10
 *set time_advance_call_id "ht_hall_buy_1"
 *gosub_scene hartwell/hartwell/hartwell ht_walk_time
-[b]◈ HARTWELL HALL: THE CLERKS' COUNTER[/b]
+[b]◈ HARTWELL HALL: THE PUBLIC COUNTER[/b]
 *line_break
-"I need a Contractor's Insignia," you tell the clerk behind the desk. "Do you issue them here?"
+"I need a Contractor's Insignia," you tell the recorder behind the desk. "Do you issue them here?"
 
 "We do." He lifts a blank metal token from a shallow tray and asks who to list it under.
 
@@ -346,14 +346,14 @@ You give your name. He traces the letters in the air above the coin-sized piece 
 *if (not(ht_hall_asked))
   *set ht_hall_ask_first true
 *set ht_hall_asked true
-[b]◈ HARTWELL HALL: THE CLERKS' COUNTER[/b]
+[b]◈ HARTWELL HALL: THE PUBLIC COUNTER[/b]
 *line_break
-"What does the Hall require if I want to take work off the board?" you ask the clerk.
+"What's a Contractor's Insignia for?" you ask at the desk.
 
 *if (ht_hall_ask_first)
-  He looks up from his columns of figures. "A Contractor's Insignia. One Silver Mark buys the token and puts you on House Gault's roll." He taps the edge of his desk. "If you already carry one from the Gilded Scales over in the Reach, bring it here and we'll add our crest for nothing. Once you're listed, you can take the notices on the far wall."
+  He looks up from his columns of figures. "Proof of who you are and what you've earned," he says. "Realms use them to keep track of hired hands and adventurers. Forgers can fake a wax seal or a medal, and magic can change a face or a body, but nothing changes the signature of your soul. The metal binds to it, so any patron or steward can read your finished jobs and who's vouched for you in a second." He taps the edge of his desk. "One Silver Mark buys a token marked for House Gault. If you already carry one from the Gilded Scales or elsewhere, bring it here and we'll add our crest for nothing."
 *else
-  The clerk repeats the terms: one Silver Mark for a new Insignia registered with House Gault, or no charge to add House Gault's crest if you already carry one.
+  He repeats the terms: one Silver Mark for a soul-bound Insignia marked for House Gault, or no charge to add House Gault's crest if you already carry one.
 
 *goto ht_hall_counters_menu
 
@@ -363,11 +363,11 @@ You give your name. He traces the letters in the air above the coin-sized piece 
 *set time_advance_call_id "ht_hall_read_1"
 *gosub_scene hartwell/hartwell/hartwell ht_walk_time
 *script var n = window.Insignia.next(stats, "gault"); stats.ht_hall_next = n.next; stats.ht_hall_jobs_left = n.jobsLeft; stats.ht_hall_flag_needed = n.flagNeeded;
-[b]◈ HARTWELL HALL: THE CLERKS' COUNTER[/b]
+[b]◈ HARTWELL HALL: THE PUBLIC COUNTER[/b]
 *line_break
 "Where do I stand on House Gault's roll?" you ask, setting your Insignia on the sloped desk.
 
-The clerk touches his silver chime-key to the rim. It rings once, and your rank shows under House Gault's horse.
+He touches his silver chime-key to the rim. It rings once, and your rank shows under House Gault's horse.
 
 *if (hall_jobs_gault = 0)
   "${name}," he reads. "$!{hall_insignia_rank_gault}. No jobs finished under House Gault's crest yet."
@@ -378,13 +378,13 @@ The clerk touches his silver chime-key to the rim. It rings once, and your rank 
   "Finish ${ht_hall_jobs_left} more @{(ht_hall_jobs_left = 1) job|jobs} for our boards and we'll raise you to Proven," he replies. "A contractor who finishes what's posted is worth remembering."
 *elseif (ht_hall_next = "vouched")
   *if (ht_hall_jobs_left > 0)
-    "Vouched comes next, after ${ht_hall_jobs_left} more @{(ht_hall_jobs_left = 1) job|jobs}," he explains. "Then a steward or a mayor has to stand in front of the clerks and speak for you. Completed jobs alone won't buy that."
+    "Vouched comes next, after ${ht_hall_jobs_left} more @{(ht_hall_jobs_left = 1) job|jobs}," he explains. "Then a steward or a mayor has to stand in front of the Hall and speak for you. Completed jobs alone won't buy that."
   *else
-    "You've done enough work for Vouched," he notes. "What's left is a steward or a mayor standing in front of the clerks and speaking for you. Ask them. I can't grant it."
+    "You've done enough work for Vouched," he notes. "What's left is a steward or a mayor standing in front of the Hall and speaking for you. Ask them. I can't grant it."
 *elseif (ht_hall_next = "commissioned")
-  "Past Vouched there's one higher standing, and no clerk can grant it," he tells you. "Countess Avelina issues it from Dunmow by her own hand."
+  "Past Vouched there's one higher standing, and no one at this counter can grant it," he tells you. "Countess Avelina issues it from Dunmow by her own hand."
 *else
-  "Commissioned," he says, lowering his voice a touch. "That's the Countess's own crest on your token. Show it at any Vale hall and the clerks will act on your word."
+  "Commissioned," he says, lowering his voice a touch. "That's the Countess's own crest on your token. Show it at any Vale hall and the staff will act on your word."
 
 *if (hall_insignia_rank_scales != "none")
   He taps the Gilded Scales crest with a fingernail. "Their standing counts in the Reach. Here in the Vale, we go by what you've finished for House Gault."
@@ -398,7 +398,7 @@ The clerk touches his silver chime-key to the rim. It rings once, and your rank 
 *gosub_scene hartwell/hartwell/hartwell ht_walk_time
 [b]◈ HARTWELL HALL: CONTRACT BOARD[/b]
 *line_break
-Beneath House Gault's golden-horse banners on the left wall, the broad ruled timber board holds wax-closed courier dispatches and road contracts bound across the Western Vale. Every sheet carries the Hall's stamp and names the clerk who settles the slip.
+Beneath House Gault's golden-horse banners on the left wall, the broad ruled timber board holds wax-closed courier dispatches and road contracts bound across the Western Vale. Every sheet carries the Hall's stamp and names the officer who settles the slip.
 *set cr_origin "ht"
 *set cr_inline true
 *script stats.cr_lot_link = window.Overworld.lotShows(stats, "ht");

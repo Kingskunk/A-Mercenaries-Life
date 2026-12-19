@@ -26,7 +26,7 @@
 *gosub_scene timbermouth/timbermouth tm_hours
 *if (not(tm_ok_hall))
   *comment The day's work is over: time passed at the counter or the board.
-  A hand bell rings out on the front steps, and the clerks begin drawing the iron grilles across the counter. The Scales guard in river-serpent livery steers the last people toward the doors with his staff.
+  A hand bell rings out on the front steps, and the iron grilles begin sliding across the counter. The Scales guard in river-serpent livery steers the last people toward the doors with his staff.
 
   *goto_scene timbermouth/timbermouth timbermouth
 *temp hall_first false
@@ -55,14 +55,14 @@ Inside the door the hall is long and cool, with a floor of grey flags and a coun
   The flags by the door are still dark from the last rain.
 
 *if (hall_first)
-  A grey-haired clerk in a black coat with river-serpent cuffs sits at the long end of the counter with a set of nested lead weights lined up beside his scale. "Deposits, letters, withdrawals," he says, without looking up from his page. At the near end, behind the other grille, a young clerk in the same cuffs has a dish of blank brass discs at one elbow and a silver stylus at the other. "Seals," she says, and nods at the dish.
+  A grey-haired teller in a black coat with river-serpent cuffs sits at the long end of the counter with a set of nested lead weights lined up beside his scale. "Deposits, letters, withdrawals," he says, without looking up from his page. At the near end, behind the other grille, a young recorder in the same cuffs has a dish of blank brass discs at one elbow and a silver stylus at the other. "Seals," she says, and nods at the dish.
 *else
-  The grey-haired clerk is working down a column with his pen, and the young clerk at the seals grille is polishing a brass blank on her sleeve.
+  The grey-haired teller is working down a column with his pen, and the young woman at the seals grille is polishing a brass blank on her sleeve.
 
 *if (hall_roll = 1)
-  Carters with satchels of tied packets queue along the rail, and the scratch of the senior clerk's pen is the loudest sound in the hall.
+  Carters with satchels of tied packets queue along the rail, and the scratch of the teller's pen is the loudest sound in the hall.
 *elseif (hall_roll = 2)
-  Two drivers argue in low voices at the counter over a bill of carriage, while the young clerk waits beside them with a brass stamp in her hand.
+  Two drivers argue in low voices at the counter over a bill of carriage, while the young recorder waits beside them with a brass stamp in her hand.
 *else
   The hall is nearly empty. A woman counts coins into a leather purse at the rail, and a boy in livery sleeps on his feet beside the door.
 
@@ -89,14 +89,14 @@ Inside the door the hall is long and cool, with a floor of grey flags and a coun
 *label tm_hall_counter
 [b]◈ THE FACTOR'S HALL: COUNTER[/b]
 *line_break
-The guard leaves the clerks room to work, but watches the rail whenever coin, witnessed paper or a brass insignia changes hands.
+The guard leaves the staff room to work, but watches the rail whenever coin, witnessed paper or a brass insignia changes hands.
 
 *if (has_letter_of_credit)
   *set silver_amount_to_describe letter_of_credit_value
   *gosub_scene economy describe_silver_amount
-  The grey-haired clerk draws your entry from the book, checks the Scales' stamp in its corner, and turns the page so you can read it: a standing balance of ${coin_amount_desc}.
+  The grey-haired teller draws your entry from the book, checks the Scales' stamp in its corner, and turns the page so you can read it: a standing balance of ${coin_amount_desc}.
 *else
-  The grey-haired clerk finds no entry under your name and sets a blank square of vellum on the rail. A deposit of Gold Crowns opens one, one crown at the least.
+  The grey-haired teller finds no entry under your name and sets a blank square of vellum on the rail. A deposit of Gold Crowns opens one, one crown at the least.
 The plate over the counter reads: [i]"Deposits and letters. Seals. Deeds and licences by appointment."[/i]
 
 *comment Menu label (2026-11-29): answers, look-arounds and finished talks come back here, under the description, so the menu follows them on the same page.
@@ -139,9 +139,9 @@ The plate over the counter reads: [i]"Deposits and letters. Seals. Deeds and lic
 *label tm_hall_bank_deposit
 *temp hall_was_new not(has_letter_of_credit)
 *if (hall_was_new)
-  The grey-haired clerk counts your coin twice against the standard weights, draws a stiff square of vellum from a locked drawer, fills in the sum in a tight, practiced hand, and presses the Gilded Scales' wax seal into the corner.
+  He counts your coin twice against the standard weights, draws a stiff square of vellum from a locked drawer, fills in the sum in a tight, practiced hand, and presses the Gilded Scales' wax seal into the corner.
 *else
-  The grey-haired clerk counts your coin against the standard weights, draws your entry from the book, strikes through the old sum, inks in the new total, and presses the stamp beside it again.
+  He counts your coin against the standard weights, draws your entry from the book, strikes through the old sum, inks in the new total, and presses the stamp beside it again.
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
   *set currency_add_amount (0 - (ch_credit_deposit_amount * 10))
   *gosub_scene economy currency_add
@@ -175,7 +175,7 @@ The plate over the counter reads: [i]"Deposits and letters. Seals. Deeds and lic
     *set has_letter_of_credit false
   *set currency_txn_locked true
   *set locked_currency_txn_page_id page_id
-The grey-haired clerk takes the coin from the strongbox under the counter, counts it out onto the rail, strikes the sum from your entry, and initials the change.
+The teller takes the coin from the strongbox under the counter, counts it out onto the rail, strikes the sum from your entry, and initials the change.
 [b][💰 Drawn from the Letter: ${ch_bank_last_desc}][/b]
 *set minutes_to_pass 5
 *set time_advance_call_id "tm_hall_bank_withdraw_1"
@@ -194,7 +194,7 @@ The grey-haired clerk takes the coin from the strongbox under the counter, count
   *set has_letter_of_credit false
   *set currency_txn_locked true
   *set locked_currency_txn_page_id page_id
-The grey-haired clerk strikes a firm line through your entry, counts the coin out onto the rail, and spikes the surrendered vellum beside his scale.
+The teller strikes a firm line through your entry, counts the coin out onto the rail, and spikes the surrendered vellum beside his scale.
 [b][💰 Letter Redeemed: ${ch_bank_last_desc}][/b]
 *set minutes_to_pass 5
 *set time_advance_call_id "tm_hall_bank_redeem_1"
@@ -210,7 +210,7 @@ The grey-haired clerk strikes a firm line through your entry, counts the coin ou
 *gosub_scene timbermouth/timbermouth tm_pass_time
 [b]◈ THE FACTOR'S HALL: THE SEALS[/b]
 *line_break
-The young clerk lifts a blank disc out of the dish and asks your name.
+The recorder lifts a blank disc out of the dish and asks your name.
 
 You give it.
 
@@ -227,7 +227,7 @@ She writes it into the air above the brass with the silver stylus. The metal clo
 *goto tm_hall_counter_menu
 
 *label tm_hall_seals_show
-You hold the brass up to the grille. The young clerk taps the rim with a silver chime-key, and the insignia chimes once.
+You hold the brass up to the grille. She taps the rim with a silver chime-key, and the insignia chimes once.
 *comment The clerk registers an existing disc with the Gilded Scales for free or reads its current rank.
 *temp tm_registration_new false
 *if (not(hall_scales_registered))
@@ -290,13 +290,13 @@ The board by the door is divided into three columns, each headed in the same squ
 *comment The forecast slip: the same weather_tomorrow the calendar rolls a day ahead (it holds about 80% of the time, forecast_missed says when it did not), issued by the Factor's clerks.
 *label tm_hall_forecast_slip
 *if (tomorrow_severity >= 3)
-  [i]"FROM THE FACTOR'S CLERKS. Expect ${forecast_str} tomorrow. Keep wagons off the climb."[/i]
+  [i]"BY ORDER OF THE FACTOR'S HALL. Expect ${forecast_str} tomorrow. Keep wagons off the climb."[/i]
 *elseif (tomorrow_severity = 2)
-  [i]"FROM THE FACTOR'S CLERKS. Expect ${forecast_str} tomorrow. The climb will be slick, and the forest road worse."[/i]
+  [i]"BY ORDER OF THE FACTOR'S HALL. Expect ${forecast_str} tomorrow. The climb will be slick, and the forest road worse."[/i]
 *elseif (weather_tomorrow = "Fog")
-  [i]"FROM THE FACTOR'S CLERKS. Expect ${forecast_str} tomorrow. Keep to the road posts."[/i]
+  [i]"BY ORDER OF THE FACTOR'S HALL. Expect ${forecast_str} tomorrow. Keep to the road posts."[/i]
 *else
-  [i]"FROM THE FACTOR'S CLERKS. Expect ${forecast_str} tomorrow."[/i]
+  [i]"BY ORDER OF THE FACTOR'S HALL. Expect ${forecast_str} tomorrow."[/i]
 *if (forecast_missed)
   An older slip pinned beside it has been crossed through with a single line.
 

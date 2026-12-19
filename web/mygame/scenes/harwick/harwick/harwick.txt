@@ -31,6 +31,7 @@
 *gosub_scene calendar update_hub_condition
 *gosub hk_hall_hours
 *gosub hk_market_hours
+*gosub hk_arena_hours
 *return
 
 *comment Harwick Hall hours: Morning through Afternoon, shut at dusk, at night, on the rest day and while dangerous weather has emptied the street.
@@ -147,7 +148,7 @@
   # [b]The Grey Ram[/b]: hot food, a room upstairs, and a bath house out back. [~5 min]
     *goto_scene harwick/harwick/grey_ram hk_gr
   *if (hk_ok_hall)
-    # [b]Harwick Hall[/b]: the clerks' counter and the Contract Board. [~5 min]
+    # [b]Harwick Hall[/b]: the public counter and the Contract Board. [~5 min]
       *goto_scene harwick/harwick/harwick_hall hk_hall
   *if (not(hk_ok_hall))
     # [b]Harwick Hall[/b] (${hk_hall_closed_reason}).

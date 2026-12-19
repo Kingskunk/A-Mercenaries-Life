@@ -39,16 +39,16 @@
 *temp hkh_steward (((((not(hk_hs_asked_duties)) or (not(hk_hs_asked_money))) or (not(hk_hs_asked_villages))) or (not(hk_hs_asked_hartwell))) or ((hall_insignia_rank_gault = "proven") and (not(hall_gault_vouched))))
 *temp hkh_fast ((hall_insignia_rank_gault = "proven") or ((hall_insignia_rank_gault = "vouched") or (hall_insignia_rank_gault = "commissioned")))
 *choice
-  # Go to the clerks' counter.
+  # Go to the public counter.
     *goto hk_hall_counter
   *if (hkh_bailiff)
     # Speak with @{(met_hadley) Bailiff Hadley|the bailiff} at her desk by the cell stair.
       *goto hk_hall_bailiff
   *if ((hkh_steward) and (hkh_fast))
-    # Ask a clerk to see @{(met_hk_steward) Steward Edwin Garside|the town steward}. [~15 min]
+    # Ask at the desk to see @{(met_hk_steward) Steward Edwin Garside|the town steward}. [~15 min]
       *goto hk_hall_steward
   *if ((hkh_steward) and (not(hkh_fast)))
-    # Ask a clerk to see @{(met_hk_steward) Steward Edwin Garside|the town steward}. [~40 min]
+    # Ask at the desk to see @{(met_hk_steward) Steward Edwin Garside|the town steward}. [~40 min]
       *goto hk_hall_steward
   # Read the Contract Board under House Gault's banners. [~5 min]
     *goto hk_hall_board
@@ -63,7 +63,7 @@
 
 *comment The hall shuts while the player is inside (a wait, a talk). No title: the page already has one.
 *label hk_hall_shutting
-The clerks close their books and start putting out the lamps. One of them walks you to the doors and bars them behind you.
+The staff close their books and start putting out the lamps. One of them walks you to the doors and bars them behind you.
 
 *goto_scene harwick/harwick/harwick hk_return
 
@@ -78,7 +78,7 @@ The clerks close their books and start putting out the lamps. One of them walks 
 *elseif (day_of_week = "Hallowday")
   The hall stays shut for the rest day. A board hangs from the iron ring on the door: open again in the morning.
 *else
-  A clerk is pulling the doors shut as you reach the steps. "We're done for the day," he says through the gap. "Come back in the morning."
+  A hall hand is pulling the doors shut as you reach the steps. "We're done for the day," he says through the gap. "Come back in the morning."
 
 *goto_scene harwick/harwick/harwick hk_return
 
@@ -120,23 +120,23 @@ The clerks close their books and start putting out the lamps. One of them walks 
 *label hk_hall_street
 *temp hkh_vignette (((campaign_day * 24) + clock_hour) modulo 4) + 1
 *if (hkh_first)
-  Two clerks work at the long desk. One reads through a stack of folded papers. The other writes in a thick book while a carter waits in front of him with his cap in his hands. A few more people sit on the benches, waiting their turn.
+  Two recorders work at the long desk. One reads through a stack of folded papers. The other writes in a thick book while a carter waits in front of him with his cap in his hands. A few more people sit on the benches, waiting their turn.
   *return
 *if (hkh_vignette = 1)
-  A young man with a bundle at his feet stands in front of a clerk, spelling out his name while a clerk writes it into the muster book.
+  A young man with a bundle at his feet stands at the counter, spelling out his name while a scribe writes it into the muster book.
 *elseif (hkh_vignette = 2)
   A tanner in a leather apron leans across the desk and argues about the levy money owed on his yard.
 *elseif (hkh_vignette = 3)
-  A clerk steps out from behind the desk, takes an old notice down from the Contract Board, and pins a fresh one in its place.
+  An attendant steps out from behind the desk, takes an old notice down from the Contract Board, and pins a fresh one in its place.
 *else
   Two carters wait on a bench by the door, talking low about the price of fleece.
 *return
 
 *comment ── THE CLERKS' COUNTER (Contractor's Insignia & House Gault rank) ──
 *label hk_hall_counter
-[b]◈ HARWICK HALL: THE CLERKS' COUNTER[/b]
+[b]◈ HARWICK HALL: THE PUBLIC COUNTER[/b]
 *line_break
-You cross to the long oak counter. The clerks sit at sloped desks behind it, with inkwells and trays of papers at their elbows.
+You cross to the long oak counter. Recorders sit at sloped desks behind it, with inkwells and trays of papers at their elbows.
 
 *label hk_hall_counter_menu
 *gosub_scene harwick/harwick/harwick hk_hall_hours
@@ -150,10 +150,10 @@ You cross to the long oak counter. The clerks sit at sloped desks behind it, wit
     *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 10) # Buy a Contractor's Insignia. [1 Silver Mark]
       *goto hk_hall_buy
   *if ((not(has_hall_insignia)) and (not(hk_hall_asked)))
-    # Ask a clerk what you need to take work off the board.
+    # Ask at the counter what a Contractor's Insignia is for.
       *goto hk_hall_no_insignia
   *if (hall_gault_registered)
-    # Ask a clerk about your House Gault rank. [~5 min]
+    # Ask at the counter about your House Gault rank. [~5 min]
       *goto hk_hall_read_rank
   # Step back into the main room.
     You step back from the desks.
@@ -166,7 +166,7 @@ You cross to the long oak counter. The clerks sit at sloped desks behind it, wit
 *set time_advance_call_id "hk_hall_present_1"
 *gosub_scene harwick/harwick/harwick hk_walk_time
 *script window.Insignia.register(stats, "gault");
-You set your Contractor's Insignia on the desk in front of the nearer clerk. "I'm after work in the Vale," you tell him. "Can you put me on House Gault's roll?"
+You set your Contractor's Insignia on the sloped desk. "I'm after work in the Vale," you tell the recorder behind it. "Can you put me on House Gault's roll?"
 
 He turns it over and touches its rim with a small silver key. It chimes once, and a line of writing shows on its face.
 *if (hall_scales_registered)
@@ -189,7 +189,7 @@ He points his pen at the board across the room. "What's open today is pinned up 
 *gosub_scene harwick/harwick/harwick hk_walk_time
 "I need a Contractor's Insignia," you say. "Can I get one here?"
 
-"One Silver Mark." The clerk takes a blank metal token from a tray and asks your name. He traces the letters in the air above it with a silver stylus, and they settle into its face. Then he presses House Gault's die onto it, and the horse appears above your name. The token chimes once.
+"One Silver Mark." The recorder takes a blank metal token from a tray and asks your name. He traces the letters in the air above it with a silver stylus, and they settle into its face. Then he presses House Gault's die onto it, and the horse appears above your name. The token chimes once.
 
 "Listed." He slides it across to you. "You're on House Gault's roll from today. It's good for any town board in the Vale."
 *if (not(currency_txn_locked)) or (not(locked_currency_txn_page_id = page_id))
@@ -206,9 +206,9 @@ He points his pen at the board across the room. "What's open today is pinned up 
 *comment Asked once: the option leaves the menu after the answer.
 *label hk_hall_no_insignia
 *set hk_hall_asked true
-"What do I need to take work off that board?" you ask the clerk. "I'd rather know before I start pulling notices down."
+"What's a Contractor's Insignia for, if I want work off that board?" you ask across the counter.
 
-"An Insignia. One Silver Mark gets you the token and puts you on House Gault's roll." He nods across the room at the board. "If you've already got one from the Gilded Scales, bring it here and we'll add House Gault's crest for nothing."
+"So anyone hiring you knows your record's really yours," he says, setting his pen down. "Seals get forged, faces get changed, and a body can be reshaped by magic, but you can't swap out the signature of your own soul. The token binds to that, and carries your finished jobs and whoever's vouched for you." He nods across the room at the board. "One Silver Mark buys one marked for House Gault. If you've already got one from the Gilded Scales or another realm, bring it here and we'll add House Gault's crest for nothing."
 
 *goto hk_hall_counter_menu
 
@@ -220,7 +220,7 @@ He points his pen at the board across the room. "What's open today is pinned up 
 *script var n = window.Insignia.next(stats, "gault"); stats.hk_hall_next = n.next; stats.hk_hall_jobs_left = n.jobsLeft; stats.hk_hall_flag_needed = n.flagNeeded;
 "Where do I stand with House Gault?" you ask, putting your Insignia on the desk.
 
-The clerk touches his silver key to the rim. It chimes, and your rank shows under the horse.
+He touches his silver key to the rim. It chimes, and your rank shows under the horse.
 
 *if (hall_jobs_gault = 0)
   "${name}," he reads. "$!{hall_insignia_rank_gault}. No jobs finished for House Gault yet."
@@ -235,7 +235,7 @@ The clerk touches his silver key to the rim. It chimes, and your rank shows unde
   *else
     "You've done the work for Vouched. Now someone with standing has to speak for you, a steward or a mayor. That's not mine to give."
 *elseif (hk_hall_next = "commissioned")
-  "There's one rank past Vouched, and no clerk gives it. The Countess grants it herself, from Dunmow."
+  "There's one rank past Vouched, and no one behind this desk gives it. The Countess grants it herself, from Dunmow."
 *else
   "Commissioned." He looks up from the token. "Only the Countess grants that. Any hall in the Vale will take your word."
 
@@ -251,7 +251,7 @@ The clerk touches his silver key to the rim. It chimes, and your rank shows unde
 *gosub_scene harwick/harwick/harwick hk_walk_time
 [b]◈ HARWICK HALL: CONTRACT BOARD[/b]
 *line_break
-The Contract Board fills the left wall under House Gault's banners, ruled into columns. Letters to carry and road work for the villages are pinned up in rows, each signed at the foot by a clerk.
+The Contract Board fills the left wall under House Gault's banners, ruled into columns. Letters to carry and road work for the villages are pinned up in rows, each signed at the foot by a Hall officer.
 *set cr_origin "hk"
 *set cr_inline true
 *goto_scene port_valen/radiant/notice_board nb_read
@@ -288,7 +288,7 @@ The Contract Board fills the left wall under House Gault's banners, ruled into c
       *gosub_scene calendar advance_time
       "I'm ${name}," you tell her.
 
-      "Mabry Hadley." She nods once. "If you've come to report something, tell me. If you've come to pay a fine, the clerks take the money."
+      "Mabry Hadley." She nods once. "If you've come to report something, tell me. If you've come to pay a fine, the counter takes the money."
       *goto hk_hall_bailiff_menu
   *if (not(hk_hb_asked_job))
     # "What does a bailiff do in Harwick? From that desk, it looks like mostly paper."
@@ -350,15 +350,15 @@ The Contract Board fills the left wall under House Gault's banners, ruled into c
 *gosub_scene harwick/harwick/harwick hk_walk_time
 *gosub_scene harwick/harwick/harwick hk_hall_hours
 *if (not(hk_ok_hall))
-  You give your name at the counter and sit down on the benches, but the line moves slowly. Before you are called, the clerks are capping their inkwells. "The steward's done with callers for today," one of them tells you. "Come back in the morning and you'll be near the front."
+  You give your name at the counter and sit down on the benches, but the line moves slowly. Before you are called, the staff are capping their inkwells. "The steward's done with callers for today," one of them tells you. "Come back in the morning and you'll be near the front."
 
   *goto hk_hall_closed
 *if (hs_proven)
-  You ask a clerk to see @{(met_hk_steward) Steward Garside|the town steward} and give your name. He looks at the House Gault crest on your Insignia and makes a mark on his slate. "I'll put you ahead of the levy business, ${name}. Sit down for a few minutes."
+  You ask at the desk to see @{(met_hk_steward) Steward Garside|the town steward} and give your name. The usher looks at the House Gault crest on your Insignia and makes a mark on his slate. "I'll put you ahead of the levy business, ${name}. Sit down for a few minutes."
 
   A tanner comes down a quarter of an hour later, and you are waved up.
 *else
-  You ask to see @{(met_hk_steward) Steward Garside|the town steward}, and a clerk writes you at the bottom of a list without looking up. "A carter, two yard owners and a man from the castle ahead of you. Sit down."
+  You ask to see @{(met_hk_steward) Steward Garside|the town steward}, and the usher writes you at the bottom of a list without looking up. "A carter, two yard owners and a man from the castle ahead of you. Sit down."
 
   The wait is a long one. Callers go up one at a time and come down again, and bundles of paper go up after them. At last you hear ${name} called from the counter.
 *page_break Climb the back stair…
@@ -371,7 +371,7 @@ The Contract Board fills the left wall under House Gault's banners, ruled into c
 
   Behind a plain table sits a thin human man in his forties, grey at the temples, in a brown wool coat with patched elbows. He finishes the line he is writing before he looks up.
 
-  "Edwin Garside, Town Steward for House Reyner," he says. "The clerk tells me you're ${name}. Sit down. What can I do for you?"
+  "Edwin Garside, Town Steward for House Reyner," he says. "The usher tells me you're ${name}. Sit down. What can I do for you?"
 *else
   Edwin Garside looks up from the papers on his table and points his pen at the chair across from him. "${name}. Sit down. What is it this time?"
 
@@ -450,12 +450,12 @@ The Contract Board fills the left wall under House Gault's banners, ruled into c
       *gosub_scene calendar advance_time
       "I'm Proven with House Gault," you say, and set your Insignia on the table. "Would you speak for me toward Vouched?"
 
-      Garside turns the token over and reads the line under the horse. "Proven. The clerks downstairs tell me your work off our board has been honest." He takes a fresh sheet, writes a few lines, signs it and presses his seal into the wax. Then he calls a clerk up the stair and hands it over. "For House Gault's roll."
+      Garside turns the token over and reads the line under the horse. "Proven. My people downstairs tell me your work off our board has been honest." He takes a fresh sheet, writes a few lines, signs it and presses his seal into the wax. Then he calls a runner up the stair and hands it over. "For House Gault's roll."
 
       *if (hall_insignia_rank_gault = "vouched")
         "That's my word for you," he says. "You've already done the work, so it should go through today."
 
-        When the clerk comes back up, he returns your Insignia. A new word sits under the horse: Vouched.
+        When the runner comes back up, he returns your Insignia. A new word sits under the horse: Vouched.
         *line_break
         [b][🏷️ House Gault: Vouched][/b]
       *else

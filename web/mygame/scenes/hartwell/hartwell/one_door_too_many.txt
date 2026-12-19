@@ -20,14 +20,14 @@ At the bottom, just above the Hall's counterseal, the writer has squeezed in one
 [i]The carpenter has been paid in full.[/i]
 *if (not(cr_can))
 
-  A clerk's stamp across the foot of the sheet notes the requirement: ${cr_need}
+  A Hall stamp across the foot of the sheet notes the requirement: ${cr_need}
 
 *choice
   *if (cr_can)
     # Copy the address beneath the seal.
       *goto ht_od_address
   *if (not(cr_can))
-    # Go to the clerks' counter about a House Gault registration.
+    # Go to the public counter about a House Gault registration.
       *set scenery_subplace ""
       *goto_scene hartwell/hartwell/hartwell_hall ht_hall_counters
   # Leave the notice up and step back to the hall.
@@ -1243,14 +1243,14 @@ You flatten the copy beside the eight marks. "Read that last line to Ellis. The 
 *goto ht_od_deal
 
 *label ht_od_cite_crew
-"Tell me again what you saved on feed," you say. "These two heard you the first time. They can tell the clerks at Hartwell Hall how it worked out for Ellis."
+"Tell me again what you saved on feed," you say. "These two heard you the first time. They can tell the steward at Hartwell Hall how it worked out for Ellis."
 
 One of the men steps up beside the desk. "I'll go with you."
 
 *goto ht_od_deal
 
 *label ht_od_call_wilf
-"Wilf, would you tell the clerks what you told me about that night?"
+"Wilf, would you tell the Hall what you told me about that night?"
 
 "Gladly. I can give them the date as well. I've still got the slip for my last week's wages."
 
@@ -1263,7 +1263,7 @@ Osbert scoops up the silver and the chime-key. "Come into the office a moment, w
 
 He shuts the door behind you. He lays the eight marks on a narrow shelf, takes two more from his purse and sets them apart.
 
-"Eight for the cellar," he says quietly. "Another two if all the clerks hear from you is that the work's done."
+"Eight for the cellar," he says quietly. "Another two if all the Hall hears from you is that the work's done."
 
 "I can speak for myself. What about the men outside?"
 
@@ -1311,7 +1311,7 @@ You pocket the silver. Osbert opens the office door and brings the chime-key bac
 
 "Did you get him to pay me for the days I'll miss?" Ellis asks.
 
-"I said I'd tell the clerks the cellar's safe. That's all."
+"I said I'd tell the Hall the cellar's safe. That's all."
 
 *if (not(ht_od_wilf_left))
   "You'll be wanting a night man," Wilf says. Osbert hands the keys to the tall man from the cranks. "I've got one."
@@ -1338,7 +1338,7 @@ Osbert puts the two marks back in his purse. "Fetch me a couple of clean slips o
 *label ht_od_hall
 "I'd like to hear you explain this at Hartwell Hall," you say.
 *if (ht_od_proof = "receipt")
-  "I've got the entry number. The clerk can ask you for the book."
+  "I've got the entry number. The recorder can ask you for the book."
 *elseif (ht_od_proof = "admission")
   "We can take both men from the cranks along. Let them give their accounts separately."
 *elseif (ht_od_proof = "witness")

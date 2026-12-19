@@ -85,13 +85,13 @@
     # The mayor's office: ${lg_hall_closed_reason}.
       *goto lg_hall_mayor_shut
   *if (lg_hall_open)
-    # Go to the clerks' counters.
+    # Go to the public counters.
       *goto lg_hall_counters
   *if (lg_hall_open)
     # Read the Contract Board. [~5 min]
       *goto lg_hall_board
   *if (not(lg_hall_open))
-    # The clerks' counters: ${lg_hall_closed_reason}.
+    # The public counters: ${lg_hall_closed_reason}.
       *goto lg_hall_counters_shut
   *if ((bty_in1 or bty_in2) or bty_in3)
     # Hand in a bounty to the Watch.
@@ -114,7 +114,7 @@
 *gosub_scene Langston/langston lg_walk_time
 [b]◈ LANGSTON HALL: CONTRACT BOARD[/b]
 *line_break
-The Contract Board hangs beside the oak doors under a painted Gault shield, a frame of dark boards ruled into columns. Every notice names its patron and carries two marks, the patron's own and the Hall's stamp pressed beside it. The clerks check each patron before they sign off, and only stamped notices stay up.
+The Contract Board hangs beside the oak doors under a painted Gault shield, a frame of dark boards ruled into columns. Every notice names its patron and carries two marks, the patron's own and the Hall's stamp pressed beside it. The hall staff check each patron before they sign off, and only stamped notices stay up.
 
 *gosub lg_hall_forecast_slip
 *gosub lg_hall_solaine_notice
@@ -145,13 +145,13 @@ The Contract Board hangs beside the oak doors under a painted Gault shield, a fr
 *comment The forecast slip: the same weather_tomorrow the calendar rolls a day ahead for the zone the player is in (the Vale's own, from Overworld WEATHER_ZONES); forecast_missed says when it did not hold.
 *label lg_hall_forecast_slip
 *if (tomorrow_severity >= 3)
-  [i]"FROM THE HALL'S CLERKS. Expect ${forecast_str} tomorrow. Keep wagons off the open road."[/i]
+  [i]"BY ORDER OF LANGSTON HALL. Expect ${forecast_str} tomorrow. Keep wagons off the open road."[/i]
 *elseif (tomorrow_severity = 2)
-  [i]"FROM THE HALL'S CLERKS. Expect ${forecast_str} tomorrow. The roads out of town will run slick."[/i]
+  [i]"BY ORDER OF LANGSTON HALL. Expect ${forecast_str} tomorrow. The roads out of town will run slick."[/i]
 *elseif (weather_tomorrow = "Fog")
-  [i]"FROM THE HALL'S CLERKS. Expect ${forecast_str} tomorrow. Keep to the road posts."[/i]
+  [i]"BY ORDER OF LANGSTON HALL. Expect ${forecast_str} tomorrow. Keep to the road posts."[/i]
 *else
-  [i]"FROM THE HALL'S CLERKS. Expect ${forecast_str} tomorrow."[/i]
+  [i]"BY ORDER OF LANGSTON HALL. Expect ${forecast_str} tomorrow."[/i]
 *if (forecast_missed)
   An older slip pinned beside it has been crossed through with a single line.
 *return
@@ -160,7 +160,7 @@ The Contract Board hangs beside the oak doors under a painted Gault shield, a fr
 *label lg_hall_counters
 [b]◈ LANGSTON HALL: THE COUNTERS[/b]
 *line_break
-The counters run along the wall beneath the notice boards, each behind its shutter and sloped writing desk. Clerks work through the open shutters, pens scratching over account sheets and bound petitions.
+The counters run along the wall beneath the notice boards, each behind its shutter and sloped writing desk. Recorders work through the open shutters, pens scratching over account sheets and bound petitions.
 
 *label lg_hall_counters_menu
 *gosub lg_hall_hours
@@ -176,10 +176,10 @@ The counters run along the wall beneath the notice boards, each behind its shutt
     *selectable_if ((((gold * 100) + (silver * 10)) + copper) >= 10) # Buy a Contractor's Insignia. [1 Silver Mark]
       *goto lg_hall_buy
   *if (not(has_hall_insignia))
-    # Ask a clerk what the Hall wants in a contractor.
+    # Ask at the counter what a Contractor's Insignia is for.
       *goto lg_hall_no_insignia
   *if (hall_gault_registered)
-    # Ask a clerk about your House Gault rank. [~5 min]
+    # Ask at the counter about your House Gault rank. [~5 min]
       *goto lg_hall_read_rank
   # Step back into the chamber.
     *goto lg_hall_front
@@ -192,7 +192,7 @@ The counters run along the wall beneath the notice boards, each behind its shutt
 *script window.Insignia.register(stats, "gault");
 [b]◈ LANGSTON HALL: THE COUNTERS[/b]
 *line_break
-You lay your Contractor's Insignia on the sloped desk at the nearest open shutter. "I'm looking for work in the Vale," you tell the clerk behind it. "Can the Hall put my name down?"
+You lay your Contractor's Insignia on the sloped desk at the nearest open shutter. "I'm looking for work in the Vale," you tell the recorder behind it. "Can the Hall put my name down?"
 
 She turns the disc over with an ink-stained finger and taps its rim with a short silver chime-key. The brass rings once, and a line of script gathers on its face.
 *if (hall_scales_registered)
@@ -218,7 +218,7 @@ You tuck the Insignia away and ask where the work gets posted. "By the doors, wh
 *line_break
 "Where do I stand with the Hall?" you ask, setting the Insignia on the desk.
 
-The clerk touches her chime-key to the brass rim. It rings once, and your rank appears beneath House Gault's horse.
+She touches her chime-key to the brass rim. It rings once, and your rank appears beneath House Gault's horse.
 
 *if (hall_jobs_gault = 0)
   "${name}," she reads. "$!{hall_insignia_rank_gault}. No work closed under the Hall's mark yet."
@@ -229,9 +229,9 @@ The clerk touches her chime-key to the brass rim. It rings once, and your rank a
   "Close ${lg_hall_jobs_left} more @{(lg_hall_jobs_left = 1) job|jobs} under the Hall's mark and I'll mark you Proven," she says. "A person who finishes what the Hall posts is worth knowing."
 *elseif (lg_hall_next = "vouched")
   *if (lg_hall_jobs_left > 0)
-    "Vouched is the next word, after ${lg_hall_jobs_left} more @{(lg_hall_jobs_left = 1) job|jobs}," she says. "Then the mayor or the steward has to stand up in front of the clerks and say your name. Work alone doesn't buy that."
+    "Vouched is the next word, after ${lg_hall_jobs_left} more @{(lg_hall_jobs_left = 1) job|jobs}," she says. "Then the mayor or the steward has to stand up in front of the Hall and say your name. Work alone doesn't buy that."
   *else
-    "You've done the work for Vouched," she says. "What's left is the mayor or the steward standing up in front of the clerks and saying your name. Ask them. I can't."
+    "You've done the work for Vouched," she says. "What's left is the mayor or the steward standing up in front of the Hall and saying your name. Ask them. I can't."
 *elseif (lg_hall_next = "commissioned")
   "Past Vouched there's one more word, and it isn't mine to give," she says. "The Countess grants it from Dunmow, by her own hand and seal."
 *else
@@ -250,7 +250,7 @@ The clerk touches her chime-key to the brass rim. It rings once, and your rank a
 *gosub_scene Langston/langston lg_walk_time
 [b]◈ LANGSTON HALL: THE COUNTERS[/b]
 *line_break
-"I need a Contractor's Insignia," you tell the clerk at the nearest open shutter. "Does the Hall sell them?"
+"I need a Contractor's Insignia," you tell the woman at the nearest open shutter. "Does the Hall sell them?"
 
 "We do." She lifts a blank brass disc out of a dish under the counter and asks your name.
 
@@ -276,25 +276,25 @@ You give it. She writes it into the air above the brass with a silver stylus. Th
 *set lg_hall_asked true
 [b]◈ LANGSTON HALL: THE COUNTERS[/b]
 *line_break
-"What does the Hall want in a contractor?" you ask the nearest clerk.
+"What's a Contractor's Insignia actually for?" you ask at the nearest open shutter.
 
 *if (lg_hall_ask_first)
-  She looks up from her sums. "A Contractor's Insignia. One Silver Mark buys the disc and gets you on our roll." She taps the sloped desk. "The Gilded Scales sell the same brass in the Reach. If you already carry a disc, bring it in and we'll register it here. Then you can read the notices and hope."
+  She looks up from her sums. "It's how realms keep track of hired hands and adventurers. You can forge a seal, buy a medal, even change your face or your whole body with magic, but you can't change the signature of your own soul. The brass binds to that. Any stranger or official can read your past jobs and who's vouched for you on the spot." She taps the sloped desk. "One Silver Mark buys a disc marked for House Gault. If you already carry one from the Gilded Scales or another realm, bring it in and we'll add our mark for free."
 *else
-  The clerk repeats the price. A Silver Mark buys a disc registered with House Gault. If you already carry one, the Hall can put its mark on it.
+  She repeats the terms. A Silver Mark buys an Insignia bound to you and marked for House Gault; if you already carry a disc from another realm, the Hall adds its mark at no charge.
 
 *goto lg_hall_counters_menu
 
 *comment The counters are shut. Text only, no time, then straight back to the menu on the same page.
 *label lg_hall_counters_shut
 *if (day_of_week = "Hallowday")
-  You rap on a shuttered counter. A Watch officer by the doors points you to the boards along the wall. The clerks are home for the rest day and will be back at their desks when the working days begin.
+  You rap on a shuttered counter. A Watch officer by the doors points you to the boards along the wall. The staff are home for the rest day and will be back at their desks when the working days begin.
 *elseif (street_life = "empty")
-  The shutters are down against the weather. A Watch officer by the doors tells you the clerks will lift them when the weather eases.
+  The shutters are down against the weather. A Watch officer by the doors tells you the shutters will stay down until the weather eases.
 *elseif (time_period = "Dusk")
-  The last shutter comes down as you reach the counter. A clerk waves you off with her pen. "Come back in the morning."
+  The last shutter comes down as you reach the counter. A scribe waves you off with her pen. "Come back in the morning."
 *else
-  The counters stand dark behind their shutters. A Watch officer at the entrance shakes his head toward the door; the clerks return with the morning.
+  The counters stand dark behind their shutters. A Watch officer at the entrance shakes his head toward the door; the desks reopen with the morning.
 
 *goto lg_hall_menu
 
@@ -313,7 +313,7 @@ You give it. She writes it into the air above the brass with a silver stylus. Th
 *if (day_of_week = "Hallowday")
   The door to the inner passage is closed. A Watch officer tells you the mayor sees no one on the rest day, and that the aide will be at his desk when the working days begin.
 *elseif (street_life = "empty")
-  The officer at the inner passage shakes his head. The mayor's door stays shut until the weather eases and the clerks lift their shutters.
+  The officer at the inner passage shakes his head. The mayor's door stays shut until the weather eases and the shutters go back up.
 *elseif (time_period = "Dusk")
   The aide is squaring the day's papers when you reach his desk. "The mayor sees no one once the shutters are down," he says. "Ask for her in the morning."
 *else
@@ -333,11 +333,11 @@ You give it. She writes it into the air above the brass with a silver stylus. Th
 *if (lg_hall_first)
   Langston Hall occupies the upper side of the market square, reached by a broad flight of shallow steps. It is not much larger than the timber-framed buildings crowded around it, but its plain dressed-stone walls are far heavier. Broad pale blocks marked with worn imperial numbers form the lowest courses; darker stone and a steep tiled roof belong to later rebuilding. A weathered carving of House Gault's arms stands above the oak doors, with a newer tablet beneath it naming this the Countess's hall in Langston.
 
-  The public chamber runs across the front of the building under dark roof beams. Benches face a long table beneath the Gault arms, where the mayor hears petitions and disputes. Along one wall, shuttered counter openings and sloped writing desks serve the town clerks. Boards beside them carry notices of court days, market tolls, road levies and militia service, each sheet bearing the mayor's mark or the Countess's seal.
+  The public chamber runs across the front of the building under dark roof beams. Benches face a long table beneath the Gault arms, where the mayor hears petitions and disputes. Along one wall, shuttered counter openings and sloped writing desks serve the town's recorders. Boards beside them carry notices of court days, market tolls, road levies and militia service, each sheet bearing the mayor's mark or the Countess's seal.
 
   Plain doors at the back lead toward the mayor's office and the record rooms. A spear rack for the Langston Watch stands beside the inner passage, close to the bell rope that climbs through the ceiling. The worn floor, orderly desks and shelves of bound accounts give the place the compact, workmanlike weight of a town governed from somewhere larger. The chamber smells of ink, hearth ash, old paper and damp wool.
 *else
-  Langston Hall's public chamber lies behind its heavy oak doors, with the town clerks' shuttered counters along one wall and the mayor's long table beneath the arms of House Gault. Benches fill the worn stone floor between them. The inner passage leads toward the mayor's office, the record rooms and the watch room, while the bell rope hangs beside its spear rack.
+  Langston Hall's public chamber lies behind its heavy oak doors, with the shuttered public counters along one wall and the mayor's long table beneath the arms of House Gault. Benches fill the worn stone floor between them. The inner passage leads toward the mayor's office, the record rooms and the watch room, while the bell rope hangs beside its spear rack.
 *return
 
 *comment ── LAYER 2: SKY ── Weather and light as experienced indoors, followed by recent-weather memory.
@@ -379,21 +379,21 @@ You give it. She writes it into the air above the brass with a silver stylus. Th
 *elseif (time_period = "Pre-Dawn")
   The counters and inner doors are shut. The hearth has burned down to a red bed, and a Watch officer stands at the entrance beneath a single wall lamp.
 *elseif (time_period = "Night")
-  The public chamber is closed for the night. Counter shutters cover the clerks' desks, the benches stand empty, and two Watch officers hold the entrance and inner passage under low lamps.
+  The public chamber is closed for the night. Counter shutters cover the writing desks, the benches stand empty, and two Watch officers hold the entrance and inner passage under low lamps.
 *elseif (time_period = "Dusk")
-  Clerks close the counter shutters one by one while the last petitioners leave the benches. Watch officers take the doors as the public business of the Hall winds down.
+  Counter shutters close one by one while the last petitioners leave the benches. Watch officers take the doors as the public business of the Hall winds down.
 *elseif (day_of_week = "Hallowday")
   The public counters are closed for the rest day. The benches and writing desks stand empty, though a Watch officer still holds the entrance and answers the bell.
 *elseif (street_life = "thin")
-  The Hall remains open through the poor weather, but only a short line waits at the counter. Damp outer layers hang from pegs near the doors, and clerks work through petitions and town accounts behind the open shutters.
+  The Hall remains open through the poor weather, but only a short line waits at the counter. Damp outer layers hang from pegs near the doors, and recorders work through petitions and town accounts behind the open shutters.
 *elseif (day_of_week = "Marketday")
-  Traders and townspeople fill the benches and writing desks. The counter line carries questions about stall places, market tolls and cart access, while clerks move account sheets through the open shutters.
+  Traders and townspeople fill the benches and writing desks. The counter line carries questions about stall places, market tolls and cart access, while bookkeepers move account sheets through the open shutters.
 *elseif (time_period = "Morning")
-  Clerks open the counter shutters and call the first petitioners from the benches. Townspeople wait with folded notices, rent questions and requests for the mayor's hearing.
+  The counter shutters lift and the first petitioners are called from the benches. Townspeople wait with folded notices, rent questions and requests for the mayor's hearing.
 *elseif (time_period = "Midday")
   Every writing desk is in use and the line at the counter reaches the benches. At the back of the line a knight stands reading a folded petition, his cloak tucked up clear of his gilded spurs.
 *else
-  The afternoon line has shortened, leaving open places on the benches while clerks sort the remaining petitions and town accounts behind the counter.
+  The afternoon line has shortened, leaving open places on the benches while scribes sort the remaining petitions and town accounts behind the counter.
 
 *if (((wol_quest_stage = "asked") or (wol_quest_stage = "offered")) or (wol_quest_stage = "active"))
   A fresh duty slate beside the watch room lists doubled patrols and the names of people questioned about the killing. Reports from the investigation are stacked apart from the ordinary town papers.
@@ -405,7 +405,7 @@ You give it. She writes it into the air above the brass with a silver stylus. Th
     *if (lg_mv = 0)
       Mayor Anathram sits at the long table beneath the Gault arms, hearing two neighbors argue over a boundary stone with her scarred hands folded, and Buttercup lies asleep beneath the table.
     *elseif (lg_mv = 1)
-      At the long table Mayor Anathram signs a stack of papers one after another, and the clerk at her elbow blots each sheet as it leaves the pen.
+      At the long table Mayor Anathram signs a stack of papers one after another, and the secretary at her elbow blots each sheet as it leaves the pen.
     *elseif (lg_mv = 2)
       Mayor Anathram stands at the long table between a miller and a carter and lets them argue until they have run out of breath.
     *else
@@ -415,5 +415,5 @@ You give it. She writes it into the air above the brass with a silver stylus. Th
 *comment ── LAYER 4: TELL ── A wisdom 13+ or outlaw reading of how the appointed government uses the room.
 *label lg_hall_tell
 *if (lg_hall_savvy)
-  You read the balance of the room quickly. The mayor's chair stands alone under House Gault's arms, facing every public bench; the clerks work behind shutters, and the passage to the watch room lies behind the mayor's table. Authority enters from the inner rooms. Everyone else comes through the same oak doors and remains in view from the moment they cross the threshold.
+  You read the balance of the room quickly. The mayor's chair stands alone under House Gault's arms, facing every public bench; the hall staff work behind shutters, and the passage to the watch room lies behind the mayor's table. Authority enters from the inner rooms. Everyone else comes through the same oak doors and remains in view from the moment they cross the threshold.
 *return

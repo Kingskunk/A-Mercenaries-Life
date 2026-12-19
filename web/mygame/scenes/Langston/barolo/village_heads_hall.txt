@@ -52,7 +52,7 @@
       # Step up to the sloped desk.
         *goto ba_hl_clerk
     *else
-      # Speak to the clerk again.
+      # Speak to the scribe again.
         *goto ba_hl_clerk
   *if (hl_head_show)
     *if (not(ba_hl_head_opened))
@@ -86,7 +86,7 @@
 *elseif (day_of_week = "Hallowday")
   The public room is closed, though the house behind it is lived in. A servant opens the door a hand's width, shakes her head toward the empty bench and closes it again.
 *else
-  A clerk is pulling the shutters across the public room's windows, and the bench by the door is already empty. The door is locked behind him.
+  A hall hand is pulling the shutters across the public room's windows, and the bench by the door is already empty. The door is locked behind him.
 
 *goto_scene Langston/barolo/barolo ba_return
 
@@ -127,9 +127,9 @@
 *comment ── LAYER 3: STREET ── The clerk, described once on first sight, and who is waiting. Nothing here names the village head or a family.
 *label ba_hl_street
 *if (hl_first)
-  A thin clerk with ink-stained fingers sits at the sloped desk, writing in the posting book without looking up.
+  A thin scribe with ink-stained fingers sits at the sloped desk, writing in the posting book without looking up.
 *else
-  The clerk writes at the sloped desk.
+  The scribe writes at the sloped desk.
 *if (day_of_week = "Marketday")
   The benches are full, and people with baskets and tools wait their turn along both walls.
 *elseif (hl_vignette = 1)
@@ -147,7 +147,7 @@
 *label ba_hl_clerk
 *if (not(ba_hl_clerk_opened))
   *set ba_hl_clerk_opened true
-  You step up to the sloped desk. The clerk finishes his line, blots it and looks up.
+  You step up to the sloped desk. The young man finishes his line, blots it and looks up.
 
   "A name, a matter, a strip," he says. "Sorry. The form wants all three before I can open the book. Well, before I can open it for you."
 
@@ -159,7 +159,7 @@
 *label ba_hl_clerk_menu
 *if (((ba_hl_asked_benches) and (ba_hl_asked_job)) and (ba_hl_asked_head))
   *line_break
-  The clerk dips his pen and goes back to his line.
+  He dips his pen and goes back to his line.
 
   *goto ba_hall_menu
 *choice
@@ -173,7 +173,7 @@
     # Ask what the village head is like to work for.
       *goto ba_hl_clerk_head
   # That's enough for now.
-    The clerk nods and dips his pen again.
+    He nods and dips his pen again.
 
     *goto ba_hall_menu
 
@@ -388,7 +388,7 @@ He picks the pen up again, and the matter is closed for now.
 *gosub_scene Langston/barolo/barolo ba_walk_time
 [b]◈ VILLAGE HALL: CONTRACT BOARD[/b]
 *line_break
-The Contract Board hangs between the entrance and the locked oak door under its shallow wooden canopy and House Gault's painted shield, its two hinged shutters folded back. The boards are ruled into three sections, each headed in the clerk's neat hand: HOUSE AND VILLAGE, PRIVATE, and PUBLIC NOTICES. Under the last two, only bare pins and pale squares on the wood show where sheets have hung.
+The Contract Board hangs between the entrance and the locked oak door under its shallow wooden canopy and House Gault's painted shield, its two hinged shutters folded back. The boards are ruled into three sections, each headed in a neat, practised hand: HOUSE AND VILLAGE, PRIVATE, and PUBLIC NOTICES. Under the last two, only bare pins and pale squares on the wood show where sheets have hung.
 *set cr_origin "nv"
 *set cr_inline true
 *goto_scene port_valen/radiant/notice_board nb_read

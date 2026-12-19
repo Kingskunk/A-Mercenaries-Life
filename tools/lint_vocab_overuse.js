@@ -80,11 +80,19 @@ const RESTRICTED_WORDS = [
   { word: 'seals', maxUses: 1 },
   { word: 'sealed', maxUses: 2 },
   { word: 'sealing', maxUses: 1 },
+  // Don't default to "clerk" for every desk, market, or barge worker (see NARRATIVE_GUIDELINES.md §4).
+  // Use role-specific words (registrar, recorder, scribe, teller, cashier, bookkeeper, usher,
+  // bailiff, weighman, purser, wharfinger, paymaster) or cut the word (pronouns, "the counter",
+  // "the desk", ambient action).
+  { word: 'clerk', maxUses: 2 },
+  { word: 'clerks', maxUses: 1 },
+  { word: 'clerical', maxUses: 1 },
 ];
 
 const WORD_GROUPS = [
   { name: 'written-record', words: ['ledger', 'tally', 'slate', 'register', 'chart', 'log', 'roster', 'tablet', 'dossier', 'manifest'] },
   { name: 'seal-cluster', words: ['seal', 'seals', 'sealed', 'sealing'] },
+  { name: 'clerk-cluster', words: ['clerk', 'clerks', 'clerical'] },
 ];
 
 let target = path.resolve(__dirname, '..', 'web', 'mygame', 'scenes');
