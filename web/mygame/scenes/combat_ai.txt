@@ -2261,6 +2261,446 @@
 *return
 
 *comment ============================================================================
+*comment SMARTER TARGETING (Phase 2, 2026-12-19, the user: "Build it this way"). A caster about to cast scores everyone its spell can reach, for that spell,
+*comment and aims at the best one. Its spell is still picked in place order and rolled against its chance once a page, as fight_pick_enemy_spell does, but
+*comment a spell now counts as worth casting when anyone in reach is worth it, not only the target its weapon picked.
+*comment   Condition spells (Hold Person, Blindness, Laughter, Ray of Enfeeblement, Cause Fear, Bane) go on the hardest hitter not already affected.
+*comment   Damage spells go on the one the spell can finish (its average roll at least their HP), otherwise the most hurt.
+*comment   Spot spells (Sleep, Faerie Fire, Web, Grease, Shatter, Ice Knife, Acid Splash) count who the spot would catch: immune or already-affected targets and
+*comment   the caster's own side are left out, and a spot that catches 2 or more beats any single target.
+*comment The two defaults (the user, 2026-12-19): a caster only weighs targets already in its reach (a ranged enemy's own weapon reach, too), so nobody walks
+*comment to reach a better one, and an enemy aims at you in a tie. A caster with someone of yours on its own tile deals with them as before, and the grease
+*comment rule (a fire spell at a greased target) keeps its own pick. The result is kept per page (combat_enemy<N>_retarget_page/_to), so a refresh aims the same.
+
+*comment Twice the hit of the target nst_kind/nst_slot, for "the hardest hitter": its weapon's die plus its bonus. For you the weapon you hold (as the
+*comment opportunity-attack weighing in combat_score_targets reads it). Into combat_ai_threat2.
+*label npc_target_threat
+*params ntt_kind ntt_slot
+*set combat_ai_threat2 0
+*if (ntt_kind = "player")
+  *temp ntt_ps 8
+  *temp ntt_pb str_mod
+  *if ((weapon_type = "finesse") or (weapon_type = "ranged"))
+    *if (weapon_type = "finesse")
+      *set ntt_ps 4
+    *if (dex_mod > ntt_pb)
+      *set ntt_pb dex_mod
+  *elseif (weapon_hands = "two_handed")
+    *set ntt_ps 12
+  *if ((fighting_style = "dueling") and (not(weapon_hands = "two_handed")))
+    *set ntt_pb + 2
+  *set combat_ai_threat2 ((ntt_ps + 1) + (2 * ntt_pb))
+*elseif (ntt_kind = "ally")
+  *temp ntt_ap (("combat_ally" & ntt_slot) & "_")
+  *set combat_ai_threat2 (({(ntt_ap & "dmg_dice_sides")} + 1) + (2 * {(ntt_ap & "dmg_bonus")}))
+*else
+  *temp ntt_ep (("combat_enemy" & ntt_slot) & "_")
+  *set combat_ai_threat2 (({(ntt_ep & "dmg_dice_sides")} + 1) + (2 * {(ntt_ep & "dmg_bonus")}))
+*return
+
+*comment Whether the ally or enemy with prefix nsoo_p would be caught by the spot spell nsoo_spell (its facts loaded): a damage spell catches anyone; a spell that
+*comment sets a condition skips one that already has it, and Sleep skips undead, constructs and the Asleep; Grease skips the Prone. Into combat_ai_spot_ok.
+*label npc_spot_one_ok
+*params nsoo_p nsoo_spell
+*set combat_ai_spot_ok true
+*if (((spell_fact_resolution = "attack") or (spell_fact_resolution = "auto")) or ((spell_fact_resolution = "save") and (spell_fact_dice_sides > 0)))
+  *return
+*if (nsoo_spell = "grease")
+  *set combat_ai_spot_ok (not({(nsoo_p & "prone")}))
+  *return
+*if (nsoo_spell = "sleep")
+  *if ((({(nsoo_p & "creature_type")} = "undead") or ({(nsoo_p & "creature_type")} = "construct")) or ({(nsoo_p & "asleep")} > 0))
+    *set combat_ai_spot_ok false
+    *return
+*if (not(spell_fact_condition = ""))
+  *gosub_scene combat_dice condition_has nsoo_p spell_fact_condition
+  *if (condition_result)
+    *set combat_ai_spot_ok false
+*return
+
+*comment How many of the other side a spot spell (nsc_spell, its facts loaded) at lane position nsc_pos would catch, for caster side nsc_caster_kind ("enemy" counts
+*comment you and the allies, "ally" counts the enemies). Its own side is never counted. Into combat_ai_spot_n.
+*label npc_spot_count
+*params nsc_caster_kind nsc_spell nsc_pos
+*set combat_ai_spot_n 0
+*temp nsc_i 1
+*if (nsc_caster_kind = "enemy")
+  *if (((not(combat_player_hidden)) and (hp_current > 0)) and (combat_lane_player_position = nsc_pos))
+    *temp nsc_pok true
+    *if (not(((spell_fact_resolution = "attack") or (spell_fact_resolution = "auto")) or ((spell_fact_resolution = "save") and (spell_fact_dice_sides > 0))))
+      *if (nsc_spell = "grease")
+        *set nsc_pok (not(combat_player_prone))
+      *elseif ((nsc_spell = "sleep") and (combat_player_asleep > 0))
+        *set nsc_pok false
+      *elseif (not(spell_fact_condition = ""))
+        *gosub_scene combat_dice condition_has "combat_player_" spell_fact_condition
+        *set nsc_pok (not(condition_result))
+    *if (nsc_pok)
+      *set combat_ai_spot_n + 1
+  *label npc_spot_count_ally_loop
+  *if (nsc_i <= combat_ally_slot_cap)
+    *temp nsc_ap (("combat_ally" & nsc_i) & "_")
+    *if (({(nsc_ap & "hp")} > 0) and ({(nsc_ap & "position")} = nsc_pos))
+      *gosub npc_spot_one_ok nsc_ap nsc_spell
+      *if (combat_ai_spot_ok)
+        *set combat_ai_spot_n + 1
+    *set nsc_i + 1
+    *goto npc_spot_count_ally_loop
+*else
+  *label npc_spot_count_enemy_loop
+  *if (nsc_i <= combat_enemy_count)
+    *temp nsc_ep (("combat_enemy" & nsc_i) & "_")
+    *if (({(nsc_ep & "hp")} > 0) and ({(nsc_ep & "position")} = nsc_pos))
+      *gosub npc_spot_one_ok nsc_ep nsc_spell
+      *if (combat_ai_spot_ok)
+        *set combat_ai_spot_n + 1
+    *set nsc_i + 1
+    *goto npc_spot_count_enemy_loop
+*return
+
+*comment The score of target nss_kind/nss_slot for spell nss_spell cast by side nss_caster_kind (higher is better; only compared within one spell). Into
+*comment combat_ai_tscore, with the reason in combat_ai_tscore_why. Fixed prefixes for you: quicktest walks every branch.
+*label npc_spell_score
+*params nss_caster_kind nss_spell nss_kind nss_slot
+*set combat_ai_tscore 0
+*set combat_ai_tscore_why ""
+*gosub_scene combat_spells spell_facts_load nss_spell
+*temp nss_hp 0
+*temp nss_max 1
+*temp nss_pos 0
+*if (nss_kind = "player")
+  *set nss_hp hp_current
+  *set nss_max hp_max
+  *set nss_pos combat_lane_player_position
+*elseif (nss_kind = "ally")
+  *temp nss_ap (("combat_ally" & nss_slot) & "_")
+  *set nss_hp {(nss_ap & "hp")}
+  *set nss_max {(nss_ap & "max_hp")}
+  *set nss_pos {(nss_ap & "position")}
+*else
+  *temp nss_ep (("combat_enemy" & nss_slot) & "_")
+  *set nss_hp {(nss_ep & "hp")}
+  *set nss_max {(nss_ep & "max_hp")}
+  *set nss_pos {(nss_ep & "position")}
+*if (nss_max < 1)
+  *set nss_max 1
+*if (((spell_fact_resolution = "attack") or (spell_fact_resolution = "auto")) or ((spell_fact_resolution = "save") and (spell_fact_dice_sides > 0)))
+  *comment Twice the spell's average roll, every dart or ray counted (Magic Missile, Scorching Ray).
+  *temp nss_avg2 ((spell_fact_dice_count * (spell_fact_dice_sides + 1)) + (2 * spell_fact_flat))
+  *if (spell_fact_projectiles > 1)
+    *set nss_avg2 (nss_avg2 * spell_fact_projectiles)
+  *temp nss_lost (((nss_max - nss_hp) * 100) / nss_max)
+  *if (nss_avg2 >= (2 * nss_hp))
+    *set combat_ai_tscore (500 + nss_lost)
+    *set combat_ai_tscore_why "it can finish them"
+  *else
+    *set combat_ai_tscore nss_lost
+    *set combat_ai_tscore_why "the most hurt"
+*else
+  *gosub npc_target_threat nss_kind nss_slot
+  *set combat_ai_tscore (100 + combat_ai_threat2)
+  *set combat_ai_tscore_why "hits hardest"
+*if (spell_fact_target = "spot")
+  *gosub npc_spot_count nss_caster_kind nss_spell nss_pos
+  *if (combat_ai_spot_n >= 2)
+    *set combat_ai_tscore + (1000 + (100 * combat_ai_spot_n))
+    *set combat_ai_tscore_why "the spot catches ${combat_ai_spot_n}"
+*return
+
+*comment An ENEMY caster's spell-first pick (see the header above). Called by combat_next_turn's enemy branch right after its weapon picked a target
+*comment (choose_melee_enemy_target / choose_ranged_enemy_target). esr_surprised: its surprised first turn, when it does nothing. On a pick it writes the
+*comment same per-slot page cache and lock as fight_pick_enemy_spell, so every later pick this page reads it, and turns the enemy to that target
+*comment (enemy_retarget_apply). With nothing worth casting at anyone it leaves both alone, so the pickers run later as before (after a step, say);
+*comment with a roll that came up short it locks "no spell" for this page.
+*label enemy_spell_retarget
+*params esr_slot esr_surprised
+*temp esr_p (("combat_enemy" & esr_slot) & "_")
+*if ({(esr_p & "retarget_page")} = page_id)
+  *gosub enemy_retarget_apply esr_slot
+  *return
+*set {(esr_p & "retarget_page")} page_id
+*set {(esr_p & "retarget_to")} (0 - 1)
+*if (esr_surprised)
+  *return
+*temp esr_pos {(esr_p & "position")}
+*if ((not(combat_player_hidden)) and ((hp_current > 0) and (combat_lane_player_position = esr_pos)))
+  *return
+*gosub ai_player_side_at esr_pos
+*if (combat_ai_own_side_here)
+  *return
+*gosub_scene combat_spells grease_at combat_lane_player_position
+*if ((combat_grease_here) and (not(combat_player_hidden)))
+  *return
+*if (not(locked_combat_enemy_cast_page_id = page_id))
+  *set combat_enemy_cast_locked_1 false
+  *set combat_enemy_cast_locked_2 false
+  *set combat_enemy_cast_locked_3 false
+  *set combat_enemy_cast_locked_4 false
+  *set combat_enemy_cast_locked_5 false
+  *set combat_enemy_cast_locked_6 false
+  *set locked_combat_enemy_cast_page_id page_id
+*temp esr_lock ("combat_enemy_cast_locked_" & esr_slot)
+*if ({esr_lock})
+  *return
+*temp esr_tier 999
+*if ({(esr_p & "weapon_type")} = "ranged")
+  *temp esr_rcls {(esr_p & "reach")}
+  *gosub_scene combat_movement combat_reach_tier esr_rcls
+  *set esr_tier combat_reach_tier_result
+*temp esr_rolled false
+*temp esr_pick_spell ""
+*temp esr_pick_place 0
+*temp esr_pick_to (0 - 1)
+*temp esr_why ""
+*temp esr_tr ""
+*temp esr_id ""
+*temp esr_chance 0
+*temp esr_best 0
+*temp esr_best_to 0
+*temp esr_best_pen 0
+*temp esr_best_why ""
+*temp esr_d 0
+*temp esr_i 1
+*temp esr_roll 0
+*temp esr_k 1
+*label esr_loop
+*if (esr_k <= 3)
+  *set esr_id {(esr_p & ("cast_spell_" & esr_k))}
+  *set esr_chance {(esr_p & ("cast_chance_" & esr_k))}
+  *if (((not(esr_id = "")) and (not(esr_id = {(esr_p & "spell_base_id")}))) and (({(esr_p & ("cast_uses_" & esr_k))} > 0) and (esr_chance > 0)))
+    *set esr_best (0 - 1)
+    *set esr_best_to (0 - 1)
+    *set esr_best_pen 0
+    *set esr_best_why ""
+    *if (not(combat_player_hidden))
+      *set esr_d (esr_pos - combat_lane_player_position)
+      *if (esr_d < 0)
+        *set esr_d (0 - esr_d)
+      *if (esr_d <= esr_tier)
+        *gosub spell_worth_casting esr_p esr_id
+        *if (combat_spell_worth_it)
+          *set esr_best_pen combat_spell_ff_penalty
+          *gosub npc_spell_score "enemy" esr_id "player" 0
+          *set esr_best combat_ai_tscore
+          *set esr_best_to 0
+          *set esr_best_why combat_ai_tscore_why
+    *set esr_i 1
+    *label esr_ally_loop
+    *if (esr_i <= combat_ally_slot_cap)
+      *if ({(("combat_ally" & esr_i) & "_hp")} > 0)
+        *set esr_d (esr_pos - {(("combat_ally" & esr_i) & "_position")})
+        *if (esr_d < 0)
+          *set esr_d (0 - esr_d)
+        *if (esr_d <= esr_tier)
+          *gosub spell_worth_casting_at_ally esr_p esr_id esr_i
+          *if (combat_spell_worth_it)
+            *temp esr_apen combat_spell_ff_penalty
+            *gosub npc_spell_score "enemy" esr_id "ally" esr_i
+            *if (combat_ai_tscore > esr_best)
+              *set esr_best combat_ai_tscore
+              *set esr_best_to esr_i
+              *set esr_best_pen esr_apen
+              *set esr_best_why combat_ai_tscore_why
+      *set esr_i + 1
+      *goto esr_ally_loop
+    *if (esr_best_to >= 0)
+      *set esr_rolled true
+      *set esr_chance (esr_chance - esr_best_pen)
+      *rand esr_roll 1 100
+      *set esr_tr "${esr_tr}${esr_id} rolled ${esr_roll} against ${esr_chance}%, "
+      *if (esr_roll <= esr_chance)
+        *set esr_pick_spell esr_id
+        *set esr_pick_place esr_k
+        *set esr_pick_to esr_best_to
+        *set esr_why esr_best_why
+        *goto esr_done
+    *elseif (combat_ai_trace)
+      *set esr_tr "${esr_tr}${esr_id} worth it at nobody in reach, "
+  *set esr_k + 1
+  *goto esr_loop
+*label esr_done
+*if ((esr_pick_spell = "") and (not(esr_rolled)))
+  *return
+*set {(esr_p & "cast_picked_spell")} esr_pick_spell
+*set {(esr_p & "cast_picked_place")} esr_pick_place
+*set {esr_lock} true
+*if (esr_pick_spell = "")
+  *if (combat_ai_trace)
+    *gosub ai_trace {(esr_p & "name")} "spell aim: ${esr_tr}so → its own attack"
+  *return
+*set {(esr_p & "retarget_to")} esr_pick_to
+*gosub enemy_retarget_apply esr_slot
+*temp esr_who "you"
+*if (esr_pick_to > 0)
+  *set esr_who {(("combat_ally" & esr_pick_to) & "_name")}
+*if (combat_ai_trace)
+  *gosub ai_trace {(esr_p & "name")} "spell aim: ${esr_tr}so → ${esr_pick_spell} at ${esr_who}, ${esr_why}"
+*if (combat_ai_explain)
+  *gosub_scene combat_spells spell_facts_load esr_pick_spell
+  *temp esr_name {(esr_p & "name")}
+  [b][🧠 ${esr_name} aims ${spell_fact_name} at ${esr_who}: ${esr_why}][/b]
+  *line_break
+*return
+
+*comment Turns enemy slot era_slot to its spell-first target for this page (combat_enemy<N>_retarget_to): you, or an ally (shot at, or Engaged with, or closed on
+*comment from where it stands, as choose_melee_enemy_target sorts it), and records it as its current target. -1 leaves its own pick.
+*label enemy_retarget_apply
+*params era_slot
+*temp era_p (("combat_enemy" & era_slot) & "_")
+*temp era_to {(era_p & "retarget_to")}
+*if (era_to < 0)
+  *return
+*set combat_intercepting_ally 0
+*set combat_enemy_goal_ally 0
+*if (not({(era_p & "target_page")} = page_id))
+  *set {(era_p & "prev_target_kind")} {(era_p & "target_kind")}
+  *set {(era_p & "prev_target_slot")} {(era_p & "target_slot")}
+  *set {(era_p & "target_page")} page_id
+*set {(era_p & "target_kind")} "player"
+*set {(era_p & "target_slot")} 0
+*if (era_to > 0)
+  *set {(era_p & "target_kind")} "ally"
+  *set {(era_p & "target_slot")} era_to
+  *temp era_d ({(era_p & "position")} - {(("combat_ally" & era_to) & "_position")})
+  *if (era_d < 0)
+    *set era_d (0 - era_d)
+  *if (({(era_p & "weapon_type")} = "ranged") or (era_d <= 0))
+    *set combat_intercepting_ally era_to
+  *else
+    *set combat_enemy_goal_ally era_to
+*return
+
+*comment An ALLY caster's spell-first pick, the twin of enemy_spell_retarget: called by combat_next_turn's ally branch right after select_ally_attack_target,
+*comment before fight_pick_ally_cast_spell. It weighs every living enemy its spells reach (the foe it already chose wins a tie) and writes the ally's own page
+*comment cache and lock, so fight_pick_ally_cast_spell reads its pick. Not while you have given it a target (the Focus stance with your pick), in the Guard or Hold
+*comment stances, with a foe on its own tile, or with its foe in Grease (the grease rule keeps its own pick).
+*label ally_spell_retarget
+*params asr_slot
+*temp asr_p (("combat_ally" & asr_slot) & "_")
+*if ({(asr_p & "retarget_page")} = page_id)
+  *gosub ally_retarget_apply asr_slot
+  *return
+*set {(asr_p & "retarget_page")} page_id
+*set {(asr_p & "retarget_to")} 0
+*if (combat_active_target <= 0)
+  *return
+*temp asr_stance {(asr_p & "stance")}
+*if (((combat_player_chosen_target > 0) and (asr_stance = "focus")) or ((asr_stance = "guard") or (asr_stance = "hold")))
+  *return
+*gosub combat_ai_ally_cornered asr_slot
+*if (combat_ally_cornered)
+  *return
+*temp asr_cur combat_active_target
+*temp asr_cpos {(("combat_enemy" & asr_cur) & "_position")}
+*gosub_scene combat_spells grease_at asr_cpos
+*if (combat_grease_here)
+  *return
+*if (not(locked_combat_ally_cast_page_id = page_id))
+  *set combat_ally_cast_locked_1 false
+  *set combat_ally_cast_locked_2 false
+  *set combat_ally_cast_locked_3 false
+  *set combat_ally_cast_locked_4 false
+  *set locked_combat_ally_cast_page_id page_id
+*temp asr_lock ("combat_ally_cast_locked_" & asr_slot)
+*if ({asr_lock})
+  *return
+*temp asr_rolled false
+*temp asr_pick_spell ""
+*temp asr_pick_place 0
+*temp asr_pick_to 0
+*temp asr_why ""
+*temp asr_tr ""
+*temp asr_id ""
+*temp asr_chance 0
+*temp asr_best 0
+*temp asr_best_to 0
+*temp asr_best_why ""
+*temp asr_e 1
+*temp asr_roll 0
+*temp asr_k 1
+*label asr_loop
+*if (asr_k <= 3)
+  *set asr_id {(asr_p & ("cast_spell_" & asr_k))}
+  *set asr_chance {(asr_p & ("cast_chance_" & asr_k))}
+  *if ((not(asr_id = "")) and (({(asr_p & ("cast_uses_" & asr_k))} > 0) and (asr_chance > 0)))
+    *set asr_best (0 - 1)
+    *set asr_best_to 0
+    *set asr_best_why ""
+    *comment The foe it already chose first, so it wins a tie.
+    *gosub spell_worth_casting_at_enemy asr_p asr_id asr_cur
+    *if (combat_spell_worth_it)
+      *gosub npc_spell_score "ally" asr_id "enemy" asr_cur
+      *set asr_best combat_ai_tscore
+      *set asr_best_to asr_cur
+      *set asr_best_why combat_ai_tscore_why
+    *set asr_e 1
+    *label asr_enemy_loop
+    *if (asr_e <= combat_enemy_count)
+      *if ((not(asr_e = asr_cur)) and ({(("combat_enemy" & asr_e) & "_hp")} > 0))
+        *gosub spell_worth_casting_at_enemy asr_p asr_id asr_e
+        *if (combat_spell_worth_it)
+          *gosub npc_spell_score "ally" asr_id "enemy" asr_e
+          *if (combat_ai_tscore > asr_best)
+            *set asr_best combat_ai_tscore
+            *set asr_best_to asr_e
+            *set asr_best_why combat_ai_tscore_why
+      *set asr_e + 1
+      *goto asr_enemy_loop
+    *if (asr_best_to > 0)
+      *set asr_rolled true
+      *rand asr_roll 1 100
+      *set asr_tr "${asr_tr}${asr_id} rolled ${asr_roll} against ${asr_chance}%, "
+      *if (asr_roll <= asr_chance)
+        *set asr_pick_spell asr_id
+        *set asr_pick_place asr_k
+        *set asr_pick_to asr_best_to
+        *set asr_why asr_best_why
+        *goto asr_done
+    *elseif (combat_ai_trace)
+      *set asr_tr "${asr_tr}${asr_id} worth it at no foe in reach, "
+  *set asr_k + 1
+  *goto asr_loop
+*label asr_done
+*if ((asr_pick_spell = "") and (not(asr_rolled)))
+  *return
+*set {(asr_p & "cast_picked_spell")} asr_pick_spell
+*set {(asr_p & "cast_picked_place")} asr_pick_place
+*set {asr_lock} true
+*if (asr_pick_spell = "")
+  *if (combat_ai_trace)
+    *gosub ai_trace {(asr_p & "name")} "spell aim: ${asr_tr}so → attack"
+  *return
+*set {(asr_p & "retarget_to")} asr_pick_to
+*gosub ally_retarget_apply asr_slot
+*temp asr_who {(("combat_enemy" & asr_pick_to) & "_name")}
+*if (combat_ai_trace)
+  *gosub ai_trace {(asr_p & "name")} "spell aim: ${asr_tr}so → ${asr_pick_spell} at ${asr_who}, ${asr_why}"
+*if (combat_ai_explain)
+  *gosub_scene combat_spells spell_facts_load asr_pick_spell
+  *temp asr_name {(asr_p & "name")}
+  [b][🧠 ${asr_name} aims ${spell_fact_name} at ${asr_who}: ${asr_why}][/b]
+  *line_break
+*return
+
+*comment Turns ally slot ara_slot to its spell-first foe for this page (combat_ally<N>_retarget_to; 0 keeps its own pick), as select_ally_attack_target turns it.
+*label ally_retarget_apply
+*params ara_slot
+*temp ara_p (("combat_ally" & ara_slot) & "_")
+*temp ara_to {(ara_p & "retarget_to")}
+*if ((ara_to <= 0) or (ara_to = combat_active_target))
+  *return
+*set combat_active_target ara_to
+*gosub_scene combat fight_sync_target_in
+*gosub combat_ai_reseed_ally_range ara_slot ara_to
+*if (not({(ara_p & "target_page")} = page_id))
+  *set {(ara_p & "prev_target_kind")} {(ara_p & "target_kind")}
+  *set {(ara_p & "prev_target_slot")} {(ara_p & "target_slot")}
+  *set {(ara_p & "target_page")} page_id
+*set {(ara_p & "target_kind")} "enemy"
+*set {(ara_p & "target_slot")} ara_to
+*return
+
+*comment ============================================================================
 *comment CORNERED RETREAT / SLIP-PAST PICKER (2026-12-13, the user): picks an escape tile for a cornered ranged
 *comment enemy or ally. Tries the ordinary step back first (in bounds, legal capacity, no living opponent standing
 *comment on that tile). If pinned at the edge of the lane (or blocked behind by a full chokepoint or another foe),

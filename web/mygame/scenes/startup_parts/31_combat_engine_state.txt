@@ -468,6 +468,39 @@
 *create combat_npc_bolt_dropped false
 *comment Set by ally_try_heal: the heal took this ally's action (Cure Wounds), so it does nothing else this turn.
 *create combat_ally_heal_took_action false
+*comment SMARTER TARGETING (Phase 2, 2026-12-19): a caster's spell-first target pick for this page (combat_ai enemy_spell_retarget / ally_spell_retarget), kept so a
+*comment refreshed page aims the same way. _page is the page it was made on; _to is the target: for an enemy 0 = you, 1-4 = that ally, -1 = it kept its own pick;
+*comment for an ally the enemy slot, 0 = it kept its own pick.
+*create combat_enemy0_retarget_page 0
+*create combat_enemy0_retarget_to 0
+*create combat_enemy1_retarget_page 0
+*create combat_enemy1_retarget_to 0
+*create combat_enemy2_retarget_page 0
+*create combat_enemy2_retarget_to 0
+*create combat_enemy3_retarget_page 0
+*create combat_enemy3_retarget_to 0
+*create combat_enemy4_retarget_page 0
+*create combat_enemy4_retarget_to 0
+*create combat_enemy5_retarget_page 0
+*create combat_enemy5_retarget_to 0
+*create combat_enemy6_retarget_page 0
+*create combat_enemy6_retarget_to 0
+*create combat_ally0_retarget_page 0
+*create combat_ally0_retarget_to 0
+*create combat_ally1_retarget_page 0
+*create combat_ally1_retarget_to 0
+*create combat_ally2_retarget_page 0
+*create combat_ally2_retarget_to 0
+*create combat_ally3_retarget_page 0
+*create combat_ally3_retarget_to 0
+*create combat_ally4_retarget_page 0
+*create combat_ally4_retarget_to 0
+*comment Scratch for the spell-first pick (combat_ai npc_spell_score and its helpers): a target's score and reason, twice its hit, and a spot's catch.
+*create combat_ai_tscore 0
+*create combat_ai_tscore_why ""
+*create combat_ai_threat2 0
+*create combat_ai_spot_n 0
+*create combat_ai_spot_ok false
 *comment Set by enemy_try_heal: the heal took this enemy's action (Cure Wounds), so it makes no attack.
 *create combat_enemy_heal_took_action false
 *comment ENEMY REACTIONS AND WARDS (3.9a 4c/4d, 2026-11-19): Shield (+5 AC until its next turn, kept per page for a refresh), Absorb Elements (the type it resists until its next turn), Blade Ward (attack rolls against it lose 1d4 until its next turn).

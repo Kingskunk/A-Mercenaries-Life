@@ -15103,6 +15103,10 @@ ${fes_banner}
       *gosub_scene combat_ai choose_melee_enemy_target cnt_slot
     *else
       *gosub_scene combat_ai choose_ranged_enemy_target cnt_slot
+    *comment SMARTER TARGETING (Phase 2, 2026-12-19): a caster with a spell to cast aims it at whoever suits that spell best in its reach, you or an ally
+    *comment (combat_ai enemy_spell_retarget), and turns to that target. Its pick is cached for the casting branches below.
+    *temp cnt_sr_surprised ((combat_player_surprise) and ({("combat_turn_first_pass_" & combat_current_turn_index)}))
+    *gosub_scene combat_ai enemy_spell_retarget cnt_slot cnt_sr_surprised
     *comment Surprise round (5e RAW: a surprised creature takes no action and no move on its first turn in the
     *comment order). combat_turn_first_pass_* (startup.txt) tracks whether THIS queue position has ever dispatched
     *comment before -- read once, then cleared unconditionally, so an enemy that wins this check only loses its
@@ -16263,6 +16267,9 @@ ${fes_banner}
               *line_break
     *else
       *gosub_scene combat_ai select_ally_attack_target cnt_slot
+      *comment SMARTER TARGETING (Phase 2, 2026-12-19): an ally caster aims its spell at the foe that suits it best (combat_ai ally_spell_retarget); fight_pick_ally_cast_spell reads its pick.
+      *if (combat_active_target > 0)
+        *gosub_scene combat_ai ally_spell_retarget cnt_slot
       *if (combat_active_target > 0)
         *comment Stored durably (not just left in the shared/transient combat_active_target) so
         *comment find_intercepting_ally can still tell, on a LATER turn (this enemy's, possibly several turn-order

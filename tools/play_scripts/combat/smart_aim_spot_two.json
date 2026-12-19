@@ -1,0 +1,53 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 120,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_ai_explain": true,
+    "combat_lib_1": "hedge_mage",
+    "combat_enemy_range": 2,
+    "combat_enemy_cast_uses_1_override": 1,
+    "combat_enemy_cast_chance_1_override": 100,
+    "combat_enemy_cast_spell_1_override": "sleep",
+    "combat_enemy_cast_dc_override": 25,
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_range": 1,
+    "combat_ally_lib_2": "guard",
+    "combat_ally2_range": 1
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_ally1_asleep",
+    "combat_ally2_asleep",
+    "combat_player_drowsy"
+  ],
+  "seed": 6006,
+  "_why": "Smarter targeting: a spot spell counts who it would catch. The two guards share a tile and you stand apart, so the hedge-mage's Sleep goes on their spot and catches both.",
+  "expect": {
+    "vars": {
+      "combat_ally1_asleep": 9,
+      "combat_ally2_asleep": 9,
+      "combat_player_drowsy": 0
+    },
+    "text": [
+      "Hedge-Mage aims Sleep at Guard: the spot catches 2",
+      "Guard falls Asleep"
+    ],
+    "noText": [
+      "You are Drowsy"
+    ]
+  }
+}

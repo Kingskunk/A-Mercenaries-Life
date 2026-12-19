@@ -258,7 +258,17 @@ The designer's rules for this pass: no 3rd-level spells yet (Fireball, Hypnotic 
 - Four scripts (`npc_spell_witch_bolt_*`, `ally_caster_witch_bolt`); test_combat_vfx.js covers two.
 - Seen, not changed: an ally's damage spell shows its visual twice for one cast (`resolve_ally_cast_damage`'s own call and `CombatAudio.attack`'s).
 
-**Still to do in Phase 2:** smarter targeting (plan first, the designer's next pick); then Cloud of Daggers; then Heat Metal and Command. Questions 5 to 7 above are still open.
+**Smarter targeting (the designer: "Build it this way", 2026-12-19; the two defaults stand: casters only weigh targets already in reach, and an enemy aims at you in a tie):**
+
+- **Spell first** (`enemy_spell_retarget`, `ally_spell_retarget`, combat_ai.txt). After its weapon picks a target, a caster goes through its spells in place order, as the pickers do. For each one with uses and chance left it scores everyone the spell can reach and the worth checks pass for, then rolls the chance once against the best. On a hit it writes the same per-slot page cache and lock as `fight_pick_enemy_spell` / `fight_pick_ally_cast_spell` and turns to that target (`enemy_retarget_apply`, `ally_retarget_apply`), so every later pick on the page reads it. Kept per page (`combat_<side>N_retarget_page` / `_to`) so a refresh aims the same.
+- **Scores** (`npc_spell_score`, only compared within one spell): a condition spell goes on the hardest hitter (twice the target's weapon hit, `npc_target_threat`); a damage spell goes on one it can finish (its average roll, every dart or ray counted, at least their HP), otherwise the most hurt. A spot spell (Sleep, Faerie Fire, Web, Grease, Shatter, Ice Knife, Acid Splash) counts who the spot catches (`npc_spot_count`): the caster's own side, those already affected, Sleep's undead, constructs and sleepers, and Grease's Prone are left out, and a spot that catches 2 or more beats any single target.
+- **Who it weighs:** an enemy weighs you and every living ally (a ranged enemy only those within its own weapon reach too); an ally weighs every living foe, the one it chose winning a tie. You are weighed first and a later target must score higher, so a tie goes to you.
+- **Left as it was:** an enemy with someone of yours on its own tile, or an ally with a foe on its tile; an ally you have given a target (Focus with your pick), or in Guard or Hold; the grease rule (a fire spell at a greased target keeps its own pick); a caster's surprised first turn. With nothing worth casting at anyone it leaves both alone, so the pickers run later as before (after a step, say); with a roll that came up short it locks "no spell" for the page.
+- `combat_ai_explain` prints "[🧠 X aims Spell at Y: reason]"; `combat_ai_trace` logs the rolls.
+- Eight scripts (`smart_aim_*`). Five older scripts aimed at the guard only because it was the weapon's pick; you hit harder, so they now set the guard to strength 20 and you to no fighting style (`npc_spell_at_ally_hold_person`, `npc_spell_hideous_laughter_at_ally`, `npc_spell_ray_of_enfeeblement_at_ally`, `ai_conc_ally_weighs_concentrator`, with their new counts), or take a new seed (`npc_spell_sleep_ally_wakes_player`).
+- Seen, not changed: your threat is read from the weapon you hold, not your spells; the average damage leaves out a caster's modifier and cantrip scaling; cones and Arms of Hadar are scored like any damage spell at the mark.
+
+**Still to do in Phase 2:** Cloud of Daggers; then Heat Metal and Command. Questions 5 to 7 above are still open.
 
 ---
 

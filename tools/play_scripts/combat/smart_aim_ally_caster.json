@@ -1,0 +1,48 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 120,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_ai_explain": true,
+    "combat_lib_1": "swordsman",
+    "combat_lib_2": "swordsman",
+    "combat_enemy_range": 2,
+    "combat_enemy_strength_override": 20,
+    "combat_enemy_name_override": "Swordsman Captain",
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_range": 2,
+    "combat_ally_cast_spell_1_override": "hold_person",
+    "combat_ally_cast_uses_1_override": 1,
+    "combat_ally_cast_chance_1_override": 100,
+    "combat_ally_cast_dc_override": 25
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_enemy1_paralyzed",
+    "combat_enemy2_paralyzed"
+  ],
+  "seed": 6008,
+  "_why": "Smarter targeting, the allies' side: the guard's Hold Person goes on the hardest-hitting foe. The captain (strength 20) out-hits the other swordsman its weapon picked, so the spell goes on the captain.",
+  "expect": {
+    "text": [
+      "Guard aims Hold Person at Swordsman Captain: hits hardest",
+      "Swordsman Captain is Paralyzed"
+    ],
+    "noText": [
+      "Swordsman is Paralyzed"
+    ]
+  }
+}

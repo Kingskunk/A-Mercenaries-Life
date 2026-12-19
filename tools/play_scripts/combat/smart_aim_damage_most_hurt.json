@@ -1,0 +1,44 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 120,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_ai_explain": true,
+    "combat_lib_1": "hedge_mage",
+    "combat_enemy_range": 2,
+    "combat_enemy_cast_uses_1_override": 1,
+    "combat_enemy_cast_chance_1_override": 100,
+    "combat_enemy_cast_spell_1_override": "magic_missile",
+    "combat_ally_lib_1": "archer",
+    "combat_ally1_range": 2,
+    "combat_ally1_max_hp_override": 40,
+    "combat_ally1_hp_override": 30
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_ally1_hp"
+  ],
+  "seed": 6004,
+  "_why": "Smarter targeting: with nobody it can finish, a damage spell goes on the most hurt. The archer is down a quarter of its HP and you are unhurt, so Magic Missile goes at the archer.",
+  "expect": {
+    "vars": {
+      "combat_ally1_hp": 22
+    },
+    "text": [
+      "Hedge-Mage aims Magic Missile at Archer: the most hurt"
+    ]
+  }
+}

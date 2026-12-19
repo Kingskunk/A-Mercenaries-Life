@@ -1,0 +1,48 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 120,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_ai_explain": true,
+    "combat_lib_1": "hedge_mage",
+    "combat_enemy_range": 2,
+    "combat_enemy_cast_uses_1_override": 1,
+    "combat_enemy_cast_chance_1_override": 100,
+    "combat_enemy_cast_spell_1_override": "blindness",
+    "combat_enemy_cast_dc_override": 25,
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_range": 2,
+    "combat_ally1_strength_override": 20,
+    "fighting_style": "none"
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_ally1_blinded",
+    "combat_player_blinded"
+  ],
+  "seed": 6001,
+  "_why": "Smarter targeting (Phase 2, NPC_SPELLS_HANDOFF.md): a condition spell goes on the hardest hitter. The guard (strength 20) out-hits you (no fighting style), so the hedge-mage's Blindness goes on the guard.",
+  "expect": {
+    "vars": {
+      "combat_ally1_blinded": 9,
+      "combat_player_blinded": 0
+    },
+    "text": [
+      "Hedge-Mage aims Blindness at Guard: hits hardest",
+      "Guard is Blinded"
+    ]
+  }
+}
