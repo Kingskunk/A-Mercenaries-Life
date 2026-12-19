@@ -9,7 +9,7 @@
   "requireNoDeadSpace": true,
   "seed": 7,
   "preset": "Cadre Combat Skald",
-  "_why": "Heat Metal (2026-12-09, 2024 rules): a bard heats a wight's blade (an armed undead carries metal): 2d8 fire and a Constitution save, a failure gives disadvantage on its next attack; on the next turn Reapply Heat Metal burns it again as a bonus action.",
+  "_why": "Heat Metal: only a foe in full metal (heavy) armour counts as metal, and no enemy type sets that flag yet. A bard facing a wight (an armed undead, no metal armour) is not offered Heat Metal: no slot spent, no concentration.",
   "stats": {
     "hp_current": 80,
     "hp_max": 80,
@@ -27,13 +27,7 @@
   },
   "steps": [
     {
-      "pick": "[Heat Metal: 2nd level]"
-    },
-    {
-      "pick": "End your turn"
-    },
-    {
-      "pick": "[Reapply Heat Metal]"
+      "absent": "[Heat Metal: 2nd level]"
     }
   ],
   "watch": [
@@ -42,5 +36,11 @@
     "heat_metal_target",
     "combat_enemy1_hp",
     "combat_player_bonus_left"
-  ]
+  ],
+  "expect": {
+    "vars": {
+      "spell_slots_2": 2,
+      "combat_player_concentrating": "none"
+    }
+  }
 }

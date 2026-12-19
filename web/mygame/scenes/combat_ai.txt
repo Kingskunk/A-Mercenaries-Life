@@ -1919,6 +1919,27 @@
 *comment Witch Bolt (Phase 2, 2026-12-19): not cast again while its arc holds; the zap is free.
 *if ((swc_spell_id = "witch_bolt") and ({(swc_caster_prefix & "concentrating")} = "witch_bolt"))
   *return
+*comment CLOUD OF DAGGERS (Phase 2, 2026-12-19): not cast again while its blades stand (it moves them instead), nor with no terrain slot free, nor where its own
+*comment side stands or blades already spin, and only while the player is seen and in the spell's reach.
+*if (swc_spell_id = "cloud_of_daggers")
+  *if (((not(spell_fact_npc_lines)) or (combat_player_hidden)) or ({(swc_caster_prefix & "concentrating")} = "cloud_of_daggers"))
+    *return
+  *gosub_scene combat_spells zone_slot_free
+  *if (not(combat_zone_slot_free))
+    *return
+  *gosub ai_own_side_at combat_lane_player_position
+  *if (combat_ai_own_side_here)
+    *return
+  *gosub_scene combat_spells npc_daggers_at combat_lane_player_position
+  *if (not(combat_npc_daggers_owner = ""))
+    *return
+  *gosub_scene combat_dice condition_has swc_caster_prefix "blinded"
+  *if (condition_result)
+    *return
+  *gosub_scene combat_movement combat_reach_tier spell_fact_reach
+  *if (combat_enemy_range <= combat_reach_tier_result)
+    *set combat_spell_worth_it true
+  *return
 *comment A patch spell is not laid where its own side stands (ai_own_side_at).
 *if ((swc_spell_id = "web") or (swc_spell_id = "grease"))
   *gosub ai_own_side_at combat_lane_player_position
@@ -2101,6 +2122,23 @@
   *return
 *if ((swce_spell_id = "witch_bolt") and ({(swce_caster_prefix & "concentrating")} = "witch_bolt"))
   *return
+*comment CLOUD OF DAGGERS (Phase 2, 2026-12-19), as at the player (spell_worth_casting): not again while its blades stand, not with no terrain slot free,
+*comment and not on a spot where the player or a living ally stands or blades already spin.
+*if (swce_spell_id = "cloud_of_daggers")
+  *if ({(swce_caster_prefix & "concentrating")} = "cloud_of_daggers")
+    *return
+  *gosub_scene combat_spells zone_slot_free
+  *if (not(combat_zone_slot_free))
+    *return
+  *temp swce_dpos {(swce_ep & "position")}
+  *if (combat_lane_player_position = swce_dpos)
+    *return
+  *gosub ai_player_side_at swce_dpos
+  *if (combat_ai_own_side_here)
+    *return
+  *gosub_scene combat_spells npc_daggers_at swce_dpos
+  *if (not(combat_npc_daggers_owner = ""))
+    *return
 *if ((spell_fact_only_type = "humanoid") and (not({(swce_ep & "creature_type")} = "humanoid")))
   *return
 *temp swce_d ({(swce_caster_prefix & "position")} - {(swce_ep & "position")})
@@ -2108,6 +2146,10 @@
   *set swce_d (0 - swce_d)
 *gosub_scene combat_movement combat_reach_tier spell_fact_reach
 *if (swce_d > combat_reach_tier_result)
+  *return
+*if (swce_spell_id = "cloud_of_daggers")
+  *gosub_scene combat_dice condition_has swce_caster_prefix "blinded"
+  *set combat_spell_worth_it (not(condition_result))
   *return
 *comment GREASE (3.9a): worth it at a foe that is not Prone and has no patch under it, while the caster can see and none of its own side stands there (below).
 *if (swce_spell_id = "grease")
@@ -2158,6 +2200,20 @@
 *gosub_scene combat_spells spell_facts_load swca_spell_id
 *if ((swca_spell_id = "witch_bolt") and ({(swca_caster_prefix & "concentrating")} = "witch_bolt"))
   *return
+*comment CLOUD OF DAGGERS (Phase 2, 2026-12-19), as at the player (spell_worth_casting): at the ally's spot.
+*if (swca_spell_id = "cloud_of_daggers")
+  *if ({(swca_caster_prefix & "concentrating")} = "cloud_of_daggers")
+    *return
+  *gosub_scene combat_spells zone_slot_free
+  *if (not(combat_zone_slot_free))
+    *return
+  *temp swca_dpos {(swca_ap & "position")}
+  *gosub ai_own_side_at swca_dpos
+  *if (combat_ai_own_side_here)
+    *return
+  *gosub_scene combat_spells npc_daggers_at swca_dpos
+  *if (not(combat_npc_daggers_owner = ""))
+    *return
 *comment Hold Person only at an ally of its type (humanoid, apply_ally_type) (3.9a 5).
 *if ((not(spell_fact_npc_lines)) or ((not(spell_fact_only_type = "")) and (not({(swca_ap & "creature_type")} = spell_fact_only_type))))
   *return
@@ -2166,6 +2222,10 @@
   *set swca_d (0 - swca_d)
 *gosub_scene combat_movement combat_reach_tier spell_fact_reach
 *if (swca_d > combat_reach_tier_result)
+  *return
+*if (swca_spell_id = "cloud_of_daggers")
+  *gosub_scene combat_dice condition_has swca_caster_prefix "blinded"
+  *set combat_spell_worth_it (not(condition_result))
   *return
 *temp swca_dmg (((spell_fact_resolution = "attack") or (spell_fact_resolution = "auto")) or ((spell_fact_resolution = "save") and (spell_fact_dice_sides > 0)))
 *if (swca_dmg)
@@ -2384,7 +2444,8 @@
   *set nss_pos {(nss_ep & "position")}
 *if (nss_max < 1)
   *set nss_max 1
-*if (((spell_fact_resolution = "attack") or (spell_fact_resolution = "auto")) or ((spell_fact_resolution = "save") and (spell_fact_dice_sides > 0)))
+*comment Cloud of Daggers (Phase 2, 2026-12-19) is scored as damage (its 4d4 cut) and always by its spot, below.
+*if ((((spell_fact_resolution = "attack") or (spell_fact_resolution = "auto")) or ((spell_fact_resolution = "save") and (spell_fact_dice_sides > 0))) or (nss_spell = "cloud_of_daggers"))
   *comment Twice the spell's average roll, every dart or ray counted (Magic Missile, Scorching Ray).
   *temp nss_avg2 ((spell_fact_dice_count * (spell_fact_dice_sides + 1)) + (2 * spell_fact_flat))
   *if (spell_fact_projectiles > 1)
@@ -2400,7 +2461,13 @@
   *gosub npc_target_threat nss_kind nss_slot
   *set combat_ai_tscore (100 + combat_ai_threat2)
   *set combat_ai_tscore_why "hits hardest"
-*if (spell_fact_target = "spot")
+*comment Cloud of Daggers goes where the spot catches the most of the other side (the worth checks have already left out a spot with its own side on it).
+*if (nss_spell = "cloud_of_daggers")
+  *gosub npc_spot_count nss_caster_kind nss_spell nss_pos
+  *set combat_ai_tscore + (1000 * combat_ai_spot_n)
+  *if (combat_ai_spot_n >= 2)
+    *set combat_ai_tscore_why "the spot catches ${combat_ai_spot_n}"
+*elseif (spell_fact_target = "spot")
   *gosub npc_spot_count nss_caster_kind nss_spell nss_pos
   *if (combat_ai_spot_n >= 2)
     *set combat_ai_tscore + (1000 + (100 * combat_ai_spot_n))

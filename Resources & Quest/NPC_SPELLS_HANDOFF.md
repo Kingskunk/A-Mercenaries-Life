@@ -277,7 +277,19 @@ The designer's rules for this pass: no 3rd-level spells yet (Fireball, Hypnotic 
 - Scripts: `formation_back_line`, `formation_engaged_and_set`, `ally_spread_out`, `ally_spread_hold_stance`, `ally_heal_cure_wounds_steps_over`, `ally_heal_attack_wins`; the six older `ally_heal_*` scripts rebuilt for the danger rule. Ten older scripts that relied on an ally's old spot keep it through `combat_allyN_start_band`.
 - Seen, not changed: enemy healers (`enemy_try_heal`) still heal below half HP; the danger test counts one weapon hit per foe (no extra attacks, no spells); an ally's attack-can-drop test does not steer which foe its attack then picks.
 
-**Still to do in Phase 2:** Cloud of Daggers; then Heat Metal and Command. Questions 5 to 7 above are still open.
+**Cloud of Daggers (2026-12-19):**
+
+- **The piece:** an enemy's or ally's cast (`resolve_npc_cast_daggers`, combat_spells.txt) lays a "daggers" piece on the target's spot, owned by the caster (`combat_terrainN_owner` = its prefix), for its 1 minute (10 rounds), and the caster concentrates. The blades cut the target at once: 4d4 slashing, through its defenses, a foe's Undead Fortitude and the concentration saves. A caster keeps one piece: casting again moves it.
+- **Cuts:** a creature of any side that steps into an NPC's blades (`player_step_in_check`, `enemy_step_in_check`, `ally_step_in_check`) or ends its turn in them (`fight_end_player_turn`, the enemy and ally turn tails) takes 4d4, once a turn (`combat_daggers_cut_key`). An enemy that walked in on its turn gets the "steps in" line, not "still caught". Second person at you, third person at anyone else. The cut can drop you (fight_player_died / fight_rescued), an ally (down) or a foe (the win check).
+- **Moving it** (`npc_daggers_move`, the caster's bonus action at the start of its turn, after a Witch Bolt zap; not on a turn it healed): when none of its targets is still in its blades, it sends them onto the best spot in medium reach with none of its own side (`npc_spot_count`), an enemy weighing you first. It keeps the time left. Kept per caster per page (`_dmove_page` / `_banner` / `_killed`).
+- **Owners:** `concentration_end` now clears only the caster's own daggers, stinking cloud and Hunger of Hadar pieces (no longer every piece of that type). `zone_owned` checks one, and `concentration_reconcile` ends an NPC's concentration when its piece is gone (timed out). The player's own Cloud of Daggers and its Move only touch the player's piece.
+- **AI:** cast only with a free terrain slot (four, shared; full = no cast), none of the caster's side on the spot, no NPC blades there already, not blinded, the target in reach, and not already holding its own. Scored as damage plus 1000 for each one the spot catches (`npc_spell_score`), so a crowded spot wins.
+- Scripts: `npc_spell_cloud_of_daggers_at_player`, `npc_spell_cloud_of_daggers_moves`, `ally_caster_cloud_of_daggers`; test_combat_vfx.js covers all three.
+- Seen, not changed: a caster's movement does not avoid its own blades. Melee or dashing casters (the hedge-mage closing on you, a guard closing on the archer) walk into them, cut themselves and often lose concentration or die. A balk like `combat_ai_web_balk` would fix it. Where two NPC clouds share a spot, only the first cuts. Only the target is cut when the blades appear, not others already on the spot.
+
+**Heat Metal and Shocking Grasp metal (the designer, 2026-12-19: only full metal (heavy) armour counts as metal):** your own Heat Metal takes a foe only with its `metal_armor` flag (no type sets it yet, so it has no target for now); an enemy's Shocking Grasp has metal advantage only against plate harness, ring mail, chain mail and splint mail. `heat_metal_burn_and_reapply` and `heat_metal_scroll_read` now prove the spell is not offered; `npc_spell_shocking_grasp_metal_armor` uses chain mail, and `npc_spell_shocking_grasp_medium_armor_no_advantage` is new.
+
+**Still to do in Phase 2:** Heat Metal (NPC casts), then Command. Questions 5 to 7 above are still open.
 
 ---
 

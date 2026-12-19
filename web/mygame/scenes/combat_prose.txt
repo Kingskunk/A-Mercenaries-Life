@@ -1323,6 +1323,21 @@
   *gosub flavor_npc_sleep
 *elseif (fncs_id = "ray_of_enfeeblement")
   *gosub flavor_npc_ray_of_enfeeblement
+*elseif (fncs_id = "cloud_of_daggers")
+  *gosub flavor_npc_cloud_of_daggers
+*return
+
+*label flavor_npc_cloud_of_daggers
+*comment Non-player Cloud of Daggers cast (Phase 2, 2026-12-19; sets fsh). The blades appear around you and cut at once (the cut's banners follow). Second person,
+*comment the caster through ${combat_caster_epithet}; no gear, weather, light or weapon.
+*temp fncd_v 1
+*rand fncd_v 1 3
+*if (fncd_v = 1)
+  *set fsh "$!{combat_caster_epithet} snaps their fingers at you, and a swarm of spinning knives flickers into the air around you, slashing as it turns."
+*elseif (fncd_v = 2)
+  *set fsh "$!{combat_caster_epithet} spits a word and spreads a hand, and dozens of thin blades whirl up out of nothing all around you."
+*else
+  *set fsh "$!{combat_caster_epithet} sweeps two fingers in a tight circle, and a whirling cloud of daggers closes in on you from every side."
 *return
 
 *label flavor_npc_ray_of_enfeeblement
@@ -1510,6 +1525,13 @@
     *set fsh "$!{combat_caster_epithet} points two fingers at ${combat_defender_epithet} and hisses a word, and a ray the colour of soot reaches for their arms."
   *else
     *set fsh "$!{combat_caster_epithet} snaps a hand forward, and a cold black line of light leaps out to touch ${combat_defender_epithet}."
+*elseif (fncsa_id = "cloud_of_daggers")
+  *if (fncsa_v = 1)
+    *set fsh "$!{combat_caster_epithet} snaps their fingers at ${combat_defender_epithet}, and a swarm of spinning knives flickers into the air around them."
+  *elseif (fncsa_v = 2)
+    *set fsh "$!{combat_caster_epithet} spits a word and spreads a hand, and dozens of thin blades whirl up out of nothing around ${combat_defender_epithet}."
+  *else
+    *set fsh "$!{combat_caster_epithet} sweeps two fingers in a tight circle, and a whirling cloud of daggers closes in on ${combat_defender_epithet}."
 *elseif (fncsa_id = "sleep")
   *if (fncsa_v = 1)
     *set fsh "$!{combat_caster_epithet} hums a slow, low note, and a soft heaviness settles over ${combat_defender_epithet}."

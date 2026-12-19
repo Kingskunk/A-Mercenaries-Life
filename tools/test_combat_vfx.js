@@ -219,7 +219,11 @@ for (const [name,id,targets] of [
   ["ally_heal_cure_wounds_takes_turn","cure_wounds","0"],
   // Witch Bolt from NPCs (2026-12-19): the cast, then a zap down the arc on each later turn.
   ["npc_spell_witch_bolt_at_player","witch_bolt","000"],
-  ["ally_caster_witch_bolt","witch_bolt","111"]
+  ["ally_caster_witch_bolt","witch_bolt","111"],
+  // Cloud of Daggers from NPCs (2026-12-19): a strike on each cut, the cast and every turn that ends or steps in the blades.
+  ["npc_spell_cloud_of_daggers_at_player","cloud_of_daggers","00101"],
+  ["npc_spell_cloud_of_daggers_moves","cloud_of_daggers","01"],
+  ["ally_caster_cloud_of_daggers","cloud_of_daggers","1"]
 ]) {
   audio.resume({page_id:-1});
   queued.length=0;

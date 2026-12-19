@@ -901,6 +901,7 @@
   *set spell_fact_upcast_dice 2
   *set spell_fact_target "one"
   *set spell_fact_reach "medium"
+  *set spell_fact_npc_lines true
   *set spell_fact_concentration true
 *if (sfl_id = "heat_metal")
   *set spell_fact_found true
@@ -1870,6 +1871,13 @@ ${combat_player_web_check_banner}
       *set combat_player_step_banner combat_fire_land_banner
     *else
       *set combat_player_step_banner ((combat_player_step_banner & "[n/]") & combat_fire_land_banner)
+*comment CLOUD OF DAGGERS (Phase 2, 2026-12-19): stepping into an enemy's or ally's blades cuts, once a turn (npc_daggers_turn_cut). fight_round_hub checks the death.
+*gosub npc_daggers_turn_cut_player "enter"
+*if (not(combat_daggers_line = ""))
+  *if (combat_player_step_banner = "")
+    *set combat_player_step_banner combat_daggers_line
+  *else
+    *set combat_player_step_banner ((combat_player_step_banner & "[n/]") & combat_daggers_line)
 *if (not(combat_player_step_banner = ""))
   ${combat_player_step_banner}
   *line_break
@@ -1915,6 +1923,10 @@ ${combat_player_web_check_banner}
   *if (not(combat_fire_land_banner = ""))
     ${combat_fire_land_banner}
     *line_break
+*comment CLOUD OF DAGGERS (Phase 2, 2026-12-19): stepping into an NPC's blades cuts, once a turn. Falling to them costs the action, as a fall to Prone does.
+*gosub npc_daggers_turn_cut_print esic_p "enter"
+*if (combat_daggers_dropped)
+  *set combat_enemy_step_fell true
 *return
 
 *comment An ally that moved this turn, before its attack or cast (combat.txt ally branch) or, with none after the move, at its turn's end (cnt_ally_tail): stepping into an
@@ -1954,6 +1966,10 @@ ${combat_player_web_check_banner}
   *if (not(combat_fire_land_banner = ""))
     ${combat_fire_land_banner}
     *line_break
+*comment CLOUD OF DAGGERS (Phase 2, 2026-12-19): stepping into an NPC's blades cuts, once a turn. Falling to them costs the action.
+*gosub npc_daggers_turn_cut_print asic_p "enter"
+*if (combat_daggers_dropped)
+  *set combat_ally_step_fell true
 *return
 
 *comment AN ENEMY'S ARMOR OF AGATHYS, PRINTED (3.9a 5): the cold a warded enemy sent back at the player's melee hit this page (resolve_player_weapon_hit), after the blow's
@@ -4443,7 +4459,7 @@ ${nwz_ban}
 *temp dpl_i 1
 *label daggers_place_clear
 *if (dpl_i <= 4)
-  *if (({("combat_terrain" & dpl_i) & "_type"} = "daggers"))
+  *if (({("combat_terrain" & dpl_i) & "_type"} = "daggers") and ({("combat_terrain" & dpl_i) & "_owner"} = "combat_player_"))
     *set {(("combat_terrain" & dpl_i) & "_type")} "none"
     *set {(("combat_terrain" & dpl_i) & "_owner")} ""
   *set dpl_i + 1
@@ -4470,7 +4486,7 @@ ${nwz_ban}
 *temp dmv_i 1
 *label daggers_move_find
 *if (dmv_i <= 4)
-  *if ({(("combat_terrain" & dmv_i) & "_type")} = "daggers")
+  *if (({(("combat_terrain" & dmv_i) & "_type")} = "daggers") and ({(("combat_terrain" & dmv_i) & "_owner")} = "combat_player_"))
     *set dmv_until {(("combat_terrain" & dmv_i) & "_until")}
   *set dmv_i + 1
   *goto daggers_move_find
@@ -4478,7 +4494,7 @@ ${nwz_ban}
 *set dmv_i 1
 *label daggers_move_keep
 *if (dmv_i <= 4)
-  *if ({(("combat_terrain" & dmv_i) & "_type")} = "daggers")
+  *if (({(("combat_terrain" & dmv_i) & "_type")} = "daggers") and ({(("combat_terrain" & dmv_i) & "_owner")} = "combat_player_"))
     *set {(("combat_terrain" & dmv_i) & "_until")} dmv_until
   *set dmv_i + 1
   *goto daggers_move_keep
@@ -4520,6 +4536,493 @@ The blades wheel away through the air and close around ${combat_enemy_epithet}.
 $!{combat_enemy_epithet} cannot get clear of the spinning blades.
 *line_break
 *gosub daggers_cut
+*line_break
+*return
+
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment CLOUD OF DAGGERS FROM AN NPC (Phase 2, 2026-12-19; 2024 rules). An enemy's or ally's cloud is a "daggers" terrain piece on its target's spot, owned by its
+*comment caster (combat_terrainN_owner), for 10 rounds while the caster concentrates (concentration_end clears only that caster's pieces; concentration_reconcile ends
+*comment the spell once its own piece is gone). No attack roll and no save: 4d4 slashing (an NPC casts it at 2nd level) to the creature it appears on, and to any
+*comment creature, on either side, that enters it or ends its turn in it, once a turn (combat_daggers_cut_key). On a later turn, as its bonus action, the caster
+*comment sends it onto another target in reach when none of its targets is left on its spot (npc_daggers_move). The four terrain slots are shared: with none free,
+*comment the AI does not cast it (spell_worth_casting and its twins). The player's own cloud is untouched: it keeps its own rules (daggers_place, daggers_end_turn).
+*comment ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*comment Which side and slot a prefix names, by explicit branches: combat_pfx_kind ("player", "enemy", "ally") and combat_pfx_slot (0 for the player).
+*label npc_prefix_slot
+*params nps_p
+*set combat_pfx_kind "player"
+*set combat_pfx_slot 0
+*if (nps_p = "combat_enemy1_")
+  *set combat_pfx_kind "enemy"
+  *set combat_pfx_slot 1
+*elseif (nps_p = "combat_enemy2_")
+  *set combat_pfx_kind "enemy"
+  *set combat_pfx_slot 2
+*elseif (nps_p = "combat_enemy3_")
+  *set combat_pfx_kind "enemy"
+  *set combat_pfx_slot 3
+*elseif (nps_p = "combat_enemy4_")
+  *set combat_pfx_kind "enemy"
+  *set combat_pfx_slot 4
+*elseif (nps_p = "combat_enemy5_")
+  *set combat_pfx_kind "enemy"
+  *set combat_pfx_slot 5
+*elseif (nps_p = "combat_enemy6_")
+  *set combat_pfx_kind "enemy"
+  *set combat_pfx_slot 6
+*elseif (nps_p = "combat_ally1_")
+  *set combat_pfx_kind "ally"
+  *set combat_pfx_slot 1
+*elseif (nps_p = "combat_ally2_")
+  *set combat_pfx_kind "ally"
+  *set combat_pfx_slot 2
+*elseif (nps_p = "combat_ally3_")
+  *set combat_pfx_kind "ally"
+  *set combat_pfx_slot 3
+*elseif (nps_p = "combat_ally4_")
+  *set combat_pfx_kind "ally"
+  *set combat_pfx_slot 4
+*return
+
+*comment The owner of an NPC's cloud at lane position nda_pos ("" when there is none; the player's own cloud is not counted). Into combat_npc_daggers_owner.
+*label npc_daggers_at
+*params nda_pos
+*set combat_npc_daggers_owner ""
+*if (((combat_terrain1_type = "daggers") and (not(combat_terrain1_owner = "combat_player_"))) and ((not(combat_terrain1_owner = "")) and (combat_terrain1_position = nda_pos)))
+  *set combat_npc_daggers_owner combat_terrain1_owner
+*elseif (((combat_terrain2_type = "daggers") and (not(combat_terrain2_owner = "combat_player_"))) and ((not(combat_terrain2_owner = "")) and (combat_terrain2_position = nda_pos)))
+  *set combat_npc_daggers_owner combat_terrain2_owner
+*elseif (((combat_terrain3_type = "daggers") and (not(combat_terrain3_owner = "combat_player_"))) and ((not(combat_terrain3_owner = "")) and (combat_terrain3_position = nda_pos)))
+  *set combat_npc_daggers_owner combat_terrain3_owner
+*elseif (((combat_terrain4_type = "daggers") and (not(combat_terrain4_owner = "combat_player_"))) and ((not(combat_terrain4_owner = "")) and (combat_terrain4_position = nda_pos)))
+  *set combat_npc_daggers_owner combat_terrain4_owner
+*return
+
+*comment Whether any terrain slot is free (combat_zone_slot_free): an NPC casts a cloud only then.
+*label zone_slot_free
+*set combat_zone_slot_free ((((combat_terrain1_type = "none") or (combat_terrain2_type = "none")) or (combat_terrain3_type = "none")) or (combat_terrain4_type = "none"))
+*return
+
+*comment Lays ndp_owner's cloud at ndp_pos, after clearing any cloud it already has (one cloud a caster). ndp_until is the round it lasts to.
+*label npc_daggers_place
+*params ndp_owner ndp_pos ndp_until
+*if ((combat_terrain1_type = "daggers") and (combat_terrain1_owner = ndp_owner))
+  *set combat_terrain1_type "none"
+  *set combat_terrain1_owner ""
+*if ((combat_terrain2_type = "daggers") and (combat_terrain2_owner = ndp_owner))
+  *set combat_terrain2_type "none"
+  *set combat_terrain2_owner ""
+*if ((combat_terrain3_type = "daggers") and (combat_terrain3_owner = ndp_owner))
+  *set combat_terrain3_type "none"
+  *set combat_terrain3_owner ""
+*if ((combat_terrain4_type = "daggers") and (combat_terrain4_owner = ndp_owner))
+  *set combat_terrain4_type "none"
+  *set combat_terrain4_owner ""
+*if (combat_terrain1_type = "none")
+  *set combat_terrain1_type "daggers"
+  *set combat_terrain1_owner ndp_owner
+  *set combat_terrain1_position ndp_pos
+  *set combat_terrain1_until ndp_until
+  *set combat_terrain1_capacity 0
+  *set combat_terrain1_blocks_los false
+*elseif (combat_terrain2_type = "none")
+  *set combat_terrain2_type "daggers"
+  *set combat_terrain2_owner ndp_owner
+  *set combat_terrain2_position ndp_pos
+  *set combat_terrain2_until ndp_until
+  *set combat_terrain2_capacity 0
+  *set combat_terrain2_blocks_los false
+*elseif (combat_terrain3_type = "none")
+  *set combat_terrain3_type "daggers"
+  *set combat_terrain3_owner ndp_owner
+  *set combat_terrain3_position ndp_pos
+  *set combat_terrain3_until ndp_until
+  *set combat_terrain3_capacity 0
+  *set combat_terrain3_blocks_los false
+*elseif (combat_terrain4_type = "none")
+  *set combat_terrain4_type "daggers"
+  *set combat_terrain4_owner ndp_owner
+  *set combat_terrain4_position ndp_pos
+  *set combat_terrain4_until ndp_until
+  *set combat_terrain4_capacity 0
+  *set combat_terrain4_blocks_los false
+*return
+
+*comment Where ndf_owner's cloud stands and how long it lasts: combat_npc_daggers_pos (-99 when it has none) and combat_npc_daggers_until.
+*label npc_daggers_find
+*params ndf_owner
+*set combat_npc_daggers_pos (0 - 99)
+*set combat_npc_daggers_until 0
+*if ((combat_terrain1_type = "daggers") and (combat_terrain1_owner = ndf_owner))
+  *set combat_npc_daggers_pos combat_terrain1_position
+  *set combat_npc_daggers_until combat_terrain1_until
+*elseif ((combat_terrain2_type = "daggers") and (combat_terrain2_owner = ndf_owner))
+  *set combat_npc_daggers_pos combat_terrain2_position
+  *set combat_npc_daggers_until combat_terrain2_until
+*elseif ((combat_terrain3_type = "daggers") and (combat_terrain3_owner = ndf_owner))
+  *set combat_npc_daggers_pos combat_terrain3_position
+  *set combat_npc_daggers_until combat_terrain3_until
+*elseif ((combat_terrain4_type = "daggers") and (combat_terrain4_owner = ndf_owner))
+  *set combat_npc_daggers_pos combat_terrain4_position
+  *set combat_npc_daggers_until combat_terrain4_until
+*return
+
+*comment One cut of an NPC's cloud (ndc_owner) at an ally or an enemy (ndc_v; npc_daggers_cut_player for the player, kept apart so no prefix is built from
+*comment the player's). 4d4 slashing through the victim's defenses, then its Fortitude, the concentration save (which also wakes a sleeper) or its fall. Builds the
+*comment banners into combat_daggers_line (the caller prints them after its own prose line) and sets combat_daggers_dropped when the victim is left at 0 HP.
+*label npc_daggers_cut
+*params ndc_v ndc_owner
+*set combat_daggers_line ""
+*set combat_daggers_dropped false
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "cloud_of_daggers", temps.ndc_owner, temps.ndc_v);
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.npcSpell(stats, temps.ndc_owner, "cloud_of_daggers");
+*gosub roll_spell_dice 4 4
+*temp ndc_roll spell_roll_total
+*temp ndc_head "[b][🎲 Cloud of Daggers Damage: ${spell_roll_dice_str} = ${ndc_roll}][/b]"
+*temp ndc_dealt 0
+*temp ndc_tail ""
+*set combat_packet_is_weapon false
+*gosub npc_prefix_slot ndc_v
+*temp ndc_kind combat_pfx_kind
+*temp ndc_slot combat_pfx_slot
+*temp ndc_eslot 0
+*if (ndc_kind = "enemy")
+  *set ndc_eslot ndc_slot
+*gosub_scene combat_dice adjust_damage_packet ndc_v ndc_roll "slashing" ndc_eslot
+*set ndc_dealt combat_packet_damage
+*temp ndc_suf combat_packet_suffix
+*temp ndc_new ({(ndc_v & "hp")} - ndc_dealt)
+*if (ndc_new < 0)
+  *set ndc_new 0
+*set {(ndc_v & "hp")} ndc_new
+*if ((ndc_eslot > 0) and (ndc_eslot = combat_active_target))
+  *set combat_enemy_hp ndc_new
+*temp ndc_tn {(ndc_v & "name")}
+*if (ndc_eslot > 0)
+  *comment A foe: Undead Fortitude holds for the blades too, then its fall or its concentration save (lock 8).
+  *gosub_scene combat enemy_fortitude_check ndc_eslot ndc_dealt "slashing" false
+  *set ndc_tail combat_fort_tail
+  *set ndc_new {(ndc_v & "hp")}
+  *if (ndc_eslot = combat_active_target)
+    *set combat_enemy_hp ndc_new
+  *if (ndc_new <= 0)
+    *gosub_scene combat_dice concentration_end ndc_v
+    *gosub npc_prefix_slot ndc_owner
+    *if (combat_pfx_kind = "ally")
+      *gosub_scene combat_dice record_last_hit "enemy" ndc_eslot "ally" combat_pfx_slot
+    *set ndc_tail "${ndc_tail} [b][@{combat_is_nonlethal 🏳️|💀} ${ndc_tn} @{combat_is_nonlethal Beaten|Defeated}][/b]"
+  *elseif (ndc_dealt > 0)
+    *gosub_scene combat_dice concentration_damage_check ndc_v ndc_dealt 8
+*else
+  *comment An ally: down at 0, or its concentration save (lock 8).
+  *if (ndc_new <= 0)
+    *gosub_scene combat_dice concentration_end ndc_v
+    *set ndc_tail " [b][💀 ${ndc_tn} is down][/b]"
+  *elseif (ndc_dealt > 0)
+    *gosub_scene combat_dice concentration_damage_check ndc_v ndc_dealt 8
+*if (ndc_new <= 0)
+  *set combat_daggers_dropped true
+*set combat_daggers_line "${ndc_head}[n/][b][🗡️ Cloud of Daggers: ${ndc_dealt} Slashing damage${ndc_suf} | ${ndc_tn} HP: ${ndc_new}][/b]${ndc_tail}"
+*return
+
+*comment The same cut at the player. The caller checks the player's death.
+*label npc_daggers_cut_player
+*params ndc_owner
+*temp ndc_v "combat_player_"
+*set combat_daggers_line ""
+*set combat_daggers_dropped false
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, "cloud_of_daggers", temps.ndc_owner, temps.ndc_v);
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.npcSpell(stats, temps.ndc_owner, "cloud_of_daggers");
+*gosub roll_spell_dice 4 4
+*temp ndc_roll spell_roll_total
+*temp ndc_head "[b][🎲 Cloud of Daggers Damage: ${spell_roll_dice_str} = ${ndc_roll}][/b]"
+*temp ndc_dealt 0
+*temp ndc_tail ""
+*set combat_packet_is_weapon false
+*gosub_scene combat_dice adjust_incoming_damage_packet ndc_roll "slashing"
+*set ndc_dealt combat_packet_damage
+*temp ndc_psuf combat_packet_suffix
+*set hp_current - ndc_dealt
+*if (hp_current < 0)
+  *set hp_current 0
+*if ((not(combat_player_can_die)) and (hp_current < 1))
+  *set hp_current 1
+*gosub_scene combat player_fortitude_check ndc_dealt "slashing" false
+*set ndc_tail player_fort_tail
+*if (ndc_dealt > 0)
+  *set combat_conc_save_triggered false
+  *set combat_conc_save_banner ""
+  *set combat_conc_ended_banner ""
+  *temp ndc_quiet combat_save_quiet
+  *set combat_save_quiet true
+  *gosub_scene combat_dice concentration_damage_check "combat_player_" ndc_dealt 7
+  *set combat_save_quiet ndc_quiet
+  *if (combat_conc_save_triggered)
+    *set ndc_tail ((ndc_tail & "[n/]") & combat_conc_save_banner)
+  *if (not(combat_conc_ended_banner = ""))
+    *set ndc_tail ((ndc_tail & "[n/]") & combat_conc_ended_banner)
+*if (hp_current <= 0)
+  *set combat_daggers_dropped true
+*set combat_daggers_line "${ndc_head}[n/][b][🗡️ Cloud of Daggers: ${ndc_dealt} Slashing damage${ndc_psuf} | HP: ${hp_current} / ${hp_max}][/b]${ndc_tail}"
+*return
+
+*comment The cast (resolve_npc_cast_daggers): rncd_caster lays its cloud on rncd_target's spot (the player, an ally or an enemy) and it cuts that target at once.
+*comment Spends the use, concentrates, prints the caster's line, the cut and its banners. The AI has checked a slot is free and none of the caster's side stands there.
+*label resolve_npc_cast_daggers
+*params rncd_caster rncd_place rncd_target
+*gosub spend_npc_spell_use rncd_caster rncd_place
+*set combat_caster_name {(rncd_caster & "name")}
+*set combat_caster_epithet {(rncd_caster & "epithet")}
+*if (rncd_target = "combat_player_")
+  *gosub_scene combat_prose flavor_npc_cast_spell "cloud_of_daggers"
+*else
+  *set combat_defender_epithet {(rncd_target & "epithet")}
+  *gosub_scene combat_prose flavor_npc_cast_spell_at_ally "cloud_of_daggers"
+*temp rncd_pos combat_lane_player_position
+*if (not(rncd_target = "combat_player_"))
+  *set rncd_pos {(rncd_target & "position")}
+*set combat_conc_ended_banner ""
+*gosub_scene combat_dice concentration_begin rncd_caster "cloud_of_daggers"
+*gosub_scene combat_dice concentration_pending_add combat_conc_ended_banner
+*gosub npc_daggers_place rncd_caster rncd_pos (combat_round + 10)
+*if (rncd_target = "combat_player_")
+  *gosub npc_daggers_cut_player rncd_caster
+*else
+  *gosub npc_daggers_cut rncd_target rncd_caster
+*if (not(fsh = ""))
+
+  ${fsh}
+  *line_break
+[b][🗡️ ${combat_caster_name}'s Cloud of Daggers | Concentration][/b]
+*line_break
+${combat_daggers_line}
+*line_break
+*return
+
+*comment A creature at the end of its turn (ntc_why "end") or having moved this turn (ntc_why "enter") in an NPC's cloud is cut, once a turn: the key is the
+*comment creature and the round, so a creature that walked in is not cut again when its turn ends there. Leaves the prose line and the banners in combat_daggers_line
+*comment ("" when nothing happened) for the caller to print, and combat_daggers_dropped. The player's own cloud is not this (daggers_end_turn).
+*label npc_daggers_turn_cut
+*params ntc_v ntc_why
+*set combat_daggers_line ""
+*set combat_daggers_dropped false
+*if ({(ntc_v & "hp")} <= 0)
+  *return
+*temp ntc_pos {(ntc_v & "position")}
+*gosub npc_daggers_turn_key ntc_v ntc_pos
+*if (combat_npc_daggers_owner = "")
+  *return
+*temp ntc_owner combat_npc_daggers_owner
+*temp ntc_ep {(ntc_v & "epithet")}
+*temp ntc_line ""
+*temp ntc_v_r 1
+*rand ntc_v_r 1 2
+*if (ntc_why = "enter")
+  *if (ntc_v_r = 1)
+    *set ntc_line "$!{ntc_ep} steps into the whirl of blades, and they bite from every side."
+  *else
+    *set ntc_line "$!{ntc_ep} walks straight into the spinning knives, and they close in at once."
+*elseif (ntc_v_r = 1)
+  *set ntc_line "$!{ntc_ep} cannot get clear of the spinning blades, and they slash again."
+*else
+  *set ntc_line "The storm of knives keeps cutting at ${ntc_ep}, who is still caught inside it."
+*gosub npc_daggers_cut ntc_v ntc_owner
+*set combat_daggers_line ((ntc_line & "[n/]") & combat_daggers_line)
+*return
+
+*comment The player's twin (kept apart so no prefix is built from the player's): the player steps in (player_step_in_check) or ends the turn (fight_end_player_turn).
+*label npc_daggers_turn_cut_player
+*params ntcpl_why
+*set combat_daggers_line ""
+*set combat_daggers_dropped false
+*if (hp_current <= 0)
+  *return
+*gosub npc_daggers_turn_key "combat_player_" combat_lane_player_position
+*if (combat_npc_daggers_owner = "")
+  *return
+*temp ntcpl_owner combat_npc_daggers_owner
+*temp ntcpl_line ""
+*temp ntcpl_r 1
+*rand ntcpl_r 1 2
+*if (ntcpl_why = "enter")
+  *if (ntcpl_r = 1)
+    *set ntcpl_line "You step into the whirl of blades, and they bite at you from every side."
+  *else
+    *set ntcpl_line "You walk straight into the spinning knives, and they close in at once."
+*elseif (ntcpl_r = 1)
+  *set ntcpl_line "The blades around you never slow, and they slash at you again before you can get clear."
+*else
+  *set ntcpl_line "You are still inside the storm of knives, and it cuts you again."
+*gosub npc_daggers_cut_player ntcpl_owner
+*set combat_daggers_line ((ntcpl_line & "[n/]") & combat_daggers_line)
+*return
+
+*comment Once a turn: the NPC cloud at ntk_pos (combat_npc_daggers_owner), unless this creature (ntk_who) was already cut this round on its own turn, in which case
+*comment combat_npc_daggers_owner comes back "". Marks the creature and the round when there is a cloud.
+*label npc_daggers_turn_key
+*params ntk_who ntk_pos
+*gosub npc_daggers_at ntk_pos
+*if (combat_npc_daggers_owner = "")
+  *return
+*temp ntk_key (ntk_who & combat_round)
+*if (combat_daggers_cut_key = ntk_key)
+  *set combat_npc_daggers_owner ""
+  *return
+*set combat_daggers_cut_key ntk_key
+*return
+
+*comment The same, printed (the end of an enemy's or ally's turn, and an enemy's or ally's step in). The player's turn builds its own banner (player_step_in_check).
+*label npc_daggers_turn_cut_print
+*params ntcp_v ntcp_why
+*gosub npc_daggers_turn_cut ntcp_v ntcp_why
+*if (not(combat_daggers_line = ""))
+  ${combat_daggers_line}
+  *line_break
+*return
+
+*comment The player's, printed (the end of the player's turn, fight_end_player_turn).
+*label npc_daggers_turn_cut_player_print
+*params ntcpp_why
+*gosub npc_daggers_turn_cut_player ntcpp_why
+*if (not(combat_daggers_line = ""))
+  ${combat_daggers_line}
+  *line_break
+*return
+
+*comment The move (npc_daggers_move), the caster's bonus action on a later turn: when none of its targets is left on its cloud's spot, it sends the blades onto
+*comment the best spot in medium reach (npc_spot_count: the most of the other side, none of its own), and they cut the one it chose there. Its 10 rounds run on
+*comment from the cast. Not on a turn a Healing Word used the bonus action. ndm_caster is the caster's prefix. Kept per caster per page: a refresh prints the
+*comment same and moves once. Sets combat_daggers_dropped when the cut leaves its target at 0 HP (the caller checks the player's death or a win).
+*label npc_daggers_move
+*params ndm_caster
+*set combat_daggers_dropped false
+*if (not({(ndm_caster & "concentrating")} = "cloud_of_daggers"))
+  *return
+*if ({(ndm_caster & "hp")} <= 0)
+  *return
+*if ({(ndm_caster & "dmove_page")} = page_id)
+  *set combat_daggers_dropped {(ndm_caster & "dmove_killed")}
+  *temp ndm_old {(ndm_caster & "dmove_banner")}
+  *if (not(ndm_old = ""))
+    ${ndm_old}
+    *line_break
+  *return
+*set {(ndm_caster & "dmove_page")} page_id
+*set {(ndm_caster & "dmove_banner")} ""
+*set {(ndm_caster & "dmove_killed")} false
+*comment One bonus action a turn: a Healing Word on this page (enemy_try_heal, ally_try_heal) leaves no move.
+*if (({(ndm_caster & "heal_page")} = page_id) and (not({(ndm_caster & "heal_banner")} = "")))
+  *return
+*gosub npc_daggers_find ndm_caster
+*temp ndm_at combat_npc_daggers_pos
+*temp ndm_until combat_npc_daggers_until
+*if (ndm_at < (0 - 90))
+  *return
+*gosub npc_prefix_slot ndm_caster
+*temp ndm_side combat_pfx_kind
+*temp ndm_cpos {(ndm_caster & "position")}
+*comment Are any of its targets still on the spot? Then the blades stay.
+*temp ndm_held false
+*temp ndm_i 1
+*if (ndm_side = "enemy")
+  *if (((hp_current > 0) and (not(combat_player_hidden))) and (combat_lane_player_position = ndm_at))
+    *set ndm_held true
+  *label ndm_held_ally_loop
+  *if (ndm_i <= combat_ally_slot_cap)
+    *if (({(("combat_ally" & ndm_i) & "_hp")} > 0) and ({(("combat_ally" & ndm_i) & "_position")} = ndm_at))
+      *set ndm_held true
+    *set ndm_i + 1
+    *goto ndm_held_ally_loop
+*else
+  *label ndm_held_enemy_loop
+  *if (ndm_i <= combat_enemy_slot_cap)
+    *if (({(("combat_enemy" & ndm_i) & "_hp")} > 0) and ({(("combat_enemy" & ndm_i) & "_position")} = ndm_at))
+      *set ndm_held true
+    *set ndm_i + 1
+    *goto ndm_held_enemy_loop
+*if (ndm_held)
+  *return
+*comment The best new spot: every target in the spell's medium reach whose spot holds none of the caster's side, scored by how many of the other side the spot
+*comment catches. An enemy weighs you first, so you win a tie.
+*gosub spell_facts_load "cloud_of_daggers"
+*gosub_scene combat_movement combat_reach_tier spell_fact_reach
+*temp ndm_reach combat_reach_tier_result
+*temp ndm_best 0
+*temp ndm_found false
+*temp ndm_to_you false
+*temp ndm_to "combat_enemy1_"
+*temp ndm_d 0
+*temp ndm_tpos 0
+*if (ndm_side = "enemy")
+  *if ((hp_current > 0) and (not(combat_player_hidden)))
+    *set ndm_tpos combat_lane_player_position
+    *set ndm_d (ndm_cpos - ndm_tpos)
+    *if (ndm_d < 0)
+      *set ndm_d (0 - ndm_d)
+    *gosub_scene combat_ai ai_own_side_at ndm_tpos
+    *if ((ndm_d <= ndm_reach) and (not(combat_ai_own_side_here)))
+      *gosub_scene combat_ai npc_spot_count "enemy" "cloud_of_daggers" ndm_tpos
+      *if (combat_ai_spot_n > ndm_best)
+        *set ndm_best combat_ai_spot_n
+        *set ndm_found true
+        *set ndm_to_you true
+  *set ndm_i 1
+  *label ndm_pick_ally_loop
+  *if (ndm_i <= combat_ally_slot_cap)
+    *temp ndm_ap (("combat_ally" & ndm_i) & "_")
+    *if ({(ndm_ap & "hp")} > 0)
+      *set ndm_tpos {(ndm_ap & "position")}
+      *set ndm_d (ndm_cpos - ndm_tpos)
+      *if (ndm_d < 0)
+        *set ndm_d (0 - ndm_d)
+      *gosub_scene combat_ai ai_own_side_at ndm_tpos
+      *if ((ndm_d <= ndm_reach) and (not(combat_ai_own_side_here)))
+        *gosub_scene combat_ai npc_spot_count "enemy" "cloud_of_daggers" ndm_tpos
+        *if (combat_ai_spot_n > ndm_best)
+          *set ndm_best combat_ai_spot_n
+          *set ndm_found true
+          *set ndm_to_you false
+          *set ndm_to ndm_ap
+    *set ndm_i + 1
+    *goto ndm_pick_ally_loop
+*else
+  *set ndm_i 1
+  *label ndm_pick_enemy_loop
+  *if (ndm_i <= combat_enemy_slot_cap)
+    *temp ndm_ep (("combat_enemy" & ndm_i) & "_")
+    *if ({(ndm_ep & "hp")} > 0)
+      *set ndm_tpos {(ndm_ep & "position")}
+      *set ndm_d (ndm_cpos - ndm_tpos)
+      *if (ndm_d < 0)
+        *set ndm_d (0 - ndm_d)
+      *gosub_scene combat_ai ai_player_side_at ndm_tpos
+      *if (((ndm_d <= ndm_reach) and (not(combat_ai_own_side_here))) and (not(combat_lane_player_position = ndm_tpos)))
+        *gosub_scene combat_ai npc_spot_count "ally" "cloud_of_daggers" ndm_tpos
+        *if (combat_ai_spot_n > ndm_best)
+          *set ndm_best combat_ai_spot_n
+          *set ndm_found true
+          *set ndm_to ndm_ep
+    *set ndm_i + 1
+    *goto ndm_pick_enemy_loop
+*if (not(ndm_found))
+  *return
+*temp ndm_newpos combat_lane_player_position
+*if (not(ndm_to_you))
+  *set ndm_newpos {(ndm_to & "position")}
+*gosub npc_daggers_place ndm_caster ndm_newpos ndm_until
+*temp ndm_cep {(ndm_caster & "epithet")}
+*temp ndm_line ""
+*if (ndm_to_you)
+  *set ndm_line "$!{ndm_cep} flicks a hand, and the whirl of blades sweeps across the gap and closes around you."
+  *gosub npc_daggers_cut_player ndm_caster
+*else
+  *temp ndm_tep {(ndm_to & "epithet")}
+  *set ndm_line "$!{ndm_cep} flicks a hand, and the whirl of blades sweeps across the gap and closes around ${ndm_tep}."
+  *gosub npc_daggers_cut ndm_to ndm_caster
+*temp ndm_ban ((ndm_line & "[n/]") & combat_daggers_line)
+*set {(ndm_caster & "dmove_banner")} ndm_ban
+*set {(ndm_caster & "dmove_killed")} combat_daggers_dropped
+${ndm_ban}
 *line_break
 *return
 

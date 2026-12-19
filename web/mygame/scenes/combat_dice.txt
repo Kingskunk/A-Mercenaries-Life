@@ -1125,26 +1125,16 @@ ${combat_player_dmg_roll_banner}
     *if (combat_player_off_balance > 0)
       *set combat_enemy_advantage true
       *set cea_def_off_balance true
-    *comment SHOCKING GRASP (RAW): advantage against a player in metal armour (the studded brigandine and scale mail, the mail shirt, the plate harness), as the player's has
+    *comment SHOCKING GRASP (RAW): advantage against a player in full metal (heavy) armour (ring mail, chain mail, splint mail, the plate harness), as the player's has
     *comment against a foe in metal (combat_enemy_metal_armor). The spell is the slot's cast, or its at-will cantrip when it is not using its sidearm.
     *temp cea_def_metal false
     *temp cea_sg_id combat_enemy_cast_spell
     *if ((cea_sg_id = "") and (not(combat_enemy_used_sidearm)))
       *set cea_sg_id {(("combat_enemy" & combat_active_target) & "_spell_base_id")}
     *temp cea_in_metal false
-    *if (armor_type = "brigandine")
-      *set cea_in_metal true
-    *if (armor_type = "chain_jack")
-      *set cea_in_metal true
     *if (armor_type = "plate_harness")
       *set cea_in_metal true
     *if (armor_type = "ring_mail")
-      *set cea_in_metal true
-    *if (armor_type = "breastplate")
-      *set cea_in_metal true
-    *if (armor_type = "scale_mail")
-      *set cea_in_metal true
-    *if (armor_type = "half_plate")
       *set cea_in_metal true
     *if (armor_type = "chain_mail")
       *set cea_in_metal true
@@ -4427,34 +4417,50 @@ ${combat_player_dmg_roll_banner}
     *set heat_metal_target 0
   *return
 *if (ce_id = "cloud_of_daggers")
-  *if (combat_terrain1_type = "daggers")
+  *comment Only this caster's pieces (Phase 2, 2026-12-19): every piece records its owner, and another caster's cloud stays. Held in its own temp, as Web's.
+  *temp ce_zone_caster ce_prefix
+  *if ((combat_terrain1_type = "daggers") and (combat_terrain1_owner = ce_zone_caster))
     *set combat_terrain1_type "none"
-  *if (combat_terrain2_type = "daggers")
+    *set combat_terrain1_owner ""
+  *if ((combat_terrain2_type = "daggers") and (combat_terrain2_owner = ce_zone_caster))
     *set combat_terrain2_type "none"
-  *if (combat_terrain3_type = "daggers")
+    *set combat_terrain2_owner ""
+  *if ((combat_terrain3_type = "daggers") and (combat_terrain3_owner = ce_zone_caster))
     *set combat_terrain3_type "none"
-  *if (combat_terrain4_type = "daggers")
+    *set combat_terrain3_owner ""
+  *if ((combat_terrain4_type = "daggers") and (combat_terrain4_owner = ce_zone_caster))
     *set combat_terrain4_type "none"
+    *set combat_terrain4_owner ""
   *return
 *if (ce_id = "stinking_cloud")
-  *if (combat_terrain1_type = "stinking_cloud")
+  *temp ce_zone_caster ce_prefix
+  *if ((combat_terrain1_type = "stinking_cloud") and (combat_terrain1_owner = ce_zone_caster))
     *set combat_terrain1_type "none"
-  *if (combat_terrain2_type = "stinking_cloud")
+    *set combat_terrain1_owner ""
+  *if ((combat_terrain2_type = "stinking_cloud") and (combat_terrain2_owner = ce_zone_caster))
     *set combat_terrain2_type "none"
-  *if (combat_terrain3_type = "stinking_cloud")
+    *set combat_terrain2_owner ""
+  *if ((combat_terrain3_type = "stinking_cloud") and (combat_terrain3_owner = ce_zone_caster))
     *set combat_terrain3_type "none"
-  *if (combat_terrain4_type = "stinking_cloud")
+    *set combat_terrain3_owner ""
+  *if ((combat_terrain4_type = "stinking_cloud") and (combat_terrain4_owner = ce_zone_caster))
     *set combat_terrain4_type "none"
+    *set combat_terrain4_owner ""
   *return
 *if (ce_id = "hunger_of_hadar")
-  *if (combat_terrain1_type = "hunger_of_hadar")
+  *temp ce_zone_caster ce_prefix
+  *if ((combat_terrain1_type = "hunger_of_hadar") and (combat_terrain1_owner = ce_zone_caster))
     *set combat_terrain1_type "none"
-  *if (combat_terrain2_type = "hunger_of_hadar")
+    *set combat_terrain1_owner ""
+  *if ((combat_terrain2_type = "hunger_of_hadar") and (combat_terrain2_owner = ce_zone_caster))
     *set combat_terrain2_type "none"
-  *if (combat_terrain3_type = "hunger_of_hadar")
+    *set combat_terrain2_owner ""
+  *if ((combat_terrain3_type = "hunger_of_hadar") and (combat_terrain3_owner = ce_zone_caster))
     *set combat_terrain3_type "none"
-  *if (combat_terrain4_type = "hunger_of_hadar")
+    *set combat_terrain3_owner ""
+  *if ((combat_terrain4_type = "hunger_of_hadar") and (combat_terrain4_owner = ce_zone_caster))
     *set combat_terrain4_type "none"
+    *set combat_terrain4_owner ""
   *return
 *if (ce_id = "hypnotic_pattern")
   *gosub condition_end_by_source "hypnotized" (ce_prefix & "hypnotic_pattern")
@@ -4664,6 +4670,21 @@ ${combat_conc_pending}
   *set combat_conc_pending ""
 *return
 
+*comment Whether caster zo_owner ("combat_player_", "combat_enemy2_", ...) has a lasting piece of type zo_type on the lane (Phase 2, 2026-12-19): every
+*comment piece records its owner, so one caster's cloud never holds up another's spell. Into combat_zone_owned. Each slot named outright.
+*label zone_owned
+*params zo_type zo_owner
+*set combat_zone_owned false
+*if ((combat_terrain1_type = zo_type) and (combat_terrain1_owner = zo_owner))
+  *set combat_zone_owned true
+*elseif ((combat_terrain2_type = zo_type) and (combat_terrain2_owner = zo_owner))
+  *set combat_zone_owned true
+*elseif ((combat_terrain3_type = zo_type) and (combat_terrain3_owner = zo_owner))
+  *set combat_zone_owned true
+*elseif ((combat_terrain4_type = zo_type) and (combat_terrain4_owner = zo_owner))
+  *set combat_zone_owned true
+*return
+
 *label concentration_reconcile
 *comment An enemy's concentration ends once nobody is held by it any more (3.9, 2026-11-18): every target saved, the rounds ran out, or the targets fell. Silent, as the player's is.
 *temp crn_i 1
@@ -4692,7 +4713,11 @@ ${combat_conc_pending}
     *if (crn_spell = "web")
       *if ((((combat_terrain1_owner = crn_p) or (combat_terrain2_owner = crn_p)) or (combat_terrain3_owner = crn_p)) or (combat_terrain4_owner = crn_p))
         *set crn_held true
-    *if (crn_spell = "bane")
+    *comment An enemy's Cloud of Daggers (Phase 2, 2026-12-19) holds while its own blades stand: their 10 rounds run out at the start of a round.
+    *if (crn_spell = "cloud_of_daggers")
+      *gosub zone_owned "daggers" crn_p
+      *set crn_held combat_zone_owned
+    *elseif (crn_spell = "bane")
       *if ((combat_player_bane_expires_round > 0) and (combat_player_bane_expires_round >= combat_round))
         *set crn_held true
       *temp crn_ba 1
@@ -4758,6 +4783,11 @@ ${combat_conc_pending}
       *set cra_e 1
       *gosub cra_scan
     *if (not(cra_held))
+      *gosub concentration_end cra_p
+  *comment An ally's Cloud of Daggers (Phase 2, 2026-12-19) holds while its own blades stand.
+  *if (cra_spell = "cloud_of_daggers")
+    *gosub zone_owned "daggers" cra_p
+    *if (not(combat_zone_owned))
       *gosub concentration_end cra_p
   *set cra_i + 1
   *goto cra_ally_loop
@@ -4901,20 +4931,24 @@ ${combat_conc_pending}
   *gosub concentration_end "combat_player_"
   *return
 *comment Cloud of Daggers (2026-12-09) ends when its blades are gone (their 10 rounds run out at the start of a round).
+*comment Only the player's own piece counts (Phase 2, 2026-12-19): an enemy's or ally's cloud on the lane does not hold the player's spell up.
 *if (combat_player_concentrating = "cloud_of_daggers")
-  *if ((((combat_terrain1_type = "daggers") or (combat_terrain2_type = "daggers")) or (combat_terrain3_type = "daggers")) or (combat_terrain4_type = "daggers"))
+  *gosub zone_owned "daggers" "combat_player_"
+  *if (combat_zone_owned)
     *return
   *gosub concentration_end "combat_player_"
   *return
 *comment Stinking Cloud (2026-12-09) ends when its cloud is gone (its 10 rounds run out at the start of a round).
 *if (combat_player_concentrating = "stinking_cloud")
-  *if ((((combat_terrain1_type = "stinking_cloud") or (combat_terrain2_type = "stinking_cloud")) or (combat_terrain3_type = "stinking_cloud")) or (combat_terrain4_type = "stinking_cloud"))
+  *gosub zone_owned "stinking_cloud" "combat_player_"
+  *if (combat_zone_owned)
     *return
   *gosub concentration_end "combat_player_"
   *return
 *comment Hunger of Hadar (2026-12-13) ends when its void is gone (its 10 rounds run out at the start of a round).
 *if (combat_player_concentrating = "hunger_of_hadar")
-  *if ((((combat_terrain1_type = "hunger_of_hadar") or (combat_terrain2_type = "hunger_of_hadar")) or (combat_terrain3_type = "hunger_of_hadar")) or (combat_terrain4_type = "hunger_of_hadar"))
+  *gosub zone_owned "hunger_of_hadar" "combat_player_"
+  *if (combat_zone_owned)
     *return
   *gosub concentration_end "combat_player_"
   *return

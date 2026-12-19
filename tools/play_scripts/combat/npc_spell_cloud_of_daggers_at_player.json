@@ -1,0 +1,54 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "seed": 6101,
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 120,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_lib_1": "hedge_mage",
+    "combat_enemy_range": 2,
+    "combat_enemy_cast_spell_1_override": "cloud_of_daggers",
+    "combat_enemy_cast_uses_1_override": 1,
+    "combat_enemy_cast_chance_1_override": 100
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    },
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "hp_current",
+    "combat_enemy1_concentrating",
+    "combat_terrain1_type",
+    "combat_terrain1_owner",
+    "combat_enemy1_cast_uses_1"
+  ],
+  "_why": "Phase 2 (NPC_SPELLS_HANDOFF.md): the hedge-mage's Cloud of Daggers on the player's spot cuts at once, and again at the end of each of the player's turns there.",
+  "expect": {
+    "text": [
+      "dozens of thin blades whirl up out of nothing all around you",
+      "Hedge-Mage's Cloud of Daggers | Concentration",
+      "Slashing damage | HP: 112 / 120",
+      "You are still inside the storm of knives, and it cuts you again."
+    ],
+    "vars": {
+      "combat_enemy1_cast_uses_1": 0
+    }
+  },
+  "gosub": true
+}

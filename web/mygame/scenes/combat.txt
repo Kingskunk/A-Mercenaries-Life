@@ -5004,6 +5004,12 @@
 *comment GREASE (3.9a): ending the turn on a patch is a Dexterity save or Prone.
 *gosub_scene combat_spells grease_end_turn "combat_player_" 7
 *gosub_scene combat_spells fire_end_turn "combat_player_" 7
+*comment CLOUD OF DAGGERS (Phase 2, 2026-12-19): ending the turn in an enemy's or ally's blades cuts, unless stepping in already did this turn.
+*gosub_scene combat_spells npc_daggers_turn_cut_player_print "end"
+*if (combat_player_can_die) and (hp_current <= 0)
+  *goto fight_player_died
+*if (not(combat_player_can_die)) and (hp_current <= 1)
+  *goto fight_rescued
 *goto combat_next_turn
 
 *label combat_spend_attack
@@ -5255,6 +5261,11 @@
 *gosub_scene combat_spells foe_web_player_check
 *comment STEPPING IN (3.9a 5): a move into an enemy's Web or onto Grease this turn is a save now (player_step_in_check).
 *gosub_scene combat_spells player_step_in_check
+*comment An enemy's or ally's Cloud of Daggers stepped into (player_step_in_check) can drop the player.
+*if (combat_player_can_die) and (hp_current <= 0)
+  *goto fight_player_died
+*if (not(combat_player_can_die)) and (hp_current <= 1)
+  *goto fight_rescued
 *comment Caught by either check: the movement is held now, as at the top of the hub, so the menu offers no step.
 *comment AMBUSHER'S LEAP (the Gloom Stalker, ranger level 3; adapted 2026-11-22, the user: RAW +10 ft on the first turn, but a move is the engine's smallest unit, so it is
 *comment one free extra move, a free Dash). Once per fight at the first menu of round 1 (combat_leap_granted), under the Dash's own bars. The banner prints on the page that
@@ -7082,8 +7093,8 @@
     *set cw_cdm_spec "already_active"
   *gosub combat_eval_spell_why "bonus" "" false cw_cdm_spec true
   *set combat_why_cloud_of_daggers_move combat_why_res
-*comment HEAT METAL (2026-12-09, 2024 rules): 2nd level, +1d8 a level. Metal is read from the foe's type (no enemy names its gear): its metal_armor flag, any
-*comment humanoid but the staff-carrying hedge mage, and the armed undead (skeletons, the wight). The foe: the chosen target if it carries metal, is alive and
+*comment HEAT METAL (2026-12-09, 2024 rules): 2nd level, +1d8 a level. Only a foe in full metal (heavy) armour counts as metal: its metal_armor flag. A held
+*comment weapon never counts. No type sets the flag yet, so the spell has no target for now. The foe: the chosen target if it carries metal, is alive and
 *comment within medium reach, else the first foe that is. The reapply (a bonus action) needs a later turn and the same foe alive and within reach.
 *temp cw_hm_slot 0
 *temp cw_hm_epithet ""
@@ -7096,7 +7107,7 @@
   *if (cw_hm_try > 0)
     *temp cw_hm_p (("combat_enemy" & cw_hm_try) & "_")
     *if (({(cw_hm_p & "hp")} > 0) and ({(cw_hm_p & "range")} <= combat_reach_medium))
-      *if ((({(cw_hm_p & "metal_armor")}) or (({(cw_hm_p & "creature_type")} = "humanoid") and (not({(cw_hm_p & "type_id")} = "hedge_mage")))) or ((({(cw_hm_p & "type_id")} = "wight") or ({(cw_hm_p & "type_id")} = "skeleton")) or ({(cw_hm_p & "type_id")} = "skeleton_archer")))
+      *if ({(cw_hm_p & "metal_armor")})
         *set cw_hm_slot cw_hm_try
         *set cw_hm_epithet {(cw_hm_p & "epithet")}
   *set cw_hm_i + 1
@@ -14746,6 +14757,11 @@ The air along your ${weapon} thickens and begins to hum, a clap of thunder drawn
     *gosub_scene combat_spells resolve_npc_cast_grease cepa_p combat_enemy_cast_place "combat_player_"
     *set combat_turn_advanced_this_page true
     *return
+  *comment Cloud of Daggers (Phase 2, 2026-12-19): its blades on the player's spot (resolve_npc_cast_daggers).
+  *if (combat_enemy_cast_spell = "cloud_of_daggers")
+    *gosub_scene combat_spells resolve_npc_cast_daggers cepa_p combat_enemy_cast_place "combat_player_"
+    *set combat_turn_advanced_this_page true
+    *return
   *comment A save-or-condition spell (3.6 step 4: Blindness), from the data.
   *if (((spell_fact_resolution = "save") and (spell_fact_dice_sides <= 0)) and (not(spell_fact_condition = "")))
     *set combat_caster_name combat_enemy_name
@@ -14924,6 +14940,8 @@ ${fes_banner}
 *if (combat_ally_cast_spell = "grease")
   *comment Grease (3.9a): the patch at the foe's spot, everyone there saving (resolve_npc_cast_grease, the enemy's own, with the third-person lines).
   *gosub_scene combat_spells resolve_npc_cast_grease fac_ap combat_ally_cast_place (("combat_enemy" & fac_e) & "_")
+*elseif (combat_ally_cast_spell = "cloud_of_daggers")
+  *gosub_scene combat_spells resolve_npc_cast_daggers fac_ap combat_ally_cast_place (("combat_enemy" & fac_e) & "_")
 *elseif (((spell_fact_resolution = "save") and (spell_fact_dice_sides <= 0)) and (not(spell_fact_condition = "")))
   *gosub_scene combat_spells resolve_npc_cast_condition fac_ap (("combat_enemy" & fac_e) & "_") fac_e combat_ally_cast_place combat_ally_cast_spell
 *else
@@ -15000,6 +15018,9 @@ ${fes_banner}
     *goto feaa_tail
   *if (combat_enemy_cast_spell = "grease")
     *gosub_scene combat_spells resolve_npc_cast_grease feaa_p combat_enemy_cast_place (("combat_ally" & feaa_ally) & "_")
+    *goto feaa_tail
+  *if (combat_enemy_cast_spell = "cloud_of_daggers")
+    *gosub_scene combat_spells resolve_npc_cast_daggers feaa_p combat_enemy_cast_place (("combat_ally" & feaa_ally) & "_")
     *goto feaa_tail
   *if (((spell_fact_resolution = "save") and (spell_fact_dice_sides <= 0)) and (not(spell_fact_condition = "")))
     *gosub_scene combat_spells resolve_npc_cast_condition feaa_p (("combat_ally" & feaa_ally) & "_") feaa_ally combat_enemy_cast_place combat_enemy_cast_spell
@@ -15141,6 +15162,12 @@ ${fes_banner}
     *temp cnt_wb_ok ((({(cnt_wb_p & "stunned")} <= 0) and ({(cnt_wb_p & "paralyzed")} <= 0)) and (({(cnt_wb_p & "laughing")} <= 0) and ({(cnt_wb_p & "hypnotized")} <= 0)))
     *if ((cnt_wb_ok) and ((({(cnt_wb_p & "drowsy")} <= 0) and ({(cnt_wb_p & "asleep")} <= 0)) and (not((combat_player_surprise) and ({("combat_turn_first_pass_" & combat_current_turn_index)})))))
       *gosub_scene combat_spells npc_witch_bolt_zap cnt_wb_p 0
+      *if (combat_player_can_die) and (hp_current <= 0)
+        *goto fight_player_died
+      *if (not(combat_player_can_die)) and (hp_current <= 1)
+        *goto fight_rescued
+      *comment CLOUD OF DAGGERS (Phase 2, 2026-12-19): with its targets gone from the blades, it sends them onto another as its bonus action (npc_daggers_move).
+      *gosub_scene combat_spells npc_daggers_move cnt_wb_p
       *if (combat_player_can_die) and (hp_current <= 0)
         *goto fight_player_died
       *if (not(combat_player_can_die)) and (hp_current <= 1)
@@ -15979,6 +16006,15 @@ ${fes_banner}
       *gosub fight_sync_target_in
       *gosub_scene combat_spells daggers_end_turn cnt_slot
       *gosub fight_sync_target_out
+    *comment An enemy's or ally's Cloud of Daggers (Phase 2, 2026-12-19) cuts a foe that ends its turn in it, whoever's side it is on.
+    *if (combat_enemy_hp > 0)
+      *set combat_active_target cnt_slot
+      *gosub fight_sync_target_in
+      *temp cnt_dg_why "end"
+      *if ((combat_enemy_turn_from_slot = cnt_slot) and (not({(("combat_enemy" & cnt_slot) & "_position")} = combat_enemy_turn_from_pos)))
+        *set cnt_dg_why "enter"
+      *gosub_scene combat_spells npc_daggers_turn_cut_print (("combat_enemy" & cnt_slot) & "_") cnt_dg_why
+      *gosub fight_sync_target_out
     *comment HUNGER OF HADAR (2026-12-13): a foe ending its turn in the void makes a Dexterity save for 2d6 Acid (half on save); it can die of it.
     *if (combat_enemy_hp > 0)
       *set combat_active_target cnt_slot
@@ -16147,6 +16183,13 @@ ${fes_banner}
     *comment WITCH BOLT (Phase 2, 2026-12-19): an ally holding the arc sends its 1d12 down it as a bonus action (none after a Healing Word), then fights on.
     *gosub_scene combat_spells npc_witch_bolt_zap (("combat_ally" & cnt_slot) & "_") cnt_slot
     *if (combat_npc_bolt_dropped)
+      *set combat_turn_advanced_this_page true
+      *gosub fight_check_all_dead
+      *if (combat_all_enemies_dead)
+        *goto fight_victory
+    *comment CLOUD OF DAGGERS (Phase 2, 2026-12-19): an ally sends its blades onto another foe as its bonus action when its foes have left them.
+    *gosub_scene combat_spells npc_daggers_move (("combat_ally" & cnt_slot) & "_")
+    *if (combat_daggers_dropped)
       *set combat_turn_advanced_this_page true
       *gosub fight_check_all_dead
       *if (combat_all_enemies_dead)
@@ -16479,6 +16522,8 @@ ${fes_banner}
       *gosub_scene combat_spells grease_end_turn cnt_ap cnt_slot
       *gosub_scene combat_spells fire_end_turn cnt_ap cnt_slot
       *gosub_scene combat_dice condition_tick cnt_ap 0
+      *comment An enemy's or ally's Cloud of Daggers (Phase 2, 2026-12-19) cuts an ally that ends its turn in it.
+      *gosub_scene combat_spells npc_daggers_turn_cut_print cnt_ap "end"
     *gosub_scene combat_dice clear_ally_moves cnt_slot ({(("combat_ally" & cnt_slot) & "_hp")} <= 0)
     *set combat_ally_turn_from_slot 0
     *gosub_scene combat_dice concentration_reconcile

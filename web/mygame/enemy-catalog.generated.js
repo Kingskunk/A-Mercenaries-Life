@@ -731,6 +731,12 @@
       "resolution": "save"
     },
     {
+      "id": "cloud_of_daggers",
+      "name": "Cloud of Daggers",
+      "level": 2,
+      "resolution": "effect"
+    },
+    {
       "id": "hold_person",
       "name": "Hold Person",
       "level": 2,
