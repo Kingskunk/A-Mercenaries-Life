@@ -2700,6 +2700,124 @@
 *set {(ara_p & "target_slot")} ara_to
 *return
 
+*comment SPREADING OUT (2026-12-19, the designer: allies move on their own judgement; your stances still rule). An ally that shoots or casts, in its own
+*comment judgement (the "judgement" stance, not Focus, Guard or Hold), that shares its band with two or more of its side (you count) steps one band
+*comment back, away from the foes, so one area spell cannot catch the lot. Not with a foe on its own band (leaving would draw a free swing), not into a
+*comment band holding a foe, two of its side, a full chokepoint or a hazard, not while it cannot move (Restrained, Grappled, Prone), and a caster only
+*comment while its target stays within medium reach of its spells. It is the ally's move for the turn (combat_ai_spread_moved). Kept per page.
+*label ally_spread_step
+*params ass_slot
+*set combat_ai_spread_moved false
+*temp ass_p (("combat_ally" & ass_slot) & "_")
+*if ({(ass_p & "spread_page")} = page_id)
+  *temp ass_old {(ass_p & "spread_banner")}
+  *if (not(ass_old = ""))
+    *set combat_ai_spread_moved true
+    ${ass_old}
+    *line_break
+  *return
+*set {(ass_p & "spread_page")} page_id
+*set {(ass_p & "spread_banner")} ""
+*if (({(ass_p & "hp")} <= 0) or (not({(ass_p & "weapon_type")} = "ranged")))
+  *return
+*if (not({(ass_p & "stance")} = "judgement"))
+  *return
+*if ((({(ass_p & "restrained")} > 0) or ({(ass_p & "grappled")} > 0)) or ({(ass_p & "prone")}))
+  *return
+*temp ass_pos {(ass_p & "position")}
+*temp ass_dest (ass_pos - 1)
+*if (ass_dest < combat_lane_min_position)
+  *return
+*comment Its side on its own band, and on the band behind.
+*temp ass_here 0
+*temp ass_there 0
+*if (hp_current > 0)
+  *if (combat_lane_player_position = ass_pos)
+    *set ass_here + 1
+  *if (combat_lane_player_position = ass_dest)
+    *set ass_there + 1
+*temp ass_i 1
+*label ass_side_loop
+*if (ass_i <= combat_ally_slot_cap)
+  *temp ass_op (("combat_ally" & ass_i) & "_")
+  *if ((not(ass_i = ass_slot)) and (({(ass_op & "hp")} > 0) and ({(ass_op & "out")} = "")))
+    *if ({(ass_op & "position")} = ass_pos)
+      *set ass_here + 1
+    *if ({(ass_op & "position")} = ass_dest)
+      *set ass_there + 1
+  *set ass_i + 1
+  *goto ass_side_loop
+*if ((ass_here < 2) or (ass_there >= 2))
+  *return
+*temp cprt_tile_foe false
+*temp cprt_tile_melee_foe false
+*gosub cprt_check_tile_foes "ally" ass_pos
+*if (cprt_tile_foe)
+  *return
+*gosub cprt_check_tile_foes "ally" ass_dest
+*if (cprt_tile_foe)
+  *return
+*gosub combat_ai_terrain_destination_is_legal "ally" ass_slot ass_dest
+*if (not(combat_ai_terrain_destination_legal))
+  *return
+*gosub combat_score_terrain_destination "ally" ass_slot ass_dest
+*if (combat_ai_terrain_score < 0)
+  *return
+*temp ass_target combat_active_target
+*if (ass_target <= 0)
+  *set ass_target {(ass_p & "target")}
+*if ((not({(ass_p & "cast_spell_1")} = "")) and (ass_target > 0))
+  *temp ass_td ({(("combat_enemy" & ass_target) & "_position")} - ass_dest)
+  *if (ass_td < 0)
+    *set ass_td (0 - ass_td)
+  *if (ass_td > 2)
+    *return
+*gosub_scene combat_movement combat_lane_move_ally_to_position ass_slot ass_target ass_dest
+*set combat_ai_spread_moved true
+*temp ass_rel (ass_dest - combat_lane_player_position)
+*temp ass_where "your side"
+*temp ass_back (0 - ass_rel)
+*if (ass_rel < 0)
+  *set ass_where "Back ${ass_back}"
+*elseif (ass_rel > 0)
+  *set ass_where "${ass_rel} band ahead of you"
+  *if (ass_rel > 1)
+    *set ass_where "${ass_rel} bands ahead of you"
+*temp ass_name {(ass_p & "name")}
+*set {(ass_p & "spread_banner")} "[b][🏃 ${ass_name} Spreads Out to ${ass_where}][/b]"
+*temp ass_new {(ass_p & "spread_banner")}
+${ass_new}
+*line_break
+*gosub ai_trace ass_name "spread: ${ass_here} of its side on its band → steps back to ${ass_where}"
+*return
+
+*comment Whether ally ahso_slot may step onto lane position ahso_dest to reach a patient with Cure Wounds (combat_spells.txt ally_try_heal): no foe on its own
+*comment band (leaving would draw a free swing), a legal spot (a chokepoint with room) with no hazard, and, onto a band holding a foe, only while it has more
+*comment than half its HP. Into combat_ai_heal_step_ok.
+*label ally_heal_step_ok
+*params ahso_slot ahso_dest
+*set combat_ai_heal_step_ok false
+*temp ahso_p (("combat_ally" & ahso_slot) & "_")
+*if ((({(ahso_p & "restrained")} > 0) or ({(ahso_p & "grappled")} > 0)) or ({(ahso_p & "prone")}))
+  *return
+*temp cprt_tile_foe false
+*temp cprt_tile_melee_foe false
+*temp ahso_pos {(ahso_p & "position")}
+*gosub cprt_check_tile_foes "ally" ahso_pos
+*if (cprt_tile_foe)
+  *return
+*gosub combat_ai_terrain_destination_is_legal "ally" ahso_slot ahso_dest
+*if (not(combat_ai_terrain_destination_legal))
+  *return
+*gosub combat_score_terrain_destination "ally" ahso_slot ahso_dest
+*if (combat_ai_terrain_score < 0)
+  *return
+*gosub cprt_check_tile_foes "ally" ahso_dest
+*if ((cprt_tile_foe) and ((2 * {(ahso_p & "hp")}) <= {(ahso_p & "max_hp")}))
+  *return
+*set combat_ai_heal_step_ok true
+*return
+
 *comment ============================================================================
 *comment CORNERED RETREAT / SLIP-PAST PICKER (2026-12-13, the user): picks an escape tile for a cornered ranged
 *comment enemy or ally. Tries the ordinary step back first (in bounds, legal capacity, no living opponent standing

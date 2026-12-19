@@ -37,10 +37,10 @@
       entrants: [30, 40],
       // What the entrants are built from: a library type, the label an unnamed one goes by, its rating range, and how common it is.
       kinds: [
-        { kind: "recruit", type: "spearman", label: "Levy recruit", rating: [1, 3], weight: 34 },
-        { kind: "sellsword", type: "swordsman", label: "Sellsword", rating: [3, 6], weight: 30 },
-        { kind: "bow", type: "archer", label: "Hired bow", rating: [3, 5], weight: 14 },
-        { kind: "veteran", type: "axeman", label: "Veteran sellsword", rating: [5, 8], weight: 14 },
+        { kind: "recruit", type: "spearman", label: "Spearman", rating: [1, 3], weight: 34 },
+        { kind: "sellsword", type: "swordsman", label: "Swordsman", rating: [3, 6], weight: 30 },
+        { kind: "bow", type: "archer", label: "Archer", rating: [3, 5], weight: 14 },
+        { kind: "veteran", type: "axeman", label: "Veteran", rating: [5, 8], weight: 14 },
         { kind: "mace", type: "maceman", label: "Brawler", rating: [2, 4], weight: 8 },
         { kind: "mage", type: "hedge_mage", label: "Hedge mage", rating: [3, 6], weight: 10, lists: ["wizard", "bard"], variant: { kind: "warlock", chance: 1 / 3 } },
         // Drawn only as the mage's variant (weight 0), so adding it left every other draw where it was: a third of the casters, half as many as hedge mages.
@@ -286,7 +286,7 @@
   }
 
   // The player's match this round, with fight-ready entries for teammates and foes. Unnamed fighters who share a label in one match are
-  // numbered ("Sellsword 1", "Sellsword 2"), as the Marlcross brawl tells its two carters apart.
+  // numbered ("Swordsman 1", "Swordsman 2"), as the Marlcross brawl tells its two carters apart.
   function playerMatch(t, level) {
     if (!t.round) return null;
     var R = t.rounds[t.round - 1], m = null;
@@ -339,13 +339,15 @@
     return String(n);
   }
   function lower(s) { return String(s).charAt(0).toLowerCase() + String(s).slice(1); }
+  // "spearman" → "spearmen", "archer" → "archers".
+  function plural(s) { return /man$/.test(s) ? s.replace(/man$/, "men") : s + "s"; }
   function article(s) { return /^[aeiou]/i.test(s) ? "an " + s : "a " + s; }
   function joinList(parts) {
     if (!parts.length) return "";
     if (parts.length === 1) return parts[0];
     return parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1];
   }
-  // Named fighters by name, strongest first, then the rest grouped by label: "Bardryn Loderr, a sellsword and two levy recruits".
+  // Named fighters by name, strongest first, then the rest grouped by label: "Bardryn Loderr, a swordsman and two spearmen".
   function describe(t, ids) {
     var F = t.field, named = [], counts = {}, order = [];
     ids.slice().sort(byRating(F)).forEach(function (id) {
@@ -356,7 +358,7 @@
       if (!counts[l]) { counts[l] = 0; order.push(l); }
       counts[l]++;
     });
-    return joinList(named.concat(order.map(function (l) { return counts[l] === 1 ? article(l) : numWord(counts[l]) + " " + l + "s"; })));
+    return joinList(named.concat(order.map(function (l) { return counts[l] === 1 ? article(l) : numWord(counts[l]) + " " + plural(l); })));
   }
   function roundName(t, r) {
     var n = t.arena.teams.length;
@@ -615,22 +617,20 @@
     }
     // Slot 1's range is what the player starts at; the engine reads it from combat_enemy_range.
     if (ranges.length) stats.combat_enemy_range = ranges[0];
-    // The player's side: an ally's range is counted from the first foe. A front-liner starts beside the player or a step ahead
-    // (never on a foe), a shooter or caster beside the player or a step behind.
-    var r1 = ranges.length ? ranges[0] : 1;
+    // The player's side: where each teammate opens is the engine's formation (combat_movement.txt combat_initialize_shared_lane,
+    // 2026-12-19): a front-liner beside the player, a shooter at Back 2, a caster at Back 1. The range written here only says "not
+    // already fighting the first foe".
     m.teammates.forEach(function (e, k) {
       var s = k + 1, q = "combat_ally" + s + "_", kd = kindOf(A, e.kind) || {};
       var caster = isCaster({ type: e.type, caster: kd.caster }), shooter = isRanged(e);
       var type = kd.allyType || (caster ? "hedge_mage" : (shooter ? "archer" : "guard"));
-      var step = Math.floor(roll(seed, 55, salt0 + e.id) * 2);
-      var ar = (caster || shooter) ? r1 + step : Math.max(1, r1 - step);
       stats["combat_ally_lib_" + s] = type;
       stats[q + "name_override"] = e.name;
       stats[q + "epithet_override"] = epithet(e);
       stats[q + "hp_override"] = e.hp;
       stats[q + "ac_override"] = e.ac;
       stats[q + "atk_override"] = e.atk;
-      stats[q + "range"] = ar;
+      stats[q + "range"] = 1;
       // An ally caster's spells: slot 1 through the engine's combat_ally_cast_* overrides, the others through their own slot's. The cantrip
       // takes the last place with 99 uses, which the ally side reads as at will (combat_types.txt apply_allytype_hedge_mage).
       // No precast on the player's side: an ally has no buff before the fight (enemy_precast_buffs reads the foes only).

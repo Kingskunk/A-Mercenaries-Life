@@ -1,0 +1,55 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 4,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 60,
+    "combat_ally_cast_spell_1_override": "cure_wounds",
+    "combat_ally_cast_uses_1_override": 1,
+    "combat_ally_cast_chance_1_override": 100,
+    "combat_ally_cast_dc_override": 13,
+    "combat_enemy_range": 0,
+    "combat_opens_engaged": true,
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_range": 1,
+    "combat_ally1_start_band": -1
+  },
+  "seed": 5500,
+  "_why": "Weighed ally healing: you are in danger on the swordsman's band and the guard with Cure Wounds stands one band behind with no foe beside it and more than half its HP, so it steps over and heals you.",
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "hp_current",
+    "combat_ally1_hp",
+    "combat_ally2_hp",
+    "combat_ally1_cast_uses_1",
+    "combat_ally1_position",
+    "combat_ally2_position",
+    "combat_ally3_position",
+    "combat_enemy1_hp"
+  ],
+  "expect": {
+    "vars": {
+      "combat_ally1_cast_uses_1": 0,
+      "combat_ally1_position": 3
+    },
+    "text": [
+      "Guard Moves to Reach Its Patient",
+      "You are healed: +16 HP"
+    ]
+  }
+}

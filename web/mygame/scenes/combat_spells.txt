@@ -3466,11 +3466,93 @@ ${eth_banner}
 *line_break
 *return
 
-*comment ALLY HEALING (2026-12-19, the designer: "Build it this way"): the twin of enemy_try_heal. At the start of its action an ally with a healing spell left (Cure
-*comment Wounds, Healing Word) heals the most hurt of the player's side below half its HP: the player, another living ally or itself, within the spell's reach (touch:
-*comment the same lane position). The player wins a tie. The amount is the spell's dice plus the ally's spellcasting modifier (cast_dc - 8 - prof). Healing Word is
+*comment ALLY HEALING (2026-12-19, the designer: "Build it this way"; weighed on the situation since the same day, see WEIGHED HEALING below): the twin of
+*comment enemy_try_heal. At the start of its action an ally with a healing spell left (Cure Wounds, Healing Word) heals the one of the player's side most in
+*comment danger: the player, another living ally or itself. The player wins a tie. The amount is the spell's dice plus the ally's spellcasting modifier (cast_dc - 8 - prof). Healing Word is
 *comment a bonus action, so the ally still acts; Cure Wounds takes the action (combat_ally_heal_took_action). A downed ally is not brought back. Kept per slot per
 *comment page (combat_allyN_heal_page), so a refresh prints the same heal and heals nothing twice. A Chilled player regains nothing, as from their own spell.
+*comment Twice the summed average hit of the foes that can strike lane position ahtt_pos this round, into combat_ai_heal_incoming2 (ally_try_heal's danger
+*comment test). A foe that shoots counts within its own reach; one that fights hand to hand only on that band (closing costs it the attack), a reach
+*comment weapon one band further. A foe that cannot act (Stunned, Paralyzed, Asleep) does not count.
+*label ally_heal_threat_on
+*params ahtt_pos
+*set combat_ai_heal_incoming2 0
+*temp ahtt_i 1
+*label ahtt_loop
+*if (ahtt_i <= combat_enemy_count)
+  *temp ahtt_ep (("combat_enemy" & ahtt_i) & "_")
+  *gosub ally_heal_foe_reaches ahtt_ep ahtt_pos
+  *if (combat_ai_heal_foe_reaches)
+    *set combat_ai_heal_incoming2 + (({(ahtt_ep & "dmg_dice_sides")} + 1) + (2 * {(ahtt_ep & "dmg_bonus")}))
+  *set ahtt_i + 1
+  *goto ahtt_loop
+*return
+
+*comment Whether the foe with prefix ahfr_ep can strike lane position ahfr_pos this round (see ally_heal_threat_on). Into combat_ai_heal_foe_reaches.
+*label ally_heal_foe_reaches
+*params ahfr_ep ahfr_pos
+*set combat_ai_heal_foe_reaches false
+*if ({(ahfr_ep & "hp")} <= 0)
+  *return
+*if ((({(ahfr_ep & "stunned")} > 0) or ({(ahfr_ep & "paralyzed")} > 0)) or ({(ahfr_ep & "asleep")} > 0))
+  *return
+*temp ahfr_d ({(ahfr_ep & "position")} - ahfr_pos)
+*if (ahfr_d < 0)
+  *set ahfr_d (0 - ahfr_d)
+*temp ahfr_w {(ahfr_ep & "weapon_type")}
+*temp ahfr_tier 0
+*if (ahfr_w = "ranged")
+  *temp ahfr_cls {(ahfr_ep & "reach")}
+  *gosub_scene combat_movement combat_reach_tier ahfr_cls
+  *set ahfr_tier combat_reach_tier_result
+*elseif (ahfr_w = "reach")
+  *set ahfr_tier 1
+*set combat_ai_heal_foe_reaches (ahfr_d <= ahfr_tier)
+*return
+
+*comment Whether ally ahaw_slot's own attack could drop a foe that threatens lane position ahaw_pos this turn (ally_try_heal: then it attacks rather
+*comment than spend its action on Cure Wounds). Its weapon (a shooter reaches any foe, a fighter only one on its band) and its damage spells with uses left
+*comment (within their reach) count, each at its average roll against twice the foe's HP. Into combat_ai_heal_attack_wins.
+*label ally_heal_attack_wins
+*params ahaw_slot ahaw_pos
+*set combat_ai_heal_attack_wins false
+*temp ahaw_p (("combat_ally" & ahaw_slot) & "_")
+*temp ahaw_apos {(ahaw_p & "position")}
+*temp ahaw_w2 (({(ahaw_p & "dmg_dice_sides")} + 1) + (2 * {(ahaw_p & "dmg_bonus")}))
+*temp ahaw_ranged ({(ahaw_p & "weapon_type")} = "ranged")
+*temp ahaw_i 1
+*label ahaw_loop
+*if (ahaw_i <= combat_enemy_count)
+  *temp ahaw_ep (("combat_enemy" & ahaw_i) & "_")
+  *gosub ally_heal_foe_reaches ahaw_ep ahaw_pos
+  *if (combat_ai_heal_foe_reaches)
+    *temp ahaw_hp2 (2 * {(ahaw_ep & "hp")})
+    *temp ahaw_d ({(ahaw_ep & "position")} - ahaw_apos)
+    *if (ahaw_d < 0)
+      *set ahaw_d (0 - ahaw_d)
+    *if (((ahaw_ranged) or (ahaw_d <= 0)) and (ahaw_w2 >= ahaw_hp2))
+      *set combat_ai_heal_attack_wins true
+      *return
+    *temp ahaw_k 1
+    *label ahaw_spell_loop
+    *if (ahaw_k <= 3)
+      *temp ahaw_id {(ahaw_p & ("cast_spell_" & ahaw_k))}
+      *if ((not(ahaw_id = "")) and ({(ahaw_p & ("cast_uses_" & ahaw_k))} > 0))
+        *gosub spell_facts_load ahaw_id
+        *if (((spell_fact_resolution = "attack") or (spell_fact_resolution = "auto")) or ((spell_fact_resolution = "save") and (spell_fact_dice_sides > 0)))
+          *temp ahaw_s2 ((spell_fact_dice_count * (spell_fact_dice_sides + 1)) + (2 * spell_fact_flat))
+          *if (spell_fact_projectiles > 1)
+            *set ahaw_s2 (ahaw_s2 * spell_fact_projectiles)
+          *gosub_scene combat_movement combat_reach_tier spell_fact_reach
+          *if ((ahaw_d <= combat_reach_tier_result) and (ahaw_s2 >= ahaw_hp2))
+            *set combat_ai_heal_attack_wins true
+            *return
+      *set ahaw_k + 1
+      *goto ahaw_spell_loop
+  *set ahaw_i + 1
+  *goto ahaw_loop
+*return
+
 *label ally_try_heal
 *params ath_slot
 *set combat_ally_heal_took_action false
@@ -3487,57 +3569,96 @@ ${eth_banner}
 *set {(ath_p & "heal_action")} false
 *if ({(ath_p & "hp")} <= 0)
   *return
-*temp ath_place 0
+*comment WEIGHED HEALING (2026-12-19, the designer: a healer chooses by risk and reward, not by a fixed "below half" line). A patient is in danger when
+*comment the foes able to reach them this round could drop them before the healer's next turn (ally_heal_threat_on: twice their summed average hit
+*comment against twice the patient's HP). The most endangered one is the patient; you win a tie. Nobody at 0 HP is healed (the designer: 0 is knocked
+*comment out or dead, and nobody comes back from it). Healing Word is a bonus action within medium reach, so the healer casts it and still acts.
+*comment Cure Wounds costs the action, so the healer first asks whether its attack could drop a foe threatening the patient (ally_heal_attack_wins):
+*comment if it could, it attacks instead. Cure Wounds needs the patient on the healer's band; one band away, the healer steps over first when it
+*comment is safe: no foe on its own band (leaving would draw a free swing), a legal spot with no hazard, and, onto a band with a foe on it, only while
+*comment the healer has more than half its HP. With no one in danger it keeps its spells.
+*temp ath_hw 0
+*temp ath_cw 0
 *temp ath_k 1
 *label ath_place_loop
-*if ((ath_k <= 3) and (ath_place = 0))
+*if (ath_k <= 3)
   *temp ath_id {(ath_p & ("cast_spell_" & ath_k))}
   *if ((not(ath_id = "")) and (({(ath_p & ("cast_uses_" & ath_k))} > 0) and ({(ath_p & ("cast_chance_" & ath_k))} > 0)))
-    *gosub spell_facts_load ath_id
-    *if (spell_fact_resolution = "heal")
-      *set ath_place ath_k
+    *if ((ath_id = "healing_word") and (ath_hw = 0))
+      *set ath_hw ath_k
+    *if ((ath_id = "cure_wounds") and (ath_cw = 0))
+      *set ath_cw ath_k
   *set ath_k + 1
   *goto ath_place_loop
-*if (ath_place = 0)
+*if ((ath_hw = 0) and (ath_cw = 0))
   *return
-*temp ath_spell {(ath_p & ("cast_spell_" & ath_place))}
-*gosub spell_facts_load ath_spell
-*gosub_scene combat_movement combat_reach_tier spell_fact_reach
-*temp ath_tier combat_reach_tier_result
 *temp ath_pos {(ath_p & "position")}
-*comment The player first (ally slot 0 here), so an equally hurt ally does not win the tie.
 *temp ath_best (0 - 1)
-*temp ath_best_pct 50
-*if ((hp_current > 0) and (hp_max > 0))
-  *temp ath_ppct ((hp_current * 100) / hp_max)
-  *temp ath_pd (combat_lane_player_position - ath_pos)
-  *if (ath_pd < 0)
-    *set ath_pd (0 - ath_pd)
-  *if ((ath_ppct < ath_best_pct) and (ath_pd <= ath_tier))
+*temp ath_best_margin 0
+*temp ath_best_pos 0
+*if (hp_current > 0)
+  *gosub ally_heal_threat_on combat_lane_player_position
+  *temp ath_pmargin ((2 * hp_current) - combat_ai_heal_incoming2)
+  *if ((combat_ai_heal_incoming2 > 0) and (ath_pmargin <= 0))
     *set ath_best 0
-    *set ath_best_pct ath_ppct
+    *set ath_best_margin ath_pmargin
+    *set ath_best_pos combat_lane_player_position
 *temp ath_i 1
 *label ath_target_loop
 *if (ath_i <= combat_ally_slot_cap)
   *temp ath_tp (("combat_ally" & ath_i) & "_")
   *temp ath_thp {(ath_tp & "hp")}
-  *temp ath_tmax {(ath_tp & "max_hp")}
-  *if ((ath_thp > 0) and ((ath_tmax > 0) and ({(ath_tp & "out")} = "")))
-    *temp ath_pct ((ath_thp * 100) / ath_tmax)
-    *temp ath_d ({(ath_tp & "position")} - ath_pos)
-    *if (ath_d < 0)
-      *set ath_d (0 - ath_d)
-    *if ((ath_pct < ath_best_pct) and (ath_d <= ath_tier))
-      *set ath_best ath_i
-      *set ath_best_pct ath_pct
+  *if ((ath_thp > 0) and ({(ath_tp & "out")} = ""))
+    *temp ath_tpos {(ath_tp & "position")}
+    *gosub ally_heal_threat_on ath_tpos
+    *temp ath_margin ((2 * ath_thp) - combat_ai_heal_incoming2)
+    *if ((combat_ai_heal_incoming2 > 0) and (ath_margin <= 0))
+      *if ((ath_best < 0) or (ath_margin < ath_best_margin))
+        *set ath_best ath_i
+        *set ath_best_margin ath_margin
+        *set ath_best_pos ath_tpos
   *set ath_i + 1
   *goto ath_target_loop
 *if (ath_best < 0)
   *return
+*temp ath_d (ath_best_pos - ath_pos)
+*if (ath_d < 0)
+  *set ath_d (0 - ath_d)
+*temp ath_place 0
+*temp ath_step false
+*if (ath_hw > 0)
+  *gosub spell_facts_load "healing_word"
+  *gosub_scene combat_movement combat_reach_tier spell_fact_reach
+  *if (ath_d <= combat_reach_tier_result)
+    *set ath_place ath_hw
+*if ((ath_place = 0) and (ath_cw > 0))
+  *gosub ally_heal_attack_wins ath_slot ath_best_pos
+  *if (not(combat_ai_heal_attack_wins))
+    *if (ath_d = 0)
+      *set ath_place ath_cw
+    *elseif (ath_d = 1)
+      *gosub_scene combat_ai ally_heal_step_ok ath_slot ath_best_pos
+      *if (combat_ai_heal_step_ok)
+        *set ath_place ath_cw
+        *set ath_step true
+*if (ath_place = 0)
+  *return
+*temp ath_spell {(ath_p & ("cast_spell_" & ath_place))}
+*gosub spell_facts_load ath_spell
 *temp ath_roll 0
 *rand ath_roll 1 100
 *if (ath_roll > {(ath_p & ("cast_chance_" & ath_place))})
   *return
+*if (ath_step)
+  *gosub_scene combat_movement combat_lane_move_ally_to_position ath_slot 0 ath_best_pos
+  *temp ath_sname {(ath_p & "name")}
+  [b][🏃 ${ath_sname} Moves to Reach Its Patient][/b]
+  *line_break
+  *gosub ally_step_in_check ath_slot
+  *if (combat_ally_step_fell)
+    *set {(ath_p & "heal_action")} true
+    *set combat_ally_heal_took_action true
+    *return
 *set {(ath_p & ("cast_uses_" & ath_place))} ({(ath_p & ("cast_uses_" & ath_place))} - 1)
 *script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, temps.ath_spell, "ally" + temps.ath_slot, temps.ath_best > 0 ? "ally" + temps.ath_best : "player0");
 *script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.npcSpell(stats, temps.ath_p, temps.ath_spell);
