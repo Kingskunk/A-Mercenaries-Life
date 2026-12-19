@@ -1,0 +1,45 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 120,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 60,
+    "combat_enemy_range": 2,
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_range": 0,
+    "combat_ally_lib_2": "guard",
+    "combat_ally2_name_override": "Bram",
+    "combat_ally2_epithet_override": "Bram",
+    "combat_ally2_range": 1,
+    "combat_ally2_start_band": -3
+  },
+  "seed": 6102,
+  "_why": "Formation: a scene still says exactly where. A range of 0 opens the first guard on the swordsman's band, already fighting it, and combat_ally2_start_band -3 opens Bram at Back 3.",
+  "steps": [],
+  "watch": [
+    "combat_lane_player_position",
+    "combat_enemy1_position",
+    "combat_ally1_position",
+    "combat_ally2_position",
+    "combat_ally2_start_band"
+  ],
+  "expect": {
+    "vars": {
+      "combat_ally1_position": 5,
+      "combat_enemy1_position": 5,
+      "combat_ally2_position": 0,
+      "combat_ally2_start_band": 99
+    }
+  }
+}

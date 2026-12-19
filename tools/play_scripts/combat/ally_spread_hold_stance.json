@@ -1,0 +1,52 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 120,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 60,
+    "combat_enemy_range": 3,
+    "combat_ally_lib_1": "archer",
+    "combat_ally1_name_override": "Kess",
+    "combat_ally1_epithet_override": "Kess",
+    "combat_ally1_range": 1,
+    "combat_ally1_start_band": 0,
+    "combat_ally_lib_2": "archer",
+    "combat_ally2_name_override": "Wren",
+    "combat_ally2_epithet_override": "Wren",
+    "combat_ally2_range": 1,
+    "combat_ally2_start_band": 0,
+    "ally_stance_memory": "{\"Kess\":\"guard\",\"Wren\":\"guard\"}"
+  },
+  "seed": 6104,
+  "_why": "Spreading out follows the ally's own judgement only: in the Guard stance you set, neither archer steps back from your crowded band.",
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "combat_lane_player_position",
+    "combat_ally1_position",
+    "combat_ally2_position"
+  ],
+  "expect": {
+    "vars": {
+      "combat_ally1_position": 3,
+      "combat_ally2_position": 3
+    },
+    "noText": [
+      "Spreads Out"
+    ]
+  }
+}

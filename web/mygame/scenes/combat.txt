@@ -16268,6 +16268,8 @@ ${fes_banner}
     *else
       *gosub_scene combat_ai select_ally_attack_target cnt_slot
       *comment SMARTER TARGETING (Phase 2, 2026-12-19): an ally caster aims its spell at the foe that suits it best (combat_ai ally_spell_retarget); fight_pick_ally_cast_spell reads its pick.
+      *comment SPREADING OUT (2026-12-19, the designer): an ally that shoots or casts steps back from a crowded band on its own judgement (combat_ai ally_spread_step); that is its move.
+      *gosub_scene combat_ai ally_spread_step cnt_slot
       *if (combat_active_target > 0)
         *gosub_scene combat_ai ally_spell_retarget cnt_slot
       *if (combat_active_target > 0)
@@ -16285,7 +16287,7 @@ ${fes_banner}
         *temp cnt_a_cast (not(combat_ally_cast_spell = ""))
         *comment Ranged allies may step onto a better adjacent terrain coordinate before shooting. The shared chooser
         *comment enforces capacity and keeps them outside their target's coordinate; this is not a second attack or Dash.
-        *if ((cnt_a_weapon = "ranged") and (not(cnt_a_cast)))
+        *if (((cnt_a_weapon = "ranged") and (not(cnt_a_cast))) and (not(combat_ai_spread_moved)))
           *gosub_scene combat_ai combat_choose_ranged_tactical_step "ally" cnt_slot cnt_a_target_position
           *if (combat_ai_terrain_step_direction != "none")
             *gosub combat_ally_leave_reach cnt_slot

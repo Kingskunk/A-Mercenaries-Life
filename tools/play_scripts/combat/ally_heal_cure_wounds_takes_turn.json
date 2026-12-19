@@ -10,19 +10,22 @@
   "refreshText": true,
   "requireNoDeadSpace": true,
   "stats": {
-    "hp_current": 40,
+    "hp_current": 4,
     "hp_max": 120,
     "combat_no_flee": true,
     "combat_lib_1": "swordsman",
-    "combat_enemy_range": 2,
     "combat_enemy_hp_override": 60,
-    "combat_ally_lib_1": "guard",
-    "combat_ally1_range": 2,
     "combat_ally_cast_spell_1_override": "cure_wounds",
     "combat_ally_cast_uses_1_override": 1,
     "combat_ally_cast_chance_1_override": 100,
-    "combat_ally_cast_dc_override": 13
+    "combat_ally_cast_dc_override": 13,
+    "combat_enemy_range": 0,
+    "combat_opens_engaged": true,
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_range": 1
   },
+  "seed": 5506,
+  "_why": "Weighed ally healing: you are in danger on the swordsman's band and the guard beside you holds Cure Wounds; its attack cannot drop the swordsman, so it heals you, which takes its whole turn.",
   "steps": [
     {
       "pick": "End your turn"
@@ -30,24 +33,23 @@
   ],
   "watch": [
     "hp_current",
-    "combat_ally1_cast_uses_1",
     "combat_ally1_hp",
+    "combat_ally2_hp",
+    "combat_ally1_cast_uses_1",
+    "combat_ally1_position",
+    "combat_ally2_position",
+    "combat_ally3_position",
     "combat_enemy1_hp"
   ],
-  "seed": 5506,
-  "_why": "Ally healing (2026-12-19): the guard stands with the hurt player and heals them with Cure Wounds, which takes its whole turn: it does not move or attack.",
   "expect": {
     "vars": {
-      "hp_current": 56,
       "combat_ally1_cast_uses_1": 0,
-      "combat_ally1_hp": 13,
       "combat_enemy1_hp": 60
     },
     "text": [
-      "You are healed: +16 HP"
+      "You are healed: +13 HP"
     ],
     "noText": [
-      "Guard Closes",
       "Guard Attack Roll"
     ]
   }

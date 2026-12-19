@@ -20,20 +20,52 @@
   *set {(("combat_enemy" & cisl_enemy_i) & "_position")} (combat_lane_player_position + cisl_range)
   *set cisl_enemy_i + 1
   *goto combat_initialize_shared_lane_enemy_loop
+*comment FORMATION (2026-12-19, the designer: allies stand where they really are relative to you, and may stand behind you). An ally's opening spot is
+*comment counted from the player's band, by its kind, not from the first foe as before (that put nearly every ally on the player's band):
+*comment   a melee ally starts beside you (your band);
+*comment   an ally that shoots or casts starts behind you: a caster (any spell assigned) at Back 1, so its spells still reach the foes in front, and an
+*comment   archer or slinger at Back 2. A band already holding two of them sends the next one to the other back band, then to Back 3.
+*comment A scene keeps two ways to say exactly where: an opening range of 0 still means "already fighting the first foe" (on its band), and
+*comment combat_ally<N>_start_band (99 when unset) puts it that many bands from you (-1 = Back 1, 0 = beside you, 1 = one band ahead), read once and reset.
+*comment The ally's own range (its distance to its target) is left as written: it is re-read from the lane spots whenever the ally picks its target
+*comment (combat_ai combat_ai_reseed_ally_range), and a range of 0 still matches an ally placed on the first foe's band.
 *temp cisl_ally_i 1
+*temp cisl_back1 0
+*temp cisl_back2 0
 *label combat_initialize_shared_lane_ally_loop
 *if (cisl_ally_i <= combat_ally_slot_cap)
-  *temp cisl_range {(("combat_ally" & cisl_ally_i) & "_range")}
-  *if (cisl_range < 0)
-    *set cisl_range 0
-  *if (cisl_range > combat_max_range)
-    *set cisl_range combat_max_range
-  *temp cisl_pos (combat_enemy1_position - cisl_range)
+  *temp cisl_ap (("combat_ally" & cisl_ally_i) & "_")
+  *temp cisl_range {(cisl_ap & "range")}
+  *temp cisl_start {(cisl_ap & "start_band")}
+  *set {(cisl_ap & "start_band")} 99
+  *temp cisl_pos combat_lane_player_position
+  *if (not(cisl_start = 99))
+    *set cisl_pos (combat_lane_player_position + cisl_start)
+  *elseif (cisl_range <= 0)
+    *set cisl_pos combat_enemy1_position
+  *elseif (({(cisl_ap & "weapon_type")} = "ranged") and ({(cisl_ap & "hp")} > 0))
+    *temp cisl_caster (not({(cisl_ap & "cast_spell_1")} = ""))
+    *temp cisl_back 2
+    *if (cisl_caster)
+      *set cisl_back 1
+    *if ((cisl_back = 1) and (cisl_back1 >= 2))
+      *set cisl_back 2
+    *elseif ((cisl_back = 2) and (cisl_back2 >= 2))
+      *set cisl_back 1
+    *if ((cisl_back = 1) and (cisl_back1 >= 2))
+      *set cisl_back 3
+    *if ((cisl_back = 2) and (cisl_back2 >= 2))
+      *set cisl_back 3
+    *if (cisl_back = 1)
+      *set cisl_back1 + 1
+    *if (cisl_back = 2)
+      *set cisl_back2 + 1
+    *set cisl_pos (combat_lane_player_position - cisl_back)
   *if (cisl_pos < combat_lane_min_position)
     *set cisl_pos combat_lane_min_position
   *if (cisl_pos > combat_lane_max_position)
     *set cisl_pos combat_lane_max_position
-  *set {(("combat_ally" & cisl_ally_i) & "_position")} cisl_pos
+  *set {(cisl_ap & "position")} cisl_pos
   *set cisl_ally_i + 1
   *goto combat_initialize_shared_lane_ally_loop
 *comment Migrate the original global chokepoint declaration into terrain slot 1 for legacy fights. A chokepoint

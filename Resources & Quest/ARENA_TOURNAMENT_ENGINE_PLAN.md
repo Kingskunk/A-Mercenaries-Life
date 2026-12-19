@@ -58,7 +58,7 @@ A small arena could run 8 places as 2v2, 2v2, then 1 vs 1.
 - **Rating:** from an enemy library type, a level band and a tier. The rating sets the fighter's health, armour and attack overrides when the player meets them.
 - **Names (decided 2026-12-18), as in Mount & Blade:** only a handful of fighters are named; the rest go by a plain label. No ring names and no new word list.
   - **Named fighters:** a quarter of the field, at most 8: 2 at 8 places, 4 at 16, 8 at 32 and 8 at 64. They are the top seeds, so the fighters most likely to go deep have names. Names come from `NameGen` with the tournament's seed. The season's rival and any returning nemesis are always among them.
-  - **Everyone else:** a plain label from their library type and where they come from, such as "Levy recruit", "Sellsword" or "House fighter". When two in one match share a label, the fight tells them apart with a number, as the Marlcross brawl does with its two carters.
+  - **Everyone else:** a plain label from their library type and where they come from, such as "Spearman", "Swordsman" or "House fighter" (renamed from Levy recruit, Hired bow, Sellsword and Veteran sellsword on 2026-12-19, the designer: plain weapon names). When two in one match share a label, the fight tells them apart with a number, as the Marlcross brawl does with its two carters.
   - **On the board and results pages:** named fighters by name, everyone else as a count ("and 24 others"). The player's own match lists teammates and foes by name or label.
   - **If an unnamed fighter wins:** the champions' board records the label, such as "a Sellsword".
   - **Betting:** only named fighters (and the player, if entered) can be bet on.
@@ -115,7 +115,7 @@ Everything else exists: library fights with allies, yielding fights, the name ge
 ## 8a. How C1 works (built 2026-12-18)
 
 - A scene saves only the seed and the player's results so far (a string of W and L); `ArenaTourney.run` rebuilds the field and every result from them, so a refresh changes nothing.
-- Ratings run 1 to 10 by kind (Harwick: levy recruit 1-3, brawler 2-4, hired bow 3-5, sellsword 3-6, veteran sellsword 5-8, house fighter 2-4). The rival is raised to 9, a returning nemesis to 10. `fighterStats` turns a rating and the player's level into hit points, armour and attack on the everyday bouts' scale.
+- Ratings run 1 to 10 by kind (Harwick: spearman 1-3, brawler 2-4, archer 3-5, swordsman 3-6, veteran 5-8, house fighter 2-4). The rival is raised to 9, a returning nemesis to 10. `fighterStats` turns a rating and the player's level into hit points, armour and attack on the everyday bouts' scale.
 - Teams are snake-drafted by rating inside each half, so matches are close; an off-screen match weighs each side's summed ratings cubed (the stronger side won 64% of uneven matches over 8000 test tournaments).
 - The player never fights a qualifier. In the round before the final the player and the rival are teammates if both are still in, so they meet in the final.
 
@@ -123,7 +123,7 @@ Everything else exists: library fights with allies, yielding fights, the name ge
 
 - **Saved:** `hk_at_seed` (from the season), `hk_at_level` (the player's level at sign-up), `hk_at_nem_name` and `hk_at_res`. Every page calls `ArenaTourney.toStats(stats, "hk_at_", "harwick")`, which rebuilds the tournament and writes the words the page prints into `hk_at_*` variables. `setFight` fills the fight library's enemy and ally slots for the player's match; `record` adds one round's result, once (`hk_at_fought`).
 - **Pages:** sign-up (the arena menu, Morning or Midday, not winter, once a season by `hk_at_season`; the fee under the coin lock; no everyday bout that day), the call to the ring, the fight, the results page (who is left, the next teammates and foes; step in or withdraw), the hour's break before the semi-final (`do_short_rest`), withdrawing, and the end (the rest plays out, purses, the board, the rival).
-- **Allies:** teammates fight as `guard` allies, hired bows as `archer` allies (the only ally types the library has), with the same hit points, armour and attack as foes of their rating.
+- **Allies:** teammates fight as `guard` allies, archers as `archer` allies (the only ally types the library has), with the same hit points, armour and attack as foes of their rating.
 - **Time:** twenty minutes a match in the round, plus the hour's break; a tournament started at noon ends around dusk.
 - **The end page** pays and records once a season (`hk_at_paid_season`): 32 silver, 1 gold crown or the fee back; the champion on the board (`hk_at_champ_name`, `hk_at_champ_season`); the player's wins (`hk_at_wins`); the first win (`hk_at_first_win`, counted in `refresh_quests_finished` by `count_finished_harwick_arena`). A rival who knocks the player out becomes `hk_at_nem_name`, the next season's top seed at rating 10; beating them or winning clears it.
 - **Tests:** `harwick_arena_tourney_champion`, `_out_first_round`, `_withdraw` (play scripts, refresh on); `harwick_arena_bout_hard_loss` checks sign-up is not offered in the afternoon. The test tools load `arena-data.js` (autotest, randomtest, refresh_fuzz_test, scripted_play).

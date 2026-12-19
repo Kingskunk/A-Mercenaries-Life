@@ -1,0 +1,57 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 4,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_ally_cast_spell_1_override": "cure_wounds",
+    "combat_ally_cast_uses_1_override": 1,
+    "combat_ally_cast_chance_1_override": 100,
+    "combat_ally_cast_dc_override": 13,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_hp_override": 2,
+    "combat_enemy_range": 0,
+    "combat_opens_engaged": true,
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_range": 1,
+    "combat_lib_2": "swordsman",
+    "combat_enemy2_range": 3
+  },
+  "seed": 5508,
+  "_why": "Weighed ally healing: you are in danger, but the swordsman threatening you has 2 HP and the guard beside you can drop it, so the guard attacks rather than spend its action on Cure Wounds.",
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "hp_current",
+    "combat_ally1_hp",
+    "combat_ally2_hp",
+    "combat_ally1_cast_uses_1",
+    "combat_ally1_position",
+    "combat_ally2_position",
+    "combat_ally3_position",
+    "combat_enemy1_hp"
+  ],
+  "expect": {
+    "vars": {
+      "combat_ally1_cast_uses_1": 1
+    },
+    "text": [
+      "Guard Attack Roll"
+    ],
+    "noText": [
+      "healed:"
+    ]
+  }
+}
