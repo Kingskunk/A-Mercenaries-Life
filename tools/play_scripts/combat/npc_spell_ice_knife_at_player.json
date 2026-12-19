@@ -1,0 +1,45 @@
+{
+  "_why": "Phase 2 (NPC_SPELLS_HANDOFF.md): an enemy's Ice Knife. The shard first, a spell attack for 1d10 piercing at the hurt player on its own page (fight_enemy_ice_knife_shard), then the cold burst at the player's spot: the player's Dexterity save against DC 25, and the guard ally beside them saves too (fight_enemy_cast_area, spot).",
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 40,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_lib_1": "hedge_mage",
+    "combat_enemy_range": 2,
+    "combat_enemy_cast_spell_1_override": "ice_knife",
+    "combat_enemy_cast_uses_1_override": 1,
+    "combat_enemy_cast_chance_1_override": 100,
+    "combat_enemy_cast_dc_override": 25,
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_range": 2
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "hp_current",
+    "combat_ally1_hp",
+    "combat_enemy1_cast_uses_1"
+  ],
+  "seed": 4404,
+  "expect": {
+    "vars": {
+      "hp_current": 35
+    },
+    "text": [
+      "spinning blade of ice",
+      "Guard Saving Throw: Dexterity (DC 25)"
+    ]
+  }
+}

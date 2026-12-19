@@ -2632,6 +2632,13 @@ ${combat_player_dmg_roll_banner}
     *set racd_dice_str "${spell_roll_dice_str} +${racd_flat}"
     *set {(racd_atk_bannername)} "[b][✨ ${racd_name}'s ${spell_fact_name} — every dart strikes][/b]"
   *else
+    *comment ICE KNIFE (Phase 2, 2026-12-19): the shard first (racd_ice_shard), then the burst's save. A foe the shard drops makes no save, but the burst still
+    *comment goes off at its spot, so its roll is made for the area pass below.
+    *temp racd_shard_line ""
+    *temp racd_shard_dead false
+    *if (combat_ally_cast_spell = "ice_knife")
+      *gosub racd_ice_shard
+      *set racd_shard_dead ({(racd_ep & "hp")} <= 0)
     *temp racd_stat spell_fact_save_ability
     *temp racd_label "Charisma"
     *if (racd_stat = "strength")
@@ -2644,26 +2651,34 @@ ${combat_player_dmg_roll_banner}
       *set racd_label "Intelligence"
     *if (racd_stat = "wisdom")
       *set racd_label "Wisdom"
-    *set {("combat_save_locked_" & racd_e)} false
-    *set combat_save_quiet true
-    *gosub resolve_save racd_ep racd_stat racd_label racd_dc racd_e
-    *set combat_save_quiet false
-    *comment check_success is inverted for a foe's save (resolve_save: true = the foe FAILED).
-    *temp racd_failed check_success
-    *set {(racd_atk_bannername)} {("combat_save_banner_" & racd_e)}
-    *comment TOLL THE DEAD (Phase 2, 2026-12-19): an ally's toll is a d12 against a hurt foe, as the player's is.
-    *temp racd_sides spell_fact_dice_sides
-    *if ((combat_ally_cast_spell = "toll_the_dead") and ({(racd_ep & "hp")} < {(racd_ep & "max_hp")}))
-      *set racd_sides 12
-    *if ((racd_failed) or (spell_fact_half_on_save))
-      *set combat_ally_atk_hit true
-      *gosub_scene combat_spells roll_spell_dice spell_fact_dice_count racd_sides
-      *set racd_dmg spell_roll_total
+    *temp racd_failed false
+    *if (racd_shard_dead)
+      *gosub_scene combat_spells roll_spell_dice spell_fact_dice_count spell_fact_dice_sides
       *set racd_full spell_roll_total
-      *set racd_dice_str spell_roll_dice_str
-      *if (not(racd_failed))
-        *set racd_dmg ((racd_dmg - (racd_dmg modulo 2)) / 2)
-        *set combat_enemy_save_halved true
+      *set {(racd_atk_bannername)} racd_shard_line
+    *else
+      *set {("combat_save_locked_" & racd_e)} false
+      *set combat_save_quiet true
+      *gosub resolve_save racd_ep racd_stat racd_label racd_dc racd_e
+      *set combat_save_quiet false
+      *comment check_success is inverted for a foe's save (resolve_save: true = the foe FAILED).
+      *set racd_failed check_success
+      *set {(racd_atk_bannername)} {("combat_save_banner_" & racd_e)}
+      *if (not(racd_shard_line = ""))
+        *set {(racd_atk_bannername)} ((racd_shard_line & "[n/]") & {("combat_save_banner_" & racd_e)})
+      *comment TOLL THE DEAD (Phase 2, 2026-12-19): an ally's toll is a d12 against a hurt foe, as the player's is.
+      *temp racd_sides spell_fact_dice_sides
+      *if ((combat_ally_cast_spell = "toll_the_dead") and ({(racd_ep & "hp")} < {(racd_ep & "max_hp")}))
+        *set racd_sides 12
+      *if ((racd_failed) or (spell_fact_half_on_save))
+        *set combat_ally_atk_hit true
+        *gosub_scene combat_spells roll_spell_dice spell_fact_dice_count racd_sides
+        *set racd_dmg spell_roll_total
+        *set racd_full spell_roll_total
+        *set racd_dice_str spell_roll_dice_str
+        *if (not(racd_failed))
+          *set racd_dmg ((racd_dmg - (racd_dmg modulo 2)) / 2)
+          *set combat_enemy_save_halved true
   *if ((combat_ally_atk_hit) and (racd_dmg > 0))
     *comment AN ENEMY'S ARMOR OF AGATHYS (3.9a 5): a melee spell attack (an attack roll at touch reach: Shocking Grasp) is answered as a melee blow is; read before the damage takes the temp HP.
     *temp racd_agathys 0
@@ -2922,6 +2937,43 @@ ${combat_player_dmg_roll_banner}
     *set {(racd_dmg_bannername)} ((racd_db2 & "[n/]") & racd_xline)
   *set racd_x + 1
   *goto racd_area_loop
+*return
+
+*comment ICE KNIFE, an ally's (Phase 2, 2026-12-19): the shard, a spell attack for 1d10 piercing at the foe, its damage through the foe's own defenses. Called
+*comment inside resolve_ally_cast_damage's lock and shares its temps (racd_ep, racd_atkb, racd_name, racd_e, racd_a). Its lines go ahead of the burst's save in
+*comment the attack banner (racd_shard_line).
+*label racd_ice_shard
+*temp racd_sac {(racd_ep & "ac")}
+*temp racd_sbonus "+${racd_atkb}"
+*if (racd_atkb < 0)
+  *set racd_sbonus "${racd_atkb}"
+*temp racd_sroll 0
+*rand racd_sroll 1 20
+*temp racd_stotal (racd_sroll + racd_atkb)
+*temp racd_shit (((racd_stotal >= racd_sac) or (racd_sroll = 20)) and (not(racd_sroll = 1)))
+*temp racd_sverdict "MISS"
+*temp racd_sdmg_line ""
+*if (racd_shit)
+  *set racd_sverdict "HIT"
+  *temp racd_scnt 1
+  *if (racd_sroll = 20)
+    *set racd_scnt 2
+    *set racd_sverdict "HIT (Critical)"
+  *gosub_scene combat_spells roll_spell_dice racd_scnt 10
+  *temp racd_spre spell_roll_total
+  *temp racd_sdice spell_roll_dice_str
+  *gosub adjust_damage_packet racd_ep racd_spre "piercing" racd_e
+  *temp racd_safter combat_packet_damage
+  *set racd_sdmg_line "[n/][b][🎲 ${racd_name} Damage: ${racd_sdice} = ${racd_spre}${combat_packet_suffix}][/b]"
+  *gosub record_last_hit "enemy" racd_e "ally" racd_a
+  *set {(racd_ep & "hp")} - racd_safter
+  *if ({(racd_ep & "hp")} <= 0)
+    *set {(racd_ep & "hp")} 0
+    *gosub concentration_end racd_ep
+    *set racd_sdmg_line "${racd_sdmg_line} [b][@{combat_is_nonlethal 🏳️|💀} ${racd_ename} @{combat_is_nonlethal Beaten|Defeated}][/b]"
+  *elseif (racd_safter > 0)
+    *gosub concentration_damage_check racd_ep racd_safter 8
+*set racd_shard_line "[b][🎲 ${racd_name} Spell Attack: ${racd_sroll} ${racd_sbonus} = ${racd_stotal} vs AC ${racd_sac} — ${racd_sverdict}][/b]${racd_sdmg_line}"
 *return
 
 *comment resolve_ally_cast_damage's rays, one attack roll each (it shares that label's temps).

@@ -659,6 +659,12 @@
       "resolution": "heal"
     },
     {
+      "id": "ice_knife",
+      "name": "Ice Knife",
+      "level": 1,
+      "resolution": "save"
+    },
+    {
       "id": "magic_missile",
       "name": "Magic Missile",
       "level": 1,

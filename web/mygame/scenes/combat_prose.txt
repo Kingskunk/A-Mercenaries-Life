@@ -2653,6 +2653,8 @@
   *gosub flavor_npc_toll_the_dead
 *if (fft_type = "chromatic_orb")
   *gosub flavor_npc_chromatic_orb
+*if (fft_type = "ice_knife")
+  *gosub flavor_npc_ice_knife
 *if (fft_type = "fire_bolt")
   *gosub flavor_npc_fire_bolt
 *if (fft_type = "ray_of_frost")
@@ -3579,6 +3581,62 @@
   *set fft_miss "The orb crosses the gap in a heartbeat, but you are already moving, and ${fnco_w} bursts where you stood."
 *return
 
+*label flavor_npc_ice_knife
+*comment Ice Knife (keyed by spell id), on two pages (fight_enemy_ice_knife_shard). The shard first, a spell attack for 1d10 piercing (combat_enemy_atk_save_stat
+*comment is empty): fft_hit a hit, fft_miss a miss. Then the burst at the spot, a Dexterity save for 2d6 cold, none on a save: fft_hit a failed save,
+*comment fft_miss a save. No move 2. The lines name no cloak, staff or place, so any caster in the library can use them.
+*if (combat_enemy_atk_save_stat = "")
+  *if (fft_v = 1)
+    *set fft_hit "$!{combat_enemy_epithet} flicks a hand, and a jagged shard of ice spins out and punches into your shoulder."
+    *set fft_miss "$!{combat_enemy_epithet} flicks a hand, and a jagged shard of ice spins out, but you jerk aside and it whistles past your ear."
+  *if (fft_v = 2)
+    *set fft_hit "A dagger of clear ice forms in ${combat_enemy_epithet}'s fist and flies at you, and it sinks into your side."
+    *set fft_miss "A dagger of clear ice forms in ${combat_enemy_epithet}'s fist and flies at you, and you twist so it skims past your ribs."
+  *if (fft_v = 3)
+    *set fft_hit "$!{combat_enemy_epithet} hurls a spike of ice, and it strikes your thigh hard enough to make you stumble."
+    *set fft_miss "$!{combat_enemy_epithet} hurls a spike of ice, and you step out of its line as it hisses by."
+  *if (fft_v = 4)
+    *set fft_hit "Frost gathers on ${combat_enemy_epithet}'s fingertips and snaps into a shard that drives into your arm."
+    *set fft_miss "Frost gathers on ${combat_enemy_epithet}'s fingertips and snaps into a shard, but it flies a hand wide of you."
+  *if (fft_v = 5)
+    *set fft_hit "$!{combat_enemy_epithet} throws, and a sliver of ice cuts across your chest and hangs there, glittering."
+    *set fft_miss "$!{combat_enemy_epithet} throws, and a sliver of ice cuts the air in front of your chest without touching you."
+  *if (fft_v = 6)
+    *set fft_hit "$!{combat_enemy_epithet} breathes on a cupped palm and flings a fang of ice that bites into your hip."
+    *set fft_miss "$!{combat_enemy_epithet} breathes on a cupped palm and flings a fang of ice, and you duck under it."
+  *if (fft_v = 7)
+    *set fft_hit "A spinning blade of ice leaves ${combat_enemy_epithet}'s hand, and it catches you just below the collarbone."
+    *set fft_miss "A spinning blade of ice leaves ${combat_enemy_epithet}'s hand, but you turn your shoulder and it glances away."
+  *if (fft_v = 8)
+    *set fft_hit "The shard is on you before you see it leave ${combat_enemy_epithet}'s hand, and it lodges in your forearm."
+    *set fft_miss "The shard leaves ${combat_enemy_epithet}'s hand fast, but you are faster, and it flashes past you."
+*else
+  *if (fft_v = 1)
+    *set fft_hit "The ice bursts with a sharp crack, and a spray of freezing splinters rakes across you."
+    *set fft_miss "The ice bursts with a sharp crack, but you shield your face and the splinters patter off you."
+  *if (fft_v = 2)
+    *set fft_hit "The shard explodes into a cloud of frost that bites into your skin and numbs your hands."
+    *set fft_miss "The shard explodes into a cloud of frost, and you throw yourself clear before it settles on you."
+  *if (fft_v = 3)
+    *set fft_hit "A burst of cold rolls out from where the ice struck, and you gasp as it freezes the breath in your chest."
+    *set fft_miss "A burst of cold rolls out from where the ice struck, and you hold your breath and back out of it."
+  *if (fft_v = 4)
+    *set fft_hit "The ice shatters into a hail of tiny needles that sting your neck and face as they melt."
+    *set fft_miss "The ice shatters into a hail of tiny needles, but you turn away and they rattle off your back."
+  *if (fft_v = 5)
+    *set fft_hit "With a crack like a frozen pond breaking, the shard bursts and coats you in stinging frost."
+    *set fft_miss "With a crack like a frozen pond breaking, the shard bursts, and you dive aside as the frost spreads."
+  *if (fft_v = 6)
+    *set fft_hit "The burst of ice catches you mid-step, and the cold sinks deep into your legs."
+    *set fft_miss "The burst of ice catches only the ground where you stood, and rime spreads across it."
+  *if (fft_v = 7)
+    *set fft_hit "Frozen splinters spray out in a ring, and dozens of them find you, each one a small bite of cold."
+    *set fft_miss "Frozen splinters spray out in a ring, but you drop low and most of them fly over you."
+  *if (fft_v = 8)
+    *set fft_hit "The ice breaks apart in a freezing blast, and frost crusts over your sleeves and skin."
+    *set fft_miss "The ice breaks apart in a freezing blast, and you cover up in time to let it wash past you."
+*return
+
 *label flavor_npc_fire_bolt
 *comment Fire Bolt (keyed by spell id): a streak or fist of fire flung from the hand, a ranged spell attack. No move 2. Like Poison Spray's, the lines name no
 *comment worn piece or place, so any caster can use them.
@@ -3659,6 +3717,8 @@
   *gosub flavor_npc_ally_magic_missile
 *elseif (fnaa_spell = "chromatic_orb")
   *gosub flavor_npc_ally_chromatic_orb
+*elseif (fnaa_spell = "ice_knife")
+  *gosub flavor_npc_ally_ice_knife
 *return
 
 *label flavor_npc_ally_magic_missile
@@ -3973,6 +4033,87 @@
     *set fnaa_line "With a sharp word, ${combat_attacker_epithet} throws ${fnaco_w}, and it bursts a hand short of ${combat_defender_epithet}."
   *if (fnaa_v = 5)
     *set fnaa_line "$!{combat_attacker_epithet} pushes ${fnaco_w} out from an open palm, but ${combat_defender_epithet} sidesteps and it sails past."
+*return
+
+*label flavor_npc_ally_ice_knife
+*comment Ice Knife between an enemy and an ally, either way. An enemy's comes on two pages (fight_enemy_ice_knife_shard), told apart by combat_enemy_atk_save_stat:
+*comment the shard (empty: a hit or a miss) and then the burst (a failed save or a save). An ally's is one line for both (resolve_ally_cast_damage): fnaa_hit is the
+*comment burst's failed save, and a foe the shard dropped gets its own line.
+*temp fnaik_burst ((fnaa_attacker_kind = "ally") or (not(combat_enemy_atk_save_stat = "")))
+*temp fnaik_down false
+*if (fnaa_attacker_kind = "ally")
+  *set fnaik_down ({((("combat_" & fnaa_defender_kind) & fnaa_defender_slot) & "_hp")} <= 0)
+*if ((fnaa_attacker_kind = "ally") and ((fnaik_down) and (not(fnaa_hit))))
+  *set fnaa_line "$!{combat_attacker_epithet} hurls a shard of ice that drops ${combat_defender_epithet} where they stand, and the frost bursts over the place they fell."
+*elseif (not(fnaik_burst))
+  *if (fnaa_hit)
+    *if (fnaa_v = 1)
+      *set fnaa_line "$!{combat_attacker_epithet} flicks a hand, and a jagged shard of ice punches into ${combat_defender_epithet}'s shoulder."
+    *if (fnaa_v = 2)
+      *set fnaa_line "A dagger of clear ice flies from ${combat_attacker_epithet}'s fist and sinks into ${combat_defender_epithet}'s side."
+    *if (fnaa_v = 3)
+      *set fnaa_line "$!{combat_attacker_epithet} hurls a spike of ice that strikes ${combat_defender_epithet}'s leg and makes them stumble."
+    *if (fnaa_v = 4)
+      *set fnaa_line "Frost snaps into a shard on ${combat_attacker_epithet}'s fingertips, and it drives into ${combat_defender_epithet}'s arm."
+    *if (fnaa_v = 5)
+      *set fnaa_line "A spinning blade of ice leaves ${combat_attacker_epithet}'s hand and catches ${combat_defender_epithet} below the collarbone."
+  *else
+    *if (fnaa_v = 1)
+      *set fnaa_line "$!{combat_attacker_epithet} flicks a hand, and a jagged shard of ice whistles past ${combat_defender_epithet}'s ear."
+    *if (fnaa_v = 2)
+      *set fnaa_line "A dagger of clear ice flies from ${combat_attacker_epithet}'s fist, and ${combat_defender_epithet} twists so it skims by."
+    *if (fnaa_v = 3)
+      *set fnaa_line "$!{combat_attacker_epithet} hurls a spike of ice, and ${combat_defender_epithet} steps out of its line."
+    *if (fnaa_v = 4)
+      *set fnaa_line "Frost snaps into a shard on ${combat_attacker_epithet}'s fingertips, but it flies a hand wide of ${combat_defender_epithet}."
+    *if (fnaa_v = 5)
+      *set fnaa_line "A spinning blade of ice leaves ${combat_attacker_epithet}'s hand, and ${combat_defender_epithet} turns a shoulder so it glances away."
+*elseif (fnaa_attacker_kind = "enemy")
+  *if (fnaa_hit)
+    *if (fnaa_v = 1)
+      *set fnaa_line "The ice bursts with a sharp crack, and freezing splinters rake across ${combat_defender_epithet}."
+    *if (fnaa_v = 2)
+      *set fnaa_line "The shard explodes into a cloud of frost that bites into ${combat_defender_epithet}, who gasps at the cold."
+    *if (fnaa_v = 3)
+      *set fnaa_line "The ice shatters into stinging needles, and ${combat_defender_epithet} flinches as they melt into the skin."
+    *if (fnaa_v = 4)
+      *set fnaa_line "A burst of cold rolls out from where the ice struck, and frost crusts over ${combat_defender_epithet}."
+    *if (fnaa_v = 5)
+      *set fnaa_line "Frozen splinters spray out in a ring, and dozens of them find ${combat_defender_epithet}."
+  *else
+    *if (fnaa_v = 1)
+      *set fnaa_line "The ice bursts with a sharp crack, but ${combat_defender_epithet} covers up and the splinters patter away."
+    *if (fnaa_v = 2)
+      *set fnaa_line "The shard explodes into a cloud of frost, and ${combat_defender_epithet} throws themselves clear of it."
+    *if (fnaa_v = 3)
+      *set fnaa_line "The ice shatters into stinging needles, but ${combat_defender_epithet} turns away and they rattle off harmlessly."
+    *if (fnaa_v = 4)
+      *set fnaa_line "A burst of cold rolls out from where the ice struck, and ${combat_defender_epithet} backs out of it."
+    *if (fnaa_v = 5)
+      *set fnaa_line "Frozen splinters spray out in a ring, and ${combat_defender_epithet} drops low as they fly over."
+*else
+  *if (fnaa_hit)
+    *if (fnaa_v = 1)
+      *set fnaa_line "$!{combat_attacker_epithet} hurls a shard of ice at ${combat_defender_epithet}, and it bursts in a spray of freezing splinters."
+    *if (fnaa_v = 2)
+      *set fnaa_line "A dagger of ice flies from ${combat_attacker_epithet}'s fist and explodes over ${combat_defender_epithet} in a cloud of biting frost."
+    *if (fnaa_v = 3)
+      *set fnaa_line "$!{combat_attacker_epithet} flings a spike of ice that cracks apart on ${combat_defender_epithet}, coating them in frost."
+    *if (fnaa_v = 4)
+      *set fnaa_line "A spinning blade of ice leaves ${combat_attacker_epithet}'s hand and shatters into needles across ${combat_defender_epithet}."
+    *if (fnaa_v = 5)
+      *set fnaa_line "$!{combat_attacker_epithet} throws a fang of ice, and the burst of cold that follows catches ${combat_defender_epithet} full."
+  *else
+    *if (fnaa_v = 1)
+      *set fnaa_line "$!{combat_attacker_epithet} hurls a shard of ice at ${combat_defender_epithet}, but they cover up as it bursts into splinters."
+    *if (fnaa_v = 2)
+      *set fnaa_line "A dagger of ice flies from ${combat_attacker_epithet}'s fist and explodes, and ${combat_defender_epithet} throws themselves clear of the frost."
+    *if (fnaa_v = 3)
+      *set fnaa_line "$!{combat_attacker_epithet} flings a spike of ice that cracks apart, and ${combat_defender_epithet} backs out of the cold."
+    *if (fnaa_v = 4)
+      *set fnaa_line "A spinning blade of ice shatters into needles, but ${combat_defender_epithet} turns away from the worst of them."
+    *if (fnaa_v = 5)
+      *set fnaa_line "$!{combat_attacker_epithet} throws a fang of ice, and ${combat_defender_epithet} drops low as the burst of cold sweeps over."
 *return
 
 *label flavor_npc_ally_cantrip

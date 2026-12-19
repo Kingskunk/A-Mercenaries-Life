@@ -1198,8 +1198,14 @@
 *comment Magic Missile's darts are one packet (load_enemy_spell_profile), so one page.
 *if ((feca_n < 1) or (combat_enemy_atk_auto))
   *set feca_n 1
-*gosub_scene combat_dice resolve_enemy_attack
-*gosub_scene combat_prose fight_narrate_enemy_turn
+*comment Ice Knife (Phase 2): the shard at the player first, on its own page, then the burst (fight_enemy_ice_knife_shard). A player the shard drops takes no burst.
+*if (combat_enemy_cast_spell = "ice_knife")
+  *gosub fight_enemy_ice_knife_shard 0
+  *page_break The ice bursts…
+  *gosub_scene combat_spells load_enemy_spell_profile feca_p combat_enemy_cast_spell
+*if (hp_current > 0)
+  *gosub_scene combat_dice resolve_enemy_attack
+  *gosub_scene combat_prose fight_narrate_enemy_turn
 *comment DISSONANT WHISPERS' STEP PROVOKES (RAW): the foe resolve_enemy_attack picked before moving the player swings now, on its own page (each attack locks its dice
 *comment per slot per page, and that foe may already have attacked on this one). Then the caster's fields come back for the rest of its turn.
 *if ((combat_dw_oa_page = page_id) and (combat_dw_oa_slot > 0))
@@ -1229,6 +1235,28 @@
 *gosub fight_enemy_cast_area 0
 *set combat_enemy_atk_auto false
 *gosub fight_sync_target_in
+*return
+
+*comment ICE KNIFE FROM AN ENEMY (Phase 2, 2026-12-19): the shard first, a ranged spell attack with the caster's cast_atk_bonus for 1d10 piercing at its mark
+*comment (feiks_ally: an ally slot, 0 for the player). The caller breaks the page after it and loads the burst's save again (load_enemy_spell_profile), so the
+*comment cold burst at the spot follows on its own page, hit or miss. The lines tell the shard from the burst by the save stat (flavor_npc_ice_knife).
+*label fight_enemy_ice_knife_shard
+*params feiks_ally
+*set combat_enemy_weapon_type "ranged"
+*set combat_enemy_atk_bonus {(("combat_enemy" & combat_active_target) & "_cast_atk_bonus")}
+*set combat_enemy_atk_save_stat ""
+*set combat_enemy_atk_save_dc 0
+*set combat_enemy_atk_save_half false
+*set combat_enemy_atk_dmg_dice 1
+*set combat_enemy_dmg_dice_sides 10
+*set combat_enemy_dmg_bonus 0
+*set combat_enemy_dmg_type "piercing"
+*if (feiks_ally = 0)
+  *gosub_scene combat_dice resolve_enemy_attack
+  *gosub_scene combat_prose fight_narrate_enemy_turn
+*else
+  *gosub_scene combat_dice resolve_enemy_attack_on_ally feiks_ally
+  *gosub_scene combat_prose fight_narrate_ally_attack "enemy" combat_active_target "ally" feiks_ally combat_enemy_atk_on_ally_hit
 *return
 
 *comment AN ENEMY'S AREA SPELL (3.6 step 5, 2026-11-19): after the main target (the player, or fcar_primary_ally when an ally took it), everyone else inside the spell's area makes
@@ -14873,13 +14901,20 @@ ${fes_banner}
   *if (combat_enemy_cast_spell = "chromatic_orb")
     *gosub_scene combat_spells npc_orb_pick (("combat_ally" & feaa_ally) & "_")
     *set combat_enemy_dmg_type spell_fact_dmg_type
+  *comment Ice Knife (Phase 2): the shard at the ally first, on its own page, then the burst below (fight_enemy_ice_knife_shard).
+  *if (combat_enemy_cast_spell = "ice_knife")
+    *gosub fight_enemy_ice_knife_shard feaa_ally
+    *page_break The ice bursts…
+    *gosub_scene combat_spells load_enemy_spell_profile feaa_p combat_enemy_cast_spell
 *elseif ((combat_enemy_weapon_type = "ranged") and (combat_ranged_cornered))
   *gosub fight_enemy_quickdraw
 *comment A plain attack picks its special move here too (3.3), as at the player (combat_enemy_player_action), so a feint or a pinning thrust lands its condition on an ally.
 *if (combat_enemy_cast_spell = "")
   *gosub_scene combat_ai fight_pick_enemy_move
-*gosub_scene combat_dice resolve_enemy_attack_on_ally feaa_ally
-*gosub_scene combat_prose fight_narrate_ally_attack "enemy" feaa_slot "ally" feaa_ally combat_enemy_atk_on_ally_hit
+*comment An ally the Ice Knife shard dropped takes no burst; the spot pass below still runs.
+*if ({(("combat_ally" & feaa_ally) & "_hp")} > 0)
+  *gosub_scene combat_dice resolve_enemy_attack_on_ally feaa_ally
+  *gosub_scene combat_prose fight_narrate_ally_attack "enemy" feaa_slot "ally" feaa_ally combat_enemy_atk_on_ally_hit
 *if (not(combat_enemy_cast_spell = ""))
   *gosub fight_enemy_ally_more_rays feaa_slot feaa_ally
   *comment An area spell (3.6 step 5) catches everyone else in its area too, the player among them.
