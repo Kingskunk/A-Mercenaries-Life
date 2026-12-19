@@ -1,0 +1,52 @@
+{
+  "scene": "combat",
+  "label": "fight_library",
+  "preset": "Vanguard Line Fighter",
+  "weather": "Clear",
+  "time": "Morning",
+  "day": "Ironday",
+  "rand": "mid",
+  "refresh": true,
+  "refreshText": true,
+  "requireNoDeadSpace": true,
+  "stats": {
+    "hp_current": 40,
+    "hp_max": 120,
+    "combat_no_flee": true,
+    "combat_lib_1": "swordsman",
+    "combat_enemy_range": 2,
+    "combat_enemy_hp_override": 60,
+    "combat_ally_lib_1": "guard",
+    "combat_ally1_range": 2,
+    "combat_ally_cast_spell_1_override": "healing_word",
+    "combat_ally_cast_uses_1_override": 1,
+    "combat_ally_cast_chance_1_override": 100,
+    "combat_ally_cast_dc_override": 13
+  },
+  "steps": [
+    {
+      "pick": "End your turn"
+    }
+  ],
+  "watch": [
+    "hp_current",
+    "combat_ally1_cast_uses_1",
+    "combat_ally1_hp",
+    "combat_enemy1_hp"
+  ],
+  "seed": 5501,
+  "_why": "Ally healing (2026-12-19): the guard holds Healing Word and the player is below half HP, so it heals the player first (a bonus action) and still closes on the swordsman.",
+  "expect": {
+    "vars": {
+      "hp_current": 52,
+      "combat_ally1_cast_uses_1": 0,
+      "combat_ally1_hp": 13,
+      "combat_enemy1_hp": 60
+    },
+    "text": [
+      "shouts a sharp word of power your way",
+      "You are healed: +12 HP",
+      "Guard Closes on Swordsman"
+    ]
+  }
+}

@@ -212,7 +212,11 @@ for (const [name,id,targets] of [
   ["ally_caster_faerie_fire_spot","faerie_fire","12"],
   ["ally_caster_hold_person","hold_person","1"],
   ["npc_spell_chromatic_orb_at_player","chromatic_orb","0"],
-  ["ally_caster_chromatic_orb_vulnerable","chromatic_orb","1"]
+  ["ally_caster_chromatic_orb_vulnerable","chromatic_orb","1"],
+  // Ally healing (2026-12-19): from the ally to the player, to another ally, and to itself.
+  ["ally_heal_player_healing_word","healing_word","0"],
+  ["ally_heal_other_ally","healing_word","2"],
+  ["ally_heal_cure_wounds_takes_turn","cure_wounds","0"]
 ]) {
   audio.resume({page_id:-1});
   queued.length=0;
@@ -225,6 +229,7 @@ for (const [name,id,targets] of [
   if(name==="npc_spell_chromatic_orb_at_player") assert.ok(hits.every(e=>e.color==="#89e7ff"&&e.source==="enemy:1"),name);
   if(name==="ally_caster_chromatic_orb_vulnerable") assert.ok(hits.every(e=>e.color==="#ff7938"&&e.source==="ally:1"),name);
   if(name.startsWith("npc_spell_")&&id!=="chromatic_orb") assert.ok(hits.every(e=>e.source==="enemy:1"),name);
+  if(name.startsWith("ally_heal_")) assert.ok(hits.every(e=>e.source==="ally:1"),name);
   if(name.includes("shield_blocks")) assert.ok(hits.every(e=>e.blocked&&!e.hit));
   if(name.includes("upcast_3rd_level_warlock")) assert.deepEqual(hits.map(e=>e.hit),[true,false,true]);
   if(name==="ally_caster_shatter_area") assert.ok(hits.every(e=>e.source==="ally:1"));

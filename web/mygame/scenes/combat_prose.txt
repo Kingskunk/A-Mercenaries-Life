@@ -1397,6 +1397,27 @@
   *set fsh "$!{combat_caster_epithet} spits a word, and ropes of pale webbing lash out across the space where you stand."
 *return
 
+*label flavor_ally_heal_player
+*comment An ally's healing spell on the player (2026-12-19), sets fsh: second person, the ally through ${combat_caster_epithet}. Cure Wounds is a touch, Healing Word a word at range.
+*params fahp_id
+*temp fahp_v 1
+*rand fahp_v 1 3
+*if (fahp_id = "cure_wounds")
+  *if (fahp_v = 1)
+    *set fsh "$!{combat_caster_epithet} lays a glowing hand on your shoulder, and warmth floods into your wounds as they close."
+  *elseif (fahp_v = 2)
+    *set fsh "$!{combat_caster_epithet} grips your arm and murmurs a few quick words, and the pain eases under their palm."
+  *else
+    *set fsh "$!{combat_caster_epithet} presses a hand flat against your side, and a soft light knits the torn flesh together."
+*else
+  *if (fahp_v = 1)
+    *set fsh "$!{combat_caster_epithet} calls a single bright word to you, and your wounds ease as you straighten."
+  *elseif (fahp_v = 2)
+    *set fsh "$!{combat_caster_epithet} shouts a sharp word of power your way, and strength comes rushing back into your limbs."
+  *else
+    *set fsh "$!{combat_caster_epithet} catches your eye and speaks one clear word, and the bleeding slows to nothing."
+*return
+
 *label flavor_npc_heal
 *comment An enemy's healing spell (3.9a 4b), sets fsh: the caster through ${combat_caster_epithet}, the healed friend through ${combat_defender_epithet}, or the caster itself
 *comment (fnh_self). Cure Wounds is a touch, Healing Word a spoken word at range. No worn piece or place.

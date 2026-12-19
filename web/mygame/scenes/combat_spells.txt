@@ -3462,6 +3462,121 @@ ${eth_banner}
 *line_break
 *return
 
+*comment ALLY HEALING (2026-12-19, the designer: "Build it this way"): the twin of enemy_try_heal. At the start of its action an ally with a healing spell left (Cure
+*comment Wounds, Healing Word) heals the most hurt of the player's side below half its HP: the player, another living ally or itself, within the spell's reach (touch:
+*comment the same lane position). The player wins a tie. The amount is the spell's dice plus the ally's spellcasting modifier (cast_dc - 8 - prof). Healing Word is
+*comment a bonus action, so the ally still acts; Cure Wounds takes the action (combat_ally_heal_took_action). A downed ally is not brought back. Kept per slot per
+*comment page (combat_allyN_heal_page), so a refresh prints the same heal and heals nothing twice. A Chilled player regains nothing, as from their own spell.
+*label ally_try_heal
+*params ath_slot
+*set combat_ally_heal_took_action false
+*temp ath_p (("combat_ally" & ath_slot) & "_")
+*if ({(ath_p & "heal_page")} = page_id)
+  *set combat_ally_heal_took_action {(ath_p & "heal_action")}
+  *temp ath_old {(ath_p & "heal_banner")}
+  *if (not(ath_old = ""))
+    ${ath_old}
+    *line_break
+  *return
+*set {(ath_p & "heal_page")} page_id
+*set {(ath_p & "heal_banner")} ""
+*set {(ath_p & "heal_action")} false
+*if ({(ath_p & "hp")} <= 0)
+  *return
+*temp ath_place 0
+*temp ath_k 1
+*label ath_place_loop
+*if ((ath_k <= 3) and (ath_place = 0))
+  *temp ath_id {(ath_p & ("cast_spell_" & ath_k))}
+  *if ((not(ath_id = "")) and (({(ath_p & ("cast_uses_" & ath_k))} > 0) and ({(ath_p & ("cast_chance_" & ath_k))} > 0)))
+    *gosub spell_facts_load ath_id
+    *if (spell_fact_resolution = "heal")
+      *set ath_place ath_k
+  *set ath_k + 1
+  *goto ath_place_loop
+*if (ath_place = 0)
+  *return
+*temp ath_spell {(ath_p & ("cast_spell_" & ath_place))}
+*gosub spell_facts_load ath_spell
+*gosub_scene combat_movement combat_reach_tier spell_fact_reach
+*temp ath_tier combat_reach_tier_result
+*temp ath_pos {(ath_p & "position")}
+*comment The player first (ally slot 0 here), so an equally hurt ally does not win the tie.
+*temp ath_best (0 - 1)
+*temp ath_best_pct 50
+*if ((hp_current > 0) and (hp_max > 0))
+  *temp ath_ppct ((hp_current * 100) / hp_max)
+  *temp ath_pd (combat_lane_player_position - ath_pos)
+  *if (ath_pd < 0)
+    *set ath_pd (0 - ath_pd)
+  *if ((ath_ppct < ath_best_pct) and (ath_pd <= ath_tier))
+    *set ath_best 0
+    *set ath_best_pct ath_ppct
+*temp ath_i 1
+*label ath_target_loop
+*if (ath_i <= combat_ally_slot_cap)
+  *temp ath_tp (("combat_ally" & ath_i) & "_")
+  *temp ath_thp {(ath_tp & "hp")}
+  *temp ath_tmax {(ath_tp & "max_hp")}
+  *if ((ath_thp > 0) and ((ath_tmax > 0) and ({(ath_tp & "out")} = "")))
+    *temp ath_pct ((ath_thp * 100) / ath_tmax)
+    *temp ath_d ({(ath_tp & "position")} - ath_pos)
+    *if (ath_d < 0)
+      *set ath_d (0 - ath_d)
+    *if ((ath_pct < ath_best_pct) and (ath_d <= ath_tier))
+      *set ath_best ath_i
+      *set ath_best_pct ath_pct
+  *set ath_i + 1
+  *goto ath_target_loop
+*if (ath_best < 0)
+  *return
+*temp ath_roll 0
+*rand ath_roll 1 100
+*if (ath_roll > {(ath_p & ("cast_chance_" & ath_place))})
+  *return
+*set {(ath_p & ("cast_uses_" & ath_place))} ({(ath_p & ("cast_uses_" & ath_place))} - 1)
+*script if (typeof window !== "undefined" && window.CombatVFX) window.CombatVFX.spell(stats, temps.ath_spell, "ally" + temps.ath_slot, temps.ath_best > 0 ? "ally" + temps.ath_best : "player0");
+*script if (typeof window !== "undefined" && window.CombatAudio) window.CombatAudio.npcSpell(stats, temps.ath_p, temps.ath_spell);
+*temp ath_mod (({(ath_p & "cast_dc")} - 8) - {(ath_p & "prof")})
+*if (ath_mod < 0)
+  *set ath_mod 0
+*gosub roll_spell_dice spell_fact_dice_count spell_fact_dice_sides
+*temp ath_amt (spell_roll_total + ath_mod)
+*temp ath_note ""
+*set combat_caster_epithet {(ath_p & "epithet")}
+*temp ath_banner ""
+*if (ath_best = 0)
+  *if (combat_player_no_heal_slot > 0)
+    *set ath_amt 0
+    *set ath_note " (Chilled)"
+  *set hp_current + ath_amt
+  *if (hp_current > hp_max)
+    *set hp_current hp_max
+  *if (ath_amt > 0)
+    *gosub_scene combat_dice condition_end "combat_player_" "bleeding"
+  *gosub_scene combat_prose flavor_ally_heal_player ath_spell
+  *set ath_banner "${fsh}[n/][b][💚 You are healed: +${ath_amt} HP (${spell_roll_dice_str} +${ath_mod})${ath_note} | HP ${hp_current}/${hp_max}][/b]"
+*else
+  *temp ath_tp2 (("combat_ally" & ath_best) & "_")
+  *temp ath_new ({(ath_tp2 & "hp")} + ath_amt)
+  *temp ath_max {(ath_tp2 & "max_hp")}
+  *if (ath_new > ath_max)
+    *set ath_new ath_max
+  *set {(ath_tp2 & "hp")} ath_new
+  *gosub_scene combat_dice condition_end ath_tp2 "bleeding"
+  *temp ath_tname {(ath_tp2 & "name")}
+  *set combat_defender_epithet {(ath_tp2 & "epithet")}
+  *temp ath_self (ath_best = ath_slot)
+  *gosub_scene combat_prose flavor_npc_heal ath_spell ath_self
+  *set ath_banner "${fsh}[n/][b][💚 ${ath_tname} healed: +${ath_amt} HP (${spell_roll_dice_str} +${ath_mod}) | HP ${ath_new}/${ath_max}][/b]"
+*if (ath_spell = "cure_wounds")
+  *set {(ath_p & "heal_action")} true
+  *set combat_ally_heal_took_action true
+*set {(ath_p & "heal_banner")} ath_banner
+${ath_banner}
+*line_break
+*return
+
 *comment ENEMY SHIELD (3.9a 4c, 2026-11-19): called inside roll_d20_check for an attack at enemy esc_slot. A Shield already up adds +5 to the DC. Otherwise, when the
 *comment roll would hit by less than 5, an enemy with a Shield use and its reaction raises one: the use and the reaction are spent, the +5 lasts until its next turn
 *comment (combat_enemyN_shield_on, cleared at its turn start), and the banner prints. Kept per page (shield_page), so a refresh prints the same.
